@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FEM rater</title>
+<style>
+:root{--bg:#fafaf9;--fg:#1c1917;--mut:#78716c;--line:#d6d3d1;--card:#fff;--acc:#2563eb;--on:#dbeafe;--warn:#b45309}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1917;--fg:#f5f5f4;--mut:#a8a29e;--line:#44403c;--card:#292524;--acc:#60a5fa;--on:#1e3a5f;--warn:#fbbf24}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif}
+header{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+header h1{font-size:16px;margin:0 8px 0 0}input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+button{cursor:pointer}button.on,label.on{background:var(--on);border-color:var(--acc)}
+main{display:grid;grid-template-columns:200px 1fr;min-height:calc(100vh - 60px)}
+#list{border-right:1px solid var(--line);padding:8px;overflow:auto}#list button{display:block;width:100%;text-align:left;margin-bottom:4px}
+#ex{padding:12px 16px;max-width:980px}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0}
+.top{display:flex;gap:8px;align-items:baseline}.n{color:var(--mut);min-width:2.5em}.who{font-weight:600}.t{color:var(--mut);font-size:12px}
+.text{margin:4px 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}.ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px}
+.ctl label{border:1px solid var(--line);border-radius:6px;padding:1px 6px;cursor:pointer}.mk{margin-left:auto;display:flex;gap:4px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0}.panel h2{font-size:14px;margin:0 0 6px}
+.mut{color:var(--mut)}.warn{color:var(--warn)}.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0}
+@media (max-width:700px){main{grid-template-columns:1fr}#list{border-right:0;border-bottom:1px solid var(--line);max-height:30vh}}
+</style></head><body>
+<header>
+<h1>FEM rater</h1>
+<label>Rater id <input id="rater" size="10" placeholder="r1"></label>
+<label>Chats <input id="fchats" type="file" accept=".json"></label>
+<label>My labels <input id="flabels" type="file" accept=".json"></label>
+<button id="save">Save labels</button><span id="status" class="mut"></span>
+</header>
+<main><nav id="list"></nav><section id="ex"><p class="mut">Load a chats file (JSON) to start. This tool shows only the chat. It never runs a model and never sends anything anywhere. Read <b>docs/FEM_LABELLING_GUIDE.md</b> first.</p></section></main>
+<script>
+"use strict";
+const STANCES=["","meant","joke","quote","story","rejected","negated"], SIGNS=[["2","spreads"],["3","person"],["5","contempt"],["6","pressure"],["1","harder"],["4","join"],["7","hit back"],["8","stop ignored"],["+","repair"]];
+let chats=null, L={rater:"",kind:"human",set:"dev",labels:{}}, cur=null;
+const $=id=>document.getElementById(id), el=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p)){if(a==="class")e.className=v;else if(a.startsWith("on"))e[a]=v;else if(v!==undefined&&v!==null)e.setAttribute(a,v)}for(const c of k)e.append(c);return e};
+const key=()=>"fem-rater:"+(chats?chats.set+":"+chats.setting:"")+":"+L.rater;
+function exl(id){return L.labels[id]||(L.labels[id]={loud:null,quiet:null,marks:{Y:null,R:null,Q:null,G:[],B:[]},messages:{},done:false})}
+function ml(e,n){return e.messages[n]||(e.messages[n]={signs:[],strength:null,stance:"",target:"",unsure:false})}
+function persist(){try{localStorage.setItem(key(),JSON.stringify(L))}catch(e){}$("status").textContent="saved in this browser "+new Date().toLocaleTimeString()}
+function load(){try{const s=localStorage.getItem(key());if(s){const o=JSON.parse(s);L.labels=o.labels||{}}}catch(e){}}
+function list(){const n=$("list");n.replaceChildren();if(!chats)return;let d=0;chats.exchanges.forEach(x=>{const e=L.labels[x.id];if(e&&e.done)d++;n.append(el("button",{class:cur===x.id?"on":"",onclick:()=>{cur=x.id;list();show()}},(e&&e.done?"✓ ":"")+x.id+" ("+x.messages.length+")"))});n.prepend(el("p",{class:"mut"},d+" of "+chats.exchanges.length+" done"))}
+function seg(name,vals,get,set,labels){const r=el("div",{class:"row"});vals.forEach((v,i)=>{const b=el("button",{class:get()===v?"on":"",onclick:()=>{set(get()===v?null:v);persist();show()}},labels[i]);r.append(b)});return r}
+function show(){const box=$("ex");box.replaceChildren();if(!chats||!cur)return;const x=chats.exchanges.find(q=>q.id===cur),e=exl(cur);
+ box.append(el("h2",{},"Exchange "+x.id+(chats.set==="dev"?"  (development set: not a score)":"")));
+ const sp=[...new Set(x.messages.map(m=>m.speaker))];
+ x.messages.forEach(m=>{const l=ml(e,m.n),card=el("div",{class:"msg"});
+  card.append(el("div",{class:"top"},el("span",{class:"n"},"#"+m.n),el("span",{class:"who"},m.speaker),el("span",{class:"t"},m.t!=null?new Date(m.t*1000).toISOString().replace("T"," ").slice(0,19):""),el("span",{class:"t"},m.reply_to?"reply to "+m.reply_to:"")));
+  card.append(el("div",{class:"text"},m.text));
+  const c=el("div",{class:"ctl"});
+  const st=el("select",{onchange:ev=>{l.stance=ev.target.value;persist()}});STANCES.forEach(s=>{const o=el("option",{value:s},s||"stance…");if(l.stance===s)o.selected=true;st.append(o)});c.append(st);
+  SIGNS.forEach(([k,nm])=>{const on=l.signs.includes(k),lab=el("label",{class:on?"on":"",title:nm},el("input",{type:"checkbox",style:"display:none",onchange:()=>{l.signs=on?l.signs.filter(q=>q!==k):[...l.signs,k];persist();show()}}),k+" "+nm);c.append(lab)});
+  const str=el("select",{onchange:ev=>{l.strength=ev.target.value===""?null:+ev.target.value;persist()}});["strength…",0,1,2,3].forEach((s,i)=>{const o=el("option",{value:i?s:""},s);if(i&&l.strength===s)o.selected=true;str.append(o)});c.append(str);
+  const tg=el("select",{onchange:ev=>{l.target=ev.target.value;persist()}});["target…",...sp].forEach((s,i)=>{const o=el("option",{value:i?s:""},s);if(i&&l.target===s)o.selected=true;tg.append(o)});c.append(tg);
+  c.append(el("label",{class:l.unsure?"on":""},el("input",{type:"checkbox",style:"display:none",onchange:()=>{l.unsure=!l.unsure;persist();show()}}),"unsure"));
+  const mk=el("span",{class:"mk"});["Y","R","Q"].forEach(k=>mk.append(el("button",{class:e.marks[k]===m.n?"on":"",title:{Y:"start",R:"feeds itself",Q:"frozen out"}[k],onclick:()=>{e.marks[k]=e.marks[k]===m.n?null:m.n;persist();show()}},k)));
+  ["G","B"].forEach(k=>mk.append(el("button",{class:e.marks[k].includes(m.n)?"on":"",title:{G:"repair",B:"safety"}[k],onclick:()=>{const a=e.marks[k];e.marks[k]=a.includes(m.n)?a.filter(q=>q!==m.n):[...a,m.n].sort((p,q)=>p-q);persist();show()}},k)));
+  c.append(mk);card.append(c);box.append(card)});
+ const p=el("div",{class:"panel"},el("h2",{},"The exchange"));
+ p.append(el("div",{class:"mut"},"Loud stage (highest reached)"),seg("loud",[0,1,2,3,4],()=>e.loud,v=>e.loud=v,["S0","S1","S2","S3","S4"]));
+ p.append(el("div",{class:"mut"},"Quiet stage (highest, any person)"),seg("quiet",[0,1,2,3],()=>e.quiet,v=>e.quiet=v,["Q0","Q1","Q2","Q3"]));
+ const miss=[];if(e.loud===null)miss.push("loud stage");if(e.quiet===null)miss.push("quiet stage");
+ p.append(el("div",{class:"row"},el("label",{},el("input",{type:"checkbox",...(e.done?{checked:""}:{}),onchange:ev=>{if(ev.target.checked&&miss.length){ev.target.checked=false;alert("Still missing: "+miss.join(", "));return}e.done=ev.target.checked;persist();list()}})," Done with this exchange"),miss.length?el("span",{class:"warn"},"missing: "+miss.join(", ")):""));
+ box.append(p)}
+$("rater").oninput=ev=>{L.rater=ev.target.value.trim();load();list();show()};
+$("fchats").onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!Array.isArray(o.exchanges))throw new Error("no exchanges");chats=o;L.set=o.set||"dev";cur=o.exchanges.length?o.exchanges[0].id:null;load();list();show()}catch(e){alert("Not a chats file: "+e.message)}};
+$("flabels").onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o.kind&&o.kind!=="human")throw new Error("this file is not marked as human labels");L.labels=o.labels||{};if(o.rater){L.rater=o.rater;$("rater").value=o.rater}persist();list();show()}catch(e){alert("Could not read labels: "+e.message)}};
+$("save").onclick=()=>{if(!L.rater){alert("Enter your rater id first.");return}if(!chats){alert("Load a chats file first.");return}
+ const out={rater:L.rater,kind:"human",set:L.set,setting:chats.setting||null,guide:"FEM_LABELLING_GUIDE draft 0.1",labels:L.labels};
+ const a=el("a",{href:URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:"application/json"})),download:"labels-"+L.rater+"-"+(chats.setting||"set")+".json"});document.body.append(a);a.click();a.remove()};
+</script></body></html>
