@@ -161,7 +161,7 @@ Add the risk points of the signs in the last 6 messages. Apply the profile's lev
 9. Comparison on the same labels: FEM against the Core (policy 0.2), against a words-only baseline, and against a per-message toxicity-score threshold.
 10. Every metric per left-out setting, plus the worst setting. The mean alone is never the headline.
 
-**Targets (proposed; the owner approves, then they are frozen with a date BEFORE any test data is opened):**
+**Targets: FROZEN on 2026-11-14 by the owner's approval, before any test data exists.** Rules for the freeze: (1) the table below is the target set; (2) a change is allowed only before any test data is opened, and each change is written here with its date and reason; (3) once test data is opened, no target changes, and a miss is reported as a miss; (4) where the table says "report", the first labelled round sets the target and that is written here before the frozen test set is opened. Git tag `fem-targets-frozen-2026-11-14` marks this version.
 
 | Metric | Gate or target |
 |---|---|
@@ -218,7 +218,7 @@ Not met today. Each needs an owner and a date.
 
 ## 14. Open decisions for the owner
 
-1. Approve and freeze the targets in section 10.
+1. ~~Approve and freeze the targets in section 10.~~ Done 2026-11-14.
 2. What is one "use"? Who is the first customer? That decides the first setting to validate.
 3. Which profiles to start with (Kids, General, Gaming and adults), and what Vibe Check set for each (`/Users/felixa/Documents/GitHub/Felixa-BEI-app-with-Vibe-Check`, not yet read).
 4. Whether the early warning W setting the outlook to at least medium is right.
