@@ -261,3 +261,9 @@ All 100 chats: FEM + reader 67% exact, 92% within one, false R 15 flags (20%, th
 | False R flags (share on low chats) | 9 flags (0%) | 12 flags (33%) | 21 flags (**19%**, bar 20%) |
 Core with the same two readers: 58% exact, 86% within one, R 64%, 34 flags with 47% wrong. The rule was chosen on all 100 chats, so these numbers are not a clean test; the split shows the false-alarm rate is not stable (0% on one part, 33% on the other, 21 flags in all). A new, untouched set of chats is needed before any of this is believed.
 Quiet stage unchanged (74% exact, labellers disagree on it).
+
+---
+
+## Fresh test set: the plan, written BEFORE any result (2026-11-14)
+
+Code under test is frozen at commit `a798068` (nothing in `felixa_fem/`, `fem_adapter.py` or `fem_reader.py` may change before the result is written down). New chats in `evals/fem_ai/raw3/`, 60 of them (12 per setting), new topics, longer (10 to 20 messages), several writing styles; none used for any earlier rule. Labelled by Claude A (two agents), `qwen2.5:14b`, `qwen2.5:32b`; read by `qwen2.5:32b` and Claude haiku. One run, reported whatever it shows. Numbers to report: loud stage exact and within one; escalation point (R) within one message; false R share on low chats; quiet stage exact and false Q share (quiet labels are not trusted if their kappa is below 0.60, as before); per setting and the worst setting. Aims (the frozen targets of spec section 10, applied to AI consensus): loud within one at least 85% with no setting below 75%; R within one at least 60%; false R at most 20%. A miss is a miss. After the result, any change to the rules makes this set a tuning set and a new fresh set is needed.
