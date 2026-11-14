@@ -21,6 +21,8 @@ Every step I recommended and have not finished. When one is done or dropped, it 
 | 9 | Tune the quiet-track "hub" size (3 people) for forums | medium | Needs labelled forum chats |
 | 10 | Replace the Core only if FEM wins on labelled chats | high | Not now. Needs labels first |
 
+| 16 | Intervention work: a `moderation_hint` for Q2 (check-in suggestion for the person left out, live card, "answered" state), Q2 into the outlook, who gets the suggestion | medium | **Deferred by the owner** (2026-11-14): the app is analytical for now. Build it when intervention is built |
+
 ## No longer needed (for now)
 - Human raters and the 20-chat practice round: owner says raters are optional. The tool and guide stay built.
 - Reduced reading from order and words (no times): owner chose analytics only.
