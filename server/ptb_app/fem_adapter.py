@@ -89,14 +89,36 @@ def candidates_for(msgs: Sequence[Mapping], flags: Sequence[Mapping] = (), bante
     return cands
 
 
-def run(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any = None, banter: str = "standard", phase: int = 1) -> dict:
-    """FEM phase 1 (phase=2: with predicates, stages, marks) for the messages of a run (pipeline.prepare's messages) and the engine's flags."""
-    msgs = fem_messages(prepared); cands = candidates_for(msgs, flags, banter)
+def guard_ai(extra: Sequence[Mapping], msgs: Sequence[Mapping]) -> list[dict]:
+    """The checker's own stance rule on what an AI reader proposes: a harm proposed as "endorsed" for a message with laughter or a fond word in it is banter ("humour"), as the word rules read it (escalation_adapter._stance). An AI reader marked friendly teasing
+    with laughs and emojis as attacks (seen on the benchmark); the same words read by the word rules were never counted. A quote, a report or a denial the reader found is kept as it said."""
+    text = {m["n"]: str(m["text"]) for m in msgs}; out = []
+    for c in extra:
+        c = dict(c)
+        if c.get("source") == "ai" and c.get("stance") == "endorsed" and any(x not in ("BND", "ESC-14") for x in c.get("codes") or ()) and c.get("n") in text:
+            t = text[c["n"]]
+            if ea._stance(t, (0, len(t)), humour=True, fond=True) == "humour": c["stance"] = "humour"; c["source_ref"] = "window, laughter or a fond word in the message"
+        if c.get("source") == "ai" and int(c.get("intensity") or 0) <= 1 and len(c.get("codes") or ()) == 1 and c["codes"][0] in ea.SOFTENED:
+            c["codes"] = [ea.SOFTENED[c["codes"][0]]]; c["source_ref"] = "window, mild: softened to a provocation"          # the reader's own scale: strength 1 is a mild dig; a personal attack, ridicule or punishment is at least 2. The Core's strict level makes the same step
+        out.append(c)
+    return out
+
+
+def run(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any = None, banter: str = "standard", phase: int = 1, extra: Sequence[Mapping] = (), reader: Mapping | None = None) -> dict:
+    """FEM phase 1 (phase=2: with predicates, stages, marks) for the messages of a run (pipeline.prepare's messages) and the engine's flags. `extra`: more candidates (an AI reader's, already shaped; felixa_fem's checker checks them like all others).
+    `reader`: what the AI reader did (its model and how many messages it read). If it was asked and not one window worked, the answer is "not read" (never calm): the reading was meant to include the AI and does not."""
+    msgs = fem_messages(prepared); held = {m["n"] for m in msgs if m["_held"]}
+    cands = candidates_for(msgs, flags, banter) + [c for c in guard_ai(extra, msgs) if c.get("n") not in held]
     res = (felixa_fem.analyze if phase == 2 else felixa_fem.analyze_phase1)([{k: v for k, v in m.items() if not k.startswith("_")} for m in msgs], cands, profile)
-    held = sorted(m["n"] for m in msgs if m["_held"])
+    held_l = sorted(held)
     for e in res["events"]:
         if e["n"] in held: e["quote"] = WITHHELD
-    res["held_for_review"] = held          # words about danger: set aside for a person, never read by this finder
+    res["held_for_review"] = held_l          # words about danger: set aside for a person, never read by this finder
+    if reader is not None:
+        res["reader"] = dict(reader)
+        if reader.get("windows") and reader.get("failed_windows") == reader.get("windows"):
+            res.update({"status": "not_read", "reason": "The AI reader did not work for this chat (" + ", ".join(sorted(set(str(x) for x in reader.get("reasons") or [])) or ["no answer"]) + "). The reading was meant to include it, so nothing is shown. This is not \"calm\".",
+                        "events": [], "exchange_results": [], "predicates": [], "marks": [], "behaviour": None})
     return res
 
 

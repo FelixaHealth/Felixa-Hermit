@@ -182,3 +182,20 @@ Found by the AI benchmark: the track missed real freeze-outs and flagged ordinar
 - **Loud stage: yes, fairly.** Rank correlation of the flag count with the AI loud stage 0.57; flags of level 2 or higher 0.64; with FEM's loud stage 0.62 to 0.64. Fights average 4.4 flags, calm chats 0, pile-ons 0.75, slow burns 0.2.
 - **Quiet stage: no.** Correlation is slightly negative (-0.20 to -0.41). All 5 quiet-harm chats have 0 flags: the engine flags words, and quiet harm has none. FEM's quiet track is the only thing that sees it.
 - **Per message.** 89% of the flagged messages carry a sign the AI labellers marked (the flags are mostly right), but only 22% of the messages with an AI-marked sign are flagged (the flags miss most). Same weakness as the under-calling found before: the engine's words miss mild digs and sarcasm.
+
+---
+
+## The AI reader for FEM (2026-11-14)
+
+**Built.** `ptb_app/fem_reader.py`: a model reads the chat in windows and proposes findings; it reuses the proposer of `escalation_ai` (prompt, windows, strict check of the answer, masking through `callers._outgoing`). Default engine: this computer's own Ollama. `claude_cli` (the logged-in `claude` command) is allowed for TESTING on made-up chats only, because the chat leaves the computer. `fem_adapter.run(..., extra, reader)` adds the proposals to the word rules; the checker decides. Any failure is "not read" (if no window worked the whole reading says so), a message the model gave no entry for is left out, never calm. A message set aside by the hand-off screen never gets a proposal. Two checker guards on what a reader proposes (`fem_adapter.guard_ai`): a harm marked "endorsed" in a message with laughter or a fond word is banter (the word rules' own rule), and a mild (strength 1) personal attack or ridicule is softened to a provocation (the Core's strict-level step). `evals/fem_ai/run_reader.py` saves what a reader proposed; `ai_eval.py benchmark --reader FILE` adds the readings core_ai and fem_ai. 9 tests (`tests/test_fem_reader.py`); 161 pass with the others.
+**Result with `qwen2.5:32b` (local) against the AI consensus, 40 chats (development look, not accuracy).**
+| FEM | words only | + AI reader |
+|---|---|---|
+| Loud stage exact | 44% | 59% |
+| Loud stage within one | 71% | 88% |
+| "Feeds itself" message within one | 29% | 57% |
+| Quiet stage exact | 71% | 71% (the reader does not change it yet) |
+| False R flags | 3 (0% on low chats) | 11 (27% on low chats) |
+The reader finds far more (better stage match, better escalation point), and it also raises more false alarms: 27% of its "feeds itself" flags are on chats the AI labellers call S2 or lower, above the 20% bar we froze for the real test. Without the two guards it was 44%, so the guards matter; they are not enough yet. The Core with the same reader behaves the same way (it also gains recall and loses on false flags).
+**Honest limits.** AI-written chats and AI labels, 40 chats, one local model, the reader's prompt is the Core's existing one (not tuned for FEM, no "did it need an answer" question yet, no sign 2). Agreement with AI judgement, not accuracy.
+**Next.** Cut the false alarms (a second reader or a stricter rule for "feeds itself"), add the "needs an answer" question, tune the prompt on a dev part of the chats and test on the rest.

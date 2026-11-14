@@ -3,7 +3,7 @@ WHAT THIS IS: agreement with AI judgement, on made-up chats. WHAT IT IS NOT: acc
 Guards: only labels of kind "ai" are taken; a single labeller is refused (nothing to agree with); fields the labellers disagree on are "contested" and left out; low agreement between the labellers is reported next to every number.
 
 Use:  python evals/fem_ai/ai_eval.py consensus chats.json labels_a.json labels_b.json [labels_c.json] > consensus.json
-      python evals/fem_ai/ai_eval.py benchmark chats.json consensus.json
+      python evals/fem_ai/ai_eval.py benchmark chats.json consensus.json [--reader reader_qwen32b.json]
 Label files are the format of evals/fem_rater/fem_eval.py with "kind": "ai" and a "labeller" id."""
 from __future__ import annotations
 import importlib.util
@@ -82,10 +82,11 @@ def labeller_agreement(docs: Sequence[Mapping]) -> dict:
 
 
 # ---------- the benchmark ----------
-def _core(messages) -> dict:
-    cmp_ = _load("fem_compare", "evals/fem_compare/compare.py")
-    prepared = [{"i": m["n"], "speaker": m["speaker"], "label": m["speaker"], "text": m.get("text") or "", "src_id": m.get("message_id") or f"M{m['n']}", "t": m.get("t"), "reply_to": m.get("reply_to"), "thread": m.get("thread_id")} for m in messages]
-    r = cmp_.core_read(prepared); return {"loud": int(r["stage"][1]), "R": r["first_s3"], "Y": r["first_s2"]}
+def _core(messages, extra=()) -> dict:
+    from ptb_app import escalation_adapter
+    res = escalation_adapter.run(E.prepared_from(messages), [], list(extra), "standard"); eps = res["episodes"]
+    tl = [(x["n"], x["stage"]) for e in eps for x in e["stage_timeline"]]; first = lambda lvl: next((n for n, st in tl if int(st[1]) >= lvl), None)
+    return {"loud": max((int(e["stage"][1]) for e in eps), default=0), "R": first(3), "Y": first(2)}
 
 
 def _rate(num, den): return None if den == 0 else round(num / den, 3)
@@ -106,24 +107,33 @@ def _score(rows: Mapping, lab: Mapping, ids: Sequence[str], engine: str) -> dict
             "false_R_flags": len(flags), "false_R_rate": _rate(len(low), len(flags))}
 
 
-def benchmark(chats: Mapping, cons: Mapping, profile=None) -> dict:
+def benchmark(chats: Mapping, cons: Mapping, profile=None, reader: Mapping | None = None) -> dict:
+    """FEM and the Core against the AI consensus. With `reader` (the saved output of run_reader.py) two more readings are added: the Core and FEM with the AI reader's findings on top of the word rules (core_ai, fem_ai)."""
     if cons.get("kind") != "ai_consensus": raise ValueError("The consensus file is not an AI consensus.")
     lab = cons["labels"]; ex = {e["id"]: e for e in chats["exchanges"]}; ids = sorted(set(lab) & set(ex))
-    fem, core = {}, {}
+    engines: dict = {"core": {}, "fem": {}}
+    if reader: engines.update({"core_ai": {}, "fem_ai": {}})
     for i in ids:
-        f = E.fem_read(ex[i]["messages"], profile); fem[i] = {"read": f["read"], **({"loud": f["loud"], "R": f["R"], "Y": f["Y"], "quiet": f["quiet"], "Q": f["Q"]} if f["read"] else {})}; core[i] = {"read": True, **_core(ex[i]["messages"])}
-    settings = sorted({ex[i].get("setting") for i in ids}); out: dict = {"is_a_score": False, "human_validated": False, "basis": DISCLAIMER, "chats": len(ids), "contested": {f: sum(1 for i in ids if f in lab[i]["contested"]) for f in ("loud", "quiet", "mark_Y", "mark_R", "mark_Q")}, "overall": {}, "per_setting": {}}
-    for name, rows in (("core", core), ("fem", fem)):
-        out["overall"][name] = _score(rows, lab, ids, name)
-        out["per_setting"][name] = {s: _score(rows, lab, [i for i in ids if ex[i].get("setting") == s], name) for s in settings}
-    worst = lambda name, key: min([v[key] for v in out["per_setting"][name].values() if v[key] is not None] or [None]) if any(v[key] is not None for v in out["per_setting"][name].values()) else None
-    out["worst_setting_loud_within_one"] = {n: worst(n, "loud_within_one") for n in ("core", "fem")}
-    conf = {}
-    for name, rows in (("core", core), ("fem", fem)):
+        msgs = ex[i]["messages"]
+        f = E.fem_read(msgs, profile); engines["fem"][i] = {"read": f["read"], **({"loud": f["loud"], "R": f["R"], "Y": f["Y"], "quiet": f["quiet"], "Q": f["Q"]} if f["read"] else {})}; engines["core"][i] = {"read": True, **_core(msgs)}
+        if reader:
+            rc = (reader.get("chats") or {}).get(i); ok = bool(rc) and not (rc.get("windows") and rc.get("failed_windows") == rc.get("windows")); cands = rc["candidates"] if ok else []
+            if ok:
+                f2 = E.fem_read(msgs, profile, cands); engines["fem_ai"][i] = {"read": f2["read"], **({"loud": f2["loud"], "R": f2["R"], "Y": f2["Y"], "quiet": f2["quiet"], "Q": f2["Q"]} if f2["read"] else {})}; engines["core_ai"][i] = {"read": True, **_core(msgs, cands)}
+            else: engines["fem_ai"][i] = {"read": False}; engines["core_ai"][i] = {"read": False}          # the AI reader did not work for this chat: not read, never calm
+    settings = sorted({ex[i].get("setting") for i in ids}); out: dict = {"is_a_score": False, "human_validated": False, "basis": DISCLAIMER, "chats": len(ids), "reader": ({"model": reader.get("model")} if reader else None),
+                                                                  "contested": {f: sum(1 for i in ids if f in lab[i]["contested"]) for f in ("loud", "quiet", "mark_Y", "mark_R", "mark_Q")}, "overall": {}, "per_setting": {}}
+    for name, rows in engines.items():
+        kind = "fem" if name.startswith("fem") else "core"
+        out["overall"][name] = _score(rows, lab, ids, kind); out["per_setting"][name] = {s_: _score(rows, lab, [i for i in ids if ex[i].get("setting") == s_], kind) for s_ in settings}
+    worst = lambda name: min([v["loud_within_one"] for v in out["per_setting"][name].values() if v["loud_within_one"] is not None] or [None]) if any(v["loud_within_one"] is not None for v in out["per_setting"][name].values()) else None
+    out["worst_setting_loud_within_one"] = {n: worst(n) for n in engines}
+    conf: dict = {}
+    for name, rows in engines.items():
         for i in ids:
             if rows[i]["read"] and lab[i].get("loud") is not None: conf.setdefault(name, {}).setdefault(f"AI {lab[i]['loud']}", Counter())[f"engine {rows[i]['loud']}"] += 1
     out["loud_confusion"] = {n: {k: dict(v) for k, v in sorted(d.items())} for n, d in conf.items()}
-    out["fem_differs_from_core"] = [i for i in ids if fem[i]["read"] and fem[i]["loud"] != core[i]["loud"]]
+    out["fem_differs_from_core"] = [i for i in ids if engines["fem"][i]["read"] and engines["fem"][i]["loud"] != engines["core"][i]["loud"]]
     return out
 
 
@@ -132,7 +142,8 @@ def main(argv: Sequence[str]) -> int:
         docs = [json.loads(Path(p).read_text()) for p in argv[2:]]
         print(json.dumps({**consensus(docs), "agreement": labeller_agreement(docs)}, indent=1)); return 0
     if len(argv) >= 3 and argv[0] == "benchmark":
-        print(json.dumps(benchmark(json.loads(Path(argv[1]).read_text()), json.loads(Path(argv[2]).read_text())), indent=1)); return 0
+        rd = json.loads(Path(argv[argv.index("--reader") + 1]).read_text()) if "--reader" in argv else None
+        print(json.dumps(benchmark(json.loads(Path(argv[1]).read_text()), json.loads(Path(argv[2]).read_text()), None, rd), indent=1)); return 0
     print(__doc__); return 2
 
 

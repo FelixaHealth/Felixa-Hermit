@@ -81,11 +81,17 @@ def agreement(la: Mapping, lb: Mapping) -> dict:
 
 
 # ---------- scoring FEM ----------
-def fem_read(messages: Sequence[Mapping], profile=None) -> dict:
-    """Run FEM (phase 2, word rules and the two new rules, no engine flags) on one labelled exchange and summarise it in the shape of the labels."""
+def prepared_from(messages: Sequence[Mapping]) -> list:
+    """The messages of a labelled exchange as the app prepares them (labels P1.., the hand-off screen, the word rules): the same input the engines get in the app."""
+    from ptb_app import pipeline
+    return pipeline.prepare([{"n": m["n"], "who": m["speaker"], "text": m.get("text") or "", "t": m.get("t"), **({"src_id": m["message_id"]} if m.get("message_id") else {}), **({"reply_to": m["reply_to"]} if m.get("reply_to") else {}), **({"thread": m["thread_id"]} if m.get("thread_id") else {})} for m in messages])
+
+
+def fem_read(messages: Sequence[Mapping], profile=None, extra: Sequence[Mapping] = ()) -> dict:
+    """Run FEM (phase 2, word rules and the two new rules, no engine flags; `extra` = an AI reader's candidates) on one labelled exchange and summarise it in the shape of the labels."""
     from ptb_app import fem_adapter
-    prepared = [{"i": m["n"], "label": m["speaker"], "text": m.get("text") or "", "src_id": m.get("message_id") or f"M{m['n']}", "t": m.get("t"), "reply_to": m.get("reply_to"), "thread": m.get("thread_id")} for m in messages]
-    r = fem_adapter.run(prepared, [], profile, phase=2)
+    prepared = prepared_from(messages)
+    r = fem_adapter.run(prepared, [], profile, "standard", 2, extra)
     if r["status"] != "read": return {"read": False, "reason": r["reason"]}
     first = lambda mk: min([m["n"] for m in r["marks"] if m["mark"] == mk] or [None], default=None) if any(m["mark"] == mk for m in r["marks"]) else None
     loud = [x["loud"] for x in r["exchange_results"]]
