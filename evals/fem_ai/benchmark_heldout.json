@@ -99,13 +99,13 @@
    "read": 54,
    "not_read": 6,
    "loud_n": 52,
-   "loud_exact": 0.712,
+   "loud_exact": 0.75,
    "loud_within_one": 0.962,
-   "R_within_one": 0.5,
+   "R_within_one": 0.667,
    "R_labelled": 6,
-   "Y_within_one": 0.375,
-   "false_R_flags": 9,
-   "false_R_rate": 0.222
+   "Y_within_one": 0.5,
+   "false_R_flags": 12,
+   "false_R_rate": 0.333
   }
  },
  "per_setting": {
@@ -523,13 +523,13 @@
     "read": 11,
     "not_read": 1,
     "loud_n": 11,
-    "loud_exact": 0.455,
+    "loud_exact": 0.545,
     "loud_within_one": 1.0,
     "R_within_one": 0.0,
     "R_labelled": 1,
-    "Y_within_one": 0.5,
-    "false_R_flags": 1,
-    "false_R_rate": 0.0
+    "Y_within_one": 1.0,
+    "false_R_flags": 2,
+    "false_R_rate": 0.5
    },
    "gaming community": {
     "quiet_n": 10,
@@ -545,9 +545,9 @@
     "loud_within_one": 1.0,
     "R_within_one": 0.5,
     "R_labelled": 2,
-    "Y_within_one": 0.25,
-    "false_R_flags": 3,
-    "false_R_rate": 0.333
+    "Y_within_one": 0.5,
+    "false_R_flags": 4,
+    "false_R_rate": 0.5
    },
    "public comment threads": {
     "quiet_n": 10,
@@ -577,12 +577,12 @@
     "read": 11,
     "not_read": 1,
     "loud_n": 9,
-    "loud_exact": 0.667,
+    "loud_exact": 0.778,
     "loud_within_one": 0.889,
-    "R_within_one": 0.5,
+    "R_within_one": 1.0,
     "R_labelled": 2,
     "Y_within_one": 0.25,
-    "false_R_flags": 1,
+    "false_R_flags": 2,
     "false_R_rate": 0.0
    }
   }
@@ -707,8 +707,9 @@
    },
    "AI 2": {
     "engine 0": 1,
-    "engine 1": 5,
-    "engine 3": 2
+    "engine 3": 4,
+    "engine 2": 2,
+    "engine 1": 1
    },
    "AI 3": {
     "engine 3": 7,

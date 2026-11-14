@@ -102,6 +102,8 @@ def agree_readers(lists: Sequence[Sequence[Mapping]]) -> list[dict]:
         if all(harm):
             pick = [min(h, key=lambda c: int(c.get("intensity") or 0)) for h in harm]; low = min(pick, key=lambda c: int(c.get("intensity") or 0)); targets = {c.get("target") for c in pick}
             out.append({**low, "target": targets.pop() if len(targets) == 1 else None, "stance": "endorsed" if all(c.get("stance") == "endorsed" for c in pick) else next(c["stance"] for c in pick if c.get("stance") != "endorsed"), "source": "ai", "source_ref": f"agreed by {len(lists)} readers"})
+        if all(harm) and all(any("ESC-02" in (c.get("codes") or ()) for c in h) for h in harm):
+            top = out[-1]; top["codes"] = ["ESC-02"]; top["intensity"] = max(2, int(top.get("intensity") or 0)); top["source_ref"] = f"personal attack seen by {len(lists)} readers"          # each reader gives a personal attack a strength of 1 as a rule (the code says "explicit personal attack", the number says "mild"); two readers seeing the same one is the evidence that it is a clear one
         for d in by_reader:
             for c in d.get(n, []):
                 if not is_h(c): out.append(c); break

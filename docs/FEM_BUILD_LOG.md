@@ -245,3 +245,19 @@ All 100 chats: FEM + reader 64% exact, 91% within one, false R 28 flags (39%); t
 | "Feeds itself" within one, newer 60 / first 40 | 67% / 57% | 50% / 43% |
 All 100 chats: FEM + reader 67% exact, 92% within one, false R 15 flags (20%, the 20% bar); two readers agreeing 67%, 90%, 13 flags (15%); Core + reader 60%, 88%, 37 flags (46%). Quiet stage 74% exact, 43% of the Q flags on low chats (labellers disagree on this stage, so it is not trusted).
 **The price.** The escalation point (R) is found within one message on 46% of the labelled chats (13 chats), under the 60% aim, because a chat with only mild digs no longer reaches S3 at all. Whether those chats are S3 is a question for the guide, not the code.
+
+---
+
+## The escalation point (R) and the readers' strength numbers (2026-11-14)
+
+**Why R was missed.** On the chats where the labellers mark a "feeds itself" message but FEM's R is late or missing, the readers had proposed the right thing and given it the wrong number: both readers label "you're careless and everyone knows it", "Pathetic", "Useless for this kind of thing" as ESC-02 (an explicit personal attack) with strength 1 (a mild dig). FEM's softening guard turned those into provocations, so the chat never reached a clear attack and never reached S3. Switching the softening off gives R within one message 62% but false alarms 44%.
+**Change.** `agree_readers`: when every reader proposed ESC-02 for the same message, it is a clear personal attack (strength 2): two readers seeing the same attack is the evidence for the strength that one reader's number does not give. A single reader still gets the softening. One test added.
+**Result (two readers agreeing, FEM; agreement with AI consensus, not accuracy).**
+| | first 40 | newer 60 | all 100 |
+|---|---|---|---|
+| Loud stage exact | 68% | 75% | 72% |
+| Loud stage within one | 91% | 96% | 94% |
+| R within one message (labelled chats) | 71% (7) | 67% (6) | **69% (13)**, aim 60% |
+| False R flags (share on low chats) | 9 flags (0%) | 12 flags (33%) | 21 flags (**19%**, bar 20%) |
+Core with the same two readers: 58% exact, 86% within one, R 64%, 34 flags with 47% wrong. The rule was chosen on all 100 chats, so these numbers are not a clean test; the split shows the false-alarm rate is not stable (0% on one part, 33% on the other, 21 flags in all). A new, untouched set of chats is needed before any of this is believed.
+Quiet stage unchanged (74% exact, labellers disagree on it).

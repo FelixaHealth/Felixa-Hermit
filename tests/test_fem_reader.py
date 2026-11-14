@@ -99,9 +99,17 @@ def test_two_readers_must_agree_before_a_harm_counts():
     a = [h(1), h(2, i=3), h(3, "ESC-03", 1), {"n": 5, "codes": ["BND"], "intensity": 0, "target": "P1", "stance": "endorsed", "source": "ai"}]
     b = [h(1, i=1), h(2, i=2, to="P1"), h(4), {"n": 6, "codes": ["ESC-14"], "intensity": 0, "target": None, "stance": "endorsed", "source": "ai"}]
     out = {c["n"]: c for c in fem_adapter.agree_readers([a, b])}
-    assert out[1]["intensity"] == 1 and out[1]["target"] == "P2"                       # both: kept at the milder strength
+    assert out[1]["intensity"] == 2 and out[1]["target"] == "P2"                       # both: kept at the milder strength (2 and 1), but both said personal attack: a clear one (see the test below)
     assert out[2]["intensity"] == 2 and out[2]["target"] is None                       # they disagree on who: no target
     assert 3 not in out and 4 not in out                                               # only one reader saw a harm: dropped
     assert 5 in out and 6 in out                                                       # a refusal and a repair need one reader
     assert [c["n"] for c in fem_adapter.agree_readers([a])] == [c["n"] for c in a]    # one reader: unchanged
     assert fem_adapter.agree_readers([[h(1, s="humour")], [h(1)]])[0]["stance"] == "humour"      # endorsed only if all say endorsed
+
+
+def test_a_personal_attack_that_two_readers_both_saw_is_a_clear_one():
+    h = lambda n, code, i: {"n": n, "codes": [code], "intensity": i, "target": "P2", "stance": "endorsed", "source": "ai"}
+    out = {c["n"]: c for c in fem_adapter.agree_readers([[h(1, "ESC-02", 1), h(2, "ESC-02", 1), h(3, "ESC-03", 1)], [h(1, "ESC-02", 1), h(2, "ESC-01", 1), h(3, "ESC-03", 1)]])}
+    assert out[1]["codes"] == ["ESC-02"] and out[1]["intensity"] == 2          # both: a personal attack, so a clear one
+    assert out[2]["intensity"] == 1                                            # only one reader said ESC-02: not upgraded
+    assert out[3]["intensity"] == 1
