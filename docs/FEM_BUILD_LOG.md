@@ -107,3 +107,13 @@ What the table showed (read it as questions for the labelled test, not as result
 - **A message with no target.** The Core calls a lone insult S2, FEM counts nothing (S0). Open question: is a one-message chat "someone is being insulted" or "nobody to aim at"? The labelled test should include such cases.
 - **FEM is stricter on one ultimatum chat** (Core S3 from one predicate, FEM S2), as the spec expects (spec section 6), and **FEM goes higher on two** (a pile-on S3 one message earlier, then S4; and "you always do this" after an insult is S3 through "both sides attack", where the Core stays S2). These are the S3 rule differences metric 9 is meant to settle on labels.
 - **Risk found:** the quiet track fires on star-shaped reply links (everyone replies to the first post: pile-on chat gets Q1). Forum and comment-thread settings will have this; the replies there are not ignoring. Needs a fix or a profile rule before that setting is validated (an answer should not be required where replies go to a root post).
+
+---
+
+## Analytics without times (2026-11-14)
+
+Owner request: FEM should still give analytics when a chat has no times. Chosen as the most reliable option: **descriptive analytics only**, no reading. Spec decision 1 stands: no stage, no risk and no warning from words alone, and the gate is unchanged.
+
+**Built.** `felixa_fem/descriptive.py`; every result (phase 1, phase 2, live snapshots, `fem_adapter.run`) now carries `analytics`, for read and not-read chats alike. It uses order and speakers only and never the candidates (a test shows loud candidates change nothing): messages and share per speaker, longest run per speaker, changes of speaker, repeated messages, how often a speaker's message is followed by someone else's, who has been quiet at the end (messages after their last), presence events, what data is present (messages with a time or reply link, time span if at least two times). It says in its own note that it gives no stage, risk or warning and does not say whether anything is hostile. A not-read result tells the user that adding times or reply links unlocks a reading. 144 tests pass.
+**Left out on purpose.** Counts of flagged or hostile messages, and anything called a warning: from words alone that would be a result by the back door. Option 2 (a reduced reading from order and words, marked lower confidence) is not built; it reverses decision 1 and would have to be measured on labelled chats first.
+**Next.** The quiet track on star-shaped reply links (owner asked for it after this).

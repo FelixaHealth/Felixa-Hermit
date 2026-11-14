@@ -281,3 +281,42 @@ def test_signs_are_the_fixed_vocabulary_with_groups_and_points():
     from ptb_app.felixa_fem.signs import SIGNS
     assert [SIGNS[i]["group"] for i in range(1, 9)] == ["growth", "growth", "act", "growth", "act", "act", "two-way", "two-way"]
     assert [SIGNS[i]["points"] for i in range(1, 9)] == [2, 1, 2, 3, 1, 2, 3, 3] and SIGNS[6]["points_after_refusal"] == 3 and SIGNS["repair"]["points"] == -2
+
+
+# ---------- descriptive analytics (order and speakers only) ----------
+def test_analytics_exist_when_the_chat_is_not_read_and_say_nothing_about_escalation():
+    rows = chat([("A", "Plan?"), ("B", "ok"), ("B", "ok then"), ("A", "You are clueless."), ("A", "You are clueless."), ("C", "hm"), ("A", "bye")], linked=False, timed=False)
+    res = analyze_phase1(rows, [cand(4, target="B", strength=3)])
+    assert res["status"] == "not_read" and res["events"] == [] and "stage" not in res
+    a = res["analytics"]; sp = {s["speaker"]: s for s in a["speakers"]}
+    assert a["basis"] == "order and speakers only" and a["messages"] == 7 and "no stage" in a["note"] and "hostile" in a["note"]
+    assert (sp["A"]["messages"], sp["B"]["messages"], sp["C"]["messages"]) == (4, 2, 1) and sp["A"]["share"] == round(4 / 7, 3) and sp["A"]["longest_run"] == 2
+    assert a["turns"] == {"changes_of_speaker": 4, "longest_run_length": 2, "longest_run_speaker": "B"}
+    assert a["repeats"] == [{"speaker": "A", "n": 5, "repeat_of": 4}] and sp["C"]["messages_after_their_last"] == 1 and sp["B"]["messages_after_their_last"] == 4
+    assert a["data_present"] == {"with_time": 0, "with_reply_link": 0, "time_span_seconds": None}
+    txt = json.dumps(a).lower()
+    for word in ("stage", "risk", "warning", "hostile_count", "flagged", "escalat"): assert word not in txt.replace("no stage, no risk and no warning, and it does not say whether anything in it is hostile", "")
+
+
+def test_analytics_never_use_the_candidates_so_loud_words_change_nothing():
+    rows = chat([("A", "a"), ("B", "b"), ("A", "c")], linked=False, timed=False)
+    assert analyze_phase1(rows, [])["analytics"] == analyze_phase1(rows, [cand(2, target="A", strength=3)])["analytics"]
+
+
+def test_analytics_are_also_given_when_the_chat_is_read_and_with_a_time_span():
+    res = analyze_phase1(chat([("A", "a"), ("B", "b"), ("A", "c")]), [])
+    assert res["status"] == "read" and res["analytics"]["data_present"]["time_span_seconds"] == 120.0 and res["analytics"]["data_present"]["with_reply_link"] == 2
+    assert analyze_phase1([], [])["analytics"]["messages"] == 0 and analyze_phase1([], [])["analytics"]["speakers"] == []
+
+
+def test_the_gate_still_decides_the_reading():
+    rows = chat([("A", "x")] + [("B", "You are clueless.")] * 3, linked=False, timed=False)
+    r = analyze_phase1(rows, [cand(n, target="A", strength=3) for n in (2, 3, 4)])
+    assert r["status"] == "not_read" and r["events"] == [] and r["behaviour"] is None and r["analytics"]["messages"] == 4
+
+
+def test_analytics_in_live_snapshots_and_in_the_phase_2_entry_point():
+    from ptb_app.felixa_fem import LiveReader, analyze
+    s = LiveReader().add({"n": 1, "speaker": "A", "text": "hi"})
+    assert s["status"] == "not_read" and s["analytics"]["messages"] == 1 and s["stage"] is None
+    r = analyze(chat([("A", "x"), ("B", "y")], linked=False, timed=False), []); assert r["status"] == "not_read" and r["analytics"]["messages"] == 2 and r["exchange_results"] == []

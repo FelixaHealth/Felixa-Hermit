@@ -27,7 +27,7 @@ class LiveReader:
         res = analyze(self.messages, self.candidates, self.profile, self.gate)
         n = self.messages[-1].get("n") if self.messages else None
         n = n if isinstance(n, int) else len(self.messages)
-        base = {"n": n, "status": res["status"], "reason": res["reason"], "gate": res["gate"], "profile": res["profile"], "limits": res["limits"]}
+        base = {"n": n, "status": res["status"], "reason": res["reason"], "gate": res["gate"], "profile": res["profile"], "limits": res["limits"], "analytics": res["analytics"]}
         if res["status"] != "read":
             self.last = {**base, "exchange": None, "new_marks": [], "points": None, "stage": None, "stage_name": None, "quiet": []}; return self.last
         ex = next((e for e in res["exchange_results"] if n in e["ns"]), res["exchange_results"][-1] if res["exchange_results"] else None)

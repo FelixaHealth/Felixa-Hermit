@@ -3,7 +3,7 @@ No model is called. Same input, same output."""
 from __future__ import annotations
 from typing import Any, Mapping, Sequence
 
-from . import behaviour, profiles
+from . import behaviour, descriptive, profiles
 from .checker import check, group_exchanges
 from .model import Candidate, Message
 
@@ -25,10 +25,10 @@ def analyze_phase1(messages: Sequence[Any], candidates: Sequence[Any], profile: 
         seen_n.add(mm.n); msgs.append(mm)
     cands = [c if isinstance(c, Candidate) else Candidate.from_mapping(c) for c in (candidates or ())]
     gate = behaviour.gate_result(msgs, gate_t)
-    base = {"engine": "felixa_fem", "version": VERSION, "phase": 1, "profile": {**prof.to_dict(), "known": known}, "gate": gate, "limits": LIMITS}
+    base = {"engine": "felixa_fem", "version": VERSION, "phase": 1, "profile": {**prof.to_dict(), "known": known}, "gate": gate, "limits": LIMITS, "analytics": descriptive.describe(msgs)}
     if not gate["passed"]:
         return {**base, "status": "not_read", "reason": gate["reason"], "exchanges": [], "events": [], "behaviour": None, "candidates_received": len(cands),
-                "notes": notes + ["No stage and no risk is given. This is not \"calm\"."]}
+                "notes": notes + ["No stage and no risk is given. This is not \"calm\". The analytics describe the chat (order and speakers only); add times or reply links to unlock a reading."]}
     exchanges = group_exchanges(msgs); events, cn = check(msgs, exchanges, cands)
     sig = behaviour.signals(msgs, prof, [e.n for e in events if e.kind == "boundary"])
     notes += cn + ["Phase 1: events and behaviour signals only. Stages, predicates and marks are not built yet."]
