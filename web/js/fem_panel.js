@@ -8,6 +8,11 @@ const LEVEL = { S0: 0, S1: 1, S2: 2, S3: 3, S4: 4 };
 const NAMES = ['Constructive or neutral', 'Emerging tension', 'Hostile incident', 'Escalating conflict', 'Breakdown'];
 const QUIET = ['Nothing', 'Possibly ignored', 'Frozen out', 'Shut out'];
 const states = new WeakMap();          // result -> 'loading' | 'failed'
+const choice = { model: undefined };   // the reader the person picked: '' = word rules only, else an Ollama model of this computer; undefined = not chosen yet (the app's default model, if Ollama is there)
+
+// The local models the AI reader may use: Ollama on this computer only (the chat does not leave it).
+export function localModels(options) { const e = options && Array.isArray(options.engines) ? options.engines.find((x) => x.key === 'ollama') : null; return e && e.available && Array.isArray(e.models) ? e.models.map((m) => ({ id: m.id, label: m.label || m.id })) : []; }
+export function defaultReader(options) { const e = options && Array.isArray(options.engines) ? options.engines.find((x) => x.key === 'ollama') : null; const ms = localModels(options); return e && e.default_model && ms.some((m) => m.id === e.default_model) ? e.default_model : (ms[0] ? ms[0].id : ''); }
 
 // What the Core says: the highest stage and the first message at S2 and at S3 (from the stage after each message).
 export function coreFacts(E) {
@@ -54,6 +59,8 @@ function analyticsBlock(a) {
     a.repeats && a.repeats.length ? h('p', { class: 'hm-sub' }, `${a.repeats.length} message${a.repeats.length === 1 ? '' : 's'} repeated word for word by the same person.`) : null);
 }
 
+const readerNow = () => (choice.model === undefined ? defaultReader(S.options) : choice.model);
+
 export function femPanel(R, repaint) {
   const intro = h('p', { class: 'hm-sub' }, 'FEM runs beside the Core. It reads times and reply links as well as words, and says "not read" when they are missing. It has not been checked against human labels, so no accuracy is claimed.');
   const wrap = (...kids) => [h('section', { class: 'esc-card fem-card', 'aria-labelledby': 'fem-h' }, h('h2', { id: 'fem-h' }, 'FEM beside the Core'), intro, ...kids)];
@@ -61,17 +68,20 @@ export function femPanel(R, repaint) {
   if (!R.fem) {
     const btn = h('button', { class: 'btn btn-primary', type: 'button', disabled: st === 'loading' || !S.jobId, on: { click: () => {
       states.set(R, 'loading'); repaint();
-      api.jobFem(S.jobId).then((got) => { if (S.result !== R) return; if (got.fem) R.fem = got.fem; if (got.escalation && !R.escalation) R.escalation = got.escalation; if (got.times && !R.times) R.times = got.times; states.delete(R); repaint(); })
+      api.jobFem(S.jobId, readerNow() || null).then((got) => { if (S.result !== R) return; if (got.fem) R.fem = got.fem; if (got.escalation && !R.escalation) R.escalation = got.escalation; if (got.times && !R.times) R.times = got.times; states.delete(R); repaint(); })
         .catch(() => { if (S.result !== R) return; states.set(R, 'failed'); repaint(); });
     } } }, st === 'loading' ? 'Reading with FEM...' : 'Read this chat with FEM');
-    return wrap(btn, st === 'failed' ? h('p', { class: 'field-error', role: 'alert' }, 'FEM could not read this chat now. Nothing is shown as calm. You can try again.') : null,
+    const ms = localModels(S.options), pick = h('select', { class: 'input fem-reader', 'aria-label': 'How FEM reads the chat', on: { change: (e) => { choice.model = e.target.value; repaint(); } } },
+      h('option', { value: '', selected: readerNow() === '' }, 'Word rules only (no AI)'), ms.map((m) => h('option', { value: m.id, selected: readerNow() === m.id }, `AI reader on this computer: ${m.label}`)));
+    const how = h('p', { class: 'hm-sub' }, ms.length ? 'The AI reader runs on Ollama on this computer. Your text does not leave it. It is slower than word rules and finds much more. If it does not work, FEM says so and shows nothing as calm.' : 'The AI reader needs Ollama on this computer. It was not found, so FEM reads with word rules only.');
+    return wrap(ms.length ? h('div', { class: 'fem-pick' }, h('label', { class: 'hm-sub' }, 'Read with'), pick) : null, how, btn, st === 'failed' ? h('p', { class: 'field-error', role: 'alert' }, 'FEM could not read this chat now. Nothing is shown as calm. You can try again.') : null,
       !S.jobId ? h('p', { class: 'hm-sub' }, 'The chat is no longer on the server, so FEM cannot read it. Run the analysis again.') : null);
   }
   const F = femFacts(R.fem), C = coreFacts(R.escalation);
   const A = analyticsBlock(R.fem.analytics);
   if (!F.read) return wrap(h('div', { class: 'esc-note', role: 'status' }, h('p', null, h('b', null, F.failed ? 'FEM could not read this chat.' : 'FEM did not read this chat.')), h('p', null, F.reason),
     h('p', null, `The Core read it on words alone and says S${C.stage}. FEM gives no stage and no risk here, and this is not "calm".`)), A);
-  const diffs = differences(C, F);
+  const diffs = differences(C, F); const rd = R.fem.reader ? h('p', { class: 'hm-sub' }, `Read with the AI reader ${R.fem.reader.model}: ${R.fem.reader.messages_read} of ${R.fem.reader.messages_total} messages` + (R.fem.reader.failed_windows ? `. ${R.fem.reader.failed_windows} of ${R.fem.reader.windows} parts did not work; those messages were read by word rules only.` : '.')) : h('p', { class: 'hm-sub' }, 'Read with word rules only (no AI).');
   return wrap(h('table', { class: 'fem-table', 'aria-label': 'The Core and FEM side by side' }, h('thead', null, h('tr', null, h('th', null, ''), h('th', null, 'Core'), h('th', null, 'FEM'))),
     h('tbody', null,
       row('Highest stage', `S${C.stage}: ${NAMES[C.stage]}`, `S${F.stage}: ${NAMES[F.stage]}`),
@@ -79,6 +89,6 @@ export function femPanel(R, repaint) {
       row('First escalating message (S3)', at(C.s3), at(F.s3)),
       row('Early warning', 'not given', at(F.warning)),
       row('Quiet track', 'not given', F.quiet ? `Q${F.quiet}: ${QUIET[F.quiet]}${F.quietMark != null ? ` (from message ${F.quietMark})` : ''}` : 'Q0: Nothing'))),
-    h('div', { class: 'fem-diff', role: 'status' }, diffs.length ? diffs.map((d) => h('p', null, d)) : h('p', null, 'The Core and FEM agree on the stage and the escalating message here.')),
+    rd, h('div', { class: 'fem-diff', role: 'status' }, diffs.length ? diffs.map((d) => h('p', null, d)) : h('p', null, 'The Core and FEM agree on the stage and the escalating message here.')),
     h('p', { class: 'hm-sub' }, 'Neither is shown to be right: there are no human labels for this chat. The quiet track describes a pattern and cannot tell busy from ignoring.'), A);
 }

@@ -171,7 +171,7 @@ class ExtraTracksIn(Strict):
 
 
 class FemIn(Strict):
-    pass                                                                                   # no choices: the same chat, time frame, volume and context as the run
+    reader_model: Optional[str] = Field(None, max_length=120, pattern=r"^[A-Za-z0-9._:/\-]+$")          # an Ollama model of this computer that reads the chat first (the AI reader); left out = word rules only. The same chat, time frame, volume and context as the run
 
 
 class AnalyseIn(Strict):
@@ -736,6 +736,11 @@ def create_app() -> FastAPI:
         up = store.job_upload(job_id)
         if up is None: return err(404, "upload_not_found", "That file is gone. Please upload your chat again.")
         req = {**r, "engine": {"key": "rules", "model": None, "mode": None}, "tracks": ["escalation"], "tracks_min": None, "fem": True}
+        if body.reader_model:
+            installed = callers.ollama_models()
+            if installed is None: return err(409, "ollama_missing", "Ollama was not found on this computer. Start Ollama to use the AI reader, or read with word rules only.")
+            if body.reader_model not in [m["id"] for m in installed]: return err(400, "model_not_found", "That model is not installed in Ollama on this computer.")
+            req["fem_reader"] = {"model": body.reader_model}          # only this computer's own Ollama: the chat does not leave it
 
         def work():
             with _slots:

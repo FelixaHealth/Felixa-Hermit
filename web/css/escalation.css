@@ -379,3 +379,5 @@
 .fem-table th, .fem-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line, rgba(127, 127, 127, 0.3)); vertical-align: top; }
 .fem-diff p { margin: 4px 0; }
 .fem-an h3 { margin: 8px 0 2px; font-size: 1rem; }
+.fem-pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.fem-reader { max-width: 100%; }

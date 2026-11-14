@@ -293,3 +293,11 @@ Code under test is frozen at commit `a798068` (nothing in `felixa_fem/`, `fem_ad
 - Words only, FEM is no better than the Core.
 - The sample is small (8 chats with a labelled R, 15 flags): a difference of two or three chats moves a number by 20 points.
 **What was not done after the result.** No rule was changed. This set is now a tuning set if anything is changed from here.
+
+---
+
+## The AI reader in the FEM tab (2026-11-14)
+
+**What the person sees.** In the FEM tab a "Read with" list: word rules only, or the AI reader with any model installed in Ollama on this computer (the app's default model is preselected when Ollama is there). The chat does not leave the computer (only Ollama on this machine is accepted; cloud engines are not offered). The result says which model read it and how many messages were read, and how many parts failed (those messages are then read by word rules only, said in words). If no part works, the answer is "not read" with the reason, never calm. Word rules only stays one choice; the whole list is missing when Ollama is not found.
+**What was changed.** `main.py`: `POST /api/jobs/{id}/fem` takes an optional `reader_model` (checked against the installed models; 409 if Ollama is missing, 400 if the model is not installed, 422 for a bad name). `pipeline.py`: passes it on. `fem_adapter.run_safe` runs `fem_reader.read` and hands the findings to the checker. `web/js/fem_panel.js`, `api.js`, 2 CSS lines. Tests: 3 new in `tests/test_job_fem.py` (a fake model; its findings pass through the checker, a finding for a message that does not exist is dropped, a reader that fails gives "not read", the model must be installed); 5 new checks in `web/tests/fem_panel.mjs`. Tried in the in-app browser on a test copy of the app (port 8899, stopped afterwards): demo chat, `qwen2.5:14b`, 99 of 99 messages read; the stage went from S3 (word rules) to S4, with the first hostile incident at message 10 (word rules: 30). The live app on port 8795 was not restarted and still runs the old code.
+**One reader, not two.** The app uses one model. The "two readers must agree" rule is built (`agree_readers`) but not offered in the app yet: it doubles the time, and on the fresh set it did not clearly help.

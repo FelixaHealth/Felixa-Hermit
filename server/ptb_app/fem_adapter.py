@@ -186,9 +186,20 @@ def parse_reader_output(text: str) -> list[dict] | None:
     return out
 
 
-def run_safe(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any = None, banter: str = "standard") -> dict:
-    """FEM phase 2 for the app. It never raises: any failure ends in an answer that says FEM could not read the chat (never "calm"), and the log holds the error type, never text."""
-    try: return run(prepared, flags, profile, banter, phase=2)
+def run_safe(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any = None, banter: str = "standard", reader: Mapping | None = None) -> dict:
+    """FEM phase 2 for the app. It never raises: any failure ends in an answer that says FEM could not read the chat (never "calm"), and the log holds the error type, never text.
+    `reader`: {"model": an Ollama model of this computer}: the AI reader (fem_reader.py) reads first and its findings go to the checker with the word rules. If the reader does not work for any window the answer is "not read"."""
+    try:
+        extra: list = []; info = None
+        if reader and reader.get("model"):
+            import asyncio
+            from . import fem_reader
+            try: got = asyncio.run(fem_reader.read(prepared, str(reader["model"]))); extra = got.pop("candidates"); info = got
+            except Exception as e:                                                                          # noqa: BLE001
+                import logging
+                logging.getLogger("ptb.fem").error("fem reader failed: %s", type(e).__name__)
+                info = {"model": str(reader["model"]), "windows": 1, "failed_windows": 1, "reasons": [type(e).__name__], "messages_total": len(prepared), "messages_read": 0}
+        return run(prepared, flags, profile, banter, phase=2, extra=extra, reader=info)
     except Exception as e:                                                                                  # noqa: BLE001
         import logging
         logging.getLogger("ptb.fem").error("fem failed: %s", type(e).__name__)
