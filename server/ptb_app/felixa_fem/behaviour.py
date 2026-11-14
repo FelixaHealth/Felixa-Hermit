@@ -13,6 +13,7 @@ MIN_GAPS_FOR_BASELINE = 3    # fewer measured gaps than this: the group's normal
 IGNORED_MIN_OTHERS = 2       # later messages from others that got answers (spec 7)
 SLOW_MIN = 2                 # slow replies by one person before it is a sign
 STOPPED_AFTER = 10           # group messages with nothing from the person (spec 7, Q3 data; the track itself is phase 2)
+HUB_SPEAKERS = 3             # a post that replies from at least this many different people point at is a hub (an original post, a thread starter); one person replying again and again does not make a hub
 REPEAT_SIMILARITY = 0.9
 REPEAT_MIN_CHARS = 4
 
@@ -89,6 +90,11 @@ def signals(msgs: Sequence[Message], profile: Profile, refusal_ns: Sequence[int]
     k = profile.ignored_after_k
     last_t = max([m.t for m in speech if m.t is not None] or [None]) if any(m.t is not None for m in speech) else None
     answered_ns = set(ans)
+    # hubs: in forums and comment threads everybody replies to the original post, not to each other. A reply to a hub is a comment on the post, so that nobody answers it is normal and is not "ignored".
+    by_target: dict = {}
+    for m in speech:
+        if m.reply_to in ids and ids[m.reply_to].speaker != m.speaker: by_target.setdefault(m.reply_to, []).append(m.speaker)
+    hubs = {mid for mid, who in by_target.items() if len(set(who)) >= HUB_SPEAKERS}
     per = []
     for m in speech:
         a = ans.get(m.n); b = base.get(m.speaker); agap = (a.t - m.t) if (a and a.t is not None and m.t is not None and a.t >= m.t) else None
@@ -96,6 +102,7 @@ def signals(msgs: Sequence[Message], profile: Profile, refusal_ns: Sequence[int]
         later_others = [x for x in speech[pos[m.n] + 1:] if x.speaker != m.speaker]
         others_answered = sum(1 for x in later_others if x.n in answered_ns)
         if a is not None: state = "answered"
+        elif m.reply_to in hubs: state = "comment_on_post"
         elif deadline is None or last_t is None: state = "unknown"          # no baseline or no times: we cannot say it went unanswered
         elif last_t < deadline: state = "too_early"                           # the chat ended before the answer was due
         else: state = "unanswered"
@@ -132,4 +139,4 @@ def signals(msgs: Sequence[Message], profile: Profile, refusal_ns: Sequence[int]
         after = len(speech) - 1 - pos[mine[-1].n]
         if after >= STOPPED_AFTER and p not in left: events.append({"n": mine[-1].n, "speaker": p, "presence": "stopped", "silent_for_messages": after, "t": mine[-1].t})
     return {"baseline_all": base_all, "ignored_after_k": k, "reply_basis": basis, "per_message": per, "repeats": rep, "slow_replies": slow, "presence": events,
-            "unanswered_total": {p: sum(1 for x in per if x["speaker"] == p and x["answer_state"] == "unanswered") for p in speakers}}
+            "hubs": sorted(ids[h].n for h in hubs), "unanswered_total": {p: sum(1 for x in per if x["speaker"] == p and x["answer_state"] == "unanswered") for p in speakers}}

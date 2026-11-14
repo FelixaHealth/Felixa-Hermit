@@ -263,3 +263,26 @@ def test_the_worked_example_of_fem_explained_under_the_literal_spec_rules():
     assert [(n, m) for n, m in marks(ex) if m in "YWRG"] == [(3, "Y"), (4, "W"), (6, "R"), (11, "G")]
     assert {("rising", 6), ("pressure_loop", 6), ("boundary", 6), ("mutual", 8), ("widening", 9), ("boundary", 10)} <= set(preds(r))
     assert ex["loud"]["signs_by_message"]["7"] == [2, 3, 8] and ex["loud"]["signs_by_message"]["8"] == [3, 7] and ex["loud"]["signs_by_message"]["9"] == [2, 4]
+
+
+# ---------- star-shaped reply links (forums, comment threads) ----------
+def thread(replies, gap=60.0):
+    """Message 1 is the original post by O; `replies`: (speaker, text, answers n). Times a minute apart."""
+    rows = [{"n": 1, "message_id": "M1", "speaker": "O", "text": "My post.", "t": 1000.0}]
+    for i, (s, t, to) in enumerate(replies, 2): rows.append({"n": i, "message_id": f"M{i}", "speaker": s, "text": t, "t": 1000.0 + gap * i, "reply_to": f"M{to}"})
+    return rows
+
+
+def test_comments_on_a_post_are_not_ignored_when_nobody_answers_them():
+    rows = thread([(s, f"comment {i}", 1) for i, s in enumerate("ABCDEFGH", 1)])
+    r = analyze(rows, [], "general"); b = r["behaviour"]; ex = r["exchange_results"][0]
+    assert b["hubs"] == [1] and not any(p["ignored"] for p in b["per_message"]) and all(p["stage"] == 0 for p in ex["quiet"]) and marks(ex) == []
+    assert {p["answer_state"] for p in b["per_message"] if p["n"] > 1} == {"comment_on_post"}
+
+
+def test_a_person_unanswered_in_a_real_back_and_forth_under_a_post_is_still_q2():
+    # A, B, C comment on the post and answer each other; P answers B three times and nobody answers P
+    rows = thread([("A", "c1", 1), ("B", "c2", 1), ("C", "c3", 1), ("P", "I disagree with B", 3), ("A", "to B", 3), ("B", "to A", 6), ("C", "to B", 7), ("P", "B, are you there?", 3), ("A", "to C", 8), ("B", "to A", 10), ("C", "to B", 11), ("P", "Hello?", 3), ("A", "to C", 12), ("B", "to A", 14), ("C", "to B", 15), ("A", "to B", 16)])
+    r = analyze(rows, [], "general"); p = {x["person"]: x for x in r["exchange_results"][0]["quiet"]}
+    assert r["behaviour"]["hubs"] == [1]          # message 4 is answered to by one person only: not a hub, however often P replies to it
+    assert p["P"]["stage"] == 2 and p["A"]["stage"] == 0 and p["B"]["stage"] == 0 and p["C"]["stage"] == 0
