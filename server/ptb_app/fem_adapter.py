@@ -89,6 +89,27 @@ def candidates_for(msgs: Sequence[Mapping], flags: Sequence[Mapping] = (), bante
     return cands
 
 
+def agree_readers(lists: Sequence[Sequence[Mapping]]) -> list[dict]:
+    """Findings of several AI readers (each a list of candidates) combined so that a false alarm needs all of them to be wrong at once. A harm is kept for a message only when EVERY reader proposed a harm for it; it is kept at the mildest of them
+    (the lower strength and its code; a target only if they agree on it; endorsed only if all say endorsed). A refusal or stop request and a repair (they raise no stage) are kept when any reader proposed them. One reader on its own gives its findings unchanged."""
+    if len(lists) == 1: return [dict(c) for c in lists[0]]
+    is_h = lambda c: any(x not in ("BND", "ESC-14") for x in c.get("codes") or ())
+    out: list[dict] = []; by_reader = [{} for _ in lists]
+    for k, lst in enumerate(lists):
+        for c in lst: by_reader[k].setdefault(c["n"], []).append(c)
+    for n in sorted(set().union(*[set(d) for d in by_reader])):
+        harm = [[c for c in d.get(n, []) if is_h(c)] for d in by_reader]
+        if all(harm):
+            pick = [min(h, key=lambda c: int(c.get("intensity") or 0)) for h in harm]; low = min(pick, key=lambda c: int(c.get("intensity") or 0)); targets = {c.get("target") for c in pick}
+            out.append({**low, "target": targets.pop() if len(targets) == 1 else None, "stance": "endorsed" if all(c.get("stance") == "endorsed" for c in pick) else next(c["stance"] for c in pick if c.get("stance") != "endorsed"), "source": "ai", "source_ref": f"agreed by {len(lists)} readers"})
+        for d in by_reader:
+            for c in d.get(n, []):
+                if not is_h(c): out.append(c); break
+            else: continue
+            break
+    return out
+
+
 def guard_ai(extra: Sequence[Mapping], msgs: Sequence[Mapping]) -> list[dict]:
     """The checker's own stance rule on what an AI reader proposes: a harm proposed as "endorsed" for a message with laughter or a fond word in it is banter ("humour"), as the word rules read it (escalation_adapter._stance). An AI reader marked friendly teasing
     with laughs and emojis as attacks (seen on the benchmark); the same words read by the word rules were never counted. A quote, a report or a denial the reader found is kept as it said."""

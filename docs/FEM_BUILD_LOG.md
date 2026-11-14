@@ -201,3 +201,12 @@ The reader finds far more (better stage match, better escalation point), and it 
 **Next.** Cut the false alarms (a second reader or a stricter rule for "feeds itself"), add the "needs an answer" question, tune the prompt on a dev part of the chats and test on the rest.
 
 **Same test with the Claude login (`haiku`, `claude_cli`, made-up chats only).** FEM with the reader: loud stage exact 59%, within one 82%, "feeds itself" message within one 86% (7 labelled chats), false R flags 14, 36% of them on low chats. The Core with the same reader: 56%, 87%, 88%, 17 flags, 41%. So the picture is the same with a very different reader: far better recall, and false alarms above the 20% bar. The Claude reader is also the family that wrote the chats and two of the three labellers, so its numbers are probably flattering. Files: `reader_claude_haiku.json`, `benchmark_dev_claude_haiku.json`.
+
+---
+
+## Two readers must agree (2026-11-14)
+
+`fem_adapter.agree_readers`: a harm counts for a message only if every reader proposed a harm for it, kept at the milder strength; refusals and repairs (they raise no stage) need one reader; one reader on its own is unchanged. `ai_eval.py benchmark --reader A --reader B [--only "setting,setting"]` adds `fem_agree` and `core_agree`. 10 tests in `tests/test_fem_reader.py`.
+**All 40 chats (Qwen 32b + Claude haiku agree):** FEM loud stage exact 59%, within one 85%, "feeds itself" within one 57%, false R flags 10, 20% of them on low chats (one reader alone: 11 flags, 27%; words only: 3 flags, 0%). The Core with the same two readers: 51%, 82%, 18 flags, 44% wrong. So FEM's own two-kinds-of-signs rule for S3 already holds back false alarms the Core lets through, and agreement helps a little more.
+**Tuned on part, tested on the rest (gaming, workplace, service = 24 chats; family, forum = 16 chats).** On the first part agreement cut false R flags from 33% to 0%. On the held-out part it did not help: 33% (2 of 6 flags wrong) against 20% (1 of 5) for one reader. With 5 or 6 flags a part, one flag moves the rate by 17 to 20 points, so this shows nothing either way.
+**Honest reading.** Agreement may cut false alarms; 40 AI-written chats cannot show it. The reader results are agreement with AI judgement, not accuracy. To settle this the set needs hundreds of chats, written by more than one family of writers, and the same three labellers (or more) on all of them.

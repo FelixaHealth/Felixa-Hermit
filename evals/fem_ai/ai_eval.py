@@ -3,7 +3,7 @@ WHAT THIS IS: agreement with AI judgement, on made-up chats. WHAT IT IS NOT: acc
 Guards: only labels of kind "ai" are taken; a single labeller is refused (nothing to agree with); fields the labellers disagree on are "contested" and left out; low agreement between the labellers is reported next to every number.
 
 Use:  python evals/fem_ai/ai_eval.py consensus chats.json labels_a.json labels_b.json [labels_c.json] > consensus.json
-      python evals/fem_ai/ai_eval.py benchmark chats.json consensus.json [--reader reader_qwen32b.json]
+      python evals/fem_ai/ai_eval.py benchmark chats.json consensus.json [--reader reader_qwen32b.json [--reader reader_claude_haiku.json]] [--only "gaming community,workplace team"]
 Label files are the format of evals/fem_rater/fem_eval.py with "kind": "ai" and a "labeller" id."""
 from __future__ import annotations
 import importlib.util
@@ -107,12 +107,15 @@ def _score(rows: Mapping, lab: Mapping, ids: Sequence[str], engine: str) -> dict
             "false_R_flags": len(flags), "false_R_rate": _rate(len(low), len(flags))}
 
 
-def benchmark(chats: Mapping, cons: Mapping, profile=None, reader: Mapping | None = None) -> dict:
+def benchmark(chats: Mapping, cons: Mapping, profile=None, reader: Mapping | None = None, readers: Sequence[Mapping] = (), only_settings: Sequence[str] = ()) -> dict:
     """FEM and the Core against the AI consensus. With `reader` (the saved output of run_reader.py) two more readings are added: the Core and FEM with the AI reader's findings on top of the word rules (core_ai, fem_ai)."""
     if cons.get("kind") != "ai_consensus": raise ValueError("The consensus file is not an AI consensus.")
-    lab = cons["labels"]; ex = {e["id"]: e for e in chats["exchanges"]}; ids = sorted(set(lab) & set(ex))
+    lab = cons["labels"]; ex = {e["id"]: e for e in chats["exchanges"]}; ids = sorted(i for i in set(lab) & set(ex) if not only_settings or ex[i].get("setting") in only_settings)
+    from ptb_app import fem_adapter
+    readers = list(readers) or ([reader] if reader else []); reader = readers[0] if readers else None
     engines: dict = {"core": {}, "fem": {}}
     if reader: engines.update({"core_ai": {}, "fem_ai": {}})
+    if len(readers) > 1: engines.update({"core_agree": {}, "fem_agree": {}})
     for i in ids:
         msgs = ex[i]["messages"]
         f = E.fem_read(msgs, profile); engines["fem"][i] = {"read": f["read"], **({"loud": f["loud"], "R": f["R"], "Y": f["Y"], "quiet": f["quiet"], "Q": f["Q"]} if f["read"] else {})}; engines["core"][i] = {"read": True, **_core(msgs)}
@@ -121,6 +124,12 @@ def benchmark(chats: Mapping, cons: Mapping, profile=None, reader: Mapping | Non
             if ok:
                 f2 = E.fem_read(msgs, profile, cands); engines["fem_ai"][i] = {"read": f2["read"], **({"loud": f2["loud"], "R": f2["R"], "Y": f2["Y"], "quiet": f2["quiet"], "Q": f2["Q"]} if f2["read"] else {})}; engines["core_ai"][i] = {"read": True, **_core(msgs, cands)}
             else: engines["fem_ai"][i] = {"read": False}; engines["core_ai"][i] = {"read": False}          # the AI reader did not work for this chat: not read, never calm
+        if len(readers) > 1:
+            rcs = [(r.get("chats") or {}).get(i) for r in readers]; ok2 = all(rc and not (rc.get("windows") and rc.get("failed_windows") == rc.get("windows")) for rc in rcs)
+            if ok2:
+                cands = fem_adapter.agree_readers([rc["candidates"] for rc in rcs]); f3 = E.fem_read(msgs, profile, cands)
+                engines["fem_agree"][i] = {"read": f3["read"], **({"loud": f3["loud"], "R": f3["R"], "Y": f3["Y"], "quiet": f3["quiet"], "Q": f3["Q"]} if f3["read"] else {})}; engines["core_agree"][i] = {"read": True, **_core(msgs, cands)}
+            else: engines["fem_agree"][i] = {"read": False}; engines["core_agree"][i] = {"read": False}
     settings = sorted({ex[i].get("setting") for i in ids}); out: dict = {"is_a_score": False, "human_validated": False, "basis": DISCLAIMER, "chats": len(ids), "reader": ({"model": reader.get("model")} if reader else None),
                                                                   "contested": {f: sum(1 for i in ids if f in lab[i]["contested"]) for f in ("loud", "quiet", "mark_Y", "mark_R", "mark_Q")}, "overall": {}, "per_setting": {}}
     for name, rows in engines.items():
@@ -142,8 +151,8 @@ def main(argv: Sequence[str]) -> int:
         docs = [json.loads(Path(p).read_text()) for p in argv[2:]]
         print(json.dumps({**consensus(docs), "agreement": labeller_agreement(docs)}, indent=1)); return 0
     if len(argv) >= 3 and argv[0] == "benchmark":
-        rd = json.loads(Path(argv[argv.index("--reader") + 1]).read_text()) if "--reader" in argv else None
-        print(json.dumps(benchmark(json.loads(Path(argv[1]).read_text()), json.loads(Path(argv[2]).read_text()), None, rd), indent=1)); return 0
+        rds = [json.loads(Path(argv[k + 1]).read_text()) for k, a in enumerate(argv) if a == "--reader"]; only = argv[argv.index("--only") + 1].split(",") if "--only" in argv else ()
+        print(json.dumps(benchmark(json.loads(Path(argv[1]).read_text()), json.loads(Path(argv[2]).read_text()), None, None, rds, only), indent=1)); return 0
     print(__doc__); return 2
 
 

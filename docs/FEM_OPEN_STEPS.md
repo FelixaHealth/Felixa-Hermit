@@ -10,7 +10,8 @@ Every step I recommended and have not finished. When one is done or dropped, it 
 | 14 | ~~Decide Q1: one or two messages~~ | low | **Done 2026-11-14.** Q1 stays at one but is only "Possibly ignored" (a hint); Q2 is the signal |
 | 15 | The AI reader should also judge "did this message need an answer?" (a question or request vs "ok thanks"), to cut false Q1 hints | high | Part of the reader (step 12) |
 | 12 | **Better reader for mild digs, sarcasm and pile-on lines** | high | **Partly done.** Reader built; loud stage 44% to 59% exact, but false "feeds itself" flags 27% to 36% (bar: 20%). See step 16 |
-| 16 | **Cut the reader's false alarms** (a second reader that must agree, or a stricter rule for "feeds itself"), add the "did this need an answer?" question, tune the prompt on part of the chats and test on the rest | high | **Recommended next** |
+| 16 | **Cut the reader's false alarms** | high | **Partly done.** Two readers must agree: false R 27% to 20% on all 40 chats, but not on the held-out part (too few flags to tell). Left: the "did this need an answer?" question, prompt tuning. Needs more chats first (step 18) |
+| 18 | **Many more chats** (hundreds): Ollama and Claude writers, several settings, all three labellers, a tune part and a test part. Without it no rule or prompt change can be judged | medium | **Recommended next** |
 | 17 | Wire the reader into the FEM tab (model choice, local Ollama default, on a button) and fine-tune a reader on the AI-labelled chats | high | After step 16 |
 | 13 | Add a bigger Ollama labeller (`qwen2.5:32b`) and a non-Claude set of chat writers to cut the same-family bias in the consensus | medium | Later |
 | 2 | Survey public datasets that have human labels (licence, label fit), small importer, separate human check | medium | After step 1 |

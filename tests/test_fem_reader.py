@@ -92,3 +92,16 @@ def test_a_mild_attack_from_the_reader_is_softened_to_a_provocation_and_a_clear_
     ai = [{"n": 1, "codes": ["ESC-02"], "intensity": 1, "target": "P2", "stance": "endorsed", "source": "ai"}, {"n": 2, "codes": ["ESC-02"], "intensity": 2, "target": "P1", "stance": "endorsed", "source": "ai"}]
     by = {e["n"]: e for e in fem_adapter.run(p, [], None, "standard", 2, ai)["events"]}
     assert by[1]["codes"] == ["ESC-03"] and by[1]["strength"] == 1 and by[2]["codes"] == ["ESC-02"] and by[2]["strength"] == 2
+
+
+def test_two_readers_must_agree_before_a_harm_counts():
+    h = lambda n, code="ESC-02", i=2, to="P2", s="endorsed": {"n": n, "codes": [code], "intensity": i, "target": to, "stance": s, "source": "ai"}
+    a = [h(1), h(2, i=3), h(3, "ESC-03", 1), {"n": 5, "codes": ["BND"], "intensity": 0, "target": "P1", "stance": "endorsed", "source": "ai"}]
+    b = [h(1, i=1), h(2, i=2, to="P1"), h(4), {"n": 6, "codes": ["ESC-14"], "intensity": 0, "target": None, "stance": "endorsed", "source": "ai"}]
+    out = {c["n"]: c for c in fem_adapter.agree_readers([a, b])}
+    assert out[1]["intensity"] == 1 and out[1]["target"] == "P2"                       # both: kept at the milder strength
+    assert out[2]["intensity"] == 2 and out[2]["target"] is None                       # they disagree on who: no target
+    assert 3 not in out and 4 not in out                                               # only one reader saw a harm: dropped
+    assert 5 in out and 6 in out                                                       # a refusal and a repair need one reader
+    assert [c["n"] for c in fem_adapter.agree_readers([a])] == [c["n"] for c in a]    # one reader: unchanged
+    assert fem_adapter.agree_readers([[h(1, s="humour")], [h(1)]])[0]["stance"] == "humour"      # endorsed only if all say endorsed
