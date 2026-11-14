@@ -52,7 +52,7 @@ def contempt_candidates(msgs: Sequence[Mapping]) -> list[dict]:
     return out
 
 
-def spread_candidates(msgs: Sequence[Mapping], known: Sequence[Mapping]) -> list[dict]:
+def spread_candidates(msgs: Sequence[Mapping], known: Sequence[Mapping], start: int = 0) -> list[dict]:
     """Sign 2. Only inside a hostile exchange: an earlier endorsed harmful message (from the other rules, not from this one) must exist between this message's writer and the person it answers, in either direction. The first message of an exchange cannot be sign 2.
     Strength 1; 2 when a personal attack is in the same message."""
     ids = {m["message_id"]: i for i, m in enumerate(msgs) if m.get("message_id")}
@@ -98,3 +98,22 @@ def run(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any
         if e["n"] in held: e["quote"] = WITHHELD
     res["held_for_review"] = held          # words about danger: set aside for a person, never read by this finder
     return res
+
+
+class Live:
+    """Real-time reading for the app: `add(prepared_message, flags)` with one message of a run at a time (pipeline.prepare's shape) returns felixa_fem's snapshot for it (stage now, marks that are new, the points of the exchange).
+    The word rules look at the new message only (their result for a message never changes later); the engine's flags, if given, are replaced as a whole each time because the engine may revise them."""
+    def __init__(self, profile: Any = None, banter: str = "standard"):
+        self.reader = felixa_fem.LiveReader(profile); self.level = ea.level_of(banter); self.msgs: list[dict] = []; self.word: list[dict] = []; self.flag: list[dict] = []; self._sent = 0
+
+    def add(self, prepared_message: Mapping, flags: Sequence[Mapping] | None = None) -> dict:
+        m = fem_messages([prepared_message])[0]; self.msgs.append(m); i = len(self.msgs) - 1
+        if m["_readable"] and not m["_held"]: self.word.extend(ea.rule_candidates({"n": m["n"], "text": m["text"]}, self.level))
+        self.word.extend(contempt_candidates(self.msgs[i:]))
+        self.word.extend(spread_candidates(self.msgs, self.word + self.flag, start=i))
+        if flags is not None:
+            held = {x["n"] for x in self.msgs if x["_held"]}; authors = {x["n"]: x["speaker"] for x in self.msgs}; texts = {x["n"]: x["text"] for x in self.msgs}
+            self.flag = [c for c in ea.flag_candidates(flags, {x["speaker"]: x["speaker"] for x in self.msgs}, authors, texts, self.level) if c["n"] not in held]
+        clean = {k: v for k, v in m.items() if not k.startswith("_")}
+        self.reader.messages.append(clean); self.reader.candidates = self.word + self.flag
+        snap = self.reader.snapshot(); snap["held_for_review"] = sorted(x["n"] for x in self.msgs if x["_held"]); return snap

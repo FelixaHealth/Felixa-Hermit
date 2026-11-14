@@ -92,7 +92,7 @@ def check(msgs: Sequence[Message], exchanges: Sequence[Exchange], candidates: Se
         order = c["harm_stance"] if harm and c["harm_stance"] else c["stance"]; stances = set(order)
         stance = "endorsed" if "endorsed" in stances and stances <= {"endorsed", "unknown"} else next((s for s in order if s != "unknown"), "unknown")
         target, basis = c["target"], ("named" if c["target"] else None)
-        if not target and m.reply_to in ids and ids[m.reply_to] in by_n:
+        if not target and m.reply_to in ids and ids[m.reply_to] in by_n and by_n[ids[m.reply_to]].speaker != m.speaker:          # a reply to one's own earlier message names no one: fall back to the previous other speaker
             target, basis = by_n[ids[m.reply_to]].speaker, "reply"
         if not target and ex:
             for pn in reversed([k for k in ex.ns if pos[k] < pos[n]]):

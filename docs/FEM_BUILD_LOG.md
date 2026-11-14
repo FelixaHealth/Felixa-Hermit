@@ -60,3 +60,15 @@ Predicates (section 5), loud and quiet tracks (6, 7) using the profile values, m
 
 ## Left
 Outlook; labelling guide and rater tool (should start before any tuning); AI reader (phase 3); engine switch in the app (phase 4); comparison against the Core's S3 rule (metric 9).
+
+---
+
+## Live reading (2026-11-14)
+
+Owner requirement: the app must read in real time and find the point of escalation.
+
+**Built.** `felixa_fem/live.py` `LiveReader.add(message, candidates)` returns a snapshot after every message: stage of its exchange now, quiet state, marks that are new (each with `known_at`), and the points of the exchange so far: `first_sign_n`, `warning_n` (W), `hostile_n` (first S2), `escalation_n` (first S3, the R mark, the point FEM reports as the point of escalation) and `breakdown_n` (first S4). App side: `fem_adapter.Live.add(prepared_message, flags=None)`; the word rules read each new message once, engine flags (if given) replace the old ones as a whole. `tests/test_felixa_fem_live.py` (10 tests; 125 pass with the others).
+**What the tests show.** No look-ahead: the stage after message N is identical whether or not later messages exist, for every N. The escalation point is known at the message where it happens (not later), the warning comes before the first hostile incident in the test chat, live and batch agree, a late candidate for an earlier message changes the snapshot, quiet findings arrive late with `known_at` greater than their message. Speed: a full re-read of 3,000 messages takes about 0.15 s, so re-reading after each message is fine for now; an incremental version is only needed for very long chats.
+**Not shown.** How accurate the point is. That needs labelled chats (spec section 10); the first target is "R within one message, 60 percent or more". Until then it is a reported point, not a verified one. Engine flags are batch output and may use later messages; live mode should either not pass them or accept that they arrive late.
+**Also changed.** The checker now falls back to the previous other speaker when a reply link points at the writer's own earlier message (before, such a message had no target and was never counted).
+**Decision pending.** The live gate needs a time or reply link on at least half of the messages so far; the first messages of a chat can therefore say "not read".
