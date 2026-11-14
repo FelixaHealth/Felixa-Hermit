@@ -210,3 +210,22 @@ The reader finds far more (better stage match, better escalation point), and it 
 **All 40 chats (Qwen 32b + Claude haiku agree):** FEM loud stage exact 59%, within one 85%, "feeds itself" within one 57%, false R flags 10, 20% of them on low chats (one reader alone: 11 flags, 27%; words only: 3 flags, 0%). The Core with the same two readers: 51%, 82%, 18 flags, 44% wrong. So FEM's own two-kinds-of-signs rule for S3 already holds back false alarms the Core lets through, and agreement helps a little more.
 **Tuned on part, tested on the rest (gaming, workplace, service = 24 chats; family, forum = 16 chats).** On the first part agreement cut false R flags from 33% to 0%. On the held-out part it did not help: 33% (2 of 6 flags wrong) against 20% (1 of 5) for one reader. With 5 or 6 flags a part, one flag moves the rate by 17 to 20 points, so this shows nothing either way.
 **Honest reading.** Agreement may cut false alarms; 40 AI-written chats cannot show it. The reader results are agreement with AI judgement, not accuracy. To settle this the set needs hundreds of chats, written by more than one family of writers, and the same three labellers (or more) on all of them.
+
+---
+
+## 60 more chats, a held-out test (2026-11-14)
+
+**Data.** 60 new made-up chats (12 per setting): 40 written by Claude writers (new topics), 20 by `qwen2.5:14b` on Ollama (`write_chats.py`, a different family; a 32b writer was far too slow, so 14b; 20 of 20 chats valid). Labelled by three labellers: Claude A (two agents, 30 chats each, merged), `qwen2.5:14b` and `qwen2.5:32b`. Consensus: loud-stage kappa lowest pair 0.73 (trusted), quiet-stage 0.33 (not trusted); 2 of 60 loud stages contested. Files in `evals/fem_ai/`: `raw2/`, `chats_dev2.json`, `labels2_*.json`, `consensus_dev2.json`, `reader2_*.json`, `chats_all.json` and `consensus_all.json` (all 100), `benchmark_all.json`, `benchmark_heldout.json`. The set has 100 chats; the first 40 were used to choose the guards and the agreement rule, so **the 60 new chats are a held-out test of those choices.**
+**Held-out result (60 chats; agreement with AI consensus, not accuracy).**
+| | Core, words | Core + reader | FEM, words | FEM + reader |
+|---|---|---|---|---|
+| Loud stage exact | 43% | 64% | 44% | 67% |
+| Loud stage within one | 85% | 93% | 87% | 92% |
+| "Feeds itself" message within one (6 labelled) | 0% | 67% | 0% | 67% |
+| False R flags (share on low chats) | 1 (0%) | 18 (44%) | 2 (50%) | 17 (47%) |
+All 100 chats: FEM + reader 64% exact, 91% within one, false R 28 flags (39%); two readers agreeing 63%, 88%, 25 flags (36%); Core + reader 60%, 88%, 37 flags (46%). FEM's quiet stage: 74% exact, 7 false Q flags (43%).
+**What held and what did not.**
+- **Held:** an AI reader lifts the stage match and finds the escalation point (the stage within one is about 92% on chats it had not been tuned on). FEM does a little better than the Core with the same reader and has fewer false alarms.
+- **Did not hold:** the false alarms. On the held-out chats they are 47%, far above the 20% bar, and the two guards and the agreement rule (tuned on the first 40) did not carry over: agreement gives 47% too. Most false flags are chats the labellers call S2 where FEM says S3 (5 chats), so the question is the S2 to S3 border: FEM's S3 may be too eager, or the labellers too strict.
+- **Quiet track:** 43% of its Q2 flags are on chats the labellers call Q0 or Q1; the labellers themselves disagree on the quiet stage (kappa 0.33), so this number means little.
+**Next.** Read the S2-vs-S3 chats and decide whether FEM's S3 rule or the guide is off (step 16, continued).

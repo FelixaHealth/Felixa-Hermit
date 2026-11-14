@@ -13,7 +13,8 @@ BASE = 1_760_000_000.0
 
 def assemble(raws) -> dict:
     ex = []
-    for raw in raws:
+    flat = [r for raw in raws for r in (raw["sets"] if "sets" in raw else [raw])]          # a raw file is one setting, or {"sets": [...]} as write_chats.py makes it
+    for raw in flat:
         for c in raw["chats"]:
             t = BASE + 3600 * 24 * len(ex); msgs = []
             for i, m in enumerate(c["messages"], 1):
