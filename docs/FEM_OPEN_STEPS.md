@@ -6,7 +6,8 @@ Every step I recommended and have not finished. When one is done or dropped, it 
 | # | Step | Effort | Status |
 |---|---|---|---|
 | 1 | ~~AI-only evaluation~~ | high | **Done 2026-11-14** (40 chats, 3 AI labellers). See the log |
-| 11 | **Quiet track: compare a person with the group** (spec 7: against what the group does for others) and handle the end of a chat, where a third unanswered message cannot be confirmed. Today it misses real Q2 and flags ordinary people with Q1 | high | **Recommended next** (found by step 1) |
+| 11 | ~~Quiet track: compare a person with the group, handle the end of a chat~~ | high | **Done 2026-11-14.** Quiet stage exact 37% to 71% on the AI benchmark; 3 of 5 freeze-outs reach Q2 |
+| 14 | Decide: must Q1 need two unanswered messages, or one (spec)? 8 calm chats get Q1 from one unanswered closing line | low | Open decision for the owner |
 | 12 | **Better reader for mild digs, sarcasm and pile-on lines** (both engines miss them: 8 of 8 S1 chats read as S0). This is the AI reader (step 5), tested with the AI benchmark | high | After step 11. Same as step 5 |
 | 13 | Add a bigger Ollama labeller (`qwen2.5:32b`) and a non-Claude set of chat writers to cut the same-family bias in the consensus | medium | Later |
 | 2 | Survey public datasets that have human labels (licence, label fit), small importer, separate human check | medium | After step 1 |

@@ -284,5 +284,29 @@ def test_a_person_unanswered_in_a_real_back_and_forth_under_a_post_is_still_q2()
     # A, B, C comment on the post and answer each other; P answers B three times and nobody answers P
     rows = thread([("A", "c1", 1), ("B", "c2", 1), ("C", "c3", 1), ("P", "I disagree with B", 3), ("A", "to B", 3), ("B", "to A", 6), ("C", "to B", 7), ("P", "B, are you there?", 3), ("A", "to C", 8), ("B", "to A", 10), ("C", "to B", 11), ("P", "Hello?", 3), ("A", "to C", 12), ("B", "to A", 14), ("C", "to B", 15), ("A", "to B", 16)])
     r = analyze(rows, [], "general"); p = {x["person"]: x for x in r["exchange_results"][0]["quiet"]}
-    assert r["behaviour"]["hubs"] == [1]          # message 4 is answered to by one person only: not a hub, however often P replies to it
+    assert r["behaviour"]["hubs"] == []          # three people reply to the post: a small group, not a forum thread (a hub needs four). Message 4 is answered by one person only: not a hub either, however often P replies to it
     assert p["P"]["stage"] == 2 and p["A"]["stage"] == 0 and p["B"]["stage"] == 0 and p["C"]["stage"] == 0
+
+
+# ---------- the quiet track compares a person with the group, and handles the end of a chat ----------
+def test_a_person_unanswered_about_as_often_as_everyone_else_is_not_reported():
+    # A, B, C: only every second message gets a reply, for everybody. Nobody is singled out.
+    rows = mk([(s, f"line {i}") for i, s in enumerate("ABCABCABCABC", 1)], links={i: i - 1 for i in range(2, 13, 2)})
+    for m in rows:
+        if m["n"] % 2: m.pop("reply_to", None)
+    r = analyze(rows, [], "general"); ex = r["exchange_results"][0]
+    assert all(p["stage"] == 0 for p in ex["quiet"]) and not any(m["track"] == "quiet" for m in ex["marks"])
+
+
+def test_one_message_left_unanswered_by_chance_is_not_q1_for_a_person_who_is_usually_answered():
+    rows = mk([(s, f"line {i}") for i, s in enumerate("ABCBACBACABC", 1)], links={i: i - 1 for i in range(3, 13)})
+    r = analyze(rows, [], "general"); ex = r["exchange_results"][0]
+    assert all(p["stage"] == 0 for p in ex["quiet"] if p["unanswered_share"] is not None and p["unanswered_share"] < 2 / 3)          # below two thirds: nothing is reported, even if a message was left
+
+
+def test_the_third_unanswered_message_near_the_end_of_a_chat_still_counts():
+    # P writes messages 5, 9 and 13; the chat ends two messages after the last one. After message 13 only one later message of the others is answered, and nothing that was due is missing.
+    rows = [("A", "talk"), ("B", "talk"), ("C", "talk"), ("A", "talk"), ("P", "Anyone up for climbing?"), ("B", "talk"), ("C", "talk"), ("A", "talk"), ("P", "Hello?"), ("B", "talk"), ("C", "talk"), ("A", "talk"), ("P", "I'll bring snacks"), ("B", "talk"), ("C", "talk")]
+    links = {2: 1, 3: 2, 4: 3, 6: 4, 7: 6, 8: 7, 10: 8, 11: 10, 12: 11, 14: 12, 15: 14}
+    r = analyze(mk(rows, links=links), [], "general"); p = {x["person"]: x for x in r["exchange_results"][0]["quiet"]}
+    assert p["P"]["ignored_ns"] == [5, 9, 13] and p["P"]["stage"] == 2 and p["P"]["q2_n"] == 13 and all(p[x]["stage"] == 0 for x in "ABC")

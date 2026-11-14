@@ -13,7 +13,7 @@ MIN_GAPS_FOR_BASELINE = 3    # fewer measured gaps than this: the group's normal
 IGNORED_MIN_OTHERS = 2       # later messages from others that got answers (spec 7)
 SLOW_MIN = 2                 # slow replies by one person before it is a sign
 STOPPED_AFTER = 10           # group messages with nothing from the person (spec 7, Q3 data; the track itself is phase 2)
-HUB_SPEAKERS = 3             # a post that replies from at least this many different people point at is a hub (an original post, a thread starter); one person replying again and again does not make a hub
+HUB_SPEAKERS = 4             # a post that replies from at least this many different people point at is a hub (an original post, a thread starter); one person replying again and again does not make a hub
 REPEAT_SIMILARITY = 0.9
 REPEAT_MIN_CHARS = 4
 
@@ -111,7 +111,15 @@ def signals(msgs: Sequence[Message], profile: Profile, refusal_ns: Sequence[int]
                     "answer_state": state, "answered_by": a.speaker if a else None, "answer_gap": agap, "answered_late": late if (a is not None and b is not None and agap is not None) else None,
                     "others_answered_meanwhile": others_answered if state == "unanswered" else None,
                     # "ignored" here is the raw Q1 signal for one message: never answered, the answer was due, and later messages by others did get answers. A late answer is "answered_late", not ignored.
-                    "ignored": state == "unanswered" and others_answered >= IGNORED_MIN_OTHERS})
+                    "ignored": False})          # (decided in the second pass below, when the state of every later message is known)
+    state_of = {x["n"]: x["answer_state"] for x in per}
+    for x in per:
+        if x["answer_state"] != "unanswered": continue
+        later = [y for y in speech[pos[x["n"]] + 1:] if y.speaker != x["speaker"]]
+        due = [y for y in later if state_of[y.n] not in ("too_early", "unknown")]          # later messages by others that were old enough to have an answer
+        got = sum(1 for y in due if state_of[y.n] in ("answered", "comment_on_post")); missing = sum(1 for y in due if state_of[y.n] == "unanswered")
+        # the end of a chat: with only one later message answered it still counts when every other later message that was old enough is answered too (the third unanswered message of a chat cannot have two answered ones after it)
+        x["ignored"] = got >= IGNORED_MIN_OTHERS or (got >= 1 and missing == 0)
     # repeats: the same words again by the same speaker (the same ask)
     refusal = set(refusal_ns); rep = []; seen: dict[str, list] = {}
     for m in speech:
@@ -138,5 +146,11 @@ def signals(msgs: Sequence[Message], profile: Profile, refusal_ns: Sequence[int]
         mine = [m for m in speech if m.speaker == p]
         after = len(speech) - 1 - pos[mine[-1].n]
         if after >= STOPPED_AFTER and p not in left: events.append({"n": mine[-1].n, "speaker": p, "presence": "stopped", "silent_for_messages": after, "t": mine[-1].t})
-    return {"baseline_all": base_all, "ignored_after_k": k, "reply_basis": basis, "per_message": per, "repeats": rep, "slow_replies": slow, "presence": events,
+    rates = {}
+    for p_ in speakers:
+        mine = [x for x in per if x["speaker"] == p_ and x["answer_state"] in ("answered", "unanswered")]          # messages that were old enough to be answered and were not comments on a post
+        rates[p_] = {"eligible": len(mine), "unanswered": sum(1 for x in mine if x["answer_state"] == "unanswered"), "share": (round(sum(1 for x in mine if x["answer_state"] == "unanswered") / len(mine), 3) if mine else None)}
+    for p_ in speakers:
+        others = [rates[q]["share"] for q in speakers if q != p_ and rates[q]["share"] is not None]; rates[p_]["group_median_share"] = round(median(others), 3) if others else None
+    return {"person_rates": rates, "baseline_all": base_all, "ignored_after_k": k, "reply_basis": basis, "per_message": per, "repeats": rep, "slow_replies": slow, "presence": events,
             "hubs": sorted(ids[h].n for h in hubs), "unanswered_total": {p: sum(1 for x in per if x["speaker"] == p and x["answer_state"] == "unanswered") for p in speakers}}
