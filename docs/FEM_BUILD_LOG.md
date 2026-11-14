@@ -267,3 +267,29 @@ Quiet stage unchanged (74% exact, labellers disagree on it).
 ## Fresh test set: the plan, written BEFORE any result (2026-11-14)
 
 Code under test is frozen at commit `a798068` (nothing in `felixa_fem/`, `fem_adapter.py` or `fem_reader.py` may change before the result is written down). New chats in `evals/fem_ai/raw3/`, 60 of them (12 per setting), new topics, longer (10 to 20 messages), several writing styles; none used for any earlier rule. Labelled by Claude A (two agents), `qwen2.5:14b`, `qwen2.5:32b`; read by `qwen2.5:32b` and Claude haiku. One run, reported whatever it shows. Numbers to report: loud stage exact and within one; escalation point (R) within one message; false R share on low chats; quiet stage exact and false Q share (quiet labels are not trusted if their kappa is below 0.60, as before); per setting and the worst setting. Aims (the frozen targets of spec section 10, applied to AI consensus): loud within one at least 85% with no setting below 75%; R within one at least 60%; false R at most 20%. A miss is a miss. After the result, any change to the rules makes this set a tuning set and a new fresh set is needed.
+
+---
+
+## Fresh test set: the result (2026-11-14), one run, code frozen at `a798068`
+
+60 new chats (846 messages, 5 settings, 11 without times), labelled by Claude A, `qwen2.5:14b`, `qwen2.5:32b` (loud-stage kappa, lowest pair 0.72, trusted; quiet-stage 0.28, not trusted; 7 of 60 loud stages contested and left out); read by `qwen2.5:32b` and Claude haiku. Files: `chats_fresh.json`, `labels3_*`, `consensus_fresh.json`, `reader3_*`, `benchmark_fresh.json`. Agreement with AI consensus, not accuracy.
+| | Core + 2 readers | FEM + 2 readers agreeing | FEM + 1 reader | FEM, words only |
+|---|---|---|---|---|
+| Chats read | 60 | 49 (11 have no times: "not read") | 49 | 49 |
+| Loud stage exact | 60% | 55% | 59% | 41% |
+| Loud stage within one | 94% | 95.5% | 95.5% | 70% |
+| Worst setting, within one | 89% | 90% | 83% | 50% |
+| "Feeds itself" message within one (8 chats) | 50% | 50% | 38% | 12% |
+| False "feeds itself" flags | 18 (39% wrong) | 15 (33% wrong) | 10 (30% wrong) | 2 |
+| Quiet stage exact | none | 61% (labellers do not agree on it) | | |
+**Against the aims written before the run.**
+- Loud stage within one at least 85%, no setting below 75%: **met** (95.5%, worst setting 90%).
+- "Feeds itself" message within one at least 60%: **missed** (50% of 8 chats).
+- False "feeds itself" flags at most 20%: **missed** (33%).
+- FEM must beat the Core on stage match and false R flags: **not shown.** Within one they tie (95.5% against 94%); exact match the Core is better (60% against 55%); false R 33% against 39% (15 against 18 flags, a small difference). And the Core reads all 60 chats while FEM does not read the 11 chats without times.
+**What this says.**
+- The 20% false-alarm result on the first 100 chats **did not hold** on fresh chats: it was partly tuned to them (as the split had hinted: 0% on one part, 33% on the other).
+- The big gain comes from the AI reader, and the Core gains almost as much from it. What FEM adds is the quiet track, the early warning, the gate and the analytics, not a better stage on these chats.
+- Words only, FEM is no better than the Core.
+- The sample is small (8 chats with a labelled R, 15 flags): a difference of two or three chats moves a number by 20 points.
+**What was not done after the result.** No rule was changed. This set is now a tuning set if anything is changed from here.
