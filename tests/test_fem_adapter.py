@@ -146,3 +146,10 @@ def test_adapter_result_is_the_same_each_time():
     rows = [(1, "A", "I disagree."), (2, "B", "You are clueless."), (3, "A", "You always do this, and last week too."), (4, "B", "Wow, so helpful.")]
     import json
     assert json.dumps(read(rows), sort_keys=True) == json.dumps(read(rows), sort_keys=True)
+
+
+def test_phase_2_runs_on_the_same_candidates():
+    rows = [(1, "A", "I disagree."), (2, "B", "You are clueless."), (3, "A", "You idiot."), (4, "B", "Wow, so helpful.")]
+    res = run(prep(rows), (), None, "standard", phase=2)
+    assert res["phase"] == 2 and res["status"] == "read" and res["exchange_results"][0]["loud"]["stage"] >= 2
+    assert run(prep(rows, linked=False, timed=False), (), None, "standard", phase=2)["exchange_results"] == []

@@ -39,6 +39,18 @@ def gate_result(msgs: Sequence[Message], gate: float = GATE_COVERAGE) -> dict:
     return g
 
 
+def _burst(speech: Sequence[Message], ans: dict) -> None:
+    """A run of messages by one speaker with nobody in between is one burst: an answer to the last of them answers the burst (a person who sends three lines and gets one reply was answered)."""
+    i = 0
+    while i < len(speech):
+        j = i
+        while j + 1 < len(speech) and speech[j + 1].speaker == speech[i].speaker: j += 1
+        hit = next((ans[speech[k].n] for k in range(i, j + 1) if speech[k].n in ans), None)
+        if hit is not None:
+            for k in range(i, j + 1): ans.setdefault(speech[k].n, hit)
+        i = j + 1
+
+
 def _answer_map(speech: Sequence[Message]) -> tuple[dict, str]:
     """For each message n: (the first answering message, basis). An answer is a message by someone else that replies to it by link. Where the chat has no reply links at all, the next message by someone else counts (basis "order", weaker)."""
     ids = {m.message_id: m for m in speech if m.message_id}
@@ -48,6 +60,7 @@ def _answer_map(speech: Sequence[Message]) -> tuple[dict, str]:
         for m in speech:
             p = ids.get(m.reply_to) if m.reply_to else None
             if p and p.speaker != m.speaker and p.n not in ans: ans[p.n] = m
+        _burst(speech, ans)
         return ans, "reply"
     for i, m in enumerate(speech):
         for later in speech[i + 1:]:
@@ -88,7 +101,7 @@ def signals(msgs: Sequence[Message], profile: Profile, refusal_ns: Sequence[int]
         else: state = "unanswered"
         late = bool(agap is not None and b is not None and agap > k * b)
         per.append({"n": m.n, "speaker": m.speaker, "reply_gap": gap[m.n], "baseline": b, "gap_ratio": (round(gap[m.n] / b, 3) if gap[m.n] is not None and b else None),
-                    "answer_state": state, "answer_gap": agap, "answered_late": late if (a is not None and b is not None and agap is not None) else None,
+                    "answer_state": state, "answered_by": a.speaker if a else None, "answer_gap": agap, "answered_late": late if (a is not None and b is not None and agap is not None) else None,
                     "others_answered_meanwhile": others_answered if state == "unanswered" else None,
                     # "ignored" here is the raw Q1 signal for one message: never answered, the answer was due, and later messages by others did get answers. A late answer is "answered_late", not ignored.
                     "ignored": state == "unanswered" and others_answered >= IGNORED_MIN_OTHERS})

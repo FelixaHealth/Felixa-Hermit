@@ -89,10 +89,10 @@ def candidates_for(msgs: Sequence[Mapping], flags: Sequence[Mapping] = (), bante
     return cands
 
 
-def run(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any = None, banter: str = "standard") -> dict:
-    """FEM phase 1 for the messages of a run (pipeline.prepare's messages) and the engine's flags."""
+def run(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any = None, banter: str = "standard", phase: int = 1) -> dict:
+    """FEM phase 1 (phase=2: with predicates, stages, marks) for the messages of a run (pipeline.prepare's messages) and the engine's flags."""
     msgs = fem_messages(prepared); cands = candidates_for(msgs, flags, banter)
-    res = felixa_fem.analyze_phase1([{k: v for k, v in m.items() if not k.startswith("_")} for m in msgs], cands, profile)
+    res = (felixa_fem.analyze if phase == 2 else felixa_fem.analyze_phase1)([{k: v for k, v in m.items() if not k.startswith("_")} for m in msgs], cands, profile)
     held = sorted(m["n"] for m in msgs if m["_held"])
     for e in res["events"]:
         if e["n"] in held: e["quote"] = WITHHELD

@@ -36,3 +36,27 @@ Gate: half of the messages have a time or a reply link. Exchange gap 4 hours. Wi
 
 ## Left for phase 2
 Predicates (section 5), loud and quiet tracks (6, 7) using the profile values, marks (8), the cool-down, then the labelling work before any tuning. Open owner decisions in spec section 14 are unchanged. One new one: whether "ignored" should follow spec 7 literally (decision 3).
+
+---
+
+## Phase 2 (2026-11-14): predicates, loud track, quiet track, marks, cool-down, profiles
+
+**Built.** `felixa_fem/loud.py` (predicates Rising, Widening, Faster, Mutual, Boundary, Pressure loop; stages S0 to S4; cool-down; marks Y, W, R, G), `quiet.py` (Q0 to Q3 per person and exchange; marks W and Q), `analyze2.py` (entry point `felixa_fem.analyze(messages, candidates, profile)`; `fem_adapter.run(..., phase=2)` feeds it). Per exchange it returns the stage after every message, signs per message (direct and derived), predicates with the messages they rest on, quiet stage per person, and marks. `tests/test_felixa_fem_phase2.py`: 34 tests; with the phase 1 tests and `test_felixa_core.py` 115 pass. Phase 1's `analyze_phase1` is unchanged.
+**Not built.** Outlook (needs labels first), B lane (a B mark is only passed through from a candidate's safety flag), "resolved" (needs the other side to accept), AI reader, the labelling tool, the Core comparison rule (S3 by any one predicate).
+
+**How derived signs work (all hand-checkable).** Sign 1: same writer and target, later message strictly stronger. Sign 4: a second or later writer attacks the same target. Sign 7: both people attack each other and one at strength 2 or more (at the message that completes it). Sign 8: harm at someone after that person asked to stop (or refused) when the writer had already been hostile to them. Faster: 3 or more harmful messages in the last 6 and at least 2 more than the 6 before. Stages: S1 any counted harm; S2 an act sign (3, 5, 6) at strength 2 or more; S3 two groups plus (a two-way sign or one sign with more than one writer); S4 S3 plus camps (3 writers at one person and a call to exclude), or threats both ways, or sign 8 and sign 7 between the same two people.
+
+## Phase 2 decisions (please check)
+1. **The worked example in FEM_EXPLAINED (section 13) does not match the spec rules.** Run literally: S3 and R come at message 6, not 7, and S4 at message 8, not 10. Reasons: (a) message 5 "I said I can't" after two digs counts as a stop request, so message 6 is "stop ignored" (two-way) next to an act sign; (b) the figure puts sign 1 and S3 on message 7 with one writer and nothing two-way, which the S3 rule in spec section 6 does not allow. I followed the rules, not the figure. The test `test_the_worked_example...` pins the literal result. **Owner decision:** should a refusal after earlier hostility count as a stop request? If not, the BND code needs a split (refusal vs stop request).
+2. **Cool-down (spec silent on how far the stage drops).** After a repair, 3 messages with no sign drop the stage one step; the evidence before that point stops counting for the stage, so a later dig starts again from a low stage; each further 3 clean messages drop one more step. New hostility stops the clock and needs a new repair. The spec's "stage never goes down" holds otherwise.
+3. **Sign 4 starts at the second writer** (the figure does), the Core calls one extra writer only a candidate.
+4. **Faster uses a sliding window** ending at each message and needs two full windows (12 messages in the exchange), so a burst at the start of a chat is not "faster".
+5. **ESC-10 (call to exclude)** is an incident (S1) but not a sign; it only feeds S4.
+6. **Reading the spec's W "or":** the loud W is two signs within the window while the loud stage is S0 or S1; the quiet W is two quiet signs (unanswered messages, or the same ask again after silence or refusal) within the window before Q2. W is marked once per exchange (per person for the quiet one).
+7. **Burst rule (behaviour):** one reply to the last of a run of messages by the same person answers the whole run. Without it a person who sends three lines and gets one reply showed as ignored.
+8. **Profiles in use:** Gaming and adults drops swearing alone and mild digs that nobody objects to or repeats, and adds "an objection or a repeat" to S3. Kids and General use the same stage rules; the time they wait before Q1 differs. "General: sarcasm unless clearly a joke" is handled by the stance the reader gives.
+9. **Q3 uses the "stopped writing" signal** (10 group messages after the person's last message, or a leave event after Q2).
+10. **Behaviour never changes the loud stage.** It only adds W marks and the quiet track, as in spec section 9.
+
+## Left
+Outlook; labelling guide and rater tool (should start before any tuning); AI reader (phase 3); engine switch in the app (phase 4); comparison against the Core's S3 rule (metric 9).

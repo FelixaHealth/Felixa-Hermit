@@ -49,3 +49,6 @@ def clean_signs(signs) -> list:
 def clean_tags(tags) -> list:
     s = {str(t) for t in (tags or ()) if str(t) in TAGS or str(t).startswith("identity:")}
     return sorted(s, key=lambda t: (TAGS.index(t) if t in TAGS else len(TAGS), t))
+
+STAGES = {0: "S0 Constructive / neutral", 1: "S1 Emerging tension", 2: "S2 Hostile incident", 3: "S3 Escalating conflict", 4: "S4 Polarization / breakdown"}
+QUIET_STAGES = {0: "Q0 Nothing", 1: "Q1 Ignored", 2: "Q2 Frozen out", 3: "Q3 Shut out"}
