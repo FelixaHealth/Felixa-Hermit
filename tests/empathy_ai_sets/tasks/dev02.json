@@ -1,0 +1,1160 @@
+{
+ "task": "dev02",
+ "chats": [
+  {
+   "id": "d3_p2c1",
+   "messages": [
+    {
+     "n": 1,
+     "who": "Priya",
+     "text": "Morning both. Harbor pitch is Thursday 10am so I need the final deck by Wednesday lunchtime to rehearse. Where are we?"
+    },
+    {
+     "n": 2,
+     "who": "Tomas",
+     "text": "morning! slides 1-9 done, doing the mockups today. packaging one still looks off rn"
+    },
+    {
+     "n": 3,
+     "who": "Jess",
+     "text": "morning!! sorry my wifi is being weird again, if i drop off thats why"
+    },
+    {
+     "n": 4,
+     "who": "Priya",
+     "text": "No problem. Jess, did the client send the logo files back?"
+    },
+    {
+     "n": 5,
+     "who": "Jess",
+     "text": "yes!! came in friday eve, theyre in the drive under harbor/assets. 3 versions tho, i think only the blue one is current??"
+    },
+    {
+     "n": 6,
+     "who": "Tomas",
+     "text": "its the blue one. the green one is the 2019 rebrand they pretend never happened lol"
+    },
+    {
+     "n": 7,
+     "who": "Priya",
+     "text": "Good, thank you. Jess, can you also book the big room on 3 for Thursday?"
+    },
+    {
+     "n": 8,
+     "who": "Jess",
+     "text": "on it. oh and tuesday morning im out sorry, taking my mum for her scan results and honestly im bricking it. should be online by 2 hopefully"
+    },
+    {
+     "n": 9,
+     "who": "Tomas",
+     "text": "oh jess 😔 of course, go. dont think about work tuesday, ill cover whatever comes in. hope its good news"
+    },
+    {
+     "n": 10,
+     "who": "Priya",
+     "text": "Agreed. Take the whole morning and be with her. We'll manage."
+    },
+    {
+     "n": 11,
+     "who": "Jess",
+     "text": "thank you both ❤️ ill do the mockup feedback tonight so tomorrows lighter"
+    },
+    {
+     "n": 12,
+     "who": "Tomas",
+     "text": "no stress. did anyone see the all hands invite for friday 4pm?? 'important company update' 😬 last time they said that we lost the free oat milk"
+    },
+    {
+     "n": 13,
+     "who": "Priya",
+     "text": "It's probably the office move. I'll know more tomorrow. Tomas, how are slides 10 to 14?"
+    },
+    {
+     "n": 14,
+     "who": "Tomas",
+     "text": "10-12 are rough, 13 is the budget slide which i havent touched cause numbers 🙃"
+    },
+    {
+     "n": 15,
+     "who": "Jess",
+     "text": "i can do the numbers! send me the template"
+    },
+    {
+     "n": 16,
+     "who": "Tomas",
+     "text": "legend. sending. also why is my second monitor suddenly purple"
+    },
+    {
+     "n": 17,
+     "who": "Jess",
+     "text": "turn it off and on again 😂"
+    },
+    {
+     "n": 18,
+     "who": "Priya",
+     "text": "IT ticket please, Tomas. Can I also have 10 to 14 by 6 tonight so I can start marking them up?"
+    },
+    {
+     "n": 19,
+     "who": "Tomas",
+     "text": "yep ill finish them tonight. its fine its just been a long month 😅 dont worry about me"
+    },
+    {
+     "n": 20,
+     "who": "Jess",
+     "text": "haha a long month?? its been a long decade 😂"
+    },
+    {
+     "n": 21,
+     "who": "Priya",
+     "text": "Thanks. Jess, did Harbor confirm who is attending Thursday?"
+    },
+    {
+     "n": 22,
+     "who": "Jess",
+     "text": "marketing director and the ceo i think. still waiting on the pa to reply"
+    },
+    {
+     "n": 23,
+     "who": "Jess",
+     "text": "also room 3.02 is booked for thursday 9:30-12, it has the big screen"
+    },
+    {
+     "n": 24,
+     "who": "Priya",
+     "text": "Perfect, thank you."
+    },
+    {
+     "n": 25,
+     "who": "Tomas",
+     "text": "ceo coming?? ok packaging mockup has to go from 'fine' to 'wow' then"
+    },
+    {
+     "n": 26,
+     "who": "Jess",
+     "text": "lunch break, back in 30! shout if you need me"
+    },
+    {
+     "n": 27,
+     "who": "Tomas",
+     "text": "pret or thai priya?? the pressure is unreal, im genuinely stressed about this decision 😂"
+    },
+    {
+     "n": 28,
+     "who": "Priya",
+     "text": "Thai. Pad see ew, extra chilli please."
+    },
+    {
+     "n": 29,
+     "who": "Tomas",
+     "text": "👍 back in 20"
+    },
+    {
+     "n": 30,
+     "who": "Jess",
+     "text": "back! omg did you hear gareth from accounts fell off a scooter in the car park and broke his wrist 😬 hes fine, hes posting a photo of the cast in the other channel"
+    },
+    {
+     "n": 31,
+     "who": "Tomas",
+     "text": "ha saw that. hes calling it a 'scooter incident' not an accident"
+    },
+    {
+     "n": 32,
+     "who": "Priya",
+     "text": "Please don't encourage the scooters. Jess, any word from the PA?"
+    },
+    {
+     "n": 33,
+     "who": "Jess",
+     "text": "yes!! both confirmed, plus someone from procurment. so 3"
+    },
+    {
+     "n": 34,
+     "who": "Priya",
+     "text": "Great. Then we need a 'why us' slide after the case studies. Tomas, can you add it?"
+    },
+    {
+     "n": 35,
+     "who": "Tomas",
+     "text": "on it. also jess you never post the client changes in the thread, i found out about the new tagline from the invoice. again"
+    },
+    {
+     "n": 36,
+     "who": "Jess",
+     "text": "oh no sorry!! i definately put it in the doc and forgot to ping. will post here from now on"
+    },
+    {
+     "n": 37,
+     "who": "Priya",
+     "text": "Good. Everything in this thread please, so we can all see it."
+    },
+    {
+     "n": 38,
+     "who": "Jess",
+     "text": "ugh my laptop just froze mid save 🙄 hang on"
+    },
+    {
+     "n": 39,
+     "who": "Jess",
+     "text": "ok back, nothing lost phew"
+    },
+    {
+     "n": 40,
+     "who": "Tomas",
+     "text": "slides 10-14 are in the drive. 13 has jess's numbers. not pretty but theyre there"
+    },
+    {
+     "n": 41,
+     "who": "Priya",
+     "text": "Thanks. I'll look this evening. You two can log off at 6 sharp. I'll stay and finish the timeline, honestly it's easier than being at home right now."
+    },
+    {
+     "n": 42,
+     "who": "Jess",
+     "text": "priya are you ok?? you can tell us if not"
+    },
+    {
+     "n": 43,
+     "who": "Priya",
+     "text": "Just a difficult few weeks, Jess. Thank you for asking. I'd rather get through Thursday first."
+    },
+    {
+     "n": 44,
+     "who": "Tomas",
+     "text": "does the thai place deliver for the team lunch on friday? or do we go there"
+    },
+    {
+     "n": 45,
+     "who": "Jess",
+     "text": "they deliver!! i can order, 12:30?"
+    },
+    {
+     "n": 46,
+     "who": "Priya",
+     "text": "12:30 works. I'll expense it."
+    },
+    {
+     "n": 47,
+     "who": "Tomas",
+     "text": "ok before we log off, can i say something"
+    },
+    {
+     "n": 48,
+     "who": "Tomas",
+     "text": "i found out on friday my contract isnt being renewed in january. i dont really know what im gonna do"
+    },
+    {
+     "n": 49,
+     "who": "Tomas",
+     "text": "was gonna wait til after the pitch but it feels weird not telling you both"
+    },
+    {
+     "n": 50,
+     "who": "Priya",
+     "text": "Ok. Can you send me the asset list before you leave? I need it for the printer tomorrow."
+    },
+    {
+     "n": 51,
+     "who": "Tomas",
+     "text": "sure. sending in 10 mins. *15. the monitor is still purple"
+    },
+    {
+     "n": 52,
+     "who": "Jess",
+     "text": "i can send the print files to the shop tonight if someone gives me the sizes"
+    },
+    {
+     "n": 53,
+     "who": "Priya",
+     "text": "A3, 12 copies, matte. Thankyou Jess."
+    },
+    {
+     "n": 54,
+     "who": "Jess",
+     "text": "done! ready for pickup after 10"
+    },
+    {
+     "n": 55,
+     "who": "Tomas",
+     "text": "ill grab them on my way in"
+    },
+    {
+     "n": 56,
+     "who": "Priya",
+     "text": "Good session today. I'll send notes tonight."
+    },
+    {
+     "n": 57,
+     "who": "Jess",
+     "text": "tomas hey. i keep thinking about what you said about your contract. im so sorry, thats awful news. want a call tonight after you finish? or ill take you for a coffee after the pitch, my treat"
+    },
+    {
+     "n": 58,
+     "who": "Tomas",
+     "text": "thanks jess. a call would be good actually. after 7?"
+    },
+    {
+     "n": 59,
+     "who": "Jess",
+     "text": "ill be around ❤️"
+    }
+   ]
+  },
+  {
+   "id": "d3_p2c2",
+   "messages": [
+    {
+     "n": 1,
+     "who": "Dev",
+     "text": "hey ingrid, got 5 min today? mostly about the postmortem"
+    },
+    {
+     "n": 2,
+     "who": "Ingrid",
+     "text": "Hi Dev. In calls till 2 but I can do 2:15. Or just write it here and I'll answer between meetings"
+    },
+    {
+     "n": 3,
+     "who": "Dev",
+     "text": "here is fine. who owns the postmortem doc? since it was my deploy i figured it shoudl be me"
+    },
+    {
+     "n": 4,
+     "who": "Ingrid",
+     "text": "Yes you write the first draft, Hannah reviews. Blameless format: timeline, contributing factors, action items. Two pages max."
+    },
+    {
+     "n": 5,
+     "who": "Dev",
+     "text": "ok. when do you need it by?"
+    },
+    {
+     "n": 6,
+     "who": "Ingrid",
+     "text": "Wed noon, before the review."
+    },
+    {
+     "n": 7,
+     "who": "Dev",
+     "text": "ok 👍"
+    },
+    {
+     "n": 8,
+     "who": "Dev",
+     "text": "this is going to sound dramatic but"
+    },
+    {
+     "n": 9,
+     "who": "Dev",
+     "text": "i havent really slept since friday. i keep replaying the whole thing in my head and i feel sick that it was my deploy"
+    },
+    {
+     "n": 10,
+     "who": "Dev",
+     "text": "sorry, i know thats not very professional haha"
+    },
+    {
+     "n": 11,
+     "who": "Ingrid",
+     "text": "It happens, Dev. It wasn't a big deal. We rolled back in twelve minutes and almost no customers noticed. Just get me the draft by Wed."
+    },
+    {
+     "n": 12,
+     "who": "Dev",
+     "text": "yeah ok. thanks"
+    },
+    {
+     "n": 13,
+     "who": "Ingrid",
+     "text": "Are you free to demo the new checkout flow at Thursday's sprint review?"
+    },
+    {
+     "n": 14,
+     "who": "Dev",
+     "text": "yep. the 10am?"
+    },
+    {
+     "n": 15,
+     "who": "Ingrid",
+     "text": "10:30. No slides, just share your screen."
+    },
+    {
+     "n": 16,
+     "who": "Dev",
+     "text": "ok. if the vpn drops mid demo id actually cry 😂"
+    },
+    {
+     "n": 17,
+     "who": "Ingrid",
+     "text": "Keep your phone hotspot ready 🙂 Also Wes is out this weekend, could you cover on-call Sat/Sun?"
+    },
+    {
+     "n": 18,
+     "who": "Dev",
+     "text": "sure ill take it. not like i have anything on anyway lol"
+    },
+    {
+     "n": 19,
+     "who": "Ingrid",
+     "text": "Thx, I'll put you down. Expense reports are due Fri btw."
+    },
+    {
+     "n": 20,
+     "who": "Dev",
+     "text": "oh right. same link as last time?"
+    },
+    {
+     "n": 21,
+     "who": "Ingrid",
+     "text": "Yes. Attach receipts for the conference flights."
+    },
+    {
+     "n": 22,
+     "who": "Dev",
+     "text": "kk. staging is down again btw 🔥 this is fine 🔥"
+    },
+    {
+     "n": 23,
+     "who": "Ingrid",
+     "text": "Known issue, infra is on it. ETA 1pm."
+    },
+    {
+     "n": 24,
+     "who": "Dev",
+     "text": "ok. also the new hire starts next monday and im the buddy, what do i need to prep?"
+    },
+    {
+     "n": 25,
+     "who": "Ingrid",
+     "text": "IT sets up the accounts. You walk her through the repo setup and introduce her to the team. Book 30 min Monday am plus a lunch, put it on the company card."
+    },
+    {
+     "n": 26,
+     "who": "Dev",
+     "text": "ok cool. whats her name"
+    },
+    {
+     "n": 27,
+     "who": "Ingrid",
+     "text": "Amara. Coming from a fintech startup, strong on backend."
+    },
+    {
+     "n": 28,
+     "who": "Dev",
+     "text": "nice, sounds good"
+    },
+    {
+     "n": 29,
+     "who": "Ingrid",
+     "text": "Sorry for the gap. I'm at the hospital now, my dad fell on Saturday and they're keeping him in. Anyway, can you send me the PR link for the checkout fix? Want to approve it before I leave."
+    },
+    {
+     "n": 30,
+     "who": "Dev",
+     "text": "oh no ingrid im so sorry. is he ok?? please dont worry about the PR it can wait"
+    },
+    {
+     "n": 31,
+     "who": "Ingrid",
+     "text": "He's stable, thank you. They're running tests. I'd still like the link, I want it approved before I go."
+    },
+    {
+     "n": 32,
+     "who": "Dev",
+     "text": "ofc. its #4412, its small"
+    },
+    {
+     "n": 33,
+     "who": "Ingrid",
+     "text": "Got it, thanks."
+    },
+    {
+     "n": 34,
+     "who": "Dev",
+     "text": "how are you holding up? thats a lot with work on top"
+    },
+    {
+     "n": 35,
+     "who": "Ingrid",
+     "text": "Honestly I'm fine. Just a long few weeks. Don't worry about me."
+    },
+    {
+     "n": 36,
+     "who": "Dev",
+     "text": "ok. but if you want me to take the sprint review prep or anything else off your plate just say"
+    },
+    {
+     "n": 37,
+     "who": "Ingrid",
+     "text": "I will. Thanks Dev."
+    },
+    {
+     "n": 38,
+     "who": "Ingrid",
+     "text": "Heads up, Marcus on the data team is leaving, last day the 20th. Handover meeting tomorrow, you're invited."
+    },
+    {
+     "n": 39,
+     "who": "Dev",
+     "text": "oh wow. ok ill be there"
+    },
+    {
+     "n": 40,
+     "who": "Dev",
+     "text": "can i ask you something not work related?"
+    },
+    {
+     "n": 41,
+     "who": "Ingrid",
+     "text": "Sure."
+    },
+    {
+     "n": 42,
+     "who": "Dev",
+     "text": "i think im burnt out. i just need someone to listen for a sec, not fix it"
+    },
+    {
+     "n": 43,
+     "who": "Ingrid",
+     "text": "Have you thought about taking some PTO? You have 14 days banked and I can approve it today. Just put the dates in the form."
+    },
+    {
+     "n": 44,
+     "who": "Dev",
+     "text": "yeah maybe. thanks"
+    },
+    {
+     "n": 45,
+     "who": "Ingrid",
+     "text": "Also can you review the Q4 roadmap doc before Wed? I need your comments on the checkout section."
+    },
+    {
+     "n": 46,
+     "who": "Dev",
+     "text": "sure. will do"
+    },
+    {
+     "n": 47,
+     "who": "Dev",
+     "text": "postmortem draft is in the doc btw. 2 pages. let me know"
+    },
+    {
+     "n": 48,
+     "who": "Ingrid",
+     "text": "Thanks, will read this afternoon."
+    },
+    {
+     "n": 49,
+     "who": "Ingrid",
+     "text": "Read it. Good, clear timeline. Two edits: cut the speculation in section 3 and add the exact rollback time."
+    },
+    {
+     "n": 50,
+     "who": "Dev",
+     "text": "on it"
+    },
+    {
+     "n": 51,
+     "who": "Dev",
+     "text": "done. also added 3 action items: feature flag for checkout deploys, a canary stage and a pre-deploy checklist"
+    },
+    {
+     "n": 52,
+     "who": "Ingrid",
+     "text": "Good ones. Add owners and dates and we're set for tomorrow."
+    },
+    {
+     "n": 53,
+     "who": "Dev",
+     "text": "will do. staging's back btw"
+    },
+    {
+     "n": 54,
+     "who": "Ingrid",
+     "text": "Great. Thanks Dev."
+    },
+    {
+     "n": 55,
+     "who": "Dev",
+     "text": "hope your dad's doing ok today"
+    },
+    {
+     "n": 56,
+     "who": "Ingrid",
+     "text": "Thanks Dev. A bit better today."
+    }
+   ]
+  },
+  {
+   "id": "d3_p2c3",
+   "messages": [
+    {
+     "n": 1,
+     "who": "Beatriz",
+     "text": "boa tarde team! queue is at 42 already?? is the dashboard right or is it glitching"
+    },
+    {
+     "n": 2,
+     "who": "Callum",
+     "text": "its right. teh billing email went out at 12 and everyones replying 'wut'"
+    },
+    {
+     "n": 3,
+     "who": "Olu",
+     "text": "ah that explains it. im on refunds all afternoon then"
+    },
+    {
+     "n": 4,
+     "who": "Beatriz",
+     "text": "can someone share the new refund macro? i keep using the old one and qa keeps correcting me"
+    },
+    {
+     "n": 5,
+     "who": "Olu",
+     "text": "wiki > billing > refunds v3. old one says 5 days, new one says 7"
+    },
+    {
+     "n": 6,
+     "who": "Callum",
+     "text": "7 working days mind. not calendar. and beatriz thats the 3rd time this week with the old one, qa WILL flag you"
+    },
+    {
+     "n": 7,
+     "who": "Beatriz",
+     "text": "sorry!! fixing now"
+    },
+    {
+     "n": 8,
+     "who": "Callum",
+     "text": "right xmas rota. ive to get it to dawn by friday. need cover for the 24th 25th 26th 31st and 1st"
+    },
+    {
+     "n": 9,
+     "who": "Olu",
+     "text": "i can do boxing day and the 1st. i did the 25th last year"
+    },
+    {
+     "n": 10,
+     "who": "Beatriz",
+     "text": "i can do 24th and nye. we do the big family dinner on the 25th so please not that one 🙏"
+    },
+    {
+     "n": 11,
+     "who": "Callum",
+     "text": "aye ill take the 25th. no bother, im not doing anything anyway"
+    },
+    {
+     "n": 12,
+     "who": "Olu",
+     "text": "perfect thats everything covered. updating the sheet now"
+    },
+    {
+     "n": 13,
+     "who": "Beatriz",
+     "text": "obrigada!! wait is the 7 days thing for all refunds or only annual plans?"
+    },
+    {
+     "n": 14,
+     "who": "Olu",
+     "text": "all refunds. annual plans get 14"
+    },
+    {
+     "n": 15,
+     "who": "Callum",
+     "text": "'we sincerely apologise for any inconvenience this may have caused'. typed that 40 times today. i dont even know what im apologising for anymore 😂"
+    },
+    {
+     "n": 16,
+     "who": "Olu",
+     "text": "😂 put it on a mug"
+    },
+    {
+     "n": 17,
+     "who": "Beatriz",
+     "text": "ai this queue is out of control, ive forgotten what daylight looks like 😂"
+    },
+    {
+     "n": 18,
+     "who": "Olu",
+     "text": "ha same. anyone free to take my 3pm chat shift on thursday? dentist 🦷"
+    },
+    {
+     "n": 19,
+     "who": "Callum",
+     "text": "ill take it. you owe me a pint"
+    },
+    {
+     "n": 20,
+     "who": "Beatriz",
+     "text": "my landlord just sent the letter. rent goes up 250 a month from january and i honestly dont know how im going to manage it"
+    },
+    {
+     "n": 21,
+     "who": "Olu",
+     "text": "have you checked if he can even do that?? look up the rules, my cousin got a letter like that and it was totally illegal"
+    },
+    {
+     "n": 22,
+     "who": "Beatriz",
+     "text": "pois. i will. thanks"
+    },
+    {
+     "n": 23,
+     "who": "Callum",
+     "text": "my last ticket is a wee gem. wants a refund for a subscription he cancelled in 2019"
+    },
+    {
+     "n": 24,
+     "who": "Beatriz",
+     "text": "did anyone read that article about burnout in support teams? 60% reported symptoms. interesting but the sample was tiny"
+    },
+    {
+     "n": 25,
+     "who": "Olu",
+     "text": "ha yeah. my brain wont take articles rn, i need a coffee"
+    },
+    {
+     "n": 26,
+     "who": "Callum",
+     "text": "olu did you pick up the enterprise ticket? the one with the screenshots"
+    },
+    {
+     "n": 27,
+     "who": "Olu",
+     "text": "yes on it. sorry slow today, the twins are in their 4am phase 🙃 dont worry about me tho im good"
+    },
+    {
+     "n": 28,
+     "who": "Callum",
+     "text": "haha twins 😂 welcome to the dark side my man. can you get the enterprise one done before 5 tho, theyre chasing"
+    },
+    {
+     "n": 29,
+     "who": "Olu",
+     "text": "on it"
+    },
+    {
+     "n": 30,
+     "who": "Beatriz",
+     "text": "is the 3pm all hands camera on or off?"
+    },
+    {
+     "n": 31,
+     "who": "Callum",
+     "text": "on i think. dawn likes to see faces"
+    },
+    {
+     "n": 32,
+     "who": "Beatriz",
+     "text": "ugh ok. mascara it is 😂"
+    },
+    {
+     "n": 33,
+     "who": "Callum",
+     "text": "beatriz, been thinking about the rent thing. thats a lot of money to get hit with out of nowhere. how are you doing with it?"
+    },
+    {
+     "n": 34,
+     "who": "Beatriz",
+     "text": "aw thanks callum 🥺 not great tbh. ill sit down this weekend and do the numbers. brb 10 min, lunch finally"
+    },
+    {
+     "n": 35,
+     "who": "Olu",
+     "text": "enterprise ticket done, sent to tier 2"
+    },
+    {
+     "n": 36,
+     "who": "Callum",
+     "text": "legend. can i grab one of you after shift? not work stuff. just having a rubbish day and could do with a chat"
+    },
+    {
+     "n": 37,
+     "who": "Olu",
+     "text": "yeah man. i finish at 6, ring me. or say it here if you want, im around"
+    },
+    {
+     "n": 38,
+     "who": "Beatriz",
+     "text": "back! me too callum, whatever you need"
+    },
+    {
+     "n": 39,
+     "who": "Callum",
+     "text": "cheers both. means a lot. ill ring you olu after 6"
+    },
+    {
+     "n": 40,
+     "who": "Olu",
+     "text": "all hands in 2 mins"
+    },
+    {
+     "n": 41,
+     "who": "Beatriz",
+     "text": "all hands done. 50 mins of 'we are doing great' and zero about the bonus 🙄"
+    },
+    {
+     "n": 42,
+     "who": "Olu",
+     "text": "team quiz friday 4pm btw, who's in? theme is 90s music"
+    },
+    {
+     "n": 43,
+     "who": "Beatriz",
+     "text": "in. i will lose but i will be there 😂"
+    },
+    {
+     "n": 44,
+     "who": "Callum",
+     "text": "im in. im brilliant at 90s music, ask anyone"
+    },
+    {
+     "n": 45,
+     "who": "Olu",
+     "text": "you lost last time to the guy from sales who answered every question with 'oasis'"
+    },
+    {
+     "n": 46,
+     "who": "Beatriz",
+     "text": "does anyone know how to undo a merge in the ticket tool? i merged two customers by mistake"
+    },
+    {
+     "n": 47,
+     "who": "Olu",
+     "text": "top right menu > history > unmerge. works if its under 24h"
+    },
+    {
+     "n": 48,
+     "who": "Beatriz",
+     "text": "worked!! obrigada olu"
+    },
+    {
+     "n": 49,
+     "who": "Callum",
+     "text": "refund thing sorted btw. billing sent the correction email, ach finally"
+    },
+    {
+     "n": 50,
+     "who": "Beatriz",
+     "text": "went through all my open tickets, all on v3 now. its fine, ill just double check everything twice from now on 🙂"
+    },
+    {
+     "n": 51,
+     "who": "Callum",
+     "text": "beatriz. that was harsher than i meant earlier, sorry. i was in a mood and took it out on you in front of everyone. you do good work"
+    },
+    {
+     "n": 52,
+     "who": "Beatriz",
+     "text": "thanks callum. appreciate that"
+    },
+    {
+     "n": 53,
+     "who": "Olu",
+     "text": "my gran passed away on saturday"
+    },
+    {
+     "n": 54,
+     "who": "Olu",
+     "text": "funeral is next week in ibadan and the flights are mad"
+    },
+    {
+     "n": 55,
+     "who": "Olu",
+     "text": "need to swap some shifts, sorry"
+    },
+    {
+     "n": 56,
+     "who": "Beatriz",
+     "text": "oh olu. im so sorry 💔 of course, take whatever you need. we'll sort the shifts"
+    },
+    {
+     "n": 57,
+     "who": "Callum",
+     "text": "sorry man. shifts no bother, just put it in the sheet. and forget my chat, ring me instead if you want"
+    },
+    {
+     "n": 58,
+     "who": "Olu",
+     "text": "thanks both. appreciate it"
+    },
+    {
+     "n": 59,
+     "who": "Beatriz",
+     "text": "ill update the sheet for you tonight. dont worry about it"
+    }
+   ]
+  },
+  {
+   "id": "d3_p2c4",
+   "messages": [
+    {
+     "n": 1,
+     "who": "Kofi",
+     "text": "morning. u in yet? lifts are broken again"
+    },
+    {
+     "n": 2,
+     "who": "Ruth",
+     "text": "In since 8. Take the stairs, it's good for you. Only 4 flights, you'll be fine"
+    },
+    {
+     "n": 3,
+     "who": "Kofi",
+     "text": "ruth its 9am. ive not even had coffee 😭"
+    },
+    {
+     "n": 4,
+     "who": "Ruth",
+     "text": "Machine on 3 is working, I just did one. Bring a mug"
+    },
+    {
+     "n": 5,
+     "who": "Kofi",
+     "text": "ok ok. did u see dennis's email about the audit??"
+    },
+    {
+     "n": 6,
+     "who": "Ruth",
+     "text": "Yes. All the 2025 files ready by Friday noon. He's sent it three times now, in bold"
+    },
+    {
+     "n": 7,
+     "who": "Kofi",
+     "text": "if we miss friday noon hes gonna lose it lol. id be so stressed. but we wont"
+    },
+    {
+     "n": 8,
+     "who": "Ruth",
+     "text": "We won't. I've done 40 already, you're at what, 12?"
+    },
+    {
+     "n": 9,
+     "who": "Kofi",
+     "text": "...9. can u resend the hartley file? laptop crashed again. oh and i didnt get the senior role btw, they gave it to dan 🙃 anyway the file?"
+    },
+    {
+     "n": 10,
+     "who": "Ruth",
+     "text": "Ah that happened to me 3 yrs ago, senior role went to a lad who'd been here 6 months. I was livid for weeks, redecorated my whole kitchen out of spite 😂 sending the file now"
+    },
+    {
+     "n": 11,
+     "who": "Kofi",
+     "text": "😂 ok thx. hartley file is missing the engineer report tho"
+    },
+    {
+     "n": 12,
+     "who": "Ruth",
+     "text": "It's in the scans folder, not the main one. Hartley_eng_final_v2, because of course it is"
+    },
+    {
+     "n": 13,
+     "who": "Kofi",
+     "text": "found it 🙌 ur a legend. printer on 4 is jammed again btw"
+    },
+    {
+     "n": 14,
+     "who": "Ruth",
+     "text": "That printer is the bane of my existence 😂 use the one on 2"
+    },
+    {
+     "n": 15,
+     "who": "Kofi",
+     "text": "lunch at 12:30? wrap place?"
+    },
+    {
+     "n": 16,
+     "who": "Ruth",
+     "text": "You go ahead, I'll have mine at my desk. Don't worry about me"
+    },
+    {
+     "n": 17,
+     "who": "Kofi",
+     "text": "k. oh did u hear brenda's husband is out of surgery? the heart op. she says hes already moaning about the food 😂"
+    },
+    {
+     "n": 18,
+     "who": "Ruth",
+     "text": "Ha good. Tell her I said hi. Bless him"
+    },
+    {
+     "n": 19,
+     "who": "Kofi",
+     "text": "will do. back in 40"
+    },
+    {
+     "n": 20,
+     "who": "Kofi",
+     "text": "back. wrap place had a queue out the door, ngl i nearly gave up"
+    },
+    {
+     "n": 21,
+     "who": "Ruth",
+     "text": "Typical Thursday"
+    },
+    {
+     "n": 22,
+     "who": "Kofi",
+     "text": "'i am extremely distressed by the delay to my claim' - mr pembrey, 3 pages again. i swear he writes them in his lunch break"
+    },
+    {
+     "n": 23,
+     "who": "Ruth",
+     "text": "He's lovely really, just lonely. I'll ring him this afternoon, he likes a chat"
+    },
+    {
+     "n": 24,
+     "who": "Kofi",
+     "text": "u are a saint. i would've said 'sir its a 10 day turnaround' and hung up"
+    },
+    {
+     "n": 25,
+     "who": "Ruth",
+     "text": "Audit briefing moved to room 4b btw. 2:30"
+    },
+    {
+     "n": 26,
+     "who": "Kofi",
+     "text": "ugh. is it the long version"
+    },
+    {
+     "n": 27,
+     "who": "Ruth",
+     "text": "It's Dennis. It's always the long version"
+    },
+    {
+     "n": 28,
+     "who": "Ruth",
+     "text": "Kofi can I say something"
+    },
+    {
+     "n": 29,
+     "who": "Ruth",
+     "text": "I'm dreading going home tonight. Mark and I had a proper row last night and we've barely spoken since"
+    },
+    {
+     "n": 30,
+     "who": "Kofi",
+     "text": "that sounds really hard ruth. do u want to talk about it? i can come to ur desk at 3 or we could get a coffee after work"
+    },
+    {
+     "n": 31,
+     "who": "Ruth",
+     "text": "Thanks love. Maybe after work. Don't say anything to the others"
+    },
+    {
+     "n": 32,
+     "who": "Kofi",
+     "text": "course not. u know i wouldnt"
+    },
+    {
+     "n": 33,
+     "who": "Ruth",
+     "text": "Ok. Need to get on, 4 files to check before 5"
+    },
+    {
+     "n": 34,
+     "who": "Ruth",
+     "text": "Heard back from Leeds. They've offered me the job. Funny timing 🙃 anyway whose turn is the tea round"
+    },
+    {
+     "n": 35,
+     "who": "Kofi",
+     "text": "WAIT. the leeds job?? ruth!! how are u feeling about it?? 😮"
+    },
+    {
+     "n": 36,
+     "who": "Ruth",
+     "text": "Ha. Not sure yet. I'll tell you after work, too many ears here 🙈"
+    },
+    {
+     "n": 37,
+     "who": "Kofi",
+     "text": "ok. ill do the tea round. earl grey?"
+    },
+    {
+     "n": 38,
+     "who": "Ruth",
+     "text": "Earl grey please. You're a star"
+    },
+    {
+     "n": 39,
+     "who": "Kofi",
+     "text": "dennis wants volunteers for saturday overtime, audit prep. time and a half"
+    },
+    {
+     "n": 40,
+     "who": "Ruth",
+     "text": "Not me, sorry, I'm out Saturday. You?"
+    },
+    {
+     "n": 41,
+     "who": "Kofi",
+     "text": "yeah ill do it. rents gone up again so i need the extra hours anyway. its fine tho dont worry about it"
+    },
+    {
+     "n": 42,
+     "who": "Ruth",
+     "text": "Oh Kofi. Ok. But don't overdo it, you've looked wrecked all week. Want me to take a few of your files so you can get through it?"
+    },
+    {
+     "n": 43,
+     "who": "Kofi",
+     "text": "nah ur fine, ive got it. but thanks"
+    },
+    {
+     "n": 44,
+     "who": "Ruth",
+     "text": "Offer stands"
+    },
+    {
+     "n": 45,
+     "who": "Kofi",
+     "text": "its 4:30 and its allready dark. i hate november"
+    },
+    {
+     "n": 46,
+     "who": "Ruth",
+     "text": "I got in at 8 in the dark and I'll leave in the dark. Mad"
+    },
+    {
+     "n": 47,
+     "who": "Kofi",
+     "text": "cake tomorrow?"
+    },
+    {
+     "n": 48,
+     "who": "Ruth",
+     "text": "My turn. Lemon drizzle in the freezer, defrosting tonight"
+    },
+    {
+     "n": 49,
+     "who": "Kofi",
+     "text": "🙌 ruth the legend"
+    },
+    {
+     "n": 50,
+     "who": "Ruth",
+     "text": "Right, 5 mins and then we escape. The place by the station?"
+    },
+    {
+     "n": 51,
+     "who": "Kofi",
+     "text": "yep. meet u at the lifts. if theyre working"
+    },
+    {
+     "n": 52,
+     "who": "Ruth",
+     "text": "They're not 😂"
+    },
+    {
+     "n": 53,
+     "who": "Kofi",
+     "text": "stairs it is"
+    }
+   ]
+  }
+ ]
+}

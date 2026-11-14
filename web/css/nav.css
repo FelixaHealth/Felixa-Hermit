@@ -1,0 +1,54 @@
+/* Free navigation: the marks of a run on the steps, the first lines of "Your setup", the tabs of the results of one chat, "Made with", and the row of steps in the header of a full-screen layer.
+   Colours come from the tokens of base.css (so the dark colours follow), sizes are in rem, and every control is 44 px on a touch screen. None of it prints (print.css lists the classes). */
+
+/* a step that cannot be reached: it says why (title and a hidden sentence) and a click does nothing. It is not "disabled", so the keyboard can still land on it. */
+.step-btn[aria-disabled="true"], .setup-row[aria-disabled="true"] { cursor: default; opacity: .6; }
+.step-btn[aria-disabled="true"]:hover, .setup-row[aria-disabled="true"]:hover { background: transparent; }
+
+/* the mark inside the number circle of a step: a spinner or the percent while the AI reads, "!" when it could not finish, a dot for new results */
+.step-num { position: relative; }
+.step-mark {
+  position: absolute; right: -10px; top: -9px; min-width: 1.25rem; height: 1.25rem; padding: 0 3px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface); border: 1.5px solid var(--accent-line); color: var(--accent-text); font-size: .75rem; font-weight: 750; line-height: 1; font-variant-numeric: tabular-nums;
+}
+.step-mark[data-kind="fail"] { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+.step-mark[data-kind="new"] { min-width: .75rem; height: .75rem; padding: 0; right: -3px; top: -3px; bottom: auto; background: var(--accent); border-color: var(--surface); }
+.mark-spin { width: .75rem; height: .75rem; border-radius: 50%; border: 2px solid currentColor; border-top-color: transparent; display: inline-block; animation: spin .8s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .mark-spin { animation: none; border-top-color: currentColor; } }
+.step[data-state="current"] .step-mark { border-color: var(--surface); }
+
+/* the first lines of "Your setup": the run that is going on, new results, choices that changed */
+.setup-run { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin: 0 8px 8px; padding: 6px 10px; border-radius: var(--r-sm); background: var(--accent-soft); border: 1px solid var(--accent-line); }
+.setup-run-line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-size: .875rem; color: var(--ink); }
+.setup-run-line > svg { width: 1rem; height: 1rem; flex: none; color: var(--accent-text); }
+.setup-run-line .mark-spin { color: var(--accent-text); flex: none; }
+.setup-run-line[data-kind="fail"] > svg { color: var(--danger); }
+.setup-run .link-btn { padding: 4px 6px; }
+
+/* the tabs of the results of one chat (they reuse .tabs and .tab of components.css) */
+.res-tabs { margin-top: 8px; border-radius: var(--r-sm); width: auto; }
+.res-tabs .tab { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 8px; height: auto; min-height: 44px; padding: 6px 14px; border-radius: 12px; text-align: left; white-space: normal; max-width: 100%; }
+.tab-note { font-size: .75rem; font-weight: 700; color: var(--accent-text); text-transform: uppercase; letter-spacing: .05em; }
+.tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* "Made with" under the title of Results */
+.made-with { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin-top: 8px; }
+.made-with p { margin: 0; color: var(--ink-2); }
+.made-changed { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; color: var(--ink); }
+.made-changed > svg { width: 1rem; height: 1rem; flex: none; color: var(--accent-text); }
+[data-results-empty] { margin: 0; }
+
+/* the row of steps in the header of the Review queue and of Review and teaching: those layers cover the steps of the page, so they carry their own way out */
+.rv-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.rv-steps-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.rv-steps .btn[aria-disabled="true"] { opacity: .6; cursor: default; }
+
+@media (pointer: coarse), (max-width: 640px) {
+  .rv-steps .btn, .setup-run .link-btn { min-height: 44px; }
+  .res-tabs .tab { min-height: 44px; }
+}
+
+/* Windows high contrast: the chosen tab must show without a background colour */
+@media (forced-colors: active) {
+  .res-tabs .tab[aria-selected="true"] { border: 3px solid Highlight; text-decoration: underline; }
+}

@@ -1,0 +1,15 @@
+{"labeler": "final10__L2",
+ "chats": {
+  "f3_q4c1": {"read_to": 57,
+   "tags": {"15":["distress"],"20":["distress"],"21":["recognition","concern","support"],"22":["concern","support"],"23":["distress"],"27":["distress"],"34":["distress"],"35":["distress"],"42":["recognition","concern","support"],"44":["support"],"47":["perspective"]},
+   "unsure": {"15":true,"23":true,"27":true,"31":true,"44":true,"46":true}},
+  "f3_q4c2": {"read_to": 52,
+   "tags": {"10":["distress"],"11":["failure:minimize","failure:dismiss"],"16":["distress"],"17":["validation","concern","support"],"18":["concern","support"],"35":["distress"],"42":["recognition","concern"],"43":["distress"],"45":["distress"],"46":["support"],"47":["support"]},
+   "unsure": {"10":true,"11":true,"43":true}},
+  "f3_q4c3": {"read_to": 55,
+   "tags": {"7":["distress"],"8":["recognition","concern","support"],"9":["support"],"10":["distress"],"14":["distress"],"22":["concern"],"23":["distress"],"24":["distress"],"25":["recognition","concern","support"],"26":["support"],"34":["distress"],"35":["distress"],"36":["distress"],"44":["distress"],"45":["recognition","concern","support"],"46":["support"],"48":["support"]},
+   "unsure": {"10":true,"35":true,"37":true,"39":true,"42":true}},
+  "f3_q4c4": {"read_to": 53,
+   "tags": {"9":["distress"],"10":["concern","support"],"11":["concern"],"16":["distress"],"17":["support"],"18":["support"],"26":["distress"],"27":["failure:dismiss"],"37":["distress"],"38":["recognition","concern","support"],"39":["concern","support"],"46":["distress"]},
+   "unsure": {"17":true,"18":true,"27":true}}
+ }}

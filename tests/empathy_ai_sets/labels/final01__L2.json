@@ -1,0 +1,22 @@
+{"labeler": "final01__L2",
+ "chats": {
+  "f2_f1c1": {"read_to": 63,
+   "tags": {"13": ["failure:minimize"], "25": ["distress"], "26": ["failure:minimize"], "34": ["failure:dismiss"],
+            "43": ["recognition", "concern"], "44": ["recognition", "validation"], "46": ["validation"],
+            "58": ["recognition"], "59": ["perspective", "validation"], "63": ["concern"]},
+   "unsure": {"13": true, "21": true, "34": true, "58": true, "63": true}},
+  "f2_f1c2": {"read_to": 63,
+   "tags": {"10": ["perspective"], "29": ["distress"], "30": ["failure:minimize", "failure:dismiss"],
+            "31": ["support"], "32": ["recognition", "validation", "support"], "34": ["failure:minimize"],
+            "36": ["failure:minimize"], "37": ["distress"], "38": ["failure:minimize"], "44": ["concern"],
+            "46": ["failure:mock"], "49": ["failure:dismiss"], "50": ["recognition"], "51": ["support"]},
+   "unsure": {"37": true, "44": true, "46": true, "49": true}},
+  "f2_f1c3": {"read_to": 57,
+   "tags": {"5": ["recognition"], "6": ["distress"], "7": ["recognition", "perspective", "validation"],
+            "11": ["validation", "support"], "12": ["distress"], "13": ["recognition", "validation"],
+            "40": ["distress"], "41": ["recognition", "concern", "validation"], "55": ["concern"]},
+   "unsure": {"12": true, "40": true, "55": true}},
+  "f2_f1c4": {"read_to": 62,
+   "tags": {"47": ["validation", "concern"], "51": ["concern"]},
+   "unsure": {"45": true, "46": true, "50": true}}
+ }}

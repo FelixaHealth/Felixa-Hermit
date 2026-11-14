@@ -1,0 +1,149 @@
+"""Settings read from the environment on every call (so a .env loaded by run.sh or a test can change them). No secrets are stored here. The upload has no fixed size limit: see limits.py (the memory of this computer, and the optional PTB_MAX_UPLOAD_MB)."""
+from __future__ import annotations
+import os
+
+MAX_JSON_BODY = 64 * 1024            # bytes allowed for the small JSON endpoints
+MAX_MESSAGES = 20000                 # more than this: the latest 20,000 are kept; also the most the Volume step accepts
+VOLUME_PRESETS = (10, 20, 50, 100, 200, 500)     # quick buttons next to the number box (the page adds "All")
+MAX_TEXT_CHARS = 4000                # one message is cut to this many characters in memory
+PREVIEW_N = 6
+EVIDENCE_CHARS = 240
+EXPIRY_SECONDS = 60 * 60             # an upload is kept this long; a finished result this long after it was finished
+MAX_STORED_UPLOADS = 20
+MAX_STORED_JOBS = 40
+RUNNING_MAX_SECONDS = 6 * 60 * 60    # a run that is still going is never dropped for its age before this (a run that takes more than six hours is stuck)
+
+# The AI is always thorough: it reads EVERY message that has something to read (greetings, thanks and very short replies are skipped), up to MAX_AI_MESSAGES in one run. Above that the Volume step and the
+# estimate say so plainly and suggest the latest 2,000; a run that still gets more reads an even spread of the strongest 2,000 and the notes say exactly how many it read. Nothing is skipped silently.
+MAX_AI_MESSAGES = 2000
+
+# Two analysis depths. Both are precise. Screening: read every message, find flags, patterns and hints, then check each flag and pattern once against the messages around it. In-depth: everything in
+# Screening, plus a second independent read of every window with wider context, a check that tries to REFUTE every flag, hint and pattern, and a final consistency pass.
+# The old names "quick" and "thorough" are still accepted from old clients (MODE_ALIASES).
+MODES = ("screening", "in_depth")
+DEFAULT_MODE = "screening"           # what the page preselects, and what a request without engine.mode gets
+API_DEFAULT_MODE = DEFAULT_MODE
+MODE_ALIASES = {"quick": "screening", "thorough": "in_depth"}
+
+OLLAMA_DEFAULT = "http://127.0.0.1:11434"
+OLLAMA_DEFAULT_MODEL = "qwen2.5:7b"
+ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
+ANTHROPIC_VERSION = "2023-06-01"
+ANTHROPIC_DEFAULT_MODEL = "claude-haiku-5-5"
+ANTHROPIC_MODELS = (("claude-haiku-5-5", "Haiku 5.5 (fast, cheap)"), ("claude-sonnet-5-5", "Sonnet 5.5"))
+ANTHROPIC_MAX_TOKENS = 1024
+OPENAI_URL = "https://api.openai.com/v1/chat/completions"
+OPENAI_DEFAULT_MODEL = "gpt-5-mini"
+OPENAI_MODELS = (("gpt-5-mini", "GPT-5 mini (fast, cheap)"), ("gpt-5", "GPT-5"))
+OPENAI_MAX_TOKENS = 1024
+
+# Claude (testing only): the local `claude` command, signed in with the person's own Claude login. No key. Aliases the command accepts as --model.
+CLAUDE_CLI_MODELS = (("haiku", "Haiku (fast, default)"), ("sonnet", "Sonnet"))
+CLAUDE_CLI_DEFAULT_MODEL = "haiku"
+CLAUDE_CLI_TIMEOUT = 120.0           # seconds for one call
+
+# The model that reads the Tracks: the stronger model of the engine, whatever model the person chose for the rest of the run. The owner said yes to this on 2026-11-02 (HANDOFF, section 8, item 12): Sonnet reads the tracks better
+# than Haiku (F1 0.80 against 0.76 on the final set, 0.82 against 0.73 on the development chats; README, "Tracks"). The table maps the weaker model of an engine to its stronger one. A model that is not in it (the stronger one itself, or
+# an id typed on the Anthropic route) stays as chosen: the Tracks never read with a weaker model than the run. The local engine has no fixed name: callers.tracks_model picks from what is installed.
+TRACKS_MODEL = {"claude_cli": {"haiku": "sonnet"}, "anthropic": {"claude-haiku-5-5": "claude-sonnet-5-5"}, "openai": {"gpt-5-mini": "gpt-5"}}
+DEFAULT_MODELS = {"claude_cli": CLAUDE_CLI_DEFAULT_MODEL, "anthropic": ANTHROPIC_DEFAULT_MODEL, "openai": OPENAI_DEFAULT_MODEL, "ollama": OLLAMA_DEFAULT_MODEL}
+
+
+def tracks_model(engine_key: str, model: str | None) -> str | None:
+    """The model the Tracks pass reads with on a cloud engine: the stronger one of the model chosen (no model chosen means the engine's default). The word rules and the local engine have no table (callers.tracks_model)."""
+    table = TRACKS_MODEL.get(engine_key)
+    if table is None: return model
+    chosen = model or DEFAULT_MODELS.get(engine_key)
+    return table.get(chosen, chosen)
+
+
+def model_label(engine_key: str, model: str | None) -> str:
+    """The short name of a model for a sentence: "Sonnet", "Haiku", "Sonnet 5.5", "GPT-5", and the id itself for a local model ("qwen2.5:32b")."""
+    table = {"claude_cli": CLAUDE_CLI_MODELS, "anthropic": ANTHROPIC_MODELS, "openai": OPENAI_MODELS}.get(engine_key, ())
+    for key, label in table:
+        if key == model: return label.split(" (")[0]
+    return str(model or "")
+
+CHAT_MAX_MESSAGE = 1000              # characters in one chat message
+CHAT_MAX_HISTORY = 10                # earlier turns kept
+CHAT_MAX_TURN = 1500                 # characters in one earlier turn
+CHAT_MAX_EXCERPTS = 12               # evidence excerpts a model may be sent, at most
+CHAT_EXCERPT_CHARS = 200
+CHAT_PER_MINUTE = 20                 # chat requests per minute, all callers together (this is a one-person local app)
+
+
+def ollama_url() -> str:
+    return (os.getenv("OLLAMA_URL") or OLLAMA_DEFAULT).strip().rstrip("/")
+
+
+def env_key() -> str:
+    return (os.getenv("ANTHROPIC_API_KEY") or "").strip()
+
+
+def env_openai_key() -> str:
+    return (os.getenv("OPENAI_API_KEY") or "").strip()
+
+
+def ai_parallel(engine_key: str) -> int:
+    """Calls at the same time for one run. Ollama: 1, or 2 when PTB_OLLAMA_PARALLEL=2 (its server must be set up for that, or the second call only waits)."""
+    if engine_key == "ollama": return 2 if (os.getenv("PTB_OLLAMA_PARALLEL") or "").strip() == "2" else 1
+    return AI_PARALLEL.get(engine_key, 1)
+
+
+def claude_cli_path() -> str | None:
+    """The `claude` command on PATH (PTB_CLAUDE_BIN may name another), or None."""
+    import shutil
+    return shutil.which((os.getenv("PTB_CLAUDE_BIN") or "claude").strip() or "claude")
+
+
+# The AI reads the chat window by window. All windows of a run (reading, second look, patterns) are queued together and run side by side, up to this many calls at once for one run. The local Ollama is
+# asked one call at a time unless PTB_OLLAMA_PARALLEL=2 says its server can take two. CLI_GLOBAL_SLOTS is the most `claude` processes alive at once in the whole server, whatever the number of runs.
+AI_PARALLEL = {"claude_cli": 3, "anthropic": 3, "openai": 3, "ollama": 1}
+CLI_GLOBAL_SLOTS = 3
+STOP_LOOK_SECONDS = 0.2              # a call that waits (for one of those places, or for an answer over the network) looks up this often to see whether its run was stopped
+AI_BATCH_TURNS = 14                  # messages in one reading window: one call each (they used to be 4 windows per batch, one after the other)
+CONTEXT_BEFORE = 2                   # messages shown before each chosen one, as context only
+SECOND_LOOK_CHARS = {"claude_cli": 14000, "anthropic": 14000, "openai": 14000, "ollama": 9000}      # most characters of chat in one window of the second look and the pattern pass
+
+# Hints (the AI second look)
+HINT_WINDOW = 60                     # messages in one window of the second look
+HINT_MAX_RUN = 12                    # observations kept per run
+HINT_MAX_PER_CATEGORY = 2            # per category and window
+HINT_SHOWN = 8                       # shown on the page
+HINT_SENTENCE_CHARS = 240
+HINT_COUNTER_CHARS = 200
+HINT_MAX_EVIDENCE = 6                # message numbers in one observation
+
+BURST_COLLAPSE_SECONDS = 120.0       # messages from one speaker within this many seconds of each other are one turn for the pattern engine (typing in pieces)
+
+# The second independent read of In-depth: other windows (the first one is short, so its boundaries fall in other places than the first read's) and wider context (the first read shows 3 earlier messages).
+SECOND_READ_FIRST = 5                # labelled messages in the first window of the second read
+SECOND_READ_WINDOW = 10              # labelled messages in one window of the second read
+SECOND_READ_CONTEXT = 6              # earlier messages shown as context in the second read
+SECOND_LOOK_WINDOW_2 = 40            # chosen messages in one window of the second pass of the second look and the pattern pass (In-depth)
+SECOND_LOOK_FIRST_2 = 20             # chosen messages in the first window of that second pass (so the boundaries move)
+SECOND_LOOK_CONTEXT_2 = 6            # earlier messages shown before each window of that second pass
+
+# The check of each finding against the messages around it (verify.py). Screening checks each flag and pattern once. In-depth tries to prove every flag, hint and pattern wrong, with more of the
+# neighbouring messages. At most this many are checked in one run; an item that is not checked says so (nothing is skipped silently).
+CHECK_NEIGHBOURS = {"screening": 3, "in_depth": 6}         # messages shown before and after the messages a finding is about
+CHECK_MAX_FLAGS_SCREENING = 80
+CHECK_MAX_FLAGS = 120
+CHECK_MAX_PATTERNS = 16
+CHECK_MAX_HINTS = 12
+CHECK_EVIDENCE = 6                   # messages a finding is about that are shown, at most
+CHECK_CHARS = {"screening": 3000, "in_depth": 5000}        # most characters of chat in one check call
+CHECK_MESSAGE_CHARS = 280            # one message is cut to this many characters in a check call
+CHECK_THINKING_TOKENS = {"screening": 0, "in_depth": 0}    # the model's hidden thinking budget for a check call (0 = off; MAX_THINKING_TOKENS=0 made a reading call 30 times faster, see README "Speed")
+
+
+# Two Apple programs that come with every Mac can read what Python cannot: /usr/bin/bsdtar (RAR archives) and /usr/bin/textutil (old Word .doc files). Each is started with the file on its standard input, with an empty
+# environment, in a folder that holds nothing, inside a sandbox that may not write a file or reach the network (helpers.py). The owner asked for "all kinds of files", so this is ON. PTB_HELPER_PROGRAMS=0 switches both
+# off (RAR and .doc get the plain refusal they had before). A test sets HELPER_PROGRAMS to True or False; None means "ask the environment".
+HELPER_PROGRAMS: bool | None = None
+
+
+def helper_programs() -> bool:
+    """May the server start the two system programs above? Default yes; PTB_HELPER_PROGRAMS=0 (or false, no, off) says no."""
+    if HELPER_PROGRAMS is not None: return HELPER_PROGRAMS
+    return (os.getenv("PTB_HELPER_PROGRAMS") or "1").strip().lower() not in ("0", "false", "no", "off")

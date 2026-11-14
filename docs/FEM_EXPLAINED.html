@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Felixa Escalation Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+:root {
+  /* palette: cool paper and ink, a five-step stage scale (grey, gold, orange, red, wine), violet for the quiet track, green for repair */
+  --bg:#f4f5f7; --surface:#ffffff; --ink:#14181f; --muted:#57606e; --line:#d6dae1; --wash:#eceff3;
+  --accent:#2b59c3;
+  --s0:#8d96a3; --s1:#d9a421; --s2:#e5832a; --s3:#d4432a; --s4:#8c1b2d;
+  --quiet:#6a4cc0; --ok:#1b8a69;
+  /* layout: one reading column of 760px, figures and tables may use the full column */
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:#0f1217; --surface:#171c23; --ink:#e8ebf0; --muted:#9aa4b2; --line:#2b323c; --wash:#1d232c;
+    --accent:#86a7ff;
+    --s0:#6d7683; --s1:#e6b94a; --s2:#f0974a; --s3:#f06a4e; --s4:#dd5a6e;
+    --quiet:#a590f2; --ok:#4cc3a0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:#0f1217; --surface:#171c23; --ink:#e8ebf0; --muted:#9aa4b2; --line:#2b323c; --wash:#1d232c;
+  --accent:#86a7ff;
+  --s0:#6d7683; --s1:#e6b94a; --s2:#f0974a; --s3:#f06a4e; --s4:#dd5a6e;
+  --quiet:#a590f2; --ok:#4cc3a0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 "IBM Plex Sans", system-ui, sans-serif; }
+.wrap { max-width:820px; margin:0 auto; padding:32px 16px 96px; }
+h1, h2, h3 { font-family:"IBM Plex Serif", Georgia, serif; font-weight:600; line-height:1.2; text-wrap:balance; }
+h1 { font-size:2.1rem; margin:0 0 8px; }
+h2 { font-size:1.5rem; margin:56px 0 12px; padding-top:8px; border-top:2px solid var(--ink); }
+h3 { font-size:1.12rem; margin:30px 0 8px; }
+p { margin:0 0 14px; max-width:68ch; }
+ul, ol { margin:0 0 14px; padding-left:22px; max-width:68ch; }
+li { margin:4px 0; }
+a { color:var(--accent); }
+code, pre { font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:.86rem; }
+code { background:var(--wash); padding:1px 5px; border-radius:4px; }
+pre { background:var(--wash); border:1px solid var(--line); border-radius:8px; padding:14px 16px; overflow-x:auto; margin:0 0 18px; line-height:1.5; }
+pre code { background:none; padding:0; }
+.sub { color:var(--muted); font-size:1.05rem; margin:0 0 20px; max-width:60ch; }
+.banner { border:1px solid var(--line); border-left:5px solid var(--s2); background:var(--surface); border-radius:8px; padding:12px 16px; margin:18px 0 24px; }
+.banner b { font-weight:600; }
+nav.toc { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:14px 18px; margin:0 0 8px; }
+nav.toc ol { columns:2; column-gap:28px; margin:0; padding-left:20px; }
+nav.toc li { break-inside:avoid; }
+.tablewrap { overflow-x:auto; margin:0 0 20px; border:1px solid var(--line); border-radius:8px; background:var(--surface); }
+table { border-collapse:collapse; width:100%; font-size:.92rem; }
+th, td { text-align:left; vertical-align:top; padding:8px 12px; border-bottom:1px solid var(--line); }
+th { background:var(--wash); font-weight:600; white-space:nowrap; }
+tr:last-child td { border-bottom:none; }
+td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+figure { margin:20px 0 26px; }
+figcaption { color:var(--muted); font-size:.9rem; margin-top:8px; max-width:68ch; }
+.figbox { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:10px; overflow-x:auto; }
+.chip { display:inline-block; padding:1px 9px; border-radius:99px; border:1px solid var(--line); font-size:.84rem; font-weight:500; white-space:nowrap; }
+.chip.s0 { border-color:var(--s0); background:color-mix(in srgb, var(--s0) 16%, var(--surface)); }
+.chip.s1 { border-color:var(--s1); background:color-mix(in srgb, var(--s1) 20%, var(--surface)); }
+.chip.s2 { border-color:var(--s2); background:color-mix(in srgb, var(--s2) 20%, var(--surface)); }
+.chip.s3 { border-color:var(--s3); background:color-mix(in srgb, var(--s3) 18%, var(--surface)); }
+.chip.s4 { border-color:var(--s4); background:color-mix(in srgb, var(--s4) 18%, var(--surface)); }
+.chip.q { border-color:var(--quiet); background:color-mix(in srgb, var(--quiet) 16%, var(--surface)); }
+.chip.ok { border-color:var(--ok); background:color-mix(in srgb, var(--ok) 16%, var(--surface)); }
+.say { border-left:4px solid var(--accent); background:var(--surface); padding:10px 16px; margin:0 0 18px; border-radius:0 8px 8px 0; max-width:68ch; }
+.say p:last-child { margin:0; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:0 0 18px; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px 16px; }
+.card h4 { margin:0 0 6px; font-size:1rem; }
+.card p, .card ul { margin-bottom:6px; }
+@media (max-width:640px) { .two { grid-template-columns:1fr; } nav.toc ol { columns:1; } h1 { font-size:1.7rem; } }
+.sv { max-width:100%; height:auto; display:block; margin:0 auto; }
+.sv text { fill:var(--ink); font-family:"IBM Plex Sans", system-ui, sans-serif; }
+.sv .t { font-size:13px; font-weight:600; }
+.sv .ts { font-size:11.5px; fill:var(--muted); }
+.sv .box { fill:var(--surface); stroke:var(--line); stroke-width:1; }
+.sv .ctx { fill:none; stroke:var(--muted); stroke-width:1; stroke-dasharray:4 4; }
+.sv .s0 { fill:color-mix(in srgb, var(--s0) 16%, var(--surface)); stroke:var(--s0); stroke-width:1.2; }
+.sv .s1 { fill:color-mix(in srgb, var(--s1) 20%, var(--surface)); stroke:var(--s1); stroke-width:1.2; }
+.sv .s2 { fill:color-mix(in srgb, var(--s2) 20%, var(--surface)); stroke:var(--s2); stroke-width:1.2; }
+.sv .s3 { fill:color-mix(in srgb, var(--s3) 18%, var(--surface)); stroke:var(--s3); stroke-width:1.2; }
+.sv .s4 { fill:color-mix(in srgb, var(--s4) 18%, var(--surface)); stroke:var(--s4); stroke-width:1.2; }
+.sv .qt { fill:color-mix(in srgb, var(--quiet) 14%, var(--surface)); stroke:var(--quiet); stroke-width:1.2; }
+.sv .ok { fill:color-mix(in srgb, var(--ok) 16%, var(--surface)); stroke:var(--ok); stroke-width:1.2; }
+.sv .gate { fill:color-mix(in srgb, var(--accent) 12%, var(--surface)); stroke:var(--accent); stroke-width:1.2; }
+.sv .arr { stroke:var(--muted); stroke-width:1.4; fill:none; }
+.sv .mk { fill:var(--muted); }
+.sv .ign { stroke-dasharray:4 3; }
+.sv .grid { stroke:var(--line); stroke-width:1; }
+.sv .thr { stroke:var(--muted); stroke-width:1; stroke-dasharray:5 4; }
+.sv .bar0 { fill:var(--s0); } .sv .bar2 { fill:var(--s2); } .sv .bar3 { fill:var(--s3); }
+.sv .k { font-size:12px; font-weight:600; }
+.sv .lane { stroke:var(--line); stroke-width:1; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606e"/></marker></defs></svg>
+<div class="wrap">
+
+<header>
+  <h1>Felixa Escalation Model</h1>
+  <p class="sub">How FEM reads a chat, finds escalation and quiet harm, and looks ahead. Written so that someone else can build a similar engine from it.</p>
+  <div class="banner"><b>Status.</b> This is a design (version 2). It is not built and not tested. Every number in it is a starting guess that the labelled test will set or replace. Where it says "better", it means better by design, to be proven by the test in section 15.</div>
+  <nav class="toc" aria-label="Contents">
+    <ol>
+      <li><a href="#why">The problem</a></li>
+      <li><a href="#glance">FEM at a glance</a></li>
+      <li><a href="#context">Level 0: Context</a></li>
+      <li><a href="#signals">Level 1: Signals</a></li>
+      <li><a href="#pretoxic">Pre-toxic behaviours</a></li>
+      <li><a href="#behaviours">All behaviours, tracked and measured</a></li>
+      <li><a href="#gate">The two-channel gate</a></li>
+      <li><a href="#predicates">Level 2: Predicates</a></li>
+      <li><a href="#loud">Level 3a: Loud track</a></li>
+      <li><a href="#quiet">Level 3b: Quiet track</a></li>
+      <li><a href="#marks">Marks and flags</a></li>
+      <li><a href="#outlook">Level 4: Outlook</a></li>
+      <li><a href="#example">A full worked example</a></li>
+      <li><a href="#better">Why FEM should be better</a></li>
+      <li><a href="#build">How to build it</a></li>
+      <li><a href="#limits">Limits</a></li>
+      <li><a href="#sources">Terms and sources</a></li>
+    </ol>
+  </nav>
+</header>
+
+<section id="why">
+<h2>1. The problem</h2>
+<p>Most tools that look for harmful chat do one thing: they score each message for bad words. That misses three things.</p>
+<ul>
+  <li><b>Escalation is movement.</b> One rude message is an incident. Escalation is each message making the next one worse. A single score cannot show that.</li>
+  <li><b>Harm can be silent.</b> A person who is ignored, left out of the talk or frozen out has been hurt without one hostile word being written.</li>
+  <li><b>Words mean different things in different places.</b> Swearing is normal in a gaming chat and a problem in a children's chat.</li>
+</ul>
+<p>FEM is built for these three gaps. It reads <b>what is said</b> and <b>how people act</b>, it follows an exchange over time, it knows the setting, and it can say "not read" when it lacks the data.</p>
+<div class="say"><p><b>What FEM does not do.</b> It says nothing about a person, a personality or an intention. It reads messages and the pattern between them. It does not claim that harm will happen. It does not give a percentage.</p></div>
+</section>
+
+<section id="glance">
+<h2>2. FEM at a glance</h2>
+<p>FEM is a chain of levels. Each level answers one plain question and hands its result to the next.</p>
+<figure>
+<div class="figbox">
+<svg class="sv" viewBox="0 0 760 530" role="img" aria-label="The FEM pipeline: context, text and behaviour signals, a gate, predicates, a loud and a quiet track, the outlook, and the marks">
+  <rect class="ctx" x="20" y="10" width="720" height="50" rx="8"/>
+  <text class="t" x="380" y="30" text-anchor="middle">0 Context profile</text>
+  <text class="ts" x="380" y="48" text-anchor="middle">Kids, General, Gaming and adults: sets baselines and thresholds</text>
+  <rect class="box" x="20" y="84" width="350" height="54" rx="8"/>
+  <text class="t" x="195" y="106" text-anchor="middle">1a Text signals</text>
+  <text class="ts" x="195" y="124" text-anchor="middle">8 signs read from the words</text>
+  <rect class="qt" x="390" y="84" width="350" height="54" rx="8"/>
+  <text class="t" x="565" y="106" text-anchor="middle">1b Behaviour signals</text>
+  <text class="ts" x="565" y="124" text-anchor="middle">Pace, ignored, repeats, who answers whom</text>
+  <line class="arr" x1="195" y1="138" x2="270" y2="160" marker-end="url(#ah)"/>
+  <line class="arr" x1="565" y1="138" x2="490" y2="160" marker-end="url(#ah)"/>
+  <rect class="gate" x="170" y="162" width="420" height="50" rx="8"/>
+  <text class="t" x="380" y="184" text-anchor="middle">Two-channel gate</text>
+  <text class="ts" x="380" y="202" text-anchor="middle">Both channels are needed, or the answer is: not read</text>
+  <line class="arr" x1="380" y1="212" x2="380" y2="232" marker-end="url(#ah)"/>
+  <rect class="box" x="20" y="234" width="720" height="50" rx="8"/>
+  <text class="t" x="380" y="256" text-anchor="middle">2 Predicates</text>
+  <text class="ts" x="380" y="274" text-anchor="middle">Rising, Widening, Mutual, Boundary, Pressure loop, Faster</text>
+  <line class="arr" x1="195" y1="284" x2="195" y2="306" marker-end="url(#ah)"/>
+  <line class="arr" x1="565" y1="284" x2="565" y2="306" marker-end="url(#ah)"/>
+  <rect class="s2" x="20" y="308" width="350" height="56" rx="8"/>
+  <text class="t" x="195" y="331" text-anchor="middle">3a Loud track, S0 to S4</text>
+  <text class="ts" x="195" y="349" text-anchor="middle">Hostile words and acts</text>
+  <rect class="qt" x="390" y="308" width="350" height="56" rx="8"/>
+  <text class="t" x="565" y="331" text-anchor="middle">3b Quiet track, Q0 to Q3</text>
+  <text class="ts" x="565" y="349" text-anchor="middle">Ignored, frozen out, shut out</text>
+  <line class="arr" x1="195" y1="364" x2="195" y2="386" marker-end="url(#ah)"/>
+  <line class="arr" x1="565" y1="364" x2="565" y2="386" marker-end="url(#ah)"/>
+  <rect class="s3" x="20" y="388" width="720" height="50" rx="8"/>
+  <text class="t" x="380" y="410" text-anchor="middle">4 Outlook</text>
+  <text class="ts" x="380" y="428" text-anchor="middle">The risk ahead: low, medium or high. Shown only after testing.</text>
+  <text class="ts" x="20" y="462">Marks that sit on messages</text>
+  <g>
+    <circle class="s1" cx="80" cy="486" r="14"/><text class="k" x="80" y="490" text-anchor="middle">Y</text><text class="ts" x="80" y="516" text-anchor="middle">Start</text>
+    <circle class="s1" cx="200" cy="486" r="14"/><text class="k" x="200" y="490" text-anchor="middle">W</text><text class="ts" x="200" y="516" text-anchor="middle">Early warning</text>
+    <circle class="s3" cx="320" cy="486" r="14"/><text class="k" x="320" y="490" text-anchor="middle">R</text><text class="ts" x="320" y="516" text-anchor="middle">Feeds itself</text>
+    <circle class="qt" cx="440" cy="486" r="14"/><text class="k" x="440" y="490" text-anchor="middle">Q</text><text class="ts" x="440" y="516" text-anchor="middle">Frozen out</text>
+    <circle class="ok" cx="560" cy="486" r="14"/><text class="k" x="560" y="490" text-anchor="middle">G</text><text class="ts" x="560" y="516" text-anchor="middle">Calming</text>
+    <circle class="box" cx="680" cy="486" r="14"/><text class="k" x="680" y="490" text-anchor="middle">B</text><text class="ts" x="680" y="516" text-anchor="middle">High Risk</text>
+  </g>
+</svg>
+</div>
+<figcaption>Figure 1. The whole model. Text signals and behaviour signals pass a gate, form predicates, and give two tracks and an outlook. The High Risk lane (B) is separate.</figcaption>
+</figure>
+
+<div class="tablewrap"><table>
+<thead><tr><th>Level</th><th>Name</th><th>Plain question</th><th>Output</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Context</td><td>What kind of place is this?</td><td>A profile that sets thresholds</td></tr>
+<tr><td>1</td><td>Signals</td><td>What was said or done?</td><td>Checked facts about each message</td></tr>
+<tr><td>Gate</td><td>Two-channel gate</td><td>Do we have words and behaviour?</td><td>Go, or "not read"</td></tr>
+<tr><td>2</td><td>Predicates</td><td>How is it moving?</td><td>Rising, widening and similar</td></tr>
+<tr><td>3a</td><td>Loud track</td><td>Where is the open conflict?</td><td>Stage S0 to S4</td></tr>
+<tr><td>3b</td><td>Quiet track</td><td>Is someone being shut out?</td><td>Stage Q0 to Q3</td></tr>
+<tr><td>4</td><td>Outlook</td><td>What may come next?</td><td>Low, medium or high</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="context">
+<h2>3. Level 0: Context</h2>
+<p>The same message can be fine in one place and a problem in another. The profile is chosen before the chat is read. It moves <b>thresholds and baselines</b>. It never changes what a sign means.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Setting</th><th>Kids</th><th>General (default)</th><th>Gaming and adults</th></tr></thead>
+<tbody>
+<tr><th>Swearing</th><td>Counts</td><td>Counts when aimed at a person</td><td>Alone does not count</td></tr>
+<tr><th>Mild digs and sarcasm</th><td>Count as S1</td><td>Count as S1 unless clearly a joke</td><td>Count only if the other person objects or it repeats</td></tr>
+<tr><th>Quiet track: a message is "ignored" after</th><td>1 times the group's normal reply time</td><td>2 times</td><td>3 times</td></tr>
+<tr><th>S3 needs</th><td>Two groups of signs</td><td>Two groups of signs</td><td>Two groups, plus an objection or a repeat</td></tr>
+<tr><th>Window for the early warning</th><td>8 messages</td><td>6 messages</td><td>6 messages</td></tr>
+<tr><th>Outlook levels (points)</th><td>Medium from 2, high from 5</td><td>Medium from 3, high from 6</td><td>Medium from 4, high from 8</td></tr>
+</tbody></table></div>
+<div class="say"><p><b>Never moves in any profile:</b> the High Risk lane, hate about who someone is, harm that continues after a stop request, and the definition of every sign. A profile can add more profiles later (work, customer service, public bodies).</p></div>
+</section>
+
+<section id="signals">
+<h2>4. Level 1: Signals</h2>
+<p>A signal is a checked fact about one message. Nothing at this level decides a stage.</p>
+
+<h3>4.1 What FEM records about every message</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Attribute</th><th>Meaning</th><th>Used for</th></tr></thead>
+<tbody>
+<tr><td>Speaker</td><td>Who wrote it (P1, P2, a pseudonym)</td><td>Hit back, more join in</td></tr>
+<tr><td>Target</td><td>Who it is aimed at</td><td>Whether it counts, pile-ons</td></tr>
+<tr><td>Stance</td><td>Meant, quoted, joke, story, rejected, unknown</td><td>Only meant messages count</td></tr>
+<tr><td>Evidence</td><td>Supported, uncertain, insufficient</td><td>Only supported messages count</td></tr>
+<tr><td>Strength</td><td>0 none, 1 mild, 2 clear, 3 severe</td><td>S1 or S2, and "getting harder"</td></tr>
+<tr><td>Code</td><td>Which indicator, for example ESC-02 personal attack</td><td>Which sign it is</td></tr>
+<tr><td>Time and order</td><td>When it was sent, and which message came before</td><td>Pace, frequency, cool-down</td></tr>
+<tr><td>Link</td><td>Reply or thread link</td><td>Which messages form one exchange</td></tr>
+<tr><td>Tags</td><td>Insult, humiliation, threat, aggression, identity</td><td>Display only. A tag never changes a stage.</td></tr>
+</tbody></table></div>
+<p>Behaviour attributes are kept next to these:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Behaviour attribute</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Reply gap</td><td>Time until the next answer, compared with the group's normal</td></tr>
+<tr><td>Answered</td><td>Did the person it was aimed at answer, and did others get answers meanwhile?</td></tr>
+<tr><td>Repeat count</td><td>How many times the same ask came back</td></tr>
+<tr><td>Turn share</td><td>Who talks to whom, and how much</td></tr>
+<tr><td>Presence</td><td>Joined, left, stopped writing</td></tr>
+</tbody></table></div>
+<p>If a value is not in the data, it is <b>unknown</b>. Unknown is never read as calm.</p>
+
+<h3>4.2 The eight text signs</h3>
+<p>Each sign belongs to a group. The groups matter for the stage rule in section 9.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>#</th><th>Sign</th><th>Group</th><th>Plain meaning</th><th>Example</th><th class="num">Risk points</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Getting harder</td><td>Growth</td><td>A later message to the same person is stronger than an earlier one</td><td>"That's wrong." then "You're useless."</td><td class="num">2</td></tr>
+<tr><td>2</td><td>Issue spreads</td><td>Growth</td><td>One thing becomes "always", "never" and old matters</td><td>"You're always late, and last week too."</td><td class="num">1</td></tr>
+<tr><td>3</td><td>Aims at the person</td><td>Act</td><td>From what they did to who they are</td><td>"You're useless."</td><td class="num">2</td></tr>
+<tr><td>4</td><td>More join in</td><td>Growth</td><td>Other writers attack the same person</td><td>"She's right, you always do this."</td><td class="num">3</td></tr>
+<tr><td>5</td><td>Contempt</td><td>Act</td><td>Mocking, sneering, put-downs</td><td>"Wow, so helpful."</td><td class="num">1</td></tr>
+<tr><td>6</td><td>Pressure</td><td>Act</td><td>A demand repeated or made stronger, an ultimatum</td><td>"Answer me! Why won't you?"</td><td class="num">3 after a no, else 2</td></tr>
+<tr><td>7</td><td>Hit back</td><td>Two-way</td><td>Two people attack each other</td><td>Both sides send insults</td><td class="num">3</td></tr>
+<tr><td>8</td><td>Stop ignored</td><td>Two-way</td><td>It goes on after "please stop"</td><td>"I'll keep asking until you do."</td><td class="num">3</td></tr>
+<tr><td>+</td><td>Repair</td><td></td><td>An apology, "I'll stop", listening, a restart</td><td>"Sorry, I'll do it."</td><td class="num">-2</td></tr>
+</tbody></table></div>
+<p>A message with strength 3 adds 1 point. Risk points are used only for the outlook (section 12). The stage uses rules and no points, so that every stage can be checked by hand.</p>
+
+<h3>4.3 The behaviour signs</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Sign</th><th>How it is read</th><th class="num">Risk points</th></tr></thead>
+<tbody>
+<tr><td>Slow replies</td><td>Gaps between answers grow longer than the group's normal</td><td class="num">1</td></tr>
+<tr><td>Ignored</td><td>A message gets no answer in time while later messages from others do</td><td class="num">2</td></tr>
+<tr><td>Frozen out</td><td>"Ignored" happens again and again and the group talks around the person</td><td class="num">3</td></tr>
+<tr><td>Same ask again</td><td>The same request comes back after a refusal or silence</td><td class="num">2</td></tr>
+</tbody></table></div>
+
+<h3>4.4 How stance and evidence are decided</h3>
+<p>FEM never knows what a person means. It reads clues and checks them.</p>
+<div class="two">
+  <div class="card"><h4>Clues that it is meant</h4>
+  <ul><li>No laugh, emoji or "lol" next to it</li><li>The other person objects: "Ouch", "Stop"</li><li>The writer goes on after the objection</li><li>It repeats or gets stronger</li></ul></div>
+  <div class="card"><h4>Clues that it is not meant</h4>
+  <ul><li>A laugh, a fond word or congratulations</li><li>The other person laughs or answers in kind</li><li>Quote marks, or retelling someone else</li><li>A negation: "I don't think you're a failure"</li></ul></div>
+</div>
+<div class="tablewrap"><table>
+<thead><tr><th>Evidence</th><th>Rule</th></tr></thead>
+<tbody>
+<tr><td>Supported</td><td>The stance is "meant" and the message is not a repeat of the same text by the same person</td></tr>
+<tr><td>Uncertain</td><td>The stance is anything else. The message is kept, with no strength, and does not move a stage.</td></tr>
+<tr><td>Insufficient</td><td>The same speaker repeats the same words. They are not counted twice.</td></tr>
+</tbody></table></div>
+<p>The server also checks that the message exists, that the indicator code is real, and that any quoted span lies inside the text. A word-rule reader, an AI reader or a human reviewer may propose a stance. <b>The checker decides.</b></p>
+</section>
+
+<section id="pretoxic">
+<h2>5. Pre-toxic behaviours</h2>
+<p>Many harmful exchanges start with small, early behaviours that are not yet toxic. PTB, the host application, groups 131 such behaviours into 14 families. FEM uses them as the main source of early signs. The examples below are mine and illustrate each family. The fit with the signs is a proposal to be checked against the engine's own wording.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Family</th><th>Plain example</th><th>Where it enters FEM</th><th>Usual stage</th></tr></thead>
+<tbody>
+<tr><td>A Dismissing</td><td>"That's not a real problem."</td><td>Sign 5 contempt</td><td><span class="chip s1">S1</span></td></tr>
+<tr><td>B Sarcasm and belittling</td><td>"Wow, so helpful."</td><td>Sign 5 contempt</td><td><span class="chip s1">S1</span> <span class="chip s2">S2</span></td></tr>
+<tr><td>C Blame and criticism of the person</td><td>"You're the reason this failed."</td><td>Sign 3 aims at the person</td><td><span class="chip s2">S2</span></td></tr>
+<tr><td>D Quiet resistance</td><td>"Sure, whatever you say." with minimum help</td><td>Candidate behaviour sign (not read today)</td><td><span class="chip q">Q1</span> candidate</td></tr>
+<tr><td>E Going silent</td><td>No answer until the other gives in</td><td>Quiet track</td><td><span class="chip q">Q1</span> to <span class="chip q">Q3</span></td></tr>
+<tr><td>F Guilt and pressure</td><td>"After all I've done for you..."</td><td>Sign 6 pressure</td><td><span class="chip s2">S2</span>, <span class="chip s3">S3</span> after a no</td></tr>
+<tr><td>G Hot and cold</td><td>Warm one hour, cold the next</td><td>Candidate behaviour sign (swings in tone and pace)</td><td>Candidate</td></tr>
+<tr><td>H Doubting what was said</td><td>"That never happened."</td><td>Candidate text sign (not read today)</td><td>Candidate</td></tr>
+<tr><td>I Pressure through others</td><td>"Everyone thinks you're wrong."</td><td>Sign 4 more join in</td><td><span class="chip s2">S2</span> <span class="chip s3">S3</span></td></tr>
+<tr><td>J Exclusion and gatekeeping</td><td>"You're out of the group chat."</td><td>Sign 4, call to exclude, quiet track</td><td><span class="chip s4">S4</span>, <span class="chip q">Q2</span></td></tr>
+<tr><td>K Pushing past limits</td><td>"I know you said no, but..."</td><td>Sign 8 stop ignored</td><td><span class="chip s3">S3</span></td></tr>
+<tr><td>L Pulling rank</td><td>"I'm your manager. Do it."</td><td>Sign 6 pressure with power (candidate)</td><td>Candidate</td></tr>
+<tr><td>M Baiting and escalating</td><td>"Come on, say it. You won't."</td><td>Sign 5 or sign 1</td><td><span class="chip s1">S1</span> <span class="chip s2">S2</span></td></tr>
+<tr><td>N Apologies with a demand</td><td>"Sorry, but you must..."</td><td>Not repair. Read as sign 6 pressure.</td><td><span class="chip s2">S2</span></td></tr>
+</tbody></table></div>
+<p>A pre-toxic behaviour alone gives S1 or S2. It reaches S3 only when a movement sign joins it (section 9).</p>
+
+
+<h3>Toxic behaviours and how they connect</h3>
+<p>Pre-toxic behaviours are the early, often mild moves. Toxic behaviours are open harm. FEM keeps both in one chain, so that a toxic message can be shown together with the build-up that led to it.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Kind</th><th>What it is</th><th>Strength</th><th>Where it enters FEM</th></tr></thead>
+<tbody>
+<tr><td>Pre-toxic</td><td>Dismissing, sarcasm, guilt, pressure, exclusion, baiting (the 14 families)</td><td>Mostly 1, some 2</td><td>Signs, then S1 or S2, the Y mark, the early warning and the quiet track</td></tr>
+<tr><td>Toxic: insult</td><td>"You're an idiot."</td><td>2</td><td>Sign 3, S2 or higher</td></tr>
+<tr><td>Toxic: humiliation</td><td>Ridicule or degradation of a person</td><td>2</td><td>Sign 3 or 5, S2 or higher</td></tr>
+<tr><td>Toxic: aggression</td><td>Shouting, swearing at someone, an ultimatum</td><td>2 to 3</td><td>Signs 3 and 6, S2 or higher</td></tr>
+<tr><td>Toxic: threat</td><td>"Or else..."</td><td>3</td><td>Sign 6 at strength 3. Words about danger go to the High Risk lane and the safety process.</td></tr>
+<tr><td>Toxic: hostility about who someone is</td><td>Homophobic, racist, sexist, religious or ableist hostility</td><td>2 to 3</td><td>Sign 3. A general rule that no profile moves.</td></tr>
+</tbody></table></div>
+<p>The type of toxic behaviour (insult, humiliation, threat, aggression, identity) is a <b>tag</b>. A tag is shown to the reader and never changes a stage. The stage is set by strength, signs and predicates.</p>
+<p><b>The build-up view.</b> For every toxic message, FEM looks back inside the same exchange. If an earlier incident exists, the message is marked <b>built up</b> and the earlier steps are listed with the stage after each, the first incident, and the time it took. If there is none, the message is marked <b>sudden</b>: nothing in the messages shows a build-up. This is where pre-toxic behaviour and toxic behaviour meet.</p>
+<h3>One behaviour through all five stages</h3>
+<p>The next figure follows one pre-toxic behaviour, guilt and pressure after a "no" (family F), from calm to breakdown.</p>
+<figure>
+<div class="figbox">
+<svg class="sv" viewBox="0 0 760 416" role="img" aria-label="One behaviour, pressure after a no, through stages S0 to S4 with an example message for each">
+  <rect class="s0" x="20" y="10" width="170" height="64" rx="8"/><text class="t" x="105" y="36" text-anchor="middle">S0 Constructive</text><text class="ts" x="105" y="54" text-anchor="middle">Nothing hostile</text>
+  <rect class="box" x="210" y="10" width="530" height="64" rx="8"/><text class="t" x="226" y="34">A request and a refusal</text><text class="ts" x="226" y="54">A: "Can you cover Saturday?"   B: "Sorry, I can't."</text>
+  <line class="arr" x1="105" y1="74" x2="105" y2="88" marker-end="url(#ah)"/>
+  <rect class="s1" x="20" y="90" width="170" height="64" rx="8"/><text class="t" x="105" y="116" text-anchor="middle">S1 Emerging tension</text><text class="ts" x="105" y="134" text-anchor="middle">Mild friction</text>
+  <rect class="box" x="210" y="90" width="530" height="64" rx="8"/><text class="t" x="226" y="114">A mild guilt-trip after the no</text><text class="ts" x="226" y="134">A: "Fine. I'll ask someone who actually cares."</text>
+  <line class="arr" x1="105" y1="154" x2="105" y2="168" marker-end="url(#ah)"/>
+  <rect class="s2" x="20" y="170" width="170" height="64" rx="8"/><text class="t" x="105" y="196" text-anchor="middle">S2 Hostile incident</text><text class="ts" x="105" y="214" text-anchor="middle">A clear attack</text>
+  <rect class="box" x="210" y="170" width="530" height="64" rx="8"/><text class="t" x="226" y="194">A clear attack on the person</text><text class="ts" x="226" y="214">A: "You never help. You're so selfish."</text>
+  <line class="arr" x1="105" y1="234" x2="105" y2="248" marker-end="url(#ah)"/>
+  <rect class="s3" x="20" y="250" width="170" height="64" rx="8"/><text class="t" x="105" y="276" text-anchor="middle">S3 Escalating conflict</text><text class="ts" x="105" y="294" text-anchor="middle">It feeds itself</text>
+  <rect class="box" x="210" y="250" width="530" height="64" rx="8"/><text class="t" x="226" y="274">The pressure goes on and both sides hit</text><text class="ts" x="226" y="294">A: "Answer me! Why won't you?"   B: "Stop pushing me, you jerk!"</text>
+  <line class="arr" x1="105" y1="314" x2="105" y2="328" marker-end="url(#ah)"/>
+  <rect class="s4" x="20" y="330" width="170" height="64" rx="8"/><text class="t" x="105" y="356" text-anchor="middle">S4 Polarization</text><text class="ts" x="105" y="374" text-anchor="middle">Camps and exclusion</text>
+  <rect class="box" x="210" y="330" width="530" height="64" rx="8"/><text class="t" x="226" y="354">Others join and someone calls to push one person out</text><text class="ts" x="226" y="374">C: "She always does this."   D: "Stop asking her. Leave her out."</text>
+</svg>
+</div>
+<figcaption>Figure 2. The five stages of the loud track, each with a plain meaning and an example. The example messages are made up.</figcaption>
+</figure>
+</section>
+
+<section id="behaviours">
+<h2>6. All behaviours: how each kind is tracked and measured</h2>
+<p>FEM works with three kinds of behaviour. They come from different engines, they drive different outputs and they are measured differently. Keeping them apart is what stops "a rude fight" from being confused with "a danger".</p>
+<figure>
+<div class="figbox">
+<svg class="sv" viewBox="0 0 760 300" role="img" aria-label="Three lanes. Pre-toxic behaviour becomes signs and drives S1, S2, Y, W and Q. Toxic behaviour becomes events with strength and tags and drives S2 to S4 and R. High Risk becomes held matches and gives only a B mark">
+  <rect class="s1" x="20" y="16" width="200" height="70" rx="8"/><text class="t" x="120" y="42" text-anchor="middle">Pre-toxic</text><text class="ts" x="120" y="62" text-anchor="middle">14 families, mild and early</text>
+  <line class="arr" x1="220" y1="51" x2="248" y2="51" marker-end="url(#ah)"/>
+  <rect class="box" x="250" y="16" width="260" height="70" rx="8"/><text class="t" x="380" y="42" text-anchor="middle">Signs on each message</text><text class="ts" x="380" y="62" text-anchor="middle">Family, behaviour, strength 1 to 2</text>
+  <line class="arr" x1="510" y1="51" x2="538" y2="51" marker-end="url(#ah)"/>
+  <rect class="box" x="540" y="16" width="200" height="70" rx="8"/><text class="t" x="640" y="42" text-anchor="middle">S1, S2, Y, W, Q</text><text class="ts" x="640" y="62" text-anchor="middle">Early marks, quiet track</text>
+  <rect class="s3" x="20" y="108" width="200" height="70" rx="8"/><text class="t" x="120" y="134" text-anchor="middle">Toxic</text><text class="ts" x="120" y="154" text-anchor="middle">Open harm, strength 2 to 3</text>
+  <line class="arr" x1="220" y1="143" x2="248" y2="143" marker-end="url(#ah)"/>
+  <rect class="box" x="250" y="108" width="260" height="70" rx="8"/><text class="t" x="380" y="134" text-anchor="middle">Events with strength and tags</text><text class="ts" x="380" y="154" text-anchor="middle">And the build-up: built up or sudden</text>
+  <line class="arr" x1="510" y1="143" x2="538" y2="143" marker-end="url(#ah)"/>
+  <rect class="box" x="540" y="108" width="200" height="70" rx="8"/><text class="t" x="640" y="134" text-anchor="middle">S2 to S4, R</text><text class="ts" x="640" y="154" text-anchor="middle">Stage and build-up view</text>
+  <rect class="s4" x="20" y="200" width="200" height="70" rx="8"/><text class="t" x="120" y="226" text-anchor="middle">High Risk</text><text class="ts" x="120" y="246" text-anchor="middle">Coercion and danger</text>
+  <line class="arr" x1="220" y1="235" x2="248" y2="235" marker-end="url(#ah)"/>
+  <rect class="box" x="250" y="200" width="260" height="70" rx="8"/><text class="t" x="380" y="226" text-anchor="middle">Held matches</text><text class="ts" x="380" y="246" text-anchor="middle">A person reviews. Never an alert.</text>
+  <line class="arr" x1="510" y1="235" x2="538" y2="235" marker-end="url(#ah)"/>
+  <rect class="box" x="540" y="200" width="200" height="70" rx="8"/><text class="t" x="640" y="226" text-anchor="middle">B mark only</text><text class="ts" x="640" y="246" text-anchor="middle">Never moves a stage</text>
+</svg>
+</div>
+<figcaption>Figure 2b. The three kinds of behaviour, what each becomes, and what it drives.</figcaption>
+</figure>
+
+<h3>6.1 The three kinds side by side</h3>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>Pre-toxic</th><th>Toxic</th><th>High Risk</th></tr></thead>
+<tbody>
+<tr><th>What it is</th><td>Early, often mild moves: dismissing, sarcasm, guilt, pressure, exclusion, baiting</td><td>Open harm: insult, humiliation, aggression, threat, hostility about who someone is</td><td>Coercion and danger: a direct threat, an exposure threat, pressure after a refusal, held identity papers, and others</td></tr>
+<tr><th>Question it answers</th><td>Is tension starting?</td><td>How bad is the conflict?</td><td>Does this look like coercion or danger?</td></tr>
+<tr><th>Comes from</th><td>The PTB engine: 14 families, 131 behaviours</td><td>The Core: indicators ESC-01 to ESC-14, strength and tags</td><td>The High Risk module: 8 detectors and a library of 55 alert definitions</td></tr>
+<tr><th>Tracked as</th><td>A flag on a message: family, behaviour id, the engine's own confidence number (treated as unverified)</td><td>An event: code, strength 1 to 3, stance, evidence, tags, and a build-up record</td><td>A match of a detector: the messages it rests on, a status, and a question for the reviewer</td></tr>
+<tr><th>Drives</th><td>S1 and S2, the Y mark, the early warning W, the quiet track</td><td>S2 to S4, the R mark, the build-up view</td><td>The B mark only</td></tr>
+<tr><th>Moves a stage?</th><td>Yes, up to S2 alone; with a movement sign up to S3</td><td>Yes</td><td>No, never</td></tr>
+<tr><th>Moved by the profile?</th><td>Yes (thresholds)</td><td>Yes (thresholds), except hostility about who someone is</td><td>No</td></tr>
+<tr><th>What a person sees</th><td>Where it started and what built up</td><td>The stage, the marks, the messages and the build-up</td><td>A held item with the questions to ask and other explanations</td></tr>
+</tbody></table></div>
+
+<h3>6.2 Pre-toxic: tracked and measured</h3>
+<ul>
+  <li><b>Tracked.</b> Every message that matches a behaviour of the 14 families gets a flag with the family and behaviour. FEM maps the flags to signs (section 5). Only meant, supported messages count. A sensitivity meter decides how much is shown: Careful shows only red and S3 or S4 exchanges, Balanced adds yellow and S2, Sensitive adds S1.</li>
+  <li><b>Labels needed.</b> Raters mark, for each message, which sign it carries (or none) and whether it is meant.</li>
+  <li><b>Measured.</b> Precision and recall for each sign alone. The share of S1 and S2 exchanges that match the raters. How often the early warning W comes before the first S2 message, and how often it fires on exchanges that never rise. A report by family. A family that does not help is dropped.</li>
+  <li><b>Known weakness.</b> Mild messages are the hardest for humans to agree on. Agreement for strength 1 is expected to be the lowest of all.</li>
+</ul>
+
+<h3>6.3 Toxic: tracked and measured</h3>
+<ul>
+  <li><b>Tracked.</b> Each harmful message becomes an event with strength 1 to 3 and a tag (insult, humiliation, aggression, threat, identity). For every toxic message FEM records the build-up: the earlier incidents in the same exchange, the stage after each step, the first incident and the time it took. A toxic message with no earlier incident is "sudden".</li>
+  <li><b>Labels needed.</b> Strength 0 to 3 and tag for each message, the stage of each exchange, and the messages where it started (Y) and where it turned into conflict (R).</li>
+  <li><b>Measured.</b> Weighted agreement on strength. Precision and recall for each tag. Stage match, exact and within one. Whether R lands on the right message, or within one. False R flags. Humans also check a sample of build-up views: are the listed steps correct and complete?</li>
+  <li><b>Known weakness.</b> Banter and sarcasm. This is what the context profiles are for, and the cross-setting test measures it.</li>
+</ul>
+
+<h3>6.4 High Risk: tracked and measured</h3>
+<p>The High Risk module reads what messages do. It runs 8 of the engine's 20 detectors, with a library of 55 alert definitions as reference.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Detector</th><th>What it looks for</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>D01</td><td>Direct threat or intimidation</td><td>Can carry a B mark</td></tr>
+<tr><td>D02</td><td>Pressure after refusal</td><td>Can carry a B mark</td></tr>
+<tr><td>D15</td><td>Exposure threat for compliance</td><td>Can carry a B mark</td></tr>
+<tr><td>D16</td><td>Identity document confiscation</td><td>Can carry a B mark</td></tr>
+<tr><td>D04</td><td>Secrecy or isolation request</td><td>A question for the reviewer only</td></tr>
+<tr><td>D06</td><td>Stated retaliatory exclusion</td><td>A question only</td></tr>
+<tr><td>D08</td><td>Stated third-party pressure</td><td>A question only</td></tr>
+<tr><td>D09</td><td>Stated information withholding</td><td>A question only</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Tracked.</b> A match lists the messages it rests on, with a status. The B mark sits on the last message of the match. Every match is held for a person to review, with the questions to ask and the other explanations. No named reviewer, second reviewer or emergency protocol exists yet, so nothing is ever raised as an alert by the software itself. Not finding anything does not mean a chat is safe.</li>
+  <li><b>Labels needed.</b> Raters trained for safety work mark which messages show coercion or danger, and whether a person would want to review them.</li>
+  <li><b>Measured.</b> Recall and precision of B marks against those labels, the number of held items per 1,000 messages, and the false alarms. Misses are reported as plainly as hits. No accuracy claim is made for danger.</li>
+  <li><b>Known weakness.</b> The detectors use literal word rules. A threat in unusual words is missed. Messages with words about danger are set aside, counted but never shown or sent to a model.</li>
+</ul>
+<h3>6.5 The conflict detectors</h3>
+<p>The other 12 detectors of the engine are not High Risk. They describe conflict and its repair, and they feed FEM as signs.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Detector</th><th>What it looks for</th><th>Role in FEM</th></tr></thead>
+<tbody>
+<tr><td>D03</td><td>Guilt-based compliance</td><td>Sign 6 pressure</td></tr>
+<tr><td>D05</td><td>Repeated commitment gap</td><td>A question only</td></tr>
+<tr><td>D07</td><td>Personal attack escalation</td><td>Signs 3 and 1</td></tr>
+<tr><td>D13</td><td>Dismissal of a raised concern</td><td>Sign 5 contempt (a question only in the module)</td></tr>
+<tr><td>D14</td><td>Mocking or sarcastic replies</td><td>Sign 5 contempt (a question only in the module)</td></tr>
+<tr><td>D17</td><td>Stated punitive silence</td><td>Quiet track</td></tr>
+<tr><td>D18</td><td>Belittling comparison or challenge to belonging</td><td>Sign 3 or 5</td></tr>
+<tr><td>D19</td><td>Resentful or punitive compliance</td><td>Candidate behaviour sign</td></tr>
+<tr><td>D10, D11, D12, D20</td><td>Constructive mediation, boundary respect, repair completion, protective moves</td><td>Repair and the G mark</td></tr>
+</tbody></table></div>
+<div class="say"><p><b>One rule keeps the three apart.</b> A message can be pre-toxic, toxic and High Risk at the same time. Each lane records its own finding. The stage comes only from the first two, and the B mark never changes it.</p></div>
+</section>
+
+<section id="gate">
+<h2>7. The two-channel gate</h2>
+<p>FEM never works from words alone. Before any stage or risk is given, a gate checks that there is enough behaviour data to read the exchange.</p>
+<figure>
+<div class="figbox">
+<svg class="sv" viewBox="0 0 760 210" role="img" aria-label="The gate: if at least half of the messages have timing or reply links FEM reads both channels, otherwise it answers not read">
+  <rect class="box" x="20" y="75" width="190" height="60" rx="8"/>
+  <text class="t" x="115" y="100" text-anchor="middle">The exchange</text><text class="ts" x="115" y="118" text-anchor="middle">Words and metadata</text>
+  <line class="arr" x1="210" y1="105" x2="258" y2="105" marker-end="url(#ah)"/>
+  <rect class="gate" x="260" y="65" width="210" height="80" rx="8"/>
+  <text class="t" x="365" y="95" text-anchor="middle">At least half of the</text><text class="t" x="365" y="113" text-anchor="middle">messages have timing</text><text class="t" x="365" y="131" text-anchor="middle">or reply links?</text>
+  <line class="arr" x1="470" y1="90" x2="518" y2="52" marker-end="url(#ah)"/>
+  <text class="ts" x="486" y="62">yes</text>
+  <line class="arr" x1="470" y1="120" x2="518" y2="158" marker-end="url(#ah)"/>
+  <text class="ts" x="486" y="152">no</text>
+  <rect class="ok" x="520" y="20" width="220" height="64" rx="8"/>
+  <text class="t" x="630" y="46" text-anchor="middle">Read both channels</text><text class="ts" x="630" y="64" text-anchor="middle">Give stages and outlook</text>
+  <rect class="s2" x="520" y="126" width="220" height="64" rx="8"/>
+  <text class="t" x="630" y="152" text-anchor="middle">Answer: not read</text><text class="ts" x="630" y="170" text-anchor="middle">No stage, no risk, and why</text>
+</svg>
+</div>
+<figcaption>Figure 3. The gate. "Not read" is a real answer. It is never shown as "calm".</figcaption>
+</figure>
+<ul>
+  <li>The threshold, half of the messages, is a starting guess. The test sets it.</li>
+  <li>Turn order and speaker are in every chat. The gate asks for more than that: timestamps or reply links on enough messages to judge pace and who answered whom.</li>
+  <li>Word rules, AI readers and humans may all read the text channel. None of them decides alone.</li>
+</ul>
+</section>
+
+<section id="predicates">
+<h2>8. Level 2: Predicates</h2>
+<p>Predicates are the rules that compare messages with each other. They describe how an exchange moves, so they cannot be read from one message. The word is the same one the Core uses.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Predicate</th><th>Plain meaning</th><th>Built from</th><th>Group</th></tr></thead>
+<tbody>
+<tr><td>Rising</td><td>A later message to the same person is stronger</td><td>Sign 1</td><td>Growth</td></tr>
+<tr><td>Widening</td><td>More people attack the same target</td><td>Sign 4</td><td>Growth</td></tr>
+<tr><td>Faster</td><td>Harmful messages come more often than before (3 or more in 6 messages, at least 2 more than the 6 before)</td><td>Frequency</td><td>Growth</td></tr>
+<tr><td>Mutual</td><td>Both sides attack, at least one clearly (strength 2 or more)</td><td>Sign 7</td><td>Two-way</td></tr>
+<tr><td>Boundary</td><td>Harm goes on after "please stop"</td><td>Sign 8</td><td>Two-way</td></tr>
+<tr><td>Pressure loop</td><td>A demand comes back after a refusal</td><td>Sign 6</td><td>Act</td></tr>
+</tbody></table></div>
+<p>Two taunts or two dismissals that go both ways are friction, not a conflict. "Mutual" needs one clear attack on at least one side.</p>
+</section>
+
+<section id="loud">
+<h2>9. Level 3a: The loud track (S0 to S4)</h2>
+<p>The loud track describes open conflict. The stage only goes up inside one exchange.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Stage</th><th>Name</th><th>Plain meaning</th><th>Rule</th></tr></thead>
+<tbody>
+<tr><td><span class="chip s0">S0</span></td><td>Constructive</td><td>Nothing hostile</td><td>No sign</td></tr>
+<tr><td><span class="chip s1">S1</span></td><td>Emerging tension</td><td>A mild dig</td><td>Only mild signs (strength 1), no reply from the other side</td></tr>
+<tr><td><span class="chip s2">S2</span></td><td>Hostile incident</td><td>A clear attack</td><td>One clear act sign (3, 5 or 6) at strength 2 or more</td></tr>
+<tr><td><span class="chip s3">S3</span></td><td>Escalating conflict</td><td>The conflict feeds itself</td><td>Signs from two different groups (act, growth, two-way) in one exchange, and at least one is two-way or has more than one writer</td></tr>
+<tr><td><span class="chip s4">S4</span></td><td>Polarization</td><td>Camps and a push to exclude</td><td>S3, plus one of: several people target one person and someone calls to exclude them, threats from both sides, or stop ignored while it goes both ways</td></tr>
+</tbody></table></div>
+<div class="say"><p><b>A simple test for S3.</b> Remove the first rude message. Would the fight still go on by itself? If yes, it is S3. S2 is one attack that could end there. S3 is movement.</p></div>
+<h3>What counts and what does not</h3>
+<div class="two">
+  <div class="card"><h4>Counts</h4><ul><li>Meant, supported messages with a known target</li><li>Harm after a stop request</li><li>Hostility in both directions</li></ul></div>
+  <div class="card"><h4>Does not count</h4><ul><li>Banter, quotes and stories, as set by the profile</li><li>A refusal or a stop request (these are context)</li><li>Messages with no target</li><li>Words about danger (they go to the High Risk lane)</li></ul></div>
+</div>
+</section>
+
+<section id="quiet">
+<h2>10. Level 3b: The quiet track (Q0 to Q3)</h2>
+<p>Some of the worst harm has no hostile word in it. A person is ignored, talked around and slowly shut out. The quiet track finds this from behaviour only.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Stage</th><th>Name</th><th>Plain meaning</th><th>Rule</th></tr></thead>
+<tbody>
+<tr><td><span class="chip q">Q0</span></td><td>Nothing</td><td></td><td>No pattern</td></tr>
+<tr><td><span class="chip q">Q1</span></td><td>Ignored</td><td>One message goes unanswered</td><td>No answer within the profile's time (1, 2 or 3 times the group's normal reply time) while at least 2 later messages from others get answers</td></tr>
+<tr><td><span class="chip q">Q2</span></td><td>Frozen out</td><td>A pattern</td><td>Q1 happens 3 or more times in the exchange, and the others keep talking to each other</td></tr>
+<tr><td><span class="chip q">Q3</span></td><td>Shut out</td><td>The person is gone</td><td>After Q2 the person writes nothing for 10 group messages, or leaves</td></tr>
+</tbody></table></div>
+<figure>
+<div class="figbox">
+<svg class="sv" viewBox="0 0 760 330" role="img" aria-label="A group chat timeline with four lanes. The messages of person P in the bottom lane get no answer while A, B and C talk to each other. Q1 is marked twice and Q2 on the third unanswered message">
+  <line class="lane" x1="70" y1="60" x2="740" y2="60"/><line class="lane" x1="70" y1="110" x2="740" y2="110"/><line class="lane" x1="70" y1="160" x2="740" y2="160"/><line class="lane" x1="70" y1="210" x2="740" y2="210"/>
+  <text class="t" x="24" y="64">A</text><text class="t" x="24" y="114">B</text><text class="t" x="24" y="164">C</text><text class="t" x="24" y="214">P</text>
+  <rect class="qt ign" x="80" y="196" width="88" height="28" rx="6"/><text class="ts" x="124" y="214" text-anchor="middle">Climbing Sat?</text>
+  <rect class="box" x="172" y="96" width="88" height="28" rx="6"/><text class="ts" x="216" y="114" text-anchor="middle">Pizza tonight?</text>
+  <rect class="box" x="264" y="146" width="88" height="28" rx="6"/><text class="ts" x="308" y="164" text-anchor="middle">Yes!</text>
+  <rect class="qt ign" x="356" y="196" width="88" height="28" rx="6"/><text class="ts" x="400" y="214" text-anchor="middle">Hello?</text>
+  <rect class="box" x="448" y="46" width="88" height="28" rx="6"/><text class="ts" x="492" y="64" text-anchor="middle">Pics from Sun?</text>
+  <rect class="box" x="540" y="96" width="88" height="28" rx="6"/><text class="ts" x="584" y="114" text-anchor="middle">Nice one!</text>
+  <rect class="qt ign" x="632" y="196" width="100" height="28" rx="6"/><text class="ts" x="682" y="214" text-anchor="middle">I'll bring snacks</text>
+  <line class="arr" x1="124" y1="236" x2="124" y2="256"/><rect class="qt" x="94" y="258" width="60" height="26" rx="13"/><text class="k" x="124" y="275" text-anchor="middle">Q1</text>
+  <line class="arr" x1="400" y1="236" x2="400" y2="256"/><rect class="qt" x="370" y="258" width="60" height="26" rx="13"/><text class="k" x="400" y="275" text-anchor="middle">Q1</text>
+  <line class="arr" x1="682" y1="236" x2="682" y2="256"/><rect class="qt" x="636" y="258" width="92" height="26" rx="13"/><text class="k" x="682" y="275" text-anchor="middle">Q2 and Q mark</text>
+  <text class="ts" x="70" y="310">Dashed bubbles are P's messages. Nobody answers them while A, B and C answer each other.</text>
+</svg>
+</div>
+<figcaption>Figure 4. A freeze-out. Nothing hostile is written, but the pattern of who answers whom shows it. Q3 would follow if P stayed silent. The example is made up.</figcaption>
+</figure>
+<div class="say"><p><b>The limit that must always be shown.</b> The quiet track cannot tell "busy" from "ignoring". It checks a repeated pattern against what the group does for others, and it says "consistent with being frozen out". It never says that someone ignored a person on purpose.</p></div>
+<p>The two tracks are independent. An exchange can be S0 and Q2 at the same time.</p>
+</section>
+
+<section id="marks">
+<h2>11. Marks and flags</h2>
+<p>Marks sit on single messages. They show where the story changes.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Mark</th><th>Name</th><th>Where it sits</th></tr></thead>
+<tbody>
+<tr><td><span class="chip s1">Y</span></td><td>Start</td><td>The first message with a sign, if the loud track later reaches S2 or higher. A single mild dig with nothing after it gets no Y.</td></tr>
+<tr><td><span class="chip s1">W</span></td><td>Early warning</td><td>Two signs within the window while the loud track is at S0 or S1, or the quiet track at Q0 or Q1. It is not a stage. It sets the outlook to at least medium.</td></tr>
+<tr><td><span class="chip s3">R</span></td><td>It feeds itself</td><td>The first message at S3 or S4</td></tr>
+<tr><td><span class="chip q">Q</span></td><td>Frozen out</td><td>The first message at Q2</td></tr>
+<tr><td><span class="chip ok">G</span></td><td>Calming</td><td>A repair message. The stage drops only after 3 messages with no sign. "Resolved" is shown only when the other side accepts.</td></tr>
+<tr><td><span class="chip">B</span></td><td>High Risk</td><td>The last message of a match in the High Risk module. It is separate, always held for a human, and never changes a stage.</td></tr>
+</tbody></table></div>
+<p>Y, R, Q and G are read after the fact. They describe where things changed. They are not forecasts.</p>
+</section>
+
+<section id="outlook">
+<h2>12. Level 4: Outlook</h2>
+<p>The outlook asks one question: <b>is a higher stage likely soon?</b> It is a ranking of low, medium and high. It is not a percentage and it is shown only after the test in section 15.</p>
+<ol>
+  <li>Add the risk points of the signs in the last 6 messages (tables in section 4).</li>
+  <li>Apply the profile's levels. For General: low under 3, medium 3 to 5, high 6 or more.</li>
+  <li>If the points rise from one message to the next, move up one level.</li>
+  <li>If there is an early warning (W), the level is at least medium.</li>
+  <li>If the exchange is already at the top stage, the answer is "top stage".</li>
+</ol>
+<div class="say"><p><b>One rule.</b> Behaviour can raise the risk but never the stage. The stage moves only on what the messages show. This keeps every stage checkable and stops a silence alone from being called a conflict.</p></div>
+<figure>
+<div class="figbox">
+<svg class="sv" viewBox="0 0 760 300" role="img" aria-label="Bar chart of risk points in the last six messages for messages 3 to 9 of the worked example, with thresholds at 3 and 6 points">
+  <line class="grid" x1="70" y1="240" x2="740" y2="240"/>
+  <line class="thr" x1="70" y1="216" x2="740" y2="216"/><text class="ts" x="14" y="220">3</text>
+  <line class="thr" x1="70" y1="192" x2="740" y2="192"/><text class="ts" x="14" y="196">6</text>
+  <text class="ts" x="14" y="244">0</text>
+  <text class="ts" x="580" y="208">medium from 3</text><text class="ts" x="590" y="184">high from 6</text>
+  <rect class="bar0" x="90" y="232" width="56" height="8" rx="3"/><text class="k" x="118" y="226" text-anchor="middle">1</text>
+  <rect class="bar2" x="177" y="224" width="56" height="16" rx="3"/><text class="k" x="205" y="218" text-anchor="middle">2</text>
+  <rect class="bar2" x="264" y="224" width="56" height="16" rx="3"/><text class="k" x="292" y="218" text-anchor="middle">2</text>
+  <rect class="bar3" x="351" y="200" width="56" height="40" rx="3"/><text class="k" x="379" y="194" text-anchor="middle">5</text>
+  <rect class="bar3" x="438" y="160" width="56" height="80" rx="3"/><text class="k" x="466" y="154" text-anchor="middle">10</text>
+  <rect class="bar3" x="525" y="136" width="56" height="104" rx="3"/><text class="k" x="553" y="130" text-anchor="middle">13</text>
+  <rect class="bar3" x="612" y="112" width="56" height="128" rx="3"/><text class="k" x="640" y="106" text-anchor="middle">16</text>
+  <g class="ts" text-anchor="middle">
+    <text x="118" y="258">msg 3</text><text x="118" y="274">low</text>
+    <text x="205" y="258">msg 4</text><text x="205" y="274">medium (W)</text>
+    <text x="292" y="258">msg 5</text><text x="292" y="274">medium (W)</text>
+    <text x="379" y="258">msg 6</text><text x="379" y="274">high (rising)</text>
+    <text x="466" y="258">msg 7</text><text x="466" y="274">high</text>
+    <text x="553" y="258">msg 8</text><text x="553" y="274">high</text>
+    <text x="640" y="258">msg 9</text><text x="640" y="274">high</text>
+  </g>
+</svg>
+</div>
+<figcaption>Figure 5. Risk points in the last six messages for the worked example in section 13. The bars show the points, and the words below show the outlook that follows from them.</figcaption>
+</figure>
+<p>How the outlook is tested: for every message, the test asks whether a higher stage followed within the next 10 messages. The answer, by outlook level, is reported with the misses (section 15).</p>
+</section>
+
+<section id="example">
+<h2>13. A full worked example</h2>
+<p>An 11-message chat, made up. Speaker A asks B to cover a shift. Profile: General. The table shows what FEM records and decides for each message.</p>
+<div class="tablewrap"><table>
+<thead><tr><th class="num">#</th><th>Who to whom</th><th>Message</th><th>What FEM records</th><th>Loud stage</th><th>Mark</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td>A to B</td><td>"Can you cover my shift Saturday?"</td><td>No sign</td><td><span class="chip s0">S0</span></td><td></td></tr>
+<tr><td class="num">2</td><td>B to A</td><td>"Sorry, I can't."</td><td>A refusal. This is context and never harm.</td><td><span class="chip s0">S0</span></td><td></td></tr>
+<tr><td class="num">3</td><td>A to B</td><td>"Wow, so helpful."</td><td>Sign 5 contempt, strength 1, target B, meant, supported</td><td><span class="chip s1">S1</span></td><td>Y (set later)</td></tr>
+<tr><td class="num">4</td><td>A to B</td><td>"Typical."</td><td>Sign 5 again. Two signs within 6 messages while at S1.</td><td><span class="chip s1">S1</span></td><td>W</td></tr>
+<tr><td class="num">5</td><td>B to A</td><td>"I said I can't."</td><td>A refusal again</td><td><span class="chip s1">S1</span></td><td></td></tr>
+<tr><td class="num">6</td><td>A to B</td><td>"Answer me! Why won't you?"</td><td>Sign 6 pressure after a no, strength 2. A clear act sign.</td><td><span class="chip s2">S2</span></td><td></td></tr>
+<tr><td class="num">7</td><td>A to B</td><td>"You never help. You're so selfish."</td><td>Sign 3 (person), sign 2 (spreads), sign 1 (stronger than before). An act sign and growth signs: two groups.</td><td><span class="chip s3">S3</span></td><td>R</td></tr>
+<tr><td class="num">8</td><td>B to A</td><td>"Stop pushing me, you jerk!"</td><td>Sign 7 hit back, strength 2. A stop request.</td><td><span class="chip s3">S3</span></td><td></td></tr>
+<tr><td class="num">9</td><td>C to B</td><td>"She's right, you always do this."</td><td>Sign 4 more join in, and sign 2</td><td><span class="chip s3">S3</span></td><td></td></tr>
+<tr><td class="num">10</td><td>A to B</td><td>"I'll keep asking until you do."</td><td>Sign 8 stop ignored, while it goes both ways</td><td><span class="chip s4">S4</span></td><td></td></tr>
+<tr><td class="num">11</td><td>B to A</td><td>"Fine. Sorry I snapped. I'll do it Saturday."</td><td>Repair. The stage stays until 3 messages pass with no sign.</td><td><span class="chip s4">S4</span></td><td>G</td></tr>
+</tbody></table></div>
+<figure>
+<div class="figbox">
+<svg class="sv" viewBox="0 0 760 320" role="img" aria-label="Timeline of the 11 messages with stage bands S0 to S4, marks Y, W, R and G above, and the outlook below">
+  <g>
+    <circle class="s1" cx="313" cy="104" r="12"/><text class="k" x="313" y="108" text-anchor="middle">Y</text>
+    <circle class="s1" cx="380" cy="104" r="12"/><text class="k" x="380" y="108" text-anchor="middle">W</text>
+    <circle class="s3" cx="515" cy="104" r="12"/><text class="k" x="515" y="108" text-anchor="middle">R</text>
+    <circle class="ok" cx="716" cy="104" r="12"/><text class="k" x="716" y="108" text-anchor="middle">G</text>
+  </g>
+  <text class="ts" x="20" y="64">Marks</text>
+  <g>
+    <circle class="s0" cx="45" cy="170" r="18"/><circle class="s0" cx="112" cy="170" r="18"/>
+    <circle class="s1" cx="179" cy="170" r="18"/><circle class="s1" cx="246" cy="170" r="18"/><circle class="s1" cx="313" cy="170" r="18"/>
+    <circle class="s2" cx="380" cy="170" r="18"/>
+    <circle class="s3" cx="447" cy="170" r="18"/><circle class="s3" cx="514" cy="170" r="18"/><circle class="s3" cx="581" cy="170" r="18"/>
+    <circle class="s4" cx="648" cy="170" r="18"/><circle class="s4" cx="715" cy="170" r="18"/>
+  </g>
+  <text class="ts" x="20" y="64" opacity="0"> </text>
+  <g class="k" text-anchor="middle">
+    <text x="45" y="175">1</text><text x="112" y="175">2</text><text x="179" y="175">3</text><text x="246" y="175">4</text><text x="313" y="175">5</text><text x="380" y="175">6</text><text x="447" y="175">7</text><text x="514" y="175">8</text><text x="581" y="175">9</text><text x="648" y="175">10</text><text x="715" y="175">11</text>
+  </g>
+  <g class="ts" text-anchor="middle">
+    <text x="45" y="208">A</text><text x="112" y="208">B</text><text x="179" y="208">A</text><text x="246" y="208">A</text><text x="313" y="208">B</text><text x="380" y="208">A</text><text x="447" y="208">A</text><text x="514" y="208">B</text><text x="581" y="208">C</text><text x="648" y="208">A</text><text x="715" y="208">B</text>
+  </g>
+  <text class="ts" x="20" y="232">Outlook after each message</text>
+  <g class="ts" text-anchor="middle">
+    <text x="45" y="256">low</text><text x="112" y="256">low</text><text x="179" y="256">low</text><text x="246" y="256">medium</text><text x="313" y="256">medium</text><text x="380" y="256">high</text><text x="447" y="256">high</text><text x="514" y="256">high</text><text x="581" y="256">high</text><text x="648" y="256">top stage</text><text x="715" y="256">falling</text>
+  </g>
+  <text class="ts" x="20" y="296">Circles are messages 1 to 11, coloured by the loud stage. The letter below each circle is the speaker.</text>
+</svg>
+</div>
+<figcaption>Figure 6. The worked example on one line. Y sits on message 3 because the exchange later reaches S2. R sits on message 7, where two groups of signs meet. The outlook was high at message 6 and the next stage followed at message 7.</figcaption>
+</figure>
+<p>A freeze-out example is in Figure 4 (section 10).</p>
+</section>
+
+<section id="better">
+<h2>14. Why FEM should be better</h2>
+<p>"Better" has a precise meaning here: better than a baseline, on the same labelled chats, in settings the model has not seen. Until the test is run, these are design arguments, not results.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Design choice</th><th>Failure it should prevent</th><th>How the test proves it</th></tr></thead>
+<tbody>
+<tr><td>Reads behaviour as well as words</td><td>Harm without bad words (pressure loops, freeze-outs) is missed</td><td>Recall on exchanges labelled harmful, against a words-only baseline</td></tr>
+<tr><td>Reads whole exchanges</td><td>A per-message score cannot tell a one-off from a spiral</td><td>Stage match against human labels, against a per-message score threshold</td></tr>
+<tr><td>Two-channel gate</td><td>Confident answers on thin data</td><td>False R flags with the gate on and off</td></tr>
+<tr><td>Context profiles</td><td>Banter flagged as conflict, and children's chats under-protected</td><td>Worst-setting result in the cross-setting test</td></tr>
+<tr><td>Quiet track</td><td>Words-based tools cannot see freeze-outs at all</td><td>Q-track agreement with human labels</td></tr>
+<tr><td>Rules for stages, no hidden score</td><td>Results nobody can explain</td><td>Every stage lists the messages and rules it used. A reviewer can re-do it by hand.</td></tr>
+<tr><td>Checked, honest outputs</td><td>Made-up certainty</td><td>"Not read" is allowed, no percentages, no claims about people</td></tr>
+<tr><td>A tested outlook</td><td>Predictions nobody has measured</td><td>Share of exchanges where a higher stage followed within 10 messages, by outlook level</td></tr>
+</tbody></table></div>
+
+<h3>How FEM differs from other approaches</h3>
+<p>This table is from memory of the literature. Check each source (section 17) before using it in an article.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Approach</th><th>Built for</th><th>Reads chat text</th><th>Tracks movement</th><th>Sees quiet harm</th><th>Sets and tests stages on chats</th></tr></thead>
+<tbody>
+<tr><td>Glasl, nine steps</td><td>Real conflicts, seen by a mediator</td><td>Partly</td><td>Yes, through inner states</td><td>No</td><td>No</td></tr>
+<tr><td>Speed Leas, five levels</td><td>Group conflict</td><td>Partly</td><td>Weakly</td><td>No</td><td>No</td></tr>
+<tr><td>Pruitt and Rubin, spiral</td><td>Any conflict</td><td>Yes</td><td>Yes</td><td>No</td><td>No</td></tr>
+<tr><td>Pondy, conflict episode</td><td>One conflict over time</td><td>No</td><td>Yes, through hidden phases</td><td>No</td><td>No</td></tr>
+<tr><td>Gottman, four behaviours</td><td>Couples</td><td>Partly</td><td>No</td><td>Stonewalling only</td><td>Couples only</td></tr>
+<tr><td>Conversations Gone Awry</td><td>Online talks</td><td>Yes</td><td>A little</td><td>No</td><td>Yes, for one outcome</td></tr>
+<tr><td>Toxicity scorers</td><td>Single messages</td><td>Yes</td><td>No</td><td>No</td><td>Yes, for single messages</td></tr>
+<tr><td><b>FEM</b></td><td>Chats of two or more people</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Planned (section 15)</td></tr>
+</tbody></table></div>
+<p>What FEM takes from them: the rising spiral (Pruitt and Rubin), contempt and stonewalling (Gottman), coalitions and threats (Glasl), and early tension before anything open (Pondy). It leaves out inner states that a chat does not show.</p>
+</section>
+
+<section id="build">
+<h2>15. How to build it</h2>
+<p>This section gives enough detail to build a similar engine. All values are starting defaults.</p>
+
+<h3>15.1 Data model</h3>
+<pre><code>Message {
+  message_id, n,            // stable id and position in the exchange
+  speaker,                  // pseudonym
+  text,
+  t,                        // timestamp or null
+  reply_to, thread_id,      // links or null
+  presence                  // joined | left | null
+}
+Event {                      // a checked finding about one message
+  n, speaker, target, codes[], strength 0..3,
+  stance, evidence, tags[], sources[]   // rules | flag | ai | human
+}
+Exchange { message_ns[], link_basis }   // messages that belong together</code></pre>
+
+<h3>15.2 Default settings</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Setting</th><th>Default</th><th>Where used</th></tr></thead>
+<tbody>
+<tr><td>Window W</td><td>6 messages (kids 8)</td><td>Early warning, frequency, outlook</td></tr>
+<tr><td>Gate coverage</td><td>Half of the messages have time or reply links</td><td>Gate</td></tr>
+<tr><td>Exchange gap</td><td>New exchange after 4 hours of silence when nothing else links messages</td><td>Grouping</td></tr>
+<tr><td>Reciprocal minimum</td><td>One side at strength 2 or more</td><td>Mutual</td></tr>
+<tr><td>Frequency rise</td><td>3 or more harmful messages in W, at least 2 more than the earlier W</td><td>Faster</td></tr>
+<tr><td>Ignored after</td><td>k times the group's normal reply time (k = 1, 2 or 3 by profile)</td><td>Q1</td></tr>
+<tr><td>Q2</td><td>3 unanswered messages</td><td>Quiet track</td></tr>
+<tr><td>Q3</td><td>10 group messages with no message from the person, or a leave event</td><td>Quiet track</td></tr>
+<tr><td>Cool-down</td><td>3 messages with no sign</td><td>G mark, stage drop</td></tr>
+<tr><td>Outlook levels</td><td>3 and 6 points (kids 2 and 5, gaming 4 and 8)</td><td>Outlook</td></tr>
+</tbody></table></div>
+
+<h3>15.3 The algorithm</h3>
+<pre><code>run(messages, profile):
+  exchanges = group(messages)                      # by reply, thread, then time gaps
+  for each exchange:
+    # level 1: signals
+    candidates = readers(messages)                 # word rules, engine flags, AI: proposals only
+    events = verify(candidates)                    # message exists, code real, stance == meant,
+                                                   # target known, not a repeat
+    traces = behaviour(messages, profile)          # reply gaps, answered, repeats, presence
+
+    # gate
+    if coverage(messages) &lt; GATE: return NOT_READ("too little behaviour data")
+
+    # level 2: predicates
+    dyn = rising(events) + widening(events) + faster(events)
+        + mutual(events) + boundary(events) + pressure_loop(events)
+
+    # level 3a: loud track
+    stage = S0
+    for each message in order:
+      stage = max(stage, stage_at(events, dyn, profile))   # never goes down
+    # S1: only mild signs.  S2: a clear act sign.
+    # S3: signs from two different groups, one of them two-way or multi-writer.
+    # S4: S3 plus camps, mutual threats, or stop-ignored while mutual.
+
+    # level 3b: quiet track
+    base = median(reply_gap among messages NOT from the person)
+    for each person P:
+      ignored = [m by P with no answer within k*base
+                 while >= 2 later messages from others got answers]
+      Q = Q1 if len(ignored) >= 1
+      Q = Q2 if len(ignored) >= 3 and others keep talking to each other
+      Q = Q3 if Q == Q2 and P silent for 10 group messages or left
+
+    # marks
+    Y = first sign message, if stage reached S2 or more
+    R = first message at S3 or S4
+    W = two signs within W messages while S0/S1 or Q0/Q1
+    Qmark = first message at Q2
+    G = repair messages; lower the stage only after COOL_DOWN with no sign
+
+    # level 4: outlook (only after validation)
+    points = sum(risk_points of signs in last W messages)
+    level  = band(points, profile); if rising: level += 1; if W: level = max(level, medium)
+    if stage == S4: level = TOP
+
+    return {stage, quiet, marks, outlook, reasons: message numbers and rules used, limits}</code></pre>
+
+<h3>15.4 Checks every reader must pass</h3>
+<ul>
+  <li>The AI can only choose from the fixed list of indicators. It cannot add a message or a code that does not exist.</li>
+  <li>Every finding is traceable: message numbers, rule names, and the reader that proposed it.</li>
+  <li>Same input and same settings give the same result. The engine itself calls no model.</li>
+  <li>Any failure ends in "not read", never in "calm".</li>
+  <li>Messages with words about danger are set aside for a separate safety process. They are counted, never shown, never sent to a model.</li>
+</ul>
+
+<h3>15.5 Tests to write first</h3>
+<ul>
+  <li>For every sign, a hostile case and a benign twin ("always" in praise, "shut up!" between friends with a laugh).</li>
+  <li>A refusal alone is never harm.</li>
+  <li>A message with no target is never counted.</li>
+  <li>One incident per message after merging duplicate findings.</li>
+  <li>The stage never goes down inside an exchange except through the cool-down rule.</li>
+  <li>A chat with no timing and no reply links returns "not read".</li>
+  <li>A busy person who simply answers late must not reach Q2 on one late reply.</li>
+</ul>
+
+<h3>15.6 Build order</h3>
+<ol>
+  <li>Data model and parsers that keep ids, links and times, and say "unknown" when they are missing.</li>
+  <li>Text signs with the verify step.</li>
+  <li>Behaviour signals and the gate.</li>
+  <li>Predicates and the loud track.</li>
+  <li>The quiet track.</li>
+  <li>Marks.</li>
+  <li>Context profiles.</li>
+  <li>The labelling and test harness.</li>
+  <li>The outlook, last, once the labels exist.</li>
+</ol>
+
+<h3>15.7 Validation protocol</h3>
+<ul>
+  <li><b>Settings.</b> At least five: gaming or online community, workplace chat, customer service or public bodies, family and friends, and public comment threads. At least 60 exchanges per setting, a mix of calm, tense, escalating and repaired.</li>
+  <li><b>Labelling.</b> Two people label independently with a written guide and no model output shown. A third decides disagreements. A human rater tool is planned and will be added later.</li>
+  <li><b>Agreement first.</b> Measure how much the two raters agree. If it is too low, rewrite the guide before scoring the model.</li>
+  <li><b>Splits.</b> Write the rules on four settings and test on the fifth. Rotate five times. Keep a frozen test set that nobody looks at while writing rules.</li>
+  <li><b>Metrics.</b> Stage match (exact and within one), whether Y and R land on the right message (or within one), false R flags, precision and recall for each sign alone, quiet track agreement, outlook hit rate, and results for the worst setting.</li>
+  <li><b>Targets.</b> Written down and frozen before any test data is opened.</li>
+  <li><b>Never claim.</b> No accuracy figure before this test is done, and no "context-free".</li>
+</ul>
+</section>
+
+<section id="limits">
+<h2>16. Limits</h2>
+<ul>
+  <li>FEM reads messages and patterns. It says nothing about a person, a personality or an intention.</li>
+  <li>It is not context-free. The profile helps, but the same words can mean different things in different groups.</li>
+  <li>Meaning in text is hard. Sarcasm, in-group teasing, quotes and other languages can fool the readers. Each language and platform needs its own test.</li>
+  <li>The quiet track cannot tell "busy" from "ignoring". It reports a pattern, not a motive.</li>
+  <li>Behaviour signals need timing, reply links or reactions. Many exports have none, and then FEM says "not read".</li>
+  <li>It cannot see private messages, other channels or what happens outside the chat.</li>
+  <li>All thresholds and risk points are guesses until the test.</li>
+  <li>The outlook is a ranking and not a promise. It is shown only after it has been tested.</li>
+  <li>A stage or a mark must never be shown as a verdict on a person. High Risk matches stay held for a human.</li>
+</ul>
+</section>
+
+<section id="sources">
+<h2>17. Terms and sources</h2>
+<h3>Terms</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Exchange</td><td>A run of messages that belong together, by reply, thread or time</td></tr>
+<tr><td>Sign</td><td>A checked fact about one message that points to a kind of behaviour</td></tr>
+<tr><td>Predicate</td><td>A pattern across messages, such as rising or widening</td></tr>
+<tr><td>Stage</td><td>Where an exchange is on the loud track (S) or quiet track (Q)</td></tr>
+<tr><td>Mark</td><td>A flag on a message that shows a change (Y, W, R, Q, G, B)</td></tr>
+<tr><td>Outlook</td><td>The ranking of how likely a higher stage is soon</td></tr>
+<tr><td>Profile</td><td>The setting (Kids, General, Gaming and adults) that sets thresholds</td></tr>
+<tr><td>Not read</td><td>A real answer: the data was not enough to say anything</td></tr>
+<tr><td>Benign twin</td><td>A harmless message that looks like a hostile one, used to test for false alarms</td></tr>
+</tbody></table></div>
+<h3>Sources to check before publishing</h3>
+<p>I wrote the comparison from memory. Please verify these against the originals before using them in an article.</p>
+<ul>
+  <li>Friedrich Glasl: the nine-step model of conflict escalation.</li>
+  <li>Dean Pruitt and Jeffrey Rubin: <i>Social Conflict: Escalation, Stalemate, and Settlement</i> (1986).</li>
+  <li>Speed Leas: five levels of conflict.</li>
+  <li>Louis Pondy: conflict episodes (1967).</li>
+  <li>John Gottman: the four warning behaviours (criticism, contempt, defensiveness, stonewalling).</li>
+  <li>Zhang and colleagues: "Conversations Gone Awry" (2018), on predicting personal attacks in online talks.</li>
+  <li>Toxicity scorers, for example Perspective API, from their own documentation.</li>
+</ul>
+<p>Version 2, design only. Human rater tool, outlook calibration and a build are planned and not done.</p>
+</section>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,1 @@
+# empty on purpose: a quick tunnel must not read another app's cloudflared config

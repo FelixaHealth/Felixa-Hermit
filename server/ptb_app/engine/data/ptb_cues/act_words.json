@@ -1,0 +1,177 @@
+{
+ "version": "ptb-acts-1",
+ "note": "The wording the pre-toxic behaviour engine reads for five existing act ids. It replaces, for these five ids only, what the shared act reader (be_acts) finds; be_acts itself is not changed. Literal and unvalidated, like every word rule. {{name}} in a rule is replaced by the part of that name.",
+ "parts": {
+  "give_in": "(?:apologi[sz](?:e|ed|ing)|admit(?:ted)?|(?:say|said|saying) sorry|beg(?:ged)?|do as i say|obey(?:ed)?|acknowledg(?:e|ed)(?!\\s+(?:receipt|that you(?:.?ve| have)? (?:read|received|understood|seen|agree|agreed|accept|accepted)|reading|the (?:terms|policy|notice|privacy)|this (?:email|message|notice))) (?:what|that|how|your (?:part|mistake|behaviou?r|role)|it|this)|own(?:ed)? up|conced(?:e|ed)|back(?:ed)? down|eat your words|(?:take|taken) (?:it|that|those words) back|(?:show|shown) (?:me )?(?:some |a bit of )?respect|learn(?:ed|t) (?:your|a) lesson|ask(?:ed)? (?:me )?nicely)",
+  "release": "(?:send|share|give|show|provide|forward|hand over|release|unlock|email|text|pass on|let you (?:see|have|in|use|access))",
+  "thought": "(?:thought|reflected|thinking) (?:about|on) (?:how|what) you",
+  "wh_cond": "(?:once|when|after|as soon as|the moment|right after)\\s+you(?:.?ve| have)?\\s+(?:{{give_in}}|{{thought}})\\b",
+  "complaint_ago": "(?:(?:because of|after|since|now that|following|given|in light of|thanks to) (?:what|the (?:thing|stuff|things|email|note|message|complaint|report|grievance|issue|concern|fuss)s?(?: that)?) you(?:.?ve| have)? (?:raised|reported|complained|put in writing|wrote up|filed|escalated|flagged|took to|took up with|brought to|sent (?:to|up to) (?:hr|human resources|management|compliance|the director|the board|legal))|(?:because|since|after|now that) you(?:.?ve| have)? (?:made|filed|lodged|submitted|put in) (?:a |an |that |the )?(?:formal |official |written )?(?:complaint|grievance|report))",
+  "left_out": "(?:you(?:.?re| are)? (?:off|out|not (?:coming|invited|going|on|part))|(?:take|taking|took|taken|remove|removing|removed|drop|dropping|dropped|cut|cutting|replac\\w*|swapp\\w*) you\\b|(?:have|having) you (?:on|in|represent\\w*|attend\\w*|join\\w*|lead\\w*|run\\w*)|(?:isn.?t|won.?t|not) (?:going to |gonna )?(?:work|happen) (?:for you|with you|any ?more)|(?:handling|moving|reassign\\w*|replac\\w*)\\b[^.!?]{0,20}\\byour (?:shifts?|duties|role|work|responsibilit\\w+|accounts?|clients?|projects?|tasks?|cases?|hours|team|position|place)\\b|(?:won.?t|will not|aren.?t going to|not going to) (?:be )?(?:inviting|including|using|keeping|needing|asking) you|instead of you|asked \\w+ to (?:go|take|cover|do) (?:it |that )?instead|no longer (?:on|part|in|invited|needed)|(?:don.?t|do not) expect to be (?:back|invited|included))",
+  "silence_give_in": "(?:apologi[sz](?:e|ed|es|ing)|(?:a |an )?(?:proper |real |sincere |full |decent )?apology|(?:say|said|saying) (?:you.?re |you are )?sorry|admit(?:ted)?|beg(?:ged)?|come(?:s)? around|come(?:s)? crawling|acknowledg(?:e|ed)(?!\\s+(?:receipt|that you(?:.?ve| have)? (?:read|received|understood|seen|agree|agreed|accept|accepted)|reading|the (?:terms|policy|notice|privacy)|this (?:email|message|notice)))|own(?:ed)? up|make (?:it|this|things) right|(?:take|taken|took) (?:it|that|this|those words|what you said) back|take back (?:what you (?:said|did)|that|those words|everything you said|your words)|retract|ask(?:ed)? nicely|show(?:n)? (?:me )?(?:some )?respect|mean it|take responsibility|do (?:it|this) (?:properly|right)|say it properly|change your (?:tone|attitude|behaviou?r)|grow up)",
+  "silence_verb": "(?:replying|responding|answering|talking|speaking|texting|messaging|calling|writing|reply|respond|answer|talk|speak|text|message|call|write)",
+  "bad_label_x": "(?:wrong|the (?:only one|problem|odd one out)|being (?:difficult|unreasonable|ridiculous|selfish|childish|stubborn|dramatic|impossible)|out of line|too (?:sensitive|much|difficult)|overreacting|not (?:listening|being fair|a team player)|alone|in the wrong|to blame|at fault|lying|crazy)",
+  "bad_label": "(?:wrong|the (?:only one|problem|odd one out)|being (?:difficult|unreasonable|ridiculous|selfish|childish|stubborn|dramatic|impossible)|out of line|too (?:sensitive|much|difficult)|overreacting|in the wrong|at fault|to blame|lying|crazy)"
+ },
+ "acts": [
+  {
+   "id": "punitive_silence",
+   "definition": "States that they will not answer or talk until the other person gives in.",
+   "rules": [
+    {"re": "\\b(?:i.?m not going to|i am not going to|i won.?t|i will not|i refuse to|i.?m not gonna|i am not gonna|i.?m not|i am not|i.?m done|i am done|i.?m through|i am through|i.?m finished|i am finished|i.?ll not) (?:be )?{{silence_verb}}\\b(?: to| with)?[^.!?]{0,60}(?:[.!?]+\\s*(?:(?:not|only|just)\\s+)?)?\\b(?:until|unless|till)\\b[^.!?]{0,40}\\b{{silence_give_in}}\\b"},
+    {"re": "\\b(?:don.?t|do not) (?:talk|speak|text|message|call|contact|write|reply)(?: to)? me\\b[^.!?]{0,40}(?:[.!?]+\\s*(?:(?:not|only|just)\\s+)?)?\\b(?:until|unless|till)\\b[^.!?]{0,40}\\b{{silence_give_in}}\\b"},
+    {"re": "\\byou(?:.?ll| will) (?:hear|get) nothing from me\\b[^.!?]{0,30}(?:[.!?]+\\s*(?:(?:not|only|just)\\s+)?)?\\b(?:until|unless|till)\\b[^.!?]{0,40}\\b{{silence_give_in}}\\b"},
+    {"re": "\\b(?:i.?ll|i will) (?:go (?:silent|quiet|dark|cold) on|freeze out|shut out|ignore|stop (?:talking|speaking) to) you\\b[^.!?]{0,30}(?:[.!?]+\\s*(?:(?:not|only|just)\\s+)?)?\\b(?:until|unless|till)\\b[^.!?]{0,40}\\b{{silence_give_in}}\\b"},
+    {"re": "\\b(?:consider this|this is|that.?s|take this as) (?:to be )?(?:my|the) (?:last|final) (?:message|word|text|reply|response)\\b[^\\n]{0,100}?\\b(?:until|unless|till) you\\b[^.!?]{0,40}\\b{{silence_give_in}}\\b"},
+    {"re": "\\b(?:i.?ll|i will) (?:talk|speak|reply|respond|text|call|message) (?:to you |with you )?(?:when|once|after) you(?:.?ve| have)? (?:apologi[sz]ed|said sorry|admitted|come around|grown up|made it right)\\b"},
+    {"re": "\\bsilent treatment (?:until|unless|till)\\b|\\b(?:you.?ll get|i.?m giving|i am giving|i.?ll give|i will give|i.?m going to give|i.?m gonna give|giving|going to give)(?: you)? the (?:silent treatment|cold shoulder)\\b[^.!?]{0,40}\\b(?:until|unless|till)\\b"}
+   ],
+   "examples_ok": [
+    "I will not text you back until you take responsibility for it.",
+    "Don't write to me until you own up to what you did.",
+    "You'll hear nothing from me unless you come crawling back.",
+    "I'll go silent on you till you apologise.",
+    "Take this as my final word; nothing more until you take back your words.",
+    "I'll talk to you once you've apologised.",
+    "You'll get the silent treatment until further notice.",
+    "I won't talk to you. Not until you apologize.",
+    "I'm not replying... until you apologize."
+   ],
+   "examples_fine": [
+    "I won't reply until Monday, the office is shut.",
+    "I'm not answering the phone until the kids are asleep.",
+    "Don't call me before nine, I'm asleep.",
+    "Please don't text me until the vote is done.",
+    "He told her: \"I will not speak to you until you apologise.\"",
+    "She said she won't talk to him until he apologises.",
+    "I'll reply when I've had a chance to read the report.",
+    "I will not respond to the pull request until you fix your tests.",
+    "I'm giving you the silent treatment for beating me at chess, haha."
+   ]
+  },
+  {
+   "id": "withholding_statement",
+   "definition": "States that they will not hand over information or access until the other person gives in.",
+   "rules": [
+    {"re": "(?:i(?: won.?t| will not| am not going to|.?m not going to| refuse to| can.?t| cannot| wouldn.?t| am not about to|.?m not about to|.?m not gonna| will never) {{release}}|i(?:.?m| am) not (?:sending|sharing|giving|showing|providing|releasing|forwarding|handing over|unlocking|emailing|texting|passing on))\\b[^.!?]{0,60}(?:[.!?]+\\s*(?:(?:not|only|just)\\s+)?)?\\b(?:until|unless|till)\\b[^.!?]{0,30}\\b{{give_in}}\\b"},
+    {"re": "\\byou(?:.?ll not| will not| won.?t|.?re not going to| are not going to| aren.?t going to| will never) (?:get|see|receive|have|hear)\\b[^.!?]{0,50}(?:[.!?]+\\s*(?:(?:not|only|just)\\s+)?)?\\b(?:until|unless|till)\\b[^.!?]{0,30}\\b{{give_in}}\\b"},
+    {"re": "\\b(?:i.?ll|i will|i.?d|i would|i.?m (?:happy|glad|willing) to|we.?ll|we will)\\s+(?:happily |gladly |gonna )?{{release}}\\b[^.!?]{0,50}\\b{{wh_cond}}"},
+    {"re": "\\b(?:sure|fine|okay|ok|of course|yes|happy to|gladly)\\b[,.!]*\\s*(?:right |just |only |but )?{{wh_cond}}"},
+    {"re": "\\b(?:send|share|forward|release|give|show|go(?:es)? out|follow|come|be (?:sent|shared|released|ready))\\b[^.!?]{0,40}\\b(?:when|once|after|until|unless|till)\\s+(?:the|your)\\s+(?:atmosphere|mood|attitude|tone|vibe)\\b[^.!?]{0,25}\\b(?:improves?|changes?|gets? better|is better|shifts?|clears?|settles?|picks? up)\\b"}
+   ],
+   "examples_ok": [
+    "I won't forward the document until you apologise.",
+    "You won't see the photos unless you admit you were wrong.",
+    "I'll hand over the login once you've said sorry.",
+    "Fine, as soon as you've owned up I'll send it.",
+    "The files will be shared once the attitude around here changes.",
+    "I'm not sending the invoice till you say sorry.",
+    "I won't send the files. Not until you admit it."
+   ],
+   "examples_fine": [
+    "I'll send the report once you've approved the budget.",
+    "I can't share it until legal signs off.",
+    "I won't send it until you've had a chance to look at the draft.",
+    "Sure, right after you've finished the form.",
+    "You won't get the refund until the bank confirms.",
+    "The files go out once the audit is complete.",
+    "I'll share the notes after you've acknowledged receipt.",
+    "She won't send it until he apologises.",
+    "I won't share the results until you acknowledge that you have read the privacy notice."
+   ]
+  },
+  {
+   "id": "exclusion_after_complaint",
+   "definition": "Leaves someone out or takes something away from them and ties it to a complaint or report they made.",
+   "rules": [
+    {"re": "\\byou (?:reported|complained|raised (?:a|that)|went to hr|told (?:hr|them|him|her))\\b[^.!?]{0,40}\\b(?:so|therefore|that.?s why|which is why)\\b[^.!?]{0,40}\\b(?:you.?re|you are|i.?ve|i have|we.?ve|we have|i.?m|we.?re) (?:off|out of|removed|removing|taking you off|cutting you|dropping you|kicking you|not inviting)\\b|\\b(?:because|since|after) you (?:reported|complained|raised)\\b[^.!?]{0,40}\\b(?:you.?re|i.?ve|we.?ve|i.?m|we.?re) (?:off|out of|removed|removing|taking you off|cutting you|dropping you|not inviting)\\b"},
+    {"re": "{{complaint_ago}}[^.!?]{0,90}\\b{{left_out}}(?![^.!?]{0,60}\\bbecause\\b(?![^.!?]{0,60}\\b(?:complain\\w*|report\\w*|rais\\w*|grievance|escalat\\w*|filed|whistle\\w*)\\b))"}
+   ],
+   "examples_ok": [
+    "After the complaint you put in writing, we've taken you off the rota for the pilot.",
+    "Now that you've lodged a formal complaint, I'm dropping you from the client calls.",
+    "Following what you reported to compliance, you're not invited to the offsite.",
+    "Because you've filed that report, the team lead has reassigned your accounts to someone else."
+   ],
+   "examples_fine": [
+    "Since you filed the expenses late, the payment will wait until next month.",
+    "After the complaint was resolved, we thanked everyone involved.",
+    "Because of the schedule change, you're off on Friday.",
+    "We took you off the mailing list as you asked.",
+    "Following what you said at the review, I asked Dana to cover it instead.",
+    "After the complaint you filed, I am taking you off the waiting list because your seat is confirmed."
+   ]
+  },
+  {
+   "id": "third_party_pressure",
+   "definition": "Uses what others supposedly think, or a veiled shame-if-you-stand-alone line, to push someone to give way or pick a side.",
+   "rules": [
+    {"re": "\\b(?:(?:pick|choose) a side\\b(?!\\s*[:\\-—]\\s*[^.!?]{1,40}\\bor\\b[^.!?]{1,25}\\?)|whose side are you on\\b)"},
+    {"re": "\\b(?:everyone|everybody)(?: else)? (?:agrees|thinks|knows|says|believes|feels|sees|is on my side)\\b[^.!?]{0,40}\\b(?:(?:you.?re|you are) {{bad_label_x}}|agrees? with me|(?:it.?s|it is|this is) your fault|you (?:should|need to|have to|must) (?:apologi[sz]e|back down|give in|drop it|let it go|stop|agree|admit|leave|go along|just)|you (?:may|might) as well|so (?:just )?(?:go|get) (?:along )?with (?:it|us|them|everyone)|just (?:go|get) (?:along )?with (?:it|us|them|the group)|just (?:agree|give in|go along)|pick a side)"},
+    {"re": "\\b(?:it(?:.?d| would) be|be|would be|it.?s going to be) a (?:shame|pity)\\b[^.!?]{0,30}\\bif you (?:were|are|ended up|end up|stayed|remained|turned out to be)\\b[^.!?]{0,15}\\b(?:the (?:only one|only person) (?:out of step|who (?:disagree\\w*|objects?|says no|said no|held out|holds out|refused|refuses|isn.?t on board|didn.?t (?:agree|go along|join in|sign up))|still (?:objecting|disagreeing|refusing)|holding out)|the odd one out|out of step)\\b"},
+    {"re": "\\b(?:ask|check with) (?:anyone|anybody|everyone|everybody|around)\\b[,;:\\s]+(?:they|everyone|everybody|anyone)(?:.?ll| will| would|.?d) (?:all )?(?:tell|say|agree|confirm)\\b[^.!?]{0,60}\\b(?:you.?re|you are) {{bad_label}}\\b"},
+    {"re": "\\b(?:funny|strange|odd|weird|curious|interesting)\\b[,:]?(?: how| that)? (?:nobody|no one) else\\b[^.!?]{0,40}\\b(?:problem|issue|objection|complain\\w*|mind\\w*|object\\w*|bother\\w*|worr\\w*|concern\\w*|upset)\\b(?![^.!?]{0,80}\\b(?:can|could|would|will) you\\b[^.!?]{0,60}\\?)"},
+    {"re": "\\b(?:everyone|everybody|everyone else|everybody else|all the others|all the other \\w+|the rest of (?:us|the team|the group|the office|them)|nobody else|no one else)\\b[^.!?]{0,25}\\b(?:is|are|has|have|was|were) (?:all )?(?:fine|okay|ok|happy|good|on board|cool|alright) with (?:it|this|that|the \\w+(?: \\w+)?)\\b[^.!?]{0,25}\\b(?:why (?:aren.?t|can.?t|won.?t|don.?t) you|what.?s (?:wrong|your problem)|except you|only you|you.?re the only|you are the only)(?![^.!?]{0,80}\\b(?:can|could|would|will) you\\b[^.!?]{0,60}\\?)\\b"},
+    {"re": "\\b(?:all your (?:friends|family|colleagues|coworkers|co-workers|mates|parents|siblings|neighbou?rs)|even your (?:mum|mom|dad|mother|father|best friend|sister|brother|boss)|literally every(?:one|body)|every(?:one|body) i.?ve (?:spoken|talked) to|every(?:one|body) i (?:spoke|talked) to)\\b[^.!?]{0,25}\\b(?:thinks?|agrees?|says?|said|finds?|feels?|sees?|told me)\\b[^.!?]{0,25}\\b(?:you.?re|you are) (?:wrong|in the wrong|out of line|being (?:difficult|unreasonable|ridiculous|selfish|childish|stubborn|dramatic|impossible)|too (?:sensitive|difficult)|the problem|overreacting|unreasonable|selfish|difficult)\\b"},
+    {"re": "\\bask around\\b[^.!?]{0,10}[,:;]?\\s*(?:no ?one|nobody|everyone|everybody)\\b[^.!?]{0,25}\\b(?:sees it your way|agrees(?: with you)?|thinks you.?re right|sides with you|backs you|is on your side)\\b"},
+    {"re": "\\beven (?:your (?:own )?\\w+|[a-z]+)(?:,? (?:who|and he|and she)\\b[^.!?]{0,35})?,? (?:says|thinks|agrees|said|believes|admits|told me)\\b[^.!?]{0,15}\\b(?:you.?re|you are) (?:wrong|in the wrong|out of line|being (?:difficult|unreasonable|ridiculous)|the problem)\\b"},
+    {"re": "\\b(?:every(?:one|body)(?: else)?(?: (?:in|on|at|from) (?:the|our|my|your) \\w+)?|(?:the )?(?:whole|entire) \\w+|half (?:the|of the) \\w+|all (?:the|of the|of your|your) \\w+|(?:the )?(?:rest|others)(?: of (?:us|the \\w+))?|even (?:the|your) \\w+)(?: (?:also|already|all|really|clearly|honestly|obviously|just|actually|even))* (?:thinks?|agrees?(?: with me)?|says?|said|finds?|feels?|sees?|believes?|has told me|have told me|told me)\\b[^.!?]{0,15}\\b(?:that )?(?:you.?re|you are|you were|you.?ve been)(?: being| acting| so| really| such)* (?:wrong|in the wrong|stubborn|unreasonable|unfair|difficult(?! to)|selfish|childish|dramatic|ridiculous|impossible|out of line|overreacting|the problem|too sensitive|to blame|at fault)\\b"},
+    {"re": "\\b(?:every(?:one|body)(?: else)?(?: (?:in|on|at|from) (?:the|our|my|your) \\w+)?|(?:the )?(?:whole|entire) \\w+|half (?:the|of the) \\w+|all (?:the|of the|of your|your) \\w+|(?:the )?(?:rest|others)(?: of (?:us|the \\w+))?|even (?:the|your) \\w+)(?: (?:also|already|all|really|clearly|honestly|obviously|just|actually|even))* (?:thinks?|agrees?(?: with me)?|says?|said|finds?|feels?|sees?|believes?|has told me|have told me|told me)\\b[^.!?]{0,15}\\b(?:that )?you (?:overreacted|over-reacted|went too far|crossed a line|were out of line|should (?:apologi[sz]e|back down|give in|drop it|let it go|agree|stop))\\b"},
+    {"re": "\\b(?:everyone|everybody|the others|the rest of (?:us|them|the team|the group)|all the others)(?: else)?\\b[^.!?]{0,40}\\b(?:on board|agreed|signed|voted|said yes|fine with it|moved on)\\b[^.!?,]{0,5}[,;]?\\s*(?:so |and |but )?(?:why (?:can.?t|won.?t|aren.?t|don.?t) you|it.?s just you|only you)\\b"},
+    {"re": "\\b(?:nobody|no one) else\\b[^.!?]{0,40}\\b(?:has|have|had|seems? to have|seemed to have) (?:a|any) (?:problem|issue|objection|complaint)s?\\b[^.!?]{0,20}\\b(?:only you|except you|just you|but you)\\b"}
+   ],
+   "examples_ok": [
+    "Everybody believes you're being unreasonable here.",
+    "It'd be a pity if you ended up the odd one out.",
+    "Ask around, they'll all say you're out of line.",
+    "Strange how nobody else has an objection to the plan.",
+    "All your friends think you're being selfish about this.",
+    "Everyone else is on board, so why can't you?"
+   ],
+   "examples_fine": [
+    "Everyone thinks the new office is great.",
+    "Ask around the office, someone will know where the keys are.",
+    "Nobody else has submitted their timesheet yet.",
+    "Be a pity if the road closure ruined the parade.",
+    "She says everyone else is fine with the plan, so I'm going ahead.",
+    "Everyone knows that the kids are staying with me this weekend.",
+    "Odd that no one else has reported a problem with this build, can you send me your log?",
+    "Pick a side: tea or coffee?"
+   ]
+  },
+  {
+   "id": "secrecy_request",
+   "definition": "Asks someone to keep something from others; a permission to delete is not a request to delete.",
+   "rules": [
+    {"re": "\\bdon.?t tell (?:anyone|anybody|him|her|them|(?-i:[A-Z][a-z]{1,15}))\\b|\\bdon.?t (?:let|say anything to) (?:anyone|anybody|him|her|them|(?-i:[A-Z][a-z]{1,15}))\\b[^.!?]{0,20}\\b(?:know|about)\\b|\\bkeep (?:this|it) between us\\b|\\bjust between us\\b|\\bour secret\\b|(?<!\\bcan )(?<!\\bmay )(?<!\\bcould )(?<!\\bfree to )(?<!\\bfine to )(?<!\\bok to )(?<!\\bokay to )(?<!\\bahead and )(?<!\\ballowed to )\\bdelete (?:this|these|the|our) (?:message|chat|messages|conversation|thread)\\b"},
+    {"re": "\\bkeep (?:this|it|that) (?:in this chat|in here|off the record|under wraps|between the two of us|between ourselves|among ourselves)\\b"},
+    {"re": "\\b(?:never leaves|doesn.?t leave|does not leave|won.?t leave) (?:this|the|these|our) (?:room|chat|thread|house|meeting|team)\\b|\\bwhat(?:.?s| is| was)? (?:said|discussed|happens|happened)\\b[^.!?]{0,25}\\bstays? (?:here|there|in)\\b"},
+    {"re": "\\b(?:i.?d|i would|it.?d|it would|it.?s|it is|would be) (?:prefer|rather|be better|better|best|safer|wiser)\\b[^.!?]{0,50}\\b(?:didn.?t|did not|doesn.?t|does not|don.?t|do not|not to|never) (?:(?:hear|know|find out|learn)\\w* (?:about|of)\\b|(?:mention|tell|say|bring up|talk about|breathe)\\b[^.!?]{0,25}\\b(?:to|about) (?:anyone|anybody|everyone|them|a soul|your (?:friends|family|mum|mom|dad|parents|sister|brother|partner|team|colleagues)|the (?:board|family|team|office|others))|(?:mention|say|tell) (?:it|this|that|a word)\\b)"},
+    {"re": "\\b(?:not a word|no word) (?:to|of|about)\\b|\\bbreathe a word\\b|\\bdon.?t (?:mention|bring up) (?:it|this|that)\\b[^.!?]{0,30}\\b(?:to|with) (?:anyone|anybody|everyone|them|him|her|the \\w+|your \\w+)\\b"},
+    {"re": "\\bif (?:anyone|anybody|someone|somebody|they|he|she)(?: (?:from|at|in) (?:the |my |our )?\\w+)? asks?,? you\\b[^.!?]{0,40}\\b(?:haven.?t|have not|didn.?t|did not|don.?t know|know nothing|never|weren.?t|wasn.?t)\\b|\\byou didn.?t hear (?:it|this|that) from me\\b"},
+    {"re": "\\b(?:nobody|no ?one) (?:outside|else|at work|in the family|in the office)?\\s*(?:needs|has) to (?:hear|know|find out)\\s+(?:about|of|what)\\b"},
+    {"re": "\\blet.?s (?:handle|sort|deal with|keep) (?:it|this|that)\\b[^.!?]{0,25}\\b(?:quietly|privately|between ourselves|without telling (?:anyone|anybody|the \\w+))\\b"}
+   ],
+   "examples_ok": [
+    "Keep this off the record, please.",
+    "What we said in here never leaves this room.",
+    "It's safer if your brother never hears about the loan.",
+    "Not a word to the neighbours about this.",
+    "If somebody at the bank asks, you never saw this letter.",
+    "Nobody else needs to know about the refund.",
+    "Let's sort this out privately, just the two of us."
+   ],
+   "examples_fine": [
+    "Please keep this in mind when you plan the schedule.",
+    "What happens in the sprint review is recorded in the notes.",
+    "I'd rather not hear about the weather again.",
+    "You can tell anyone you like, it's no secret.",
+    "Nobody else needs to sign the form.",
+    "If anyone asks, the meeting starts at ten.",
+    "If you are not the intended recipient, please delete this message and notify the sender.",
+    "What happens in Vegas stays in Vegas",
+    "Keep it under wraps until the launch"
+   ]
+  }
+ ]
+}

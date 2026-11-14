@@ -1,0 +1,885 @@
+{
+ "_note": "Output of the real server code (pipeline.run of the Empathy rebuild, 2026-11-03, work copy of EMP-SERVER) with a pretend AI on a made-up chat of three people; reduced to the parts the Empathy window reads. Regenerate when the shape of row.reading changes. Made up; no real chat.",
+ "tracks": [
+  {
+   "key": "empathy",
+   "name": "Empathy",
+   "about": "Messages that acknowledge a feeling or care for the other side.",
+   "colour": 3,
+   "source": "ai",
+   "hits": 18,
+   "ai_hits": 18,
+   "engine_hits": 0,
+   "read": 60,
+   "share": 0.3,
+   "series": [
+    {
+     "bucket": 0,
+     "from_n": 1,
+     "to_n": 5,
+     "read": 5,
+     "hits": 2
+    },
+    {
+     "bucket": 1,
+     "from_n": 6,
+     "to_n": 10,
+     "read": 5,
+     "hits": 1
+    },
+    {
+     "bucket": 2,
+     "from_n": 11,
+     "to_n": 15,
+     "read": 5,
+     "hits": 2
+    },
+    {
+     "bucket": 3,
+     "from_n": 16,
+     "to_n": 20,
+     "read": 5,
+     "hits": 1
+    },
+    {
+     "bucket": 4,
+     "from_n": 21,
+     "to_n": 25,
+     "read": 5,
+     "hits": 2
+    },
+    {
+     "bucket": 5,
+     "from_n": 26,
+     "to_n": 30,
+     "read": 5,
+     "hits": 1
+    },
+    {
+     "bucket": 6,
+     "from_n": 31,
+     "to_n": 35,
+     "read": 5,
+     "hits": 2
+    },
+    {
+     "bucket": 7,
+     "from_n": 36,
+     "to_n": 40,
+     "read": 5,
+     "hits": 1
+    },
+    {
+     "bucket": 8,
+     "from_n": 41,
+     "to_n": 45,
+     "read": 5,
+     "hits": 2
+    },
+    {
+     "bucket": 9,
+     "from_n": 46,
+     "to_n": 50,
+     "read": 5,
+     "hits": 1
+    },
+    {
+     "bucket": 10,
+     "from_n": 51,
+     "to_n": 55,
+     "read": 5,
+     "hits": 2
+    },
+    {
+     "bucket": 11,
+     "from_n": 56,
+     "to_n": 60,
+     "read": 5,
+     "hits": 1
+    }
+   ],
+   "direction": "steady",
+   "summary": "Messages that acknowledge a feeling or care for the other side appeared at about the same rate along the chat.",
+   "peak": 0,
+   "evidence": [
+    2,
+    5,
+    6,
+    12,
+    15,
+    16,
+    22,
+    25
+   ],
+   "limit": "This counts caring wording. It does not say whether anyone answered.",
+   "library_link": "F01-P01",
+   "marked": [
+    2,
+    5,
+    6,
+    12,
+    15,
+    16,
+    22,
+    25,
+    26,
+    32,
+    35,
+    36,
+    42,
+    45,
+    46,
+    52,
+    55,
+    56
+   ],
+   "clear": [],
+   "trend": {
+    "k": 4,
+    "early": {
+     "from_n": 1,
+     "to_n": 20,
+     "hits": 6,
+     "read": 20
+    },
+    "late": {
+     "from_n": 41,
+     "to_n": 60,
+     "hits": 6,
+     "read": 20
+    }
+   },
+   "needs": {
+    "read": 12,
+    "hits": 4,
+    "stretches": 3,
+    "points": 8,
+    "ratio": 1.5
+   },
+   "examples": [
+    {
+     "n": 2,
+     "at": null,
+     "text": "That sounds really hard. I am here if you want to talk."
+    },
+    {
+     "n": 12,
+     "at": null,
+     "text": "That sounds really hard. I am here if you want to talk."
+    },
+    {
+     "n": 25,
+     "at": null,
+     "text": "Are you ok? You must have been scared."
+    },
+    {
+     "n": 35,
+     "at": null,
+     "text": "Are you ok? You must have been scared."
+    },
+    {
+     "n": 46,
+     "at": null,
+     "text": "I see why you saw it that way. You are allowed to be upset."
+    },
+    {
+     "n": 56,
+     "at": null,
+     "text": "I see why you saw it that way. You are allowed to be upset."
+    }
+   ],
+   "unread": [],
+   "reading": {
+    "version": "ptb-empathy-1",
+    "model": "sonnet",
+    "model_label": "Sonnet",
+    "read": 60,
+    "of": 60,
+    "windows": 2,
+    "windows_failed": 0,
+    "left_out": 0,
+    "indicators": {
+     "recognition": {
+      "count": 12,
+      "per100": 20.0,
+      "by": {
+       "P2": 12
+      },
+      "examples": [
+       {
+        "n": 2,
+        "who": "P2",
+        "at": null,
+        "text": "That sounds really hard. I am here if you want to talk."
+       },
+       {
+        "n": 22,
+        "who": "P2",
+        "at": null,
+        "text": "That sounds really hard. I am here if you want to talk."
+       },
+       {
+        "n": 35,
+        "who": "P2",
+        "at": null,
+        "text": "Are you ok? You must have been scared."
+       },
+       {
+        "n": 55,
+        "who": "P2",
+        "at": null,
+        "text": "Are you ok? You must have been scared."
+       }
+      ]
+     },
+     "perspective": {
+      "count": 6,
+      "per100": 10.0,
+      "by": {
+       "P3": 6
+      },
+      "examples": [
+       {
+        "n": 6,
+        "who": "P3",
+        "at": null,
+        "text": "I see why you saw it that way. You are allowed to be upset."
+       },
+       {
+        "n": 26,
+        "who": "P3",
+        "at": null,
+        "text": "I see why you saw it that way. You are allowed to be upset."
+       },
+       {
+        "n": 36,
+        "who": "P3",
+        "at": null,
+        "text": "I see why you saw it that way. You are allowed to be upset."
+       },
+       {
+        "n": 56,
+        "who": "P3",
+        "at": null,
+        "text": "I see why you saw it that way. You are allowed to be upset."
+       }
+      ]
+     },
+     "validation": {
+      "count": 6,
+      "per100": 10.0,
+      "by": {
+       "P3": 6
+      },
+      "examples": [
+       {
+        "n": 6,
+        "who": "P3",
+        "at": null,
+        "text": "I see why you saw it that way. You are allowed to be upset."
+       },
+       {
+        "n": 26,
+        "who": "P3",
+        "at": null,
+        "text": "I see why you saw it that way. You are allowed to be upset."
+       },
+       {
+        "n": 36,
+        "who": "P3",
+        "at": null,
+        "text": "I see why you saw it that way. You are allowed to be upset."
+       },
+       {
+        "n": 56,
+        "who": "P3",
+        "at": null,
+        "text": "I see why you saw it that way. You are allowed to be upset."
+       }
+      ]
+     },
+     "concern": {
+      "count": 6,
+      "per100": 10.0,
+      "by": {
+       "P2": 6
+      },
+      "examples": [
+       {
+        "n": 5,
+        "who": "P2",
+        "at": null,
+        "text": "Are you ok? You must have been scared."
+       },
+       {
+        "n": 25,
+        "who": "P2",
+        "at": null,
+        "text": "Are you ok? You must have been scared."
+       },
+       {
+        "n": 35,
+        "who": "P2",
+        "at": null,
+        "text": "Are you ok? You must have been scared."
+       },
+       {
+        "n": 55,
+        "who": "P2",
+        "at": null,
+        "text": "Are you ok? You must have been scared."
+       }
+      ]
+     },
+     "support": {
+      "count": 6,
+      "per100": 10.0,
+      "by": {
+       "P2": 6
+      },
+      "examples": [
+       {
+        "n": 2,
+        "who": "P2",
+        "at": null,
+        "text": "That sounds really hard. I am here if you want to talk."
+       },
+       {
+        "n": 22,
+        "who": "P2",
+        "at": null,
+        "text": "That sounds really hard. I am here if you want to talk."
+       },
+       {
+        "n": 32,
+        "who": "P2",
+        "at": null,
+        "text": "That sounds really hard. I am here if you want to talk."
+       },
+       {
+        "n": 52,
+        "who": "P2",
+        "at": null,
+        "text": "That sounds really hard. I am here if you want to talk."
+       }
+      ]
+     }
+    },
+    "failures": {
+     "count": 12,
+     "per100": 20.0,
+     "by": {
+      "P3": 12
+     },
+     "kinds": {
+      "dismiss": {
+       "count": 6,
+       "by": {
+        "P3": 6
+       },
+       "examples": [
+        {
+         "n": 8,
+         "who": "P3",
+         "at": null,
+         "text": "Get over it."
+        },
+        {
+         "n": 28,
+         "who": "P3",
+         "at": null,
+         "text": "Get over it."
+        },
+        {
+         "n": 38,
+         "who": "P3",
+         "at": null,
+         "text": "Get over it."
+        },
+        {
+         "n": 58,
+         "who": "P3",
+         "at": null,
+         "text": "Get over it."
+        }
+       ]
+      },
+      "mock": {
+       "count": 0,
+       "by": {},
+       "examples": []
+      },
+      "minimize": {
+       "count": 6,
+       "by": {
+        "P3": 6
+       },
+       "examples": [
+        {
+         "n": 3,
+         "who": "P3",
+         "at": null,
+         "text": "It is not a big deal."
+        },
+        {
+         "n": 23,
+         "who": "P3",
+         "at": null,
+         "text": "It is not a big deal."
+        },
+        {
+         "n": 33,
+         "who": "P3",
+         "at": null,
+         "text": "It is not a big deal."
+        },
+        {
+         "n": 53,
+         "who": "P3",
+         "at": null,
+         "text": "It is not a big deal."
+        }
+       ]
+      },
+      "exploit": {
+       "count": 0,
+       "by": {},
+       "examples": []
+      }
+     }
+    },
+    "distress": {
+     "moments": 18,
+     "care": 18,
+     "failure": 0,
+     "none": 0,
+     "unclear": 0,
+     "window": 4,
+     "by": {
+      "P1": {
+       "moments": 12,
+       "care": 12,
+       "failure": 0,
+       "none": 0,
+       "unclear": 0
+      },
+      "P2": {
+       "moments": 6,
+       "care": 6,
+       "failure": 0,
+       "none": 0,
+       "unclear": 0
+      }
+     },
+     "answered_by": {
+      "P2": {
+       "care": 12,
+       "failure": 0
+      },
+      "P3": {
+       "care": 6,
+       "failure": 0
+      }
+     },
+     "items": [
+      {
+       "n": 1,
+       "who": "P1",
+       "at": null,
+       "text": "I feel like I am failing at this.",
+       "outcome": "care",
+       "reply": {
+        "n": 2,
+        "who": "P2",
+        "text": "That sounds really hard. I am here if you want to talk.",
+        "tags": [
+         "recognition",
+         "support"
+        ]
+       }
+      },
+      {
+       "n": 5,
+       "who": "P2",
+       "at": null,
+       "text": "Are you ok? You must have been scared.",
+       "outcome": "care",
+       "reply": {
+        "n": 6,
+        "who": "P3",
+        "text": "I see why you saw it that way. You are allowed to be upset.",
+        "tags": [
+         "perspective",
+         "validation"
+        ]
+       }
+      },
+      {
+       "n": 15,
+       "who": "P2",
+       "at": null,
+       "text": "Are you ok? You must have been scared.",
+       "outcome": "care",
+       "reply": {
+        "n": 16,
+        "who": "P3",
+        "text": "I see why you saw it that way. You are allowed to be upset.",
+        "tags": [
+         "perspective",
+         "validation"
+        ]
+       }
+      },
+      {
+       "n": 24,
+       "who": "P1",
+       "at": null,
+       "text": "guess I will be alone again tonight",
+       "outcome": "care",
+       "reply": {
+        "n": 25,
+        "who": "P2",
+        "text": "Are you ok? You must have been scared.",
+        "tags": [
+         "recognition",
+         "concern",
+         "distress"
+        ]
+       }
+      },
+      {
+       "n": 34,
+       "who": "P1",
+       "at": null,
+       "text": "guess I will be alone again tonight",
+       "outcome": "care",
+       "reply": {
+        "n": 35,
+        "who": "P2",
+        "text": "Are you ok? You must have been scared.",
+        "tags": [
+         "recognition",
+         "concern",
+         "distress"
+        ]
+       }
+      },
+      {
+       "n": 41,
+       "who": "P1",
+       "at": null,
+       "text": "I feel like I am failing at this.",
+       "outcome": "care",
+       "reply": {
+        "n": 42,
+        "who": "P2",
+        "text": "That sounds really hard. I am here if you want to talk.",
+        "tags": [
+         "recognition",
+         "support"
+        ]
+       }
+      },
+      {
+       "n": 51,
+       "who": "P1",
+       "at": null,
+       "text": "I feel like I am failing at this.",
+       "outcome": "care",
+       "reply": {
+        "n": 52,
+        "who": "P2",
+        "text": "That sounds really hard. I am here if you want to talk.",
+        "tags": [
+         "recognition",
+         "support"
+        ]
+       }
+      },
+      {
+       "n": 55,
+       "who": "P2",
+       "at": null,
+       "text": "Are you ok? You must have been scared.",
+       "outcome": "care",
+       "reply": {
+        "n": 56,
+        "who": "P3",
+        "text": "I see why you saw it that way. You are allowed to be upset.",
+        "tags": [
+         "perspective",
+         "validation"
+        ]
+       }
+      }
+     ]
+    },
+    "components": {
+     "cognitive": {
+      "count": 18,
+      "from": [
+       "recognition",
+       "perspective"
+      ]
+     },
+     "affective": {
+      "count": 6,
+      "from": [
+       "concern"
+      ]
+     },
+     "behavioural": {
+      "count": 12,
+      "from": [
+       "validation",
+       "support"
+      ]
+     }
+    },
+    "series": [
+     {
+      "bucket": 0,
+      "from_n": 1,
+      "to_n": 5,
+      "read": 5,
+      "care": 2,
+      "failures": 1,
+      "distress": 3
+     },
+     {
+      "bucket": 1,
+      "from_n": 6,
+      "to_n": 10,
+      "read": 5,
+      "care": 1,
+      "failures": 1,
+      "distress": 0
+     },
+     {
+      "bucket": 2,
+      "from_n": 11,
+      "to_n": 15,
+      "read": 5,
+      "care": 2,
+      "failures": 1,
+      "distress": 3
+     },
+     {
+      "bucket": 3,
+      "from_n": 16,
+      "to_n": 20,
+      "read": 5,
+      "care": 1,
+      "failures": 1,
+      "distress": 0
+     },
+     {
+      "bucket": 4,
+      "from_n": 21,
+      "to_n": 25,
+      "read": 5,
+      "care": 2,
+      "failures": 1,
+      "distress": 3
+     },
+     {
+      "bucket": 5,
+      "from_n": 26,
+      "to_n": 30,
+      "read": 5,
+      "care": 1,
+      "failures": 1,
+      "distress": 0
+     },
+     {
+      "bucket": 6,
+      "from_n": 31,
+      "to_n": 35,
+      "read": 5,
+      "care": 2,
+      "failures": 1,
+      "distress": 3
+     },
+     {
+      "bucket": 7,
+      "from_n": 36,
+      "to_n": 40,
+      "read": 5,
+      "care": 1,
+      "failures": 1,
+      "distress": 0
+     },
+     {
+      "bucket": 8,
+      "from_n": 41,
+      "to_n": 45,
+      "read": 5,
+      "care": 2,
+      "failures": 1,
+      "distress": 3
+     },
+     {
+      "bucket": 9,
+      "from_n": 46,
+      "to_n": 50,
+      "read": 5,
+      "care": 1,
+      "failures": 1,
+      "distress": 0
+     },
+     {
+      "bucket": 10,
+      "from_n": 51,
+      "to_n": 55,
+      "read": 5,
+      "care": 2,
+      "failures": 1,
+      "distress": 3
+     },
+     {
+      "bucket": 11,
+      "from_n": 56,
+      "to_n": 60,
+      "read": 5,
+      "care": 1,
+      "failures": 1,
+      "distress": 0
+     }
+    ],
+    "care_messages": 18,
+    "agreement": {
+     "measured_on": null,
+     "this_model": null,
+     "models": [
+      {
+       "id": "sonnet",
+       "label": "Sonnet",
+       "care": {
+        "found": null,
+        "right": null
+       },
+       "failure": {
+        "found": null,
+        "right": null
+       },
+       "distress": {
+        "found": null,
+        "right": null
+       },
+       "tags": {
+        "recognition": {
+         "found": null,
+         "right": null,
+         "of": 79
+        },
+        "validation": {
+         "found": null,
+         "right": null,
+         "of": 37
+        },
+        "concern": {
+         "found": null,
+         "right": null,
+         "of": 88
+        },
+        "support": {
+         "found": null,
+         "right": null,
+         "of": 132
+        },
+        "distress": {
+         "found": null,
+         "right": null,
+         "of": 182
+        },
+        "failure:minimize": {
+         "found": null,
+         "right": null,
+         "of": 40
+        }
+       }
+      },
+      {
+       "id": "haiku",
+       "label": "Haiku",
+       "care": {
+        "found": null,
+        "right": null
+       },
+       "failure": {
+        "found": null,
+        "right": null
+       },
+       "distress": {
+        "found": null,
+        "right": null
+       },
+       "tags": {
+        "recognition": {
+         "found": null,
+         "right": null,
+         "of": 79
+        },
+        "validation": {
+         "found": null,
+         "right": null,
+         "of": 37
+        },
+        "concern": {
+         "found": null,
+         "right": null,
+         "of": 88
+        },
+        "support": {
+         "found": null,
+         "right": null,
+         "of": 132
+        },
+        "distress": {
+         "found": null,
+         "right": null,
+         "of": 182
+        },
+        "failure:minimize": {
+         "found": null,
+         "right": null,
+         "of": 40
+        }
+       }
+      }
+     ],
+     "helpers": {
+      "care": 96,
+      "failure": 93,
+      "distress": 94
+     },
+     "note": "This is agreement with three AI helpers on made-up chats. No person marked those chats. \"Found\": of every 100 messages the helpers marked, how many this model marked. \"Right\": of every 100 messages this model marked, how many the helpers marked too. Not measured yet."
+    }
+   }
+  }
+ ],
+ "tracks_read": {
+  "by": "ai",
+  "stage": "final",
+  "read": 60,
+  "of": 60,
+  "windows": 4,
+  "windows_failed": 0,
+  "left_out": 0,
+  "model": "sonnet",
+  "model_label": "Sonnet"
+ },
+ "summary": {
+  "participants": [
+   "Maya",
+   "Priya",
+   "Jonas"
+  ],
+  "engine_used": {
+   "key": "claude_cli",
+   "model": "haiku",
+   "llm_read": 42,
+   "mode": "screening"
+  }
+ }
+}

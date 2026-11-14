@@ -1,0 +1,155 @@
+/* A few small layout fixes found by the audit. Tokens only, so light and dark both follow the page. Loaded after review.css and ocr.css. */
+
+/* The Undo message floats above the footer of the Review queue on a phone. It must never sit on the engine's answer, which is the thing the person wants to read right after saving.
+   The answer keeps clear of the message when the queue scrolls it into view, and the queue has room at the end so it can. */
+@media (max-width: 560px) {
+  .rvq-engine { scroll-margin-bottom: 104px; }
+  .rvq-scroll { padding-bottom: 120px; }
+}
+
+/* "Save my view" and "Cancel" never break a word onto a second line: the main button takes the room it needs, the other one takes the rest, and the row wraps when it must. */
+.rv-actions .btn, .rvq-foot .btn { white-space: nowrap; }
+@container (max-width: 12rem) { .rv-actions .btn { white-space: normal; } }          /* big text (audit FRONT-10): "Save my view" was 5 px wider than its card at 320 px and 200 percent. At the normal size the row is 14 rem or more. */
+@media (max-width: 640px) {
+  .rv-actions .btn { flex: 1 1 auto; }
+  .rv-actions .btn-primary { flex-grow: 2; }
+}
+
+/* A note title that sits right under the page title is an h2 (see js/headings.js). It looks like the other note titles. */
+.callout h2 { font-size: 1rem; margin-bottom: 2px; }
+
+/* ---- Nothing in a box may be wider than the box (a long name, a long word, a web address, big text) ----
+   Two causes made a card clip (audit FRONT-08 and FRONT-10). 1) A grid with one column and no template has an "auto" column: it grows to the widest word inside it, and the card (overflow hidden)
+   cuts the rest. 2) A word with no space and no hyphen cannot be wrapped, so its box grows. Both are fixed for every box that holds text from a chat or from the AI, and not one by one:
+   the one column of these grids is minmax(0, 1fr) (it can be narrower than its content, so the words wrap), and long words break where they must.
+   :where() has no weight, so a rule that gives a grid its own columns still wins. */
+:where(.field, .res-block, .notes, .timeline, .flags, .flag-group, .flag-head, .flag-text, .flag-gauges, .meter, .conf, .hints, .hint-card, .ans, .bp-card, .pt-list-wrap, .pt-head,
+  .pt-diagram, .dg-fig, .pt-box, .pt-list, .pt-how-in, .swing, .pmap, .pmap-name, .empty, .principles, .cat, .cat-body, .cat-subs, .choice-body, .focus, .filters, .engine-extra, .areas,
+  .mode-extra, .progress-wrap, .hist, .review-list, .lm-wrap, .lm, .lm-card, .lm-more, .lens, .lens-body, .lens-sum, .dlg-in, .drawer-body, .drawer-body section, .setup-body,
+  .rv-panel, .rv-why, .rv-consent, .rv-done, .rv-keep-in, .rvq-left, .rvq-right, .rvq-facts, .rvq-quotes, .rvq-ctx, .rvq-sum, .rva-intro, .rva-row, .rva-list, .rva-reasons,
+  .rva-why, .rva-eval, .rva-kept-list, .rva-quotes, .rva-where-list, .ev-list, .panel-head, .bp-box ul, .pt-list ul, .pt-box ol, .pt-counter ul, .dg-words ol, .dg-types, .rvq-head, .rvq-opts-in,
+  .rvq-other ul, .rva-weak, .rva-progress, .rva-folder, .rva-earlier, .rva-earlier ul, .rva-steps, .rva-limits, .rva-wait) { grid-template-columns: minmax(0, 1fr); }
+/* The boxes that the page makes a grid with a style attribute (the box of a step, the summary of a chat, the estimate) are the same: their one column is never wider than the screen. */
+:where(.panel-body, .drawer-body, .dlg-in) :where([style*="display: grid"]) { grid-template-columns: minmax(0, 1fr); }
+/* A word that is wider than the room it has is broken where it must be (a name with no spaces, a web address). Words that fit are never touched.
+   break-word does not change how wide a box wants to be, so numbers and labels in a row keep their size: it is the page-wide net. anywhere also lets a box shrink below its longest word, which a grid or flex box
+   needs in order to wrap a long name: it is set only on the text that can hold a name from a chat or from the AI. A control keeps its own words whole, and so do the meter labels (meter.css: they break only when the text is big). */
+body { overflow-wrap: break-word; }
+p, li, h1, h2, h3, h4, blockquote, figcaption, summary, dt, dd, .ev .who, .flag-meta, .stat .k, .stat .v, .stat .sub, .who-pill { overflow-wrap: anywhere; }
+button, .btn, .chip, .tab, .link-btn, .step-btn, .lvl-chip, .seg span, input, select, textarea, code, .mono { overflow-wrap: normal; }
+
+/* The logo has no background: the Felixa mark is drawn directly on the page (no dark tile or circle). On the gold chat button it is dark; elsewhere it follows the text colour. */
+.logo-tile, .logo-tile.sm, .launch-mark, .avatar { background: none; box-shadow: none; }
+.launch-mark img { filter: brightness(0); }
+.logo-tile img, .avatar img { filter: brightness(0) sepia(1) saturate(2.2) hue-rotate(-12deg) brightness(.5); }
+:root[data-theme="dark"] .logo-tile img, :root[data-theme="dark"] .avatar img { filter: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .logo-tile img, :root:not([data-theme="light"]) .avatar img { filter: none; } }
+
+/* The words Felixa PTB may break onto two lines when the text is very big, so nothing sticks out of a small screen. */
+.wordmark { max-width: 100%; }
+.wordmark.lg { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 30rem) { .wordmark { white-space: normal; } }
+
+/* Calm, premium finish: serif headings, hairline edges, soft depth. Colours only; nothing about the analysis. */
+h2, h3 { font-family: var(--font-display); letter-spacing: -.01em; }
+.welcome { border-radius: calc(var(--r) + 4px); box-shadow: var(--shadow); background: linear-gradient(180deg, var(--surface) 0%, var(--accent-soft) 100%); }
+.incognito-box { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); }
+
+/* Foldable parts: the results blocks, the short answers and the long descriptions of the questions. */
+.section-title { position: relative; }
+.fold-btn { position: absolute; right: 0; top: 0; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink-2); cursor: pointer; }
+.fold-btn svg { width: 18px; height: 18px; transition: transform .2s var(--ease); transform: rotate(180deg); }
+.res-block.folded .fold-btn svg { transform: rotate(0deg); }
+.res-block.folded:not(.bigpic) > :not(.section-title) { display: none; }
+.res-block > .section-title { padding-right: 48px; }
+.ans-more > summary, .cat-about > summary { cursor: pointer; font-weight: 650; color: var(--accent-text); padding: 6px 0; }
+.ans-more[open] > summary, .cat-about[open] > summary { margin-bottom: 4px; }
+
+.ans-more > summary, .cat-about > summary { display: flex; align-items: center; min-height: 44px; }
+
+/* A short peek when folded: the first lines of "What is going on" stay; the rest opens with the button. */
+.bigpic.folded > :not(.section-title):not(.bp-card) { display: none; }
+.bigpic.folded .bp-card > :not(.bp-headline):not(.bp-text) { display: none; }
+.flag-group.folded .flags { display: none; }
+.group-head { position: relative; }
+.group-head .fold-btn { position: static; flex: none; margin-left: 8px; }
+.group-head { cursor: default; }
+
+/* Each step and each part of the results has its own colour from the scale. */
+[data-id="upload"], [data-step="upload"] { --sec: var(--sc-1); }
+[data-id="timeframe"], [data-step="timeframe"] { --sec: var(--sc-2); }
+[data-id="volume"], [data-step="volume"] { --sec: var(--sc-3); }
+[data-id="engine"], [data-step="engine"] { --sec: var(--sc-4); }
+[data-id="context"], [data-step="context"] { --sec: var(--sc-5); }
+[data-id="focus"], [data-step="focus"] { --sec: var(--sc-6); }
+[data-id="sensitivity"], [data-step="sensitivity"] { --sec: var(--sc-7); }
+[data-step="review"] { --sec: var(--sc-1); }
+[data-step="results"] { --sec: var(--sc-2); }
+.step-num { box-shadow: inset 0 0 0 2px var(--sec, transparent); }
+.step[data-state="done"] .step-num { background: color-mix(in srgb, var(--sec, var(--accent)) 35%, var(--surface)); }
+.step[data-state="current"] .step-num { background: var(--sec, var(--accent)); }
+.setup-row .ico { background: color-mix(in srgb, var(--sec, var(--accent)) 38%, var(--surface)); }
+.panel { border-top: 5px solid var(--sec, var(--accent)); }
+.res-block { position: relative; }
+.res-block::before { content: ""; position: absolute; left: -10px; top: 2px; bottom: 2px; width: 4px; border-radius: 2px; background: var(--rc, var(--sc-1)); }
+.res-block.asked { --rc: var(--sc-2); } .res-block.bigpic { --rc: var(--sc-1); } .res-block[data-anchor="sec:dist"] { --rc: var(--sc-3); }
+.res-block[data-anchor="sec:tl"] { --rc: var(--sc-4); } .res-block[data-anchor="sec:flags"] { --rc: var(--sc-5); }
+.res-block.patterns-block { --rc: var(--sc-6); } .res-block.hints-block { --rc: var(--sc-7); }
+.pmap, .res-block .res-block { --rc: var(--sc-6); }
+.res-block .res-block::before { display: none; }
+
+/* The meter's colour reaches the end of the rail on the last level. */
+.lm-rail[data-last="true"] .lm-fill { width: calc(100% + 3px); }
+
+/* Graphs and visuals take the colour of their own section. */
+:root { --sec-fill: linear-gradient(135deg, color-mix(in srgb, var(--sec, var(--accent)) 70%, #fff), var(--sec, var(--accent))); }
+.hist-bars i.on, .hist-bars.flat i.on, .bar > div { background: var(--sec-fill); }
+.choice input:checked + .choice-body .choice-ico, .choice input:checked + .choice-body .choice-tick, .dropzone .big-ico,
+.chip[aria-pressed="true"], .cat-in:checked + .cat-body .choice-ico, .cat-in:checked + .cat-body .choice-tick, .cat-count { background: var(--sec-fill); }
+.estimate .num { color: color-mix(in srgb, var(--sec, var(--accent)) 45%, var(--ink)); }
+.pmap-bar { border-color: color-mix(in srgb, var(--rc, var(--sc-6)) 70%, var(--ink)); background: color-mix(in srgb, var(--rc, var(--sc-6)) 55%, var(--surface)); }
+.res-block .bp-card { border-image: none; border-top: 6px solid var(--rc, var(--sc-1)); }
+.res-block .bar > div, .res-block .hist-bars i.on { background: linear-gradient(135deg, color-mix(in srgb, var(--rc) 70%, #fff), var(--rc)); }
+
+/* Your setup: a visual summary. Coloured tiles, a row of dots that fills as the steps are set, a pencil instead of the word Edit. */
+.setup-card { border-radius: calc(var(--r) + 6px); background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%); }
+.setup-head { padding: 18px 18px 6px; }
+.setup-head h2 { flex: 1; }
+.setup-dots { display: inline-flex; gap: 4px; }
+.setup-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--paper-2); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--sec) 60%, var(--line)); }
+.setup-dots i.on { background: linear-gradient(135deg, color-mix(in srgb, var(--sec, var(--accent)) 70%, #fff), var(--sec, var(--accent))); box-shadow: none; }
+.setup-body { gap: 4px; padding: 4px 10px 14px; }
+.setup-row { grid-template-columns: 40px 1fr 28px; align-items: center; padding: 8px; border: 1px solid transparent; transition: background .15s, border-color .15s, transform .15s; }
+.setup-row:hover:not([disabled]) { background: var(--surface); border-color: color-mix(in srgb, var(--sec) 45%, var(--line)); transform: translateX(2px); }
+.setup-row .ico { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, color-mix(in srgb, var(--sec, var(--accent)) 70%, #fff), var(--sec, var(--accent))); color: var(--accent-ink); box-shadow: 0 4px 10px -6px color-mix(in srgb, var(--sec) 80%, #000); }
+.setup-row .ico svg { width: 20px; height: 20px; }
+.setup-row .k { font-size: .6875rem; letter-spacing: .1em; }
+.setup-row .v { font-size: .9375rem; font-weight: 650; line-height: 1.25; }
+.setup-row .edit { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: var(--ink-3); opacity: .55; }
+.setup-row .edit svg { width: 15px; height: 15px; }
+.setup-row:hover .edit { opacity: 1; color: var(--accent-text); background: var(--accent-soft); }
+.mini-meter { display: flex; gap: 3px; margin-top: 5px; }
+.mini-meter i { flex: 1; max-width: 34px; height: 5px; border-radius: 3px; background: var(--paper-2); }
+.mini-meter i:nth-child(1).on { background: var(--mt-1); } .mini-meter i:nth-child(2).on { background: var(--mt-2); }
+.mini-meter i:nth-child(3).on { background: var(--mt-3); } .mini-meter i:nth-child(4).on { background: var(--mt-4); }
+
+/* Fastest, Best, Balanced next to the time and price */
+.cost-line { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tag.rec { font-weight: 800; }
+.tag.rec-fastest { background: color-mix(in srgb, var(--mt-1) 45%, var(--surface)); }
+.tag.rec-balanced { background: color-mix(in srgb, var(--mt-2) 45%, var(--surface)); }
+.tag.rec-best { background: color-mix(in srgb, var(--mt-4) 40%, var(--surface)); }
+/* In the dark colours these two mixes left the light text at 3.5 and 4.0 to 1; a thinner mix (30%) gives about 5.1 and 5.7 to 1 */
+:root[data-theme="dark"] .tag.rec-fastest { background: color-mix(in srgb, var(--mt-1) 30%, var(--surface)); }
+:root[data-theme="dark"] .tag.rec-balanced { background: color-mix(in srgb, var(--mt-2) 30%, var(--surface)); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tag.rec-fastest { background: color-mix(in srgb, var(--mt-1) 30%, var(--surface)); }
+  :root:not([data-theme="light"]) .tag.rec-balanced { background: color-mix(in srgb, var(--mt-2) 30%, var(--surface)); }
+}
+
+/* The strip of steps keeps room at both ends, so the focus ring of the first and the last step is never cut off */
+@media (max-width: 859px) { .steps { scroll-padding-inline: 10px; } .steps::after { content: ""; flex: 0 0 6px; } .steps::before { content: ""; flex: 0 0 2px; } }
+
+/* "Your setup": the words may break so a long value never pushes the row wider than the screen */
+.setup-row > span:nth-child(2) { min-width: 0; }
+.setup-row .v, .setup-row .k { overflow-wrap: anywhere; }

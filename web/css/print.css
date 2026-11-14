@@ -1,0 +1,177 @@
+/* The printed report ("Print report", then a printer or "Save as PDF").
+   Paper is white and the ink is dark, whatever the theme on the screen.
+   A page break that cuts through a grid or a flex box can print the second half of it over the first half (that is how text came to print on top of text,
+   in Chrome, and Firefox and Safari are no better). So in print every box that can run over a page is a plain block. Only short one-line rows stay as flex or grid,
+   a card is never split, and a heading stays with what follows it. */
+@media print {
+  /* ---- paper: the light colours, whatever the screen was set to (the theme button or the system). !important, so no dark rule can win. ---- */
+  :root {
+    color-scheme: light !important;
+    --paper: #fff !important; --paper-2: #f4ebdb !important; --surface: #fff !important; --surface-2: #fff !important;
+    --ink: #111 !important; --ink-2: #333 !important; --ink-3: #555 !important; --line: #bbb !important; --line-strong: #999 !important; --control: #8c7960 !important;
+    --accent: #c47a38 !important; --accent-hover: #b36c2c !important; --accent-ink: #2b1a12 !important; --accent-soft: #fbf0df !important; --accent-line: #a8602a !important; --accent-text: #98441c !important; --gold-text: #7a5a0c !important;
+    --focus: #1d5fd1 !important; --danger: #a3242b !important; --danger-soft: #fbe1de !important;
+    --ok: #2f7d5b !important; --ok-t: #e0f0e7 !important; --warn: #a8700a !important; --warn-t: #fff0cc !important; --care: #8a2a5c !important; --care-t: #f6dfea !important;
+    --logo-tile: #2b1a12 !important; --shadow: none !important; --shadow-lg: none !important;
+    --lv1: #2a7a5c !important; --lv1-t: #d3eee1 !important; --lv2: #6b5c06 !important; --lv2-t: #f4e9b4 !important; --lv3: #8d4a0c !important; --lv3-t: #f8dcbc !important;
+    --lv4: #ae3624 !important; --lv4-t: #f8d4cc !important; --lv5: #8e1233 !important; --lv5-t: #f4d6dc !important; --lv0: #a99e8e !important; --lv0-t: #eee7da !important;
+    --l0: #b85a0a !important; --l0-t: #fff0d4 !important; --l1: #1f6f8b !important; --l1-t: #dcecf3 !important; --l2: #6a52b5 !important; --l2-t: #e8e2f6 !important; --pt-arrow: #6f5b49 !important;
+    --ty-pull: #8a5200 !important; --ty-pull-t: #fff0cf !important; --ty-push: #25598f !important; --ty-push-t: #e0ecf8 !important; --ty-ask: #0b6e75 !important; --ty-ask-t: #d8eff0 !important;
+    --ty-limit: #3f4a5c !important; --ty-limit-t: #e5e9ef !important; --ty-guilt: #6c3fa0 !important; --ty-guilt-t: #eee4f8 !important; --ty-promise: #5a6a0a !important; --ty-promise-t: #ecf0cc !important;
+    --ty-deflect: #9b2f6e !important; --ty-deflect-t: #f8e2ee !important; --ty-other: #5b5245 !important; --ty-other-t: #ece7de !important;
+    --rv-right: #1f6f4a !important; --rv-right-t: #dff1e7 !important; --rv-partly: #8a5200 !important; --rv-partly-t: #fff0cf !important;
+    --rv-wrong: #a3242b !important; --rv-wrong-t: #fbe1de !important; --rv-notsure: #4f5b6e !important; --rv-notsure-t: #e6e9ef !important;
+  }
+  html { font-size: 13.5px; background: #fff; }
+  body { background: #fff; color: #111; min-height: 0; font-size: 1rem; line-height: 1.35; }
+  a { color: inherit; }
+
+  /* ---- what does not print: the page frame, every control, the chat, the meter ---- */
+  .topbar, .privacy-strip, .stepper, .setup, .skip, .no-print, .filters, .export-row, .panel-foot, .toast, .drawer, .scrim, .footer .no-print, .welcome,
+  #chat-root, #review-root, .track-extras, .incognito-box, #overlay, #toast-host, dialog, .teach-check, .teach-keep, .live-banner, .lens, .rv, .rv-start, .rv-overlay, .btn, .link-btn, .dg-words, .callout .actions,
+  .new-tag, .res-tabs, .setup-run, .rv-steps, .step-mark, .made-changed { display: none !important; }                           /* "New" and "Changed" mean "since the quick results": paper has no "before" (audit wave 3, P-11) */
+
+  /* ---- the page is one column of blocks ---- */
+  body.chat-docked .shell, body.chat-docked .footer { padding-right: 0; }
+  .shell { display: block; padding: 0; max-width: none; }
+  .footer { max-width: none; padding: 12px 0 0; }
+  .panel { display: block; border: 0; border-radius: 0; box-shadow: none; animation: none; overflow: visible; background: none; }
+  .panel-head { display: block; padding: 0 0 4px; }
+  .panel-head > * + * { margin-top: 4px; }
+  .panel-body { display: block; padding: 8px 0 0; }
+  .panel-body > div { display: block !important; }                 /* the page sets display: grid on its own box with a style attribute, hence !important */
+  .panel-body > div > * + * { margin-top: 16px; }
+
+  /* ---- every box that can be longer than what is left of a page is a plain block, and the gap that the grid gave is a margin ---- */
+  .res-block, .notes, .timeline, .flags, .flag-group, .flag-head, .flag-text, .flag-gauges, .hints, .hint-card, .ev-list, .principles, .empty, .meter, .conf,
+  .bp-card, .bp-dyn, .answers, .ans, .pmap, .pt-list-wrap, .pt-head, .pt-diagram, .dg-fig { display: block; }
+  .res-block > * + *, .notes > * + *, .timeline > * + *, .flag-head > * + *, .flag-text > * + *, .flag-gauges > * + *, .hints > * + *, .hint-card > * + *, .bp-card > * + *,
+  .pt-head > * + *, .pt-diagram > * + *, .dg-fig > * + *, .empty > * + *, .principles > * + *, .ans > * + *, .pt-box > * + *, .pt-list > * + *, .bp-box > * + * { margin-top: 6px; }
+  .meter > * + *, .conf > * + * { margin-top: 4px; }
+  .flags > * + *, .pt-list-wrap > * + * { margin-top: 10px; }
+  .flag-group > * + * { margin-top: 8px; }
+  .flag-group + .flag-group { margin-top: 14px; }
+  .res-block > .res-block { margin-top: 10px; }
+  .res-block > .pt-list-wrap { margin-top: 14px; }
+  .res-block > p:not(:last-child) { break-after: avoid; }          /* never on the last child: a break that is to be avoided at the end of a box would pass on to the box after it */
+  .bp-box ul, .pt-list ul, .pt-counter ul { display: block; }
+  .bp-box li + li, .pt-list li + li { margin-top: 3px; }
+
+  /* two boxes side by side: a one-row table. Every browser can print a table over more than one page, which a grid or a flex box cannot be trusted to do. */
+  .flag-grid, .bp-cols, .pt-core, .pt-cols { display: table; table-layout: fixed; width: 100%; border-spacing: 14px 0; padding: 0; gap: 0; }
+  .bp-cols { width: calc(100% + 28px); margin: 0 -14px; }
+  .flag-text, .flag-gauges, .bp-box, .pt-box, .pt-list { display: table-cell; vertical-align: top; }
+  .flag-text { width: 62%; padding: 2px 0 6px; }
+  .flag-gauges { padding: 2px 0 6px; }
+  .conf { padding: 8px 10px; }
+  .conf > .conf-dots { display: flex; }
+  .q-box { padding: 7px 12px; }
+  .sub-h { margin-bottom: 1px; }
+  .flag-gauges > * + * { margin-top: 8px; }
+  .pt-core, .pt-cols { margin-top: 8px; }
+
+  /* more of the small boxes in a row: each one is a block that cannot be split, two to a line (the line is what breaks between pages) */
+  .answers > .ans, .bp-dyn > li { display: inline-block; vertical-align: top; width: calc(50% - 8px); margin: 0 12px 10px 0; }
+  .answers > .ans:nth-child(2n), .bp-dyn > li:nth-child(2n) { margin-right: 0; }
+  .bp-dyn { display: block; }
+  .bp-dyn li { position: relative; padding: 8px 10px 8px 42px; }
+  .bp-dot { position: absolute; left: 10px; top: 9px; }
+  .pmap-axis { padding-left: 30%; padding-right: 2%; }
+  .pmap-row { display: block; }
+  .pmap-row > * { display: inline-block; vertical-align: middle; }
+  .pmap-name { display: inline-block; width: 30%; }
+  .pmap-name > * { display: block; }
+  .pmap-track { width: 68%; }
+  .pmap-row + .pmap-row { margin-top: 6px; }
+  .pmap { padding: 8px 12px; }
+
+  /* ---- cards: flat, tight, and never split ---- */
+  .flag, .hint-card, .pt-card, .ans, .bp-card, .stat, .dist-item { box-shadow: none; overflow: visible; }
+  .flag, .hint-card, .ans, .stat, .dist-item, .callout, .ev, .bp-box, .bp-dyn li, .pt-box, .pt-list, .pt-counter, .swing, .flow, .pmap, .pmap-row, .pmap-axis, .timeline,
+  .summary-strip, .dist, .meter, .conf, .q-box, .group-head, .section-title, .dg-host, .dg-legend, .dg-types, .print-head, .result-top, .pt-cats, .flag-cats, .pt-head, .pt-core, .pt-cols,
+  .empty, .principles, .tl-bars { break-inside: avoid; }
+  .pt-card { break-inside: auto; border-radius: 6px; }
+  .flag { border-left-width: 6px; margin-bottom: 0; }
+  .flag-head { padding: 8px 14px 2px; }
+  .flag-title h3 { font-size: 1.0625rem; }
+  .flag-meta { gap: 2px 14px; font-size: .875rem; }
+  .hint-card { padding: 10px 14px 0; }
+  .hint-card .hint-ev { margin-left: -14px; margin-right: -14px; }
+  .hint-card .hint-ev summary, .hint-card .hint-ev .ev-list { padding-left: 14px; padding-right: 14px; }
+  .ans { padding: 10px 12px; }
+  .bp-card { padding: 12px 14px; border-image: none; border-top: 5px solid var(--accent); }
+  .bp-headline { font-size: 1.3rem; }
+  .pt-head { padding: 6px 14px 2px; }
+  .pt-diagram { padding: 4px 14px 2px; }
+  .pt-counter { display: flex; margin: 8px 14px 0; padding: 8px 12px; }
+  .pt-cats { padding: 8px 14px 10px; }
+  .pt-box { padding: 10px 12px; }
+  .pt-box ol { display: block; }
+  .pt-box ol li { display: block; position: relative; padding-left: 30px; min-height: 24px; }
+  .pt-box ol li + li { margin-top: 6px; }
+  .pt-box ol li::before { position: absolute; left: 0; top: 0; }
+  .group-head .choice-ico { width: 28px; height: 28px; }
+  .evidence { background: #fff; }
+  .evidence summary, .pt-card .evidence summary { display: block; min-height: 0; padding: 5px 14px; }
+  .evidence summary svg { display: none; }
+  .evidence summary { break-after: avoid; }
+  .ev-list, .pt-card .evidence .ev-list { padding: 0 14px 8px; }
+  .ev { display: block; position: relative; padding: 5px 10px 5px 52px; }
+  .ev + .ev { margin-top: 5px; }
+  .ev .n { position: absolute; left: 10px; top: 7px; }
+  .ev .cue { margin-top: 2px; font-size: .8125rem; }
+  .ev:first-child:not(:last-child) { break-after: avoid; }     /* a list is not left with one message on a page and the rest on the next */
+  .ev:last-child:not(:first-child) { break-before: avoid; }
+  .ev blockquote { padding-left: 8px; }
+
+  /* The pictures of a pattern (audit FRONT-13, and wave 3: P-01 and P-02). A picture cannot be split between two pages, so it is as tall as one page allows and the words in it are as big as that allows.
+     100vh is the height of a page inside its margins (Chrome), so one rule is right for A4 and for Letter; 215 mm at most, for a browser that counts vh from the screen, and 175 mm where min() is not known.
+     WHAT IS DRAWN. Just before printing, diagram.js draws every picture again in ONE column, 560 px wide (the layout of a phone: no column for every person). The height of that drawing depends on the number of
+     steps only (3 steps 463 px, 4 steps 610, 5 steps 757, 6 steps 904), never on the number of people, so the words print at the same size for 2, 3, 4 and 5 people, from any window: 9.4 pt up to 5 steps on A4 and up
+     to 4 steps on Letter, 8.6 pt (5 steps, Letter), 8.4 pt (6 steps, A4), 7.8 pt (6 steps, Letter). (Drawn with a column for every person, 3 to 5 people printed at 5.8 to 7.1 pt, 5 and 6 steps.)
+     WHERE IT GOES. Up to 4 steps the title stays with its picture. From 5 steps the head (title, definition, strength bar: about 100 px), the legends (43 to 68 px) and the picture are about a page together; a short
+     tail of the card before (two messages) was alone on a page that was 84 percent empty, because that much would not fit after it. So from 5 steps the head may sit at the bottom of that page and the picture goes
+     on the next one. Up to 5 steps the picture is 76 mm shorter than the page: the legends and the picture are 78 percent of a page, so they fit after a tail of up to 20 percent. A picture of 6 steps is 60 mm
+     shorter (it was 48): head, legends and picture are 96 to 99 percent of a page, so a head that begins a page has its picture on the same page.
+     The words in a picture are 12.5 px or more (they were 11 and 12 px); none of them goes past the right side of its own box (measured, web/tests/css_wave2_check.mjs and wave3_css_checks.mjs). */
+  .dg-host { overflow: visible; background: #fff; padding: 0; min-height: 0; text-align: center; }
+  .dg { max-height: 175mm; max-height: max(120mm, min(215mm, calc(100vh - 76mm))); width: auto; max-width: 100%; margin: 0 auto; }
+  .dg .dg-quote, .dg text.dg-chip-t, .dg .dg-n, .dg .dg-role, .dg .dg-num-t { font-size: 12.5px; }
+  .pt-head { break-after: avoid; }                          /* the title stays with its picture (the head is a block that is not split, so the rule is on the whole head) */
+  .pt-head > * + * { margin-top: 3px; }
+  .pt-diagram > .sub-h { display: none; }                   /* "The pattern in these messages": the picture is right under the title on paper, and the line costs 6 mm of the page */
+  .dg-fig > * + * { margin-top: 3px; }
+  .pt-card:has(.pt-diagram .dg-words li:nth-child(6)) .dg { max-height: max(120mm, min(215mm, calc(100vh - 60mm))); }
+  .pt-card:has(.pt-diagram .dg-words li:nth-child(5)) .pt-head { break-after: auto; }
+  /* A pattern of 7 steps or more would print at 7.1 to 7.3 pt in the best case (7 steps, one column; measured on a drawing made for it), at under 7 pt as soon as a step needs a second line, and at 6.2 to 6.4 pt with 8 steps. Its picture is left out on paper, with a line that says so, and its steps are in the list of
+     messages right under it (every step is in that list, with the same words). The list of steps in words (dg-words) has one item for each step, so :has() can count them. A browser that does not know :has()
+     drops these three rules and prints the picture as the rules above give it. */
+  .pt-card:has(.pt-diagram .dg-words li:nth-child(7)) .pt-diagram :is(.dg-legend, .dg-types, .dg-host) { display: none; }
+  .pt-card:has(.pt-diagram .dg-words li:nth-child(7)) .pt-diagram .dg-fig::before { content: "Too many steps for a picture on paper. The steps are in the list of messages below."; display: block; font-size: .8125rem; }
+  .meter-names { font-size: .75rem; }                       /* the five names under a strength bar printed at 6.96 pt: nothing prints under 7 pt */
+  .dg-types { display: block; }
+  .dg-types li { display: inline-block; vertical-align: top; position: relative; width: calc(50% - 8px); margin: 0 12px 4px 0; padding-left: 6.4rem; min-height: 1.6rem; }
+  .dg-types li:nth-child(2n) { margin-right: 0; }
+  .dg-types .ty-chip { position: absolute; left: 0; top: 0; }
+
+  /* a heading stays with what follows it; a paragraph is not left as one or two lines */
+  h1, h2, h3, h4, .sub-h, .section-title, .group-head, .swing-title, .dg-legend, .dg-types, figcaption { break-after: avoid; }
+  p, li, blockquote { orphans: 3; widows: 3; }
+  .panel-head h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.15rem; }
+
+  /* ---- colours that carry meaning are printed as they are, also when the browser is told to leave out backgrounds ---- */
+  .tl-b, .meter-bands i, .dist-item::before, .tl-legend i, .ty-chip, .swing-grid, .swing-dot, .flow-step, .pmap-bar, .pt-segs i, .conf-dots i, .bp-dot { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .conf-badge.cf-clear { background: #fff; color: #111; border: 3px solid #111; }          /* white words on a dark fill would vanish when backgrounds are left out */
+
+  .print-head { display: flex !important; gap: 14px; align-items: center; }
+  .print-head p { margin: 0; }
+}
+.print-head { display: none; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid #111; }
+
+.print-logo { width: 48px; height: auto; flex: none; }
+@media print { .res-block.folded > :not(.section-title) { display: revert !important; } .fold-btn { display: none !important; } }
+@media print { .flag-group.folded .flags { display: revert !important; } .bigpic.folded > :not(.section-title), .bigpic.folded .bp-card > * { display: revert !important; } }
+
+/* the Hints of Insights on paper: plain blocks, no big grid or flex box */
+@media print { .st-cards { display: block; } .st-card { break-inside: avoid; margin-bottom: 8px; } .st-more > summary { display: block; } .st-more:not([open]) > .st-cards { display: block; } }

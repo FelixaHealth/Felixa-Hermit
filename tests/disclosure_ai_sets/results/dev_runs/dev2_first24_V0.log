@@ -1,0 +1,12 @@
+dev2: 24 chats, 1422 messages; engine claude_cli sonnet; window 30, lead 3, 3 calls at once; no Empathy reading
+read in 61 s; 58 calls, 3.3 s each (median), 0 windows failed
+1421 messages counted (1 not: set aside by the hand-off screen, or not read by the AI); gold tellings among them: 100 (said 57, hinted 43)
+
+The AI reading of 'tells of a difficulty'
+  a mark counts at 1 or more         P 0.36  R 0.96  F1 0.53  false/100  12.7   tp  96 fp 168 fn   4   R said 0.96 (n 57)  R hinted 0.95 (n 43)   recall 95% 0.90 to 0.98
+  a mark counts at 2 or more   <- the app's setting P 0.47  R 0.88  F1 0.62  false/100   7.4   tp  88 fp  98 fn  12   R said 0.95 (n 57)  R hinted 0.79 (n 43)   recall 95% 0.80 to 0.93
+  a mark counts at 3 or more         P 0.89  R 0.25  F1 0.39  false/100   0.2   tp  25 fp   3 fn  75   R said 0.40 (n 57)  R hinted 0.05 (n 43)   recall 95% 0.17 to 0.34
+    only dev2 (at 2)                 P 0.47  R 0.88  F1 0.62  false/100   7.4   tp  88 fp  98 fn  12   R said 0.95 (n 57)  R hinted 0.79 (n 43)   recall 95% 0.80 to 0.93
+  only what all three labelers agreed on P 0.47  R 0.92  F1 0.62  false/100   7.1   tp  81 fp  93 fn   7   R said 0.96 (n 56)  R hinted 0.84 (n 32)   recall 95% 0.84 to 0.96
+
+By resampling whole chats (24 chats), at 2 or more:  recall 0.88, 95% 0.83 to 0.94;  precision 0.47, 95% 0.35 to 0.59

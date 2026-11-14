@@ -1,0 +1,39 @@
+final: 48 chats, 2800 messages; engine claude_cli sonnet; window 30, lead 3, 3 calls at once; prompt 915833b9612cb681
+read in 395 s; 111 calls, 9.7 s each (median), 0 windows failed {}
+2800 messages counted (0 not: set aside by the hand-off screen, or not read by the AI)
+
+The tags (found: of every 100 messages the helpers marked, how many the model marked. right: of every 100 messages the model marked, how many the helpers marked too)
+  name              marked by marked by  found  right    f1
+                      helpers     model (of 100) (of 100)
+  recognition             114       106     84     91  0.87
+  perspective              23        47     91     45  0.60
+  validation               63        59     79     85  0.82
+  concern                 119       118     85     86  0.85
+  support                 178       179     94     94  0.94
+  distress                258       304     90     77  0.83
+  failure:dismiss          53        65     92     75  0.83
+  failure:mock             42        37     86     97  0.91
+  failure:minimize         79        81     90     88  0.89
+  failure:exploit          34        30     88    100  0.94
+
+The groups
+  name              marked by marked by  found  right    f1
+                      helpers     model (of 100) (of 100)
+  care                    327       339     97     93  0.95
+  failure                 180       181     96     95  0.95
+  distress                258       304     90     77  0.83
+
+The derived sensitivity to distress (the pairing worked out from the model's tags, against the pairing worked out from the helpers' tags, for the moments the helpers marked)
+  moments marked by the helpers: 258; the same outcome from the model's tags: 228 (88 of every 100)
+  moments both marked: 233; the same outcome: 228 (98 of every 100)
+  helpers / model        care  failure     none  unclear   missed
+  care                    121        1        1        0       20
+  failure                   0       61        0        0        2
+  none                      1        2       46        0        3
+  unclear                   0        0        0        0        0
+  (missed: the model did not mark that moment as distress; unclear: a reply could not be read)
+
+The three helpers against each other (of every 100 messages one helper marked, how many another helper marked too)
+  care                  96
+  failure               98
+  distress              94

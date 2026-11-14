@@ -1,0 +1,1136 @@
+"""The PTB web app: JSON API under /api and the static front end from /. No login, no cookies, no database. See README.md."""
+from __future__ import annotations
+import asyncio, contextlib, json, logging, re, signal, threading, time, unicodedata
+from collections import Counter, deque
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Literal, Optional
+from urllib.parse import urlsplit
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
+from starlette.concurrency import run_in_threadpool
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from . import APP_VERSION, callers, categories, chat, chat_names, config, contexts, estimate, file_messages as fm, filetypes, handoff_extra, incognito, levels, limits, mask, parsing, patterns, pipeline, reading, secrets_mem, tracks, tracks_models, transcribe
+from .engine import ptb_config
+from .store import Sweeper, store, SWEEP_SECONDS
+from . import tracks as tracks_mod
+from . import felixa_safety
+from . import safety_ai
+from . import predict_ai
+from . import review_store as RS                         # whether the review and teaching feature is on (teach_keep)
+from . import ocr_routes                                  # reading pictures (README, "Pictures and OCR"); its router is included below
+
+log = logging.getLogger("ptb")
+ROOT = Path(__file__).resolve().parent
+WEB_DIR = ROOT.parent.parent / "web"
+SAMPLE = ROOT / "sample_chat.txt"
+SAMPLE_GAMING = ROOT / "demo_gaming_chat.txt"          # a made-up toxic chat of a gaming guild (47 lines, six players, two days): insults, pressure after a refusal, an exposure threat and a threat of harm, then an apology. It makes the Safety page hold matches and shows the black flags
+SAMPLE_HATE = ROOT / "demo_hate_chat.txt"          # a made-up chat of a gaming guild (35 lines, six players, two days) with threats, hateful claims about origin, orientation, faith, sex and disability, outing, a planned attack, and lookalikes that are not hate (a report, teaching, a reclaimed word, banter). It makes the violence and hate reading of Safety hold matches
+SAMPLE_BLACK_FLAGS = ROOT / "demo_black_flags_chat.txt"          # a made-up chat of 50 lines (a date and time, a name and the words; six people over three days) of a closed group with pressure, isolation, secrecy and threats, for trying the black flags
+SAMPLE_SENTINEL = ROOT / "demo_sentinel_chat.csv"          # a made-up table of 100 messages from 20 people at a made-up cybersecurity firm (ids, times, senders, teams, threads), for trying every part of the page
+VOLUME_HINT = "Use a small number while testing. It is much faster."
+# What the tick of a cloud engine says (the page shows it as `consent_text` of the engine). It must say what really leaves (README, "Privacy"), as measured: a person is P1 or P2 as the speaker of a message, but a name
+# written INSIDE a message goes as written unless the person ticked Incognito (incognito.py: then it is replaced before the text goes); the typed Focus question goes too (its people are P1 and P2); contact details are hidden by mask.py, which catches the common kinds and not every kind (tests/test_audit2_words.py).
+# The page keeps the same words for the mock (web/js/steps.js): a test of each side pins them letter for letter.
+TICK_CLAUDE = ("My chat text and any question I type go to Anthropic through my Claude login. People are shown as P1 and P2, but a name written inside a message goes as written, unless Incognito is on. "
+               "Common emails, phone numbers, links and addresses are hidden, not every kind.")
+TICK_ANTHROPIC = ("My chat text and any question I type go to Anthropic. People are shown as P1 and P2, but a name written inside a message goes as written, unless Incognito is on. "
+                  "Common emails, phone numbers, links and addresses are hidden, not every kind.")
+TICK_OPENAI = ("My chat text and any question I type go to OpenAI. People are shown as P1 and P2, but a name written inside a message goes as written, unless Incognito is on. "
+               "Common emails, phone numbers, links and addresses are hidden, not every kind.")
+CLAUDE_SECONDS = 1.2          # a guess for the time of one message read through the Claude login (the local models were measured)
+CONSENT_TEXT = {"claude_cli": TICK_CLAUDE, "anthropic": TICK_ANTHROPIC, "openai": TICK_OPENAI}
+# What the tick of Ask Felixa says: what the chat prompt holds (chat.build_prompt). The server is the only place that writes it: the page gets it from /api/options (`chat_consent_text` of the engine) and POST /api/chat gives
+# the same words as `consent_needed.text` when the tick is missing, so the two can never differ.
+CHAT_TICK = ("My questions in this chat, and a summary of my file and results, are sent to {provider}{login}, with the people shown as P1 and P2 (a nickname or another spelling goes as I type it). "
+             "Short quotes are sent only if I ask for them.")
+CHAT_CONSENT_TEXT = {"claude_cli": CHAT_TICK.format(provider="Anthropic", login=" through my Claude login"), "anthropic": CHAT_TICK.format(provider="Anthropic", login=""), "openai": CHAT_TICK.format(provider="OpenAI", login="")}
+_safety_reads: dict[str, dict] = {}                          # the AI readings of Safety that were started (state, progress, answer), in memory, dropped with the job
+_requests: dict[str, dict] = {}                              # the choices that made each job (the same time frame, volume and context), in memory, for "read it as well" (job_tracks); dropped with the job
+_slots = threading.BoundedSemaphore(2)                      # at most two analyses read at the same time
+
+
+def err(status: int, code: str, message: str) -> JSONResponse:
+    return JSONResponse({"code": code, "message": message}, status_code=status)
+
+
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+
+# ---- request bodies ----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+def _when(v: str, end: bool) -> float:
+    s = v.strip()
+    try:
+        if len(s) == 10: d = datetime.fromisoformat(s).replace(tzinfo=timezone.utc); return (d + timedelta(days=1) - timedelta(seconds=1) if end else d).timestamp()
+        d = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        return (d if d.tzinfo else d.replace(tzinfo=timezone.utc)).timestamp()
+    except ValueError: raise ValueError("date") from None
+
+
+class TimeframeIn(Strict):
+    mode: Literal["all", "last_days", "range"]
+    days: Optional[int] = Field(None, ge=1, le=3650)
+    from_: Optional[str] = Field(None, alias="from", max_length=40)
+    to: Optional[str] = Field(None, max_length=40)
+
+    @model_validator(mode="after")
+    def _check(self):
+        if self.mode == "last_days" and self.days is None: raise ValueError("days")
+        if self.mode == "range":
+            if self.from_ is None and self.to is None: raise ValueError("range")
+            lo = _when(self.from_, False) if self.from_ else None; hi = _when(self.to, True) if self.to else None
+            if lo is not None and hi is not None and lo > hi: raise ValueError("range")
+        return self
+
+    def plain(self) -> dict:
+        if self.mode == "last_days": return {"mode": "last_days", "days": self.days}
+        if self.mode == "range": return {"mode": "range", "from": _when(self.from_, False) if self.from_ else None, "to": _when(self.to, True) if self.to else None}
+        return {"mode": "all"}
+
+
+class VolumeIn(Strict):
+    mode: Literal["all", "last", "sample"]
+    n: Optional[int] = Field(None, ge=1, le=config.MAX_MESSAGES)
+
+    @model_validator(mode="after")
+    def _check(self):
+        if self.mode != "all" and self.n is None: raise ValueError("n")
+        return self
+
+
+class EngineIn(Strict):
+    key: Literal["rules", "ollama", "anthropic", "openai", "claude_cli"]
+    model: Optional[str] = Field(None, max_length=120, pattern=r"^[A-Za-z0-9._:/\-]+$")
+    consent_cloud: Optional[bool] = None
+    incognito: Optional[bool] = None                       # names and other personal details inside the messages are replaced before any text goes to an AI (incognito.py)
+    mode: Optional[Literal["screening", "in_depth", "quick", "thorough"]] = None            # how deep an AI engine works: Screening (the default) or In-depth. The old names quick and thorough are accepted as screening and in_depth. Ignored by the word rules.
+    tracks_model: Optional[str] = Field(None, max_length=120, pattern=r"^[A-Za-z0-9._:/\-]+$")      # the model the person chose to read the Tracks (tracks_models.py). Left out, the suggested one reads them. Ignored by the word rules.
+
+
+class ContextIn(Strict):
+    key: Literal["general", "workplace", "customer_service", "online_community", "private", "public_institutions", "government"]            # "government" is the old name of public_institutions: accepted, never shown
+    areas: list[str] = Field(default_factory=list, max_length=20)
+    banter: Optional[Literal["strict", "standard", "relaxed"]] = None                    # how much friendly teasing the reading of exchanges lets pass. Left out, the context's own level is used (contexts.banter_default)
+
+    @field_validator("areas")
+    @classmethod
+    def _short(cls, v):
+        if any(len(a) > 60 for a in v): raise ValueError("area")
+        return v
+
+
+class FocusIn(Strict):
+    categories: list[str] = Field(default_factory=list, max_length=12)
+    questions: list[str] = Field(default_factory=list, max_length=60)
+    free_text: Optional[str] = Field(None, max_length=300)
+    none: bool = False                                                                           # no category is taken under consideration (an empty list still means all): only the tracks that were ticked are read
+
+    @model_validator(mode="after")
+    def _known(self):
+        if any(c not in categories.KEY_OF for c in self.categories) or any(q not in categories.SUB_BY_ID for q in self.questions): raise ValueError("focus")
+        if self.none and (self.categories or self.questions or (self.free_text or "").strip()): raise ValueError("focus")          # "none" and a pick contradict each other
+        return self
+
+
+class TracksMinIn(Strict):
+    """The person's minimums for a direction of a track (tracks.minimums): messages with the wording, and messages read. Left out = the measured defaults (4 and 12)."""
+    hits: Optional[int] = Field(None, ge=tracks.MIN_HITS_RANGE[0], le=tracks.MIN_HITS_RANGE[1])
+    read: Optional[int] = Field(None, ge=tracks.MIN_READ_RANGE[0], le=tracks.MIN_READ_RANGE[1])
+
+
+class SafetyReadIn(Strict):
+    model: str
+    passes: list[str] = ["coercion", "hate"]
+    engine: Literal["ollama", "claude_cli"] = "ollama"      # claude_cli: the person's Claude login on this computer; the words go to Anthropic, so the tick (consent) is needed
+    consent: bool = False
+
+    @field_validator("passes")
+    @classmethod
+    def _passes(cls, v):
+        if not v or any(p not in safety_ai.PASSES for p in v) or len(set(v)) != len(v): raise ValueError("passes")
+        return v
+
+
+class PredictReasonsIn(Strict):
+    engine: Literal["ollama", "claude_cli"] = "ollama"
+    model: str
+    consent: bool = False
+    forecast: dict = Field(default_factory=dict)
+
+
+class ExtraTracksIn(Strict):
+    tracks: list[str] = Field(default_factory=list, max_length=5)
+
+
+class AnalyseIn(Strict):
+    upload_id: str = Field(max_length=64)
+    timeframe: TimeframeIn
+    volume: VolumeIn
+    sensitivity: Literal["careful", "balanced", "sensitive", "very_sensitive"]
+    engine: EngineIn
+    context: ContextIn
+    focus: Optional[FocusIn] = None
+    tracks: list[str] = Field(default_factory=list, max_length=5)                          # the tracks ticked on the Focus step (tracks.KEYS); none = nothing is added to the result
+    tracks_min: Optional[TracksMinIn] = None                                               # the person's minimums for a direction (messages with the wording, messages read)
+    teach_keep: Optional[bool] = None                                                      # the tick "Keep what the AI read ...": the masked messages are held in memory beside the job for the check and the teaching files (tracks_teach). Ignored by the word rules.
+
+    @field_validator("tracks")
+    @classmethod
+    def _tracks(cls, v):
+        if any(t not in tracks.KEYS for t in v) or len(set(v)) != len(v): raise ValueError("tracks")
+        return v
+
+
+class EstimateIn(Strict):
+    upload_id: str = Field(max_length=64)
+    timeframe: TimeframeIn
+    volume: VolumeIn
+    engine: EngineIn
+    tracks: list[str] = Field(default_factory=list, max_length=5)                          # the tracks ticked on the Focus step: with an AI engine the Tracks pass adds calls to the time and the price
+
+    @field_validator("tracks")
+    @classmethod
+    def _tracks(cls, v):
+        if any(t not in tracks.KEYS for t in v) or len(set(v)) != len(v): raise ValueError("tracks")
+        return v
+
+
+class TurnIn(Strict):
+    role: Literal["user", "assistant"]
+    text: str = Field(max_length=config.CHAT_MAX_TURN)
+
+
+class ChatIn(Strict):
+    upload_id: Optional[str] = Field(None, max_length=64)
+    job_id: Optional[str] = Field(None, max_length=64)
+    message: str = Field(min_length=1, max_length=config.CHAT_MAX_MESSAGE)
+    history: list[TurnIn] = Field(default_factory=list, max_length=40)       # only the last 10 are used
+    engine: Optional[EngineIn] = None            # the engine of the Engine step; none or "rules" = pick the default AI
+    ai: bool = True                              # false = ready-made answers only (the person said no to the cloud tick)
+    pattern_id: Optional[str] = Field(None, max_length=120)      # "Explain this pattern": the `uid` (or `id`) of a pattern of the result; the answer is about that pattern only
+
+    @field_validator("message")
+    @classmethod
+    def _text(cls, v):
+        if not v.strip(): raise ValueError("message")
+        return v
+
+
+class RouteIn(Strict):
+    text: str = Field(min_length=1, max_length=300)
+
+
+class KeyIn(Strict):
+    key: str = Field(min_length=8, max_length=400, pattern=r"^\S+$")
+
+
+# ---- application -------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+def too_big_text(path: str, container: bool = True) -> str:
+    """The plain words for a request that is over its cap. A chat file that is over the cap that was set on purpose (PTB_MAX_UPLOAD_MB) names that figure; everything else is about the memory of this computer, and no figure is
+    invented (limits.py). The small JSON routes just say it is too big."""
+    if path == "/api/upload":
+        return fm.over_set_limit(limits.explicit_mb()) if limits.too_big_message_is_the_set_cap(container) else fm.TOO_BIG_MEMORY
+    return fm.TOO_BIG_MEMORY if path in ("/api/ocr", "/api/transcribe") or (path.startswith("/api/ocr/") and path.endswith("/confirm")) else "That is too big."
+
+
+class SizeLimit:
+    """Pure ASGI guard: refuses a request whose body is over the cap, by header and by counting bytes as they arrive. The cap of a file route is what the memory of this computer holds (limits.body_cap), or the one the
+    owner set; the JSON routes have a small cap of their own. The body that is refused is read to its end and thrown away (never kept) before the 413 is sent: a browser that is still sending gets the answer, and not a
+    broken connection that it would show as "the server did not answer"."""
+    def __init__(self, app): self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http": return await self.app(scope, receive, send)
+        cap = limits.body_cap(scope["path"])
+        if cap is None: cap = config.MAX_JSON_BODY
+        cl = dict(scope["headers"]).get(b"content-length")
+        if cl is not None and cl.isdigit() and int(cl) > cap: return await self._refuse(scope, receive, send, False)
+        seen = 0; refused = False; complete = False
+
+        async def counted():
+            nonlocal seen, refused, complete
+            msg = await receive()
+            if msg["type"] == "http.request":
+                complete = not msg.get("more_body", False)
+                seen += len(msg.get("body", b""))
+                if seen > cap: refused = True; return {"type": "http.disconnect"}
+            return msg
+        started = False
+
+        async def guarded_send(m):
+            nonlocal started
+            if refused and not started: return
+            started = started or m["type"] == "http.response.start"
+            await send(m)
+        await self.app(scope, counted, guarded_send)
+        if refused and not started: await self._refuse(scope, receive, send, complete)
+
+    async def _refuse(self, scope, receive, send, complete: bool):
+        while not complete:                                               # the rest of the body is read and dropped
+            msg = await receive()
+            if msg["type"] != "http.request": break                       # the client went away
+            complete = not msg.get("more_body", False)
+        r = err(413, "too_large", too_big_text(scope["path"]))
+        await r(scope, receive, send)
+
+
+class CrossSite:
+    """Pure ASGI guard: a request that another site caused may only read. A browser says where a request comes from (Sec-Fetch-Site: same-origin, same-site, cross-site or none). Anything other than GET, HEAD or
+    OPTIONS to /api with a value that is not same-origin or none (that is, from another site, or from another port of this computer) is refused with 403 before it is read: another page cannot fill the store, start
+    the picture reader, set a key or stop a run. A request without the header (curl, the tests, an old browser) counts as the page's own, like the review routes always did, unless it carries an Origin that is not this server's own host (an old browser that posts for another site)."""
+    SAFE = frozenset({"GET", "HEAD", "OPTIONS"})
+
+    def __init__(self, app): self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope.get("method", "GET").upper() not in self.SAFE and scope["path"].startswith("/api"):
+            sites = {v.decode("latin-1").strip().lower() for k, v in scope["headers"] if k == b"sec-fetch-site"}                 # every copy of the header counts
+            if sites - {"", "same-origin", "none"}: return await err(403, "forbidden", "That is not allowed from another site.")(scope, receive, send)
+            if not (sites - {""}):                                                                                              # no Sec-Fetch-Site (an old browser): the Origin of a page that posts must be this server's own host
+                h = {k: v.decode("latin-1").strip().lower() for k, v in scope["headers"] if k in (b"origin", b"host")}
+                if h.get(b"origin") and urlsplit(h[b"origin"]).netloc != h.get(b"host", ""): return await err(403, "forbidden", "That is not allowed from another site.")(scope, receive, send)
+        await self.app(scope, receive, send)
+
+
+class PageFiles(StaticFiles):
+    """The page's own files, and nothing else: the page tests (web/tests) and the notes for developers (*.md) are not served, nor is any file or folder whose name starts with a dot. The check is on the name,
+    in lower case (the Mac's disk does not tell README.MD from readme.md), so it holds however the address is written."""
+    @staticmethod
+    def private(path: str) -> bool:
+        parts = [p for p in path.replace("\\", "/").lower().split("/") if p and p != "."]
+        return bool(parts) and (parts[0] == "tests" or parts[-1].endswith(".md") or any(p.startswith(".") for p in parts))
+
+    async def get_response(self, path, scope):
+        if self.private(path): raise StarletteHTTPException(404)
+        return await super().get_response(path, scope)
+
+
+def hangup_ends_like_term():
+    """Closing the terminal sends SIGHUP to the server's process group. With no handler the server dies at once and runs no clean-up, and the `claude` children (each is in a group of its own, callers._spawn, so that a Stop
+    reaches everything they started) go on until their time limit. So SIGHUP is given to the handler that SIGTERM has (uvicorn's: it stops the server in order, and the end of the lifespan below ends every child). Only in the
+    main thread, only when SIGHUP still does the default (a program started with `nohup` ignores it on purpose) and only when SIGTERM has a handler of Python's (under uvicorn it has). Returns the handler to put back, or None."""
+    try:
+        if threading.current_thread() is not threading.main_thread(): return None
+        term = signal.getsignal(signal.SIGTERM); hup = signal.getsignal(signal.SIGHUP)
+        if hup is not signal.SIG_DFL or not callable(term): return None
+        signal.signal(signal.SIGHUP, term); return hup
+    except (AttributeError, ValueError, OSError):                              # no SIGHUP on this system, or not the main thread of the main interpreter
+        return None
+
+
+def _sweep_pictures() -> None:
+    """Drops the picture sessions that have expired (the text read from pictures is held in memory for EXPIRY_SECONDS)."""
+    s = ocr_routes.sessions; fn = getattr(s, "sweep", None)
+    if fn is not None: fn(); return
+    with s._lock: s._purge()
+
+
+def _sweep_review_runs() -> None:
+    """Drops the runs of "Evaluate against my reviews" that have expired (numbers and names of behaviours; never a quote)."""
+    from . import review_eval
+    with review_eval._LOCK: review_eval._purge()
+
+
+def _sweep_caches() -> None:
+    """When nothing is held (no upload, no job, no picture session), the caches that have words and sentences of a chat as keys are emptied (the hand-off screen's word readers and the wording guard's `forms`): the page
+    says that nothing of the chat is kept after an hour. Only plain `functools` caches are touched, and only these: the others hold no chat (and are expensive to build again)."""
+    if store.counts() != (0, 0) or ocr_routes.sessions.counts(): return
+    from . import wording, hints
+    for mod, names in ((handoff_extra, ("_segment", "_decode", "_tight_text")), (wording, ("forms",))):
+        for name in names:
+            clear = getattr(getattr(mod, name, None), "cache_clear", None)
+            if callable(clear): clear()
+    cache = getattr(hints, "_NAME_LABEL_CACHE", None)                          # the names of the speakers (up to 512) are keys of this dict
+    if isinstance(cache, dict): cache.clear()
+    re.purge()                                                                  # and `re` keeps the patterns it compiled for them
+
+
+def housekeeping() -> Sweeper:
+    """The timer that drops what has expired every SWEEP_SECONDS, so that "your upload and results are forgotten after an hour" is true also when nobody asks the server anything."""
+    return Sweeper([store.sweep, _sweep_pictures, _sweep_review_runs, _sweep_caches], SWEEP_SECONDS)
+
+
+@contextlib.asynccontextmanager
+async def _lifespan(app):
+    callers.set_stopped(False); undo = hangup_ends_like_term(); sweeper = housekeeping().start()
+    yield
+    sweeper.stop()
+    callers.set_stopped(True); callers.kill_live_children()                  # server stop: no `claude` child is left running
+    if undo is not None:
+        with contextlib.suppress(Exception): signal.signal(signal.SIGHUP, undo)      # as before: uvicorn then passes the signal on, and the process ends by it, as it does for SIGTERM
+
+
+class RateLimit:
+    """At most `n` chat requests per minute, all callers together (a one-person local app). In memory."""
+    def __init__(self, n: int, per: float = 60.0): self.n, self.per, self.t = n, per, deque()
+
+    def hit(self) -> bool:
+        now = time.monotonic()
+        while self.t and now - self.t[0] > self.per: self.t.popleft()
+        if len(self.t) >= self.n: return False
+        self.t.append(now); return True
+
+
+async def watch_disconnect(request, r: reading.Reading, pause: float = 0.05) -> None:
+    """A page that is closed (or a Stop that closes the request) stops the reading it started: nobody is left to ask for the answer. The body of the request has been received by now, so the server's `receive` waits
+    for the one thing that can still come: the end of the connection. (It does not poll `request.is_disconnected()`: behind the middleware that sets the headers that call is cancelled before the server has looked at the
+    connection again, and a closed connection is never noticed; measured on a real server, see tests/test_upload_no_limits.py.) Ends when the reading ends or is stopped."""
+    try:
+        while not r.cancel.is_set():
+            message = await request.receive()
+            if message.get("type") == "http.disconnect": r.cancel.set(); return
+            await asyncio.sleep(pause)                                       # (anything else that arrives is not a reason to stop, and not a reason to spin)
+    except asyncio.CancelledError: pass
+
+
+def _upload_mb():
+    """The cap that was set on purpose with PTB_MAX_UPLOAD_MB, in megabytes (a whole number when it is one), or None: no fixed limit."""
+    mb = limits.explicit_mb()
+    return None if mb is None else (int(mb) if mb == int(mb) else mb)
+
+
+def create_app() -> FastAPI:
+    app = FastAPI(title="Pre-Toxic Behaviour (PTB)", version=APP_VERSION, docs_url=None, redoc_url=None, openapi_url=None, lifespan=_lifespan)
+    limiter = RateLimit(config.CHAT_PER_MINUTE); app.state.chat_limiter = limiter
+    app.add_middleware(SizeLimit)
+    app.add_middleware(CrossSite)
+    hosts = ["localhost", "127.0.0.1", "[::1]", "testserver"] + [h for h in (__import__("os").getenv("PTB_ALLOWED_HOSTS") or "").split(",") if h.strip()]
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
+    from . import access
+    access.code()                                                             # a code that is too short stops the start here, in plain words
+    app.add_middleware(access.Gate)                                           # outermost: with PTB_ACCESS_CODE set, anything from outside this computer needs the code first (access.py)
+    app.include_router(access.router)
+
+    @app.middleware("http")
+    async def headers(request: Request, call_next):
+        resp = await call_next(request)
+        if request.url.path.startswith("/api"): resp.headers["Cache-Control"] = "no-store"
+        else: resp.headers.setdefault("Cache-Control", "no-cache")           # the page files are checked again each time, so an update shows at once
+        resp.headers.setdefault("X-Content-Type-Options", "nosniff"); resp.headers.setdefault("Referrer-Policy", "no-referrer"); resp.headers.setdefault("X-Frame-Options", "DENY")
+        resp.headers.setdefault("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'")
+        return resp
+
+    @app.exception_handler(RequestValidationError)
+    async def _bad(request, exc): return err(422, "invalid_request", "That did not work. Check your choices and try again.")
+
+    @app.exception_handler(StarletteHTTPException)
+    async def _http(request, exc):
+        if exc.status_code == 404: return err(404, "not_found", "Not found.")
+        if exc.status_code == 405: return err(405, "method_not_allowed", "That is not allowed here.")
+        return err(exc.status_code, "error", "That could not be done.")
+
+    @app.exception_handler(Exception)
+    async def _boom(request, exc):
+        log.error("unhandled %s", type(exc).__name__)
+        return err(500, "internal", "Something went wrong. Nothing was saved.")
+
+    def resolve_engine(e: EngineIn):
+        """(engine dict with the model filled in, None) or (None, an error response). The same checks for an analysis and for the chat."""
+        eng = {"key": e.key, "model": e.model, "mode": estimate.normalise_mode(e.mode) if e.key != "rules" else None}
+        if e.key == "ollama":
+            models = callers.ollama_models()
+            if models is None: return None, err(400, "ollama_unavailable", callers.plain("ollama_unreachable") + " Start Ollama, or choose Word rules.")
+            if not eng["model"]: eng["model"] = callers.default_ollama_model(models)
+            if not eng["model"] or eng["model"] not in [m["id"] for m in models]: return None, err(400, "model_not_found", callers.plain("ollama_model_missing"))
+        elif e.key == "anthropic":
+            if e.consent_cloud is not True: return None, err(400, "consent_required", "To use Anthropic, tick the box that says your text is sent to Anthropic.")
+            if not secrets_mem.has_key(): return None, err(400, "no_key", "Add your Anthropic API key first.")
+            eng["model"] = eng["model"] or config.ANTHROPIC_DEFAULT_MODEL
+        elif e.key == "openai":
+            if e.consent_cloud is not True: return None, err(400, "consent_required", "To use OpenAI, tick the box that says your text is sent to OpenAI.")
+            if not secrets_mem.has_key("openai"): return None, err(400, "no_key", "Add your OpenAI API key first.")
+            eng["model"] = eng["model"] or config.OPENAI_DEFAULT_MODEL
+            if eng["model"] not in [m for m, _ in config.OPENAI_MODELS]: return None, err(400, "model_not_found", "That model is not on the list for OpenAI.")
+        elif e.key == "claude_cli":
+            if e.consent_cloud is not True: return None, err(400, "consent_required", "To use Claude, tick the box that says your text is sent to Anthropic through your Claude login.")
+            if not callers.claude_cli_available(): return None, err(400, "claude_cli_unavailable", callers.plain("claude_cli_missing"))
+            eng["model"] = eng["model"] or config.CLAUDE_CLI_DEFAULT_MODEL
+            if eng["model"] not in [m for m, _ in config.CLAUDE_CLI_MODELS]: return None, err(400, "model_not_found", "That model is not on the list for Claude.")
+        else: eng["model"] = None
+        if e.tracks_model and eng["key"] != "rules":                                                       # the person chose the model that reads the Tracks: one the engine offers for them
+            if not tracks_models.allowed(eng["key"], e.tracks_model, models if eng["key"] == "ollama" else None): return None, err(400, "model_not_found", "That model is not on the list for the Tracks.")
+            eng["tracks_model"] = e.tracks_model
+        return eng, None
+
+    # ---- Safety (FBSI): what the twenty detectors read, and the 55 alert definitions (reference data)
+    @app.get("/api/safety/reads")
+    def safety_reads():
+        return {"version": felixa_safety.VERSION, "detectors": felixa_safety.reads(), "ai": felixa_safety.ai_reads()}
+
+    @app.get("/api/safety/library")
+    def safety_library():
+        return felixa_safety.library()
+
+    # ---- options
+    @app.get("/api/options")
+    def options():
+        models = callers.ollama_models()
+        anth = [{"id": i, "label": l} for i, l in config.ANTHROPIC_MODELS]
+        cli = callers.claude_cli_available()
+        engines = [
+            {"key": "rules", "label": "Word rules (no AI)", "available": True, "models": [], "note": "Runs on this computer. No AI. It finds words that say it directly. It can miss hints."},
+            {"key": "claude_cli", "label": "Claude", "available": cli, "models": [{"id": i, "label": l} for i, l in config.CLAUDE_CLI_MODELS], "default_model": config.CLAUDE_CLI_DEFAULT_MODEL,
+             "cloud": True, "testing_only": True, "requires_consent": True, "consent_text": CONSENT_TEXT["claude_cli"], "chat_consent_text": CHAT_CONSENT_TEXT["claude_cli"],
+             "note": ("Uses the Claude command on this computer and your own Claude login. No key needed. Your chat text is sent to Anthropic." if cli else
+                      "The Claude command was not found on this computer.")},
+            {"key": "ollama", "label": "Felixa PTB engine", "available": models is not None, "models": models or [], "default_model": callers.default_ollama_model(models or []),
+             "note": "Runs on this computer. Free. It also reads hints, but it is slower. Your text stays on this computer." if models is not None else
+                     "Ollama was not found on this computer. Start Ollama to use a local AI."},
+            {"key": "anthropic", "label": "Anthropic API", "available": secrets_mem.has_key(), "hidden": False, "models": anth, "default_model": config.ANTHROPIC_DEFAULT_MODEL,
+             "cloud": True, "testing_only": False, "requires_consent": True, "consent_text": CONSENT_TEXT["anthropic"], "chat_consent_text": CHAT_CONSENT_TEXT["anthropic"],
+             "note": "Sends your text to Anthropic. Needs your own API key. It is not free."},
+            {"key": "openai", "label": "OpenAI API", "available": secrets_mem.has_key("openai"), "hidden": False, "models": [{"id": i, "label": l} for i, l in config.OPENAI_MODELS], "default_model": config.OPENAI_DEFAULT_MODEL,
+             "cloud": True, "testing_only": False, "requires_consent": True, "consent_text": CONSENT_TEXT["openai"], "chat_consent_text": CHAT_CONSENT_TEXT["openai"],
+             "note": "Sends your text to OpenAI. Needs your own API key. It is not free."},
+        ]
+        default = "claude_cli" if cli else "rules"
+        for e in engines:
+            e["default"] = e["key"] == default; e["modes"] = estimate.mode_options(e["key"], e.get("default_model"))
+            if e["key"] != "rules": e["tracks_model"] = callers.tracks_model(e["key"], e.get("default_model"), models or [])          # the model that reads the Tracks on this engine: the stronger one (the local engine: the strongest installed)
+            if e["key"] == "ollama": e["tracks_models"] = {m["id"]: callers.tracks_model("ollama", m["id"], models or []) for m in (models or [])}          # the same for each model the person may choose (a bigger model than the strongest qwen2.5 stays)
+            if e["key"] != "rules": e["tracks_options"] = tracks_models.options(e["key"], models or [])          # the models the person may pick for the Tracks, the suggested one first, with what was measured (tracks_models.py)
+        return {
+            "engines": engines, "default_engine": default,
+            "categories": categories.options(),
+            "tracks": tracks.options(),
+            "contexts": contexts.options(), "banter_levels": contexts.banter_options(),
+            "sensitivities": levels.options(), "sensitivity_step": {"title": levels.HEADING, "lead": levels.LEAD, "default": levels.DEFAULT_KEY},
+            "patterns": patterns.options(), "engine_modes": estimate.options_block(),
+            "timeframes": [{"key": "all", "label": "Whole chat"}, {"key": "last_days", "label": "Last number of days", "options": [7, 30, 90, 365]}, {"key": "range", "label": "Choose dates"}],
+            "volumes": [{"key": "all", "label": "All messages"}, {"key": "last", "label": "The latest messages", "min": 1, "max": config.MAX_MESSAGES, "options": list(config.VOLUME_PRESETS), "default": 100, "hint": VOLUME_HINT},
+                        {"key": "sample", "label": "An even spread of messages", "min": 1, "max": config.MAX_MESSAGES, "options": list(config.VOLUME_PRESETS), "default": 100, "hint": VOLUME_HINT}],
+            "limits": {"max_upload_mb": _upload_mb(), "max_messages": config.MAX_MESSAGES, "min_messages": 1, "max_ai_messages": config.MAX_AI_MESSAGES},          # max_upload_mb is null: there is no fixed size limit (the memory of this computer is the only one); a number only when PTB_MAX_UPLOAD_MB is set
+            "version": {"app": APP_VERSION, "engine": ptb_config.ENGINE_VERSION, "cues": ptb_config.CUE_VERSION, "risk": ptb_config.RISK_VERSION},
+            "ocr": ocr_routes.options_block(),
+            "transcribe": transcribe.status(),
+        }
+
+    @app.post("/api/estimate")
+    def estimate_run(body: EstimateIn):
+        """About how long the analysis would take for this chat, in plain words, for Screening and In-depth (the word rules have no choice), and what to do when the chat has more messages than the AI reads in one run
+        (`ai_limit`). It reads no message and keeps nothing."""
+        up = store.upload(body.upload_id)
+        if up is None: return err(404, "upload_not_found", "That file is gone. Please upload your chat again.")
+        scoped, _notes = pipeline.scope(up["messages"], body.timeframe.plain(), body.volume.model_dump())
+        model = body.engine.model if body.engine.key in ("claude_cli", "anthropic", "openai") else None
+        if body.engine.tracks_model and body.engine.key != "rules":                                   # a model that is not on the list for the tracks is not priced as another one
+            installed = callers.ollama_models() if body.engine.key == "ollama" else None
+            if (body.engine.key != "ollama" or installed is not None) and not tracks_models.allowed(body.engine.key, body.engine.tracks_model, installed): return err(400, "model_not_found", "That model is not on the list for the Tracks.")
+        return estimate.for_chat(len(scoped), body.engine.key, model, pipeline.substantive_estimate(scoped), len(body.tracks), body.engine.tracks_model if body.engine.key != "rules" else None, "empathy" in body.tracks)
+
+    @app.post("/api/route")
+    def route(body: RouteIn):
+        """Which categories a free-text question is closest to, by local keyword matching (no model, nothing stored)."""
+        return {"categories": categories.route_keywords(body.text)}
+
+    @app.put("/api/openai-key")
+    def put_openai_key(body: KeyIn):
+        secrets_mem.set_key(body.key, "openai"); return {"ok": True}
+
+    @app.delete("/api/openai-key")
+    def delete_openai_key():
+        secrets_mem.clear_key("openai"); return {"ok": True}
+
+    @app.put("/api/anthropic-key")
+    def put_key(body: KeyIn):
+        secrets_mem.set_key(body.key); return {"ok": True}
+
+    @app.delete("/api/anthropic-key")
+    def delete_key():
+        secrets_mem.clear_key(); return {"ok": True}
+
+    # ---- uploads
+    def register(filename: str, raw: bytes, pasted: bool = False, shown: str | None = None):
+        """Read an upload. What the file is comes from its content (`filetypes`), never from its name: a file that is not a chat gives 422 `no_text_in_file`, `not_a_text_file` or `unreadable`, with a plain
+        message and none of the file in it. The log gets the kind and the code, never a byte. `shown` is the name a person gave a pasted chat: it is only shown (it never reaches the reading, which keeps the name it always had)."""
+        try: parsed = parsing.parse(raw, filename, pasted=pasted)
+        except parsing.TooBig as e:
+            log.info("upload refused code=%s", e.code)
+            return err(413, "too_large", str(e))                            # more than the memory of this computer holds (limits.py), as sent or once unpacked
+        except MemoryError:
+            log.info("upload refused code=too_large memory")
+            return err(413, "too_large", fm.OUT_OF_MEMORY)
+        except parsing.Unreadable as e:
+            log.info("upload refused code=%s kind=%s", e.code, filetypes.sniff(raw, pasted))
+            return ocr_routes.refusal(e, raw, pasted)                       # 422 {code, message} and, for a picture or a PDF of pictures that this computer can read, offer: "ocr"
+        msgs = [{"n": i, "who": m["who"], "text": m["text"], "t": m["t"], **({"contact_only": True} if m.get("contact_only") else {}), **({"pasted": True} if m.get("pasted") else {}), **{k: m[k] for k in parsing.ID_KEYS if m.get(k)}} for i, m in enumerate(parsed.messages, 1)]
+        reading.check()                                                      # a Stop that came while the last lines were read: nothing is kept
+        shown = shown or filename
+        uid = store.add_upload(shown, parsed.format, msgs, parsed.ignored, parsed.repeated)
+        counts: dict[str, int] = {}
+        for m in msgs: counts[m["who"]] = counts.get(m["who"], 0) + 1
+        timed = [m["t"] for m in msgs if m["t"] is not None]
+        log.info("upload kind=%s format=%s messages=%d", parsed.kind, parsed.format, len(msgs))
+        return {"upload_id": uid, "filename": shown[:120], "format": parsed.format, "messages": len(msgs), "participants": [{"name": k, "messages": v} for k, v in counts.items()],
+                "ignored_lines": parsed.ignored, "contact_only": parsed.contact_only, "pasted_blocks": parsed.pasted_blocks, "repeated_messages": parsed.repeated, "first_at": parsing.iso(min(timed)) if timed else None, "last_at": parsing.iso(max(timed)) if timed else None, "has_times": bool(timed),
+                "preview": _preview(msgs), "warnings": parsed.warnings}
+
+    @contextlib.asynccontextmanager
+    async def watched(request: Request, rid):
+        """The reading of one request: it can be asked how far it is and stopped (GET and DELETE /api/reading/{id}), and it stops when the request is closed."""
+        r = reading.begin(rid) or reading.begin(None)
+        token = reading.bind(r); watcher = asyncio.create_task(watch_disconnect(request, r))
+        try: yield r
+        finally:
+            watcher.cancel(); reading.unbind(token); reading.end(r)
+            await asyncio.wait({watcher}, timeout=1)                         # (the watcher is gone before the request is)
+
+    def chosen_name(v) -> str | None:
+        """The name a person gave a pasted chat: one line of at most 80 characters with no control characters, or None. It is only shown (the File tile, "Your setup", the name of a saved file); nothing is read from it."""
+        if not isinstance(v, str): return None
+        n = " ".join(re.sub(r"[\x00-\x1f\x7f\u2028\u2029]+", " ", v).split())
+        return n[:80].strip() or None
+
+    @app.post("/api/upload")
+    async def upload(request: Request):
+        try:
+            form = await request.form(max_files=2, max_fields=6, max_part_size=limits.upload_cap() + limits.OVERHEAD)          # (a pasted text a little over the cap gets the answer below, not "could not read")
+        except Exception:
+            return err(422, "unreadable", "We could not read that. Send a file or paste your chat.")
+        try:
+            f = form.get("file"); text = form.get("text"); rid = form.get("read_id"); pasted = False; shown = None
+            if f is not None and hasattr(f, "read"): raw = await f.read(); name = (getattr(f, "filename", "") or "conversation").replace("\\", "/").split("/")[-1]
+            elif isinstance(text, str) and text.strip(): raw = text.encode("utf-8", "replace"); name = "pasted-text.txt"; shown = chosen_name(form.get("name")); pasted = True          # a pasted chat is read as always and shown under the name the person gave it (the name never changes the reading)
+            else: return err(422, "unreadable", "Nothing arrived. Choose a file or paste your chat.")
+        finally:
+            await form.close()                                                    # the copy the form reader kept goes now: the bytes are held once
+        box = not pasted and filetypes.is_container(raw)                       # an archive, a Word or Excel file or a PDF may be as big as a picture; a text file only as big as a chat file
+        if len(raw) > limits.upload_cap(box): return err(413, "too_large", too_big_text("/api/upload", box))
+        async with watched(request, rid if isinstance(rid, str) else None) as r:
+            try: res = await run_in_threadpool(register, name, raw, pasted, shown)        # reading a PDF, an archive or a big Word file can take a while: the server keeps answering meanwhile, and the page can ask how far it is
+            except reading.Cancelled: return err(409, "cancelled", fm.READING_STOPPED)
+            if isinstance(res, dict) and r.cancel.is_set():                        # the Stop (or the closed page) came in the moment the chat was being kept: it is not kept, and the answer is "stopped"
+                store.forget_upload(res["upload_id"]); return err(409, "cancelled", fm.READING_STOPPED)
+            return res
+
+    @app.get("/api/reading/{rid}")
+    def reading_state(rid: str):
+        """How far the reading of a file is (a chat file or a voice file), for the page to show while its request is open."""
+        r = reading.get(rid)
+        if r is None: return err(404, "reading_not_found", "That reading is not going on.")
+        return {"state": "running", "progress": dict(r.progress)}
+
+    @app.delete("/api/reading/{rid}")
+    def reading_stop(rid: str):
+        """Stop: the reading ends at its next step, and nothing is kept."""
+        reading.stop(rid); return {"ok": True}
+
+    @app.post("/api/transcribe")
+    async def transcribe_voice(request: Request):
+        """A voice file in, its text out, on this computer (transcribe.py). The sound is never written to disk. There is no limit on its size or its length: the page shows how far it is and can stop it."""
+        st = transcribe.status()
+        if not st["available"]: return err(503, "transcribe_unavailable", st["reason"])
+        try:
+            form = await request.form(max_files=1, max_fields=4, max_part_size=4096)
+        except Exception:
+            return err(422, "unreadable", "We could not read that. Choose a voice file.")
+        try:
+            f = form.get("file"); rid = form.get("read_id")
+            if f is None or not hasattr(f, "read"): return err(422, "unreadable", "Nothing arrived. Choose a voice file.")
+            raw = await f.read()
+        finally:
+            await form.close()
+        if len(raw) > limits.media_budget(): return err(413, "too_large", fm.TOO_BIG_MEMORY)
+        async with watched(request, rid if isinstance(rid, str) else None):
+            try: return await run_in_threadpool(transcribe.transcribe, raw)
+            except reading.Cancelled: return err(409, "cancelled", fm.READING_STOPPED)
+            except transcribe.Unavailable as e: return err(503, "transcribe_unavailable", str(e))
+            except MemoryError: return err(413, "too_large", fm.OUT_OF_MEMORY)
+            except ValueError: return err(422, "not_sound", "That is not a voice file Felixa can read. Try mp3, m4a, wav or ogg.")
+
+    @app.post("/api/demo")
+    def demo(chat: str = ""):
+        if chat == "sentinel": return register("sentinel-cyber-group-demo-chat.csv", SAMPLE_SENTINEL.read_bytes())
+        if chat == "hate": return register("hateful-guild-demo-chat.txt", SAMPLE_HATE.read_bytes(), shown="Violence and hate demo")
+        if chat == "gaming": return register("gaming-guild-demo-chat.txt", SAMPLE_GAMING.read_bytes(), shown="Gaming chat demo (toxic)")
+        if chat == "black_flags": return register("black-flags-demo.txt", SAMPLE_BLACK_FLAGS.read_bytes(), shown="Black flags demo")          # read like any text file; shown under its own name
+        return register("sample-workplace-chat.txt", SAMPLE.read_bytes())
+
+    @app.delete("/api/uploads/{upload_id}")
+    def forget(upload_id: str):
+        store.forget_upload(upload_id); return {"ok": True}
+
+    # ---- analysis
+    @app.post("/api/analyse")
+    def analyse(body: AnalyseIn):
+        up = store.upload(body.upload_id)
+        if up is None: return err(404, "upload_not_found", "That file is gone. Please upload your chat again.")
+        ctx_key = contexts.canonical(body.context.key)                                            # the old key "government" is public_institutions
+        areas = contexts.area_labels(ctx_key, body.context.areas)
+        if areas is None: return err(422, "invalid_request", "One of the areas you picked does not fit that context.")
+        eng, bad = resolve_engine(body.engine)
+        if bad is not None: return bad
+        if body.focus is not None and body.focus.none and not body.tracks: return err(422, "nothing_to_read", "No category and no track were picked, so there is nothing to read. Pick at least one.")
+        req = {"timeframe": body.timeframe.plain(), "volume": body.volume.model_dump(), "sensitivity": body.sensitivity, "engine": eng, "context": {"key": ctx_key, "areas": areas, "banter": contexts.banter_of(ctx_key, body.context.banter)},
+               "focus": body.focus.model_dump() if body.focus else None, "ignored_lines": up.get("ignored", 0), "repeated_messages": up.get("repeated", 0), "tracks": list(body.tracks),
+               "tracks_min": body.tracks_min.model_dump(exclude_none=True) if body.tracks_min else None}
+        jid = store.new_job(body.upload_id)
+        for k in [k for k in _requests if store.job(k) is None]: del _requests[k]
+        _requests[jid] = {k: req[k] for k in ("timeframe", "volume", "sensitivity", "context", "focus", "ignored_lines", "repeated_messages")}
+        caller = callers.make_caller(eng["key"])                                                  # made now, not when the run gets its turn: Stop reaches it from the first moment (None for the word rules)
+        if hasattr(caller, "cancel"): _cancellers[jid] = caller.cancel
+        if body.engine.incognito and caller is not None:                                          # built from the messages the run will read: the labels P1, P2 of the prompts come from their order, so the names must get the same labels
+            caller.incognito = incognito.build(pipeline.scope(up["messages"], req["timeframe"], req["volume"])[0])
+        if body.teach_keep and caller is not None and req["tracks"] and eng["key"] != "rules" and RS.enabled(): caller.teach = {}              # the slot is filled by pipeline.run and moved beside the job when it is done (_work)
+        if eng["key"] != "rules":                                                                 # about how many seconds the run will take (the page shows it before the AI has timed any call)
+            scoped = pipeline.scope(up["messages"], req["timeframe"], req["volume"])[0]
+            store.set_estimate(jid, int(round(estimate.seconds(len(scoped), eng["key"], eng["model"], eng["mode"], pipeline.substantive_estimate(scoped), len(req["tracks"]), categories=not (req["focus"] or {}).get("none"), tracks_model=eng.get("tracks_model"), empathy="empathy" in req["tracks"]))))
+        threading.Thread(target=_work, args=(jid, up["messages"], req, caller), daemon=True, name="ptb-job").start()
+        return {"job_id": jid}
+
+    @app.get("/api/jobs/{job_id}")
+    def job(job_id: str):
+        j = store.job(job_id)
+        if j is None: return err(404, "job_not_found", "That result is gone. Please run the analysis again.")
+        out = {"state": j["state"], "progress": j["progress"]}
+        if j["estimate"] is not None: out["estimate_seconds"] = j["estimate"]
+        if j["state"] == "error": out["error"] = j["error"]
+        if j["state"] == "done": out["result"] = j["result"]
+        elif j["partial"] is not None: out["result_partial"] = j["partial"]            # the first look (stage "rules") while the AI is still reading; also kept when the run ended with an error
+        return out
+
+    @app.post("/api/jobs/{job_id}/tracks")
+    async def job_tracks(job_id: str, body: ExtraTracksIn):
+        """The tracks (and what the Escalation and Empathy pages need: the finds of FELIXA Core and the time of each message) for a run that is done and had not been asked for them, read with the WORD RULES from the same upload with the same
+        time frame, volume and context. Nothing is sent to a model, nothing is kept, and the run's own results are not changed: the page adds what comes back to the ones it has."""
+        j = store.job(job_id); r = _requests.get(job_id)
+        if j is None or r is None: return err(404, "job_not_found", "That result is gone. Please run the analysis again.")
+        if j["state"] != "done": return err(409, "result_not_ready", "There is no result to read yet. Try again in a moment.")
+        up = store.job_upload(job_id)
+        if up is None: return err(404, "upload_not_found", "That file is gone. Please upload your chat again.")
+        wanted = [k for k in tracks_mod.KEYS if k in set(body.tracks)]
+        if not wanted: return err(422, "nothing_to_read", "No track was named.")
+        req = {**r, "engine": {"key": "rules", "model": None, "mode": None}, "tracks": wanted, "tracks_min": None}
+
+        def work():
+            with _slots:
+                req["focus_plan"] = _focus_plan(req, None, up["messages"])
+                return pipeline.run(up["messages"], req, None)
+        try: res = await run_in_threadpool(work)
+        except pipeline.AnalysisError as e: return err(422, e.code, e.message)
+        except Exception as e:
+            log.error("reading tracks failed: %s", type(e).__name__)
+            return err(500, "internal", "Something went wrong while reading your chat. Nothing was saved.")
+        return {k: res.get(k) for k in ("tracks", "escalation", "talk_flow", "times", "tracks_note", "tracks_read") if res.get(k) is not None}
+
+    # ---- Safety, read by a local model on demand (coercion). Only the machine's own Ollama; the person starts it, sees the time and can stop it.
+    @app.get("/api/safety/ai")
+    def safety_ai_options():
+        models = callers.ollama_models() or []
+        return {"models": [{"id": m["id"], "label": m["label"], "seconds_per_message": safety_ai.seconds_per_message(m["id"]), "advice": safety_ai.advice(m["id"])} for m in models if not m["id"].startswith(("nomic", "mxbai", "bge"))],
+                "default": next((m["id"] for m in models if m["id"].startswith("qwen2.5:14b")), (models[0]["id"] if models else None)),
+                "claude": {"available": callers.claude_cli_available(), "models": [{"id": i, "label": l} for i, l in config.CLAUDE_CLI_MODELS], "default": config.CLAUDE_CLI_DEFAULT_MODEL, "consent_text": CONSENT_TEXT["claude_cli"], "seconds_per_message": CLAUDE_SECONDS}}
+
+    @app.post("/api/jobs/{job_id}/safety/read")
+    async def safety_read_start(job_id: str, body: SafetyReadIn):
+        j = store.job(job_id); r = _requests.get(job_id)
+        if j is None or r is None: return err(404, "job_not_found", "That result is gone. Please run the analysis again.")
+        if j["state"] != "done": return err(409, "result_not_ready", "There is no result to read yet. Try again in a moment.")
+        up = store.job_upload(job_id)
+        if up is None: return err(404, "upload_not_found", "That file is gone. Please upload your chat again.")
+        cloud = body.engine == "claude_cli"
+        if cloud:
+            if not callers.claude_cli_available(): return err(400, "claude_cli_unavailable", callers.plain("claude_cli_missing"))
+            if body.consent is not True: return err(400, "consent_required", "Tick the box to say the text may go to Anthropic first.")
+            if body.model not in [i for i, _ in config.CLAUDE_CLI_MODELS]: return err(422, "model_not_installed", "That Claude model is not offered.")
+        else:
+            models = callers.ollama_models()
+            if not models: return err(503, "ollama_unavailable", "The local Ollama is not running, so the AI reading cannot start.")
+            if body.model not in [m["id"] for m in models]: return err(422, "model_not_installed", "That model is not installed in Ollama.")
+        cur = _safety_reads.get(job_id)
+        if cur and cur["state"] == "running": return err(409, "already_reading", "The AI is already reading this chat.")
+        state = {"state": "running", "model": body.model, "done": 0, "total": 0, "started": time.monotonic(), "result": None, "error": None, "caller": None}
+        _safety_reads[job_id] = state
+        for k in [k for k in _safety_reads if store.job(k) is None]: del _safety_reads[k]
+        req = {**r, "engine": {"key": "rules", "model": None, "mode": None}, "tracks": [], "tracks_min": None}
+
+        def go():
+            try:
+                with _slots:
+                    req["focus_plan"] = _focus_plan(req, None, up["messages"])
+                    prepared = pipeline.start(up["messages"], req, lambda *a: None)["prepared"]
+                caller = callers.make_caller("claude_cli") if cloud else callers.OllamaCaller(num_ctx=8192, num_predict=900); state["caller"] = caller
+                def tick(done, total): state["done"], state["total"] = done, total
+                res = asyncio.run(safety_ai.read(prepared, caller, body.model, tick, body.passes))
+                if state["state"] == "running": state["state"] = "done"
+                state["result"] = res
+            except callers.LlmError as e:
+                if state["state"] == "running": state["state"] = "error"; state["error"] = e.code
+            except Exception as e:
+                log.error("safety reading failed: %s", type(e).__name__)
+                if state["state"] == "running": state["state"] = "error"; state["error"] = "internal"
+            finally: state["caller"] = None
+        threading.Thread(target=go, daemon=True).start()
+        n = int(((j.get("result") or {}).get("safety") or {}).get("summary", {}).get("read") or 0)
+        return {"state": "running", "model": body.model, "passes": body.passes, "estimate_seconds": int(round(n * (CLAUDE_SECONDS if cloud else safety_ai.seconds_per_message(body.model)) * len(body.passes) * (1.1 if "hate" in body.passes else 1)))}
+
+    # ---- Predictive analytics: the AI adds reasons to a forecast (the numbers are made in the page by a fixed model). Same engines and the same tick as the High Risk reading.
+    @app.post("/api/jobs/{job_id}/predict/reasons")
+    async def predict_reasons(job_id: str, body: PredictReasonsIn):
+        j = store.job(job_id); r = _requests.get(job_id)
+        if j is None or r is None: return err(404, "job_not_found", "That result is gone. Please run the analysis again.")
+        if j["state"] != "done": return err(409, "result_not_ready", "There is no result to read yet. Try again in a moment.")
+        up = store.job_upload(job_id)
+        if up is None: return err(404, "upload_not_found", "That file is gone. Please upload your chat again.")
+        cloud = body.engine == "claude_cli"
+        if cloud:
+            if not callers.claude_cli_available(): return err(400, "claude_cli_unavailable", callers.plain("claude_cli_missing"))
+            if body.consent is not True: return err(400, "consent_required", "Tick the box to say the text may go to Anthropic first.")
+            if body.model not in [i for i, _ in config.CLAUDE_CLI_MODELS]: return err(422, "model_not_installed", "That Claude model is not offered.")
+        else:
+            models = callers.ollama_models()
+            if not models: return err(503, "ollama_unavailable", "The local Ollama is not running, so the AI cannot read.")
+            if body.model not in [m["id"] for m in models]: return err(422, "model_not_installed", "That model is not installed in Ollama.")
+        forecast = {k: v for k, v in body.forecast.items() if k in predict_ai.CARDS and isinstance(v, dict) and isinstance(v.get("label"), str)}
+        req = {**r, "engine": {"key": "rules", "model": None, "mode": None}, "tracks": [], "tracks_min": None}
+
+        def prep():
+            with _slots:
+                req["focus_plan"] = _focus_plan(req, None, up["messages"])
+                return pipeline.start(up["messages"], req, lambda *a: None)["prepared"]
+        try:
+            prepared = await run_in_threadpool(prep)
+            caller = callers.make_caller("claude_cli") if cloud else callers.OllamaCaller(num_ctx=8192, num_predict=900)
+            found = await predict_ai.reasons(prepared, caller, body.model, forecast)
+        except callers.LlmError as e: return err(502, e.code, callers.plain(e.code))
+        except Exception as e:
+            log.error("prediction reasons failed: %s", type(e).__name__)
+            return err(500, "internal", "Something went wrong while reading your chat. Nothing was saved.")
+        return {"reasons": found, "engine": body.engine, "model": body.model}
+
+    @app.get("/api/jobs/{job_id}/safety/read")
+    def safety_read_status(job_id: str):
+        s = _safety_reads.get(job_id)
+        if s is None: return err(404, "not_started", "No AI reading was started for this result.")
+        out = {"state": s["state"], "model": s["model"], "done": s["done"], "total": s["total"], "seconds": int(time.monotonic() - s["started"]), "error": s["error"]}
+        if s["state"] in ("done", "stopped") and s["result"] is not None: out["result"] = s["result"]
+        return out
+
+    @app.delete("/api/jobs/{job_id}/safety/read")
+    def safety_read_stop(job_id: str):
+        s = _safety_reads.get(job_id)
+        if s is not None and s["state"] == "running":
+            c = s.get("caller")
+            try:
+                if c is not None: c.cancel()
+            except Exception as e: log.error("stop failed: %s", type(e).__name__)
+            s["state"] = "stopped"
+        return {"ok": True}
+
+    @app.delete("/api/jobs/{job_id}")
+    def forget_job(job_id: str):
+        fn = _cancellers.pop(job_id, None)
+        try:
+            if fn: fn()                                            # Stop: nothing new goes to a model from now on, and no `claude` is left running (callers.py, `cancel`)
+        except Exception as e: log.error("stop failed: %s", type(e).__name__)        # the type only; the run still ends at its next step, because its record is gone
+        finally: store.forget_job(job_id)                          # the record goes in any case
+        return {"ok": True}
+
+    # ---- chat
+    def available_engines() -> list[str]:
+        out = ["rules"]
+        if callers.claude_cli_available(): out.append("claude_cli")
+        if callers.ollama_models(): out.append("ollama")
+        if secrets_mem.has_key(): out.append("anthropic")
+        if secrets_mem.has_key("openai"): out.append("openai")
+        return out
+
+    def chat_reply(reply, suggestions, stage, *, settings=None, used=None, limited=False, note=None, consent=None):
+        return {"reply": reply.strip(), "suggestions": (suggestions or [])[:chat.MAX_SUGGESTIONS], "settings": settings, "used": used or {"engine": "rules", "model": None},
+                "limited": limited, "note": note, "consent_needed": consent, "stage": stage}
+
+    def pick_chat_engine(e: Optional[EngineIn]):
+        """(engine dict | None, consent_needed | None, error response | None, why). The engine of the Engine step first, else the default AI: Claude (testing only), else Ollama; none = None (ready-made answers).
+        A cloud engine without the tick is not an error here: the reply asks for the tick (consent_needed) and the page asks once."""
+        if e is not None and e.key != "rules":
+            if e.key == "anthropic" and not secrets_mem.has_key(): return None, None, err(400, "no_key", "Add your Anthropic API key first."), None
+            if e.key == "openai" and not secrets_mem.has_key("openai"): return None, None, err(400, "no_key", "Add your OpenAI API key first."), None
+            if e.key in ("claude_cli", "anthropic", "openai") and e.consent_cloud is not True:
+                if e.key == "claude_cli" and not callers.claude_cli_available(): return None, None, None, callers.plain("claude_cli_missing")
+                return None, _consent(e.key, e.model), None, None
+            eng, bad = resolve_engine(e)
+            if bad is None: return eng, None, None, None
+            body = json.loads(bad.body)
+            if body["code"] not in ("ollama_unavailable", "claude_cli_unavailable", "model_not_found"): return None, None, bad, None
+            return None, None, None, body["message"]
+        if callers.claude_cli_available(): return None, _consent("claude_cli", None), None, None
+        models = callers.ollama_models()
+        if models:
+            m = callers.default_ollama_model(models)
+            if m: return {"key": "ollama", "model": m}, None, None, None
+        return None, None, None, None
+
+    def _consent(key: str, model):
+        model = model or (config.CLAUDE_CLI_DEFAULT_MODEL if key == "claude_cli" else (config.OPENAI_DEFAULT_MODEL if key == "openai" else config.ANTHROPIC_DEFAULT_MODEL))
+        models = callers.ollama_models(); alt = callers.default_ollama_model(models) if models else None
+        text = CHAT_CONSENT_TEXT.get(key) or CHAT_CONSENT_TEXT["anthropic"]                       # what the chat prompt holds (chat.build_prompt); the page shows this same text (options -> chat_consent_text)
+        return {"engine": key, "model": model, "text": text, "alternative": {"engine": "ollama", "model": alt} if alt else None}
+
+    @app.post("/api/chat")
+    async def chat_endpoint(body: ChatIn):
+        if not limiter.hit(): return err(429, "rate_limited", "That is a lot of messages at once. Please wait a moment and try again.")
+        up = store.upload(body.upload_id) if body.upload_id else None
+        if body.upload_id and up is None: return err(404, "upload_not_found", "That file is gone. Please upload your chat again.")
+        result = None
+        if body.job_id:
+            j = store.job(body.job_id)
+            if j is None: return err(404, "job_not_found", "That result is gone. Please run the analysis again.")
+            result = j["result"] if j["state"] == "done" else j["partial"]
+        stage = "results" if result is not None else ("setup" if up is not None else "start")
+        msg = body.message.strip(); avail = available_engines()
+        if chat.needs_handoff(msg): return chat_reply(chat.HANDOFF_REPLY, [], stage)
+        judged = chat.wants_judgement(msg)
+        if stage == "start" or judged:                                       # nothing to talk about yet, or a question about a person: fixed wording on purpose
+            reply, sugg, sett = chat.template_reply(msg, result, up, judged, avail, pattern_id=body.pattern_id)
+            return chat_reply(reply, sugg, stage, settings=chat.clean_settings(sett, up, avail))
+        eng, consent, bad, why = (None, None, None, None) if not body.ai else pick_chat_engine(body.engine)
+        if bad is not None: return bad
+        history = chat.clean_history([t.model_dump() for t in body.history])
+        reply = sugg = sett = None; used = {"engine": "rules", "model": None}
+        if consent is not None:
+            return chat_reply("To use the AI, I need your OK to send text to Anthropic. Please tick the box below.", [], stage, consent=consent)
+        if eng is not None:
+            system, user, _n = chat.build_prompt(msg, history, result, up, avail, pattern_id=body.pattern_id)
+            caller = callers.make_caller(eng["key"], chat=True)
+            if getattr(body.engine, "incognito", None) and caller is not None and up and up.get("messages"): caller.incognito = incognito.build(up["messages"])
+            try:
+                text, _meta = await asyncio.wait_for(caller(system, user, eng["model"] or "", chat.REPLY_SCHEMA), 100.0)
+                parsed = chat.parse_model_reply(text)
+                if parsed: reply, sugg, raw = parsed; sett = chat.clean_settings(raw, up, avail); used = {"engine": eng["key"], "model": eng["model"]}
+                else: why = "The AI gave an answer I could not use."
+            except callers.LlmError as e: why = callers.plain(e.code)
+            except (asyncio.TimeoutError, Exception) as e:
+                if isinstance(e, asyncio.CancelledError): raise
+                why = "The AI could not be used just now."
+                if hasattr(caller, "cancel"): caller.cancel()
+        if reply is not None: return chat_reply(reply, sugg, stage, settings=sett, used=used)
+        reply, sugg, sett = chat.template_reply(msg, result, up, False, avail, pattern_id=body.pattern_id)
+        note = (why + " I am using ready-made answers." if why else chat.NO_AI_NOTE) if body.ai else "Ready-made answers are on."
+        return chat_reply(reply, sugg, stage, settings=chat.clean_settings(sett, up, avail), limited=True, note=note)
+
+    from . import review_routes
+    app.include_router(review_routes.router)                                  # Review and teaching: its own module and routes (README, "Review and teaching"); before the static mount
+    from . import teach_routes
+    app.include_router(teach_routes.router)                                   # Teaching files from the Tracks: its own module and routes (README, "Teaching files from the Tracks")
+    app.include_router(teach_routes.empathy_router)                           # ... and the Empathy check of the same export (README, "Teaching files from the Tracks", the Empathy part)
+    app.include_router(ocr_routes.make_router(register))                      # Pictures and OCR: its own module and routes (README, "Pictures and OCR"); a chat read from pictures goes through `register`; before the static mount
+    from . import drive
+    app.include_router(drive.make_router(store))                              # Google Drive for the Workplace (drive.py): local use only
+
+    if (WEB_DIR / "assets" / "favicon.png").is_file():
+        @app.get("/favicon.ico", include_in_schema=False)
+        def favicon(): return FileResponse(str(WEB_DIR / "assets" / "favicon.png"), media_type="image/png")
+    if WEB_DIR.is_dir(): app.mount("/", PageFiles(directory=str(WEB_DIR), html=True), name="web")
+    else:
+        @app.get("/")
+        def placeholder(): return JSONResponse({"app": "Pre-Toxic Behaviour (PTB)", "note": "The front end folder web/ was not found."})
+    return app
+
+
+# ---- the first messages of an upload, as the Upload step shows them -----------------------------------------------------------------------------------------------------------------------
+
+def _preview_reach() -> int:
+    """How many messages after the shown ones the upload preview reads. handoff_extra joins one speaker's pieces of a threat when they are at most JOIN_NEAR places apart, whatever the other person wrote in between
+    (so a reply between the pieces does not hide the threat), and a window has up to JOIN_MAX_MESSAGES pieces: the last piece of a window that starts at the last shown message can be (JOIN_MAX_MESSAGES - 1) * JOIN_NEAR
+    places after it. pipeline.SCREEN_REACH is the number the cut of the volume and of the time frame reads on each side for the same reason, so the preview reads at least that many. (Reading only JOIN_MAX_MESSAGES
+    messages, as before, showed a lead-in such as "I am going to" that the whole analysis withholds when 3 or more replies came between it and the rest.)"""
+    near, most = int(getattr(handoff_extra, "JOIN_NEAR", 6)), int(getattr(handoff_extra, "JOIN_MAX_MESSAGES", 3))
+    return max(1, near * (most - 1), int(getattr(pipeline, "SCREEN_REACH", 0)))
+
+
+def _held_back(msgs, upto: int) -> set[int]:
+    """Which of the first `upto` messages (0-based) the hand-off screens hold back, by the rules of the analysis: pipeline.start leaves out a link, email or phone number that follows the same speaker's message (it is part
+    of that turn), and pipeline.prepare screens each message (the engine's screen and the app's extra screen) and one speaker's next 2 or 3 messages joined, also across a reply (up to JOIN_NEAR places apart), so a threat
+    typed in pieces holds back every piece, also when the last piece comes after the shown ones: the messages after them are screened too (see `_preview_reach`). A message left out of the turns is screened alone. If
+    the screen cannot run, every message is held back."""
+    shown = min(upto, len(msgs)); reach = _preview_reach()
+    try:
+        turns: list[tuple[int, dict]] = []; after = 0
+        for k, m in enumerate(msgs):
+            if k >= shown and after >= reach: break
+            if m.get("contact_only") and turns and turns[-1][1]["who"] == m["who"]: continue
+            turns.append((k, m)); after += k >= shown
+        held = {k for (k, _m), p in zip(turns, pipeline.prepare([m for _k, m in turns])) if p["hand"] and k < shown}
+        kept = {k for k, _m in turns}
+        return held | {k for k in range(shown) if k not in kept and pipeline.is_handoff(msgs[k]["text"])}
+    except Exception as e:                                          # the type only: an exception message could hold text
+        log.error("upload screen failed: %s", type(e).__name__)
+        return set(range(shown))
+
+
+def _preview(msgs) -> list[dict]:
+    """The first PREVIEW_N messages, each cut to EVIDENCE_CHARS characters, as many as before. A message the hand-off screens hold back (a threat, self-harm) shows the same placeholder as everywhere else
+    ('[message withheld]'); the wording is not shown here either. Who and when stay."""
+    shown = msgs[:config.PREVIEW_N]; held = _held_back(msgs, len(shown))
+    return [{"n": m["n"], "who": m["who"], "text": pipeline.WITHHELD if k in held else m["text"][:config.EVIDENCE_CHARS], "at": parsing.iso(m["t"])} for k, m in enumerate(shown)]
+
+
+# ---- the typed question, as a model may see it -------------------------------------------------------------------------------------------------------------------------------------
+# The answer to the model is only category ids, so nothing needs to be turned back. Contact details are hidden first (mask.py; the caller hides them once more), then every name of the chat's people in the question
+# becomes P1, P2 ... (the same labels the Ask Felixa chat uses, chat_names.py), in any case and with or without accents ("marla", "MARLA", "Zoe" for "Zoë"; "Marla's" too). A name part that two people share
+# ("John" for John Smith and John Doe), and the people past the 30 who wrote most, become "someone". A different spelling or a nickname is not found: that is the limit (README, "Privacy").
+
+_STROKED = str.maketrans("łŁøØđĐ", "lLoOdD")                 # letters with a stroke have no accent to strip: they are compared as the plain letter
+_PLACEHOLDER = r"\[(?:email|phone|link|address|handle)\]"                                    # what mask.py leaves: never turned into a name
+_HIDDEN_MARKS = re.compile(r"[\u00ad\u200b\u200e\u200f\u202a-\u202e\u2060\ufeff]")           # marks that show nothing (a soft hyphen or a zero-width space inside a pasted name): a name is found without them
+_NOT_NAMES = frozenset("you me him her them unknown system admin bot user group everyone someone nobody felixa yes none the and not all".split())       # words that are not names (as chat_names.py)
+MORE_PEOPLE = 200                                           # people past the first 30 that are looked for in a question (the most active first)
+
+
+def _plain(text: str) -> str:
+    """The text letter for letter without accents (é is e, ł is l), so it is exactly as long as before: a name is found whether or not the person typed its accents."""
+    out = []
+    for c in text:
+        d = unicodedata.normalize("NFD", c)
+        out.append(d[0] if len(d) > 1 and unicodedata.combining(d[1]) else c)
+    return "".join(out).translate(_STROKED)
+
+
+def _key(name: str) -> str:
+    return " ".join(_plain(unicodedata.normalize("NFC", _HIDDEN_MARKS.sub("", name))).lower().split())
+
+
+def _name_parts(name: str) -> list[str]:
+    """The words of a name that can stand for the person: three letters or more, also the pieces of "Anne-Marie", "D'Angelo" and "anna_k", and "Dad" for "Dad2". A tag in square brackets such as "[Work] Ben" is not a part of the name."""
+    words = re.findall(r"[^\W\d_][\w'’-]*", re.sub(r"\[[^\]]*\]", " ", name))
+    return [t for t in dict.fromkeys([*words, *(re.sub(r"\d+$", "", p) for w in words for p in (w, *re.split(r"[_'’-]+", w)))]) if len(t) >= 3 and t.lower() not in _NOT_NAMES]
+
+
+def _names(messages) -> tuple[dict[str, str], dict[str, str]]:
+    """(long, short): {name or part of a name (plain, lower case): what the model sees instead} for the people of the chat, and the same for a name of one or two letters ("Jo", "Al"), kept exactly as it is written
+    (capital letters count): such a name is found only as a whole word, as in Ask Felixa (chat_names.label_map(short=True)), so that "al" in a Spanish question or "bo" in a Polish one is not taken for a person.
+    The labels are the Ask Felixa ones for the 30 who wrote most; "someone" for the people after them, and for a part of a name that two people have."""
+    first = chat_names.speakers({"messages": messages}, None); firstset = set(first)
+    count = Counter(m["who"].strip() for m in messages if isinstance(m.get("who"), str) and m["who"].strip())
+    rest = [n for n, _k in count.most_common(len(first) + MORE_PEOPLE) if n not in firstset]
+    to, _back = chat_names.label_map(first, short=True, rest=rest)
+    table: dict[str, str] = {}; shorts: dict[str, str] = {}
+    for n, lab in to.items():
+        plain_name = _plain(unicodedata.normalize("NFC", _HIDDEN_MARKS.sub("", n))).strip()
+        if len(plain_name) < 3:
+            if plain_name: shorts[plain_name] = lab
+        elif _key(n): table[_key(n)] = lab
+    parts = {n: {_key(t) for t in _name_parts(n)} for n in [*first, *rest]}
+    shared = Counter(p for ps in parts.values() for p in ps)
+    for n in first:
+        for p in parts[n]: table.setdefault(p, to[n] if n in to and shared[p] == 1 else "someone")
+    for n in rest:
+        if len(n) >= 3 and n.lower() not in _NOT_NAMES and not n.isdigit(): table.setdefault(_key(n), "someone")
+        for p in parts[n]: table.setdefault(p, "someone")
+    return {k: v for k, v in table.items() if k and len(k) <= 120}, shorts                  # a name of more than 120 characters (an id in a table column) is not typed in a question
+
+
+def _name_table(messages) -> dict[str, str]:
+    """The names of three letters or more: {name or part of a name (plain, lower case): what the model sees instead}. (The names of one or two letters are in `_names`.)"""
+    return _names(messages)[0]
+
+
+def _odd_short_names(messages) -> dict[str, str]:
+    """{name: label} for a speaker whose name has one or two letters and is also an ordinary English word, written with a capital ("A", "Hi", "Ok"): chat_names leaves such a name alone (it would hit every "a"), and
+    so does the main pass of `_question_for_model`. "I" and the words that are never names ("Me", "You") are not in it. The label is the one Ask Felixa gives the person."""
+    first = chat_names.speakers({"messages": messages}, None); to, _back = chat_names.label_map(first, short=True)
+    return {n: f"P{i}" for i, n in enumerate(first, 1) if 0 < len(n) < 3 and n not in to and n.isalpha() and n[:1].isupper() and n != "I" and n.lower() not in _NOT_NAMES}
+
+
+def _relabel_odd(text: str, odd: dict[str, str]) -> str:
+    """The text with such a name replaced by its label, as written (capital letters count), only in the middle of a sentence (after a lower case letter, a digit or a comma and a space: "Does A pressure B?"), as a whole word,
+    and not inside a hyphenated word or a contraction. At the start of a sentence "A" is the word "A" ("A lot of pressure?") and stays: that is the limit."""
+    rx = re.compile(r"(?<=[a-z0-9,] )(?<!\w[-'\u2019] )(?:" + "|".join(re.escape(n) for n in sorted(odd, key=len, reverse=True)) + r")(?!\w)(?!-\w)(?!['\u2019](?!s\b)\w)")
+    return rx.sub(lambda m: odd[m.group(0)], text)
+
+
+def _question_for_model(text: str, messages) -> str:
+    """The typed question with contact details hidden and the chat's people as P1, P2 ... (see above). Never raises more than a model call may: a failure here stops the optional call, and nothing is sent."""
+    s = unicodedata.normalize("NFC", mask.mask_text(_HIDDEN_MARKS.sub("", text or "")))
+    table, shorts = _names(messages or []); odd = _odd_short_names(messages or [])
+    if not table and not shorts and not odd: return s
+    if not table and not shorts: return _relabel_odd(s, odd)
+    pieces = [rf"(?i:(?P<ph>{_PLACEHOLDER}))"]
+    if table: pieces.append(r"(?<!\w)(?i:(?P<long>" + "|".join(re.escape(k).replace(r"\ ", r"\s+") for k in sorted(table, key=len, reverse=True)) + r"))(?!\w)")
+    if shorts: pieces.append(r"(?<!\w)(?<!\w[-'\u2019])(?P<short>" + "|".join(re.escape(k) for k in sorted(shorts, key=len, reverse=True)) + r")(?!\w)(?!-\w)(?!['\u2019](?!s\b)\w)")      # a name of one or two letters: on its own, as written ("Al-Qaeda" and "Jo'burg" are not Al and Jo)
+    rx = re.compile("|".join(pieces))
+    out = []; last = 0
+    for m in rx.finditer(_plain(s)):
+        if m.group("ph"): continue
+        g = m.groupdict(); out.append(s[last:m.start()]); out.append(shorts[g["short"]] if g.get("short") is not None else table.get(_key(g["long"]), "someone")); last = m.end()
+    out.append(s[last:])
+    return _relabel_odd("".join(out), odd) if odd else "".join(out)
+
+
+def _focus_plan(req: dict, caller, messages=()) -> dict:
+    """The questions to answer. A free-text question is routed by local keywords; when a model engine was chosen it may refine that (it sees only the question, with the people as P1, P2 and contact details hidden,
+    and the category list), and a failure changes nothing. A question with words about danger or self-harm is never sent."""
+    focus = req.get("focus"); free = ((focus or {}).get("free_text") or "").strip(); routed = None
+    if free:
+        routed = categories.route_keywords(free)
+        if caller is not None and not chat.blocks_ai(free):
+            try:
+                system, user = categories.route_prompt(_question_for_model(free, messages))
+                text, _ = asyncio.run(asyncio.wait_for(caller(system, user, req["engine"].get("model") or "", categories.ROUTE_SCHEMA), 60.0))
+                better = categories.parse_route(text)
+                if better: routed = better
+            except Exception:
+                pass                                              # the refinement is optional: the keyword route stands and the run goes on. (A call that ran out of time was cancelled and its child killed by the caller itself; `cancel()` would stop the whole run.)
+    return categories.plan_focus(focus, routed)
+
+
+class _JobGone(BaseException):
+    """Raised inside a run whose job was forgotten (the user pressed cancel)."""
+
+
+_cancellers: dict = {}
+
+
+def _progress(jid: str):
+    def cb(stage, d, t):
+        if store.job(jid) is None: raise _JobGone()
+        store.progress(jid, stage, d, t)
+    return cb
+
+
+def _meter(jid: str):
+    def cb(percent, left):
+        if store.job(jid) is None: raise _JobGone()
+        store.meter(jid, percent, left)
+    return cb
+
+
+def _partial(jid: str):
+    def cb(result):
+        if store.job(jid) is None: raise _JobGone()
+        store.set_partial(jid, result)
+    return cb
+
+
+def _work(jid: str, messages: list[dict], req: dict, caller=None) -> None:
+    with _slots:
+        try:
+            if store.job(jid) is None: return                       # stopped while it waited for its turn: nothing is read and nothing is sent, and the place is free again at once
+            if caller is None:
+                caller = callers.make_caller(req["engine"]["key"])
+                if hasattr(caller, "cancel"): _cancellers.setdefault(jid, caller.cancel)
+            req["focus_plan"] = _focus_plan(req, caller, messages)
+            result = pipeline.run(messages, req, caller, _progress(jid), partial=_partial(jid), meter=_meter(jid))
+            if isinstance(getattr(caller, "teach", None), dict): store.set_teach(jid, caller.teach)          # before `finish`: a page that sees "done" finds the slot
+            store.finish(jid, result)
+        except _JobGone:
+            pass
+        except pipeline.AnalysisError as e:
+            store.fail(jid, e.code, e.message, settle=pipeline.settle_partial)
+        except Exception as e:                                      # the type only: an exception message could hold text
+            log.error("analysis failed: %s", type(e).__name__)
+            store.fail(jid, "internal", "Something went wrong while reading your chat. Nothing was saved.", settle=pipeline.settle_partial)
+        finally:
+            _cancellers.pop(jid, None)
+
+
+app = create_app()

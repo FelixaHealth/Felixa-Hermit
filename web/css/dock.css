@@ -1,0 +1,216 @@
+/* Settings: a round icon at the bottom left. Its menu opens above it. */
+.settings-dock { position: fixed; left: 16px; bottom: 16px; z-index: 40; display: grid; grid-template-columns: minmax(0, max-content); gap: 8px; justify-items: start; }          /* About above, Settings below; the menu of Settings opens to the right */
+.settings-btn, #btn-help { width: 48px; height: 48px; min-width: 48px; min-height: 48px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line-strong); box-shadow: var(--shadow); color: var(--ink-2); }
+.settings-btn:hover, #btn-help:hover { color: var(--ink); }
+.settings-btn svg, #btn-help svg { width: 22px; height: 22px; }
+.settings-menu { position: absolute; left: 56px; bottom: 0; order: -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; min-width: 14rem; max-width: calc(100vw - 32px); padding: 6px; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
+.settings-menu[hidden] { display: none; }
+.settings-menu .btn { justify-content: flex-start; width: 100%; min-height: 44px; }
+.settings-menu .btn[hidden] { display: none; }
+@media print { .settings-dock { display: none; } }
+
+/* The menu on the left: Home, New analysis (with its steps under it), Results, Review. */
+.sidenav .area-bar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; background: none; border: 0; }
+.sidenav .area-bar > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; }
+.sidenav .area-bar > li:has(> button[hidden]) { display: none; }
+.sidenav .area-bar > li > button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 14px 0 12px; border: 0; border-radius: 14px; background: transparent; color: var(--ink-2); font: inherit; font-weight: 650; text-align: left; cursor: pointer; }
+.sidenav .area-bar > li > button:hover { color: var(--ink); background: var(--surface-2); }
+.sidenav .area-bar > li > button[aria-current="page"] { background: var(--surface); color: var(--accent-text); box-shadow: var(--shadow); }
+.sidenav .area-bar > li > button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sidenav .area-bar > li > button svg { width: 20px; height: 20px; flex: none; }
+.sidenav .area-new > .steps { margin: 2px 0 6px 20px; padding-left: 8px; border-left: 2px solid var(--line); }
+html:not([data-area="new"]) .sidenav .area-new > .steps { display: none; }
+@media (max-width: 1179px) {
+  .sidenav .area-bar { display: flex; flex-wrap: wrap; gap: 4px; }
+  .sidenav .area-bar > li.area-new { display: contents; }
+  .sidenav .area-bar > li > button { width: auto; padding: 0 12px; }
+  .sidenav .area-new > .steps { order: 10; flex: 1 0 100%; margin: 4px 0 0; padding: 4px; border-left: 0; }
+}
+@media (max-width: 400px) { .sidenav .area-bar > li > button { padding: 0 8px; } .sidenav .area-bar > li > button svg { display: none; } }
+
+.sidenav .area-bar > li > button { position: relative; }
+.sidenav .area-bar .step-mark { right: 12px; top: 50%; margin-top: -.625rem; }
+.sidenav .area-bar .step-mark[data-kind="new"] { right: 12px; top: 50%; margin-top: -.375rem; }
+/* Under 1180 px the page has no free column on the left: About and Settings sit at the end of the page (in a row) and cover nothing. */
+@media (max-width: 1179px) {
+  .settings-dock { left: auto; bottom: auto; grid-template-columns: none; display: flex; flex-direction: row; align-items: center; gap: 8px; padding: 0 16px 24px; max-width: 1400px; margin: 0 auto; box-sizing: border-box; position: relative; }
+  .settings-menu { left: 112px; bottom: 56px; }
+}
+
+/* Under 1180 px the menu is a drawer on the left. The three strips in the header open it. */
+.menu-btn { display: none; }
+.menu-scrim { display: none; }
+@media (max-width: 1179px), (max-width: 73.6875rem) {
+  .menu-btn { display: inline-grid; place-items: center; flex: none; width: 44px; min-width: 44px; min-height: 44px; padding: 0; }
+  .menu-btn svg { width: 24px; height: 24px; }
+  .shell { grid-template-columns: minmax(0, 1fr) 280px; grid-template-areas: "main setup"; }
+  .sidenav { position: fixed; top: 0; left: 0; bottom: 0; z-index: 60; width: min(18rem, 84vw); padding: 72px 12px 24px; overflow-y: auto; background: var(--surface); border-right: 1px solid var(--line-strong); box-shadow: var(--shadow); transform: translateX(-105%); visibility: hidden; transition: transform .2s ease, visibility 0s linear .2s; }
+  html[data-menu-open] .sidenav { transform: none; visibility: visible; transition: transform .2s ease; }
+  html[data-menu-open] .menu-scrim:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(30, 20, 10, .45); }
+  .sidenav .area-bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .sidenav .area-bar > li.area-new { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .sidenav .area-bar > li > button { width: 100%; padding: 0 14px 0 12px; }
+  .sidenav .area-bar > li > button svg { display: block; }
+  .sidenav .area-new > .steps { order: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; overflow: visible; margin: 2px 0 6px 20px; padding: 0 0 0 8px; background: none; border: 0; border-left: 2px solid var(--line); border-radius: 0; }
+  .sidenav .step:not([data-state="current"]) .step-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+}
+@media (max-width: 859px), (max-width: 53.75rem) { .shell { grid-template-columns: minmax(0, 1fr); grid-template-areas: "setup" "main"; } }
+@media print { .menu-btn, .menu-scrim { display: none !important; } }
+
+/* The drawer holds About and Settings at its bottom. Settings also edits or deletes the organization setup. */
+@media (max-width: 1179px), (max-width: 73.6875rem) {
+  .sidenav { padding-bottom: 88px; }
+  .settings-dock { position: fixed; left: 0; bottom: 0; z-index: 61; display: none; flex-direction: row; align-items: center; gap: 8px; width: min(18rem, 84vw); max-width: none; margin: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; background: var(--surface); border-top: 1px solid var(--line); border-right: 1px solid var(--line-strong); }
+  html[data-menu-open] .settings-dock { display: flex; }
+  .settings-dock .settings-btn, .settings-dock #btn-help { width: auto; min-width: 44px; height: 44px; padding: 0 16px 0 12px; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px; box-shadow: none; font: 600 .875rem var(--font-body, inherit); color: var(--ink-2, var(--ink)); }
+  .settings-dock #btn-help::after { content: "About"; }
+  .settings-dock #btn-settings::after { content: "Settings"; }
+  .settings-dock .settings-menu { left: 12px; bottom: calc(100% + 6px); right: auto; min-width: 15rem; max-width: calc(min(18rem, 84vw) - 24px); }
+}
+/* A phone: the Results tabs are one row that scrolls, the Review button is small, the meter is tighter. */
+@media (max-width: 859px) {
+  .rtab-row { gap: 8px; }
+  .rtab-bar.tabs { display: flex; flex-wrap: nowrap; width: 100%; overflow-x: auto; gap: 2px; padding: 3px; border-radius: 999px; scrollbar-width: none; }
+  .rtab-bar.tabs::-webkit-scrollbar { display: none; }
+  .rtab-bar.tabs .tab { flex: none; white-space: nowrap; padding: 6px 14px; border-radius: 999px; }
+  .rtab-row > button, .rtab-row > .btn { min-height: 44px; padding: 0 12px; font-size: .875rem; }
+  .lens { padding: 14px 14px 10px; }
+  .lens .lens-title h2 { font-size: 1.125rem; }
+  .lens .lm-wrap { gap: 10px; }
+  .lens .lm-name { font-size: .875rem; }
+  .lens .lm-n { font-size: .6875rem; }
+  .lens .lm-count { font-size: .75rem; }
+}
+
+/* Tabs and choice rows fill their row, with no empty corner. */
+@media (max-width: 859px) {
+  .tabs:not(.rtab-bar) { display: flex; flex-wrap: wrap; width: 100%; box-sizing: border-box; padding: 3px; gap: 2px; }
+  .tabs:not(.rtab-bar) .tab { flex: 1 1 auto; justify-content: center; text-align: center; padding: 0 10px; font-size: .9375rem; white-space: nowrap; }
+}
+
+/* A phone: the found-chat tiles sit two to a row, and Incognito is an icon beside the file. */
+@media (max-width: 599px) {
+  .found-row { flex-wrap: wrap; align-items: center; gap: 8px; }
+  .found-row > .found-tile { flex: 1 1 0; min-width: 0; }
+  .found-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .found-tiles > .found-tile:last-child { grid-column: 1 / -1; }
+  .found-tile { padding: 6px 10px; gap: 8px; }
+  .kind-col { padding: 8px 12px; }
+}
+
+/* A phone: the tabs and the Review button share one row; the setup selects pair up. */
+@media (max-width: 859px) {
+  .rtab-row { flex-wrap: nowrap; align-items: center; }
+  .rtab-row > .rtab-bar.tabs { flex: 1 1 0; min-width: 0; width: auto; }
+  .rtab-row > .rv-start { flex: none; gap: 6px; padding: 0 12px; }
+  .rtab-row > .rv-start > span:not(.rv-count) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
+@media (max-width: 599px) {
+  .home-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
+  .home-two > .field:last-child { grid-column: 1 / -1; }
+}
+@media (min-width: 400px) and (max-width: 599px) { .kind-checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 0 10px; } .kind-check span { overflow-wrap: anywhere; } }          /* columns count in rem, so big text goes to one column */
+@media (max-width: 359px) { .rtab-row { flex-wrap: wrap; } .rtab-row > .rtab-bar.tabs { flex: 1 1 100%; } }
+
+/* A phone: all six Results tabs show, in two filled rows (nothing hides behind a scroll). Review is one full row under them. */
+@media (max-width: 859px) {
+  .rtab-row { flex-wrap: wrap; gap: 8px; }
+  .rtab-row > .rtab-bar.tabs { flex: 1 1 100%; display: flex; flex-wrap: wrap; overflow: visible; border-radius: 22px; }
+  .rtab-bar.tabs .tab { flex: 1 1 auto; text-align: center; justify-content: center; padding: 6px 10px; }
+  .rtab-row > .rv-start { flex: 1 1 100%; justify-content: center; gap: 8px; }
+  .rtab-row > .rv-start > span:not(.rv-count) { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+}
+@media (max-width: 859px) {
+  .rtab-row > .rtab-bar.tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+  .rtab-bar.tabs .tab { white-space: normal; font-size: .875rem; line-height: 1.15; padding: 6px 4px; display: flex; align-items: center; justify-content: center; }
+}
+
+@media (min-width: 360px) and (max-width: 599px) { .found-row { flex-wrap: nowrap; } }
+@media (max-width: 599px) {
+  .rtab-row > .rtab-bar.tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); }
+  .rtab-bar.tabs .tab { overflow-wrap: anywhere; min-width: 0; }
+}
+@media (min-width: 600px) and (max-width: 859px) {
+  .rtab-row > .rtab-bar.tabs { display: flex; flex-wrap: wrap; }
+}
+@media (min-width: 360px) and (max-width: 599px) {
+  .found-row .incognito-pill { padding: 0; width: 44px; justify-content: center; }
+  .found-row .incognito-pill b { display: none; }
+}
+
+/* The menu is a panel (on desktop): the Felixa mark on top, the areas, then About and Settings as rows at the bottom. */
+.sidenav .area-bar > li > button[aria-current="page"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.sidenav .area-bar > li > button[aria-current="page"]:hover { background: var(--accent-soft); }
+@media (min-width: 1180px) and (min-width: 73.6875rem) {
+  :root { --side-w: 15rem; }
+  .topbar { background: var(--paper); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 1px solid var(--line); }
+  .topbar::after { display: none; }
+  .topbar-in { max-width: none; margin: 0; padding: 0 20px 0 0; min-height: 4rem; gap: 6px 12px; }
+  .brand { flex: 0 0 var(--side-w); align-self: stretch; box-sizing: border-box; padding: 0 20px; background: var(--surface); border-right: 1px solid var(--line); }
+  .shell { max-width: none; margin: 0; padding: 0; gap: 0; align-items: stretch; grid-template-columns: var(--side-w) minmax(0, 1fr) 256px; }
+  html:not([data-area="new"]) .shell { grid-template-columns: var(--side-w) minmax(0, 1fr); }
+  .stepper.sidenav { position: sticky; top: var(--topbar-h, 4rem); align-self: start; height: calc(100vh - var(--topbar-h, 4rem)); box-sizing: border-box; padding: 16px 12px 9rem; overflow-y: auto; background: var(--surface); border-right: 1px solid var(--line); }
+  #main { padding: 24px 28px 48px; }
+  .setup { padding: 24px 20px 48px 0; }
+  .wp-page, .hm-page { margin-inline: 0; max-width: 52rem; }
+  .settings-dock { left: 0; bottom: 0; width: var(--side-w); box-sizing: border-box; padding: 8px 12px 12px; gap: 2px; justify-items: stretch; grid-template-columns: minmax(0, 1fr); background: var(--surface); border-right: 1px solid var(--line); border-top: 1px solid var(--line); }
+  .settings-dock .settings-btn, .settings-dock #btn-help { width: 100%; min-width: 0; height: 44px; padding: 0 14px 0 12px; border: 0; border-radius: 14px; background: transparent; box-shadow: none; display: flex; align-items: center; justify-content: flex-start; gap: 10px; color: var(--ink-2); font: inherit; font-weight: 650; }
+  .settings-dock .settings-btn:hover, .settings-dock #btn-help:hover { background: var(--surface-2); color: var(--ink); }
+  .settings-dock svg { width: 20px; height: 20px; }
+  .settings-dock #btn-help::after { content: "About"; }
+  .settings-dock #btn-settings::after { content: "Settings"; }
+  .settings-dock .settings-menu { left: calc(100% + 8px); bottom: 8px; }
+}
+
+/* The app frame (desktop, from 1180 px): the window never scrolls and nothing sits in an empty corner. The header, the menu and the line at the bottom stay where they are; the page itself (#main) and "Your setup" scroll inside the frame. */
+@media (min-width: 1180px) and (min-width: 73.6875rem) {
+  html, body { height: 100%; overflow: hidden; }
+  body { min-height: 0; display: flex; flex-direction: column; }
+  .topbar { position: relative; flex: none; }
+  .shell { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  .stepper.sidenav { position: static; align-self: stretch; height: auto; min-height: 0; }
+  #main { overflow-y: auto; overscroll-behavior: contain; min-height: 0; scroll-padding-top: 16px; scroll-padding-bottom: 96px; padding-bottom: 24px; }
+  .setup { position: static; align-self: stretch; overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+  html.has-live #main { scroll-padding-top: 92px; }
+  .live-banner, .ocr-bar, .pv-bar { top: 8px; }
+  .pp-panel { top: 8px; }
+  .settings-dock { z-index: 41; }
+  /* Workplace: organizations side by side, the active one across the whole width, its groups in a row */
+  .wp-page { max-width: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); align-content: start; gap: 12px 16px; }
+  .wp-empty, .wp-card.on { grid-column: 1 / -1; }
+  .wp-card { align-self: start; }
+  .wp-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 8px; padding: 12px 14px; }
+  .wp-list li { border: 1px solid var(--line); border-radius: 12px; padding: 4px 4px 4px 10px; }
+  .wp-list li:first-child { border-top: 1px solid var(--line); }
+  .wp-links { border-top: 1px solid var(--line); }
+  .wp-add { align-self: stretch; min-height: 3.5rem; }
+  /* Home: the page fills the frame, the tiles share the width and the last row takes what is left of the height */
+  .panel:has(.hm-page), .panel:has(.wp-page) { min-height: 100%; display: flex; flex-direction: column; }
+  .panel:has(.hm-page) > .panel-body, .panel:has(.wp-page) > .panel-body { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+  .hm-page { max-width: none; flex: 1 1 auto; grid-template-rows: auto auto minmax(0, 1fr); }
+  .hm-grid { grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; }
+  .hm-row3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hm-row2 { grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 12rem; }
+  .hm-tile { align-content: start; }
+  .hm-tile:has(.hm-bars) { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .hm-bars { height: auto; min-height: 5rem; }
+  .hm-empty { align-content: center; justify-items: center; text-align: center; }
+}
+@media print {
+  html, body { height: auto !important; overflow: visible !important; }
+  body { display: block !important; }
+  .shell, #main, .setup, .panel { overflow: visible !important; height: auto !important; min-height: 0 !important; }
+}
+@media (min-width: 1180px) and (min-width: 73.6875rem) {
+  .hm-tile:has(.hm-rows) { grid-template-rows: auto minmax(0, 1fr); }
+  .hm-rows { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); }
+  .hm-rows li { align-items: center; }
+}
+
+/* the round arrow that goes back to the top of the page, above the Ask Felixa button */
+.to-top { position: fixed; right: 24px; bottom: 88px; z-index: 39; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); cursor: pointer; box-shadow: var(--shadow-lg); }
+.to-top[hidden] { display: none; }
+.to-top:hover { background: var(--paper-2); }
+.to-top svg { width: 22px; height: 22px; }
+@media (max-width: 560px) { .to-top { right: 18px; bottom: 80px; } }
+@media print { .to-top { display: none; } }

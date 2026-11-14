@@ -1,0 +1,19 @@
+{
+  "version": "ptb-risk-1.0.0",
+  "validated": false,
+  "provisional": true,
+  "label": "Provisional constants of the PTB risk level (design 6). Not validated. The owner confirms the severity classes (open question Q6) and the weights.",
+  "severity": {"1": 0.03, "2": 0.10, "3": 0.20, "4": 0.32, "5": 0.45},
+  "s_max": 0.45,
+  "gamma": {"base": 0.5, "span": 0.5},
+  "reach": {"rec": 0.50, "den": 0.25, "brd": 0.30, "esc": 0.15, "ctx": 0.20},
+  "rec": {"w_n": 0.7, "tau_n": 3.0, "w_e": 0.3, "tau_e": 2.0},
+  "den": {"tau_k": 5.0},
+  "brd": {"w_b": 0.6, "tau_b": 3.0, "w_f": 0.4, "tau_f": 2.0},
+  "esc": {"rise_full": 2.0},
+  "ctx": {"tg": 0.5, "rs": 0.3, "aud": 0.2},
+  "edges": [1800, 2600, 3400, 4200],
+  "names": ["Low", "Mild", "Moderate", "High", "Very high"],
+  "interval_p": {"lo": 0.75, "pt": 0.5, "hi": 0.25},
+  "drivers": {"min_delta": 0.05}
+}

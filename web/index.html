@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Pre-Toxic Behaviour (PTB), by Felixa, reads a written chat and flags messages that often come before an argument.">
+<title>Pre-Toxic Behaviour</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#fcf8f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1410" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/focus.css">
+<link rel="stylesheet" href="css/empathy.css">
+<link rel="stylesheet" href="css/patterns.css">
+<link rel="stylesheet" href="css/meter.css">
+<link rel="stylesheet" href="css/chat.css">
+<link rel="stylesheet" href="css/review.css">
+<link rel="stylesheet" href="css/teach.css">
+<link rel="stylesheet" href="css/ocr.css">
+<link rel="stylesheet" href="css/fixes.css">
+<link rel="stylesheet" href="css/settings.css">
+<link rel="stylesheet" href="css/nav.css">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/escalation.css">
+<link rel="stylesheet" href="css/talk_flow.css">
+<link rel="stylesheet" href="css/setup.css">
+<link rel="stylesheet" href="css/dock.css">
+<link rel="stylesheet" href="css/print.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <button class="btn btn-ghost btn-icon menu-btn" id="btn-menu" type="button" aria-label="Menu" title="Menu" aria-controls="side-menu" aria-expanded="false"><span data-icon="menu"></span></button>
+    <a class="brand" href="./" aria-label="Pre-Toxic Behaviour, by Felixa, home">
+      <img class="brand-mark" src="assets/felixa-mark.png" alt="" width="26" height="32">
+      <span class="wordmark" aria-hidden="true">Felixa <b>PTB</b></span>
+    </a>
+    <div class="top-actions">
+      <button class="btn btn-ghost btn-sm" id="btn-download" type="button" title="Save results (JSON)" aria-label="Save results (JSON)" disabled><span data-icon="download"></span><span class="btn-label">Save results</span></button>
+      <button class="btn btn-ghost btn-sm" id="btn-print" type="button" title="Print report" aria-label="Print report" disabled><span data-icon="printer"></span><span class="btn-label">Print</span></button>
+      <button class="btn btn-ghost btn-sm" id="btn-delete" type="button" title="Delete my upload" disabled><span data-icon="trash"></span><span class="btn-label">Delete my upload</span></button>
+      <button class="btn btn-ghost btn-sm" id="btn-restart" type="button" title="Start over"><span data-icon="refresh"></span><span class="btn-label">Start over</span></button>
+    </div>
+  </div>
+</header>
+
+<div class="menu-scrim" id="menu-scrim" hidden></div>
+<div class="shell">
+  <nav class="stepper sidenav" id="side-menu" aria-label="Menu">
+    <ul class="area-bar">
+      <li><button type="button" data-area="workplace"><span data-icon="landmark"></span><span>Workplace</span></button></li>
+      <li><button type="button" data-area="home"><span data-icon="grid"></span><span>Home</span></button></li>
+      <li class="area-new"><button type="button" data-area="new"><span data-icon="play"></span><span>Analytics</span></button><ol class="steps" id="stepper" aria-label="Steps"></ol></li>
+      <li><button type="button" data-area="results"><span data-icon="eye"></span><span>Results</span></button></li>
+      <li><button type="button" data-area="patterns"><span data-icon="layers"></span><span>Pre-toxic Patterns</span></button></li>
+      <li><button type="button" data-area="escalation"><span data-icon="flame"></span><span>Escalation</span></button></li>
+      <li><button type="button" data-area="empathy"><span data-icon="heart"></span><span>Empathy</span></button></li>
+      <li><button type="button" data-area="conflict"><span data-icon="fork"></span><span>Conflict</span></button></li>
+      <li><button type="button" data-area="safety"><span data-icon="shield"></span><span>High Risk</span></button></li>
+      <li><button type="button" data-area="predictions"><span data-icon="trend"></span><span>Predictions</span></button></li>
+      <li><button type="button" data-area="review" hidden><span data-icon="check"></span><span>Review</span></button></li>
+    </ul>
+  </nav>
+  <main id="main" tabindex="-1" aria-live="off"></main>
+  <aside class="setup" id="setup" aria-label="Your setup"></aside>
+</div>
+
+<div id="live" class="sr-only" role="status" aria-live="polite"></div>
+<div class="settings-dock" id="settings-dock">
+  <div class="settings-menu" id="settings-menu" role="menu" aria-label="Settings" hidden>
+    <button class="btn btn-ghost" id="btn-org-edit" type="button" role="menuitem" title="Edit organization"><span data-icon="edit"></span><span class="btn-label">Edit organization</span></button>
+    <button class="btn btn-ghost" id="btn-org-delete" type="button" role="menuitem" title="Delete organization" hidden><span data-icon="trash"></span><span class="btn-label">Delete organization</span></button>
+    <button class="btn btn-ghost" id="btn-drive" type="button" role="menuitem" title="Google Drive" aria-haspopup="dialog"><span data-icon="cloud"></span><span class="btn-label">Google Drive</span></button>
+    <button class="btn btn-ghost" id="btn-teach" type="button" role="menuitem" title="Review and teaching" aria-haspopup="dialog" hidden><span data-icon="check"></span><span class="btn-label">Review and teaching</span></button>
+    <button class="btn btn-ghost" id="btn-install" type="button" role="menuitem" title="Install PTB as an app on this computer" hidden><span data-icon="download"></span><span class="btn-label">Install as an app</span></button>
+    <button class="btn btn-ghost" id="btn-theme" type="button" role="menuitem" title="Switch theme" aria-label="Theme: switch to dark mode"><span data-icon="moon"></span><span class="btn-label">Theme</span></button>
+  </div>
+  <button class="btn settings-btn" id="btn-help" type="button" aria-label="About" title="About: How to read this" aria-haspopup="dialog"><span data-icon="info"></span></button>
+  <button class="btn settings-btn" id="btn-settings" type="button" aria-label="Settings" title="Settings" aria-haspopup="menu" aria-expanded="false"><span data-icon="settings"></span></button>
+</div>
+<div id="overlay"></div>
+<div id="chat-root"></div>
+<div id="review-root"></div>
+<div id="toast-host"></div>
+<noscript><p>PTB needs JavaScript to run. It does not contact any other website.</p></noscript>
+</body>
+</html>

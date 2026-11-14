@@ -1,0 +1,38 @@
+{
+ "note": "Made-up chat lines and made-up numbers for the fake backend only (mock_empathy.js). Nothing here is from a real chat or a real measurement.",
+ "speakers": ["P2","P3","P2","P1","P3","P2","P3","P1","P2","P3","P3","P1","P2","P3","P1","P2","P2","P1","P3","P1","P3","P2","P1","P3","P2","P1","P3","P1","P2","P3","P1","P2","P3","P1","P2","P1","P3","P2","P1","P3"],
+ "messages": [
+  { "n": 1, "tags": ["recognition"], "text": "That sounds like a really stressful week." },
+  { "n": 2, "tags": ["concern"], "text": "Are you doing okay? You went quiet." },
+  { "n": 3, "tags": ["support"], "text": "I can take the notes off your plate today." },
+  { "n": 4, "tags": ["distress"], "text": "Honestly I feel like I am failing at this job." },
+  { "n": 5, "tags": ["recognition", "validation"], "text": "That sounds exhausting, and it makes sense that you are upset." },
+  { "n": 6, "tags": ["perspective"], "text": "I see why you saw it that way, even though I would have chosen differently." },
+  { "n": 7, "tags": ["support", "concern"], "text": "I am here if you want to talk. I worry about you." },
+  { "n": 8, "tags": ["distress"], "text": "I have not slept properly in days." },
+  { "n": 9, "tags": ["recognition"], "text": "You must have been so worried." },
+  { "n": 10, "tags": ["validation"], "text": "You are allowed to be angry about this." },
+  { "n": 11, "tags": ["failure:minimize"], "text": "It is not a big deal. You are overreacting." },
+  { "n": 12, "tags": ["distress"], "text": "I am scared I will lose the project." },
+  { "n": 13, "tags": ["concern"], "text": "I am so sorry you are going through this." },
+  { "n": 14, "tags": ["support"], "text": "We can sort it out together." },
+  { "n": 15, "tags": ["distress"], "text": "Nobody asked how I am. I guess I eat lunch alone again." },
+  { "n": 16, "tags": ["failure:dismiss"], "text": "Get over it. Not my problem." },
+  { "n": 17, "tags": ["recognition"], "text": "I can tell this hurt you." },
+  { "n": 21, "tags": ["perspective"], "text": "From your side it must have looked like nobody cared." },
+  { "n": 25, "tags": ["concern"], "text": "Are you ok? You seem really tired lately." },
+  { "n": 28, "tags": ["distress"], "text": "It has been a rough week, that is all." },
+  { "n": 33, "tags": ["distress"], "text": "I am overwhelmed. I do not know where to start." }
+ ],
+ "agreement": {
+  "measured_on": "2026-11-04, on 30 made-up chats",
+  "note": "These figures come from made-up chats that three AI helpers marked. No person marked them.",
+  "helpers": { "care": 91, "failure": 84, "distress": 88 },
+  "models": [
+   { "id": "sonnet", "label": "Sonnet", "care": { "found": 78, "right": 82 }, "failure": { "found": 66, "right": 71 }, "distress": { "found": 74, "right": 69 },
+     "tags": { "recognition": { "found": 81, "right": 80, "of": 64 }, "perspective": { "found": 52, "right": 61, "of": 31 }, "validation": { "found": 70, "right": 66, "of": 45 }, "concern": { "found": 79, "right": 77, "of": 52 }, "support": { "found": 84, "right": 79, "of": 58 }, "failure:dismiss": { "found": 60, "right": 64, "of": 22 } } },
+   { "id": "haiku", "label": "Haiku", "care": { "found": 61, "right": 74 }, "failure": null, "distress": { "found": 55, "right": 58 }, "tags": { "recognition": { "found": 66, "right": 73, "of": 64 } } },
+   { "id": "qwen2.5:32b", "label": "qwen2.5:32b", "care": { "found": 49, "right": 52 }, "failure": { "found": null, "right": null }, "distress": null, "tags": {} }
+  ]
+ }
+}

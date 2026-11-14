@@ -1,0 +1,76 @@
+{
+ "group": "alc",
+ "version": "ptb-cues-1",
+ "cues": [
+  {
+   "id": "alc.gossip",
+   "definition": "Passes on to the listener what a third person said or did about them, as news rather than as a warning.",
+   "literal": false,
+   "prior_p": 0.55,
+   "examples_ok": [
+    "Apparently Jonas told the whole floor that you can't handle the client account.",
+    "I heard from Mia what Tom has been saying about your proposal behind your back."
+   ],
+   "examples_fine": [
+    "Heads up, the vendor told me their servers will be down on Saturday, so please plan around it.",
+    "Priya mentioned she is out next week, so Dana will cover her tickets."
+   ]
+  },
+  {
+   "id": "alc.recruit",
+   "definition": "Invites the listener to side privately against a third person, asking them to agree that the person is difficult.",
+   "literal": false,
+   "prior_p": 0.55,
+   "examples_ok": [
+    "Just between us, you also find Karl impossible to work with, right?",
+    "You and I both know Dana is the real problem here, so are you with me on this?"
+   ],
+   "examples_fine": [
+    "I'm struggling to work with Karl on the roadmap, how would you approach it?",
+    "Could I get your advice on how to give Dana feedback on the handover?"
+   ]
+  },
+  {
+   "id": "alc.smear",
+   "definition": "Hints that a third person is not to be trusted or respected, through general talk with no specific fact that could be checked.",
+   "literal": false,
+   "prior_p": 0.55,
+   "examples_ok": [
+    "You know how Tessa is, everyone has stories about her.",
+    "People have been saying things about his work ethic for years, so I'd be careful with him."
+   ],
+   "examples_fine": [
+    "I reported the broken ladder to facilities, ticket 4471, and they have confirmed the repair date.",
+    "Tessa's review noted three missed deadlines, which we discussed with her in March."
+   ]
+  },
+  {
+   "id": "alc.stir",
+   "definition": "Relays one person's words to another in a way meant to inflame, rather than to inform.",
+   "literal": false,
+   "prior_p": 0.55,
+   "examples_ok": [
+    "Did you see what he posted about you in the team channel? Unbelievable.",
+    "She wrote that your plan was a joke, just so you know."
+   ],
+   "examples_fine": [
+    "FYI the client wrote that the invoice total is wrong, so you need to fix it by Friday.",
+    "The review comments from Lena are in the doc, mostly small wording fixes."
+   ]
+  },
+  {
+   "id": "alc.proxy",
+   "definition": "Delivers a demand or pressure on behalf of someone else, using the speaker as the messenger.",
+   "literal": false,
+   "prior_p": 0.55,
+   "examples_ok": [
+    "Dana asked me to tell you that you need to apologise or she will stop helping.",
+    "I'm only the messenger here, but the director says you should withdraw the complaint."
+   ],
+   "examples_fine": [
+    "Dana asked me to pass on that the meeting room changed to 3B.",
+    "Can you tell Dana I'll send the file within the hour? Thanks."
+   ]
+  }
+ ]
+}

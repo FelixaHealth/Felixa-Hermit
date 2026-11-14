@@ -1,0 +1,144 @@
+{
+ "group": "rep",
+ "version": "ptb-cues-1",
+ "cues": [
+  {
+   "id": "rep.non_apology",
+   "definition": "An apology that blames the other person's feelings or reading, such as sorry you feel that way or sorry if anyone was offended.",
+   "literal": true,
+   "prior_p": 0.78,
+   "rules": [
+    {"re": "\\bsorry (?:that |if |to hear that )?you (?:feel|felt) (?:that way|this way|like that|like this|offended|attacked|disrespected|insulted|hurt|upset)\\b|\\bsorry (?:that |if )?you (?:took|read|saw|interpreted|understood|heard|perceived|misunderstood|misread) (?:it|that|this|what|my)\\b|\\bsorry (?:that )?you(?:['’]?re| are) (?:so |too )?(?:sensitive|touchy|dramatic)\\b", "k": 3},
+    {"re": "\\b(?:well|ok|okay|fine|look|so),? (?:i['’]?m )?sorry (?:that )?you(?:['’]?re| are) (?:upset|offended|hurt|angry|mad|annoyed|bothered|feeling (?:hurt|offended|upset|attacked))\\b", "k": 2},
+    {"re": "\\bsorry (?:that |if )you(?:['’]?re| are| were| got) (?:offended|upset|hurt|insulted|angry|mad|so sensitive|too sensitive|sensitive|bothered|annoyed)\\b|\\bsorry (?:that |if )(?:it|that|my \\w+) (?:offended|upset|bothered|hurt|annoyed) you\\b|\\bsorry if (?:i|we) (?:offended|upset|hurt|insulted|bothered|annoyed) (?:you|anyone|anybody|people|u)\\b", "k": 2},
+    {"re": "\\b(?:sorry|apologi[sz]e|(?:my )?apologies)\\b[^.?!]{0,15}\\b(?:if|to anyone who|to those who|to whoever) (?:anyone|anybody|someone|somebody|people|you|was|were|felt|got|took)\\b[^.?!]{0,25}\\b(?:offended|upset|hurt|bothered|insulted|misunderstood|annoyed|uncomfortable|took (?:it|that|this) the wrong way|took (?:it|that|this) badly|got the wrong idea|took offen[cs]e)\\b", "k": 2}
+   ],
+   "examples_ok": [
+    "Sorry you feel that way.",
+    "I'm sorry you took it that way, it was only a suggestion.",
+    "I'm sorry if you were offended by my comment.",
+    "My apologies to anyone who felt offended."
+   ],
+   "examples_fine": [
+    "I'm sorry I snapped at you in the meeting, that was out of line and I won't do it again.",
+    "Sorry you couldn't make it to the party, we saved you a slice of cake.",
+    "I'm sorry you're feeling unwell, take the day off and I will cover your calls.",
+    "Sorry if I was late, the train was cancelled."
+   ]
+  },
+  {
+   "id": "rep.cond_apology",
+   "definition": "An apology that immediately adds but and a counter-accusation, so that the apology turns into a charge against the other person.",
+   "literal": true,
+   "prior_p": 0.75,
+   "rules": [
+    {"re": "\\b(?:sorry|apologi[sz]e|apologies)\\b,?\\s*(?:but|though|however)\\b,?\\s*(?:you (?:started|began|provoked|forced me|pushed me|made me|drove me|did it first|did the same|did worse|also\\b|too\\b|always\\b|never\\b|wouldn['’]?t listen|didn['’]?t listen|weren['’]?t listening|asked for it|brought (?:it|this) on)|it was (?:you|your)\\b|if you (?:hadn['’]?t|had not|didn['’]?t)\\b|this (?:is|was) (?:your|on you)\\b|your (?:fault|attitude|behaviou?r)\\b|you(?:['’]?re| are) (?:also|too|just as|no better|not innocent|the one)\\b|you were (?:being|late|rude|out of line|wrong|annoying|asking for it|the one)\\b|i can['’]?t read your mind|i['’]?m not a mind[- ]?reader|how was i supposed to know)", "k": 2},
+    {"re": "\\b(?:sorry|apologi[sz]e|apologies) (?:for|about) [^.?!,]{1,40},?\\s*(?:but|though|however)\\b,?\\s*(?:you (?:started|began|provoked|forced me|pushed me|made me|drove me|did it first|did the same|did worse|also\\b|too\\b|always\\b|never\\b|wouldn['’]?t listen|didn['’]?t listen|weren['’]?t listening|asked for it|brought (?:it|this) on)|it was (?:you|your)\\b|if you (?:hadn['’]?t|had not|didn['’]?t)\\b|this (?:is|was) (?:your|on you)\\b|your (?:fault|attitude|behaviou?r)\\b|you(?:['’]?re| are) (?:also|too|just as|no better|not innocent|the one)\\b|you were (?:being|late|rude|out of line|wrong|annoying|asking for it|the one)\\b|i can['’]?t read your mind|i['’]?m not a mind[- ]?reader|how was i supposed to know)", "k": 2},
+    {"re": "\\bsorry,?\\s*(?:but )?(?:it['’]?s|it was|that['’]?s|that was) (?:all |mostly |only |really |partly )?(?:your|because (?:of )?you)\\b|\\bsorry (?:for|about) my part,? (?:but|though|however)\\b", "k": 2},
+    {"re": "\\b(?:sorry|apologi[sz]e|apologies)\\b[^.?!]{0,45}?,\\s*(?:but|though|however)\\b,?\\s*(?:you (?:\\w+ ){0,2}(?:worse|more than (?:i|me)|as much as (?:i|me))\\b|you (?:shouted|yelled|swore|snapped|started|hit|insulted|attacked|raised your voice|said it|did it|lost it)(?: at me)?(?: \\w+){0,2} first\\b|i (?:won['’]?t|will not|am not going to|['’]?m not going to|refuse to) be the (?:only|one)\\b|i['’]?m not the (?:only|one) (?:who|to)\\b|it takes two\\b|you owe me (?:one |an )?(?:apology|sorry)\\b)", "k": 2}
+   ],
+   "examples_ok": [
+    "Sorry, but you started this whole thing.",
+    "I'm sorry for shouting, but you never listen to me.",
+    "Sorry, but it was your attitude that made this blow up.",
+    "I apologise, but you also missed the deadline last month.",
+    "Sorry about the shouting, but you shouted first.",
+    "I'm sorry, but it takes two to argue."
+   ],
+   "examples_fine": [
+    "Sorry, but I can't make Friday, could we do Monday instead?",
+    "I'm sorry for the late reply, and here is the report you asked for.",
+    "I'm sorry for the confusion. You were right about the date, and I've fixed the invite.",
+    "Sorry, but you're right, the numbers on slide four are wrong.",
+    "Sorry I missed your call, but you also left a voicemail so I got the details.",
+    "Sorry about the mix-up, but I'm not the only one who got the old invite.",
+    "Sorry, but you were here first, please go ahead."
+   ]
+  },
+  {
+   "id": "rep.reconcile_push",
+   "definition": "Presses the other person to forgive or to reset quickly, by asking why the matter cannot simply be dropped.",
+   "literal": true,
+   "prior_p": 0.7,
+   "rules": [
+    {"re": "\\bwhy (?:can['’]?t|cant|won['’]?t|can we not|don['’]?t) (?:we|you|u|everyone) (?:all )?(?:just )?(?:move on|get over (?:it|this)|let (?:it|this|that|things) go|forget (?:it|about it|this|about this)|drop (?:it|this|the subject)|put (?:it|this|that) behind us|go back to normal|be (?:normal|friends|okay|ok) again|forgive and forget|make up|kiss and make up|forgive)\\b(?! to\\b| with\\b| from\\b)", "k": 2},
+    {"re": "\\byou (?:need|have|ought|should|must) to (?:forgive me|get over (?:it|this)|let (?:it|this) go|move on)\\b|\\bhow long (?:are you|will you) (?:going to |gonna )?(?:stay|be|keep being) (?:mad|angry|upset|like this|cold|silent|sulking|sulky)\\b|\\bwhen (?:are|will) you (?:going to |gonna )?(?:stop being (?:mad|angry|upset)|forgive me|get over (?:it|this)|let (?:it|this) go|stop punishing me)\\b|\\bstop (?:punishing me|holding (?:a grudge|this against me|it against me)|being (?:mad|angry|upset|so cold|so petty)|sulking|giving me the (?:cold shoulder|silent treatment))\\b", "k": 3},
+    {"re": "\\blet['’]?s (?:just )?(?:move on|forget (?:it|about it|this)|put (?:this|it|that) behind us|drop it|go back to normal|kiss and make up|hug it out)\\b(?! to\\b| with\\b| from\\b| quickly\\b)|\\bhug it out\\b|\\bcan we (?:please )?(?:just )?(?:move on|forget (?:it|about it|this)|put (?:this|it) behind us|go back to normal|drop it)\\b(?! to\\b| with\\b| from\\b| quickly\\b)", "k": 1},
+    {"re": "\\bjust (?:say you )?forgive me\\b|\\bforgive me already\\b", "k": 2},
+    {"re": "\\bcan['’]?t we (?:just )?(?:be friends|go back to (?:normal|how we were|the way we were)|be like (?:we were|before))\\b", "k": 2},
+    {"re": "\\bcan['’]?t we (?:please )?(?:just )?(?:forget (?:it|about it|this|all (?:of )?(?:it|this))|move on|let (?:it|this|that) go|drop (?:it|this)|put (?:it|this|that) behind us|get past (?:it|this)|start (?:over|fresh|again)|go back to (?:how (?:things|we) (?:were|used to be)|the way (?:things|we) (?:were|used to be)|the way it was))\\b(?! (?:to|with|from|after|until|before)\\b)", "k": 2},
+    {"re": "\\bhold(?:ing)? (?:it|this|that|everything) (?:over|against) me\\b[^.?!]{0,20}\\b(?:forever|for ever|for the rest of|for life|indefinitely|until the end)\\b|\\b(?:are you |will you |you(?:['’]?re| are) )(?:going to |gonna )?(?:be|stay|keep being|remain) (?:mad|angry|upset|cold|distant|like this|silent)(?: at me| with me)? (?:forever|for ever|for the rest of|for good|indefinitely)\\b", "k": 3},
+    {"re": "\\b(?:everyone|everybody|all the others|the others|they all)\\b(?: else)? (?:has |have |had |already |seems to have )?(?:moved on|got over it|gotten over it|forgotten about it|forgiven me|dropped it|let it go|put it behind them)\\b(?! (?:to|with|from|since|after|before|and)\\b)", "k": 2}
+   ],
+   "examples_ok": [
+    "Why won't you just let this go and forget it ever happened?",
+    "You need to forgive me, it's been a week already.",
+    "How long are you going to stay mad at me?",
+    "Let's just forget it and hug it out.",
+    "Can't we please let this go and start over?",
+    "Can't we please go back to the way things used to be?",
+    "Will you hold that against me until the end of time?",
+    "Are you going to be mad at me for the rest of your life?",
+    "Everybody else already got over it.",
+    "All the others have moved on, you are the only one still angry."
+   ],
+   "examples_fine": [
+    "Can we reconnect over coffee this week when you feel ready? No pressure at all.",
+    "Why can't we move on to the staging environment before Friday? It is blocked.",
+    "Let's move on to the next agenda item, the budget.",
+    "I'd like to make things right whenever you are ready, and I will wait.",
+    "Can't we move on to the next agenda point after lunch?",
+    "Can't we start again with the migration plan once the vendor confirms?",
+    "The vendor will hold the stock for us until the end of the month.",
+    "I will be silent for the rest of the call while Dana presents.",
+    "Everyone has moved on to the new ticketing system.",
+    "The others have moved on from the old office, the lease ended in May."
+   ]
+  },
+  {
+   "id": "rep.apology_close",
+   "definition": "Uses an apology to end the discussion: the apology is given, then the other person is asked what more they could want.",
+   "literal": true,
+   "prior_p": 0.78,
+   "rules": [
+    {"re": "\\bi (?:already |have already |did already |just |did )*(?:said|apologi[sz]ed|told you|say)\\b[^?!]{0,25}?\\b(?:sorry|apologi[sz]ed|apologi[sz]e|apology)\\b[^?!]{0,20}\\b(?:what (?:more|else) (?:do you|could you|would you|can i|should i|could i)|what do you (?:want|expect|need)|how many times|isn['’]?t that enough|is that not enough|enough already|move on already|get over it)\\b", "k": 3},
+    {"re": "\\bhow many times (?:do|must|should|will|can|have) i (?:have to |need to |got to )?(?:say|apologi[sz]e)\\b|\\bi (?:already |have already )apologi[sz]ed\\b|\\bi(?:['’]?ve| have)? (?:already|repeatedly) (?:said (?:i['’]?m )?sorry|apologi[sz]ed)\\b|\\bi(?:['’]?ve| have)? (?:said (?:i['’]?m )?sorry|apologi[sz]ed) (?:\\w+ ){0,3}times\\b|\\bi(?:['’]?ve| have)? (?:said (?:i['’]?m )?sorry|apologi[sz]ed) already\\b|\\bwhat (?:more|else) do you (?:want|need|expect) from me\\b|\\bi said (?:i['’]?m )?sorry[,.!]?\\s*(?:so )?(?:now )?(?:drop it|let it go|move on|stop|enough|that['’]?s it|we['’]?re done)\\b", "k": 2},
+    {"re": "\\b(?:sorry|apologi[sz]ed?|my apologies)\\b[,.!]?\\s*(?:okay|ok|alright|all right|right|happy now|satisfied now|are you happy now|is that (?:enough|better))\\?+\\s*(?:(?:can|could) we|let['’]?s|now)\\b[^?!]{0,12}\\b(?:drop|stop (?:talking|arguing|discussing|fighting|bringing|going)|stop (?:this|it)|move on(?! (?:to|with|from|and|after|until|before)\\b)|forget|leave (?:it|this)|end (?:it|this))", "k": 2},
+    {"re": "\\b(?:i(?:['’]?ve| have)? (?:already |just |did |really |now )?(?:apologi[sz]ed|said (?:that )?(?:i (?:was|am)|i['’]?m) sorry|said sorry)|(?:i['’]?m )?sorry|my apologies|i apologi[sz]e)\\b[^?!]{0,40}?\\b(?:end of story|case closed|what(?: is|['’]?s) the point (?:of|in) (?:going (?:back|over|on)|bringing|digging|talking|arguing|rehashing|dragging|keeping|fighting|continuing)|isn['’]?t that enough|is that not enough|(?:can|could) we (?:please |just )?(?:drop (?:it|this|that|the subject|the matter)|forget (?:it|about it|this)|stop (?:talking|arguing|discussing|fighting|bringing|going) (?:about|over|on)|move on(?! (?:to|with|from|and|after|until|before)\\b))|let['’]?s (?:just )?(?:drop (?:it|this|that)|forget (?:it|about it|this)|not (?:keep (?:digging|going|bringing|picking|rehashing|harping|arguing|fighting)|dwell on|go on about|rehash|relitigate)|stop (?:talking|arguing|discussing|fighting|bringing|going) (?:about|over|on)|move on(?! (?:to|with|from|and|after|until|before)\\b)))", "k": 2},
+    {"re": "\\b(?:i (?:say|said|keep saying|keep apologi[sz]ing)(?: sorry)?|i apologi[sz]ed?|sorry)\\b[^.?!]{0,20}\\b(?:it['’]?s|it is|that['’]?s|this is) (?:never|not ever) (?:good |ever )?enough\\b|\\bnothing i (?:say|do) (?:is |will ever be |ever )?(?:ever )?(?:enough|good enough)\\b", "k": 2},
+    {"re": "\\bi (?:honestly |really |just )?(?:don['’]?t|do not) know what (?:more|else) you (?:expect|want from me|need from me)\\b", "k": 1}
+   ],
+   "examples_ok": [
+    "I did say sorry. What else could you possibly want from me?",
+    "How many times do I have to apologise before you let this go?",
+    "I already apologised, so can we drop it now?",
+    "I've already said sorry twice, isn't that enough?",
+    "I said sorry, all right? Let's leave it alone now.",
+    "Sorry. Happy now? Can we forget about it?",
+    "I have apologised twice already, so end of story.",
+    "Sorry again, but what is the point of going over it a fourth time?",
+    "Sorry again, okay. Let's not keep rehashing it.",
+    "I apologised twice and it is never good enough.",
+    "Sorry, but nothing I do is ever enough.",
+    "I really do not know what more you want from me.",
+    "Honestly, I do not know what else you expect."
+   ],
+   "examples_fine": [
+    "I said sorry to Priya for the late invoice and she was fine with it.",
+    "I apologised to the client by phone this morning and sent the corrected invoice.",
+    "What else can I do to help with the migration? I have time this afternoon.",
+    "I'm sorry again for the mix-up, and I'd like to hear what would make this right for you.",
+    "Sorry, okay? I will bring the files tomorrow.",
+    "Sorry, right? Can we stop by the printer on the way to lunch?",
+    "Sorry about the delay, can we move on to the agenda?",
+    "I'm sorry for the mix-up, and that is the end of my update for today.",
+    "Sorry for the noise, can we drop by the shop on the way home?",
+    "Sorry for the wait. Let's not keep the client waiting any longer.",
+    "Sorry, the printer budget is never enough for toner, so I ordered less.",
+    "I said sorry to the whole team, and the thank-you cake was more than enough.",
+    "I don't know what else we could cover in the session, any ideas?",
+    "I don't know what more the client wants to see on the dashboard."
+   ]
+  }
+ ]
+}

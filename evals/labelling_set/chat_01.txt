@@ -1,0 +1,75 @@
+2026-10-05 09:05:08 | Ana: Morning all. Release is Friday, so let's check where we are. Ben, how's the API work?
+2026-10-05 09:07:58 | Ben: Mostly done. I still need to finish the export endpoint and then it's ready for QA.
+2026-10-05 09:08:39 | Carla: I can start testing the login flow today if Dev has the build.
+2026-10-05 09:10:09 | Dev: Build has been up since eight. Login and settings screens are in.
+2026-10-05 09:11:04 | Elif: I'll send the final icons by noon, they are only small tweaks.
+2026-10-05 09:13:35 | Ana: Great. Let's aim to freeze features on Wednesday evening.
+2026-10-05 09:15:55 | Frank: Sounds right to me. Shout if anything slips.
+2026-10-05 09:18:20 | Ben: Will do. Export endpoint by Tuesday lunch.
+2026-10-05 09:21:31 | Carla: Perfect, I'll test it Tuesday afternoon then.
+2026-10-05 15:20:50 | Dev: Ben, can we cache the profile data on the client? The settings screen feels slow.
+2026-10-05 15:22:08 | Ben: I'd rather not. If the profile changes on another device the client would show stale data.
+2026-10-05 15:22:57 | Dev: True, but it's only for a few minutes. Users won't notice.
+2026-10-05 15:25:26 | Ben: They might, especially the admins. I'd prefer a faster endpoint instead, I can look at the query.
+2026-10-05 15:25:58 | Dev: Okay, I just worry the query fix won't be ready before Friday.
+2026-10-05 15:28:02 | Ben: Fair concern. How about I try the query fix tomorrow morning, and if it's not enough we do a short cache with a clear refresh button?
+2026-10-05 15:30:17 | Dev: That works for me. Let's do that.
+2026-10-05 15:33:17 | Ana: Good compromise, thanks both.
+2026-10-06 10:15:44 | Ana: Carla, can you finish the regression run today instead of tomorrow? Frank is asking.
+2026-10-06 10:18:03 | Carla: I can't, Ana. The export endpoint isn't deployed yet, so half the tests can't run.
+2026-10-06 10:19:36 | Ana: Could you test the rest and do the export tests tonight?
+2026-10-06 10:20:59 | Carla: I'm not working tonight, I have a family thing. I said that on Monday.
+2026-10-06 10:23:55 | Ana: I really need a yes on this. If we slip, it lands on me.
+2026-10-06 10:24:46 | Carla: I understand the pressure but the answer is still no. I can do it first thing tomorrow.
+2026-10-06 10:26:32 | Ana: Fine. I'll tell Frank it's tomorrow then. Not great though.
+2026-10-06 10:27:04 | Frank: Tomorrow morning is fine, Ana. Let's not push the team.
+2026-10-06 16:40:01 | Dev: The settings page is crashing on save. Ben, did you change the payload format?
+2026-10-06 16:43:12 | Ben: No. I only touched the export endpoint. Settings are the same as last week.
+2026-10-06 16:45:55 | Dev: Then why did it start failing this afternoon? Your merge was the last one.
+2026-10-06 16:46:22 | Ben: My merge doesn't touch settings. Look at the log, it says the field theme is missing.
+2026-10-06 16:48:24 | Dev: That field is sent by the app, so that's not on my side.
+2026-10-06 16:51:44 | Elif: I changed the theme toggle this morning and renamed the field. Sorry, that might be me.
+2026-10-06 16:53:04 | Dev: Okay, that explains it. Elif, please tell us when you rename things.
+2026-10-06 16:55:17 | Elif: Fair, I'll post in the channel next time. Fixing it now.
+2026-10-06 16:55:49 | Ben: Glad that's cleared up. Next time ask before blaming, please.
+2026-10-06 16:58:29 | Dev: Noted.
+2026-10-07 11:05:48 | Dev: The export is still returning wrong dates. This is the third time this week, Ben.
+2026-10-07 11:08:05 | Ben: It's returning UTC like we agreed. Your app is the one showing them wrong.
+2026-10-07 11:10:36 | Dev: You never test anything before you merge. Honestly, it's sloppy.
+2026-10-07 11:13:22 | Ben: Sloppy? You pushed a build yesterday that crashed on startup and nobody said a word about you.
+2026-10-07 11:14:46 | Dev: At least I admit my mistakes. You always find someone else to blame.
+2026-10-07 11:16:39 | Ben: Oh please. You're the most defensive person on this team, and you can't be bothered to read a spec.
+2026-10-07 11:18:03 | Elif: Guys, please stop. This isn't helping anyone.
+2026-10-07 11:21:21 | Dev: Stay out of it, Elif. Ben can't take criticism.
+2026-10-07 11:22:42 | Ben: I'm done talking to you. Fix your own bugs.
+2026-10-07 11:25:04 | Carla: Dev, that was out of line. And Ben, that wasn't fair either.
+2026-10-07 11:26:43 | Frank: Both of you, stop. I'm calling a meeting at noon. Don't post anything else until then.
+2026-10-07 13:30:26 | Frank: Thanks for coming to the meeting. To recap: dates stay in UTC, Dev formats them on the client, and we review each other's merges before release.
+2026-10-07 13:33:13 | Dev: Agreed. I'll write the formatting helper today.
+2026-10-07 13:36:22 | Ben: And I'll add a short note to the API docs so it's clear.
+2026-10-07 13:37:12 | Frank: Good. And you two, let's keep the tone respectful. We have two days left.
+2026-10-07 13:38:24 | Ben: Understood. Sorry for my part in the argument earlier.
+2026-10-07 13:41:30 | Dev: Same from me. I shouldn't have said you were sloppy.
+2026-10-07 13:43:10 | Ana: Thank you both. Appreciated.
+2026-10-08 09:10:47 | Dev: Ben, I fixed the date formatting. Can you check the export one more time?
+2026-10-08 09:12:37 | Ben: Checked, looks right now. Thanks for the quick fix.
+2026-10-08 09:15:10 | Dev: No problem. And thanks for the docs note, it helped a lot.
+2026-10-08 09:17:23 | Elif: Love seeing this. The icons are all in the build now.
+2026-10-08 09:19:57 | Carla: Regression is green except one test on the export page. Looking at it.
+2026-10-08 09:23:13 | Ana: Great progress everyone.
+2026-10-08 17:30:19 | Carla: Ana, the release notes still list the old export format. Could you update them?
+2026-10-08 17:31:56 | Ana: As I said on Monday, I'm waiting for the final screenshots.
+2026-10-08 17:34:51 | Carla: Per my last message, the notes need the corrected format, not the screenshots.
+2026-10-08 17:37:23 | Ana: I'm aware, thanks. Some of us have a lot on our plate.
+2026-10-08 17:39:57 | Carla: Must be nice to have so much on your plate and still find time for meetings.
+2026-10-08 17:42:02 | Ana: That's not fair, Carla. The meetings are with Frank, they're not optional.
+2026-10-08 17:44:57 | Carla: I just want the notes right. Whatever, I'll draft the text myself.
+2026-10-08 17:45:30 | Ana: Please don't. Send me the corrected format and I'll update it tonight.
+2026-10-08 17:47:57 | Carla: Fine, sending it now.
+2026-10-09 15:00:47 | Frank: Release is out. Zero alerts so far.
+2026-10-09 15:02:55 | Ana: Shut up, really? That's fantastic!
+2026-10-09 15:05:06 | Ben: We did it! Thank you all, this was a rough week.
+2026-10-09 15:08:21 | Dev: Great teamwork in the end. Drinks are on me tonight.
+2026-10-09 15:09:30 | Elif: Yes!! See you all at six.
+2026-10-09 15:11:28 | Carla: I'll bring the cake 🎂
+2026-10-09 15:14:13 | Frank: Well done everyone. Enjoy the weekend.

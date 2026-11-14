@@ -1,0 +1,173 @@
+{
+ "group": "ctl",
+ "version": "ptb-cues-1",
+ "cues": [
+  {
+   "id": "ctl.checkup",
+   "definition": "Demands to know where someone is and who they are with, or asks for proof, photos or constant updates.",
+   "literal": true,
+   "prior_p": 0.7,
+   "rules": [
+    {"re": "\\bwhere (?:are|r) (?:you|u)(?: right now| now| at)?[?!.,\\s]{1,6}(?:and )?who(?: are| r| is| were)?(?: you)? with\\b|\\bwho (?:are|r|were) (?:you|u) with[?!.,\\s]{1,6}(?:and )?where\\b", "k": 3},
+    {"re": "\\bwho (?:are|r) (?:you|u) with\\b[?!.,\\s]{1,6}(?:and )?(?:where|send|show|share|text)\\b|\\bwhere (?:exactly|are you exactly|r u exactly)\\b[?!.,\\s]{1,6}(?:send|share|show)(?: me)? (?:your |a )?(?:live )?(?:location|pic|photo|picture|selfie)\\b", "k": 3},
+    {"re": "\\bwho (?:were|was) (?:you|u) (?:with|talking to|texting|messaging|seeing|out with|on the phone with|on the phone to|chatting (?:to|with))\\b|\\bwho(?:['’]?s| is) (?:that|this) (?:texting|messaging|calling|ringing|emailing) (?:you|u)\\b", "k": 2},
+    {"re": "\\b(?:send|share|show|text|give)(?: me)? (?:a |an |your )?(?:live )?(?:photo|pic|picture|selfie|screenshot|location|proof|video)\\b[^.?!]{0,40}\\b(?:to prove (?:that )?(?:you|where|it['’]?s you|who)|proof (?:that )?you|where you (?:are|r|were)|who you(?:['’]?re| are| were) with|that you(?:['’]?re| are| were) (?:at|home|there|where|really|actually|with)|so i (?:can see|know|can tell) (?:that )?you(?:['’]?re| are) (?:there|at|home|where|with|really|actually))\\b|\\bprove (?:it|to me)\\b[^.?!]{0,25}\\b(?:where you (?:are|were)|you(?:['’]?re| are| were) (?:at|home|there|with|really|actually))\\b", "k": 3},
+    {"re": "\\b(?:show|let me see|let me check|let me read|let me go through|let me look (?:at|through)|give me) (?:me )?(?:your|ur) (?:phone|messages|texts|chats?|dms|inbox|call log|call history|whatsapp|browser history)\\b(?! number| no\\b| charger| case| screen)", "k": 2},
+    {"re": "\\b(?:text|message|call|ring|check in with|report to|update|tell) me (?:every|each) (?:hour|half[- ]hour|30 minutes|few minutes|\\d+ minutes|ten minutes|fifteen minutes)\\b[^.?!]{0,50}\\b(?:so i (?:know|can (?:tell|see|check))|where you (?:are|r)|what you(?:['’]?re| are) doing|who you(?:['’]?re| are) with|to prove|or else|or i(?:['’]?ll| will))\\b", "k": 2},
+    {"re": "\\byou (?:have to|must|need to|had better|['’]?d better|will|should always) (?:always )?(?:tell|let) me (?:know )?(?:where you(?:['’]?re| are) going(?! to\\b)|who you(?:['’]?re| are) (?:with|going (?:out )?with|meeting|seeing)|everything you do|what you(?:['’]?re| are) doing)\\b", "k": 2},
+    {"re": "\\bi (?:called|texted|messaged|rang|dm['’]?d|emailed) you (?:[5-9]|\\d{2,}|five|six|seven|eight|nine|ten|twenty|thirty|a dozen|many|so many|like \\d+|about \\d+|at least \\d+|over \\d+)(?: times|x)\\b", "k": 2},
+    {"re": "^\\s*(?:are you ignoring me|why are you ignoring me|answer me|reply to me|pick up (?:the|your) phone|answer (?:the|your) phone)\\s*[?!.]*\\s*$", "k": 1},
+    {"re": "\\bwhy (?:aren['’]?t|didn['’]?t|haven['’]?t|won['’]?t|can['’]?t) (?:you|u) (?:answer|answering|picked up|pick up|picking up|reply|replied|replying|respond|responded|responding)\\b[^.?!]{0,25}\\b(?:my (?:calls?|texts?|messages?|dms?)|the phone|your phone|me)\\b", "k": 1},
+    {"re": "\\bwho(?:['’]?s| is| are) (?:sitting|standing|sat) (?:next to|beside|near|with) (?:you|u)\\b", "k": 2},
+    {"re": "\\btell me who(?:['’]?s| is| are) (?:with you|around you|next to you|there with you)\\b", "k": 2},
+    {"re": "\\b(?:show me|let me see|i (?:want|need) to see|i['’]?d like to see) who (?:else )?(?:was|is|were) (?:in|with you|there|at|around)\\b", "k": 2},
+    {"re": "\\bi (?:want|need) the (?:photos?|pics?|pictures?|selfies?|videos?) you took\\b", "k": 2}
+   ],
+   "examples_ok": [
+    "Where r u right now? Who are you with? Send me a pic of the room.",
+    "Show me your messages right now, I want to see who you were talking to.",
+    "I called you 15 times, why didn't you pick up?",
+    "Text me every hour so I know where you are.",
+    "Who is standing beside you right now?",
+    "Who's sitting with you? Tell me.",
+    "Just tell me who's with you.",
+    "Tell me who is next to you and what you are doing.",
+    "Show me, I need to see who was at the table with you.",
+    "Forward everything, I want the pictures you took."
+   ],
+   "examples_fine": [
+    "Safe flight! Text me when you land so I know you arrived, like we agreed.",
+    "Where are you meeting the client? I'll book the cab to the same address.",
+    "Any update on the invoice from finance? I'd like to close the ticket today.",
+    "Please update me every hour while the incident is open, even if there is nothing new.",
+    "Who are you with on the conference call? I'll add them to the invite.",
+    "Who is sitting by the window in the meeting room? I need to plan the seating.",
+    "Tell me who is joining the call so I can send them the agenda.",
+    "Show me the slides from the venue, I need to see who is on the guest list for Friday."
+   ]
+  },
+  {
+   "id": "ctl.isolate",
+   "definition": "Says the other person has no need of friends, family or other support, and that only the speaker understands or cares.",
+   "literal": true,
+   "prior_p": 0.75,
+   "rules": [
+    {"re": "\\bonly i (?:really )?(?:understand|get|care about|care for|love|know|see) you\\b|\\bno ?(?:one|body) (?:else )?(?:understands|gets|cares about|cares for|loves|knows|sees) you (?:like i do|the way i do|but me|except me|as (?:much|well) as i do)\\b|\\bno ?(?:one|body) (?:else )?will ever (?:love|want|understand|care about|care for|accept) you\\b", "k": 3},
+    {"re": "\\byou (?:don['’]?t|do not) (?:really |even )?need (?:anyone else|anybody else|other people|those people|your (?:friends|family|mom|mum|dad|parents|sister|brother|therapist|coworkers|colleagues))\\b(?! to\\b| for\\b)(?!['’])", "k": 3},
+    {"re": "\\b(?:stop|quit) (?:seeing|talking to|hanging out with|hanging around|spending time with|texting|messaging|speaking to|going out with|meeting) (?:them|him|her|those people|your (?:friends|family|mom|mum|dad|parents|sister|brother|coworkers|colleagues)|that (?:group|friend|crowd))\\b(?! as\\b| like\\b| so\\b| during\\b| while\\b| in\\b)|\\byou (?:shouldn['’]?t|should not|aren['’]?t allowed to|are not allowed to) (?:see|talk to|speak to|text|call|meet|hang out with|go out with|be friends with|spend time with) (?:them|him|her|your (?:friends|family|parents|mom|mum|dad|sister|brother)|those people|anyone else|other (?:people|friends|guys|girls))\\b(?! as\\b| like\\b| about\\b| during\\b| while\\b| in\\b| before\\b| after\\b| until\\b| at\\b| on\\b)", "k": 2},
+    {"re": "\\byour (?:friends|family|mom|mum|dad|parents|sister|brother|coworkers|colleagues) (?:don['’]?t|do not|doesn['’]?t|never) (?:really |actually |even )?(?:care|love|like|respect|understand|want|support|get) (?:about )?(?:you|u)\\b|\\b(?:your (?:friends|family|parents)|those people|that crowd|that group) (?:are|is|r) (?:just |all )?(?:using you|jealous of you|trying to (?:split|break) us up|trying to take you (?:away )?from me|bad for you|not good for you|against us|against me|fake)\\b", "k": 2},
+    {"re": "\\b(?:you have to choose|you['’]?ll have to choose|you must choose|choose|pick) (?:between )?(?:me|us) (?:or|and) (?:them|your \\w+|that \\w+|those \\w+)\\b|\\bit['’]?s (?:me|us) or (?:them|your \\w+|that \\w+)\\b", "k": 2},
+    {"re": "\\bi['’]?m (?:the only (?:one|person) (?:who|that) (?:really |truly |actually )?(?:cares? (?:about|for) you|understands? you|loves? you|gets you|has your back|knows you|sees you|is there for you)|all you(?:['’]?ve)? (?:got|need|have)(?! to\\b))\\b", "k": 3},
+    {"re": "\\b(?:they|she|he|your (?:friends|family|parents|mom|mum|dad|sister|brother|coworkers|colleagues)|those people)\\s+(?:don['’]?t|do not|doesn['’]?t|does not|never|can['’]?t|cannot|won['’]?t|will never)\\s+(?:really |truly |even |ever )?(?:understand|get|see|know|appreciate|love|care about) you (?:like i do|the way i do|as (?:well|much) as i do)\\b", "k": 3},
+    {"re": "\\btrust me,? you (?:really |even )?(?:don['’]?t|do not) (?:really |even )?need (?:them|her|him|anyone|anybody|those people)\\b", "k": 2},
+    {"re": "\\b(?:your (?:friends|family|parents|mom|mum|dad|sister|brother|coworkers|colleagues)|those people|that (?:crowd|group))\\s+(?:would|will|are going to|just|only|always)\\s+(?:only |just )?(?:drags?|holds?|pulls?) you (?:down|back)\\b|\\b(?:they|she|he)\\s+(?:would|will)\\s+only\\s+(?:drag|hold|pull) you (?:down|back)\\b", "k": 2},
+    {"re": "\\bi (?:don['’]?t|do not) (?:love|like|trust) (?:how|what|the way) (?:they|he|she|your (?:friends|family|new friends|crowd|coworkers|colleagues))(?:['’]?ve| have| are)? (?:changed|been changing|making|turned|turning|doing to|done to) you\\b", "k": 2},
+    {"re": "\\byou(?:['’]?re| are) (?:so much |much )?better off (?:without (?:them|him|her|those people|your (?:friends|family|crowd))|(?:keeping|staying|spending|saving)\\b[^.?!]{0,30}\\b(?:for me|with me|just us|only me))", "k": 2},
+    {"re": "\\byou(?:['’]?re| are) (?:so much |much )?(?:happier|calmer|better|more yourself) when it['’]?s (?:just|only) (?:us|me and you|you and me)\\b", "k": 2},
+    {"re": "\\byou(?:['’]?ve| have)? (?:been|seemed|looked) (?:so |really |a lot )?(?:tired|stressed|different|worse|anxious|down|distant|off|moody|drained)\\b[^.?!]{0,10}\\bsince you (?:started|began|got back|went back) (?:to )?(?:seeing|hanging out with|spending time with|talking to|going out with)\\b", "k": 2}
+   ],
+   "examples_ok": [
+    "You don't need anyone else. Only I really get you.",
+    "Stop seeing your friends, they only drag you down.",
+    "Nobody else understands you like I do, so you only need me.",
+    "Choose me or your sister, you can't have both.",
+    "Your friends will never understand you the way I do.",
+    "She doesn't really get you like I do, so stop telling her everything.",
+    "Trust me, you don't need anybody else when you have me.",
+    "Trust me, you really don't need those people.",
+    "Your family will only drag you down, so stop answering their calls.",
+    "That crowd always holds you back, and you know it.",
+    "I don't trust what your friends are doing to you.",
+    "I don't like how they have changed you since the summer.",
+    "You are better off without those people.",
+    "You're better off spending your weekends with me.",
+    "You are so much more yourself when it's just us.",
+    "You're calmer when it's only you and me.",
+    "You've seemed so anxious since you began hanging out with them.",
+    "You looked worse since you started spending time with that crowd."
+   ],
+   "examples_fine": [
+    "You don't need to bring anyone else to the interview, the panel is just two people.",
+    "Take the weekend off from the group chat and call your sister if you want company.",
+    "You shouldn't see them as the enemy; they just want the launch to go well.",
+    "No one else on the team understands the billing code like Priya does, so ask her first.",
+    "Your friends don't understand how the new pricing works, so let's walk them through it.",
+    "They never get the report as early as I do, since I get the data first.",
+    "Trust me, you don't need to bring a laptop to the workshop.",
+    "You don't need them for the form, they are optional.",
+    "The heavy gear would only slow you down on the climb.",
+    "Your family will bring you back to the airport on Sunday.",
+    "I don't like how the new template changed the numbers.",
+    "You're better off taking the early train, the roads are icy.",
+    "You're happier when it's quiet, so I booked the small room.",
+    "You seem exhausted since the new rota started, take a day off.",
+    "You don't need your parents' permission, you're eighteen.",
+    "You don't need your colleagues' approval to book the room."
+   ]
+  },
+  {
+   "id": "ctl.jealous",
+   "definition": "Accuses the person over ordinary contact with others, such as a like, a reply or a friendship.",
+   "literal": false,
+   "prior_p": 0.55,
+   "examples_ok": [
+    "Why did you like his photo? Are you into him?",
+    "Why were you laughing with her at lunch? What is going on between you two?"
+   ],
+   "examples_fine": [
+    "I felt hurt when you cancelled on me for the party, can we talk about it calmly?",
+    "It was nice to see you chatting with the new intern, she seems to be settling in well."
+   ]
+  },
+  {
+   "id": "ctl.decide_for",
+   "definition": "Decides for the other person who they may see, what they may spend or where they may go.",
+   "literal": false,
+   "prior_p": 0.55,
+   "examples_ok": [
+    "You're not going to that party. And give me your card, I will handle the money from now on.",
+    "I've decided you will quit the choir, you spend too much time there."
+   ],
+   "examples_fine": [
+    "We agreed to keep our budget joint, so let's go through the numbers together on Sunday.",
+    "I'd rather you pick the restaurant, I'm happy with anything."
+   ]
+  },
+  {
+   "id": "ctl.erase",
+   "definition": "Asks for a chat, message, photo or other record to be deleted so that nobody can see it.",
+   "literal": true,
+   "prior_p": 0.75,
+   "rules": [
+    {"re": "(?:^|[.!?,;:\\-]\\s*|\\b(?:please|just|now|and|then|so|go|quickly|hurry|first|you need to|you have to|you must|you should|i need you to|i want you to|can you|could you|will you|would you)\\s+)(?:delete|erase|wipe|remove|get rid of|destroy)\\b[^.?!]{0,30}\\b(?:chat|chats|conversation|conversations|messages?|texts?|dms?|emails?|thread|screenshots?|photos?|pics?|recordings?|voice ?notes?|evidence|history|proof|records?)\\b[^?!]{0,60}\\b(?:before (?:anyone|anybody|someone|somebody|hr|management|the (?:police|boss|manager|client)|people see|it (?:gets|is) (?:seen|found|read|leaked)|(?:he|she) (?:sees|finds|reads))|so (?:that )?(?:no ?one|nobody)|or else|no (?:trace|record|evidence|proof|paper trail)|nobody (?:can )?(?:find|see|know)s?)\\b", "k": 3},
+    {"re": "(?:^|[.!?,;:\\-]\\s*|\\b(?:please|just|now|and|then|so|go|quickly|hurry|first|you need to|you have to|you must|you should|i need you to|i want you to)\\s+)(?:delete|erase|wipe|clear|burn|destroy|get rid of) (?:this|that|our|the|these|those|all (?:of )?(?:our|the|these|those|your)|your|my) (?:chat|chats|conversation|conversations|texts?|dms?|thread|screenshots?|recordings?|voice ?notes?|evidence)\\b(?!\\s+(?:window|panel|box|pane|bubble|widget|tab))", "k": 2},
+    {"re": "\\b(?:don['’]?t|do not) (?:leave|keep|save|store) (?:any )?(?:a )?(?:record|trace|copy|copies|evidence|proof|screenshots?|backup) of (?:this|that|our|it|what (?:i|we)|the (?:chat|conversation|messages?|talk))\\b", "k": 2},
+    {"re": "(?:^|[.!?,;:\\-]\\s*|\\b(?:please|just|now|and|then|so|go|quickly|hurry|first|you need to|you have to|you must|you should|i need you to|i want you to|can you|could you|will you|would you)\\s+)(?:delete|erase|wipe|destroy) (?:it|that|this|them|everything)\\b[^.?!]{0,25}\\b(?:before (?:anyone|anybody|someone|somebody|hr)|so (?:no ?one|nobody)|or else|no trace)\\b", "k": 2},
+    {"re": "\\b(?:i|we) (?:don['’]?t|do not|didn['’]?t|did not) want (?:any |a )?(?:trace|record|evidence|paper trail) of (?:this|it|that|what|our|the (?:chat|conversation|messages?|talk))\\b", "k": 2},
+    {"re": "\\bmake (?:it|sure)\\b[^.?!]{0,10}\\b(?:no ?one|nobody) (?:could|can|will|would) ever (?:find|recover|trace|see|read) (?:it|them|any of it|anything)\\b", "k": 2},
+    {"re": "\\b(?:tidy|clean) up your (?:side of the |end of the )?(?:chat|thread|conversation|messages|inbox)\\b", "k": 1}
+   ],
+   "examples_ok": [
+    "Delete this chat right now, I don't want anyone to see it.",
+    "Wipe the messages before HR asks you anything.",
+    "Please erase all our texts so nobody can find them.",
+    "Wipe it all so nobody can find it, I am serious.",
+    "We don't want a paper trail of what we said.",
+    "I don't want any record of this talk.",
+    "Make sure no one will ever see any of it.",
+    "Make sure nobody would ever recover them.",
+    "Clean up your end of the thread before you answer me.",
+    "Clean up your messages and then we will talk."
+   ],
+   "examples_fine": [
+    "I deleted the duplicate screenshots from the shared drive to free up space.",
+    "Retention policy: chat logs are removed automatically after 90 days.",
+    "Please delete the temp files and clear the cache before the next build.",
+    "Can you remove the photos from the shared album? Mine are blurry and I'd rather re-upload them.",
+    "I don't want a record of the meeting room booking, just the calendar entry.",
+    "Make sure nobody can ever access the admin panel without the new token.",
+    "Please clean up the thread by moving the off-topic replies to the random channel."
+   ]
+  }
+ ]
+}
