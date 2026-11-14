@@ -92,3 +92,18 @@ Owner decision: human raters are optional for now; the labels are mainly to trai
 **Guards in the export.** The frozen test set is never exported. Human labels export; model labels (for example Claude's) only with `--allow-model`, and every example carries `label_kind`; model labels may train, never score. A chats file must say "real": false or "masked": true. Targets hold signs 2, 3, 5, 6, repair and stop only; signs 1, 4, 7, 8 are worked out by the server. FEM's own output is never a target (that would teach the model FEM's rules and prove nothing). Leave-one-setting-out is supported.
 **Honest limits.** There is no training data yet: the three made-up chats and the 20-exchange practice set are far too few; fine-tuning a reader needs hundreds of labelled exchanges, from several settings, and some of them human-checked. Labels made by a model carry that model's mistakes. Ollama runs models and loads adapters but does not train them: the JSONL goes to a separate tool (for example a LoRA trainer on the Mac) and the result is loaded in Ollama; check the trainer's current format and the Ollama docs before running. Without a human-checked held-out set there is no way to say the reader works; one small human-labelled test set is still needed before any claim. No AI reader is wired into the app yet (phase 3).
 **Next for phase 3.** The reader call (masking, Incognito, local Ollama only), a loop that sends the chat and runs `parse_reader_output`, and the rule that any failure ends in "not read".
+
+---
+
+## Core vs FEM comparison (2026-11-14)
+
+`evals/fem_compare/compare.py` runs both engines on 14 made-up chats (`--json` for data), `tests/test_fem_compare.py` checks it runs. **A development look, not a score:** we wrote the chats, there are no human labels, and neither engine gets engine flags or an AI reader. Nothing in the app changed.
+
+What the table showed (read it as questions for the labelled test, not as results):
+- **Same** on calm, banter, refusal only, quote and negation, busy-late, attack then repair, and a two-sided insult fight.
+- **FEM warns earlier.** On a build-up of mild digs (slow burn) the Core says S0 and FEM says S1 with an early warning at message 5.
+- **FEM sees quiet harm.** The ignored-person chat is Q2 in FEM and S0 in both loud tracks; the Core has no such track.
+- **FEM does not read without timing or links;** the Core still answers (S3) on words alone. This is the design, and also the biggest visible cost: in a pasted chat without times FEM says nothing.
+- **A message with no target.** The Core calls a lone insult S2, FEM counts nothing (S0). Open question: is a one-message chat "someone is being insulted" or "nobody to aim at"? The labelled test should include such cases.
+- **FEM is stricter on one ultimatum chat** (Core S3 from one predicate, FEM S2), as the spec expects (spec section 6), and **FEM goes higher on two** (a pile-on S3 one message earlier, then S4; and "you always do this" after an insult is S3 through "both sides attack", where the Core stays S2). These are the S3 rule differences metric 9 is meant to settle on labels.
+- **Risk found:** the quiet track fires on star-shaped reply links (everyone replies to the first post: pile-on chat gets Q1). Forum and comment-thread settings will have this; the replies there are not ignoring. Needs a fix or a profile rule before that setting is validated (an answer should not be required where replies go to a root post).
