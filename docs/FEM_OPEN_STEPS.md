@@ -9,12 +9,14 @@ Every step I recommended and have not finished. When one is done or dropped, it 
 | 11 | ~~Quiet track: compare a person with the group, handle the end of a chat~~ | high | **Done 2026-11-14.** Quiet stage exact 37% to 71% on the AI benchmark; 3 of 5 freeze-outs reach Q2 |
 | 14 | ~~Decide Q1: one or two messages~~ | low | **Done 2026-11-14.** Q1 stays at one but is only "Possibly ignored" (a hint); Q2 is the signal |
 | 15 | The AI reader should also judge "did this message need an answer?" (a question or request vs "ok thanks"), to cut false Q1 hints | high | Part of the reader (step 12) |
-| 12 | **Better reader for mild digs, sarcasm and pile-on lines** (both engines miss them: 8 of 8 S1 chats read as S0). This is the AI reader (step 5), tested with the AI benchmark | high | After step 11. Same as step 5 |
+| 12 | **Better reader for mild digs, sarcasm and pile-on lines** | high | **Partly done.** Reader built; loud stage 44% to 59% exact, but false "feeds itself" flags 27% to 36% (bar: 20%). See step 16 |
+| 16 | **Cut the reader's false alarms** (a second reader that must agree, or a stricter rule for "feeds itself"), add the "did this need an answer?" question, tune the prompt on part of the chats and test on the rest | high | **Recommended next** |
+| 17 | Wire the reader into the FEM tab (model choice, local Ollama default, on a button) and fine-tune a reader on the AI-labelled chats | high | After step 16 |
 | 13 | Add a bigger Ollama labeller (`qwen2.5:32b`) and a non-Claude set of chat writers to cut the same-family bias in the consensus | medium | Later |
 | 2 | Survey public datasets that have human labels (licence, label fit), small importer, separate human check | medium | After step 1 |
 | 3 | Put the live reader on a page (real-time reading) | high | Code exists (`LiveReader`, `fem_adapter.Live`). No page uses it |
 | 4 | Map the app's contexts to FEM profiles (Kids, General, Gaming and adults). Today the tab always uses General | medium | Not started |
-| 5 | Ollama reader call (phase 3): masking, local only, any failure = "not read" | high | Later. Needs training data (step 1 makes some) |
+| 5 | ~~Ollama reader call (phase 3)~~ | high | **Built 2026-11-14** (`fem_reader.py`). Not wired into the app's FEM tab yet (no model choice, no button). Fine-tuning still open (step 17) |
 | 6 | Fix the FEM figure in `FEM_EXPLAINED` section 13 to the literal rule results (S3 at message 6, S4 at 8) | low | Offered, not done |
 | 7 | Restart the live app on port 8795 so it shows the FEM tab | low | Owner action. I must not restart it |
 | 8 | Decide: is a lone insult with nobody to aim at S2 (Core) or S0 (FEM)? | low | Open decision. Needs test chats |
