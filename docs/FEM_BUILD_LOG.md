@@ -173,3 +173,12 @@ Found by the AI benchmark: the track missed real freeze-outs and flagged ordinar
 **Open.** Should Q1 need two unanswered messages, or stay at one as the spec says? (Owner decision, step 14 of `FEM_OPEN_STEPS.md`.) The 2 freeze-outs that stay at Q1 and the thresholds need more chats, not more rules.
 
 **Q1 is a hint, Q2 is the signal (2026-11-14).** Q1 stays at one unanswered message (spec) but is now named "Q1 Possibly ignored", carries `confidence: "possible"` and says in its text that it is only a hint: no warning, no alarm. Q2 and Q3 carry `confidence: "pattern"`. A quiet early warning (W) now needs a person who stands out from the group. The FEM tab uses the new name. 128 tests pass (one new).
+
+---
+
+## Do the engine's flags go with the stages? (2026-11-14)
+
+`evals/fem_ai/flags_vs_fem.py` runs the PTB rules engine on the 35 timed chats of the AI set (the widest flag list, as the Core gets it) and compares with the AI consensus and FEM (`flags_vs_fem_dev.json`). Development look, not accuracy.
+- **Loud stage: yes, fairly.** Rank correlation of the flag count with the AI loud stage 0.57; flags of level 2 or higher 0.64; with FEM's loud stage 0.62 to 0.64. Fights average 4.4 flags, calm chats 0, pile-ons 0.75, slow burns 0.2.
+- **Quiet stage: no.** Correlation is slightly negative (-0.20 to -0.41). All 5 quiet-harm chats have 0 flags: the engine flags words, and quiet harm has none. FEM's quiet track is the only thing that sees it.
+- **Per message.** 89% of the flagged messages carry a sign the AI labellers marked (the flags are mostly right), but only 22% of the messages with an AI-marked sign are flagged (the flags miss most). Same weakness as the under-calling found before: the engine's words miss mild digs and sarcasm.
