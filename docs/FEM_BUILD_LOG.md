@@ -4,7 +4,7 @@
 
 **Built.** Package `server/ptb_app/felixa_fem/` (standard library only; imports nothing from `ptb_app` or `felixa_core`; no model calls) and `server/ptb_app/fem_adapter.py` (the only part that imports the app). Tests: `tests/test_felixa_fem.py`, `tests/test_fem_adapter.py` (46 tests pass), `tests/test_felixa_core.py` still passes (36). The 15-minute full suite was not run. Tests use the Python of `/Users/felixa/VitoApp/.venv` because the system Pythons lack starlette; `.venv` in this folder does not exist.
 
-**Not built.** Predicates, loud track (S0 to S4), quiet track (Q0 to Q3), marks (Y W R Q G B), outlook, AI reader, engine switch in the app, human rater tool. `analyze_phase1` gives events, behaviour signals, the gate and notes, and no stage, risk or outlook. Nothing is calibrated; no accuracy claim.
+**Not built in phase 1** (predicates, tracks and marks came in phase 2, below): outlook, AI reader, engine switch, rater tool. `analyze_phase1` gives events, behaviour signals, the gate and notes only.
 
 **Entry point.** `felixa_fem.analyze_phase1(messages, candidates, profile=None, gate_threshold=None)`. App side: `fem_adapter.run(prepared, flags, profile, banter)`.
 
