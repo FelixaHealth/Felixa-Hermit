@@ -135,3 +135,28 @@ Owner request: FEM should still give analytics when a chat has no times. Chosen 
 **Known, not mine.** `tests/test_audit3_css.py::test_the_text_of_the_page_is_in_rem...` fails on existing rules (`.cf-ts`, `.cf-num`, `.pr-now`, `.wk-v`, `.wk-lbl` use px). The new FEM CSS uses rem and is not in that list.
 **Audit run (about 9 minutes, 18,320 tests passed).** Three failures: the rem test above (existing rules), `test_audit3_flow` (a Mac clock-after-sleep test, nothing to do with FEM) and `test_audit_css` (my `.fem-card` grid had no shrinkable column; fixed, passes now).
 **Not done.** The FEM tab is not part of the saved or printed results; the Core stays the engine of every other page; the FEM profile is always General (the app's contexts are not mapped to Kids / Gaming and adults yet); there is no automatic reading while a chat is live in the app (the live reader exists in `felixa_fem.LiveReader` and `fem_adapter.Live` but no page calls it).
+
+---
+
+## AI-only evaluation (2026-11-14)
+
+Owner decision: no human review for now; AI only; it may become a moderation option later.
+
+**Built (`evals/fem_ai/`).** `assemble.py` (raw AI-written chats to one chats file), `ai_label.py` (an AI labeller on this computer's own Ollama; it sees only the chat and the guide), `ai_eval.py` (consensus of at least two labellers; labeller agreement; benchmark of FEM and the Core against the consensus). 9 tests (`tests/test_fem_ai.py`). Guards: only labels of kind "ai"; one labeller is refused; fields the labellers disagree on are "contested" and left out; every output says "agreement with AI consensus, not human labels, not accuracy" and `is_a_score` is false.
+**Data.** 40 made-up chats (440 messages), written by five independent AI writers, one per setting (gaming, workplace, customer service, family and friends, comment threads), 8 chats each: calm, banter, slow burn, fight, pile-on, quiet harm, repair, one hard case; 5 chats have no times or links. Labelled by three labellers: two independent Claude instances and `qwen2.5:14b` on Ollama. Files: `chats_dev.json`, `labels_*.json`, `consensus_dev.json`, `benchmark_dev.json`.
+**Labeller agreement (weighted kappa, loud stage).** Claude A vs B 0.97; Claude vs Qwen 0.72 and 0.76. Quiet stage: Claude A vs B 1.00, Claude vs Qwen 0.21. So the loud-stage consensus clears the 0.60 bar; the quiet-stage consensus is **not trusted** (Qwen disagrees). The two Claude instances are the same family and the chats were also written by Claude writers, so their agreement is probably inflated. Only 1 of 40 loud stages was contested.
+**Benchmark against the AI consensus (a development look).**
+| | Core | FEM |
+|---|---|---|
+| Chats read | 40 | 35 (5 "not read": no times or links) |
+| Loud stage exact | 44% | 47% |
+| Loud stage within one | 69% | 74% |
+| Worst setting, within one | 50% | 57% |
+| "Feeds itself" message within one | 25% | 29% (7 to 8 labelled) |
+| False R flags | 3 flags, none on low chats | same |
+FEM and the Core never gave a different loud stage on a chat both read. Neither engine is good by this measure. Neither number is accuracy, and the sample is small.
+**What it showed (these are findings to act on).**
+1. **Both engines under-call.** The AI labellers marked 8 chats S1 and the engines said S0 on all 8; pile-ons the labellers call S3 or S4 get S0 or S1. The word rules miss mild digs, sarcasm and "yes, same" pile-on lines. This is the biggest gap and it is the same for both engines: it is in the readers, not in FEM's rules.
+2. **The quiet track fires on the wrong people.** On all 5 quiet-harm chats the AI labellers say Q2 and FEM says Q1 or nothing. Cause seen in one chat: the ignored person's 3rd unanswered message is the last or near the last message, so it cannot be confirmed (fewer than 2 later answered messages), so only 2 count; and an ordinary person (answered less often by chance because replies point at other messages) also gets Q1. The spec says the track must compare a person with what the group does for others; that comparison is not built. FEM quiet stage matches the consensus exactly on 37% of chats (within one on 100%), with no Q2 flags at all.
+3. The gap for the loud stage is a reader problem, so the trained AI reader (phase 3) matters more than any rule change to FEM.
+**Honest limits.** AI-written chats, AI labels, one family of labellers dominating the consensus, 40 chats. The consensus is whatever two Claude instances and one Qwen agree on. It shows where the engines and the AIs disagree; it does not show who is right.

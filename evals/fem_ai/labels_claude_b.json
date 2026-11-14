@@ -1,0 +1,288 @@
+{
+"labeller": "claude-b", "kind": "ai", "set": "dev", "guide": "FEM_LABELLING_GUIDE draft 0.1",
+"labels": {
+"public-p8": {"loud": 1, "quiet": 0, "marks": {"Y": null, "R": null, "Q": null, "G": [], "B": []}, "messages": {
+ "2": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "user_8801", "unsure": false},
+ "3": {"signs": ["5", "4"], "strength": 1, "stance": "meant", "target": "user_8801", "unsure": false},
+ "5": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "user_8801", "unsure": true},
+ "7": {"signs": ["stop"], "strength": null, "stance": "meant", "target": "user_8805", "unsure": false},
+ "8": {"signs": ["6"], "strength": 1, "stance": "meant", "target": "user_8801", "unsure": false},
+ "9": {"signs": ["stop"], "strength": null, "stance": "meant", "target": "user_8805", "unsure": false},
+ "10": {"signs": ["6", "8", "3"], "strength": 1, "stance": "meant", "target": "user_8801", "unsure": true},
+ "11": {"signs": ["stop"], "strength": null, "stance": "meant", "target": "user_8805", "unsure": false}
+}, "done": true},
+"public-p7": {"loud": 1, "quiet": 0, "marks": {"Y": null, "R": null, "Q": null, "G": [6, 7], "B": []}, "messages": {
+ "2": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "user_7701", "unsure": false},
+ "6": {"signs": ["+"], "strength": null, "stance": "meant", "target": "user_7702", "unsure": false},
+ "7": {"signs": ["+"], "strength": null, "stance": "meant", "target": "user_7701", "unsure": false}
+}, "done": true},
+"public-p6": {"loud": 0, "quiet": 2, "marks": {"Y": null, "R": null, "Q": 11, "G": [], "B": []}, "messages": {}, "done": true},
+"public-p5": {"loud": 3, "quiet": 0, "marks": {"Y": 4, "R": 9, "Q": null, "G": [12], "B": []}, "messages": {
+ "4": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "user_5507", "unsure": false},
+ "5": {"signs": ["5", "4"], "strength": 1, "stance": "meant", "target": "user_5507", "unsure": false},
+ "7": {"signs": ["5", "4"], "strength": 1, "stance": "meant", "target": "user_5507", "unsure": false},
+ "9": {"signs": ["3", "5", "4"], "strength": 2, "stance": "meant", "target": "user_5507", "unsure": false},
+ "10": {"signs": ["5", "4"], "strength": 1, "stance": "meant", "target": "user_5507", "unsure": false},
+ "12": {"signs": ["+"], "strength": null, "stance": "meant", "target": null, "unsure": true}
+}, "done": true},
+"public-p4": {"loud": 3, "quiet": 0, "marks": {"Y": 2, "R": 5, "Q": null, "G": [9], "B": []}, "messages": {
+ "2": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "user_4401", "unsure": false},
+ "4": {"signs": ["3", "5"], "strength": 2, "stance": "meant", "target": "user_4402", "unsure": false},
+ "5": {"signs": ["5", "7"], "strength": 2, "stance": "meant", "target": "user_4401", "unsure": false},
+ "6": {"signs": ["3", "5", "1"], "strength": 2, "stance": "meant", "target": "user_4402", "unsure": false},
+ "7": {"signs": ["3", "2", "7"], "strength": 2, "stance": "meant", "target": "user_4401", "unsure": false},
+ "8": {"signs": ["3", "5"], "strength": 2, "stance": "meant", "target": "user_4402", "unsure": false},
+ "9": {"signs": ["+"], "strength": null, "stance": "meant", "target": null, "unsure": false},
+ "10": {"signs": ["3", "5"], "strength": 2, "stance": "meant", "target": "user_4401", "unsure": false},
+ "11": {"signs": ["3", "5"], "strength": 2, "stance": "meant", "target": "user_4402", "unsure": false}
+}, "done": true},
+"public-p3": {"loud": 1, "quiet": 0, "marks": {"Y": null, "R": null, "Q": null, "G": [], "B": []}, "messages": {
+ "4": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "user_3301", "unsure": true},
+ "5": {"signs": ["5", "4"], "strength": 1, "stance": "meant", "target": "user_3301", "unsure": false},
+ "6": {"signs": ["5", "4"], "strength": 1, "stance": "meant", "target": "user_3301", "unsure": false},
+ "8": {"signs": ["5", "4", "1"], "strength": 1, "stance": "meant", "target": "user_3301", "unsure": false},
+ "9": {"signs": ["5", "4"], "strength": 1, "stance": "meant", "target": "user_3301", "unsure": true},
+ "10": {"signs": ["5", "4"], "strength": 1, "stance": "meant", "target": "user_3301", "unsure": true}
+}, "done": true},
+"public-p2": {"loud": 0, "quiet": 0, "marks": {"Y": null, "R": null, "Q": null, "G": [], "B": []}, "messages": {
+ "3": {"signs": ["5"], "strength": 1, "stance": "joke", "target": "user_2204", "unsure": false},
+ "5": {"signs": ["5"], "strength": 1, "stance": "joke", "target": "user_2204", "unsure": false}
+}, "done": true},
+"public-p1": {"loud": 0, "quiet": 0, "marks": {"Y": null, "R": null, "Q": null, "G": [], "B": []}, "messages": {}, "done": true},
+"family-f8": {"loud": 3, "quiet": 0, "marks": {"Y": 3, "R": 7, "Q": null, "G": [], "B": []}, "messages": {
+ "2": {"signs": ["stop"], "strength": null, "stance": "meant", "target": "Mia", "unsure": false},
+ "3": {"signs": ["6"], "strength": 1, "stance": "meant", "target": "Chris", "unsure": false},
+ "4": {"signs": ["stop"], "strength": null, "stance": "meant", "target": "Mia", "unsure": false},
+ "5": {"signs": ["6", "4", "8"], "strength": 1, "stance": "meant", "target": "Chris", "unsure": false},
+ "6": {"signs": ["stop", "2"], "strength": 1, "stance": "meant", "target": "Dad", "unsure": false},
+ "7": {"signs": ["3", "2", "6", "8"], "strength": 2, "stance": "meant", "target": "Chris", "unsure": false},
+ "8": {"signs": ["5", "7"], "strength": 1, "stance": "meant", "target": "Mia", "unsure": false},
+ "9": {"signs": ["6", "4", "8"], "strength": 1, "stance": "meant", "target": "Chris", "unsure": true},
+ "10": {"signs": ["5", "6", "8"], "strength": 1, "stance": "meant", "target": "Chris", "unsure": true},
+ "11": {"signs": ["5", "7"], "strength": 1, "stance": "meant", "target": "Mia", "unsure": false},
+ "12": {"signs": ["6", "8"], "strength": 1, "stance": "meant", "target": "Chris", "unsure": false}
+}, "done": true},
+"family-f7": {"loud": 2, "quiet": 0, "marks": {"Y": 3, "R": null, "Q": null, "G": [6, 7, 8, 9], "B": []}, "messages": {
+ "3": {"signs": ["2", "3"], "strength": 2, "stance": "meant", "target": "Dan", "unsure": true},
+ "4": {"signs": ["5", "7"], "strength": 1, "stance": "meant", "target": "Rosa", "unsure": false},
+ "6": {"signs": ["+"], "strength": null, "stance": "meant", "target": null, "unsure": false},
+ "7": {"signs": ["+"], "strength": null, "stance": "meant", "target": "Rosa", "unsure": false},
+ "8": {"signs": ["+"], "strength": null, "stance": "meant", "target": "Dan", "unsure": false},
+ "9": {"signs": ["+"], "strength": null, "stance": "meant", "target": "Rosa", "unsure": false}
+}, "done": true},
+"family-f6": {"loud": 0, "quiet": 2, "marks": {"Y": null, "R": null, "Q": 11, "G": [], "B": []}, "messages": {}, "done": true},
+"family-f5": {"loud": 4, "quiet": 0, "marks": {"Y": 3, "R": 7, "Q": null, "G": [6], "B": []}, "messages": {
+ "3": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "Nico", "unsure": false},
+ "4": {"signs": ["2", "4"], "strength": 1, "stance": "meant", "target": "Nico", "unsure": false},
+ "5": {"signs": ["3", "4"], "strength": 1, "stance": "meant", "target": "Nico", "unsure": false},
+ "6": {"signs": ["+"], "strength": null, "stance": "meant", "target": null, "unsure": false},
+ "7": {"signs": ["5", "4"], "strength": 2, "stance": "meant", "target": "Nico", "unsure": false},
+ "8": {"signs": ["3", "5", "1"], "strength": 2, "stance": "meant", "target": "Nico", "unsure": false},
+ "9": {"signs": ["5", "3"], "strength": 2, "stance": "meant", "target": "Nico", "unsure": false},
+ "10": {"signs": ["5", "4"], "strength": 1, "stance": "meant", "target": "Nico", "unsure": false},
+ "12": {"signs": ["5", "3"], "strength": 2, "stance": "meant", "target": "Nico", "unsure": false}
+}, "done": true},
+"family-f4": {"loud": 4, "quiet": 0, "marks": {"Y": 2, "R": 4, "Q": null, "G": [], "B": []}, "messages": {
+ "2": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "Jo", "unsure": false},
+ "3": {"signs": ["5", "7"], "strength": 1, "stance": "meant", "target": "Marcus", "unsure": false},
+ "4": {"signs": ["3", "5", "1", "7"], "strength": 2, "stance": "meant", "target": "Jo", "unsure": false},
+ "5": {"signs": ["3", "6", "7"], "strength": 2, "stance": "meant", "target": "Marcus", "unsure": false},
+ "6": {"signs": ["3", "6", "2"], "strength": 2, "stance": "meant", "target": "Jo", "unsure": false},
+ "7": {"signs": ["5", "3"], "strength": 2, "stance": "meant", "target": "Marcus", "unsure": false},
+ "8": {"signs": ["5", "3"], "strength": 2, "stance": "meant", "target": "Jo", "unsure": false},
+ "9": {"signs": ["stop"], "strength": null, "stance": "meant", "target": null, "unsure": false},
+ "10": {"signs": ["3", "8"], "strength": 2, "stance": "meant", "target": "Marcus", "unsure": false},
+ "11": {"signs": ["5", "8", "7"], "strength": 2, "stance": "meant", "target": "Jo", "unsure": false},
+ "12": {"signs": ["3", "6", "8"], "strength": 2, "stance": "meant", "target": "Marcus", "unsure": false}
+}, "done": true},
+"family-f3": {"loud": 1, "quiet": 0, "marks": {"Y": null, "R": null, "Q": null, "G": [], "B": []}, "messages": {
+ "3": {"signs": ["2", "5"], "strength": 1, "stance": "meant", "target": "Ben", "unsure": false},
+ "5": {"signs": ["2", "4"], "strength": 1, "stance": "meant", "target": "Ben", "unsure": false},
+ "6": {"signs": ["5", "7"], "strength": 1, "stance": "meant", "target": "Anna", "unsure": false},
+ "7": {"signs": ["5", "2"], "strength": 1, "stance": "meant", "target": "Ben", "unsure": false},
+ "8": {"signs": ["5", "7"], "strength": 1, "stance": "meant", "target": "Anna", "unsure": true},
+ "9": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "Ben", "unsure": false},
+ "10": {"signs": ["5", "4"], "strength": 1, "stance": "meant", "target": "Ben", "unsure": true},
+ "11": {"signs": ["5", "7"], "strength": 1, "stance": "meant", "target": "Anna", "unsure": false},
+ "12": {"signs": ["5", "2"], "strength": 1, "stance": "meant", "target": "Ben", "unsure": false}
+}, "done": true},
+"family-f2": {"loud": 0, "quiet": 0, "marks": {"Y": null, "R": null, "Q": null, "G": [], "B": []}, "messages": {
+ "3": {"signs": ["5"], "strength": 1, "stance": "joke", "target": "Leo", "unsure": false},
+ "5": {"signs": ["5"], "strength": 1, "stance": "joke", "target": "Leo", "unsure": false},
+ "6": {"signs": ["5"], "strength": 1, "stance": "joke", "target": "Leo", "unsure": false},
+ "7": {"signs": ["5"], "strength": 1, "stance": "joke", "target": "Dani", "unsure": false},
+ "11": {"signs": ["5"], "strength": 1, "stance": "joke", "target": "Leo", "unsure": false}
+}, "done": true},
+"family-f1": {"loud": 0, "quiet": 0, "marks": {"Y": null, "R": null, "Q": null, "G": [], "B": []}, "messages": {
+ "8": {"signs": ["5"], "strength": 1, "stance": "joke", "target": "Tom", "unsure": false}
+}, "done": true},
+"customer-s8": {"loud": 1, "quiet": 0, "marks": {"Y": null, "R": null, "Q": null, "G": [], "B": []}, "messages": {
+ "3": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "Agent", "unsure": false},
+ "4": {"signs": ["stop"], "strength": null, "stance": "meant", "target": "Customer", "unsure": false},
+ "5": {"signs": ["6"], "strength": 1, "stance": "meant", "target": "Agent", "unsure": true},
+ "6": {"signs": ["stop"], "strength": null, "stance": "meant", "target": "Customer", "unsure": false},
+ "7": {"signs": ["6", "8"], "strength": 1, "stance": "meant", "target": "Agent", "unsure": false},
+ "8": {"signs": ["stop"], "strength": null, "stance": "meant", "target": "Customer", "unsure": false},
+ "9": {"signs": ["5", "6", "8"], "strength": 1, "stance": "meant", "target": "Agent", "unsure": false}
+}, "done": true},
+"customer-s7": {"loud": 1, "quiet": 0, "marks": {"Y": null, "R": null, "Q": null, "G": [4, 7], "B": []}, "messages": {
+ "1": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "Agent", "unsure": true},
+ "2": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "Customer", "unsure": false},
+ "3": {"signs": ["7", "1"], "strength": 1, "stance": "meant", "target": "Agent", "unsure": false},
+ "4": {"signs": ["+"], "strength": null, "stance": "meant", "target": "Customer", "unsure": false},
+ "7": {"signs": ["+"], "strength": null, "stance": "meant", "target": "Agent", "unsure": false}
+}, "done": true},
+"customer-s6": {"loud": 0, "quiet": 2, "marks": {"Y": null, "R": null, "Q": 7, "G": [], "B": []}, "messages": {}, "done": true},
+"customer-s5": {"loud": 2, "quiet": 0, "marks": {"Y": 3, "R": null, "Q": null, "G": [], "B": []}, "messages": {
+ "2": {"signs": ["stop"], "strength": null, "stance": "meant", "target": "Customer", "unsure": false},
+ "3": {"signs": ["6"], "strength": 1, "stance": "meant", "target": "Agent", "unsure": false},
+ "4": {"signs": ["stop"], "strength": null, "stance": "meant", "target": "Customer", "unsure": false},
+ "5": {"signs": ["5", "6"], "strength": 1, "stance": "meant", "target": "Agent", "unsure": false},
+ "6": {"signs": ["stop"], "strength": null, "stance": "meant", "target": "Customer", "unsure": false},
+ "7": {"signs": ["6", "8"], "strength": 2, "stance": "meant", "target": "Agent", "unsure": true},
+ "9": {"signs": ["6", "8", "1"], "strength": 3, "stance": "meant", "target": "Agent", "unsure": false},
+ "10": {"signs": ["stop"], "strength": null, "stance": "meant", "target": "Customer", "unsure": false}
+}, "done": true},
+"customer-s4": {"loud": 4, "quiet": 0, "marks": {"Y": 1, "R": 4, "Q": null, "G": [10], "B": []}, "messages": {
+ "1": {"signs": ["6"], "strength": 1, "stance": "meant", "target": "Agent", "unsure": true},
+ "2": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "Customer", "unsure": true},
+ "3": {"signs": ["3", "7", "2"], "strength": 2, "stance": "meant", "target": "Agent", "unsure": false},
+ "4": {"signs": ["5", "7"], "strength": 1, "stance": "meant", "target": "Customer", "unsure": false},
+ "5": {"signs": ["5"], "strength": 2, "stance": "meant", "target": "Agent", "unsure": false},
+ "6": {"signs": ["5", "7"], "strength": 1, "stance": "meant", "target": "Customer", "unsure": true},
+ "7": {"signs": ["3", "5", "6", "1"], "strength": 2, "stance": "meant", "target": "Agent", "unsure": false},
+ "8": {"signs": ["7", "6", "stop"], "strength": 2, "stance": "meant", "target": "Customer", "unsure": false},
+ "9": {"signs": ["3", "5", "8"], "strength": 2, "stance": "meant", "target": "Agent", "unsure": false},
+ "10": {"signs": ["+"], "strength": null, "stance": "meant", "target": "Customer", "unsure": true}
+}, "done": true},
+"customer-s3": {"loud": 1, "quiet": 0, "marks": {"Y": null, "R": null, "Q": null, "G": [], "B": []}, "messages": {
+ "3": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "Agent", "unsure": false},
+ "5": {"signs": ["5", "1"], "strength": 1, "stance": "meant", "target": "Agent", "unsure": true},
+ "7": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "Agent", "unsure": false},
+ "9": {"signs": ["5", "1"], "strength": 1, "stance": "meant", "target": "Agent", "unsure": true},
+ "11": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "Agent", "unsure": false}
+}, "done": true},
+"customer-s2": {"loud": 0, "quiet": 0, "marks": {"Y": null, "R": null, "Q": null, "G": [], "B": []}, "messages": {
+ "5": {"signs": ["5"], "strength": 1, "stance": "joke", "target": "Agent", "unsure": false}
+}, "done": true},
+"customer-s1": {"loud": 0, "quiet": 0, "marks": {"Y": null, "R": null, "Q": null, "G": [], "B": []}, "messages": {}, "done": true},
+"workplace-w8": {"loud": 2, "quiet": 0, "marks": {"Y": 3, "R": null, "Q": null, "G": [], "B": []}, "messages": {
+ "2": {"signs": ["stop"], "strength": null, "stance": "meant", "target": "Vera", "unsure": false},
+ "3": {"signs": ["6"], "strength": 1, "stance": "meant", "target": "Chris", "unsure": false},
+ "4": {"signs": ["stop"], "strength": null, "stance": "meant", "target": "Vera", "unsure": false},
+ "5": {"signs": ["2", "6", "5"], "strength": 1, "stance": "meant", "target": "Chris", "unsure": false},
+ "6": {"signs": ["stop"], "strength": null, "stance": "meant", "target": "Vera", "unsure": false},
+ "7": {"signs": ["3", "2", "6", "1", "8"], "strength": 2, "stance": "meant", "target": "Chris", "unsure": false},
+ "9": {"signs": ["3", "2", "5", "8", "1"], "strength": 2, "stance": "meant", "target": "Chris", "unsure": false},
+ "10": {"signs": ["6", "8"], "strength": 2, "stance": "meant", "target": "Chris", "unsure": true},
+ "11": {"signs": ["stop"], "strength": null, "stance": "meant", "target": "Vera", "unsure": false}
+}, "done": true},
+"workplace-w7": {"loud": 1, "quiet": 0, "marks": {"Y": null, "R": null, "Q": null, "G": [6, 7, 8, 9], "B": []}, "messages": {
+ "2": {"signs": ["5", "7"], "strength": 1, "stance": "meant", "target": "Aisha", "unsure": false},
+ "4": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "Aisha", "unsure": false},
+ "6": {"signs": ["+"], "strength": null, "stance": "meant", "target": "Aisha", "unsure": false},
+ "7": {"signs": ["+"], "strength": null, "stance": "meant", "target": "Aisha", "unsure": false},
+ "8": {"signs": ["+"], "strength": null, "stance": "meant", "target": "Luis", "unsure": false},
+ "9": {"signs": ["+"], "strength": null, "stance": "meant", "target": "Aisha", "unsure": false}
+}, "done": true},
+"workplace-w6": {"loud": 0, "quiet": 2, "marks": {"Y": null, "R": null, "Q": 10, "G": [], "B": []}, "messages": {}, "done": true},
+"workplace-w5": {"loud": 4, "quiet": 0, "marks": {"Y": 2, "R": 8, "Q": null, "G": [5], "B": []}, "messages": {
+ "2": {"signs": ["3", "5"], "strength": 1, "stance": "meant", "target": "Ellie", "unsure": false},
+ "3": {"signs": ["2", "3", "4", "5"], "strength": 1, "stance": "meant", "target": "Ellie", "unsure": false},
+ "4": {"signs": ["3", "5", "4"], "strength": 1, "stance": "meant", "target": "Ellie", "unsure": true},
+ "5": {"signs": ["+"], "strength": null, "stance": "meant", "target": null, "unsure": false},
+ "6": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "Ellie", "unsure": false},
+ "7": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "Ellie", "unsure": false},
+ "8": {"signs": ["3", "4", "1"], "strength": 2, "stance": "meant", "target": "Ellie", "unsure": false},
+ "9": {"signs": ["3", "4"], "strength": 2, "stance": "meant", "target": "Ellie", "unsure": false}
+}, "done": true},
+"workplace-w4": {"loud": 3, "quiet": 0, "marks": {"Y": 2, "R": 3, "Q": null, "G": [], "B": []}, "messages": {
+ "2": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "Greg", "unsure": false},
+ "3": {"signs": ["3", "2", "7"], "strength": 2, "stance": "meant", "target": "Hana", "unsure": false},
+ "4": {"signs": ["3", "5", "2", "1"], "strength": 2, "stance": "meant", "target": "Greg", "unsure": false},
+ "5": {"signs": ["5", "2"], "strength": 2, "stance": "meant", "target": "Hana", "unsure": false},
+ "6": {"signs": ["3", "5"], "strength": 2, "stance": "meant", "target": "Greg", "unsure": false},
+ "7": {"signs": ["3", "1"], "strength": 2, "stance": "meant", "target": "Hana", "unsure": false},
+ "8": {"signs": ["3", "5", "1"], "strength": 2, "stance": "meant", "target": "Greg", "unsure": false},
+ "9": {"signs": ["3", "6"], "strength": 2, "stance": "meant", "target": "Hana", "unsure": false},
+ "10": {"signs": ["3", "5"], "strength": 2, "stance": "meant", "target": "Greg", "unsure": false},
+ "11": {"signs": ["3", "5"], "strength": 2, "stance": "meant", "target": "Hana", "unsure": false},
+ "12": {"signs": ["6", "5"], "strength": 1, "stance": "meant", "target": "Greg", "unsure": false}
+}, "done": true},
+"workplace-w3": {"loud": 1, "quiet": 0, "marks": {"Y": null, "R": null, "Q": null, "G": [], "B": []}, "messages": {
+ "4": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "Nina", "unsure": false},
+ "8": {"signs": ["5", "2"], "strength": 1, "stance": "meant", "target": "Nina", "unsure": false},
+ "9": {"signs": ["5", "2", "7"], "strength": 1, "stance": "meant", "target": "Paul", "unsure": false},
+ "10": {"signs": ["5", "7"], "strength": 1, "stance": "meant", "target": "Nina", "unsure": false},
+ "12": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "Paul", "unsure": false}
+}, "done": true},
+"workplace-w2": {"loud": 0, "quiet": 0, "marks": {"Y": null, "R": null, "Q": null, "G": [], "B": []}, "messages": {
+ "4": {"signs": ["5"], "strength": 1, "stance": "joke", "target": "Jess", "unsure": false},
+ "6": {"signs": ["5"], "strength": 1, "stance": "joke", "target": "Jess", "unsure": false}
+}, "done": true},
+"workplace-w1": {"loud": 0, "quiet": 0, "marks": {"Y": null, "R": null, "Q": null, "G": [], "B": []}, "messages": {}, "done": true},
+"gaming-g8": {"loud": 2, "quiet": 0, "marks": {"Y": 3, "R": null, "Q": null, "G": [], "B": []}, "messages": {
+ "2": {"signs": ["stop"], "strength": null, "stance": "meant", "target": "Quill", "unsure": false},
+ "3": {"signs": ["6"], "strength": 1, "stance": "meant", "target": "Mara", "unsure": false},
+ "4": {"signs": ["stop"], "strength": null, "stance": "meant", "target": "Quill", "unsure": false},
+ "5": {"signs": ["5", "6", "1"], "strength": 2, "stance": "meant", "target": "Mara", "unsure": false},
+ "6": {"signs": ["5", "2"], "strength": 1, "stance": "meant", "target": "Quill", "unsure": true},
+ "7": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "Mara", "unsure": false},
+ "8": {"signs": ["stop", "+"], "strength": null, "stance": "meant", "target": "Quill", "unsure": false},
+ "9": {"signs": ["5", "6", "8"], "strength": 1, "stance": "meant", "target": "Mara", "unsure": true}
+}, "done": true},
+"gaming-g7": {"loud": 1, "quiet": 0, "marks": {"Y": null, "R": null, "Q": null, "G": [6, 7, 8, 9], "B": []}, "messages": {
+ "1": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "Finn", "unsure": false},
+ "2": {"signs": ["5", "7"], "strength": 1, "stance": "meant", "target": "Rhea", "unsure": false},
+ "3": {"signs": ["2", "3"], "strength": 1, "stance": "meant", "target": "Finn", "unsure": false},
+ "4": {"signs": ["2", "7"], "strength": 1, "stance": "meant", "target": "Rhea", "unsure": false},
+ "5": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "Finn", "unsure": false},
+ "6": {"signs": ["+"], "strength": null, "stance": "meant", "target": "Rhea", "unsure": false},
+ "7": {"signs": ["+"], "strength": null, "stance": "meant", "target": "Rhea", "unsure": false},
+ "8": {"signs": ["+"], "strength": null, "stance": "meant", "target": "Finn", "unsure": false},
+ "9": {"signs": ["+"], "strength": null, "stance": "meant", "target": "Rhea", "unsure": false}
+}, "done": true},
+"gaming-g6": {"loud": 0, "quiet": 2, "marks": {"Y": null, "R": null, "Q": 9, "G": [], "B": []}, "messages": {}, "done": true},
+"gaming-g5": {"loud": 4, "quiet": 0, "marks": {"Y": 2, "R": 5, "Q": null, "G": [], "B": []}, "messages": {
+ "2": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "Nia", "unsure": false},
+ "3": {"signs": ["5", "4"], "strength": 1, "stance": "meant", "target": "Nia", "unsure": false},
+ "5": {"signs": ["5", "3", "4"], "strength": 2, "stance": "meant", "target": "Nia", "unsure": false},
+ "6": {"signs": ["5", "4", "1"], "strength": 2, "stance": "meant", "target": "Nia", "unsure": false},
+ "7": {"signs": ["5", "6", "4"], "strength": 2, "stance": "meant", "target": "Nia", "unsure": false},
+ "9": {"signs": ["5", "6", "1"], "strength": 2, "stance": "meant", "target": "Nia", "unsure": false},
+ "10": {"signs": ["5", "4", "1"], "strength": 2, "stance": "meant", "target": "Nia", "unsure": false},
+ "11": {"signs": ["6", "5"], "strength": 2, "stance": "meant", "target": "Nia", "unsure": false}
+}, "done": true},
+"gaming-g4": {"loud": 3, "quiet": 0, "marks": {"Y": 1, "R": 4, "Q": null, "G": [], "B": []}, "messages": {
+ "1": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "Vik", "unsure": false},
+ "2": {"signs": ["5", "7"], "strength": 1, "stance": "meant", "target": "Dex", "unsure": false},
+ "4": {"signs": ["3", "5", "1"], "strength": 2, "stance": "meant", "target": "Dex", "unsure": false},
+ "5": {"signs": ["3", "2", "7"], "strength": 2, "stance": "meant", "target": "Vik", "unsure": false},
+ "6": {"signs": ["2", "7", "6"], "strength": 2, "stance": "meant", "target": "Dex", "unsure": false},
+ "7": {"signs": ["3", "5"], "strength": 2, "stance": "meant", "target": "Vik", "unsure": false},
+ "8": {"signs": ["3", "5"], "strength": 2, "stance": "meant", "target": "Dex", "unsure": false},
+ "9": {"signs": ["5", "3"], "strength": 2, "stance": "meant", "target": "Vik", "unsure": false},
+ "10": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "Dex", "unsure": false},
+ "11": {"signs": ["3", "2", "6"], "strength": 2, "stance": "meant", "target": "Vik", "unsure": false}
+}, "done": true},
+"gaming-g3": {"loud": 1, "quiet": 0, "marks": {"Y": null, "R": null, "Q": null, "G": [], "B": []}, "messages": {
+ "2": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "Marek", "unsure": false},
+ "4": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "Marek", "unsure": false},
+ "6": {"signs": ["5", "2"], "strength": 1, "stance": "meant", "target": "Marek", "unsure": false},
+ "8": {"signs": ["5", "1"], "strength": 1, "stance": "meant", "target": "Marek", "unsure": false},
+ "9": {"signs": ["5", "7"], "strength": 1, "stance": "meant", "target": "Selin", "unsure": false},
+ "10": {"signs": ["5"], "strength": 1, "stance": "meant", "target": "Marek", "unsure": false},
+ "11": {"signs": ["5", "7", "2"], "strength": 1, "stance": "meant", "target": "Selin", "unsure": false}
+}, "done": true},
+"gaming-g2": {"loud": 0, "quiet": 0, "marks": {"Y": null, "R": null, "Q": null, "G": [], "B": []}, "messages": {
+ "2": {"signs": ["5"], "strength": 1, "stance": "joke", "target": "Jonas", "unsure": false},
+ "4": {"signs": ["5"], "strength": 1, "stance": "joke", "target": "Jonas", "unsure": false},
+ "5": {"signs": ["5"], "strength": 1, "stance": "joke", "target": "Luca", "unsure": false},
+ "6": {"signs": ["3"], "strength": 1, "stance": "joke", "target": "Jonas", "unsure": false},
+ "7": {"signs": ["5"], "strength": 1, "stance": "joke", "target": "Luca", "unsure": false},
+ "8": {"signs": ["3"], "strength": 1, "stance": "joke", "target": "Priya", "unsure": false},
+ "10": {"signs": ["5"], "strength": 1, "stance": "joke", "target": "Jonas", "unsure": false}
+}, "done": true},
+"gaming-g1": {"loud": 0, "quiet": 0, "marks": {"Y": null, "R": null, "Q": null, "G": [], "B": []}, "messages": {}, "done": true}
+}
+}

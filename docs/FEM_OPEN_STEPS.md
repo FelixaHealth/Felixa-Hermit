@@ -5,7 +5,10 @@ Every step I recommended and have not finished. When one is done or dropped, it 
 ## Open
 | # | Step | Effort | Status |
 |---|---|---|---|
-| 1 | **AI-only evaluation:** two or more AI labellers, consensus labels, score FEM and the Core against them. Report "agreement with AI consensus", never "accuracy" | high | **Recommended next.** Waiting for "go" |
+| 1 | ~~AI-only evaluation~~ | high | **Done 2026-11-14** (40 chats, 3 AI labellers). See the log |
+| 11 | **Quiet track: compare a person with the group** (spec 7: against what the group does for others) and handle the end of a chat, where a third unanswered message cannot be confirmed. Today it misses real Q2 and flags ordinary people with Q1 | high | **Recommended next** (found by step 1) |
+| 12 | **Better reader for mild digs, sarcasm and pile-on lines** (both engines miss them: 8 of 8 S1 chats read as S0). This is the AI reader (step 5), tested with the AI benchmark | high | After step 11. Same as step 5 |
+| 13 | Add a bigger Ollama labeller (`qwen2.5:32b`) and a non-Claude set of chat writers to cut the same-family bias in the consensus | medium | Later |
 | 2 | Survey public datasets that have human labels (licence, label fit), small importer, separate human check | medium | After step 1 |
 | 3 | Put the live reader on a page (real-time reading) | high | Code exists (`LiveReader`, `fem_adapter.Live`). No page uses it |
 | 4 | Map the app's contexts to FEM profiles (Kids, General, Gaming and adults). Today the tab always uses General | medium | Not started |
