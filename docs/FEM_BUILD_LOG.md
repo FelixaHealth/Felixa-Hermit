@@ -1,0 +1,38 @@
+# FEM build log
+
+## Phase 1 (2026-11-14): data model, checker, signs, behaviour signals, gate
+
+**Built.** Package `server/ptb_app/felixa_fem/` (standard library only; imports nothing from `ptb_app` or `felixa_core`; no model calls) and `server/ptb_app/fem_adapter.py` (the only part that imports the app). Tests: `tests/test_felixa_fem.py`, `tests/test_fem_adapter.py` (46 tests pass), `tests/test_felixa_core.py` still passes (36). The 15-minute full suite was not run. Tests use the Python of `/Users/felixa/VitoApp/.venv` because the system Pythons lack starlette; `.venv` in this folder does not exist.
+
+**Not built.** Predicates, loud track (S0 to S4), quiet track (Q0 to Q3), marks (Y W R Q G B), outlook, AI reader, engine switch in the app, human rater tool. `analyze_phase1` gives events, behaviour signals, the gate and notes, and no stage, risk or outlook. Nothing is calibrated; no accuracy claim.
+
+**Entry point.** `felixa_fem.analyze_phase1(messages, candidates, profile=None, gate_threshold=None)`. App side: `fem_adapter.run(prepared, flags, profile, banter)`.
+
+| File | What |
+|---|---|
+| `model.py` | Message, Candidate, Event, Exchange. Unknown stays None. |
+| `signs.py` | Signs 1 to 8 and repair as data (group, risk points), codes with strength floors, code to sign table. |
+| `profiles.py` | Kids, General, Gaming and adults (spec section 2) as data. |
+| `checker.py` | Exchange grouping and the checker (the server decides). |
+| `behaviour.py` | Gate, reply gaps, baseline, answered/unanswered, repeats, slow replies, presence. |
+| `analyze.py` | The entry point. |
+
+## Defaults used
+Gate: half of the messages have a time or a reply link. Exchange gap 4 hours. Window 6 (Kids 8). Ignored after k times the group's normal (Kids 1, General 2, Gaming and adults 3). Baseline needs at least 3 measured gaps from other people, else it is unknown. Ignored needs at least 2 later messages from others that got answers. Slow replies: 2 or more replies slower than k times normal, the later one not faster. "Stopped writing": 10 group messages with nothing from the person. Repeat: same words (95 percent equal after cleaning, 4 characters or more). Profile settings for swearing, mild digs, S3 needs and outlook levels are stored but not used yet.
+
+## Decisions I had to make (please check)
+1. **Spec over Core: no target means not counted.** The Core keeps a harmful message with no known target as supported. The spec (section 3) says a sign needs a known target, so FEM marks it "insufficient", no strength. A writer is never their own target.
+2. **Code to sign table** (the spec has none): ESC-02 gives sign 3; ESC-01, 03, 05 give sign 5 (contempt); ESC-04, 06, 07 give sign 6 (pressure); ESC-14 gives repair; ESC-10 (call to exclude) has no sign yet, phase 2 uses it for S4. Signs 1, 4, 7, 8 are worked out by the server across messages (phase 2); a reader that proposes them, or codes ESC-08, 09, 11, 12, 13, is ignored and a note says so.
+3. **"Ignored" is stricter than spec 7.** A message that is answered late is `answered_late`, not ignored. Ignored means never answered, the answer was due, and at least 2 later messages from others got answers. Reason: the owner's test case, a busy person answering late once, must not read as ignored. Lateness goes to the slow-replies sign, which needs two. If the chat ended before the answer was due the state is `too_early`; with no baseline or no times it is `unknown`. Never "calm".
+4. **Gate counts** a message if it has a time, or a reply link to a message that is in the chat. A thread id alone does not count. Presence messages are not counted.
+5. **Without reply links in the chat**, "answered" falls back to the next message from someone else (basis `order`, weaker). With links, only a reply link answers.
+6. **Not read returns no events**, even though candidates were given, so words alone never show a result. The count of candidates received is kept.
+7. **Sign 2 rule** (adapter): a sweeping word, an old matter or a second complaint, plus "you", in a message answering someone, and an earlier endorsed harmful message between the same two people. Strength 1, 2 with a personal attack. The first message of a chat can never be sign 2. **Sign 5 rule**: a short list of sneers ("Wow, so helpful.", "Nice try, genius.", "Cry harder.", "Slow clap." and a few more), strength 1, excused by a laugh or thanks.
+8. Adapter does not carry over the Core run's whole-chat strict softening or the relaxed level's extra leniency; the banter level only goes into the word rules and flags.
+9. Messages set aside by the hand-off screen get no candidate; their numbers are in `held_for_review`.
+
+## Known weaknesses seen while testing (existing word rules, not changed)
+"I would never say you are clueless." is read as meant (the rule misses "never say"). "Nobody asked for coffee yet" and "Everyone should ignore the new rota" fire the dismissal and exclusion rules. FEM inherits these; the human labels will show how often.
+
+## Left for phase 2
+Predicates (section 5), loud and quiet tracks (6, 7) using the profile values, marks (8), the cool-down, then the labelling work before any tuning. Open owner decisions in spec section 14 are unchanged. One new one: whether "ignored" should follow spec 7 literally (decision 3).

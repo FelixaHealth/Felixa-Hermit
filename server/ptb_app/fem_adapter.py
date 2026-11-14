@@ -1,0 +1,100 @@
+"""PTB's side of FEM (docs/ESCALATION_MODEL_SPEC.md, section 12, phase 1). It turns what PTB already reads into the candidates felixa_fem checks:
+  - the word rules of escalation_adapter (insults, ultimatums, dismissals, calls to exclude, refusals, apologies)
+  - the engine's flags (a behaviour becomes an ESC code)
+  - two small new word rules: sign 2 (the issue spreads) and sign 5 (contempt)
+They only propose. felixa_fem decides. Words never decide alone: with too little timing or reply-link data the answer is "not read". Nothing here edits the Core or escalation_adapter; it only calls them.
+Not carried over from the Core's run(): the strict softening of whole chats and the relaxed level's extra leniency (_relax); the word rules and flags get the banter level as they do in the Core, nothing more."""
+from __future__ import annotations
+import re
+from typing import Any, Mapping, Sequence
+
+from . import escalation_adapter as ea
+from . import felixa_fem
+
+WITHHELD = ea.WITHHELD
+_rx = ea._rx
+
+# Sign 2, the issue spreads (spec 3.1). (a) a sweeping word about the person, (b) an old matter, (c) a second complaint. The message must also be aimed at someone ("you").
+SWEEPING = _rx(r"you(?:'?re| are)? (?:always|never)", r"every (?:single )?time", r"as usual", r"once again", r"yet again", r"you (?:always|never)", r"(?:always|never) (?:the same|the same thing)")
+OLD_MATTER = _rx(r"last (?:week|month|year|time)", r"remember when", r"you also", r"the other day", r"back when you", r"(?:and )?that time (?:you|when you)")
+SECOND_COMPLAINT = _rx(r"and another thing", r"on top of that", r"while we'?re at it", r"and don'?t get me started on")
+YOU = re.compile(r"(?<![a-z])(?:you|your|yours|you're|youre|u|ur)(?![a-z])", re.I)
+# Sign 5, contempt (spec 3.1): a sneer or put-down. Narrow on purpose; warm or grateful messages and laughter excuse it (the stance rule of the Core's word rules).
+CONTEMPT = _rx(r"(?:oh|well|wow|gee),? (?:so|very|really|real) (?:helpful|smart|clever|mature|brilliant|original|impressive)(?=\W*$)", r"nice (?:try|one),? (?:genius|einstein|sherlock|champ|buddy)", r"sure,? (?:genius|einstein|sherlock|buddy)",
+               r"cry (?:harder|me a river)", r"slow clap", r"(?:oh )?(?:wow|gee),? (?:what )?a (?:genius|mastermind)(?=\W*$)", r"(?:go|run) (?:cry|tell mommy)", r"yeah,? right,? (?:genius|buddy|champ)")
+
+
+def fem_messages(prepared: Sequence[Mapping]) -> list[dict]:
+    """The messages of a run as felixa_fem takes them. A message set aside by the hand-off screen goes in as "[message withheld]"; a pasted block, a contact line and a sung or list block go in with no text."""
+    out = []
+    for m in prepared:
+        readable = not (m.get("hand") or m.get("contact") or m.get("pasted") or m.get("block"))
+        out.append({"n": m["i"], "message_id": m.get("src_id") or f"M{m['i']}", "speaker": m["label"], "text": m["text"] if readable else (WITHHELD if m.get("hand") else ""),
+                    "t": m.get("t"), "thread_id": m.get("thread"), "reply_to": m.get("reply_to"), "_readable": readable, "_held": bool(m.get("hand"))})
+    return out
+
+
+def _target_of(msgs: Sequence[Mapping], i: int, ids: Mapping[str, int]):
+    m = msgs[i]
+    if m.get("reply_to") in ids and msgs[ids[m["reply_to"]]]["speaker"] != m["speaker"]: return msgs[ids[m["reply_to"]]]["speaker"]
+    for p in reversed(msgs[:i]):
+        if p["speaker"] != m["speaker"]: return p["speaker"]
+    return None
+
+
+def contempt_candidates(msgs: Sequence[Mapping]) -> list[dict]:
+    """Sign 5. A sneer is a mild provocation (strength 1) aimed at the person it answers."""
+    out = []
+    for m in msgs:
+        if not m.get("_readable") or m.get("_held"): continue
+        text = str(m["text"]).replace("’", "'"); h = ea._hit(CONTEMPT, text)
+        if h: out.append({"n": m["n"], "codes": ["ESC-03"], "signs": [5], "strength": 1, "span": h, "stance": ea._stance(text, h, humour=True, grateful=True), "source": "rules", "source_ref": "contempt (sign 5)"})
+    return out
+
+
+def spread_candidates(msgs: Sequence[Mapping], known: Sequence[Mapping]) -> list[dict]:
+    """Sign 2. Only inside a hostile exchange: an earlier endorsed harmful message (from the other rules, not from this one) must exist between this message's writer and the person it answers, in either direction. The first message of an exchange cannot be sign 2.
+    Strength 1; 2 when a personal attack is in the same message."""
+    ids = {m["message_id"]: i for i, m in enumerate(msgs) if m.get("message_id")}
+    harm_by_n: dict[int, list] = {}
+    for c in known:
+        if c.get("stance") == "endorsed" and any(x not in ("BND", "ESC-14") for x in c.get("codes") or ()): harm_by_n.setdefault(c["n"], []).append(c)
+    out = []
+    for i, m in enumerate(msgs):
+        if i == 0 or not m.get("_readable") or m.get("_held"): continue
+        text = str(m["text"]).replace("’", "'")
+        if not YOU.search(text): continue
+        h = ea._hit(SWEEPING, text) or ea._hit(OLD_MATTER, text) or ea._hit(SECOND_COMPLAINT, text)
+        if not h: continue
+        target = _target_of(msgs, i, ids)
+        if target is None: continue
+        pair = {m["speaker"], target}
+        hostile = [p for p in msgs[:i] if p["n"] in harm_by_n and p["speaker"] in pair]
+        if not hostile: continue
+        attack = any(c["codes"] == ["ESC-02"] for c in harm_by_n.get(m["n"], ()))
+        out.append({"n": m["n"], "codes": [], "signs": [2], "strength": 2 if attack else 1, "target": target, "span": h, "stance": ea._stance(text, h, humour=True, fond=True, grateful=True), "source": "rules", "source_ref": "issue spreads (sign 2)"})
+    return out
+
+
+def candidates_for(msgs: Sequence[Mapping], flags: Sequence[Mapping] = (), banter: str = "standard") -> list[dict]:
+    """All candidates the app can propose for these messages (fem_messages' output): word rules, flags, sign 2, sign 5."""
+    level = ea.level_of(banter); cands: list[dict] = []
+    for m in msgs:
+        if m.get("_readable") and not m.get("_held"): cands.extend(ea.rule_candidates({"n": m["n"], "text": m["text"]}, level))
+    authors = {m["n"]: m["speaker"] for m in msgs}; texts = {m["n"]: m["text"] for m in msgs}; held = {m["n"] for m in msgs if m.get("_held")}
+    labels = {m["speaker"]: m["speaker"] for m in msgs}
+    cands.extend(c for c in ea.flag_candidates(flags, labels, authors, texts, level) if c["n"] not in held)
+    cands.extend(contempt_candidates(msgs))
+    cands.extend(spread_candidates(msgs, cands))
+    return cands
+
+
+def run(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any = None, banter: str = "standard") -> dict:
+    """FEM phase 1 for the messages of a run (pipeline.prepare's messages) and the engine's flags."""
+    msgs = fem_messages(prepared); cands = candidates_for(msgs, flags, banter)
+    res = felixa_fem.analyze_phase1([{k: v for k, v in m.items() if not k.startswith("_")} for m in msgs], cands, profile)
+    held = sorted(m["n"] for m in msgs if m["_held"])
+    for e in res["events"]:
+        if e["n"] in held: e["quote"] = WITHHELD
+    res["held_for_review"] = held          # words about danger: set aside for a person, never read by this finder
+    return res
