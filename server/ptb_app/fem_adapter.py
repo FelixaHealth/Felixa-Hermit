@@ -139,3 +139,12 @@ def parse_reader_output(text: str) -> list[dict] | None:
         s = f.get("strength"); s = s if isinstance(s, int) and not isinstance(s, bool) else 0
         out.append({"n": f["n"], "codes": ["BND"] if stop else [], "signs": direct, "strength": max(0, min(3, s)), "target": f.get("target") if isinstance(f.get("target"), str) else None, "stance": st, "source": "ai"})
     return out
+
+
+def run_safe(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any = None, banter: str = "standard") -> dict:
+    """FEM phase 2 for the app. It never raises: any failure ends in an answer that says FEM could not read the chat (never "calm"), and the log holds the error type, never text."""
+    try: return run(prepared, flags, profile, banter, phase=2)
+    except Exception as e:                                                                                  # noqa: BLE001
+        import logging
+        logging.getLogger("ptb.fem").error("fem failed: %s", type(e).__name__)
+        return {"engine": "felixa_fem", "phase": 2, "status": "failed", "reason": "FEM could not read this chat. This is not \"calm\": there is no reading.", "exchange_results": [], "events": [], "predicates": [], "marks": [], "notes": [], "analytics": None}

@@ -170,6 +170,10 @@ class ExtraTracksIn(Strict):
     tracks: list[str] = Field(default_factory=list, max_length=5)
 
 
+class FemIn(Strict):
+    pass                                                                                   # no choices: the same chat, time frame, volume and context as the run
+
+
 class AnalyseIn(Strict):
     upload_id: str = Field(max_length=64)
     timeframe: TimeframeIn
@@ -721,6 +725,28 @@ def create_app() -> FastAPI:
             log.error("reading tracks failed: %s", type(e).__name__)
             return err(500, "internal", "Something went wrong while reading your chat. Nothing was saved.")
         return {k: res.get(k) for k in ("tracks", "escalation", "talk_flow", "times", "tracks_note", "tracks_read") if res.get(k) is not None}
+
+    @app.post("/api/jobs/{job_id}/fem")
+    async def job_fem(job_id: str, body: FemIn):
+        """FEM (the Felixa Escalation Model, experimental) beside the Core for a run that is done: the same upload, time frame, volume and context, word rules only, nothing sent to a model, nothing kept. The Core's answer is returned as well so the page can show them side by side.
+        FEM says "not read" when the chat has too few times or reply links. It is not the engine of the app: nothing else uses it."""
+        j = store.job(job_id); r = _requests.get(job_id)
+        if j is None or r is None: return err(404, "job_not_found", "That result is gone. Please run the analysis again.")
+        if j["state"] != "done": return err(409, "result_not_ready", "There is no result to read yet. Try again in a moment.")
+        up = store.job_upload(job_id)
+        if up is None: return err(404, "upload_not_found", "That file is gone. Please upload your chat again.")
+        req = {**r, "engine": {"key": "rules", "model": None, "mode": None}, "tracks": ["escalation"], "tracks_min": None, "fem": True}
+
+        def work():
+            with _slots:
+                req["focus_plan"] = _focus_plan(req, None, up["messages"])
+                return pipeline.run(up["messages"], req, None)
+        try: res = await run_in_threadpool(work)
+        except pipeline.AnalysisError as e: return err(422, e.code, e.message)
+        except Exception as e:
+            log.error("reading FEM failed: %s", type(e).__name__)
+            return err(500, "internal", "Something went wrong while reading your chat. Nothing was saved.")
+        return {k: res.get(k) for k in ("escalation", "fem", "times") if res.get(k) is not None}
 
     # ---- Safety, read by a local model on demand (coercion). Only the machine's own Ollama; the person starts it, sees the time and can stop it.
     @app.get("/api/safety/ai")

@@ -372,3 +372,10 @@
 .st-more[open] > summary svg { transform: rotate(90deg); }
 .pt-related { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .pt-related .btn svg { width: 16px; height: 16px; flex: none; }
+
+/* FEM tab (experimental, beside the Core) */
+.fem-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.fem-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.fem-table th, .fem-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line, rgba(127, 127, 127, 0.3)); vertical-align: top; }
+.fem-diff p { margin: 4px 0; }
+.fem-an h3 { margin: 8px 0 2px; font-size: 1rem; }
