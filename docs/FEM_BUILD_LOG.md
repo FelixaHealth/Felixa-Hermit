@@ -229,3 +229,19 @@ All 100 chats: FEM + reader 64% exact, 91% within one, false R 28 flags (39%); t
 - **Did not hold:** the false alarms. On the held-out chats they are 47%, far above the 20% bar, and the two guards and the agreement rule (tuned on the first 40) did not carry over: agreement gives 47% too. Most false flags are chats the labellers call S2 where FEM says S3 (5 chats), so the question is the S2 to S3 border: FEM's S3 may be too eager, or the labellers too strict.
 - **Quiet track:** 43% of its Q2 flags are on chats the labellers call Q0 or Q1; the labellers themselves disagree on the quiet stage (kappa 0.33), so this number means little.
 **Next.** Read the S2-vs-S3 chats and decide whether FEM's S3 rule or the guide is off (step 16, continued).
+
+---
+
+## S3 needs a clear attack (2026-11-14)
+
+**Found by reading the five false alarms of the held-out chats.** All five went to S3 the same way: sign 4 ("more join in") plus sign 5 (contempt), with every message mild (strength 1): a second person adds a dig ("Mum come on", "calm down") and the rules said "two kinds of signs, more than one writer". The labelling guide says S3 needs a clear attack on at least one side, the Core reads two mild taunts both ways as friction, and the spec's S1 is "only mild signs". The spec's S3 line does not say it, so this is a decision: **S3 now needs a clear attack (strength 2 or more), i.e. S3 builds on S2.** Mild digs from many people stay S1 and are still counted as signs (so the early warning still sees them). One change in `loud.py`, one new test. 175 tests pass.
+**Effect (agreement with AI consensus; the held-out 60 chats are no longer clean for this rule, because the rule was found on them; the first 40 are the check).**
+| | before | after |
+|---|---|---|
+| False R rate, 60 newer chats, FEM + reader | 47% (17 flags) | 20% (10 flags) |
+| False R rate, first 40 chats (not used to find the rule) | 27% | 20% |
+| Loud exact, newer 60 / first 40 | 67% / 59% | 73% / 59% |
+| Loud within one, newer 60 / first 40 | 92% / 88% | 98% / 82% |
+| "Feeds itself" within one, newer 60 / first 40 | 67% / 57% | 50% / 43% |
+All 100 chats: FEM + reader 67% exact, 92% within one, false R 15 flags (20%, the 20% bar); two readers agreeing 67%, 90%, 13 flags (15%); Core + reader 60%, 88%, 37 flags (46%). Quiet stage 74% exact, 43% of the Q flags on low chats (labellers disagree on this stage, so it is not trusted).
+**The price.** The escalation point (R) is found within one message on 46% of the labelled chats (13 chats), under the 60% aim, because a chat with only mild digs no longer reaches S3 at all. Whether those chats are S3 is a question for the guide, not the code.

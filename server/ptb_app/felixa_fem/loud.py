@@ -33,6 +33,7 @@ def _stage_of(evs: list, items: list, profile: Profile, objection_or_repeat: boo
     if not evs: return 0
     st = 1
     if any(e["strength"] >= 2 and set(e["signs"]) & {3, 5, 6} for e in evs): st = 2
+    if st < 2: return st          # S3 builds on S2: it needs a clear attack (strength 2 or more). Mild digs from several people or both ways are friction and a pile of small jabs (S1), as the Core reads two mild taunts both ways and as the labelling guide says (S3 needs a clear attack on at least one side). Found on the held-out chats: five S2 chats read S3 from "more join in" with mild digs only.
     groups = {it["group"] for it in items}; writers: dict = {}
     for it in items: writers.setdefault(it["key"], set()).update(it["writers"])
     if len(groups) < 2 or not ("two-way" in groups or any(len(w) >= 2 for w in writers.values())): return st

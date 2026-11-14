@@ -317,3 +317,12 @@ def test_q1_is_only_a_hint_and_q2_is_the_pattern():
     assert p["P"]["stage"] == 1 and p["P"]["confidence"] == "possible"
     assert p["P"]["stage_name"] == "Q1 Possibly ignored" and "only a hint" in p["P"]["read_as"] and "frozen out" not in p["P"]["read_as"].lower() and not any(m["track"] == "quiet" for m in ex["marks"])
     r, ex, p = q(freeze(extra=3)); assert p["P"]["stage"] == 2 and p["P"]["confidence"] == "pattern" and "frozen out" in p["P"]["read_as"].lower() and p["A"]["confidence"] is None
+
+
+def test_mild_digs_from_several_people_are_not_s3_until_one_attack_is_clear():
+    rows = [("B", "I think we should wait."), ("A", "Wow, so helpful."), ("C", "Typical."), ("D", "Sure, genius.")]
+    mild = [c(2, ["ESC-03"], 1, "B", [5]), c(3, ["ESC-03"], 1, "B", [5]), c(4, ["ESC-03"], 1, "B", [5])]
+    r, ex = go(rows, mild)
+    assert ("widening", 3) in preds(r) and stages(ex) == [0, 1, 1, 1] and "R" not in [m for _, m in marks(ex)]          # three people at one target, all mild: still S1
+    r, ex = go(rows + [("A", "You are clueless.")], mild + [c(5, ["ESC-02"], 2, "B")])
+    assert stages(ex)[-1] == 3                                                                                         # one clear attack on top: now it feeds itself
