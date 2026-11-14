@@ -310,3 +310,10 @@ def test_the_third_unanswered_message_near_the_end_of_a_chat_still_counts():
     links = {2: 1, 3: 2, 4: 3, 6: 4, 7: 6, 8: 7, 10: 8, 11: 10, 12: 11, 14: 12, 15: 14}
     r = analyze(mk(rows, links=links), [], "general"); p = {x["person"]: x for x in r["exchange_results"][0]["quiet"]}
     assert p["P"]["ignored_ns"] == [5, 9, 13] and p["P"]["stage"] == 2 and p["P"]["q2_n"] == 13 and all(p[x]["stage"] == 0 for x in "ABC")
+
+
+def test_q1_is_only_a_hint_and_q2_is_the_pattern():
+    r, ex, p = q(freeze(extra=4, p_count=1))
+    assert p["P"]["stage"] == 1 and p["P"]["confidence"] == "possible"
+    assert p["P"]["stage_name"] == "Q1 Possibly ignored" and "only a hint" in p["P"]["read_as"] and "frozen out" not in p["P"]["read_as"].lower() and not any(m["track"] == "quiet" for m in ex["marks"])
+    r, ex, p = q(freeze(extra=3)); assert p["P"]["stage"] == 2 and p["P"]["confidence"] == "pattern" and "frozen out" in p["P"]["read_as"].lower() and p["A"]["confidence"] is None

@@ -9,6 +9,7 @@ from .profiles import Profile
 Q2_MIN_IGNORED = 3
 MIN_SHARE = 2 / 3             # a person's unanswered share of their messages must be at least this (a guess: "at least two of every three")
 MIN_ABOVE_GROUP = 0.25        # ... and this much above what the rest of the group gets (spec 7: compare with what the group does for others)
+SAYS_Q1 = "A message may have gone unanswered while others were answered. This is only a hint, not a pattern: it gives no warning and no alarm. It cannot tell busy from ignoring, and says nothing about motive."
 SAYS = "Consistent with being frozen out: a pattern of unanswered messages while others keep talking. It cannot tell busy from ignoring, and says nothing about motive."
 
 
@@ -30,8 +31,8 @@ def run_exchange(ns: Sequence[int], sig: dict, msgpos: dict, profile: Profile) -
             if gone: stage = 3; q3 = gone[0]["n"]
         if not above: ign = []          # a message left unanswered by chance is not a pattern: nothing is reported for this person
         inst = sorted(set(ign) | {n for n in again if by_n[n]["speaker"] == who}, key=lambda n: opos[n])
-        warn = next((y for x, y in zip(inst, inst[1:]) if opos[y] - opos[x] < W and (q2 is None or msgpos[y] < msgpos[q2])), None)
+        warn = next((y for x, y in zip(inst, inst[1:]) if opos[y] - opos[x] < W and (q2 is None or msgpos[y] < msgpos[q2])), None) if above else None          # a warning needs a pattern: two quiet signs from a person who stands out from the group
         if warn is not None: marks.append({"n": warn, "mark": "W", "track": "quiet", "person": who, "why": f"Two quiet signs within {W} messages before the quiet track reaches Q2."})
         if q2 is not None: marks.append({"n": q2, "mark": "Q", "track": "quiet", "person": who, "why": "First message at Q2: the third unanswered message while others keep talking."})
-        people.append({"person": who, "stage": stage, "ignored_ns": ign, "unanswered_share": r["share"], "group_median_share": r["group_median_share"], "q2_n": q2, "q3_n": q3, "others_talking": talk, "read_as": SAYS if stage >= 1 else None})
+        people.append({"person": who, "stage": stage, "ignored_ns": ign, "unanswered_share": r["share"], "group_median_share": r["group_median_share"], "q2_n": q2, "q3_n": q3, "others_talking": talk, "confidence": ("possible" if stage == 1 else "pattern" if stage >= 2 else None), "read_as": (SAYS_Q1 if stage == 1 else SAYS if stage >= 2 else None)})
     return {"people": people, "marks": marks}

@@ -6,7 +6,7 @@ import { api } from './api.js';
 
 const LEVEL = { S0: 0, S1: 1, S2: 2, S3: 3, S4: 4 };
 const NAMES = ['Constructive or neutral', 'Emerging tension', 'Hostile incident', 'Escalating conflict', 'Breakdown'];
-const QUIET = ['Nothing', 'Ignored', 'Frozen out', 'Shut out'];
+const QUIET = ['Nothing', 'Possibly ignored', 'Frozen out', 'Shut out'];
 const states = new WeakMap();          // result -> 'loading' | 'failed'
 
 // What the Core says: the highest stage and the first message at S2 and at S3 (from the stage after each message).
