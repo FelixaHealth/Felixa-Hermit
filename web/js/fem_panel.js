@@ -1,4 +1,4 @@
-// The FEM tab of the Escalation page (experimental). FEM, the Felixa Escalation Model, is read beside the Core for the same chat and shown side by side. It is not the engine of the app: the Core stays as it is, and nothing here
+// The FEM tab of the Escalation page. FEM, the Felixa Escalation Model, is read beside the Core for the same chat and shown side by side. It is not the engine of the app: the Core stays as it is, and nothing here
 // replaces it. FEM reads timing and reply links as well as words and says "not read" when they are missing. It has not been tested against human labels: no accuracy is claimed. Nothing is sent to a model, nothing is kept.
 import { h } from './dom.js';
 import { S } from './state.js';
@@ -55,8 +55,8 @@ function analyticsBlock(a) {
 }
 
 export function femPanel(R, repaint) {
-  const intro = h('p', { class: 'hm-sub' }, 'FEM is experimental and runs beside the Core. It reads times and reply links as well as words, and says "not read" when they are missing. It has not been tested against human labels, so no accuracy is claimed.');
-  const wrap = (...kids) => [h('section', { class: 'esc-card fem-card', 'aria-labelledby': 'fem-h' }, h('h2', { id: 'fem-h' }, 'FEM beside the Core (experimental)'), intro, ...kids)];
+  const intro = h('p', { class: 'hm-sub' }, 'FEM runs beside the Core. It reads times and reply links as well as words, and says "not read" when they are missing. It has not been checked against human labels, so no accuracy is claimed.');
+  const wrap = (...kids) => [h('section', { class: 'esc-card fem-card', 'aria-labelledby': 'fem-h' }, h('h2', { id: 'fem-h' }, 'FEM beside the Core'), intro, ...kids)];
   const st = states.get(R);
   if (!R.fem) {
     const btn = h('button', { class: 'btn btn-primary', type: 'button', disabled: st === 'loading' || !S.jobId, on: { click: () => {
