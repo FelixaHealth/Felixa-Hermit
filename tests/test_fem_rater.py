@@ -78,3 +78,40 @@ def test_the_guide_and_the_tool_use_the_same_stances_and_signs():
     g = (DIR.parents[1] / "docs" / "FEM_LABELLING_GUIDE.md").read_text(); h = (DIR / "rater.html").read_text()
     for stance in ("meant", "joke", "quote", "story", "rejected", "negated"): assert stance in g and f'"{stance}"' in h
     assert "weighted kappa" in g and "0.60" in g and "Never see model output" in g
+
+
+# ---------- training export ----------
+spec2 = importlib.util.spec_from_file_location("export_training", DIR / "export_training.py"); X = importlib.util.module_from_spec(spec2); spec2.loader.exec_module(X)
+
+
+def made_up(setting="made up", set_="dev"):
+    c = chats(set_); c["setting"] = setting; c["real"] = False; return c
+
+
+def test_export_builds_reader_examples_with_findings_only():
+    lab = adjud("dev"); lab["labels"]["e1"]["messages"]["5"] = {"signs": ["3", "7", "stop"], "strength": 2, "stance": "meant", "target": "A"}
+    lab["labels"]["e1"]["messages"]["6"] = {"signs": ["1"], "strength": 2, "stance": "meant", "target": "B"}          # a derived sign: removed from the target
+    train, val = X.build(made_up(), lab); rows = train + val; assert len(rows) == 3
+    e1 = next(r for r in rows if r["meta"]["exchange"] == "e1"); out = __import__("json").loads(e1["messages"][2]["content"])["findings"]
+    assert [f["n"] for f in out] == [2, 4, 5] and out[0] == {"n": 2, "signs": ["5"], "strength": 1, "stance": "endorsed", "target": "B"} and out[2]["signs"] == ["3", "stop"]
+    assert not re.search(r"\bstage", e1["messages"][2]["content"].lower()) and "#2 A (reply to #1): Wow, so helpful." in e1["messages"][1]["content"]
+    calm = next(r for r in rows if r["meta"]["exchange"] == "e2"); assert __import__("json").loads(calm["messages"][2]["content"]) == {"findings": []}          # a calm chat teaches the empty answer
+    assert all(r["meta"]["label_kind"] == "human" for r in rows)
+
+
+def test_export_guards():
+    with pytest.raises(ValueError, match="never trained on"): X.build(made_up(set_="test"), adjud("dev"))
+    with pytest.raises(ValueError, match="never trained on"): X.build(made_up(), adjud("test"))
+    c = made_up(); del c["real"]
+    with pytest.raises(ValueError, match="made up|masked"): X.build(c, adjud("dev"))
+    c["masked"] = True; X.build(c, adjud("dev"))
+    with pytest.raises(ValueError, match="not exported"): X.build(made_up(), lab("claude", [1], kind="model"))
+    m = adjud("dev"); m["kind"] = "model"
+    with pytest.raises(ValueError, match="allow-model"): X.build(made_up(), m)
+    train, val = X.build(made_up(), m, allow_model=True); assert {r["meta"]["label_kind"] for r in train + val} == {"model"}
+    assert X.build(made_up("gaming"), adjud("dev"), holdout_setting="gaming") == ([], [])
+    notdone = adjud("dev"); notdone["labels"]["e1"]["done"] = False; assert "e1" not in {r["meta"]["exchange"] for r in sum(X.build(made_up(), notdone), [])}
+
+
+def test_export_split_is_stable():
+    a = X.build(made_up(), adjud("dev"), val_percent=50); b = X.build(made_up(), adjud("dev"), val_percent=50); assert a == b

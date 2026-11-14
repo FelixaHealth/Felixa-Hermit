@@ -29,7 +29,7 @@ main{display:grid;grid-template-columns:200px 1fr;min-height:calc(100vh - 60px)}
 <main><nav id="list"></nav><section id="ex"><p class="mut">Load a chats file (JSON) to start. This tool shows only the chat. It never runs a model and never sends anything anywhere. Read <b>docs/FEM_LABELLING_GUIDE.md</b> first.</p></section></main>
 <script>
 "use strict";
-const STANCES=["","meant","joke","quote","story","rejected","negated"], SIGNS=[["2","spreads"],["3","person"],["5","contempt"],["6","pressure"],["1","harder"],["4","join"],["7","hit back"],["8","stop ignored"],["+","repair"]];
+const STANCES=["","meant","joke","quote","story","rejected","negated"], SIGNS=[["2","spreads"],["3","person"],["5","contempt"],["6","pressure"],["1","harder"],["4","join"],["7","hit back"],["8","stop ignored"],["+","repair"],["stop","refusal / stop request"]];
 let chats=null, L={rater:"",kind:"human",set:"dev",labels:{}}, cur=null;
 const $=id=>document.getElementById(id), el=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p)){if(a==="class")e.className=v;else if(a.startsWith("on"))e[a]=v;else if(v!==undefined&&v!==null)e.setAttribute(a,v)}for(const c of k)e.append(c);return e};
 const key=()=>"fem-rater:"+(chats?chats.set+":"+chats.setting:"")+":"+L.rater;

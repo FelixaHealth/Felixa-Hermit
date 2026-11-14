@@ -4,7 +4,7 @@ Files (JSON)
  chats:  {"set": "dev"|"test", "setting": "...", "exchanges": [{"id": "e1", "messages": [{"n": 1, "speaker": "A", "text": "...", "t": 1700000000.0, "message_id": "M1", "reply_to": "M0", "thread_id": null}]}]}
  labels: {"rater": "r1", "kind": "human", "set": "dev", "labels": {"e1": {"loud": 0..4, "quiet": 0..3,
            "marks": {"Y": n|null, "R": n|null, "Q": n|null, "G": [n], "B": [n]},
-           "messages": {"3": {"signs": ["5", "2", "+"], "strength": 0..3|null, "stance": "meant|joke|quote|story|rejected|negated|", "target": "A", "unsure": false}}, "done": true}}}
+           "messages": {"3": {"signs": ["5", "2", "+", "stop"], "strength": 0..3|null, "stance": "meant|joke|quote|story|rejected|negated|", "target": "A", "unsure": false}}, "done": true}}}
  Labels of kind other than "human" (for example a model's) are refused. A "dev" set is a development set: it prints numbers but never calls them a score.
 
 Use:  python evals/fem_rater/fem_eval.py agree labels_r1.json labels_r2.json
@@ -95,6 +95,7 @@ def fem_read(messages: Sequence[Mapping], profile=None) -> dict:
         for n, v in x["signs_by_message"].items(): signs.setdefault(int(n), set()).update(str(s) for s in v)
     for e in r["events"]:
         if e["kind"] == "repair": signs.setdefault(e["n"], set()).add("+")
+        if "BND" in e["codes"]: signs.setdefault(e["n"], set()).add("stop")
     return {"read": True, "loud": max(x["peak"] for x in loud), "quiet": max([p["stage"] for x in r["exchange_results"] for p in x["quiet"]] or [0]), "Y": first("Y"), "R": first("R"), "Q": first("Q"), "W": next((m["n"] for m in r["marks"] if m["mark"] == "W" and m["track"] == "loud"), None),
             "first_s2": first_s2, "signs": signs, "stance": {e["n"]: STANCE_OF_FEM.get(e["stance"], "other") for e in r["events"] if e["kind"] == "harm"}}
 

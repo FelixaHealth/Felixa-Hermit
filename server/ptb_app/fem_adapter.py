@@ -117,3 +117,25 @@ class Live:
         clean = {k: v for k, v in m.items() if not k.startswith("_")}
         self.reader.messages.append(clean); self.reader.candidates = self.word + self.flag
         snap = self.reader.snapshot(); snap["held_for_review"] = sorted(x["n"] for x in self.msgs if x["_held"]); return snap
+
+
+def parse_reader_output(text: str) -> list[dict] | None:
+    """The answer of an AI reader (the JSON the training examples teach: {"findings": [...]}) as FEM candidates, source "ai". None means the answer could not be used: the caller must then say "reader failed / not read", never "calm".
+    Anything outside the fixed vocabulary is dropped here and again by the checker: only signs 2, 3, 5, 6, repair and stop (BND) are taken, and a message number the chat does not have is dropped by the checker."""
+    import json as _json
+    try:
+        data = _json.loads(text)
+        items = data["findings"]
+        if not isinstance(items, list): return None
+    except (ValueError, KeyError, TypeError): return None
+    out = []
+    for f in items:
+        if not isinstance(f, Mapping) or not isinstance(f.get("n"), int) or isinstance(f.get("n"), bool): continue
+        signs = [x for x in (f.get("signs") or []) if x in (2, 3, 5, 6, "2", "3", "5", "6", "repair")]
+        stop = "stop" in (f.get("signs") or [])
+        direct = [int(x) if str(x).isdigit() else x for x in signs]
+        if not direct and not stop: continue
+        st = f.get("stance") if isinstance(f.get("stance"), str) else "unknown"
+        s = f.get("strength"); s = s if isinstance(s, int) and not isinstance(s, bool) else 0
+        out.append({"n": f["n"], "codes": ["BND"] if stop else [], "signs": direct, "strength": max(0, min(3, s)), "target": f.get("target") if isinstance(f.get("target"), str) else None, "stance": st, "source": "ai"})
+    return out

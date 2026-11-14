@@ -28,7 +28,7 @@ For the two human raters of the FEM validation (spec section 10). Written before
 Clues for **meant**: no laugh or emoji next to it; the other person objects ("ouch", "stop"); the writer goes on after the objection; it repeats or gets stronger. Clues for **not meant**: laughter, a fond word, congratulations; the other person laughs or answers in kind; quote marks; a negation. When clues disagree, choose **unsure**.
 
 ### 1b. Signs (tick every one that is present in this message)
-Only for messages whose stance is **meant**. The first four are about this message alone. Signs 1, 4, 7 and 8 depend on earlier messages: tick them only when you can point at the earlier messages.
+Tick the signs the words show **even when the stance is not meant** (a joke, a quote, a story, a denial): the stance says whether it counts, and a reader model learns both from your labels. The signs 2, 3, 5, 6 and the repair are about this message alone. Signs 1, 4, 7 and 8 depend on earlier messages: tick them only when you can point at the earlier messages.
 
 | # | Sign | Tick when | Example |
 |---|---|---|---|
@@ -41,6 +41,7 @@ Only for messages whose stance is **meant**. The first four are about this messa
 | 7 | Hit back | The person attacked now attacks the writer, at least one side clearly. | Both send insults. |
 | 8 | Stop ignored | It goes on after "please stop" (or a clear refusal after hostility). | "I'll keep asking until you do." |
 | + | Repair | Apology, "I'll stop", listening, a restart. | "Sorry, I'll do it." |
+| stop | Refusal or stop request (context, not harm) | A "no", "I can't", "please stop", "I said no". Tick it on its own message; it needs no strength. FEM needs it to see "stop ignored" and pressure after a refusal. | "I said I can't." |
 
 **Not signs:** a refusal or a stop request ("No, I can't", "Please stop") is context, never harm. A message with **no target** (nobody is addressed) is not counted. Words about being in danger or hurting oneself are **not** escalation: tick B (below) and move on.
 

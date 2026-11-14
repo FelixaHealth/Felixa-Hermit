@@ -153,3 +153,19 @@ def test_phase_2_runs_on_the_same_candidates():
     res = run(prep(rows), (), None, "standard", phase=2)
     assert res["phase"] == 2 and res["status"] == "read" and res["exchange_results"][0]["loud"]["stage"] >= 2
     assert run(prep(rows, linked=False, timed=False), (), None, "standard", phase=2)["exchange_results"] == []
+
+
+def test_reader_output_becomes_candidates_and_a_bad_answer_is_none_not_calm():
+    import json
+    from ptb_app.fem_adapter import parse_reader_output
+    good = json.dumps({"findings": [{"n": 2, "signs": ["3"], "strength": 2, "stance": "endorsed", "target": "A"}, {"n": 3, "signs": ["1", "4", "7"], "strength": 3, "stance": "endorsed", "target": "A"},
+                                    {"n": 4, "signs": ["stop"], "stance": "endorsed", "target": "B"}, {"n": 5, "signs": ["3", "stop"], "strength": 2, "stance": "endorsed"}, {"n": "x", "signs": ["3"]}]})
+    c = parse_reader_output(good); assert [x["n"] for x in c] == [2, 4, 5]                                  # derived signs only: dropped; bad number: dropped
+    assert c[0]["signs"] == [3] and c[0]["source"] == "ai" and c[1]["codes"] == ["BND"] and c[2]["codes"] == ["BND"] and c[2]["signs"] == [3]
+    assert parse_reader_output(json.dumps({"findings": []})) == []                                          # an empty answer is a real answer
+    for bad in ("not json", "{}", '{"findings": 3}', "[]", ""): assert parse_reader_output(bad) is None
+    rows = [(1, "A", "hi"), (2, "B", "You are clueless."), (3, "A", "ok")]
+    res = run(prep(rows), (), None, "standard", phase=2)
+    from ptb_app import felixa_fem
+    r2 = felixa_fem.analyze([{k: v for k, v in m.items()} for m in [{"n": i, "message_id": f"M{i}", "speaker": s, "text": t, "t": 1000.0 + 60 * i} for i, s, t in rows]], parse_reader_output(json.dumps({"findings": [{"n": 99, "signs": ["3"], "strength": 3, "stance": "endorsed", "target": "A"}]})))
+    assert r2["events"] == [] and any("left out" in n for n in r2["notes"])                                  # a message number the chat does not have is dropped by the checker
