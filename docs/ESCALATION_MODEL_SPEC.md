@@ -189,7 +189,7 @@ FEM is a new package `server/ptb_app/felixa_fem/` that imports nothing from the 
 
 | Phase | Work | Done when |
 |---|---|---|
-| 0 | Git baseline (done 2026-11-14, commit `bc24869`); this spec merged with FEM v2; targets approved and frozen; agreement with the fork session on who edits what | Spec approved, targets frozen |
+| 0 | Git baseline (done 2026-11-14, commit `bc24869`); this spec merged with FEM v2 (done); targets frozen (done 2026-11-14); fork session told who edits what (done, not confirmed read) | Done |
 | 1 | Package skeleton: data model, checker (stance, evidence, target), text signs, behaviour signals, the gate | Tests pass; same input gives same result; no data gives "not read" |
 | 2 | Predicates, loud track, quiet track, marks, context profiles | Every sign has a hostile case and a benign twin; all rules in sections 5 to 8 covered |
 | 3 | AI reader (the AI proposes, the server checks), reusing the `escalation_ai` pattern with masking and Incognito | Every failure ends in "not read", never "calm" |
