@@ -21,11 +21,16 @@ FEM_RULES = (
 FEM_RULES3 = FEM_RULES + (
     "- Name-calling. A name or label put on a person (\"troll\", \"idiot\", \"liar\", \"clown\", \"hack\", \"coward\", \"racist\", \"smug\", \"arrogant\", \"dishonest\", \"you are ...\", \"people like you ...\") is a personal attack (ESC-02), strength 2, even when it is short or comes with \"go away\" or \"shut up\". A rude line about the idea or the edit, with no label on the person, stays strength 1 or no finding.\n")
 
+# fem4 = fem2 plus a narrower name-calling rule (step T2). fem3 found more attacks but also over-read grammar corrections, put-downs of oneself and talk about an idea or a source as attacks.
+FEM_RULES4 = FEM_RULES + (
+    "- Name-calling. A name or label put on the OTHER person in the chat (\"troll\", \"idiot\", \"liar\", \"clown\", \"hack\", \"coward\", \"racist\", \"dishonest\", \"arrogant\", \"moron\", \"you are a ...\") is a personal attack (ESC-02), strength 2, even when it is short or comes with \"go away\" or \"shut up\".\n"
+    "- It is NOT name-calling, and has no finding or strength 1 at most, when: the label is about the writer (\"I am new, excuse the dumb question\", \"I'm an idiot\"); it is about a third person, an idea, an edit, a source or a policy (\"that source is junk\", \"this edit is stupid\", \"that's not policy\", \"your usage of the word is incorrect\"); it only corrects a fact, a spelling or a rule; or the label is quoted or reported.\n")
+
 
 async def read(prepared: Sequence[Mapping], model: str, caller: Any = None, size: int = tracks_ai.WINDOW, engine: str = "ollama", prompt: str = "fem2") -> dict:
-    """`prompt`: "fem3" (fem2 plus a name-calling rule, step T; not the default until tested), "fem2" (the default: the proposer of escalation_ai plus FEM_RULES: strength, joining in, banter) or "core" (the proposer as it is) (the same plus FEM_RULES: strength, joining in, banter). `engine`: "ollama" (the default, this computer only) or "claude_cli" (the logged-in `claude` command, for testing on made-up chats only: the chat leaves this computer). {"model", "windows", "failed_windows", "reasons", "messages_total", "messages_read", "candidates": [...] (the shape felixa_fem takes, source "ai")}."""
+    """`prompt`: "fem4" (fem2 plus a narrower name-calling rule, step T2), "fem3" (fem2 plus a name-calling rule, step T; not the default until tested), "fem2" (the default: the proposer of escalation_ai plus FEM_RULES: strength, joining in, banter) or "core" (the proposer as it is) (the same plus FEM_RULES: strength, joining in, banter). `engine`: "ollama" (the default, this computer only) or "claude_cli" (the logged-in `claude` command, for testing on made-up chats only: the chat leaves this computer). {"model", "windows", "failed_windows", "reasons", "messages_total", "messages_read", "candidates": [...] (the shape felixa_fem takes, source "ai")}."""
     caller = caller or callers.OllamaCaller(num_predict=900)
-    wins = tracks_ai.make_windows(prepared, size, tracks_ai.LEAD, tracks_ai.CHARS.get(engine, tracks_ai.CHARS["ollama"])); system = escalation_ai.system_prompt() + (FEM_RULES3 if prompt == "fem3" else FEM_RULES if prompt == "fem2" else ""); results = []; reasons = []
+    wins = tracks_ai.make_windows(prepared, size, tracks_ai.LEAD, tracks_ai.CHARS.get(engine, tracks_ai.CHARS["ollama"])); system = escalation_ai.system_prompt() + (FEM_RULES4 if prompt == "fem4" else FEM_RULES3 if prompt == "fem3" else FEM_RULES if prompt == "fem2" else ""); results = []; reasons = []
     for w in wins:
         got, reason, code, _stats = await escalation_ai.ask_window(prepared, w, caller, model, system)
         if got: results.append(got)

@@ -120,3 +120,9 @@ def test_the_name_calling_prompt_is_only_used_when_asked_for():
         calls = []; kw = {} if prompt is None else {"prompt": prompt}
         asyncio.run(fem_reader.read(prepared(), "qwen2.5:32b", caller=caller_with(ANSWER, calls=calls), **kw))
         assert all(("Name-calling" in system) is expect for system, _ in calls), prompt
+
+
+def test_the_narrower_name_calling_prompt_is_selected_by_name():
+    calls = []
+    asyncio.run(fem_reader.read(prepared(), "qwen2.5:32b", caller=caller_with(ANSWER, calls=calls), prompt="fem4"))
+    assert all("NOT name-calling" in system and "Name-calling" in system for system, _ in calls)
