@@ -73,3 +73,16 @@ def test_the_reader_needs_a_model_that_is_installed_on_this_computer(client, mon
     _fake_reader(monkeypatch)
     assert client.post(f"/api/jobs/{jid}/fem", json={"reader_model": "not-installed:7b"}).status_code == 400
     assert client.post(f"/api/jobs/{jid}/fem", json={"reader_model": "bad model!"}).status_code == 422
+
+
+# ---------- the order-only fallback through the endpoint ----------
+def test_the_order_only_switch_reaches_fem_and_is_off_unless_asked(client, monkeypatch):
+    from ptb_app import fem_adapter
+    seen = []
+    real = fem_adapter.run_safe
+    monkeypatch.setattr(fem_adapter, "run_safe", lambda *a, **k: (seen.append(a[5] if len(a) > 5 else k.get("order_fallback")), real(*a, **k))[1])
+    jid = finished(client)
+    assert client.post(f"/api/jobs/{jid}/fem", json={}).status_code == 200
+    assert client.post(f"/api/jobs/{jid}/fem", json={"order_fallback": True}).status_code == 200
+    assert seen == [False, True]
+    assert client.post(f"/api/jobs/{jid}/fem", json={"order_fallback": "yes please"}).status_code == 422

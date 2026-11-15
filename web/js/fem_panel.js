@@ -7,8 +7,15 @@ import { api } from './api.js';
 const LEVEL = { S0: 0, S1: 1, S2: 2, S3: 3, S4: 4 };
 const NAMES = ['Constructive or neutral', 'Emerging tension', 'Hostile incident', 'Escalating conflict', 'Breakdown'];
 const QUIET = ['Nothing', 'Possibly ignored', 'Frozen out', 'Shut out'];
+// How FEM agreed with three AI labellers on the last clean test (60 made-up chats nobody had seen, one local AI reader). Agreement with AI labels, NOT accuracy: there are no human labels. Source: docs/FEM_BUILD_LOG.md, third fresh set.
+export const AGREEMENT = { chats: 60, loudWithinOne: 100, loudExact: 68, escalationPointWithinOne: 67, escalationPointChats: 6, falseEscalationShare: 27, falseEscalationFlags: 11, falseEscalationWrong: 3 };
+export function agreementLines(a = AGREEMENT) {
+  return [`Stage within one step of the AI labellers: ${a.loudWithinOne}% (exact: ${a.loudExact}%).`,
+    `Escalating message within one message of theirs: ${a.escalationPointWithinOne}%, but only ${a.escalationPointChats} chats had one, so this is a rough guide.`,
+    `Escalation flags that the labellers rated lower: ${a.falseEscalationWrong} of ${a.falseEscalationFlags} (${a.falseEscalationShare}%).`];
+}
 const states = new WeakMap();          // result -> 'loading' | 'failed'
-const choice = { model: undefined };   // the reader the person picked: '' = word rules only, else an Ollama model of this computer; undefined = not chosen yet (the app's default model, if Ollama is there)
+const choice = { model: undefined, orderFallback: false };   // the reader the person picked: '' = word rules only, else an Ollama model of this computer; undefined = not chosen yet (the app's default model, if Ollama is there)
 
 // The local models the AI reader may use: Ollama on this computer only (the chat does not leave it).
 export function localModels(options) { const e = options && Array.isArray(options.engines) ? options.engines.find((x) => x.key === 'ollama') : null; return e && e.available && Array.isArray(e.models) ? e.models.map((m) => ({ id: m.id, label: m.label || m.id })) : []; }
@@ -33,7 +40,8 @@ export function femFacts(F) {
   const marks = Array.isArray(F.marks) ? F.marks : [];
   const mk = (m, track) => { const hit = marks.filter((x) => x.mark === m && x.track === track).map((x) => x.n); return hit.length ? Math.min(...hit) : null; };
   const quiet = ex.flatMap((x) => (Array.isArray(x.quiet) ? x.quiet : []));
-  return { read: true, stage: ex.reduce((m, x) => Math.max(m, (x.loud && x.loud.peak) || 0), 0), s2: first(2), s3: first(3), warning: mk('W', 'loud'), quiet: quiet.reduce((m, p) => Math.max(m, p.stage || 0), 0), quietMark: mk('Q', 'quiet') };
+  return { read: true, stage: ex.reduce((m, x) => Math.max(m, (x.loud && x.loud.peak) || 0), 0), s2: first(2), s3: first(3), warning: mk('W', 'loud'), quiet: quiet.reduce((m, p) => Math.max(m, p.stage || 0), 0), quietMark: mk('Q', 'quiet'),
+    orderOnly: F.mode === 'order_only', closeCall: ex.some((x) => x.loud && x.loud.close_call && x.loud.close_call.is) };
 }
 
 const at = (n) => (n == null ? 'none' : `message ${n}`);
@@ -68,13 +76,15 @@ export function femPanel(R, repaint) {
   if (!R.fem) {
     const btn = h('button', { class: 'btn btn-primary', type: 'button', disabled: st === 'loading' || !S.jobId, on: { click: () => {
       states.set(R, 'loading'); repaint();
-      api.jobFem(S.jobId, readerNow() || null).then((got) => { if (S.result !== R) return; if (got.fem) R.fem = got.fem; if (got.escalation && !R.escalation) R.escalation = got.escalation; if (got.times && !R.times) R.times = got.times; states.delete(R); repaint(); })
+      api.jobFem(S.jobId, readerNow() || null, choice.orderFallback).then((got) => { if (S.result !== R) return; if (got.fem) R.fem = got.fem; if (got.escalation && !R.escalation) R.escalation = got.escalation; if (got.times && !R.times) R.times = got.times; states.delete(R); repaint(); })
         .catch(() => { if (S.result !== R) return; states.set(R, 'failed'); repaint(); });
     } } }, st === 'loading' ? 'Reading with FEM...' : 'Read this chat with FEM');
     const ms = localModels(S.options), pick = h('select', { class: 'input fem-reader', 'aria-label': 'How FEM reads the chat', on: { change: (e) => { choice.model = e.target.value; repaint(); } } },
       h('option', { value: '', selected: readerNow() === '' }, 'Word rules only (no AI)'), ms.map((m) => h('option', { value: m.id, selected: readerNow() === m.id }, `AI reader on this computer: ${m.label}`)));
     const how = h('p', { class: 'hm-sub' }, ms.length ? 'The AI reader runs on Ollama on this computer. Your text does not leave it. It is slower than word rules and finds much more. If it does not work, FEM says so and shows nothing as calm.' : 'The AI reader needs Ollama on this computer. It was not found, so FEM reads with word rules only.');
-    return wrap(ms.length ? h('div', { class: 'fem-pick' }, h('label', { class: 'hm-sub' }, 'Read with'), pick) : null, how, btn, st === 'failed' ? h('p', { class: 'field-error', role: 'alert' }, 'FEM could not read this chat now. Nothing is shown as calm. You can try again.') : null,
+    const fb = h('label', { class: 'hm-sub fem-fallback' }, h('input', { type: 'checkbox', checked: choice.orderFallback, on: { change: (e) => { choice.orderFallback = e.target.checked; } } }),
+      ' If the chat has no times or reply links, read it from words and message order only (weaker; the quiet track stays off).');
+    return wrap(ms.length ? h('div', { class: 'fem-pick' }, h('label', { class: 'hm-sub' }, 'Read with'), pick) : null, how, fb, btn, st === 'failed' ? h('p', { class: 'field-error', role: 'alert' }, 'FEM could not read this chat now. Nothing is shown as calm. You can try again.') : null,
       !S.jobId ? h('p', { class: 'hm-sub' }, 'The chat is no longer on the server, so FEM cannot read it. Run the analysis again.') : null);
   }
   const F = femFacts(R.fem), C = coreFacts(R.escalation);
@@ -88,7 +98,10 @@ export function femPanel(R, repaint) {
       row('First hostile incident (S2)', at(C.s2), at(F.s2)),
       row('First escalating message (S3)', at(C.s3), at(F.s3)),
       row('Early warning', 'not given', at(F.warning)),
-      row('Quiet track', 'not given', F.quiet ? `Q${F.quiet}: ${QUIET[F.quiet]}${F.quietMark != null ? ` (from message ${F.quietMark})` : ''}` : 'Q0: Nothing'))),
-    rd, h('div', { class: 'fem-diff', role: 'status' }, diffs.length ? diffs.map((d) => h('p', null, d)) : h('p', null, 'The Core and FEM agree on the stage and the escalating message here.')),
-    h('p', { class: 'hm-sub' }, 'Neither is shown to be right: there are no human labels for this chat. The quiet track describes a pattern and cannot tell busy from ignoring.'), A);
+      row('Quiet track', 'not given', F.orderOnly ? 'Off: no times' : F.quiet ? `Q${F.quiet}: ${QUIET[F.quiet]}${F.quietMark != null ? ` (from message ${F.quietMark})` : ''}` : 'Q0: Nothing'))),
+    rd, F.orderOnly ? h('p', { class: 'esc-note', role: 'status' }, R.fem.read_basis || 'Read from words and message order only.') : null,
+    F.closeCall ? h('p', { class: 'esc-note', role: 'status' }, 'This is a close call. The stage sits on the border between S2 and S3 and rests on the least evidence that moves it over. A different reader could draw the line one stage away.') : null,
+    h('div', { class: 'fem-diff', role: 'status' }, diffs.length ? diffs.map((d) => h('p', null, d)) : h('p', null, 'The Core and FEM agree on the stage and the escalating message here.')),
+    h('p', { class: 'hm-sub' }, 'Neither is shown to be right: there are no human labels for this chat. The quiet track describes a pattern and cannot tell busy from ignoring.'),
+    h('div', { class: 'fem-agree' }, h('h3', null, 'How FEM agreed with AI labellers'), h('p', { class: 'hm-sub' }, `On ${AGREEMENT.chats} made-up chats nobody had seen. This is agreement with AI labels, not accuracy. It has not been checked against human labels.`), h('ul', null, agreementLines().map((l) => h('li', null, l)))), A);
 }

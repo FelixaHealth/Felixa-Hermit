@@ -14,8 +14,19 @@ LIMITS = ("No outlook is given yet and no accuracy figure exists: every threshol
           "The quiet track cannot tell busy from ignoring. Without timing or reply links it says \"not read\". A stage or a mark is not a verdict on a person. The High Risk lane is not built here.")
 
 
-def analyze(messages: Sequence[Any], candidates: Sequence[Any], profile: Any = None, gate_threshold: float | None = None) -> dict:
-    res = analyze_phase1(messages, candidates, profile, gate_threshold)
+CLOSE_CALL = "A close call: the stage sits on the border between a hostile incident (S2) and a conflict that feeds itself (S3). It rests on the least evidence that moves it over, so a different reader could draw the line one stage away."
+
+
+def close_call(peak: int, evs: Sequence[dict]) -> dict:
+    """The S2-to-S3 border, from the checked events of one exchange (no new rule: it only says how close the stage was). S3 needs two clear attacks (strength 2 or more): a peak of S3 with exactly two is on the border, and so is a peak of S2 although two clear attacks were found (something else held S3 back).
+    It is a hint for the reader of the result, not a verdict. It changes no stage and no mark."""
+    clear = sum(1 for e in evs if e.get("kind") == "harm" and (e.get("strength") or 0) >= 2)
+    on = (peak == 3 and clear == 2) or (peak == 2 and clear >= 2)
+    return {"is": on, "clear_attacks": clear, "says": CLOSE_CALL if on else None}
+
+
+def analyze(messages: Sequence[Any], candidates: Sequence[Any], profile: Any = None, gate_threshold: float | None = None, order_fallback: bool = False) -> dict:
+    res = analyze_phase1(messages, candidates, profile, gate_threshold, order_fallback)
     res["version"] = VERSION; res["phase"] = 2; res["limits"] = LIMITS
     if res["status"] != "read":
         res["exchange_results"] = []; res["predicates"] = []; res["marks"] = []; return res
@@ -30,11 +41,11 @@ def analyze(messages: Sequence[Any], candidates: Sequence[Any], profile: Any = N
     for ex in res["exchanges"]:
         evs = [e for e in res["events"] if e["exchange_id"] == ex["exchange_id"]]
         lo = loud.run_exchange(ex["ns"], evs, speechpos, prof, {r for r in repeat_ns if r in set(ex["ns"])})
-        qu = quiet.run_exchange(ex["ns"], sig, msgpos, prof)
+        qu = {"people": [], "marks": []} if res.get("mode") == "order_only" else quiet.run_exchange(ex["ns"], sig, msgpos, prof)          # without times the quiet track is off: it cannot tell a missing answer from a missing clock
         marks = lo["marks"] + qu["marks"] + [{"n": e["n"], "mark": "B", "track": "high_risk", "why": "Held for a person (safety flag on the candidate). Never changes a stage."} for e in evs if e["safety"]]
         marks.sort(key=lambda m: (speechpos.get(m["n"], 0), "YWRQGB".index(m["mark"])))
         out.append({"exchange_id": ex["exchange_id"], "ns": ex["ns"], "loud": {"stage": lo["stage"], "stage_name": STAGES[lo["stage"]], "peak": lo["peak"], "peak_name": STAGES[lo["peak"]], "by_message": lo["stage_by_message"],
-                    "signs_by_message": {str(k): v for k, v in lo["signs_by_message"].items()}, "cool_downs": lo["cool_downs"], "excluded_by_profile": lo["excluded"]},
+                    "signs_by_message": {str(k): v for k, v in lo["signs_by_message"].items()}, "cool_downs": lo["cool_downs"], "excluded_by_profile": lo["excluded"], "close_call": close_call(lo["peak"], evs)},
                     "quiet": [{**p, "stage_name": QUIET_STAGES[p["stage"]]} for p in qu["people"]], "marks": marks})
         allp += [{**p, "exchange_id": ex["exchange_id"]} for p in lo["predicates"]]; allm += [{**m, "exchange_id": ex["exchange_id"]} for m in marks]
     res["exchange_results"] = out; res["predicates"] = allp; res["marks"] = allm

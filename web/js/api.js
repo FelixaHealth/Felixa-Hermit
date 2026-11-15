@@ -68,7 +68,7 @@ export const api = {
   driveList: (org) => request('GET', `/api/drive/list?org=${encodeURIComponent(org)}`),
   driveFile: (id) => request('GET', `/api/drive/file/${encodeURIComponent(id)}`),
   safetyLibrary: () => request('GET', '/api/safety/library'),        // the 55 alert definitions (reference data)
-  jobFem: (id, readerModel = null) => request('POST', `/api/jobs/${encodeURIComponent(id)}/fem`, { json: readerModel ? { reader_model: readerModel } : {} }),          // FEM (experimental) beside the Core for a finished run: the same chat, nothing sent to a model, nothing kept
+  jobFem: (id, readerModel = null, orderFallback = false) => request('POST', `/api/jobs/${encodeURIComponent(id)}/fem`, { json: { ...(readerModel ? { reader_model: readerModel } : {}), ...(orderFallback ? { order_fallback: true } : {}) } }),          // FEM (experimental) beside the Core for a finished run: the same chat, nothing sent to a model, nothing kept
   jobTracks: (id, keys) => request('POST', `/api/jobs/${encodeURIComponent(id)}/tracks`, { json: { tracks: keys } }),          // the tracks (word rules) for a finished run that was not asked for them: the Escalation and Empathy pages
   cancelJob: (id, keepalive) => request('DELETE', `/api/jobs/${encodeURIComponent(id)}`, { keepalive }),                    // stops a run that is going on, and deletes one that has finished
   chat: (body) => request('POST', '/api/chat', { json: body }),

@@ -127,12 +127,13 @@ def guard_ai(extra: Sequence[Mapping], msgs: Sequence[Mapping]) -> list[dict]:
     return out
 
 
-def run(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any = None, banter: str = "standard", phase: int = 1, extra: Sequence[Mapping] = (), reader: Mapping | None = None) -> dict:
+def run(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any = None, banter: str = "standard", phase: int = 1, extra: Sequence[Mapping] = (), reader: Mapping | None = None, order_fallback: bool = False) -> dict:
     """FEM phase 1 (phase=2: with predicates, stages, marks) for the messages of a run (pipeline.prepare's messages) and the engine's flags. `extra`: more candidates (an AI reader's, already shaped; felixa_fem's checker checks them like all others).
+    `order_fallback`: a chat with too few times and reply links is read from words and message order only (loud track; quiet track off) and says so, instead of "not read". Off by default.
     `reader`: what the AI reader did (its model and how many messages it read). If it was asked and not one window worked, the answer is "not read" (never calm): the reading was meant to include the AI and does not."""
     msgs = fem_messages(prepared); held = {m["n"] for m in msgs if m["_held"]}
     cands = candidates_for(msgs, flags, banter) + [c for c in guard_ai(extra, msgs) if c.get("n") not in held]
-    res = (felixa_fem.analyze if phase == 2 else felixa_fem.analyze_phase1)([{k: v for k, v in m.items() if not k.startswith("_")} for m in msgs], cands, profile)
+    res = (felixa_fem.analyze if phase == 2 else felixa_fem.analyze_phase1)([{k: v for k, v in m.items() if not k.startswith("_")} for m in msgs], cands, profile, **({"order_fallback": True} if order_fallback else {}))
     held_l = sorted(held)
     for e in res["events"]:
         if e["n"] in held: e["quote"] = WITHHELD
@@ -186,7 +187,7 @@ def parse_reader_output(text: str) -> list[dict] | None:
     return out
 
 
-def run_safe(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any = None, banter: str = "standard", reader: Mapping | None = None) -> dict:
+def run_safe(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any = None, banter: str = "standard", reader: Mapping | None = None, order_fallback: bool = False) -> dict:
     """FEM phase 2 for the app. It never raises: any failure ends in an answer that says FEM could not read the chat (never "calm"), and the log holds the error type, never text.
     `reader`: {"model": an Ollama model of this computer}: the AI reader (fem_reader.py) reads first and its findings go to the checker with the word rules. If the reader does not work for any window the answer is "not read"."""
     try:
@@ -199,7 +200,7 @@ def run_safe(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile
                 import logging
                 logging.getLogger("ptb.fem").error("fem reader failed: %s", type(e).__name__)
                 info = {"model": str(reader["model"]), "windows": 1, "failed_windows": 1, "reasons": [type(e).__name__], "messages_total": len(prepared), "messages_read": 0}
-        return run(prepared, flags, profile, banter, phase=2, extra=extra, reader=info)
+        return run(prepared, flags, profile, banter, phase=2, extra=extra, reader=info, order_fallback=order_fallback)
     except Exception as e:                                                                                  # noqa: BLE001
         import logging
         logging.getLogger("ptb.fem").error("fem failed: %s", type(e).__name__)

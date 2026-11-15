@@ -381,3 +381,6 @@
 .fem-an h3 { margin: 8px 0 2px; font-size: 1rem; }
 .fem-pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .fem-reader { max-width: 100%; }
+.fem-agree h3 { margin: 8px 0 2px; font-size: 1rem; }
+.fem-agree ul { margin: 4px 0 0; padding-left: 1.25rem; }
+.fem-fallback { display: flex; gap: 0.5rem; align-items: flex-start; }
