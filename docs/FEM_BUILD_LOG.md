@@ -361,3 +361,10 @@ The owner decided: "Make it default. Never allow not to read. Always read." This
 - **Still "not read" or "failed":** a chat with no text messages (nothing to read) and an internal failure of FEM. Both are said plainly and never shown as calm.
 - **The honest cost.** A chat without times now gets a stage that rests on words and order only. In the strip test (above) this lost little on the made-up chats, but real chats were not tested, and a calm result there only means no sign was found in the words. The note says so.
 - Old evaluation numbers are unchanged: `fem_eval.fem_read` passes the switch explicitly (false unless the strip test sets it).
+
+
+## First test on public chats (CGA-WIKI), 2026-11-15
+- Data: Wikipedia Conversations Gone Awry (ConvoKit, 4,188 conversations, 30,021 comments), downloaded to `/Users/felixa/fem_public/` outside the repo with the owner's OK (45.2 MB zip). No licence file came with it; do not share it. Not in Google Drive (owner chose to skip; the connector limit is 10 MB).
+- Code: `evals/fem_public/import_cga_wiki.py` (conversations to FEM chats; section headers dropped) and `evals/fem_public/score_cga.py` (FEM against the crowd label "the conversation reaches a personal attack").
+- Result (agreement with crowd labels on this one question; not accuracy; not stage accuracy): see step D in `FEM_OPEN_STEPS.md`. Word rules alone flag stage 2+ in 41% of attack chats and 2.9% of others (838 test chats); with the reader, 65% and 5% on a balanced 200-chat sample. Every attack conversation ends on the attack comment, so this is detection at the end, not early warning.
+- Limits: talk-page chats are short (median 6 comments) and two-to-few people, not group chats; "no attack" chats are not guaranteed calm; one reader model; one sample.
