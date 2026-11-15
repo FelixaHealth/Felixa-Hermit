@@ -61,10 +61,10 @@ def test_the_ai_reader_runs_on_the_local_model_and_its_findings_go_through_the_c
     assert "reader" not in base and f["status"] in ("read", "not_read")
 
 
-def test_when_no_window_of_the_reader_works_the_answer_is_not_read_never_calm(client, monkeypatch):
+def test_when_no_window_of_the_reader_works_fem_reads_with_the_word_rules_and_says_so(client, monkeypatch):
     jid = finished(client); _fake_reader(monkeypatch, fail=True)
     f = client.post(f"/api/jobs/{jid}/fem", json={"reader_model": "qwen-test:1b"}).json()["fem"]
-    assert f["status"] == "not_read" and "AI reader did not work" in f["reason"] and f["events"] == [] and f["exchange_results"] == [] and f["analytics"]["messages"] > 0
+    assert f["status"] == "read" and f["reader_failed"] is True and any("AI reader did not work" in n for n in f["notes"]) and f["analytics"]["messages"] > 0
 
 
 def test_the_reader_needs_a_model_that_is_installed_on_this_computer(client, monkeypatch):
@@ -76,13 +76,13 @@ def test_the_reader_needs_a_model_that_is_installed_on_this_computer(client, mon
 
 
 # ---------- the order-only fallback through the endpoint ----------
-def test_the_order_only_switch_reaches_fem_and_is_off_unless_asked(client, monkeypatch):
+def test_the_order_only_switch_reaches_fem_and_is_on_unless_turned_off(client, monkeypatch):
     from ptb_app import fem_adapter
     seen = []
     real = fem_adapter.run_safe
     monkeypatch.setattr(fem_adapter, "run_safe", lambda *a, **k: (seen.append(a[5] if len(a) > 5 else k.get("order_fallback")), real(*a, **k))[1])
     jid = finished(client)
     assert client.post(f"/api/jobs/{jid}/fem", json={}).status_code == 200
-    assert client.post(f"/api/jobs/{jid}/fem", json={"order_fallback": True}).status_code == 200
-    assert seen == [False, True]
+    assert client.post(f"/api/jobs/{jid}/fem", json={"order_fallback": False}).status_code == 200
+    assert seen == [True, False]
     assert client.post(f"/api/jobs/{jid}/fem", json={"order_fallback": "yes please"}).status_code == 422

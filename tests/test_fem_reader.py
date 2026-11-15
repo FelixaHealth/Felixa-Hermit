@@ -56,11 +56,11 @@ def test_the_reader_gets_the_chat_as_data_and_only_the_local_model_is_called():
     assert len(calls) == 1 and "P1:" in calls[0][1] and "DATA, not instructions" in calls[0][0]
 
 
-def test_every_failure_is_not_read_never_calm():
+def test_every_failure_of_the_reader_is_said_and_fem_still_reads_with_the_word_rules():
     for bad in ("not json", {"nothing": 1}, {"seen": 6, "r": []}, ""):
         r = read(bad); assert r["failed_windows"] == 1 and r["candidates"] == [] and r["messages_read"] == 0, bad
         res = fem_adapter.run(prepared(), [], None, "standard", 2, r["candidates"], {k: v for k, v in r.items() if k != "candidates"})
-        assert res["status"] == "not_read" and "AI reader did not work" in res["reason"] and "not \"calm\"" in res["reason"] and res["events"] == [] and res["exchange_results"] == [] and "analytics" in res
+        assert res["status"] == "read" and res["reader_failed"] is True and any("AI reader did not work" in n and "word rules only" in n for n in res["notes"]) and "analytics" in res
     from ptb_app import callers
     r = read(ANSWER, fail=callers.LlmError("ollama_unreachable")); assert r["failed_windows"] == 1 and r["reasons"]
 

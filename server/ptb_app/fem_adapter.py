@@ -127,9 +127,9 @@ def guard_ai(extra: Sequence[Mapping], msgs: Sequence[Mapping]) -> list[dict]:
     return out
 
 
-def run(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any = None, banter: str = "standard", phase: int = 1, extra: Sequence[Mapping] = (), reader: Mapping | None = None, order_fallback: bool = False) -> dict:
+def run(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any = None, banter: str = "standard", phase: int = 1, extra: Sequence[Mapping] = (), reader: Mapping | None = None, order_fallback: bool = True) -> dict:
     """FEM phase 1 (phase=2: with predicates, stages, marks) for the messages of a run (pipeline.prepare's messages) and the engine's flags. `extra`: more candidates (an AI reader's, already shaped; felixa_fem's checker checks them like all others).
-    `order_fallback`: a chat with too few times and reply links is read from words and message order only (loud track; quiet track off) and says so, instead of "not read". Off by default.
+    `order_fallback` (on by default; the owner decided on 2026-11-14 that FEM always reads): a chat with too few times and reply links is read from words and message order only (loud track; quiet track off) and says so. False restores the gate of the spec (answer "not read"), used by tests and old evaluations.
     `reader`: what the AI reader did (its model and how many messages it read). If it was asked and not one window worked, the answer is "not read" (never calm): the reading was meant to include the AI and does not."""
     msgs = fem_messages(prepared); held = {m["n"] for m in msgs if m["_held"]}
     cands = candidates_for(msgs, flags, banter) + [c for c in guard_ai(extra, msgs) if c.get("n") not in held]
@@ -140,9 +140,9 @@ def run(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any
     res["held_for_review"] = held_l          # words about danger: set aside for a person, never read by this finder
     if reader is not None:
         res["reader"] = dict(reader)
-        if reader.get("windows") and reader.get("failed_windows") == reader.get("windows"):
-            res.update({"status": "not_read", "reason": "The AI reader did not work for this chat (" + ", ".join(sorted(set(str(x) for x in reader.get("reasons") or [])) or ["no answer"]) + "). The reading was meant to include it, so nothing is shown. This is not \"calm\".",
-                        "events": [], "exchange_results": [], "predicates": [], "marks": [], "behaviour": None})
+        if reader.get("windows") and reader.get("failed_windows") == reader.get("windows"):          # no window of the AI reader worked: FEM still reads, from the word rules, and says so (it never refuses)
+            res["notes"] = list(res.get("notes") or []) + ["The AI reader did not work for this chat (" + ", ".join(sorted(set(str(x) for x in reader.get("reasons") or [])) or ["no answer"]) + "). It was read with the word rules only, which find much less. A stage from the word rules alone is weaker than one with the AI reader."]
+            res["reader_failed"] = True
     return res
 
 
@@ -150,7 +150,7 @@ class Live:
     """Real-time reading for the app: `add(prepared_message, flags)` with one message of a run at a time (pipeline.prepare's shape) returns felixa_fem's snapshot for it (stage now, marks that are new, the points of the exchange).
     The word rules look at the new message only (their result for a message never changes later); the engine's flags, if given, are replaced as a whole each time because the engine may revise them."""
     def __init__(self, profile: Any = None, banter: str = "standard"):
-        self.reader = felixa_fem.LiveReader(profile); self.level = ea.level_of(banter); self.msgs: list[dict] = []; self.word: list[dict] = []; self.flag: list[dict] = []; self._sent = 0
+        self.reader = felixa_fem.LiveReader(profile, order_fallback=True); self.level = ea.level_of(banter); self.msgs: list[dict] = []; self.word: list[dict] = []; self.flag: list[dict] = []; self._sent = 0
 
     def add(self, prepared_message: Mapping, flags: Sequence[Mapping] | None = None) -> dict:
         m = fem_messages([prepared_message])[0]; self.msgs.append(m); i = len(self.msgs) - 1
@@ -187,7 +187,7 @@ def parse_reader_output(text: str) -> list[dict] | None:
     return out
 
 
-def run_safe(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any = None, banter: str = "standard", reader: Mapping | None = None, order_fallback: bool = False) -> dict:
+def run_safe(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any = None, banter: str = "standard", reader: Mapping | None = None, order_fallback: bool = True) -> dict:
     """FEM phase 2 for the app. It never raises: any failure ends in an answer that says FEM could not read the chat (never "calm"), and the log holds the error type, never text.
     `reader`: {"model": an Ollama model of this computer}: the AI reader (fem_reader.py) reads first and its findings go to the checker with the word rules. If the reader does not work for any window the answer is "not read"."""
     try:

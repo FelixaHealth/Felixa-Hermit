@@ -1,5 +1,5 @@
 // The FEM tab of the Escalation page. FEM, the Felixa Escalation Model, is read beside the Core for the same chat and shown side by side. It is not the engine of the app: the Core stays as it is, and nothing here
-// replaces it. FEM reads timing and reply links as well as words and says "not read" when they are missing. It has not been tested against human labels: no accuracy is claimed. Nothing is sent to a model, nothing is kept.
+// replaces it. FEM reads timing and reply links as well as words; without them it reads from words and message order only and says so. It has not been tested against human labels: no accuracy is claimed. Nothing is sent to a model, nothing is kept.
 import { h } from './dom.js';
 import { S } from './state.js';
 import { api } from './api.js';
@@ -15,7 +15,7 @@ export function agreementLines(a = AGREEMENT) {
     `Escalation flags that the labellers rated lower: ${a.falseEscalationWrong} of ${a.falseEscalationFlags} (${a.falseEscalationShare}%).`];
 }
 const states = new WeakMap();          // result -> 'loading' | 'failed'
-const choice = { model: undefined, orderFallback: false };   // the reader the person picked: '' = word rules only, else an Ollama model of this computer; undefined = not chosen yet (the app's default model, if Ollama is there)
+const choice = { model: undefined };   // the reader the person picked: '' = word rules only, else an Ollama model of this computer; undefined = not chosen yet (the app's default model, if Ollama is there)
 
 // The local models the AI reader may use: Ollama on this computer only (the chat does not leave it).
 export function localModels(options) { const e = options && Array.isArray(options.engines) ? options.engines.find((x) => x.key === 'ollama') : null; return e && e.available && Array.isArray(e.models) ? e.models.map((m) => ({ id: m.id, label: m.label || m.id })) : []; }
@@ -70,21 +70,19 @@ function analyticsBlock(a) {
 const readerNow = () => (choice.model === undefined ? defaultReader(S.options) : choice.model);
 
 export function femPanel(R, repaint) {
-  const intro = h('p', { class: 'hm-sub' }, 'FEM runs beside the Core. It reads times and reply links as well as words, and says "not read" when they are missing. It has not been checked against human labels, so no accuracy is claimed.');
+  const intro = h('p', { class: 'hm-sub' }, 'FEM runs beside the Core. It reads times and reply links as well as words. A chat without them is still read, from words and message order only, and it says so. It has not been checked against human labels, so no accuracy is claimed.');
   const wrap = (...kids) => [h('section', { class: 'esc-card fem-card', 'aria-labelledby': 'fem-h' }, h('h2', { id: 'fem-h' }, 'FEM beside the Core'), intro, ...kids)];
   const st = states.get(R);
   if (!R.fem) {
     const btn = h('button', { class: 'btn btn-primary', type: 'button', disabled: st === 'loading' || !S.jobId, on: { click: () => {
       states.set(R, 'loading'); repaint();
-      api.jobFem(S.jobId, readerNow() || null, choice.orderFallback).then((got) => { if (S.result !== R) return; if (got.fem) R.fem = got.fem; if (got.escalation && !R.escalation) R.escalation = got.escalation; if (got.times && !R.times) R.times = got.times; states.delete(R); repaint(); })
+      api.jobFem(S.jobId, readerNow() || null).then((got) => { if (S.result !== R) return; if (got.fem) R.fem = got.fem; if (got.escalation && !R.escalation) R.escalation = got.escalation; if (got.times && !R.times) R.times = got.times; states.delete(R); repaint(); })
         .catch(() => { if (S.result !== R) return; states.set(R, 'failed'); repaint(); });
     } } }, st === 'loading' ? 'Reading with FEM...' : 'Read this chat with FEM');
     const ms = localModels(S.options), pick = h('select', { class: 'input fem-reader', 'aria-label': 'How FEM reads the chat', on: { change: (e) => { choice.model = e.target.value; repaint(); } } },
       h('option', { value: '', selected: readerNow() === '' }, 'Word rules only (no AI)'), ms.map((m) => h('option', { value: m.id, selected: readerNow() === m.id }, `AI reader on this computer: ${m.label}`)));
     const how = h('p', { class: 'hm-sub' }, ms.length ? 'The AI reader runs on Ollama on this computer. Your text does not leave it. It is slower than word rules and finds much more. If it does not work, FEM says so and shows nothing as calm.' : 'The AI reader needs Ollama on this computer. It was not found, so FEM reads with word rules only.');
-    const fb = h('label', { class: 'hm-sub fem-fallback' }, h('input', { type: 'checkbox', checked: choice.orderFallback, on: { change: (e) => { choice.orderFallback = e.target.checked; } } }),
-      ' If the chat has no times or reply links, read it from words and message order only (weaker; the quiet track stays off).');
-    return wrap(ms.length ? h('div', { class: 'fem-pick' }, h('label', { class: 'hm-sub' }, 'Read with'), pick) : null, how, fb, btn, st === 'failed' ? h('p', { class: 'field-error', role: 'alert' }, 'FEM could not read this chat now. Nothing is shown as calm. You can try again.') : null,
+    return wrap(ms.length ? h('div', { class: 'fem-pick' }, h('label', { class: 'hm-sub' }, 'Read with'), pick) : null, how, btn, st === 'failed' ? h('p', { class: 'field-error', role: 'alert' }, 'FEM could not read this chat now. Nothing is shown as calm. You can try again.') : null,
       !S.jobId ? h('p', { class: 'hm-sub' }, 'The chat is no longer on the server, so FEM cannot read it. Run the analysis again.') : null);
   }
   const F = femFacts(R.fem), C = coreFacts(R.escalation);
@@ -99,7 +97,7 @@ export function femPanel(R, repaint) {
       row('First escalating message (S3)', at(C.s3), at(F.s3)),
       row('Early warning', 'not given', at(F.warning)),
       row('Quiet track', 'not given', F.orderOnly ? 'Off: no times' : F.quiet ? `Q${F.quiet}: ${QUIET[F.quiet]}${F.quietMark != null ? ` (from message ${F.quietMark})` : ''}` : 'Q0: Nothing'))),
-    rd, F.orderOnly ? h('p', { class: 'esc-note', role: 'status' }, R.fem.read_basis || 'Read from words and message order only.') : null,
+    rd, R.fem.reader_failed ? h('p', { class: 'esc-note', role: 'status' }, 'The AI reader did not work for this chat, so it was read with word rules only. Word rules find much less: treat the stage as weaker.') : null, F.orderOnly ? h('p', { class: 'esc-note', role: 'status' }, R.fem.read_basis || 'Read from words and message order only.') : null,
     F.closeCall ? h('p', { class: 'esc-note', role: 'status' }, 'This is a close call. The stage sits on the border between S2 and S3 and rests on the least evidence that moves it over. A different reader could draw the line one stage away.') : null,
     h('div', { class: 'fem-diff', role: 'status' }, diffs.length ? diffs.map((d) => h('p', null, d)) : h('p', null, 'The Core and FEM agree on the stage and the escalating message here.')),
     h('p', { class: 'hm-sub' }, 'Neither is shown to be right: there are no human labels for this chat. The quiet track describes a pattern and cannot tell busy from ignoring.'),

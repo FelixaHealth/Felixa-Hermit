@@ -129,9 +129,12 @@ def test_contempt_with_no_one_to_aim_at_is_not_counted():
 
 
 # ---------- the gate and the held messages ----------
-def test_a_chat_without_times_or_reply_links_is_not_read_even_when_words_are_hostile():
-    res = read([(1, "A", "Here is the plan."), (2, "B", "You are clueless."), (3, "B", "Nobody asked, calm down.")], linked=False, timed=False)
-    assert res["status"] == "not_read" and res["events"] == [] and "stage" not in res
+def test_a_chat_without_times_or_reply_links_is_still_read_from_words_and_order_and_says_so():
+    rows = [(1, "A", "Here is the plan."), (2, "B", "You are clueless."), (3, "B", "Nobody asked, calm down.")]
+    res = read(rows, linked=False, timed=False)
+    assert res["status"] == "read" and res["mode"] == "order_only" and "words and message order only" in res["read_basis"] and res["gate"]["passed"] is False
+    strict = run(prep(rows, linked=False, timed=False), [], order_fallback=False)                  # the gate of the spec, kept as a switch
+    assert strict["status"] == "not_read" and strict["events"] == [] and "stage" not in strict
 
 
 def test_messages_set_aside_for_a_person_get_no_candidate_and_are_never_quoted():
@@ -152,7 +155,7 @@ def test_phase_2_runs_on_the_same_candidates():
     rows = [(1, "A", "I disagree."), (2, "B", "You are clueless."), (3, "A", "You idiot."), (4, "B", "Wow, so helpful.")]
     res = run(prep(rows), (), None, "standard", phase=2)
     assert res["phase"] == 2 and res["status"] == "read" and res["exchange_results"][0]["loud"]["stage"] >= 2
-    assert run(prep(rows, linked=False, timed=False), (), None, "standard", phase=2)["exchange_results"] == []
+    assert run(prep(rows, linked=False, timed=False), (), None, "standard", phase=2, order_fallback=False)["exchange_results"] == []
 
 
 def test_reader_output_becomes_candidates_and_a_bad_answer_is_none_not_calm():

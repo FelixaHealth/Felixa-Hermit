@@ -11,7 +11,7 @@ from .signs import QUIET_STAGES, STAGES
 
 VERSION = "0.2.0-phase2"
 LIMITS = ("No outlook is given yet and no accuracy figure exists: every threshold is an untested guess. It reads messages and patterns, not people or intent, and it is not context-free. "
-          "The quiet track cannot tell busy from ignoring. Without timing or reply links it says \"not read\". A stage or a mark is not a verdict on a person. The High Risk lane is not built here.")
+          "The quiet track cannot tell busy from ignoring. Without timing or reply links it reads from words and message order only when asked to (the app always asks) and otherwise says \"not read\". A stage or a mark is not a verdict on a person. The High Risk lane is not built here.")
 
 
 CLOSE_CALL = "A close call: the stage sits on the border between a hostile incident (S2) and a conflict that feeds itself (S3). It rests on the least evidence that moves it over, so a different reader could draw the line one stage away."

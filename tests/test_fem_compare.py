@@ -15,7 +15,7 @@ def test_runs_on_every_chat_and_is_labelled_a_development_look():
 def test_the_designed_differences_show_up():
     r = {x["id"]: x for x in C.compare()}
     assert r["calm"]["core"]["stage"] == "S0" and r["calm"]["fem"]["stage"] == "S0" and r["banter"]["fem"]["stage"] == "S0"
-    assert r["no_timing"]["fem"]["status"] == "not_read" and r["no_timing"]["core"]["stage"] != "S0"          # the Core answers on words alone, FEM says not read
+    assert r["no_timing"]["fem"]["status"] == "read" and r["no_timing"]["core"]["stage"] != "S0"          # no times: both read; FEM from words and message order only, and says so
     assert r["quiet_harm"]["fem"]["quiet"] == 2 and r["quiet_harm"]["fem"]["stage"] == "S0"                  # only FEM sees the quiet pattern, and the loud track stays S0
     assert r["busy_late"]["fem"]["quiet"] == 0 and r["refusal_only"]["fem"]["stage"] == "S0" and r["quote_negation"]["fem"]["stage"] == "S0"
     assert r["slow_burn"]["fem"]["W"] is not None and r["slow_burn"]["core"]["stage"] == "S0"                 # an early warning where the Core says nothing

@@ -172,7 +172,7 @@ class ExtraTracksIn(Strict):
 
 class FemIn(Strict):
     reader_model: Optional[str] = Field(None, max_length=120, pattern=r"^[A-Za-z0-9._:/\-]+$")          # an Ollama model of this computer that reads the chat first (the AI reader); left out = word rules only. The same chat, time frame, volume and context as the run
-    order_fallback: bool = False          # a chat with too few times and reply links is read from words and message order only (loud track; quiet track off) and says so, instead of "not read"
+    order_fallback: bool = True          # a chat with too few times and reply links is read from words and message order only (loud track; quiet track off) and says so. FEM always reads; False restores the strict gate
 
 
 class AnalyseIn(Strict):
@@ -742,7 +742,7 @@ def create_app() -> FastAPI:
             if installed is None: return err(409, "ollama_missing", "Ollama was not found on this computer. Start Ollama to use the AI reader, or read with word rules only.")
             if body.reader_model not in [m["id"] for m in installed]: return err(400, "model_not_found", "That model is not installed in Ollama on this computer.")
             req["fem_reader"] = {"model": body.reader_model}          # only this computer's own Ollama: the chat does not leave it
-        if body.order_fallback: req["fem_order_fallback"] = True
+        req["fem_order_fallback"] = body.order_fallback
 
         def work():
             with _slots:

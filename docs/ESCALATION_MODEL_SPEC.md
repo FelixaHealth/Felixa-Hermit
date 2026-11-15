@@ -86,6 +86,8 @@ A message may be all three at once. Each lane records its own finding. The stage
 
 A stage or a risk is given only when at least **half of the messages have timing or reply links** (starting guess). Otherwise the answer is "**not read: too little behaviour data**". This is a real answer and is never shown as "calm". Turn order and speaker are in every chat, so the gate asks for more than that. The live Core still answers on words alone; FEM does not.
 
+**Owner decision, 2026-11-14 (overrides the paragraph above in the app):** FEM always reads. A chat below the gate is read from words and message order only, the quiet track is off, and the result says "read from words and message order only" and is weaker. The gate result is still computed and shown. "Not read" now appears only for a chat with no text messages or when FEM itself fails. The strict gate stays in the code as a switch (`order_fallback=False`).
+
 ## 5. Predicates (level 2)
 
 | Predicate | Meaning | From | Group |

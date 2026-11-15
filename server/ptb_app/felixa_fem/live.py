@@ -14,8 +14,8 @@ from .signs import STAGES
 
 
 class LiveReader:
-    def __init__(self, profile: Any = None, gate_threshold: float | None = None):
-        self.profile = profile; self.gate = gate_threshold
+    def __init__(self, profile: Any = None, gate_threshold: float | None = None, order_fallback: bool = False):
+        self.profile = profile; self.gate = gate_threshold; self.order_fallback = order_fallback
         self.messages: list = []; self.candidates: list = []; self._seen_marks: set = set(); self.last: dict | None = None
 
     def add(self, message: Mapping, candidates: Sequence[Mapping] = ()) -> dict:
@@ -24,7 +24,7 @@ class LiveReader:
         return self.snapshot()
 
     def snapshot(self) -> dict:
-        res = analyze(self.messages, self.candidates, self.profile, self.gate)
+        res = analyze(self.messages, self.candidates, self.profile, self.gate, self.order_fallback)
         n = self.messages[-1].get("n") if self.messages else None
         n = n if isinstance(n, int) else len(self.messages)
         base = {"n": n, "status": res["status"], "reason": res["reason"], "gate": res["gate"], "profile": res["profile"], "limits": res["limits"], "analytics": res["analytics"]}

@@ -5,7 +5,7 @@ Every step I recommended and have not finished. When one is done or dropped, it 
 ## Waiting for the owner's OK (asked in chat, not yet answered)
 | # | Step | Effort | Note |
 |---|---|---|---|
-| A | **Order-only fallback**: built and tested 2026-11-14, off by default (checkbox in the FEM tab, API field `order_fallback`). Strip test: with the reader, loud within one 96.5% against 98%, escalation point 3 of 6 against 4 of 6, one more wrong flag. Quiet track is off in this mode and the set cannot test what is lost. **Open decision: make it the default for chats with no times?** | low (decision) | Result in `docs/FEM_BUILD_LOG.md` |
+| A | ~~Order-only fallback~~ | high | **Done 2026-11-14 and made the default by the owner: FEM always reads** (no checkbox). Reader failure reads with word rules and says so. "Not read" is left only for a chat with no text and for a FEM failure. Strip test: with the reader, loud within one 96.5% against 98%, escalation point 3 of 6 against 4 of 6. Still not tested on real chats (step D); the quiet track is off in this mode and the set cannot test what is lost |
 | B | ~~Close-call label~~ | low | **Done 2026-11-14** (`close_call` on every exchange, shown in the FEM tab). The human-labels step (old 26) is dropped for AI-only |
 | C | ~~Agreement numbers in the app~~ | low | **Done 2026-11-14** (FEM tab, from the third fresh set; they are typed into `web/js/fem_panel.js` as `AGREEMENT` and must be updated by hand after a new test) |
 

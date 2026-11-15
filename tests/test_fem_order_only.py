@@ -16,7 +16,7 @@ ROWS = [("A", "Plan for Friday?"), ("B", "Fine by me."), ("A", "You are clueless
 CANDS = [cand(3, ["ESC-02"], 2, "B"), cand(4, ["ESC-02"], 2, "A"), cand(5, ["ESC-02"], 2, "B"), cand(7, ["ESC-02"], 3, "B"), cand(8, ["ESC-02"], 3, "A")]
 
 
-def test_off_by_default_the_answer_is_still_not_read():
+def test_the_package_keeps_the_gate_unless_asked_and_the_app_asks():
     r = analyze(bare(ROWS), CANDS)
     assert r["status"] == "not_read" and r["mode"] == "full" and r["read_basis"] is None and r["exchange_results"] == []
 
@@ -58,7 +58,8 @@ def test_with_no_speech_at_all_there_is_nothing_to_read_even_with_the_fallback()
 def test_the_adapter_passes_the_switch_and_keeps_the_default():
     from ptb_app import pipeline
     prepared = pipeline.prepare([{"n": i, "who": s, "text": t, "t": None} for i, (s, t) in enumerate(ROWS, 1)])
-    off = fem_adapter.run(prepared, [], None, "standard", 2)
-    on = fem_adapter.run(prepared, [], None, "standard", 2, order_fallback=True)
+    on = fem_adapter.run(prepared, [], None, "standard", 2)                                              # the app's default: FEM always reads
+    off = fem_adapter.run(prepared, [], None, "standard", 2, order_fallback=False)                       # the gate of the spec, as a switch
     assert off["status"] == "not_read" and on["status"] == "read" and on["mode"] == "order_only"
-    assert fem_adapter.run_safe(prepared)["status"] == "not_read" and fem_adapter.run_safe(prepared, order_fallback=True)["status"] == "read"
+    assert fem_adapter.run_safe(prepared)["status"] == "read" and fem_adapter.run_safe(prepared, order_fallback=False)["status"] == "not_read"
+    assert fem_adapter.Live().add({"i": 1, "label": "P1", "speaker": "A", "text": "hi", "t": None})["status"] == "read"          # the live reader reads too

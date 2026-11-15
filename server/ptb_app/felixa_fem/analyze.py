@@ -9,10 +9,10 @@ from .model import Candidate, Message
 
 VERSION = "0.1.0-phase1"
 LIMITS = ("Phase 1 only: no stage, no risk and no outlook is given. It reads messages and patterns, not people or intent. It is not context-free. "
-          "The quiet-track signals cannot tell busy from ignoring. Without timing or reply links it says \"not read\". All settings are untested guesses; no accuracy figure exists.")
+          "The quiet-track signals cannot tell busy from ignoring. Without timing or reply links it reads from words and message order only when asked to (the app always asks) and otherwise says \"not read\". All settings are untested guesses; no accuracy figure exists.")
 
 
-ORDER_ONLY = "Read from words and message order only. This chat has too few times or reply links for a full reading, so no reply gaps, no unanswered messages and no quiet track are given. Treat the stage as weaker than a full reading."
+ORDER_ONLY = "Read from words and message order only. This chat has too few times or reply links for a full reading, so no reply gaps, no unanswered messages and no quiet track are given. Treat the stage as weaker than a full reading. A calm result here means no sign was found in the words; it cannot rule out a quiet pattern."
 
 
 def analyze_phase1(messages: Sequence[Any], candidates: Sequence[Any], profile: Any = None, gate_threshold: float | None = None, order_fallback: bool = False) -> dict:
