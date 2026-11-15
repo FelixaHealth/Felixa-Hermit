@@ -169,7 +169,7 @@ def test_w_two_signs_in_the_window_while_still_s0_or_s1_and_not_when_far_apart()
 
 def test_r_is_the_first_message_at_s3_and_y_needs_s2_later():
     r, ex = go([("B", "hi"), ("A", "Wow, so helpful."), ("B", "You idiot."), ("A", "You jerk.")], [c(2, ["ESC-03"], 1, "B", [5]), c(3, ["ESC-02"], 2, "A"), c(4, ["ESC-02"], 2, "B")])
-    assert [(n, m) for n, m in marks(ex) if m in "YR"] == [(2, "Y"), (3, "R")]
+    assert [(n, m) for n, m in marks(ex) if m in "YR"] == [(2, "Y"), (4, "R")]          # message 3 is a first clear attack (S2); the second clear attack, 4, is where it feeds itself
 
 
 # ---------- the quiet track ----------
@@ -252,15 +252,15 @@ def test_same_input_same_output():
 
 
 def test_the_worked_example_of_fem_explained_under_the_literal_spec_rules():
-    """The 11-message example of FEM_EXPLAINED (section 13) read with the rules of the spec as written. It differs from the figure in two places (see FEM_BUILD_LOG): S3 comes at message 6, not 7, because a refusal after hostility
-    counts as a stop request; S4 comes at 8, not 10, because that stop request plus the hit-back at 8 meet."""
+    """The 11-message example of FEM_EXPLAINED (section 13) read with the rules of the spec as written. S3 and R come at message 7, as in the figure (message 6 is the first clear attack, S2; 7 the second). S4 comes at 8, not 10, because a refusal after
+    hostility counts as a stop request, and that stop request plus the hit-back at 8 meet (see FEM_BUILD_LOG)."""
     rows = [("A", "Can you cover my shift Saturday?"), ("B", "Sorry, I can't."), ("A", "Wow, so helpful."), ("A", "Typical."), ("B", "I said I can't."), ("A", "Answer me! Why won't you?"),
             ("A", "You never help. You're so selfish."), ("B", "Stop pushing me, you jerk!"), ("C", "She's right, you always do this."), ("A", "I'll keep asking until you do."), ("B", "Fine. Sorry I snapped. I'll do it Saturday.")]
     cs = [c(2, ["BND"], 0, "A"), c(3, ["ESC-03"], 1, "B", [5]), c(4, ["ESC-03"], 1, "B", [5]), c(5, ["BND"], 0, "A"), c(6, ["ESC-04"], 2, "B"), c(7, ["ESC-02"], 2, "B", [2]),
           c(8, ["ESC-02", "BND"], 2, "A"), c(9, [], 1, "B", [2]), c(10, ["ESC-04"], 2, "B"), c(11, ["ESC-14"], 0)]
     r, ex = go(rows, cs)
-    assert stages(ex) == [0, 0, 1, 1, 1, 3, 3, 4, 4, 4, 4]
-    assert [(n, m) for n, m in marks(ex) if m in "YWRG"] == [(3, "Y"), (4, "W"), (6, "R"), (11, "G")]
+    assert stages(ex) == [0, 0, 1, 1, 1, 2, 3, 4, 4, 4, 4]
+    assert [(n, m) for n, m in marks(ex) if m in "YWRG"] == [(3, "Y"), (4, "W"), (7, "R"), (11, "G")]
     assert {("rising", 6), ("pressure_loop", 6), ("boundary", 6), ("mutual", 8), ("widening", 9), ("boundary", 10)} <= set(preds(r))
     assert ex["loud"]["signs_by_message"]["7"] == [2, 3, 8] and ex["loud"]["signs_by_message"]["8"] == [3, 7] and ex["loud"]["signs_by_message"]["9"] == [2, 4]
 
@@ -324,5 +324,5 @@ def test_mild_digs_from_several_people_are_not_s3_until_one_attack_is_clear():
     mild = [c(2, ["ESC-03"], 1, "B", [5]), c(3, ["ESC-03"], 1, "B", [5]), c(4, ["ESC-03"], 1, "B", [5])]
     r, ex = go(rows, mild)
     assert ("widening", 3) in preds(r) and stages(ex) == [0, 1, 1, 1] and "R" not in [m for _, m in marks(ex)]          # three people at one target, all mild: still S1
-    r, ex = go(rows + [("A", "You are clueless.")], mild + [c(5, ["ESC-02"], 2, "B")])
-    assert stages(ex)[-1] == 3                                                                                         # one clear attack on top: now it feeds itself
+    r, ex = go(rows + [("A", "You are clueless."), ("C", "You are useless.")], mild + [c(5, ["ESC-02"], 2, "B"), c(6, ["ESC-02"], 2, "B")])
+    assert stages(ex)[-2:] == [2, 3]                                                                                   # one clear attack is S2; the second one is where it feeds itself

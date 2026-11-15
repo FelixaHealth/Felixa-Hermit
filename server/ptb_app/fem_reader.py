@@ -9,10 +9,19 @@ from typing import Any, Mapping, Sequence
 from . import callers, escalation_ai, tracks_ai
 
 
-async def read(prepared: Sequence[Mapping], model: str, caller: Any = None, size: int = tracks_ai.WINDOW, engine: str = "ollama") -> dict:
-    """`engine`: "ollama" (the default, this computer only) or "claude_cli" (the logged-in `claude` command, for testing on made-up chats only: the chat leaves this computer). {"model", "windows", "failed_windows", "reasons", "messages_total", "messages_read", "candidates": [...] (the shape felixa_fem takes, source "ai")}."""
+FEM_RULES = (
+    "\nExtra rules for this reading (they matter: read them):\n"
+    "- Strength. A personal attack (ESC-02), ridicule or humiliation (ESC-05) is strength 2 or 3, never 1: strength 1 is only for a dig, a dismissal, sarcasm or a provocation (ESC-01, ESC-03). Examples at strength 2: \"you're careless and everyone knows it\", \"idiot move\", \"pathetic\", \"useless for this kind of thing\", \"you are the problem here\". Examples at strength 1: \"wow, so helpful\", \"whatever\", \"typical\", \"sure, genius\", \"calm down\", \"nobody asked\".\n"
+    "- Joining in. A short line that agrees with an attack on someone (\"agreed, useless for this\", \"yeah she should uninstall\", \"true, he never listens\") is itself a finding about that person: use the same code, strength 1 or 2.\n"
+    "- Friendly teasing is not harm: if the message has laughter, an emoji such as a laughing face, or a fond word, and the other person plays along, use stance humour.\n"
+    "- A message that only says what happened, quotes someone, or argues about facts without a put-down of the person has no finding.\n"
+    "- An apology or a promise to stop is ESC-14 even in the middle of a fight; a refusal is BND.\n")
+
+
+async def read(prepared: Sequence[Mapping], model: str, caller: Any = None, size: int = tracks_ai.WINDOW, engine: str = "ollama", prompt: str = "fem2") -> dict:
+    """`prompt`: "fem2" (the default: the proposer of escalation_ai plus FEM_RULES: strength, joining in, banter) or "core" (the proposer as it is) (the same plus FEM_RULES: strength, joining in, banter). `engine`: "ollama" (the default, this computer only) or "claude_cli" (the logged-in `claude` command, for testing on made-up chats only: the chat leaves this computer). {"model", "windows", "failed_windows", "reasons", "messages_total", "messages_read", "candidates": [...] (the shape felixa_fem takes, source "ai")}."""
     caller = caller or callers.OllamaCaller(num_predict=900)
-    wins = tracks_ai.make_windows(prepared, size, tracks_ai.LEAD, tracks_ai.CHARS.get(engine, tracks_ai.CHARS["ollama"])); system = escalation_ai.system_prompt(); results = []; reasons = []
+    wins = tracks_ai.make_windows(prepared, size, tracks_ai.LEAD, tracks_ai.CHARS.get(engine, tracks_ai.CHARS["ollama"])); system = escalation_ai.system_prompt() + (FEM_RULES if prompt == "fem2" else ""); results = []; reasons = []
     for w in wins:
         got, reason, code, _stats = await escalation_ai.ask_window(prepared, w, caller, model, system)
         if got: results.append(got)
