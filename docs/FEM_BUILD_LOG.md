@@ -368,3 +368,9 @@ The owner decided: "Make it default. Never allow not to read. Always read." This
 - Code: `evals/fem_public/import_cga_wiki.py` (conversations to FEM chats; section headers dropped) and `evals/fem_public/score_cga.py` (FEM against the crowd label "the conversation reaches a personal attack").
 - Result (agreement with crowd labels on this one question; not accuracy; not stage accuracy): see step D in `FEM_OPEN_STEPS.md`. Word rules alone flag stage 2+ in 41% of attack chats and 2.9% of others (838 test chats); with the reader, 65% and 5% on a balanced 200-chat sample. Every attack conversation ends on the attack comment, so this is detection at the end, not early warning.
 - Limits: talk-page chats are short (median 6 comments) and two-to-few people, not group chats; "no attack" chats are not guaranteed calm; one reader model; one sample.
+
+## Step T: name-calling prompt `fem3`, 2026-11-15
+- Change: `FEM_RULES3` in `server/ptb_app/fem_reader.py` (fem2 plus one rule: a name or label put on a person is a personal attack, strength 2). Selected with `prompt="fem3"`; the default stays `fem2`. Test: `tests/test_fem_reader.py`.
+- Why: on CGA-WIKI 23 of 100 attack chats ended on a comment the reader gave strength 1 ("Go away, troll.").
+- Results (agreement with crowd labels on one question; not accuracy), stage 2 or higher, attack chats / other chats: train sample fem2 77% / 8%, fem3 87% / 11%; untouched test sample fem2 65% / 5%, fem3 74% / 11%. Made-up third fresh set: exact 68% to 75%, within one 100% to 98%, false R flags unchanged (11). The test sample was looked at once for fem2 and once for fem3; a further change should be tested on a different sample.
+- Over-reads seen in the false flags: a grammar correction, "excuse the dumb question", "WP:OWN issues". Next: T2.

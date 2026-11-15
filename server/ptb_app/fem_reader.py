@@ -17,11 +17,15 @@ FEM_RULES = (
     "- A message that only says what happened, quotes someone, or argues about facts without a put-down of the person has no finding.\n"
     "- An apology or a promise to stop is ESC-14 even in the middle of a fight; a refusal is BND.\n")
 
+# fem3 = fem2 plus one rule about name-calling (step T, 2026-11-15). Found on CGA-WIKI: "Go away, troll." and "you are a dishonest hack" were read as strength 1 (a dig), so the chat stayed at stage 1.
+FEM_RULES3 = FEM_RULES + (
+    "- Name-calling. A name or label put on a person (\"troll\", \"idiot\", \"liar\", \"clown\", \"hack\", \"coward\", \"racist\", \"smug\", \"arrogant\", \"dishonest\", \"you are ...\", \"people like you ...\") is a personal attack (ESC-02), strength 2, even when it is short or comes with \"go away\" or \"shut up\". A rude line about the idea or the edit, with no label on the person, stays strength 1 or no finding.\n")
+
 
 async def read(prepared: Sequence[Mapping], model: str, caller: Any = None, size: int = tracks_ai.WINDOW, engine: str = "ollama", prompt: str = "fem2") -> dict:
-    """`prompt`: "fem2" (the default: the proposer of escalation_ai plus FEM_RULES: strength, joining in, banter) or "core" (the proposer as it is) (the same plus FEM_RULES: strength, joining in, banter). `engine`: "ollama" (the default, this computer only) or "claude_cli" (the logged-in `claude` command, for testing on made-up chats only: the chat leaves this computer). {"model", "windows", "failed_windows", "reasons", "messages_total", "messages_read", "candidates": [...] (the shape felixa_fem takes, source "ai")}."""
+    """`prompt`: "fem3" (fem2 plus a name-calling rule, step T; not the default until tested), "fem2" (the default: the proposer of escalation_ai plus FEM_RULES: strength, joining in, banter) or "core" (the proposer as it is) (the same plus FEM_RULES: strength, joining in, banter). `engine`: "ollama" (the default, this computer only) or "claude_cli" (the logged-in `claude` command, for testing on made-up chats only: the chat leaves this computer). {"model", "windows", "failed_windows", "reasons", "messages_total", "messages_read", "candidates": [...] (the shape felixa_fem takes, source "ai")}."""
     caller = caller or callers.OllamaCaller(num_predict=900)
-    wins = tracks_ai.make_windows(prepared, size, tracks_ai.LEAD, tracks_ai.CHARS.get(engine, tracks_ai.CHARS["ollama"])); system = escalation_ai.system_prompt() + (FEM_RULES if prompt == "fem2" else ""); results = []; reasons = []
+    wins = tracks_ai.make_windows(prepared, size, tracks_ai.LEAD, tracks_ai.CHARS.get(engine, tracks_ai.CHARS["ollama"])); system = escalation_ai.system_prompt() + (FEM_RULES3 if prompt == "fem3" else FEM_RULES if prompt == "fem2" else ""); results = []; reasons = []
     for w in wins:
         got, reason, code, _stats = await escalation_ai.ask_window(prepared, w, caller, model, system)
         if got: results.append(got)

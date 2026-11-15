@@ -113,3 +113,10 @@ def test_a_personal_attack_that_two_readers_both_saw_is_a_clear_one():
     assert out[1]["codes"] == ["ESC-02"] and out[1]["intensity"] == 2          # both: a personal attack, so a clear one
     assert out[2]["intensity"] == 1                                            # only one reader said ESC-02: not upgraded
     assert out[3]["intensity"] == 1
+
+
+def test_the_name_calling_prompt_is_only_used_when_asked_for():
+    for prompt, expect in (("fem2", False), ("fem3", True), (None, False)):
+        calls = []; kw = {} if prompt is None else {"prompt": prompt}
+        asyncio.run(fem_reader.read(prepared(), "qwen2.5:32b", caller=caller_with(ANSWER, calls=calls), **kw))
+        assert all(("Name-calling" in system) is expect for system, _ in calls), prompt
