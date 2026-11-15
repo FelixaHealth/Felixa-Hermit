@@ -1,0 +1,4056 @@
+{
+ "set": "dev",
+ "setting": "mixed (AI-written)",
+ "real": false,
+ "exchanges": [
+  {
+   "id": "gaming-m1",
+   "setting": "gaming community",
+   "kind": "calm",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Dax",
+     "text": "hey, anyone know how to stop my belts from clogging at the splitter? it keeps filling only one side",
+     "message_id": "M1",
+     "t": 1760000030.0
+    },
+    {
+     "n": 2,
+     "speaker": "Mori",
+     "text": "is it a mixed belt?",
+     "message_id": "M2",
+     "t": 1760000055.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 3,
+     "speaker": "Dax",
+     "text": "yeah iron and copper on the same belt lol",
+     "message_id": "M3",
+     "t": 1760000095.0,
+     "reply_to": "M2"
+    },
+    {
+     "n": 4,
+     "speaker": "Mori",
+     "text": "that's why. mixed belts clog as soon as one output backs up. split them into lanes, one item per lane",
+     "message_id": "M4",
+     "t": 1760000155.0,
+     "reply_to": "M3"
+    },
+    {
+     "n": 5,
+     "speaker": "Tessa",
+     "text": "^ also set a splitter priority on the output side if you want to keep it simple",
+     "message_id": "M5",
+     "t": 1760000185.0
+    },
+    {
+     "n": 6,
+     "speaker": "Dax",
+     "text": "lanes how tho, like side loading?",
+     "message_id": "M6",
+     "t": 1760000230.0,
+     "reply_to": "M4"
+    },
+    {
+     "n": 7,
+     "speaker": "Mori",
+     "text": "yeah side load onto the belt, it only fills the near lane. one sec I'll screenshot my setup",
+     "message_id": "M7",
+     "t": 1760000280.0,
+     "reply_to": "M6"
+    },
+    {
+     "n": 8,
+     "speaker": "Mori",
+     "text": "ok pic is in #screenshots, look at the two inserters at the top",
+     "message_id": "M8",
+     "t": 1760000400.0,
+     "reply_to": "M6"
+    },
+    {
+     "n": 9,
+     "speaker": "Dax",
+     "text": "ohhh I see it. that is so much cleaner than mine",
+     "message_id": "M9",
+     "t": 1760000470.0,
+     "reply_to": "M8"
+    },
+    {
+     "n": 10,
+     "speaker": "plib",
+     "text": "lol I clogged mine for like 20 hrs before somebody told me about lanes",
+     "message_id": "M10",
+     "t": 1760000510.0
+    },
+    {
+     "n": 11,
+     "speaker": "Dax",
+     "text": "good to know I'm not alone haha",
+     "message_id": "M11",
+     "t": 1760000530.0,
+     "reply_to": "M10"
+    },
+    {
+     "n": 12,
+     "speaker": "Tessa",
+     "text": "if you get stuck again just post a pic of the whole thing, way easier to see what's wrong",
+     "message_id": "M12",
+     "t": 1760000585.0
+    },
+    {
+     "n": 13,
+     "speaker": "Dax",
+     "text": "will do. thanks both, trying it tonight",
+     "message_id": "M13",
+     "t": 1760000675.0,
+     "reply_to": "M12"
+    },
+    {
+     "n": 14,
+     "speaker": "Mori",
+     "text": "nice, have fun. and don't mix belts again 😄",
+     "message_id": "M14",
+     "t": 1760000705.0,
+     "reply_to": "M13"
+    }
+   ]
+  },
+  {
+   "id": "gaming-m2",
+   "setting": "gaming community",
+   "kind": "calm",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Juno",
+     "text": "ok so the meetup!! who's actually coming to the con on the 22nd?",
+     "message_id": "M1",
+     "t": 1760086430.0
+    },
+    {
+     "n": 2,
+     "speaker": "Rilla",
+     "text": "me!! doing the Warden armor but the cheap foam version 😅",
+     "message_id": "M2",
+     "t": 1760086460.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 3,
+     "speaker": "Pax",
+     "text": "in. haven't finished my helmet tho, glue is a nightmare",
+     "message_id": "M3",
+     "t": 1760086505.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 4,
+     "speaker": "Sven",
+     "text": "I can come saturday only",
+     "message_id": "M4",
+     "t": 1760086565.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 5,
+     "speaker": "Juno",
+     "text": "saturday works, most panels are sat anyway. meet at the fountain by the main entrance at 11?",
+     "message_id": "M5",
+     "t": 1760086615.0
+    },
+    {
+     "n": 6,
+     "speaker": "Odalys",
+     "text": "11 is early 😭 can we do 12? I'm driving from far",
+     "message_id": "M6",
+     "t": 1760086655.0,
+     "reply_to": "M5"
+    },
+    {
+     "n": 7,
+     "speaker": "Rilla",
+     "text": "12 is fine by me, we can grab lunch first",
+     "message_id": "M7",
+     "t": 1760086680.0,
+     "reply_to": "M6"
+    },
+    {
+     "n": 8,
+     "speaker": "Pax",
+     "text": "12 ok. should we do a group photo before the crowd gets big?",
+     "message_id": "M8",
+     "t": 1760086715.0
+    },
+    {
+     "n": 9,
+     "speaker": "Juno",
+     "text": "yes, 12:15 photo at the fountain then lunch",
+     "message_id": "M9",
+     "t": 1760086785.0,
+     "reply_to": "M8"
+    },
+    {
+     "n": 10,
+     "speaker": "Sven",
+     "text": "someone bring a spare bag for armor bits, last time I lost a pauldron",
+     "message_id": "M10",
+     "t": 1760086875.0
+    },
+    {
+     "n": 11,
+     "speaker": "Rilla",
+     "text": "lol I'll bring one, I have a huge tote",
+     "message_id": "M11",
+     "t": 1760086905.0,
+     "reply_to": "M10"
+    },
+    {
+     "n": 12,
+     "speaker": "Pax",
+     "text": "also wear comfy shoes people, the floors are brutal",
+     "message_id": "M12",
+     "t": 1760086950.0
+    },
+    {
+     "n": 13,
+     "speaker": "Odalys",
+     "text": "so true. I'll bring snacks too 🍫",
+     "message_id": "M13",
+     "t": 1760087010.0
+    },
+    {
+     "n": 14,
+     "speaker": "Juno",
+     "text": "perfect. I'll make a group chat for the day itself and post the invite here tomorrow",
+     "message_id": "M14",
+     "t": 1760087090.0
+    },
+    {
+     "n": 15,
+     "speaker": "Sven",
+     "text": "👍",
+     "message_id": "M15",
+     "t": 1760087125.0,
+     "reply_to": "M14"
+    },
+    {
+     "n": 16,
+     "speaker": "Pax",
+     "text": "can't wait, seeing everyone's builds irl will be so fun",
+     "message_id": "M16",
+     "t": 1760087175.0
+    }
+   ]
+  },
+  {
+   "id": "gaming-m3",
+   "setting": "gaming community",
+   "kind": "banter",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Brock",
+     "text": "controller players are just aim assist with extra steps",
+     "message_id": "M1",
+     "t": 1760172830.0
+    },
+    {
+     "n": 2,
+     "speaker": "Yuki",
+     "text": "says the guy who needs 12 keybinds to open a door lol",
+     "message_id": "M2",
+     "t": 1760172850.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 3,
+     "speaker": "Brock",
+     "text": "it's called efficiency you potato",
+     "message_id": "M3",
+     "t": 1760172865.0,
+     "reply_to": "M2"
+    },
+    {
+     "n": 4,
+     "speaker": "Hanzo",
+     "text": "I play on controller and still beat both of you last night so",
+     "message_id": "M4",
+     "t": 1760172905.0
+    },
+    {
+     "n": 5,
+     "speaker": "Brock",
+     "text": "you beat me ONCE, in a lobby where I was afk making a sandwich",
+     "message_id": "M5",
+     "t": 1760172930.0,
+     "reply_to": "M4"
+    },
+    {
+     "n": 6,
+     "speaker": "Hanzo",
+     "text": "excuses from a man who lost to a sandwich",
+     "message_id": "M6",
+     "t": 1760172945.0,
+     "reply_to": "M5"
+    },
+    {
+     "n": 7,
+     "speaker": "Lumi",
+     "text": "honestly keyboard flicks look cooler but my wrists die after 2 hours",
+     "message_id": "M7",
+     "t": 1760173005.0
+    },
+    {
+     "n": 8,
+     "speaker": "Yuki",
+     "text": "lumi's wrists are the only honest thing in this chat",
+     "message_id": "M8",
+     "t": 1760173035.0,
+     "reply_to": "M7"
+    },
+    {
+     "n": 9,
+     "speaker": "Brock",
+     "text": "my wrists are fine because I'm a professional",
+     "message_id": "M9",
+     "t": 1760173070.0,
+     "reply_to": "M8"
+    },
+    {
+     "n": 10,
+     "speaker": "Hanzo",
+     "text": "a professional who types \"gg ez\" into party chat after losing",
+     "message_id": "M10",
+     "t": 1760173090.0,
+     "reply_to": "M9"
+    },
+    {
+     "n": 11,
+     "speaker": "Brock",
+     "text": "that was ONE time and you know it was ironic, you clown",
+     "message_id": "M11",
+     "t": 1760173115.0,
+     "reply_to": "M10"
+    },
+    {
+     "n": 12,
+     "speaker": "Yuki",
+     "text": "it was not ironic, I was there. you sent a thumbs up too",
+     "message_id": "M12",
+     "t": 1760173135.0,
+     "reply_to": "M11"
+    },
+    {
+     "n": 13,
+     "speaker": "Lumi",
+     "text": "lmaooo",
+     "message_id": "M13",
+     "t": 1760173145.0,
+     "reply_to": "M12"
+    },
+    {
+     "n": 14,
+     "speaker": "Brock",
+     "text": "ok fine, rematch tonight, 1v1, you on pad and me on keyboard, loser buys the other a skin",
+     "message_id": "M14",
+     "t": 1760173190.0,
+     "reply_to": "M4"
+    },
+    {
+     "n": 15,
+     "speaker": "Hanzo",
+     "text": "deal. prepare to be humbled by my glorious thumbs",
+     "message_id": "M15",
+     "t": 1760173220.0,
+     "reply_to": "M14"
+    },
+    {
+     "n": 16,
+     "speaker": "Yuki",
+     "text": "I'm streaming this, nobody tell Brock so he cries on camera",
+     "message_id": "M16",
+     "t": 1760173245.0
+    },
+    {
+     "n": 17,
+     "speaker": "Brock",
+     "text": "I hate all of you 😂",
+     "message_id": "M17",
+     "t": 1760173260.0,
+     "reply_to": "M16"
+    },
+    {
+     "n": 18,
+     "speaker": "Lumi",
+     "text": "see you at 9, bring snacks Brock, you'll need the comfort",
+     "message_id": "M18",
+     "t": 1760173280.0,
+     "reply_to": "M17"
+    }
+   ]
+  },
+  {
+   "id": "gaming-m4",
+   "setting": "gaming community",
+   "kind": "calm",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Cobb",
+     "text": "just found my old Starfall Online account, still has my starter ship and the stupid hat",
+     "message_id": "M1"
+    },
+    {
+     "n": 2,
+     "speaker": "Ines",
+     "text": "omg the hat 😂 servers shut down what, 2019?",
+     "message_id": "M2"
+    },
+    {
+     "n": 3,
+     "speaker": "Cobb",
+     "text": "yeah in the spring. I still remember the last night, everybody parked at the central station and just stood there",
+     "message_id": "M3"
+    },
+    {
+     "n": 4,
+     "speaker": "Wally",
+     "text": "I was there! someone kept playing a horrible song through voice chat",
+     "message_id": "M4"
+    },
+    {
+     "n": 5,
+     "speaker": "Ines",
+     "text": "that was me, sorry 🙈 it was the only song I had downloaded",
+     "message_id": "M5"
+    },
+    {
+     "n": 6,
+     "speaker": "Tam",
+     "text": "wait I never got to see it at its peak, I joined right near the end. what was it like?",
+     "message_id": "M6"
+    },
+    {
+     "n": 7,
+     "speaker": "Wally",
+     "text": "loud. there was always someone selling stuff in hub spam and a guild recruiting every five minutes",
+     "message_id": "M7"
+    },
+    {
+     "n": 8,
+     "speaker": "Cobb",
+     "text": "and the music in the mining zones, I still hum it",
+     "message_id": "M8"
+    },
+    {
+     "n": 9,
+     "speaker": "Tam",
+     "text": "I watched some old videos and the ships looked so cool",
+     "message_id": "M9"
+    },
+    {
+     "n": 10,
+     "speaker": "Ines",
+     "text": "some fans run a private server now I think, it's small but alive",
+     "message_id": "M10"
+    },
+    {
+     "n": 11,
+     "speaker": "Wally",
+     "text": "we should try it, just for old times",
+     "message_id": "M11"
+    },
+    {
+     "n": 12,
+     "speaker": "Tam",
+     "text": "can I come too? I'd love to finally see it",
+     "message_id": "M12"
+    },
+    {
+     "n": 13,
+     "speaker": "Cobb",
+     "text": "of course! we'll show you the central station, bring a hat",
+     "message_id": "M13"
+    },
+    {
+     "n": 14,
+     "speaker": "Ines",
+     "text": "someone find me that song again so I can annoy everybody properly 😂",
+     "message_id": "M14"
+    }
+   ]
+  },
+  {
+   "id": "gaming-m5",
+   "setting": "gaming community",
+   "kind": "calm",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Nadia",
+     "text": "for the map contest, I'd say judge layout and flow first, art second",
+     "message_id": "M1",
+     "t": 1760345630.0
+    },
+    {
+     "n": 2,
+     "speaker": "Reuben",
+     "text": "hmm, I'd weight art higher honestly. people remember how a map looks",
+     "message_id": "M2",
+     "t": 1760345670.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 3,
+     "speaker": "Nadia",
+     "text": "fair, but a pretty map that plays badly gets old after one round",
+     "message_id": "M3",
+     "t": 1760345705.0,
+     "reply_to": "M2"
+    },
+    {
+     "n": 4,
+     "speaker": "Chip",
+     "text": "can't we split it? like 40 layout, 30 art, 30 fun",
+     "message_id": "M4",
+     "t": 1760345755.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 5,
+     "speaker": "Reuben",
+     "text": "I like that. my only worry is \"fun\" is subjective",
+     "message_id": "M5",
+     "t": 1760345800.0,
+     "reply_to": "M4"
+    },
+    {
+     "n": 6,
+     "speaker": "Sol",
+     "text": "could do a public vote for fun and a judge panel for the other two",
+     "message_id": "M6",
+     "t": 1760345860.0,
+     "reply_to": "M5"
+    },
+    {
+     "n": 7,
+     "speaker": "Nadia",
+     "text": "that works for me. but who's on the panel?",
+     "message_id": "M7",
+     "t": 1760345890.0,
+     "reply_to": "M6"
+    },
+    {
+     "n": 8,
+     "speaker": "Reuben",
+     "text": "I'd volunteer but I'm entering, so no",
+     "message_id": "M8",
+     "t": 1760345910.0,
+     "reply_to": "M7"
+    },
+    {
+     "n": 9,
+     "speaker": "Chip",
+     "text": "yeah entrants shouldn't judge. maybe the mods plus two people who aren't entering",
+     "message_id": "M9",
+     "t": 1760345950.0,
+     "reply_to": "M7"
+    },
+    {
+     "n": 10,
+     "speaker": "Sol",
+     "text": "I'm not entering, I can judge",
+     "message_id": "M10",
+     "t": 1760345975.0,
+     "reply_to": "M7"
+    },
+    {
+     "n": 11,
+     "speaker": "Nadia",
+     "text": "ok, Sol, Mara from the mods, and one more person?",
+     "message_id": "M11",
+     "t": 1760346025.0,
+     "reply_to": "M10"
+    },
+    {
+     "n": 12,
+     "speaker": "Reuben",
+     "text": "I still think art deserves a bit more, but I'll go with 40/30/30 for the first round and we can adjust next time",
+     "message_id": "M12",
+     "t": 1760346095.0,
+     "reply_to": "M4"
+    },
+    {
+     "n": 13,
+     "speaker": "Nadia",
+     "text": "totally fair, and thanks for being cool about it",
+     "message_id": "M13",
+     "t": 1760346125.0,
+     "reply_to": "M12"
+    },
+    {
+     "n": 14,
+     "speaker": "Chip",
+     "text": "I'll write up the rules tonight, shout if I mess up the numbers",
+     "message_id": "M14",
+     "t": 1760346170.0
+    },
+    {
+     "n": 15,
+     "speaker": "Sol",
+     "text": "lol you will",
+     "message_id": "M15",
+     "t": 1760346190.0,
+     "reply_to": "M14"
+    },
+    {
+     "n": 16,
+     "speaker": "Chip",
+     "text": "probably 😅",
+     "message_id": "M16",
+     "t": 1760346205.0,
+     "reply_to": "M15"
+    }
+   ]
+  },
+  {
+   "id": "gaming-m6",
+   "setting": "gaming community",
+   "kind": "slow_burn",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Harlan",
+     "text": "so the Brass Tools page says durability is 250, that's wrong, it's 300 on the current pack version",
+     "message_id": "M1",
+     "t": 1760432030.0
+    },
+    {
+     "n": 2,
+     "speaker": "Moss",
+     "text": "I changed it to 250 because that's what the pack config says",
+     "message_id": "M2",
+     "t": 1760432070.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 3,
+     "speaker": "Harlan",
+     "text": "right, the default config. the server overrides it. so 300 on this server",
+     "message_id": "M3",
+     "t": 1760432105.0,
+     "reply_to": "M2"
+    },
+    {
+     "n": 4,
+     "speaker": "Edie",
+     "text": "the wiki's meant to be about the modpack, not one server tbh",
+     "message_id": "M4",
+     "t": 1760432155.0,
+     "reply_to": "M3"
+    },
+    {
+     "n": 5,
+     "speaker": "Harlan",
+     "text": "sure, and yet people read it and wonder why their tools break late. but I guess nobody checks in-game",
+     "message_id": "M5",
+     "t": 1760432185.0,
+     "reply_to": "M4"
+    },
+    {
+     "n": 6,
+     "speaker": "Moss",
+     "text": "I did check in-game, thanks. screenshots are on the talk page, if anyone's reading it",
+     "message_id": "M6",
+     "t": 1760432230.0,
+     "reply_to": "M5"
+    },
+    {
+     "n": 7,
+     "speaker": "Harlan",
+     "text": "oh I read it. very thorough. only took you three tries to get the formatting right",
+     "message_id": "M7",
+     "t": 1760432270.0,
+     "reply_to": "M6"
+    },
+    {
+     "n": 8,
+     "speaker": "Quinn",
+     "text": "we could just add a note: \"250 default, 300 on this server\"",
+     "message_id": "M8",
+     "t": 1760432300.0
+    },
+    {
+     "n": 9,
+     "speaker": "Moss",
+     "text": "that's what my edit did before it got reverted, but sure, great idea quinn",
+     "message_id": "M9",
+     "t": 1760432325.0,
+     "reply_to": "M8"
+    },
+    {
+     "n": 10,
+     "speaker": "Harlan",
+     "text": "it got reverted because it deleted the crafting table section, which I assumed you wouldn't do on purpose",
+     "message_id": "M10",
+     "t": 1760432360.0,
+     "reply_to": "M9"
+    },
+    {
+     "n": 11,
+     "speaker": "Moss",
+     "text": "assumed. nice. I'm sure it's a huge loss, that crafting table section, nobody could ever rewrite three lines",
+     "message_id": "M11",
+     "t": 1760432400.0,
+     "reply_to": "M10"
+    },
+    {
+     "n": 12,
+     "speaker": "Edie",
+     "text": "ok you can both add the note separately, I'll lock the page for a bit if it keeps flipping",
+     "message_id": "M12",
+     "t": 1760432450.0
+    },
+    {
+     "n": 13,
+     "speaker": "Harlan",
+     "text": "no need, I'll do it. since I'm the one who knows which numbers are right",
+     "message_id": "M13",
+     "t": 1760432480.0,
+     "reply_to": "M12"
+    },
+    {
+     "n": 14,
+     "speaker": "Moss",
+     "text": "of course you are. keep up the great work, truly",
+     "message_id": "M14",
+     "t": 1760432540.0,
+     "reply_to": "M13"
+    },
+    {
+     "n": 15,
+     "speaker": "Quinn",
+     "text": "I'd really like for the page to just be right, whichever of you does it",
+     "message_id": "M15",
+     "t": 1760432585.0
+    },
+    {
+     "n": 16,
+     "speaker": "Harlan",
+     "text": "it'll be right.",
+     "message_id": "M16",
+     "t": 1760432610.0,
+     "reply_to": "M15"
+    },
+    {
+     "n": 17,
+     "speaker": "Moss",
+     "text": "good. be sure to credit the screenshots, since you read them so carefully",
+     "message_id": "M17",
+     "t": 1760432650.0,
+     "reply_to": "M16"
+    },
+    {
+     "n": 18,
+     "speaker": "Edie",
+     "text": "...going to bed. please both be nice to the page",
+     "message_id": "M18",
+     "t": 1760432740.0
+    }
+   ]
+  },
+  {
+   "id": "gaming-m7",
+   "setting": "gaming community",
+   "kind": "slow_burn",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Teo",
+     "text": "Bug: the quest \"Ember Road\" can't be finished, the NPC never gives the key after the dialogue",
+     "message_id": "M1",
+     "t": 1760518430.0
+    },
+    {
+     "n": 2,
+     "speaker": "Vance",
+     "text": "which version?",
+     "message_id": "M2",
+     "t": 1760518550.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 3,
+     "speaker": "Teo",
+     "text": "2.4.1 on PC",
+     "message_id": "M3",
+     "t": 1760518580.0,
+     "reply_to": "M2"
+    },
+    {
+     "n": 4,
+     "speaker": "Vance",
+     "text": "have you tried restarting the quest by talking to him again",
+     "message_id": "M4",
+     "t": 1760518640.0,
+     "reply_to": "M3"
+    },
+    {
+     "n": 5,
+     "speaker": "Teo",
+     "text": "yes, 3 times, also reloaded a save",
+     "message_id": "M5",
+     "t": 1760518665.0,
+     "reply_to": "M4"
+    },
+    {
+     "n": 6,
+     "speaker": "Lia",
+     "text": "I had the same issue, fixed it by dropping the quest item from my inventory first",
+     "message_id": "M6",
+     "t": 1760518755.0
+    },
+    {
+     "n": 7,
+     "speaker": "Teo",
+     "text": "oh! trying it",
+     "message_id": "M7",
+     "t": 1760518775.0,
+     "reply_to": "M6"
+    },
+    {
+     "n": 8,
+     "speaker": "Teo",
+     "text": "didn't work, the key still doesn't spawn",
+     "message_id": "M8",
+     "t": 1760518955.0,
+     "reply_to": "M6"
+    },
+    {
+     "n": 9,
+     "speaker": "Vance",
+     "text": "did you actually drop the correct item, there are two of them",
+     "message_id": "M9",
+     "t": 1760519025.0,
+     "reply_to": "M8"
+    },
+    {
+     "n": 10,
+     "speaker": "Teo",
+     "text": "the red lantern, like lia said",
+     "message_id": "M10",
+     "t": 1760519060.0,
+     "reply_to": "M9"
+    },
+    {
+     "n": 11,
+     "speaker": "Vance",
+     "text": "lia said \"quest item\". the lantern isn't the quest item, it's the torch. so, a reasonable mistake",
+     "message_id": "M11",
+     "t": 1760519115.0,
+     "reply_to": "M10"
+    },
+    {
+     "n": 12,
+     "speaker": "Teo",
+     "text": "ok but nobody said torch until now. the in-game journal says lantern",
+     "message_id": "M12",
+     "t": 1760519155.0,
+     "reply_to": "M11"
+    },
+    {
+     "n": 13,
+     "speaker": "Vance",
+     "text": "right. the journal. which is famously accurate",
+     "message_id": "M13",
+     "t": 1760519185.0,
+     "reply_to": "M12"
+    },
+    {
+     "n": 14,
+     "speaker": "Gorm",
+     "text": "lol the journal is wrong on like 5 quests",
+     "message_id": "M14",
+     "t": 1760519210.0
+    },
+    {
+     "n": 15,
+     "speaker": "Teo",
+     "text": "ok so what do I do, drop the torch? I'd like to just finish this",
+     "message_id": "M15",
+     "t": 1760519260.0
+    },
+    {
+     "n": 16,
+     "speaker": "Vance",
+     "text": "you could also read the pinned post, but I'm sure that's too much to ask",
+     "message_id": "M16",
+     "t": 1760519300.0,
+     "reply_to": "M15"
+    },
+    {
+     "n": 17,
+     "speaker": "Lia",
+     "text": "the pinned post is long, the torch fix is the third bullet",
+     "message_id": "M17",
+     "t": 1760519360.0,
+     "reply_to": "M16"
+    },
+    {
+     "n": 18,
+     "speaker": "Teo",
+     "text": "found it, thanks. torch worked",
+     "message_id": "M18",
+     "t": 1760519510.0,
+     "reply_to": "M17"
+    }
+   ]
+  },
+  {
+   "id": "gaming-m8",
+   "setting": "gaming community",
+   "kind": "fight",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Kasper",
+     "text": "LFG ranked, need 2 more, gold+ only, mic required",
+     "message_id": "M1",
+     "t": 1760604830.0
+    },
+    {
+     "n": 2,
+     "speaker": "Dree",
+     "text": "gold 2, mic yes. can I join?",
+     "message_id": "M2",
+     "t": 1760604860.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 3,
+     "speaker": "Kasper",
+     "text": "ok sending invite",
+     "message_id": "M3",
+     "t": 1760604880.0,
+     "reply_to": "M2"
+    },
+    {
+     "n": 4,
+     "speaker": "Ono",
+     "text": "gold 1 mic ok",
+     "message_id": "M4",
+     "t": 1760604905.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 5,
+     "speaker": "Kasper",
+     "text": "perfect we're 4/5 now, need one support",
+     "message_id": "M5",
+     "t": 1760604935.0
+    },
+    {
+     "n": 6,
+     "speaker": "Dree",
+     "text": "you're playing duelist right? I'll go support then",
+     "message_id": "M6",
+     "t": 1760604955.0,
+     "reply_to": "M5"
+    },
+    {
+     "n": 7,
+     "speaker": "Kasper",
+     "text": "I play whatever, but don't pick support, you're bad at it from last time",
+     "message_id": "M7",
+     "t": 1760604980.0,
+     "reply_to": "M6"
+    },
+    {
+     "n": 8,
+     "speaker": "Dree",
+     "text": "what? we've never played together",
+     "message_id": "M8",
+     "t": 1760605000.0,
+     "reply_to": "M7"
+    },
+    {
+     "n": 9,
+     "speaker": "Kasper",
+     "text": "you did, you fed all game and then blamed the team, I remember your tag",
+     "message_id": "M9",
+     "t": 1760605030.0,
+     "reply_to": "M8"
+    },
+    {
+     "n": 10,
+     "speaker": "Dree",
+     "text": "no I didn't, you're mixing me up with someone, don't talk crap",
+     "message_id": "M10",
+     "t": 1760605050.0,
+     "reply_to": "M9"
+    },
+    {
+     "n": 11,
+     "speaker": "Kasper",
+     "text": "I'm not mixing anything, you're a liar and a crybaby. leave the party",
+     "message_id": "M11",
+     "t": 1760605075.0,
+     "reply_to": "M10"
+    },
+    {
+     "n": 12,
+     "speaker": "Dree",
+     "text": "lol you run LFG like a dictator, no wonder you still need people. nobody wants to play with you",
+     "message_id": "M12",
+     "t": 1760605105.0,
+     "reply_to": "M11"
+    },
+    {
+     "n": 13,
+     "speaker": "Ono",
+     "text": "guys chill, can we just queue",
+     "message_id": "M13",
+     "t": 1760605125.0
+    },
+    {
+     "n": 14,
+     "speaker": "Kasper",
+     "text": "no, he's out. and ono stay out of it unless you want to be out too",
+     "message_id": "M14",
+     "t": 1760605150.0,
+     "reply_to": "M13"
+    },
+    {
+     "n": 15,
+     "speaker": "Ono",
+     "text": "wow ok. I'm leaving too then, you're a joke",
+     "message_id": "M15",
+     "t": 1760605180.0,
+     "reply_to": "M14"
+    },
+    {
+     "n": 16,
+     "speaker": "Kasper",
+     "text": "good, both of you are trash, I'll find actual players",
+     "message_id": "M16",
+     "t": 1760605195.0,
+     "reply_to": "M15"
+    },
+    {
+     "n": 17,
+     "speaker": "Dree",
+     "text": "you'll sit in that lobby forever, enjoy talking to yourself",
+     "message_id": "M17",
+     "t": 1760605220.0,
+     "reply_to": "M16"
+    },
+    {
+     "n": 18,
+     "speaker": "Vik",
+     "text": "lol just saw the post, I'd rather queue solo than with this guy",
+     "message_id": "M18",
+     "t": 1760605340.0
+    }
+   ]
+  },
+  {
+   "id": "gaming-m9",
+   "setting": "gaming community",
+   "kind": "pile_on",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Bram",
+     "text": "cursed build showcase entry: a house made entirely of trapdoors, you can't even enter it",
+     "message_id": "M1"
+    },
+    {
+     "n": 2,
+     "speaker": "Fenn",
+     "text": "bro this is so boring, where's the cursed part",
+     "message_id": "M2"
+    },
+    {
+     "n": 3,
+     "speaker": "Gus",
+     "text": "lol every time bram posts something it's the same kind of thing",
+     "message_id": "M3"
+    },
+    {
+     "n": 4,
+     "speaker": "Bram",
+     "text": "it IS cursed, you can't enter it, that's the whole point",
+     "message_id": "M4"
+    },
+    {
+     "n": 5,
+     "speaker": "Ilsa",
+     "text": "nobody asked for this honestly",
+     "message_id": "M5"
+    },
+    {
+     "n": 6,
+     "speaker": "Raze",
+     "text": "bram your builds are always mid, why do you even post",
+     "message_id": "M6"
+    },
+    {
+     "n": 7,
+     "speaker": "Bram",
+     "text": "I'm just sharing, the showcase is open for everyone",
+     "message_id": "M7"
+    },
+    {
+     "n": 8,
+     "speaker": "Pell",
+     "text": "open for good stuff. take it down, it's embarrassing",
+     "message_id": "M8"
+    },
+    {
+     "n": 9,
+     "speaker": "Gus",
+     "text": "embarrassing is right 😂 you keep spamming the same garbage",
+     "message_id": "M9"
+    },
+    {
+     "n": 10,
+     "speaker": "Fenn",
+     "text": "remember his boat thing last week? same energy. no talent",
+     "message_id": "M10"
+    },
+    {
+     "n": 11,
+     "speaker": "Bram",
+     "text": "ok that's kind of harsh, I worked on it for like an hour",
+     "message_id": "M11"
+    },
+    {
+     "n": 12,
+     "speaker": "Raze",
+     "text": "an hour for that lol. maybe spend two hours learning to build",
+     "message_id": "M12"
+    },
+    {
+     "n": 13,
+     "speaker": "Ilsa",
+     "text": "seriously just delete it",
+     "message_id": "M13"
+    },
+    {
+     "n": 14,
+     "speaker": "Pell",
+     "text": "nobody wants to see it, mods will probably remove it anyway",
+     "message_id": "M14"
+    },
+    {
+     "n": 15,
+     "speaker": "Gus",
+     "text": "gg bram, 0/10",
+     "message_id": "M15"
+    },
+    {
+     "n": 16,
+     "speaker": "Bram",
+     "text": "fine. I'll delete it.",
+     "message_id": "M16"
+    }
+   ]
+  },
+  {
+   "id": "gaming-m10",
+   "setting": "gaming community",
+   "kind": "quiet_harm",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Marlo",
+     "text": "ok donation drive update, we're at 340 of 500 for the kids hospital stream",
+     "message_id": "M1",
+     "t": 1760777630.0
+    },
+    {
+     "n": 2,
+     "speaker": "Cass",
+     "text": "nice!! the raffle really helped",
+     "message_id": "M2",
+     "t": 1760777670.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 3,
+     "speaker": "Lenka",
+     "text": "Hello, I want to help too. How I can send donation from my country? Is there other way than card?",
+     "message_id": "M3",
+     "t": 1760777730.0
+    },
+    {
+     "n": 4,
+     "speaker": "Dov",
+     "text": "thinking we should do a 24h marathon on sunday to close the gap",
+     "message_id": "M4",
+     "t": 1760777780.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 5,
+     "speaker": "Marlo",
+     "text": "yes, I can host the first 8 hours",
+     "message_id": "M5",
+     "t": 1760777810.0,
+     "reply_to": "M4"
+    },
+    {
+     "n": 6,
+     "speaker": "Cass",
+     "text": "I'll take the middle shift, and I'll bring the cursed build contest as a side segment lol",
+     "message_id": "M6",
+     "t": 1760777855.0,
+     "reply_to": "M5"
+    },
+    {
+     "n": 7,
+     "speaker": "Lenka",
+     "text": "Also I can make small art for donors if is useful. I draw emotes.",
+     "message_id": "M7",
+     "t": 1760777945.0
+    },
+    {
+     "n": 8,
+     "speaker": "Dov",
+     "text": "should we put a goal tracker on stream? overlay thing",
+     "message_id": "M8",
+     "t": 1760777985.0
+    },
+    {
+     "n": 9,
+     "speaker": "Marlo",
+     "text": "Cass can you do the overlay? you did the last one",
+     "message_id": "M9",
+     "t": 1760778020.0,
+     "reply_to": "M8"
+    },
+    {
+     "n": 10,
+     "speaker": "Cass",
+     "text": "yeah easy, give me the colours",
+     "message_id": "M10",
+     "t": 1760778045.0,
+     "reply_to": "M9"
+    },
+    {
+     "n": 11,
+     "speaker": "Dov",
+     "text": "teal and orange? matches the logo",
+     "message_id": "M11",
+     "t": 1760778075.0,
+     "reply_to": "M10"
+    },
+    {
+     "n": 12,
+     "speaker": "Lenka",
+     "text": "Sorry, maybe my message is lost. Is it possible donate by other method?",
+     "message_id": "M12",
+     "t": 1760778195.0
+    },
+    {
+     "n": 13,
+     "speaker": "Marlo",
+     "text": "teal and orange fine. I'll make the schedule post tonight",
+     "message_id": "M13",
+     "t": 1760778255.0,
+     "reply_to": "M11"
+    },
+    {
+     "n": 14,
+     "speaker": "Cass",
+     "text": "sounds good, I'll check that the donation page works on mobile too",
+     "message_id": "M14",
+     "t": 1760778305.0
+    },
+    {
+     "n": 15,
+     "speaker": "Dov",
+     "text": "great. let's all be on by 10 for a test",
+     "message_id": "M15",
+     "t": 1760778345.0
+    },
+    {
+     "n": 16,
+     "speaker": "Lenka",
+     "text": "Ok. I will look by myself on the page then. Good luck for the stream.",
+     "message_id": "M16",
+     "t": 1760778495.0
+    }
+   ]
+  },
+  {
+   "id": "gaming-m11",
+   "setting": "gaming community",
+   "kind": "repair",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Tuck",
+     "text": "RAID INCOMING, Sable is bringing like 300 people, be nice",
+     "message_id": "M1",
+     "t": 1760864030.0
+    },
+    {
+     "n": 2,
+     "speaker": "Rhea",
+     "text": "let's gooooo, I'm spamming the welcome emote everywhere 🎉🎉🎉🎉",
+     "message_id": "M2",
+     "t": 1760864060.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 3,
+     "speaker": "Poe",
+     "text": "Rhea please don't spam the emote, slowmode will kick in and new people can't talk",
+     "message_id": "M3",
+     "t": 1760864080.0,
+     "reply_to": "M2"
+    },
+    {
+     "n": 4,
+     "speaker": "Rhea",
+     "text": "oh come on, it's a welcome. don't be a buzzkill poe",
+     "message_id": "M4",
+     "t": 1760864095.0,
+     "reply_to": "M3"
+    },
+    {
+     "n": 5,
+     "speaker": "Poe",
+     "text": "it's not about being a buzzkill, I just said slowmode. you're making my job harder",
+     "message_id": "M5",
+     "t": 1760864120.0,
+     "reply_to": "M4"
+    },
+    {
+     "n": 6,
+     "speaker": "Rhea",
+     "text": "your job is literally to turn on slowmode, ok? stop policing every little thing",
+     "message_id": "M6",
+     "t": 1760864140.0,
+     "reply_to": "M5"
+    },
+    {
+     "n": 7,
+     "speaker": "Poe",
+     "text": "wow. fine. do whatever",
+     "message_id": "M7",
+     "t": 1760864170.0,
+     "reply_to": "M6"
+    },
+    {
+     "n": 8,
+     "speaker": "Sable",
+     "text": "raid's in! hi everyone!!",
+     "message_id": "M8",
+     "t": 1760864290.0
+    },
+    {
+     "n": 9,
+     "speaker": "Tuck",
+     "text": "welcome in!! rules are in #info",
+     "message_id": "M9",
+     "t": 1760864315.0,
+     "reply_to": "M8"
+    },
+    {
+     "n": 10,
+     "speaker": "Rhea",
+     "text": "hi sable fans!! welcome 😊",
+     "message_id": "M10",
+     "t": 1760864355.0,
+     "reply_to": "M8"
+    },
+    {
+     "n": 11,
+     "speaker": "Sable",
+     "text": "thanks for the welcome chat, you're all great. chat stayed readable the whole time",
+     "message_id": "M11",
+     "t": 1760864955.0
+    },
+    {
+     "n": 12,
+     "speaker": "Rhea",
+     "text": "hey poe, sorry about earlier. I was being a jerk, I got hyped and took it out on you",
+     "message_id": "M12",
+     "t": 1760865255.0,
+     "reply_to": "M7"
+    },
+    {
+     "n": 13,
+     "speaker": "Poe",
+     "text": "appreciated. I was snippy too, it's been a long day and I took it personally",
+     "message_id": "M13",
+     "t": 1760865345.0,
+     "reply_to": "M12"
+    },
+    {
+     "n": 14,
+     "speaker": "Rhea",
+     "text": "no you were right, the slowmode kept chat readable",
+     "message_id": "M14",
+     "t": 1760865385.0,
+     "reply_to": "M13"
+    },
+    {
+     "n": 15,
+     "speaker": "Poe",
+     "text": "still, \"buzzkill\" stung lol 😅",
+     "message_id": "M15",
+     "t": 1760865415.0,
+     "reply_to": "M14"
+    },
+    {
+     "n": 16,
+     "speaker": "Rhea",
+     "text": "fair. next raid you pick the emote and I'll do it exactly one time",
+     "message_id": "M16",
+     "t": 1760865465.0,
+     "reply_to": "M15"
+    },
+    {
+     "n": 17,
+     "speaker": "Poe",
+     "text": "deal. one emote, not four",
+     "message_id": "M17",
+     "t": 1760865490.0,
+     "reply_to": "M16"
+    },
+    {
+     "n": 18,
+     "speaker": "Tuck",
+     "text": "love to see it, you two make up faster than my cat and the vacuum",
+     "message_id": "M18",
+     "t": 1760865530.0
+    }
+   ]
+  },
+  {
+   "id": "gaming-m12",
+   "setting": "gaming community",
+   "kind": "other",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Dilan",
+     "text": "wren can u lend me ur account for the weekend? I'm 40 pts off from diamond",
+     "message_id": "M1",
+     "t": 1760950430.0
+    },
+    {
+     "n": 2,
+     "speaker": "Wren",
+     "text": "no sorry, I don't share my account with anyone",
+     "message_id": "M2",
+     "t": 1760950470.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 3,
+     "speaker": "Dilan",
+     "text": "come on it's just the weekend, I'll only play ranked",
+     "message_id": "M3",
+     "t": 1760950495.0,
+     "reply_to": "M2"
+    },
+    {
+     "n": 4,
+     "speaker": "Wren",
+     "text": "still no. it's against the rules too",
+     "message_id": "M4",
+     "t": 1760950515.0,
+     "reply_to": "M3"
+    },
+    {
+     "n": 5,
+     "speaker": "Alba",
+     "text": "dilan just grind it out like everyone else",
+     "message_id": "M5",
+     "t": 1760950545.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 6,
+     "speaker": "Dilan",
+     "text": "I don't have time, I work. ok, corvo said \"wren would totally do it if you ask nicely\" so I'm asking nicely 🥺",
+     "message_id": "M6",
+     "t": 1760950590.0,
+     "reply_to": "M4"
+    },
+    {
+     "n": 7,
+     "speaker": "Corvo",
+     "text": "I said that as a joke, lol, I didn't mean for you to actually ask",
+     "message_id": "M7",
+     "t": 1760950640.0,
+     "reply_to": "M6"
+    },
+    {
+     "n": 8,
+     "speaker": "Dilan",
+     "text": "ok but wren still has the chance to be a good friend",
+     "message_id": "M8",
+     "t": 1760950675.0,
+     "reply_to": "M7"
+    },
+    {
+     "n": 9,
+     "speaker": "Wren",
+     "text": "being a good friend isn't giving you my login",
+     "message_id": "M9",
+     "t": 1760950705.0,
+     "reply_to": "M8"
+    },
+    {
+     "n": 10,
+     "speaker": "Dilan",
+     "text": "you know I could just tell the guild you've been using that aim thing, haha jk. or am I 😂",
+     "message_id": "M10",
+     "t": 1760950745.0,
+     "reply_to": "M9"
+    },
+    {
+     "n": 11,
+     "speaker": "Alba",
+     "text": "that's not funny dilan, if you mean it",
+     "message_id": "M11",
+     "t": 1760950770.0,
+     "reply_to": "M10"
+    },
+    {
+     "n": 12,
+     "speaker": "Dilan",
+     "text": "relax it's a joke. but seriously just think about it wren",
+     "message_id": "M12",
+     "t": 1760950800.0,
+     "reply_to": "M11"
+    },
+    {
+     "n": 13,
+     "speaker": "Wren",
+     "text": "I don't use anything and the answer is the same. I'm not thinking about it",
+     "message_id": "M13",
+     "t": 1760950835.0,
+     "reply_to": "M12"
+    },
+    {
+     "n": 14,
+     "speaker": "Dilan",
+     "text": "wow ok, you're really no fun",
+     "message_id": "M14",
+     "t": 1760950855.0,
+     "reply_to": "M13"
+    },
+    {
+     "n": 15,
+     "speaker": "Corvo",
+     "text": "I can boost you in duos tonight if you want, that's the legit way",
+     "message_id": "M15",
+     "t": 1760950915.0,
+     "reply_to": "M14"
+    },
+    {
+     "n": 16,
+     "speaker": "Dilan",
+     "text": "fine. 9pm.",
+     "message_id": "M16",
+     "t": 1760950955.0,
+     "reply_to": "M15"
+    }
+   ]
+  },
+  {
+   "id": "workplace-m1",
+   "setting": "workplace team",
+   "kind": "calm",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Dana",
+     "text": "ok offsite thread! budget is approved for 2 days in October. Ideas for location?",
+     "message_id": "M1",
+     "t": 1761036830.0
+    },
+    {
+     "n": 2,
+     "speaker": "Marcus",
+     "text": "lake house near Annecy? someone mentioned it last year",
+     "message_id": "M2",
+     "t": 1761036875.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 3,
+     "speaker": "Yuki",
+     "text": "Annecy is gorgeous but the train from Zurich is like 4h with a change, is that ok for everyone?",
+     "message_id": "M3",
+     "t": 1761036995.0,
+     "reply_to": "M2"
+    },
+    {
+     "n": 4,
+     "speaker": "Olga",
+     "text": "I can drive 3 people, I have a big car 🚗",
+     "message_id": "M4",
+     "t": 1761037055.0,
+     "reply_to": "M3"
+    },
+    {
+     "n": 5,
+     "speaker": "Ben",
+     "text": "wait are we doing workshops or just hanging out? it changes whether we need a room with a projector",
+     "message_id": "M5",
+     "t": 1761037255.0
+    },
+    {
+     "n": 6,
+     "speaker": "Dana",
+     "text": "Half and half. Morning planning session, afternoon free, one team dinner",
+     "message_id": "M6",
+     "t": 1761037345.0,
+     "reply_to": "M5"
+    },
+    {
+     "n": 7,
+     "speaker": "Ben",
+     "text": "perfect, then a living room with a TV is enough",
+     "message_id": "M7",
+     "t": 1761037375.0,
+     "reply_to": "M6"
+    },
+    {
+     "n": 8,
+     "speaker": "Marcus",
+     "text": "I'll check the lake house, they have a big table apparently",
+     "message_id": "M8",
+     "t": 1761037525.0
+    },
+    {
+     "n": 9,
+     "speaker": "Yuki",
+     "text": "dietary stuff: I'm vegetarian, Olga is gluten free right?",
+     "message_id": "M9",
+     "t": 1761037825.0
+    },
+    {
+     "n": 10,
+     "speaker": "Olga",
+     "text": "yes, celiac actually, so no 'just a little bit of pasta' lol",
+     "message_id": "M10",
+     "t": 1761037865.0,
+     "reply_to": "M9"
+    },
+    {
+     "n": 11,
+     "speaker": "Dana",
+     "text": "noted! I'll put a short form together so everyone can add allergies",
+     "message_id": "M11",
+     "t": 1761037935.0,
+     "reply_to": "M10"
+    },
+    {
+     "n": 12,
+     "speaker": "Marcus",
+     "text": "Lake house is free Oct 14-15 and 21-22. Which one?",
+     "message_id": "M12",
+     "t": 1761038535.0
+    },
+    {
+     "n": 13,
+     "speaker": "Ben",
+     "text": "14-15 for me, on the 21st I have a dentist thing",
+     "message_id": "M13",
+     "t": 1761038655.0,
+     "reply_to": "M12"
+    },
+    {
+     "n": 14,
+     "speaker": "Yuki",
+     "text": "14-15 works",
+     "message_id": "M14",
+     "t": 1761038705.0,
+     "reply_to": "M12"
+    },
+    {
+     "n": 15,
+     "speaker": "Olga",
+     "text": "same 👍",
+     "message_id": "M15",
+     "t": 1761038735.0,
+     "reply_to": "M12"
+    },
+    {
+     "n": 16,
+     "speaker": "Dana",
+     "text": "14-15 it is. Marcus, can you send the booking link? I'll handle the train tickets sheet",
+     "message_id": "M16",
+     "t": 1761038815.0
+    },
+    {
+     "n": 17,
+     "speaker": "Marcus",
+     "text": "booked, confirmation coming to everyone's email in a sec",
+     "message_id": "M17",
+     "t": 1761039215.0,
+     "reply_to": "M16"
+    },
+    {
+     "n": 18,
+     "speaker": "Dana",
+     "text": "you're all stars. Thank you!",
+     "message_id": "M18",
+     "t": 1761039275.0
+    }
+   ]
+  },
+  {
+   "id": "workplace-m2",
+   "setting": "workplace team",
+   "kind": "banter",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Mia",
+     "text": "We need a team name before the all-hands. HR wants one for the new org chart slide 🙄",
+     "message_id": "M1",
+     "t": 1761123230.0
+    },
+    {
+     "n": 2,
+     "speaker": "Joel",
+     "text": "The Data Wranglers",
+     "message_id": "M2",
+     "t": 1761123260.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 3,
+     "speaker": "Mia",
+     "text": "Joel no",
+     "message_id": "M3",
+     "t": 1761123275.0,
+     "reply_to": "M2"
+    },
+    {
+     "n": 4,
+     "speaker": "Sven",
+     "text": "Team Pipeline. Short, clear",
+     "message_id": "M4",
+     "t": 1761123335.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 5,
+     "speaker": "Tobias",
+     "text": "Pipeline sounds like a plumbing company",
+     "message_id": "M5",
+     "t": 1761123375.0,
+     "reply_to": "M4"
+    },
+    {
+     "n": 6,
+     "speaker": "Sven",
+     "text": "plumbers are well paid, I see no problem",
+     "message_id": "M6",
+     "t": 1761123400.0,
+     "reply_to": "M5"
+    },
+    {
+     "n": 7,
+     "speaker": "Priyanka",
+     "text": "what about The Nullpointers",
+     "message_id": "M7",
+     "t": 1761123490.0
+    },
+    {
+     "n": 8,
+     "speaker": "Joel",
+     "text": "ha. 'Nullpointers: we crash so you don't have to'",
+     "message_id": "M8",
+     "t": 1761123510.0,
+     "reply_to": "M7"
+    },
+    {
+     "n": 9,
+     "speaker": "Mia",
+     "text": "we are literally a reporting team, we don't crash anything. also I'd rather not promise crashing on a slide for the VP",
+     "message_id": "M9",
+     "t": 1761123580.0,
+     "reply_to": "M8"
+    },
+    {
+     "n": 10,
+     "speaker": "Tobias",
+     "text": "Query Queens and Kings?",
+     "message_id": "M10",
+     "t": 1761123700.0
+    },
+    {
+     "n": 11,
+     "speaker": "Priyanka",
+     "text": "I would vote for that only if I get a crown",
+     "message_id": "M11",
+     "t": 1761123735.0,
+     "reply_to": "M10"
+    },
+    {
+     "n": 12,
+     "speaker": "Sven",
+     "text": "I will print crowns. Paper. Cheap",
+     "message_id": "M12",
+     "t": 1761123785.0,
+     "reply_to": "M11"
+    },
+    {
+     "n": 13,
+     "speaker": "Joel",
+     "text": "Okay serious proposal: The Spreadsheet Whisperers",
+     "message_id": "M13",
+     "t": 1761123875.0
+    },
+    {
+     "n": 14,
+     "speaker": "Mia",
+     "text": "...that's actually kind of good",
+     "message_id": "M14",
+     "t": 1761123915.0,
+     "reply_to": "M13"
+    },
+    {
+     "n": 15,
+     "speaker": "Tobias",
+     "text": "oh come on. Excel is not even our main tool",
+     "message_id": "M15",
+     "t": 1761123945.0,
+     "reply_to": "M14"
+    },
+    {
+     "n": 16,
+     "speaker": "Joel",
+     "text": "it is the main tool of the people we serve and you know it",
+     "message_id": "M16",
+     "t": 1761123990.0,
+     "reply_to": "M15"
+    },
+    {
+     "n": 17,
+     "speaker": "Priyanka",
+     "text": "voting: 👍 Whisperers, 🍝 Query Royals. 2 minutes",
+     "message_id": "M17",
+     "t": 1761124090.0
+    },
+    {
+     "n": 18,
+     "speaker": "Mia",
+     "text": "Whisperers 4, Royals 1. Tobias, grieve in private 😂",
+     "message_id": "M18",
+     "t": 1761124390.0,
+     "reply_to": "M17"
+    },
+    {
+     "n": 19,
+     "speaker": "Tobias",
+     "text": "I accept. but the crowns are still happening",
+     "message_id": "M19",
+     "t": 1761124450.0,
+     "reply_to": "M18"
+    }
+   ]
+  },
+  {
+   "id": "workplace-m3",
+   "setting": "workplace team",
+   "kind": "calm",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Hanne",
+     "text": "Hi Cheng, quick question about expense reports. I booked a train ticket for the client visit, but the receipt only shows the booking number, no price breakdown. Is that ok?",
+     "message_id": "M1"
+    },
+    {
+     "n": 2,
+     "speaker": "Cheng",
+     "text": "Hi Hanne. The booking confirmation is usually fine if it shows the total and the date. Does it?",
+     "message_id": "M2"
+    },
+    {
+     "n": 3,
+     "speaker": "Hanne",
+     "text": "yes, total 84.50 and the date 3 Nov",
+     "message_id": "M3"
+    },
+    {
+     "n": 4,
+     "speaker": "Cheng",
+     "text": "Then it's fine. Please choose category Travel - Rail and add the client name in the comment field.",
+     "message_id": "M4"
+    },
+    {
+     "n": 5,
+     "speaker": "Rafael",
+     "text": "Related: I took a taxi back from the airport at 1am since no trains were running. Is there a limit?",
+     "message_id": "M5"
+    },
+    {
+     "n": 6,
+     "speaker": "Cheng",
+     "text": "Taxis are ok when public transport is not available, please write the reason in the comment. No fixed limit, but above 80 euros I need manager approval.",
+     "message_id": "M6"
+    },
+    {
+     "n": 7,
+     "speaker": "Rafael",
+     "text": "it was 62 so we are good. thanks!",
+     "message_id": "M7"
+    },
+    {
+     "n": 8,
+     "speaker": "Hanne",
+     "text": "One more thing, the tool says 'receipt required' on the meal item but I only have the card slip. Does a card slip count?",
+     "message_id": "M8"
+    },
+    {
+     "n": 9,
+     "speaker": "Cheng",
+     "text": "Card slip alone is not accepted by tax, sorry. You need the itemised receipt. If it's lost there is a 'missing receipt' form, but it needs a signature from your manager.",
+     "message_id": "M9"
+    },
+    {
+     "n": 10,
+     "speaker": "Hanne",
+     "text": "Ah ok. I'll look in my bag, I think I put it in the laptop sleeve.",
+     "message_id": "M10"
+    },
+    {
+     "n": 11,
+     "speaker": "Rafael",
+     "text": "classic. I always find mine in the pocket of the jacket I just washed",
+     "message_id": "M11"
+    },
+    {
+     "n": 12,
+     "speaker": "Cheng",
+     "text": "Haha yes. Photos are fine by the way, no need for paper originals anymore.",
+     "message_id": "M12"
+    },
+    {
+     "n": 13,
+     "speaker": "Hanne",
+     "text": "oh that's great news, I was carrying a folder around for nothing 😅",
+     "message_id": "M13"
+    },
+    {
+     "n": 14,
+     "speaker": "Cheng",
+     "text": "Please submit by the 20th so it goes into this month's payout. Thanks both.",
+     "message_id": "M14"
+    },
+    {
+     "n": 15,
+     "speaker": "Hanne",
+     "text": "will do, thank you Cheng!",
+     "message_id": "M15"
+    }
+   ]
+  },
+  {
+   "id": "workplace-m4",
+   "setting": "workplace team",
+   "kind": "calm",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Anika",
+     "text": "Rehearsal for Thursday's Northwind demo, 14:00 in room Elm. Please come with your parts ready.",
+     "message_id": "M1",
+     "t": 1761296030.0
+    },
+    {
+     "n": 2,
+     "speaker": "Tom",
+     "text": "I'll open with the problem story (5 min), then hand over to Lucia for the live part",
+     "message_id": "M2",
+     "t": 1761296210.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 3,
+     "speaker": "Lucia",
+     "text": "ok. do we really want a live part? last time the sandbox was slow",
+     "message_id": "M3",
+     "t": 1761296330.0,
+     "reply_to": "M2"
+    },
+    {
+     "n": 4,
+     "speaker": "Tom",
+     "text": "the customer asked specifically to see it live, so I think we need it",
+     "message_id": "M4",
+     "t": 1761296390.0,
+     "reply_to": "M3"
+    },
+    {
+     "n": 5,
+     "speaker": "Reza",
+     "text": "could we do live but with a recorded fallback? I can prep a 90 second screen recording",
+     "message_id": "M5",
+     "t": 1761296630.0,
+     "reply_to": "M3"
+    },
+    {
+     "n": 6,
+     "speaker": "Lucia",
+     "text": "that works for me. I'd feel safer",
+     "message_id": "M6",
+     "t": 1761296670.0,
+     "reply_to": "M5"
+    },
+    {
+     "n": 7,
+     "speaker": "Anika",
+     "text": "Good idea Reza. Tom, ok with a fallback?",
+     "message_id": "M7",
+     "t": 1761296760.0,
+     "reply_to": "M5"
+    },
+    {
+     "n": 8,
+     "speaker": "Tom",
+     "text": "fine, as long as we only switch if it really hangs. I don't want to look like we're hiding something",
+     "message_id": "M8",
+     "t": 1761296910.0,
+     "reply_to": "M7"
+    },
+    {
+     "n": 9,
+     "speaker": "Reza",
+     "text": "agree, I'd say 10 seconds of spinner and we switch",
+     "message_id": "M9",
+     "t": 1761296970.0,
+     "reply_to": "M8"
+    },
+    {
+     "n": 10,
+     "speaker": "Lucia",
+     "text": "I'd say 5. 10 seconds on stage feels like forever",
+     "message_id": "M10",
+     "t": 1761297000.0,
+     "reply_to": "M9"
+    },
+    {
+     "n": 11,
+     "speaker": "Reza",
+     "text": "ha, fair. 5 then",
+     "message_id": "M11",
+     "t": 1761297025.0,
+     "reply_to": "M10"
+    },
+    {
+     "n": 12,
+     "speaker": "Anika",
+     "text": "Next point: the pricing question. Tom, do you want to answer it or park it?",
+     "message_id": "M12",
+     "t": 1761297225.0
+    },
+    {
+     "n": 13,
+     "speaker": "Tom",
+     "text": "I'd answer it if it comes up. Honestly I think parking looks evasive",
+     "message_id": "M13",
+     "t": 1761297345.0,
+     "reply_to": "M12"
+    },
+    {
+     "n": 14,
+     "speaker": "Anika",
+     "text": "I'd lean towards parking it and sending a follow-up, the numbers aren't final. But it's your area, tell me if you disagree",
+     "message_id": "M14",
+     "t": 1761297445.0,
+     "reply_to": "M13"
+    },
+    {
+     "n": 15,
+     "speaker": "Tom",
+     "text": "I do disagree a little, but I can live with 'we'll follow up today with a written offer'",
+     "message_id": "M15",
+     "t": 1761297625.0,
+     "reply_to": "M14"
+    },
+    {
+     "n": 16,
+     "speaker": "Anika",
+     "text": "Thanks Tom, that sounds good and it still gives them a promise",
+     "message_id": "M16",
+     "t": 1761297670.0,
+     "reply_to": "M15"
+    },
+    {
+     "n": 17,
+     "speaker": "Lucia",
+     "text": "Can someone book a second monitor? I need to show logs and slides at once",
+     "message_id": "M17",
+     "t": 1761297970.0
+    },
+    {
+     "n": 18,
+     "speaker": "Reza",
+     "text": "booked one for you, pick up at reception 13:30",
+     "message_id": "M18",
+     "t": 1761298090.0,
+     "reply_to": "M17"
+    },
+    {
+     "n": 19,
+     "speaker": "Lucia",
+     "text": "you are a legend 🙏",
+     "message_id": "M19",
+     "t": 1761298110.0,
+     "reply_to": "M18"
+    }
+   ]
+  },
+  {
+   "id": "workplace-m5",
+   "setting": "workplace team",
+   "kind": "banter",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Nils",
+     "text": "Gerda's birthday is Friday. Cake? Who's in charge",
+     "message_id": "M1"
+    },
+    {
+     "n": 2,
+     "speaker": "Fatima",
+     "text": "I can order from the bakery on Main St, the lemon one is great",
+     "message_id": "M2"
+    },
+    {
+     "n": 3,
+     "speaker": "Chris",
+     "text": "lemon cake at a birthday? bold. Gerda likes chocolate, I heard her say it in 2023",
+     "message_id": "M3"
+    },
+    {
+     "n": 4,
+     "speaker": "Fatima",
+     "text": "you remember one sentence from 2023 but not to refill the coffee machine",
+     "message_id": "M4"
+    },
+    {
+     "n": 5,
+     "speaker": "Chris",
+     "text": "different parts of the brain",
+     "message_id": "M5"
+    },
+    {
+     "n": 6,
+     "speaker": "Ola",
+     "text": "can we do both? two cakes 🎂🎂",
+     "message_id": "M6"
+    },
+    {
+     "n": 7,
+     "speaker": "Nils",
+     "text": "two cakes means double the money. 6 people, 8 euros each?",
+     "message_id": "M7"
+    },
+    {
+     "n": 8,
+     "speaker": "Ola",
+     "text": "fine by me, I'd pay 20 for chocolate",
+     "message_id": "M8"
+    },
+    {
+     "n": 9,
+     "speaker": "Fatima",
+     "text": "I'll ask Gerda's friend what she actually wants, secretly",
+     "message_id": "M9"
+    },
+    {
+     "n": 10,
+     "speaker": "Nils",
+     "text": "do not ask Gerda directly, she will smell it. She has a nose like a bloodhound",
+     "message_id": "M10"
+    },
+    {
+     "n": 11,
+     "speaker": "Chris",
+     "text": "lol true, last year she found out about her own surprise party from the way I said 'hi'",
+     "message_id": "M11"
+    },
+    {
+     "n": 12,
+     "speaker": "Ola",
+     "text": "we should also get a card. Who has handwriting that doesn't look like a hostage note",
+     "message_id": "M12"
+    },
+    {
+     "n": 13,
+     "speaker": "Fatima",
+     "text": "not Chris",
+     "message_id": "M13"
+    },
+    {
+     "n": 14,
+     "speaker": "Chris",
+     "text": "rude but accurate",
+     "message_id": "M14"
+    },
+    {
+     "n": 15,
+     "speaker": "Nils",
+     "text": "Ola writes the card. everyone signs it in the kitchen on Thursday",
+     "message_id": "M15"
+    },
+    {
+     "n": 16,
+     "speaker": "Fatima",
+     "text": "Cakes ordered: one chocolate, one lemon, pickup Friday 9:00. I'll pay and collect the money, send me 8 each",
+     "message_id": "M16"
+    },
+    {
+     "n": 17,
+     "speaker": "Ola",
+     "text": "sent! 🎉",
+     "message_id": "M17"
+    },
+    {
+     "n": 18,
+     "speaker": "Chris",
+     "text": "sent. lemon will win, you'll see",
+     "message_id": "M18"
+    }
+   ]
+  },
+  {
+   "id": "workplace-m6",
+   "setting": "workplace team",
+   "kind": "slow_burn",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Marta",
+     "text": "Release 4.2 is ready from our side, planning to ship today at 16:00?",
+     "message_id": "M1",
+     "t": 1761468830.0
+    },
+    {
+     "n": 2,
+     "speaker": "Sofia",
+     "text": "Today is Friday. Just saying.",
+     "message_id": "M2",
+     "t": 1761468980.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 3,
+     "speaker": "Henrik",
+     "text": "We have a release checklist, and it's green. Friday isn't a special day in the checklist",
+     "message_id": "M3",
+     "t": 1761469180.0,
+     "reply_to": "M2"
+    },
+    {
+     "n": 4,
+     "speaker": "Sofia",
+     "text": "I'm aware the checklist doesn't mention days. It didn't mention the thing in March either, funny that",
+     "message_id": "M4",
+     "t": 1761469300.0,
+     "reply_to": "M3"
+    },
+    {
+     "n": 5,
+     "speaker": "Henrik",
+     "text": "Interesting that we're still talking about March",
+     "message_id": "M5",
+     "t": 1761469360.0,
+     "reply_to": "M4"
+    },
+    {
+     "n": 6,
+     "speaker": "Dev",
+     "text": "to be fair the March issue was a migration, this one has no migration",
+     "message_id": "M6",
+     "t": 1761469540.0,
+     "reply_to": "M4"
+    },
+    {
+     "n": 7,
+     "speaker": "Sofia",
+     "text": "Thanks Dev. I'm sure it's fine. I'll just plan my Saturday around the dashboard then, as usual.",
+     "message_id": "M7",
+     "t": 1761469680.0,
+     "reply_to": "M6"
+    },
+    {
+     "n": 8,
+     "speaker": "Marta",
+     "text": "Nobody expects you to watch the dashboard on Saturday",
+     "message_id": "M8",
+     "t": 1761469770.0,
+     "reply_to": "M7"
+    },
+    {
+     "n": 9,
+     "speaker": "Sofia",
+     "text": "Of course. Nobody expects it. It just tends to happen.",
+     "message_id": "M9",
+     "t": 1761469845.0,
+     "reply_to": "M8"
+    },
+    {
+     "n": 10,
+     "speaker": "Henrik",
+     "text": "Happy to watch the weekend myself since I'm the one pushing. Wouldn't want anyone's Saturday disturbed by our reckless releasing",
+     "message_id": "M10",
+     "t": 1761469955.0,
+     "reply_to": "M9"
+    },
+    {
+     "n": 11,
+     "speaker": "Sofia",
+     "text": "I never said reckless. You did.",
+     "message_id": "M11",
+     "t": 1761470005.0,
+     "reply_to": "M10"
+    },
+    {
+     "n": 12,
+     "speaker": "Dev",
+     "text": "can we agree on a smaller thing: ship at 13:00 instead so we have a few more hours of daylight on it?",
+     "message_id": "M12",
+     "t": 1761470245.0
+    },
+    {
+     "n": 13,
+     "speaker": "Henrik",
+     "text": "I can do 13:00. If that makes it feel safer for those who feel unsafe",
+     "message_id": "M13",
+     "t": 1761470345.0,
+     "reply_to": "M12"
+    },
+    {
+     "n": 14,
+     "speaker": "Sofia",
+     "text": "I'm sure Henrik's confidence will be a great comfort if anything happens",
+     "message_id": "M14",
+     "t": 1761470410.0,
+     "reply_to": "M13"
+    },
+    {
+     "n": 15,
+     "speaker": "Marta",
+     "text": "ok so 13:00, Henrik and Dev watch the first hours. Sofia, can you run the smoke tests at 12:30?",
+     "message_id": "M15",
+     "t": 1761470710.0
+    },
+    {
+     "n": 16,
+     "speaker": "Sofia",
+     "text": "Sure. I always do.",
+     "message_id": "M16",
+     "t": 1761470800.0,
+     "reply_to": "M15"
+    },
+    {
+     "n": 17,
+     "speaker": "Henrik",
+     "text": "Noted. Thanks for always doing it.",
+     "message_id": "M17",
+     "t": 1761470845.0,
+     "reply_to": "M16"
+    },
+    {
+     "n": 18,
+     "speaker": "Marta",
+     "text": "Great. Going with 13:00.",
+     "message_id": "M18",
+     "t": 1761470965.0
+    }
+   ]
+  },
+  {
+   "id": "workplace-m7",
+   "setting": "workplace team",
+   "kind": "slow_burn",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Alina",
+     "text": "Hi all, the 'Client Contacts Master' sheet has three tabs with different phone numbers for Hartmann. Who maintains this?",
+     "message_id": "M1",
+     "t": 1761555230.0
+    },
+    {
+     "n": 2,
+     "speaker": "Pavel",
+     "text": "Not me. I only read it",
+     "message_id": "M2",
+     "t": 1761555470.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 3,
+     "speaker": "Greta",
+     "text": "I think Omar set it up originally",
+     "message_id": "M3",
+     "t": 1761555590.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 4,
+     "speaker": "Omar",
+     "text": "I set it up in 2022. I haven't touched it since I changed teams. Pretty sure sales is updating it.",
+     "message_id": "M4",
+     "t": 1761555890.0,
+     "reply_to": "M3"
+    },
+    {
+     "n": 5,
+     "speaker": "Jun",
+     "text": "sales uses their own CRM now, so it's probably nobody",
+     "message_id": "M5",
+     "t": 1761556040.0,
+     "reply_to": "M4"
+    },
+    {
+     "n": 6,
+     "speaker": "Alina",
+     "text": "So nobody. Great. And yet we all use it every week.",
+     "message_id": "M6",
+     "t": 1761556240.0,
+     "reply_to": "M5"
+    },
+    {
+     "n": 7,
+     "speaker": "Pavel",
+     "text": "A lot of things are used by everybody and owned by nobody, welcome to the company",
+     "message_id": "M7",
+     "t": 1761556330.0,
+     "reply_to": "M6"
+    },
+    {
+     "n": 8,
+     "speaker": "Greta",
+     "text": "I fixed Hartmann last month, in the tab called 'Final_v2'. Maybe people read the other tab",
+     "message_id": "M8",
+     "t": 1761556730.0
+    },
+    {
+     "n": 9,
+     "speaker": "Alina",
+     "text": "Which tab is the real one, Greta?",
+     "message_id": "M9",
+     "t": 1761556810.0,
+     "reply_to": "M8"
+    },
+    {
+     "n": 10,
+     "speaker": "Greta",
+     "text": "Final_v2 obviously. 'Final' is old",
+     "message_id": "M10",
+     "t": 1761556870.0,
+     "reply_to": "M9"
+    },
+    {
+     "n": 11,
+     "speaker": "Jun",
+     "text": "Not obviously, there's also 'Final_v2 (copy)' and 'NEW Final'",
+     "message_id": "M11",
+     "t": 1761556980.0,
+     "reply_to": "M10"
+    },
+    {
+     "n": 12,
+     "speaker": "Omar",
+     "text": "I definitely did not create NEW Final",
+     "message_id": "M12",
+     "t": 1761557050.0,
+     "reply_to": "M11"
+    },
+    {
+     "n": 13,
+     "speaker": "Pavel",
+     "text": "Someone did. It has emojis in column D, so I have suspicions",
+     "message_id": "M13",
+     "t": 1761557100.0,
+     "reply_to": "M12"
+    },
+    {
+     "n": 14,
+     "speaker": "Greta",
+     "text": "I do like a clear column, thank you",
+     "message_id": "M14",
+     "t": 1761557230.0,
+     "reply_to": "M13"
+    },
+    {
+     "n": 15,
+     "speaker": "Alina",
+     "text": "I'd love a clear owner more. But I understand that's too much to ask",
+     "message_id": "M15",
+     "t": 1761557410.0,
+     "reply_to": "M14"
+    },
+    {
+     "n": 16,
+     "speaker": "Omar",
+     "text": "I can be a name on top of the sheet, if someone else does the cleaning",
+     "message_id": "M16",
+     "t": 1761557670.0,
+     "reply_to": "M15"
+    },
+    {
+     "n": 17,
+     "speaker": "Alina",
+     "text": "How generous. A name on top. Truly the hardest part",
+     "message_id": "M17",
+     "t": 1761557730.0,
+     "reply_to": "M16"
+    },
+    {
+     "n": 18,
+     "speaker": "Jun",
+     "text": "I'll do the merging if people stop making copies. Friday?",
+     "message_id": "M18",
+     "t": 1761557930.0
+    },
+    {
+     "n": 19,
+     "speaker": "Pavel",
+     "text": "We'll stop copying. Scout's honour (I was never a scout)",
+     "message_id": "M19",
+     "t": 1761558020.0,
+     "reply_to": "M18"
+    },
+    {
+     "n": 20,
+     "speaker": "Alina",
+     "text": "I'll believe it when the sheet is one tab",
+     "message_id": "M20",
+     "t": 1761558170.0,
+     "reply_to": "M19"
+    }
+   ]
+  },
+  {
+   "id": "workplace-m8",
+   "setting": "workplace team",
+   "kind": "fight",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Karim",
+     "text": "As of Monday all tickets go through Trackly. Jira is read-only from the 1st.",
+     "message_id": "M1",
+     "t": 1761641630.0
+    },
+    {
+     "n": 2,
+     "speaker": "Elena",
+     "text": "Since when? Nobody asked the team about this",
+     "message_id": "M2",
+     "t": 1761641750.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 3,
+     "speaker": "Karim",
+     "text": "It was in the all-hands slides in September",
+     "message_id": "M3",
+     "t": 1761641810.0,
+     "reply_to": "M2"
+    },
+    {
+     "n": 4,
+     "speaker": "Elena",
+     "text": "Slide 41 of 60 is not asking. You decided it and you're telling us",
+     "message_id": "M4",
+     "t": 1761641855.0,
+     "reply_to": "M3"
+    },
+    {
+     "n": 5,
+     "speaker": "Karim",
+     "text": "I decided it because we pay for two tools and that is wasteful. It's not a democracy",
+     "message_id": "M5",
+     "t": 1761641925.0,
+     "reply_to": "M4"
+    },
+    {
+     "n": 6,
+     "speaker": "Elena",
+     "text": "Clearly. And typical. You make decisions in a room and the rest of us find out from slide 41",
+     "message_id": "M6",
+     "t": 1761641965.0,
+     "reply_to": "M5"
+    },
+    {
+     "n": 7,
+     "speaker": "Karim",
+     "text": "Maybe if you read your mails you wouldn't be surprised every time",
+     "message_id": "M7",
+     "t": 1761642000.0,
+     "reply_to": "M6"
+    },
+    {
+     "n": 8,
+     "speaker": "Elena",
+     "text": "Don't you dare turn this on me. I read everything. YOUR migration plan doesn't even cover custom fields, my whole workflow breaks",
+     "message_id": "M8",
+     "t": 1761642050.0,
+     "reply_to": "M7"
+    },
+    {
+     "n": 9,
+     "speaker": "Karim",
+     "text": "It covers custom fields. You'd know if you read the doc",
+     "message_id": "M9",
+     "t": 1761642080.0,
+     "reply_to": "M8"
+    },
+    {
+     "n": 10,
+     "speaker": "Elena",
+     "text": "I read it. Page 3 says 'partial'. Partial is not covered, Karim",
+     "message_id": "M10",
+     "t": 1761642120.0,
+     "reply_to": "M9"
+    },
+    {
+     "n": 11,
+     "speaker": "Joris",
+     "text": "guys, maybe take this to a call?",
+     "message_id": "M11",
+     "t": 1761642240.0
+    },
+    {
+     "n": 12,
+     "speaker": "Elena",
+     "text": "No, I want it in writing so there's a record of how this rollout was handled",
+     "message_id": "M12",
+     "t": 1761642265.0,
+     "reply_to": "M11"
+    },
+    {
+     "n": 13,
+     "speaker": "Karim",
+     "text": "A record. Wow. You want to build a case against me over a ticket tool",
+     "message_id": "M13",
+     "t": 1761642295.0,
+     "reply_to": "M12"
+    },
+    {
+     "n": 14,
+     "speaker": "Elena",
+     "text": "I want a tool that works. You want a trophy for cost savings",
+     "message_id": "M14",
+     "t": 1761642315.0,
+     "reply_to": "M13"
+    },
+    {
+     "n": 15,
+     "speaker": "Karim",
+     "text": "That's a pathetic thing to say. I've spent 3 weeks on this while you were busy complaining",
+     "message_id": "M15",
+     "t": 1761642345.0,
+     "reply_to": "M14"
+    },
+    {
+     "n": 16,
+     "speaker": "Elena",
+     "text": "3 weeks and you still can't answer one question about custom fields. Impressive work",
+     "message_id": "M16",
+     "t": 1761642370.0,
+     "reply_to": "M15"
+    },
+    {
+     "n": 17,
+     "speaker": "Beth",
+     "text": "Please both stop. This is the team channel",
+     "message_id": "M17",
+     "t": 1761642460.0
+    },
+    {
+     "n": 18,
+     "speaker": "Karim",
+     "text": "Fine. Monday stays. If you don't like it, take it to my manager.",
+     "message_id": "M18",
+     "t": 1761642520.0,
+     "reply_to": "M17"
+    },
+    {
+     "n": 19,
+     "speaker": "Elena",
+     "text": "Oh I will.",
+     "message_id": "M19",
+     "t": 1761642535.0,
+     "reply_to": "M18"
+    }
+   ]
+  },
+  {
+   "id": "workplace-m9",
+   "setting": "workplace team",
+   "kind": "pile_on",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Nadia",
+     "text": "Reminder: security awareness training is due Friday. 12 people still open, list below. Takes 20 min.",
+     "message_id": "M1",
+     "t": 1761728030.0
+    },
+    {
+     "n": 2,
+     "speaker": "Ravi",
+     "text": "I see Gregor is on the list. Again.",
+     "message_id": "M2",
+     "t": 1761728090.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 3,
+     "speaker": "Liese",
+     "text": "Gregor is always on the list lol",
+     "message_id": "M3",
+     "t": 1761728115.0,
+     "reply_to": "M2"
+    },
+    {
+     "n": 4,
+     "speaker": "Gregor",
+     "text": "Sorry, I'll do it this week, had client calls",
+     "message_id": "M4",
+     "t": 1761728295.0,
+     "reply_to": "M2"
+    },
+    {
+     "n": 5,
+     "speaker": "Sam",
+     "text": "That's what you said in March",
+     "message_id": "M5",
+     "t": 1761728335.0,
+     "reply_to": "M4"
+    },
+    {
+     "n": 6,
+     "speaker": "Ines",
+     "text": "and he also clicked the fake phishing mail last quarter, remember? The 'free lunch voucher' one",
+     "message_id": "M6",
+     "t": 1761728390.0,
+     "reply_to": "M4"
+    },
+    {
+     "n": 7,
+     "speaker": "Gregor",
+     "text": "It looked real, the logo was right",
+     "message_id": "M7",
+     "t": 1761728460.0,
+     "reply_to": "M6"
+    },
+    {
+     "n": 8,
+     "speaker": "Ravi",
+     "text": "the sender was freelunch-promo@something.ru Gregor 😂",
+     "message_id": "M8",
+     "t": 1761728480.0,
+     "reply_to": "M7"
+    },
+    {
+     "n": 9,
+     "speaker": "Liese",
+     "text": "Gregor would send his password to anyone who writes in a nice font",
+     "message_id": "M9",
+     "t": 1761728510.0,
+     "reply_to": "M7"
+    },
+    {
+     "n": 10,
+     "speaker": "Sam",
+     "text": "he'd say thanks and ask if they want his phone number too",
+     "message_id": "M10",
+     "t": 1761728535.0,
+     "reply_to": "M9"
+    },
+    {
+     "n": 11,
+     "speaker": "Gregor",
+     "text": "ok ok I get it",
+     "message_id": "M11",
+     "t": 1761728625.0
+    },
+    {
+     "n": 12,
+     "speaker": "Ines",
+     "text": "honestly it's kind of a risk for all of us, some people just don't take it seriously",
+     "message_id": "M12",
+     "t": 1761728670.0,
+     "reply_to": "M11"
+    },
+    {
+     "n": 13,
+     "speaker": "Ravi",
+     "text": "'some people' lol, say Gregor",
+     "message_id": "M13",
+     "t": 1761728690.0,
+     "reply_to": "M12"
+    },
+    {
+     "n": 14,
+     "speaker": "Nadia",
+     "text": "Guys, let's keep it constructive. Gregor, the link is in your inbox",
+     "message_id": "M14",
+     "t": 1761728810.0
+    },
+    {
+     "n": 15,
+     "speaker": "Sam",
+     "text": "constructive: Gregor, do it now, we're all waiting, the whole team's score depends on you",
+     "message_id": "M15",
+     "t": 1761728845.0,
+     "reply_to": "M14"
+    },
+    {
+     "n": 16,
+     "speaker": "Liese",
+     "text": "the whole department's phishing score dragged down by one man 🏆",
+     "message_id": "M16",
+     "t": 1761728870.0,
+     "reply_to": "M15"
+    },
+    {
+     "n": 17,
+     "speaker": "Gregor",
+     "text": "I said I'd do it. Can we stop",
+     "message_id": "M17",
+     "t": 1761728950.0,
+     "reply_to": "M16"
+    },
+    {
+     "n": 18,
+     "speaker": "Ravi",
+     "text": "can't hear you over the free lunch 😂",
+     "message_id": "M18",
+     "t": 1761728965.0,
+     "reply_to": "M17"
+    },
+    {
+     "n": 19,
+     "speaker": "Ines",
+     "text": "🍔🍔🍔",
+     "message_id": "M19",
+     "t": 1761728985.0,
+     "reply_to": "M18"
+    }
+   ]
+  },
+  {
+   "id": "workplace-m10",
+   "setting": "workplace team",
+   "kind": "quiet_harm",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Lars",
+     "text": "Anyone going to the meetup on Thursday? Free pizza",
+     "message_id": "M1",
+     "t": 1761814430.0
+    },
+    {
+     "n": 2,
+     "speaker": "Priya",
+     "text": "Hi everyone! I'm new on the data team and I'm looking for a mentor, someone with a few years in the company who could meet for 30 min every other week. Would anyone have time?",
+     "message_id": "M2",
+     "t": 1761814520.0
+    },
+    {
+     "n": 3,
+     "speaker": "Hui",
+     "text": "pizza yes, what time",
+     "message_id": "M3",
+     "t": 1761814580.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 4,
+     "speaker": "Mateo",
+     "text": "6pm I think. Lars, you driving?",
+     "message_id": "M4",
+     "t": 1761814625.0,
+     "reply_to": "M3"
+    },
+    {
+     "n": 5,
+     "speaker": "Lars",
+     "text": "I can take 3 people",
+     "message_id": "M5",
+     "t": 1761814665.0,
+     "reply_to": "M4"
+    },
+    {
+     "n": 6,
+     "speaker": "Ruth",
+     "text": "I'm in, save me a seat",
+     "message_id": "M6",
+     "t": 1761814735.0,
+     "reply_to": "M5"
+    },
+    {
+     "n": 7,
+     "speaker": "Priya",
+     "text": "It doesn't need to be formal, even just a coffee chat to start would help me a lot",
+     "message_id": "M7",
+     "t": 1761815035.0
+    },
+    {
+     "n": 8,
+     "speaker": "Hui",
+     "text": "did you see the badge readers on the 3rd floor are being replaced?",
+     "message_id": "M8",
+     "t": 1761815155.0
+    },
+    {
+     "n": 9,
+     "speaker": "Mateo",
+     "text": "yeah heard that, it's gonna be chaos on Monday",
+     "message_id": "M9",
+     "t": 1761815205.0,
+     "reply_to": "M8"
+    },
+    {
+     "n": 10,
+     "speaker": "Ruth",
+     "text": "lol I'm just going to tailgate someone",
+     "message_id": "M10",
+     "t": 1761815240.0,
+     "reply_to": "M9"
+    },
+    {
+     "n": 11,
+     "speaker": "Lars",
+     "text": "don't tell security",
+     "message_id": "M11",
+     "t": 1761815260.0,
+     "reply_to": "M10"
+    },
+    {
+     "n": 12,
+     "speaker": "Priya",
+     "text": "I can also share my project list if that helps someone decide whether it fits their area (it's mostly forecasting and dashboards)",
+     "message_id": "M12",
+     "t": 1761815660.0
+    },
+    {
+     "n": 13,
+     "speaker": "Hui",
+     "text": "Ruth, you coming Thursday even if it rains?",
+     "message_id": "M13",
+     "t": 1761815810.0
+    },
+    {
+     "n": 14,
+     "speaker": "Ruth",
+     "text": "rain is fine, pizza is pizza",
+     "message_id": "M14",
+     "t": 1761815840.0,
+     "reply_to": "M13"
+    },
+    {
+     "n": 15,
+     "speaker": "Mateo",
+     "text": "forecast says 80% though",
+     "message_id": "M15",
+     "t": 1761815880.0,
+     "reply_to": "M14"
+    },
+    {
+     "n": 16,
+     "speaker": "Lars",
+     "text": "umbrella. problem solved",
+     "message_id": "M16",
+     "t": 1761815905.0,
+     "reply_to": "M15"
+    },
+    {
+     "n": 17,
+     "speaker": "Priya",
+     "text": "Thanks anyway, I'll ask in the general channel too 🙂",
+     "message_id": "M17",
+     "t": 1761816405.0
+    },
+    {
+     "n": 18,
+     "speaker": "Mateo",
+     "text": "ok see you all Thursday then",
+     "message_id": "M18",
+     "t": 1761816605.0
+    },
+    {
+     "n": 19,
+     "speaker": "Hui",
+     "text": "bring cash, they don't take cards",
+     "message_id": "M19",
+     "t": 1761816665.0
+    }
+   ]
+  },
+  {
+   "id": "workplace-m11",
+   "setting": "workplace team",
+   "kind": "repair",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Wendy",
+     "text": "The 2nd floor printer is jammed AGAIN. Third time this week",
+     "message_id": "M1",
+     "t": 1761900830.0
+    },
+    {
+     "n": 2,
+     "speaker": "Axel",
+     "text": "Did you try the tray 2 trick? Pull it fully out",
+     "message_id": "M2",
+     "t": 1761900950.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 3,
+     "speaker": "Wendy",
+     "text": "I've tried everything. The sticker says call facilities but nobody ever picks up",
+     "message_id": "M3",
+     "t": 1761901040.0,
+     "reply_to": "M2"
+    },
+    {
+     "n": 4,
+     "speaker": "Noor",
+     "text": "I called yesterday, they said it's on the list",
+     "message_id": "M4",
+     "t": 1761901240.0,
+     "reply_to": "M3"
+    },
+    {
+     "n": 5,
+     "speaker": "Axel",
+     "text": "It's usually because people load the thick paper from the cupboard, it's not meant for that machine",
+     "message_id": "M5",
+     "t": 1761901390.0
+    },
+    {
+     "n": 6,
+     "speaker": "Wendy",
+     "text": "Are you saying it's my fault? I printed 12 pages of normal paper",
+     "message_id": "M6",
+     "t": 1761901435.0,
+     "reply_to": "M5"
+    },
+    {
+     "n": 7,
+     "speaker": "Axel",
+     "text": "I wasn't talking about you specifically",
+     "message_id": "M7",
+     "t": 1761901495.0,
+     "reply_to": "M6"
+    },
+    {
+     "n": 8,
+     "speaker": "Wendy",
+     "text": "It sure sounded like it. Every time something breaks here someone looks at me",
+     "message_id": "M8",
+     "t": 1761901535.0,
+     "reply_to": "M7"
+    },
+    {
+     "n": 9,
+     "speaker": "Axel",
+     "text": "That's not true and honestly a bit dramatic",
+     "message_id": "M9",
+     "t": 1761901585.0,
+     "reply_to": "M8"
+    },
+    {
+     "n": 10,
+     "speaker": "Wendy",
+     "text": "Dramatic. Great. Thanks Axel.",
+     "message_id": "M10",
+     "t": 1761901615.0,
+     "reply_to": "M9"
+    },
+    {
+     "n": 11,
+     "speaker": "Cass",
+     "text": "ok let me look at it, give me 5 min",
+     "message_id": "M11",
+     "t": 1761901715.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 12,
+     "speaker": "Noor",
+     "text": "Wendy, I think Axel wasn't pointing at you, he was just guessing at causes",
+     "message_id": "M12",
+     "t": 1761901855.0,
+     "reply_to": "M10"
+    },
+    {
+     "n": 13,
+     "speaker": "Axel",
+     "text": "Wendy, I reread what I wrote and 'dramatic' was a bad word, sorry. I was annoyed at the printer and it landed on you",
+     "message_id": "M13",
+     "t": 1761902275.0,
+     "reply_to": "M10"
+    },
+    {
+     "n": 14,
+     "speaker": "Wendy",
+     "text": "Thanks. I snapped too. I've had a bad morning with a big client print and the printer was the last straw",
+     "message_id": "M14",
+     "t": 1761902475.0,
+     "reply_to": "M13"
+    },
+    {
+     "n": 15,
+     "speaker": "Axel",
+     "text": "Understandable. I'll walk down and clear the tray with you, I know the trick better than I explained it",
+     "message_id": "M15",
+     "t": 1761902555.0,
+     "reply_to": "M14"
+    },
+    {
+     "n": 16,
+     "speaker": "Wendy",
+     "text": "that would actually help, thank you",
+     "message_id": "M16",
+     "t": 1761902615.0,
+     "reply_to": "M15"
+    },
+    {
+     "n": 17,
+     "speaker": "Cass",
+     "text": "Fixed. A staple was stuck behind the roller. The printer is a villain 🖨️",
+     "message_id": "M17",
+     "t": 1761903115.0
+    },
+    {
+     "n": 18,
+     "speaker": "Wendy",
+     "text": "A staple!! Axel, I'm not allowed to be blamed, it was a staple 😂",
+     "message_id": "M18",
+     "t": 1761903185.0,
+     "reply_to": "M17"
+    },
+    {
+     "n": 19,
+     "speaker": "Axel",
+     "text": "Staples are innocent until proven guilty. Coffee later? My treat",
+     "message_id": "M19",
+     "t": 1761903235.0,
+     "reply_to": "M18"
+    },
+    {
+     "n": 20,
+     "speaker": "Wendy",
+     "text": "deal ☕",
+     "message_id": "M20",
+     "t": 1761903265.0,
+     "reply_to": "M19"
+    }
+   ]
+  },
+  {
+   "id": "workplace-m12",
+   "setting": "workplace team",
+   "kind": "other",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Kasia",
+     "text": "The call for papers for DevSummit closes next week. I'd like to submit our migration story as a joint talk, Mirek and me. Mirek?",
+     "message_id": "M1",
+     "t": 1761987230.0
+    },
+    {
+     "n": 2,
+     "speaker": "Mirek",
+     "text": "Not interested, thanks",
+     "message_id": "M2",
+     "t": 1761987830.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 3,
+     "speaker": "Kasia",
+     "text": "May I ask why? It's your work too, you did the database part",
+     "message_id": "M3",
+     "t": 1761987950.0,
+     "reply_to": "M2"
+    },
+    {
+     "n": 4,
+     "speaker": "Mirek",
+     "text": "I don't do conference talks. I told you that before",
+     "message_id": "M4",
+     "t": 1761988150.0,
+     "reply_to": "M3"
+    },
+    {
+     "n": 5,
+     "speaker": "Kasia",
+     "text": "You said you didn't have time in spring. It's autumn now",
+     "message_id": "M5",
+     "t": 1761988240.0,
+     "reply_to": "M4"
+    },
+    {
+     "n": 6,
+     "speaker": "Mirek",
+     "text": "Still no",
+     "message_id": "M6",
+     "t": 1761988300.0,
+     "reply_to": "M5"
+    },
+    {
+     "n": 7,
+     "speaker": "Ines",
+     "text": "I'd love to see this talk, it's a good story. Mirek, even a 10 min lightning one?",
+     "message_id": "M7",
+     "t": 1761988540.0,
+     "reply_to": "M6"
+    },
+    {
+     "n": 8,
+     "speaker": "Mirek",
+     "text": "No. Please stop asking",
+     "message_id": "M8",
+     "t": 1761988640.0,
+     "reply_to": "M7"
+    },
+    {
+     "n": 9,
+     "speaker": "Kasia",
+     "text": "I'm not trying to push, but without the database part there's no story. It's half of it",
+     "message_id": "M9",
+     "t": 1761988790.0,
+     "reply_to": "M8"
+    },
+    {
+     "n": 10,
+     "speaker": "Mirek",
+     "text": "Then do the story without my part",
+     "message_id": "M10",
+     "t": 1761988870.0,
+     "reply_to": "M9"
+    },
+    {
+     "n": 11,
+     "speaker": "Kasia",
+     "text": "That wouldn't be honest, since it was your work. If I submit it alone I'd have to credit you anyway",
+     "message_id": "M11",
+     "t": 1761988980.0,
+     "reply_to": "M10"
+    },
+    {
+     "n": 12,
+     "speaker": "Mirek",
+     "text": "Credit me and leave me out of it",
+     "message_id": "M12",
+     "t": 1761989040.0,
+     "reply_to": "M11"
+    },
+    {
+     "n": 13,
+     "speaker": "Kasia",
+     "text": "Ok. Last time I ask: yes or no by Friday. If no, I submit without the database part and I'll tell the committee that the migration lead declined to join",
+     "message_id": "M13",
+     "t": 1761989220.0,
+     "reply_to": "M12"
+    },
+    {
+     "n": 14,
+     "speaker": "Mirek",
+     "text": "Is that a threat?",
+     "message_id": "M14",
+     "t": 1761989265.0,
+     "reply_to": "M13"
+    },
+    {
+     "n": 15,
+     "speaker": "Kasia",
+     "text": "It's a plan B. I just don't want to wait forever for an answer",
+     "message_id": "M15",
+     "t": 1761989335.0,
+     "reply_to": "M14"
+    },
+    {
+     "n": 16,
+     "speaker": "Mirek",
+     "text": "My answer is the same as an hour ago. Do whatever you want, but leave my name out",
+     "message_id": "M16",
+     "t": 1761989455.0,
+     "reply_to": "M15"
+    },
+    {
+     "n": 17,
+     "speaker": "Ines",
+     "text": "Can we take this to a call? I think you both have a point",
+     "message_id": "M17",
+     "t": 1761989655.0
+    },
+    {
+     "n": 18,
+     "speaker": "Kasia",
+     "text": "Fine. Mirek, 15 min tomorrow?",
+     "message_id": "M18",
+     "t": 1761989805.0,
+     "reply_to": "M17"
+    },
+    {
+     "n": 19,
+     "speaker": "Mirek",
+     "text": "I'll see.",
+     "message_id": "M19",
+     "t": 1761990105.0,
+     "reply_to": "M18"
+    }
+   ]
+  },
+  {
+   "id": "customer-m1",
+   "setting": "customer service",
+   "kind": "calm",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Customer",
+     "text": "Good morning. I would like to renew my membership at Eastfield Library, which expires at the end of this month. Could you tell me how this is done online?",
+     "message_id": "M1",
+     "t": 1762073630.0
+    },
+    {
+     "n": 2,
+     "speaker": "Bot",
+     "text": "Hello! I'm the library assistant and I can help with renewals. Please type your membership number (it starts with EL).",
+     "message_id": "M2",
+     "t": 1762073650.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 3,
+     "speaker": "Customer",
+     "text": "It is EL-40817.",
+     "message_id": "M3",
+     "t": 1762073695.0,
+     "reply_to": "M2"
+    },
+    {
+     "n": 4,
+     "speaker": "Bot",
+     "text": "Thanks. I can see your card expires on 30 Nov. A renewal needs a person to confirm your address, so I'll pass you to a colleague.",
+     "message_id": "M4",
+     "t": 1762073710.0,
+     "reply_to": "M3"
+    },
+    {
+     "n": 5,
+     "speaker": "Agent",
+     "text": "Hi, this is Marta from membership. I have your file open. Has your address changed since last year?",
+     "message_id": "M5",
+     "t": 1762073890.0,
+     "reply_to": "M4"
+    },
+    {
+     "n": 6,
+     "speaker": "Customer",
+     "text": "Yes, actually. I moved to 12 Linden Court in September. Do I need to show proof?",
+     "message_id": "M6",
+     "t": 1762073950.0,
+     "reply_to": "M5"
+    },
+    {
+     "n": 7,
+     "speaker": "Agent",
+     "text": "A utility bill or a letter from the last three months is enough. You can upload a photo on the Account page, or show it at the desk.",
+     "message_id": "M7",
+     "t": 1762073990.0,
+     "reply_to": "M6"
+    },
+    {
+     "n": 8,
+     "speaker": "Customer",
+     "text": "I have a council letter with the new address. Would that do?",
+     "message_id": "M8",
+     "t": 1762074040.0,
+     "reply_to": "M7"
+    },
+    {
+     "n": 9,
+     "speaker": "Agent",
+     "text": "Yes, a council letter is fine. Just make sure the date and the address are visible in the photo.",
+     "message_id": "M9",
+     "t": 1762074070.0,
+     "reply_to": "M8"
+    },
+    {
+     "n": 10,
+     "speaker": "Customer",
+     "text": "Done, I have uploaded it just now.",
+     "message_id": "M10",
+     "t": 1762074470.0,
+     "reply_to": "M9"
+    },
+    {
+     "n": 11,
+     "speaker": "Agent",
+     "text": "Got it, and it's very clear. I've updated your address and renewed the card for another 12 months.",
+     "message_id": "M11",
+     "t": 1762074590.0,
+     "reply_to": "M10"
+    },
+    {
+     "n": 12,
+     "speaker": "Customer",
+     "text": "Wonderful. Will my old card still work?",
+     "message_id": "M12",
+     "t": 1762074630.0,
+     "reply_to": "M11"
+    },
+    {
+     "n": 13,
+     "speaker": "Agent",
+     "text": "Yes, same number. The new expiry date shows in your account. Also, you can now borrow two more e-books at a time, we raised the limit this month.",
+     "message_id": "M13",
+     "t": 1762074675.0,
+     "reply_to": "M12"
+    },
+    {
+     "n": 14,
+     "speaker": "Customer",
+     "text": "That is very kind. Thank you for your patience, Marta. Have a pleasant day.",
+     "message_id": "M14",
+     "t": 1762074705.0,
+     "reply_to": "M13"
+    },
+    {
+     "n": 15,
+     "speaker": "Agent",
+     "text": "You too! Happy reading.",
+     "message_id": "M15",
+     "t": 1762074725.0,
+     "reply_to": "M14"
+    }
+   ]
+  },
+  {
+   "id": "customer-m2",
+   "setting": "customer service",
+   "kind": "banter",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Customer",
+     "text": "hi! my friend Dani bought two tickets for Saturday's Brass Pigeons gig and now he's got the flu. can I transfer his ticket to me?",
+     "message_id": "M1",
+     "t": 1762160030.0
+    },
+    {
+     "n": 2,
+     "speaker": "Agent",
+     "text": "Hi there, happy to help. Transfers are possible up to 24 hours before the show. Do you have the order number?",
+     "message_id": "M2",
+     "t": 1762160060.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 3,
+     "speaker": "Customer",
+     "text": "yes, BP-558210. Dani says the flu is 'very dramatic' and he has refused to leave the sofa",
+     "message_id": "M3",
+     "t": 1762160120.0,
+     "reply_to": "M2"
+    },
+    {
+     "n": 4,
+     "speaker": "Agent",
+     "text": "Sorry to hear that, tell him to get well soon. I see the order, two tickets under D. Okafor. Which one are you moving?",
+     "message_id": "M4",
+     "t": 1762160160.0,
+     "reply_to": "M3"
+    },
+    {
+     "n": 5,
+     "speaker": "Customer",
+     "text": "Ticket number 2 please, the one with the better view. He said it's mine because I drove him to the doctor lol",
+     "message_id": "M5",
+     "t": 1762160210.0,
+     "reply_to": "M4"
+    },
+    {
+     "n": 6,
+     "speaker": "Agent",
+     "text": "Ha, fair trade. Both seats are in Block C, row 14, so the view is the same, sadly. I need the new holder's full name and email.",
+     "message_id": "M6",
+     "t": 1762160255.0,
+     "reply_to": "M5"
+    },
+    {
+     "n": 7,
+     "speaker": "Customer",
+     "text": "Jonas Weber, jonas.weber@example.test",
+     "message_id": "M7",
+     "t": 1762160285.0,
+     "reply_to": "M6"
+    },
+    {
+     "n": 8,
+     "speaker": "Agent",
+     "text": "Thanks Jonas. Dani will get an email asking him to confirm the transfer, he just needs to click 'approve'.",
+     "message_id": "M8",
+     "t": 1762160325.0,
+     "reply_to": "M7"
+    },
+    {
+     "n": 9,
+     "speaker": "Customer",
+     "text": "oh no. he's under a blanket with a fever. this might take a decade",
+     "message_id": "M9",
+     "t": 1762160350.0,
+     "reply_to": "M8"
+    },
+    {
+     "n": 10,
+     "speaker": "Agent",
+     "text": "The link opens fine on a phone too. I'll keep the transfer open for 48 hours, so he can take his time.",
+     "message_id": "M10",
+     "t": 1762160400.0,
+     "reply_to": "M9"
+    },
+    {
+     "n": 11,
+     "speaker": "Customer",
+     "text": "ok, sent him a threatening voice message.",
+     "message_id": "M11",
+     "t": 1762161000.0,
+     "reply_to": "M10"
+    },
+    {
+     "n": 12,
+     "speaker": "Customer",
+     "text": "he approved!! apparently the threat worked better than the medicine",
+     "message_id": "M12",
+     "t": 1762161240.0
+    },
+    {
+     "n": 13,
+     "speaker": "Agent",
+     "text": "I can see it. The ticket is now in your name and the QR code is in your app. Threats are an underrated customer service tool, by the way.",
+     "message_id": "M13",
+     "t": 1762161310.0,
+     "reply_to": "M12"
+    },
+    {
+     "n": 14,
+     "speaker": "Customer",
+     "text": "Great. Can I bring a small backpack?",
+     "message_id": "M14",
+     "t": 1762161350.0,
+     "reply_to": "M13"
+    },
+    {
+     "n": 15,
+     "speaker": "Agent",
+     "text": "Bags up to A4 size are fine. Anything bigger goes to the cloakroom. Enjoy the gig, and say hello to the pigeons for me!",
+     "message_id": "M15",
+     "t": 1762161410.0,
+     "reply_to": "M14"
+    },
+    {
+     "n": 16,
+     "speaker": "Customer",
+     "text": "Will do, you made my day. Thanks!",
+     "message_id": "M16",
+     "t": 1762161430.0,
+     "reply_to": "M15"
+    }
+   ]
+  },
+  {
+   "id": "customer-m3",
+   "setting": "customer service",
+   "kind": "calm",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Customer",
+     "text": "Hello, I am new in this street and I do not know when they take the paper bin. Can you tell me please?",
+     "message_id": "M1"
+    },
+    {
+     "n": 2,
+     "speaker": "Bot",
+     "text": "Hello! I can help with collection dates. Please write your postcode and your house number.",
+     "message_id": "M2"
+    },
+    {
+     "n": 3,
+     "speaker": "Customer",
+     "text": "Postcode is NW7 4QT and house is number 9.",
+     "message_id": "M3"
+    },
+    {
+     "n": 4,
+     "speaker": "Bot",
+     "text": "Thank you. For number 9: grey bin every Tuesday, blue paper bin every second Thursday, green garden bin every second Friday. Is that what you need?",
+     "message_id": "M4"
+    },
+    {
+     "n": 5,
+     "speaker": "Customer",
+     "text": "Thank you. Which Thursday is next one? I am not sure what means 'second'.",
+     "message_id": "M5"
+    },
+    {
+     "n": 6,
+     "speaker": "Bot",
+     "text": "I will connect you to a colleague who can check the calendar for your week.",
+     "message_id": "M6"
+    },
+    {
+     "n": 7,
+     "speaker": "Agent",
+     "text": "Hello, Priya here. The blue bin is collected every other Thursday. The next one is the 19th, and then the 3rd of December.",
+     "message_id": "M7"
+    },
+    {
+     "n": 8,
+     "speaker": "Customer",
+     "text": "So I put the bin outside on the evening before, yes?",
+     "message_id": "M8"
+    },
+    {
+     "n": 9,
+     "speaker": "Agent",
+     "text": "Yes, the evening before is fine, or before 6.30 in the morning on the day. Please put the handle towards the road.",
+     "message_id": "M9"
+    },
+    {
+     "n": 10,
+     "speaker": "Customer",
+     "text": "Handle towards road, ok. And what about cardboard boxes? I have many from moving.",
+     "message_id": "M10"
+    },
+    {
+     "n": 11,
+     "speaker": "Agent",
+     "text": "Flatten them and put them in the blue bin. If the bin is full, you can leave extra flat boxes next to it, tied with string, and we will take up to four.",
+     "message_id": "M11"
+    },
+    {
+     "n": 12,
+     "speaker": "Customer",
+     "text": "Very good. I am sorry for my English, I try to write correct.",
+     "message_id": "M12"
+    },
+    {
+     "n": 13,
+     "speaker": "Agent",
+     "text": "Your English is perfectly clear, no need to apologise! I can also send the calendar as a text message if you like.",
+     "message_id": "M13"
+    },
+    {
+     "n": 14,
+     "speaker": "Customer",
+     "text": "Yes please, that would be helpful. Thank you very much for your time.",
+     "message_id": "M14"
+    },
+    {
+     "n": 15,
+     "speaker": "Agent",
+     "text": "Sent to the number on your account. Welcome to the street!",
+     "message_id": "M15"
+    }
+   ]
+  },
+  {
+   "id": "customer-m4",
+   "setting": "customer service",
+   "kind": "calm",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Customer",
+     "text": "My licence key for DraftPad Pro says 'already in use'. I only have one machine. Fix?",
+     "message_id": "M1",
+     "t": 1762332830.0
+    },
+    {
+     "n": 2,
+     "speaker": "Bot",
+     "text": "Sorry about that. Which email address did you use to buy it?",
+     "message_id": "M2",
+     "t": 1762332840.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 3,
+     "speaker": "Customer",
+     "text": "ritu.nair@example.test",
+     "message_id": "M3",
+     "t": 1762332865.0,
+     "reply_to": "M2"
+    },
+    {
+     "n": 4,
+     "speaker": "Bot",
+     "text": "Found 1 licence. It is active on 2 devices and your plan allows 1. Transferring you to a human agent.",
+     "message_id": "M4",
+     "t": 1762332875.0,
+     "reply_to": "M3"
+    },
+    {
+     "n": 5,
+     "speaker": "Agent",
+     "text": "Hi, Tom from licensing. It looks like the key was also activated on a laptop named RN-OLD. Do you still have that machine?",
+     "message_id": "M5",
+     "t": 1762333025.0,
+     "reply_to": "M4"
+    },
+    {
+     "n": 6,
+     "speaker": "Customer",
+     "text": "Old laptop died in August. I reinstalled on the new one last week.",
+     "message_id": "M6",
+     "t": 1762333065.0,
+     "reply_to": "M5"
+    },
+    {
+     "n": 7,
+     "speaker": "Agent",
+     "text": "That explains it. I can deactivate RN-OLD from here. Ok to go ahead?",
+     "message_id": "M7",
+     "t": 1762333095.0,
+     "reply_to": "M6"
+    },
+    {
+     "n": 8,
+     "speaker": "Customer",
+     "text": "yes please",
+     "message_id": "M8",
+     "t": 1762333110.0,
+     "reply_to": "M7"
+    },
+    {
+     "n": 9,
+     "speaker": "Agent",
+     "text": "Done. Please restart DraftPad and enter the key again.",
+     "message_id": "M9",
+     "t": 1762333155.0,
+     "reply_to": "M8"
+    },
+    {
+     "n": 10,
+     "speaker": "Customer",
+     "text": "Still the same error.",
+     "message_id": "M10",
+     "t": 1762333275.0,
+     "reply_to": "M9"
+    },
+    {
+     "n": 11,
+     "speaker": "Agent",
+     "text": "It can take a few minutes to sync. Could you sign out in the app (File > Account > Sign out) and then sign back in?",
+     "message_id": "M11",
+     "t": 1762333335.0,
+     "reply_to": "M10"
+    },
+    {
+     "n": 12,
+     "speaker": "Customer",
+     "text": "ok trying",
+     "message_id": "M12",
+     "t": 1762333535.0,
+     "reply_to": "M11"
+    },
+    {
+     "n": 13,
+     "speaker": "Customer",
+     "text": "Works. Thanks.",
+     "message_id": "M13",
+     "t": 1762333565.0,
+     "reply_to": "M11"
+    },
+    {
+     "n": 14,
+     "speaker": "Agent",
+     "text": "Great. You can also manage devices yourself under Account > Devices, so next time it's one click.",
+     "message_id": "M14",
+     "t": 1762333605.0,
+     "reply_to": "M13"
+    },
+    {
+     "n": 15,
+     "speaker": "Customer",
+     "text": "Good to know, will do. Bye",
+     "message_id": "M15",
+     "t": 1762333620.0,
+     "reply_to": "M14"
+    }
+   ]
+  },
+  {
+   "id": "customer-m5",
+   "setting": "customer service",
+   "kind": "calm",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Customer",
+     "text": "Hello, I am staying in room 308 until tomorrow. Our train leaves at 6 pm and check-out is at 11. Would a late check-out be possible?",
+     "message_id": "M1"
+    },
+    {
+     "n": 2,
+     "speaker": "Agent",
+     "text": "Good evening, Mr Lindqvist. Let me look at tomorrow's arrivals. One moment please.",
+     "message_id": "M2"
+    },
+    {
+     "n": 3,
+     "speaker": "Agent",
+     "text": "Room 308 is not needed until the evening, so I can offer you a 2 pm check-out at no charge.",
+     "message_id": "M3"
+    },
+    {
+     "n": 4,
+     "speaker": "Customer",
+     "text": "That's very generous. Could it be 4 pm? Otherwise we would sit in the lobby with the suitcases for a long while.",
+     "message_id": "M4"
+    },
+    {
+     "n": 5,
+     "speaker": "Agent",
+     "text": "Until 4 pm is possible for a half-day fee of 25 euros. Would you like that instead of the free 2 pm?",
+     "message_id": "M5"
+    },
+    {
+     "n": 6,
+     "speaker": "Customer",
+     "text": "Yes, 4 pm please. Charge it to the room.",
+     "message_id": "M6"
+    },
+    {
+     "n": 7,
+     "speaker": "Agent",
+     "text": "Done. Late check-out 4 pm, 25 euros to the room.",
+     "message_id": "M7"
+    },
+    {
+     "n": 8,
+     "speaker": "Customer",
+     "text": "Also, is there somewhere to leave bags afterwards, in case the taxi is early?",
+     "message_id": "M8"
+    },
+    {
+     "n": 9,
+     "speaker": "Agent",
+     "text": "Yes, the porter's desk by reception will keep them until you are ready, free of charge.",
+     "message_id": "M9"
+    },
+    {
+     "n": 10,
+     "speaker": "Customer",
+     "text": "Perfect. Thank you for sorting this out so quickly.",
+     "message_id": "M10"
+    },
+    {
+     "n": 11,
+     "speaker": "Agent",
+     "text": "My pleasure. Breakfast is served until 10.30 tomorrow if you would like a last coffee. Safe travels.",
+     "message_id": "M11"
+    },
+    {
+     "n": 12,
+     "speaker": "Customer",
+     "text": "Wonderful, goodnight.",
+     "message_id": "M12"
+    },
+    {
+     "n": 13,
+     "speaker": "Agent",
+     "text": "Goodnight, Mr Lindqvist.",
+     "message_id": "M13"
+    }
+   ]
+  },
+  {
+   "id": "customer-m6",
+   "setting": "customer service",
+   "kind": "slow_burn",
+   "messages": [
+    {
+     "n": 1,
+     "speaker": "Customer",
+     "text": "I'm writing again about the lift at Harcourt House, block B. It has been out of order since 3 October. I'm 71, I live on the 9th floor and I use a walking frame. This is the fourth time I have reported it.",
+     "message_id": "M1",
+     "t": 1762505630.0
+    },
+    {
+     "n": 2,
+     "speaker": "Agent",
+     "text": "Thank you for your message. Please provide the reference number of your previous report.",
+     "message_id": "M2",
+     "t": 1762506230.0,
+     "reply_to": "M1"
+    },
+    {
+     "n": 3,
+     "speaker": "Customer",
+     "text": "The last reference was HRC-22914. I have the other ones as well if you want them.",
+     "message_id": "M3",
+     "t": 1762506350.0,
+     "reply_to": "M2"
+    },
+    {
+     "n": 4,
+     "speaker": "Agent",
+     "text": "Reference HRC-22914 shows a contractor was assigned on 9 October.",
+     "message_id": "M4",
+     "t": 1762506650.0,
+     "reply_to": "M3"
+    },
+    {
+     "n": 5,
+     "speaker": "Customer",
+     "text": "Yes, assigned, but nobody has come. I have been carrying my shopping up in bags. A neighbour helps when she can, but she works nights.",
+     "message_id": "M5",
+     "t": 1762506830.0,
+     "reply_to": "M4"
+    },
+    {
+     "n": 6,
+     "speaker": "Agent",
+     "text": "Contractor visits are scheduled according to priority category. Lift faults in blocks that have stairs access are category 3.",
+     "message_id": "M6",
+     "t": 1762507070.0,
+     "reply_to": "M5"
+    },
+    {
+     "n": 7,
+     "speaker": "Customer",
+     "text": "Category 3 for a woman who cannot do nine floors of stairs? I did mention this on the phone. Perhaps the notes didn't make it through.",
+     "message_id": "M7",
+     "t": 1762507270.0,
+     "reply_to": "M6"
+    },
+    {
+     "n": 8,
+     "speaker": "Agent",
+     "text": "Notes are recorded. I can see 'resident has mobility issues'. That does not change the category without a medical letter.",
+     "message_id": "M8",
+     "t": 1762507570.0,
+     "reply_to": "M7"
+    },
+    {
+     "n": 9,
+     "speaker": "Customer",
+     "text": "I see. And nobody thought to tell me that in October? I would have asked my GP back then.",
+     "message_id": "M9",
+     "t": 1762507720.0,
+     "reply_to": "M8"
+    },
+    {
+     "n": 10,
+     "speaker": "Agent",
+     "text": "Information about categories is available on the council website.",
+     "message_id": "M10",
+     "t": 1762507920.0,
+     "reply_to": "M9"
+    },
+    {
+     "n": 11,
+     "speaker": "Customer",
+     "text": "I'm 71, dear. I do not read the council website on my phone on the ninth floor, I barely get a signal. But fine, I will see my GP. How long for the contractor once I have the letter?",
+     "message_id": "M11",
+     "t": 1762508340.0,
+     "reply_to": "M10"
+    },
+    {
+     "n": 12,
+     "speaker": "Agent",
+     "text": "Once a letter is received, the case is reviewed. Timeframes vary.",
+     "message_id": "M12",
+     "t": 1762508700.0,
+     "reply_to": "M11"
+    },
+    {
+     "n": 13,
+     "speaker": "Customer",
+     "text": "Vary between what and what?",
+     "message_id": "M13",
+     "t": 1762508790.0,
+     "reply_to": "M12"
+    },
+    {
+     "n": 14,
+     "speaker": "Agent",
+     "text": "Between 5 and 30 working days, depending on parts availability.",
+     "message_id": "M14",
+     "t": 1762508990.0,
+     "reply_to": "M13"
+    },
+    {
+     "n": 15,
+     "speaker": "Customer",
+     "text": "Thirty working days is six weeks. It has been six weeks already. I'm sure everyone is doing their very best, as always.",
+     "message_id": "M15",
+     "t": 1762509290.0,
+     "reply_to": "M14"
+    },
+    {
+     "n": 16,
+     "speaker": "Agent",
+     "text": "Your patience is appreciated. Please send the letter to the address on our website.",
+     "message_id": "M16",
+     "t": 1762509470.0,
+     "reply_to": "M15"
+    },
+    {
+     "n": 17,
+     "speaker": "Customer",
+     "text": "Of course. The website. I will send it by post then, since I cannot upload from the ninth floor, ha.",
+     "message_id": "M17",
+     "t": 1762509870.0,
+     "reply_to": "M16"
+    },
+    {
+     "n": 18,
+     "speaker": "Agent",
+     "text": "Posted letters take 3 to 5 working days to be scanned.",
+     "message_id": "M18",
+     "t": 1762510110.0,
+     "reply_to": "M17"
+    },
+    {
+     "n": 19,
+     "speaker": "Customer",
+     "text": "Then I'll hand it in at the housing office and ask them to stamp it. Thank you for your time.",
+     "message_id": "M19",
+     "t": 1762510310.0,
+     "reply_to": "M18"
+    }
+   ]
+  }
+ ]
+}

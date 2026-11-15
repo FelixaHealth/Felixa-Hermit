@@ -31,7 +31,8 @@ Every step I recommended and have not finished. When one is done or dropped, it 
 
 | 16 | Intervention work: a `moderation_hint` for Q2 (check-in suggestion for the person left out, live card, "answered" state), Q2 into the outlook, who gets the suggestion | medium | **Deferred by the owner** (2026-11-14): the app is analytical for now. Build it when intervention is built |
 
-| 24 | **A third fresh set** (new topics, writers, never seen) for a clean test of the current code, once, then freeze | medium | **Recommended next**: the second look is weaker evidence |
+| 24 | ~~A third fresh set~~ | medium | **Done 2026-11-14**, clean: loud within one 100%, escalation point 67% (6 chats), false alarms 27% (aim 20%, missed by 3 flags); no calm chat read as S3. Code frozen at `59ac8d5` |
+| 26 | **The S2-to-S3 border and the last false alarms.** All remaining false alarms are chats the labellers call S2 and FEM calls S3. Needs human labels on the border (a few dozen chats) or accept it as a judgement call; more rule tweaks would fit AI labels only | medium | **Recommended next**: owner decision |
 | 25 | Fix the quiet track further (61% exact, labellers disagree on it): needs better labels first, possibly human | high | Later |
 
 ## No longer needed (for now)
