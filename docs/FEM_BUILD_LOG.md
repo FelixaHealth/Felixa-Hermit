@@ -308,3 +308,15 @@ Code under test is frozen at commit `a798068` (nothing in `felixa_fem/`, `fem_ad
 
 Two changes since the first fresh result (commit `a798068`), both found on the 100 tuning chats: (1) the reader prompt `fem2` (strength calibration, joining-in lines, banter, apology; now the default of `fem_reader.read`); (2) S3 needs two clear attacks (strength 2 or more), not one. On the tuning chats (reader `qwen2.5:32b` alone): loud exact 73%, within one 96.5%, escalation point within one 77% (13 chats), false R 23% (22 flags); before: 67%, 92%, 46%, 20%. Both changes together are frozen at the commit that holds this note.
 **This is a second look, not a clean test:** the fresh 60 chats were already used once, and I read 6 of their errors (not the labels' details of the others). Treat the result as weaker evidence than the first fresh run, and note it as such. Reader: `qwen2.5:32b` with `fem2`, alone (the setting the app offers), and with the earlier Claude haiku reader agreeing (`reader3_claude_haiku.json`, old prompt). One run, whatever it shows. Aims as before: loud within one at least 85% (no setting below 75%), escalation point within one at least 60%, false R at most 20%.
+
+**Second look at the fresh set: the result (2026-11-14).** One run, code frozen at `d43ce18`, reader `qwen2.5:32b` with the `fem2` prompt (`reader3_fem2_qwen32b.json`; `benchmark_fresh2.json`). Agreement with AI consensus; a second look, so weaker evidence than a clean test.
+| | Core + same reader | FEM + one reader | FEM + that reader and haiku agreeing | FEM, words only |
+|---|---|---|---|---|
+| Chats read | 59 | 49 | 49 | 49 |
+| Loud stage exact | 49% | 61% | 64% | 39% |
+| Loud stage within one | 92.5% | **100%** | 98% | 70% |
+| Worst setting, within one | 88% | 100% | 83% | 50% |
+| Escalation point (R) within one (8 chats) | 50% | **62.5%** | 37.5% | 12.5% |
+| False "feeds itself" flags | 30 (53% wrong) | 13 (**23%** wrong) | 10 (20% wrong) | 1 |
+**Against the aims.** Loud stage within one at least 85%, no setting below 75%: met (100%, worst 100%). Escalation point at least 60%: met with the one reader (62.5%, 5 of 8 chats), missed with agreement (37.5%). False alarms at most 20%: just missed with one reader (23%, 3 of 13 flags wrong), met with agreement (20%). Better than the Core on all three (false alarms 23% against 53%). Compared with the first fresh run (FEM + one reader: 59%, 95.5%, 37.5%, 30%) every number moved the right way.
+**Caution.** Second look at the same chats; 8 chats with an escalation point and 13 flags (one chat moves a number by 8 to 12 points); AI-written chats, AI labels, labellers agree on the loud stage at kappa 0.72 and barely on the quiet stage (0.28). The changes were chosen on other chats first, which is why this is still useful evidence, but it is not proof.

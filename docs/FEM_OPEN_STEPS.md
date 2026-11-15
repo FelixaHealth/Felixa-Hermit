@@ -17,7 +17,7 @@ Every step I recommended and have not finished. When one is done or dropped, it 
 | 18 | ~~Many more chats~~ (done: 100 chats). More are still worth having (hundreds) | medium | Partly done 2026-11-14. The false-alarm bar (20%) is now met on all 100 chats, on AI-written, AI-labelled chats only: Ollama and Claude writers, several settings, all three labellers, a tune part and a test part. Without it no rule or prompt change can be judged | medium | **Recommended next** |
 | 17 | ~~Wire the reader into the FEM tab~~ | high | **Done 2026-11-14** (local Ollama only, model choice, button). Fine-tuning a reader on the AI-labelled chats is still open (step 23) |
 | 23 | Fine-tune a reader on the 160 AI-labelled chats (outside LoRA tool, load in Ollama), test on a new fresh set | high | Later |
-| 22 | Error analysis of the fresh set (now a tuning set): the false "feeds itself" flags (33%) and the missed escalation points (50%), fix what is found, then a NEW fresh set to test | high | After step 17 |
+| 22 | ~~Error analysis of the fresh set~~ (done: reader prompt `fem2`, S3 needs two clear attacks; second look: loud within one 100%, escalation point 62.5%, false alarms 23%). Old text: Error analysis of the fresh set (now a tuning set): the false "feeds itself" flags (33%) and the missed escalation points (50%), fix what is found, then a NEW fresh set to test | high | After step 17 |
 | 13 | Add a bigger Ollama labeller (`qwen2.5:32b`) and a non-Claude set of chat writers to cut the same-family bias in the consensus | medium | Later |
 | 2 | Survey public datasets that have human labels (licence, label fit), small importer, separate human check | medium | After step 1 |
 | 3 | Put the live reader on a page (real-time reading) | high | Code exists (`LiveReader`, `fem_adapter.Live`). No page uses it |
@@ -30,6 +30,9 @@ Every step I recommended and have not finished. When one is done or dropped, it 
 | 10 | Replace the Core only if FEM wins on labelled chats | high | Not now. Needs labels first |
 
 | 16 | Intervention work: a `moderation_hint` for Q2 (check-in suggestion for the person left out, live card, "answered" state), Q2 into the outlook, who gets the suggestion | medium | **Deferred by the owner** (2026-11-14): the app is analytical for now. Build it when intervention is built |
+
+| 24 | **A third fresh set** (new topics, writers, never seen) for a clean test of the current code, once, then freeze | medium | **Recommended next**: the second look is weaker evidence |
+| 25 | Fix the quiet track further (61% exact, labellers disagree on it): needs better labels first, possibly human | high | Later |
 
 ## No longer needed (for now)
 - Human raters and the 20-chat practice round: owner says raters are optional. The tool and guide stay built.
