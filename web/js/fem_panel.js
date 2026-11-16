@@ -93,7 +93,7 @@ function heldBlock(H) {
   if (!H.items.length && !H.setAside && !H.flags.length) return null;
   const where = (ns) => (ns.length > 1 ? `messages ${ns.join(', ')}` : ns.length ? `message ${ns[0]}` : 'no message number');
   const more = H.items.length - 8;
-  return h('div', { class: 'fem-held', role: 'status' }, h('h3', null, 'Held for a person'),
+  return h('div', { class: 'fem-held', role: 'status' }, h('h3', null, 'Black Flags: held for a person'),
     H.items.length ? h('p', { class: 'hm-sub' }, 'The safety reading found wording a person should look at. None of it is an alert, and none of it changes a stage.') : null,
     H.flags.length ? h('p', null, h('b', null, `Black flag at ${H.flags.length > 1 ? 'messages' : 'message'} ${H.flags.join(', ')}.`), ' The chat moves into High Risk here. A person should review it.') : null,
     H.items.length ? h('ul', null, H.items.slice(0, 8).map((x) => h('li', null, `${x.name}: ${where(x.ns)}`))) : null,
