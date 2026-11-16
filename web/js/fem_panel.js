@@ -127,16 +127,28 @@ export function stagesLine(R) {
 
 const readerNow = () => (choice.model === undefined ? defaultReader(S.options) : choice.model);
 
+// Reads the chat with FEM (the AI reader if one is chosen), puts FEM's stages into the pages and repaints. Used by the first read and by "Read again with the AI reader".
+function runRead(R, repaint) {
+  states.set(R, 'loading'); repaint();
+  api.jobFem(S.jobId, readerNow() || null, choice.profile || null).then((got) => { if (S.result !== R) return; if (got.fem) R.fem = got.fem; if (got.escalation && got.escalation.stage_source && got.escalation.stage_source.engine === 'felixa_fem') { R.escalation_core = got.escalation_core || R.escalation_core || R.escalation; R.escalation = got.escalation; R.femApplied = true; R.escalation_fem = got.escalation; } else if (got.escalation && !R.escalation) R.escalation = got.escalation; if (got.times && !R.times) R.times = got.times; states.delete(R); repaint(); })
+    .catch(() => { if (S.result !== R) return; states.set(R, 'failed'); repaint(); });
+}
+
+// A read without the AI reader finds much less. When the run used word rules only and Ollama is there, offer one button to read again with the AI reader (the app's default model unless the person picked another).
+export const canReread = (R, options) => !!(R && R.fem && !R.fem.reader && R.fem.status === 'read' && localModels(options).length && defaultReader(options));
+function rereadBlock(R, repaint) {
+  const st = states.get(R); if (!canReread(R, S.options) || !S.jobId) return null;
+  return h('div', { class: 'esc-note fem-reread', role: 'status' }, h('p', null, 'This reading used word rules only. The AI reader on this computer finds much more. Your text does not leave this computer.'),
+    h('button', { class: 'btn btn-primary', type: 'button', disabled: st === 'loading', on: { click: () => { if (choice.model === undefined || choice.model === '') choice.model = defaultReader(S.options); runRead(R, repaint); } } }, st === 'loading' ? 'Reading with the AI reader...' : 'Read again with the AI reader'),
+    st === 'failed' ? h('p', { class: 'field-error', role: 'alert' }, 'The AI reader could not read this chat now. Nothing is shown as calm. You can try again.') : null);
+}
+
 export function femPanel(R, repaint, shown) {
   const intro = h('p', { class: 'hm-sub' }, 'FEM runs beside the Core. It reads times and reply links as well as words. A chat without them is still read, from words and message order only, and it says so. It has not been checked against human labels, so no claim is made that it is right.');
   const wrap = (...kids) => [h('section', { class: 'esc-card fem-card', 'aria-labelledby': 'fem-h' }, h('h2', { id: 'fem-h' }, 'FEM beside the Core'), intro, ...kids)];
   const st = states.get(R);
   if (!R.fem) {
-    const btn = h('button', { class: 'btn btn-primary', type: 'button', disabled: st === 'loading' || !S.jobId, on: { click: () => {
-      states.set(R, 'loading'); repaint();
-      api.jobFem(S.jobId, readerNow() || null, choice.profile || null).then((got) => { if (S.result !== R) return; if (got.fem) R.fem = got.fem; if (got.escalation && got.escalation.stage_source && got.escalation.stage_source.engine === 'felixa_fem') { R.escalation_core = got.escalation_core || R.escalation_core || R.escalation; R.escalation = got.escalation; R.femApplied = true; } else if (got.escalation && !R.escalation) R.escalation = got.escalation; if (got.times && !R.times) R.times = got.times; states.delete(R); repaint(); })
-        .catch(() => { if (S.result !== R) return; states.set(R, 'failed'); repaint(); });
-    } } }, st === 'loading' ? 'Reading with FEM...' : 'Read this chat with FEM');
+    const btn = h('button', { class: 'btn btn-primary', type: 'button', disabled: st === 'loading' || !S.jobId, on: { click: () => runRead(R, repaint) } }, st === 'loading' ? 'Reading with FEM...' : 'Read this chat with FEM');
     const ms = localModels(S.options), pick = h('select', { class: 'input fem-reader', 'aria-label': 'How FEM reads the chat', on: { change: (e) => { choice.model = e.target.value; repaint(); } } },
       h('option', { value: '', selected: readerNow() === '' }, 'Word rules only (no AI)'), ms.map((m) => h('option', { value: m.id, selected: readerNow() === m.id }, `AI reader on this computer: ${m.label}`)));
     const setPick = h('select', { class: 'input fem-reader', 'aria-label': 'The setting FEM reads with', on: { change: (e) => { choice.profile = e.target.value; repaint(); } } },
@@ -165,7 +177,7 @@ export function femPanel(R, repaint, shown) {
       row('First escalating message (S3)', at(C.s3), withName(F.s3, F.s3Pattern)),
       row('Early warning', 'not given', withName(F.warning, F.warningPattern)),
       row('Quiet track', 'not given', F.orderOnly ? 'Off: no times' : F.quiet ? `Q${F.quiet}: ${QUIET[F.quiet]}${F.quietMark != null ? ` (from message ${F.quietMark})` : ''}` : 'Q0: Nothing'))),
-    rd, h('p', { class: 'hm-sub' }, profileLine(R.fem)), R.fem.reader_failed ? h('p', { class: 'esc-note', role: 'status' }, 'The AI reader did not work for this chat, so it was read with word rules only. Word rules find much less: treat the stage as weaker.') : null, F.orderOnly ? h('p', { class: 'esc-note', role: 'status' }, R.fem.read_basis || 'Read from words and message order only.') : null,
+    rereadBlock(R, repaint), rd, h('p', { class: 'hm-sub' }, profileLine(R.fem)), R.fem.reader_failed ? h('p', { class: 'esc-note', role: 'status' }, 'The AI reader did not work for this chat, so it was read with word rules only. Word rules find much less: treat the stage as weaker.') : null, F.orderOnly ? h('p', { class: 'esc-note', role: 'status' }, R.fem.read_basis || 'Read from words and message order only.') : null,
     F.closeCall ? h('p', { class: 'esc-note', role: 'status' }, 'This is a close call. The stage sits on the border between S2 and S3 and rests on the least evidence that moves it over. A different reader could draw the line one stage away.') : null,
     HB,
     h('div', { class: 'fem-diff', role: 'status' }, diffs.length ? diffs.map((d) => h('p', null, d)) : h('p', null, 'The Core and FEM agree on the stage and the escalating message here.')),

@@ -1,5 +1,5 @@
 // The FEM tab's numbers (pure functions, no browser): what the Core says, what FEM says, and how they differ. Run: node web/tests/fem_panel.mjs
-import { coreFacts, femFacts, differences, localModels, defaultReader, agreementLines, AGREEMENT, heldFacts, profileLine, toxicNameFor, stagesLine } from '../js/fem_panel.js';
+import { coreFacts, femFacts, differences, localModels, defaultReader, canReread, agreementLines, AGREEMENT, heldFacts, profileLine, toxicNameFor, stagesLine } from '../js/fem_panel.js';
 let bad = 0, count = 0;
 const eq = (a, b, m) => { count++; if (JSON.stringify(a) !== JSON.stringify(b)) { bad++; console.log('FAIL', m, JSON.stringify(a), JSON.stringify(b)); } };
 const core = { episodes: [{ stage: 'S3', stage_timeline: [{ n: 2, stage: 'S1' }, { n: 4, stage: 'S2' }, { n: 7, stage: 'S3' }] }, { stage: 'S1', stage_timeline: [{ n: 9, stage: 'S1' }] }] };
@@ -50,4 +50,6 @@ eq(heldFacts({ matches: [{ id: 'S001', alert_name: 'Direct threat' }], held: [{ 
 eq(heldFacts({ matches: [], held: [{ n: 6, status: 'needs_clarification' }] }, (st) => st === 'urgent_human_review').flags, [], 'the Sensitivity filter applies to black flags too');
 eq(toxicNameFor(markR, { matches: [], promoted: [{ name: 'Dehumanising comparison', messages: [5], esc_code: 'ESC-02' }] }), 'Dehumanising comparison', 'a promoted Toxic match keeps its name on the mark');
 eq([stagesLine({ femApplied: true }).startsWith('The Escalation, Conflict and related pages now show FEM'), stagesLine({}), stagesLine(null)], [true, "The other pages show the Core's stages.", "The other pages show the Core's stages."], 'the tab says which engine the other pages show, the Core by default');
+eq([canReread({ fem: { status: 'read' } }, opts), canReread({ fem: { status: 'read', reader: { model: 'qwen2.5:14b' } } }, opts), canReread({ fem: { status: 'read' } }, { engines: [{ key: 'rules' }] })], [true, false, false], 're-read is offered only for a word-rules reading when a local model is there');
+eq([canReread({ fem: { status: 'not_read' } }, opts), canReread({}, opts), canReread(null, opts)], [false, false, false], 're-read is not offered when FEM did not read or there is no reading');
 console.log(bad ? `${bad} of ${count} FAILED` : `fem_panel: ${count} checks passed`); process.exit(bad ? 1 : 0);
