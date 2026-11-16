@@ -69,6 +69,7 @@ export const api = {
   driveFile: (id) => request('GET', `/api/drive/file/${encodeURIComponent(id)}`),
   safetyLibrary: () => request('GET', '/api/safety/library'),        // the 55 alert definitions (reference data)
   jobFem: (id, readerModel = null, profile = null) => request('POST', `/api/jobs/${encodeURIComponent(id)}/fem`, { json: { ...(readerModel ? { reader_model: readerModel } : {}), ...(profile ? { profile } : {}) } }),          // FEM (experimental) beside the Core for a finished run: the same chat, nothing sent to a model, nothing kept
+  jobFemStages: (id, apply) => request('POST', `/api/jobs/${encodeURIComponent(id)}/fem/stages`, { json: { apply: !!apply } }),          // step H: FEM's stages (or the Core's own answer) in the Core's shape, from the last FEM reading; nothing is read again
   jobTracks: (id, keys) => request('POST', `/api/jobs/${encodeURIComponent(id)}/tracks`, { json: { tracks: keys } }),          // the tracks (word rules) for a finished run that was not asked for them: the Escalation and Empathy pages
   cancelJob: (id, keepalive) => request('DELETE', `/api/jobs/${encodeURIComponent(id)}`, { keepalive }),                    // stops a run that is going on, and deletes one that has finished
   chat: (body) => request('POST', '/api/chat', { json: body }),

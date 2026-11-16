@@ -46,3 +46,14 @@ def test_the_endpoint_applies_fem_only_when_asked(client):
     assert "stage_source" not in plain["escalation"] and applied["escalation"]["stage_source"]["engine"] in ("felixa_fem", "core")
     assert applied["escalation"]["summary"]["messages"] == plain["escalation"]["summary"]["messages"]
     assert client.post(f"/api/jobs/{jid}/fem", json={"apply": "maybe"}).status_code == 422
+
+
+def test_the_stages_switch_uses_the_last_reading_and_does_not_read_again(client, monkeypatch):
+    jid = finished(client)
+    assert client.post(f"/api/jobs/{jid}/fem/stages", json={"apply": True}).status_code == 409          # nothing read yet
+    plain = client.post(f"/api/jobs/{jid}/fem", json={}).json()
+    from ptb_app import fem_adapter as FA
+    monkeypatch.setattr(FA, "run_safe", lambda *a, **k: (_ for _ in ()).throw(AssertionError("must not read again")))
+    on = client.post(f"/api/jobs/{jid}/fem/stages", json={"apply": True}).json()["escalation"]; off = client.post(f"/api/jobs/{jid}/fem/stages", json={"apply": False}).json()["escalation"]
+    assert on["stage_source"]["engine"] in ("felixa_fem", "core") and "stage_source" not in off and off == plain["escalation"]
+    assert client.post(f"/api/jobs/{jid}/fem/stages", json={"apply": "x"}).status_code == 422 and client.post("/api/jobs/nope/fem/stages", json={"apply": True}).status_code == 404

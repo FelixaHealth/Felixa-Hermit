@@ -21,6 +21,7 @@ from .engine import ptb_config
 from .store import Sweeper, store, SWEEP_SECONDS
 from . import tracks as tracks_mod
 from . import felixa_safety
+from . import fem_as_core                                 # FEM's stages in the Core's shape (step H)
 from . import safety_ai
 from . import predict_ai
 from . import review_store as RS                         # whether the review and teaching feature is on (teach_keep)
@@ -53,6 +54,7 @@ CHAT_TICK = ("My questions in this chat, and a summary of my file and results, a
 CHAT_CONSENT_TEXT = {"claude_cli": CHAT_TICK.format(provider="Anthropic", login=" through my Claude login"), "anthropic": CHAT_TICK.format(provider="Anthropic", login=""), "openai": CHAT_TICK.format(provider="OpenAI", login="")}
 _safety_reads: dict[str, dict] = {}                          # the AI readings of Safety that were started (state, progress, answer), in memory, dropped with the job
 _requests: dict[str, dict] = {}                              # the choices that made each job (the same time frame, volume and context), in memory, for "read it as well" (job_tracks); dropped with the job
+_fem_last: dict[str, dict] = {}                              # step H: the last FEM reading of each job (the Core's own answer and FEM's), in memory, so the stages can be switched on and off without reading again; dropped with the job
 _slots = threading.BoundedSemaphore(2)                      # at most two analyses read at the same time
 
 
@@ -168,6 +170,10 @@ class PredictReasonsIn(Strict):
 
 class ExtraTracksIn(Strict):
     tracks: list[str] = Field(default_factory=list, max_length=5)
+
+
+class FemStagesIn(Strict):
+    apply: bool
 
 
 class FemIn(Strict):
@@ -682,6 +688,7 @@ def create_app() -> FastAPI:
                "tracks_min": body.tracks_min.model_dump(exclude_none=True) if body.tracks_min else None}
         jid = store.new_job(body.upload_id)
         for k in [k for k in _requests if store.job(k) is None]: del _requests[k]
+        for k in [k for k in _fem_last if store.job(k) is None]: del _fem_last[k]
         _requests[jid] = {k: req[k] for k in ("timeframe", "volume", "sensitivity", "context", "focus", "ignored_lines", "repeated_messages")}
         caller = callers.make_caller(eng["key"])                                                  # made now, not when the run gets its turn: Stop reaches it from the first moment (None for the word rules)
         if hasattr(caller, "cancel"): _cancellers[jid] = caller.cancel
@@ -745,7 +752,7 @@ def create_app() -> FastAPI:
             if body.reader_model not in [m["id"] for m in installed]: return err(400, "model_not_found", "That model is not installed in Ollama on this computer.")
             req["fem_reader"] = {"model": body.reader_model}          # only this computer's own Ollama: the chat does not leave it
         req["fem_order_fallback"] = body.order_fallback
-        req["fem_profile"] = body.profile; req["fem_apply"] = body.apply
+        req["fem_profile"] = body.profile
 
         def work():
             with _slots:
@@ -756,7 +763,17 @@ def create_app() -> FastAPI:
         except Exception as e:
             log.error("reading FEM failed: %s", type(e).__name__)
             return err(500, "internal", "Something went wrong while reading your chat. Nothing was saved.")
+        if res.get("escalation") and isinstance(res.get("fem"), dict): _fem_last[job_id] = {"escalation": res["escalation"], "fem": res["fem"]}
+        if body.apply and res.get("escalation") and isinstance(res.get("fem"), dict): res["escalation"] = fem_as_core.overlay(res["escalation"], res["fem"]) or res["escalation"]
         return {k: res.get(k) for k in ("escalation", "fem", "times") if res.get(k) is not None}
+
+    @app.post("/api/jobs/{job_id}/fem/stages")
+    async def job_fem_stages(job_id: str, body: FemStagesIn):
+        """Step H: show FEM's stages in the Core's answer (apply true) or the Core's own answer (apply false), from the last FEM reading of this job. Nothing is read again, nothing is sent to a model, nothing is kept beyond the job."""
+        if store.job(job_id) is None: return err(404, "job_not_found", "That result is gone. Please run the analysis again.")
+        last = _fem_last.get(job_id)
+        if last is None: return err(409, "fem_not_read", "Read the chat with FEM first.")
+        return {"escalation": (fem_as_core.overlay(last["escalation"], last["fem"]) or last["escalation"]) if body.apply else last["escalation"]}
 
     # ---- Safety, read by a local model on demand (coercion). Only the machine's own Ollama; the person starts it, sees the time and can stop it.
     @app.get("/api/safety/ai")
