@@ -11,9 +11,12 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "server")); sys.path.insert(0, str(ROOT / "evals" / "fem_rater"))
 
 
+STAGE_MARKS = {"T", "I", "E", "B"}          # added 2026-11-16: one mark per stage (loud track, carry "stage"); the High Risk mark "B" is now "HR"
+
+
 def strip(x):
-    if isinstance(x, dict): return {k: strip(v) for k, v in x.items() if k != "pattern"}
-    if isinstance(x, list): return [strip(v) for v in x]
+    if isinstance(x, dict): return {k: ("B" if (k == "mark" and v == "HR") else strip(v)) for k, v in x.items() if k != "pattern"}
+    if isinstance(x, list): return [strip(v) for v in x if not (isinstance(v, dict) and v.get("mark") in STAGE_MARKS and v.get("track") == "loud" and "stage" in v)]
     return x
 
 

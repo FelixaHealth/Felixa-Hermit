@@ -57,7 +57,7 @@ def run_exchange(ns: Sequence[int], events: Sequence[dict], pos: dict, profile: 
     def objected(e): return any(b["speaker"] == e["target"] and pos[b["n"]] > pos[e["n"]] for b in bnd_events)
     items: list = []; preds: list = []; excluded: list = []; cooldowns: list = []; marks: list = []
     last_s: dict = {}; attackers: dict = {}; pair_max: dict = {}; mutual_done: set = set(); harm_count: dict = {}; bnds: list = []; harm_flags: list = []
-    cur = peak = 0; reset = -1; repaired = False; clean = 0; faster_done = False; w_done = False; r_done = False
+    cur = peak = 0; reset = -1; repaired = False; clean = 0; faster_done = False; w_done = False; r_done = False; entered: set = set()
     series: list = []; signs_at: dict = {}; active_ev: list = []; first_harm = None; repairs: list = []
 
     def add(key, k, n, writers, strength, pair=None):
@@ -111,6 +111,8 @@ def run_exchange(ns: Sequence[int], events: Sequence[dict], pos: dict, profile: 
                 cooldowns.append({"n": n, "from": cur, "to": cur - 1, "why": f"{COOL_DOWN} messages with no sign after a repair"}); cur -= 1; reset = k; clean = 0
         elif sign_msg: clean = 0; repaired = False
         peak = max(peak, cur)
+        for s_, c_ in ((1, "T"), (2, "I"), (3, "E"), (4, "B")):          # one mark per stage: the first message that reaches it (Tension, Incident, Escalation, Breakdown)
+            if cur >= s_ and s_ not in entered: entered.add(s_); marks.append({"n": n, "mark": c_, "track": "loud", "stage": s_, "why": f"First message at S{s_} or higher."})
         if cur >= 3 and not r_done: r_done = True; marks.append({"n": n, "mark": "R", "track": "loud", "why": "First message at S3 or higher."})
         recent = [i for i in items if k - W < i["pos"] <= k and i["key"] != "faster"]
         if not w_done and cur <= 1 and len(recent) >= 2: w_done = True; marks.append({"n": n, "mark": "W", "track": "loud", "why": f"Two signs within {W} messages while the loud track is at S0 or S1."})

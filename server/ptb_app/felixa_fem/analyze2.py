@@ -42,8 +42,8 @@ def analyze(messages: Sequence[Any], candidates: Sequence[Any], profile: Any = N
         evs = [e for e in res["events"] if e["exchange_id"] == ex["exchange_id"]]
         lo = loud.run_exchange(ex["ns"], evs, speechpos, prof, {r for r in repeat_ns if r in set(ex["ns"])})
         qu = {"people": [], "marks": []} if res.get("mode") == "order_only" else quiet.run_exchange(ex["ns"], sig, msgpos, prof)          # without times the quiet track is off: it cannot tell a missing answer from a missing clock
-        marks = lo["marks"] + qu["marks"] + [{"n": e["n"], "mark": "B", "track": "high_risk", "why": "Held for a person (safety flag on the candidate). Never changes a stage."} for e in evs if e["safety"]]
-        marks.sort(key=lambda m: (speechpos.get(m["n"], 0), "YWRQGB".index(m["mark"])))
+        marks = lo["marks"] + qu["marks"] + [{"n": e["n"], "mark": "HR", "track": "high_risk", "why": "Held for a person (safety flag on the candidate). Never changes a stage."} for e in evs if e["safety"]]
+        marks.sort(key=lambda m: (speechpos.get(m["n"], 0), ["T", "I", "E", "B", "Y", "W", "R", "Q", "G", "HR"].index(m["mark"])))
         reference.annotate(marks, evs)          # a name and family on the mark; no stage, mark or rule changes
         out.append({"exchange_id": ex["exchange_id"], "ns": ex["ns"], "loud": {"stage": lo["stage"], "stage_name": STAGES[lo["stage"]], "peak": lo["peak"], "peak_name": STAGES[lo["peak"]], "by_message": lo["stage_by_message"],
                     "signs_by_message": {str(k): v for k, v in lo["signs_by_message"].items()}, "cool_downs": lo["cool_downs"], "excluded_by_profile": lo["excluded"], "close_call": close_call(lo["peak"], evs)},

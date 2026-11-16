@@ -10,7 +10,7 @@ from typing import Any, Mapping, Sequence
 
 CATALOGUE = Path(__file__).with_name("reference") / "catalogue.json"
 MAX_PER_MARK = 3
-LABELLED = ("Y", "W", "R", "G")          # loud-track marks that stand for a message with a checked event; Q (quiet track) and B (held for a person) are not labelled
+LABELLED = ("T", "I", "E", "B", "Y", "W", "R", "G")          # loud-track marks that stand for a message with a checked event; Q (quiet track) and HR (held for a person) are not labelled
 
 
 @lru_cache(maxsize=1)
@@ -38,7 +38,7 @@ def annotate(marks: Sequence[dict], events: Sequence[Mapping[str, Any]]) -> None
     for e in events:
         if e.get("kind") in ("harm", "repair") and e.get("strength") is not None: by_n.setdefault(e["n"], []).append(e)
     for m in marks:
-        if m.get("mark") not in LABELLED: continue
+        if m.get("mark") not in LABELLED or m.get("track") == "high_risk": continue          # a High Risk mark is never labelled, whatever its letter
         evs = sorted(by_n.get(m["n"], ()), key=lambda e: -(e.get("strength") or 0))
         pats = label([c for e in evs for c in e.get("codes") or ()])[:MAX_PER_MARK]
         if pats: m["pattern"] = pats

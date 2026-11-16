@@ -31,16 +31,16 @@ def test_marks_carry_a_name_and_family_and_nothing_else_changes():
     assert strip(with_ref) == strip(without) == without                                  # identical apart from the new key
     named = [m for m in with_ref["marks"] if "pattern" in m]
     assert named and all(set(p) == {"id", "name", "family"} for m in named for p in m["pattern"])
-    assert {m["mark"] for m in named} <= {"Y", "W", "R", "G"}
+    assert {m["mark"] for m in named} <= {"T", "I", "E", "B", "Y", "W", "R", "G"}
     assert any(p["name"] == "Personal attack" and p["family"] == "toxic" for m in named for p in m["pattern"])
     assert [m["pattern"][0]["name"] for m in with_ref["marks"] if m["mark"] == "G"] == ["De-escalation / repair"]
 
 
 def test_only_these_marks_are_labelled_and_never_a_danger_row():
-    marks = [{"n": 1, "mark": m, "track": t} for m, t in (("Y", "loud"), ("Q", "quiet"), ("B", "high_risk"))]
+    marks = [{"n": 1, "mark": m, "track": t} for m, t in (("Y", "loud"), ("Q", "quiet"), ("HR", "high_risk"), ("B", "high_risk"))]
     ev = [{"n": 1, "kind": "harm", "strength": 2, "codes": ["ESC-02", "D01"]}]
     reference.annotate(marks, ev)
-    assert "pattern" in marks[0] and "pattern" not in marks[1] and "pattern" not in marks[2]
+    assert "pattern" in marks[0] and "pattern" not in marks[1] and "pattern" not in marks[2] and "pattern" not in marks[3]
     assert [p["id"] for p in marks[0]["pattern"]] == ["P02"]                              # D01 is a danger row: never a label
 
 
