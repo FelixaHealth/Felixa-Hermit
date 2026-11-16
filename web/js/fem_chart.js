@@ -11,7 +11,7 @@ const QUIET_FILL = ['#CECBF6', '#534AB7', '#26215C'];
 export const CATEGORY = { 'pre-toxic': { label: 'Pre-toxic (yellow)', fill: ['#FAC775', '#854F0B', '#412402'] }, toxic: { label: 'Toxic (red)', fill: ['#E24B4A', '#A32D2D', '#FFFFFF'] }, high_risk: { label: 'High Risk (black)', fill: ['#000000', '#B4B2A9', '#FFFFFF'] } };
 
 // The data of the chart from FEM's reading (the exchange that went highest), the Toxic matches and the High Risk flags. Pure: no DOM.
-export function chartModel(F, flagNs = [], toxicNs = []) {
+export function chartModel(F, flagNs = [], toxicNs = [], empathyNs = []) {
   const exs = F && F.status === 'read' && Array.isArray(F.exchange_results) ? F.exchange_results : [];
   const best = exs.reduce((b, x) => (!b || ((x.loud && x.loud.peak) || 0) > ((b.loud && b.loud.peak) || 0) ? x : b), null);
   if (!best || !best.loud || !Array.isArray(best.loud.by_message) || !best.loud.by_message.length) return null;
@@ -24,7 +24,8 @@ export function chartModel(F, flagNs = [], toxicNs = []) {
   const only = (list) => [...new Set((Array.isArray(list) ? list : []).filter((n) => ns.has(n)))].sort((a, b) => a - b);
   const timing = (F.timing && Array.isArray(F.timing.markers) ? F.timing.markers : []).filter((m) => m && m.exchange_id === best.exchange_id && ns.has(m.n))
     .map((m) => ({ n: m.n, kind: m.kind, category: m.category, person: m.person, about: m.about || '', overlapsQuiet: !!m.overlaps_quiet, name: Array.isArray(m.pattern) && m.pattern[0] ? m.pattern[0].name : '', why: m.why || '' }));
-  return { points, marks, quiet, timing, timingOff: F.timing && F.timing.status === 'off' ? (F.timing.reason || '') : '', hr: only(flagNs), toxic: only(toxicNs) };
+  const resolved = (Array.isArray(best.loud.cool_downs) ? best.loud.cool_downs : []).filter((c) => c && c.to === 0 && ns.has(c.n)).map((c) => c.n);          // the loud stage came back to S0 after a repair
+  return { points, marks, resolved, empathy: only(empathyNs), quiet, timing, timingOff: F.timing && F.timing.status === 'off' ? (F.timing.reason || '') : '', hr: only(flagNs), toxic: only(toxicNs) };
 }
 
 // The message numbers with a Toxic match (the matches and the promoted ones) and with a High Risk flag, from R.safety.
@@ -68,6 +69,8 @@ export function stageChart(model) {
   }
   for (const n of model.hr) { const x = xOf.get(n), y = yAt(n); svg.append(svgEl('line', { x1: x, x2: x, y1: y - 38, y2: y - 6, stroke: 'currentColor', 'stroke-opacity': 0.4, 'stroke-width': 0.5 }),
     svgEl('g', null, svgEl('rect', { x: x - 18, y: y - 62, width: 36, height: 22, rx: 3, fill: '#000000', stroke: '#B4B2A9', 'stroke-width': 1 }), svgEl('text', { x, y: y - 51, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#FFFFFF', 'font-size': 14, 'font-weight': 500 }, 'HR'))); }
+  for (const n of model.resolved || []) { const x = xOf.get(n), y = yAt(n); svg.append(svgEl('line', { x1: x, x2: x, y1: y - 38, y2: y - 6, stroke: 'currentColor', 'stroke-opacity': 0.4, 'stroke-width': 0.5 }), tag(x, y - 40, 'R', ['#C0DD97', '#3B6D11', '#173404'])); }
+  for (const n of model.empathy || []) { const x = xOf.get(n), y = yAt(n) + 12; svg.append(svgEl('g', null, svgEl('polygon', { points: `${x},${y} ${x + 13},${y + 22} ${x - 13},${y + 22}`, fill: '#97C459', stroke: '#3B6D11', 'stroke-width': 1, 'stroke-linejoin': 'round' }), svgEl('text', { x, y: y + 16, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#173404', 'font-size': 11, 'font-weight': 500 }, 'E'))); }
   for (const n of model.toxic) svg.append(skullTriangle(xOf.get(n), yAt(n) + 12));
   const every = Math.max(1, Math.ceil(N / 14)), axisY = yOf(0) + 28; let tY = 0;
   model.points.forEach((p, i) => { if (i % every === 0 || i === N - 1) svg.append(svgEl('text', { x: xOf.get(p.n), y: axisY, 'text-anchor': 'middle', fill: 'currentColor', 'fill-opacity': 0.7, 'font-size': 12 }, String(p.n))); });
@@ -97,13 +100,15 @@ export function chartLegend(model) {
   const rows = [['T', 'S1 Tension: first sign of tension'], ['I', 'S2 Incident: first hostile message'], ['E', 'S3 Escalation: the hostility feeds itself'], ['B', 'S4 Breakdown: the exchange has broken down'], ['G', 'Calming: a repair message']].filter(([c]) => has(c));
   if (model.quiet.length) rows.push(['Q', 'Frozen out: third unanswered message']);
   if (model.timing.length) rows.push(['M', 'Behavioural marker: a pattern that shows over time. Yellow pre-toxic, red toxic, black High Risk']);
+  if ((model.resolved || []).length) rows.push(['R', 'Resolved: the exchange calmed back to S0 after a repair']);
+  if ((model.empathy || []).length) rows.push(['green E triangle', 'Empathy: a message that acknowledges a feeling or cares for the other side']);
   if (model.hr.length) rows.push(['HR', 'High Risk: held for a person. It never changes a stage']);
   if (model.toxic.length) rows.push(['skull', 'Toxic: a message with a toxic match. It never changes a stage']);
   return rows;
 }
 
-export function chartBlock(F, SF, flagNs) {
-  const m = chartModel(F, flagNs, chartMessages(SF).toxic); const svg = stageChart(m); if (!svg) return null;
+export function chartBlock(F, SF, flagNs, empathyNs = []) {
+  const m = chartModel(F, flagNs, chartMessages(SF).toxic, empathyNs); const svg = stageChart(m); if (!svg) return null;
   const legend = chartLegend(m);
   const mk = m ? m.timing.map((t) => h('li', null, h('b', null, `Message ${t.n}: `), `consistent with ${t.name} (${t.person}${t.about ? ` toward ${t.about}` : ''}). ${t.why}`, t.overlapsQuiet ? ' It overlaps the quiet track.' : '')) : [];
   const off = m && m.timingOff ? h('p', { class: 'hm-sub' }, m.timingOff) : null;

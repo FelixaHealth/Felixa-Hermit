@@ -475,3 +475,8 @@ The owner decided: "Make it default. Never allow not to read. Always read." This
 - Real-chat look (counts of what fired, not accuracy): 300 Ubuntu help chats: pestering 16, flooding 5; 838 Wikipedia chats: selective 7, ghosting 4, pestering 4. A first draft of pestering fired in 46% of the Ubuntu chats because lines typed one after another as one post counted; a 30-second gap rule between the messages fixed it.
 - 11 tests in `tests/test_fem_timing.py`; 55 FEM panel checks. FEM tab: a row of M markers on the chart (yellow, red or black by kind) and a plain list of each marker. In the in-app browser on a test copy (8899, stopped; 8795 untouched) the chart was drawn with made-up data: this showed that the page forbids inline style attributes (the HR letters came out black on black), so the chart now uses plain attributes.
 - Not built: version 2 (see the list), the High Risk repeat patterns beyond "a held flag repeated", and any test against labelled chats: thresholds are untested guesses.
+
+## Chart: Resolved and Empathy (2026-11-16)
+- Green R: drawn where the loud stage came back to S0 after a repair (from the exchange's `cool_downs`, no engine change).
+- Green E triangle: drawn on messages the Tracks Empathy row marked (`R.tracks` empathy `marked`); only when the Empathy track was ticked for the run.
+- Disagreement icon: still not drawn. No per-message disagreement signal exists outside the word lists inside Conflict; needs a decision on what counts.
