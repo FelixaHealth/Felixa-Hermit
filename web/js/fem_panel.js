@@ -73,7 +73,7 @@ function analyticsBlock(a) {
 const readerNow = () => (choice.model === undefined ? defaultReader(S.options) : choice.model);
 
 export function femPanel(R, repaint) {
-  const intro = h('p', { class: 'hm-sub' }, 'FEM runs beside the Core. It reads times and reply links as well as words. A chat without them is still read, from words and message order only, and it says so. It has not been checked against human labels, so no accuracy is claimed.');
+  const intro = h('p', { class: 'hm-sub' }, 'FEM runs beside the Core. It reads times and reply links as well as words. A chat without them is still read, from words and message order only, and it says so. It has not been checked against human labels, so no claim is made that it is right.');
   const wrap = (...kids) => [h('section', { class: 'esc-card fem-card', 'aria-labelledby': 'fem-h' }, h('h2', { id: 'fem-h' }, 'FEM beside the Core'), intro, ...kids)];
   const st = states.get(R);
   if (!R.fem) {
@@ -104,5 +104,5 @@ export function femPanel(R, repaint) {
     F.closeCall ? h('p', { class: 'esc-note', role: 'status' }, 'This is a close call. The stage sits on the border between S2 and S3 and rests on the least evidence that moves it over. A different reader could draw the line one stage away.') : null,
     h('div', { class: 'fem-diff', role: 'status' }, diffs.length ? diffs.map((d) => h('p', null, d)) : h('p', null, 'The Core and FEM agree on the stage and the escalating message here.')),
     h('p', { class: 'hm-sub' }, 'Neither is shown to be right: there are no human labels for this chat. The quiet track describes a pattern and cannot tell busy from ignoring.'),
-    h('div', { class: 'fem-agree' }, h('h3', null, 'How FEM agreed with AI labellers'), h('p', { class: 'hm-sub' }, `On ${AGREEMENT.chats} made-up chats nobody had seen. This is agreement with AI labels, not accuracy. It has not been checked against human labels.`), h('ul', null, agreementLines().map((l) => h('li', null, l)))), A);
+    h('div', { class: 'fem-agree' }, h('h3', null, 'How FEM agreed with AI labellers'), h('p', { class: 'hm-sub' }, `On ${AGREEMENT.chats} made-up chats nobody had seen. This is only how closely it matched AI labels, not a measure of being right. It has not been checked against human labels.`), h('ul', null, agreementLines().map((l) => h('li', null, l)))), A);
 }
