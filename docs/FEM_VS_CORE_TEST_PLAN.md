@@ -21,5 +21,5 @@ If 1 and 2 hold but 3 or 4 are not tested, FEM stays a setting. If any of 1 or 2
 - Criterion 1 with a new made-up set (AI-written with the logged-in Claude command for made-up chats only; labellers local qwen2.5:32b and 14b plus Claude on made-up chats).
 - Criterion 5 (browser check on a test copy).
 ## What needs the owner
-- A download for criterion 4 (the Ubuntu IRC set or another calm set), and for a second real set (Reddit CGA-CMV).
+- Criterion 4 DONE 2026-11-16 (Ubuntu IRC, 300 chats: stage 2+ Core 7.7%, FEM 2.0%). A second real set (Reddit CGA-CMV) would need another download.
 - Human labels, if wanted, for the claim "better" beyond agreement with AI and crowd labels.

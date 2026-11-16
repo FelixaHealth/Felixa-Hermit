@@ -15,11 +15,14 @@ import ai_eval as A
 
 
 def rate(rows: list, k: int, lab: bool, key: str = "peak"):
-    sel = [r for r in rows if r["crowd"] == lab]; return sum(1 for r in sel if r[key] >= k) / len(sel)
+    sel = [r for r in rows if r["crowd"] == lab]
+    if not sel: return float("nan")
+    return sum(1 for r in sel if r[key] >= k) / len(sel)
 
 
 def paired(a: dict, b: dict, k: int, lab: bool) -> dict:
     ids = [i for i in a if a[i]["crowd"] == lab]; n = len(ids)
+    if not n: return {"n": 0}
     up = sum(1 for i in ids if a[i]["peak"] < k <= b[i]["peak"]); dn = sum(1 for i in ids if b[i]["peak"] < k <= a[i]["peak"])
     d = (up - dn) / n; se = math.sqrt(max(up + dn - (up - dn) ** 2 / n, 0)) / n
     return {"n": n, "only_second_flags": up, "only_first_flags": dn, "difference": round(d, 3), "plus_minus": round(1.96 * se, 3)}
