@@ -187,6 +187,30 @@ def parse_reader_output(text: str) -> list[dict] | None:
     return out
 
 
+# Which FEM profile (spec section 2) a run uses. The app's context decides unless the person chose one in the FEM tab. Only the gaming area of an Online community maps to "Gaming and adults"; every other context uses General.
+# Kids is never guessed (the app does not know anyone's age): it is used only when the person picks it. A profile moves thresholds and baselines, never what a sign means, and never the High Risk lane.
+PROFILE_CHOICES = ("general", "gaming_adults", "kids")
+PROFILE_OF_AREA = {("online_community", "gaming"): "gaming_adults"}
+
+
+def choose_profile(context: Mapping | None, chosen: str | None = None) -> tuple[str, str]:
+    """(profile key, why): why is "chosen" (the person picked it), "context" (the context and area decided) or "default" (General, nothing more specific applies)."""
+    if chosen in PROFILE_CHOICES: return chosen, "chosen"
+    ctx = context if isinstance(context, Mapping) else {}; key = str(ctx.get("key") or ""); areas = ctx.get("areas") or []
+    labels = {str(a).strip().lower() for a in areas} if isinstance(areas, (list, tuple)) else set()
+    for (c, area), prof in PROFILE_OF_AREA.items():
+        if key == c and any(area in x.replace(" ", "_") for x in labels): return prof, "context"
+    return "general", "default"
+
+
+def with_profile(run_fn, prepared, flags, context, chosen, banter, reader, order_fallback) -> dict:
+    """Runs FEM with the profile the context or the person chose, and says which one and why in the answer (`profile_source`, `context_key`)."""
+    prof, why = choose_profile(context, chosen)
+    out = run_fn(prepared, flags, prof, banter, reader, order_fallback)
+    if isinstance(out, dict): out["profile_source"] = why; out["context_key"] = (context or {}).get("key") if isinstance(context, Mapping) else None
+    return out
+
+
 def run_safe(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any = None, banter: str = "standard", reader: Mapping | None = None, order_fallback: bool = True) -> dict:
     """FEM phase 2 for the app. It never raises: any failure ends in an answer that says FEM could not read the chat (never "calm"), and the log holds the error type, never text.
     `reader`: {"model": an Ollama model of this computer}: the AI reader (fem_reader.py) reads first and its findings go to the checker with the word rules. If the reader does not work for any window the answer is "not read"."""

@@ -15,7 +15,7 @@ export function agreementLines(a = AGREEMENT) {
     `Escalation flags that the labellers rated lower: ${a.falseEscalationWrong} of ${a.falseEscalationFlags} (${a.falseEscalationShare}%).`];
 }
 const states = new WeakMap();          // result -> 'loading' | 'failed'
-const choice = { model: undefined };   // the reader the person picked: '' = word rules only, else an Ollama model of this computer; undefined = not chosen yet (the app's default model, if Ollama is there)
+const choice = { model: undefined, profile: '' };   // the reader the person picked: '' = word rules only, else an Ollama model of this computer; undefined = not chosen yet (the app's default model, if Ollama is there)
 
 // The local models the AI reader may use: Ollama on this computer only (the chat does not leave it).
 export function localModels(options) { const e = options && Array.isArray(options.engines) ? options.engines.find((x) => x.key === 'ollama') : null; return e && e.available && Array.isArray(e.models) ? e.models.map((m) => ({ id: m.id, label: m.label || m.id })) : []; }
@@ -91,6 +91,16 @@ function heldBlock(H) {
     h('p', { class: 'hm-sub' }, 'A match is about messages, never about a person.'));
 }
 
+// Which setting (profile) FEM read with and why: chosen in the tab, decided by the context, or General because nothing more specific fits. A setting moves thresholds, never what a sign means.
+const PROFILE_LABEL = { general: 'General', gaming_adults: 'Gaming and adults', kids: 'Kids' };
+export function profileLine(F) {
+  if (!F || !F.profile || !F.profile.name) return '';
+  const label = PROFILE_LABEL[F.profile.name] || 'General';
+  if (F.profile_source === 'chosen') return `Read with the ${label} setting, as you chose.`;
+  if (F.profile_source === 'context') return `Read with the ${label} setting, from the context you picked.`;
+  return `Read with the ${label} setting. No more specific setting fits this context.`;
+}
+
 const readerNow = () => (choice.model === undefined ? defaultReader(S.options) : choice.model);
 
 export function femPanel(R, repaint, shown) {
@@ -100,13 +110,15 @@ export function femPanel(R, repaint, shown) {
   if (!R.fem) {
     const btn = h('button', { class: 'btn btn-primary', type: 'button', disabled: st === 'loading' || !S.jobId, on: { click: () => {
       states.set(R, 'loading'); repaint();
-      api.jobFem(S.jobId, readerNow() || null).then((got) => { if (S.result !== R) return; if (got.fem) R.fem = got.fem; if (got.escalation && !R.escalation) R.escalation = got.escalation; if (got.times && !R.times) R.times = got.times; states.delete(R); repaint(); })
+      api.jobFem(S.jobId, readerNow() || null, choice.profile || null).then((got) => { if (S.result !== R) return; if (got.fem) R.fem = got.fem; if (got.escalation && !R.escalation) R.escalation = got.escalation; if (got.times && !R.times) R.times = got.times; states.delete(R); repaint(); })
         .catch(() => { if (S.result !== R) return; states.set(R, 'failed'); repaint(); });
     } } }, st === 'loading' ? 'Reading with FEM...' : 'Read this chat with FEM');
     const ms = localModels(S.options), pick = h('select', { class: 'input fem-reader', 'aria-label': 'How FEM reads the chat', on: { change: (e) => { choice.model = e.target.value; repaint(); } } },
       h('option', { value: '', selected: readerNow() === '' }, 'Word rules only (no AI)'), ms.map((m) => h('option', { value: m.id, selected: readerNow() === m.id }, `AI reader on this computer: ${m.label}`)));
+    const setPick = h('select', { class: 'input fem-reader', 'aria-label': 'The setting FEM reads with', on: { change: (e) => { choice.profile = e.target.value; repaint(); } } },
+      h('option', { value: '', selected: !choice.profile }, 'Automatic: from the context'), h('option', { value: 'general', selected: choice.profile === 'general' }, 'General'), h('option', { value: 'gaming_adults', selected: choice.profile === 'gaming_adults' }, 'Gaming and adults'), h('option', { value: 'kids', selected: choice.profile === 'kids' }, 'Kids'));
     const how = h('p', { class: 'hm-sub' }, ms.length ? 'The AI reader runs on Ollama on this computer. Your text does not leave it. It is slower than word rules and finds much more. If it does not work, FEM says so and shows nothing as calm.' : 'The AI reader needs Ollama on this computer. It was not found, so FEM reads with word rules only.');
-    return wrap(ms.length ? h('div', { class: 'fem-pick' }, h('label', { class: 'hm-sub' }, 'Read with'), pick) : null, how, btn, st === 'failed' ? h('p', { class: 'field-error', role: 'alert' }, 'FEM could not read this chat now. Nothing is shown as calm. You can try again.') : null,
+    return wrap(ms.length ? h('div', { class: 'fem-pick' }, h('label', { class: 'hm-sub' }, 'Read with'), pick) : null, h('div', { class: 'fem-pick' }, h('label', { class: 'hm-sub' }, 'Setting'), setPick), h('p', { class: 'hm-sub' }, 'A setting moves how much counts as a warning sign. It never changes what a sign means, and it never changes the High Risk lane.'), how, btn, st === 'failed' ? h('p', { class: 'field-error', role: 'alert' }, 'FEM could not read this chat now. Nothing is shown as calm. You can try again.') : null,
       !S.jobId ? h('p', { class: 'hm-sub' }, 'The chat is no longer on the server, so FEM cannot read it. Run the analysis again.') : null);
   }
   const F = femFacts(R.fem), C = coreFacts(R.escalation), HB = heldBlock(heldFacts(R.safety, shown));
@@ -121,7 +133,7 @@ export function femPanel(R, repaint, shown) {
       row('First escalating message (S3)', at(C.s3), withName(F.s3, F.s3Pattern)),
       row('Early warning', 'not given', withName(F.warning, F.warningPattern)),
       row('Quiet track', 'not given', F.orderOnly ? 'Off: no times' : F.quiet ? `Q${F.quiet}: ${QUIET[F.quiet]}${F.quietMark != null ? ` (from message ${F.quietMark})` : ''}` : 'Q0: Nothing'))),
-    rd, R.fem.reader_failed ? h('p', { class: 'esc-note', role: 'status' }, 'The AI reader did not work for this chat, so it was read with word rules only. Word rules find much less: treat the stage as weaker.') : null, F.orderOnly ? h('p', { class: 'esc-note', role: 'status' }, R.fem.read_basis || 'Read from words and message order only.') : null,
+    rd, h('p', { class: 'hm-sub' }, profileLine(R.fem)), R.fem.reader_failed ? h('p', { class: 'esc-note', role: 'status' }, 'The AI reader did not work for this chat, so it was read with word rules only. Word rules find much less: treat the stage as weaker.') : null, F.orderOnly ? h('p', { class: 'esc-note', role: 'status' }, R.fem.read_basis || 'Read from words and message order only.') : null,
     F.closeCall ? h('p', { class: 'esc-note', role: 'status' }, 'This is a close call. The stage sits on the border between S2 and S3 and rests on the least evidence that moves it over. A different reader could draw the line one stage away.') : null,
     HB,
     h('div', { class: 'fem-diff', role: 'status' }, diffs.length ? diffs.map((d) => h('p', null, d)) : h('p', null, 'The Core and FEM agree on the stage and the escalating message here.')),

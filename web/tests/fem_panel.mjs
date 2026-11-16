@@ -1,5 +1,5 @@
 // The FEM tab's numbers (pure functions, no browser): what the Core says, what FEM says, and how they differ. Run: node web/tests/fem_panel.mjs
-import { coreFacts, femFacts, differences, localModels, defaultReader, agreementLines, AGREEMENT, heldFacts } from '../js/fem_panel.js';
+import { coreFacts, femFacts, differences, localModels, defaultReader, agreementLines, AGREEMENT, heldFacts, profileLine } from '../js/fem_panel.js';
 let bad = 0, count = 0;
 const eq = (a, b, m) => { count++; if (JSON.stringify(a) !== JSON.stringify(b)) { bad++; console.log('FAIL', m, JSON.stringify(a), JSON.stringify(b)); } };
 const core = { episodes: [{ stage: 'S3', stage_timeline: [{ n: 2, stage: 'S1' }, { n: 4, stage: 'S2' }, { n: 7, stage: 'S3' }] }, { stage: 'S1', stage_timeline: [{ n: 9, stage: 'S1' }] }] };
@@ -36,4 +36,8 @@ eq(heldFacts(SFx), { items: [{ name: 'Direct threat', ns: [4, 6] }, { name: 'Pre
 eq(heldFacts(SFx, (st) => st === 'urgent_human_review').items.map((x) => x.name), ['Direct threat'], 'the Sensitivity filter is respected');
 eq([heldFacts(null), heldFacts({}), heldFacts({ matches: 'x' })], [{ items: [], setAside: 0 }, { items: [], setAside: 0 }, { items: [], setAside: 0 }], 'a missing or malformed safety result gives an empty lane, never an error');
 eq(Object.keys(heldFacts(SFx).items[0]).sort(), ['name', 'ns'], 'only the alert name and the message numbers are carried: never a quote');
+eq(profileLine({ profile: { name: 'gaming_adults' }, profile_source: 'context' }), 'Read with the Gaming and adults setting, from the context you picked.', 'the setting that came from the context is named');
+eq(profileLine({ profile: { name: 'kids' }, profile_source: 'chosen' }), 'Read with the Kids setting, as you chose.', 'a chosen setting says so');
+eq(profileLine({ profile: { name: 'general' }, profile_source: 'default' }), 'Read with the General setting. No more specific setting fits this context.', 'General by default says why');
+eq([profileLine(null), profileLine({}), profileLine({ profile: {} })], ['', '', ''], 'no profile gives no line, never an error');
 console.log(bad ? `${bad} of ${count} FAILED` : `fem_panel: ${count} checks passed`); process.exit(bad ? 1 : 0);
