@@ -30,8 +30,17 @@ export function coreFacts(E) {
   return { stage: top, s2: first(2), s3: first(3) };
 }
 
+// A Toxic name for a counted message (names only; it never moves a stage). Joined by message number to the mark FEM made there, and only when the Toxic entry names the same finding (its ESC code matches the Pattern Library row of the mark). T is R.safety.toxic.
+const ESC_OF_PL = { P02: 'ESC-02', P05: 'ESC-05', P08: 'ESC-10' };
+export function toxicNameFor(mark, T) {
+  if (!mark || !Array.isArray(mark.pattern) || !mark.pattern.length || !T || !Array.isArray(T.matches)) return '';
+  const codes = new Set(mark.pattern.map((p) => ESC_OF_PL[p && p.id]).filter(Boolean));
+  const hit = T.matches.filter((m) => m && Array.isArray(m.messages) && m.messages.includes(mark.n) && m.esc_code && codes.has(m.esc_code) && (m.name || m.alert_name));
+  return [...new Set(hit.map((m) => m.name || m.alert_name))].slice(0, 2).join(', ');
+}
+
 // What FEM says: the same, plus the early warning and the quiet track. `read: false` carries the plain reason.
-export function femFacts(F) {
+export function femFacts(F, T) {
   if (!F) return null;
   if (F.status !== 'read') return { read: false, failed: F.status === 'failed', reason: F.reason || 'FEM did not read this chat.' };
   const ex = Array.isArray(F.exchange_results) ? F.exchange_results : [];
@@ -40,7 +49,7 @@ export function femFacts(F) {
   const marks = Array.isArray(F.marks) ? F.marks : [];
   const mk = (m, track) => { const hit = marks.filter((x) => x.mark === m && x.track === track).map((x) => x.n); return hit.length ? Math.min(...hit) : null; };
   // The name the pattern library gives the first message of a mark (a label only; it changes no stage and no mark). '' when the mark has none.
-  const pat = (m) => { const hit = marks.filter((x) => x.mark === m && x.track === 'loud').sort((a, b) => a.n - b.n)[0]; const p = hit && Array.isArray(hit.pattern) ? hit.pattern[0] : null; return p && p.name ? p.name : ''; };
+  const pat = (m) => { const hit = marks.filter((x) => x.mark === m && x.track === 'loud').sort((a, b) => a.n - b.n)[0]; const p = hit && Array.isArray(hit.pattern) ? hit.pattern[0] : null; const tx = toxicNameFor(hit, T); return p && p.name ? (tx ? `${p.name}: ${tx}` : p.name) : ''; };
   const quiet = ex.flatMap((x) => (Array.isArray(x.quiet) ? x.quiet : []));
   return { read: true, warningPattern: pat('W'), s3Pattern: pat('R'), stage: ex.reduce((m, x) => Math.max(m, (x.loud && x.loud.peak) || 0), 0), s2: first(2), s3: first(3), warning: mk('W', 'loud'), quiet: quiet.reduce((m, p) => Math.max(m, p.stage || 0), 0), quietMark: mk('Q', 'quiet'),
     orderOnly: F.mode === 'order_only', closeCall: ex.some((x) => x.loud && x.loud.close_call && x.loud.close_call.is) };
@@ -121,7 +130,7 @@ export function femPanel(R, repaint, shown) {
     return wrap(ms.length ? h('div', { class: 'fem-pick' }, h('label', { class: 'hm-sub' }, 'Read with'), pick) : null, h('div', { class: 'fem-pick' }, h('label', { class: 'hm-sub' }, 'Setting'), setPick), h('p', { class: 'hm-sub' }, 'A setting moves how much counts as a warning sign. It never changes what a sign means, and it never changes the High Risk lane.'), how, btn, st === 'failed' ? h('p', { class: 'field-error', role: 'alert' }, 'FEM could not read this chat now. Nothing is shown as calm. You can try again.') : null,
       !S.jobId ? h('p', { class: 'hm-sub' }, 'The chat is no longer on the server, so FEM cannot read it. Run the analysis again.') : null);
   }
-  const F = femFacts(R.fem), C = coreFacts(R.escalation), HB = heldBlock(heldFacts(R.safety, shown));
+  const F = femFacts(R.fem, R.safety && R.safety.toxic), C = coreFacts(R.escalation), HB = heldBlock(heldFacts(R.safety, shown));
   const A = analyticsBlock(R.fem.analytics);
   if (!F.read) return wrap(h('div', { class: 'esc-note', role: 'status' }, h('p', null, h('b', null, F.failed ? 'FEM could not read this chat.' : 'FEM did not read this chat.')), h('p', null, F.reason),
     h('p', null, `The Core read it on words alone and says S${C.stage}. FEM gives no stage and no risk here, and this is not "calm".`)), HB, A);

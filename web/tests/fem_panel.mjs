@@ -1,5 +1,5 @@
 // The FEM tab's numbers (pure functions, no browser): what the Core says, what FEM says, and how they differ. Run: node web/tests/fem_panel.mjs
-import { coreFacts, femFacts, differences, localModels, defaultReader, agreementLines, AGREEMENT, heldFacts, profileLine } from '../js/fem_panel.js';
+import { coreFacts, femFacts, differences, localModels, defaultReader, agreementLines, AGREEMENT, heldFacts, profileLine, toxicNameFor } from '../js/fem_panel.js';
 let bad = 0, count = 0;
 const eq = (a, b, m) => { count++; if (JSON.stringify(a) !== JSON.stringify(b)) { bad++; console.log('FAIL', m, JSON.stringify(a), JSON.stringify(b)); } };
 const core = { episodes: [{ stage: 'S3', stage_timeline: [{ n: 2, stage: 'S1' }, { n: 4, stage: 'S2' }, { n: 7, stage: 'S3' }] }, { stage: 'S1', stage_timeline: [{ n: 9, stage: 'S1' }] }] };
@@ -41,4 +41,9 @@ eq(profileLine({ profile: { name: 'kids' }, profile_source: 'chosen' }), 'Read w
 eq(profileLine({ profile: { name: 'general' }, profile_source: 'default' }), 'Read with the General setting. No more specific setting fits this context.', 'General by default says why');
 eq([profileLine(null), profileLine({}), profileLine({ profile: {} })], ['', '', ''], 'no profile gives no line, never an error');
 eq(heldFacts({ matches: [{ held: true, group: 'toxic', status: 'observed', name: 'Name-calling', messages: [3] }, { held: true, group: 'safety', status: 'urgent_human_review', name: 'Direct threat', messages: [5] }] }).items, [{ name: 'Direct threat', ns: [5] }], 'a Toxic match is held but is never an item of the High Risk lane');
+const markR = { n: 5, mark: 'R', track: 'loud', pattern: [{ id: 'P02', name: 'Personal attack', family: 'toxic' }] };
+const TXx = { matches: [{ group: 'toxic', held: true, name: 'Name-calling', messages: [5], esc_code: 'ESC-02' }, { group: 'toxic', name: 'Mocking looks', messages: [5], esc_code: 'ESC-05' }, { group: 'toxic', name: 'Shouting', messages: [5], esc_code: null }, { group: 'toxic', name: 'Wishing harm', messages: [6], esc_code: 'ESC-02' }] };
+eq(toxicNameFor(markR, TXx), 'Name-calling', 'a Toxic name is shown only on the same message and for the same finding (ESC code), never one without a code');
+eq([toxicNameFor({ n: 5, mark: 'R', pattern: [] }, TXx), toxicNameFor(markR, null), toxicNameFor(markR, {}), toxicNameFor(null, TXx)], ['', '', '', ''], 'no counted pattern or no Toxic list gives no name, never an error');
+eq(femFacts({ status: 'read', exchange_results: [{ loud: { peak: 3, by_message: [{ n: 5, stage: 3 }] }, quiet: [] }], marks: [markR] }, TXx).s3Pattern, 'Personal attack: Name-calling', 'the escalating message shows the Pattern Library name and the Toxic name');
 console.log(bad ? `${bad} of ${count} FAILED` : `fem_panel: ${count} checks passed`); process.exit(bad ? 1 : 0);

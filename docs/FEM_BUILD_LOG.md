@@ -401,3 +401,8 @@ The owner decided: "Make it default. Never allow not to read. Always read." This
 - Kids is never chosen for the person: the app has no age. The High Risk lane and the meaning of a sign never move with a setting.
 - Check: 60 made-up chats, General against the earlier results: stages, marks and every other field identical, except the profile `known` flag (now true) and the note "No profile was given; General was used." (gone). 929 FEM-related tests, 31 panel checks, 71 escalation UI checks pass.
 - Not done: other contexts (workplace, customer service, public institutions) have no setting of their own; a look at the new menu in a live browser.
+
+## Toxic names on marks (step W), 2026-11-15
+- `web/js/fem_panel.js`: `toxicNameFor(mark, R.safety.toxic)`; `femFacts(F, T)` puts `Personal attack: Name-calling` style text on the early-warning and first-escalating-message cells. Joined by message number; shown only if the Toxic match has an ESC code equal to the code of the mark's Pattern Library row (P02 to ESC-02, P05 to ESC-05, P08 to ESC-10). No server or FEM-rule change.
+- The other session wrote the rules (`felixa_safety/toxic_words.py`, 10 entries read; its own numbers on made-up sentences: 0 of 140 harmless matched, 32 of 140 toxic found; not accuracy). My checks: FEM result identical with `TOXIC_ON` true or false; High Risk lists identical; match fields as agreed.
+- Not measured: how often a Toxic name lands on a counted message in real chats; not looked at in a live browser.
