@@ -17,7 +17,7 @@ Owner decision: the Core is never removed and stays the default. FEM becomes the
 If 1 and 2 hold but 3 or 4 are not tested, FEM stays a setting. If any of 1 or 2 fails, FEM stays a setting and the reason is recorded.
 
 ## What can be run without the owner
-- Criterion 3 on the Wikipedia validation split (840 chats; the reader needs about 2 hours).
+- Criterion 3 on the Wikipedia validation split: DONE 2026-11-16 (838 chats). W in 10.5% of attack chats vs 2.9% of others; lift of about 3 times holds. See FEM_BUILD_LOG.md.
 - Criterion 1 with a new made-up set (AI-written with the logged-in Claude command for made-up chats only; labellers local qwen2.5:32b and 14b plus Claude on made-up chats).
 - Criterion 5 (browser check on a test copy).
 ## What needs the owner
