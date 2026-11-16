@@ -82,18 +82,20 @@ function analyticsBlock(a) {
 // What the High Risk (safety) reading held for a person, for the same chat. A separate lane: it is read from the result as it is, never changes a stage or a mark, and is never an alert.
 // `shown(status)` is the Sensitivity filter of the Safety page. Words about danger are never quoted here; only the alert name and the message numbers.
 export function heldFacts(SF, shown = () => true) {
-  if (!SF || !Array.isArray(SF.matches)) return { items: [], setAside: 0 };
+  if (!SF || !Array.isArray(SF.matches)) return { items: [], setAside: 0, flags: [] };
   const items = SF.matches.filter((m) => m && m.held && (m.group || 'safety') === 'safety' && shown(m.status)).map((m) => ({ name: m.alert_name || m.name || 'A pattern', ns: Array.isArray(m.messages) ? m.messages : [] }));
   const n = SF.summary && Number.isFinite(SF.summary.set_aside) ? SF.summary.set_aside : (Array.isArray(SF.set_aside) ? SF.set_aside.length : 0);
-  return { items, setAside: n };
+  const flags = [...new Set((Array.isArray(SF.held) ? SF.held : []).filter((x) => x && Number.isFinite(x.n) && shown(x.status)).map((x) => x.n))].sort((a, b) => a - b);          // the black flags: where the reading moves into High Risk
+  return { items, setAside: n, flags };
 }
 
 function heldBlock(H) {
-  if (!H.items.length && !H.setAside) return null;
+  if (!H.items.length && !H.setAside && !H.flags.length) return null;
   const where = (ns) => (ns.length > 1 ? `messages ${ns.join(', ')}` : ns.length ? `message ${ns[0]}` : 'no message number');
   const more = H.items.length - 8;
   return h('div', { class: 'fem-held', role: 'status' }, h('h3', null, 'Held for a person'),
     H.items.length ? h('p', { class: 'hm-sub' }, 'The safety reading found wording a person should look at. None of it is an alert, and none of it changes a stage.') : null,
+    H.flags.length ? h('p', null, h('b', null, `Black flag at ${H.flags.length > 1 ? 'messages' : 'message'} ${H.flags.join(', ')}.`), ' The chat moves into High Risk here. A person should review it.') : null,
     H.items.length ? h('ul', null, H.items.slice(0, 8).map((x) => h('li', null, `${x.name}: ${where(x.ns)}`))) : null,
     more > 0 ? h('p', { class: 'hm-sub' }, `${more} more on the Safety page.`) : null,
     H.setAside ? h('p', { class: 'hm-sub' }, `${H.setAside} message${H.setAside === 1 ? ' was' : 's were'} set aside because of words about danger. FEM did not read ${H.setAside === 1 ? 'it' : 'them'}, so its stage may miss ${H.setAside === 1 ? 'it' : 'them'}.`) : null,

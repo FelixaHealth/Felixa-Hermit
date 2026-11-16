@@ -32,9 +32,9 @@ eq([femFacts(fem3).warningPattern, femFacts(fem3).s3Pattern], ['Provocation', 'P
 eq([femFacts(fem2).warningPattern, femFacts(fem2).s3Pattern], ['', ''], 'a mark without a pattern gives no name');
 eq(femFacts({ ...fem3, marks: [{ n: 2, mark: 'W', track: 'loud', pattern: 'x' }] }).warningPattern, '', 'a malformed pattern is ignored, never an error');
 const SFx = { matches: [{ held: true, status: 'urgent_human_review', alert_name: 'Direct threat', messages: [4, 6] }, { held: true, status: 'needs_clarification', name: 'Pressure after refusal', messages: [9] }, { held: false, status: 'observed', name: 'Not held', messages: [2] }], summary: { set_aside: 2 } };
-eq(heldFacts(SFx), { items: [{ name: 'Direct threat', ns: [4, 6] }, { name: 'Pressure after refusal', ns: [9] }], setAside: 2 }, 'held matches and set-aside messages come from the safety result, with the alert name when there is one');
+eq(heldFacts(SFx), { items: [{ name: 'Direct threat', ns: [4, 6] }, { name: 'Pressure after refusal', ns: [9] }], setAside: 2, flags: [] }, 'held matches and set-aside messages come from the safety result, with the alert name when there is one');
 eq(heldFacts(SFx, (st) => st === 'urgent_human_review').items.map((x) => x.name), ['Direct threat'], 'the Sensitivity filter is respected');
-eq([heldFacts(null), heldFacts({}), heldFacts({ matches: 'x' })], [{ items: [], setAside: 0 }, { items: [], setAside: 0 }, { items: [], setAside: 0 }], 'a missing or malformed safety result gives an empty lane, never an error');
+eq([heldFacts(null), heldFacts({}), heldFacts({ matches: 'x' })], [{ items: [], setAside: 0, flags: [] }, { items: [], setAside: 0, flags: [] }, { items: [], setAside: 0, flags: [] }], 'a missing or malformed safety result gives an empty lane, never an error');
 eq(Object.keys(heldFacts(SFx).items[0]).sort(), ['name', 'ns'], 'only the alert name and the message numbers are carried: never a quote');
 eq(profileLine({ profile: { name: 'gaming_adults' }, profile_source: 'context' }), 'Read with the Gaming and adults setting, from the context you picked.', 'the setting that came from the context is named');
 eq(profileLine({ profile: { name: 'kids' }, profile_source: 'chosen' }), 'Read with the Kids setting, as you chose.', 'a chosen setting says so');
@@ -46,4 +46,6 @@ const TXx = { matches: [{ group: 'toxic', held: true, name: 'Name-calling', mess
 eq(toxicNameFor(markR, TXx), 'Name-calling', 'a Toxic name is shown only on the same message and for the same finding (ESC code), never one without a code');
 eq([toxicNameFor({ n: 5, mark: 'R', pattern: [] }, TXx), toxicNameFor(markR, null), toxicNameFor(markR, {}), toxicNameFor(null, TXx)], ['', '', '', ''], 'no counted pattern or no Toxic list gives no name, never an error');
 eq(femFacts({ status: 'read', exchange_results: [{ loud: { peak: 3, by_message: [{ n: 5, stage: 3 }] }, quiet: [] }], marks: [markR] }, TXx).s3Pattern, 'Personal attack: Name-calling', 'the escalating message shows the Pattern Library name and the Toxic name');
+eq(heldFacts({ matches: [], held: [{ n: 6, status: 'urgent_human_review' }, { n: 4, status: 'concerning_pattern' }, { n: 6, status: 'urgent_human_review' }] }).flags, [4, 6], 'the black flags are the messages where the reading moves into High Risk, once each, in order');
+eq(heldFacts({ matches: [], held: [{ n: 6, status: 'needs_clarification' }] }, (st) => st === 'urgent_human_review').flags, [], 'the Sensitivity filter applies to black flags too');
 console.log(bad ? `${bad} of ${count} FAILED` : `fem_panel: ${count} checks passed`); process.exit(bad ? 1 : 0);
