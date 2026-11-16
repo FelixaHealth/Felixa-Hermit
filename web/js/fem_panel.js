@@ -74,7 +74,7 @@ function analyticsBlock(a) {
 // `shown(status)` is the Sensitivity filter of the Safety page. Words about danger are never quoted here; only the alert name and the message numbers.
 export function heldFacts(SF, shown = () => true) {
   if (!SF || !Array.isArray(SF.matches)) return { items: [], setAside: 0 };
-  const items = SF.matches.filter((m) => m && m.held && shown(m.status)).map((m) => ({ name: m.alert_name || m.name || 'A pattern', ns: Array.isArray(m.messages) ? m.messages : [] }));
+  const items = SF.matches.filter((m) => m && m.held && (m.group || 'safety') === 'safety' && shown(m.status)).map((m) => ({ name: m.alert_name || m.name || 'A pattern', ns: Array.isArray(m.messages) ? m.messages : [] }));
   const n = SF.summary && Number.isFinite(SF.summary.set_aside) ? SF.summary.set_aside : (Array.isArray(SF.set_aside) ? SF.set_aside.length : 0);
   return { items, setAside: n };
 }

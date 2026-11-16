@@ -40,4 +40,5 @@ eq(profileLine({ profile: { name: 'gaming_adults' }, profile_source: 'context' }
 eq(profileLine({ profile: { name: 'kids' }, profile_source: 'chosen' }), 'Read with the Kids setting, as you chose.', 'a chosen setting says so');
 eq(profileLine({ profile: { name: 'general' }, profile_source: 'default' }), 'Read with the General setting. No more specific setting fits this context.', 'General by default says why');
 eq([profileLine(null), profileLine({}), profileLine({ profile: {} })], ['', '', ''], 'no profile gives no line, never an error');
+eq(heldFacts({ matches: [{ held: true, group: 'toxic', status: 'observed', name: 'Name-calling', messages: [3] }, { held: true, group: 'safety', status: 'urgent_human_review', name: 'Direct threat', messages: [5] }] }).items, [{ name: 'Direct threat', ns: [5] }], 'a Toxic match is held but is never an item of the High Risk lane');
 console.log(bad ? `${bad} of ${count} FAILED` : `fem_panel: ${count} checks passed`); process.exit(bad ? 1 : 0);
