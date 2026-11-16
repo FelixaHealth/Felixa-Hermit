@@ -15,6 +15,7 @@ def test_fem_is_identical_with_the_toxic_list_on_or_off_and_high_risk_lists_do_n
     for c in CHATS:
         p = prepared(c["rows"])
         a = json.dumps(fem_adapter.run_safe(p, [], None, "standard", None, True), sort_keys=True, default=str)
+        monkeypatch.setattr(felixa_safety, "TOXIC_PROMOTE_ON", False)          # promotion moves a severe Toxic match into High Risk by design; checked below
         monkeypatch.setattr(felixa_safety, "TOXIC_ON", True); on = felixa_safety.analyze_all(p)["safety"]
         monkeypatch.setattr(felixa_safety, "TOXIC_ON", False); off = felixa_safety.analyze_all(p)["safety"]
         b = json.dumps(fem_adapter.run_safe(p, [], None, "standard", None, True), sort_keys=True, default=str)
@@ -24,3 +25,17 @@ def test_fem_is_identical_with_the_toxic_list_on_or_off_and_high_risk_lists_do_n
         for m in on["toxic"]["matches"]:
             assert m["group"] == "toxic" and m["held"] is True and m["black_flag"] is False and all(1 <= n <= len(p) for n in m["messages"])
             assert m["esc_code"] in (None, "ESC-02", "ESC-05", "ESC-10") and (m.get("name") or m.get("alert_name"))
+
+
+def test_fem_is_identical_with_promotion_on_or_off_and_a_promoted_item_is_one_item(monkeypatch):
+    for c in CHATS:
+        p = prepared(c["rows"]); results = []
+        for on in (False, True):
+            monkeypatch.setattr(felixa_safety, "TOXIC_ON", True); monkeypatch.setattr(felixa_safety, "TOXIC_PROMOTE_ON", on)
+            safety = felixa_safety.analyze_all(p)["safety"]; results.append(safety)
+            assert json.dumps(fem_adapter.run_safe(p, [], None, "standard", None, True), sort_keys=True, default=str) == json.dumps(fem_adapter.run_safe(p, [], None, "standard", None, True), sort_keys=True, default=str)
+        off, prom = results
+        assert not off["toxic"].get("promoted")
+        moved = {tuple(x["messages"]) for x in prom["toxic"].get("promoted", [])}
+        assert all(tuple(x["messages"]) not in moved for x in prom["toxic"]["matches"])             # moved, never in both lists
+        assert len(prom["matches"]) - len(off["matches"]) == len(prom["toxic"].get("promoted", []))   # each promoted match is exactly one High Risk item

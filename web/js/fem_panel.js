@@ -35,7 +35,7 @@ const ESC_OF_PL = { P02: 'ESC-02', P05: 'ESC-05', P08: 'ESC-10' };
 export function toxicNameFor(mark, T) {
   if (!mark || !Array.isArray(mark.pattern) || !mark.pattern.length || !T || !Array.isArray(T.matches)) return '';
   const codes = new Set(mark.pattern.map((p) => ESC_OF_PL[p && p.id]).filter(Boolean));
-  const hit = T.matches.filter((m) => m && Array.isArray(m.messages) && m.messages.includes(mark.n) && m.esc_code && codes.has(m.esc_code) && (m.name || m.alert_name));
+  const hit = [...T.matches, ...(Array.isArray(T.promoted) ? T.promoted : [])].filter((m) => m && Array.isArray(m.messages) && m.messages.includes(mark.n) && m.esc_code && codes.has(m.esc_code) && (m.name || m.alert_name));
   return [...new Set(hit.map((m) => m.name || m.alert_name))].slice(0, 2).join(', ');
 }
 
