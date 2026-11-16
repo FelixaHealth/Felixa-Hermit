@@ -70,9 +70,30 @@ function analyticsBlock(a) {
     a.repeats && a.repeats.length ? h('p', { class: 'hm-sub' }, `${a.repeats.length} message${a.repeats.length === 1 ? '' : 's'} repeated word for word by the same person.`) : null);
 }
 
+// What the High Risk (safety) reading held for a person, for the same chat. A separate lane: it is read from the result as it is, never changes a stage or a mark, and is never an alert.
+// `shown(status)` is the Sensitivity filter of the Safety page. Words about danger are never quoted here; only the alert name and the message numbers.
+export function heldFacts(SF, shown = () => true) {
+  if (!SF || !Array.isArray(SF.matches)) return { items: [], setAside: 0 };
+  const items = SF.matches.filter((m) => m && m.held && shown(m.status)).map((m) => ({ name: m.alert_name || m.name || 'A pattern', ns: Array.isArray(m.messages) ? m.messages : [] }));
+  const n = SF.summary && Number.isFinite(SF.summary.set_aside) ? SF.summary.set_aside : (Array.isArray(SF.set_aside) ? SF.set_aside.length : 0);
+  return { items, setAside: n };
+}
+
+function heldBlock(H) {
+  if (!H.items.length && !H.setAside) return null;
+  const where = (ns) => (ns.length > 1 ? `messages ${ns.join(', ')}` : ns.length ? `message ${ns[0]}` : 'no message number');
+  const more = H.items.length - 8;
+  return h('div', { class: 'fem-held', role: 'status' }, h('h3', null, 'Held for a person'),
+    H.items.length ? h('p', { class: 'hm-sub' }, 'The safety reading found wording a person should look at. None of it is an alert, and none of it changes a stage.') : null,
+    H.items.length ? h('ul', null, H.items.slice(0, 8).map((x) => h('li', null, `${x.name}: ${where(x.ns)}`))) : null,
+    more > 0 ? h('p', { class: 'hm-sub' }, `${more} more on the Safety page.`) : null,
+    H.setAside ? h('p', { class: 'hm-sub' }, `${H.setAside} message${H.setAside === 1 ? ' was' : 's were'} set aside because of words about danger. FEM did not read ${H.setAside === 1 ? 'it' : 'them'}, so its stage may miss ${H.setAside === 1 ? 'it' : 'them'}.`) : null,
+    h('p', { class: 'hm-sub' }, 'A match is about messages, never about a person.'));
+}
+
 const readerNow = () => (choice.model === undefined ? defaultReader(S.options) : choice.model);
 
-export function femPanel(R, repaint) {
+export function femPanel(R, repaint, shown) {
   const intro = h('p', { class: 'hm-sub' }, 'FEM runs beside the Core. It reads times and reply links as well as words. A chat without them is still read, from words and message order only, and it says so. It has not been checked against human labels, so no claim is made that it is right.');
   const wrap = (...kids) => [h('section', { class: 'esc-card fem-card', 'aria-labelledby': 'fem-h' }, h('h2', { id: 'fem-h' }, 'FEM beside the Core'), intro, ...kids)];
   const st = states.get(R);
@@ -88,10 +109,10 @@ export function femPanel(R, repaint) {
     return wrap(ms.length ? h('div', { class: 'fem-pick' }, h('label', { class: 'hm-sub' }, 'Read with'), pick) : null, how, btn, st === 'failed' ? h('p', { class: 'field-error', role: 'alert' }, 'FEM could not read this chat now. Nothing is shown as calm. You can try again.') : null,
       !S.jobId ? h('p', { class: 'hm-sub' }, 'The chat is no longer on the server, so FEM cannot read it. Run the analysis again.') : null);
   }
-  const F = femFacts(R.fem), C = coreFacts(R.escalation);
+  const F = femFacts(R.fem), C = coreFacts(R.escalation), HB = heldBlock(heldFacts(R.safety, shown));
   const A = analyticsBlock(R.fem.analytics);
   if (!F.read) return wrap(h('div', { class: 'esc-note', role: 'status' }, h('p', null, h('b', null, F.failed ? 'FEM could not read this chat.' : 'FEM did not read this chat.')), h('p', null, F.reason),
-    h('p', null, `The Core read it on words alone and says S${C.stage}. FEM gives no stage and no risk here, and this is not "calm".`)), A);
+    h('p', null, `The Core read it on words alone and says S${C.stage}. FEM gives no stage and no risk here, and this is not "calm".`)), HB, A);
   const diffs = differences(C, F); const rd = R.fem.reader ? h('p', { class: 'hm-sub' }, `Read with the AI reader ${R.fem.reader.model}: ${R.fem.reader.messages_read} of ${R.fem.reader.messages_total} messages` + (R.fem.reader.failed_windows ? `. ${R.fem.reader.failed_windows} of ${R.fem.reader.windows} parts did not work; those messages were read by word rules only.` : '.')) : h('p', { class: 'hm-sub' }, 'Read with word rules only (no AI).');
   return wrap(h('table', { class: 'fem-table', 'aria-label': 'The Core and FEM side by side' }, h('thead', null, h('tr', null, h('th', null, ''), h('th', null, 'Core'), h('th', null, 'FEM'))),
     h('tbody', null,
@@ -102,6 +123,7 @@ export function femPanel(R, repaint) {
       row('Quiet track', 'not given', F.orderOnly ? 'Off: no times' : F.quiet ? `Q${F.quiet}: ${QUIET[F.quiet]}${F.quietMark != null ? ` (from message ${F.quietMark})` : ''}` : 'Q0: Nothing'))),
     rd, R.fem.reader_failed ? h('p', { class: 'esc-note', role: 'status' }, 'The AI reader did not work for this chat, so it was read with word rules only. Word rules find much less: treat the stage as weaker.') : null, F.orderOnly ? h('p', { class: 'esc-note', role: 'status' }, R.fem.read_basis || 'Read from words and message order only.') : null,
     F.closeCall ? h('p', { class: 'esc-note', role: 'status' }, 'This is a close call. The stage sits on the border between S2 and S3 and rests on the least evidence that moves it over. A different reader could draw the line one stage away.') : null,
+    HB,
     h('div', { class: 'fem-diff', role: 'status' }, diffs.length ? diffs.map((d) => h('p', null, d)) : h('p', null, 'The Core and FEM agree on the stage and the escalating message here.')),
     h('p', { class: 'hm-sub' }, 'Neither is shown to be right: there are no human labels for this chat. The quiet track describes a pattern and cannot tell busy from ignoring.'),
     h('div', { class: 'fem-agree' }, h('h3', null, 'How FEM agreed with AI labellers'), h('p', { class: 'hm-sub' }, `On ${AGREEMENT.chats} made-up chats nobody had seen. This is only how closely it matched AI labels, not a measure of being right. It has not been checked against human labels.`), h('ul', null, agreementLines().map((l) => h('li', null, l)))), A);

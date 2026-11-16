@@ -1,5 +1,5 @@
 // The FEM tab's numbers (pure functions, no browser): what the Core says, what FEM says, and how they differ. Run: node web/tests/fem_panel.mjs
-import { coreFacts, femFacts, differences, localModels, defaultReader, agreementLines, AGREEMENT } from '../js/fem_panel.js';
+import { coreFacts, femFacts, differences, localModels, defaultReader, agreementLines, AGREEMENT, heldFacts } from '../js/fem_panel.js';
 let bad = 0, count = 0;
 const eq = (a, b, m) => { count++; if (JSON.stringify(a) !== JSON.stringify(b)) { bad++; console.log('FAIL', m, JSON.stringify(a), JSON.stringify(b)); } };
 const core = { episodes: [{ stage: 'S3', stage_timeline: [{ n: 2, stage: 'S1' }, { n: 4, stage: 'S2' }, { n: 7, stage: 'S3' }] }, { stage: 'S1', stage_timeline: [{ n: 9, stage: 'S1' }] }] };
@@ -31,4 +31,9 @@ const fem3 = { status: 'read', exchange_results: [{ loud: { peak: 3, by_message:
 eq([femFacts(fem3).warningPattern, femFacts(fem3).s3Pattern], ['Provocation', 'Personal attack'], 'the pattern names of the early warning and the escalating message reach the panel');
 eq([femFacts(fem2).warningPattern, femFacts(fem2).s3Pattern], ['', ''], 'a mark without a pattern gives no name');
 eq(femFacts({ ...fem3, marks: [{ n: 2, mark: 'W', track: 'loud', pattern: 'x' }] }).warningPattern, '', 'a malformed pattern is ignored, never an error');
+const SFx = { matches: [{ held: true, status: 'urgent_human_review', alert_name: 'Direct threat', messages: [4, 6] }, { held: true, status: 'needs_clarification', name: 'Pressure after refusal', messages: [9] }, { held: false, status: 'observed', name: 'Not held', messages: [2] }], summary: { set_aside: 2 } };
+eq(heldFacts(SFx), { items: [{ name: 'Direct threat', ns: [4, 6] }, { name: 'Pressure after refusal', ns: [9] }], setAside: 2 }, 'held matches and set-aside messages come from the safety result, with the alert name when there is one');
+eq(heldFacts(SFx, (st) => st === 'urgent_human_review').items.map((x) => x.name), ['Direct threat'], 'the Sensitivity filter is respected');
+eq([heldFacts(null), heldFacts({}), heldFacts({ matches: 'x' })], [{ items: [], setAside: 0 }, { items: [], setAside: 0 }, { items: [], setAside: 0 }], 'a missing or malformed safety result gives an empty lane, never an error');
+eq(Object.keys(heldFacts(SFx).items[0]).sort(), ['name', 'ns'], 'only the alert name and the message numbers are carried: never a quote');
 console.log(bad ? `${bad} of ${count} FAILED` : `fem_panel: ${count} checks passed`); process.exit(bad ? 1 : 0);

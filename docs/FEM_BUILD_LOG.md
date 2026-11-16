@@ -389,3 +389,8 @@ The owner decided: "Make it default. Never allow not to read. Always read." This
 - Stage 2 or higher, attack chats / other chats: Core 83.6% / 16.5%, FEM 70.7% / 8.6%. Stage 3 or higher: Core 21% / 3.1%, FEM 8.8% / 1.0%. Stage 1 or higher: Core 94.5% / 30.1%, FEM 93.1% / 27.5%. Word rules alone: Core 47.9% / 4.1%, FEM 41% / 2.9%.
 - Reading: FEM flags fewer chats (fewer false flags and fewer catches). Matching the false-flag rate, the two catch about the same share, so this question does not show FEM to be better. It does not test FEM's early warning, S3 rule or quiet track.
 - Limit: the Core ran without the app's engine flags, which the real app adds. Script: `evals/fem_public/score_core.py`.
+
+## High Risk lane in the FEM tab, 2026-11-15
+- `web/js/fem_panel.js`: `heldFacts(R.safety, shown)` and a "Held for a person" block (alert name and message numbers; the Sensitivity filter is passed in by `escalation.js`: `statusShown(status, levelNow())`). Shown also when FEM did not read the chat. A notice says how many messages were set aside because of words about danger and that FEM did not read them. Server and FEM code unchanged, so every stage is unchanged.
+- Tests: `web/tests/fem_panel.mjs` (27), `web/tests/language.mjs` passes (two sentences reworded earlier so the page text has no "accuracy"). `web/tests/escalation_ui.mjs` expected five subtabs; the FEM tab (added earlier) made six, so three checks had been failing since then; updated to six, 71 checks pass.
+- Not done: a look at the lane in a live browser (the mock has no FEM result to show it).
