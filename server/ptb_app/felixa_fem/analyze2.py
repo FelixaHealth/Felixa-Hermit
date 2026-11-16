@@ -3,7 +3,7 @@ No outlook yet (it needs labels first). No model is called. Same input, same out
 from __future__ import annotations
 from typing import Any, Sequence
 
-from . import loud, quiet
+from . import loud, quiet, reference
 from .analyze import analyze_phase1
 from .model import Message
 from .profiles import get as get_profile
@@ -44,6 +44,7 @@ def analyze(messages: Sequence[Any], candidates: Sequence[Any], profile: Any = N
         qu = {"people": [], "marks": []} if res.get("mode") == "order_only" else quiet.run_exchange(ex["ns"], sig, msgpos, prof)          # without times the quiet track is off: it cannot tell a missing answer from a missing clock
         marks = lo["marks"] + qu["marks"] + [{"n": e["n"], "mark": "B", "track": "high_risk", "why": "Held for a person (safety flag on the candidate). Never changes a stage."} for e in evs if e["safety"]]
         marks.sort(key=lambda m: (speechpos.get(m["n"], 0), "YWRQGB".index(m["mark"])))
+        reference.annotate(marks, evs)          # a name and family on the mark; no stage, mark or rule changes
         out.append({"exchange_id": ex["exchange_id"], "ns": ex["ns"], "loud": {"stage": lo["stage"], "stage_name": STAGES[lo["stage"]], "peak": lo["peak"], "peak_name": STAGES[lo["peak"]], "by_message": lo["stage_by_message"],
                     "signs_by_message": {str(k): v for k, v in lo["signs_by_message"].items()}, "cool_downs": lo["cool_downs"], "excluded_by_profile": lo["excluded"], "close_call": close_call(lo["peak"], evs)},
                     "quiet": [{**p, "stage_name": QUIET_STAGES[p["stage"]]} for p in qu["people"]], "marks": marks})

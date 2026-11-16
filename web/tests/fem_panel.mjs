@@ -8,7 +8,7 @@ eq(coreFacts(null), { stage: 0, s2: null, s3: null }, 'no core');
 eq(coreFacts({ episodes: [] }), { stage: 0, s2: null, s3: null }, 'empty core');
 const fem = { status: 'read', exchange_results: [{ loud: { peak: 3, by_message: [{ n: 1, stage: 0 }, { n: 3, stage: 2 }, { n: 5, stage: 3 }] }, quiet: [{ person: 'P', stage: 2 }, { person: 'A', stage: 0 }] }],
   marks: [{ n: 4, mark: 'W', track: 'loud' }, { n: 9, mark: 'W', track: 'quiet' }, { n: 8, mark: 'Q', track: 'quiet' }] };
-eq(femFacts(fem), { read: true, stage: 3, s2: 3, s3: 5, warning: 4, quiet: 2, quietMark: 8, orderOnly: false, closeCall: false }, 'fem facts (the quiet W is not the loud warning)');
+eq(femFacts(fem), { read: true, warningPattern: '', s3Pattern: '', stage: 3, s2: 3, s3: 5, warning: 4, quiet: 2, quietMark: 8, orderOnly: false, closeCall: false }, 'fem facts (the quiet W is not the loud warning)');
 eq(femFacts({ status: 'not_read', reason: 'Not read: too little behaviour data.' }), { read: false, failed: false, reason: 'Not read: too little behaviour data.' }, 'not read keeps its reason');
 eq(femFacts({ status: 'failed' }).failed, true, 'failed is not read, never calm');
 eq(femFacts(null), null, 'no fem yet');
@@ -27,4 +27,8 @@ eq([femFacts(fem).orderOnly, femFacts(fem).closeCall], [false, false], 'a full r
 eq(agreementLines().length, 3, 'three agreement lines');
 eq(agreementLines().every((l) => !/accura/i.test(l) || /not accuracy/i.test(l)), true, 'the agreement lines never claim accuracy');
 eq(agreementLines({ ...AGREEMENT, loudWithinOne: 90 })[0].includes('90%'), true, 'the lines come from the numbers');
+const fem3 = { status: 'read', exchange_results: [{ loud: { peak: 3, by_message: [{ n: 5, stage: 3 }] }, quiet: [] }], marks: [{ n: 2, mark: 'W', track: 'loud', pattern: [{ id: 'P03', name: 'Provocation', family: 'pre-toxic' }] }, { n: 5, mark: 'R', track: 'loud', pattern: [{ id: 'P02', name: 'Personal attack', family: 'toxic' }] }] };
+eq([femFacts(fem3).warningPattern, femFacts(fem3).s3Pattern], ['Provocation', 'Personal attack'], 'the pattern names of the early warning and the escalating message reach the panel');
+eq([femFacts(fem2).warningPattern, femFacts(fem2).s3Pattern], ['', ''], 'a mark without a pattern gives no name');
+eq(femFacts({ ...fem3, marks: [{ n: 2, mark: 'W', track: 'loud', pattern: 'x' }] }).warningPattern, '', 'a malformed pattern is ignored, never an error');
 console.log(bad ? `${bad} of ${count} FAILED` : `fem_panel: ${count} checks passed`); process.exit(bad ? 1 : 0);

@@ -39,12 +39,15 @@ export function femFacts(F) {
   const first = (lv) => { const hit = by.filter((s) => s.stage >= lv).map((s) => s.n); return hit.length ? Math.min(...hit) : null; };
   const marks = Array.isArray(F.marks) ? F.marks : [];
   const mk = (m, track) => { const hit = marks.filter((x) => x.mark === m && x.track === track).map((x) => x.n); return hit.length ? Math.min(...hit) : null; };
+  // The name the pattern library gives the first message of a mark (a label only; it changes no stage and no mark). '' when the mark has none.
+  const pat = (m) => { const hit = marks.filter((x) => x.mark === m && x.track === 'loud').sort((a, b) => a.n - b.n)[0]; const p = hit && Array.isArray(hit.pattern) ? hit.pattern[0] : null; return p && p.name ? p.name : ''; };
   const quiet = ex.flatMap((x) => (Array.isArray(x.quiet) ? x.quiet : []));
-  return { read: true, stage: ex.reduce((m, x) => Math.max(m, (x.loud && x.loud.peak) || 0), 0), s2: first(2), s3: first(3), warning: mk('W', 'loud'), quiet: quiet.reduce((m, p) => Math.max(m, p.stage || 0), 0), quietMark: mk('Q', 'quiet'),
+  return { read: true, warningPattern: pat('W'), s3Pattern: pat('R'), stage: ex.reduce((m, x) => Math.max(m, (x.loud && x.loud.peak) || 0), 0), s2: first(2), s3: first(3), warning: mk('W', 'loud'), quiet: quiet.reduce((m, p) => Math.max(m, p.stage || 0), 0), quietMark: mk('Q', 'quiet'),
     orderOnly: F.mode === 'order_only', closeCall: ex.some((x) => x.loud && x.loud.close_call && x.loud.close_call.is) };
 }
 
 const at = (n) => (n == null ? 'none' : `message ${n}`);
+const withName = (n, name) => (n != null && name ? `${at(n)} (${name})` : at(n));
 
 export function differences(core, fem) {
   if (!fem || !fem.read) return [];
@@ -94,8 +97,8 @@ export function femPanel(R, repaint) {
     h('tbody', null,
       row('Highest stage', `S${C.stage}: ${NAMES[C.stage]}`, `S${F.stage}: ${NAMES[F.stage]}`),
       row('First hostile incident (S2)', at(C.s2), at(F.s2)),
-      row('First escalating message (S3)', at(C.s3), at(F.s3)),
-      row('Early warning', 'not given', at(F.warning)),
+      row('First escalating message (S3)', at(C.s3), withName(F.s3, F.s3Pattern)),
+      row('Early warning', 'not given', withName(F.warning, F.warningPattern)),
       row('Quiet track', 'not given', F.orderOnly ? 'Off: no times' : F.quiet ? `Q${F.quiet}: ${QUIET[F.quiet]}${F.quietMark != null ? ` (from message ${F.quietMark})` : ''}` : 'Q0: Nothing'))),
     rd, R.fem.reader_failed ? h('p', { class: 'esc-note', role: 'status' }, 'The AI reader did not work for this chat, so it was read with word rules only. Word rules find much less: treat the stage as weaker.') : null, F.orderOnly ? h('p', { class: 'esc-note', role: 'status' }, R.fem.read_basis || 'Read from words and message order only.') : null,
     F.closeCall ? h('p', { class: 'esc-note', role: 'status' }, 'This is a close call. The stage sits on the border between S2 and S3 and rests on the least evidence that moves it over. A different reader could draw the line one stage away.') : null,
