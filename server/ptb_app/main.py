@@ -178,7 +178,7 @@ class FemStagesIn(Strict):
 
 class FemIn(Strict):
     reader_model: Optional[str] = Field(None, max_length=120, pattern=r"^[A-Za-z0-9._:/\-]+$")          # an Ollama model of this computer that reads the chat first (the AI reader); left out = word rules only. The same chat, time frame, volume and context as the run
-    apply: bool = False          # step H: put FEM's stages into the Core's answer (the "escalation" part of the reply), so the pages show FEM's reading; default off, the Core's answer is returned as it is
+    apply: Optional[bool] = None          # step H: put FEM's stages into the Core's answer (the "escalation" part of the reply), so the pages show FEM's reading; default off, the Core's answer is returned as it is
     profile: Optional[Literal["general", "gaming_adults", "kids"]] = None          # the setting FEM reads with; left out = the context decides (Gaming and adults for the gaming area of an Online community, General otherwise; Kids only when chosen)
     order_fallback: bool = True          # a chat with too few times and reply links is read from words and message order only (loud track; quiet track off) and says so. FEM always reads; False restores the strict gate
 
@@ -734,7 +734,7 @@ def create_app() -> FastAPI:
         except Exception as e:
             log.error("reading tracks failed: %s", type(e).__name__)
             return err(500, "internal", "Something went wrong while reading your chat. Nothing was saved.")
-        return {k: res.get(k) for k in ("tracks", "escalation", "talk_flow", "times", "tracks_note", "tracks_read") if res.get(k) is not None}
+        return {k: res.get(k) for k in ("tracks", "escalation", "escalation_core", "fem", "talk_flow", "times", "tracks_note", "tracks_read") if res.get(k) is not None}
 
     @app.post("/api/jobs/{job_id}/fem")
     async def job_fem(job_id: str, body: FemIn):
@@ -764,8 +764,9 @@ def create_app() -> FastAPI:
             log.error("reading FEM failed: %s", type(e).__name__)
             return err(500, "internal", "Something went wrong while reading your chat. Nothing was saved.")
         if res.get("escalation") and isinstance(res.get("fem"), dict): _fem_last[job_id] = {"escalation": res["escalation"], "fem": res["fem"]}
-        if body.apply and res.get("escalation") and isinstance(res.get("fem"), dict): res["escalation"] = fem_as_core.overlay(res["escalation"], res["fem"]) or res["escalation"]
-        return {k: res.get(k) for k in ("escalation", "fem", "times") if res.get(k) is not None}
+        core_answer = res.get("escalation"); do_apply = body.apply if body.apply is not None else config.escalation_engine() == "fem"          # default: the app's engine setting (FEM's stages)
+        if do_apply and core_answer and isinstance(res.get("fem"), dict): res["escalation"] = fem_as_core.overlay(core_answer, res["fem"]) or core_answer; res["escalation_core"] = core_answer
+        return {k: res.get(k) for k in ("escalation", "escalation_core", "fem", "times") if res.get(k) is not None}
 
     @app.post("/api/jobs/{job_id}/fem/stages")
     async def job_fem_stages(job_id: str, body: FemStagesIn):

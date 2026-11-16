@@ -120,8 +120,9 @@ export function profileLine(F) {
 }
 
 // Which engine's stages the other pages of the app show now (step H). Off by default: the Core's. The Predictions pages always keep the Core's answer until the outlook exists.
+export const stagesApplied = (R) => !!R && (R.femApplied !== undefined ? !!R.femApplied : !!(R.escalation && R.escalation.stage_source && R.escalation.stage_source.engine === 'felixa_fem'));
 export function stagesLine(R) {
-  return R && R.femApplied ? "The Escalation, Conflict and related pages now show FEM's stages. The Predictions pages still use the Core." : "The other pages show the Core's stages.";
+  return stagesApplied(R) ? "The Escalation, Conflict and related pages now show FEM's stages. The Predictions pages still use the Core." : "The other pages show the Core's stages.";
 }
 
 const readerNow = () => (choice.model === undefined ? defaultReader(S.options) : choice.model);
@@ -133,7 +134,7 @@ export function femPanel(R, repaint, shown) {
   if (!R.fem) {
     const btn = h('button', { class: 'btn btn-primary', type: 'button', disabled: st === 'loading' || !S.jobId, on: { click: () => {
       states.set(R, 'loading'); repaint();
-      api.jobFem(S.jobId, readerNow() || null, choice.profile || null).then((got) => { if (S.result !== R) return; if (got.fem) R.fem = got.fem; if (got.escalation && !R.escalation) R.escalation = got.escalation; if (got.times && !R.times) R.times = got.times; states.delete(R); repaint(); })
+      api.jobFem(S.jobId, readerNow() || null, choice.profile || null).then((got) => { if (S.result !== R) return; if (got.fem) R.fem = got.fem; if (got.escalation && got.escalation.stage_source && got.escalation.stage_source.engine === 'felixa_fem') { R.escalation_core = got.escalation_core || R.escalation_core || R.escalation; R.escalation = got.escalation; R.femApplied = true; } else if (got.escalation && !R.escalation) R.escalation = got.escalation; if (got.times && !R.times) R.times = got.times; states.delete(R); repaint(); })
         .catch(() => { if (S.result !== R) return; states.set(R, 'failed'); repaint(); });
     } } }, st === 'loading' ? 'Reading with FEM...' : 'Read this chat with FEM');
     const ms = localModels(S.options), pick = h('select', { class: 'input fem-reader', 'aria-label': 'How FEM reads the chat', on: { change: (e) => { choice.model = e.target.value; repaint(); } } },
@@ -144,14 +145,18 @@ export function femPanel(R, repaint, shown) {
     return wrap(ms.length ? h('div', { class: 'fem-pick' }, h('label', { class: 'hm-sub' }, 'Read with'), pick) : null, h('div', { class: 'fem-pick' }, h('label', { class: 'hm-sub' }, 'Setting'), setPick), h('p', { class: 'hm-sub' }, 'A setting moves how much counts as a warning sign. It never changes what a sign means, and it never changes the High Risk lane.'), how, btn, st === 'failed' ? h('p', { class: 'field-error', role: 'alert' }, 'FEM could not read this chat now. Nothing is shown as calm. You can try again.') : null,
       !S.jobId ? h('p', { class: 'hm-sub' }, 'The chat is no longer on the server, so FEM cannot read it. Run the analysis again.') : null);
   }
-  const F = femFacts(R.fem, R.safety && R.safety.toxic), C = coreFacts(R.escalationCore || R.escalation), HB = heldBlock(heldFacts(R.safety, shown));
+  const F = femFacts(R.fem, R.safety && R.safety.toxic), C = coreFacts(R.escalation_core || R.escalationCore || R.escalation), HB = heldBlock(heldFacts(R.safety, shown));
   const A = analyticsBlock(R.fem.analytics);
   if (!F.read) return wrap(h('div', { class: 'esc-note', role: 'status' }, h('p', null, h('b', null, F.failed ? 'FEM could not read this chat.' : 'FEM did not read this chat.')), h('p', null, F.reason),
     h('p', null, `The Core read it on words alone and says S${C.stage}. FEM gives no stage and no risk here, and this is not "calm".`)), HB, A);
   const diffs = differences(C, F); const rd = R.fem.reader ? h('p', { class: 'hm-sub' }, `Read with the AI reader ${R.fem.reader.model}: ${R.fem.reader.messages_read} of ${R.fem.reader.messages_total} messages` + (R.fem.reader.failed_windows ? `. ${R.fem.reader.failed_windows} of ${R.fem.reader.windows} parts did not work; those messages were read by word rules only.` : '.')) : h('p', { class: 'hm-sub' }, 'Read with word rules only (no AI).');
-  const apply = h('div', { class: 'fem-apply' }, h('label', { class: 'hm-sub' }, h('input', { type: 'checkbox', checked: !!R.femApplied, disabled: !S.jobId, on: { change: (e) => {
+  const apply = h('div', { class: 'fem-apply' }, h('label', { class: 'hm-sub' }, h('input', { type: 'checkbox', checked: stagesApplied(R), disabled: !R.escalation_core && !S.jobId, on: { change: (e) => {
     const on = e.target.checked;
-    api.jobFemStages(S.jobId, on).then((got) => { if (S.result !== R || !got.escalation) return; if (!R.escalationCore) R.escalationCore = R.escalation; R.escalation = got.escalation; R.femApplied = on; repaint(); }).catch(() => { e.target.checked = !on; });
+    if (R.escalation_core) {          // both answers are in the result: switch without asking the server
+      if (!R.escalation_fem && stagesApplied(R)) R.escalation_fem = R.escalation;
+      R.escalation = on ? (R.escalation_fem || R.escalation) : R.escalation_core; R.femApplied = on; repaint(); return;
+    }
+    api.jobFemStages(S.jobId, on).then((got) => { if (S.result !== R || !got.escalation) return; if (!R.escalation_core) R.escalation_core = R.escalation; R.escalation = got.escalation; R.femApplied = on; repaint(); }).catch(() => { e.target.checked = !on; });
   } } }), " Show FEM's stages on the other pages"), h('p', { class: 'hm-sub' }, stagesLine(R)));
   return wrap(apply, h('table', { class: 'fem-table', 'aria-label': 'The Core and FEM side by side' }, h('thead', null, h('tr', null, h('th', null, ''), h('th', null, 'Core'), h('th', null, 'FEM'))),
     h('tbody', null,

@@ -2,7 +2,7 @@
   - each Core episode (an exchange) is matched to the FEM exchange that shares most of its messages (at least half of the episode's messages are in it); an episode with no such match keeps the Core's own values
   - `stage` (the highest FEM stage among the episode's own messages), `stage_name` (the Core's names), `stage_timeline` (the stage after each message the Core already lists) and `escalation_start` (FEM's Y mark, the first sign of an exchange that later reaches S2 or higher) come from FEM
   - `escalation_starts` and `summary.highest_stage` follow
-Everything else stays the Core's (events, findings, the toxic build-up, green flags, resolution, roles, safety queue): this first version does not re-map them, and says so in `stage_source`.
+The stage of each toxic step (`toxic.incidents`), of each repair (`green_flags`, `deescalation.levels` and its peak) is FEM's too. Which messages are events, findings, green flags, whether an exchange is resolved, roles and the safety queue stay the Core's, and `stage_source` says so.
 FEM not read, or failed: the Core's answer is returned unchanged. It is a switch: nothing changes unless the run asks for it (`fem_apply`). Pure function; no model is called; nothing is stored."""
 from __future__ import annotations
 import copy
@@ -10,7 +10,7 @@ from typing import Any, Mapping
 
 from .felixa_core.definitions import STAGES
 
-LIMIT = "Stages, the stage after each message and where each exchange started come from FEM. Events, findings, the toxic build-up, green flags and resolution are still the Core's."
+LIMIT = "Stages, the stage after each message, where each exchange started, the stage of each toxic step and of each repair come from FEM. Which messages are events, findings, green flags and whether an exchange is resolved are still the Core's."
 
 
 def _overlap(a, b) -> float:
@@ -42,6 +42,25 @@ def overlay(core: Mapping[str, Any] | None, fem: Mapping[str, Any] | None) -> di
         if ep.get("escalation_start"): starts.append({**ep["escalation_start"], "episode_id": ep.get("episode_id"), "stage": ep["stage"]})
         used += 1
     if used:
+        stage_at = {int(x["n"]): int(x["stage"]) for e in exs for x in e["loud"].get("by_message", [])}          # FEM's stage after each message of the chat
+        order = sorted(stage_at)
+        def before(n):          # the stage after the message before n (S0 when there is none)
+            prev = [m for m in order if m < n]; return stage_at[prev[-1]] if prev else 0
+        for inc in (out.get("toxic") or {}).get("incidents") or []:          # the toxic build-up: the stage after the toxic message and after each earlier step
+            if inc.get("n") in stage_at: inc["stage"] = f"S{stage_at[inc['n']]}"
+            for st in inc.get("steps") or []:
+                if st.get("n") in stage_at: st["stage"] = f"S{stage_at[st['n']]}"
+        for g in out.get("green_flags") or []:          # the stage before and after a repair message
+            if g.get("n") in stage_at: g["level_before"] = before(g["n"]); g["level_after"] = stage_at[g["n"]]
+        for ep in out.get("episodes") or []:
+            d = ep.get("deescalation")
+            if not isinstance(d, dict): continue
+            for lv in d.get("levels") or []:
+                if lv.get("n") in stage_at: lv["level"] = stage_at[lv["n"]]
+            lvls = [lv for lv in d.get("levels") or [] if isinstance(lv.get("level"), int)]
+            if lvls: top = max(lvls, key=lambda lv: (lv["level"], -lv["n"])); d["peak_level"] = top["level"]; d["peak_n"] = top["n"]
+            for g in d.get("green_flags") or []:
+                if g.get("n") in stage_at: g["level_before"] = before(g["n"]); g["level_after"] = stage_at[g["n"]]
         out["escalation_starts"] = starts
         top = max((int(str(e.get("stage", "S0"))[1:]) for e in out.get("episodes") or []), default=0)
         if isinstance(out.get("summary"), dict): out["summary"]["highest_stage"] = f"S{top}"

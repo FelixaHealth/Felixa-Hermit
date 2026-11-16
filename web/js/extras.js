@@ -12,6 +12,8 @@ export function merge(R, got) {
   const have = new Set((Array.isArray(R.tracks) ? R.tracks : []).map((t) => t.key));
   R.tracks = [...(Array.isArray(R.tracks) ? R.tracks : []), ...(Array.isArray(got.tracks) ? got.tracks : []).filter((t) => t && !have.has(t.key))].sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
   if (got.escalation && !R.escalation) R.escalation = got.escalation;
+  if (got.escalation_core && !R.escalation_core) R.escalation_core = got.escalation_core;          // step H: when the app shows FEM's stages, the Core's own answer comes beside it
+  if (got.fem && !R.fem) R.fem = got.fem;
   if (got.talk_flow && !R.talk_flow) R.talk_flow = got.talk_flow;
   if (got.times && !R.times) R.times = got.times;
   if (got.tracks_note && !R.tracks_note) R.tracks_note = got.tracks_note;

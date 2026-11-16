@@ -76,6 +76,11 @@ def ollama_url() -> str:
     return (os.getenv("OLLAMA_URL") or OLLAMA_DEFAULT).strip().rstrip("/")
 
 
+def escalation_engine() -> str:
+    """Which engine's stages the app shows (step H): "core" (the default) or "fem" (FEM's stages in the Core's shape; the Core's own answer is kept beside it). Owner decision 2026-11-15: the Core stays the default and is never removed; FEM becomes the default only after tests show it does a better job (docs/FEM_VS_CORE_TEST_PLAN.md). PTB_ESCALATION_ENGINE=fem turns FEM on."""
+    return "fem" if (os.getenv("PTB_ESCALATION_ENGINE") or "core").strip().lower() == "fem" else "core"
+
+
 def env_key() -> str:
     return (os.getenv("ANTHROPIC_API_KEY") or "").strip()
 

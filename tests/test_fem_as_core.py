@@ -24,7 +24,11 @@ def test_the_stages_come_from_fem_and_the_core_fields_all_stay():
     peak = max(x["loud"]["peak"] for x in fem["exchange_results"])
     assert out["summary"]["highest_stage"] == f"S{peak}" and out["stage_source"]["engine"] == "felixa_fem" and out["stage_source"]["episodes_from_fem"] == len(out["episodes"])
     assert all(e["stage_name"] for e in out["episodes"]) and all(t["stage"].startswith("S") for e in out["episodes"] for t in e["stage_timeline"])
-    for k in ("events", "findings", "toxic", "green_flags", "safety_queue", "claim_limits"): assert out[k] == core[k]                  # not re-mapped in this version
+    for k in ("events", "findings", "safety_queue", "claim_limits"): assert out[k] == core[k]                                            # not changed
+    stage_at = {x["n"]: x["stage"] for e in fem["exchange_results"] for x in e["loud"]["by_message"]}
+    for inc in out["toxic"]["incidents"]: assert inc["stage"] == f"S{stage_at[inc['n']]}" and all(st["stage"] == f"S{stage_at[st['n']]}" for st in inc["steps"])
+    assert [(g["n"], g["tag"]) for g in out["green_flags"]] == [(g["n"], g["tag"]) for g in core["green_flags"]] and all(g["level_after"] == stage_at[g["n"]] for g in out["green_flags"])          # the same repair messages, FEM's stage
+    for e in out["episodes"]: assert e["deescalation"]["peak_level"] == max(lv["level"] for lv in e["deescalation"]["levels"]) and e["resolution"] == next(c["resolution"] for c in core["episodes"] if c["episode_id"] == e["episode_id"])
     assert [e["n"] for e in out["escalation_starts"]] == [e["escalation_start"]["n"] for e in out["episodes"] if e["escalation_start"]]
 
 
@@ -57,3 +61,13 @@ def test_the_stages_switch_uses_the_last_reading_and_does_not_read_again(client,
     on = client.post(f"/api/jobs/{jid}/fem/stages", json={"apply": True}).json()["escalation"]; off = client.post(f"/api/jobs/{jid}/fem/stages", json={"apply": False}).json()["escalation"]
     assert on["stage_source"]["engine"] in ("felixa_fem", "core") and "stage_source" not in off and off == plain["escalation"]
     assert client.post(f"/api/jobs/{jid}/fem/stages", json={"apply": "x"}).status_code == 422 and client.post("/api/jobs/nope/fem/stages", json={"apply": True}).status_code == 404
+
+
+def test_the_app_shows_fems_stages_by_default_and_keeps_the_cores_answer_beside_it(client, monkeypatch):
+    jid = finished(client)
+    monkeypatch.setenv("PTB_ESCALATION_ENGINE", "core"); core = client.post(f"/api/jobs/{jid}/tracks", json={"tracks": ["escalation"]}).json()
+    assert "stage_source" not in core["escalation"] and "escalation_core" not in core
+    monkeypatch.setenv("PTB_ESCALATION_ENGINE", "fem"); fem = client.post(f"/api/jobs/{jid}/tracks", json={"tracks": ["escalation"]}).json()
+    assert fem["escalation"]["stage_source"]["engine"] in ("felixa_fem", "core") and fem["fem"]["engine"] == "felixa_fem"
+    if fem["escalation"]["stage_source"]["engine"] == "felixa_fem": assert fem["escalation_core"] == core["escalation"]          # the Core's own answer is kept, unchanged
+    assert fem["escalation"]["summary"]["messages"] == core["escalation"]["summary"]["messages"]

@@ -33,7 +33,7 @@ from typing import Any, Callable, Collection, Mapping, Sequence
 
 from . import ai_run, big_picture, callers, categories, chat_danger, config, contexts, estimate, handoff_extra, hints as hints_mod, language_guess, levels, pattern_detect, pattern_lexicon as lex, patterns, patterns_ai, tracks as tracks_mod, tracks_ai, verify
 import logging
-from . import empathy_result, escalation_adapter, fem_adapter, felixa_safety, talk_flow
+from . import empathy_result, escalation_adapter, fem_adapter, fem_as_core, felixa_safety, talk_flow
 
 log = logging.getLogger("ptb")
 from .callers import FATAL, LlmError, plain
@@ -1086,7 +1086,13 @@ def assemble(st: Mapping, stage: str, ai: "ai_run.Outcome | None" = None, readin
            "level_counts": counts, "candidates": {"flags": all_flags, "patterns": all_patterns, "hints": all_hints, "pattern_map": cand["pattern_map"], "big_picture": {str(n): bigs[n] for n in bigs}},
            "focus": categories.build_focus(plan, flags, categories.run_assessable_map({b: ("x",) for b in cov.not_assessable})), "principles": [p for p in PRINCIPLES if not (none and re.search(r"\bflag|strength|pattern", p, re.I))]}
     if req.get("tracks"): out.update(tracks_result(prepared, req["tracks"], levels.view(cand.get("track_flags", all_flags), tracks_mod.ENGINE_LEVEL), ai if (final_ai and ai is not None) else None, engine_key, stage, req.get("tracks_min")))          # an add-on beside the engine: only when a track was ticked
-    if "escalation" in (req.get("tracks") or ()): out["escalation"] = escalation_adapter.run(prepared, all_flags, banter=banter); out["talk_flow"] = talk_flow.run_safe(prepared, out["escalation"], banter)                # talk_flow: stance, how each message was said, stage after it, forecast (word rules). FELIXA Core: episodes, stages and the predicates, from the word rules and the engine's flags (docs/ESCALATION_CORE.md)
+    if "escalation" in (req.get("tracks") or ()):
+        core_esc = escalation_adapter.run(prepared, all_flags, banter=banter); out["escalation"] = core_esc
+        if config.escalation_engine() == "fem" and not req.get("fem"):          # step H (a FEM reading asked for in the FEM tab, with its own reader, is made below and applied by the endpoint): the app shows FEM's stages (in the Core's shape); the Core's own answer stays beside it as `escalation_core`, and the FEM tab can switch back
+            fem_res = fem_adapter.with_profile(fem_adapter.run_safe, prepared, all_flags, req.get("context"), req.get("fem_profile"), banter, None, True)
+            applied = fem_as_core.overlay(core_esc, fem_res)
+            if applied is not None and applied.get("stage_source", {}).get("engine") == "felixa_fem": out["fem"] = fem_res; out["escalation"] = applied; out["escalation_core"] = core_esc
+        out["talk_flow"] = talk_flow.run_safe(prepared, out["escalation"], banter)
     if req.get("fem") and "escalation" in (req.get("tracks") or ()): out["fem"] = fem_adapter.with_profile(fem_adapter.run_safe, prepared, all_flags, req.get("context"), req.get("fem_profile"), banter, req.get("fem_reader"), bool(req.get("fem_order_fallback", True)))          # FEM (experimental, beside the Core, only when asked for through /api/jobs/{id}/fem): never replaces the Core's answer
     out.update(_safety(prepared))                                                                    # FELIXA Safety (FBSI): word rules only; every risk match is held for a person, none is an alert
     if req.get("tracks"): out["times"] = message_times(prepared)                                       # when each message was written, for the Escalation page (None when the chat has no times)

@@ -16,6 +16,12 @@ def review_data_dir(tmp_path_factory, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def core_stages_by_default(monkeypatch):
+    """The Core's stages are the default (owner decision 2026-11-15; FEM only after tests show it is better). This pins it for every test, so an environment variable cannot change them; tests of FEM's stages set PTB_ESCALATION_ENGINE=fem themselves (tests/test_fem_as_core.py)."""
+    monkeypatch.setenv("PTB_ESCALATION_ENGINE", "core")
+
+
+@pytest.fixture(autouse=True)
 def strict_files(request, monkeypatch):
     """Every file is taken in (owner request 2026-11-09). The older tests check the refusals of a file that is not a chat, so they run with PTB_STRICT_FILES=1 (the old answers); tests/test_accept_any_file.py runs without it."""
     if "test_accept_any_file" in request.node.nodeid: monkeypatch.delenv("PTB_STRICT_FILES", raising=False)
