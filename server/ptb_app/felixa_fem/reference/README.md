@@ -1,6 +1,6 @@
 # Pattern catalogue (read-only reference)
 
-`catalogue.json` is a copy of the FPL (Felixa Pattern Library) catalogue: 150 named patterns with a family, a lane and the codes a reader may send.
+`catalogue.json` is a copy of the PL (Pattern Library; the source files still call it FPL) catalogue: 150 named patterns with a family, a lane and the codes a reader may send.
 
 - Source: branch `fpe`, commit `0528466`, file `server/ptb_app/felixa_patterns/catalogue.json`, SHA-256 `25129b00c8f8994138d539196e4b0734efaecaf2bebffcdb8ea785d73d3606ae`. Copied 2026-11-15 by owner decision (the Pattern Engine is no longer a second engine; the catalogue is a reference).
 - Draft: the version string is `fpe-catalogue-0.3.0-draft-full`. Every `judged` value is a proposal only the owner can confirm. Names and families are labels.
