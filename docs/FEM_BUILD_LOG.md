@@ -383,3 +383,9 @@ The owner decided: "Make it default. Never allow not to read. Always read." This
 - What it reads: only `id`, `name`, `family`, and the row's codes. Danger rows are never used as a label; Q and B marks are not labelled; an event with no strength (not counted) or an unknown code gives no label.
 - Check (`evals/fem_public/dump_results.py`): the full result of every chat saved before and after, compared with the `pattern` key removed. 60 made-up chats and 838 CGA-WIKI chats: 0 differences. Marks with a name: 69 of 80 and 493 of 529 (most common: Personal attack, Targeted dismissiveness, Provocation, De-escalation / repair). Tests: `tests/test_fem_reference.py` (4), `web/tests/fem_panel.mjs` (23), 925 FEM-related tests pass.
 - Limit: the reader and word rules emit only nine ESC codes, so a name is one of nine patterns (Y, W, R, G) and never one of the 131 finer behaviours unless engine flags supply PTB ids. A name is a label, not evidence that the finer pattern happened.
+
+## Core vs FEM on real chats (CGA-WIKI, 838 test chats), 2026-11-15
+- Same chats, same AI reader proposals (`fem2`, qwen2.5:32b), Core given no engine flags. Question: does the conversation reach a personal attack (crowd label; agreement, not accuracy).
+- Stage 2 or higher, attack chats / other chats: Core 83.6% / 16.5%, FEM 70.7% / 8.6%. Stage 3 or higher: Core 21% / 3.1%, FEM 8.8% / 1.0%. Stage 1 or higher: Core 94.5% / 30.1%, FEM 93.1% / 27.5%. Word rules alone: Core 47.9% / 4.1%, FEM 41% / 2.9%.
+- Reading: FEM flags fewer chats (fewer false flags and fewer catches). Matching the false-flag rate, the two catch about the same share, so this question does not show FEM to be better. It does not test FEM's early warning, S3 rule or quiet track.
+- Limit: the Core ran without the app's engine flags, which the real app adds. Script: `evals/fem_public/score_core.py`.

@@ -25,7 +25,7 @@ Every step I recommended and have not finished. When one is done or dropped, it 
 | O | Tune the quiet-track "hub" size (4 people today) for forums [old 9] | medium | Needs labelled forum chats |
 | P | Outlook (forecast) | high | Not built |
 | Q | Restart the live app on port 8795 so it shows the FEM tab [old 7] | low | Owner action. I must not restart it. Owner said: leave it |
-| R | Replace the Core only if FEM wins on labelled chats [old 10] | high | Not now. Needs labels first. The owner decided to focus on FEM and leave the Core as it is |
+| R | Replace the Core only if FEM wins on labelled chats [old 10] | high | **First comparison done 2026-11-15 (all 838 CGA-WIKI test chats, same AI reader for both, Core given no engine flags): no winner on the one crowd-labelled question.** Stage 2 or higher, attack chats / other chats: Core 83.6% / 16.5%, FEM 70.7% / 8.6%. FEM is stricter (fewer false flags, fewer catches); at about the same false-flag rate the two catch about the same share (FEM about 80% at 16.5% false flags by interpolation, Core 83.6%). Word rules alone: Core 47.9% / 4.1%, FEM 41% / 2.9%. The question does not test what FEM adds (early warning, the S3 rule, the quiet track). Replacing the Core stays open: needs the adapter (Core's result shape) and the outlook, and a comparison on what FEM adds. Script `evals/fem_public/score_core.py` |
 | S | Intervention work: a `moderation_hint` for Q2 (check-in suggestion for the person left out, live card, "answered" state), Q2 into the outlook, who gets the suggestion | medium | **Deferred by the owner**: the app is analytical for now. Build it when intervention is built |
 
 ## Done or dropped
