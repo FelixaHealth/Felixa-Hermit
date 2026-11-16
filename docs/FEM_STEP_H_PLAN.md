@@ -21,6 +21,9 @@ Goal: the Escalation, Conflict, Predictions and related pages can show FEM's rea
 | `summary`, `levels` | counts from the same fields |
 | outlook / predictions | **not built in FEM (step P)**: the Predictions pages keep using the Core |
 
+## Correction after reading the Core's real answer (2026-11-15)
+The Core's answer is bigger than the field list above: besides `episodes` (with `stage`, `stage_timeline`, `roles`, `resolution`, `deescalation`, `escalation_start`, finding and confidence fields), it has `events`, `findings`, `toxic` (incidents with the build-up, summary by tag and identity), `escalation_starts`, `green_flags`, `safety_queue` and a `summary`. The contract is pinned in `tests/test_core_contract.py`. So the adapter is larger than I first said: expect **3 to 5 days of working time** instead of 1 to 2, and the Toxic escalation, De-escalation and Traction tabs each need their own mapping (build-up, green flags, resolution). A smaller first version can map only `episodes`, `escalation_starts` and `summary` and keep the Core for the rest.
+
 ## Steps
 1. **Contract test first (low).** Write the Core-shape contract from the real fields above (a test that fails if the adapter drops one). Check each page's exact use by running the node page tests against an adapter-made result.
 2. **Adapter plus a switch (high).** `escalation_engine = "core" | "fem"` per run, default `core`. FEM failure falls back to the Core and says so. The Core code and tests stay untouched.
