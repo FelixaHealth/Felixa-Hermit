@@ -108,7 +108,7 @@ figcaption { color:var(--muted); font-size:.9rem; margin-top:8px; max-width:68ch
 <header>
   <h1>Felixa Escalation Model</h1>
   <p class="sub">How FEM reads a chat, finds escalation and quiet harm, and looks ahead. Written so that someone else can build a similar engine from it.</p>
-  <div class="banner"><b>Status.</b> This is a design (version 2). It is not built and not tested. Every number in it is a starting guess that the labelled test will set or replace. Where it says "better", it means better by design, to be proven by the test in section 15.</div>
+  <div class="banner"><b>Status (version 4, 2026-11-15).</b> FEM runs beside the older word-based engine (the Core) in its own tab of the Escalation page. The Core still drives the rest of the app. FEM's signs, predicates, loud track, quiet track and marks are built, and an AI reader feeds them. The outlook (section 12) is not built. FEM has been tested on made-up chats with AI labels, and on public Wikipedia chats with crowd labels for one question. On those real chats FEM and the Core have no clear winner. These numbers show agreement with AI or crowd judgement, <b>not accuracy</b>. No person has labelled a chat yet. Section 14 gives the results and what they do not show. Numbers in other sections are starting guesses unless stated.</div>
   <nav class="toc" aria-label="Contents">
     <ol>
       <li><a href="#why">The problem</a></li>
@@ -124,7 +124,7 @@ figcaption { color:var(--muted); font-size:.9rem; margin-top:8px; max-width:68ch
       <li><a href="#marks">Marks and flags</a></li>
       <li><a href="#outlook">Level 4: Outlook</a></li>
       <li><a href="#example">A full worked example</a></li>
-      <li><a href="#better">Why FEM should be better</a></li>
+      <li><a href="#better">Why FEM should be better, and the first results</a></li>
       <li><a href="#build">How to build it</a></li>
       <li><a href="#limits">Limits</a></li>
       <li><a href="#sources">Terms and sources</a></li>
@@ -140,7 +140,7 @@ figcaption { color:var(--muted); font-size:.9rem; margin-top:8px; max-width:68ch
   <li><b>Harm can be silent.</b> A person who is ignored, left out of the talk or frozen out has been hurt without one hostile word being written.</li>
   <li><b>Words mean different things in different places.</b> Swearing is normal in a gaming chat and a problem in a children's chat.</li>
 </ul>
-<p>FEM is built for these three gaps. It reads <b>what is said</b> and <b>how people act</b>, it follows an exchange over time, it knows the setting, and it can say "not read" when it lacks the data.</p>
+<p>FEM is built for these three gaps. It reads <b>what is said</b> and <b>how people act</b>, it follows an exchange over time, it knows the setting, and it says plainly when a reading is weaker because data is missing.</p>
 <div class="say"><p><b>What FEM does not do.</b> It says nothing about a person, a personality or an intention. It reads messages and the pattern between them. It does not claim that harm will happen. It does not give a percentage.</p></div>
 </section>
 
@@ -163,7 +163,7 @@ figcaption { color:var(--muted); font-size:.9rem; margin-top:8px; max-width:68ch
   <line class="arr" x1="565" y1="138" x2="490" y2="160" marker-end="url(#ah)"/>
   <rect class="gate" x="170" y="162" width="420" height="50" rx="8"/>
   <text class="t" x="380" y="184" text-anchor="middle">Two-channel gate</text>
-  <text class="ts" x="380" y="202" text-anchor="middle">Both channels are needed, or the answer is: not read</text>
+  <text class="ts" x="380" y="202" text-anchor="middle">Enough timing and replies, or a weaker reading from words and order</text>
   <line class="arr" x1="380" y1="212" x2="380" y2="232" marker-end="url(#ah)"/>
   <rect class="box" x="20" y="234" width="720" height="50" rx="8"/>
   <text class="t" x="380" y="256" text-anchor="middle">2 Predicates</text>
@@ -200,7 +200,7 @@ figcaption { color:var(--muted); font-size:.9rem; margin-top:8px; max-width:68ch
 <tbody>
 <tr><td>0</td><td>Context</td><td>What kind of place is this?</td><td>A profile that sets thresholds</td></tr>
 <tr><td>1</td><td>Signals</td><td>What was said or done?</td><td>Checked facts about each message</td></tr>
-<tr><td>Gate</td><td>Two-channel gate</td><td>Do we have words and behaviour?</td><td>Go, or "not read"</td></tr>
+<tr><td>Gate</td><td>Two-channel gate</td><td>Do we have words and behaviour?</td><td>Full reading, or a weaker one from words and order</td></tr>
 <tr><td>2</td><td>Predicates</td><td>How is it moving?</td><td>Rising, widening and similar</td></tr>
 <tr><td>3a</td><td>Loud track</td><td>Where is the open conflict?</td><td>Stage S0 to S4</td></tr>
 <tr><td>3b</td><td>Quiet track</td><td>Is someone being shut out?</td><td>Stage Q0 to Q3</td></tr>
@@ -210,7 +210,7 @@ figcaption { color:var(--muted); font-size:.9rem; margin-top:8px; max-width:68ch
 
 <section id="context">
 <h2>3. Level 0: Context</h2>
-<p>The same message can be fine in one place and a problem in another. The profile is chosen before the chat is read. It moves <b>thresholds and baselines</b>. It never changes what a sign means.</p>
+<p>The same message can be fine in one place and a problem in another. The profile is chosen before the chat is read. It moves <b>thresholds and baselines</b>. It never changes what a sign means. In the app the context decides it: the gaming area of an online community uses Gaming and adults, every other context uses General, and Kids is used only when a person picks it, because the app does not know anyone's age. A menu in the FEM tab lets a person choose a setting, and the tab says which one was used and why.</p>
 <div class="tablewrap"><table>
 <thead><tr><th>Setting</th><th>Kids</th><th>General (default)</th><th>Gaming and adults</th></tr></thead>
 <tbody>
@@ -301,7 +301,7 @@ figcaption { color:var(--muted); font-size:.9rem; margin-top:8px; max-width:68ch
 
 <section id="pretoxic">
 <h2>5. Pre-toxic behaviours</h2>
-<p>Many harmful exchanges start with small, early behaviours that are not yet toxic. PTB, the host application, groups 131 such behaviours into 14 families. FEM uses them as the main source of early signs. The examples below are mine and illustrate each family. The fit with the signs is a proposal to be checked against the engine's own wording.</p>
+<p>Many harmful exchanges start with small, early behaviours that are not yet toxic. PTB, the host application, groups 131 such behaviours into 14 families. The design is that they are the main source of early signs. <b>The build is much smaller:</b> only 28 of the 131 behaviours are mapped to a FEM code today, and the AI reader and the word rules send only nine codes (ESC-01 to ESC-07, ESC-10 and ESC-14). The other 103 behaviours have never run on a real event. The examples below are mine and illustrate each family. The column "Where it enters FEM" is a plan, not what is wired.</p>
 <div class="tablewrap"><table>
 <thead><tr><th>Family</th><th>Plain example</th><th>Where it enters FEM</th><th>Usual stage</th></tr></thead>
 <tbody>
@@ -394,7 +394,7 @@ figcaption { color:var(--muted); font-size:.9rem; margin-top:8px; max-width:68ch
 <tbody>
 <tr><th>What it is</th><td>Early, often mild moves: dismissing, sarcasm, guilt, pressure, exclusion, baiting</td><td>Open harm: insult, humiliation, aggression, threat, hostility about who someone is</td><td>Coercion and danger: a direct threat, an exposure threat, pressure after a refusal, held identity papers, and others</td></tr>
 <tr><th>Question it answers</th><td>Is tension starting?</td><td>How bad is the conflict?</td><td>Does this look like coercion or danger?</td></tr>
-<tr><th>Comes from</th><td>The PTB engine: 14 families, 131 behaviours</td><td>The Core: indicators ESC-01 to ESC-14, strength and tags</td><td>The High Risk module: 8 detectors and a library of 55 alert definitions</td></tr>
+<tr><th>Comes from</th><td>The PTB engine: 14 families, 131 behaviours (28 mapped today)</td><td>FEM indicator list: ESC-01 to ESC-14, strength and tags</td><td>The High Risk module: 8 detectors, word rules for 4 more of the 55 alert definitions, and a library of the 55</td></tr>
 <tr><th>Tracked as</th><td>A flag on a message: family, behaviour id, the engine's own confidence number (treated as unverified)</td><td>An event: code, strength 1 to 3, stance, evidence, tags, and a build-up record</td><td>A match of a detector: the messages it rests on, a status, and a question for the reviewer</td></tr>
 <tr><th>Drives</th><td>S1 and S2, the Y mark, the early warning W, the quiet track</td><td>S2 to S4, the R mark, the build-up view</td><td>The B mark only</td></tr>
 <tr><th>Moves a stage?</th><td>Yes, up to S2 alone; with a movement sign up to S3</td><td>Yes</td><td>No, never</td></tr>
@@ -404,7 +404,7 @@ figcaption { color:var(--muted); font-size:.9rem; margin-top:8px; max-width:68ch
 
 <h3>6.2 Pre-toxic: tracked and measured</h3>
 <ul>
-  <li><b>Tracked.</b> Every message that matches a behaviour of the 14 families gets a flag with the family and behaviour. FEM maps the flags to signs (section 5). Only meant, supported messages count. A sensitivity meter decides how much is shown: Careful shows only red and S3 or S4 exchanges, Balanced adds yellow and S2, Sensitive adds S1.</li>
+  <li><b>Tracked.</b> Every message that matches a behaviour of the 14 families gets a flag with the family and behaviour. FEM maps the flags to signs (section 5), but only for the 28 behaviours that are mapped. Only meant, supported messages count. A sensitivity meter decides how much is shown: Careful shows only red and S3 or S4 exchanges, Balanced adds yellow and S2, Sensitive adds S1.</li>
   <li><b>Labels needed.</b> Raters mark, for each message, which sign it carries (or none) and whether it is meant.</li>
   <li><b>Measured.</b> Precision and recall for each sign alone. The share of S1 and S2 exchanges that match the raters. How often the early warning W comes before the first S2 message, and how often it fires on exchanges that never rise. A report by family. A family that does not help is dropped.</li>
   <li><b>Known weakness.</b> Mild messages are the hardest for humans to agree on. Agreement for strength 1 is expected to be the lowest of all.</li>
@@ -419,7 +419,7 @@ figcaption { color:var(--muted); font-size:.9rem; margin-top:8px; max-width:68ch
 </ul>
 
 <h3>6.4 High Risk: tracked and measured</h3>
-<p>The High Risk module reads what messages do. It runs 8 of the engine's 20 detectors, with a library of 55 alert definitions as reference.</p>
+<p>The High Risk module reads what messages do. It runs 8 of the engine's 20 detectors, and word rules read four more of the 55 alert definitions inside one message (monitoring, debt, compromising material and exit). It keeps the library of 55 as reference.</p>
 <div class="tablewrap"><table>
 <thead><tr><th>Detector</th><th>What it looks for</th><th>Result</th></tr></thead>
 <tbody>
@@ -436,10 +436,10 @@ figcaption { color:var(--muted); font-size:.9rem; margin-top:8px; max-width:68ch
   <li><b>Tracked.</b> A match lists the messages it rests on, with a status. The B mark sits on the last message of the match. Every match is held for a person to review, with the questions to ask and the other explanations. No named reviewer, second reviewer or emergency protocol exists yet, so nothing is ever raised as an alert by the software itself. Not finding anything does not mean a chat is safe.</li>
   <li><b>Labels needed.</b> Raters trained for safety work mark which messages show coercion or danger, and whether a person would want to review them.</li>
   <li><b>Measured.</b> Recall and precision of B marks against those labels, the number of held items per 1,000 messages, and the false alarms. Misses are reported as plainly as hits. No accuracy claim is made for danger.</li>
-  <li><b>Known weakness.</b> The detectors use literal word rules. A threat in unusual words is missed. Messages with words about danger are set aside, counted but never shown or sent to a model.</li>
+  <li><b>Known weakness.</b> The detectors use literal word rules. A threat in unusual words is missed. Messages with words about danger are set aside. FEM does not read them, and says how many it did not read. The FEM tab shows a separate "Held for a person" lane with the name of each held match and its message numbers, never a quote. That lane is for display only: it never changes a stage.</li>
 </ul>
 <h3>6.5 The conflict detectors</h3>
-<p>The other 12 detectors of the engine are not High Risk. They describe conflict and its repair, and they feed FEM as signs.</p>
+<p>The other 12 detectors of the engine are not High Risk. They describe conflict and its repair. <b>In the design they feed FEM as signs; in the build they do not.</b> FEM reads the messages, the engine's flags and the AI reader, and does not read the output of these detectors.</p>
 <div class="tablewrap"><table>
 <thead><tr><th>Detector</th><th>What it looks for</th><th>Role in FEM</th></tr></thead>
 <tbody>
@@ -458,7 +458,7 @@ figcaption { color:var(--muted); font-size:.9rem; margin-top:8px; max-width:68ch
 
 <section id="gate">
 <h2>7. The two-channel gate</h2>
-<p>FEM never works from words alone. Before any stage or risk is given, a gate checks that there is enough behaviour data to read the exchange.</p>
+<p>FEM always reads. Before it does, a gate checks whether there is enough behaviour data (timing or reply links) for a full reading. With enough data FEM reads words and behaviour. Without it FEM still reads, from words and message order only, says so, and turns the quiet track off. This was the owner's decision on 2026-11-14.</p>
 <figure>
 <div class="figbox">
 <svg class="sv" viewBox="0 0 760 210" role="img" aria-label="The gate: if at least half of the messages have timing or reply links FEM reads both channels, otherwise it answers not read">
@@ -472,15 +472,16 @@ figcaption { color:var(--muted); font-size:.9rem; margin-top:8px; max-width:68ch
   <line class="arr" x1="470" y1="120" x2="518" y2="158" marker-end="url(#ah)"/>
   <text class="ts" x="486" y="152">no</text>
   <rect class="ok" x="520" y="20" width="220" height="64" rx="8"/>
-  <text class="t" x="630" y="46" text-anchor="middle">Read both channels</text><text class="ts" x="630" y="64" text-anchor="middle">Give stages and outlook</text>
+  <text class="t" x="630" y="46" text-anchor="middle">Full reading</text><text class="ts" x="630" y="64" text-anchor="middle">Words and behaviour</text>
   <rect class="s2" x="520" y="126" width="220" height="64" rx="8"/>
-  <text class="t" x="630" y="152" text-anchor="middle">Answer: not read</text><text class="ts" x="630" y="170" text-anchor="middle">No stage, no risk, and why</text>
+  <text class="t" x="630" y="152" text-anchor="middle">Weaker reading</text><text class="ts" x="630" y="170" text-anchor="middle">Words and order, quiet track off</text>
 </svg>
 </div>
-<figcaption>Figure 3. The gate. "Not read" is a real answer. It is never shown as "calm".</figcaption>
+<figcaption>Figure 3. The gate. A chat without enough timing is read from words and order only, and the result says it is weaker. "Not read" is kept only for a chat with no text or when FEM itself fails, and is never shown as "calm".</figcaption>
 </figure>
 <ul>
-  <li>The threshold, half of the messages, is a starting guess. The test sets it.</li>
+  <li>The threshold, half of the messages, is a starting guess. The test sets it. The strict version (answer "not read") stays in the code as a switch.</li>
+  <li>The cost: a chat read from words and order has no behaviour check, and a calm result only means no sign was found in the words. It has been tested only on made-up chats.</li>
   <li>Turn order and speaker are in every chat. The gate asks for more than that: timestamps or reply links on enough messages to judge pace and who answered whom.</li>
   <li>Word rules, AI readers and humans may all read the text channel. None of them decides alone.</li>
 </ul>
@@ -488,7 +489,7 @@ figcaption { color:var(--muted); font-size:.9rem; margin-top:8px; max-width:68ch
 
 <section id="predicates">
 <h2>8. Level 2: Predicates</h2>
-<p>Predicates are the rules that compare messages with each other. They describe how an exchange moves, so they cannot be read from one message. The word is the same one the Core uses.</p>
+<p>Predicates are the rules that compare messages with each other. They describe how an exchange moves, so they cannot be read from one message.</p>
 <div class="tablewrap"><table>
 <thead><tr><th>Predicate</th><th>Plain meaning</th><th>Built from</th><th>Group</th></tr></thead>
 <tbody>
@@ -515,6 +516,7 @@ figcaption { color:var(--muted); font-size:.9rem; margin-top:8px; max-width:68ch
 <tr><td><span class="chip s4">S4</span></td><td>Polarization</td><td>Camps and a push to exclude</td><td>S3, plus one of: several people target one person and someone calls to exclude them, threats from both sides, or stop ignored while it goes both ways</td></tr>
 </tbody></table></div>
 <div class="say"><p><b>A simple test for S3.</b> Remove the first rude message. Would the fight still go on by itself? If yes, it is S3. S2 is one attack that could end there. S3 is movement.</p></div>
+<div class="say"><p><b>What testing changed.</b> In the built version S3 also needs two clear personal attacks, and with two AI readers both must agree that a message is harmful. A personal attack that both readers saw counts as clear (strength 2). These rules were tuned on made-up chats to cut false "feeds itself" flags. The S2 to S3 border is still a judgement call.</p></div>
 <h3>What counts and what does not</h3>
 <div class="two">
   <div class="card"><h4>Counts</h4><ul><li>Meant, supported messages with a known target</li><li>Harm after a stop request</li><li>Hostility in both directions</li></ul></div>
@@ -554,12 +556,13 @@ figcaption { color:var(--muted); font-size:.9rem; margin-top:8px; max-width:68ch
 <figcaption>Figure 4. A freeze-out. Nothing hostile is written, but the pattern of who answers whom shows it. Q3 would follow if P stayed silent. The example is made up.</figcaption>
 </figure>
 <div class="say"><p><b>The limit that must always be shown.</b> The quiet track cannot tell "busy" from "ignoring". It checks a repeated pattern against what the group does for others, and it says "consistent with being frozen out". It never says that someone ignored a person on purpose.</p></div>
+<div class="say"><p><b>What testing changed.</b> In the built version a person is compared with the group: how often their messages go unanswered against how often others' do. Q1 is only a possible hint and Q2 is the pattern. A post answered by comments under it (a hub) is not ignored. The track is off when the chat has no timing. On the made-up chats the quiet labels of the three AI labellers agreed poorly (kappa 0.33), so no quiet-track score is trusted yet.</p></div>
 <p>The two tracks are independent. An exchange can be S0 and Q2 at the same time.</p>
 </section>
 
 <section id="marks">
 <h2>11. Marks and flags</h2>
-<p>Marks sit on single messages. They show where the story changes.</p>
+<p>Marks sit on single messages. They show where the story changes. Each mark can carry the name and family of the pattern behind it, taken from the Pattern Library (PL), a frozen reference list of 150 named patterns. A name is a label: it never changes a stage or a mark. Only nine names appear today, because only nine FEM codes exist. Toxic names (for example name-calling) are added the same way when the Toxic word rules find the same message.</p>
 <div class="tablewrap"><table>
 <thead><tr><th>Mark</th><th>Name</th><th>Where it sits</th></tr></thead>
 <tbody>
@@ -628,18 +631,18 @@ figcaption { color:var(--muted); font-size:.9rem; margin-top:8px; max-width:68ch
 <tr><td class="num">5</td><td>B to A</td><td>"I said I can't."</td><td>A refusal again</td><td><span class="chip s1">S1</span></td><td></td></tr>
 <tr><td class="num">6</td><td>A to B</td><td>"Answer me! Why won't you?"</td><td>Sign 6 pressure after a no, strength 2. A clear act sign.</td><td><span class="chip s2">S2</span></td><td></td></tr>
 <tr><td class="num">7</td><td>A to B</td><td>"You never help. You're so selfish."</td><td>Sign 3 (person), sign 2 (spreads), sign 1 (stronger than before). An act sign and growth signs: two groups.</td><td><span class="chip s3">S3</span></td><td>R</td></tr>
-<tr><td class="num">8</td><td>B to A</td><td>"Stop pushing me, you jerk!"</td><td>Sign 7 hit back, strength 2. A stop request.</td><td><span class="chip s3">S3</span></td><td></td></tr>
-<tr><td class="num">9</td><td>C to B</td><td>"She's right, you always do this."</td><td>Sign 4 more join in, and sign 2</td><td><span class="chip s3">S3</span></td><td></td></tr>
-<tr><td class="num">10</td><td>A to B</td><td>"I'll keep asking until you do."</td><td>Sign 8 stop ignored, while it goes both ways</td><td><span class="chip s4">S4</span></td><td></td></tr>
+<tr><td class="num">8</td><td>B to A</td><td>"Stop pushing me, you jerk!"</td><td>Sign 7 hit back, strength 2. A stop request. With A's earlier pressure after B's refusal it goes both ways: S4.</td><td><span class="chip s4">S4</span></td><td></td></tr>
+<tr><td class="num">9</td><td>C to B</td><td>"She's right, you always do this."</td><td>Sign 4 more join in, and sign 2. The stage stays at S4.</td><td><span class="chip s4">S4</span></td><td></td></tr>
+<tr><td class="num">10</td><td>A to B</td><td>"I'll keep asking until you do."</td><td>Sign 8 stop ignored again. The stage stays at S4.</td><td><span class="chip s4">S4</span></td><td></td></tr>
 <tr><td class="num">11</td><td>B to A</td><td>"Fine. Sorry I snapped. I'll do it Saturday."</td><td>Repair. The stage stays until 3 messages pass with no sign.</td><td><span class="chip s4">S4</span></td><td>G</td></tr>
 </tbody></table></div>
 <figure>
 <div class="figbox">
 <svg class="sv" viewBox="0 0 760 320" role="img" aria-label="Timeline of the 11 messages with stage bands S0 to S4, marks Y, W, R and G above, and the outlook below">
   <g>
-    <circle class="s1" cx="313" cy="104" r="12"/><text class="k" x="313" y="108" text-anchor="middle">Y</text>
-    <circle class="s1" cx="380" cy="104" r="12"/><text class="k" x="380" y="108" text-anchor="middle">W</text>
-    <circle class="s3" cx="515" cy="104" r="12"/><text class="k" x="515" y="108" text-anchor="middle">R</text>
+    <circle class="s1" cx="179" cy="104" r="12"/><text class="k" x="179" y="108" text-anchor="middle">Y</text>
+    <circle class="s1" cx="246" cy="104" r="12"/><text class="k" x="246" y="108" text-anchor="middle">W</text>
+    <circle class="s3" cx="447" cy="104" r="12"/><text class="k" x="447" y="108" text-anchor="middle">R</text>
     <circle class="ok" cx="716" cy="104" r="12"/><text class="k" x="716" y="108" text-anchor="middle">G</text>
   </g>
   <text class="ts" x="20" y="64">Marks</text>
@@ -647,7 +650,7 @@ figcaption { color:var(--muted); font-size:.9rem; margin-top:8px; max-width:68ch
     <circle class="s0" cx="45" cy="170" r="18"/><circle class="s0" cx="112" cy="170" r="18"/>
     <circle class="s1" cx="179" cy="170" r="18"/><circle class="s1" cx="246" cy="170" r="18"/><circle class="s1" cx="313" cy="170" r="18"/>
     <circle class="s2" cx="380" cy="170" r="18"/>
-    <circle class="s3" cx="447" cy="170" r="18"/><circle class="s3" cx="514" cy="170" r="18"/><circle class="s3" cx="581" cy="170" r="18"/>
+    <circle class="s3" cx="447" cy="170" r="18"/><circle class="s4" cx="514" cy="170" r="18"/><circle class="s4" cx="581" cy="170" r="18"/>
     <circle class="s4" cx="648" cy="170" r="18"/><circle class="s4" cx="715" cy="170" r="18"/>
   </g>
   <text class="ts" x="20" y="64" opacity="0"> </text>
@@ -659,33 +662,51 @@ figcaption { color:var(--muted); font-size:.9rem; margin-top:8px; max-width:68ch
   </g>
   <text class="ts" x="20" y="232">Outlook after each message</text>
   <g class="ts" text-anchor="middle">
-    <text x="45" y="256">low</text><text x="112" y="256">low</text><text x="179" y="256">low</text><text x="246" y="256">medium</text><text x="313" y="256">medium</text><text x="380" y="256">high</text><text x="447" y="256">high</text><text x="514" y="256">high</text><text x="581" y="256">high</text><text x="648" y="256">top stage</text><text x="715" y="256">falling</text>
+    <text x="45" y="256">low</text><text x="112" y="256">low</text><text x="179" y="256">low</text><text x="246" y="256">medium</text><text x="313" y="256">medium</text><text x="380" y="256">high</text><text x="447" y="256">high</text><text x="514" y="256">top stage</text><text x="581" y="256">top stage</text><text x="648" y="256">top stage</text><text x="715" y="256">falling</text>
   </g>
   <text class="ts" x="20" y="296">Circles are messages 1 to 11, coloured by the loud stage. The letter below each circle is the speaker.</text>
 </svg>
 </div>
-<figcaption>Figure 6. The worked example on one line. Y sits on message 3 because the exchange later reaches S2. R sits on message 7, where two groups of signs meet. The outlook was high at message 6 and the next stage followed at message 7.</figcaption>
+<figcaption>Figure 6. The worked example on one line. Y sits on message 3 because the exchange later reaches S2. R sits on message 7, where two groups of signs meet. The outlook was high at message 6 and the next stage followed at message 7. The stage reaches S4 at message 8, where it goes both ways. The outlook row is an illustration: the outlook is not built.</figcaption>
 </figure>
 <p>A freeze-out example is in Figure 4 (section 10).</p>
 </section>
 
 <section id="better">
-<h2>14. Why FEM should be better</h2>
-<p>"Better" has a precise meaning here: better than a baseline, on the same labelled chats, in settings the model has not seen. Until the test is run, these are design arguments, not results.</p>
+<h2>14. Why FEM should be better, and what the tests show so far</h2>
+<p>"Better" has a precise meaning here: better than a baseline, on the same labelled chats, in settings the model has not seen. The first table gives the design arguments. The second table gives the first results, which are agreement with AI judgement and are <b>not accuracy</b>.</p>
+<h3>14.1 What the tests show so far</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Test</th><th>What it measured</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Third fresh set: 60 made-up chats nobody had seen, AI reader, AI labels (consensus of three labellers)</td><td>Loud stage within one level</td><td>100%, in every setting</td></tr>
+<tr><td>Same set</td><td>Escalation point (R) found within one message, 6 labelled chats</td><td>67% (4 of 6). Aim 60%, met, but only 6 chats.</td></tr>
+<tr><td>Same set</td><td>False "feeds itself" flags</td><td>27% of 11 flags were wrong (3). Aim 20%, <b>missed</b>.</td></tr>
+<tr><td>Same set, the earlier word-only engine with the same reader</td><td>Same measures</td><td>95% within one, R found 50%, false flags 58%. On these made-up chats FEM was better on all three. It read 50 of 60 chats then (10 had no times); FEM now reads every chat.</td></tr>
+<tr><td>Second fresh set, 60 chats</td><td>FEM against the earlier engine, same reader</td><td>A tie on stage within one (95.5% against 94%). FEM was lower on exact match (55% against 60%) and slightly better on false flags.</td></tr>
+<tr><td>Public Wikipedia chats (CGA-WIKI), crowd labels, all 838 test chats</td><td>Does the chat reach a personal attack? Stage 2 or higher, attack chats and the others</td><td>With the same AI reader: the Core 83.6% and 16.5%, FEM 70.7% and 8.6%. FEM is a stricter filter on the same findings: no chat was flagged only by FEM at stage 2. At the same false-flag rate the two catch about the same share. <b>No clear winner.</b> Every attack chat ends on the attack, so this is detection at the end.</td></tr>
+<tr><td>Same chats, word rules only</td><td>Same question</td><td>The Core 47.9% and 4.1%, FEM 41% and 2.9%. The AI reader raises both engines far more than the choice of engine does.</td></tr>
+<tr><td>Same chats, the last comment cut off</td><td>Is there an early sign before the attack?</td><td>On the cut chats FEM's early-warning mark came on 7.9% of attack chats and 3.6% of the others (first run, probably too low). Stage 1 or higher: FEM 48.6% and 23.5%, the Core 50.7% and 26.1%. Both lift the share of flagged attack chats about two-fold. The Core has no early-warning mark. A full re-run is in progress.</td></tr>
+<tr><td>Name-calling prompts</td><td>Does telling the reader that a label on a person is a clear attack help?</td><td>Not clearly. One 200-chat sample moved by 10 points on its own (65% and 75% for the same prompt), so the app keeps the first prompt.</td></tr>
+<tr><td>Words only, no AI reader</td><td>Loud stage within one, third fresh set</td><td>79%, against 100% with the reader. The AI reader is the main source of the gain.</td></tr>
+<tr><td>Quiet track</td><td>Agreement with AI labels</td><td>Not trusted. The labellers disagree about the quiet stage (kappa 0.33), and 2 of 3 quiet flags landed on chats they rate as Q0 or Q1.</td></tr>
+</tbody></table></div>
+<div class="say"><p><b>What these results do not show.</b> The chats are made up and the labels come from AI models of one family. No person has labelled a chat. The sets are small: one chat moves a figure by 9 to 17 points. The rules were tuned on earlier sets, so only the sets run once with frozen code count as tests. FEM is not shown to be accurate, and on real Wikipedia chats it is not shown to beat the word-based Core once both use the same reader. What FEM adds beyond that (the quiet track, the early warning, the weaker-reading notice) is not yet proven. A labelled test by people comes next.</p></div>
+<h3>14.2 The design arguments</h3>
 <div class="tablewrap"><table>
 <thead><tr><th>Design choice</th><th>Failure it should prevent</th><th>How the test proves it</th></tr></thead>
 <tbody>
 <tr><td>Reads behaviour as well as words</td><td>Harm without bad words (pressure loops, freeze-outs) is missed</td><td>Recall on exchanges labelled harmful, against a words-only baseline</td></tr>
 <tr><td>Reads whole exchanges</td><td>A per-message score cannot tell a one-off from a spiral</td><td>Stage match against human labels, against a per-message score threshold</td></tr>
-<tr><td>Two-channel gate</td><td>Confident answers on thin data</td><td>False R flags with the gate on and off</td></tr>
+<tr><td>Two-channel gate</td><td>Confident answers on thin data</td><td>Results for chats with and without timing, and a clear "weaker reading" notice</td></tr>
 <tr><td>Context profiles</td><td>Banter flagged as conflict, and children's chats under-protected</td><td>Worst-setting result in the cross-setting test</td></tr>
 <tr><td>Quiet track</td><td>Words-based tools cannot see freeze-outs at all</td><td>Q-track agreement with human labels</td></tr>
 <tr><td>Rules for stages, no hidden score</td><td>Results nobody can explain</td><td>Every stage lists the messages and rules it used. A reviewer can re-do it by hand.</td></tr>
-<tr><td>Checked, honest outputs</td><td>Made-up certainty</td><td>"Not read" is allowed, no percentages, no claims about people</td></tr>
+<tr><td>Checked, honest outputs</td><td>Made-up certainty</td><td>A weaker reading is labelled as weaker, no percentages, no claims about people</td></tr>
 <tr><td>A tested outlook</td><td>Predictions nobody has measured</td><td>Share of exchanges where a higher stage followed within 10 messages, by outlook level</td></tr>
 </tbody></table></div>
 
-<h3>How FEM differs from other approaches</h3>
+<h3>14.3 How FEM differs from other approaches</h3>
 <p>This table is from memory of the literature. Check each source (section 17) before using it in an article.</p>
 <div class="tablewrap"><table>
 <thead><tr><th>Approach</th><th>Built for</th><th>Reads chat text</th><th>Tracks movement</th><th>Sees quiet harm</th><th>Sets and tests stages on chats</th></tr></thead>
@@ -748,7 +769,7 @@ Exchange { message_ns[], link_basis }   // messages that belong together</code><
     traces = behaviour(messages, profile)          # reply gaps, answered, repeats, presence
 
     # gate
-    if coverage(messages) &lt; GATE: return NOT_READ("too little behaviour data")
+    if coverage(messages) &lt; GATE: mode = ORDER_ONLY    # weaker reading, quiet track off, say so
 
     # level 2: predicates
     dyn = rising(events) + widening(events) + faster(events)
@@ -790,7 +811,7 @@ Exchange { message_ns[], link_basis }   // messages that belong together</code><
   <li>The AI can only choose from the fixed list of indicators. It cannot add a message or a code that does not exist.</li>
   <li>Every finding is traceable: message numbers, rule names, and the reader that proposed it.</li>
   <li>Same input and same settings give the same result. The engine itself calls no model.</li>
-  <li>Any failure ends in "not read", never in "calm".</li>
+  <li>Any failure ends in "not read" or "failed", never in "calm".</li>
   <li>Messages with words about danger are set aside for a separate safety process. They are counted, never shown, never sent to a model.</li>
 </ul>
 
@@ -801,7 +822,7 @@ Exchange { message_ns[], link_basis }   // messages that belong together</code><
   <li>A message with no target is never counted.</li>
   <li>One incident per message after merging duplicate findings.</li>
   <li>The stage never goes down inside an exchange except through the cool-down rule.</li>
-  <li>A chat with no timing and no reply links returns "not read".</li>
+  <li>A chat with no timing and no reply links is read from words and order only, is labelled weaker, and has no quiet track.</li>
   <li>A busy person who simply answers late must not reach Q2 on one late reply.</li>
 </ul>
 
@@ -817,6 +838,8 @@ Exchange { message_ns[], link_basis }   // messages that belong together</code><
   <li>The labelling and test harness.</li>
   <li>The outlook, last, once the labels exist.</li>
 </ol>
+<div class="say"><p><b>Where the build stands (2026-11-15).</b> Steps 1 to 7 are built, with an AI reader (local Ollama model by default) feeding the text signs. A first harness exists for labelling and scoring with AI labels and with the Wikipedia crowd labels. The labelling guide and an offline rater tool exist, but no person has labelled a chat. Built since the plan: always read, a Setting menu, pattern names on marks, a Held for a person lane, a close-call hint and a chat-in-numbers block. The live reader exists as code and no page uses it yet. The outlook is not built.</p></div>
+<div class="say"><p><b>What changed between the plan and the build.</b> (1) A chat without times is read from words and order, never answered "not read". (2) Stage 3 also needs two clear attacks. (3) The quiet track compares a person with the group. (4) The AI reader, not the word rules or the engine's flags, is the main source of signs. (5) Only 28 of the 131 behaviours are mapped. The design itself, the levels, the rules for stages and the separate High Risk lane, did not change.</p></div>
 
 <h3>15.7 Validation protocol</h3>
 <ul>
@@ -837,7 +860,8 @@ Exchange { message_ns[], link_basis }   // messages that belong together</code><
   <li>It is not context-free. The profile helps, but the same words can mean different things in different groups.</li>
   <li>Meaning in text is hard. Sarcasm, in-group teasing, quotes and other languages can fool the readers. Each language and platform needs its own test.</li>
   <li>The quiet track cannot tell "busy" from "ignoring". It reports a pattern, not a motive.</li>
-  <li>Behaviour signals need timing, reply links or reactions. Many exports have none, and then FEM says "not read".</li>
+  <li>Behaviour signals need timing, reply links or reactions. Many exports have none, and then FEM reads from words and order only and says the reading is weaker. The quiet track is off.</li>
+  <li>All results so far come from made-up chats with AI labels, and once from public Wikipedia chats with crowd labels. They show agreement, not accuracy.</li>
   <li>It cannot see private messages, other channels or what happens outside the chat.</li>
   <li>All thresholds and risk points are guesses until the test.</li>
   <li>The outlook is a ranking and not a promise. It is shown only after it has been tested.</li>
@@ -858,7 +882,7 @@ Exchange { message_ns[], link_basis }   // messages that belong together</code><
 <tr><td>Mark</td><td>A flag on a message that shows a change (Y, W, R, Q, G, B)</td></tr>
 <tr><td>Outlook</td><td>The ranking of how likely a higher stage is soon</td></tr>
 <tr><td>Profile</td><td>The setting (Kids, General, Gaming and adults) that sets thresholds</td></tr>
-<tr><td>Not read</td><td>A real answer: the data was not enough to say anything</td></tr>
+<tr><td>Not read</td><td>A real answer, now rare: the chat has no text, or FEM failed. A chat with too little timing gets a weaker reading instead.</td></tr>
 <tr><td>Benign twin</td><td>A harmless message that looks like a hostile one, used to test for false alarms</td></tr>
 </tbody></table></div>
 <h3>Sources to check before publishing</h3>
@@ -872,7 +896,7 @@ Exchange { message_ns[], link_basis }   // messages that belong together</code><
   <li>Zhang and colleagues: "Conversations Gone Awry" (2018), on predicting personal attacks in online talks.</li>
   <li>Toxicity scorers, for example Perspective API, from their own documentation.</li>
 </ul>
-<p>Version 2, design only. Human rater tool, outlook calibration and a build are planned and not done.</p>
+<p>Version 4, 2026-11-15. Built through step 7 of the build order. The human rater tool exists and no person has labelled a chat. The outlook is not built. Version 4 also corrects the worked example in section 13 (the stage reaches S4 at message 8, as the rules give) and Figure 6, where the marks Y, W and R now sit on messages 3, 4 and 7 as the table says.</p>
 </section>
 
 </div>
