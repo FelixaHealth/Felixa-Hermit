@@ -1,5 +1,6 @@
 // The FEM tab's numbers (pure functions, no browser): what the Core says, what FEM says, and how they differ. Run: node web/tests/fem_panel.mjs
 import { coreFacts, femFacts, differences, localModels, defaultReader, canReread, agreementLines, AGREEMENT, heldFacts, profileLine, toxicNameFor, stagesLine } from '../js/fem_panel.js';
+import { chartModel, chartMessages, chartLegend } from '../js/fem_chart.js';
 let bad = 0, count = 0;
 const eq = (a, b, m) => { count++; if (JSON.stringify(a) !== JSON.stringify(b)) { bad++; console.log('FAIL', m, JSON.stringify(a), JSON.stringify(b)); } };
 const core = { episodes: [{ stage: 'S3', stage_timeline: [{ n: 2, stage: 'S1' }, { n: 4, stage: 'S2' }, { n: 7, stage: 'S3' }] }, { stage: 'S1', stage_timeline: [{ n: 9, stage: 'S1' }] }] };
@@ -52,4 +53,16 @@ eq(toxicNameFor(markR, { matches: [], promoted: [{ name: 'Dehumanising compariso
 eq([stagesLine({ femApplied: true }).startsWith('The Escalation, Conflict and related pages now show FEM'), stagesLine({}), stagesLine(null)], [true, "The other pages show the Core's stages.", "The other pages show the Core's stages."], 'the tab says which engine the other pages show, the Core by default');
 eq([canReread({ fem: { status: 'read' } }, opts), canReread({ fem: { status: 'read', reader: { model: 'qwen2.5:14b' } } }, opts), canReread({ fem: { status: 'read' } }, { engines: [{ key: 'rules' }] })], [true, false, false], 're-read is offered only for a word-rules reading when a local model is there');
 eq([canReread({ fem: { status: 'not_read' } }, opts), canReread({}, opts), canReread(null, opts)], [false, false, false], 're-read is not offered when FEM did not read or there is no reading');
+const chartF = { status: 'read', exchange_results: [{ loud: { peak: 3, by_message: [{ n: 1, stage: 0 }, { n: 2, stage: 1 }, { n: 3, stage: 2 }, { n: 4, stage: 3 }] }, quiet: [{ person: 'P', stage: 2, ignored_ns: [2, 3, 9], q2_n: 3 }, { person: 'A', stage: 0, ignored_ns: [], q2_n: null }], marks: [{ n: 2, mark: 'T', track: 'loud', pattern: [{ id: 'P03', name: 'Provocation', family: 'pre-toxic' }] }, { n: 3, mark: 'I', track: 'loud' }, { n: 4, mark: 'E', track: 'loud' }, { n: 4, mark: 'R', track: 'loud' }, { n: 3, mark: 'Q', track: 'quiet' }, { n: 99, mark: 'T', track: 'loud' }] }] };
+const cm = chartModel(chartF, [4, 4, 7], [3, 3, 1]);
+eq(cm.points.map((p) => p.stage), [0, 1, 2, 3], 'chart: the stage after each message');
+eq(cm.marks.map((m) => m.mark + m.n), ['T2', 'I3', 'E4'], 'chart: only the new marks on messages of the exchange (no old R, no quiet mark in the loud line, none for a message that is not there)');
+eq(cm.marks[0].name, 'Provocation', 'chart: the pattern name rides with the mark');
+eq([cm.hr, cm.toxic], [[4], [1, 3]], 'chart: High Risk and Toxic message numbers, once each, only inside the exchange');
+eq(cm.quiet, [{ person: 'P', stage: 2, ignored: [2, 3], q2: 3 }], 'chart: only people who reached Q1 get a quiet row');
+eq(chartModel({ status: 'not_read' }), null, 'chart: nothing when FEM did not read');
+eq(chartModel({ status: 'read', exchange_results: [] }), null, 'chart: nothing without an exchange');
+eq(chartMessages({ toxic: { matches: [{ messages: [2] }], promoted: [{ messages: [5] }] } }).toxic, [2, 5], 'chart: Toxic matches and promoted ones');
+eq(chartMessages(null).toxic, [], 'chart: no safety data gives no triangles');
+eq(chartLegend(cm).map((r) => r[0]), ['T', 'I', 'E', 'Q', 'HR', 'skull'], 'chart: the legend lists only the marks that are drawn');
 console.log(bad ? `${bad} of ${count} FAILED` : `fem_panel: ${count} checks passed`); process.exit(bad ? 1 : 0);

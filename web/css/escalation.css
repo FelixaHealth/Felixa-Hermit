@@ -386,3 +386,17 @@
 .fem-held h3 { margin: 8px 0 2px; font-size: 1rem; }
 .fem-held ul { margin: 4px 0 0; padding-left: 1.25rem; }
 .fem-fallback { display: flex; gap: 0.5rem; align-items: flex-start; }
+
+/* Toxic library names on the Toxic escalation tab: an amber triangle with the type on hover or focus, and the list "What the libraries found" */
+.tx-tri { position: relative; display: inline-block; width: 15px; height: 13px; flex: none; background: #e0a21a; clip-path: polygon(50% 0, 100% 100%, 0 100%); vertical-align: middle; cursor: help; }
+.cx-step .tx-tri { position: absolute; top: -9px; right: 8px; }
+.tx-tri[title]:hover, .tx-tri[title]:focus-visible { background: #b97f00; outline: none; }
+.tx-legend { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .875rem; }
+.tx-legend li { display: flex; align-items: center; gap: 6px; }
+.tx-rows { list-style: none; margin: 6px 0 12px; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.tx-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
+.tx-id, .tx-ns { font-size: .8125rem; color: var(--ink-3); }
+.fem-chart { margin: 12px 0; }
+.fem-chart svg { max-width: 680px; display: block; }
+.fem-legend { list-style: none; padding: 0; margin: 8px 0; columns: 2; font-size: 13px; }
+.fem-legend li { margin: 2px 0; break-inside: avoid; }

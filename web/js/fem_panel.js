@@ -3,6 +3,7 @@
 import { h } from './dom.js';
 import { S } from './state.js';
 import { api } from './api.js';
+import { chartBlock } from './fem_chart.js';
 
 const LEVEL = { S0: 0, S1: 1, S2: 2, S3: 3, S4: 4 };
 const NAMES = ['Constructive or neutral', 'Emerging tension', 'Hostile incident', 'Escalating conflict', 'Breakdown'];
@@ -158,7 +159,7 @@ export function femPanel(R, repaint, shown) {
     return wrap(ms.length ? h('div', { class: 'fem-pick' }, h('label', { class: 'hm-sub' }, 'Read with'), pick) : null, h('div', { class: 'fem-pick' }, h('label', { class: 'hm-sub' }, 'Setting'), setPick), h('p', { class: 'hm-sub' }, 'A setting moves how much counts as a warning sign. It never changes what a sign means, and it never changes the High Risk lane.'), how, btn, st === 'failed' ? h('p', { class: 'field-error', role: 'alert' }, 'FEM could not read this chat now. Nothing is shown as calm. You can try again.') : null,
       !S.jobId ? h('p', { class: 'hm-sub' }, 'The chat is no longer on the server, so FEM cannot read it. Run the analysis again.') : null);
   }
-  const F = femFacts(R.fem, R.safety && R.safety.toxic), C = coreFacts(R.escalation_core || R.escalationCore || R.escalation), HB = heldBlock(heldFacts(R.safety, shown));
+  const F = femFacts(R.fem, R.safety && R.safety.toxic), C = coreFacts(R.escalation_core || R.escalationCore || R.escalation), HF = heldFacts(R.safety, shown), HB = heldBlock(HF), CH = chartBlock(R.fem, R.safety, [...HF.flags.map((f) => f.n), ...HF.items.flatMap((i) => i.ns)]);
   const A = analyticsBlock(R.fem.analytics);
   if (!F.read) return wrap(h('div', { class: 'esc-note', role: 'status' }, h('p', null, h('b', null, F.failed ? 'FEM could not read this chat.' : 'FEM did not read this chat.')), h('p', null, F.reason),
     h('p', null, `The Core read it on words alone and says S${C.stage}. FEM gives no stage and no risk here, and this is not "calm".`)), HB, A);
@@ -171,7 +172,7 @@ export function femPanel(R, repaint, shown) {
     }
     api.jobFemStages(S.jobId, on).then((got) => { if (S.result !== R || !got.escalation) return; if (!R.escalation_core) R.escalation_core = R.escalation; R.escalation = got.escalation; R.femApplied = on; repaint(); }).catch(() => { e.target.checked = !on; });
   } } }), " Show FEM's stages on the other pages"), h('p', { class: 'hm-sub' }, stagesLine(R)));
-  return wrap(apply, h('table', { class: 'fem-table', 'aria-label': 'The Core and FEM side by side' }, h('thead', null, h('tr', null, h('th', null, ''), h('th', null, 'Core'), h('th', null, 'FEM'))),
+  return wrap(CH, apply, h('table', { class: 'fem-table', 'aria-label': 'The Core and FEM side by side' }, h('thead', null, h('tr', null, h('th', null, ''), h('th', null, 'Core'), h('th', null, 'FEM'))),
     h('tbody', null,
       row('Highest stage', `S${C.stage}: ${NAMES[C.stage]}`, `S${F.stage}: ${NAMES[F.stage]}`),
       row('S1 Tension (T): first sign of tension', at(C.s1), withName(F.s1, F.s1Pattern)),
