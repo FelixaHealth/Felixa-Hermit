@@ -17,7 +17,7 @@ def review_data_dir(tmp_path_factory, monkeypatch):
 
 @pytest.fixture(autouse=True)
 def core_stages_by_default(monkeypatch):
-    """The Core's stages are the default (owner decision 2026-11-15; FEM only after tests show it is better). This pins it for every test, so an environment variable cannot change them; tests of FEM's stages set PTB_ESCALATION_ENGINE=fem themselves (tests/test_fem_as_core.py)."""
+    """FEM's stages are the app's default since 2026-11-16, but the older tests were written for the Core's, so this pins the Core for every test (an environment variable cannot change them); test_fem_as_core.py checks the default itself; tests of FEM's stages set PTB_ESCALATION_ENGINE=fem themselves (tests/test_fem_as_core.py)."""
     monkeypatch.setenv("PTB_ESCALATION_ENGINE", "core")
 
 

@@ -77,8 +77,8 @@ def ollama_url() -> str:
 
 
 def escalation_engine() -> str:
-    """Which engine's stages the app shows (step H): "core" (the default) or "fem" (FEM's stages in the Core's shape; the Core's own answer is kept beside it). Owner decision 2026-11-15: the Core stays the default and is never removed; FEM becomes the default only after tests show it does a better job (docs/FEM_VS_CORE_TEST_PLAN.md). PTB_ESCALATION_ENGINE=fem turns FEM on."""
-    return "fem" if (os.getenv("PTB_ESCALATION_ENGINE") or "core").strip().lower() == "fem" else "core"
+    """Which engine's stages the app shows (step H): "fem" (the default: FEM's stages in the Core's shape; the Core's own answer is kept beside it) or "core" (PTB_ESCALATION_ENGINE=core). Owner decision 2026-11-15: the Core is never removed. The default moved to FEM on 2026-11-16 after the tests of docs/FEM_VS_CORE_TEST_PLAN.md (criteria 1, 3, 4, 5 met; criterion 2 no clear winner)."""
+    return "core" if (os.getenv("PTB_ESCALATION_ENGINE") or "fem").strip().lower() == "core" else "fem"
 
 
 def env_key() -> str:

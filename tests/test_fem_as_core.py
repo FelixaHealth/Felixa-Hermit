@@ -71,3 +71,10 @@ def test_the_app_shows_fems_stages_by_default_and_keeps_the_cores_answer_beside_
     assert fem["escalation"]["stage_source"]["engine"] in ("felixa_fem", "core") and fem["fem"]["engine"] == "felixa_fem"
     if fem["escalation"]["stage_source"]["engine"] == "felixa_fem": assert fem["escalation_core"] == core["escalation"]          # the Core's own answer is kept, unchanged
     assert fem["escalation"]["summary"]["messages"] == core["escalation"]["summary"]["messages"]
+
+
+def test_the_default_engine_is_fem_and_the_core_stays_available(monkeypatch):
+    from ptb_app import config
+    monkeypatch.delenv("PTB_ESCALATION_ENGINE", raising=False); assert config.escalation_engine() == "fem"
+    monkeypatch.setenv("PTB_ESCALATION_ENGINE", "core"); assert config.escalation_engine() == "core"
+    monkeypatch.setenv("PTB_ESCALATION_ENGINE", "nonsense"); assert config.escalation_engine() == "fem"
