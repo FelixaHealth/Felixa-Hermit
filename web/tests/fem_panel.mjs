@@ -65,4 +65,9 @@ eq(chartModel({ status: 'read', exchange_results: [] }), null, 'chart: nothing w
 eq(chartMessages({ toxic: { matches: [{ messages: [2] }], promoted: [{ messages: [5] }] } }).toxic, [2, 5], 'chart: Toxic matches and promoted ones');
 eq(chartMessages(null).toxic, [], 'chart: no safety data gives no triangles');
 eq(chartLegend(cm).map((r) => r[0]), ['T', 'I', 'E', 'Q', 'HR', 'skull'], 'chart: the legend lists only the marks that are drawn');
+const cmT = chartModel({ ...chartF, timing: { status: 'on', markers: [{ n: 3, kind: 'pestering', category: 'pre-toxic', person: 'P', pattern: [{ name: 'Pestering' }], why: 'x', exchange_id: undefined }, { n: 4, kind: 'hr_repeat', category: 'high_risk', person: 'A', overlaps_quiet: true, pattern: [{ name: 'High Risk flag repeated within a day' }], why: 'y' }, { n: 99, kind: 'flooding', category: 'toxic', person: 'A', pattern: [{ name: 'Flooding' }] }] } });
+eq(cmT.timing.map((t) => t.kind + t.n), ['pestering3', 'hr_repeat4'], 'chart: timing markers of the exchange only, never one for a message that is not there');
+eq([cmT.timing[1].overlapsQuiet, cmT.timingOff], [true, ''], 'chart: the overlap with the quiet track is carried; no off text while the track is on');
+eq(chartModel({ ...chartF, timing: { status: 'off', reason: 'No times.', markers: [] } }).timingOff, 'No times.', 'chart: an off track says why');
+eq(chartLegend(cmT).map((r) => r[0]).includes('M'), true, 'chart: the legend lists the behavioural marker');
 console.log(bad ? `${bad} of ${count} FAILED` : `fem_panel: ${count} checks passed`); process.exit(bad ? 1 : 0);

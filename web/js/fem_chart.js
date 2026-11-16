@@ -8,6 +8,7 @@ export const STAGE_MARKS = ['T', 'I', 'E', 'B'];
 const STAGE_OF = { T: 1, I: 2, E: 3, B: 4 };
 const FILL = { T: ['#FAEEDA', '#BA7517', '#633806'], I: ['#FAC775', '#854F0B', '#412402'], E: ['#F0997B', '#993C1D', '#4A1B0C'], B: ['#E24B4A', '#A32D2D', '#FFFFFF'], G: ['#9FE1CB', '#0F6E56', '#085041'] };
 const QUIET_FILL = ['#CECBF6', '#534AB7', '#26215C'];
+export const CATEGORY = { 'pre-toxic': { label: 'Pre-toxic (yellow)', fill: ['#FAC775', '#854F0B', '#412402'] }, toxic: { label: 'Toxic (red)', fill: ['#E24B4A', '#A32D2D', '#FFFFFF'] }, high_risk: { label: 'High Risk (black)', fill: ['#000000', '#B4B2A9', '#FFFFFF'] } };
 
 // The data of the chart from FEM's reading (the exchange that went highest), the Toxic matches and the High Risk flags. Pure: no DOM.
 export function chartModel(F, flagNs = [], toxicNs = []) {
@@ -21,7 +22,9 @@ export function chartModel(F, flagNs = [], toxicNs = []) {
   const quiet = (Array.isArray(best.quiet) ? best.quiet : []).filter((p) => p && p.stage >= 1)
     .map((p) => ({ person: p.person, stage: p.stage, ignored: (Array.isArray(p.ignored_ns) ? p.ignored_ns : []).filter((n) => ns.has(n)), q2: ns.has(p.q2_n) ? p.q2_n : null }));
   const only = (list) => [...new Set((Array.isArray(list) ? list : []).filter((n) => ns.has(n)))].sort((a, b) => a - b);
-  return { points, marks, quiet, hr: only(flagNs), toxic: only(toxicNs) };
+  const timing = (F.timing && Array.isArray(F.timing.markers) ? F.timing.markers : []).filter((m) => m && m.exchange_id === best.exchange_id && ns.has(m.n))
+    .map((m) => ({ n: m.n, kind: m.kind, category: m.category, person: m.person, about: m.about || '', overlapsQuiet: !!m.overlaps_quiet, name: Array.isArray(m.pattern) && m.pattern[0] ? m.pattern[0].name : '', why: m.why || '' }));
+  return { points, marks, quiet, timing, timingOff: F.timing && F.timing.status === 'off' ? (F.timing.reason || '') : '', hr: only(flagNs), toxic: only(toxicNs) };
 }
 
 // The message numbers with a Toxic match (the matches and the promoted ones) and with a High Risk flag, from R.safety.
@@ -35,7 +38,7 @@ const yOf = (s) => TOP + (4 - s) * ROW;
 
 function tag(x, y, letter, [fill, stroke, ink], wide = 24) {
   return svgEl('g', null, svgEl('rect', { x: x - wide / 2, y, width: wide, height: 20, rx: 4, fill, stroke, 'stroke-width': 0.5 }),
-    svgEl('text', { x, y: y + 10, 'text-anchor': 'middle', 'dominant-baseline': 'central', style: `fill:${ink};font-size:14px;font-weight:500` }, letter));
+    svgEl('text', { x, y: y + 10, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: ink, 'font-size': 14, 'font-weight': 500 }, letter));
 }
 
 function skullTriangle(x, y) {
@@ -48,12 +51,12 @@ export function stageChart(model) {
   if (!model) return null;
   const N = model.points.length, step = N > 1 ? Math.min(47, (XR - X0) / (N - 1)) : 47;
   const xOf = new Map(model.points.map((p, i) => [p.n, X0 + i * step]));
-  const hasQ = model.quiet.length > 0, H = hasQ ? 390 : 300 - 0;
+  const hasQ = model.quiet.length > 0, hasT = model.timing.length > 0, H = 300 + (hasQ ? 90 * Math.min(model.quiet.length, 3) + 70 : 0) + (hasT ? 100 + (hasQ ? 0 : 70) : 0);
   const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', role: 'img', 'aria-label': 'Stage after each message, with the marks' },
     svgEl('title', null, 'Escalation stages and marks'));
   for (let s = 0; s <= 4; s++) {
     svg.append(svgEl('line', { x1: 70, x2: 650, y1: yOf(s), y2: yOf(s), stroke: 'currentColor', 'stroke-opacity': 0.15, 'stroke-width': 0.5, 'stroke-dasharray': '3 3' }),
-      svgEl('text', { x: 56, y: yOf(s), 'text-anchor': 'end', 'dominant-baseline': 'central', style: 'font-size:12px;fill:currentColor;opacity:.7' }, `S${s}`));
+      svgEl('text', { x: 56, y: yOf(s), 'text-anchor': 'end', 'dominant-baseline': 'central', fill: 'currentColor', 'fill-opacity': 0.7, 'font-size': 12 }, `S${s}`));
   }
   svg.append(svgEl('polyline', { points: model.points.map((p) => `${xOf.get(p.n)},${yOf(p.stage)}`).join(' '), fill: 'none', stroke: '#888780', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
   for (const p of model.points) svg.append(svgEl('circle', { cx: xOf.get(p.n), cy: yOf(p.stage), r: 4, fill: '#5F5E5A' }));
@@ -64,19 +67,25 @@ export function stageChart(model) {
     svg.append(svgEl('line', { x1: x, x2: x, y1: y - up + 20, y2: y - 6, stroke: 'currentColor', 'stroke-opacity': 0.4, 'stroke-width': 0.5 }), tag(x, y - up, m.mark, pal));
   }
   for (const n of model.hr) { const x = xOf.get(n), y = yAt(n); svg.append(svgEl('line', { x1: x, x2: x, y1: y - 38, y2: y - 6, stroke: 'currentColor', 'stroke-opacity': 0.4, 'stroke-width': 0.5 }),
-    svgEl('g', null, svgEl('rect', { x: x - 18, y: y - 62, width: 36, height: 22, rx: 3, fill: '#000000', stroke: '#B4B2A9', 'stroke-width': 1 }), svgEl('text', { x, y: y - 51, 'text-anchor': 'middle', 'dominant-baseline': 'central', style: 'fill:#FFFFFF;font-size:14px;font-weight:500' }, 'HR'))); }
+    svgEl('g', null, svgEl('rect', { x: x - 18, y: y - 62, width: 36, height: 22, rx: 3, fill: '#000000', stroke: '#B4B2A9', 'stroke-width': 1 }), svgEl('text', { x, y: y - 51, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#FFFFFF', 'font-size': 14, 'font-weight': 500 }, 'HR'))); }
   for (const n of model.toxic) svg.append(skullTriangle(xOf.get(n), yAt(n) + 12));
-  const every = Math.max(1, Math.ceil(N / 14)), axisY = yOf(0) + 28;
-  model.points.forEach((p, i) => { if (i % every === 0 || i === N - 1) svg.append(svgEl('text', { x: xOf.get(p.n), y: axisY, 'text-anchor': 'middle', style: 'font-size:12px;fill:currentColor;opacity:.7' }, String(p.n))); });
+  const every = Math.max(1, Math.ceil(N / 14)), axisY = yOf(0) + 28; let tY = 0;
+  model.points.forEach((p, i) => { if (i % every === 0 || i === N - 1) svg.append(svgEl('text', { x: xOf.get(p.n), y: axisY, 'text-anchor': 'middle', fill: 'currentColor', 'fill-opacity': 0.7, 'font-size': 12 }, String(p.n))); });
   if (hasQ) {
-    let y = axisY + 36;
+    let y = axisY + 84;
     for (const person of model.quiet.slice(0, 3)) {
-      svg.append(svgEl('text', { x: 70, y: y - 22, style: 'font-size:13px;font-weight:500;fill:currentColor' }, `Quiet track: ${person.person}`),
+      svg.append(svgEl('text', { x: 70, y: y - 56, fill: 'currentColor', 'font-size': 13, 'font-weight': 500 }, `Quiet track: ${person.person}`),
         svgEl('line', { x1: X0, x2: XR, y1: y, y2: y, stroke: 'currentColor', 'stroke-opacity': 0.2, 'stroke-width': 0.5 }));
       for (const n of person.ignored) svg.append(svgEl('circle', { cx: xOf.get(n), cy: y, r: 5, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.5, 'stroke-opacity': 0.7 }));
       if (person.q2 != null) svg.append(svgEl('line', { x1: xOf.get(person.q2), x2: xOf.get(person.q2), y1: y - 20, y2: y - 6, stroke: 'currentColor', 'stroke-opacity': 0.4, 'stroke-width': 0.5 }), tag(xOf.get(person.q2), y - 42, 'Q', QUIET_FILL));
-      y += 56;
+      y += 90;
     }
+    tY = y;
+  }
+  if (hasT) {
+    const y = tY || axisY + 84;
+    svg.append(svgEl('text', { x: 70, y: y - 56, fill: 'currentColor', 'font-size': 13, 'font-weight': 500 }, 'Behavioural markers: patterns over time'), svgEl('line', { x1: X0, x2: XR, y1: y, y2: y, stroke: 'currentColor', 'stroke-opacity': 0.2, 'stroke-width': 0.5 }));
+    for (const m of model.timing) { const x = xOf.get(m.n), pal = (CATEGORY[m.category] || CATEGORY['pre-toxic']).fill; svg.append(svgEl('line', { x1: x, x2: x, y1: y - 20, y2: y - 6, stroke: 'currentColor', 'stroke-opacity': 0.4, 'stroke-width': 0.5 }), tag(x, y - 42, 'M', pal), svgEl('circle', { cx: x, cy: y, r: 3.5, fill: pal[0], stroke: pal[1], 'stroke-width': 1 })); }
   }
   return svg;
 }
@@ -87,6 +96,7 @@ export function chartLegend(model) {
   const has = (c) => model.marks.some((m) => m.mark === c);
   const rows = [['T', 'S1 Tension: first sign of tension'], ['I', 'S2 Incident: first hostile message'], ['E', 'S3 Escalation: the hostility feeds itself'], ['B', 'S4 Breakdown: the exchange has broken down'], ['G', 'Calming: a repair message']].filter(([c]) => has(c));
   if (model.quiet.length) rows.push(['Q', 'Frozen out: third unanswered message']);
+  if (model.timing.length) rows.push(['M', 'Behavioural marker: a pattern that shows over time. Yellow pre-toxic, red toxic, black High Risk']);
   if (model.hr.length) rows.push(['HR', 'High Risk: held for a person. It never changes a stage']);
   if (model.toxic.length) rows.push(['skull', 'Toxic: a message with a toxic match. It never changes a stage']);
   return rows;
@@ -95,7 +105,10 @@ export function chartLegend(model) {
 export function chartBlock(F, SF, flagNs) {
   const m = chartModel(F, flagNs, chartMessages(SF).toxic); const svg = stageChart(m); if (!svg) return null;
   const legend = chartLegend(m);
+  const mk = m ? m.timing.map((t) => h('li', null, h('b', null, `Message ${t.n}: `), `consistent with ${t.name} (${t.person}${t.about ? ` toward ${t.about}` : ''}). ${t.why}`, t.overlapsQuiet ? ' It overlaps the quiet track.' : '')) : [];
+  const off = m && m.timingOff ? h('p', { class: 'hm-sub' }, m.timingOff) : null;
   return h('div', { class: 'fem-chart' }, h('h3', null, 'The stage after each message'), svg,
+    mk.length ? h('div', { class: 'fem-markers' }, h('h3', null, 'Behavioural markers'), h('p', { class: 'hm-sub' }, 'These patterns need time. They describe timing and who answered whom. They say nothing about why, and they never change a stage.'), h('ul', null, mk)) : null, off,
     h('ul', { class: 'fem-legend' }, legend.map(([c, t]) => h('li', null, h('b', null, `${c === 'skull' ? 'Skull triangle' : c}: `), t))),
     h('p', { class: 'hm-sub' }, 'A mark sits on the first message that reaches a stage. This describes the reading; it does not say who is to blame.'));
 }
