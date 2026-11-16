@@ -25,7 +25,8 @@ def go(rows, cands, profile="general", **kw):
 
 
 def stages(ex): return [x["stage"] for x in ex["loud"]["by_message"]]
-def marks(ex): return [(m["n"], m["mark"]) for m in ex["marks"]]
+ORDER = "YWRQGB"
+def marks(ex): return sorted(((m["n"], m["mark"]) for m in ex["marks"] + ex["legacy_marks"] if "stage" not in m), key=lambda x: (x[0], ORDER.index(x[1]) if x[1] in ORDER else 9))          # the older marks W, Y, R (now in legacy_marks) with Q and G; the new stage marks T, I, E, B are tested in test_fem_stage_marks.py
 def preds(r): return sorted({(p["id"], p["at_n"]) for p in r["predicates"]})
 
 
@@ -202,7 +203,7 @@ def test_three_unanswered_messages_while_others_talk_is_q2_with_a_q_mark_and_the
 
 def test_one_unanswered_message_is_q1_and_two_get_a_warning_not_q2():
     r, ex, p = q(freeze(extra=4, p_count=1)); assert p["P"]["stage"] == 1 and p["P"]["q2_n"] is None
-    r, ex, p = q(freeze(extra=4, p_count=2)); assert p["P"]["stage"] == 1 and any(m["mark"] == "W" and m["track"] == "quiet" and m["person"] == "P" for m in ex["marks"])
+    r, ex, p = q(freeze(extra=4, p_count=2)); assert p["P"]["stage"] == 1 and any(m["mark"] == "W" and m["track"] == "quiet" and m["person"] == "P" for m in ex["legacy_marks"])
 
 
 def test_q3_when_the_person_stops_writing_for_ten_messages_or_leaves():

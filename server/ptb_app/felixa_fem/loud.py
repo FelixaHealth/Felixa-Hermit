@@ -55,7 +55,7 @@ def run_exchange(ns: Sequence[int], events: Sequence[dict], pos: dict, profile: 
     ns = list(ns); nset = set(ns); W = profile.window
     bnd_events = [e for e in ev.values() if _bnd(e) and e["speaker"]]
     def objected(e): return any(b["speaker"] == e["target"] and pos[b["n"]] > pos[e["n"]] for b in bnd_events)
-    items: list = []; preds: list = []; excluded: list = []; cooldowns: list = []; marks: list = []
+    items: list = []; preds: list = []; excluded: list = []; cooldowns: list = []; marks: list = []; legacy: list = []          # `legacy`: the older marks W, Y, R, kept for the evaluation code and the measured early-warning lift, never shown
     last_s: dict = {}; attackers: dict = {}; pair_max: dict = {}; mutual_done: set = set(); harm_count: dict = {}; bnds: list = []; harm_flags: list = []
     cur = peak = 0; reset = -1; repaired = False; clean = 0; faster_done = False; w_done = False; r_done = False; entered: set = set()
     series: list = []; signs_at: dict = {}; active_ev: list = []; first_harm = None; repairs: list = []
@@ -113,10 +113,10 @@ def run_exchange(ns: Sequence[int], events: Sequence[dict], pos: dict, profile: 
         peak = max(peak, cur)
         for s_, c_ in ((1, "T"), (2, "I"), (3, "E"), (4, "B")):          # one mark per stage: the first message that reaches it (Tension, Incident, Escalation, Breakdown)
             if cur >= s_ and s_ not in entered: entered.add(s_); marks.append({"n": n, "mark": c_, "track": "loud", "stage": s_, "why": f"First message at S{s_} or higher."})
-        if cur >= 3 and not r_done: r_done = True; marks.append({"n": n, "mark": "R", "track": "loud", "why": "First message at S3 or higher."})
+        if cur >= 3 and not r_done: r_done = True; legacy.append({"n": n, "mark": "R", "track": "loud", "why": "First message at S3 or higher."})
         recent = [i for i in items if k - W < i["pos"] <= k and i["key"] != "faster"]
-        if not w_done and cur <= 1 and len(recent) >= 2: w_done = True; marks.append({"n": n, "mark": "W", "track": "loud", "why": f"Two signs within {W} messages while the loud track is at S0 or S1."})
+        if not w_done and cur <= 1 and len(recent) >= 2: w_done = True; legacy.append({"n": n, "mark": "W", "track": "loud", "why": f"Two signs within {W} messages while the loud track is at S0 or S1."})
         series.append({"n": n, "stage": cur})
-    if first_harm is not None and peak >= 2: marks.append({"n": first_harm, "mark": "Y", "track": "loud", "why": "First sign of an exchange that later reaches S2 or higher."})
+    if first_harm is not None and peak >= 2: legacy.append({"n": first_harm, "mark": "Y", "track": "loud", "why": "First sign of an exchange that later reaches S2 or higher."})
     sg = {n: sorted(set(v), key=str) for n, v in signs_at.items()}
-    return {"stage": cur, "peak": peak, "stage_by_message": series, "signs_by_message": sg, "predicates": preds, "marks": marks, "excluded": excluded, "cool_downs": cooldowns, "repairs": repairs}
+    return {"stage": cur, "peak": peak, "stage_by_message": series, "signs_by_message": sg, "predicates": preds, "marks": marks, "legacy_marks": legacy, "excluded": excluded, "cool_downs": cooldowns, "repairs": repairs}

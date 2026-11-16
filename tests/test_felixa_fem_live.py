@@ -30,7 +30,7 @@ def test_no_look_ahead_the_stage_after_message_n_is_the_same_whether_or_not_late
 def test_the_point_of_escalation_is_known_at_the_message_where_it_happens():
     snaps = feed(); pts = snaps[-1]["points"]
     assert pts["first_sign_n"] == 2 and pts["warning_n"] == 3 and pts["hostile_n"] == 4 and pts["escalation_n"] == 5
-    s5 = snaps[4]; assert s5["stage"] == 3 and s5["points"]["escalation_n"] == 5 and any(m["mark"] == "R" and m["n"] == 5 and m["known_at"] == 5 for m in s5["new_marks"])
+    s5 = snaps[4]; assert s5["stage"] == 3 and s5["points"]["escalation_n"] == 5 and any(m["mark"] == "E" and m["n"] == 5 and m["known_at"] == 5 for m in s5["new_marks"])
     assert snaps[3]["points"]["escalation_n"] is None                              # at message 4 nothing says S3 yet
     assert all(snaps[i]["points"]["escalation_n"] is None for i in range(4))
 
@@ -38,7 +38,7 @@ def test_the_point_of_escalation_is_known_at_the_message_where_it_happens():
 def test_the_warning_comes_before_the_first_hostile_incident():
     snaps = feed(); w = next(i for i, s in enumerate(snaps, 1) if s["points"] and s["points"]["warning_n"]); h = next(i for i, s in enumerate(snaps, 1) if s["points"] and s["points"]["hostile_n"])
     assert w == 3 and h == 4 and w < h
-    assert any(m["mark"] == "W" and m["known_at"] == 3 for m in snaps[2]["new_marks"])
+    assert any(m["mark"] == "I" and m["known_at"] == 4 for m in snaps[3]["new_marks"])          # the first hostile message is the I mark (the older W is the point `warning_n`, no longer a mark)
 
 
 def test_a_mark_is_reported_as_new_only_once():

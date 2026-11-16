@@ -25,7 +25,7 @@ def overlay(core: Mapping[str, Any] | None, fem: Mapping[str, Any] | None) -> di
     if not isinstance(fem, Mapping) or fem.get("status") != "read" or not fem.get("exchange_results"):
         out = copy.deepcopy(dict(core)); out["stage_source"] = {"engine": "core", "why": "FEM did not read this chat"}; return out
     out = copy.deepcopy(dict(core)); exs = fem["exchange_results"]
-    ymark = {m["exchange_id"]: m for m in fem.get("marks", []) if m.get("mark") == "Y" and m.get("track") == "loud"}
+    ymark = {m["exchange_id"]: m for m in fem.get("marks", []) if m.get("mark") == "I" and m.get("track") == "loud"}
     used = 0; starts: list[dict] = []
     for ep in out.get("episodes") or []:
         best = max(exs, key=lambda x: _overlap(ep.get("ns"), x.get("ns")), default=None)
@@ -37,7 +37,7 @@ def overlay(core: Mapping[str, Any] | None, fem: Mapping[str, Any] | None) -> di
         y = ymark.get(best.get("exchange_id"))
         if y is not None:
             msg = next((e for e in out.get("events") or [] if e.get("n") == y["n"]), {})
-            ep["escalation_start"] = {"n": y["n"], "message_id": msg.get("message_id") or f"M{y['n']}", "t": msg.get("t"), "why": "the first message with a sign in this exchange, which later reaches S2 or higher"}
+            ep["escalation_start"] = {"n": y["n"], "message_id": msg.get("message_id") or f"M{y['n']}", "t": msg.get("t"), "why": "the first message in this exchange that reaches S2: the first hostile message"}
         else: ep["escalation_start"] = None
         if ep.get("escalation_start"): starts.append({**ep["escalation_start"], "episode_id": ep.get("episode_id"), "stage": ep["stage"]})
         used += 1

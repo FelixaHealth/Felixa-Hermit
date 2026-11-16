@@ -93,7 +93,8 @@ def fem_read(messages: Sequence[Mapping], profile=None, extra: Sequence[Mapping]
     prepared = prepared_from(messages)
     r = fem_adapter.run(prepared, [], profile, "standard", 2, extra, order_fallback=order_fallback)
     if r["status"] != "read": return {"read": False, "reason": r["reason"]}
-    first = lambda mk: min([m["n"] for m in r["marks"] if m["mark"] == mk] or [None], default=None) if any(m["mark"] == mk for m in r["marks"]) else None
+    allmarks = r["marks"] + r.get("legacy_marks", [])          # the older marks W, Y, R are in `legacy_marks` since 2026-11-16 (same rules, same messages)
+    first = lambda mk: min([m["n"] for m in allmarks if m["mark"] == mk] or [None], default=None) if any(m["mark"] == mk for m in allmarks) else None
     loud = [x["loud"] for x in r["exchange_results"]]
     first_s2 = min([s["n"] for x in loud for s in x["by_message"] if s["stage"] >= 2] or [None], default=None) if any(s["stage"] >= 2 for x in loud for s in x["by_message"]) else None
     signs: dict = {}
@@ -102,7 +103,7 @@ def fem_read(messages: Sequence[Mapping], profile=None, extra: Sequence[Mapping]
     for e in r["events"]:
         if e["kind"] == "repair": signs.setdefault(e["n"], set()).add("+")
         if "BND" in e["codes"]: signs.setdefault(e["n"], set()).add("stop")
-    return {"read": True, "mode": r.get("mode"), "loud": max(x["peak"] for x in loud), "quiet": max([p["stage"] for x in r["exchange_results"] for p in x["quiet"]] or [0]), "Y": first("Y"), "R": first("R"), "Q": first("Q"), "W": next((m["n"] for m in r["marks"] if m["mark"] == "W" and m["track"] == "loud"), None),
+    return {"read": True, "mode": r.get("mode"), "loud": max(x["peak"] for x in loud), "quiet": max([p["stage"] for x in r["exchange_results"] for p in x["quiet"]] or [0]), "Y": first("Y"), "R": first("R"), "Q": first("Q"), "W": next((m["n"] for m in allmarks if m["mark"] == "W" and m["track"] == "loud"), None),
             "first_s2": first_s2, "signs": signs, "stance": {e["n"]: STANCE_OF_FEM.get(e["stance"], "other") for e in r["events"] if e["kind"] == "harm"}}
 
 

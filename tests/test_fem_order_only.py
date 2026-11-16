@@ -26,7 +26,7 @@ def test_the_fallback_reads_the_loud_track_and_says_so():
     assert r["status"] == "read" and r["mode"] == "order_only" and "words and message order only" in r["read_basis"]
     assert r["gate"]["passed"] is False                                       # the gate result is kept as it was: the fallback does not pretend the chat had times
     ex = r["exchange_results"][0]
-    assert ex["loud"]["peak"] >= 3 and any(m["mark"] == "R" for m in ex["marks"])
+    assert ex["loud"]["peak"] >= 3 and any(m["mark"] == "E" for m in ex["marks"])
     assert any("words and message order only" in n for n in r["notes"])
 
 

@@ -39,7 +39,7 @@ class LiveReader:
         if ex:
             by = ex["loud"]["by_message"]; first = lambda lvl: next((x["n"] for x in by if x["stage"] >= lvl), None)
             signs = ex["loud"]["signs_by_message"]
-            pts = {"first_sign_n": min((int(k) for k in signs), default=None), "warning_n": next((m["n"] for m in ex["marks"] if m["mark"] == "W" and m["track"] == "loud"), None), "hostile_n": first(2), "escalation_n": first(3), "breakdown_n": first(4)}
+            pts = {"first_sign_n": min((int(k) for k in signs), default=None), "warning_n": next((m["n"] for m in ex.get("legacy_marks", []) if m["mark"] == "W" and m["track"] == "loud"), None), "hostile_n": first(2), "escalation_n": first(3), "breakdown_n": first(4)}
             stage = ex["loud"]["stage"]; stage_name = ex["loud"]["stage_name"]; quiet = [p for p in ex["quiet"] if p["stage"] >= 1]
         self.last = {**base, "exchange": ex["exchange_id"] if ex else None, "stage": stage, "stage_name": stage_name, "peak": ex["loud"]["peak"] if ex else None, "quiet": quiet, "new_marks": new, "points": pts,
                      "note": "A point is what FEM reports, not a verified fact. No accuracy figure exists yet."}
