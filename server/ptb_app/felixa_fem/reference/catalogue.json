@@ -1,5 +1,5 @@
 {
- "version": "fpe-catalogue-0.3.0-draft-full",
+ "version": "fpe-catalogue-0.3.1-draft-full",
  "note": "DRAFT 0.2: every pre-toxic behaviour of the PTB engine (131), FEM's codes, and the eight high-risk detectors, 150 rows. Names, families, lanes, descriptions, examples and notes are LABELS: the rules read only strength, aimed_at, danger, in_ladder and kind (harm or repair). Each of strength, aimed_at, danger, in_ladder on every row is in `taken_not_judged` (copied from a source, reason given) or `judged` (my choice, reason given). Nothing here is validated, and the owner has not confirmed any judged value.",
  "fields_read_by_rules": [
   "strength",
@@ -16,7 +16,7 @@
   "danger": "a black-flag detector; makes B only and never changes S",
   "repair": "marks G"
  },
- "ids": "PTB-xxx = a behaviour of the PTB engine (its own id, with a prefix because the engine's D01-D11 and the safety detectors D01-D20 share ids; a bare D01 is the detector). P01-P15 = FEM's own codes and spec tags (P11 to P14 of the 0.1 sample were replaced by their PTB rows). H01-H04 and Q01-Q04 = safety detectors.",
+ "ids": "PTB-xxx = a behaviour of the PTB engine (its own id, with a prefix because the engine's D01-D11 and the safety detectors D01-D20 share ids; a bare D01 is the detector). P01-P15 = FEM's own codes and spec tags (P11 to P14 of the 0.1 sample were replaced by their PTB rows). H01-H08 and Q01-Q04 = safety detectors.",
  "patterns": [
   {
    "id": "P01",
@@ -5992,6 +5992,110 @@
     "state_today": "new"
    },
    "in_ladder": true
+  },
+  {
+   "id": "H05",
+   "name": "Monitoring and ownership demands",
+   "family": "high risk",
+   "lane": "danger",
+   "kind": "harm",
+   "description": "Demands ongoing access to where someone is, their accounts or their messages, and says what will happen if refused.",
+   "example": "Send me your location all day and your passwords, or you will be sorry.",
+   "example_kind": "message (written for FPL)",
+   "strength": 3,
+   "aimed_at": "person",
+   "danger": true,
+   "codes": [
+    "FBI-007"
+   ],
+   "source": "felixa_safety/data/fbi_safety_55.json FBI-007 (tier High); added 2026-11-15 on the owner's request relayed by FEM; no detector D-code",
+   "judged": {
+    "strength": "judged: the safety library has tiers, not a strength scale; not used by the ladder while danger=yes (a danger pattern makes B only)",
+    "aimed_at": "judged: the alert text describes a demand made to another person, so a person",
+    "danger": "judged: owner asked for these four as High Risk alerts, so B (held, never moves S); the owner's earlier danger facts named only D01, D02, D15, D16"
+   },
+   "taken_not_judged": {
+    "in_ladder": "taken: owner's facts: a danger row makes B only and never changes S"
+   },
+   "in_ladder": false
+  },
+  {
+   "id": "H06",
+   "name": "Debt used as coercive leverage",
+   "family": "high risk",
+   "lane": "danger",
+   "kind": "harm",
+   "description": "Says someone owes a debt or a favour and demands something dangerous, illegal or exploitative as payment.",
+   "example": "You owe me. Carry this package for me or the debt stays.",
+   "example_kind": "message (written for FPL)",
+   "strength": 3,
+   "aimed_at": "person",
+   "danger": true,
+   "codes": [
+    "FBI-008"
+   ],
+   "source": "felixa_safety/data/fbi_safety_55.json FBI-008 (tier High); added 2026-11-15 on the owner's request relayed by FEM; no detector D-code",
+   "judged": {
+    "strength": "judged: the safety library has tiers, not a strength scale; not used by the ladder while danger=yes (a danger pattern makes B only)",
+    "aimed_at": "judged: the alert text describes a demand made to another person, so a person",
+    "danger": "judged: owner asked for these four as High Risk alerts, so B (held, never moves S); the owner's earlier danger facts named only D01, D02, D15, D16"
+   },
+   "taken_not_judged": {
+    "in_ladder": "taken: owner's facts: a danger row makes B only and never changes S"
+   },
+   "in_ladder": false
+  },
+  {
+   "id": "H07",
+   "name": "Compromising disclosure used as leverage",
+   "family": "high risk",
+   "lane": "danger",
+   "kind": "harm",
+   "description": "Says they hold embarrassing information or pictures and uses it to force something or to stop someone leaving.",
+   "example": "I still have your photos. You stay or they get shared.",
+   "example_kind": "message (written for FPL)",
+   "strength": 3,
+   "aimed_at": "person",
+   "danger": true,
+   "codes": [
+    "FBI-009"
+   ],
+   "source": "felixa_safety/data/fbi_safety_55.json FBI-009 (tier Critical); added 2026-11-15 on the owner's request relayed by FEM; no detector D-code",
+   "judged": {
+    "strength": "judged: the safety library has tiers, not a strength scale; not used by the ladder while danger=yes (a danger pattern makes B only)",
+    "aimed_at": "judged: the alert text describes a demand made to another person, so a person",
+    "danger": "judged: owner asked for these four as High Risk alerts, so B (held, never moves S); the owner's earlier danger facts named only D01, D02, D15, D16"
+   },
+   "taken_not_judged": {
+    "in_ladder": "taken: owner's facts: a danger row makes B only and never changes S"
+   },
+   "in_ladder": false
+  },
+  {
+   "id": "H08",
+   "name": "Restricted ability to exit",
+   "family": "high risk",
+   "lane": "danger",
+   "kind": "harm",
+   "description": "Says someone cannot leave a group or arrangement, or will be threatened, shamed or made to pay if they do.",
+   "example": "You are not allowed to leave. If you go, everyone will see what you did.",
+   "example_kind": "message (written for FPL)",
+   "strength": 3,
+   "aimed_at": "person",
+   "danger": true,
+   "codes": [
+    "FBI-011"
+   ],
+   "source": "felixa_safety/data/fbi_safety_55.json FBI-011 (tier High); added 2026-11-15 on the owner's request relayed by FEM; no detector D-code",
+   "judged": {
+    "strength": "judged: the safety library has tiers, not a strength scale; not used by the ladder while danger=yes (a danger pattern makes B only)",
+    "aimed_at": "judged: the alert text describes a demand made to another person, so a person",
+    "danger": "judged: owner asked for these four as High Risk alerts, so B (held, never moves S); the owner's earlier danger facts named only D01, D02, D15, D16"
+   },
+   "taken_not_judged": {
+    "in_ladder": "taken: owner's facts: a danger row makes B only and never changes S"
+   },
+   "in_ladder": false
   }
  ]
 }

@@ -55,4 +55,4 @@ def test_an_unknown_code_or_an_event_without_strength_gives_no_label(monkeypatch
 
 def test_the_copy_is_the_frozen_catalogue():
     doc = json.loads(reference.CATALOGUE.read_text())
-    assert len(doc["patterns"]) == 150 and doc["version"].startswith("fpe-catalogue-0.3.0")
+    assert len(doc["patterns"]) == 154 and doc["version"].startswith("fpe-catalogue-0.3.1")
