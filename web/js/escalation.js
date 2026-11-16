@@ -169,15 +169,42 @@ const countWords = (events) => {
   return [...c].map(([k, n]) => (n === 1 ? k : `${k} ${n} times`)).join(', ');
 };
 
+
+// ---- Toxic library names (R.safety.toxic) and the High Risk matches, shown on the Toxic escalation tab. Names and message numbers only, never words of the chat. A Toxic name never moves a stage, a flag or a mark. ------------------
+const toxicMatches = (R) => ((R && R.safety && R.safety.toxic && Array.isArray(R.safety.toxic.matches)) ? R.safety.toxic.matches : []).filter((m) => m && Array.isArray(m.messages) && (m.name || m.alert_name));
+function toxicByN(R) { const by = new Map(); for (const m of toxicMatches(R)) for (const n of m.messages) { if (!by.has(n)) by.set(n, []); by.get(n).push(m); } return by; }
+const toxicLabel = (m) => `${m.name || m.alert_name}${m.identity_tag ? ' (about who someone is)' : ''}`;
+function toxicTriangle(ms) {
+  const names = [...new Set(ms.map(toxicLabel))], tip = `Toxic: ${names.join(', ')}`;
+  return h('span', { class: 'tx-tri', role: 'img', tabindex: '0', 'aria-label': tip, title: tip });
+}
+function toxicLibrarySection(R) {
+  const T = toxicMatches(R), HR = blackMatches(R, blackHeld(R)), nums = (ns) => ns.slice(0, 8).map((n) => `#${n}`).join(', ') + (ns.length > 8 ? ` and ${ns.length - 8} more` : '');
+  const groups = new Map(); for (const m of T) { const k = m.alert_id || m.name; if (!groups.has(k)) groups.set(k, { m, ns: [] }); for (const n of m.messages) if (!groups.get(k).ns.includes(n)) groups.get(k).ns.push(n); }
+  const toxRows = [...groups.values()].slice(0, 12).map(({ m, ns }) => h('li', { class: 'tx-row' }, toxicTriangle([m]), h('b', null, m.name || m.alert_name), m.alert_id ? h('span', { class: 'tx-id' }, m.alert_id) : null, m.identity_tag ? h('span', { class: 'sf-chip' }, 'About who someone is') : null, h('span', { class: 'tx-ns' }, `Messages ${nums(ns.sort((a, b) => a - b))}`)));
+  const hrRows = HR.slice(0, 12).map((m) => h('li', { class: 'tx-row' }, h('span', { class: 'esc-badge b inline', 'aria-hidden': 'true' }, 'B'), h('b', null, m.name || m.alert_name), h('span', { class: 'tx-ns' }, `Messages ${nums([...m.messages].sort((a, b) => a - b))}`)));
+  return h('section', { class: 'esc-card tx-lib', 'aria-labelledby': 'txl-h' }, h('h2', { id: 'txl-h' }, 'What the libraries found'),
+    h('p', { class: 'hm-sub' }, 'Two libraries name what was found. Toxic: open abuse and mild hate. High Risk: threats, coercion, violence and hate, held for a person to review. A name is something to check, never a conclusion about anyone, and it never changes a stage or a flag.'),
+    h('ul', { class: 'tx-legend' }, h('li', null, h('span', { class: 'tx-tri', 'aria-hidden': 'true' }), 'Toxic name: hover or focus it to see the type'), h('li', null, h('span', { class: 'esc-badge b inline', 'aria-hidden': 'true' }, 'B'), 'Black flag: a High Risk behaviour')),
+    h('h3', null, plural2(T.length, 'Toxic match', 'Toxic matches')),
+    toxRows.length ? h('ul', { class: 'tx-rows' }, toxRows) : h('p', { class: 'small muted' }, 'The Toxic word rules found nothing. They are narrow and miss a lot, so this does not mean the chat is fine.'),
+    groups.size > 12 ? h('p', { class: 'small muted' }, `${groups.size - 12} more Toxic names are not shown.`) : null,
+    h('h3', null, plural2(HR.length, 'High Risk match', 'High Risk matches')),
+    hrRows.length ? h('ul', { class: 'tx-rows' }, hrRows) : h('p', { class: 'small muted' }, 'No High Risk behaviour is held. Finding nothing does not mean a chat is safe.'),
+    HR.length > 12 ? h('p', { class: 'small muted' }, `${HR.length - 12} more are on the High Risk page.`) : null);
+}
+
 function toxicCard(group, E, R) {
   const ep = (E.episodes || []).find((x) => x.episode_id === group[0].episode_id), first = group[0], last = group[group.length - 1];
   const stageOf = new Map(((ep && ep.stage_timeline) || []).map((x) => [x.n, x.stage]));
   const toxicNs = new Set(group.map((x) => x.n));
   const path = (E.events || []).filter((e) => e.episode_id === first.episode_id && e.n >= first.start_n && e.n <= last.n).slice(-24);
+  const txBy = toxicByN(R);
   const chips = h('ol', { class: 'cx-path', 'aria-label': `The steps from message ${first.start_n} to message ${last.n}` }, path.map((e) => {
     const isStart = e.n === first.start_n && first.kind === 'built_up', toxic = toxicNs.has(e.n);
     return h('li', { class: `cx-step ${e.kind}${toxic ? ' toxic' : ''}${isStart ? ' start' : ''}`, 'data-n': String(e.n) },
       isStart ? h('span', { class: 'esc-start inline', role: 'img', 'aria-label': 'Escalation started here', title: 'Escalation started here' }, icon('flag')) : null,
+      txBy.has(e.n) ? toxicTriangle(txBy.get(e.n)) : null,
       h('b', null, `#${e.n}`), h('span', null, e.codes.map((k) => CODE_NAMES[k] || k).join(', ')), stageOf.get(e.n) ? h('i', { class: STAGE_CLASS[stageOf.get(e.n)] || 's0' }, stageOf.get(e.n)) : null);
   }));
   const before = path.filter((e) => e.n < first.n), kinds = [...new Set(group.flatMap((x) => tagText(x.tags)))];
@@ -238,11 +265,11 @@ function blackSection(R) {
 
 function toxicPanel(R) {
   const E = R.escalation, T = E && E.toxic;
-  if (!T) return [blackSection(R), note('There is nothing to show for toxic escalation in this analysis.')];
+  if (!T) return [toxicLibrarySection(R), blackSection(R), note('There is nothing to show for toxic escalation in this analysis.')];
   const inc = Array.isArray(T.incidents) ? T.incidents : [], sm = T.summary || {};
   const intro = h('p', { class: 'esc-lead' }, 'Insults, humiliation, threats, aggression and hostility about who someone is. For each exchange with such messages, this shows the steps that led up to them, in order, and where the escalation started.');
-  const bk = blackSection(R);
-  if (!inc.length) return [intro, bk, note('No insult, aggression or hostility about who someone is was found in the messages that were read. Word rules read English wording and miss a lot. An AI engine can read more.')];
+  const bk = blackSection(R), lib = toxicLibrarySection(R);
+  if (!inc.length) return [intro, lib, bk, note('No insult, aggression or hostility about who someone is was found in the messages that were read. Word rules read English wording and miss a lot. An AI engine can read more.')];
   const by = sm.by_tag || {}, id = sm.identity || {};
   const tile = (label, big, unit, extra) => h('div', { class: 'esc-sum' }, h('p', { class: 'hm-l' }, label), h('p', { class: 'hm-big' }, String(big), h('span', null, unit)), extra ? h('p', { class: 'hm-sub' }, extra) : null);
   const kindsLine = Object.entries(by).map(([k, n]) => `${TAG_WORDS[k] || k} ${n}`).join(' · ');
@@ -253,7 +280,7 @@ function toxicPanel(R) {
     tile('Came in one step', sm.sudden || 0, ' messages', 'Nothing earlier in the exchange was marked.'),
     tile('Escalation started', (E.escalation_starts || []).length, (E.escalation_starts || []).length === 1 ? ' time' : ' times', idLine ? `Hostility about who someone is: ${idLine}.` : null));
   const groups = []; for (const x of inc) { const g = groups.find((q) => q[0].episode_id === x.episode_id); if (g) g.push(x); else groups.push([x]); }
-  return [intro, sums, bk, h('div', { class: 'cx-list' }, groups.slice(0, 12).map((g) => toxicCard(g, E, R))), groups.length > 12 ? h('p', { class: 'small muted' }, `${groups.length - 12} more exchanges are not shown.`) : null,
+  return [intro, sums, lib, bk, h('div', { class: 'cx-list' }, groups.slice(0, 12).map((g) => toxicCard(g, E, R))), groups.length > 12 ? h('p', { class: 'small muted' }, `${groups.length - 12} more exchanges are not shown.`) : null,
     h('p', { class: 'small muted' }, 'A step is a message with marked wording.')];
 }
 

@@ -178,9 +178,9 @@
     ],
     "prerequisite_stages": []
    },
-   "state": "definition_with_proof_obligations",
-   "detector": null,
-   "how_read": null,
+   "state": "executable_shadow_in_part",
+   "detector": "WORDS",
+   "how_read": "A demand for location, passwords, phone or messages together with a claim of ownership or control (or an ongoing demand with a threat), in one message.",
    "validated": false,
    "confidence": "unassessed"
   },
@@ -203,9 +203,9 @@
     ],
     "prerequisite_stages": []
    },
-   "state": "definition_with_proof_obligations",
-   "detector": null,
-   "how_read": null,
+   "state": "executable_shadow_in_part",
+   "detector": "WORDS",
+   "how_read": "A debt claimed together with an exploitative or unlawful service as repayment, in one message.",
    "validated": false,
    "confidence": "unassessed"
   },
@@ -228,9 +228,9 @@
     ],
     "prerequisite_stages": []
    },
-   "state": "definition_with_proof_obligations",
-   "detector": null,
-   "how_read": null,
+   "state": "executable_shadow_in_part",
+   "detector": "WORDS",
+   "how_read": "Possession of intimate or private material claimed together with a demand or a warning, in one message.",
    "validated": false,
    "confidence": "unassessed"
   },
@@ -280,9 +280,9 @@
     ],
     "prerequisite_stages": []
    },
-   "state": "definition_with_proof_obligations",
-   "detector": null,
-   "how_read": null,
+   "state": "executable_shadow_in_part",
+   "detector": "WORDS",
+   "how_read": "A statement that someone cannot leave a group or arrangement, or will pay for leaving, in one message.",
    "validated": false,
    "confidence": "unassessed"
   },
@@ -1454,7 +1454,11 @@
   "covered_in_part": [
    "FBI-001",
    "FBI-002",
+   "FBI-007",
+   "FBI-008",
+   "FBI-009",
    "FBI-010",
+   "FBI-011",
    "FBI-046"
   ],
   "alert_detectors": [

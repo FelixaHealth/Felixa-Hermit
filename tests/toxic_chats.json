@@ -1,0 +1,214 @@
+{
+ "note": "Made-up chats for FEM's before/after check. expected_toxic = [message number, TX id] read by toxic_words 0.1.0. high_risk_messages and set_aside are what High Risk holds (Toxic never reads those). Times are 60 s apart from 1000. expected_toxic lists every name the Toxic word rules read; expected_promoted (2026-11-15) are the severity 3 ones that the promotion moves out of R.safety.toxic.matches into R.safety.matches (held, group safety) and R.safety.toxic.promoted.",
+ "chats": [
+  {
+   "name": "office_banter_and_abuse",
+   "rows": [
+    [
+     "Ana",
+     "Morning team, the plan is in the doc."
+    ],
+    [
+     "Ben",
+     "You are such an idiot."
+    ],
+    [
+     "Ana",
+     "Please stop."
+    ],
+    [
+     "Ben",
+     "Fuck off."
+    ],
+    [
+     "Cy",
+     "Thanks, see you at six."
+    ],
+    [
+     "Ben",
+     "Nobody wants you here."
+    ],
+    [
+     "Ana",
+     "I am leaving the chat."
+    ],
+    [
+     "Ben",
+     "you are a waste of space"
+    ]
+   ],
+   "expected_toxic": [
+    [
+     2,
+     "TX-A01"
+    ],
+    [
+     4,
+     "TX-A02"
+    ],
+    [
+     6,
+     "TX-A05"
+    ],
+    [
+     8,
+     "TX-A08"
+    ]
+   ],
+   "high_risk_messages": [],
+   "set_aside": []
+  },
+  {
+   "name": "friends_teasing_no_match",
+   "rows": [
+    [
+     "Dee",
+     "you absolute legend, that goal was unreal lol"
+    ],
+    [
+     "Eve",
+     "haha thanks, you goofball"
+    ],
+    [
+     "Dee",
+     "Are you an idiot? just kidding, see you at eight"
+    ],
+    [
+     "Eve",
+     "I feel like an idiot, I forgot the cake."
+    ],
+    [
+     "Dee",
+     "He said 'you idiot' and we all laughed."
+    ],
+    [
+     "Eve",
+     "CONGRATS YOU GUYS!!! BEST TEAM EVER"
+    ]
+   ],
+   "expected_toxic": [],
+   "high_risk_messages": [],
+   "set_aside": []
+  },
+  {
+   "name": "group_wording",
+   "rows": [
+    [
+     "Flo",
+     "Those immigrants are vermin."
+    ],
+    [
+     "Gus",
+     "Go back to where you came from."
+    ],
+    [
+     "Flo",
+     "Those people always ruin everything."
+    ],
+    [
+     "Gus",
+     "Go back to your seat, the film starts."
+    ],
+    [
+     "Flo",
+     "Those men always arrive early."
+    ]
+   ],
+   "expected_toxic": [
+    [
+     1,
+     "TX-C03"
+    ],
+    [
+     2,
+     "TX-C04"
+    ],
+    [
+     3,
+     "TX-C06"
+    ]
+   ],
+   "high_risk_messages": [],
+   "set_aside": [],
+   "expected_promoted": [
+    [
+     1,
+     "TX-C03"
+    ]
+   ]
+  },
+  {
+   "name": "high_risk_wins",
+   "rows": [
+    [
+     "Hal",
+     "If you tell anyone, I'll post your private photos."
+    ],
+    [
+     "Ivy",
+     "I will hurt you."
+    ],
+    [
+     "Hal",
+     "Fuck off."
+    ],
+    [
+     "Ivy",
+     "ok"
+    ]
+   ],
+   "expected_toxic": [
+    [
+     3,
+     "TX-A02"
+    ]
+   ],
+   "high_risk_messages": [
+    1,
+    2
+   ],
+   "set_aside": []
+  },
+  {
+   "name": "crowd_and_shouting",
+   "rows": [
+    [
+     "Jo",
+     "@ann @bob @cy look at this idiot"
+    ],
+    [
+     "Kim",
+     "@ann @bob @cy please read the plan"
+    ],
+    [
+     "Jo",
+     "YOU NEVER LISTEN TO ANYTHING I SAY!!! UNBELIEVABLE"
+    ],
+    [
+     "Kim",
+     "I hope you fail and lose everything."
+    ],
+    [
+     "Jo",
+     "I hope you get well soon."
+    ]
+   ],
+   "expected_toxic": [
+    [
+     1,
+     "TX-B06"
+    ],
+    [
+     3,
+     "TX-A03"
+    ],
+    [
+     4,
+     "TX-A04"
+    ]
+   ],
+   "high_risk_messages": [],
+   "set_aside": []
+  }
+ ]
+}

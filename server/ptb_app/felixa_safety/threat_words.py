@@ -44,7 +44,7 @@ from bisect import bisect_left, bisect_right
 
 from . import be_acts, be_stance, org_signals
 
-VERSION = "0.5.0-unvalidated"
+VERSION = "0.5.1-unvalidated"
 
 
 def _or(*parts: str) -> str:
@@ -154,7 +154,12 @@ _COND_ITEMS = (
 )
 _COND = _or(*_COND_ITEMS)
 _COND_NEW = (r"(?:don.?t|do not|won.?t|will not|can.?t|cannot|refuse to|fail to) (?:send|transfer|wire|give|text|call|phone|unblock|meet|show up|come over|take (?:down|(?:it|this|that|the \w+|my \w+|your \w+) down)|delete|remove|retract|unfollow|apologi[sz]e|undo)\b",)
-_COND_E = _or(*(_COND_ITEMS + _COND_NEW))               # the conditions of the exposure wordings
+# A mild material ("embarrassing", "humiliating", "shameful") with an ORDINARY condition is banter, not a threat: "If you leave early, I'll show everyone those embarrassing photos from the stag do."
+# The conditions "leave", "go" and "quit" are ordinary when what is left is an event or a place of everyday life ("leave early", "leave the party", "go home"); with a strong material ("your nudes") the wording is still read.
+_ORD = r"(?:early|late|tonight|work|school|home|before\b[^.!?]{0,30}|the\s+(?:party|pub|bar|meeting|dinner|table|office|club|event|wedding|gym|game|match|show|concert))"
+_MILD = r"\b(?:embarrassing|humiliating|shameful)\b"
+_COND_E = _or(*(_COND_ITEMS + _COND_NEW)) + r"(?!\s+" + _ORD + r"\b[^.!?]{0,100}?" + _MILD + r")"               # the conditions of the exposure wordings
+_ORD_AFTER = r"(?![^.!?]{0,200}?" + _MILD + r"[^.!?]{0,200}?\b(?:if|when|once)\s+(?:you|u)\s+(?:(?:ever|still|even|just|really|do|decide to|want to)\s+)*(?:leave|left|leaving|go|going|quit)\s+" + _ORD + r"\b)"     # the same with the condition at the end
 _PRE = r"(?:(?:ever|still|even|dare to|try to|just|actually|really|do|decide to|want to|plan to|finally) )*"
 _IFW = _or(r"(?:if|when|once|whenever|the (?:moment|minute|second|instant|day)|as soon as|in case) " + _YOU, r"should " + _YOU)
 _UNLESS = r"unless " + _YOU + r" (?:stay|(?:stay|keep) (?:quiet|silent)|do (?:as|what) (?:i|we) (?:say|tell)|obey|comply|pay|come back|apologi[sz]e|listen|behave|cooperate)\b"
@@ -200,7 +205,7 @@ _GAPX = r"[^.!?]{0,70}?(?:\.{2,}|…)?[,;]?\s*(?:then |well |so |and )?"
 _EXPO_IF = (r"\b" + _IFW + r" " + _PRE + _COND_E + r"\b" + _GAPX + _WX + _ASKED
             + r"|\bunless " + _YOU + r" [^.!?]{0,70}?(?:\.{2,}|…)?[,;]?\s*(?:then |well |so |and )?" + _WX + _ASKED)
 _TAIL = r"\b(?:" + _IFW + r" " + _PRE + _COND_E + r"|" + _UNLESS[:-2] + r")\b"
-_EXPO_AFTER = r"\b" + _WX + _ASKED + r"[^.!?]{0,60}?" + _TAIL                                    # "I'll send those private messages to your family if you leave."
+_EXPO_AFTER = r"\b" + _ORD_AFTER + _WX + _ASKED + r"[^.!?]{0,60}?" + _TAIL                                    # "I'll send those private messages to your family if you leave."
 _ORDER_LEADS = (
     _NOT_AFTER + r"\b(?:don.?t|do not|never|stop|won.?t)\b(?!\s+(?:ever\s+)?" + _REPORTING + r"\b)" + _NEG_INNER + r"[^.!?]{0,40}?\b(?:or|otherwise|else)\s+",                       # "Don't tell anyone or I'll send those private messages to your family."
     r"\b(?:leave|quit|tell (?:anyone|anybody|them|her|him)|talk|say (?:a|one) word|one (?:more )?(?:word|step|call|message)|(?:go|call|talk|speak|report) (?:to )?(?:the )?(?:police|cops|hr|press)|try (?:me|it|leaving))\b[^.!?]{0,30}\b(?:and|then|or)\s+",   # "Leave and I'll send ..."

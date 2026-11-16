@@ -18,12 +18,12 @@ function readsBlock(D, ai) {
 
 function libraryBlock(L) {
   const cats = [...new Set(L.entries.map((e) => e.category))].sort(), id = nextId('abl'), box = h('div', { class: 'sf-reads' });
-  const draw = (cat) => mount(box, L.entries.filter((e) => !cat || e.category === cat).map((e) => h('details', { class: 'sf-read', 'data-alert': e.id }, h('summary', null, h('b', null, e.id), ' ', e.title, h('span', { class: 'sf-chip' }, e.detector ? `Read in part by ${e.detector}` : 'Definition only')),
+  const draw = (cat) => mount(box, L.entries.filter((e) => !cat || e.category === cat).map((e) => h('details', { class: 'sf-read', 'data-alert': e.id }, h('summary', null, h('b', null, e.id), ' ', e.title, h('span', { class: 'sf-chip' }, e.detector ? (e.detector === 'WORDS' ? 'Read in part by word rules' : `Read in part by ${e.detector}`) : 'Definition only')),
     h('p', { class: 'small muted' }, `${e.category} · ${e.urgency.replace(/_/g, ' ')}`), h('p', null, e.positive_condition), list('Not this', e.exclusion_and_context_check ? [e.exclusion_and_context_check] : []),
     list('Facts that must each be supported', ((e.proof_obligations && e.proof_obligations.required_facts) || []).map(words)), list('Earlier steps needed', ((e.proof_obligations && e.proof_obligations.prerequisite_stages) || []).map(words)),
     e.how_read ? h('p', { class: 'small muted' }, e.how_read) : null)));
   draw('');
-  return [h('p', { class: 'small muted' }, `${L.entries.length} definitions of high-risk alerts, each with what must be shown before it could count. Four are read in part today. The rest are definitions only. The urgency word says how soon to look, never how severe it is.`),
+  return [h('p', { class: 'small muted' }, `${L.entries.length} definitions of high-risk alerts, each with what must be shown before it could count. ${L.entries.filter((e) => e.detector).length} are read in part today. The rest are definitions only. The urgency word says how soon to look, never how severe it is.`),
     h('label', { class: 'sr-only', for: id }, 'Group of alerts'),
     h('select', { class: 'input', id, on: { change: (e) => draw(e.target.value) } }, h('option', { value: '' }, 'All groups'), cats.map((c) => h('option', { value: c }, c))), box];
 }

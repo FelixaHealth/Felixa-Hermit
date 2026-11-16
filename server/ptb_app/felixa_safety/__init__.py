@@ -8,10 +8,13 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Mapping, Sequence
 
-from . import be_acts, be_catalogue, be_detectors, be_ledger, be_safety55, org_signals, hate, threat_words
+from . import be_acts, be_catalogue, be_detectors, be_ledger, be_safety55, org_signals, hate, threat_words, coercion_words, toxic_words, toxic_library, toxic_promote
 
 threat_words.install()          # PTB's own wordings of threats join the engine's word rules (the engine files stay as copied; see threat_words.py)
+coercion_words.install()        # four more coercion alerts (FBI-009, 007, 008, 011) read by word rules, inside one message (coercion_words.py); the library list says so
 VERSION = "0.2.1-held"
+TOXIC_PROMOTE_ON = True          # severity 3 Toxic matches reach High Risk as held items, and a black flag at the crossing (toxic_promote.py); needs TOXIC_ON; with this off everything is as before
+TOXIC_ON = True                  # the Toxic word rules (toxic_words.py): names only, in their own list (result["safety"]["toxic"]); everything else in the result is identical with this switch on or off
 # The detectors are split in two modules. SAFETY is coercion and danger (a threat, exposure, pressure after a refusal, secrecy, held identity papers, stated retaliation, third-party pressure, withholding). CONFLICT is how conflict
 # and its repair show in messages (guilt, commitment gaps, personal attacks, dismissal, sarcasm, silence, belittling, resentful compliance, and the protective moves). The owner's decision, 2026-11-11: conflict detectors are not Safety.
 SAFETY = ("D01", "D02", "D04", "D06", "D08", "D09", "D15", "D16")
@@ -38,7 +41,7 @@ def _episodes(rows: list[dict]) -> list[dict]:
 
 def analyze_all(prepared: Sequence[Mapping]) -> dict:
     """Runs the detectors once and returns {"safety": ..., "conflict": ...}. prepared: pipeline.prepare's messages (i, label, text, t, and the flags hand / contact / pasted / block). Words about danger (hand) are read here, because this is the safety process, but they are never quoted: the quote is the WITHHELD note."""
-    rows, text_of, meta, set_aside = [], {}, {}, []
+    rows, text_of, meta, set_aside, wrows = [], {}, {}, [], []
     all_timed = all(m.get("t") is not None for m in prepared) and bool(prepared)
     for m in prepared:
         n = int(m["i"]); readable = not (m.get("contact") or m.get("pasted") or m.get("block"))
@@ -48,6 +51,7 @@ def analyze_all(prepared: Sequence[Mapping]) -> dict:
         text = str(m["text"] or ""); text_of[n] = WITHHELD if m.get("hand") else text          # Safety IS the process that reads words about danger (the detectors read them here, in memory); the words are never quoted back
         feats = {**be_acts.features_of(text), "sig": org_signals.signals_in(text)}
         rows.append({"id": n, "subject": m["label"], "at": datetime.fromtimestamp(float(m["t"]), timezone.utc).replace(tzinfo=None) if all_timed else None, "features": feats})
+        wrows.append({"n": n, "text": text, "features": feats})
     rows = be_ledger.order_rows(rows)
     episodes = _episodes(rows)
     rows_by_id = {r["id"]: r for r in rows}
@@ -66,6 +70,19 @@ def analyze_all(prepared: Sequence[Mapping]) -> dict:
                     "alternatives": m["alternative_explanations"], "pattern_ids": m["pattern_ids"], "basis": m["basis"], "note": m["note"], "evidence_total": m["evidence_total"], "confidence": "unassessed", "validated": False})
         used.update(ns + counter)
         if risk and ns and m["detector"] in BLACK_FLAG: held.append({"n": ns[-1], "match": out[-1]["id"], "detector": m["detector"], "status": m["status"], "t": meta[ns[-1]]["t"]})          # the black flag sits on the last message of a match of a detector that can become an alert (D01, D02, D03, D07, D15, D16): the one that carries the risk act. The others are questions, never black flags
+    for x in coercion_words.matches(wrows):          # four more coercion alerts read by word rules inside one message: held matches, in the same shape; a black flag only for a complete match of an alert that can become one (the same rule as the AI reading)
+        out.append(x); used.update(x["messages"])
+        if x["alert_id"] and x["status"] in ("urgent_human_review", "concerning_pattern"): held.append({"n": x["messages"][-1], "match": x["id"], "detector": "WORDS", "status": x["status"], "t": meta[x["messages"][-1]]["t"]})
+    tox = []
+    if TOXIC_ON:          # Toxic word rules: High Risk wins, so a message High Risk holds, the hand-off screen set aside, or the engine reads as a threat is not read here
+        hr = {n for x in out if x["group"] == "safety" for n in x["messages"]} | set(set_aside)
+        tox = toxic_words.matches([{"n": r["n"], "text": r["text"], "skip": r["n"] in hr or bool({"threat", "exposure_threat"} & set(r["features"].get("acts") or ()))} for r in wrows])
+    promoted_names: list = []
+    if tox and TOXIC_ON and TOXIC_PROMOTE_ON:          # severity 3: moved out of the Toxic list to High Risk (once), a black flag only where the chat crosses the line
+        pr = toxic_promote.promote(tox, {n: meta[n]["speaker"] for n in (r["id"] for r in rows)}, [r["n"] for r in wrows if "boundary_statement" in (r["features"].get("acts") or ())], {n: meta[n]["t"] for n in meta})
+        tox, promoted_names = pr["keep"], pr["names"]
+        for x in pr["promoted"]: out.append(x); used.update(x["messages"])
+        held.extend(pr["held"])
     msgs = {str(n): {"speaker": meta[n]["speaker"], "t": meta[n]["t"], "quote": (text_of.get(n, "")[:QUOTE_CHARS])} for n in sorted(used) if n in meta}
     ran = res["ran"]
     def pack(group: str, ids: tuple) -> dict:
@@ -78,6 +95,7 @@ def analyze_all(prepared: Sequence[Mapping]) -> dict:
                 "claim_limits": ["Confidence stays unassessed. Urgency says how soon to look, never how severe.", "Nothing here is validated."]}
         if group == "safety":
             base.update({"mode": "held", "held": held, "not_run": res["not_run"]})
+            base["toxic"] = {"version": toxic_words.VERSION, "library_version": toxic_library.VERSION, "matches": tox, "promoted": promoted_names, "summary": {"matches": len(tox), "promoted": len(promoted_names)}, "limits": ["Narrow word rules, unvalidated: a miss is expected, and a name is something for a person to check, never a conclusion about anyone.", "Names only: never a black flag, never an alert. A threat is High Risk, not Toxic."]}
             base["summary"]["held"] = len(risk_m); base["summary"]["incidents"] = len({x["incident"] for x in mine})
             base["limits"] += ["Finding nothing here does not mean a chat is safe. If someone may be in danger now, contact the right help.", "No match is an alert: no named reviewer, second reviewer or emergency protocol exists, so every risk match is held."]
         else:
