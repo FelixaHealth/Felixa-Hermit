@@ -85,7 +85,14 @@ export function heldFacts(SF, shown = () => true) {
   if (!SF || !Array.isArray(SF.matches)) return { items: [], setAside: 0, flags: [] };
   const items = SF.matches.filter((m) => m && m.held && (m.group || 'safety') === 'safety' && shown(m.status)).map((m) => ({ name: m.alert_name || m.name || 'A pattern', ns: Array.isArray(m.messages) ? m.messages : [] }));
   const n = SF.summary && Number.isFinite(SF.summary.set_aside) ? SF.summary.set_aside : (Array.isArray(SF.set_aside) ? SF.set_aside.length : 0);
-  const flags = [...new Set((Array.isArray(SF.held) ? SF.held : []).filter((x) => x && Number.isFinite(x.n) && shown(x.status)).map((x) => x.n))].sort((a, b) => a - b);          // the black flags: where the reading moves into High Risk
+  const nameOf = (id) => { const m = SF.matches.find((x) => x && x.id === id); return m ? (m.alert_name || m.name || '') : ''; };
+  const seen = new Set(), flags = [];          // the black flags: where the reading moves into High Risk, and every direct threat, pressure after a refusal, exposure threat, held identity papers and complete coercion match; once per message and name
+  for (const x of (Array.isArray(SF.held) ? SF.held : [])) {
+    if (!x || !Number.isFinite(x.n) || !shown(x.status)) continue;
+    const name = nameOf(x.match), key = `${x.n}|${name}`;
+    if (!seen.has(key)) { seen.add(key); flags.push({ n: x.n, name }); }
+  }
+  flags.sort((a, b) => a.n - b.n);
   return { items, setAside: n, flags };
 }
 
@@ -95,7 +102,7 @@ function heldBlock(H) {
   const more = H.items.length - 8;
   return h('div', { class: 'fem-held', role: 'status' }, h('h3', null, 'Black Flags: held for a person'),
     H.items.length ? h('p', { class: 'hm-sub' }, 'The safety reading found wording a person should look at. None of it is an alert, and none of it changes a stage.') : null,
-    H.flags.length ? h('p', null, h('b', null, `Black flag at ${H.flags.length > 1 ? 'messages' : 'message'} ${H.flags.join(', ')}.`), ' The chat moves into High Risk here. A person should review it.') : null,
+    H.flags.length ? h('div', null, h('p', { class: 'hm-sub' }, 'Each black flag marks a message where the chat moves into High Risk. A person should review it.'), h('ul', null, H.flags.map((f) => h('li', null, h('b', null, 'Black flag: '), `${f.name ? `${f.name}, ` : ''}message ${f.n}`)))) : null,
     H.items.length ? h('ul', null, H.items.slice(0, 8).map((x) => h('li', null, `${x.name}: ${where(x.ns)}`))) : null,
     more > 0 ? h('p', { class: 'hm-sub' }, `${more} more on the Safety page.`) : null,
     H.setAside ? h('p', { class: 'hm-sub' }, `${H.setAside} message${H.setAside === 1 ? ' was' : 's were'} set aside because of words about danger. FEM did not read ${H.setAside === 1 ? 'it' : 'them'}, so its stage may miss ${H.setAside === 1 ? 'it' : 'them'}.`) : null,
