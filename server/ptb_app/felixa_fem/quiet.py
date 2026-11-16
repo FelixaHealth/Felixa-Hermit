@@ -33,6 +33,9 @@ def run_exchange(ns: Sequence[int], sig: dict, msgpos: dict, profile: Profile) -
         inst = sorted(set(ign) | {n for n in again if by_n[n]["speaker"] == who}, key=lambda n: opos[n])
         warn = next((y for x, y in zip(inst, inst[1:]) if opos[y] - opos[x] < W and (q2 is None or msgpos[y] < msgpos[q2])), None) if above else None          # a warning needs a pattern: two quiet signs from a person who stands out from the group
         if warn is not None: legacy.append({"n": warn, "mark": "W", "track": "quiet", "person": who, "why": f"Two quiet signs within {W} messages before the quiet track reaches Q2."})
-        if q2 is not None: marks.append({"n": q2, "mark": "Q", "track": "quiet", "person": who, "why": "First message at Q2: the third unanswered message while others keep talking."})
+        if q2 is not None:
+            asked_again = any(n in again and by_n[n]["speaker"] == who for n in again)
+            name = "Not answered, then left" if q3 is not None else ("Asked again, still not answered" if asked_again else "Not answered while others keep talking")          # a description of what the data shows, never a claim about why (no "stonewalling" or "ghosting": those say someone did it on purpose)
+            marks.append({"n": q2, "mark": "Q", "track": "quiet", "person": who, "why": "First message at Q2: the third unanswered message while others keep talking.", "pattern": [{"id": None, "name": name, "family": "quiet"}]})
         people.append({"person": who, "stage": stage, "ignored_ns": ign, "unanswered_share": r["share"], "group_median_share": r["group_median_share"], "q2_n": q2, "q3_n": q3, "others_talking": talk, "confidence": ("possible" if stage == 1 else "pattern" if stage >= 2 else None), "read_as": (SAYS_Q1 if stage == 1 else SAYS if stage >= 2 else None)})
     return {"people": people, "marks": marks, "legacy_marks": legacy}

@@ -27,7 +27,7 @@ export function coreFacts(E) {
   const tl = eps.flatMap((e) => (Array.isArray(e.stage_timeline) ? e.stage_timeline : []));
   const first = (lv) => { const hit = tl.filter((x) => (LEVEL[x.stage] || 0) >= lv).map((x) => x.n); return hit.length ? Math.min(...hit) : null; };
   const top = eps.reduce((m, e) => Math.max(m, LEVEL[e.stage] || 0), 0);
-  return { stage: top, s2: first(2), s3: first(3) };
+  return { stage: top, s1: first(1), s2: first(2), s3: first(3), s4: first(4) };
 }
 
 // A Toxic name for a counted message (names only; it never moves a stage). Joined by message number to the mark FEM made there, and only when the Toxic entry names the same finding (its ESC code matches the Pattern Library row of the mark). T is R.safety.toxic.
@@ -39,7 +39,7 @@ export function toxicNameFor(mark, T) {
   return [...new Set(hit.map((m) => m.name || m.alert_name))].slice(0, 2).join(', ');
 }
 
-// What FEM says: the same, plus the early warning and the quiet track. `read: false` carries the plain reason.
+// What FEM says: the first message of each stage (the marks T, I, E, B, with the pattern name when there is one) and the quiet track. `read: false` carries the plain reason.
 export function femFacts(F, T) {
   if (!F) return null;
   if (F.status !== 'read') return { read: false, failed: F.status === 'failed', reason: F.reason || 'FEM did not read this chat.' };
@@ -51,7 +51,8 @@ export function femFacts(F, T) {
   // The name the pattern library gives the first message of a mark (a label only; it changes no stage and no mark). '' when the mark has none.
   const pat = (m) => { const hit = marks.filter((x) => x.mark === m && x.track === 'loud').sort((a, b) => a.n - b.n)[0]; const p = hit && Array.isArray(hit.pattern) ? hit.pattern[0] : null; const tx = toxicNameFor(hit, T); return p && p.name ? (tx ? `${p.name}: ${tx}` : p.name) : ''; };
   const quiet = ex.flatMap((x) => (Array.isArray(x.quiet) ? x.quiet : []));
-  return { read: true, warningPattern: pat('W'), s3Pattern: pat('R'), stage: ex.reduce((m, x) => Math.max(m, (x.loud && x.loud.peak) || 0), 0), s2: first(2), s3: first(3), warning: mk('W', 'loud'), quiet: quiet.reduce((m, p) => Math.max(m, p.stage || 0), 0), quietMark: mk('Q', 'quiet'),
+  const qm = marks.filter((x) => x.mark === 'Q' && x.track === 'quiet').sort((a, b) => a.n - b.n)[0]; const quietPattern = qm && Array.isArray(qm.pattern) && qm.pattern[0] && qm.pattern[0].name ? qm.pattern[0].name : '';          // what the data showed (never why)
+  return { read: true, s1Pattern: pat('T'), s2Pattern: pat('I'), s3Pattern: pat('E'), s4Pattern: pat('B'), stage: ex.reduce((m, x) => Math.max(m, (x.loud && x.loud.peak) || 0), 0), s1: first(1), s2: first(2), s3: first(3), s4: first(4), quiet: quiet.reduce((m, p) => Math.max(m, p.stage || 0), 0), quietMark: mk('Q', 'quiet'), quietPattern,
     orderOnly: F.mode === 'order_only', closeCall: ex.some((x) => x.loud && x.loud.close_call && x.loud.close_call.is) };
 }
 
@@ -62,8 +63,8 @@ export function differences(core, fem) {
   if (!fem || !fem.read) return [];
   const out = [];
   if (core.stage !== fem.stage) out.push(`The highest stage differs: the Core says S${core.stage}, FEM says S${fem.stage}.`);
+  if (core.s2 !== fem.s2) out.push(`The first hostile message differs: the Core says ${at(core.s2)}, FEM says ${at(fem.s2)}.`);
   if (core.s3 !== fem.s3) out.push(`The first escalating message differs: the Core says ${at(core.s3)}, FEM says ${at(fem.s3)}.`);
-  if (fem.warning != null) out.push(`FEM gave an early warning at message ${fem.warning}. The Core has no early warning.`);
   if (fem.quiet >= 1) out.push(`FEM's quiet track reached Q${fem.quiet} (${QUIET[fem.quiet].toLowerCase()}). The Core has no quiet track.`);
   return out;
 }
@@ -173,10 +174,11 @@ export function femPanel(R, repaint, shown) {
   return wrap(apply, h('table', { class: 'fem-table', 'aria-label': 'The Core and FEM side by side' }, h('thead', null, h('tr', null, h('th', null, ''), h('th', null, 'Core'), h('th', null, 'FEM'))),
     h('tbody', null,
       row('Highest stage', `S${C.stage}: ${NAMES[C.stage]}`, `S${F.stage}: ${NAMES[F.stage]}`),
-      row('First hostile incident (S2)', at(C.s2), at(F.s2)),
-      row('First escalating message (S3)', at(C.s3), withName(F.s3, F.s3Pattern)),
-      row('Early warning', 'not given', withName(F.warning, F.warningPattern)),
-      row('Quiet track', 'not given', F.orderOnly ? 'Off: no times' : F.quiet ? `Q${F.quiet}: ${QUIET[F.quiet]}${F.quietMark != null ? ` (from message ${F.quietMark})` : ''}` : 'Q0: Nothing'))),
+      row('S1 Tension (T): first sign of tension', at(C.s1), withName(F.s1, F.s1Pattern)),
+      row('S2 Incident (I): first hostile message', at(C.s2), withName(F.s2, F.s2Pattern)),
+      row('S3 Escalation (E): it feeds itself', at(C.s3), withName(F.s3, F.s3Pattern)),
+      row('S4 Breakdown (B)', at(C.s4), withName(F.s4, F.s4Pattern)),
+      row('Quiet track (Q): frozen out', 'not given', F.orderOnly ? 'Off: no times' : F.quiet ? `Q${F.quiet}: ${QUIET[F.quiet]}${F.quietMark != null ? ` (from message ${F.quietMark}${F.quietPattern ? `: ${F.quietPattern}` : ''})` : ''}` : 'Q0: Nothing'))),
     rereadBlock(R, repaint), rd, h('p', { class: 'hm-sub' }, profileLine(R.fem)), R.fem.reader_failed ? h('p', { class: 'esc-note', role: 'status' }, 'The AI reader did not work for this chat, so it was read with word rules only. Word rules find much less: treat the stage as weaker.') : null, F.orderOnly ? h('p', { class: 'esc-note', role: 'status' }, R.fem.read_basis || 'Read from words and message order only.') : null,
     F.closeCall ? h('p', { class: 'esc-note', role: 'status' }, 'This is a close call. The stage sits on the border between S2 and S3 and rests on the least evidence that moves it over. A different reader could draw the line one stage away.') : null,
     HB,

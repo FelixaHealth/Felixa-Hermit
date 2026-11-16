@@ -327,3 +327,13 @@ def test_mild_digs_from_several_people_are_not_s3_until_one_attack_is_clear():
     assert ("widening", 3) in preds(r) and stages(ex) == [0, 1, 1, 1] and "R" not in [m for _, m in marks(ex)]          # three people at one target, all mild: still S1
     r, ex = go(rows + [("A", "You are clueless."), ("C", "You are useless.")], mild + [c(5, ["ESC-02"], 2, "B"), c(6, ["ESC-02"], 2, "B")])
     assert stages(ex)[-2:] == [2, 3]                                                                                   # one clear attack is S2; the second one is where it feeds itself
+
+
+def test_the_q_mark_carries_a_description_of_what_was_seen_never_a_claim_about_why():
+    r, ex, p = q(freeze(extra=3))
+    qm = next(m for m in ex["marks"] if m["mark"] == "Q")
+    assert qm["pattern"] == [{"id": None, "name": "Not answered while others keep talking", "family": "quiet"}] or qm["pattern"][0]["name"] in ("Asked again, still not answered", "Not answered, then left")
+    assert all(set(x) == {"id", "name", "family"} for x in qm["pattern"])
+    banned = ("stonewall", "ghost", "silent treatment", "ignoring you")          # these say someone did it on purpose
+    assert not any(b in qm["pattern"][0]["name"].lower() for b in banned)
+    assert not any("pattern" in m for m in ex["marks"] if m["track"] == "quiet" and m["mark"] != "Q")
