@@ -495,3 +495,6 @@ Built from the owner's approved mockup. `web/js/fem_chart.js`:
 
 ## Deployed to the live app on 8795 (2026-11-16, owner said yes)
 Copied (my files only): config.py, main.py, pipeline.py, fem_adapter.py, fem_as_core.py, fem_reader.py, felixa_fem/, web/js (api, escalation, extras, fem_chart, fem_panel), escalation.css. Not copied (other sessions): felixa_safety/__init__.py, tem*.py, coercion_words2.py, safety_library.json, mock.js, demo_showcase_chat.csv. Backup of the old folders: ~/Library/Application Support/PTB/app_backup_20261116_234312. Restarted with launchctl kickstart (com.felixa.ptb.server). Checked: imports with the app Python, / and /js/fem_chart.js and /api/options answer 200, no errors in server.log.
+
+## Deployed again: the Toxic module (TEM) and the coercion rules (2026-11-16, owner said yes and to keep updating)
+Copied: felixa_safety/__init__.py, tem.py, tem_gaming.py, coercion_words2.py, web/demo/safety_library.json (other sessions files, copied whole after the safety tests passed: 4870 passed, safety_ui 16 checks). Backup: app_backup_20261116_234924. R.safety.tem is now produced in the live app; the chart combines the two stage lines (higher wins, labelled). Owner: keep updating TEM here as it is built (each update: related tests green, backup, copy, restart, check).
