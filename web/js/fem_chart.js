@@ -173,7 +173,7 @@ export function stageChart(model, from = 0) {
       svg.append(personIcon(32, ly - 3, colourOf(who), who, 1), svgEl('text', { x: 46, y: ly, 'dominant-baseline': 'central', fill: 'currentColor', 'font-size': 12, 'font-weight': 500 }, who),
         svgEl('line', { x1: 76, x2: 660, y1: ly, y2: ly, stroke: 'currentColor', 'stroke-opacity': 0.15, 'stroke-width': 0.5 }));
       const special = new Set();
-      for (const n of mine.filter((n) => model.hr.includes(n))) { special.add(n); svg.append(tag(xOf.get(n), ly - 8, 'HR', FILL.HR, 22));          // never faded }
+      for (const n of mine.filter((n) => model.hr.includes(n))) { special.add(n); svg.append(tag(xOf.get(n), ly - 8, 'HR', FILL.HR, 22)); }          // the High Risk mark is never faded
       for (const n of mine.filter((n) => model.toxic.includes(n) && !special.has(n))) { special.add(n); put(skull(xOf.get(n), ly), n); }
       for (const n of mine.filter((n) => !special.has(n))) put(svgEl('circle', { cx: xOf.get(n), cy: ly, r: 2.4, fill: '#5F5E5A' }), n);
       for (const m of model.marks.filter((m) => m.mark === 'G' && model.speaker.get(m.n) === who)) put(tag(xOf.get(m.n), ly - 26, 'G', FILL.G), m.n);
