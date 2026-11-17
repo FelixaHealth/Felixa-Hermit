@@ -398,7 +398,7 @@
 .tx-id, .tx-ns { font-size: .8125rem; color: var(--ink-3); }
 .fem-chart { margin: 12px 0; }
 .fem-chart svg { max-width: 680px; display: block; }
-.fem-legend { list-style: none; padding: 0; margin: 8px 0; columns: 2; font-size: 13px; }
+.fem-legend { list-style: none; padding: 0; margin: 8px 0; columns: 2; font-size: 0.8125rem; }
 .fem-legend li { margin: 2px 0; break-inside: avoid; }
 
 .fem-pill { display: inline-block; padding: 0 8px; margin-right: 6px; border-radius: 4px; border: 1px solid; font-weight: 500; font-size: 0.9em; }
