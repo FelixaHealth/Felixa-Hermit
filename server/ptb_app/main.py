@@ -179,7 +179,7 @@ class FemStagesIn(Strict):
 class FemIn(Strict):
     reader_model: Optional[str] = Field(None, max_length=120, pattern=r"^[A-Za-z0-9._:/\-]+$")          # an Ollama model of this computer that reads the chat first (the AI reader); left out = word rules only. The same chat, time frame, volume and context as the run
     apply: Optional[bool] = None          # step H: put FEM's stages into the Core's answer (the "escalation" part of the reply), so the pages show FEM's reading; default off, the Core's answer is returned as it is
-    profile: Optional[Literal["general", "gaming_adults", "kids"]] = None          # the setting FEM reads with; left out = the context decides (Gaming and adults for the gaming area of an Online community, General otherwise; Kids only when chosen)
+    profile: Optional[Literal["general", "gaming_adults", "gaming_shooter", "gaming_team", "gaming_casual", "kids"]] = None          # the setting FEM reads with; left out = the context decides (Gaming and adults for the gaming area of an Online community, General otherwise; Kids only when chosen)
     order_fallback: bool = True          # a chat with too few times and reply links is read from words and message order only (loud track; quiet track off) and says so. FEM always reads; False restores the strict gate
 
 

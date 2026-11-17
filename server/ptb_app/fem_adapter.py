@@ -10,6 +10,7 @@ from typing import Any, Mapping, Sequence
 
 from . import escalation_adapter as ea
 from . import felixa_fem
+from .felixa_fem import gaming, profiles as felixa_fem_profiles
 
 WITHHELD = ea.WITHHELD
 _rx = ea._rx
@@ -133,6 +134,7 @@ def run(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any
     `reader`: what the AI reader did (its model and how many messages it read). If it was asked and not one window worked, the answer is "not read" (never calm): the reading was meant to include the AI and does not."""
     msgs = fem_messages(prepared); held = {m["n"] for m in msgs if m["_held"]}
     cands = candidates_for(msgs, flags, banter) + [c for c in guard_ai(extra, msgs) if c.get("n") not in held]
+    cands = gaming.guard(cands, msgs, felixa_fem_profiles.get(profile)[0])          # in-game talk is banter in a gaming setting (gaming.py); nothing else changes
     res = (felixa_fem.analyze if phase == 2 else felixa_fem.analyze_phase1)([{k: v for k, v in m.items() if not k.startswith("_")} for m in msgs], cands, profile, **({"order_fallback": True} if order_fallback else {}))
     held_l = sorted(held)
     for e in res["events"]:
@@ -189,7 +191,7 @@ def parse_reader_output(text: str) -> list[dict] | None:
 
 # Which FEM profile (spec section 2) a run uses. The app's context decides unless the person chose one in the FEM tab. Only the gaming area of an Online community maps to "Gaming and adults"; every other context uses General.
 # Kids is never guessed (the app does not know anyone's age): it is used only when the person picks it. A profile moves thresholds and baselines, never what a sign means, and never the High Risk lane.
-PROFILE_CHOICES = ("general", "gaming_adults", "kids")
+PROFILE_CHOICES = ("general", "gaming_adults", "gaming_shooter", "gaming_team", "gaming_casual", "kids")          # the game categories are picked by the person; the context only ever suggests Gaming and adults
 PROFILE_OF_AREA = {("online_community", "gaming"): "gaming_adults"}
 
 

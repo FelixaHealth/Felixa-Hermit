@@ -22,9 +22,9 @@ def _bnd(e: dict) -> bool: return "BND" in e["codes"]
 
 def _usable(e: dict, profile: Profile, repeat_ns: set, objected) -> str | None:
     """None if the event may be used by the loud track, else why not (profile rules, spec 2)."""
-    if profile.name == "gaming_adults":
-        refs = {s.get("ref") for s in e["sources"]}
-        if refs == {SWEAR_REF}: return "swearing alone does not count in this profile"
+    refs = {s.get("ref") for s in e["sources"]}
+    if profile.swearing.startswith("alone") and refs == {SWEAR_REF}: return "swearing alone does not count in this profile"
+    if "objects or it repeats" in profile.mild_digs:
         if e["strength"] == 1 and not (objected(e) or e["n"] in repeat_ns or e.get("repeat_of") in repeat_ns): return "a mild dig counts in this profile only if the other objects or it repeats"
     return None
 

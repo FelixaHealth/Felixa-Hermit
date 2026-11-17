@@ -92,5 +92,6 @@ eq(chartLegend(cmW).some((r) => r[0] === 'wording'), true, 'chart: the legend ex
 eq(chartModel(temF).points.map((p) => p.stage), [0, 1, 1, 1, 0], 'chart: without the Toxic module nothing changes');
 eq(chartModel(temF, [], [], [], null, { timeline: [] }).drivers, [], 'chart: an empty Toxic timeline changes nothing');
 eq([defaultFrom('kids'), defaultFrom('general'), defaultFrom('gaming_adults'), defaultFrom('unknown'), defaultFrom(undefined)], [0, 1, 2, 1, 1], 'filter: each audience starts at its own stage; an unknown one is General');
-eq(Object.keys(AUDIENCE_FROM), ['kids', 'general', 'gaming_adults'], 'filter: one start stage for each audience of FEM');
+eq(Object.keys(AUDIENCE_FROM), ['kids', 'general', 'gaming_adults', 'gaming_shooter', 'gaming_team', 'gaming_casual'], 'filter: one start stage for each audience of FEM');
+eq([defaultFrom('gaming_shooter'), defaultFrom('gaming_team'), defaultFrom('gaming_casual')], [3, 2, 1], 'filter: the game categories start at their own stage');
 console.log(bad ? `${bad} of ${count} FAILED` : `fem_panel: ${count} checks passed`); process.exit(bad ? 1 : 0);

@@ -262,7 +262,7 @@ def test_presence_messages_are_not_speech():
 def test_profiles_are_data_and_unknown_means_general_and_says_so():
     assert (profiles.PROFILES["kids"].ignored_after_k, profiles.PROFILES["general"].ignored_after_k, profiles.PROFILES["gaming_adults"].ignored_after_k) == (1, 2, 3)
     assert (profiles.PROFILES["kids"].window, profiles.PROFILES["general"].window) == (8, 6)
-    assert [(p.outlook_medium, p.outlook_high) for p in profiles.PROFILES.values()] == [(2, 5), (3, 6), (4, 8)]
+    assert [(p.outlook_medium, p.outlook_high) for p in list(profiles.PROFILES.values())[:3]] == [(2, 5), (3, 6), (4, 8)]          # Kids, General, Gaming and adults; the game categories follow
     r = analyze_phase1(chat([("A", "a"), ("B", "b")]), [], "office")
     assert r["profile"]["name"] == "general" and r["profile"]["known"] is False and any("not known" in n for n in r["notes"])
     assert analyze_phase1(chat([("A", "a"), ("B", "b")]), [], "Gaming and adults")["profile"]["name"] == "gaming_adults"

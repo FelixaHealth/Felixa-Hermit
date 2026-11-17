@@ -10,7 +10,7 @@ const STAGE_OF = { T: 1, I: 2, E: 3, B: 4 };
 const FILL = { T: ['#FAEEDA', '#BA7517', '#633806'], I: ['#FAC775', '#854F0B', '#412402'], E: ['#F0997B', '#993C1D', '#4A1B0C'], B: ['#E24B4A', '#A32D2D', '#FFFFFF'], G: ['#9FE1CB', '#0F6E56', '#085041'], R: ['#C0DD97', '#3B6D11', '#173404'], Q: ['#CECBF6', '#534AB7', '#26215C'], HR: ['#000000', '#B4B2A9', '#FFFFFF'] };
 export const CATEGORY = { 'pre-toxic': { label: 'Pre-toxic (yellow)', fill: ['#FAC775', '#854F0B', '#412402'] }, toxic: { label: 'Toxic (red)', fill: ['#E24B4A', '#A32D2D', '#FFFFFF'] }, high_risk: { label: 'High Risk (black)', fill: ['#000000', '#B4B2A9', '#FFFFFF'] } };
 const PEOPLE = ['#0F9D8A', '#D4537E', '#3C3489', '#8A6D3B', '#1B8FB0', '#7A7A00', '#444441', '#B8860B'];          // one colour for each pseudonym, in order of first appearance
-export const AUDIENCE_FROM = { kids: 0, general: 1, gaming_adults: 2 };          // the stage the filter starts at for each audience (the owner's design: the meter belongs to the audience): Kids see everything from S0, General from S1 (Tension), Gaming and adults from S2 (Incident)
+export const AUDIENCE_FROM = { kids: 0, general: 1, gaming_adults: 2, gaming_shooter: 3, gaming_team: 2, gaming_casual: 1 };          // the stage the filter starts at for each audience (the owner's design: the meter belongs to the audience): Kids see everything from S0, General from S1 (Tension), Gaming and adults from S2 (Incident)
 export const defaultFrom = (name) => (Object.prototype.hasOwnProperty.call(AUDIENCE_FROM, name) ? AUDIENCE_FROM[name] : AUDIENCE_FROM.general);
 const STAGE_NAMES = ['S0 Calm', 'S1 Tension', 'S2 Incident', 'S3 Escalation', 'S4 Breakdown'];
 const chosen = new WeakMap();          // the stage a person picked for this reading
@@ -228,5 +228,5 @@ export function chartBlock(F, SF, flagNs, empathyNs = [], times = null) {
   return h('div', { class: 'fem-chart' }, h('h3', null, 'Felixa Escalation Module (FEM)'), chips, svg,
     h('ul', { class: 'fem-keys' }, chartLegend(m).map(([c, t]) => h('li', null, keyIcon(c), t))),
     m.minutes ? null : h('p', { class: 'hm-sub' }, 'This chat has no times, so no time line is drawn.'), off,
-    h('p', { class: 'hm-sub' }, 'A mark sits on the first message that reaches a stage. It describes messages, not who is to blame. Click a person to see their own line. The Show from buttons fade everything below a stage (Kids start at S0, General at S1, Gaming and adults at S2). Disagreement and conflict are not drawn here: open the Disagreement and Conflict tabs.'));
+    h('p', { class: 'hm-sub' }, 'A mark sits on the first message that reaches a stage. It describes messages, not who is to blame. Click a person to see their own line. The Show from buttons fade everything below a stage (Kids start at S0, General at S1, Gaming and adults at S2, shooters at S3). Disagreement and conflict are not drawn here: open the Disagreement and Conflict tabs.'));
 }

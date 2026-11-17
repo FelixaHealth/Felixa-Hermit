@@ -112,7 +112,7 @@ function heldBlock(H) {
 }
 
 // Which setting (profile) FEM read with and why: chosen in the tab, decided by the context, or General because nothing more specific fits. A setting moves thresholds, never what a sign means.
-const PROFILE_LABEL = { general: 'General', gaming_adults: 'Gaming and adults', kids: 'Kids' };
+const PROFILE_LABEL = { general: 'General', gaming_adults: 'Gaming and adults', gaming_shooter: 'Shooters and battle royale', gaming_team: 'Team strategy games', gaming_casual: 'Casual, co-op and family games', kids: 'Kids' };
 export function profileLine(F) {
   if (!F || !F.profile || !F.profile.name) return '';
   const label = PROFILE_LABEL[F.profile.name] || 'General';
@@ -154,7 +154,7 @@ export function femPanel(R, repaint, shown) {
     const ms = localModels(S.options), pick = h('select', { class: 'input fem-reader', 'aria-label': 'How FEM reads the chat', on: { change: (e) => { choice.model = e.target.value; repaint(); } } },
       h('option', { value: '', selected: readerNow() === '' }, 'Word rules only (no AI)'), ms.map((m) => h('option', { value: m.id, selected: readerNow() === m.id }, `AI reader on this computer: ${m.label}`)));
     const setPick = h('select', { class: 'input fem-reader', 'aria-label': 'The setting FEM reads with', on: { change: (e) => { choice.profile = e.target.value; repaint(); } } },
-      h('option', { value: '', selected: !choice.profile }, 'Automatic: from the context'), h('option', { value: 'general', selected: choice.profile === 'general' }, 'General'), h('option', { value: 'gaming_adults', selected: choice.profile === 'gaming_adults' }, 'Gaming and adults'), h('option', { value: 'kids', selected: choice.profile === 'kids' }, 'Kids'));
+      h('option', { value: '', selected: !choice.profile }, 'Automatic: from the context'), h('option', { value: 'general', selected: choice.profile === 'general' }, 'General'), h('option', { value: 'gaming_adults', selected: choice.profile === 'gaming_adults' }, 'Gaming and adults'), h('option', { value: 'gaming_shooter', selected: choice.profile === 'gaming_shooter' }, 'Shooters and battle royale (Fortnite, Call of Duty)'), h('option', { value: 'gaming_team', selected: choice.profile === 'gaming_team' }, 'Team strategy games (League, Dota, Overwatch)'), h('option', { value: 'gaming_casual', selected: choice.profile === 'gaming_casual' }, 'Casual, co-op and family games (Minecraft, Roblox)'), h('option', { value: 'kids', selected: choice.profile === 'kids' }, 'Kids'));
     const how = h('p', { class: 'hm-sub' }, ms.length ? 'The AI reader runs on Ollama on this computer. Your text does not leave it. It is slower than word rules and finds much more. If it does not work, FEM says so and shows nothing as calm.' : 'The AI reader needs Ollama on this computer. It was not found, so FEM reads with word rules only.');
     return wrap(ms.length ? h('div', { class: 'fem-pick' }, h('label', { class: 'hm-sub' }, 'Read with'), pick) : null, h('div', { class: 'fem-pick' }, h('label', { class: 'hm-sub' }, 'Setting'), setPick), h('p', { class: 'hm-sub' }, 'A setting moves how much counts as a warning sign. It never changes what a sign means, and it never changes the High Risk lane.'), how, btn, st === 'failed' ? h('p', { class: 'field-error', role: 'alert' }, 'FEM could not read this chat now. Nothing is shown as calm. You can try again.') : null,
       !S.jobId ? h('p', { class: 'hm-sub' }, 'The chat is no longer on the server, so FEM cannot read it. Run the analysis again.') : null);
