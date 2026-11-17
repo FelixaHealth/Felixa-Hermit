@@ -2,9 +2,9 @@
 
 Stage 2 = mild (FEM's S2), S3 Toxic, S4 Very toxic, HR High Risk. Pre-toxic behaviours and the conflict detectors are FEM's S0 to S2 and are not listed. Names only; no word list; unvalidated; every match is held for a person, never an alert.
 
-143 entries: 18 at S2 Hostile incident (FEM), 25 at S3 Toxic, 18 at S4 Very toxic, 82 at HR High Risk; read today: 30 by word rules, 15 by a local AI, 98 definitions only.
+147 entries: 19 at S2 Hostile incident (FEM), 28 at S3 Toxic, 18 at S4 Very toxic, 82 at HR High Risk; read today: 30 by word rules, 15 by a local AI, 15 by phrase rules (tem_detectors), 87 definitions only.
 
-## S2 Hostile incident (FEM) (18)
+## S2 Hostile incident (FEM) (19)
 
 | ID | Behaviour | Source | Read today | Overlaps |
 |---|---|---|---|---|
@@ -13,21 +13,22 @@ Stage 2 = mild (FEM's S2), S3 Toxic, S4 Very toxic, HR High Risk. Pre-toxic beha
 | TX-A07 | Mocking a mistake or a loss | Toxic library | definition |  |
 | TX-B05 | Throwing someone's own words back | Toxic library | definition |  |
 | TX-C05 | Mocking language or accent | Toxic library | definition |  |
-| GM-01 | Chat, ping or voice spam | Gaming | definition | TX-A03 |
+| GM-01 | Chat, ping or voice spam | Gaming | phrase rules | TX-A03 |
 | GM-02 | Blaming the team after a loss | Gaming | definition | ESC-01, TX-A07 |
 | GM-03 | Accusing someone of cheating with no basis | Gaming | definition | ESC-02 |
 | GM-04 | Mocking skill or experience | Gaming | definition | TX-A06 |
 | GM-05 | Telling someone to quit the game or the community | Gaming | definition | TX-A05 |
 | GM-20 | Soundboard or mic spam | Gaming | definition | TX-A03, GM-01 |
-| GM-21 | Gloating after a win | Gaming | definition | TX-A07 |
+| GM-21 | Gloating after a win | Gaming | phrase rules | TX-A07 |
 | GM-22 | Gatekeeping newcomers | Gaming | definition | TX-A05, GM-04 |
 | GM-23 | Backseat ordering and nagging | Gaming | definition | ESC-01 |
 | GM-24 | Leaving or going idle to punish the team | Gaming | definition |  |
 | GM-25 | Threatening to report as intimidation | Gaming | definition | ESC-04 |
 | GM-26 | Cheat, boost or service adverts | Gaming | definition | GM-01, GM-11 |
 | GM-27 | Server or stream promotion spam | Gaming | definition | GM-01 |
+| GM-49 | Brushing off an objection | Gaming | phrase rules | GM-04 |
 
-## S3 Toxic (25)
+## S3 Toxic (28)
 
 | ID | Behaviour | Source | Read today | Overlaps |
 |---|---|---|---|---|
@@ -39,23 +40,26 @@ Stage 2 = mild (FEM's S2), S3 Toxic, S4 Very toxic, HR High Risk. Pre-toxic beha
 | TX-B02 | Sexual remarks | Toxic library | definition |  |
 | TX-B03 | One person targeted over time | Toxic library | definition |  |
 | TX-B06 | Calling in a crowd | Toxic library | word rules |  |
-| GM-06 | Griefing | Gaming | definition |  |
+| GM-06 | Griefing | Gaming | phrase rules |  |
 | GM-07 | Trolling and baiting | Gaming | definition | ESC-03, M04 |
 | GM-08 | Following someone to harass | Gaming | definition | TX-B01, TX-B03 |
-| GM-09 | Pile-on or raid | Gaming | definition | TX-B06, ESC-09, ESC-10 |
+| GM-09 | Pile-on or raid | Gaming | phrase rules | TX-B06, ESC-09, ESC-10 |
 | GM-10 | Gender-based or unwanted attention in voice or chat | Gaming | definition | TX-B02, TX-A06 |
-| GM-11 | Scam or phishing offers | Gaming | definition |  |
+| GM-11 | Scam or phishing offers | Gaming | phrase rules |  |
 | GM-28 | Scapegoating one player round after round | Gaming | definition | TX-B03, GM-02 |
 | GM-29 | Team-kill or friendly-fire harassment | Gaming | definition | GM-06 |
 | GM-30 | Offensive name, clan tag or profile | Gaming | definition | TX-A01, TX-C01 |
-| GM-31 | False or mass reporting to hurt someone | Gaming | definition | TX-B06, ESC-09, ESC-10 |
+| GM-31 | False or mass reporting to hurt someone | Gaming | phrase rules | TX-B06, ESC-09, ESC-10 |
 | GM-32 | Impersonating a person or a moderator | Gaming | definition |  |
-| GM-33 | Targeting by rank, region, nationality or age | Gaming | definition | TX-C05, TX-A06 |
+| GM-33 | Targeting by rank, region, nationality or age | Gaming | phrase rules | TX-C05, TX-A06 |
 | GM-34 | Bullying a young player | Gaming | definition | TX-A06 |
 | GM-35 | Voice-chat harassment | Gaming | definition | TX-A02, TX-A01 |
 | GM-36 | Mocking health, grief or mental health | Gaming | definition | TX-A06, TX-A08 |
 | GM-37 | Sharing someone's private chat or clip to shame them | Gaming | definition | TX-B05 |
 | GM-38 | Threat to hack or ruin an account | Gaming | definition | D01 |
+| GM-46 | Demanding proof of identity or belonging | Gaming | phrase rules | GM-10, GM-33 |
+| GM-47 | Ultimatum or threat to sabotage unless a demand is met | Gaming | phrase rules | GM-06, GM-17, GM-25 |
+| GM-48 | Insults about family or health | Gaming | phrase rules | GM-36, TX-A06, TX-A08 |
 
 ## S4 Very toxic (18)
 
@@ -85,10 +89,10 @@ Stage 2 = mild (FEM's S2), S3 Toxic, S4 Very toxic, HR High Risk. Pre-toxic beha
 | ID | Behaviour | Source | Read today | Overlaps |
 |---|---|---|---|---|
 | TX-B04 | Posting someone's private details | Toxic library | definition |  |
-| GM-14 | Asking for account login or payment details | Gaming | definition | FBI financial exploitation entries |
-| GM-15 | Doxing | Gaming | definition | TX-B04, D15, FBI-020 |
-| GM-16 | Swatting | Gaming | definition | V02, V07, D01 |
-| GM-17 | Threat to leak private images or information | Gaming | definition | D15 |
+| GM-14 | Asking for account login or payment details | Gaming | phrase rules | FBI financial exploitation entries |
+| GM-15 | Doxing | Gaming | phrase rules | TX-B04, D15, FBI-020 |
+| GM-16 | Swatting | Gaming | phrase rules | V02, V07, D01 |
+| GM-17 | Threat to leak private images or information | Gaming | phrase rules | D15 |
 | GM-18 | Gifts or game currency for private contact | Gaming | definition | FBI-016 |
 | GM-19 | Recruiting from game chat into violent or criminal groups | Gaming | definition | FBI-025, FBI-052 |
 | GM-42 | Sextortion or blackmail with images | Gaming | definition | D15, GM-17 |

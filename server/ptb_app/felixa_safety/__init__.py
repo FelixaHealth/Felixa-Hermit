@@ -8,13 +8,14 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Mapping, Sequence
 
-from . import be_acts, be_catalogue, be_detectors, be_ledger, be_safety55, org_signals, hate, threat_words, coercion_words, coercion_words2, toxic_words, toxic_library, toxic_promote, tem, tem_lexicon
+from . import be_acts, be_catalogue, be_detectors, be_ledger, be_safety55, org_signals, hate, threat_words, coercion_words, coercion_words2, toxic_words, toxic_library, toxic_promote, tem, tem_lexicon, tem_detectors
 
 threat_words.install()          # PTB's own wordings of threats join the engine's word rules (the engine files stay as copied; see threat_words.py)
 coercion_words2.install()        # four more (FBI-006, 005, 012, 003) read by word rules (coercion_words2.py)
 coercion_words.install()        # four more coercion alerts (FBI-009, 007, 008, 011) read by word rules, inside one message (coercion_words.py); the library list says so
 VERSION = "0.2.1-held"
 TOXIC_PROMOTE_ON = True          # severity 3 Toxic matches reach High Risk as held items, and a black flag at the crossing (toxic_promote.py); needs TOXIC_ON; with this off everything is as before
+TEM_DETECTORS_ON = True          # the phrase-shape readers in tem_detectors (Toxic patterns list): feed TEM's gaming matches and stop requests; needs TEM_ON; a failure never stops a run
 TEM_ON = True                    # TEM (tem.py): read-only stages S3 Toxic, S4 Very toxic and HR from the matches above, in result["safety"]["tem"] only; everything else in the result is identical with this switch on or off
 TOXIC_ON = True                  # the Toxic word rules (toxic_words.py): names only, in their own list (result["safety"]["toxic"]); everything else in the result is identical with this switch on or off
 # The detectors are split in two modules. SAFETY is coercion and danger (a threat, exposure, pressure after a refusal, secrecy, held identity papers, stated retaliation, third-party pressure, withholding). CONFLICT is how conflict
@@ -91,7 +92,18 @@ def analyze_all(prepared: Sequence[Mapping], game_setting: str | None = None) ->
     if TEM_ON:
         try:
             lex = tem_lexicon.matches([{"n": r["n"], "text": r["text"], "skip": r["n"] in hr_ns or bool({"threat", "exposure_threat"} & set(r["features"].get("acts") or ()))} for r in wrows]) if TEM_ON else []
-            tem_out = tem.read({"matches": out, "toxic": {"matches": tox}}, (), lex, {n: meta[n]["speaker"] for n in (r["id"] for r in rows)}, [r["n"] for r in wrows if "boundary_statement" in (r["features"].get("acts") or ())], len(prepared), game_setting=game_setting, texts={r["n"]: r["text"] for r in wrows}, by_setting=True)
+            spk = {n: meta[n]["speaker"] for n in (r["id"] for r in rows)}; stops0 = [r["n"] for r in wrows if "boundary_statement" in (r["features"].get("acts") or ())]; texts = {r["n"]: r["text"] for r in wrows}
+            gam, stops1, dsum = (), stops0, None
+            if TEM_DETECTORS_ON:
+                try:          # two passes: TEM's own matches switch on the group readers (pile-on, loops, banter, blame), then TEM reads again with the new gaming matches and stop requests
+                    first = tem.read({"matches": out, "toxic": {"matches": tox}}, (), lex, spk, stops0, len(prepared), game_setting=game_setting, texts=texts)
+                    ev = [{"n": m["n"], "stage": m["stage"]} for m in (first or {}).get("matches", []) if not m["hr"] and m["counted"] and 2 <= m["stage"] <= 4]
+                    det = tem_detectors.read_chat([{"i": r["n"], "label": r["speaker"], "text": r["text"], "t": r["t"]} for r in wrows], hostile_events=ev, stops=stops0)
+                    gam, stops1 = det["gaming"], sorted(set(stops0) | set(det["stops"]))
+                    dsum = {"version": det["version"], "signals": det["signals"], "suppressed": det["suppressed"], "limits": det["limits"]}
+                except Exception: gam, stops1, dsum = (), stops0, None
+            tem_out = tem.read({"matches": out, "toxic": {"matches": tox}}, gam, lex, spk, stops1, len(prepared), game_setting=game_setting, texts=texts, by_setting=True)
+            if tem_out is not None and dsum is not None: tem_out["detectors"] = dsum
         except Exception: tem_out = None          # never stops a run
     msgs = {str(n): {"speaker": meta[n]["speaker"], "t": meta[n]["t"], "quote": (text_of.get(n, "")[:QUOTE_CHARS])} for n in sorted(used) if n in meta}
     ran = res["ran"]

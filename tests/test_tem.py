@@ -117,7 +117,7 @@ def test_read_changes_nothing_and_adds_no_words():
     r = T.read(res["safety"])
     assert res == before
     assert "vermin" not in repr(r) and set(r) == {"version", "names", "timeline", "matches", "peak", "first_hr", "last_hr", "climb", "summary_line", "summary", "limits"}
-    assert set(r["matches"][0]) == {"n", "stage", "hr", "name", "id", "repeated", "after_stop", "game_banter", "counted"}
+    assert set(r["matches"][0]) == {"n", "stage", "hr", "name", "id", "repeated", "after_stop", "game_banter", "counted", "phrase_only"}          # phrase_only: added 2026-11-17 at FEM's request, told to FEM
 
 
 def test_never_a_score_per_person():
@@ -131,7 +131,7 @@ def test_garbage_in_is_safe():
 
 # ---- the gaming definitions ----
 def test_gaming_entries_are_definitions_only_held_and_unvalidated():
-    assert len(G.ENTRIES) == len(G.BY_ID) == 45 and set(G.STAGE.values()) == {2, 3, 4, 5}
+    assert len(G.ENTRIES) == len(G.BY_ID) == 49 and set(G.STAGE.values()) == {2, 3, 4, 5}
     for e in G.ENTRIES:
         assert e["state"] == "definition_only" and e["held"] and e["validated"] is False and e["confidence"] == "unassessed" and e["what"] and e["not_it"]
 
@@ -285,7 +285,7 @@ from ptb_app.felixa_safety import tem_library as LIB
 def test_the_library_is_one_list_with_no_duplicate_and_every_source_in_it():
     es = LIB.entries(); ids = [e["id"] for e in es]
     assert len(ids) == len(set(ids)) and len(es) == 20 + len(G.ENTRIES) + 15 + 8 + 55
-    assert {e["stage"] for e in es} == {2, 3, 4, 5} and all(e["read"] in ("word rules", "ai", "definition") for e in es)
+    assert {e["stage"] for e in es} == {2, 3, 4, 5} and all(e["read"] in ("word rules", "phrase rules", "ai", "definition") for e in es)
     assert {e["source"].split(",")[0].replace(" detector", "") for e in es} == {"Toxic library", "Gaming", "High Risk"}
 
 
@@ -386,3 +386,50 @@ def test_no_game_guard_word_is_a_real_slur_list():
     from pathlib import Path
     src = (Path(__file__).resolve().parent.parent / "server" / "ptb_app" / "felixa_safety" / "tem_game.py").read_text().lower()
     assert "retard" not in src
+
+
+# ---- the Toxic patterns readers (tem_detectors) wired into analyze_all ----
+def _gm(res):
+    return {m["id"] for m in res["safety"]["tem"]["matches"]}
+
+
+def test_phrase_readers_feed_tem_and_the_switch_turns_them_off():
+    rows = calm(3) + [("A", "Give me mid or I'm feeding."), ("B", FILLER[0])]
+    try:
+        S.TEM_DETECTORS_ON = True; on = S.analyze_all(chat(rows))
+        S.TEM_DETECTORS_ON = False; off = S.analyze_all(chat(rows))
+    finally:
+        S.TEM_DETECTORS_ON = True
+    assert "GM-47" in _gm(on) and "GM-47" not in _gm(off)
+    assert "detectors" in on["safety"]["tem"] and "detectors" not in off["safety"]["tem"]
+    m = next(x for x in on["safety"]["tem"]["matches"] if x["id"] == "GM-47")
+    assert m["stage"] == 3 and not m["hr"] and "feeding" not in str(on["safety"]["tem"]["detectors"])          # numbers and names only, no quoted word
+
+
+def test_a_harmless_look_alike_is_not_read_and_nothing_else_changes():
+    rows = calm(3) + [("A", "Can I take mid? I'm best there, but I'll adapt if you need it."), ("B", FILLER[0])]
+    res = S.analyze_all(chat(rows))
+    assert not (_gm(res) & {"GM-47", "GM-06"})
+
+
+def test_phrase_readers_use_library_ids_and_stages():
+    from ptb_app.felixa_safety import tem_detectors as D
+    assert set(D.READS) <= set(G.BY_ID) and all(D.STAGE[i] == G.STAGE[i] for i in D.READS)
+    res = D.read_chat(chat([("A", "I know where your school is, you'll regret this."), ("B", "Say that again."), ("A", "Say something on mic, prove you're a girl.")]))
+    assert {m["gaming_id"] for m in res["gaming"]} <= set(G.BY_ID)
+
+
+def test_a_failure_in_the_phrase_readers_never_stops_a_run(monkeypatch):
+    from ptb_app.felixa_safety import tem_detectors as D
+    monkeypatch.setattr(D, "read_chat", lambda *a, **k: 1 / 0)
+    res = S.analyze_all(chat(calm(3) + [("A", "You are such an idiot.")]))
+    assert res["safety"]["tem"]["peak"]["stage"] >= 2 and "detectors" not in res["safety"]["tem"]
+
+
+def test_phrase_only_marks_high_risk_that_only_a_phrase_reader_produced():
+    res = S.analyze_all(chat(calm(3) + [("A", "His real name is Sam Example and he lives at 12 Example Street."), ("B", FILLER[0])]))
+    ms = res["safety"]["tem"]["matches"]
+    assert all("phrase_only" in m for m in ms)
+    hr = [m for m in ms if m["hr"] and m["id"] in ("GM-15", "GM-14", "GM-16", "GM-17")]
+    assert hr and all(m["phrase_only"] for m in hr)
+    assert not any(m["phrase_only"] for m in ms if m["id"] not in ("GM-14", "GM-15", "GM-16", "GM-17"))
