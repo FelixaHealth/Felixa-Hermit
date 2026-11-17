@@ -69,7 +69,10 @@ const cmT = chartModel({ ...chartF, timing: { status: 'on', markers: [{ n: 3, ki
 eq(cmT.timing.map((t) => t.kind + t.n), ['pestering3', 'hr_repeat4'], 'chart: timing markers of the exchange only, never one for a message that is not there');
 eq([cmT.timing[1].overlapsQuiet, cmT.timingOff], [true, ''], 'chart: the overlap with the quiet track is carried; no off text while the track is on');
 eq(chartModel({ ...chartF, timing: { status: 'off', reason: 'No times.', markers: [] } }).timingOff, 'No times.', 'chart: an off track says why');
-eq(chartLegend(cmT).map((r) => r[0]).includes('M'), true, 'chart: the legend lists the behavioural marker');
+eq(chartLegend(cmT).map((r) => r[0]).includes('M'), false, 'chart: the markers have no row on the chart, so no legend line (they stay in the list)');
+const cmC = chartModel(chartF, [], [], [], { base: '2026-10-12T09:10:00', n: [1, 2, 3], s: [0, 300, 7200] });
+eq([...cmC.clock.values()].slice(0, 3), ['09:10', '09:15', '11:10'], 'chart: the timeline gives each message its time of day');
+eq(chartModel(chartF).clock, null, 'chart: no timeline without times');
 const cmR = chartModel({ ...chartF, exchange_results: chartF.exchange_results.map((x) => ({ ...x, loud: { ...x.loud, cool_downs: [{ n: 3, from: 1, to: 0 }, { n: 4, from: 2, to: 1 }, { n: 99, to: 0 }] } })) }, [], [], [3, 99, 3]);
 eq([cmR.resolved, cmR.empathy], [[3], [3]], 'chart: Resolved only where the stage came back to S0; Empathy only on messages of the chart');
 eq(chartLegend(cmR).map((r) => r[0]).filter((c) => c === 'R' || c === 'green E triangle'), ['R', 'green E triangle'], 'chart: the legend lists Resolved and Empathy when drawn');

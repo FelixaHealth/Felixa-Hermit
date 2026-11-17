@@ -480,3 +480,4 @@ The owner decided: "Make it default. Never allow not to read. Always read." This
 - Green R: drawn where the loud stage came back to S0 after a repair (from the exchange's `cool_downs`, no engine change).
 - Green E triangle: drawn on messages the Tracks Empathy row marked (`R.tracks` empathy `marked`); only when the Empathy track was ticked for the run.
 - Disagreement icon: still not drawn. No per-message disagreement signal exists outside the word lists inside Conflict; needs a decision on what counts.
+- Timeline: a time-of-day line under the message numbers (from `R.times`; none without times). The behavioural-markers row is removed from the chart (it repeated the Q and stage marks); the list below the chart stays.
