@@ -91,7 +91,7 @@ def test_mild_and_clear_toxic_matches_never_promote():
 def test_everything_is_as_before_with_the_promotion_switch_off():
     rows = two([("A", SEV3), ("B", FILLER[2]), ("A", "These people are animals."), ("B", "You are such an idiot.")])
     off, base = run(rows, promote=False), run(rows, toxic=False)
-    strip = lambda r: {k: v for k, v in copy.deepcopy(r).items() if k != "toxic"}
+    strip = lambda r: {k: v for k, v in copy.deepcopy(r).items() if k not in ("toxic", "tem")}
     assert strip(off) == strip(base) and any(m["alert_id"] == "TX-C03" for m in off["toxic"]["matches"]) and off["toxic"]["promoted"] == [] and off["toxic"]["summary"]["promoted"] == 0
 
 

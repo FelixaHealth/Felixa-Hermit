@@ -20,7 +20,7 @@ MIXED = chat([("A", "Morning all, the plan is in the doc."), ("B", "You are such
 
 
 def strip(res):
-    r = copy.deepcopy(res); r.pop("toxic", None); return r
+    r = copy.deepcopy(res); r.pop("toxic", None); r.pop("tem", None); return r          # TEM reads the Toxic matches, so it differs with Toxic off; it has its own tests
 
 
 def test_toxic_names_appear_in_their_own_list_and_nowhere_else():

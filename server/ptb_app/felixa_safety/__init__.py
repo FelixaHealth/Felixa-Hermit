@@ -8,13 +8,14 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Mapping, Sequence
 
-from . import be_acts, be_catalogue, be_detectors, be_ledger, be_safety55, org_signals, hate, threat_words, coercion_words, coercion_words2, toxic_words, toxic_library, toxic_promote
+from . import be_acts, be_catalogue, be_detectors, be_ledger, be_safety55, org_signals, hate, threat_words, coercion_words, coercion_words2, toxic_words, toxic_library, toxic_promote, tem, tem_lexicon
 
 threat_words.install()          # PTB's own wordings of threats join the engine's word rules (the engine files stay as copied; see threat_words.py)
 coercion_words2.install()        # four more (FBI-006, 005, 012, 003) read by word rules (coercion_words2.py)
 coercion_words.install()        # four more coercion alerts (FBI-009, 007, 008, 011) read by word rules, inside one message (coercion_words.py); the library list says so
 VERSION = "0.2.1-held"
 TOXIC_PROMOTE_ON = True          # severity 3 Toxic matches reach High Risk as held items, and a black flag at the crossing (toxic_promote.py); needs TOXIC_ON; with this off everything is as before
+TEM_ON = True                    # TEM (tem.py): read-only stages S3 Toxic, S4 Very toxic and HR from the matches above, in result["safety"]["tem"] only; everything else in the result is identical with this switch on or off
 TOXIC_ON = True                  # the Toxic word rules (toxic_words.py): names only, in their own list (result["safety"]["toxic"]); everything else in the result is identical with this switch on or off
 # The detectors are split in two modules. SAFETY is coercion and danger (a threat, exposure, pressure after a refusal, secrecy, held identity papers, stated retaliation, third-party pressure, withholding). CONFLICT is how conflict
 # and its repair show in messages (guilt, commitment gaps, personal attacks, dismissal, sarcasm, silence, belittling, resentful compliance, and the protective moves). The owner's decision, 2026-11-11: conflict detectors are not Safety.
@@ -40,7 +41,7 @@ def _episodes(rows: list[dict]) -> list[dict]:
     return [{"seq": i + 1, "evidence_ids": ids} for i, ids in enumerate(out)]
 
 
-def analyze_all(prepared: Sequence[Mapping]) -> dict:
+def analyze_all(prepared: Sequence[Mapping], game_setting: str | None = None) -> dict:
     """Runs the detectors once and returns {"safety": ..., "conflict": ...}. prepared: pipeline.prepare's messages (i, label, text, t, and the flags hand / contact / pasted / block). Words about danger (hand) are read here, because this is the safety process, but they are never quoted: the quote is the WITHHELD note."""
     rows, text_of, meta, set_aside, wrows = [], {}, {}, [], []
     all_timed = all(m.get("t") is not None for m in prepared) and bool(prepared)
@@ -85,6 +86,13 @@ def analyze_all(prepared: Sequence[Mapping]) -> dict:
         tox, promoted_names = pr["keep"], pr["names"]
         for x in pr["promoted"]: out.append(x); used.update(x["messages"])
         held.extend(pr["held"])
+    tem_out = None
+    hr_ns = {n for x in out if x["group"] == "safety" for n in x["messages"]} | set(set_aside)
+    if TEM_ON:
+        try:
+            lex = tem_lexicon.matches([{"n": r["n"], "text": r["text"], "skip": r["n"] in hr_ns or bool({"threat", "exposure_threat"} & set(r["features"].get("acts") or ()))} for r in wrows]) if TEM_ON else []
+            tem_out = tem.read({"matches": out, "toxic": {"matches": tox}}, (), lex, {n: meta[n]["speaker"] for n in (r["id"] for r in rows)}, [r["n"] for r in wrows if "boundary_statement" in (r["features"].get("acts") or ())], len(prepared), game_setting=game_setting, texts={r["n"]: r["text"] for r in wrows}, by_setting=True)
+        except Exception: tem_out = None          # never stops a run
     msgs = {str(n): {"speaker": meta[n]["speaker"], "t": meta[n]["t"], "quote": (text_of.get(n, "")[:QUOTE_CHARS])} for n in sorted(used) if n in meta}
     ran = res["ran"]
     def pack(group: str, ids: tuple) -> dict:
@@ -98,6 +106,7 @@ def analyze_all(prepared: Sequence[Mapping]) -> dict:
         if group == "safety":
             base.update({"mode": "held", "held": held, "not_run": res["not_run"]})
             base["toxic"] = {"version": toxic_words.VERSION, "library_version": toxic_library.VERSION, "matches": tox, "promoted": promoted_names, "summary": {"matches": len(tox), "promoted": len(promoted_names)}, "limits": ["Narrow word rules, unvalidated: a miss is expected, and a name is something for a person to check, never a conclusion about anyone.", "Names only: never a black flag, never an alert. A threat is High Risk, not Toxic."]}
+            if tem_out is not None: base["tem"] = tem_out
             base["summary"]["held"] = len(risk_m); base["summary"]["incidents"] = len({x["incident"] for x in mine})
             base["limits"] += ["Finding nothing here does not mean a chat is safe. If someone may be in danger now, contact the right help.", "No match is an alert: no named reviewer, second reviewer or emergency protocol exists, so every risk match is held."]
         else:
