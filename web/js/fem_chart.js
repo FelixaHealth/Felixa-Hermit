@@ -12,6 +12,8 @@ export const CATEGORY = { 'pre-toxic': { label: 'Pre-toxic (yellow)', fill: ['#F
 const PEOPLE = ['#0F9D8A', '#D4537E', '#3C3489', '#8A6D3B', '#1B8FB0', '#7A7A00', '#444441', '#B8860B'];          // one colour for each pseudonym, in order of first appearance
 export const AUDIENCE_FROM = { kids: 0, general: 1, gaming_adults: 2, gaming_shooter: 3, gaming_team: 2, gaming_casual: 1 };          // the stage the filter starts at for each audience (the owner's design: the meter belongs to the audience): Kids see everything from S0, General from S1 (Tension), Gaming and adults from S2 (Incident)
 export const defaultFrom = (name) => (Object.prototype.hasOwnProperty.call(AUDIENCE_FROM, name) ? AUDIENCE_FROM[name] : AUDIENCE_FROM.general);
+// The Toxic module (TEM) block to read for the audience: the shooters and team blocks are lenient with game banter (soft Toxic rows are not counted); Gaming and adults reads the team block; every other audience reads the default block.
+export const temFor = (tem, name) => { if (!tem || typeof tem !== 'object') return null; const by = tem.by_setting && typeof tem.by_setting === 'object' ? tem.by_setting : {}; const key = name === 'gaming_shooter' ? 'gaming_shooter' : (name === 'gaming_team' || name === 'gaming_adults') ? 'gaming_team' : null; return (key && by[key]) || tem; };
 const STAGE_NAMES = ['S0 Calm', 'S1 Tension', 'S2 Incident', 'S3 Escalation', 'S4 Breakdown'];
 const chosen = new WeakMap();          // the stage a person picked for this reading
 const GROUP_GAP = 3;          // marks of one kind this many messages apart or less are drawn as one group
@@ -52,12 +54,15 @@ export function chartModel(F, flagNs = [], toxicNs = [], empathyNs = [], times =
   const speaker = new Map(((F.behaviour && Array.isArray(F.behaviour.per_message)) ? F.behaviour.per_message : []).filter((m) => m && ns.has(m.n) && m.speaker).map((m) => [m.n, String(m.speaker)]));
   const order = []; for (const p of points) { const s = speaker.get(p.n); if (s && !order.includes(s)) order.push(s); }
   const colour = new Map(order.map((s, i) => [s, PEOPLE[i % PEOPLE.length]]));
-  const tox = only(toxicNs), hr = only([...(Array.isArray(flagNs) ? flagNs : []), ...(tem && Array.isArray(tem.matches) ? tem.matches.filter((m) => m && m.hr).map((m) => m.n) : [])]);
+  const matchesOf = tem && Array.isArray(tem.matches) ? tem.matches.filter((m) => m && ns.has(m.n)) : [];
+  const banter = [...new Set(matchesOf.filter((m) => m.counted === false && !m.hr).map((m) => m.n))].sort((a, b) => a - b);          // soft Toxic rows read as game banter: shown faded, no stage
+  const hrBanter = [...new Set(matchesOf.filter((m) => m.hr && m.game_banter).map((m) => m.n))].sort((a, b) => a - b);          // a held match on game talk: keeps its mark and says a person decides
+  const tox = only(toxicNs).filter((n) => !banter.includes(n)), hr = only([...(Array.isArray(flagNs) ? flagNs : []), ...(tem && Array.isArray(tem.matches) ? tem.matches.filter((m) => m && m.hr).map((m) => m.n) : [])]);
   const harm = new Map();
   for (const e of Array.isArray(F.events) ? F.events : []) if (e && e.kind === 'harm' && e.counts !== false && ns.has(e.n) && e.speaker) harm.set(String(e.speaker), (harm.get(String(e.speaker)) || 0) + 1);
   for (const n of [...tox, ...hr]) { const s = speaker.get(n); if (s) harm.set(s, (harm.get(s) || 0) + 1); }
   const conflict = [...harm].filter(([, c]) => c >= MIN_ACTS).sort((a, b) => b[1] - a[1] || order.indexOf(a[0]) - order.indexOf(b[0])).map(([p]) => p);
-  return { points, drivers, minutes, marks, resolved, empathy: only(empathyNs), quiet, timing, timingOff: F.timing && F.timing.status === 'off' ? (F.timing.reason || '') : '', hr, toxic: tox, speaker, colour, conflict };
+  return { banter, hrBanter, points, drivers, minutes, marks, resolved, empathy: only(empathyNs), quiet, timing, timingOff: F.timing && F.timing.status === 'off' ? (F.timing.reason || '') : '', hr, toxic: tox, speaker, colour, conflict };
 }
 
 // The message numbers with a Toxic match (the matches and the promoted ones) and with a High Risk flag, from R.safety.
@@ -142,18 +147,20 @@ export function stageChart(model, from = 0) {
   }
   for (const d of model.drivers || []) { const x = xOf.get(d.from), y = Y.get(d.from); svg.append(svgEl('text', { x, y: y + 14, 'text-anchor': 'middle', fill: 'currentColor', 'fill-opacity': 0.75, 'font-size': 9 }, 'wording')); below.push({ k: 0, x1: x - 18, x2: x + 18 }); }          // a rise from wording is labelled
   // Below the line: Toxic, High Risk and Empathy, in groups.
-  const belowGroup = (ns, symbol, fade = true) => {
+  const belowGroup = (ns, symbol, fade = true, note = '', soft = false) => {
     for (const grp of groupsOf(ns)) {
       const x1 = xOf.get(grp[0]), x2 = xOf.get(grp[grp.length - 1]), cx = (x1 + x2) / 2, k = room(below, x1 - 8, x2 + 40), yb = Y.get(grp[0]) + 16 + 24 * k, who = whoOf(grp);
-      const g = svgEl('g', null);
+      const g = svgEl('g', null); if (note) g.append(svgEl('title', null, note));
       if (grp.length > 1) g.append(bracket(x1, x2, yb - 4, yb + 2));
       g.append(symbol(cx, yb + 16));
       who.filter(isIn).forEach((p, i) => g.append(personIcon(cx + 22 + 11 * i, yb + 16, colourOf(p), p, 0.7)));
-      if (fade) put(mk(g, who), grp[0]); else svg.append(mk(g, who));          // the High Risk mark is never faded by the filter
+      const el = mk(g, who); if (soft) el.setAttribute('class', 'fem-mk fem-low');
+      if (fade) put(el, grp[0]); else svg.append(el);          // the High Risk mark is never faded by the filter
     }
   };
   belowGroup(model.toxic, (x, y) => skull(x, y));
-  belowGroup(model.hr, (x, y) => tag(x, y - 8, 'HR', FILL.HR, 24), false);
+  belowGroup(model.banter || [], (x, y) => skull(x, y), true, 'Read as game banter: not counted, no stage', true);          // faded by the guard of the Toxic module
+  belowGroup(model.hr, (x, y) => tag(x, y - 8, 'HR', FILL.HR, 24), false, (model.hrBanter || []).length ? 'May be game banter, a person decides' : '');
   belowGroup(model.empathy, (x, y) => empathyTri(x, y));
   // Time (minutes since the first message).
   let axisBottom = yS(0) + 8;
@@ -218,8 +225,7 @@ const keyIcon = (c) => {
 };
 
 export function chartBlock(F, SF, flagNs, empathyNs = [], times = null) {
-  const m = chartModel(F, flagNs, chartMessages(SF).toxic, empathyNs, times, SF && SF.tem); if (!m) return null;
-  const aud = F && F.profile && F.profile.name; let from = chosen.has(F) ? chosen.get(F) : defaultFrom(aud);
+  const aud = F && F.profile && F.profile.name; const m = chartModel(F, flagNs, chartMessages(SF).toxic, empathyNs, times, temFor(SF && SF.tem, aud)); if (!m) return null; let from = chosen.has(F) ? chosen.get(F) : defaultFrom(aud);
   const holder = h('div', { class: 'fem-svgbox' }), chips = h('div', { class: 'fem-from', role: 'group', 'aria-label': 'Show from stage' });
   const draw = () => { holder.replaceChildren(stageChart(m, from)); chips.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === from))); };
   chips.append(h('span', { class: 'hm-sub' }, 'Show from'), ...STAGE_NAMES.map((name, i) => h('button', { type: 'button', class: `fem-chip fem-chip-${i}`, 'aria-pressed': String(i === from), on: { click: () => { from = i; chosen.set(F, i); draw(); } } }, name)));

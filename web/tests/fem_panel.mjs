@@ -1,6 +1,6 @@
 // The FEM tab's numbers (pure functions, no browser): what the Core says, what FEM says, and how they differ. Run: node web/tests/fem_panel.mjs
 import { coreFacts, femFacts, differences, localModels, defaultReader, canReread, agreementLines, AGREEMENT, heldFacts, profileLine, toxicNameFor, stagesLine } from '../js/fem_panel.js';
-import { chartModel, chartMessages, chartLegend, groupsOf, defaultFrom, AUDIENCE_FROM } from '../js/fem_chart.js';
+import { chartModel, chartMessages, chartLegend, groupsOf, defaultFrom, AUDIENCE_FROM, temFor } from '../js/fem_chart.js';
 let bad = 0, count = 0;
 const eq = (a, b, m) => { count++; if (JSON.stringify(a) !== JSON.stringify(b)) { bad++; console.log('FAIL', m, JSON.stringify(a), JSON.stringify(b)); } };
 const core = { episodes: [{ stage: 'S3', stage_timeline: [{ n: 2, stage: 'S1' }, { n: 4, stage: 'S2' }, { n: 7, stage: 'S3' }] }, { stage: 'S1', stage_timeline: [{ n: 9, stage: 'S1' }] }] };
@@ -94,4 +94,9 @@ eq(chartModel(temF, [], [], [], null, { timeline: [] }).drivers, [], 'chart: an 
 eq([defaultFrom('kids'), defaultFrom('general'), defaultFrom('gaming_adults'), defaultFrom('unknown'), defaultFrom(undefined)], [0, 1, 2, 1, 1], 'filter: each audience starts at its own stage; an unknown one is General');
 eq(Object.keys(AUDIENCE_FROM), ['kids', 'general', 'gaming_adults', 'gaming_shooter', 'gaming_team', 'gaming_casual'], 'filter: one start stage for each audience of FEM');
 eq([defaultFrom('gaming_shooter'), defaultFrom('gaming_team'), defaultFrom('gaming_casual')], [3, 2, 1], 'filter: the game categories start at their own stage');
+const blocks = { timeline: [], by_setting: { gaming_shooter: { id: 's' }, gaming_team: { id: 't' } } };
+eq([temFor(blocks, 'gaming_shooter').id, temFor(blocks, 'gaming_team').id, temFor(blocks, 'gaming_adults').id, temFor(blocks, 'general'), temFor(blocks, 'kids'), temFor(blocks, 'gaming_casual')].map((x) => (x === blocks ? 'default' : x)), ['s', 't', 't', 'default', 'default', 'default'], 'game banter: shooters read their block, team and Gaming and adults the team block, every other audience the default');
+eq([temFor(null, 'gaming_shooter'), temFor({ timeline: [] }, 'gaming_shooter').timeline, temFor(undefined, 'general')], [null, [], null], 'game banter: no block, or one without by_setting, falls back to what there is');
+const cmG = chartModel(temF, [], [3, 4], [], null, { timeline: [], matches: [{ n: 3, stage: null, hr: false, counted: false, game_banter: true }, { n: 4, stage: 3, hr: false, counted: true }, { n: 2, stage: null, hr: true, game_banter: true }] });
+eq([cmG.banter, cmG.toxic, cmG.hrBanter], [[3], [4], [2]], 'game banter: soft Toxic rows read as banter leave the Toxic list and are drawn faded; a held match on game talk keeps its mark and says a person decides');
 console.log(bad ? `${bad} of ${count} FAILED` : `fem_panel: ${count} checks passed`); process.exit(bad ? 1 : 0);
