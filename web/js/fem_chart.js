@@ -142,18 +142,18 @@ export function stageChart(model, from = 0) {
   }
   for (const d of model.drivers || []) { const x = xOf.get(d.from), y = Y.get(d.from); svg.append(svgEl('text', { x, y: y + 14, 'text-anchor': 'middle', fill: 'currentColor', 'fill-opacity': 0.75, 'font-size': 9 }, 'wording')); below.push({ k: 0, x1: x - 18, x2: x + 18 }); }          // a rise from wording is labelled
   // Below the line: Toxic, High Risk and Empathy, in groups.
-  const belowGroup = (ns, symbol) => {
+  const belowGroup = (ns, symbol, fade = true) => {
     for (const grp of groupsOf(ns)) {
       const x1 = xOf.get(grp[0]), x2 = xOf.get(grp[grp.length - 1]), cx = (x1 + x2) / 2, k = room(below, x1 - 8, x2 + 40), yb = Y.get(grp[0]) + 16 + 24 * k, who = whoOf(grp);
       const g = svgEl('g', null);
       if (grp.length > 1) g.append(bracket(x1, x2, yb - 4, yb + 2));
       g.append(symbol(cx, yb + 16));
       who.filter(isIn).forEach((p, i) => g.append(personIcon(cx + 22 + 11 * i, yb + 16, colourOf(p), p, 0.7)));
-      put(mk(g, who), grp[0]);
+      if (fade) put(mk(g, who), grp[0]); else svg.append(mk(g, who));          // the High Risk mark is never faded by the filter
     }
   };
   belowGroup(model.toxic, (x, y) => skull(x, y));
-  belowGroup(model.hr, (x, y) => tag(x, y - 8, 'HR', FILL.HR, 24));
+  belowGroup(model.hr, (x, y) => tag(x, y - 8, 'HR', FILL.HR, 24), false);
   belowGroup(model.empathy, (x, y) => empathyTri(x, y));
   // Time (minutes since the first message).
   let axisBottom = yS(0) + 8;
@@ -173,7 +173,7 @@ export function stageChart(model, from = 0) {
       svg.append(personIcon(32, ly - 3, colourOf(who), who, 1), svgEl('text', { x: 46, y: ly, 'dominant-baseline': 'central', fill: 'currentColor', 'font-size': 12, 'font-weight': 500 }, who),
         svgEl('line', { x1: 76, x2: 660, y1: ly, y2: ly, stroke: 'currentColor', 'stroke-opacity': 0.15, 'stroke-width': 0.5 }));
       const special = new Set();
-      for (const n of mine.filter((n) => model.hr.includes(n))) { special.add(n); put(tag(xOf.get(n), ly - 8, 'HR', FILL.HR, 22), n); }
+      for (const n of mine.filter((n) => model.hr.includes(n))) { special.add(n); svg.append(tag(xOf.get(n), ly - 8, 'HR', FILL.HR, 22));          // never faded }
       for (const n of mine.filter((n) => model.toxic.includes(n) && !special.has(n))) { special.add(n); put(skull(xOf.get(n), ly), n); }
       for (const n of mine.filter((n) => !special.has(n))) put(svgEl('circle', { cx: xOf.get(n), cy: ly, r: 2.4, fill: '#5F5E5A' }), n);
       for (const m of model.marks.filter((m) => m.mark === 'G' && model.speaker.get(m.n) === who)) put(tag(xOf.get(m.n), ly - 26, 'G', FILL.G), m.n);
