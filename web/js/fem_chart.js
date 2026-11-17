@@ -15,14 +15,25 @@ const MAX_LANES = 6;
 const MIN_ACTS = 2;          // a person is in the conflict with at least this many harm, Toxic or held messages: one is not a line
 
 // The data of the chart from FEM's reading (the exchange that went highest), the Toxic matches, the High Risk flags and the Empathy marks. Pure: no DOM.
-export function chartModel(F, flagNs = [], toxicNs = [], empathyNs = [], times = null) {
+export function chartModel(F, flagNs = [], toxicNs = [], empathyNs = [], times = null, tem = null) {
   const exs = F && F.status === 'read' && Array.isArray(F.exchange_results) ? F.exchange_results : [];
   const best = exs.reduce((b, x) => (!b || ((x.loud && x.loud.peak) || 0) > ((b.loud && b.loud.peak) || 0) ? x : b), null);
   if (!best || !best.loud || !Array.isArray(best.loud.by_message) || !best.loud.by_message.length) return null;
-  const points = best.loud.by_message.map((s) => ({ n: s.n, stage: Math.max(0, Math.min(4, Number(s.stage) || 0)) }));
+  const lineOf = (v) => Math.max(0, Math.min(4, Number(v) || 0));
+  const points = best.loud.by_message.map((s) => ({ n: s.n, stage: lineOf(s.stage), fem: lineOf(s.stage), wording: 0 }));
   const ns = new Set(points.map((p) => p.n));
-  const marks = (Array.isArray(best.marks) ? best.marks : []).filter((m) => m.track === 'loud' && (STAGE_OF[m.mark] || m.mark === 'G') && ns.has(m.n))
-    .map((m) => ({ n: m.n, mark: m.mark, name: Array.isArray(m.pattern) && m.pattern[0] && m.pattern[0].name ? m.pattern[0].name : '' }));
+  // The Toxic module (TEM, R.safety.tem): the higher of the two stages wins on the line, and a rise that comes from wording is labelled. HR is not a stage: it is a black mark that stays.
+  const wordingAt = new Map((tem && Array.isArray(tem.timeline) ? tem.timeline : []).filter((t) => t && ns.has(t.n)).map((t) => [t.n, lineOf(t.stage)]));
+  if (wordingAt.size) for (const p of points) { p.wording = wordingAt.get(p.n) || 0; p.stage = Math.max(p.fem, p.wording); }
+  const drivers = []; let run = null;          // runs of messages where the wording stage is the higher one
+  for (const p of points) { if (p.wording > p.fem) { if (!run) { run = { from: p.n, stage: p.wording }; drivers.push(run); } run.stage = Math.max(run.stage, p.wording); } else run = null; }
+  let marks = (Array.isArray(best.marks) ? best.marks : []).filter((m) => m.track === 'loud' && (STAGE_OF[m.mark] || m.mark === 'G') && ns.has(m.n))
+    .map((m) => ({ n: m.n, mark: m.mark, name: Array.isArray(m.pattern) && m.pattern[0] && m.pattern[0].name ? m.pattern[0].name : '', driver: 'conflict' }));
+  if (wordingAt.size) {          // T I E B on the first message where the combined line reaches the stage; the driver says which stage got there first
+    const names = ['T', 'I', 'E', 'B'], fromLine = [];
+    for (let st = 1; st <= 4; st++) { const p = points.find((q) => q.stage >= st); if (p) fromLine.push({ n: p.n, mark: names[st - 1], name: '', driver: p.fem >= st ? 'conflict' : 'wording' }); }
+    marks = [...fromLine, ...marks.filter((m) => m.mark === 'G')];
+  }
   const quiet = (Array.isArray(best.quiet) ? best.quiet : []).filter((p) => p && p.stage >= 1)
     .map((p) => ({ person: p.person, stage: p.stage, ignored: (Array.isArray(p.ignored_ns) ? p.ignored_ns : []).filter((n) => ns.has(n)), q2: ns.has(p.q2_n) ? p.q2_n : null }));
   const only = (list) => [...new Set((Array.isArray(list) ? list : []).filter((n) => ns.has(n)))].sort((a, b) => a - b);
@@ -37,12 +48,12 @@ export function chartModel(F, flagNs = [], toxicNs = [], empathyNs = [], times =
   const speaker = new Map(((F.behaviour && Array.isArray(F.behaviour.per_message)) ? F.behaviour.per_message : []).filter((m) => m && ns.has(m.n) && m.speaker).map((m) => [m.n, String(m.speaker)]));
   const order = []; for (const p of points) { const s = speaker.get(p.n); if (s && !order.includes(s)) order.push(s); }
   const colour = new Map(order.map((s, i) => [s, PEOPLE[i % PEOPLE.length]]));
-  const tox = only(toxicNs), hr = only(flagNs);
+  const tox = only(toxicNs), hr = only([...(Array.isArray(flagNs) ? flagNs : []), ...(tem && Array.isArray(tem.matches) ? tem.matches.filter((m) => m && m.hr).map((m) => m.n) : [])]);
   const harm = new Map();
   for (const e of Array.isArray(F.events) ? F.events : []) if (e && e.kind === 'harm' && e.counts !== false && ns.has(e.n) && e.speaker) harm.set(String(e.speaker), (harm.get(String(e.speaker)) || 0) + 1);
   for (const n of [...tox, ...hr]) { const s = speaker.get(n); if (s) harm.set(s, (harm.get(s) || 0) + 1); }
   const conflict = [...harm].filter(([, c]) => c >= MIN_ACTS).sort((a, b) => b[1] - a[1] || order.indexOf(a[0]) - order.indexOf(b[0])).map(([p]) => p);
-  return { points, minutes, marks, resolved, empathy: only(empathyNs), quiet, timing, timingOff: F.timing && F.timing.status === 'off' ? (F.timing.reason || '') : '', hr, toxic: tox, speaker, colour, conflict };
+  return { points, drivers, minutes, marks, resolved, empathy: only(empathyNs), quiet, timing, timingOff: F.timing && F.timing.status === 'off' ? (F.timing.reason || '') : '', hr, toxic: tox, speaker, colour, conflict };
 }
 
 // The message numbers with a Toxic match (the matches and the promoted ones) and with a High Risk flag, from R.safety.
@@ -95,11 +106,12 @@ export function stageChart(model) {
   const own = (el, people) => { if (people.length) el.setAttribute('data-who', people.join(' ')); return el; };
   const mk = (el, people) => { el.setAttribute('class', 'fem-mk'); return own(el, people); };
   // Stage marks T I E B R and G (repairs in groups).
-  const tags = [...model.marks.filter((m) => STAGE_OF[m.mark]).map((m) => ({ n: m.n, mark: m.mark })), ...model.resolved.map((n) => ({ n, mark: 'R' }))];
+  const tags = [...model.marks.filter((m) => STAGE_OF[m.mark]).map((m) => ({ n: m.n, mark: m.mark, driver: m.driver })), ...model.resolved.map((n) => ({ n, mark: 'R' }))];
   for (const t of tags) {
     const x = xOf.get(t.n), k = room(above, x - 8, x + 8), top = Y.get(t.n) - 22 - 20 * k;
     const tg = tag(x, top, t.mark, FILL[t.mark]); if (pulse[t.mark]) tg.firstChild.setAttribute('class', pulse[t.mark]);          // the box of T, E and B pulses; the letter stays
     const g = svgEl('g', null, stem(x, top + 16, Y.get(t.n) - 4), tg);
+    if (t.driver === 'wording') g.append(svgEl('title', null, 'First reached by wording (Toxic module)'));
     svg.append(g);
   }
   for (const grp of groupsOf(model.marks.filter((m) => m.mark === 'G').map((m) => m.n))) {
@@ -122,6 +134,7 @@ export function stageChart(model) {
     if (isIn(t.person)) g.append(personIcon(l - 8, top + 8, colourOf(t.person), t.person, 0.7));
     svg.append(mk(g, [t.person]));
   }
+  for (const d of model.drivers || []) { const x = xOf.get(d.from), y = Y.get(d.from); svg.append(svgEl('text', { x, y: y + 14, 'text-anchor': 'middle', fill: 'currentColor', 'fill-opacity': 0.75, 'font-size': 9 }, 'wording')); below.push({ k: 0, x1: x - 18, x2: x + 18 }); }          // a rise from wording is labelled
   // Below the line: Toxic, High Risk and Empathy, in groups.
   const belowGroup = (ns, symbol) => {
     for (const grp of groupsOf(ns)) {
@@ -186,18 +199,20 @@ export function chartLegend(model) {
   if (model.toxic.length) rows.push(['skull', 'Toxic']);
   if ((model.empathy || []).length) rows.push(['empathy', 'Empathy']);
   rows.push(['dot', 'A message with no mark']);
+  if ((model.drivers || []).length) rows.push(['wording', 'A rise from wording (Toxic module); other rises come from the conflict']);
   return rows;
 }
 
 const keyIcon = (c) => {
   if (c === 'skull') return svgEl('svg', { width: 22, height: 20, 'aria-hidden': 'true' }, svgEl('polygon', { points: '11,2 20,18 2,18', fill: '#EF9F27', stroke: '#854F0B' }), svgEl('circle', { cx: 11, cy: 13, r: 2.6, fill: '#412402' }));
   if (c === 'empathy') return svgEl('svg', { width: 22, height: 20, 'aria-hidden': 'true' }, svgEl('polygon', { points: '11,2 20,18 2,18', fill: '#97C459', stroke: '#3B6D11' }), svgEl('text', { x: 11, y: 15, 'text-anchor': 'middle', fill: '#173404', 'font-size': 10, 'font-weight': 500 }, 'E'));
+  if (c === 'wording') return svgEl('svg', { width: 22, height: 20, 'aria-hidden': 'true' }, svgEl('text', { x: 11, y: 13, 'text-anchor': 'middle', fill: 'currentColor', 'font-size': 8 }, 'wording'));
   if (c === 'dot') return svgEl('svg', { width: 22, height: 20, 'aria-hidden': 'true' }, svgEl('circle', { cx: 11, cy: 10, r: 2.4, fill: '#5F5E5A' }));
   return h('span', { class: `fem-key fem-key-${c}` }, c);
 };
 
 export function chartBlock(F, SF, flagNs, empathyNs = [], times = null) {
-  const m = chartModel(F, flagNs, chartMessages(SF).toxic, empathyNs, times); const svg = stageChart(m); if (!svg) return null;
+  const m = chartModel(F, flagNs, chartMessages(SF).toxic, empathyNs, times, SF && SF.tem); const svg = stageChart(m); if (!svg) return null;
   const off = m.timingOff ? h('p', { class: 'hm-sub' }, m.timingOff) : null;
   return h('div', { class: 'fem-chart' }, h('h3', null, 'Felixa Escalation Module (FEM)'), svg,
     h('ul', { class: 'fem-keys' }, chartLegend(m).map(([c, t]) => h('li', null, keyIcon(c), t))),

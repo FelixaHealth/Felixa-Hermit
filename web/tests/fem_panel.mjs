@@ -82,4 +82,13 @@ eq(cmP.conflict, ['P2'], 'chart: the people in the conflict have at least two ha
 eq([cmP.speaker.get(2), cmP.colour.size], ['P2', 3], 'chart: who wrote each message, one colour for each person');
 eq(chartModel(chartF).conflict, [], 'chart: no people in the conflict without per-message speakers');
 eq([groupsOf([12, 13, 14, 16, 17, 19, 30]), groupsOf([])], [[[12, 13, 14, 16, 17, 19], [30]], []], 'chart: marks up to three messages apart are one group');
+const temF = { status: 'read', exchange_results: [{ loud: { peak: 1, by_message: [{ n: 1, stage: 0 }, { n: 2, stage: 1 }, { n: 3, stage: 1 }, { n: 4, stage: 1 }, { n: 5, stage: 0 }] }, quiet: [], marks: [{ n: 2, mark: 'T', track: 'loud' }] }] };
+const cmW = chartModel(temF, [], [], [], null, { timeline: [{ n: 1, stage: 0, hr: false }, { n: 2, stage: 0, hr: false }, { n: 3, stage: 3, hr: false }, { n: 4, stage: 4, hr: true }, { n: 5, stage: 2, hr: true }, { n: 99, stage: 4 }], matches: [{ n: 4, stage: null, hr: true }, { n: 5, stage: 3, hr: false }] });
+eq(cmW.points.map((p) => p.stage), [0, 1, 3, 4, 2], 'chart: the higher of the Conflict stage and the Toxic module stage wins on the line');
+eq(cmW.marks.map((m) => m.mark + m.n + m.driver), ['T2conflict', 'I3wording', 'E3wording', 'B4wording'], 'chart: stage marks on the first message the combined line reaches each stage, saying which one got there first');
+eq(cmW.drivers, [{ from: 3, stage: 4 }], 'chart: a run of messages where wording is the higher stage is labelled once, at its start');
+eq(cmW.hr, [4], 'chart: High Risk marks come from the Toxic module hr matches and never change a stage');
+eq(chartLegend(cmW).some((r) => r[0] === 'wording'), true, 'chart: the legend explains the wording label');
+eq(chartModel(temF).points.map((p) => p.stage), [0, 1, 1, 1, 0], 'chart: without the Toxic module nothing changes');
+eq(chartModel(temF, [], [], [], null, { timeline: [] }).drivers, [], 'chart: an empty Toxic timeline changes nothing');
 console.log(bad ? `${bad} of ${count} FAILED` : `fem_panel: ${count} checks passed`); process.exit(bad ? 1 : 0);
