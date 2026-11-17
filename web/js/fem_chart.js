@@ -71,9 +71,11 @@ export function stageChart(model) {
   svg.append(svgEl('polyline', { points: model.points.map((p) => `${xOf.get(p.n)},${yOf(p.stage)}`).join(' '), fill: 'none', stroke: '#888780', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
   for (const p of model.points) svg.append(svgEl('circle', { cx: xOf.get(p.n), cy: yOf(p.stage), r: 4, fill: '#5F5E5A' }));
   const yAt = (n) => yOf((model.points.find((p) => p.n === n) || { stage: 0 }).stage);
+  const seen = new Map();
   for (const m of model.marks) {
     const x = xOf.get(m.n), y = yAt(m.n), pal = FILL[m.mark];
-    const up = m.mark === 'B' ? 64 : 40;
+    const k = seen.get(m.n) || 0; seen.set(m.n, k + 1);          // several marks on one message (T and I together) are stacked, not drawn on top of each other
+    const up = (m.mark === 'B' ? 64 : 40) + 24 * k;
     svg.append(svgEl('line', { x1: x, x2: x, y1: y - up + 20, y2: y - 6, stroke: 'currentColor', 'stroke-opacity': 0.4, 'stroke-width': 0.5 }), tag(x, y - up, m.mark, pal));
   }
   for (const n of model.hr) { const x = xOf.get(n), y = yAt(n); svg.append(svgEl('line', { x1: x, x2: x, y1: y - 38, y2: y - 6, stroke: 'currentColor', 'stroke-opacity': 0.4, 'stroke-width': 0.5 }),
@@ -116,7 +118,7 @@ export function chartLegend(model) {
 export function chartBlock(F, SF, flagNs, empathyNs = [], times = null) {
   const m = chartModel(F, flagNs, chartMessages(SF).toxic, empathyNs, times); const svg = stageChart(m); if (!svg) return null;
   const legend = chartLegend(m);
-  const mk = m ? m.timing.map((t) => h('li', null, h('b', null, `Message ${t.n}: `), `consistent with ${t.name} (${t.person}${t.about ? ` toward ${t.about}` : ''}). ${t.why}`, t.overlapsQuiet ? ' It overlaps the quiet track.' : '')) : [];
+  const mk = m ? m.timing.map((t) => h('li', null, h('span', { class: `fem-pill fem-pill-${t.category}` }, t.name), ` Message ${t.n}: consistent with this pattern (${t.person}${t.about ? ` toward ${t.about}` : ''}). ${t.why}`, t.overlapsQuiet ? ' It overlaps the quiet track.' : '')) : [];
   const off = m && m.timingOff ? h('p', { class: 'hm-sub' }, m.timingOff) : null;
   return h('div', { class: 'fem-chart' }, h('h3', null, 'The stage after each message'), svg,
     mk.length ? h('div', { class: 'fem-markers' }, h('h3', null, 'Behavioural markers'), h('p', { class: 'hm-sub' }, 'These patterns need time. They describe timing and who answered whom. They say nothing about why, and they never change a stage.'), h('ul', null, mk)) : null, off,

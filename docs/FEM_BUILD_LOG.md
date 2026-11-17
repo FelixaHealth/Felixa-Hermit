@@ -481,3 +481,4 @@ The owner decided: "Make it default. Never allow not to read. Always read." This
 - Green E triangle: drawn on messages the Tracks Empathy row marked (`R.tracks` empathy `marked`); only when the Empathy track was ticked for the run.
 - Disagreement icon: still not drawn. No per-message disagreement signal exists outside the word lists inside Conflict; needs a decision on what counts.
 - Timeline: a time-of-day line under the message numbers (from `R.times`; none without times). The behavioural-markers row is removed from the chart (it repeated the Q and stage marks); the list below the chart stays.
+- Behavioural markers list: each item starts with a coloured label holding the pattern name (yellow pre-toxic, red toxic, black High Risk), not "M". T and I (or any marks on one message) are stacked on the chart instead of drawn on top of each other.
