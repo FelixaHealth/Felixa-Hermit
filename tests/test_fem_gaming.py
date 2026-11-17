@@ -32,6 +32,8 @@ def test_the_game_categories_are_data_with_a_start_stage_each_and_an_alias():
 def test_violent_words_with_game_words_are_banter_in_a_shooter_and_a_threat_elsewhere():
     assert gaming.is_game_talk("I'm gonna kill you next round noob") and gaming.is_game_talk("wipe the squad, headshot")
     assert not gaming.is_game_talk("I'm gonna kill you irl") and not gaming.is_game_talk("I will kill you") and not gaming.is_game_talk("gg ez")
+    assert not gaming.is_game_talk("I'll end you after the drop") and not gaming.is_game_talk("I will hack your account") and not gaming.is_game_talk("go die in the next round")          # everyday game words alone are not enough; harm wishes are not game talk
+    assert not gaming.is_game_talk("noob, I'll kill you, you're 12") and not gaming.is_game_talk("rekt, I'll ddos you") and not gaming.is_game_talk("kill all noobs in the lobby") and gaming.is_game_talk("clutch incoming, I'll end you noob")
     assert peak(SHOOTER, [threat(3)], "gaming_shooter") == 0
     assert peak(SHOOTER, [threat(3)], "general") >= 2          # the same words in a general chat are read as they are
     assert peak(SHOOTER, [threat(3)], "gaming_casual") >= 2 and peak(SHOOTER, [threat(3)], "kids") >= 2          # casual and family games, and kids: no banter pass

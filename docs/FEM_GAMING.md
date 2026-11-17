@@ -17,9 +17,9 @@ The context only ever suggests "Gaming and adults" (area Gaming of an Online com
 A setting moves thresholds, never what a sign means, never the High Risk lane. "Filter starts at" is where the colour-coded Show from filter of the chart starts (it only fades; the person can change it).
 
 ## In-game talk (`felixa_fem/gaming.py`)
-In a setting with in-game talk, a harm proposed for a message with violent words ("kill", "destroy", "wipe", "end you", "take you out") next to game words (round, headshot, squad, rekt, noob, lobby ...) is read as banter (stance "humour", not counted) UNLESS:
-- the message reaches outside the game (irl, real life, your address, house, school, family, "I know where you live", doxxing, swatting, self-harm wording such as "kys"), or
-- the other person objects within the next three messages ("stop", "not funny", "I'm scared", "too far").
+In a setting with in-game talk, a harm proposed for a message with violent words ("kill", "destroy", "wipe", "end you", "take you out") next to at least one STRONG game word (headshot, respawn, lobby, squad, rekt, noob, frag, gg, clutch, ult ...; everyday words like drop, build, round, match, boss, hack, raid are not enough alone) is read as banter (stance "humour", not counted) UNLESS:
+- the message reaches outside the game (irl, real life, your address, house, school, family, discord, real name or ip, "I know where you live", meet me, doxxing, swatting, ddos, "hack your account", self-harm or harm wishes such as "kys", "go die", "hope you die", a young player's age or "kid", "kill all"), or
+- the other person objects within the next three messages ("stop", "not funny", "I'm scared", "too far", "report", "I'm a kid", "stop messaging"). Word lists refined on the advice of the TEM session (2026-11-17).
 Only the stance of a proposed harm changes. High Risk detectors, held items and flags are not touched. Every other setting reads the same words as they are.
 
 ## Not covered yet
@@ -28,4 +28,12 @@ Only the stance of a proposed harm changes. High Risk detectors, held items and 
 - Real gaming chats: needed to tune every number here. Candidates: public gaming toxicity sets (a download needs the owner's permission) and the owner's own chats read with the login Claude.
 - Grooming-style approaches to young players: High Risk, not FEM.
 
-Tests: `tests/test_fem_gaming.py` (8).
+Tests: `tests/test_fem_gaming.py` (7).
+
+## TEM's view (2026-11-17, recommendations, the owner decides)
+- **Same in every game, never relaxed:** all hate and slur rows (TX-C01 to C06, GM-12, GM-39, GM-40, GM-33), harm wishes with a real target, anything about a minor (TX-B02, GM-10, GM-34, GM-43, GM-18, GM-44), everything real-world (doxing, swatting, leaks, sextortion, "I know who you are", login pressure, recruiting), contact after a stop, following to harass, false mass reporting, sharing a private chat, impersonation.
+- **Shooters and battle royale (lenient, fast):** profanity at a person, name-calling, flooding, "go away", mocking skill, gloating (ez, rekt), blaming, gatekeeping, backseat, spam, loud voice, report threats are S2 or noise, not S3. Team-kill and griefing still count in squads.
+- **Team strategy:** the home of griefing and intentional feeding, going idle, scapegoating, blaming, cheating accusations, shot-calling nagging; the soft rows are lenient as in shooters; rank targeting counts.
+- **Casual, co-op, family (strict):** name-calling, profanity, "go away" and mocking skill count at S3 when aimed at a person; scams and trades, impersonation, offensive names, adverts and anything touching young players matter most.
+- **Proposal (b), needs the owner:** TEM gets an optional `game_setting`. When `is_game_talk` is true (no real-world marker, no objection in 3 messages) its soft Toxic rows drop to "not counted" in shooter and team settings (casual unchanged). High Risk and held matches are never lowered or hidden: they gain a read-only note `game_banter: true` so the chart can say "may be game banter, a person decides". A slur next to "rekt" is never banter.
+- **Proposal (c), needs the owner:** TEM's filter uses the same start stage per setting; the filter only fades and the HR marker is never faded or filtered out.
