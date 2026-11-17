@@ -429,3 +429,13 @@
 .fem-pill-pre-toxic { background: #FAC775; border-color: #854F0B; color: #412402; }
 .fem-pill-toxic { background: #E24B4A; border-color: #A32D2D; color: #FFFFFF; }
 .fem-pill-high_risk { background: #000000; border-color: #B4B2A9; color: #FFFFFF; }
+
+.fem-low { opacity: .25; }
+.fem-from { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 8px; }
+.fem-chip { border: 1px solid; border-radius: 999px; padding: 2px 10px; font-size: 0.8125rem; background: transparent; cursor: pointer; color: inherit; }
+.fem-chip[aria-pressed="true"] { font-weight: 600; }
+.fem-chip-0 { border-color: #888780; } .fem-chip-0[aria-pressed="true"] { background: #D3D1C7; }
+.fem-chip-1 { border-color: #BA7517; } .fem-chip-1[aria-pressed="true"] { background: #FAEEDA; }
+.fem-chip-2 { border-color: #854F0B; } .fem-chip-2[aria-pressed="true"] { background: #FAC775; }
+.fem-chip-3 { border-color: #993C1D; } .fem-chip-3[aria-pressed="true"] { background: #F0997B; }
+.fem-chip-4 { border-color: #A32D2D; } .fem-chip-4[aria-pressed="true"] { background: #E24B4A; color: #FFFFFF; }

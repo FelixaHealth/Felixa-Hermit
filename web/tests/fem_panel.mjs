@@ -1,6 +1,6 @@
 // The FEM tab's numbers (pure functions, no browser): what the Core says, what FEM says, and how they differ. Run: node web/tests/fem_panel.mjs
 import { coreFacts, femFacts, differences, localModels, defaultReader, canReread, agreementLines, AGREEMENT, heldFacts, profileLine, toxicNameFor, stagesLine } from '../js/fem_panel.js';
-import { chartModel, chartMessages, chartLegend, groupsOf } from '../js/fem_chart.js';
+import { chartModel, chartMessages, chartLegend, groupsOf, defaultFrom, AUDIENCE_FROM } from '../js/fem_chart.js';
 let bad = 0, count = 0;
 const eq = (a, b, m) => { count++; if (JSON.stringify(a) !== JSON.stringify(b)) { bad++; console.log('FAIL', m, JSON.stringify(a), JSON.stringify(b)); } };
 const core = { episodes: [{ stage: 'S3', stage_timeline: [{ n: 2, stage: 'S1' }, { n: 4, stage: 'S2' }, { n: 7, stage: 'S3' }] }, { stage: 'S1', stage_timeline: [{ n: 9, stage: 'S1' }] }] };
@@ -91,4 +91,6 @@ eq(cmW.hr, [4], 'chart: High Risk marks come from the Toxic module hr matches an
 eq(chartLegend(cmW).some((r) => r[0] === 'wording'), true, 'chart: the legend explains the wording label');
 eq(chartModel(temF).points.map((p) => p.stage), [0, 1, 1, 1, 0], 'chart: without the Toxic module nothing changes');
 eq(chartModel(temF, [], [], [], null, { timeline: [] }).drivers, [], 'chart: an empty Toxic timeline changes nothing');
+eq([defaultFrom('kids'), defaultFrom('general'), defaultFrom('gaming_adults'), defaultFrom('unknown'), defaultFrom(undefined)], [0, 1, 2, 1, 1], 'filter: each audience starts at its own stage; an unknown one is General');
+eq(Object.keys(AUDIENCE_FROM), ['kids', 'general', 'gaming_adults'], 'filter: one start stage for each audience of FEM');
 console.log(bad ? `${bad} of ${count} FAILED` : `fem_panel: ${count} checks passed`); process.exit(bad ? 1 : 0);
