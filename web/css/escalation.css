@@ -398,8 +398,32 @@
 .tx-id, .tx-ns { font-size: .8125rem; color: var(--ink-3); }
 .fem-chart { margin: 12px 0; }
 .fem-chart svg { max-width: 680px; display: block; }
-.fem-legend { list-style: none; padding: 0; margin: 8px 0; columns: 2; font-size: 0.8125rem; }
-.fem-legend li { margin: 2px 0; break-inside: avoid; }
+.fem-keys { list-style: none; padding: 0; margin: 8px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 14px; font-size: 0.8125rem; }
+.fem-keys li { display: flex; align-items: center; gap: 8px; }
+.fem-key { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 20px; padding: 0 4px; border-radius: 3px; border: 0.5px solid; font-weight: 500; font-size: 0.8125rem; }
+.fem-key-T { background: #FAEEDA; border-color: #BA7517; color: #633806; }
+.fem-key-I { background: #FAC775; border-color: #854F0B; color: #412402; }
+.fem-key-E { background: #F0997B; border-color: #993C1D; color: #4A1B0C; }
+.fem-key-B { background: #E24B4A; border-color: #A32D2D; color: #FFFFFF; }
+.fem-key-G { background: #9FE1CB; border-color: #0F6E56; color: #085041; }
+.fem-key-R { background: #C0DD97; border-color: #3B6D11; color: #173404; }
+.fem-key-Q { background: #CECBF6; border-color: #534AB7; color: #26215C; }
+.fem-key-HR { background: #000000; border-color: #B4B2A9; color: #FFFFFF; }
+.fem-pi { cursor: pointer; outline: none; }
+.fem-pi circle, .fem-pi path { stroke: transparent; stroke-width: 9px; }
+.fem-pi.on { transform-box: fill-box; transform-origin: center; transform: scale(1.7); }
+.fem-hi { fill: #378ADD; fill-opacity: 0; transition: fill-opacity .25s; }
+.fem-hi.on { fill-opacity: .14; }
+.fem-mk { transition: opacity .25s; }
+.fem-mk.dim { opacity: .18; }
+@keyframes fem-pt { 0%, 100% { opacity: 1; } 50% { opacity: .8; } }
+@keyframes fem-pe { 0%, 100% { opacity: 1; } 50% { opacity: .62; } }
+@keyframes fem-pb { 0%, 100% { opacity: 1; stroke-width: .5; } 50% { opacity: .5; stroke-width: 1.6; } }
+@media (prefers-reduced-motion: no-preference) {
+  .fem-fl-t { animation: fem-pt 3.4s ease-in-out infinite; }
+  .fem-fl-e { animation: fem-pe 2.6s ease-in-out infinite; }
+  .fem-fl-b { animation: fem-pb 2s ease-in-out infinite; }
+}
 
 .fem-pill { display: inline-block; padding: 0 8px; margin-right: 6px; border-radius: 4px; border: 1px solid; font-weight: 500; font-size: 0.9em; }
 .fem-pill-pre-toxic { background: #FAC775; border-color: #854F0B; color: #412402; }

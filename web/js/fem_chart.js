@@ -1,33 +1,21 @@
-// The stage chart of the FEM tab: how hot the chat is after each message (S0 to S4) with the marks on the messages that trigger them.
-// T Tension (S1), I Incident (S2), E Escalation (S3), B Breakdown (S4): the first message that reaches the stage. G a repair. Q frozen out (quiet track, a row of its own).
-// An amber triangle with a skull marks a message with a Toxic match. A black HR square marks a message held for a person. Neither changes a stage.
-// Not drawn yet (their per-message data is not wired): Resolved, Empathy, Disagreement.
+// The chart of the FEM tab (Felixa Escalation Module). Escalation Stage (S0 to S4) after each message, over time, with the marks:
+// T Tension (S1), I Incident (S2), E Escalation (S3), B Breakdown (S4): the first message that reaches the stage. G a repair, R resolved (back to S0 after a repair).
+// Q frozen out, a named timing pattern (Pestering, Flooding ...), a skull triangle for a Toxic match, a black HR square for a message held for a person, a green triangle for Empathy.
+// Toxic and High Risk never change a stage. Below the time line: one line for each person who takes part in the conflict (clickable: their line is highlighted and the marks of other people fade).
+// Disagreement and conflict are not drawn here: they involve at least two people and have their own tabs. Names are the pseudonyms of the run (P1, P2 ...); no message text is shown.
 import { svgEl, h } from './dom.js';
 
 export const STAGE_MARKS = ['T', 'I', 'E', 'B'];
 const STAGE_OF = { T: 1, I: 2, E: 3, B: 4 };
-const FILL = { T: ['#FAEEDA', '#BA7517', '#633806'], I: ['#FAC775', '#854F0B', '#412402'], E: ['#F0997B', '#993C1D', '#4A1B0C'], B: ['#E24B4A', '#A32D2D', '#FFFFFF'], G: ['#9FE1CB', '#0F6E56', '#085041'] };
-const QUIET_FILL = ['#CECBF6', '#534AB7', '#26215C'];
+const FILL = { T: ['#FAEEDA', '#BA7517', '#633806'], I: ['#FAC775', '#854F0B', '#412402'], E: ['#F0997B', '#993C1D', '#4A1B0C'], B: ['#E24B4A', '#A32D2D', '#FFFFFF'], G: ['#9FE1CB', '#0F6E56', '#085041'], R: ['#C0DD97', '#3B6D11', '#173404'], Q: ['#CECBF6', '#534AB7', '#26215C'], HR: ['#000000', '#B4B2A9', '#FFFFFF'] };
 export const CATEGORY = { 'pre-toxic': { label: 'Pre-toxic (yellow)', fill: ['#FAC775', '#854F0B', '#412402'] }, toxic: { label: 'Toxic (red)', fill: ['#E24B4A', '#A32D2D', '#FFFFFF'] }, high_risk: { label: 'High Risk (black)', fill: ['#000000', '#B4B2A9', '#FFFFFF'] } };
+const PEOPLE = ['#0F9D8A', '#D4537E', '#3C3489', '#8A6D3B', '#1B8FB0', '#7A7A00', '#444441', '#B8860B'];          // one colour for each pseudonym, in order of first appearance
+const GROUP_GAP = 3;          // marks of one kind this many messages apart or less are drawn as one group
+const MAX_LANES = 6;
+const MIN_ACTS = 2;          // a person is in the conflict with at least this many harm, Toxic or held messages: one is not a line
 
-// "10 Oct 09:10" style label for the message at `sec` seconds after `base`; elapsed ("+5m") when the chat has no real date.
-function clockLabel(base, sec) {
-  if (typeof sec !== 'number' || !isFinite(sec)) return '';
-  const d = base ? new Date(new Date(base).getTime() + sec * 1000) : null;
-  if (d && !isNaN(d)) { const p = (x) => String(x).padStart(2, '0'); return `${p(d.getHours())}:${p(d.getMinutes())}`; }
-  return sec < 3600 ? `+${Math.round(sec / 60)}m` : `+${Math.round(sec / 360) / 10}h`;
-}
-
-// Disagreement from the Disagreement tab (talk_flow): a message that disagrees with the one it answers at argument level (band 0 or 1; hostile answers are already marks of the loud track). It is blue when the forecast stays low and amber when the forecast is rising or high: a disagreement that may lead to escalation.
-export function disagreeFrom(T) {
-  const out = new Map();
-  for (const ex of (T && Array.isArray(T.exchanges) ? T.exchanges : [])) for (const m of (Array.isArray(ex.messages) ? ex.messages : [])) if (m && m.stance === 'disagree' && (m.band === 0 || m.band === 1)) out.set(m.n, { n: m.n, lead: m.forecast === 'rising' || m.forecast === 'high' });
-  return [...out.values()].sort((a, b) => a.n - b.n);
-}
-const disagreeOf = (list, ns) => (Array.isArray(list) ? list : []).filter((d) => d && ns.has(d.n)).map((d) => ({ n: d.n, lead: !!d.lead }));
-
-// The data of the chart from FEM's reading (the exchange that went highest), the Toxic matches and the High Risk flags. Pure: no DOM.
-export function chartModel(F, flagNs = [], toxicNs = [], empathyNs = [], times = null, disagreeNs = []) {
+// The data of the chart from FEM's reading (the exchange that went highest), the Toxic matches, the High Risk flags and the Empathy marks. Pure: no DOM.
+export function chartModel(F, flagNs = [], toxicNs = [], empathyNs = [], times = null) {
   const exs = F && F.status === 'read' && Array.isArray(F.exchange_results) ? F.exchange_results : [];
   const best = exs.reduce((b, x) => (!b || ((x.loud && x.loud.peak) || 0) > ((b.loud && b.loud.peak) || 0) ? x : b), null);
   if (!best || !best.loud || !Array.isArray(best.loud.by_message) || !best.loud.by_message.length) return null;
@@ -41,8 +29,20 @@ export function chartModel(F, flagNs = [], toxicNs = [], empathyNs = [], times =
   const timing = (F.timing && Array.isArray(F.timing.markers) ? F.timing.markers : []).filter((m) => m && m.exchange_id === best.exchange_id && ns.has(m.n))
     .map((m) => ({ n: m.n, kind: m.kind, category: m.category, person: m.person, about: m.about || '', overlapsQuiet: !!m.overlaps_quiet, name: Array.isArray(m.pattern) && m.pattern[0] ? m.pattern[0].name : '', why: m.why || '' }));
   const resolved = (Array.isArray(best.loud.cool_downs) ? best.loud.cool_downs : []).filter((c) => c && c.to === 0 && ns.has(c.n)).map((c) => c.n);          // the loud stage came back to S0 after a repair
-  const clock = times && Array.isArray(times.n) && Array.isArray(times.s) && times.n.length ? new Map(times.n.map((n, i) => [n, clockLabel(times.base, times.s[i])]).filter(([n, c]) => ns.has(n) && c)) : null;
-  return { points, clock: clock && clock.size ? clock : null, marks, resolved, empathy: only(empathyNs), disagree: disagreeOf(disagreeNs, ns), quiet, timing, timingOff: F.timing && F.timing.status === 'off' ? (F.timing.reason || '') : '', hr: only(flagNs), toxic: only(toxicNs) };
+  // Minutes since the first message (needs times; none without them).
+  const sec = times && Array.isArray(times.n) && Array.isArray(times.s) ? new Map(times.n.map((n, i) => [n, times.s[i]]).filter(([n, s]) => ns.has(n) && typeof s === 'number' && isFinite(s))) : new Map();
+  const first = sec.size ? sec.get(points.find((p) => sec.has(p.n)).n) : 0;
+  const minutes = sec.size ? new Map([...sec].map(([n, s]) => [n, Math.max(0, Math.round((s - first) / 60))])) : null;
+  // Who wrote which message, and who takes part in the conflict: someone with a counted harm message, a Toxic match or a held message.
+  const speaker = new Map(((F.behaviour && Array.isArray(F.behaviour.per_message)) ? F.behaviour.per_message : []).filter((m) => m && ns.has(m.n) && m.speaker).map((m) => [m.n, String(m.speaker)]));
+  const order = []; for (const p of points) { const s = speaker.get(p.n); if (s && !order.includes(s)) order.push(s); }
+  const colour = new Map(order.map((s, i) => [s, PEOPLE[i % PEOPLE.length]]));
+  const tox = only(toxicNs), hr = only(flagNs);
+  const harm = new Map();
+  for (const e of Array.isArray(F.events) ? F.events : []) if (e && e.kind === 'harm' && e.counts !== false && ns.has(e.n) && e.speaker) harm.set(String(e.speaker), (harm.get(String(e.speaker)) || 0) + 1);
+  for (const n of [...tox, ...hr]) { const s = speaker.get(n); if (s) harm.set(s, (harm.get(s) || 0) + 1); }
+  const conflict = [...harm].filter(([, c]) => c >= MIN_ACTS).sort((a, b) => b[1] - a[1] || order.indexOf(a[0]) - order.indexOf(b[0])).map(([p]) => p);
+  return { points, minutes, marks, resolved, empathy: only(empathyNs), quiet, timing, timingOff: F.timing && F.timing.status === 'off' ? (F.timing.reason || '') : '', hr, toxic: tox, speaker, colour, conflict };
 }
 
 // The message numbers with a Toxic match (the matches and the promoted ones) and with a High Risk flag, from R.safety.
@@ -51,87 +51,156 @@ export function chartMessages(SF) {
   return { toxic, hr: [] };
 }
 
-const W = 680, X0 = 90, XR = 640, TOP = 70, ROW = 40;
-const yOf = (s) => TOP + (4 - s) * ROW;
+export const groupsOf = (ns, gap = GROUP_GAP) => { const out = []; for (const n of [...ns].sort((a, b) => a - b)) { const g = out[out.length - 1]; if (g && n - g[g.length - 1] <= gap) g.push(n); else out.push([n]); } return out; };
 
-function tag(x, y, letter, [fill, stroke, ink], wide = 24) {
-  return svgEl('g', null, svgEl('rect', { x: x - wide / 2, y, width: wide, height: 20, rx: 4, fill, stroke, 'stroke-width': 0.5 }),
-    svgEl('text', { x, y: y + 10, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: ink, 'font-size': 14, 'font-weight': 500 }, letter));
+const W = 680, X0 = 100, XR = 652;
+const yS = (s) => 96 + (4 - s) * 30;
+
+const skull = (x, y) => svgEl('g', null, svgEl('polygon', { points: `${x},${y - 8} ${x + 7},${y + 5} ${x - 7},${y + 5}`, fill: '#EF9F27', stroke: '#854F0B', 'stroke-linejoin': 'round' }), svgEl('circle', { cx: x, cy: y + 0.5, r: 2.1, fill: '#412402' }));
+const empathyTri = (x, y) => svgEl('g', null, svgEl('polygon', { points: `${x},${y - 8} ${x + 8},${y + 6} ${x - 8},${y + 6}`, fill: '#97C459', stroke: '#3B6D11', 'stroke-linejoin': 'round' }), svgEl('text', { x, y: y + 2, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#173404', 'font-size': 10, 'font-weight': 500 }, 'E'));
+function tag(x, top, letter, pal, w = 15) {
+  return svgEl('g', null, svgEl('rect', { x: x - w / 2, y: top, width: w, height: 16, rx: 3, fill: pal[0], stroke: pal[1], 'stroke-width': 0.5 }),
+    svgEl('text', { x, y: top + 8, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: pal[2], 'font-size': 11, 'font-weight': 500 }, letter));
 }
-
-function skullTriangle(x, y) {
-  return svgEl('g', null, svgEl('polygon', { points: `${x},${y} ${x + 13},${y + 22} ${x - 13},${y + 22}`, fill: '#EF9F27', stroke: '#854F0B', 'stroke-width': 1, 'stroke-linejoin': 'round' }),
-    svgEl('circle', { cx: x, cy: y + 15, r: 3.6, fill: '#412402' }), svgEl('rect', { x: x - 2, y: y + 17.5, width: 4, height: 2.4, rx: 0.6, fill: '#412402' }),
-    svgEl('circle', { cx: x - 1.4, cy: y + 14.6, r: 0.9, fill: '#EF9F27' }), svgEl('circle', { cx: x + 1.4, cy: y + 14.6, r: 0.9, fill: '#EF9F27' }));
+const stem = (x, y1, y2) => svgEl('line', { x1: x, x2: x, y1, y2, stroke: 'currentColor', 'stroke-opacity': 0.3, 'stroke-width': 0.5 });
+const bracket = (x1, x2, yEdge, yBar) => svgEl('path', { d: `M${x1},${yEdge} L${x1},${yBar} L${x2},${yBar} L${x2},${yEdge}`, fill: 'none', stroke: 'currentColor', 'stroke-opacity': 0.45, 'stroke-width': 1 });
+function personIcon(x, y, colour, who, k = 1, clickable = true) {
+  const g = svgEl('g', { class: clickable ? 'fem-pi' : null, fill: colour, 'data-person': who, tabindex: clickable ? 0 : null, role: clickable ? 'button' : null, 'aria-label': clickable ? `Highlight ${who}` : null },
+    svgEl('circle', { cx: x, cy: y - 3 * k, r: 3 * k }), svgEl('path', { d: `M${x - 5 * k},${y + 6 * k} A${5 * k},${5 * k} 0 0 1 ${x + 5 * k},${y + 6 * k} Z` }));
+  return g;
 }
 
 export function stageChart(model) {
   if (!model) return null;
-  const N = model.points.length, step = N > 1 ? Math.min(47, (XR - X0) / (N - 1)) : 47;
+  const N = model.points.length, step = N > 1 ? Math.min(40, (XR - X0) / (N - 1)) : 0;
   const xOf = new Map(model.points.map((p, i) => [p.n, X0 + i * step]));
-  const hasQ = model.quiet.length > 0, H = 330 + (hasQ ? 90 * Math.min(model.quiet.length, 3) + 40 : 0);
-  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', role: 'img', 'aria-label': 'Felixa Escalation Module (FEM): the stage after each message, with the marks' },
-    svgEl('title', null, 'Escalation stages and marks'));
-  for (let s = 0; s <= 4; s++) {
-    svg.append(svgEl('line', { x1: 70, x2: 650, y1: yOf(s), y2: yOf(s), stroke: 'currentColor', 'stroke-opacity': 0.15, 'stroke-width': 0.5, 'stroke-dasharray': '3 3' }),
-      svgEl('text', { x: 56, y: yOf(s), 'text-anchor': 'end', 'dominant-baseline': 'central', fill: 'currentColor', 'fill-opacity': 0.7, 'font-size': 12 }, `S${s}`));
+  const Y = new Map(model.points.map((p) => [p.n, yS(p.stage)]));
+  const timed = !!model.minutes;
+  const lanes = model.conflict.slice(0, MAX_LANES);
+  const laneTop = yS(0) + (timed ? 36 : 22);
+  const H = laneTop + (lanes.length ? 36 + 40 * lanes.length : 0) + 14;
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', role: 'img', 'aria-label': 'Felixa Escalation Module (FEM): the escalation stage over time, with the marks and the people in the conflict' }, svgEl('title', null, 'Felixa Escalation Module (FEM)'));
+  svg.append(svgEl('text', { x: 14, y: 26, fill: 'currentColor', 'font-size': 12, 'font-weight': 500 }, 'Escalation Stage'));
+  for (let s = 0; s <= 4; s++) svg.append(svgEl('line', { x1: 76, x2: 660, y1: yS(s), y2: yS(s), stroke: 'currentColor', 'stroke-opacity': 0.15, 'stroke-width': 0.5, 'stroke-dasharray': '3 3' }),
+    svgEl('text', { x: 66, y: yS(s), 'text-anchor': 'end', 'dominant-baseline': 'central', fill: 'currentColor', 'fill-opacity': 0.75, 'font-size': 11 }, `S${s}`));
+  svg.append(svgEl('polyline', { points: model.points.map((p) => `${xOf.get(p.n)},${Y.get(p.n)}`).join(' '), fill: 'none', stroke: '#888780', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+  for (const p of model.points) svg.append(svgEl('circle', { cx: xOf.get(p.n), cy: Y.get(p.n), r: 2, fill: '#5F5E5A' }));
+  const isIn = (who) => model.conflict.includes(who);
+  const colourOf = (who) => model.colour.get(who) || '#5F5E5A';
+  const whoOf = (ns) => [...new Set(ns.map((n) => model.speaker.get(n)).filter(Boolean))];
+  const pulse = { T: 'fem-fl-t', E: 'fem-fl-e', B: 'fem-fl-b' };
+  // Free space: above the line and below the line, per row, so that marks never lie on top of each other.
+  const above = [], below = [];
+  const room = (list, x1, x2, from = 0) => { for (let k = from; k < 5; k++) if (!list.some((r) => r.k === k && x1 < r.x2 + 2 && x2 > r.x1 - 2)) { list.push({ k, x1, x2 }); return k; } return 4; };
+  const own = (el, people) => { if (people.length) el.setAttribute('data-who', people.join(' ')); return el; };
+  const mk = (el, people) => { el.setAttribute('class', 'fem-mk'); return own(el, people); };
+  // Stage marks T I E B R and G (repairs in groups).
+  const tags = [...model.marks.filter((m) => STAGE_OF[m.mark]).map((m) => ({ n: m.n, mark: m.mark })), ...model.resolved.map((n) => ({ n, mark: 'R' }))];
+  for (const t of tags) {
+    const x = xOf.get(t.n), k = room(above, x - 8, x + 8), top = Y.get(t.n) - 22 - 20 * k;
+    const tg = tag(x, top, t.mark, FILL[t.mark]); if (pulse[t.mark]) tg.firstChild.setAttribute('class', pulse[t.mark]);          // the box of T, E and B pulses; the letter stays
+    const g = svgEl('g', null, stem(x, top + 16, Y.get(t.n) - 4), tg);
+    svg.append(g);
   }
-  svg.append(svgEl('polyline', { points: model.points.map((p) => `${xOf.get(p.n)},${yOf(p.stage)}`).join(' '), fill: 'none', stroke: '#888780', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
-  for (const p of model.points) svg.append(svgEl('circle', { cx: xOf.get(p.n), cy: yOf(p.stage), r: 4, fill: '#5F5E5A' }));
-  const yAt = (n) => yOf((model.points.find((p) => p.n === n) || { stage: 0 }).stage);
-  const seen = new Map();
-  for (const m of model.marks) {
-    const x = xOf.get(m.n), y = yAt(m.n), pal = FILL[m.mark];
-    const k = seen.get(m.n) || 0; seen.set(m.n, k + 1);          // several marks on one message (T and I together) are stacked, not drawn on top of each other
-    const up = (m.mark === 'B' ? 64 : 40) + 24 * k;
-    svg.append(svgEl('line', { x1: x, x2: x, y1: y - up + 20, y2: y - 6, stroke: 'currentColor', 'stroke-opacity': 0.4, 'stroke-width': 0.5 }), tag(x, y - up, m.mark, pal));
+  for (const grp of groupsOf(model.marks.filter((m) => m.mark === 'G').map((m) => m.n))) {
+    const x1 = xOf.get(grp[0]), x2 = xOf.get(grp[grp.length - 1]), cx = (x1 + x2) / 2, k = room(above, cx - 8, cx + 8), yb = Y.get(grp[0]) - 8 - 20 * k, who = whoOf(grp);
+    const g = svgEl('g', null, bracket(x1, x2, Y.get(grp[0]), yb), tag(cx, yb - 16, 'G', FILL.G));
+    who.filter(isIn).forEach((p, i) => g.append(personIcon(cx + 14 + 10 * i, yb - 8, colourOf(p), p, 0.7)));
+    svg.append(mk(g, who));
   }
-  for (const n of model.hr) { const x = xOf.get(n), y = yAt(n); svg.append(svgEl('line', { x1: x, x2: x, y1: y - 38, y2: y - 6, stroke: 'currentColor', 'stroke-opacity': 0.4, 'stroke-width': 0.5 }),
-    svgEl('g', null, svgEl('rect', { x: x - 18, y: y - 62, width: 36, height: 22, rx: 3, fill: '#000000', stroke: '#B4B2A9', 'stroke-width': 1 }), svgEl('text', { x, y: y - 51, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#FFFFFF', 'font-size': 14, 'font-weight': 500 }, 'HR'))); }
-  for (const n of model.resolved || []) { const x = xOf.get(n), y = yAt(n); svg.append(svgEl('line', { x1: x, x2: x, y1: y - 38, y2: y - 6, stroke: 'currentColor', 'stroke-opacity': 0.4, 'stroke-width': 0.5 }), tag(x, y - 40, 'R', ['#C0DD97', '#3B6D11', '#173404'])); }
-  for (const n of model.empathy || []) { const x = xOf.get(n), y = yAt(n) + 12; svg.append(svgEl('g', null, svgEl('polygon', { points: `${x},${y} ${x + 13},${y + 22} ${x - 13},${y + 22}`, fill: '#97C459', stroke: '#3B6D11', 'stroke-width': 1, 'stroke-linejoin': 'round' }), svgEl('text', { x, y: y + 16, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#173404', 'font-size': 11, 'font-weight': 500 }, 'E'))); }
-  for (const d of model.disagree || []) { const x = xOf.get(d.n), y = yAt(d.n) + 34; svg.append(svgEl('g', { stroke: d.lead ? '#BA7517' : '#378ADD', 'stroke-width': 2, 'stroke-linecap': 'round', fill: 'none' }, svgEl('path', { d: `M${x - 5},${y - 5} L${x + 5},${y + 5}` }), svgEl('path', { d: `M${x + 5},${y - 5} L${x - 5},${y + 5}` }))); }
-  for (const n of model.toxic) svg.append(skullTriangle(xOf.get(n), yAt(n) + 12));
-  const every = Math.max(1, Math.ceil(N / 14)), axisY = yOf(0) + 28; 
-  model.points.forEach((p, i) => { if (i % every === 0 || i === N - 1) svg.append(svgEl('text', { x: xOf.get(p.n), y: axisY, 'text-anchor': 'middle', fill: 'currentColor', 'fill-opacity': 0.7, 'font-size': 12 }, String(p.n))); });
-  if (model.clock) {
-    svg.append(svgEl('text', { x: 56, y: axisY + 18, 'text-anchor': 'end', fill: 'currentColor', 'fill-opacity': 0.7, 'font-size': 11 }, 'Time'));
-    model.points.forEach((p, i) => { const c = model.clock.get(p.n); if (c && (i % every === 0 || i === N - 1)) svg.append(svgEl('text', { x: xOf.get(p.n), y: axisY + 18, 'text-anchor': 'middle', fill: 'currentColor', 'fill-opacity': 0.7, 'font-size': 11 }, c)); });
+  for (const q of model.quiet) if (q.q2 != null) {
+    const x = xOf.get(q.q2), k = room(above, x - 8, x + 8), top = Y.get(q.q2) - 22 - 20 * k;
+    svg.append(mk(svgEl('g', null, stem(x, top + 16, Y.get(q.q2) - 4), tag(x, top, 'Q', FILL.Q)), [q.person]));
   }
-  if (hasQ) {
-    let y = axisY + 84;
-    for (const person of model.quiet.slice(0, 3)) {
-      svg.append(svgEl('text', { x: 70, y: y - 56, fill: 'currentColor', 'font-size': 13, 'font-weight': 500 }, `Quiet track: ${person.person}`),
-        svgEl('line', { x1: X0, x2: XR, y1: y, y2: y, stroke: 'currentColor', 'stroke-opacity': 0.2, 'stroke-width': 0.5 }));
-      for (const n of person.ignored) svg.append(svgEl('circle', { cx: xOf.get(n), cy: y, r: 5, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.5, 'stroke-opacity': 0.7 }));
-      if (person.q2 != null) svg.append(svgEl('line', { x1: xOf.get(person.q2), x2: xOf.get(person.q2), y1: y - 20, y2: y - 6, stroke: 'currentColor', 'stroke-opacity': 0.4, 'stroke-width': 0.5 }), tag(xOf.get(person.q2), y - 42, 'Q', QUIET_FILL));
-      y += 90;
+  // Named timing patterns (the name only; the reason is in the tooltip).
+  for (const t of model.timing) {
+    const x = xOf.get(t.n), w = t.name.length * 6.3 + 14;
+    let l = x - w + 6, k = room(above, l, l + w); if (k > 2) { l = x - 6; k = room(above, l, l + w, 0); }
+    const top = Y.get(t.n) - 22 - 20 * k, pal = (CATEGORY[t.category] || CATEGORY['pre-toxic']).fill;
+    const g = svgEl('g', null, svgEl('title', null, `${t.name}: ${t.why}`), stem(x, top + 16, Y.get(t.n) - 4), svgEl('rect', { x: l, y: top, width: w, height: 16, rx: 3, fill: pal[0], stroke: pal[1], 'stroke-width': 0.5 }),
+      svgEl('text', { x: l + w / 2, y: top + 8, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: pal[2], 'font-size': 11, 'font-weight': 500 }, t.name));
+    if (isIn(t.person)) g.append(personIcon(l - 8, top + 8, colourOf(t.person), t.person, 0.7));
+    svg.append(mk(g, [t.person]));
+  }
+  // Below the line: Toxic, High Risk and Empathy, in groups.
+  const belowGroup = (ns, symbol) => {
+    for (const grp of groupsOf(ns)) {
+      const x1 = xOf.get(grp[0]), x2 = xOf.get(grp[grp.length - 1]), cx = (x1 + x2) / 2, k = room(below, x1 - 8, x2 + 40), yb = Y.get(grp[0]) + 16 + 24 * k, who = whoOf(grp);
+      const g = svgEl('g', null);
+      if (grp.length > 1) g.append(bracket(x1, x2, yb - 4, yb + 2));
+      g.append(symbol(cx, yb + 16));
+      who.filter(isIn).forEach((p, i) => g.append(personIcon(cx + 22 + 11 * i, yb + 16, colourOf(p), p, 0.7)));
+      svg.append(mk(g, who));
     }
+  };
+  belowGroup(model.toxic, (x, y) => skull(x, y));
+  belowGroup(model.hr, (x, y) => tag(x, y - 8, 'HR', FILL.HR, 24));
+  belowGroup(model.empathy, (x, y) => empathyTri(x, y));
+  // Time (minutes since the first message).
+  let axisBottom = yS(0) + 8;
+  if (timed) {
+    const every = Math.max(1, Math.ceil(N / 14)), ay = yS(0) + 22;
+    svg.append(svgEl('text', { x: 70, y: ay, 'text-anchor': 'end', fill: 'currentColor', 'font-size': 11, 'font-weight': 500 }, 'Time'));
+    model.points.forEach((p, i) => { if (i % every === 0 || i === N - 1) { const m = model.minutes.get(p.n); if (m != null) svg.append(svgEl('text', { x: xOf.get(p.n), y: ay, 'text-anchor': 'middle', fill: 'currentColor', 'fill-opacity': 0.8, 'font-size': 11 }, `${m}m`)); } });
+    axisBottom = ay + 14;
   }
+  // One line for each person in the conflict.
+  const bands = new Map(), people = new Map();
+  if (lanes.length) {
+    svg.append(svgEl('line', { x1: 76, x2: 660, y1: axisBottom, y2: axisBottom, stroke: 'currentColor', 'stroke-opacity': 0.2, 'stroke-width': 0.5 }));
+    lanes.forEach((who, i) => {
+      const ly = axisBottom + 36 + 40 * i, mine = model.points.map((p) => p.n).filter((n) => model.speaker.get(n) === who);
+      const band = svgEl('rect', { class: 'fem-hi', x: 8, y: ly - 28, width: 656, height: 40, rx: 6 }); bands.set(who, band); svg.append(band);
+      svg.append(personIcon(32, ly - 3, colourOf(who), who, 1), svgEl('text', { x: 46, y: ly, 'dominant-baseline': 'central', fill: 'currentColor', 'font-size': 12, 'font-weight': 500 }, who),
+        svgEl('line', { x1: 76, x2: 660, y1: ly, y2: ly, stroke: 'currentColor', 'stroke-opacity': 0.15, 'stroke-width': 0.5 }));
+      const special = new Set();
+      for (const n of mine.filter((n) => model.hr.includes(n))) { special.add(n); svg.append(tag(xOf.get(n), ly - 8, 'HR', FILL.HR, 22)); }
+      for (const n of mine.filter((n) => model.toxic.includes(n) && !special.has(n))) { special.add(n); svg.append(skull(xOf.get(n), ly)); }
+      for (const n of mine.filter((n) => !special.has(n))) svg.append(svgEl('circle', { cx: xOf.get(n), cy: ly, r: 2.4, fill: '#5F5E5A' }));
+      for (const m of model.marks.filter((m) => m.mark === 'G' && model.speaker.get(m.n) === who)) svg.append(tag(xOf.get(m.n), ly - 26, 'G', FILL.G));
+      for (const t of model.timing.filter((t) => t.person === who)) { const w = t.name.length * 6.3 + 14, x = xOf.get(t.n), pal = (CATEGORY[t.category] || CATEGORY['pre-toxic']).fill;
+        svg.append(svgEl('g', null, svgEl('rect', { x: x - w + 6, y: ly - 26, width: w, height: 16, rx: 3, fill: pal[0], stroke: pal[1], 'stroke-width': 0.5 }), svgEl('text', { x: x - w / 2 + 6, y: ly - 18, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: pal[2], 'font-size': 11, 'font-weight': 500 }, t.name))); }
+    });
+  }
+  // Click a person (on the chart or on a line): their line is highlighted and the marks of other people fade.
+  let sel = null;
+  const show = () => {
+    for (const [who, band] of bands) band.setAttribute('class', `fem-hi${sel === who ? ' on' : ''}`);
+    svg.querySelectorAll('.fem-pi').forEach((el) => el.setAttribute('class', `fem-pi${sel && el.getAttribute('data-person') === sel ? ' on' : ''}`));
+    svg.querySelectorAll('.fem-mk').forEach((el) => el.setAttribute('class', `fem-mk${sel && !(el.getAttribute('data-who') || '').split(' ').includes(sel) ? ' dim' : ''}`));
+  };
+  const wire = () => svg.querySelectorAll('.fem-pi').forEach((el) => { const who = el.getAttribute('data-person'); if (!bands.has(who)) { el.setAttribute('class', ''); el.removeAttribute('tabindex'); el.removeAttribute('role'); return; }
+    const go = () => { sel = sel === who ? null : who; show(); }; el.addEventListener('click', go); el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
+  wire();
   return svg;
 }
 
-// The legend in plain words. Only the marks that are on this chart are listed.
+// The legend: the letter inside a box, as on the chart. Only the marks that are on this chart are listed.
 export function chartLegend(model) {
   if (!model) return [];
   const has = (c) => model.marks.some((m) => m.mark === c);
-  const rows = [['T', 'S1 Tension: first sign of tension'], ['I', 'S2 Incident: first hostile message'], ['E', 'S3 Escalation: the hostility feeds itself'], ['B', 'S4 Breakdown: the exchange has broken down'], ['G', 'Calming: a repair message']].filter(([c]) => has(c));
-  if (model.quiet.length) rows.push(['Q', 'Frozen out: third unanswered message']);
-  if ((model.resolved || []).length) rows.push(['R', 'Resolved: the exchange calmed back to S0 after a repair']);
-  if ((model.empathy || []).length) rows.push(['green E triangle', 'Empathy: a message that acknowledges a feeling or cares for the other side']);
-  if ((model.disagree || []).length) rows.push(['cross', `Disagreement: a message that disagrees with the one it answers. Blue: the talk stays calm after it${model.disagree.some((d) => d.lead) ? '. Amber: the talk may escalate after it' : ''}`]);
-  if (model.hr.length) rows.push(['HR', 'High Risk: held for a person. It never changes a stage']);
-  if (model.toxic.length) rows.push(['skull', 'Toxic: a message with a toxic match. It never changes a stage']);
+  const rows = [['T', 'Tension (S1)'], ['I', 'Incident (S2)'], ['E', 'Escalation (S3)'], ['B', 'Breakdown (S4)'], ['G', 'Repair']].filter(([c]) => has(c));
+  if ((model.resolved || []).length) rows.push(['R', 'Resolved']);
+  if (model.quiet.some((q) => q.q2 != null)) rows.push(['Q', 'Frozen out']);
+  if (model.hr.length) rows.push(['HR', 'High Risk']);
+  if (model.toxic.length) rows.push(['skull', 'Toxic']);
+  if ((model.empathy || []).length) rows.push(['empathy', 'Empathy']);
+  rows.push(['dot', 'A message with no mark']);
   return rows;
 }
 
-export function chartBlock(F, SF, flagNs, empathyNs = [], times = null, disagreeNs = []) {
+const keyIcon = (c) => {
+  if (c === 'skull') return svgEl('svg', { width: 22, height: 20, 'aria-hidden': 'true' }, svgEl('polygon', { points: '11,2 20,18 2,18', fill: '#EF9F27', stroke: '#854F0B' }), svgEl('circle', { cx: 11, cy: 13, r: 2.6, fill: '#412402' }));
+  if (c === 'empathy') return svgEl('svg', { width: 22, height: 20, 'aria-hidden': 'true' }, svgEl('polygon', { points: '11,2 20,18 2,18', fill: '#97C459', stroke: '#3B6D11' }), svgEl('text', { x: 11, y: 15, 'text-anchor': 'middle', fill: '#173404', 'font-size': 10, 'font-weight': 500 }, 'E'));
+  if (c === 'dot') return svgEl('svg', { width: 22, height: 20, 'aria-hidden': 'true' }, svgEl('circle', { cx: 11, cy: 10, r: 2.4, fill: '#5F5E5A' }));
+  return h('span', { class: `fem-key fem-key-${c}` }, c);
+};
+
+export function chartBlock(F, SF, flagNs, empathyNs = [], times = null) {
   const m = chartModel(F, flagNs, chartMessages(SF).toxic, empathyNs, times); const svg = stageChart(m); if (!svg) return null;
-  const legend = chartLegend(m);
-  const mk = m ? m.timing.map((t) => h('li', null, h('span', { class: `fem-pill fem-pill-${t.category}` }, t.name), ` Message ${t.n}: consistent with this pattern (${t.person}${t.about ? ` toward ${t.about}` : ''}). ${t.why}`, t.overlapsQuiet ? ' It overlaps the quiet track.' : '')) : [];
-  const off = m && m.timingOff ? h('p', { class: 'hm-sub' }, m.timingOff) : null;
+  const off = m.timingOff ? h('p', { class: 'hm-sub' }, m.timingOff) : null;
   return h('div', { class: 'fem-chart' }, h('h3', null, 'Felixa Escalation Module (FEM)'), svg,
-    mk.length ? h('div', { class: 'fem-markers' }, h('h3', null, 'Behavioural markers'), h('p', { class: 'hm-sub' }, 'These patterns need time. They describe timing and who answered whom. They say nothing about why, and they never change a stage.'), h('ul', null, mk)) : null, off,
-    h('ul', { class: 'fem-legend' }, legend.map(([c, t]) => h('li', null, h('b', null, `${c === 'skull' ? 'Skull triangle' : c === 'cross' ? 'Cross' : c}: `), t))),
-    h('p', { class: 'hm-sub' }, m && m.clock ? 'Numbers are messages; the line under them is the time of day each was sent. Days are not shown.' : 'Numbers are messages. This chat has no times, so no timeline is drawn.'), h('p', { class: 'hm-sub' }, 'A mark sits on the first message that reaches a stage. This describes the reading; it does not say who is to blame.'));
+    h('ul', { class: 'fem-keys' }, chartLegend(m).map(([c, t]) => h('li', null, keyIcon(c), t))),
+    m.minutes ? null : h('p', { class: 'hm-sub' }, 'This chat has no times, so no time line is drawn.'), off,
+    h('p', { class: 'hm-sub' }, 'A mark sits on the first message that reaches a stage. It describes messages, not who is to blame. Click a person to see their own line. Disagreement and conflict are not drawn here: open the Disagreement and Conflict tabs.'));
 }

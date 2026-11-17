@@ -483,3 +483,12 @@ The owner decided: "Make it default. Never allow not to read. Always read." This
 - Timeline: a time-of-day line under the message numbers (from `R.times`; none without times). The behavioural-markers row is removed from the chart (it repeated the Q and stage marks); the list below the chart stays.
 - Behavioural markers list: each item starts with a coloured label holding the pattern name (yellow pre-toxic, red toxic, black High Risk), not "M". T and I (or any marks on one message) are stacked on the chart instead of drawn on top of each other.
 - Disagreement: a cross on every message the Disagreement tab (`talk_flow`, the owner's algorithm) reads as disagreeing with the message it answers at argument level (band 0 or 1; hostile answers are already loud-track marks). Blue when that tab's forecast stays low, amber when it is rising or high: a disagreement that may lead to escalation. Needs `R.talk_flow`; none without it.
+
+## The FEM chart, final design (2026-11-16)
+Built from the owner's approved mockup. `web/js/fem_chart.js`:
+- Y axis "Escalation Stage" (S0 to S4); X axis "Time" (minutes since the first message), directly under the stage chart and above the people lines. No time line without times.
+- Every mark on the stage chart: T I E B (stage marks), G (repairs in groups), R, Q, named timing patterns (name only, the reason is the tooltip), Toxic skulls and High Risk squares (below the line, in groups, no counts), Empathy triangles. No Disagreement mark (it needs at least two people: the page points to the Disagreement and Conflict tabs).
+- One line for each person in the conflict (at least two harm, Toxic or held messages; at most six), pseudonyms only, one colour each. Click a person on the chart or on a line: their line is highlighted and the marks of other people fade (stage marks and shared groups stay).
+- T, E and B boxes pulse slowly (gentle, more, most); no pulse with reduced motion.
+- Legend: the letter inside a box as on the chart; only the marks that are drawn.
+- Checked in a browser on a harness page with a 43-message chat (real engine output with the AI reader): layout matches the mockup; click highlight and dimming checked in the DOM. The harness page was removed. Not deployed.
