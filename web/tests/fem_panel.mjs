@@ -77,4 +77,7 @@ const cmR = chartModel({ ...chartF, exchange_results: chartF.exchange_results.ma
 eq([cmR.resolved, cmR.empathy], [[3], [3]], 'chart: Resolved only where the stage came back to S0; Empathy only on messages of the chart');
 eq(chartLegend(cmR).map((r) => r[0]).filter((c) => c === 'R' || c === 'green E triangle'), ['R', 'green E triangle'], 'chart: the legend lists Resolved and Empathy when drawn');
 eq(chartModel(chartF).resolved, [], 'chart: no Resolved without a cool-down');
+const cmD = chartModel(chartF, [], [], [], null, [3, 99]);
+eq(cmD.disagree, [3], 'chart: Disagreement only on messages of the chart');
+eq(chartLegend(cmD).map((r) => r[0]).includes('blue cross'), true, 'chart: the legend lists Disagreement when drawn');
 console.log(bad ? `${bad} of ${count} FAILED` : `fem_panel: ${count} checks passed`); process.exit(bad ? 1 : 0);
