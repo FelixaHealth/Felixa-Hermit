@@ -1,6 +1,6 @@
 // The FEM tab's numbers (pure functions, no browser): what the Core says, what FEM says, and how they differ. Run: node web/tests/fem_panel.mjs
 import { coreFacts, femFacts, differences, localModels, defaultReader, canReread, agreementLines, AGREEMENT, heldFacts, profileLine, toxicNameFor, stagesLine } from '../js/fem_panel.js';
-import { chartModel, chartMessages, chartLegend } from '../js/fem_chart.js';
+import { chartModel, chartMessages, chartLegend, disagreeFrom } from '../js/fem_chart.js';
 let bad = 0, count = 0;
 const eq = (a, b, m) => { count++; if (JSON.stringify(a) !== JSON.stringify(b)) { bad++; console.log('FAIL', m, JSON.stringify(a), JSON.stringify(b)); } };
 const core = { episodes: [{ stage: 'S3', stage_timeline: [{ n: 2, stage: 'S1' }, { n: 4, stage: 'S2' }, { n: 7, stage: 'S3' }] }, { stage: 'S1', stage_timeline: [{ n: 9, stage: 'S1' }] }] };
@@ -77,7 +77,10 @@ const cmR = chartModel({ ...chartF, exchange_results: chartF.exchange_results.ma
 eq([cmR.resolved, cmR.empathy], [[3], [3]], 'chart: Resolved only where the stage came back to S0; Empathy only on messages of the chart');
 eq(chartLegend(cmR).map((r) => r[0]).filter((c) => c === 'R' || c === 'green E triangle'), ['R', 'green E triangle'], 'chart: the legend lists Resolved and Empathy when drawn');
 eq(chartModel(chartF).resolved, [], 'chart: no Resolved without a cool-down');
-const cmD = chartModel(chartF, [], [], [], null, [3, 99]);
-eq(cmD.disagree, [3], 'chart: Disagreement only on messages of the chart');
-eq(chartLegend(cmD).map((r) => r[0]).includes('blue cross'), true, 'chart: the legend lists Disagreement when drawn');
+const tf = { exchanges: [{ messages: [{ n: 3, stance: 'disagree', band: 1, forecast: 'low' }, { n: 4, stance: 'disagree', band: 1, forecast: 'rising' }, { n: 5, stance: 'disagree', band: 3, forecast: 'high' }, { n: 2, stance: 'agree', band: 0, forecast: 'low' }, { n: 99, stance: 'disagree', band: 1, forecast: 'low' }] }] };
+eq(disagreeFrom(tf), [{ n: 3, lead: false }, { n: 4, lead: true }, { n: 99, lead: false }], 'disagreement: argument-level disagreements only; amber when the forecast rises');
+eq(disagreeFrom(null), [], 'disagreement: none without the Disagreement tab data');
+const cmD = chartModel(chartF, [], [], [], null, disagreeFrom(tf));
+eq(cmD.disagree.map((d) => d.n), [3, 4], 'chart: Disagreement only on messages of the chart');
+eq(chartLegend(cmD).map((r) => r[0]).includes('cross'), true, 'chart: the legend lists Disagreement when drawn');
 console.log(bad ? `${bad} of ${count} FAILED` : `fem_panel: ${count} checks passed`); process.exit(bad ? 1 : 0);

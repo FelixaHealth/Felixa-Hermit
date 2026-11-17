@@ -18,6 +18,14 @@ function clockLabel(base, sec) {
   return sec < 3600 ? `+${Math.round(sec / 60)}m` : `+${Math.round(sec / 360) / 10}h`;
 }
 
+// Disagreement from the Disagreement tab (talk_flow): a message that disagrees with the one it answers at argument level (band 0 or 1; hostile answers are already marks of the loud track). It is blue when the forecast stays low and amber when the forecast is rising or high: a disagreement that may lead to escalation.
+export function disagreeFrom(T) {
+  const out = new Map();
+  for (const ex of (T && Array.isArray(T.exchanges) ? T.exchanges : [])) for (const m of (Array.isArray(ex.messages) ? ex.messages : [])) if (m && m.stance === 'disagree' && (m.band === 0 || m.band === 1)) out.set(m.n, { n: m.n, lead: m.forecast === 'rising' || m.forecast === 'high' });
+  return [...out.values()].sort((a, b) => a.n - b.n);
+}
+const disagreeOf = (list, ns) => (Array.isArray(list) ? list : []).filter((d) => d && ns.has(d.n)).map((d) => ({ n: d.n, lead: !!d.lead }));
+
 // The data of the chart from FEM's reading (the exchange that went highest), the Toxic matches and the High Risk flags. Pure: no DOM.
 export function chartModel(F, flagNs = [], toxicNs = [], empathyNs = [], times = null, disagreeNs = []) {
   const exs = F && F.status === 'read' && Array.isArray(F.exchange_results) ? F.exchange_results : [];
@@ -34,7 +42,7 @@ export function chartModel(F, flagNs = [], toxicNs = [], empathyNs = [], times =
     .map((m) => ({ n: m.n, kind: m.kind, category: m.category, person: m.person, about: m.about || '', overlapsQuiet: !!m.overlaps_quiet, name: Array.isArray(m.pattern) && m.pattern[0] ? m.pattern[0].name : '', why: m.why || '' }));
   const resolved = (Array.isArray(best.loud.cool_downs) ? best.loud.cool_downs : []).filter((c) => c && c.to === 0 && ns.has(c.n)).map((c) => c.n);          // the loud stage came back to S0 after a repair
   const clock = times && Array.isArray(times.n) && Array.isArray(times.s) && times.n.length ? new Map(times.n.map((n, i) => [n, clockLabel(times.base, times.s[i])]).filter(([n, c]) => ns.has(n) && c)) : null;
-  return { points, clock: clock && clock.size ? clock : null, marks, resolved, empathy: only(empathyNs), disagree: only(disagreeNs), quiet, timing, timingOff: F.timing && F.timing.status === 'off' ? (F.timing.reason || '') : '', hr: only(flagNs), toxic: only(toxicNs) };
+  return { points, clock: clock && clock.size ? clock : null, marks, resolved, empathy: only(empathyNs), disagree: disagreeOf(disagreeNs, ns), quiet, timing, timingOff: F.timing && F.timing.status === 'off' ? (F.timing.reason || '') : '', hr: only(flagNs), toxic: only(toxicNs) };
 }
 
 // The message numbers with a Toxic match (the matches and the promoted ones) and with a High Risk flag, from R.safety.
@@ -82,7 +90,7 @@ export function stageChart(model) {
     svgEl('g', null, svgEl('rect', { x: x - 18, y: y - 62, width: 36, height: 22, rx: 3, fill: '#000000', stroke: '#B4B2A9', 'stroke-width': 1 }), svgEl('text', { x, y: y - 51, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#FFFFFF', 'font-size': 14, 'font-weight': 500 }, 'HR'))); }
   for (const n of model.resolved || []) { const x = xOf.get(n), y = yAt(n); svg.append(svgEl('line', { x1: x, x2: x, y1: y - 38, y2: y - 6, stroke: 'currentColor', 'stroke-opacity': 0.4, 'stroke-width': 0.5 }), tag(x, y - 40, 'R', ['#C0DD97', '#3B6D11', '#173404'])); }
   for (const n of model.empathy || []) { const x = xOf.get(n), y = yAt(n) + 12; svg.append(svgEl('g', null, svgEl('polygon', { points: `${x},${y} ${x + 13},${y + 22} ${x - 13},${y + 22}`, fill: '#97C459', stroke: '#3B6D11', 'stroke-width': 1, 'stroke-linejoin': 'round' }), svgEl('text', { x, y: y + 16, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#173404', 'font-size': 11, 'font-weight': 500 }, 'E'))); }
-  for (const n of model.disagree || []) { const x = xOf.get(n), y = yAt(n) + 34; svg.append(svgEl('g', { stroke: '#378ADD', 'stroke-width': 2, 'stroke-linecap': 'round', fill: 'none' }, svgEl('path', { d: `M${x - 5},${y - 5} L${x + 5},${y + 5}` }), svgEl('path', { d: `M${x + 5},${y - 5} L${x - 5},${y + 5}` }))); }
+  for (const d of model.disagree || []) { const x = xOf.get(d.n), y = yAt(d.n) + 34; svg.append(svgEl('g', { stroke: d.lead ? '#BA7517' : '#378ADD', 'stroke-width': 2, 'stroke-linecap': 'round', fill: 'none' }, svgEl('path', { d: `M${x - 5},${y - 5} L${x + 5},${y + 5}` }), svgEl('path', { d: `M${x + 5},${y - 5} L${x - 5},${y + 5}` }))); }
   for (const n of model.toxic) svg.append(skullTriangle(xOf.get(n), yAt(n) + 12));
   const every = Math.max(1, Math.ceil(N / 14)), axisY = yOf(0) + 28; 
   model.points.forEach((p, i) => { if (i % every === 0 || i === N - 1) svg.append(svgEl('text', { x: xOf.get(p.n), y: axisY, 'text-anchor': 'middle', fill: 'currentColor', 'fill-opacity': 0.7, 'font-size': 12 }, String(p.n))); });
@@ -111,7 +119,7 @@ export function chartLegend(model) {
   if (model.quiet.length) rows.push(['Q', 'Frozen out: third unanswered message']);
   if ((model.resolved || []).length) rows.push(['R', 'Resolved: the exchange calmed back to S0 after a repair']);
   if ((model.empathy || []).length) rows.push(['green E triangle', 'Empathy: a message that acknowledges a feeling or cares for the other side']);
-  if ((model.disagree || []).length) rows.push(['blue cross', 'Disagreement: wording that disagrees or argues (not always harm)']);
+  if ((model.disagree || []).length) rows.push(['cross', `Disagreement: a message that disagrees with the one it answers. Blue: the talk stays calm after it${model.disagree.some((d) => d.lead) ? '. Amber: the talk may escalate after it' : ''}`]);
   if (model.hr.length) rows.push(['HR', 'High Risk: held for a person. It never changes a stage']);
   if (model.toxic.length) rows.push(['skull', 'Toxic: a message with a toxic match. It never changes a stage']);
   return rows;
@@ -124,6 +132,6 @@ export function chartBlock(F, SF, flagNs, empathyNs = [], times = null, disagree
   const off = m && m.timingOff ? h('p', { class: 'hm-sub' }, m.timingOff) : null;
   return h('div', { class: 'fem-chart' }, h('h3', null, 'Felixa Escalation Module (FEM)'), svg,
     mk.length ? h('div', { class: 'fem-markers' }, h('h3', null, 'Behavioural markers'), h('p', { class: 'hm-sub' }, 'These patterns need time. They describe timing and who answered whom. They say nothing about why, and they never change a stage.'), h('ul', null, mk)) : null, off,
-    h('ul', { class: 'fem-legend' }, legend.map(([c, t]) => h('li', null, h('b', null, `${c === 'skull' ? 'Skull triangle' : c}: `), t))),
+    h('ul', { class: 'fem-legend' }, legend.map(([c, t]) => h('li', null, h('b', null, `${c === 'skull' ? 'Skull triangle' : c === 'cross' ? 'Cross' : c}: `), t))),
     h('p', { class: 'hm-sub' }, m && m.clock ? 'Numbers are messages; the line under them is the time of day each was sent. Days are not shown.' : 'Numbers are messages. This chat has no times, so no timeline is drawn.'), h('p', { class: 'hm-sub' }, 'A mark sits on the first message that reaches a stage. This describes the reading; it does not say who is to blame.'));
 }
