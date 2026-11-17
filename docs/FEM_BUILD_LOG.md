@@ -520,3 +520,6 @@ Three game settings added next to Gaming and adults: Shooters and battle royale,
 
 ## Chart reads the TEM game blocks (2026-11-17)
 `temFor(tem, audience)` in fem_chart.js picks tem.by_setting.gaming_shooter for shooters, gaming_team for team games and Gaming and adults, the default block for every other audience. Soft Toxic rows TEM read as game banter (counted false) leave the skull list and are drawn faded (tooltip: not counted, no stage); a held match on game talk keeps its HR mark (never faded) with a tooltip "May be game banter, a person decides". Checked in a browser on a harness page (no console errors); the harness was removed. Not deployed.
+
+## Deployed: old marks removed, outlook (hidden), Show from filter, game settings and in-game guard, chart reads the TEM blocks (2026-11-17, owner said yes)
+Full suite: 22539 passed; 3 failed, none mine (the font-size page test, the store clock test, and a stop-timing test that depends on machine load and passes when run alone). Copied: felixa_fem/ (whole folder), fem_adapter.py, main.py, web/js/fem_chart.js, fem_panel.js, escalation.css. NOT copied (other sessions, owner has not said yes in the TEM chat): felixa_safety/ files, mock.js, demo_showcase_chat.csv. Backup: app_backup_20261117_005458. Restarted; / /api/options and fem_chart.js answer 200, no errors in server.log.
