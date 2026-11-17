@@ -10,7 +10,7 @@ from typing import Any, Mapping, Sequence
 
 CATALOGUE = Path(__file__).with_name("reference") / "catalogue.json"
 MAX_PER_MARK = 3
-LABELLED = ("T", "I", "E", "B", "Y", "W", "R", "G")          # loud-track marks that stand for a message with a checked event; Q (quiet track) and HR (held for a person) are not labelled
+LABELLED = ("T", "I", "E", "B", "G")          # loud-track marks that stand for a message with a checked event; Q (quiet track) and HR (held for a person) are not labelled
 
 
 @lru_cache(maxsize=1)

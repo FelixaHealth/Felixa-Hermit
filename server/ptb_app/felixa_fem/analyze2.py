@@ -42,16 +42,16 @@ def analyze(messages: Sequence[Any], candidates: Sequence[Any], profile: Any = N
     for ex in res["exchanges"]:
         evs = [e for e in res["events"] if e["exchange_id"] == ex["exchange_id"]]
         lo = loud.run_exchange(ex["ns"], evs, speechpos, prof, {r for r in repeat_ns if r in set(ex["ns"])})
-        qu = {"people": [], "marks": [], "legacy_marks": []} if res.get("mode") == "order_only" else quiet.run_exchange(ex["ns"], sig, msgpos, prof)          # without times the quiet track is off: it cannot tell a missing answer from a missing clock
+        qu = {"people": [], "marks": []} if res.get("mode") == "order_only" else quiet.run_exchange(ex["ns"], sig, msgpos, prof)          # without times the quiet track is off: it cannot tell a missing answer from a missing clock
         marks = lo["marks"] + qu["marks"] + [{"n": e["n"], "mark": "HR", "track": "high_risk", "why": "Held for a person (safety flag on the candidate). Never changes a stage."} for e in evs if e["safety"]]
-        marks.sort(key=lambda m: (speechpos.get(m["n"], 0), ["T", "I", "E", "B", "Y", "W", "R", "Q", "G", "HR"].index(m["mark"])))
+        marks.sort(key=lambda m: (speechpos.get(m["n"], 0), ["T", "I", "E", "B", "Q", "G", "HR"].index(m["mark"])))
         ti = {"status": "off", "reason": "Read from words and message order only: no times, so the timing patterns are off.", "markers": []} if res.get("mode") == "order_only" else timing.run_exchange(ex["ns"], by_n, evs, sig, qu["people"])
         reference.annotate(marks, evs)          # a name and family on the mark; no stage, mark or rule changes
         out.append({"exchange_id": ex["exchange_id"], "ns": ex["ns"], "loud": {"stage": lo["stage"], "stage_name": STAGES[lo["stage"]], "peak": lo["peak"], "peak_name": STAGES[lo["peak"]], "by_message": lo["stage_by_message"],
                     "signs_by_message": {str(k): v for k, v in lo["signs_by_message"].items()}, "cool_downs": lo["cool_downs"], "excluded_by_profile": lo["excluded"], "close_call": close_call(lo["peak"], evs)},
-                    "quiet": [{**p, "stage_name": QUIET_STAGES[p["stage"]]} for p in qu["people"]], "marks": marks, "legacy_marks": lo["legacy_marks"] + qu["legacy_marks"], "timing": ti})
+                    "quiet": [{**p, "stage_name": QUIET_STAGES[p["stage"]]} for p in qu["people"]], "marks": marks, "timing": ti})
         allp += [{**p, "exchange_id": ex["exchange_id"]} for p in lo["predicates"]]; allm += [{**m, "exchange_id": ex["exchange_id"]} for m in marks]
-    res["exchange_results"] = out; res["predicates"] = allp; res["marks"] = allm; res["legacy_marks"] = [{**m, "exchange_id": x["exchange_id"]} for x in out for m in x["legacy_marks"]]
+    res["exchange_results"] = out; res["predicates"] = allp; res["marks"] = allm;
     on = [x["timing"] for x in out if x["timing"]["status"] == "on"]; off = [x["timing"]["reason"] for x in out if x["timing"]["status"] == "off"]
     res["timing"] = {"track": "timing", "status": "on" if on else "off", "reason": None if on else (off[0] if off else None), "says": timing.SAYS, "markers": [{**m, "exchange_id": x["exchange_id"]} for x in out for m in x["timing"]["markers"]]}
     res["notes"] = [n for n in res["notes"] if not n.startswith("Phase 1")] + ["Phase 2: stages, predicates and marks are given; the outlook is not built. The tracks are independent."]

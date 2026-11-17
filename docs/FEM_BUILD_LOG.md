@@ -504,3 +504,6 @@ Copied: felixa_safety/__init__.py, tem.py, tem_gaming.py, coercion_words2.py, we
 
 ## Deployed: T track version 2 (2026-11-17, owner said yes)
 Copied timing.py, timing2.py, warmth.py after the full suite (22515 passed; the only 2 failures are not mine: the font-size page test and the store clock test). Backup: app_backup_20261117_001300. Restarted; / and /api/options answer 200, no errors in server.log.
+
+## The older marks W, Y and R removed (2026-11-17, owner decision)
+The engine no longer makes the older marks: no `legacy_marks` in the result, no W (quiet or loud), Y or R. Marks are T I E B (stages), G, Q, HR. `live.py`: `warning_n` became `tension_n` (the first message at S1). The evaluation scripts read Y as the first I mark and R as the first E mark (compare.py: the early warning W is the T mark): their numbers are NOT comparable with the earlier figures in these docs; the last commit that still made the old marks is 6c0182e. Core pages (Yellow/Red/Black/Green flag badges) are untouched: the Core is going to be replaced. Tests updated; 412 FEM-related tests pass.

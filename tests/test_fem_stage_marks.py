@@ -18,11 +18,9 @@ def test_stage_marks_are_one_per_stage_and_never_change_a_stage_or_the_old_marks
     res = fem_adapter.run(prepared(), [], None, "standard", 2, CANDS)
     for ex in res["exchange_results"]:
         letters = [m["mark"] for m in ex["marks"] if m["track"] == "loud" and "stage" in m]; assert len(letters) == len(set(letters))
-        old = ex["legacy_marks"]
-        assert all("stage" not in m and m["mark"] in ("Y", "W", "R") for m in old)
-        assert not any(m["mark"] in ("Y", "W", "R") for m in ex["marks"])          # the older marks are not shown any more
-    r = [m for ex in res["exchange_results"] for m in ex["legacy_marks"] if m["mark"] == "R"]; e = [m for ex in res["exchange_results"] for m in ex["marks"] if m["mark"] == "E"]
-    assert [m["n"] for m in r] == [m["n"] for m in e]          # E is the old "feeds itself" point under its new name
+        assert "legacy_marks" not in ex          # the older marks W, Y and R were removed on 2026-11-17
+        assert not any(m["mark"] in ("Y", "W", "R") for m in ex["marks"])
+    assert "legacy_marks" not in res
 
 
 def test_the_high_risk_mark_is_hr():

@@ -37,7 +37,7 @@ def test_marks_carry_a_name_and_family_and_nothing_else_changes():
 
 
 def test_only_these_marks_are_labelled_and_never_a_danger_row():
-    marks = [{"n": 1, "mark": m, "track": t} for m, t in (("Y", "loud"), ("Q", "quiet"), ("HR", "high_risk"), ("B", "high_risk"))]
+    marks = [{"n": 1, "mark": m, "track": t} for m, t in (("T", "loud"), ("Q", "quiet"), ("HR", "high_risk"), ("B", "high_risk"))]
     ev = [{"n": 1, "kind": "harm", "strength": 2, "codes": ["ESC-02", "D01"]}]
     reference.annotate(marks, ev)
     assert "pattern" in marks[0] and "pattern" not in marks[1] and "pattern" not in marks[2] and "pattern" not in marks[3]

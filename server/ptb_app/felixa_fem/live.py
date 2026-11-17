@@ -1,9 +1,9 @@
 """Live reading: messages arrive one at a time and after each one FEM says where the chat stands now, with no look-ahead.
 `LiveReader.add(message, candidates)` re-reads the messages so far (same rules as `analyze`) and returns a snapshot for the message just added: the stage of its exchange, the quiet state, the marks that are new, and the points of the exchange so far.
- - first_sign_n: the first message with a counted sign (a start candidate: it becomes "Y" only if the exchange later reaches S2)
- - warning_n: the first early warning (W)
+ - first_sign_n: the first message with a counted sign (a start candidate)
+ - tension_n: the first message at S1 (mark T)
  - hostile_n: the first message at S2
- - escalation_n: the first message at S3 ("feeds itself", the R mark). This is the point of escalation FEM reports. It is known at the message itself, not later.
+ - escalation_n: the first message at S3 ("feeds itself", the E mark). This is the point of escalation FEM reports. It is known at the message itself, not later.
 Quiet-track findings come late by nature: an unanswered message can only be called ignored once the answer is overdue and others have been answered meanwhile. Their `known_at` says when they appeared.
 Nothing here says how accurate any point is: that needs labelled chats (spec section 10)."""
 from __future__ import annotations
@@ -39,7 +39,7 @@ class LiveReader:
         if ex:
             by = ex["loud"]["by_message"]; first = lambda lvl: next((x["n"] for x in by if x["stage"] >= lvl), None)
             signs = ex["loud"]["signs_by_message"]
-            pts = {"first_sign_n": min((int(k) for k in signs), default=None), "warning_n": next((m["n"] for m in ex.get("legacy_marks", []) if m["mark"] == "W" and m["track"] == "loud"), None), "hostile_n": first(2), "escalation_n": first(3), "breakdown_n": first(4)}
+            pts = {"first_sign_n": min((int(k) for k in signs), default=None), "tension_n": first(1), "hostile_n": first(2), "escalation_n": first(3), "breakdown_n": first(4)}
             stage = ex["loud"]["stage"]; stage_name = ex["loud"]["stage_name"]; quiet = [p for p in ex["quiet"] if p["stage"] >= 1]
         self.last = {**base, "exchange": ex["exchange_id"] if ex else None, "stage": stage, "stage_name": stage_name, "peak": ex["loud"]["peak"] if ex else None, "quiet": quiet, "new_marks": new, "points": pts,
                      "note": "A point is what FEM reports, not a verified fact. No accuracy figure exists yet."}

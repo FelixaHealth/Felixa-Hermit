@@ -25,8 +25,9 @@ def go(rows, cands, profile="general", **kw):
 
 
 def stages(ex): return [x["stage"] for x in ex["loud"]["by_message"]]
-ORDER = "YWRQGB"
-def marks(ex): return sorted(((m["n"], m["mark"]) for m in ex["marks"] + ex["legacy_marks"] if "stage" not in m), key=lambda x: (x[0], ORDER.index(x[1]) if x[1] in ORDER else 9))          # the older marks W, Y, R (now in legacy_marks) with Q and G; the new stage marks T, I, E, B are tested in test_fem_stage_marks.py
+ORDER = "QG"
+def marks(ex): return sorted(((m["n"], m["mark"]) for m in ex["marks"] if "stage" not in m), key=lambda x: (x[0], ORDER.index(x[1]) if x[1] in ORDER else 9))          # Q and G (the older marks W, Y and R were removed on 2026-11-17); the new stage marks T, I, E, B are tested in test_fem_stage_marks.py
+def letters(ex): return [(m["n"], m["mark"]) for m in ex["marks"] if m["track"] == "loud"]          # the stage marks T I E B and the repair mark G
 def preds(r): return sorted({(p["id"], p["at_n"]) for p in r["predicates"]})
 
 
@@ -46,7 +47,7 @@ def test_s1_a_single_mild_dig_gets_no_y():
 
 def test_s2_one_clear_act_sign_and_y_sits_on_the_first_sign():
     r, ex = go(TALK + [("A", "Wow, so helpful."), ("A", "You are clueless.")], [c(3, ["ESC-03"], 1, "B", [5]), c(4, ["ESC-02"], 2, "B")])
-    assert stages(ex) == [0, 0, 1, 2] and (3, "Y") in marks(ex) and ex["loud"]["stage"] == 2
+    assert stages(ex) == [0, 0, 1, 2] and (4, "I") in letters(ex) and (3, "T") in letters(ex) and ex["loud"]["stage"] == 2
 
 
 def test_a_call_to_exclude_alone_is_s1_no_sign_makes_no_s2():
@@ -57,10 +58,10 @@ def test_a_call_to_exclude_alone_is_s1_no_sign_makes_no_s2():
 def test_s3_needs_two_groups_and_two_way_or_more_than_one_writer():
     # one writer, act then growth (sign 2): two groups but one writer and nothing two-way: still S2
     r, ex = go([("B", "I disagree."), ("A", "You are clueless."), ("A", "You always do this, and last week too.")], [c(2, ["ESC-02"], 2, "B"), c(3, [], 1, "B", [2])])
-    assert stages(ex) == [0, 2, 2] and "R" not in [m for _, m in marks(ex)]
+    assert stages(ex) == [0, 2, 2] and "E" not in [m for _, m in letters(ex)]
     # B hits back: act + two-way -> S3, R on that message
     r, ex = go([("B", "I disagree."), ("A", "You are clueless."), ("B", "You idiot.")], [c(2, ["ESC-02"], 2, "B"), c(3, ["ESC-02"], 2, "A")])
-    assert stages(ex) == [0, 2, 3] and (3, "R") in marks(ex) and ("mutual", 3) in preds(r)
+    assert stages(ex) == [0, 2, 3] and (3, "E") in letters(ex) and ("mutual", 3) in preds(r)
 
 
 def test_one_group_alone_never_reaches_s3_even_when_repeated():
@@ -160,17 +161,17 @@ def test_after_a_drop_old_evidence_no_longer_counts_so_a_new_dig_does_not_jump_b
 
 
 # ---------- marks ----------
-def test_w_two_signs_in_the_window_while_still_s0_or_s1_and_not_when_far_apart():
+def test_two_mild_signs_stay_at_s1_and_make_no_mark_beyond_t():
     r, ex = go(TALK + [("A", "Wow, so helpful."), ("A", "Typical.")], [c(3, ["ESC-03"], 1, "B", [5]), c(4, ["ESC-03"], 1, "B", [5])])
-    assert (4, "W") in marks(ex) and stages(ex)[-1] == 1
+    assert stages(ex)[-1] == 1 and [m for _, m in letters(ex)] == ["T"]
     rows = TALK + [("A", "Wow, so helpful.")] + [("B", "ok"), ("A", "fine")] * 4 + [("A", "Typical.")]
     r, ex = go(rows, [c(3, ["ESC-03"], 1, "B", [5]), c(len(rows), ["ESC-03"], 1, "B", [5])])
-    assert "W" not in [m for _, m in marks(ex)]
+    assert stages(ex)[-1] == 1
 
 
-def test_r_is_the_first_message_at_s3_and_y_needs_s2_later():
+def test_e_is_the_first_message_at_s3_and_i_the_first_at_s2():
     r, ex = go([("B", "hi"), ("A", "Wow, so helpful."), ("B", "You idiot."), ("A", "You jerk.")], [c(2, ["ESC-03"], 1, "B", [5]), c(3, ["ESC-02"], 2, "A"), c(4, ["ESC-02"], 2, "B")])
-    assert [(n, m) for n, m in marks(ex) if m in "YR"] == [(2, "Y"), (4, "R")]          # message 3 is a first clear attack (S2); the second clear attack, 4, is where it feeds itself
+    assert [(n, m) for n, m in letters(ex) if m in "IE"] == [(3, "I"), (4, "E")]          # message 3 is a first clear attack (S2); the second clear attack, 4, is where it feeds itself
 
 
 # ---------- the quiet track ----------
@@ -203,7 +204,7 @@ def test_three_unanswered_messages_while_others_talk_is_q2_with_a_q_mark_and_the
 
 def test_one_unanswered_message_is_q1_and_two_get_a_warning_not_q2():
     r, ex, p = q(freeze(extra=4, p_count=1)); assert p["P"]["stage"] == 1 and p["P"]["q2_n"] is None
-    r, ex, p = q(freeze(extra=4, p_count=2)); assert p["P"]["stage"] == 1 and any(m["mark"] == "W" and m["track"] == "quiet" and m["person"] == "P" for m in ex["legacy_marks"])
+    r, ex, p = q(freeze(extra=4, p_count=2)); assert p["P"]["stage"] == 1 and p["P"]["q2_n"] is None and not any(m["mark"] == "Q" for m in ex["marks"])          # two quiet signs are Q1 and no mark: the older warning mark W was removed on 2026-11-17
 
 
 def test_q3_when_the_person_stops_writing_for_ten_messages_or_leaves():
@@ -261,7 +262,7 @@ def test_the_worked_example_of_fem_explained_under_the_literal_spec_rules():
           c(8, ["ESC-02", "BND"], 2, "A"), c(9, [], 1, "B", [2]), c(10, ["ESC-04"], 2, "B"), c(11, ["ESC-14"], 0)]
     r, ex = go(rows, cs)
     assert stages(ex) == [0, 0, 1, 1, 1, 2, 3, 4, 4, 4, 4]
-    assert [(n, m) for n, m in marks(ex) if m in "YWRG"] == [(3, "Y"), (4, "W"), (7, "R"), (11, "G")]
+    assert [(n, m) for n, m in letters(ex) if m in "TIEBG"] == [(3, "T"), (6, "I"), (7, "E"), (8, "B"), (11, "G")]
     assert {("rising", 6), ("pressure_loop", 6), ("boundary", 6), ("mutual", 8), ("widening", 9), ("boundary", 10)} <= set(preds(r))
     assert ex["loud"]["signs_by_message"]["7"] == [2, 3, 8] and ex["loud"]["signs_by_message"]["8"] == [3, 7] and ex["loud"]["signs_by_message"]["9"] == [2, 4]
 

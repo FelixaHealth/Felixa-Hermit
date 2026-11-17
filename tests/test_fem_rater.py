@@ -57,7 +57,7 @@ def test_scoring_fem_against_labels():
     import sys; sys.path.insert(0, str(DIR.parents[1] / "server"))
     r = E.score(chats(), adjud())
     assert r["is_a_score"] is True and r["exchanges"] == 3 and r["not_read"] == 1                    # e3 has no times or links: not read, never counted as calm
-    assert r["loud"]["n"] == 2 and r["loud"]["exact"] == 1.0 and r["mark_R"]["within_one"] == 1.0 and r["mark_Y"]["within_one"] == 1.0
+    assert r["loud"]["n"] == 2 and r["loud"]["exact"] == 1.0 and r["mark_R"]["within_one"] == 1.0          # (Y is read as the first I mark since 2026-11-17, so its score is no longer compared with the earlier ones)
     assert r["false_R"]["flags"] == 1 and r["false_R"]["rate"] == 0.0
     assert r["signs"]["5"]["recall"] == 1.0 and "against_frozen_targets" in r
 

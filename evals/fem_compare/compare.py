@@ -64,8 +64,8 @@ def fem_read(prepared) -> dict:
     r = fem_adapter.run(prepared, [], None, "standard", phase=2)
     if r["status"] != "read": return {"status": "not_read", "reason": r["reason"]}
     ex = r["exchange_results"]; by = [s for x in ex for s in x["loud"]["by_message"]]; first = lambda lvl: next((s["n"] for s in by if s["stage"] >= lvl), None)
-    marks = {m["mark"] + ("q" if m["track"] == "quiet" else ""): m["n"] for m in reversed(r["marks"] + r.get("legacy_marks", []))}          # the older marks W, Y, R are in legacy_marks since 2026-11-16
-    return {"status": "read", "stage": "S%d" % max(x["loud"]["peak"] for x in ex), "first_s2": first(2), "first_s3": first(3), "W": marks.get("W"), "quiet": max([p["stage"] for x in ex for p in x["quiet"]] or [0]), "Q": marks.get("Qq") or marks.get("Q")}
+    marks = {m["mark"] + ("q" if m["track"] == "quiet" else ""): m["n"] for m in reversed(r["marks"])}          # the older marks W, Y, R were removed from FEM on 2026-11-17 (the early warning is now the T mark, the first message at S1)
+    return {"status": "read", "stage": "S%d" % max(x["loud"]["peak"] for x in ex), "first_s2": first(2), "first_s3": first(3), "W": marks.get("T"), "quiet": max([p["stage"] for x in ex for p in x["quiet"]] or [0]), "Q": marks.get("Qq") or marks.get("Q")}
 
 
 def compare() -> list[dict]:
