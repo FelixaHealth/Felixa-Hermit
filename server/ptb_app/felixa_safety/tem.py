@@ -78,7 +78,7 @@ def _read(safety, gaming, lexicon, speakers, stops, count, game_setting, texts) 
             elif any(i["base"] == HR for i in its) and tem_game.is_game_talk(t):
                 for i in its:
                     if i["base"] == HR: i["game_banter"] = True
-    soft_items = [i for i in items if tem_game.soft(i["entry"], i["kind"], i["name"])] if texts else []
+    soft_items = [i for i in items if tem_game.soft(i["entry"], i["kind"], i["name"]) or (i["base"] == HR and tem_game.is_game_talk(texts.get(i["n"]) or ""))] if texts else []          # what the lenient pass can change: soft matches, and a held match in plainly game talk (the by_setting shortcut copies the default block only when this is empty)
     best: dict[int, dict] = {}          # one message shows once, at its highest stage; on a tie the earlier source wins (safety, Toxic, gaming, word list)
     for it in items:
         if it["n"] not in best or it["base"] > best[it["n"]]["base"]: best[it["n"]] = it

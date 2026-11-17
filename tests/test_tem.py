@@ -433,3 +433,13 @@ def test_phrase_only_marks_high_risk_that_only_a_phrase_reader_produced():
     hr = [m for m in ms if m["hr"] and m["id"] in ("GM-15", "GM-14", "GM-16", "GM-17")]
     assert hr and all(m["phrase_only"] for m in hr)
     assert not any(m["phrase_only"] for m in ms if m["id"] not in ("GM-14", "GM-15", "GM-16", "GM-17"))
+
+
+def test_by_setting_keeps_the_high_risk_game_note_when_there_is_no_soft_match():
+    rows = calm(3) + [("A", "I'm going to kill you headshot incoming"), ("B", FILLER[0])]
+    res = S.analyze_all(chat(rows))
+    t = res["safety"]["tem"]; hr = [m for m in t["matches"] if m["hr"]]
+    assert hr and not any(m["game_banter"] for m in hr)                     # the default block: no note
+    for k in ("gaming_shooter", "gaming_team"):
+        blk = [m for m in t["by_setting"][k]["matches"] if m["hr"]]
+        assert blk and all(m["game_banter"] and not m["phrase_only"] for m in blk), k      # the lenient blocks: a note only, still High Risk
