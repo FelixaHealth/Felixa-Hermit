@@ -72,7 +72,7 @@ def test_a_harmless_chat_gives_no_black_flag_and_no_match_that_could_become_an_a
 def test_the_engine_is_the_felixa_one_twenty_detectors_and_the_55_definitions():
     reads = S.reads(); assert [r["id"] for r in reads] == [f"D{i:02d}" for i in range(1, 21)] and all(r["implemented"] for r in reads)
     lib = S.library(); assert lib["integrity"]["ok"] and [e["id"] for e in lib["entries"]] == [f"FBI-{i:03d}" for i in range(1, 56)] and all(e["validated"] is False and e["confidence"] == "unassessed" for e in lib["entries"])
-    assert {e["id"] for e in lib["entries"] if e["detector"]} == {"FBI-001", "FBI-002", "FBI-010", "FBI-046", "FBI-007", "FBI-008", "FBI-009", "FBI-011"}          # four by the engine's detectors, four by PTB's word rules (coercion_words.py, 2026-11-15)
+    assert {e["id"] for e in lib["entries"] if e["detector"]} == {"FBI-001", "FBI-002", "FBI-010", "FBI-046", "FBI-007", "FBI-008", "FBI-009", "FBI-011", "FBI-003", "FBI-005", "FBI-006", "FBI-012"}          # four by the engine's detectors, four by PTB's word rules (coercion_words.py, 2026-11-15)
 
 
 def test_the_package_imports_nothing_from_the_application():

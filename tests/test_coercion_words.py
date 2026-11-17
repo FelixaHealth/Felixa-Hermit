@@ -183,7 +183,7 @@ def test_the_conflict_page_gets_nothing_from_these_rules():
 
 def test_the_library_says_that_the_four_alerts_are_read_by_word_rules_and_the_rest_are_as_they_were():
     entries = {e["id"]: e for e in be_safety55.entries()}
-    assert sorted(i for i, e in entries.items() if e["detector"]) == ["FBI-001", "FBI-002", "FBI-007", "FBI-008", "FBI-009", "FBI-010", "FBI-011", "FBI-046"]
+    assert sorted(i for i, e in entries.items() if e["detector"]) == ["FBI-001", "FBI-002", "FBI-003", "FBI-005", "FBI-006", "FBI-007", "FBI-008", "FBI-009", "FBI-010", "FBI-011", "FBI-012", "FBI-046"]
     for fid in CW.ALERTS:
         assert entries[fid]["detector"] == "WORDS" and entries[fid]["state"] == "executable_shadow_in_part" and entries[fid]["how_read"] and entries[fid]["validated"] is False and entries[fid]["confidence"] == "unassessed"
     assert be_safety55.integrity()["ok"] is True
@@ -217,7 +217,7 @@ def test_a_wrong_row_does_not_stop_a_run():
 def test_the_module_says_what_it_is_and_installs_once():
     assert CW.VERSION.endswith("unvalidated") and CW.ALERTS == ("FBI-009", "FBI-007", "FBI-008", "FBI-011")
     CW.install(); CW.install()
-    assert all(f in be_safety55.COVERED for f in CW.ALERTS) and len(be_safety55.COVERED) == 8
+    assert all(f in be_safety55.COVERED for f in CW.ALERTS) and len(be_safety55.COVERED) == 12
 
 
 def test_every_alert_of_the_module_is_a_coercion_alert_of_the_library_with_its_tier():

@@ -8,9 +8,10 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Mapping, Sequence
 
-from . import be_acts, be_catalogue, be_detectors, be_ledger, be_safety55, org_signals, hate, threat_words, coercion_words, toxic_words, toxic_library, toxic_promote
+from . import be_acts, be_catalogue, be_detectors, be_ledger, be_safety55, org_signals, hate, threat_words, coercion_words, coercion_words2, toxic_words, toxic_library, toxic_promote
 
 threat_words.install()          # PTB's own wordings of threats join the engine's word rules (the engine files stay as copied; see threat_words.py)
+coercion_words2.install()        # four more (FBI-006, 005, 012, 003) read by word rules (coercion_words2.py)
 coercion_words.install()        # four more coercion alerts (FBI-009, 007, 008, 011) read by word rules, inside one message (coercion_words.py); the library list says so
 VERSION = "0.2.1-held"
 TOXIC_PROMOTE_ON = True          # severity 3 Toxic matches reach High Risk as held items, and a black flag at the crossing (toxic_promote.py); needs TOXIC_ON; with this off everything is as before
@@ -51,7 +52,7 @@ def analyze_all(prepared: Sequence[Mapping]) -> dict:
         text = str(m["text"] or ""); text_of[n] = WITHHELD if m.get("hand") else text          # Safety IS the process that reads words about danger (the detectors read them here, in memory); the words are never quoted back
         feats = {**be_acts.features_of(text), "sig": org_signals.signals_in(text)}
         rows.append({"id": n, "subject": m["label"], "at": datetime.fromtimestamp(float(m["t"]), timezone.utc).replace(tzinfo=None) if all_timed else None, "features": feats})
-        wrows.append({"n": n, "text": text, "features": feats})
+        wrows.append({"n": n, "text": text, "features": feats, "speaker": m["label"], "t": m.get("t")})
     rows = be_ledger.order_rows(rows)
     episodes = _episodes(rows)
     rows_by_id = {r["id"]: r for r in rows}
@@ -70,7 +71,8 @@ def analyze_all(prepared: Sequence[Mapping]) -> dict:
                     "alternatives": m["alternative_explanations"], "pattern_ids": m["pattern_ids"], "basis": m["basis"], "note": m["note"], "evidence_total": m["evidence_total"], "confidence": "unassessed", "validated": False})
         used.update(ns + counter)
         if risk and ns and m["detector"] in BLACK_FLAG: held.append({"n": ns[-1], "match": out[-1]["id"], "detector": m["detector"], "status": m["status"], "t": meta[ns[-1]]["t"]})          # the black flag sits on the last message of a match of a detector that can become an alert (D01, D02, D03, D07, D15, D16): the one that carries the risk act. The others are questions, never black flags
-    for x in coercion_words.matches(wrows):          # four more coercion alerts read by word rules inside one message: held matches, in the same shape; a black flag only for a complete match of an alert that can become one (the same rule as the AI reading)
+    cw = coercion_words.matches(wrows)
+    for x in cw + coercion_words2.matches(wrows, len(cw)):          # four more coercion alerts read by word rules inside one message: held matches, in the same shape; a black flag only for a complete match of an alert that can become one (the same rule as the AI reading)
         out.append(x); used.update(x["messages"])
         if x["alert_id"] and x["status"] in ("urgent_human_review", "concerning_pattern"): held.append({"n": x["messages"][-1], "match": x["id"], "detector": "WORDS", "status": x["status"], "t": meta[x["messages"][-1]]["t"]})
     tox = []
