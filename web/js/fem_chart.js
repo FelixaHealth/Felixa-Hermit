@@ -62,7 +62,7 @@ export function stageChart(model) {
   const N = model.points.length, step = N > 1 ? Math.min(47, (XR - X0) / (N - 1)) : 47;
   const xOf = new Map(model.points.map((p, i) => [p.n, X0 + i * step]));
   const hasQ = model.quiet.length > 0, H = 330 + (hasQ ? 90 * Math.min(model.quiet.length, 3) + 40 : 0);
-  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', role: 'img', 'aria-label': 'Stage after each message, with the marks' },
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', role: 'img', 'aria-label': 'Felixa Escalation Module (FEM): the stage after each message, with the marks' },
     svgEl('title', null, 'Escalation stages and marks'));
   for (let s = 0; s <= 4; s++) {
     svg.append(svgEl('line', { x1: 70, x2: 650, y1: yOf(s), y2: yOf(s), stroke: 'currentColor', 'stroke-opacity': 0.15, 'stroke-width': 0.5, 'stroke-dasharray': '3 3' }),
@@ -120,7 +120,7 @@ export function chartBlock(F, SF, flagNs, empathyNs = [], times = null) {
   const legend = chartLegend(m);
   const mk = m ? m.timing.map((t) => h('li', null, h('span', { class: `fem-pill fem-pill-${t.category}` }, t.name), ` Message ${t.n}: consistent with this pattern (${t.person}${t.about ? ` toward ${t.about}` : ''}). ${t.why}`, t.overlapsQuiet ? ' It overlaps the quiet track.' : '')) : [];
   const off = m && m.timingOff ? h('p', { class: 'hm-sub' }, m.timingOff) : null;
-  return h('div', { class: 'fem-chart' }, h('h3', null, 'The stage after each message'), svg,
+  return h('div', { class: 'fem-chart' }, h('h3', null, 'Felixa Escalation Module (FEM)'), svg,
     mk.length ? h('div', { class: 'fem-markers' }, h('h3', null, 'Behavioural markers'), h('p', { class: 'hm-sub' }, 'These patterns need time. They describe timing and who answered whom. They say nothing about why, and they never change a stage.'), h('ul', null, mk)) : null, off,
     h('ul', { class: 'fem-legend' }, legend.map(([c, t]) => h('li', null, h('b', null, `${c === 'skull' ? 'Skull triangle' : c}: `), t))),
     h('p', { class: 'hm-sub' }, m && m.clock ? 'Numbers are messages; the line under them is the time of day each was sent. Days are not shown.' : 'Numbers are messages. This chat has no times, so no timeline is drawn.'), h('p', { class: 'hm-sub' }, 'A mark sits on the first message that reaches a stage. This describes the reading; it does not say who is to blame.'));
