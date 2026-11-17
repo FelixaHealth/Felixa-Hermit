@@ -3,7 +3,7 @@ No outlook yet (it needs labels first). No model is called. Same input, same out
 from __future__ import annotations
 from typing import Any, Sequence
 
-from . import loud, quiet, reference, timing
+from . import loud, outlook, quiet, reference, timing
 from .analyze import analyze_phase1
 from .model import Message
 from .profiles import get as get_profile
@@ -46,10 +46,11 @@ def analyze(messages: Sequence[Any], candidates: Sequence[Any], profile: Any = N
         marks = lo["marks"] + qu["marks"] + [{"n": e["n"], "mark": "HR", "track": "high_risk", "why": "Held for a person (safety flag on the candidate). Never changes a stage."} for e in evs if e["safety"]]
         marks.sort(key=lambda m: (speechpos.get(m["n"], 0), ["T", "I", "E", "B", "Q", "G", "HR"].index(m["mark"])))
         ti = {"status": "off", "reason": "Read from words and message order only: no times, so the timing patterns are off.", "markers": []} if res.get("mode") == "order_only" else timing.run_exchange(ex["ns"], by_n, evs, sig, qu["people"])
+        ou = outlook.run_exchange(ex["ns"], lo, evs, sig, qu["people"], prof)          # step P: report only, changes no stage and no mark
         reference.annotate(marks, evs)          # a name and family on the mark; no stage, mark or rule changes
         out.append({"exchange_id": ex["exchange_id"], "ns": ex["ns"], "loud": {"stage": lo["stage"], "stage_name": STAGES[lo["stage"]], "peak": lo["peak"], "peak_name": STAGES[lo["peak"]], "by_message": lo["stage_by_message"],
                     "signs_by_message": {str(k): v for k, v in lo["signs_by_message"].items()}, "cool_downs": lo["cool_downs"], "excluded_by_profile": lo["excluded"], "close_call": close_call(lo["peak"], evs)},
-                    "quiet": [{**p, "stage_name": QUIET_STAGES[p["stage"]]} for p in qu["people"]], "marks": marks, "timing": ti})
+                    "quiet": [{**p, "stage_name": QUIET_STAGES[p["stage"]]} for p in qu["people"]], "marks": marks, "timing": ti, "outlook": ou})
         allp += [{**p, "exchange_id": ex["exchange_id"]} for p in lo["predicates"]]; allm += [{**m, "exchange_id": ex["exchange_id"]} for m in marks]
     res["exchange_results"] = out; res["predicates"] = allp; res["marks"] = allm;
     on = [x["timing"] for x in out if x["timing"]["status"] == "on"]; off = [x["timing"]["reason"] for x in out if x["timing"]["status"] == "off"]
