@@ -99,4 +99,6 @@ eq([temFor(blocks, 'gaming_shooter').id, temFor(blocks, 'gaming_team').id, temFo
 eq([temFor(null, 'gaming_shooter'), temFor({ timeline: [] }, 'gaming_shooter').timeline, temFor(undefined, 'general')], [null, [], null], 'game banter: no block, or one without by_setting, falls back to what there is');
 const cmG = chartModel(temF, [], [3, 4], [], null, { timeline: [], matches: [{ n: 3, stage: null, hr: false, counted: false, game_banter: true }, { n: 4, stage: 3, hr: false, counted: true }, { n: 2, stage: null, hr: true, game_banter: true }] });
 eq([cmG.banter, cmG.toxic, cmG.hrBanter], [[3], [4], [2]], 'game banter: soft Toxic rows read as banter leave the Toxic list and are drawn faded; a held match on game talk keeps its mark and says a person decides');
+const cmPh = chartModel(temF, [], [], [], null, { timeline: [], matches: [{ n: 2, stage: null, hr: true, phrase_only: true }, { n: 3, stage: null, hr: true, phrase_only: false }] });
+eq([cmPh.hrPhrase, cmPh.hr], [[2], [2, 3]], 'phrase only: a held match from a phrase alone keeps its black mark and is listed for the tooltip');
 console.log(bad ? `${bad} of ${count} FAILED` : `fem_panel: ${count} checks passed`); process.exit(bad ? 1 : 0);

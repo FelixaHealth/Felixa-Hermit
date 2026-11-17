@@ -57,12 +57,13 @@ export function chartModel(F, flagNs = [], toxicNs = [], empathyNs = [], times =
   const matchesOf = tem && Array.isArray(tem.matches) ? tem.matches.filter((m) => m && ns.has(m.n)) : [];
   const banter = [...new Set(matchesOf.filter((m) => m.counted === false && !m.hr).map((m) => m.n))].sort((a, b) => a - b);          // soft Toxic rows read as game banter: shown faded, no stage
   const hrBanter = [...new Set(matchesOf.filter((m) => m.hr && m.game_banter).map((m) => m.n))].sort((a, b) => a - b);          // a held match on game talk: keeps its mark and says a person decides
+  const hrPhrase = [...new Set(matchesOf.filter((m) => m.hr && m.phrase_only).map((m) => m.n))].sort((a, b) => a - b);          // a held match that came from a phrase alone
   const tox = only(toxicNs).filter((n) => !banter.includes(n)), hr = only([...(Array.isArray(flagNs) ? flagNs : []), ...(tem && Array.isArray(tem.matches) ? tem.matches.filter((m) => m && m.hr).map((m) => m.n) : [])]);
   const harm = new Map();
   for (const e of Array.isArray(F.events) ? F.events : []) if (e && e.kind === 'harm' && e.counts !== false && ns.has(e.n) && e.speaker) harm.set(String(e.speaker), (harm.get(String(e.speaker)) || 0) + 1);
   for (const n of [...tox, ...hr]) { const s = speaker.get(n); if (s) harm.set(s, (harm.get(s) || 0) + 1); }
   const conflict = [...harm].filter(([, c]) => c >= MIN_ACTS).sort((a, b) => b[1] - a[1] || order.indexOf(a[0]) - order.indexOf(b[0])).map(([p]) => p);
-  return { banter, hrBanter, points, drivers, minutes, marks, resolved, empathy: only(empathyNs), quiet, timing, timingOff: F.timing && F.timing.status === 'off' ? (F.timing.reason || '') : '', hr, toxic: tox, speaker, colour, conflict };
+  return { banter, hrBanter, hrPhrase, points, drivers, minutes, marks, resolved, empathy: only(empathyNs), quiet, timing, timingOff: F.timing && F.timing.status === 'off' ? (F.timing.reason || '') : '', hr, toxic: tox, speaker, colour, conflict };
 }
 
 // The message numbers with a Toxic match (the matches and the promoted ones) and with a High Risk flag, from R.safety.
@@ -160,7 +161,7 @@ export function stageChart(model, from = 0) {
   };
   belowGroup(model.toxic, (x, y) => skull(x, y));
   belowGroup(model.banter || [], (x, y) => skull(x, y), true, 'Read as game banter: not counted, no stage', true);          // faded by the guard of the Toxic module
-  belowGroup(model.hr, (x, y) => tag(x, y - 8, 'HR', FILL.HR, 24), false, (model.hrBanter || []).length ? 'May be game banter, a person decides' : '');
+  belowGroup(model.hr, (x, y) => tag(x, y - 8, 'HR', FILL.HR, 24), false, (model.hrBanter || []).length ? 'May be game banter, a person decides' : (model.hrPhrase || []).length ? 'Phrase only, a person decides' : '');
   belowGroup(model.empathy, (x, y) => empathyTri(x, y));
   // Time (minutes since the first message).
   let axisBottom = yS(0) + 8;
