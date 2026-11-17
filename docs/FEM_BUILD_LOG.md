@@ -492,3 +492,6 @@ Built from the owner's approved mockup. `web/js/fem_chart.js`:
 - T, E and B boxes pulse slowly (gentle, more, most); no pulse with reduced motion.
 - Legend: the letter inside a box as on the chart; only the marks that are drawn.
 - Checked in a browser on a harness page with a 43-message chat (real engine output with the AI reader): layout matches the mockup; click highlight and dimming checked in the DOM. The harness page was removed. Not deployed.
+
+## Deployed to the live app on 8795 (2026-11-16, owner said yes)
+Copied (my files only): config.py, main.py, pipeline.py, fem_adapter.py, fem_as_core.py, fem_reader.py, felixa_fem/, web/js (api, escalation, extras, fem_chart, fem_panel), escalation.css. Not copied (other sessions): felixa_safety/__init__.py, tem*.py, coercion_words2.py, safety_library.json, mock.js, demo_showcase_chat.csv. Backup of the old folders: ~/Library/Application Support/PTB/app_backup_20261116_234312. Restarted with launchctl kickstart (com.felixa.ptb.server). Checked: imports with the app Python, / and /js/fem_chart.js and /api/options answer 200, no errors in server.log.
