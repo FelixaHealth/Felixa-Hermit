@@ -501,3 +501,6 @@ Copied: felixa_safety/__init__.py, tem.py, tem_gaming.py, coercion_words2.py, we
 
 ## T track version 2: twelve more timing patterns (2026-11-16)
 `felixa_fem/timing2.py` (called at the end of `timing.run_exchange`) and `felixa_fem/warmth.py` (word rules). Breadcrumbing, benching, initiator imbalance, hoovering, love-bombing, idealise-then-devalue swing, mixed signals, sudden warmth drop, excess checking, withdrawal after an unresolved issue, pressure after refusal, agitation cues. All yellow (pre-toxic), Pattern Library ids and names. Details and thresholds: docs/FEM_BEHAVIOURAL_MARKERS.md. Tests: tests/test_fem_timing2.py (13: each pattern fires on a made-up chat and stays quiet on a twin; a marker never moves a stage). On 300 Ubuntu chats, stages, marks and the quiet track are identical with and without version 2. All thresholds are untested guesses; the chart already draws the new patterns as named pills (no chart change).
+
+## Deployed: T track version 2 (2026-11-17, owner said yes)
+Copied timing.py, timing2.py, warmth.py after the full suite (22515 passed; the only 2 failures are not mine: the font-size page test and the store clock test). Backup: app_backup_20261117_001300. Restarted; / and /api/options answer 200, no errors in server.log.
