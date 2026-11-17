@@ -18,19 +18,32 @@ Rules that do not change: a marker says "consistent with <pattern>" and names th
 
 The High Risk marker only says that a held flag repeated. It makes no flag of its own and says nothing about what was said. The High Risk detectors belong to the other session; FEM only reads their held results.
 
-## Planned (version 2: needs more than times)
+## Built (version 2, `felixa_fem/timing2.py` and `warmth.py`, 2026-11-16)
 
-| Library row | Pattern | Why it waits |
+All yellow (pre-toxic). Wording comes from small word rules in `warmth.py` (warm, cold, distance, plan, check-in, agitation; a negation turns warm wording round). Every number is an untested guess (named constants at the top of `timing2.py`). A marker never moves a stage.
+
+| Library row | Pattern | What time and wording show |
 |---|---|---|
-| G01, G07 | Breadcrumbing, benching | sporadic contact over days against a person's own baseline; needs longer chats |
-| G08, J07 | Initiator imbalance, unequal speaking opportunity | a metric over many exchanges, not a flag alone |
-| G05 | Hoovering | warmth right after a boundary or a silence; needs a warmth reading |
-| F09, G04, G06, E07 | Love-bombing, idealise-then-devalue, mixed signals, sudden warmth drop | need a warmth reading per message and a baseline |
-| M07 | Agitation cues (rapid-fire part) | capitals and punctuation are text; rapid-fire is time |
-| E03 | Withdrawal after an unresolved issue | needs the reader; overlaps Q |
-| G03, H08 | Future faking, commitment gap | follow-through over days (H08 is read by the engine now) |
-| L08 | Excess checking by message | check-in wording plus frequency |
-| ESC-04 | Repeated pressure after refusal | already a sign of the loud track; timing would add "within how long" |
+| G01 | Breadcrumbing | 4 or more short messages (6 words or fewer) by one person, usually 12 hours or more apart, over 3 days or more, and no plan in any of them |
+| G07 | Benching or keeping on hold | 3 or more non-committal answers (maybe, we'll see) by one person after the other made a plan, over a day or more |
+| G08 | Initiator imbalance | one person started at least 80% of the times the talk restarted after a pause of 6 hours or more (4 or more restarts) |
+| G05 | Hoovering | a warm message from the person a boundary was aimed at, 1 hour to 3 days after it |
+| F09 | Love-bombing | 12 or more warm messages by one person within a day, 60% or more of what they wrote, and the others wrote a third as many warm ones or fewer |
+| G04 | Idealise-then-devalue swing | warm wording, a counted harm message at the same person, warm wording again, each within a day |
+| G06 | Mixed signals | warm wording, then holding-back wording (not sure about us, need space) by the same person within a day |
+| E07 | Sudden warmth drop | 4 warmer or longer messages, then 3 in a row of one or two words, no warmth |
+| L08 | Excess checking by message | 4 check-in messages (any update?, where are you) within 6 hours, 5 minutes apart or more, and fewer than half as many answers |
+| E03 | Withdrawal after an unresolved issue | the person a complaint or boundary was aimed at writes nothing more, after at least 2 messages, for 12 hours or while the chat goes on; overlaps the quiet track |
+| F02 | Pressure after refusal | 2 demands after a refusal (ESC-04) by one person at the same person within an hour |
+| M07 | Agitation cues | 4 messages within 2 minutes by one person with capitals (2 or more words of 3 letters or more) or runs of ! and ? |
+
+Real-chat sanity look on 300 timed Ubuntu help chats (no label): withdrawal in 9, pestering 16, flooding 5, warmth drop 3, pressure 1, the others 0 (help chats are not warm). Stages, marks and the quiet track were identical on all 300 with and without version 2. These are counts of what fired, not of what was right.
+
+Still not built: G03 future faking and H08 commitment gap (they need follow-through, which wording cannot show; H08 is read by the engine), ESC-12 frequency increase (read by the loud track).
+
+## Planned (needs more than times)
+
+Nothing else in this list is waiting only on time. Remaining wishes: a labelled test to set every threshold; per-person baselines over days; a better warmth reading by the AI reader.
 
 ## Blocked on other data
 

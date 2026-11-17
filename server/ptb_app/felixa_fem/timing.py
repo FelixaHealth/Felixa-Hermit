@@ -7,6 +7,8 @@ from __future__ import annotations
 from statistics import median
 from typing import Any, Mapping, Sequence
 
+from . import timing2
+
 PESTER_MESSAGES = 5          # K08: this many messages in a row by one person with nobody answering ...
 PESTER_WINDOW = 3600.0       # ... within this many seconds
 PESTER_MIN_GAP = 30.0        # ... each at least this many seconds after the one before: lines typed one after another as one post are not separate attempts
@@ -149,7 +151,7 @@ def run_exchange(ns: Sequence[int], msgs: Mapping[int, Any], evs: Sequence[Mappi
     if not speech or len(timed) / len(speech) < COVERAGE:
         return {"status": "off", "reason": "Too few messages have a time: the timing patterns cannot be read. This is not a sign that nothing happened.", "markers": []}
     speech = timed
-    found = _pestering(speech) + _flooding(speech, sig) + _ghosting(speech) + _selective(speech, sig) + _cycles(evs) + _over_time(evs) + _hr_repeat(evs)
+    found = _pestering(speech) + _flooding(speech, sig) + _ghosting(speech) + _selective(speech, sig) + _cycles(evs) + _over_time(evs) + _hr_repeat(evs) + timing2.run(speech, evs, sig)          # version 2 (timing2.py): warmth, contact rhythm, checking, withdrawal ...
     quiet = {p["person"] for p in quiet_people if p.get("stage", 0) >= 1}
     for m in found:
         who = {m["person"], m.get("about")}; m["overlaps_quiet"] = bool(who & quiet)
