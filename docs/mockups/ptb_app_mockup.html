@@ -407,7 +407,7 @@ svg text{font-family:inherit;fill:var(--ink)}
 
 
 /* ---- results overview and flags: styles of the previous PTB app, scoped to #resbox ---- */
-#resbox{
+#resbox,#resbox2{
   color-scheme: light;
   --paper: #ffffff;
   --paper-2: #f4ebdb;
@@ -458,7 +458,7 @@ svg text{font-family:inherit;fill:var(--ink)}
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --ease: cubic-bezier(.2, .7, .2, 1);
 }
-#resbox{--font-display:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;--brand-grad:linear-gradient(115deg,#ecc680 0%,#dc9a4a 52%,#c8643c 100%);--brand-grad-wide:linear-gradient(100deg,#ecc680 0%,#dc9a4a 55%,#c8643c 100%);--control:#8c7960;--danger:#a3242b;--warn:#a8700a;--warn-t:#fff0cc;--paper:#ffffff;--paper-2:#f4ebdb;--surface:#fffefa;--surface-2:#fcf6ea;--ink:#22160f;--ink-2:#5a4636;--ink-3:#6f5b49;--line:#e7dbc4;--line-strong:#cdbb98;--accent:#c47a38;--accent-soft:#fbf0df;--accent-line:#a8602a;--accent-text:#98441c;--ok:#2f7d5b;--ok-t:#e0f0e7;--r:14px;--r-sm:10px;--font:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--ease:cubic-bezier(.2,.7,.2,1);--shadow:0 1px 2px rgba(60,40,20,.08),0 4px 14px rgba(60,40,20,.06)}
+#resbox,#resbox2{--font-display:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;--brand-grad:linear-gradient(115deg,#ecc680 0%,#dc9a4a 52%,#c8643c 100%);--brand-grad-wide:linear-gradient(100deg,#ecc680 0%,#dc9a4a 55%,#c8643c 100%);--control:#8c7960;--danger:#a3242b;--warn:#a8700a;--warn-t:#fff0cc;--paper:#ffffff;--paper-2:#f4ebdb;--surface:#fffefa;--surface-2:#fcf6ea;--ink:#22160f;--ink-2:#5a4636;--ink-3:#6f5b49;--line:#e7dbc4;--line-strong:#cdbb98;--accent:#c47a38;--accent-soft:#fbf0df;--accent-line:#a8602a;--accent-text:#98441c;--ok:#2f7d5b;--ok-t:#e0f0e7;--r:14px;--r-sm:10px;--font:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--ease:cubic-bezier(.2,.7,.2,1);--shadow:0 1px 2px rgba(60,40,20,.08),0 4px 14px rgba(60,40,20,.06)}
 #resbox small, #resbox .small{ font-size: .875rem; }
 #resbox .muted{ color: var(--ink-2); }
 #resbox .btn{
@@ -965,7 +965,7 @@ svg text{font-family:inherit;fill:var(--ink)}
 #resbox .state-badge.found{ background: var(--accent-soft); }
 #resbox .hm-sub{ margin: 0; font-size: .8125rem; color: var(--ink-2); }
 
-#resbox{background:var(--paper);color:var(--ink);font-family:var(--font);padding:16px;border-radius:14px;line-height:1.45}
+#resbox,#resbox2{background:var(--paper);color:var(--ink);font-family:var(--font);padding:16px;border-radius:14px;line-height:1.45}
 #resbox h1,#resbox h2,#resbox h3{margin:0;font-family:var(--font)}
 #resbox .section-title h2{font-family:var(--font-display);font-weight:600}
 #resbox .res-eyebrow{margin:0;font-size:.75rem;letter-spacing:.1em;font-weight:800;color:var(--ink-3)}
@@ -1023,6 +1023,304 @@ svg text{font-family:inherit;fill:var(--ink)}
 .fc-form button:disabled{opacity:.4;cursor:default}
 .fc-form button svg{width:17px;height:17px}
 .fc-foot{padding:0 14px 10px;font-size:11px;color:var(--ink3)}
+
+/* ---- Traction: styles of the previous PTB app, scoped to #resbox2 ---- */
+#resbox2 small, #resbox2 .small{ font-size: .875rem; }
+#resbox2 .muted{ color: var(--ink-2); }
+#resbox2 .sr-only{ position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+#resbox2 .btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; max-width: 100%; padding: 0 20px; border-radius: 999px;          /* max-width: with bigger text a long label wraps inside the button instead of running past the box (audit wave 4, PG-04) */
+  border: 1.5px solid var(--control); background: var(--surface); color: var(--ink);
+  font-weight: 600; font-size: .9375rem; cursor: pointer; text-decoration: none;
+  transition: background .18s var(--ease), border-color .18s var(--ease), transform .18s var(--ease), box-shadow .18s var(--ease);
+}
+#resbox2 .btn:hover{ border-color: var(--ink-3); background: var(--surface-2); }
+#resbox2 .btn:active{ transform: translateY(1px); }
+#resbox2 .btn[disabled], #resbox2 .btn[aria-disabled="true"]{ opacity: .5; cursor: not-allowed; transform: none; }
+#resbox2 .btn svg{ width: 18px; height: 18px; flex: none; }
+#resbox2 .tag.ok{ background: var(--ok-t); color: var(--ink); }
+#resbox2 .seg{ display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 999px; background: var(--paper-2); border: 1px solid var(--line); }
+#resbox2 .seg label{ position: relative; }
+#resbox2 .seg input{ position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+#resbox2 .seg span{ display: inline-flex; align-items: center; min-height: 36px; padding: 0 16px; border-radius: 999px; font-weight: 600; font-size: .9375rem; color: var(--ink-2); transition: background .15s, color .15s; }
+#resbox2 .seg input:checked + span{ background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+#resbox2 .seg input:focus-visible + span{ outline: 3px solid var(--focus); outline-offset: 1px; }
+#resbox2 .seg input:disabled + span{ opacity: .5; }
+#resbox2 .bar{ width: min(560px, 100%); height: 12px; border-radius: 999px; background: var(--paper-2); overflow: hidden; border: 1px solid var(--line); }
+#resbox2 .bar > div{ height: 100%; background: var(--brand-grad-wide); border-radius: 999px; transition: width .4s var(--ease); }
+#resbox2 .tl-axis{ display: flex; justify-content: space-between; font-size: .8125rem; color: var(--ink-3); }
+#resbox2 .lb-meter .bar{ flex: 1; width: auto; min-width: 0; }
+#resbox2 .bar.slim{ height: 8px; }
+@media (max-width: 859px){#resbox2 .lb-row .btn{ grid-column: 1 / -1; width: 100%; }
+}
+@media (pointer: coarse), (max-width: 640px){#resbox2 .tab, #resbox2 .seg span, #resbox2 .chip, #resbox2 .lvl-chip{ min-height: 44px; }
+}
+#resbox2 .settings-menu .btn{ justify-content: flex-start; width: 100%; min-height: 44px; }
+#resbox2 .settings-menu .btn[hidden]{ display: none; }
+@media (max-width: 859px){#resbox2 .rtab-row > button, #resbox2 .rtab-row > .btn{ min-height: 44px; padding: 0 12px; font-size: .875rem; }
+}
+#resbox2 .panel:has(.esc-page){ background: transparent; border: 0; box-shadow: none; }
+#resbox2 .panel:has(.esc-page) > .panel-body{ padding: 0; }
+#resbox2 .panel:has(.esc-page)::before{ display: none; }
+#resbox2 .esc-page{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; }
+#resbox2 .esc-lead{ margin: 0; color: var(--ink-2); }
+#resbox2 .esc-sums{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 12px; }
+#resbox2 .esc-sum{ background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: start; border-top: 4px solid var(--line-strong); }
+#resbox2 .esc-sum.red{ border-top-color: var(--lv4); }
+#resbox2 .esc-sum.yellow{ border-top-color: #d9a441; }
+#resbox2 .esc-sum p{ margin: 0; }
+#resbox2 .esc-dir{ margin: 0; font: 650 1.25rem/1.2 var(--font-display); }
+#resbox2 .esc-dir.rose{ color: var(--lv4); }
+#resbox2 .esc-dir.fell{ color: var(--ok); }
+#resbox2 .esc-card{ background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+#resbox2 .esc-card h2{ margin: 0; font: 650 1.0625rem/1.25 var(--font-display); }
+#resbox2 .esc-card p{ margin: 0; }
+#resbox2 .esc-head{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+#resbox2 .esc-seg label.off{ opacity: .55; }
+#resbox2 .esc-chart{ display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 8px; align-items: stretch; }
+#resbox2 .esc-y{ display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; font-size: .75rem; color: var(--ink-3); font-variant-numeric: tabular-nums; padding: 0 0 2px; }
+#resbox2 .esc-stage{ position: relative; min-width: 0; height: clamp(11rem, 28vh, 18rem); border-left: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); background-image: linear-gradient(to top, transparent calc(50% - .5px), var(--line) calc(50% - .5px), var(--line) calc(50% + .5px), transparent calc(50% + .5px)); }
+#resbox2 .esc-plot{ position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--cols, 12), minmax(0, 1fr)); gap: 3px; align-items: end; padding: 0 2px; }
+#resbox2 .esc-col{ position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
+#resbox2 .esc-col i{ display: block; width: 100%; height: calc(var(--h, 0) * 1%); min-height: 0; }
+#resbox2 .esc-col i.red{ background: var(--lv4); border-radius: 3px 3px 0 0; }
+#resbox2 .esc-col i.yellow{ background: #e3b43f; }
+#resbox2 .esc-col i.yellow:first-child{ border-radius: 3px 3px 0 0; }
+#resbox2 .esc-col.empty::after{ content: ""; position: absolute; left: 0; right: 0; bottom: 0; border-bottom: 3px dotted var(--line-strong); }
+#resbox2 .esc-col:not(.empty)::after{ content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--line); z-index: -1; }
+#resbox2 .esc-levels{ position: absolute; inset: 0; pointer-events: none; }
+#resbox2 .esc-level.late{ border-top-color: var(--accent-text); }
+#resbox2 .esc-axis{ margin-left: calc(2.5rem + 8px); }
+#resbox2 .esc-dot.yellow{ background: #e3b43f; }
+#resbox2 .esc-dot.red{ background: var(--lv4); }
+#resbox2 .esc-legend{ list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .8125rem; color: var(--ink-2); }
+#resbox2 .esc-legend li{ display: inline-flex; align-items: center; gap: 6px; }
+#resbox2 .esc-legend i{ display: inline-block; width: .75rem; height: .75rem; border-radius: 3px; flex: none; }
+#resbox2 .esc-legend i.yellow{ background: #e3b43f; }
+#resbox2 .esc-legend i.red{ background: var(--lv4); }
+#resbox2 .esc-legend i.esc-dot{ position: static; margin: 0; border-radius: 50%; }
+#resbox2 .esc-line{ display: inline-block; width: 1.25rem; border-top: 2px dashed var(--ink-2); }
+#resbox2 .esc-line.late{ border-top-color: var(--accent-text); }
+#resbox2 .esc-trend{ font-size: .875rem; color: var(--ink-2); }
+#resbox2 .esc-moments{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 14px; }
+#resbox2 .esc-m{ min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; }
+#resbox2 .esc-m h3{ margin: 0; font-size: .875rem; color: var(--ink-3); }
+#resbox2 .esc-chips{ list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+#resbox2 .esc-chips li{ display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 4px 10px; border-radius: 10px; border: 1px solid var(--line); border-left-width: 4px; background: var(--surface); font-size: .875rem; }
+#resbox2 .esc-chips li.red{ border-left-color: var(--lv4); }
+#resbox2 .esc-chips li.yellow{ border-left-color: #e3b43f; }
+#resbox2 .esc-chips li span{ color: var(--ink-3); font-size: .8125rem; }
+@media (min-width: 1180px) and (min-width: 73.6875rem){#resbox2 .panel:has(.esc-page){ min-height: 0; }
+#resbox2 .esc-page{ max-width: none; }
+#resbox2 .esc-stage{ height: clamp(12rem, 34vh, 22rem); }
+}
+#resbox2 .cx-card.s1{ border-left-color: #e3b43f; }
+#resbox2 .cx-card.s2{ border-left-color: #d9852c; }
+#resbox2 .cx-card.s3{ border-left-color: var(--lv4); }
+#resbox2 .cx-card.s4{ border-left-color: var(--lv5); }
+#resbox2 .cx-stage.s3{ background: var(--danger-soft); border-color: var(--lv4); color: var(--lv4); }
+#resbox2 .cx-stage.s4{ background: var(--danger-soft); border-color: var(--lv5); color: var(--lv5); }
+#resbox2 .cx-stage.s2{ border-color: #d9852c; }
+#resbox2 .cx-stage.s1{ border-color: #e3b43f; }
+#resbox2 .cx-ribbon i.s1{ background: #f6e6b4; border-color: #e3b43f; }
+#resbox2 .cx-ribbon i.s2{ background: #f6d2a4; border-color: #d9852c; }
+#resbox2 .cx-ribbon i.s3{ background: var(--lv4); border-color: var(--lv4); color: #fff; }
+#resbox2 .cx-ribbon i.s4{ background: var(--lv5); border-color: var(--lv5); color: #fff; }
+#resbox2 .cx-basis, #resbox2 .cx-evidence{ font-size: .875rem; }
+#resbox2 .cx-basis summary, #resbox2 .cx-evidence summary{ cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; font-weight: 650; color: var(--accent-text); }
+#resbox2 .cx-evidence summary svg{ width: 16px; height: 16px; }
+#resbox2 .cx-basis ul, #resbox2 .cx-evs{ margin: 0; padding-left: 1.1rem; }
+#resbox2 .cx-evs{ list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+#resbox2 .cx-ev{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
+#resbox2 .cx-ev.boundary{ border-left: 4px solid var(--ok); }
+#resbox2 .cx-ev.repair{ border-left: 4px solid var(--ok); }
+#resbox2 .cx-ev.harm{ border-left: 4px solid #d9852c; }
+#resbox2 .cx-ev-head{ font-weight: 650; font-size: .8125rem; }
+#resbox2 .cx-ev-code{ font-size: .8125rem; color: var(--ink-3); }
+#resbox2 .cx-quote{ font-style: normal; overflow-wrap: anywhere; }
+#resbox2 .cx-quote::before{ content: "\201C"; }
+#resbox2 .cx-quote::after{ content: "\201D"; }
+#resbox2 .pp-detail > .esc-card, #resbox2 .pp-detail > .pp-panel{ max-width: 56rem; }
+#resbox2 .esc-tabpanel{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+#resbox2 .esc-startflags{ position: absolute; inset: 0; pointer-events: none; }
+#resbox2 .esc-start.inline{ width: 22px; height: 22px; position: static; transform: none; display: inline-grid; vertical-align: middle; margin-right: 6px; }
+#resbox2 .esc-fit{ position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#resbox2 .esc-fit-line{ stroke: var(--accent-text); stroke-width: 2.5; stroke-dasharray: 7 5; fill: none; }
+#resbox2 .cx-step.boundary, #resbox2 .cx-step.repair{ border-color: var(--ok); }
+#resbox2 .cx-step .esc-start.inline{ position: absolute; top: -20px; left: 4px; margin: 0; }
+#resbox2 .cx-step i.s2{ background: #f6d2a4; border-color: #d9852c; }
+#resbox2 .cx-step i.s3{ background: var(--lv4); border-color: var(--lv4); color: #fff; }
+#resbox2 .cx-step i.s1{ background: #f6e6b4; border-color: #e3b43f; }
+#resbox2 .cx-step i.s4{ background: var(--lv5); border-color: var(--lv5); color: #fff; }
+#resbox2 .esc-col.gap-before{ border-left: 2px dashed var(--control); }
+#resbox2 .esc-col i.bar{ height: calc(var(--h, 0) * 1%); background: color-mix(in srgb, var(--lv4) calc(var(--d, 0) * 100%), #e3b43f); border-radius: 3px 3px 0 0; }
+#resbox2 .esc-fit-line{ stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: none; fill: none; }
+#resbox2 .esc-badge{ display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font: 800 .75rem/1 var(--font-display, inherit); border: 0; padding: 0; color: #fff; }
+#resbox2 .esc-badge.y{ background: #e3b43f; color: #2b2100; }
+#resbox2 .esc-badge.r{ background: var(--lv4); }
+#resbox2 .esc-badge.inline{ flex: none; width: 22px; height: 22px; font-size: .6875rem; }
+#resbox2 .esc-startflags .esc-badge{ position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1% - 28px); transform: translateX(calc(-50% + var(--k, 0) * 26px)); pointer-events: auto; cursor: pointer; box-shadow: 0 0 0 2px var(--surface); }
+#resbox2 .esc-startflags .esc-badge:hover{ filter: brightness(.92); }
+#resbox2 .esc-startflags .esc-badge:focus-visible{ outline: 3px solid var(--focus, #1d4ed8); outline-offset: 2px; }
+#resbox2 .esc-ramp{ display: inline-block; width: 2.25rem; height: .75rem; border-radius: 3px; background: linear-gradient(to right, #e3b43f, var(--lv4)); flex: none; }
+#resbox2 .esc-line{ display: inline-block; width: 1.25rem; border-top: 2px solid var(--ink-2); }
+#resbox2 .pg-card{ gap: 12px; }
+#resbox2 .pg-sub{ margin: 4px 0 0; font-size: .9375rem; }
+#resbox2 .pg-ladder{ list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 10px; align-items: end; }
+#resbox2 .pg-step{ position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: start; padding: 10px 12px; padding-top: calc(10px + (var(--lv) - 1) * 0px); border: 1px solid var(--line-strong); border-top: 5px solid var(--line-strong); border-radius: 10px; background: var(--surface); font-size: .8125rem; min-height: calc(7rem + var(--lv) * 1.5rem); }
+#resbox2 .pg-step.s1{ border-top-color: #e3b43f; }
+#resbox2 .pg-step.s2{ border-top-color: #d9852c; }
+#resbox2 .pg-step.s3{ border-top-color: var(--lv4); }
+#resbox2 .pg-step.s4{ border-top-color: #6d1f14; }
+#resbox2 .pg-step b{ font-size: .875rem; }
+#resbox2 .pg-step em{ color: var(--ink-3); font-style: normal; }
+#resbox2 .pg-flag{ position: absolute; top: -14px; right: 10px; }
+#resbox2 .pg-flagnote{ font-size: .8125rem; }
+#resbox2 .pg-exs{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+#resbox2 .pg-ex{ margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+#resbox2 .pg-ex figcaption{ font-size: .875rem; color: var(--ink-2); }
+#resbox2 .pg-cols{ list-style: none; margin: 0; padding: 30px 0 0; display: grid; grid-template-columns: repeat(var(--n, 12), minmax(0, 1fr)); gap: 4px; align-items: end; height: 9.5rem; border-bottom: 1px solid var(--line-strong); }
+#resbox2 .pg-col{ position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-width: 0; }
+#resbox2 .pg-col i{ display: block; width: 100%; height: calc(var(--lv, 0) * 25%); min-height: 3px; border-radius: 3px 3px 0 0; background: var(--line-strong); }
+#resbox2 .pg-col.s1 i{ background: #e3b43f; }
+#resbox2 .pg-col.s2 i{ background: #d9852c; }
+#resbox2 .pg-col.s3 i{ background: var(--lv4); }
+#resbox2 .pg-col.s4 i{ background: #6d1f14; }
+#resbox2 .pg-col .esc-badge{ position: absolute; top: calc(100% - var(--lv, 0) * 25% - 28px); }
+#resbox2 .pg-col .esc-badge.up{ top: calc(100% - var(--lv, 0) * 25% - 54px); }
+#resbox2 .pg-n{ font-size: .6875rem; color: var(--ink-3); position: absolute; top: 100%; margin-top: 2px; }
+#resbox2 .pg-exs .pg-ex .pg-cols{ margin-bottom: 18px; }
+#resbox2 .esc-trend{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+#resbox2 .esc-levels{ z-index: 1; }
+#resbox2 .pg-key{ margin: 0; }
+#resbox2 .pg-ex details{ border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; background: var(--surface); }
+#resbox2 .pg-ex details > summary{ min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; font-size: .875rem; }
+#resbox2 .pg-ex details[open]{ padding-bottom: 12px; }
+#resbox2 .pg-ex summary svg{ width: 18px; height: 18px; flex: none; }
+#resbox2 .pg-act{ display: flex; }
+#resbox2 .esc-badge.b{ background: #14110f; color: #fff; }
+#resbox2 .esc-badge.g{ background: #2f7d4f; color: #fff; }
+#resbox2 .esc-badge.ok{ background: #fff; color: #2f7d4f; box-shadow: inset 0 0 0 2px #2f7d4f; }
+#resbox2 .esc-badge.inline{ display: inline-grid; width: 22px; height: 22px; margin-right: 6px; vertical-align: middle; }
+#resbox2 .esc-legend .esc-badge.inline{ margin-right: 0; }
+#resbox2 .ix-badges .esc-badge{ position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1% - 28px); transform: translateX(calc(-50% + var(--k, 0) * 26px)); box-shadow: 0 0 0 2px var(--surface); }
+#resbox2 .esc-col i.bar.calm{ background: #2f7d4f; opacity: 1; }
+#resbox2 .esc-ramp.calm{ background: #2f7d4f; }
+#resbox2 .esc-fit-line.hot{ stroke: var(--lv4); }
+#resbox2 .esc-line.hot{ border-top-color: var(--lv4); }
+#resbox2 .esc-sum.green{ border-top-color: #2f7d4f; }
+#resbox2 .pg-step.calm{ border-top-color: #2f7d4f; }
+#resbox2 .pg-step.calm.c0{ border-top-color: var(--lv4); }
+#resbox2 .cx-card.s4.bk-card{ border-left-color: #14110f; }
+#resbox2 .cf-ts.muted{ fill: var(--muted, #888); }
+#resbox2 .cf-page .btn svg, #resbox2 .cf-msgs summary svg{ width: 16px; height: 16px; flex: none; }
+#resbox2 .pt-related .btn svg{ width: 16px; height: 16px; flex: none; }
+#resbox2 .rv-actions .btn, #resbox2 .rvq-foot .btn{ white-space: nowrap; }
+@media (max-width: 640px){#resbox2 .rv-actions .btn{ flex: 1 1 auto; }
+}
+#resbox2 button, #resbox2 .btn, #resbox2 .chip, #resbox2 .tab, #resbox2 .link-btn, #resbox2 .step-btn, #resbox2 .lvl-chip, #resbox2 .seg span, #resbox2 input, #resbox2 select, #resbox2 textarea, #resbox2 code, #resbox2 .mono{ overflow-wrap: normal; }
+#resbox2 .hist-bars i.on, #resbox2 .hist-bars.flat i.on, #resbox2 .bar > div{ background: var(--sec-fill); }
+#resbox2 .res-block .bar > div, #resbox2 .res-block .hist-bars i.on{ background: linear-gradient(135deg, color-mix(in srgb, var(--rc) 70%, #fff), var(--rc)); }
+#resbox2 .home-side .small{ font-size: .875rem; }
+#resbox2 .hm-l{ margin: 0; font-size: .75rem; color: var(--ink-3); }
+#resbox2 .hm-big{ margin: 0; font: 650 1.5rem/1.1 var(--font-display); }
+#resbox2 .hm-big span{ font: 400 .8125rem/1.2 var(--font); color: var(--ink-3); }
+#resbox2 .hm-sub{ margin: 0; font-size: .8125rem; color: var(--ink-2); }
+#resbox2 .hm-trk-dir.rose{ color: var(--lv4); font-weight: 650; }
+#resbox2 .wk-tile .hm-big{ font-size: 1.9rem; }
+#resbox2 .wk .btn svg{ width: 16px; height: 16px; }
+#resbox2 .wk .hm-l{ font: 650 1.05rem/1.2 var(--font-display); color: var(--ink); }
+#resbox2 .wk-tile .hm-l{ font: 400 .875rem/1.2 var(--font); color: var(--ink-2); }
+#resbox2 .wk-tile .hm-big{ font-size: 2.1rem; }
+#resbox2 .wp-card.on .wp-acts .btn{ background: transparent; color: #fff; border-color: rgba(255, 255, 255, .7); border-radius: 999px; }
+#resbox2 .wp-card.on .wp-acts .btn:hover{ background: rgba(255, 255, 255, .12); }
+#resbox2 .wp-card .wp-acts .btn{ border-radius: 999px; }
+#resbox2 .wk-drive .hm-l{ font-size: .95rem; }
+#resbox2 .demo-banner .btn{ margin-left: auto; border-radius: 999px; }
+@media (max-width: 1099px){#resbox2 .top-actions .btn{ width: 40px; min-height: 40px; padding: 0; }
+}
+@media (max-width: 520px){#resbox2 .panel-foot .btn{ flex: 1; }
+}
+@media (pointer: coarse), (max-width: 640px){#resbox2 .top-actions .btn, #resbox2 .brand, #resbox2 .step-btn{ min-height: 44px; }
+}
+@media (max-width: 1099px){@media (pointer: coarse), (max-width: 640px){#resbox2 .top-actions .btn{ width: 44px; }
+}
+}
+#resbox2 .rv-steps .btn[aria-disabled="true"]{ opacity: .6; cursor: default; }
+@media (pointer: coarse), (max-width: 640px){#resbox2 .rv-steps .btn, #resbox2 .setup-run .link-btn{ min-height: 44px; }
+}
+#resbox2 .pic-actions .btn{ flex: 1 1 44px; min-width: 44px; min-height: 40px; width: auto; padding: 0; }
+#resbox2 .pic-busy .bar{ width: 100%; }
+@media (pointer: coarse), (max-width: 640px){#resbox2 .pic-langs summary, #resbox2 .pic-actions .btn, #resbox2 .pv-acts .btn-ghost, #resbox2 .pv-acts .input.pv-name{ min-height: 44px; }
+}
+#resbox2 .pv-body :is(textarea, #resbox2 button, #resbox2 input), #resbox2 .pv-foot .btn, #resbox2 .pic-btn{ scroll-margin: 150px 0 110px; }
+@media (max-width: 520px){#resbox2 .pv-acts .btn svg{ width: 16px; height: 16px; }
+#resbox2 .pv-foot .btn{ flex: 1 1 100%; }
+#resbox2 .pic-go .btn{ flex: 1; }
+}
+#resbox2 .pmap-bar.s1{ --fade: 45%; }
+#resbox2 .pmap-bar.s2{ --fade: 60%; }
+#resbox2 .pmap-bar.s3{ --fade: 80%; }
+#resbox2 .flow-step .small{ display: block; color: var(--ink-2); }
+#resbox2 .rv-keep .btn{ justify-self: start; }
+@media (max-width: 640px){#resbox2 .rvq-foot .btn{ flex: 1 1 auto; padding: 0 12px; }
+#resbox2 .rv-actions .btn{ flex: 1; }
+}
+#resbox2 .rva-progress .bar{ width: 100%; }
+#resbox2 .rva-code .btn{ flex: none; align-self: center; }
+#resbox2 .rva-wait .bar{ width: 100%; }
+#resbox2 .rva-kept-row .btn{ justify-self: start; }
+@media (max-width: 640px){#resbox2 .rva-code .btn{ align-self: flex-start; }
+}
+#resbox2 .pick-seg.seg span{ min-height: 44px; }
+#resbox2 .banter .seg{ max-width: 100%; }
+#resbox2 .banter .seg span{ padding: 0 12px; }
+#resbox2 .tf-tools .btn{ white-space: normal; text-align: left; max-width: 100%; }
+#resbox2 .tf-ex .muted{ font-size: .8125rem; }
+#resbox2 .tf-stage.s1{ fill: #f6e6b4; }
+#resbox2 .tf-stage.s2{ fill: #f6d2a4; }
+#resbox2 .tf-stage.s3{ fill: var(--lv4); }
+#resbox2 .tf-stage.s4{ fill: var(--lv5); }
+#resbox2 .tf-sn.s1, #resbox2 .tf-sn.s2{ fill: #2b1a12; }
+#resbox2 .tf-sn.s3{ fill: var(--lv4-t); }
+#resbox2 .tf-sn.s4{ fill: var(--lv5-t); }
+#resbox2 .tf-step .btn{ min-height: 44px; }
+@media (max-width: 30rem){#resbox2 .tf-step .btn{ flex: 1 1 0; }
+}
+@media (forced-colors: active){#resbox2 .dlb-card .seg input:checked + span{ outline: 3px solid Highlight; outline-offset: -3px; }
+}
+#resbox2 .dlb-card .seg{ max-width: 100%; border-radius: 27px; }
+#resbox2 .dlb-card .seg label{ min-width: 0; max-width: 100%; }
+#resbox2 .dlb-card .seg span{ min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+#resbox2 .teach-tab, #resbox2 .teach-ans, #resbox2 .teach-more, #resbox2 .teach-go, #resbox2 .teach-actions .btn{ min-height: 44px; }
+@media (max-width: 520px){#resbox2 .teach-answers .btn{ flex: 1 1 8rem; }
+}
+
+#resbox2{background:var(--paper);color:var(--ink);font-family:var(--font);padding:16px;border-radius:14px;line-height:1.45}
+#resbox2 h1,#resbox2 h2,#resbox2 h3,#resbox2 h4{font-family:var(--font)}
+#resbox2 p,#resbox2 ul,#resbox2 ol{margin:0}
+#resbox2 .small{font-size:.875rem}
+#resbox2 .muted{color:var(--ink-2)}
+#resbox2 .sr-only{position:absolute;left:-9999px}
+
+/* What was happening: opens from a click on a message in the FEM or TEM chart */
+#svg,#svg2{cursor:pointer}
+.wh-back{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
+.wh-back.open{display:flex}
+.wh{background:var(--card);border-radius:14px;width:min(620px,100%);max-height:88vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.3);border:1px solid var(--line2)}
+.wh-head{display:flex;gap:10px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.wh-head h2{margin:0;font-size:16px;flex:1}
+.wh-x{border:0;background:transparent;font-size:22px;cursor:pointer;color:var(--ink2);line-height:1}
+.wh-body{padding:14px 16px;display:grid;gap:12px}
+.wh-msg{display:grid;grid-template-columns:44px 1fr;gap:4px 10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.wh-msg.here{border:2px solid var(--ink);background:var(--s1)}
+.wh-msg .n{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--ink3);padding-top:2px}
+.wh-msg b{font-size:13px}
+.wh-msg p{margin:2px 0 0;font-size:14px}
+.wh-chips{display:flex;gap:6px;flex-wrap:wrap}
+.wh-note{font-size:12px;color:var(--ink2)}
+.wh-act{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -1050,7 +1348,11 @@ svg text{font-family:inherit;fill:var(--ink)}
     <button class="nv" data-s="patterns"><i class="dot d-s1"></i>Patterns Map</button>
     <button class="nv" data-s="flags"><i class="dot d-s1"></i>Flags</button>
   </div>
-  <button class="nv" data-s="fem"><i class="dot d-s2"></i>Escalation (FEM)</button>
+  <button class="nv nvfold" id="es-fold" type="button" aria-expanded="true" aria-controls="es-items"><i class="dot d-s2"></i>Escalation<span class="chev" aria-hidden="true">&#9656;</span></button>
+  <div id="es-items" class="nvsub">
+    <button class="nv" data-s="fem"><i class="dot d-s2"></i>Stage chart (FEM)</button>
+    <button class="nv" data-s="traction"><i class="dot d-s2"></i>Traction</button>
+  </div>
   <button class="nv" data-s="tem"><i class="dot d-s3"></i>Toxic (TEM)</button>
   <button class="nv" data-s="hr"><i class="dot d-hr"></i>High Risk</button>
   <div class="foot">Mockup. Colours follow the onboarding design. Illustrative data, not real results.</div>
@@ -1122,6 +1424,24 @@ svg text{font-family:inherit;fill:var(--ink)}
   <tr><td>Jon Reyes</td><td><span class="pill">Collaborator</span></td><td>View charts, Run analysis, Decide on held matches</td></tr>
   <tr><td>Ida Berg</td><td><span class="pill">Collaborator</span></td><td>View charts, See High Risk items, Add notes</td></tr></table>
   <div class="note" style="margin-top:8px">Invited people set their own password. Only admins change roles.</div></div>
+</section>
+
+<!-- TRACTION -->
+<section id="traction" class="hide">
+  <div class="top"><h1>Traction</h1><span class="badge">Part of Escalation</span><span class="badge">Demo chat, made-up names</span></div>
+  <div id="resbox2"><div class="esc-page"><p class="esc-lead">How strong the wording of the messages gets as the chat goes on.</p><div id="traction-panel" class="esc-tabpanel" role="tabpanel" aria-labelledby="esc-tab-traction"><div class="esc-sums"><div class="esc-sum"><p class="hm-l">Messages with strong wording</p><p class="hm-big">36<span> of 173 read</span></p></div><div class="esc-sum red"><p class="hm-l">Of these, very strong (red)</p><p class="hm-big">3<span> messages</span></p></div><div class="esc-sum yellow"><p class="hm-l">Strong (yellow)</p><p class="hm-big">33<span> messages</span></p></div><div class="esc-sum"><p class="hm-l">Which way it moved</p><p class="esc-dir rose">Went up</p><p class="hm-sub">The wording of the messages became stronger along the chat.</p></div></div><section class="esc-card" aria-labelledby="esc-h"><div class="esc-head"><h2 id="esc-h" class="sr-only">The chart over time</h2><div class="seg esc-seg" role="radiogroup" aria-label="Show the trend by"><label><input type="radio" name="esc-255" value="conversation"><span>As the conversation goes on</span></label><label class="" title=""><input type="radio" name="esc-255" value="time"><span>By real time</span></label></div></div><p class="hm-sub">Each bar shows how many messages in every 100 had strong wording.</p><div class="esc-chart"><div class="esc-y" aria-hidden="true"><span>40</span><span>20</span><span>0</span></div><div class="esc-stage"><div class="esc-levels" aria-hidden="true"><svg class="esc-fit" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polyline class="esc-fit-line" fill="none" vector-effect="non-scaling-stroke" points="4.166666666666666,66.66666666666666 12.5,58.333333333333336 20.833333333333336,61.11111111111111 29.166666666666668,72.22222222222223 37.5,55.55555555555555 45.83333333333333,33.33333333333333 54.166666666666664,33.33333333333333 62.5,33.33333333333333 70.83333333333334,50 79.16666666666666,50 87.5,50 95.83333333333334,47.36842105263158"></polyline></svg></div><div class="esc-plot" role="group" aria-label="Escalation along the chat" style="--cols: 12;"><div class="esc-col" role="img" aria-label="Messages 1 to 15: 2 of 15 with strong wording, 13 in every 100." title="Messages 1 to 15 · 15 messages
+2 strong, 0 very strong"><i class="bar" style="--h: 33; --d: 0.33;"></i></div><div class="esc-col" role="img" aria-label="Messages 16 to 30: 3 of 15 with strong wording, 20 in every 100." title="Messages 16 to 30 · 15 messages
+3 strong, 0 very strong"><i class="bar" style="--h: 50; --d: 0.50;"></i></div><div class="esc-col" role="img" aria-label="Messages 31 to 45: 2 of 15 with strong wording, 13 in every 100." title="Messages 31 to 45 · 15 messages
+2 strong, 0 very strong"><i class="bar" style="--h: 33; --d: 0.33;"></i></div><div class="esc-col" role="img" aria-label="Messages 46 to 60: 0 of 15 with strong wording, 0 in every 100." title="Messages 46 to 60 · 15 messages
+0 strong, 0 very strong"><i class="bar" style="--h: 0; --d: 0.00;"></i></div><div class="esc-col" role="img" aria-label="Messages 61 to 75: 6 of 15 with strong wording, 40 in every 100. 2 very strong." title="Messages 61 to 75 · 15 messages
+4 strong, 2 very strong"><i class="bar" style="--h: 100; --d: 1.00;"></i></div><div class="esc-col" role="img" aria-label="Messages 76 to 91: 6 of 15 with strong wording, 40 in every 100. 1 very strong." title="Messages 76 to 91 · 15 messages
+5 strong, 1 very strong"><i class="bar" style="--h: 100; --d: 1.00;"></i></div><div class="esc-col" role="img" aria-label="Messages 92 to 106: 0 of 15 with strong wording, 0 in every 100." title="Messages 92 to 106 · 15 messages
+0 strong, 0 very strong"><i class="bar" style="--h: 0; --d: 0.00;"></i></div><div class="esc-col" role="img" aria-label="Messages 107 to 121: 6 of 15 with strong wording, 40 in every 100." title="Messages 107 to 121 · 15 messages
+6 strong, 0 very strong"><i class="bar" style="--h: 100; --d: 1.00;"></i></div><div class="esc-col" role="img" aria-label="Messages 122 to 141: 3 of 15 with strong wording, 20 in every 100." title="Messages 122 to 141 · 15 messages
+3 strong, 0 very strong"><i class="bar" style="--h: 50; --d: 0.50;"></i></div><div class="esc-col" role="img" aria-label="Messages 142 to 156: 0 of 15 with strong wording, 0 in every 100." title="Messages 142 to 156 · 15 messages
+0 strong, 0 very strong"><i class="bar" style="--h: 0; --d: 0.00;"></i></div><div class="esc-col" role="img" aria-label="Messages 157 to 172: 6 of 15 with strong wording, 40 in every 100." title="Messages 157 to 172 · 15 messages
+6 strong, 0 very strong"><i class="bar" style="--h: 100; --d: 1.00;"></i></div><div class="esc-col" role="img" aria-label="Messages 173 to 180: 2 of 8 with strong wording, 25 in every 100." title="Messages 173 to 180 · 8 messages
+2 strong, 0 very strong"><i class="bar" style="--h: 63; --d: 0.63;"></i></div></div><div class="esc-startflags"><button type="button" class="esc-badge y" aria-label="Escalation started here: message 10, Nov 3, 10:35. Open the escalation model." title="Escalation started here: message 10 · Nov 3, 10:35. Click to see the model." style="--x: 4.166666666666666; --y: 66.66666666666666; --k: 0;">Y</button><button type="button" class="esc-badge y" aria-label="Escalation started here: message 28, Nov 5, 08:52. Open the escalation model." title="Escalation started here: message 28 · Nov 5, 08:52. Click to see the model." style="--x: 12.5; --y: 50; --k: 0;">Y</button><button type="button" class="esc-badge y" aria-label="Escalation started here: message 41, Nov 5, 10:27. Open the escalation model." title="Escalation started here: message 41 · Nov 5, 10:27. Click to see the model." style="--x: 20.833333333333336; --y: 66.66666666666666; --k: 0;">Y</button><button type="button" class="esc-badge y" aria-label="Escalation started here: message 53, Nov 6, 10:20. Open the escalation model." title="Escalation started here: message 53 · Nov 6, 10:20. Click to see the model." style="--x: 29.166666666666668; --y: 100; --k: 0;">Y</button><button type="button" class="esc-badge y" aria-label="Escalation started here: message 64, Nov 6, 16:54. Open the escalation model." title="Escalation started here: message 64 · Nov 6, 16:54. Click to see the model." style="--x: 37.5; --y: 0; --k: 0;">Y</button><button type="button" class="esc-badge y" aria-label="Escalation started here: message 69, Nov 9, 09:21. Open the escalation model." title="Escalation started here: message 69 · Nov 9, 09:21. Click to see the model." style="--x: 37.5; --y: 0; --k: 1;">Y</button><button type="button" class="esc-badge y" aria-label="Escalation started here: message 99, Nov 9, 17:16. Open the escalation model." title="Escalation started here: message 99 · Nov 9, 17:16. Click to see the model." style="--x: 54.166666666666664; --y: 100; --k: 0;">Y</button><button type="button" class="esc-badge y" aria-label="Escalation started here: message 108, Nov 11, 20:31. Open the escalation model." title="Escalation started here: message 108 · Nov 11, 20:31. Click to see the model." style="--x: 62.5; --y: 0; --k: 0;">Y</button><button type="button" class="esc-badge y" aria-label="Escalation started here: message 155, Nov 15, 19:21. Open the escalation model." title="Escalation started here: message 155 · Nov 15, 19:21. Click to see the model." style="--x: 79.16666666666666; --y: 100; --k: 0;">Y</button><button type="button" class="esc-badge r" aria-label="It turned into conflict here: message 30, Nov 5, 08:55. Open the escalation model." title="It turned into conflict here: message 30 · Nov 5, 08:55. Click to see the model." style="--x: 12.5; --y: 50; --k: 1;">R</button><button type="button" class="esc-badge r" aria-label="It turned into conflict here: message 43, Nov 5, 10:30. Open the escalation model." title="It turned into conflict here: message 43 · Nov 5, 10:30. Click to see the model." style="--x: 20.833333333333336; --y: 66.66666666666666; --k: 1;">R</button><button type="button" class="esc-badge r" aria-label="It turned into conflict here: message 66, Nov 6, 16:57. Open the escalation model." title="It turned into conflict here: message 66 · Nov 6, 16:57. Click to see the model." style="--x: 37.5; --y: 0; --k: 2;">R</button><button type="button" class="esc-badge r" aria-label="It turned into conflict here: message 75, Nov 9, 09:27. Open the escalation model." title="It turned into conflict here: message 75 · Nov 9, 09:27. Click to see the model." style="--x: 37.5; --y: 0; --k: 3;">R</button><button type="button" class="esc-badge r" aria-label="It turned into conflict here: message 112, Nov 11, 20:52. Open the escalation model." title="It turned into conflict here: message 112 · Nov 11, 20:52. Click to see the model." style="--x: 62.5; --y: 0; --k: -1;">R</button><button type="button" class="esc-badge r" aria-label="It turned into conflict here: message 159, Nov 15, 19:42. Open the escalation model." title="It turned into conflict here: message 159 · Nov 15, 19:42. Click to see the model." style="--x: 87.5; --y: 0; --k: 0;">R</button><button type="button" class="esc-badge b" aria-label="A High Risk behaviour, held for review: message 133, Nov 11, 22:30. Open the escalation model." title="A High Risk behaviour, held for review: message 133 · Nov 11, 22:30. Click to see the model." style="--x: 70.83333333333334; --y: 50; --k: 0;">B</button><button type="button" class="esc-badge b" aria-label="A High Risk behaviour, held for review: message 135, Nov 11, 22:31. Open the escalation model." title="A High Risk behaviour, held for review: message 135 · Nov 11, 22:31. Click to see the model." style="--x: 70.83333333333334; --y: 50; --k: -1;">B</button><button type="button" class="esc-badge b" aria-label="A High Risk behaviour, held for review: message 125, Nov 11, 21:40. Open the escalation model." title="A High Risk behaviour, held for review: message 125 · Nov 11, 21:40. Click to see the model." style="--x: 70.83333333333334; --y: 50; --k: -2;">B</button><button type="button" class="esc-badge b" aria-label="A High Risk behaviour, held for review: message 75, Nov 9, 09:27. Open the escalation model." title="A High Risk behaviour, held for review: message 75 · Nov 9, 09:27. Click to see the model." style="--x: 37.5; --y: 0; --k: 4;">B</button><button type="button" class="esc-badge b" aria-label="A High Risk behaviour, held for review: message 77, Nov 9, 09:29. Open the escalation model." title="A High Risk behaviour, held for review: message 77 · Nov 9, 09:29. Click to see the model." style="--x: 45.83333333333333; --y: 0; --k: 0;">B</button><button type="button" class="esc-badge b" aria-label="A High Risk behaviour, held for review: message 86, Nov 9, 09:55. Open the escalation model." title="A High Risk behaviour, held for review: message 86 · Nov 9, 09:55. Click to see the model." style="--x: 45.83333333333333; --y: 0; --k: 1;">B</button><button type="button" class="esc-badge b" aria-label="A High Risk behaviour, held for review: message 122, Nov 11, 21:22. Open the escalation model." title="A High Risk behaviour, held for review: message 122 · Nov 11, 21:22. Click to see the model." style="--x: 70.83333333333334; --y: 50; --k: -3;">B</button><button type="button" class="esc-badge b" aria-label="A High Risk behaviour, held for review: message 125, Nov 11, 21:40. Open the escalation model." title="A High Risk behaviour, held for review: message 125 · Nov 11, 21:40. Click to see the model." style="--x: 70.83333333333334; --y: 50; --k: -4;">B</button><button type="button" class="esc-badge b" aria-label="A High Risk behaviour, held for review: message 129, Nov 11, 21:43. Open the escalation model." title="A High Risk behaviour, held for review: message 129 · Nov 11, 21:43. Click to see the model." style="--x: 70.83333333333334; --y: 50; --k: -5;">B</button><button type="button" class="esc-badge b" aria-label="A High Risk behaviour, held for review: message 133, Nov 11, 22:30. Open the escalation model." title="A High Risk behaviour, held for review: message 133 · Nov 11, 22:30. Click to see the model." style="--x: 70.83333333333334; --y: 50; --k: -6;">B</button><button type="button" class="esc-badge b" aria-label="A High Risk behaviour, held for review: message 135, Nov 11, 22:31. Open the escalation model." title="A High Risk behaviour, held for review: message 135 · Nov 11, 22:31. Click to see the model." style="--x: 70.83333333333334; --y: 50; --k: -7;">B</button><button type="button" class="esc-badge b" aria-label="A High Risk behaviour, held for review: message 137, Nov 11, 22:33. Open the escalation model." title="A High Risk behaviour, held for review: message 137 · Nov 11, 22:33. Click to see the model." style="--x: 70.83333333333334; --y: 50; --k: -8;">B</button><button type="button" class="esc-badge b" aria-label="A High Risk behaviour, held for review: message 161, Nov 15, 19:44. Open the escalation model." title="A High Risk behaviour, held for review: message 161 · Nov 15, 19:44. Click to see the model." style="--x: 87.5; --y: 0; --k: -1;">B</button><button type="button" class="esc-badge b" aria-label="A High Risk behaviour, held for review: message 165, Nov 15, 20:07. Open the escalation model." title="A High Risk behaviour, held for review: message 165 · Nov 15, 20:07. Click to see the model." style="--x: 87.5; --y: 0; --k: -2;">B</button><button type="button" class="esc-badge b" aria-label="A High Risk behaviour, held for review: message 133, Nov 11, 22:30. Open the escalation model." title="A High Risk behaviour, held for review: message 133 · Nov 11, 22:30. Click to see the model." style="--x: 70.83333333333334; --y: 50; --k: -9;">B</button><button type="button" class="esc-badge b" aria-label="A High Risk behaviour, held for review: message 137, Nov 11, 22:33. Open the escalation model." title="A High Risk behaviour, held for review: message 137 · Nov 11, 22:33. Click to see the model." style="--x: 70.83333333333334; --y: 50; --k: -10;">B</button><button type="button" class="esc-badge b" aria-label="A High Risk behaviour, held for review: message 156, Nov 15, 19:40. Open the escalation model." title="A High Risk behaviour, held for review: message 156 · Nov 15, 19:40. Click to see the model." style="--x: 79.16666666666666; --y: 100; --k: -1;">B</button><button type="button" class="esc-badge b" aria-label="A High Risk behaviour, held for review: message 158, Nov 15, 19:41. Open the escalation model." title="A High Risk behaviour, held for review: message 158 · Nov 15, 19:41. Click to see the model." style="--x: 87.5; --y: 0; --k: -3;">B</button><button type="button" class="esc-badge b" aria-label="A High Risk behaviour, held for review: message 162, Nov 15, 20:05. Open the escalation model." title="A High Risk behaviour, held for review: message 162 · Nov 15, 20:05. Click to see the model." style="--x: 87.5; --y: 0; --k: -4;">B</button><button type="button" class="esc-badge b" aria-label="A High Risk behaviour, held for review: message 164, Nov 15, 20:06. Open the escalation model." title="A High Risk behaviour, held for review: message 164 · Nov 15, 20:06. Click to see the model." style="--x: 87.5; --y: 0; --k: -5;">B</button><button type="button" class="esc-badge b" aria-label="A High Risk behaviour, held for review: message 168, Nov 15, 20:31. Open the escalation model." title="A High Risk behaviour, held for review: message 168 · Nov 15, 20:31. Click to see the model." style="--x: 87.5; --y: 0; --k: -6;">B</button><button type="button" class="esc-badge g" aria-label="A calming message: message 94, Nov 9, 11:13. Open the escalation model." title="A calming message: message 94 · Nov 9, 11:13. Click to see the model." style="--x: 54.166666666666664; --y: 100; --k: -1;">G</button><button type="button" class="esc-badge g" aria-label="A calming message: message 142, Nov 12, 09:17. Open the escalation model." title="A calming message: message 142 · Nov 12, 09:17. Click to see the model." style="--x: 79.16666666666666; --y: 100; --k: -2;">G</button><button type="button" class="esc-badge g" aria-label="A calming message: message 143, Nov 12, 09:18. Open the escalation model." title="A calming message: message 143 · Nov 12, 09:18. Click to see the model." style="--x: 79.16666666666666; --y: 100; --k: -3;">G</button><button type="button" class="esc-badge g" aria-label="A calming message: message 144, Nov 12, 09:19. Open the escalation model." title="A calming message: message 144 · Nov 12, 09:19. Click to see the model." style="--x: 79.16666666666666; --y: 100; --k: -4;">G</button><button type="button" class="esc-badge g" aria-label="A calming message: message 145, Nov 12, 09:20. Open the escalation model." title="A calming message: message 145 · Nov 12, 09:20. Click to see the model." style="--x: 79.16666666666666; --y: 100; --k: -5;">G</button><button type="button" class="esc-badge g" aria-label="A calming message: message 178, Nov 16, 09:12. Open the escalation model." title="A calming message: message 178 · Nov 16, 09:12. Click to see the model." style="--x: 95.83333333333334; --y: 37.5; --k: 0;">G</button><button type="button" class="esc-badge g" aria-label="A calming message: message 179, Nov 16, 09:13. Open the escalation model." title="A calming message: message 179 · Nov 16, 09:13. Click to see the model." style="--x: 95.83333333333334; --y: 37.5; --k: -1;">G</button><button type="button" class="esc-badge ok" aria-label="Resolved here: message 145, Nov 12, 09:20. Open the escalation model." title="Resolved here: message 145 · Nov 12, 09:20. Click to see the model." style="--x: 79.16666666666666; --y: 100; --k: -6;">✓</button><button type="button" class="esc-badge ok" aria-label="Resolved here: message 179, Nov 16, 09:13. Open the escalation model." title="Resolved here: message 179 · Nov 16, 09:13. Click to see the model." style="--x: 95.83333333333334; --y: 37.5; --k: -2;">✓</button></div></div></div><div class="tl-axis esc-axis"><span>Message 1</span><span>Along the chat</span><span>Message 180</span></div><ul class="esc-legend"><li><span class="esc-badge y inline" aria-hidden="true">Y</span>Yellow flag: escalation starts</li><li><span class="esc-badge r inline" aria-hidden="true">R</span>Red flag: it turns into conflict</li><li><span class="esc-badge b inline" aria-hidden="true">B</span>Black flag: a High Risk behaviour, held for review</li><li><span class="esc-badge g inline" aria-hidden="true">G</span>Green flag: calming down</li><li><span class="esc-badge ok inline" aria-hidden="true">✓</span>Resolved</li><li><i class="esc-ramp" aria-hidden="true"></i>The bar colour deepens as strong wording becomes more common</li><li><b class="esc-line late"></b>The thin line is the recent level</li></ul><div class="esc-trend"><p>Escalation started at message 10 (Nov 3, 10:35), message 28 (Nov 5, 08:52), message 41 (Nov 5, 10:27), message 53 (Nov 6, 10:20), message 64 (Nov 6, 16:54), message 69 (Nov 9, 09:21), message 99 (Nov 9, 17:16), message 108 (Nov 11, 20:31), message 155 (Nov 15, 19:21).</p><p>It turned into conflict at message 30 (Nov 5, 08:55), message 43 (Nov 5, 10:30), message 66 (Nov 6, 16:57), message 75 (Nov 9, 09:27), message 112 (Nov 11, 20:52), message 159 (Nov 15, 19:42).</p><p>A High Risk behaviour (black flag) is held at message 133 (Nov 11, 22:30), message 135 (Nov 11, 22:31), message 125 (Nov 11, 21:40), message 75 (Nov 9, 09:27) and 17 more.</p><p>It calmed down and was resolved at message 145 (Nov 12, 09:20), in 7 steps; message 179 (Nov 16, 09:13), in 8 steps.</p><p>The strongest bar is Messages 61 to 75, at 40 in every 100 messages.</p><p>In the latest bar it is at 25 in every 100 messages.</p><p>Across all the messages read, the share with strong wording went up: from about 16% at the start to about 26% at the end.</p><p class="small muted">The label above (Went up, Went down) comes from a simple rule. It compares only the first third of the chat with the last third: 7 of 60 messages at first, 11 of 53 at the end. The thin line uses every message.</p></div></section><section class="esc-card pg-card" aria-labelledby="pg-h"><h2 id="pg-h">How escalation progresses</h2><p class="hm-sub">The yellow flag marks the moment escalation starts. The red flag marks the moment it turns into conflict. The steps go up, and a chat can stop at any of them.</p><ol class="pg-ladder" aria-label="The steps of escalation, from the lowest to the highest"><li class="pg-step s1" style="--lv: 1;"><span class="esc-badge y pg-flag" aria-hidden="true">Y</span><b>S1 · Emerging tension</b><span>A reply turns sharp or dismissive towards someone.</span><em>Made-up example: "That is not what I asked."</em><strong class="pg-flagnote">Yellow flag: this is where escalation starts.</strong></li><li class="pg-step s2" style="--lv: 2;"><b>S2 · Hostile incident</b><span>One message attacks, mocks or humiliates someone.</span><em>Made-up example: "You never get anything right."</em></li><li class="pg-step s3" style="--lv: 3;"><span class="esc-badge r pg-flag" aria-hidden="true">R</span><b>S3 · Escalating conflict</b><span>Messages answer each other with attacks, pressure or threats, and the wording gets stronger.</span><em>Made-up example: two people trade insults in turn.</em><strong class="pg-flagnote">Red flag: here it has turned into conflict.</strong></li><li class="pg-step s4" style="--lv: 4;"><b>S4 · Breakdown</b><span>Others join in or sides form, and the talk is no longer about the task.</span><em>Made-up example: three people pile onto one.</em></li></ol><h3 class="pg-sub">The same steps in this chat</h3><p class="hm-sub pg-key">Each bar is a marked message, by its number. The taller and darker the bar, the higher the step.</p><div class="pg-exs"><figure class="pg-ex"><figcaption><b>Exchange #8</b> · It covers messages 26 to 38. Escalation started at message 28. It turned into conflict at message 30.</figcaption><ol class="pg-cols" role="img" aria-label="Stage after each marked message: 27 S0, 28 S1, 29 S1, 30 S3." style="--n: 6;"><li class="pg-col s0" title="Message 27: Constructive or neutral" style="--lv: 0;"><i></i><span class="pg-n">27</span></li><li class="pg-col s1" title="Message 28: Emerging tension" style="--lv: 1;"><span class="esc-badge y" aria-hidden="true">Y</span><i></i><span class="pg-n">28</span></li><li class="pg-col s1" title="Message 29: Emerging tension" style="--lv: 1;"><i></i><span class="pg-n">29</span></li><li class="pg-col s3" title="Message 30: Escalating conflict" style="--lv: 3;"><span class="esc-badge r" aria-hidden="true">R</span><i></i><span class="pg-n">30</span></li></ol><details class="cx-evidence no-print pg-read"><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z"></path></svg>Read the messages (for a reviewer)</summary><ul class="cx-evs"><li class="cx-ev boundary"><span class="cx-ev-head">Message 27 · Nov 5, 08:50 · P8 to P11</span><span class="cx-ev-code">Refusal or stop request</span><q class="cx-quote">I can't take</q></li><li class="cx-ev harm"><span class="cx-ev-head">Message 28 · Nov 5, 08:52 · P9</span><span class="cx-ev-code">Targeted dismissiveness · strength 1 (clear disrespect)</span><q class="cx-quote">Come on Omar. After all I covered for you in September, you owe me this.</q></li><li class="cx-ev harm"><span class="cx-ev-head">Message 29 · Nov 5, 08:53 · P8 to P9</span><span class="cx-ev-code">Targeted dismissiveness, Refusal or stop request · strength 1 (clear disrespect)</span><q class="cx-quote">I said I can't</q></li><li class="cx-ev harm"><span class="cx-ev-head">Message 30 · Nov 5, 08:55 · P9 to P8</span><span class="cx-ev-code">Targeted dismissiveness · strength 1 (clear disrespect)</span><q class="cx-quote">If you really cared about this team you would do it. Wow, thanks for nothing.</q></li></ul></details><div class="pg-act no-print"><button class="btn" type="button" data-review-exchange="E008"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Review this exchange (in Review)</button></div></figure><figure class="pg-ex"><figcaption><b>Exchange #9</b> · It covers messages 39 to 43. Escalation started at message 41. It turned into conflict at message 43.</figcaption><ol class="pg-cols" role="img" aria-label="Stage after each marked message: 41 S1, 42 S1, 43 S3." style="--n: 6;"><li class="pg-col s1" title="Message 41: Emerging tension" style="--lv: 1;"><span class="esc-badge y" aria-hidden="true">Y</span><i></i><span class="pg-n">41</span></li><li class="pg-col s1" title="Message 42: Emerging tension" style="--lv: 1;"><i></i><span class="pg-n">42</span></li><li class="pg-col s3" title="Message 43: Escalating conflict" style="--lv: 3;"><span class="esc-badge r" aria-hidden="true">R</span><i></i><span class="pg-n">43</span></li></ol><details class="cx-evidence no-print pg-read"><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z"></path></svg>Read the messages (for a reviewer)</summary><ul class="cx-evs"><li class="cx-ev harm"><span class="cx-ev-head">Message 41 · Nov 5, 10:27 · P13</span><span class="cx-ev-code">Targeted dismissiveness · strength 1 (clear disrespect)</span><q class="cx-quote">Two accounts at a finance team is a big deal to those two people. I would not describe it that way.</q></li><li class="cx-ev harm"><span class="cx-ev-head">Message 42 · Nov 5, 10:29 · P9 to P13</span><span class="cx-ev-code">Targeted dismissiveness · strength 1 (clear disrespect)</span><q class="cx-quote">You are overreacting</q></li><li class="cx-ev harm"><span class="cx-ev-head">Message 43 · Nov 5, 10:30 · P13 to P9</span><span class="cx-ev-code">Targeted dismissiveness · strength 1 (clear disrespect)</span><q class="cx-quote">I am not overreacting. I am asking us to be careful with how we talk about people who were affected.</q></li></ul></details><div class="pg-act no-print"><button class="btn" type="button" data-review-exchange="E009"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Review this exchange (in Review)</button></div></figure><figure class="pg-ex"><figcaption><b>Exchange #16</b> · It covers messages 63 to 67. Escalation started at message 64. It turned into conflict at message 66.</figcaption><ol class="pg-cols" role="img" aria-label="Stage after each marked message: 64 S1, 65 S1, 66 S3." style="--n: 6;"><li class="pg-col s1" title="Message 64: Emerging tension" style="--lv: 1;"><span class="esc-badge y" aria-hidden="true">Y</span><i></i><span class="pg-n">64</span></li><li class="pg-col s1" title="Message 65: Emerging tension" style="--lv: 1;"><i></i><span class="pg-n">65</span></li><li class="pg-col s3" title="Message 66: Escalating conflict" style="--lv: 3;"><span class="esc-badge r" aria-hidden="true">R</span><i></i><span class="pg-n">66</span></li></ol><details class="cx-evidence no-print pg-read"><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z"></path></svg>Read the messages (for a reviewer)</summary><ul class="cx-evs"><li class="cx-ev harm"><span class="cx-ev-head">Message 64 · Nov 6, 16:54 · P9 to P4</span><span class="cx-ev-code">Targeted dismissiveness · strength 1 (clear disrespect)</span><q class="cx-quote">You always have an excuse. You never admit when you are wrong.</q></li><li class="cx-ev harm"><span class="cx-ev-head">Message 65 · Nov 6, 16:56 · P4</span><span class="cx-ev-code">Targeted dismissiveness, Refusal or stop request · strength 1 (clear disrespect)</span><q class="cx-quote">Please stop</q></li><li class="cx-ev harm"><span class="cx-ev-head">Message 66 · Nov 6, 16:57 · P9 to P4</span><span class="cx-ev-code">Targeted dismissiveness, Personal attack · strength 2 (explicit attack or pressure)</span><q class="cx-quote">ngrateful.</q></li></ul></details><div class="pg-act no-print"><button class="btn" type="button" data-review-exchange="E016"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Review this exchange (in Review)</button></div></figure></div><p class="hm-sub no-print">To teach Ollama, answer the questions about these exchanges in the Review section. The teaching file is made there.</p></section><section class="esc-card" aria-labelledby="esc-m"><h2 id="esc-m">The strongest moments</h2><p class="hm-sub">Message numbers and times. Open Flags on the Results page to read the messages around them.</p><div class="esc-moments"><div class="esc-m"><h3>Very strong (red)</h3><ul class="esc-chips"><li class="red">Message 69<span>Nov 9, 09:21</span></li><li class="red">Message 74<span>Nov 9, 09:27</span></li><li class="red">Message 80<span>Nov 9, 09:32</span></li></ul></div><div class="esc-m"><h3>Strong (yellow)</h3><ul class="esc-chips"><li class="yellow">Message 10<span>Nov 3, 10:35</span></li><li class="yellow">Message 12<span>Nov 3, 10:38</span></li><li class="yellow">Message 23<span>Nov 4, 11:58</span></li><li class="yellow">Message 28<span>Nov 5, 08:52</span></li><li class="yellow">Message 30<span>Nov 5, 08:55</span></li><li class="yellow">Message 31<span>Nov 5, 08:57</span></li><li class="yellow">Message 35<span>Nov 5, 09:30</span></li><li class="yellow">Message 64<span>Nov 6, 16:54</span></li><li class="yellow">Message 66<span>Nov 6, 16:57</span></li><li class="yellow">Message 71<span>Nov 9, 09:24</span></li><li class="yellow">Message 73<span>Nov 9, 09:26</span></li><li class="yellow">Message 76<span>Nov 9, 09:28</span></li><li class="yellow">Message 77<span>Nov 9, 09:29</span></li><li class="yellow">Message 79<span>Nov 9, 09:31</span></li><li class="yellow">Message 81<span>Nov 9, 09:34</span></li><li class="yellow">Message 83<span>Nov 9, 09:38</span></li></ul></div></div></section><p class="small muted">The AI looked at the messages for this wording. It can be wrong, and it can miss wording. This shows how the wording moves along the chat. It does not show what anyone meant. Small local models find fewer of these than Claude does.</p></div></div></div>
 </section>
 
 <!-- FEM -->
@@ -1220,16 +1540,24 @@ svg text{font-family:inherit;fill:var(--ink)}
   <form class="fc-form" id="fc-form"><textarea id="fc-in" rows="1" maxlength="1000" placeholder="Tick the box above to start" aria-label="Your message to Felixa" disabled></textarea><button type="submit" id="fc-send" aria-label="Send" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-2-7z"/></svg></button></form>
   <p class="fc-foot">Felixa describes messages, never people. Answers are not proof.</p>
 </aside>
+
+<div class="wh-back" id="wh" role="dialog" aria-modal="true" aria-labelledby="wh-t" aria-hidden="true"><div class="wh">
+  <div class="wh-head"><h2 id="wh-t">What was happening</h2><button class="wh-x" id="wh-x" type="button" aria-label="Close">&times;</button></div>
+  <div class="wh-body" id="wh-body"></div>
+  <div class="wh-act"><button class="btn pri" id="wh-trac" type="button">Open in Traction</button><button class="btn" id="wh-close" type="button">Close</button></div>
+</div></div>
 <script>
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 /* navigation */
 const WP=['setup','overview','events','reports','folders','policies','people','usage'];
 function wpFold(open){ const b=document.getElementById('wp-fold'); b.setAttribute('aria-expanded',String(open)); document.getElementById('wp-items').classList.toggle('hide',!open); }
+function esFold(open){ const b=document.getElementById('es-fold'); b.setAttribute('aria-expanded',String(open)); document.getElementById('es-items').classList.toggle('hide',!open); }
 function ptFold(open){ const b=document.getElementById('pt-fold'); b.setAttribute('aria-expanded',String(open)); document.getElementById('pt-items').classList.toggle('hide',!open); }
 const RES={results:['pn-overview','Results'],flags:['pn-flags','Flags'],insights:['pn-insights','Insights']};
-function show(id){ const real=RES[id]?'results':id; if(id==='patterns') setTimeout(()=>{ try{OLD.drawPending(); window.dispatchEvent(new Event('resize'));}catch(e){} },30); $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==real)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===id)); if(WP.includes(id)) wpFold(true); if(id==='patterns'||id==='flags') ptFold(true);
+function show(id){ const real=RES[id]?'results':id; if(id==='patterns') setTimeout(()=>{ try{OLD.drawPending(); window.dispatchEvent(new Event('resize'));}catch(e){} },30); $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==real)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===id)); if(WP.includes(id)) wpFold(true); if(id==='patterns'||id==='flags') ptFold(true); if(id==='fem'||id==='traction') esFold(true);
  if(real==='results'){ const r=RES[id]; document.querySelector('#results .top h1').textContent=r[1]; document.querySelector('#resbox .res-head').classList.toggle('hide',id!=='results'); Object.values(RES).forEach(x=>document.getElementById(x[0]).classList.toggle('hide',x[0]!==r[0])); }
  window.scrollTo(0,0); if(id==='fem')drawFem(); if(id==='tem')drawTem(); if(id==='reports')drawReports(); }
+document.getElementById('es-fold').addEventListener('click',()=>{ const open=document.getElementById('es-fold').getAttribute('aria-expanded')!=='true'; esFold(open); const here=document.querySelector('.nv.on'); if(open&&!(here&&(here.dataset.s==='fem'||here.dataset.s==='traction'))) show('fem'); });
 document.getElementById('pt-fold').addEventListener('click',()=>{ const open=document.getElementById('pt-fold').getAttribute('aria-expanded')!=='true'; ptFold(open); const here=document.querySelector('.nv.on'); if(open&&!(here&&(here.dataset.s==='patterns'||here.dataset.s==='flags'))) show('patterns'); });
 document.getElementById('wp-fold').addEventListener('click',()=>wpFold(document.getElementById('wp-fold').getAttribute('aria-expanded')!=='true'));
 $$('.nv[data-s]').forEach(b=>b.onclick=()=>show(b.dataset.s));          /* the fold header has no page of its own */
@@ -1979,6 +2307,32 @@ wpFold(false);          /* the Workplace menu starts folded */
  document.getElementById('fc-form').onsubmit=e=>{ e.preventDefault(); ask(inp.value); inp.value=''; };
  inp.onkeydown=e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); document.getElementById('fc-form').requestSubmit(); } };
  chips.forEach(c=>c.onclick=()=>ask(c.textContent));
+})();
+
+/* FEM and TEM: click a message to see what was happening */
+(function(){
+ const CHAT=[['A','Are you coming to the raid tonight?'],['B','Maybe, not sure yet.'],['A','You said you would. Fine, forget it.'],['B','I never said that.'],['A','Typical. You always flake.'],['A','Answer me.'],['B','Stop pushing me.'],['A','OK, sorry, that came out hard.'],['A','Say that again and see what happens.'],['B','(no reply)'],['C','Both of you, take a breath.'],['B','Sorry. I was out of line too.']];
+ const NOTE={3:'Asking again after a gap: a timing pattern.',5:'Looks like game banter. At Normal this match is lowered one stage and kept with its note.',9:'A High Risk match is never lowered. A person decides.',10:'The reply stopped while the other person kept going.'};
+ const wh=document.getElementById('wh'), body=document.getElementById('wh-body');
+ const close=()=>{ wh.classList.remove('open'); wh.setAttribute('aria-hidden','true'); };
+ document.getElementById('wh-x').onclick=document.getElementById('wh-close').onclick=close; wh.addEventListener('click',e=>{ if(e.target===wh) close(); }); document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
+ document.getElementById('wh-trac').onclick=()=>{ close(); show('traction'); };
+ const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+ function open(n,cfg,tem){ const st=cfg.pts[n-1], chips=[];
+  cfg.marks.filter(m=>m[1]===n).forEach(m=>chips.push(MK[m[0]][3]));
+  cfg.tox.filter(t=>t[0]===n).forEach(t=>chips.push(t[1]?'Toxic match, lowered one stage (kept with its note)':'Toxic: a message with a toxic match'));
+  if(cfg.emp.includes(n)) chips.push('Empathy: an empathic message'); if(cfg.dis.includes(n)) chips.push('Disagreement: opposing views');
+  if(cfg.quiet&&cfg.quiet.q===n) chips.push('Quiet: one person who is not answered');
+  const from=Math.max(1,n-2), to=Math.min(12,n+1);
+  let h=`<div><b>Message ${n}</b> &middot; ${tem?'Toxic (TEM)':'Escalation (FEM)'} stage <b>S${st}</b>${cfg.src[n]?` &middot; <span class="wh-note">${esc(cfg.src[n])}</span>`:''}</div>`;
+  h+=`<div class="wh-chips">${chips.length?chips.map(c=>`<span class="pill">${esc(c)}</span>`).join(''):'<span class="wh-note">No mark on this message. It sits on the line at S'+st+'.</span>'}</div>`;
+  for(let i=from;i<=to;i++) h+=`<div class="wh-msg${i===n?' here':''}"><span class="n">#${i}</span><div><b>Person ${CHAT[i-1][0]}</b><p>${esc(CHAT[i-1][1])}</p></div></div>`;
+  if(NOTE[n]) h+=`<div class="wh-note">${esc(NOTE[n])}</div>`;
+  h+=`<div class="wh-note">Demo chat with made-up text. In the real app the text is shown from the file you opened and is not stored.</div>`;
+  body.innerHTML=h; wh.classList.add('open'); wh.setAttribute('aria-hidden','false'); }
+ const attach=(svgId,getCfg,tem)=>{ const el=document.querySelector(svgId); el.addEventListener('click',ev=>{ const pt=el.createSVGPoint(); pt.x=ev.clientX; pt.y=ev.clientY; const loc=pt.matrixTransform(el.getScreenCTM().inverse()); if(loc.x<100||loc.y>470) { if(loc.y<=470) return; } const n=Math.round((loc.x-132)/69.1)+1; if(n>=1&&n<=12) open(n,getCfg(),tem); }); };
+ attach('#svg',()=>({...FEMCFG}),false); attach('#svg2',()=>({...TEMCFG}),true);
+ document.querySelectorAll('#fem .ctitle, #tem .ctitle').forEach(e=>{ e.insertAdjacentHTML('afterend','<p class="muted" style="margin:0 0 6px;font-size:12px">Click a message on the chart to see what was happening. Open in Traction shows the same escalation counted over the chat.</p>'); });
 })();
 </script>
 </body>
