@@ -1575,10 +1575,10 @@ svg text{font-family:inherit;fill:var(--ink)}
     <div style="display:grid;grid-template-columns:minmax(300px,1.6fr) minmax(260px,1fr);gap:16px;align-items:start" id="rdgrid">
       <div><svg id="rdsvg" viewBox="-215 -30 1130 760" width="100%" role="img" aria-label="Animated radar of the behaviour of each person in the group, with marks"></svg></div>
       <div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><button class="chip" id="rdplay" type="button">Pause</button><button class="chip" id="rdsnd" type="button" aria-pressed="false" title="Beep when a behavioural pattern is detected">Sound off</button><label style="font-size:13px">Speed <select id="rdspd"><option value="2.5">Slow</option><option value="5" selected>Normal</option><option value="10">Fast</option></select></label><span id="rdnow" class="hm-sub"></span></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><button class="chip" id="rdplay" type="button">Pause</button><button class="chip" id="rdsnd" type="button" aria-pressed="false" title="Beep when a behavioural pattern is detected">Sound off</button><label style="font-size:13px">Speed <select id="rdspd"><option value="2.5">Slow</option><option value="5" selected>Normal</option><option value="10">Fast</option></select></label><span id="rdnow" class="hm-sub" style="display:block;flex-basis:100%;height:2.8em;overflow:hidden"></span></div>
         <input id="rdscr" type="range" min="1" max="180" step="1" value="1" style="width:100%" aria-label="Message in the chat">
-        <div id="rdgrp" style="margin-top:10px;font-size:13px"></div><div id="rdlog" style="margin-top:6px;font-size:13px"></div><div id="rdppl" style="margin-top:8px"></div>
-        <div id="rdleg" style="margin-top:10px"></div>
+        <div id="rdgrp" style="margin-top:8px;font-size:13px;height:3.9em;overflow:hidden"></div><div id="rdlog" style="margin-top:6px;font-size:13px;height:132px;overflow-y:auto"></div><div id="rdppl" style="margin-top:8px;height:148px;overflow-y:auto"></div>
+        
       </div>
     </div>
     <div style="margin-top:12px"><h2 style="margin:0 0 4px;font-size:1rem">Timeline: the whole conversation</h2><p class="hm-sub" style="margin:0 0 4px">One row per person and one for the group, one cell per message, coloured by stage. Dots are toxic wording (amber) and High Risk (black). Red triangles are detected patterns. The part already played is solid. Click or drag to move the radar to any message.</p><svg id="rdtl" viewBox="0 0 1000 236" width="100%" role="img" aria-label="Timeline of the whole conversation: stage of the group and of each person, message by message" style="cursor:pointer;touch-action:none"></svg></div>
@@ -2663,12 +2663,6 @@ function rdBuild(){
  o+='<g id="rdedges"></g><g id="rdhist"></g><g id="rdsweep"></g><g id="rdtrail"></g><g id="rdblips"></g><g id="rdchips"></g><g id="rdlabels"></g><g id="rdbanner"></g>';
  document.getElementById('rdsvg').innerHTML=o;
  rdTlBuild();
- const chip=k=>{ const c=MK[k]; const w=k==='HR'?44:34; return `<svg width="${w}" height="28" viewBox="0 0 ${w} 28" aria-hidden="true"><rect x="1" y="1" width="${w-2}" height="26" rx="6" fill="${c[0]}" stroke="${c[1]}"/><text x="${w/2}" y="20" font-size="18" font-weight="500" text-anchor="middle" style="fill:${c[2]}">${k}</text></svg>`; };
- const it=(a,t)=>`<div style="display:flex;gap:8px;align-items:center">${a}<span>${t}</span></div>`;
- const tri=`<svg width="34" height="30" viewBox="-17 -17 34 32" aria-hidden="true"><polygon points="0,-15 16,12 -16,12" fill="#EF9F27" stroke="#B9720F"/><circle cx="0" cy="3" r="5" fill="#3a2406"/><rect x="-3" y="6" width="6" height="4" rx="1" fill="#3a2406"/></svg>`;
- const emp=`<svg width="34" height="30" viewBox="-17 -17 34 32" aria-hidden="true"><polygon points="0,-15 16,12 -16,12" fill="#9BC45A" stroke="#6A9A2B"/><text x="0" y="10" font-size="11" font-weight="500" text-anchor="middle" style="fill:#1F3A06">E</text></svg>`;
- const dis=`<svg width="34" height="30" viewBox="-17 -15 34 30" aria-hidden="true"><g stroke="#185FA5" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-13,-5H11M6,-10L12,-5L6,0"/><path d="M13,7H-11M-6,2L-12,7L-6,12"/></g></svg>`;
- document.getElementById('rdleg').innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px 14px;font-size:12.5px">'+['T','I','E','B','HR','G','R'].map(k=>it(chip(k),MK[k][3])).join('')+it(tri,'Toxic: a message with a toxic match')+it(emp,'Empathy: an empathic message')+it(dis,'Disagreement: opposing views')+'</div>';
 }
 function rdGlyph(e){ if(e.kind==='tox') return toxSvg(0,0,e.st,e.f,'Toxic'); if(e.kind==='emp') return empSvg(0,0,e.st); if(e.kind==='dis') return disSvg(0,0,e.st); return markSvg(e.k,0,0,false,e.k==='HR'?9:e.st,MK[e.k][3]); }
 function rdTlBuild(){
