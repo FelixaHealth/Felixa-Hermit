@@ -1230,9 +1230,9 @@ const RES={results:['pn-overview','Results'],flags:['pn-flags','Flags'],insights
 function show(id){ const real=RES[id]?'results':id; if(id==='patterns') setTimeout(()=>{ try{OLD.drawPending(); window.dispatchEvent(new Event('resize'));}catch(e){} },30); $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==real)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===id)); if(WP.includes(id)) wpFold(true); if(id==='patterns'||id==='flags') ptFold(true);
  if(real==='results'){ const r=RES[id]; document.querySelector('#results .top h1').textContent=r[1]; document.querySelector('#resbox .res-head').classList.toggle('hide',id!=='results'); Object.values(RES).forEach(x=>document.getElementById(x[0]).classList.toggle('hide',x[0]!==r[0])); }
  window.scrollTo(0,0); if(id==='fem')drawFem(); if(id==='tem')drawTem(); if(id==='reports')drawReports(); }
-document.getElementById('pt-fold').addEventListener('click',()=>ptFold(document.getElementById('pt-fold').getAttribute('aria-expanded')!=='true'));
+document.getElementById('pt-fold').addEventListener('click',()=>{ const open=document.getElementById('pt-fold').getAttribute('aria-expanded')!=='true'; ptFold(open); const here=document.querySelector('.nv.on'); if(open&&!(here&&(here.dataset.s==='patterns'||here.dataset.s==='flags'))) show('patterns'); });
 document.getElementById('wp-fold').addEventListener('click',()=>wpFold(document.getElementById('wp-fold').getAttribute('aria-expanded')!=='true'));
-$$('.nv').forEach(b=>b.onclick=()=>show(b.dataset.s));
+$$('.nv[data-s]').forEach(b=>b.onclick=()=>show(b.dataset.s));          /* the fold header has no page of its own */
 /* sensitivity scale */
 const LV={Strict:'Strict lowers nothing. Every line counts at its full stage. High Risk is never lowered.',Normal:'Normal lowers game banter by one stage and adds a note. Saved as version 4 of the setup. High Risk is never lowered.',Relaxed:'Relaxed lowers game banter to S0 and adds a note. A looser level for one event needs a saved reason. High Risk is never lowered.'};
 $$('#scale button').forEach(b=>b.onclick=()=>{ $$('#scale button').forEach(x=>x.classList.toggle('on',x===b)); $('#lvnote').textContent=LV[b.textContent]; });
