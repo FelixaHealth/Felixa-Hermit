@@ -6,6 +6,7 @@ httpx>=0.27
 python-multipart>=0.0.9
 pydantic>=2
 pypdf>=4                # reads PDF files. Without it every PDF is refused, and the app says how to install it (file_messages.NO_PDF_READER)
+cryptography>=42        # encrypts the offence records before they go to Google Drive or the local queue (offence_store.FernetCipher). Without it nothing is written there; tested with 50.0.2
 faster-whisper>=1       # Transcribe: turns a voice file into text on this computer (transcribe.py). Optional: without it the Transcribe tab says it is not ready
 # Only the tests need these (the app never imports them):
 pytest>=8
