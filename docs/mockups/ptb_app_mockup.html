@@ -2473,39 +2473,73 @@ function drawTemTrac(){
 }
 window.drawTemTrac=drawTemTrac;
 
-/* Results overview: FEM and TEM on one chart, every marker of the design */
-function drawOvChart(){
- const host=document.getElementById('ov-chart-body'); if(!host) return; const m=temModel();
- const W=1000,H=520,L=56,R=988,top=80,U=64,base=top+4*U, bw=(R-L)/TOTAL, xm=n=>L+(n-.5)*bw, ym=v=>base-v*U, qy=base+132, bandH=qy+24-(top-22);
- let o='';
- SPEC.forEach((x,i)=>{ const x0=L+(x.start-1)*bw, w=12*bw; o+=`<g class="ovband" data-ex="${i}" style="cursor:pointer"><rect x="${x0}" y="${top-22}" width="${w}" height="${bandH}" rx="4" fill="currentColor" fill-opacity="${i%2?.04:.09}"><title>${patName(i)}, messages ${x.start} to ${x.start+11}. Open in the Stage chart (FEM)</title></rect><text x="${x0+w/2}" y="${top-8}" font-size="12" text-anchor="middle" style="fill:var(--ink2)">#${i+1}</text></g>`; });
- for(let v=0;v<=4;v++) o+=`<line x1="${L}" x2="${R}" y1="${ym(v)}" y2="${ym(v)}" stroke="currentColor" stroke-opacity="${v?'.25':'.5'}" ${v?'stroke-dasharray="5 5"':''} pointer-events="none"/><text x="10" y="${ym(v)+5}" font-size="14" style="fill:var(--ink)">S${v}</text>`;
- for(let n=20;n<=TOTAL;n+=20) o+=`<text x="${xm(n)}" y="${H-8}" font-size="12" text-anchor="middle" style="fill:var(--ink2)">${n}</text>`; o+=`<text x="${xm(1)}" y="${H-8}" font-size="12" text-anchor="middle" style="fill:var(--ink2)">1</text>`;
- /* the TEM line: runs where TEM has a stage, with one point of zero on each side */
- let run=[]; const flush=()=>{ if(run.length){ const a=Math.max(1,run[0]-1), b=Math.min(TOTAL,run[run.length-1]+1); let d=''; for(let n=a;n<=b;n++) d+=(n===a?'M':'L')+xm(n)+','+ym(m.tl[n]); o+=`<path d="${d}" fill="none" stroke="#B9720F" stroke-width="3" stroke-dasharray="7 5" stroke-linejoin="round" pointer-events="none"/>`; run=[]; } };
+/* Results overview: FEM and TEM on one chart, every marker of the design, with a timeline below to zoom into any stretch */
+let OVA=1, OVB=TOTAL; const OVMIN=12;
+function renderOv(){
+ const host=document.getElementById('ov-chart-body'), main=host.querySelector('#ovmain'), m=temModel(); const A=OVA,B=OVB,N=B-A+1;
+ const W=1000,H=520,L=56,R=988,top=80,U=64,base=top+4*U, bw=(R-L)/N, xm=n=>L+(n-A+.5)*bw, ym=v=>base-v*U, qy=base+132, bandH=qy+24-(top-22);
+ let o=`<defs><clipPath id="ovclip"><rect x="${L}" y="0" width="${R-L}" height="${H}"/></clipPath></defs>`, g='';
+ SPEC.forEach((x,i)=>{ const x0=L+(x.start-A)*bw, w=12*bw; g+=`<g class="ovband" data-ex="${i}" style="cursor:pointer"><rect x="${x0}" y="${top-22}" width="${w}" height="${bandH}" rx="4" fill="currentColor" fill-opacity="${i%2?.04:.09}"><title>${patName(i)}, messages ${x.start} to ${x.start+11}. Open in the Stage chart (FEM)</title></rect><text x="${x0+w/2}" y="${top-8}" font-size="12" text-anchor="middle" style="fill:var(--ink2)">#${i+1}</text></g>`; });
+ for(let v=0;v<=4;v++){ g+=`<line x1="${L}" x2="${R}" y1="${ym(v)}" y2="${ym(v)}" stroke="currentColor" stroke-opacity="${v?'.25':'.5'}" ${v?'stroke-dasharray="5 5"':''} pointer-events="none"/>`; o+=`<text x="10" y="${ym(v)+5}" font-size="14" style="fill:var(--ink)">S${v}</text>`; }
+ const steps=[1,2,5,10,20,25,50]; const st=steps.find(t=>N/t<=12)||50; const ticks=[A]; for(let n=Math.ceil(A/st)*st;n<=B;n+=st) if(n>A+st*.4) ticks.push(n); ticks.forEach(n=>{ o+=`<text x="${xm(n)}" y="${H-8}" font-size="12" text-anchor="middle" style="fill:var(--ink2)">${n}</text>`; });
+ let run=[]; const flush=()=>{ if(run.length){ const a0=Math.max(1,run[0]-1), b0=Math.min(TOTAL,run[run.length-1]+1); let d=''; for(let n=a0;n<=b0;n++) d+=(n===a0?'M':'L')+xm(n)+','+ym(m.tl[n]); g+=`<path d="${d}" fill="none" stroke="#B9720F" stroke-width="3" stroke-dasharray="7 5" stroke-linejoin="round" pointer-events="none"/>`; run=[]; } };
  for(let n=1;n<=TOTAL;n++){ if(m.tl[n]) run.push(n); else flush(); } flush();
- /* the FEM line, per exchange */
- SPEC.forEach(x=>{ o+=`<path d="${x.pts.map((v,j)=>(j?'L':'M')+xm(x.start+j)+','+ym(v)).join(' ')}" fill="none" stroke="currentColor" stroke-opacity=".65" stroke-width="3" stroke-linejoin="round" pointer-events="none"/>`; });
- /* markers: FEM marks above the line, toxic matches, empathy and disagreement below it, the quiet track at the bottom */
+ SPEC.forEach(x=>{ g+=`<path d="${x.pts.map((v,j)=>(j?'L':'M')+xm(x.start+j)+','+ym(v)).join(' ')}" fill="none" stroke="currentColor" stroke-opacity=".65" stroke-width="3" stroke-linejoin="round" pointer-events="none"/>`; if(N<=40) x.pts.forEach((v,j)=>{ const n=x.start+j; if(n>=A&&n<=B) g+=`<circle cx="${xm(n)}" cy="${ym(v)}" r="4" style="fill:var(--ink2)" pointer-events="none"><title>Message ${n}: S${v}</title></circle>`; }); });
  const mk=(ex,j,tem,svg,cx,cy,sc)=>`<g class="ovm" data-ex="${ex}" data-n="${j}" data-tem="${tem?1:0}" style="cursor:pointer" transform="translate(${cx} ${cy}) scale(${sc})">${svg}</g>`;
  SPEC.forEach((x,i)=>{ const up=[], dn=[]; const slot=(arr,cx)=>{ let l=0; while(arr.some(p=>Math.abs(p.cx-cx)<22&&p.l===l)) l++; arr.push({cx,l}); return l; };
-  x.marks.forEach(([k,j])=>{ const st=x.pts[j-1], cx=xm(x.start+j-1), l=slot(up,cx); o+=mk(i,j,false,markSvg(k,0,0,false,k==='HR'?9:st,MK[k][3]),cx,ym(st)-24-l*22,.6); });
-  m.items.filter(t=>t.ex===i&&t.raw<5).forEach(t=>{ const st=x.pts[t.n-1], cx=xm(t.g), l=slot(dn,cx); o+=mk(i,t.n,true,toxSvg(0,0,st,t.low,t.low?'Toxic match, lowered one stage at Normal (kept with its note)':'Toxic: a message with a toxic match'),cx,ym(st)+26+l*22,.6); });
-  x.emp.forEach(j=>{ const st=x.pts[j-1], cx=xm(x.start+j-1), l=slot(dn,cx); o+=mk(i,j,false,empSvg(0,0,st),cx,ym(st)+26+l*22,.6); });
-  x.dis.forEach(j=>{ const st=x.pts[j-1], cx=xm(x.start+j-1), l=slot(dn,cx); o+=mk(i,j,false,disSvg(0,0,st),cx,ym(st)+26+l*22,.66); });
-  if(x.quiet){ const q=x.quiet; o+=`<text x="${L+(x.start-1)*bw-6}" y="${qy-24}" font-size="12" text-anchor="end" style="fill:var(--ink)" pointer-events="none">Quiet track</text><line x1="${xm(x.start)}" x2="${xm(x.start+11)}" y1="${qy}" y2="${qy}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="5 4" pointer-events="none"/>`;
-   for(let j=1;j<=12;j++){ if(j<=q.answered) o+=`<circle cx="${xm(x.start+j-1)}" cy="${qy}" r="2.6" style="fill:var(--ink3)" pointer-events="none"/>`; else if(q.none.includes(j)) o+=`<circle cx="${xm(x.start+j-1)}" cy="${qy}" r="4.2" style="fill:var(--card)" stroke="currentColor" stroke-opacity=".6" stroke-width="1.5" pointer-events="none"><title>Message ${x.start+j-1}: not answered</title></circle>`; }
-   o+=mk(i,q.q,false,markSvg('Q',0,0,false,9),xm(x.start+q.q-1),qy-26,.6); } });
- /* legend: both lines and every marker */
- const chip=k=>{ const c=MK[k],w=k==='HR'?44:34; return `<svg width="${w}" height="28" viewBox="0 0 ${w} 28" aria-hidden="true"><rect x="1" y="1" width="${w-2}" height="26" rx="6" fill="${c[0]}" stroke="${c[1]}"/><text x="${w/2}" y="20" font-size="18" font-weight="500" text-anchor="middle" style="fill:${c[2]}">${k}</text></svg>`; };
- const ln=(d)=>`<svg width="44" height="14" viewBox="0 0 44 14" aria-hidden="true"><line x1="2" x2="42" y1="7" y2="7" stroke="${d?'#B9720F':'currentColor'}" ${d?'stroke-dasharray="7 5"':'stroke-opacity=".65"'} stroke-width="3"/></svg>`;
- const tri=f=>`<svg width="34" height="30" viewBox="-17 -17 34 32" aria-hidden="true" ${f?'opacity=".35"':''}><polygon points="0,-15 16,12 -16,12" fill="#EF9F27" stroke="#B9720F"/><circle cx="0" cy="3" r="5" fill="#3a2406"/><rect x="-3" y="6" width="6" height="4" rx="1" fill="#3a2406"/></svg>`;
- const emp=`<svg width="34" height="30" viewBox="-17 -17 34 32" aria-hidden="true"><polygon points="0,-15 16,12 -16,12" fill="#9BC45A" stroke="#6A9A2B"/><text x="0" y="10" font-size="11" font-weight="500" text-anchor="middle" style="fill:#1F3A06">E</text></svg>`;
- const dis=`<svg width="34" height="30" viewBox="-17 -15 34 30" aria-hidden="true"><g stroke="#185FA5" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-13,-5H11M6,-10L12,-5L6,0"/><path d="M13,7H-11M-6,2L-12,7L-6,12"/></g></svg>`;
- const items=[[ln(0),'FEM stage line: the stage of each exchange'],[ln(1),'TEM stage line: the toxic stage from wording']].concat(['T','I','E','B','HR','G','R','Q'].map(k=>[chip(k),MK[k][3]]),[[tri(0),'Toxic: a message with a toxic match'],[tri(1),'Toxic match lowered one stage at Normal (kept with its note)'],[emp,'Empathy: an empathic message'],[dis,'Disagreement: opposing views']]);
- host.innerHTML=`<svg id="ovsvg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="FEM and TEM stages along the chat with every marker">${o}</svg><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 24px;margin:10px 0 0;font-size:13px">${items.map(([a,t])=>`<div style="display:flex;gap:8px;align-items:center">${a}<span>${t}</span></div>`).join('')}</div>`;
- host.querySelectorAll('.ovm').forEach(g=>g.onclick=e=>{ e.stopPropagation(); whOpen(+g.dataset.ex,+g.dataset.n,g.dataset.tem==='1','overview'); });
- host.querySelectorAll('.ovband').forEach(g=>g.onclick=()=>{ EXI=+g.dataset.ex; show('fem'); });
+  x.marks.forEach(([k,j])=>{ const stg=x.pts[j-1], cx=xm(x.start+j-1), l=slot(up,cx); g+=mk(i,j,false,markSvg(k,0,0,false,k==='HR'?9:stg,MK[k][3]),cx,ym(stg)-24-l*22,.6); });
+  m.items.filter(t=>t.ex===i&&t.raw<5).forEach(t=>{ const stg=x.pts[t.n-1], cx=xm(t.g), l=slot(dn,cx); g+=mk(i,t.n,true,toxSvg(0,0,stg,t.low,t.low?'Toxic match, lowered one stage at Normal (kept with its note)':'Toxic: a message with a toxic match'),cx,ym(stg)+26+l*22,.6); });
+  x.emp.forEach(j=>{ const stg=x.pts[j-1], cx=xm(x.start+j-1), l=slot(dn,cx); g+=mk(i,j,false,empSvg(0,0,stg),cx,ym(stg)+26+l*22,.6); });
+  x.dis.forEach(j=>{ const stg=x.pts[j-1], cx=xm(x.start+j-1), l=slot(dn,cx); g+=mk(i,j,false,disSvg(0,0,stg),cx,ym(stg)+26+l*22,.66); });
+  if(x.quiet){ const q=x.quiet; g+=`<line x1="${xm(x.start)}" x2="${xm(x.start+11)}" y1="${qy}" y2="${qy}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="5 4" pointer-events="none"/>`;
+   for(let j=1;j<=12;j++){ const n=x.start+j-1, r1=N<=40?4:2.6, r2=N<=40?7:4.2; if(j<=q.answered) g+=`<circle cx="${xm(n)}" cy="${qy}" r="${r1}" style="fill:var(--ink3)" pointer-events="none"/>`; else if(q.none.includes(j)) g+=`<circle cx="${xm(n)}" cy="${qy}" r="${r2}" style="fill:var(--card)" stroke="currentColor" stroke-opacity=".6" stroke-width="1.5" pointer-events="none"><title>Message ${n}: not answered</title></circle>`; }
+   g+=mk(i,q.q,false,markSvg('Q',0,0,false,9),xm(x.start+q.q-1),qy-26,.6); o+=`<text x="10" y="${qy+4}" font-size="12" style="fill:var(--ink)">Quiet track</text>`; } });
+ main.innerHTML=`<svg id="ovsvg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="FEM and TEM stages for messages ${A} to ${B} with every marker">${o}<g clip-path="url(#ovclip)">${g}</g></svg>`;
+ main.querySelectorAll('.ovm').forEach(e=>e.onclick=ev=>{ ev.stopPropagation(); whOpen(+e.dataset.ex,+e.dataset.n,e.dataset.tem==='1','overview'); });
+ main.querySelectorAll('.ovband').forEach(e=>e.onclick=()=>{ EXI=+e.dataset.ex; show('fem'); });
+ /* timeline controls */
+ const mb=(R-L)/TOTAL, x1=L+(A-1)*mb, x2=L+B*mb, win=host.querySelector('#ovwin'); win.setAttribute('x',x1); win.setAttribute('width',x2-x1);
+ host.querySelector('#ovha').setAttribute('x',x1-4); host.querySelector('#ovhb').setAttribute('x',x2-4);
+ host.querySelector('#ovfrom').value=A; host.querySelector('#ovto').value=B; host.querySelector('#ovtxt').textContent=`Showing messages ${A} to ${B} of ${TOTAL}`;
+}
+function drawOvChart(){
+ const host=document.getElementById('ov-chart-body'); if(!host) return; const m=temModel();
+ if(!host.querySelector('#ovmain')){
+  const L=56,R=988,mb=(R-L)/TOTAL,mx=n=>L+(n-.5)*mb,my=v=>66-v*12; let q='';
+  SPEC.forEach((x,i)=>{ q+=`<rect x="${L+(x.start-1)*mb}" y="6" width="${12*mb}" height="64" rx="2" fill="currentColor" fill-opacity="${i%2?.05:.1}"/>`; });
+  let run=[]; const fl=()=>{ if(run.length){ const a0=Math.max(1,run[0]-1), b0=Math.min(TOTAL,run[run.length-1]+1); let d=''; for(let n=a0;n<=b0;n++) d+=(n===a0?'M':'L')+mx(n)+','+my(m.tl[n]); q+=`<path d="${d}" fill="none" stroke="#B9720F" stroke-width="1.6" stroke-dasharray="4 3"/>`; run=[]; } }; for(let n=1;n<=TOTAL;n++){ if(m.tl[n]) run.push(n); else fl(); } fl();
+  SPEC.forEach(x=>{ q+=`<path d="${x.pts.map((v,j)=>(j?'L':'M')+mx(x.start+j)+','+my(v)).join(' ')}" fill="none" stroke="currentColor" stroke-opacity=".65" stroke-width="1.6"/>`; });
+  for(let n=20;n<=TOTAL;n+=20) q+=`<text x="${mx(n)}" y="82" font-size="10" text-anchor="middle" style="fill:var(--ink2)">${n}</text>`;
+  const chip=k=>{ const c=MK[k],w=k==='HR'?44:34; return `<svg width="${w}" height="28" viewBox="0 0 ${w} 28" aria-hidden="true"><rect x="1" y="1" width="${w-2}" height="26" rx="6" fill="${c[0]}" stroke="${c[1]}"/><text x="${w/2}" y="20" font-size="18" font-weight="500" text-anchor="middle" style="fill:${c[2]}">${k}</text></svg>`; };
+  const ln=d=>`<svg width="44" height="14" viewBox="0 0 44 14" aria-hidden="true"><line x1="2" x2="42" y1="7" y2="7" stroke="${d?'#B9720F':'currentColor'}" ${d?'stroke-dasharray="7 5"':'stroke-opacity=".65"'} stroke-width="3"/></svg>`;
+  const tri=f=>`<svg width="34" height="30" viewBox="-17 -17 34 32" aria-hidden="true" ${f?'opacity=".35"':''}><polygon points="0,-15 16,12 -16,12" fill="#EF9F27" stroke="#B9720F"/><circle cx="0" cy="3" r="5" fill="#3a2406"/><rect x="-3" y="6" width="6" height="4" rx="1" fill="#3a2406"/></svg>`;
+  const emp=`<svg width="34" height="30" viewBox="-17 -17 34 32" aria-hidden="true"><polygon points="0,-15 16,12 -16,12" fill="#9BC45A" stroke="#6A9A2B"/><text x="0" y="10" font-size="11" font-weight="500" text-anchor="middle" style="fill:#1F3A06">E</text></svg>`;
+  const dis=`<svg width="34" height="30" viewBox="-17 -15 34 30" aria-hidden="true"><g stroke="#185FA5" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-13,-5H11M6,-10L12,-5L6,0"/><path d="M13,7H-11M-6,2L-12,7L-6,12"/></g></svg>`;
+  const items=[[ln(0),'FEM stage line: the stage of each exchange'],[ln(1),'TEM stage line: the toxic stage from wording']].concat(['T','I','E','B','HR','G','R','Q'].map(k=>[chip(k),MK[k][3]]),[[tri(0),'Toxic: a message with a toxic match'],[tri(1),'Toxic match lowered one stage at Normal (kept with its note)'],[emp,'Empathy: an empathic message'],[dis,'Disagreement: opposing views']]);
+  host.innerHTML=`<div id="ovmain"></div>
+  <div style="margin:6px 0 0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px"><b style="font-size:13px">Timeline</b><span id="ovtxt" class="small muted"></span><span style="flex:1"></span><button class="btn" id="ovin" type="button">Zoom in</button><button class="btn" id="ovout" type="button">Zoom out</button><button class="btn" id="ovall" type="button">Whole chat</button></div>
+  <svg id="ovmini" viewBox="0 0 1000 90" width="100%" role="group" aria-label="Timeline of the whole chat. Drag the window or its edges to zoom the chart above." style="touch-action:none;cursor:grab;display:block">${q}<rect id="ovwin" x="${L}" y="2" width="${R-L}" height="72" rx="4" fill="#378ADD" fill-opacity=".14" stroke="#185FA5" stroke-width="2"/><rect id="ovha" x="${L-4}" y="22" width="8" height="32" rx="3" fill="#185FA5" style="cursor:ew-resize"/><rect id="ovhb" x="${R-4}" y="22" width="8" height="32" rx="3" fill="#185FA5" style="cursor:ew-resize"/></svg>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;font-size:13px"><label>From message <input type="range" id="ovfrom" min="1" max="${TOTAL}" value="1" style="vertical-align:middle"></label><label>To message <input type="range" id="ovto" min="1" max="${TOTAL}" value="${TOTAL}" style="vertical-align:middle"></label></div></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 24px;margin:12px 0 0;font-size:13px">${items.map(([a,t])=>`<div style="display:flex;gap:8px;align-items:center">${a}<span>${t}</span></div>`).join('')}</div>`;
+  const set=(a,b)=>{ OVA=a; OVB=b; renderOv(); };
+  host.querySelector('#ovall').onclick=()=>set(1,TOTAL);
+  host.querySelector('#ovin').onclick=()=>{ const c=(OVA+OVB)/2, w=Math.max(OVMIN,Math.round((OVB-OVA+1)/2)); let a=Math.round(c-w/2+.5); a=Math.max(1,Math.min(TOTAL-w+1,a)); set(a,a+w-1); };
+  host.querySelector('#ovout').onclick=()=>{ const c=(OVA+OVB)/2, w=Math.min(TOTAL,(OVB-OVA+1)*2); let a=Math.round(c-w/2+.5); a=Math.max(1,Math.min(TOTAL-w+1,a)); set(a,a+w-1); };
+  const fromEl=host.querySelector('#ovfrom'), toEl=host.querySelector('#ovto');
+  fromEl.oninput=()=>{ let a=+fromEl.value; a=Math.min(a,OVB-OVMIN+1); set(Math.max(1,a),OVB); };
+  toEl.oninput=()=>{ let b=+toEl.value; b=Math.max(b,OVA+OVMIN-1); set(OVA,Math.min(TOTAL,b)); };
+  const mini=host.querySelector('#ovmini'); let drag=null;
+  const toN=e=>{ const r=mini.getBoundingClientRect(); return Math.round(((e.clientX-r.left)/r.width*1000-L)/mb+.5); };
+  const apply=e=>{ const n=Math.max(1,Math.min(TOTAL,toN(e))); let a=OVA,b=OVB;
+   if(drag.t==='a') a=Math.max(1,Math.min(n,b-OVMIN+1)); else if(drag.t==='b') b=Math.min(TOTAL,Math.max(n,a+OVMIN-1)); else { const w=b-a; a=Math.max(1,Math.min(TOTAL-w,n-drag.off)); b=a+w; }
+   set(a,b); };
+  mini.onpointerdown=e=>{ const n=toN(e), edge=Math.max(2,TOTAL*.025); const da=Math.abs(n-OVA), db=Math.abs(n-OVB);
+   if(da<=edge&&da<=db) drag={t:'a'}; else if(db<=edge) drag={t:'b'}; else if(n>=OVA&&n<=OVB) drag={t:'m',off:n-OVA}; else drag={t:'m',off:Math.round((OVB-OVA)/2)};
+   mini.setPointerCapture(e.pointerId); mini.style.cursor='grabbing'; apply(e); };
+  mini.onpointermove=e=>{ if(drag) apply(e); };
+  mini.onpointerup=mini.onpointercancel=()=>{ drag=null; mini.style.cursor='grab'; };
+ }
+ renderOv();
 }
 window.drawOvChart=drawOvChart;
 </script>
