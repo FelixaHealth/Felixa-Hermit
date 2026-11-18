@@ -1356,7 +1356,11 @@ svg text{font-family:inherit;fill:var(--ink)}
     <button class="nv" data-s="fem"><i class="dot d-s2"></i>Stage chart (FEM)</button>
     <button class="nv" data-s="traction"><i class="dot d-s2"></i>Traction</button>
   </div>
-  <button class="nv" data-s="tem"><i class="dot d-s3"></i>Toxic (TEM)</button>
+  <button class="nv nvfold" id="te-fold" type="button" aria-expanded="true" aria-controls="te-items"><i class="dot d-s3"></i>Toxic (TEM)<span class="chev" aria-hidden="true">&#9656;</span></button>
+  <div id="te-items" class="nvsub">
+    <button class="nv" data-s="tem"><i class="dot d-s3"></i>Stage chart (TEM)</button>
+    <button class="nv" data-s="temtrac"><i class="dot d-s3"></i>Traction</button>
+  </div>
   <button class="nv" data-s="hr"><i class="dot d-hr"></i>High Risk</button>
   <div class="foot">Mockup. Colours follow the onboarding design. Illustrative data, not real results.</div>
 </aside>
@@ -1503,11 +1507,18 @@ svg text{font-family:inherit;fill:var(--ink)}
 <section id="tem" class="hide">
   <div class="top"><h1>Toxic (TEM)</h1><span class="badge">Level: Normal</span><span class="badge">Frame: Gaming</span></div>
   <div class="chart">
+    <div class="sflt" id="exsel2" style="margin-bottom:6px"><span class="k">Exchange</span></div>
     <div class="sflt" id="sflt2"><span class="k">Show from</span></div>
     <p class="ctitle">Colour shows intensity: pale is tension, red is breakdown, green is calm, black HR is held for a person</p>
     <svg id="svg2" viewBox="0 0 1000 540" width="100%" role="img" aria-label="Toxic stage chart with the quiet track"></svg>
     <div class="leg2" id="leg2"></div>
   </div>
+</section>
+
+<!-- TRACTION (TEM) -->
+<section id="temtrac" class="hide">
+  <div class="top"><h1>Traction (TEM)</h1><span class="badge">Part of Toxic (TEM)</span><span class="badge">Demo chat, made-up names</span></div>
+  <div id="resbox2"><div class="esc-page"><div id="temtrac-root"></div></div></div>
 </section>
 
 <!-- HIGH RISK -->
@@ -1544,12 +1555,14 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 const WP=['setup','overview','events','reports','folders','policies','people','usage'];
 function wpFold(open){ const b=document.getElementById('wp-fold'); b.setAttribute('aria-expanded',String(open)); document.getElementById('wp-items').classList.toggle('hide',!open); }
 function esFold(open){ const b=document.getElementById('es-fold'); b.setAttribute('aria-expanded',String(open)); document.getElementById('es-items').classList.toggle('hide',!open); }
+function teFold(open){ const b=document.getElementById('te-fold'); b.setAttribute('aria-expanded',String(open)); document.getElementById('te-items').classList.toggle('hide',!open); }
 function ptFold(open){ const b=document.getElementById('pt-fold'); b.setAttribute('aria-expanded',String(open)); document.getElementById('pt-items').classList.toggle('hide',!open); }
 const RES={results:['pn-overview','Results'],flags:['pn-flags','Flags'],insights:['pn-insights','Insights']};
-function show(id){ const real=RES[id]?'results':id; if(id==='patterns') setTimeout(()=>{ try{OLD.drawPending(); window.dispatchEvent(new Event('resize'));}catch(e){} },30); $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==real)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===id)); if(WP.includes(id)) wpFold(true); if(id==='patterns'||id==='flags') ptFold(true); if(id==='fem'||id==='traction') esFold(true);
+function show(id){ const real=RES[id]?'results':id; if(id==='patterns') setTimeout(()=>{ try{OLD.drawPending(); window.dispatchEvent(new Event('resize'));}catch(e){} },30); $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==real)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===id)); if(WP.includes(id)) wpFold(true); if(id==='patterns'||id==='flags') ptFold(true); if(id==='fem'||id==='traction') esFold(true); if(id==='tem'||id==='temtrac') teFold(true);
  if(real==='results'){ const r=RES[id]; document.querySelector('#results .top h1').textContent=r[1]; document.querySelector('#resbox .res-head').classList.toggle('hide',id!=='results'); Object.values(RES).forEach(x=>document.getElementById(x[0]).classList.toggle('hide',x[0]!==r[0])); }
- window.scrollTo(0,0); if(id==='fem')drawFem(); if(id==='traction')drawTraction(); if(id==='tem')drawTem(); if(id==='reports')drawReports(); }
+ window.scrollTo(0,0); if(id==='fem')drawFem(); if(id==='traction')drawTraction(); if(id==='tem')drawTem(); if(id==='temtrac')drawTemTrac(); if(id==='reports')drawReports(); }
 document.getElementById('es-fold').addEventListener('click',()=>{ const open=document.getElementById('es-fold').getAttribute('aria-expanded')!=='true'; esFold(open); const here=document.querySelector('.nv.on'); if(open&&!(here&&(here.dataset.s==='fem'||here.dataset.s==='traction'))) show('fem'); });
+document.getElementById('te-fold').addEventListener('click',()=>{ const open=document.getElementById('te-fold').getAttribute('aria-expanded')!=='true'; teFold(open); const here=document.querySelector('.nv.on'); if(open&&!(here&&(here.dataset.s==='tem'||here.dataset.s==='temtrac'))) show('tem'); });
 document.getElementById('pt-fold').addEventListener('click',()=>{ const open=document.getElementById('pt-fold').getAttribute('aria-expanded')!=='true'; ptFold(open); const here=document.querySelector('.nv.on'); if(open&&!(here&&(here.dataset.s==='patterns'||here.dataset.s==='flags'))) show('patterns'); });
 document.getElementById('wp-fold').addEventListener('click',()=>wpFold(document.getElementById('wp-fold').getAttribute('aria-expanded')!=='true'));
 $$('.nv[data-s]').forEach(b=>b.onclick=()=>show(b.dataset.s));          /* the fold header has no page of its own */
@@ -1592,12 +1605,12 @@ const X=n=>132+(n-1)*69.1, Y=s=>352-s*59, OFF=44;
 /* ONE MODEL. The chat of 180 messages is read as exchanges (stage after each message, FEM's marks). The Stage chart (FEM), Toxic (TEM) and Traction all read it, so a mark means the same thing on each. */
 const SPEC=[
  {start:8,  pts:[0,0,1,1,2,2,1,1,0,0,0,0], marks:[['T',3],['I',5],['G',8],['R',10]], tox:[], emp:[], dis:[], src:{}},
- {start:26, pts:[0,1,1,2,3,3,2,2,1,0,0,0], marks:[['T',2],['I',4],['E',5],['G',8],['R',11]], tox:[[5,0]], emp:[], dis:[], src:{5:'Rise from conflict (FEM)'}},
+ {start:26, pts:[0,1,1,2,3,3,2,2,1,0,0,0], marks:[['T',2],['I',4],['E',5],['G',8],['R',11]], tox:[[5,0]], tm:[[5,3,0]], emp:[], dis:[], src:{5:'Rise from conflict (FEM)'}},
  {start:50, pts:[0,0,1,2,2,1,1,0,0,0,0,0], marks:[['T',3],['I',4],['G',7],['R',9]], tox:[], emp:[], dis:[], src:{}},
- {start:64, pts:[0,1,2,2,3,3,3,2,2,1,0,0], marks:[['T',2],['I',3],['E',5],['G',9],['R',12]], tox:[[5,0],[6,0]], emp:[10], dis:[4], src:{}},
- {start:99, pts:[0,0,1,1,2,3,3,4,4,3,2,1], marks:[['T',3],['I',5],['E',6],['B',8],['G',10]], tox:[[6,0],[7,0]], emp:[11], dis:[], src:{}},
- {start:125,pts:[0,1,1,2,3,3,4,4,3,3,2,2], marks:[['T',2],['I',4],['E',5],['B',7],['HR',9],['G',11]], tox:[[5,0],[8,1]], emp:[], dis:[6], src:{}},
- {start:155,pts:[0,0,1,1,1,2,2,3,3,4,3,2], marks:[['T',3],['I',6],['E',8],['HR',9],['B',10],['G',11],['R',12]], tox:[[7,0],[10,0],[5,1]], emp:[12], dis:[4], src:{6:'Rise from wording (TEM)',8:'Rise from conflict (FEM)',10:'Rise from conflict (FEM)'}, quiet:{answered:6,none:[7,8,9],q:9,title:'Quiet track: one person who is not answered'}}
+ {start:64, pts:[0,1,2,2,3,3,3,2,2,1,0,0], marks:[['T',2],['I',3],['E',5],['G',9],['R',12]], tox:[[5,0],[6,0]], tm:[[5,2,0,'A'],[6,2,0,'A']], emp:[10], dis:[4], src:{}},
+ {start:99, pts:[0,0,1,1,2,3,3,4,4,3,2,1], marks:[['T',3],['I',5],['E',6],['B',8],['G',10]], tox:[[6,0],[7,0]], tm:[[6,3,0,'A'],[7,3,0,'A']], emp:[11], dis:[], src:{}},
+ {start:125,pts:[0,1,1,2,3,3,4,4,3,3,2,2], marks:[['T',2],['I',4],['E',5],['B',7],['HR',9],['G',11]], tox:[[5,0],[7,0],[8,1],[10,0]], tm:[[5,3,0,'A'],[7,3,0,'A'],[8,3,1,'A'],[9,5,0,'A'],[10,3,0,'A']], emp:[], dis:[6], src:{}},
+ {start:155,pts:[0,0,1,1,2,2,2,3,3,4,3,2], marks:[['T',3],['I',6],['E',8],['HR',9],['B',10],['G',11],['R',12]], tox:[[5,1]], tm:[[5,3,1,'A'],[9,5,0,'A']], emp:[12], dis:[4], src:{5:'Rise from wording (TEM)',8:'Rise from conflict (FEM)',10:'Rise from conflict (FEM)'}, quiet:{answered:6,none:[7,8,9],q:9,title:'Quiet track: one person who is not answered'}}
 ];
 const TOTAL=180;
 function femCfg(i){ const x=SPEC[i]; return {pts:x.pts,src:x.src,marks:x.marks,tox:x.tox,emp:x.emp,dis:x.dis,quiet:x.quiet||null,start:x.start}; }
@@ -1607,7 +1620,34 @@ const GS=new Array(TOTAL+1).fill(0);                 /* stage after each message
 const GMK=[];                                        /* every mark of the chat, with its message number */
 SPEC.forEach((x,i)=>{ x.pts.forEach((st,j)=>{ GS[x.start+j]=st; }); x.marks.forEach(([k,j])=>GMK.push({n:x.start+j-1,k,ex:i,st:x.pts[j-1]})); });
 const exRange=i=>[SPEC[i].start,SPEC[i].start+11];
-const TEMCFG={start:155,pts:[0,0,0,0,0,3,3,3,3,4,4,4],src:{},marks:[['HR',9]],tox:[[6,0],[7,0],[8,0],[10,0]],emp:[],dis:[],quiet:null};
+/* TEM reads the chat by wording only. This is a port of the timeline rules of felixa_safety/tem.py: WINDOW 10, SUSTAIN 20, QUIET 20. HR is a separate sticky field, never a stage number. */
+const MW={}, WHO_PAT='ABAABAAAACAB', WHO7='ABABAABAABCB';
+function whoOf(ex,g){ if(MW[g]) return MW[g]; const j=g-SPEC[ex].start; return ex===6?WHO7[j]:WHO_PAT[(j+ex)%12]; }
+const TEM_NAME={2:'Mild wording (rude or spam-like)',3:'Person-aimed disrespect or insult',4:'Hate or aggression',5:'High Risk wording (threat)'};
+const TEM_STG={2:'S2 Hostile incident',3:'S3 Toxic',4:'S4 Very toxic',5:'HR High Risk'};
+let TM=null;
+function temModel(){ if(TM) return TM; const WINDOW=10,SUSTAIN=20,QUIET=20;
+ SPEC.forEach(x=>(x.tm||[]).forEach(([n,b,l,w])=>{ if(w) MW[x.start+n-1]=w; }));
+ const items=[]; SPEC.forEach((x,ex)=>(x.tm||[]).forEach(([n,base,low])=>{ let b=base,counted=true; if(low&&base<5){ b=base-1; if(b<2) counted=false; } items.push({g:x.start+n-1,ex,n,raw:base,base:b,low:!!low,counted}); }));
+ items.sort((a,b)=>a.g-b.g); items.forEach(i=>{ i.wr=whoOf(i.ex,i.g); });
+ const tgt=it=>{ const s0=SPEC[it.ex].start; for(let g=it.g-1;g>=s0;g--) if(whoOf(it.ex,g)!==it.wr) return whoOf(it.ex,g); for(let g=it.g+1;g<=s0+11;g++) if(whoOf(it.ex,g)!==it.wr) return whoOf(it.ex,g); return null; };
+ const live=items.filter(i=>i.counted); live.forEach(i=>{ i.tg=tgt(i); });
+ const key=(i,b)=>i.wr+'|'+i.tg+'|'+b, bucket={}; live.forEach(i=>{ if(i.tg) (bucket[key(i,i.base)]=bucket[key(i,i.base)]||[]).push(i.g); });
+ live.forEach(i=>{ i.repeated=false; if(!i.tg) return; const ps=bucket[key(i,i.base)].filter(g=>g<i.g); i.repeated=ps.length>0&&i.g-ps[ps.length-1]<WINDOW; });
+ live.forEach(i=>{ let st=i.base; if(st===2&&i.repeated) st=3; if(st===3&&i.tg){ const ps=bucket[key(i,3)]||[]; if(ps.filter(g=>g<=i.g&&g>i.g-SUSTAIN).length>=3) st=4; } i.stage=st; i.promoted=(i.base===2&&st===3)||(i.base===3&&st===4); });
+ const by={}; live.forEach(i=>(by[i.g]=by[i.g]||[]).push(i));
+ const tl=new Array(TOTAL+1).fill(0); let cur=0,ref=0,lastHit=0,peak={stage:0,n:null},firstHr=null,lastHr=null; const climbs=[]; let seen=0,hrDone=false;
+ for(let n=1;n<=TOTAL;n++){ const here=by[n]||[]; if(here.some(i=>i.stage===5)){ firstHr=firstHr||n; lastHr=n; }
+  const top=Math.max(0,...here.filter(i=>i.stage!==5).map(i=>i.stage));
+  if(top){ lastHit=n; if(top>=cur){ cur=top; ref=n; } }
+  else if(cur){ if(n-lastHit>=QUIET) cur=0; else if(n-ref>=WINDOW){ cur=(cur-1>=2)?cur-1:0; ref=n; } }
+  if(cur>peak.stage) peak={stage:cur,n}; tl[n]=cur;
+  if(cur>seen){ climbs.push({n,stage:cur,name:TEM_STG[cur]}); seen=cur; }
+  if(firstHr!==null&&!hrDone){ climbs.push({n,stage:5,name:TEM_STG[5]}); hrDone=true; } }
+ TM={items,live,tl,peak,firstHr,lastHr,climbs,line:climbs.length?climbs.map(c=>c.name+' at message '+c.n).join(', '):'No TEM stage reached'};
+ return TM; }
+function temCfg(i){ const x=SPEC[i], m=temModel(); const pts=[]; for(let j=0;j<12;j++) pts.push(m.tl[x.start+j]);
+ return {start:x.start,pts,src:{},marks:m.live.filter(t=>t.ex===i&&t.stage===5).map(t=>['HR',t.n]),tox:m.items.filter(t=>t.ex===i&&t.raw<5).map(t=>[t.n,t.low?1:0]),emp:[],dis:[],quiet:null}; }
 function markSvg(k,x,y,stem,st,tip){ const c=MK[k], w=k==='HR'?54:36; return `<g class="mk" data-st="${st}"><title>${tip||c[3]}</title>${stem?`<line x1="${x}" x2="${x}" y1="${y+15}" y2="${y+OFF-6}" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="3 4"/>`:''}<rect x="${x-w/2}" y="${y-15}" width="${w}" height="30" rx="6" fill="${c[0]}" stroke="${c[1]}"/><text x="${x}" y="${y+8}" font-size="${k==='HR'?22:22}" font-weight="500" text-anchor="middle" style="fill:${c[2]}">${k}</text></g>`; }
 function toxSvg(x,y,st,faded,tip){ return `<g class="mk" data-st="${st}" ${faded?'opacity=".35"':''}><title>${tip}</title><polygon points="${x},${y-19} ${x+20},${y+14} ${x-20},${y+14}" fill="#EF9F27" stroke="#B9720F"/><circle cx="${x}" cy="${y+3}" r="6" fill="#3a2406"/><rect x="${x-3.5}" y="${y+7}" width="7" height="5" rx="1.5" fill="#3a2406"/><circle cx="${x-2.4}" cy="${y+2.4}" r="1.5" fill="#EF9F27"/><circle cx="${x+2.4}" cy="${y+2.4}" r="1.5" fill="#EF9F27"/></g>`; }
 function empSvg(x,y,st){ return `<g class="mk" data-st="${st}"><title>Empathy: an empathic message</title><polygon points="${x},${y-19} ${x+20},${y+14} ${x-20},${y+14}" fill="#9BC45A" stroke="#6A9A2B"/><text x="${x}" y="${y+11}" font-size="13" font-weight="500" text-anchor="middle" style="fill:#1F3A06">E</text></g>`; }
@@ -1638,7 +1678,7 @@ function stageChart(svgId,legId,cfg){
 function filt(id){ const el=$(id); el.innerHTML='<span class="k">Show from</span>'+SL.map((l,s)=>`<button data-s="${s}" class="${s===FROM?'on':''}"><i class="dot d-s${s}"></i>${l}</button>`).join(''); $$('button',el).forEach(b=>b.onclick=()=>{FROM=+b.dataset.s; $$('#sflt button,#sflt2 button').forEach(x=>x.classList.toggle('on',+x.dataset.s===FROM)); applyFrom();}); }
 function applyFrom(){ $$('#svg .mk, #svg2 .mk').forEach(g=>{ const st=+g.dataset.st; g.classList.toggle('fade', st<FROM && st!==9); }); }
 function drawFem(){ FEMCFG=femCfg(EXI); drawExSel(); stageChart('#svg','#leg',{...FEMCFG,id:'fem'}); $('#ppl').innerHTML=['A','B','C'].map(p=>`<button class="chip" data-p="${p}">Person ${p}</button>`).join(''); const who='ABAABAAAACAB'.split(''); $$('#ppl .chip').forEach(b=>b.onclick=()=>{ const on=!b.classList.contains('on'); $$('#ppl .chip').forEach(x=>x.classList.remove('on')); b.classList.toggle('on',on); $$('#svg circle.mk').forEach((c,i)=>c.style.opacity=(on&&who[i]!==b.dataset.p)?.25:1); }); }
-function drawTem(){ stageChart('#svg2','#leg2',{...TEMCFG,id:'tem'}); }
+function drawTem(){ drawExSel('exsel2','to-trac2','temtrac',drawTem); stageChart('#svg2','#leg2',{...temCfg(EXI),id:'tem'}); }
 filt('#sflt'); filt('#sflt2');
 function drawReports(){
   const runs=[['Oct 24',2,1],['Oct 31',3,3],['Nov 7',1,0],['Nov 10',2,2],['Nov 14',4,3],['Nov 17',3,3],['Nov 18',2,1],['Nov 21',1,1]];
@@ -2319,33 +2359,34 @@ wpFold(false);          /* the Workplace menu starts folded */
 const POOL=[['Ok, sounds good.','Thanks, will do.','See you in the raid.','Fine by me.'],['You said you would.','Typical.','That is not what I asked.','Whatever.'],['Answer me.','You never listen.','Stop pushing me.','That is not true.'],['You are useless.','Say that again.','Everyone sees what you do.'],['Say that again and see what happens.','Get out of the guild.']];
 const LINES7=['Are you coming to the raid tonight?','Maybe, not sure yet.','You said you would. Fine, forget it.','I never said that.','Typical. You always flake.','Answer me.','Stop pushing me.','OK, sorry, that came out hard.','Say that again and see what happens.','(no reply)','Both of you, take a breath.','Sorry. I was out of line too.'];
 const msgText=(ex,g)=>{ const j=g-SPEC[ex].start; if(ex===6) return LINES7[j]; const st=SPEC[ex].pts[j], pool=POOL[Math.min(4,st)]; return pool[(g*7+ex)%pool.length]; };
-const msgWho=(ex,g)=>'ABAABAAAACAB'[(g-SPEC[ex].start+ex)%12];
+const msgWho=whoOf;
 const NOTE7={157:'Asking again after a gap: a timing pattern.',159:'Looks like game banter. At Normal this match is lowered one stage and kept with its note.',163:'A High Risk match is never lowered. A person decides.',164:'The reply stopped while the other person kept going.'};
 const whBox=document.getElementById('wh'), whBody=document.getElementById('wh-body');
-let whFrom='fem', whEx=6, whLocal=1;
+let whFrom='fem', whEx=6, whLocal=1, whTem=false;
 const whClose=()=>{ whBox.classList.remove('open'); whBox.setAttribute('aria-hidden','true'); };
 document.getElementById('wh-x').onclick=document.getElementById('wh-close').onclick=whClose; whBox.addEventListener('click',e=>{ if(e.target===whBox) whClose(); }); document.addEventListener('keydown',e=>{ if(e.key==='Escape') whClose(); });
-document.getElementById('wh-trac').onclick=()=>{ whClose(); show('traction'); };
-document.getElementById('wh-fem').onclick=()=>{ whClose(); EXI=whEx; show('fem'); };
+document.getElementById('wh-trac').onclick=()=>{ whClose(); show(whTem?'temtrac':'traction'); };
+document.getElementById('wh-fem').onclick=()=>{ whClose(); EXI=whEx; show(whTem?'tem':'fem'); };
 const escH=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-function whOpen(ex,n,tem,from){ const sp=SPEC[ex], cfg=tem?TEMCFG:femCfg(ex), st=cfg.pts[n-1], g=sp.start+n-1; whEx=ex; whFrom=from;
-  const chips=[]; cfg.marks.filter(m=>m[1]===n).forEach(m=>chips.push(MK[m[0]][3]));
-  cfg.tox.filter(t=>t[0]===n).forEach(t=>chips.push(t[1]?'Toxic match, lowered one stage (kept with its note)':'Toxic: a message with a toxic match'));
+function whOpen(ex,n,tem,from){ const sp=SPEC[ex], cfg=tem?temCfg(ex):femCfg(ex), st=cfg.pts[n-1], g=sp.start+n-1; whEx=ex; whFrom=from; whTem=!!tem;
+  const chips=[]; cfg.marks.filter(m=>m[1]===n&&!(tem&&m[0]==='HR')).forEach(m=>chips.push(MK[m[0]][3]));
+  if(tem){ const t=temModel().items.find(i=>i.g===g); if(t){ if(t.raw===5) chips.push('Held as High Risk: '+TEM_NAME[5]); else { chips.push((t.counted?TEM_STG[t.stage]:'Not counted')+': '+TEM_NAME[t.raw]); if(t.low) chips.push('Lowered one stage at Normal (game banter), kept with its note'); if(t.repeated) chips.push('Repeated: same person, within 10 messages'); if(t.promoted) chips.push(t.stage===4?'Third S3 match at the same person within 20 messages: S4':'A mild wording that repeats counts as S3'); } } }
+  else cfg.tox.filter(t=>t[0]===n).forEach(t=>chips.push(t[1]?'Toxic match, lowered one stage (kept with its note)':'Toxic: a message with a toxic match'));
   if(cfg.emp.includes(n)) chips.push('Empathy: an empathic message'); if(cfg.dis.includes(n)) chips.push('Disagreement: opposing views');
   if(cfg.quiet&&cfg.quiet.q===n) chips.push('Quiet: one person who is not answered');
   const lo=Math.max(sp.start,g-2), hi=Math.min(sp.start+11,g+1);
-  let h=`<div><b>Message ${g}</b> &middot; Exchange #${ex+1} (messages ${sp.start} to ${sp.start+11}) &middot; ${tem?'Toxic (TEM)':'Escalation (FEM)'} stage <b>S${st}</b>${cfg.src[n]?` &middot; <span class="wh-note">${escH(cfg.src[n])}</span>`:''}</div>`;
+  let h=`<div><b>Message ${g}</b> &middot; Exchange #${ex+1} (messages ${sp.start} to ${sp.start+11}) &middot; ${tem?'Toxic (TEM, wording only)':'Escalation (FEM)'} stage <b>S${st}</b>${cfg.src[n]?` &middot; <span class="wh-note">${escH(cfg.src[n])}</span>`:''}</div>`;
   h+=`<div class="wh-chips">${chips.length?chips.map(c=>`<span class="pill">${escH(c)}</span>`).join(''):'<span class="wh-note">No mark on this message. It sits on the line at S'+st+'.</span>'}</div>`;
   for(let i=lo;i<=hi;i++) h+=`<div class="wh-msg${i===g?' here':''}"><span class="n">#${i}</span><div><b>Person ${msgWho(ex,i)}</b><p>${escH(msgText(ex,i))}</p></div></div>`;
   if(ex===6&&NOTE7[g]) h+=`<div class="wh-note">${escH(NOTE7[g])}</div>`;
   h+=`<div class="wh-note">Demo chat with made-up text. In the real app the text is shown from the file you opened and is not stored.</div>`;
-  whBody.innerHTML=h; document.getElementById('wh-fem').style.display=from==='fem'?'none':''; document.getElementById('wh-trac').style.display=from==='traction'?'none':'';
+  whBody.innerHTML=h; const bf=document.getElementById('wh-fem'), bt=document.getElementById('wh-trac'); bf.textContent=tem?'Open in Toxic stage chart (TEM)':'Open in Stage chart (FEM)'; bt.textContent=tem?'Open in Traction (TEM)':'Open in Traction'; bf.style.display=(from==='fem'||from==='tem')?'none':''; bt.style.display=(from==='traction'||from==='temtrac')?'none':'';
   whBox.classList.add('open'); whBox.setAttribute('aria-hidden','false'); }
 function exOf(g){ return SPEC.findIndex(x=>g>=x.start&&g<=x.start+11); }
-const attach=(svgId,tem)=>{ const el=document.querySelector(svgId); el.addEventListener('click',ev=>{ const pt=el.createSVGPoint(); pt.x=ev.clientX; pt.y=ev.clientY; const loc=pt.matrixTransform(el.getScreenCTM().inverse()); const n=Math.round((loc.x-132)/69.1)+1; if(n>=1&&n<=12) whOpen(tem?6:EXI,n,tem,'fem'); }); };
+const attach=(svgId,tem)=>{ const el=document.querySelector(svgId); el.addEventListener('click',ev=>{ const pt=el.createSVGPoint(); pt.x=ev.clientX; pt.y=ev.clientY; const loc=pt.matrixTransform(el.getScreenCTM().inverse()); const n=Math.round((loc.x-132)/69.1)+1; if(n>=1&&n<=12) whOpen(EXI,n,tem,tem?'tem':'fem'); }); };
 attach('#svg',false); attach('#svg2',true);
 document.querySelectorAll('#fem .ctitle, #tem .ctitle').forEach(e=>{ e.insertAdjacentHTML('afterend','<p class="muted" style="margin:0 0 6px;font-size:12px">Click a message on the chart to see what was happening. Traction shows the same exchanges counted over the whole chat.</p>'); });
-function drawExSel(){ const el=document.getElementById('exsel'); el.innerHTML='<span class="k">Exchange</span>'+SPEC.map((x,i)=>`<button data-i="${i}" class="${i===EXI?'on':''}">#${i+1} &middot; ${x.start}&ndash;${x.start+11}</button>`).join('')+'<button id="to-trac" style="margin-left:8px">See in Traction</button>'; el.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{ EXI=+b.dataset.i; drawFem(); }); document.getElementById('to-trac').onclick=()=>show('traction'); }
+function drawExSel(id,tid,tgt,redraw){ id=id||'exsel'; tid=tid||'to-trac'; tgt=tgt||'traction'; redraw=redraw||drawFem; const el=document.getElementById(id); el.innerHTML='<span class="k">Exchange</span>'+SPEC.map((x,i)=>`<button data-i="${i}" class="${i===EXI?'on':''}">#${i+1} &middot; ${x.start}&ndash;${x.start+11}</button>`).join('')+`<button id="${tid}" style="margin-left:8px">See in Traction</button>`; el.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{ EXI=+b.dataset.i; redraw(); }); document.getElementById(tid).onclick=()=>show(tgt); }
 /* Traction: the same model, counted over the whole chat */
 const ST_NAME=['Constructive or neutral','Emerging tension','Hostile incident','Escalating conflict','Breakdown'];
 const stCol=['#d3d1c7','#FAC775','#F0997B','#E24B4A','#791F1F'];
@@ -2382,6 +2423,44 @@ function drawTraction(){
  root.querySelectorAll('.trbtn[data-fem]').forEach(b=>b.onclick=()=>{ EXI=+b.dataset.fem; show('fem'); });
 }
 window.drawTraction=drawTraction;
+
+/* Traction (TEM): the toxic stage over the whole chat, read with TEM's own rules */
+function drawTemTrac(){
+ const root=document.getElementById('temtrac-root'), m=temModel(), BAR=5, NB=TOTAL/BAR;
+ const cnt=v=>m.tl.slice(1).filter(x=>x>=v).length, s3=cnt(3), s4=cnt(4), hrN=m.live.filter(i=>i.stage===5).length;
+ const bars=[]; for(let i=0;i<NB;i++){ const a=i*BAR+1,b=a+BAR-1; let mx=0; for(let n=a;n<=b;n++) mx=Math.max(mx,m.tl[n]); bars.push({a,b,mx,ms:m.items.filter(t=>t.g>=a&&t.g<=b)}); }
+ const W=1000,H=330,L=64,R=984,base=270,U=46,bw=(R-L)/NB;
+ let o=''; for(let k=0;k<=4;k++) o+=`<line x1="${L}" x2="${R}" y1="${base-k*U}" y2="${base-k*U}" stroke="currentColor" stroke-opacity="${k?'.25':'.5'}" ${k?'stroke-dasharray="5 5"':''}/><text x="8" y="${base-k*U+5}" font-size="14" style="fill:var(--ink)">S${k}</text>`;
+ bars.forEach((b,i)=>{ const x=L+i*bw+2, h=b.mx*U, cx=x+(bw-4)/2;
+  if(b.mx) o+=`<rect x="${x}" y="${base-h}" width="${bw-4}" height="${h}" rx="3" fill="${stCol[b.mx]}"><title>Messages ${b.a} to ${b.b}: highest TEM stage S${b.mx}, ${TEM_STG[b.mx].slice(3)}</title></rect>`; else o+=`<rect x="${x}" y="${base-3}" width="${bw-4}" height="3" rx="1.5" fill="${stCol[0]}"><title>Messages ${b.a} to ${b.b}: no TEM stage</title></rect>`;
+  b.ms.forEach((t,j)=>{ const cy=base-h-16-j*24; const tip=`Message ${t.g}: ${TEM_NAME[t.raw]}`; o+=`<g class="trmark" data-g="${t.g}" style="cursor:pointer" transform="translate(${cx} ${cy}) scale(.62)">${t.raw===5?markSvg('HR',0,0,false,9,tip):toxSvg(0,0,t.stage||0,t.low,tip)}</g>`; }); });
+ for(let i=0;i<NB;i+=6) o+=`<text x="${L+i*bw+bw/2}" y="${base+22}" font-size="13" text-anchor="middle" style="fill:var(--ink2)">${i*BAR+1}</text>`; o+=`<text x="${R}" y="${base+22}" font-size="13" text-anchor="end" style="fill:var(--ink2)">${TOTAL}</text>`;
+ const tri=(f)=>`<svg width="34" height="30" viewBox="-17 -17 34 32" aria-hidden="true" ${f?'opacity=".35"':''}><polygon points="0,-15 16,12 -16,12" fill="#EF9F27" stroke="#B9720F"/><circle cx="0" cy="3" r="5" fill="#3a2406"/><rect x="-3" y="6" width="6" height="4" rx="1" fill="#3a2406"/></svg>`;
+ const sw=k=>`<svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="1" width="32" height="20" rx="5" fill="${stCol[k]}"/></svg>`;
+ const hrChip=`<svg width="44" height="28" viewBox="0 0 44 28" aria-hidden="true"><rect x="1" y="1" width="42" height="26" rx="6" fill="${MK.HR[0]}" stroke="${MK.HR[1]}"/><text x="22" y="20" font-size="18" font-weight="500" text-anchor="middle" style="fill:#fff">HR</text></svg>`;
+ const leg=[[sw(2),'S2 Hostile incident: a mild wording (rude, spam-like)'],[sw(3),'S3 Toxic: person-aimed insults and disrespect, or a mild wording that repeats'],[sw(4),'S4 Very toxic: hate and aggression, or the third S3 match at one person within 20 messages'],[tri(0),'A message with a toxic match'],[tri(1),'A match lowered one stage at Normal (game banter), kept with its note'],[hrChip,'High Risk: held for a person, never lowered']].map(([a,t])=>`<div style="display:flex;gap:8px;align-items:center">${a}<span>${t}</span></div>`).join('');
+ const pk=m.peak, pct=Math.round(s3/TOTAL*100);
+ const climb=`<p class="hm-sub"><b>The climb.</b> ${m.line}.</p>`;
+ const hrLine=m.firstHr?`<p class="hm-sub">High Risk is held from message ${m.firstHr}; last held at message ${m.lastHr}. It never drops by itself: it stays until a person reviews it.</p>`:'<p class="hm-sub">No High Risk match in this chat.</p>';
+ const rows=m.items.map(t=>{ const tags=[]; if(t.raw===5) tags.push('held for a person'); else if(!t.counted) tags.push('not counted'); if(t.low) tags.push('lowered one stage at Normal'); if(t.repeated) tags.push('repeated within 10 messages'); if(t.promoted) tags.push(t.stage===4?'third S3 match at one person: S4':'repeat counts as S3'); const stl=t.raw===5?'HR':(t.counted?'S'+t.stage:'S'+t.raw);
+  return `<div style="display:grid;grid-template-columns:70px 64px 1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><b>Message ${t.g}</b><span class="pill">${stl}</span><span>${TEM_NAME[t.raw]}<span class="hm-sub"> &middot; by Person ${t.wr}${t.tg?' to Person '+t.tg:''}${tags.length?' &middot; '+tags.join(', '):''}</span></span><button class="trbtn" data-g="${t.g}">What was happening</button></div>`; }).join('');
+ const exs=SPEC.map((x,i)=>({x,i,ms:m.items.filter(t=>t.ex===i)})).filter(e=>e.ms.length).map(({x,i,ms})=>{ const rib=[...Array(12)].map((_,j)=>{ const st=m.tl[x.start+j]; return `<i style="display:inline-block;width:22px;height:18px;border-radius:4px;margin-right:2px;background:${stCol[st]};font-size:10px;text-align:center;line-height:18px;font-style:normal;color:#222" title="Message ${x.start+j}: TEM S${st}">${st||''}</i>`; }).join('');
+  const mx=Math.max(...[...Array(12)].map((_,j)=>m.tl[x.start+j])), after=m.tl[x.start+11];
+  return `<article class="esc-card" style="margin-top:10px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;font-size:1rem">Exchange #${i+1}, messages ${x.start} to ${x.start+11}</h3><span class="hm-sub">TEM peak S${mx}${mx?' &middot; '+TEM_STG[mx].slice(3):''} &middot; ${ms.length} ${ms.length===1?'match':'matches'}</span></div><div style="margin:8px 0">${rib}</div>${after?`<p class="hm-sub">TEM is still at S${after} at message ${x.start+11} and carries on after this window, because a stage drops only after 10 messages with nothing at or above it.</p>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="trbtn" data-g="${ms[0].g}">What was happening</button><button class="trbtn" data-tem="${i}">Open in Toxic stage chart (TEM)</button></div></article>`; }).join('');
+ root.innerHTML=`<p class="esc-lead">How toxic the wording of the messages gets as the chat goes on. TEM reads wording only. It continues the line that FEM starts: it begins at S3, with mild S2 matches shown, and keeps High Risk as a separate marker.</p>
+ <div class="esc-sums"><div class="esc-sum"><p class="hm-l">Messages at S3 or higher</p><p class="hm-big">${s3}<span> of ${TOTAL} (${pct}%)</span></p></div><div class="esc-sum red"><p class="hm-l">Of these, S4 very toxic</p><p class="hm-big">${s4}<span> messages</span></p></div><div class="esc-sum"><p class="hm-l">Held as High Risk (HR)</p><p class="hm-big">${hrN}<span> ${hrN===1?'message':'messages'}</span></p></div><div class="esc-sum"><p class="hm-l">Highest stage reached</p><p class="esc-dir ${pk.stage>=3?'rose':''}">${pk.stage?'S'+pk.stage+' '+TEM_STG[pk.stage].slice(3):'None'}</p><p class="hm-sub">${pk.n?'First reached at message '+pk.n+'. The peak is always kept.':'No toxic wording was read.'}</p></div></div>
+ <section class="esc-card" aria-labelledby="ttrh"><h2 id="ttrh" class="sr-only">The toxic stage over time</h2><p class="hm-sub">Each bar is a stretch of ${BAR} messages. Its height and colour are the highest TEM stage in it. The triangles are the messages with a toxic match, and the black HR is held for a person. Pick one to see what was happening.</p><svg id="ttsvg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="TEM stage along the chat with the toxic matches"></svg><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 24px;margin:10px 0;font-size:13px">${leg}</div><div>${climb}${hrLine}<p class="hm-sub">TEM was at S3 or higher for ${s3} of ${TOTAL} messages. A stage stays after its last match and then steps down, so the bars run past the match itself.</p></div></section>
+ <section class="esc-card" style="margin-top:12px"><h2 style="margin:0 0 6px">How TEM moves</h2><p class="hm-sub"><b>Up:</b> at once, to the highest stage in the last 10 messages. <b>Down:</b> one stage after 10 messages with nothing at or above it, and to none after 20. <b>HR</b> never drops by itself. <b>Repeated:</b> two matches of the same stage, by the same person at the same person, within 10 messages: a repeated mild wording counts as S3. <b>Sustained:</b> the third S3 match at the same person within 20 messages counts as S4. A message that matches two stages shows once, at the higher stage.</p></section>
+ <section class="esc-card" style="margin-top:12px"><h2 style="margin:0 0 6px">The matches in this chat</h2><p class="hm-sub">Names only, never the words. Every match is held for a person and is not an alert or proof about anyone.</p>${rows}</section>
+ <section class="esc-card" style="margin-top:12px"><h2 style="margin:0 0 6px">The exchanges that have toxic matches</h2><p class="hm-sub">Each box is one message, with its TEM stage. The Toxic stage chart (TEM) draws one exchange at a time.</p>${exs}</section>
+ <section class="esc-card" style="margin-top:12px"><h2 style="margin:0 0 6px">What this cannot tell you</h2><p class="hm-sub">TEM is built only from word rules and detectors that are not validated, so a miss is expected and a stage is something for a person to check. Finding nothing does not mean a chat is safe. Slurs and private details are not read at all yet, so S4 and HR fire rarely today.</p></section>`;
+ const svg=document.getElementById('ttsvg'); svg.innerHTML=o;
+ const open=g=>{ const ex=exOf(g); if(ex>=0) whOpen(ex,g-SPEC[ex].start+1,true,'temtrac'); };
+ svg.querySelectorAll('.trmark').forEach(g=>g.onclick=()=>open(+g.dataset.g));
+ root.querySelectorAll('.trbtn[data-g]').forEach(b=>b.onclick=()=>open(+b.dataset.g));
+ root.querySelectorAll('.trbtn[data-tem]').forEach(b=>b.onclick=()=>{ EXI=+b.dataset.tem; show('tem'); });
+}
+window.drawTemTrac=drawTemTrac;
 </script>
 </body>
 </html>
