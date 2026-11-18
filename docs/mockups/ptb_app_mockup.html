@@ -1501,7 +1501,7 @@ svg text{font-family:inherit;fill:var(--ink)}
   <div class="top"><h1>Escalation (FEM)</h1><span class="badge">Level: Normal</span><span class="badge">Frame: Gaming</span><span class="badge">Culture card v2</span><span class="badge">Policy v3</span><span class="badge">1 override listed</span></div>
   <div class="chart">
     <div class="sflt" id="exsel" style="margin-bottom:6px"><span class="k">Exchange</span></div>
-    <div class="sflt" id="sflt"><span class="k">Show from</span></div>
+    <div class="sflt" id="sflt"><span class="k">Show from</span></div><div class="sflt" style="margin-top:4px"><label class="demlbl" style="display:inline-flex;gap:6px;align-items:center;font-size:12px;margin-left:12px;cursor:pointer"><input type="checkbox" class="demchk"> Show de-escalation (DEM) marks, faded</label></div>
     <p class="ctitle">Colour shows intensity: pale is tension, red is breakdown, green is calm, black HR is held for a person</p>
     <svg id="svg" viewBox="0 0 1000 540" width="100%" role="img" aria-label="Stage chart with the quiet track"></svg>
     <div class="leg2" id="leg"></div>
@@ -1517,7 +1517,7 @@ svg text{font-family:inherit;fill:var(--ink)}
   <div class="top"><h1>Toxic (TEM)</h1><span class="badge">Level: Normal</span><span class="badge">Frame: Gaming</span></div>
   <div class="chart">
     <div class="sflt" id="exsel2" style="margin-bottom:6px"><span class="k">Exchange</span></div>
-    <div class="sflt" id="sflt2"><span class="k">Show from</span></div>
+    <div class="sflt" id="sflt2"><span class="k">Show from</span></div><div class="sflt" style="margin-top:4px"><label class="demlbl" style="display:inline-flex;gap:6px;align-items:center;font-size:12px;margin-left:12px;cursor:pointer"><input type="checkbox" class="demchk"> Show de-escalation (DEM) marks, faded</label></div>
     <p class="ctitle">Colour shows intensity: pale is tension, red is breakdown, green is calm, black HR is held for a person</p>
     <svg id="svg2" viewBox="0 0 1000 540" width="100%" role="img" aria-label="Toxic stage chart with the quiet track"></svg>
     <div class="leg2" id="leg2"></div>
@@ -1672,6 +1672,38 @@ function markSvg(k,x,y,stem,st,tip){ const c=MK[k], w=k==='HR'?54:36; return `<g
 function toxSvg(x,y,st,faded,tip){ return `<g class="mk" data-st="${st}" ${faded?'opacity=".35"':''}><title>${tip}</title><polygon points="${x},${y-19} ${x+20},${y+14} ${x-20},${y+14}" fill="#EF9F27" stroke="#B9720F"/><circle cx="${x}" cy="${y+3}" r="6" fill="#3a2406"/><rect x="${x-3.5}" y="${y+7}" width="7" height="5" rx="1.5" fill="#3a2406"/><circle cx="${x-2.4}" cy="${y+2.4}" r="1.5" fill="#EF9F27"/><circle cx="${x+2.4}" cy="${y+2.4}" r="1.5" fill="#EF9F27"/></g>`; }
 function empSvg(x,y,st){ return `<g class="mk" data-st="${st}"><title>Empathy: an empathic message</title><polygon points="${x},${y-19} ${x+20},${y+14} ${x-20},${y+14}" fill="#9BC45A" stroke="#6A9A2B"/><text x="${x}" y="${y+11}" font-size="13" font-weight="500" text-anchor="middle" style="fill:#1F3A06">E</text></g>`; }
 function disSvg(x,y,st){ return `<g class="mk" data-st="${st}"><title>Disagreement: opposing views</title><g stroke="#185FA5" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M${x-15},${y-6}H${x+14}M${x+8},${y-12}L${x+15},${y-6}L${x+8},${y}"/><path d="M${x+15},${y+8}H${x-14}M${x-8},${y+2}L${x-15},${y+8}L${x-8},${y+14}"/></g></g>`; }
+
+/* DEM (de-escalation) layer, faded, as an option on the FEM and TEM charts. Hand-labelled for the 7 made-up exchanges (design: docs/DEM_DESIGN.md). Marks: rungs 1 to 5, accepted/rejected/unanswered, third person, fall, relapse, flag, D4. DEM changes no stage. */
+let DEMON=false;
+const DEMX=[
+ [['r5',7],['fall',7],['r3',8],['ok',9],['r3',9],['fall',9],['r5',10],['d4',12]],
+ [['hfall',7],['r3',8],['ok',9],['fall',9],['r3',10],['fall',10],['r4',11],['r5',12],['d4',12]],
+ [['hfall',6],['r5',7],['ok',8],['fall',8],['r3',9],['r5',10],['d4',12]],
+ [['r5',8],['fall',8],['r3',9],['r4',10],['third',10],['fall',10],['r3',11],['fall',11],['ok',12],['d4',12]],
+ [['r4',10],['third',10],['fall',10],['r2',11],['r3',11],['fall',11],['ok',12],['fall',12]],
+ [['hfall',9],['r4',11],['flag',11],['fall',11],['r4',12],['none',12]],
+ [['r3',8],['rel',9],['none',10],['r4',11],['third',11],['fall',11],['r3',12],['ok',12]]
+];
+const DEMNAME={r1:'Rung 1 Listening',r2:'Rung 2 Empathy',r3:'Rung 3 Repair (apology, owning it, thanks)',r4:'Rung 4 Influence (a pause or next step)',r5:'Rung 5 Behaviour change (the other side stops or agrees)',ok:'Accepted: the person it was aimed at answered with no sign',no:'Rejected: the answer hits back',none:'Unanswered: no answer in range',third:'Third person calms',fall:'Fall: the stage went down after an accepted behaviour',hfall:'Fell without a visible behaviour: only the FEM cool-down',rel:'Relapse: the harm came back after a repair',flag:'Solution before listening: rung 4 with no rung 1 to 3 first',d4:'D4 Resolved: calmed, accepted and held'};
+const DEMSVG={
+ rung:(k,x,y)=>`<rect x="${x-17}" y="${y-15}" width="34" height="30" rx="15" fill="#E3F3EC" stroke="#2E8A66" stroke-width="1.6"/><text x="${x}" y="${y+7}" font-size="19" font-weight="600" text-anchor="middle" fill="#0B4F3A">${k}</text>`,
+ ok:(x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="#DDF1E8" stroke="#2E8A66" stroke-width="2"/><path d="M${x-6},${y}L${x-2},${y+5}L${x+7},${y-5}" fill="none" stroke="#0B4F3A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`,
+ no:(x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="#FCEBEB" stroke="#A32D2D" stroke-width="2"/><path d="M${x-6},${y-6}L${x+6},${y+6}M${x+6},${y-6}L${x-6},${y+6}" stroke="#A32D2D" stroke-width="2.8" stroke-linecap="round"/>`,
+ none:(x,y)=>`<circle cx="${x}" cy="${y}" r="10" fill="#fff" stroke="#5f5e5a" stroke-opacity=".7" stroke-width="2.4"/>`,
+ fall:(x,y,h)=>`<rect x="${x-18}" y="${y-15}" width="36" height="30" rx="6" fill="${h?'#fff':'#BFE3CF'}" stroke="#2E8A66" stroke-width="${h?2:1.4}" ${h?'stroke-dasharray="4 3"':''}/><path d="M${x},${y-8}V${y+8}M${x-7},${y+1}L${x},${y+8}L${x+7},${y+1}" fill="none" stroke="#0B4F3A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+ rel:(x,y)=>`<rect x="${x-18}" y="${y-15}" width="36" height="30" rx="6" fill="#FCEBEB" stroke="#A32D2D" stroke-width="1.6"/><path d="M${x},${y+8}V${y-8}M${x-7},${y-1}L${x},${y-8}L${x+7},${y-1}" fill="none" stroke="#A32D2D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+ third:(x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.8"/><circle cx="${x}" cy="${y-3}" r="4" fill="#0C447C"/><path d="M${x-8},${y+9}a8,6 0 0 1 16,0z" fill="#0C447C"/>`,
+ flag:(x,y)=>`<path d="M${x-8},${y+14}V${y-14}H${x+14}L${x+8},${y-6}L${x+14},${y+2}H${x-8}" fill="#FAEEDA" stroke="#B9720F" stroke-width="2" stroke-linejoin="round"/>`,
+ d4:(x,y)=>`<rect x="${x-21}" y="${y-15}" width="42" height="30" rx="6" fill="#9BC45A" stroke="#6A9A2B"/><text x="${x}" y="${y+8}" font-size="20" font-weight="600" text-anchor="middle" fill="#1F3A06">D4</text>`
+};
+function demGlyph(k,x,y){ if(/^r[1-5]$/.test(k)) return DEMSVG.rung(k[1],x,y); if(k==='hfall') return DEMSVG.fall(x,y,true); return DEMSVG[k](x,y); }
+const DEM_BELOW=new Set(['ok','no','none','flag']);
+function demLayer(cfg){ const ei=SPEC.findIndex(x=>x.start===cfg.start); if(ei<0) return ''; let o='<g class="dem-layer" opacity=".4" aria-label="De-escalation (DEM) marks, faded">'; const st={};
+  DEMX[ei].forEach(([k,j])=>{ const below=DEM_BELOW.has(k), key=j+(below?'b':'a'), d=st[key]=(st[key]||0)+1; const s=cfg.pts[j-1]; const y=below?Math.min(428,Y(s)+68+(d-1)*30):Math.max(26,Y(s)-92-(d-1)*36);
+    o+=`<g class="dm"><title>Message ${cfg.start+j-1}: ${DEMNAME[k]} (DEM)</title>${demGlyph(k,X(j),y)}</g>`; });
+  return o+'</g>'; }
+function demLegend(){ const sv=(g,w=40)=>`<svg width="${w}" height="30" viewBox="-20 -16 40 32" aria-hidden="true" style="opacity:.55">${g}</svg>`; const it=(g,t)=>`<div>${g}<span>${t}</span></div>`;
+  return '<section class="lc" style="grid-column:1/-1;margin-top:4px"><div style="font-weight:600">De-escalation (DEM), shown faded</div></section><section class="lc">'+[1,2,3,4,5].map(n=>it(sv(DEMSVG.rung(n,0,0)),DEMNAME['r'+n])).join('')+it(sv(DEMSVG.third(0,0)),DEMNAME.third)+'</section><section class="lc">'+it(sv(DEMSVG.ok(0,0)),DEMNAME.ok)+it(sv(DEMSVG.no(0,0)),DEMNAME.no)+it(sv(DEMSVG.none(0,0)),DEMNAME.none)+it(sv(DEMSVG.fall(0,0)),DEMNAME.fall)+it(sv(DEMSVG.fall(0,0,1)),DEMNAME.hfall)+it(sv(DEMSVG.rel(0,0)),DEMNAME.rel)+it(sv(DEMSVG.flag(0,0)),DEMNAME.flag)+it(sv(DEMSVG.d4(0,0),48),DEMNAME.d4)+'</section>'; }
 let FROM=1;
 function stageChart(svgId,legId,cfg){
   let o=''; for(let s=0;s<=4;s++) o+=`<line x1="100" x2="930" y1="${Y(s)}" y2="${Y(s)}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="6 5"/><text x="28" y="${Y(s)+7}" font-size="20" style="fill:var(--ink)">${SL[s]}</text>`;
@@ -1685,7 +1717,7 @@ function stageChart(svgId,legId,cfg){
   if(cfg.quiet){ const q=cfg.quiet, qy=500; o+=`<text x="100" y="446" font-size="23" font-weight="500" style="fill:var(--ink)">${q.title}</text><line x1="${X(1)}" x2="${X(12)+25}" y1="${qy}" y2="${qy}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="6 5"/>`;
     for(let n=1;n<=12;n++){ if(n<=q.answered) o+=`<circle cx="${X(n)}" cy="${qy}" r="6.5" style="fill:var(--ink3)"/>`; else if(q.none.includes(n)) o+=`<circle cx="${X(n)}" cy="${qy}" r="10" style="fill:var(--card)" stroke="currentColor" stroke-opacity=".6" stroke-width="2.4"><title>Message ${(cfg.start||1)+n-1}: not answered</title></circle>`; }
     o+=markSvg('Q',X(q.q),qy-OFF,true,9); }
-  $(svgId).innerHTML=o;
+  $(svgId).innerHTML=o; if(DEMON&&(cfg.id==='fem'||cfg.id==='tem')) $(svgId).insertAdjacentHTML('beforeend',demLayer(cfg));
   const L=[['T','I','E','B','G','R'],['Q','HR','tox','emp','dis']]; let h='';
   const small=k=>{const c=MK[k],w=k==='HR'?44:34; return `<svg width="${w}" height="28" viewBox="0 0 ${w} 28" aria-hidden="true"><rect x="1" y="1" width="${w-2}" height="26" rx="6" fill="${c[0]}" stroke="${c[1]}"/><text x="${w/2}" y="20" font-size="18" font-weight="500" text-anchor="middle" style="fill:${c[2]}">${k}</text></svg>`;};
   const sm={tox:[`<svg width="34" height="30" viewBox="-17 -17 34 32" aria-hidden="true"><polygon points="0,-15 16,12 -16,12" fill="#EF9F27" stroke="#B9720F"/><circle cx="0" cy="3" r="5" fill="#3a2406"/><rect x="-3" y="6" width="6" height="4" rx="1" fill="#3a2406"/></svg>`,'Toxic: a message with a toxic match'],
@@ -1693,10 +1725,12 @@ function stageChart(svgId,legId,cfg){
     dis:[`<svg width="34" height="30" viewBox="-17 -15 34 30" aria-hidden="true"><g stroke="#185FA5" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-13,-5H11M6,-10L12,-5L6,0"/><path d="M13,7H-11M-6,2L-12,7L-6,12"/></g></svg>`,'Disagreement: opposing views']};
   const hasQ=!!cfg.quiet; const pick=(list)=>list.filter(k=>k!=='Q'||hasQ).filter(k=>cfg.id==='tem'?['HR','tox'].includes(k):true);
   L.forEach(col=>{ if(!pick(col).length) return; h+='<section class="lc">'; pick(col).forEach(k=>{ h+= `<div>${sm[k]?sm[k][0]:small(k)}<span>${sm[k]?sm[k][1]:MK[k][3]}</span></div>`; }); h+='</section>'; });
+  if(DEMON&&(cfg.id==='fem'||cfg.id==='tem')) h+=demLegend();
   $(legId).innerHTML=h; applyFrom();
 }
 function filt(id){ const el=$(id); el.innerHTML='<span class="k">Show from</span>'+SL.map((l,s)=>`<button data-s="${s}" class="${s===FROM?'on':''}"><i class="dot d-s${s}"></i>${l}</button>`).join(''); $$('button',el).forEach(b=>b.onclick=()=>{FROM=+b.dataset.s; $$('#sflt button,#sflt2 button').forEach(x=>x.classList.toggle('on',+x.dataset.s===FROM)); applyFrom();}); }
 function applyFrom(){ $$('#svg .mk, #svg2 .mk').forEach(g=>{ const st=+g.dataset.st; g.classList.toggle('fade', st<FROM && st!==9); }); }
+document.addEventListener('change',e=>{ if(e.target.classList&&e.target.classList.contains('demchk')) { DEMON=e.target.checked; document.querySelectorAll('.demchk').forEach(c=>c.checked=DEMON); drawFem(); drawTem(); }; });
 function drawFem(){ FEMCFG=femCfg(EXI); drawExSel(); stageChart('#svg','#leg',{...FEMCFG,id:'fem'}); $('#ppl').innerHTML=['A','B','C'].map(p=>`<button class="chip" data-p="${p}">Person ${p}</button>`).join(''); const who=SCRIPT[EXI].map(x=>x[0]); $$('#ppl .chip').forEach(b=>b.onclick=()=>{ const on=!b.classList.contains('on'); $$('#ppl .chip').forEach(x=>x.classList.remove('on')); b.classList.toggle('on',on); $$('#svg circle.mk').forEach((c,i)=>c.style.opacity=(on&&who[i]!==b.dataset.p)?.25:1); }); }
 function drawTem(){ drawExSel('exsel2','to-trac2','temtrac',drawTem); stageChart('#svg2','#leg2',{...temCfg(EXI),id:'tem'}); }
 filt('#sflt'); filt('#sflt2');
