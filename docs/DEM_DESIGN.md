@@ -108,3 +108,15 @@ One new mark is proposed: **D** (down arrow, green) at the message where the sta
 8. **Naming of behaviours** (empathy, apology, owning it, stepping back, third person, plan, thanks, disagree without harm): add, remove or rename? Is a "third person calming" a behaviour of a person or of a message? (Proposal: of the message only.)
 9. **Words:** can DEM add new word rules for apology, owning it, stepping back and plans (held, unvalidated), or should version 1 only reuse FEM's repair sign and Empathy?
 10. **Order:** DEM in the repo first, or the mockup tab first so the owner can see it before any rule is written?
+
+## 10. Prior work (web search, 2026-11-18; titles and figures as the search results gave them, check before citing)
+
+| Source | What it gives DEM |
+|---|---|
+| Zhang et al. 2018, "Conversations Gone Awry" (1,270 Wikipedia talk conversations) and Chang and Danescu-Niculescu-Mizil 2019, "Trouble on the Horizon" (4,188 conversations, 30,021 comments; ConvoKit corpus `conversations-gone-awry-corpus`; labels: personal attack per comment and per conversation) | Escalation side only, no fall-and-hold label. Usable to test whether politeness, apology and gratitude cues come before a calmer stretch. Already used in the repo as CGA-WIKI |
+| 2025 arXiv work on real-time feedback on whether a draft reply is escalatory or de-escalatory (uses the CGA ChangeMyView set); it notes the task lacks standard benchmarks | Confirms the gap: no accepted de-escalation benchmark |
+| FBI Crisis Negotiation Unit, Behavioral Change Stairway Model (active listening, empathy, rapport, influence, behavioural change; Vecchia, Van Hasselt and Romano, 2005) | A ready, ordered list of calming behaviours; supports naming steps and checking order. Validated on live negotiation, not text chats |
+| Benesch et al. 2016 counterspeech typology; CONAN (Chung et al. 2019, 4,078 expert pairs); Mathew et al. 2019; CrowdCounter 2024 (3,425 pairs, six types: empathy, humour, questioning, warning, shaming, contradiction) | Labelled replies to hate by strategy: a source for the "third person calms" behaviour and for testing empathy wording. Reported finding: empathy-based counterspeech raised deletion of hateful comments |
+| OFAI De-escalation Bot (flags constructive forum posts, Der Standard) | Detects constructive posts, not the fall in a conversation |
+
+Not found in the search: a public corpus labelled "the stage fell and stayed down". Gottman repair attempts, Glasl's stages and Safewards were named from memory and not checked here. Consequence for DEM: borrow behaviour names and order from the stairway and the counterspeech types, test cues on CGA-WIKI, and build a small hand-labelled calm/relapse set of made-up chats ourselves.
