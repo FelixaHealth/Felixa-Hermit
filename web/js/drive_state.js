@@ -1,12 +1,12 @@
-// Google Drive: the state the Workplace and Settings share (connected or not, what is saved for the organization). Memory only.
+// Google Drive: the state Settings uses (connected or not). Memory only. Chats and results are never saved to Drive (the Save button was removed on 2026-11-18).
 import { api } from './api.js';
 
-export const DRV = { status: null, list: null, orgName: '', busy: false, error: '', saved: new Set() };          // Google Drive: connected or not, what is saved there for this organization
+export const DRV = { status: null, orgName: '', busy: false, error: '' };          // Google Drive: connected or not
 let drvTimer = null;
 export function drvLoad(orgName, repaint, force = false) {
   if (!force && DRV.status && DRV.orgName === orgName) return;
-  DRV.orgName = orgName; DRV.list = null;
-  api.driveStatus().then((s) => { DRV.status = s; if (!s.connected) { repaint(); return null; } return api.driveList(orgName).then((l) => { DRV.list = l.files || []; repaint(); }); })
+  DRV.orgName = orgName;
+  api.driveStatus().then((s) => { DRV.status = s; repaint(); })
     .catch((e) => { DRV.status = DRV.status || { configured: false, connected: false }; DRV.error = (e && e.message) || ''; repaint(); });
 }
 export function drvConnect(orgName, repaint) {
@@ -19,5 +19,5 @@ export function drvConnect(orgName, repaint) {
 }
 export function drvDisconnect(repaint) {
   clearInterval(drvTimer);
-  return api.driveDisconnect().then(() => { DRV.status = { ...(DRV.status || {}), connected: false }; DRV.list = null; DRV.error = ''; repaint(); });
+  return api.driveDisconnect().then(() => { DRV.status = { ...(DRV.status || {}), connected: false }; DRV.error = ''; repaint(); });
 }

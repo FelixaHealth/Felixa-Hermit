@@ -35,13 +35,7 @@ try {
   await p.eval(`document.getElementById('btn-settings').click(); await new Promise((r) => setTimeout(r, 200)); document.getElementById('btn-drive').click(); await new Promise((r) => setTimeout(r, 400)); document.querySelector('dialog [data-drive=connect]').click(); await new Promise((r) => setTimeout(r, 3500)); return 1;`);
   ok(await p.eval(`return !!document.querySelector('dialog [data-drive=disconnect]') && /Connected/.test(document.querySelector('dialog').innerText);`), 'Settings > Google Drive connects it');
   await p.eval(`[...document.querySelectorAll('dialog button')].find((b) => b.textContent.trim() === 'Close').click(); await new Promise((r) => setTimeout(r, 700)); return 1;`);
-  ok(await p.eval(`return !!document.querySelector('[data-drive-save]');`), 'after connecting, the Workplace shows Save to Drive on an analysed chat');
-  await p.eval(`document.querySelector('.wk-folder').open = true; document.querySelector('[data-drive-save]').click(); await new Promise((r) => setTimeout(r, 800)); return 1;`);
-  ok(await p.eval(`return /Saved to Drive/.test(document.querySelector('[data-drive-save]').textContent);`), 'Save to Drive saves it');
-  await p.eval(`document.getElementById('btn-settings').click(); await new Promise((r) => setTimeout(r, 200)); document.getElementById('btn-drive').click(); await new Promise((r) => setTimeout(r, 600)); return 1;`);
-  ok(await p.eval(`return !!document.querySelector('dialog [data-drive-open]');`), 'the saved result is listed in Settings > Google Drive');
-  await p.eval(`document.querySelector('dialog [data-drive-open]').click(); await new Promise((r) => setTimeout(r, 900)); return 1;`);
-  ok((await p.eval(`return document.documentElement.dataset.step;`)) === 'results', 'a result saved in Drive opens from the Workplace');
+  ok(await p.eval(`return !document.querySelector('[data-drive-save]');`), 'after connecting, the Workplace has no Save to Drive button: chats and results are never saved to Drive');
   await p.eval(`location.hash = '#workplace'; await new Promise((r) => setTimeout(r, 700)); document.getElementById('btn-settings').click(); await new Promise((r) => setTimeout(r, 200)); document.getElementById('btn-drive').click(); await new Promise((r) => setTimeout(r, 500)); document.querySelector('dialog [data-drive=disconnect]').click(); await new Promise((r) => setTimeout(r, 400)); return 1;`);
   ok(await p.eval(`return !!document.querySelector('dialog [data-drive=connect]');`), 'Disconnect in Settings goes back to Connect Google Drive');
   await p.eval(`document.querySelector('[data-open-run]').click(); await new Promise((r) => setTimeout(r, 600)); return 1;`);

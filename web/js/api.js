@@ -64,9 +64,6 @@ export const api = {
   driveStatus: () => request('GET', '/api/drive/status'),                                                // Google Drive for the Workplace (local use only)
   driveConnect: () => request('POST', '/api/drive/connect'),
   driveDisconnect: () => request('DELETE', '/api/drive/connect'),
-  driveSave: (body) => request('POST', '/api/drive/save', { json: body }),
-  driveList: (org) => request('GET', `/api/drive/list?org=${encodeURIComponent(org)}`),
-  driveFile: (id) => request('GET', `/api/drive/file/${encodeURIComponent(id)}`),
   safetyLibrary: () => request('GET', '/api/safety/library'),        // the 55 alert definitions (reference data)
   jobFem: (id, readerModel = null, profile = null) => request('POST', `/api/jobs/${encodeURIComponent(id)}/fem`, { json: { ...(readerModel ? { reader_model: readerModel } : {}), ...(profile ? { profile } : {}) } }),          // FEM (experimental) beside the Core for a finished run: the same chat, nothing sent to a model, nothing kept
   jobFemStages: (id, apply) => request('POST', `/api/jobs/${encodeURIComponent(id)}/fem/stages`, { json: { apply: !!apply } }),          // step H: FEM's stages (or the Core's own answer) in the Core's shape, from the last FEM reading; nothing is read again

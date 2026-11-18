@@ -6,7 +6,6 @@ import { S } from './state.js';
 import { api } from './api.js';
 import { hasTrack } from './extras.js';
 import { engineLabel } from './review_core.js';
-import { DRV, drvLoad } from './drive_state.js';
 
 export const RECORDS = [];
 const COLORS = { pre: '#E3A02B', toxic: '#D4473F', high: '#14452F' };
@@ -134,11 +133,7 @@ function chatRow(rec, ctx, state, rerender, orgName) {
   const c = countsOf(viewOf(rec)), cur = rec.result === S.result;
   const open = h('button', { class: 'btn btn-sm', type: 'button', 'data-open-run': rec.id, on: { click: () => { if (!cur) { S.result = rec.result; S.jobId = rec.jobId === S.jobId ? rec.jobId : null; S.view = null; } ctx.go('results'); } } }, icon('eye'), 'Open results');
   return h('li', { class: `wk-run${cur ? ' on' : ''}`, 'data-run': rec.id }, h('span', { class: 'wp-ico', 'aria-hidden': 'true' }, icon('file')), main,
-    h('span', { class: 'wk-counts' }, chip('pre', `${c.pre} Pre-toxic`), chip('toxic', `${num(c.toxic)} Toxic`), chip('high', `${num(c.high)} High Risk`)), h('span', { class: 'wk-acts' }, open, DRV.status && DRV.status.connected ? saveBtn(rec, orgName, rerender) : null, del));
-}
-function saveBtn(rec, orgName, rerender) {
-  const was = DRV.saved.has(rec.id);
-  return h('button', { class: 'btn btn-sm', type: 'button', 'data-drive-save': rec.id, disabled: was, on: { click: () => { DRV.error = ''; api.driveSave({ org: orgName, name: nameOf(rec), result: rec.result, job_id: rec.jobId || null }).then(() => { DRV.saved.add(rec.id); drvLoad(orgName, rerender, true); }).catch((e) => { DRV.error = (e && e.message) || 'It could not be saved to Drive.'; rerender(); }); } } }, icon('cloud'), was ? 'Saved to Drive' : 'Save to Drive');
+    h('span', { class: 'wk-counts' }, chip('pre', `${c.pre} Pre-toxic`), chip('toxic', `${num(c.toxic)} Toxic`), chip('high', `${num(c.high)} High Risk`)), h('span', { class: 'wk-acts' }, open, del));
 }
 
 function demoRow(key, title, ctx, orgId) {
@@ -152,7 +147,6 @@ export function workplaceDash(ctx, orgId, orgName = 'Organization', demoOrg = fa
   if (S.result && !S.running) noteRecord(orgId);                       // a result that arrived by another way is listed too
   const host = h('div', { class: 'wk' });
   const draw = () => {
-    drvLoad(orgName, draw);                                    // the Save to Drive buttons need to know if Drive is connected; connecting happens in Settings
     const mine = RECORDS.filter((r) => (r.org || '') === (orgId || '')), real = done(mine), example = !hasRealRuns() && DEMO.rec;          // no real analysis yet: one example stands in
     if (!hasRealRuns() && !DEMO.rec && !DEMO.asked) { DEMO.asked = true; loadDemoResult().then((R) => { DEMO.rec = { id: 'demo', file: 'Demo chat', name: '', at: new Date(), org: orgId || '', result: R, demo: true }; draw(); }).catch(() => {}); }
     const ok = example ? [DEMO.rec] : real;

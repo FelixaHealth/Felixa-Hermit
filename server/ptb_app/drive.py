@@ -1,7 +1,7 @@
-"""Google Drive for the Workplace: the person signs in to their own Google account once (OAuth for a desktop app, on this computer), and PTB saves a chat and its full result into a
-"Felixa PTB" folder, one subfolder for each organization. Only the scope drive.file is asked for: PTB can see only the files it made itself. The client keys sit in a private file on this
+"""Google Drive: the person signs in to their own Google account once (OAuth for a desktop app, on this computer). Only the scope drive.file is asked for: PTB can see only the files it made itself. The client keys sit in a private file on this
 computer (google_client.json), the sign-in (a refresh token) in another (google_token.json), both readable by this user only. Nothing here is reachable from outside this computer (access.is_remote).
-The chat text and quotes DO go to Google Drive when the person presses Save: that is what Save is for. Nothing is saved without that press. Errors never carry a word of a chat."""
+Chats and results are NEVER saved to Drive: the Save routes (save, list and read of a saved result) were removed on 2026-11-18 (privacy and offence plan, step 6). What stays is the sign-in (status, connect, callback, disconnect) and the helpers
+`folder` and `_upload` that the offence store (offence_store.py) uses to keep encrypted offence records, which hold no chat text. Errors never carry a word of a chat."""
 from __future__ import annotations
 import base64, hashlib, json, logging, os, secrets, threading, time
 from pathlib import Path
@@ -10,7 +10,6 @@ from urllib.parse import urlencode
 import httpx
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, JSONResponse
-from pydantic import BaseModel, ConfigDict, Field
 
 from . import access
 
@@ -100,26 +99,6 @@ def _upload(name: str, parent: str, mime: str, data: bytes) -> dict:
     return _api("POST", f"{UPLOAD}/files", params={"uploadType": "multipart", "fields": "id,name"}, content=body, headers={"Content-Type": f"multipart/related; boundary={b}"})
 
 
-def transcript(messages: list[dict]) -> str:
-    out = []
-    for m in messages or []:
-        who = next((str(m[k]) for k in ("speaker", "sender", "author", "name") if m.get(k)), "?")
-        when = next((str(m[k]) for k in ("ts", "time", "date", "when") if m.get(k)), "")
-        out.append(f"{when} | {who}: {m.get('text') or m.get('body') or ''}".strip(" |"))
-    return "\n".join(out)
-
-
-def _safe(s: str, n: int = 80) -> str: return " ".join(str(s or "").replace("/", "-").split())[:n] or "chat"
-
-
-class SaveIn(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    org: str = Field("Organization", max_length=80)
-    name: str = Field(..., min_length=1, max_length=80)
-    result: dict
-    job_id: str | None = Field(None, max_length=40)
-
-
 def _guard(request: Request):
     if access.is_remote(request.scope): return JSONResponse({"code": "local_only", "message": "Google Drive can only be used on this computer."}, status_code=403)
     return None
@@ -128,7 +107,7 @@ def _guard(request: Request):
 def _fail(e: DriveError): return JSONResponse({"code": e.code, "message": e.message}, status_code=e.status)
 
 
-def make_router(store) -> APIRouter:
+def make_router(store=None) -> APIRouter:          # `store` is kept so that main.py does not change; nothing here reads a chat
     r = APIRouter(prefix="/api/drive")
 
     @r.get("/status")
@@ -174,37 +153,4 @@ def make_router(store) -> APIRouter:
         token_path().unlink(missing_ok=True); _cache["access"], _cache["exp"] = "", 0.0; _folders.clear()
         return {"ok": True}
 
-    @r.post("/save")
-    def save(request: Request, body: SaveIn):
-        if (g := _guard(request)): return g
-        try:
-            root = folder(ROOT_NAME); org = folder(_safe(body.org), root); name = _safe(body.name)
-            msgs = []
-            if body.job_id:
-                up = store.job_upload(body.job_id); msgs = (up or {}).get("messages") or []
-            saved = []
-            if msgs: saved.append(_upload(f"{name}.txt", org, "text/plain; charset=UTF-8", transcript(msgs).encode()))
-            saved.append(_upload(f"{name}.ptb.json", org, "application/json", json.dumps(body.result).encode()))
-            return {"ok": True, "files": [f["name"] for f in saved]}
-        except DriveError as e: return _fail(e)
-
-    @r.get("/list")
-    def listing(request: Request, org: str = "Organization"):
-        if (g := _guard(request)): return g
-        try:
-            root = folder(ROOT_NAME); fid = folder(_safe(org), root)
-            q = f"'{fid}' in parents and trashed=false and name contains '.ptb.json'"
-            got = _api("GET", f"{API}/files", params={"q": q, "fields": "files(id,name,modifiedTime)", "orderBy": "modifiedTime desc", "pageSize": 50}).get("files") or []
-            return {"files": [{"id": f["id"], "name": f["name"][:-9], "at": f.get("modifiedTime")} for f in got]}
-        except DriveError as e: return _fail(e)
-
-    @r.get("/file/{file_id}")
-    def read(request: Request, file_id: str):
-        if (g := _guard(request)): return g
-        if not file_id.replace("-", "").replace("_", "").isalnum(): return JSONResponse({"code": "bad_id", "message": "That file is not valid."}, status_code=422)
-        try:
-            resp = _http("GET", f"{API}/files/{file_id}", params={"alt": "media"}, headers={"Authorization": f"Bearer {_access()}"})
-            if resp.status_code >= 400: return JSONResponse({"code": "drive_error", "message": "Google Drive did not give that file."}, status_code=502)
-            return {"result": resp.json()}
-        except DriveError as e: return _fail(e)
     return r

@@ -88,15 +88,12 @@ const readingState = (id) => {
 };
 
 const aiRead = { started: 0, model: '', stopped: false, passes: ['coercion', 'hate'] };                 // the pretend AI reading of High Risk: it "reads" for about two seconds
-const drv = { connected: false, saved: [] };                 // the pretend Google Drive: connecting takes a moment, a save is remembered in memory
+const drv = { connected: false };                 // the pretend Google Drive: connecting takes a moment
 export async function mockRequest(method, path, { json, form, signal }) {
   if (method === 'POST' && /\/predict\/reasons$/.test(path)) return { reasons: [{ card: 'escalation', text: 'The replies get shorter and sharper.', messages: [12, 14] }, { card: 'healthy', text: 'Few messages answer the other person.', messages: [20] }] };
   if (path === '/api/drive/status') return { configured: true, connected: drv.connected, scope: 'drive.file' };
   if (method === 'POST' && path === '/api/drive/connect') { setTimeout(() => { drv.connected = true; }, 600); return { url: 'about:blank' }; }
   if (method === 'DELETE' && path === '/api/drive/connect') { drv.connected = false; return { ok: true }; }
-  if (method === 'POST' && path === '/api/drive/save') { drv.saved.push({ id: `D${drv.saved.length + 1}`, name: json.name, at: '2026-11-11T10:00:00Z', result: json.result }); return { ok: true, files: [`${json.name}.ptb.json`] }; }
-  if (method === 'GET' && path.startsWith('/api/drive/list')) return { files: drv.saved.map((x) => ({ id: x.id, name: x.name, at: x.at })) };
-  if (method === 'GET' && path.startsWith('/api/drive/file/')) { const f = drv.saved.find((x) => path.endsWith(`/${x.id}`)); return { result: f ? f.result : {} }; }
   if (method === 'GET' && path === '/api/safety/ai') return { models: [{ id: 'qwen2.5:7b', label: 'qwen2.5:7b', seconds_per_message: 0.4, advice: 'Fast, but noisier' }, { id: 'qwen2.5:14b', label: 'qwen2.5:14b', seconds_per_message: 0.7, advice: 'Recommended' }, { id: 'qwen2.5:32b', label: 'qwen2.5:32b', seconds_per_message: 2.3, advice: 'More careful, slower' }], default: 'qwen2.5:14b' };
   if (/^\/api\/jobs\/[^/]+\/safety\/read$/.test(path)) {
     if (method === 'POST') { aiRead.started = Date.now(); aiRead.model = json.model; aiRead.stopped = false; aiRead.passes = json.passes || ['coercion', 'hate']; return { state: 'running', model: json.model, passes: aiRead.passes, estimate_seconds: 31 }; }

@@ -1,4 +1,4 @@
-"""Google Drive: sign-in (PKCE, scope drive.file only), save into Felixa PTB/<organization>, list, read, disconnect; local only; no key or token ever sent to the page."""
+"""Google Drive: sign-in (PKCE, scope drive.file only), status and disconnect; local only; no key or token ever sent to the page. Chats and results are never saved to Drive: the save, list and read routes are gone (2026-11-18)."""
 import json
 from urllib.parse import parse_qs, urlsplit
 
@@ -46,19 +46,15 @@ def connect(client):
     return client.get("/api/drive/callback", params={"code": "c", "state": q["state"][0]})
 
 
-def test_status_connect_save_list_read_and_disconnect(client, g, tmp_path):
+def test_status_connect_and_disconnect_and_the_save_routes_are_gone(client, g, tmp_path):
     client = TestClient(client.app, client=("127.0.0.1", 50000))
     assert client.get("/api/drive/status").json() == {"configured": True, "connected": False, "scope": drive.SCOPE}
-    assert client.post("/api/drive/save", json={"org": "Acme", "name": "Chat", "result": {}}).status_code == 401
     assert "connected" in connect(client).text
     assert client.get("/api/drive/status").json()["connected"] is True
     p = tmp_path / "google_token.json"; assert p.exists() and oct(p.stat().st_mode)[-3:] == "600"
-    r = client.post("/api/drive/save", json={"org": "Acme", "name": "Raid night", "result": {"flags": [1]}}); assert r.status_code == 200 and r.json()["files"] == ["Raid night.ptb.json"]
-    names = [n for n, _, _ in g.files.values()]; assert "Felixa PTB" in names and "Acme" in names and "Raid night.ptb.json" in names
-    assert [f["name"] for f in client.get("/api/drive/list", params={"org": "Acme"}).json()["files"]] == ["Raid night"]
-    fid = [i for i, (n, _, _) in g.files.items() if n.endswith(".ptb.json")][0]
-    assert client.get(f"/api/drive/file/{fid}").json() == {"result": {"flags": []}}
-    assert client.get("/api/drive/file/..%2Fx").status_code in (404, 422)
+    for method, path in (("post", "/api/drive/save"), ("get", "/api/drive/list"), ("get", "/api/drive/file/abc123")):          # a chat or a result can no longer be saved, listed or read
+        assert getattr(client, method)(path, **({"json": {"org": "Acme", "name": "Chat", "result": {"flags": [1]}}} if method == "post" else {})).status_code in (404, 405), path
+    assert not any("upload/drive" in c[1] for c in g.calls), "nothing was uploaded to Drive"
     assert client.delete("/api/drive/connect").json() == {"ok": True} and not p.exists()
     assert client.get("/api/drive/status").json()["connected"] is False
 
