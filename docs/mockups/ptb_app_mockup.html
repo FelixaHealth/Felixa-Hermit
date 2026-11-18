@@ -123,9 +123,12 @@ svg text{font-family:inherit;fill:var(--ink)}
   <button class="nv on" data-s="overview"><i class="dot"></i>Overview</button>
   <button class="nv" data-s="events"><i class="dot"></i>Events</button>
   <button class="nv" data-s="reports"><i class="dot"></i>Reports</button>
+  <button class="nv" data-s="folders"><i class="dot"></i>Folders</button>
   <button class="nv" data-s="policies"><i class="dot"></i>Policies</button>
   <button class="nv" data-s="people"><i class="dot"></i>People</button>
+  <button class="nv" data-s="usage"><i class="dot"></i>Usage</button>
   <div class="grp">Analysis</div>
+  <button class="nv" data-s="patterns"><i class="dot d-s1"></i>Pre-toxic Patterns</button>
   <button class="nv" data-s="fem"><i class="dot d-s2"></i>Escalation (FEM)</button>
   <button class="nv" data-s="tem"><i class="dot d-s3"></i>Toxic (TEM)</button>
   <button class="nv" data-s="hr"><i class="dot d-hr"></i>High Risk</button>
@@ -201,6 +204,56 @@ svg text{font-family:inherit;fill:var(--ink)}
 </section>
 
 <!-- FEM -->
+<!-- FOLDERS -->
+<section id="folders" class="hide">
+  <div class="top"><h1>Folders</h1><span class="badge">Names and counts only</span></div>
+  <p class="muted" style="margin:0 0 10px">Folders group events and their report graphs, for example by game, team or month. A folder holds no chat text, quotes or names. Deleting a folder removes only the grouping and the graphs in it.</p>
+  <div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn pri">New folder</button><button class="btn">Move selected to&hellip;</button></div>
+  <div class="cards" id="fo-cards" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div>
+  <div class="card hide" id="fo-one" style="margin-top:12px"><button class="btn" id="fo-back" style="margin-bottom:8px">&larr; Folders</button><h2 id="fo-t" style="margin:0 0 6px"></h2><table id="fo-tab" style="width:100%;border-collapse:collapse;font-size:13px"></table><div class="note" style="margin-top:8px">Each event keeps the level and policy version it was run with, and its graphs and counts. No content is stored.</div></div>
+</section>
+
+<!-- USAGE -->
+<section id="usage" class="hide">
+  <div class="top"><h1>Usage</h1><span class="badge">Admin only</span><span class="badge">Draft, awaiting approval</span><span class="badge">Numbers only, no chat content</span></div>
+  <div class="card">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+      <select id="us-model" class="btn" aria-label="AI model"><option>All AI models</option></select>
+      <select id="us-range" class="btn" aria-label="Timeframe"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select>
+      <span class="seg" id="us-grp"><button class="btn pri" data-v="engine">By engine</button><button class="btn" data-v="event">By event</button></span>
+      <span class="seg" id="us-met"><button class="btn pri" data-v="cost">Cost</button><button class="btn" data-v="tokens">Tokens</button></span>
+    </div>
+    <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:8px"><div><div class="k">Analyses</div><b id="us-n"></b></div><div><div class="k">Tokens in / out</div><b id="us-t"></b></div><div><div class="k">Total cost</div><b id="us-c"></b></div></div>
+    <svg id="us-svg" viewBox="0 0 760 240" width="100%" role="img" aria-label="Usage by day"></svg>
+    <div class="leg2" id="us-leg" style="display:flex;gap:14px;flex-wrap:wrap"></div>
+  </div>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card"><h2>Engines and prices</h2><table id="us-eng" style="width:100%;border-collapse:collapse;font-size:13px"></table><div class="note" style="margin-top:8px">Price per 1M tokens, set by the admin. Local engines are free. A past analysis keeps the price it ran with, so changing a price never changes old totals.</div></div>
+    <div class="card"><h2>Analyses</h2><table id="us-tab" style="width:100%;border-collapse:collapse;font-size:13px"></table><div style="margin-top:8px"><button class="btn">Export</button></div></div>
+  </div>
+</section>
+
+<!-- PRE-TOXIC PATTERNS -->
+<section id="patterns" class="hide">
+  <div class="top"><h1>Pre-toxic Patterns</h1><span class="badge">Not proven</span><span class="badge">Describes messages, never people</span></div>
+  <div id="pp-list">
+    <p class="muted" style="margin:0 0 10px">One box for each question that was asked about the chat. Pick a box to open its details. Nothing from the chat is kept: people show as A, B, C and messages as numbers.</p>
+    <div class="cards" id="pp-cards" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div>
+  </div>
+  <div id="pp-one" class="hide">
+    <button class="btn" id="pp-back" style="margin-bottom:10px">&larr; Pre-toxic Patterns</button>
+    <div class="card"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h2 id="pp-t" style="margin:0"></h2><span class="pill" id="pp-c"></span><span class="pill">Found by word rules and the AI</span></div>
+      <p class="muted" id="pp-d" style="margin:6px 0 8px"></p>
+      <svg id="pp-svg" viewBox="0 0 760 330" width="100%" role="img" aria-label="Who says what, in order"></svg>
+      <div class="note" style="margin-top:8px">A diagram of the order of messages. It shows steps by number and type, not words. A pattern is a sign to look at, not a finding about a person.</div></div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="card"><h2>What to look at</h2><ul id="pp-q" style="margin:4px 0 0 16px;padding:0"></ul></div>
+      <div class="card"><h2>Other explanations</h2><ul id="pp-o" style="margin:4px 0 0 16px;padding:0"></ul></div>
+    </div>
+    <div class="card" style="margin-top:12px"><h2>Flags for this question (<span id="pp-n"></span>)</h2><div class="muted">The flags that helped answer this question, shown as message numbers and marks. On the stage chart they sit as the yellow pre-toxic marks.</div></div>
+  </div>
+</section>
+
 <section id="fem" class="hide">
   <div class="top"><h1>Escalation (FEM)</h1><span class="badge">Level: Normal</span><span class="badge">Frame: Gaming</span><span class="badge">Culture card v2</span><span class="badge">Policy v3</span><span class="badge">1 override listed</span></div>
   <div class="chart">
@@ -331,6 +384,54 @@ function drawReports(){
 /* confirm */
 $('#conf').onclick=function(){ this.textContent='Confirmed'; this.disabled=true; $('#confnote').textContent='Offence record made: Parent ID P-4F2A7KQ3N2XD, policy HR-SAFETY, stage none (High Risk), confirmed. Expires in 180 days. No chat text was stored.'; };
 show('overview');
+
+/* Pre-toxic Patterns */
+const PP=[
+ {t:'Does someone go quiet after being pushed?',c:'Likely',n:3,d:'A person is asked again and again, then stops answering. The gap grows with each push.',lanes:['A','B'],steps:[[0,'asks','1'],[1,'answers short','2'],[0,'asks again','3'],[1,'late, one word','4'],[0,'asks a third time','5'],[1,'no answer','6']],loop:[0,3],q:['Is the quiet a choice, or is the person away?','Did the pushing start before the quiet?'],o:['The person was busy or offline','A slow channel, not a cold shoulder']},
+ {t:'Do messages switch warm and cold?',c:'Possible',n:2,d:'Warm wording is followed by cold wording from the same person, more than once.',lanes:['A','B'],steps:[[0,'warm','1'],[1,'warm reply','2'],[0,'cold','3'],[1,'confused reply','4'],[0,'warm again','5'],[0,'cold again','6']],loop:[2,5],q:['Does the change follow something said?','Does it repeat over days?'],o:['A bad day, not a pattern']},
+ {t:'Is one person doing all the starting?',c:'Clear',n:5,d:'One person opens nearly every exchange. The other only answers.',lanes:['A','B'],steps:[[0,'opens','1'],[1,'answers','2'],[0,'opens','3'],[1,'answers','4'],[0,'opens','5'],[1,'answers','6']],loop:[0,5],q:['Does the other person ever start?','Is it a role, such as a leader and a member?'],o:['One person leads the group by role']},
+ {t:'Is someone doubting what was said?',c:'Likely',n:2,d:'A statement is met with "that did not happen" or "you are imagining it".',lanes:['A','B'],steps:[[0,'states a fact','1'],[1,'denies it','2'],[0,'repeats it','3'],[1,'doubts the person','4']],loop:null,q:['Is the fact checkable?','Is the doubt aimed at the person?'],o:['A real difference in memory']},
+ {t:'Is a pile-on forming?',c:'Possible',n:1,d:'Several people answer one person in a row, each adding to the last.',lanes:['A','B','C'],steps:[[1,'says something','1'],[0,'objects','2'],[2,'agrees with A','3'],[0,'adds more','4'],[2,'adds more','5']],loop:null,q:['Is the target answering back?','Is it play, with everyone in on it?'],o:['A group joke the target joins in']}
+];
+function ppDraw(x){ const W=760,L=x.lanes.length,lw=W/L,top=34,gap=44; let o=''; x.lanes.forEach((nm,i)=>{ o+=`<rect x="${i*lw+8}" y="4" width="${lw-16}" height="24" rx="12" fill="var(--s1)" stroke="var(--line2)"/><text x="${i*lw+lw/2}" y="21" text-anchor="middle" font-size="13" fill="var(--ink)">Speaker ${nm}</text><line x1="${i*lw+lw/2}" y1="${top}" x2="${i*lw+lw/2}" y2="${top+gap*x.steps.length}" stroke="var(--line2)" stroke-dasharray="4 4"/>`; });
+ if(x.loop){ const a=top+gap*x.loop[0]+4,b=top+gap*(x.loop[1]+1)-4; o+=`<rect x="6" y="${a}" width="${W-12}" height="${b-a}" rx="10" fill="none" stroke="#BA7517" stroke-dasharray="6 4"/><text x="${W-14}" y="${a+14}" text-anchor="end" font-size="11" fill="#854F0B">repeats</text>`; }
+ x.steps.forEach((st,i)=>{ const cx=st[0]*lw+lw/2, y=top+gap*i+22, w=Math.min(lw-30,190); if(i){ const pv=x.steps[i-1], px=pv[0]*lw+lw/2; if(px!==cx) o+=`<path d="M${px} ${y-gap+10} L${cx} ${y-12}" stroke="var(--ink3)" fill="none" marker-end="url(#ah)"/>`; }
+  o+=`<rect x="${cx-w/2}" y="${y-13}" width="${w}" height="26" rx="8" fill="#FAEEDA" stroke="#BA7517"/><text x="${cx}" y="${y+4}" text-anchor="middle" font-size="12" fill="#412402">${st[2]}  ${st[1]}</text>`; });
+ return `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink3)"/></marker></defs>`+o; }
+function ppOpen(i){ const x=PP[i]; $('#pp-list').classList.add('hide'); $('#pp-one').classList.remove('hide'); $('#pp-t').textContent=x.t; $('#pp-c').textContent=x.c; $('#pp-d').textContent=x.d; $('#pp-n').textContent=x.n; $('#pp-q').innerHTML=x.q.map(t=>`<li>${t}</li>`).join(''); $('#pp-o').innerHTML=x.o.map(t=>`<li>${t}</li>`).join(''); const sv=$('#pp-svg'); sv.setAttribute('viewBox',`0 0 760 ${48+44*x.steps.length}`); sv.innerHTML=ppDraw(x); }
+$('#pp-cards').innerHTML=PP.map((x,i)=>`<button class="card" data-i="${i}" style="text-align:left;cursor:pointer"><b>${x.t}</b><div class="muted" style="margin:6px 0">${x.n} flag${x.n>1?'s':''}</div><span class="pill">${x.c}</span></button>`).join('');
+$$('#pp-cards .card').forEach(b=>b.onclick=()=>ppOpen(+b.dataset.i));
+$('#pp-back').onclick=()=>{ $('#pp-one').classList.add('hide'); $('#pp-list').classList.remove('hide'); };
+
+/* Folders */
+const FO=[['Friday raids',6,'Gaming, Normal'],['Guild leadership chats',4,'Gaming, Strict'],['Tournament weekend',9,'Esports, Normal'],['Archive 2026',12,'Mixed']];
+const FOROWS={0:[['Raid night 14','2026-11-14','S3','2 HR 0'],['Raid night 07','2026-11-07','S2','0']],1:[['Officers channel','2026-11-12','S1','0']],2:[['Finals, day 1','2026-11-09','S4','1 HR'],['Finals, day 2','2026-11-10','S2','0']],3:[['October summary','2026-10-31','S2','0']]};
+$('#fo-cards').innerHTML=FO.map((f,i)=>`<button class="card" data-i="${i}" style="text-align:left;cursor:pointer"><b>&#128193; ${f[0]}</b><div class="muted" style="margin:6px 0">${f[1]} events</div><span class="pill">${f[2]}</span></button>`).join('');
+$$('#fo-cards .card').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; $('#fo-one').classList.remove('hide'); $('#fo-t').textContent=FO[i][0]; $('#fo-tab').innerHTML='<tr class="k"><td>Event</td><td>Date</td><td>Highest stage</td><td>High Risk</td></tr>'+(FOROWS[i]||[]).map(r=>`<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join(''); });
+$('#fo-back').onclick=()=>$('#fo-one').classList.add('hide');
+/* Usage */
+const ENG=[['Claude (API)','#7F77DD',3,15],['Anthropic API, small','#1D9E75',0.8,4],['Ollama (local)','#888780',0,0],['Word rules','#BA7517',0,0]];
+const EVN=['Raid night','Finals','Officers','Weekly check','Other'];
+const EVC=['#D4537E','#378ADD','#639922','#EF9F27','#888780'];
+const US_SEED=(()=>{ let x=7; const r=()=> (x=(x*9301+49297)%233280)/233280; const d=[]; for(let i=0;i<90;i++){ const row=[]; for(let e=0;e<4;e++){ const runs=Math.floor(r()*(e===3?3:e===2?2:3)); const tin=runs*(8000+r()*6000)|0, tout=runs*(900+r()*900)|0; row.push({runs,tin,tout,ev:Math.floor(r()*5)}); } d.push(row);} return d; })();
+let usG='engine', usM='cost', usHide=new Set();
+$('#us-model').innerHTML='<option>All AI models</option>'+ENG.map(e=>`<option>${e[0]}</option>`).join('');
+function usCost(e,c){ return (c.tin*ENG[e][2]+c.tout*ENG[e][3])/1e6; }
+function usDraw(){ const n=+$('#us-range').value, mi=$('#us-model').selectedIndex-1, days=US_SEED.slice(90-n); const keys=usG==='engine'?ENG.map(e=>[e[0],e[1]]):EVN.map((v,i)=>[v,EVC[i]]);
+ let runs=0,tin=0,tout=0,cost=0; const cols=days.map(day=>{ const v=keys.map(()=>0); day.forEach((c,e)=>{ if(mi>=0&&e!==mi) return; runs+=c.runs;tin+=c.tin;tout+=c.tout;cost+=usCost(e,c); const k=usG==='engine'?e:c.ev; v[k]+= usM==='cost'?usCost(e,c):(c.tin+c.tout); }); return v; });
+ const tops=cols.map((v,i)=>v.reduce((a,b,k)=>a+(usHide.has(k)?0:b),0)), max=Math.max(...tops,usM==='cost'?0.01:1000);
+ const W=760,H=240,pl=44,pb=22,bw=(W-pl)/n; let o=`<line x1="${pl}" y1="${H-pb}" x2="${W}" y2="${H-pb}" stroke="var(--line2)"/>`;
+ [0,.5,1].forEach(f=>{ const y=H-pb-f*(H-pb-10); o+=`<line x1="${pl}" y1="${y}" x2="${W}" y2="${y}" stroke="var(--line)"/><text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="10" fill="var(--ink3)">${usM==='cost'?'$'+(max*f).toFixed(2):Math.round(max*f/1000)+'k'}</text>`; });
+ cols.forEach((v,i)=>{ let y=H-pb; v.forEach((val,k)=>{ if(usHide.has(k)||!val) return; const h=val/max*(H-pb-10); y-=h; o+=`<rect x="${pl+i*bw+1}" y="${y}" width="${Math.max(bw-2,1)}" height="${h}" fill="${keys[k][1]}"><title>${keys[k][0]}: ${usM==='cost'?'$'+val.toFixed(3):val+' tokens'}</title></rect>`; }); });
+ $('#us-svg').innerHTML=o; $('#us-n').textContent=runs; $('#us-t').textContent=(tin/1000).toFixed(0)+'k / '+(tout/1000).toFixed(0)+'k'; $('#us-c').textContent='$'+cost.toFixed(2);
+ $('#us-leg').innerHTML=keys.map((k,i)=>`<button class="btn" data-k="${i}" style="display:flex;gap:6px;align-items:center;${usHide.has(i)?'opacity:.4':''}"><i style="width:10px;height:10px;border-radius:2px;background:${k[1]}"></i>${k[0]}</button>`).join(''); $$('#us-leg button').forEach(b=>b.onclick=()=>{ const k=+b.dataset.k; usHide.has(k)?usHide.delete(k):usHide.add(k); usDraw(); });
+ $('#us-eng').innerHTML='<tr class="k"><td>Engine</td><td>In / 1M</td><td>Out / 1M</td><td>Typical analysis</td></tr>'+ENG.map(e=>`<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${e[0]}</td><td>${e[2]?'$'+e[2].toFixed(2):'free'}</td><td>${e[3]?'$'+e[3].toFixed(2):'free'}</td><td>${e[2]?'$'+((11000*e[2]+1300*e[3])/1e6).toFixed(3):'$0.000'}</td></tr>`).join('');
+ const rows=[]; days.slice(-6).reverse().forEach((day,di)=>day.forEach((c,e)=>{ if(c.runs&&(mi<0||e===mi)) rows.push(`<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${new Date(2026,10,17-di).toISOString().slice(5,10)}</td><td>${EVN[c.ev]}</td><td>${ENG[e][0]}</td><td>${c.tin}/${c.tout}</td><td>$${usCost(e,c).toFixed(3)}</td></tr>`); }));
+ $('#us-tab').innerHTML='<tr class="k"><td>Date</td><td>Event</td><td>Engine</td><td>Tokens in/out</td><td>Cost</td></tr>'+rows.slice(0,8).join(''); }
+$('#us-model').onchange=$('#us-range').onchange=usDraw;
+$$('#us-grp button').forEach(b=>b.onclick=()=>{ usG=b.dataset.v; usHide.clear(); $$('#us-grp button').forEach(x=>x.classList.toggle('pri',x===b)); usDraw(); });
+$$('#us-met button').forEach(b=>b.onclick=()=>{ usM=b.dataset.v; $$('#us-met button').forEach(x=>x.classList.toggle('pri',x===b)); usDraw(); });
+usDraw();
 </script>
 </body>
 </html>
