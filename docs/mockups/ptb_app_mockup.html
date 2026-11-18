@@ -402,6 +402,345 @@ svg text{font-family:inherit;fill:var(--ink)}
 #patterns .pt-review{display:flex;gap:12px;align-items:center;padding:12px 24px;border-top:1px solid var(--line);background:var(--surface-2)}
 #patterns summary{cursor:pointer}
 
+
+/* ---- results overview: styles of the previous PTB app, scoped to #resbox ---- */
+#resbox{--font-display:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;--brand-grad:linear-gradient(115deg,#ecc680 0%,#dc9a4a 52%,#c8643c 100%);--brand-grad-wide:linear-gradient(100deg,#ecc680 0%,#dc9a4a 55%,#c8643c 100%);--control:#8c7960;--danger:#a3242b;--warn:#a8700a;--warn-t:#fff0cc;--paper:#fcf8f0;--paper-2:#f4ebdb;--surface:#fffefa;--surface-2:#fcf6ea;--ink:#22160f;--ink-2:#5a4636;--ink-3:#6f5b49;--line:#e7dbc4;--line-strong:#cdbb98;--accent:#c47a38;--accent-soft:#fbf0df;--accent-line:#a8602a;--accent-text:#98441c;--ok:#2f7d5b;--ok-t:#e0f0e7;--r:14px;--r-sm:10px;--font:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--ease:cubic-bezier(.2,.7,.2,1);--shadow:0 1px 2px rgba(60,40,20,.08),0 4px 14px rgba(60,40,20,.06)}
+#resbox small, #resbox .small{ font-size: .875rem; }
+#resbox .muted{ color: var(--ink-2); }
+#resbox .btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; max-width: 100%; padding: 0 20px; border-radius: 999px;          /* max-width: with bigger text a long label wraps inside the button instead of running past the box (audit wave 4, PG-04) */
+  border: 1.5px solid var(--control); background: var(--surface); color: var(--ink);
+  font-weight: 600; font-size: .9375rem; cursor: pointer; text-decoration: none;
+  transition: background .18s var(--ease), border-color .18s var(--ease), transform .18s var(--ease), box-shadow .18s var(--ease);
+}
+#resbox .btn:hover{ border-color: var(--ink-3); background: var(--surface-2); }
+#resbox .btn:active{ transform: translateY(1px); }
+#resbox .btn[disabled], #resbox .btn[aria-disabled="true"]{ opacity: .5; cursor: not-allowed; transform: none; }
+#resbox .btn-ghost{ background: transparent; border-color: transparent; }
+#resbox .btn-ghost:hover{ background: var(--paper-2); border-color: transparent; }
+#resbox .btn-icon{ width: 44px; padding: 0; flex: none; }
+#resbox .btn svg{ width: 18px; height: 18px; flex: none; }
+#resbox .logo-tile.sm{ width: 34px; height: 34px; border-radius: 10px; box-shadow: none; }
+#resbox .logo-tile.sm img{ height: 21px; }
+#resbox .tabs{ display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 1.5rem; background: var(--paper-2); border: 1px solid var(--line); width: fit-content; max-width: 100%; }
+#resbox .tab{ border: 0; background: transparent; min-height: 36px; padding: 0 18px; border-radius: 999px; font-weight: 650; cursor: pointer; color: var(--ink-2); }
+#resbox .tab[aria-selected="true"]{ background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+#resbox .stat{ padding: 14px 16px; border-radius: var(--r-sm); background: var(--surface-2); border: 1px solid var(--line); min-width: 0; }
+#resbox .stat .k{ font-size: .75rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; font-weight: 650; }
+#resbox .stat .v{ font-size: 1.375rem; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; line-height: 1.25; }
+#resbox .stat .v.sm{ font-size: 1rem; }
+#resbox .stat .sub{ font-size: .8125rem; color: var(--ink-3); }
+#resbox .hist-bars i.on{ background: var(--brand-grad); }
+#resbox .hist-bars.flat i.on{ background: var(--brand-grad); }
+#resbox .review-row .k{ font-weight: 700; }
+#resbox .review-row .v{ overflow-wrap: anywhere; }
+#resbox .review-row .v small{ color: var(--ink-3); display: block; }
+@media (max-width: 640px){#resbox .review-row .k{ grid-column: 2; grid-row: 1; }
+#resbox .review-row .v{ grid-column: 2 / 4; grid-row: 2; }
+}
+#resbox .glyph rect.on{ fill: var(--c); }
+#resbox .summary-strip{ display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 560px){#resbox .summary-strip{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+#resbox .res-block:has(> .dist){ container-type: inline-size; }
+#resbox .meter-bands i.on{ opacity: 1; background-color: var(--c); background-image: var(--pat); background-size: var(--psize, auto); }
+#resbox .conf-dots i.on{ background: var(--ink-2); border-color: var(--ink-2); }
+#resbox .section-title{ display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+#resbox .section-title p{ color: var(--ink-3); font-size: .875rem; }
+#resbox .res-block{ display: grid; gap: 12px; }
+#resbox .res-block > .res-block{ margin-top: 12px; }
+@media (max-width: 859px){#resbox .lb-row .btn{ grid-column: 1 / -1; width: 100%; }
+}
+@media (pointer: coarse), (max-width: 640px){#resbox .tab, #resbox .seg span, #resbox .chip, #resbox .lvl-chip{ min-height: 44px; }
+}
+#resbox .settings-menu .btn{ justify-content: flex-start; width: 100%; min-height: 44px; }
+#resbox .settings-menu .btn[hidden]{ display: none; }
+@media (max-width: 859px){#resbox .rtab-row{ gap: 8px; }
+#resbox .rtab-bar.tabs{ display: flex; flex-wrap: nowrap; width: 100%; overflow-x: auto; gap: 2px; padding: 3px; border-radius: 999px; scrollbar-width: none; }
+#resbox .rtab-bar.tabs::-webkit-scrollbar{ display: none; }
+#resbox .rtab-bar.tabs .tab{ flex: none; white-space: nowrap; padding: 6px 14px; border-radius: 999px; }
+#resbox .rtab-row > button, #resbox .rtab-row > .btn{ min-height: 44px; padding: 0 12px; font-size: .875rem; }
+#resbox .lens{ padding: 14px 14px 10px; }
+#resbox .lens .lens-title h2{ font-size: 1.125rem; }
+#resbox .lens .lm-wrap{ gap: 10px; }
+#resbox .lens .lm-name{ font-size: .875rem; }
+#resbox .lens .lm-n{ font-size: .6875rem; }
+#resbox .lens .lm-count{ font-size: .75rem; }
+}
+@media (max-width: 859px){#resbox .tabs:not(.rtab-bar){ display: flex; flex-wrap: wrap; width: 100%; box-sizing: border-box; padding: 3px; gap: 2px; }
+#resbox .tabs:not(.rtab-bar) .tab{ flex: 1 1 auto; justify-content: center; text-align: center; padding: 0 10px; font-size: .9375rem; white-space: nowrap; }
+}
+@media (max-width: 859px){#resbox .rtab-row{ flex-wrap: nowrap; align-items: center; }
+#resbox .rtab-row > .rtab-bar.tabs{ flex: 1 1 0; min-width: 0; width: auto; }
+#resbox .rtab-row > .rv-start{ flex: none; gap: 6px; padding: 0 12px; }
+#resbox .rtab-row > .rv-start > span:not(.rv-count){ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
+@media (max-width: 359px){#resbox .rtab-row{ flex-wrap: wrap; }
+#resbox .rtab-row > .rtab-bar.tabs{ flex: 1 1 100%; }
+}
+@media (max-width: 859px){#resbox .rtab-row{ flex-wrap: wrap; gap: 8px; }
+#resbox .rtab-row > .rtab-bar.tabs{ flex: 1 1 100%; display: flex; flex-wrap: wrap; overflow: visible; border-radius: 22px; }
+#resbox .rtab-bar.tabs .tab{ flex: 1 1 auto; text-align: center; justify-content: center; padding: 6px 10px; }
+#resbox .rtab-row > .rv-start{ flex: 1 1 100%; justify-content: center; gap: 8px; }
+#resbox .rtab-row > .rv-start > span:not(.rv-count){ position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+}
+@media (max-width: 859px){#resbox .rtab-row > .rtab-bar.tabs{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+#resbox .rtab-bar.tabs .tab{ white-space: normal; font-size: .875rem; line-height: 1.15; padding: 6px 4px; display: flex; align-items: center; justify-content: center; }
+}
+@media (max-width: 599px){#resbox .rtab-row > .rtab-bar.tabs{ display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); }
+#resbox .rtab-bar.tabs .tab{ overflow-wrap: anywhere; min-width: 0; }
+}
+@media (min-width: 600px) and (max-width: 859px){#resbox .rtab-row > .rtab-bar.tabs{ display: flex; flex-wrap: wrap; }
+}
+@media (min-width: 1180px) and (min-width: 73.6875rem){#resbox .wp-empty, #resbox .wp-card.on{ grid-column: 1 / -1; }
+}
+#resbox .emp-stat .k{ font-size: .8125rem; color: var(--ink-2); }
+#resbox .emp-stat .sub{ font-size: .8125rem; color: var(--ink-2); }
+#resbox .emp-needs .v{ font-size: .875rem; color: var(--ink-2); white-space: nowrap; }
+#resbox .emp-srow .trk-bars i.on{ box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tc) 35%, var(--ink)); }
+#resbox .emp-srow .v{ white-space: nowrap; }
+@media (forced-colors: active){#resbox .emp-bar, #resbox .emp-tbar i, #resbox .emp-meter i, #resbox .emp-srow .trk-bars i.on{ background: CanvasText; box-shadow: none; }
+}
+#resbox .esc-tabs .tab{ min-height: 44px; }
+#resbox .cf-ts.muted{ fill: var(--muted, #888); }
+#resbox .cf-page .btn svg, #resbox .cf-msgs summary svg{ width: 16px; height: 16px; flex: none; }
+#resbox .pr-seg .tab[aria-pressed="true"]{ background: var(--ink); color: var(--surface); }
+#resbox .pt-related .btn svg{ width: 16px; height: 16px; flex: none; }
+#resbox .fem-pi.on{ transform-box: fill-box; transform-origin: center; transform: scale(1.7); }
+#resbox .fem-hi.on{ fill-opacity: .14; }
+#resbox .rv-actions .btn, #resbox .rvq-foot .btn{ white-space: nowrap; }
+@media (max-width: 640px){#resbox .rv-actions .btn{ flex: 1 1 auto; }
+}
+#resbox :where(.field, #resbox .res-block, #resbox .notes, #resbox .timeline, #resbox .flags, #resbox .flag-group, #resbox .flag-head, #resbox .flag-text, #resbox .flag-gauges, #resbox .meter, #resbox .conf, #resbox .hints, #resbox .hint-card, #resbox .ans, #resbox .bp-card, #resbox .pt-list-wrap, #resbox .pt-head, #resbox .pt-diagram, #resbox .dg-fig, #resbox .pt-box, #resbox .pt-list, #resbox .pt-how-in, #resbox .swing, #resbox .pmap, #resbox .pmap-name, #resbox .empty, #resbox .principles, #resbox .cat, #resbox .cat-body, #resbox .cat-subs, #resbox .choice-body, #resbox .focus, #resbox .filters, #resbox .engine-extra, #resbox .areas, #resbox .mode-extra, #resbox .progress-wrap, #resbox .hist, #resbox .review-list, #resbox .lm-wrap, #resbox .lm, #resbox .lm-card, #resbox .lm-more, #resbox .lens, #resbox .lens-body, #resbox .lens-sum, #resbox .dlg-in, #resbox .drawer-body, #resbox .drawer-body section, #resbox .setup-body, #resbox .rv-panel, #resbox .rv-why, #resbox .rv-consent, #resbox .rv-done, #resbox .rv-keep-in, #resbox .rvq-left, #resbox .rvq-right, #resbox .rvq-facts, #resbox .rvq-quotes, #resbox .rvq-ctx, #resbox .rvq-sum, #resbox .rva-intro, #resbox .rva-row, #resbox .rva-list, #resbox .rva-reasons, #resbox .rva-why, #resbox .rva-eval, #resbox .rva-kept-list, #resbox .rva-quotes, #resbox .rva-where-list, #resbox .ev-list, #resbox .panel-head, #resbox .bp-box ul, #resbox .pt-list ul, #resbox .pt-box ol, #resbox .pt-counter ul, #resbox .dg-words ol, #resbox .dg-types, #resbox .rvq-head, #resbox .rvq-opts-in, #resbox .rvq-other ul, #resbox .rva-weak, #resbox .rva-progress, #resbox .rva-folder, #resbox .rva-earlier, #resbox .rva-earlier ul, #resbox .rva-steps, #resbox .rva-limits, #resbox .rva-wait){ grid-template-columns: minmax(0, 1fr); }
+#resbox p, #resbox li, #resbox h1, #resbox h2, #resbox h3, #resbox h4, #resbox blockquote, #resbox figcaption, #resbox summary, #resbox dt, #resbox dd, #resbox .ev .who, #resbox .flag-meta, #resbox .stat .k, #resbox .stat .v, #resbox .stat .sub, #resbox .who-pill{ overflow-wrap: anywhere; }
+#resbox button, #resbox .btn, #resbox .chip, #resbox .tab, #resbox .link-btn, #resbox .step-btn, #resbox .lvl-chip, #resbox .seg span, #resbox input, #resbox select, #resbox textarea, #resbox code, #resbox .mono{ overflow-wrap: normal; }
+#resbox .logo-tile, #resbox .logo-tile.sm, #resbox .launch-mark, #resbox .avatar{ background: none; box-shadow: none; }
+#resbox .section-title{ position: relative; }
+#resbox .fold-btn{ position: absolute; right: 0; top: 0; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink-2); cursor: pointer; }
+#resbox .fold-btn svg{ width: 18px; height: 18px; transition: transform .2s var(--ease); transform: rotate(180deg); }
+#resbox .res-block.folded .fold-btn svg{ transform: rotate(0deg); }
+#resbox .res-block.folded:not(.bigpic) > :not(.section-title){ display: none; }
+#resbox .res-block > .section-title{ padding-right: 48px; }
+#resbox .bigpic.folded > :not(.section-title):not(.bp-card){ display: none; }
+#resbox .bigpic.folded .bp-card > :not(.bp-headline):not(.bp-text){ display: none; }
+#resbox .group-head .fold-btn{ position: static; flex: none; margin-left: 8px; }
+#resbox .res-block{ position: relative; }
+#resbox .res-block::before{ content: ""; position: absolute; left: -10px; top: 2px; bottom: 2px; width: 4px; border-radius: 2px; background: var(--rc, var(--sc-1)); }
+#resbox .res-block.asked{ --rc: var(--sc-2); }
+#resbox .res-block.bigpic{ --rc: var(--sc-1); }
+#resbox .res-block[data-anchor="sec:dist"]{ --rc: var(--sc-3); }
+#resbox .res-block[data-anchor="sec:tl"]{ --rc: var(--sc-4); }
+#resbox .res-block[data-anchor="sec:flags"]{ --rc: var(--sc-5); }
+#resbox .res-block.patterns-block{ --rc: var(--sc-6); }
+#resbox .res-block.hints-block{ --rc: var(--sc-7); }
+#resbox .pmap, #resbox .res-block .res-block{ --rc: var(--sc-6); }
+#resbox .res-block .res-block::before{ display: none; }
+#resbox .lm-rail[data-last="true"] .lm-fill{ width: calc(100% + 3px); }
+#resbox .hist-bars i.on, #resbox .hist-bars.flat i.on, #resbox .bar > div{ background: var(--sec-fill); }
+#resbox .res-block .bp-card{ border-image: none; border-top: 6px solid var(--rc, var(--sc-1)); }
+#resbox .res-block .bar > div, #resbox .res-block .hist-bars i.on{ background: linear-gradient(135deg, color-mix(in srgb, var(--rc) 70%, #fff), var(--rc)); }
+#resbox .setup-dots i.on{ background: linear-gradient(135deg, color-mix(in srgb, var(--sec, var(--accent)) 70%, #fff), var(--sec, var(--accent))); box-shadow: none; }
+#resbox .setup-row .k{ font-size: .6875rem; letter-spacing: .1em; }
+#resbox .setup-row .v{ font-size: .9375rem; font-weight: 650; line-height: 1.25; }
+#resbox .mini-meter i:nth-child(1).on{ background: var(--mt-1); }
+#resbox .mini-meter i:nth-child(2).on{ background: var(--mt-2); }
+#resbox .mini-meter i:nth-child(3).on{ background: var(--mt-3); }
+#resbox .mini-meter i:nth-child(4).on{ background: var(--mt-4); }
+#resbox .setup-row .v, #resbox .setup-row .k{ overflow-wrap: anywhere; }
+#resbox .cat-subs .check.sub{ font-size: .9375rem; }
+#resbox .res-block.tracks-block{ --rc: var(--sc-3); }
+#resbox .trk-bars i.on{ background: var(--tc, var(--sc-1)); }
+#resbox .chip-btn.on{ background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); font-weight: 650; }
+#resbox .home-side .small{ font-size: .875rem; }
+#resbox .home-fact .k{ display: block; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+#resbox .home-fact .v{ display: block; font-weight: 650; overflow-wrap: anywhere; }
+#resbox .wp-card.on{ border-color: var(--accent-line); }
+#resbox .wp-card.on .wp-head{ background: var(--accent-soft); border-bottom: 1px solid var(--line); }
+#resbox .wp-tile.on{ background: var(--logo-tile); color: var(--brand-1); border-color: transparent; }
+#resbox .hm-spark i.on{ background: var(--accent); }
+#resbox .wk-run.on{ border-color: var(--accent-line); background: var(--accent-soft); }
+#resbox .wk .btn svg{ width: 16px; height: 16px; }
+#resbox .wp-card.on{ border-color: var(--wk-gold); }
+#resbox .wp-card.on .wp-head{ background: linear-gradient(105deg, var(--wk-green) 0%, var(--wk-green-2) 60%, #2c6b4a 100%); border-bottom: 0; color: #fff; position: relative; overflow: hidden; }
+#resbox .wp-card.on .wp-head h2, #resbox .wp-card.on .wp-head .wp-sub{ color: #fff; }
+#resbox .wp-card.on .wp-head .wp-sub{ opacity: .88; }
+#resbox .wp-card.on .wp-tile{ background: rgba(255, 255, 255, .14); color: #f0c869; border-color: rgba(255, 255, 255, .25); }
+#resbox .wp-card.on .wp-tag{ background: #fff; color: var(--wk-green); border-color: transparent; display: inline-flex; align-items: center; gap: 6px; }
+#resbox .wp-card.on .wp-tag::before{ content: ""; width: 9px; height: 9px; border-radius: 50%; background: #2fa36b; }
+#resbox .wp-card.on .wp-acts .btn{ background: transparent; color: #fff; border-color: rgba(255, 255, 255, .7); border-radius: 999px; }
+#resbox .wp-card.on .wp-acts .btn:hover{ background: rgba(255, 255, 255, .12); }
+#resbox .wp-card .wp-acts .btn{ border-radius: 999px; }
+#resbox .demo-banner .btn{ margin-left: auto; border-radius: 999px; }
+#resbox .setup-row .k{ font-size: .75rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; font-weight: 650; display: block; overflow-wrap: anywhere; }
+#resbox .setup-row .v{ font-size: .9375rem; font-weight: 560; overflow-wrap: anywhere; display: block; }
+#resbox .setup-row .v.unset{ color: var(--ink-3); font-weight: 400; }
+@media (max-width: 1099px){#resbox .top-actions .btn{ width: 40px; min-height: 40px; padding: 0; }
+}
+@media (max-width: 520px){#resbox .panel-foot .btn{ flex: 1; }
+}
+@media (pointer: coarse), (max-width: 640px){#resbox .top-actions .btn, #resbox .brand, #resbox .step-btn{ min-height: 44px; }
+}
+@media (max-width: 1099px){@media (pointer: coarse), (max-width: 640px){#resbox .top-actions .btn{ width: 44px; }
+}
+}
+#resbox .lm{ display: grid; gap: 6px; }
+#resbox .lm-hit{ position: relative; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; container-type: inline-size; }
+#resbox .lm-slider{ display: block; padding: 13px 0; outline: none; border-radius: 999px; }
+#resbox .lm-rail{ position: relative; height: 18px; border-radius: 999px; background: var(--paper-2); border: 1.5px solid var(--line-strong); --p: 37.5%; }
+#resbox .lm-fill{ position: absolute; left: -1.5px; top: -1.5px; bottom: -1.5px; width: calc(var(--p) + 1.5px); border-radius: 999px; background: var(--brand-grad-wide); transition: width .22s var(--ease); }
+#resbox .lm-stop{ position: absolute; top: 50%; left: var(--x); width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--surface); border: 2px solid var(--line-strong); }
+#resbox .lm-stop.on{ background: var(--accent-ink); border-color: var(--accent-ink); }
+#resbox .lm-thumb{
+  position: absolute; top: 50%; left: var(--p); width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%;
+  display: grid; place-items: center; font: 800 1.1875rem/1 var(--font); font-variant-numeric: tabular-nums; color: var(--accent-ink);
+  background: var(--brand-grad); border: 3px solid var(--surface); box-shadow: 0 0 0 2px var(--accent-line), var(--shadow);
+  transition: left .22s var(--ease);
+}
+#resbox .lm-slider:focus-visible .lm-thumb{ outline: 3px solid var(--focus); outline-offset: 4px; }
+#resbox .lm-hit.dragging .lm-fill, #resbox .lm-hit.dragging .lm-thumb{ transition: none; }
+#resbox .lm-labels{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#resbox .lm-label{ display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 1px; padding: 0 2px 6px; text-align: center; color: var(--ink-2); min-height: 44px; overflow-wrap: normal; }
+#resbox .lm-label::before{ content: ""; width: 3px; height: 10px; margin-bottom: 4px; border-radius: 2px; background: var(--line-strong); }
+#resbox .lm-n{ font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+#resbox .lm-name{ font-size: 1rem; font-weight: 650; line-height: 1.2; text-wrap: balance; overflow-wrap: anywhere; }
+#resbox .lm-count{ font-size: .8125rem; font-variant-numeric: tabular-nums; color: var(--ink-3); }
+#resbox .lm-count:empty{ display: none; }
+#resbox .lm-label[aria-current="true"]{ color: var(--ink); }
+#resbox .lm-label[aria-current="true"]::before{ background: var(--accent-line); height: 14px; margin-bottom: 0; }
+#resbox .lm-label[aria-current="true"] .lm-n{ color: var(--accent-text); }
+#resbox .lm-label[aria-current="true"] .lm-name{ position: relative; font-weight: 800; padding-bottom: 3px; }
+#resbox .lm-label[aria-current="true"] .lm-name::after{ content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--brand-grad-wide); }
+#resbox .lm-hit:hover .lm-label:not([aria-current="true"]) .lm-name{ color: var(--ink); }
+#resbox .lm-seg.on{ border-style: solid; border-color: transparent; background: var(--brand-grad); color: var(--accent-ink); }
+#resbox .lens{ position: relative; display: grid; gap: 16px; padding: 22px 22px 20px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); overflow: hidden; }
+#resbox .lens::before{ content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--brand-grad-wide); }
+#resbox .lens-head{ display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 24px; }
+#resbox .lens-head h2{ font-size: 1.1875rem; }
+#resbox .lens-sum{ display: grid; gap: 0; text-align: right; }
+#resbox .lens-count{ font: 650 1.375rem/1.2 var(--font-display); color: var(--accent-text); font-variant-numeric: tabular-nums; }
+#resbox .lens-body{ display: grid; gap: 18px; }
+@media (max-width: 859px){#resbox .lens-sum{ text-align: left; }
+}
+@media (max-width: 520px){#resbox .lens{ padding: 18px 14px 14px; gap: 12px; }
+#resbox .lens-body{ gap: 14px; }
+#resbox .lm-name{ font-size: .8125rem; overflow-wrap: normal; word-break: normal; }
+#resbox .lm-label[aria-current="true"] .lm-name{ font-weight: 750; }
+#resbox .lm-n{ font-size: .6875rem; letter-spacing: .03em; }
+#resbox .lm-count{ font-size: .75rem; }
+}
+@media (pointer: coarse){#resbox .lm-label{ min-height: 52px; }
+}
+@media (forced-colors: active){#resbox .lm-rail{ border-color: CanvasText; }
+#resbox .lm-fill{ background: Highlight; }
+#resbox .lm-thumb{ border-color: Canvas; background: Highlight; color: HighlightText; box-shadow: 0 0 0 2px CanvasText; }
+#resbox .lm-seg.on{ background: Highlight; color: HighlightText; }
+}
+#resbox .lm-fill{ background: linear-gradient(90deg, var(--mt-1) 0%, var(--mt-2) 48%, var(--mt-3) 78%, var(--mt-4) 100%); }
+#resbox .lm-seg:nth-child(1).on{ background: var(--mt-1t); }
+#resbox .lm-seg:nth-child(2).on{ background: var(--mt-2t); }
+#resbox .lm-seg:nth-child(3).on{ background: var(--mt-3t); }
+#resbox .lm-seg:nth-child(4).on{ background: var(--mt-4t); }
+#resbox .res-tabs .tab{ display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 8px; height: auto; min-height: 44px; padding: 6px 14px; border-radius: 12px; text-align: left; white-space: normal; max-width: 100%; }
+#resbox .tab:focus-visible{ outline: 3px solid var(--focus); outline-offset: 2px; }
+#resbox .rv-steps .btn[aria-disabled="true"]{ opacity: .6; cursor: default; }
+@media (pointer: coarse), (max-width: 640px){#resbox .rv-steps .btn, #resbox .setup-run .link-btn{ min-height: 44px; }
+#resbox .res-tabs .tab{ min-height: 44px; }
+}
+@media (forced-colors: active){#resbox .res-tabs .tab[aria-selected="true"]{ border: 3px solid Highlight; text-decoration: underline; }
+}
+#resbox .pic-actions .btn{ flex: 1 1 44px; min-width: 44px; min-height: 40px; width: auto; padding: 0; }
+#resbox .pv-acts .btn-ghost{ min-height: 36px; padding: 0 10px; }
+@media (pointer: coarse), (max-width: 640px){#resbox .pic-langs summary, #resbox .pic-actions .btn, #resbox .pv-acts .btn-ghost, #resbox .pv-acts .input.pv-name{ min-height: 44px; }
+}
+#resbox .pv-body :is(textarea, #resbox button, #resbox input), #resbox .pv-foot .btn, #resbox .pic-btn{ scroll-margin: 150px 0 110px; }
+@media (max-width: 520px){#resbox .pv-acts .btn-ghost{ padding: 0 5px; gap: 5px; font-size: .8125rem; }
+#resbox .pv-acts .btn svg{ width: 16px; height: 16px; }
+#resbox .pv-foot .btn{ flex: 1 1 100%; }
+#resbox .pic-go .btn{ flex: 1; }
+}
+#resbox .bp-card{ border: 1px solid var(--line); border-top: 6px solid transparent; border-image: var(--brand-grad-wide) 1 0 0 0; border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow); padding: 24px; display: grid; gap: 16px; }
+#resbox .bp-headline{ font-family: var(--font-display); font-size: clamp(1.35rem, 1rem + 1.6vw, 1.85rem); line-height: 1.25; font-weight: 700; max-width: 40ch; }
+#resbox .bp-text{ max-width: 68ch; font-size: 1.0625rem; line-height: 1.55; }
+#resbox .bp-dyn{ list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 12px; }
+#resbox .bp-dyn li{ display: flex; gap: 12px; padding: 12px 14px; border-radius: var(--r-sm); background: var(--surface-2); border: 1px solid var(--line); }
+#resbox .bp-dyn p{ color: var(--ink-2); font-size: .9375rem; margin-top: 2px; }
+#resbox .bp-dot{ flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .8125rem; background: var(--accent-soft); color: var(--accent-text); border: 1.5px solid var(--accent-line); }
+#resbox .bp-cols{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px; }
+#resbox .bp-box{ padding: 14px 16px; border-radius: var(--r-sm); border: 1px dashed var(--line-strong); }
+#resbox .bp-box h3{ font-size: 1rem; margin-bottom: 6px; }
+#resbox .bp-box ul, #resbox .pt-list ul{ list-style: disc; padding-left: 1.2em; display: grid; gap: 6px; }
+#resbox .bp-foot{ border-top: 1px solid var(--line); padding-top: 10px; }
+#resbox .pt-segs i.on{ background: var(--accent); border-color: var(--accent-line); }
+@media (max-width: 760px){#resbox .bp-card{ padding: 18px 16px; }
+}
+#resbox .flow-step .small{ display: block; color: var(--ink-2); }
+#resbox .result-top .rv-start{ margin-left: auto; }
+#resbox .rv-start{ background: var(--accent-soft); border-color: var(--accent-line); color: var(--ink); max-width: 100%; flex-wrap: wrap; row-gap: 2px; }
+#resbox .rv-start:hover:not([disabled]){ background: var(--surface); border-color: var(--accent-line); }
+#resbox .rv-start svg{ color: var(--accent-text); }
+#resbox .rv-count{ padding: 1px 9px; border-radius: 999px; background: var(--surface); border: 1px solid var(--accent-line); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+#resbox .rv-keep .btn{ justify-self: start; }
+@media (max-width: 640px){#resbox .rvq-foot .btn{ flex: 1 1 auto; padding: 0 12px; }
+#resbox .rv-actions .btn{ flex: 1; }
+}
+#resbox .rva-tiles.two .stat .v{ font-size: 1.75rem; }
+#resbox .rva-tile .k{ display: flex; align-items: center; gap: 6px; }
+#resbox .rva-code .btn{ flex: none; align-self: center; }
+#resbox .rva-kept-row .btn{ justify-self: start; }
+@media (max-width: 640px){#resbox .rva-code .btn{ align-self: flex-start; }
+}
+#resbox .pick-seg .seg-pick.on .seg-select{ background-color: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+#resbox .found-tile .k{ font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+#resbox .found-tile .v{ font-weight: 650; font-size: .9375rem; overflow-wrap: anywhere; }
+#resbox .rtab-bar{ margin: 4px 0 0; }
+#resbox .rtab-row{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+#resbox .lens-title{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#resbox .lens-title h2{ margin: 0; }
+#resbox .lens .about-i{ min-width: 44px; min-height: 44px; padding: 0; }
+#resbox .lens-head{ position: relative; padding-right: 52px; }
+#resbox .lens.lens-folded .lens-body{ display: none; }
+#resbox .lens.lens-folded .lens-fold svg{ transform: rotate(-90deg); }
+#resbox .lens-body{ position: relative; }
+#resbox .lens{ overflow: visible; }
+#resbox .lens::before{ border-radius: var(--r) var(--r) 0 0; }
+#resbox .pp-card.on{ border: 2px solid var(--accent); padding: 13px; box-shadow: var(--shadow); }
+#resbox .pp-stats .k{ display: block; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+#resbox .tf-tools .btn{ white-space: normal; text-align: left; max-width: 100%; }
+#resbox .tf-ex .muted{ font-size: .8125rem; }
+#resbox .tf-step .btn{ min-height: 44px; }
+@media (max-width: 30rem){#resbox .tf-step .btn{ flex: 1 1 0; }
+}
+#resbox .teach-tab, #resbox .teach-ans, #resbox .teach-more, #resbox .teach-go, #resbox .teach-actions .btn{ min-height: 44px; }
+@media (max-width: 520px){#resbox .teach-answers .btn{ flex: 1 1 8rem; }
+}
+
+#resbox{background:var(--paper);color:var(--ink);font-family:var(--font);padding:16px;border-radius:14px;line-height:1.45}
+#resbox h1,#resbox h2,#resbox h3{margin:0;font-family:var(--font)}
+#resbox .section-title h2{font-family:var(--font-display);font-weight:600}
+#resbox .res-eyebrow{margin:0;font-size:.75rem;letter-spacing:.1em;font-weight:800;color:var(--ink-3)}
+#resbox .res-title{font-size:2rem;font-family:var(--font-display,Georgia,serif);margin:2px 0 6px}
+#resbox .res-lead{margin:0 0 14px;color:var(--ink-2);max-width:70ch}
+#resbox .rtab-row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+#resbox .tabs{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--paper-2);border:1px solid var(--line)}
+#resbox .tab{border:0;background:transparent;padding:8px 16px;border-radius:999px;font-weight:700;color:var(--ink-2);cursor:pointer;font-size:.9rem}
+#resbox .tab[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+#resbox .btn{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--ink-2);background:var(--surface);color:var(--ink);font-weight:700;cursor:pointer;font-size:.9rem}
+#resbox .btn svg{width:16px;height:16px}
+#resbox .btn-ghost{border-color:transparent;background:transparent;padding:4px}
+#resbox .rv-count{font-family:var(--mono);font-size:.8rem;color:var(--ink-2)}
+#resbox .fold-btn{border:0;background:transparent;cursor:pointer;color:var(--ink);padding:6px;border-radius:50%}
+#resbox .fold-btn svg{width:18px;height:18px;transition:transform .2s}
+#resbox .fold-btn[aria-expanded=true] svg{transform:rotate(90deg)}
+#resbox .section-title{display:flex;align-items:center;justify-content:space-between}
+#resbox .section-title h2{font-size:1.15rem}
+#resbox .res-block{margin-top:18px;border-left:4px solid #8fbf9f;padding-left:10px}
+#resbox .summary-strip{margin:14px 0}
+#resbox p,#resbox ul,#resbox ol{margin:0}
+#resbox ul,#resbox ol{padding:0}
+#resbox .small{font-size:.875rem}.muted{color:var(--ink-2)}
+#resbox .sr-only{position:absolute;left:-9999px}
+
 </style>
 </head>
 <body>
@@ -420,6 +759,7 @@ svg text{font-family:inherit;fill:var(--ink)}
   <button class="nv" data-s="people"><i class="dot"></i>People</button>
   <button class="nv" data-s="usage"><i class="dot"></i>Usage</button>
   <div class="grp">Analysis</div>
+  <button class="nv" data-s="results"><i class="dot d-s1"></i>Results overview</button>
   <button class="nv" data-s="patterns"><i class="dot d-s1"></i>Pre-toxic Patterns</button>
   <button class="nv" data-s="fem"><i class="dot d-s2"></i>Escalation (FEM)</button>
   <button class="nv" data-s="tem"><i class="dot d-s3"></i>Toxic (TEM)</button>
@@ -522,6 +862,17 @@ svg text{font-family:inherit;fill:var(--ink)}
   <div class="grid g2" style="margin-top:12px">
     <div class="card"><h2>Engines and prices</h2><table id="us-eng" style="width:100%;border-collapse:collapse;font-size:13px"></table><div class="note" style="margin-top:8px">Price per 1M tokens, set by the admin. Local engines are free. A past analysis keeps the price it ran with, so changing a price never changes old totals.</div></div>
     <div class="card"><h2>Analyses</h2><table id="us-tab" style="width:100%;border-collapse:collapse;font-size:13px"></table><div style="margin-top:8px"><button class="btn">Export</button></div></div>
+  </div>
+</section>
+
+<!-- RESULTS OVERVIEW -->
+<section id="results" class="hide">
+  <div class="top" style="margin-bottom:10px"><h1>Results</h1><span class="badge">Demo chat, made-up names</span></div>
+  <div id="resbox">
+    <div class="res-head"><p class="res-eyebrow">RESULTS</p><h2 class="res-title">What we noticed</h2><p class="res-lead">These messages may come before an argument. A flag is a nudge to take a look and read the messages around it. It is not proof.</p></div>
+    <div class="rtab-row"><div class="tabs rtab-bar no-print" role="tablist" aria-label="Parts of the results"><button class="tab" type="button" role="tab" aria-selected="true" data-go="results">Overview</button><button class="tab" type="button" role="tab" aria-selected="false">Flags</button><button class="tab" type="button" role="tab" aria-selected="false" data-go="patterns">Patterns Map</button><button class="tab" type="button" role="tab" aria-selected="false">Trends</button><button class="tab" type="button" role="tab" aria-selected="false">Insights</button></div><button class="btn rv-start no-print" type="button" title="Go through the flags, patterns and hints one by one and say if they are right" aria-label="Review, 0 of 53 done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6v3H9zM7 5.5H5v15h14v-15h-2"></path><path d="M9 14l2 2 4-4"></path></svg><span>Review</span><span class="rv-count" aria-hidden="true">0/53</span></button></div>
+    <section class="lens no-print" aria-labelledby="lens-h"><div class="lens-head"><div><div class="lens-title"><h2 id="lens-h">Sensitivity Meter</h2><button class="btn btn-ghost btn-icon about-i" type="button" aria-label="About the Sensitivity Meter" title="About the Sensitivity Meter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM12 11v6M12 7.5h.01"></path></svg></button></div><p class="small muted">Move the meter. No new run is needed.</p></div><div class="lens-sum"><p class="lens-count" role="status" id="lm-total">53 items at this level</p><p class="small muted" id="lm-split">50 flags and 3 patterns</p><p class="small muted"></p></div><button class="fold-btn no-print lens-fold" type="button" aria-expanded="true" aria-label="Hide Sensitivity Meter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"></path></svg></button></div><div class="lens-body"><div class="lm has-counts" data-level="2" id="lm"><div class="lm-hit"><div class="lm-slider" role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="1" aria-valuemax="4" aria-valuenow="2" aria-valuetext="Level 2 of 4, Balanced. 53 items"><div class="lm-rail" data-last="false" style="--p: 37.5%;"><div class="lm-fill"></div><i class="lm-stop on" style="--x: 12.5%;"></i><i class="lm-stop on" style="--x: 37.5%;"></i><i class="lm-stop" style="--x: 62.5%;"></i><i class="lm-stop" style="--x: 87.5%;"></i><div class="lm-thumb" aria-hidden="true">2</div></div></div><ol class="lm-labels"><li class="lm-label" data-l="1"><span class="lm-n">Level 1</span><span class="lm-name">Careful</span><span class="lm-count">28 items</span></li><li class="lm-label" aria-current="true" data-l="2"><span class="lm-n">Level 2</span><span class="lm-name">Balanced</span><span class="lm-count">53 items</span></li><li class="lm-label" data-l="3"><span class="lm-n">Level 3</span><span class="lm-name">Sensitive</span><span class="lm-count">74 items</span></li><li class="lm-label" data-l="4"><span class="lm-n">Level 4</span><span class="lm-name">Very sensitive</span><span class="lm-count">110 items</span></li></ol></div></div></div></section>
+    <div class="rtab-panels"><div><div class="summary-strip"><div class="stat"><div class="k">Messages read</div><div class="v ">173</div><div class="sub">out of 180 in your time frame (180 in the file)</div></div><div class="stat"><div class="k">Need a person</div><div class="v ">7</div><div class="sub">set aside by Felixa</div></div><div class="stat"><div class="k">People</div><div class="v sm">20</div><div class="sub"><bdi>Maya</bdi>, <bdi>Chloe</bdi>, <bdi>Ravi</bdi>, <bdi>Hana</bdi>, <bdi>Diego</bdi>, <bdi>Nora</bdi>, and 14 more</div></div><div class="stat"><div class="k">Engine</div><div class="v sm">Felixa PTB engine: qwen2.5:14b, Screening</div><div class="sub">170 messages read by the AI model</div></div><div class="stat"><div class="k">Context</div><div class="v sm">Workplace</div><div class="sub">No area picked</div></div><div class="stat"><div class="k">Sensitivity</div><div class="v sm" id="lm-stat">Level 2 Balanced</div><div class="sub" id="lm-shows">Shows: Clear and likely patterns.</div></div></div><div><section class="res-block bigpic" aria-labelledby="h-bigpic"><div class="section-title"><h2 id="h-bigpic">What is going on</h2><button class="fold-btn no-print" type="button" aria-expanded="true" aria-label="Hide What is going on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"></path></svg></button></div><div class="bp-card"><p class="bp-headline">Marcus moves close, then away, again and again</p><p class="bp-text">We looked at 180 messages and found 12 patterns in how they answer each other (1 clear, 3 likely, 8 weak signs). Marcus went from warm words to distance and back, 1 time, between messages 64 and 81. What this does in the exchange: it keeps the other person hopeful and engaged while nothing is committed. Some messages point the other way, such as message 72, so the picture is mixed. This describes the messages only, it does not say what anyone thinks or wants, and nothing here is proven.</p><ul class="bp-dyn" aria-label="The main moves in the messages"><li><span class="bp-dot" aria-hidden="true">1</span><div><b>Push and pull</b><p>Marcus went from warm words to distance and back, 1 time, between messages 64 and 81.</p></div></li><li><span class="bp-dot" aria-hidden="true">2</span><div><b>Asking on after a clear step back</b><p>Diego asked 2 times after Ravi said clearly that they were stepping back, between messages 113 and 134.</p></div></li><li><span class="bp-dot" aria-hidden="true">3</span><div><b>Pressure loop after a no</b><p>Marcus asked again 1 time after Omar said no or not now, between messages 28 and 33.</p></div></li><li><span class="bp-dot" aria-hidden="true">4</span><div><b>Guilt cycle</b><p>After a no, Diego showed hurt or loss and then asked again, 1 time, between messages 118 and 120.</p></div></li></ul><div class="bp-cols"><div class="bp-box"><h3>Other explanations</h3><ul><li>The person may really be busy or have a lot going on.</li><li>The person may be unsure about their own plans.</li><li>The one asking may not have seen the step back.</li></ul></div><div class="bp-box"><h3>What to check</h3><ul><li>Do the warm words ever lead to a plan that really happens?</li><li>Are the cool moments explained clearly?</li><li>Was the step back clear and in plain words?</li></ul></div></div><p class="small muted bp-foot">This is about what the messages do in the exchange. It does not say what anyone thinks or wants.</p></div></section></div></div></div>
   </div>
 </section>
 
@@ -1266,6 +1617,18 @@ function render(){ const host=document.getElementById('patterns-in'); host.textC
  const open=id=>{ if(od&&other.some(p=>p.id===id)) od.open=true; const el=document.getElementById(`pattern-${id}`); if(el){ el.scrollIntoView({block:'start'}); drawPending(); } };
  host.append(h('div',{class:'res-block'},h('h3',{class:'pm-h'},'Pattern map'),h('p',{class:'small muted'},'Where each pattern runs along the chat. A longer bar means the steps are spread over more messages.'),patternMap(PDATA.map,all,open)),h('div',{class:'pt-list-wrap',style:{marginTop:'20px'}},mine.map(patternCard)),od); }
 window.renderPatterns=render; render();
+})();
+
+/* Results overview: the Sensitivity Meter of the previous app moves and updates the numbers */
+(function(){ const LV=[['Careful',28,'Only clear patterns.',[22,6]],['Balanced',53,'Clear and likely patterns.',[50,3]],['Sensitive',74,'Clear, likely and early signs.',[68,6]],['Very sensitive',110,'Everything marked, even weak signs.',[100,10]]];
+ const lm=document.getElementById('lm'); if(!lm) return;
+ function set(n){ lm.dataset.level=n; lm.querySelector('.lm-rail').style.setProperty('--p',(n*25-12.5)+'%'); lm.querySelectorAll('.lm-stop').forEach((e,i)=>e.classList.toggle('on',i<n)); lm.querySelector('.lm-thumb').textContent=n; lm.querySelectorAll('.lm-label').forEach((e,i)=>{ if(i+1===n) e.setAttribute('aria-current','true'); else e.removeAttribute('aria-current'); });
+  const l=LV[n-1]; document.getElementById('lm-total').textContent=l[1]+' items at this level'; document.getElementById('lm-split').textContent=l[3][0]+' flags and '+l[3][1]+' patterns'; document.getElementById('lm-stat').textContent='Level '+n+' '+l[0]; document.getElementById('lm-shows').textContent='Shows: '+l[2]; lm.querySelector('.lm-slider').setAttribute('aria-valuenow',n); }
+ lm.querySelectorAll('.lm-label').forEach((e,i)=>e.style.cursor='pointer',0); lm.querySelectorAll('.lm-label').forEach((e,i)=>e.addEventListener('click',()=>set(i+1)));
+ lm.querySelector('.lm-rail').addEventListener('click',ev=>{ const r=ev.currentTarget.getBoundingClientRect(); set(Math.min(4,Math.max(1,Math.floor((ev.clientX-r.left)/r.width*4)+1))); });
+ lm.querySelector('.lm-slider').addEventListener('keydown',ev=>{ const n=+lm.dataset.level; if(ev.key==='ArrowRight') set(Math.min(4,n+1)); if(ev.key==='ArrowLeft') set(Math.max(1,n-1)); });
+ document.querySelectorAll('#resbox [data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
+ document.querySelectorAll('#resbox .fold-btn').forEach(b=>b.addEventListener('click',()=>{ const open=b.getAttribute('aria-expanded')==='true'; b.setAttribute('aria-expanded',String(!open)); const host=b.closest('.lens,.bigpic'); host.querySelectorAll('.lens-body,.bp-card').forEach(x=>x.style.display=open?'none':''); }));
 })();
 </script>
 </body>
