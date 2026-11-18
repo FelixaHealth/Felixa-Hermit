@@ -1,4 +1,6 @@
-# DEM: De-escalation Model (design note, draft 0.1, 2026-11-18)
+# DEM: De-escalation Model (design note, draft 0.2, 2026-11-18)
+
+**Draft 0.2 adds section 11, which rebuilds the behaviour list, the repair test and the levels on models that already work in practice (BSCT stairway, Gottman repair attempts, politeness cues, counterspeech types). Where section 11 differs from sections 3 to 5, section 11 wins.**
 
 Status: **a design for the owner to approve. Nothing in this file is built.** DEM is the third reader in Radar next to FEM (conflict stages S0 to S4 per exchange) and TEM (toxic wording stages S2 to S4, High Risk separate). Rules that do not change: made-up chats only, every threshold is an untested guess, held and never an alert, **describes messages, never people** (no score per person, no "de-escalator" label), people shown as Person A, B, C, nothing from a chat is stored, reports are graphs only. No model is called by the first version. DEM changes no FEM stage, no TEM stage and no held item; its output goes in its own key (`R.dem`), read-only, like `R.safety.tem`.
 
@@ -120,3 +122,73 @@ One new mark is proposed: **D** (down arrow, green) at the message where the sta
 | OFAI De-escalation Bot (flags constructive forum posts, Der Standard) | Detects constructive posts, not the fall in a conversation |
 
 Not found in the search: a public corpus labelled "the stage fell and stayed down". Gottman repair attempts, Glasl's stages and Safewards were named from memory and not checked here. Consequence for DEM: borrow behaviour names and order from the stairway and the counterspeech types, test cues on CGA-WIKI, and build a small hand-labelled calm/relapse set of made-up chats ourselves.
+
+## 11. Draft 0.2: DEM built from models that already work
+
+Honest limit first: these models work **in live practice** (crisis negotiation, couples therapy, moderation research), not as validated text-only chat classifiers. DEM borrows their structure; every threshold stays untested until the labelled set exists.
+
+### 11.1 What is borrowed from where
+
+| Part of DEM | Borrowed from | How it is used |
+|---|---|---|
+| **Behaviour ladder** (what was done) | FBI Behavioral Change Stairway: listening, empathy, rapport, influence, behaviour change | Five rungs, in this order, replacing the flat list of 7 behaviours in section 4 |
+| **Repair attempt and its answer** | Gottman repair attempts (a repair succeeds if the other side accepts it, fails if it is rejected) | Each repair is judged by the **next message of the person it was aimed at**, not by a 3-message window |
+| **Cues that mark a rung** | Politeness theory (Danescu-Niculescu-Mizil): please, thanks, apology, greeting, hedging, positive words; Empathy detection (E row) | Word rules per rung, held and unvalidated; version 1 reuses FEM's repair sign and the E row |
+| **Third person calms** | Counterspeech types (Benesch; CONAN; CrowdCounter): empathy, questioning, humour used; warning and shaming are **not** counted (they can escalate) | A calming message from a writer not in the conflict |
+| **Fall and hold** | Glasl-style stages (our FEM S0 to S4 and TEM S2 to S4) and Gottman's relapse after a failed repair | Fall measured on FEM and TEM lines; relapse = a rise within the hold window |
+| **Test data** | CGA-WIKI (cues before calm), CrowdCounter and CONAN (wording of third-party empathy), our own hand-labelled made-up chats (fall and hold) | See 11.5 |
+
+### 11.2 The ladder (replaces the flat list in section 4)
+
+| Rung | Name | Looks like in text (examples are generic) | Existing reader |
+|---|---|---|---|
+| R1 | Listening | restates or asks to understand ("so you mean...", "tell me more"), no sign in the message | new, small word rule |
+| R2 | Empathy | names or acknowledges the other's feeling ("that sounds frustrating") | E row, Tracks Empathy |
+| R3 | Rapport and repair | apology, owning it, thanks, warmth, light humour with no sign | ESC-14 repair sign, politeness cues |
+| R4 | Influence | proposes a pause or a next step ("let us take a break", "can we list what is missing") | new, small word rule |
+| R5 | Behaviour change | the other side stops, agrees, or does the thing (accepts a stop request, "booked") | FEM stop-request handling, agreement words |
+
+Rules from the model, written as hypotheses to test, not facts:
+- **Order is recorded.** DEM notes the highest rung reached and the order. R4 before any of R1 to R3 is flagged "solution before listening" (the stairway says this tends to fail; DEM only reports it, never penalises a person).
+- **A rung counts only if the message has no sign** (no hostile wording at the same person), so "sorry, but you are useless" is not R3.
+- **Counted as not calming:** "calm down" at someone, a warning or threat of consequences, silence from the person who was pushed (Q track), a sarcastic sorry (apology followed by a sign within 3 messages = relapse).
+
+### 11.3 The repair test (replaces the credit window in section 5)
+
+For each message at R2 to R4 aimed at a person (or at the exchange):
+1. **Accepted:** the answer from the person it was aimed at, within `ANSWER = 3` messages, has no sign and is acceptance (thanks, agreement, plan, warm) or at least neutral on-topic.
+2. **Rejected:** the answer has a sign at the repairer (counter-attack, dismissal, "whatever").
+3. **Unanswered:** no answer in range. Counted as neither; with times, a long gap is shown as "no answer".
+
+Per exchange DEM reports: repairs tried, accepted, rejected, unanswered (counts of messages, never per person), and whether **the first attempt was accepted**. A third person's calming message is judged by the next two messages from either side.
+
+### 11.4 Levels, redefined by rung and outcome
+
+D stays a description, not a new stage line. It combines the highest rung reached with what happened to the FEM and TEM lines.
+
+| Level | Rule |
+|---|---|
+| D0 None | chat at or below S1, or no calming behaviour |
+| D1 Attempt | a behaviour at R1 to R4, none accepted yet, no fall |
+| D2 Easing | an accepted repair and the stage fell one |
+| D3 Calmed | stage fell two or more or to S0/S1, and held `HOLD` messages |
+| D4 Resolved | D3 and R5 reached (the other side changed what it does or agreed) |
+| Flags | relapse (rose again after a fall); "fell without a visible behaviour" (FEM cool-down only); HR "last held at n", never calmed |
+
+Speed and depth as in section 5: messages (and minutes if times exist) from first accepted repair to first fall, and peak to lowest.
+
+### 11.5 How it is tested (before anything is called reliable)
+
+1. **Hand-labelled made-up set** (about 40 short exchanges, all made up, no real chat): calmed and held, calmed then relapsed, repair rejected, sarcastic sorry, third-person calm, silence, solution-before-listening. Expected D level, rungs and accepted/rejected written **before** DEM runs.
+2. **CGA-WIKI:** do rungs R2 and R3 appear before a sustained non-attack stretch more than in conversations that went on to attack? Report only as "associated", never accuracy.
+3. **CrowdCounter / CONAN replies:** check the third-party empathy and questioning cues fire and the warning and shaming ones are excluded.
+4. **No-change check:** with DEM on, every FEM and TEM output is identical (as with TEM).
+Numbers from these are behaviour on small sets, not accuracy; no 99% claim.
+
+### 11.6 Updated open questions (add to section 9)
+
+11. Use the five-rung ladder as the behaviour list, or keep it flatter?
+12. Is "accepted by the person it was aimed at" the right test for a repair, with a 3-message answer window?
+13. Should "solution before listening" be shown at all, or kept internal until tested?
+14. Warning and shaming replies count as **not** calming (can escalate): agree?
+15. OK to build the 40-exchange made-up labelled set first (the owner can review expected answers before any code)?
