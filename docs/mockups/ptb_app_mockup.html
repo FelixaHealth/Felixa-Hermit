@@ -238,6 +238,7 @@ svg text{font-family:inherit;fill:var(--ink)}
   <div class="top"><h1>Pre-toxic Patterns</h1><span class="badge">Not proven</span><span class="badge">Describes messages, never people</span></div>
   <div id="pp-list">
     <p class="muted" style="margin:0 0 10px">One box for each question that was asked about the chat. Pick a box to open its details. Nothing from the chat is kept: people show as A, B, C and messages as numbers.</p>
+    <div class="card" style="margin-bottom:12px"><h2 style="margin:0 0 4px">Pattern map</h2><p class="muted" style="margin:0 0 10px">Where each pattern runs along the chat. A longer bar means the steps are spread over more messages. Pick a bar to open the pattern.</p><div id="pp-map" style="display:grid;gap:10px"></div></div>
     <div class="cards" id="pp-cards" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div>
   </div>
   <div id="pp-one" class="hide">
@@ -432,6 +433,14 @@ $('#us-model').onchange=$('#us-range').onchange=usDraw;
 $$('#us-grp button').forEach(b=>b.onclick=()=>{ usG=b.dataset.v; usHide.clear(); $$('#us-grp button').forEach(x=>x.classList.toggle('pri',x===b)); usDraw(); });
 $$('#us-met button').forEach(b=>b.onclick=()=>{ usM=b.dataset.v; $$('#us-met button').forEach(x=>x.classList.toggle('pri',x===b)); usDraw(); });
 usDraw();
+
+/* Pattern map (copied from the previous PTB app: one row per pattern, a bar from its first to its last message, strength n/5) */
+const PPMAP=[[2,11,84,3],[4,4,40,2],[0,1,120,5],[3,30,62,3],[1,18,26,2]];   /* [pattern index, from message, to message, strength 1-5] */
+const STRW=['Low','Mild','Moderate','High','Very high'], TOTAL=120;
+(function(){ const rows=PPMAP.map(m=>({p:PP[m[0]],i:m[0],f:m[1],t:m[2],s:m[3]})).sort((a,b)=>b.s-a.s), pos=n=>(n-1)/(TOTAL-1)*100;
+ $('#pp-map').innerHTML=`<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);padding-left:230px"><span>Message 1</span><span>Message ${TOTAL}</span></div>`+rows.map(r=>{ const l=pos(r.f), w=Math.max(2.5,pos(r.t)-l), left=Math.min(l,100-w), fade=[45,60,80,100,100][r.s-1];
+  return `<div style="display:grid;grid-template-columns:220px minmax(0,1fr);gap:10px;align-items:center"><div style="display:grid;line-height:1.25"><b style="font-size:13px">${r.p.t}</b><span class="muted" style="font-size:12px">${STRW[r.s-1]}, messages ${r.f} to ${r.t}</span></div><div style="position:relative;height:30px;border-radius:8px;background:var(--s1);background-image:linear-gradient(to right,var(--line) 1px,transparent 1px);background-size:25% 100%;border:1px solid var(--line)"><button data-i="${r.i}" title="${r.p.t}: messages ${r.f} to ${r.t}" aria-label="${r.p.t}, strength ${r.s} of 5, messages ${r.f} to ${r.t}. Show this pattern." style="position:absolute;top:3px;bottom:3px;left:${left}%;width:${w}%;border-radius:6px;border:2px solid #BA7517;background:color-mix(in srgb,#EF9F27 ${fade}%,transparent);cursor:pointer;font-weight:800;font-size:12px;color:var(--ink);padding:0 3px"><span style="padding:0 5px;border-radius:4px;background:var(--card);line-height:1.4">${r.s}/5</span></button></div></div>`; }).join('');
+ $$('#pp-map button').forEach(b=>b.onclick=()=>ppOpen(+b.dataset.i)); })();
 </script>
 </body>
 </html>
