@@ -24,16 +24,21 @@ svg{width:100%;height:auto;display:block}
 .btns button{border:1px solid var(--line);background:var(--s1);border-radius:999px;padding:3px 12px;cursor:pointer;font-size:13px}
 .btns button.on{background:#DDF1E8;border-color:#5DAA8A}
 .fade{opacity:.12}
+.dim{opacity:.36}.off{display:none}
+.ctl{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:8px 0;font-size:13px}.ctl label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.tabs{display:flex;gap:4px;margin:10px 0 2px;border-bottom:1px solid var(--line)}.tabs button{border:0;background:none;padding:7px 14px;cursor:pointer;font-size:14px;border-bottom:3px solid transparent}.tabs button.on{border-bottom-color:#2E8A66;font-weight:600}
 </style>
 </head>
 <body>
-<h1>Stage chart (DEM)</h1>
+<h1 id="h1">Stage chart (DEM)</h1>
 <span class="badge">Mockup, not the app</span><span class="badge">Made-up exchanges, people shown as Person A, B, C</span><span class="badge">Describes messages, never people</span><span class="badge">Nothing validated, every rule is a guess</span>
-<p class="note">Same chart as Stage chart (FEM): the grey line is FEM's stage after each message, the dashed amber line is TEM's wording stage. DEM changes neither line; it adds what lowered the stage, whether the other side accepted it, how far it fell and whether it held. Three made-up exchanges together show every DEM mark. FEM's own marks are left off on purpose. Click a mark group below to show only that group.</p>
+<p class="note">Same chart as Stage chart (FEM): the grey line is FEM's stage after each message, the dashed amber line is TEM's wording stage. DEM changes neither line; it adds what lowered the stage, whether the other side accepted it, how far it fell and whether it held. Three made-up exchanges together show every DEM mark. FEM and TEM marks can be added as faded layers. Click a mark group below to show only that group.</p>
+<div class="tabs" id="view" role="tablist" aria-label="Stage chart view"><button class="on" data-v="dem" role="tab">Stage chart (DEM)</button><button data-v="fem" role="tab">Stage chart (FEM)</button><button data-v="tem" role="tab">Stage chart (TEM)</button></div>
+<div class="ctl" id="lay"><b>Also show, faded:</b><label><input type="checkbox" data-l="fem"> FEM marks</label><label><input type="checkbox" data-l="tem"> TEM marks</label><label><input type="checkbox" data-l="dem"> DEM marks</label><span class="note">The view you pick is drawn in full; the layers you tick are drawn faded behind it.</span></div>
 <div class="btns" id="flt"></div>
 <div id="panels"></div>
 
-<section class="card"><h2>Every mark</h2><p class="note">Only DEM's own marks. FEM and TEM marks (T, I, E, B, G, R, Q, HR, empathy, disagreement) are not drawn here; they stay on their own charts.</p><div class="leg" id="leg"></div></section>
+<section class="card"><h2>Marks shown</h2><p class="note">The legend follows the layers that are on.</p><div class="leg" id="leg"></div></section>
 
 <script>
 const MK={T:['#FBEBD8','#D9A55B','#6B3F0A','S1 Tension: first sign of tension'],I:['#F9C77A','#D49A33','#5A3A06','S2 Incident: first hostile message'],E:['#EE9A7E','#C46C4F','#5A1F10','S3 Escalation: the hostility feeds itself'],B:['#E04B4A','#B02A2A','#ffffff','S4 Breakdown: the exchange has broken down'],G:['#DDF1E8','#5DAA8A','#0B4F3A','Calming: a repair message (rung 3: apology, owning it, thanks)'],R:['#9BC45A','#6A9A2B','#1F3A06','Resolved: calmed, accepted and held'],Q:['#ECEBFB','#8C86D8','#3C3489','Frozen out: third unanswered message'],HR:['#000','#555','#fff','High Risk: held for a person, never calmed']};
@@ -86,28 +91,46 @@ const EX=[
  it:[['beh','Rung 4 Influence',5,(x,y)=>S.rung('4',x,y),'a'],['fall','Solution before listening: no rung 1 to 3 before rung 4',5,S.flag,'b'],['out','Rejected',6,S.no,'b'],
   ['out','Unanswered',7,S.ring,'b'],['out','Unanswered',8,S.ring,'b'],['out','Unanswered',9,S.ring,'b'],['out','Unanswered',10,S.ring,'b'],['out','Unanswered',11,S.ring,'b'],['out','Unanswered',12,S.ring,'b']]}
 ];
+
+const tox=(x,y)=>`${tr(x,y,'#EF9F27','#B9720F')}<circle cx="${x}" cy="${y+3}" r="6" fill="#3a2406"/><rect x="${x-3.5}" y="${y+7}" width="7" height="5" rx="1.5" fill="#3a2406"/><circle cx="${x-2.4}" cy="${y+2.4}" r="1.5" fill="#EF9F27"/><circle cx="${x+2.4}" cy="${y+2.4}" r="1.5" fill="#EF9F27"/>`;
+const ch=k=>(x,y)=>S.chip(k,x,y);
+const EXTRA=[
+ [['fem','T',2,ch('T'),'a'],['fem','I',3,ch('I'),'a'],['fem','E',4,ch('E'),'a'],['fem','B',5,ch('B'),'a'],['fem','G',7,ch('G'),'a'],['fem','G',11,ch('G'),'a'],['fem','Disagreement',4,S.dis,'b'],['fem','Empathy',11,S.emp,'b'],
+  ['tem','Toxic match',4,tox,'b'],['tem','Toxic match',5,tox,'b'],['tem','Toxic match',10,tox,'b'],['tem','HR',9,ch('HR'),'a']],
+ [['fem','T',2,ch('T'),'a'],['fem','I',3,ch('I'),'a'],['fem','E',4,ch('E'),'a'],['fem','G',6,ch('G'),'a'],['fem','Empathy',3,S.emp,'b'],['fem','R',10,ch('R'),'a'],['tem','Toxic match',4,tox,'b']],
+ [['fem','T',2,ch('T'),'a'],['fem','I',3,ch('I'),'a'],['fem','E',6,ch('E'),'a'],['fem','Q',9,ch('Q'),'a'],['tem','Toxic match',6,tox,'b']]
+];
+let VIEW='dem', LAY={fem:false,tem:false,dem:true};
+const layerOf=g=>g==='fem'||g==='tem'?g:'dem';
 let ACTIVE=null;
-function chart(e,i){
+function chart(e,i){ const ALL=e.it.concat(EXTRA[i]||[]);
   let o=''; for(let s=0;s<=4;s++) o+=`<line x1="80" x2="930" y1="${Y(s)}" y2="${Y(s)}" stroke="currentColor" stroke-opacity=".3" stroke-dasharray="6 5"/><text x="24" y="${Y(s)+6}" font-size="17" fill="#1f1e1d">${SL[s]}</text>`;
   for(let n=1;n<=12;n++) o+=`<text x="${X(n)}" y="${Y(0)+78}" font-size="16" text-anchor="middle" fill="#5f5e5a">${e.start+n-1}</text><text x="${X(n)}" y="${Y(0)+98}" font-size="14" text-anchor="middle" fill="#8a8984">${e.who[n-1]}</text>`;
   o+=`<text x="24" y="${Y(0)+98}" font-size="13" fill="#8a8984">Person</text>`;
   /* shaded falls */
-  for(let n=2;n<=12;n++){ if(e.fem[n-1]<e.fem[n-2]) o+=`<rect x="${X(n-1)}" y="${Y(e.fem[n-2])}" width="${X(n)-X(n-1)}" height="${Y(e.fem[n-1])-Y(e.fem[n-2])}" fill="#2E8A66" fill-opacity=".16"/>`; }
+  for(let n=2;n<=12;n++){ if(e.fem[n-1]<e.fem[n-2]) o+=`<rect x="${X(n-1)}" y="${Y(e.fem[n-2])}" width="${X(n)-X(n-1)}" height="${Y(e.fem[n-1])-Y(e.fem[n-2])}" fill="#2E8A66" fill-opacity=".16" class="mk" data-g="shade" data-l="dem"/>`; }
   o+=`<path d="${e.tem.map((s,j)=>(j?'L':'M')+X(j+1)+','+Y(s)).join(' ')}" fill="none" stroke="#B9720F" stroke-width="2.6" stroke-dasharray="6 5"/>`;
   o+=`<path d="${e.fem.map((s,j)=>(j?'L':'M')+X(j+1)+','+Y(s)).join(' ')}" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="3.6" stroke-linejoin="round"/>`;
   e.fem.forEach((s,j)=>{o+=`<circle cx="${X(j+1)}" cy="${Y(s)}" r="6" fill="#5f5e5a"><title>Message ${e.start+j}: S${s} (FEM), S${e.tem[j]} (TEM)</title></circle>`});
   const slot={}; /* stack marks at the same message and side */
-  e.it.forEach(([g,name,n,f,side])=>{ const k=n+side; const d=slot[k]=(slot[k]||0)+1; const base=e.fem[n-1]; const y=side==='a'?Y(base)+OFFA-(d-1)*40:Y(base)+OFFB+(d-1)*36;
-    o+=`<g class="mk" data-g="${g}"><title>Message ${e.start+n-1}: ${name}</title>${f(X(n),y)}</g>`; });
-  return `<section class="card"><h2>${e.title}</h2><div class="sum"><b>Reading:</b> ${e.sum}</div><div class="lv" aria-label="DEM level">${['D0 None','D1 Attempt','D2 Easing','D3 Calmed','D4 Resolved'].map((t,k)=>`<span class="${k===e.level?'on':''}">${t}</span>`).join('')}</div><svg viewBox="0 0 960 ${Y(0)+112}" role="img" aria-label="${e.title}">${o}</svg></section>`;
+  ALL.forEach(([g,name,n,f,side])=>{ const k=n+side; const d=slot[k]=(slot[k]||0)+1; const base=e.fem[n-1]; const y=side==='a'?Y(base)+OFFA-(d-1)*40:Y(base)+OFFB+(d-1)*36;
+    o+=`<g class="mk" data-g="${g}" data-l="${layerOf(g)}"><title>Message ${e.start+n-1}: ${name}</title>${f(X(n),y)}</g>`; });
+  return `<section class="card"><h2>${e.title}</h2><div class="sum" data-l="dem"><b>Reading:</b> ${e.sum}</div><div class="lv" data-l="dem" aria-label="DEM level">${['D0 None','D1 Attempt','D2 Easing','D3 Calmed','D4 Resolved'].map((t,k)=>`<span class="${k===e.level?'on':''}">${t}</span>`).join('')}</div><svg viewBox="0 -40 960 ${Y(0)+152}" role="img" aria-label="${e.title}">${o}</svg></section>`;
 }
 document.getElementById('panels').innerHTML=EX.map(chart).join('');
+function apply(){ LAY[VIEW]=true;
+ document.querySelectorAll('#lay input').forEach(c=>{c.checked=LAY[c.dataset.l]; c.disabled=c.dataset.l===VIEW;});
+ document.querySelectorAll('[data-l]').forEach(el=>{ if(el.closest('#lay')) return; const l=el.dataset.l; el.classList.toggle('off',!LAY[l]); el.classList.toggle('dim',LAY[l]&&l!==VIEW); });
+ document.getElementById('flt').style.display=VIEW==='dem'?'flex':'none';
+ document.querySelectorAll('#view button').forEach(b=>b.classList.toggle('on',b.dataset.v===VIEW)); document.getElementById('h1').textContent='Stage chart ('+VIEW.toUpperCase()+')'; }
+document.querySelectorAll('#view button').forEach(b=>b.onclick=()=>{VIEW=b.dataset.v; LAY={fem:false,tem:false,dem:false}; LAY[VIEW]=true; apply();});
+document.querySelectorAll('#lay input').forEach(c=>c.onchange=()=>{LAY[c.dataset.l]=c.checked; apply();});
 const F=document.getElementById('flt');
 F.innerHTML='<button class="on" data-g="">All marks</button>'+Object.entries(GROUPS).map(([k,v])=>`<button data-g="${k}">${v}</button>`).join('');
-F.querySelectorAll('button').forEach(b=>b.onclick=()=>{F.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.mk').forEach(m=>m.classList.toggle('fade',!!b.dataset.g&&m.dataset.g!==b.dataset.g));});
+F.querySelectorAll('button').forEach(b=>b.onclick=()=>{F.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.mk').forEach(m=>m.classList.toggle('fade',!!b.dataset.g&&m.dataset.l==='dem'&&m.dataset.g!==b.dataset.g&&m.dataset.g!=='shade'));});
 const sv=(inner,w=40,h=32,vb)=>`<svg width="${w}" height="${h}" viewBox="${vb||'-20 -16 40 32'}" aria-hidden="true" style="flex:none;width:${w}px">${inner}</svg>`;
 const item=(g,t)=>`<div>${g}<span>${t}</span></div>`;
-document.getElementById('leg').innerHTML=
+const LEGDEM=
  '<h3>Behaviours (the stairway, in order)</h3>'+
  ['1','2','3','4','5'].map(k=>item(sv(S.rung(k,0,0)),L5[k])).join('')+
 item(sv(S.third(0,0)),'Third person calms: a writer not in the conflict; counted for empathy, a question or humour, never for a warning or shaming')+
@@ -116,6 +139,11 @@ item(sv(S.third(0,0)),'Third person calms: a writer not in the conflict; counted
  '<h3>Fall, relapse, resolved, flag</h3>'+
  item(sv(S.fall(0,0)),'Fall: the stage went down after an accepted behaviour (green shading on the chart)')+item(sv(S.fall(0,0,true)),'Fell without a visible behaviour: only the FEM cool-down')+item(sv(S.rel(0,0)),'Relapse: rose again within the hold window of 10 messages')+item(sv(S.d4(0,0),48),'Resolved (D4): calmed, other side accepted or agreed, and held')+item(sv(S.flag(0,0)),'Solution before listening: rung 4 with no rung 1 to 3 first (reported, never a judgement of a person)')+
  '<h3>Levels (chips above each chart)</h3>'+item('<b style="width:40px">D0</b>','None: at or below S1, or no calming behaviour')+item('<b style="width:40px">D1</b>','Attempt: behaviour present, none accepted, no fall')+item('<b style="width:40px">D2</b>','Easing: an accepted repair and the stage fell one')+item('<b style="width:40px">D3</b>','Calmed: fell two or more, or to S0 or S1, and held')+item('<b style="width:40px">D4</b>','Resolved: D3 and the other side changed what it does');
+
+const LEGFEM=item(sv(S.chip('T',0,0)),MK.T[3])+item(sv(S.chip('I',0,0)),MK.I[3])+item(sv(S.chip('E',0,0)),MK.E[3])+item(sv(S.chip('B',0,0)),MK.B[3])+item(sv(S.chip('G',0,0)),MK.G[3])+item(sv(S.chip('R',0,0)),MK.R[3])+item(sv(S.chip('Q',0,0)),MK.Q[3])+item(sv(S.emp(0,0),40,32,'-20 -20 40 36'),'Empathy: an empathic message')+item(sv(S.dis(0,0),40,32),'Disagreement: opposing views');
+const LEGTEM=item(sv(tox(0,0),40,32,'-20 -20 40 36'),'Toxic: a message with a toxic match')+item(sv(S.chip('HR',0,0),58),MK.HR[3]);
+document.getElementById('leg').innerHTML=`<div data-l="dem" style="display:contents"><h3>DEM marks</h3>${LEGDEM}</div><div data-l="fem" style="display:contents"><h3>FEM marks</h3>${LEGFEM}</div><div data-l="tem" style="display:contents"><h3>TEM marks</h3>${LEGTEM}</div>`;
+apply();
 </script>
 </body>
 </html>
