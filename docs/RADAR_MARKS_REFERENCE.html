@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar: stage charts and marks for FEM, TEM, DEM and High Risk</title>
+<style>
+:root{--ink:#1f1e1d;--ink2:#5f5e5a;--ink3:#8a8984;--line:rgba(0,0,0,.14);--s1:#f7f6f2}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:980px;padding:28px 22px 60px;color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#fff}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:22px;margin:38px 0 6px;padding-top:10px;border-top:2px solid var(--line)}h3{font-size:16px;margin:22px 0 6px}
+p{margin:6px 0}.lead{color:var(--ink2);font-size:16px}
+.badge{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 10px;margin:2px 6px 2px 0;background:var(--s1);color:var(--ink2)}
+.fig{border:1px solid var(--line);border-radius:10px;padding:12px 12px 6px;margin:12px 0;background:#fff;break-inside:avoid}
+.fig svg{width:100%;height:auto;display:block}
+.cap{font-size:13px;color:var(--ink2);margin:4px 2px 6px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px;break-inside:avoid}
+th,td{border:1px solid var(--line);padding:6px 9px;vertical-align:middle;text-align:left}
+th{background:var(--s1);font-weight:600}
+td.g{width:74px;text-align:center;padding:4px}td.g svg{display:block;margin:auto}
+.box{border-left:4px solid #5DAA8A;background:var(--s1);padding:8px 12px;margin:10px 0;font-size:14px;border-radius:0 8px 8px 0}
+.box.warn{border-color:#D49A33}.box.hr{border-color:#000}
+.toc{columns:2;font-size:14px;margin:8px 0 0}.toc a{color:inherit}
+@media print{body{padding:0;font-size:12.5px}h2{break-before:page}h2:first-of-type{break-before:auto}.fig,table{break-inside:avoid}}
+</style>
+</head>
+<body>
+<h1>Radar: stage charts and marks</h1>
+<p class="lead">What FEM, TEM, DEM and High Risk each draw, what every mark means, and how they sit on one chart. Reference sheet, 2026-11-18.</p>
+<span class="badge">Made-up exchanges only</span><span class="badge">People shown as Person A, B, C</span><span class="badge">Describes messages, never people</span><span class="badge">Nothing stored from chats, reports are graphs only</span><span class="badge">DEM is a design, not built</span><span class="badge">Every threshold is an untested guess</span>
+
+<div class="toc"><a href="#how">1. How to read a chart</a><br><a href="#fem">2. FEM, the conflict stages</a><br><a href="#tem">3. TEM, the toxic wording stages</a><br><a href="#dem">4. DEM, de-escalation</a><br><a href="#hr">5. High Risk</a><br><a href="#all">6. All four on one chart</a><br><a href="#rules">7. Rules that never change</a><br><a href="#open">8. Open points</a></div>
+
+<h2 id="how">1. How to read a chart</h2>
+<p>Every stage chart shows <b>one exchange</b> (about 12 messages, or a longer stretch where noted). Left to right are messages, bottom to top are stages S0 to S4. Each reader draws its own line and its own marks. A mark never moves a stage on another reader's line.</p>
+<table>
+<tr><th>Reader</th><th>Reads</th><th>Draws</th><th>Status</th></tr>
+<tr><td><b>FEM</b> Felixa Escalation Model</td><td>behaviour and text signs: who writes to whom, pace, repeats, boundaries, repairs</td><td>solid grey line S0 to S4, marks T I E B G R Q, empathy triangle, disagreement arrows</td><td>built, held, unvalidated</td></tr>
+<tr><td><b>TEM</b> Toxic Escalation Module</td><td>toxic wording only (insults, hate, aggression, gaming toxicity)</td><td>dashed amber line S2 to S4, toxic triangles</td><td>built, held, unvalidated</td></tr>
+<tr><td><b>DEM</b> De-escalation Model</td><td>what lowered a stage, whether the other side accepted it, how far and whether it held</td><td>rungs 1 to 5, accepted / rejected / unanswered, fall, relapse, resolved</td><td><b>design only</b> (docs/DEM_DESIGN.md); the marks are a mockup</td></tr>
+<tr><td><b>HR</b> High Risk</td><td>held matches of the High Risk lane (threats, plans, coercion, grooming, doxing and similar)</td><td>black HR chip in its own lane, never a stage number</td><td>built by the other session; shown here only as a marker</td></tr>
+</table>
+<div class="box">On the Results overview the S line shows max(FEM stage, TEM stage up to S4) and says what drove each rise: "conflict" (FEM) or "wording" (TEM). HR stays out of the numbers as a black marker. DEM changes none of this.</div>
+
+<h2 id="fem">2. FEM: the conflict stages</h2>
+<p>FEM reads how a conflict is shaped, not single words. Stages only go up, except through the cool-down after a repair: the stage drops one step after 3 messages with no sign (a guess to be tested). Behaviour can raise the outlook but never the stage.</p>
+<table>
+<tr><th>Stage</th><th>Name</th><th>Meaning</th></tr>
+<tr><td>S0</td><td>Neutral</td><td>no sign</td></tr>
+<tr><td>S1</td><td>Tension</td><td>first sign of tension (the pre-toxic stage)</td></tr>
+<tr><td>S2</td><td>Hostile incident</td><td>the first hostile message</td></tr>
+<tr><td>S3</td><td>Escalation</td><td>the hostility feeds itself</td></tr>
+<tr><td>S4</td><td>Breakdown</td><td>the exchange has broken down (polarisation)</td></tr>
+</table>
+<div class="fig"><div id="f1"></div><p class="cap">Figure 1. FEM on one made-up exchange. The quiet track (Q0 to Q3, being left out) is its own strip under the chart; it is independent of the stage line.</p></div>
+<h3>FEM marks</h3>
+<div id="t-fem"></div>
+
+<h2 id="tem">3. TEM: the toxic wording stages</h2>
+<p>TEM continues FEM's stage line from S2 and reads wording only. It changes nothing in FEM. <b>Up</b>: at once to the highest stage in the last 10 messages. <b>Down</b>: one stage after 10 messages with nothing at or above it, to 0 after 20. Peak is always kept. Names the pattern, never quotes a word, never scores a person.</p>
+<table>
+<tr><th>Stage</th><th>Name</th><th>What puts a chat here (summary)</th></tr>
+<tr><td>S2</td><td>Hostile incident (shown, FEM's)</td><td>one mild wording: rude or spam-like</td></tr>
+<tr><td>S3</td><td>Toxic</td><td>person-aimed insults, disrespect, personal attacks; gaming toxicity; or a mild wording that repeats at the same person within 10 messages or follows a stop</td></tr>
+<tr><td>S4</td><td>Very toxic</td><td>hate and aggression, certain High Risk wording entries, or the third Toxic match at the same person within 20 messages</td></tr>
+<tr><td>HR</td><td>High Risk</td><td>separate field, see section 5</td></tr>
+</table>
+<div class="fig"><div id="f2"></div><p class="cap">Figure 2. TEM over 30 messages. The line rises at once with each match, then steps down one stage per 10 quiet messages. The faded triangle was lowered one stage at the Normal level by policy v3 (item 4) and is kept on the chart with its note.</p></div>
+<h3>TEM marks</h3>
+<div id="t-tem"></div>
+
+<h2 id="dem">4. DEM: de-escalation</h2>
+<p>DEM is the third reader. It does not move FEM or TEM; it describes the fall: which behaviour lowered the stage, whether the other side accepted it, how fast and how far it fell, and whether it held (10 messages). Built from the FBI Behavioral Change Stairway (rungs, in order), Gottman repair attempts (accepted or rejected by the next answer), politeness and counterspeech cues. <b>Design only, nothing validated.</b> Details: docs/DEM_DESIGN.md.</p>
+<table>
+<tr><th>Level</th><th>Name</th><th>Rule</th></tr>
+<tr><td>D0</td><td>None</td><td>at or below S1, or no calming behaviour</td></tr>
+<tr><td>D1</td><td>Attempt</td><td>a behaviour is present, none accepted, no fall</td></tr>
+<tr><td>D2</td><td>Easing</td><td>an accepted repair and the stage fell one</td></tr>
+<tr><td>D3</td><td>Calmed</td><td>fell two or more, or to S0 or S1, and held</td></tr>
+<tr><td>D4</td><td>Resolved</td><td>D3 and the other side changed what it does or agreed</td></tr>
+</table>
+<div class="fig"><div id="f3"></div><p class="cap">Figure 3. DEM on one made-up exchange: a repair accepted, a second one rejected with a relapse, then a third person calms. Green shading is a fall.</p></div>
+<h3>DEM marks</h3>
+<div id="t-dem"></div>
+<div class="box warn">Not counted as calming: silence from the person who was pushed (that is the quiet track), "calm down" said at someone, warning or shaming replies, a sarcastic apology followed by the same harm.</div>
+
+<h2 id="hr">5. High Risk</h2>
+<p>High Risk (HR) is read by the other session's detectors and shown as a black marker. It is <b>held for a person to look at</b>, never an alert and never proof. It is separate from every stage line and from the B (breakdown) mark.</p>
+<div class="fig"><div id="f4"></div><p class="cap">Figure 4. HR over 30 messages. The chip sits in its own lane. Once held, it stays: "last held at message n" until a person reviews it. A second held match later is a repeat. No stage line is changed.</p></div>
+<h3>HR marks</h3>
+<div id="t-hr"></div>
+<div class="box hr">Confirming an item as an offence keeps only an anonymous Parent ID, the day, the policy, the mark and the stage. No text. Kept at most 180 days.</div>
+
+<h2 id="all">6. All four on one chart</h2>
+<div class="fig"><div id="f5"></div><p class="cap">Figure 5. One exchange with every reader. FEM marks sit on the line, TEM triangles under it, the HR lane on top and the DEM lane at the bottom, so nothing covers anything else. In the Radar mockup the same marks can be shown as options: the picked reader in full, the others faded.</p></div>
+<h3>Which reader owns which mark</h3>
+<table>
+<tr><th>Mark</th><th>Owner</th><th>Fed by</th></tr>
+<tr><td>T I E B (stage entries)</td><td>FEM</td><td>conflict detectors and text signs</td></tr>
+<tr><td>G calming (a repair message)</td><td>FEM; DEM reads it as rung 3</td><td>repair sign ESC-14</td></tr>
+<tr><td>R resolved</td><td>FEM today; DEM level D4 explains it</td><td>G plus cool-down; DEM adds acceptance and hold</td></tr>
+<tr><td>Q frozen out</td><td>FEM (quiet track)</td><td>reply timing and who answers whom</td></tr>
+<tr><td>Empathy triangle, disagreement arrows</td><td>Tracks (Empathy and Disagreement rows)</td><td>shown on FEM charts; DEM reads empathy as rung 2</td></tr>
+<tr><td>Toxic triangle</td><td>TEM</td><td>Toxic library, gaming definitions</td></tr>
+<tr><td>HR</td><td>High Risk lane</td><td>held matches</td></tr>
+<tr><td>Rungs, accepted / rejected / unanswered, fall, relapse, flag, D4</td><td>DEM (proposed)</td><td>FEM and TEM lines, E row, repair sign, who answered</td></tr>
+</table>
+
+<h2 id="rules">7. Rules that never change</h2>
+<ul>
+<li>Describes messages, never people. No score per person, no lasting label such as "initiator" or "de-escalator".</li>
+<li>People are shown as Person A, B, C. No names anywhere.</li>
+<li>Nothing from a chat is stored except confirmed offences (anonymous, no text). Reports are graphs only.</li>
+<li>Every match is held for a person. No alert, no proof, no accuracy figure before a test. No 99% claim.</li>
+<li>Never fall back on words alone for FEM; without enough behaviour data a chat is "not read", never "calm".</li>
+<li>HR never drops by itself and never changes a stage number.</li>
+<li>Peak is always kept.</li>
+</ul>
+
+<h2 id="open">8. Open points</h2>
+<ul>
+<li><b>Mark letters.</b> The built mockup uses T I E B for FEM's stage entries and R for resolved. The older spec (docs/ESCALATION_MODEL_SPEC.md, section 8) lists Y, W and R as "feeds itself". The mockup letters are used here; the spec should be updated to match.</li>
+<li><b>FEM S3 and S4 versus TEM S3 and S4</b> overlap in number; on the chart the higher wins and the driver is named.</li>
+<li><b>DEM:</b> the questions in docs/DEM_DESIGN.md, section 9 and 11.6, including whether the D mark and the five-rung ladder are wanted.</li>
+</ul>
+
+<script>
+/* ---------- glyphs ---------- */
+const MK={T:['#FBEBD8','#D9A55B','#6B3F0A'],I:['#F9C77A','#D49A33','#5A3A06'],E:['#EE9A7E','#C46C4F','#5A1F10'],B:['#E04B4A','#B02A2A','#ffffff'],G:['#DDF1E8','#5DAA8A','#0B4F3A'],R:['#9BC45A','#6A9A2B','#1F3A06'],Q:['#ECEBFB','#8C86D8','#3C3489'],HR:['#000','#555','#fff']};
+const tri=(x,y,f,s)=>`<polygon points="${x},${y-19} ${x+20},${y+14} ${x-20},${y+14}" fill="${f}" stroke="${s}"/>`;
+const G={
+ chip:(k,x,y)=>{const c=MK[k],w=k==='HR'?54:36;return `<rect x="${x-w/2}" y="${y-15}" width="${w}" height="30" rx="6" fill="${c[0]}" stroke="${c[1]}"/><text x="${x}" y="${y+8}" font-size="21" font-weight="500" text-anchor="middle" fill="${c[2]}">${k}</text>`},
+ emp:(x,y)=>`${tri(x,y,'#9BC45A','#6A9A2B')}<text x="${x}" y="${y+11}" font-size="13" font-weight="500" text-anchor="middle" fill="#1F3A06">E</text>`,
+ dis:(x,y)=>`<g stroke="#185FA5" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M${x-15},${y-6}H${x+14}M${x+8},${y-12}L${x+15},${y-6}L${x+8},${y}"/><path d="M${x+15},${y+8}H${x-14}M${x-8},${y+2}L${x-15},${y+8}L${x-8},${y+14}"/></g>`,
+ tox:(x,y,faded)=>`<g ${faded?'opacity=".38"':''}>${tri(x,y,'#EF9F27','#B9720F')}<circle cx="${x}" cy="${y+3}" r="6" fill="#3a2406"/><rect x="${x-3.5}" y="${y+7}" width="7" height="5" rx="1.5" fill="#3a2406"/><circle cx="${x-2.4}" cy="${y+2.4}" r="1.5" fill="#EF9F27"/><circle cx="${x+2.4}" cy="${y+2.4}" r="1.5" fill="#EF9F27"/></g>`,
+ rung:(k,x,y)=>`<rect x="${x-17}" y="${y-15}" width="34" height="30" rx="15" fill="#E3F3EC" stroke="#2E8A66" stroke-width="1.6"/><text x="${x}" y="${y+7}" font-size="19" font-weight="600" text-anchor="middle" fill="#0B4F3A">${k}</text>`,
+ ok:(x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="#DDF1E8" stroke="#2E8A66" stroke-width="2"/><path d="M${x-6},${y}L${x-2},${y+5}L${x+7},${y-5}" fill="none" stroke="#0B4F3A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`,
+ no:(x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="#FCEBEB" stroke="#A32D2D" stroke-width="2"/><path d="M${x-6},${y-6}L${x+6},${y+6}M${x+6},${y-6}L${x-6},${y+6}" stroke="#A32D2D" stroke-width="2.8" stroke-linecap="round"/>`,
+ none:(x,y)=>`<circle cx="${x}" cy="${y}" r="10" fill="#fff" stroke="#5f5e5a" stroke-opacity=".7" stroke-width="2.4"/>`,
+ fall:(x,y,h)=>`<rect x="${x-18}" y="${y-15}" width="36" height="30" rx="6" fill="${h?'#fff':'#BFE3CF'}" stroke="#2E8A66" stroke-width="${h?2:1.4}" ${h?'stroke-dasharray="4 3"':''}/><path d="M${x},${y-8}V${y+8}M${x-7},${y+1}L${x},${y+8}L${x+7},${y+1}" fill="none" stroke="#0B4F3A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+ hfall:(x,y)=>G.fall(x,y,true),
+ rel:(x,y)=>`<rect x="${x-18}" y="${y-15}" width="36" height="30" rx="6" fill="#FCEBEB" stroke="#A32D2D" stroke-width="1.6"/><path d="M${x},${y+8}V${y-8}M${x-7},${y-1}L${x},${y-8}L${x+7},${y-1}" fill="none" stroke="#A32D2D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+ third:(x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.8"/><circle cx="${x}" cy="${y-3}" r="4" fill="#0C447C"/><path d="M${x-8},${y+9}a8,6 0 0 1 16,0z" fill="#0C447C"/>`,
+ flag:(x,y)=>`<path d="M${x-8},${y+14}V${y-14}H${x+14}L${x+8},${y-6}L${x+14},${y+2}H${x-8}" fill="#FAEEDA" stroke="#B9720F" stroke-width="2" stroke-linejoin="round"/>`,
+ d4:(x,y)=>`<rect x="${x-21}" y="${y-15}" width="42" height="30" rx="6" fill="#9BC45A" stroke="#6A9A2B"/><text x="${x}" y="${y+8}" font-size="20" font-weight="600" text-anchor="middle" fill="#1F3A06">D4</text>`
+};
+const chip=k=>(x,y)=>G.chip(k,x,y), rung=k=>(x,y)=>G.rung(k,x,y);
+const small=(g,w=44)=>`<svg width="${w}" height="34" viewBox="${-w/2} -19 ${w} 38" aria-hidden="true">${g(0,0)}</svg>`;
+
+/* ---------- chart ---------- */
+const SL=['S0','S1','S2','S3','S4'], TOP=70, Y=s=>TOP+(4-s)*50;
+function chart(c){ const N=c.n||12, L=100, R=930, X=n=>N===1?L:L+(n-1)*(R-L)/(N-1); let o='', lanes=[];
+  const lane=(y,t,rows)=>`<text x="10" y="${y+5}" font-size="13" fill="#5f5e5a">${t}</text><line x1="${L-14}" x2="${R+10}" y1="${y}" y2="${y}" stroke="currentColor" stroke-opacity=".12"/>`;
+  for(let s=0;s<=4;s++) o+=`<line x1="${L-14}" x2="${R+10}" y1="${Y(s)}" y2="${Y(s)}" stroke="currentColor" stroke-opacity=".28" stroke-dasharray="6 5"/><text x="24" y="${Y(s)+5}" font-size="16" fill="#1f1e1d">${SL[s]}</text>`;
+  const yHR=24, yDEM=Y(0)+58, yNum=Y(0)+(c.demLane?166:62), yQ=Y(0)+92;
+  if(c.hrLane) o+=lane(yHR,'HR lane'); if(c.demLane) o+=lane(yDEM,'DEM lane')+`<rect x="${L-14}" y="${yDEM-20}" width="${R-L+24}" height="104" rx="8" fill="#2E8A66" fill-opacity=".05"/>`;
+  const step=Math.max(1,Math.round(N/12)); for(let n=1;n<=N;n++) if(n%step===0||n===1) o+=`<text x="${X(n)}" y="${yNum}" font-size="14" text-anchor="middle" fill="#5f5e5a">${n}</text>`;
+  if(c.fem&&c.falls) for(let n=2;n<=N;n++) if(c.fem[n-1]<c.fem[n-2]) o+=`<rect x="${X(n-1)}" y="${Y(c.fem[n-2])}" width="${X(n)-X(n-1)}" height="${Y(c.fem[n-1])-Y(c.fem[n-2])}" fill="#2E8A66" fill-opacity=".16"/>`;
+  const base=c.fem||c.tem;
+  if(c.tem) o+=`<path d="${c.tem.map((s,j)=>(j?'L':'M')+X(j+1)+','+Y(s)).join(' ')}" fill="none" stroke="#B9720F" stroke-width="2.8" stroke-dasharray="6 5"/>`;
+  if(c.fem) o+=`<path d="${c.fem.map((s,j)=>(j?'L':'M')+X(j+1)+','+Y(s)).join(' ')}" fill="none" stroke="currentColor" stroke-opacity=".62" stroke-width="3.6" stroke-linejoin="round"/>`;
+  if(c.fem&&N<=14) c.fem.forEach((s,j)=>o+=`<circle cx="${X(j+1)}" cy="${Y(s)}" r="5.5" fill="#5f5e5a"/>`);
+  if(c.hrHold) o+=`<rect x="${X(c.hrHold[0])}" y="${yHR-4}" width="${X(c.hrHold[1])-X(c.hrHold[0])}" height="8" rx="4" fill="#000" fill-opacity=".14"/><text x="${X(c.hrHold[0])+34}" y="${yHR+38}" font-size="13" fill="#1f1e1d">last held at message ${c.hrHold[0]}, not lowered</text>`;
+  const slot={};
+  (c.items||[]).forEach(([k,n,pos,x2])=>{ const bl=c.baseLine||base, s=bl[n-1]; let y; const key=n+pos; const d=slot[key]=(slot[key]||0)+1;
+    if(pos==='hr') y=yHR; else if(pos==='dem') y=yDEM+(d-1)*34; else if(pos==='a') y=Y(s)-38-(d-1)*38; else y=Y(s)+34+(d-1)*36;
+    o+=`<g><title>Message ${n}: ${k}</title>${k==='rung'?G.rung(x2,X(n),y):G[k]?G[k](X(n),y,x2):''}${/^[A-Z]{1,2}$/.test(k)&&!G[k]?G.chip(k,X(n),y):''}</g>`; });
+  if(c.quiet){ const q=c.quiet; o+=`<text x="10" y="${yQ-10}" font-size="14" font-weight="600" fill="#1f1e1d">Quiet track</text><line x1="${L}" x2="${R}" y1="${yQ+8}" y2="${yQ+8}" stroke="currentColor" stroke-opacity=".3" stroke-dasharray="6 5"/>`;
+    for(let n=1;n<=N;n++){ if(n<=q.answered) o+=`<circle cx="${X(n)}" cy="${yQ+8}" r="5.5" fill="#8a8984"/>`; else if(q.none.includes(n)) o+=`<circle cx="${X(n)}" cy="${yQ+8}" r="9" fill="#fff" stroke="#5f5e5a" stroke-opacity=".7" stroke-width="2.2"/>`; }
+    o+=G.chip('Q',X(q.q),yQ-18); }
+  const H=Y(0)+(c.quiet?130:c.demLane?182:80);
+  return `<svg viewBox="0 0 960 ${H}" role="img" aria-label="${c.label}">${o}</svg>`; }
+
+/* ---------- figures ---------- */
+document.getElementById('f1').innerHTML=chart({label:'FEM stage chart on a made-up exchange',n:12,fem:[0,1,2,3,4,4,3,3,2,1,0,0],
+ items:[['T',2,'a'],['I',3,'a'],['E',4,'a'],['B',5,'a'],['G',7,'a'],['G',9,'a'],['R',11,'a'],['dis',4,'b'],['emp',6,'b']],quiet:{answered:6,none:[7,8,9],q:9}});
+document.getElementById('f2').innerHTML=(()=>{ const N=30, m={3:2,5:3,6:3,9:4,12:3}; let cur=0,last=0; const tem=[]; for(let n=1;n<=N;n++){ if(m[n]&&m[n]>=cur){ cur=m[n]; last=n; } else if(cur>0&&n-last>=10){ cur=cur-1; if(cur<2) cur=0; last=n; } tem.push(cur); }
+ return chart({label:'TEM stage chart over 30 messages',n:N,tem,items:[['tox',3,'b'],['tox',5,'b'],['tox',6,'b'],['tox',9,'b'],['tox',12,'b',true]]}); })();
+const dem=[['rung1',6,'a'],['none',7,'b'],['rung3',7,'a'],['ok',8,'b'],['fall',8,'a'],['rung4',9,'a'],['no',10,'b'],['rel',10,'a'],['rung2',11,'b'],['third',11,'a'],['fall',11,'a'],['hfall',12,'a']];
+const D=it=>it.map(([k,n,p,x])=>/^rung\d$/.test(k)?['rung',n,p,k[4]]:[k,n,p,x]);
+document.getElementById('f3').innerHTML=chart({label:'DEM marks on a made-up exchange',n:12,fem:[0,1,2,3,4,4,4,3,3,4,3,2],tem:[0,0,2,3,3,3,3,2,2,3,2,2],falls:true,items:D(dem)});
+document.getElementById('f4').innerHTML=chart({label:'High Risk marker over 30 messages',n:30,fem:[0,0,1,1,2,2,2,3,3,3,3,3,3,3,3,3,3,3,2,2,2,2,2,2,1,1,1,1,0,0],hrLane:true,hrHold:[14,30],items:[['HR',14,'hr'],['HR',22,'hr']]});
+document.getElementById('f5').innerHTML=chart({label:'FEM, TEM, DEM and HR on one chart',n:12,fem:[0,1,2,3,4,4,4,3,3,4,3,2],tem:[0,0,2,3,3,3,3,2,2,3,2,2],falls:true,hrLane:true,demLane:true,
+ items:[['T',2,'a'],['I',3,'a'],['E',4,'a'],['B',5,'a'],['dis',4,'b'],['tox',4,'b'],['tox',10,'b'],['HR',9,'hr'],...D(dem).map(([k,n,p,x])=>[k,n,'dem',x])]});
+
+/* ---------- mark tables ---------- */
+const row=(g,name,means,rule)=>`<tr><td class="g">${g}</td><td><b>${name}</b></td><td>${means}</td><td>${rule}</td></tr>`;
+const tbl=rows=>`<table><tr><th>Mark</th><th>Name</th><th>Means</th><th>Rule or note</th></tr>${rows.join('')}</table>`;
+document.getElementById('t-fem').innerHTML=tbl([
+ row(small(chip('T')),'T Tension','S1: first sign of tension','one mark, at the first message that reaches S1'),
+ row(small(chip('I')),'I Incident','S2: first hostile message','first message at S2 or higher'),
+ row(small(chip('E')),'E Escalation','S3: the hostility feeds itself','first message at S3 or higher'),
+ row(small(chip('B')),'B Breakdown','S4: the exchange has broken down','first message at S4. Not the same as HR'),
+ row(small(chip('G')),'G Calming','a repair message (apology, owning it, stepping back)','the stage drops only after 3 messages with no sign; "resolved" only when the other side accepts'),
+ row(small(chip('R')),'R Resolved','the exchange has calmed down','green; DEM level D4 explains it'),
+ row(small(chip('Q')),'Q Frozen out','third unanswered message of one person','on the quiet track Q0 to Q3; reports a pattern, never a motive'),
+ row(small(G.emp,48),'Empathy','an empathic message','from the Tracks Empathy row, only when that track was ticked'),
+ row(small(G.dis,48),'Disagreement','opposing views','shown only when the chat gives it; DEM reads it as calm when the message has no sign')]);
+document.getElementById('t-tem').innerHTML=tbl([
+ row(small((x,y)=>G.tox(x,y),48),'Toxic','a message with a toxic match','names the pattern only; stage S2, S3 or S4 follows the match and the repeat rules'),
+ row(small((x,y)=>G.tox(x,y,true),48),'Toxic, lowered','the same match lowered one stage by the policy (Normal level)','kept on the chart with its note: "may be game banter, a person decides"; High Risk is never lowered'),
+ row('<svg width="48" height="14" viewBox="0 0 48 14"><line x1="2" x2="46" y1="7" y2="7" stroke="#B9720F" stroke-width="3" stroke-dasharray="7 5"/></svg>','TEM line','the toxic wording stage S2 to S4','up at once, down one stage per 10 quiet messages, to 0 after 20'),
+ row('<span style="font-size:12px;color:#5f5e5a">text</span>','Markers "repeated" and "after a stop"','2 or more at the same stage at the same person within 10 messages; or after a stop request','if the person aimed at cannot be told, no marker and no promotion')]);
+document.getElementById('t-dem').innerHTML=tbl([
+ row(small(rung('1')),'Rung 1 Listening','restates or asks to understand','needs a small word rule (new)'),
+ row(small(G.emp,48),'Rung 2 Empathy','names or acknowledges the other\'s feeling','drawn as the empathy triangle on FEM; its own numbered chip in DEM views'),
+ row(small(rung('3')),'Rung 3 Repair','apology, owning it, thanks, warmth with no sign','FEM repair sign ESC-14 and politeness cues; in FEM views it is G'),
+ row(small(rung('4')),'Rung 4 Influence','proposes a pause or a next step','needs a small word rule (new)'),
+ row(small(rung('5')),'Rung 5 Behaviour change','the other side stops or agrees','accepted stop request, agreement'),
+ row(small(G.third),'Third person calms','a writer not in the conflict calms','counted for empathy, a question or humour; never for warning or shaming'),
+ row(small(G.ok),'Accepted','the person it was aimed at answered within 3 messages with no sign','Gottman repair test'),
+ row(small(G.no),'Rejected','the answer hits back or dismisses','the repair failed'),
+ row(small(G.none),'Unanswered','no answer in range','with times, a long gap; silence is never counted as calm'),
+ row(small(G.fall),'Fall','the stage went down after an accepted behaviour','green shading between the two points'),
+ row(small(G.hfall),'Fall, no visible behaviour','only the FEM cool-down lowered it','dashed outline'),
+ row(small(G.rel),'Relapse','the stage rose again within 10 messages of a fall','D4 is not given'),
+ row(small(G.flag),'Solution before listening','rung 4 with no rung 1 to 3 before it','reported as a pattern in the message order, never a judgement of a person'),
+ row(small(G.d4,52),'D4 Resolved','calmed, accepted and held','replaces nothing: FEM\'s R keeps drawing')]);
+document.getElementById('t-hr').innerHTML=tbl([
+ row(small(chip('HR'),60),'HR High Risk','a held match of the High Risk lane','black, in its own lane; not a stage number; never an alert or proof'),
+ row('<svg width="70" height="16" viewBox="0 0 70 16"><rect x="2" y="4" width="66" height="8" rx="4" fill="#000" fill-opacity=".14"/></svg>','Held bar','"last held at message n"','sticky: HR never drops by itself, it stays until a person reviews it'),
+ row(small(chip('HR'),60),'Repeated HR','another held match later','only says a held flag repeated; it makes no flag of its own and says nothing about what was said'),
+ row('<span style="font-size:12px;color:#5f5e5a">none</span>','Not drawn by DEM','DEM never lowers, calms or comments on HR','FEM and TEM numbers stay without it')]);
+</script>
+</body>
+</html>
