@@ -110,6 +110,298 @@ svg text{font-family:inherit;fill:var(--ink)}
 .leg2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px;margin-top:10px;font-size:13px}
 .leg2 .lc{display:flex;flex-direction:column;gap:8px;min-width:0}.leg2 .lc div{display:flex;align-items:center;gap:10px}.leg2 svg{flex:none}
 @media(max-width:760px){.leg2{grid-template-columns:1fr}}
+
+/* ---- patterns page: styles of the previous PTB app, scoped to #patterns ---- */
+#patterns{
+  color-scheme: light;
+  --paper: #fcf8f0;
+  --paper-2: #f4ebdb;
+  --surface: #fffefa;
+  --surface-2: #fcf6ea;
+  --ink: #22160f;
+  --ink-2: #5a4636;
+  --ink-3: #6f5b49;
+  --line: #e7dbc4;
+  --line-strong: #cdbb98;
+  --control: #8c7960;
+  --brand-1: #ecc680; --brand-2: #dc9a4a; --brand-3: #c8643c;
+  --brand-grad: linear-gradient(115deg, #ecc680 0%, #dc9a4a 52%, #c8643c 100%);
+  --brand-grad-wide: linear-gradient(100deg, #ecc680 0%, #dc9a4a 55%, #c8643c 100%);
+  --brand-grad-hover: linear-gradient(115deg, #f3d28f 0%, #e5a85a 52%, #d2724a 100%);
+  --accent: #c47a38;
+  --accent-hover: #b36c2c;
+  --accent-ink: #2b1a12;
+  --accent-soft: #fbf0df;
+  --accent-line: #a8602a;
+  --accent-text: #98441c; --gold-text: #7a5a0c;
+  --focus: #1d5fd1;
+  --danger: #a3242b;
+  --danger-soft: #fbe1de;
+  --ok: #2f7d5b; --ok-t: #e0f0e7;
+  --warn: #a8700a; --warn-t: #fff0cc;
+  --care: #8a2a5c; --care-t: #f6dfea;
+  --logo-tile: #2b1a12;
+  --shadow: 0 1px 1px rgba(34, 22, 15, .05), 0 2px 4px rgba(34, 22, 15, .04), 0 14px 32px -14px rgba(34, 22, 15, .22);
+  --shadow-lg: 0 18px 48px -12px rgba(43, 26, 18, .3);
+  --mt-1: #7cc4a4; --mt-2: #e9c46a; --mt-3: #eb9a5c; --mt-4: #e47f74;       /* the sensitivity meter: soft green, gold, amber, coral */
+  --mt-1t: #bfe3d2; --mt-2t: #f1dc9a; --mt-3t: #f4c28f; --mt-4t: #f0a9a0;
+  --sc-1: #7cc4a4; --sc-2: #a5c680; --sc-3: #cdc56f; --sc-4: #e9bf63; --sc-5: #ec9f5c; --sc-6: #e98c68; --sc-7: #e47f74;       /* one colour per section, from the same scale as the meter */
+  --lv1: #2a7a5c; --lv1-t: #d3eee1;
+  --lv2: #6b5c06; --lv2-t: #f4e9b4;
+  --lv3: #8d4a0c; --lv3-t: #f8dcbc;
+  --lv4: #ae3624; --lv4-t: #f8d4cc;
+  --lv5: #8e1233; --lv5-t: #f4d6dc;
+  --lv0: #a99e8e; --lv0-t: #eee7da;
+  --r: 14px;
+  --r-sm: 10px;
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s5: 48px; --s6: 64px;
+  --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+#patterns{
+  --l0: #b85a0a; --l0-t: #fff0d4;
+  --l1: #1f6f8b; --l1-t: #dcecf3;
+  --l2: #6a52b5; --l2-t: #e8e2f6;
+  --pt-arrow: #6f5b49;
+  /* step types: a colour and a tint for each. The picture and the word always come with them. */
+  /* Hues are chosen to be told apart, and none of them says good or bad: there is no red-for-no and no green-for-yes. */
+  --ty-pull: #8a5200; --ty-pull-t: #fff0cf;
+  --ty-push: #25598f; --ty-push-t: #e0ecf8;
+  --ty-ask: #0b6e75; --ty-ask-t: #d8eff0;
+  --ty-limit: #3f4a5c; --ty-limit-t: #e5e9ef;
+  --ty-guilt: #6c3fa0; --ty-guilt-t: #eee4f8;
+  --ty-promise: #5a6a0a; --ty-promise-t: #ecf0cc;
+  --ty-deflect: #9b2f6e; --ty-deflect-t: #f8e2ee;
+  --ty-other: #5b5245; --ty-other-t: #ece7de;
+}
+.badge-np { display: inline-flex; align-items: center; gap: 6px; font-size: .8125rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px dashed var(--line-strong); color: var(--ink-2); background: var(--surface); }
+.badge-np svg { width: 14px; height: 14px; }
+.bp-card { border: 1px solid var(--line); border-top: 6px solid transparent; border-image: var(--brand-grad-wide) 1 0 0 0; border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow); padding: 24px; display: grid; gap: 16px; }
+.bp-headline { font-family: var(--font-display); font-size: clamp(1.35rem, 1rem + 1.6vw, 1.85rem); line-height: 1.25; font-weight: 700; max-width: 40ch; }
+.bp-text { max-width: 68ch; font-size: 1.0625rem; line-height: 1.55; }
+.bp-dyn { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 12px; }
+.bp-dyn li { display: flex; gap: 12px; padding: 12px 14px; border-radius: var(--r-sm); background: var(--surface-2); border: 1px solid var(--line); }
+.bp-dyn p { color: var(--ink-2); font-size: .9375rem; margin-top: 2px; }
+.bp-dot { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .8125rem; background: var(--accent-soft); color: var(--accent-text); border: 1.5px solid var(--accent-line); }
+.bp-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px; }
+.bp-box { padding: 14px 16px; border-radius: var(--r-sm); border: 1px dashed var(--line-strong); }
+.bp-box h3 { font-size: 1rem; margin-bottom: 6px; }
+.bp-box ul, .pt-list ul { list-style: disc; padding-left: 1.2em; display: grid; gap: 6px; }
+.bp-foot { border-top: 1px solid var(--line); padding-top: 10px; }
+.pt-list-wrap { display: grid; gap: 24px; }
+.pt-card { border: 1px solid var(--line); border-left: 6px solid var(--accent-line); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow); overflow: hidden; scroll-margin-top: 16px; }
+.pt-card:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.pt-head { padding: 20px 24px 8px; display: grid; gap: 10px; }
+.pt-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.pt-title h3, .pt-title h4 { font-size: 1.3125rem; line-height: 1.2; }
+.pt-def { color: var(--ink-2); font-size: 1.0625rem; max-width: 70ch; }
+.pt-gauges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.conf-badge { display: inline-flex; align-items: center; gap: 6px; font-size: .8125rem; font-weight: 800; padding: 3px 10px 3px 8px; border-radius: 999px; border: 2px solid var(--ink-2); color: var(--ink); background: var(--surface); }
+.conf-badge svg { width: 15px; height: 15px; }
+.conf-badge.cf-clear { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.conf-badge.cf-likely { border-style: solid; }
+.conf-badge.cf-possible { border-style: dashed; color: var(--ink-2); }
+.pt-meter { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pt-meter .label { font-size: .875rem; color: var(--ink-2); }
+.pt-segs { display: inline-flex; gap: 3px; }
+.pt-segs i { width: 22px; height: 10px; border-radius: 3px; border: 1.5px solid var(--ink-3); }
+.pt-segs i.on { background: var(--accent); border-color: var(--accent-line); }
+.pt-meter b { font-size: .875rem; }
+.pt-diagram { padding: 8px 24px 4px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.dg-fig { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.dg-fig figcaption { font-weight: 650; }
+.dg-host { width: 100%; min-height: 80px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); padding: 8px 0 0; }
+.dg-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .9375rem; }
+.dg-legend li { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.dg-legend b { min-width: 0; overflow-wrap: anywhere; }
+.dg-legend .sw { width: 14px; height: 14px; border-radius: 4px; border: 2.5px solid; flex: none; }
+.dg-legend .sw.l0 { border-color: var(--l0); }
+.dg-legend .sw.l1 { border-color: var(--l1); }
+.dg-legend .sw.l2 { border-color: var(--l2); }
+.dg-legend .sw.l0 { background: var(--l0-t); }
+.dg-legend .sw.l1 { background: var(--l1-t); }
+.dg-legend .sw.l2 { background: var(--l2-t); }
+.dg-words summary { cursor: pointer; font-weight: 650; font-size: .9375rem; display: flex; align-items: center; gap: 6px; min-height: 36px; list-style: none; }
+.dg-words summary::-webkit-details-marker { display: none; }
+.dg-words summary svg { width: 15px; height: 15px; transition: transform .2s var(--ease); }
+.dg-words[open] summary svg { transform: rotate(90deg); }
+.dg-words ol { padding-left: 1.4em; display: grid; gap: 4px; margin-top: 4px; }
+.dg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.dg text { font-family: var(--font); fill: var(--ink); }
+.dg-band { stroke: none; }
+.dg-band.l0 { fill: var(--l0-t); }
+.dg-band.l1 { fill: var(--l1-t); }
+.dg-band.l2 { fill: var(--l2-t); }
+.dg-band { opacity: .55; }
+.dg-dot.l0 { fill: var(--l0); }
+.dg-dot.l1 { fill: var(--l1); }
+.dg-dot.l2 { fill: var(--l2); }
+.dg-lane-t { font-size: 13px; font-weight: 800; }
+.dg-node { fill: var(--surface); stroke-width: 2; }
+.dg-node.l0 { stroke: var(--l0); }
+.dg-node.l1 { stroke: var(--l1); }
+.dg-node.l2 { stroke: var(--l2); }
+.dg-num { stroke-width: 2; }
+.dg-num.l0 { fill: var(--l0-t); stroke: var(--l0); }
+.dg-num.l1 { fill: var(--l1-t); stroke: var(--l1); }
+.dg-num.l2 { fill: var(--l2-t); stroke: var(--l2); }
+.dg-num-t { font-size: 12px; font-weight: 800; }
+.dg-who { font-size: 13px; font-weight: 800; }
+.dg-role { font-size: 11px; font-weight: 500; fill: var(--ink-2); }
+.dg-n { font-size: 11px; font-family: var(--mono); fill: var(--ink-2); }
+.dg-label { font-size: 13px; font-weight: 600; }
+.dg-quote { font-size: 12px; font-style: italic; fill: var(--ink-2); }
+.dg-arrow, .dg-return { fill: none; stroke: var(--pt-arrow); stroke-width: 1.8; stroke-linecap: round; }
+.dg-head { fill: var(--pt-arrow); }
+.dg-return { stroke-width: 2.2; }
+.dg-group { fill: none; stroke: var(--accent-line); stroke-width: 1.8; stroke-dasharray: 6 5; }
+.dg-pill-base { fill: var(--surface); }
+.dg-pill { fill: var(--accent-soft); stroke: var(--accent-line); stroke-width: 1.5; }
+.dg-pill-t { font-size: 12.5px; font-weight: 800; fill: var(--accent-text); }
+.dg-cycle { fill: none; stroke: var(--accent-text); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pt-core { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px 24px 4px; }
+.pt-box { border-radius: var(--r-sm); padding: 14px 16px; border: 1px solid var(--line); background: var(--surface-2); display: grid; gap: 6px; align-content: start; }
+.pt-box.mech { border-color: var(--accent-line); background: var(--accent-soft); }
+.pt-box h4, .pt-list h4, .pt-counter h4 { font-size: .9375rem; font-weight: 800; }
+.pt-box .pt-sub { margin-top: 8px; }
+.pt-box ol { padding-left: 0; list-style: none; counter-reset: ms; display: grid; gap: 8px; }
+.pt-box ol li { counter-increment: ms; display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: start; }
+.pt-box ol li::before { content: counter(ms); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .8125rem; background: var(--surface); border: 2px solid var(--accent-line); color: var(--ink); }
+.pt-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px 24px; padding: 12px 24px 4px; }
+.pt-list { display: grid; gap: 6px; align-content: start; }
+.pt-counter { display: flex; gap: 12px; margin: 12px 24px 0; padding: 12px 14px; border-radius: var(--r-sm); background: var(--ok-t); border: 1px solid var(--ok); }
+.pt-counter > svg { width: 20px; height: 20px; flex: none; color: var(--ok); margin-top: 2px; }
+.pt-counter ul { list-style: none; display: grid; gap: 4px; margin-top: 4px; }
+.pt-counter .n { font-family: var(--mono); font-size: .8125rem; color: var(--ink-2); }
+.pt-counter .pt-ce-what { display: block; }
+.pt-cats { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 12px 24px 16px; }
+.pt-how { margin-top: 0; }
+.pt-how-in { padding: 4px 24px 20px; display: grid; gap: 8px; }
+.pt-other { border: 1px solid var(--line); border-radius: var(--r); }
+.pt-other > .pt-list-wrap { padding: 16px; }
+.pt-card .evidence summary { padding-left: 24px; padding-right: 24px; }
+.pt-card .evidence .ev-list { padding-left: 24px; padding-right: 24px; }
+.pmap { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.pmap-axis { display: flex; justify-content: space-between; font-size: .8125rem; color: var(--ink-2); padding-left: 230px; }
+.pmap-row { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 10px; align-items: center; }
+.pmap-name { display: grid; line-height: 1.25; }
+.pmap-track { position: relative; height: 30px; border-radius: 8px; background: var(--paper-2); background-image: linear-gradient(to right, var(--line) 1px, transparent 1px); background-size: 25% 100%; border: 1px solid var(--line); }
+.pmap-bar { position: absolute; top: 3px; bottom: 3px; border-radius: 6px; border: 2px solid var(--accent-line); background: var(--accent); background: color-mix(in srgb, var(--accent) var(--fade, 100%), transparent); color: var(--ink); font-weight: 800; font-size: .75rem; cursor: pointer; padding: 0 3px; min-width: 2.375rem; display: grid; place-items: center; }
+.pmap-bar > span { padding: 0 5px; border-radius: 4px; background: var(--surface); color: var(--ink); line-height: 1.4; }
+.pmap-bar.s1 { --fade: 45%; }
+.pmap-bar.s2 { --fade: 60%; }
+.pmap-bar.s3 { --fade: 80%; }
+.pmap-bar:hover { outline: 2px solid var(--ink); outline-offset: 1px; }
+.pmap-bar:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 760px) {
+  .pt-head { padding: 16px 16px 6px; } .pt-diagram, .pt-core, .pt-cols, .pt-how-in { padding-left: 16px; padding-right: 16px; }
+  .pt-counter { margin-left: 16px; margin-right: 16px; } .pt-cats { padding-left: 16px; padding-right: 16px; }
+  .pt-card .evidence summary { padding-left: 16px; padding-right: 16px; } .pt-card .evidence .ev-list { padding-left: 16px; padding-right: 16px; }
+  .pt-core { grid-template-columns: 1fr; }
+  .pmap-axis { padding-left: 0; }
+  .pmap-row { grid-template-columns: 1fr; gap: 4px; }
+  .bp-card { padding: 18px 16px; }
+}
+.ty-pull { --ty: var(--ty-pull); --ty-t: var(--ty-pull-t); }
+.ty-push { --ty: var(--ty-push); --ty-t: var(--ty-push-t); }
+.ty-ask { --ty: var(--ty-ask); --ty-t: var(--ty-ask-t); }
+.ty-limit { --ty: var(--ty-limit); --ty-t: var(--ty-limit-t); }
+.ty-guilt { --ty: var(--ty-guilt); --ty-t: var(--ty-guilt-t); }
+.ty-promise { --ty: var(--ty-promise); --ty-t: var(--ty-promise-t); }
+.ty-deflect { --ty: var(--ty-deflect); --ty-t: var(--ty-deflect-t); }
+.ty-other { --ty: var(--ty-other); --ty-t: var(--ty-other-t); }
+.ty-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 7px; border-radius: 999px; border: 1.5px solid var(--ty); background: var(--ty-t); color: var(--ink); font-size: .8125rem; font-weight: 700; line-height: 1.4; white-space: nowrap; flex: none; }
+.ty-chip svg { width: 15px; height: 15px; color: var(--ty); flex: none; }
+.dg-types { list-style: none; display: grid; gap: 8px 24px; font-size: .875rem; container-type: inline-size; }
+.dg-types li { display: grid; grid-template-columns: 6.25rem minmax(0, 1fr); gap: 2px 10px; align-items: start; }
+@container (max-width: 12rem) { .dg-types li { grid-template-columns: minmax(0, 1fr); } }
+.dg-types .ty-chip { justify-self: start; }
+.dg-types li > span:last-child { padding-top: 2px; }
+@media (min-width: 761px) { .dg-types { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); } }
+.dg-chip-bg { fill: var(--ty-t); stroke: var(--ty); stroke-width: 1.5; }
+.dg-chip-ic { fill: none; stroke: var(--ty); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.dg text.dg-chip-t { font-size: 12px; font-weight: 700; }
+.dg-node.by-type { stroke: var(--ty); }
+.dg-num.by-type { fill: var(--ty-t); stroke: var(--ty); }
+.swing { display: grid; gap: 6px; container-type: inline-size; }
+.swing-title { font-weight: 650; font-size: .9375rem; }
+.swing-grid {
+  --lab: 5.25rem;                                                                  /* the column of the three names */
+  --col: calc((100cqw - var(--lab) - 2px) / var(--n));                              /* the room of one step: the width of the strip less the names and the border, shared by the steps */
+  display: grid; grid-template-columns: var(--lab) repeat(var(--n), minmax(0, 1fr)); grid-template-rows: repeat(3, 2rem);          /* 2 rem, not 32px and not content: the line (an svg with a ratio of its own) must not make the rows taller */
+  border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden;
+}
+.swing-grid::before { content: ""; grid-column: 1 / -1; grid-row: 1 / 4; background: linear-gradient(to bottom, var(--ty-pull-t) 0 33.34%, var(--surface-2) 33.34% 66.67%, var(--ty-push-t) 66.67% 100%); }
+.swing-lab { grid-column: 1; display: flex; align-items: center; gap: 5px; padding-left: 8px; min-width: 0; font-size: .75rem; font-weight: 700; color: var(--ink); }
+.swing-lab svg { width: 14px; height: 14px; color: var(--ty); flex: none; }
+.swing-lab.r0 { grid-row: 1; }
+.swing-lab.r1 { grid-row: 2; color: var(--ink-2); font-weight: 600; }
+.swing-lab.r2 { grid-row: 3; }
+.swing-line { grid-column: 2 / -1; grid-row: 1 / 4; width: 100%; height: 100%; pointer-events: none; }
+.swing-line polyline { fill: none; stroke: var(--pt-arrow); stroke-width: 1.6; stroke-dasharray: 4 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.swing-dot { z-index: 1; justify-self: center; align-self: center; display: flex; align-items: center; justify-content: center; width: 24px; aspect-ratio: 1; border-radius: 50%; background: var(--surface); border: 2px solid var(--ty); color: var(--ink); font-size: .75rem; font-weight: 800; line-height: 1; }
+@supports (width: 1cqw) {
+  .swing-dot { width: clamp(14px, calc(var(--col) - 2px), 1.5rem); font-size: min(.75rem, calc(var(--col) * .55)); }
+}
+@container (max-width: 15rem) {
+  .swing-grid { --lab: 0px; }
+  .swing-lab { grid-column: 1 / -1; padding: 2px 8px; line-height: 1.3; }
+  .swing-lab.r0 { grid-row: -7; }                                                  /* three rows above the strip: line -5 is the row right above the first row of the strip */
+  .swing-lab.r1 { grid-row: -6; }
+  .swing-lab.r2 { grid-row: -5; }
+}
+.flow { display: flex; align-items: stretch; gap: 10px; margin-top: 4px; }
+.flow-step { flex: 1 1 0; min-width: 0; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--r-sm); border: 1.5px solid var(--ty); background: var(--ty-t); }
+.flow-step > div { min-width: 0; overflow-wrap: anywhere; }
+.flow-step > svg { width: 22px; height: 22px; color: var(--ty); flex: none; margin-top: 1px; }
+.flow-step b { display: block; }
+.flow-step .small { display: block; color: var(--ink-2); }
+.flow-arrow { align-self: center; flex: none; color: var(--pt-arrow); }
+.flow-arrow svg { width: 22px; height: 22px; }
+@media (max-width: 560px) { .flow { flex-direction: column; } .flow-arrow { align-self: flex-start; margin-left: 16px; transform: rotate(90deg); } }
+.pt-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.new-tag { display: inline-flex; align-items: center; gap: 5px; font-size: .75rem; font-weight: 800; padding: 2px 10px 2px 8px; border-radius: 999px; background: var(--brand-grad); color: var(--accent-ink); border: 1px solid var(--accent-line); white-space: nowrap; }
+.new-tag svg { width: 13px; height: 13px; }
+.new-tag.changed { background: var(--surface); color: var(--ink); border-style: dashed; }
+@media (pointer: coarse), (max-width: 640px) {
+  .dg-words summary { min-height: 44px; }
+  .pmap-track { height: 46px; }
+  .pmap-bar { top: 0; bottom: 0; min-width: max(44px, 2.375rem); }          /* a finger needs 44 px; with bigger text the label chip needs more (audit wave 4, PG-04) */
+}
+.tag { display: inline-flex; align-items: center; gap: 6px; font-size: .75rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: var(--paper-2); color: var(--ink-2); width: fit-content; }
+.tag svg { width: 13px; height: 13px; flex: none; }
+.tag.ok { background: var(--ok-t); color: var(--ink); }
+.tag.warn { background: var(--warn-t); color: var(--ink); }
+.evidence { border-top: 1px solid var(--line); background: var(--surface-2); }
+.evidence summary { cursor: pointer; padding: 12px 24px; font-weight: 650; display: flex; align-items: center; gap: 8px; list-style: none; min-height: 44px; }
+.evidence summary::-webkit-details-marker { display: none; }
+.evidence summary svg { width: 16px; height: 16px; transition: transform .2s var(--ease); }
+.evidence[open] summary svg { transform: rotate(90deg); }
+.evidence summary:focus-visible { outline-offset: -3px; }
+.ev-list { padding: 0 24px 16px; display: grid; gap: 8px; }
+.ev { display: grid; grid-template-columns: 56px 1fr; gap: 4px 12px; padding: 12px 14px; border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--line); }
+.ev .n { font-family: var(--mono); font-size: .8125rem; color: var(--ink-3); padding-top: 2px; }
+.ev .who { font-weight: 700; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+.ev .who span { font-weight: 400; color: var(--ink-3); font-size: .8125rem; }
+.ev blockquote { margin: 2px 0 0; padding-left: 12px; border-left: 3px solid var(--c); overflow-wrap: anywhere; }
+.ev .cue { color: var(--ink-2); font-size: .875rem; margin-top: 4px; }
+.ev .cue b { font-weight: 650; }
+#patterns{background:var(--paper);color:var(--ink);font-family:var(--font);padding:14px;border-radius:14px;line-height:1.45}
+#patterns h1,#patterns h2,#patterns h3,#patterns h4{margin:0;font-family:var(--font)}
+#patterns .obtn{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--ink-2);background:var(--surface);color:var(--ink);font-weight:700;font-size:.9rem;cursor:pointer}
+#patterns .obtn svg{width:16px;height:16px}
+#patterns .pmap-bar{font-family:var(--font)}
+#patterns .pt-card{margin-bottom:24px}
+#patterns .sub-h{font-size:.8125rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);font-weight:800}
+#patterns .res-block h3.pm-h{font-size:1.1rem;margin-bottom:4px}
+#patterns .ev .cue{color:var(--ink-2);font-size:.875rem}
+#patterns .ev blockquote{margin:0;padding-left:12px}
+#patterns .ev .ev-main{display:grid;gap:3px}
+#patterns .pt-review{display:flex;gap:12px;align-items:center;padding:12px 24px;border-top:1px solid var(--line);background:var(--surface-2)}
+#patterns summary{cursor:pointer}
+
 </style>
 </head>
 <body>
@@ -235,35 +527,8 @@ svg text{font-family:inherit;fill:var(--ink)}
 
 <!-- PRE-TOXIC PATTERNS -->
 <section id="patterns" class="hide">
-  <div class="top"><h1>Pre-toxic Patterns</h1><span class="badge">Not proven</span><span class="badge">Describes messages, never people</span></div>
-  <div id="pp-list">
-    <p class="muted" style="margin:0 0 10px">One box for each question that was asked about the chat. Pick a box to open its details. Nothing from the chat is kept: people show as A, B, C and messages as numbers.</p>
-    <div class="card" style="margin-bottom:12px"><h2 style="margin:0 0 4px">Pattern map</h2><p class="muted" style="margin:0 0 10px">Where each pattern runs along the chat. A longer bar means the steps are spread over more messages. Pick a bar to open the pattern.</p><div id="pp-map" style="display:grid;gap:10px"></div></div>
-    <div class="cards" id="pp-cards" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div>
-  </div>
-  <div id="pp-one" class="hide">
-    <button class="btn" id="pp-back" style="margin-bottom:10px">&larr; Pre-toxic Patterns</button>
-    <div class="card" id="pp-card">
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h2 id="pp-t" style="margin:0"></h2><span class="pill" id="pp-c"></span><span class="pill">Found by word rules and the AI</span><span class="pill" id="pp-out"></span></div>
-      <p id="pp-def" style="margin:8px 0"></p>
-      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap" id="pp-gauge"></div>
-      <div style="margin:8px 0;display:flex;gap:6px;flex-wrap:wrap"><button class="btn">Explain this pattern</button><button class="btn" data-go="fem">See in Escalation</button><button class="btn" data-go="tem">See in Toxic</button><button class="btn" data-go="hr">See in High Risk</button></div>
-      <div id="pp-flow"></div>
-      <h3 class="k" style="margin:12px 0 4px">The pattern in these messages</h3>
-      <div id="pp-leg" style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin-bottom:6px"></div>
-      <svg id="pp-svg" viewBox="0 0 760 330" width="100%" role="img" aria-label="Who says what, in order"></svg>
-      <div id="pp-swing"></div>
-      <details style="margin-top:6px"><summary>Read these steps as a list</summary><ol id="pp-list-steps" style="margin:6px 0 0 18px;padding:0"></ol></details>
-      <div class="grid g2" style="margin-top:12px"><div class="card" style="background:var(--s1)"><h2 id="pp-mh">Mechanism</h2><ol id="pp-mech" style="margin:4px 0 0 18px;padding:0"></ol></div>
-        <div class="card" style="background:var(--s1)"><h2>What it does</h2><p id="pp-fn" style="margin:4px 0"></p><h2 style="margin-top:8px">Why it can feel confusing</h2><p id="pp-why" style="margin:4px 0"></p></div></div>
-      <div class="grid g2" style="margin-top:12px"><div class="card"><h2>Other explanations</h2><ul id="pp-o" style="margin:4px 0 0 16px;padding:0"></ul></div><div class="card"><h2>What to check</h2><ul id="pp-q" style="margin:4px 0 0 16px;padding:0"></ul></div></div>
-      <div class="card" style="margin-top:12px"><h2>Signs pointing the other way</h2><ul id="pp-ce" style="margin:4px 0 0 16px;padding:0"></ul></div>
-      <div style="margin-top:10px;font-size:13px"><span class="muted">Helps answer: </span><span id="pp-cats"></span></div>
-      <details style="margin-top:10px"><summary>How this pattern works</summary><p class="muted" style="margin:6px 0">This picture is about the pattern type. It has no words from your chat.</p><svg id="pp-gsvg" viewBox="0 0 760 200" width="100%" role="img" aria-label="How this kind of pattern works"></svg></details>
-      <details style="margin-top:6px"><summary>Messages in this pattern (<span id="pp-n"></span>)</summary><div class="muted" id="pp-msgs" style="margin-top:6px"></div></details>
-      <div class="card" style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>Review this</b><span class="muted">Is this right? Say what you think.</span><button class="btn">Right</button><button class="btn">Not right</button><button class="btn">Not sure</button></div>
-    </div>
-  </div>
+  <div class="top" style="margin-bottom:10px"><h1>Pre-toxic Patterns</h1><span class="badge">Not proven</span><span class="badge">Describes messages, never people</span><span class="badge">Demo chat, made-up names</span></div>
+  <div id="patterns-in"></div>
 </section>
 
 <section id="fem" class="hide">
@@ -306,7 +571,7 @@ svg text{font-family:inherit;fill:var(--ink)}
 <script>
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 /* navigation */
-function show(id){ $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==id)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===id)); window.scrollTo(0,0); if(id==='fem')drawFem(); if(id==='tem')drawTem(); if(id==='reports')drawReports(); }
+function show(id){ if(id==='patterns') setTimeout(()=>{ try{OLD.drawPending(); window.dispatchEvent(new Event('resize'));}catch(e){} },30); $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==id)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===id)); window.scrollTo(0,0); if(id==='fem')drawFem(); if(id==='tem')drawTem(); if(id==='reports')drawReports(); }
 $$('.nv').forEach(b=>b.onclick=()=>show(b.dataset.s));
 /* sensitivity scale */
 const LV={Strict:'Strict lowers nothing. Every line counts at its full stage. High Risk is never lowered.',Normal:'Normal lowers game banter by one stage and adds a note. Saved as version 4 of the setup. High Risk is never lowered.',Relaxed:'Relaxed lowers game banter to S0 and adds a note. A looser level for one event needs a saved reason. High Risk is never lowered.'};
@@ -397,44 +662,6 @@ function drawReports(){
 $('#conf').onclick=function(){ this.textContent='Confirmed'; this.disabled=true; $('#confnote').textContent='Offence record made: Parent ID P-4F2A7KQ3N2XD, policy HR-SAFETY, stage none (High Risk), confirmed. Expires in 180 days. No chat text was stored.'; };
 show('overview');
 
-/* Pre-toxic Patterns */
-const T={ask:['Asking','#378ADD'],give:['Answering','#888780'],push:['Pushing','#D85A30'],pull:['Warm','#1D9E75'],limit:['Stating a limit','#7F77DD']};
-const PP=[
- {t:'Does someone go quiet after being pushed?',c:'Likely',cf:'More than one sign points here',n:3,str:3,src:'both',def:'A person is asked again and again, then stops answering. The gap grows with each push.',lanes:['A','B'],steps:[[0,'ask','asks','1'],[1,'give','answers short','2'],[0,'ask','asks again','3'],[1,'give','late, one word','4'],[0,'ask','asks a third time','5'],[1,'give','no answer','6']],loop:[0,3],loopTxt:'Goes round 2 times, messages 1 to 6.',flow:true,
-  gen:['One person asks','The other answers less','The first asks again','The answers get later and shorter','The answers stop'],fn:'It turns a question into pressure. The quiet then looks like a choice.',why:'Both sides can feel right: one feels ignored, the other feels chased.',ce:['Message 4: a friendly reply with no push in it'],cats:['Pressure','Withdrawal'],q:['Is the quiet a choice, or is the person away?','Did the pushing start before the quiet?'],o:['The person was busy or offline','A slow channel, not a cold shoulder']},
- {t:'Do messages switch warm and cold?',c:'Possible',cf:'Only a little sure. It may be nothing',n:2,str:2,src:'rules',def:'Warm wording is followed by cold wording from the same person, more than once.',lanes:['A','B'],steps:[[0,'pull','warm','1'],[1,'pull','warm reply','2'],[0,'push','cold','3'],[1,'give','confused reply','4'],[0,'pull','warm again','5'],[0,'push','cold again','6']],loop:[2,5],loopTxt:'Goes round 1 time, messages 3 to 6.',swing:true,
-  gen:['Warm wording','A sudden cold turn','The other side tries to repair','Warm again','The cold turn comes back'],fn:'It keeps the other person guessing which mood comes next.',why:'The warm parts make the cold parts easy to explain away.',ce:[],cats:['Mixed signals'],q:['Does the change follow something said?','Does it repeat over days?'],o:['A bad day, not a pattern']},
- {t:'Is one person doing all the starting?',c:'Clear',cf:'Several different signs agree',n:5,str:5,src:'both',def:'One person opens nearly every exchange. The other only answers.',lanes:['A','B'],steps:[[0,'ask','opens','1'],[1,'give','answers','2'],[0,'ask','opens','3'],[1,'give','answers','4'],[0,'ask','opens','5'],[1,'give','answers','6']],loop:[0,5],loopTxt:'Goes round 3 times, messages 1 to 6.',
-  gen:['One person opens','The other answers','The conversation ends','The same person opens again'],fn:'It shows who keeps the contact going, and who does not.',why:'It can look like care from one side and like pressure from the other.',ce:['Message 40: B opens a new topic'],cats:['Imbalance'],q:['Does the other person ever start?','Is it a role, such as a leader and a member?'],o:['One person leads the group by role']},
- {t:'Is someone doubting what was said?',c:'Likely',cf:'More than one sign points here',n:2,str:3,src:'ai',def:'A statement is met with "that did not happen" or "you are imagining it".',lanes:['A','B'],steps:[[0,'give','states a fact','1'],[1,'push','denies it','2'],[0,'give','repeats it','3'],[1,'push','doubts the person','4']],loop:null,loopTxt:'',
-  gen:['A person states something','The other denies it','The first repeats it','The other doubts the person'],fn:'It moves the topic from the fact to whether the person can be believed.',why:'Real differences in memory look the same from outside.',ce:[],cats:['Doubting'],q:['Is the fact checkable?','Is the doubt aimed at the person?'],o:['A real difference in memory']},
- {t:'Is a pile-on forming?',c:'Possible',cf:'Only a little sure. It may be nothing',n:1,str:2,src:'rules',def:'Several people answer one person in a row, each adding to the last.',lanes:['A','B','C'],steps:[[1,'give','says something','1'],[0,'push','objects','2'],[2,'push','agrees with A','3'],[0,'push','adds more','4'],[2,'push','adds more','5']],loop:null,loopTxt:'',
-  gen:['One person says something','A second objects','A third joins','Each adds to the last'],fn:'It makes one person face the whole group.',why:'A group joke the target joins in looks the same at first.',ce:[],cats:['Group dynamics'],q:['Is the target answering back?','Is it play, with everyone in on it?'],o:['A group joke the target joins in']}
-];
-function ppDraw(x,gen){ const W=760,L=gen?1:x.lanes.length,lw=W/L,top=34,gap=gen?40:44; const steps=gen?x.gen.map(t=>[0,'give',t,'']):x.steps; let o=''; (gen?[null]:x.lanes).forEach((nm,i)=>{ if(nm) o+=`<rect x="${i*lw+8}" y="4" width="${lw-16}" height="24" rx="12" fill="var(--s1)" stroke="var(--line2)"/><text x="${i*lw+lw/2}" y="21" text-anchor="middle" font-size="13" fill="var(--ink)">Speaker ${nm}</text>`; o+=`<line x1="${i*lw+lw/2}" y1="${top}" x2="${i*lw+lw/2}" y2="${top+gap*steps.length}" stroke="var(--line2)" stroke-dasharray="4 4"/>`; });
- if(x.loop){ const lp=gen?[0,steps.length-1]:x.loop, a=top+gap*lp[0]+4,b=top+gap*(lp[1]+1)-4; o+=`<rect x="6" y="${a}" width="${W-12}" height="${b-a}" rx="10" fill="none" stroke="#BA7517" stroke-dasharray="6 4"/><text x="${W-14}" y="${a+14}" text-anchor="end" font-size="11" fill="#854F0B">${gen?'It can go round again':'repeats'}</text>`; }
- steps.forEach((st,i)=>{ const cx=st[0]*lw+lw/2, y=top+gap*i+22, w=Math.min(lw-30,gen?330:190), col=gen?'#BA7517':T[st[1]][1]; if(i){ const px=steps[i-1][0]*lw+lw/2; if(px!==cx) o+=`<path d="M${px} ${y-gap+10} L${cx} ${y-12}" stroke="var(--ink3)" fill="none" marker-end="url(#ah)"/>`; else if(gen) o+=`<path d="M${cx} ${y-gap+13} L${cx} ${y-13}" stroke="var(--ink3)" fill="none" marker-end="url(#ah)"/>`; }
-  o+=`<rect x="${cx-w/2}" y="${y-13}" width="${w}" height="26" rx="8" fill="var(--card)" stroke="${col}" stroke-width="2"/><text x="${cx}" y="${y+4}" text-anchor="middle" font-size="12" fill="var(--ink)">${st[3]?st[3]+'  ':''}${st[2]}</text>`; });
- return `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink3)"/></marker></defs>`+o; }
-const STRW2=['Low','Mild','Moderate','High','Very high'];
-function ppOpen(i){ const x=PP[i]; $('#pp-list').classList.add('hide'); $('#pp-one').classList.remove('hide'); $('#pp-t').textContent=x.t; $('#pp-c').textContent=x.c; $('#pp-out').textContent=i===4?'Outside your questions':''; $('#pp-out').style.display=i===4?'':'none'; $('#pp-def').textContent=x.def; $('#pp-n').textContent=x.n;
- $('#pp-gauge').innerHTML=`<span class="k">How strong is it?</span><span style="display:flex;gap:3px">${[1,2,3,4,5].map(k=>`<i style="width:22px;height:10px;border-radius:3px;background:${k<=x.str?'#EF9F27':'var(--s1)'};border:1px solid ${k<=x.str?'#BA7517':'var(--line2)'}"></i>`).join('')}</span><b>${x.str} of 5, ${STRW2[x.str-1]}</b><span class="muted" style="font-size:12px">${x.c}: ${x.cf.charAt(0).toLowerCase()+x.cf.slice(1)}. ${x.loopTxt}</span>`;
- $('#pp-flow').innerHTML=x.flow?`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0"><div class="card" style="border:2px solid ${T.limit[1]}"><b>A limit is stated</b><div class="muted" style="font-size:12px">Speaker B, message 4</div></div><span aria-hidden="true">&rarr;</span><div class="card" style="border:2px solid ${T.ask[1]}"><b>Asked again after it</b><div class="muted" style="font-size:12px">Speaker A, message 5</div></div></div>`:'';
- $('#pp-leg').innerHTML=Object.entries(T).filter(([k])=>x.steps.some(s=>s[1]===k)).map(([k,v])=>`<span style="display:flex;gap:5px;align-items:center"><i style="width:12px;height:12px;border-radius:3px;border:2px solid ${v[1]}"></i>${v[0]}</span>`).join('');
- const sv=$('#pp-svg'); sv.setAttribute('viewBox',`0 0 760 ${48+44*x.steps.length}`); sv.innerHTML=ppDraw(x,false);
- const row={pull:0,give:1,ask:1,limit:1,push:2}; $('#pp-swing').innerHTML=x.swing?`<div class="card" style="margin-top:8px;background:var(--s1)"><b>Warm and distant, step by step</b><svg viewBox="0 0 ${x.steps.length*60+90} 110" width="100%" style="max-width:520px;display:block;margin-top:6px"><text x="0" y="22" font-size="11" fill="#1D9E75">Warm</text><text x="0" y="58" font-size="11" fill="var(--ink3)">In between</text><text x="0" y="94" font-size="11" fill="#D85A30">Distant</text><polyline fill="none" stroke="var(--ink3)" points="${x.steps.map((st,k)=>`${90+k*60},${18+row[st[1]]*36}`).join(' ')}"/>${x.steps.map((st,k)=>`<circle cx="${90+k*60}" cy="${18+row[st[1]]*36}" r="10" fill="var(--card)" stroke="${T[st[1]][1]}" stroke-width="2"/><text x="${90+k*60}" y="${22+row[st[1]]*36}" text-anchor="middle" font-size="11" fill="var(--ink)">${st[3]}</text>`).join('')}</svg></div>`:'';
- $('#pp-list-steps').innerHTML=x.steps.map(st=>`<li>Speaker ${x.lanes[st[0]]}: ${st[2]} (${T[st[1]][0].toLowerCase()})</li>`).join('');
- $('#pp-mh').textContent=`Mechanism in ${x.gen.length} steps`; $('#pp-mech').innerHTML=x.gen.map(t=>`<li>${t}</li>`).join(''); $('#pp-fn').textContent=x.fn; $('#pp-why').textContent=x.why;
- $('#pp-q').innerHTML=x.q.map(t=>`<li>${t}</li>`).join(''); $('#pp-o').innerHTML=x.o.map(t=>`<li>${t}</li>`).join(''); $('#pp-ce').innerHTML=x.ce.length?x.ce.map(t=>`<li>${t}</li>`).join(''):'<li class="muted">None found</li>';
- $('#pp-cats').innerHTML=x.cats.map(c=>`<span class="pill" style="margin-right:4px">${c}</span>`).join('');
- const gs=$('#pp-gsvg'); gs.setAttribute('viewBox',`0 0 760 ${48+40*x.gen.length}`); gs.innerHTML=ppDraw({gen:x.gen,loop:x.loop||x.flow?[0,0]:null},true);
- $('#pp-msgs').innerHTML=x.steps.map(st=>`<div>#${st[3]} &nbsp;Speaker ${x.lanes[st[0]]} &middot; ${T[st[1]][0]}</div>`).join('')+'<div style="margin-top:6px">Message text is not kept. Only the number, the speaker letter and the type are shown.</div>'; }
-$('#pp-cards').innerHTML=PP.map((x,i)=>`<button class="card" data-i="${i}" style="text-align:left;cursor:pointer"><b>${x.t}</b><div class="muted" style="margin:6px 0">${x.n} flag${x.n>1?'s':''}</div><span class="pill">${x.c}</span></button>`).join('');
-$$('#pp-cards .card').forEach(b=>b.onclick=()=>ppOpen(+b.dataset.i));
-$('#pp-cards').insertAdjacentHTML('afterend','<details class="card" style="margin-top:12px"><summary>Other patterns outside your questions (1)</summary><div class="muted" style="margin-top:6px">Is a pile-on forming? Mild, messages 4 to 40. Open it from the map above.</div></details><p class="muted" style="margin-top:8px;font-size:12px">2 more patterns show at a higher level of the meter.</p>');
-$$('#pp-card [data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
-$('#pp-back').onclick=()=>{ $('#pp-one').classList.add('hide'); $('#pp-list').classList.remove('hide'); };
-
 /* Folders */
 const FO=[['Friday raids',6,'Gaming, Normal'],['Guild leadership chats',4,'Gaming, Strict'],['Tournament weekend',9,'Esports, Normal'],['Archive 2026',12,'Mixed']];
 const FOROWS={0:[['Raid night 14','2026-11-14','S3','2 HR 0'],['Raid night 07','2026-11-07','S2','0']],1:[['Officers channel','2026-11-12','S1','0']],2:[['Finals, day 1','2026-11-09','S4','1 HR'],['Finals, day 2','2026-11-10','S2','0']],3:[['October summary','2026-10-31','S2','0']]};
@@ -465,13 +692,581 @@ $$('#us-grp button').forEach(b=>b.onclick=()=>{ usG=b.dataset.v; usHide.clear();
 $$('#us-met button').forEach(b=>b.onclick=()=>{ usM=b.dataset.v; $$('#us-met button').forEach(x=>x.classList.toggle('pri',x===b)); usDraw(); });
 usDraw();
 
-/* Pattern map (copied from the previous PTB app: one row per pattern, a bar from its first to its last message, strength n/5) */
-const PPMAP=[[2,11,84,3],[4,4,40,2],[0,1,120,5],[3,30,62,3],[1,18,26,2]];   /* [pattern index, from message, to message, strength 1-5] */
-const STRW=['Low','Mild','Moderate','High','Very high'], TOTAL=120;
-(function(){ const rows=PPMAP.map(m=>({p:PP[m[0]],i:m[0],f:m[1],t:m[2],s:m[3]})).sort((a,b)=>b.s-a.s), pos=n=>(n-1)/(TOTAL-1)*100;
- $('#pp-map').innerHTML=`<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);padding-left:230px"><span>Message 1</span><span>Message ${TOTAL}</span></div>`+rows.map(r=>{ const l=pos(r.f), w=Math.max(2.5,pos(r.t)-l), left=Math.min(l,100-w), fade=[45,60,80,100,100][r.s-1];
-  return `<div style="display:grid;grid-template-columns:220px minmax(0,1fr);gap:10px;align-items:center"><div style="display:grid;line-height:1.25"><b style="font-size:13px">${r.p.t}</b><span class="muted" style="font-size:12px">${STRW[r.s-1]}, messages ${r.f} to ${r.t}</span></div><div style="position:relative;height:30px;border-radius:8px;background:var(--s1);background-image:linear-gradient(to right,var(--line) 1px,transparent 1px);background-size:25% 100%;border:1px solid var(--line)"><button data-i="${r.i}" title="${r.p.t}: messages ${r.f} to ${r.t}" aria-label="${r.p.t}, strength ${r.s} of 5, messages ${r.f} to ${r.t}. Show this pattern." style="position:absolute;top:3px;bottom:3px;left:${left}%;width:${w}%;border-radius:6px;border:2px solid #BA7517;background:color-mix(in srgb,#EF9F27 ${fade}%,transparent);cursor:pointer;font-weight:800;font-size:12px;color:var(--ink);padding:0 3px"><span style="padding:0 5px;border-radius:4px;background:var(--card);line-height:1.4">${r.s}/5</span></button></div></div>`; }).join('');
- $$('#pp-map button').forEach(b=>b.onclick=()=>ppOpen(+b.dataset.i)); })();
+const OLD=(function(){
+// Tiny DOM builder. Strings become text nodes (never HTML), so data cannot inject markup.
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  setProps(el, props);
+  add(el, kids);
+  return el;
+}
+
+function svgEl(tag, attrs, ...kids) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v != null && v !== false) el.setAttribute(k, v === true ? '' : v);
+  add(el, kids);
+  return el;
+}
+
+function setProps(el, props) {
+  if (!props) return;
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k === 'on') for (const [ev, fn] of Object.entries(v)) el.addEventListener(ev, fn);
+    else if (k === 'style') for (const [p, val] of Object.entries(v)) el.style.setProperty(p, val);
+    else if (k === 'dataset') for (const [dk, dv] of Object.entries(v)) el.dataset[dk] = dv;
+    else if (k === 'value' || k === 'checked' || k === 'disabled' || k === 'selected' || k === 'hidden' || k === 'open') el[k] = v;
+    else el.setAttribute(k, v === true ? '' : String(v));
+  }
+}
+
+function add(el, kids) {
+  for (const k of kids.flat(Infinity)) {
+    if (k == null || k === false || k === true) continue;
+    el.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  }
+}
+
+// Text from the server, with a sentence for the screen only ("Move the meter up to see weaker signs.") in a span that the printed report hides.
+function printable(text) {
+  return [text];
+}
+
+// A name from the chat, in an island of its own. <bdi> is isolated from the text around it (unicode-bidi: isolate, and it works out its own direction from the name), so a name written right to left cannot pull the arrow,
+// the colon or the next name with it: "Maya → Omar" reads sender, arrow, receiver from left to right, whatever the two names are written in. Use it for every element that holds only a name.
+const bdi = (name, props) => (name == null || name === '' ? null : h('bdi', props, name));
+// A list of names with a separator between them, each in its own island: "Maya, Omar".
+const bdiList = (names, sep = ', ') => (Array.isArray(names) ? names : []).flatMap((n, i) => (i ? [sep, bdi(n)] : [bdi(n)]));
+
+function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); return el; }
+function mount(el, ...kids) { clear(el); add(el, kids); return el; }
+
+let uid = 0;
+const nextId = (p = 'id') => `${p}-${++uid}`;
+
+function parseDate(s) {
+  if (!s) return null;
+  const str = String(s);
+  const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(str) ? `${str}T00:00` : str.replace(' ', 'T'));
+  return isNaN(d) ? null : d;
+}
+function fmtDate(s, withTime = true) {
+  if (!s) return '';
+  const d = parseDate(s);
+  if (!d) return String(s);
+  const o = { day: 'numeric', month: 'short', year: 'numeric' };
+  if (withTime) { o.hour = '2-digit'; o.minute = '2-digit'; }
+  return d.toLocaleString(undefined, o);
+}
+const plural = (n, one, many) => `${Number(n).toLocaleString()} ${n === 1 ? one : (many || one + 's')}`;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+// A new random id, 22 characters of A-Z a-z 0-9 _ - (what the server accepts for the id of a reading: the page picks it, so it can ask how far the reading is while its request is still open).
+function randomId() {
+  const b = new Uint8Array(16);
+  (globalThis.crypto || window.crypto).getRandomValues(b);
+  return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+// The app frame (from 1180 px): the window does not scroll, the content pane (#main) does. These give the thing that scrolls and where it is, so the code that keeps a place on the page works in both layouts.
+const FRAME = typeof matchMedia === 'function' ? matchMedia('(min-width: 1180px) and (min-width: 73.6875rem)') : null;
+const scroller = () => (FRAME && FRAME.matches && document.getElementById('main')) || window;
+const scrolled = () => { const s = scroller(); return s === window ? window.scrollY : s.scrollTop; };
+
+// What a step DOES in the exchange. The server tags every step of a pattern with one of these types.
+// A type is always shown with a small picture, a colour AND a word, never colour alone.
+// No DOM in this file, so the node tests can load it.
+const TYPES = ['pull', 'push', 'ask', 'limit', 'guilt', 'promise', 'deflect', 'other'];
+
+// side: where the step sits on the warm <-> distant strip (warm, mid or distant)
+const TYPE_INFO = {
+  pull: { label: 'Warm', means: 'moves close, with warm or close words', side: 'warm' },
+  push: { label: 'Distant', means: 'moves away, or goes cool', side: 'distant' },
+  ask: { label: 'Asks', means: 'asks for something, or invites', side: 'mid' },
+  limit: { label: 'Limit', means: 'says no, or sets a limit', side: 'distant' },
+  guilt: { label: 'Guilt', means: 'says what the no costs, or what was given', side: 'mid' },
+  promise: { label: 'Promise', means: 'says that something will happen later', side: 'mid' },
+  deflect: { label: 'Dodges', means: 'answers something else, or puts it off', side: 'mid' },
+  other: { label: 'Other', means: 'a step that fits none of these', side: 'mid' },
+};
+
+// Little pictures on a 24 x 24 box, drawn with a line only. Each one has its own shape, so no type depends on colour.
+const dot = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
+const TYPE_PATH = {
+  pull: `M2.5 12H9M6 8.5l3 3.5-3 3.5M21.5 12H15M18 8.5l-3 3.5 3 3.5${dot(12, 12, 1.2)}`,          // two arrows toward each other
+  push: `M9 12H2.5M5.5 8.5l-3 3.5 3 3.5M15 12h6.5M18.5 8.5l3 3.5-3 3.5${dot(12, 12, 1.2)}`,       // two arrows away from each other
+  ask: `${dot(12, 12, 9)}M9.6 9.2a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1 1-1.1 1.7M12 17h.01`,           // a question mark in a circle
+  limit: `${dot(12, 12, 9)}M7.5 12h9`,                                                            // a "no entry" bar in a circle
+  guilt: 'M12 3.5v11M7.5 10.5l4.5 4.5 4.5-4.5M5 20h14',                                           // a weight pressing down
+  promise: 'M6 21V4M6 5h12l-3 4 3 4H6',                                                           // a flag for later
+  deflect: 'M6 21V13a5 5 0 0 1 5-5h9M16 4l4 4-4 4',                                               // an arrow that turns aside
+  other: `${dot(6, 12, 1.4)}${dot(12, 12, 1.4)}${dot(18, 12, 1.4)}`,                              // three dots
+};
+
+const typeOf = (step) => (step && TYPES.includes(step.type) ? step.type : null);
+
+// The types used in a list of steps, in the order they first show up.
+function typesUsed(steps) {
+  const out = [];
+  for (const s of steps || []) { const t = typeOf(s); if (t && !out.includes(t)) out.push(t); }
+  return out;
+}
+
+/* ---------- the warm <-> distant strip ---------- */
+// Shown when warm steps sit next to distant ones (push and pull, mixed signals, unpredictable warmth).
+const SWING_KEYS = ['push_pull', 'hot_cold', 'intermittent_reward'];
+function showsSwing(steps) {
+  const ts = (steps || []).map(typeOf);
+  return ts.includes('pull') && (ts.includes('push') || ts.includes('limit'));
+}
+// Only for the patterns that are about warm and distant (a guilt cycle also has a softening step, but it is not a warm and distant pattern).
+const wantsSwing = (p) => SWING_KEYS.includes(p?.key) && showsSwing(p?.mechanism?.steps);
+// One row per step: 0 = warm, 1 = in between, 2 = distant.
+function swingRows(steps) {
+  return (steps || []).map((s, i) => {
+    const type = typeOf(s) || 'other', side = TYPE_INFO[type].side;
+    return { i, n: i + 1, type, row: side === 'warm' ? 0 : side === 'distant' ? 2 : 1 };
+  });
+}
+function joinAnd(items) {
+  const xs = items.map(String);
+  return xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
+}
+// "Steps 1 and 4 are warm. Steps 3 and 6 are distant. Step 5 is a limit. Step 2 is in between."
+function swingWords(steps) {
+  const by = { warm: [], distant: [], limit: [], mid: [] };
+  swingRows(steps).forEach((r) => by[r.type === 'limit' ? 'limit' : r.row === 0 ? 'warm' : r.row === 2 ? 'distant' : 'mid'].push(r.n));
+  const say = (nums, what) => (nums.length ? `${nums.length === 1 ? 'Step' : 'Steps'} ${joinAnd(nums)} ${nums.length === 1 ? 'is' : 'are'} ${what}.` : '');
+  return [say(by.warm, 'warm'), say(by.distant, 'distant'), say(by.limit, 'a limit'), say(by.mid, 'in between')].filter(Boolean).join(' ');
+}
+
+/* ---------- asking on after a clear step back ---------- */
+const isStepBackPattern = (p) => /step[ _-]?back|persist/i.test(`${p?.key || ''} ${p?.name || ''}`);
+// The limit that was stated, and the asks that came after it.
+function stepBackFlow(p) {
+  const steps = p?.mechanism?.steps || [];
+  const li = steps.findIndex((s) => typeOf(s) === 'limit');
+  if (li < 0) return null;
+  const asks = steps.slice(li + 1).filter((s) => typeOf(s) === 'ask');
+  return asks.length ? { limit: steps[li], asks } : null;
+}
+// "message 12", "messages 14 and 16", "messages 14, 16, 19 and 2 more"
+function messageWords(steps, max = 3) {
+  const ns = (steps || []).map((s) => s.n).filter((n) => n != null);
+  if (!ns.length) return '';
+  const shown = ns.slice(0, max).map(String), more = ns.length - shown.length;
+  const list = more > 0 ? `${shown.join(', ')} and ${more} more` : joinAnd(shown);
+  return `${ns.length === 1 ? 'message' : 'messages'} ${list}`;
+}
+
+
+const c = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
+const P = {
+  upload: 'M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3',
+  clock: c(12, 12, 9) + 'M12 7v5l3 2',
+  settings: c(12, 12, 3) + 'M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
+  layers: 'M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5',
+  sliders: 'M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0' + c(15, 6, 2.2) + c(9, 12, 2.2) + c(17, 18, 2.2),
+  cpu: 'M7 7h10v10H7zM10 10h4v4h-4zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3',
+  compass: c(12, 12, 9) + 'M15.5 8.5l-2 5-5 2 2-5z',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  'arrow-right': 'M5 12h14M13 6l6 6-6 6',
+  'arrow-left': 'M19 12H5M11 6l-6 6 6 6',
+  'arrow-up': 'M12 19V5M6 11l6-6 6 6',
+  chevron: 'M9 6l6 6-6 6',
+  sun: c(12, 12, 4) + 'M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  moon: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',
+  help: c(12, 12, 9) + 'M9.6 9.2a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1 1-1.1 1.7M12 17h.01',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',
+  refresh: 'M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4',
+  shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  alert: 'M12 3l10 18H2zM12 10v4.5M12 17.6h.01',
+  download: 'M12 4v12M7 11l5 5 5-5M5 20h14',
+  printer: 'M7 8V3h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v7H7z',
+  search: c(11, 11, 7) + 'M20 20l-4-4',
+  x: 'M6 6l12 12M18 6L6 18',
+  info: c(12, 12, 9) + 'M12 11v6M12 7.5h.01',
+  lock: 'M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3',
+  file: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6',
+  edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
+  users: 'M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M21 20v-1a4 4 0 0 0-3-3.9M16 4.1a3.5 3.5 0 0 1 0 6.8',
+  message: 'M4 5h16v11H9l-5 4z',
+  bars: 'M5 20V12M12 20V5M19 20V9',
+  trend: 'M3 17l6-6 4 4 8-8M15 7h6v6',
+  chat: 'M4 5h11v8H9l-3 3v-3H4zM17 9h3v8h-2v3l-3-3h-5v-2',
+  sparkle: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z',
+  briefcase: 'M3 8h18v12H3zM9 8V5h6v3M3 13h18',
+  heart: 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z',
+  landmark: 'M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10M2 10l10-6 10 6z',
+  headset: 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H5a1 1 0 0 1-1-1zM20 14h-3v5h2a1 1 0 0 0 1-1zM19 19v1a2 2 0 0 1-2 2h-3',
+  menu: 'M4 6h16M4 12h16M4 18h16',
+  flag: 'M6 21V4h12l-2.5 4.5L18 13H6',
+  grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  zap: 'M13 2L4 14h7l-1 8 9-12h-7z',
+  cloud: 'M7 18a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.3A3.4 3.4 0 0 1 17 18z',
+  eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z' + c(12, 12, 3),
+  play: 'M7 4l13 8-13 8z',
+  filter: 'M3 5h18l-7 8v6l-4 2v-8z',
+  tune: 'M4 7h16M7 12h10M10 17h4',
+  circle: c(12, 12, 9),
+  target: c(12, 12, 9) + c(12, 12, 5) + c(12, 12, 1),
+  send: 'M4 12l16-8-6 16-2-7z',
+  terminal: 'M4 5h16v14H4zM8 10l3 2-3 2M13 15h3',
+  megaphone: 'M3 11v3l12 5V6zM15 8c3 0 4 2 4 3.5S18 15 15 15M6 14l1.5 5',
+  fork: 'M12 4v6M12 10l-6 6M12 10l6 6M6 16v4M18 16v4',
+  userx: 'M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M17 8l4 4M21 8l-4 4',
+  star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
+  press: 'M3 12h7M21 12h-7M7 8l3 4-3 4M17 8l-3 4 3 4',
+  link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  crown: 'M3 18h18M4 18l-1-10 5 4 4-7 4 7 5-4-1 10z',
+  flame: 'M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z',
+  eyeoff: 'M3 3l18 18M10.6 6.2A9 9 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-3.2 3.9M6.6 7.6C4 9.4 2 12 2 12s4 7 10 7a9 9 0 0 0 3.4-.7',
+  minus: 'M6 12h12',
+  plus: 'M12 6v12M6 12h12',
+};
+for (const [k, v] of Object.entries(TYPE_PATH)) P[`ty-${k}`] = v;     // the step types: ty-pull, ty-push, ty-ask ...
+
+// The picture for a step type (see types.js). Always paired with the type's word.
+const typeIcon = (type, cls) => icon(`ty-${type}`, cls);
+
+function icon(name, cls) {
+  return svgEl('svg', {
+    viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8',
+    'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false', class: cls || null,
+  }, svgEl('path', { d: P[name] || P.circle }));
+}
+
+// Five-bar glyph: the second cue (shape) next to the level name. Filled bars = level.
+function levelGlyph(level) {
+  const rects = [];
+  for (let i = 0; i < 5; i++) {
+    const hgt = 4 + i * 3;
+    rects.push(svgEl('rect', { x: i * 4, y: 16 - hgt, width: 3, height: hgt, rx: 1, class: i < level ? 'on' : null }));
+  }
+  return svgEl('svg', { viewBox: '0 0 19 16', class: 'glyph', 'aria-hidden': 'true', focusable: 'false' }, ...rects);
+}
+
+function hydrateIcons(root = document) {
+  root.querySelectorAll('[data-icon]').forEach((n) => { n.replaceWith(icon(n.dataset.icon)); });
+}
+
+// Pattern diagrams: a swimlane of who says what, in order. Built with DOM builders only (no raw HTML strings).
+// One renderer draws both the diagram of a real pattern (with short quotes) and the generic "How this pattern works"
+// diagram (one lane, no personal text). It draws again when its box changes width, so it stays readable from 300 px up.
+
+const ROLE_WORDS = { asking: 'asking', answering: 'answering' };
+const roleLabel = (k) => ROLE_WORDS[k] || String(k || '').replace(/_/g, ' ');
+const cut = (s, n) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t; };
+
+const ctx2d = document.createElement('canvas').getContext('2d');
+function measure(text, font) { ctx2d.font = font; return ctx2d.measureText(text).width; }
+function fit(text, font, maxW) {
+  if (measure(text, font) <= maxW) return text;
+  let t = text;
+  while (t.length > 1 && measure(`${t}…`, font) > maxW) t = t.slice(0, -1);
+  return `${t.trimEnd()}…`;
+}
+function wrap(text, font, maxW, maxLines) {
+  const words = String(text || '').split(/\s+/).filter(Boolean), lines = [];
+  let cur = '';
+  for (let i = 0; i < words.length; i++) {
+    const t = cur ? `${cur} ${words[i]}` : words[i];
+    if (measure(t, font) <= maxW || !cur) cur = t;
+    else if (lines.length === maxLines - 1) { cur = [cur, ...words.slice(i)].join(' '); break; }
+    else { lines.push(cur); cur = words[i]; }
+  }
+  if (cur) lines.push(cur);
+  return lines.map((l) => fit(l, font, maxW));
+}
+
+const CHIP_H = 22;
+// One lane and typed steps: the colour of a step comes from its type, not from the person.
+const isByType = (spec) => !spec.generic && spec.lanes.length === 1 && spec.nodes.some((n) => TYPE_INFO[n.type]);
+
+/* spec: { title, desc, lanes: [name], nodes: [{lane, who, role, label, quote, n, type}], loop: {repeats, from, to}|null, loopText, generic }
+   `from`/`to` are node indexes (first and last node inside the repeating part). opts.tall: the one-column layout (the one of a phone) at any width: that is what paper gets (see mountDiagram). */
+function drawDiagram(spec, W, opts = {}) {
+  const fam = getComputedStyle(document.body).fontFamily || 'sans-serif';
+  const F = { name: `700 13px ${fam}`, label: `600 13px ${fam}`, quote: `italic 400 12px ${fam}`, meta: `400 11px ${fam}`, lane: `700 13px ${fam}`, chip: `700 12px ${fam}` };
+  const k = Math.max(1, spec.lanes.length), wide = !opts.tall && W >= 520 && k > 1, loop = spec.loop;
+  const byType = isByType(spec);                       // one person does every step (push and pull, mixed signals): the step type gives each step its colour
+  const padL = 6, padR = loop ? 46 : 6, usable = Math.max(200, W - padL - padR);
+  const laneW = usable / k, nw = wide ? Math.min(laneW - 16, 270) : Math.min(usable * (k > 1 ? 0.86 : 1), spec.generic ? 440 : 520);
+  const nodeX = (lane) => {
+    if (wide) return padL + lane * laneW + (laneW - nw) / 2;
+    if (k === 1) return padL + (spec.generic ? 0 : 0);
+    return padL + lane * ((usable - nw) / (k - 1));
+  };
+  const headH = wide ? 38 : 4, gap = 34, LH = 17, QH = 16, tw = spec.generic ? nw - 54 : nw - 24;
+
+  // measure every node
+  const nodes = spec.nodes.map((nd, i) => {
+    const labelLines = wrap(nd.label, F.label, tw, spec.generic ? 4 : 3);
+    const q = nd.quote ? wrap(`“${cut(nd.quote, 60)}”`, F.quote, tw, 3) : [];
+    const head = spec.generic ? 0 : 30;
+    const chip = !spec.generic && TYPE_INFO[nd.type] ? CHIP_H + 6 : 0;               // a row for the step type: a picture, a colour and a word
+    const hgt = (spec.generic ? 14 : 4) + head + chip + labelLines.length * LH + (q.length ? 6 + q.length * QH : 0) + 12;
+    return { ...nd, i, labelLines, q, x: nodeX(nd.lane), h: Math.max(spec.generic ? 52 : 64, hgt), head, chip };
+  });
+  // vertical positions, with room above/below the repeating part
+  const a = loop ? loop.from : -1, b = loop ? loop.to : -1;
+  let y = headH + (loop && a === 0 ? 34 + Math.max(0, 14 - headH) : 0);          // room above the first step for the label of the loop (its top edge sat 3 px above the picture and was cut when there is no row of names)
+  nodes.forEach((nd, i) => {
+    if (i > 0) y += gap + (loop && i === a ? 34 : 0) + (loop && i === b + 1 ? 14 : 0);
+    nd.y = y; y += nd.h;
+  });
+  const H = y + (loop ? 18 : 8);
+
+  const uid = nextId('dg');
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: `dg ${wide ? 'dg-wide' : 'dg-narrow'}${opts.tall ? ' dg-paper' : ''}`, role: 'img', 'aria-labelledby': `${uid}-t ${uid}-d`, focusable: 'false' },
+    svgEl('title', { id: `${uid}-t` }, spec.title), svgEl('desc', { id: `${uid}-d` }, spec.desc),
+    svgEl('defs', null, svgEl('marker', { id: `${uid}-ar`, viewBox: '0 0 10 10', refX: '8.5', refY: '5', markerWidth: '7', markerHeight: '7', orient: 'auto-start-reverse' },
+      svgEl('path', { d: 'M1 1 L9 5 L1 9 z', class: 'dg-head' }))));
+  const g = (cls, ...kids) => svgEl('g', { class: cls }, ...kids);
+  // the step type: a small picture, the type's colour and its word
+  const chipEl = (type, x, y) => {
+    const info = TYPE_INFO[type], w = 7 + 14 + 5 + measure(info.label, F.chip) + 10;
+    return g(`dg-chip ty-${type}`,
+      svgEl('rect', { x, y, width: w, height: CHIP_H, rx: CHIP_H / 2, class: 'dg-chip-bg' }),
+      svgEl('svg', { x: x + 7, y: y + 4, width: 14, height: 14, viewBox: '0 0 24 24', class: 'dg-chip-ic', focusable: 'false' }, svgEl('path', { d: TYPE_PATH[type] })),
+      svgEl('text', { x: x + 26, y: y + 15, class: 'dg-chip-t' }, info.label));
+  };
+
+  // lane bands + titles (wide only)
+  if (wide) {
+    spec.lanes.forEach((name, li) => {
+      const x = padL + li * laneW;
+      svg.append(svgEl('rect', { x: x + 2, y: 2, width: laneW - 4, height: H - 4, rx: 12, class: `dg-band l${li % 3}` }));
+      const dotX = x + laneW / 2;
+      const t = fit(name, F.lane, laneW - 40);
+      const tw2 = measure(t, F.lane);
+      svg.append(svgEl('circle', { cx: dotX - tw2 / 2 - 10, cy: 21, r: 5, class: `dg-dot l${li % 3}` }),
+        svgEl('text', { x: dotX + 2, y: 26, 'text-anchor': 'middle', class: 'dg-lane-t' }, t));
+    });
+  }
+
+  // loop group box (behind connectors and nodes)
+  let loopShapes = null, loopLabel = null;
+  if (loop) {
+    const first = nodes[a], last = nodes[b];
+    const gx = 2, gw = W - padR + 14 - 2, gy = first.y - 30, gh = last.y + last.h + 12 - gy;
+    const lx = W - 17;
+    const midA = first.y + 22, midB = last.y + last.h - 22;
+    const rightA = first.x + nw, rightB = last.x + nw;
+    const r = 14;
+    const d = `M ${rightB} ${midB} H ${lx - r} Q ${lx} ${midB} ${lx} ${midB - r} V ${midA + r} Q ${lx} ${midA} ${lx - r} ${midA} H ${rightA + 3}`;
+    const labelText = spec.loopText || `Repeats ${loop.repeats} ${loop.repeats === 1 ? 'time' : 'times'}`;
+    const lt = fit(labelText, F.name, gw - 60), ltw = measure(lt, F.name) + 34;
+    loopShapes = g('dg-loop',
+      svgEl('rect', { x: gx, y: gy, width: gw, height: gh, rx: 14, class: 'dg-group' }),
+      svgEl('path', { d, class: 'dg-return', 'marker-end': `url(#${uid}-ar)` }));
+    loopLabel = g('dg-loop-label',
+      svgEl('rect', { x: gx + 10, y: gy - 11, width: ltw, height: 24, rx: 12, class: 'dg-pill-base' }),
+      svgEl('rect', { x: gx + 10, y: gy - 11, width: ltw, height: 24, rx: 12, class: 'dg-pill' }),
+      svgEl('path', { d: `M ${gx + 22} ${gy + 4} a 5 5 0 1 1 1.6 3.6 M ${gx + 22} ${gy - 1} v5 h5`, class: 'dg-cycle' }),
+      svgEl('text', { x: gx + 34, y: gy + 5, class: 'dg-pill-t' }, lt));
+    svg.append(loopShapes);
+  }
+
+  // connectors
+  const conn = g('dg-conn');
+  for (let i = 0; i < nodes.length - 1; i++) {
+    const p = nodes[i], q = nodes[i + 1];
+    const x1 = p.x + nw / 2, y1 = p.y + p.h, x2 = q.x + nw / 2, y2 = q.y;
+    let d;
+    if (Math.abs(x1 - x2) < 2) d = `M ${x1} ${y1} V ${y2 - 1}`;
+    else {
+      const my = y1 + (y2 - y1) / 2, rr = Math.min(10, Math.abs(x2 - x1) / 2), s = x2 > x1 ? 1 : -1;
+      d = `M ${x1} ${y1} V ${my - rr} Q ${x1} ${my} ${x1 + s * rr} ${my} H ${x2 - s * rr} Q ${x2} ${my} ${x2} ${my + rr} V ${y2 - 1}`;
+    }
+    conn.append(svgEl('path', { d, class: 'dg-arrow', 'marker-end': `url(#${uid}-ar)` }));
+  }
+  svg.append(conn);
+  if (loopLabel) svg.append(loopLabel);
+
+  // nodes
+  for (const nd of nodes) {
+    const lane = nd.lane % 3, x = nd.x;
+    const tone = byType && TYPE_INFO[nd.type] ? ` ty-${nd.type} by-type` : '';
+    const els = [svgEl('rect', { x, y: nd.y, width: nw, height: nd.h, rx: 12, class: `dg-node l${lane}${tone}` })];
+    let ty = nd.y;
+    if (!spec.generic) {
+      els.push(svgEl('circle', { cx: x + 20, cy: nd.y + 19, r: 11, class: `dg-num l${lane}${tone}` }),
+        svgEl('text', { x: x + 20, y: nd.y + 23.5, 'text-anchor': 'middle', class: 'dg-num-t' }, String(nd.i + 1)));
+      const role = nd.role ? ` · ${roleLabel(nd.role)}` : '';
+      const full = nd.who || '', roomW = nw - 38 - 50, short = full.split(/\s+/)[0];
+      const nm = fit(measure(full, F.name) > roomW && short && spec.lanes.filter((l) => String(l).split(/\s+/)[0] === short).length === 1 ? short : full, F.name, roomW);          // the first name when it is the only one and the full name is too long
+      const nmW = measure(nm, F.name);
+      els.push(svgEl('text', { x: x + 38, y: nd.y + 23.5, class: 'dg-who' }, nm,
+        role && measure(role, F.meta) <= nw - 38 - 44 - nmW ? svgEl('tspan', { class: 'dg-role' }, role) : null));
+      if (nd.n != null) els.push(svgEl('text', { x: x + nw - 10, y: nd.y + 23, 'text-anchor': 'end', class: 'dg-n' }, `#${nd.n}`));
+      ty = nd.y + 34;
+      if (nd.chip) { els.push(chipEl(nd.type, x + 10, ty - 1)); ty += nd.chip; }
+    } else {
+      els.push(svgEl('circle', { cx: x + 20, cy: nd.y + 24, r: 11, class: `dg-num l${lane}` }),
+        svgEl('text', { x: x + 20, y: nd.y + 28.5, 'text-anchor': 'middle', class: 'dg-num-t' }, String(nd.i + 1)));
+    }
+    if (spec.generic) {
+      nd.labelLines.forEach((ln, li) => els.push(svgEl('text', { x: x + 40, y: nd.y + 18 + li * LH + 6, class: 'dg-label' }, ln)));
+    } else {
+      nd.labelLines.forEach((ln, li) => els.push(svgEl('text', { x: x + 12, y: ty + 13 + li * LH, class: 'dg-label' }, ln)));
+      ty += nd.labelLines.length * LH + 6;
+      nd.q.forEach((ln, li) => els.push(svgEl('text', { x: x + 12, y: ty + 10 + li * QH, class: 'dg-quote' }, ln)));
+    }
+    svg.append(g(`dg-step l${lane}`, ...els));
+  }
+  return svg;
+}
+
+// Fit the diagram to its box and draw it again when the box changes width (also when a closed <details> is opened).
+const waiting = new Set();
+const live = new Set();                                 // a weak reference to every picture of the page (a picture that is gone from the page is gone from here too), so that they can be drawn again for paper
+const held = new WeakMap();                             // host -> its draw function: it lives as long as its host does
+const weak = (d) => (typeof WeakRef === 'function' ? new WeakRef(d) : { deref: () => d });
+const printing = () => typeof matchMedia === 'function' && matchMedia('print').matches;
+// On paper a picture is drawn again, in one column, PAPER_W px wide (the layout of a phone, without a column for every person). A page is tall and narrow: the picture with a column for every person is
+// as tall as 5 or 6 steps allow, so on paper it was scaled down until its words printed at 5.8 to 7.1 pt for 3 to 5 people (audit wave 3, P-01). In one column the height is the same for any number of people
+// and the words print at 7.8 to 9.4 pt up to 6 steps (A4 and Letter), from any window. Just before printing (beforeprint) every picture is drawn like that; after printing (afterprint) the screen drawing comes back.
+const PAPER_W = 560;
+function mountDiagram(host, spec) {
+  let lastW = 0, paper = false;
+  const draw = () => {
+    if (paper || (lastW && printing())) return;       // on paper the picture is the one drawn for paper; it is not drawn again at the width of a page, which would print it small (also when a test only pretends to print)
+    const W = Math.round(host.clientWidth);
+    if (W < 200 || W === lastW) return;
+    lastW = W;
+    clear(host).append(drawDiagram(spec, W));
+  };
+  draw.host = host;
+  draw.paper = (on) => {                              // true: draw for paper, false: draw for the screen again
+    if (spec.generic || on === paper) return;         // the picture "How this pattern works" is not printed
+    paper = on;
+    if (on) clear(host).append(drawDiagram(spec, PAPER_W, { tall: true }));
+    else { lastW = 0; draw(); }
+  };
+  if (live.size > 200) for (const r of live) if (!r.deref()) live.delete(r);          // not by isConnected: a picture is mounted before its card is put on the page
+  held.set(host, draw);
+  live.add(weak(draw));
+  waiting.add(draw);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(draw).observe(host);
+  requestAnimationFrame(() => { waiting.delete(draw); draw(); });
+  return host;
+}
+const forPaper = (on) => {
+  for (const r of [...live]) { const d = r.deref(); if (!d) live.delete(r); else if (d.host.isConnected) d.paper(on); }
+};
+if (typeof addEventListener === 'function') {
+  addEventListener('beforeprint', () => forPaper(true));
+  addEventListener('afterprint', () => forPaper(false));
+}
+// Draws the diagrams that are on the page right now, at once. Used after a page is drawn again, so nothing below them jumps.
+function drawPending() {
+  for (const d of [...waiting]) if (d.host.isConnected) { waiting.delete(d); d(); }
+}
+
+// Words for a screen reader and the "read it as a list" view.
+function stepsInWords(spec) {
+  return spec.nodes.map((nd, i) => {
+    if (spec.generic) return `Step ${i + 1}. ${nd.label}`;
+    const kind = TYPE_INFO[nd.type] ? ` Type: ${TYPE_INFO[nd.type].label.toLowerCase()}.` : '';
+    return `Step ${i + 1}. ${nd.who}${nd.role ? ` (${roleLabel(nd.role)})` : ''}${nd.n != null ? `, message ${nd.n}` : ''}.${kind} ${nd.label}${nd.quote ? ` “${cut(nd.quote, 60)}”` : ''}`;
+  });
+}
+
+function legend(spec) {
+  if (spec.generic) return null;
+  const by = new Map();
+  spec.nodes.forEach((nd) => {
+    if (!by.has(nd.who)) by.set(nd.who, new Set());
+    if (nd.role) by.get(nd.who).add(roleLabel(nd.role));
+  });
+  return h('ul', { class: 'dg-legend', 'aria-label': 'Who is who' }, [...by.entries()].map(([who, roles]) => {
+    const lane = spec.lanes.indexOf(who);
+    return h('li', null, isByType(spec) ? null : h('i', { class: `sw l${(lane < 0 ? 0 : lane) % 3}`, 'aria-hidden': 'true' }), h('b', null, bdi(who)), roles.size ? h('span', { class: 'muted' }, ` ${[...roles].join(', ')}`) : null);
+  }));
+}
+
+// One small tag for a step type: picture, colour and word.
+function typeChip(t) {
+  return h('span', { class: `ty-chip ty-${t}` }, typeIcon(t), TYPE_INFO[t].label);
+}
+// What each kind of step in this picture does. Only the kinds that are used.
+function typeLegend(spec) {
+  if (spec.generic) return null;
+  const used = typesUsed(spec.nodes);
+  if (!used.length) return null;
+  return h('ul', { class: 'dg-types', 'aria-label': 'What each kind of step does' },
+    used.map((t) => h('li', null, typeChip(t), h('span', { class: 'muted' }, TYPE_INFO[t].means))));
+}
+
+return {h,svgEl,icon,typeIcon,mountDiagram,drawPending,stepsInWords,legend,typeLegend,cut,plural,bdi,wantsSwing,swingRows,swingWords,isStepBackPattern,stepBackFlow,messageWords,typeOf,TYPE_INFO,roleLabel};
+})();
+
+/* Pre-toxic Patterns: the Patterns Map page of the previous PTB app (its own diagram code, run here) */
+const PDATA={"patterns": [{"id": "P-1", "key": "pressure_loop", "name": "Pressure loop after a no", "definition": "A request is asked again and again after the other person has said no or not now.", "confidence": "clear", "strength": 4, "roles": {"asking": "Maya", "answering": "Jonas"}, "mechanism": {"steps": [{"role": "asking", "who": "Maya", "n": 10, "excerpt": "Can you send the handover notes today?", "what_happens": "Asks for something.", "type": "ask"}, {"role": "answering", "who": "Jonas", "n": 11, "excerpt": "I'll see.", "what_happens": "Puts it off without a yes or a no.", "type": "deflect"}, {"role": "asking", "who": "Maya", "n": 12, "excerpt": "Please, I need them for the Thursday review.", "what_happens": "Asks again, with a reason.", "type": "ask"}, {"role": "answering", "who": "Jonas", "n": 13, "excerpt": "I said I'll see.", "what_happens": "Puts it off again.", "type": "deflect"}, {"role": "asking", "who": "Maya", "n": 14, "excerpt": "Okay. I'll check again tomorrow.", "what_happens": "Plans to ask once more.", "type": "ask"}], "loop": {"repeats": 2, "from_n": 10, "to_n": 13}, "generic_steps": ["One person asks for something.", "The other person says no, not now, or maybe.", "The first person asks again, often with more urgency.", "The answer stays the same, and the asking goes on."]}, "function": "It keeps one request alive until the other person gives in or gives up. The answer is not heard as an answer.", "why_confusing": "Each single ask sounds fair. It is only the repeat after a clear answer that makes it feel heavy.", "alternatives": ["The task is truly urgent and the asker has no other way to get it.", "The answer was vague, so the asker does not know it was a no.", "Both people are busy and the thread is just a reminder chain."], "what_to_check": ["Was the first answer clear, or only 'I'll see'?", "Did the asker offer another way, or only repeat the request?", "Did the notes get sent in the end?"], "counter_evidence": [{"n": 14, "who": "Maya", "excerpt": "Okay. I'll check again tomorrow."}], "categories": ["C07", "C10"], "source": "both", "in_focus": true, "span": {"from_n": 10, "to_n": 14}, "min_level": 1}, {"id": "P-2", "key": "push_pull", "name": "Push-pull (warm, then distant)", "definition": "Warm, close messages alternate with distant or cold ones from the same person.", "confidence": "likely", "strength": 3, "roles": {"pulling_close": "Jonas", "pulling_away": "Jonas", "asking_clarity": "Priya"}, "mechanism": {"steps": [{"role": "pulling_close", "who": "Jonas", "n": 6, "excerpt": "You're the only one who really gets this project.", "what_happens": "Warm, close words.", "type": "pull"}, {"role": "asking_clarity", "who": "Priya", "n": 8, "excerpt": "Who owns the vendor list now?", "what_happens": "Asks for a clear answer.", "type": "ask"}, {"role": "pulling_away", "who": "Jonas", "n": 9, "excerpt": "Sure, whatever you say.", "what_happens": "Cools down, no answer.", "type": "push"}, {"role": "pulling_close", "who": "Jonas", "n": 15, "excerpt": "Honestly I couldn't do this without you.", "what_happens": "Warm, close words again.", "type": "pull"}, {"role": "asking_clarity", "who": "Priya", "n": 16, "excerpt": "So can we agree who owns it?", "what_happens": "Asks for clarity again.", "type": "ask"}, {"role": "pulling_away", "who": "Jonas", "n": 18, "excerpt": "Wow, a gold star for Priya. Nobody else has done anything, right?", "what_happens": "Cools down, with a sting.", "type": "push"}], "loop": {"repeats": 2, "from_n": 6, "to_n": 18}, "generic_steps": ["Warm, close words are sent.", "The other person asks for something clear.", "The reply turns distant or cool.", "Warmth comes back later, and the cycle starts again."]}, "function": "It keeps the other person hopeful and engaged while the question that was asked stays open.", "why_confusing": "The warm messages feel real, and so do the cold ones, so it is hard to know which to trust.", "alternatives": ["Stress at work changes the mood from day to day.", "The writer is shy about clear answers and says nice things to cover it.", "Messages were sent at different times of day."], "what_to_check": ["Did the warm messages come with a clear answer or only with warmth?", "Is there a pattern in when it turns cool?", "What happens after a clear question?"], "counter_evidence": [], "categories": ["C08", "C01"], "source": "both", "in_focus": true, "span": {"from_n": 6, "to_n": 18}, "min_level": 2}, {"id": "P-3", "key": "guilt_cycle", "name": "Guilt cycle", "definition": "A request meets a hurt or blaming reply, and the first person then backs down.", "confidence": "likely", "strength": 3, "roles": {"asking": "Maya", "guilting": "Jonas"}, "mechanism": {"steps": [{"role": "asking", "who": "Maya", "n": 19, "excerpt": "Can you share the update before 3?", "what_happens": "Asks for something.", "type": "ask"}, {"role": "guilting", "who": "Jonas", "n": 20, "excerpt": "After everything I've done for this project, this is how it goes.", "what_happens": "Answers with hurt and what was given.", "type": "guilt"}, {"role": "asking", "who": "Maya", "n": 21, "excerpt": "Sorry, I didn't mean to push. Take your time.", "what_happens": "Backs down and says sorry.", "type": "other"}, {"role": "guilting", "who": "Jonas", "n": 22, "excerpt": "Maybe if the handover had been clear, I wouldn't be behind.", "what_happens": "Puts the weight back on the asker.", "type": "guilt"}], "loop": null, "generic_steps": ["A request or a limit is stated.", "The reply talks about how much was given or how hurt the writer is.", "The first person feels bad and backs down.", "The request is dropped, and the next one may meet the same reply."]}, "function": "It moves the topic from the request to the feelings of the answerer, so the request often fades.", "why_confusing": "The hurt may be real. It is hard to tell a real hurt from a reply that also ends the request.", "alternatives": ["Jonas is overloaded and feels unseen.", "The request came at a bad time.", "Both are tired and the wording came out sharper than meant."], "what_to_check": ["Did the request ever get an answer?", "Was the hurt about the request, or about something older?", "Did the pattern repeat in other places in the chat?"], "counter_evidence": [{"n": 12, "who": "Jonas", "excerpt": "Thanks Priya, that really helped."}], "categories": ["C10", "C09"], "source": "rules", "in_focus": true, "span": {"from_n": 19, "to_n": 22}, "min_level": 2}, {"id": "P-5", "key": "persistence_after_stepback", "name": "Asking on after a clear step back", "definition": "One side says clearly that they are stepping back or are not open to something. The other side asks or invites again after that.", "confidence": "likely", "strength": 3, "roles": {"stepping_back": "Jonas", "asking_on": "Maya"}, "mechanism": {"steps": [{"role": "stepping_back", "who": "Jonas", "n": 25, "excerpt": "I'm going to step back from the extra tasks. I'm not open to more.", "what_happens": "Says clearly that they are stepping back.", "type": "limit"}, {"role": "asking_on", "who": "Maya", "n": 26, "excerpt": "Could you just take the Friday one, then?", "what_happens": "Asks again, right after the step back.", "type": "ask"}, {"role": "asking_on", "who": "Maya", "n": 28, "excerpt": "It would only take an hour. Please?", "what_happens": "Asks again, with please.", "type": "ask"}], "loop": null, "generic_steps": ["One side says clearly that they are stepping back, or are not open to something.", "The other side asks or invites again after that.", "The step back is not answered. Only the asking comes back."]}, "function": "It treats a clear limit as a first answer, not a last one. The side that stepped back has to say it again.", "why_confusing": "Each ask can be kind, and the reason can be real. The weight comes from asking after a clear answer.", "alternatives": ["The one asking may not have seen the step back.", "The step back may have been worded in a way that sounded open.", "The task may truly have no one else who can do it."], "what_to_check": ["Was the step back clear, in plain words?", "Did the asking stop after the step back, or go on?", "Was the step back taken back later?"], "counter_evidence": [{"n": 31, "who": "Jonas", "excerpt": "Sorry I was short earlier. Happy to help with Friday.", "what_happens": "Takes the limit back, with warm words."}], "categories": ["C07"], "source": "rules", "in_focus": true, "span": {"from_n": 25, "to_n": 28}, "min_level": 2}, {"id": "P-6", "key": "future_faking", "name": "Promises without follow-through", "definition": "A promise about later comes again and again, and the promised thing does not show up in the messages.", "confidence": "likely", "strength": 3, "roles": {"promising": "Jonas", "waiting": "Priya"}, "mechanism": {"steps": [{"role": "promising", "who": "Jonas", "n": 32, "excerpt": "I'll send the vendor list tomorrow, promise.", "what_happens": "Promises something for later.", "type": "promise"}, {"role": "waiting", "who": "Priya", "n": 34, "excerpt": "Did the vendor list come through?", "what_happens": "Asks about it.", "type": "ask"}, {"role": "promising", "who": "Jonas", "n": 35, "excerpt": "Tomorrow for sure. I'm on it.", "what_happens": "Promises again, for a new day.", "type": "promise"}, {"role": "waiting", "who": "Priya", "n": 37, "excerpt": "Still waiting on the list.", "what_happens": "Asks again.", "type": "ask"}, {"role": "promising", "who": "Jonas", "n": 39, "excerpt": "Will do it first thing Monday.", "what_happens": "Promises again, for a later day.", "type": "promise"}], "loop": {"repeats": 2, "from_n": 32, "to_n": 37}, "generic_steps": ["One side promises something for later.", "The other side asks about it, or waits.", "A new promise comes, with a new day.", "The promised thing is still not there, and the cycle repeats."]}, "function": "It keeps the wait going. Each new promise gives a reason to wait a little longer.", "why_confusing": "Each promise sounds sincere, and it may be. The pattern only shows when you look at all of them together.", "alternatives": ["The person may be busy and the delay may be real.", "The task may be bigger than they thought.", "They may be waiting for something from someone else."], "what_to_check": ["Did the promised thing ever arrive?", "Did the days in the promises change each time?", "Was a reason given for each delay?"], "counter_evidence": [], "categories": ["C01"], "source": "ai", "in_focus": true, "span": {"from_n": 32, "to_n": 39}, "min_level": 3}, {"id": "P-4", "key": "deflecting_clarity", "name": "Deflecting a request for clarity", "definition": "A direct question gets an answer about something else.", "confidence": "possible", "strength": 2, "roles": {"asking": "Priya", "deflecting": "Jonas"}, "mechanism": {"steps": [{"role": "asking", "who": "Priya", "n": 23, "excerpt": "Which version of the file did you mean?", "what_happens": "Asks a direct question.", "type": "ask"}, {"role": "deflecting", "who": "Jonas", "n": 24, "excerpt": "Did you? I never got them. Funny how that works.", "what_happens": "Replies about something else.", "type": "deflect"}], "loop": null, "generic_steps": ["A clear question is asked.", "The reply moves to another subject.", "The question stays unanswered."]}, "function": "It lets the writer avoid committing while the conversation moves on.", "why_confusing": "A reply is sent, so it looks like an answer.", "alternatives": ["The question was missed.", "The reply answers an earlier message."], "what_to_check": ["Was the question answered later?", "Was it a plain question or a hard one?"], "counter_evidence": [], "categories": ["C12"], "source": "ai", "in_focus": false, "span": {"from_n": 23, "to_n": 24}, "min_level": 4}, {"id": "P-7", "key": "hot_cold", "name": "Mixed signals", "definition": "Warm words and cool or clear-no words come from the same side, one after the other.", "confidence": "likely", "strength": 2, "roles": {"sender": "Jonas", "other": "Maya"}, "mechanism": {"steps": [{"role": "sender", "who": "Jonas", "n": 3, "excerpt": "Honestly you are the best part of this team.", "what_happens": "Sends something warm.", "type": "pull"}, {"role": "sender", "who": "Jonas", "n": 5, "excerpt": "Can't talk now. Busy. Maybe later.", "what_happens": "Sends something cool and distant.", "type": "push"}, {"role": "sender", "who": "Jonas", "n": 13, "excerpt": "I really enjoy working with you, you know that.", "what_happens": "Sends something warm again.", "type": "pull"}, {"role": "sender", "who": "Jonas", "n": 14, "excerpt": "Not like this, though. I need clarity first.", "what_happens": "Sets a limit.", "type": "limit"}], "loop": null, "generic_steps": ["A warm message arrives.", "A cool, distant, or clear-no message follows.", "The other side has to work out what is meant.", "Warm words come again, and the mix repeats."]}, "function": "It makes it hard for the other side to know where things stand.", "why_confusing": "Both parts can be true at the same time. Someone can like a person and still say no.", "alternatives": ["The person may like the other and still need a limit.", "Their feelings may be mixed.", "Their life may be complicated right now."], "what_to_check": ["Is the clear part of the message easy to find?", "Does the other side act on the warm part or on the limit?", "Do both sides send mixed signals?"], "counter_evidence": [], "categories": ["C08"], "source": "rules", "in_focus": true, "span": {"from_n": 3, "to_n": 14}, "min_level": 2}], "map": [{"pattern_id": "P-1", "key": "pressure_loop", "from_n": 10, "to_n": 14, "strength": 4}, {"pattern_id": "P-2", "key": "push_pull", "from_n": 6, "to_n": 18, "strength": 3}, {"pattern_id": "P-3", "key": "guilt_cycle", "from_n": 19, "to_n": 22, "strength": 3}, {"pattern_id": "P-5", "key": "persistence_after_stepback", "from_n": 25, "to_n": 28, "strength": 3}, {"pattern_id": "P-6", "key": "future_faking", "from_n": 32, "to_n": 39, "strength": 3}, {"pattern_id": "P-4", "key": "deflecting_clarity", "from_n": 23, "to_n": 24, "strength": 2}, {"pattern_id": "P-7", "key": "hot_cold", "from_n": 3, "to_n": 14, "strength": 2}], "total": 40};
+(function(){
+const {h,svgEl,icon,typeIcon,mountDiagram,drawPending,stepsInWords,legend,typeLegend,cut,plural,bdi,wantsSwing,swingRows,swingWords,isStepBackPattern,stepBackFlow,messageWords,typeOf,TYPE_INFO,roleLabel}=OLD;
+const arr=x=>Array.isArray(x)?x:[];
+const STR=['Low','Mild','Moderate','High','Very high'];
+const CONF={clear:{icon:'check',label:'Clear',note:'Several different signs agree'},likely:{icon:'info',label:'Likely',note:'More than one sign points here'},possible:{icon:'minus',label:'Possible',note:'Only a little sure. It may be nothing'}};
+const SOURCE={rules:'Found by word rules',ai:'Found by the AI',both:'Found by word rules and the AI'};
+const CATS={C01:'Pressure and Control',C08:'Mixed Signals',C03:'Dependency and Attachment',C05:'Covert Manipulation'};
+const catLabel=id=>CATS[id]||String(id);
+const strengthOf=p=>Math.max(1,Math.min(5,Math.round(Number(p.strength)||1)));
+const stepsOf=p=>arr(p.mechanism&&p.mechanism.steps).slice(0,14);
+function personalSpec(p){ const steps=stepsOf(p),lanes=[]; steps.forEach(st=>{const w=st.who||roleLabel(st.role); if(!lanes.includes(w)) lanes.push(w);});
+ const lr=p.mechanism&&p.mechanism.loop; let loop=null; if(lr&&lr.repeats>0){ const idx=steps.map((st,i)=>[st,i]).filter(([st])=>st.n>=lr.from_n&&st.n<=lr.to_n).map(([,i])=>i); if(idx.length>=2) loop={repeats:lr.repeats,from:idx[0],to:idx[idx.length-1]}; }
+ const nodes=steps.map(st=>({lane:lanes.indexOf(st.who||roleLabel(st.role)),who:st.who,role:st.role,label:st.what_happens||roleLabel(st.role),quote:st.excerpt,n:st.n,type:typeOf(st)}));
+ const lw=loop?` Steps ${loop.from+1} to ${loop.to+1} repeat ${plural(loop.repeats,'time')}.`:'';
+ return {title:`${p.name}: how it happens in these messages`,desc:`${plural(nodes.length,'step')} in order, between ${lanes.join(' and ')}.${lw} The same steps are listed below the picture.`,lanes:lanes.length?lanes:[''],nodes,loop}; }
+function genericSpec(p){ const gs=arr(p.mechanism&&p.mechanism.generic_steps); const on=!!(p.mechanism&&p.mechanism.loop&&p.mechanism.loop.repeats>0)||/repeat|again/i.test(gs[gs.length-1]||'');
+ return {generic:true,title:`${p.name}: how this pattern works`,desc:`${plural(gs.length,'step')} in order.${on?' The pattern can go round again.':''}`,lanes:[''],nodes:gs.map(t=>({lane:0,label:t})),loop:on&&gs.length>1?{repeats:0,from:0,to:gs.length-1}:null,loopText:'It can go round again'}; }
+function diagramBlock(spec,strip){ const host=h('div',{class:'dg-host'}); mountDiagram(host,spec); const words=stepsOf2(spec);
+ return h('figure',{class:'dg-fig'},legend(spec),typeLegend(spec),host,strip||null,h('details',{class:'dg-words'},h('summary',null,icon('chevron'),'Read these steps as a list'),h('ol',null,words.map(t=>h('li',null,t.replace(/^Step \d+\. /,'')))))); }
+const stepsOf2=stepsInWords;
+function swingStrip(steps){ const rows=swingRows(steps),n=rows.length; if(n<2||n>12) return null;
+ const line=svgEl('svg',{class:'swing-line',viewBox:`0 0 ${n} 3`,preserveAspectRatio:'none','aria-hidden':'true',focusable:'false'},svgEl('polyline',{points:rows.map(r=>`${r.i+0.5},${r.row+0.5}`).join(' ')}));
+ const grid=h('div',{class:'swing-grid',style:{'--n':String(n)},'aria-hidden':'true'},h('span',{class:'swing-lab r0 ty-pull'},typeIcon('pull'),'Warm'),h('span',{class:'swing-lab r1'},'In between'),h('span',{class:'swing-lab r2 ty-push'},typeIcon('push'),'Distant'),line,rows.map(r=>h('span',{class:`swing-dot ty-${r.type}`,style:{'grid-column':String(r.i+2),'grid-row':String(r.row+1)}},String(r.n))));
+ return h('div',{class:'swing'},h('p',{class:'swing-title'},'Warm and distant, step by step'),grid,h('p',{class:'small muted'},swingWords(steps))); }
+function flowStrip(p){ const f=stepBackFlow(p); if(!f) return null; const who=s=>s.who||'Someone';
+ return h('div',{class:'flow',role:'group','aria-label':'The pattern in two moves'},h('div',{class:'flow-step ty-limit'},typeIcon('limit'),h('div',null,h('b',null,'A limit is stated'),h('span',{class:'small'},bdi(who(f.limit)),`, ${messageWords([f.limit])}`))),h('span',{class:'flow-arrow','aria-hidden':'true'},icon('arrow-right')),h('div',{class:'flow-step ty-ask'},typeIcon('ask'),h('div',null,h('b',null,'Asked again after it'),h('span',{class:'small'},bdi(who(f.asks[0])),`, ${messageWords(f.asks)}`)))); }
+function meter(p){ const s=strengthOf(p); return h('div',{class:'pt-meter',role:'img','aria-label':`Strength ${s} of 5, ${STR[s-1]}`},h('span',{class:'label'},'How strong is it?'),h('span',{class:'pt-segs','aria-hidden':'true'},[1,2,3,4,5].map(i=>h('i',{class:i<=s?'on':null}))),h('b',null,`${s} of 5, ${STR[s-1]}`)); }
+function list(title,items,cls){ const xs=arr(items); return xs.length?h('div',{class:`pt-list ${cls||''}`},h('h4',null,title),h('ul',null,xs.map(t=>h('li',null,t)))):null; }
+function evidenceRows(p){ const steps=arr(p.mechanism&&p.mechanism.steps),seen=new Set(steps.map(s=>s.n).filter(n=>n!=null)); let last=0; const keyed=steps.map(s=>{ if(s.n!=null) last=s.n; return {r:s,k:s.n!=null?s.n:last+.5}; }); arr(p.evidence).forEach(e=>{ if(e&&e.n!=null&&!seen.has(e.n)) keyed.push({r:{n:e.n,who:e.who,excerpt:e.excerpt},k:e.n}); }); return keyed.sort((a,b)=>a.k-b.k).map(x=>x.r); }
+let uidn=0;
+function patternCard(p){ const tid='ptt-'+(++uidn), c=CONF[p.confidence]||CONF.possible, gs=arr(p.mechanism&&p.mechanism.generic_steps), steps=arr(p.mechanism&&p.mechanism.steps), ce=arr(p.counter_evidence), cats=arr(p.categories);
+ const spec=personalSpec(p), shown=stepsOf(p), strip=wantsSwing({...p,mechanism:{...p.mechanism,steps:shown}})?swingStrip(shown):null, flow=isStepBackPattern(p)?flowStrip(p):null;
+ const go=(label,ic,scr)=>h('button',{class:'obtn',type:'button',on:{click:()=>show(scr)}},icon(ic),label);
+ return h('article',{class:'pt-card',id:`pattern-${p.id}`,tabindex:'-1','aria-labelledby':tid},
+  h('div',{class:'pt-head'},
+   h('div',{class:'pt-title'},h('h3',{id:tid},p.name),h('span',{class:`conf-badge cf-${p.confidence}`,title:c.note},icon(c.icon),c.label),p.source?h('span',{class:'tag'},SOURCE[p.source]||''):null,p.in_focus===false?h('span',{class:'out-ctx'},'Outside your questions'):null),
+   p.definition?h('p',{class:'pt-def'},p.definition):null,
+   h('div',{class:'pt-gauges'},meter(p),h('span',{class:'small muted'},`${c.label}: ${c.note.charAt(0).toLowerCase()}${c.note.slice(1)}. `,p.mechanism&&p.mechanism.loop?`Goes round ${plural(p.mechanism.loop.repeats,'time')}, messages ${p.mechanism.loop.from_n} to ${p.mechanism.loop.to_n}.`:'')),
+   h('div',{class:'pt-actions'},go('Explain this pattern','message',null)),
+   h('div',{class:'pt-actions'},go('See in Escalation','flame','fem'),go('See in Toxic','press','tem'),go('See in High Risk','shield','hr')),
+   flow),
+  steps.length?h('div',{class:'pt-diagram'},h('h4',{class:'sub-h'},'The pattern in these messages'),diagramBlock(spec,strip)):null,
+  h('div',{class:'pt-core'},
+   gs.length?h('div',{class:'pt-box mech'},h('h4',null,`Mechanism in ${gs.length} steps`),h('ol',null,gs.map(t=>h('li',null,t)))):null,
+   p.function?h('div',{class:'pt-box func'},h('h4',null,'What it does'),h('p',null,p.function),p.why_confusing?h('h4',{class:'pt-sub'},'Why it can feel confusing'):null,p.why_confusing?h('p',null,p.why_confusing):null):null),
+  h('div',{class:'pt-cols'},list('Other explanations',p.alternatives,'alt'),list('What to check',p.what_to_check,'chk')),
+  ce.length?h('div',{class:'pt-counter'},icon('info'),h('div',null,h('h4',null,'Signs pointing the other way'),h('ul',null,ce.map(e=>h('li',null,h('span',{class:'n'},`#${e.n}`),' ',h('b',null,bdi(e.who)),': ',`“${cut(e.excerpt,80)}”`,e.what_happens?h('span',{class:'small muted pt-ce-what'},e.what_happens):null))))):null,
+  cats.length?h('div',{class:'pt-cats'},h('span',{class:'muted small'},'Helps answer: '),cats.map(id=>h('span',{class:'tag'},catLabel(id)))):null,
+  gs.length?h('details',{class:'evidence pt-how'},h('summary',null,icon('chevron'),'How this pattern works'),h('div',{class:'pt-how-in'},h('p',{class:'small muted'},'This picture is about the pattern type. It has no words from your chat.'),diagramBlock(genericSpec(p)))):null,
+  steps.length?h('details',{class:'evidence'},h('summary',null,icon('chevron'),`Messages in this pattern (${evidenceRows(p).length})`),h('div',{class:'ev-list'},evidenceRows(p).map(st=>h('div',{class:'ev'},h('span',{class:'n'},st.n==null?'':`#${st.n}`),h('div',{class:'ev-main'},h('div',{class:'who'},bdi(st.who)),h('blockquote',null,cut(st.excerpt,80)),st.what_happens?h('div',{class:'cue'},st.what_happens):null))))):null,
+  h('div',{class:'pt-review'},h('button',{class:'obtn',type:'button'},icon('check'),'Review this'),h('span',{class:'small muted'},'Is this right? Say what you think.'))); }
+function patternMap(map,patterns,open){ const rows=map.map(m=>({m,p:patterns.find(x=>x.id===m.pattern_id)})).filter(r=>r.p&&r.m.from_n!=null).sort((a,b)=>b.m.strength-a.m.strength); const total=Math.max(PDATA.total,...rows.map(r=>r.m.to_n),2), pos=n=>((n-1)/(total-1))*100;
+ return h('div',{class:'pmap',role:'group','aria-label':'Pattern map'},h('div',{class:'pmap-axis','aria-hidden':'true'},h('span',null,'Message 1'),h('span',null,`Message ${total.toLocaleString()}`)),
+  rows.map(({m,p})=>{ const s=strengthOf({strength:m.strength}),l=pos(m.from_n),w=Math.max(2.5,pos(m.to_n)-l),left=Math.min(l,100-w);
+   return h('div',{class:'pmap-row'},h('div',{class:'pmap-name'},h('b',null,p.name),h('span',{class:'small muted'},`${STR[s-1]}, messages ${m.from_n} to ${m.to_n}`)),h('div',{class:'pmap-track'},h('button',{class:`pmap-bar s${s}`,type:'button',style:{left:`${left}%`,width:`${w}%`},title:`${p.name}: messages ${m.from_n} to ${m.to_n}`,on:{click:()=>open(p.id)}},h('span',{'aria-hidden':'true'},`${s}/5`)))); })); }
+function render(){ const host=document.getElementById('patterns-in'); host.textContent=''; const all=PDATA.patterns.slice().sort((a,b)=>(b.strength||0)-(a.strength||0)), mine=all.filter(p=>p.in_focus!==false), other=all.filter(p=>p.in_focus===false);
+ const od=other.length?h('details',{class:'evidence pt-other'},h('summary',null,icon('chevron'),`Other patterns outside your questions (${other.length})`),h('div',{class:'pt-list-wrap'},other.map(patternCard))):null;
+ const open=id=>{ if(od&&other.some(p=>p.id===id)) od.open=true; const el=document.getElementById(`pattern-${id}`); if(el){ el.scrollIntoView({block:'start'}); drawPending(); } };
+ host.append(h('div',{class:'res-block'},h('h3',{class:'pm-h'},'Pattern map'),h('p',{class:'small muted'},'Where each pattern runs along the chat. A longer bar means the steps are spread over more messages.'),patternMap(PDATA.map,all,open)),h('div',{class:'pt-list-wrap',style:{marginTop:'20px'}},mine.map(patternCard)),od); }
+window.renderPatterns=render; render();
+})();
 </script>
 </body>
 </html>
