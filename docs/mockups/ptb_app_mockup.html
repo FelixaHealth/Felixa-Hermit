@@ -1410,7 +1410,7 @@ svg text{font-family:inherit;fill:var(--ink)}
 
 <!-- REPORTS -->
 <section id="reports" class="hide">
-  <div class="top"><h1>Reports</h1><span class="badge">Graphs and counts only. No chat content is stored.</span><span class="sp badge">Level: Normal, policy v3</span></div>
+  <div class="top"><h1>Reports</h1><span class="sp badge">Level: Normal, policy v3</span></div>
   <div class="grid g2">
     <div class="card"><h2>Escalation points by run</h2><svg id="rep1" viewBox="0 0 400 200" width="100%" role="img" aria-label="Highest stage of each run, FEM and TEM"></svg>
       <div class="legend"><span><i style="background:var(--ink)"></i>FEM</span><span><i style="background:#EF9F27"></i>TEM</span></div></div>
@@ -1443,14 +1443,14 @@ svg text{font-family:inherit;fill:var(--ink)}
 
 <!-- TRACTION -->
 <section id="traction" class="hide">
-  <div class="top"><h1>Traction</h1><span class="badge">Part of Escalation</span><span class="badge">Demo chat, people shown as Person A, B, C</span></div>
+  <div class="top"><h1>Traction</h1><span class="badge">Part of Escalation</span></div>
   <div id="resbox2"><div class="esc-page"><div id="traction-root"></div></div></div>
 </section>
 
 <!-- FEM -->
 <!-- FOLDERS -->
 <section id="folders" class="hide">
-  <div class="top"><h1>Folders</h1><span class="badge">Names and counts only</span></div>
+  <div class="top"><h1>Folders</h1></div>
   <p class="muted" style="margin:0 0 10px">Folders group events and their report graphs, for example by game, team or month. A folder holds no chat text, quotes or names. Deleting a folder removes only the grouping and the graphs in it.</p>
   <div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn pri">New folder</button><button class="btn">Move selected to&hellip;</button></div>
   <div class="cards" id="fo-cards" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div>
@@ -1459,7 +1459,7 @@ svg text{font-family:inherit;fill:var(--ink)}
 
 <!-- USAGE -->
 <section id="usage" class="hide">
-  <div class="top"><h1>Usage</h1><span class="badge">Admin only</span><span class="badge">Draft, awaiting approval</span><span class="badge">Numbers only, no chat content</span></div>
+  <div class="top"><h1>Usage</h1><span class="badge">Admin only</span></div>
   <div class="card">
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
       <select id="us-model" class="btn" aria-label="AI model"><option>All AI models</option></select>
@@ -1479,7 +1479,7 @@ svg text{font-family:inherit;fill:var(--ink)}
 
 <!-- RESULTS OVERVIEW -->
 <section id="results" class="hide">
-  <div class="top" style="margin-bottom:10px"><h1>Results</h1><span class="badge">Demo chat, people shown as Person A, B, C</span></div>
+  <div class="top" style="margin-bottom:10px"><h1>Results</h1></div>
   <div id="resbox">
     <div class="res-head"><p class="res-eyebrow">RESULTS</p><h2 class="res-title">What we noticed</h2><p class="res-lead">These messages may come before an argument. A flag is a nudge to take a look and read the messages around it. It is not proof.</p></div>
     <div class="rtab-panels"><div id="pn-overview"><div class="summary-strip"><div class="stat"><div class="k">Messages read</div><div class="v ">173</div><div class="sub">out of 180 in your time frame (180 in the file)</div></div><div class="stat"><div class="k">Need a person</div><div class="v ">7</div><div class="sub">set aside by Felixa</div></div><div class="stat"><div class="k">People</div><div class="v sm">20</div><div class="sub"><bdi>Person A</bdi>, <bdi>Person B</bdi>, <bdi>Person C</bdi>, and 17 more</div></div><div class="stat"><div class="k">Engine</div><div class="v sm">Felixa PTB engine: qwen2.5:14b, Screening</div><div class="sub">170 messages read by the AI model</div></div><div class="stat"><div class="k">Context</div><div class="v sm">Workplace</div><div class="sub">No area picked</div></div></div><section class="res-block" id="ov-chart" aria-labelledby="h-ovc"><div class="section-title"><h2 id="h-ovc">Escalation and toxic stages over the whole chat</h2></div><p class="small muted" style="margin:0 0 8px">One chart for both readers. The solid line is the stage that FEM reads in each exchange. The dashed line is the toxic stage that TEM reads from the wording; it carries on for a while after a match. Pick a marker to see what was happening, or an exchange band to open it in the Stage chart (FEM).</p><div id="ov-chart-body"></div></section>
@@ -1493,7 +1493,7 @@ svg text{font-family:inherit;fill:var(--ink)}
 
 <!-- PRE-TOXIC PATTERNS -->
 <section id="patterns" class="hide">
-  <div class="top" style="margin-bottom:10px"><h1>Pre-toxic Patterns</h1><span class="badge">Not proven</span><span class="badge">Describes messages, never people</span><span class="badge">Demo chat, people shown as Person A, B, C</span></div>
+  <div class="top" style="margin-bottom:10px"><h1>Pre-toxic Patterns</h1></div>
   <div id="patterns-in"></div>
 </section>
 
@@ -1526,7 +1526,7 @@ svg text{font-family:inherit;fill:var(--ink)}
 
 <!-- TRACTION (TEM) -->
 <section id="temtrac" class="hide">
-  <div class="top"><h1>Traction (TEM)</h1><span class="badge">Part of Toxic (TEM)</span><span class="badge">Demo chat, people shown as Person A, B, C</span></div>
+  <div class="top"><h1>Traction (TEM)</h1><span class="badge">Part of Toxic (TEM)</span></div>
   <div id="resbox2"><div class="esc-page"><div id="temtrac-root"></div></div></div>
 </section>
 
@@ -2510,7 +2510,7 @@ function drawTemTrac(){
  <section class="esc-card" style="margin-top:12px"><h2 style="margin:0 0 6px">How TEM moves</h2><p class="hm-sub"><b>Up:</b> at once, to the highest stage in the last 10 messages. <b>Down:</b> one stage after 10 messages with nothing at or above it, and to none after 20. <b>HR</b> never drops by itself. <b>Repeated:</b> two matches of the same stage, by the same person at the same person, within 10 messages: a repeated mild wording counts as S3. <b>Sustained:</b> the third S3 match at the same person within 20 messages counts as S4. A message that matches two stages shows once, at the higher stage.</p></section>
  <section class="esc-card" style="margin-top:12px"><h2 style="margin:0 0 6px">The matches in this chat</h2><p class="hm-sub">Names only, never the words. Every match is held for a person and is not an alert or proof about anyone.</p>${rows}</section>
  <section class="esc-card" style="margin-top:12px"><h2 style="margin:0 0 6px">The exchanges that have toxic matches</h2><p class="hm-sub">Each box is one message, with its TEM stage. The Toxic stage chart (TEM) draws one exchange at a time.</p>${exs}</section>
- <section class="esc-card" style="margin-top:12px"><h2 style="margin:0 0 6px">What this cannot tell you</h2><p class="hm-sub">TEM is built only from word rules and detectors that are not validated, so a miss is expected and a stage is something for a person to check. Finding nothing does not mean a chat is safe. Slurs and private details are not read at all yet, so S4 and HR fire rarely today.</p></section>`;
+ `;
  const svg=document.getElementById('ttsvg'); svg.innerHTML=o;
  const open=g=>{ const ex=exOf(g); if(ex>=0) whOpen(ex,g-SPEC[ex].start+1,true,'temtrac'); };
  svg.querySelectorAll('.trmark').forEach(g=>g.onclick=()=>open(+g.dataset.g));
