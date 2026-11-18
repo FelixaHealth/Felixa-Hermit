@@ -1353,6 +1353,7 @@ svg text{font-family:inherit;fill:var(--ink)}
   </div>
   <div class="grp">Analysis</div>
   <button class="nv" data-s="results"><i class="dot d-s1"></i>Results overview</button>
+  <button class="nv" data-s="radar"><i class="dot d-s1"></i>Group radar</button>
   <button class="nv nvfold" id="pt-fold" type="button" aria-expanded="true" aria-controls="pt-items"><i class="dot d-s1"></i>Pre-toxic Patterns (FEM)<span class="chev" aria-hidden="true">&#9656;</span></button>
   <div id="pt-items" class="nvsub">
     <button class="nv" data-s="fem"><i class="dot d-s2"></i>Stage chart</button>
@@ -1532,6 +1533,24 @@ svg text{font-family:inherit;fill:var(--ink)}
   <div id="resbox2"><div class="esc-page"><div id="temtrac-root"></div></div></div>
 </section>
 
+<!-- GROUP RADAR -->
+<section id="radar" class="hide">
+  <div class="top"><h1>Group radar</h1><span class="badge">Level: Normal</span><span class="badge">Frame: Gaming</span></div>
+  <div class="chart" style="padding:12px">
+    <div class="sflt" id="rdjump" style="margin-bottom:8px"><span class="k">Jump to</span></div>
+    <div style="display:grid;grid-template-columns:minmax(300px,1.25fr) minmax(260px,1fr);gap:16px;align-items:start" id="rdgrid">
+      <div><svg id="rdsvg" viewBox="0 0 700 700" width="100%" role="img" aria-label="Animated radar of the behaviour of each person in the group, with marks"></svg></div>
+      <div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><button class="chip" id="rdplay" type="button">Pause</button><label style="font-size:13px">Speed <select id="rdspd"><option value="2.5">Slow</option><option value="5" selected>Normal</option><option value="10">Fast</option></select></label><span id="rdnow" class="hm-sub"></span></div>
+        <input id="rdscr" type="range" min="1" max="180" step="1" value="1" style="width:100%" aria-label="Message in the chat">
+        <div id="rdppl" style="margin-top:10px"></div>
+        <div id="rdleg" style="margin-top:10px"></div>
+      </div>
+    </div>
+    <p class="hm-sub" style="margin-top:8px">The distance from the centre is the FEM stage at the person's latest message: the centre is S0, the outer ring is S4. The sweep is only for show. A mark pops up next to the person who wrote that message, and stays for a few messages. Pick a person to open their exchange in the Stage chart.</p>
+  </div>
+</section>
+
 <!-- DEM -->
 <section id="dem" class="hide">
   <div class="top"><h1>De-escalation (DEM)</h1><span class="badge">Level: Normal</span><span class="badge">Frame: Gaming</span></div>
@@ -1593,7 +1612,7 @@ function ptFold(open){ const b=document.getElementById('pt-fold'); b.setAttribut
 const RES={results:['pn-overview','Results'],flags:['pn-flags','Flags'],insights:['pn-insights','Insights']};
 function show(id){ const real=RES[id]?'results':id; if(id==='patterns') setTimeout(()=>{ try{OLD.drawPending(); window.dispatchEvent(new Event('resize'));}catch(e){} },30); $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==real)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===id)); if(WP.includes(id)) wpFold(true); if(id==='patterns'||id==='flags'||id==='fem'||id==='traction') ptFold(true); if(id==='tem'||id==='temtrac') teFold(true); if(id==='dem'||id==='demtrac') demFold(true);
  if(real==='results'){ const r=RES[id]; document.querySelector('#results .top h1').textContent=r[1]; document.querySelector('#resbox .res-head').classList.toggle('hide',id!=='results'); Object.values(RES).forEach(x=>document.getElementById(x[0]).classList.toggle('hide',x[0]!==r[0])); }
- window.scrollTo(0,0); if(id==='fem')drawFem(); if(id==='traction')drawTraction(); if(id==='tem')drawTem(); if(id==='temtrac')drawTemTrac(); if(id==='dem')drawDem(); if(id==='demtrac')drawDemTrac(); if(id==='results')drawOvChart(); if(id==='reports')drawReports(); }
+ window.scrollTo(0,0); if(id==='fem')drawFem(); if(id==='traction')drawTraction(); if(id==='tem')drawTem(); if(id==='temtrac')drawTemTrac(); if(id==='radar')drawRadar(); else stopRadar(); if(id==='dem')drawDem(); if(id==='demtrac')drawDemTrac(); if(id==='results')drawOvChart(); if(id==='reports')drawReports(); }
 document.getElementById('te-fold').addEventListener('click',()=>{ const open=document.getElementById('te-fold').getAttribute('aria-expanded')!=='true'; teFold(open); const here=document.querySelector('.nv.on'); if(open&&!(here&&(here.dataset.s==='tem'||here.dataset.s==='temtrac'))) show('tem'); });
 document.getElementById('dem-fold').addEventListener('click',()=>{ const open=document.getElementById('dem-fold').getAttribute('aria-expanded')!=='true'; demFold(open); const here=document.querySelector('.nv.on'); if(open&&!(here&&(here.dataset.s==='dem'||here.dataset.s==='demtrac'))) show('dem'); });
 document.getElementById('pt-fold').addEventListener('click',()=>{ const open=document.getElementById('pt-fold').getAttribute('aria-expanded')!=='true'; ptFold(open); const here=document.querySelector('.nv.on'); if(open&&!(here&&['fem','traction','patterns','flags'].includes(here.dataset.s))) show('fem'); });
@@ -2578,6 +2597,62 @@ function drawDemTrac(){
  root.querySelectorAll('.trdem').forEach(g=>g.onclick=()=>go(+g.dataset.i));
 }
 window.drawDemTrac=drawDemTrac;
+
+/* Group radar: the shared model (SPEC, SCRIPT, GS), one blip per person, marks pop up as the chat plays */
+var RD={n:1,t:0,play:true,raf:0,last:0,rad:{},pop:{},lastInt:-1};
+const RDP=['A','B','C'], RDANG={A:-90,B:30,C:150};
+const RDEV=(()=>{ const ev=[]; SPEC.forEach((x,i)=>{ const add=(g,kind,k,f)=>ev.push({n:g,who:whoOf(i,g),kind,k,f,ex:i,st:x.pts[g-x.start]});
+  x.marks.forEach(([k,j])=>add(x.start+j-1,'mk',k)); (x.tox||[]).forEach(([j,f])=>add(x.start+j-1,'tox','T',f)); (x.emp||[]).forEach(j=>add(x.start+j-1,'emp','E')); (x.dis||[]).forEach(j=>add(x.start+j-1,'dis','D')); });
+ return ev.sort((a,b)=>a.n-b.n); })();
+const rdEx=n=>SPEC.findIndex(x=>n>=x.start&&n<x.start+12);
+function rdStage(p,n){ const ei=rdEx(Math.floor(n)); if(ei<0) return 0; const x=SPEC[ei]; for(let g=Math.floor(n);g>=x.start;g--) if(whoOf(ei,g)===p) return x.pts[g-x.start]; return 0; }
+const rdPos=(a,st)=>{ const r=60+st/4*250, t=a*Math.PI/180; return [350+r*Math.cos(t),350+r*Math.sin(t)]; };
+function rdBuild(){
+ let o='<defs><radialGradient id="rdbg"><stop offset="0" stop-color="#0c4a5a"/><stop offset="1" stop-color="#041a22"/></radialGradient></defs><circle cx="350" cy="350" r="338" fill="#0a3b47" stroke="#2bb7c9" stroke-width="6"/><circle cx="350" cy="350" r="322" fill="url(#rdbg)"/>';
+ for(let k=-8;k<=8;k++){ o+=`<line x1="${350+k*40}" x2="${350+k*40}" y1="40" y2="660" stroke="#2bb7c9" stroke-opacity=".10"/><line y1="${350+k*40}" y2="${350+k*40}" x1="40" x2="660" stroke="#2bb7c9" stroke-opacity=".10"/>`; }
+ for(let st=0;st<=4;st++){ const r=60+st/4*250; o+=`<circle cx="350" cy="350" r="${r}" fill="none" stroke="#3ddc84" stroke-opacity="${st?.55:.8}" stroke-width="${st===2?2.4:1.4}"/><text x="${350+r*.7071+4}" y="${350-r*.7071-4}" font-size="15" fill="#9ff0c0">S${st}</text>`; }
+ o+='<line x1="350" x2="350" y1="28" y2="672" stroke="#3ddc84" stroke-opacity=".5"/><line y1="350" y2="350" x1="28" x2="672" stroke="#3ddc84" stroke-opacity=".5"/>';
+ for(let a=0;a<360;a+=6){ const t=a*Math.PI/180, r1=a%30?326:318, r2=334; o+=`<line x1="${350+r1*Math.cos(t)}" y1="${350+r1*Math.sin(t)}" x2="${350+r2*Math.cos(t)}" y2="${350+r2*Math.sin(t)}" stroke="#4ff0ff" stroke-width="${a%30?1.5:3}"/>`; }
+ RDP.forEach(p=>{ const [x,y]=rdPos(RDANG[p],4); o+=`<line x1="350" y1="350" x2="${x}" y2="${y}" stroke="#3ddc84" stroke-opacity=".25" stroke-dasharray="4 5"/>`; });
+ o+='<g id="rdsweep"></g><g id="rdtrail"></g><g id="rdblips"></g><g id="rdchips"></g>';
+ document.getElementById('rdsvg').innerHTML=o;
+ document.getElementById('rdjump').innerHTML='<span class="k">Jump to</span>'+SPEC.map((x,i)=>`<button data-i="${i}" title="Messages ${x.start} to ${x.start+11}">${patName(i)} <span style="opacity:.6">&middot; ${x.start}</span></button>`).join('');
+ document.querySelectorAll('#rdjump button[data-i]').forEach(b=>b.onclick=()=>{ RD.n=SPEC[+b.dataset.i].start; rdFrame(true); });
+ const chip=k=>{ const c=MK[k]; const w=k==='HR'?44:34; return `<svg width="${w}" height="28" viewBox="0 0 ${w} 28" aria-hidden="true"><rect x="1" y="1" width="${w-2}" height="26" rx="6" fill="${c[0]}" stroke="${c[1]}"/><text x="${w/2}" y="20" font-size="18" font-weight="500" text-anchor="middle" style="fill:${c[2]}">${k}</text></svg>`; };
+ const it=(a,t)=>`<div style="display:flex;gap:8px;align-items:center">${a}<span>${t}</span></div>`;
+ const tri=`<svg width="34" height="30" viewBox="-17 -17 34 32" aria-hidden="true"><polygon points="0,-15 16,12 -16,12" fill="#EF9F27" stroke="#B9720F"/><circle cx="0" cy="3" r="5" fill="#3a2406"/><rect x="-3" y="6" width="6" height="4" rx="1" fill="#3a2406"/></svg>`;
+ const emp=`<svg width="34" height="30" viewBox="-17 -17 34 32" aria-hidden="true"><polygon points="0,-15 16,12 -16,12" fill="#9BC45A" stroke="#6A9A2B"/><text x="0" y="10" font-size="11" font-weight="500" text-anchor="middle" style="fill:#1F3A06">E</text></svg>`;
+ const dis=`<svg width="34" height="30" viewBox="-17 -15 34 30" aria-hidden="true"><g stroke="#185FA5" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-13,-5H11M6,-10L12,-5L6,0"/><path d="M13,7H-11M-6,2L-12,7L-6,12"/></g></svg>`;
+ document.getElementById('rdleg').innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px 14px;font-size:12.5px">'+['T','I','E','B','HR','G','R'].map(k=>it(chip(k),MK[k][3])).join('')+it(tri,'Toxic: a message with a toxic match')+it(emp,'Empathy: an empathic message')+it(dis,'Disagreement: opposing views')+'</div>';
+}
+function rdGlyph(e){ if(e.kind==='tox') return toxSvg(0,0,e.st,e.f,'Toxic'); if(e.kind==='emp') return empSvg(0,0,e.st); if(e.kind==='dis') return disSvg(0,0,e.st); return markSvg(e.k,0,0,false,e.k==='HR'?9:e.st,MK[e.k][3]); }
+function rdFrame(jump){
+ const n=RD.n, t=RD.t, sw=(t*110)%360; let sweep='';
+ for(let i=0;i<14;i++){ const a0=(sw-i*4)*Math.PI/180, a1=(sw-(i+1)*4)*Math.PI/180, R=322; sweep+=`<path d="M350,350 L${350+R*Math.cos(a0)},${350+R*Math.sin(a0)} A${R},${R} 0 0 0 ${350+R*Math.cos(a1)},${350+R*Math.sin(a1)} Z" fill="#3dffa0" fill-opacity="${.34*(1-i/14)}"/>`; }
+ sweep+=`<line x1="350" y1="350" x2="${350+322*Math.cos(sw*Math.PI/180)}" y2="${350+322*Math.sin(sw*Math.PI/180)}" stroke="#eafff4" stroke-width="3.5"/>`;
+ document.getElementById('rdsweep').innerHTML=sweep;
+ let bl='', ch='', tr='';
+ RDP.forEach(p=>{ const target=rdStage(p,n); const cur=RD.rad[p]==null||jump?target:RD.rad[p]+(target-RD.rad[p])*.12; RD.rad[p]=cur; const [x,y]=rdPos(RDANG[p],cur);
+  const diff=((sw-RDANG[p])%360+360)%360, pulse=Math.max(0,1-diff/80), stI=Math.round(cur), col=stCol[stI]||stCol[0], ei=rdEx(Math.floor(n));
+  bl+=`<g class="rdb" data-p="${p}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${24+pulse*14}" fill="${col}" fill-opacity="${.12+pulse*.3}"/><circle cx="${x}" cy="${y}" r="15" fill="${col}" stroke="#eafff4" stroke-width="2"><title>Person ${p}: stage S${stI} at message ${Math.floor(n)}</title></circle><text x="${x}" y="${y+5}" font-size="14" font-weight="600" text-anchor="middle" fill="#1f1e1d" pointer-events="none">${p}</text></g>`;
+  const rec=RDEV.filter(e=>e.who===p&&e.n<=n&&e.n>n-9); rec.forEach((e,k)=>{ const age=n-e.n, a=(RDANG[p]+(k%2?1:-1)*(28+Math.floor(k/2)*20))*Math.PI/180, rr=38+Math.floor(k/2)*8; const cx=x+(rr+14)*Math.cos(a), cy=y+(rr+14)*Math.sin(a), sc=(.5+Math.max(0,1-age/1.5)*.25), op=Math.max(.15,1-age/9);
+   ch+=`<g class="rdc" data-ex="${e.ex}" data-n="${e.n}" opacity="${op}" transform="translate(${cx} ${cy}) scale(${sc})" style="cursor:pointer">${rdGlyph(e)}</g>`; tr+=`<line x1="${x}" y1="${y}" x2="${cx}" y2="${cy}" stroke="#eafff4" stroke-opacity="${op*.5}" stroke-width="1.2"/>`; }); });
+ document.getElementById('rdtrail').innerHTML=tr; document.getElementById('rdblips').innerHTML=bl; document.getElementById('rdchips').innerHTML=ch;
+ document.querySelectorAll('#rdblips .rdb').forEach(g=>g.onclick=()=>{ const ei=rdEx(Math.floor(n)); EXI=ei<0?0:ei; show('dem'); });
+ document.querySelectorAll('#rdchips .rdc').forEach(g=>g.onclick=()=>whOpen(+g.dataset.ex,+g.dataset.n-SPEC[+g.dataset.ex].start+1,false,'overview'));
+ const ni=Math.floor(n); if(ni!==RD.lastInt||jump){ RD.lastInt=ni; const ei=rdEx(ni);
+  document.getElementById('rdnow').textContent=`Message ${ni} of ${TOTAL}${ei>=0?' · '+patName(ei):' · between exchanges'}`; document.getElementById('rdscr').value=ni;
+  document.getElementById('rdppl').innerHTML=RDP.map(p=>{ const evs=RDEV.filter(e=>e.who===p&&e.n<=ni), cnt={}; evs.forEach(e=>{ const key=e.kind==='mk'?e.k:e.kind==='tox'?'tox':e.kind==='emp'?'E*':'dis'; cnt[key]=(cnt[key]||0)+1; }); const st=Math.round(RD.rad[p]||0);
+   const txt=Object.entries(cnt).map(([k,v])=>`${{tox:'Toxic','E*':'Empathy',dis:'Disagreement'}[k]||k} ${v}`).join(' · ')||'no marks yet'; return `<div style="display:flex;gap:8px;align-items:center;margin:4px 0"><i style="display:inline-block;width:22px;height:22px;border-radius:50%;background:${stCol[st]};text-align:center;line-height:22px;font-style:normal;font-weight:600;font-size:12px;color:#1f1e1d">${p}</i><span><b>Person ${p}</b> &middot; S${st} &middot; <span class="hm-sub">${txt}</span></span></div>`; }).join(''); }
+}
+function rdTick(ts){ if(!RD.running) return; const dt=Math.min(.1,(ts-(RD.last||ts))/1000); RD.last=ts; RD.t+=dt; if(RD.play){ RD.n+=dt*(+document.getElementById('rdspd').value); if(RD.n>=TOTAL+1) RD.n=1; } rdFrame(false); RD.raf=requestAnimationFrame(rdTick); }
+function drawRadar(){ if(!document.getElementById('rdsvg').dataset.built){ rdBuild(); document.getElementById('rdsvg').dataset.built=1;
+  document.getElementById('rdplay').onclick=()=>{ RD.play=!RD.play; document.getElementById('rdplay').textContent=RD.play?'Pause':'Play'; };
+  document.getElementById('rdscr').oninput=e=>{ RD.n=+e.target.value; rdFrame(true); }; }
+ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches&&!RD.started){ RD.play=false; }
+ RD.started=true; document.getElementById('rdplay').textContent=RD.play?'Pause':'Play'; rdFrame(true); RD.running=true; RD.last=0; cancelAnimationFrame(RD.raf); RD.raf=requestAnimationFrame(rdTick); }
+function stopRadar(){ if(!RD) return; RD.running=false; cancelAnimationFrame(RD.raf); }
+window.drawRadar=drawRadar;
 
 /* Results overview: FEM and TEM on one chart, every marker of the design, with a timeline below to zoom into any stretch */
 let OVA=1, OVB=TOTAL; const OVMIN=12;
