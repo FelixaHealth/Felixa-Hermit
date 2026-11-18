@@ -6,7 +6,8 @@
 <title>PTB by Felixa: updated app mockup</title>
 <style>
 :root{
-  --page:#f4f3ef; --card:#ffffff; --s1:#f7f6f2; --line:rgba(0,0,0,.12); --line2:rgba(0,0,0,.28);
+  color-scheme:light;
+  --page:#ffffff; --card:#ffffff; --s1:#f7f6f2; --line:rgba(0,0,0,.12); --line2:rgba(0,0,0,.28);
   --ink:#1f1e1d; --ink2:#5f5e5a; --ink3:#8a8984;
   --ws-b:#FBEAF0; --ws-t:#72243E; --ws-r:#ED93B1;
   --age-b:#E6F1FB; --age-t:#0C447C; --age-r:#85B7EB;
@@ -18,12 +19,7 @@
   --good:#3B6D11; --good-b:#EAF3DE; --bad:#A32D2D; --bad-b:#FCEBEB; --warn:#854F0B; --warn-b:#FAEEDA;
   --r:8px;
 }
-@media (prefers-color-scheme:dark){
-  :root{--page:#1c1b1a; --card:#262523; --s1:#2d2c29; --line:rgba(255,255,255,.14); --line2:rgba(255,255,255,.32); --ink:#f1efe8; --ink2:#b4b2a9; --ink3:#888780;
-  --ws-b:#4B1528; --ws-t:#F4C0D1; --ws-r:#993556; --age-b:#042C53; --age-t:#B5D4F4; --age-r:#185FA5; --fr-b:#26215C; --fr-t:#CECBF6; --fr-r:#534AB7;
-  --ru-b:#173404; --ru-t:#C0DD97; --ru-r:#3B6D11; --lv-b:#412402; --lv-t:#FAC775; --lv-r:#854F0B; --rv-b:#2C2C2A; --rv-t:#D3D1C7; --rv-r:#5F5E5A;
-  --good-b:#173404; --good:#C0DD97; --bad-b:#501313; --bad:#F7C1C1; --warn-b:#412402; --warn:#FAC775;}
-}
+
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 button{font:inherit;color:inherit}
@@ -121,7 +117,7 @@ svg text{font-family:inherit;fill:var(--ink)}
 /* ---- patterns page: styles of the previous PTB app, scoped to #patterns ---- */
 #patterns{
   color-scheme: light;
-  --paper: #fcf8f0;
+  --paper: #ffffff;
   --paper-2: #f4ebdb;
   --surface: #fffefa;
   --surface-2: #fcf6ea;
@@ -413,7 +409,7 @@ svg text{font-family:inherit;fill:var(--ink)}
 /* ---- results overview and flags: styles of the previous PTB app, scoped to #resbox ---- */
 #resbox{
   color-scheme: light;
-  --paper: #fcf8f0;
+  --paper: #ffffff;
   --paper-2: #f4ebdb;
   --surface: #fffefa;
   --surface-2: #fcf6ea;
@@ -462,7 +458,7 @@ svg text{font-family:inherit;fill:var(--ink)}
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --ease: cubic-bezier(.2, .7, .2, 1);
 }
-#resbox{--font-display:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;--brand-grad:linear-gradient(115deg,#ecc680 0%,#dc9a4a 52%,#c8643c 100%);--brand-grad-wide:linear-gradient(100deg,#ecc680 0%,#dc9a4a 55%,#c8643c 100%);--control:#8c7960;--danger:#a3242b;--warn:#a8700a;--warn-t:#fff0cc;--paper:#fcf8f0;--paper-2:#f4ebdb;--surface:#fffefa;--surface-2:#fcf6ea;--ink:#22160f;--ink-2:#5a4636;--ink-3:#6f5b49;--line:#e7dbc4;--line-strong:#cdbb98;--accent:#c47a38;--accent-soft:#fbf0df;--accent-line:#a8602a;--accent-text:#98441c;--ok:#2f7d5b;--ok-t:#e0f0e7;--r:14px;--r-sm:10px;--font:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--ease:cubic-bezier(.2,.7,.2,1);--shadow:0 1px 2px rgba(60,40,20,.08),0 4px 14px rgba(60,40,20,.06)}
+#resbox{--font-display:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;--brand-grad:linear-gradient(115deg,#ecc680 0%,#dc9a4a 52%,#c8643c 100%);--brand-grad-wide:linear-gradient(100deg,#ecc680 0%,#dc9a4a 55%,#c8643c 100%);--control:#8c7960;--danger:#a3242b;--warn:#a8700a;--warn-t:#fff0cc;--paper:#ffffff;--paper-2:#f4ebdb;--surface:#fffefa;--surface-2:#fcf6ea;--ink:#22160f;--ink-2:#5a4636;--ink-3:#6f5b49;--line:#e7dbc4;--line-strong:#cdbb98;--accent:#c47a38;--accent-soft:#fbf0df;--accent-line:#a8602a;--accent-text:#98441c;--ok:#2f7d5b;--ok-t:#e0f0e7;--r:14px;--r-sm:10px;--font:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--ease:cubic-bezier(.2,.7,.2,1);--shadow:0 1px 2px rgba(60,40,20,.08),0 4px 14px rgba(60,40,20,.06)}
 #resbox small, #resbox .small{ font-size: .875rem; }
 #resbox .muted{ color: var(--ink-2); }
 #resbox .btn{
