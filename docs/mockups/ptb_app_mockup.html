@@ -1722,6 +1722,11 @@ const SCRIPT=[
 ];
 const PAT=['deflecting_clarity','guilt_cycle','hot_cold','persistence_after_stepback','future_faking','push_pull','pressure_loop'];
 const patName=i=>(PDATA.patterns.find(p=>p.key===PAT[i])||{name:'Pre-toxic pattern'}).name;
+
+/* pattern badges: each exchange shows the code and glyph of its pattern in the Behaviour Patterns table (a demo choice, one per exchange) */
+const PATBADGE=[{code:'SAM',g:'≈',h:170,l:93},{code:'GAR',g:'♥',h:340,l:93},{code:'BRD',g:'⁝',h:280,l:93},{code:'PES',g:'⁝',h:340,l:93},{code:'BRD',g:'⁝',h:280,l:93},{code:'PSH',g:'⇄',h:280,l:86},{code:'PAR',g:'⇥',h:340,l:86}];
+function patBadge(i,cx,cy,o){ o=o||{}; const b=PATBADGE[i], sc=o.scale||1, sel=o.sel, w=46, h=30; const line=sel?3:1.4, op=o.faded?.5:1;
+ return `<g transform="translate(${cx} ${cy}) scale(${sc})" opacity="${op}"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="6" fill="hsl(${b.h},70%,${b.l}%)" stroke="${sel?'#1f1e1d':`hsl(${b.h},55%,35%)`}" stroke-width="${line}"/><text x="0" y="6" font-size="15" font-weight="700" text-anchor="middle" style="fill:hsl(${b.h},60%,22%)">${b.code}</text><text x="${w/2-5}" y="${-h/2+11}" font-size="10" text-anchor="end" style="fill:hsl(${b.h},60%,22%)">${b.g}</text></g>`; }
 const MW={};
 function whoOf(ex,g){ return SCRIPT[ex][g-SPEC[ex].start][0]; }
 const TEM_NAME={2:'Mild wording (rude or spam-like)',3:'Person-aimed disrespect or insult',4:'Hate or aggression',5:'High Risk wording (threat)'};
@@ -1782,8 +1787,13 @@ const DEMSVG={
 function demGlyph(k,x,y){ if(/^r[1-5]$/.test(k)) return DEMSVG.rung(k[1],x,y); if(k==='chipG'||k==='chipR') return DEMSVG.chip(k[4],x,y); if(k==='hfall') return DEMSVG.fall(x,y,true); return DEMSVG[k](x,y); }
 const DEM_BELOW=new Set(['ok','no','none','flag','emp']);
 const demItems=ei=>DEMX[ei].concat(SPEC[ei].marks.filter(m=>DEMK.has(m[0])).map(([k,j])=>['chip'+k,j]),SPEC[ei].emp.map(j=>['emp',j]));
-function demLayer(cfg,full){ const ei=SPEC.findIndex(x=>x.start===cfg.start); if(ei<0) return ''; let o=`<g class="dem-layer" opacity="${full?1:.4}" aria-label="De-escalation (DEM) marks${full?'':', faded'}">`; const st={};
-  demItems(ei).forEach(([k,j])=>{ const below=DEM_BELOW.has(k), key=j+(below?'b':'a'), d=st[key]=(st[key]||0)+1; const s=cfg.pts[j-1]; const y=below?Math.min(428,Y(s)+68+(d-1)*30):Math.max(26,Y(s)-92-(d-1)*36);
+function demLayer(cfg,full,svgSel){ const ei=SPEC.findIndex(x=>x.start===cfg.start); if(ei<0) return ''; let o=`<g class="dem-layer" opacity="${full?1:.4}" aria-label="De-escalation (DEM) marks${full?'':', faded'}">`; const st={};
+  const svgEl=svgSel&&document.querySelector(svgSel), placed=[];
+  if(svgEl) svgEl.querySelectorAll('.mk').forEach(e=>{ try{ const bb=e.getBBox(); placed.push({x:bb.x,y:bb.y,w:bb.width,h:bb.height}); }catch(_){} });
+  const dhit=r=>placed.some(p=>r.x<p.x+p.w+3&&r.x+r.w+3>p.x&&r.y<p.y+p.h+3&&r.y+r.h+3>p.y);
+  const dput=(cx,cy0,dir)=>{ const w=40,h=34, tries=[]; for(let l=0;l<14;l++) tries.push(cy0+dir*l*(h+4)); for(let l=1;l<14;l++) tries.push(cy0-dir*l*(h+4)); for(const cy of tries){ if(cy-h/2<2||cy+h/2>536) continue; const r={x:cx-w/2,y:cy-h/2,w,h}; if(!dhit(r)){ placed.push(r); return cy; } } const cy=Math.max(20,Math.min(520,cy0)); placed.push({x:cx-w/2,y:cy-h/2,w,h}); return cy; };
+  if(cfg.quiet||(ei>=0&&SPEC[ei].quiet&&svgSel!=='#svg2')) placed.push({x:100,y:488,w:850,h:24});
+  demItems(ei).forEach(([k,j])=>{ const below=DEM_BELOW.has(k), s=cfg.pts[j-1]; const y=dput(X(j),below?Y(s)+68:Y(s)-92,below?1:-1);
     o+=`<g class="dm"><title>Message ${cfg.start+j-1}: ${DEMNAME[k]} (DEM)</title>${demGlyph(k,X(j),y)}</g>`; });
   return o+'</g>'; }
 function demLegend(full){ const sv=(g,w=40)=>`<svg width="${w}" height="30" viewBox="-22 -20 44 40" aria-hidden="true" style="opacity:${full?1:.55}">${g}</svg>`; const it=(g,t)=>`<div>${g}<span>${t}</span></div>`;
@@ -1801,7 +1811,7 @@ function stageChart(svgId,legId,cfg){
   if(cfg.quiet){ const q=cfg.quiet, qy=500; o+=`<text x="100" y="446" font-size="23" font-weight="500" style="fill:var(--ink)">${q.title}</text><line x1="${X(1)}" x2="${X(12)+25}" y1="${qy}" y2="${qy}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="6 5"/>`;
     for(let n=1;n<=12;n++){ if(n<=q.answered) o+=`<circle cx="${X(n)}" cy="${qy}" r="6.5" style="fill:var(--ink3)"/>`; else if(q.none.includes(n)) o+=`<circle cx="${X(n)}" cy="${qy}" r="10" style="fill:var(--card)" stroke="currentColor" stroke-opacity=".6" stroke-width="2.4"><title>Message ${(cfg.start||1)+n-1}: not answered</title></circle>`; }
     o+=markSvg('Q',X(q.q),qy-OFF,true,9); }
-  $(svgId).innerHTML=o; if(DEMON&&(cfg.id==='fem'||cfg.id==='tem')) $(svgId).insertAdjacentHTML('beforeend',demLayer(cfg));
+  $(svgId).innerHTML=o; if(DEMON&&(cfg.id==='fem'||cfg.id==='tem')) $(svgId).insertAdjacentHTML('beforeend',demLayer(cfg,false,svgId));
   const L=[['T','I','E','B'],['Q','HR','tox','dis']]; let h='';
   const small=k=>{const c=MK[k],w=k==='HR'?44:34; return `<svg width="${w}" height="28" viewBox="0 0 ${w} 28" aria-hidden="true"><rect x="1" y="1" width="${w-2}" height="26" rx="6" fill="${c[0]}" stroke="${c[1]}"/><text x="${w/2}" y="20" font-size="18" font-weight="500" text-anchor="middle" style="fill:${c[2]}">${k}</text></svg>`;};
   const sm={tox:[`<svg width="34" height="30" viewBox="-17 -17 34 32" aria-hidden="true"><polygon points="0,-15 16,12 -16,12" fill="#EF9F27" stroke="#B9720F"/><circle cx="0" cy="3" r="5" fill="#3a2406"/><rect x="-3" y="6" width="6" height="4" rx="1" fill="#3a2406"/></svg>`,'Toxic: a message with a toxic match'],
@@ -2524,7 +2534,12 @@ function exOf(g){ return SPEC.findIndex(x=>g>=x.start&&g<=x.start+11); }
 const attach=(svgId,tem)=>{ const el=document.querySelector(svgId); el.addEventListener('click',ev=>{ const pt=el.createSVGPoint(); pt.x=ev.clientX; pt.y=ev.clientY; const loc=pt.matrixTransform(el.getScreenCTM().inverse()); const n=Math.round((loc.x-132)/69.1)+1; if(n>=1&&n<=12) whOpen(EXI,n,tem,tem?'tem':'fem'); }); };
 attach('#svg',false); attach('#svg2',true);
 document.querySelectorAll('#fem .ctitle, #tem .ctitle').forEach(e=>{ e.insertAdjacentHTML('afterend','<p class="muted" style="margin:0 0 6px;font-size:12px">Click a message on the chart to see what was happening. Traction shows the same exchanges counted over the whole chat.</p>'); });
-function drawExSel(id,tid,tgt,redraw){ id=id||'exsel'; tid=tid||'to-trac'; tgt=tgt||'traction'; redraw=redraw||drawFem; const el=document.getElementById(id); el.innerHTML='<span class="k">Pre-toxic pattern</span>'+SPEC.map((x,i)=>`<button data-i="${i}" class="${i===EXI?'on':''}" title="Exchange #${i+1}, messages ${x.start} to ${x.start+11}">${patName(i)} <span style="opacity:.6">&middot; ${x.start}&ndash;${x.start+11}</span></button>`).join('')+`<button id="${tid}" style="margin-left:8px">See in Traction</button>`; el.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{ EXI=+b.dataset.i; redraw(); }); document.getElementById(tid).onclick=()=>show(tgt); }
+function drawExSel(id,tid,tgt,redraw){ id=id||'exsel'; redraw=redraw||drawFem; const el=document.getElementById(id); const W=1000,L=44,R=990,bw=(R-L)/TOTAL, x=g=>L+(g-.5)*bw;
+ let o=`<line x1="${L}" x2="${R}" y1="58" y2="58" stroke="currentColor" stroke-opacity=".2"/>`;
+ SPEC.forEach((e,i)=>{ const sel=i===EXI, c=x(e.start+5.5), b=PATBADGE[i]; o+=`<g class="exb" data-i="${i}" tabindex="0" role="button" aria-label="${patName(i)}, messages ${e.start} to ${e.start+11}" aria-pressed="${sel}" style="cursor:pointer"><title>${patName(i)}, messages ${e.start} to ${e.start+11}</title><rect x="${x(e.start)-bw/2}" y="53" width="${12*bw}" height="10" rx="3" fill="hsl(${b.h},55%,${sel?45:70}%)"/>${patBadge(i,c,26,{sel,faded:!sel,scale:1})}</g>`; });
+ const e=SPEC[EXI]; o+=`<text x="${Math.max(120,Math.min(880,x(e.start+5.5)))}" y="84" font-size="13" font-weight="600" text-anchor="middle" style="fill:var(--ink)">${patName(EXI)} &middot; messages ${e.start} to ${e.start+11}</text>`;
+ el.innerHTML=`<svg viewBox="0 0 ${W} 92" width="100%" role="group" aria-label="Pick an exchange by its pattern" style="display:block;max-width:1000px">${o}</svg>`;
+ el.querySelectorAll('.exb').forEach(g=>{ const pick=()=>{ EXI=+g.dataset.i; redraw(); }; g.onclick=pick; g.onkeydown=ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); pick(); } }; }); }
 /* Traction: the same model, counted over the whole chat */
 const ST_NAME=['Constructive or neutral','Emerging tension','Hostile incident','Escalating conflict','Breakdown'];
 const stCol=['#d3d1c7','#FAC775','#F0997B','#E24B4A','#791F1F'];
@@ -2610,7 +2625,7 @@ const DEM_LVL_TXT=['The chat is at or below S1, or it never fell','A calming beh
 function drawDem(){
  drawExSel('exsel3','to-trac3','demtrac',drawDem); const x=SPEC[EXI], m=demModel(EXI);
  stageChart('#svg3','#leg3',{pts:x.pts,src:{},marks:[],tox:[],emp:[],dis:[],quiet:null,start:x.start,id:'dem'});
- $('#svg3').insertAdjacentHTML('beforeend',demLayer({pts:x.pts,start:x.start},true)); $('#leg3').innerHTML=demLegend(true);
+ $('#svg3').insertAdjacentHTML('beforeend',demLayer({pts:x.pts,start:x.start},true,'#svg3')); $('#leg3').innerHTML=demLegend(true);
  $('#demsum').innerHTML=`<b>${DEM_LVL[m.lvl]}</b>. ${DEM_LVL_TXT[m.lvl]}.<br>Peak S${m.peak} at message ${x.start+m.peakAt-1}, ending at S${m.end}${m.fell?` (fell ${m.fell})`:''}.<br>${m.ok} accepted, ${m.no} rejected, ${m.none} unanswered${m.third?`, ${m.third} third-person calm`:''}${m.rel?'. The harm came back after a repair (relapse)':''}${m.flag?'. A solution came before listening (flag)':''}.`;
 }
 window.drawDem=drawDem;
@@ -2669,7 +2684,7 @@ function rdGlyph(e){ if(e.kind==='tox') return toxSvg(0,0,e.st,e.f,'Toxic'); if(
 function rdTlBuild(){
  const L=76,R=992,top=30,lh=34,gap=6, bw=(R-L)/TOTAL, x=g=>L+(g-1)*bw, lanes=['G',...RDP], ly=i=>top+i*(lh+gap);
  let cells='', band='';
- SPEC.forEach((e,i)=>{ band+=`<rect x="${x(e.start)}" y="${top-6}" width="${12*bw}" height="${4*(lh+gap)+2}" rx="4" fill="currentColor" fill-opacity="${i%2?.04:.09}"><title>${patName(i)}, messages ${e.start} to ${e.start+11}. ${RDBEH[RDPB[i]][0]}</title></rect><text x="${x(e.start)+6*bw}" y="${top-12}" font-size="11" text-anchor="middle" style="fill:var(--ink2)">#${i+1}</text>`; });
+ SPEC.forEach((e,i)=>{ band+=`<rect x="${x(e.start)}" y="${top-6}" width="${12*bw}" height="${4*(lh+gap)+2}" rx="4" fill="currentColor" fill-opacity="${i%2?.04:.09}"><title>${patName(i)}, messages ${e.start} to ${e.start+11}. ${RDBEH[RDPB[i]][0]}</title></rect>${patBadge(i,x(e.start)+6*bw,top-18,{scale:.55})}`; });
  lanes.forEach((l,i)=>{ for(let g=1;g<=TOTAL;g++){ const st=l==='G'?Math.max(...RDP.map(p=>rdStage(p,g))):rdStage(l,g); cells+=`<rect x="${x(g)}" y="${ly(i)}" width="${bw+.4}" height="${lh}" fill="${stCol[st]}"><title>Message ${g}${l==='G'?', group':', Person '+l}: S${st}</title></rect>`; } });
  RDEV.filter(e=>e.kind==='tox'||(e.kind==='mk'&&e.k==='HR')).forEach(e=>{ const i=1+RDP.indexOf(e.who), hr=e.k==='HR'; cells+=`<circle cx="${x(e.n)+bw/2}" cy="${ly(i)+lh/2}" r="${hr?5.2:4}" fill="${hr?'#000':'#EF9F27'}" stroke="${hr?'#fff':'#B9720F'}" stroke-width="1.4"><title>Message ${e.n}, Person ${e.who}: ${hr?'High Risk':'toxic wording'}</title></circle>`; });
  let lab=''; lanes.forEach((l,i)=>{ lab+=l==='G'?`<text x="8" y="${ly(i)+lh/2+5}" font-size="13" style="fill:var(--ink)">Group</text>`:`<g transform="translate(46 ${ly(i)+lh/2}) scale(.52)"><circle r="19" fill="#06222b" stroke="${RDCOL[l]}" stroke-width="3"/><circle cx="0" cy="-5" r="6.4" fill="#ddd"/><path d="M-11.5,13a11.5,9.5 0 0 1 23,0z" fill="#ddd"/></g>`; });
@@ -2801,20 +2816,22 @@ const ovr=document.getElementById('ov-radar-link'); ovr.addEventListener('click'
 let OVA=1, OVB=TOTAL; const OVMIN=12;
 function renderOv(){
  const host=document.getElementById('ov-chart-body'), main=host.querySelector('#ovmain'), m=temModel(); const A=OVA,B=OVB,N=B-A+1;
- const W=1000,H=492,L=56,R=988,top=80,U=64,base=top+4*U, bw=(R-L)/N, xm=n=>L+(n-A+.5)*bw, ym=v=>base-v*U, qy=base+108, bandH=qy+24-(top-22);
+ const W=1000,H=562,L=56,R=988,top=150,U=64,base=top+4*U, bw=(R-L)/N, xm=n=>L+(n-A+.5)*bw, ym=v=>base-v*U, qy=base+108, bandH=qy+24-6;
  let o=`<defs><clipPath id="ovclip"><rect x="${L}" y="0" width="${R-L}" height="${H}"/></clipPath></defs>`, g='';
- SPEC.forEach((x,i)=>{ const x0=L+(x.start-A)*bw, w=12*bw; g+=`<g class="ovband" data-ex="${i}" style="cursor:pointer"><rect x="${x0}" y="${top-22}" width="${w}" height="${bandH}" rx="4" fill="currentColor" fill-opacity="${i%2?.04:.09}"><title>${patName(i)}, messages ${x.start} to ${x.start+11}. Open in the Stage chart (FEM)</title></rect><text x="${x0+w/2}" y="${top-8}" font-size="12" text-anchor="middle" style="fill:var(--ink2)">#${i+1}</text></g>`; });
+ SPEC.forEach((x,i)=>{ const x0=L+(x.start-A)*bw, w=12*bw; g+=`<g class="ovband" data-ex="${i}" style="cursor:pointer"><rect x="${x0}" y="6" width="${w}" height="${bandH}" rx="4" fill="currentColor" fill-opacity="${i%2?.04:.09}"><title>${patName(i)}, messages ${x.start} to ${x.start+11}. Open in the Stage chart (FEM)</title></rect>${patBadge(i,x0+w/2,28,{scale:.85})}</g>`; });
  for(let v=0;v<=4;v++){ g+=`<line x1="${L}" x2="${R}" y1="${ym(v)}" y2="${ym(v)}" stroke="currentColor" stroke-opacity="${v?'.25':'.5'}" ${v?'stroke-dasharray="5 5"':''} pointer-events="none"/>`; o+=`<text x="10" y="${ym(v)+5}" font-size="14" style="fill:var(--ink)">S${v}</text>`; }
  const steps=[1,2,5,10,20,25,50]; const st=steps.find(t=>N/t<=12)||50; const ticks=[A]; for(let n=Math.ceil(A/st)*st;n<=B;n+=st) if(n>A+st*.4) ticks.push(n); ticks.forEach(n=>{ o+=`<text x="${xm(n)}" y="${H-8}" font-size="12" text-anchor="middle" style="fill:var(--ink2)">${n}</text>`; });
  let run=[]; const flush=()=>{ if(run.length){ const a0=Math.max(1,run[0]-1), b0=Math.min(TOTAL,run[run.length-1]+1); let d=''; for(let n=a0;n<=b0;n++) d+=(n===a0?'M':'L')+xm(n)+','+ym(m.tl[n]); g+=`<path d="${d}" fill="none" stroke="#B9720F" stroke-width="3" stroke-dasharray="7 5" stroke-linejoin="round" pointer-events="none"/>`; run=[]; } };
  for(let n=1;n<=TOTAL;n++){ if(m.tl[n]) run.push(n); else flush(); } flush();
  SPEC.forEach(x=>{ g+=`<path d="${x.pts.map((v,j)=>(j?'L':'M')+xm(x.start+j)+','+ym(v)).join(' ')}" fill="none" stroke="currentColor" stroke-opacity=".65" stroke-width="3" stroke-linejoin="round" pointer-events="none"/>`; if(N<=40) x.pts.forEach((v,j)=>{ const n=x.start+j; if(n>=A&&n<=B) g+=`<circle cx="${xm(n)}" cy="${ym(v)}" r="4" style="fill:var(--ink2)" pointer-events="none"><title>Message ${n}: S${v}</title></circle>`; }); });
  const mk=(ex,j,tem,svg,cx,cy,sc)=>`<g class="ovm" data-ex="${ex}" data-n="${j}" data-tem="${tem?1:0}" style="cursor:pointer" transform="translate(${cx} ${cy}) scale(${sc})">${svg}</g>`;
- SPEC.forEach((x,i)=>{ const up=[], dn=[]; const slot=(arr,cx)=>{ let l=0; while(arr.some(p=>Math.abs(p.cx-cx)<22&&p.l===l)) l++; arr.push({cx,l}); return l; };
-  x.marks.filter(m=>DEMON||!DEMK.has(m[0])).forEach(([k,j])=>{ const stg=x.pts[j-1], cx=xm(x.start+j-1), l=slot(up,cx), dm=DEMK.has(k); g+=mk(i,j,false,dm?`<g opacity=".4">${markSvg(k,0,0,false,stg,MK[k][3]+' (DEM)')}</g>`:markSvg(k,0,0,false,k==='HR'?9:stg,MK[k][3]),cx,ym(stg)-24-l*22,.6); });
-  m.items.filter(t=>t.ex===i&&t.raw<5).forEach(t=>{ const stg=x.pts[t.n-1], cx=xm(t.g), l=slot(dn,cx); g+=mk(i,t.n,true,toxSvg(0,0,stg,t.low,t.low?'Toxic match, lowered one stage at Normal (kept with its note)':'Toxic: a message with a toxic match'),cx,ym(stg)+26+l*22,.6); });
-  if(DEMON) x.emp.forEach(j=>{ const stg=x.pts[j-1], cx=xm(x.start+j-1), l=slot(dn,cx); g+=mk(i,j,false,`<g opacity=".4">${empSvg(0,0,stg)}</g>`,cx,ym(stg)+26+l*22,.6); });
-  x.dis.forEach(j=>{ const stg=x.pts[j-1], cx=xm(x.start+j-1), l=slot(dn,cx); g+=mk(i,j,false,disSvg(0,0,stg),cx,ym(stg)+26+l*22,.66); });
+ const placed=[], hit=r=>placed.some(p=>r.x<p.x+p.w+3&&r.x+r.w+3>p.x&&r.y<p.y+p.h+3&&r.y+r.h+3>p.y);
+ const put=(cx,cy0,w,h,dir)=>{ let cy=cy0; for(let l=0;l<14;l++){ cy=cy0+dir*l*(h+4); const r={x:cx-w/2,y:cy-h/2,w,h}; if(!hit(r)){ placed.push(r); return cy; } } placed.push({x:cx-w/2,y:cy-h/2,w,h}); return cy; };
+ SPEC.forEach((x,i)=>{ if(x.quiet){ const q=x.quiet; placed.push({x:xm(x.start+q.q-1)-11,y:qy-26-9,w:22,h:18}); placed.push({x:xm(x.start)-6,y:qy-9,w:12*bw+12,h:18}); }
+  x.marks.filter(m=>DEMON||!DEMK.has(m[0])).forEach(([k,j])=>{ const stg=x.pts[j-1], cx=xm(x.start+j-1), dm=DEMK.has(k), cy=put(cx,ym(stg)-24,k==='HR'?32:22,18,-1); g+=mk(i,j,false,dm?`<g opacity=".4">${markSvg(k,0,0,false,stg,MK[k][3]+' (DEM)')}</g>`:markSvg(k,0,0,false,k==='HR'?9:stg,MK[k][3]),cx,cy,.6); });
+  m.items.filter(t=>t.ex===i&&t.raw<5).forEach(t=>{ const stg=x.pts[t.n-1], cx=xm(t.g), cy=put(cx,ym(stg)+26,24,20,1); g+=mk(i,t.n,true,toxSvg(0,0,stg,t.low,t.low?'Toxic match, lowered one stage at Normal (kept with its note)':'Toxic: a message with a toxic match'),cx,cy,.6); });
+  if(DEMON) x.emp.forEach(j=>{ const stg=x.pts[j-1], cx=xm(x.start+j-1), cy=put(cx,ym(stg)+26,24,20,1); g+=mk(i,j,false,`<g opacity=".4">${empSvg(0,0,stg)}</g>`,cx,cy,.6); });
+  x.dis.forEach(j=>{ const stg=x.pts[j-1], cx=xm(x.start+j-1), cy=put(cx,ym(stg)+26,20,17,1); g+=mk(i,j,false,disSvg(0,0,stg),cx,cy,.66); });
   if(x.quiet){ const q=x.quiet; g+=`<line x1="${xm(x.start)}" x2="${xm(x.start+11)}" y1="${qy}" y2="${qy}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="5 4" pointer-events="none"/>`;
    for(let j=1;j<=12;j++){ const n=x.start+j-1, r1=N<=40?4:2.6, r2=N<=40?7:4.2; if(j<=q.answered) g+=`<circle cx="${xm(n)}" cy="${qy}" r="${r1}" style="fill:var(--ink3)" pointer-events="none"/>`; else if(q.none.includes(j)) g+=`<circle cx="${xm(n)}" cy="${qy}" r="${r2}" style="fill:var(--card)" stroke="currentColor" stroke-opacity=".6" stroke-width="1.5" pointer-events="none"><title>Message ${n}: not answered</title></circle>`; }
    g+=mk(i,q.q,false,markSvg('Q',0,0,false,9),xm(x.start+q.q-1),qy-26,.6); o+=`<text x="10" y="${qy+4}" font-size="12" style="fill:var(--ink)">Quiet track</text>`; } });
