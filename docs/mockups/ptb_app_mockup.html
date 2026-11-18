@@ -1353,15 +1353,12 @@ svg text{font-family:inherit;fill:var(--ink)}
   </div>
   <div class="grp">Analysis</div>
   <button class="nv" data-s="results"><i class="dot d-s1"></i>Results overview</button>
-  <button class="nv nvfold" id="pt-fold" type="button" aria-expanded="true" aria-controls="pt-items"><i class="dot d-s1"></i>Pre-toxic Patterns<span class="chev" aria-hidden="true">&#9656;</span></button>
+  <button class="nv nvfold" id="pt-fold" type="button" aria-expanded="true" aria-controls="pt-items"><i class="dot d-s1"></i>Pre-toxic Patterns (FEM)<span class="chev" aria-hidden="true">&#9656;</span></button>
   <div id="pt-items" class="nvsub">
-    <button class="nv" data-s="patterns"><i class="dot d-s1"></i>Patterns Map</button>
-    <button class="nv" data-s="flags"><i class="dot d-s1"></i>Flags</button>
-  </div>
-  <button class="nv nvfold" id="es-fold" type="button" aria-expanded="true" aria-controls="es-items"><i class="dot d-s2"></i>Pre-toxic (FEM)<span class="chev" aria-hidden="true">&#9656;</span></button>
-  <div id="es-items" class="nvsub">
     <button class="nv" data-s="fem"><i class="dot d-s2"></i>Stage chart</button>
     <button class="nv" data-s="traction"><i class="dot d-s2"></i>Traction</button>
+    <button class="nv" data-s="patterns"><i class="dot d-s1"></i>Patterns Map</button>
+    <button class="nv" data-s="flags"><i class="dot d-s1"></i>Flags</button>
   </div>
   <button class="nv nvfold" id="te-fold" type="button" aria-expanded="true" aria-controls="te-items"><i class="dot d-s3"></i>Toxic (TEM)<span class="chev" aria-hidden="true">&#9656;</span></button>
   <div id="te-items" class="nvsub">
@@ -1589,18 +1586,17 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 /* navigation */
 const WP=['setup','overview','events','reports','folders','policies','people','usage'];
 function wpFold(open){ const b=document.getElementById('wp-fold'); b.setAttribute('aria-expanded',String(open)); document.getElementById('wp-items').classList.toggle('hide',!open); }
-function esFold(open){ const b=document.getElementById('es-fold'); b.setAttribute('aria-expanded',String(open)); document.getElementById('es-items').classList.toggle('hide',!open); }
+function esFold(open){ ptFold(open); }
 function teFold(open){ const b=document.getElementById('te-fold'); b.setAttribute('aria-expanded',String(open)); document.getElementById('te-items').classList.toggle('hide',!open); }
 function demFold(open){ const b=document.getElementById('dem-fold'); b.setAttribute('aria-expanded',String(open)); document.getElementById('dem-items').classList.toggle('hide',!open); }
 function ptFold(open){ const b=document.getElementById('pt-fold'); b.setAttribute('aria-expanded',String(open)); document.getElementById('pt-items').classList.toggle('hide',!open); }
 const RES={results:['pn-overview','Results'],flags:['pn-flags','Flags'],insights:['pn-insights','Insights']};
-function show(id){ const real=RES[id]?'results':id; if(id==='patterns') setTimeout(()=>{ try{OLD.drawPending(); window.dispatchEvent(new Event('resize'));}catch(e){} },30); $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==real)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===id)); if(WP.includes(id)) wpFold(true); if(id==='patterns'||id==='flags') ptFold(true); if(id==='fem'||id==='traction') esFold(true); if(id==='tem'||id==='temtrac') teFold(true); if(id==='dem'||id==='demtrac') demFold(true);
+function show(id){ const real=RES[id]?'results':id; if(id==='patterns') setTimeout(()=>{ try{OLD.drawPending(); window.dispatchEvent(new Event('resize'));}catch(e){} },30); $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==real)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===id)); if(WP.includes(id)) wpFold(true); if(id==='patterns'||id==='flags'||id==='fem'||id==='traction') ptFold(true); if(id==='tem'||id==='temtrac') teFold(true); if(id==='dem'||id==='demtrac') demFold(true);
  if(real==='results'){ const r=RES[id]; document.querySelector('#results .top h1').textContent=r[1]; document.querySelector('#resbox .res-head').classList.toggle('hide',id!=='results'); Object.values(RES).forEach(x=>document.getElementById(x[0]).classList.toggle('hide',x[0]!==r[0])); }
  window.scrollTo(0,0); if(id==='fem')drawFem(); if(id==='traction')drawTraction(); if(id==='tem')drawTem(); if(id==='temtrac')drawTemTrac(); if(id==='dem')drawDem(); if(id==='demtrac')drawDemTrac(); if(id==='results')drawOvChart(); if(id==='reports')drawReports(); }
-document.getElementById('es-fold').addEventListener('click',()=>{ const open=document.getElementById('es-fold').getAttribute('aria-expanded')!=='true'; esFold(open); const here=document.querySelector('.nv.on'); if(open&&!(here&&(here.dataset.s==='fem'||here.dataset.s==='traction'))) show('fem'); });
 document.getElementById('te-fold').addEventListener('click',()=>{ const open=document.getElementById('te-fold').getAttribute('aria-expanded')!=='true'; teFold(open); const here=document.querySelector('.nv.on'); if(open&&!(here&&(here.dataset.s==='tem'||here.dataset.s==='temtrac'))) show('tem'); });
 document.getElementById('dem-fold').addEventListener('click',()=>{ const open=document.getElementById('dem-fold').getAttribute('aria-expanded')!=='true'; demFold(open); const here=document.querySelector('.nv.on'); if(open&&!(here&&(here.dataset.s==='dem'||here.dataset.s==='demtrac'))) show('dem'); });
-document.getElementById('pt-fold').addEventListener('click',()=>{ const open=document.getElementById('pt-fold').getAttribute('aria-expanded')!=='true'; ptFold(open); const here=document.querySelector('.nv.on'); if(open&&!(here&&(here.dataset.s==='patterns'||here.dataset.s==='flags'))) show('patterns'); });
+document.getElementById('pt-fold').addEventListener('click',()=>{ const open=document.getElementById('pt-fold').getAttribute('aria-expanded')!=='true'; ptFold(open); const here=document.querySelector('.nv.on'); if(open&&!(here&&['fem','traction','patterns','flags'].includes(here.dataset.s))) show('fem'); });
 document.getElementById('wp-fold').addEventListener('click',()=>wpFold(document.getElementById('wp-fold').getAttribute('aria-expanded')!=='true'));
 $$('.nv[data-s]').forEach(b=>b.onclick=()=>show(b.dataset.s));          /* the fold header has no page of its own */
 /* sensitivity scale */
