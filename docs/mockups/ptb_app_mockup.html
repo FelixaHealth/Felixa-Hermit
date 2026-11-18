@@ -1358,15 +1358,20 @@ svg text{font-family:inherit;fill:var(--ink)}
     <button class="nv" data-s="patterns"><i class="dot d-s1"></i>Patterns Map</button>
     <button class="nv" data-s="flags"><i class="dot d-s1"></i>Flags</button>
   </div>
-  <button class="nv nvfold" id="es-fold" type="button" aria-expanded="true" aria-controls="es-items"><i class="dot d-s2"></i>Escalation<span class="chev" aria-hidden="true">&#9656;</span></button>
+  <button class="nv nvfold" id="es-fold" type="button" aria-expanded="true" aria-controls="es-items"><i class="dot d-s2"></i>Pre-toxic (FEM)<span class="chev" aria-hidden="true">&#9656;</span></button>
   <div id="es-items" class="nvsub">
-    <button class="nv" data-s="fem"><i class="dot d-s2"></i>Stage chart (FEM)</button>
+    <button class="nv" data-s="fem"><i class="dot d-s2"></i>Stage chart</button>
     <button class="nv" data-s="traction"><i class="dot d-s2"></i>Traction</button>
   </div>
   <button class="nv nvfold" id="te-fold" type="button" aria-expanded="true" aria-controls="te-items"><i class="dot d-s3"></i>Toxic (TEM)<span class="chev" aria-hidden="true">&#9656;</span></button>
   <div id="te-items" class="nvsub">
-    <button class="nv" data-s="tem"><i class="dot d-s3"></i>Stage chart (TEM)</button>
+    <button class="nv" data-s="tem"><i class="dot d-s3"></i>Stage chart</button>
     <button class="nv" data-s="temtrac"><i class="dot d-s3"></i>Traction</button>
+  </div>
+  <button class="nv nvfold" id="dem-fold" type="button" aria-expanded="true" aria-controls="dem-items"><i class="dot d-s0"></i>De-escalation (DEM)<span class="chev" aria-hidden="true">&#9656;</span></button>
+  <div id="dem-items" class="nvsub">
+    <button class="nv" data-s="dem"><i class="dot d-s0"></i>Stage chart</button>
+    <button class="nv" data-s="demtrac"><i class="dot d-s0"></i>Traction</button>
   </div>
   <button class="nv" data-s="hr"><i class="dot d-hr"></i>High Risk</button>
   <button class="nv" data-s="insights"><i class="dot d-s1"></i>Insights</button>
@@ -1530,6 +1535,27 @@ svg text{font-family:inherit;fill:var(--ink)}
   <div id="resbox2"><div class="esc-page"><div id="temtrac-root"></div></div></div>
 </section>
 
+<!-- DEM -->
+<section id="dem" class="hide">
+  <div class="top"><h1>De-escalation (DEM)</h1><span class="badge">Level: Normal</span><span class="badge">Frame: Gaming</span></div>
+  <div class="chart">
+    <div class="sflt" id="exsel3" style="margin-bottom:6px"><span class="k">Exchange</span></div>
+    <p class="ctitle">The line is the FEM stage of the exchange. The green marks show what calmed it, and where the stage fell</p>
+    <svg id="svg3" viewBox="0 0 1000 540" width="100%" role="img" aria-label="De-escalation stage chart"></svg>
+    <div class="leg2" id="leg3"></div>
+  </div>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card"><h2>What the chart reads</h2><div class="muted">DEM adds no stage of its own. It marks the behaviours that came before a fall, whether the person it was aimed at accepted them, and whether the calm held. Traction reads the same exchanges over the whole chat.</div></div>
+    <div class="card"><h2>This exchange</h2><div id="demsum" class="muted"></div></div>
+  </div>
+</section>
+
+<!-- TRACTION (DEM) -->
+<section id="demtrac" class="hide">
+  <div class="top"><h1>Traction (DEM)</h1><span class="badge">Part of De-escalation (DEM)</span></div>
+  <div id="resbox3"><div class="esc-page"><div id="demtrac-root"></div></div></div>
+</section>
+
 <!-- HIGH RISK -->
 <section id="hr" class="hide">
   <div class="top"><h1>High Risk</h1><span class="badge">Never lowered at any level</span></div>
@@ -1565,13 +1591,15 @@ const WP=['setup','overview','events','reports','folders','policies','people','u
 function wpFold(open){ const b=document.getElementById('wp-fold'); b.setAttribute('aria-expanded',String(open)); document.getElementById('wp-items').classList.toggle('hide',!open); }
 function esFold(open){ const b=document.getElementById('es-fold'); b.setAttribute('aria-expanded',String(open)); document.getElementById('es-items').classList.toggle('hide',!open); }
 function teFold(open){ const b=document.getElementById('te-fold'); b.setAttribute('aria-expanded',String(open)); document.getElementById('te-items').classList.toggle('hide',!open); }
+function demFold(open){ const b=document.getElementById('dem-fold'); b.setAttribute('aria-expanded',String(open)); document.getElementById('dem-items').classList.toggle('hide',!open); }
 function ptFold(open){ const b=document.getElementById('pt-fold'); b.setAttribute('aria-expanded',String(open)); document.getElementById('pt-items').classList.toggle('hide',!open); }
 const RES={results:['pn-overview','Results'],flags:['pn-flags','Flags'],insights:['pn-insights','Insights']};
-function show(id){ const real=RES[id]?'results':id; if(id==='patterns') setTimeout(()=>{ try{OLD.drawPending(); window.dispatchEvent(new Event('resize'));}catch(e){} },30); $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==real)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===id)); if(WP.includes(id)) wpFold(true); if(id==='patterns'||id==='flags') ptFold(true); if(id==='fem'||id==='traction') esFold(true); if(id==='tem'||id==='temtrac') teFold(true);
+function show(id){ const real=RES[id]?'results':id; if(id==='patterns') setTimeout(()=>{ try{OLD.drawPending(); window.dispatchEvent(new Event('resize'));}catch(e){} },30); $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==real)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===id)); if(WP.includes(id)) wpFold(true); if(id==='patterns'||id==='flags') ptFold(true); if(id==='fem'||id==='traction') esFold(true); if(id==='tem'||id==='temtrac') teFold(true); if(id==='dem'||id==='demtrac') demFold(true);
  if(real==='results'){ const r=RES[id]; document.querySelector('#results .top h1').textContent=r[1]; document.querySelector('#resbox .res-head').classList.toggle('hide',id!=='results'); Object.values(RES).forEach(x=>document.getElementById(x[0]).classList.toggle('hide',x[0]!==r[0])); }
- window.scrollTo(0,0); if(id==='fem')drawFem(); if(id==='traction')drawTraction(); if(id==='tem')drawTem(); if(id==='temtrac')drawTemTrac(); if(id==='results')drawOvChart(); if(id==='reports')drawReports(); }
+ window.scrollTo(0,0); if(id==='fem')drawFem(); if(id==='traction')drawTraction(); if(id==='tem')drawTem(); if(id==='temtrac')drawTemTrac(); if(id==='dem')drawDem(); if(id==='demtrac')drawDemTrac(); if(id==='results')drawOvChart(); if(id==='reports')drawReports(); }
 document.getElementById('es-fold').addEventListener('click',()=>{ const open=document.getElementById('es-fold').getAttribute('aria-expanded')!=='true'; esFold(open); const here=document.querySelector('.nv.on'); if(open&&!(here&&(here.dataset.s==='fem'||here.dataset.s==='traction'))) show('fem'); });
 document.getElementById('te-fold').addEventListener('click',()=>{ const open=document.getElementById('te-fold').getAttribute('aria-expanded')!=='true'; teFold(open); const here=document.querySelector('.nv.on'); if(open&&!(here&&(here.dataset.s==='tem'||here.dataset.s==='temtrac'))) show('tem'); });
+document.getElementById('dem-fold').addEventListener('click',()=>{ const open=document.getElementById('dem-fold').getAttribute('aria-expanded')!=='true'; demFold(open); const here=document.querySelector('.nv.on'); if(open&&!(here&&(here.dataset.s==='dem'||here.dataset.s==='demtrac'))) show('dem'); });
 document.getElementById('pt-fold').addEventListener('click',()=>{ const open=document.getElementById('pt-fold').getAttribute('aria-expanded')!=='true'; ptFold(open); const here=document.querySelector('.nv.on'); if(open&&!(here&&(here.dataset.s==='patterns'||here.dataset.s==='flags'))) show('patterns'); });
 document.getElementById('wp-fold').addEventListener('click',()=>wpFold(document.getElementById('wp-fold').getAttribute('aria-expanded')!=='true'));
 $$('.nv[data-s]').forEach(b=>b.onclick=()=>show(b.dataset.s));          /* the fold header has no page of its own */
@@ -1702,12 +1730,12 @@ const DEMSVG={
 function demGlyph(k,x,y){ if(/^r[1-5]$/.test(k)) return DEMSVG.rung(k[1],x,y); if(k==='chipG'||k==='chipR') return DEMSVG.chip(k[4],x,y); if(k==='hfall') return DEMSVG.fall(x,y,true); return DEMSVG[k](x,y); }
 const DEM_BELOW=new Set(['ok','no','none','flag','emp']);
 const demItems=ei=>DEMX[ei].concat(SPEC[ei].marks.filter(m=>DEMK.has(m[0])).map(([k,j])=>['chip'+k,j]),SPEC[ei].emp.map(j=>['emp',j]));
-function demLayer(cfg){ const ei=SPEC.findIndex(x=>x.start===cfg.start); if(ei<0) return ''; let o='<g class="dem-layer" opacity=".4" aria-label="De-escalation (DEM) marks, faded">'; const st={};
+function demLayer(cfg,full){ const ei=SPEC.findIndex(x=>x.start===cfg.start); if(ei<0) return ''; let o=`<g class="dem-layer" opacity="${full?1:.4}" aria-label="De-escalation (DEM) marks${full?'':', faded'}">`; const st={};
   demItems(ei).forEach(([k,j])=>{ const below=DEM_BELOW.has(k), key=j+(below?'b':'a'), d=st[key]=(st[key]||0)+1; const s=cfg.pts[j-1]; const y=below?Math.min(428,Y(s)+68+(d-1)*30):Math.max(26,Y(s)-92-(d-1)*36);
     o+=`<g class="dm"><title>Message ${cfg.start+j-1}: ${DEMNAME[k]} (DEM)</title>${demGlyph(k,X(j),y)}</g>`; });
   return o+'</g>'; }
-function demLegend(){ const sv=(g,w=40)=>`<svg width="${w}" height="30" viewBox="-22 -20 44 40" aria-hidden="true" style="opacity:.55">${g}</svg>`; const it=(g,t)=>`<div>${g}<span>${t}</span></div>`;
-  return '<section class="lc" style="grid-column:1/-1;margin-top:4px"><div style="font-weight:600">De-escalation (DEM), shown faded</div></section><section class="lc">'+it(sv(DEMSVG.rung(1,0,0)),DEMNAME.r1)+it(sv(DEMSVG.emp(0,0)),DEMNAME.emp)+it(sv(DEMSVG.chip('G',0,0)),DEMNAME.chipG)+it(sv(DEMSVG.rung(4,0,0)),DEMNAME.r4)+it(sv(DEMSVG.rung(5,0,0)),DEMNAME.r5)+it(sv(DEMSVG.third(0,0)),DEMNAME.third)+'</section><section class="lc">'+it(sv(DEMSVG.chip('R',0,0)),DEMNAME.chipR)+it(sv(DEMSVG.ok(0,0)),DEMNAME.ok)+it(sv(DEMSVG.no(0,0)),DEMNAME.no)+it(sv(DEMSVG.none(0,0)),DEMNAME.none)+it(sv(DEMSVG.fall(0,0)),DEMNAME.fall)+it(sv(DEMSVG.fall(0,0,1)),DEMNAME.hfall)+it(sv(DEMSVG.rel(0,0)),DEMNAME.rel)+it(sv(DEMSVG.flag(0,0)),DEMNAME.flag)+'</section>'; }
+function demLegend(full){ const sv=(g,w=40)=>`<svg width="${w}" height="30" viewBox="-22 -20 44 40" aria-hidden="true" style="opacity:${full?1:.55}">${g}</svg>`; const it=(g,t)=>`<div>${g}<span>${t}</span></div>`;
+  return '<section class="lc" style="grid-column:1/-1;margin-top:4px"><div style="font-weight:600">De-escalation (DEM)'+(full?'':', shown faded')+'</div></section><section class="lc">'+it(sv(DEMSVG.rung(1,0,0)),DEMNAME.r1)+it(sv(DEMSVG.emp(0,0)),DEMNAME.emp)+it(sv(DEMSVG.chip('G',0,0)),DEMNAME.chipG)+it(sv(DEMSVG.rung(4,0,0)),DEMNAME.r4)+it(sv(DEMSVG.rung(5,0,0)),DEMNAME.r5)+it(sv(DEMSVG.third(0,0)),DEMNAME.third)+'</section><section class="lc">'+it(sv(DEMSVG.chip('R',0,0)),DEMNAME.chipR)+it(sv(DEMSVG.ok(0,0)),DEMNAME.ok)+it(sv(DEMSVG.no(0,0)),DEMNAME.no)+it(sv(DEMSVG.none(0,0)),DEMNAME.none)+it(sv(DEMSVG.fall(0,0)),DEMNAME.fall)+it(sv(DEMSVG.fall(0,0,1)),DEMNAME.hfall)+it(sv(DEMSVG.rel(0,0)),DEMNAME.rel)+it(sv(DEMSVG.flag(0,0)),DEMNAME.flag)+'</section>'; }
 let FROM=1;
 function stageChart(svgId,legId,cfg){
   let o=''; for(let s=0;s<=4;s++) o+=`<line x1="100" x2="930" y1="${Y(s)}" y2="${Y(s)}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="6 5"/><text x="28" y="${Y(s)+7}" font-size="20" style="fill:var(--ink)">${SL[s]}</text>`;
@@ -2518,6 +2546,42 @@ function drawTemTrac(){
  root.querySelectorAll('.trbtn[data-tem]').forEach(b=>b.onclick=()=>{ EXI=+b.dataset.tem; show('tem'); });
 }
 window.drawTemTrac=drawTemTrac;
+
+/* DEM: one model (the hand-labelled demo marks), read by the Stage chart and Traction */
+function demModel(i){ const x=SPEC[i], pk=Math.max(...x.pts), pkAt=x.pts.indexOf(pk)+1, end=x.pts[x.pts.length-1], fell=Math.max(0,pk-end), items=demItems(i);
+ const has=k=>items.some(t=>t[0]===k), cnt=k=>items.filter(t=>t[0]===k).length, rungs=items.filter(t=>/^r[1-5]$/.test(t[0])).length+cnt('emp')+cnt('chipG');
+ const resolved=x.marks.some(m=>m[0]==='R');
+ const lvl = pk<=1 ? 0 : resolved ? 4 : (fell>=2||end<=1) ? 3 : fell===1 ? 2 : rungs ? 1 : 0;
+ return {x,i,peak:pk,peakAt:pkAt,end,fell,lvl,items,ok:cnt('ok'),no:cnt('no'),none:cnt('none'),third:cnt('third'),falls:cnt('fall')+cnt('hfall'),rel:has('rel'),flag:has('flag'),rungs,resolved}; }
+const DEM_LVL=['D0 None','D1 Attempt','D2 Easing','D3 Calmed','D4 Resolved'];
+const DEM_LVL_TXT=['The chat is at or below S1, or it never fell','A calming behaviour is present, but the stage did not fall yet','The stage fell by one','The stage fell by two or more, or back to S1 or S0','Calmed, accepted by the other side, and it held'];
+function drawDem(){
+ drawExSel('exsel3','to-trac3','demtrac',drawDem); const x=SPEC[EXI], m=demModel(EXI);
+ stageChart('#svg3','#leg3',{pts:x.pts,src:{},marks:[],tox:[],emp:[],dis:[],quiet:null,start:x.start,id:'dem'});
+ $('#svg3').insertAdjacentHTML('beforeend',demLayer({pts:x.pts,start:x.start},true)); $('#leg3').innerHTML=demLegend(true);
+ $('#demsum').innerHTML=`<b>${DEM_LVL[m.lvl]}</b>. ${DEM_LVL_TXT[m.lvl]}.<br>Peak S${m.peak} at message ${x.start+m.peakAt-1}, ending at S${m.end}${m.fell?` (fell ${m.fell})`:''}.<br>${m.ok} accepted, ${m.no} rejected, ${m.none} unanswered${m.third?`, ${m.third} third-person calm`:''}${m.rel?'. The harm came back after a repair (relapse)':''}${m.flag?'. A solution came before listening (flag)':''}.`;
+}
+window.drawDem=drawDem;
+function drawDemTrac(){
+ const root=document.getElementById('demtrac-root'), ms=SPEC.map((x,i)=>demModel(i)); const n=k=>ms.filter(m=>m.lvl===k).length;
+ const tile=(k,v,sub)=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="sub">${sub}</div></div>`;
+ const tiles=`<div class="summary-strip" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">${tile('Exchanges that calmed',ms.filter(m=>m.lvl>=2).length,'of '+ms.length+' read')}${tile('Resolved (D4)',n(4),'calmed, accepted and held')}${tile('Relapses',ms.filter(m=>m.rel).length,'the harm came back')}${tile('Third person calmed',ms.reduce((a,m)=>a+m.third,0),'someone outside the conflict')}</div>`;
+ const W=1000,H=260,L=56,R=988,base=200,U=34,bw=(R-L)/TOTAL; let o='';
+ for(let k=0;k<=4;k++) o+=`<line x1="${L}" x2="${R}" y1="${base-k*U}" y2="${base-k*U}" stroke="currentColor" stroke-opacity="${k?'.25':'.5'}" ${k?'stroke-dasharray="5 5"':''}/><text x="8" y="${base-k*U+5}" font-size="13" style="fill:var(--ink)">S${k}</text>`;
+ for(let g=1;g<=TOTAL;g++){ const st=GS[g]||0; if(st) o+=`<rect x="${L+(g-1)*bw}" y="${base-st*U}" width="${Math.max(bw-.6,.8)}" height="${st*U}" fill="${stCol[st]}" fill-opacity=".55"/>`; }
+ ms.forEach(m=>{ const x0=L+(m.x.start-1)*bw, w=12*bw, cx=x0+w/2; o+=`<g class="trdem" data-i="${m.i}" style="cursor:pointer"><rect x="${x0}" y="${base-4*U-14}" width="${w}" height="${4*U+34}" rx="4" fill="currentColor" fill-opacity="${m.i%2?.04:.08}"><title>${patName(m.i)}, messages ${m.x.start} to ${m.x.start+11}: ${DEM_LVL[m.lvl]}. Open in the Stage chart (DEM)</title></rect><rect x="${cx-24}" y="${base-4*U-12}" width="48" height="26" rx="6" fill="${m.lvl>=3?'#9BC45A':m.lvl?'#BFE3CF':'#e8e6df'}" stroke="${m.lvl>=3?'#6A9A2B':'#2E8A66'}"/><text x="${cx}" y="${base-4*U+6}" font-size="15" font-weight="600" text-anchor="middle" fill="#1F3A06">D${m.lvl}</text></g>`; });
+ for(let g=20;g<=TOTAL;g+=20) o+=`<text x="${L+(g-.5)*bw}" y="${base+20}" font-size="12" text-anchor="middle" style="fill:var(--ink2)">${g}</text>`;
+ const chart=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="De-escalation level of each exchange over the whole chat">${o}</svg>`;
+ const rowsH=ms.map(m=>{ const x=m.x; const rib=x.pts.map((st,j)=>`<i style="display:inline-block;width:22px;height:18px;border-radius:4px;margin-right:2px;background:${stCol[st]};font-size:10px;text-align:center;line-height:18px;font-style:normal;color:#222" title="Message ${x.start+j}: S${st}">${st}</i>`).join('');
+  const chips=[m.falls?`${m.falls} fall${m.falls>1?'s':''}`:'',m.ok?`${m.ok} accepted`:'',m.no?`${m.no} rejected`:'',m.none?`${m.none} unanswered`:'',m.third?'third person calmed':'',m.rel?'relapse':'',m.flag?'solution before listening':''].filter(Boolean).map(t=>`<span class="badge">${t}</span>`).join(' ');
+  return `<article class="esc-card trclu" tabindex="0" role="link" data-dem="${m.i}" aria-label="${patName(m.i)}, ${DEM_LVL[m.lvl]}. Open in the Stage chart (DEM)" style="margin-top:10px;cursor:pointer"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;font-size:1rem">${patName(m.i)}</h3><span class="hm-sub">Exchange #${m.i+1}, messages ${x.start} to ${x.start+11} &middot; S${m.peak} to S${m.end}</span><span class="badge">${DEM_LVL[m.lvl]}</span>${chips}</div><div style="margin:8px 0">${rib}</div><span class="hm-sub"><b>Open this conversation in the Stage chart (DEM)</b></span></article>`; }).join('');
+ const lv=DEM_LVL.map((t,k)=>`<li><b>${t}.</b> ${DEM_LVL_TXT[k]}.</li>`).join('');
+ root.innerHTML=`${tiles}<section class="esc-card" style="margin-top:12px"><h2 style="margin:0 0 6px">De-escalation over the whole chat</h2><p class="hm-sub">Each box is one exchange, with its level. The bars are the FEM stage of each message. Pick an exchange to read it in the Stage chart (DEM).</p>${chart}</section><section class="esc-card" style="margin-top:12px"><h2 style="margin:0 0 6px">How DEM reads</h2><p class="hm-sub">DEM adds no stage. It gives each exchange one level from what happened after the peak.</p><ul class="st-list">${lv}</ul></section><section class="esc-card" style="margin-top:12px"><h2 style="margin:0 0 6px">Exchanges</h2>${rowsH}</section>`;
+ const go=i=>{ EXI=i; show('dem'); };
+ root.querySelectorAll('.trclu').forEach(c=>{ c.onclick=()=>go(+c.dataset.dem); c.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(+c.dataset.dem); } }; });
+ root.querySelectorAll('.trdem').forEach(g=>g.onclick=()=>go(+g.dataset.i));
+}
+window.drawDemTrac=drawDemTrac;
 
 /* Results overview: FEM and TEM on one chart, every marker of the design, with a timeline below to zoom into any stretch */
 let OVA=1, OVB=TOTAL; const OVMIN=12;
