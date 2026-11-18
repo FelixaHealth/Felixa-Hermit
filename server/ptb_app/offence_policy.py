@@ -20,11 +20,12 @@ _CODE = re.compile(r"^[A-Za-z0-9_.:-]{1,40}$")
 MARK_CATEGORY = {
     "ESC-06": "threats", "ESC-02": "harassment", "ESC-05": "harassment", "ESC-04": "pressure", "ESC-01": "provocation", "ESC-03": "provocation", "ESC-07": "retaliation", "ESC-10": "provocation",
     "pestering": "harassment", "over_time": "harassment", "flooding": "spam", "hr_repeat": "hr_safety",
+    "pressure": "pressure",                                                                            # timing2: a demand again soon after a "no" (owner decision 2026-11-18: a breach, not only a description)
 }
 # marks that describe how people talk and are not breaches on their own: never matched to a policy (a decision to confirm with the owner)
 NO_CATEGORY = frozenset({
     "ESC-14", "ghosting", "selective", "cycle",                                                        # repair, ghosting, selective answers, repair then repetition
-    "breadcrumbing", "benching", "initiator", "hoovering", "lovebomb", "swing", "mixed", "warmth_drop", "checking", "withdrawal", "agitation", "pressure",          # the timing patterns of felixa_fem.timing2
+    "breadcrumbing", "benching", "initiator", "hoovering", "lovebomb", "swing", "mixed", "warmth_drop", "checking", "withdrawal", "agitation",          # the timing patterns of felixa_fem.timing2
 })
 
 

@@ -43,6 +43,12 @@ def test_a_policy_list_refuses_bad_codes_duplicates_and_unknown_categories():
     with pytest.raises(ValueError): P.PolicyList.make("v 3", [])
 
 
+def test_pressure_after_refusal_is_a_breach_of_a_pressure_policy_and_of_nothing_else():
+    pl = plist({"id": "no-pressure", "categories": ["pressure"]}, {"id": "no-threats", "categories": ["threats"]})
+    assert pl.broken("pressure", False) == ["no-pressure"] and pl.broken("ESC-04", False) == ["no-pressure"]          # the timing pattern and the repeated-pressure harm code share one category
+    assert plist({"id": "no-threats", "categories": ["threats"]}).broken("pressure", False) == []
+
+
 def test_a_high_risk_match_breaks_the_built_in_policy_even_when_the_community_has_no_rule_for_it():
     assert plist().broken("coercion_hr", True) == [P.BUILTIN_ID]
     assert plist({"id": "no-threats", "categories": ["threats"]}).broken("ESC-06", True) == [P.BUILTIN_ID]          # High Risk is matched as High Risk, whatever its mark
@@ -57,7 +63,7 @@ def test_a_mark_breaks_only_the_enabled_policies_that_list_its_category():
 
 def test_describing_marks_and_unmapped_marks_break_nothing_and_tem_wording_is_toxic_wording():
     pl = plist({"id": "all", "categories": list(c for c in P.CATEGORIES if c != "hr_safety")})
-    for m in ("ghosting", "warmth_drop", "ESC-14", "agitation", "pressure", "never_heard_of_it", ""): assert pl.broken(m, False) == [], m
+    for m in ("ghosting", "warmth_drop", "ESC-14", "agitation", "never_heard_of_it", ""): assert pl.broken(m, False) == [], m
     assert pl.broken("GM-47", False) == ["all"] and P.category_of("GM-47", False) == "toxic_wording" and P.category_of("GM-14", True) == "hr_safety"
 
 
