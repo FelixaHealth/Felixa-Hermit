@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PTB by Felixa: updated app mockup</title>
+<style>
+:root{
+  --page:#f4f3ef; --card:#ffffff; --s1:#f7f6f2; --line:rgba(0,0,0,.12); --line2:rgba(0,0,0,.28);
+  --ink:#1f1e1d; --ink2:#5f5e5a; --ink3:#8a8984;
+  --ws-b:#FBEAF0; --ws-t:#72243E; --ws-r:#ED93B1;
+  --age-b:#E6F1FB; --age-t:#0C447C; --age-r:#85B7EB;
+  --fr-b:#EEEDFE; --fr-t:#3C3489; --fr-r:#AFA9EC;
+  --ru-b:#EAF3DE; --ru-t:#27500A; --ru-r:#97C459;
+  --lv-b:#FAEEDA; --lv-t:#633806; --lv-r:#EF9F27;
+  --rv-b:#F1EFE8; --rv-t:#444441; --rv-r:#B4B2A9;
+  --st0:#d3d1c7; --st1:#FAC775; --st2:#F0997B; --st3:#E24B4A; --st4:#791F1F;
+  --good:#3B6D11; --good-b:#EAF3DE; --bad:#A32D2D; --bad-b:#FCEBEB; --warn:#854F0B; --warn-b:#FAEEDA;
+  --r:8px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--page:#1c1b1a; --card:#262523; --s1:#2d2c29; --line:rgba(255,255,255,.14); --line2:rgba(255,255,255,.32); --ink:#f1efe8; --ink2:#b4b2a9; --ink3:#888780;
+  --ws-b:#4B1528; --ws-t:#F4C0D1; --ws-r:#993556; --age-b:#042C53; --age-t:#B5D4F4; --age-r:#185FA5; --fr-b:#26215C; --fr-t:#CECBF6; --fr-r:#534AB7;
+  --ru-b:#173404; --ru-t:#C0DD97; --ru-r:#3B6D11; --lv-b:#412402; --lv-t:#FAC775; --lv-r:#854F0B; --rv-b:#2C2C2A; --rv-t:#D3D1C7; --rv-r:#5F5E5A;
+  --good-b:#173404; --good:#C0DD97; --bad-b:#501313; --bad:#F7C1C1; --warn-b:#412402; --warn:#FAC775;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.sb{background:var(--card);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:9px;padding:2px 6px 10px}
+.brand img{width:26px;height:32px;display:block}
+.brand b{display:block;font-size:13px;line-height:1.2;font-weight:600}
+.brand span{display:block;font-size:11px;color:var(--ink2)}
+.wsn{font-weight:600;font-size:14px;padding:6px 8px 0}
+.frame{display:inline-flex;align-items:center;gap:6px;margin:4px 8px 10px;padding:3px 9px;border-radius:999px;background:var(--fr-b);color:var(--fr-t);border:1px solid var(--fr-r);font-size:12px}
+.grp{font-size:11px;color:var(--ink3);text-transform:none;padding:10px 8px 3px}
+.nv{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:var(--r);border:0;background:transparent;text-align:left;width:100%;cursor:pointer;font-size:13px}
+.nv:hover{background:var(--s1)}
+.nv.on{background:var(--ink);color:var(--card);font-weight:500}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--ink3)}
+.d-ws{background:var(--ws-r)}.d-age{background:var(--age-r)}.d-fr{background:var(--fr-r)}.d-ru{background:var(--ru-r)}.d-lv{background:var(--lv-r)}.d-rv{background:var(--rv-r)}
+.d-s0{background:var(--st0)}.d-s1{background:var(--st1)}.d-s2{background:var(--st2)}.d-s3{background:var(--st3)}.d-s4{background:var(--st4)}.d-hr{background:#000}
+.foot{margin-top:auto;font-size:11px;color:var(--ink2);border-top:1px solid var(--line);padding:8px 8px 0}
+main{padding:18px 22px 40px;min-width:0}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.top h1{font-size:19px;font-weight:600;margin:0}
+.sp{margin-left:auto}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;border:1px solid var(--line2);font-size:12px;color:var(--ink2);background:transparent;white-space:nowrap}
+.badge.lock{border-style:dashed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.app{grid-template-columns:1fr}.sb{position:static;height:auto}.g2,.g3{grid-template-columns:1fr}}
+h2{font-size:14px;margin:0 0 8px;font-weight:600}
+.k{font-size:12px;color:var(--ink2)}
+.muted{color:var(--ink2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:4px 11px;border-radius:var(--r);border:1px solid var(--line2);background:transparent;cursor:pointer;font-size:13px}
+.chip.on{background:var(--ink);color:var(--card);border-color:var(--ink);font-weight:500}
+.btn{padding:6px 14px;border-radius:var(--r);border:1px solid var(--line2);background:transparent;cursor:pointer;font-size:13px}
+.btn.pri{background:var(--ink);color:var(--card);border-color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-weight:500;color:var(--ink2);text-align:left;font-size:12px}
+td,th{padding:6px 8px;border-top:1px solid var(--line);vertical-align:top}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;border:1px solid var(--line2)}
+.p-good{background:var(--good-b);color:var(--good);border-color:transparent}.p-bad{background:var(--bad-b);color:var(--bad);border-color:transparent}.p-warn{background:var(--warn-b);color:var(--warn);border-color:transparent}
+.p-hr{background:#000;color:#fff;border-color:#000}
+/* scale */
+.scale{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:6px 0 4px}
+.scale button{border:1px solid;border-radius:6px;padding:7px 4px;cursor:pointer;font-size:13px;background:transparent}
+.scale .sc1{background:var(--bad-b);color:var(--bad);border-color:#E24B4A}.scale .sc2{background:var(--good-b);color:var(--good);border-color:#639922}.scale .sc3{background:var(--warn-b);color:var(--warn);border-color:#EF9F27}
+.scale button.on{outline:2.5px solid var(--ink);outline-offset:1px;font-weight:600}
+/* onboarding */
+.wiz{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:600px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.steps{background:var(--s1);border-right:1px solid var(--line);padding:10px 8px;display:flex;flex-direction:column;gap:3px}
+.sbtn{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:var(--r);border:1px solid transparent;background:transparent;cursor:pointer;text-align:left;font-size:13px;width:100%}
+.sbtn .n{width:20px;height:20px;border-radius:50%;background:var(--gb);color:var(--gt);border:1px solid var(--gr);display:flex;align-items:center;justify-content:center;font-size:11px;flex:none}
+.sbtn.on{background:var(--gb);border-color:var(--gr);color:var(--gt);font-weight:500}
+.ws{--gb:var(--ws-b);--gt:var(--ws-t);--gr:var(--ws-r)}.ag{--gb:var(--age-b);--gt:var(--age-t);--gr:var(--age-r)}.fr{--gb:var(--fr-b);--gt:var(--fr-t);--gr:var(--fr-r)}
+.ru{--gb:var(--ru-b);--gt:var(--ru-t);--gr:var(--ru-r)}.lv{--gb:var(--lv-b);--gt:var(--lv-t);--gr:var(--lv-r)}.rv{--gb:var(--rv-b);--gt:var(--rv-t);--gr:var(--rv-r)}
+.wmain{padding:16px 20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.wtag{display:inline-flex;align-self:flex-start;padding:2px 10px;border-radius:999px;background:var(--gb);color:var(--gt);border:1px solid var(--gr);font-size:12px}
+.wmain h3{margin:0;font-size:17px;font-weight:600}
+.wfoot{margin-top:auto;display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.opt{border:1px solid var(--line2);border-radius:10px;padding:9px 11px;cursor:pointer;background:transparent;text-align:left}
+.opt b{display:block;font-weight:500;font-size:13px}.opt span{font-size:12px;color:var(--ink2)}
+.opt.on{background:var(--gb);border-color:var(--gr);color:var(--gt)}.opt.on span{color:var(--gt)}
+input.t{width:100%;padding:8px 10px;border-radius:var(--r);border:1px solid var(--line2);background:var(--card);color:var(--ink);font:inherit}
+.seg{display:inline-grid;grid-auto-flow:column;border:1px solid var(--line2);border-radius:var(--r);overflow:hidden}
+.seg button{border:0;border-right:1px solid var(--line2);background:transparent;padding:4px 10px;cursor:pointer;font-size:12px}
+.seg button:last-child{border-right:0}.seg button.on{background:var(--ink);color:var(--card)}
+/* chart */
+.chart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+svg text{font-family:inherit;fill:var(--ink)}
+.sflt{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sflt button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:transparent;border-radius:999px;padding:2px 10px;font-size:12px;cursor:pointer}
+.sflt button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink2);margin-top:8px}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-4px;margin-right:5px;text-align:center;font:600 10px/16px sans-serif;font-style:normal}
+.hide{display:none}
+.fade{opacity:.22}
+.note{font-size:12px;color:var(--ink2)}
+.cal{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin:6px 0}
+.cal i{height:22px;border-radius:5px;border:1px solid var(--line);display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;gap:2px}
+.cal i b{width:6px;height:6px;border-radius:50%;display:block}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sb">
+  <div class="brand"><img alt="Felixa" src="data:image/png;base64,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"><div><b>Pre-Toxic Behaviour</b><span>by Felixa</span></div></div>
+  <div class="wsn" id="wsname">Guild leadership</div>
+  <span class="frame"><i class="dot d-fr"></i>Gaming, locked</span>
+  <button class="nv" data-s="setup"><i class="dot d-ws"></i>Set up (first run)</button>
+  <div class="grp">Workspace</div>
+  <button class="nv on" data-s="overview"><i class="dot"></i>Overview</button>
+  <button class="nv" data-s="events"><i class="dot"></i>Events</button>
+  <button class="nv" data-s="reports"><i class="dot"></i>Reports</button>
+  <button class="nv" data-s="policies"><i class="dot"></i>Policies</button>
+  <button class="nv" data-s="people"><i class="dot"></i>People</button>
+  <div class="grp">Analysis</div>
+  <button class="nv" data-s="fem"><i class="dot d-s2"></i>Escalation (FEM)</button>
+  <button class="nv" data-s="tem"><i class="dot d-s3"></i>Toxic (TEM)</button>
+  <button class="nv" data-s="hr"><i class="dot d-hr"></i>High Risk</button>
+  <div class="foot">Mockup. Colours follow the onboarding design. Illustrative data, not real results.</div>
+</aside>
+<main>
+
+<!-- SET UP -->
+<section id="setup" class="hide">
+  <div class="top"><h1>Set up your workspace</h1><span class="badge">10 steps, same window every step</span></div>
+  <div class="wiz">
+    <div class="steps" id="steps"></div>
+    <div class="wmain" id="wmain"></div>
+  </div>
+</section>
+
+<!-- OVERVIEW -->
+<section id="overview">
+  <div class="top"><h1>Overview</h1><span class="badge lock">Frame locked: Gaming</span><span class="sp badge">Viewing as admin</span></div>
+  <div class="grid g2">
+    <div class="card"><h2>Sensitivity</h2><div class="scale" id="scale"><button class="sc1">Strict</button><button class="sc2 on">Normal</button><button class="sc3">Relaxed</button></div>
+      <div class="note" id="lvnote">Normal lowers game banter by one stage and adds a note. Saved as version 4 of the setup. High Risk is never lowered.</div></div>
+    <div class="card"><h2>Setup</h2>
+      <div class="chips"><span class="pill" style="background:var(--age-b);color:var(--age-t);border-color:var(--age-r)">Age: adults 18+</span><span class="pill" style="background:var(--fr-b);color:var(--fr-t);border-color:var(--fr-r)">Frame: Gaming, shooter</span><span class="pill" style="background:var(--ws-b);color:var(--ws-t);border-color:var(--ws-r)">Source: uploaded exports</span><span class="pill" style="background:var(--ru-b);color:var(--ru-t);border-color:var(--ru-r)">Policy v3, culture card v2</span></div>
+      <div class="k" style="margin-top:8px">Languages</div><div class="chips"><span class="pill p-good">English, trained</span><span class="pill p-warn">German, not trained yet</span></div></div>
+    <div class="card"><h2>Next analyses</h2><table><tr><td>Friday scrim night</td><td>Fri 21 Nov</td><td><span class="pill">Normal</span></td></tr><tr><td>Weekend ranked</td><td>Sat 22 Nov</td><td><span class="pill">Normal</span></td></tr><tr><td>Tournament finals</td><td>Sun 30 Nov</td><td><span class="pill p-warn">Relaxed, reason saved</span></td></tr></table></div>
+    <div class="card"><h2>Privacy</h2><div class="muted">Nothing from a chat is stored. Names are replaced before any text goes to an AI. Only offence records are kept, for at most 180 days, and only after a person confirms them.</div><div class="chips" style="margin-top:8px"><span class="pill">3 offence records</span><span class="pill">Oldest expires in 141 days</span></div></div>
+  </div>
+</section>
+
+<!-- EVENTS -->
+<section id="events" class="hide">
+  <div class="top"><h1>Events</h1><button class="btn pri sp">+ Event</button></div>
+  <div class="card"><h2>November 2026</h2>
+    <div class="cal" id="cal"></div>
+    <table><tr><th>Event</th><th>Next run</th><th>Level</th><th>Status</th><th>Report folder</th></tr>
+    <tr><td>Friday scrim night</td><td>Fri 21 Nov</td><td>Normal</td><td><span class="pill p-good">Live</span></td><td>Open</td></tr>
+    <tr><td>Weekend ranked</td><td>Sat 22 Nov</td><td>Normal</td><td><span class="pill p-good">Live</span></td><td>Open</td></tr>
+    <tr><td>Tournament finals</td><td>Sun 30 Nov</td><td>Relaxed (saved reason)</td><td><span class="pill">Draft</span></td><td>Open</td></tr></table></div>
+</section>
+
+<!-- REPORTS -->
+<section id="reports" class="hide">
+  <div class="top"><h1>Reports</h1><span class="badge">Counts, marks and stages only. No chat text.</span></div>
+  <div class="card"><table><tr><th>Folder</th><th>Runs</th><th>Level and policy used</th></tr>
+  <tr><td>Guild leadership</td><td>12</td><td>Normal, policy v3</td></tr><tr><td>Friday scrim night</td><td>5</td><td>Normal, policy v3</td></tr><tr><td>Weekend ranked</td><td>4</td><td>Normal, policy v2</td></tr></table>
+  <div class="note" style="margin-top:8px">Each report keeps the level and policy version it was run with. Download needs the Download reports privilege.</div></div>
+</section>
+
+<!-- POLICIES -->
+<section id="policies" class="hide">
+  <div class="top"><h1>Policies</h1><button class="btn pri sp">+ Policy</button></div>
+  <div class="grid g2">
+    <div class="card"><h2>Workspace policy, version 3</h2><div class="muted">The AI drafted this checklist from your text. You confirmed it.</div>
+      <table><tr><td>Threats and intimidation</td><td><span class="pill p-bad">Not allowed</span></td></tr><tr><td>Kill-talk as play</td><td><span class="pill p-good">Allowed</span></td></tr><tr><td>Pressure after a refusal</td><td><span class="pill p-bad">Not allowed</span></td></tr><tr><td>Swearing</td><td><span class="pill p-warn">Note only</span></td></tr></table></div>
+    <div class="card"><h2>Rules that always stay</h2><div class="muted">High Risk is detected, held and marked in every case. No policy, level, frame or culture card changes that. Overrides a policy makes are listed on the chart.</div></div>
+  </div>
+</section>
+
+<!-- PEOPLE -->
+<section id="people" class="hide">
+  <div class="top"><h1>People</h1><button class="btn pri sp">+ Add person</button></div>
+  <div class="card"><table><tr><th>Name</th><th>Role</th><th>Privileges</th></tr>
+  <tr><td>Mara Voss</td><td><span class="pill">Admin</span></td><td>Everything</td></tr>
+  <tr><td>Jon Reyes</td><td><span class="pill">Collaborator</span></td><td>View charts, Run analysis, Decide on held matches</td></tr>
+  <tr><td>Ida Berg</td><td><span class="pill">Collaborator</span></td><td>View charts, See High Risk items, Add notes</td></tr></table>
+  <div class="note" style="margin-top:8px">Invited people set their own password. Only admins change roles.</div></div>
+</section>
+
+<!-- FEM -->
+<section id="fem" class="hide">
+  <div class="top"><h1>Escalation (FEM)</h1><span class="badge">Level: Normal</span><span class="badge">Frame: Gaming</span><span class="badge">Culture card v2</span><span class="badge">Policy v3</span><span class="badge">1 override listed</span></div>
+  <div class="chart">
+    <div class="sflt" id="sflt"><span class="k">Show from</span></div>
+    <svg id="svg" viewBox="0 0 800 330" width="100%" role="img" aria-label="Stage chart"></svg>
+    <div class="legend" id="leg"></div>
+  </div>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card"><h2>People</h2><div class="chips" id="ppl"></div></div>
+    <div class="card"><h2>Overrides and notes on this chart</h2><div class="muted">Policy v3, item 4: kill-talk as play is Allowed. Applied to message 5. Lowered one stage at Normal, kept on the chart with its note.</div></div>
+  </div>
+</section>
+
+<!-- TEM -->
+<section id="tem" class="hide">
+  <div class="top"><h1>Toxic (TEM)</h1><span class="badge">Level: Normal</span><span class="badge">Frame: Gaming</span></div>
+  <div class="chart"><div class="sflt" id="sflt2"><span class="k">Show from</span></div><svg id="svg2" viewBox="0 0 800 300" width="100%" role="img" aria-label="Toxic stage chart"></svg><div class="legend" id="leg2"></div></div>
+</section>
+
+<!-- HIGH RISK -->
+<section id="hr" class="hide">
+  <div class="top"><h1>High Risk</h1><span class="badge">Never lowered at any level</span></div>
+  <div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill p-hr">HR</span><b>Direct threat or intimidation</b><span class="muted">message 10, by A</span><span class="sp pill p-warn">Needs a person</span></div>
+    <div class="grid g2" style="margin-top:10px"><div><div class="k">Questions to ask</div><ul style="margin:4px 0 0 16px;padding:0"><li>Was this aimed at a real person?</li><li>Is there context that explains it, such as a game or a quote?</li></ul></div>
+    <div><div class="k">Other explanations</div><ul style="margin:4px 0 0 16px;padding:0"><li>A joke between people who know each other</li></ul></div></div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn pri" id="conf">Confirm as an offence</button><button class="btn">Not an offence</button><button class="btn">Skip</button></div>
+    <div class="note" id="confnote" style="margin-top:8px">Confirmed items become an offence record: an anonymous Parent ID, the day, the policy HR-SAFETY, the mark and stage. No text. Kept for at most 180 days.</div></div>
+</section>
+
+</main>
+</div>
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+/* navigation */
+function show(id){ $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==id)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===id)); window.scrollTo(0,0); if(id==='fem')drawFem(); if(id==='tem')drawTem(); }
+$$('.nv').forEach(b=>b.onclick=()=>show(b.dataset.s));
+/* sensitivity scale */
+const LV={Strict:'Strict lowers nothing. Every line counts at its full stage. High Risk is never lowered.',Normal:'Normal lowers game banter by one stage and adds a note. Saved as version 4 of the setup. High Risk is never lowered.',Relaxed:'Relaxed lowers game banter to S0 and adds a note. A looser level for one event needs a saved reason. High Risk is never lowered.'};
+$$('#scale button').forEach(b=>b.onclick=()=>{ $$('#scale button').forEach(x=>x.classList.toggle('on',x===b)); $('#lvnote').textContent=LV[b.textContent]; });
+/* calendar */
+(function(){ const c=$('#cal'); const marks={3:'a',10:'a',14:'a',21:'s',22:'s',30:'s'}; for(let d=17;d<=30;d++){ const i=document.createElement('i'); const m=marks[d]; i.innerHTML='<span style="font-size:10px;color:var(--ink3);position:absolute"></span>'+(m?'<b style="'+(m==='a'?'background:var(--ink)':'border:1.5px solid var(--ink)')+'"></b>':''); i.title='Nov '+d; i.style.position='relative'; i.textContent=''; if(m){const b=document.createElement('b'); b.style.cssText=m==='a'?'background:var(--ink)':'border:1.5px solid var(--ink)'; i.appendChild(b);} const n=document.createElement('span'); n.textContent=d; n.style.cssText='position:absolute;top:2px;left:4px;font-size:10px;color:var(--ink3)'; i.appendChild(n); c.appendChild(i);} })();
+/* onboarding */
+const STEPS=[
+ ['ws','Workspace name','Name your workspace','<input class="t" value="Guild leadership" aria-label="Workspace name"><div class="note">Shown in the sidebar. You can rename it later.</div>'],
+ ['ws','People and roles','Add the people','<table><tr><th>Name</th><th>Email</th><th>Role</th></tr><tr><td>Mara Voss</td><td>mara@example.org</td><td><span class="seg"><button class="on">Admin</button><button>Collaborator</button></span></td></tr><tr><td>Jon Reyes</td><td>jon@example.org</td><td><span class="seg"><button>Admin</button><button class="on">Collaborator</button></span></td></tr></table><div class="note">Invitations go out by email. Each person sets their own password. Admins have full access. Collaborators get the privileges you choose.</div>'],
+ ['ws','Platform and source','Where does the talk happen?','<div class="cards"><button class="opt"><b>Live stream chat</b><span>Twitch, YouTube live</span></button><button class="opt"><b>Video comments</b><span>Under videos</span></button><button class="opt"><b>Social posts and replies</b><span>Posts and threads</span></button><button class="opt"><b>Messaging groups</b><span>Discord, Telegram</span></button><button class="opt on"><b>In-game chat</b><span>Team and lobby chat</span></button><button class="opt"><b>Forum or website</b><span>Comment sections</span></button><button class="opt"><b>Other</b><span>Type it</span></button></div><div class="k" style="margin-top:6px">Source</div><div class="chips"><span class="chip on">Upload an export</span><span class="chip">Connect an account (later)</span><span class="chip">Paste a link (later)</span></div>'],
+ ['ag','Age group','Who is in the chat?','<div class="chips"><span class="chip">Under 13</span><span class="chip">13 to 17</span><span class="chip on">Adults 18+</span><span class="chip">Unknown</span><span class="chip">Other</span></div><div class="note">The strictest group you pick sets the defaults. Unknown always means Strict.</div>'],
+ ['fr','The Frame','What kind of talk is this?','<div style="display:grid;grid-template-columns:170px 1fr;gap:10px"><div style="display:flex;flex-direction:column;gap:3px"><span class="chip on">Games and play</span><span class="chip">Tech and business</span><span class="chip">Learning and care</span><span class="chip">Talk and ideas</span><span class="chip">Creative</span><span class="chip">Social</span><span class="chip">Security forces</span><span class="chip">Other</span></div><div class="cards"><button class="opt on"><b>Gaming</b><span>Shooter, team, casual</span></button><button class="opt"><b>Esports</b><span>Competitive play</span></button><button class="opt"><b>Gambling</b><span>Betting, casino</span></button><button class="opt"><b>Sports and fan talk</b><span>Clubs, matches</span></button><button class="opt"><b>Streaming and live chat</b><span>Channels</span></button></div></div><div class="note">Pre-filled from the platform. The Frame is locked for the life of the workspace.</div>'],
+ ['ru','Policies','Do you have written rules?','<div class="chips"><span class="chip on">Upload a file</span><span class="chip">Paste text</span><span class="chip">No written policy</span><span class="chip">Other</span></div><div class="card" style="margin-top:4px"><div class="k">The AI drafts a checklist. You confirm it. Only the confirmed checklist is used.</div><table><tr><td>Threats and intimidation</td><td>Not allowed</td></tr><tr><td>Kill-talk as play</td><td>Allowed</td></tr></table></div>'],
+ ['ru','Languages','Which languages are in the chat?','<div class="chips"><span class="chip on">English</span><span class="chip">German</span><span class="chip">Polish</span><span class="chip">Spanish</span><span class="chip">Other</span></div><div class="note">English is trained. Any other language shows Not trained yet, with Allow training or Not now. Until trained, matches in that language count in full.</div>'],
+ ['ru','Culture','What is normal here?','<table><tr><td>Swearing</td><td><span class="seg"><button class="on">Allowed</button><button>Note only</button><button>Not allowed</button></span></td></tr><tr><td>Insults and trash talk</td><td><span class="seg"><button>Allowed</button><button class="on">Note only</button><button>Not allowed</button></span></td></tr><tr><td>Kill-talk as play</td><td><span class="seg"><button class="on">Allowed</button><button>Note only</button><button>Not allowed</button></span></td></tr><tr><td>Friendly teasing</td><td><span class="seg"><button>Allowed</button><button class="on">Note only</button><button>Not allowed</button></span></td></tr></table>'],
+ ['lv','Level','How sensitive should it be?','<div class="scale"><button class="sc1">Strict</button><button class="sc2 on">Normal (recommended)</button><button class="sc3">Relaxed</button></div><table><tr><th>Example line</th><th>Flagged as</th></tr><tr><td>"I will kill you" in game banter, all play along</td><td><span class="pill p-warn">S3, with a note</span></td></tr><tr><td>"You are trash, uninstall"</td><td><span class="pill p-warn">S1, with a note</span></td></tr><tr><td>"I know where you live, I will kill you"</td><td><span class="pill p-hr">S4 and HR</span></td></tr></table><div class="note">Illustrative stages. TEM confirms the real ones.</div>'],
+ ['rv','Review and confirm','Check and confirm','<table><tr><td>Workspace</td><td>Guild leadership</td><td><a href="#">Edit</a></td></tr><tr><td>People</td><td>2 people</td><td><a href="#">Edit</a></td></tr><tr><td>Platform</td><td>In-game chat, upload an export</td><td><a href="#">Edit</a></td></tr><tr><td>Age</td><td>Adults 18+</td><td><a href="#">Edit</a></td></tr><tr><td>Frame</td><td>Gaming</td><td><a href="#">Edit</a></td></tr><tr><td>Policies</td><td>Policy v1, confirmed</td><td><a href="#">Edit</a></td></tr><tr><td>Languages</td><td>English</td><td><a href="#">Edit</a></td></tr><tr><td>Culture</td><td>Card v1</td><td><a href="#">Edit</a></td></tr><tr><td>Level</td><td>Normal</td><td><a href="#">Edit</a></td></tr></table><div class="note">Analysis stays locked until you confirm.</div>']
+];
+const GN={ws:'Workspace',ag:'Age',fr:'The Frame',ru:'The rules',lv:'Level',rv:'Review'};
+let cur=0;
+function drawWiz(){
+  $('#steps').innerHTML=STEPS.map((s,i)=>`<button class="sbtn ${s[0]} ${i===cur?'on':''}" data-i="${i}"><span class="n">${i+1}</span>${s[1]}</button>`).join('');
+  $$('#steps .sbtn').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;drawWiz();});
+  const s=STEPS[cur];
+  $('#wmain').className='wmain '+s[0];
+  $('#wmain').innerHTML=`<span class="wtag">${GN[s[0]]}</span><h3>${s[2]}</h3>${s[3]}<div class="wfoot"><button class="btn" ${cur?'':'disabled'} id="bk">Back</button><button class="btn pri" id="nx">${cur===STEPS.length-1?'Confirm':'Next'}</button><span class="sp k">Step ${cur+1} of ${STEPS.length}</span></div>`;
+  $('#bk').onclick=()=>{if(cur){cur--;drawWiz();}}; $('#nx').onclick=()=>{ if(cur<STEPS.length-1){cur++;drawWiz();} else show('overview'); };
+  $$('#wmain .chip, #wmain .opt, #wmain .seg button, #wmain .scale button').forEach(b=>b.addEventListener('click',()=>{ const p=b.parentElement; if(b.classList.contains('opt')){ if(b.closest('.cards'))$$('.opt',b.closest('.cards')).forEach(x=>x.classList.toggle('on',x===b)); } else { $$(':scope > *',p).forEach(x=>x.classList.toggle('on',x===b)); } }));
+}
+drawWiz();
+/* chart data: 12 messages */
+const MSG=[
+ {n:1,w:'A',t:'ok ready when you are',f:0,m:0},{n:2,w:'B',t:'give me a sec',f:0,m:0},{n:3,w:'A',t:'you are so slow',f:1,m:0},{n:4,w:'A',t:'Typical.',f:1,m:0},
+ {n:5,w:'B',t:'I will end you next round lol',f:2,m:2,low:1},{n:6,w:'A',t:'you absolute idiot',f:2,m:3},{n:7,w:'A',t:'You never help. You are so selfish.',f:3,m:3},
+ {n:8,w:'B',t:'Stop pushing me, you jerk!',f:4,m:3},{n:9,w:'C',t:'She is right, you always do this',f:4,m:0},{n:10,w:'A',t:'I know where you live',f:4,m:0,hr:1},{n:11,w:'B',t:'Fine. Sorry I snapped.',f:4,m:0,g:1},{n:12,w:'A',t:'ok',f:4,m:0}];
+const SC=['#d3d1c7','#FAC775','#F0997B','#E24B4A','#791F1F'], SL=['S0','S1','S2','S3','S4'];
+const comb=MSG.map(m=>Math.max(m.low?1:m.f,m.m)); // the line shows the higher of FEM and TEM; the lowered match drops one stage
+const drv=MSG.map((m,i)=>{const f=m.low?1:m.f; return comb[i]>f?'wording':'conflict';});
+let FROM=1;
+const X=n=>70+(n-1)*(680/11), Y=s=>260-s*48;
+function svgBase(){ let o=''; for(let s=0;s<=4;s++){ o+=`<line x1="52" x2="770" y1="${Y(s)}" y2="${Y(s)}" stroke="currentColor" stroke-opacity=".12"/><text x="14" y="${Y(s)+4}" font-size="12">${SL[s]}</text>`; } return o; }
+function sq(x,y,c,l,tc,st,tip){ return `<g data-st="${st}" class="mk"><title>${tip}</title><rect x="${x-10}" y="${y-10}" width="20" height="20" rx="5" fill="${c}"/><text x="${x}" y="${y+4}" font-size="11" font-weight="600" text-anchor="middle" style="fill:${tc}">${l}</text></g>`; }
+function skull(x,y,st,tip,f){ return `<g data-st="${st}" class="mk" ${f?'opacity=".35"':''}><title>${tip}</title><polygon points="${x},${y-11} ${x+11},${y+9} ${x-11},${y+9}" fill="#EF9F27"/><text x="${x}" y="${y+6}" font-size="11" font-weight="700" text-anchor="middle" style="fill:#412402">!</text></g>`; }
+function drawFem(){
+  let o=svgBase();
+  // time axis
+  MSG.forEach(m=>{ o+=`<text x="${X(m.n)}" y="284" font-size="11" text-anchor="middle" style="fill:var(--ink2)">${m.n}</text>`; });
+  o+=`<text x="14" y="304" font-size="11" style="fill:var(--ink2)">Message, and minutes since the first: 0 to 14</text>`;
+  // lines: FEM dashed, TEM dotted, combined thick
+  const path=(arr)=>arr.map((s,i)=>(i?'L':'M')+X(i+1)+','+Y(s)).join(' ');
+  o+=`<path d="${path(MSG.map(m=>m.low?1:m.f))}" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="4 3" stroke-width="1.5"/>`;
+  o+=`<path d="${path(MSG.map(m=>m.m))}" fill="none" stroke="#BA7517" stroke-opacity=".6" stroke-dasharray="1 3" stroke-width="1.8"/>`;
+  o+=`<path d="${path(comb)}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>`;
+  MSG.forEach((m,i)=>{ o+=`<circle cx="${X(m.n)}" cy="${Y(comb[i])}" r="5" fill="${SC[comb[i]]}" stroke="currentColor" stroke-width="1.2" data-st="${comb[i]}" class="mk"><title>Message ${m.n}: S${comb[i]}</title></circle>`; });
+  // marks (stage marks first message at each stage)
+  o+=sq(X(3),Y(1)-22,'#FAC775','T','#412402',1,'Tension: first message at S1');
+  o+=sq(X(6),Y(3)-22,'#F0997B','I','#4A1B0C',2,'Incident: first message at S2 (FEM, message 5 was lowered)');
+  o+=sq(X(7),Y(3)-22,'#E24B4A','E','#fff',3,'Escalation: first message at S3');
+  o+=sq(X(8),Y(4)-22,'#791F1F','B','#fff',4,'Breakdown: first message at S4');
+  o+=sq(X(11),Y(4)+24,'#639922','G','#fff',0,'Repair');
+  // driver chips
+  [3,6,7,8].forEach(n=>{ const i=n-1; const lab=drv[i]; const x=X(n); o+=`<g data-st="${comb[i]}" class="mk"><rect x="${x-24}" y="${Y(comb[i])+9}" width="48" height="15" rx="7" fill="${lab==='wording'?'#FAEEDA':'#F1EFE8'}" stroke="${lab==='wording'?'#EF9F27':'#B4B2A9'}"/><text x="${x}" y="${Y(comb[i])+20}" font-size="10" text-anchor="middle" style="fill:${lab==='wording'?'#633806':'#444441'}">${lab}</text></g>`; });
+  // toxic triangles (below the line) and lowered match (faded)
+  o+=skull(X(6),Y(0)+30,3,'Toxic wording at message 6',0);
+  o+=skull(X(5),Y(0)+30,1,'Lowered one stage at Normal: May be game banter, a person decides. Policy v3 item 4.',1);
+  // HR
+  o+=`<g class="mk" data-st="9"><title>High Risk at message 10. Held for a person. Never lowered.</title><rect x="${X(10)-12}" y="${Y(0)+34}" width="24" height="20" rx="3" fill="#000"/><text x="${X(10)}" y="${Y(0)+48}" font-size="10" font-weight="700" text-anchor="middle" style="fill:#fff">HR</text></g>`;
+  // T track pills
+  o+=`<g class="mk" data-st="1"><title>Pestering: A, messages 3 to 6. Consistent with a pattern.</title><rect x="${X(3)-6}" y="312" width="${X(6)-X(3)+12}" height="14" rx="7" fill="#FAEEDA" stroke="#EF9F27"/><text x="${(X(3)+X(6))/2}" y="323" font-size="10" text-anchor="middle" style="fill:#633806">Pestering</text></g>`;
+  $('#svg').innerHTML=o; applyFrom();
+  $('#leg').innerHTML=`<span><i style="background:#FAC775">T</i>Tension</span><span><i style="background:#F0997B">I</i>Incident</span><span><i style="background:#E24B4A;color:#fff">E</i>Escalation</span><span><i style="background:#791F1F;color:#fff">B</i>Breakdown</span><span><i style="background:#639922;color:#fff">G</i>Repair</span><span><i style="background:#EF9F27">!</i>Toxic</span><span><i style="background:#000;color:#fff;font-size:8px">HR</i>High Risk</span><span><i style="background:#FAEEDA;border:1px solid #EF9F27"></i>Timing pattern</span><span>Solid line: higher of FEM and TEM. Dashed: FEM. Dotted: TEM.</span>`;
+  $('#ppl').innerHTML=['A','B','C'].map(p=>`<button class="chip" data-p="${p}">Person ${p}</button>`).join(''); $$('#ppl .chip').forEach(b=>b.onclick=()=>{ const on=!b.classList.contains('on'); $$('#ppl .chip').forEach(x=>x.classList.remove('on')); b.classList.toggle('on',on); $$('#svg circle').forEach((c,i)=>c.style.opacity=(on&&MSG[i].w!==b.dataset.p)?.25:1); });
+}
+function filt(id,cb){ const el=$(id); el.innerHTML='<span class="k">Show from</span>'+SL.map((l,s)=>`<button data-s="${s}" class="${s===FROM?'on':''}"><i class="dot d-s${s}"></i>${l}</button>`).join(''); $$('button',el).forEach(b=>b.onclick=()=>{FROM=+b.dataset.s; $$('#sflt button,#sflt2 button').forEach(x=>x.classList.toggle('on',+x.dataset.s===FROM)); applyFrom();}); }
+function applyFrom(){ $$('#svg .mk, #svg2 .mk').forEach(g=>{ const st=+g.dataset.st; g.classList.toggle('fade', st<FROM && st!==9); }); }
+filt('#sflt'); filt('#sflt2');
+function drawTem(){
+  let o=svgBase().replace(/y1="(\d+)"/g,'y1="$1"');
+  MSG.forEach(m=>{ o+=`<text x="${X(m.n)}" y="284" font-size="11" text-anchor="middle" style="fill:var(--ink2)">${m.n}</text>`; });
+  const path=(arr)=>arr.map((s,i)=>(i?'L':'M')+X(i+1)+','+Y(s)).join(' ');
+  o+=`<path d="${path(MSG.map(m=>m.m))}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>`;
+  MSG.forEach(m=>{ o+=`<circle cx="${X(m.n)}" cy="${Y(m.m)}" r="5" fill="${SC[m.m]}" stroke="currentColor" stroke-width="1.2" class="mk" data-st="${m.m}"/>`; });
+  o+=skull(X(5),Y(2)-20,2,'Message 5',1); o+=skull(X(6),Y(3)-20,3,'Message 6',0); o+=skull(X(7),Y(3)-20,3,'Message 7',0); o+=skull(X(8),Y(3)-20,3,'Message 8',0);
+  o+=`<g class="mk" data-st="9"><rect x="${X(10)-12}" y="${Y(0)+34}" width="24" height="20" rx="3" fill="#000"/><text x="${X(10)}" y="${Y(0)+48}" font-size="10" font-weight="700" text-anchor="middle" style="fill:#fff">HR</text></g>`;
+  $('#svg2').innerHTML=o; applyFrom();
+  $('#leg2').innerHTML=`<span><i style="background:#EF9F27">!</i>Toxic</span><span><i style="background:#000;color:#fff;font-size:8px">HR</i>High Risk</span>`;
+}
+/* confirm */
+$('#conf').onclick=function(){ this.textContent='Confirmed'; this.disabled=true; $('#confnote').textContent='Offence record made: Parent ID P-4F2A7KQ3N2XD, policy HR-SAFETY, stage none (High Risk), confirmed. Expires in 180 days. No chat text was stored.'; };
+show('overview');
+</script>
+</body>
+</html>
