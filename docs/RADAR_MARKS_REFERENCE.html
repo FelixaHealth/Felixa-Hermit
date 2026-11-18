@@ -44,15 +44,15 @@ ol.steps{padding-left:22px}ol.steps li{margin:3px 0}
 </ol>
 <table>
 <tr><th>Reader</th><th>Reads</th><th>Draws</th><th>Status</th></tr>
-<tr><td><b>FEM</b> Felixa Escalation Model</td><td>behaviour and text signs: who writes to whom, pace, repeats, boundaries, repairs</td><td>solid grey line S0 to S4, marks T I E B G R Q, empathy triangle, disagreement arrows</td><td>built, held for review</td></tr>
+<tr><td><b>FEM</b> Felixa Escalation Model</td><td>behaviour and text signs: who writes to whom, pace, repeats, boundaries, repairs</td><td>solid grey line S0 to S4, marks T I E B Q, disagreement arrows</td><td>built, held for review</td></tr>
 <tr><td><b>TEM</b> Toxic Escalation Module</td><td>toxic wording: insults, hate, aggression, gaming toxicity</td><td>dashed amber line S2 to S4, toxic triangles</td><td>built, held for review</td></tr>
-<tr><td><b>DEM</b> De-escalation Model</td><td>what lowered a stage, whether the other side accepted it, how far it fell and whether it held</td><td>rungs 1 to 5, accepted, rejected, waiting, fall, relapse, resolved</td><td>design stage (docs/DEM_DESIGN.md); the marks are a mockup</td></tr>
+<tr><td><b>DEM</b> De-escalation Model</td><td>what lowered a stage, whether the other side accepted it, how far it fell and whether it held</td><td>rungs 1 to 5 (including the empathy triangle and G calming), accepted, rejected, waiting, fall, relapse, R resolved</td><td>design stage (docs/DEM_DESIGN.md); the marks are a mockup</td></tr>
 <tr><td><b>HR</b> High Risk</td><td>held matches of the High Risk lane: threats, plans, coercion, grooming, doxing and similar</td><td>black HR chip in its own lane, apart from stage numbers</td><td>built by the High Risk team; this manual shows the marker</td></tr>
 </table>
 <div class="box">On the Results overview, the S line shows the higher of the FEM stage and the TEM stage (up to S4) and names the driver of each rise: "conflict" (FEM) or "wording" (TEM). HR appears as a black marker beside the numbers. DEM adds its marks beside the lines and leaves the stage values as they are.</div>
 
 <h2 id="fem">2. FEM: the conflict stages</h2>
-<p>FEM follows the shape of a conflict. The stage rises with each hostile step. After a repair, the stage drops one step once 3 messages pass with calm wording (a first guess to be tested). Behaviour raises the outlook; the stage follows the conflict.</p>
+<p>FEM follows the shape of a conflict. The stage rises with each hostile step. After a repair, the stage drops one step once 3 messages pass with calm wording (a first guess to be tested). Behaviour raises the outlook; the stage follows the conflict. FEM, TEM and HR hold the marks of harmful behaviour. The marks of calming behaviour (G, the empathy triangle and R) belong to DEM.</p>
 <table>
 <tr><th>Stage</th><th>Name</th><th>Meaning</th></tr>
 <tr><td>S0</td><td>Neutral</td><td>calm wording</td></tr>
@@ -79,7 +79,7 @@ ol.steps{padding-left:22px}ol.steps li{margin:3px 0}
 <div id="t-tem"></div>
 
 <h2 id="dem">4. DEM: de-escalation</h2>
-<p>DEM is the third reader. It describes the fall: which behaviour lowered the stage, whether the other side accepted it, how fast and how far the stage fell, and whether it held for 10 messages. FEM and TEM keep their own stage values. DEM draws on the FBI Behavioral Change Stairway (the rungs, in order), Gottman repair attempts (the next reply accepts or rejects the repair), and politeness and counterspeech cues. DEM is at design stage; details are in docs/DEM_DESIGN.md.</p>
+<p>DEM is the third reader. It describes the fall: which behaviour lowered the stage, whether the other side accepted it, how fast and how far the stage fell, and whether it held for 10 messages. FEM and TEM keep their own stage values. DEM draws on the FBI Behavioral Change Stairway (the rungs, in order), Gottman repair attempts (the next reply accepts or rejects the repair), and politeness and counterspeech cues. DEM owns the marks of calming behaviour: G (calming), the empathy triangle and R (resolved). DEM is at design stage; details are in docs/DEM_DESIGN.md.</p>
 <table>
 <tr><th>Level</th><th>Name</th><th>Rule</th></tr>
 <tr><td>D0</td><td>Quiet</td><td>the chat stays at S1 or below, or calming behaviour is still to come</td></tr>
@@ -106,17 +106,19 @@ ol.steps{padding-left:22px}ol.steps li{margin:3px 0}
 <table>
 <tr><th>Mark</th><th>Owner</th><th>Fed by</th></tr>
 <tr><td>T I E B (stage entries)</td><td>FEM</td><td>conflict detectors and text signs</td></tr>
-<tr><td>G calming (a repair message)</td><td>FEM; DEM reads it as rung 3</td><td>repair sign ESC-14</td></tr>
-<tr><td>R resolved</td><td>FEM today; DEM level D4 adds the detail</td><td>G plus cool-down; DEM adds acceptance and hold</td></tr>
+<tr><td>G calming (a repair message)</td><td>DEM (rung 3)</td><td>repair sign ESC-14</td></tr>
+<tr><td>R resolved (level D4)</td><td>DEM</td><td>G, the other side's acceptance and the hold window</td></tr>
 <tr><td>Q frozen out</td><td>FEM (quiet track)</td><td>reply timing and who answers whom</td></tr>
-<tr><td>Empathy triangle, disagreement arrows</td><td>Tracks (Empathy and Disagreement rows)</td><td>drawn on FEM charts; DEM reads empathy as rung 2</td></tr>
+<tr><td>Empathy triangle (rung 2)</td><td>DEM</td><td>Tracks Empathy row</td></tr>
+<tr><td>Disagreement arrows</td><td>FEM (a sign of conflict)</td><td>Tracks Disagreement row</td></tr>
 <tr><td>Toxic triangle</td><td>TEM</td><td>Toxic library, gaming definitions</td></tr>
 <tr><td>HR</td><td>High Risk lane</td><td>held matches</td></tr>
-<tr><td>Rungs, accepted, rejected, waiting, fall, relapse, flag, D4</td><td>DEM (proposed)</td><td>FEM and TEM lines, Empathy row, repair sign, who replied</td></tr>
+<tr><td>Rungs 1, 4 and 5, accepted, rejected, waiting, fall, relapse, flag</td><td>DEM (proposed)</td><td>FEM and TEM lines, Empathy row, repair sign, who replied</td></tr>
 </table>
 
 <h2 id="rules">7. Ground rules</h2>
 <ul>
+<li>FEM, TEM and HR hold marks of harmful behaviour. DEM holds marks of calming behaviour: G, the empathy triangle and R.</li>
 <li>Messages are described. People receive a letter (Person A, B, C) and stay free of scores and lasting labels.</li>
 <li>People appear as Person A, B, C. Names stay out of every chart and table.</li>
 <li>Chats stay private. Confirmed offences are the only records, kept as anonymous facts (Parent ID, day, policy, mark, stage). Reports are graphs.</li>
@@ -131,6 +133,8 @@ ol.steps{padding-left:22px}ol.steps li{margin:3px 0}
 <ul>
 <li><b>Mark letters.</b> The built mockup uses T, I, E, B for FEM's stage entries and R for resolved. The older spec (docs/ESCALATION_MODEL_SPEC.md, section 8) lists Y, W and R as "feeds itself". This manual follows the mockup letters; the spec is due an update to match.</li>
 <li><b>FEM and TEM numbering.</b> FEM's S3 and S4 and TEM's S3 and S4 share numbers. The chart shows the higher value and names the driver.</li>
+<li><b>Disagreement arrows.</b> They stay on FEM as a sign of conflict. A disagreement with calm wording is also a calm behaviour for DEM. Which reader should draw it?</li>
+<li><b>FEM's cool-down.</b> FEM's stage still drops after a repair and 3 calm messages. The repair mark (G) now belongs to DEM. Should the cool-down rule stay in FEM?</li>
 <li><b>DEM.</b> The questions in docs/DEM_DESIGN.md, sections 9 and 11.6, include the D mark and the five-rung ladder.</li>
 </ul>
 
@@ -184,11 +188,11 @@ function chart(c){ const N=c.n||12, L=100, R=930, X=n=>N===1?L:L+(n-1)*(R-L)/(N-
 
 /* ---------- figures ---------- */
 document.getElementById('f1').innerHTML=chart({label:'FEM stage chart on a made-up exchange',n:12,fem:[0,1,2,3,4,4,3,3,2,1,0,0],
- items:[['T',2,'a'],['I',3,'a'],['E',4,'a'],['B',5,'a'],['G',7,'a'],['G',9,'a'],['R',11,'a'],['dis',4,'b'],['emp',6,'b']],quiet:{answered:6,none:[7,8,9],q:9}});
+ items:[['T',2,'a'],['I',3,'a'],['E',4,'a'],['B',5,'a'],['dis',4,'b']],quiet:{answered:6,none:[7,8,9],q:9}});
 document.getElementById('f2').innerHTML=(()=>{ const N=30, m={3:2,5:3,6:3,9:4,12:3}; let cur=0,last=0; const tem=[]; for(let n=1;n<=N;n++){ if(m[n]&&m[n]>=cur){ cur=m[n]; last=n; } else if(cur>0&&n-last>=10){ cur=cur-1; if(cur<2) cur=0; last=n; } tem.push(cur); }
  return chart({label:'TEM stage chart over 30 messages',n:N,tem,items:[['tox',3,'b'],['tox',5,'b'],['tox',6,'b'],['tox',9,'b'],['tox',12,'b',true]]}); })();
 const dem=[['rung1',6,'a'],['wait',7,'b'],['rung3',7,'a'],['ok',8,'b'],['fall',8,'a'],['rung4',9,'a'],['no',10,'b'],['rel',10,'a'],['rung2',11,'b'],['third',11,'a'],['fall',11,'a'],['hfall',12,'a']];
-const D=it=>it.map(([k,n,p,x])=>/^rung\d$/.test(k)?['rung',n,p,k[4]]:[k,n,p,x]);
+const D=it=>it.map(([k,n,p,x])=>k==='rung2'?['emp',n,p]:k==='rung3'?['G',n,p]:/^rung\d$/.test(k)?['rung',n,p,k[4]]:[k,n,p,x]);
 document.getElementById('f3').innerHTML=chart({label:'DEM marks on a made-up exchange',n:12,fem:[0,1,2,3,4,4,4,3,3,4,3,2],tem:[0,0,2,3,3,3,3,2,2,3,2,2],falls:true,items:D(dem)});
 document.getElementById('f4').innerHTML=chart({label:'High Risk marker over 30 messages',n:30,fem:[0,0,1,1,2,2,2,3,3,3,3,3,3,3,3,3,3,3,2,2,2,2,2,2,1,1,1,1,0,0],hrLane:true,hrHold:[14,30],items:[['HR',14,'hr'],['HR',22,'hr']]});
 document.getElementById('f5').innerHTML=chart({label:'FEM, TEM, DEM and HR on one chart',n:12,fem:[0,1,2,3,4,4,4,3,3,4,3,2],tem:[0,0,2,3,3,3,3,2,2,3,2,2],falls:true,hrLane:true,demLane:true,
@@ -202,10 +206,7 @@ document.getElementById('t-fem').innerHTML=tbl([
  row(small(chip('I')),'I Incident','S2: first hostile message','first message at S2 or higher'),
  row(small(chip('E')),'E Escalation','S3: the hostility feeds itself','first message at S3 or higher'),
  row(small(chip('B')),'B Breakdown','S4: the exchange has broken down','first message at S4; B and HR are two separate marks'),
- row(small(chip('G')),'G Calming','a repair message (apology, owning it, stepping back)','the stage drops after 3 messages with calm wording; "resolved" is set when the other side accepts'),
- row(small(chip('R')),'R Resolved','the exchange has calmed down','green; DEM level D4 adds the detail'),
  row(small(chip('Q')),'Q Frozen out','third message of one person left waiting for a reply','sits on the quiet track Q0 to Q3 and reports the pattern that fits being left out'),
- row(small(G.emp,48),'Empathy','an empathic message','drawn when the Empathy track is ticked for the run'),
  row(small(G.dis,48),'Disagreement','opposing views','drawn when the chat shows it; DEM reads a disagreement with calm wording as a calm behaviour')]);
 document.getElementById('t-tem').innerHTML=tbl([
  row(small((x,y)=>G.tox(x,y),48),'Toxic','a message with a toxic match','names the pattern; the stage follows the match and the repeat rules'),
@@ -214,8 +215,8 @@ document.getElementById('t-tem').innerHTML=tbl([
  row('<span style="font-size:12px;color:#5f5e5a">text</span>','Markers "repeated" and "after a stop"','2 or more at the same stage at the same person within 10 messages, or right after a stop request','apply when the person aimed at is clear')]);
 document.getElementById('t-dem').innerHTML=tbl([
  row(small(rung('1')),'Rung 1 Listening','restates or asks to understand','needs a small word rule (new)'),
- row(small(G.emp,48),'Rung 2 Empathy','names or acknowledges the other person\'s feeling','drawn as the empathy triangle on FEM views and as numbered chip 2 on DEM views'),
- row(small(rung('3')),'Rung 3 Repair','apology, owning it, thanks, calm warmth','uses FEM\'s repair sign ESC-14 and politeness cues; on FEM views it shows as G'),
+ row(small(G.emp,48),'Rung 2 Empathy (empathy triangle)','names or acknowledges the other person\'s feeling','drawn when the Empathy track is ticked for the run'),
+ row(small(chip('G')),'G Calming (rung 3)','a repair message: apology, owning it, thanks, calm warmth','uses the repair sign ESC-14 and politeness cues'),
  row(small(rung('4')),'Rung 4 Influence','proposes a pause or a next step','needs a small word rule (new)'),
  row(small(rung('5')),'Rung 5 Behaviour change','the other side stops or agrees','accepted stop request, agreement'),
  row(small(G.third),'Third person calms','a writer from outside the conflict calms it','counted for empathy, a question or humour'),
@@ -226,7 +227,7 @@ document.getElementById('t-dem').innerHTML=tbl([
  row(small(G.hfall),'Fall by cool-down only','FEM\'s cool-down lowered the stage on its own','dashed outline'),
  row(small(G.rel),'Relapse','the stage rose again within 10 messages of a fall','D4 waits until the stage holds'),
  row(small(G.flag),'Solution before listening','rung 4 appears before rungs 1 to 3','reported as a pattern in message order, a description of messages'),
- row(small(G.d4,52),'D4 Resolved','calmed, accepted and held','FEM\'s R keeps drawing next to it')]);
+ row(small(chip('R')),'R Resolved (level D4)','calmed, accepted and held','green; drawn once the other side accepted or agreed and the stage held')]);
 document.getElementById('t-hr').innerHTML=tbl([
  row(small(chip('HR'),60),'HR High Risk','a held match of the High Risk lane','black, in its own lane, apart from stage numbers; a signal for a person to review'),
  row('<svg width="70" height="16" viewBox="0 0 70 16"><rect x="2" y="4" width="66" height="8" rx="4" fill="#000" fill-opacity=".14"/></svg>','Held bar','"last held at message n"','sticky: HR stays in place until a person reviews it'),

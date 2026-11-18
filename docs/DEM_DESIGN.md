@@ -1,4 +1,6 @@
-# DEM: De-escalation Model (design note, draft 0.2, 2026-11-18)
+# DEM: De-escalation Model (design note, draft 0.3, 2026-11-18)
+
+**Owner decision (2026-11-18): the marks of calming behaviour belong to DEM: G (calming), the empathy triangle and R (resolved). FEM, TEM and HR hold marks of harmful behaviour only (T I E B, Q, disagreement arrows, toxic triangles, HR). Section 12 lists what changes. Where section 12 differs from sections 6 and 11, section 12 wins.**
 
 **Draft 0.2 adds section 11, which rebuilds the behaviour list, the repair test and the levels on models that already work in practice (BSCT stairway, Gottman repair attempts, politeness cues, counterspeech types). Where section 11 differs from sections 3 to 5, section 11 wins.**
 
@@ -192,3 +194,23 @@ Numbers from these are behaviour on small sets, not accuracy; no 99% claim.
 13. Should "solution before listening" be shown at all, or kept internal until tested?
 14. Warning and shaming replies count as **not** calming (can escalate): agree?
 15. OK to build the 40-exchange made-up labelled set first (the owner can review expected answers before any code)?
+
+## 12. Draft 0.3: DEM owns G, empathy and R (owner decision, 2026-11-18)
+
+| Mark | Before | Now |
+|---|---|---|
+| G calming (a repair message) | FEM mark; DEM read it | **DEM mark** = rung 3. FEM, TEM and the Results overview show it only when the DEM option is on (faded) |
+| Empathy triangle | Tracks mark drawn on FEM charts | **DEM mark** = rung 2 |
+| R resolved | FEM mark; DEM D4 explained it | **DEM mark** = level D4 (drawn as R, green) |
+| T I E B, Q, toxic triangles, HR | unchanged | stay with FEM, TEM and HR |
+| Disagreement arrows | FEM chart | stay on FEM as a sign of conflict (open question 16) |
+
+Effects in the repo mockup (`docs/mockups/ptb_app_mockup.html`, same changes in `dem_stage_chart.html` and `docs/RADAR_MARKS_REFERENCE.html`):
+- Stage chart (FEM) and (TEM), Traction (FEM) and the Results overview draw only harmful-behaviour marks by default; the data for G, R and empathy stays in the model and is drawn by the "Show de-escalation (DEM) marks, faded" option.
+- The numbered chips are kept only for rungs 1, 4 and 5; rung 2 is the empathy triangle, rung 3 is G, level D4 is R.
+
+New open questions:
+16. Do the disagreement arrows stay on FEM, or does DEM draw the calm form of them?
+17. FEM's stage still drops one step after a repair and 3 calm messages (`COOL_DOWN` in `felixa_fem/loud.py`). The repair mark (G) now belongs to DEM. Does the cool-down rule stay in FEM, or does DEM take it over?
+18. Traction (FEM) loses its G and R counts ("calming started at", "resolved at"). A Traction (DEM) is the place for them: build it?
+

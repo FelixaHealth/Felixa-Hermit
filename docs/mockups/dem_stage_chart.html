@@ -70,20 +70,20 @@ const EX=[
  sum:'Peak S4 at message 5 (FEM). First accepted repair at 7 (apology), fell to S3 at 8 (1 message). Second repair rejected at 10, relapse to S4. A third person at 11 (empathy): fell to S3, then to S2 at 12 with no visible behaviour (FEM cool-down). Fell two stages, but it ends at S2 and the hold window is not complete: D2 Easing.',
  level:2,
  it:[['beh','Rung 1 Listening',6,(x,y)=>S.rung('1',x,y),'a'],['out','Unanswered: no answer in range',7,S.none,'b'],
-  ['beh','Rung 3 Repair (apology)',7,(x,y)=>S.rung('3',x,y),'a'],['out','Accepted: the person it was aimed at answered with no sign',8,S.ok,'b'],['fall','Fall: S4 to S3 at message 8, 1 message after the repair',8,(x,y)=>S.fall(x,y),'a'],
+  ['beh','Rung 3 Repair (apology)',7,(x,y)=>S.chip('G',x,y),'a'],['out','Accepted: the person it was aimed at answered with no sign',8,S.ok,'b'],['fall','Fall: S4 to S3 at message 8, 1 message after the repair',8,(x,y)=>S.fall(x,y),'a'],
   ['beh','Rung 4 Influence (a pause is proposed)',9,(x,y)=>S.rung('4',x,y),'b'],['out','Rejected: the answer hits back at the repairer',10,S.no,'b'],['fall','Relapse: rose again to S4 within the hold window',10,S.rel,'a'],
-  ['beh','Rung 2 Empathy',11,(x,y)=>S.rung('2',x,y),'b'],['out','Third person calms (not part of the conflict)',11,S.third,'a'],['fall','Fall: S4 to S3 at message 11 after empathy from a third person',11,(x,y)=>S.fall(x,y),'a'],
+  ['beh','Rung 2 Empathy',11,S.emp,'b'],['out','Third person calms (not part of the conflict)',11,S.third,'a'],['fall','Fall: S4 to S3 at message 11 after empathy from a third person',11,(x,y)=>S.fall(x,y),'a'],
   ['fall','Fell without a visible behaviour: S3 to S2 at 12, only the FEM cool-down',12,(x,y)=>S.fall(x,y,true),'a']]},
 {title:'Exchange 2: calmed and held, resolved',start:50,who:'ABABCACABABA',
  fem:[0,1,2,3,3,3,2,1,0,0,0,0], tem:[0,0,2,3,3,3,2,2,0,0,0,0],
  sum:'Peak S3 at message 53 (FEM). Listening at 54, accepted. Apology at 55, accepted, fell to S2 at 56. A step proposed at 57, accepted, fell to S1 at 57. The other side agrees at 58 (rung 5), S0 at 58. Held for the next 10 messages of the chat (not shown): D4 Resolved.',
  level:4,
  it:[['beh','Rung 1 Listening',5,(x,y)=>S.rung('1',x,y),'a'],['out','Accepted',6,S.ok,'b'],
-  ['beh','Rung 3 Repair (owning it)',6,(x,y)=>S.rung('3',x,y),'a'],['fall','Fall: S3 to S2',7,(x,y)=>S.fall(x,y),'a'],['out','Accepted',7,S.ok,'b'],
+  ['beh','Rung 3 Repair (owning it)',6,(x,y)=>S.chip('G',x,y),'a'],['fall','Fall: S3 to S2',7,(x,y)=>S.fall(x,y),'a'],['out','Accepted',7,S.ok,'b'],
   ['beh','Rung 4 Influence (a next step is proposed)',8,(x,y)=>S.rung('4',x,y),'a'],['fall','Fall: S2 to S1',8,(x,y)=>S.fall(x,y),'b'],['out','Accepted',8,S.ok,'b'],
   ['beh','Rung 5 Behaviour change (the other side agrees)',9,(x,y)=>S.rung('5',x,y),'a'],['fall','Fall: S1 to S0',9,(x,y)=>S.fall(x,y),'b'],
-  ['fall','Resolved (D4): calmed, accepted, held',10,(x,y)=>S.d4(x,y),'a'],
-  ['beh','Rung 2 Empathy',3,(x,y)=>S.rung('2',x,y),'b']]},
+  ['fall','Resolved (D4): calmed, accepted, held',10,(x,y)=>S.chip('R',x,y),'a'],
+  ['beh','Rung 2 Empathy',3,S.emp,'b']]},
 {title:'Exchange 3: silence is not calm, solution before listening',start:130,who:'ABABAABBBBBB',
  fem:[0,1,2,2,2,3,3,3,3,3,3,3], tem:[0,0,2,2,2,2,2,2,2,2,2,2],
  sum:'Peak S3 at message 135. A step is proposed at 134 before any listening (flag), then rejected at 135 and the stage rises. The other side stops answering from 137: no D mark, silence is not counted as calm. Ended, not calmed: D1 Attempt.',
@@ -95,9 +95,9 @@ const EX=[
 const tox=(x,y)=>`${tr(x,y,'#EF9F27','#B9720F')}<circle cx="${x}" cy="${y+3}" r="6" fill="#3a2406"/><rect x="${x-3.5}" y="${y+7}" width="7" height="5" rx="1.5" fill="#3a2406"/><circle cx="${x-2.4}" cy="${y+2.4}" r="1.5" fill="#EF9F27"/><circle cx="${x+2.4}" cy="${y+2.4}" r="1.5" fill="#EF9F27"/>`;
 const ch=k=>(x,y)=>S.chip(k,x,y);
 const EXTRA=[
- [['fem','T',2,ch('T'),'a'],['fem','I',3,ch('I'),'a'],['fem','E',4,ch('E'),'a'],['fem','B',5,ch('B'),'a'],['fem','G',7,ch('G'),'a'],['fem','G',11,ch('G'),'a'],['fem','Disagreement',4,S.dis,'b'],['fem','Empathy',11,S.emp,'b'],
+ [['fem','T',2,ch('T'),'a'],['fem','I',3,ch('I'),'a'],['fem','E',4,ch('E'),'a'],['fem','B',5,ch('B'),'a'],['fem','Disagreement',4,S.dis,'b'],
   ['tem','Toxic match',4,tox,'b'],['tem','Toxic match',5,tox,'b'],['tem','Toxic match',10,tox,'b'],['tem','HR',9,ch('HR'),'a']],
- [['fem','T',2,ch('T'),'a'],['fem','I',3,ch('I'),'a'],['fem','E',4,ch('E'),'a'],['fem','G',6,ch('G'),'a'],['fem','Empathy',3,S.emp,'b'],['fem','R',10,ch('R'),'a'],['tem','Toxic match',4,tox,'b']],
+ [['fem','T',2,ch('T'),'a'],['fem','I',3,ch('I'),'a'],['fem','E',4,ch('E'),'a'],['tem','Toxic match',4,tox,'b']],
  [['fem','T',2,ch('T'),'a'],['fem','I',3,ch('I'),'a'],['fem','E',6,ch('E'),'a'],['fem','Q',9,ch('Q'),'a'],['tem','Toxic match',6,tox,'b']]
 ];
 let VIEW='dem', LAY={fem:false,tem:false,dem:true};
@@ -132,15 +132,15 @@ const sv=(inner,w=40,h=32,vb)=>`<svg width="${w}" height="${h}" viewBox="${vb||'
 const item=(g,t)=>`<div>${g}<span>${t}</span></div>`;
 const LEGDEM=
  '<h3>Behaviours (the stairway, in order)</h3>'+
- ['1','2','3','4','5'].map(k=>item(sv(S.rung(k,0,0)),L5[k])).join('')+
+ item(sv(S.rung('1',0,0)),L5['1'])+item(sv(S.emp(0,0),40,32,'-20 -20 40 36'),L5['2']+' (the empathy triangle)')+item(sv(S.chip('G',0,0)),L5['3']+' (G, calming)')+['4','5'].map(k=>item(sv(S.rung(k,0,0)),L5[k])).join('')+
 item(sv(S.third(0,0)),'Third person calms: a writer not in the conflict; counted for empathy, a question or humour, never for a warning or shaming')+
  '<h3>Was it accepted (Gottman repair test)</h3>'+
  item(sv(S.ok(0,0)),'Accepted: the person it was aimed at answered within 3 messages with no sign')+item(sv(S.no(0,0)),'Rejected: the answer hits back or dismisses')+item(sv(S.ring(0,0)),'Unanswered: no answer in range; with times, a long gap')+
  '<h3>Fall, relapse, resolved, flag</h3>'+
- item(sv(S.fall(0,0)),'Fall: the stage went down after an accepted behaviour (green shading on the chart)')+item(sv(S.fall(0,0,true)),'Fell without a visible behaviour: only the FEM cool-down')+item(sv(S.rel(0,0)),'Relapse: rose again within the hold window of 10 messages')+item(sv(S.d4(0,0),48),'Resolved (D4): calmed, other side accepted or agreed, and held')+item(sv(S.flag(0,0)),'Solution before listening: rung 4 with no rung 1 to 3 first (reported, never a judgement of a person)')+
+ item(sv(S.fall(0,0)),'Fall: the stage went down after an accepted behaviour (green shading on the chart)')+item(sv(S.fall(0,0,true)),'Fell without a visible behaviour: only the FEM cool-down')+item(sv(S.rel(0,0)),'Relapse: rose again within the hold window of 10 messages')+item(sv(S.chip('R',0,0)),'Resolved (R, level D4): calmed, other side accepted or agreed, and held')+item(sv(S.flag(0,0)),'Solution before listening: rung 4 with no rung 1 to 3 first (reported, never a judgement of a person)')+
  '<h3>Levels (chips above each chart)</h3>'+item('<b style="width:40px">D0</b>','None: at or below S1, or no calming behaviour')+item('<b style="width:40px">D1</b>','Attempt: behaviour present, none accepted, no fall')+item('<b style="width:40px">D2</b>','Easing: an accepted repair and the stage fell one')+item('<b style="width:40px">D3</b>','Calmed: fell two or more, or to S0 or S1, and held')+item('<b style="width:40px">D4</b>','Resolved: D3 and the other side changed what it does');
 
-const LEGFEM=item(sv(S.chip('T',0,0)),MK.T[3])+item(sv(S.chip('I',0,0)),MK.I[3])+item(sv(S.chip('E',0,0)),MK.E[3])+item(sv(S.chip('B',0,0)),MK.B[3])+item(sv(S.chip('G',0,0)),MK.G[3])+item(sv(S.chip('R',0,0)),MK.R[3])+item(sv(S.chip('Q',0,0)),MK.Q[3])+item(sv(S.emp(0,0),40,32,'-20 -20 40 36'),'Empathy: an empathic message')+item(sv(S.dis(0,0),40,32),'Disagreement: opposing views');
+const LEGFEM=item(sv(S.chip('T',0,0)),MK.T[3])+item(sv(S.chip('I',0,0)),MK.I[3])+item(sv(S.chip('E',0,0)),MK.E[3])+item(sv(S.chip('B',0,0)),MK.B[3])+item(sv(S.chip('Q',0,0)),MK.Q[3])+item(sv(S.dis(0,0),40,32),'Disagreement: opposing views');
 const LEGTEM=item(sv(tox(0,0),40,32,'-20 -20 40 36'),'Toxic: a message with a toxic match')+item(sv(S.chip('HR',0,0),58),MK.HR[3]);
 document.getElementById('leg').innerHTML=`<div data-l="dem" style="display:contents"><h3>DEM marks</h3>${LEGDEM}</div><div data-l="fem" style="display:contents"><h3>FEM marks</h3>${LEGFEM}</div><div data-l="tem" style="display:contents"><h3>TEM marks</h3>${LEGTEM}</div>`;
 apply();
