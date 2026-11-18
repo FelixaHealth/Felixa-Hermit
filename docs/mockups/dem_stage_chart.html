@@ -29,19 +29,20 @@ svg{width:100%;height:auto;display:block}
 <body>
 <h1>Stage chart (DEM)</h1>
 <span class="badge">Mockup, not the app</span><span class="badge">Made-up exchanges, people shown as Person A, B, C</span><span class="badge">Describes messages, never people</span><span class="badge">Nothing validated, every rule is a guess</span>
-<p class="note">Same chart as Stage chart (FEM): the grey line is FEM's stage after each message, the dashed amber line is TEM's wording stage. DEM changes neither line; it adds what lowered the stage, whether the other side accepted it, how far it fell and whether it held. Three made-up exchanges together show every DEM mark. Click a mark group below to show only that group.</p>
+<p class="note">Same chart as Stage chart (FEM): the grey line is FEM's stage after each message, the dashed amber line is TEM's wording stage. DEM changes neither line; it adds what lowered the stage, whether the other side accepted it, how far it fell and whether it held. Three made-up exchanges together show every DEM mark. FEM's own marks are left off on purpose. Click a mark group below to show only that group.</p>
 <div class="btns" id="flt"></div>
 <div id="panels"></div>
 
-<section class="card"><h2>Every mark</h2><p class="note">Unchanged marks come from FEM, TEM and the Tracks and look exactly as they do today. New marks are DEM's.</p><div class="leg" id="leg"></div></section>
+<section class="card"><h2>Every mark</h2><p class="note">Only DEM's own marks. FEM and TEM marks (T, I, E, B, G, R, Q, HR, empathy, disagreement) are not drawn here; they stay on their own charts.</p><div class="leg" id="leg"></div></section>
 
 <script>
 const MK={T:['#FBEBD8','#D9A55B','#6B3F0A','S1 Tension: first sign of tension'],I:['#F9C77A','#D49A33','#5A3A06','S2 Incident: first hostile message'],E:['#EE9A7E','#C46C4F','#5A1F10','S3 Escalation: the hostility feeds itself'],B:['#E04B4A','#B02A2A','#ffffff','S4 Breakdown: the exchange has broken down'],G:['#DDF1E8','#5DAA8A','#0B4F3A','Calming: a repair message (rung 3: apology, owning it, thanks)'],R:['#9BC45A','#6A9A2B','#1F3A06','Resolved: calmed, accepted and held'],Q:['#ECEBFB','#8C86D8','#3C3489','Frozen out: third unanswered message'],HR:['#000','#555','#fff','High Risk: held for a person, never calmed']};
-const L5={'1':'Rung 1 Listening: restates or asks to understand','4':'Rung 4 Influence: proposes a pause or a next step','5':'Rung 5 Behaviour change: the other side stops or agrees'};
+const L5={'1':'Rung 1 Listening: restates or asks to understand','2':'Rung 2 Empathy: names or acknowledges the other\'s feeling','3':'Rung 3 Repair: apology, owning it, thanks','4':'Rung 4 Influence: proposes a pause or a next step','5':'Rung 5 Behaviour change: the other side stops or agrees'};
 const SL=['S0','S1','S2','S3','S4'];
 const X=n=>110+(n-1)*72, Y=s=>300-s*52, OFFA=-40, OFFB=34;
 const tr=(x,y,fill,stroke)=>`<polygon points="${x},${y-19} ${x+20},${y+14} ${x-20},${y+14}" fill="${fill}" stroke="${stroke}"/>`;
 const S={
+ d4:(x,y)=>`<rect x="${x-21}" y="${y-15}" width="42" height="30" rx="6" fill="#9BC45A" stroke="#6A9A2B"/><text x="${x}" y="${y+8}" font-size="20" font-weight="600" text-anchor="middle" fill="#1F3A06">D4</text>`,
  chip:(k,x,y)=>{const c=MK[k],w=k==='HR'?54:36;return `<rect x="${x-w/2}" y="${y-15}" width="${w}" height="30" rx="6" fill="${c[0]}" stroke="${c[1]}"/><text x="${x}" y="${y+8}" font-size="21" font-weight="500" text-anchor="middle" fill="${c[2]}">${k}</text>`},
  rung:(k,x,y)=>`<rect x="${x-17}" y="${y-15}" width="34" height="30" rx="15" fill="#E3F3EC" stroke="#2E8A66" stroke-width="1.6"/><text x="${x}" y="${y+7}" font-size="19" font-weight="600" text-anchor="middle" fill="#0B4F3A">${k}</text>`,
  emp:(x,y)=>`${tr(x,y,'#9BC45A','#6A9A2B')}<text x="${x}" y="${y+11}" font-size="13" font-weight="500" text-anchor="middle" fill="#1F3A06">E</text>`,
@@ -56,39 +57,34 @@ const S={
  ring:(x,y)=>`<circle cx="${x}" cy="${y}" r="10" fill="#fff" stroke="#5f5e5a" stroke-opacity=".7" stroke-width="2.4"/>`
 };
 /* groups for the filter: which group each mark belongs to */
-const GROUPS={stage:'Stage marks (FEM)',beh:'Behaviours (rungs 1 to 5)',out:'Was it accepted',fall:'Fall, relapse, hold',other:'Context (HR, Q, disagreement)'};
+const GROUPS={beh:'Behaviours (rungs 1 to 5)',out:'Was it accepted',fall:'Fall, relapse, resolved, flag'};
 /* Each item: [group, name, n, svgFactory(x,y), where 'a' above the line or 'b' below, tip] */
 const EX=[
 {title:'Exchange 1: repair accepted, a repair rejected, relapse, then calmed',start:8,who:'ABABAACABBAC',
  fem:[0,1,2,3,4,4,4,3,3,4,3,2], tem:[0,0,2,3,3,3,3,2,2,3,2,2],
  sum:'Peak S4 at message 5 (FEM). First accepted repair at 7 (apology), fell to S3 at 8 (1 message). Second repair rejected at 10, relapse to S4. A third person at 11 (empathy): fell to S3, then to S2 at 12 with no visible behaviour (FEM cool-down). Fell two stages, but it ends at S2 and the hold window is not complete: D2 Easing.',
  level:2,
- it:[['stage','T',2,(x,y)=>S.chip('T',x,y),'a'],['stage','I',3,(x,y)=>S.chip('I',x,y),'a'],['stage','E',4,(x,y)=>S.chip('E',x,y),'a'],['stage','B',5,(x,y)=>S.chip('B',x,y),'a'],
-  ['other','Disagreement without harm',4,S.dis,'b'],
-  ['beh','Rung 1 Listening',6,(x,y)=>S.rung('1',x,y),'a'],['out','Unanswered: no answer in range',7,S.none,'b'],
-  ['beh','Rung 3 Repair (apology)',7,(x,y)=>S.chip('G',x,y),'a'],['out','Accepted: the person it was aimed at answered with no sign',8,S.ok,'b'],['fall','Fall: S4 to S3 at message 8, 1 message after the repair',8,(x,y)=>S.fall(x,y),'a'],
-  ['other','High Risk held at message 9. DEM never calms it',9,(x,y)=>S.chip('HR',x,y),'a'],
+ it:[['beh','Rung 1 Listening',6,(x,y)=>S.rung('1',x,y),'a'],['out','Unanswered: no answer in range',7,S.none,'b'],
+  ['beh','Rung 3 Repair (apology)',7,(x,y)=>S.rung('3',x,y),'a'],['out','Accepted: the person it was aimed at answered with no sign',8,S.ok,'b'],['fall','Fall: S4 to S3 at message 8, 1 message after the repair',8,(x,y)=>S.fall(x,y),'a'],
   ['beh','Rung 4 Influence (a pause is proposed)',9,(x,y)=>S.rung('4',x,y),'b'],['out','Rejected: the answer hits back at the repairer',10,S.no,'b'],['fall','Relapse: rose again to S4 within the hold window',10,S.rel,'a'],
-  ['beh','Rung 2 Empathy',11,S.emp,'b'],['out','Third person calms (not part of the conflict)',11,S.third,'a'],['fall','Fall: S4 to S3 at message 11 after empathy from a third person',11,(x,y)=>S.fall(x,y),'a'],
+  ['beh','Rung 2 Empathy',11,(x,y)=>S.rung('2',x,y),'b'],['out','Third person calms (not part of the conflict)',11,S.third,'a'],['fall','Fall: S4 to S3 at message 11 after empathy from a third person',11,(x,y)=>S.fall(x,y),'a'],
   ['fall','Fell without a visible behaviour: S3 to S2 at 12, only the FEM cool-down',12,(x,y)=>S.fall(x,y,true),'a']]},
 {title:'Exchange 2: calmed and held, resolved',start:50,who:'ABABCACABABA',
  fem:[0,1,2,3,3,3,2,1,0,0,0,0], tem:[0,0,2,3,3,3,2,2,0,0,0,0],
  sum:'Peak S3 at message 53 (FEM). Listening at 54, accepted. Apology at 55, accepted, fell to S2 at 56. A step proposed at 57, accepted, fell to S1 at 57. The other side agrees at 58 (rung 5), S0 at 58. Held for the next 10 messages of the chat (not shown): D4 Resolved.',
  level:4,
- it:[['stage','T',2,(x,y)=>S.chip('T',x,y),'a'],['stage','I',3,(x,y)=>S.chip('I',x,y),'a'],['stage','E',4,(x,y)=>S.chip('E',x,y),'a'],
-  ['beh','Rung 1 Listening',5,(x,y)=>S.rung('1',x,y),'a'],['out','Accepted',6,S.ok,'b'],
-  ['beh','Rung 3 Repair (owning it)',6,(x,y)=>S.chip('G',x,y),'a'],['fall','Fall: S3 to S2',7,(x,y)=>S.fall(x,y),'a'],['out','Accepted',7,S.ok,'b'],
+ it:[['beh','Rung 1 Listening',5,(x,y)=>S.rung('1',x,y),'a'],['out','Accepted',6,S.ok,'b'],
+  ['beh','Rung 3 Repair (owning it)',6,(x,y)=>S.rung('3',x,y),'a'],['fall','Fall: S3 to S2',7,(x,y)=>S.fall(x,y),'a'],['out','Accepted',7,S.ok,'b'],
   ['beh','Rung 4 Influence (a next step is proposed)',8,(x,y)=>S.rung('4',x,y),'a'],['fall','Fall: S2 to S1',8,(x,y)=>S.fall(x,y),'b'],['out','Accepted',8,S.ok,'b'],
   ['beh','Rung 5 Behaviour change (the other side agrees)',9,(x,y)=>S.rung('5',x,y),'a'],['fall','Fall: S1 to S0',9,(x,y)=>S.fall(x,y),'b'],
-  ['fall','Resolved (D4): calmed, accepted, held',10,(x,y)=>S.chip('R',x,y),'a'],
-  ['beh','Rung 2 Empathy',3,S.emp,'b']]},
+  ['fall','Resolved (D4): calmed, accepted, held',10,(x,y)=>S.d4(x,y),'a'],
+  ['beh','Rung 2 Empathy',3,(x,y)=>S.rung('2',x,y),'b']]},
 {title:'Exchange 3: silence is not calm, solution before listening',start:130,who:'ABABAABBBBBB',
  fem:[0,1,2,2,2,3,3,3,3,3,3,3], tem:[0,0,2,2,2,2,2,2,2,2,2,2],
  sum:'Peak S3 at message 135. A step is proposed at 134 before any listening (flag), then rejected at 135 and the stage rises. The other side stops answering from 137: no D mark, silence is not counted as calm. Ended, not calmed: D1 Attempt.',
  level:1,
- it:[['stage','T',2,(x,y)=>S.chip('T',x,y),'a'],['stage','I',3,(x,y)=>S.chip('I',x,y),'a'],['stage','E',6,(x,y)=>S.chip('E',x,y),'a'],
-  ['beh','Rung 4 Influence',5,(x,y)=>S.rung('4',x,y),'a'],['fall','Solution before listening: no rung 1 to 3 before rung 4',5,S.flag,'b'],['out','Rejected',6,S.no,'b'],
-  ['other','Frozen out: third unanswered message',9,(x,y)=>S.chip('Q',x,y),'a'],['out','Unanswered',7,S.ring,'b'],['out','Unanswered',8,S.ring,'b'],['out','Unanswered',9,S.ring,'b'],['out','Unanswered',10,S.ring,'b'],['out','Unanswered',11,S.ring,'b'],['out','Unanswered',12,S.ring,'b']]}
+ it:[['beh','Rung 4 Influence',5,(x,y)=>S.rung('4',x,y),'a'],['fall','Solution before listening: no rung 1 to 3 before rung 4',5,S.flag,'b'],['out','Rejected',6,S.no,'b'],
+  ['out','Unanswered',7,S.ring,'b'],['out','Unanswered',8,S.ring,'b'],['out','Unanswered',9,S.ring,'b'],['out','Unanswered',10,S.ring,'b'],['out','Unanswered',11,S.ring,'b'],['out','Unanswered',12,S.ring,'b']]}
 ];
 let ACTIVE=null;
 function chart(e,i){
@@ -112,16 +108,13 @@ F.querySelectorAll('button').forEach(b=>b.onclick=()=>{F.querySelectorAll('butto
 const sv=(inner,w=40,h=32,vb)=>`<svg width="${w}" height="${h}" viewBox="${vb||'-20 -16 40 32'}" aria-hidden="true" style="flex:none;width:${w}px">${inner}</svg>`;
 const item=(g,t)=>`<div>${g}<span>${t}</span></div>`;
 document.getElementById('leg').innerHTML=
- '<h3>Unchanged marks (FEM, TEM, Tracks)</h3>'+
- ['T','I','E','B','G','R','Q','HR'].map(k=>item(sv(S.chip(k,0,0),k==='HR'?58:40),MK[k][3])).join('')+
- item(sv(S.emp(0,0),40,32,'-20 -20 40 36'),'Empathy: rung 2, an empathic message')+item(sv(S.dis(0,0),40,32),'Disagreement: opposing views; with no sign it is a calm behaviour')+
- '<h3>New: behaviours (the stairway, in order)</h3>'+
- ['1','4','5'].map(k=>item(sv(S.rung(k,0,0)),L5[k])).join('')+
- item(sv(S.chip('G',0,0)),'Rung 3 Repair, already G: apology, owning it, thanks')+item(sv(S.third(0,0)),'Third person calms: a writer not in the conflict; counted for empathy, a question or humour, never for a warning or shaming')+
- '<h3>New: was it accepted (Gottman repair test)</h3>'+
+ '<h3>Behaviours (the stairway, in order)</h3>'+
+ ['1','2','3','4','5'].map(k=>item(sv(S.rung(k,0,0)),L5[k])).join('')+
+item(sv(S.third(0,0)),'Third person calms: a writer not in the conflict; counted for empathy, a question or humour, never for a warning or shaming')+
+ '<h3>Was it accepted (Gottman repair test)</h3>'+
  item(sv(S.ok(0,0)),'Accepted: the person it was aimed at answered within 3 messages with no sign')+item(sv(S.no(0,0)),'Rejected: the answer hits back or dismisses')+item(sv(S.ring(0,0)),'Unanswered: no answer in range; with times, a long gap')+
- '<h3>New: fall, relapse, hold, flags</h3>'+
- item(sv(S.fall(0,0)),'Fall: the stage went down after an accepted behaviour (green shading on the chart)')+item(sv(S.fall(0,0,true)),'Fell without a visible behaviour: only the FEM cool-down')+item(sv(S.rel(0,0)),'Relapse: rose again within the hold window of 10 messages')+item(sv(S.chip('R',0,0)),'Resolved (D4): calmed, other side accepted or agreed, and held')+item(sv(S.flag(0,0)),'Solution before listening: rung 4 with no rung 1 to 3 first (reported, never a judgement of a person)')+
+ '<h3>Fall, relapse, resolved, flag</h3>'+
+ item(sv(S.fall(0,0)),'Fall: the stage went down after an accepted behaviour (green shading on the chart)')+item(sv(S.fall(0,0,true)),'Fell without a visible behaviour: only the FEM cool-down')+item(sv(S.rel(0,0)),'Relapse: rose again within the hold window of 10 messages')+item(sv(S.d4(0,0),48),'Resolved (D4): calmed, other side accepted or agreed, and held')+item(sv(S.flag(0,0)),'Solution before listening: rung 4 with no rung 1 to 3 first (reported, never a judgement of a person)')+
  '<h3>Levels (chips above each chart)</h3>'+item('<b style="width:40px">D0</b>','None: at or below S1, or no calming behaviour')+item('<b style="width:40px">D1</b>','Attempt: behaviour present, none accepted, no fall')+item('<b style="width:40px">D2</b>','Easing: an accepted repair and the stage fell one')+item('<b style="width:40px">D3</b>','Calmed: fell two or more, or to S0 or S1, and held')+item('<b style="width:40px">D4</b>','Resolved: D3 and the other side changed what it does');
 </script>
 </body>
