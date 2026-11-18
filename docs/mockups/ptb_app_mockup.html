@@ -1538,16 +1538,16 @@ svg text{font-family:inherit;fill:var(--ink)}
   <div class="top"><h1>Group radar</h1><span class="badge">Level: Normal</span><span class="badge">Frame: Gaming</span></div>
   <div class="chart" style="padding:12px">
     <div class="sflt" id="rdjump" style="margin-bottom:8px"><span class="k">Jump to</span></div>
-    <div style="display:grid;grid-template-columns:minmax(300px,1.25fr) minmax(260px,1fr);gap:16px;align-items:start" id="rdgrid">
-      <div><svg id="rdsvg" viewBox="0 0 700 700" width="100%" role="img" aria-label="Animated radar of the behaviour of each person in the group, with marks"></svg></div>
+    <div style="display:grid;grid-template-columns:minmax(300px,1.6fr) minmax(260px,1fr);gap:16px;align-items:start" id="rdgrid">
+      <div><svg id="rdsvg" viewBox="-215 -30 1130 760" width="100%" role="img" aria-label="Animated radar of the behaviour of each person in the group, with marks"></svg></div>
       <div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><button class="chip" id="rdplay" type="button">Pause</button><label style="font-size:13px">Speed <select id="rdspd"><option value="2.5">Slow</option><option value="5" selected>Normal</option><option value="10">Fast</option></select></label><span id="rdnow" class="hm-sub"></span></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><button class="chip" id="rdplay" type="button">Pause</button><button class="chip" id="rdsnd" type="button" aria-pressed="false" title="Beep when a behavioural pattern is detected">Sound off</button><label style="font-size:13px">Speed <select id="rdspd"><option value="2.5">Slow</option><option value="5" selected>Normal</option><option value="10">Fast</option></select></label><span id="rdnow" class="hm-sub"></span></div>
         <input id="rdscr" type="range" min="1" max="180" step="1" value="1" style="width:100%" aria-label="Message in the chat">
-        <div id="rdgrp" style="margin-top:10px;font-size:13px"></div><svg id="rdspark" viewBox="0 0 600 84" width="100%" role="img" aria-label="Group stage over the whole chat, with the current message" style="cursor:pointer;margin-top:4px"></svg><div id="rdppl" style="margin-top:8px"></div>
+        <div id="rdgrp" style="margin-top:10px;font-size:13px"></div><div id="rdlog" style="margin-top:6px;font-size:13px"></div><svg id="rdspark" viewBox="0 0 600 84" width="100%" role="img" aria-label="Group stage over the whole chat, with the current message" style="cursor:pointer;margin-top:4px"></svg><div id="rdppl" style="margin-top:8px"></div>
         <div id="rdleg" style="margin-top:10px"></div>
       </div>
     </div>
-    <p class="hm-sub" style="margin-top:8px">The distance from the centre is the FEM stage at the person's latest message: the centre is S0, the outer ring is S4. The tail behind a person shows where they have just been. A line between two people shows who is replying to whom in the last 8 messages: it gets thicker and takes the stage colour as the exchange between them heats up, the arrow points at the person it is aimed at, and a grey dotted line means no recent exchange. The arrows beside each name show whether the person is rising, falling or steady. The sweep is only for show. A mark pops up next to the person who wrote that message and stays for a few messages. Pick a person to open their exchange in the Stage chart.</p>
+    <p class="hm-sub" style="margin-top:8px">The 12 spokes are the 12 pre-toxic behaviours. People swing round to the spoke of the pre-toxic pattern their exchange shows, and the distance from the centre is their FEM stage at their latest message (centre S0, outer ring S4). When a pattern is detected, its spoke flashes, a banner appears and the radar beeps (turn on Sound). The count next to a spoke is how many patterns it has caught so far. The tail behind a person shows where they have just been. A line between two people shows who is replying to whom in the last 8 messages: thicker and in the stage colour as it heats up, the arrow points at the person it is aimed at. The sweep is only for show. Marks pop up next to the person who wrote that message. Pick a person to open their exchange in the Stage chart.</p>
   </div>
 </section>
 
@@ -2598,26 +2598,35 @@ function drawDemTrac(){
 }
 window.drawDemTrac=drawDemTrac;
 
-/* Group radar: the shared model (SPEC, SCRIPT, GS), one blip per person, marks pop up as the chat plays */
-var RD={n:1,t:0,play:true,raf:0,last:0,rad:{},pop:{},lastInt:-1};
-const RDP=['A','B','C'], RDANG={A:-90,B:30,C:150};
+/* Group radar: 12 behaviour spokes, people icons, marks, replies, and a beep when a pattern is detected */
+var RD={n:1,t:0,play:true,raf:0,last:0,rad:{},ang:{},hist:null,lastInt:-1,sound:false,ctx:null,flash:null};
+const RDP=['A','B','C'], RDCOL={A:'#5ce1ff',B:'#ff9ccf',C:'#ffd166'}, RDOFF={A:-10,B:10,C:0};
+const RDBEH=[['Trust Erosion','Trust Erosion'],['Covert Manipulation','Covert Manipulation'],['Social Influence and Persuasion','Social Influence'],['Division and Polarization','Division'],['Exclusion and Isolation','Exclusion, Isolation'],['Reputation and Credibility','Reputation'],['Boundaries and Autonomy','Boundaries, Autonomy'],['Dependency and Attachment','Dependency'],['Authority and Power','Authority, Power'],['Emotional Provocation','Emotional Provocation'],['Conflict Seeding','Conflict Seeding'],['Concealment and Accountability Avoidance','Concealment']];
+const RDPB=[11,1,7,6,0,9,2];   /* the behaviour spoke of each demo exchange's pattern (a demo choice, one each) */
+const rdAng=k=>-90+30*k;
+const RDDET=SPEC.map((x,i)=>{ const t=x.marks.find(m=>m[0]==='T')||x.marks.find(m=>m[0]==='I'); return {ex:i,n:x.start+t[1]-1,beh:RDPB[i]}; });
 const RDEV=(()=>{ const ev=[]; SPEC.forEach((x,i)=>{ const add=(g,kind,k,f)=>ev.push({n:g,who:whoOf(i,g),kind,k,f,ex:i,st:x.pts[g-x.start]});
   x.marks.forEach(([k,j])=>add(x.start+j-1,'mk',k)); (x.tox||[]).forEach(([j,f])=>add(x.start+j-1,'tox','T',f)); (x.emp||[]).forEach(j=>add(x.start+j-1,'emp','E')); (x.dis||[]).forEach(j=>add(x.start+j-1,'dis','D')); });
  return ev.sort((a,b)=>a.n-b.n); })();
 const rdEx=n=>SPEC.findIndex(x=>n>=x.start&&n<x.start+12);
+const rdBehAt=n=>{ const e=rdEx(n); if(e>=0) return RDPB[e]; let k=RDPB[0]; SPEC.forEach((x,i)=>{ if(x.start+12<=n) k=RDPB[i]; }); return k; };
 function rdStage(p,n){ const ei=rdEx(Math.floor(n)); if(ei<0) return 0; const x=SPEC[ei]; for(let g=Math.floor(n);g>=x.start;g--) if(whoOf(ei,g)===p) return x.pts[g-x.start]; return 0; }
 const rdPos=(a,st)=>{ const r=60+st/4*250, t=a*Math.PI/180; return [350+r*Math.cos(t),350+r*Math.sin(t)]; };
+const rdIcon=(x,y,fill,ring,sc,extra)=>`<g transform="translate(${x} ${y}) scale(${sc})" ${extra||''}><circle r="19" fill="#06222b" stroke="${ring}" stroke-width="3"/><circle cx="0" cy="-5" r="6.4" fill="${fill}"/><path d="M-11.5,13a11.5,9.5 0 0 1 23,0z" fill="${fill}"/></g>`;
+function rdBeep(){ if(!RD.sound||!RD.ctx) return; try{ const c=RD.ctx; [0,.22].forEach(d=>{ const o=c.createOscillator(), g=c.createGain(); o.type='sine'; o.frequency.value=880; g.gain.setValueAtTime(.0001,c.currentTime+d); g.gain.exponentialRampToValueAtTime(.2,c.currentTime+d+.02); g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d+.17); o.connect(g); g.connect(c.destination); o.start(c.currentTime+d); o.stop(c.currentTime+d+.19); }); }catch(e){} }
 function rdBuild(){
  let o='<defs><radialGradient id="rdbg"><stop offset="0" stop-color="#0c4a5a"/><stop offset="1" stop-color="#041a22"/></radialGradient></defs><circle cx="350" cy="350" r="338" fill="#0a3b47" stroke="#2bb7c9" stroke-width="6"/><circle cx="350" cy="350" r="322" fill="url(#rdbg)"/>';
- for(let k=-8;k<=8;k++){ o+=`<line x1="${350+k*40}" x2="${350+k*40}" y1="40" y2="660" stroke="#2bb7c9" stroke-opacity=".10"/><line y1="${350+k*40}" y2="${350+k*40}" x1="40" x2="660" stroke="#2bb7c9" stroke-opacity=".10"/>`; }
- for(let st=0;st<=4;st++){ const r=60+st/4*250; o+=`<circle cx="350" cy="350" r="${r}" fill="none" stroke="#3ddc84" stroke-opacity="${st?.55:.8}" stroke-width="${st===2?2.4:1.4}"/><text x="${350+r*.7071+4}" y="${350-r*.7071-4}" font-size="15" fill="#9ff0c0">S${st}</text>`; }
- o+='<line x1="350" x2="350" y1="28" y2="672" stroke="#3ddc84" stroke-opacity=".5"/><line y1="350" y2="350" x1="28" x2="672" stroke="#3ddc84" stroke-opacity=".5"/>';
+ for(let k=-8;k<=8;k++){ o+=`<line x1="${350+k*40}" x2="${350+k*40}" y1="40" y2="660" stroke="#2bb7c9" stroke-opacity=".08"/><line y1="${350+k*40}" y2="${350+k*40}" x1="40" x2="660" stroke="#2bb7c9" stroke-opacity=".08"/>`; }
+ o+='<g id="rdsec"></g>';
+ for(let st=0;st<=4;st++){ const r=60+st/4*250; o+=`<circle cx="350" cy="350" r="${r}" fill="none" stroke="#3ddc84" stroke-opacity="${st?.5:.8}" stroke-width="${st===2?2.4:1.4}"/><text x="${350+r*.9659+3}" y="${350-r*.2588-3}" font-size="14" fill="#9ff0c0">S${st}</text>`; }
+ for(let k=0;k<12;k++){ const t=(rdAng(k)+15)*Math.PI/180; o+=`<line x1="350" y1="350" x2="${350+322*Math.cos(t)}" y2="${350+322*Math.sin(t)}" stroke="#3ddc84" stroke-opacity=".38"/>`; }
  for(let a=0;a<360;a+=6){ const t=a*Math.PI/180, r1=a%30?326:318, r2=334; o+=`<line x1="${350+r1*Math.cos(t)}" y1="${350+r1*Math.sin(t)}" x2="${350+r2*Math.cos(t)}" y2="${350+r2*Math.sin(t)}" stroke="#4ff0ff" stroke-width="${a%30?1.5:3}"/>`; }
- RDP.forEach(p=>{ const [x,y]=rdPos(RDANG[p],4); o+=`<line x1="350" y1="350" x2="${x}" y2="${y}" stroke="#3ddc84" stroke-opacity=".25" stroke-dasharray="4 5"/>`; });
- o+='<g id="rdedges"></g><g id="rdsweep"></g><g id="rdtrail"></g><g id="rdblips"></g><g id="rdchips"></g>';
+ o+='<g id="rdedges"></g><g id="rdsweep"></g><g id="rdtrail"></g><g id="rdblips"></g><g id="rdchips"></g><g id="rdlabels"></g><g id="rdbanner"></g>';
  document.getElementById('rdsvg').innerHTML=o;
  { const W=600,H=84,L=6,R=594,bw=(R-L)/TOTAL, y=v=>74-v*16; let q=''; SPEC.forEach((x,i)=>{ q+=`<rect x="${L+(x.start-1)*bw}" y="4" width="${12*bw}" height="76" rx="3" fill="currentColor" fill-opacity="${i%2?.04:.09}"/>`; });
-  let d=''; for(let g=1;g<=TOTAL;g++) d+=(g===1?'M':'L')+(L+(g-.5)*bw)+','+y(GS[g]||0); q+=`<path d="${d}" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="2"/><line id="rdhead" x1="${L}" x2="${L}" y1="2" y2="82" stroke="#1D9E75" stroke-width="3"/><text x="${L}" y="12" font-size="10" style="fill:var(--ink2)">Group stage over the chat (S0 to S4)</text>`;
+  let d=''; for(let g=1;g<=TOTAL;g++) d+=(g===1?'M':'L')+(L+(g-.5)*bw)+','+y(GS[g]||0); q+=`<path d="${d}" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="2"/>`;
+  RDDET.forEach(d=>{ q+=`<path d="M${L+(d.n-.5)*bw},8 l-4,-7 h8z" fill="#E24B4A"><title>Pattern detected at message ${d.n}: ${patName(d.ex)}</title></path>`; });
+  q+=`<line id="rdhead" x1="${L}" x2="${L}" y1="2" y2="82" stroke="#1D9E75" stroke-width="3"/><text x="${L+2}" y="22" font-size="10" style="fill:var(--ink2)">Group stage over the chat (S0 to S4). Red marks: pattern detected</text>`;
   const sp=document.getElementById('rdspark'); sp.innerHTML=q; sp.onclick=e=>{ const r=sp.getBoundingClientRect(); RD.n=Math.max(1,Math.min(TOTAL,Math.round(((e.clientX-r.left)/r.width*600-L)/bw+.5))); rdFrame(true); }; }
  document.getElementById('rdjump').innerHTML='<span class="k">Jump to</span>'+SPEC.map((x,i)=>`<button data-i="${i}" title="Messages ${x.start} to ${x.start+11}">${patName(i)} <span style="opacity:.6">&middot; ${x.start}</span></button>`).join('');
  document.querySelectorAll('#rdjump button[data-i]').forEach(b=>b.onclick=()=>{ RD.n=SPEC[+b.dataset.i].start; rdFrame(true); });
@@ -2630,32 +2639,40 @@ function rdBuild(){
 }
 function rdGlyph(e){ if(e.kind==='tox') return toxSvg(0,0,e.st,e.f,'Toxic'); if(e.kind==='emp') return empSvg(0,0,e.st); if(e.kind==='dis') return disSvg(0,0,e.st); return markSvg(e.k,0,0,false,e.k==='HR'?9:e.st,MK[e.k][3]); }
 function rdFrame(jump){
- const n=RD.n, t=RD.t, sw=(t*110)%360, ni=Math.floor(n), ei0=rdEx(ni); let sweep='';
- for(let i=0;i<14;i++){ const a0=(sw-i*4)*Math.PI/180, a1=(sw-(i+1)*4)*Math.PI/180, R=322; sweep+=`<path d="M350,350 L${350+R*Math.cos(a0)},${350+R*Math.sin(a0)} A${R},${R} 0 0 0 ${350+R*Math.cos(a1)},${350+R*Math.sin(a1)} Z" fill="#3dffa0" fill-opacity="${.34*(1-i/14)}"/>`; }
+ const n=RD.n, t=RD.t, sw=(t*110)%360, ni=Math.floor(n), ei0=rdEx(ni), beh=rdBehAt(ni); let sweep='';
+ for(let i=0;i<14;i++){ const a0=(sw-i*4)*Math.PI/180, a1=(sw-(i+1)*4)*Math.PI/180, R=322; sweep+=`<path d="M350,350 L${350+R*Math.cos(a0)},${350+R*Math.sin(a0)} A${R},${R} 0 0 0 ${350+R*Math.cos(a1)},${350+R*Math.sin(a1)} Z" fill="#3dffa0" fill-opacity="${.30*(1-i/14)}"/>`; }
  sweep+=`<line x1="350" y1="350" x2="${350+322*Math.cos(sw*Math.PI/180)}" y2="${350+322*Math.sin(sw*Math.PI/180)}" stroke="#eafff4" stroke-width="3.5"/>`;
  document.getElementById('rdsweep').innerHTML=sweep;
- if(jump||!RD.hist) RD.hist={A:[],B:[],C:[]};
- const pos={}, stg={}; RDP.forEach(p=>{ const target=rdStage(p,n); const cur=RD.rad[p]==null||jump?target:RD.rad[p]+(target-RD.rad[p])*.12; RD.rad[p]=cur; stg[p]=cur; pos[p]=rdPos(RDANG[p],cur); const h=RD.hist[p]; h.push(pos[p]); if(h.length>46) h.shift(); });
- /* who is replying to whom in the last 8 messages of this exchange: a reply by w to the writer of the message before it */
+ if(jump||!RD.hist){ RD.hist={A:[],B:[],C:[]}; RD.flash=null; }
+ /* spokes: the active behaviour glows, a detected one flashes */
+ const fl=RD.flash&&(t-RD.flash.t0<4)?RD.flash:null; let sec='';
+ for(let k=0;k<12;k++){ const a0=(rdAng(k)-15)*Math.PI/180, a1=(rdAng(k)+15)*Math.PI/180, act=(ei0>=0&&k===beh), hot=fl&&fl.d.beh===k, R=322;
+  const op=hot?.28+.22*Math.abs(Math.sin(t*9)):act?.16:0; if(op) sec+=`<path d="M350,350 L${350+R*Math.cos(a0)},${350+R*Math.sin(a0)} A${R},${R} 0 0 1 ${350+R*Math.cos(a1)},${350+R*Math.sin(a1)} Z" fill="${hot?'#ff5a4d':'#3dffa0'}" fill-opacity="${op}"/>`; }
+ document.getElementById('rdsec').innerHTML=sec;
+ let lab=''; for(let k=0;k<12;k++){ const a=rdAng(k)*Math.PI/180, cx=350+352*Math.cos(a), cy=350+352*Math.sin(a), c=RDDET.filter(d=>d.beh===k&&d.n<=ni).length, anchor=Math.cos(a)>.3?'start':Math.cos(a)<-.3?'end':'middle', dy=Math.sin(a)>.6?16:Math.sin(a)<-.6?-6:5, act=(ei0>=0&&k===beh), hot=fl&&fl.d.beh===k;
+  lab+=`<text x="${cx+(anchor==='start'?6:anchor==='end'?-6:0)}" y="${cy+dy}" font-size="15" text-anchor="${anchor}" font-weight="${act||c?600:400}" style="fill:${hot?'#c0302a':act?'#0B6B4A':'var(--ink)'}"><title>${RDBEH[k][0]}</title>${RDBEH[k][1]}${c?` (${c})`:''}</text>`; }
+ document.getElementById('rdlabels').innerHTML=lab;
+ const pos={}, stg={}; RDP.forEach(p=>{ const target=rdStage(p,n), tAng=rdAng(beh)+RDOFF[p]; if(RD.ang[p]==null||jump) RD.ang[p]=tAng; else { const d=((tAng-RD.ang[p]+540)%360)-180; RD.ang[p]+=d*.08; } const cur=RD.rad[p]==null||jump?target:RD.rad[p]+(target-RD.rad[p])*.12; RD.rad[p]=cur; stg[p]=cur; pos[p]=rdPos(RD.ang[p],cur+(p==='C'?.12:0)); const h=RD.hist[p]; h.push(pos[p]); if(h.length>46) h.shift(); });
  const dir={}; RDP.forEach(p=>{ dir[p]={}; RDP.forEach(q=>dir[p][q]=0); }); const lastSt={};
  if(ei0>=0){ const x=SPEC[ei0]; for(let g=Math.max(x.start+1,ni-7);g<=ni;g++){ const w=whoOf(ei0,g), pw=whoOf(ei0,g-1); if(w!==pw){ dir[w][pw]+=1+x.pts[g-x.start]*.5; lastSt[[w,pw].sort().join('')]=x.pts[g-x.start]; } } }
  let ed='', top=null;
  [['A','B'],['A','C'],['B','C']].forEach(([p,q])=>{ const k=p+q, ab=dir[p][q], ba=dir[q][p], tot=ab+ba, [x1,y1]=pos[p], [x2,y2]=pos[q];
   if(tot<=0){ ed+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#9fb7bd" stroke-opacity=".35" stroke-dasharray="2 7"/>`; return; }
   const st=Math.max(0,Math.min(4,Math.round(lastSt[k]||0))), wdt=Math.min(10,1.6+tot*.7), from=ab>=ba?p:q, to=ab>=ba?q:p, [fx,fy]=pos[from], [tx,ty]=pos[to], dom=Math.max(ab,ba);
-  ed+=`<line x1="${fx}" y1="${fy}" x2="${tx}" y2="${ty}" stroke="${stCol[st]}" stroke-opacity=".85" stroke-width="${wdt}" stroke-linecap="round" stroke-dasharray="${st>=3?'':'14 8'}" stroke-dashoffset="${-(t*60)}"><title>Person ${from} to Person ${to}: ${Math.round(dom/1.5)||1} recent repl${dom>1.5?'ies':'y'}, stage S${st}</title></line>`;
+  ed+=`<line x1="${fx}" y1="${fy}" x2="${tx}" y2="${ty}" stroke="${stCol[st]}" stroke-opacity=".85" stroke-width="${wdt}" stroke-linecap="round" stroke-dasharray="${st>=3?'':'14 8'}" stroke-dashoffset="${-(t*60)}"><title>Person ${from} to Person ${to}: stage S${st}</title></line>`;
   const ux=tx-fx, uy=ty-fy, L=Math.hypot(ux,uy)||1, mx=fx+ux*.62, my=fy+uy*.62, nx=ux/L, ny=uy/L, w2=6+wdt*.9;
   ed+=`<polygon points="${mx+nx*w2},${my+ny*w2} ${mx-nx*w2*.6-ny*w2*.7},${my-ny*w2*.6+nx*w2*.7} ${mx-nx*w2*.6+ny*w2*.7},${my-ny*w2*.6-nx*w2*.7}" fill="${stCol[st]}" stroke="#eafff4" stroke-opacity=".6"/>`;
   if(!top||dom>top.dom) top={from,to,dom,st}; });
  document.getElementById('rdedges').innerHTML=ed;
  let bl='', ch='', tr='';
  RDP.forEach(p=>{ const [x,y]=pos[p], cur=stg[p], h=RD.hist[p];
-  for(let i=1;i<h.length;i++) tr+=`<line x1="${h[i-1][0]}" y1="${h[i-1][1]}" x2="${h[i][0]}" y2="${h[i][1]}" stroke="#eafff4" stroke-opacity="${.55*i/h.length}" stroke-width="${1+3*i/h.length}" stroke-linecap="round"/>`;
-  const diff=((sw-RDANG[p])%360+360)%360, pulse=Math.max(0,1-diff/80), stI=Math.round(cur), col=stCol[stI]||stCol[0];
-  bl+=`<g class="rdb" data-p="${p}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${24+pulse*14}" fill="${col}" fill-opacity="${.12+pulse*.3}"/><circle cx="${x}" cy="${y}" r="15" fill="${col}" stroke="#eafff4" stroke-width="2"><title>Person ${p}: stage S${stI} at message ${ni}</title></circle><text x="${x}" y="${y+5}" font-size="14" font-weight="600" text-anchor="middle" fill="#1f1e1d" pointer-events="none">${p}</text></g>`;
-  const rec=RDEV.filter(e=>e.who===p&&e.n<=n&&e.n>n-9); rec.forEach((e,k)=>{ const age=n-e.n, a=(RDANG[p]+(k%2?1:-1)*(28+Math.floor(k/2)*20))*Math.PI/180, rr=38+Math.floor(k/2)*8; const cx=x+(rr+14)*Math.cos(a), cy=y+(rr+14)*Math.sin(a), sc=(.5+Math.max(0,1-age/1.5)*.25), op=Math.max(.15,1-age/9);
+  for(let i=1;i<h.length;i++) tr+=`<line x1="${h[i-1][0]}" y1="${h[i-1][1]}" x2="${h[i][0]}" y2="${h[i][1]}" stroke="${RDCOL[p]}" stroke-opacity="${.6*i/h.length}" stroke-width="${1+3*i/h.length}" stroke-linecap="round"/>`;
+  const diff=((sw-RD.ang[p])%360+360)%360, pulse=Math.max(0,1-diff/80), stI=Math.round(cur), col=stCol[stI]||stCol[0];
+  bl+=`<g class="rdb" data-p="${p}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${26+pulse*14}" fill="${col}" fill-opacity="${.12+pulse*.3}"/>${rdIcon(x,y,col,RDCOL[p],1,'')}<title>Person ${p}: stage S${stI} at message ${ni}</title></g>`;
+  const rec=RDEV.filter(e=>e.who===p&&e.n<=n&&e.n>n-9); rec.forEach((e,k)=>{ const age=n-e.n, a=(RD.ang[p]+(k%2?1:-1)*(30+Math.floor(k/2)*20))*Math.PI/180, rr=40+Math.floor(k/2)*8; const cx=x+(rr+14)*Math.cos(a), cy=y+(rr+14)*Math.sin(a), sc=(.5+Math.max(0,1-age/1.5)*.25), op=Math.max(.15,1-age/9);
    ch+=`<g class="rdc" data-ex="${e.ex}" data-n="${e.n}" opacity="${op}" transform="translate(${cx} ${cy}) scale(${sc})" style="cursor:pointer">${rdGlyph(e)}</g>`; tr+=`<line x1="${x}" y1="${y}" x2="${cx}" y2="${cy}" stroke="#eafff4" stroke-opacity="${op*.5}" stroke-width="1.2"/>`; }); });
  document.getElementById('rdtrail').innerHTML=tr; document.getElementById('rdblips').innerHTML=bl; document.getElementById('rdchips').innerHTML=ch;
+ document.getElementById('rdbanner').innerHTML=fl?`<g opacity="${Math.min(1,(4-(t-fl.t0))*1.2)}"><rect x="120" y="520" width="460" height="56" rx="10" fill="#7a1612" fill-opacity=".94" stroke="#ff8a80" stroke-width="2"/><text x="350" y="543" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">PATTERN DETECTED</text><text x="350" y="564" font-size="15" text-anchor="middle" fill="#ffd9d6">${patName(fl.d.ex)} &middot; ${RDBEH[fl.d.beh][0]}</text></g>`:'';
  document.querySelectorAll('#rdblips .rdb').forEach(g=>g.onclick=()=>{ EXI=ei0<0?0:ei0; show('dem'); });
  document.querySelectorAll('#rdchips .rdc').forEach(g=>g.onclick=()=>whOpen(+g.dataset.ex,+g.dataset.n-SPEC[+g.dataset.ex].start+1,false,'overview'));
  const hd=document.getElementById('rdhead'); if(hd){ const hx=6+(n-.5)*(588/TOTAL); hd.setAttribute('x1',hx); hd.setAttribute('x2',hx); }
@@ -2664,12 +2681,16 @@ function rdFrame(jump){
   const trend=p=>{ const d=Math.round(rdStage(p,ni))-Math.round(rdStage(p,Math.max(1,ni-6))); return d>0?['▲','rising']:d<0?['▼','falling']:['►','steady']; };
   const gnow=Math.max(...RDP.map(p=>rdStage(p,ni))), gd=gnow-Math.max(...RDP.map(p=>rdStage(p,Math.max(1,ni-6)))), gt=gd>0?'rising':gd<0?'falling':'steady';
   document.getElementById('rdgrp').innerHTML=`<b>Group now: S${gnow}, ${gt}.</b> `+(top?`Most pressure in the last 8 messages: <b>Person ${top.from} to Person ${top.to}</b> (S${top.st}).`:'No exchange between people in the last 8 messages.');
+  const dets=RDDET.filter(d=>d.n<=ni).reverse();
+  document.getElementById('rdlog').innerHTML='<b>Patterns detected so far:</b> '+(dets.length?dets.map(d=>`<div class="hm-sub">Message ${d.n} &middot; <b>${patName(d.ex)}</b> &middot; ${RDBEH[d.beh][0]}</div>`).join(''):'none yet');
+  const mini=(fill,ring)=>`<svg width="26" height="26" viewBox="-21 -21 42 42" aria-hidden="true" style="flex:none"><circle r="19" fill="#06222b" stroke="${ring}" stroke-width="3"/><circle cx="0" cy="-5" r="6.4" fill="${fill}"/><path d="M-11.5,13a11.5,9.5 0 0 1 23,0z" fill="${fill}"/></svg>`;
   document.getElementById('rdppl').innerHTML=RDP.map(p=>{ const evs=RDEV.filter(e=>e.who===p&&e.n<=ni), cnt={}; evs.forEach(e=>{ const key=e.kind==='mk'?e.k:e.kind==='tox'?'tox':e.kind==='emp'?'E*':'dis'; cnt[key]=(cnt[key]||0)+1; }); const st=Math.round(RD.rad[p]||0), tw=trend(p);
-   const txt=Object.entries(cnt).map(([k,v])=>`${{tox:'Toxic','E*':'Empathy',dis:'Disagreement'}[k]||k} ${v}`).join(' · ')||'no marks yet'; return `<div style="display:flex;gap:8px;align-items:center;margin:4px 0"><i style="display:inline-block;width:22px;height:22px;border-radius:50%;background:${stCol[st]};text-align:center;line-height:22px;font-style:normal;font-weight:600;font-size:12px;color:#1f1e1d;flex:none">${p}</i><span><b>Person ${p}</b> &middot; S${st} <span title="Compared with 6 messages ago">${tw[0]} ${tw[1]}</span> &middot; <span class="hm-sub">${txt}</span></span></div>`; }).join(''); }
+   const txt=Object.entries(cnt).map(([k,v])=>`${{tox:'Toxic','E*':'Empathy',dis:'Disagreement'}[k]||k} ${v}`).join(' · ')||'no marks yet'; return `<div style="display:flex;gap:8px;align-items:center;margin:4px 0">${mini(stCol[st],RDCOL[p])}<span><b>Person ${p}</b> &middot; S${st} <span title="Compared with 6 messages ago">${tw[0]} ${tw[1]}</span> &middot; <span class="hm-sub">${txt}</span></span></div>`; }).join(''); }
 }
-function rdTick(ts){ if(!RD.running) return; const dt=Math.min(.1,(ts-(RD.last||ts))/1000); RD.last=ts; RD.t+=dt; if(RD.play){ RD.n+=dt*(+document.getElementById('rdspd').value); if(RD.n>=TOTAL+1) RD.n=1; } rdFrame(false); RD.raf=requestAnimationFrame(rdTick); }
+function rdTick(ts){ if(!RD.running) return; const dt=Math.min(.1,(ts-(RD.last||ts))/1000); RD.last=ts; RD.t+=dt; if(RD.play){ const prev=RD.n; RD.n+=dt*(+document.getElementById('rdspd').value); if(RD.n>=TOTAL+1){ RD.n=1; RD.hist=null; } else RDDET.forEach(d=>{ if(prev<d.n&&d.n<=RD.n){ RD.flash={t0:RD.t,d}; rdBeep(); } }); } rdFrame(false); RD.raf=requestAnimationFrame(rdTick); }
 function drawRadar(){ if(!document.getElementById('rdsvg').dataset.built){ rdBuild(); document.getElementById('rdsvg').dataset.built=1;
   document.getElementById('rdplay').onclick=()=>{ RD.play=!RD.play; document.getElementById('rdplay').textContent=RD.play?'Pause':'Play'; };
+  document.getElementById('rdsnd').onclick=()=>{ RD.sound=!RD.sound; const b=document.getElementById('rdsnd'); b.textContent=RD.sound?'Sound on':'Sound off'; b.setAttribute('aria-pressed',String(RD.sound)); if(RD.sound){ try{ RD.ctx=RD.ctx||new (window.AudioContext||window.webkitAudioContext)(); RD.ctx.resume(); rdBeep(); }catch(e){} } };
   document.getElementById('rdscr').oninput=e=>{ RD.n=+e.target.value; rdFrame(true); }; }
  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches&&!RD.started){ RD.play=false; }
  RD.started=true; document.getElementById('rdplay').textContent=RD.play?'Pause':'Play'; rdFrame(true); RD.running=true; RD.last=0; cancelAnimationFrame(RD.raf); RD.raf=requestAnimationFrame(rdTick); }
