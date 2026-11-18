@@ -37,13 +37,13 @@ SAMPLE_BLACK_FLAGS = ROOT / "demo_black_flags_chat.txt"          # a made-up cha
 SAMPLE_SENTINEL = ROOT / "demo_sentinel_chat.csv"          # a made-up table of 100 messages from 20 people at a made-up cybersecurity firm (ids, times, senders, teams, threads), for trying every part of the page
 VOLUME_HINT = "Use a small number while testing. It is much faster."
 # What the tick of a cloud engine says (the page shows it as `consent_text` of the engine). It must say what really leaves (README, "Privacy"), as measured: a person is P1 or P2 as the speaker of a message, but a name
-# written INSIDE a message goes as written unless the person ticked Incognito (incognito.py: then it is replaced before the text goes); the typed Focus question goes too (its people are P1 and P2); contact details are hidden by mask.py, which catches the common kinds and not every kind (tests/test_audit2_words.py).
+# written INSIDE a message is replaced before the text goes where the masker can find it (incognito.py, always on since 2026-11-18; it can miss a name); the typed Focus question goes too (its people are P1 and P2); contact details are hidden by mask.py, which catches the common kinds and not every kind (tests/test_audit2_words.py).
 # The page keeps the same words for the mock (web/js/steps.js): a test of each side pins them letter for letter.
-TICK_CLAUDE = ("My chat text and any question I type go to Anthropic through my Claude login. People are shown as P1 and P2, but a name written inside a message goes as written, unless Incognito is on. "
+TICK_CLAUDE = ("My chat text and any question I type go to Anthropic through my Claude login. People are shown as P1 and P2, and names written inside a message are replaced where they can be found, not every name. "
                "Common emails, phone numbers, links and addresses are hidden, not every kind.")
-TICK_ANTHROPIC = ("My chat text and any question I type go to Anthropic. People are shown as P1 and P2, but a name written inside a message goes as written, unless Incognito is on. "
+TICK_ANTHROPIC = ("My chat text and any question I type go to Anthropic. People are shown as P1 and P2, and names written inside a message are replaced where they can be found, not every name. "
                   "Common emails, phone numbers, links and addresses are hidden, not every kind.")
-TICK_OPENAI = ("My chat text and any question I type go to OpenAI. People are shown as P1 and P2, but a name written inside a message goes as written, unless Incognito is on. "
+TICK_OPENAI = ("My chat text and any question I type go to OpenAI. People are shown as P1 and P2, and names written inside a message are replaced where they can be found, not every name. "
                "Common emails, phone numbers, links and addresses are hidden, not every kind.")
 CLAUDE_SECONDS = 1.2          # a guess for the time of one message read through the Claude login (the local models were measured)
 CONSENT_TEXT = {"claude_cli": TICK_CLAUDE, "anthropic": TICK_ANTHROPIC, "openai": TICK_OPENAI}
@@ -112,7 +112,7 @@ class EngineIn(Strict):
     key: Literal["rules", "ollama", "anthropic", "openai", "claude_cli"]
     model: Optional[str] = Field(None, max_length=120, pattern=r"^[A-Za-z0-9._:/\-]+$")
     consent_cloud: Optional[bool] = None
-    incognito: Optional[bool] = None                       # names and other personal details inside the messages are replaced before any text goes to an AI (incognito.py)
+    incognito: Optional[bool] = None                       # accepted and IGNORED since 2026-11-18: names and other personal details inside the messages are always replaced before any text goes to an AI (incognito.py). Old pages may still send it
     mode: Optional[Literal["screening", "in_depth", "quick", "thorough"]] = None            # how deep an AI engine works: Screening (the default) or In-depth. The old names quick and thorough are accepted as screening and in_depth. Ignored by the word rules.
     tracks_model: Optional[str] = Field(None, max_length=120, pattern=r"^[A-Za-z0-9._:/\-]+$")      # the model the person chose to read the Tracks (tracks_models.py). Left out, the suggested one reads them. Ignored by the word rules.
 
@@ -692,7 +692,7 @@ def create_app() -> FastAPI:
         _requests[jid] = {k: req[k] for k in ("timeframe", "volume", "sensitivity", "context", "focus", "ignored_lines", "repeated_messages")}
         caller = callers.make_caller(eng["key"])                                                  # made now, not when the run gets its turn: Stop reaches it from the first moment (None for the word rules)
         if hasattr(caller, "cancel"): _cancellers[jid] = caller.cancel
-        if body.engine.incognito and caller is not None:                                          # built from the messages the run will read: the labels P1, P2 of the prompts come from their order, so the names must get the same labels
+        if caller is not None:                                                                    # names are always replaced (the Incognito tick was removed 2026-11-18; a request field `incognito` is accepted and ignored). Built from the messages the run will read: the labels P1, P2 of the prompts come from their order, so the names must get the same labels
             caller.incognito = incognito.build(pipeline.scope(up["messages"], req["timeframe"], req["volume"])[0])
         if body.teach_keep and caller is not None and req["tracks"] and eng["key"] != "rules" and RS.enabled(): caller.teach = {}              # the slot is filled by pipeline.run and moved beside the job when it is done (_work)
         if eng["key"] != "rules":                                                                 # about how many seconds the run will take (the page shows it before the AI has timed any call)
@@ -955,7 +955,7 @@ def create_app() -> FastAPI:
         if eng is not None:
             system, user, _n = chat.build_prompt(msg, history, result, up, avail, pattern_id=body.pattern_id)
             caller = callers.make_caller(eng["key"], chat=True)
-            if getattr(body.engine, "incognito", None) and caller is not None and up and up.get("messages"): caller.incognito = incognito.build(up["messages"])
+            if caller is not None and up and up.get("messages"): caller.incognito = incognito.build(up["messages"])
             try:
                 text, _meta = await asyncio.wait_for(caller(system, user, eng["model"] or "", chat.REPLY_SCHEMA), 100.0)
                 parsed = chat.parse_model_reply(text)

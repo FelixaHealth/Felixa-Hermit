@@ -15,12 +15,5 @@
 .tm-opt > span { min-width: 0; overflow-wrap: anywhere; }
 .tm-why, .tm-fig { color: var(--ink-2); font-size: .9375rem; }
 .tm-fig { display: block; color: var(--ink-3); font-size: .875rem; }
-/* Incognito: a bordered row with a native checkbox, the bold word, a lead and a muted note below it (the row is the one of the Upload step, as in Community Health) */
-.incognito-box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
-.incognito-box > label.check { min-height: 44px; align-items: flex-start; }
-.incognito-box .incognito-note { margin: 0 0 0 34px; color: var(--ink-3); font-size: .875rem; line-height: 1.5; }
-.incognito-box:has(input:checked) { border-color: var(--accent-line); background: var(--accent-soft); }
-.run-line { margin-top: 2px; color: var(--ink-2); font-size: .875rem; }
 .tm-retry { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 
-.incognito-box b { color: var(--gold-text); }

@@ -19,9 +19,9 @@ from test_engine_equivalence import sample_messages
 from ptb_app import categories, config, contexts, main, mask, parsing, pipeline
 
 WITHHELD = "[message withheld]"
-TICK_CLAUDE = ("My chat text and any question I type go to Anthropic through my Claude login. People are shown as P1 and P2, but a name written inside a message goes as written, unless Incognito is on. "
+TICK_CLAUDE = ("My chat text and any question I type go to Anthropic through my Claude login. People are shown as P1 and P2, and names written inside a message are replaced where they can be found, not every name. "
                "Common emails, phone numbers, links and addresses are hidden, not every kind.")
-TICK_ANTHROPIC = ("My chat text and any question I type go to Anthropic. People are shown as P1 and P2, but a name written inside a message goes as written, unless Incognito is on. "
+TICK_ANTHROPIC = ("My chat text and any question I type go to Anthropic. People are shown as P1 and P2, and names written inside a message are replaced where they can be found, not every name. "
                   "Common emails, phone numbers, links and addresses are hidden, not every kind.")
 CHAT_TICK_CLAUDE = "My questions in this chat, and a summary of my file and results, are sent to Anthropic through my Claude login, with the people shown as P1 and P2 (a nickname or another spelling goes as I type it). Short quotes are sent only if I ask for them."
 CHAT_TICK_ANTHROPIC = "My questions in this chat, and a summary of my file and results, are sent to Anthropic, with the people shown as P1 and P2 (a nickname or another spelling goes as I type it). Short quotes are sent only if I ask for them."
@@ -57,7 +57,7 @@ def test_the_old_tick_words_are_gone_and_the_new_ones_are_short_and_plain(client
     for old in ("The people are sent as P1 and P2", "contact details are hidden", "other names in messages are not hidden", "My chat text is sent"): assert old not in t
     sentences = [s for s in re.split(r"(?<=[.!?])\s+", t) if s]
     assert len(sentences) == 3 and all(len(s.split()) <= 26 for s in sentences) and "Testing only" not in t
-    assert ("Claude login" in t) == (key == "claude_cli") and "not every kind" in t and "goes as written" in t and "any question I type" in t
+    assert ("Claude login" in t) == (key == "claude_cli") and "not every kind" in t and "are replaced where they can be found" in t and "goes as written" not in t and "any question I type" in t
 
 
 @pytest.mark.parametrize("key,text", [("claude_cli", CHAT_TICK_CLAUDE), ("anthropic", CHAT_TICK_ANTHROPIC)])
@@ -80,13 +80,13 @@ CHAT_ROWS = [("Marla Quince", "Ted, you always do this and then you blame me for
 
 
 def test_what_the_tick_says_is_what_an_analysis_prompt_holds(client, fake):
-    """The speakers are P1 and P2; a name written inside a message goes as written; the common contact details are hidden."""
+    """The speakers are P1 and P2; a name written inside a message is replaced where it can be found, not every name; the common contact details are hidden."""
     up = upload_rows(client, CHAT_ROWS)["upload_id"]
     j = wait_job(client, client.post("/api/analyse", json=analyse_body(up, sensitivity="very_sensitive", engine={"key": "claude_cli", "consent_cloud": True, "mode": "screening"})).json()["job_id"], timeout=60)
     assert j["state"] == "done"
     allp = "\n".join(prompts(fake)); assert len(prompts(fake)) >= 2
     assert "Marla Quince" not in allp and "Ted Brandvold" not in allp and "P1" in allp and "P2" in allp                # the people as the speakers of a message
-    assert "Ted, you always do this" in allp and "Marla, I said no" in allp                                              # ... but a name inside a message goes as written (the tick says so)
+    assert "Ted, you always do this" not in allp and "Marla, I said no" not in allp                                      # ... and a name inside a message is replaced where it can be found (the tick says so)
     for common in ("+48 600 100 999", "marla.q@example.com", "https://example.com/offer", "12 Elm Road"): assert common not in allp, common      # the common kinds are hidden
 
 

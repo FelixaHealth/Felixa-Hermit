@@ -16,8 +16,8 @@ import { teachTick, teachPayload } from './teach_check.js';
 import { beginRun, liveRun, madeWithOf, sigOf } from './kept.js';
 import { confirmReplace } from './nav_run.js';
 import { trackExtras } from './settings.js';
-import { minPayload, minProblem, chosenTracksModel, tracksModelPayload, tracksChoiceLine, clearTracksModel, noteRun, incognitoOnReview } from './settings_core.js';
-import { TICK_CLAUDE, TICK_ANTHROPIC, TICK_OPENAI, DANGER_NOTE, NO_CATEGORY_REVIEW, LEAVE_NOTE, ONE_FILE_NOTE, FOCUS_HINT_RULES, FOCUS_HINT_AI, cloudRunNote, cloudEngineSub, INCOGNITO_LEAD, INCOGNITO_NOTE, TRANSCRIBE_NOTE, TRANSCRIBE_ROUGH, READING_NOTE, READING_LONG, READING_STOPPED, SOUND_NOT_READY } from './wording.js';
+import { minPayload, minProblem, chosenTracksModel, tracksModelPayload, tracksChoiceLine, clearTracksModel, noteRun } from './settings_core.js';
+import { TICK_CLAUDE, TICK_ANTHROPIC, TICK_OPENAI, DANGER_NOTE, NO_CATEGORY_REVIEW, LEAVE_NOTE, ONE_FILE_NOTE, FOCUS_HINT_RULES, FOCUS_HINT_AI, cloudRunNote, cloudEngineSub, TRANSCRIBE_NOTE, TRANSCRIBE_ROUGH, READING_NOTE, READING_LONG, READING_STOPPED, SOUND_NOT_READY } from './wording.js';
 
 export const STEP_META = {
   workplace: { label: 'Workplace', icon: 'landmark', title: 'Workplace', lead: '' },
@@ -66,14 +66,6 @@ const fieldId = () => nextId('f');
 
 /* ---------- 1 Upload ---------- */
 const READING = { n: 0 };                                          // chats being read now, across every draw of this step (a second draw must not start a second read)
-// Incognito sits on the Upload page and covers everything that is added there. It is on at first and can be switched off.
-// Drawn as the row of Community Health: a bordered row with a native checkbox, the bold word and a lead, and a muted note under it that the checkbox is described by.
-function incognitoBox() {
-  const iid = fieldId(), nid = fieldId();
-  return h('div', { class: 'incognito-box' },
-    h('label', { class: 'incognito-pill', for: iid, title: `Incognito: ${INCOGNITO_LEAD}` }, h('input', { type: 'checkbox', id: iid, 'aria-label': 'Incognito', 'aria-describedby': nid, checked: S.incognito !== false, on: { change: (ev) => { S.incognito = ev.target.checked; } } }), icon('eyeoff'), h('b', null, 'Incognito')),
-    h('p', { class: 'sr-only incognito-note', id: nid }, `${INCOGNITO_LEAD} ${INCOGNITO_NOTE}`));          // the words are folded: a tip on the pill, and read out by a screen reader
-}
 
 // How a chat file is read: the page picks an id for the reading, asks the server now and then how far it is ("Reading page 120 of 3,000.") and can stop it. There is no limit on the size or the time. The reading of the file in a
 // moment is `read`: { id, ctl (to cancel the request), t0 }. Its words and bar are updated in place (the whole step is not drawn again, so a button keeps its focus).
@@ -291,7 +283,7 @@ export function viewUpload(ctx) {
       h('h2', { class: 'sr-only', tabindex: '-1', 'data-found': '1' }, 'Here is what we found'),
       h('div', { class: 'found-row' },
         tile('file', 'File', u.filename, h('button', { class: 'btn btn-ghost btn-icon edit-file', type: 'button', 'aria-label': 'Edit', title: 'Edit: use a different file', on: { click: async () => { if (await ctx.useDifferentChat()) draw(); } } }, icon('edit'))),          // it asks first when there are results to lose, so the page is drawn again only when the person said yes
-        incognitoBox()),
+        ),
       h('div', { class: 'found-tiles' },
         tile('layers', 'Format', u.format),
         tile('message', 'Messages', u.messages.toLocaleString()),
@@ -324,7 +316,6 @@ export function viewUpload(ctx) {
       kids.push(tabs,
         h('div', { id: 'upload-panel', role: 'tabpanel', 'aria-labelledby': `tab-${tab}` }, tab === 'file' ? [dropzone(), pics.dropNote()] : tab === 'voice' ? voicePanel() : pasteBox()),
         ctx.belowDrop || null,
-        incognitoBox(),
         MOCK ? h('div', { class: 'or-row' }, 'or') : null,          // the demo chats are not offered here: the built-in demo results and the Chats folder of the demo organization stand for them (the page tests, on the fake backend, still use these buttons)
         MOCK ? h('div', { class: 'demo-pills', role: 'group', 'aria-label': 'Demo chats' },
           ...DEMO_CHATS.map(([key, label, icoName, hint, loading]) => h('button', { class: 'btn', type: 'button', disabled: !!busy, 'data-demo': key === 'sample' ? null : key, title: hint, 'aria-describedby': `demo-hint-${key}`, on: { click: () => ingest(() => api.demo(key === 'sample' ? undefined : key), loading) } }, icon(icoName), label, h('span', { class: 'sr-only', id: `demo-hint-${key}` }, `. ${hint}`)))) : null);          // the hint is read with the button (the black flags one says that the chat has threats in it) and shows on hover
@@ -967,7 +958,7 @@ export function summaries() {
   const tf = t.mode === 'all' ? 'Whole chat' : t.mode === 'last_days' ? `Last ${t.days} days` : `${fmtDate(t.from, false)} to ${fmtDate(t.to, false)}`;
   const vol = v.mode === 'all' ? 'All messages' : v.mode === 'last' ? `Latest ${v.n.toLocaleString()} messages` : `Even sample of ${v.n.toLocaleString()} messages`;
   return {
-    upload: u ? { v: u.filename, sub: [`${plural(u.messages, 'message')}, ${plural(u.participants.length, 'person', 'people')}`, sourcesLabel(), incognitoOnReview()].filter(Boolean).join(', ') } : null,
+    upload: u ? { v: u.filename, sub: [`${plural(u.messages, 'message')}, ${plural(u.participants.length, 'person', 'people')}`, sourcesLabel()].filter(Boolean).join(', ') } : null,
     timeframe: u ? { v: tf, sub: S.timeframe.mode === 'all' ? plural(u.messages, 'message') : `about ${estimateInScope().toLocaleString()} messages` } : null,
     volume: u ? { v: vol, sub: `Felixa will read ${v.mode === 'all' ? '' : 'about '}${estimateRead().toLocaleString()} of ${estimateInScope().toLocaleString()} messages` } : null,
     sensitivity: S.options?.sensitivities?.length ? (focusMode() === 'none' ? { v: 'Not used', sub: 'No category is read, so nothing is shown at a level.' } : { v: lv.title, sub: `Shows: ${lv.shows}` }) : null,
@@ -1021,7 +1012,7 @@ function payload() {
     timeframe: t.mode === 'all' ? { mode: 'all' } : t.mode === 'last_days' ? { mode: 'last_days', days: t.days } : { mode: 'range', from: t.from, to: t.to },
     volume: v.mode === 'all' ? { mode: 'all' } : { mode: v.mode, n: Math.max(1, Math.min(v.n, MAX_MESSAGES)) },
     sensitivity: S.sensitivity,
-    engine: e.key === 'rules' ? { key: 'rules' } : { key: e.key, ...(e.model ? { model: e.model } : {}), ...(modesOf(optionOf(S.options.engines, e.key)).length ? { mode: e.mode } : {}), ...(isCloud(e.key) ? { consent_cloud: !!e.consent } : {}), ...(S.incognito ? { incognito: true } : {}), ...(tracksModelPayload() ? { tracks_model: tracksModelPayload() } : {}) },
+    engine: e.key === 'rules' ? { key: 'rules' } : { key: e.key, ...(e.model ? { model: e.model } : {}), ...(modesOf(optionOf(S.options.engines, e.key)).length ? { mode: e.mode } : {}), ...(isCloud(e.key) ? { consent_cloud: !!e.consent } : {}), ...(tracksModelPayload() ? { tracks_model: tracksModelPayload() } : {}) },
     context: { key: S.context.key, areas: [...S.context.areas], ...(S.context.banter && (S.options?.banter_levels || []).some((b) => b.key === S.context.banter) ? { banter: S.context.banter } : {}) },          // sent only when the person picked a level: otherwise the server uses the one the context starts at
     ...(focusPayload() ? { focus: focusPayload() } : {}),
     ...(S.focus.tracks?.length ? { tracks: [...S.focus.tracks] } : {}),
@@ -1035,7 +1026,7 @@ export async function startRun(ctx) {
   if (liveRun()) return;                                                // one run at a time: while one reads, the Review step shows it and has no Run button
   const token = {};
   const earlier = idsOf().job;                                          // Run again, or Try again: the results of the run before are parked as an earlier result (kept.js); a run that failed is let go of
-  const body = payload(); noteRun(body);                                // noteRun: what the run was asked, for the line on the Results page (Incognito, the model of the tracks)
+  const body = payload(); noteRun(body);                                // noteRun: what the run was asked, for the Results page (the model of the tracks)
   beginRun(earlier);
   S.running = true; S.result = null; S.jobId = null; S.change = null; S.partialNote = null; S.leftNote = false;
   S.madeWith = madeWithOf(summaries(), body, labels());

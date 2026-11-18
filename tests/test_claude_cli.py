@@ -47,7 +47,7 @@ def test_options_default_engine_is_claude_cli_when_available(client, fake):
     o = client.get("/api/options").json(); e = engine(o, "claude_cli")
     assert e["available"] is True and e["label"] == "Claude" and o["default_engine"] == "claude_cli" and e["default"] is True and engine(o, "rules")["default"] is False
     assert [m["id"] for m in e["models"]] == ["haiku", "sonnet"] and e["default_model"] == "haiku" and e["requires_consent"] is True
-    assert e["consent_text"] == "My chat text and any question I type go to Anthropic through my Claude login. People are shown as P1 and P2, but a name written inside a message goes as written, unless Incognito is on. Common emails, phone numbers, links and addresses are hidden, not every kind."          # what really leaves (tests/test_audit2_words.py)
+    assert e["consent_text"] == "My chat text and any question I type go to Anthropic through my Claude login. People are shown as P1 and P2, and names written inside a message are replaced where they can be found, not every name. Common emails, phone numbers, links and addresses are hidden, not every kind."          # what really leaves (tests/test_audit2_words.py)
     assert engine(o, "anthropic")["hidden"] is False and engine(o, "anthropic")["available"] is False and engine(o, "anthropic")["label"] == "Anthropic API"
 
 

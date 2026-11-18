@@ -362,12 +362,12 @@ def test_the_ai_is_shown_people_as_p1_and_p2_and_never_by_the_names_in_the_speak
         assert {who for _n, who, _t in LINE.findall(user)} == {"P1", "P2"} and "Sam" not in user and "Alex" not in user
 
 
-def test_the_tracks_pass_shows_people_as_p1_and_p2_and_a_name_in_a_message_is_there_to_hide(client, monkeypatch):
+def test_the_tracks_pass_shows_people_as_p1_and_p2_and_hides_a_name_in_a_message(client, monkeypatch):
     sent = mocked_anthropic(monkeypatch); up = api_chat(client, CHAT)
     j = wait_job(client, client.post("/api/analyse", json=body(up)).json()["job_id"]); assert j["state"] == "done", j
     text = "\n".join(b["messages"][0]["content"] for b in sent if "mark MESSAGES whose wording shows one of the tracks" in json.dumps(b.get("system")))
     assert re.search(r"^\[\d+\] P1: ", text, re.M) and re.search(r"^\[\d+\] P2: ", text, re.M) and not re.search(r"^\[\d+\] (Ted|Marla)\b", text, re.M)
-    assert all(n in text for n in ("Anna", "Piotr", "Warsaw"))                                                  # the control of the Incognito test: without Incognito these names are sent
+    assert not any(n in text for n in ("Anna", "Piotr", "Warsaw"))                                              # names inside a message are always replaced now (the Incognito tick was removed 2026-11-18)
 
 
 @pytest.mark.parametrize("engine", [{"key": "claude_cli", "model": "haiku"}, {"key": "anthropic", "model": "claude-haiku-5-5"}, {"key": "openai", "model": "gpt-5-mini"}])

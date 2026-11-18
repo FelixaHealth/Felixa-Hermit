@@ -45,7 +45,7 @@ need(/CLOUD_TICK = \{ claude_cli: TICK_CLAUDE, anthropic: TICK_ANTHROPIC, openai
   const mockEngines = JSON.parse(read('mock/options.json')).engines;
   for (const k of ['claude_cli', 'anthropic']) {
     const t = mockEngines.find((e) => e.key === k)?.consent_text || '';
-    need(/P1 and P2/.test(t) && /Common emails, phone numbers, links and addresses are hidden, not every kind/.test(t) && /a name written inside a message goes as written, unless Incognito is on\./.test(t) && /any question I type/.test(t) && !/Testing only/.test(t), `mock: ${k} consent_text must say what leaves`);
+    need(/P1 and P2/.test(t) && /Common emails, phone numbers, links and addresses are hidden, not every kind/.test(t) && /and names written inside a message are replaced where they can be found, not every name\./.test(t) && /any question I type/.test(t) && !/Testing only/.test(t), `mock: ${k} consent_text must say what leaves`);
   }
   need(/eng\(key\)\?\.consent_text \|\| CLOUD_TICK\[key\]/.test(steps), 'the tick shows the words of the server first');
 }

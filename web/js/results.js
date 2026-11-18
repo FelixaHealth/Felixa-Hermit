@@ -16,7 +16,7 @@ import { itemRefOf, engineLabel } from './review_core.js';
 import { teachSection } from './teach_check.js';
 import { shownKept } from './kept.js';
 import { setAbout } from './about_store.js';
-import { addRunLine, retryBox } from './settings.js';
+import { retryBox } from './settings.js';
 import * as askedKit from './asked.js';
 import { answerCard, answerPanel, screenOnly } from './asked.js';
 
@@ -281,7 +281,6 @@ export function viewResults(ctx) {
     sBox('Engine', engineText(sm.engine_used, none && sm.engine_used.key !== 'rules' && R.tracks_read?.by === 'ai' && R.tracks_read.model_label ? R.tracks_read.model_label : null), quick ? (live ? 'The AI is still reading' : 'The AI did not finish') : sm.engine_used.key === 'rules' ? '' : none ? (R.tracks_read?.by === 'ai' ? 'Read for the tracks only' : '') : `${plural(sm.engine_used.llm_read, 'message')} read by the AI model`, true),
     sBox('Context', sm.context.label, [sm.context.areas.length ? sm.context.areas.join(', ') : 'No area picked', sm.context.banter_label ? `. Banter: ${sm.context.banter_label}` : ''].join(''), true),
     none ? null : h('div', { class: 'stat' }, h('div', { class: 'k' }, 'Sensitivity'), lvV, lvSub));
-  addRunLine(strip);                                                  // "Read in Incognito" or "Names were not hidden", under the engine (js/settings.js)
   function sBox(k, v, sub, small) { return h('div', { class: 'stat' }, h('div', { class: 'k' }, k), h('div', { class: `v ${small ? 'sm' : ''}` }, v), sub ? h('div', { class: 'sub' }, sub) : null); }
 
   // ----- notices

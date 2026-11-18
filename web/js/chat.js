@@ -57,9 +57,9 @@ export function chatEngine() {
   const ready = !cloud || S.chat.consent || (S.engine.key === key && S.engine.consent);
   // the tick: the server's words win (chat_consent_text of the engine, when it sends them), else the same words from wording.js
   const tick = cloud ? String(engines.find((e) => e.key === key)?.chat_consent_text || chatTick(key)) : '';
-  return { key, model, cloud, ready, templates: false, tick, incognito: S.incognito !== false };
+  return { key, model, cloud, ready, templates: false, tick };
 }
-const engineBody = (e) => (e.key === 'rules' ? { key: 'rules' } : { key: e.key, ...(e.model ? { model: e.model } : {}), ...(e.cloud ? { consent_cloud: true } : {}), ...(e.incognito ? { incognito: true } : {}) });
+const engineBody = (e) => (e.key === 'rules' ? { key: 'rules' } : { key: e.key, ...(e.model ? { model: e.model } : {}), ...(e.cloud ? { consent_cloud: true } : {}) });
 
 function drawStatus() {
   if (!built) return;

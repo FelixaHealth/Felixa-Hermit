@@ -53,7 +53,6 @@ button, .btn, .chip, .tab, .link-btn, .step-btn, .lvl-chip, .seg span, input, se
 /* Calm, premium finish: serif headings, hairline edges, soft depth. Colours only; nothing about the analysis. */
 h2, h3 { font-family: var(--font-display); letter-spacing: -.01em; }
 .welcome { border-radius: calc(var(--r) + 4px); box-shadow: var(--shadow); background: linear-gradient(180deg, var(--surface) 0%, var(--accent-soft) 100%); }
-.incognito-box { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); }
 
 /* Foldable parts: the results blocks, the short answers and the long descriptions of the questions. */
 .section-title { position: relative; }

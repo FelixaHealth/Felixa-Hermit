@@ -1,5 +1,5 @@
 """The AI reader for FEM (phase 3): a model on this computer's own Ollama reads the chat in windows and PROPOSES findings (a code, how strong, who it is aimed at, whether the author means it). It never gives a stage and never decides anything: felixa_fem's checker checks every
-proposal against the message. It reuses the proposer of escalation_ai (the prompt, the windows, the strict check of the answer, masking of contact details and, when Incognito is on, names, through callers._outgoing). Only the machine's own Ollama is accepted.
+proposal against the message. It reuses the proposer of escalation_ai (the prompt, the windows, the strict check of the answer, masking of contact details and names, through callers._outgoing). Only the machine's own Ollama is accepted.
  - a message the model gave no usable entry for is not read: left out, never counted as calm
  - a window that does not work has a reason and never stops the others; if no window works the reading says "not read" (fem_adapter.run)
  - nothing is stored or logged"""

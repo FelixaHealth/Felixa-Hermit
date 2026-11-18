@@ -16,7 +16,7 @@
         }
       ],
       "note": "Uses the Claude command on this computer. No key needed. Sends your text to Anthropic.",
-      "consent_text": "My chat text and any question I type go to Anthropic through my Claude login. People are shown as P1 and P2, but a name written inside a message goes as written, unless Incognito is on. Common emails, phone numbers, links and addresses are hidden, not every kind.",
+      "consent_text": "My chat text and any question I type go to Anthropic through my Claude login. People are shown as P1 and P2, and names written inside a message are replaced where they can be found, not every name. Common emails, phone numbers, links and addresses are hidden, not every kind.",
       "chat_consent_text": "My questions in this chat, and a summary of my file and results, are sent to Anthropic through my Claude login, with the people shown as P1 and P2 (a nickname or another spelling goes as I type it). Short quotes are sent only if I ask for them.",
       "modes": [
         {
@@ -370,7 +370,7 @@
         }
       ],
       "note": "Sends your text to Anthropic with your own key. It costs money.",
-      "consent_text": "My chat text and any question I type go to Anthropic. People are shown as P1 and P2, but a name written inside a message goes as written, unless Incognito is on. Common emails, phone numbers, links and addresses are hidden, not every kind.",
+      "consent_text": "My chat text and any question I type go to Anthropic. People are shown as P1 and P2, and names written inside a message are replaced where they can be found, not every name. Common emails, phone numbers, links and addresses are hidden, not every kind.",
       "chat_consent_text": "My questions in this chat, and a summary of my file and results, are sent to Anthropic, with the people shown as P1 and P2 (a nickname or another spelling goes as I type it). Short quotes are sent only if I ask for them.",
       "modes": [
         {
@@ -588,7 +588,7 @@
         }
       ],
       "note": "Sends your text to OpenAI with your own key. It costs money.",
-      "consent_text": "My chat text and any question I type go to OpenAI. People are shown as P1 and P2, but a name written inside a message goes as written, unless Incognito is on. Common emails, phone numbers, links and addresses are hidden, not every kind.",
+      "consent_text": "My chat text and any question I type go to OpenAI. People are shown as P1 and P2, and names written inside a message are replaced where they can be found, not every name. Common emails, phone numbers, links and addresses are hidden, not every kind.",
       "chat_consent_text": "My questions in this chat, and a summary of my file and results, are sent to OpenAI, with the people shown as P1 and P2 (a nickname or another spelling goes as I type it). Short quotes are sent only if I ask for them.",
       "modes": [
         {
@@ -807,7 +807,7 @@
         }
       ],
       "note": "Sends your text to OpenAI with your own key. It costs money.",
-      "consent_text": "My chat text and any question I type go to OpenAI. People are shown as P1 and P2, but a name written inside a message goes as written, unless Incognito is on. Common emails, phone numbers, links and addresses are hidden, not every kind.",
+      "consent_text": "My chat text and any question I type go to OpenAI. People are shown as P1 and P2, and names written inside a message are replaced where they can be found, not every name. Common emails, phone numbers, links and addresses are hidden, not every kind.",
       "chat_consent_text": "My questions in this chat, and a summary of my file and results, are sent to OpenAI, with the people shown as P1 and P2 (a nickname or another spelling goes as I type it). Short quotes are sent only if I ask for them.",
       "modes": [
         {

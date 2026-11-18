@@ -1,7 +1,7 @@
 // Checks for what the person can set about the tracks and the privacy of a run (check.mjs runs these). No browser: the pure parts of the page are called as they are.
 //   minimums   the two numbers for a direction: only a changed number is sent, a number that is not good is refused in plain words, a reset, the words that say it
 //   AI model   which AI reads the tracks: no field for the word rules, only a model that is not the suggestion is sent, a reset when the engine changes, the time and the price follow, a weaker model is not lifted
-//   Incognito  the row of the Upload step, the words, the line on the Review step and on the Results page, the sentence of the cloud tick
+//   Masking    names are always replaced (no Incognito row, words or lines), the sentence of the cloud tick
 // The page itself is tried in a real Chrome with tests/settings_ui.mjs (the fake backend).
 import { S, defaults } from '../js/state.js';
 
@@ -87,33 +87,27 @@ export async function settingsChecks({ need, read, root }) {
     && K.couldNotRead({ tracks_read: { by: 'ai', windows: 2, windows_failed: 2 } }, null, 'claude_cli') === null && K.couldNotRead(failed, null, 'rules') === null && K.couldNotRead({}, null, 'claude_cli') === null && K.couldNotRead(null, null, 'claude_cli') === null, 'model: no offer when only some parts failed, when none was asked, in the first look, when the AI read them, for the word rules, or when the server said nothing');
   need(words(c.text) <= 26 && sentences(c.text).every((s) => words(s) <= 26), 'model: the offer is plain and short');
 
-  // ---- Incognito
-  reset(); K.noteRun({ engine: { key: 'claude_cli', incognito: true, tracks_model: 'haiku' } });
-  need(S.run.engine === 'claude_cli' && S.run.incognito === true && S.run.tracksModel === 'haiku' && K.incognitoRunLine() === 'Read in Incognito', 'incognito: the run remembers what it was asked, and the Results page says "Read in Incognito"');
-  K.noteRun({ engine: { key: 'claude_cli' } }); need(S.run.incognito === false && K.incognitoRunLine() === 'Names were not hidden', 'incognito: a run with the tick off says "Names were not hidden"');
-  K.noteRun({ engine: { key: 'rules' } }); need(S.run.incognito === false && K.incognitoRunLine() === '', 'incognito: the word rules send nothing, so the line says nothing');
-  S.run = null; need(K.incognitoRunLine() === '', 'incognito: a result with no known run says nothing');
-  reset(); need(K.incognitoOnReview() === 'Incognito on', 'incognito: the Upload row of the Review step says "Incognito on" at first (the tick is on by default)');
-  S.incognito = false; need(K.incognitoOnReview() === 'Incognito off', 'incognito: and "Incognito off" when it is off'); S.engine.key = 'rules'; need(K.incognitoOnReview() === '', 'incognito: and nothing for the word rules');
-  need(defaults().incognito === true, 'incognito: the tick starts on (nothing leaves unless the person says; Community Health starts off)');
-  need(W.INCOGNITO_LEAD === 'replace names and personal details before anything goes to the AI' && !('INCOGNITO_TICK' in W), 'incognito: the lead, and no old one-sentence tick');
-  for (const part of [/Names, places and companies written inside the messages are replaced before anything goes to the AI\./, /People are always shown as letters, or as P1, P2 and so on\./, /word list and rules/, /it can miss a name/, /hide a harmless word/, /This screen still shows your own words\./, /Word rules send nothing anywhere\./, /every kind of file, pasted text and recordings/]) need(part.test(W.INCOGNITO_NOTE), 'incognito: the note says it plainly', String(part));
-  // the cloud tick is true with Incognito on
-  for (const t of [W.TICK_CLAUDE, W.TICK_ANTHROPIC, W.TICK_OPENAI]) need(/People are shown as P1 and P2, but a name written inside a message goes as written, unless Incognito is on\./.test(t) && /Common emails, phone numbers, links and addresses are hidden, not every kind\./.test(t), 'incognito: the cloud tick says a name goes as written unless Incognito is on');
+  // ---- Names are always replaced (the Incognito tick was removed on 2026-11-18)
+  reset(); K.noteRun({ engine: { key: 'claude_cli', tracks_model: 'haiku' } });
+  need(S.run.engine === 'claude_cli' && S.run.tracksModel === 'haiku' && !('incognito' in S.run), 'masking: the run remembers its engine and tracks model, and nothing about a tick');
+  K.noteRun({ engine: { key: 'rules' } }); need(S.run.engine === 'rules' && S.run.tracksModel === null, 'masking: the word rules send nothing, so no model is noted');
+  need(!('incognitoRunLine' in K) && !('incognitoOnReview' in K) && !('incognito' in defaults()), 'masking: no Incognito helper and no Incognito setting is left');
+  need(!Object.keys(W).some((k) => /^INCOGNITO/.test(k)), 'masking: no Incognito wording is left');
+  // the cloud tick says what really leaves
+  for (const t of [W.TICK_CLAUDE, W.TICK_ANTHROPIC, W.TICK_OPENAI]) need(/People are shown as P1 and P2, and names written inside a message are replaced where they can be found, not every name\./.test(t) && /Common emails, phone numbers, links and addresses are hidden, not every kind\./.test(t), 'masking: the cloud tick says names inside a message are replaced where they can be found, not every name');
   const opts = JSON.parse(read('mock/options.json'));
-  for (const e of opts.engines) if (e.consent_text) need(e.consent_text === { claude_cli: W.TICK_CLAUDE, anthropic: W.TICK_ANTHROPIC, openai: W.TICK_OPENAI }[e.key], `incognito: the tick of ${e.key} in mock/options.json is the one of wording.js`);
+  for (const e of opts.engines) if (e.consent_text) need(e.consent_text === { claude_cli: W.TICK_CLAUDE, anthropic: W.TICK_ANTHROPIC, openai: W.TICK_OPENAI }[e.key], `masking: the tick of ${e.key} in mock/options.json is the one of wording.js`);
 
   // ---- the page's own files
   const steps = read('js/steps.js'), set = read('js/settings.js'), core = read('js/settings_core.js'), css = read('css/settings.css'), idx = read('index.html'), print = read('css/print.css');
-  need(/function incognitoBox\(\)/.test(steps) && /class: 'incognito-box'/.test(steps) && /h\('b', null, 'Incognito'\)/.test(steps) && /'aria-describedby': nid/.test(steps) && /INCOGNITO_LEAD/.test(steps) && /INCOGNITO_NOTE/.test(steps) && !/INCOGNITO_TICK/.test(steps), 'incognito: the row has the bold word, the lead and a note that the box is described by');
-  need((steps.match(/incognitoBox\(\)/g) || []).length === 3, 'incognito: the row is in the card "Here is what we found" and before the file (the function and its two places)');
-  need(/\.\.\.\(S\.incognito \? \{ incognito: true \} : \{\}\)/.test(steps) && /\.\.\.minPayload\(\)/.test(steps) && /\.\.\.\(tracksModelPayload\(\) \? \{ tracks_model: tracksModelPayload\(\) \} : \{\}\)/.test(steps), 'payload: incognito, tracks_model and tracks_min are put in the request only when they are set');
-  need(/noteRun\(body\)/.test(steps) && /incognitoOnReview\(\)/.test(steps) && /tracksChoiceLine\(engine\)/.test(steps) && /minProblem\(\)/.test(steps), 'page: startRun notes what the run was asked, the Upload row, the Review line and the step are wired');
+  need(!/incognito/i.test(steps) && !/INCOGNITO/.test(steps), 'masking: the Upload page has no Incognito row and the request has no Incognito field');
+  need(/\.\.\.minPayload\(\)/.test(steps) && /\.\.\.\(tracksModelPayload\(\) \? \{ tracks_model: tracksModelPayload\(\) \} : \{\}\)/.test(steps), 'payload: tracks_model and tracks_min are put in the request only when they are set');
+  need(/noteRun\(body\)/.test(steps) && /tracksChoiceLine\(engine\)/.test(steps) && /minProblem\(\)/.test(steps), 'page: startRun notes what the run was asked, the Review line and the step are wired');
   need(/clearTracksModel\(\)/.test(steps) && /clearTracksModel\(\)/.test(read('js/apply.js')) && /keepTracksModelValid\(\)/.test(read('js/app.js')) && /S\.run = null/.test(read('js/forget.js')), 'page: the choice is cleared when the engine changes (the Engine step, Ask Felixa) and when the list no longer has it, and the run is forgotten with the results');
-  need(/addRunLine\(strip\)/.test(read('js/results.js')) && /retryBox\(R, ctx\)/.test(read('js/results.js')), 'page: the Results page has the Incognito line and the offer to run again');
+  need(!/addRunLine/.test(read('js/results.js')) && /retryBox\(R, ctx\)/.test(read('js/results.js')), 'page: the Results page has no Incognito line and keeps the offer to run again');
   need(!/innerHTML|insertAdjacentHTML|\beval\(/.test(set + core) && !/https?:\/\//.test((set + core + css).replace(/\/\/.*$/gm, '')) && !/\.style\.[a-z]+ *=|setAttribute\('style'/.test(set), 'settings: text nodes only, no external address, no inline style');
   need(!/localStorage|sessionStorage|indexedDB|document\.cookie/.test(set + core), 'settings: nothing is remembered across a reload');
-  need(/<link rel="stylesheet" href="css\/settings\.css">/.test(idx) && /\.track-extras, \.incognito-box/.test(print), 'settings: the style sheet is linked and the boxes are not printed');
+  need(/<link rel="stylesheet" href="css\/settings\.css">/.test(idx) && /\.track-extras/.test(print) && !/incognito/i.test(print), 'settings: the style sheet is linked and the boxes are not printed');
   need(/min-height: 44px/.test(css) && /\.set-reset \{[^}]*min-height: 44px/.test(css) && /\.tm-opt \{[^}]*min-height: 44px/.test(css) && /\.min-field \.input \{[^}]*min-height: 44px/.test(css) && !/\d+px; *font-size|font-size: *\d+px/.test(css), 'settings: every control is 44 px high and the text is in rem');
   need(/MIN_CHANCE = 'With few messages, chance alone can look like a direction\. A calculation, not a test: 4 messages with the wording, placed at random among 60, are called up or down about 1 time in 3\. Among 120 it is about 1 time in 45\.';/.test(core), 'settings: the chance sentence is written once, on its own line, as the server test expects');
 }

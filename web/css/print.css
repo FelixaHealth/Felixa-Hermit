@@ -28,7 +28,7 @@
 
   /* ---- what does not print: the page frame, every control, the chat, the meter ---- */
   .topbar, .privacy-strip, .stepper, .setup, .skip, .no-print, .filters, .export-row, .panel-foot, .toast, .drawer, .scrim, .footer .no-print, .welcome,
-  #chat-root, #review-root, .track-extras, .incognito-box, #overlay, #toast-host, dialog, .teach-check, .teach-keep, .live-banner, .lens, .rv, .rv-start, .rv-overlay, .btn, .link-btn, .dg-words, .callout .actions,
+  #chat-root, #review-root, .track-extras, #overlay, #toast-host, dialog, .teach-check, .teach-keep, .live-banner, .lens, .rv, .rv-start, .rv-overlay, .btn, .link-btn, .dg-words, .callout .actions,
   .new-tag, .res-tabs, .setup-run, .rv-steps, .step-mark, .made-changed { display: none !important; }                           /* "New" and "Changed" mean "since the quick results": paper has no "before" (audit wave 3, P-11) */
 
   /* ---- the page is one column of blocks ---- */

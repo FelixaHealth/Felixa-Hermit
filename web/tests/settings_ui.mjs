@@ -1,8 +1,8 @@
-// Tries, in a real Chrome (headless) with the fake backend (?mock=1), what the person can set under the tracks and about Incognito:
+// Tries, in a real Chrome (headless) with the fake backend (?mock=1), what the person can set under the tracks (and that there is no Incognito row any more):
 //   the Track group of the Focus step (the two minimums for a direction, which AI reads the tracks): the controls are there at 320 and 1280 px, 44 px high, usable with the keyboard, hidden while no track is ticked (and the
 //   model box for the word rules), a number that is not good stops the step, the two resets; the Review step (the words, the model line, the Upload row); the request the fake server gets (a field only when a number or a model
-//   was changed; nothing for the word rules; nothing for an older server); the results (what a lowered number does to a row, the Incognito line, the offer to run again with the next best AI);
-//   the Incognito row on the Upload step (before the file, and in the card "Here is what we found" after it) and what unticking it sends.
+//   was changed; nothing for the word rules; nothing for an older server); the results (what a lowered number does to a row, the offer to run again with the next best AI);
+//   and that the Upload step, the Review step, the request and the Results strip have no Incognito row, field or line.
 // Run: node web/tests/settings_ui.mjs      (PTB_CHROME sets Chrome)
 import { findChrome, launch } from './browser.mjs';
 import { serveWeb } from './static_server.mjs';
@@ -48,42 +48,24 @@ const REVIEW = `const t = (sel) => [...document.querySelectorAll(sel)].map((e) =
 const web = await serveWeb();
 const chrome = await launch();
 try {
-  // ======== the Incognito row on the Upload step ========
+  // ======== no Incognito row: names are always replaced (the tick was removed on 2026-11-18) ========
   {
     const p = await chrome.page({ width: 1000, height: 1200 });
     await p.goto(`${web.url}&dur=2`);
     await p.sleep(400);
-    const before = await p.eval(`const b = document.querySelector('.incognito-box'); const l = b && b.querySelector('label.incognito-pill'); return b ? { count: document.querySelectorAll('.incognito-box').length, checked: b.querySelector('input').checked, bold: (l.querySelector('b') || {}).textContent, icon: !!l.querySelector('svg'), title: l.title, note: b.querySelector('.incognito-note').textContent, describedBy: !!b.querySelector('input').getAttribute('aria-describedby'), folded: b.querySelector('.incognito-note').classList.contains('sr-only') } : null;`);
-    ok(before && before.count === 1 && before.checked === true && before.bold === 'Incognito' && before.icon && /replace names and personal details before anything goes to the AI/.test(before.title) && before.describedBy, 'upload: Incognito is a small pill with an icon, ticked, and its words are in a tip', before);
-    ok(before && before.folded && /replaced before anything goes to the AI/.test(before.note) && /can miss a name/.test(before.note) && /still shows your own words/.test(before.note) && /Word rules send nothing anywhere/.test(before.note), 'upload: the long note is folded away (read out by a screen reader) and says what it does and what it can miss');
+    ok(await p.eval(`return !document.querySelector('.incognito-box, .incognito-pill, input[aria-label="Incognito"]') && !/Incognito/.test(document.querySelector('main').innerText);`), 'upload: there is no Incognito row before the file');
     ok(await p.eval(LOAD), 'the sample chat is read');
-    const after = await p.eval(`const b = document.querySelector('.incognito-box'), file = document.querySelector('.found-row .found-tile'); const bb = b.getBoundingClientRect(), fb = file.getBoundingClientRect(); return { count: document.querySelectorAll('.incognito-box').length, checked: b.querySelector('input').checked, sameRow: bb.top < document.querySelector('.found-tiles').getBoundingClientRect().top && fb.top < document.querySelector('.found-tiles').getBoundingClientRect().top, diff: [...file.querySelectorAll('button')].map((x) => x.getAttribute('aria-label')).join(), heading: !document.querySelector('.section-title') };`);
-    ok(after.count === 1 && after.checked && after.sameRow && after.diff === 'Edit' && after.heading, 'upload: after the file, Incognito sits with the File tile in the first row, with an Edit icon in the tile, and there is no heading row', after);
-    // the pill holds a native checkbox: 44 px to touch, and unticking it holds for the run
-    const size = await p.eval(`const l = document.querySelector('.incognito-box label').getBoundingClientRect(); return [Math.round(l.width), Math.round(l.height)];`);
-    ok(size[1] >= 44, 'upload: the pill is at least 44 px high', size);
-    await p.eval(`document.querySelector('.incognito-box input').click(); await new Promise((r) => setTimeout(r, 150)); return true;`);
-    ok(await p.eval(`return (await import('/js/state.js')).S.incognito === false;`), 'upload: unticking sets S.incognito false');
+    ok(await p.eval(`return !document.querySelector('.incognito-box') && !/Incognito/.test(document.querySelector('main').innerText) && !!document.querySelector('.found-row .found-tile');`), 'upload: after the file there is no Incognito row, and the File tile is there');
     await p.eval(WATCH);
     await p.eval(TO_FOCUS()); await p.eval(TICK('conflict'));
     const review = await p.eval(TOREVIEW); ok(review === 'review', 'the Review step is reached', review);
     const r1 = await p.eval(REVIEW);
-    ok(/Incognito off/.test(r1.rows.Upload) && /sample-workplace-chat\.txt/.test(r1.rows.Upload), 'review: the Upload row says "Incognito off" next to the file', r1.rows.Upload);
+    ok(!/Incognito/.test(r1.rows.Upload) && /sample-workplace-chat\.txt/.test(r1.rows.Upload), 'review: the Upload row names the file and says nothing about Incognito', r1.rows.Upload);
     await p.eval(RUN);
     const sent = await p.eval(`return window.__body;`);
-    ok(sent && sent.engine.key === 'claude_cli' && !('incognito' in sent.engine) && !('tracks_model' in sent.engine) && !('tracks_min' in sent) && JSON.stringify(sent.tracks) === '["conflict"]', 'run: unticked Incognito sends no incognito field, and nothing else about the tracks changed what is sent', sent);
+    ok(sent && sent.engine.key === 'claude_cli' && !('incognito' in sent.engine) && !('tracks_model' in sent.engine) && !('tracks_min' in sent) && JSON.stringify(sent.tracks) === '["conflict"]', 'run: the request has no incognito field, and nothing else about the tracks changed what is sent', sent);
     const line = await p.eval(`const box = [...document.querySelectorAll('.summary-strip .stat')].find((x) => x.querySelector('.k').textContent === 'Engine'); return { text: box.textContent.replace(/\\s+/g, ' ').trim(), run: (box.querySelector('[data-run]') || {}).textContent };`);
-    ok(line.run === 'Names were not hidden', 'results: with the tick off the strip under the engine says "Names were not hidden"', line);
-    // run again with the tick on: the box on the Upload step is ticked again by the person; the request carries incognito true and the line says so
-    await p.eval(`document.querySelector('.stepper [data-step=upload], .step-btn') ; return true;`);
-    const go = await p.eval(`${SLEEP} const b = [...document.querySelectorAll('.step-btn')].find((x) => x.textContent.includes('Upload')); b.click(); await sleep(400); const i = document.querySelector('.incognito-box input'); if (!i.checked) i.click(); await sleep(150); return i.checked;`);
-    ok(go === true, 'upload: the row can be ticked again from the stepper after the file was read');
-    await p.eval(`${SLEEP} for (let i = 0; i < 6; i++) { const b = [...document.querySelectorAll('.step-btn')].find((x) => x.textContent.includes('Review')); if (b && !b.disabled) { b.click(); break; } await sleep(150); } await sleep(400); return true;`);
-    const r2 = await p.eval(REVIEW); ok(/Incognito on/.test(r2.rows.Upload), 'review: and "Incognito on" when it is ticked', r2.rows.Upload);
-    await p.eval(RUN);
-    const sent2 = await p.eval(`return window.__body;`); ok(sent2 && sent2.engine.incognito === true, 'run: ticked Incognito sends incognito true', sent2);
-    const line2 = await p.eval(`const box = [...document.querySelectorAll('.summary-strip .stat')].find((x) => x.querySelector('.k').textContent === 'Engine'); return (box.querySelector('[data-run]') || {}).textContent;`);
-    ok(line2 === 'Read in Incognito', 'results: with the tick on the strip says "Read in Incognito"', line2);
+    ok(line.run === undefined && !/Incognito|not hidden/.test(line.text), 'results: the strip under the engine has no Incognito line', line);
     ok(p.logs.length === 0, 'no error on the console on the Upload step and the run', p.logs);
     await p.close();
   }

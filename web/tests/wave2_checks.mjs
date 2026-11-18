@@ -9,8 +9,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // The shared words, as the brief for this wave wrote them. Every one is checked letter for letter, here and in the page.
 export const WORDS = {
-  TICK_CLAUDE: 'My chat text and any question I type go to Anthropic through my Claude login. People are shown as P1 and P2, but a name written inside a message goes as written, unless Incognito is on. Common emails, phone numbers, links and addresses are hidden, not every kind.',
-  TICK_ANTHROPIC: 'My chat text and any question I type go to Anthropic. People are shown as P1 and P2, but a name written inside a message goes as written, unless Incognito is on. Common emails, phone numbers, links and addresses are hidden, not every kind.',
+  TICK_CLAUDE: 'My chat text and any question I type go to Anthropic through my Claude login. People are shown as P1 and P2, and names written inside a message are replaced where they can be found, not every name. Common emails, phone numbers, links and addresses are hidden, not every kind.',
+  TICK_ANTHROPIC: 'My chat text and any question I type go to Anthropic. People are shown as P1 and P2, and names written inside a message are replaced where they can be found, not every name. Common emails, phone numbers, links and addresses are hidden, not every kind.',
   // the tick inside Ask Felixa: the page and the server say the very same words (wave 3, CO-03: the page used to have its own, shorter sentence). claude: through the Claude login (claude_cli), else the Anthropic API.
   CHAT_TICK_SERVER: (claude) => `My questions in this chat, and a summary of my file and results, are sent to Anthropic${claude ? ' through my Claude login' : ''}, with the people shown as P1 and P2 (a nickname or another spelling goes as I type it). Short quotes are sent only if I ask for them.`,
   DANGER_NOTE: 'Felixa sets aside messages that use clear words about threats or self-harm. It works best in English, Polish and Spanish, and it can miss some.',

@@ -100,3 +100,24 @@ def test_end_to_end_no_name_reaches_the_ai_with_incognito(tmp_path, monkeypatch)
             time.sleep(1)
     sent = log.read_text()
     assert len(sent) > 1000 and not [n for n in ("Anna", "Piotr", "Acme", "Warsaw", "Ewa", "Tesco") if n in sent]
+
+
+@pytest.mark.parametrize("incognito", [None, False, True])
+def test_names_are_always_hidden_whatever_the_old_incognito_field_says(tmp_path, monkeypatch, incognito):
+    """The Incognito tick was removed on 2026-11-18 (privacy plan, step 7): a name inside a message never reaches a cloud AI, with the field left out, false or true."""
+    log = tmp_path / "prompts.log"; fake = tmp_path / "claude"
+    fake.write_text(f'#!/bin/bash\ncat >> "{log}"\necho \'{{"type":"result","subtype":"success","is_error":false,"result":"{{\\"windows\\":[]}}"}}\'\n'); fake.chmod(0o755)
+    monkeypatch.setenv("PTB_CLAUDE_BIN", str(fake)); monkeypatch.setenv("PTB_DATA_DIR", str(tmp_path / "d"))
+    chat = ("Ted: Anna told me that Piotr from Acme will meet us in Warsaw.\nMarla: Ted, you never listen. Call Ewa at Tesco.\nTed: Why do you always do this, Marla?\n"
+            "Marla: You promised Anna and Piotr. Where is the report?\nTed: I will send it tomorrow.\nMarla: You said that last week too.\n")
+    import time
+    with TestClient(main.create_app()) as c:
+        up = c.post("/api/upload", data={"text": chat}).json()["upload_id"]
+        eng = {"key": "claude_cli", "consent_cloud": True}
+        if incognito is not None: eng["incognito"] = incognito
+        jid = c.post("/api/analyse", json={"upload_id": up, "timeframe": {"mode": "all"}, "volume": {"mode": "all"}, "sensitivity": "balanced", "engine": eng, "context": {"key": "general", "areas": []}}).json()["job_id"]
+        for _ in range(120):
+            if c.get(f"/api/jobs/{jid}").json()["state"] in ("done", "error"): break
+            time.sleep(1)
+    sent = log.read_text()
+    assert len(sent) > 1000 and not [n for n in ("Anna", "Piotr", "Acme", "Warsaw", "Ewa", "Tesco") if n in sent]

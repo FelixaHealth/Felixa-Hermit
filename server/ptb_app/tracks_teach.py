@@ -398,7 +398,7 @@ def guide(label_note: str = "", offline: bool = False) -> dict:
             {"title": "Test before you trust", "text": "Ask the new model each window of eval.jsonl, and compare its answers with the ones in the file. Compare it with the stock model. If it is not better, do not use it. "
                                                     "For Empathy you can also measure the new model on the made-up test chats in tests/empathy_ai_sets/final.json. Measure each trained model on it once, and never tune on it.",
              "command": "python tests/empathy_ai_eval.py tests/empathy_ai_sets/final.json --engine ollama --model <name>"},
-            {"title": "Use it, or not", "text": "To use it, choose your new model under 'Which AI reads the tracks' on the Focus step. One model reads the Tracks and Empathy. Nothing changes until you do. Tick Incognito when you use it: the files were made with names hidden."},
+            {"title": "Use it, or not", "text": "To use it, choose your new model under 'Which AI reads the tracks' on the Focus step. One model reads the Tracks and Empathy. Nothing changes until you do. Names are always hidden before an AI reads a chat, as they were in the files."},
         ],
         "words": [
             {"term": "Window", "text": "A stretch of up to 30 messages with 3 earlier lines. One window is one example."},

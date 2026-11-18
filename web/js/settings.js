@@ -5,7 +5,7 @@ import { S } from './state.js';
 import { announce } from './ui.js';
 import { approx, dollars, cap } from './live.js';
 import { MIN_LEGEND, MIN_HINT, MIN_HITS_LABEL, MIN_READ_LABEL, MIN_WARN, MIN_FLOOR, MIN_CHANCE, MIN_RESET, MODEL_LEGEND, MODEL_HINT, MODEL_RESET, MIN_DEFAULT, MIN_RANGE,
-  setMin, minValue, minChosen, resetMin, clearMinProblems, incognitoRunLine, couldNotRead, tracksOptions, suggestedTrack, chosenTracksModel, pickTracksModel, trackLabel } from './settings_core.js';
+  setMin, minValue, minChosen, resetMin, clearMinProblems, couldNotRead, tracksOptions, suggestedTrack, chosenTracksModel, pickTracksModel, trackLabel } from './settings_core.js';
 
 // figures(id) -> { sec, usd }: the seconds and the price that the Tracks pass adds with that model (steps.js knows the chat and the depth). onChange runs after a choice, so the summaries follow.
 export function trackExtras({ figures, onChange, ticked }) {
@@ -70,14 +70,6 @@ export function trackExtras({ figures, onChange, ticked }) {
   }
   refresh();
   return { node, refresh };
-}
-
-// The Results page: the line that says whether the run was read in Incognito, put under the engine in the strip (the strip is drawn by results.js; this finds the box that is called Engine).
-export function addRunLine(strip) {
-  const text = incognitoRunLine();
-  if (!text || !strip) return;
-  const box = [...strip.querySelectorAll('.stat')].find((x) => (x.querySelector('.k') || {}).textContent === 'Engine');
-  if (box) box.append(h('div', { class: 'sub run-line', 'data-run': 'incognito' }, text));
 }
 
 // The Results page: when the model that was asked to read the tracks could not read any part of the chat (the word rules read them), one sentence and a button that picks the next best model and goes to the Review step.

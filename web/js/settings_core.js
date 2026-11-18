@@ -1,5 +1,5 @@
-// What the person can set about the tracks and the privacy of a run, without any DOM (node can test it): the two minimums for a direction, the model that reads the tracks, and Incognito in the words of the Review step and
-// the Results page. The boxes that draw these are in js/settings.js. Nothing here is remembered: it all lives in S for the session, like the rest of the setup.
+// What the person can set about the tracks and the privacy of a run, without any DOM (node can test it): the two minimums for a direction, and the model that reads the tracks.
+// (Incognito was here until 2026-11-18.) The boxes that draw these are in js/settings.js. Nothing here is remembered: it all lives in S for the session, like the rest of the setup.
 //   the owner, 2026-11-03: "Minimum data means minimum number of messages that indicates certain pattern." / "In terms of AI model, let me always choose and suggest best alternative." / "Also, include 'Incognito' after file is uploaded."
 import { S, optionOf } from './state.js';
 
@@ -99,15 +99,9 @@ export function couldNotRead(R, ranWith, key = S.run?.engine || S.engine.key) {
 export function clearTracksModel() { S.engine.tracksModel = null; }
 export function keepTracksModelValid() { if (S.engine.tracksModel && !tracksOptions().some((o) => o.id === S.engine.tracksModel)) S.engine.tracksModel = null; }
 
-/* ---------- Incognito ---------- */
-// What the last run was asked, kept at the start of the run so the Results page can say it: { incognito, engine, tracksModel }. Word rules send nothing anywhere, so Incognito does nothing for them.
+/* ---------- The last run ---------- */
+// What the last run was asked, kept at the start of the run for the Results page: { engine, tracksModel }. (The Incognito tick was removed on 2026-11-18: names inside messages are always replaced before any text goes to an AI.)
 export function noteRun(p) {
   const ai = !!p && p.engine && p.engine.key !== 'rules';
-  S.run = { engine: p?.engine?.key || 'rules', incognito: ai && p.engine.incognito === true, tracksModel: ai ? (p.engine.tracks_model || null) : null };
-}
-export function incognitoOnReview() { return S.engine.key === 'rules' ? '' : (S.incognito !== false ? 'Incognito on' : 'Incognito off'); }
-// The line of the Results page, in the strip where it says which engine read the chat. '' for the word rules or when the run is not known.
-export function incognitoRunLine(run = S.run) {
-  if (!run || run.engine === 'rules') return '';
-  return run.incognito ? 'Read in Incognito' : 'Names were not hidden';
+  S.run = { engine: p?.engine?.key || 'rules', tracksModel: ai ? (p.engine.tracks_model || null) : null };
 }

@@ -330,7 +330,7 @@ def test_a_picture_or_a_page_of_another_site_cannot_fill_the_store(client):
 def test_the_cloud_tick_says_what_really_leaves(client, key):
     t = engine(client.get("/api/options").json(), key)["consent_text"]
     assert t.startswith("My chat text and any question I type go to Anthropic") and t.endswith("not every kind.")              # the exact words are pinned in tests/test_audit2_words.py
-    assert "P1 and P2" in t and "a name written inside a message goes as written, unless Incognito is on." in t and "hidden, not every kind" in t
+    assert "P1 and P2" in t and "and names written inside a message are replaced where they can be found, not every name." in t and "hidden, not every kind" in t
     sentences = [s for s in re.split(r"(?<=[.!?])\s+", t) if s]
     assert len(sentences) == 3 and all(len(s.split()) <= 26 for s in sentences)                           # three short sentences
     assert ("Claude login" in t) == (key == "claude_cli")

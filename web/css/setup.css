@@ -43,7 +43,7 @@
 .depth-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .depth-row .label { margin: 0; }
 
-/* The chat that was found: small tiles with icons; Incognito is a pill with an icon next to the file. */
+/* The chat that was found: small tiles with icons. */
 .found-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; min-width: 0; }
 .found-tiles { display: flex; flex-wrap: wrap; gap: 10px; min-width: 0; }
 .found-tile { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); }
@@ -53,13 +53,6 @@
 .found-tile .k { font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
 .found-tile .v { font-weight: 650; font-size: .9375rem; overflow-wrap: anywhere; }
 .found-tile .edit-file { min-width: 44px; min-height: 44px; margin-left: 4px; padding: 0; flex: none; }
-.incognito-box { display: flex; align-items: center; }
-.incognito-pill { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); color: var(--gold-text); cursor: pointer; }
-.incognito-pill input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.incognito-pill svg { width: 18px; height: 18px; }
-.incognito-pill:has(input:checked) { background: var(--accent-soft); border-color: var(--accent-line); }
-.incognito-pill:not(:has(input:checked)) { opacity: .65; }
-.incognito-pill:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 .pick-seg.seg span { min-height: 44px; }
 
@@ -67,7 +60,6 @@
 .rtab-bar { margin: 4px 0 0; }
 .rtab-panel[hidden] { display: none; }
 @media print { .rtab-panels, .rtab-panel, .rtab-panel[hidden] { display: block !important; } .rtab-panel > * + * { margin-top: 24px; } .rtab-row { display: none; } .rtab-bar { display: none; } }
-.incognito-box, .incognito-box:has(input:checked) { border: 0; background: none; padding: 0; box-shadow: none; }
 
 .rtab-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .print-only { display: none; }

@@ -5,7 +5,7 @@ decides everything else. What is kept:
   - the target must be a speaker label of the chat (P1, P2 ...); anything else is no target
   - a message it gave no entry is not read: it is left out, never counted as calm. A window that gives nothing usable has a reason code and never stops the others
   - the answer is numbers and codes only, so there is nothing to quote and nothing a message could make the AI say; the chat is data, not instructions
-Nothing is stored or logged. Every prompt goes through callers._outgoing like every other pass (contact details hidden, names too when Incognito is on)."""
+Nothing is stored or logged. Every prompt goes through callers._outgoing like every other pass (contact details hidden, names too)."""
 from __future__ import annotations
 from collections import Counter
 from typing import Any, Mapping, Sequence

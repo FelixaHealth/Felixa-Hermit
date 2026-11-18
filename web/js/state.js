@@ -12,7 +12,6 @@ export const defaults = () => ({
   sensitivity: 'balanced',                                     // Level 2 of 4. On the results page the meter moves this too (the level shown), so it is kept for the session.
   engine: { key: 'rules', model: null, consent: false, mode: 'screening', tracksModel: null },      // tracksModel: the model the person chose to read the tracks (null = the suggestion)
   sources: [],                                                 // where the text comes from, ticked on the Upload page (optional, any number): 'chat:email', 'chat:whatsapp', 'comments:posts' ...
-  incognito: true,                                             // names and personal details are replaced before text goes to an AI engine; set on the Upload page
   teach: false,                                                // the tick on the Review step "Keep what the AI read ..." (teach_check.js): off at first, not remembered
   context: { key: 'general', areas: [], banter: null },          // banter: the level the person picked (strict, standard, relaxed); null = the one the context starts at
   // Focus step. all = no explicit pick. cats/subs are ids. text = free question. allForced = user pressed "All categories" on purpose. none = every card was unticked on purpose: no category is taken under consideration
@@ -20,7 +19,7 @@ export const defaults = () => ({
   focus: { cats: [], subs: [], text: '', allForced: false, none: false, listOpen: false, open: [], tracks: [], minHits: null, minRead: null },       // tracks: keys of the Track group (Conflict, Escalation, Empathy, Moral disengagement); none = nothing added
   // consent: the one small tick asked inside the chat, kept for this session only. sugg: suggestions from the last answer.
   chat: { open: false, messages: [], pending: false, consent: false, simple: false, sugg: null, draft: '' },
-  run: null,           // what the last run was asked, for the Results page: { incognito, engine } (settings_core.js, noteRun)
+  run: null,           // what the last run was asked, for the Results page: { engine, tracksModel } (settings_core.js, noteRun)
   jobId: null,
   visited: new Set(),
   result: null,

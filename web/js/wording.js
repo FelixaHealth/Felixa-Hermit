@@ -17,9 +17,9 @@ export function cueParts(cue) {
 
 /* ---------- what the page says it does with the chat: every sentence is true as measured (README, "Privacy"), and these are the words the server uses too ---------- */
 // The tick on the Engine step. The server has the words (consent_text of the engine) and they win; these are the same words for the mock and for an older server.
-export const TICK_CLAUDE = 'My chat text and any question I type go to Anthropic through my Claude login. People are shown as P1 and P2, but a name written inside a message goes as written, unless Incognito is on. Common emails, phone numbers, links and addresses are hidden, not every kind.';
-export const TICK_ANTHROPIC = 'My chat text and any question I type go to Anthropic. People are shown as P1 and P2, but a name written inside a message goes as written, unless Incognito is on. Common emails, phone numbers, links and addresses are hidden, not every kind.';
-export const TICK_OPENAI = 'My chat text and any question I type go to OpenAI. People are shown as P1 and P2, but a name written inside a message goes as written, unless Incognito is on. Common emails, phone numbers, links and addresses are hidden, not every kind.';
+export const TICK_CLAUDE = 'My chat text and any question I type go to Anthropic through my Claude login. People are shown as P1 and P2, and names written inside a message are replaced where they can be found, not every name. Common emails, phone numbers, links and addresses are hidden, not every kind.';
+export const TICK_ANTHROPIC = 'My chat text and any question I type go to Anthropic. People are shown as P1 and P2, and names written inside a message are replaced where they can be found, not every name. Common emails, phone numbers, links and addresses are hidden, not every kind.';
+export const TICK_OPENAI = 'My chat text and any question I type go to OpenAI. People are shown as P1 and P2, and names written inside a message are replaced where they can be found, not every name. Common emails, phone numbers, links and addresses are hidden, not every kind.';
 // The tick inside Ask Felixa: the server's words, letter for letter (main.py, _consent), so the person ticks the same words the server would ask for. If the engine entry of /api/options carries them as chat_consent_text,
 // those win (chat.js); these are the same words for the mock and for a server that does not send them. The key is the engine's: claude_cli (through the Claude login) or anthropic.
 export const CHAT_TICK_CLAUDE = 'My questions in this chat, and a summary of my file and results, are sent to Anthropic through my Claude login, with the people shown as P1 and P2 (a nickname or another spelling goes as I type it). Short quotes are sent only if I ask for them.';
@@ -100,10 +100,6 @@ export const READING_LONG = 'Still reading. A long file can take a few minutes. 
 export const READING_STOPPED = 'Stopped. Nothing was added.';
 export const SOUND_NOT_READY = 'Felixa cannot turn speech into text on this computer yet.';
 
-// Incognito (incognito.py): an option for the AI engines. Names and other personal details inside the messages are replaced before any text goes to the AI.
-// The box is a row like the one in Community Health: the bold word, the lead, and the note under it. People are already letters or P1, P2 in what an AI is sent; the box adds the other names inside the messages.
-export const INCOGNITO_LEAD = 'replace names and personal details before anything goes to the AI';
-export const INCOGNITO_NOTE = 'Names, places and companies written inside the messages are replaced before anything goes to the AI. People are always shown as letters, or as P1, P2 and so on. It is a word list and rules, so it can miss a name, and it can hide a harmless word that looks like a name. This screen still shows your own words. Word rules send nothing anywhere. It works for every kind of file, pasted text and recordings.';
 // Transcribe (transcribe.py): a voice file is turned into text on this computer.
 export const TRANSCRIBE_NOTE = 'A voice file is turned into text on this computer. Nothing is sent anywhere and the sound is not kept. Check the text and add who spoke, like "Name: message".';
 export const TRANSCRIBE_ROUGH = 'This language is read roughly. Please check the text carefully.';

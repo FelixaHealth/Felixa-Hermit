@@ -71,7 +71,7 @@ FATAL = frozenset({"anthropic_key_rejected", "anthropic_forbidden", "anthropic_m
 
 
 def _outgoing(caller, text: str) -> str:
-    """What may leave this computer: emails, phones, links and addresses are masked always; names inside the messages too when the person ticked Incognito (caller.incognito, made by incognito.build)."""
+    """What may leave this computer: emails, phones, links and addresses are masked always; names inside the messages too (caller.incognito, made by incognito.build for every run and chat; the Incognito tick was removed 2026-11-18)."""
     text = mask.mask_text(text)
     hide = getattr(caller, "incognito", None)
     return hide(text) if hide else text

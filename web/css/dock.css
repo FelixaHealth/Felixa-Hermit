@@ -88,7 +88,7 @@ html:not([data-area="new"]) .sidenav .area-new > .steps { display: none; }
   .tabs:not(.rtab-bar) .tab { flex: 1 1 auto; justify-content: center; text-align: center; padding: 0 10px; font-size: .9375rem; white-space: nowrap; }
 }
 
-/* A phone: the found-chat tiles sit two to a row, and Incognito is an icon beside the file. */
+/* A phone: the found-chat tiles sit two to a row. */
 @media (max-width: 599px) {
   .found-row { flex-wrap: wrap; align-items: center; gap: 8px; }
   .found-row > .found-tile { flex: 1 1 0; min-width: 0; }
@@ -134,8 +134,6 @@ html:not([data-area="new"]) .sidenav .area-new > .steps { display: none; }
   .rtab-row > .rtab-bar.tabs { display: flex; flex-wrap: wrap; }
 }
 @media (min-width: 360px) and (max-width: 599px) {
-  .found-row .incognito-pill { padding: 0; width: 44px; justify-content: center; }
-  .found-row .incognito-pill b { display: none; }
 }
 
 /* The menu is a panel (on desktop): the Felixa mark on top, the areas, then About and Settings as rows at the bottom. */
