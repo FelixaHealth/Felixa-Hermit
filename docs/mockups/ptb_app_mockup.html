@@ -996,6 +996,37 @@ svg text{font-family:inherit;fill:var(--ink)}
 #resbox .small{font-size:.875rem}.muted{color:var(--ink-2)}
 #resbox .sr-only{position:absolute;left:-9999px}
 
+
+/* Felixa Chat */
+.fc-launch{position:fixed;right:18px;bottom:18px;z-index:40;display:flex;align-items:center;gap:8px;padding:9px 16px 9px 10px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--ink);box-shadow:0 4px 16px rgba(0,0,0,.18);cursor:pointer;font-weight:600;font-size:13px}
+.fc-launch .bi{width:30px;height:30px;border-radius:50%;background:linear-gradient(115deg,#ecc680,#dc9a4a 55%,#c8643c);color:#2b1a12;display:grid;place-items:center}
+.fc-launch .bi svg,.fc-ava svg{width:19px;height:19px}
+.fc-panel{position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);z-index:50;background:var(--card);border-left:1px solid var(--line2);box-shadow:-8px 0 28px rgba(0,0,0,.16);display:flex;flex-direction:column;transform:translateX(104%);transition:transform .2s}
+.fc-panel.open{transform:none}
+.fc-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--s1)}
+.fc-head .bi{width:30px;height:30px;border-radius:50%;background:linear-gradient(115deg,#ecc680,#dc9a4a 55%,#c8643c);color:#2b1a12;display:grid;place-items:center}
+.fc-head .bi svg{width:19px;height:19px}
+.fc-head h2{margin:0;font-size:15px;flex:1}
+.fc-x{border:0;background:transparent;font-size:20px;cursor:pointer;color:var(--ink2);line-height:1}
+.fc-consent{padding:10px 14px;background:#FAEEDA;border-bottom:1px solid var(--line);font-size:12px;color:#412402;display:grid;gap:6px}
+.fc-consent label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.fc-log{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.fc-msg{display:flex;gap:8px;align-items:flex-start;max-width:92%}
+.fc-msg.me{align-self:flex-end;flex-direction:row-reverse}
+.fc-ava{flex:none;width:26px;height:26px;border-radius:50%;background:var(--s1);border:1px solid var(--line2);display:grid;place-items:center;color:var(--ink)}
+.fc-ava svg{width:16px;height:16px}
+.fc-bub{padding:8px 12px;border-radius:14px;background:var(--s1);font-size:13px;line-height:1.45}
+.fc-bub p{margin:0 0 6px}.fc-bub p:last-child{margin:0}
+.fc-msg.me .fc-bub{background:var(--ink);color:var(--card)}
+.fc-chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}
+.fc-chip{border:1px solid var(--line2);background:transparent;border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer;color:var(--ink)}
+.fc-chip:disabled{opacity:.45;cursor:default}
+.fc-form{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
+.fc-form textarea{flex:1;resize:none;border:1px solid var(--line2);border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;background:var(--card);color:var(--ink)}
+.fc-form button{border:0;border-radius:50%;width:36px;height:36px;background:var(--ink);color:var(--card);cursor:pointer;display:grid;place-items:center}
+.fc-form button:disabled{opacity:.4;cursor:default}
+.fc-form button svg{width:17px;height:17px}
+.fc-foot{padding:0 14px 10px;font-size:11px;color:var(--ink3)}
 </style>
 </head>
 <body>
@@ -1183,6 +1214,16 @@ svg text{font-family:inherit;fill:var(--ink)}
 
 </main>
 </div>
+
+<button class="fc-launch" id="fc-open" type="button" aria-label="Open Felixa Chat"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v3"/><circle cx="12" cy="2.6" r=".6" fill="currentColor"/><rect x="4.5" y="6" width="15" height="12" rx="4"/><path d="M2.5 11v3M21.5 11v3"/><circle cx="9.2" cy="11.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="14.8" cy="11.5" r="1.3" fill="currentColor" stroke="none"/><path d="M9.5 15h5"/><path d="M8.5 18v2.5M15.5 18v2.5"/></svg></span>Felixa Chat</button>
+<aside class="fc-panel" id="fchat" role="complementary" aria-labelledby="fc-t" aria-hidden="true">
+  <header class="fc-head"><span class="bi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v3"/><circle cx="12" cy="2.6" r=".6" fill="currentColor"/><rect x="4.5" y="6" width="15" height="12" rx="4"/><path d="M2.5 11v3M21.5 11v3"/><circle cx="9.2" cy="11.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="14.8" cy="11.5" r="1.3" fill="currentColor" stroke="none"/><path d="M9.5 15h5"/><path d="M8.5 18v2.5M15.5 18v2.5"/></svg></span><h2 id="fc-t">Felixa Chat</h2><button class="fc-x" id="fc-close" type="button" aria-label="Close chat">&times;</button></header>
+  <div class="fc-consent"><label for="fc-ok"><input type="checkbox" id="fc-ok"><span>My questions in this chat, and a summary of my results, are sent to the AI with people shown as P1 and P2. Nothing from this chat is stored.</span></label></div>
+  <div class="fc-log" id="fc-log" role="log" aria-live="polite" aria-label="Conversation with Felixa"><div class="fc-msg"><span class="fc-ava" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v3"/><circle cx="12" cy="2.6" r=".6" fill="currentColor"/><rect x="4.5" y="6" width="15" height="12" rx="4"/><path d="M2.5 11v3M21.5 11v3"/><circle cx="9.2" cy="11.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="14.8" cy="11.5" r="1.3" fill="currentColor" stroke="none"/><path d="M9.5 15h5"/><path d="M8.5 18v2.5M15.5 18v2.5"/></svg></span><div class="fc-bub"><p>Hi, I am Felixa.</p><p>Tick the box above, then ask me about your results, your level or a pattern.</p></div></div></div>
+  <div class="fc-chips" id="fc-chips"><button class="fc-chip" type="button" disabled>Explain this pattern</button><button class="fc-chip" type="button" disabled>Why was this not lowered?</button><button class="fc-chip" type="button" disabled>What should I check first?</button></div>
+  <form class="fc-form" id="fc-form"><textarea id="fc-in" rows="1" maxlength="1000" placeholder="Tick the box above to start" aria-label="Your message to Felixa" disabled></textarea><button type="submit" id="fc-send" aria-label="Send" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-2-7z"/></svg></button></form>
+  <p class="fc-foot">Felixa describes messages, never people. Answers are not proof.</p>
+</aside>
 <script>
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 /* navigation */
@@ -1928,6 +1969,21 @@ document.querySelectorAll('#resbox [data-tab]').forEach(t=>t.addEventListener('c
 (function(){ document.querySelectorAll('#pn-insights .fold-btn').forEach(b=>b.addEventListener('click',()=>{ const open=b.getAttribute('aria-expanded')==='true'; b.setAttribute('aria-expanded',String(!open)); const sec=b.closest('.res-block'); [...sec.children].forEach(c=>{ if(!c.classList.contains('section-title')) c.style.display=open?'none':''; }); })); })();
 
 wpFold(false);          /* the Workplace menu starts folded */
+
+/* Felixa Chat */
+(function(){ const BOTSVG=document.querySelector('#fc-open .bi').innerHTML, panel=document.getElementById('fchat'), ok=document.getElementById('fc-ok'), inp=document.getElementById('fc-in'), send=document.getElementById('fc-send'), log=document.getElementById('fc-log'), chips=[...document.querySelectorAll('#fc-chips .fc-chip')];
+ const open=v=>{ panel.classList.toggle('open',v); panel.setAttribute('aria-hidden',String(!v)); document.getElementById('fc-open').style.display=v?'none':''; if(v) setTimeout(()=>(ok.checked?inp:ok).focus(),150); };
+ document.getElementById('fc-open').onclick=()=>open(true); document.getElementById('fc-close').onclick=()=>open(false); document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&panel.classList.contains('open')) open(false); });
+ ok.onchange=()=>{ inp.disabled=send.disabled=!ok.checked; chips.forEach(c=>c.disabled=!ok.checked); inp.placeholder=ok.checked?'Ask Felixa a question':'Tick the box above to start'; };
+ const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+ const add=(who,t)=>{ const d=document.createElement('div'); d.className='fc-msg'+(who==='me'?' me':''); d.innerHTML=(who==='me'?'':`<span class="fc-ava" aria-hidden="true">${BOTSVG}</span>`)+`<div class="fc-bub"><p>${esc(t)}</p></div>`; log.append(d); log.scrollTop=log.scrollHeight; };
+ const ANS=[[/pattern|map/i,'Push and pull is the strongest pattern here: warm messages, then distance, 2 times between messages 64 and 81. It describes the messages only. Other explanations: the person may be busy. Check whether the warm words ever lead to a plan.'],[/lower|level|strict|relax|normal/i,'At Normal, one stage is taken off only when every condition holds: adults only, a play or rivalry frame, everyone playing along, no real-world cue and the policy says Allowed. A note stays on the chart. High Risk is never lowered.'],[/check|first/i,'Start with the High Risk items, then the strongest flags. Read the messages around each one before you decide.']];
+ const reply=q=>{ const a=ANS.find(x=>x[0].test(q)); setTimeout(()=>add('bot',a?a[1]:'I can explain a pattern, a flag, or why a stage was or was not lowered. Which one would you like?'),350); };
+ const ask=q=>{ q=q.trim(); if(!q) return; add('me',q); reply(q); };
+ document.getElementById('fc-form').onsubmit=e=>{ e.preventDefault(); ask(inp.value); inp.value=''; };
+ inp.onkeydown=e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); document.getElementById('fc-form').requestSubmit(); } };
+ chips.forEach(c=>c.onclick=()=>ask(c.textContent));
+})();
 </script>
 </body>
 </html>
