@@ -1380,25 +1380,25 @@ svg text{font-family:inherit;fill:var(--ink)}
   <div class="grp">Analysis</div>
   <button class="nv" data-s="results"><i class="dot d-s1"></i>Results overview</button>
   <button class="nv" data-s="radar"><i class="dot d-s1"></i>Radar</button>
-  <button class="nv" data-s="bpt"><i class="dot d-s3"></i>Behaviour Patterns</button>
   <button class="nv nvfold" id="pt-fold" type="button" aria-expanded="true" aria-controls="pt-items"><i class="dot d-s1"></i>Pre-toxic Patterns (FEM)<span class="chev" aria-hidden="true">&#9656;</span></button>
   <div id="pt-items" class="nvsub">
     <button class="nv" data-s="fem"><i class="dot d-s2"></i>Stage chart</button>
     <button class="nv" data-s="traction"><i class="dot d-s2"></i>Traction</button>
     <button class="nv" data-s="patterns"><i class="dot d-s1"></i>Patterns Map</button>
+    <button class="nv" data-s="bpt"><i class="dot d-s3"></i>Behaviour Patterns</button>
     <button class="nv" data-s="flags"><i class="dot d-s1"></i>Flags</button>
   </div>
   <button class="nv nvfold" id="te-fold" type="button" aria-expanded="true" aria-controls="te-items"><i class="dot d-s3"></i>Toxic (TEM)<span class="chev" aria-hidden="true">&#9656;</span></button>
   <div id="te-items" class="nvsub">
     <button class="nv" data-s="tem"><i class="dot d-s3"></i>Stage chart</button>
     <button class="nv" data-s="temtrac"><i class="dot d-s3"></i>Traction</button>
+    <button class="nv" data-s="hr"><i class="dot d-hr"></i>High Risk</button>
   </div>
   <button class="nv nvfold" id="dem-fold" type="button" aria-expanded="true" aria-controls="dem-items"><i class="dot d-s0"></i>De-escalation (DEM)<span class="chev" aria-hidden="true">&#9656;</span></button>
   <div id="dem-items" class="nvsub">
     <button class="nv" data-s="dem"><i class="dot d-s0"></i>Stage chart</button>
     <button class="nv" data-s="demtrac"><i class="dot d-s0"></i>Traction</button>
   </div>
-  <button class="nv" data-s="hr"><i class="dot d-hr"></i>High Risk</button>
   <button class="nv" data-s="insights"><i class="dot d-s1"></i>Insights</button>
   <div class="foot">Mockup. Colours follow the onboarding design. Illustrative data, not real results.</div>
 </aside>
@@ -1645,7 +1645,7 @@ function teFold(open){ const b=document.getElementById('te-fold'); b.setAttribut
 function demFold(open){ const b=document.getElementById('dem-fold'); b.setAttribute('aria-expanded',String(open)); document.getElementById('dem-items').classList.toggle('hide',!open); }
 function ptFold(open){ const b=document.getElementById('pt-fold'); b.setAttribute('aria-expanded',String(open)); document.getElementById('pt-items').classList.toggle('hide',!open); }
 const RES={results:['pn-overview','Results'],flags:['pn-flags','Flags'],insights:['pn-insights','Insights']};
-function show(id){ const real=RES[id]?'results':id; if(id==='patterns') setTimeout(()=>{ try{OLD.drawPending(); window.dispatchEvent(new Event('resize'));}catch(e){} },30); $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==real)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===id)); if(WP.includes(id)) wpFold(true); if(id==='patterns'||id==='flags'||id==='fem'||id==='traction') ptFold(true); if(id==='tem'||id==='temtrac') teFold(true); if(id==='dem'||id==='demtrac') demFold(true);
+function show(id){ const real=RES[id]?'results':id; if(id==='patterns') setTimeout(()=>{ try{OLD.drawPending(); window.dispatchEvent(new Event('resize'));}catch(e){} },30); $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==real)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===id)); if(WP.includes(id)) wpFold(true); if(id==='patterns'||id==='flags'||id==='fem'||id==='traction'||id==='bpt') ptFold(true); if(id==='tem'||id==='temtrac'||id==='hr') teFold(true); if(id==='dem'||id==='demtrac') demFold(true);
  if(real==='results'){ const r=RES[id]; document.querySelector('#results .top h1').textContent=r[1]; document.querySelector('#resbox .res-head').classList.toggle('hide',id!=='results'); Object.values(RES).forEach(x=>document.getElementById(x[0]).classList.toggle('hide',x[0]!==r[0])); }
   { const mt=document.getElementById('mtitle'), on=document.querySelector('.nv.on'); if(mt&&on) mt.textContent=on.textContent.trim(); }
  window.scrollTo(0,0); if(id==='fem')drawFem(); if(id==='traction')drawTraction(); if(id==='tem')drawTem(); if(id==='temtrac')drawTemTrac(); if(id==='bpt'){ const f=document.getElementById('bpt-frame'); if(!f.dataset.on){ f.onload=function(){ fitBpt(); setTimeout(fitBpt,300); }; f.srcdoc=document.getElementById('bpt-src').textContent.replace('</style>','.cardp.open{display:block}@media(min-width:701px){.r{grid-template-columns:22px repeat(26,minmax(0,1fr))!important;width:100%!important}.r .t{height:46px;padding:2px}.r .t i,.r .t em,.r .t span{display:none}.r .t u{font-size:9px;right:2px;top:0}.r .t b{font-size:12px;letter-spacing:0;margin-top:14px}.nil{height:46px}.hrg{width:calc(100% - 25px)!important;margin-left:25px;grid-template-columns:repeat(23,minmax(0,1fr))!important}.hrg .t{height:46px;padding:2px}.hrg .t i,.hrg .t em,.hrg .t span{display:none}.hrg .t u{font-size:9px;right:2px;top:0}.hrg .t b{font-size:12px;letter-spacing:0;margin-top:14px}.hrt{margin:8px 0 4px}div[style*=overflow-x]{overflow-x:visible!important}body{margin:12px}}.gband{font:600 10px system-ui;text-align:center;padding-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:end}.gnum{display:flex;flex-direction:column;align-items:center;font-size:9px;line-height:1.1}.gnum b{font-size:11px}.gnum span{color:#888;font-size:8.5px}</style>')+'<scr'+'ipt>('+BPT_JS.toString()+')()</scr'+'ipt>'; f.dataset.on=1; } } if(id==='radar')drawRadar(); else stopRadar(); if(id!=='results') stopOvRadar(); document.getElementById('ov-radar').classList.toggle('hide',id!=='results'); if(id==='dem')drawDem(); if(id==='demtrac')drawDemTrac(); if(id==='results'){ drawOvChart(); drawOvRadar(); } if(id==='reports')drawReports(); }
