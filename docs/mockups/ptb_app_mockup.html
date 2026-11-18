@@ -1333,6 +1333,7 @@ svg text{font-family:inherit;fill:var(--ink)}
 #resbox .summary-strip .stat .v.sm{font-size:.8rem;line-height:1.25}
 #resbox .summary-strip .stat .sub{font-size:.68rem;line-height:1.3}
 #resbox .res-head{display:none!important}
+.vsw{display:inline-flex;margin-left:auto;border:1px solid var(--line2);border-radius:999px;padding:2px;background:var(--card)}.vsw button{border:0;background:transparent;padding:5px 14px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:500}.vsw button.on{background:var(--ink);color:var(--card)}.vsw.hide{display:none}
 
 /* phone and small screens */
 #mbar{display:none}
@@ -1369,7 +1370,7 @@ svg text{font-family:inherit;fill:var(--ink)}
   <button class="grp grpbtn" id="wp-fold" type="button" aria-expanded="false" aria-controls="wp-items"><span class="chev" aria-hidden="true">&#9656;</span>Workplace</button>
   <div id="wp-items" class="hide">
   <button class="nv" data-s="setup"><i class="dot d-ws"></i>Set up (first run)</button>
-  <button class="nv on" data-s="overview"><i class="dot"></i>Overview</button>
+  <button class="nv" data-s="overview"><i class="dot"></i>Overview</button>
   <button class="nv" data-s="events"><i class="dot"></i>Events</button>
   <button class="nv" data-s="reports"><i class="dot"></i>Reports</button>
   <button class="nv" data-s="folders"><i class="dot"></i>Folders</button>
@@ -1378,7 +1379,6 @@ svg text{font-family:inherit;fill:var(--ink)}
   <button class="nv" data-s="usage"><i class="dot"></i>Usage</button>
   </div>
   <div class="grp">Analysis</div>
-  <button class="nv" data-s="results"><i class="dot d-s1"></i>Results overview</button>
   <button class="nv" data-s="radar"><i class="dot d-s1"></i>Radar</button>
   <button class="nv nvfold" id="pt-fold" type="button" aria-expanded="true" aria-controls="pt-items"><i class="dot d-s1"></i>Pre-toxic Patterns (FEM)<span class="chev" aria-hidden="true">&#9656;</span></button>
   <div id="pt-items" class="nvsub">
@@ -1510,7 +1510,7 @@ svg text{font-family:inherit;fill:var(--ink)}
 
 <!-- RESULTS OVERVIEW -->
 <section id="results" class="hide">
-  <div class="top" style="margin-bottom:10px"><h1>Results</h1></div>
+  <div class="top" style="margin-bottom:10px"><h1>Results</h1><div class="vsw" id="vsw-res" role="group" aria-label="View"><button type="button" data-v="radar" class="">Radar</button><button type="button" data-v="results" class="on">Results overview</button></div></div>
   <div id="resbox">
     <div class="res-head"><p class="res-eyebrow">RESULTS</p><h2 class="res-title">What we noticed</h2><p class="res-lead">These messages may come before an argument. A flag is a nudge to take a look and read the messages around it. It is not proof.</p></div>
     <div class="rtab-panels"><div id="pn-overview"><div id="ov-top" style="display:flex;gap:14px;align-items:center;margin-bottom:6px"><div style="flex:1;min-width:0"><div class="summary-strip"><div class="stat"><div class="k">Messages read</div><div class="v ">173</div><div class="sub">out of 180 in your time frame (180 in the file)</div></div><div class="stat"><div class="k">Need a person</div><div class="v ">7</div><div class="sub">set aside by Felixa</div></div><div class="stat"><div class="k">People</div><div class="v sm">20</div><div class="sub"><bdi>Person A</bdi>, <bdi>Person B</bdi>, <bdi>Person C</bdi>, and 17 more</div></div><div class="stat"><div class="k">Engine</div><div class="v sm">Felixa PTB engine: qwen2.5:14b, Screening</div><div class="sub">170 messages read by the AI model</div></div><div class="stat"><div class="k">Context</div><div class="v sm">Workplace</div><div class="sub">No area picked</div></div></div></div><section id="ov-radar" style="flex:none;width:112px"><a id="ov-radar-link" href="#radar" role="link" title="Open the Radar" aria-label="Open the Radar" style="display:block;border-radius:50%;cursor:pointer"><svg id="ov-radar-svg" viewBox="0 0 700 700" width="112" height="112" aria-hidden="true"></svg></a></section></div><section class="res-block" id="ov-chart" aria-label="Escalation and toxic stages over the whole chat"><div id="ov-chart-body"></div></section>
@@ -1569,7 +1569,7 @@ svg text{font-family:inherit;fill:var(--ink)}
 
 <!-- RADAR -->
 <section id="radar" class="hide">
-  <div class="top"><h1>Radar</h1><span class="badge">Level: Normal</span><span class="badge">Frame: Gaming</span></div>
+  <div class="top"><h1>Radar</h1><span class="badge">Level: Normal</span><span class="badge">Frame: Gaming</span><div class="vsw" role="group" aria-label="View"><button type="button" data-v="radar" class="on">Radar</button><button type="button" data-v="results" class="">Results overview</button></div></div>
   <div class="chart" style="padding:12px">
     
     <div style="display:grid;grid-template-columns:minmax(300px,1.6fr) minmax(260px,1fr);gap:16px;align-items:start" id="rdgrid">
@@ -1645,9 +1645,10 @@ function teFold(open){ const b=document.getElementById('te-fold'); b.setAttribut
 function demFold(open){ const b=document.getElementById('dem-fold'); b.setAttribute('aria-expanded',String(open)); document.getElementById('dem-items').classList.toggle('hide',!open); }
 function ptFold(open){ const b=document.getElementById('pt-fold'); b.setAttribute('aria-expanded',String(open)); document.getElementById('pt-items').classList.toggle('hide',!open); }
 const RES={results:['pn-overview','Results'],flags:['pn-flags','Flags'],insights:['pn-insights','Insights']};
-function show(id){ const real=RES[id]?'results':id; if(id==='patterns') setTimeout(()=>{ try{OLD.drawPending(); window.dispatchEvent(new Event('resize'));}catch(e){} },30); $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==real)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===id)); if(WP.includes(id)) wpFold(true); if(id==='patterns'||id==='flags'||id==='fem'||id==='traction'||id==='bpt') ptFold(true); if(id==='tem'||id==='temtrac'||id==='hr') teFold(true); if(id==='dem'||id==='demtrac') demFold(true);
+function show(id){ const real=RES[id]?'results':id; if(id==='patterns') setTimeout(()=>{ try{OLD.drawPending(); window.dispatchEvent(new Event('resize'));}catch(e){} },30); $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==real)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===(id==='results'?'radar':id))); if(WP.includes(id)) wpFold(true); if(id==='patterns'||id==='flags'||id==='fem'||id==='traction'||id==='bpt') ptFold(true); if(id==='tem'||id==='temtrac'||id==='hr') teFold(true); if(id==='dem'||id==='demtrac') demFold(true);
  if(real==='results'){ const r=RES[id]; document.querySelector('#results .top h1').textContent=r[1]; document.querySelector('#resbox .res-head').classList.toggle('hide',id!=='results'); Object.values(RES).forEach(x=>document.getElementById(x[0]).classList.toggle('hide',x[0]!==r[0])); }
   { const mt=document.getElementById('mtitle'), on=document.querySelector('.nv.on'); if(mt&&on) mt.textContent=on.textContent.trim(); }
+ { const vs=document.getElementById('vsw-res'); if(vs) vs.classList.toggle('hide',id!=='results'); }
  window.scrollTo(0,0); if(id==='fem')drawFem(); if(id==='traction')drawTraction(); if(id==='tem')drawTem(); if(id==='temtrac')drawTemTrac(); if(id==='bpt'){ const f=document.getElementById('bpt-frame'); if(!f.dataset.on){ f.onload=function(){ fitBpt(); setTimeout(fitBpt,300); }; f.srcdoc=document.getElementById('bpt-src').textContent.replace('</style>','.cardp.open{display:block}@media(min-width:701px){.r{grid-template-columns:22px repeat(26,minmax(0,1fr))!important;width:100%!important}.r .t{height:46px;padding:2px}.r .t i,.r .t span{display:none}.r .t em{font-size:7.5px;right:2px;bottom:1px}.r .t u{font-size:9px;right:2px;top:0}.r .t b{font-size:12px;letter-spacing:0;margin-top:14px}.nil{height:46px}.hrg{width:calc(100% - 25px)!important;margin-left:25px;grid-template-columns:repeat(23,minmax(0,1fr))!important}.hrg .t{height:46px;padding:2px}.hrg .t i,.hrg .t span{display:none}.hrg .t em{font-size:7.5px;right:2px;bottom:1px}.hrg .t u{font-size:9px;right:2px;top:0}.hrg .t b{font-size:12px;letter-spacing:0;margin-top:14px}.hrt{margin:8px 0 4px}div[style*=overflow-x]{overflow-x:visible!important}body{margin:12px}}.gband{font:600 10px system-ui;text-align:center;padding-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:end}.gnum{display:flex;flex-direction:column;align-items:center;font-size:9px;line-height:1.1}.gnum b{font-size:11px}.gnum span{color:#888;font-size:8.5px}.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px;margin:12px 0 4px;padding:10px 12px;border:1px solid #ddd;border-radius:10px;font-size:12px;line-height:1.35;color:#333;background:#fafaf8}.legend .lt{grid-column:1/-1;font-weight:700;font-size:12px}.legend .li{display:flex;gap:8px;align-items:center}.legend .sw{min-width:36px;height:24px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;background:#f1efe8;border:1px solid #c9c6bb;box-sizing:border-box;padding:0 3px}.legend .wide{grid-column:1/-1}.legend .ch{display:inline-block;min-width:16px;text-align:center;font-weight:700;background:#eceae2;border-radius:4px;padding:0 3px;margin-right:2px}@media(max-width:700px){.legend{grid-template-columns:1fr}}</style>')+'<scr'+'ipt>('+BPT_JS.toString()+')()</scr'+'ipt>'; f.dataset.on=1; } } if(id==='radar')drawRadar(); else stopRadar(); if(id!=='results') stopOvRadar(); document.getElementById('ov-radar').classList.toggle('hide',id!=='results'); if(id==='dem')drawDem(); if(id==='demtrac')drawDemTrac(); if(id==='results'){ drawOvChart(); drawOvRadar(); } if(id==='reports')drawReports(); }
 document.getElementById('te-fold').addEventListener('click',()=>{ const open=document.getElementById('te-fold').getAttribute('aria-expanded')!=='true'; teFold(open); });
 document.getElementById('dem-fold').addEventListener('click',()=>{ const open=document.getElementById('dem-fold').getAttribute('aria-expanded')!=='true'; demFold(open); });
@@ -1831,7 +1832,7 @@ function drawReports(){
 }
 /* confirm */
 $('#conf').onclick=function(){ this.textContent='Confirmed'; this.disabled=true; $('#confnote').textContent='Offence record made: Parent ID P-4F2A7KQ3N2XD, policy HR-SAFETY, stage none (High Risk), confirmed. Expires in 180 days. No chat text was stored.'; };
-show('overview');
+document.querySelectorAll('.vsw button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 
 /* Folders */
 const FO=[['Friday raids',6,'Gaming, Normal'],['Guild leadership chats',4,'Gaming, Strict'],['Tournament weekend',9,'Esports, Normal'],['Archive 2026',12,'Mixed']];
@@ -2867,6 +2868,9 @@ function drawOvChart(){
  renderOv();
 }
 window.drawOvChart=drawOvChart;
+
+/* first view: the Radar */
+show('radar');
 </script>
 <script type="text/plain" id="bpt-src"><!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Behaviour Patterns</title><style>body{font-family:system-ui;margin:20px}h1{font-size:20px;margin:0 0 6px}p,li{font-size:13px;color:#444;line-height:1.5;max-width:1100px}.r{display:grid;gap:3px;margin-bottom:3px;width:max-content}.gh{font-size:11px;font-weight:600;text-align:center;line-height:1.2}.gh small{display:block;font-weight:400;color:#888}.pl{font-size:13px;font-weight:700;color:#555;display:flex;align-items:center;justify-content:center}.t{border-radius:6px;padding:3px;height:74px;position:relative;text-align:center;overflow:hidden}.t i{position:absolute;left:4px;top:2px;font-size:9px;font-style:normal;opacity:.8}.t u{position:absolute;right:4px;top:1px;font-size:12px;text-decoration:none}.t b{display:block;font-size:18px;letter-spacing:1px;margin-top:11px;line-height:1.1}.t span{display:block;font-size:8.5px;line-height:1.1}.t em{position:absolute;right:4px;bottom:2px;font-size:9px;font-style:normal;font-weight:600}.nil{height:74px}.hrt{margin:14px 0 4px;font-size:12px;font-weight:600;color:#333}.hrg{display:grid;gap:3px;width:max-content}.hrg .t{height:70px}.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;margin:8px 0;color:#333}.t:hover{outline:3px solid #333}.rules{display:grid;grid-template-columns:repeat(3,minmax(0,340px));gap:14px;margin:12px 0}.rules div{border:1px solid #ddd;border-radius:8px;padding:10px;font-size:12px;line-height:1.5}.rules h3{margin:0 0 4px;font-size:13px}.src{font-size:11px;color:#666;max-width:1100px}@page{size:A3 landscape;margin:8mm}
 a.t{display:block;text-decoration:none;cursor:pointer}.cardp{display:none;position:fixed;inset:0;z-index:6}.cardp:target{display:block}.veil{position:absolute;inset:0;background:rgba(0,0,0,.25)}.cardin{position:absolute;top:0;right:0;width:540px;max-width:100%;height:100%;background:#fff;box-shadow:-6px 0 24px rgba(0,0,0,.2);overflow-y:auto;padding:20px 22px;font-size:13px;line-height:1.5;color:#333;box-sizing:border-box}.cardin h2{margin:0;font-size:20px}.cardin h3{margin:16px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#777}.cardin .top{display:flex;gap:14px;align-items:center}.cardin .sub{color:#666;font-size:12px}.cardin .x{position:absolute;right:16px;top:8px;font-size:26px;color:#888;text-decoration:none}.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid #ccc;border-radius:14px;padding:2px 9px;font-size:12px;background:#fafafa;color:#333;text-decoration:none}.chip:hover{background:#eee}.chip.on{background:#333;color:#fff;border-color:#333}.facts{display:grid;grid-template-columns:auto 1fr;gap:2px 12px}.facts b{color:#777;font-weight:500}.map svg{width:100%;height:auto;display:block}.map a{cursor:pointer}.card2{background:#f6f5f1;border-radius:8px;padding:8px 10px}.cardin a{color:#2a5db0}
