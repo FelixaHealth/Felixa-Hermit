@@ -9,7 +9,7 @@ One bot that a server admin adds to their server. The admin types `/radar-connec
 ## Set up (once, by you)
 1. In the Discord developer portal make an application, add a bot, turn on the **Message Content** intent, copy the token and the application id.
 2. Copy `.env.example` to `.env` and fill it in. `RADAR_HASH_SECRET` is a long random text kept only in the bot.
-3. Invite link (replace the id): `https://discord.com/oauth2/authorize?client_id=APPLICATION_ID&scope=bot%20applications.commands&permissions=3072` (view channels, send messages for the notice).
+3. Invite link for the Discord application "Felixa Radar" (application id 1573086316659478528, made in the developer portal, Message Content intent on, Public Bot on): `https://discord.com/oauth2/authorize?client_id=1573086316659478528&scope=bot%20applications.commands&permissions=3072` (view channels, send messages for the notice). `DISCORD_CLIENT_ID` in `.env` is the same id.
 4. `npm install && npm start`. The bot must stay online and be able to reach Radar's address (`RADAR_URL`).
 
 ## In Discord (each admin)
