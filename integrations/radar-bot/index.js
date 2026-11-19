@@ -4,7 +4,7 @@ const { Client, GatewayIntentBits, SlashCommandBuilder, ChannelType, REST, Route
 const { createRadarBot } = require('./bot');
 
 for (const k of ['DISCORD_TOKEN', 'DISCORD_CLIENT_ID', 'RADAR_URL', 'RADAR_HASH_SECRET']) if (!process.env[k]) { console.error(`Missing ${k}. See .env.example.`); process.exit(1); }
-const radar = createRadarBot({ url: process.env.RADAR_URL, secret: process.env.RADAR_HASH_SECRET, stateFile: process.env.RADAR_STATE_FILE || './radar-bot-state.json' });
+const radar = createRadarBot({ url: process.env.RADAR_URL, secret: process.env.RADAR_HASH_SECRET, stateFile: process.env.RADAR_STATE_FILE || './radar-bot-state.json', defaultKey: process.env.RADAR_DEFAULT_KEY || '' });
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent] });
 radar.attach(client);
 client.once('clientReady', async () => {

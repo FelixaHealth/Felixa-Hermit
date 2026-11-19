@@ -26,3 +26,7 @@ On disk, in `radar-bot-state.json` (mode 600): per server the Radar key and the 
 - Not run against the real Discord. Message Content access needs Discord's approval once the bot is in 100 or more servers.
 - Radar must be reachable from where the bot runs; it is not hosted yet.
 - Not wired to the Vibecheck bot: this is a separate bot with no `/vibe`, so no email and no OpenAI.
+
+## Keys and the owner dashboard
+- `RADAR_DEFAULT_KEY` in `.env` (optional): `/radar-connect` without a key uses it, so an admin does not paste anything. The bot remembers each server's key in `radar-bot-state.json`.
+- Radar can be linked to Felixa Hermit (set `HERMIT_URL`, `HERMIT_INGEST_KEY`, `RADAR_ORG_ID`, optional `RADAR_WORKPLACE` on the Radar server). Every new Radar key is then remembered in Hermit's **Keys** card and is refused until the owner allows it for an organization or a workplace.

@@ -31,3 +31,6 @@ Discord channel -> Vibecheck bot (`messageCreate`) -> Radar `POST /api/ingest` -
 - Notice wording and who may connect a server (Discord admin only?).
 - Window length default.
 - Does Radar need the Discord channel name anywhere, or only Channel 1, 2?
+
+## Keys and the owner dashboard (Felixa Hermit)
+Radar tells Hermit about each new source key (`server/ptb_app/hermit.py`, off unless `HERMIT_URL`, `HERMIT_INGEST_KEY` and `RADAR_ORG_ID` are set). Hermit's Keys card remembers it and the owner allows it per organization or workplace; until then `/api/ingest` answers 403. Radar asks Hermit about a key at most every 30 seconds; if Hermit is down the last answer holds for 10 minutes, then the key is refused. Only the key, a label and the organization and workplace names go to Hermit, never a message or a person.

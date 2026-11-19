@@ -82,3 +82,9 @@ test('status and sanitize', async () => {
   assert.equal(sanitize('@everyone <@1> http://a.b ' + 'x'.repeat(60)), '[mention] [user] [link] [...]');
   assert.equal(await bot.handleCommand({ commandName: 'vibe' }), false);
 });
+
+test('a default key from the owner connects a server without pasting it, and a bad default is ignored', async () => {
+  const a = make({ defaultKey: KEY1 }); const i = cmd('radar-connect', {}); await a.bot.handleCommand(i);
+  assert.match(i.sent.content, /Channel 1/); assert.equal(a.bot.guilds().g1.key, KEY1);
+  const b = make({ defaultKey: 'not-a-key' }); const j = cmd('radar-connect', {}); await b.bot.handleCommand(j); assert.match(j.sent.content, /Add the key/);
+});

@@ -23,8 +23,11 @@ from pathlib import Path
 from typing import Literal, Optional
 
 from fastapi import APIRouter, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from . import hermit
 
 FILE_NAME = "live_sources.json"
 KEY_PREFIX = "rk_live_"
@@ -236,7 +239,8 @@ def make_source(body: SourceIn):
         _sources[sid] = {"id": sid, "label": body.label, "key_sha256": _hash(key), "max_messages": body.max_messages, "max_hours": body.max_hours,
                          "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "k": body.kind}
         _save()
-        return {**_public(sid), "key": key, "key_note": "Shown once. Radar keeps only a fingerprint of it."}
+    hermit.register("discord_bot" if body.kind == "discord" else "radar_source", body.label, key)         # tells the owner dashboard, if it is connected (hermit.py)
+    return {**_public(sid), "key": key, "key_note": "Shown once. Radar keeps only a fingerprint of it."}
 
 
 @router.get("/api/sources")
@@ -322,6 +326,7 @@ async def ingest(request: Request):
     with _lock:
         _load(); sid = _source_of(_bearer(request))
     if sid is None: return err(401, "unauthorised", "That key does not work.")
+    if not await run_in_threadpool(hermit.allowed, _bearer(request)): return err(403, "not_allowed", "The owner has not allowed this key yet.")
     try:
         data = json.loads(raw)
         body = IngestIn.model_validate(data if isinstance(data, dict) and "messages" in data else {"messages": [data]}) if isinstance(data, dict) else None

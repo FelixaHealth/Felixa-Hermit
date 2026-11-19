@@ -19,7 +19,7 @@ function personHash(secret, guildId, userId) {                 // keyed, and per
 }
 
 function createRadarBot(opts) {
-  const o = Object.assign({ fetchImpl: globalThis.fetch, flushMs: 2000, maxBatch: 50, maxQueue: 500, retries: 3, backoffMs: 1000, stateFile: './radar-bot-state.json' }, opts || {});
+  const o = Object.assign({ fetchImpl: globalThis.fetch, flushMs: 2000, maxBatch: 50, maxQueue: 500, retries: 3, backoffMs: 1000, stateFile: './radar-bot-state.json', defaultKey: '' }, opts || {});
   for (const k of ['url', 'secret']) if (!o[k]) throw new Error(`The Radar bot needs ${k}`);
   const url = o.url.replace(/\/+$/, '') + '/api/ingest';
   let state = { guilds: {} };
@@ -74,7 +74,7 @@ function createRadarBot(opts) {
     }
     const ch = i.options.getChannel('channel') || i.channel;
     if (name === 'radar-connect') {
-      const key = (i.options.getString('key') || '').trim();
+      const key = (i.options.getString('key') || '').trim() || (!g && KEY_RE.test(o.defaultKey) ? o.defaultKey : '');          // the owner's own key (RADAR_DEFAULT_KEY) saves an admin from pasting it
       if (key && !KEY_RE.test(key)) { await say(i, 'That is not a Radar key. Copy it from Radar: Source, Live, Radar bot.'); return true; }
       if (!key && !g) { await say(i, 'Add the key from Radar first: /radar-connect key:<your key>.'); return true; }
       const guild = state.guilds[i.guildId] || (state.guilds[i.guildId] = { key, channels: {} });

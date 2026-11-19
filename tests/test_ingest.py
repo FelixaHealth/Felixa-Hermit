@@ -371,3 +371,32 @@ def test_a_live_reading_names_who_sent_each_message_and_when_but_never_the_text(
     r = client.post(f"/api/sources/{j['id']}/analyse").json()
     assert len(r["meta"]) == 6 and set(m["p"] for m in r["meta"]) == {"P1", "P2"} and all(isinstance(m["t"], float) for m in r["meta"])
     assert not any(t in json.dumps(r) for t in texts) and set(r["meta"][0]) == {"p", "t"}
+
+
+def test_with_the_owner_dashboard_connected_a_key_is_refused_until_the_owner_allows_it(client, monkeypatch):
+    import httpx
+    from ptb_app import hermit
+    monkeypatch.setenv("HERMIT_URL", "http://hermit.test"); monkeypatch.setenv("HERMIT_INGEST_KEY", "hk"); monkeypatch.setenv("RADAR_ORG_ID", "acme")
+    state = {"allowed": False, "registered": [], "up": True}
+
+    def handler(req):
+        if not state["up"]: raise httpx.ConnectError("down")
+        body = json.loads(req.content)
+        if req.headers.get("X-Hermit-Key") != "hk": return httpx.Response(401, json={})
+        if req.url.path == "/api/keyreg": state["registered"].append(body); return httpx.Response(200, json={"fingerprint": hermit.fingerprint(body["secret"])})
+        assert set(body) == {"fingerprint", "org_id", "workplace"} and body["org_id"] == "acme"          # only the fingerprint and where it is used
+        return httpx.Response(200, json={"allowed": state["allowed"]})
+    monkeypatch.setattr(hermit, "transport", httpx.MockTransport(handler)); hermit.forget()
+    j = client.post("/api/sources", json={"label": "Radar bot", "kind": "discord"}).json(); time.sleep(0.3)
+    assert [(r["kind"], r["label"], r["secret"]) for r in state["registered"]] == [("discord_bot", "Radar bot", j["key"])]
+    h = {"Authorization": "Bearer " + j["key"]}; msg = {"channel": "C1", "person": "p_" + "a" * 20, "text": "hello there", "sent_at": "2026-11-19T20:00:00+00:00"}
+    assert client.post("/api/ingest", json={"messages": [msg]}, headers=h).status_code == 403                  # not allowed yet
+    state["allowed"] = True; hermit.forget()
+    assert client.post("/api/ingest", json={"messages": [msg]}, headers=h).status_code == 200
+    state["allowed"] = False                                                                                   # the owner withdraws it: after the 30 s memory it stops
+    assert client.post("/api/ingest", json={"messages": [msg]}, headers=h).status_code == 200
+    hermit.forget(); assert client.post("/api/ingest", json={"messages": [msg]}, headers=h).status_code == 403
+    state["allowed"] = True; hermit.forget(); assert client.post("/api/ingest", json={"messages": [msg]}, headers=h).status_code == 200
+    state["up"] = False                                                                                        # Hermit down: the last answer holds for a while
+    hermit._cache[hermit.fingerprint(j["key"])] = (True, time.time() - 100); assert client.post("/api/ingest", json={"messages": [msg]}, headers=h).status_code == 200
+    hermit._cache[hermit.fingerprint(j["key"])] = (True, time.time() - 1000); assert client.post("/api/ingest", json={"messages": [msg]}, headers=h).status_code == 403
