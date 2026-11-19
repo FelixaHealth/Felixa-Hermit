@@ -3396,11 +3396,11 @@ show('radar');
   })();
   /* Decipher Lab as a guided wizard: one thing on each screen, one big button */
   function dlWizard(rep){
-    let path=null, cur='S';
+    let path='B', cur='1';
     const CMD='cp ~/Library/Messages/chat.db ~/Desktop/';
     const SEQ={A:['A1','A2','3'],B:['1','2','3']};
     const dots=n=>`<div class="wz-dots" aria-label="Step ${n} of 3">${[1,2,3].map(i=>`<i class="${i<n?'done':i===n?'on':''}"></i>`).join('')}</div>`;
-    const big=(t,b)=>{ const n=SEQ[path].indexOf(cur)+1; return `${dots(n)}<div class="wz-h">Step ${n} of 3</div><div class="wz-t">${t}</div>${b}`; };
+    const big=(t,b)=>{ const n=SEQ[path].indexOf(cur)+1; return `${dots(n)}<div class="wz-h">Step ${n} of 3</div><div class="wz-t">${t}</div>${b}<div class="wz-link"><a href="#" id="wz-alt">${path==='B'?'Want one double-click next time? Get Deciphier':'Prefer to copy and paste it yourself?'}</a></div>`; };
     const key=k=>`<span class="wz-key">${k}</span>`;
     const go=(id,label)=>`<div class="so-act" style="justify-content:flex-start"><button class="so-btn pri wz-go" id="${id}">${label}</button></div>`;
     const screens={
@@ -3415,8 +3415,7 @@ show('radar');
     const paint=()=>{ $('so-mb').innerHTML=screens[cur](); bind(); };
     const nxt=()=>{ const q=SEQ[path]; cur=q[q.indexOf(cur)+1]; paint(); };
     const bind=()=>{
-      if($('wz-a')) $('wz-a').onclick=()=>{ path='A'; cur='A1'; paint(); };
-      if($('wz-b')) $('wz-b').onclick=()=>{ path='B'; cur='1'; paint(); };
+      if($('wz-alt')) $('wz-alt').onclick=e=>{ e.preventDefault(); path=path==='B'?'A':'B'; cur=SEQ[path][0]; paint(); };
       if($('wz-next')) $('wz-next').onclick=nxt;
       if($('wz-back')) $('wz-back').onclick=()=>{ cur=path==='A'?'A2':'2'; paint(); };
       if($('wz-fix')) $('wz-fix').onclick=e=>{ e.preventDefault(); cur='F'; paint(); };
@@ -3427,7 +3426,7 @@ show('radar');
       if($('wz-copy')) $('wz-copy').onclick=async()=>{ const b=$('wz-copy'); try{ await navigator.clipboard.writeText(CMD); b.textContent='Copied ✓'; }catch(e){ b.textContent='Select the line and copy it'; } $('wz-after').style.display='block'; $('wz-nx').style.display='flex'; };
       if(cur==='3'){ bindZone('dl',S.find(x=>x.id===rep)); const d=$('dl-demo'); if(d) d.onclick=e=>{ e.preventDefault(); readLocal(sampleExport(),$('fz')); }; }
     };
-    push({title:`<span class="so-ic sc">${IC.dl}</span>Decipher Lab`,html:()=>screens.S(),bind});
+    push({title:`<span class="so-ic sc">${IC.dl}</span>Decipher Lab`,html:()=>screens['1'](),bind});
   }
   function form(pick,rep){
     if(pick==='dl') return dlWizard(rep);
