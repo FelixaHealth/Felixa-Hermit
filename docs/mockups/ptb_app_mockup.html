@@ -1473,6 +1473,9 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 #source .wz-fix .dim{color:var(--ink2);font-size:14px}
 #source .so-sec{margin-top:28px}
 #source .so-sec h2{font-size:17px;letter-spacing:-.01em;margin:0 0 12px}
+#source .so-i{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink2);color:var(--ink2);background:transparent;font:italic 700 13px/1 Georgia,serif;cursor:pointer;transition:.15s;margin-top:1px}
+#source .so-i:hover,#source .so-i:focus-visible{background:var(--ink);color:var(--card);border-color:var(--ink);outline:none}
+#source .so-i-lg{width:26px;height:26px;font-size:15px;margin-left:10px;vertical-align:middle}
 @media(max-width:700px){#source .so-stats{gap:8px}#source .so-stat{padding:10px 12px}#source .so-stat b{font-size:20px}#source .so-tab{padding:8px 11px}#source .so-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#source *{transition:none!important;animation:none!important}}
 
@@ -1623,7 +1626,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 
 <!-- SOURCE -->
 <section id="source" class="hide">
-  <div class="top"><h1>Source</h1></div>
+  <div class="top"><h1>Source</h1><button class="so-i so-i-lg" id="so-info" aria-label="About Source" title="About Source">i</button></div>
   <div class="so-home"><div class="so-tabs" id="so-tabs" role="tablist"></div><div class="so-hint" id="so-hint"></div><div class="so-opts" id="so-opts"></div></div>
   <div id="so-lists"></div>
   <div class="so-ov hide" id="so-ov"><div class="so-md" role="dialog" aria-modal="true" aria-labelledby="so-mt"><div class="so-mh"><h2 id="so-mt"></h2><button class="so-x" id="so-x" aria-label="Close">&times;</button></div><div id="so-mb"></div></div></div>
@@ -3478,13 +3481,28 @@ show('radar');
     }});
   }
   function openKeysRefresh(){ stack.pop(); openKeys(); }
+  /* the "i" icons: what it does, and very easy steps */
+  const INFO={
+    page:['About Source','Source is where your chats come from. Radar reads them and shows people as Person A, B, C. It keeps nothing from the chat.',['Pick a tab: <b>Live</b> (chats as they happen), <b>Upload</b> (a file you already have) or <b>Scrape</b> (public pages, or Messages on your Mac).','Click a card and follow the screen.','Your chat appears in the lists below.']],
+    api:['API','Your own app sends each message to Radar as it is written.',['Click the card, then <b>Connect</b>.','Copy the key. It is shown once.','Put the address and the key in your app.']],
+    discord:['Vibecheck bot','The Vibecheck bot sits in your Discord server and sends the messages of the channels you choose to Radar, live.',['Add the bot to your Discord server.','Click the card, then <b>Connect</b>. Copy the key into the bot settings.','Messages start to arrive.']],
+    text:['Text','Reads a chat file you already have: WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail or zip.',['Export the chat from its app.','Click the card and drop the file.','Done. It shows in Files.']],
+    voice:['Voice','Turns a recording into text on this computer. The sound is not saved.',['Click the card and drop the recording.','Wait while it is turned into text.','Mark who spoke.']],
+    dl:['Decipher Lab','Reads one Apple Messages chat from your Mac. Deciphier copies the Messages file to your Desktop. The chat is read in this page, and only that one chat is used.',['Click the card, then <b>Get Deciphier</b>.','Open it. It says <b>Done</b>.','Drag <b>chat.db</b> in and pick the chat.']],
+    yt:['YouTube','Reads the public comments of one YouTube video. Needs a YouTube key, once.',['Click the card and paste the video link.','Press <b>Start</b>.','If it asks for a key, press <b>Open Keys</b> and paste it.']],
+    rd:['Reddit','Reads the public comments of one Reddit thread. Needs a Reddit key, once.',['Click the card and paste the thread link.','Press <b>Start</b>.','If it asks for a key, press <b>Open Keys</b> and paste it.']],
+    tw:['Twitch','Reads the public chat of a past Twitch broadcast. No key needed.',['Click the card and paste the video link.','Press <b>Start</b>.','Done. It shows in Files.']]
+  };
+  function info(k){ const t=INFO[k]; push({title:`<span class="so-i so-i-lg" style="pointer-events:none">i</span>${t[0]}`,html:()=>`<div class="wz-p" style="margin-top:0">${t[1]}</div><div class="wz-h" style="margin-top:14px">Easy steps</div>${steps(t[2])}<div class="so-act"><button class="so-btn pri" id="in-ok">Got it</button></div>`,bind:()=>{ $('in-ok').onclick=pop; }}); }
+  $('so-info').onclick=()=>info('page');
   function home(tab){
     const g=G.find(x=>x[0]===tab);
     $('so-tabs').innerHTML=G.map(x=>`<button class="so-tab${x[0]===tab?' on':''}" role="tab" aria-selected="${x[0]===tab}" data-t="${x[0]}">${IC[x[0]]}${x[1]}</button>`).join('');
     $('so-hint').textContent=g[2];
-    $('so-opts').innerHTML=g[3].map(i=>`<button class="so-opt" data-k="${i[0]}"><span class="so-ic ${tab}">${IC[i[0]]}</span><span style="flex:1;min-width:0"><b>${i[1]}</b><span class="d">${i[2]}</span></span><span class="so-tag ${TAG[i[3]][1]}">${TAG[i[3]][0]}</span></button>`).join('');
+    $('so-opts').innerHTML=g[3].map(i=>`<button class="so-opt" data-k="${i[0]}"><span class="so-ic ${tab}">${IC[i[0]]}</span><span style="flex:1;min-width:0"><b>${i[1]}</b><span class="d">${i[2]}</span></span><span class="so-tag ${TAG[i[3]][1]}">${TAG[i[3]][0]}</span><span class="so-i" role="button" tabindex="0" data-info="${i[0]}" aria-label="About ${i[1]}" title="About ${i[1]}">i</span></button>`).join('');
     $('so-tabs').querySelectorAll('.so-tab').forEach(b=>b.onclick=()=>home(b.dataset.t));
     $('so-opts').querySelectorAll('.so-opt').forEach(b=>b.onclick=()=>form(b.dataset.k,null));
+    $('so-opts').querySelectorAll('.so-i').forEach(b=>{ const go=e=>{ e.stopPropagation(); e.preventDefault(); info(b.dataset.info); }; b.onclick=go; b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' ') go(e); }; });
   }
   home('live');
   list(); boot();
