@@ -1473,6 +1473,15 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 #live .lv-empty{padding:40px 16px;text-align:center;color:var(--ink2)}
 #live .lv-up{font-size:12px;color:var(--ink2);margin:0 2px 12px}
 @media(max-width:700px){#live .lv-t{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#live #lv-radwrap{margin-bottom:14px}
+#live .lv-rad{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:14px;align-items:start}
+#live #lvsvg,#live #lvtl{display:block;width:100%;height:auto;border-radius:14px}
+#live .lv-side .card{margin-bottom:10px}
+#live .lv-side h3{margin:0 0 8px;font-size:14px}
+#live .lv-pp{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}
+#live .lv-ctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px}
+#live .lv-ctl input{flex:1 1 140px;min-width:0}
+@media(max-width:900px){#live .lv-rad{grid-template-columns:1fr}}
 @media(max-width:700px){#source .so-stats{gap:8px}#source .so-stat{padding:10px 12px}#source .so-stat b{font-size:20px}#source .so-tab{padding:8px 11px}#source .so-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#source *{transition:none!important;animation:none!important}}
 
@@ -1711,6 +1720,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 <!-- RADAR -->
 <section id="live" class="hide">
   <div class="top"><h1>Live</h1><select id="lv-src" class="btn sp" aria-label="Source"></select><button class="btn" id="lv-pause" type="button">Pause</button></div>
+  <div id="lv-radwrap" hidden></div>
   <div id="lv-body"></div>
 </section>
 
@@ -3370,7 +3380,7 @@ show('radar');
 (function(){
   const $=id=>document.getElementById(id); const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const COL=['#2a7a5c','#6b5c06','#8d4a0c','#ae3624','#8e1233'], NM=['Low','Mild','Moderate','High','Very high'];
-  let sel=null, paused=false, busy=false, hist={}, last={}, timer=null;
+  let sel=null, paused=false, busy=false, hist={}, last={}, metaOf={}, timer=null;
   const live=()=>(window.RadarSources?window.RadarSources.all():[]).filter(r=>r.real&&String(r.real).startsWith('src_'));
   const visible=()=>!$('live').classList.contains('hide');
   function fill(){
@@ -3379,7 +3389,7 @@ show('radar');
     if(L.some(r=>r.real===cur)) el.value=cur; sel=el.value||null;
   }
   const t=(s)=>new Date(s).toLocaleTimeString('en-GB');
-  function empty(msg){ $('lv-body').innerHTML=`<div class="card lv-empty"><b style="color:var(--ink)">${msg[0]}</b><div>${msg[1]}</div></div>`; }
+  function empty(msg){ hideRadar(); $('lv-body').innerHTML=`<div class="card lv-empty"><b style="color:var(--ink)">${msg[0]}</b><div>${msg[1]}</div></div>`; }
   function rate(id){ const h=hist[id]||[]; if(h.length<2) return '–'; const b=h[h.length-1]; let a=h[0]; for(const x of h) if(b.t-x.t<=60000){ a=x; break; } const dt=(b.t-a.t)/60000; return dt<=0?'–':(Math.round((b.n-a.n)/dt*10)/10).toString(); }
   function draw(res,src){
     const sm=res.summary||{}, lv=res.levels||[], mx=Math.max(1,...lv.map(x=>x.count)), tl=res.timeline||[], fl=res.flags||[], P=sm.participants||[];
@@ -3412,10 +3422,91 @@ show('radar');
       if(a.status===429){ if(last[sel]) draw(last[sel],src); return; }
       const j=await a.json().catch(()=>null); if(!a.ok||!j||!j.job_id){ if(last[sel]) draw(last[sel],src); else empty(['Could not read yet','Trying again in a few seconds.']); return; }
       for(let i=0;i<30&&visible();i++){ await new Promise(x=>setTimeout(x,700)); const q=await fetch('/api/jobs/'+j.job_id); if(!q.ok) continue; const d=await q.json();
-        if(d.state==='done'&&d.result){ last[sel]=d.result; draw(d.result,src); return; } if(d.state==='failed'||d.state==='error') return; }
+        if(d.state==='done'&&d.result){ last[sel]=d.result; metaOf[sel]=j.meta; draw(d.result,src); setRadar(d.result,j.meta); return; } if(d.state==='failed'||d.state==='error') return; }
     }catch(e){ empty(['Radar could not be reached','Trying again in a few seconds.']); }
     finally{ busy=false; }
   }
+  /* ---- the live Radar: the app's radar picture, driven by the reading of a live source ---- */
+  const PC=['#5ce1ff','#ff9ccf','#ffd166','#9be07a','#c9a6ff','#ff9f68'], LC=['#3ddc84','#c8d34a','#f0b541','#ee7d3b','#e0443d'], LN=['Calm','Low','Mild','Moderate','High','Very high'];
+  const BEH=['Trust Erosion','Covert Manipulation','Social Influence','Division','Exclusion, Isolation','Reputation','Boundaries, Autonomy','Dependency','Authority, Power','Emotional Provocation','Conflict Seeding','Concealment'];
+  const ang=k=>-90+30*k, rpos=(a,st)=>{ const r=60+st/5*250, t=a*Math.PI/180; return [350+r*Math.cos(t),350+r*Math.sin(t)]; };
+  const lc=l=>l<=0?'#3ddc84':LC[Math.min(4,l-1)];
+  const R={model:null,disp:1,scrub:1,follow:true,ang:{},rad:{},T:0,last:0,run:false,raf:0,ni:-1,built:false,lastN:0};
+  const hhmm=sec=>{ const d=new Date(sec*1000), z=v=>String(v).padStart(2,'0'); return z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds()); };
+  function modelOf(res,meta){
+    const N=meta.length, P=[...new Set(meta.map(m=>m.p))].slice(0,6), st=new Array(N+2).fill(0), bh=new Array(N+2).fill(-1), dets=[];
+    (res.flags||[]).forEach(f=>{ const lv=(f.risk&&f.risk.level)||1, c=((f.categories||[])[0]||'').replace('cat','')|0;
+      for(let n=f.first_n;n<=f.last_n&&n<=N;n++){ if(meta[n-1]&&meta[n-1].p===f.actor) st[n]=Math.max(st[n],lv); if(c&&lv>=(bh[n]>0?(st[n]||0):0)) bh[n]=c-1; }
+      dets.push({n:Math.min(N,f.last_n),who:f.actor,to:f.target,lv,beh:c?c-1:-1,name:(f.behaviour&&f.behaviour.name)||'Behaviour'}); });
+    let cur=-1; for(let n=1;n<=N;n++){ if(bh[n]>=0) cur=bh[n]; else bh[n]=cur; }
+    const ps={}; P.forEach(p=>{ ps[p]=new Array(N+2).fill(0); let v=0; for(let n=1;n<=N;n++){ if(meta[n-1].p===p) v=st[n]; ps[p][n]=v; } });
+    const tem=((res.safety&&res.safety.tem&&res.safety.tem.timeline)||[]);
+    return {N,P,st,bh,ps,dets:dets.sort((a,b)=>a.n-b.n),meta,tem,res};
+  }
+  function buildRadar(){
+    $('lv-radwrap').innerHTML=`<div class="lv-rad"><div class="card" style="padding:10px;background:#06222b"><svg id="lvsvg" viewBox="-190 -40 1080 780" role="img" aria-label="Radar of the live conversation"></svg>
+      <div class="lv-ctl" style="color:#9ff0c0"><span id="lvnow" style="font-size:13px;min-width:0;flex:none"></span><input id="lvscr" type="range" min="1" max="1" step="1" aria-label="Move through the conversation"><button class="btn" id="lvlive" type="button">Live</button></div>
+      <svg id="lvtl" viewBox="0 0 1000 150" width="100%" style="margin-top:8px;color:#9ff0c0" role="img" aria-label="Level over the conversation for the group and each person"></svg></div>
+      <div class="lv-side"><div class="card"><h3>Right now</h3><div id="lvgrp" style="font-size:13px"></div></div><div class="card"><h3>People</h3><div id="lvppl"></div></div><div class="card"><h3>Patterns detected so far</h3><div id="lvlog" style="font-size:13px"></div></div></div></div>`;
+    let o='<defs><radialGradient id="lvbg"><stop offset="0" stop-color="#0c4a5a"/><stop offset="1" stop-color="#041a22"/></radialGradient></defs><circle cx="350" cy="350" r="338" fill="#0a3b47" stroke="#2bb7c9" stroke-width="6"/><circle cx="350" cy="350" r="322" fill="url(#lvbg)"/><g id="lvsec"></g>';
+    for(let l=0;l<=5;l++){ const r=60+l/5*250; o+=`<circle cx="350" cy="350" r="${r}" fill="none" stroke="#3ddc84" stroke-opacity="${l?.5:.8}" stroke-width="1.4"/><text x="${350+r*.9659+3}" y="${350-r*.2588-3}" font-size="13" fill="#9ff0c0">${l?'L'+l:''}</text>`; }
+    for(let k=0;k<12;k++){ const t=(ang(k)+15)*Math.PI/180; o+=`<line x1="350" y1="350" x2="${350+322*Math.cos(t)}" y2="${350+322*Math.sin(t)}" stroke="#3ddc84" stroke-opacity=".38"/>`; }
+    o+='<g id="lvlabels"></g><g id="lvsweep"></g><g id="lvedges"></g><g id="lvtrail"></g><g id="lvblips"></g>';
+    $('lvsvg').innerHTML=o;
+    $('lvscr').oninput=e=>{ R.follow=false; R.scrub=+e.target.value; $('lvlive').textContent='Back to live'; };
+    $('lvlive').onclick=()=>{ R.follow=true; $('lvlive').textContent='Live'; };
+    R.built=true;
+  }
+  function buildTl(){
+    const M=R.model, L=70, W=1000, top=14, lh=24, gap=5, bw=(W-L-6)/Math.max(1,M.N), lanes=['G',...M.P], ly=i=>top+i*(lh+gap), x=g=>L+(g-1)*bw;
+    let c=''; lanes.forEach((l,i)=>{ for(let g=1;g<=M.N;g++){ const v=l==='G'?Math.max(0,...M.P.map(p=>M.ps[p][g])):M.ps[l][g]; c+=`<rect x="${x(g).toFixed(1)}" y="${ly(i)}" width="${(bw+.4).toFixed(1)}" height="${lh}" fill="${lc(v)}" fill-opacity="${v?1:.35}"><title>Message ${g}${l==='G'?', group':', '+l}: ${LN[v]}</title></rect>`; } });
+    let lab=''; lanes.forEach((l,i)=>{ lab+=`<text x="4" y="${ly(i)+lh/2+4}" font-size="12" fill="currentColor">${l==='G'?'Group':esc(l)}</text>`; });
+    let d=''; M.dets.forEach(e=>{ d+=`<path d="M${x(e.n)+bw/2},${ly(lanes.length-1)+lh+6} l-5,9 h10z" fill="#e0443d"><title>Message ${e.n}: ${esc(e.name)}</title></path>`; });
+    $('lvtl').innerHTML=c+lab+d+`<line id="lvhead" x1="0" x2="0" y1="${top-6}" y2="${ly(lanes.length-1)+lh+4}" stroke="#fff" stroke-width="2"/>`; R.tl={L,bw};
+  }
+  function frameRadar(ts){
+    if(!R.run) return; const dt=Math.min(.1,(ts-(R.last||ts))/1000); R.last=ts; R.T+=dt; const M=R.model;
+    if(M&&R.built){
+      const tgt=Math.max(1,Math.min(M.N,R.follow?M.N:R.scrub)); const d=tgt-R.disp; if(Math.abs(d)>.005) R.disp+=Math.sign(d)*Math.min(Math.abs(d),dt*(R.follow?2.5:40)); else R.disp=tgt;
+      const n=R.disp, ni=Math.max(1,Math.min(M.N,Math.floor(n+.0001))), beh=M.bh[ni], sw=(R.T*36)%360;
+      let sw2=''; for(let i=0;i<8;i++){ const a0=(sw-i*3)*Math.PI/180, a1=(sw-(i+1)*3)*Math.PI/180; sw2+=`<path d="M350,350 L${350+322*Math.cos(a0)},${350+322*Math.sin(a0)} A322,322 0 0 0 ${350+322*Math.cos(a1)},${350+322*Math.sin(a1)} Z" fill="#3dffa0" fill-opacity="${.09*(1-i/8)}"/>`; }
+      $('lvsweep').innerHTML=sw2;
+      let sec='', lab=''; for(let k=0;k<12;k++){ const a0=(ang(k)-15)*Math.PI/180, a1=(ang(k)+15)*Math.PI/180, act=k===beh, cnt=M.dets.filter(e=>e.beh===k&&e.n<=ni).length;
+        if(act) sec+=`<path d="M350,350 L${350+322*Math.cos(a0)},${350+322*Math.sin(a0)} A322,322 0 0 1 ${350+322*Math.cos(a1)},${350+322*Math.sin(a1)} Z" fill="#3dffa0" fill-opacity=".16"/>`;
+        const a=ang(k)*Math.PI/180, cx=350+352*Math.cos(a), cy=350+352*Math.sin(a), an=Math.cos(a)>.3?'start':Math.cos(a)<-.3?'end':'middle', dy=Math.sin(a)>.6?16:Math.sin(a)<-.6?-6:5;
+        lab+=`<text x="${cx+(an==='start'?6:an==='end'?-6:0)}" y="${cy+dy}" font-size="15" text-anchor="${an}" font-weight="${act||cnt?600:400}" fill="${act?'#7ff0b8':'#cfe9ee'}">${BEH[k]}${cnt?` (${cnt})`:''}</text>`; }
+      $('lvsec').innerHTML=sec; $('lvlabels').innerHTML=lab;
+      const pos={}, cur={}; M.P.forEach((p,pi)=>{ const target=M.ps[p][ni], off=(pi-(M.P.length-1)/2)*20, tA=ang(beh<0?0:beh)+off; if(R.ang[p]==null) R.ang[p]=tA; else { const dd=((tA-R.ang[p]+540)%360)-180; R.ang[p]+=dd*.08; } R.rad[p]=R.rad[p]==null?target:R.rad[p]+(target-R.rad[p])*.12; cur[p]=R.rad[p]; pos[p]=rpos(R.ang[p],R.rad[p]); });
+      const dir={}, lastSt={}; M.P.forEach(p=>{ dir[p]={}; M.P.forEach(q=>dir[p][q]=0); });
+      for(let g=Math.max(2,ni-7);g<=ni;g++){ const w=M.meta[g-1].p, pw=M.meta[g-2].p; if(w!==pw&&dir[w]){ dir[w][pw]+=1+M.st[g]*.5; lastSt[[w,pw].sort().join('|')]=M.st[g]; } }
+      let ed='', top=null; for(let i=0;i<M.P.length;i++) for(let j=i+1;j<M.P.length;j++){ const p=M.P[i], q=M.P[j], ab=dir[p][q], ba=dir[q][p], tot=ab+ba, [x1,y1]=pos[p], [x2,y2]=pos[q];
+        if(tot<=0){ ed+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#9fb7bd" stroke-opacity=".35" stroke-dasharray="2 7"/>`; continue; }
+        const l=lastSt[[p,q].sort().join('|')]||0, from=ab>=ba?p:q, to=ab>=ba?q:p, [fx,fy]=pos[from], [tx,ty]=pos[to], w=Math.min(10,1.6+tot*.7);
+        ed+=`<line x1="${fx}" y1="${fy}" x2="${tx}" y2="${ty}" stroke="${lc(l)}" stroke-opacity=".85" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${l>=3?'':'14 8'}" stroke-dashoffset="${-(R.T*60)}"><title>${esc(from)} to ${esc(to)}: ${LN[l]}</title></line>`;
+        const ux=tx-fx, uy=ty-fy, L=Math.hypot(ux,uy)||1, mx=fx+ux*.62, my=fy+uy*.62, nx=ux/L, ny=uy/L, w2=6+w*.9;
+        ed+=`<polygon points="${mx+nx*w2},${my+ny*w2} ${mx-nx*w2*.6-ny*w2*.7},${my-ny*w2*.6+nx*w2*.7} ${mx-nx*w2*.6+ny*w2*.7},${my-ny*w2*.6-nx*w2*.7}" fill="${lc(l)}" stroke="#eafff4" stroke-opacity=".6"/>`;
+        if(!top||Math.max(ab,ba)>top.dom) top={from,to,dom:Math.max(ab,ba),l}; }
+      $('lvedges').innerHTML=ed;
+      let tr='', bl=''; M.P.forEach((p,pi)=>{ for(let g=Math.max(1,ni-30);g<=ni;g++){ if(M.meta[g-1].p!==p) continue; const off=(pi-(M.P.length-1)/2)*20, [x,y]=rpos(ang(M.bh[g]<0?0:M.bh[g])+off,M.ps[p][g]); tr+=`<circle cx="${x}" cy="${y}" r="2.4" fill="${PC[pi]}" fill-opacity=".4"/>`; }
+        const [x,y]=pos[p], l=Math.round(cur[p]), col=lc(l); bl+=`<g><circle cx="${x}" cy="${y}" r="26" fill="${col}" fill-opacity=".14"/><g transform="translate(${x} ${y})"><circle r="19" fill="#06222b" stroke="${PC[pi]}" stroke-width="3"/><circle cx="0" cy="-5" r="6.4" fill="${col}"/><path d="M-11.5,13a11.5,9.5 0 0 1 23,0z" fill="${col}"/></g><text x="${x}" y="${y+38}" font-size="13" text-anchor="middle" fill="#eafff4">${esc(p.replace('Person ',''))}</text><title>${esc(p)}: ${LN[l]} at message ${ni}</title></g>`; });
+      $('lvtrail').innerHTML=tr; $('lvblips').innerHTML=bl;
+      if(R.tl){ const hx=R.tl.L+(n-1)*R.tl.bw+R.tl.bw/2, h=$('lvhead'); if(h){ h.setAttribute('x1',hx); h.setAttribute('x2',hx); } }
+      if(ni!==R.ni||R.dirty){ R.ni=ni; R.dirty=false; const t0=M.meta[ni-1].t;
+        $('lvnow').textContent=`${hhmm(t0)} · Message ${ni} of ${M.N}${R.follow?' · live':''}`; const sc=$('lvscr'); sc.max=M.N; if(R.follow) sc.value=ni;
+        const gs=Math.max(...M.P.map(p=>M.ps[p][ni])), gp=Math.max(...M.P.map(p=>M.ps[p][Math.max(1,ni-6)])), gt=gs>gp?'rising':gs<gp?'falling':'steady', temS=M.tem[ni-1]&&M.tem[ni-1].stage;
+        $('lvgrp').innerHTML=`<b>Group now: ${LN[gs]}, ${gt}.</b> `+(top?`Most pressure in the last 8 messages: <b>${esc(top.from)} to ${esc(top.to)}</b> (${LN[top.l]}).`:'No exchange between people in the last 8 messages.')+(temS?` Toxic escalation stage ${temS}.`:'');
+        $('lvppl').innerHTML=M.P.map((p,pi)=>{ const l=M.ps[p][ni], l0=M.ps[p][Math.max(1,ni-6)], tw=l>l0?['▲','rising']:l<l0?['▼','falling']:['►','steady']; return `<div class="lv-pp"><svg width="24" height="24" viewBox="-21 -21 42 42" aria-hidden="true"><circle r="19" fill="#06222b" stroke="${PC[pi]}" stroke-width="3"/><circle cx="0" cy="-5" r="6.4" fill="${lc(l)}"/><path d="M-11.5,13a11.5,9.5 0 0 1 23,0z" fill="${lc(l)}"/></svg><span><b>${esc(p)}</b> &middot; ${LN[l]} <span title="Compared with 6 messages ago">${tw[0]} ${tw[1]}</span></span></div>`; }).join('');
+        const dd=M.dets.filter(e=>e.n<=ni).reverse(); $('lvlog').innerHTML=dd.length?dd.map(e=>`<div class="lv-li" style="padding:6px 0"><b>${esc(e.name)}</b><div class="k">Message ${e.n} &middot; ${esc(e.who)} to ${esc(e.to)} &middot; ${LN[e.lv]}${e.beh>=0?' &middot; '+BEH[e.beh]:''}</div></div>`).join(''):'<div class="k">None yet.</div>'; }
+    }
+    R.raf=requestAnimationFrame(frameRadar);
+  }
+  function setRadar(res,meta){
+    if(!meta||meta.length<2) return; const first=!R.model; R.model=modelOf(res,meta); const wrap=$('lv-radwrap'); wrap.hidden=false;
+    if(!R.built) buildRadar(); buildTl(); R.dirty=true; $('lvscr').max=R.model.N;
+    if(first||R.lastN>R.model.N){ R.disp=Math.max(1,R.model.N-12); R.ni=-1; } R.lastN=R.model.N;
+    if(!R.run){ R.run=true; R.last=0; cancelAnimationFrame(R.raf); R.raf=requestAnimationFrame(frameRadar); }
+  }
+  function hideRadar(){ R.run=false; cancelAnimationFrame(R.raf); $('lv-radwrap').hidden=true; R.model=null; R.built=false; R.lastN=0; R.ang={}; R.rad={}; }
   $('lv-src').onchange=()=>{ sel=$('lv-src').value||null; tick(); };
   $('lv-pause').onclick=()=>{ paused=!paused; $('lv-pause').textContent=paused?'Resume':'Pause'; tick(); };
   document.querySelector('.nv[data-s="live"]').addEventListener('click',()=>setTimeout(()=>{ fill(); tick(); },60));

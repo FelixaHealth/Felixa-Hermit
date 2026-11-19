@@ -361,3 +361,13 @@ def test_keys_are_locked_behind_the_access_code(client, monkeypatch):
     from ptb_app import main
     c = TestClient(main.create_app()); h = {"X-Forwarded-For": "203.0.113.9"}
     assert c.get("/api/sources/keys", headers=h).status_code == 401 and c.put("/api/sources/keys/youtube", json={"key": "AIza-secret-value-123"}, headers=h).status_code == 401
+
+
+def test_a_live_reading_names_who_sent_each_message_and_when_but_never_the_text(client):
+    j = client.post("/api/sources", json={"label": "Radar bot", "kind": "api"}).json()
+    texts = ["can we meet tomorrow", "you always do this", "no I do not", "yes you do", "this is pointless", "ok whatever"]
+    msgs = [{"channel": "Channel 1", "person": "p_" + ("a" if i % 2 else "b") * 20, "text": t, "sent_at": f"2026-11-19T20:0{i}:00+00:00"} for i, t in enumerate(texts)]
+    assert client.post("/api/ingest", json={"messages": msgs}, headers={"Authorization": "Bearer " + j["key"]}).status_code == 200
+    r = client.post(f"/api/sources/{j['id']}/analyse").json()
+    assert len(r["meta"]) == 6 and set(m["p"] for m in r["meta"]) == {"Person A", "Person B"} and all(isinstance(m["t"], float) for m in r["meta"])
+    assert not any(t in json.dumps(r) for t in texts) and set(r["meta"][0]) == {"p", "t"}

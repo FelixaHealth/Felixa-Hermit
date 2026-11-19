@@ -810,7 +810,8 @@ def create_app() -> FastAPI:
         jid = store.new_job(uid)
         _requests[jid] = {k: req[k] for k in ("timeframe", "volume", "sensitivity", "context", "focus", "ignored_lines", "repeated_messages")}
         threading.Thread(target=_work, args=(jid, msgs, req, None), daemon=True, name="ptb-job").start()
-        return {"job_id": jid, "upload_id": uid, "messages": len(msgs), "people": len({m["who"] for m in msgs})}
+        return {"job_id": jid, "upload_id": uid, "messages": len(msgs), "people": len({m["who"] for m in msgs}),
+                "meta": [{"p": m["who"], "t": m["t"]} for m in msgs]}          # who sent each message (Person A, B, C) and when, in the order the job reads them: the Live radar joins this with the result; no text
 
     @app.get("/api/jobs/{job_id}")
     def job(job_id: str):
