@@ -59,7 +59,7 @@ td.g{background:#fff !important}
 <tr><td><b>Edition</b></td><td>November 2026</td></tr>
 <tr><td><b>Covers</b></td><td>purpose, how HR reads, coverage, the review screen, the chart marker, release controls, privacy and records, position beside the other readers, and roadmap</td></tr>
 </table>
-<div class="toc"><a href="#s1">1. Overview</a><br><a href="#s2">2. How HR reads</a><br><a href="#s3">3. What HR covers</a><br><a href="#s4">4. Review by a person</a><br><a href="#s5">5. The HR marker on charts</a><br><a href="#s6">6. Release controls</a><br><a href="#s7">7. Privacy and records</a><br><a href="#s8">8. HR beside FEM, TEM and DEM</a><br><a href="#s9">9. Coverage and roadmap</a></div>
+<div class="toc"><a href="#s1">1. Overview</a><br><a href="#s2">2. How HR reads</a><br><a href="#s3">3. What HR covers</a><br><a href="#s4">4. Review by a person</a><br><a href="#s5">5. The HR marker on charts</a><br><a href="#s6">6. Release controls</a><br><a href="#s7">7. Privacy and records</a><br><a href="#s8">8. HR beside FEM, TEM and DEM</a><br><a href="#s9">9. Coverage and roadmap</a><br><a href="#s10">10. Evidence and limits</a></div>
 
 <h2 id="s1"><span class="n">1</span>Overview</h2>
 <p>High Risk (HR) collects messages that match patterns of serious concern: threats, coercion, exposure threats, hostility about who someone is, grooming and similar. Every HR match is <b>held for a person to review</b>. HR describes what a message does and leaves the conclusion about a person to the reviewer.</p>
@@ -166,6 +166,25 @@ td.g{background:#fff !important}
 <tr><td>5</td><td>Privacy and offence records</td><td>masking at upload and the confirmed-offence store run end to end, with expiry and deletion by Parent ID</td></tr>
 </table>
 <p>Today every detector runs ahead of validation, every match is held, and accuracy figures follow real-world testing.</p>
+<h2 id="s10"><span class="n">10</span>Evidence and limits</h2>
+<p>Detectors go live after a validation report and a safeguarding readiness record. This section records what was tested, on which data, and what each score means. Each field is filled once the run is complete.</p>
+<table>
+<tr><th style="width:200px">Item</th><th>Record</th></tr>
+<tr><td>Test data</td><td>consented, de-identified and adjudicated cases; source, size and consent route: <i>to record</i></td></tr>
+<tr><td>Labelling</td><td>two independent labellers; weighted kappa on the detector alert: <i>to record</i> (gate 0.60 or higher)</td></tr>
+<tr><td>Frozen run</td><td>code version and date of the single scored run: <i>to record</i></td></tr>
+<tr><td>Score: alerts held for review</td><td>overall and for each setting (Kids, General, Gaming, adults): <i>to record</i></td></tr>
+<tr><td>Weakest setting</td><td>name and score: <i>to record</i></td></tr>
+<tr><td>Comparison</td><td>against a words-only baseline and a toxicity threshold on the same labels: <i>to record</i></td></tr>
+<tr><td>False alarms</td><td>share of calm, tense and quiet-harm chats marked above the true stage: <i>to record</i></td></tr>
+<tr><td>Missed cases</td><td>every miss listed with its cause: <i>to record</i></td></tr>
+</table>
+<h3>How to read a score</h3>
+<ul>
+<li>A score describes the tested set. A different community or language can score differently.</li>
+<li>Radar marks a pattern for human review. A reviewer decides what follows.</li>
+<li>Thresholds and window sizes are starting values until the labelled run tunes them.</li>
+</ul>
 
 <script>
 /* ---------- glyphs ---------- */
