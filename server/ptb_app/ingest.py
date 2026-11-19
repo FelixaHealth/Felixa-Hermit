@@ -3,6 +3,8 @@
   POST   /api/sources            make a live source; the key is in the answer ONCE (only its SHA-256 is kept)            (the owner's page; behind the access code)
   GET    /api/sources            the live sources: label, channels, counts, people. Never a message.                       (the owner's page)
   DELETE /api/sources/{id}       revoke the key and drop the window                                                       (the owner's page)
+  POST   /api/sources/upload     a chat file or a voice file read into a source (main.py reads it; this module keeps the messages in memory only)
+  GET    /api/sources/{id}/segments, PUT /api/sources/{id}/speakers   the lines of a voice file, and who spoke each (Person A, B, C)
   POST   /api/ingest             one message or a batch, with  Authorization: Bearer <key>                                (the sender; it has no cookie, so the key is its lock)
 
 What is kept, and where:
@@ -18,7 +20,7 @@ import hashlib, hmac, json, os, re, secrets, threading, time
 from collections import deque
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
@@ -30,6 +32,8 @@ TEXT_MAX = 2000                  # characters of one message
 BATCH_MAX = 100                  # messages in one request
 BODY_MAX = 400_000               # bytes of one request
 MAX_SOURCES = 50
+MAX_UPLOADS = 50
+LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 MAX_WINDOW = 5000
 DEFAULT_WINDOW = 1000
 DEFAULT_HOURS = 24
@@ -43,6 +47,7 @@ _lock = threading.RLock()
 _sources: dict[str, dict] = {}   # id -> setup (what is on disk)
 _windows: dict[str, "Window"] = {}   # id -> messages (memory only)
 _loaded_from: Optional[Path] = None
+_uploads: dict[str, dict] = {}   # id -> an uploaded source: its messages (memory only, gone at restart) and what it is
 
 
 def err(status: int, code: str, message: str, **extra) -> JSONResponse:
@@ -65,7 +70,7 @@ def _load() -> None:
     global _loaded_from
     p = _path()
     if _loaded_from == p: return
-    _loaded_from = p; _sources.clear(); _windows.clear()
+    _loaded_from = p; _sources.clear(); _windows.clear(); _uploads.clear()
     try: raw = json.loads(p.read_text("utf-8"))
     except (OSError, ValueError): return
     for s in raw.get("sources", []) if isinstance(raw, dict) else []:
@@ -123,7 +128,13 @@ class Window:
 def snapshot(source_id: str, channel: Optional[str] = None) -> list[dict]:
     """The messages of a window as the analysis reads them ({who, text, t}, plus channel and reply_to), oldest first. For the code that analyses a live source; never sent out of the program by this module."""
     with _lock:
-        _load(); w = _windows.get(source_id)
+        _load()
+        u = _uploads.get(source_id)
+        if u is not None:
+            if u["status"] != "Ready": return []
+            ms = [dict(m) for m in u["messages"] if channel is None or m.get("channel") == channel]
+            return sorted(ms, key=lambda m: m["t"]) if all(m["t"] is not None for m in ms) else ms
+        w = _windows.get(source_id)
         if w is None: return []
         w.prune(time.time())
         return [dict(m) for m in sorted(w.msgs, key=lambda m: m["t"]) if channel is None or m["channel"] == channel]
@@ -131,12 +142,12 @@ def snapshot(source_id: str, channel: Optional[str] = None) -> list[dict]:
 
 def exists(source_id: str) -> bool:
     with _lock:
-        _load(); return source_id in _sources
+        _load(); return source_id in _sources or source_id in _uploads
 
 
 def clear() -> None:
     """Forgets everything in memory (a test, or the end of the program)."""
-    with _lock: _sources.clear(); _windows.clear()
+    with _lock: _sources.clear(); _windows.clear(); _uploads.clear()
     global _loaded_from
     _loaded_from = None
 
@@ -151,6 +162,7 @@ class SourceIn(Strict):
     label: str = Field(min_length=1, max_length=60)
     max_messages: int = Field(DEFAULT_WINDOW, ge=10, le=MAX_WINDOW)
     max_hours: int = Field(DEFAULT_HOURS, ge=1, le=MAX_HOURS)
+    kind: Literal["api", "discord"] = "api"
 
     @field_validator("label")
     @classmethod
@@ -212,7 +224,7 @@ def _source_of(key: Optional[str]) -> Optional[str]:
 
 def _public(sid: str) -> dict:
     s = _sources[sid]; w = _windows.get(sid)
-    return {"id": sid, "label": s["label"], "max_messages": s["max_messages"], "max_hours": s["max_hours"], "created_at": s["created_at"],
+    return {"id": sid, "kind": "live", "k": s.get("k", "api"), "label": s["label"], "max_messages": s["max_messages"], "max_hours": s["max_hours"], "created_at": s["created_at"],
             "messages_in_window": len(w.msgs) if w else 0, "people": len(w.people) if w else 0, "channels": sorted(w.channels) if w else [],
             "total_received": w.total if w else 0, "last_message_at": datetime.fromtimestamp(w.last_at, timezone.utc).isoformat() if w and w.last_at else None}
 
@@ -224,7 +236,7 @@ def make_source(body: SourceIn):
         if len(_sources) >= MAX_SOURCES: return err(409, "too_many", "That is as many live sources as Radar keeps. Remove one first.")
         sid = "src_" + secrets.token_hex(6); key = KEY_PREFIX + secrets.token_urlsafe(32)
         _sources[sid] = {"id": sid, "label": body.label, "key_sha256": _hash(key), "max_messages": body.max_messages, "max_hours": body.max_hours,
-                         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+                         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "k": body.kind}
         _save()
         return {**_public(sid), "key": key, "key_note": "Shown once. Radar keeps only a fingerprint of it."}
 
@@ -232,16 +244,72 @@ def make_source(body: SourceIn):
 @router.get("/api/sources")
 def list_sources():
     with _lock:
-        _load(); return {"sources": [_public(sid) for sid in _sources]}
+        _load(); return {"sources": [_public(sid) for sid in _sources] + [_public_upload(uid) for uid in _uploads]}
 
 
 @router.delete("/api/sources/{sid}")
 def revoke_source(sid: str):
     with _lock:
         _load()
+        if sid in _uploads: _uploads.pop(sid); return {"ok": True}
         if sid not in _sources: return err(404, "not_found", "There is no such source.")
         _sources.pop(sid); _windows.pop(sid, None); _save()
         return {"ok": True}
+
+
+# ---- uploaded sources (a file read once; the messages stay in memory) ------------------------------------------------------------------------------------------------------
+
+def _public_upload(uid: str) -> dict:
+    u = _uploads[uid]
+    return {"id": uid, "kind": "upload", "k": u["k"], "label": u["label"], "format": u["format"], "messages": len(u["messages"]), "people": len({m["who"] for m in u["messages"]}),
+            "first_at": u["first_at"], "last_at": u["last_at"], "relative_times": u["relative"], "incomplete": u["incomplete"], "partial": u["partial"], "status": u["status"], "created_at": u["created_at"]}
+
+
+def add_upload(label: str, k: str, fmt: str, messages: list[dict], *, relative: bool = False, incomplete: int = 0, partial: bool = False, needs_speakers: bool = False) -> Optional[dict]:
+    """Keeps an uploaded chat as a source. People become Person A, B, C in order of first appearance (a name from the file is not kept); a voice file has no speakers yet (`needs_speakers`): its lines wait for
+    PUT /api/sources/{id}/speakers. None when there is no room for one more."""
+    with _lock:
+        _load()
+        if len(_uploads) >= MAX_UPLOADS: return None
+        names: dict[str, str] = {}; out = []
+        for m in messages:
+            who = "Unassigned" if needs_speakers else names.setdefault(m["who"], label_of(len(names)))
+            out.append({"who": who, "text": m["text"], "t": m.get("t"), **({"channel": m["channel"]} if m.get("channel") else {})})
+        ts = [m["t"] for m in out if m["t"] is not None]
+        iso = lambda t: datetime.fromtimestamp(t, timezone.utc).isoformat(timespec="seconds")
+        uid = "up_" + secrets.token_hex(6)
+        _uploads[uid] = {"k": k, "label": label, "format": fmt, "messages": out, "relative": relative, "incomplete": incomplete, "partial": partial, "status": "Add who spoke" if needs_speakers else "Ready",
+                         "first_at": iso(min(ts)) if ts else None, "last_at": iso(max(ts)) if ts else None, "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+        return _public_upload(uid)
+
+
+@router.get("/api/sources/{sid}/segments")
+def segments(sid: str):
+    with _lock:
+        _load(); u = _uploads.get(sid)
+        if u is None or u["status"] != "Add who spoke": return err(404, "not_found", "There is nothing to mark in that source.")
+        return {"segments": [{"n": i + 1, "text": m["text"]} for i, m in enumerate(u["messages"])]}
+
+
+class SpeakersIn(Strict):
+    persons: list[str] = Field(min_length=1, max_length=20000)
+
+    @field_validator("persons")
+    @classmethod
+    def _letters(cls, v):
+        if any(len(x) != 1 or x not in LETTERS for x in v): raise ValueError("persons")
+        return v
+
+
+@router.put("/api/sources/{sid}/speakers")
+def speakers(sid: str, body: SpeakersIn):
+    with _lock:
+        _load(); u = _uploads.get(sid)
+        if u is None or u["status"] != "Add who spoke": return err(404, "not_found", "There is nothing to mark in that source.")
+        if len(body.persons) != len(u["messages"]): return err(422, "invalid_request", "That did not work. Mark every part.")
+        for m, x in zip(u["messages"], body.persons): m["who"] = "Person " + x
+        u["status"] = "Ready"
+        return _public_upload(sid)
 
 
 # ---- the sender's route ----------------------------------------------------------------------------------------------------------------------------------------------------

@@ -701,6 +701,52 @@ def create_app() -> FastAPI:
         threading.Thread(target=_work, args=(jid, up["messages"], req, caller), daemon=True, name="ptb-job").start()
         return {"job_id": jid}
 
+    def make_upload_source(name: str, raw: bytes):
+        """Reads a chat file or a voice file into a source (ingest.py keeps its messages in memory only). A Felixa Decipher Lab export is told by what it says about itself (its schema), not by its name."""
+        try: parsed = parsing.parse(raw, name)
+        except parsing.TooBig as e: return err(413, "too_large", str(e))
+        except MemoryError: return err(413, "too_large", fm.OUT_OF_MEMORY)
+        except parsing.Unreadable as e:
+            if getattr(e, "offer", None) != "transcribe": return ocr_routes.refusal(e, raw, False)
+            st = transcribe.status()
+            if not st["available"]: return err(503, "transcribe_unavailable", st["reason"])
+            try: t = transcribe.transcribe(raw)
+            except transcribe.Unavailable as u: return err(503, "transcribe_unavailable", str(u))
+            except ValueError: return err(422, "unreadable", "That is not a sound file we can read.")
+            lines = [ln for ln in t["text"].split("\n") if ln.strip()]
+            if not lines: return err(422, "no_text_in_file", "We could not hear any speech in that file.")
+            res = ingest.add_upload("Voice", "voice", "Voice recording", [{"who": "", "text": ln, "t": None} for ln in lines], needs_speakers=True)
+            return res or err(409, "too_many", "That is as many sources as Radar keeps. Remove one first.")
+        real = [m for m in parsed.messages if m.get("text") and not m.get("system") and not m.get("left_out")]
+        if not real: return err(422, "no_text_in_file", "We found no messages in that file.")
+        deci = incomplete = 0; partial = False
+        try:
+            head = json.loads(raw.decode("utf-8", "replace")) if raw[:1].lstrip() in (b"{", b"[") or raw.lstrip()[:1] == b"{" else None
+            if isinstance(head, dict) and str(head.get("schema_version", "")).startswith("felixa.messages.privacy"):
+                deci = 1; incomplete = int(head.get("incomplete_message_count") or 0); partial = bool(head.get("record_limit_reached"))
+        except (ValueError, TypeError): pass
+        if not deci and name.lower().endswith(".csv") and raw[:60].lstrip().startswith(b"sequence,sender_alias"): deci = 1          # its CSV has a fixed first line
+        msgs = [{"who": m["who"], "text": m["text"], "t": m["t"], **({"channel": m["channel"]} if m.get("channel") else {})} for m in real]
+        res = ingest.add_upload("Decipher Lab" if deci else "Text file", "dl" if deci else "text", parsed.format, msgs, relative=fm.RELATIVE_NOTE in parsed.warnings, incomplete=incomplete, partial=partial or parsed.total > len(real))
+        return res or err(409, "too_many", "That is as many sources as Radar keeps. Remove one first.")
+
+    @app.post("/api/sources/upload")
+    async def upload_source(request: Request):
+        """A chat file or a voice file into a source: read with the same readers as the Upload tab and the Transcribe tab, kept in memory only, people shown as Person A, B, C."""
+        try: form = await request.form(max_files=1, max_fields=3, max_part_size=limits.upload_cap() + limits.OVERHEAD)
+        except Exception: return err(422, "unreadable", "We could not read that. Choose a file.")
+        try:
+            f = form.get("file"); rid = form.get("read_id")
+            if f is None or not hasattr(f, "read"): return err(422, "unreadable", "Nothing arrived. Choose a file.")
+            raw = await f.read(); name = (getattr(f, "filename", "") or "chat").replace("\\", "/").split("/")[-1]
+        finally: await form.close()
+        sound = filetypes.sniff(raw, False) in ("audio", "video")
+        if len(raw) > (limits.media_budget() if sound else limits.upload_cap(filetypes.is_container(raw))): return err(413, "too_large", fm.TOO_BIG_MEMORY if sound else too_big_text("/api/upload", True))
+        async with watched(request, rid if isinstance(rid, str) else None):
+            try: return await run_in_threadpool(make_upload_source, name, raw)
+            except reading.Cancelled: return err(409, "cancelled", fm.READING_STOPPED)
+            except MemoryError: return err(413, "too_large", fm.OUT_OF_MEMORY)
+
     _live_last: dict[str, float] = {}
 
     @app.post("/api/sources/{sid}/analyse")
@@ -713,7 +759,7 @@ def create_app() -> FastAPI:
         snap = ingest.snapshot(sid)
         if len(snap) < 5: return err(409, "not_enough_messages", "Radar needs at least 5 messages from this source first.")
         _live_last[sid] = now
-        msgs = [{"n": i, "who": m["who"], "text": m["text"], "t": m["t"], "channel": m["channel"]} for i, m in enumerate(snap, 1)]
+        msgs = [{"n": i, "who": m["who"], "text": m["text"], "t": m["t"], **({"channel": m["channel"]} if m.get("channel") else {})} for i, m in enumerate(snap, 1)]
         ctx_key = "online_community"
         req = {"timeframe": TimeframeIn(mode="all").plain(), "volume": VolumeIn(mode="all").model_dump(), "sensitivity": "balanced", "engine": {"key": "rules", "model": None, "mode": None},
                "context": {"key": ctx_key, "areas": contexts.area_labels(ctx_key, []) or [], "banter": contexts.banter_of(ctx_key, None)}, "focus": None, "ignored_lines": 0, "repeated_messages": 0, "tracks": [], "tracks_min": None}

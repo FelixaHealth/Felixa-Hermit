@@ -170,3 +170,87 @@ def test_reading_is_locked_behind_the_access_code(client, monkeypatch):
     from ptb_app import main
     c = TestClient(main.create_app()); h = {"X-Forwarded-For": "203.0.113.9"}
     assert c.post("/api/sources/src_x/analyse", headers=h).status_code == 401
+
+
+# ---- uploaded sources ------------------------------------------------------------------------------------------------------------------------------------------------------
+
+WA = "\n".join(f"12/03/2024, 10:{i:02d} - {'Ann Lindqvist' if i % 2 else 'Bo Strand'}: {t}" for i, t in enumerate(
+    ["hello everyone", "you never listen", "that is not what I said", "whatever, nobody asked you", "stop twisting my words", "fine, I am done with this"]))
+
+
+def up(client, name, data, ctype="application/octet-stream"):
+    return client.post("/api/sources/upload", files={"file": (name, data, ctype)})
+
+
+def test_a_whatsapp_file_becomes_a_source_with_people_as_letters(client):
+    r = up(client, "chat.txt", WA.encode()); assert r.status_code == 200, r.text
+    j = r.json()
+    assert j["kind"] == "upload" and j["k"] == "text" and j["messages"] == 6 and j["people"] == 2 and j["status"] == "Ready" and j["first_at"]
+    listed = json.dumps(client.get("/api/sources").json())
+    assert "Ann" not in listed and "Lindqvist" not in listed and "hello everyone" not in listed
+    from ptb_app import ingest
+    snap = ingest.snapshot(j["id"]); assert {m["who"] for m in snap} == {"Person A", "Person B"} and "Ann" not in json.dumps(snap)
+
+
+def test_an_uploaded_source_can_be_read_and_removed(client):
+    j = up(client, "chat.txt", WA.encode()).json()
+    r = client.post(f"/api/sources/{j['id']}/analyse"); assert r.status_code == 200 and wait_done(client, r.json()["job_id"])["state"] == "done"
+    assert client.delete(f"/api/sources/{j['id']}").status_code == 200 and client.get("/api/sources").json()["sources"] == []
+
+
+def deci_json(messages, **extra):
+    return json.dumps({"schema_version": "felixa.messages.privacy.v1", "source": "apple_messages_local", "privacy_status": "pseudonymized_manual_review_required", "message_count": len(messages),
+                       "incomplete_message_count": 2, "record_limit_reached": False, "messages": messages, **extra}).encode()
+
+
+def test_a_decipher_lab_json_export_is_read_with_its_aliases_and_relative_times(client):
+    msgs = [{"sequence": i + 1, "sender_alias": "Person-001" if i % 2 == 0 else "Person-002", "text": t, "seconds_since_start": i * 40, "source_status": "decoded"}
+            for i, t in enumerate(["can we meet tomorrow", "you always do this", "no I do not", "yes you do", "this is pointless", "ok whatever"])]
+    j = up(client, "export.json", deci_json(msgs)).json()
+    assert j["k"] == "dl" and j["label"] == "Decipher Lab" and j["messages"] == 6 and j["people"] == 2 and j["incomplete"] == 2 and j["relative_times"] is True
+    assert "Person-001" not in json.dumps(client.get("/api/sources").json())
+
+
+def test_a_decipher_lab_csv_export_is_read_too(client):
+    rows = ["sequence,sender_alias,seconds_since_start,source_status,text"] + [f"{i+1},Person-00{1 + i % 2},{i*30},decoded,{t}" for i, t in enumerate(
+        ["hello there", "you never listen", "that is not true at all", "yes it is", "I am leaving now", "bye then"])]
+    j = up(client, "export.csv", "\r\n".join(rows).encode()).json()
+    assert j["k"] == "dl" and j["messages"] == 6 and j["people"] == 2 and j["relative_times"] is True
+
+
+def test_a_file_that_is_not_a_chat_is_refused_in_plain_words(client):
+    r = up(client, "x.bin", b"\x00\x01\x02\x03" * 50); assert r.status_code in (413, 422) and r.json()["message"]
+    assert client.post("/api/sources/upload").status_code == 422 and client.get("/api/sources").json()["sources"] == []
+
+
+def fake_sound():
+    return b"RIFF\x00\x00\x00\x00WAVEfmt " + b"\x00" * 64
+
+
+def test_a_voice_file_is_turned_into_text_and_waits_for_who_spoke(client, monkeypatch):
+    from ptb_app import transcribe
+    monkeypatch.setattr(transcribe, "status", lambda: {"available": True, "reason": "", "english": True, "other": False})
+    monkeypatch.setattr(transcribe, "transcribe", lambda raw: {"text": "first thing said\nsecond thing said\nthird thing said\nfourth thing said\nfifth thing said", "language": "en", "seconds": 1, "rough": False})
+    j = up(client, "talk.wav", fake_sound()).json()
+    assert j["k"] == "voice" and j["status"] == "Add who spoke" and j["messages"] == 5
+    assert client.post(f"/api/sources/{j['id']}/analyse").status_code == 409                         # not before the speakers are marked
+    seg = client.get(f"/api/sources/{j['id']}/segments").json()["segments"]; assert len(seg) == 5 and seg[0]["text"] == "first thing said"
+    assert client.put(f"/api/sources/{j['id']}/speakers", json={"persons": ["A", "B"]}).status_code == 422
+    assert client.put(f"/api/sources/{j['id']}/speakers", json={"persons": ["A", "B", "A", "b", "A"]}).status_code == 422
+    r = client.put(f"/api/sources/{j['id']}/speakers", json={"persons": ["A", "B", "A", "B", "A"]}); assert r.status_code == 200 and r.json()["status"] == "Ready" and r.json()["people"] == 2
+    assert client.get(f"/api/sources/{j['id']}/segments").status_code == 404
+    r = client.post(f"/api/sources/{j['id']}/analyse"); assert r.status_code == 200 and wait_done(client, r.json()["job_id"])["state"] == "done"
+
+
+def test_a_voice_file_without_a_speech_program_says_so(client, monkeypatch):
+    from ptb_app import transcribe
+    monkeypatch.setattr(transcribe, "status", lambda: {"available": False, "reason": "The speech program is not installed.", "english": False, "other": False})
+    r = up(client, "talk.wav", fake_sound()); assert r.status_code in (422, 503) and r.json()["message"]
+    assert client.get("/api/sources").json()["sources"] == []
+
+
+def test_uploaded_sources_are_locked_behind_the_access_code(client, monkeypatch):
+    monkeypatch.setenv("PTB_ACCESS_CODE", "a-long-enough-code")
+    from ptb_app import main
+    c = TestClient(main.create_app()); h = {"X-Forwarded-For": "203.0.113.9"}
+    assert c.post("/api/sources/upload", files={"file": ("a.txt", WA.encode())}, headers=h).status_code == 401

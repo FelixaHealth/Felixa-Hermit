@@ -15,6 +15,7 @@ NO_COLUMNS = "This looks like a table, but we could not find the columns for who
 
 # said next to a chat that was read
 NO_TIMES = "We found no times we can use, so the time frame cannot be used and patterns about timing cannot be checked."
+RELATIVE_NOTE = "This file has no dates, only the seconds since the first message. The gaps between messages are right. The dates are not real."
 ZONE_NOTE = "Some times had a time zone. We read the time as written and left the zone out."
 CALENDAR_NOTE = "The years in this file look like another calendar (Persian or Islamic). We read the dates as written. The gaps between messages are right, but the dates shown are not the usual years."
 BUDDHIST_NOTE = "The years in this file were in the Buddhist calendar. We changed them to the usual years."
