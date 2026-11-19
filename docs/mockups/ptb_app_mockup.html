@@ -3263,14 +3263,10 @@ show('radar');
   })();
   
   const deliver=(file,box)=>REAL?uploadFile(file,'dl',null,box):readLocal(file,box);
-  function chatDbFlow(){
-    push({title:'Read Messages here',html:()=>`<div style="margin-bottom:12px">Copy <b>chat.db</b> from your Messages folder to the Desktop, then choose the copy. It is read in this page. The file is never uploaded.</div><div class="so-drop" id="cd-z" tabindex="0" role="button"><b>Choose chat.db</b><span>The copy, not the original</span></div><input type="file" id="cd-in" class="hide">`,
-    bind:()=>{
-      const z=$('cd-z'), i=$('cd-in'); z.onclick=()=>i.click(); z.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); i.click(); } };
-      i.onchange=async()=>{ const f=i.files[0]; if(!f) return; z.innerHTML='<b>Reading the file…</b>';
-        try{ const list=ChatDB.chats(await f.arrayBuffer()); if(!list.length) throw new Error('No chats with text were found in this file.'); chatPick(list); }
-        catch(err){ z.innerHTML='<b style="color:var(--bad)">'+(err&&err.message?err.message:'That did not work.')+'</b><div class="so-hint" style="margin:4px 0 0">Choose the copy of chat.db.</div>'; } };
-    }});
+  async function readDb(f,z){
+    z.innerHTML='<b>Reading the file…</b>';
+    try{ const list=ChatDB.chats(await f.arrayBuffer()); if(!list.length) throw new Error('No chats with text were found in this file.'); chatPick(list); z.innerHTML='<b>Choose one chat</b>'; }
+    catch(err){ z.innerHTML='<b style="color:var(--bad)">'+(err&&err.message?err.message:'That did not work.')+'</b><div class="so-hint" style="margin:4px 0 0">Choose the copy of chat.db.</div>'; }
   }
   function chatPick(list){
     const sp=c=>{ const a=dd(new Date(c.from).toISOString()), b=dd(new Date(c.to).toISOString()); return a===b?a:a+' – '+b; };
@@ -3301,9 +3297,9 @@ show('radar');
   }
   function bindZone(pick,rep){
     const z=$('fz'), i=$('fz-in'); if(!z) return;
-    const go=f=>{ if(!f) return; if(!REAL&&pick==='dl') readLocal(f,z); else uploadFile(f,pick,rep,z); };
+    const go=f=>{ if(!f) return; if(pick==='dl'&&/\.(db|sqlite3?)$/i.test(f.name)) readDb(f,z); else if(!REAL&&pick==='dl') readLocal(f,z); else uploadFile(f,pick,rep,z); };
     if($('dl-demo')) $('dl-demo').onclick=()=>go(sampleExport());
-    if($('dl-db')) $('dl-db').onclick=chatDbFlow;
+    if($('dl-copy')) $('dl-copy').onclick=async()=>{ const b=$('dl-copy'); try{ await navigator.clipboard.writeText($('dl-cmd').textContent); b.textContent='Copied'; }catch(e){ b.textContent='Select it'; } };
     z.onclick=()=>i.click(); z.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); i.click(); } };
     i.onchange=()=>go(i.files[0]);
     z.ondragover=e=>{ e.preventDefault(); z.style.background='#efede6'; }; z.ondragleave=()=>{ z.style.background=''; };
@@ -3332,7 +3328,7 @@ show('radar');
       if(pick==='discord') h=steps(['Add the Vibecheck bot to your Discord server.','Choose the channels it may read.','Messages arrive here.'])+sel('dc','Server',['My Discord server','Another server']);
       if(pick==='text') h=REAL?fileZone('Drop a chat file here or choose it','WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip',pick,rep):drop('Drop chat files here or choose them','WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip');
       if(pick==='voice') h=REAL?fileZone('Drop a voice recording here or choose it','Turned into text on this computer. The sound is not saved.',pick,rep):drop('Drop a voice recording here or choose it','Turned into text on this computer. The sound is not saved.');
-      if(pick==='dl') h=steps(['Open Decipher Lab on the Mac that has the chat.','Pick one chat, check the preview, export JSON.','Drop the file here.'])+fileZone('Drop the Decipher Lab file here or choose it','JSON or CSV',pick,rep)+'<div class="so-hint" style="margin:10px 2px 0">No export file? <button class="so-btn sm" id="dl-db" style="margin-left:6px">Read Messages here</button></div>'+(REAL?'':'<div class="so-hint" style="margin:6px 2px 0">No export at hand? <button class="so-btn sm" id="dl-demo" style="margin-left:6px">Use a sample export</button></div>');
+      if(pick==='dl') h=steps(['Copy the line below.','Paste it in Terminal and press Return.','Drop the copy here.'])+'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0"><span class="so-code" id="dl-cmd">cp ~/Library/Messages/chat.db ~/Desktop/</span><button class="so-btn sm" id="dl-copy">Copy</button></div>'+fileZone('Drop chat.db here or choose it','Or a Decipher Lab export (JSON or CSV)',pick,rep)+'<div class="so-hint" style="margin:10px 2px 0">If Terminal says &ldquo;Operation not permitted&rdquo;: System Settings &rsaquo; Privacy &amp; Security &rsaquo; Full Disk Access &rsaquo; turn on Terminal, then run the line again.</div>'+(REAL?'':'<div class="so-hint" style="margin:8px 2px 0">No file at hand? <button class="so-btn sm" id="dl-demo" style="margin-left:6px">Use a sample export</button></div>');
       if(pick==='yt') h=link('Paste a YouTube video link','Public comments only.');
       if(pick==='rd') h=link('Paste a Reddit thread link','Public threads only.');
       if(pick==='tw') h=link('Paste a Twitch video link','Public chat of a past broadcast only.');
