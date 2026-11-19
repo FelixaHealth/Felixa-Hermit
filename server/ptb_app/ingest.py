@@ -1,4 +1,4 @@
-"""Live Source: a chat program (the Vibecheck bot for Discord, an app, a game server) pushes each message to Radar as it is written. See docs/SOURCE_LIVE_DISCORD.md.
+"""Live Source: a chat program (the Vibecheck bot for Discord, an app, a game server) pushes each message to Felixa Hermit as it is written. See docs/SOURCE_LIVE_DISCORD.md.
 
   POST   /api/sources            make a live source; the key is in the answer ONCE (only its SHA-256 is kept)            (the owner's page; behind the access code)
   GET    /api/sources            the live sources: label, channels, counts, people. Never a message.                       (the owner's page)
@@ -11,7 +11,7 @@ What is kept, and where:
   - The text of a message lives ONLY in this program's memory, in a window per source (the last `max_messages`, and nothing older than `max_hours`). A restart empties every window on purpose.
     Nothing of a message is written to disk and nothing of it is logged.
   - On disk (`<data dir>/live_sources.json`, mode 600) is only the setup of each source: id, label, the SHA-256 of its key, the window size, the time it was made.
-  - A sender sends a `person` that it has already made anonymous (a keyed hash). Radar never sees a name or a platform id; it turns each distinct value into P1, P2, P3 in order of first appearance.
+  - A sender sends a `person` that it has already made anonymous (a keyed hash). Felixa Hermit never sees a name or a platform id; it turns each distinct value into P1, P2, P3 in order of first appearance.
 Every body is strict (an unknown field is a 422), every size is capped, a key that is wrong or revoked is 401 with no hint about which, and a sender that is too fast is 429.
 """
 from __future__ import annotations
@@ -231,12 +231,12 @@ def _public(sid: str) -> dict:
 def make_source(body: SourceIn):
     with _lock:
         _load()
-        if len(_sources) >= MAX_SOURCES: return err(409, "too_many", "That is as many live sources as Radar keeps. Remove one first.")
+        if len(_sources) >= MAX_SOURCES: return err(409, "too_many", "That is as many live sources as Felixa Hermit keeps. Remove one first.")
         sid = "src_" + secrets.token_hex(6); key = KEY_PREFIX + secrets.token_urlsafe(32)
         _sources[sid] = {"id": sid, "label": body.label, "key_sha256": _hash(key), "max_messages": body.max_messages, "max_hours": body.max_hours,
                          "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "k": body.kind}
         _save()
-        return {**_public(sid), "key": key, "key_note": "Shown once. Radar keeps only a fingerprint of it."}
+        return {**_public(sid), "key": key, "key_note": "Shown once. Felixa Hermit keeps only a fingerprint of it."}
 
 
 @router.get("/api/sources")

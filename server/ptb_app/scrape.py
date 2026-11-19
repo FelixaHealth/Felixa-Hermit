@@ -20,7 +20,7 @@ import httpx
 from . import secrets_mem
 
 MAX_ALL = 5000
-UA = "RadarSource/1.0 (comment reading)"
+UA = "FelixaHermitSource/1.0 (comment reading)"
 TWITCH_GQL = "https://gql.twitch.tv/gql"
 TWITCH_CLIENT = "kimne78kx3ncx6brgo4mv6wki5h1ko"      # the public id Twitch's own website uses
 
@@ -66,7 +66,7 @@ def detect(url: str, want: Optional[str] = None) -> dict:
             ref = _reference(key, p)
             if not ref: return {"ok": False, "note": f"That {label} link does not point at one {'broadcast' if key == 'twitch' else 'post or video'}. Open it and copy its link."}
             return {"ok": True, "platform": key, "label": label, "ref": ref, "note": ""}
-    return {"ok": False, "note": "Radar does not read that site. Export the comments and use Upload."}
+    return {"ok": False, "note": "Felixa Hermit does not read that site. Export the comments and use Upload."}
 
 
 def _reference(key: str, p) -> Optional[str]:
@@ -185,7 +185,7 @@ async def fetch_twitch(ref: str, limit: int) -> dict:
             res = await _json(c, TWITCH_GQL, headers=h, method="POST", body=op("VideoCommentsByOffsetOrCursor", vars_, "b70a3591ff0f4e0313d126c6a1502d79a1c02baebb288227c582044aa76adf6a"))
             first = res[0] if isinstance(res, list) else res
             comments = ((first.get("data") or {}).get("video") or {}).get("comments")
-            if comments is None: raise ScrapeError("Twitch no longer shares chat replays this way, so Radar cannot read that broadcast.", 502)
+            if comments is None: raise ScrapeError("Twitch no longer shares chat replays this way, so Felixa Hermit cannot read that broadcast.", 502)
             for e in comments.get("edges", []):
                 n = e["node"]; text = "".join(f.get("text", "") for f in (n.get("message") or {}).get("fragments", []))
                 if text.strip(): out.append({"who": (n.get("commenter") or {}).get("id") or n["id"], "text": text, "t": _epoch(n.get("createdAt"))})

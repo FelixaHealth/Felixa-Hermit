@@ -3,7 +3,7 @@
 const Deciphier=(()=>{
   const SCRIPT=[
     '#!/bin/bash',
-    '# Deciphier: makes a copy of your Messages database on the Desktop so Radar can read it.',
+    '# Deciphier: makes a copy of your Messages database on the Desktop so Felixa Hermit can read it.',
     '# It only copies. It does not send anything anywhere.',
     'clear',
     'echo "Deciphier"',
@@ -14,7 +14,7 @@ const Deciphier=(()=>{
     '# sqlite3 is part of macOS; its backup also includes the newest messages',
     'if sqlite3 -readonly "$SRC" ".backup \'$DST\'" 2>/dev/null || cp "$SRC" "$DST" 2>/dev/null; then',
     '  echo "Done. chat.db is on your Desktop."',
-    '  echo "Now drag it into Radar."',
+    '  echo "Now drag it into Felixa Hermit."',
     '  open -R "$DST"',
     'else',
     '  rm -f "$DST"',

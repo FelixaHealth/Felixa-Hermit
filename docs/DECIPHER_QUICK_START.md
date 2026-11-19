@@ -1,19 +1,19 @@
-# Decipher Lab in Radar: quick start (about one minute)
+# Decipher Lab in Felixa Hermit: quick start (about one minute)
 
-No app to install. You need a Mac that has the chat in Messages. In Radar open Source, then Scrape, then Decipher Lab. Every screen has one big button.
+No app to install. You need a Mac that has the chat in Messages. In Felixa Hermit open Source, then Scrape, then Decipher Lab. Every screen has one big button.
 
 1. **Open Terminal.** Press Command + Space, type `Terminal`, press Return. Press **I opened Terminal**.
 2. **Copy the magic line.** Press **Copy it**. Click in Terminal, press Command + V, then Return. The line is:
    `cp ~/Library/Messages/chat.db ~/Desktop/`
 3. **Drag the file in.** Drag `chat.db` from your Desktop into the box. Pick one chat.
 
-Your chat now shows under **Files** in Radar, with people shown as Person A, B, C.
+Your chat now shows under **Files** in Felixa Hermit, with people shown as Person A, B, C.
 
 ## Want one double-click next time? Get Deciphier
 Press **Get Deciphier** at the bottom of the card. A small file, `Deciphier.zip`, goes to your Downloads.
 1. Double-click `Deciphier.zip`.
 2. Right-click **Deciphier**, choose **Open**, then **Open** again (only the first time).
-3. A window says **Done**. `chat.db` is on your Desktop. Drag it into Radar.
+3. A window says **Done**. `chat.db` is on your Desktop. Drag it into Felixa Hermit.
 
 Deciphier only copies the file. It sends nothing anywhere.
 

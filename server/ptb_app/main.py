@@ -728,7 +728,7 @@ def create_app() -> FastAPI:
             lines = [ln for ln in t["text"].split("\n") if ln.strip()]
             if not lines: return err(422, "no_text_in_file", "We could not hear any speech in that file.")
             res = ingest.add_upload("Voice", "voice", "Voice recording", [{"who": "", "text": ln, "t": None} for ln in lines], needs_speakers=True)
-            return res or err(409, "too_many", "That is as many sources as Radar keeps. Remove one first.")
+            return res or err(409, "too_many", "That is as many sources as Felixa Hermit keeps. Remove one first.")
         real = [m for m in parsed.messages if m.get("text") and not m.get("system") and not m.get("left_out")]
         if not real: return err(422, "no_text_in_file", "We found no messages in that file.")
         deci = incomplete = 0; partial = False
@@ -740,7 +740,7 @@ def create_app() -> FastAPI:
         if not deci and name.lower().endswith(".csv") and raw[:60].lstrip().startswith(b"sequence,sender_alias"): deci = 1          # its CSV has a fixed first line
         msgs = [{"who": m["who"], "text": m["text"], "t": m["t"], **({"channel": m["channel"]} if m.get("channel") else {})} for m in real]
         res = ingest.add_upload("Decipher Lab" if deci else "Text file", "dl" if deci else "text", parsed.format, msgs, relative=fm.RELATIVE_NOTE in parsed.warnings, incomplete=incomplete, partial=partial or parsed.total > len(real))
-        return res or err(409, "too_many", "That is as many sources as Radar keeps. Remove one first.")
+        return res or err(409, "too_many", "That is as many sources as Felixa Hermit keeps. Remove one first.")
 
     @app.post("/api/sources/upload")
     async def upload_source(request: Request):
@@ -767,7 +767,7 @@ def create_app() -> FastAPI:
         if len(got["messages"]) < 1: return err(422, "no_text_in_file", "There were no comments to read there.")
         k = {"youtube": "yt", "reddit": "rd", "twitch": "tw"}[got["platform"]]
         res = ingest.add_upload(got["label"], k, got["label"] + " comments", got["messages"], partial=got["partial"])
-        return res or err(409, "too_many", "That is as many sources as Radar keeps. Remove one first.")
+        return res or err(409, "too_many", "That is as many sources as Felixa Hermit keeps. Remove one first.")
 
     @app.get("/api/sources/keys")
     def source_keys():
@@ -800,7 +800,7 @@ def create_app() -> FastAPI:
         now = time.time()
         if now - _live_last.get(sid, 0) < 5: return err(429, "slow_down", "Wait a few seconds before reading this source again.")
         snap = ingest.snapshot(sid)
-        if len(snap) < 5: return err(409, "not_enough_messages", "Radar needs at least 5 messages from this source first.")
+        if len(snap) < 5: return err(409, "not_enough_messages", "Felixa Hermit needs at least 5 messages from this source first.")
         _live_last[sid] = now
         msgs = [{"n": i, "who": m["who"], "text": m["text"], "t": m["t"], **({"channel": m["channel"]} if m.get("channel") else {})} for i, m in enumerate(snap, 1)]
         ctx_key = "online_community"
