@@ -49,7 +49,7 @@ test('only admins; a wrong key is refused and not stored; the key is never echoe
 
 test('the notice is posted; the file holds the key, ids and labels but no message, and is private', async () => {
   const { bot, file } = make(); let noticed = null;
-  await bot.handleCommand(cmd('radar-connect', { key: KEY1, send: async t => { noticed = t; } })); assert.match(noticed, /Person A, B, C/);
+  await bot.handleCommand(cmd('radar-connect', { key: KEY1, send: async t => { noticed = t; } })); assert.match(noticed, /P1, P2, P3/);
   bot.push(msg({ content: 'private words' })); await bot.flush();
   const raw = fs.readFileSync(file, 'utf8'); assert.ok(!raw.includes('private words')); assert.deepEqual(JSON.parse(raw), { guilds: { g1: { key: KEY1, channels: { c1: 'Channel 1' } } } });
   assert.equal(fs.statSync(file).mode & 0o777, 0o600);

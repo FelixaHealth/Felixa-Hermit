@@ -1,6 +1,6 @@
 # Radar bot for Discord
 
-One bot that a server admin adds to their server. The admin types `/radar-connect` with the key from Radar's Source page (Live, Radar bot) in the channels Radar may read. Each new message goes to Radar (`POST /api/ingest`); Radar shows people as Person A, B, C and keeps nothing.
+One bot that a server admin adds to their server. The admin types `/radar-connect` with the key from Radar's Source page (Live, Radar bot) in the channels Radar may read. Each new message goes to Radar (`POST /api/ingest`); Radar shows people as P1, P2, P3 and keeps nothing.
 
 ## Files
 - `bot.js`: all the logic, no packages needed. Tested: `node --test` in this folder (10 tests with stand-in Discord objects).

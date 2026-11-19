@@ -9,7 +9,7 @@ Discord channel -> Vibecheck bot (`messageCreate`) -> Radar `POST /api/ingest` -
 ```json
 { "source_id": "<Radar source key>", "channel": "channel-2", "person": "p_3f9a…", "text": "…", "sent_at": "2026-11-19T14:02:11Z", "reply_to": null }
 ```
-- `person` is a keyed hash of the Discord user id, made in the bot with a secret that Radar never sees. Radar maps each hash to Person A, B, C. No Discord id, name or avatar leaves the bot.
+- `person` is a keyed hash of the Discord user id, made in the bot with a secret that Radar never sees. Radar maps each hash to P1, P2, P3. No Discord id, name or avatar leaves the bot.
 - `channel` is a label the owner picked in Source (Channel 1, 2...), not the Discord name.
 - Mentions, links and long strings are already cleaned by the bot's `sanitize()`; keep it.
 - Bots' own messages are skipped (already so).

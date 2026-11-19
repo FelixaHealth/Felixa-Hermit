@@ -3153,7 +3153,7 @@ show('radar');
       if($('d-read')) $('d-read').onclick=()=>readNow(r);
       if($('d-live')) $('d-live').onclick=()=>{ closeAll(); window.RadarLive.open(r.real); };
       $('d-rep').onclick=()=>form(r.k,r.id);
-      if($('d-who')) $('d-who').onclick=()=>r.real?speakers(r):push({title:'Add who spoke',html:()=>`<div>The voice is now text and the sound is gone. Mark each part as Person A, B, C.</div><div class="so-act"><button class="so-btn pri" id="w-ok">Done</button><button class="so-btn" id="w-no">Later</button></div>`,bind:()=>{$('w-ok').onclick=()=>{r.st='Ready';list();closeAll();};$('w-no').onclick=pop;}});
+      if($('d-who')) $('d-who').onclick=()=>r.real?speakers(r):push({title:'Add who spoke',html:()=>`<div>The voice is now text and the sound is gone. Mark each part as P1, P2, P3.</div><div class="so-act"><button class="so-btn pri" id="w-ok">Done</button><button class="so-btn" id="w-no">Later</button></div>`,bind:()=>{$('w-ok').onclick=()=>{r.st='Ready';list();closeAll();};$('w-no').onclick=pop;}});
       $('d-rm').onclick=()=>{ $('d-conf').innerHTML=`<div class="so-pan" style="margin-top:12px">${live?'Disconnect this source?':'Remove this source?'} Nothing was stored from it.<div class="so-act" style="margin:0"><button class="so-btn pri sm" id="ok-rm">${live?'Disconnect':'Remove'}</button><button class="so-btn sm" id="no-rm">Keep</button></div></div>`; $('ok-rm').onclick=async()=>{ if(r.real){ try{ await fetch('/api/sources/'+r.real,{method:'DELETE'}); }catch(e){} } S=S.filter(x=>x.id!==id);list();closeAll();}; $('no-rm').onclick=()=>{$('d-conf').innerHTML='';}; };
     }});
   }
@@ -3342,7 +3342,7 @@ show('radar');
       ${fl.length?fl.map(f=>`<div class="so-li"><b>${esc(f.behaviour&&f.behaviour.name)}</b><div class="note">${esc(f.actor)} to ${esc(f.target)} &middot; ${esc(f.risk&&f.risk.level_name)} &middot; ${esc(f.confidence&&f.confidence.band)}</div></div>`).join(''):'<div class="so-li note">None found.</div>'}
       <div class="so-li" style="margin-top:8px"><b>Toxic escalation</b><div class="note">${esc(tem.summary_line||'Not run')}</div></div>
       <div class="so-li"><b>High Risk</b><div class="note">${inc?inc+' to check. High Risk is never lowered.':'None found.'}</div></div>
-      <div class="so-hint" style="margin:12px 2px 0">Read with the word rules only. Nothing from the chat is stored. People are Person A, B, C.</div>`;
+      <div class="so-hint" style="margin:12px 2px 0">Read with the word rules only. Nothing from the chat is stored. People are P1, P2, P3.</div>`;
   }
   function readNow(r){
     if(!r||!r.real) return;
@@ -3405,7 +3405,7 @@ show('radar');
       <div class="lv-g"><div class="card"><h3>Who</h3>${P.length?P.map(p=>`<div class="lv-li"><b>${esc(p)}</b><div class="lv-bar"><span>Does</span><em><i style="width:${Math.round(as[p]/mp*100)}%;background:#ae3624"></i></em><b>${as[p]}</b></div><div class="lv-bar"><span>Receives</span><em><i style="width:${Math.round(to[p]/mp*100)}%;background:#6b5c06"></i></em><b>${to[p]}</b></div></div>`).join(''):'<div class="k">No one yet.</div>'}</div>
       <div class="card"><h3>Behaviours noticed</h3>${fl.slice(0,8).map(f=>`<div class="lv-li"><b>${esc(f.behaviour&&f.behaviour.name)}</b><div class="k">${esc(f.actor)} to ${esc(f.target)} &middot; ${esc(f.risk&&f.risk.level_name)} &middot; ${esc(f.confidence&&f.confidence.band)}</div></div>`).join('')||'<div class="k">None found.</div>'}</div></div>
       <div class="lv-g"><div class="card"><h3>Toxic escalation</h3><div>${esc(tem.summary_line||'Not run')}</div></div><div class="card"><h3>High Risk</h3><div>${inc?inc+' to check. High Risk is never lowered.':'None found.'}</div></div></div>
-      <div class="lv-up">Read with the word rules only. No chat text is shown or stored. People are Person A, B, C.</div>`;
+      <div class="lv-up">Read with the word rules only. No chat text is shown or stored. People are P1, P2, P3.</div>`;
   }
   async function tick(){
     if(!visible()||busy) return; fill();

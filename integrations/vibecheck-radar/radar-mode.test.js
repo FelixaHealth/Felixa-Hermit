@@ -41,7 +41,7 @@ test('only admins connect, a notice is posted, the file holds ids and labels but
   assert.match(r1.sent.content, /admin/); assert.deepEqual(rm.channels(), {});
   const r2 = reply();
   await rm.handleCommand({ commandName: 'radar-connect', memberPermissions: { has: () => true }, channel: { id: 'c1', send: async t => { noticed = t; } }, options: { getChannel: () => null, getString: () => 'Channel 1' }, ...r2 });
-  assert.match(noticed, /Person A, B, C/); rm.push(msg({ content: 'private words' })); await rm.flush();
+  assert.match(noticed, /P1, P2, P3/); rm.push(msg({ content: 'private words' })); await rm.flush();
   assert.ok(!fs.readFileSync(file, 'utf8').includes('private words')); assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), { c1: 'Channel 1' });
   const r3 = reply();
   await rm.handleCommand({ commandName: 'radar-disconnect', memberPermissions: { has: () => true }, channel: { id: 'c1' }, options: { getChannel: () => null }, ...r3 });

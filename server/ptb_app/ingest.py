@@ -92,10 +92,8 @@ def _hash(key: str) -> str:
 # ---- the window (memory only) ----------------------------------------------------------------------------------------------------------------------------------------------
 
 def label_of(n: int) -> str:
-    """Person A, B, ... Z, AA, AB ... (the same names the rest of Radar uses)."""
-    s = ""; n += 1
-    while n: n, r = divmod(n - 1, 26); s = chr(65 + r) + s
-    return "Person " + s
+    """P1, P2, P3 ... in order of first appearance (a name never leaves the sender)."""
+    return f"P{n + 1}"
 
 
 class Window:
@@ -266,7 +264,7 @@ def _public_upload(uid: str) -> dict:
 
 
 def add_upload(label: str, k: str, fmt: str, messages: list[dict], *, relative: bool = False, incomplete: int = 0, partial: bool = False, needs_speakers: bool = False) -> Optional[dict]:
-    """Keeps an uploaded chat as a source. People become Person A, B, C in order of first appearance (a name from the file is not kept); a voice file has no speakers yet (`needs_speakers`): its lines wait for
+    """Keeps an uploaded chat as a source. People become P1, P2, P3 in order of first appearance (a name from the file is not kept); a voice file has no speakers yet (`needs_speakers`): its lines wait for
     PUT /api/sources/{id}/speakers. None when there is no room for one more."""
     with _lock:
         _load()

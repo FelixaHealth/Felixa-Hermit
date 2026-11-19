@@ -6,7 +6,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 
-const NOTICE = 'Radar reads this channel to show how the conversation is going. It shows people as Person A, B, C and keeps no messages. An admin can stop it with /radar-disconnect.';
+const NOTICE = 'Radar reads this channel to show how the conversation is going. It shows people as P1, P2, P3 and keeps no messages. An admin can stop it with /radar-disconnect.';
 
 function sanitize(text) {                                    // the same cleaning as the bot's own sanitize()
   if (!text || typeof text !== 'string') return '';

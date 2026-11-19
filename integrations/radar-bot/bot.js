@@ -6,7 +6,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 
-const NOTICE = 'Radar reads this channel to show how the conversation is going. It shows people as Person A, B, C and keeps no messages. An admin can stop it with /radar-disconnect.';
+const NOTICE = 'Radar reads this channel to show how the conversation is going. It shows people as P1, P2, P3 and keeps no messages. An admin can stop it with /radar-disconnect.';
 const KEY_RE = /^rk_live_[A-Za-z0-9_-]{20,80}$/;
 
 function sanitize(text) {
