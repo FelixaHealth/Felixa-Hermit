@@ -1526,6 +1526,9 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 #resbox .ov-leg summary{cursor:pointer;font-size:13px;font-weight:600;padding:2px 0}
 #resbox .ov-leg[open] summary{margin-bottom:6px}
 .rdqs{margin:0 0 6px 8px}.rdq{border-left:3px solid #B9720F;background:var(--s1);border-radius:6px;padding:4px 8px;margin:4px 0;font-size:12px}.rdq.hr{border-left-color:#1f1e1d;border-left-width:4px}.rdqt{margin-top:2px;font-size:13px;word-break:break-word}.rdq .btn{padding:1px 8px;font-size:12px;margin-left:4px}
+.rdlv{display:flex;gap:8px;align-items:flex-start;border-left:3px solid #D49A33;background:var(--s1);border-radius:6px;padding:6px 8px;margin:4px 0;font-size:13px}.rdlv.red{border-left-color:#E24B4A}.rdlv.done{opacity:.7}.rdla{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;align-items:center}.rdla .btn{padding:1px 9px;font-size:12px}
+#rdlow.rdfs{position:fixed;z-index:60;inset:5vh 5vw;background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;box-shadow:0 0 0 100vmax rgba(0,0,0,.5)}#rdlow.rdfs #rdppl,#rdlow.rdfs #rdmod{flex:1;height:auto!important;min-height:0;font-size:14px}#rdlow.rdfs .rdqt{font-size:15px}
+#resbox .pr-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#resbox .pr-card{padding:8px 10px;gap:1px}#resbox .pr-top{flex-wrap:wrap;gap:4px;font-size:.8125rem}#resbox .pr-tone{font-size:.6875rem;padding:0 7px}#resbox .pr-pc{font-size:1.4rem;line-height:1.05}#resbox .pr-rng{font-size:.6875rem}#resbox .pr-txt{font-size:.75rem;margin:3px 0 0;line-height:1.3}#resbox .pr-test{font-size:.6875rem;padding-top:3px}#resbox .pr-svg{margin-top:0}#resbox .pr-scrub{gap:8px;margin-bottom:6px}@media(max-width:900px){#resbox .pr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -1752,7 +1755,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
       <div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><span class="layb"></span><button class="chip" id="rdplay" type="button">Pause</button><button class="chip" id="rdsnd" type="button" aria-pressed="false" title="Beep when a behavioural pattern is detected">Sound off</button><label style="font-size:13px">Speed <select id="rdspd"><option value="2.5">Slow</option><option value="5" selected>Normal</option><option value="10">Fast</option></select></label><span id="rdnow" class="hm-sub" style="display:block;flex-basis:100%;height:2.8em;overflow:hidden"></span></div>
         <input id="rdscr" type="range" min="1" max="180" step="1" value="1" style="width:100%" aria-label="Message in the chat">
-        <div id="rdgrp" style="margin-top:8px;font-size:13px;height:3.9em;overflow:hidden"></div><div id="rdlog" style="margin-top:6px;font-size:13px;height:84px;overflow-y:auto"></div><div id="rdppl" style="margin-top:8px;height:196px;overflow-y:auto"></div>
+        <div id="rdgrp" style="margin-top:8px;font-size:13px;height:3.9em;overflow:hidden"></div><div id="rdlog" style="margin-top:6px;font-size:13px;height:48px;overflow-y:auto"></div><div id="rdlow"><div id="rdtabs" role="group" aria-label="Lower panel" style="margin-top:8px;display:flex;gap:6px"><button class="chip on" type="button" data-t="ppl" aria-pressed="true">People</button><button class="chip" type="button" data-t="mod" aria-pressed="false">Moderator <span id="rdmodn" class="pill">0</span></button><button class="chip" id="rdfsb" type="button" style="margin-left:auto" aria-expanded="false">Expand</button></div><div id="rdmod" style="margin-top:6px;height:214px;overflow-y:auto;display:none"></div><div id="rdppl" style="margin-top:6px;height:214px;overflow-y:auto"></div></div>
         
       </div>
     </div>
@@ -2954,10 +2957,42 @@ function rdQuotes(p,ni){ const evs=RDEV.filter(e=>e.who===p&&e.n<=ni&&layOK(e)&&
   const tag=hr?`<span class="pill p-hr">HR</span>`:`<span class="pill p-warn">Toxic</span>`;
   const rev=hr?(x&&x.a!=='skip'?`<span class="pill ${x.a==='confirm'?'p-hr':''}">${HR_ACT[x.a]}</span>`:`<span class="pill p-warn">Review needed</span> <button class="btn pri rdrev" type="button" data-ex="${e.ex}" data-n="${n}" data-tem="0">Review</button>`):`<button class="btn rdrev" type="button" data-ex="${e.ex}" data-n="${n}" data-tem="1">Open</button>`;
   return `<div class="rdq${hr?' hr':''}">${tag} <span class="hm-sub">${rdFmt(RDT[e.n],true)} &middot; message ${e.n}</span> ${rev}<div class="rdqt">&ldquo;${escH(msgText(e.ex,e.n))}&rdquo;</div></div>`; }).join('')+'</div>'; }
-function rdSetPpl(h){ const el=document.getElementById('rdppl'); if(el.dataset.h===h) return; const sc=el.scrollTop; el.dataset.h=h; el.innerHTML=h; el.scrollTop=sc; }
+/* Live moderator: when a P reaches a point, the moderator can send a light. T and I give a light in the colour of that mark; S2, S3, S4 and High Risk give a red light with a decision. */
+const LIVE_DEC={};
+const RDLIVE=(()=>{ const o=[]; RDP.forEach(p=>{ const ev=RDEV.filter(e=>e.who===p&&e.kind==='mk');
+  ['T','I'].forEach(k=>{ const e=ev.find(x=>x.k===k); if(e) o.push({id:p+k,n:e.n,p,kind:k,ex:e.ex}); });
+  [2,3,4].forEach(st=>{ let hit=null; SPEC.forEach((x,i)=>{ for(let j=0;j<12&&!hit;j++){ const g=x.start+j; if(whoOf(i,g)===p&&x.pts[j]>=st) hit={id:p+'S'+st,n:g,p,kind:'S'+st,ex:i}; } }); if(hit) o.push(hit); });
+  ev.filter(e=>e.k==='HR').forEach(e=>o.push({id:p+'HR'+e.n,n:e.n,p,kind:'HR',ex:e.ex})); });
+ return o.filter(e=>!/^S\d$/.test(e.kind)||!o.some(x=>x!==e&&x.p===e.p&&x.n===e.n&&/^S\d$/.test(x.kind)&&x.kind>e.kind)).sort((a,b)=>a.n-b.n||a.id.localeCompare(b.id)); })();
+const LIVE_TXT={T:'First sign of tension (T)',I:'First hostile message (I)',S2:'Reached S2',S3:'Reached S3',S4:'Reached S4',HR:'High Risk: held for a person'};
+const LIVE_ACT={yellow:'Yellow light sent',amber:'Amber light sent',red:'Red light sent',esc:'Escalated to admin',none:'No action'};
+const livRed=e=>e.kind!=='T'&&e.kind!=='I';
+const livState=e=>{ const d=LIVE_DEC[e.id]; if(d) return LIVE_ACT[d]; if(e.kind==='HR'){ const x=HRS[e.n]; if(x&&x.a!=='skip') return 'Reviewed: '+HR_ACT[x.a].toLowerCase(); } return null; };
+const livLamp=(e,on)=>{ const red=livRed(e), c=red?null:MK[e.kind]; return `<svg width="24" height="24" viewBox="-12 -12 24 24" aria-hidden="true" style="flex:none"><circle r="10" fill="${red?'#E24B4A':c[0]}" stroke="${red?'#9d1f1d':c[1]}" stroke-width="2.2" opacity="${on?1:.45}"/><circle cx="-3" cy="-4" r="2.6" fill="#fff" fill-opacity=".55"/></svg>`; };
+function rdLivePending(ni){ return RDLIVE.filter(e=>e.n<=ni&&!livState(e)); }
+function rdLiveRender(ni){ const el=document.getElementById('rdmod'); if(!el) return; ni=Math.max(1,ni||1); const pend=rdLivePending(ni), done=RDLIVE.filter(e=>e.n<=ni&&livState(e));
+ const nb=document.getElementById('rdmodn'); if(nb){ nb.textContent=pend.length; nb.className='pill '+(pend.some(livRed)?'p-hr':pend.length?'p-warn':''); }
+ const row=(e,isDone)=>{ const g=e.n, st=livState(e), n=g-SPEC[e.ex].start+1, red=livRed(e);
+  const btn=(a,t,pri)=>`<button class="btn${pri?' pri':''} livb" type="button" data-id="${e.id}" data-a="${a}">${t}</button>`;
+  let act; if(isDone) act=`<span class="pill">${st}</span> ${LIVE_DEC[e.id]?btn('undo','Undo'):''}`;
+   else if(e.kind==='T') act=btn('yellow','Send yellow light',1)+btn('none','Not now');
+   else if(e.kind==='I') act=btn('amber','Send amber light',1)+btn('none','Not now');
+   else if(e.kind==='HR') act=btn('review','Review message',1)+btn('red','Send red light')+btn('esc','Escalate to admin');
+   else act=btn('red','Send red light',1)+btn('esc','Escalate to admin')+btn('none','No action');
+  return `<div class="rdlv${isDone?' done':''}${red?' red':''}">${livLamp(e,!isDone)}<div style="min-width:0"><b>P ${e.p}</b> &middot; ${LIVE_TXT[e.kind]} <span class="hm-sub">${rdFmt(RDT[g],true)} &middot; message ${g}</span><div class="rdqt">&ldquo;${escH(msgText(e.ex,g))}&rdquo;</div><div class="rdla">${act}</div></div></div>`; };
+ const h=(pend.length?pend.slice().reverse().map(e=>row(e,false)).join(''):'<div class="hm-sub" style="margin:6px 0">Nothing waiting for the moderator.</div>')+(done.length?`<div class="hm-sub" style="margin:8px 0 2px">Decided</div>`+done.slice().reverse().map(e=>row(e,true)).join(''):'');
+ if(el.dataset.h===h) return; const sc=el.scrollTop; el.dataset.h=h; el.innerHTML=h; el.scrollTop=sc; }
+function rdTab(t){ RD.tab=t; document.getElementById('rdppl').style.display=t==='mod'?'none':''; document.getElementById('rdmod').style.display=t==='mod'?'':'none'; document.querySelectorAll('#rdtabs .chip[data-t]').forEach(b=>{ const on=b.dataset.t===t; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); rdLiveRender(RD.lastInt); }
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('#rdtabs .chip[data-t]'); if(t){ rdTab(t.dataset.t); return; } const b=e.target.closest&&e.target.closest('#rdmod .livb'); if(!b) return; const ev=RDLIVE.find(x=>x.id===b.dataset.id); if(!ev) return; const a=b.dataset.a;
+ if(a==='review'){ RD.play=false; document.getElementById('rdplay').textContent='Play'; whOpen(ev.ex,ev.n-SPEC[ev.ex].start+1,false,'overview'); return; }
+ if(a==='undo') delete LIVE_DEC[ev.id]; else LIVE_DEC[ev.id]=a; rdLiveRender(RD.lastInt); });
+function rdFs(on){ const w=document.getElementById('rdlow'); w.classList.toggle('rdfs',on); const b=document.getElementById('rdfsb'); b.textContent=on?'Close':'Expand'; b.setAttribute('aria-expanded',on); document.body.classList.toggle('rdfso',on); }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#rdfsb'); if(b) rdFs(!document.getElementById('rdlow').classList.contains('rdfs')); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElementById('rdlow')&&document.getElementById('rdlow').classList.contains('rdfs')) rdFs(false); });
+function rdSetPpl(h){ rdLiveRender(RD.lastInt); const el=document.getElementById('rdppl'); if(el.dataset.h===h) return; const sc=el.scrollTop; el.dataset.h=h; el.innerHTML=h; el.scrollTop=sc; }
 document.addEventListener('click',e=>{ const r=e.target.closest&&e.target.closest('#rdppl .rdrev'); if(r){ RD.play=false; document.getElementById('rdplay').textContent='Play'; whOpen(+r.dataset.ex,+r.dataset.n,r.dataset.tem==='1','overview'); return; } const h=e.target.closest&&e.target.closest('#rdppl .rdph'); if(h){ const p=h.parentNode.dataset.p; RD.pOpen[p]=RD.pOpen[p]===false; document.getElementById('rdppl').dataset.h=''; RD.lastInt=-1; rdFrame(); } });
 document.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('rdph')){ e.preventDefault(); e.target.click(); } });
-function rdTick(ts){ if(!RD.running) return; const dt=Math.min(.1,(ts-(RD.last||ts))/1000); RD.last=ts; RD.t+=dt; if(RD.play){ const prev=RD.n; RD.n+=dt*(+document.getElementById('rdspd').value); if(RD.n>=TOTAL+1){ RD.n=1; RD.hist=null; } else RDDET.forEach(d=>{ if(prev<d.n&&d.n<=RD.n){ RD.flash={t0:RD.t,d}; rdBeep(); } }); RDTOX.forEach(e=>{ if(prev<e.n&&e.n<=RD.n){ RD.flash={t0:RD.t,tox:e}; rdBeepDeep(e.k==='HR'); } }); } rdFrame(false); RD.raf=requestAnimationFrame(rdTick); }
+function rdTick(ts){ if(!RD.running) return; const dt=Math.min(.1,(ts-(RD.last||ts))/1000); RD.last=ts; RD.t+=dt; if(RD.play){ const prev=RD.n; RD.n+=dt*(+document.getElementById('rdspd').value); if(RD.n>=TOTAL+1){ RD.n=1; RD.hist=null; } else RDDET.forEach(d=>{ if(prev<d.n&&d.n<=RD.n){ RD.flash={t0:RD.t,d}; rdBeep(); } }); RDTOX.forEach(e=>{ if(prev<e.n&&e.n<=RD.n){ RD.flash={t0:RD.t,tox:e}; rdBeepDeep(e.k==='HR'); } }); RDLIVE.forEach(e=>{ if(prev<e.n&&e.n<=RD.n&&!livState(e)&&RD.tab!=='mod') rdTab('mod'); }); } rdFrame(false); RD.raf=requestAnimationFrame(rdTick); }
 function drawRadar(){ layBar(); if(!document.getElementById('rdsvg').dataset.built){ rdBuild(); document.getElementById('rdsvg').dataset.built=1;
   document.getElementById('rdplay').onclick=()=>{ RD.play=!RD.play; document.getElementById('rdplay').textContent=RD.play?'Pause':'Play'; };
   document.getElementById('rdsnd').onclick=()=>{ RD.sound=!RD.sound; const b=document.getElementById('rdsnd'); b.textContent=RD.sound?'Sound on':'Sound off'; b.setAttribute('aria-pressed',String(RD.sound)); if(RD.sound){ try{ RD.ctx=RD.ctx||new (window.AudioContext||window.webkitAudioContext)(); RD.ctx.resume(); rdBeep(); }catch(e){} } };
