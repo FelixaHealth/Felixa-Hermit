@@ -3413,7 +3413,10 @@ show('radar');
       if($('wz-next')) $('wz-next').onclick=nxt;
       if($('wz-back')) $('wz-back').onclick=()=>{ cur=path==='A'?'A2':'2'; paint(); };
       if($('wz-fix')) $('wz-fix').onclick=e=>{ e.preventDefault(); cur='F'; paint(); };
-      if($('wz-dl')) $('wz-dl').onclick=()=>{ const u=URL.createObjectURL(new Blob([Deciphier.file()],{type:'application/zip'})), a=document.createElement('a'); a.href=u; a.download='Deciphier.zip'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); $('wz-dl').textContent='Download again'; $('wz-after').style.display='block'; $('wz-nx').style.display='flex'; };
+      if($('wz-dl')) $('wz-dl').onclick=async()=>{ const f=Deciphier.file(); let done=false;
+        try{ const d=window.claude&&window.claude.use?await window.claude.use('downloads'):null; if(d){ await d.save({filename:'Deciphier.zip',data:f}); done=true; } }catch(e){ $('wz-dl').textContent='Not saved. Press to try again'; return; }
+        if(!done){ const u=URL.createObjectURL(new Blob([f],{type:'application/zip'})), a=document.createElement('a'); a.href=u; a.download='Deciphier.zip'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); }
+        $('wz-dl').textContent='Download again'; $('wz-after').style.display='block'; $('wz-nx').style.display='flex'; };
       if($('wz-copy')) $('wz-copy').onclick=async()=>{ const b=$('wz-copy'); try{ await navigator.clipboard.writeText(CMD); b.textContent='Copied ✓'; }catch(e){ b.textContent='Select the line and copy it'; } $('wz-after').style.display='block'; $('wz-nx').style.display='flex'; };
       if(cur==='3'){ bindZone('dl',S.find(x=>x.id===rep)); const d=$('dl-demo'); if(d) d.onclick=e=>{ e.preventDefault(); readLocal(sampleExport(),$('fz')); }; }
     };
