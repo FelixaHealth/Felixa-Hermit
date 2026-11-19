@@ -16,7 +16,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import APP_VERSION, callers, categories, chat, chat_names, ingest, config, contexts, estimate, file_messages as fm, filetypes, handoff_extra, incognito, levels, limits, mask, parsing, patterns, pipeline, reading, secrets_mem, tracks, tracks_models, transcribe
+from . import APP_VERSION, callers, categories, chat, chat_names, ingest, scrape, config, contexts, estimate, file_messages as fm, filetypes, handoff_extra, incognito, levels, limits, mask, parsing, patterns, pipeline, reading, secrets_mem, tracks, tracks_models, transcribe
 from .engine import ptb_config
 from .store import Sweeper, store, SWEEP_SECONDS
 from . import tracks as tracks_mod
@@ -239,6 +239,12 @@ class ChatIn(Strict):
 
 class RouteIn(Strict):
     text: str = Field(min_length=1, max_length=300)
+
+
+class ScrapeIn(Strict):
+    url: str = Field(min_length=1, max_length=500)
+    site: Optional[Literal["youtube", "reddit", "twitch"]] = None
+    limit: int = Field(2000, ge=10, le=5000)
 
 
 class KeyIn(Strict):
@@ -746,6 +752,16 @@ def create_app() -> FastAPI:
             try: return await run_in_threadpool(make_upload_source, name, raw)
             except reading.Cancelled: return err(409, "cancelled", fm.READING_STOPPED)
             except MemoryError: return err(413, "too_large", fm.OUT_OF_MEMORY)
+
+    @app.post("/api/sources/scrape")
+    async def scrape_source(body: ScrapeIn):
+        """Public comments of a YouTube video, a Reddit thread or a Twitch replay into a source (scrape.py). People become Person A, B, C; links, mentions and phone numbers are masked; nothing is written to disk."""
+        try: got = await scrape.read(body.url, body.site, body.limit)
+        except scrape.ScrapeError as e: return err(e.status if e.status in (400, 403, 404, 429, 503) else 502, "scrape_failed", str(e))
+        if len(got["messages"]) < 1: return err(422, "no_text_in_file", "There were no comments to read there.")
+        k = {"youtube": "yt", "reddit": "rd", "twitch": "tw"}[got["platform"]]
+        res = ingest.add_upload(got["label"], k, got["label"] + " comments", got["messages"], partial=got["partial"])
+        return res or err(409, "too_many", "That is as many sources as Radar keeps. Remove one first.")
 
     _live_last: dict[str, float] = {}
 

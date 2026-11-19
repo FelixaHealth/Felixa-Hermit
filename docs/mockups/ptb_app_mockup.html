@@ -3110,7 +3110,7 @@ show('radar');
     bind:()=>{ $('so-mb').querySelectorAll('.so-tab').forEach(b=>b.onclick=()=>{stack.pop();chooser(b.dataset.t);}); $('so-mb').querySelectorAll('.so-opt').forEach(b=>b.onclick=()=>form(b.dataset.k,null)); }});
   }
   const drop=(t,d)=>`<div class="so-drop"><b>${t}</b><span>${d||''}</span></div>`;
-  const link=(ph,n)=>`<input class="so-in" placeholder="${ph}" aria-label="Link"><div class="so-hint" style="margin:6px 2px 0">${n}</div>`;
+  const link=(ph,n)=>`<input class="so-in" id="lk" placeholder="${ph}" aria-label="Link"><div class="so-hint" id="lk-msg" style="margin:6px 2px 0">${n}</div>`;
   const steps=a=>`<ol class="so-steps">${a.map((t,i)=>`<li><i>${i+1}</i><span>${t}</span></li>`).join('')}</ol>`;
   /* a real Radar server (same origin) makes a real source; the published mockup has none and keeps the sample behaviour */
   async function createReal(label,kind){
@@ -3150,6 +3150,18 @@ show('radar');
       if(rep&&rep.real){ try{ await fetch('/api/sources/'+rep.real,{method:'DELETE'}); }catch(e){} S=S.filter(x=>x!==rep); }
       const e=fromServer(j); S.push(e); flt='All'; list(); closeAll(); if(e.st==='Add who spoke') speakers(e);
     }catch(e){ box.innerHTML='<b style="color:var(--bad)">Radar could not be reached.</b>'; }
+  }
+  async function scrapeReal(pick,rep){
+    const url=($('lk').value||'').trim(), msg=$('lk-msg'), btn=$('nf-go');
+    if(!url){ msg.style.color='var(--bad)'; msg.textContent='Paste a link first.'; return; }
+    btn.disabled=true; msg.style.color=''; msg.textContent='Reading the comments… this can take a minute.';
+    try{
+      const r=await fetch('/api/sources/scrape',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,site:{yt:'youtube',rd:'reddit',tw:'twitch'}[pick]})});
+      let j=null; try{ j=await r.json(); }catch(e){}
+      if(!r.ok||!j||!j.id){ msg.style.color='var(--bad)'; msg.textContent=(j&&j.message)||'That did not work. Try again.'; btn.disabled=false; return; }
+      if(rep&&rep.real){ try{ await fetch('/api/sources/'+rep.real,{method:'DELETE'}); }catch(e){} S=S.filter(x=>x!==rep); }
+      S.push(fromServer(j)); flt='All'; list(); closeAll();
+    }catch(e){ msg.style.color='var(--bad)'; msg.textContent='Radar could not be reached.'; btn.disabled=false; }
   }
   const fileZone=(t,d,pick,rep)=>`<div class="so-drop" id="fz" tabindex="0" role="button"><b>${t}</b><span>${d||''}</span></div><input type="file" id="fz-in" class="hide" ${pick==='voice'?'accept="audio/*,video/*"':''}>`;
   function bindZone(pick,rep){
@@ -3195,6 +3207,7 @@ show('radar');
       bindZone(pick,S.find(x=>x.id===rep));
       if(!$('nf-go')) return;
       $('nf-go').onclick=async()=>{
+        if(REAL&&['yt','rd','tw'].includes(pick)){ await scrapeReal(pick,S.find(x=>x.id===rep)); return; }
         if(['api','discord'].includes(pick)&&!rep){ const j=await createReal(NAME[pick],pick); if(j){ S.push({id:nid++,k:pick,msgs:0,ppl:0,span:'Now',st:'Waiting',real:j.id}); flt='All'; list(); reveal(j,pick); return; } }
         const v={api:['Live',0,'Now','Waiting'],discord:['Live',23,'Now','Live'],text:['1,240',9,'2 Oct – 14 Nov','Ready'],voice:['58',3,'15 Nov','Add who spoke'],dl:['860',2,'2 Oct – 14 Nov','Ready'],yt:['640',210,'Video of 14 Nov','Ready'],rd:['310',48,'Thread of 12 Nov','Ready'],tw:['1,800',120,'Broadcast of 13 Nov','Ready']}[pick];
         if(rep) S=S.filter(x=>x.id!==rep);

@@ -254,3 +254,77 @@ def test_uploaded_sources_are_locked_behind_the_access_code(client, monkeypatch)
     from ptb_app import main
     c = TestClient(main.create_app()); h = {"X-Forwarded-For": "203.0.113.9"}
     assert c.post("/api/sources/upload", files={"file": ("a.txt", WA.encode())}, headers=h).status_code == 401
+
+
+# ---- scraping public comments (no real network: a stand-in answers) ----------------------------------------------------------------------------------------------------------
+
+import httpx
+
+
+def web(monkeypatch, handler):
+    from ptb_app import scrape
+    monkeypatch.setattr(scrape, "client_factory", lambda: httpx.AsyncClient(transport=httpx.MockTransport(handler)))
+    return scrape
+
+
+def yt_handler(request):
+    u = str(request.url)
+    if "/videos" in u: return httpx.Response(200, json={"items": [{"snippet": {"title": "A video by @someone"}}]})
+    item = lambda i, who, text: {"snippet": {"topLevelComment": {"id": f"c{i}", "snippet": {"authorChannelId": {"value": who}, "authorDisplayName": "Ann Lindqvist", "textDisplay": text, "publishedAt": f"2026-11-10T10:0{i}:00Z"}}, "totalReplyCount": 0}}
+    return httpx.Response(200, json={"items": [item(i, "UC_a" if i % 2 else "UC_b", t) for i, t in enumerate(["you never listen", "see https://x.y/z or mail ann@ex.com", "whatever", "stop it @bob", "fine then", "ok"])]})
+
+
+def test_youtube_comments_become_a_source_with_masked_text(client, monkeypatch):
+    web(monkeypatch, yt_handler); monkeypatch.setenv("YOUTUBE_API_KEY", "k")
+    r = client.post("/api/sources/scrape", json={"url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"}); assert r.status_code == 200, r.text
+    j = r.json(); assert j["k"] == "yt" and j["label"] == "YouTube" and j["messages"] == 6 and j["people"] == 2 and j["status"] == "Ready"
+    from ptb_app import ingest
+    snap = json.dumps(ingest.snapshot(j["id"]))
+    assert "ann@ex.com" not in snap and "https://x.y" not in snap and "@bob" not in snap and "UC_a" not in snap and "Lindqvist" not in snap and "Person A" in snap
+    assert "Lindqvist" not in json.dumps(client.get("/api/sources").json())
+
+
+def test_reddit_thread_is_read_with_app_keys(client, monkeypatch):
+    def h(request):
+        if "access_token" in str(request.url): return httpx.Response(200, json={"access_token": "tok"})
+        c = lambda n, who, body, replies="": {"kind": "t1", "data": {"author": who, "body": body, "created_utc": 1731000000 + n * 60, "replies": replies}}
+        kids = [c(0, "u_one", "that is wrong", {"data": {"children": [c(1, "u_two", "no it is not"), {"kind": "more", "data": {}}]}}), c(2, "u_one", "you always say that"), c(3, "u_two", "[removed]"), c(4, "u_three", "calm down"), c(5, "u_two", "I am calm")]
+        return httpx.Response(200, json=[{"data": {"children": [{"data": {"title": "A thread"}}]}}, {"data": {"children": kids}}])
+    web(monkeypatch, h); monkeypatch.setenv("REDDIT_CLIENT_ID", "id"); monkeypatch.setenv("REDDIT_CLIENT_SECRET", "secret")
+    j = client.post("/api/sources/scrape", json={"url": "https://www.reddit.com/r/x/comments/abc123/title/", "site": "reddit"}).json()
+    assert j["k"] == "rd" and j["messages"] == 5 and j["people"] == 3
+
+
+def test_missing_key_and_bad_links_are_refused_in_plain_words(client, monkeypatch):
+    monkeypatch.delenv("YOUTUBE_API_KEY", raising=False)
+    r = client.post("/api/sources/scrape", json={"url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"}); assert r.status_code == 503 and "YOUTUBE_API_KEY" in r.json()["message"]
+    for url, word in [("https://www.facebook.com/x/posts/1", "Facebook"), ("https://example.com/a", "does not read"), ("not a link", "full link"), ("https://www.youtube.com/", "does not point")]:
+        r = client.post("/api/sources/scrape", json={"url": url}); assert r.status_code == 400 and word in r.json()["message"], url
+    assert client.post("/api/sources/scrape", json={"url": "https://www.reddit.com/r/x/comments/abc123/t/", "site": "youtube"}).status_code == 400
+    assert client.post("/api/sources/scrape", json={"url": "https://youtu.be/dQw4w9WgXcQ", "extra": 1}).status_code == 422
+    assert client.get("/api/sources").json()["sources"] == []
+
+
+def test_site_errors_are_explained_not_echoed(client, monkeypatch):
+    web(monkeypatch, lambda request: httpx.Response(404)); monkeypatch.setenv("YOUTUBE_API_KEY", "k")
+    r = client.post("/api/sources/scrape", json={"url": "https://youtu.be/dQw4w9WgXcQ"}); assert r.status_code == 404 and "not be found" in r.json()["message"]
+    web(monkeypatch, lambda request: (_ for _ in ()).throw(httpx.ConnectError("down")))
+    r = client.post("/api/sources/scrape", json={"url": "https://youtu.be/dQw4w9WgXcQ"}); assert r.status_code == 502 and "Could not reach" in r.json()["message"]
+
+
+def test_twitch_replay_needs_no_key(client, monkeypatch):
+    def h(request):
+        body = json.loads(request.content)[0]
+        if body["operationName"] == "VideoMetadata": return httpx.Response(200, json=[{"data": {"video": {"title": "Stream", "createdAt": "2026-11-13T10:00:00Z"}}}])
+        edges = [{"cursor": f"c{i}", "node": {"id": f"m{i}", "createdAt": f"2026-11-13T10:0{i}:00Z", "commenter": {"id": "u1" if i % 2 else "u2"}, "message": {"fragments": [{"text": t}]}}} for i, t in enumerate(["gg", "you are trash", "no u", "ez", "bad take", "lol"])]
+        return httpx.Response(200, json=[{"data": {"video": {"comments": {"edges": edges, "pageInfo": {"hasNextPage": False}}}}}])
+    web(monkeypatch, h)
+    j = client.post("/api/sources/scrape", json={"url": "https://www.twitch.tv/videos/123456789"}).json()
+    assert j["k"] == "tw" and j["messages"] == 6 and j["people"] == 2
+
+
+def test_scraping_is_locked_behind_the_access_code(client, monkeypatch):
+    monkeypatch.setenv("PTB_ACCESS_CODE", "a-long-enough-code")
+    from ptb_app import main
+    c = TestClient(main.create_app())
+    assert c.post("/api/sources/scrape", json={"url": "https://youtu.be/dQw4w9WgXcQ"}, headers={"X-Forwarded-For": "203.0.113.9"}).status_code == 401
