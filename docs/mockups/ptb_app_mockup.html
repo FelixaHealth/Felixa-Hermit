@@ -1586,7 +1586,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 
 <!-- SOURCE -->
 <section id="source" class="hide">
-  <div class="top"><h1>Source</h1><button class="btn pri sp" id="so-add">+ Add source</button></div>
+  <div class="top"><h1>Source</h1><button class="btn sp" id="so-keys">Keys</button><button class="btn pri" id="so-add">+ Add source</button></div>
   <div class="so-stats" id="so-stats"></div>
   <div class="so-bar" id="so-filter"></div>
   <div class="so-grid" id="so-list"></div>
@@ -3158,7 +3158,7 @@ show('radar');
     try{
       const r=await fetch('/api/sources/scrape',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,site:{yt:'youtube',rd:'reddit',tw:'twitch'}[pick]})});
       let j=null; try{ j=await r.json(); }catch(e){}
-      if(!r.ok||!j||!j.id){ msg.style.color='var(--bad)'; msg.textContent=(j&&j.message)||'That did not work. Try again.'; btn.disabled=false; return; }
+      if(!r.ok||!j||!j.id){ msg.style.color='var(--bad)'; msg.textContent=(j&&j.message)||'That did not work. Try again.'; if(r.status===503){ const b=document.createElement('button'); b.className='so-btn sm'; b.style.marginLeft='8px'; b.textContent='Open Keys'; b.onclick=openKeys; msg.appendChild(b); } btn.disabled=false; return; }
       if(rep&&rep.real){ try{ await fetch('/api/sources/'+rep.real,{method:'DELETE'}); }catch(e){} S=S.filter(x=>x!==rep); }
       S.push(fromServer(j)); flt='All'; list(); closeAll();
     }catch(e){ msg.style.color='var(--bad)'; msg.textContent='Radar could not be reached.'; btn.disabled=false; }
@@ -3216,6 +3216,29 @@ show('radar');
       };
     }});
   }
+  /* Keys: YouTube and Reddit need the owner's own keys; they are kept in memory only (never saved, never shown again) */
+  let KEYSTATE={youtube:false,reddit:false};
+  async function loadKeys(){ if(!REAL) return; try{ const r=await fetch('/api/sources/keys'); if(r.ok) KEYSTATE=await r.json(); }catch(e){} }
+  async function openKeys(){
+    await loadKeys();
+    push({title:'Keys',html:()=>{
+      const st=on=>`<span class="so-st ${on?'ok':''}"><i></i>${on?'Set':'Not set'}</span>`;
+      const inp=(id,ph)=>`<input class="so-in" id="${id}" type="password" autocomplete="off" placeholder="${ph}" aria-label="${ph}" style="margin-top:8px">`;
+      return `<div class="so-pan" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b>YouTube</b>${st(KEYSTATE.youtube)}</div>${inp('k-yt','YouTube Data API key')}<div class="so-act" style="margin:0"><button class="so-btn pri sm" id="k-yt-ok">Save</button><button class="so-btn sm" id="k-yt-rm">Remove</button></div></div>
+      <div class="so-pan" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b>Reddit</b>${st(KEYSTATE.reddit)}</div>${inp('k-rd-id','Client id')}${inp('k-rd-sec','Client secret')}<div class="so-act" style="margin:0"><button class="so-btn pri sm" id="k-rd-ok">Save</button><button class="so-btn sm" id="k-rd-rm">Remove</button></div></div>
+      <div class="so-pan"><div style="display:flex;justify-content:space-between;align-items:center"><b>Twitch</b><span class="so-st ok"><i></i>No key needed</span></div></div>
+      <div class="so-hint" id="k-msg" style="margin:10px 2px 0">Keys are kept in memory only. Add them again after Radar restarts.</div>`;},
+    bind:()=>{
+      const call=async(method,site,body)=>{ const m=$('k-msg');
+        if(!REAL){ KEYSTATE[site]=method==='PUT'; openKeysRefresh(); return; }
+        try{ const r=await fetch('/api/sources/keys/'+site,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}); const j=await r.json();
+          if(!r.ok){ m.style.color='var(--bad)'; m.textContent=j.message||'That did not work.'; return; } KEYSTATE=j; openKeysRefresh(); }catch(e){ m.style.color='var(--bad)'; m.textContent='Radar could not be reached.'; } };
+      $('k-yt-ok').onclick=()=>call('PUT','youtube',{key:$('k-yt').value.trim()}); $('k-yt-rm').onclick=()=>call('DELETE','youtube');
+      $('k-rd-ok').onclick=()=>call('PUT','reddit',{id:$('k-rd-id').value.trim(),secret:$('k-rd-sec').value.trim()}); $('k-rd-rm').onclick=()=>call('DELETE','reddit');
+    }});
+  }
+  function openKeysRefresh(){ stack.pop(); openKeys(); }
+  $('so-keys').onclick=openKeys;
   $('so-add').onclick=()=>chooser('live');
   list(); boot();
 })();

@@ -1,20 +1,23 @@
 """Scrape: the public comments of a YouTube video, a Reddit thread or the chat replay of a Twitch broadcast, for the Source page. Ported from the Felixa comment scraper (Reddit through httpx, no praw).
 
-The link a person pastes is only parsed, never requested: every request goes to a fixed API host with an id taken from the link. Public content only; the keys are the owner's (settings in the program's environment):
-  YouTube  YOUTUBE_API_KEY                           (a free YouTube Data API v3 key)
-  Reddit   REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET (a free "script" app from reddit.com/prefs/apps)
+The link a person pastes is only parsed, never requested: every request goes to a fixed API host with an id taken from the link. Public content only; the keys are the owner's :
+  YouTube  a free YouTube Data API v3 key
+  Reddit   a client id and secret of a free "script" app from reddit.com/prefs/apps
+  Given on the Source page (Keys): held in memory only, never written to disk, never returned; the environment (YOUTUBE_API_KEY, REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET) is the fallback.
   Twitch   no key (the chat replay of a past broadcast, through Twitch's own website feed; it can stop working without notice)
 
 What comes out is a list of messages {who, text, t}. `who` is the site's own author id and lives only as long as the request: ingest.add_upload turns it into Person A, B, C and drops it. Links, e-mail addresses, @mentions and
 phone numbers are masked in the text before it is returned. Nothing is written to disk."""
 from __future__ import annotations
 
-import os, re
+import re
 from datetime import datetime, timezone
 from typing import Optional
 from urllib.parse import unquote, urlparse
 
 import httpx
+
+from . import secrets_mem
 
 MAX_ALL = 5000
 UA = "RadarSource/1.0 (comment reading)"
@@ -34,11 +37,16 @@ def client_factory() -> httpx.AsyncClient:
 
 PLATFORMS = {"reddit.com": ("reddit", "Reddit"), "redd.it": ("reddit", "Reddit"), "youtube.com": ("youtube", "YouTube"), "youtu.be": ("youtube", "YouTube"), "twitch.tv": ("twitch", "Twitch")}
 NOT_PUBLIC = {"facebook.com": "Facebook", "fb.com": "Facebook", "instagram.com": "Instagram", "tiktok.com": "TikTok", "twitter.com": "X", "x.com": "X", "linkedin.com": "LinkedIn", "threads.net": "Threads"}
-KEYS = {"youtube": ["YOUTUBE_API_KEY"], "reddit": ["REDDIT_CLIENT_ID", "REDDIT_CLIENT_SECRET"], "twitch": []}
+KEYS = {"youtube": ["youtube"], "reddit": ["reddit_id", "reddit_secret"], "twitch": []}
 
 
-def missing(key: str) -> list[str]:
-    return [e for e in KEYS[key] if not os.getenv(e, "").strip()]
+def missing(site: str) -> list[str]:
+    return [k for k in KEYS[site] if not secrets_mem.get_key(k)]
+
+
+def configured() -> dict:
+    """{youtube: bool, reddit: bool, twitch: True}: whether each site can be read now. Never a key."""
+    return {"youtube": not missing("youtube"), "reddit": not missing("reddit"), "twitch": True}
 
 
 def detect(url: str, want: Optional[str] = None) -> dict:
@@ -112,8 +120,8 @@ async def _json(c: httpx.AsyncClient, url: str, *, params=None, headers=None, me
 
 # ---- one reader per site: {title, comments:[{who, text, t}], partial} ------------------------------------------------------------------------------------------------
 async def fetch_youtube(ref: str, limit: int) -> dict:
-    key = os.getenv("YOUTUBE_API_KEY", "").strip()
-    if not key: raise ScrapeError("YouTube comments need a free YouTube Data API key (YOUTUBE_API_KEY) set for Radar.", 503)
+    key = secrets_mem.get_key("youtube")
+    if not key: raise ScrapeError("YouTube comments need a free YouTube Data API key. Add it under Keys.", 503)
     out: list[dict] = []; token = None; partial = False
     async with client_factory() as c:
         vr = await c.get("https://www.googleapis.com/youtube/v3/videos", params={"part": "snippet", "id": ref, "key": key}, headers={"User-Agent": UA})
@@ -142,12 +150,12 @@ async def fetch_youtube(ref: str, limit: int) -> dict:
 
 
 async def fetch_reddit(ref: str, limit: int) -> dict:
-    cid, secret = os.getenv("REDDIT_CLIENT_ID", "").strip(), os.getenv("REDDIT_CLIENT_SECRET", "").strip()
-    if not cid or not secret: raise ScrapeError("Reddit blocks anonymous reads. Set REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET (a free app from reddit.com/prefs/apps) for Radar.", 503)
+    cid, secret = secrets_mem.get_key("reddit_id"), secrets_mem.get_key("reddit_secret")
+    if not cid or not secret: raise ScrapeError("Reddit blocks anonymous reads. Add a Reddit client id and secret (a free app from reddit.com/prefs/apps) under Keys.", 503)
     async with client_factory() as c:
         tok = await _json(c, "https://www.reddit.com/api/v1/access_token", method="POST", data={"grant_type": "client_credentials"}, auth=(cid, secret))
         access = tok.get("access_token")
-        if not access: raise ScrapeError("Reddit refused the key. Check REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET.", 403)
+        if not access: raise ScrapeError("Reddit refused the key. Check the Reddit client id and secret under Keys.", 403)
         data = await _json(c, f"https://oauth.reddit.com/comments/{ref}", params={"limit": min(limit, 500), "depth": 10, "raw_json": 1}, headers={"Authorization": f"bearer {access}"})
     if not isinstance(data, list) or len(data) < 2: raise ScrapeError("Could not read that post from Reddit.", 502)
     post = (data[0].get("data", {}).get("children") or [{}])[0].get("data", {}); out: list[dict] = []; partial = False

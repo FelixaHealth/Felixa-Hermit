@@ -247,6 +247,12 @@ class ScrapeIn(Strict):
     limit: int = Field(2000, ge=10, le=5000)
 
 
+class SiteKeyIn(Strict):
+    key: Optional[str] = Field(None, min_length=8, max_length=400, pattern=r"^\S+$")             # YouTube
+    id: Optional[str] = Field(None, min_length=4, max_length=200, pattern=r"^\S+$")               # Reddit client id
+    secret: Optional[str] = Field(None, min_length=8, max_length=400, pattern=r"^\S+$")           # Reddit client secret
+
+
 class KeyIn(Strict):
     key: str = Field(min_length=8, max_length=400, pattern=r"^\S+$")
 
@@ -762,6 +768,27 @@ def create_app() -> FastAPI:
         k = {"youtube": "yt", "reddit": "rd", "twitch": "tw"}[got["platform"]]
         res = ingest.add_upload(got["label"], k, got["label"] + " comments", got["messages"], partial=got["partial"])
         return res or err(409, "too_many", "That is as many sources as Radar keeps. Remove one first.")
+
+    @app.get("/api/sources/keys")
+    def source_keys():
+        """Which scrapers can be used now: booleans only, never a key."""
+        return scrape.configured()
+
+    @app.put("/api/sources/keys/{site}")
+    def put_source_key(site: Literal["youtube", "reddit"], body: SiteKeyIn):
+        """The key of a scraper, held in memory only (secrets_mem.py). YouTube: {key}. Reddit: {id, secret}."""
+        if site == "youtube":
+            if not body.key or body.id or body.secret: return err(422, "invalid_request", "That did not work. Check the key and try again.")
+            secrets_mem.set_key(body.key, "youtube")
+        else:
+            if not body.id or not body.secret or body.key: return err(422, "invalid_request", "That did not work. Check the client id and secret and try again.")
+            secrets_mem.set_key(body.id, "reddit_id"); secrets_mem.set_key(body.secret, "reddit_secret")
+        return scrape.configured()
+
+    @app.delete("/api/sources/keys/{site}")
+    def delete_source_key(site: Literal["youtube", "reddit"]):
+        for k in scrape.KEYS[site]: secrets_mem.clear_key(k)
+        return scrape.configured()
 
     _live_last: dict[str, float] = {}
 

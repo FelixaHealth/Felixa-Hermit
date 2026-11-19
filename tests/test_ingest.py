@@ -297,7 +297,7 @@ def test_reddit_thread_is_read_with_app_keys(client, monkeypatch):
 
 def test_missing_key_and_bad_links_are_refused_in_plain_words(client, monkeypatch):
     monkeypatch.delenv("YOUTUBE_API_KEY", raising=False)
-    r = client.post("/api/sources/scrape", json={"url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"}); assert r.status_code == 503 and "YOUTUBE_API_KEY" in r.json()["message"]
+    r = client.post("/api/sources/scrape", json={"url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"}); assert r.status_code == 503 and "Keys" in r.json()["message"]
     for url, word in [("https://www.facebook.com/x/posts/1", "Facebook"), ("https://example.com/a", "does not read"), ("not a link", "full link"), ("https://www.youtube.com/", "does not point")]:
         r = client.post("/api/sources/scrape", json={"url": url}); assert r.status_code == 400 and word in r.json()["message"], url
     assert client.post("/api/sources/scrape", json={"url": "https://www.reddit.com/r/x/comments/abc123/t/", "site": "youtube"}).status_code == 400
@@ -328,3 +328,36 @@ def test_scraping_is_locked_behind_the_access_code(client, monkeypatch):
     from ptb_app import main
     c = TestClient(main.create_app())
     assert c.post("/api/sources/scrape", json={"url": "https://youtu.be/dQw4w9WgXcQ"}, headers={"X-Forwarded-For": "203.0.113.9"}).status_code == 401
+
+
+def test_keys_are_set_in_memory_and_never_returned(client, monkeypatch, tmp_path):
+    from ptb_app import secrets_mem
+    for k in ("YOUTUBE_API_KEY", "REDDIT_CLIENT_ID", "REDDIT_CLIENT_SECRET"): monkeypatch.delenv(k, raising=False)
+    for k in ("youtube", "reddit_id", "reddit_secret"): secrets_mem.clear_key(k)
+    assert client.get("/api/sources/keys").json() == {"youtube": False, "reddit": False, "twitch": True}
+    assert client.put("/api/sources/keys/youtube", json={"key": "short"}).status_code == 422
+    assert client.put("/api/sources/keys/youtube", json={"key": "AIza-secret-value-123", "id": "x"}).status_code == 422
+    r = client.put("/api/sources/keys/youtube", json={"key": "AIza-secret-value-123"}); assert r.status_code == 200 and r.json()["youtube"] is True
+    assert "AIza" not in r.text and "AIza" not in client.get("/api/sources/keys").text
+    assert client.put("/api/sources/keys/reddit", json={"id": "abcd1234"}).status_code == 422
+    assert client.put("/api/sources/keys/reddit", json={"id": "abcd1234", "secret": "reddit-secret-xyz"}).json()["reddit"] is True
+    assert client.put("/api/sources/keys/facebook", json={"key": "AIza-secret-value-123"}).status_code == 422
+    for f in (tmp_path).rglob("*"):
+        if f.is_file(): assert b"AIza-secret" not in f.read_bytes()
+    assert client.delete("/api/sources/keys/youtube").json()["youtube"] is False and client.delete("/api/sources/keys/reddit").json()["reddit"] is False
+
+
+def test_a_key_given_here_makes_a_scraper_work(client, monkeypatch):
+    from ptb_app import secrets_mem
+    web(monkeypatch, yt_handler); monkeypatch.delenv("YOUTUBE_API_KEY", raising=False); secrets_mem.clear_key("youtube")
+    assert client.post("/api/sources/scrape", json={"url": "https://youtu.be/dQw4w9WgXcQ"}).status_code == 503
+    client.put("/api/sources/keys/youtube", json={"key": "AIza-secret-value-123"})
+    assert client.post("/api/sources/scrape", json={"url": "https://youtu.be/dQw4w9WgXcQ"}).status_code == 200
+    secrets_mem.clear_key("youtube")
+
+
+def test_keys_are_locked_behind_the_access_code(client, monkeypatch):
+    monkeypatch.setenv("PTB_ACCESS_CODE", "a-long-enough-code")
+    from ptb_app import main
+    c = TestClient(main.create_app()); h = {"X-Forwarded-For": "203.0.113.9"}
+    assert c.get("/api/sources/keys", headers=h).status_code == 401 and c.put("/api/sources/keys/youtube", json={"key": "AIza-secret-value-123"}, headers=h).status_code == 401
