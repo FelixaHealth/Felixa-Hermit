@@ -1449,6 +1449,16 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 #source .so-home .so-opt span.d{font-size:13px;margin-top:2px}
 #source .so-home .so-tag{position:absolute;top:14px;right:14px;margin:0}
 #source .so-home .so-opt{position:relative}
+#source .so-conn{margin-top:30px}
+#source .so-conn h3{font-size:14px;margin:0 0 12px;color:var(--ink2);font-weight:600}
+#source .so-conn .so-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+#source .so-cf{display:flex;justify-content:flex-end}
+#source .so-bar2{display:flex;align-items:center;gap:10px;font-size:13px;margin:5px 0}
+#source .so-bar2 em{flex:1;height:8px;border-radius:4px;background:var(--s1);overflow:hidden;display:block}
+#source .so-bar2 i{display:block;height:8px;border-radius:4px;background:var(--ink)}
+#source .so-bar2 b{width:22px;text-align:right}
+#source .so-bar2 span{width:86px;color:var(--ink2)}
+#source .so-li{padding:8px 0;border-top:1px solid var(--line);font-size:13px}
 @media(max-width:700px){#source .so-stats{gap:8px}#source .so-stat{padding:10px 12px}#source .so-stat b{font-size:20px}#source .so-tab{padding:8px 11px}#source .so-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#source *{transition:none!important;animation:none!important}}
 
@@ -1600,7 +1610,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 <!-- SOURCE -->
 <section id="source" class="hide">
   <div class="top"><h1>Source</h1></div>
-  <div class="so-home"><div class="so-tabs" id="so-tabs" role="tablist"></div><div class="so-hint" id="so-hint"></div><div class="so-opts" id="so-opts"></div></div>
+  <div class="so-home"><div class="so-tabs" id="so-tabs" role="tablist"></div><div class="so-hint" id="so-hint"></div><div class="so-opts" id="so-opts"></div><div class="so-conn" id="so-conn"></div></div>
   <div class="so-ov hide" id="so-ov"><div class="so-md" role="dialog" aria-modal="true" aria-labelledby="so-mt"><div class="so-mh"><h2 id="so-mt"></h2><button class="so-x" id="so-x" aria-label="Close">&times;</button></div><div id="so-mb"></div></div></div>
 </section>
 
@@ -3088,7 +3098,7 @@ show('radar');
   const rows=(L,m)=>L.map(r=>`<button class="so-row" data-id="${r.id}"><span class="so-ic ${GK(r.k)[0]}">${IC[r.k]}</span><span style="flex:1"><b>${NAME[r.k]} ${r.id}</b><br><span class="note">${m?r.msgs+' messages':r.span+' &middot; '+r.ppl+' people'}</span></span><span class="so-st ${stCls(r)}"><i></i>${r.st}</span></button>`).join('')||'<div class="muted">Nothing here yet.</div>';
   const bindRows=()=>$('so-mb').querySelectorAll('.so-row').forEach(b=>b.onclick=()=>detail(+b.dataset.id));
 
-  function list(){ return; /* the page shows the three choices only */
+  function list(){ renderConn(); return; /* the page shows the three choices and what is connected */
     stats();
     const L=S.filter(r=>flt==='All'||GRP(r.k)===flt);
     $('so-list').innerHTML=L.map(r=>{const g=GK(r.k);
@@ -3106,10 +3116,11 @@ show('radar');
       <div class="so-m" style="margin-bottom:12px"><div><b>${r.msgs}</b><span>Messages</span></div><div><b>${r.ppl}</b><span>People</span></div><div><b>${r.span}</b><span>Period</span></div></div>
       ${r.note?`<div class="so-note" style="margin:0 0 12px">${r.note}</div>`:''}
       ${r.real?'':`<div class="so-pan" style="flex-direction:row;flex-wrap:wrap;align-items:end">${sel('c-g',live?'Channel':'Chat',live?['All channels','Channel 1','Channel 2']:['Whole source','Chat 1','Chat 2'])}${sel('c-t','Time frame',live?['Last 24 hours','Last 7 days']:['All','Last 7 days','Last 30 days','Last 90 days','Last 180 days'])}<button class="so-btn pri sm" id="ok-chg">Apply</button></div>`}
-      <div class="so-act" style="flex-wrap:wrap">${r.st==='Add who spoke'?'<button class="so-btn pri" id="d-who">Add who spoke</button>':''}<button class="so-btn" id="d-rep">Replace</button><button class="so-btn danger" id="d-rm">${live?'Disconnect':'Remove'}</button></div>
+      <div class="so-act" style="flex-wrap:wrap">${canRead(r)?'<button class="so-btn pri" id="d-read">Read now</button>':''}${r.st==='Add who spoke'?'<button class="so-btn pri" id="d-who">Add who spoke</button>':''}<button class="so-btn" id="d-rep">Replace</button><button class="so-btn danger" id="d-rm">${live?'Disconnect':'Remove'}</button></div>
       <div id="d-conf"></div>`,
     bind:()=>{
       if($('ok-chg')) $('ok-chg').onclick=()=>{const v=$('c-t').value; if(v!=='All'&&v!=='Last 24 hours') r.span=v; list(); closeAll();};
+      if($('d-read')) $('d-read').onclick=()=>readNow(r);
       $('d-rep').onclick=()=>form(r.k,r.id);
       if($('d-who')) $('d-who').onclick=()=>r.real?speakers(r):push({title:'Add who spoke',html:()=>`<div>The voice is now text and the sound is gone. Mark each part as Person A, B, C.</div><div class="so-act"><button class="so-btn pri" id="w-ok">Done</button><button class="so-btn" id="w-no">Later</button></div>`,bind:()=>{$('w-ok').onclick=()=>{r.st='Ready';list();closeAll();};$('w-no').onclick=pop;}});
       $('d-rm').onclick=()=>{ $('d-conf').innerHTML=`<div class="so-pan" style="margin-top:12px">${live?'Disconnect this source?':'Remove this source?'} Nothing was stored from it.<div class="so-act" style="margin:0"><button class="so-btn pri sm" id="ok-rm">${live?'Disconnect':'Remove'}</button><button class="so-btn sm" id="no-rm">Keep</button></div></div>`; $('ok-rm').onclick=async()=>{ if(r.real){ try{ await fetch('/api/sources/'+r.real,{method:'DELETE'}); }catch(e){} } S=S.filter(x=>x.id!==id);list();closeAll();}; $('no-rm').onclick=()=>{$('d-conf').innerHTML='';}; };
@@ -3272,6 +3283,53 @@ show('radar');
     }});
   }
   function openKeysRefresh(){ stack.pop(); openKeys(); }
+  const DEMO=new Set(S.map(x=>x.id));
+  const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const canRead=r=>r.real&&r.st!=='Disconnected'&&r.st!=='Add who spoke'&&(parseInt(String(r.msgs).replace(/,/g,''),10)||0)>=5;
+  function renderConn(){
+    const el=$('so-conn'); if(!el) return;
+    const L=S.filter(r=>REAL||!DEMO.has(r.id));
+    if(!L.length){ el.innerHTML=''; return; }
+    el.innerHTML='<h3>Connected</h3><div class="so-grid">'+L.map(r=>{const g=GK(r.k);
+      return `<div class="so-card" tabindex="0" role="button" data-id="${r.id}" aria-label="Open ${NAME[r.k]} ${r.id}"><div class="so-ch"><div class="so-ic ${g[0]}">${IC[r.k]}</div><div class="t"><b>${NAME[r.k]} ${r.id}</b><div class="g">${g[1]}</div></div><span class="so-st ${stCls(r)}"><i></i>${esc(r.st)}</span></div>
+      <div class="so-m"><div><b>${r.msgs}</b><span>Messages</span></div><div><b>${r.ppl}</b><span>People</span></div><div><b>${esc(r.span)}</b><span>Period</span></div></div>
+      ${r.note?`<div class="so-note">${esc(r.note)}</div>`:''}
+      ${canRead(r)?`<div class="so-cf"><button class="so-btn pri sm" data-read="${r.id}">Read now</button></div>`:''}</div>`}).join('')+'</div>';
+    el.querySelectorAll('.so-card').forEach(c=>{ c.onclick=()=>detail(+c.dataset.id); c.onkeydown=e=>{ if(e.target===c&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); detail(+c.dataset.id); } }; });
+    el.querySelectorAll('[data-read]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); readNow(S.find(x=>x.id===+b.dataset.read)); });
+  }
+  /* Read now: the word-rules reading of what a source holds (no AI); the result shows counts, levels and behaviour names, never the chat itself */
+  function resultHtml(res,r){
+    const sm=res.summary||{}, lv=(res.levels||[]), mx=Math.max(1,...lv.map(x=>x.count)), fl=(res.flags||[]).slice(0,5), tem=(res.safety&&res.safety.tem)||{}, inc=((res.safety&&res.safety.summary)||{}).incidents||0;
+    return `<div class="so-note" style="margin:0 0 12px">${esc((res.big_picture&&res.big_picture.headline)||'Read')}</div>
+      <div class="so-m" style="margin-bottom:14px"><div><b>${sm.messages_read}</b><span>Messages read</span></div><div><b>${(sm.participants||[]).length}</b><span>People</span></div><div><b>${esc(r.span)}</b><span>Period</span></div></div>
+      <div class="so-hint" style="margin:0 2px 4px">Level of the behaviour found</div>
+      ${lv.map(x=>`<div class="so-bar2"><span>${esc(x.name)}</span><em><i style="width:${Math.round(x.count/mx*100)}%"></i></em><b>${x.count}</b></div>`).join('')}
+      <div class="so-hint" style="margin:14px 2px 4px">Behaviours noticed</div>
+      ${fl.length?fl.map(f=>`<div class="so-li"><b>${esc(f.behaviour&&f.behaviour.name)}</b><div class="note">${esc(f.actor)} to ${esc(f.target)} &middot; ${esc(f.risk&&f.risk.level_name)} &middot; ${esc(f.confidence&&f.confidence.band)}</div></div>`).join(''):'<div class="so-li note">None found.</div>'}
+      <div class="so-li" style="margin-top:8px"><b>Toxic escalation</b><div class="note">${esc(tem.summary_line||'Not run')}</div></div>
+      <div class="so-li"><b>High Risk</b><div class="note">${inc?inc+' to check. High Risk is never lowered.':'None found.'}</div></div>
+      <div class="so-hint" style="margin:12px 2px 0">Read with the word rules only. Nothing from the chat is stored. People are Person A, B, C.</div>`;
+  }
+  function readNow(r){
+    if(!r||!r.real) return;
+    const g=GK(r.k);
+    push({title:`<span class="so-ic ${g[0]}">${IC[r.k]}</span>Reading ${NAME[r.k]} ${r.id}`,html:()=>'<div id="rn-s" class="so-hint" style="margin:0">Reading…</div>',bind:async()=>{
+      const live=()=>!$('so-ov').classList.contains('hide')&&$('rn-s');
+      const fail=t=>{ if(live()) $('rn-s').innerHTML=`<b style="color:var(--bad)">${esc(t)}</b>`; };
+      try{
+        const a=await fetch('/api/sources/'+r.real+'/analyse',{method:'POST'}); let j=null; try{ j=await a.json(); }catch(e){}
+        if(!a.ok||!j||!j.job_id){ fail((j&&(j.message||j.detail))||'That did not work. Try again in a few seconds.'); return; }
+        for(let i=0;i<60&&live();i++){
+          await new Promise(x=>setTimeout(x,1000));
+          const q=await fetch('/api/jobs/'+j.job_id); if(!q.ok) continue; const d=await q.json();
+          if(d.state==='done'&&d.result){ if(live()){ $('so-mb').innerHTML=resultHtml(d.result,r); $('so-mt').innerHTML=`<span class="so-ic ${g[0]}">${IC[r.k]}</span>Result for ${NAME[r.k]} ${r.id}`; } return; }
+          if(d.state==='failed'||d.state==='error'){ fail('The reading failed. Try again.'); return; }
+        }
+        if(live()) fail('This is taking too long. Try again.');
+      }catch(e){ fail('Radar could not be reached.'); }
+    }});
+  }
   function home(tab){
     const g=G.find(x=>x[0]===tab);
     $('so-tabs').innerHTML=G.map(x=>`<button class="so-tab${x[0]===tab?' on':''}" role="tab" aria-selected="${x[0]===tab}" data-t="${x[0]}">${IC[x[0]]}${x[1]}</button>`).join('');
@@ -3280,7 +3338,7 @@ show('radar');
     $('so-tabs').querySelectorAll('.so-tab').forEach(b=>b.onclick=()=>home(b.dataset.t));
     $('so-opts').querySelectorAll('.so-opt').forEach(b=>b.onclick=()=>form(b.dataset.k,null));
   }
-  home('live');
+  home('live'); renderConn();
   list(); boot();
 })();
 </script>
