@@ -1401,6 +1401,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 #source .so-drop{border:1.5px dashed var(--line2);border-radius:14px;padding:26px 16px;text-align:center;background:var(--s1);transition:.15s;cursor:pointer}
 #source .so-drop:hover{background:#f1efe8}
 #source .so-drop b{display:block;font-size:15px}
+#source #so-up{margin-bottom:16px}
 #source .so-drop span{font-size:12px;color:var(--ink2)}
 #source .so-in{width:100%;border:1px solid var(--line2);border-radius:12px;padding:12px 14px;font:inherit;background:var(--card)}
 #source .so-in:focus,#source .so-sel:focus{outline:2px solid var(--ink);outline-offset:1px}
@@ -1587,6 +1588,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 <!-- SOURCE -->
 <section id="source" class="hide">
   <div class="top"><h1>Source</h1><button class="btn sp" id="so-keys">Keys</button><button class="btn pri" id="so-add">+ Add source</button></div>
+  <div class="so-drop" id="so-up" tabindex="0" role="button"><b>Drop a chat or voice file here</b><span>or click to choose a file</span></div><input type="file" id="so-up-in" class="hide">
   <div class="so-stats" id="so-stats"></div>
   <div class="so-bar" id="so-filter"></div>
   <div class="so-grid" id="so-list"></div>
@@ -3187,6 +3189,20 @@ show('radar');
       if(!stack.length) list(); }catch(e){}
   }
   setInterval(()=>{ if(!$('source').classList.contains('hide')) sync(); },4000);
+  /* one drop zone on the page: sound goes to Transcribe, anything else is read as a chat file */
+  (function(){
+    const z=$('so-up'), i=$('so-up-in'), t0=z.innerHTML;
+    const go=async f=>{ if(!f) return;
+      if(!REAL){ form('text',null); return; }
+      const v=/^(audio|video)\//.test(f.type)||/\.(mp3|m4a|wav|ogg|opus|flac|aac|mp4|mov|webm)$/i.test(f.name);
+      await uploadFile(f,v?'voice':'text',null,z);
+      setTimeout(()=>{ z.innerHTML=t0; },3500); };
+    z.onclick=()=>{ if(REAL) i.click(); else form('text',null); };
+    z.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); z.onclick(); } };
+    i.onchange=()=>{ go(i.files[0]); i.value=''; };
+    z.ondragover=e=>{ e.preventDefault(); z.style.background='#efede6'; }; z.ondragleave=()=>{ z.style.background=''; };
+    z.ondrop=e=>{ e.preventDefault(); z.style.background=''; go(e.dataTransfer.files[0]); };
+  })();
   function form(pick,rep){
     const g=GK(pick), t=G.flatMap(x=>x[3]).find(i=>i[0]===pick);
     push({title:`<span class="so-ic ${g[0]}">${IC[pick]}</span>${rep?'Replace ':''}${t[1]}`,html:()=>{
