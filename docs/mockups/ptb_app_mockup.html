@@ -1401,9 +1401,6 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 #source .so-drop{border:1.5px dashed var(--line2);border-radius:14px;padding:26px 16px;text-align:center;background:var(--s1);transition:.15s;cursor:pointer}
 #source .so-drop:hover{background:#f1efe8}
 #source .so-drop b{display:block;font-size:15px}
-#source .so-upb{padding:8px 10px;line-height:0}
-#source #so-up.on{background:#efede6}
-#source .so-msg{margin-bottom:12px}
 #source .so-drop span{font-size:12px;color:var(--ink2)}
 #source .so-in{width:100%;border:1px solid var(--line2);border-radius:12px;padding:12px 14px;font:inherit;background:var(--card)}
 #source .so-in:focus,#source .so-sel:focus{outline:2px solid var(--ink);outline-offset:1px}
@@ -1439,6 +1436,19 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 #source .so-empty{text-align:center;padding:48px 16px;border:1.5px dashed var(--line2);border-radius:16px;color:var(--ink2)}
 #source .so-foot{display:flex;align-items:center;gap:8px;margin-top:20px;font-size:12px;color:var(--ink2)}
 #source .so-foot svg{width:15px;height:15px;flex:none}
+#source .so-home .so-tabs{display:flex;width:100%;max-width:460px;padding:5px;border-radius:16px;margin-bottom:10px}
+#source .so-home .so-tab{flex:1;justify-content:center;padding:11px 14px;font-size:15px;border-radius:12px}
+#source .so-home .so-tab svg{width:19px;height:19px}
+#source .so-home .so-hint{font-size:14px;margin:12px 2px 18px}
+#source .so-home .so-opts{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+#source .so-home .so-opt{padding:18px;gap:14px;border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.04);align-items:flex-start;flex-wrap:wrap}
+#source .so-home .so-opt:hover{box-shadow:0 12px 28px -14px rgba(0,0,0,.28)}
+#source .so-home .so-ic{width:52px;height:52px;border-radius:15px}
+#source .so-home .so-ic svg{width:26px;height:26px}
+#source .so-home .so-opt b{font-size:16px}
+#source .so-home .so-opt span.d{font-size:13px;margin-top:2px}
+#source .so-home .so-tag{position:absolute;top:14px;right:14px;margin:0}
+#source .so-home .so-opt{position:relative}
 @media(max-width:700px){#source .so-stats{gap:8px}#source .so-stat{padding:10px 12px}#source .so-stat b{font-size:20px}#source .so-tab{padding:8px 11px}#source .so-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#source *{transition:none!important;animation:none!important}}
 
@@ -1589,11 +1599,8 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 
 <!-- SOURCE -->
 <section id="source" class="hide">
-  <div class="top"><h1>Source</h1><button class="btn sp so-upb" id="so-up" title="Drop or choose a chat or voice file" aria-label="Drop or choose a chat or voice file"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></button><input type="file" id="so-up-in" class="hide"><button class="btn" id="so-keys">Keys</button><button class="btn pri" id="so-add">+ Add source</button></div>
-  <div class="so-stats" id="so-stats"></div>
-  <div class="so-bar" id="so-filter"></div>
-  <div class="so-grid" id="so-list"></div>
-  <div class="so-foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Radar keeps nothing from a chat. People show as Person A, B, C.</div>
+  <div class="top"><h1>Source</h1></div>
+  <div class="so-home"><div class="so-tabs" id="so-tabs" role="tablist"></div><div class="so-hint" id="so-hint"></div><div class="so-opts" id="so-opts"></div></div>
   <div class="so-ov hide" id="so-ov"><div class="so-md" role="dialog" aria-modal="true" aria-labelledby="so-mt"><div class="so-mh"><h2 id="so-mt"></h2><button class="so-x" id="so-x" aria-label="Close">&times;</button></div><div id="so-mb"></div></div></div>
 </section>
 
@@ -3079,7 +3086,7 @@ show('radar');
   const rows=(L,m)=>L.map(r=>`<button class="so-row" data-id="${r.id}"><span class="so-ic ${GK(r.k)[0]}">${IC[r.k]}</span><span style="flex:1"><b>${NAME[r.k]} ${r.id}</b><br><span class="note">${m?r.msgs+' messages':r.span+' &middot; '+r.ppl+' people'}</span></span><span class="so-st ${stCls(r)}"><i></i>${r.st}</span></button>`).join('')||'<div class="muted">Nothing here yet.</div>';
   const bindRows=()=>$('so-mb').querySelectorAll('.so-row').forEach(b=>b.onclick=()=>detail(+b.dataset.id));
 
-  function list(){
+  function list(){ return; /* the page shows the three choices only */
     stats();
     const L=S.filter(r=>flt==='All'||GRP(r.k)===flt);
     $('so-list').innerHTML=L.map(r=>{const g=GK(r.k);
@@ -3190,20 +3197,6 @@ show('radar');
       if(!stack.length) list(); }catch(e){}
   }
   setInterval(()=>{ if(!$('source').classList.contains('hide')) sync(); },4000);
-  /* one drop icon in the header: sound goes to Transcribe, anything else is read as a chat file */
-  (function(){
-    const z=$('so-up'), i=$('so-up-in');
-    const go=async f=>{ if(!f) return;
-      if(!REAL){ form('text',null); return; }
-      const v=/^(audio|video)\//.test(f.type)||/\.(mp3|m4a|wav|ogg|opus|flac|aac|mp4|mov|webm)$/i.test(f.name);
-      const box=document.createElement('div'); box.className='so-drop so-msg'; $('so-stats').before(box);
-      await uploadFile(f,v?'voice':'text',null,box);
-      setTimeout(()=>box.remove(),box.querySelector('[style*="--bad"]')?4000:0); };
-    z.onclick=()=>{ if(REAL) i.click(); else form('text',null); };
-    i.onchange=()=>{ go(i.files[0]); i.value=''; };
-    z.ondragover=e=>{ e.preventDefault(); z.classList.add('on'); }; z.ondragleave=()=>z.classList.remove('on');
-    z.ondrop=e=>{ e.preventDefault(); z.classList.remove('on'); go(e.dataTransfer.files[0]); };
-  })();
   function form(pick,rep){
     const g=GK(pick), t=G.flatMap(x=>x[3]).find(i=>i[0]===pick);
     push({title:`<span class="so-ic ${g[0]}">${IC[pick]}</span>${rep?'Replace ':''}${t[1]}`,html:()=>{
@@ -3255,8 +3248,15 @@ show('radar');
     }});
   }
   function openKeysRefresh(){ stack.pop(); openKeys(); }
-  $('so-keys').onclick=openKeys;
-  $('so-add').onclick=()=>chooser('live');
+  function home(tab){
+    const g=G.find(x=>x[0]===tab);
+    $('so-tabs').innerHTML=G.map(x=>`<button class="so-tab${x[0]===tab?' on':''}" role="tab" aria-selected="${x[0]===tab}" data-t="${x[0]}">${IC[x[0]]}${x[1]}</button>`).join('');
+    $('so-hint').textContent=g[2];
+    $('so-opts').innerHTML=g[3].map(i=>`<button class="so-opt" data-k="${i[0]}"><span class="so-ic ${tab}">${IC[i[0]]}</span><span style="flex:1;min-width:0"><b>${i[1]}</b><span class="d">${i[2]}</span></span><span class="so-tag ${TAG[i[3]][1]}">${TAG[i[3]][0]}</span></button>`).join('');
+    $('so-tabs').querySelectorAll('.so-tab').forEach(b=>b.onclick=()=>home(b.dataset.t));
+    $('so-opts').querySelectorAll('.so-opt').forEach(b=>b.onclick=()=>form(b.dataset.k,null));
+  }
+  home('live');
   list(); boot();
 })();
 </script>
