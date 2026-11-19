@@ -1466,6 +1466,11 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 #source .wz-go{font-size:17px;padding:14px 22px;border-radius:14px}
 #source .wz-link{margin-top:14px;font-size:13px}#source .wz-link a{color:var(--ink2)}
 #source .wz-fix{margin:0;padding-left:22px;font-size:16px;line-height:1.9}
+#source .wz-card{display:block;width:100%;text-align:left;position:relative;margin:0 0 12px;padding:18px 20px;border:1px solid var(--line);border-radius:18px;background:var(--card);cursor:pointer;transition:.15s}
+#source .wz-card:hover{border-color:var(--ink);transform:translateY(-1px);box-shadow:0 12px 28px -14px rgba(0,0,0,.28)}
+#source .wz-card b{display:block;font-size:19px}#source .wz-card span{display:block;font-size:14px;color:var(--ink2);margin-top:3px}
+#source .wz-card em{position:absolute;top:16px;right:16px;font-style:normal;font-size:12px;background:var(--good-b);color:var(--good);border-radius:99px;padding:2px 10px}
+#source .wz-fix .dim{color:var(--ink2);font-size:14px}
 @media(max-width:700px){#source .so-stats{gap:8px}#source .so-stat{padding:10px 12px}#source .so-stat b{font-size:20px}#source .so-tab{padding:8px 11px}#source .so-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#source *{transition:none!important;animation:none!important}}
 
@@ -3337,28 +3342,82 @@ show('radar');
       if(!stack.length) list(); }catch(e){}
   }
   setInterval(()=>{ if(!$('source').classList.contains('hide')) sync(); },4000);
+  /* ---- deciphier: one-click helper that copies the Messages database to the Desktop ---- */
+  const Deciphier=(()=>{
+    const SCRIPT=[
+      '#!/bin/bash',
+      '# Deciphier: makes a copy of your Messages database on the Desktop so Radar can read it.',
+      '# It only copies. It does not send anything anywhere.',
+      'clear',
+      'echo "Deciphier"',
+      'echo',
+      'SRC="$HOME/Library/Messages/chat.db"',
+      'DST="$HOME/Desktop/chat.db"',
+      'rm -f "$DST"',
+      '# sqlite3 is part of macOS; its backup also includes the newest messages',
+      'if sqlite3 -readonly "$SRC" ".backup \'$DST\'" 2>/dev/null || cp "$SRC" "$DST" 2>/dev/null; then',
+      '  echo "Done. chat.db is on your Desktop."',
+      '  echo "Now drag it into Radar."',
+      '  open -R "$DST"',
+      'else',
+      '  rm -f "$DST"',
+      '  echo "macOS said no. One quick fix:"',
+      '  echo "1. Turn on Terminal in Full Disk Access (the window that opens)."',
+      '  echo "2. Quit Terminal (Command + Q)."',
+      '  echo "3. Open Deciphier again."',
+      '  open "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"',
+      'fi',
+      'echo',
+      'echo "You can close this window."',
+      ''
+    ].join('\n');
+    let T=null;
+    function crc32(b){ if(!T){ T=[]; for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; T.push(c>>>0); } }
+      let c=0xFFFFFFFF; for(let i=0;i<b.length;i++) c=T[(c^b[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+    /* a zip with one stored file whose Unix mode is kept (so the script stays runnable after it is unzipped) */
+    function zip(name,text,mode){
+      const nm=new TextEncoder().encode(name), d=new TextEncoder().encode(text), c=crc32(d), L=30+nm.length, C=46+nm.length;
+      const out=new Uint8Array(L+d.length+C+22), v=new DataView(out.buffer);
+      v.setUint32(0,0x04034b50,true); v.setUint16(4,20,true); v.setUint16(12,0x21,true); v.setUint32(14,c,true); v.setUint32(18,d.length,true); v.setUint32(22,d.length,true); v.setUint16(26,nm.length,true); out.set(nm,30); out.set(d,L);
+      let p=L+d.length;
+      v.setUint32(p,0x02014b50,true); v.setUint16(p+4,0x031e,true); v.setUint16(p+6,20,true); v.setUint16(p+14,0x21,true); v.setUint32(p+16,c,true); v.setUint32(p+20,d.length,true); v.setUint32(p+24,d.length,true); v.setUint16(p+28,nm.length,true); v.setUint32(p+38,((mode<<16)>>>0),true); v.setUint32(p+42,0,true); out.set(nm,p+46);
+      p+=C; v.setUint32(p,0x06054b50,true); v.setUint16(p+8,1,true); v.setUint16(p+10,1,true); v.setUint32(p+12,C,true); v.setUint32(p+16,L+d.length,true);
+      return out;
+    }
+    const file=()=>zip('Deciphier.command',SCRIPT,0o100755);
+    return {SCRIPT,zip,file};
+  })();
   /* Decipher Lab as a guided wizard: one thing on each screen, one big button */
   function dlWizard(rep){
-    let step=1;
+    let path=null, cur='S';
     const CMD='cp ~/Library/Messages/chat.db ~/Desktop/';
+    const SEQ={A:['A1','A2','3'],B:['1','2','3']};
     const dots=n=>`<div class="wz-dots" aria-label="Step ${n} of 3">${[1,2,3].map(i=>`<i class="${i<n?'done':i===n?'on':''}"></i>`).join('')}</div>`;
-    const big=(n,t,b)=>`${dots(n)}<div class="wz-h">Step ${n} of 3</div><div class="wz-t">${t}</div>${b}`;
+    const big=(t,b)=>{ const n=SEQ[path].indexOf(cur)+1; return `${dots(n)}<div class="wz-h">Step ${n} of 3</div><div class="wz-t">${t}</div>${b}`; };
     const key=k=>`<span class="wz-key">${k}</span>`;
+    const go=(id,label)=>`<div class="so-act" style="justify-content:flex-start"><button class="so-btn pri wz-go" id="${id}">${label}</button></div>`;
     const screens={
-      1:()=>big(1,'Open Terminal',`<div class="wz-row">${key('&#8984;')}<b>+</b>${key('Space')}</div><div class="wz-p">Press both keys. Type <b>Terminal</b>. Press <b>Return</b>.</div><div class="wz-p dim">A white or black box with text opens. That is Terminal.</div><div class="so-act"><button class="so-btn pri wz-go" id="wz-next">I opened Terminal &rarr;</button></div>`),
-      2:()=>big(2,'Copy the magic line',`<div class="so-code wz-code" id="dl-cmd">${CMD}</div><div class="so-act" style="justify-content:flex-start"><button class="so-btn pri wz-go" id="wz-copy">Copy it</button></div><div class="wz-p" id="wz-after" style="display:none">Now click inside Terminal. Press ${key('&#8984;')} <b>+</b> ${key('V')}. Then press <b>Return</b>.</div><div class="so-act" id="wz-nx" style="display:none"><button class="so-btn pri wz-go" id="wz-next">I pressed Return &rarr;</button></div><div class="wz-link"><a href="#" id="wz-fix">Terminal says &ldquo;Operation not permitted&rdquo;</a></div>`),
-      3:()=>big(3,'Drag the file in',`<div class="wz-p">Find <b>chat.db</b> on your Desktop. Drag it into the box.</div>`+fileZone('Drop chat.db here','Or a Decipher Lab export (JSON or CSV)','dl',rep)+`<div class="wz-link"><a href="#" id="wz-fix">Nothing on my Desktop?</a>${REAL?'':' &middot; <a href="#" id="dl-demo">Try a sample</a>'}</div>`),
-      F:()=>`<div class="wz-h">Quick fix, 4 taps</div><div class="wz-t">Let Terminal in</div><ol class="wz-fix"><li>Open <b>System Settings</b>, then <b>Privacy &amp; Security</b>, then <b>Full Disk Access</b>.</li><li>Turn on <b>Terminal</b>.</li><li>Quit Terminal: ${key('&#8984;')} <b>+</b> ${key('Q')}. Open it again.</li><li>Go back, copy the line, paste it again.</li></ol><div class="so-act"><button class="so-btn pri wz-go" id="wz-back">I did it, go back &rarr;</button></div>`
+      S:()=>`<div class="wz-t">Get your chat into Radar</div><div class="wz-p dim" style="margin-top:-8px">Pick one. Both take about a minute.</div><button class="wz-card" id="wz-a"><b>Get Deciphier</b><span>One small download. Next time it is one double-click.</span><em>Easiest</em></button><button class="wz-card" id="wz-b"><b>Do it by hand</b><span>Three short steps. Nothing to download.</span></button>`,
+      A1:()=>big('Get Deciphier',`<div class="wz-p">Press the button. A small file called <b>Deciphier</b> goes to your Downloads.</div>${go('wz-dl','Download Deciphier')}<div class="wz-p" id="wz-after" style="display:none">&#10003; Saved to your Downloads.</div><div class="so-act" id="wz-nx" style="display:none;justify-content:flex-start"><button class="so-btn pri wz-go" id="wz-next">I have it &rarr;</button></div>`),
+      A2:()=>big('Open Deciphier',`<ol class="wz-fix"><li>Open <b>Downloads</b>. Double-click <b>Deciphier.zip</b>.</li><li>Right-click <b>Deciphier</b>. Choose <b>Open</b>, then <b>Open</b> again. <span class="dim">(Only the first time.)</span></li></ol><div class="wz-p dim">A window says <b>Done</b>. Your chat copy is now on the Desktop.</div>${go('wz-next','It said Done &rarr;')}<div class="wz-link"><a href="#" id="wz-fix">It said &ldquo;macOS said no&rdquo;</a></div>`),
+      1:()=>big('Open Terminal',`<div class="wz-row">${key('&#8984;')}<b>+</b>${key('Space')}</div><div class="wz-p">Press both keys. Type <b>Terminal</b>. Press <b>Return</b>.</div><div class="wz-p dim">A white or black box with text opens. That is Terminal.</div>${go('wz-next','I opened Terminal &rarr;')}`),
+      2:()=>big('Copy the magic line',`<div class="so-code wz-code" id="dl-cmd">${CMD}</div>${go('wz-copy','Copy it')}<div class="wz-p" id="wz-after" style="display:none">Now click inside Terminal. Press ${key('&#8984;')} <b>+</b> ${key('V')}. Then press <b>Return</b>.</div><div class="so-act" id="wz-nx" style="display:none;justify-content:flex-start"><button class="so-btn pri wz-go" id="wz-next">I pressed Return &rarr;</button></div><div class="wz-link"><a href="#" id="wz-fix">Terminal says &ldquo;Operation not permitted&rdquo;</a></div>`),
+      3:()=>big('Drag the file in',`<div class="wz-p">Find <b>chat.db</b> on your Desktop. Drag it into the box.</div>`+fileZone('Drop chat.db here','Or a Decipher Lab export (JSON or CSV)','dl',rep)+`<div class="wz-link">${REAL?'':'<a href="#" id="dl-demo">Try a sample</a>'}</div>`),
+      F:()=>`<div class="wz-h">Quick fix, 4 taps</div><div class="wz-t">Let Terminal in</div><ol class="wz-fix"><li>Open <b>System Settings</b>, then <b>Privacy &amp; Security</b>, then <b>Full Disk Access</b>.</li><li>Turn on <b>Terminal</b>.</li><li>Quit Terminal: ${key('&#8984;')} <b>+</b> ${key('Q')}. Open it again.</li><li>Go back and ${path==='A'?'open Deciphier again':'copy the line and paste it again'}.</li></ol>${go('wz-back','I did it, go back &rarr;')}`
     };
-    const paint=()=>{ $('so-mb').innerHTML=screens[step](); bind(); };
+    const paint=()=>{ $('so-mb').innerHTML=screens[cur](); bind(); };
+    const nxt=()=>{ const q=SEQ[path]; cur=q[q.indexOf(cur)+1]; paint(); };
     const bind=()=>{
-      if($('wz-next')) $('wz-next').onclick=()=>{ step=step+1; paint(); };
-      if($('wz-back')) $('wz-back').onclick=()=>{ step=2; paint(); };
-      if($('wz-fix')) $('wz-fix').onclick=e=>{ e.preventDefault(); step='F'; paint(); };
+      if($('wz-a')) $('wz-a').onclick=()=>{ path='A'; cur='A1'; paint(); };
+      if($('wz-b')) $('wz-b').onclick=()=>{ path='B'; cur='1'; paint(); };
+      if($('wz-next')) $('wz-next').onclick=nxt;
+      if($('wz-back')) $('wz-back').onclick=()=>{ cur=path==='A'?'A2':'2'; paint(); };
+      if($('wz-fix')) $('wz-fix').onclick=e=>{ e.preventDefault(); cur='F'; paint(); };
+      if($('wz-dl')) $('wz-dl').onclick=()=>{ const u=URL.createObjectURL(new Blob([Deciphier.file()],{type:'application/zip'})), a=document.createElement('a'); a.href=u; a.download='Deciphier.zip'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); $('wz-dl').textContent='Download again'; $('wz-after').style.display='block'; $('wz-nx').style.display='flex'; };
       if($('wz-copy')) $('wz-copy').onclick=async()=>{ const b=$('wz-copy'); try{ await navigator.clipboard.writeText(CMD); b.textContent='Copied ✓'; }catch(e){ b.textContent='Select the line and copy it'; } $('wz-after').style.display='block'; $('wz-nx').style.display='flex'; };
-      if(step===3){ bindZone('dl',S.find(x=>x.id===rep)); const d=$('dl-demo'); if(d) d.onclick=e=>{ e.preventDefault(); const f=sampleExport(); readLocal(f,$('fz')); }; }
+      if(cur==='3'){ bindZone('dl',S.find(x=>x.id===rep)); const d=$('dl-demo'); if(d) d.onclick=e=>{ e.preventDefault(); readLocal(sampleExport(),$('fz')); }; }
     };
-    push({title:`<span class="so-ic sc">${IC.dl}</span>Decipher Lab`,html:()=>screens[1](),bind});
+    push({title:`<span class="so-ic sc">${IC.dl}</span>Decipher Lab`,html:()=>screens.S(),bind});
   }
   function form(pick,rep){
     if(pick==='dl') return dlWizard(rep);
