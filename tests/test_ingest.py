@@ -1,4 +1,4 @@
-"""Live Source: a sender pushes messages with a key; the text stays in memory, people become Person A, B, C."""
+"""Live Source: a sender pushes messages with a key; the text stays in memory, people become P1, P2, P3."""
 import json, time
 from datetime import datetime, timezone
 
@@ -46,7 +46,7 @@ def test_messages_get_person_labels_in_order(client):
     r = push(client, s["key"], {"messages": [msg("p_x", "one"), msg("p_y", "two"), msg("p_x", "three")]})
     assert r.status_code == 200 and r.json()["accepted"] == 3 and r.json()["people"] == 2
     snap = ingest.snapshot(s["id"])
-    assert [m["who"] for m in snap] == ["Person A", "Person B", "Person A"]
+    assert [m["who"] for m in snap] == ["P1", "P2", "P1"]
     assert "p_x" not in json.dumps(snap)
 
 
@@ -151,7 +151,7 @@ def test_a_live_source_can_be_read_with_the_word_rules(client):
     assert r.json()["messages"] == 12 and r.json()["people"] == 2
     j = wait_done(client, r.json()["job_id"])
     assert j["state"] == "done", j
-    assert "Person A" in json.dumps(j["result"]) or "Person B" in json.dumps(j["result"])
+    assert "P1" in json.dumps(j["result"]) or "P2" in json.dumps(j["result"])
     assert "p_a" not in json.dumps(j["result"])
 
 
@@ -189,7 +189,7 @@ def test_a_whatsapp_file_becomes_a_source_with_people_as_letters(client):
     listed = json.dumps(client.get("/api/sources").json())
     assert "Ann" not in listed and "Lindqvist" not in listed and "hello everyone" not in listed
     from ptb_app import ingest
-    snap = ingest.snapshot(j["id"]); assert {m["who"] for m in snap} == {"Person A", "Person B"} and "Ann" not in json.dumps(snap)
+    snap = ingest.snapshot(j["id"]); assert {m["who"] for m in snap} == {"P1", "P2"} and "Ann" not in json.dumps(snap)
 
 
 def test_an_uploaded_source_can_be_read_and_removed(client):
@@ -235,9 +235,9 @@ def test_a_voice_file_is_turned_into_text_and_waits_for_who_spoke(client, monkey
     assert j["k"] == "voice" and j["status"] == "Add who spoke" and j["messages"] == 5
     assert client.post(f"/api/sources/{j['id']}/analyse").status_code == 409                         # not before the speakers are marked
     seg = client.get(f"/api/sources/{j['id']}/segments").json()["segments"]; assert len(seg) == 5 and seg[0]["text"] == "first thing said"
-    assert client.put(f"/api/sources/{j['id']}/speakers", json={"persons": ["A", "B"]}).status_code == 422
-    assert client.put(f"/api/sources/{j['id']}/speakers", json={"persons": ["A", "B", "A", "b", "A"]}).status_code == 422
-    r = client.put(f"/api/sources/{j['id']}/speakers", json={"persons": ["A", "B", "A", "B", "A"]}); assert r.status_code == 200 and r.json()["status"] == "Ready" and r.json()["people"] == 2
+    assert client.put(f"/api/sources/{j['id']}/speakers", json={"persons": ["1", "2"]}).status_code == 422
+    assert client.put(f"/api/sources/{j['id']}/speakers", json={"persons": ["1", "2", "1", "x", "1"]}).status_code == 422
+    r = client.put(f"/api/sources/{j['id']}/speakers", json={"persons": ["1", "2", "1", "2", "1"]}); assert r.status_code == 200 and r.json()["status"] == "Ready" and r.json()["people"] == 2
     assert client.get(f"/api/sources/{j['id']}/segments").status_code == 404
     r = client.post(f"/api/sources/{j['id']}/analyse"); assert r.status_code == 200 and wait_done(client, r.json()["job_id"])["state"] == "done"
 
@@ -280,7 +280,7 @@ def test_youtube_comments_become_a_source_with_masked_text(client, monkeypatch):
     j = r.json(); assert j["k"] == "yt" and j["label"] == "YouTube" and j["messages"] == 6 and j["people"] == 2 and j["status"] == "Ready"
     from ptb_app import ingest
     snap = json.dumps(ingest.snapshot(j["id"]))
-    assert "ann@ex.com" not in snap and "https://x.y" not in snap and "@bob" not in snap and "UC_a" not in snap and "Lindqvist" not in snap and "Person A" in snap
+    assert "ann@ex.com" not in snap and "https://x.y" not in snap and "@bob" not in snap and "UC_a" not in snap and "Lindqvist" not in snap and "P1" in snap
     assert "Lindqvist" not in json.dumps(client.get("/api/sources").json())
 
 

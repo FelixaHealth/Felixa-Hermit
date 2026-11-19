@@ -4,14 +4,14 @@
   GET    /api/sources            the live sources: label, channels, counts, people. Never a message.                       (the owner's page)
   DELETE /api/sources/{id}       revoke the key and drop the window                                                       (the owner's page)
   POST   /api/sources/upload     a chat file or a voice file read into a source (main.py reads it; this module keeps the messages in memory only)
-  GET    /api/sources/{id}/segments, PUT /api/sources/{id}/speakers   the lines of a voice file, and who spoke each (Person A, B, C)
+  GET    /api/sources/{id}/segments, PUT /api/sources/{id}/speakers   the lines of a voice file, and who spoke each (P1, P2, P3)
   POST   /api/ingest             one message or a batch, with  Authorization: Bearer <key>                                (the sender; it has no cookie, so the key is its lock)
 
 What is kept, and where:
   - The text of a message lives ONLY in this program's memory, in a window per source (the last `max_messages`, and nothing older than `max_hours`). A restart empties every window on purpose.
     Nothing of a message is written to disk and nothing of it is logged.
   - On disk (`<data dir>/live_sources.json`, mode 600) is only the setup of each source: id, label, the SHA-256 of its key, the window size, the time it was made.
-  - A sender sends a `person` that it has already made anonymous (a keyed hash). Radar never sees a name or a platform id; it turns each distinct value into Person A, B, C in order of first appearance.
+  - A sender sends a `person` that it has already made anonymous (a keyed hash). Radar never sees a name or a platform id; it turns each distinct value into P1, P2, P3 in order of first appearance.
 Every body is strict (an unknown field is a 422), every size is capped, a key that is wrong or revoked is 401 with no hint about which, and a sender that is too fast is 429.
 """
 from __future__ import annotations
@@ -33,7 +33,7 @@ BATCH_MAX = 100                  # messages in one request
 BODY_MAX = 400_000               # bytes of one request
 MAX_SOURCES = 50
 MAX_UPLOADS = 50
-LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+NUMBERS = "123456789"                      # who spoke: P1 to P9
 MAX_WINDOW = 5000
 DEFAULT_WINDOW = 1000
 DEFAULT_HOURS = 24
@@ -92,10 +92,8 @@ def _hash(key: str) -> str:
 # ---- the window (memory only) ----------------------------------------------------------------------------------------------------------------------------------------------
 
 def label_of(n: int) -> str:
-    """Person A, B, ... Z, AA, AB ... (the same names the rest of Radar uses)."""
-    s = ""; n += 1
-    while n: n, r = divmod(n - 1, 26); s = chr(65 + r) + s
-    return "Person " + s
+    """P1, P2, P3 ... in order of first appearance."""
+    return "P" + str(n + 1)
 
 
 class Window:
@@ -266,7 +264,7 @@ def _public_upload(uid: str) -> dict:
 
 
 def add_upload(label: str, k: str, fmt: str, messages: list[dict], *, relative: bool = False, incomplete: int = 0, partial: bool = False, needs_speakers: bool = False) -> Optional[dict]:
-    """Keeps an uploaded chat as a source. People become Person A, B, C in order of first appearance (a name from the file is not kept); a voice file has no speakers yet (`needs_speakers`): its lines wait for
+    """Keeps an uploaded chat as a source. People become P1, P2, P3 in order of first appearance (a name from the file is not kept); a voice file has no speakers yet (`needs_speakers`): its lines wait for
     PUT /api/sources/{id}/speakers. None when there is no room for one more."""
     with _lock:
         _load()
@@ -297,7 +295,7 @@ class SpeakersIn(Strict):
     @field_validator("persons")
     @classmethod
     def _letters(cls, v):
-        if any(len(x) != 1 or x not in LETTERS for x in v): raise ValueError("persons")
+        if any(len(x) != 1 or x not in NUMBERS for x in v): raise ValueError("persons")
         return v
 
 
@@ -307,7 +305,7 @@ def speakers(sid: str, body: SpeakersIn):
         _load(); u = _uploads.get(sid)
         if u is None or u["status"] != "Add who spoke": return err(404, "not_found", "There is nothing to mark in that source.")
         if len(body.persons) != len(u["messages"]): return err(422, "invalid_request", "That did not work. Mark every part.")
-        for m, x in zip(u["messages"], body.persons): m["who"] = "Person " + x
+        for m, x in zip(u["messages"], body.persons): m["who"] = "P" + x
         u["status"] = "Ready"
         return _public_upload(sid)
 
