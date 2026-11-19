@@ -1,0 +1,2 @@
+{ "name": "radar-bot", "version": "0.1.0", "private": true, "description": "Discord bot that sends the chosen channels to Radar", "main": "index.js",
+  "scripts": { "start": "node index.js", "test": "node --test" }, "dependencies": { "discord.js": "^14.16.0" }, "engines": { "node": ">=20" } }
