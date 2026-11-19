@@ -1362,6 +1362,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
  .top{gap:6px}
 }
 .hrp{border:2px solid #1f1e1d;border-radius:12px;padding:12px;margin:12px 0 4px;background:var(--s1)}.hrp-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.hrp-quote{background:var(--card);border:1px solid var(--line2);border-left:4px solid #1f1e1d;border-radius:8px;padding:8px 10px;margin:6px 0}.hrp-quote p{margin:2px 0 0;font-size:1rem}.hrp-q{margin:8px 0;font-size:13px}.hrp-btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 6px}.hrp-done{margin-top:8px;font-size:13px}.hrp-done .btn{margin-left:6px}
+.layb{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}.layt{border:1px solid var(--line2);background:transparent;color:var(--ink2);border-radius:999px;padding:2px 10px;font-size:12px;cursor:pointer}.layt b{font-weight:600}.layt.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 </style>
 </head>
 <body>
@@ -1534,7 +1535,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
   <div class="top"><h1>Escalation (FEM)</h1><span class="badge">Level: Normal</span><span class="badge">Frame: Gaming</span><span class="badge">Culture card v2</span><span class="badge">Policy v3</span><span class="badge">1 override listed</span></div>
   <div class="chart">
     <div class="sflt" id="exsel" style="margin-bottom:6px"><span class="k">Exchange</span></div>
-    <div class="sflt" id="sflt"><span class="k">Show from</span></div><div class="sflt" style="margin-top:4px"><label class="demlbl" style="display:inline-flex;gap:6px;align-items:center;font-size:12px;margin-left:12px;cursor:pointer"><input type="checkbox" class="demchk"> Show de-escalation (DEM) marks, faded</label></div>
+    <div class="sflt" id="sflt"><span class="k">Show from</span></div><div class="layb" style="margin-top:4px"></div>
     <p class="ctitle">Colour shows intensity: pale is tension, red is breakdown, black HR is held for a person</p>
     <svg id="svg" viewBox="0 0 1000 540" width="100%" role="img" aria-label="Stage chart with the quiet track"></svg>
     <div class="leg2" id="leg"></div>
@@ -1550,7 +1551,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
   <div class="top"><h1>Toxic (TEM)</h1><span class="badge">Level: Normal</span><span class="badge">Frame: Gaming</span></div>
   <div class="chart">
     <div class="sflt" id="exsel2" style="margin-bottom:6px"><span class="k">Exchange</span></div>
-    <div class="sflt" id="sflt2"><span class="k">Show from</span></div><div class="sflt" style="margin-top:4px"><label class="demlbl" style="display:inline-flex;gap:6px;align-items:center;font-size:12px;margin-left:12px;cursor:pointer"><input type="checkbox" class="demchk"> Show de-escalation (DEM) marks, faded</label></div>
+    <div class="sflt" id="sflt2"><span class="k">Show from</span></div><div class="layb" style="margin-top:4px"></div>
     <p class="ctitle">Colour shows intensity: pale is tension, red is breakdown, black HR is held for a person</p>
     <svg id="svg2" viewBox="0 0 1000 540" width="100%" role="img" aria-label="Toxic stage chart with the quiet track"></svg>
     <div class="leg2" id="leg2"></div>
@@ -1577,7 +1578,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
     <div style="display:grid;grid-template-columns:minmax(300px,1.6fr) minmax(260px,1fr);gap:16px;align-items:start" id="rdgrid">
       <div><svg id="rdsvg" viewBox="-215 -30 1130 760" width="100%" role="img" aria-label="Animated radar of the behaviour of each person in the group, with marks"></svg></div>
       <div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><button class="chip" id="rdplay" type="button">Pause</button><button class="chip" id="rdsnd" type="button" aria-pressed="false" title="Beep when a behavioural pattern is detected">Sound off</button><label style="font-size:13px">Speed <select id="rdspd"><option value="2.5">Slow</option><option value="5" selected>Normal</option><option value="10">Fast</option></select></label><span id="rdnow" class="hm-sub" style="display:block;flex-basis:100%;height:2.8em;overflow:hidden"></span></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><span class="layb"></span><button class="chip" id="rdplay" type="button">Pause</button><button class="chip" id="rdsnd" type="button" aria-pressed="false" title="Beep when a behavioural pattern is detected">Sound off</button><label style="font-size:13px">Speed <select id="rdspd"><option value="2.5">Slow</option><option value="5" selected>Normal</option><option value="10">Fast</option></select></label><span id="rdnow" class="hm-sub" style="display:block;flex-basis:100%;height:2.8em;overflow:hidden"></span></div>
         <input id="rdscr" type="range" min="1" max="180" step="1" value="1" style="width:100%" aria-label="Message in the chat">
         <div id="rdgrp" style="margin-top:8px;font-size:13px;height:3.9em;overflow:hidden"></div><div id="rdlog" style="margin-top:6px;font-size:13px;height:132px;overflow-y:auto"></div><div id="rdppl" style="margin-top:8px;height:148px;overflow-y:auto"></div>
         
@@ -1759,6 +1760,13 @@ function disSvg(x,y,st){ return `<g class="mk" data-st="${st}"><title>Disagreeme
 
 /* DEM (de-escalation) layer, faded, as an option on the FEM and TEM charts. Hand-labelled for the 7 made-up exchanges (design: docs/DEM_DESIGN.md). Marks: rungs 1 to 5, accepted/rejected/unanswered, third person, fall, relapse, flag, D4. DEM changes no stage. */
 let DEMON=false;
+/* layers: each reader can be shown or hidden on every chart and on the Radar */
+const LAY={fem:true,tem:true,hr:true,dem:false};
+const LAYN=[['fem','FEM'],['tem','TEM'],['hr','HR'],['dem','DEM']];
+const layOK=e=>e.kind==='mk'?(e.k==='HR'?LAY.hr:DEMK.has(e.k)?LAY.dem:LAY.fem):e.kind==='tox'?LAY.tem:e.kind==='emp'?LAY.dem:LAY.fem;
+function layBar(){ document.querySelectorAll('.layb').forEach(h=>{ h.innerHTML=LAYN.map(([k,n])=>`<button type="button" class="layt${LAY[k]?' on':''}" data-l="${k}" role="switch" aria-checked="${LAY[k]}">${n} <b>${LAY[k]?'on':'off'}</b></button>`).join(''); }); }
+{ const _ro=renderOv; renderOv=function(){ const r=_ro.apply(this,arguments); layBar(); return r; }; }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.layt'); if(!b) return; const k=b.dataset.l; LAY[k]=!LAY[k]; DEMON=LAY.dem; layBar(); drawFem(); drawTem(); const dl=document.getElementById('ovdemleg'); if(dl) dl.style.display=DEMON?'grid':'none'; if(document.getElementById('ovmain')&&typeof renderOv==='function') renderOv(); if(document.getElementById('rdsvg')&&document.getElementById('rdsvg').dataset.built){ rdTlBuild(); rdFrame(true); } });
 const DEMX=[
  [['r5',7],['fall',7],['ok',9],['fall',9],['r5',10]],
  [['hfall',7],['ok',9],['fall',9],['fall',10],['r4',11],['r5',12]],
@@ -1800,16 +1808,16 @@ let FROM=1;
 function stageChart(svgId,legId,cfg){
   let o=''; for(let s=0;s<=4;s++) o+=`<line x1="100" x2="930" y1="${Y(s)}" y2="${Y(s)}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="6 5"/><text x="28" y="${Y(s)+7}" font-size="20" style="fill:var(--ink)">${SL[s]}</text>`;
   for(let n=1;n<=12;n++) o+=`<text x="${X(n)}" y="394" font-size="20" text-anchor="middle" style="fill:var(--ink2)">${(cfg.start||1)+n-1}</text>`;
-  o+=`<path d="${cfg.pts.map((s,i)=>(i?'L':'M')+X(i+1)+','+Y(s)).join(' ')}" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="3.6" stroke-linejoin="round"/>`;
-  cfg.pts.forEach((s,i)=>{ const n=i+1; o+=`<circle class="mk" data-st="${s}" cx="${X(n)}" cy="${Y(s)}" r="6.5" style="fill:var(--ink2)"><title>Message ${(cfg.start||1)+n-1}: S${s}${cfg.src[n]?'. '+cfg.src[n]:''}</title></circle>`; });
-  cfg.marks.forEach(([k,n])=>{ const s=cfg.pts[n-1]; o+=markSvg(k,X(n),Y(s)-OFF,true,k==='HR'?9:s); });
-  cfg.tox.forEach(([n,f])=>{ const s=cfg.pts[n-1]; o+=toxSvg(X(n),Y(s)+30,s,f,f?'Lowered one stage at Normal: May be game banter, a person decides. Policy v3, item 4.':'Toxic: a message with a toxic match'); });
+  if(cfg.id==='tem'?LAY.tem:LAY.fem) o+=`<path d="${cfg.pts.map((s,i)=>(i?'L':'M')+X(i+1)+','+Y(s)).join(' ')}" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="3.6" stroke-linejoin="round"/>`;
+  if(cfg.id==='tem'?LAY.tem:LAY.fem) cfg.pts.forEach((s,i)=>{ const n=i+1; o+=`<circle class="mk" data-st="${s}" cx="${X(n)}" cy="${Y(s)}" r="6.5" style="fill:var(--ink2)"><title>Message ${(cfg.start||1)+n-1}: S${s}${cfg.src[n]?'. '+cfg.src[n]:''}</title></circle>`; });
+  cfg.marks.filter(m=>m[0]==='HR'?LAY.hr:LAY.fem).forEach(([k,n])=>{ const s=cfg.pts[n-1]; o+=markSvg(k,X(n),Y(s)-OFF,true,k==='HR'?9:s); });
+  if(LAY.tem) cfg.tox.forEach(([n,f])=>{ const s=cfg.pts[n-1]; o+=toxSvg(X(n),Y(s)+30,s,f,f?'Lowered one stage at Normal: May be game banter, a person decides. Policy v3, item 4.':'Toxic: a message with a toxic match'); });
   cfg.emp.forEach(n=>{ o+=empSvg(X(n),Y(cfg.pts[n-1])+30,cfg.pts[n-1]); });
-  cfg.dis.forEach(n=>{ o+=disSvg(X(n),Y(cfg.pts[n-1])+38,cfg.pts[n-1]); });
-  if(cfg.quiet){ const q=cfg.quiet, qy=500; o+=`<text x="100" y="446" font-size="23" font-weight="500" style="fill:var(--ink)">${q.title}</text><line x1="${X(1)}" x2="${X(12)+25}" y1="${qy}" y2="${qy}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="6 5"/>`;
+  if(LAY.fem) cfg.dis.forEach(n=>{ o+=disSvg(X(n),Y(cfg.pts[n-1])+38,cfg.pts[n-1]); });
+  if(cfg.quiet&&LAY.fem){ const q=cfg.quiet, qy=500; o+=`<text x="100" y="446" font-size="23" font-weight="500" style="fill:var(--ink)">${q.title}</text><line x1="${X(1)}" x2="${X(12)+25}" y1="${qy}" y2="${qy}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="6 5"/>`;
     for(let n=1;n<=12;n++){ if(n<=q.answered) o+=`<circle cx="${X(n)}" cy="${qy}" r="6.5" style="fill:var(--ink3)"/>`; else if(q.none.includes(n)) o+=`<circle cx="${X(n)}" cy="${qy}" r="10" style="fill:var(--card)" stroke="currentColor" stroke-opacity=".6" stroke-width="2.4"><title>Message ${(cfg.start||1)+n-1}: not answered</title></circle>`; }
     o+=markSvg('Q',X(q.q),qy-OFF,true,9); }
-  $(svgId).innerHTML=o; if(DEMON&&(cfg.id==='fem'||cfg.id==='tem')) $(svgId).insertAdjacentHTML('beforeend',demLayer(cfg,false,svgId));
+  $(svgId).innerHTML=o; layBar(); if(DEMON&&(cfg.id==='fem'||cfg.id==='tem')) $(svgId).insertAdjacentHTML('beforeend',demLayer(cfg,false,svgId));
   const L=[['T','I','E','B'],['Q','HR','tox','dis']]; let h='';
   const small=k=>{const c=MK[k],w=k==='HR'?44:34; return `<svg width="${w}" height="28" viewBox="0 0 ${w} 28" aria-hidden="true"><rect x="1" y="1" width="${w-2}" height="26" rx="6" fill="${c[0]}" stroke="${c[1]}"/><text x="${w/2}" y="20" font-size="18" font-weight="500" text-anchor="middle" style="fill:${c[2]}">${k}</text></svg>`;};
   const sm={tox:[`<svg width="34" height="30" viewBox="-17 -17 34 32" aria-hidden="true"><polygon points="0,-15 16,12 -16,12" fill="#EF9F27" stroke="#B9720F"/><circle cx="0" cy="3" r="5" fill="#3a2406"/><rect x="-3" y="6" width="6" height="4" rx="1" fill="#3a2406"/></svg>`,'Toxic: a message with a toxic match'],
@@ -1822,7 +1830,6 @@ function stageChart(svgId,legId,cfg){
 }
 function filt(id){ const el=$(id); el.innerHTML='<span class="k">Show from</span>'+SL.map((l,s)=>`<button data-s="${s}" class="${s===FROM?'on':''}"><i class="dot d-s${s}"></i>${l}</button>`).join(''); $$('button',el).forEach(b=>b.onclick=()=>{FROM=+b.dataset.s; $$('#sflt button,#sflt2 button').forEach(x=>x.classList.toggle('on',+x.dataset.s===FROM)); applyFrom();}); }
 function applyFrom(){ $$('#svg .mk, #svg2 .mk').forEach(g=>{ const st=+g.dataset.st; g.classList.toggle('fade', st<FROM && st!==9); }); }
-document.addEventListener('change',e=>{ if(e.target.classList&&e.target.classList.contains('demchk')) { DEMON=e.target.checked; document.querySelectorAll('.demchk').forEach(c=>c.checked=DEMON); drawFem(); drawTem(); const dl=document.getElementById('ovdemleg'); if(dl) dl.style.display=DEMON?'grid':'none'; if(document.getElementById('ovmain')&&typeof renderOv==='function') renderOv(); }; });
 function drawFem(){ FEMCFG=femCfg(EXI); drawExSel(); stageChart('#svg','#leg',{...FEMCFG,id:'fem'}); $('#ppl').innerHTML=['A','B','C'].map(p=>`<button class="chip" data-p="${p}">Person ${p}</button>`).join(''); const who=SCRIPT[EXI].map(x=>x[0]); $$('#ppl .chip').forEach(b=>b.onclick=()=>{ const on=!b.classList.contains('on'); $$('#ppl .chip').forEach(x=>x.classList.remove('on')); b.classList.toggle('on',on); $$('#svg circle.mk').forEach((c,i)=>c.style.opacity=(on&&who[i]!==b.dataset.p)?.25:1); }); }
 function drawTem(){ drawExSel('exsel2','to-trac2','temtrac',drawTem); stageChart('#svg2','#leg2',{...temCfg(EXI),id:'tem'}); }
 filt('#sflt'); filt('#sflt2');
@@ -2708,7 +2715,7 @@ function rdTlBuild(){
  let cells='', band='';
  SPEC.forEach((e,i)=>{ band+=`<rect x="${x(e.start)}" y="${top-6}" width="${12*bw}" height="${4*(lh+gap)+2}" rx="4" fill="currentColor" fill-opacity="${i%2?.04:.09}"><title>${patName(i)}, messages ${e.start} to ${e.start+11}. ${RDBEH[RDPB[i]][0]}</title></rect>${patBadge(i,x(e.start)+6*bw,top-18,{scale:.55})}`; });
  lanes.forEach((l,i)=>{ for(let g=1;g<=TOTAL;g++){ const st=l==='G'?Math.max(...RDP.map(p=>rdStage(p,g))):rdStage(l,g); cells+=`<rect x="${x(g)}" y="${ly(i)}" width="${bw+.4}" height="${lh}" fill="${stCol[st]}"><title>${rdFmt(RDT[g],true)} &middot; Message ${g}${l==='G'?', group':', Person '+l}: S${st}</title></rect>`; } });
- RDEV.filter(e=>e.kind==='tox'||(e.kind==='mk'&&e.k==='HR')).forEach(e=>{ const i=1+RDP.indexOf(e.who), hr=e.k==='HR'; cells+=`<circle class="rdtld" data-ex="${e.ex}" data-n="${e.n}" data-tem="${hr?0:1}" style="cursor:pointer" cx="${x(e.n)+bw/2}" cy="${ly(i)+lh/2}" r="${hr?6.2:4.6}" fill="${hr?'#000':'#EF9F27'}" stroke="${hr?'#fff':'#B9720F'}" stroke-width="1.4"><title>Message ${e.n}, Person ${e.who}: ${hr?'High Risk':'toxic wording'}</title></circle>`; });
+ RDEV.filter(e=>(e.kind==='tox'||(e.kind==='mk'&&e.k==='HR'))&&layOK(e)).forEach(e=>{ const i=1+RDP.indexOf(e.who), hr=e.k==='HR'; cells+=`<circle class="rdtld" data-ex="${e.ex}" data-n="${e.n}" data-tem="${hr?0:1}" style="cursor:pointer" cx="${x(e.n)+bw/2}" cy="${ly(i)+lh/2}" r="${hr?6.2:4.6}" fill="${hr?'#000':'#EF9F27'}" stroke="${hr?'#fff':'#B9720F'}" stroke-width="1.4"><title>Message ${e.n}, Person ${e.who}: ${hr?'High Risk':'toxic wording'}</title></circle>`; });
  let lab=''; lanes.forEach((l,i)=>{ lab+=l==='G'?`<text x="8" y="${ly(i)+lh/2+5}" font-size="13" style="fill:var(--ink)">Group</text>`:`<g transform="translate(46 ${ly(i)+lh/2}) scale(.52)"><circle r="19" fill="#06222b" stroke="${RDCOL[l]}" stroke-width="3"/><circle cx="0" cy="-5" r="6.4" fill="#ddd"/><path d="M-11.5,13a11.5,9.5 0 0 1 23,0z" fill="#ddd"/></g>`; });
  let ax=''; for(let g=1;g<=TOTAL;g+=20){ const cx=Math.min(R-16,Math.max(L+16,x(g)+bw/2)); ax+=`<line x1="${x(g)+bw/2}" x2="${x(g)+bw/2}" y1="${ly(3)+lh}" y2="${ly(3)+lh+4}" stroke="currentColor" stroke-opacity=".4"/><text x="${cx}" y="${ly(3)+lh+16}" font-size="11" text-anchor="middle" style="fill:var(--ink2);font-variant-numeric:tabular-nums">${rdFmt(RDT[g])}</text>`; }
  let det=''; RDDET.forEach(d=>{ det+=`<path d="M${x(d.n)+bw/2},${ly(3)+lh+22} l-6,10 h12z" fill="#E24B4A"><title>Message ${d.n}: pattern detected, ${patName(d.ex)} (${RDBEH[d.beh][0]})</title></path>`; });
@@ -2750,7 +2757,7 @@ function rdFrame(jump){
   for(let i=1;i<h.length;i++) tr+=`<line x1="${h[i-1][0]}" y1="${h[i-1][1]}" x2="${h[i][0]}" y2="${h[i][1]}" stroke="${RDCOL[p]}" stroke-opacity="${.6*i/h.length}" stroke-width="${1+3*i/h.length}" stroke-linecap="round"/>`;
   const diff=((sw-RD.ang[p])%360+360)%360, pulse=0, stI=Math.round(cur), col=stCol[stI]||stCol[0];
   bl+=`<g class="rdb" data-p="${p}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="26" fill="${col}" fill-opacity=".14"/>${rdIcon(x,y,col,RDCOL[p],1,'')}<title>Person ${p}: stage S${stI} at message ${ni}</title></g>`;
-  const rec=RDEV.filter(e=>e.who===p&&e.n<=n&&e.n>n-9); rec.forEach((e,k)=>{ const age=n-e.n, a=(RD.ang[p]+(k%2?1:-1)*(30+Math.floor(k/2)*20))*Math.PI/180, rr=40+Math.floor(k/2)*8; const cx=x+(rr+14)*Math.cos(a), cy=y+(rr+14)*Math.sin(a), sc=(.5+Math.max(0,1-age/1.5)*.25), op=Math.max(.15,1-age/9);
+  const rec=RDEV.filter(e=>layOK(e)&&e.who===p&&e.n<=n&&e.n>n-9); rec.forEach((e,k)=>{ const age=n-e.n, a=(RD.ang[p]+(k%2?1:-1)*(30+Math.floor(k/2)*20))*Math.PI/180, rr=40+Math.floor(k/2)*8; const cx=x+(rr+14)*Math.cos(a), cy=y+(rr+14)*Math.sin(a), sc=(.5+Math.max(0,1-age/1.5)*.25), op=Math.max(.15,1-age/9);
    ch+=`<g class="rdc" data-ex="${e.ex}" data-n="${e.n}" opacity="${op}" transform="translate(${cx} ${cy}) scale(${sc})" style="cursor:pointer">${rdGlyph(e)}</g>`; tr+=`<line x1="${x}" y1="${y}" x2="${cx}" y2="${cy}" stroke="#eafff4" stroke-opacity="${op*.5}" stroke-width="1.2"/>`; }); });
  document.getElementById('rdtrail').innerHTML=tr; document.getElementById('rdblips').innerHTML=bl; document.getElementById('rdchips').innerHTML=ch;
  document.getElementById('rdbanner').innerHTML=fl?(fl.d?`<g opacity="${Math.min(1,(4-(t-fl.t0))*1.2)}"><rect x="120" y="520" width="460" height="56" rx="10" fill="#7a1612" fill-opacity=".94" stroke="#ff8a80" stroke-width="2"/><text x="350" y="543" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">PATTERN DETECTED</text><text x="350" y="564" font-size="15" text-anchor="middle" fill="#ffd9d6">${patName(fl.d.ex)} &middot; ${RDBEH[fl.d.beh][0]}</text></g>`:`<g opacity="${Math.min(1,(4-(t-fl.t0))*1.2)}"><rect x="120" y="520" width="460" height="56" rx="10" fill="${fl.tox.k==='HR'?'#111':'#4a2a05'}" fill-opacity=".95" stroke="${fl.tox.k==='HR'?'#fff':'#EF9F27'}" stroke-width="2"/><text x="350" y="543" font-size="16" font-weight="700" text-anchor="middle" fill="${fl.tox.k==='HR'?'#fff':'#FAC775'}">${fl.tox.k==='HR'?'HIGH RISK':'TOXIC WORDING DETECTED'}</text><text x="350" y="564" font-size="15" text-anchor="middle" fill="#f3e3c8">Person ${fl.tox.who} &middot; message ${fl.tox.n}</text></g>`):'';
@@ -2766,11 +2773,11 @@ function rdFrame(jump){
   const dets=RDDET.filter(d=>d.n<=ni).reverse();
   document.getElementById('rdlog').innerHTML='<b>Patterns detected so far:</b> '+(dets.length?dets.map(d=>`<div class="hm-sub">Message ${d.n} &middot; <b>${patName(d.ex)}</b> &middot; ${RDBEH[d.beh][0]}</div>`).join(''):'none yet');
   const mini=(fill,ring)=>`<svg width="26" height="26" viewBox="-21 -21 42 42" aria-hidden="true" style="flex:none"><circle r="19" fill="#06222b" stroke="${ring}" stroke-width="3"/><circle cx="0" cy="-5" r="6.4" fill="${fill}"/><path d="M-11.5,13a11.5,9.5 0 0 1 23,0z" fill="${fill}"/></svg>`;
-  document.getElementById('rdppl').innerHTML=RDP.map(p=>{ const evs=RDEV.filter(e=>e.who===p&&e.n<=ni), cnt={}; evs.forEach(e=>{ const key=e.kind==='mk'?e.k:e.kind==='tox'?'tox':e.kind==='emp'?'E*':'dis'; cnt[key]=(cnt[key]||0)+1; }); const st=Math.round(RD.rad[p]||0), tw=trend(p);
+  document.getElementById('rdppl').innerHTML=RDP.map(p=>{ const evs=RDEV.filter(e=>layOK(e)&&e.who===p&&e.n<=ni), cnt={}; evs.forEach(e=>{ const key=e.kind==='mk'?e.k:e.kind==='tox'?'tox':e.kind==='emp'?'E*':'dis'; cnt[key]=(cnt[key]||0)+1; }); const st=Math.round(RD.rad[p]||0), tw=trend(p);
    const txt=Object.entries(cnt).map(([k,v])=>`${{tox:'Toxic','E*':'Empathy',dis:'Disagreement'}[k]||k} ${v}`).join(' · ')||'no marks yet'; return `<div style="display:flex;gap:8px;align-items:center;margin:4px 0">${mini(stCol[st],RDCOL[p])}<span><b>Person ${p}</b> &middot; S${st} <span title="Compared with 6 messages ago">${tw[0]} ${tw[1]}</span> &middot; <span class="hm-sub">${txt}</span></span></div>`; }).join(''); }
 }
 function rdTick(ts){ if(!RD.running) return; const dt=Math.min(.1,(ts-(RD.last||ts))/1000); RD.last=ts; RD.t+=dt; if(RD.play){ const prev=RD.n; RD.n+=dt*(+document.getElementById('rdspd').value); if(RD.n>=TOTAL+1){ RD.n=1; RD.hist=null; } else RDDET.forEach(d=>{ if(prev<d.n&&d.n<=RD.n){ RD.flash={t0:RD.t,d}; rdBeep(); } }); RDTOX.forEach(e=>{ if(prev<e.n&&e.n<=RD.n){ RD.flash={t0:RD.t,tox:e}; rdBeepDeep(e.k==='HR'); } }); } rdFrame(false); RD.raf=requestAnimationFrame(rdTick); }
-function drawRadar(){ if(!document.getElementById('rdsvg').dataset.built){ rdBuild(); document.getElementById('rdsvg').dataset.built=1;
+function drawRadar(){ layBar(); if(!document.getElementById('rdsvg').dataset.built){ rdBuild(); document.getElementById('rdsvg').dataset.built=1;
   document.getElementById('rdplay').onclick=()=>{ RD.play=!RD.play; document.getElementById('rdplay').textContent=RD.play?'Pause':'Play'; };
   document.getElementById('rdsnd').onclick=()=>{ RD.sound=!RD.sound; const b=document.getElementById('rdsnd'); b.textContent=RD.sound?'Sound on':'Sound off'; b.setAttribute('aria-pressed',String(RD.sound)); if(RD.sound){ try{ RD.ctx=RD.ctx||new (window.AudioContext||window.webkitAudioContext)(); RD.ctx.resume(); rdBeep(); }catch(e){} } };
   document.getElementById('rdscr').oninput=e=>{ RD.n=+e.target.value; rdFrame(true); }; }
@@ -2845,17 +2852,17 @@ function renderOv(){
  for(let v=0;v<=4;v++){ g+=`<line x1="${L}" x2="${R}" y1="${ym(v)}" y2="${ym(v)}" stroke="currentColor" stroke-opacity="${v?'.25':'.5'}" ${v?'stroke-dasharray="5 5"':''} pointer-events="none"/>`; o+=`<text x="10" y="${ym(v)+5}" font-size="14" style="fill:var(--ink)">S${v}</text>`; }
  const steps=[1,2,5,10,20,25,50]; const st=steps.find(t=>N/t<=12)||50; const ticks=[A]; for(let n=Math.ceil(A/st)*st;n<=B;n+=st) if(n>A+st*.4) ticks.push(n); ticks.forEach(n=>{ o+=`<text x="${xm(n)}" y="${H-8}" font-size="12" text-anchor="middle" style="fill:var(--ink2)">${n}</text>`; });
  let run=[]; const flush=()=>{ if(run.length){ const a0=Math.max(1,run[0]-1), b0=Math.min(TOTAL,run[run.length-1]+1); let d=''; for(let n=a0;n<=b0;n++) d+=(n===a0?'M':'L')+xm(n)+','+ym(m.tl[n]); g+=`<path d="${d}" fill="none" stroke="#B9720F" stroke-width="3" stroke-dasharray="7 5" stroke-linejoin="round" pointer-events="none"/>`; run=[]; } };
- for(let n=1;n<=TOTAL;n++){ if(m.tl[n]) run.push(n); else flush(); } flush();
- SPEC.forEach(x=>{ g+=`<path d="${x.pts.map((v,j)=>(j?'L':'M')+xm(x.start+j)+','+ym(v)).join(' ')}" fill="none" stroke="currentColor" stroke-opacity=".65" stroke-width="3" stroke-linejoin="round" pointer-events="none"/>`; if(N<=40) x.pts.forEach((v,j)=>{ const n=x.start+j; if(n>=A&&n<=B) g+=`<circle cx="${xm(n)}" cy="${ym(v)}" r="4" style="fill:var(--ink2)" pointer-events="none"><title>Message ${n}: S${v}</title></circle>`; }); });
+ for(let n=1;n<=TOTAL;n++){ if(LAY.tem&&m.tl[n]) run.push(n); else flush(); } flush();
+ if(LAY.fem) SPEC.forEach(x=>{ g+=`<path d="${x.pts.map((v,j)=>(j?'L':'M')+xm(x.start+j)+','+ym(v)).join(' ')}" fill="none" stroke="currentColor" stroke-opacity=".65" stroke-width="3" stroke-linejoin="round" pointer-events="none"/>`; if(N<=40) x.pts.forEach((v,j)=>{ const n=x.start+j; if(n>=A&&n<=B) g+=`<circle cx="${xm(n)}" cy="${ym(v)}" r="4" style="fill:var(--ink2)" pointer-events="none"><title>Message ${n}: S${v}</title></circle>`; }); });
  const mk=(ex,j,tem,svg,cx,cy,sc)=>`<g class="ovm" data-ex="${ex}" data-n="${j}" data-tem="${tem?1:0}" style="cursor:pointer" transform="translate(${cx} ${cy}) scale(${sc})">${svg}</g>`;
  const placed=[], hit=r=>placed.some(p=>r.x<p.x+p.w+3&&r.x+r.w+3>p.x&&r.y<p.y+p.h+3&&r.y+r.h+3>p.y);
  const put=(cx,cy0,w,h,dir)=>{ let cy=cy0; for(let l=0;l<14;l++){ cy=cy0+dir*l*(h+4); const r={x:cx-w/2,y:cy-h/2,w,h}; if(!hit(r)){ placed.push(r); return cy; } } placed.push({x:cx-w/2,y:cy-h/2,w,h}); return cy; };
- SPEC.forEach((x,i)=>{ if(x.quiet){ const q=x.quiet; placed.push({x:xm(x.start+q.q-1)-11,y:qy-26-9,w:22,h:18}); placed.push({x:xm(x.start)-6,y:qy-9,w:12*bw+12,h:18}); }
-  x.marks.filter(m=>DEMON||!DEMK.has(m[0])).forEach(([k,j])=>{ const stg=x.pts[j-1], cx=xm(x.start+j-1), dm=DEMK.has(k), cy=put(cx,ym(stg)-24,k==='HR'?32:22,18,-1); g+=mk(i,j,false,dm?`<g opacity=".4">${markSvg(k,0,0,false,stg,MK[k][3]+' (DEM)')}</g>`:markSvg(k,0,0,false,k==='HR'?9:stg,MK[k][3]),cx,cy,.6); });
-  m.items.filter(t=>t.ex===i&&t.raw<5).forEach(t=>{ const stg=x.pts[t.n-1], cx=xm(t.g), cy=put(cx,ym(stg)+26,24,20,1); g+=mk(i,t.n,true,toxSvg(0,0,stg,t.low,t.low?'Toxic match, lowered one stage at Normal (kept with its note)':'Toxic: a message with a toxic match'),cx,cy,.6); });
+ SPEC.forEach((x,i)=>{ if(x.quiet&&LAY.fem){ const q=x.quiet; placed.push({x:xm(x.start+q.q-1)-11,y:qy-26-9,w:22,h:18}); placed.push({x:xm(x.start)-6,y:qy-9,w:12*bw+12,h:18}); }
+  x.marks.filter(m=>DEMK.has(m[0])?DEMON:m[0]==='HR'?LAY.hr:LAY.fem).forEach(([k,j])=>{ const stg=x.pts[j-1], cx=xm(x.start+j-1), dm=DEMK.has(k), cy=put(cx,ym(stg)-24,k==='HR'?32:22,18,-1); g+=mk(i,j,false,dm?`<g opacity=".4">${markSvg(k,0,0,false,stg,MK[k][3]+' (DEM)')}</g>`:markSvg(k,0,0,false,k==='HR'?9:stg,MK[k][3]),cx,cy,.6); });
+  m.items.filter(t=>LAY.tem&&t.ex===i&&t.raw<5).forEach(t=>{ const stg=x.pts[t.n-1], cx=xm(t.g), cy=put(cx,ym(stg)+26,24,20,1); g+=mk(i,t.n,true,toxSvg(0,0,stg,t.low,t.low?'Toxic match, lowered one stage at Normal (kept with its note)':'Toxic: a message with a toxic match'),cx,cy,.6); });
   if(DEMON) x.emp.forEach(j=>{ const stg=x.pts[j-1], cx=xm(x.start+j-1), cy=put(cx,ym(stg)+26,24,20,1); g+=mk(i,j,false,`<g opacity=".4">${empSvg(0,0,stg)}</g>`,cx,cy,.6); });
-  x.dis.forEach(j=>{ const stg=x.pts[j-1], cx=xm(x.start+j-1), cy=put(cx,ym(stg)+26,20,17,1); g+=mk(i,j,false,disSvg(0,0,stg),cx,cy,.66); });
-  if(x.quiet){ const q=x.quiet; g+=`<line x1="${xm(x.start)}" x2="${xm(x.start+11)}" y1="${qy}" y2="${qy}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="5 4" pointer-events="none"/>`;
+  if(LAY.fem) x.dis.forEach(j=>{ const stg=x.pts[j-1], cx=xm(x.start+j-1), cy=put(cx,ym(stg)+26,20,17,1); g+=mk(i,j,false,disSvg(0,0,stg),cx,cy,.66); });
+  if(x.quiet&&LAY.fem){ const q=x.quiet; g+=`<line x1="${xm(x.start)}" x2="${xm(x.start+11)}" y1="${qy}" y2="${qy}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="5 4" pointer-events="none"/>`;
    for(let j=1;j<=12;j++){ const n=x.start+j-1, r1=N<=40?4:2.6, r2=N<=40?7:4.2; if(j<=q.answered) g+=`<circle cx="${xm(n)}" cy="${qy}" r="${r1}" style="fill:var(--ink3)" pointer-events="none"/>`; else if(q.none.includes(j)) g+=`<circle cx="${xm(n)}" cy="${qy}" r="${r2}" style="fill:var(--card)" stroke="currentColor" stroke-opacity=".6" stroke-width="1.5" pointer-events="none"><title>Message ${n}: not answered</title></circle>`; }
    g+=mk(i,q.q,false,markSvg('Q',0,0,false,9),xm(x.start+q.q-1),qy-26,.6); o+=`<text x="10" y="${qy+4}" font-size="12" style="fill:var(--ink)">Quiet track</text>`; } });
  main.innerHTML=`<svg id="ovsvg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="FEM and TEM stages for messages ${A} to ${B} with every marker">${o}<g clip-path="url(#ovclip)">${g}</g></svg>`;
@@ -2885,7 +2892,7 @@ function drawOvChart(){
   <svg id="ovmini" viewBox="0 0 1000 90" width="100%" role="group" aria-label="Timeline of the whole chat. Drag the window or its edges to zoom the chart above." style="touch-action:none;cursor:grab;display:block">${q}<rect id="ovwin" x="${L}" y="2" width="${R-L}" height="72" rx="4" fill="#378ADD" fill-opacity=".14" stroke="#185FA5" stroke-width="2"/><rect id="ovha" x="${L-4}" y="22" width="8" height="32" rx="3" fill="#185FA5" style="cursor:ew-resize"/><rect id="ovhb" x="${R-4}" y="22" width="8" height="32" rx="3" fill="#185FA5" style="cursor:ew-resize"/></svg>
   <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;font-size:13px"><label>From message <input type="range" id="ovfrom" min="1" max="${TOTAL}" value="1" style="vertical-align:middle"></label><label>To message <input type="range" id="ovto" min="1" max="${TOTAL}" value="${TOTAL}" style="vertical-align:middle"></label></div></div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 24px;margin:12px 0 0;font-size:13px">${items.map(([a,t])=>`<div style="display:flex;gap:8px;align-items:center">${a}<span>${t}</span></div>`).join('')}</div>
-  <label style="display:inline-flex;gap:6px;align-items:center;font-size:13px;margin-top:10px;cursor:pointer"><input type="checkbox" class="demchk"> Show de-escalation (DEM) marks, faded</label>
+  <div class="layb" style="margin-top:10px"></div>
   <div id="ovdemleg" style="display:none;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 24px;margin:8px 0 0;font-size:13px;opacity:.7"><div style="grid-column:1/-1;font-weight:600">De-escalation (DEM)</div>${demItemsLeg.map(([a,t])=>`<div style="display:flex;gap:8px;align-items:center">${a}<span>${t}</span></div>`).join('')}</div>`;
   const set=(a,b)=>{ OVA=a; OVB=b; renderOv(); };
   host.querySelector('#ovall').onclick=()=>set(1,TOTAL);
