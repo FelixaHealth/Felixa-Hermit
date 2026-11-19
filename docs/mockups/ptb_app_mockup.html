@@ -2963,7 +2963,7 @@ const RDLIVE=(()=>{ const o=[]; RDP.forEach(p=>{ const ev=RDEV.filter(e=>e.who==
   ['T','I'].forEach(k=>{ const e=ev.find(x=>x.k===k); if(e) o.push({id:p+k,n:e.n,p,kind:k,ex:e.ex}); });
   [2,3,4].forEach(st=>{ let hit=null; SPEC.forEach((x,i)=>{ for(let j=0;j<12&&!hit;j++){ const g=x.start+j; if(whoOf(i,g)===p&&x.pts[j]>=st) hit={id:p+'S'+st,n:g,p,kind:'S'+st,ex:i}; } }); if(hit) o.push(hit); });
   ev.filter(e=>e.k==='HR').forEach(e=>o.push({id:p+'HR'+e.n,n:e.n,p,kind:'HR',ex:e.ex})); });
- return o.filter(e=>!/^S\d$/.test(e.kind)||!o.some(x=>x!==e&&x.p===e.p&&x.n===e.n&&/^S\d$/.test(x.kind)&&x.kind>e.kind)).sort((a,b)=>a.n-b.n||a.id.localeCompare(b.id)); })();
+ return o.filter(e=>e.kind!=='S2'||!o.some(x=>x.p===e.p&&x.n===e.n&&x.kind==='I')).filter(e=>!/^S\d$/.test(e.kind)||!o.some(x=>x!==e&&x.p===e.p&&x.n===e.n&&/^S\d$/.test(x.kind)&&x.kind>e.kind)).sort((a,b)=>a.n-b.n||a.id.localeCompare(b.id)); })();
 const LIVE_TXT={T:'First sign of tension (T)',I:'First hostile message (I)',S2:'Reached S2',S3:'Reached S3',S4:'Reached S4',HR:'High Risk: held for a person'};
 const LIVE_ACT={yellow:'Yellow light sent',amber:'Amber light sent',red:'Red light sent',esc:'Escalated to admin',none:'No action'};
 const livRed=e=>e.kind!=='T'&&e.kind!=='I';
