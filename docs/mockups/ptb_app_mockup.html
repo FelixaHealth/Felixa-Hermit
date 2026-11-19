@@ -1499,8 +1499,8 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
     <div id="so-form"></div>
   </div>
   <div class="card" style="overflow-x:auto"><table id="so-tab" style="min-width:760px"></table></div>
-  <div class="card" style="margin-top:12px"><h2 style="margin:0 0 8px">How a source flows</h2>
-    <div id="so-flow" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px"></div>
+  <div class="card" style="margin-top:12px"><h2 style="margin:0 0 8px">Architecture</h2>
+    <div id="so-flow" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px"></div>
   </div>
 </section>
 
@@ -2978,8 +2978,14 @@ show('radar');
   }
   function openNew(k,rep){ pick=k; $('so-new').classList.remove('hide'); kinds(); form(rep); }
   $('so-add').onclick=()=>{ if($('so-new').classList.contains('hide')) openNew('file'); else $('so-new').classList.add('hide'); };
-  const FL=[['Source','Files, voice, demo or a live connection'],['Read','Text read here; voice turned into text here'],['Anonymise','People become Person A, B, C'],['Analyse','FEM, TEM, DEM, High Risk'],['Keep','Nothing, except confirmed offences']];
-  $('so-flow').innerHTML=FL.map((f,i)=>`<div style="border:1px solid var(--line2);border-radius:10px;padding:8px 10px"><div class="k">${i+1}</div><b>${f[0]}</b><div class="note">${f[1]}</div></div>`).join('');
+  const B=(t)=>`<span class="pill" style="font-size:11px;${t==='Built'?'':'background:var(--ws-b);color:var(--ws-t);border-color:var(--ws-r)'}">${t}</span>`;
+  const ARCH=[
+    ['1 Sources',[['Files: text, mail, PDF, Word, picture (OCR)','Built'],['Voice and video, turned into text here','Built'],['Demo chats','Built'],['Existing Discord bot (Vibecheck)','To check'],['Web chat widget, game plugin, other bots','Planned'],['Ingest API: any app sends messages','Planned']]],
+    ['2 Intake',[['Upload reader: finds the format from the content','Built'],['Transcribe on this computer, sound not saved','Built'],['Live intake: connection key, one message at a time','Planned'],['Everything becomes: person, text, time','Built']]],
+    ['3 Protect',[['People become Person A, B, C at the edge','Built'],['Live window: last messages in memory only','Planned'],['Notice to everyone in a live chat','Planned']]],
+    ['4 Analyse',[['Escalation (FEM) and traction','Built'],['Toxic wording (TEM) and High Risk','Built'],['De-escalation (DEM)','Planned'],['Re-run every few messages for live','Planned']]],
+    ['5 Show and keep',[['Radar, reports and charts, no chat text','Built'],['High Risk alert to an admin','Built'],['Offence record only after a person confirms, 180 days','Built'],['Nothing else is stored','Built']]]];
+  $('so-flow').innerHTML=ARCH.map(c=>`<div style="border:1px solid var(--line2);border-radius:10px;padding:10px 12px"><b>${c[0]}</b>`+c[1].map(r=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-top:8px;font-size:13px"><span>${r[0]}</span>${B(r[1])}</div>`).join('')+'</div>').join('');
   render();
 })();
 </script>
