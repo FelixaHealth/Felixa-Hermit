@@ -1495,7 +1495,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 <section id="source" class="hide">
   <div class="top"><h1>Source</h1><button class="btn pri sp" id="so-add">+ Add source</button></div>
   <div class="card hide" id="so-new" style="margin-bottom:12px">
-    <div class="cards" id="so-kinds" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-bottom:10px"></div>
+    <div id="so-kinds" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:12px"></div>
     <div id="so-form"></div>
   </div>
   <div class="cards" id="so-list" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))"></div>
@@ -2927,58 +2927,74 @@ show('radar');
 /* ---- Source page ---- */
 (function(){
   const $=id=>document.getElementById(id);
-  const KINDS=[
-    {k:'dl',n:'Decipher Lab',d:'Apple Messages from this Mac'},
-    {k:'file',n:'File or voice',d:'A chat file or a voice recording'},
-    {k:'demo',n:'Demo chat',d:'Try Radar with a sample'},
-    {k:'live',n:'Live connection',d:'Coming soon',off:1}];
+  const G=[
+    ['Live','Messages arrive as they are written',[['api','API','Your app sends messages'],['discord','Vibecheck bot','Discord server']]],
+    ['Upload','Files you already have',[['text','Text','Any chat file, all formats'],['voice','Voice','Turned into text here']]],
+    ['Scrape','Public pages and this Mac',[['dl','Decipher Lab','Apple Messages'],['yt','YouTube','Comments, live chat'],['rd','Reddit','A thread'],['tw','Twitch','Live chat']]]];
+  const NAME={api:'API',discord:'Vibecheck bot',text:'Text file',voice:'Voice',dl:'Decipher Lab',yt:'YouTube',rd:'Reddit',tw:'Twitch'};
+  const GRP=k=>G.find(g=>g[2].some(i=>i[0]===k))[0];
   let S=[
-    {id:1,kind:'Decipher Lab',msgs:'2,140',ppl:3,span:'1 Sep – 12 Nov',st:'Ready',note:'12 messages incomplete'},
-    {id:2,kind:'File',msgs:'3,860',ppl:14,span:'1 Sep – 12 Nov',st:'Ready'},
-    {id:3,kind:'Voice',msgs:'96',ppl:4,span:'9 Nov',st:'Add who spoke'},
-    {id:4,kind:'Demo chat',msgs:'412',ppl:6,span:'3 Mar – 4 Mar',st:'Ready'}];
-  let nid=5,pick='dl',open=null;
+    {id:1,k:'discord',msgs:'live',ppl:23,span:'Now',st:'Live'},
+    {id:2,k:'text',msgs:'3,860',ppl:14,span:'1 Sep – 12 Nov',st:'Ready'},
+    {id:3,k:'voice',msgs:'96',ppl:4,span:'9 Nov',st:'Add who spoke'},
+    {id:4,k:'dl',msgs:'2,140',ppl:3,span:'1 Sep – 12 Nov',st:'Ready',note:'12 messages incomplete'},
+    {id:5,k:'yt',msgs:'1,020',ppl:310,span:'Stream of 8 Nov',st:'Ready'}];
+  let nid=6,pick='api',open=null;
   const drop=t=>`<div style="border:1px dashed var(--line2);border-radius:10px;padding:16px;text-align:center">${t}</div>`;
+  const warn='background:var(--ws-b);color:var(--ws-t);border-color:var(--ws-r)';
   function list(){
-    $('so-list').innerHTML=S.map(r=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${r.kind} ${r.id}</b><span class="pill" style="${r.st==='Ready'?'':'background:var(--ws-b);color:var(--ws-t);border-color:var(--ws-r)'}">${r.st}</span></div>
-    <div style="margin-top:6px">${r.msgs} messages &middot; ${r.ppl} people</div><div class="note">${r.span}${r.note?' &middot; '+r.note:''}</div>
+    $('so-list').innerHTML=S.map(r=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${NAME[r.k]} ${r.id}</b><span class="pill" style="${r.st==='Add who spoke'?warn:''}">${r.st}</span></div>
+    <div class="note" style="margin-top:2px">${GRP(r.k)}</div>
+    <div style="margin-top:6px">${r.msgs==='live'?'Messages as they come':r.msgs+' messages'} &middot; ${r.ppl} people</div><div class="note">${r.span}${r.note?' &middot; '+r.note:''}</div>
     ${open&&open.id===r.id?panel(r):''}
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${r.st==='Add who spoke'?`<button class="btn pri" data-a="who" data-i="${r.id}">Add who spoke</button>`:''}<button class="btn" data-a="chg" data-i="${r.id}">Change</button>${r.kind==='Demo chat'?'':`<button class="btn" data-a="rep" data-i="${r.id}">Replace</button>`}<button class="btn" data-a="rm" data-i="${r.id}">Remove</button></div></div>`).join('')||'<div class="muted">No source yet. Add one.</div>';
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${r.st==='Add who spoke'?`<button class="btn pri" data-a="who" data-i="${r.id}">Add who spoke</button>`:''}<button class="btn" data-a="chg" data-i="${r.id}">Change</button><button class="btn" data-a="rep" data-i="${r.id}">Replace</button><button class="btn" data-a="rm" data-i="${r.id}">${GRP(r.k)==='Live'?'Disconnect':'Remove'}</button></div></div>`).join('')||'<div class="muted">No source yet. Add one.</div>';
     $('so-list').querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a,+b.dataset.i));
   }
   const sel=(id,l,o)=>`<label class="k">${l}<br><select class="btn" id="${id}">${o.map(x=>`<option>${x}</option>`).join('')}</select></label>`;
   function panel(r){
-    if(open.t==='rm') return `<div style="margin-top:10px">Remove this source? Nothing was stored from it.<div style="margin-top:6px"><button class="btn pri" id="ok-rm">Remove</button> <button class="btn" id="no">Keep</button></div></div>`;
+    if(open.t==='rm') return `<div style="margin-top:10px">${GRP(r.k)==='Live'?'Disconnect this source?':'Remove this source?'} Nothing was stored from it.<div style="margin-top:6px"><button class="btn pri" id="ok-rm">${GRP(r.k)==='Live'?'Disconnect':'Remove'}</button> <button class="btn" id="no">Keep</button></div></div>`;
     if(open.t==='who') return `<div style="margin-top:10px">The voice is now text and the sound is gone. Mark each part as Person A, B, C.<div style="margin-top:6px"><button class="btn pri" id="ok-who">Done</button> <button class="btn" id="no">Later</button></div></div>`;
-    return `<div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:end">${sel('c-g','Chat',['Whole source','Chat 1','Chat 2'])}${sel('c-t','Time frame',['All','Last 7 days','Last 30 days','Last 90 days','Last 180 days'])}<button class="btn pri" id="ok-chg">Apply</button> <button class="btn" id="no">Cancel</button></div>`;
+    const live=GRP(r.k)==='Live';
+    return `<div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:end">${sel('c-g',live?'Channel':'Chat',live?['All channels','Channel 1','Channel 2']:['Whole source','Chat 1','Chat 2'])}${sel('c-t','Time frame',live?['Last 24 hours','Last 7 days']:['All','Last 7 days','Last 30 days','Last 90 days','Last 180 days'])}<button class="btn pri" id="ok-chg">Apply</button> <button class="btn" id="no">Cancel</button></div>`;
   }
   function act(a,i){
     const r=S.find(x=>x.id===i);
-    if(a==='rep'){ openNew(r.kind==='Decipher Lab'?'dl':'file',i); return; }
+    if(a==='rep'){ openNew(r.k,i); return; }
     open={id:i,t:a==='rm'?'rm':a==='who'?'who':'chg'}; list();
-    const no=$('no'); if(no) no.onclick=()=>{open=null;list();};
+    if($('no')) $('no').onclick=()=>{open=null;list();};
     if($('ok-rm')) $('ok-rm').onclick=()=>{S=S.filter(x=>x.id!==i);open=null;list();};
     if($('ok-who')) $('ok-who').onclick=()=>{r.st='Ready';open=null;list();};
-    if($('ok-chg')) $('ok-chg').onclick=()=>{r.span=$('c-t').value==='All'?r.span:$('c-t').value;open=null;list();};
+    if($('ok-chg')) $('ok-chg').onclick=()=>{ if($('c-t').value!=='All'&&$('c-t').value!=='Last 24 hours') r.span=$('c-t').value; open=null;list(); };
   }
-  function kinds(){ $('so-kinds').innerHTML=KINDS.map(k=>`<button class="card" style="text-align:left;cursor:${k.off?'default':'pointer'};${k.k===pick?'border-color:var(--ink);':''}${k.off?'opacity:.55':''}" data-k="${k.k}"${k.off?' disabled':''}><b>${k.n}</b><div class="note">${k.d}</div></button>`).join(''); $('so-kinds').querySelectorAll('button:not([disabled])').forEach(b=>b.onclick=()=>{pick=b.dataset.k;kinds();form(null);}); }
+  function kinds(){
+    $('so-kinds').innerHTML=G.map(g=>`<div><div style="font-weight:600">${g[0]}</div><div class="note" style="margin-bottom:6px">${g[1]}</div><div style="display:grid;gap:6px">${g[2].map(i=>`<button class="card" data-k="${i[0]}" style="text-align:left;cursor:pointer;padding:8px 12px;${i[0]===pick?'border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)':''}"><b>${i[1]}</b><div class="note">${i[2]}</div></button>`).join('')}</div></div>`).join('');
+    $('so-kinds').querySelectorAll('button').forEach(b=>b.onclick=()=>{pick=b.dataset.k;kinds();form(null);});
+  }
+  const link=(ph,n)=>`<input class="btn" style="width:100%;text-align:left" placeholder="${ph}" aria-label="Link"><div class="note" style="margin-top:4px">${n}</div>`;
   function form(rep){
     let h='';
+    if(pick==='api') h=`<div>Radar gives you an address and a key. Your app, game or site sends each message to it.</div><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><code style="border:1px solid var(--line2);border-radius:8px;padding:4px 8px">https://radar.example/ingest</code><button class="btn" id="mk-key">Create key</button><code id="key" class="hide" style="border:1px solid var(--line2);border-radius:8px;padding:4px 8px">rk_live_7f3a…c91e</code></div><div class="note" style="margin-top:4px">The key is shown once.</div>`;
+    if(pick==='discord') h=`<ol style="margin:0 0 10px;padding-left:20px"><li>Add the Vibecheck bot to your Discord server.</li><li>Choose the channels it may read.</li><li>Messages arrive here as they are written.</li></ol>${sel('dc','Server',['My Discord server','Another server'])}`;
+    if(pick==='text') h=drop('Drop chat files here or <u>choose them</u><div class="note">WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip.</div>');
+    if(pick==='voice') h=drop('Drop a voice recording here or <u>choose it</u><div class="note">It is turned into text on this computer. The sound is not saved.</div>');
     if(pick==='dl') h=`<ol style="margin:0 0 10px;padding-left:20px"><li>Open Decipher Lab on the Mac that has the chat.</li><li>Pick one chat, check the preview, export JSON.</li><li>Drop the file here.</li></ol>`+drop('Drop the Decipher Lab file here or <u>choose it</u>');
-    if(pick==='file') h=drop('Drop a chat file or a voice recording here or <u>choose it</u><div class="note">Voice is turned into text on this computer.</div>');
-    if(pick==='demo') h='<div>A sample chat to try Radar.</div>';
-    h+=`<div style="margin-top:10px"><button class="btn pri" id="nf-go">${rep?'Replace':'Add'}</button> <button class="btn" id="nf-no">Close</button></div>`;
+    if(pick==='yt') h=link('Paste a YouTube video or stream link','Public comments and live chat only.');
+    if(pick==='rd') h=link('Paste a Reddit thread link','Public threads only.');
+    if(pick==='tw') h=link('Paste a Twitch channel link','Public live chat only. It follows the stream.');
+    h+=`<div style="margin-top:10px"><button class="btn pri" id="nf-go">${rep?'Replace':pick==='api'||pick==='discord'?'Connect':pick==='yt'||pick==='rd'||pick==='tw'?'Start':'Add'}</button> <button class="btn" id="nf-no">Close</button></div>`;
     $('so-form').innerHTML=h;
+    if($('mk-key')) $('mk-key').onclick=()=>{$('key').classList.remove('hide');$('mk-key').classList.add('hide');};
     $('nf-no').onclick=()=>$('so-new').classList.add('hide');
     $('nf-go').onclick=()=>{
-      const t={dl:['Decipher Lab','860',2,'2 Oct – 14 Nov','Ready'],file:['File','1,240',9,'2 Oct – 14 Nov','Ready'],demo:['Demo chat','412',6,'3 Mar – 4 Mar','Ready']}[pick];
+      const live=GRP(pick)==='Live'||pick==='tw';
+      const t={api:['live',0,'Now','Waiting for first message'],discord:['live',23,'Now','Live'],text:['1,240',9,'2 Oct – 14 Nov','Ready'],voice:['58',3,'15 Nov','Add who spoke'],dl:['860',2,'2 Oct – 14 Nov','Ready'],yt:['640',210,'Stream of 14 Nov','Ready'],rd:['310',48,'Thread of 12 Nov','Ready'],tw:['live',120,'Now','Live']}[pick];
       if(rep) S=S.filter(x=>x.id!==rep);
-      S.push({id:nid++,kind:t[0],msgs:t[1],ppl:t[2],span:t[3],st:t[4]});
+      S.push({id:nid++,k:pick,msgs:t[0],ppl:t[1],span:t[2],st:t[3]});
       $('so-new').classList.add('hide'); list();
     };
   }
   function openNew(k,rep){ pick=k; $('so-new').classList.remove('hide'); kinds(); form(rep); }
-  $('so-add').onclick=()=>{ if($('so-new').classList.contains('hide')) openNew('dl'); else $('so-new').classList.add('hide'); };
+  $('so-add').onclick=()=>{ if($('so-new').classList.contains('hide')) openNew('api'); else $('so-new').classList.add('hide'); };
   list();
 })();
 </script>
