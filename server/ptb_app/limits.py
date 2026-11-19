@@ -129,6 +129,7 @@ def body_cap(path: str) -> int | None:
     so its body is as big as the text: it has the cap of a chat file, not the small one of the other JSON routes (a draft of a few hundred messages was more than that). The guard cannot tell a container from a
     text file before it reads the body, so for the upload it lets through what a container may be; the route then holds a text file to the smaller cap (main.upload)."""
     if path == "/api/upload": return upload_cap(True) + OVERHEAD
+    if path == "/api/sources/upload": return max(upload_cap(True), media_budget()) + OVERHEAD          # a chat file or a voice file; the route holds each kind to its own cap
     if path in ("/api/ocr", "/api/transcribe"): return media_budget() + OVERHEAD
     if path.startswith("/api/ocr/") and path.endswith("/confirm"): return text_budget() + OVERHEAD
     return None

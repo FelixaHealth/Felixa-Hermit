@@ -16,7 +16,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import APP_VERSION, callers, categories, chat, chat_names, config, contexts, estimate, file_messages as fm, filetypes, handoff_extra, incognito, levels, limits, mask, parsing, patterns, pipeline, reading, secrets_mem, tracks, tracks_models, transcribe
+from . import APP_VERSION, callers, categories, chat, chat_names, ingest, scrape, config, contexts, estimate, file_messages as fm, filetypes, handoff_extra, incognito, levels, limits, mask, parsing, patterns, pipeline, reading, secrets_mem, tracks, tracks_models, transcribe
 from .engine import ptb_config
 from .store import Sweeper, store, SWEEP_SECONDS
 from . import tracks as tracks_mod
@@ -239,6 +239,18 @@ class ChatIn(Strict):
 
 class RouteIn(Strict):
     text: str = Field(min_length=1, max_length=300)
+
+
+class ScrapeIn(Strict):
+    url: str = Field(min_length=1, max_length=500)
+    site: Optional[Literal["youtube", "reddit", "twitch"]] = None
+    limit: int = Field(2000, ge=10, le=5000)
+
+
+class SiteKeyIn(Strict):
+    key: Optional[str] = Field(None, min_length=8, max_length=400, pattern=r"^\S+$")             # YouTube
+    id: Optional[str] = Field(None, min_length=4, max_length=200, pattern=r"^\S+$")               # Reddit client id
+    secret: Optional[str] = Field(None, min_length=8, max_length=400, pattern=r"^\S+$")           # Reddit client secret
 
 
 class KeyIn(Strict):
@@ -701,6 +713,105 @@ def create_app() -> FastAPI:
         threading.Thread(target=_work, args=(jid, up["messages"], req, caller), daemon=True, name="ptb-job").start()
         return {"job_id": jid}
 
+    def make_upload_source(name: str, raw: bytes):
+        """Reads a chat file or a voice file into a source (ingest.py keeps its messages in memory only). A Felixa Decipher Lab export is told by what it says about itself (its schema), not by its name."""
+        try: parsed = parsing.parse(raw, name)
+        except parsing.TooBig as e: return err(413, "too_large", str(e))
+        except MemoryError: return err(413, "too_large", fm.OUT_OF_MEMORY)
+        except parsing.Unreadable as e:
+            if getattr(e, "offer", None) != "transcribe": return ocr_routes.refusal(e, raw, False)
+            st = transcribe.status()
+            if not st["available"]: return err(503, "transcribe_unavailable", st["reason"])
+            try: t = transcribe.transcribe(raw)
+            except transcribe.Unavailable as u: return err(503, "transcribe_unavailable", str(u))
+            except ValueError: return err(422, "unreadable", "That is not a sound file we can read.")
+            lines = [ln for ln in t["text"].split("\n") if ln.strip()]
+            if not lines: return err(422, "no_text_in_file", "We could not hear any speech in that file.")
+            res = ingest.add_upload("Voice", "voice", "Voice recording", [{"who": "", "text": ln, "t": None} for ln in lines], needs_speakers=True)
+            return res or err(409, "too_many", "That is as many sources as Felixa Hermit keeps. Remove one first.")
+        real = [m for m in parsed.messages if m.get("text") and not m.get("system") and not m.get("left_out")]
+        if not real: return err(422, "no_text_in_file", "We found no messages in that file.")
+        deci = incomplete = 0; partial = False
+        try:
+            head = json.loads(raw.decode("utf-8", "replace")) if raw[:1].lstrip() in (b"{", b"[") or raw.lstrip()[:1] == b"{" else None
+            if isinstance(head, dict) and str(head.get("schema_version", "")).startswith("felixa.messages.privacy"):
+                deci = 1; incomplete = int(head.get("incomplete_message_count") or 0); partial = bool(head.get("record_limit_reached"))
+        except (ValueError, TypeError): pass
+        if not deci and name.lower().endswith(".csv") and raw[:60].lstrip().startswith(b"sequence,sender_alias"): deci = 1          # its CSV has a fixed first line
+        msgs = [{"who": m["who"], "text": m["text"], "t": m["t"], **({"channel": m["channel"]} if m.get("channel") else {})} for m in real]
+        res = ingest.add_upload("Decipher Lab" if deci else "Text file", "dl" if deci else "text", parsed.format, msgs, relative=fm.RELATIVE_NOTE in parsed.warnings, incomplete=incomplete, partial=partial or parsed.total > len(real))
+        return res or err(409, "too_many", "That is as many sources as Felixa Hermit keeps. Remove one first.")
+
+    @app.post("/api/sources/upload")
+    async def upload_source(request: Request):
+        """A chat file or a voice file into a source: read with the same readers as the Upload tab and the Transcribe tab, kept in memory only, people shown as Person A, B, C."""
+        try: form = await request.form(max_files=1, max_fields=3, max_part_size=limits.upload_cap() + limits.OVERHEAD)
+        except Exception: return err(422, "unreadable", "We could not read that. Choose a file.")
+        try:
+            f = form.get("file"); rid = form.get("read_id")
+            if f is None or not hasattr(f, "read"): return err(422, "unreadable", "Nothing arrived. Choose a file.")
+            raw = await f.read(); name = (getattr(f, "filename", "") or "chat").replace("\\", "/").split("/")[-1]
+        finally: await form.close()
+        sound = filetypes.sniff(raw, False) in ("audio", "video")
+        if len(raw) > (limits.media_budget() if sound else limits.upload_cap(filetypes.is_container(raw))): return err(413, "too_large", fm.TOO_BIG_MEMORY if sound else too_big_text("/api/upload", True))
+        async with watched(request, rid if isinstance(rid, str) else None):
+            try: return await run_in_threadpool(make_upload_source, name, raw)
+            except reading.Cancelled: return err(409, "cancelled", fm.READING_STOPPED)
+            except MemoryError: return err(413, "too_large", fm.OUT_OF_MEMORY)
+
+    @app.post("/api/sources/scrape")
+    async def scrape_source(body: ScrapeIn):
+        """Public comments of a YouTube video, a Reddit thread or a Twitch replay into a source (scrape.py). People become Person A, B, C; links, mentions and phone numbers are masked; nothing is written to disk."""
+        try: got = await scrape.read(body.url, body.site, body.limit)
+        except scrape.ScrapeError as e: return err(e.status if e.status in (400, 403, 404, 429, 503) else 502, "scrape_failed", str(e))
+        if len(got["messages"]) < 1: return err(422, "no_text_in_file", "There were no comments to read there.")
+        k = {"youtube": "yt", "reddit": "rd", "twitch": "tw"}[got["platform"]]
+        res = ingest.add_upload(got["label"], k, got["label"] + " comments", got["messages"], partial=got["partial"])
+        return res or err(409, "too_many", "That is as many sources as Felixa Hermit keeps. Remove one first.")
+
+    @app.get("/api/sources/keys")
+    def source_keys():
+        """Which scrapers can be used now: booleans only, never a key."""
+        return scrape.configured()
+
+    @app.put("/api/sources/keys/{site}")
+    def put_source_key(site: Literal["youtube", "reddit"], body: SiteKeyIn):
+        """The key of a scraper, held in memory only (secrets_mem.py). YouTube: {key}. Reddit: {id, secret}."""
+        if site == "youtube":
+            if not body.key or body.id or body.secret: return err(422, "invalid_request", "That did not work. Check the key and try again.")
+            secrets_mem.set_key(body.key, "youtube")
+        else:
+            if not body.id or not body.secret or body.key: return err(422, "invalid_request", "That did not work. Check the client id and secret and try again.")
+            secrets_mem.set_key(body.id, "reddit_id"); secrets_mem.set_key(body.secret, "reddit_secret")
+        return scrape.configured()
+
+    @app.delete("/api/sources/keys/{site}")
+    def delete_source_key(site: Literal["youtube", "reddit"]):
+        for k in scrape.KEYS[site]: secrets_mem.clear_key(k)
+        return scrape.configured()
+
+    _live_last: dict[str, float] = {}
+
+    @app.post("/api/sources/{sid}/analyse")
+    def analyse_live(sid: str):
+        """Reads what a live source holds right now (ingest.py: the messages of its window, in memory) with the WORD RULES: no AI, nothing leaves this computer. The answer is a job to ask about at GET /api/jobs/{id}, like
+        any analysis; the Radar page shows its result. At least 5 messages, and not twice within 5 seconds for one source. Nothing is added to what the window already holds: the copy that the job reads goes away with the other uploads."""
+        if not ingest.exists(sid): return err(404, "not_found", "There is no such source.")
+        now = time.time()
+        if now - _live_last.get(sid, 0) < 5: return err(429, "slow_down", "Wait a few seconds before reading this source again.")
+        snap = ingest.snapshot(sid)
+        if len(snap) < 5: return err(409, "not_enough_messages", "Felixa Hermit needs at least 5 messages from this source first.")
+        _live_last[sid] = now
+        msgs = [{"n": i, "who": m["who"], "text": m["text"], "t": m["t"], **({"channel": m["channel"]} if m.get("channel") else {})} for i, m in enumerate(snap, 1)]
+        ctx_key = "online_community"
+        req = {"timeframe": TimeframeIn(mode="all").plain(), "volume": VolumeIn(mode="all").model_dump(), "sensitivity": "balanced", "engine": {"key": "rules", "model": None, "mode": None},
+               "context": {"key": ctx_key, "areas": contexts.area_labels(ctx_key, []) or [], "banter": contexts.banter_of(ctx_key, None)}, "focus": None, "ignored_lines": 0, "repeated_messages": 0, "tracks": [], "tracks_min": None}
+        uid = store.add_upload("Live source", "live", msgs, 0, 0)
+        jid = store.new_job(uid)
+        _requests[jid] = {k: req[k] for k in ("timeframe", "volume", "sensitivity", "context", "focus", "ignored_lines", "repeated_messages")}
+        threading.Thread(target=_work, args=(jid, msgs, req, None), daemon=True, name="ptb-job").start()
+        return {"job_id": jid, "upload_id": uid, "messages": len(msgs), "people": len({m["who"] for m in msgs})}
+
     @app.get("/api/jobs/{job_id}")
     def job(job_id: str):
         j = store.job(job_id)
@@ -972,6 +1083,7 @@ def create_app() -> FastAPI:
         return chat_reply(reply, sugg, stage, settings=chat.clean_settings(sett, up, avail), limited=True, note=note)
 
     from . import review_routes
+    app.include_router(ingest.router)                                         # Live Source: a chat program pushes messages (ingest.py); the text stays in memory
     app.include_router(review_routes.router)                                  # Review and teaching: its own module and routes (README, "Review and teaching"); before the static mount
     from . import teach_routes
     app.include_router(teach_routes.router)                                   # Teaching files from the Tracks: its own module and routes (README, "Teaching files from the Tracks")

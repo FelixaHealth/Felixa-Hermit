@@ -98,6 +98,7 @@ def _flag(name: str) -> None:
 _UTC: ContextVar[bool] = ContextVar("ptb_utc", default=False)          # True on the second reading of a file whose times have different offsets: every time is changed to UTC then
 
 
+RELATIVE_BASE = 946684800.0          # 2000-01-01 00:00 UTC: where "seconds since the start" are counted from, so the gaps between messages are right (the date itself is not real, and the notes say so)
 YEAR_MIN, YEAR_MAX = 1900, 2100        # a time in a year outside these is not read ...
 OTHER_CAL_FROM, OTHER_CAL_TO = 1300, 1500          # ... except these years: the Persian and the Hijri calendar write 1403 or 1445 for 2024. They are read as written (the gaps between messages are right within a month) and the notes say so
 BUDDHIST_FROM, BUDDHIST_TO, BUDDHIST_YEARS = 2400, 2700, 543          # a year from 2400 to 2700 is the Buddhist calendar (Thai phones write 2567 for 2024): 543 less
@@ -1010,7 +1011,7 @@ def _lines_email(lines: list[str]) -> list[dict] | None:
 
 # ---- CSV and JSON -----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-_WHO = ("speaker", "sender", "sender_name", "author", "author_name", "from", "from_name", "name", "contact_name", "contact", "display_name", "nickname", "user", "username", "person")          # "sender_name" is Instagram and Messenger, "from" is Telegram, "contact_name" is a phone's SMS backup
+_WHO = ("speaker", "sender", "sender_alias", "sender_name", "author", "author_name", "from", "from_name", "name", "contact_name", "contact", "display_name", "nickname", "user", "username", "person")          # "sender_name" is Instagram and Messenger, "from" is Telegram, "contact_name" is a phone's SMS backup
 _TXT = ("text", "message", "body", "content", "msg", "comment")
 _TIM = ("time", "timestamp", "timestamp_ms", "datetime", "date", "message_date", "date_time", "sent", "sent_at", "date_sent", "created_at", "created", "at")
 # The columns that tie a message to the conversation: its own id, the thread, the message it answers and the channel. They are kept when a table has them and are unknown when it has not (felixa_core never invents a link).
@@ -1072,6 +1073,11 @@ def _utf8_repair(s: str) -> str:
 
 def _row_time(r: dict):
     low = {_norm_key(k): k for k in r}
+    ks = low.get("seconds_since_start")          # Felixa Decipher Lab writes no real times: only the seconds since the first message (and nothing when its owner left them out)
+    if ks is not None:
+        v = r.get(ks)
+        if isinstance(v, str) and re.fullmatch(r"\d{1,9}", v.strip()): v = int(v)
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v < 10**9: _flag("relative"); return RELATIVE_BASE + float(v)
     kd, ktm = low.get("date"), low.get("time")
     if kd and ktm and r.get(ktm) not in (None, ""): v = f"{r.get(kd)} {r.get(ktm)}"
     else: v = r.get(_first(low, _TIM)) if _first(low, _TIM) else None
@@ -1543,6 +1549,7 @@ def _parse(raw: bytes, filename: str, pasted: bool, depth: int = 0, kind: str | 
     if "undecorated" in fl: warnings.append("We left out what stood in front of the dates (spaces, marks, numbers or words). We read the rest as messages.")
     if "buddhist" in fl: warnings.append(M.BUDDHIST_NOTE)
     if "calendar" in fl: warnings.append(M.CALENDAR_NOTE)
+    if "relative" in fl: warnings.append(M.RELATIVE_NOTE)
     if "converted" in fl: warnings.append(M.ZONES_CHANGED_NOTE)
     elif len({f for f in fl if f.startswith("zt:")}) > 1: warnings.append(M.ZONES_MIXED_NOTE)
     elif "zone" in fl: warnings.append(M.ZONE_NOTE)
