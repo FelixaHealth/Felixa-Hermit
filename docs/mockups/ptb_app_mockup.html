@@ -1362,6 +1362,82 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
  .top{gap:6px}
 }
 .hrp{border:2px solid #1f1e1d;border-radius:12px;padding:12px;margin:12px 0 4px;background:var(--s1)}.hrp-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.hrp-quote{background:var(--card);border:1px solid var(--line2);border-left:4px solid #1f1e1d;border-radius:8px;padding:8px 10px;margin:6px 0}.hrp-quote p{margin:2px 0 0;font-size:1rem}.hrp-q{margin:8px 0;font-size:13px}.hrp-btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 6px}.hrp-done{margin-top:8px;font-size:13px}.hrp-done .btn{margin-left:6px}
+
+/* Source page */
+#source{--so-live:#3B6D11;--so-live-b:#EAF3DE;--so-up:#0C447C;--so-up-b:#E6F1FB;--so-sc:#3C3489;--so-sc-b:#EEEDFE}
+#source .so-sub{color:var(--ink2);margin:-8px 0 16px}
+#source .so-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+#source .so-stat{background:var(--s1);border-radius:14px;padding:14px 16px}
+#source .so-stat b{display:block;font-size:26px;line-height:1.1;font-weight:650;letter-spacing:-.02em}
+#source .so-stat span{font-size:12px;color:var(--ink2)}
+#source .so-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+#source .so-chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 13px;font-size:13px;cursor:pointer;transition:.15s}
+#source .so-chip:hover{border-color:var(--line2)}
+#source .so-chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+#source .so-chip i{font-style:normal;opacity:.6;margin-left:5px}
+#source .so-add{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:20px;box-shadow:0 10px 30px -14px rgba(0,0,0,.25)}
+#source .so-addh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+#source .so-addh h2{margin:0;font-size:17px;letter-spacing:-.01em}
+#source .so-x{border:0;background:var(--s1);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1}
+#source .so-x:hover{background:var(--line)}
+#source .so-tabs{display:inline-grid;grid-auto-flow:column;gap:4px;background:var(--s1);border-radius:12px;padding:4px;margin-bottom:6px;max-width:100%}
+#source .so-tab{display:flex;align-items:center;gap:7px;border:0;background:transparent;border-radius:9px;padding:8px 16px;cursor:pointer;font-weight:550;color:var(--ink2);transition:.15s}
+#source .so-tab.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+#source .so-tab svg{width:16px;height:16px}
+#source .so-hint{font-size:13px;color:var(--ink2);margin:6px 2px 12px}
+#source .so-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+#source .so-opt{display:flex;align-items:center;gap:11px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:11px 13px;cursor:pointer;transition:.15s}
+#source .so-opt:hover{border-color:var(--line2);transform:translateY(-1px)}
+#source .so-opt.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+#source .so-opt b{display:block;font-size:14px;line-height:1.25}
+#source .so-opt span.d{display:block;font-size:12px;color:var(--ink2);line-height:1.3}
+#source .so-ic{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center}
+#source .so-ic svg{width:19px;height:19px}
+#source .so-ic.live{background:var(--so-live-b);color:var(--so-live)}#source .so-ic.up{background:var(--so-up-b);color:var(--so-up)}#source .so-ic.sc{background:var(--so-sc-b);color:var(--so-sc)}
+#source .so-form{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+#source .so-steps{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+#source .so-steps li{display:flex;gap:10px;align-items:flex-start;font-size:13px}
+#source .so-steps li i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--card);font-style:normal;font-size:12px;display:grid;place-items:center;font-weight:600}
+#source .so-drop{border:1.5px dashed var(--line2);border-radius:14px;padding:26px 16px;text-align:center;background:var(--s1);transition:.15s;cursor:pointer}
+#source .so-drop:hover{background:#f1efe8}
+#source .so-drop b{display:block;font-size:15px}
+#source .so-drop span{font-size:12px;color:var(--ink2)}
+#source .so-in{width:100%;border:1px solid var(--line2);border-radius:12px;padding:12px 14px;font:inherit;background:var(--card)}
+#source .so-in:focus,#source .so-sel:focus{outline:2px solid var(--ink);outline-offset:1px}
+#source .so-sel{border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font:inherit;background:var(--card)}
+#source .so-code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--s1);border-radius:10px;padding:8px 12px;display:inline-block;word-break:break-all}
+#source .so-act{display:flex;gap:8px;margin-top:14px}
+#source .so-btn{border:1px solid var(--line2);background:var(--card);border-radius:10px;padding:8px 16px;cursor:pointer;font-weight:550;transition:.15s}
+#source .so-btn:hover{background:var(--s1)}
+#source .so-btn.pri{background:var(--ink);color:var(--card);border-color:var(--ink)}
+#source .so-btn.pri:hover{opacity:.88}
+#source .so-btn.sm{padding:5px 12px;font-size:13px}
+#source .so-btn.danger{color:var(--bad)}
+#source .so-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+#source .so-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px;transition:.15s}
+#source .so-card:hover{box-shadow:0 8px 24px -14px rgba(0,0,0,.3);border-color:var(--line2)}
+#source .so-ch{display:flex;align-items:center;gap:12px}
+#source .so-ch .t{flex:1;min-width:0}
+#source .so-ch b{display:block;font-size:15px;line-height:1.25}
+#source .so-ch .g{font-size:12px;color:var(--ink2)}
+#source .so-st{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:550;white-space:nowrap;background:var(--s1);color:var(--ink2)}
+#source .so-st i{width:7px;height:7px;border-radius:50%;background:currentColor}
+#source .so-st.live{background:var(--so-live-b);color:var(--so-live)}
+#source .so-st.live i{animation:sopulse 1.6s infinite}
+#source .so-st.warn{background:var(--warn-b);color:var(--warn)}
+#source .so-st.ok{background:var(--good-b);color:var(--good)}
+@keyframes sopulse{50%{opacity:.25}}
+#source .so-m{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,.7fr) minmax(0,1.6fr);gap:8px;background:var(--s1);border-radius:12px;padding:10px 12px}
+#source .so-m b{display:block;font-size:15px;line-height:1.3;white-space:nowrap}
+#source .so-m span{font-size:11px;color:var(--ink2)}
+#source .so-note{font-size:12px;color:var(--warn);margin-top:-6px}
+#source .so-f{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+#source .so-pan{background:var(--s1);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+#source .so-empty{text-align:center;padding:48px 16px;border:1.5px dashed var(--line2);border-radius:16px;color:var(--ink2)}
+#source .so-foot{display:flex;align-items:center;gap:8px;margin-top:20px;font-size:12px;color:var(--ink2)}
+#source .so-foot svg{width:15px;height:15px;flex:none}
+@media(max-width:700px){#source .so-stats{gap:8px}#source .so-stat{padding:10px 12px}#source .so-stat b{font-size:20px}#source .so-tab{padding:8px 11px}#source .so-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#source *{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -1494,12 +1570,17 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 <!-- SOURCE -->
 <section id="source" class="hide">
   <div class="top"><h1>Source</h1><button class="btn pri sp" id="so-add">+ Add source</button></div>
-  <div class="card hide" id="so-new" style="margin-bottom:12px">
-    <div id="so-kinds" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:12px"></div>
-    <div id="so-form"></div>
+  <div class="so-stats" id="so-stats"></div>
+  <div class="so-add hide" id="so-new">
+    <div class="so-addh"><h2>Add a source</h2><button class="so-x" id="nf-no" aria-label="Close">&times;</button></div>
+    <div class="so-tabs" id="so-tabs" role="tablist"></div>
+    <div class="so-hint" id="so-hint"></div>
+    <div class="so-opts" id="so-kinds"></div>
+    <div class="so-form" id="so-form"></div>
   </div>
-  <div class="cards" id="so-list" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))"></div>
-  <div class="note" style="margin-top:12px">Radar keeps nothing from a chat. People show as Person A, B, C.</div>
+  <div class="so-bar" id="so-filter"></div>
+  <div class="so-grid" id="so-list"></div>
+  <div class="so-foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Radar keeps nothing from a chat. People show as Person A, B, C.</div>
 </section>
 
 <!-- USAGE -->
@@ -2927,35 +3008,57 @@ show('radar');
 /* ---- Source page ---- */
 (function(){
   const $=id=>document.getElementById(id);
+  const ic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const IC={
+    live:ic('<path d="M5 12a7 7 0 0 1 14 0"/><path d="M8 12a4 4 0 0 1 8 0"/><circle cx="12" cy="12" r="1" fill="currentColor"/><path d="M12 13v7"/>'),
+    up:ic('<path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>'),
+    sc:ic('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>'),
+    api:ic('<path d="M8 8l-4 4 4 4"/><path d="M16 8l4 4-4 4"/><path d="M13.5 5l-3 14"/>'),
+    discord:ic('<path d="M5 6h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-8l-4 3v-3H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/><path d="M9 11h.01M15 11h.01"/>'),
+    text:ic('<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/>'),
+    voice:ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/>'),
+    dl:ic('<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 20h20"/>'),
+    yt:ic('<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/>'),
+    rd:ic('<circle cx="12" cy="13" r="7"/><circle cx="9.5" cy="12.5" r=".8" fill="currentColor"/><circle cx="14.5" cy="12.5" r=".8" fill="currentColor"/><path d="M9.5 16c1.5 1 3.5 1 5 0"/><path d="M12 6l1-3 3 1"/>'),
+    tw:ic('<path d="M4 4h16v11l-4 4h-4l-3 2v-2H4z"/><path d="M11 9v3M15 9v3"/>')};
   const G=[
-    ['Live','Messages arrive as they are written',[['api','API','Your app sends messages'],['discord','Vibecheck bot','Discord server']]],
-    ['Upload','Files you already have',[['text','Text','Any chat file, all formats'],['voice','Voice','Turned into text here']]],
-    ['Scrape','Public pages and this Mac',[['dl','Decipher Lab','Apple Messages'],['yt','YouTube','Comments, live chat'],['rd','Reddit','A thread'],['tw','Twitch','Live chat']]]];
+    ['live','Live','Messages arrive as they are written.',[['api','API','Your app sends messages'],['discord','Vibecheck bot','Discord server']]],
+    ['up','Upload','Files you already have.',[['text','Text','Any chat file'],['voice','Voice','Turned into text here']]],
+    ['sc','Scrape','Public pages and this Mac.',[['dl','Decipher Lab','Apple Messages'],['yt','YouTube','Comments and live chat'],['rd','Reddit','A thread'],['tw','Twitch','Live chat']]]];
   const NAME={api:'API',discord:'Vibecheck bot',text:'Text file',voice:'Voice',dl:'Decipher Lab',yt:'YouTube',rd:'Reddit',tw:'Twitch'};
-  const GRP=k=>G.find(g=>g[2].some(i=>i[0]===k))[0];
+  const GK=k=>G.find(g=>g[3].some(i=>i[0]===k));
+  const GRP=k=>GK(k)[1];
   let S=[
-    {id:1,k:'discord',msgs:'live',ppl:23,span:'Now',st:'Live'},
+    {id:1,k:'discord',msgs:'Live',ppl:23,span:'Now',st:'Live'},
     {id:2,k:'text',msgs:'3,860',ppl:14,span:'1 Sep – 12 Nov',st:'Ready'},
     {id:3,k:'voice',msgs:'96',ppl:4,span:'9 Nov',st:'Add who spoke'},
     {id:4,k:'dl',msgs:'2,140',ppl:3,span:'1 Sep – 12 Nov',st:'Ready',note:'12 messages incomplete'},
     {id:5,k:'yt',msgs:'1,020',ppl:310,span:'Stream of 8 Nov',st:'Ready'}];
-  let nid=6,pick='api',open=null;
-  const drop=t=>`<div style="border:1px dashed var(--line2);border-radius:10px;padding:16px;text-align:center">${t}</div>`;
-  const warn='background:var(--ws-b);color:var(--ws-t);border-color:var(--ws-r)';
+  let nid=6,tab='live',pick='api',open=null,flt='All';
+  const num=v=>typeof v==='number'?v:+String(v).replace(/,/g,'')||0;
+  function stats(){
+    const m=S.reduce((a,r)=>a+num(r.msgs),0), p=S.reduce((a,r)=>a+r.ppl,0), l=S.filter(r=>r.st==='Live').length;
+    $('so-stats').innerHTML=[[S.length,'Sources'],[l,'Live now'],[m.toLocaleString('en-US'),'Messages read']].map(x=>`<div class="so-stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+    $('so-filter').innerHTML=['All',...G.map(g=>g[1])].map(n=>{const c=n==='All'?S.length:S.filter(r=>GRP(r.k)===n).length;return `<button class="so-chip${n===flt?' on':''}" data-f="${n}">${n}<i>${c}</i></button>`}).join('');
+    $('so-filter').querySelectorAll('button').forEach(b=>b.onclick=()=>{flt=b.dataset.f;list();});
+  }
   function list(){
-    $('so-list').innerHTML=S.map(r=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${NAME[r.k]} ${r.id}</b><span class="pill" style="${r.st==='Add who spoke'?warn:''}">${r.st}</span></div>
-    <div class="note" style="margin-top:2px">${GRP(r.k)}</div>
-    <div style="margin-top:6px">${r.msgs==='live'?'Messages as they come':r.msgs+' messages'} &middot; ${r.ppl} people</div><div class="note">${r.span}${r.note?' &middot; '+r.note:''}</div>
+    stats();
+    const L=S.filter(r=>flt==='All'||GRP(r.k)===flt);
+    $('so-list').innerHTML=L.map(r=>{const g=GK(r.k),live=g[0]==='live',cls=r.st==='Live'?'live':r.st==='Ready'?'ok':'warn';
+    return `<div class="so-card"><div class="so-ch"><div class="so-ic ${g[0]}">${IC[r.k]}</div><div class="t"><b>${NAME[r.k]} ${r.id}</b><div class="g">${g[1]}</div></div><span class="so-st ${cls}"><i></i>${r.st}</span></div>
+    <div class="so-m"><div><b>${r.msgs}</b><span>Messages</span></div><div><b>${r.ppl}</b><span>People</span></div><div><b>${r.span}</b><span>Period</span></div></div>
+    ${r.note?`<div class="so-note">${r.note}</div>`:''}
     ${open&&open.id===r.id?panel(r):''}
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${r.st==='Add who spoke'?`<button class="btn pri" data-a="who" data-i="${r.id}">Add who spoke</button>`:''}<button class="btn" data-a="chg" data-i="${r.id}">Change</button><button class="btn" data-a="rep" data-i="${r.id}">Replace</button><button class="btn" data-a="rm" data-i="${r.id}">${GRP(r.k)==='Live'?'Disconnect':'Remove'}</button></div></div>`).join('')||'<div class="muted">No source yet. Add one.</div>';
+    <div class="so-f">${r.st==='Add who spoke'?`<button class="so-btn pri sm" data-a="who" data-i="${r.id}">Add who spoke</button>`:''}<button class="so-btn sm" data-a="chg" data-i="${r.id}">Change</button><button class="so-btn sm" data-a="rep" data-i="${r.id}">Replace</button><button class="so-btn sm danger" data-a="rm" data-i="${r.id}">${live?'Disconnect':'Remove'}</button></div></div>`}).join('')||`<div class="so-empty" style="grid-column:1/-1"><b style="color:var(--ink)">No source here yet</b><div>Add one to get started.</div></div>`;
     $('so-list').querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a,+b.dataset.i));
   }
-  const sel=(id,l,o)=>`<label class="k">${l}<br><select class="btn" id="${id}">${o.map(x=>`<option>${x}</option>`).join('')}</select></label>`;
+  const sel=(id,l,o)=>`<label class="k">${l}<br><select class="so-sel" id="${id}">${o.map(x=>`<option>${x}</option>`).join('')}</select></label>`;
   function panel(r){
-    if(open.t==='rm') return `<div style="margin-top:10px">${GRP(r.k)==='Live'?'Disconnect this source?':'Remove this source?'} Nothing was stored from it.<div style="margin-top:6px"><button class="btn pri" id="ok-rm">${GRP(r.k)==='Live'?'Disconnect':'Remove'}</button> <button class="btn" id="no">Keep</button></div></div>`;
-    if(open.t==='who') return `<div style="margin-top:10px">The voice is now text and the sound is gone. Mark each part as Person A, B, C.<div style="margin-top:6px"><button class="btn pri" id="ok-who">Done</button> <button class="btn" id="no">Later</button></div></div>`;
     const live=GRP(r.k)==='Live';
-    return `<div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:end">${sel('c-g',live?'Channel':'Chat',live?['All channels','Channel 1','Channel 2']:['Whole source','Chat 1','Chat 2'])}${sel('c-t','Time frame',live?['Last 24 hours','Last 7 days']:['All','Last 7 days','Last 30 days','Last 90 days','Last 180 days'])}<button class="btn pri" id="ok-chg">Apply</button> <button class="btn" id="no">Cancel</button></div>`;
+    if(open.t==='rm') return `<div class="so-pan">${live?'Disconnect this source?':'Remove this source?'} Nothing was stored from it.<div class="so-act" style="margin:0"><button class="so-btn pri sm" id="ok-rm">${live?'Disconnect':'Remove'}</button><button class="so-btn sm" id="no">Keep</button></div></div>`;
+    if(open.t==='who') return `<div class="so-pan">The voice is now text and the sound is gone. Mark each part as Person A, B, C.<div class="so-act" style="margin:0"><button class="so-btn pri sm" id="ok-who">Done</button><button class="so-btn sm" id="no">Later</button></div></div>`;
+    return `<div class="so-pan">${sel('c-g',live?'Channel':'Chat',live?['All channels','Channel 1','Channel 2']:['Whole source','Chat 1','Chat 2'])}${sel('c-t','Time frame',live?['Last 24 hours','Last 7 days']:['All','Last 7 days','Last 30 days','Last 90 days','Last 180 days'])}<div class="so-act" style="margin:0"><button class="so-btn pri sm" id="ok-chg">Apply</button><button class="so-btn sm" id="no">Cancel</button></div></div>`;
   }
   function act(a,i){
     const r=S.find(x=>x.id===i);
@@ -2964,36 +3067,45 @@ show('radar');
     if($('no')) $('no').onclick=()=>{open=null;list();};
     if($('ok-rm')) $('ok-rm').onclick=()=>{S=S.filter(x=>x.id!==i);open=null;list();};
     if($('ok-who')) $('ok-who').onclick=()=>{r.st='Ready';open=null;list();};
-    if($('ok-chg')) $('ok-chg').onclick=()=>{ if($('c-t').value!=='All'&&$('c-t').value!=='Last 24 hours') r.span=$('c-t').value; open=null;list(); };
+    if($('ok-chg')) $('ok-chg').onclick=()=>{ const v=$('c-t').value; if(v!=='All'&&v!=='Last 24 hours') r.span=v; open=null;list(); };
   }
+  function tabs(){
+    $('so-tabs').innerHTML=G.map(g=>`<button class="so-tab${g[0]===tab?' on':''}" role="tab" data-t="${g[0]}">${IC[g[0]]}${g[1]}</button>`).join('');
+    $('so-tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;pick=GK2(tab)[3][0][0];tabs();kinds();form(null);});
+  }
+  const GK2=t=>G.find(g=>g[0]===tab);
   function kinds(){
-    $('so-kinds').innerHTML=G.map(g=>`<div><div style="font-weight:600">${g[0]}</div><div class="note" style="margin-bottom:6px">${g[1]}</div><div style="display:grid;gap:6px">${g[2].map(i=>`<button class="card" data-k="${i[0]}" style="text-align:left;cursor:pointer;padding:8px 12px;${i[0]===pick?'border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)':''}"><b>${i[1]}</b><div class="note">${i[2]}</div></button>`).join('')}</div></div>`).join('');
+    const g=GK2();
+    $('so-hint').textContent=g[2];
+    $('so-kinds').innerHTML=g[3].map(i=>`<button class="so-opt${i[0]===pick?' on':''}" data-k="${i[0]}"><span class="so-ic ${g[0]}">${IC[i[0]]}</span><span><b>${i[1]}</b><span class="d">${i[2]}</span></span></button>`).join('');
     $('so-kinds').querySelectorAll('button').forEach(b=>b.onclick=()=>{pick=b.dataset.k;kinds();form(null);});
   }
-  const link=(ph,n)=>`<input class="btn" style="width:100%;text-align:left" placeholder="${ph}" aria-label="Link"><div class="note" style="margin-top:4px">${n}</div>`;
+  const drop=(t,d)=>`<div class="so-drop"><b>${t}</b><span>${d||''}</span></div>`;
+  const link=(ph,n)=>`<input class="so-in" placeholder="${ph}" aria-label="Link"><div class="so-hint" style="margin:6px 2px 0">${n}</div>`;
+  const steps=a=>`<ol class="so-steps">${a.map((t,i)=>`<li><i>${i+1}</i><span>${t}</span></li>`).join('')}</ol>`;
   function form(rep){
     let h='';
-    if(pick==='api') h=`<div>Radar gives you an address and a key. Your app, game or site sends each message to it.</div><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><code style="border:1px solid var(--line2);border-radius:8px;padding:4px 8px">https://radar.example/ingest</code><button class="btn" id="mk-key">Create key</button><code id="key" class="hide" style="border:1px solid var(--line2);border-radius:8px;padding:4px 8px">rk_live_7f3a…c91e</code></div><div class="note" style="margin-top:4px">The key is shown once.</div>`;
-    if(pick==='discord') h=`<ol style="margin:0 0 10px;padding-left:20px"><li>Add the Vibecheck bot to your Discord server.</li><li>Choose the channels it may read.</li><li>Messages arrive here as they are written.</li></ol>${sel('dc','Server',['My Discord server','Another server'])}`;
-    if(pick==='text') h=drop('Drop chat files here or <u>choose them</u><div class="note">WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip.</div>');
-    if(pick==='voice') h=drop('Drop a voice recording here or <u>choose it</u><div class="note">It is turned into text on this computer. The sound is not saved.</div>');
-    if(pick==='dl') h=`<ol style="margin:0 0 10px;padding-left:20px"><li>Open Decipher Lab on the Mac that has the chat.</li><li>Pick one chat, check the preview, export JSON.</li><li>Drop the file here.</li></ol>`+drop('Drop the Decipher Lab file here or <u>choose it</u>');
+    if(pick==='api') h=`<div style="margin-bottom:10px">Your app sends each message to this address with a key.</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="so-code">https://radar.example/ingest</span><button class="so-btn sm" id="mk-key">Create key</button><span id="key" class="so-code hide">rk_live_7f3a…c91e</span></div><div class="so-hint" style="margin:6px 2px 0">The key is shown once.</div>`;
+    if(pick==='discord') h=steps(['Add the Vibecheck bot to your Discord server.','Choose the channels it may read.','Messages arrive here as they are written.'])+sel('dc','Server',['My Discord server','Another server']);
+    if(pick==='text') h=drop('Drop chat files here or choose them','WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip');
+    if(pick==='voice') h=drop('Drop a voice recording here or choose it','Turned into text on this computer. The sound is not saved.');
+    if(pick==='dl') h=steps(['Open Decipher Lab on the Mac that has the chat.','Pick one chat, check the preview, export JSON.','Drop the file here.'])+drop('Drop the Decipher Lab file here or choose it');
     if(pick==='yt') h=link('Paste a YouTube video or stream link','Public comments and live chat only.');
     if(pick==='rd') h=link('Paste a Reddit thread link','Public threads only.');
     if(pick==='tw') h=link('Paste a Twitch channel link','Public live chat only. It follows the stream.');
-    h+=`<div style="margin-top:10px"><button class="btn pri" id="nf-go">${rep?'Replace':pick==='api'||pick==='discord'?'Connect':pick==='yt'||pick==='rd'||pick==='tw'?'Start':'Add'}</button> <button class="btn" id="nf-no">Close</button></div>`;
+    const lbl=rep?'Replace':['api','discord'].includes(pick)?'Connect':['yt','rd','tw'].includes(pick)?'Start':'Add';
+    h+=`<div class="so-act"><button class="so-btn pri" id="nf-go">${lbl}</button></div>`;
     $('so-form').innerHTML=h;
     if($('mk-key')) $('mk-key').onclick=()=>{$('key').classList.remove('hide');$('mk-key').classList.add('hide');};
-    $('nf-no').onclick=()=>$('so-new').classList.add('hide');
     $('nf-go').onclick=()=>{
-      const live=GRP(pick)==='Live'||pick==='tw';
-      const t={api:['live',0,'Now','Waiting for first message'],discord:['live',23,'Now','Live'],text:['1,240',9,'2 Oct – 14 Nov','Ready'],voice:['58',3,'15 Nov','Add who spoke'],dl:['860',2,'2 Oct – 14 Nov','Ready'],yt:['640',210,'Stream of 14 Nov','Ready'],rd:['310',48,'Thread of 12 Nov','Ready'],tw:['live',120,'Now','Live']}[pick];
+      const t={api:['Live',0,'Now','Waiting'],discord:['Live',23,'Now','Live'],text:['1,240',9,'2 Oct – 14 Nov','Ready'],voice:['58',3,'15 Nov','Add who spoke'],dl:['860',2,'2 Oct – 14 Nov','Ready'],yt:['640',210,'Stream of 14 Nov','Ready'],rd:['310',48,'Thread of 12 Nov','Ready'],tw:['Live',120,'Now','Live']}[pick];
       if(rep) S=S.filter(x=>x.id!==rep);
       S.push({id:nid++,k:pick,msgs:t[0],ppl:t[1],span:t[2],st:t[3]});
-      $('so-new').classList.add('hide'); list();
+      $('so-new').classList.add('hide'); flt='All'; list();
     };
   }
-  function openNew(k,rep){ pick=k; $('so-new').classList.remove('hide'); kinds(); form(rep); }
+  function openNew(k,rep){ pick=k; tab=GK(k)[0]; $('so-new').classList.remove('hide'); tabs(); kinds(); form(rep); $('so-new').scrollIntoView({block:'nearest',behavior:'smooth'}); }
+  $('nf-no').onclick=()=>$('so-new').classList.add('hide');
   $('so-add').onclick=()=>{ if($('so-new').classList.contains('hide')) openNew('api'); else $('so-new').classList.add('hide'); };
   list();
 })();
