@@ -1378,6 +1378,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
   <button class="nv" data-s="folders"><i class="dot"></i>Folders</button>
   <button class="nv" data-s="policies"><i class="dot"></i>Policies</button>
   <button class="nv" data-s="people"><i class="dot"></i>People</button>
+  <button class="nv" data-s="source"><i class="dot"></i>Source</button>
   <button class="nv" data-s="usage"><i class="dot"></i>Usage</button>
   </div>
   <div class="grp">Analysis</div>
@@ -1488,6 +1489,19 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
   <div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn pri">New folder</button><button class="btn">Move selected to&hellip;</button></div>
   <div class="cards" id="fo-cards" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div>
   <div class="card hide" id="fo-one" style="margin-top:12px"><button class="btn" id="fo-back" style="margin-bottom:8px">&larr; Folders</button><h2 id="fo-t" style="margin:0 0 6px"></h2><table id="fo-tab" style="width:100%;border-collapse:collapse;font-size:13px"></table><div class="note" style="margin-top:8px">Each event keeps the level and policy version it was run with, and its graphs and counts. No content is stored.</div></div>
+</section>
+
+<!-- SOURCE -->
+<section id="source" class="hide">
+  <div class="top"><h1>Source</h1><button class="btn pri sp" id="so-add">+ Add source</button></div>
+  <div class="card hide" id="so-new" style="margin-bottom:12px">
+    <div class="chips" id="so-kinds" style="margin-bottom:10px"></div>
+    <div id="so-form"></div>
+  </div>
+  <div class="card" style="overflow-x:auto"><table id="so-tab" style="min-width:760px"></table></div>
+  <div class="card" style="margin-top:12px"><h2 style="margin:0 0 8px">How a source flows</h2>
+    <div id="so-flow" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px"></div>
+  </div>
 </section>
 
 <!-- USAGE -->
@@ -1636,7 +1650,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 <script>
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 /* navigation */
-const WP=['setup','overview','events','reports','folders','policies','people','usage'];
+const WP=['setup','overview','events','reports','folders','policies','people','source','usage'];
 function wpFold(open){ const b=document.getElementById('wp-fold'); b.setAttribute('aria-expanded',String(open)); document.getElementById('wp-items').classList.toggle('hide',!open); }
 function esFold(open){ ptFold(open); }
 function teFold(open){ const b=document.getElementById('te-fold'); b.setAttribute('aria-expanded',String(open)); document.getElementById('te-items').classList.toggle('hide',!open); }
@@ -2911,6 +2925,63 @@ window.drawOvChart=drawOvChart;
 
 /* first view: the Radar */
 show('radar');
+
+/* ---- Source page ---- */
+(function(){
+  const $=id=>document.getElementById(id);
+  const KINDS=[
+    {k:'file',n:'Upload files',b:'Built'},
+    {k:'voice',n:'Voice recording',b:'Built'},
+    {k:'demo',n:'Demo chat',b:'Built'},
+    {k:'live',n:'Live connection',b:'Planned'}];
+  const LIVE=[['Web chat widget','one script line on the page'],['Game plugin','Unity, Unreal, game server'],['Chat bot','Discord, Slack, Teams, Telegram'],['Ingest API','any app sends messages']];
+  let S=[
+    {id:1,kind:'Demo chat',fmt:'Built-in sample',msgs:412,ppl:6,from:'3 Mar 2026',to:'4 Mar 2026',read:'Today 09:12',st:'Ready',grp:'Whole chat',frame:'All'},
+    {id:2,kind:'Upload',fmt:'WhatsApp export (.txt)',msgs:3860,ppl:14,from:'1 Sep 2026',to:'12 Nov 2026',read:'Yesterday 17:40',st:'Ready',grp:'Group 1 of 2',frame:'Last 90 days'},
+    {id:3,kind:'Voice',fmt:'Voice recording (.m4a)',msgs:96,ppl:4,from:'9 Nov 2026',to:'9 Nov 2026',read:'Today 08:03',st:'Add who spoke',grp:'Whole recording',frame:'All'},
+    {id:4,kind:'Live',fmt:'Game chat bot',msgs:'live',ppl:23,from:'Now',to:'Now',read:'3 s ago',st:'Live',grp:'Channel 2 of 5',frame:'Rolling 24 h'}];
+  let nid=5,pick='file',sel=null;
+  const stc=t=>t==='Live'||t==='Ready'?'':t==='Add who spoke'?'background:var(--ws-b);color:var(--ws-t);border-color:var(--ws-r)':'';
+  function render(){
+    $('so-tab').innerHTML='<tr><th>Source</th><th>Format</th><th>Messages</th><th>People</th><th>Time frame</th><th>Group</th><th>Last read</th><th>Status</th><th></th></tr>'+
+    S.map(r=>`<tr><td><b>${r.kind} ${r.id}</b></td><td>${r.fmt}</td><td>${r.msgs}</td><td>${r.ppl}</td><td>${r.from===r.to?r.from:r.from+' &ndash; '+r.to}<div class="note">${r.frame}</div></td><td>${r.grp}</td><td>${r.read}</td><td><span class="pill" style="${stc(r.st)}">${r.st}</span></td><td style="white-space:nowrap">${r.st==='Add who spoke'?`<button class="btn" data-a="who" data-i="${r.id}">Add speakers</button> `:''}<button class="btn" data-a="scope" data-i="${r.id}">Scope</button> ${r.kind==='Demo chat'?'':`<button class="btn" data-a="rep" data-i="${r.id}">Replace</button> `}<button class="btn" data-a="rm" data-i="${r.id}">Remove</button></td></tr>`).join('')+
+    (sel?`<tr><td colspan="9">${sel}</td></tr>`:'');
+    $('so-tab').querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a,+b.dataset.i));
+  }
+  const opt=(a,v)=>a.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
+  function scopeForm(r){ return `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><label class="k">Group<br><select class="btn" id="sc-g">${opt(['Whole chat','Group 1 of 2','Group 2 of 2'],r.grp)}</select></label><label class="k">Time frame<br><select class="btn" id="sc-f">${opt(['All','Last 7 days','Last 30 days','Last 90 days','Last 180 days','Rolling 24 h','Custom dates'],r.frame)}</select></label><button class="btn pri" id="sc-ok">Apply</button><button class="btn" id="sc-no">Cancel</button></div><div class="note" style="margin-top6px">The groups and dates are found in the source. Only the chosen part is read.</div>`.replace('margin-top6px','margin-top:6px'); }
+  function act(a,i){
+    const r=S.find(x=>x.id===i); sel=null;
+    if(a==='scope'){ sel=scopeForm(r); render(); $('sc-ok').onclick=()=>{r.grp=$('sc-g').value;r.frame=$('sc-f').value;r.read='Just now';sel=null;render();}; $('sc-no').onclick=()=>{sel=null;render();}; return; }
+    if(a==='rm'){ sel=`<b>Remove ${r.kind} ${r.id}?</b> <span class="note">Nothing was stored from it, so only the entry goes. Offence records a person confirmed stay for 180 days.</span> <button class="btn pri" id="rm-ok">Remove</button> <button class="btn" id="rm-no">Keep</button>`; render(); $('rm-ok').onclick=()=>{S=S.filter(x=>x.id!==i);sel=null;render();}; $('rm-no').onclick=()=>{sel=null;render();}; return; }
+    if(a==='rep'){ pick=r.kind==='Voice'?'voice':r.kind==='Live'?'live':'file'; openNew(pick,i); return; }
+    if(a==='who'){ sel=`<b>Add who spoke</b> <span class="note">The voice was turned into text on this computer and the sound is gone. Mark each part as Person A, B, C&hellip;</span><div style="margin-top:6px"><button class="btn pri" id="wh-ok">Mark speakers and finish</button></div>`; render(); $('wh-ok').onclick=()=>{r.st='Ready';sel=null;render();}; }
+  }
+  function kinds(){ $('so-kinds').innerHTML=KINDS.map(k=>`<button class="btn${k.k===pick?' pri':''}" data-k="${k.k}">${k.n} <span class="note" style="color:inherit;opacity:.7">${k.b}</span></button>`).join(''); $('so-kinds').querySelectorAll('button').forEach(b=>b.onclick=()=>{pick=b.dataset.k;form(null);kinds();}); }
+  function form(rep){
+    const rd='<button class="btn pri" id="nf-go">'+(rep?'Replace':'Read it')+'</button> <button class="btn" id="nf-no">Close</button>';
+    let h='';
+    if(pick==='file') h=`<div style="border:1px dashed var(--line2);border-radius:10px;padding:16px;text-align:center">Drop export files here or <u>choose files</u><div class="note">WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip. The kind is found from the content.</div></div>`;
+    if(pick==='voice') h=`<div style="border:1px dashed var(--line2);border-radius:10px;padding:16px;text-align:center">Drop a voice or video file here or <u>choose a file</u><div class="note">It is turned into text on this computer. The sound is not saved. You add who spoke before anything is analysed.</div></div>`;
+    if(pick==='demo') h=`<div>Open the built-in demo chat to try Radar without any real chat.</div>`;
+    if(pick==='live') h=`<div class="note" style="margin-bottom:8px">Planned. A live source sends each message to Radar as it is written. Radar keeps only a short rolling window in memory.</div><div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">${LIVE.map((l,i)=>`<label class="card" style="cursor:pointer"><input type="radio" name="lv" ${i===0?'checked':''}> <b>${l[0]}</b><div class="note">${l[1]}</div></label>`).join('')}</div><div class="note" style="margin-top:8px">A connection key is shown once. Everyone in the chat is told Radar is reading it.</div>`;
+    h+=`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:10px">${pick==='demo'?'':`<label class="k">Group<br><select class="btn"><option>Choose after reading</option><option>Whole chat</option></select></label><label class="k">Time frame<br><select class="btn">${opt(pick==='live'?['Rolling 24 h','Rolling 7 days']:['All','Last 30 days','Last 90 days','Last 180 days'],'')}</select></label>`}${rd}</div>`;
+    h+=`<div class="chips" style="margin-top:10px"><span class="pill">People shown as Person A, B, C</span><span class="pill">No chat text stored</span><span class="pill">Only confirmed offences kept, 180 days</span></div>`;
+    $('so-form').innerHTML=h;
+    $('nf-no').onclick=()=>$('so-new').classList.add('hide');
+    $('nf-go').onclick=()=>{
+      const t={file:['Upload','Telegram export (.json)',1240,9,'2 Oct 2026','14 Nov 2026','Ready'],voice:['Voice','Voice recording (.mp3)',58,3,'15 Nov 2026','15 Nov 2026','Add who spoke'],demo:['Demo chat','Built-in sample',412,6,'3 Mar 2026','4 Mar 2026','Ready'],live:['Live','Web chat widget','live',0,'Now','Now','Waiting for first message']}[pick];
+      if(rep){ S=S.filter(x=>x.id!==rep); }
+      S.push({id:nid++,kind:t[0],fmt:t[1],msgs:t[2],ppl:t[3],from:t[4],to:t[5],read:'Just now',st:t[6],grp:pick==='live'?'Channel 1 of 1':'Whole chat',frame:pick==='live'?'Rolling 24 h':'All'});
+      $('so-new').classList.add('hide'); render();
+    };
+  }
+  function openNew(k,rep){ pick=k; $('so-new').classList.remove('hide'); kinds(); form(rep); }
+  $('so-add').onclick=()=>{ if($('so-new').classList.contains('hide')) openNew('file'); else $('so-new').classList.add('hide'); };
+  const FL=[['Source','Files, voice, demo or a live connection'],['Read','Text read here; voice turned into text here'],['Anonymise','People become Person A, B, C'],['Analyse','FEM, TEM, DEM, High Risk'],['Keep','Nothing, except confirmed offences']];
+  $('so-flow').innerHTML=FL.map((f,i)=>`<div style="border:1px solid var(--line2);border-radius:10px;padding:8px 10px"><div class="k">${i+1}</div><b>${f[0]}</b><div class="note">${f[1]}</div></div>`).join('');
+  render();
+})();
 </script>
 <script type="text/plain" id="bpt-src"><!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Behaviour Patterns</title><style>body{font-family:system-ui;margin:20px}h1{font-size:20px;margin:0 0 6px}p,li{font-size:13px;color:#444;line-height:1.5;max-width:1100px}.r{display:grid;gap:3px;margin-bottom:3px;width:max-content}.gh{font-size:11px;font-weight:600;text-align:center;line-height:1.2}.gh small{display:block;font-weight:400;color:#888}.pl{font-size:13px;font-weight:700;color:#555;display:flex;align-items:center;justify-content:center}.t{border-radius:6px;padding:3px;height:74px;position:relative;text-align:center;overflow:hidden}.t i{position:absolute;left:4px;top:2px;font-size:9px;font-style:normal;opacity:.8}.t u{position:absolute;right:4px;top:1px;font-size:12px;text-decoration:none}.t b{display:block;font-size:18px;letter-spacing:1px;margin-top:11px;line-height:1.1}.t span{display:block;font-size:8.5px;line-height:1.1}.t em{position:absolute;right:4px;bottom:2px;font-size:9px;font-style:normal;font-weight:600}.nil{height:74px}.hrt{margin:14px 0 4px;font-size:12px;font-weight:600;color:#333}.hrg{display:grid;gap:3px;width:max-content}.hrg .t{height:70px}.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;margin:8px 0;color:#333}.t:hover{outline:3px solid #333}.rules{display:grid;grid-template-columns:repeat(3,minmax(0,340px));gap:14px;margin:12px 0}.rules div{border:1px solid #ddd;border-radius:8px;padding:10px;font-size:12px;line-height:1.5}.rules h3{margin:0 0 4px;font-size:13px}.src{font-size:11px;color:#666;max-width:1100px}@page{size:A3 landscape;margin:8mm}
 a.t{display:block;text-decoration:none;cursor:pointer}.cardp{display:none;position:fixed;inset:0;z-index:6}.cardp:target{display:block}.veil{position:absolute;inset:0;background:rgba(0,0,0,.25)}.cardin{position:absolute;top:0;right:0;width:540px;max-width:100%;height:100%;background:#fff;box-shadow:-6px 0 24px rgba(0,0,0,.2);overflow-y:auto;padding:20px 22px;font-size:13px;line-height:1.5;color:#333;box-sizing:border-box}.cardin h2{margin:0;font-size:20px}.cardin h3{margin:16px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#777}.cardin .top{display:flex;gap:14px;align-items:center}.cardin .sub{color:#666;font-size:12px}.cardin .x{position:absolute;right:16px;top:8px;font-size:26px;color:#888;text-decoration:none}.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid #ccc;border-radius:14px;padding:2px 9px;font-size:12px;background:#fafafa;color:#333;text-decoration:none}.chip:hover{background:#eee}.chip.on{background:#333;color:#fff;border-color:#333}.facts{display:grid;grid-template-columns:auto 1fr;gap:2px 12px}.facts b{color:#777;font-weight:500}.map svg{width:100%;height:auto;display:block}.map a{cursor:pointer}.card2{background:#f6f5f1;border-radius:8px;padding:8px 10px}.cardin a{color:#2a5db0}
