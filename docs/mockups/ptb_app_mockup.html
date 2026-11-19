@@ -3158,7 +3158,7 @@ show('radar');
       const r=await fetch('/api/sources/upload',{method:'POST',body:fd}); let j=null; try{ j=await r.json(); }catch(e){}
       if(!r.ok||!j||!j.id){ box.innerHTML='<b style="color:var(--bad)">'+((j&&j.message)||'That did not work. Try another file.')+'</b><div class="so-hint" style="margin:4px 0 0">Choose another file or drop it here.</div>'; return; }
       if(rep&&rep.real){ try{ await fetch('/api/sources/'+rep.real,{method:'DELETE'}); }catch(e){} S=S.filter(x=>x!==rep); }
-      const e=fromServer(j); S.push(e); flt='All'; list(); closeAll(); if(e.st==='Add who spoke') speakers(e);
+      const e=fromServer(j); S.push(e); flt='All'; list(); closeAll(); if(e.st==='Add who spoke') speakers(e); else detail(e.id);
     }catch(e){ box.innerHTML='<b style="color:var(--bad)">Radar could not be reached.</b>'; }
   }
   async function scrapeReal(pick,rep){
@@ -3174,9 +3174,31 @@ show('radar');
     }catch(e){ msg.style.color='var(--bad)'; msg.textContent='Radar could not be reached.'; btn.disabled=false; }
   }
   const fileZone=(t,d,pick,rep)=>`<div class="so-drop" id="fz" tabindex="0" role="button"><b>${t}</b><span>${d||''}</span></div><input type="file" id="fz-in" class="hide" ${pick==='voice'?'accept="audio/*,video/*"':''}>`;
+  /* the mockup has no server: a Decipher Lab export is read here in the browser (count of messages and people only; nothing is sent or kept) */
+  function csvRows(t){ const R=[]; let r=[],c='',q=false; for(let i=0;i<t.length;i++){ const ch=t[i];
+      if(q){ if(ch==='"'){ if(t[i+1]==='"'){c+='"';i++;} else q=false; } else c+=ch; }
+      else if(ch==='"') q=true; else if(ch===','){ r.push(c); c=''; } else if(ch==='\n'||ch==='\r'){ if(ch==='\r'&&t[i+1]==='\n') i++; r.push(c); c=''; R.push(r); r=[]; } else c+=ch; }
+    if(c||r.length){ r.push(c); R.push(r); } return R.filter(x=>x.some(y=>y!=='')); }
+  async function readLocal(file,box){
+    box.innerHTML='<b>Reading the file…</b>';
+    try{
+      const t=await file.text(); let n=0, who=new Set(), inc=0;
+      if(/\.csv$/i.test(file.name)){ const R=csvRows(t), h=R[0]||[], ia=h.indexOf('sender_alias'); if(ia<0||h.indexOf('seconds_since_start')<0) throw 0; R.slice(1).forEach(r=>{ n++; who.add(r[ia]); }); }
+      else { const o=JSON.parse(t); if(!o||o.schema_version!=='felixa.messages.privacy.v1'||!Array.isArray(o.messages)) throw 0; o.messages.forEach(m=>who.add(m.sender_alias)); n=o.messages.length; inc=+o.incomplete_message_count||0; }
+      if(!n) throw 0;
+      const e={id:nid++,k:'dl',msgs:n.toLocaleString('en-US'),ppl:who.size,span:'Relative timing only',st:'Ready',note:inc?inc+' messages incomplete':''};
+      S.push(e); flt='All'; list(); closeAll(); detail(e.id);
+    }catch(err){ box.innerHTML='<b style="color:var(--bad)">That is not a Decipher Lab export.</b><div class="so-hint" style="margin:4px 0 0">Choose the JSON or CSV file that Decipher Lab exported.</div>'; }
+  }
+  function sampleExport(){
+    const w=['can we meet tomorrow','you always do this','no I do not','yes you do','this is pointless','ok whatever','fine, I will come','thank you'];
+    const m=Array.from({length:24},(_,i)=>({sequence:i+1,sender_alias:i%2?'Person-002':'Person-001',text:w[i%w.length],seconds_since_start:i*45,source_status:'decoded'}));
+    return new File([JSON.stringify({schema_version:'felixa.messages.privacy.v1',source:'apple_messages_local',message_count:m.length,incomplete_message_count:0,record_limit_reached:false,messages:m})],'sample-export.json',{type:'application/json'});
+  }
   function bindZone(pick,rep){
     const z=$('fz'), i=$('fz-in'); if(!z) return;
-    const go=f=>{ if(f) uploadFile(f,pick,rep,z); };
+    const go=f=>{ if(!f) return; if(!REAL&&pick==='dl') readLocal(f,z); else uploadFile(f,pick,rep,z); };
+    if($('dl-demo')) $('dl-demo').onclick=()=>go(sampleExport());
     z.onclick=()=>i.click(); z.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); i.click(); } };
     i.onchange=()=>go(i.files[0]);
     z.ondragover=e=>{ e.preventDefault(); z.style.background='#efede6'; }; z.ondragleave=()=>{ z.style.background=''; };
@@ -3205,12 +3227,12 @@ show('radar');
       if(pick==='discord') h=steps(['Add the Vibecheck bot to your Discord server.','Choose the channels it may read.','Messages arrive here.'])+sel('dc','Server',['My Discord server','Another server']);
       if(pick==='text') h=REAL?fileZone('Drop a chat file here or choose it','WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip',pick,rep):drop('Drop chat files here or choose them','WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip');
       if(pick==='voice') h=REAL?fileZone('Drop a voice recording here or choose it','Turned into text on this computer. The sound is not saved.',pick,rep):drop('Drop a voice recording here or choose it','Turned into text on this computer. The sound is not saved.');
-      if(pick==='dl') h=steps(['Open Decipher Lab on the Mac that has the chat.','Pick one chat, check the preview, export JSON.','Drop the file here.'])+(REAL?fileZone('Drop the Decipher Lab file here or choose it','JSON or CSV',pick,rep):drop('Drop the Decipher Lab file here or choose it'));
+      if(pick==='dl') h=steps(['Open Decipher Lab on the Mac that has the chat.','Pick one chat, check the preview, export JSON.','Drop the file here.'])+fileZone('Drop the Decipher Lab file here or choose it','JSON or CSV',pick,rep)+(REAL?'':'<div class="so-hint" style="margin:10px 2px 0">No export at hand? <button class="so-btn sm" id="dl-demo" style="margin-left:6px">Use a sample export</button></div>');
       if(pick==='yt') h=link('Paste a YouTube video link','Public comments only.');
       if(pick==='rd') h=link('Paste a Reddit thread link','Public threads only.');
       if(pick==='tw') h=link('Paste a Twitch video link','Public chat of a past broadcast only.');
       const lbl=rep?'Replace':['api','discord'].includes(pick)?'Connect':['yt','rd','tw'].includes(pick)?'Start':'Add';
-      const fileKind=REAL&&['text','voice','dl'].includes(pick);
+      const fileKind=(REAL&&['text','voice','dl'].includes(pick))||pick==='dl';
       return h+(fileKind?'':`<div class="so-act"><button class="so-btn pri" id="nf-go">${lbl}</button></div>`);
     },bind:()=>{
       if($('mk-key')) $('mk-key').onclick=()=>{$('key').classList.remove('hide');$('mk-key').classList.add('hide');};
