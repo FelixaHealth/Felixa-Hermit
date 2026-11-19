@@ -2930,6 +2930,7 @@ show('radar');
 (function(){
   const $=id=>document.getElementById(id);
   const KINDS=[
+    {k:'dl',n:'From Decipher Lab',b:'Built'},
     {k:'file',n:'Upload files',b:'Built'},
     {k:'voice',n:'Voice recording',b:'Built'},
     {k:'demo',n:'Demo chat',b:'Built'},
@@ -2937,14 +2938,15 @@ show('radar');
   const LIVE=[['Web chat widget','one script line on the page'],['Game plugin','Unity, Unreal, game server'],['Chat bot','Discord, Slack, Teams, Telegram'],['Ingest API','any app sends messages']];
   let S=[
     {id:1,kind:'Demo chat',fmt:'Built-in sample',msgs:412,ppl:6,from:'3 Mar 2026',to:'4 Mar 2026',read:'Today 09:12',st:'Ready',grp:'Whole chat',frame:'All'},
+    {id:5,kind:'Decipher Lab',fmt:'Decipher Lab export (JSON)',msgs:2140,ppl:3,from:'Relative timing only',to:'',read:'Today 07:55',st:'Ready',grp:'One chat',frame:'All',note:'Reviewed, 12 of 2140 messages incomplete'},
     {id:2,kind:'Upload',fmt:'WhatsApp export (.txt)',msgs:3860,ppl:14,from:'1 Sep 2026',to:'12 Nov 2026',read:'Yesterday 17:40',st:'Ready',grp:'Group 1 of 2',frame:'Last 90 days'},
     {id:3,kind:'Voice',fmt:'Voice recording (.m4a)',msgs:96,ppl:4,from:'9 Nov 2026',to:'9 Nov 2026',read:'Today 08:03',st:'Add who spoke',grp:'Whole recording',frame:'All'},
     {id:4,kind:'Live',fmt:'Game chat bot',msgs:'live',ppl:23,from:'Now',to:'Now',read:'3 s ago',st:'Live',grp:'Channel 2 of 5',frame:'Rolling 24 h'}];
-  let nid=5,pick='file',sel=null;
+  let nid=6,pick='file',sel=null;
   const stc=t=>t==='Live'||t==='Ready'?'':t==='Add who spoke'?'background:var(--ws-b);color:var(--ws-t);border-color:var(--ws-r)':'';
   function render(){
     $('so-tab').innerHTML='<tr><th>Source</th><th>Format</th><th>Messages</th><th>People</th><th>Time frame</th><th>Group</th><th>Last read</th><th>Status</th><th></th></tr>'+
-    S.map(r=>`<tr><td><b>${r.kind} ${r.id}</b></td><td>${r.fmt}</td><td>${r.msgs}</td><td>${r.ppl}</td><td>${r.from===r.to?r.from:r.from+' &ndash; '+r.to}<div class="note">${r.frame}</div></td><td>${r.grp}</td><td>${r.read}</td><td><span class="pill" style="${stc(r.st)}">${r.st}</span></td><td style="white-space:nowrap">${r.st==='Add who spoke'?`<button class="btn" data-a="who" data-i="${r.id}">Add speakers</button> `:''}<button class="btn" data-a="scope" data-i="${r.id}">Scope</button> ${r.kind==='Demo chat'?'':`<button class="btn" data-a="rep" data-i="${r.id}">Replace</button> `}<button class="btn" data-a="rm" data-i="${r.id}">Remove</button></td></tr>`).join('')+
+    S.map(r=>`<tr><td><b>${r.kind} ${r.id}</b></td><td>${r.fmt}</td><td>${r.msgs}</td><td>${r.ppl}</td><td>${r.from===r.to||!r.to?r.from:r.from+' &ndash; '+r.to}<div class="note">${r.frame}</div></td><td>${r.grp}</td><td>${r.read}</td><td><span class="pill" style="${stc(r.st)}">${r.st}</span>${r.note?`<div class="note">${r.note}</div>`:''}</td><td style="white-space:nowrap">${r.st==='Add who spoke'?`<button class="btn" data-a="who" data-i="${r.id}">Add speakers</button> `:''}<button class="btn" data-a="scope" data-i="${r.id}">Scope</button> ${r.kind==='Demo chat'?'':`<button class="btn" data-a="rep" data-i="${r.id}">Replace</button> `}<button class="btn" data-a="rm" data-i="${r.id}">Remove</button></td></tr>`).join('')+
     (sel?`<tr><td colspan="9">${sel}</td></tr>`:'');
     $('so-tab').querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a,+b.dataset.i));
   }
@@ -2954,35 +2956,36 @@ show('radar');
     const r=S.find(x=>x.id===i); sel=null;
     if(a==='scope'){ sel=scopeForm(r); render(); $('sc-ok').onclick=()=>{r.grp=$('sc-g').value;r.frame=$('sc-f').value;r.read='Just now';sel=null;render();}; $('sc-no').onclick=()=>{sel=null;render();}; return; }
     if(a==='rm'){ sel=`<b>Remove ${r.kind} ${r.id}?</b> <span class="note">Nothing was stored from it, so only the entry goes. Offence records a person confirmed stay for 180 days.</span> <button class="btn pri" id="rm-ok">Remove</button> <button class="btn" id="rm-no">Keep</button>`; render(); $('rm-ok').onclick=()=>{S=S.filter(x=>x.id!==i);sel=null;render();}; $('rm-no').onclick=()=>{sel=null;render();}; return; }
-    if(a==='rep'){ pick=r.kind==='Voice'?'voice':r.kind==='Live'?'live':'file'; openNew(pick,i); return; }
+    if(a==='rep'){ pick=r.kind==='Voice'?'voice':r.kind==='Live'?'live':r.kind==='Decipher Lab'?'dl':'file'; openNew(pick,i); return; }
     if(a==='who'){ sel=`<b>Add who spoke</b> <span class="note">The voice was turned into text on this computer and the sound is gone. Mark each part as Person A, B, C&hellip;</span><div style="margin-top:6px"><button class="btn pri" id="wh-ok">Mark speakers and finish</button></div>`; render(); $('wh-ok').onclick=()=>{r.st='Ready';sel=null;render();}; }
   }
   function kinds(){ $('so-kinds').innerHTML=KINDS.map(k=>`<button class="btn${k.k===pick?' pri':''}" data-k="${k.k}">${k.n} <span class="note" style="color:inherit;opacity:.7">${k.b}</span></button>`).join(''); $('so-kinds').querySelectorAll('button').forEach(b=>b.onclick=()=>{pick=b.dataset.k;form(null);kinds();}); }
   function form(rep){
     const rd='<button class="btn pri" id="nf-go">'+(rep?'Replace':'Read it')+'</button> <button class="btn" id="nf-no">Close</button>';
     let h='';
+    if(pick==='dl') h=`<div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">${[['1 Open Decipher Lab','On the Mac that holds the chat. It opens Apple Messages read-only. If the Mac asks, allow Full Disk Access.'],['2 Pick one chat and review','People become Person-001, Person-002. Names, phones, mails and links are masked. Add your own terms, then tick that you reviewed it.'],['3 Export JSON','Choose JSON. CSV also works. The file has the messages in order, no real names, no original times.'],['4 Drop the file here','Radar reads it in memory, shows people as Person A, B, C and keeps nothing.']].map(c=>`<div class="card"><b>${c[0]}</b><div class="note" style="margin-top:4px">${c[1]}</div></div>`).join('')}</div><div style="border:1px dashed var(--line2);border-radius:10px;padding:16px;text-align:center;margin-top:10px">Drop the Decipher Lab export here or <u>choose the file</u><div class="note">Radar checks that the file says it was reviewed. Incomplete messages and a 20,000 message limit are shown after reading.</div></div>`;
     if(pick==='file') h=`<div style="border:1px dashed var(--line2);border-radius:10px;padding:16px;text-align:center">Drop export files here or <u>choose files</u><div class="note">WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip. The kind is found from the content.</div></div>`;
     if(pick==='voice') h=`<div style="border:1px dashed var(--line2);border-radius:10px;padding:16px;text-align:center">Drop a voice or video file here or <u>choose a file</u><div class="note">It is turned into text on this computer. The sound is not saved. You add who spoke before anything is analysed.</div></div>`;
     if(pick==='demo') h=`<div>Open the built-in demo chat to try Radar without any real chat.</div>`;
     if(pick==='live') h=`<div class="note" style="margin-bottom:8px">Planned. A live source sends each message to Radar as it is written. Radar keeps only a short rolling window in memory.</div><div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">${LIVE.map((l,i)=>`<label class="card" style="cursor:pointer"><input type="radio" name="lv" ${i===0?'checked':''}> <b>${l[0]}</b><div class="note">${l[1]}</div></label>`).join('')}</div><div class="note" style="margin-top:8px">A connection key is shown once. Everyone in the chat is told Radar is reading it.</div>`;
-    h+=`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:10px">${pick==='demo'?'':`<label class="k">Group<br><select class="btn"><option>Choose after reading</option><option>Whole chat</option></select></label><label class="k">Time frame<br><select class="btn">${opt(pick==='live'?['Rolling 24 h','Rolling 7 days']:['All','Last 30 days','Last 90 days','Last 180 days'],'')}</select></label>`}${rd}</div>`;
+    h+=`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:10px">${pick==='demo'||pick==='dl'?'':`<label class="k">Group<br><select class="btn"><option>Choose after reading</option><option>Whole chat</option></select></label><label class="k">Time frame<br><select class="btn">${opt(pick==='live'?['Rolling 24 h','Rolling 7 days']:['All','Last 30 days','Last 90 days','Last 180 days'],'')}</select></label>`}${rd}</div>`;
     h+=`<div class="chips" style="margin-top:10px"><span class="pill">People shown as Person A, B, C</span><span class="pill">No chat text stored</span><span class="pill">Only confirmed offences kept, 180 days</span></div>`;
     $('so-form').innerHTML=h;
     $('nf-no').onclick=()=>$('so-new').classList.add('hide');
     $('nf-go').onclick=()=>{
-      const t={file:['Upload','Telegram export (.json)',1240,9,'2 Oct 2026','14 Nov 2026','Ready'],voice:['Voice','Voice recording (.mp3)',58,3,'15 Nov 2026','15 Nov 2026','Add who spoke'],demo:['Demo chat','Built-in sample',412,6,'3 Mar 2026','4 Mar 2026','Ready'],live:['Live','Web chat widget','live',0,'Now','Now','Waiting for first message']}[pick];
+      const t={dl:['Decipher Lab','Decipher Lab export (JSON)',860,2,'Relative timing only','','Ready'],file:['Upload','Telegram export (.json)',1240,9,'2 Oct 2026','14 Nov 2026','Ready'],voice:['Voice','Voice recording (.mp3)',58,3,'15 Nov 2026','15 Nov 2026','Add who spoke'],demo:['Demo chat','Built-in sample',412,6,'3 Mar 2026','4 Mar 2026','Ready'],live:['Live','Web chat widget','live',0,'Now','Now','Waiting for first message']}[pick];
       if(rep){ S=S.filter(x=>x.id!==rep); }
-      S.push({id:nid++,kind:t[0],fmt:t[1],msgs:t[2],ppl:t[3],from:t[4],to:t[5],read:'Just now',st:t[6],grp:pick==='live'?'Channel 1 of 1':'Whole chat',frame:pick==='live'?'Rolling 24 h':'All'});
+      S.push({id:nid++,kind:t[0],fmt:t[1],msgs:t[2],ppl:t[3],from:t[4],to:t[5],read:'Just now',st:t[6],grp:pick==='live'?'Channel 1 of 1':pick==='dl'?'One chat':'Whole chat',note:pick==='dl'?'Reviewed, 0 messages incomplete':'',frame:pick==='live'?'Rolling 24 h':'All'});
       $('so-new').classList.add('hide'); render();
     };
   }
   function openNew(k,rep){ pick=k; $('so-new').classList.remove('hide'); kinds(); form(rep); }
-  $('so-add').onclick=()=>{ if($('so-new').classList.contains('hide')) openNew('file'); else $('so-new').classList.add('hide'); };
+  $('so-add').onclick=()=>{ if($('so-new').classList.contains('hide')) openNew('dl'); else $('so-new').classList.add('hide'); };
   const B=(t)=>`<span class="pill" style="font-size:11px;${t==='Built'?'':'background:var(--ws-b);color:var(--ws-t);border-color:var(--ws-r)'}">${t}</span>`;
   const ARCH=[
-    ['1 Sources',[['Files: text, mail, PDF, Word, picture (OCR)','Built'],['Voice and video, turned into text here','Built'],['Demo chats','Built'],['Existing Discord bot (Vibecheck)','To check'],['Web chat widget, game plugin, other bots','Planned'],['Ingest API: any app sends messages','Planned']]],
-    ['2 Intake',[['Upload reader: finds the format from the content','Built'],['Transcribe on this computer, sound not saved','Built'],['Live intake: connection key, one message at a time','Planned'],['Everything becomes: person, text, time','Built']]],
-    ['3 Protect',[['People become Person A, B, C at the edge','Built'],['Live window: last messages in memory only','Planned'],['Notice to everyone in a live chat','Planned']]],
+    ['1 Sources',[['Felixa Decipher Lab: Apple Messages on this Mac, one chat, reviewed','Built'],['Files: text, mail, PDF, Word, picture (OCR)','Built'],['Voice and video, turned into text here','Built'],['Demo chats','Built'],['Existing Discord bot (Vibecheck)','To check'],['Web chat widget, game plugin, other bots','Planned'],['Ingest API: any app sends messages','Planned']]],
+    ['2 Intake',[['Reads the Decipher Lab export (JSON or CSV): aliases, order, no times','To adjust'],['Upload reader: finds the format from the content','Built'],['Transcribe on this computer, sound not saved','Built'],['Live intake: connection key, one message at a time','Planned'],['Everything becomes: person, text, time','Built']]],
+    ['3 Protect',[['Decipher Lab already masks names and replaces people with Person-001; Radar re-labels them Person A, B, C','Built'],['People become Person A, B, C at the edge','Built'],['Live window: last messages in memory only','Planned'],['Notice to everyone in a live chat','Planned']]],
     ['4 Analyse',[['Escalation (FEM) and traction','Built'],['Toxic wording (TEM) and High Risk','Built'],['De-escalation (DEM)','Planned'],['Re-run every few messages for live','Planned']]],
     ['5 Show and keep',[['Radar, reports and charts, no chat text','Built'],['High Risk alert to an admin','Built'],['Offence record only after a person confirms, 180 days','Built'],['Nothing else is stored','Built']]]];
   $('so-flow').innerHTML=ARCH.map(c=>`<div style="border:1px solid var(--line2);border-radius:10px;padding:10px 12px"><b>${c[0]}</b>`+c[1].map(r=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-top:8px;font-size:13px"><span>${r[0]}</span>${B(r[1])}</div>`).join('')+'</div>').join('');
