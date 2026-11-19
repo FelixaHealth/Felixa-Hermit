@@ -1453,6 +1453,19 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 #source .so-fix{margin:12px 2px 0;font-size:13px;color:var(--ink2)}
 #source .so-fix summary{cursor:pointer;font-weight:550;color:var(--ink)}
 #source .so-fix ol{margin:8px 0 0;padding-left:20px;line-height:1.7}
+#source .wz-dots{display:flex;gap:6px;margin:0 0 14px}
+#source .wz-dots i{width:34px;height:6px;border-radius:99px;background:var(--line2)}
+#source .wz-dots i.on{background:var(--ink)}#source .wz-dots i.done{background:var(--good)}
+#source .wz-h{font-size:13px;color:var(--ink2)}
+#source .wz-t{font-size:26px;font-weight:650;letter-spacing:-.02em;margin:2px 0 16px}
+#source .wz-p{font-size:16px;line-height:1.5;margin:12px 0}
+#source .wz-p.dim{font-size:14px;color:var(--ink2)}
+#source .wz-row{display:flex;align-items:center;gap:12px;font-size:20px}
+#source .wz-key{display:inline-grid;place-items:center;min-width:56px;height:56px;padding:0 14px;border:1px solid var(--line2);border-bottom-width:4px;border-radius:14px;background:var(--card);font-weight:650;font-size:20px}
+#source .wz-code{display:block;font-size:15px;padding:14px 16px;word-break:break-all}
+#source .wz-go{font-size:17px;padding:14px 22px;border-radius:14px}
+#source .wz-link{margin-top:14px;font-size:13px}#source .wz-link a{color:var(--ink2)}
+#source .wz-fix{margin:0;padding-left:22px;font-size:16px;line-height:1.9}
 @media(max-width:700px){#source .so-stats{gap:8px}#source .so-stat{padding:10px 12px}#source .so-stat b{font-size:20px}#source .so-tab{padding:8px 11px}#source .so-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#source *{transition:none!important;animation:none!important}}
 
@@ -3324,7 +3337,31 @@ show('radar');
       if(!stack.length) list(); }catch(e){}
   }
   setInterval(()=>{ if(!$('source').classList.contains('hide')) sync(); },4000);
+  /* Decipher Lab as a guided wizard: one thing on each screen, one big button */
+  function dlWizard(rep){
+    let step=1;
+    const CMD='cp ~/Library/Messages/chat.db ~/Desktop/';
+    const dots=n=>`<div class="wz-dots" aria-label="Step ${n} of 3">${[1,2,3].map(i=>`<i class="${i<n?'done':i===n?'on':''}"></i>`).join('')}</div>`;
+    const big=(n,t,b)=>`${dots(n)}<div class="wz-h">Step ${n} of 3</div><div class="wz-t">${t}</div>${b}`;
+    const key=k=>`<span class="wz-key">${k}</span>`;
+    const screens={
+      1:()=>big(1,'Open Terminal',`<div class="wz-row">${key('&#8984;')}<b>+</b>${key('Space')}</div><div class="wz-p">Press both keys. Type <b>Terminal</b>. Press <b>Return</b>.</div><div class="wz-p dim">A white or black box with text opens. That is Terminal.</div><div class="so-act"><button class="so-btn pri wz-go" id="wz-next">I opened Terminal &rarr;</button></div>`),
+      2:()=>big(2,'Copy the magic line',`<div class="so-code wz-code" id="dl-cmd">${CMD}</div><div class="so-act" style="justify-content:flex-start"><button class="so-btn pri wz-go" id="wz-copy">Copy it</button></div><div class="wz-p" id="wz-after" style="display:none">Now click inside Terminal. Press ${key('&#8984;')} <b>+</b> ${key('V')}. Then press <b>Return</b>.</div><div class="so-act" id="wz-nx" style="display:none"><button class="so-btn pri wz-go" id="wz-next">I pressed Return &rarr;</button></div><div class="wz-link"><a href="#" id="wz-fix">Terminal says &ldquo;Operation not permitted&rdquo;</a></div>`),
+      3:()=>big(3,'Drag the file in',`<div class="wz-p">Find <b>chat.db</b> on your Desktop. Drag it into the box.</div>`+fileZone('Drop chat.db here','Or a Decipher Lab export (JSON or CSV)','dl',rep)+`<div class="wz-link"><a href="#" id="wz-fix">Nothing on my Desktop?</a>${REAL?'':' &middot; <a href="#" id="dl-demo">Try a sample</a>'}</div>`),
+      F:()=>`<div class="wz-h">Quick fix, 4 taps</div><div class="wz-t">Let Terminal in</div><ol class="wz-fix"><li>Open <b>System Settings</b>, then <b>Privacy &amp; Security</b>, then <b>Full Disk Access</b>.</li><li>Turn on <b>Terminal</b>.</li><li>Quit Terminal: ${key('&#8984;')} <b>+</b> ${key('Q')}. Open it again.</li><li>Go back, copy the line, paste it again.</li></ol><div class="so-act"><button class="so-btn pri wz-go" id="wz-back">I did it, go back &rarr;</button></div>`
+    };
+    const paint=()=>{ $('so-mb').innerHTML=screens[step](); bind(); };
+    const bind=()=>{
+      if($('wz-next')) $('wz-next').onclick=()=>{ step=step+1; paint(); };
+      if($('wz-back')) $('wz-back').onclick=()=>{ step=2; paint(); };
+      if($('wz-fix')) $('wz-fix').onclick=e=>{ e.preventDefault(); step='F'; paint(); };
+      if($('wz-copy')) $('wz-copy').onclick=async()=>{ const b=$('wz-copy'); try{ await navigator.clipboard.writeText(CMD); b.textContent='Copied ✓'; }catch(e){ b.textContent='Select the line and copy it'; } $('wz-after').style.display='block'; $('wz-nx').style.display='flex'; };
+      if(step===3){ bindZone('dl',S.find(x=>x.id===rep)); const d=$('dl-demo'); if(d) d.onclick=e=>{ e.preventDefault(); const f=sampleExport(); readLocal(f,$('fz')); }; }
+    };
+    push({title:`<span class="so-ic sc">${IC.dl}</span>Decipher Lab`,html:()=>screens[1](),bind});
+  }
   function form(pick,rep){
+    if(pick==='dl') return dlWizard(rep);
     const g=GK(pick), t=G.flatMap(x=>x[3]).find(i=>i[0]===pick);
     push({title:`<span class="so-ic ${g[0]}">${IC[pick]}</span>${rep?'Replace ':''}${t[1]}`,html:()=>{
       let h='';
