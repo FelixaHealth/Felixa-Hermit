@@ -31,7 +31,7 @@ ol.steps{padding-left:22px}ol.steps li{margin:3px 0}
 <h1>De-escalation Model (DEM) Manual</h1>
 <span class="badge">Made-up exchanges</span><span class="badge">People shown as Person A, B, C</span><span class="badge">Messages are described, people appear as letters</span><span class="badge">DEM is at design stage</span><span class="badge">Every threshold is a first guess</span>
 
-<div class="toc"><a href="#what">1. What DEM does</a><br><a href="#reads">2. What DEM reads</a><br><a href="#ladder">3. The ladder of calming behaviours</a><br><a href="#repair">4. The repair test</a><br><a href="#levels">5. Levels D0 to D4</a><br><a href="#speed">6. Speed, depth and hold</a><br><a href="#beside">7. DEM beside FEM, TEM and High Risk</a><br><a href="#marks">8. DEM marks</a><br><a href="#ideas">9. Where the ideas come from</a><br><a href="#tests">10. How DEM is tested</a><br><a href="#questions">11. Questions for the owner</a></div>
+<div class="toc"><a href="#what">1. What DEM does</a><br><a href="#reads">2. What DEM reads</a><br><a href="#ladder">3. The ladder of calming behaviours</a><br><a href="#repair">4. The repair test</a><br><a href="#levels">5. Levels D0 to D4</a><br><a href="#speed">6. Speed, depth and hold</a><br><a href="#beside">7. DEM beside FEM, TEM and High Risk</a><br><a href="#marks">8. DEM marks</a><br><a href="#ideas">9. Where the ideas come from</a><br><a href="#tests">10. How DEM is tested</a><br><a href="#questions">11. Decisions</a></div>
 
 <h2 id="what">1. What DEM does</h2>
 <p>DEM (De-escalation Model) is the third reader beside FEM and TEM. It finds where a chat calms down and describes the fall: which behaviour lowered the stage, whether the other side accepted it, how fast and how far the stage fell, and whether the calm held.</p>
@@ -42,7 +42,7 @@ ol.steps{padding-left:22px}ol.steps li{margin:3px 0}
 <tr><td><b>Reads</b></td><td>FEM and TEM stage lines, the Empathy row, the repair sign, who answered whom, message times when present</td></tr>
 <tr><td><b>Draws</b></td><td>rungs 1 to 5, accepted, rejected, waiting, fall, relapse, R resolved</td></tr>
 <tr><td><b>Output (planned)</b></td><td>its own key, <code>R.dem</code>, read-only, behind a switch like <code>TEM_ON</code></td></tr>
-<tr><td><b>Words</b></td><td>version 1 reuses FEM's repair sign and the Empathy row; two small word rules (listening, influence) arrive after the owner approves the list</td></tr>
+<tr><td><b>Words</b></td><td>version 1 reuses FEM's repair sign and the Empathy row; held word rules for listening, influence, apology and owning it follow after the first test run, and the owner approves each list</td></tr>
 </table>
 
 <h2 id="reads">2. What DEM reads</h2>
@@ -69,7 +69,7 @@ ol.steps{padding-left:22px}ol.steps li{margin:3px 0}
 <tr><td>5</td><td>Behaviour change</td><td>the other side stops, agrees or does the thing</td><td>FEM stop-request handling and agreement words</td></tr>
 </table>
 <p><b>Third person.</b> A writer from outside the conflict who calms it counts for empathy, a question or humour. The next two messages from either side show whether it landed.</p>
-<div class="box warn"><b>Watch-outs.</b> Silence from the person who was pushed belongs to the quiet track. "Calm down" said at someone reads as a dismissal. Warning or shaming replies can raise the stage. An apology followed by the same harm reads as a relapse. Rung 4 before rungs 1 to 3 is reported as "solution before listening", a pattern in the order of messages.</div>
+<div class="box warn"><b>Watch-outs.</b> Silence from the person who was pushed belongs to the quiet track. "Calm down" said at someone reads as a dismissal. Warning or shaming replies can raise the stage. An apology followed by the same harm reads as a relapse. Rung 4 before rungs 1 to 3 stays an internal note, "solution before listening", until tests confirm the pattern; the mockup draws it as a flag.</div>
 
 <h2 id="repair">4. The repair test</h2>
 <p>Every message at rung 2, 3 or 4 aimed at a person is judged by the reply of that person (Gottman's repair attempt):</p>
@@ -88,9 +88,10 @@ ol.steps{padding-left:22px}ol.steps li{margin:3px 0}
 <tr><td>D0</td><td>Quiet</td><td>the chat stays at S1 or below, or calming behaviour is still to come</td></tr>
 <tr><td>D1</td><td>Attempt</td><td>a calming behaviour is present; the other side has yet to accept it and the stage has yet to fall</td></tr>
 <tr><td>D2</td><td>Easing</td><td>an accepted repair, and the stage fell one step</td></tr>
-<tr><td>D3</td><td>Calmed</td><td>the stage fell two steps or more, or to S0 or S1, and held</td></tr>
-<tr><td>D4</td><td>Resolved</td><td>D3, and the other side changed what it does or agreed (mark R)</td></tr>
+<tr><td>D3</td><td>Calmed</td><td>the stage fell two steps or more, or to S0 or S1, and held for 10 messages; a third person's calming plus 10 quiet messages reaches D3</td></tr>
+<tr><td>D4</td><td>Resolved</td><td>D3, and the person who was hurt accepted or agreed (mark R)</td></tr>
 </table>
+<p><b>Chats that end at a peak.</b> The end note "ended, still high" appears, so a chat that stops at a high stage always reads as still high.</p>
 <div class="fig"><div id="f1"></div><p class="cap">Figure 1. Level D2. A repair at message 7 is accepted and the stage falls to S3 at message 8. A second repair at message 9 is rejected and the stage rises again (relapse). A third person calms at message 11 and the stage falls; the dashed arrow at message 12 marks a fall by FEM's cool-down alone.</p></div>
 <div class="fig"><div id="f2"></div><p class="cap">Figure 2. Level D4. Listening at message 5, an accepted repair at 6, an accepted next step at 8 and agreement at 9 bring the stage from S3 to S0. R at message 10 marks the resolved exchange once the calm held for the next 10 messages of the chat.</p></div>
 <div class="fig"><div id="f3"></div><p class="cap">Figure 3. Level D1. A next step proposed at message 5 comes before any listening, so the flag appears. The reply at message 6 rejects it and the stage rises. From message 7 the other side stays silent, shown as open rings, and the chat ends at S3 as an attempt.</p></div>
@@ -132,34 +133,36 @@ ol.steps{padding-left:22px}ol.steps li{margin:3px 0}
 
 <h2 id="tests">10. How DEM is tested</h2>
 <ol class="steps">
-<li>About 40 short made-up exchanges: calmed and held, calmed then relapsed, repair rejected, sarcastic apology, third-person calm, silence, solution before listening. The expected D level, rungs and accepted or rejected answers are written first.</li>
+<li>First, before any code, about 40 short made-up exchanges: calmed and held, calmed then relapsed, repair rejected, sarcastic apology, third-person calm, silence, solution before listening. The expected D level, rungs and accepted or rejected answers are written first.</li>
 <li>Conversations Gone Awry: do rungs 2 and 3 appear before a calmer stretch more often than in conversations that went on to attack? The result reads as an association.</li>
 <li>CrowdCounter and CONAN replies: the third-person cues (empathy, questions) fire; warning and shaming cues stay outside.</li>
 <li>Identical-output check: with DEM on, every FEM and TEM output matches the run with DEM off.</li>
 </ol>
 <p>Numbers from these tests describe behaviour on small sets. Accuracy figures follow real testing.</p>
 
-<h2 id="questions">11. Questions for the owner</h2>
-<ol class="steps">
-<li>Does DEM describe the fall (D0 to D4) and leave the stage lines to FEM and TEM?</li>
-<li>Is R the same as D4, so DEM explains R?</li>
-<li>Must the hurt person accept before "resolved", or does a third person's calming plus 10 quiet messages suffice?</li>
-<li>Is the green down arrow (fall mark) wanted?</li>
-<li>Are 3 messages for the answer and 10 for the hold good starting numbers?</li>
-<li>Does DEM leave High Risk as it is, with "last held at n"?</li>
-<li>How should a chat that ends at a peak be shown: "ended, still high" or a blank?</li>
-<li>Which behaviour names stay, change or join the ladder? Is a third person's calming a behaviour of the message only?</li>
-<li>May DEM add held word rules for apology, owning it, stepping back and plans, or does version 1 reuse FEM's repair sign and the Empathy row?</li>
-<li>Does DEM build first in the repo, or does the mockup tab come first?</li>
-<li>Does the five-rung ladder serve as the behaviour list?</li>
-<li>Is "accepted by the person it was aimed at, within 3 messages" the right repair test?</li>
-<li>Should "solution before listening" appear to users, or stay internal until tested?</li>
-<li>Warning and shaming replies count as raising the stage. Agreed?</li>
-<li>Does the 40-exchange made-up set come first, with expected answers for the owner to review?</li>
-<li>Do the disagreement arrows stay on FEM, or does DEM draw their calm form?</li>
-<li>Does the cool-down rule (the stage drops after a repair and 3 calm messages) stay in FEM, or does DEM take it over?</li>
-<li>Should a Traction (DEM) tab count calming starts and resolved exchanges across the whole chat?</li>
-</ol>
+<h2 id="questions">11. Decisions</h2>
+<p>These decisions of 2026-11-19 adopt the recommended answers to the owner questions. The owner can change any of them.</p>
+<table>
+<tr><th>#</th><th>Question</th><th>Decision</th></tr>
+<tr><td>1</td><td>Fall or stage line?</td><td>DEM describes the fall (D0 to D4); FEM and TEM keep their stage lines</td></tr>
+<tr><td>2</td><td>R and D4</td><td>R is the mark for level D4, and DEM explains it</td></tr>
+<tr><td>3</td><td>Who accepts?</td><td>D4 needs the hurt person to accept or agree; a third person's calming plus 10 quiet messages reaches D3</td></tr>
+<tr><td>4</td><td>Fall mark</td><td>the green down arrow stays</td></tr>
+<tr><td>5</td><td>Window numbers</td><td>3 messages for the answer, 10 for the hold, as starting values</td></tr>
+<tr><td>6</td><td>High Risk</td><td>DEM leaves HR as it is and shows "last held at n"</td></tr>
+<tr><td>7</td><td>Chat that ends at a peak</td><td>the end note "ended, still high"</td></tr>
+<tr><td>8</td><td>Behaviour names</td><td>the five rungs and their names stay; a third person's calming belongs to the message</td></tr>
+<tr><td>9</td><td>Word rules</td><td>version 1 reuses FEM's repair sign and the Empathy row; held word rules follow after the first test run, each list approved by the owner</td></tr>
+<tr><td>10</td><td>Build order</td><td>the repo first, the mockup tab after</td></tr>
+<tr><td>11</td><td>Behaviour list</td><td>the five-rung ladder</td></tr>
+<tr><td>12</td><td>Repair test</td><td>accepted by the person it was aimed at within 3 messages, as the starting test</td></tr>
+<tr><td>13</td><td>"Solution before listening"</td><td>internal until tested</td></tr>
+<tr><td>14</td><td>Warning and shaming replies</td><td>they count as raising the stage</td></tr>
+<tr><td>15</td><td>Test set</td><td>the 40 made-up exchanges come first, with expected answers for the owner to review</td></tr>
+<tr><td>16</td><td>Disagreement arrows</td><td>they stay on FEM; DEM reads a calm disagreement as a calm behaviour</td></tr>
+<tr><td>17</td><td>Cool-down rule</td><td>it stays in FEM; DEM marks a fall by cool-down alone with the dashed arrow</td></tr>
+<tr><td>18</td><td>Traction (DEM)</td><td>a later tab that counts calming starts and resolved exchanges across the whole chat</td></tr>
+</table>
 
 <script>
 /* ---------- glyphs ---------- */
@@ -232,7 +235,8 @@ document.getElementById('t-marks').innerHTML=tbl([
  row(small(G.fall),'Fall','the stage went down after an accepted behaviour','green shading between the two points'),
  row(small(G.hfall),'Fall by cool-down only','FEM\'s cool-down lowered the stage on its own','dashed outline'),
  row(small(G.rel),'Relapse','the stage rose again within 10 messages of a fall','D4 waits until the stage holds'),
- row(small(G.flag),'Solution before listening','rung 4 appears before rungs 1 to 3','reported as a pattern in message order, a description of messages'),
+ row(small(G.flag),'Solution before listening','rung 4 appears before rungs 1 to 3','internal until tested; the mockup draws it as a flag'),
+ row('<span style="font-size:12px;color:#5f5e5a">note</span>','End note "ended, still high"','the chat stopped at a high stage','written at the last message, so a stop reads as still high'),
  row(small(chip('R')),'R Resolved (level D4)','calmed, accepted and held','green; drawn once the other side accepted or agreed and the stage held')]);
 
 </script>

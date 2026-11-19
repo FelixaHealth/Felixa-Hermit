@@ -1,4 +1,6 @@
-# DEM: De-escalation Model (design note, draft 0.3, 2026-11-18)
+# DEM: De-escalation Model (design note, draft 0.4, 2026-11-19)
+
+**Draft 0.4 adopts the recommended answers to every owner question (section 13). Where section 13 differs from earlier sections, section 13 wins.**
 
 **Owner decision (2026-11-18): the marks of calming behaviour belong to DEM: G (calming), the empathy triangle and R (resolved). FEM, TEM and HR hold marks of harmful behaviour only (T I E B, Q, disagreement arrows, toxic triangles, HR). Section 12 lists what changes. Where section 12 differs from sections 6 and 11, section 12 wins.**
 
@@ -213,4 +215,31 @@ New open questions:
 16. Do the disagreement arrows stay on FEM, or does DEM draw the calm form of them?
 17. FEM's stage still drops one step after a repair and 3 calm messages (`COOL_DOWN` in `felixa_fem/loud.py`). The repair mark (G) now belongs to DEM. Does the cool-down rule stay in FEM, or does DEM take it over?
 18. Traction (FEM) loses its G and R counts ("calming started at", "resolved at"). A Traction (DEM) is the place for them: build it?
+
+## 13. Draft 0.4: decisions (2026-11-19, recommended answers adopted; the owner can change any)
+
+| # | Question | Decision |
+|---|---|---|
+| 1 | Fall or stage line | DEM describes the fall (D0 to D4); FEM and TEM keep their stage lines |
+| 2 | R and D4 | R is the mark for level D4; DEM explains it |
+| 3 | Who accepts | D4 needs the hurt person to accept or agree. A third person's calming plus 10 quiet messages reaches D3 |
+| 4 | Fall mark | the green down arrow stays |
+| 5 | Window numbers | answer within 3 messages, hold 10 messages, as starting values |
+| 6 | High Risk | DEM leaves HR as it is and shows "last held at n" |
+| 7 | Chat ends at a peak | the end note "ended, still high" |
+| 8 | Behaviour names | the five rungs and names stay; a third person's calming belongs to the message |
+| 9 | Word rules | version 1 reuses FEM's repair sign and the Empathy row; held word rules for listening, influence, apology and owning it follow after the first test run, each list approved by the owner |
+| 10 | Build order | the repo first, the mockup tab after |
+| 11 | Behaviour list | the five-rung ladder |
+| 12 | Repair test | accepted by the person it was aimed at within 3 messages, as the starting test |
+| 13 | "Solution before listening" | internal until tested |
+| 14 | Warning and shaming replies | they count as raising the stage |
+| 15 | Test set | the 40 made-up exchanges come first, expected answers written and reviewed by the owner before any code |
+| 16 | Disagreement arrows | stay on FEM; DEM reads a calm disagreement as a calm behaviour |
+| 17 | Cool-down rule | stays in FEM; DEM marks a fall by cool-down alone with the dashed arrow |
+| 18 | Traction (DEM) | a later tab that counts calming starts and resolved exchanges across the whole chat |
+
+Changed rules: D3 can follow a third person's calming plus 10 quiet messages; D4 needs the hurt person's acceptance. A chat that ends at a high stage carries the end note "ended, still high".
+
+Next step (decision 10 and 15): write the 40 made-up exchanges with expected D levels, rungs and accepted or rejected answers, for the owner to review; then build `felixa_fem/dem.py` behind a `DEM_ON` switch.
 
