@@ -1521,6 +1521,9 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 #resbox .pr-cur{stroke:var(--ink,#1a1a17);stroke-width:1;stroke-dasharray:3 3;opacity:.55}
 #resbox .pr-next{fill:#f1efe8}#resbox .pr-fr{stroke:var(--ink,#1a1a17);stroke-width:5;stroke-linecap:round;opacity:.3}
 #resbox .pr-dot{fill:var(--ink,#1a1a17);stroke:var(--surface,#fff);stroke-width:2}
+#resbox .ov-leg{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:6px 12px;background:var(--surface,#fff)}
+#resbox .ov-leg summary{cursor:pointer;font-size:13px;font-weight:600;padding:2px 0}
+#resbox .ov-leg[open] summary{margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -3057,7 +3060,7 @@ renderPred();
 let OVA=1, OVB=TOTAL; const OVMIN=12;
 function renderOv(){
  const host=document.getElementById('ov-chart-body'), main=host.querySelector('#ovmain'), m=temModel(); const A=OVA,B=OVB,N=B-A+1;
- const W=1000,H=432,L=56,R=988,top=112,U=54,base=top+4*U, bw=(R-L)/N, xm=n=>L+(n-A+.5)*bw, ym=v=>base-v*U, qy=base+56, bandH=qy+24-6;
+ const W=1000,H=404,L=56,R=988,top=112,U=54,base=top+4*U, bw=(R-L)/N, xm=n=>L+(n-A+.5)*bw, ym=v=>base-v*U, qy=base+44, bandH=qy+16-6;
  let o=`<defs><clipPath id="ovclip"><rect x="${L}" y="0" width="${R-L}" height="${H}"/></clipPath></defs>`, g='';
  SPEC.forEach((x,i)=>{ const x0=L+(x.start-A)*bw, w=12*bw; g+=`<g class="ovband" data-ex="${i}" style="cursor:pointer"><rect x="${x0}" y="6" width="${w}" height="${bandH}" rx="4" fill="currentColor" fill-opacity="${i%2?.04:.09}"><title>${patName(i)}, messages ${x.start} to ${x.start+11}. Open in the Stage chart (FEM)</title></rect>${patBadge(i,x0+w/2,28,{scale:.85})}</g>`; });
  for(let v=0;v<=4;v++){ g+=`<line x1="${L}" x2="${R}" y1="${ym(v)}" y2="${ym(v)}" stroke="currentColor" stroke-opacity="${v?'.25':'.5'}" ${v?'stroke-dasharray="5 5"':''} pointer-events="none"/>`; o+=`<text x="10" y="${ym(v)+5}" font-size="14" style="fill:var(--ink)">S${v}</text>`; }
@@ -3068,14 +3071,14 @@ function renderOv(){
  const mk=(ex,j,tem,svg,cx,cy,sc)=>`<g class="ovm" data-ex="${ex}" data-n="${j}" data-tem="${tem?1:0}" style="cursor:pointer" transform="translate(${cx} ${cy}) scale(${sc})">${svg}</g>`;
  const placed=[], hit=r=>placed.some(p=>r.x<p.x+p.w+3&&r.x+r.w+3>p.x&&r.y<p.y+p.h+3&&r.y+r.h+3>p.y);
  const put=(cx,cy0,w,h,dir)=>{ let cy=cy0; for(let l=0;l<14;l++){ cy=cy0+dir*l*(h+4); const r={x:cx-w/2,y:cy-h/2,w,h}; if(!hit(r)){ placed.push(r); return cy; } } placed.push({x:cx-w/2,y:cy-h/2,w,h}); return cy; };
- SPEC.forEach((x,i)=>{ if(x.quiet){ const q=x.quiet; placed.push({x:xm(x.start+q.q-1)-11,y:qy-26-9,w:22,h:18}); placed.push({x:xm(x.start)-6,y:qy-9,w:12*bw+12,h:18}); }
+ SPEC.forEach((x,i)=>{ if(x.quiet){ const q=x.quiet; placed.push({x:xm(x.start+q.q-1)-8,y:qy-17-7,w:16,h:14}); placed.push({x:xm(x.start)-6,y:qy-6,w:12*bw+12,h:12}); }
   x.marks.filter(m=>DEMON||!DEMK.has(m[0])).forEach(([k,j])=>{ const stg=x.pts[j-1], cx=xm(x.start+j-1), dm=DEMK.has(k), cy=put(cx,ym(stg)-24,k==='HR'?32:22,18,-1); g+=mk(i,j,false,dm?`<g opacity=".4">${markSvg(k,0,0,false,stg,MK[k][3]+' (DEM)')}</g>`:markSvg(k,0,0,false,k==='HR'?9:stg,MK[k][3]),cx,cy,.6); });
   m.items.filter(t=>t.ex===i&&t.raw<5).forEach(t=>{ const stg=x.pts[t.n-1], cx=xm(t.g), cy=put(cx,ym(stg)+26,24,20,1); g+=mk(i,t.n,true,toxSvg(0,0,stg,t.low,t.low?'Toxic match, lowered one stage at Normal (kept with its note)':'Toxic: a message with a toxic match'),cx,cy,.6); });
   if(DEMON) x.emp.forEach(j=>{ const stg=x.pts[j-1], cx=xm(x.start+j-1), cy=put(cx,ym(stg)+26,24,20,1); g+=mk(i,j,false,`<g opacity=".4">${empSvg(0,0,stg)}</g>`,cx,cy,.6); });
   x.dis.forEach(j=>{ const stg=x.pts[j-1], cx=xm(x.start+j-1), cy=put(cx,ym(stg)+26,20,17,1); g+=mk(i,j,false,disSvg(0,0,stg),cx,cy,.66); });
-  if(x.quiet){ const q=x.quiet; g+=`<line x1="${xm(x.start)}" x2="${xm(x.start+11)}" y1="${qy}" y2="${qy}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="5 4" pointer-events="none"/>`;
-   for(let j=1;j<=12;j++){ const n=x.start+j-1, r1=N<=40?4:2.6, r2=N<=40?7:4.2; if(j<=q.answered) g+=`<circle cx="${xm(n)}" cy="${qy}" r="${r1}" style="fill:var(--ink3)" pointer-events="none"/>`; else if(q.none.includes(j)) g+=`<circle cx="${xm(n)}" cy="${qy}" r="${r2}" style="fill:var(--card)" stroke="currentColor" stroke-opacity=".6" stroke-width="1.5" pointer-events="none"><title>Message ${n}: not answered</title></circle>`; }
-   g+=mk(i,q.q,false,markSvg('Q',0,0,false,9),xm(x.start+q.q-1),qy-26,.6); o+=`<text x="10" y="${qy+4}" font-size="12" style="fill:var(--ink)">Quiet track</text>`; } });
+  if(x.quiet){ const q=x.quiet; g+=`<line x1="${xm(x.start)}" x2="${xm(x.start+11)}" y1="${qy}" y2="${qy}" stroke="#a9c4e4" stroke-width="1.5" pointer-events="none"/>`;
+   for(let j=1;j<=12;j++){ const n=x.start+j-1, r1=N<=40?2.8:1.8, r2=N<=40?4.4:2.8; if(j<=q.answered) g+=`<circle cx="${xm(n)}" cy="${qy}" r="${r1}" fill="#a9c4e4" pointer-events="none"/>`; else if(q.none.includes(j)) g+=`<circle cx="${xm(n)}" cy="${qy}" r="${r2}" fill="#fff" stroke="#a9c4e4" stroke-width="1.3" pointer-events="none"><title>Message ${n}: not answered</title></circle>`; }
+   g+=mk(i,q.q,false,`<g opacity=".6">${markSvg('Q',0,0,false,9)}</g>`,xm(x.start+q.q-1),qy-17,.45); o+=`<text x="10" y="${qy+4}" font-size="11" style="fill:var(--ink2)">Quiet track</text>`; } });
  main.innerHTML=`<svg id="ovsvg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="FEM and TEM stages for messages ${A} to ${B} with every marker">${o}<g clip-path="url(#ovclip)">${g}</g></svg>`;
  main.querySelectorAll('.ovm').forEach(e=>e.onclick=ev=>{ ev.stopPropagation(); whOpen(+e.dataset.ex,+e.dataset.n,e.dataset.tem==='1','overview'); });
  main.querySelectorAll('.ovband').forEach(e=>e.onclick=()=>{ EXI=+e.dataset.ex; show('fem'); });
@@ -3102,9 +3105,8 @@ function drawOvChart(){
   <div style="margin:6px 0 0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px"><b style="font-size:13px">Timeline</b><span id="ovtxt" class="small muted"></span><span style="flex:1"></span><button class="btn" id="ovin" type="button">Zoom in</button><button class="btn" id="ovout" type="button">Zoom out</button><button class="btn" id="ovall" type="button">Whole chat</button></div>
   <svg id="ovmini" viewBox="0 0 1000 90" width="100%" role="group" aria-label="Timeline of the whole chat. Drag the window or its edges to zoom the chart above." style="touch-action:none;cursor:grab;display:block">${q}<rect id="ovwin" x="${L}" y="2" width="${R-L}" height="72" rx="4" fill="#378ADD" fill-opacity=".14" stroke="#185FA5" stroke-width="2"/><rect id="ovha" x="${L-4}" y="22" width="8" height="32" rx="3" fill="#185FA5" style="cursor:ew-resize"/><rect id="ovhb" x="${R-4}" y="22" width="8" height="32" rx="3" fill="#185FA5" style="cursor:ew-resize"/></svg>
   <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;font-size:13px"><label>From message <input type="range" id="ovfrom" min="1" max="${TOTAL}" value="1" style="vertical-align:middle"></label><label>To message <input type="range" id="ovto" min="1" max="${TOTAL}" value="${TOTAL}" style="vertical-align:middle"></label></div></div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 24px;margin:12px 0 0;font-size:13px">${items.map(([a,t])=>`<div style="display:flex;gap:8px;align-items:center">${a}<span>${t}</span></div>`).join('')}</div>
-  <label style="display:inline-flex;gap:6px;align-items:center;font-size:13px;margin-top:10px;cursor:pointer"><input type="checkbox" class="demchk"> Show de-escalation (DEM) marks, faded</label>
-  <div id="ovdemleg" style="display:none;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 24px;margin:8px 0 0;font-size:13px;opacity:.7"><div style="grid-column:1/-1;font-weight:600">De-escalation (DEM)</div>${demItemsLeg.map(([a,t])=>`<div style="display:flex;gap:8px;align-items:center">${a}<span>${t}</span></div>`).join('')}</div>`;
+  <details class="ov-leg"><summary>Legend: lines and marks</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 24px;margin:12px 0 0;font-size:13px">${items.map(([a,t])=>`<div style="display:flex;gap:8px;align-items:center">${a}<span>${t}</span></div>`).join('')}</div>
+  <div id="ovdemleg" style="display:none;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 24px;margin:8px 0 0;font-size:13px;opacity:.7"><div style="grid-column:1/-1;font-weight:600">De-escalation (DEM)</div>${demItemsLeg.map(([a,t])=>`<div style="display:flex;gap:8px;align-items:center">${a}<span>${t}</span></div>`).join('')}</div></details><label style="display:inline-flex;gap:6px;align-items:center;font-size:13px;margin-top:10px;cursor:pointer"><input type="checkbox" class="demchk"> Show de-escalation (DEM) marks, faded</label>`;
   const set=(a,b)=>{ OVA=a; OVB=b; renderOv(); };
   host.querySelector('#ovall').onclick=()=>set(1,TOTAL);
   host.querySelector('#ovin').onclick=()=>{ const c=(OVA+OVB)/2, w=Math.max(OVMIN,Math.round((OVB-OVA+1)/2)); let a=Math.round(c-w/2+.5); a=Math.max(1,Math.min(TOTAL-w+1,a)); set(a,a+w-1); };
