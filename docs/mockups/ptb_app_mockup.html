@@ -1440,14 +1440,14 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 #source .so-home .so-tab{flex:1;justify-content:center;padding:11px 14px;font-size:15px;border-radius:12px}
 #source .so-home .so-tab svg{width:19px;height:19px}
 #source .so-home .so-hint{font-size:14px;margin:12px 2px 18px}
-#source .so-home .so-opts{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-#source .so-home .so-opt{padding:18px;gap:14px;border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.04);align-items:flex-start;flex-wrap:wrap}
+#source .so-home .so-opts{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+#source .so-home .so-opt{padding:18px;gap:14px;border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.04);align-items:flex-start}
 #source .so-home .so-opt:hover{box-shadow:0 12px 28px -14px rgba(0,0,0,.28)}
 #source .so-home .so-ic{width:52px;height:52px;border-radius:15px}
 #source .so-home .so-ic svg{width:26px;height:26px}
 #source .so-home .so-opt b{font-size:16px}
 #source .so-home .so-opt span.d{font-size:13px;margin-top:2px}
-#source .so-home .so-tag{position:absolute;top:14px;right:14px;margin:0}
+#source .so-home .so-tag{position:static;flex:none;align-self:flex-start;margin:2px 0 0 auto}
 #source .so-home .so-opt{position:relative}
 #source kbd{display:inline-block;min-width:22px;text-align:center;padding:1px 6px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:6px;background:var(--card);font:600 12px/1.5 inherit}
 #source .so-fix{margin:12px 2px 0;font-size:13px;color:var(--ink2)}
@@ -1471,6 +1471,8 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 #source .wz-card b{display:block;font-size:19px}#source .wz-card span{display:block;font-size:14px;color:var(--ink2);margin-top:3px}
 #source .wz-card em{position:absolute;top:16px;right:16px;font-style:normal;font-size:12px;background:var(--good-b);color:var(--good);border-radius:99px;padding:2px 10px}
 #source .wz-fix .dim{color:var(--ink2);font-size:14px}
+#source .so-sec{margin-top:28px}
+#source .so-sec h2{font-size:17px;letter-spacing:-.01em;margin:0 0 12px}
 @media(max-width:700px){#source .so-stats{gap:8px}#source .so-stat{padding:10px 12px}#source .so-stat b{font-size:20px}#source .so-tab{padding:8px 11px}#source .so-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#source *{transition:none!important;animation:none!important}}
 
@@ -1623,6 +1625,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 <section id="source" class="hide">
   <div class="top"><h1>Source</h1></div>
   <div class="so-home"><div class="so-tabs" id="so-tabs" role="tablist"></div><div class="so-hint" id="so-hint"></div><div class="so-opts" id="so-opts"></div></div>
+  <div id="so-lists"></div>
   <div class="so-ov hide" id="so-ov"><div class="so-md" role="dialog" aria-modal="true" aria-labelledby="so-mt"><div class="so-mh"><h2 id="so-mt"></h2><button class="so-x" id="so-x" aria-label="Close">&times;</button></div><div id="so-mb"></div></div></div>
 </section>
 
@@ -3108,14 +3111,15 @@ show('radar');
   const rows=(L,m)=>L.map(r=>`<button class="so-row" data-id="${r.id}"><span class="so-ic ${GK(r.k)[0]}">${IC[r.k]}</span><span style="flex:1"><b>${NAME[r.k]} ${r.id}</b><br><span class="note">${m?r.msgs+' messages':r.span+' &middot; '+r.ppl+' people'}</span></span><span class="so-st ${stCls(r)}"><i></i>${r.st}</span></button>`).join('')||'<div class="muted">Nothing here yet.</div>';
   const bindRows=()=>$('so-mb').querySelectorAll('.so-row').forEach(b=>b.onclick=()=>detail(+b.dataset.id));
 
-  function list(){ return; /* the page shows the three choices only */
-    stats();
-    const L=S.filter(r=>flt==='All'||GRP(r.k)===flt);
-    $('so-list').innerHTML=L.map(r=>{const g=GK(r.k);
-    return `<div class="so-card" tabindex="0" role="button" data-id="${r.id}" aria-label="Open ${NAME[r.k]} ${r.id}"><div class="so-ch"><div class="so-ic ${g[0]}">${IC[r.k]}</div><div class="t"><b>${NAME[r.k]} ${r.id}</b><div class="g">${g[1]}</div></div><span class="so-st ${stCls(r)}"><i></i>${r.st}</span></div>
-    <div class="so-m"><div><b>${r.msgs}</b><span>Messages</span></div><div><b>${r.ppl}</b><span>People</span></div><div><b>${r.span}</b><span>Period</span></div></div>
-    ${r.note?`<div class="so-note">${r.note}</div>`:''}</div>`}).join('')||`<div class="so-empty" style="grid-column:1/-1"><b style="color:var(--ink)">No source here yet</b><div>Add one to get started.</div></div>`;
-    $('so-list').querySelectorAll('.so-card').forEach(c=>{c.onclick=()=>detail(+c.dataset.id);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();detail(+c.dataset.id);}};});
+  /* below the three choices: the environments that are connected, and the files that were read */
+  function list(){
+    const card=r=>{ const g=GK(r.k);
+      return `<div class="so-card" tabindex="0" role="button" data-id="${r.id}" aria-label="Open ${NAME[r.k]} ${r.id}"><div class="so-ch"><div class="so-ic ${g[0]}">${IC[r.k]}</div><div class="t"><b>${NAME[r.k]} ${r.id}</b><div class="g">${g[1]}</div></div><span class="so-st ${stCls(r)}"><i></i>${r.st}</span></div>
+      <div class="so-m"><div><b>${r.msgs}</b><span>Messages</span></div><div><b>${r.ppl}</b><span>People</span></div><div><b>${r.span}</b><span>Period</span></div></div>
+      ${r.note?`<div class="so-note">${r.note}</div>`:''}</div>`; };
+    const sec=(t,L,none)=>`<div class="so-sec"><h2>${t}</h2><div class="so-grid">${L.map(card).join('')||`<div class="so-empty" style="grid-column:1/-1">${none}</div>`}</div></div>`;
+    $('so-lists').innerHTML=sec('Connected environments',S.filter(r=>['api','discord'].includes(r.k)),'Nothing connected yet. Open Live above.')+sec('Files',S.filter(r=>!['api','discord'].includes(r.k)),'No files yet. Open Upload or Scrape above.');
+    $('so-lists').querySelectorAll('.so-card').forEach(c=>{c.onclick=()=>detail(+c.dataset.id);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();detail(+c.dataset.id);}};});
   }
   const sel=(id,l,o)=>`<label class="k">${l}<br><select class="so-sel" id="${id}">${o.map(x=>`<option>${x}</option>`).join('')}</select></label>`;
 
