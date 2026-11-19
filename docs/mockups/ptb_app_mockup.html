@@ -3034,7 +3034,7 @@ show('radar');
     tw:ic('<path d="M4 4h16v11l-4 4h-4l-3 2v-2H4z"/><path d="M11 9v3M15 9v3"/>')};
   /* ready: ok = ready to connect, key = needs a key or token first, soon = not built yet */
   const G=[
-    ['live','Live','Messages arrive as they are written.',[['api','API','Your app sends messages','soon'],['discord','Vibecheck bot','Discord server','key']]],
+    ['live','Live','Messages arrive as they are written.',[['api','API','Your app sends messages','ok'],['discord','Vibecheck bot','Discord server','key']]],
     ['up','Upload','Files you already have.',[['text','Text','Any chat file','ok'],['voice','Voice','Turned into text here','ok']]],
     ['sc','Scrape','Public pages and this Mac.',[['dl','Decipher Lab','Apple Messages','ok'],['yt','YouTube','Comments','key'],['rd','Reddit','A thread','key'],['tw','Twitch','Past broadcast chat','ok']]]];
   const TAG={ok:['Ready','ok'],key:['Needs key','key'],soon:['Soon','']};
@@ -3049,7 +3049,7 @@ show('radar');
     {id:5,k:'yt',msgs:'1,020',ppl:310,span:'Stream of 8 Nov',st:'Ready'}];
   let nid=6,flt='All',stack=[];
   const num=v=>typeof v==='number'?v:+String(v).replace(/,/g,'')||0;
-  const stCls=r=>r.st==='Live'?'live':r.st==='Ready'?'ok':'warn';
+  const stCls=r=>r.st==='Live'?'live':r.st==='Ready'?'ok':r.st==='Waiting'?'':'warn';
   /* popup: a stack of views; X goes back one view, the last X closes */
   function render(){
     const v=stack[stack.length-1];
@@ -3100,7 +3100,7 @@ show('radar');
       $('ok-chg').onclick=()=>{const v=$('c-t').value; if(v!=='All'&&v!=='Last 24 hours') r.span=v; list(); closeAll();};
       $('d-rep').onclick=()=>form(r.k,r.id);
       if($('d-who')) $('d-who').onclick=()=>push({title:'Add who spoke',html:()=>`<div>The voice is now text and the sound is gone. Mark each part as Person A, B, C.</div><div class="so-act"><button class="so-btn pri" id="w-ok">Done</button><button class="so-btn" id="w-no">Later</button></div>`,bind:()=>{$('w-ok').onclick=()=>{r.st='Ready';list();closeAll();};$('w-no').onclick=pop;}});
-      $('d-rm').onclick=()=>{ $('d-conf').innerHTML=`<div class="so-pan" style="margin-top:12px">${live?'Disconnect this source?':'Remove this source?'} Nothing was stored from it.<div class="so-act" style="margin:0"><button class="so-btn pri sm" id="ok-rm">${live?'Disconnect':'Remove'}</button><button class="so-btn sm" id="no-rm">Keep</button></div></div>`; $('ok-rm').onclick=()=>{S=S.filter(x=>x.id!==id);list();closeAll();}; $('no-rm').onclick=()=>{$('d-conf').innerHTML='';}; };
+      $('d-rm').onclick=()=>{ $('d-conf').innerHTML=`<div class="so-pan" style="margin-top:12px">${live?'Disconnect this source?':'Remove this source?'} Nothing was stored from it.<div class="so-act" style="margin:0"><button class="so-btn pri sm" id="ok-rm">${live?'Disconnect':'Remove'}</button><button class="so-btn sm" id="no-rm">Keep</button></div></div>`; $('ok-rm').onclick=async()=>{ if(r.real){ try{ await fetch('/api/sources/'+r.real,{method:'DELETE'}); }catch(e){} } S=S.filter(x=>x.id!==id);list();closeAll();}; $('no-rm').onclick=()=>{$('d-conf').innerHTML='';}; };
     }});
   }
 
@@ -3112,6 +3112,27 @@ show('radar');
   const drop=(t,d)=>`<div class="so-drop"><b>${t}</b><span>${d||''}</span></div>`;
   const link=(ph,n)=>`<input class="so-in" placeholder="${ph}" aria-label="Link"><div class="so-hint" style="margin:6px 2px 0">${n}</div>`;
   const steps=a=>`<ol class="so-steps">${a.map((t,i)=>`<li><i>${i+1}</i><span>${t}</span></li>`).join('')}</ol>`;
+  /* a real Radar server (same origin) makes a real source; the published mockup has none and keeps the sample behaviour */
+  async function createReal(label){
+    try{ const c=new AbortController(); const t=setTimeout(()=>c.abort(),2500);
+      const r=await fetch('/api/sources',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({label}),signal:c.signal}); clearTimeout(t);
+      if(!r.ok) return null; const j=await r.json(); return j&&j.key&&j.id?j:null; }catch(e){ return null; }
+  }
+  function reveal(j,pick){
+    push({title:'Key for '+NAME[pick],html:()=>`<div style="margin-bottom:10px">Copy the key now. Radar keeps only a fingerprint of it and shows it once.</div>
+      <div class="so-hint" style="margin:0 2px 4px">Address</div><div class="so-code">${location.origin}/api/ingest</div>
+      <div class="so-hint" style="margin:12px 2px 4px">Key</div><div class="so-code" id="rv-key">${j.key}</div>
+      ${pick==='discord'?`<div class="so-hint" style="margin:12px 2px 4px">In the bot's .env</div><div class="so-code" style="display:block;white-space:pre-wrap">RADAR_URL=${location.origin}\nRADAR_SOURCE_KEY=${j.key}</div><div class="so-hint" style="margin:8px 2px 0">Then run /radar-connect in each channel.</div>`:''}
+      <div class="so-act"><button class="so-btn pri" id="rv-copy">Copy key</button><button class="so-btn" id="rv-done">Done</button></div>`,
+      bind:()=>{ $('rv-copy').onclick=async()=>{ try{ await navigator.clipboard.writeText(j.key); $('rv-copy').textContent='Copied'; }catch(e){ $('rv-copy').textContent='Select and copy'; } }; $('rv-done').onclick=closeAll; }});
+  }
+  async function sync(){
+    if(!S.some(x=>x.real)) return;
+    try{ const r=await fetch('/api/sources'); if(!r.ok) return; const j=await r.json(); const m={}; (j.sources||[]).forEach(x=>m[x.id]=x);
+      S.forEach(x=>{ if(!x.real) return; const y=m[x.real]; if(!y){ x.st='Disconnected'; return; } x.msgs=y.total_received?y.messages_in_window:0; x.ppl=y.people; x.st=y.total_received?'Live':'Waiting'; x.span=y.last_message_at?'Now':'Now'; x.note=y.channels.length?y.channels.length+(y.channels.length===1?' channel':' channels'):''; });
+      if(!stack.length) list(); }catch(e){}
+  }
+  setInterval(()=>{ if(!$('source').classList.contains('hide')) sync(); },4000);
   function form(pick,rep){
     const g=GK(pick), t=G.flatMap(x=>x[3]).find(i=>i[0]===pick);
     push({title:`<span class="so-ic ${g[0]}">${IC[pick]}</span>${rep?'Replace ':''}${t[1]}`,html:()=>{
@@ -3128,7 +3149,8 @@ show('radar');
       return h+`<div class="so-act"><button class="so-btn pri" id="nf-go">${lbl}</button></div>`;
     },bind:()=>{
       if($('mk-key')) $('mk-key').onclick=()=>{$('key').classList.remove('hide');$('mk-key').classList.add('hide');};
-      $('nf-go').onclick=()=>{
+      $('nf-go').onclick=async()=>{
+        if(['api','discord'].includes(pick)&&!rep){ const j=await createReal(NAME[pick]); if(j){ S.push({id:nid++,k:pick,msgs:0,ppl:0,span:'Now',st:'Waiting',real:j.id}); flt='All'; list(); reveal(j,pick); return; } }
         const v={api:['Live',0,'Now','Waiting'],discord:['Live',23,'Now','Live'],text:['1,240',9,'2 Oct – 14 Nov','Ready'],voice:['58',3,'15 Nov','Add who spoke'],dl:['860',2,'2 Oct – 14 Nov','Ready'],yt:['640',210,'Video of 14 Nov','Ready'],rd:['310',48,'Thread of 12 Nov','Ready'],tw:['1,800',120,'Broadcast of 13 Nov','Ready']}[pick];
         if(rep) S=S.filter(x=>x.id!==rep);
         S.push({id:nid++,k:pick,msgs:v[0],ppl:v[1],span:v[2],st:v[3]});
