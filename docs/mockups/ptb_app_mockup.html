@@ -687,7 +687,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 #resbox .group-head .fold-btn{ position: static; flex: none; margin-left: 8px; }
 #resbox .group-head{ cursor: default; }
 #resbox .res-block{ position: relative; }
-#resbox .res-block::before{ content: ""; position: absolute; left: -10px; top: 2px; bottom: 2px; width: 4px; border-radius: 2px; background: var(--rc, var(--sc-1)); }
+#resbox .res-block::before{ content: none; }
 #resbox .res-block.asked{ --rc: var(--sc-2); }
 #resbox .res-block.bigpic{ --rc: var(--sc-1); }
 #resbox .res-block[data-anchor="sec:dist"]{ --rc: var(--sc-3); }
@@ -984,8 +984,8 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 #resbox .fold-btn[aria-expanded=true] svg{transform:rotate(90deg)}
 #resbox .section-title{display:flex;align-items:center;justify-content:space-between}
 #resbox .section-title h2{font-size:1.15rem}
-#resbox .res-block{margin-top:18px;border-left:4px solid #8fbf9f;padding-left:10px}
-#resbox .summary-strip{margin:14px 0}
+#resbox .res-block{margin-top:12px}
+#resbox .summary-strip{margin:8px 0}
 #resbox .hide{display:none!important}
 #resbox p,#resbox ul,#resbox ol{margin:0}
 #resbox ul,#resbox ol{padding:0}
@@ -1507,15 +1507,20 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 #resbox .pr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
 #resbox .pr-card{border:1px solid var(--line);border-radius:var(--r,14px);background:var(--surface,#fff);padding:16px;display:flex;flex-direction:column;gap:4px}
 #resbox .pr-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#resbox .pr-tone{font-size:.75rem;border-radius:99px;padding:1px 9px;background:var(--s1,#f1efe8);color:var(--ink-3,#666)}
+#resbox .pr-tone{font-size:.75rem;border-radius:99px;padding:1px 9px;background:#f1efe8;color:var(--ink-3,#666)}
 #resbox .pr-tone.worse{background:var(--warn-b);color:var(--warn)}#resbox .pr-tone.better{background:var(--good-b);color:var(--good)}
 #resbox .pr-pc{font-size:2rem;font-weight:650;letter-spacing:-.02em;line-height:1.15}
-#resbox .pr-bar{position:relative;height:8px;border-radius:99px;background:var(--s1,#f1efe8);margin:4px 0 2px}
-#resbox .pr-bar i{position:absolute;top:0;bottom:0;border-radius:99px;background:var(--line2,#d6d3c8)}
-#resbox .pr-bar u{position:absolute;top:-3px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--ink,#1a1a17);border:2px solid var(--surface,#fff);text-decoration:none}
 #resbox .pr-rng{font-size:.75rem;color:var(--ink-3,#666)}
 #resbox .pr-txt{font-size:.875rem;margin:6px 0 0}#resbox .pr-test{font-size:.75rem;color:var(--ink-3,#666);margin:auto 0 0;padding-top:8px}
 #resbox .pr-foot{margin-top:2px}
+#resbox .pr-scrub{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:.875rem;color:var(--ink-3,#666)}
+#resbox .pr-scrub input{flex:1;min-width:160px;max-width:420px}
+#resbox .pr-svg{width:100%;height:auto;display:block;margin-top:2px}
+#resbox .pr-svg .pr-grid-l line{stroke:var(--line,#ddd);stroke-width:1}#resbox .pr-svg text{font-size:8px;fill:var(--ink-3,#777)}
+#resbox .pr-band{fill:var(--line2,#d6d3c8);opacity:.7}#resbox .pr-line{fill:none;stroke:var(--ink,#1a1a17);stroke-width:1.8;stroke-linejoin:round}
+#resbox .pr-cur{stroke:var(--ink,#1a1a17);stroke-width:1;stroke-dasharray:3 3;opacity:.55}
+#resbox .pr-next{fill:#f1efe8}#resbox .pr-fr{stroke:var(--ink,#1a1a17);stroke-width:5;stroke-linecap:round;opacity:.3}
+#resbox .pr-dot{fill:var(--ink,#1a1a17);stroke:var(--surface,#fff);stroke-width:2}
 </style>
 </head>
 <body>
@@ -1679,7 +1684,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
   <div id="resbox">
     <div class="res-head"><p class="res-eyebrow">RESULTS</p><h2 class="res-title">What we noticed</h2><p class="res-lead">These messages may come before an argument. A flag is a nudge to take a look and read the messages around it. It is not proof.</p></div>
     <div class="rtab-panels"><div id="pn-overview"><div id="ov-top" style="display:flex;gap:14px;align-items:center;margin-bottom:6px"><div style="flex:1;min-width:0"><div class="summary-strip"><div class="stat"><div class="k">Messages read</div><div class="v ">173</div><div class="sub">out of 180 in your time frame (180 in the file)</div></div><div class="stat"><div class="k">Need a person</div><div class="v ">7</div><div class="sub">set aside by Felixa</div></div><div class="stat"><div class="k">People</div><div class="v sm">20</div><div class="sub"><bdi>Person A</bdi>, <bdi>Person B</bdi>, <bdi>Person C</bdi>, and 17 more</div></div><div class="stat"><div class="k">Engine</div><div class="v sm">Felixa PTB engine: qwen2.5:14b, Screening</div><div class="sub">170 messages read by the AI model</div></div><div class="stat"><div class="k">Context</div><div class="v sm">Workplace</div><div class="sub">No area picked</div></div></div></div><section id="ov-radar" style="flex:none;width:112px"><a id="ov-radar-link" href="#radar" role="link" title="Open the Radar" aria-label="Open the Radar" style="display:block;border-radius:50%;cursor:pointer"><svg id="ov-radar-svg" viewBox="0 0 700 700" width="112" height="112" aria-hidden="true"></svg></a></section></div><section class="res-block" id="ov-chart" aria-label="Escalation and toxic stages over the whole chat"><div id="ov-chart-body"></div></section>
-<div><section class="res-block" aria-labelledby="h-pred"><div class="section-title"><h2 id="h-pred">Predictive analytics</h2><p>A forecast of the next 20 messages. Each one is a chance with a range, never a promise.</p><button class="fold-btn no-print" type="button" aria-expanded="true" aria-label="Hide Predictive analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"></path></svg></button></div><div class="pr-grid"><div class="pr-card"><div class="pr-top"><b>Escalation</b><span class="pr-tone worse">Likely worse</span></div><div class="pr-pc">38%</div><div class="pr-bar" role="img" aria-label="Range 24 to 53 percent, best guess 38 percent"><i style="left:24%;width:29%"></i><u style="left:38%"></u></div><div class="pr-rng">Range 24 to 53%</div><p class="pr-txt">The level goes higher in the next 20 messages.</p><p class="pr-test">Right 71% of the time when tested on this chat. A plain guess: 64%.</p></div><div class="pr-card"><div class="pr-top"><b>Conflict</b><span class="pr-tone na">Open</span></div><div class="pr-pc">27%</div><div class="pr-bar" role="img" aria-label="Range 15 to 42 percent, best guess 27 percent"><i style="left:15%;width:27%"></i><u style="left:27%"></u></div><div class="pr-rng">Range 15 to 42%</div><p class="pr-txt">A new conflict incident in the next 20 messages.</p><p class="pr-test">Right 69% of the time when tested on this chat. A plain guess: 66%.</p></div><div class="pr-card"><div class="pr-top"><b>Empathy</b><span class="pr-tone na">Open</span></div><div class="pr-pc">54%</div><div class="pr-bar" role="img" aria-label="Range 36 to 71 percent, best guess 54 percent"><i style="left:36%;width:35%"></i><u style="left:54%"></u></div><div class="pr-rng">Range 36 to 71%</div><p class="pr-txt">Empathy stays as high as in the first half of the chat, or higher.</p><p class="pr-test">Right 62% of the time when tested on this chat. A plain guess: 58%.</p></div><div class="pr-card"><div class="pr-top"><b>Healthy talk</b><span class="pr-tone worse">Likely worse</span></div><div class="pr-pc">22%</div><div class="pr-bar" role="img" aria-label="Range 10 to 38 percent, best guess 22 percent"><i style="left:10%;width:28%"></i><u style="left:22%"></u></div><div class="pr-rng">Range 10 to 38%</div><p class="pr-txt">At least 3 of the next 4 stretches are calm, with no conflict.</p><p class="pr-test">Right 75% of the time when tested on this chat. A plain guess: 70%.</p></div></div><p class="small muted pr-foot">It only knows what the chat shows, and it is read in 5-message stretches. Less likely never means safe: High Risk matches are held for a person whatever the forecast says. Treat a forecast as a prompt to read the messages.</p></section></div></div><div id="pn-flags" class="hide">
+<div><section class="res-block" aria-labelledby="h-pred"><div class="section-title"><h2 id="h-pred">Predictive analytics</h2><p>A forecast of the next 20 messages, redone after every 5 messages. Each one is a chance with a range, never a promise.</p><button class="fold-btn no-print" type="button" aria-expanded="true" aria-label="Hide Predictive analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"></path></svg></button></div><div class="pr-scrub no-print"><label for="pr-k">Forecast after message <b id="pr-n">180</b></label><input type="range" id="pr-k" min="20" max="180" step="5" value="180" aria-label="Show the forecast after this message"></div><div class="pr-grid" id="pr-grid"></div><p class="small muted pr-foot">It only knows what the chat shows, and it is read in 5-message stretches. Less likely never means safe: High Risk matches are held for a person whatever the forecast says. Treat a forecast as a prompt to read the messages.</p></section></div></div><div id="pn-flags" class="hide">
   <section class="res-block" aria-labelledby="h-dist"><div class="section-title"><h2 id="h-dist">Flags by strength</h2><p>How strong is each flag? 1 is Low and 5 is Very high.</p><button class="fold-btn no-print" type="button" aria-expanded="true" aria-label="Hide Flags by strength"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"></path></svg></button></div><div class="dist" role="list" aria-label="Flags per strength" id="fl-dist"></div></section>
   <section class="res-block" aria-labelledby="h-tl"><div class="section-title"><h2 id="h-tl">Along the chat</h2><p>Each bar is a stretch of the chat. Its colour and pattern show the strongest flag there.<span class="no-print"> Pick one to filter.</span></p><button class="fold-btn no-print" type="button" aria-expanded="true" aria-label="Hide Along the chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"></path></svg></button></div><div class="timeline"><div class="tl-bars" role="group" aria-label="Timeline of the chat. Pick a stretch to filter the flags." id="fl-tl"></div><div class="tl-axis"><span>Message 1</span><span>Message 180</span></div><div class="tl-legend" aria-hidden="true"><span class="lv-0"><i></i>No flags</span><span class="lv-1"><i></i>Low</span><span class="lv-2"><i></i>Mild</span><span class="lv-3"><i></i>Moderate</span><span class="lv-4"><i></i>High</span><span class="lv-5"><i></i>Very high</span></div><div role="status" id="fl-tl-say"></div></div></section>
   <section class="res-block" aria-labelledby="h-fl"><div class="section-title"><h2 id="h-fl">Flags by question</h2><p>The strongest come first.</p><button class="fold-btn no-print" type="button" aria-expanded="true" aria-label="Hide Flags by question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"></path></svg></button></div><div class="flags" id="fl-groups"></div></section>
@@ -2998,11 +3003,61 @@ function BPT_JS(){
  const cur=document.querySelector('#sbar .nv.on'); if(cur) t.textContent=cur.textContent.trim(); })();
 const ovr=document.getElementById('ov-radar-link'); ovr.addEventListener('click',e=>{ e.preventDefault(); show('radar'); }); ovr.addEventListener('keydown',e=>{ if(e.key===' '){ e.preventDefault(); show('radar'); } });
 
+/* Predictive analytics (from PTB): the forecast is redone after every 5-message stretch, so each graph shows how it moved as the chat went on */
+function renderPred(){
+ const host=document.getElementById('pr-grid'); if(!host) return;
+ const WIN=5,HOR=4,MINW=4,DISC=.9,nW=TOTAL/WIN;
+ let seed=12345; const rng=()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
+ const nrm=()=>{ let u=0; while(!u) u=rng(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*rng()); };
+ const gam=a=>{ if(a<1) return gam(a+1)*Math.pow(rng(),1/a); const d=a-1/3,c=1/Math.sqrt(9*d); for(;;){ let x,v; do{ x=nrm(); v=1+c*x; }while(v<=0); v=v*v*v; const u=rng(); if(u<1-.0331*x*x*x*x||Math.log(u)<.5*x*x+d*(1-v+Math.log(v))) return d*v; } };
+ const beta=(a,b)=>{ const x=gam(a),y=gam(b); return x/(x+y); };
+ const qt=(r,f)=>{ const t=[...r].sort((a,b)=>a-b); return t[Math.min(t.length-1,Math.floor(f*t.length))]; };
+ const mean=r=>r.reduce((a,b)=>a+b,0)/r.length;
+ const stage=new Array(TOTAL+2).fill(0), emp=new Array(TOTAL+2).fill(0);
+ SPEC.forEach(x=>{ x.pts.forEach((v,j)=>{ const n=x.start+j; stage[n]=Math.max(stage[n],v); }); (x.emp||[]).forEach(j=>{ emp[x.start+j-1]=1; }); });
+ const lvl=[],inc=[],em=[]; for(let w=0;w<nW;w++){ let mx=0,e=0; for(let n=w*WIN+1;n<=(w+1)*WIN;n++){ mx=Math.max(mx,stage[n]); e+=emp[n]; } lvl.push(Math.min(3,mx)); inc.push(mx>=2?1:0); em.push(e); }
+ const calm=w=>lvl[w]===0&&!inc[w];
+ const wsum=(k,f)=>{ let a=0; for(let t=0;t<k;t++) a+=Math.pow(DISC,t)*f(k-1-t); return a; };
+ const escOf=(cur,P)=>{ if(cur>=3) return Math.pow(P[3][3],HOR); let d=[0,0,0,0],hit=0; d[cur]=1; for(let t=0;t<HOR;t++){ const nd=[0,0,0,0]; for(let i=0;i<=cur;i++){ if(!d[i]) continue; for(let j=0;j<4;j++){ const q=d[i]*P[i][j]; if(j>cur) hit+=q; else nd[j]+=q; } } d=nd; } return hit; };
+ const F={escalation:{},conflict:{},empathy:{},healthy:{}}, DR=200;
+ for(let k=MINW;k<=nW;k++){
+  const n=[0,1,2,3].map(()=>[0,0,0,0]); for(let i=0;i<k-1;i++) n[lvl[i]][lvl[i+1]]++;
+  const cur=lvl[k-1], es=[]; for(let d=0;d<DR;d++){ const P=n.map((row,i)=>{ const g=row.map((c,j)=>gam(c+(i===j?1.8:.3))); const s=g.reduce((a,b)=>a+b,0); return g.map(x=>x/s); }); es.push(escOf(cur,P)); }
+  F.escalation[k]={p:mean(es),lo:qt(es,.1),hi:qt(es,.9)};
+  const ca=1+wsum(k,w=>inc[w]), cb=1+wsum(k,w=>1-inc[w]), cf=[]; for(let d=0;d<DR;d++){ const p=beta(ca,cb); cf.push(1-Math.pow(1-p,HOR)); }
+  F.conflict[k]={p:mean(cf),lo:qt(cf,.1),hi:qt(cf,.9)};
+  const ha=1+wsum(k,w=>calm(w)?1:0), hb=1+wsum(k,w=>calm(w)?0:1), hf=[]; for(let d=0;d<DR;d++){ const q=beta(ha,hb); hf.push(4*q*q*q*(1-q)+q*q*q*q); }
+  F.healthy[k]={p:mean(hf),lo:qt(hf,.1),hi:qt(hf,.9)};
+  const r0=Math.max(0,k-8), half=Math.max(1,Math.floor(k/2)); let e1=0,e2=0; for(let w=r0;w<k;w++) e1+=em[w]; for(let w=0;w<half;w++) e2+=em[w];
+  const bs=[]; for(let b=0;b<8;b++){ let c=0; for(let d=0;d<50;d++) if(beta(1+e1,1+(k-r0)*WIN-e1)>=beta(1+e2,1+half*WIN-e2)) c++; bs.push(c/50); }
+  F.empathy[k]={p:mean(bs),lo:qt(bs,.1),hi:qt(bs,.9)};
+ }
+ /* tested on this chat: cut after every window, forecast, then look at what really happened */
+ const out={escalation:k=>{ const c=lvl[k-1]; const f=lvl.slice(k,k+HOR); return c>=3?f.every(v=>v>=3):f.some(v=>v>c); }, conflict:k=>inc.slice(k,k+HOR).some(v=>v), healthy:k=>[0,1,2,3].filter(t=>calm(k+t)).length>=3,
+  empathy:k=>{ const half=Math.max(1,Math.floor(k/2)); let e2=0; for(let w=0;w<half;w++) e2+=em[w]; let e3=0; for(let t=0;t<HOR;t++) e3+=em[k+t]; return e3/(HOR*WIN)>=e2/(half*WIN); } };
+ const TEST={}; Object.keys(F).forEach(c=>{ let hit=0,nn=0,yes=0; for(let k=MINW+1;k+HOR<=nW;k++){ const o=out[c](k); nn++; if(o) yes++; if((F[c][k].p>=.5)===o) hit++; } TEST[c]={hit:Math.round(100*hit/nn),n:nn,guess:Math.round(100*Math.max(yes,nn-yes)/nn)}; });
+ const META=[['escalation','Escalation','The level goes higher in the next 20 messages.',true],['conflict','Conflict','A new conflict incident in the next 20 messages.',true],['empathy','Empathy','Empathy stays as high as in the first half of the chat, or higher.',false],['healthy','Healthy talk','At least 3 of the next 4 stretches are calm, with no conflict.',false]];
+ const X0=26,X1=212,Y0=8,Y1=80, xk=k=>X0+((k*WIN-20)/(TOTAL-20))*(X1-X0), yp=p=>Y0+(1-p)*(Y1-Y0);
+ const pct=v=>Math.round(v*100);
+ host.innerHTML=META.map(([c,name,txt,bad])=>{ const ks=Object.keys(F[c]).map(Number), top=ks.map(k=>xk(k)+','+yp(F[c][k].hi)).join(' '), bot=ks.slice().reverse().map(k=>xk(k)+','+yp(F[c][k].lo)).join(' '), ln=ks.map((k,i)=>(i?'L':'M')+xk(k)+','+yp(F[c][k].p)).join(' ');
+  return `<div class="pr-card" data-c="${c}"><div class="pr-top"><b>${name}</b><span class="pr-tone"></span></div><div class="pr-pc"></div>
+  <svg class="pr-svg" viewBox="0 0 252 100" role="img" aria-label="${name}: how the forecast moved as the chat went on"><g class="pr-grid-l">${[0,.5,1].map(v=>`<line x1="${X0}" x2="${252-4}" y1="${yp(v)}" y2="${yp(v)}"/><text x="${X0-4}" y="${yp(v)+3}" text-anchor="end">${pct(v)}</text>`).join('')}</g>
+  <rect class="pr-next" x="${X1+4}" y="${Y0-4}" width="${252-4-X1-4}" height="${Y1-Y0+8}" rx="4"/><polygon class="pr-band" points="${top} ${bot}"/><path class="pr-line" d="${ln}"/>
+  <line class="pr-cur" y1="${Y0-4}" y2="${Y1+4}"/><line class="pr-fr" x1="${(X1+4+248)/2}" x2="${(X1+4+248)/2}"/><circle class="pr-dot" r="4"/>
+  <text class="pr-ax" x="${X0}" y="96" text-anchor="middle">20</text><text class="pr-ax" x="${xk(nW)+6}" y="96" text-anchor="end">180</text><text class="pr-ax" x="${(X1+4+248)/2+4}" y="96" text-anchor="middle">next 20</text></svg>
+  <div class="pr-rng"></div><p class="pr-txt">${txt}</p><p class="pr-test">Right ${TEST[c].hit}% when tested on this chat (${TEST[c].n} tests). A plain guess: ${TEST[c].guess}%.${TEST[c].hit<TEST[c].guess+2?' <b>Not better than a plain guess.</b>':''}</p></div>`; }).join('');
+ const upd=k=>{ document.getElementById('pr-n').textContent=k*WIN; META.forEach(([c,,,bad])=>{ const f=F[c][k], card=host.querySelector(`[data-c="${c}"]`); card.querySelector('.pr-pc').textContent=pct(f.p)+'%'; card.querySelector('.pr-rng').textContent='Range '+pct(f.lo)+' to '+pct(f.hi)+'%';
+   const t=card.querySelector('.pr-tone'), hi=f.p>=.6, lo=f.p<.4, w=hi?bad:lo&&!bad, bt=hi?!bad:lo&&bad; t.textContent=w?'Likely worse':bt?'Likely better':'Open'; t.className='pr-tone'+(w?' worse':bt?' better':'');
+   const x=xk(k), cur=card.querySelector('.pr-cur'); cur.setAttribute('x1',x); cur.setAttribute('x2',x); const d=card.querySelector('.pr-dot'); d.setAttribute('cx',x); d.setAttribute('cy',yp(f.p));
+   const fr=card.querySelector('.pr-fr'); fr.setAttribute('y1',yp(f.hi)); fr.setAttribute('y2',yp(f.lo)); }); };
+ const sl=document.getElementById('pr-k'); sl.min=MINW*WIN; sl.max=TOTAL; sl.oninput=()=>upd(+sl.value/WIN); upd(nW);
+}
+renderPred();
 /* Results overview: FEM and TEM on one chart, every marker of the design, with a timeline below to zoom into any stretch */
 let OVA=1, OVB=TOTAL; const OVMIN=12;
 function renderOv(){
  const host=document.getElementById('ov-chart-body'), main=host.querySelector('#ovmain'), m=temModel(); const A=OVA,B=OVB,N=B-A+1;
- const W=1000,H=562,L=56,R=988,top=150,U=64,base=top+4*U, bw=(R-L)/N, xm=n=>L+(n-A+.5)*bw, ym=v=>base-v*U, qy=base+108, bandH=qy+24-6;
+ const W=1000,H=432,L=56,R=988,top=112,U=54,base=top+4*U, bw=(R-L)/N, xm=n=>L+(n-A+.5)*bw, ym=v=>base-v*U, qy=base+56, bandH=qy+24-6;
  let o=`<defs><clipPath id="ovclip"><rect x="${L}" y="0" width="${R-L}" height="${H}"/></clipPath></defs>`, g='';
  SPEC.forEach((x,i)=>{ const x0=L+(x.start-A)*bw, w=12*bw; g+=`<g class="ovband" data-ex="${i}" style="cursor:pointer"><rect x="${x0}" y="6" width="${w}" height="${bandH}" rx="4" fill="currentColor" fill-opacity="${i%2?.04:.09}"><title>${patName(i)}, messages ${x.start} to ${x.start+11}. Open in the Stage chart (FEM)</title></rect>${patBadge(i,x0+w/2,28,{scale:.85})}</g>`; });
  for(let v=0;v<=4;v++){ g+=`<line x1="${L}" x2="${R}" y1="${ym(v)}" y2="${ym(v)}" stroke="currentColor" stroke-opacity="${v?'.25':'.5'}" ${v?'stroke-dasharray="5 5"':''} pointer-events="none"/>`; o+=`<text x="10" y="${ym(v)+5}" font-size="14" style="fill:var(--ink)">S${v}</text>`; }
