@@ -1459,6 +1459,20 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 #source .so-bar2 b{width:22px;text-align:right}
 #source .so-bar2 span{width:86px;color:var(--ink2)}
 #source .so-li{padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+#live .lv-t{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+#live .lv-t .card b{display:block;font-size:26px;letter-spacing:-.02em;margin-top:2px}
+#live .lv-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-bottom:14px}
+#live .card h3{margin:0 0 10px;font-size:14px}
+#live .lv-bar{display:flex;align-items:center;gap:10px;font-size:13px;margin:6px 0}
+#live .lv-bar span{width:96px;color:var(--ink2)}
+#live .lv-bar em{flex:1;height:9px;border-radius:5px;background:#efede6;overflow:hidden;display:block}
+#live .lv-bar i{display:block;height:9px;border-radius:5px}
+#live .lv-bar b{width:24px;text-align:right}
+#live .lv-li{padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+#live .lv-li:first-of-type{border-top:0}
+#live .lv-empty{padding:40px 16px;text-align:center;color:var(--ink2)}
+#live .lv-up{font-size:12px;color:var(--ink2);margin:0 2px 12px}
+@media(max-width:700px){#live .lv-t{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){#source .so-stats{gap:8px}#source .so-stat{padding:10px 12px}#source .so-stat b{font-size:20px}#source .so-tab{padding:8px 11px}#source .so-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#source *{transition:none!important;animation:none!important}}
 
@@ -1498,6 +1512,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
   <button class="nv" data-s="usage"><i class="dot"></i>Usage</button>
   </div>
   <div class="grp">Analysis</div>
+  <button class="nv" data-s="live"><i class="dot d-s1"></i>Live</button>
   <button class="nv" data-s="radar"><i class="dot d-s1"></i>Radar</button>
   <button class="nv nvfold" id="pt-fold" type="button" aria-expanded="true" aria-controls="pt-items"><i class="dot d-s1"></i>Pre-toxic Patterns (FEM)<span class="chev" aria-hidden="true">&#9656;</span></button>
   <div id="pt-items" class="nvsub">
@@ -1694,6 +1709,11 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 </section>
 
 <!-- RADAR -->
+<section id="live" class="hide">
+  <div class="top"><h1>Live</h1><select id="lv-src" class="btn sp" aria-label="Source"></select><button class="btn" id="lv-pause" type="button">Pause</button></div>
+  <div id="lv-body"></div>
+</section>
+
 <section id="radar" class="hide">
   <div class="top"><h1>Radar</h1><span class="badge">Level: Normal</span><span class="badge">Frame: Gaming</span><div class="vsw" role="group" aria-label="View"><button type="button" data-v="radar" class="on">Radar</button><button type="button" data-v="results" class="">Results overview</button></div></div>
   <div class="chart" style="padding:12px">
@@ -3116,11 +3136,12 @@ show('radar');
       <div class="so-m" style="margin-bottom:12px"><div><b>${r.msgs}</b><span>Messages</span></div><div><b>${r.ppl}</b><span>People</span></div><div><b>${r.span}</b><span>Period</span></div></div>
       ${r.note?`<div class="so-note" style="margin:0 0 12px">${r.note}</div>`:''}
       ${r.real?'':`<div class="so-pan" style="flex-direction:row;flex-wrap:wrap;align-items:end">${sel('c-g',live?'Channel':'Chat',live?['All channels','Channel 1','Channel 2']:['Whole source','Chat 1','Chat 2'])}${sel('c-t','Time frame',live?['Last 24 hours','Last 7 days']:['All','Last 7 days','Last 30 days','Last 90 days','Last 180 days'])}<button class="so-btn pri sm" id="ok-chg">Apply</button></div>`}
-      <div class="so-act" style="flex-wrap:wrap">${canRead(r)?'<button class="so-btn pri" id="d-read">Read now</button>':''}${r.st==='Add who spoke'?'<button class="so-btn pri" id="d-who">Add who spoke</button>':''}<button class="so-btn" id="d-rep">Replace</button><button class="so-btn danger" id="d-rm">${live?'Disconnect':'Remove'}</button></div>
+      <div class="so-act" style="flex-wrap:wrap">${canRead(r)&&isLive(r)?'<button class="so-btn" id="d-live">Open live</button>':''}${canRead(r)?'<button class="so-btn pri" id="d-read">Read now</button>':''}${r.st==='Add who spoke'?'<button class="so-btn pri" id="d-who">Add who spoke</button>':''}<button class="so-btn" id="d-rep">Replace</button><button class="so-btn danger" id="d-rm">${live?'Disconnect':'Remove'}</button></div>
       <div id="d-conf"></div>`,
     bind:()=>{
       if($('ok-chg')) $('ok-chg').onclick=()=>{const v=$('c-t').value; if(v!=='All'&&v!=='Last 24 hours') r.span=v; list(); closeAll();};
       if($('d-read')) $('d-read').onclick=()=>readNow(r);
+      if($('d-live')) $('d-live').onclick=()=>{ closeAll(); window.RadarLive.open(r.real); };
       $('d-rep').onclick=()=>form(r.k,r.id);
       if($('d-who')) $('d-who').onclick=()=>r.real?speakers(r):push({title:'Add who spoke',html:()=>`<div>The voice is now text and the sound is gone. Mark each part as Person A, B, C.</div><div class="so-act"><button class="so-btn pri" id="w-ok">Done</button><button class="so-btn" id="w-no">Later</button></div>`,bind:()=>{$('w-ok').onclick=()=>{r.st='Ready';list();closeAll();};$('w-no').onclick=pop;}});
       $('d-rm').onclick=()=>{ $('d-conf').innerHTML=`<div class="so-pan" style="margin-top:12px">${live?'Disconnect this source?':'Remove this source?'} Nothing was stored from it.<div class="so-act" style="margin:0"><button class="so-btn pri sm" id="ok-rm">${live?'Disconnect':'Remove'}</button><button class="so-btn sm" id="no-rm">Keep</button></div></div>`; $('ok-rm').onclick=async()=>{ if(r.real){ try{ await fetch('/api/sources/'+r.real,{method:'DELETE'}); }catch(e){} } S=S.filter(x=>x.id!==id);list();closeAll();}; $('no-rm').onclick=()=>{$('d-conf').innerHTML='';}; };
@@ -3285,6 +3306,7 @@ show('radar');
   function openKeysRefresh(){ stack.pop(); openKeys(); }
   const DEMO=new Set(S.map(x=>x.id));
   const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const isLive=r=>r.real&&String(r.real).startsWith('src_');
   const canRead=r=>r.real&&r.st!=='Disconnected'&&r.st!=='Add who spoke'&&(parseInt(String(r.msgs).replace(/,/g,''),10)||0)>=5;
   function renderConn(){
     const el=$('so-conn'); if(!el) return;
@@ -3294,8 +3316,9 @@ show('radar');
       return `<div class="so-card" tabindex="0" role="button" data-id="${r.id}" aria-label="Open ${NAME[r.k]} ${r.id}"><div class="so-ch"><div class="so-ic ${g[0]}">${IC[r.k]}</div><div class="t"><b>${NAME[r.k]} ${r.id}</b><div class="g">${g[1]}</div></div><span class="so-st ${stCls(r)}"><i></i>${esc(r.st)}</span></div>
       <div class="so-m"><div><b>${r.msgs}</b><span>Messages</span></div><div><b>${r.ppl}</b><span>People</span></div><div><b>${esc(r.span)}</b><span>Period</span></div></div>
       ${r.note?`<div class="so-note">${esc(r.note)}</div>`:''}
-      ${canRead(r)?`<div class="so-cf"><button class="so-btn pri sm" data-read="${r.id}">Read now</button></div>`:''}</div>`}).join('')+'</div>';
+      ${canRead(r)?`<div class="so-cf" style="gap:8px">${isLive(r)?`<button class="so-btn sm" data-live="${r.id}">Open live</button>`:''}<button class="so-btn pri sm" data-read="${r.id}">Read now</button></div>`:''}</div>`}).join('')+'</div>';
     el.querySelectorAll('.so-card').forEach(c=>{ c.onclick=()=>detail(+c.dataset.id); c.onkeydown=e=>{ if(e.target===c&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); detail(+c.dataset.id); } }; });
+    el.querySelectorAll('[data-live]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); window.RadarLive.open(S.find(x=>x.id===+b.dataset.live).real); });
     el.querySelectorAll('[data-read]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); readNow(S.find(x=>x.id===+b.dataset.read)); });
   }
   /* Read now: the word-rules reading of what a source holds (no AI); the result shows counts, levels and behaviour names, never the chat itself */
@@ -3339,7 +3362,65 @@ show('radar');
     $('so-opts').querySelectorAll('.so-opt').forEach(b=>b.onclick=()=>form(b.dataset.k,null));
   }
   home('live'); renderConn();
+  window.RadarSources={all:()=>S,real:()=>REAL,name:r=>NAME[r.k]+' '+r.id,open:id=>{ const x=document.getElementById('lv-src'); window.RadarLive&&window.RadarLive.open(id); }};
   list(); boot();
+})();
+
+/* ---- Live analytics: follows one live source, reads it every few seconds with the word rules (no AI), draws counts, timeline, people, behaviours, toxic escalation and High Risk. Nothing from the chat is shown or stored. ---- */
+(function(){
+  const $=id=>document.getElementById(id); const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const COL=['#2a7a5c','#6b5c06','#8d4a0c','#ae3624','#8e1233'], NM=['Low','Mild','Moderate','High','Very high'];
+  let sel=null, paused=false, busy=false, hist={}, last={}, timer=null;
+  const live=()=>(window.RadarSources?window.RadarSources.all():[]).filter(r=>r.real&&String(r.real).startsWith('src_'));
+  const visible=()=>!$('live').classList.contains('hide');
+  function fill(){
+    const L=live(), el=$('lv-src'); const cur=sel||el.value;
+    el.innerHTML=L.map(r=>`<option value="${esc(r.real)}">${esc(window.RadarSources.name(r))}</option>`).join('')||'<option value="">No live source</option>';
+    if(L.some(r=>r.real===cur)) el.value=cur; sel=el.value||null;
+  }
+  const t=(s)=>new Date(s).toLocaleTimeString('en-GB');
+  function empty(msg){ $('lv-body').innerHTML=`<div class="card lv-empty"><b style="color:var(--ink)">${msg[0]}</b><div>${msg[1]}</div></div>`; }
+  function rate(id){ const h=hist[id]||[]; if(h.length<2) return '–'; const b=h[h.length-1]; let a=h[0]; for(const x of h) if(b.t-x.t<=60000){ a=x; break; } const dt=(b.t-a.t)/60000; return dt<=0?'–':(Math.round((b.n-a.n)/dt*10)/10).toString(); }
+  function draw(res,src){
+    const sm=res.summary||{}, lv=res.levels||[], mx=Math.max(1,...lv.map(x=>x.count)), tl=res.timeline||[], fl=res.flags||[], P=sm.participants||[];
+    const top=lv.filter(x=>x.count).map(x=>x.level).pop()||0;
+    const as={}, to={}; P.forEach(p=>{ as[p]=0; to[p]=0; }); fl.forEach(f=>{ if(f.actor in as) as[f.actor]++; if(f.target in to) to[f.target]++; });
+    const mp=Math.max(1,...P.map(p=>Math.max(as[p],to[p])));
+    const tem=(res.safety&&res.safety.tem)||{}, inc=((res.safety&&res.safety.summary)||{}).incidents||0, nb=tl.length||1, W=600, bw=W/nb;
+    const svg=tl.length?`<svg viewBox="0 0 ${W} 110" width="100%" role="img" aria-label="Highest level in each part of the conversation, oldest to newest" style="display:block">${tl.map((b,i)=>{ const h=b.max_level?14+b.max_level*17:6; return `<rect x="${(i*bw+2).toFixed(1)}" y="${100-h}" width="${Math.max(2,bw-4).toFixed(1)}" height="${h}" rx="3" fill="${b.max_level?COL[b.max_level-1]:'#d9d3c6'}"><title>${b.count} messages, ${b.max_level?NM[b.max_level-1]:'no behaviour found'}</title></rect>`; }).join('')}<text x="0" y="109" font-size="10" fill="#8a8272">oldest</text><text x="${W}" y="109" font-size="10" text-anchor="end" fill="#8a8272">newest</text></svg>`:'<div class="k">Not enough yet.</div>';
+    $('lv-body').innerHTML=`<div class="lv-up">${esc(sm.messages_read)} of ${esc(sm.messages_total)} messages read &middot; updated ${t(Date.now())}${paused?' &middot; paused':''}</div>
+      <div class="lv-t"><div class="card"><div class="k">Messages in window</div><b>${src.messages_in_window}</b></div><div class="card"><div class="k">People</div><b>${P.length}</b></div><div class="card"><div class="k">Messages per minute</div><b>${rate(src.id)}</b></div><div class="card"><div class="k">Highest level now</div><b style="color:${top?COL[top-1]:'inherit'}">${top?NM[top-1]:'None'}</b></div></div>
+      <div class="lv-g"><div class="card"><h3>Conversation over time</h3>${svg}</div>
+      <div class="card"><h3>Level of the behaviour found</h3>${lv.map(x=>`<div class="lv-bar"><span>${esc(x.name)}</span><em><i style="width:${Math.round(x.count/mx*100)}%;background:${COL[x.level-1]||'#999'}"></i></em><b>${x.count}</b></div>`).join('')}</div></div>
+      <div class="lv-g"><div class="card"><h3>Who</h3>${P.length?P.map(p=>`<div class="lv-li"><b>${esc(p)}</b><div class="lv-bar"><span>Does</span><em><i style="width:${Math.round(as[p]/mp*100)}%;background:#ae3624"></i></em><b>${as[p]}</b></div><div class="lv-bar"><span>Receives</span><em><i style="width:${Math.round(to[p]/mp*100)}%;background:#6b5c06"></i></em><b>${to[p]}</b></div></div>`).join(''):'<div class="k">No one yet.</div>'}</div>
+      <div class="card"><h3>Behaviours noticed</h3>${fl.slice(0,8).map(f=>`<div class="lv-li"><b>${esc(f.behaviour&&f.behaviour.name)}</b><div class="k">${esc(f.actor)} to ${esc(f.target)} &middot; ${esc(f.risk&&f.risk.level_name)} &middot; ${esc(f.confidence&&f.confidence.band)}</div></div>`).join('')||'<div class="k">None found.</div>'}</div></div>
+      <div class="lv-g"><div class="card"><h3>Toxic escalation</h3><div>${esc(tem.summary_line||'Not run')}</div></div><div class="card"><h3>High Risk</h3><div>${inc?inc+' to check. High Risk is never lowered.':'None found.'}</div></div></div>
+      <div class="lv-up">Read with the word rules only. No chat text is shown or stored. People are Person A, B, C.</div>`;
+  }
+  async function tick(){
+    if(!visible()||busy) return; fill();
+    if(!window.RadarSources||!window.RadarSources.real()){ empty(['Live needs a running Radar','Connect a source on the Source page. The published sample has no server.']); return; }
+    if(!sel){ empty(['No live source yet','Connect a Discord bot or an API on the Source page.']); return; }
+    busy=true;
+    try{
+      const r=await fetch('/api/sources'); if(!r.ok) throw 0; const src=((await r.json()).sources||[]).find(x=>x.id===sel);
+      if(!src){ empty(['This source is gone','Choose another source.']); return; }
+      const h=hist[sel]||(hist[sel]=[]); h.push({t:Date.now(),n:src.total_received}); if(h.length>40) h.shift();
+      if(src.messages_in_window<5){ empty([src.total_received?'Waiting for more messages':'Waiting for the first messages',`Radar needs at least 5 messages to read (now ${src.messages_in_window}).`]); return; }
+      if(paused){ if(last[sel]) draw(last[sel],src); return; }
+      const a=await fetch('/api/sources/'+sel+'/analyse',{method:'POST'});
+      if(a.status===429){ if(last[sel]) draw(last[sel],src); return; }
+      const j=await a.json().catch(()=>null); if(!a.ok||!j||!j.job_id){ if(last[sel]) draw(last[sel],src); else empty(['Could not read yet','Trying again in a few seconds.']); return; }
+      for(let i=0;i<30&&visible();i++){ await new Promise(x=>setTimeout(x,700)); const q=await fetch('/api/jobs/'+j.job_id); if(!q.ok) continue; const d=await q.json();
+        if(d.state==='done'&&d.result){ last[sel]=d.result; draw(d.result,src); return; } if(d.state==='failed'||d.state==='error') return; }
+    }catch(e){ empty(['Radar could not be reached','Trying again in a few seconds.']); }
+    finally{ busy=false; }
+  }
+  $('lv-src').onchange=()=>{ sel=$('lv-src').value||null; tick(); };
+  $('lv-pause').onclick=()=>{ paused=!paused; $('lv-pause').textContent=paused?'Resume':'Pause'; tick(); };
+  document.querySelector('.nv[data-s="live"]').addEventListener('click',()=>setTimeout(()=>{ fill(); tick(); },60));
+  timer=setInterval(tick,6000);
+  window.RadarLive={open:id=>{ sel=id; show('live'); setTimeout(()=>{ fill(); tick(); },60); }};
 })();
 </script>
 <script type="text/plain" id="bpt-src"><!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Behaviour Patterns</title><style>body{font-family:system-ui;margin:20px}h1{font-size:20px;margin:0 0 6px}p,li{font-size:13px;color:#444;line-height:1.5;max-width:1100px}.r{display:grid;gap:3px;margin-bottom:3px;width:max-content}.gh{font-size:11px;font-weight:600;text-align:center;line-height:1.2}.gh small{display:block;font-weight:400;color:#888}.pl{font-size:13px;font-weight:700;color:#555;display:flex;align-items:center;justify-content:center}.t{border-radius:6px;padding:3px;height:74px;position:relative;text-align:center;overflow:hidden}.t i{position:absolute;left:4px;top:2px;font-size:9px;font-style:normal;opacity:.8}.t u{position:absolute;right:4px;top:1px;font-size:12px;text-decoration:none}.t b{display:block;font-size:18px;letter-spacing:1px;margin-top:11px;line-height:1.1}.t span{display:block;font-size:8.5px;line-height:1.1}.t em{position:absolute;right:4px;bottom:2px;font-size:9px;font-style:normal;font-weight:600}.nil{height:74px}.hrt{margin:14px 0 4px;font-size:12px;font-weight:600;color:#333}.hrg{display:grid;gap:3px;width:max-content}.hrg .t{height:70px}.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;margin:8px 0;color:#333}.t:hover{outline:3px solid #333}.rules{display:grid;grid-template-columns:repeat(3,minmax(0,340px));gap:14px;margin:12px 0}.rules div{border:1px solid #ddd;border-radius:8px;padding:10px;font-size:12px;line-height:1.5}.rules h3{margin:0 0 4px;font-size:13px}.src{font-size:11px;color:#666;max-width:1100px}@page{size:A3 landscape;margin:8mm}
