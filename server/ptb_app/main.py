@@ -701,6 +701,28 @@ def create_app() -> FastAPI:
         threading.Thread(target=_work, args=(jid, up["messages"], req, caller), daemon=True, name="ptb-job").start()
         return {"job_id": jid}
 
+    _live_last: dict[str, float] = {}
+
+    @app.post("/api/sources/{sid}/analyse")
+    def analyse_live(sid: str):
+        """Reads what a live source holds right now (ingest.py: the messages of its window, in memory) with the WORD RULES: no AI, nothing leaves this computer. The answer is a job to ask about at GET /api/jobs/{id}, like
+        any analysis; the Radar page shows its result. At least 5 messages, and not twice within 5 seconds for one source. Nothing is added to what the window already holds: the copy that the job reads goes away with the other uploads."""
+        if not ingest.exists(sid): return err(404, "not_found", "There is no such source.")
+        now = time.time()
+        if now - _live_last.get(sid, 0) < 5: return err(429, "slow_down", "Wait a few seconds before reading this source again.")
+        snap = ingest.snapshot(sid)
+        if len(snap) < 5: return err(409, "not_enough_messages", "Radar needs at least 5 messages from this source first.")
+        _live_last[sid] = now
+        msgs = [{"n": i, "who": m["who"], "text": m["text"], "t": m["t"], "channel": m["channel"]} for i, m in enumerate(snap, 1)]
+        ctx_key = "online_community"
+        req = {"timeframe": TimeframeIn(mode="all").plain(), "volume": VolumeIn(mode="all").model_dump(), "sensitivity": "balanced", "engine": {"key": "rules", "model": None, "mode": None},
+               "context": {"key": ctx_key, "areas": contexts.area_labels(ctx_key, []) or [], "banter": contexts.banter_of(ctx_key, None)}, "focus": None, "ignored_lines": 0, "repeated_messages": 0, "tracks": [], "tracks_min": None}
+        uid = store.add_upload("Live source", "live", msgs, 0, 0)
+        jid = store.new_job(uid)
+        _requests[jid] = {k: req[k] for k in ("timeframe", "volume", "sensitivity", "context", "focus", "ignored_lines", "repeated_messages")}
+        threading.Thread(target=_work, args=(jid, msgs, req, None), daemon=True, name="ptb-job").start()
+        return {"job_id": jid, "upload_id": uid, "messages": len(msgs), "people": len({m["who"] for m in msgs})}
+
     @app.get("/api/jobs/{job_id}")
     def job(job_id: str):
         j = store.job(job_id)

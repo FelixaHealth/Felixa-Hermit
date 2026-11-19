@@ -129,6 +129,11 @@ def snapshot(source_id: str, channel: Optional[str] = None) -> list[dict]:
         return [dict(m) for m in sorted(w.msgs, key=lambda m: m["t"]) if channel is None or m["channel"] == channel]
 
 
+def exists(source_id: str) -> bool:
+    with _lock:
+        _load(); return source_id in _sources
+
+
 def clear() -> None:
     """Forgets everything in memory (a test, or the end of the program)."""
     with _lock: _sources.clear(); _windows.clear()

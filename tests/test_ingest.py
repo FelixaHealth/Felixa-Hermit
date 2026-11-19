@@ -125,3 +125,48 @@ def test_too_many_sources(client):
     from ptb_app import ingest
     for _ in range(ingest.MAX_SOURCES): make(client)
     assert client.post("/api/sources", json={"label": "one more"}).status_code == 409
+
+
+# ---- reading a live source -------------------------------------------------------------------------------------------------------------------------------------------------
+
+def wait_done(client, jid, tries=100):
+    for _ in range(tries):
+        j = client.get(f"/api/jobs/{jid}").json()
+        if j["state"] != "running": return j
+        time.sleep(0.1)
+    raise AssertionError("job did not finish")
+
+
+def talk(n=12):
+    out = []
+    for i in range(n):
+        who = "p_a" if i % 2 == 0 else "p_b"
+        out.append(msg(who, ["you never listen to anything", "that is not what I said at all", "whatever, nobody asked you", "stop twisting my words"][i % 4], offset=-(n - i) * 30))
+    return out
+
+
+def test_a_live_source_can_be_read_with_the_word_rules(client):
+    s = make(client); push(client, s["key"], {"messages": talk()})
+    r = client.post(f"/api/sources/{s['id']}/analyse"); assert r.status_code == 200, r.text
+    assert r.json()["messages"] == 12 and r.json()["people"] == 2
+    j = wait_done(client, r.json()["job_id"])
+    assert j["state"] == "done", j
+    assert "Person A" in json.dumps(j["result"]) or "Person B" in json.dumps(j["result"])
+    assert "p_a" not in json.dumps(j["result"])
+
+
+def test_reading_needs_five_messages_a_real_source_and_some_patience(client):
+    s = make(client)
+    assert client.post("/api/sources/src_nope/analyse").status_code == 404
+    push(client, s["key"], {"messages": talk(3)})
+    assert client.post(f"/api/sources/{s['id']}/analyse").status_code == 409
+    push(client, s["key"], {"messages": talk(12)})
+    assert client.post(f"/api/sources/{s['id']}/analyse").status_code == 200
+    assert client.post(f"/api/sources/{s['id']}/analyse").status_code == 429
+
+
+def test_reading_is_locked_behind_the_access_code(client, monkeypatch):
+    monkeypatch.setenv("PTB_ACCESS_CODE", "a-long-enough-code")
+    from ptb_app import main
+    c = TestClient(main.create_app()); h = {"X-Forwarded-For": "203.0.113.9"}
+    assert c.post("/api/sources/src_x/analyse", headers=h).status_code == 401
