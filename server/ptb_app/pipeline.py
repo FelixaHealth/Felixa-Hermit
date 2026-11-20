@@ -33,7 +33,7 @@ from typing import Any, Callable, Collection, Mapping, Sequence
 
 from . import ai_run, big_picture, callers, categories, chat_danger, config, contexts, estimate, handoff_extra, hints as hints_mod, language_guess, levels, pattern_detect, pattern_lexicon as lex, patterns, patterns_ai, tracks as tracks_mod, tracks_ai, verify
 import logging
-from . import empathy_result, escalation_adapter, fem_adapter, fem_as_core, felixa_safety, hermit_reader, talk_flow
+from . import empathy_result, escalation_adapter, fem_adapter, fem_as_core, felixa_safety, hermit_reader, hermit_tem, talk_flow
 
 log = logging.getLogger("ptb")
 from .callers import FATAL, LlmError, plain
@@ -1159,7 +1159,7 @@ def compare_stages(first: Mapping, final: Mapping) -> dict:
     return c
 
 
-HERMIT_NOTE = "The Hermit AI reader read every message. The AI hints, the AI patterns and the checks of findings were not run in this mode."
+HERMIT_NOTE = "The Hermit AI reader read every message. The AI hints, the AI patterns and the checks of findings were not run in this mode. TEM was fed by the AI only (no word lists)."
 
 
 def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], None], tell: Callable[[int, int | None], None], partial: Callable[[dict], None] | None) -> dict:
@@ -1188,7 +1188,7 @@ def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], No
     out["summary"]["notes"] = [*out["summary"].get("notes", []), HERMIT_NOTE, *([res.notice] if res.notice else [])]
     out["hermit"] = {"reader_version": hermit_reader.READER_VERSION, "escalation": {**{k: sorted(v) if isinstance(v, set) else v for k, v in hermit_reader.escalation_pass(res).items()}},
                      "high_risk": hermit_reader.high_risk_result(res, prepared, model), "not_read": {l: list(v) for l, v in res.not_read.items()}, "status_counts": {l: {k: v for k, v in c.items() if k in ("ok", "missing", "unparsable", "skipped", "unavailable")} for l, c in res.coverage.items()},
-                     "notice": res.notice}
+                     "notice": res.notice, **{k: v for k, v in hermit_tem.read(res, prepared, model, (req.get("context") or {}).get("game_setting")).items()}}
     return out
 
 

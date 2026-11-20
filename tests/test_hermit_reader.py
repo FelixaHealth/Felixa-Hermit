@@ -16,6 +16,7 @@ def kind_of(system):
     if "check ONE claim" in system or "You check one claim" in system: return "confirm"
     if "cue ids" in system: return "cues"
     if "signs of escalation" in system: return "escalation"
+    if "open toxic wording" in system: return "toxic"
     if "violent_threat" in system: return "hate"
     return "coercion"
 
@@ -38,6 +39,7 @@ class Fake:
         if k == "confirm": return {"answer": "no"}
         nums = [int(x) for x in re.findall(r"^\[(\d+)\]", user, re.M)]; lo, hi = [int(x) for x in re.search(r"from \[(\d+)\] to \[(\d+)\]", user).groups()]
         last = max(n for n in nums if lo <= n <= hi)
+        if k == "toxic": return {"seen": last, "r": [{"n": n, "t": []} for n in nums if lo <= n <= hi]}
         return {"seen": last, "r": [{"n": n, "e": []} for n in nums if lo <= n <= hi]} if k == "escalation" else {"seen": last, "items": []}
 
 
@@ -48,10 +50,10 @@ def run(msgs, fake, **kw):
 def last_marked(user): return max(int(x) for x in re.findall(r"^>>(\d+)\.", user, re.M))
 
 
-def test_a_calm_chat_is_read_to_the_end_by_all_three_layers():
+def test_a_calm_chat_is_read_to_the_end_by_all_layers():
     r = run(prep(["hello", "hi", "how are you", "fine"]), Fake())
     for layer in R.LAYERS: assert set(r.status[layer].values()) == {"ok"}
-    assert r.high_risk_complete and r.notice is None and r.cues == {} and r.escalation == () and r.not_read == {"cues": (), "escalation": (), "high_risk": ()}
+    assert r.high_risk_complete and r.notice is None and r.cues == {} and r.escalation == () and r.not_read == {"cues": (), "escalation": (), "toxic": (), "high_risk": ()}
 
 
 def test_a_cue_is_kept_on_the_right_message_and_the_numbers_are_the_chats():
@@ -212,3 +214,24 @@ def test_the_cue_layer_can_be_handed_to_the_pipeline_by_message_index_and_a_miss
     assert ok == {0, 1, 2} and list(hits) == [1] and hits[1][0].cue == CUE
     r = run(msgs, Fake(cues=lambda c, u: callers.LlmError("claude_cli_error")))
     assert R.reading_parts(r, msgs) == ({}, set())
+
+
+def test_the_toxic_layer_keeps_only_real_entries_the_author_means_and_says_what_it_did_not_read():
+    tox = lambda c, u: {"seen": 3, "r": [{"n": 1, "t": [{"c": "TX-A01", "s": "endorsed"}, {"c": "TX-Z99", "s": "endorsed"}, {"c": "TX-A02", "s": "quoted"}]}, {"n": 2, "t": []}, {"n": 3, "t": [{"c": "TX-A03", "s": "endorsed"}]}]}
+    r = run(prep(["you clown", "ok", "SHOUT"]), Fake(toxic=tox))
+    assert [c["entry"] for c in r.toxic] == ["TX-A01"] and set(r.status["toxic"].values()) == {"ok"}              # a made-up id, a quote and an entry no model reads (TX-A03) are dropped
+    r = run(prep(["a", "b"]), Fake(toxic=lambda c, u: callers.LlmError("claude_cli_timeout")))
+    assert r.not_read["toxic"] == (1, 2) and set(r.status["cues"].values()) == {"ok"}
+
+
+def test_tem_is_fed_from_the_ai_high_risk_wins_and_a_stop_request_is_taken_from_the_escalation_layer():
+    from ptb_app import hermit_tem
+    msgs = prep(["you are a clown", "please stop", "I will hurt you", "ok"])
+    tox = lambda c, u: {"seen": 4, "r": [{"n": 1, "t": [{"c": "TX-A01", "s": "endorsed"}]}, {"n": 2, "t": []}, {"n": 3, "t": [{"c": "TX-A04", "s": "endorsed"}]}, {"n": 4, "t": []}]}
+    esc = lambda c, u: {"seen": 4, "r": [{"n": 1, "e": []}, {"n": 2, "e": [{"c": "BND", "i": 0, "s": "endorsed"}]}, {"n": 3, "e": []}, {"n": 4, "e": []}]}
+    co = lambda c, u: {"seen": 4, "items": [{"n": 3, "act": "harm_threat", "target": "P1", "stance": "endorsed", "quote": "I will hurt you"}]}
+    res = run(msgs, Fake(toxic=tox, escalation=esc, coercion=co)); out = hermit_tem.read(res, msgs, "m")
+    assert out["tem"] is not None and out["complete"] and out["toxic"]["dropped"] == 1                   # the Toxic match on message 3 is dropped: High Risk holds it
+    assert [x["messages"] for x in out["toxic"]["matches"]] == [[1]]
+    assert hermit_tem.read(run(msgs, Fake(toxic=lambda c, u: callers.LlmError("claude_cli_timeout"))), msgs, "m")["complete"] is False
+    assert hermit_tem.read(None, msgs, "m") == {"tem": None, "toxic": {"matches": [], "promoted": [], "dropped": 0}, "high_risk_matches": 0, "complete": False}

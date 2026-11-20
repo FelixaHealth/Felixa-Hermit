@@ -40,7 +40,7 @@ def test_a_reading_with_the_tick_reads_every_message_and_says_nothing_was_missed
     assert client.post(f"/api/jobs/{job}/hermit/read", json={"consent": True}).status_code == 200
     s = finish(client, job); assert s["state"] == "done" and s["total"] >= 3 and s["done"] == s["total"]
     res = s["result"]; hr = res["high_risk"]
-    assert hr["complete"] and hr["notice"] is None and hr["not_read"] == [] and res["not_read"] == {"cues": [], "escalation": [], "high_risk": []}
+    assert hr["complete"] and hr["notice"] is None and hr["not_read"] == [] and res["not_read"] == {"cues": [], "escalation": [], "toxic": [], "high_risk": []}
     assert res["status_counts"]["cues"]["ok"] == res["messages"] and res["info"]["engine"] == "claude_cli"
     assert client.post(f"/api/jobs/{job}/hermit/read", json={"consent": True}).status_code == 200          # a second start after the first one ended is allowed
 
@@ -74,8 +74,8 @@ def test_the_hermit_engine_option_runs_the_whole_analysis_with_the_hermit_reader
     job = r.json()["job_id"]; wait_job(client, job); res = client.get(f"/api/jobs/{job}").json()
     assert res["state"] == "done", res
     out = res["result"]; h = out["hermit"]
-    assert h["high_risk"]["complete"] and h["notice"] is None and h["not_read"] == {"cues": [], "escalation": [], "high_risk": []} and any("Hermit AI reader read every message" in n for n in out["summary"]["notes"])
-    assert f.n["cues"] >= 1 and f.n["escalation"] >= 1 and f.n["coercion"] >= 1 and f.n["hate"] >= 1           # all three layers ran
+    assert h["high_risk"]["complete"] and h["notice"] is None and h["not_read"] == {"cues": [], "escalation": [], "toxic": [], "high_risk": []} and any("Hermit AI reader read every message" in n for n in out["summary"]["notes"])
+    assert f.n["cues"] >= 1 and f.n["escalation"] >= 1 and f.n["coercion"] >= 1 and f.n["hate"] >= 1 and f.n["toxic"] >= 1 and h["tem"] is not None           # all layers ran and TEM was fed
 
 
 def test_the_hermit_option_is_refused_for_the_other_cloud_engines(client):
