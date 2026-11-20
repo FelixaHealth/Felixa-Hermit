@@ -154,3 +154,27 @@ def test_the_layer_scorer_gives_an_oracle_full_marks_and_measures_agreement_with
     res = asyncio.run(run_once(Oracle(), "m", "ollama", False, CHATS)); sc = score([res, res])
     assert sc["layers"]["cues"]["missed"] == 0 and sc["layers"]["escalation"]["missed"] == 0 and sc["layers"]["toxic"]["missed"] == 0 and sc["layers"]["dem"]["missed"] == 0 and sc["consistency"]["share"] == 1.0
     assert all(v["not_read"] == 0 for v in sc["layers"].values()) and sc["layers"]["cues"]["found"] > 10
+
+
+def test_a_thank_you_to_an_apology_is_its_acceptance_and_not_a_new_repair():
+    who = {1: "A", 2: "B", 3: "A", 4: "B", 5: "A", 6: "B", 7: "A", 8: "B"}; harm = [(2, "B", "A"), (3, "A", "B")]
+    f = fem([0, 2, 3, 3, 2, 1, 1, 1], reps=(4, 5), harm=harm)                    # FEM marks 4 (A... B's apology) and 5 (the thank-you) as repair messages: 5 answers 4
+    e = dem.read(f, speakers=who)["exchanges"][0]; assert e["repairs"] == {"tried": 1, "accepted": 1, "rejected": 0, "unanswered": 0}
+
+
+def test_a_separate_apology_from_the_other_side_still_counts_as_its_own_repair():
+    who = {1: "A", 2: "B", 3: "A", 4: "B", 5: "A", 6: "B", 7: "A", 8: "B", 9: "A", 10: "B"}; harm = [(2, "B", "A"), (3, "A", "B")]
+    f = fem([0, 2, 3, 3, 2, 2, 1, 1, 1, 1], reps=(4, 5, 9), harm=harm)           # 4 apology, 5 its thank-you (consumed); 9 is A's own apology, far from 4's answer window: counts
+    e = dem.read(f, speakers=who)["exchanges"][0]; assert e["repairs"]["tried"] == 2 and e["repairs"]["accepted"] == 2
+
+
+def test_a_reply_that_is_more_than_a_thank_you_is_still_a_repair_of_its_own():
+    who = {1: "A", 2: "B", 3: "A", 4: "B", 5: "A", 6: "B"}; harm = [(2, "B", "A"), (3, "A", "B")]
+    rungs = [{"n": 4, "rung": "R3", "to": "A"}, {"n": 5, "rung": "R3", "to": "B"}, {"n": 5, "rung": "R4", "to": "B"}]           # 5 thanks AND proposes a next step
+    e = dem.read(fem([0, 2, 3, 3, 2, 1], reps=(4, 5), harm=harm), rungs=rungs, speakers=who)["exchanges"][0]; assert e["repairs"]["tried"] >= 2 and 5 in [b["n"] for b in e["behaviours"]]          # (a message with two rungs counts once per rung: older behaviour, not changed here)
+
+
+def test_a_thank_you_in_an_exchange_without_hostile_wording_is_also_an_answer_not_a_repair():
+    who = {1: "A", 2: "B", 3: "A", 4: "B", 5: "C", 6: "D", 7: "A"}          # nobody is in conflict here (no harm events): the third-person rule, the first reply from someone else is the answer
+    e = dem.read(fem([0, 2, 3, 3, 3, 2, 1], reps=(3, 4, 5, 6), harm=[]), speakers=who)["exchanges"][0]
+    assert e["repairs"]["tried"] == 2 and e["repairs"]["accepted"] == 2

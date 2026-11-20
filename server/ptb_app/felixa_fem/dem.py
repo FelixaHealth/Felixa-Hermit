@@ -49,17 +49,23 @@ def _hits(ns: Sequence[int], rungs: Sequence[Mapping] | None, g: Sequence[int], 
     return sorted(out.values(), key=lambda h: (h["n"], h["rung"]))
 
 
-def _test(h: Mapping, ns: Sequence[int], who: Mapping[int, str], harm: Mapping[int, Mapping], in_conflict: set) -> str:
-    """accepted / rejected / unanswered for one repair message."""
+def _reply(h: Mapping, ns: Sequence[int], who: Mapping[int, str], harm: Mapping[int, Mapping], in_conflict: set) -> tuple[str, int | None]:
+    """(accepted / rejected / unanswered, the number of the message that answered) for one repair message."""
     n = h["n"]; w = who.get(n); later = [m for m in ns if m > n]
-    if w is None: return "unanswered"
+    if w is None: return "unanswered", None
     if w not in in_conflict:                                        # a third person: the next two messages from either side
         nxt = later[:2]
-        return "unanswered" if not nxt else ("rejected" if any(m in harm for m in nxt) else "accepted")
+        v = "unanswered" if not nxt else ("rejected" if any(m in harm for m in nxt) else "accepted")
+        return v, next((m for m in nxt if who.get(m) not in (None, w)), None)          # the first reply from someone else: when it is only a thank-you it is the answer, not a repair
     t = h.get("to") or next((who[m] for m in reversed([m for m in ns if m < n]) if who.get(m) not in (None, w)), None)
     for m in later[:ANSWER]:
-        if who.get(m) == t: return "rejected" if m in harm else "accepted"
-    return "unanswered"
+        if who.get(m) == t: return ("rejected" if m in harm else "accepted"), m
+    return "unanswered", None
+
+
+def _test(h: Mapping, ns: Sequence[int], who: Mapping[int, str], harm: Mapping[int, Mapping], in_conflict: set) -> str:
+    """accepted / rejected / unanswered for one repair message."""
+    return _reply(h, ns, who, harm, in_conflict)[0]
 
 
 RUNG_WORD = {"R1": "listening", "R2": "empathy", "R3": "a repair", "R4": "a proposal", "R5": "a change of behaviour"}
@@ -110,9 +116,13 @@ def read(fem: Mapping | None, tem: Mapping | None = None, rungs: Sequence[Mappin
             hits = _hits(ns, rungs, [n for e, n in g_all if e == eid], harm)
             in_conflict = {e.get("speaker") for e in harm.values()} | {e.get("target") for e in harm.values()}; in_conflict.discard(None)
             repairs = [h for h in hits if h["rung"] in ("R2", "R3", "R4")]; counts = {"tried": len(repairs), "accepted": 0, "rejected": 0, "unanswered": 0}; judged = []
+            only_r3 = {n for n in {h["n"] for h in hits} if {x["rung"] for x in hits if x["n"] == n} == {"R3"}}; consumed: set[int] = set(); kept = []          # a message with nothing but a repair (a thank-you) written by the target, in the answer window of an earlier repair, IS that repair's answer: it does not start a repair of its own
             for h in repairs:
-                v = _test(h, ns, who, harm, in_conflict) if who else None; judged.append({**h, "answer": v})
+                if h["n"] in consumed: continue
+                v, a = _reply(h, ns, who, harm, in_conflict) if who else (None, None); judged.append({**h, "answer": v}); kept.append(h)
                 if v: counts[v] += 1
+                if v == "accepted" and a in only_r3: consumed.add(a)
+            counts["tried"] = len(kept)
             c = conflict_line
             if c.get("read"):
                 if who: ok = [j for j in judged if j["answer"] == "accepted" and j["n"] >= c["peak_n"]]
