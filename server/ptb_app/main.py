@@ -16,7 +16,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import APP_VERSION, callers, categories, chat, chat_names, ingest, scrape, config, contexts, estimate, file_messages as fm, filetypes, handoff_extra, incognito, levels, limits, mask, parsing, patterns, pipeline, reading, secrets_mem, tracks, tracks_models, transcribe
+from . import APP_VERSION, callers, categories, chat, chat_names, ingest, live_twitch, scrape, config, contexts, estimate, file_messages as fm, filetypes, handoff_extra, incognito, levels, limits, mask, parsing, patterns, pipeline, reading, secrets_mem, tracks, tracks_models, transcribe
 from .engine import ptb_config
 from .store import Sweeper, store, SWEEP_SECONDS
 from . import tracks as tracks_mod
@@ -1084,6 +1084,7 @@ def create_app() -> FastAPI:
 
     from . import review_routes
     app.include_router(ingest.router)                                         # Live Source: a chat program pushes messages (ingest.py); the text stays in memory
+    app.include_router(live_twitch.router)                                    # Live Twitch: reads one public channel as a guest (live_twitch.py); the text stays in memory
     app.include_router(review_routes.router)                                  # Review and teaching: its own module and routes (README, "Review and teaching"); before the static mount
     from . import teach_routes
     app.include_router(teach_routes.router)                                   # Teaching files from the Tracks: its own module and routes (README, "Teaching files from the Tracks")
