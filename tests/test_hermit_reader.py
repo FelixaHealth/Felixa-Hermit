@@ -204,3 +204,11 @@ def test_prompt_sizes_are_measured_and_one_merged_prompt_is_far_bigger_than_any_
     s = R.prompt_sizes()
     assert s["cues"]["system"] > 8000 and s["cues_tuned"]["system"] < 3000 and s["merged"]["system"] > 2 * max(s[k]["system"] for k in ("escalation", "coercion", "hate"))
     assert all(s[k]["tokens"] < 5000 for k in ("cues", "escalation", "coercion", "hate")) and s["merged"]["tokens"] > 5000
+
+
+def test_the_cue_layer_can_be_handed_to_the_pipeline_by_message_index_and_a_missed_message_is_not_read():
+    def cues(c, u): return {"seen": last_marked(u), "r": [{"n": 2, "c": [{"id": CUE, "k": 3, "p": 4}]}]}
+    msgs = prep(["a", "b", "c"]); r = run(msgs, Fake(cues=cues)); hits, ok = R.reading_parts(r, msgs)
+    assert ok == {0, 1, 2} and list(hits) == [1] and hits[1][0].cue == CUE
+    r = run(msgs, Fake(cues=lambda c, u: callers.LlmError("claude_cli_error")))
+    assert R.reading_parts(r, msgs) == ({}, set())

@@ -274,6 +274,17 @@ def escalation_pass(res: HermitRead) -> dict:
     return {"read": {n for n, s in st.items() if s == "ok"}, "candidates": list(res.escalation)}
 
 
+def reading_parts(res: HermitRead, prepared: Sequence[Mapping]) -> tuple[dict[int, tuple], set[int]]:
+    """The cue layer in the shape of pipeline.Reading: (hits by message INDEX in `prepared`, the indexes read). Put them in `Reading.hits` and `Reading.read_ok` and the engine takes them like the cues of the old reading; an index
+    that was not read is not in `read_ok`, so it is never counted as calm. `prepared` must be the same list that was read."""
+    st = res.status.get("cues", {}); hits: dict[int, tuple] = {}; ok: set[int] = set()
+    for k, m in enumerate(prepared):
+        if st.get(m["i"]) == "ok":
+            ok.add(k)
+            if m["i"] in res.cues: hits[k] = tuple(res.cues[m["i"]])
+    return hits, ok
+
+
 def high_risk_result(res: HermitRead, prepared: Sequence[Mapping], model: str) -> dict:
     """The High Risk layer as safety_ai.read gives it (matches, held, messages, ...), plus `not_read` (numbers of messages nobody checked), `complete` and `notice`. A message the old hand-off screen set aside is quoted only as
     safety_ai.WITHHELD, as before; the proof still uses its words. Nothing here is kept: the page holds it for a person like every Safety match."""
