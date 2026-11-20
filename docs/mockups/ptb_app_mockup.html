@@ -1411,6 +1411,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 #flow .so-steps li i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--card);font-style:normal;font-size:12px;display:grid;place-items:center;font-weight:600}
 #source .so-drop{border:1.5px dashed var(--line2);border-radius:14px;padding:26px 16px;text-align:center;background:var(--s1);transition:.15s;cursor:pointer}
 #source .so-drop:hover{background:#f1efe8}
+#source .so-inl{margin-top:14px}#source .so-inl:empty,#flow .so-inl:empty{display:none}#flow .so-inl{margin:4px 0 10px}#flow .so-drop{border:1.5px dashed var(--line2);border-radius:14px;padding:22px 16px;text-align:center;background:var(--s1);cursor:pointer}#flow .so-drop b{display:block;font-size:15px}#flow .so-drop span{font-size:12px;color:var(--ink2)}#flow .fl-opt.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 #source .so-drop b{display:block;font-size:15px}
 #source .so-drop span{font-size:12px;color:var(--ink2)}
 #source .so-in{width:100%;border:1px solid var(--line2);border-radius:12px;padding:12px 14px;font:inherit;background:var(--card)}
@@ -1741,7 +1742,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 <!-- SOURCE -->
 <section id="source" class="hide">
   <div class="top"><h1>Source</h1><button class="so-i so-i-lg" id="so-info" aria-label="About Source" title="About Source">i</button><button class="so-btn pri hide" id="so-back" type="button">Back to the analysis</button></div>
-  <div class="so-home"><div class="so-tabs" id="so-tabs" role="tablist"></div><div class="so-hint" id="so-hint"></div><div class="so-opts" id="so-opts"></div></div>
+  <div class="so-home"><div class="so-tabs" id="so-tabs" role="tablist"></div><div class="so-hint" id="so-hint"></div><div class="so-opts" id="so-opts"></div><div class="so-inl" id="so-inl"></div></div>
   <div id="so-lists"></div>
   <div class="so-ov hide" id="so-ov"><div class="so-md" role="dialog" aria-modal="true" aria-labelledby="so-mt"><div class="so-mh"><h2 id="so-mt"></h2><button class="so-x" id="so-x" aria-label="Close">&times;</button></div><div id="so-mb"></div></div></div>
 </section>
@@ -3322,9 +3323,11 @@ show('radar');
   const num=v=>typeof v==='number'?v:+String(v).replace(/,/g,'')||0;
   const stCls=r=>r.st==='Live'?'live':r.st==='Ready'?'ok':r.st==='Waiting'?'':'warn';
   /* popup: a stack of views; X goes back one view, the last X closes */
+  let inlineHost=null;
   function render(){
     const v=stack[stack.length-1];
-    if(!v){ $('so-ov').classList.add('hide'); return; }
+    if(!v){ $('so-ov').classList.add('hide'); [$('so-inl'),inlineHost].forEach(e=>{ if(e) e.innerHTML=''; }); inlineHost=null; document.querySelectorAll('#so-opts .so-opt.on').forEach(x=>x.classList.remove('on')); return; }
+    if(v.inline&&(inlineHost||$('so-inl'))){ const h=inlineHost||$('so-inl'); $('so-ov').classList.add('hide'); h.innerHTML=v.html(); v.bind&&v.bind(); return; }
     $('so-ov').classList.remove('hide'); $('so-mt').innerHTML=v.title; $('so-mb').innerHTML=v.html(); v.bind&&v.bind(); $('so-x').focus();
   }
   const push=v=>{stack.push(v);render();};
@@ -3660,10 +3663,10 @@ show('radar');
     };
     push({title:`<span class="so-ic sc">${IC.dl}</span>Decipher Lab`,html:()=>screens['1'](),bind});
   }
-  function form(pick,rep){
+  function form(pick,rep,inl){
     if(pick==='dl') return dlWizard(rep);
     const g=GK(pick), t=G.flatMap(x=>x[3]).find(i=>i[0]===pick);
-    push({title:`<span class="so-ic ${g[0]}">${IC[pick]}</span>${rep?'Replace ':''}${t[1]}`,html:()=>{
+    push({inline:!!inl,title:`<span class="so-ic ${g[0]}">${IC[pick]}</span>${rep?'Replace ':''}${t[1]}`,html:()=>{
       let h='';
       if(pick==='api') h=`<div style="margin-bottom:10px">Your app sends each message to this address with a key.</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="so-code">https://radar.example/ingest</span><button class="so-btn sm" id="mk-key">Create key</button><span id="key" class="so-code hide">rk_live_7f3a…c91e</span></div><div class="so-hint" style="margin:6px 2px 0">The key is shown once.</div>`;
       if(pick==='discord') h=steps(['Add the Vibecheck bot to your Discord server.','Choose the channels it may read.','Messages arrive here.'])+sel('dc','Server',['My Discord server','Another server']);
@@ -3728,14 +3731,15 @@ show('radar');
   $('so-info').onclick=()=>info('page');
   function home(tab){
     const g=G.find(x=>x[0]===tab);
+    stack=[]; inlineHost=null; $('so-inl').innerHTML='';
     $('so-tabs').innerHTML=G.map(x=>`<button class="so-tab${x[0]===tab?' on':''}" role="tab" aria-selected="${x[0]===tab}" data-t="${x[0]}">${IC[x[0]]}${x[1]}</button>`).join('');
     $('so-hint').textContent=g[2];
     $('so-opts').innerHTML=g[3].map(i=>`<button class="so-opt" data-k="${i[0]}"><span class="so-ic ${tab}">${IC[i[0]]}</span><span style="flex:1;min-width:0"><b>${i[1]}</b><span class="d">${i[2]}</span></span><span class="so-tag ${TAG[i[3]][1]}">${TAG[i[3]][0]}</span><span class="so-i" role="button" tabindex="0" data-info="${i[0]}" aria-label="About ${i[1]}" title="About ${i[1]}">i</span></button>`).join('');
     $('so-tabs').querySelectorAll('.so-tab').forEach(b=>b.onclick=()=>home(b.dataset.t));
-    $('so-opts').querySelectorAll('.so-opt').forEach(b=>b.onclick=()=>form(b.dataset.k,null));
+    $('so-opts').querySelectorAll('.so-opt').forEach(b=>b.onclick=()=>{ if(['text','voice'].includes(b.dataset.k)){ stack=[]; inlineHost=null; render(); $('so-opts').querySelectorAll('.so-opt').forEach(x=>x.classList.toggle('on',x===b)); form(b.dataset.k,null,true); } else form(b.dataset.k,null); });
     $('so-opts').querySelectorAll('.so-i').forEach(b=>{ const go=e=>{ e.stopPropagation(); e.preventDefault(); info(b.dataset.info); }; b.onclick=go; b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' ') go(e); }; });
   }
-  window.SRC={all:()=>S,name:k=>NAME[k],ic:k=>IC[k],grp:k=>GK(k)[0],G:G,TAG:TAG,open:k=>form(k,null)};
+  window.SRC={all:()=>S,name:k=>NAME[k],ic:k=>IC[k],grp:k=>GK(k)[0],G:G,TAG:TAG,open:k=>form(k,null),inline:(k,el)=>{ stack=[]; inlineHost=el; form(k,null,true); }};
   home('live');
   list(); boot();
 })();
@@ -3766,7 +3770,7 @@ show('radar');
     if(step===1){
       const L=getSrc().filter(usable), G=window.SRC.G, tab=st.tab||'live', g=G.find(x=>x[0]===tab), T=window.SRC.TAG;
       return head(1,'Where is the chat from?')+`<div class="so-tabs" id="fl-tabs" role="tablist">${G.map(x=>`<button class="so-tab${x[0]===tab?' on':''}" role="tab" aria-selected="${x[0]===tab}" data-t="${x[0]}">${window.SRC.ic(x[0])}${x[1]}</button>`).join('')}</div><div class="so-hint">${g[2]}</div>`
-        +g[3].map(i=>`<button class="fl-opt" type="button" data-k="${i[0]}"><span class="so-ic ${tab}">${window.SRC.ic(i[0])}</span><span class="t"><b>${i[1]}</b><span>${i[2]}</span></span><span class="so-tag ${T[i[3]][1]}">${T[i[3]][0]}</span></button>`).join('')
+        +g[3].map(i=>`<button class="fl-opt${st.pick===i[0]?' on':''}" type="button" data-k="${i[0]}"><span class="so-ic ${tab}">${window.SRC.ic(i[0])}</span><span class="t"><b>${i[1]}</b><span>${i[2]}</span></span><span class="so-tag ${T[i[3]][1]}">${T[i[3]][0]}</span></button>`).join('')+'<div class="so-inl" id="fl-inl"></div>'
         +(L.length?`<div class="fl-k">Or use one you already added</div>`+L.map(x=>{ const gg=window.SRC.grp(x.k); return `<button class="fl-opt" role="radio" aria-checked="${st.src===x.id}" data-id="${x.id}"><span class="so-ic ${gg}">${window.SRC.ic(x.k)}</span><span class="t"><b>${window.SRC.name(x.k)}</b></span><span class="tag">${x.st}</span></button>`; }).join(''):'')
         +act(0,'Next',!r||!usable(r));
     }
@@ -3804,13 +3808,13 @@ show('radar');
     const fr=$('fl-fr'); if(fr) fr.querySelectorAll('button').forEach(b=>b.onclick=()=>{ st.frame=b.dataset.f; paint(); });
     const sc=$('fl-sc'); if(sc) sc.querySelectorAll('button').forEach(b=>b.onclick=()=>{ st.sens=b.dataset.s; paint(); });
     if($('fl-from')){ $('fl-from').onchange=e=>{ st.from=e.target.value; paint(); }; $('fl-to').onchange=e=>{ st.to=e.target.value; paint(); }; }
-    const ft=$('fl-tabs'); if(ft) ft.querySelectorAll('.so-tab').forEach(b=>b.onclick=()=>{ st.tab=b.dataset.t; paint(); });
-    box.querySelectorAll('.fl-opt[data-k]').forEach(b=>b.onclick=()=>{ st.n0=getSrc().length; window.FLOWBACK=true; show('source'); window.SRC.open(b.dataset.k); });
+    const ft=$('fl-tabs'); if(ft) ft.querySelectorAll('.so-tab').forEach(b=>b.onclick=()=>{ st.tab=b.dataset.t; st.pick=null; paint(); });
+    box.querySelectorAll('.fl-opt[data-k]').forEach(b=>b.onclick=()=>{ st.n0=getSrc().filter(usable).length; if(['text','voice'].includes(b.dataset.k)){ st.pick=b.dataset.k; paint(); } else { window.FLOWBACK=true; show('source'); window.SRC.open(b.dataset.k); } });
     if($('fl-bk')) $('fl-bk').onclick=()=>{ step--; paint(); };
     if($('fl-nx')) $('fl-nx').onclick=()=>{ if(step===5) run(); else { step++; paint(); } };
   }
-  function paint(){ $('fl-box').innerHTML=screen(); bind(); }
-  window.FLOWREFRESH=()=>{ if(step===1&&!$('flow').classList.contains('hide')){ if(!cur()){ const f=getSrc().find(usable); st.src=f?f.id:null; } paint(); } };
+  function paint(){ $('fl-box').innerHTML=screen(); bind(); if(step===1&&st.pick&&$('fl-inl')) window.SRC.inline(st.pick,$('fl-inl')); }
+  window.FLOWREFRESH=()=>{ if(step===1&&!$('flow').classList.contains('hide')){ const L=getSrc().filter(usable); if(st.pick&&L.length>(st.n0||0)){ st.src=Math.max(...L.map(x=>x.id)); st.pick=null; st.n0=L.length; } else if(!cur()){ const f=L[0]; st.src=f?f.id:null; } paint(); } };
   $('so-back').onclick=()=>{ window.FLOWBACK=false; show('flow'); const L=getSrc().filter(usable); if(L.length>(st.n0||0)){ st.src=Math.max(...L.map(x=>x.id)); } else if(!cur()&&L.length) st.src=L[0].id; paint(); };
   document.querySelector('.nvplus').addEventListener('click',()=>reset());
   reset();
