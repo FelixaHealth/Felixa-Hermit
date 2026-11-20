@@ -9,4 +9,4 @@ Felixa Hermit reads the public chat of one Twitch channel while it is live. No k
 - **People:** the Twitch user id becomes a keyed hash (key made at start-up, never saved), then P1, P2, P3. No name or id is stored.
 - **Limits:** public channels only. At most 5 channels at once. Twitch may change or close the feed without notice.
 - **Tests:** `tests/test_live_twitch.py` (a made-up IRC server on this computer). Checked once by hand against live public channels: it connected and filled the window (87 messages from 80 people in 15 seconds on one busy channel).
-- **Not done yet:** the real web page (`web/`) does not show this source. The clickable mockup does (Source, Live tab, "Twitch live").
+- **In the real app:** Settings > Live sources (`web/js/live_sources.js`) connects a channel, lists live sources and stops them. **Not done yet:** a full Source page with Upload and Scrape tabs, and feeding a live source into an analysis.
