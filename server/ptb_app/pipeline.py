@@ -1191,6 +1191,8 @@ def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], No
     out["hermit"] = {"reader_version": hermit_reader.READER_VERSION, "escalation": {**{k: sorted(v) if isinstance(v, set) else v for k, v in hermit_reader.escalation_pass(res).items()}},
                      "high_risk": hermit_reader.high_risk_result(res, prepared, model), "not_read": {l: list(v) for l, v in res.not_read.items()}, "status_counts": {l: {k: v for k, v in c.items() if k in ("ok", "missing", "unparsable", "skipped", "unavailable")} for l, c in res.coverage.items()},
                      "notice": res.notice, **{k: v for k, v in hermit_tem.read(res, prepared, model, (req.get("context") or {}).get("game_setting")).items()}}
+    merged = hermit_tem.merge_into_safety(out.get("safety"), out["hermit"]["high_risk"], out["hermit"])                  # the AI's High Risk and Toxic matches join the Safety list; TEM there is the AI-fed one
+    if merged is not None: out["safety"] = merged
     if dem_model.DEM_ON and "fem" in out: out["dem"] = dem_model.read(out["fem"], out["hermit"].get("tem"))                 # DEM over FEM and the Hermit-fed TEM
     return out
 

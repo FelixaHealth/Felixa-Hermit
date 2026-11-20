@@ -102,3 +102,14 @@ def test_dem_describes_the_falls_from_the_hermit_fed_fem_and_tem(client, monkeyp
     f = Pretend(); monkeypatch.setattr(callers, "ollama_models", lambda: [{"id": "qwen2.5:14b", "label": "q"}]); monkeypatch.setattr(callers, "make_caller", lambda key, chat=False: f)
     job = analyse(client, {"key": "ollama", "model": "qwen2.5:14b", "reader": "hermit"}, ["escalation"]).json()["job_id"]; wait_job(client, job); out = client.get(f"/api/jobs/{job}").json()["result"]
     assert out["dem"]["status"] in ("read", "not_read") and out["dem"]["version"].startswith("0.1.0") and all(e["resolved"] == "not_read" for e in out["dem"]["exchanges"])
+
+
+def test_the_hermit_high_risk_and_toxic_matches_join_the_safety_list_and_say_what_was_not_read(client, monkeypatch):
+    co = lambda c, u: {"seen": 99, "items": [{"n": 1, "act": "harm_threat", "target": "P2", "stance": "endorsed", "quote": "x"}]}
+    f = Pretend(); monkeypatch.setattr(callers, "ollama_models", lambda: [{"id": "qwen2.5:14b", "label": "q"}]); monkeypatch.setattr(callers, "make_caller", lambda key, chat=False: f)
+    job = analyse(client, {"key": "ollama", "model": "qwen2.5:14b", "reader": "hermit"}).json()["job_id"]; wait_job(client, job); out = client.get(f"/api/jobs/{job}").json()["result"]
+    s = out["safety"]; assert s["hermit_notice"] is None and s["hermit_not_read"] == [] and s["tem"] is not None and s["summary"]["matches"] == len(s["matches"])
+    f = Pretend(coercion=lambda c, u: callers.LlmError("claude_cli_timeout"))
+    monkeypatch.setattr(callers, "make_caller", lambda key, chat=False: f)
+    job = analyse(client, {"key": "ollama", "model": "qwen2.5:14b", "reader": "hermit"}).json()["job_id"]; wait_job(client, job); s = client.get(f"/api/jobs/{job}").json()["result"]["safety"]
+    assert s["hermit_not_read"] and "could not read" in s["hermit_notice"] and s["hermit_notice"] in s["limits"]

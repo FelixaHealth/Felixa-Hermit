@@ -235,3 +235,12 @@ def test_tem_is_fed_from_the_ai_high_risk_wins_and_a_stop_request_is_taken_from_
     assert [x["messages"] for x in out["toxic"]["matches"]] == [[1]]
     assert hermit_tem.read(run(msgs, Fake(toxic=lambda c, u: callers.LlmError("claude_cli_timeout"))), msgs, "m")["complete"] is False
     assert hermit_tem.read(None, msgs, "m") == {"tem": None, "toxic": {"matches": [], "promoted": [], "dropped": 0}, "high_risk_matches": 0, "complete": False}
+
+
+def test_merging_into_the_safety_list_adds_the_ai_matches_and_keeps_the_word_rule_ones_and_a_copy_is_returned():
+    from ptb_app import hermit_tem
+    word = {"matches": [{"id": "S001", "valence": "risk", "incident": "x"}], "held": [], "messages": {}, "toxic": {"matches": [], "summary": {}}, "summary": {"matches": 1}, "limits": [], "tem": {"v": "words"}}
+    hr = {"matches": [{"id": "A001", "valence": "risk", "incident": "A-1", "messages": [1]}, {"id": "S001", "valence": "risk"}], "held": [{"match": "A001", "n": 1}], "messages": {"1": {"quote": "q"}}, "not_read": [2], "notice": "N"}
+    out = hermit_tem.merge_into_safety(word, hr, {"tem": {"v": "ai"}, "toxic": {"matches": [{"id": "T001"}]}})
+    assert [m["id"] for m in out["matches"]] == ["S001", "A001"] and out["held"] == [{"match": "A001", "n": 1}] and out["tem"] == {"v": "ai"} and out["tem_words"] == {"v": "words"} and out["toxic"]["matches"] == [{"id": "T001"}]
+    assert out["hermit_not_read"] == [2] and "N" in out["limits"] and len(word["matches"]) == 1 and hermit_tem.merge_into_safety(None, hr, {}) is None
