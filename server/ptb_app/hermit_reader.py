@@ -34,6 +34,9 @@ BREAKER = 2                                     # failed windows in a row before
 RETRY = 1
 CALL_FAILED = frozenset({"timeout", "unavailable", "call_failed"})          # a call that failed outright: not retried
 UNUSABLE = {"empty": "unparsable", "not_json": "unparsable", "wrong_shape": "unparsable", "no_match": "unparsable"}
+TRANSIENT = frozenset({"claude_cli_slow", "anthropic_rate_limited", "anthropic_overloaded", "anthropic_unreachable"})          # the service turned this call away: the next one may not be (callers.SPECIFIC minus FATAL)
+WAITS = (2.0, 6.0)                              # seconds to wait before asking again; two more tries at most, then the call fails like any other
+SLEEP = asyncio.sleep                           # replaced in tests
 NOTICE = "High Risk could not read {n} of {total} messages. Nobody has checked them, so do not take silence as safe."
 
 
@@ -70,16 +73,18 @@ class _Guard:
 
     async def __call__(self, system: str, user: str, model: str, schema: dict | None) -> Any:
         system, user = callers._outgoing(self.caller, system), callers._outgoing(self.caller, user)
-        self.count["calls"] += 1
-        try:
-            r = self.caller(system, user, model, schema)
-            return await r if inspect.isawaitable(r) else r
-        except callers.LlmError as e:
-            self.codes[e.code] += 1; raise
-        except asyncio.CancelledError:
-            raise
-        except Exception:
-            self.codes["call_failed"] += 1; raise
+        for wait in (*WAITS, None):
+            self.count["calls"] += 1
+            try:
+                r = self.caller(system, user, model, schema)
+                return await r if inspect.isawaitable(r) else r
+            except callers.LlmError as e:
+                if e.code in TRANSIENT and wait is not None: self.count["waits"] += 1; await SLEEP(wait); continue          # a busy service: wait and ask the SAME question again (halving would not help)
+                self.codes[e.code] += 1; raise
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                self.codes["call_failed"] += 1; raise
 
 
 def consent_problem(engine: str, consent: Any) -> str | None:

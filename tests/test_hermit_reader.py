@@ -254,3 +254,17 @@ def test_the_dem_layer_keeps_only_real_rungs_the_author_means_aimed_at_a_real_la
     assert [(c["n"], c["rung"], c["to"]) for c in r.dem] == [(1, "R2", "P2"), (2, "R4", None)] and set(r.status["dem"].values()) == {"ok"}
     r = run(prep(["a", "b"]), Fake(dem=lambda c, u: callers.LlmError("claude_cli_timeout")))
     assert r.not_read["dem"] == (1, 2) and set(r.status["cues"].values()) == {"ok"}
+
+
+def test_a_busy_service_is_waited_for_and_asked_again_twice_then_the_call_fails_like_any_other():
+    waits = []
+    async def nap(s): waits.append(s)
+    old = R.SLEEP; R.SLEEP = nap
+    try:
+        f = Fake(cues=lambda c, u: callers.LlmError("claude_cli_slow") if c <= 2 else {"seen": last_marked(u), "r": []})
+        r = run(prep(["a", "b"]), f)
+        assert set(r.status["cues"].values()) == {"ok"} and f.n["cues"] == 3 and waits == [2.0, 6.0] and r.coverage["cues"]["calls"] == 3
+        waits.clear(); f = Fake(cues=lambda c, u: callers.LlmError("claude_cli_slow")); r = run(prep(["a", "b"]), f)
+        assert f.n["cues"] == 3 and set(r.status["cues"].values()) == {"missing"} and waits == [2.0, 6.0]            # three asks, no more
+        waits.clear(); f = Fake(cues=lambda c, u: callers.LlmError("claude_cli_error")); run(prep(["a"]), f); assert f.n["cues"] == 1 and waits == []             # any other error: not asked again
+    finally: R.SLEEP = old

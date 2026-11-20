@@ -128,3 +128,29 @@ def test_the_rung_set_can_be_scored_an_oracle_agrees_a_silent_model_misses_and_a
     o = asyncio.run(run(Oracle())); assert o["not_read"] == 0 and o["trap_false_alarms"] == 0 and all(v["missed"] == 0 and v["extra"] == 0 for v in o["rungs"].values()) and sum(v["agreed"] for v in o["rungs"].values()) == sum(len(r) for r in lab.values())
     s = asyncio.run(run(Silent())); assert s["not_read"] == 0 and sum(v["agreed"] for v in s["rungs"].values()) == 0 and sum(v["missed"] for v in s["rungs"].values()) == sum(len(r) for r in lab.values())
     assert asyncio.run(run(Broken()))["not_read"] == o["messages"]
+
+
+def test_the_layer_scorer_gives_an_oracle_full_marks_and_measures_agreement_with_itself():
+    import asyncio, json, re
+    from hermit_eval import run_once, score
+    from hermit_eval_sets import CHATS
+    lab = {m["text"]: m for c in CHATS.values() for m in c}
+
+    class Oracle:                                                                                          # answers each layer from the labels
+        async def __call__(self, system, user, model, schema):
+            rows = re.findall(r"^[>\s]*\[?(\d+)[\].]\s*(?:P\d|[A-Z]):?\s*(.*?)(?: \(answers \[\d+\]\))?$", user, re.M)
+            if "check one claim" in system: return json.dumps({"answer": "yes"}), {}
+            lo_hi = re.search(r"from \[(\d+)\] to \[(\d+)\]", user); lo, hi = (int(lo_hi.group(1)), int(lo_hi.group(2))) if lo_hi else (0, 10 ** 6)
+            marked = [(int(n), t) for n, t in rows if lo <= int(n) <= hi and t in lab]
+            if "cue ids" in system:
+                marked = [(int(n), t) for n, t in re.findall(r"^>>(\d+)\. [A-Z]: (.*)$", user, re.M)]
+                return json.dumps({"seen": max(n for n, _ in marked), "r": [{"n": n, "c": [{"id": c, "k": 2, "p": 3} for c in lab[t].get("cues", [])]} for n, t in marked if lab.get(t, {}).get("cues")]}), {}
+            seen = max(n for n, _ in marked)
+            if "signs of escalation" in system: return json.dumps({"seen": seen, "r": [{"n": n, "e": [{"c": c, "i": 1, "s": "endorsed"} for c in lab[t].get("esc", [])]} for n, t in marked]}), {}
+            if "open toxic wording" in system: return json.dumps({"seen": seen, "r": [{"n": n, "t": [{"c": c, "s": "endorsed"} for c in lab[t].get("toxic", [])]} for n, t in marked]}), {}
+            if "calming behaviour" in system: return json.dumps({"seen": seen, "r": [{"n": n, "d": [{"c": c, "s": "endorsed"} for c in lab[t].get("dem", [])]} for n, t in marked]}), {}
+            acts = [(n, a, t) for n, t in marked for a in lab[t].get("hr", []) if (a in ("demand", "refusal", "exposure_threat")) == ("harm_threat" in system or "refusal" in system.split("Definitions")[0])]
+            return json.dumps({"seen": seen, "items": [{"n": n, "act": a, "characteristic": "race_origin" if a == "dehumanisation" else None, "target": None, "tied_to": None, "stance": "endorsed", "quote": t[:30]} for n, a, t in acts]}), {}
+    res = asyncio.run(run_once(Oracle(), "m", "ollama", False, CHATS)); sc = score([res, res])
+    assert sc["layers"]["cues"]["missed"] == 0 and sc["layers"]["escalation"]["missed"] == 0 and sc["layers"]["toxic"]["missed"] == 0 and sc["layers"]["dem"]["missed"] == 0 and sc["consistency"]["share"] == 1.0
+    assert all(v["not_read"] == 0 for v in sc["layers"].values()) and sc["layers"]["cues"]["found"] > 10
