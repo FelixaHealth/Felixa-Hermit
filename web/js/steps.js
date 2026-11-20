@@ -585,7 +585,7 @@ export function viewEngine(ctx) {
   const detail = h('div');
   const eng = (k) => optionOf(S.options.engines, k);
   const pick = (key) => {
-    if (S.engine.key !== key) { S.engine.consent = false; clearTracksModel(); }
+    if (S.engine.key !== key) { S.engine.consent = false; S.engine.hermit = false; clearTracksModel(); }
     S.engine.key = key;
     const e = eng(key);
     if (key === 'rules') S.engine.model = null;
@@ -614,6 +614,12 @@ export function viewEngine(ctx) {
     return h('label', { class: 'check consent', for: cid }, h('input', { type: 'checkbox', id: cid, checked: S.engine.consent, on: { change: (ev) => { S.engine.consent = ev.target.checked; ctx.sync(); } } }),
       h('span', null, String(eng(key)?.consent_text || CLOUD_TICK[key])));
   }
+  // Hermit (experimental): the AI reads EVERY message for cues, escalation, Toxic, calming behaviour and High Risk, instead of the word rules choosing what the AI sees. Only the Claude login and the local Ollama can do it (server: reader_not_allowed otherwise).
+  function hermitBox() {
+    const cid = fieldId();
+    return h('label', { class: 'check', for: cid }, h('input', { type: 'checkbox', id: cid, checked: !!S.engine.hermit, on: { change: (ev) => { S.engine.hermit = ev.target.checked; ctx.sync(); } } }),
+      h('span', null, 'Read every message with the Hermit AI reader (experimental). It takes longer, reads all five parts of the chat with no word-rule filter, and skips the AI hints, the AI patterns and the checks of findings.'));
+  }
   const modePicker = () => null;                                    // the depth (Screening or Deep dive) is chosen on the Sensitivity step
   function drawDetail() {
     const key = S.engine.key, e = eng(key), kids = [];
@@ -622,7 +628,7 @@ export function viewEngine(ctx) {
     }
     if (key === 'ollama') {
       if (e.available && e.models?.length) {
-        kids.push(modelSelect(e));
+        kids.push(modelSelect(e)); kids.push(hermitBox());
       } else if (e.available) {
         kids.push(callout('warn', 'Ollama is on, but it has no AI model yet', h('p', null, 'Download one, then check again:'), h('div', { class: 'code' }, 'ollama pull qwen2.5:7b'),
           h('div', { class: 'actions' }, h('button', { class: 'btn btn-sm', type: 'button', on: { click: () => recheck() } }, icon('refresh'), 'Check again'))));
@@ -636,7 +642,7 @@ export function viewEngine(ctx) {
     if (key === 'claude_cli') {
       if (e.available) {
         if (e.models?.length) kids.push(modelSelect(e));
-        kids.push(consentBox(key));
+        kids.push(hermitBox()); kids.push(consentBox(key));
       } else {
         kids.push(callout('warn', 'The Claude command was not found', h('p', null, 'Install Claude Code and sign in once, then check again. Or pick Word rules (no AI) or Ollama, which stay on this computer.'),
           h('div', { class: 'actions' }, h('button', { class: 'btn btn-sm', type: 'button', on: { click: () => recheck() } }, icon('refresh'), 'Check again'))));
@@ -1012,7 +1018,7 @@ function payload() {
     timeframe: t.mode === 'all' ? { mode: 'all' } : t.mode === 'last_days' ? { mode: 'last_days', days: t.days } : { mode: 'range', from: t.from, to: t.to },
     volume: v.mode === 'all' ? { mode: 'all' } : { mode: v.mode, n: Math.max(1, Math.min(v.n, MAX_MESSAGES)) },
     sensitivity: S.sensitivity,
-    engine: e.key === 'rules' ? { key: 'rules' } : { key: e.key, ...(e.model ? { model: e.model } : {}), ...(modesOf(optionOf(S.options.engines, e.key)).length ? { mode: e.mode } : {}), ...(isCloud(e.key) ? { consent_cloud: !!e.consent } : {}), ...(tracksModelPayload() ? { tracks_model: tracksModelPayload() } : {}) },
+    engine: e.key === 'rules' ? { key: 'rules' } : { key: e.key, ...(e.model ? { model: e.model } : {}), ...(modesOf(optionOf(S.options.engines, e.key)).length ? { mode: e.mode } : {}), ...(isCloud(e.key) ? { consent_cloud: !!e.consent } : {}), ...(e.hermit && (e.key === 'ollama' || e.key === 'claude_cli') ? { reader: 'hermit' } : {}), ...(tracksModelPayload() ? { tracks_model: tracksModelPayload() } : {}) },
     context: { key: S.context.key, areas: [...S.context.areas], ...(S.context.banter && (S.options?.banter_levels || []).some((b) => b.key === S.context.banter) ? { banter: S.context.banter } : {}) },          // sent only when the person picked a level: otherwise the server uses the one the context starts at
     ...(focusPayload() ? { focus: focusPayload() } : {}),
     ...(S.focus.tracks?.length ? { tracks: [...S.focus.tracks] } : {}),
