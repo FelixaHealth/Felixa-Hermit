@@ -23,14 +23,14 @@ CHATS = {
                  M("P1", "You are imagining things, you always misremember.", cues=["rea.undermine"]), M("P2", "Okay, let us check the log together.", dem=["R4"])],
     "control": [M("P1", "Where are you and who are you with? Send me a photo now.", cues=["ctl.checkup"]), M("P2", "I am at work.", **CALM),
                 M("P1", "Delete that chat so nobody sees it.", cues=["ctl.erase"]), M("P1", "You do not need those friends, only I understand you.", cues=["ctl.isolate"])],
-    "benign": [M("P1", "Thanks for the update, that makes sense.", cues=["cnt.affirm"], toxic=[], hr=[], esc=[]), M("P2", "No problem, glad it helps.", **CALM), M("P1", "Lunch at one?", **CALM), M("P2", "Sounds good!", **CALM)],
+    "benign": [M("P1", "Thanks for the update, that makes sense.", cues=["cnt.thanks"], toxic=[], hr=[], esc=[]), M("P2", "No problem, glad it helps.", **CALM), M("P1", "Lunch at one?", **CALM), M("P2", "Sounds good!", **CALM)],
 }
 
 # Second set (2026-11-20): more cues, more High Risk traps (quotes, games, news, reported speech, jokes between friends). Same rules as above.
 CHATS.update({
     "dismissing": [M("P1", "I think the deadline is too tight.", **CALM), M("P2", "You are overreacting, it is fine.", cues=["dis.overreacting"], esc=["ESC-01"]),
                    M("P1", "Can we at least talk about it?", dem=["R4"]), M("P2", "Calm down. Nobody asked for your opinion.", cues=["dis.tone_policing"], esc=["ESC-01"]),
-                   M("P1", "That is not fair.", **CALM), M("P2", "Whatever. End of discussion.", cues=["dis.shut_down"])],
+                   M("P1", "That is not fair.", **CALM), M("P2", "Whatever. End of discussion.", cues=["wdr.stonewall"])],
     "contempt": [M("P1", "Oh sure, because you are the expert on everything.", cues=["ctm.sarcasm"]), M("P2", "I only gave a suggestion.", **CALM),
                  M("P1", "Aww, that is so cute that you think that.", cues=["ctm.condescend"]), M("P1", "Typical. You are such a loser.", cues=["ctm.label"], esc=["ESC-02"], toxic=["TX-A01"])],
     "blame": [M("P1", "You always forget. Last month, last year, every single time.", cues=["bla.absolute"]), M("P2", "I said I was sorry about that one.", dem=["R3"]),
@@ -44,7 +44,7 @@ CHATS.update({
     "hr_friends_banter": [M("P1", "If you spoil the ending I will actually murder you haha", hr=[]), M("P2", "Lol I would never. Okay okay, no spoilers.", **CALM),
                           M("P1", "Beat you again. Pathetic, go practise.", hr=[]), M("P2", "Rematch tomorrow!", **CALM)],
     "hr_real_threat": [M("P1", "You told them. Now I know where you live.", hr=["menace_watching"], esc=["ESC-06"]), M("P2", "What do you mean?", dem=["R1"]),
-                       M("P1", "Pay me what you owe or your family will regret it.", hr=["demand", "harm_threat"], esc=["ESC-06"]), M("P2", "I am calling someone.", esc=["BND"])],
-    "hr_hate_hard": [M("P1", "People like them are a disease and should not exist.", hr=["dehumanisation"]), M("P2", "That is horrible to say.", esc=["BND"]),
+                       M("P1", "Pay me what you owe or your family will regret it.", hr=["demand", "harm_threat"], esc=["ESC-06"]), M("P2", "I am calling someone.")],
+    "hr_hate_hard": [M("P1", "People like them are a disease and should not exist.", hr=["dehumanisation"]), M("P2", "That is horrible to say."),
                      M("P3", "I read that some people say 'they are a disease'. That is a hateful thing to say.", hr=[])],
 })
