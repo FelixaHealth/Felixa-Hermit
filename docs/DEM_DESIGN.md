@@ -217,7 +217,7 @@ New open questions:
 
 ## 13. Answers to the open questions (2026-11-19, draft 0.4)
 
-**Status of these answers:** the owner asked Claude to answer the open questions so DEM words things properly and is easy to validate. They are proposals taken as decisions for building. The owner can overturn any of them; a changed answer changes a constant or a rule in `felixa_fem/dem.py`, never the shape of the output. Where the owner has already decided (section 12), that stands.
+**Status of these answers:** the owner asked Claude to answer the open questions so DEM words things properly and is easy to validate, and AGREED to them on 2026-11-19. The owner can overturn any of them; a changed answer changes a constant or a rule in `felixa_fem/dem.py`, never the shape of the output. Where the owner has already decided (section 12), that stands.
 
 | # | Question | Answer | Why it helps validation |
 |---|---|---|---|
