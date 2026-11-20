@@ -1582,6 +1582,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 #flow .fl-act{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap}
 #flow .fl-back{border:0;background:transparent;color:var(--ink2);cursor:pointer;font-size:14px;padding:10px 6px}
 #flow .wz-go[disabled]{opacity:.4;cursor:not-allowed}
+#flow .so-tabs{display:flex;gap:4px;background:var(--s1);border-radius:14px;padding:4px;margin:0 0 6px}#flow .so-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border:0;background:transparent;border-radius:10px;padding:9px 10px;cursor:pointer;font:inherit;font-weight:550;color:var(--ink2)}#flow .so-tab.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}#flow .so-tab svg{width:16px;height:16px}#flow .so-hint{font-size:13px;color:var(--ink2);margin:6px 2px 10px}#flow .so-tag{font-size:11px;border-radius:999px;padding:1px 8px;margin-left:auto;white-space:nowrap;background:var(--s1);color:var(--ink2)}#flow .so-tag.ok{background:var(--good-b);color:var(--good)}#flow .so-tag.key{background:var(--warn-b);color:var(--warn)}
 #flow .fl-opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 8px;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;font:inherit;color:inherit;transition:.15s}
 #flow .fl-opt:hover:not([disabled]){border-color:var(--ink)}
 #flow .fl-opt[aria-checked=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
@@ -3734,7 +3735,7 @@ show('radar');
     $('so-opts').querySelectorAll('.so-opt').forEach(b=>b.onclick=()=>form(b.dataset.k,null));
     $('so-opts').querySelectorAll('.so-i').forEach(b=>{ const go=e=>{ e.stopPropagation(); e.preventDefault(); info(b.dataset.info); }; b.onclick=go; b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' ') go(e); }; });
   }
-  window.SRC={all:()=>S,name:k=>NAME[k],ic:k=>IC[k],grp:k=>GK(k)[0]};
+  window.SRC={all:()=>S,name:k=>NAME[k],ic:k=>IC[k],grp:k=>GK(k)[0],G:G,TAG:TAG,open:k=>form(k,null)};
   home('live');
   list(); boot();
 })();
@@ -3763,10 +3764,11 @@ show('radar');
   function screen(){
     const r=cur();
     if(step===1){
-      const L=getSrc();
-      return head(1,'Pick a source')+(L.length?L.map(x=>{ const g=window.SRC.grp(x.k), ok=usable(x), m=/^[\d,]+$/.test(String(x.msgs))?x.msgs+' messages':x.msgs;
-        return `<button class="fl-opt" role="radio" aria-checked="${st.src===x.id}" data-id="${x.id}"${ok?'':' disabled'}><span class="so-ic ${g}">${window.SRC.ic(x.k)}</span><span class="t"><b>${window.SRC.name(x.k)} ${x.id}</b><span>${m} &middot; ${x.ppl} people &middot; ${x.span}</span></span><span class="tag">${ok?x.st:x.st==='Waiting'?'Waiting for messages':x.st}</span></button>`; }).join(''):'<div class="wz-p dim">No sources yet.</div>')
-        +`<div class="fl-more"><a href="#" id="fl-add">Add or manage sources</a></div>`+act(0,'Next',!r||!usable(r));
+      const L=getSrc().filter(usable), G=window.SRC.G, tab=st.tab||'live', g=G.find(x=>x[0]===tab), T=window.SRC.TAG;
+      return head(1,'Where is the chat from?')+`<div class="so-tabs" id="fl-tabs" role="tablist">${G.map(x=>`<button class="so-tab${x[0]===tab?' on':''}" role="tab" aria-selected="${x[0]===tab}" data-t="${x[0]}">${window.SRC.ic(x[0])}${x[1]}</button>`).join('')}</div><div class="so-hint">${g[2]}</div>`
+        +g[3].map(i=>`<button class="fl-opt" type="button" data-k="${i[0]}"><span class="so-ic ${tab}">${window.SRC.ic(i[0])}</span><span class="t"><b>${i[1]}</b><span>${i[2]}</span></span><span class="so-tag ${T[i[3]][1]}">${T[i[3]][0]}</span></button>`).join('')
+        +(L.length?`<div class="fl-k">Or use one you already added</div>`+L.map(x=>{ const gg=window.SRC.grp(x.k); return `<button class="fl-opt" role="radio" aria-checked="${st.src===x.id}" data-id="${x.id}"><span class="so-ic ${gg}">${window.SRC.ic(x.k)}</span><span class="t"><b>${window.SRC.name(x.k)}</b></span><span class="tag">${x.st}</span></button>`; }).join(''):'')
+        +act(0,'Next',!r||!usable(r));
     }
     if(step===2){
       let h=head(2,'Which part of the chat?');
@@ -3782,7 +3784,7 @@ show('radar');
       return head(4,'What should it look for?')+AN.map(a=>opt(a[0],a[1],a[2],st.an[a[0]],0,'chk')).join('')+act(0,'Next');
     }
     if(step===5){
-      return head(5,'Ready to run')+`<dl class="fl-sum"><dt>Source</dt><dd>${r?window.SRC.name(r.k)+' '+r.id:''}</dd><dt>Part</dt><dd>${winText()}${r&&r.k==='discord'?' &middot; '+st.ch.join(', '):''}</dd><dt>Chat</dt><dd>${st.frame} &middot; ${st.sens}</dd><dt>Looks for</dt><dd>${anList().join(', ')}</dd></dl><div class="wz-p dim">Nothing from the chat is kept.</div>`+act(0,'Run the analysis');
+      return head(5,'Ready to run')+`<dl class="fl-sum"><dt>Source</dt><dd>${r?window.SRC.name(r.k):''}</dd><dt>Part</dt><dd>${winText()}${r&&r.k==='discord'?' &middot; '+st.ch.join(', '):''}</dd><dt>Chat</dt><dd>${st.frame} &middot; ${st.sens}</dd><dt>Looks for</dt><dd>${anList().join(', ')}</dd></dl><div class="wz-p dim">Nothing from the chat is kept.</div>`+act(0,'Run the analysis');
     }
     const items=anList();
     return `${dots(5)}<div class="wz-h">Running</div><div class="wz-t" id="fl-rt">Reading the chat</div>`+items.map((n,i)=>`<div class="fl-prog"><span class="nm">${n}</span><span class="fl-bar"><i id="fl-b${i}"></i></span><span class="ok" id="fl-o${i}"></span></div>`).join('')+`<div class="fl-act"><button class="so-btn pri wz-go" id="fl-res" type="button" style="display:none">Open the Results overview</button></div>`;
@@ -3802,13 +3804,14 @@ show('radar');
     const fr=$('fl-fr'); if(fr) fr.querySelectorAll('button').forEach(b=>b.onclick=()=>{ st.frame=b.dataset.f; paint(); });
     const sc=$('fl-sc'); if(sc) sc.querySelectorAll('button').forEach(b=>b.onclick=()=>{ st.sens=b.dataset.s; paint(); });
     if($('fl-from')){ $('fl-from').onchange=e=>{ st.from=e.target.value; paint(); }; $('fl-to').onchange=e=>{ st.to=e.target.value; paint(); }; }
-    if($('fl-add')) $('fl-add').onclick=e=>{ e.preventDefault(); window.FLOWBACK=true; show('source'); };
+    const ft=$('fl-tabs'); if(ft) ft.querySelectorAll('.so-tab').forEach(b=>b.onclick=()=>{ st.tab=b.dataset.t; paint(); });
+    box.querySelectorAll('.fl-opt[data-k]').forEach(b=>b.onclick=()=>{ st.n0=getSrc().length; window.FLOWBACK=true; show('source'); window.SRC.open(b.dataset.k); });
     if($('fl-bk')) $('fl-bk').onclick=()=>{ step--; paint(); };
     if($('fl-nx')) $('fl-nx').onclick=()=>{ if(step===5) run(); else { step++; paint(); } };
   }
   function paint(){ $('fl-box').innerHTML=screen(); bind(); }
   window.FLOWREFRESH=()=>{ if(step===1&&!$('flow').classList.contains('hide')){ if(!cur()){ const f=getSrc().find(usable); st.src=f?f.id:null; } paint(); } };
-  $('so-back').onclick=()=>{ window.FLOWBACK=false; show('flow'); const f=getSrc().find(usable); if(!cur()&&f) st.src=f.id; paint(); };
+  $('so-back').onclick=()=>{ window.FLOWBACK=false; show('flow'); const L=getSrc().filter(usable); if(L.length>(st.n0||0)){ st.src=Math.max(...L.map(x=>x.id)); } else if(!cur()&&L.length) st.src=L[0].id; paint(); };
   document.querySelector('.nvplus').addEventListener('click',()=>reset());
   reset();
 })();
