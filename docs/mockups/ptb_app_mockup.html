@@ -3776,10 +3776,9 @@ show('radar');
   function screen(){
     const r=cur();
     if(step===1){
-      const G=window.SRC.G, tab=st.tab||'live', g=G.find(x=>x[0]===tab), T=window.SRC.TAG, L=getSrc().filter(x=>usable(x)&&window.SRC.grp(x.k)===tab), LT={live:'Connected',up:'Uploaded',sc:'Scraped'}[tab];
+      const G=window.SRC.G, tab=st.tab||'live', g=G.find(x=>x[0]===tab), T=window.SRC.TAG;
       return head(1,'Where is the chat from?')+`<div class="so-tabs" id="fl-tabs" role="tablist">${G.map(x=>`<button class="so-tab${x[0]===tab?' on':''}" role="tab" aria-selected="${x[0]===tab}" data-t="${x[0]}">${window.SRC.ic(x[0])}${x[1]}</button>`).join('')}</div>`
         +`<div class="fl-grid">`+g[3].map(i=>`<button class="fl-opt${st.pick===i[0]?' on':''}" type="button" data-k="${i[0]}"><span class="so-ic ${tab}">${window.SRC.ic(i[0])}</span><span class="t"><b>${i[1]}</b><span>${i[2]}</span></span><span class="so-tag ${T[i[3]][1]}">${T[i[3]][0]}</span></button>`).join('')+`</div><div class="so-inl" id="fl-inl"></div>`
-        +(L.length?`<div class="fl-k">${LT}</div><div class="fl-grid">`+L.map(x=>`<button class="fl-opt" role="radio" aria-checked="${st.src===x.id}" data-id="${x.id}"><span class="so-ic ${tab}">${window.SRC.ic(x.k)}</span><span class="t"><b>${window.SRC.name(x.k)}</b><span>${x.span}</span></span><span class="tag">${x.st}</span></button>`).join('')+'</div>':'')
         +act(0,'Next',!r||!usable(r));
     }
     if(step===2){
