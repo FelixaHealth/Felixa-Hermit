@@ -155,9 +155,10 @@ def test_a_missing_seen_in_a_high_risk_answer_is_not_read():
     assert r.status["high_risk"] == {1: "unparsable", 2: "unparsable"} and f.n["coercion"] == 3 and not r.high_risk_complete
 
 
-def test_contact_pasted_and_block_messages_are_skipped_not_failures():
-    r = run(prep(["a", "x@y.zz", "pasted stuff", "list", "b"], {2: {"contact": True}, 3: {"pasted": True}, 4: {"block": True}}), Fake())
-    assert [r.status["high_risk"][n] for n in (1, 2, 3, 4, 5)] == ["ok", "skipped", "skipped", "skipped", "ok"] and r.high_risk_complete and r.not_read["cues"] == ()
+def test_everything_is_read_pasted_blocks_contact_lines_and_list_blocks_too():
+    f = Fake(); r = run(prep(["a", "write to x@y.zz", "pasted threat text", "list item", "b"], {2: {"contact": True}, 3: {"pasted": True}, 4: {"block": True}}), f)
+    for layer in R.LAYERS: assert set(r.status[layer].values()) == {"ok"}
+    assert r.high_risk_complete and any("pasted threat text" in u and "[pasted text]" not in u for k, u in f.log if k == "coercion")
 
 
 def test_a_hand_off_message_is_read_like_any_other_no_screen_needed():

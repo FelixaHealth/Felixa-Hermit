@@ -7,8 +7,7 @@ after `breaker` failed windows in a row the rest is `unavailable` (a fatal fault
 dense shape their own validators already check (one entry for every message read, plus `seen`); only call 1 is sparse.
 What the AI may and may not do: it only proposes codes. A made-up code is dropped. A message the AI gave no entry for is "not read", never counted as calm. It never says a stage, a trajectory or a sentence for the page. The code checks every
 proposal (the words of a High Risk act must be in the message, and the author must mean it).
-Replacement rule (owner, 2026-11-19): no word-rule screen is needed. A message the old hand-off screen would have set aside (`hand`) is read like any other. A message that is only a contact, a pasted block or a list block is `skipped` (shown as a
-placeholder, never read), as in safety_ai. High Risk says what it did not read: `not_read["high_risk"]`, `high_risk_complete` and `notice`.
+Replacement rule (owner, 2026-11-19): no word-rule screen is needed. A message the old hand-off screen would have set aside (`hand`) is read like any other. Everything is read (owner, 2026-11-19): a pasted block, a contact-only line and a list block too, so `skipped` does not happen for a message. High Risk says what it did not read: `not_read["high_risk"]`, `high_risk_complete` and `notice`.
 Privacy: every prompt goes through callers._outgoing BEFORE the caller sees it (contact details hidden, names too when the caller hides them); the real callers do it again, which changes nothing. Nothing is stored or logged here. The result holds codes,
 numbers and statuses; the High Risk acts also hold the few words (at most 160 characters) the proof needs, in memory only, so the page's wiring must not keep them.
 Cloud consent (kept from main.py / safety_ai.py): the Claude login (claude_cli) sends text to Anthropic, so it is refused with reason `consent_required` unless `consent is True` (the tick whose words are main.CONSENT_TEXT["claude_cli"]).
@@ -101,8 +100,8 @@ def prompt_sizes() -> dict[str, dict[str, int]]:
 
 
 def _open(prepared: Sequence[Mapping]) -> list[dict]:
-    """The messages with no hand-off: the hand-off screen is not needed (and a withheld message is read, as safety_ai does)."""
-    return [{**m, "hand": False} for m in prepared]
+    """Every message is read (owner, 2026-11-19): no hand-off screen, and a pasted block, a contact-only line or a list block is read too. Their text is masked like all text (callers._outgoing) and cut like all text (400 characters for the cues)."""
+    return [{**m, "hand": False, "pasted": False, "contact": False, "block": False} for m in prepared]
 
 
 def _shown(prepared: Sequence[Mapping], idx: Sequence[int], lead: int) -> list[int]:
