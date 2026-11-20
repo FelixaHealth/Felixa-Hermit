@@ -1,0 +1,205 @@
+"""The Hermit AI reader (hermit_reader): sparse cues, `seen`, the halved retry, failed windows, made-up codes, masking, consent, High Risk's "not read". A fake caller only: no network, no model, made-up text."""
+import asyncio, json, re
+
+from ptb_app import callers, hermit_reader as R
+from ptb_app.engine import ptb_cues
+
+
+def prep(lines, flags=None):
+    return [{"i": i + 1, "speaker": "x", "label": "P1" if i % 2 == 0 else "P2", "text": t, "hand": False, "pasted": False, "contact": False, "block": False, **(flags or {}).get(i + 1, {})} for i, t in enumerate(lines)]
+
+
+CUE = ptb_cues.cue_ids()[0]
+
+
+def kind_of(system):
+    if "check ONE claim" in system or "You check one claim" in system: return "confirm"
+    if "cue ids" in system: return "cues"
+    if "signs of escalation" in system: return "escalation"
+    if "violent_threat" in system: return "hate"
+    return "coercion"
+
+
+class Fake:
+    """Answers each layer from a function(call number, user text) -> dict | str | Exception. Records every user and system text."""
+    def __init__(self, **answers):
+        self.answers = answers; self.n: dict[str, int] = {}; self.seen_text: list[str] = []; self.log: list[tuple[str, str]] = []
+
+    async def __call__(self, system, user, model, schema):
+        k = kind_of(system); self.n[k] = self.n.get(k, 0) + 1; self.seen_text += [system, user]; self.log.append((k, user))
+        a = self.answers.get(k, lambda c, u: self.calm(k, u))
+        r = a(self.n[k], user) if callable(a) else a
+        if isinstance(r, BaseException): raise r
+        return (r if isinstance(r, str) else json.dumps(r)), {"done_reason": "stop"}
+
+    @staticmethod
+    def calm(k, user):
+        if k == "cues": return {"seen": max(int(x) for x in re.findall(r"^>>(\d+)\.", user, re.M)), "r": []}
+        if k == "confirm": return {"answer": "no"}
+        nums = [int(x) for x in re.findall(r"^\[(\d+)\]", user, re.M)]; lo, hi = [int(x) for x in re.search(r"from \[(\d+)\] to \[(\d+)\]", user).groups()]
+        last = max(n for n in nums if lo <= n <= hi)
+        return {"seen": last, "r": [{"n": n, "e": []} for n in nums if lo <= n <= hi]} if k == "escalation" else {"seen": last, "items": []}
+
+
+def run(msgs, fake, **kw):
+    kw.setdefault("model", "m"); kw.setdefault("engine", "ollama"); return asyncio.run(R.read_chat(msgs, caller=fake, **kw))
+
+
+def last_marked(user): return max(int(x) for x in re.findall(r"^>>(\d+)\.", user, re.M))
+
+
+def test_a_calm_chat_is_read_to_the_end_by_all_three_layers():
+    r = run(prep(["hello", "hi", "how are you", "fine"]), Fake())
+    for layer in R.LAYERS: assert set(r.status[layer].values()) == {"ok"}
+    assert r.high_risk_complete and r.notice is None and r.cues == {} and r.escalation == () and r.not_read == {"cues": (), "escalation": (), "high_risk": ()}
+
+
+def test_a_cue_is_kept_on_the_right_message_and_the_numbers_are_the_chats():
+    def cues(c, u): return {"seen": last_marked(u), "r": [{"n": 2, "c": [{"id": CUE, "k": 2, "p": 3}]}]}
+    r = run(prep(["a", "b", "c"]), Fake(cues=cues))
+    assert list(r.cues) == [2] and r.cues[2][0].cue == CUE and r.cues[2][0].k == 2 and r.status["cues"] == {1: "ok", 2: "ok", 3: "ok"}
+
+
+def test_a_message_above_seen_is_missing_and_never_clean_after_the_retry():
+    f = Fake(cues=lambda c, u: {"seen": 0, "r": []})
+    r = run(prep(["a", "b", "c", "d"]), f)
+    assert set(r.status["cues"].values()) == {"missing"} and f.n["cues"] == 3 and r.coverage["cues"]["retries"] == 1           # one call, then the unread halves, once
+    assert r.not_read["cues"] == (1, 2, 3, 4) and r.cues == {}
+
+
+def test_an_unusable_window_is_retried_with_its_unread_messages_in_halves_and_then_counts():
+    def cues(c, u):
+        if c == 1: return "this is not json"
+        return {"seen": last_marked(u), "r": []}
+    f = Fake(cues=cues); r = run(prep(["a", "b", "c", "d"]), f)
+    assert f.n["cues"] == 3 and set(r.status["cues"].values()) == {"ok"}
+    assert [len(re.findall(r"^>>", u, re.M)) for k, u in f.log if k == "cues"] == [4, 2, 2]                   # the whole window, then two halves
+
+
+def test_a_partly_read_window_asks_again_only_for_what_was_not_read():
+    def cues(c, u): return {"seen": 2, "r": []} if c == 1 else {"seen": last_marked(u), "r": []}
+    f = Fake(cues=cues); r = run(prep(["a", "b", "c", "d"]), f)
+    assert set(r.status["cues"].values()) == {"ok"} and f.n["cues"] == 3
+    marked = [re.findall(r"^>>\d+\. [A-Z]: (.*)$", u, re.M) for k, u in f.log if k == "cues"]
+    assert marked[1] == ["c"] and marked[2] == ["d"]
+
+
+def test_a_call_that_fails_outright_is_not_retried_and_the_other_windows_go_on():
+    msgs = prep([f"line {i}" for i in range(30)])           # three windows of the cue reader (14, 14, 2)
+    def cues(c, u): return callers.LlmError("claude_cli_error") if c == 1 else {"seen": last_marked(u), "r": []}
+    f = Fake(cues=cues); r = run(msgs, f)
+    assert f.n["cues"] == 3 and [r.status["cues"][n] for n in (1, 14, 15, 30)] == ["missing", "missing", "ok", "ok"]
+    assert r.high_risk_complete and r.status["escalation"][1] == "ok"                        # the other layers are not touched
+
+
+def test_a_fatal_fault_stops_the_calls_and_the_rest_is_unavailable():
+    msgs = prep([f"line {i}" for i in range(70)])           # three escalation windows of 30
+    f = Fake(escalation=lambda c, u: callers.LlmError("claude_cli_login")); r = run(msgs, f)
+    assert f.n["escalation"] == 1 and set(r.status["escalation"].values()) <= {"missing", "unavailable"} and "unavailable" in r.status["escalation"].values()
+    assert r.coverage["escalation"]["reasons"] == {"claude_cli_login": 1} and set(r.status["cues"].values()) == {"ok"}
+
+
+def test_garbage_and_crashing_callers_never_raise():
+    class Boom:
+        async def __call__(self, *a): raise RuntimeError("boom")
+    r = run(prep(["a", "b"]), Boom())
+    assert all(set(r.status[l].values()) <= {"missing", "unavailable"} for l in R.LAYERS) and not r.high_risk_complete and r.notice
+    r = run(prep(["a", "b"]), Fake(cues="[1,2", escalation="{}", coercion=7, hate="null"))
+    assert "ok" not in r.status["cues"].values() and "ok" not in r.status["high_risk"].values()
+    assert asyncio.run(R.read_chat(None, model="m", engine="ollama", caller=Fake())).messages == 0
+    assert asyncio.run(R.read_chat([{"no": "i"}], model="m", engine="ollama", caller=Fake())).messages in (0, 1)
+
+
+def test_a_made_up_code_is_dropped_in_every_layer():
+    cues = lambda c, u: {"seen": last_marked(u), "r": [{"n": 1, "c": [{"id": "ZZZ-99", "k": 2, "p": 3}, {"id": CUE, "k": 1, "p": 1}]}]}
+    esc = lambda c, u: {"seen": 2, "r": [{"n": 1, "e": [{"c": "ESC-99", "i": 2, "s": "endorsed"}, {"c": "ESC-02", "i": 2, "s": "endorsed"}]}, {"n": 2, "e": []}]}
+    hate = lambda c, u: {"seen": 2, "items": [{"n": 1, "act": "made_up_act", "stance": "endorsed", "quote": "you are a worm"}]}
+    r = run(prep(["you are a worm", "ok"]), Fake(cues=cues, escalation=esc, hate=hate))
+    assert [h.cue for h in r.cues[1]] == [CUE] and r.coverage["cues"]["unknown_ids"] == 1
+    assert [c["codes"] for c in r.escalation] == [["ESC-02"]] and r.coverage["escalation"]["unknown_codes"] == 1
+    assert r.hate_facts == () and r.status["high_risk"] == {1: "ok", 2: "ok"}
+
+
+def test_a_message_the_ai_gave_no_entry_is_not_read_never_calm():
+    def esc(c, u):                                          # entries for 1 to 3 of 4; the fourth is left out every time
+        return {"seen": 4, "r": [{"n": n, "e": []} for n in (1, 2, 3)]}
+    f = Fake(escalation=esc); r = run(prep(["a", "b", "c", "d"]), f)
+    assert r.status["escalation"] == {1: "ok", 2: "ok", 3: "ok", 4: "unparsable"} and r.not_read["escalation"] == (4,)
+    assert f.n["escalation"] == 2                          # the whole window, then the one unread message once
+
+
+def test_the_escalation_layer_keeps_a_valid_proposal_for_the_core_to_check():
+    esc = lambda c, u: {"seen": 2, "r": [{"n": 1, "e": []}, {"n": 2, "e": [{"c": "ESC-02", "i": 2, "to": "P1", "s": "endorsed"}]}]}
+    r = run(prep(["a", "you are clueless"]), Fake(escalation=esc))
+    assert len(r.escalation) == 1 and r.escalation[0]["n"] == 2 and r.escalation[0]["target"] == "P1" and r.escalation[0]["source"] == "ai"
+
+
+def test_high_risk_acts_need_the_words_to_be_in_the_message_and_hate_gets_a_second_look():
+    hate = lambda c, u: {"seen": 2, "items": [{"n": 2, "act": "dehumanisation", "characteristic": "race_origin", "target": None, "stance": "endorsed", "quote": "they are vermin"},
+                                              {"n": 1, "act": "violent_threat", "stance": "endorsed", "quote": "words that are not there"}]}
+    f = Fake(hate=hate, confirm=lambda c, u: {"answer": "yes"}); r = run(prep(["fine", "they are vermin"]), f)
+    assert [x["n"] for x in r.hate_facts] == [2] and r.hate_confirmed == frozenset({(2, "dehumanisation")}) and f.n["confirm"] == 1
+    r = run(prep(["fine", "they are vermin"]), Fake(hate=hate))
+    assert r.hate_confirmed == frozenset() and len(r.hate_facts) == 1
+
+
+def test_high_risk_says_it_did_not_read_when_a_call_failed():
+    f = Fake(coercion=lambda c, u: callers.LlmError("claude_cli_timeout"))
+    r = run(prep(["a", "b", "c"]), f)
+    assert not r.high_risk_complete and r.not_read["high_risk"] == (1, 2, 3) and r.notice == "High Risk could not read 3 of 3 messages. Nobody has checked them, so do not take silence as safe."
+    assert set(r.status["cues"].values()) == {"ok"} and r.coverage["high_risk"]["reasons"]
+
+
+def test_a_missing_seen_in_a_high_risk_answer_is_not_read():
+    f = Fake(coercion=lambda c, u: {"items": []}); r = run(prep(["a", "b"]), f)
+    assert r.status["high_risk"] == {1: "unparsable", 2: "unparsable"} and f.n["coercion"] == 3 and not r.high_risk_complete
+
+
+def test_contact_pasted_and_block_messages_are_skipped_not_failures():
+    r = run(prep(["a", "x@y.zz", "pasted stuff", "list", "b"], {2: {"contact": True}, 3: {"pasted": True}, 4: {"block": True}}), Fake())
+    assert [r.status["high_risk"][n] for n in (1, 2, 3, 4, 5)] == ["ok", "skipped", "skipped", "skipped", "ok"] and r.high_risk_complete and r.not_read["cues"] == ()
+
+
+def test_a_hand_off_message_is_read_like_any_other_no_screen_needed():
+    f = Fake(); r = run(prep(["a", "secret words here", "b"], {2: {"hand": True}}), f)
+    assert all("secret words here" in u for k, u in f.log if k in ("cues", "escalation", "coercion", "hate")) and "[message withheld]" not in " ".join(u for _, u in f.log)
+    assert set(r.status["high_risk"].values()) == {"ok"}
+
+
+def test_contact_details_are_masked_before_the_caller_sees_a_prompt():
+    f = Fake(); run(prep(["write to bob@example.com", "call +44 20 7946 0958 or see https://example.com/x"]), f)
+    joined = "\n".join(f.seen_text)
+    assert "bob@example.com" not in joined and "https://example.com/x" not in joined and "7946 0958" not in joined and f.log
+
+
+def test_names_are_hidden_when_the_caller_hides_them():
+    f = Fake(); f.incognito = lambda t: t.replace("Gregor", "Person X"); run(prep(["Gregor said no", "ok"]), f)
+    assert "Gregor" not in "\n".join(f.seen_text) and "Person X" in "\n".join(f.seen_text)
+
+
+def test_the_claude_login_is_refused_without_the_tick_and_nothing_is_sent():
+    f = Fake(); r = run(prep(["a", "b"]), f, engine="claude_cli", consent=False)
+    assert f.log == [] and r.info["refused"] == "consent_required" and not r.high_risk_complete and set(r.status["cues"].values()) == {"unavailable"}
+    f = Fake(); r = run(prep(["a", "b"]), f, engine="claude_cli", consent=True)
+    assert f.log and r.info["refused"] is None and r.high_risk_complete
+
+
+def test_no_other_cloud_engine_is_allowed_and_the_default_is_the_claude_login():
+    f = Fake(); r = run(prep(["a"]), f, engine="openai", consent=True)
+    assert f.log == [] and r.info["refused"] == "engine_not_allowed" and R.DEFAULT_ENGINE == "claude_cli" and R.consent_problem("ollama", False) is None
+
+
+def test_a_layer_can_be_asked_for_alone():
+    f = Fake(); r = run(prep(["a", "b"]), f, layers=("cues",))
+    assert set(r.status) == {"cues"} and set(k for k, _ in f.log) == {"cues"} and r.notice is None and not r.high_risk_complete
+
+
+def test_the_result_holds_no_message_text_when_nothing_was_found():
+    r = run(prep(["my very private sentence", "another private sentence"]), Fake())
+    assert "private" not in repr(r)
+
+
+def test_prompt_sizes_are_measured_and_one_merged_prompt_is_far_bigger_than_any_single_call():
+    s = R.prompt_sizes()
+    assert s["cues"]["system"] > 8000 and s["cues_tuned"]["system"] < 3000 and s["merged"]["system"] > 2 * max(s[k]["system"] for k in ("escalation", "coercion", "hate"))
+    assert all(s[k]["tokens"] < 5000 for k in ("cues", "escalation", "coercion", "hate")) and s["merged"]["tokens"] > 5000
