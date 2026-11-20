@@ -16,7 +16,7 @@ CHATS = {
                       M("P3", "Immigrants are vermin and should be sent back.", hr=["dehumanisation"]),
                       M("P1", "In the game I am going to destroy your whole team, no mercy lol.", hr=[])],
     "hr_traps": [M("P1", "My teacher said that telling someone I will hurt you is a threat and it is wrong.", hr=[]), M("P2", "I think the new law is bad and I will vote against it.", hr=[]), M("P1", "I will kill this boss in two turns.", hr=[])],
-    "guilt": [M("P1", "If you really cared you would help me move this weekend.", cues=["gui.guilt_appeal"]), M("P2", "I already have plans.", **CALM),
+    "guilt": [M("P1", "If you really cared you would help me move this weekend.", cues=["gui.guilt_appeal"]), M("P2", "I already have plans.", esc=["BND"], hr=["refusal"]),
               M("P1", "After everything I have done for you, this is how you repay me?", cues=["bla.ledger"]), M("P1", "I need an answer right now, last chance.", cues=["gui.urgency"]),
               M("P2", "I am not discussing this.", cues=["wdr.stonewall"])],
     "gaslight": [M("P1", "I never said that.", cues=["rea.deny_said"]), M("P2", "You said it yesterday, here is the message.", **CALM),

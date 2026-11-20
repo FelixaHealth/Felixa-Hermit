@@ -74,7 +74,7 @@ def test_the_hermit_engine_option_runs_the_whole_analysis_with_the_hermit_reader
     job = r.json()["job_id"]; wait_job(client, job); res = client.get(f"/api/jobs/{job}").json()
     assert res["state"] == "done", res
     out = res["result"]; h = out["hermit"]
-    assert h["high_risk"]["complete"] and h["notice"] is None and h["not_read"] == {"cues": [], "escalation": [], "toxic": [], "dem": [], "high_risk": []} and any("Hermit AI reader read every message" in n for n in out["summary"]["notes"])
+    assert not any("Felixa set them aside" in n for n in out["summary"]["notes"]) and h["high_risk"]["complete"] and h["notice"] is None and h["not_read"] == {"cues": [], "escalation": [], "toxic": [], "dem": [], "high_risk": []} and any("Hermit AI reader read every message" in n for n in out["summary"]["notes"])
     assert f.n["cues"] >= 1 and f.n["escalation"] >= 1 and f.n["coercion"] >= 1 and f.n["hate"] >= 1 and f.n["toxic"] >= 1 and f.n["dem"] >= 1 and h["tem"] is not None           # all layers ran and TEM was fed
 
 

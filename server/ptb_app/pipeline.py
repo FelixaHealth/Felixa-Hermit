@@ -1187,7 +1187,7 @@ def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], No
     ai = ai_run.Outcome(); say("Writing the result", 0, 1)
     st = {**st, "req": {**st["req"], "hermit_fem": hermit_reader.fem_reader_info(res, model)}}                          # FEM reads the escalation candidates Hermit proposed (the checker still checks each one)
     out = assemble(st, "final", ai=ai, reading=reading, changes_from=first, cand=candidates(st, "final", ai, reading))
-    out["summary"]["notes"] = [*out["summary"].get("notes", []), HERMIT_NOTE, *([res.notice] if res.notice else [])]
+    out["summary"]["notes"] = [*[n.replace("Felixa set them aside.", "The Hermit reader read them too, like every message.") for n in out["summary"].get("notes", [])], HERMIT_NOTE, *([res.notice] if res.notice else [])]
     out["hermit"] = {"reader_version": hermit_reader.READER_VERSION, "escalation": {**{k: sorted(v) if isinstance(v, set) else v for k, v in hermit_reader.escalation_pass(res).items()}},
                      "high_risk": hermit_reader.high_risk_result(res, prepared, model), "not_read": {l: list(v) for l, v in res.not_read.items()}, "status_counts": {l: {k: v for k, v in c.items() if k in ("ok", "missing", "unparsable", "skipped", "unavailable")} for l, c in res.coverage.items()},
                      "notice": res.notice, **{k: v for k, v in hermit_tem.read(res, prepared, model, (req.get("context") or {}).get("game_setting")).items()}}
