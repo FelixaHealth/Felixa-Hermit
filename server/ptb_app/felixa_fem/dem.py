@@ -62,6 +62,32 @@ def _test(h: Mapping, ns: Sequence[int], who: Mapping[int, str], harm: Mapping[i
     return "unanswered"
 
 
+RUNG_WORD = {"R1": "listening", "R2": "empathy", "R3": "a repair", "R4": "a proposal", "R5": "a change of behaviour"}
+OUTCOMES = ("none", "attempt_no_fall", "eased", "relapsed", "calmed", "resolved", "ended_not_calmed", "fell_unexplained")
+
+
+def outcome_of(level: int, c: Mapping, ok: Sequence[Mapping], tried: bool, last_stage: int | None) -> str:
+    """One fixed word for what happened in an exchange, so a person can check it against the chat."""
+    if not c.get("read") or c.get("peak", 0) <= 1: return "none"
+    if c.get("fall") and not ok: return "fell_unexplained"          # the stage fell on its own: not counted as calm
+    if level == 4: return "resolved"
+    if level == 3: return "calmed"
+    if level == 2: return "relapsed" if c.get("held") is False else "eased"
+    if tried: return "attempt_no_fall"
+    return "ended_not_calmed" if (last_stage or 0) >= 2 else "none"
+
+
+def words(outcome: str, c: Mapping, ok: Sequence[Mapping]) -> str:
+    """One plain sentence, the same wording every time (design 7.1). Names the message numbers and the kind of behaviour, never a person."""
+    if not c.get("read"): return "This exchange could not be read."
+    base = f"Peak S{c['peak']} at message {c['peak_n']}"
+    after = f" after {RUNG_WORD[ok[0]['rung']]} at message {ok[0]['n']}" if ok else ""
+    low = f", S{c['lowest']} at message {c['lowest_n']}{after}" if c.get("fall") else ""
+    held = {True: ", held", False: f", rose again at message {c.get('relapse_at')}", None: ", the chat ended too soon to tell if it held"}[c.get("held")] if c.get("fall") else ""
+    tail = {"none": ". No calming behaviour changed the stage.", "attempt_no_fall": ". A calming behaviour came, the stage did not fall.", "ended_not_calmed": ". The exchange ended without calming.", "fell_unexplained": ". The stage fell with no calming behaviour before it: not counted as calm."}.get(outcome, "")
+    return base + low + held + (tail if outcome in ("none", "attempt_no_fall", "ended_not_calmed", "fell_unexplained") else ".")
+
+
 def read(fem: Mapping | None, tem: Mapping | None = None, rungs: Sequence[Mapping] | None = None, speakers: Mapping[int, str] | None = None) -> dict:
     """DEM for a run. `fem`: FEM's answer (fem_adapter.run); `tem`: TEM's (felixa_safety.tem.read); `rungs`: the AI's proposals [{"n", "rung", "to"}] (None = not read); `speakers`: message number -> writer label.
     Never raises: any failure is "not read"."""
@@ -92,7 +118,7 @@ def read(fem: Mapping | None, tem: Mapping | None = None, rungs: Sequence[Mappin
                 if who: ok = [j for j in judged if j["answer"] == "accepted" and j["n"] >= c["peak_n"]]
                 else: ok = [j for j in judged if c.get("first_fall_n") is not None and j["n"] >= c["peak_n"] and 0 < c["first_fall_n"] - j["n"] <= CREDIT]               # no writers: the old credit window
             else: ok = []
-            tried_after = [h for h in hits if h["rung"] != "R5" and c.get("read") and h["n"] >= c["peak_n"]]; r5_after = [h for h in hits if h["rung"] == "R5" and c.get("read") and h["n"] > c["peak_n"]]
+            tried_after = [h for h in hits if h["rung"] != "R5" and c.get("read") and h["n"] >= c["peak_n"]]; r5_all = [h for h in hits if h["rung"] == "R5" and c.get("read") and h["n"] > c["peak_n"]]
             fall = max(c.get("fall", 0), 0 if (wording.get("high_risk") or not wording.get("read")) else wording["fall"]); low = c.get("lowest", 0) if c.get("read") else 0
             peak = c.get("peak", 0)
             if not c.get("read") or peak <= 1 or not hits: level = 0
@@ -100,6 +126,7 @@ def read(fem: Mapping | None, tem: Mapping | None = None, rungs: Sequence[Mappin
             elif not ok or fall == 0: level = 1
             elif (fall >= 2 or low <= 1) and c.get("held") is not False: level = 3
             else: level = 2
+            repairers = {who.get(j["n"]) for j in ok}; r5_after = [h for h in r5_all if not who or who.get(h["n"]) not in repairers]          # the OTHER side changes what it does: not the writer of the repair
             if level == 3 and rungs is not None and r5_after: level = 4
             first_b = min((h["n"] for h in tried_after), default=None)
             order = [h["rung"] for h in hits]; low_rungs = [h["n"] for h in hits if h["rung"] in ("R1", "R2", "R3")]; r4 = [h["n"] for h in hits if h["rung"] == "R4"]
@@ -107,7 +134,8 @@ def read(fem: Mapping | None, tem: Mapping | None = None, rungs: Sequence[Mappin
             out.append({"exchange_id": eid, "level": level, "level_name": LEVEL_NAME[level], "driver": driver, "conflict": {**c, "speed": _speed(c, first_b)}, "wording": {**wording, "speed": _speed(wording, first_b)}, "behaviours": judged if who else [{**h, "answer": None} for h in repairs],
                         "rungs": order, "highest_rung": max((h["rung"] for h in hits), default=None), "repairs": counts, "first_attempt_accepted": (judged[0]["answer"] == "accepted") if (judged and who) else None,
                         "resolved": ("yes" if level == 4 else "no") if rungs is not None else "not_read", "fell_without_visible_behaviour": bool(c.get("fall") and not ok), "relapse_at": c.get("relapse_at"), "held": c.get("held"),
-                        "solution_before_listening": bool(r4 and (not low_rungs or min(r4) < min(low_rungs)))})
+                        "outcome": outcome_of(level, c, ok, bool(tried_after), (ex.get("loud") or {}).get("by_message", [{}])[-1].get("stage")), "internal": {"solution_before_listening": bool(r4 and (not low_rungs or min(r4) < min(low_rungs)))}})
+            out[-1]["words"] = words(out[-1]["outcome"], c, ok)
             for h in hits:
                 if h["rung"] == "R3": marks.append({"n": h["n"], "mark": "G", "exchange_id": eid})
                 elif h["rung"] == "R2": marks.append({"n": h["n"], "mark": "E", "exchange_id": eid, "kind": "empathy"})

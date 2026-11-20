@@ -58,16 +58,17 @@ def test_a_rung_does_not_count_on_a_message_with_hostile_wording():
 
 def test_resolved_needs_r5_after_the_peak_and_is_not_read_when_the_ai_did_not_read_the_rungs():
     who = {n: "A" if n % 2 else "B" for n in range(1, 9)}; harm = [(2, "B", "A"), (3, "A", "B")]
-    rungs = [{"n": 4, "rung": "R3", "to": "A"}, {"n": 6, "rung": "R5", "to": "B"}]; f = fem([0, 2, 3, 3, 1, 1, 1, 1], harm=harm)
+    rungs = [{"n": 4, "rung": "R3", "to": "A"}, {"n": 5, "rung": "R5", "to": "B"}]; f = fem([0, 2, 3, 3, 1, 1, 1, 1], harm=harm)
     out = dem.read(f, rungs=rungs, speakers=who); e = out["exchanges"][0]
-    assert e["level"] == 4 and e["resolved"] == "yes" and {"n": 6, "mark": "R", "exchange_id": 1} in out["marks"] and any(m["mark"] == "D" for m in out["marks"]) and any(m["mark"] == "G" for m in out["marks"])
+    assert e["level"] == 4 and e["resolved"] == "yes" and {"n": 5, "mark": "R", "exchange_id": 1} in out["marks"] and any(m["mark"] == "D" for m in out["marks"]) and any(m["mark"] == "G" for m in out["marks"])
     assert dem.read(f, rungs=[{"n": 4, "rung": "R3", "to": "A"}], speakers=who)["exchanges"][0]["level"] == 3
+    assert dem.read(f, rungs=[{"n": 4, "rung": "R3", "to": "A"}, {"n": 6, "rung": "R5", "to": "A"}], speakers=who)["exchanges"][0]["level"] == 3          # the same writer as the repair: the OTHER side must change
     assert dem.read(f, rungs=None, speakers=who)["exchanges"][0]["resolved"] == "not_read" and dem.read(f, rungs=[], speakers=who)["exchanges"][0]["resolved"] == "no"
 
 
 def test_empathy_is_an_e_mark_and_a_solution_before_listening_is_flagged_but_never_penalised():
     out = dem.read(fem([0, 3, 3, 3]), rungs=[{"n": 3, "rung": "R4", "to": None}, {"n": 4, "rung": "R2", "to": None}], speakers={1: "A", 2: "B", 3: "A", 4: "B"})
-    assert out["exchanges"][0]["solution_before_listening"] and {"n": 4, "mark": "E", "exchange_id": 1, "kind": "empathy"} in out["marks"] and out["exchanges"][0]["level"] == 1
+    assert out["exchanges"][0]["internal"]["solution_before_listening"] and {"n": 4, "mark": "E", "exchange_id": 1, "kind": "empathy"} in out["marks"] and out["exchanges"][0]["level"] == 1
 
 
 def test_high_risk_is_never_calmed_and_the_wording_line_can_drive_the_fall():
@@ -84,3 +85,19 @@ def test_not_read_stays_not_read():
     try:
         dem.DEM_ON = False; assert dem.read(fem([0, 3, 1]))["status"] == "off"
     finally: dem.DEM_ON = old
+
+
+def test_the_hand_labelled_set_gives_the_answers_written_before_dem_ran():
+    from dem_labelled_set import CASES
+    for c in CASES:
+        who = {i + 1: w for i, w in enumerate(c["writers"])}; f = fem(c["stages"], reps=c.get("g", ()), harm=c["harm"])
+        tem = {"timeline": [{"n": i + 1, "stage": s, "hr": (i + 1) in c.get("tem_hr", ())} for i, s in enumerate(c["tem"])]} if c.get("tem") else None
+        rungs = None if c["rungs"] is None else [{"n": n, "rung": r, "to": t} for n, r, t in c["rungs"]]
+        out = dem.read(f, tem, rungs, who); e = out["exchanges"][0]
+        assert (e["level"], e["outcome"]) == (c["level"], c["outcome"]), (c["id"], e["level"], e["outcome"])
+        for k in ("repairs", "held", "relapse_at", "resolved", "first_attempt_accepted"):
+            if k in c: assert e[k] == c[k], (c["id"], k, e[k])
+        if c.get("internal_sbl"): assert e["internal"]["solution_before_listening"], c["id"]
+        for m, n in c.get("marks", ()): assert {"n": n, "mark": m}.items() <= next((x for x in out["marks"] if x["mark"] == m and x["n"] == n), {}).items(), (c["id"], m, n)
+        if "wording_hr_last" in c: assert e["wording"]["last_held_at"] == c["wording_hr_last"], c["id"]
+        assert e["words"] and e["words"].startswith("Peak S"), c["id"]
