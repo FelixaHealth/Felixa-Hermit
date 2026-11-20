@@ -81,3 +81,17 @@ def test_the_hermit_engine_option_runs_the_whole_analysis_with_the_hermit_reader
 def test_the_hermit_option_is_refused_for_the_other_cloud_engines(client):
     r = analyse(client, {"key": "anthropic", "consent_cloud": True, "reader": "hermit"}); assert r.status_code == 400 and "reader_not_allowed" in r.text
     assert analyse(client, {"key": "rules", "reader": "hermit"}).status_code == 400
+
+
+def test_fem_reads_the_escalation_candidates_hermit_proposed_and_says_when_the_reader_failed(client, monkeypatch):
+    monkeypatch.setenv("PTB_ESCALATION_ENGINE", "fem")
+    import re
+    def esc(c, u):
+        nums = [int(x) for x in re.findall(r"^\[(\d+)\]", u, re.M)]; lo, hi = [int(x) for x in re.search(r"from \[(\d+)\] to \[(\d+)\]", u).groups()]; rng = [n for n in nums if lo <= n <= hi]
+        return {"seen": max(rng), "r": [{"n": n, "e": [{"c": "ESC-02", "i": 2, "to": "P1", "s": "endorsed"}] if n == rng[1] else []} for n in rng]}
+    f = Pretend(escalation=esc); monkeypatch.setattr(callers, "ollama_models", lambda: [{"id": "qwen2.5:14b", "label": "q"}]); monkeypatch.setattr(callers, "make_caller", lambda key, chat=False: f)
+    job = analyse(client, {"key": "ollama", "model": "qwen2.5:14b", "reader": "hermit"}, ["escalation"]).json()["job_id"]; wait_job(client, job); out = client.get(f"/api/jobs/{job}").json()["result"]
+    assert out["fem"]["reader"]["reader"] == "hermit" and out["fem"]["reader"]["messages_read"] > 0 and not out["fem"].get("reader_failed")
+    f = Pretend(escalation=lambda c, u: callers.LlmError("claude_cli_error")); monkeypatch.setattr(callers, "make_caller", lambda key, chat=False: f)
+    job = analyse(client, {"key": "ollama", "model": "qwen2.5:14b", "reader": "hermit"}, ["escalation"]).json()["job_id"]; wait_job(client, job); out = client.get(f"/api/jobs/{job}").json()["result"]
+    assert out["fem"].get("reader_failed") and out["hermit"]["not_read"]["escalation"]

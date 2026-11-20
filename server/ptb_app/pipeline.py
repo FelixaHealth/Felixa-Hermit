@@ -1089,11 +1089,11 @@ def assemble(st: Mapping, stage: str, ai: "ai_run.Outcome | None" = None, readin
     if "escalation" in (req.get("tracks") or ()):
         core_esc = escalation_adapter.run(prepared, all_flags, banter=banter); out["escalation"] = core_esc
         if config.escalation_engine() == "fem" and not req.get("fem"):          # step H (a FEM reading asked for in the FEM tab, with its own reader, is made below and applied by the endpoint): the app shows FEM's stages (in the Core's shape); the Core's own answer stays beside it as `escalation_core`, and the FEM tab can switch back
-            fem_res = fem_adapter.with_profile(fem_adapter.run_safe, prepared, all_flags, req.get("context"), req.get("fem_profile"), banter, None, True)
+            fem_res = fem_adapter.with_profile(fem_adapter.run_safe, prepared, all_flags, req.get("context"), req.get("fem_profile"), banter, req.get("hermit_fem"), True)
             applied = fem_as_core.overlay(core_esc, fem_res)
             if applied is not None and applied.get("stage_source", {}).get("engine") == "felixa_fem": out["fem"] = fem_res; out["escalation"] = applied; out["escalation_core"] = core_esc
         out["talk_flow"] = talk_flow.run_safe(prepared, out["escalation"], banter)
-    if req.get("fem") and "escalation" in (req.get("tracks") or ()): out["fem"] = fem_adapter.with_profile(fem_adapter.run_safe, prepared, all_flags, req.get("context"), req.get("fem_profile"), banter, req.get("fem_reader"), bool(req.get("fem_order_fallback", True)))          # FEM (experimental, beside the Core, only when asked for through /api/jobs/{id}/fem): never replaces the Core's answer
+    if req.get("fem") and "escalation" in (req.get("tracks") or ()): out["fem"] = fem_adapter.with_profile(fem_adapter.run_safe, prepared, all_flags, req.get("context"), req.get("fem_profile"), banter, req.get("fem_reader") or req.get("hermit_fem"), bool(req.get("fem_order_fallback", True)))          # FEM (experimental, beside the Core, only when asked for through /api/jobs/{id}/fem): never replaces the Core's answer
     out.update(_safety(prepared))                                                                    # FELIXA Safety (FBSI): word rules only; every risk match is held for a person, none is an alert
     if req.get("tracks"): out["times"] = message_times(prepared)                                       # when each message was written, for the Escalation page (None when the chat has no times)
     if changes_from is not None: out["changes"] = compare_stages(changes_from, out)
@@ -1183,6 +1183,7 @@ def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], No
         err = res.info.get("refused") or getattr(caller, "last_error", None) or (codes.most_common(1)[0][0] if codes else "call_failed")
         raise AnalysisError(err, plain(err))
     ai = ai_run.Outcome(); say("Writing the result", 0, 1)
+    st = {**st, "req": {**st["req"], "hermit_fem": hermit_reader.fem_reader_info(res, model)}}                          # FEM reads the escalation candidates Hermit proposed (the checker still checks each one)
     out = assemble(st, "final", ai=ai, reading=reading, changes_from=first, cand=candidates(st, "final", ai, reading))
     out["summary"]["notes"] = [*out["summary"].get("notes", []), HERMIT_NOTE, *([res.notice] if res.notice else [])]
     out["hermit"] = {"reader_version": hermit_reader.READER_VERSION, "escalation": {**{k: sorted(v) if isinstance(v, set) else v for k, v in hermit_reader.escalation_pass(res).items()}},

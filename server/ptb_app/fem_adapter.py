@@ -218,7 +218,9 @@ def run_safe(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile
     `reader`: {"model": an Ollama model of this computer}: the AI reader (fem_reader.py) reads first and its findings go to the checker with the word rules. If the reader does not work for any window the answer is "not read"."""
     try:
         extra: list = []; info = None
-        if reader and reader.get("model"):
+        if reader and reader.get("candidates") is not None:                                                  # an AI reader that already read (Hermit): its candidates are used as they are, nothing is asked again
+            extra = list(reader["candidates"]); info = {k: v for k, v in reader.items() if k != "candidates"}
+        elif reader and reader.get("model"):
             import asyncio
             from . import fem_reader
             try: got = asyncio.run(fem_reader.read(prepared, str(reader["model"]))); extra = got.pop("candidates"); info = got
