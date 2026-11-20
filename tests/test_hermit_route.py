@@ -113,3 +113,16 @@ def test_the_hermit_high_risk_and_toxic_matches_join_the_safety_list_and_say_wha
     monkeypatch.setattr(callers, "make_caller", lambda key, chat=False: f)
     job = analyse(client, {"key": "ollama", "model": "qwen2.5:14b", "reader": "hermit"}).json()["job_id"]; wait_job(client, job); s = client.get(f"/api/jobs/{job}").json()["result"]["safety"]
     assert s["hermit_not_read"] and "could not read" in s["hermit_notice"] and s["hermit_notice"] in s["limits"]
+
+
+def test_teaching_examples_are_kept_only_when_asked_and_saved_in_a_separate_step(client, monkeypatch, tmp_path):
+    from ptb_app import review_store
+    monkeypatch.setattr(review_store, "exports_dir", lambda: tmp_path)
+    f = Pretend(); monkeypatch.setattr(callers, "claude_cli_available", lambda: True); monkeypatch.setattr(callers, "make_caller", lambda key, chat=False: f)
+    job = make_job(client)
+    client.post(f"/api/jobs/{job}/hermit/read", json={"consent": True}); s = finish(client, job)
+    assert "teach_count" not in s and client.post(f"/api/jobs/{job}/hermit/teach").status_code == 404          # off by default: nothing kept, nothing to save
+    client.post(f"/api/jobs/{job}/hermit/read", json={"consent": True, "teach": True}); s = finish(client, job)
+    assert s["teach_count"] > 0 and not list(tmp_path.iterdir())                                                # held in memory, not written yet
+    r = client.post(f"/api/jobs/{job}/hermit/teach").json(); assert r["ok"] and r["count"] == s["teach_count"]
+    assert len(list(tmp_path.rglob("hermit_teacher.jsonl"))) == 1 and client.get(f"/api/jobs/{job}/hermit/read").json()["teach_count"] == 0

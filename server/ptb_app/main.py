@@ -167,6 +167,7 @@ class HermitReadIn(Strict):
     model: Optional[str] = None                             # None: the default of the engine
     engine: Literal["ollama", "claude_cli"] = "claude_cli"  # the Claude login is the default reader (owner, 2026-11-19); the tick (consent) is still needed
     consent: bool = False
+    teach: bool = False                                     # keep the masked prompts and answers in memory so the person can save them as teaching examples (a separate step; nothing is written until then)
 
 
 class PredictReasonsIn(Strict):
@@ -926,7 +927,7 @@ def create_app() -> FastAPI:
             if model not in [m["id"] for m in models]: return err(422, "model_not_installed", "That model is not installed in Ollama.")
         cur = _hermit_reads.get(job_id)
         if cur and cur["state"] == "running": return err(409, "already_reading", "The AI is already reading this chat.")
-        state = {"state": "running", "model": model, "done": 0, "total": 0, "started": time.monotonic(), "result": None, "error": None, "caller": None}
+        state = {"state": "running", "model": model, "done": 0, "total": 0, "started": time.monotonic(), "result": None, "error": None, "caller": None, "teach": [] if body.teach else None}
         _hermit_reads[job_id] = state
         for k in [k for k in _hermit_reads if store.job(k) is None]: del _hermit_reads[k]
         req = {**r, "engine": {"key": "rules", "model": None, "mode": None}, "tracks": [], "tracks_min": None}
@@ -938,7 +939,7 @@ def create_app() -> FastAPI:
                     prepared = pipeline.start(up["messages"], req, lambda *a: None)["prepared"]
                 caller = callers.make_caller(body.engine) if cloud else callers.OllamaCaller(num_ctx=8192, num_predict=900); state["caller"] = caller
                 def tick(done, total): state["done"], state["total"] = done, total
-                res = asyncio.run(hermit_reader.read_chat(prepared, model=model, engine=body.engine, consent=body.consent, caller=caller, progress=tick))
+                res = asyncio.run(hermit_reader.read_chat(prepared, model=model, engine=body.engine, consent=body.consent, caller=caller, progress=tick, teacher=state["teach"]))
                 if state["state"] == "running":
                     state["state"] = "done"; state["result"] = hermit_reader.to_json(res, prepared, model)
             except Exception as e:
@@ -955,7 +956,21 @@ def create_app() -> FastAPI:
         if s is None: return err(404, "not_started", "No AI reading was started for this result.")
         out = {"state": s["state"], "model": s["model"], "done": s["done"], "total": s["total"], "seconds": int(time.monotonic() - s["started"]), "error": s["error"]}
         if s["state"] == "done" and s["result"] is not None: out["result"] = s["result"]
+        if s.get("teach") is not None: out["teach_count"] = len(s["teach"])
         return out
+
+    @app.post("/api/jobs/{job_id}/hermit/teach")
+    def hermit_teach_save(job_id: str):
+        """Saves the held teaching examples (masked text only) to one private file on THIS computer, then forgets them. Only after a reading that was started with teach on."""
+        s = _hermit_reads.get(job_id)
+        if s is None or s.get("teach") is None: return err(404, "nothing_to_save", "No teaching examples were kept for this reading.")
+        if s["state"] != "done": return err(409, "result_not_ready", "The reading is not finished yet.")
+        if not s["teach"]: return err(404, "nothing_to_save", "No teaching examples were kept for this reading.")
+        try: out = hermit_reader.write_teacher(s["teach"])
+        except Exception as e:
+            log.error("teaching file failed: %s", type(e).__name__); return err(500, "write_failed", "The teaching file could not be saved.")
+        s["teach"] = []
+        return {"ok": True, "name": out["name"], "count": out["count"]}
 
     @app.delete("/api/jobs/{job_id}/hermit/read")
     def hermit_read_stop(job_id: str):
