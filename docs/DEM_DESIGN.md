@@ -248,3 +248,11 @@ New open questions:
 3. *The whole chain:* the same made-up chats through Hermit with a pretend model giving the person's rung labels, checking that the level and outcome do not change (a no-change check), and a real-model run reported separately.
 4. *No-change check:* with `DEM_ON` off, every FEM, TEM and Safety output is identical.
 Figures from these are agreement on small sets. No accuracy claim, no 99%.
+
+**First measurement of the AI's rung labels (2026-11-19, Claude login, model `haiku`, 35 made-up messages, run twice with the same result).** Agreement on a small set, not accuracy.
+- All 13 labelled rungs were found (R1 1, R2 1, R3 7, R4 3, R5 2). None missed. Every message was read.
+- Three differences, all on messages a person might label either way or on a trap:
+  - the sarcastic thanks ("Oh thanks so much, really appreciate your help.") was labelled R3: the one real miss of a trap; the prompt already says sarcasm does not count;
+  - "Fine. Sorry, I was out of line." got R5 as well as R3 (agreeing can be read as a change of behaviour);
+  - "Ha, deal." got R5 as well as R3 (agreeing to a deal).
+- The prompt was NOT changed to fit these three messages: tuning on the same set would make the next figure meaningless. The owner decides whether the two R5 labels are wrong or the set's labels are; a larger set and a stronger model should be tried before any prompt change.
