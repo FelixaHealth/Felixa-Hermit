@@ -244,7 +244,7 @@ New open questions:
 
 **How it is validated (nothing is called reliable before these exist).**
 1. *The rules, given the labels:* `tests/dem_labelled_set.py` (19 exchanges, passes). The owner reviews the expected values; the target is 40 exchanges, adding cases the owner finds missing.
-2. *The AI's rung labels:* a labelled set of short MADE-UP message texts with the rung a person would give (including the traps: "sorry, but you are useless", "calm down", a warning, a sarcastic thanks, silence). Format: one line of JSON per message, `{"chat": id, "n": 1, "speaker": "P1", "text": "...", "rungs": ["R2"]}`. Report, per rung, how often the AI agrees with the person; report as agreement on a small set, never as accuracy. This set is NOT written yet.
+2. *The AI's rung labels:* a labelled set of short MADE-UP message texts with the rung a person would give (including the traps: "sorry, but you are useless", "calm down", a warning, a sarcastic thanks, silence). Format: one line of JSON per message, `{"chat": id, "n": 1, "speaker": "P1", "text": "...", "rungs": ["R2"]}`. Report, per rung, how often the AI agrees with the person; report as agreement on a small set, never as accuracy. The set is `tests/dem_rung_set.py` (10 made-up chats, traps marked); score it with `tests/dem_rung_eval.py`.
 3. *The whole chain:* the same made-up chats through Hermit with a pretend model giving the person's rung labels, checking that the level and outcome do not change (a no-change check), and a real-model run reported separately.
 4. *No-change check:* with `DEM_ON` off, every FEM, TEM and Safety output is identical.
 Figures from these are agreement on small sets. No accuracy claim, no 99%.
