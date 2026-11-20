@@ -95,3 +95,10 @@ def test_fem_reads_the_escalation_candidates_hermit_proposed_and_says_when_the_r
     f = Pretend(escalation=lambda c, u: callers.LlmError("claude_cli_error")); monkeypatch.setattr(callers, "make_caller", lambda key, chat=False: f)
     job = analyse(client, {"key": "ollama", "model": "qwen2.5:14b", "reader": "hermit"}, ["escalation"]).json()["job_id"]; wait_job(client, job); out = client.get(f"/api/jobs/{job}").json()["result"]
     assert out["fem"].get("reader_failed") and out["hermit"]["not_read"]["escalation"]
+
+
+def test_dem_describes_the_falls_from_the_hermit_fed_fem_and_tem(client, monkeypatch):
+    monkeypatch.setenv("PTB_ESCALATION_ENGINE", "fem")
+    f = Pretend(); monkeypatch.setattr(callers, "ollama_models", lambda: [{"id": "qwen2.5:14b", "label": "q"}]); monkeypatch.setattr(callers, "make_caller", lambda key, chat=False: f)
+    job = analyse(client, {"key": "ollama", "model": "qwen2.5:14b", "reader": "hermit"}, ["escalation"]).json()["job_id"]; wait_job(client, job); out = client.get(f"/api/jobs/{job}").json()["result"]
+    assert out["dem"]["status"] in ("read", "not_read") and out["dem"]["version"].startswith("0.1.0") and all(e["resolved"] == "not_read" for e in out["dem"]["exchanges"])

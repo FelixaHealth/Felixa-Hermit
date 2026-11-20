@@ -37,6 +37,7 @@ from . import empathy_result, escalation_adapter, fem_adapter, fem_as_core, feli
 
 log = logging.getLogger("ptb")
 from .callers import FATAL, LlmError, plain
+from .felixa_fem import dem as dem_model
 from .engine import be_acts, be_stance, org_signals, ptb_boundary, ptb_catalogue, ptb_config, ptb_cues, ptb_engine, ptb_reader, ptb_specs
 from .engine.ptb_types import CueHit, MsgRecord
 from .parsing import iso, ID_KEYS
@@ -1096,6 +1097,7 @@ def assemble(st: Mapping, stage: str, ai: "ai_run.Outcome | None" = None, readin
     if req.get("fem") and "escalation" in (req.get("tracks") or ()): out["fem"] = fem_adapter.with_profile(fem_adapter.run_safe, prepared, all_flags, req.get("context"), req.get("fem_profile"), banter, req.get("fem_reader") or req.get("hermit_fem"), bool(req.get("fem_order_fallback", True)))          # FEM (experimental, beside the Core, only when asked for through /api/jobs/{id}/fem): never replaces the Core's answer
     out.update(_safety(prepared))                                                                    # FELIXA Safety (FBSI): word rules only; every risk match is held for a person, none is an alert
     if req.get("tracks"): out["times"] = message_times(prepared)                                       # when each message was written, for the Escalation page (None when the chat has no times)
+    if "fem" in out and dem_model.DEM_ON: out["dem"] = dem_model.read(out["fem"], (out.get("safety") or {}).get("tem"))          # DEM describes the falls FEM and TEM already show (held, unvalidated); only when FEM was read; with DEM_ON off the result is as before
     if changes_from is not None: out["changes"] = compare_stages(changes_from, out)
     return out
 
@@ -1189,6 +1191,7 @@ def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], No
     out["hermit"] = {"reader_version": hermit_reader.READER_VERSION, "escalation": {**{k: sorted(v) if isinstance(v, set) else v for k, v in hermit_reader.escalation_pass(res).items()}},
                      "high_risk": hermit_reader.high_risk_result(res, prepared, model), "not_read": {l: list(v) for l, v in res.not_read.items()}, "status_counts": {l: {k: v for k, v in c.items() if k in ("ok", "missing", "unparsable", "skipped", "unavailable")} for l, c in res.coverage.items()},
                      "notice": res.notice, **{k: v for k, v in hermit_tem.read(res, prepared, model, (req.get("context") or {}).get("game_setting")).items()}}
+    if dem_model.DEM_ON and "fem" in out: out["dem"] = dem_model.read(out["fem"], out["hermit"].get("tem"))                 # DEM over FEM and the Hermit-fed TEM
     return out
 
 
