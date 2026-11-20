@@ -3316,11 +3316,12 @@ show('radar');
     tw:ic('<path d="M4 4h16v11l-4 4h-4l-3 2v-2H4z"/><path d="M11 9v3M15 9v3"/>')};
   /* ready: ok = ready to connect, key = needs a key or token first, soon = not built yet */
   const G=[
-    ['live','Live','Messages arrive as they are written.',[['api','API','Your app sends messages','ok'],['discord','Vibecheck bot','Discord server','key']]],
+    ['live','Live','Messages arrive as they are written.',[['api','API','Your app sends messages','ok'],['discord','Vibecheck bot','Discord server','key'],['twl','Twitch live','Public channel, no key','ok']]],
     ['up','Upload','Files you already have.',[['text','Text','Any chat file','ok'],['voice','Voice','Turned into text here','ok']]],
     ['sc','Scrape','Public pages and this Mac.',[['dl','Decipher Lab','Apple Messages','ok'],['yt','YouTube','Comments','key'],['rd','Reddit','A thread','key'],['tw','Twitch','Past broadcast chat','ok']]]];
+  IC.twl=IC.tw;
   const TAG={ok:['Ready','ok'],key:['Needs key','key'],soon:['Soon','']};
-  const NAME={api:'API',discord:'Vibecheck bot',text:'Text file',voice:'Voice',dl:'Decipher Lab',yt:'YouTube',rd:'Reddit',tw:'Twitch'};
+  const NAME={api:'API',discord:'Vibecheck bot',text:'Text file',voice:'Voice',dl:'Decipher Lab',yt:'YouTube',rd:'Reddit',tw:'Twitch',twl:'Twitch live'};
   const GK=k=>G.find(g=>g[3].some(i=>i[0]===k));
   const GRP=k=>GK(k)[1];
   let S=[
@@ -3366,7 +3367,7 @@ show('radar');
       return `<div class="so-r" tabindex="0" role="button" data-id="${r.id}" aria-label="Open ${NAME[r.k]} ${r.id}"><div class="so-ic ${g[0]}">${IC[r.k]}</div><div class="so-rt"><b>${NAME[r.k]} ${r.id}</b><span>${msgs} &middot; ${r.ppl} people &middot; ${r.span}${r.note?' &middot; '+r.note:''}</span></div><span class="so-st ${stCls(r)}"><i></i>${r.st}</span></div>`; };
     const sec=(t,L,none)=>`<div class="so-sec"><h2>${t}${L.length?` <small>${L.length}</small>`:''}</h2>${L.length?`<div class="so-rows">${L.map(row).join('')}</div>`:`<div class="so-empty">${none}</div>`}</div>`;
     if(window.FLOWREFRESH) setTimeout(window.FLOWREFRESH,0);
-    $('so-lists').innerHTML=sec('Connected environments',S.filter(r=>['api','discord'].includes(r.k)),'Nothing connected yet. Open Live above.')+sec('Files',S.filter(r=>!['api','discord'].includes(r.k)),'No files yet. Open Upload or Scrape above.');
+    $('so-lists').innerHTML=sec('Connected environments',S.filter(r=>['api','discord','twl'].includes(r.k)),'Nothing connected yet. Open Live above.')+sec('Files',S.filter(r=>!['api','discord','twl'].includes(r.k)),'No files yet. Open Upload or Scrape above.');
     $('so-lists').querySelectorAll('.so-r').forEach(c=>{c.onclick=()=>detail(+c.dataset.id);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();detail(+c.dataset.id);}};});
   }
   const sel=(id,l,o)=>`<label class="k">${l}<br><select class="so-sel" id="${id}">${o.map(x=>`<option>${x}</option>`).join('')}</select></label>`;
@@ -3683,10 +3684,11 @@ show('radar');
       if(pick==='text'){ h=`<div class="so-two"><div class="so-pane"><div class="so-pt">Upload</div>`+(REAL?fileZone('Drop a chat file here or choose it','WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip',pick,rep):drop('Drop chat files here or choose them','WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip')+'<div class="so-act"><button class="so-btn pri" id="nf-go" type="button">Add</button></div>')+`</div><div class="so-pane"><div class="so-pt">Paste</div><div id="tx-body"><textarea id="tx-ta" class="so-ta" rows="4" aria-label="Paste the chat here" placeholder="Paste the chat here"></textarea></div><div class="so-act"><button class="so-btn pri" id="tx-add" type="button" disabled>Add</button></div></div></div>`; }
       if(pick==='voice') h=REAL?fileZone('Drop a voice recording here or choose it','Turned into text on this computer. The sound is not saved.',pick,rep):drop('Drop a voice recording here or choose it','Turned into text on this computer. The sound is not saved.');
       if(pick==='dl') h=steps(['Open <b>Terminal</b>: press <kbd>&#8984;</kbd> <kbd>Space</kbd>, type <b>Terminal</b>, press <kbd>Return</kbd>.','Press <b>Copy</b> below. Click in Terminal, press <kbd>&#8984;</kbd> <kbd>V</kbd>, then <kbd>Return</kbd>.','Drag <b>chat.db</b> from your Desktop into the box.'])+'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0"><span class="so-code" id="dl-cmd">cp ~/Library/Messages/chat.db ~/Desktop/</span><button class="so-btn sm" id="dl-copy">Copy</button></div>'+fileZone('Drop chat.db here','Or a Decipher Lab export (JSON or CSV)',pick,rep)+'<details class="so-fix"><summary>Terminal says &ldquo;Operation not permitted&rdquo;?</summary><ol><li>Open <b>System Settings</b> &rsaquo; <b>Privacy &amp; Security</b> &rsaquo; <b>Full Disk Access</b>.</li><li>Turn on <b>Terminal</b>.</li><li>Quit Terminal (<kbd>&#8984;</kbd> <kbd>Q</kbd>) and open it again.</li><li>Paste the line again and press <kbd>Return</kbd>.</li></ol></details>'+(REAL?'':'<div class="so-hint" style="margin:8px 2px 0">No file at hand? <button class="so-btn sm" id="dl-demo" style="margin-left:6px">Use a sample export</button></div>');
+      if(pick==='twl') h=`<label class="k" for="tw-ch" style="display:block;font-size:13px;margin:0 0 4px">Channel</label><input class="so-in" id="tw-ch" placeholder="channel name" autocomplete="off" aria-label="Twitch channel">`;
       if(pick==='yt') h=link('Paste a YouTube video link','Public comments only.');
       if(pick==='rd') h=link('Paste a Reddit thread link','Public threads only.');
       if(pick==='tw') h=link('Paste a Twitch video link','Public chat of a past broadcast only.');
-      const lbl=rep?'Replace':['api','discord'].includes(pick)?'Connect':['yt','rd','tw'].includes(pick)?'Start':'Add';
+      const lbl=rep?'Replace':['api','discord','twl'].includes(pick)?'Connect':['yt','rd','tw'].includes(pick)?'Start':'Add';
       const fileKind=(REAL&&['text','voice','dl'].includes(pick))||pick==='dl'||pick==='text';
       return h+(fileKind?'':`<div class="so-act"><button class="so-btn pri" id="nf-go">${lbl}</button></div>`);
     },bind:()=>{
@@ -3695,12 +3697,13 @@ show('radar');
         btn.onclick=()=>{ if(REAL) uploadFile(new File([ta.value],'Pasted text.txt',{type:'text/plain'}),'text',S.find(x=>x.id===rep),$('tx-body')); else if($('nf-go')) $('nf-go').click(); }; }
       bindZone(pick,S.find(x=>x.id===rep));
       if(!$('nf-go')) return;
+      if(pick==='twl'&&$('tw-ch')){ $('nf-go').disabled=true; $('tw-ch').oninput=()=>{ $('nf-go').disabled=!$('tw-ch').value.trim(); }; }
       $('nf-go').onclick=async()=>{
         if(REAL&&['yt','rd','tw'].includes(pick)){ await scrapeReal(pick,S.find(x=>x.id===rep)); return; }
         if(['api','discord'].includes(pick)&&!rep){ const j=await createReal(NAME[pick],pick); if(j){ S.push({id:nid++,k:pick,msgs:0,ppl:0,span:'Now',st:'Waiting',real:j.id}); flt='All'; list(); reveal(j,pick); return; } }
-        const v={api:['Live',0,'Now','Waiting'],discord:['Live',23,'Now','Live'],text:['1,240',9,'2 Oct – 14 Nov','Ready'],voice:['58',3,'15 Nov','Add who spoke'],dl:['860',2,'2 Oct – 14 Nov','Ready'],yt:['640',210,'Video of 14 Nov','Ready'],rd:['310',48,'Thread of 12 Nov','Ready'],tw:['1,800',120,'Broadcast of 13 Nov','Ready']}[pick];
+        const v={api:['Live',0,'Now','Waiting'],discord:['Live',23,'Now','Live'],text:['1,240',9,'2 Oct – 14 Nov','Ready'],voice:['58',3,'15 Nov','Add who spoke'],dl:['860',2,'2 Oct – 14 Nov','Ready'],twl:['Live',0,'Now','Live'],yt:['640',210,'Video of 14 Nov','Ready'],rd:['310',48,'Thread of 12 Nov','Ready'],tw:['1,800',120,'Broadcast of 13 Nov','Ready']}[pick];
         if(rep) S=S.filter(x=>x.id!==rep);
-        S.push({id:nid++,k:pick,msgs:v[0],ppl:v[1],span:v[2],st:v[3]});
+        S.push({id:nid++,k:pick,msgs:v[0],ppl:v[1],span:v[2],st:v[3],note:pick==='twl'?'#'+(($('tw-ch')||{}).value||'').trim().replace(/^#/,''):undefined});
         flt='All'; list(); closeAll();
       };
     }});
@@ -3737,7 +3740,8 @@ show('radar');
     dl:['Decipher Lab','Reads one Apple Messages chat from your Mac. A copy of the Messages file goes to your Desktop, and Felixa Hermit reads only the one chat you pick. People become P1, P2, P3.',['<b>Open Terminal</b>: press <b>&#8984; + Space</b>, type <b>Terminal</b>, press <b>Return</b>.','Press <b>Copy it</b>, click in Terminal, press <b>&#8984; + V</b>, then <b>Return</b>.','Drag <b>chat.db</b> from your Desktop into the box. Pick the chat.'],'Want one double-click next time? Press <b>Get Deciphier</b> at the bottom of the card. If Terminal says &ldquo;Operation not permitted&rdquo;: System Settings &rsaquo; Privacy &amp; Security &rsaquo; Full Disk Access &rsaquo; turn on Terminal, quit and reopen it, then try again.'],
     yt:['YouTube','Reads the public comments of one YouTube video. Needs a YouTube key, once.',['Click the card and paste the video link.','Press <b>Start</b>.','If it asks for a key, press <b>Open Keys</b> and paste it.']],
     rd:['Reddit','Reads the public comments of one Reddit thread. Needs a Reddit key, once.',['Click the card and paste the thread link.','Press <b>Start</b>.','If it asks for a key, press <b>Open Keys</b> and paste it.']],
-    tw:['Twitch','Reads the public chat of a past Twitch broadcast. No key needed.',['Click the card and paste the video link.','Press <b>Start</b>.','Done. It shows in Files.']]
+    tw:['Twitch','Reads the public chat of a past Twitch broadcast. No key needed.',['Click the card and paste the video link.','Press <b>Start</b>.','Done. It shows in Files.']],
+    twl:['Twitch live','Reads the public chat of a Twitch channel while it is live. No key needed.',['Click the card and type the channel name.','Press <b>Connect</b>.','Done. It shows in Connected environments.']]
   };
   function info(k){ const t=INFO[k]; push({title:`<span class="so-i so-i-lg" style="pointer-events:none">i</span>${t[0]}`,html:()=>`<div class="wz-p" style="margin-top:0">${t[1]}</div><div class="wz-h" style="margin-top:14px">Easy steps</div>${steps(t[2])}${t[3]?`<div class="wz-p dim">${t[3]}</div>`:''}<div class="so-act"><button class="so-btn pri" id="in-ok">Got it</button></div>`,bind:()=>{ $('in-ok').onclick=pop; }}); }
   $('so-info').onclick=()=>info('page');
@@ -3748,7 +3752,7 @@ show('radar');
     $('so-hint').textContent=g[2];
     $('so-opts').innerHTML=g[3].map(i=>`<button class="so-opt" data-k="${i[0]}"><span class="so-ic ${tab}">${IC[i[0]]}</span><span style="flex:1;min-width:0"><b>${i[1]}</b><span class="d">${i[2]}</span></span><span class="so-tag ${TAG[i[3]][1]}">${TAG[i[3]][0]}</span><span class="so-i" role="button" tabindex="0" data-info="${i[0]}" aria-label="About ${i[1]}" title="About ${i[1]}">i</span></button>`).join('');
     $('so-tabs').querySelectorAll('.so-tab').forEach(b=>b.onclick=()=>home(b.dataset.t));
-    $('so-opts').querySelectorAll('.so-opt').forEach(b=>b.onclick=()=>{ if(['text','voice'].includes(b.dataset.k)){ stack=[]; inlineHost=null; render(); $('so-opts').querySelectorAll('.so-opt').forEach(x=>x.classList.toggle('on',x===b)); form(b.dataset.k,null,true); } else form(b.dataset.k,null); });
+    $('so-opts').querySelectorAll('.so-opt').forEach(b=>b.onclick=()=>{ if(['text','voice','twl'].includes(b.dataset.k)){ stack=[]; inlineHost=null; render(); $('so-opts').querySelectorAll('.so-opt').forEach(x=>x.classList.toggle('on',x===b)); form(b.dataset.k,null,true); } else form(b.dataset.k,null); });
     $('so-opts').querySelectorAll('.so-i').forEach(b=>{ const go=e=>{ e.stopPropagation(); e.preventDefault(); info(b.dataset.info); }; b.onclick=go; b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' ') go(e); }; });
   }
   window.SRC={all:()=>S,name:k=>NAME[k],ic:k=>IC[k],grp:k=>GK(k)[0],G:G,TAG:TAG,open:k=>form(k,null),inline:(k,el)=>{ stack=[]; inlineHost=el; form(k,null,true); }};
@@ -3767,7 +3771,7 @@ show('radar');
   let st, step, timers=[];
   const fresh=()=>({src:null,win:'all',from:'',to:'',ch:CH.slice(),frame:'Workplace',sens:'Normal',an:{fem:1,tem:1,dem:1,pred:1,hr:1}});
   const usable=r=>r.st==='Ready'||r.st==='Live';
-  const isLive=r=>['api','discord'].includes(r.k);
+  const isLive=r=>['api','discord','twl'].includes(r.k);
   const getSrc=()=>window.SRC?window.SRC.all():[];
   const cur=()=>getSrc().find(r=>r.id===st.src);
   function reset(){ timers.forEach(clearTimeout); timers=[]; st=fresh(); step=1; paint(); }
@@ -3820,7 +3824,7 @@ show('radar');
     const sc=$('fl-sc'); if(sc) sc.querySelectorAll('button').forEach(b=>b.onclick=()=>{ st.sens=b.dataset.s; paint(); });
     if($('fl-from')){ $('fl-from').onchange=e=>{ st.from=e.target.value; paint(); }; $('fl-to').onchange=e=>{ st.to=e.target.value; paint(); }; }
     const ft=$('fl-tabs'); if(ft) ft.querySelectorAll('.so-tab').forEach(b=>b.onclick=()=>{ st.tab=b.dataset.t; st.pick=null; paint(); });
-    box.querySelectorAll('.fl-opt[data-k]').forEach(b=>b.onclick=()=>{ st.n0=getSrc().filter(usable).length; if(['text','voice'].includes(b.dataset.k)){ st.pick=b.dataset.k; paint(); } else { window.FLOWBACK=true; show('source'); window.SRC.open(b.dataset.k); } });
+    box.querySelectorAll('.fl-opt[data-k]').forEach(b=>b.onclick=()=>{ st.n0=getSrc().filter(usable).length; if(['text','voice','twl'].includes(b.dataset.k)){ st.pick=b.dataset.k; paint(); } else { window.FLOWBACK=true; show('source'); window.SRC.open(b.dataset.k); } });
     if($('fl-bk')) $('fl-bk').onclick=()=>{ step--; paint(); };
     if($('fl-nx')) $('fl-nx').onclick=()=>{ if(step===5) run(); else { step++; paint(); } };
   }
