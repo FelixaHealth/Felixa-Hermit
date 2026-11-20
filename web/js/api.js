@@ -49,6 +49,9 @@ export const api = {
   // A chat file, a pasted text or a voice file can take a while to read (there is no size or time limit). The page picks an id (`read.id`), asks how far the reading is (readingState) and can stop it (`read.signal`, stopReading).
   uploadFile: (file, read = {}) => { const f = new FormData(); if (read.id) f.append('read_id', read.id); f.append('file', file, file.name); return request('POST', '/api/upload', { form: f, signal: read.signal }); },
   uploadText: (text, read = {}, name = '') => { const f = new FormData(); if (read.id) f.append('read_id', read.id); f.append('text', text); if (String(name || '').trim()) f.append('name', String(name).trim()); return request('POST', '/api/upload', { form: f, signal: read.signal }); },          // name: what the person called the pasted chat (the server shows it instead of "pasted-text.txt")
+  sources: () => request('GET', '/api/sources'),          // live sources and uploaded chats kept in memory (see live_sources.js)
+  twitchConnect: (channel) => request('POST', '/api/sources/twitch', { json: { channel } }),
+  removeSource: (id) => request('DELETE', `/api/sources/${encodeURIComponent(id)}`),
   demo: (chat) => request('POST', chat ? `/api/demo?chat=${encodeURIComponent(chat)}` : '/api/demo'),
   transcribe: (file, read = {}) => { const f = new FormData(); if (read.id) f.append('read_id', read.id); f.append('file', file, file.name); return request('POST', '/api/transcribe', { form: f, signal: read.signal }); },
   readingState: (id) => request('GET', `/api/reading/${encodeURIComponent(id)}`),

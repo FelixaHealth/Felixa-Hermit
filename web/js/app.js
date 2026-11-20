@@ -19,6 +19,7 @@ import { viewEscalation } from './escalation.js';
 import { viewEmpathy } from './empathy_page.js';
 import { viewSafety } from './safety_page.js';
 import { openDriveSettings } from './drive_settings.js';
+import { openLiveSources } from './live_sources.js';
 import { viewConflict } from './conflict_page.js';
 import { viewPredictions } from './predictions_page.js';
 import { loadShowcase, adoptShowcase, isShowcase, showcaseBanner } from './showcase.js';
@@ -385,6 +386,7 @@ function wireSettings() {
   document.addEventListener('pointerdown', (e) => { if (!menu.hidden && !dock.contains(e.target)) close(false); }, true);
 }
 function wireOrgSettings() {
+  document.getElementById('btn-live')?.addEventListener('click', () => openLiveSources(document.getElementById('btn-settings')));
   document.getElementById('btn-drive')?.addEventListener('click', (e) => openDriveSettings(document.getElementById('btn-settings'), () => { if (S.step === 'workplace') render(); }, (id) => go(id)));
   document.getElementById('btn-org-edit')?.addEventListener('click', () => { openEdit(); go('workplace'); });
   document.getElementById('btn-org-delete')?.addEventListener('click', async () => {
