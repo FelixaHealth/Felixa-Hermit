@@ -360,3 +360,15 @@ def to_json(res: HermitRead, prepared: Sequence[Mapping], model: str) -> dict:
     return {"reader_version": READER_VERSION, "messages": res.messages, "cues": {str(n): [{"cue": h.cue, "k": h.k, "p": h.p} for h in hits] for n, hits in res.cues.items()},
             "escalation": {"read": sorted(esc["read"]), "candidates": esc["candidates"]}, "high_risk": high_risk_result(res, prepared, model), "status_counts": {l: {k: v for k, v in c.items() if k in ("ok", "missing", "unparsable", "skipped", "unavailable")} for l, c in res.coverage.items()},
             "not_read": {l: list(v) for l, v in res.not_read.items()}, "info": dict(res.info), "coverage": {l: dict(c) for l, c in res.coverage.items()}}
+
+
+def write_teacher(examples: Sequence[Mapping], folder: Any = None) -> dict:
+    """Writes captured teacher examples (read_chat(teacher=...)) as one JSONL file in a new private folder (folder mode 700, file 600, like tracks_teach.write). One line per call: layer, system, user, answer. Only masked text is ever in the list.
+    Local only: nothing is sent anywhere. Returns {folder, name, file, count}."""
+    import json
+    from . import review_export as RX, review_store as RS
+    from pathlib import Path
+    folder = RX.new_folder(RS.exports_dir()) if folder is None else RS.private_dir(Path(folder))
+    data = "".join(json.dumps({k: e.get(k) for k in ("layer", "system", "user", "answer")}, ensure_ascii=False) + "\n" for e in examples)
+    RS.write_private(folder / "hermit_teacher.jsonl", data.encode("utf-8"))
+    return {"folder": str(folder), "name": folder.name, "file": "hermit_teacher.jsonl", "count": len(examples)}

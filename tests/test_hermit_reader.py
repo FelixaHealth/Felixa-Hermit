@@ -283,3 +283,12 @@ def test_teacher_capture_is_off_by_default_and_keeps_only_masked_text_when_asked
 def test_a_failed_call_is_not_captured():
     keep: list = []; run(prep(["a", "b"]), Fake(cues=callers.LlmError("anthropic_overloaded"), toxic=callers.LlmError("ollama_unreachable")), teacher=keep)
     assert all(k["layer"] not in ("cues", "toxic") for k in keep)
+
+
+def test_teacher_examples_are_written_privately_to_one_local_file(tmp_path):
+    keep: list = []; run(prep(["write to bob@example.com", "fine"]), Fake(), teacher=keep)
+    out = R.write_teacher(keep, tmp_path / "teach")
+    import os, stat
+    p = tmp_path / "teach" / out["file"]; lines = p.read_text().splitlines()
+    assert out["count"] == len(keep) == len(lines) and stat.S_IMODE(os.stat(p).st_mode) == 0o600 and stat.S_IMODE(os.stat(p.parent).st_mode) == 0o700
+    assert "bob@example.com" not in p.read_text() and json.loads(lines[0]).keys() == {"layer", "system", "user", "answer"}
