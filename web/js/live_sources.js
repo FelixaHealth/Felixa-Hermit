@@ -20,10 +20,11 @@ export function summaryOf(R) {
   return { head: `Read ${sm.messages_read ?? 0} messages from ${(sm.participants || []).length} people with the word rules. ${fl.length ? `${fl.length} finds.` : 'Nothing found.'}`, top };
 }
 
-export function openLiveSources(opener) {
+export function openLiveSources(opener, adopt = async () => false) {
   const tid = nextId('dlg-t'), dlg = h('dialog', { class: 'dlg', 'aria-labelledby': tid }), body = h('div');
   let list = null, err = '', busy = false, timer = null; const read = {};          // read[id] = { busy } or { head, top } or { err }
-  const stop = () => { clearInterval(timer); dlg.close(); dlg.remove(); opener?.focus?.(); };
+  const stop = () => { clearInterval(timer); for (const r of Object.values(read)) if (r.job_id && !r.adopted) { api.cancelJob(r.job_id).catch(() => {}); api.deleteUpload(r.upload_id).catch(() => {}); }          // a read that was not opened as results goes
+     dlg.close(); dlg.remove(); opener?.focus?.(); };
   const load = () => api.sources().then((r) => { list = (r.sources || []).filter((s) => s.kind === 'live'); draw(); }).catch((e) => { err = errText(e); draw(); });
   const input = h('input', { type: 'text', class: 'input', 'aria-label': 'Twitch channel', placeholder: 'twitch.tv/channel', autocomplete: 'off', spellcheck: 'false' });
   const connect = () => {
@@ -33,18 +34,22 @@ export function openLiveSources(opener) {
     api.twitchConnect(ch).then(() => { busy = false; input.value = ''; load(); }).catch((e) => { busy = false; err = errText(e); draw(); });
   };
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); connect(); } });
+  async function openIt(id) {
+    const r = read[id]; if (!r || !r.job_id) return;
+    if (await adopt(r)) { r.adopted = true; stop(); }
+  }
   async function readNow(id) {
+    const old = read[id]; if (old && old.job_id && !old.adopted) { api.cancelJob(old.job_id).catch(() => {}); api.deleteUpload(old.upload_id).catch(() => {}); }
     read[id] = { busy: true }; draw();
     try {
-      const { job_id } = await api.readSource(id);
+      const start = await api.readSource(id), { job_id } = start;
       for (let i = 0; i < 120 && dlg.isConnected; i++) {
         const j = await api.job(job_id);
         if (j.state === 'error') throw new Error('The reading did not finish.');
-        if (j.state === 'done') { read[id] = summaryOf(j.result); break; }
+        if (j.state === 'done') { read[id] = { ...summaryOf(j.result), job_id, upload_id: start.upload_id, result: j.result, label: (list.find((x) => x.id === id) || {}).label, messages: start.messages, participants: start.participants }; break; }
         await new Promise((r) => setTimeout(r, 500));
       }
       if (read[id].busy) read[id] = { err: 'The reading took too long.' };
-      api.cancelJob(job_id).catch(() => {});          // the answer is on screen; the server forgets the copy it read
     } catch (e) { read[id] = { err: errText(e) }; }
     if (dlg.isConnected) draw();
   }
@@ -52,7 +57,7 @@ export function openLiveSources(opener) {
     const rows = (list || []).map((s) => h('li', { class: 'ls-row' }, h('span', null, rowText(s)), ' ',
       h('button', { class: 'btn btn-sm', type: 'button', 'data-read': s.id, disabled: !!(read[s.id] && read[s.id].busy), on: { click: () => readNow(s.id) } }, 'Read now'), ' ',
       h('button', { class: 'btn btn-sm', type: 'button', 'data-stop': s.id, on: { click: () => api.removeSource(s.id).then(load).catch((e) => { err = errText(e); draw(); }) } }, 'Stop'),
-      read[s.id] && (read[s.id].err ? h('p', { class: 'field-error', role: 'alert' }, read[s.id].err) : read[s.id].busy ? h('p', { class: 'muted' }, 'Reading.') : h('div', { 'data-result': s.id }, h('p', null, read[s.id].head), ...(read[s.id].top || []).map((t) => h('p', { class: 'muted' }, t))))));
+      read[s.id] && (read[s.id].err ? h('p', { class: 'field-error', role: 'alert' }, read[s.id].err) : read[s.id].busy ? h('p', { class: 'muted' }, 'Reading.') : h('div', { 'data-result': s.id }, h('p', null, read[s.id].head), ...(read[s.id].top || []).map((t) => h('p', { class: 'muted' }, t)), h('button', { class: 'btn btn-sm', type: 'button', 'data-open-results': s.id, on: { click: () => openIt(s.id) } }, 'Open results')))));
     mount(body,
       h('p', { class: 'muted' }, 'Read the chat of one public Twitch channel while it is live. No account or key is needed, and nothing is written to the chat. Messages stay in memory only and are gone when the app closes.'),
       h('div', null, input, ' ', h('button', { class: 'btn btn-primary', type: 'button', 'data-live': 'connect', disabled: busy, on: { click: connect } }, busy ? 'Connecting' : 'Connect')),

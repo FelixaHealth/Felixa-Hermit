@@ -810,7 +810,9 @@ def create_app() -> FastAPI:
         jid = store.new_job(uid)
         _requests[jid] = {k: req[k] for k in ("timeframe", "volume", "sensitivity", "context", "focus", "ignored_lines", "repeated_messages")}
         threading.Thread(target=_work, args=(jid, msgs, req, None), daemon=True, name="ptb-job").start()
-        return {"job_id": jid, "upload_id": uid, "messages": len(msgs), "people": len({m["who"] for m in msgs})}
+        counts: dict[str, int] = {}
+        for m in msgs: counts[m["who"]] = counts.get(m["who"], 0) + 1
+        return {"job_id": jid, "upload_id": uid, "messages": len(msgs), "people": len(counts), "participants": [{"name": k, "messages": v} for k, v in counts.items()]}
 
     @app.get("/api/jobs/{job_id}")
     def job(job_id: str):
