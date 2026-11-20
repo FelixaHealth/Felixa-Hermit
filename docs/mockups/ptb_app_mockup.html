@@ -1610,6 +1610,14 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 #flow .fl-prog .ok{width:20px;color:var(--good);font-weight:700}
 #so-back{margin-left:auto}
 @media(max-width:700px){#flow .fl-card{padding:16px 14px}#flow .wz-t{font-size:22px}#flow .fl-prog .nm{width:96px}#flow .wz-go{width:100%}}
+#flow .wz-dots{margin:0 0 8px}#flow .wz-t{font-size:22px;margin:2px 0 8px}#flow .fl-card{padding:14px 18px;max-width:680px}
+#flow .fl-opt{padding:6px 10px;margin:0 0 4px;gap:10px;font-size:14px;border-radius:12px}#flow .fl-opt .so-ic{width:30px;height:30px;border-radius:9px}#flow .fl-opt .so-ic svg{width:16px;height:16px}#flow .fl-opt .t span{font-size:12px}
+#flow .fl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 6px}#flow .fl-grid .fl-opt{margin:0;min-width:0}#flow .fl-grid .fl-opt .t{min-width:0}#flow .fl-grid .fl-opt .t b,#flow .fl-grid .fl-opt .t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#flow .so-tabs{padding:3px;margin:0 0 6px}#flow .so-tab{padding:6px 8px;font-size:14px}#flow .fl-k{margin:8px 0 4px}#flow .so-inl{margin:4px 0}#flow .so-drop{padding:12px 14px}
+#flow .fl-act{margin-top:10px}#flow .wz-go{font-size:14px;padding:8px 20px;border-radius:10px}
+#flow .so-btn{padding:6px 16px;font-size:14px}#flow .so-act{margin-top:6px}#flow .wz-go{padding:8px 20px}
+@media(max-width:700px){#flow .fl-grid{grid-template-columns:1fr}#flow .fl-card{padding:12px}#flow .wz-go{width:auto}}
+
 </style>
 </head>
 <body>
@@ -3768,10 +3776,10 @@ show('radar');
   function screen(){
     const r=cur();
     if(step===1){
-      const L=getSrc().filter(usable), G=window.SRC.G, tab=st.tab||'live', g=G.find(x=>x[0]===tab), T=window.SRC.TAG;
-      return head(1,'Where is the chat from?')+`<div class="so-tabs" id="fl-tabs" role="tablist">${G.map(x=>`<button class="so-tab${x[0]===tab?' on':''}" role="tab" aria-selected="${x[0]===tab}" data-t="${x[0]}">${window.SRC.ic(x[0])}${x[1]}</button>`).join('')}</div><div class="so-hint">${g[2]}</div>`
-        +g[3].map(i=>`<button class="fl-opt${st.pick===i[0]?' on':''}" type="button" data-k="${i[0]}"><span class="so-ic ${tab}">${window.SRC.ic(i[0])}</span><span class="t"><b>${i[1]}</b><span>${i[2]}</span></span><span class="so-tag ${T[i[3]][1]}">${T[i[3]][0]}</span></button>`).join('')+'<div class="so-inl" id="fl-inl"></div>'
-        +(L.length?`<div class="fl-k">Or use one you already added</div>`+L.map(x=>{ const gg=window.SRC.grp(x.k); return `<button class="fl-opt" role="radio" aria-checked="${st.src===x.id}" data-id="${x.id}"><span class="so-ic ${gg}">${window.SRC.ic(x.k)}</span><span class="t"><b>${window.SRC.name(x.k)}</b></span><span class="tag">${x.st}</span></button>`; }).join(''):'')
+      const G=window.SRC.G, tab=st.tab||'live', g=G.find(x=>x[0]===tab), T=window.SRC.TAG, L=getSrc().filter(x=>usable(x)&&window.SRC.grp(x.k)===tab), LT={live:'Connected',up:'Uploaded',sc:'Scraped'}[tab];
+      return head(1,'Where is the chat from?')+`<div class="so-tabs" id="fl-tabs" role="tablist">${G.map(x=>`<button class="so-tab${x[0]===tab?' on':''}" role="tab" aria-selected="${x[0]===tab}" data-t="${x[0]}">${window.SRC.ic(x[0])}${x[1]}</button>`).join('')}</div>`
+        +`<div class="fl-grid">`+g[3].map(i=>`<button class="fl-opt${st.pick===i[0]?' on':''}" type="button" data-k="${i[0]}"><span class="so-ic ${tab}">${window.SRC.ic(i[0])}</span><span class="t"><b>${i[1]}</b><span>${i[2]}</span></span><span class="so-tag ${T[i[3]][1]}">${T[i[3]][0]}</span></button>`).join('')+`</div><div class="so-inl" id="fl-inl"></div>`
+        +(L.length?`<div class="fl-k">${LT}</div><div class="fl-grid">`+L.map(x=>`<button class="fl-opt" role="radio" aria-checked="${st.src===x.id}" data-id="${x.id}"><span class="so-ic ${tab}">${window.SRC.ic(x.k)}</span><span class="t"><b>${window.SRC.name(x.k)}</b><span>${x.span}</span></span><span class="tag">${x.st}</span></button>`).join('')+'</div>':'')
         +act(0,'Next',!r||!usable(r));
     }
     if(step===2){
