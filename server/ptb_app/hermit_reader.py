@@ -1,8 +1,9 @@
-"""The Hermit AI reader, first version. It reads a chat with an AI instead of word rules, in one pass of up to four layers, each with its OWN closed list of codes (one prompt cannot hold them all: see `prompt_sizes`):
+"""The Hermit AI reader, first version. It reads a chat with an AI instead of word rules, in one pass of up to five layers, each with its OWN closed list of codes (one prompt cannot hold them all: see `prompt_sizes`):
   1. cues        the 90 behaviour cues of engine/ptb_catalogue.py (engine/ptb_prompt.py, ptb_reader.py: sparse answer, strength k 1-3, sureness p 1-4)
   2. escalation  ESC-01 to ESC-10, ESC-14 and the stop request BND (escalation_ai.py)
   3. toxic       17 of the 20 Toxic entries (toxic_ai.py; the three that need a count over many messages stay with the word rules and TEM's detectors)
-  4. high_risk   coercion acts (FBI-001 to FBI-012 are worked out from them), violence acts V01-V07 and hate acts H01-H08 (felixa_safety/coercion.py, hate.py): two prompts (coercion, violence and hate) and, as in safety_ai.py, a second look for every hate act
+  4. dem         the five rungs of calming behaviour (dem_ai.py), judged later by felixa_fem/dem.py
+  5. high_risk   coercion acts (FBI-001 to FBI-012 are worked out from them), violence acts V01-V07 and hate acts H01-H08 (felixa_safety/coercion.py, hate.py): two prompts (coercion, violence and hate) and, as in safety_ai.py, a second look for every hate act
 What stays the same as engine/ptb_reader.py: only closed codes; a message above `seen` is `missing`, never clean; one retry of an unusable window with its unread messages split in halves (a call that fails outright is not retried);
 after `breaker` failed windows in a row the rest is `unavailable` (a fatal fault such as no login stops at once); nothing raises, a bad window gets a reason code and the other windows go on. Calls 2 and 3 keep the
 dense shape their own validators already check (one entry for every message read, plus `seen`); only call 1 is sparse.
@@ -20,12 +21,12 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any, Callable, Mapping, Sequence
 
-from . import callers, escalation_ai, hints, toxic_ai, tracks_ai
+from . import callers, dem_ai, escalation_ai, hints, toxic_ai, tracks_ai
 from .engine import ptb_config, ptb_prompt, ptb_reader
 from .felixa_safety import coercion as C, hate as H
 
 READER_VERSION = "hermit-reader-0.1"
-LAYERS = ("cues", "escalation", "toxic", "high_risk")
+LAYERS = ("cues", "escalation", "toxic", "dem", "high_risk")
 ENGINES = ("claude_cli", "ollama")              # the only two the Safety passes accept
 DEFAULT_ENGINE = "claude_cli"                   # owner decision 2026-11-19; its readings are the teacher examples (tracks_teach.py, empathy_teach.py); the tick is still needed
 CLOUD = frozenset({"claude_cli"})
@@ -41,6 +42,7 @@ class HermitRead:
     messages: int
     status: Mapping[str, Mapping[int, str]]     # layer -> message number -> ok | missing | unparsable | skipped | unavailable (only the layers that were asked for)
     cues: Mapping[int, tuple]                   # message number -> CueHit tuple (cue id, p, k, "l"), only messages with a cue
+    dem: tuple                                  # calming-behaviour candidates {"n", "rung", "to"} (dem_ai); felixa_fem/dem.py judges them
     toxic: tuple                                # Toxic candidates {"n", "entry"} (toxic_ai); hermit_tem turns them into matches
     escalation: tuple                           # candidates {"n", "codes", "intensity", "target", "stance", "source", "source_ref"} for felixa_core to check
     coercion_facts: tuple                       # High Risk acts that passed the proof (felixa_safety.coercion.verify)
@@ -92,7 +94,7 @@ def prompt_sizes() -> dict[str, dict[str, int]]:
     for English: a real count needs a model call. Measured, not guessed, so a later change of a prompt shows here."""
     import json
     user = 17 * (400 + 12)
-    rows = {"cues": (ptb_prompt.system_prompt("base"), ptb_prompt.json_schema(14)), "cues_tuned": (ptb_prompt.system_prompt("tuned"), ptb_prompt.json_schema(14)), "escalation": (escalation_ai.system_prompt(), escalation_ai.SCHEMA), "toxic": (toxic_ai.system_prompt(), toxic_ai.SCHEMA),
+    rows = {"cues": (ptb_prompt.system_prompt("base"), ptb_prompt.json_schema(14)), "cues_tuned": (ptb_prompt.system_prompt("tuned"), ptb_prompt.json_schema(14)), "escalation": (escalation_ai.system_prompt(), escalation_ai.SCHEMA), "toxic": (toxic_ai.system_prompt(), toxic_ai.SCHEMA), "dem": (dem_ai.system_prompt(), dem_ai.SCHEMA),
             "coercion": (C.system_prompt(), C.SCHEMA), "hate": (H.system_prompt(), H.SCHEMA), "hate_confirm": (H.confirm_prompt(), {})}
     out = {k: {"system": len(s), "schema": len(json.dumps(sc)) if sc else 0} for k, (s, sc) in rows.items()}
     for k, v in out.items(): v["call"] = v["system"] + user if k != "hate_confirm" else v["system"] + 2000; v["tokens"] = v["call"] // 4
@@ -179,6 +181,15 @@ def _toxic_attempt(prep: Sequence[Mapping], guard: _Guard, model: str, system: s
     return attempt
 
 
+def _dem_attempt(prep: Sequence[Mapping], guard: _Guard, model: str, system: str, lead: int, stats: Counter):
+    async def attempt(idx: list[int]) -> _Try:
+        win = {"read": idx, "shown": _shown(prep, idx, lead)}
+        got, reason, code, st = await dem_ai.ask_window(prep, win, guard, model, system); stats.update(st)
+        if got is None: return _Try(set(), [], reason or "no_match", code)
+        return _Try(set(got["read"]), got["candidates"])
+    return attempt
+
+
 def _high_risk_attempt(prep: Sequence[Mapping], guard: _Guard, model: str, mod: Any, lead: int, stats: Counter):
     from . import safety_ai
     text_of = {m["i"]: safety_ai._text(m) for m in prep}; speaker_of = {m["i"]: m["label"] for m in prep}; system = mod.system_prompt()
@@ -218,10 +229,10 @@ def _empty(prepared: Any, layers: Sequence[str], engine: str, model: str, refuse
     try: nums = [m["i"] for m in prepared]
     except Exception: nums = []
     st = {l: {n: kind for n in nums} for l in LAYERS if l in layers}
-    return _build(len(nums), st, {}, (), (), [], [], frozenset(), {l: Counter() for l in st}, {l: Counter() for l in st}, engine, model, refused)
+    return _build(len(nums), st, {}, (), (), (), [], [], frozenset(), {l: Counter() for l in st}, {l: Counter() for l in st}, engine, model, refused)
 
 
-def _build(total: int, status: Mapping, cues: Mapping, esc: Sequence, tox: Sequence, coer: Sequence, hate: Sequence, confirmed: frozenset, counts: Mapping, reasons: Mapping, engine: str, model: str, refused: str | None) -> HermitRead:
+def _build(total: int, status: Mapping, cues: Mapping, esc: Sequence, tox: Sequence, dem: Sequence, coer: Sequence, hate: Sequence, confirmed: frozenset, counts: Mapping, reasons: Mapping, engine: str, model: str, refused: str | None) -> HermitRead:
     not_read = {l: tuple(sorted(n for n, s in st.items() if s not in ("ok", "skipped"))) for l, st in status.items()}
     hr_complete = "high_risk" in status and not not_read["high_risk"]
     notice = NOTICE.format(n=len(not_read["high_risk"]), total=total) if "high_risk" in status and not_read["high_risk"] else None
@@ -229,7 +240,7 @@ def _build(total: int, status: Mapping, cues: Mapping, esc: Sequence, tox: Seque
     for l, st in status.items():
         c = Counter(st.values()); cov[l] = {**{s: c.get(s, 0) for s in ("ok", "missing", "unparsable", "skipped", "unavailable")}, **{k: (round(v, 1) if isinstance(v, float) else int(v)) for k, v in counts.get(l, {}).items()}, "reasons": dict(reasons.get(l, {}))}
     info = {"reader_version": READER_VERSION, "engine": engine, "model": model, "vocab_version": ptb_config.CUE_VERSION, "prompt_hash": ptb_prompt.prompt_hash("tuned" if ptb_prompt.profile_for(model) == "tuned" else "base"), "refused": refused}
-    return HermitRead(total, MappingProxyType({l: MappingProxyType(dict(s)) for l, s in status.items()}), MappingProxyType(dict(cues)), tuple(tox), tuple(esc), tuple(coer), tuple(hate), confirmed,
+    return HermitRead(total, MappingProxyType({l: MappingProxyType(dict(s)) for l, s in status.items()}), MappingProxyType(dict(cues)), tuple(dem), tuple(tox), tuple(esc), tuple(coer), tuple(hate), confirmed,
                       MappingProxyType(not_read), hr_complete, notice, MappingProxyType(cov), MappingProxyType(info))
 
 
@@ -245,7 +256,7 @@ async def read_chat(prepared: Sequence[Mapping], *, model: str, engine: str = DE
         real = caller if caller is not None else callers.make_caller(engine)
         if real is None: return _empty(prepared, layers, engine, model, "engine_not_allowed", "unavailable")
         counts = {l: Counter() for l in layers}; codes = {l: Counter() for l in layers}; guards = {l: _Guard(real, counts[l], codes[l]) for l in layers}
-        esc_stats: Counter = Counter(); tox_stats: Counter = Counter(); lead = escalation_ai.LEAD
+        esc_stats: Counter = Counter(); tox_stats: Counter = Counter(); dem_stats: Counter = Counter(); lead = escalation_ai.LEAD
         budget = tracks_ai.CHARS.get(engine, tracks_ai.CHARS["ollama"])
         opts = ptb_reader.ReaderOpts(read_timeout=170.0, breaker=BREAKER, retry=RETRY); part: dict[str, tuple[int, int]] = {}
 
@@ -260,21 +271,25 @@ async def read_chat(prepared: Sequence[Mapping], *, model: str, engine: str = DE
             if layer == "escalation":
                 wins = escalation_ai.make_windows(prep, size=escalation_ai.WINDOW, lead=lead, budget=budget)
                 return await _dense(prep, wins, _escalation_attempt(prep, guards[layer], model, escalation_ai.system_prompt(), lead, esc_stats), tick, "escalation")
+            if layer == "dem":
+                wins = escalation_ai.make_windows(prep, size=escalation_ai.WINDOW, lead=lead, budget=budget)
+                return await _dense(prep, wins, _dem_attempt(prep, guards[layer], model, dem_ai.system_prompt(), lead, dem_stats), tick, "dem")
             if layer == "toxic":
                 wins = escalation_ai.make_windows(prep, size=escalation_ai.WINDOW, lead=lead, budget=budget)
                 return await _dense(prep, wins, _toxic_attempt(prep, guards[layer], model, toxic_ai.system_prompt(), lead, tox_stats), tick, "toxic")
             return await _high_risk(prep, guards[layer], model, engine, tick)
         outs = await asyncio.gather(*(one(l) for l in layers), return_exceptions=True)
-        status: dict[str, dict[int, str]] = {}; cues: dict = {}; esc: list = []; tox: list = []; coer: list = []; hate: list = []; confirmed: frozenset = frozenset(); reasons: dict[str, Counter] = {}
+        status: dict[str, dict[int, str]] = {}; cues: dict = {}; esc: list = []; tox: list = []; dm: list = []; coer: list = []; hate: list = []; confirmed: frozenset = frozenset(); reasons: dict[str, Counter] = {}
         for l, o in zip(layers, outs):
             if isinstance(o, asyncio.CancelledError): raise o
             if isinstance(o, BaseException): status[l] = {m["i"]: ("missing" if tracks_ai.readable(m) else "skipped") for m in prep}; reasons[l] = Counter({"call_failed": 1}); continue          # a layer that broke: its messages are not read
             if l == "cues": status[l], cues, cov, rs = o; counts[l].update(cov); reasons[l] = codes[l] + rs
             elif l == "escalation": status[l], esc, cov, rs = o; counts[l].update(cov); counts[l].update({"unknown_codes": esc_stats.get("rejected_unknown_code", 0)}); reasons[l] = rs
+            elif l == "dem": status[l], dm, cov, rs = o; counts[l].update(cov); reasons[l] = rs
             elif l == "toxic": status[l], tox, cov, rs = o; counts[l].update(cov); reasons[l] = rs
             else: status[l], coer, hate, confirmed, cov, rs = o; counts[l].update(cov); reasons[l] = rs
         for l in layers: counts[l]["seconds"] = round(time.monotonic() - t0, 1)
-        return _build(len(prep), status, cues, esc, tox, coer, hate, confirmed, counts, reasons, engine, model, None)
+        return _build(len(prep), status, cues, esc, tox, dm, coer, hate, confirmed, counts, reasons, engine, model, None)
     except asyncio.CancelledError:
         raise
     except Exception:

@@ -1097,7 +1097,7 @@ def assemble(st: Mapping, stage: str, ai: "ai_run.Outcome | None" = None, readin
     if req.get("fem") and "escalation" in (req.get("tracks") or ()): out["fem"] = fem_adapter.with_profile(fem_adapter.run_safe, prepared, all_flags, req.get("context"), req.get("fem_profile"), banter, req.get("fem_reader") or req.get("hermit_fem"), bool(req.get("fem_order_fallback", True)))          # FEM (experimental, beside the Core, only when asked for through /api/jobs/{id}/fem): never replaces the Core's answer
     out.update(_safety(prepared))                                                                    # FELIXA Safety (FBSI): word rules only; every risk match is held for a person, none is an alert
     if req.get("tracks"): out["times"] = message_times(prepared)                                       # when each message was written, for the Escalation page (None when the chat has no times)
-    if "fem" in out and dem_model.DEM_ON: out["dem"] = dem_model.read(out["fem"], (out.get("safety") or {}).get("tem"))          # DEM describes the falls FEM and TEM already show (held, unvalidated); only when FEM was read; with DEM_ON off the result is as before
+    if "fem" in out and dem_model.DEM_ON: out["dem"] = dem_model.read(out["fem"], (out.get("safety") or {}).get("tem"), None, {m["i"]: m["label"] for m in prepared})          # DEM describes the falls FEM and TEM already show (held, unvalidated); only when FEM was read; with DEM_ON off the result is as before
     if changes_from is not None: out["changes"] = compare_stages(changes_from, out)
     return out
 
@@ -1193,7 +1193,7 @@ def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], No
                      "notice": res.notice, **{k: v for k, v in hermit_tem.read(res, prepared, model, (req.get("context") or {}).get("game_setting")).items()}}
     merged = hermit_tem.merge_into_safety(out.get("safety"), out["hermit"]["high_risk"], out["hermit"])                  # the AI's High Risk and Toxic matches join the Safety list; TEM there is the AI-fed one
     if merged is not None: out["safety"] = merged
-    if dem_model.DEM_ON and "fem" in out: out["dem"] = dem_model.read(out["fem"], out["hermit"].get("tem"))                 # DEM over FEM and the Hermit-fed TEM
+    if dem_model.DEM_ON and "fem" in out: out["dem"] = dem_model.read(out["fem"], out["hermit"].get("tem"), list(res.dem) if "ok" in res.status.get("dem", {}).values() else None, {m["i"]: m["label"] for m in prepared})                 # DEM over FEM and the Hermit-fed TEM
     return out
 
 

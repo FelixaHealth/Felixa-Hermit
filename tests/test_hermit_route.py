@@ -40,7 +40,7 @@ def test_a_reading_with_the_tick_reads_every_message_and_says_nothing_was_missed
     assert client.post(f"/api/jobs/{job}/hermit/read", json={"consent": True}).status_code == 200
     s = finish(client, job); assert s["state"] == "done" and s["total"] >= 3 and s["done"] == s["total"]
     res = s["result"]; hr = res["high_risk"]
-    assert hr["complete"] and hr["notice"] is None and hr["not_read"] == [] and res["not_read"] == {"cues": [], "escalation": [], "toxic": [], "high_risk": []}
+    assert hr["complete"] and hr["notice"] is None and hr["not_read"] == [] and res["not_read"] == {"cues": [], "escalation": [], "toxic": [], "dem": [], "high_risk": []}
     assert res["status_counts"]["cues"]["ok"] == res["messages"] and res["info"]["engine"] == "claude_cli"
     assert client.post(f"/api/jobs/{job}/hermit/read", json={"consent": True}).status_code == 200          # a second start after the first one ended is allowed
 
@@ -74,8 +74,8 @@ def test_the_hermit_engine_option_runs_the_whole_analysis_with_the_hermit_reader
     job = r.json()["job_id"]; wait_job(client, job); res = client.get(f"/api/jobs/{job}").json()
     assert res["state"] == "done", res
     out = res["result"]; h = out["hermit"]
-    assert h["high_risk"]["complete"] and h["notice"] is None and h["not_read"] == {"cues": [], "escalation": [], "toxic": [], "high_risk": []} and any("Hermit AI reader read every message" in n for n in out["summary"]["notes"])
-    assert f.n["cues"] >= 1 and f.n["escalation"] >= 1 and f.n["coercion"] >= 1 and f.n["hate"] >= 1 and f.n["toxic"] >= 1 and h["tem"] is not None           # all layers ran and TEM was fed
+    assert h["high_risk"]["complete"] and h["notice"] is None and h["not_read"] == {"cues": [], "escalation": [], "toxic": [], "dem": [], "high_risk": []} and any("Hermit AI reader read every message" in n for n in out["summary"]["notes"])
+    assert f.n["cues"] >= 1 and f.n["escalation"] >= 1 and f.n["coercion"] >= 1 and f.n["hate"] >= 1 and f.n["toxic"] >= 1 and f.n["dem"] >= 1 and h["tem"] is not None           # all layers ran and TEM was fed
 
 
 def test_the_hermit_option_is_refused_for_the_other_cloud_engines(client):
@@ -101,7 +101,7 @@ def test_dem_describes_the_falls_from_the_hermit_fed_fem_and_tem(client, monkeyp
     monkeypatch.setenv("PTB_ESCALATION_ENGINE", "fem")
     f = Pretend(); monkeypatch.setattr(callers, "ollama_models", lambda: [{"id": "qwen2.5:14b", "label": "q"}]); monkeypatch.setattr(callers, "make_caller", lambda key, chat=False: f)
     job = analyse(client, {"key": "ollama", "model": "qwen2.5:14b", "reader": "hermit"}, ["escalation"]).json()["job_id"]; wait_job(client, job); out = client.get(f"/api/jobs/{job}").json()["result"]
-    assert out["dem"]["status"] in ("read", "not_read") and out["dem"]["version"].startswith("0.1.0") and all(e["resolved"] == "not_read" for e in out["dem"]["exchanges"])
+    assert out["dem"]["status"] in ("read", "not_read") and out["dem"]["version"].startswith("0.2.0") and out["dem"].get("rungs_read") is True and all(e["resolved"] == "no" for e in out["dem"]["exchanges"])
 
 
 def test_the_hermit_high_risk_and_toxic_matches_join_the_safety_list_and_say_what_was_not_read(client, monkeypatch):

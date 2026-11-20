@@ -17,6 +17,7 @@ def kind_of(system):
     if "cue ids" in system: return "cues"
     if "signs of escalation" in system: return "escalation"
     if "open toxic wording" in system: return "toxic"
+    if "calming behaviour" in system: return "dem"
     if "violent_threat" in system: return "hate"
     return "coercion"
 
@@ -40,6 +41,7 @@ class Fake:
         nums = [int(x) for x in re.findall(r"^\[(\d+)\]", user, re.M)]; lo, hi = [int(x) for x in re.search(r"from \[(\d+)\] to \[(\d+)\]", user).groups()]
         last = max(n for n in nums if lo <= n <= hi)
         if k == "toxic": return {"seen": last, "r": [{"n": n, "t": []} for n in nums if lo <= n <= hi]}
+        if k == "dem": return {"seen": last, "r": [{"n": n, "d": []} for n in nums if lo <= n <= hi]}
         return {"seen": last, "r": [{"n": n, "e": []} for n in nums if lo <= n <= hi]} if k == "escalation" else {"seen": last, "items": []}
 
 
@@ -53,7 +55,7 @@ def last_marked(user): return max(int(x) for x in re.findall(r"^>>(\d+)\.", user
 def test_a_calm_chat_is_read_to_the_end_by_all_layers():
     r = run(prep(["hello", "hi", "how are you", "fine"]), Fake())
     for layer in R.LAYERS: assert set(r.status[layer].values()) == {"ok"}
-    assert r.high_risk_complete and r.notice is None and r.cues == {} and r.escalation == () and r.not_read == {"cues": (), "escalation": (), "toxic": (), "high_risk": ()}
+    assert r.high_risk_complete and r.notice is None and r.cues == {} and r.escalation == () and r.not_read == {"cues": (), "escalation": (), "toxic": (), "dem": (), "high_risk": ()}
 
 
 def test_a_cue_is_kept_on_the_right_message_and_the_numbers_are_the_chats():
@@ -244,3 +246,11 @@ def test_merging_into_the_safety_list_adds_the_ai_matches_and_keeps_the_word_rul
     out = hermit_tem.merge_into_safety(word, hr, {"tem": {"v": "ai"}, "toxic": {"matches": [{"id": "T001"}]}})
     assert [m["id"] for m in out["matches"]] == ["S001", "A001"] and out["held"] == [{"match": "A001", "n": 1}] and out["tem"] == {"v": "ai"} and out["tem_words"] == {"v": "words"} and out["toxic"]["matches"] == [{"id": "T001"}]
     assert out["hermit_not_read"] == [2] and "N" in out["limits"] and len(word["matches"]) == 1 and hermit_tem.merge_into_safety(None, hr, {}) is None
+
+
+def test_the_dem_layer_keeps_only_real_rungs_the_author_means_aimed_at_a_real_label():
+    dm = lambda c, u: {"seen": 3, "r": [{"n": 1, "d": [{"c": "R2", "to": "P2", "s": "endorsed"}, {"c": "R9", "s": "endorsed"}, {"c": "R3", "to": "P2", "s": "humour"}]}, {"n": 2, "d": [{"c": "R4", "to": "Nobody", "s": "endorsed"}]}, {"n": 3, "d": []}]}
+    r = run(prep(["that sounds hard", "let us pause", "ok"]), Fake(dem=dm))
+    assert [(c["n"], c["rung"], c["to"]) for c in r.dem] == [(1, "R2", "P2"), (2, "R4", None)] and set(r.status["dem"].values()) == {"ok"}
+    r = run(prep(["a", "b"]), Fake(dem=lambda c, u: callers.LlmError("claude_cli_timeout")))
+    assert r.not_read["dem"] == (1, 2) and set(r.status["cues"].values()) == {"ok"}
