@@ -115,6 +115,7 @@ class EngineIn(Strict):
     consent_cloud: Optional[bool] = None
     incognito: Optional[bool] = None                       # accepted and IGNORED since 2026-11-18: names and other personal details inside the messages are always replaced before any text goes to an AI (incognito.py). Old pages may still send it
     mode: Optional[Literal["screening", "in_depth", "quick", "thorough"]] = None            # how deep an AI engine works: Screening (the default) or In-depth. The old names quick and thorough are accepted as screening and in_depth. Ignored by the word rules.
+    reader: Optional[Literal["hermit"]] = None              # "hermit": the Hermit AI reader reads every message (hermit_reader.py) instead of the old AI reading. Only with the Claude login or the local Ollama. Left out: the old reading.
     tracks_model: Optional[str] = Field(None, max_length=120, pattern=r"^[A-Za-z0-9._:/\-]+$")      # the model the person chose to read the Tracks (tracks_models.py). Left out, the suggested one reads them. Ignored by the word rules.
 
 
@@ -456,6 +457,9 @@ def create_app() -> FastAPI:
     def resolve_engine(e: EngineIn):
         """(engine dict with the model filled in, None) or (None, an error response). The same checks for an analysis and for the chat."""
         eng = {"key": e.key, "model": e.model, "mode": estimate.normalise_mode(e.mode) if e.key != "rules" else None}
+        if e.reader == "hermit":
+            if e.key not in hermit_reader.ENGINES: return None, err(400, "reader_not_allowed", "The Hermit reader works with the Claude login or the local Ollama only.")
+            eng["reader"] = "hermit"
         if e.key == "ollama":
             models = callers.ollama_models()
             if models is None: return None, err(400, "ollama_unavailable", callers.plain("ollama_unreachable") + " Start Ollama, or choose Word rules.")
@@ -473,7 +477,7 @@ def create_app() -> FastAPI:
         elif e.key == "claude_cli":
             if e.consent_cloud is not True: return None, err(400, "consent_required", "To use Claude, tick the box that says your text is sent to Anthropic through your Claude login.")
             if not callers.claude_cli_available(): return None, err(400, "claude_cli_unavailable", callers.plain("claude_cli_missing"))
-            eng["model"] = eng["model"] or config.CLAUDE_CLI_DEFAULT_MODEL
+            eng["model"] = eng["model"] or config.CLAUDE_CLI_DEFAULT_MODEL; eng["consent"] = True                  # the tick was checked just above; the Hermit reader asks for it again
             if eng["model"] not in [m for m, _ in config.CLAUDE_CLI_MODELS]: return None, err(400, "model_not_found", "That model is not on the list for Claude.")
         else: eng["model"] = None
         if e.tracks_model and eng["key"] != "rules":                                                       # the person chose the model that reads the Tracks: one the engine offers for them

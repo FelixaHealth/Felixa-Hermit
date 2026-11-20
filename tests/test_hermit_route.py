@@ -56,3 +56,28 @@ def test_the_local_model_needs_no_tick_and_a_reading_can_be_stopped(client, monk
     job = make_job(client)
     r = client.post(f"/api/jobs/{job}/hermit/read", json={"engine": "ollama"}); assert r.status_code == 200 and r.json()["model"] == "qwen2.5:14b"
     assert finish(client, job)["state"] == "done" and client.delete(f"/api/jobs/{job}/hermit/read").json() == {"ok": True}
+
+
+def analyse(client, engine, tracks=()):
+    up = client.post("/api/demo?chat=gaming").json()
+    body = {"upload_id": up["upload_id"], "timeframe": {"mode": "all"}, "volume": {"mode": "all"}, "sensitivity": "very_sensitive", "engine": engine, "context": {"key": "workplace", "areas": []}, "tracks": list(tracks)}
+    return client.post("/api/analyse", json=body)
+
+
+def test_the_hermit_engine_option_runs_the_whole_analysis_with_the_hermit_reader(client, monkeypatch):
+    from ptb_app.engine import ptb_cues
+    cue = ptb_cues.cue_ids()[0]
+    def cues(c, u):
+        import re; return {"seen": max(int(x) for x in re.findall(r"^>>(\d+)\.", u, re.M)), "r": [{"n": 1, "c": [{"id": cue, "k": 2, "p": 3}]}]}
+    f = Pretend(cues=cues); monkeypatch.setattr(callers, "ollama_models", lambda: [{"id": "qwen2.5:14b", "label": "q"}]); monkeypatch.setattr(callers, "OllamaCaller", lambda **kw: f); monkeypatch.setattr(callers, "make_caller", lambda key, chat=False: f)
+    r = analyse(client, {"key": "ollama", "model": "qwen2.5:14b", "reader": "hermit"}); assert r.status_code == 200, r.text
+    job = r.json()["job_id"]; wait_job(client, job); res = client.get(f"/api/jobs/{job}").json()
+    assert res["state"] == "done", res
+    out = res["result"]; h = out["hermit"]
+    assert h["high_risk"]["complete"] and h["notice"] is None and h["not_read"] == {"cues": [], "escalation": [], "high_risk": []} and any("Hermit AI reader read every message" in n for n in out["summary"]["notes"])
+    assert f.n["cues"] >= 1 and f.n["escalation"] >= 1 and f.n["coercion"] >= 1 and f.n["hate"] >= 1           # all three layers ran
+
+
+def test_the_hermit_option_is_refused_for_the_other_cloud_engines(client):
+    r = analyse(client, {"key": "anthropic", "consent_cloud": True, "reader": "hermit"}); assert r.status_code == 400 and "reader_not_allowed" in r.text
+    assert analyse(client, {"key": "rules", "reader": "hermit"}).status_code == 400

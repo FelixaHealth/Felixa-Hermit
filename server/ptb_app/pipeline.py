@@ -33,7 +33,7 @@ from typing import Any, Callable, Collection, Mapping, Sequence
 
 from . import ai_run, big_picture, callers, categories, chat_danger, config, contexts, estimate, handoff_extra, hints as hints_mod, language_guess, levels, pattern_detect, pattern_lexicon as lex, patterns, patterns_ai, tracks as tracks_mod, tracks_ai, verify
 import logging
-from . import empathy_result, escalation_adapter, fem_adapter, fem_as_core, felixa_safety, talk_flow
+from . import empathy_result, escalation_adapter, fem_adapter, fem_as_core, felixa_safety, hermit_reader, talk_flow
 
 log = logging.getLogger("ptb")
 from .callers import FATAL, LlmError, plain
@@ -1159,6 +1159,38 @@ def compare_stages(first: Mapping, final: Mapping) -> dict:
     return c
 
 
+HERMIT_NOTE = "The Hermit AI reader read every message. The AI hints, the AI patterns and the checks of findings were not run in this mode."
+
+
+def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], None], tell: Callable[[int, int | None], None], partial: Callable[[dict], None] | None) -> dict:
+    """The run with the Hermit AI reader (hermit_reader) in place of the old AI reading: every message is read by the AI (no word-rule selection, no hand-off screen for the reader), for the cues, escalation and High Risk.
+    The cues go to the engine through `Reading` exactly as the old reading's did; a message the AI did not read is not in `read_ok`, so it is never counted as calm. The word rules of `start` still run (the first result and the word-rule screen
+    stay as they are); only their use as the AI's filter is gone. What Hermit read besides the cues is in result["hermit"] (escalation candidates and High Risk in the shape of safety_ai, `not_read`, `notice`). The engine key stays the
+    real engine (claude_cli or ollama), so the timings, limits and labels work as before. The tick for a cloud engine was checked before the run (main.resolve_engine); hermit_reader checks it again."""
+    engine_key, model = st["engine_key"], st["model"]; eng = req["engine"]; prepared = st["prepared"]
+    reading = Reading([], st["cap"], "screening"); first = None
+    if partial is not None:
+        first = assemble(st, "rules", reading=reading); partial(first); tell(5, None)
+    say("Reading with Hermit", 0, 1)
+
+    def tick(done: int, total: int) -> None:
+        say("Reading with Hermit", done, max(total, 1)); tell(5 + int(85 * done / max(total, 1)), None)
+    res = asyncio.run(hermit_reader.read_chat(prepared, model=model, engine=engine_key, consent=bool(eng.get("consent")), caller=caller, progress=tick))
+    hits, ok = hermit_reader.reading_parts(res, prepared); reading.hits, reading.read_ok = hits, ok
+    cues = res.coverage.get("cues", {}); reading.batches = cues.get("windows_ok", 0) + cues.get("windows_failed", 0); reading.failed = cues.get("windows_failed", 0)
+    if not any("ok" in st_.values() for st_ in res.status.values()):                                    # nothing was read by any layer: the AI was asked and nothing came back
+        codes = Counter(); [codes.update(c.get("reasons", {})) for c in res.coverage.values()]
+        err = res.info.get("refused") or getattr(caller, "last_error", None) or (codes.most_common(1)[0][0] if codes else "call_failed")
+        raise AnalysisError(err, plain(err))
+    ai = ai_run.Outcome(); say("Writing the result", 0, 1)
+    out = assemble(st, "final", ai=ai, reading=reading, changes_from=first, cand=candidates(st, "final", ai, reading))
+    out["summary"]["notes"] = [*out["summary"].get("notes", []), HERMIT_NOTE, *([res.notice] if res.notice else [])]
+    out["hermit"] = {"reader_version": hermit_reader.READER_VERSION, "escalation": {**{k: sorted(v) if isinstance(v, set) else v for k, v in hermit_reader.escalation_pass(res).items()}},
+                     "high_risk": hermit_reader.high_risk_result(res, prepared, model), "not_read": {l: list(v) for l, v in res.not_read.items()}, "status_counts": {l: {k: v for k, v in c.items() if k in ("ok", "missing", "unparsable", "skipped", "unavailable")} for l, c in res.coverage.items()},
+                     "notice": res.notice}
+    return out
+
+
 def run(all_msgs: Sequence[Mapping], req: Mapping, caller=None, progress: Callable[[str, int, int], None] | None = None, partial: Callable[[dict], None] | None = None,
         meter: Callable[[int, int | None], None] | None = None) -> dict:
     """The whole analysis. `req` is the validated request as plain values (timeframe, volume, sensitivity, engine {key, model, mode}, context {key, areas as labels}). Blocking; call it from a worker thread.
@@ -1172,6 +1204,7 @@ def run(all_msgs: Sequence[Mapping], req: Mapping, caller=None, progress: Callab
         last[0] = (stage, done, total); say0(stage, done, total)
     st = start(all_msgs, req, say); st["look"] = lambda: say0(*last[0]); engine_key = st["engine_key"]
     if engine_key == "rules": return assemble(st, "final")
+    if (req.get("engine") or {}).get("reader") == "hermit": return run_hermit(st, req, caller, say, tell, partial)
     mode = st["mode"]; model = st["model"]; first = None
     none = bool((req.get("focus_plan") or {}).get("none"))                                                  # no category is taken under consideration: the AI is given nothing to read for them, only the Tracks
     reading = Reading([] if none else st["prepared"], st["cap"], mode, look=st["look"])
