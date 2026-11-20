@@ -110,9 +110,9 @@ def _shown(prepared: Sequence[Mapping], idx: Sequence[int], lead: int) -> list[i
 
 # ---- layer 1: cues ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-async def _cues(prep: list[dict], guard: _Guard, model: str, opts: ptb_reader.ReaderOpts) -> tuple[dict[int, str], dict[int, tuple], Counter, Counter]:
+async def _cues(prep: list[dict], guard: _Guard, model: str, opts: ptb_reader.ReaderOpts, tick: Callable[[str, int, int], None]) -> tuple[dict[int, str], dict[int, tuple], Counter, Counter]:
     turns = [ptb_reader.ReaderTurn(m["label"], hints.shown_line(m), tracks_ai.readable(m)) for m in prep]
-    res = await ptb_reader.read_window(turns, model=model, call=guard, opts=opts)
+    res = await ptb_reader.read_window(turns, model=model, call=guard, opts=opts, progress=lambda d, t: tick("cues", d, t))
     status = {prep[r.n - 1]["i"]: r.status for r in res.reads}
     cues = {prep[r.n - 1]["i"]: r.cues for r in res.reads if r.status == "ok" and r.cues}
     cov = Counter({k: int(v) for k, v in res.coverage.items() if k in ("windows_ok", "windows_failed", "retries", "unknown_ids", "bad_entries")})
@@ -121,7 +121,7 @@ async def _cues(prep: list[dict], guard: _Guard, model: str, opts: ptb_reader.Re
 
 # ---- layers 2 and 3: the dense passes, one runner --------------------------------------------------------------------------------------------------------------------------------------------------------
 
-async def _dense(prep: Sequence[Mapping], wins: list[dict], attempt: Callable[[list[int]], Any]) -> tuple[dict[int, str], list, Counter, Counter]:
+async def _dense(prep: Sequence[Mapping], wins: list[dict], attempt: Callable[[list[int]], Any], tick: Callable[[str, int, int], None], key: str) -> tuple[dict[int, str], list, Counter, Counter]:
     """Runs the windows one after the other. `attempt(indexes)` makes ONE call for those messages and returns a _Try. An unusable window is retried ONCE with its unread messages in halves; a failed call is not retried."""
     status = {m["i"]: ("pending" if tracks_ai.readable(m) else "skipped") for m in prep}; facts: list = []; reasons: Counter = Counter(); cov: Counter = Counter(); stop = False
 
@@ -147,13 +147,13 @@ async def _dense(prep: Sequence[Mapping], wins: list[dict], attempt: Callable[[l
             if win["dead"] or stop: mark(half, "missing")
             else: await read(half, depth + 1, win)
 
-    consec = 0
-    for w in wins:
+    consec = 0; tick(key, 0, len(wins))
+    for done, w in enumerate(wins, 1):
         idx = list(w["read"])
-        if stop or consec >= BREAKER: mark(idx, "unavailable"); continue
+        if stop or consec >= BREAKER: mark(idx, "unavailable"); tick(key, done, len(wins)); continue
         mark(idx, "pending"); win = {"dead": False}; await read(idx, 0, win)
         ok = all(status[prep[k]["i"]] == "ok" for k in idx)
-        cov["windows_ok" if ok else "windows_failed"] += 1; consec = 0 if ok else consec + 1
+        cov["windows_ok" if ok else "windows_failed"] += 1; consec = 0 if ok else consec + 1; tick(key, done, len(wins))
     for n, s in status.items():
         if s == "pending": status[n] = "missing"
     return status, facts, cov, reasons
@@ -182,10 +182,10 @@ def _high_risk_attempt(prep: Sequence[Mapping], guard: _Guard, model: str, mod: 
     return attempt
 
 
-async def _high_risk(prep: list[dict], guard: _Guard, model: str, engine: str) -> tuple[dict[int, str], list, list, frozenset, Counter, Counter]:
+async def _high_risk(prep: list[dict], guard: _Guard, model: str, engine: str, tick: Callable[[str, int, int], None]) -> tuple[dict[int, str], list, list, frozenset, Counter, Counter]:
     from . import safety_ai
     wins = safety_ai.windows(prep); stats: Counter = Counter()
-    (s_c, f_c, c_c, r_c), (s_h, f_h, c_h, r_h) = await asyncio.gather(_dense(prep, wins, _high_risk_attempt(prep, guard, model, C, safety_ai.LEAD, stats)), _dense(prep, wins, _high_risk_attempt(prep, guard, model, H, safety_ai.LEAD, stats)))
+    (s_c, f_c, c_c, r_c), (s_h, f_h, c_h, r_h) = await asyncio.gather(_dense(prep, wins, _high_risk_attempt(prep, guard, model, C, safety_ai.LEAD, stats), tick, "coercion"), _dense(prep, wins, _high_risk_attempt(prep, guard, model, H, safety_ai.LEAD, stats), tick, "hate"))
     hate: list = []; seen: set = set()
     for f in f_h:
         if (f["n"], f["act"]) not in seen: seen.add((f["n"], f["act"])); hate.append(f)
@@ -222,9 +222,9 @@ def _build(total: int, status: Mapping, cues: Mapping, esc: Sequence, coer: Sequ
                       MappingProxyType(not_read), hr_complete, notice, MappingProxyType(cov), MappingProxyType(info))
 
 
-async def read_chat(prepared: Sequence[Mapping], *, model: str, engine: str = DEFAULT_ENGINE, consent: bool = False, caller: Any = None, layers: Sequence[str] = LAYERS) -> HermitRead:
+async def read_chat(prepared: Sequence[Mapping], *, model: str, engine: str = DEFAULT_ENGINE, consent: bool = False, caller: Any = None, layers: Sequence[str] = LAYERS, progress: Callable[[int, int], Any] | None = None) -> HermitRead:
     """Reads `prepared` (the app's message dicts: i, label, text, and optionally hand, pasted, contact, block, src_id, reply_to) with the AI. NEVER raises, except asyncio.CancelledError.
-    `caller`: replaces the real one (tests); None makes the engine's own (callers.make_caller). Without the tick for a cloud engine, or with an engine that is not allowed, nothing is sent and every message is `unavailable`."""
+    `progress(done_windows, total_windows)` is called after each window of any layer (a callback that raises never stops the reading). `caller`: replaces the real one (tests); None makes the engine's own (callers.make_caller). Without the tick for a cloud engine, or with an engine that is not allowed, nothing is sent and every message is `unavailable`."""
     layers = tuple(l for l in LAYERS if l in set(layers)) or LAYERS; model = str(model or ""); t0 = time.monotonic()
     try:
         problem = consent_problem(engine, consent)
@@ -236,14 +236,20 @@ async def read_chat(prepared: Sequence[Mapping], *, model: str, engine: str = DE
         counts = {l: Counter() for l in layers}; codes = {l: Counter() for l in layers}; guards = {l: _Guard(real, counts[l], codes[l]) for l in layers}
         esc_stats: Counter = Counter(); lead = escalation_ai.LEAD
         budget = tracks_ai.CHARS.get(engine, tracks_ai.CHARS["ollama"])
-        opts = ptb_reader.ReaderOpts(read_timeout=170.0, breaker=BREAKER, retry=RETRY)
+        opts = ptb_reader.ReaderOpts(read_timeout=170.0, breaker=BREAKER, retry=RETRY); part: dict[str, tuple[int, int]] = {}
+
+        def tick(key: str, done: int, total: int) -> None:
+            part[key] = (done, total)
+            if progress is not None:
+                try: progress(sum(d for d, _ in part.values()), sum(t for _, t in part.values()))
+                except Exception: pass                                                        # a broken progress callback never stops a reading
 
         async def one(layer: str) -> Any:
-            if layer == "cues": return await _cues(prep, guards[layer], model, opts)
+            if layer == "cues": return await _cues(prep, guards[layer], model, opts, tick)
             if layer == "escalation":
                 wins = escalation_ai.make_windows(prep, size=escalation_ai.WINDOW, lead=lead, budget=budget)
-                return await _dense(prep, wins, _escalation_attempt(prep, guards[layer], model, escalation_ai.system_prompt(), lead, esc_stats))
-            return await _high_risk(prep, guards[layer], model, engine)
+                return await _dense(prep, wins, _escalation_attempt(prep, guards[layer], model, escalation_ai.system_prompt(), lead, esc_stats), tick, "escalation")
+            return await _high_risk(prep, guards[layer], model, engine, tick)
         outs = await asyncio.gather(*(one(l) for l in layers), return_exceptions=True)
         status: dict[str, dict[int, str]] = {}; cues: dict = {}; esc: list = []; coer: list = []; hate: list = []; confirmed: frozenset = frozenset(); reasons: dict[str, Counter] = {}
         for l, o in zip(layers, outs):
@@ -258,3 +264,34 @@ async def read_chat(prepared: Sequence[Mapping], *, model: str, engine: str = DE
         raise
     except Exception:
         return _empty(prepared, layers, engine, model, None, "missing")
+
+
+# ---- the results in the shapes the rest of the app already uses ---------------------------------------------------------------------------------------------------------------------------------------------
+
+def escalation_pass(res: HermitRead) -> dict:
+    """The escalation layer as escalation_ai.put_together gives it: {"read": numbers read, "candidates": [...]}. A message that was not read is not in `read` (never counted as calm)."""
+    st = res.status.get("escalation", {})
+    return {"read": {n for n, s in st.items() if s == "ok"}, "candidates": list(res.escalation)}
+
+
+def high_risk_result(res: HermitRead, prepared: Sequence[Mapping], model: str) -> dict:
+    """The High Risk layer as safety_ai.read gives it (matches, held, messages, ...), plus `not_read` (numbers of messages nobody checked), `complete` and `notice`. A message the old hand-off screen set aside is quoted only as
+    safety_ai.WITHHELD, as before; the proof still uses its words. Nothing here is kept: the page holds it for a person like every Safety match."""
+    from . import safety_ai
+    op = _open(prepared); text_of = {m["i"]: safety_ai._text(m) for m in op}; speaker_of = {m["i"]: m["label"] for m in op}; hand = {m["i"] for m in prepared if m.get("hand")}
+    matches = C.findings(list(res.coercion_facts), text_of, speaker_of, res.info["model"]) + H.findings(list(res.hate_facts), set(res.hate_confirmed), text_of, speaker_of, res.info["model"])
+    meta = {m["i"]: {"speaker": m["label"], "t": m.get("t")} for m in op}; used = sorted({n for x in matches for n in x["messages"]})
+    messages = {str(n): {"speaker": meta[n]["speaker"], "t": meta[n]["t"], "quote": safety_ai.WITHHELD if n in hand else text_of.get(n, "")[:safety_ai.QUOTE_CHARS]} for n in used if n in meta}
+    held = [{"n": x["messages"][-1], "match": x["id"], "detector": "AI", "status": x["status"], "t": meta[x["messages"][-1]]["t"], "kind": x.get("kind", "coercion")} for x in matches
+            if (x.get("alert_id") and x["status"] in ("urgent_human_review", "concerning_pattern")) or x.get("black")]
+    cov = res.coverage.get("high_risk", {})
+    return {"matches": matches, "held": held, "messages": messages, "windows": cov.get("windows_ok", 0) + cov.get("windows_failed", 0), "failed": cov.get("windows_failed", 0), "seconds": cov.get("seconds", 0), "model": model,
+            "passes": ["coercion", "hate"], "stats": dict(cov.get("reasons", {})), "not_read": list(res.not_read.get("high_risk", ())), "complete": res.high_risk_complete, "notice": res.notice}
+
+
+def to_json(res: HermitRead, prepared: Sequence[Mapping], model: str) -> dict:
+    """Everything a page needs, as plain JSON (codes, numbers, statuses; the High Risk quotes of safety_ai)."""
+    esc = escalation_pass(res)
+    return {"reader_version": READER_VERSION, "messages": res.messages, "cues": {str(n): [{"cue": h.cue, "k": h.k, "p": h.p} for h in hits] for n, hits in res.cues.items()},
+            "escalation": {"read": sorted(esc["read"]), "candidates": esc["candidates"]}, "high_risk": high_risk_result(res, prepared, model), "status_counts": {l: {k: v for k, v in c.items() if k in ("ok", "missing", "unparsable", "skipped", "unavailable")} for l, c in res.coverage.items()},
+            "not_read": {l: list(v) for l, v in res.not_read.items()}, "info": dict(res.info), "coverage": {l: dict(c) for l, c in res.coverage.items()}}

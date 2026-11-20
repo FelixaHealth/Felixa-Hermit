@@ -22,7 +22,7 @@ from .store import Sweeper, store, SWEEP_SECONDS
 from . import tracks as tracks_mod
 from . import felixa_safety
 from . import fem_as_core                                 # FEM's stages in the Core's shape (step H)
-from . import safety_ai
+from . import hermit_reader, safety_ai
 from . import predict_ai
 from . import review_store as RS                         # whether the review and teaching feature is on (teach_keep)
 from . import ocr_routes                                  # reading pictures (README, "Pictures and OCR"); its router is included below
@@ -52,6 +52,7 @@ CONSENT_TEXT = {"claude_cli": TICK_CLAUDE, "anthropic": TICK_ANTHROPIC, "openai"
 CHAT_TICK = ("My questions in this chat, and a summary of my file and results, are sent to {provider}{login}, with the people shown as P1 and P2 (a nickname or another spelling goes as I type it). "
              "Short quotes are sent only if I ask for them.")
 CHAT_CONSENT_TEXT = {"claude_cli": CHAT_TICK.format(provider="Anthropic", login=" through my Claude login"), "anthropic": CHAT_TICK.format(provider="Anthropic", login=""), "openai": CHAT_TICK.format(provider="OpenAI", login="")}
+_hermit_reads: dict[str, dict] = {}                          # the Hermit AI readings that were started (state, progress, answer), in memory, dropped with the job
 _safety_reads: dict[str, dict] = {}                          # the AI readings of Safety that were started (state, progress, answer), in memory, dropped with the job
 _requests: dict[str, dict] = {}                              # the choices that made each job (the same time frame, volume and context), in memory, for "read it as well" (job_tracks); dropped with the job
 _fem_last: dict[str, dict] = {}                              # step H: the last FEM reading of each job (the Core's own answer and FEM's), in memory, so the stages can be switched on and off without reading again; dropped with the job
@@ -159,6 +160,12 @@ class SafetyReadIn(Strict):
     def _passes(cls, v):
         if not v or any(p not in safety_ai.PASSES for p in v) or len(set(v)) != len(v): raise ValueError("passes")
         return v
+
+
+class HermitReadIn(Strict):
+    model: Optional[str] = None                             # None: the default of the engine
+    engine: Literal["ollama", "claude_cli"] = "claude_cli"  # the Claude login is the default reader (owner, 2026-11-19); the tick (consent) is still needed
+    consent: bool = False
 
 
 class PredictReasonsIn(Strict):
@@ -894,6 +901,68 @@ def create_app() -> FastAPI:
         threading.Thread(target=go, daemon=True).start()
         n = int(((j.get("result") or {}).get("safety") or {}).get("summary", {}).get("read") or 0)
         return {"state": "running", "model": body.model, "passes": body.passes, "estimate_seconds": int(round(n * (CLAUDE_SECONDS if cloud else safety_ai.seconds_per_message(body.model)) * len(body.passes) * (1.1 if "hate" in body.passes else 1)))}
+
+    # ---- Hermit AI reader: every message read by the AI (cues, escalation, High Risk) in one run. The Claude login is the default and needs the tick; the local Ollama is selectable. Nothing is stored.
+    @app.post("/api/jobs/{job_id}/hermit/read")
+    async def hermit_read_start(job_id: str, body: HermitReadIn):
+        j = store.job(job_id); r = _requests.get(job_id)
+        if j is None or r is None: return err(404, "job_not_found", "That result is gone. Please run the analysis again.")
+        if j["state"] != "done": return err(409, "result_not_ready", "There is no result to read yet. Try again in a moment.")
+        up = store.job_upload(job_id)
+        if up is None: return err(404, "upload_not_found", "That file is gone. Please upload your chat again.")
+        cloud = body.engine == "claude_cli"; model = body.model or (config.CLAUDE_CLI_DEFAULT_MODEL if cloud else None)
+        if cloud:
+            if not callers.claude_cli_available(): return err(400, "claude_cli_unavailable", callers.plain("claude_cli_missing"))
+            if body.consent is not True: return err(400, "consent_required", "Tick the box to say the text may go to Anthropic first.")
+            if model not in [i for i, _ in config.CLAUDE_CLI_MODELS]: return err(422, "model_not_installed", "That Claude model is not offered.")
+        else:
+            models = callers.ollama_models()
+            if not models: return err(503, "ollama_unavailable", "The local Ollama is not running, so the AI reading cannot start.")
+            model = model or next((m["id"] for m in models if m["id"].startswith("qwen2.5:14b")), models[0]["id"])
+            if model not in [m["id"] for m in models]: return err(422, "model_not_installed", "That model is not installed in Ollama.")
+        cur = _hermit_reads.get(job_id)
+        if cur and cur["state"] == "running": return err(409, "already_reading", "The AI is already reading this chat.")
+        state = {"state": "running", "model": model, "done": 0, "total": 0, "started": time.monotonic(), "result": None, "error": None, "caller": None}
+        _hermit_reads[job_id] = state
+        for k in [k for k in _hermit_reads if store.job(k) is None]: del _hermit_reads[k]
+        req = {**r, "engine": {"key": "rules", "model": None, "mode": None}, "tracks": [], "tracks_min": None}
+
+        def go():
+            try:
+                with _slots:
+                    req["focus_plan"] = _focus_plan(req, None, up["messages"])
+                    prepared = pipeline.start(up["messages"], req, lambda *a: None)["prepared"]
+                caller = callers.make_caller(body.engine) if cloud else callers.OllamaCaller(num_ctx=8192, num_predict=900); state["caller"] = caller
+                def tick(done, total): state["done"], state["total"] = done, total
+                res = asyncio.run(hermit_reader.read_chat(prepared, model=model, engine=body.engine, consent=body.consent, caller=caller, progress=tick))
+                if state["state"] == "running":
+                    state["state"] = "done"; state["result"] = hermit_reader.to_json(res, prepared, model)
+            except Exception as e:
+                log.error("hermit reading failed: %s", type(e).__name__)
+                if state["state"] == "running": state["state"] = "error"; state["error"] = "internal"
+            finally: state["caller"] = None
+        threading.Thread(target=go, daemon=True).start()
+        n = int(((j.get("result") or {}).get("safety") or {}).get("summary", {}).get("read") or 0)
+        return {"state": "running", "model": model, "engine": body.engine, "estimate_seconds": int(round(n * (CLAUDE_SECONDS if cloud else safety_ai.seconds_per_message(model)) * 3))}
+
+    @app.get("/api/jobs/{job_id}/hermit/read")
+    def hermit_read_status(job_id: str):
+        s = _hermit_reads.get(job_id)
+        if s is None: return err(404, "not_started", "No AI reading was started for this result.")
+        out = {"state": s["state"], "model": s["model"], "done": s["done"], "total": s["total"], "seconds": int(time.monotonic() - s["started"]), "error": s["error"]}
+        if s["state"] == "done" and s["result"] is not None: out["result"] = s["result"]
+        return out
+
+    @app.delete("/api/jobs/{job_id}/hermit/read")
+    def hermit_read_stop(job_id: str):
+        s = _hermit_reads.get(job_id)
+        if s is not None and s["state"] == "running":
+            c = s.get("caller")
+            try:
+                if c is not None: c.cancel()
+            except Exception as e: log.error("stop failed: %s", type(e).__name__)
+            s["state"] = "stopped"
+        return {"ok": True}
 
     # ---- Predictive analytics: the AI adds reasons to a forecast (the numbers are made in the page by a fixed model). Same engines and the same tick as the High Risk reading.
     @app.post("/api/jobs/{job_id}/predict/reasons")
