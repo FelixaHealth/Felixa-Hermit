@@ -11,6 +11,7 @@ import { channelOf, CHANNEL, ERR, errText, summaryOf } from './live_sources.js';
 export const TABS = [['live', 'Live'], ['upload', 'Upload'], ['scrape', 'Scrape']];
 const KIND = { live: 'Live', text: 'Text file', dl: 'Decipher Lab', voice: 'Voice', yt: 'YouTube', rd: 'Reddit', tw: 'Twitch', twl: 'Twitch live' };
 export const kindName = (s) => KIND[s.k] || s.label || 'Source';
+export const titleOf = (s) => (s.label && s.label.toLowerCase().startsWith(kindName(s).toLowerCase()) ? s.label : `${kindName(s)}${s.label && s.label !== kindName(s) ? `: ${s.label}` : ''}`);
 export const sizeText = (s) => `${s.messages_in_window ?? s.messages ?? 0} messages, ${s.people ?? 0} people`;
 export const canRead = (s) => !s.status || s.status === 'Ready';
 const scrapeText = (e) => (e && e.code === 'scrape_failed' ? e.message : errText(e));
@@ -84,7 +85,7 @@ export function viewSources(ctx) {
   const row = (s) => {
     const r = read[s.id];
     return h('li', { class: 'ls-row', 'data-source': s.id },
-      h('span', null, h('b', null, `${kindName(s)}${s.label && s.label !== kindName(s) ? `: ${s.label}` : ''}`), ` ${sizeText(s)}${s.status && s.status !== 'Ready' ? `, ${s.status}` : ''}`), ' ',
+      h('span', null, h('b', null, titleOf(s)), ` ${sizeText(s)}${s.status && s.status !== 'Ready' ? `, ${s.status}` : ''}`), ' ',
       canRead(s) ? h('button', { class: 'btn btn-sm', type: 'button', 'data-read': s.id, disabled: !!(r && r.busy), on: { click: () => readNow(s) } }, 'Read now') : null, ' ',
       h('button', { class: 'btn btn-sm', type: 'button', 'data-stop': s.id, on: { click: () => remove(s) } }, s.kind === 'live' ? 'Stop' : 'Remove'),
       r && (r.err ? h('p', { class: 'field-error', role: 'alert' }, r.err) : r.busy ? h('p', { class: 'muted' }, 'Reading.')
