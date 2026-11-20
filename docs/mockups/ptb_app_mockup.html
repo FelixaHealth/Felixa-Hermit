@@ -1411,7 +1411,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 #flow .so-steps li i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--card);font-style:normal;font-size:12px;display:grid;place-items:center;font-weight:600}
 #source .so-drop{border:1.5px dashed var(--line2);border-radius:14px;padding:26px 16px;text-align:center;background:var(--s1);transition:.15s;cursor:pointer}
 #source .so-drop:hover{background:#f1efe8}
-#source .so-inl{margin-top:14px}#source .so-inl:empty,#flow .so-inl:empty{display:none}#flow .so-inl{margin:4px 0 10px}#flow .so-drop{border:1.5px dashed var(--line2);border-radius:14px;padding:22px 16px;text-align:center;background:var(--s1);cursor:pointer}#flow .so-drop b{display:block;font-size:15px}#flow .so-drop span{font-size:12px;color:var(--ink2)}#flow .fl-opt.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#source .so-seg,#flow .so-seg{display:inline-flex;gap:2px;background:var(--s1);border-radius:10px;padding:3px;margin:0 0 8px}#source .so-seg button,#flow .so-seg button{border:0;background:transparent;border-radius:8px;padding:4px 14px;font:inherit;font-size:13px;font-weight:550;color:var(--ink2);cursor:pointer}#source .so-seg button.on,#flow .so-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}#source .so-ta,#flow .so-ta{display:block;width:100%;box-sizing:border-box;border:1.5px dashed var(--line2);border-radius:14px;background:var(--s1);padding:10px 12px;font:inherit;font-size:14px;color:var(--ink);resize:vertical}#source .so-inl{margin-top:14px}#source .so-inl:empty,#flow .so-inl:empty{display:none}#flow .so-inl{margin:4px 0 10px}#flow .so-drop{border:1.5px dashed var(--line2);border-radius:14px;padding:22px 16px;text-align:center;background:var(--s1);cursor:pointer}#flow .so-drop b{display:block;font-size:15px}#flow .so-drop span{font-size:12px;color:var(--ink2)}#flow .fl-opt.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 #source .so-drop b{display:block;font-size:15px}
 #source .so-drop span{font-size:12px;color:var(--ink2)}
 #source .so-in{width:100%;border:1px solid var(--line2);border-radius:12px;padding:12px 14px;font:inherit;background:var(--card)}
@@ -3331,7 +3331,7 @@ show('radar');
   const num=v=>typeof v==='number'?v:+String(v).replace(/,/g,'')||0;
   const stCls=r=>r.st==='Live'?'live':r.st==='Ready'?'ok':r.st==='Waiting'?'':'warn';
   /* popup: a stack of views; X goes back one view, the last X closes */
-  let inlineHost=null;
+  let inlineHost=null, txMode='up';
   function render(){
     const v=stack[stack.length-1];
     if(!v){ $('so-ov').classList.add('hide'); [$('so-inl'),inlineHost].forEach(e=>{ if(e) e.innerHTML=''; }); inlineHost=null; document.querySelectorAll('#so-opts .so-opt.on').forEach(x=>x.classList.remove('on')); return; }
@@ -3673,12 +3673,13 @@ show('radar');
   }
   function form(pick,rep,inl){
     if(pick==='dl') return dlWizard(rep);
+    if(pick==='text') txMode='up';
     const g=GK(pick), t=G.flatMap(x=>x[3]).find(i=>i[0]===pick);
     push({inline:!!inl,title:`<span class="so-ic ${g[0]}">${IC[pick]}</span>${rep?'Replace ':''}${t[1]}`,html:()=>{
       let h='';
       if(pick==='api') h=`<div style="margin-bottom:10px">Your app sends each message to this address with a key.</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="so-code">https://radar.example/ingest</span><button class="so-btn sm" id="mk-key">Create key</button><span id="key" class="so-code hide">rk_live_7f3a…c91e</span></div><div class="so-hint" style="margin:6px 2px 0">The key is shown once.</div>`;
       if(pick==='discord') h=steps(['Add the Vibecheck bot to your Discord server.','Choose the channels it may read.','Messages arrive here.'])+sel('dc','Server',['My Discord server','Another server']);
-      if(pick==='text') h=REAL?fileZone('Drop a chat file here or choose it','WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip',pick,rep):drop('Drop chat files here or choose them','WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip');
+      if(pick==='text'){ const pm=txMode==='paste'; h=`<div class="so-seg" id="tx-mode" role="group" aria-label="Text from"><button type="button" class="${pm?'':'on'}" data-m="up">Upload</button><button type="button" class="${pm?'on':''}" data-m="paste">Paste</button></div><div id="tx-body">`+(pm?`<textarea id="tx-ta" class="so-ta" rows="5" aria-label="Paste the chat here" placeholder="Paste the chat here"></textarea>`+(REAL?`<div class="so-act"><button class="so-btn pri" id="tx-add" type="button" disabled>Add</button></div>`:''):(REAL?fileZone('Drop a chat file here or choose it','WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip',pick,rep):drop('Drop chat files here or choose them','WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip')))+'</div>'; }
       if(pick==='voice') h=REAL?fileZone('Drop a voice recording here or choose it','Turned into text on this computer. The sound is not saved.',pick,rep):drop('Drop a voice recording here or choose it','Turned into text on this computer. The sound is not saved.');
       if(pick==='dl') h=steps(['Open <b>Terminal</b>: press <kbd>&#8984;</kbd> <kbd>Space</kbd>, type <b>Terminal</b>, press <kbd>Return</kbd>.','Press <b>Copy</b> below. Click in Terminal, press <kbd>&#8984;</kbd> <kbd>V</kbd>, then <kbd>Return</kbd>.','Drag <b>chat.db</b> from your Desktop into the box.'])+'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0"><span class="so-code" id="dl-cmd">cp ~/Library/Messages/chat.db ~/Desktop/</span><button class="so-btn sm" id="dl-copy">Copy</button></div>'+fileZone('Drop chat.db here','Or a Decipher Lab export (JSON or CSV)',pick,rep)+'<details class="so-fix"><summary>Terminal says &ldquo;Operation not permitted&rdquo;?</summary><ol><li>Open <b>System Settings</b> &rsaquo; <b>Privacy &amp; Security</b> &rsaquo; <b>Full Disk Access</b>.</li><li>Turn on <b>Terminal</b>.</li><li>Quit Terminal (<kbd>&#8984;</kbd> <kbd>Q</kbd>) and open it again.</li><li>Paste the line again and press <kbd>Return</kbd>.</li></ol></details>'+(REAL?'':'<div class="so-hint" style="margin:8px 2px 0">No file at hand? <button class="so-btn sm" id="dl-demo" style="margin-left:6px">Use a sample export</button></div>');
       if(pick==='yt') h=link('Paste a YouTube video link','Public comments only.');
@@ -3689,6 +3690,9 @@ show('radar');
       return h+(fileKind?'':`<div class="so-act"><button class="so-btn pri" id="nf-go">${lbl}</button></div>`);
     },bind:()=>{
       if($('mk-key')) $('mk-key').onclick=()=>{$('key').classList.remove('hide');$('mk-key').classList.add('hide');};
+      if($('tx-mode')) $('tx-mode').querySelectorAll('button').forEach(b=>b.onclick=()=>{ txMode=b.dataset.m; render(); });
+      if($('tx-ta')){ const ta=$('tx-ta'), btn=$('tx-add')||$('nf-go'); if(btn) btn.disabled=true; ta.oninput=()=>{ if(btn) btn.disabled=!ta.value.trim(); };
+        if($('tx-add')) $('tx-add').onclick=()=>uploadFile(new File([ta.value],'Pasted text.txt',{type:'text/plain'}),'text',S.find(x=>x.id===rep),$('tx-body')); }
       bindZone(pick,S.find(x=>x.id===rep));
       if(!$('nf-go')) return;
       $('nf-go').onclick=async()=>{
