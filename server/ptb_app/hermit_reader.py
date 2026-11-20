@@ -68,8 +68,8 @@ class _Try:
 
 class _Guard:
     """The caller of ONE layer: masks the text of every prompt first (callers._outgoing), counts calls and error codes. Same interface as callers.py: async (system, user, model, schema) -> (text, meta)."""
-    def __init__(self, caller: Any, count: Counter, codes: Counter) -> None:
-        self.caller, self.count, self.codes = caller, count, codes
+    def __init__(self, caller: Any, count: Counter, codes: Counter, layer: str = "", teacher: list | None = None) -> None:
+        self.caller, self.count, self.codes, self.layer, self.teacher = caller, count, codes, layer, teacher
 
     async def __call__(self, system: str, user: str, model: str, schema: dict | None) -> Any:
         system, user = callers._outgoing(self.caller, system), callers._outgoing(self.caller, user)
@@ -77,7 +77,9 @@ class _Guard:
             self.count["calls"] += 1
             try:
                 r = self.caller(system, user, model, schema)
-                return await r if inspect.isawaitable(r) else r
+                r = await r if inspect.isawaitable(r) else r
+                if self.teacher is not None: self._keep(system, user, r)
+                return r
             except callers.LlmError as e:
                 if e.code in TRANSIENT and wait is not None: self.count["waits"] += 1; await SLEEP(wait); continue          # a busy service: wait and ask the SAME question again (halving would not help)
                 self.codes[e.code] += 1; raise
@@ -85,6 +87,15 @@ class _Guard:
                 raise
             except Exception:
                 self.codes["call_failed"] += 1; raise
+
+
+    def _keep(self, system: str, user: str, r: Any) -> None:
+        """Teacher capture (opt-in, in memory only): exactly what was sent, already masked by _outgoing, and what came back. Never a name or a contact detail, never written here: whoever passed the list decides what happens to it."""
+        try:
+            text = r[0] if isinstance(r, tuple) else r
+            if isinstance(text, str): self.teacher.append({"layer": self.layer, "system": system, "user": user, "answer": text})
+        except Exception:
+            pass
 
 
 def consent_problem(engine: str, consent: Any) -> str | None:
@@ -249,7 +260,7 @@ def _build(total: int, status: Mapping, cues: Mapping, esc: Sequence, tox: Seque
                       MappingProxyType(not_read), hr_complete, notice, MappingProxyType(cov), MappingProxyType(info))
 
 
-async def read_chat(prepared: Sequence[Mapping], *, model: str, engine: str = DEFAULT_ENGINE, consent: bool = False, caller: Any = None, layers: Sequence[str] = LAYERS, progress: Callable[[int, int], Any] | None = None) -> HermitRead:
+async def read_chat(prepared: Sequence[Mapping], *, model: str, engine: str = DEFAULT_ENGINE, consent: bool = False, caller: Any = None, layers: Sequence[str] = LAYERS, progress: Callable[[int, int], Any] | None = None, teacher: list | None = None) -> HermitRead:
     """Reads `prepared` (the app's message dicts: i, label, text, and optionally hand, pasted, contact, block, src_id, reply_to) with the AI. NEVER raises, except asyncio.CancelledError.
     `progress(done_windows, total_windows)` is called after each window of any layer (a callback that raises never stops the reading). `caller`: replaces the real one (tests); None makes the engine's own (callers.make_caller). Without the tick for a cloud engine, or with an engine that is not allowed, nothing is sent and every message is `unavailable`."""
     layers = tuple(l for l in LAYERS if l in set(layers)) or LAYERS; model = str(model or ""); t0 = time.monotonic()
@@ -260,7 +271,7 @@ async def read_chat(prepared: Sequence[Mapping], *, model: str, engine: str = DE
         if not prep: return _empty(prepared, layers, engine, model, None, "missing")
         real = caller if caller is not None else callers.make_caller(engine)
         if real is None: return _empty(prepared, layers, engine, model, "engine_not_allowed", "unavailable")
-        counts = {l: Counter() for l in layers}; codes = {l: Counter() for l in layers}; guards = {l: _Guard(real, counts[l], codes[l]) for l in layers}
+        counts = {l: Counter() for l in layers}; codes = {l: Counter() for l in layers}; guards = {l: _Guard(real, counts[l], codes[l], l, teacher) for l in layers}
         esc_stats: Counter = Counter(); tox_stats: Counter = Counter(); dem_stats: Counter = Counter(); lead = escalation_ai.LEAD
         budget = tracks_ai.CHARS.get(engine, tracks_ai.CHARS["ollama"])
         opts = ptb_reader.ReaderOpts(read_timeout=170.0, breaker=BREAKER, retry=RETRY); part: dict[str, tuple[int, int]] = {}

@@ -268,3 +268,18 @@ def test_a_busy_service_is_waited_for_and_asked_again_twice_then_the_call_fails_
         assert f.n["cues"] == 3 and set(r.status["cues"].values()) == {"missing"} and waits == [2.0, 6.0]            # three asks, no more
         waits.clear(); f = Fake(cues=lambda c, u: callers.LlmError("claude_cli_error")); run(prep(["a"]), f); assert f.n["cues"] == 1 and waits == []             # any other error: not asked again
     finally: R.SLEEP = old
+
+
+def test_teacher_capture_is_off_by_default_and_keeps_only_masked_text_when_asked():
+    msgs = prep(["write to bob@example.com", "Gregor said no"])
+    f = Fake(); f.incognito = lambda t: t.replace("Gregor", "Person X"); run(msgs, f)           # no list given: nothing is kept anywhere
+    keep: list = []; g = Fake(); g.incognito = f.incognito; run(msgs, g, teacher=keep)
+    assert keep and {k["layer"] for k in keep} <= set(R.LAYERS) | {"confirm"}
+    joined = " ".join(k["user"] + k["system"] for k in keep)
+    assert "bob@example.com" not in joined and "Gregor" not in joined and "Person X" in joined
+    assert all(isinstance(k["answer"], str) and k["answer"] for k in keep)
+
+
+def test_a_failed_call_is_not_captured():
+    keep: list = []; run(prep(["a", "b"]), Fake(cues=callers.LlmError("anthropic_overloaded"), toxic=callers.LlmError("ollama_unreachable")), teacher=keep)
+    assert all(k["layer"] not in ("cues", "toxic") for k in keep)
