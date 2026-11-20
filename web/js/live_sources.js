@@ -10,9 +10,19 @@ export const ERR = { bad_channel: 'That is not a Twitch channel name. Use 3 to 2
 export const errText = (e) => ERR[e && e.code] || (e && e.message) || 'Something went wrong.';
 export const rowText = (s) => `${s.label || s.id}: ${s.messages_in_window ?? s.messages ?? 0} messages, ${s.people ?? 0} people`;
 
+ERR.not_enough_messages = 'This source needs at least 5 messages first.';
+ERR.slow_down = 'Wait a few seconds before reading this source again.';
+// The short answer for a finished run: how much was read, and the strongest finds (people are P1, P2, P3).
+export function summaryOf(R) {
+  const sm = (R && R.summary) || {}, fl = Array.isArray(R && R.flags) ? R.flags : [];
+  const top = fl.slice().sort((a, b) => ((b.risk && b.risk.value) || 0) - ((a.risk && a.risk.value) || 0)).slice(0, 5)
+    .map((f) => `${(f.behaviour && f.behaviour.name) || 'Find'} (${(f.risk && f.risk.level_name) || ''}): ${f.actor || '?'} to ${f.target || '?'}, ${f.occurrences || 1} times`);
+  return { head: `Read ${sm.messages_read ?? 0} messages from ${(sm.participants || []).length} people with the word rules. ${fl.length ? `${fl.length} finds.` : 'Nothing found.'}`, top };
+}
+
 export function openLiveSources(opener) {
   const tid = nextId('dlg-t'), dlg = h('dialog', { class: 'dlg', 'aria-labelledby': tid }), body = h('div');
-  let list = null, err = '', busy = false, timer = null;
+  let list = null, err = '', busy = false, timer = null; const read = {};          // read[id] = { busy } or { head, top } or { err }
   const stop = () => { clearInterval(timer); dlg.close(); dlg.remove(); opener?.focus?.(); };
   const load = () => api.sources().then((r) => { list = (r.sources || []).filter((s) => s.kind === 'live'); draw(); }).catch((e) => { err = errText(e); draw(); });
   const input = h('input', { type: 'text', class: 'input', 'aria-label': 'Twitch channel', placeholder: 'twitch.tv/channel', autocomplete: 'off', spellcheck: 'false' });
@@ -23,9 +33,26 @@ export function openLiveSources(opener) {
     api.twitchConnect(ch).then(() => { busy = false; input.value = ''; load(); }).catch((e) => { busy = false; err = errText(e); draw(); });
   };
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); connect(); } });
+  async function readNow(id) {
+    read[id] = { busy: true }; draw();
+    try {
+      const { job_id } = await api.readSource(id);
+      for (let i = 0; i < 120 && dlg.isConnected; i++) {
+        const j = await api.job(job_id);
+        if (j.state === 'error') throw new Error('The reading did not finish.');
+        if (j.state === 'done') { read[id] = summaryOf(j.result); break; }
+        await new Promise((r) => setTimeout(r, 500));
+      }
+      if (read[id].busy) read[id] = { err: 'The reading took too long.' };
+      api.cancelJob(job_id).catch(() => {});          // the answer is on screen; the server forgets the copy it read
+    } catch (e) { read[id] = { err: errText(e) }; }
+    if (dlg.isConnected) draw();
+  }
   function draw() {
     const rows = (list || []).map((s) => h('li', { class: 'ls-row' }, h('span', null, rowText(s)), ' ',
-      h('button', { class: 'btn btn-sm', type: 'button', 'data-stop': s.id, on: { click: () => api.removeSource(s.id).then(load).catch((e) => { err = errText(e); draw(); }) } }, 'Stop')));
+      h('button', { class: 'btn btn-sm', type: 'button', 'data-read': s.id, disabled: !!(read[s.id] && read[s.id].busy), on: { click: () => readNow(s.id) } }, 'Read now'), ' ',
+      h('button', { class: 'btn btn-sm', type: 'button', 'data-stop': s.id, on: { click: () => api.removeSource(s.id).then(load).catch((e) => { err = errText(e); draw(); }) } }, 'Stop'),
+      read[s.id] && (read[s.id].err ? h('p', { class: 'field-error', role: 'alert' }, read[s.id].err) : read[s.id].busy ? h('p', { class: 'muted' }, 'Reading.') : h('div', { 'data-result': s.id }, h('p', null, read[s.id].head), ...(read[s.id].top || []).map((t) => h('p', { class: 'muted' }, t))))));
     mount(body,
       h('p', { class: 'muted' }, 'Read the chat of one public Twitch channel while it is live. No account or key is needed, and nothing is written to the chat. Messages stay in memory only and are gone when the app closes.'),
       h('div', null, input, ' ', h('button', { class: 'btn btn-primary', type: 'button', 'data-live': 'connect', disabled: busy, on: { click: connect } }, busy ? 'Connecting' : 'Connect')),

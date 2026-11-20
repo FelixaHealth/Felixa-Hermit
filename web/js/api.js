@@ -51,6 +51,7 @@ export const api = {
   uploadText: (text, read = {}, name = '') => { const f = new FormData(); if (read.id) f.append('read_id', read.id); f.append('text', text); if (String(name || '').trim()) f.append('name', String(name).trim()); return request('POST', '/api/upload', { form: f, signal: read.signal }); },          // name: what the person called the pasted chat (the server shows it instead of "pasted-text.txt")
   sources: () => request('GET', '/api/sources'),          // live sources and uploaded chats kept in memory (see live_sources.js)
   twitchConnect: (channel) => request('POST', '/api/sources/twitch', { json: { channel } }),
+  readSource: (id) => request('POST', `/api/sources/${encodeURIComponent(id)}/analyse`),          // word rules only, no AI; the answer is a job to ask about with job()
   removeSource: (id) => request('DELETE', `/api/sources/${encodeURIComponent(id)}`),
   demo: (chat) => request('POST', chat ? `/api/demo?chat=${encodeURIComponent(chat)}` : '/api/demo'),
   transcribe: (file, read = {}) => { const f = new FormData(); if (read.id) f.append('read_id', read.id); f.append('file', file, file.name); return request('POST', '/api/transcribe', { form: f, signal: read.signal }); },
