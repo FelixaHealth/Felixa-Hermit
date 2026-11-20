@@ -101,3 +101,30 @@ def test_the_hand_labelled_set_gives_the_answers_written_before_dem_ran():
         for m, n in c.get("marks", ()): assert {"n": n, "mark": m}.items() <= next((x for x in out["marks"] if x["mark"] == m and x["n"] == n), {}).items(), (c["id"], m, n)
         if "wording_hr_last" in c: assert e["wording"]["last_held_at"] == c["wording_hr_last"], c["id"]
         assert e["words"] and e["words"].startswith("Peak S"), c["id"]
+
+
+def test_the_rung_set_can_be_scored_an_oracle_agrees_a_silent_model_misses_and_a_broken_one_is_not_read():
+    import asyncio, json, re
+    from dem_rung_set import CHATS
+    from dem_rung_eval import run
+    lab = {}                                                                                                   # the text of a message -> the labelled rungs
+    for chat in CHATS.values():
+        for _, t, r in chat: lab[t] = r
+
+    class Oracle:
+        async def __call__(self, system, user, model, schema):
+            lines = re.findall(r"^\[(\d+)\] (P\d): (.*?)(?: \(answers \[\d+\]\))?$", user, re.M); lo, hi = [int(x) for x in re.search(r"from \[(\d+)\] to \[(\d+)\]", user).groups()]
+            rr = [{"n": int(n), "d": [{"c": c, "s": "endorsed"} for c in lab.get(t, [])]} for n, p, t in lines if lo <= int(n) <= hi]
+            return json.dumps({"seen": hi, "r": rr}), {"done_reason": "stop"}
+
+    class Silent(Oracle):
+        async def __call__(self, system, user, model, schema):
+            text, meta = await super().__call__(system, user, model, schema); d = json.loads(text)
+            for e in d["r"]: e["d"] = []
+            return json.dumps(d), meta
+
+    class Broken:
+        async def __call__(self, *a): raise RuntimeError("x")
+    o = asyncio.run(run(Oracle())); assert o["not_read"] == 0 and o["trap_false_alarms"] == 0 and all(v["missed"] == 0 and v["extra"] == 0 for v in o["rungs"].values()) and sum(v["agreed"] for v in o["rungs"].values()) == sum(len(r) for r in lab.values())
+    s = asyncio.run(run(Silent())); assert s["not_read"] == 0 and sum(v["agreed"] for v in s["rungs"].values()) == 0 and sum(v["missed"] for v in s["rungs"].values()) == sum(len(r) for r in lab.values())
+    assert asyncio.run(run(Broken()))["not_read"] == o["messages"]
