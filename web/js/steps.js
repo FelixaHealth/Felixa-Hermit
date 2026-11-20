@@ -21,6 +21,7 @@ import { TICK_CLAUDE, TICK_ANTHROPIC, TICK_OPENAI, DANGER_NOTE, NO_CATEGORY_REVI
 
 export const STEP_META = {
   workplace: { label: 'Workplace', icon: 'landmark', title: 'Workplace', lead: '' },
+  sources: { label: 'Sources', icon: 'upload', title: 'Sources', lead: '' },
   home: { label: 'Home', icon: 'heart', title: 'Home', lead: '' },
   patterns: { label: 'Pre-toxic Patterns', icon: 'layers', title: 'Pre-toxic Patterns', lead: '' },
   pattern: { label: 'Pattern', icon: 'layers', title: 'Pattern', lead: '' },

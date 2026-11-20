@@ -9,3 +9,9 @@ const S = summaryOf({ summary: { messages_read: 12, participants: ['P1', 'P2'] }
 assert.match(S.head, /12 messages from 2 people/); assert.match(S.head, /2 finds/); assert.match(S.top[0], /^B \(Moderate\): P2 to P1/);
 assert.match(summaryOf({}).head, /Nothing found/);
 console.log('ok: live sources checks passed');
+{
+  const { kindName, sizeText, canRead, TABS } = await import('../js/sources_page.js');
+  assert.equal(kindName({ k: 'yt' }), 'YouTube'); assert.equal(sizeText({ messages: 4, people: 2 }), '4 messages, 2 people'); assert.equal(sizeText({ messages_in_window: 9, people: 3 }), '9 messages, 3 people');
+  assert.ok(canRead({ status: 'Ready' })); assert.ok(!canRead({ status: 'Add who spoke' })); assert.deepEqual(TABS.map((t) => t[0]), ['live', 'upload', 'scrape']);
+  console.log('ok: sources page helpers passed');
+}
