@@ -1606,6 +1606,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 #flow .fl-prog .ok{width:20px;color:var(--good);font-weight:700}
 #so-back{margin-left:auto}
 @media(max-width:700px){#flow .fl-card{padding:16px 14px}#flow .wz-t{font-size:22px}#flow .fl-prog .nm{width:96px}#flow .wz-go{width:100%}}
+#rdmod{height:430px!important}.mq-top{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}.mq-top .chip{font-size:12px}.mq-grid{display:grid;grid-template-columns:minmax(150px,.85fr) minmax(220px,1.5fr);gap:8px;align-items:start}.mq-list{display:flex;flex-direction:column;gap:4px;max-height:300px;overflow-y:auto}.mq-row{display:flex;gap:6px;align-items:flex-start;text-align:left;width:100%;font:inherit;font-size:13px;color:inherit;border:1px solid var(--line2);border-left:3px solid #D49A33;background:var(--card);border-radius:8px;padding:6px 8px;cursor:pointer}.mq-row.red{border-left-color:#E24B4A}.mq-row.sel{outline:2px solid #1f1e1d;background:var(--s1)}.mq-snip{display:block;font-size:12px;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.mq-d{border:1px solid var(--line2);border-radius:10px;padding:8px 10px;background:var(--card)}.mq-dh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.mq-ctx{display:flex;flex-direction:column;gap:3px}.mq-m{font-size:13px;padding:3px 6px;border-radius:6px;word-break:break-word}.mq-m.hit{background:var(--s1);border-left:3px solid #1f1e1d}.mq-t{font-size:11px;opacity:.7;font-variant-numeric:tabular-nums}.mq-prev{margin-top:8px;border:1px dashed var(--line2);border-radius:8px;padding:6px 8px;font-size:13px}.mq-toast{display:flex;gap:8px;align-items:center;margin:0 0 6px;padding:5px 8px;border-radius:8px;background:#1f1e1d;color:#fff;font-size:13px}.mq-toast .btn{padding:1px 8px;font-size:12px}#rdmod kbd{font:11px var(--font-mono,monospace);border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-left:3px;opacity:.75}@media (max-width:640px){.mq-grid{grid-template-columns:1fr}.mq-list{max-height:200px}#rdmod{height:auto!important;overflow:visible!important}}
 </style>
 </head>
 <body>
@@ -3054,22 +3055,60 @@ const livRed=e=>e.kind!=='T'&&e.kind!=='I';
 const livState=e=>{ const d=LIVE_DEC[e.id]; if(d) return LIVE_ACT[d]; if(e.kind==='HR'){ const x=HRS[e.n]; if(x&&x.a!=='skip') return 'Reviewed: '+HR_ACT[x.a].toLowerCase(); } return null; };
 const livLamp=(e,on)=>{ const red=livRed(e), c=red?null:MK[e.kind]; return `<svg width="24" height="24" viewBox="-12 -12 24 24" aria-hidden="true" style="flex:none"><circle r="10" fill="${red?'#E24B4A':c[0]}" stroke="${red?'#9d1f1d':c[1]}" stroke-width="2.2" opacity="${on?1:.45}"/><circle cx="-3" cy="-4" r="2.6" fill="#fff" fill-opacity=".55"/></svg>`; };
 function rdLivePending(ni){ return RDLIVE.filter(e=>e.n<=ni&&!livState(e)); }
-function rdLiveRender(ni){ const el=document.getElementById('rdmod'); if(!el) return; ni=Math.max(1,ni||1); const pend=rdLivePending(ni), done=RDLIVE.filter(e=>e.n<=ni&&livState(e));
- const nb=document.getElementById('rdmodn'); if(nb){ nb.textContent=pend.length; nb.className='pill '+(pend.some(livRed)?'p-hr':pend.length?'p-warn':''); }
- const row=(e,isDone)=>{ const g=e.n, st=livState(e), n=g-SPEC[e.ex].start+1, red=livRed(e);
-  const btn=(a,t,pri)=>`<button class="btn${pri?' pri':''} livb" type="button" data-id="${e.id}" data-a="${a}">${t}</button>`;
-  let act; if(isDone) act=`<span class="pill">${st}</span> ${LIVE_DEC[e.id]?btn('undo','Undo'):''}`;
-   else if(e.kind==='T') act=btn('yellow','Send yellow light',1)+btn('none','Not now');
-   else if(e.kind==='I') act=btn('amber','Send amber light',1)+btn('none','Not now');
-   else if(e.kind==='HR') act=btn('review','Review message',1)+btn('red','Send red light')+btn('esc','Escalate to admin');
-   else act=btn('red','Send red light',1)+btn('esc','Escalate to admin')+btn('none','No action');
-  return `<div class="rdlv${isDone?' done':''}${red?' red':''}">${livLamp(e,!isDone)}<div style="min-width:0"><b>P ${e.p}</b> &middot; ${LIVE_TXT[e.kind]} <span class="hm-sub">${rdFmt(RDT[g],true)} &middot; message ${g}</span><div class="rdqt">&ldquo;${escH(msgText(e.ex,g))}&rdquo;</div><div class="rdla">${act}</div></div></div>`; };
- const h=(pend.length?pend.slice().reverse().map(e=>row(e,false)).join(''):'<div class="hm-sub" style="margin:6px 0">Nothing waiting for the moderator.</div>')+(done.length?`<div class="hm-sub" style="margin:8px 0 2px">Decided</div>`+done.slice().reverse().map(e=>row(e,true)).join(''):'');
- if(el.dataset.h===h) return; const sc=el.scrollTop; el.dataset.h=h; el.innerHTML=h; el.scrollTop=sc; }
+/* Moderator window: a queue by severity (High Risk first, then S4, S3, S2, I, T; oldest first), a detail pane with the chat around the message, one recommended action, keys, auto-advance, undo and a decision log. */
+const LIVE_PRI={HR:0,S4:1,S3:2,S2:3,I:4,T:5};
+const LIVE_REC={T:'yellow',I:'amber',S2:'red',S3:'red',S4:'red',HR:'review'};
+const LIVE_SHORT={T:'T, tension',I:'I, hostile',S2:'S2',S3:'S3',S4:'S4',HR:'High Risk'};
+const LIVE_PREV={yellow:'A friendly note: the tone is getting tense.',amber:'Heads up: this chat is heating up. Please take a breath.',red:'Please stop. This message may break the chat rules. A moderator is watching.'};
+const LIVE_KEY={yellow:'Y',amber:'A',red:'R',esc:'E',none:'N',wrong:'W',review:'Enter'};
+LIVE_ACT.wrong='Marked as a wrong flag';
+const liveGroup=e=>e.kind==='HR'?'hr':e.kind==='T'?'t':e.kind==='I'?'i':'s';
+const liveAge=sec=>sec<60?Math.max(0,Math.round(sec))+' s':sec<3600?Math.floor(sec/60)+' min':Math.floor(sec/3600)+' h '+Math.floor(sec%3600/60)+' min';
+const livePeople=w=>w==='G'?'Group':'P '+w;
+const liveOpts=e=>e.kind==='HR'?['review','red','esc']:e.kind==='T'?['yellow','none','wrong']:e.kind==='I'?['amber','none','wrong']:['red','esc','none','wrong'];
+const LIVE_LBL={yellow:'Send yellow light',amber:'Send amber light',red:'Send red light',esc:'Escalate to admin',none:'No action',wrong:'Wrong flag',review:'Review message'};
+function liveSorted(ni){ return RDLIVE.filter(e=>e.n<=ni&&!livState(e)).sort((a,b)=>LIVE_PRI[a.kind]-LIVE_PRI[b.kind]||a.n-b.n); }
+function rdLiveRender(ni){ const el=document.getElementById('rdmod'); if(!el) return; ni=Math.max(1,ni||1);
+ const all=liveSorted(ni), done=RDLIVE.filter(e=>e.n<=ni&&livState(e)).sort((a,b)=>b.n-a.n);
+ const nb=document.getElementById('rdmodn'); if(nb){ nb.textContent=all.length; nb.className='pill '+(all.some(livRed)?'p-hr':all.length?'p-warn':''); }
+ const f=RD.filt||'all', pend=all.filter(e=>f==='all'||liveGroup(e)===f);
+ if(!RD.selManual||!pend.some(e=>e.id===RD.sel)){ RD.sel=pend.length?pend[0].id:null; RD.selManual=false; }
+ const sel=pend.find(e=>e.id===RD.sel), cnt=g=>all.filter(e=>liveGroup(e)===g).length;
+ const chip=(k,t,n)=>`<button class="chip mqf${f===k?' on':''}" type="button" data-f="${k}" aria-pressed="${f===k}">${t} <span class="pill">${n}</span></button>`;
+ const low=all.filter(e=>e.kind==='T'||e.kind==='I');
+ const top=`<div class="mq-top">${chip('all','All',all.length)}${chip('hr','High Risk',cnt('hr'))}${chip('s','S2 to S4',cnt('s'))}${chip('i','I',cnt('i'))}${chip('t','T',cnt('t'))}${low.length>1?`<button class="btn mqbulk" type="button" style="margin-left:auto">No action for all T and I (${low.length})</button>`:''}</div>`;
+ const tt=RD.toast&&Date.now()<RD.toast.until?`<div class="mq-toast" role="status">${escH(RD.toast.txt)} <button class="btn livb" type="button" data-id="${RD.toast.id}" data-a="undo">Undo <kbd>U</kbd></button></div>`:'';
+ const rows=pend.length?pend.map(e=>`<button class="mq-row${livRed(e)?' red':''}${e.id===RD.sel?' sel':''}" type="button" data-id="${e.id}" role="option" aria-selected="${e.id===RD.sel}">${livLamp(e,true)}<span style="min-width:0"><b>${livePeople(e.p)}</b> &middot; ${LIVE_SHORT[e.kind]}<span class="hm-sub"> &middot; ${liveAge(RDT[ni]-RDT[e.n])} ago</span><span class="mq-snip">&ldquo;${escH(msgText(e.ex,e.n))}&rdquo;</span></span></button>`).join(''):`<div class="hm-sub" style="margin:6px 0">${all.length?'Nothing in this filter.':'Nothing waiting for the moderator.'}</div>`;
+ let det='';
+ if(sel){ const e=sel, red=livRed(e), who=w=>livePeople(w);
+  const ctx=[]; for(let g=Math.max(1,e.n-2);g<=Math.min(ni,e.n+2);g++){ const x=exOf(g); ctx.push(`<div class="mq-m${g===e.n?' hit':''}"><span class="mq-t">${rdFmt(RDT[g],true)}</span> <b>${who(whoOf(x,g))}</b> <span>${escH(msgText(x,g))}</span></div>`); }
+  const mine=RDLIVE.filter(x=>x.p===e.p&&x.n<=ni), lights=mine.filter(x=>['yellow','amber','red'].includes(LIVE_DEC[x.id])).length;
+  const opts=liveOpts(e), rec=LIVE_REC[e.kind];
+  const btn=a=>`<button class="btn${a===rec?' pri':''} livb" type="button" data-id="${e.id}" data-a="${a}">${LIVE_LBL[a]} <kbd>${LIVE_KEY[a]}</kbd></button>`;
+  const prev=['yellow','amber','red'].includes(rec)?`<div class="mq-prev"><span class="hm-sub">What ${who(e.p)} sees</span><div>&ldquo;${LIVE_PREV[rec]}&rdquo;</div></div>`:'';
+  det=`<div class="mq-d"><div class="mq-dh">${livLamp(e,true)}<b>${who(e.p)}</b><span class="pill ${red?'p-hr':'p-warn'}">${LIVE_TXT[e.kind]}</span><span class="hm-sub">${rdFmt(RDT[e.n],true)} &middot; waiting ${liveAge(RDT[ni]-RDT[e.n])}</span></div><div class="mq-ctx" aria-label="The chat around the message">${ctx.join('')}</div><div class="hm-sub" style="margin:6px 0">${who(e.p)} in this chat: ${mine.length} flagged, ${lights} light${lights===1?'':'s'} sent</div><div class="rdla">${opts.map(btn).join('')}</div>${prev}</div>`; }
+ else det=`<div class="mq-d hm-sub">Select a message in the queue.</div>`;
+ const log=done.length?`<div style="margin-top:8px"><button class="btn mqlog" type="button" aria-expanded="${!!RD.logOpen}">Decided (${done.length}) ${RD.logOpen?'&#9652;':'&#9662;'}</button>${RD.logOpen?done.map(e=>`<div class="rdlv done${livRed(e)?' red':''}">${livLamp(e,false)}<div style="min-width:0"><b>${livePeople(e.p)}</b> &middot; ${LIVE_SHORT[e.kind]} <span class="hm-sub">${rdFmt(RDT[e.n],true)}</span> <span class="pill">${livState(e)}</span> ${LIVE_DEC[e.id]?`<button class="btn livb" type="button" data-id="${e.id}" data-a="undo" style="padding:1px 8px;font-size:12px">Undo</button>`:''}</div></div>`).join(''):''}</div>`:'';
+ const h=top+tt+`<div class="mq-grid"><div class="mq-list" role="listbox" aria-label="Messages waiting for the moderator">${rows}</div>${det}</div>`+log+`<div class="hm-sub" style="margin-top:8px">Keys: <kbd>J</kbd> <kbd>K</kbd> move, <kbd>Y</kbd> <kbd>A</kbd> <kbd>R</kbd> light, <kbd>E</kbd> escalate, <kbd>N</kbd> no action, <kbd>W</kbd> wrong flag, <kbd>U</kbd> undo</div>`;
+ if(el.dataset.h===h) return; const sc=el.scrollTop, ls=(el.querySelector('.mq-list')||{}).scrollTop||0; el.dataset.h=h; el.innerHTML=h; el.scrollTop=sc; const l2=el.querySelector('.mq-list'); if(l2) l2.scrollTop=ls; }
+function livDecide(ev,a){ if(a==='undo'){ delete LIVE_DEC[ev.id]; RD.sel=ev.id; RD.toast=null; } else { LIVE_DEC[ev.id]=a; RD.lastDec=ev.id; RD.toast={id:ev.id,txt:LIVE_ACT[a]+': '+livePeople(ev.p),until:Date.now()+7000}; RD.sel=null; RD.selManual=false; setTimeout(()=>rdLiveRender(RD.lastInt),7100); } rdLiveRender(RD.lastInt); }
 function rdTab(t){ RD.tab=t; document.getElementById('rdppl').style.display=t==='mod'?'none':''; document.getElementById('rdmod').style.display=t==='mod'?'':'none'; document.querySelectorAll('#rdtabs .chip[data-t]').forEach(b=>{ const on=b.dataset.t===t; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); rdLiveRender(RD.lastInt); }
-document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('#rdtabs .chip[data-t]'); if(t){ rdTab(t.dataset.t); return; } const b=e.target.closest&&e.target.closest('#rdmod .livb'); if(!b) return; const ev=RDLIVE.find(x=>x.id===b.dataset.id); if(!ev) return; const a=b.dataset.a;
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('#rdtabs .chip[data-t]'); if(t){ rdTab(t.dataset.t); return; }
+ const q=k=>e.target.closest&&e.target.closest('#rdmod '+k);
+ let x; if(x=q('.mqf')){ RD.filt=x.dataset.f; RD.sel=null; rdLiveRender(RD.lastInt); return; }
+ if(x=q('.mq-row')){ RD.sel=x.dataset.id; RD.selManual=true; rdLiveRender(RD.lastInt); return; }
+ if(q('.mqlog')){ RD.logOpen=!RD.logOpen; rdLiveRender(RD.lastInt); return; }
+ if(q('.mqbulk')){ liveSorted(RD.lastInt||1).filter(v=>v.kind==='T'||v.kind==='I').forEach(v=>{ LIVE_DEC[v.id]='none'; }); RD.toast={id:'',txt:'No action for all T and I',until:0}; RD.sel=null; rdLiveRender(RD.lastInt); return; }
+ const b=q('.livb'); if(!b) return; const ev=RDLIVE.find(v=>v.id===b.dataset.id); if(!ev) return; const a=b.dataset.a;
  if(a==='review'){ RD.play=false; document.getElementById('rdplay').textContent='Play'; whOpen(ev.ex,ev.n-SPEC[ev.ex].start+1,false,'overview'); return; }
- if(a==='undo') delete LIVE_DEC[ev.id]; else LIVE_DEC[ev.id]=a; rdLiveRender(RD.lastInt); });
+ livDecide(ev,a); });
+document.addEventListener('keydown',e=>{ if(RD.tab!=='mod'||e.ctrlKey||e.metaKey||e.altKey) return; const tg=e.target, tn=tg&&tg.tagName; if(tn==='INPUT'||tn==='TEXTAREA'||tn==='SELECT'||(tg&&tg.isContentEditable)) return; const rs=document.getElementById('radar'); if(!rs||rs.classList.contains('hide')) return;
+ const k=e.key.toLowerCase(), all=liveSorted(RD.lastInt||1), f=RD.filt||'all', pend=all.filter(v=>f==='all'||liveGroup(v)===f), i=pend.findIndex(v=>v.id===RD.sel);
+ if(k==='j'||k==='arrowdown'||k==='k'||k==='arrowup'){ if(!pend.length) return; e.preventDefault(); const d=(k==='j'||k==='arrowdown')?1:-1; RD.sel=pend[Math.max(0,Math.min(pend.length-1,(i<0?0:i+d)))].id; RD.selManual=true; rdLiveRender(RD.lastInt); return; }
+ if(k==='u'){ const id=RD.lastDec; if(id&&LIVE_DEC[id]){ e.preventDefault(); livDecide(RDLIVE.find(v=>v.id===id),'undo'); } return; }
+ const m={y:'yellow',a:'amber',r:'red',e:'esc',n:'none',w:'wrong',enter:'review'}[k]; const ev=pend[i]; if(!m||!ev||!liveOpts(ev).includes(m)) return;
+ if(tn==='BUTTON'&&k==='enter') return; e.preventDefault();
+ if(m==='review'){ RD.play=false; document.getElementById('rdplay').textContent='Play'; whOpen(ev.ex,ev.n-SPEC[ev.ex].start+1,false,'overview'); return; } livDecide(ev,m); });
 function rdFs(on){ const w=document.getElementById('rdlow'); w.classList.toggle('rdfs',on); const b=document.getElementById('rdfsb'); b.textContent=on?'Close':'Expand'; b.setAttribute('aria-expanded',on); document.body.classList.toggle('rdfso',on); }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#rdfsb'); if(b) rdFs(!document.getElementById('rdlow').classList.contains('rdfs')); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElementById('rdlow')&&document.getElementById('rdlow').classList.contains('rdfs')) rdFs(false); });
