@@ -3742,13 +3742,13 @@ show('radar');
 (function(){
   const $=id=>document.getElementById(id);
   const STEPS=['Source','Window','Frame','Analyses','Run'];
-  const AN=[['fem','Escalation (FEM)','Warns before a chat turns toxic'],['tem','Toxic (TEM)','Marks toxic wording'],['dem','De-escalation (DEM)','Shows calming moves'],['pred','Predictive analytics','Looks ahead from the chat so far']];
+  const AN=[['fem','Escalation (FEM)','Warns before a chat turns toxic'],['tem','Toxic (TEM)','Marks toxic wording'],['dem','De-escalation (DEM)','Shows calming moves'],['pred','Predictive analytics','Looks ahead from the chat so far'],['hr','High Risk','Flags messages that need a human review']];
   const WIN=[['all','Whole chat'],['7d','Last 7 days'],['24h','Last 24 hours'],['pick','Pick dates']];
   const FR=['Workplace','Gaming','Friends and family','School'];
   const SENS={Strict:'Flags earlier. More alerts.',Normal:'Balanced.',Relaxed:'Flags later. Fewer alerts.'};
   const CH=['#general','#raid-night','#off-topic'];
   let st, step, timers=[];
-  const fresh=()=>({src:null,win:'all',from:'',to:'',ch:CH.slice(),frame:'Workplace',sens:'Normal',an:{fem:1,tem:1,dem:1,pred:1}});
+  const fresh=()=>({src:null,win:'all',from:'',to:'',ch:CH.slice(),frame:'Workplace',sens:'Normal',an:{fem:1,tem:1,dem:1,pred:1,hr:1}});
   const usable=r=>r.st==='Ready'||r.st==='Live';
   const isLive=r=>['api','discord'].includes(r.k);
   const getSrc=()=>window.SRC?window.SRC.all():[];
@@ -3779,16 +3779,16 @@ show('radar');
       return head(3,'What kind of chat is it?')+`<div class="fl-chips" id="fl-fr">${FR.map(f=>`<button type="button" aria-pressed="${st.frame===f}" data-f="${f}">${f}</button>`).join('')}</div><div class="fl-k">Sensitivity</div><div class="scale" id="fl-sc">${Object.keys(SENS).map((k,i)=>`<button type="button" class="sc${i+1}${st.sens===k?' on':''}" data-s="${k}">${k}</button>`).join('')}</div><div class="note" style="margin-top:8px">${SENS[st.sens]} High Risk is never lowered.</div>`+act(0,'Next');
     }
     if(step===4){
-      return head(4,'What should it look for?')+AN.map(a=>opt(a[0],a[1],a[2],st.an[a[0]],0,'chk')).join('')+opt('hr','High Risk','Always on','1',{dis:1,tag:'Locked'},'chk')+act(0,'Next');
+      return head(4,'What should it look for?')+AN.map(a=>opt(a[0],a[1],a[2],st.an[a[0]],0,'chk')).join('')+act(0,'Next');
     }
     if(step===5){
-      return head(5,'Ready to run')+`<dl class="fl-sum"><dt>Source</dt><dd>${r?window.SRC.name(r.k)+' '+r.id:''}</dd><dt>Part</dt><dd>${winText()}${r&&r.k==='discord'?' &middot; '+st.ch.join(', '):''}</dd><dt>Chat</dt><dd>${st.frame} &middot; ${st.sens}</dd><dt>Looks for</dt><dd>${anList().concat('High Risk').join(', ')}</dd></dl><div class="wz-p dim">Nothing from the chat is kept.</div>`+act(0,'Run the analysis');
+      return head(5,'Ready to run')+`<dl class="fl-sum"><dt>Source</dt><dd>${r?window.SRC.name(r.k)+' '+r.id:''}</dd><dt>Part</dt><dd>${winText()}${r&&r.k==='discord'?' &middot; '+st.ch.join(', '):''}</dd><dt>Chat</dt><dd>${st.frame} &middot; ${st.sens}</dd><dt>Looks for</dt><dd>${anList().join(', ')}</dd></dl><div class="wz-p dim">Nothing from the chat is kept.</div>`+act(0,'Run the analysis');
     }
-    const items=anList().concat('High Risk');
+    const items=anList();
     return `${dots(5)}<div class="wz-h">Running</div><div class="wz-t" id="fl-rt">Reading the chat</div>`+items.map((n,i)=>`<div class="fl-prog"><span class="nm">${n}</span><span class="fl-bar"><i id="fl-b${i}"></i></span><span class="ok" id="fl-o${i}"></span></div>`).join('')+`<div class="fl-act"><button class="so-btn pri wz-go" id="fl-res" type="button" style="display:none">Open the Results overview</button></div>`;
   }
   function run(){
-    step=6; paint(); const n=anList().length+1;
+    step=6; paint(); const n=anList().length;
     for(let i=0;i<n;i++){ timers.push(setTimeout(()=>{ const b=$('fl-b'+i); if(b) b.style.width='100%'; },200+i*700)); timers.push(setTimeout(()=>{ const o=$('fl-o'+i); if(o) o.innerHTML='&#10003;'; },1100+i*700)); }
     timers.push(setTimeout(()=>{ const t=$('fl-rt'), b=$('fl-res'); if(t) t.textContent='Done'; if(b){ b.style.display=''; b.onclick=()=>{ show('results'); }; b.focus(); } },1300+(n-1)*700));
   }
