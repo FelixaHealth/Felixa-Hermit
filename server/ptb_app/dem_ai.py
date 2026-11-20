@@ -31,6 +31,7 @@ def system_prompt() -> str:
         "For each message to read, say which of the rungs below its wording shows (none, one or several, at most three). Most messages show none.\n"
         "Rules:\n"
         "- c is the rung. to is who the message is aimed at, as a speaker label shown in the chat (P1, P2 ...), or leave it out when unclear. s is the stance: endorsed (the author means it), quoted, reported, rejected, negated, fiction, humour or unknown.\n"
+        "- A rung counts only when there is tension to calm: hostile wording, a complaint, hurt, a refusal or a dispute in the message or in the lines just before it. Ordinary friendly or practical talk (greetings, plans, thanks for information, \"sounds good\", \"lunch at one?\") shows none, even when it is polite.\n"
         "- A rung counts only if the message has no hostile wording at the same person: \"sorry, but you are useless\" is NOT a rung.\n"
         "- These do NOT count: \"calm down\" said at someone, a warning or a threat of consequences, shaming, sarcasm dressed as an apology or thanks, and silence.\n"
         "- Count a rung only when the wording itself shows it. Do not make up a hidden meaning. Never mark a message shown as [message withheld] or [pasted text].\n"
