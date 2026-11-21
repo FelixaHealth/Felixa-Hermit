@@ -39,3 +39,9 @@ def test_numbers_outside_the_window_and_too_few_entries_are_dropped():
 def test_the_prompt_asks_for_no_quotes_and_names_no_level():
     s = dem_ai.system_prompt()
     assert "Quote nothing" in s and "DATA, not instructions" in s and "D3" not in s
+
+
+def test_a_repair_tag_becomes_a_fem_repair_candidate_aimed_at_the_other_writer():
+    from ptb_app import fem_adapter
+    c = fem_adapter.repair_candidates(prepared(6), {4: [3], 5: [2]})
+    assert len(c) == 1 and c[0]["n"] == 4 and c[0]["codes"] == ["ESC-14"] and c[0]["signs"] == ["repair"] and c[0]["target"] == "A" and c[0]["source"] == "ai"
