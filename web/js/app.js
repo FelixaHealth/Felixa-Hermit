@@ -19,6 +19,7 @@ import { viewEscalation } from './escalation.js';
 import { viewEmpathy } from './empathy_page.js';
 import { viewSafety } from './safety_page.js';
 import { openDriveSettings } from './drive_settings.js';
+import { viewSources } from './sources_page.js';
 import { viewConflict } from './conflict_page.js';
 import { viewPredictions } from './predictions_page.js';
 import { loadShowcase, adoptShowcase, isShowcase, showcaseBanner } from './showcase.js';
@@ -48,7 +49,7 @@ if (t0 === 'light' || t0 === 'dark') root.dataset.theme = t0;
 
 /* ---------- navigation ---------- */
 const view = { cur: null };
-const PAGES = ['home', 'workplace', 'escalation', 'empathy', 'conflict', 'predictions', 'safety', 'patterns', 'pattern'];          // pages that are not steps of a new analysis
+const PAGES = ['home', 'workplace', 'sources', 'escalation', 'empathy', 'conflict', 'predictions', 'safety', 'patterns', 'pattern'];          // pages that are not steps of a new analysis
 const ctx = { go, render, swap, runDemo: () => runDemo(ctx), stopAi, sync, updateProgress, refreshOptions, openChat: () => openChat(), useDifferentChat, addChatAgain, repaint, watching, choices: choicesSig, chat: () => chatStage() };
 
 // Every step can be reached at any time once a chat is there (Results too: it shows the progress, the results, or a note that there are none yet). Only the Upload step needs nothing.
@@ -112,7 +113,7 @@ function cameBack() {
 // updated and nothing moves. Returns true when the main part was drawn.
 function repaint() {
   if (watching()) { render(); chatStage(); return true; }
-  if (['home', 'escalation', 'empathy', 'conflict', 'predictions', 'safety', 'patterns', 'pattern'].includes(S.step)) { render(); chatStage(); return true; }          // Home shows the analysis of this visit: it draws it when it arrives
+  if (['home', 'sources', 'escalation', 'empathy', 'conflict', 'predictions', 'safety', 'patterns', 'pattern'].includes(S.step)) { render(); chatStage(); return true; }          // Home shows the analysis of this visit: it draws it when it arrives
   renderStepper(); renderSetup(); paintAreas(); paintHeader(); paintTabs(ctx); noteHeld(); chatStage();
   return false;
 }
@@ -194,6 +195,7 @@ function viewFor(id) {
   if (id === 'conflict') return viewConflict(ctx);
   if (id === 'predictions') return viewPredictions(ctx);
   if (id === 'safety') return viewSafety(ctx);
+  if (id === 'sources') return viewSources(ctx);
   if (id === 'patterns') return viewPatterns(ctx);
   if (id === 'pattern') return viewPattern(ctx);
   if (!S.upload && ['review'].includes(id)) return needsChat(id);
@@ -456,7 +458,7 @@ async function boot() {
   const want = location.hash.slice(1);
   const q = new URLSearchParams(location.search).get('home'), landing = want === 'home' || (!want && q !== '0' && (!MOCK || q === '1'));          // the front page is Home; the fake backend of the page checks starts on Upload unless it is asked for Home (?home=1)
   S.lost = left || (ORDER.includes(want) && want !== 'upload' && !S.upload);        // a reload keeps neither the chat nor the results: the Upload step says so once
-  if (['workplace', 'escalation', 'empathy', 'conflict', 'predictions', 'safety', 'patterns', 'pattern'].includes(want)) { go(want, { push: false, focus: false }); return; }
+  if (['workplace', 'sources', 'escalation', 'empathy', 'conflict', 'predictions', 'safety', 'patterns', 'pattern'].includes(want)) { go(want, { push: false, focus: false }); return; }
   if (landing) { history.replaceState(null, '', '#home'); go('home', { push: false, focus: false }); return; }
   go(ORDER.includes(want) || SECTIONS.includes(want) ? want : 'upload', { push: false, focus: false });          // go() shows the Upload step for a step that cannot be shown yet, and takes the address out of the bar. No focus on the title at the start (the first Tab reaches "Skip to content")
 }

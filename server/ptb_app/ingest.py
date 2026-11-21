@@ -81,7 +81,7 @@ def _save() -> None:
     p = _path(); p.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     tmp = p.with_suffix(".tmp")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w", encoding="utf-8") as f: json.dump({"sources": list(_sources.values())}, f)
+    with os.fdopen(fd, "w", encoding="utf-8") as f: json.dump({"sources": [s for s in _sources.values() if not s.get("ephemeral")]}, f)          # (a source that reads a public chat by itself is not kept: a restart ends its reader)
     os.replace(tmp, p)
 
 
@@ -136,6 +136,33 @@ def snapshot(source_id: str, channel: Optional[str] = None) -> list[dict]:
         if w is None: return []
         w.prune(time.time())
         return [dict(m) for m in sorted(w.msgs, key=lambda m: m["t"]) if channel is None or m["channel"] == channel]
+
+
+REVOKE_HOOKS: list = []          # called with the id of a source that is revoked (the Twitch reader stops itself)
+
+
+def make_ephemeral(label: str, kind: str, *, max_messages: int = DEFAULT_WINDOW, max_hours: int = DEFAULT_HOURS) -> str:
+    """A live source that Felixa Hermit fills by itself (a reader of a public chat), so it has no key and is never written to disk."""
+    with _lock:
+        _load()
+        if len(_sources) >= MAX_SOURCES: raise ValueError("too_many")
+        sid = "src_" + secrets.token_hex(6)
+        _sources[sid] = {"id": sid, "label": label, "key_sha256": _hash(secrets.token_urlsafe(32)), "max_messages": max_messages, "max_hours": max_hours,
+                         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "k": kind, "ephemeral": True}
+        return sid
+
+
+def add_live(source_id: str, who: str, text: str, t: float, channel: str) -> bool:
+    """One message from a reader that is part of this program. `who` is already anonymous (a keyed hash). False when it is not kept (full, too old, empty)."""
+    text = "".join(ch for ch in text if ch >= " " and ch != "\x7f").strip()[:TEXT_MAX]
+    if not text: return False
+    with _lock:
+        s = _sources.get(source_id)
+        if s is None: return False
+        w = _windows.get(source_id)
+        if w is None: w = _windows[source_id] = Window(s["max_messages"], s["max_hours"])
+        now = time.time(); w.fast(0, now)                                       # (only trims the one-minute list; a busy chat is not refused)
+        return w.add(who, text, t, channel, None, now)
 
 
 def exists(source_id: str) -> bool:
@@ -251,6 +278,9 @@ def revoke_source(sid: str):
         _load()
         if sid in _uploads: _uploads.pop(sid); return {"ok": True}
         if sid not in _sources: return err(404, "not_found", "There is no such source.")
+        for h in REVOKE_HOOKS:
+            try: h(sid)
+            except Exception: pass
         _sources.pop(sid); _windows.pop(sid, None); _save()
         return {"ok": True}
 

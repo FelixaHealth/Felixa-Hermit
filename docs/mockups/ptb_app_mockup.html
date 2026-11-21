@@ -42,7 +42,7 @@ button{font:inherit;color:inherit}
 .nv{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:var(--r);border:0;background:transparent;text-align:left;width:100%;cursor:pointer;font-size:13px}
 .nv:hover{background:var(--s1)}
 .nv.on{background:var(--ink);color:var(--card);font-weight:500}
-.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--ink3)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--ink3)}.dot.mflash{background:#2E9E5B;animation:sopulse 1.1s infinite}@media(prefers-reduced-motion:reduce){.dot.mflash{animation:none}}
 .d-ws{background:var(--ws-r)}.d-age{background:var(--age-r)}.d-fr{background:var(--fr-r)}.d-ru{background:var(--ru-r)}.d-lv{background:var(--lv-r)}.d-rv{background:var(--rv-r)}
 .d-s0{background:var(--st0)}.d-s1{background:var(--st1)}.d-s2{background:var(--st2)}.d-s3{background:var(--st3)}.d-s4{background:var(--st4)}.d-hr{background:#000}
 .foot{margin-top:auto;font-size:11px;color:var(--ink2);border-top:1px solid var(--line);padding:8px 8px 0}
@@ -1411,6 +1411,8 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 #flow .so-steps li i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--card);font-style:normal;font-size:12px;display:grid;place-items:center;font-weight:600}
 #source .so-drop{border:1.5px dashed var(--line2);border-radius:14px;padding:26px 16px;text-align:center;background:var(--s1);transition:.15s;cursor:pointer}
 #source .so-drop:hover{background:#f1efe8}
+#source .so-two,#flow .so-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#source .so-pane,#flow .so-pane{min-width:0}#source .so-pt,#flow .so-pt{font-size:13px;font-weight:600;margin:0 0 4px}#source .so-pane .so-act,#flow .so-pane .so-act{margin-top:6px}@media(max-width:700px){#source .so-two,#flow .so-two{grid-template-columns:1fr}}
+#source .so-seg,#flow .so-seg{display:inline-flex;gap:2px;background:var(--s1);border-radius:10px;padding:3px;margin:0 0 8px}#source .so-seg button,#flow .so-seg button{border:0;background:transparent;border-radius:8px;padding:4px 14px;font:inherit;font-size:13px;font-weight:550;color:var(--ink2);cursor:pointer}#source .so-seg button.on,#flow .so-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}#source .so-ta,#flow .so-ta{display:block;width:100%;box-sizing:border-box;border:1.5px dashed var(--line2);border-radius:14px;background:var(--s1);padding:10px 12px;font:inherit;font-size:14px;color:var(--ink);resize:vertical}#source .so-inl{margin-top:14px}#source .so-inl:empty,#flow .so-inl:empty{display:none}#flow .so-inl{margin:4px 0 10px}#flow .so-drop{border:1.5px dashed var(--line2);border-radius:14px;padding:22px 16px;text-align:center;background:var(--s1);cursor:pointer}#flow .so-drop b{display:block;font-size:15px}#flow .so-drop span{font-size:12px;color:var(--ink2)}#flow .fl-opt.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 #source .so-drop b{display:block;font-size:15px}
 #source .so-drop span{font-size:12px;color:var(--ink2)}
 #source .so-in{width:100%;border:1px solid var(--line2);border-radius:12px;padding:12px 14px;font:inherit;background:var(--card)}
@@ -1527,6 +1529,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 #source .so-rt{flex:1;min-width:0}#source .so-rt b{display:block;font-size:14px;line-height:1.3}
 #source .so-rt span{display:block;font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #source .so-sec .so-empty{padding:4px 2px;font-size:13px;color:var(--ink2)}
+#source .so-sec{margin-top:14px}#source .so-sec h2{font-size:15px;margin:0 0 6px}#source .so-r{gap:10px;padding:5px 12px}#source .so-r .so-ic{width:24px;height:24px;border-radius:7px}#source .so-r .so-ic svg{width:14px;height:14px}#source .so-rt{display:flex;align-items:baseline;gap:10px;min-width:0}#source .so-rt b{display:inline;flex:none;font-size:14px}#source .so-rt span{display:block;flex:1;min-width:0;font-size:12px}#source .so-r .so-st{padding:1px 9px;font-size:11px}
 @media(max-width:700px){#source .so-stats{gap:8px}#source .so-stat{padding:10px 12px}#source .so-stat b{font-size:20px}#source .so-tab{padding:8px 11px}#source .so-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#source *{transition:none!important;animation:none!important}}
 
@@ -1568,9 +1571,11 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 #resbox .ov-leg{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:6px 12px;background:var(--surface,#fff)}
 #resbox .ov-leg summary{cursor:pointer;font-size:13px;font-weight:600;padding:2px 0}
 #resbox .ov-leg[open] summary{margin-bottom:6px}
-.rdqs{margin:0 0 6px 8px}.rdq{border-left:3px solid #B9720F;background:var(--s1);border-radius:6px;padding:4px 8px;margin:4px 0;font-size:12px}.rdq.hr{border-left-color:#1f1e1d;border-left-width:4px}.rdqt{margin-top:2px;font-size:13px;word-break:break-word}.rdq .btn{padding:1px 8px;font-size:12px;margin-left:4px}
+.rdmi{border:0;background:none;width:18px;height:18px;padding:0;cursor:pointer;display:grid;place-items:center;border-radius:50%}.rdmi:hover{background:rgba(0,0,0,.08)}.rdmi.sug{box-shadow:0 0 0 2px var(--ink)}.rdmi.rdun{width:auto;height:auto;border-radius:6px;padding:0 6px;font-size:11px;color:var(--ink2);text-decoration:underline}
+#rdlow:not(.rdfs){height:258px;overflow:hidden}#rdlow:not(.rdfs) .rdp{height:82px;overflow:hidden}#rdlow:not(.rdfs) .rdph{height:24px;margin:0!important}#rdlow:not(.rdfs) .rdqs{height:54px;margin:0 0 0 8px;overflow-y:auto}#rdlow:not(.rdfs) .rdp>.hm-sub{margin:4px 0 0 8px!important}#rdlow:not(.rdfs){overflow:visible}#rdlow.rdfs #rdtabs{position:static!important}#rdppl{font-size:12px;scrollbar-gutter:stable}#rdppl .rdq{font-size:11px;padding:3px 8px;margin:3px 0}#rdppl .rdqt{font-size:11.5px}#rdppl .rdq .btn{font-size:11px}
+.rdqs{margin:0 0 6px 8px}.rdq{border-left:3px solid #B9720F;background:var(--s1);border-radius:6px;padding:4px 8px;margin:4px 0;font-size:12px;display:flex;align-items:center;gap:8px;min-width:0}.rdq>*{flex:none}.rdq .rdqt{flex:1 1 auto;min-width:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rdph>span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(min-width:700px){.rdph>span:first-child{flex:0 0 22em}}.rdq.hr{border-left-color:#1f1e1d;border-left-width:4px}.rdqt{margin-top:2px;font-size:13px;word-break:break-word}.rdq .btn{padding:1px 8px;font-size:12px;margin-left:4px}
 .rdlv{display:flex;gap:8px;align-items:flex-start;border-left:3px solid #D49A33;background:var(--s1);border-radius:6px;padding:6px 8px;margin:4px 0;font-size:13px}.rdlv.red{border-left-color:#E24B4A}.rdlv.done{opacity:.7}.rdla{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;align-items:center}.rdla .btn{padding:1px 9px;font-size:12px}
-#rdlow.rdfs{position:fixed;z-index:60;inset:5vh 5vw;background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;box-shadow:0 0 0 100vmax rgba(0,0,0,.5)}#rdlow.rdfs #rdppl,#rdlow.rdfs #rdmod,#rdlow.rdfs #rdpat{flex:1;height:auto!important;min-height:0;font-size:14px}#rdlow.rdfs .rdqt{font-size:15px}
+#rdlow.rdfs{position:fixed;z-index:60;inset:5vh 5vw;background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;box-shadow:0 0 0 100vmax rgba(0,0,0,.5)}#rdlow.rdfs #rdppl{overflow-y:auto!important}#rdlow.rdfs #rdppl,#rdlow.rdfs #rdmod{flex:1;height:auto!important;min-height:0;font-size:14px}#rdlow.rdfs .rdqt{font-size:15px}
 #resbox .pr-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#resbox .pr-card{padding:8px 10px;gap:1px}#resbox .pr-top{flex-wrap:wrap;gap:4px;font-size:.8125rem}#resbox .pr-tone{font-size:.6875rem;padding:0 7px}#resbox .pr-pc{font-size:1.4rem;line-height:1.05}#resbox .pr-rng{font-size:.6875rem}#resbox .pr-txt{font-size:.75rem;margin:3px 0 0;line-height:1.3}#resbox .pr-test{font-size:.6875rem;padding-top:3px}#resbox .pr-svg{margin-top:0}#resbox .pr-scrub{gap:8px;margin-bottom:6px}@media(max-width:900px){#resbox .pr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .grprow{display:flex;align-items:center;justify-content:space-between;padding-right:4px}
@@ -1580,6 +1585,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 #flow .fl-act{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap}
 #flow .fl-back{border:0;background:transparent;color:var(--ink2);cursor:pointer;font-size:14px;padding:10px 6px}
 #flow .wz-go[disabled]{opacity:.4;cursor:not-allowed}
+#flow .so-tabs{display:flex;gap:4px;background:var(--s1);border-radius:14px;padding:4px;margin:0 0 6px}#flow .so-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border:0;background:transparent;border-radius:10px;padding:9px 10px;cursor:pointer;font:inherit;font-weight:550;color:var(--ink2)}#flow .so-tab.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}#flow .so-tab svg{width:16px;height:16px}#flow .so-hint{font-size:13px;color:var(--ink2);margin:6px 2px 10px}#flow .so-tag{font-size:11px;border-radius:999px;padding:1px 8px;margin-left:auto;white-space:nowrap;background:var(--s1);color:var(--ink2)}#flow .so-tag.ok{background:var(--good-b);color:var(--good)}#flow .so-tag.key{background:var(--warn-b);color:var(--warn)}
 #flow .fl-opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 8px;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;font:inherit;color:inherit;transition:.15s}
 #flow .fl-opt:hover:not([disabled]){border-color:var(--ink)}
 #flow .fl-opt[aria-checked=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
@@ -1606,8 +1612,16 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 #flow .fl-prog .ok{width:20px;color:var(--good);font-weight:700}
 #so-back{margin-left:auto}
 @media(max-width:700px){#flow .fl-card{padding:16px 14px}#flow .wz-t{font-size:22px}#flow .fl-prog .nm{width:96px}#flow .wz-go{width:100%}}
-#rdmod,#rdpat,#rdppl{height:430px!important}.mq-top{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}.mq-top .chip{font-size:12px}.mq-grid{display:grid;grid-template-columns:minmax(150px,.85fr) minmax(220px,1.5fr);gap:8px;align-items:start}.mq-list{display:flex;flex-direction:column;gap:4px;max-height:300px;overflow-y:auto}.mq-row{display:flex;gap:6px;align-items:flex-start;text-align:left;width:100%;font:inherit;font-size:13px;color:inherit;border:1px solid var(--line2);border-left:3px solid #D49A33;background:var(--card);border-radius:8px;padding:6px 8px;cursor:pointer}.mq-row.red{border-left-color:#E24B4A}.mq-row.sel{outline:2px solid #1f1e1d;background:var(--s1)}.mq-snip{display:block;font-size:12px;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.mq-d{border:1px solid var(--line2);border-radius:10px;padding:8px 10px;background:var(--card)}.mq-dh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.mq-ctx{display:flex;flex-direction:column;gap:3px}.mq-m{font-size:13px;padding:3px 6px;border-radius:6px;word-break:break-word}.mq-m.hit{background:var(--s1);border-left:3px solid #1f1e1d}.mq-t{font-size:11px;opacity:.7;font-variant-numeric:tabular-nums}.mq-prev{margin-top:8px;border:1px dashed var(--line2);border-radius:8px;padding:6px 8px;font-size:13px}.mq-toast{display:flex;gap:8px;align-items:center;margin:0 0 6px;padding:5px 8px;border-radius:8px;background:#1f1e1d;color:#fff;font-size:13px}.mq-toast .btn{padding:1px 8px;font-size:12px}#rdmod kbd{font:11px var(--font-mono,monospace);border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-left:3px;opacity:.75}@media (max-width:640px){.mq-grid{grid-template-columns:1fr}.mq-list{max-height:200px}#rdmod,#rdpat,#rdppl{height:430px!important}}
+#rdmod,#rdppl{height:430px!important}#rdlow:not(.rdfs){height:auto!important}#rdpat{height:300px}.mq-top{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}.mq-top .chip{font-size:12px}.mq-grid{display:grid;grid-template-columns:minmax(150px,.85fr) minmax(220px,1.5fr);gap:8px;align-items:start}.mq-list{display:flex;flex-direction:column;gap:4px;max-height:300px;overflow-y:auto}.mq-row{display:flex;gap:6px;align-items:flex-start;text-align:left;width:100%;font:inherit;font-size:13px;color:inherit;border:1px solid var(--line2);border-left:3px solid #D49A33;background:var(--card);border-radius:8px;padding:6px 8px;cursor:pointer}.mq-row.red{border-left-color:#E24B4A}.mq-row.sel{outline:2px solid #1f1e1d;background:var(--s1)}.mq-snip{display:block;font-size:12px;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.mq-d{border:1px solid var(--line2);border-radius:10px;padding:8px 10px;background:var(--card)}.mq-dh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.mq-ctx{display:flex;flex-direction:column;gap:3px}.mq-m{font-size:13px;padding:3px 6px;border-radius:6px;word-break:break-word}.mq-m.hit{background:var(--s1);border-left:3px solid #1f1e1d}.mq-t{font-size:11px;opacity:.7;font-variant-numeric:tabular-nums}.mq-prev{margin-top:8px;border:1px dashed var(--line2);border-radius:8px;padding:6px 8px;font-size:13px}.mq-toast{display:flex;gap:8px;align-items:center;margin:0 0 6px;padding:5px 8px;border-radius:8px;background:#1f1e1d;color:#fff;font-size:13px}.mq-toast .btn{padding:1px 8px;font-size:12px}#rdmod kbd{font:11px var(--font-mono,monospace);border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-left:3px;opacity:.75}@media (max-width:640px){.mq-grid{grid-template-columns:1fr}.mq-list{max-height:200px}#rdmod,#rdppl{height:430px!important}#rdlow:not(.rdfs){height:auto!important}#rdpat{height:300px}}
 .pcrow{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin-bottom:5px;cursor:pointer;font:inherit;color:inherit}.pcrow:hover{border-color:var(--line2)}.pctile{flex:none;width:58px;height:44px;border-radius:6px;text-align:center;box-sizing:border-box;padding-top:4px}.pctile b{display:block;font-size:15px;letter-spacing:1px}.pctile i{display:block;font-size:8px;font-style:normal;opacity:.75}
+#flow .wz-dots{margin:0 0 8px}#flow .wz-t{font-size:22px;margin:2px 0 8px}#flow .fl-card{padding:14px 18px;max-width:680px}
+#flow .fl-opt{padding:6px 10px;margin:0 0 4px;gap:10px;font-size:14px;border-radius:12px}#flow .fl-opt .so-ic{width:30px;height:30px;border-radius:9px}#flow .fl-opt .so-ic svg{width:16px;height:16px}#flow .fl-opt .t span{font-size:12px}
+#flow .fl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 6px}#flow .fl-grid .fl-opt{margin:0;min-width:0}#flow .fl-grid .fl-opt .t{min-width:0}#flow .fl-grid .fl-opt .t b,#flow .fl-grid .fl-opt .t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#flow .so-tabs{padding:3px;margin:0 0 6px}#flow .so-tab{padding:6px 8px;font-size:14px}#flow .fl-k{margin:8px 0 4px}#flow .so-inl{margin:4px 0}#flow .so-drop{padding:12px 14px}
+#flow .fl-act{margin-top:10px}#flow .wz-go{font-size:14px;padding:8px 20px;border-radius:10px}
+#flow .so-btn{padding:6px 16px;font-size:14px}#flow .so-act{margin-top:6px}#flow .wz-go{padding:8px 20px}
+@media(max-width:700px){#flow .fl-grid{grid-template-columns:1fr}#flow .fl-card{padding:12px}#flow .wz-go{width:auto}}
+
 </style>
 </head>
 <body>
@@ -1629,6 +1643,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
   </div>
   <div class="grp grprow"><span>Analysis</span><button class="nv nvplus" data-s="flow" data-title="New analysis" type="button" aria-label="New analysis" title="New analysis">+</button></div>
   <button class="nv" data-s="radar"><i class="dot d-s1"></i>Radar</button>
+  <button class="nv" data-s="moderation"><i class="dot mflash" title="A chat is active"></i>Moderation</button>
   <button class="nv nvfold" id="pt-fold" type="button" aria-expanded="false" aria-controls="pt-items"><i class="dot d-s1"></i>Pre-toxic Patterns (FEM)<span class="chev" aria-hidden="true">&#9656;</span></button>
   <div id="pt-items" class="nvsub hide">
     <button class="nv" data-s="fem"><i class="dot d-s2"></i>Stage chart</button>
@@ -1649,7 +1664,6 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
     <button class="nv" data-s="demtrac"><i class="dot d-s0"></i>Traction</button>
   </div>
   <button class="nv" data-s="insights"><i class="dot d-s1"></i>Insights</button>
-  <div class="foot">Mockup. Colours follow the onboarding design. Illustrative data, not real results.</div>
 </aside>
 <main>
 <div id="mbar"><button type="button" id="menubtn" aria-controls="sbar">Menu</button><b id="mtitle">Radar</b></div>
@@ -1740,7 +1754,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 <!-- SOURCE -->
 <section id="source" class="hide">
   <div class="top"><h1>Source</h1><button class="so-i so-i-lg" id="so-info" aria-label="About Source" title="About Source">i</button><button class="so-btn pri hide" id="so-back" type="button">Back to the analysis</button></div>
-  <div class="so-home"><div class="so-tabs" id="so-tabs" role="tablist"></div><div class="so-hint" id="so-hint"></div><div class="so-opts" id="so-opts"></div></div>
+  <div class="so-home"><div class="so-tabs" id="so-tabs" role="tablist"></div><div class="so-hint" id="so-hint"></div><div class="so-opts" id="so-opts"></div><div class="so-inl" id="so-inl"></div></div>
   <div id="so-lists"></div>
   <div class="so-ov hide" id="so-ov"><div class="so-md" role="dialog" aria-modal="true" aria-labelledby="so-mt"><div class="so-mh"><h2 id="so-mt"></h2><button class="so-x" id="so-x" aria-label="Close">&times;</button></div><div id="so-mb"></div></div></div>
 </section>
@@ -1776,7 +1790,7 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
   <div class="top" style="margin-bottom:10px"><h1>Results</h1><div class="vsw" id="vsw-res" role="group" aria-label="View"><button type="button" data-v="radar" class="">Radar</button><button type="button" data-v="results" class="on">Results overview</button></div></div>
   <div id="resbox">
     <div class="res-head"><p class="res-eyebrow">RESULTS</p><h2 class="res-title">What we noticed</h2><p class="res-lead">These messages may come before an argument. A flag is a nudge to take a look and read the messages around it. It is not proof.</p></div>
-    <div class="rtab-panels"><div id="pn-overview"><div id="ov-top" style="display:flex;gap:14px;align-items:center;margin-bottom:6px"><div style="flex:1;min-width:0"><div class="summary-strip"><div class="stat"><div class="k">Messages read</div><div class="v ">173</div><div class="sub">out of 180 in your time frame (180 in the file)</div></div><div class="stat"><div class="k">Need a person</div><div class="v ">7</div><div class="sub">set aside by Felixa</div></div><div class="stat"><div class="k">People</div><div class="v sm">20</div><div class="sub"><bdi>P A</bdi>, <bdi>P B</bdi>, <bdi>P C</bdi>, and 17 more</div></div><div class="stat"><div class="k">Engine</div><div class="v sm">Felixa PTB engine: qwen2.5:14b, Screening</div><div class="sub">170 messages read by the AI model</div></div><div class="stat"><div class="k">Context</div><div class="v sm">Workplace</div><div class="sub">No area picked</div></div></div></div><section id="ov-radar" style="flex:none;width:112px"><a id="ov-radar-link" href="#radar" role="link" title="Open the Radar" aria-label="Open the Radar" style="display:block;border-radius:50%;cursor:pointer"><svg id="ov-radar-svg" viewBox="0 0 700 700" width="112" height="112" aria-hidden="true"></svg></a></section></div><section class="res-block" id="ov-chart" aria-label="Escalation and toxic stages over the whole chat"><div id="ov-chart-body"></div></section>
+    <div class="rtab-panels"><div id="pn-overview"><div id="ov-top" style="display:flex;gap:14px;align-items:center;margin-bottom:6px"><div style="flex:1;min-width:0"><div class="summary-strip"><div class="stat"><div class="k">Messages read</div><div class="v ">173</div><div class="sub">out of 180 in your time frame (180 in the file)</div></div><div class="stat"><div class="k">People</div><div class="v sm">20</div><div class="sub"><bdi>P A</bdi>, <bdi>P B</bdi>, <bdi>P C</bdi>, and 17 more</div></div><div class="stat"><div class="k">Engine</div><div class="v sm">Hermit</div><div class="sub">qwen2.5:14b, Screening. 173 messages read.</div></div><div class="stat"><div class="k">Context</div><div class="v sm">Workplace</div><div class="sub">No area picked</div></div></div></div><section id="ov-radar" style="flex:none;width:112px"><a id="ov-radar-link" href="#radar" role="link" title="Open the Radar" aria-label="Open the Radar" style="display:block;border-radius:50%;cursor:pointer"><svg id="ov-radar-svg" viewBox="0 0 700 700" width="112" height="112" aria-hidden="true"></svg></a></section></div><section class="res-block" id="ov-chart" aria-label="Escalation and toxic stages over the whole chat"><div id="ov-chart-body"></div></section>
 <div><section class="res-block" aria-labelledby="h-pred"><div class="section-title"><h2 id="h-pred">Predictive analytics</h2><p>A forecast of the next 20 messages, redone after every 5 messages. Each one is a chance with a range, never a promise.</p><button class="fold-btn no-print" type="button" aria-expanded="true" aria-label="Hide Predictive analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"></path></svg></button></div><div class="pr-scrub no-print"><label for="pr-k">Forecast after message <b id="pr-n">180</b></label><input type="range" id="pr-k" min="20" max="180" step="5" value="180" aria-label="Show the forecast after this message"></div><div class="pr-grid" id="pr-grid"></div><p class="small muted pr-foot">It only knows what the chat shows, and it is read in 5-message stretches. Less likely never means safe: High Risk matches are held for a person whatever the forecast says. Treat a forecast as a prompt to read the messages.</p></section></div></div><div id="pn-flags" class="hide">
   <section class="res-block" aria-labelledby="h-dist"><div class="section-title"><h2 id="h-dist">Flags by strength</h2><p>How strong is each flag? 1 is Low and 5 is Very high.</p><button class="fold-btn no-print" type="button" aria-expanded="true" aria-label="Hide Flags by strength"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"></path></svg></button></div><div class="dist" role="list" aria-label="Flags per strength" id="fl-dist"></div></section>
   <section class="res-block" aria-labelledby="h-tl"><div class="section-title"><h2 id="h-tl">Along the chat</h2><p>Each bar is a stretch of the chat. Its colour and pattern show the strongest flag there.<span class="no-print"> Pick one to filter.</span></p><button class="fold-btn no-print" type="button" aria-expanded="true" aria-label="Hide Along the chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"></path></svg></button></div><div class="timeline"><div class="tl-bars" role="group" aria-label="Timeline of the chat. Pick a stretch to filter the flags." id="fl-tl"></div><div class="tl-axis"><span>Message 1</span><span>Message 180</span></div><div class="tl-legend" aria-hidden="true"><span class="lv-0"><i></i>No flags</span><span class="lv-1"><i></i>Low</span><span class="lv-2"><i></i>Mild</span><span class="lv-3"><i></i>Moderate</span><span class="lv-4"><i></i>High</span><span class="lv-5"><i></i>Very high</span></div><div role="status" id="fl-tl-say"></div></div></section>
@@ -1830,13 +1844,21 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
   <iframe id="bpt-frame" title="Behaviour Patterns, periodic table" style="width:100%;height:calc(100vh - 120px);min-height:260px;border:1px solid var(--line);border-radius:12px;background:#fff"></iframe>
 </section>
 
+<!-- MODERATION -->
+<section id="moderation" class="hide">
+  <div class="top"><h1>Moderation</h1><span class="badge"><i class="dot mflash" style="display:inline-block;margin-right:6px"></i>Chat active</span></div>
+  <div class="chart" style="padding:36px 12px 12px">
+    <div id="rdlow" style="margin-top:0;position:relative"><div id="rdtabs" role="group" aria-label="Lower panel" style="position:absolute;left:0;top:-26px;z-index:2;display:flex;gap:6px;right:0"><button class="chip on" type="button" data-t="mod" aria-pressed="true">Moderator <span id="rdmodn" class="pill">0</span></button><button class="chip" type="button" data-t="ppl" aria-pressed="false">People</button><button class="chip" id="rdfsb" type="button" style="margin-left:auto" aria-expanded="false">Expand</button></div><div id="rdmod" style="margin-top:6px;overflow-y:auto"></div><div id="rdppl" style="margin-top:6px;overflow-y:auto;display:none"></div></div>
+  </div>
+</section>
+
 <!-- RADAR -->
 <section id="radar" class="hide">
   <div class="top"><h1>Radar</h1><span class="badge">Level: Normal</span><span class="badge">Frame: Gaming</span><div class="vsw" role="group" aria-label="View"><button type="button" data-v="radar" class="on">Radar</button><button type="button" data-v="results" class="">Results overview</button></div></div>
   <div class="chart" style="padding:12px">
     
     <div style="display:grid;grid-template-columns:minmax(300px,1.6fr) minmax(260px,1fr);gap:16px;align-items:stretch" id="rdgrid">
-      <div style="min-width:0"><svg id="rdsvg" viewBox="-215 -30 1130 760" width="100%" role="img" aria-label="Animated radar of the behaviour of each person in the group, with marks"></svg><div id="rdlow" style="margin-top:6px"><div id="rdtabs" role="group" aria-label="Lower panel" style="margin-top:8px;display:flex;gap:6px"><button class="chip on" type="button" data-t="ppl" aria-pressed="true">People</button><button class="chip" type="button" data-t="pat" aria-pressed="false">Patterns <span id="rdpatn" class="pill">0</span></button><button class="chip" type="button" data-t="mod" aria-pressed="false">Moderator <span id="rdmodn" class="pill">0</span></button><button class="chip" id="rdfsb" type="button" style="margin-left:auto" aria-expanded="false">Expand</button></div><div id="rdmod" style="margin-top:6px;overflow-y:auto;display:none"></div><div id="rdpat" style="margin-top:6px;overflow-y:auto;display:none"></div><div id="rdppl" style="margin-top:6px;overflow-y:auto"></div></div></div>
+      <div style="min-width:0"><svg id="rdsvg" viewBox="-215 -30 1130 760" width="100%" role="img" aria-label="Animated radar of the behaviour of each person in the group, with marks"></svg><div id="rdpatw" style="margin-top:10px"><div style="display:flex;gap:8px;align-items:center"><b>Patterns</b><span id="rdpatn" class="pill">0</span></div><div id="rdpat" style="margin-top:6px;overflow-y:auto"></div></div></div>
       <div style="display:flex;flex-direction:column;min-width:0">
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><span class="layb"></span><button class="chip" id="rdplay" type="button">Pause</button><button class="chip" id="rdsnd" type="button" aria-pressed="false" title="Beep when a behavioural pattern is detected">Sound off</button><label style="font-size:13px">Speed <select id="rdspd"><option value="2.5">Slow</option><option value="5" selected>Normal</option><option value="10">Fast</option></select></label><span id="rdnow" class="hm-sub" style="display:block;flex-basis:100%;height:2.8em;overflow:hidden"></span></div>
         <input id="rdscr" type="range" min="1" max="180" step="1" value="1" style="width:100%" aria-label="Message in the chat">
@@ -1909,7 +1931,7 @@ function show(id){ const real=RES[id]?'results':id; if(id==='patterns') setTimeo
   { const mt=document.getElementById('mtitle'), on=document.querySelector('.nv.on'); if(mt&&on) mt.textContent=on.dataset.title||on.textContent.trim(); }
  { const bk=document.getElementById('so-back'); if(bk) bk.classList.toggle('hide',!(id==='source'&&window.FLOWBACK)); if(id!=='source'&&id!=='flow') window.FLOWBACK=false; }
  { const vs=document.getElementById('vsw-res'); if(vs) vs.classList.toggle('hide',id!=='results'); }
- window.scrollTo(0,0); if(id==='fem')drawFem(); if(id==='traction')drawTraction(); if(id==='tem')drawTem(); if(id==='temtrac')drawTemTrac(); if(id==='bpt'){ setTimeout(fitBpt,120); setTimeout(fitBpt,700); const f=document.getElementById('bpt-frame'); if(!f.dataset.on){ f.onload=function(){ fitBpt(); setTimeout(fitBpt,300); }; f.srcdoc=document.getElementById('bpt-src').textContent.replace('</style>','.cardp.open{display:block}@media(min-width:701px){.r{grid-template-columns:22px repeat(26,minmax(0,1fr))!important;width:100%!important}.r .t{height:46px;padding:2px}.r .t i,.r .t span{display:none}.r .t em{font-size:7.5px;right:2px;bottom:1px}.r .t u{font-size:9px;right:2px;top:0}.r .t b{font-size:12px;letter-spacing:0;margin-top:14px}.nil{height:46px}.hrg{width:calc(100% - 25px)!important;margin-left:25px;grid-template-columns:repeat(23,minmax(0,1fr))!important}.hrg .t{height:46px;padding:2px}.hrg .t i,.hrg .t span{display:none}.hrg .t em{font-size:7.5px;right:2px;bottom:1px}.hrg .t u{font-size:9px;right:2px;top:0}.hrg .t b{font-size:12px;letter-spacing:0;margin-top:14px}.hrt{margin:8px 0 4px}div[style*=overflow-x]{overflow-x:visible!important}body{margin:12px}}.gband{font:600 10px system-ui;text-align:center;padding-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:end}.gnum{display:flex;flex-direction:column;align-items:center;font-size:9px;line-height:1.1}.gnum b{font-size:11px}.gnum span{color:#888;font-size:8.5px}.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px;margin:12px 0 4px;padding:10px 12px;border:1px solid #ddd;border-radius:10px;font-size:12px;line-height:1.35;color:#333;background:#fafaf8}.legend .lt{grid-column:1/-1;font-weight:700;font-size:12px}.legend .li{display:flex;gap:8px;align-items:center}.legend .sw{min-width:36px;height:24px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;background:#f1efe8;border:1px solid #c9c6bb;box-sizing:border-box;padding:0 3px}.legend .wide{grid-column:1/-1}.legend .ch{display:inline-block;min-width:16px;text-align:center;font-weight:700;background:#eceae2;border-radius:4px;padding:0 3px;margin-right:2px}@media(max-width:700px){.legend{grid-template-columns:1fr}}</style>')+'<scr'+'ipt>('+BPT_JS.toString()+')()</scr'+'ipt>'; f.dataset.on=1; } } if(id==='hr') drawHr(); if(id==='radar')drawRadar(); else stopRadar(); if(id!=='results') stopOvRadar(); document.getElementById('ov-radar').classList.toggle('hide',id!=='results'); if(id==='dem')drawDem(); if(id==='demtrac')drawDemTrac(); if(id==='results'){ drawOvChart(); drawOvRadar(); } if(id==='reports')drawReports(); }
+ window.scrollTo(0,0); if(id==='fem')drawFem(); if(id==='traction')drawTraction(); if(id==='tem')drawTem(); if(id==='temtrac')drawTemTrac(); if(id==='bpt'){ setTimeout(fitBpt,120); setTimeout(fitBpt,700); const f=document.getElementById('bpt-frame'); if(!f.dataset.on){ f.onload=function(){ fitBpt(); setTimeout(fitBpt,300); }; f.srcdoc=document.getElementById('bpt-src').textContent.replace('</style>','.cardp.open{display:block}@media(min-width:701px){.r{grid-template-columns:22px repeat(26,minmax(0,1fr))!important;width:100%!important}.r .t{height:46px;padding:2px}.r .t i,.r .t span{display:none}.r .t em{font-size:7.5px;right:2px;bottom:1px}.r .t u{font-size:9px;right:2px;top:0}.r .t b{font-size:12px;letter-spacing:0;margin-top:14px}.nil{height:46px}.hrg{width:calc(100% - 25px)!important;margin-left:25px;grid-template-columns:repeat(23,minmax(0,1fr))!important}.hrg .t{height:46px;padding:2px}.hrg .t i,.hrg .t span{display:none}.hrg .t em{font-size:7.5px;right:2px;bottom:1px}.hrg .t u{font-size:9px;right:2px;top:0}.hrg .t b{font-size:12px;letter-spacing:0;margin-top:14px}.hrt{margin:8px 0 4px}div[style*=overflow-x]{overflow-x:visible!important}body{margin:12px}}.gband{font:600 10px system-ui;text-align:center;padding-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:end}.gnum{display:flex;flex-direction:column;align-items:center;font-size:9px;line-height:1.1}.gnum b{font-size:11px}.gnum span{color:#888;font-size:8.5px}.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px;margin:12px 0 4px;padding:10px 12px;border:1px solid #ddd;border-radius:10px;font-size:12px;line-height:1.35;color:#333;background:#fafaf8}.legend .lt{grid-column:1/-1;font-weight:700;font-size:12px}.legend .li{display:flex;gap:8px;align-items:center}.legend .sw{min-width:36px;height:24px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;background:#f1efe8;border:1px solid #c9c6bb;box-sizing:border-box;padding:0 3px}.legend .wide{grid-column:1/-1}.legend .ch{display:inline-block;min-width:16px;text-align:center;font-weight:700;background:#eceae2;border-radius:4px;padding:0 3px;margin-right:2px}@media(max-width:700px){.legend{grid-template-columns:1fr}}</style>')+'<scr'+'ipt>('+BPT_JS.toString()+')()</scr'+'ipt>'; f.dataset.on=1; } } if(id==='hr') drawHr(); if(id==='radar'||id==='moderation')drawRadar(); else stopRadar(); if(id!=='results') stopOvRadar(); document.getElementById('ov-radar').classList.toggle('hide',id!=='results'); if(id==='dem')drawDem(); if(id==='demtrac')drawDemTrac(); if(id==='results'){ drawOvChart(); drawOvRadar(); } if(id==='reports')drawReports(); }
 document.getElementById('te-fold').addEventListener('click',()=>{ const open=document.getElementById('te-fold').getAttribute('aria-expanded')!=='true'; teFold(open); });
 document.getElementById('dem-fold').addEventListener('click',()=>{ const open=document.getElementById('dem-fold').getAttribute('aria-expanded')!=='true'; demFold(open); });
 document.getElementById('pt-fold').addEventListener('click',()=>{ const open=document.getElementById('pt-fold').getAttribute('aria-expanded')!=='true'; ptFold(open); });
@@ -2936,7 +2958,7 @@ function drawDemTrac(){
 window.drawDemTrac=drawDemTrac;
 
 /* Group radar: 12 behaviour spokes, people icons, marks, replies, and a beep when a pattern is detected */
-var RD={pOpen:{},n:1,t:0,play:true,raf:0,last:0,rad:{},ang:{},hist:null,lastInt:-1,sound:false,ctx:null,flash:null};
+var RD={tab:'mod',pOpen:{},n:1,t:0,play:true,raf:0,last:0,rad:{},ang:{},hist:null,lastInt:-1,sound:false,ctx:null,flash:null};
 const RDP=['A','B','C'], RDCOL={A:'#5ce1ff',B:'#ff9ccf',C:'#ffd166'}, RDOFF={A:-10,B:10,C:0};
 const RDBEH=[['Trust Erosion','Trust Erosion'],['Covert Manipulation','Covert Manipulation'],['Social Influence and Persuasion','Social Influence'],['Division and Polarization','Division'],['Exclusion and Isolation','Exclusion, Isolation'],['Reputation and Credibility','Reputation'],['Boundaries and Autonomy','Boundaries, Autonomy'],['Dependency and Attachment','Dependency'],['Authority and Power','Authority, Power'],['Emotional Provocation','Emotional Provocation'],['Conflict Seeding','Conflict Seeding'],['Concealment and Accountability Avoidance','Concealment']];
 const RDPB=[11,1,7,6,0,9,2];   /* the behaviour spoke of each demo exchange's pattern (a demo choice, one each) */
@@ -3035,14 +3057,14 @@ function rdFrame(jump){
   rdPatRender(ni);
   const mini=(fill,ring)=>`<svg width="26" height="26" viewBox="-21 -21 42 42" aria-hidden="true" style="flex:none"><circle r="19" fill="#06222b" stroke="${ring}" stroke-width="3"/><circle cx="0" cy="-5" r="6.4" fill="${fill}"/><path d="M-11.5,13a11.5,9.5 0 0 1 23,0z" fill="${fill}"/></svg>`;
   rdSetPpl(RDP.map(p=>{ const evs=RDEV.filter(e=>layOK(e)&&e.who===p&&e.n<=ni), cnt={}; evs.forEach(e=>{ const key=e.kind==='mk'?e.k:e.kind==='tox'?'tox':e.kind==='emp'?'E*':'dis'; cnt[key]=(cnt[key]||0)+1; }); const st=Math.round(RD.rad[p]||0), tw=trend(p);
-   const txt=Object.entries(cnt).map(([k,v])=>`${{tox:'Toxic','E*':'Empathy',dis:'Disagreement'}[k]||k} ${v}`).join(' · ')||'no marks yet'; const open=RD.pOpen[p]!==false; return `<div class="rdp" data-p="${p}"><div class="rdph" role="button" tabindex="0" aria-expanded="${open}" title="Show or hide the quotes" style="display:flex;gap:8px;align-items:center;margin:4px 0;cursor:pointer">${mini(stCol[st],RDCOL[p])}<span><b>P ${p}</b> &middot; S${st} <span title="Compared with 6 messages ago">${tw[0]} ${tw[1]}</span> &middot; <span class="hm-sub">${txt}</span></span><span class="sp" style="margin-left:auto">${open?'▾':'▸'}</span></div>${open?rdQuotes(p,ni):''}</div>`; }).join('')); }
+   const txt=Object.entries(cnt).map(([k,v])=>`${{tox:'Toxic','E*':'Empathy',dis:'Disagreement'}[k]||k} ${v}`).join(' · ')||'no marks yet'; const open=RD.pOpen[p]!==false; return `<div class="rdp" data-p="${p}"><div class="rdph" role="button" tabindex="0" aria-expanded="${open}" title="Show or hide the quotes" style="display:flex;gap:8px;align-items:center;margin:4px 0;cursor:pointer"><span><b>P ${p}</b> &middot; S${st} <span title="Compared with 6 messages ago">${tw[0]} ${tw[1]}</span> &middot; <span class="hm-sub">${txt}</span></span>${rdMod(p,ni)}<span class="sp" style="margin-left:auto">${open?'▾':'▸'}</span></div>${open?rdQuotes(p,ni):''}</div>`; }).join('')); }
 }
 /* Radar: each P section lists the toxic and High Risk messages that person wrote, with the exact words. A High Risk message asks for a review. */
 function rdQuotes(p,ni){ const evs=RDEV.filter(e=>e.who===p&&e.n<=ni&&layOK(e)&&(e.kind==='tox'||(e.kind==='mk'&&e.k==='HR'))); if(!evs.length) return '<div class="hm-sub" style="margin:0 0 6px 34px">No toxic or High Risk messages yet.</div>';
  return '<div class="rdqs">'+evs.map(e=>{ const hr=e.k==='HR', x=HRS[e.n], n=e.n-SPEC[e.ex].start+1;
   const tag=hr?`<span class="pill p-hr">HR</span>`:`<span class="pill p-warn">Toxic</span>`;
-  const rev=hr?(x&&x.a!=='skip'?`<span class="pill ${x.a==='confirm'?'p-hr':''}">${HR_ACT[x.a]}</span>`:`<span class="pill p-warn">Review needed</span> <button class="btn pri rdrev" type="button" data-ex="${e.ex}" data-n="${n}" data-tem="0">Review</button>`):`<button class="btn rdrev" type="button" data-ex="${e.ex}" data-n="${n}" data-tem="1">Open</button>`;
-  return `<div class="rdq${hr?' hr':''}">${tag} <span class="hm-sub">${rdFmt(RDT[e.n],true)} &middot; message ${e.n}</span> ${rev}<div class="rdqt">&ldquo;${escH(msgText(e.ex,e.n))}&rdquo;</div></div>`; }).join('')+'</div>'; }
+  const rev=hr?(x&&x.a!=='skip'?`<span class="pill ${x.a==='confirm'?'p-hr':''}">${HR_ACT[x.a]}</span>`:`<span class="pill p-warn">Review needed</span> <button class="btn pri rdrev" type="button" data-ex="${e.ex}" data-n="${n}" data-tem="0">Review</button>`):'';
+  return `<div class="rdq${hr?' hr':''}">${tag} <span class="hm-sub">${rdFmt(RDT[e.n],true)} &middot; message ${e.n}</span><div class="rdqt">&ldquo;${escH(msgText(e.ex,e.n))}&rdquo;</div><span style="white-space:nowrap">${rev}</span></div>`; }).join('')+'</div>'; }
 /* Live moderator: when a P reaches a point, the moderator can send a light. T and I give a light in the colour of that mark; S2, S3, S4 and High Risk give a red light with a decision. */
 const LIVE_DEC={};
 const RDLIVE=(()=>{ const o=[]; RDP.forEach(p=>{ const ev=RDEV.filter(e=>e.who===p&&e.kind==='mk');
@@ -3100,7 +3122,7 @@ function rdPatRender(ni){ const dets=RDDET.filter(d=>d.n<=ni).reverse(), el=docu
  const h=dets.length?dets.map(d=>`<button type="button" class="pcrow" data-ex="${d.ex}" data-n="${d.n-SPEC[d.ex].start+1}">${pcTile(d.ex)}<span class="pctx"><b>${patName(d.ex)}</b><span class="hm-sub" style="display:block">${rdFmt(RDT[d.n],true)} &middot; message ${d.n} &middot; ${RDBEH[d.beh][0]}</span></span></button>`).join(''):'<p class="muted" style="margin:8px">No patterns detected yet.</p>';
  if(el.dataset.h===h) return; const sc=el.scrollTop; el.dataset.h=h; el.innerHTML=h; el.scrollTop=sc; }
 document.addEventListener('click',e=>{ const r=e.target.closest&&e.target.closest('#rdpat .pcrow'); if(r){ RD.play=false; document.getElementById('rdplay').textContent='Play'; whOpen(+r.dataset.ex,+r.dataset.n,false,'overview'); } });
-function rdTab(t){ RD.tab=t; document.getElementById('rdppl').style.display=t==='ppl'?'':'none'; document.getElementById('rdmod').style.display=t==='mod'?'':'none'; document.getElementById('rdpat').style.display=t==='pat'?'':'none'; document.querySelectorAll('#rdtabs .chip[data-t]').forEach(b=>{ const on=b.dataset.t===t; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); rdLiveRender(RD.lastInt); }
+function rdTab(t){ RD.tab=t; document.getElementById('rdppl').style.display=t==='ppl'?'':'none'; document.getElementById('rdmod').style.display=t==='mod'?'':'none'; document.querySelectorAll('#rdtabs .chip[data-t]').forEach(b=>{ const on=b.dataset.t===t; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); rdLiveRender(RD.lastInt); }
 document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('#rdtabs .chip[data-t]'); if(t){ rdTab(t.dataset.t); return; }
  const q=k=>e.target.closest&&e.target.closest('#rdmod '+k);
  let x; if(x=q('.mqf')){ RD.filt=x.dataset.f; RD.sel=null; rdLiveRender(RD.lastInt); return; }
@@ -3120,10 +3142,17 @@ document.addEventListener('keydown',e=>{ if(RD.tab!=='mod'||e.ctrlKey||e.metaKey
 function rdFs(on){ const w=document.getElementById('rdlow'); w.classList.toggle('rdfs',on); const b=document.getElementById('rdfsb'); b.textContent=on?'Close':'Expand'; b.setAttribute('aria-expanded',on); document.body.classList.toggle('rdfso',on); }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#rdfsb'); if(b) rdFs(!document.getElementById('rdlow').classList.contains('rdfs')); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElementById('rdlow')&&document.getElementById('rdlow').classList.contains('rdfs')) rdFs(false); });
-function rdSetPpl(h){ rdLiveRender(RD.lastInt); const el=document.getElementById('rdppl'); if(el.dataset.h===h) return; const sc=el.scrollTop; el.dataset.h=h; el.innerHTML=h; el.scrollTop=sc; }
+function rdSetPpl(h){ rdLiveRender(RD.lastInt); const el=document.getElementById('rdppl'); if(el.dataset.h===h) return; const sc=el.scrollTop, qs={}; el.querySelectorAll('.rdp').forEach(p=>{ const q=p.querySelector('.rdqs'); if(q) qs[p.dataset.p]=q.scrollTop; }); el.dataset.h=h; el.innerHTML=h; el.scrollTop=sc; el.querySelectorAll('.rdp').forEach(p=>{ const q=p.querySelector('.rdqs'); if(q&&qs[p.dataset.p]) q.scrollTop=qs[p.dataset.p]; }); }
+const MODI=[['yellow','Send yellow light','#F4D03F'],['amber','Send amber light','#E8962E'],['red','Send red light','#E24B4A'],['esc','Escalate to admin',null]];
+function rdMod(p,ni){ const pend=rdLivePending(ni).filter(e=>e.p===p), sug=a=>pend.some(e=>a==='yellow'?e.kind==='T':a==='amber'?e.kind==='I':livRed(e)&&(a==='red'||a==='esc')), m=(RD.mod||{})[p]||{};
+ if(m.last) return `<span style="margin-left:2px;display:flex;gap:4px;align-items:center;flex:none"><span class="hm-sub" style="white-space:nowrap">${LIVE_ACT[m.last]}</span><button type="button" class="rdmi rdun" data-p="${p}" data-a="${m.last}">Undo</button></span>`;
+ return `<span style="margin-left:2px;display:flex;gap:4px;align-items:center;flex:none">${MODI.map(([a,t,c])=>`<button type="button" class="rdmi${sug(a)?' sug':''}" data-p="${p}" data-a="${a}" title="${t} to P ${p}" aria-label="${t} to P ${p}"><svg width="16" height="16" viewBox="-10 -10 20 20" aria-hidden="true"><circle r="9" fill="${c||'#1f1e1d'}" stroke="rgba(0,0,0,.35)" stroke-width="1"/>${c?'<circle cx="-3" cy="-3.5" r="2.4" fill="#fff" fill-opacity=".55"/>':'<path d="M0,-5.5L4.5,0H1.5V5.5H-1.5V0H-4.5Z" fill="#fff"/>'}</svg></button>`).join('')}</span>`; }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#rdppl .rdmi'); if(!b) return; e.stopImmediatePropagation(); const p=b.dataset.p, a=b.dataset.a, ni=RD.lastInt>0?RD.lastInt:Math.max(1,Math.round(RD.n)); RD.mod=RD.mod||{}; const same=RD.mod[p]&&RD.mod[p].last===a; RD.mod[p]=same?{}:{last:a};
+ RDLIVE.filter(x=>x.p===p&&x.n<=ni&&(a==='yellow'?x.kind==='T':a==='amber'?x.kind==='I':livRed(x))).forEach(x=>{ if(same){ if(LIVE_DEC[x.id]===a) delete LIVE_DEC[x.id]; } else if(!livState(x)) LIVE_DEC[x.id]=a; });
+ document.getElementById('rdppl').dataset.h=''; RD.lastInt=-1; rdFrame(); });
 document.addEventListener('click',e=>{ const r=e.target.closest&&e.target.closest('#rdppl .rdrev'); if(r){ RD.play=false; document.getElementById('rdplay').textContent='Play'; whOpen(+r.dataset.ex,+r.dataset.n,r.dataset.tem==='1','overview'); return; } const h=e.target.closest&&e.target.closest('#rdppl .rdph'); if(h){ const p=h.parentNode.dataset.p; RD.pOpen[p]=RD.pOpen[p]===false; document.getElementById('rdppl').dataset.h=''; RD.lastInt=-1; rdFrame(); } });
 document.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('rdph')){ e.preventDefault(); e.target.click(); } });
-function rdTick(ts){ if(!RD.running) return; const dt=Math.min(.1,(ts-(RD.last||ts))/1000); RD.last=ts; RD.t+=dt; if(RD.play){ const prev=RD.n; RD.n+=dt*(+document.getElementById('rdspd').value); if(RD.n>=TOTAL+1){ RD.n=1; RD.hist=null; } else RDDET.forEach(d=>{ if(prev<d.n&&d.n<=RD.n){ RD.flash={t0:RD.t,d}; rdBeep(); } }); RDTOX.forEach(e=>{ if(prev<e.n&&e.n<=RD.n){ RD.flash={t0:RD.t,tox:e}; rdBeepDeep(e.k==='HR'); } }); RDLIVE.forEach(e=>{ if(prev<e.n&&e.n<=RD.n&&!livState(e)&&RD.tab!=='mod') rdTab('mod'); }); } rdFrame(false); RD.raf=requestAnimationFrame(rdTick); }
+function rdTick(ts){ if(!RD.running) return; const dt=Math.min(.1,(ts-(RD.last||ts))/1000); RD.last=ts; RD.t+=dt; if(RD.play){ const prev=RD.n; RD.n+=dt*(+document.getElementById('rdspd').value); if(RD.n>=TOTAL+1){ RD.n=1; RD.hist=null; } else RDDET.forEach(d=>{ if(prev<d.n&&d.n<=RD.n){ RD.flash={t0:RD.t,d}; rdBeep(); } }); RDTOX.forEach(e=>{ if(prev<e.n&&e.n<=RD.n){ RD.flash={t0:RD.t,tox:e}; rdBeepDeep(e.k==='HR'); } }); } rdFrame(false); RD.raf=requestAnimationFrame(rdTick); }
 function drawRadar(){ layBar(); if(!document.getElementById('rdsvg').dataset.built){ rdBuild(); document.getElementById('rdsvg').dataset.built=1;
   document.getElementById('rdplay').onclick=()=>{ RD.play=!RD.play; document.getElementById('rdplay').textContent=RD.play?'Pause':'Play'; };
   document.getElementById('rdsnd').onclick=()=>{ RD.sound=!RD.sound; const b=document.getElementById('rdsnd'); b.textContent=RD.sound?'Sound on':'Sound off'; b.setAttribute('aria-pressed',String(RD.sound)); if(RD.sound){ try{ RD.ctx=RD.ctx||new (window.AudioContext||window.webkitAudioContext)(); RD.ctx.resume(); rdBeep(); }catch(e){} } };
@@ -3334,11 +3363,12 @@ show('radar');
     tw:ic('<path d="M4 4h16v11l-4 4h-4l-3 2v-2H4z"/><path d="M11 9v3M15 9v3"/>')};
   /* ready: ok = ready to connect, key = needs a key or token first, soon = not built yet */
   const G=[
-    ['live','Live','Messages arrive as they are written.',[['api','API','Your app sends messages','ok'],['discord','Vibecheck bot','Discord server','key']]],
+    ['live','Live','Messages arrive as they are written.',[['api','API','Your app sends messages','ok'],['discord','Vibecheck bot','Discord server','key'],['twl','Twitch live','Public channel, no key','ok']]],
     ['up','Upload','Files you already have.',[['text','Text','Any chat file','ok'],['voice','Voice','Turned into text here','ok']]],
     ['sc','Scrape','Public pages and this Mac.',[['dl','Decipher Lab','Apple Messages','ok'],['yt','YouTube','Comments','key'],['rd','Reddit','A thread','key'],['tw','Twitch','Past broadcast chat','ok']]]];
+  IC.twl=IC.tw;
   const TAG={ok:['Ready','ok'],key:['Needs key','key'],soon:['Soon','']};
-  const NAME={api:'API',discord:'Vibecheck bot',text:'Text file',voice:'Voice',dl:'Decipher Lab',yt:'YouTube',rd:'Reddit',tw:'Twitch'};
+  const NAME={api:'API',discord:'Vibecheck bot',text:'Text file',voice:'Voice',dl:'Decipher Lab',yt:'YouTube',rd:'Reddit',tw:'Twitch',twl:'Twitch live'};
   const GK=k=>G.find(g=>g[3].some(i=>i[0]===k));
   const GRP=k=>GK(k)[1];
   let S=[
@@ -3351,9 +3381,11 @@ show('radar');
   const num=v=>typeof v==='number'?v:+String(v).replace(/,/g,'')||0;
   const stCls=r=>r.st==='Live'?'live':r.st==='Ready'?'ok':r.st==='Waiting'?'':'warn';
   /* popup: a stack of views; X goes back one view, the last X closes */
+  let inlineHost=null;
   function render(){
     const v=stack[stack.length-1];
-    if(!v){ $('so-ov').classList.add('hide'); return; }
+    if(!v){ $('so-ov').classList.add('hide'); [$('so-inl'),inlineHost].forEach(e=>{ if(e) e.innerHTML=''; }); inlineHost=null; document.querySelectorAll('#so-opts .so-opt.on').forEach(x=>x.classList.remove('on')); return; }
+    if(v.inline&&(inlineHost||$('so-inl'))){ const h=inlineHost||$('so-inl'); $('so-ov').classList.add('hide'); h.innerHTML=v.html(); v.bind&&v.bind(); return; }
     $('so-ov').classList.remove('hide'); $('so-mt').innerHTML=v.title; $('so-mb').innerHTML=v.html(); v.bind&&v.bind(); $('so-x').focus();
   }
   const push=v=>{stack.push(v);render();};
@@ -3382,7 +3414,7 @@ show('radar');
       return `<div class="so-r" tabindex="0" role="button" data-id="${r.id}" aria-label="Open ${NAME[r.k]} ${r.id}"><div class="so-ic ${g[0]}">${IC[r.k]}</div><div class="so-rt"><b>${NAME[r.k]} ${r.id}</b><span>${msgs} &middot; ${r.ppl} people &middot; ${r.span}${r.note?' &middot; '+r.note:''}</span></div><span class="so-st ${stCls(r)}"><i></i>${r.st}</span></div>`; };
     const sec=(t,L,none)=>`<div class="so-sec"><h2>${t}${L.length?` <small>${L.length}</small>`:''}</h2>${L.length?`<div class="so-rows">${L.map(row).join('')}</div>`:`<div class="so-empty">${none}</div>`}</div>`;
     if(window.FLOWREFRESH) setTimeout(window.FLOWREFRESH,0);
-    $('so-lists').innerHTML=sec('Connected environments',S.filter(r=>['api','discord'].includes(r.k)),'Nothing connected yet. Open Live above.')+sec('Files',S.filter(r=>!['api','discord'].includes(r.k)),'No files yet. Open Upload or Scrape above.');
+    $('so-lists').innerHTML=sec('Connected environments',S.filter(r=>['api','discord','twl'].includes(r.k)),'Nothing connected yet. Open Live above.')+sec('Files',S.filter(r=>!['api','discord','twl'].includes(r.k)),'No files yet. Open Upload or Scrape above.');
     $('so-lists').querySelectorAll('.so-r').forEach(c=>{c.onclick=()=>detail(+c.dataset.id);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();detail(+c.dataset.id);}};});
   }
   const sel=(id,l,o)=>`<label class="k">${l}<br><select class="so-sel" id="${id}">${o.map(x=>`<option>${x}</option>`).join('')}</select></label>`;
@@ -3689,32 +3721,36 @@ show('radar');
     };
     push({title:`<span class="so-ic sc">${IC.dl}</span>Decipher Lab`,html:()=>screens['1'](),bind});
   }
-  function form(pick,rep){
+  function form(pick,rep,inl){
     if(pick==='dl') return dlWizard(rep);
     const g=GK(pick), t=G.flatMap(x=>x[3]).find(i=>i[0]===pick);
-    push({title:`<span class="so-ic ${g[0]}">${IC[pick]}</span>${rep?'Replace ':''}${t[1]}`,html:()=>{
+    push({inline:!!inl,title:`<span class="so-ic ${g[0]}">${IC[pick]}</span>${rep?'Replace ':''}${t[1]}`,html:()=>{
       let h='';
       if(pick==='api') h=`<div style="margin-bottom:10px">Your app sends each message to this address with a key.</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="so-code">https://radar.example/ingest</span><button class="so-btn sm" id="mk-key">Create key</button><span id="key" class="so-code hide">rk_live_7f3a…c91e</span></div><div class="so-hint" style="margin:6px 2px 0">The key is shown once.</div>`;
       if(pick==='discord') h=steps(['Add the Vibecheck bot to your Discord server.','Choose the channels it may read.','Messages arrive here.'])+sel('dc','Server',['My Discord server','Another server']);
-      if(pick==='text') h=REAL?fileZone('Drop a chat file here or choose it','WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip',pick,rep):drop('Drop chat files here or choose them','WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip');
+      if(pick==='text'){ h=`<div class="so-two"><div class="so-pane"><div class="so-pt">Upload</div>`+(REAL?fileZone('Drop a chat file here or choose it','WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip',pick,rep):drop('Drop chat files here or choose them','WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip')+'<div class="so-act"><button class="so-btn pri" id="nf-go" type="button">Add</button></div>')+`</div><div class="so-pane"><div class="so-pt">Paste</div><div id="tx-body"><textarea id="tx-ta" class="so-ta" rows="4" aria-label="Paste the chat here" placeholder="Paste the chat here"></textarea></div><div class="so-act"><button class="so-btn pri" id="tx-add" type="button" disabled>Add</button></div></div></div>`; }
       if(pick==='voice') h=REAL?fileZone('Drop a voice recording here or choose it','Turned into text on this computer. The sound is not saved.',pick,rep):drop('Drop a voice recording here or choose it','Turned into text on this computer. The sound is not saved.');
       if(pick==='dl') h=steps(['Open <b>Terminal</b>: press <kbd>&#8984;</kbd> <kbd>Space</kbd>, type <b>Terminal</b>, press <kbd>Return</kbd>.','Press <b>Copy</b> below. Click in Terminal, press <kbd>&#8984;</kbd> <kbd>V</kbd>, then <kbd>Return</kbd>.','Drag <b>chat.db</b> from your Desktop into the box.'])+'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0"><span class="so-code" id="dl-cmd">cp ~/Library/Messages/chat.db ~/Desktop/</span><button class="so-btn sm" id="dl-copy">Copy</button></div>'+fileZone('Drop chat.db here','Or a Decipher Lab export (JSON or CSV)',pick,rep)+'<details class="so-fix"><summary>Terminal says &ldquo;Operation not permitted&rdquo;?</summary><ol><li>Open <b>System Settings</b> &rsaquo; <b>Privacy &amp; Security</b> &rsaquo; <b>Full Disk Access</b>.</li><li>Turn on <b>Terminal</b>.</li><li>Quit Terminal (<kbd>&#8984;</kbd> <kbd>Q</kbd>) and open it again.</li><li>Paste the line again and press <kbd>Return</kbd>.</li></ol></details>'+(REAL?'':'<div class="so-hint" style="margin:8px 2px 0">No file at hand? <button class="so-btn sm" id="dl-demo" style="margin-left:6px">Use a sample export</button></div>');
+      if(pick==='twl') h=`<label class="k" for="tw-ch" style="display:block;font-size:13px;margin:0 0 4px">Channel</label><input class="so-in" id="tw-ch" placeholder="channel name" autocomplete="off" aria-label="Twitch channel">`;
       if(pick==='yt') h=link('Paste a YouTube video link','Public comments only.');
       if(pick==='rd') h=link('Paste a Reddit thread link','Public threads only.');
       if(pick==='tw') h=link('Paste a Twitch video link','Public chat of a past broadcast only.');
-      const lbl=rep?'Replace':['api','discord'].includes(pick)?'Connect':['yt','rd','tw'].includes(pick)?'Start':'Add';
-      const fileKind=(REAL&&['text','voice','dl'].includes(pick))||pick==='dl';
+      const lbl=rep?'Replace':['api','discord','twl'].includes(pick)?'Connect':['yt','rd','tw'].includes(pick)?'Start':'Add';
+      const fileKind=(REAL&&['text','voice','dl'].includes(pick))||pick==='dl'||pick==='text';
       return h+(fileKind?'':`<div class="so-act"><button class="so-btn pri" id="nf-go">${lbl}</button></div>`);
     },bind:()=>{
       if($('mk-key')) $('mk-key').onclick=()=>{$('key').classList.remove('hide');$('mk-key').classList.add('hide');};
+      if($('tx-ta')){ const ta=$('tx-ta'), btn=$('tx-add'); ta.oninput=()=>{ btn.disabled=!ta.value.trim(); };
+        btn.onclick=()=>{ if(REAL) uploadFile(new File([ta.value],'Pasted text.txt',{type:'text/plain'}),'text',S.find(x=>x.id===rep),$('tx-body')); else if($('nf-go')) $('nf-go').click(); }; }
       bindZone(pick,S.find(x=>x.id===rep));
       if(!$('nf-go')) return;
+      if(pick==='twl'&&$('tw-ch')){ $('nf-go').disabled=true; $('tw-ch').oninput=()=>{ $('nf-go').disabled=!$('tw-ch').value.trim(); }; }
       $('nf-go').onclick=async()=>{
         if(REAL&&['yt','rd','tw'].includes(pick)){ await scrapeReal(pick,S.find(x=>x.id===rep)); return; }
         if(['api','discord'].includes(pick)&&!rep){ const j=await createReal(NAME[pick],pick); if(j){ S.push({id:nid++,k:pick,msgs:0,ppl:0,span:'Now',st:'Waiting',real:j.id}); flt='All'; list(); reveal(j,pick); return; } }
-        const v={api:['Live',0,'Now','Waiting'],discord:['Live',23,'Now','Live'],text:['1,240',9,'2 Oct – 14 Nov','Ready'],voice:['58',3,'15 Nov','Add who spoke'],dl:['860',2,'2 Oct – 14 Nov','Ready'],yt:['640',210,'Video of 14 Nov','Ready'],rd:['310',48,'Thread of 12 Nov','Ready'],tw:['1,800',120,'Broadcast of 13 Nov','Ready']}[pick];
+        const v={api:['Live',0,'Now','Waiting'],discord:['Live',23,'Now','Live'],text:['1,240',9,'2 Oct – 14 Nov','Ready'],voice:['58',3,'15 Nov','Add who spoke'],dl:['860',2,'2 Oct – 14 Nov','Ready'],twl:['Live',0,'Now','Live'],yt:['640',210,'Video of 14 Nov','Ready'],rd:['310',48,'Thread of 12 Nov','Ready'],tw:['1,800',120,'Broadcast of 13 Nov','Ready']}[pick];
         if(rep) S=S.filter(x=>x.id!==rep);
-        S.push({id:nid++,k:pick,msgs:v[0],ppl:v[1],span:v[2],st:v[3]});
+        S.push({id:nid++,k:pick,msgs:v[0],ppl:v[1],span:v[2],st:v[3],note:pick==='twl'?'#'+(($('tw-ch')||{}).value||'').trim().replace(/^#/,''):undefined});
         flt='All'; list(); closeAll();
       };
     }});
@@ -3751,20 +3787,22 @@ show('radar');
     dl:['Decipher Lab','Reads one Apple Messages chat from your Mac. A copy of the Messages file goes to your Desktop, and Felixa Hermit reads only the one chat you pick. People become P1, P2, P3.',['<b>Open Terminal</b>: press <b>&#8984; + Space</b>, type <b>Terminal</b>, press <b>Return</b>.','Press <b>Copy it</b>, click in Terminal, press <b>&#8984; + V</b>, then <b>Return</b>.','Drag <b>chat.db</b> from your Desktop into the box. Pick the chat.'],'Want one double-click next time? Press <b>Get Deciphier</b> at the bottom of the card. If Terminal says &ldquo;Operation not permitted&rdquo;: System Settings &rsaquo; Privacy &amp; Security &rsaquo; Full Disk Access &rsaquo; turn on Terminal, quit and reopen it, then try again.'],
     yt:['YouTube','Reads the public comments of one YouTube video. Needs a YouTube key, once.',['Click the card and paste the video link.','Press <b>Start</b>.','If it asks for a key, press <b>Open Keys</b> and paste it.']],
     rd:['Reddit','Reads the public comments of one Reddit thread. Needs a Reddit key, once.',['Click the card and paste the thread link.','Press <b>Start</b>.','If it asks for a key, press <b>Open Keys</b> and paste it.']],
-    tw:['Twitch','Reads the public chat of a past Twitch broadcast. No key needed.',['Click the card and paste the video link.','Press <b>Start</b>.','Done. It shows in Files.']]
+    tw:['Twitch','Reads the public chat of a past Twitch broadcast. No key needed.',['Click the card and paste the video link.','Press <b>Start</b>.','Done. It shows in Files.']],
+    twl:['Twitch live','Reads the public chat of a Twitch channel while it is live. No key needed.',['Click the card and type the channel name.','Press <b>Connect</b>.','Done. It shows in Connected environments.']]
   };
   function info(k){ const t=INFO[k]; push({title:`<span class="so-i so-i-lg" style="pointer-events:none">i</span>${t[0]}`,html:()=>`<div class="wz-p" style="margin-top:0">${t[1]}</div><div class="wz-h" style="margin-top:14px">Easy steps</div>${steps(t[2])}${t[3]?`<div class="wz-p dim">${t[3]}</div>`:''}<div class="so-act"><button class="so-btn pri" id="in-ok">Got it</button></div>`,bind:()=>{ $('in-ok').onclick=pop; }}); }
   $('so-info').onclick=()=>info('page');
   function home(tab){
     const g=G.find(x=>x[0]===tab);
+    stack=[]; inlineHost=null; $('so-inl').innerHTML='';
     $('so-tabs').innerHTML=G.map(x=>`<button class="so-tab${x[0]===tab?' on':''}" role="tab" aria-selected="${x[0]===tab}" data-t="${x[0]}">${IC[x[0]]}${x[1]}</button>`).join('');
     $('so-hint').textContent=g[2];
     $('so-opts').innerHTML=g[3].map(i=>`<button class="so-opt" data-k="${i[0]}"><span class="so-ic ${tab}">${IC[i[0]]}</span><span style="flex:1;min-width:0"><b>${i[1]}</b><span class="d">${i[2]}</span></span><span class="so-tag ${TAG[i[3]][1]}">${TAG[i[3]][0]}</span><span class="so-i" role="button" tabindex="0" data-info="${i[0]}" aria-label="About ${i[1]}" title="About ${i[1]}">i</span></button>`).join('');
     $('so-tabs').querySelectorAll('.so-tab').forEach(b=>b.onclick=()=>home(b.dataset.t));
-    $('so-opts').querySelectorAll('.so-opt').forEach(b=>b.onclick=()=>form(b.dataset.k,null));
+    $('so-opts').querySelectorAll('.so-opt').forEach(b=>b.onclick=()=>{ if(['text','voice','twl'].includes(b.dataset.k)){ stack=[]; inlineHost=null; render(); $('so-opts').querySelectorAll('.so-opt').forEach(x=>x.classList.toggle('on',x===b)); form(b.dataset.k,null,true); } else form(b.dataset.k,null); });
     $('so-opts').querySelectorAll('.so-i').forEach(b=>{ const go=e=>{ e.stopPropagation(); e.preventDefault(); info(b.dataset.info); }; b.onclick=go; b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' ') go(e); }; });
   }
-  window.SRC={all:()=>S,name:k=>NAME[k],ic:k=>IC[k],grp:k=>GK(k)[0]};
+  window.SRC={all:()=>S,name:k=>NAME[k],ic:k=>IC[k],grp:k=>GK(k)[0],G:G,TAG:TAG,open:k=>form(k,null),inline:(k,el)=>{ stack=[]; inlineHost=el; form(k,null,true); }};
   home('live');
   list(); boot();
 })();
@@ -3772,18 +3810,18 @@ show('radar');
 (function(){
   const $=id=>document.getElementById(id);
   const STEPS=['Source','Window','Frame','Analyses','Run'];
-  const AN=[['fem','Escalation (FEM)','Warns before a chat turns toxic'],['tem','Toxic (TEM)','Marks toxic wording'],['dem','De-escalation (DEM)','Shows calming moves'],['pred','Predictive analytics','Looks ahead from the chat so far']];
+  const AN=[['fem','Escalation (FEM)','Warns before a chat turns toxic'],['tem','Toxic (TEM)','Marks toxic wording'],['dem','De-escalation (DEM)','Shows calming moves'],['pred','Predictive analytics','Looks ahead from the chat so far'],['hr','High Risk','Flags messages that need a human review']];
   const WIN=[['all','Whole chat'],['7d','Last 7 days'],['24h','Last 24 hours'],['pick','Pick dates']];
   const FR=['Workplace','Gaming','Friends and family','School'];
   const SENS={Strict:'Flags earlier. More alerts.',Normal:'Balanced.',Relaxed:'Flags later. Fewer alerts.'};
   const CH=['#general','#raid-night','#off-topic'];
   let st, step, timers=[];
-  const fresh=()=>({src:null,win:'all',from:'',to:'',ch:CH.slice(),frame:'Workplace',sens:'Normal',an:{fem:1,tem:1,dem:1,pred:1}});
+  const fresh=()=>({src:null,win:'all',from:'',to:'',ch:CH.slice(),frame:'Workplace',sens:'Normal',an:{fem:1,tem:1,dem:1,pred:1,hr:1}});
   const usable=r=>r.st==='Ready'||r.st==='Live';
-  const isLive=r=>['api','discord'].includes(r.k);
+  const isLive=r=>['api','discord','twl'].includes(r.k);
   const getSrc=()=>window.SRC?window.SRC.all():[];
   const cur=()=>getSrc().find(r=>r.id===st.src);
-  function reset(){ timers.forEach(clearTimeout); timers=[]; st=fresh(); step=1; const f=getSrc().find(usable); if(f) st.src=f.id; paint(); }
+  function reset(){ timers.forEach(clearTimeout); timers=[]; st=fresh(); step=1; paint(); }
   const dots=n=>`<div class="wz-dots" aria-label="Step ${n} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<n?'done':i===n?'on':''}"></i>`).join('')}</div>`;
   const head=(n,t)=>`${dots(n)}<div class="wz-h">Step ${n} of 5 &middot; ${STEPS[n-1]}</div><div class="wz-t">${t}</div>`;
   const act=(next,label,dis)=>`<div class="fl-act">${step>1?'<button class="fl-back" id="fl-bk" type="button">Back</button>':''}<button class="so-btn pri wz-go" id="fl-nx" type="button"${dis?' disabled':''}>${label}</button></div>`;
@@ -3793,10 +3831,10 @@ show('radar');
   function screen(){
     const r=cur();
     if(step===1){
-      const L=getSrc();
-      return head(1,'Pick a source')+(L.length?L.map(x=>{ const g=window.SRC.grp(x.k), ok=usable(x), m=/^[\d,]+$/.test(String(x.msgs))?x.msgs+' messages':x.msgs;
-        return `<button class="fl-opt" role="radio" aria-checked="${st.src===x.id}" data-id="${x.id}"${ok?'':' disabled'}><span class="so-ic ${g}">${window.SRC.ic(x.k)}</span><span class="t"><b>${window.SRC.name(x.k)} ${x.id}</b><span>${m} &middot; ${x.ppl} people &middot; ${x.span}</span></span><span class="tag">${ok?x.st:x.st==='Waiting'?'Waiting for messages':x.st}</span></button>`; }).join(''):'<div class="wz-p dim">No sources yet.</div>')
-        +`<div class="fl-more"><a href="#" id="fl-add">Add or manage sources</a></div>`+act(0,'Next',!r||!usable(r));
+      const G=window.SRC.G, tab=st.tab||'live', g=G.find(x=>x[0]===tab), T=window.SRC.TAG;
+      return head(1,'Where is the chat from?')+`<div class="so-tabs" id="fl-tabs" role="tablist">${G.map(x=>`<button class="so-tab${x[0]===tab?' on':''}" role="tab" aria-selected="${x[0]===tab}" data-t="${x[0]}">${window.SRC.ic(x[0])}${x[1]}</button>`).join('')}</div>`
+        +`<div class="fl-grid">`+g[3].map(i=>`<button class="fl-opt${st.pick===i[0]?' on':''}" type="button" data-k="${i[0]}"><span class="so-ic ${tab}">${window.SRC.ic(i[0])}</span><span class="t"><b>${i[1]}</b><span>${i[2]}</span></span><span class="so-tag ${T[i[3]][1]}">${T[i[3]][0]}</span></button>`).join('')+`</div><div class="so-inl" id="fl-inl"></div>`
+        +(st.pick||!r||!usable(r)?'':act(0,'Next'));
     }
     if(step===2){
       let h=head(2,'Which part of the chat?');
@@ -3809,16 +3847,16 @@ show('radar');
       return head(3,'What kind of chat is it?')+`<div class="fl-chips" id="fl-fr">${FR.map(f=>`<button type="button" aria-pressed="${st.frame===f}" data-f="${f}">${f}</button>`).join('')}</div><div class="fl-k">Sensitivity</div><div class="scale" id="fl-sc">${Object.keys(SENS).map((k,i)=>`<button type="button" class="sc${i+1}${st.sens===k?' on':''}" data-s="${k}">${k}</button>`).join('')}</div><div class="note" style="margin-top:8px">${SENS[st.sens]} High Risk is never lowered.</div>`+act(0,'Next');
     }
     if(step===4){
-      return head(4,'What should it look for?')+AN.map(a=>opt(a[0],a[1],a[2],st.an[a[0]],0,'chk')).join('')+opt('hr','High Risk','Always on','1',{dis:1,tag:'Locked'},'chk')+act(0,'Next');
+      return head(4,'What should it look for?')+AN.map(a=>opt(a[0],a[1],a[2],st.an[a[0]],0,'chk')).join('')+act(0,'Next');
     }
     if(step===5){
-      return head(5,'Ready to run')+`<dl class="fl-sum"><dt>Source</dt><dd>${r?window.SRC.name(r.k)+' '+r.id:''}</dd><dt>Part</dt><dd>${winText()}${r&&r.k==='discord'?' &middot; '+st.ch.join(', '):''}</dd><dt>Chat</dt><dd>${st.frame} &middot; ${st.sens}</dd><dt>Looks for</dt><dd>${anList().concat('High Risk').join(', ')}</dd></dl><div class="wz-p dim">Nothing from the chat is kept.</div>`+act(0,'Run the analysis');
+      return head(5,'Ready to run')+`<dl class="fl-sum"><dt>Source</dt><dd>${r?window.SRC.name(r.k):''}</dd><dt>Part</dt><dd>${winText()}${r&&r.k==='discord'?' &middot; '+st.ch.join(', '):''}</dd><dt>Chat</dt><dd>${st.frame} &middot; ${st.sens}</dd><dt>Looks for</dt><dd>${anList().join(', ')}</dd></dl><div class="wz-p dim">Nothing from the chat is kept.</div>`+act(0,'Run the analysis');
     }
-    const items=anList().concat('High Risk');
+    const items=anList();
     return `${dots(5)}<div class="wz-h">Running</div><div class="wz-t" id="fl-rt">Reading the chat</div>`+items.map((n,i)=>`<div class="fl-prog"><span class="nm">${n}</span><span class="fl-bar"><i id="fl-b${i}"></i></span><span class="ok" id="fl-o${i}"></span></div>`).join('')+`<div class="fl-act"><button class="so-btn pri wz-go" id="fl-res" type="button" style="display:none">Open the Results overview</button></div>`;
   }
   function run(){
-    step=6; paint(); const n=anList().length+1;
+    step=6; paint(); const n=anList().length;
     for(let i=0;i<n;i++){ timers.push(setTimeout(()=>{ const b=$('fl-b'+i); if(b) b.style.width='100%'; },200+i*700)); timers.push(setTimeout(()=>{ const o=$('fl-o'+i); if(o) o.innerHTML='&#10003;'; },1100+i*700)); }
     timers.push(setTimeout(()=>{ const t=$('fl-rt'), b=$('fl-res'); if(t) t.textContent='Done'; if(b){ b.style.display=''; b.onclick=()=>{ show('results'); }; b.focus(); } },1300+(n-1)*700));
   }
@@ -3832,13 +3870,14 @@ show('radar');
     const fr=$('fl-fr'); if(fr) fr.querySelectorAll('button').forEach(b=>b.onclick=()=>{ st.frame=b.dataset.f; paint(); });
     const sc=$('fl-sc'); if(sc) sc.querySelectorAll('button').forEach(b=>b.onclick=()=>{ st.sens=b.dataset.s; paint(); });
     if($('fl-from')){ $('fl-from').onchange=e=>{ st.from=e.target.value; paint(); }; $('fl-to').onchange=e=>{ st.to=e.target.value; paint(); }; }
-    if($('fl-add')) $('fl-add').onclick=e=>{ e.preventDefault(); window.FLOWBACK=true; show('source'); };
+    const ft=$('fl-tabs'); if(ft) ft.querySelectorAll('.so-tab').forEach(b=>b.onclick=()=>{ st.tab=b.dataset.t; st.pick=null; paint(); });
+    box.querySelectorAll('.fl-opt[data-k]').forEach(b=>b.onclick=()=>{ st.n0=getSrc().filter(usable).length; if(['text','voice','twl'].includes(b.dataset.k)){ st.pick=b.dataset.k; paint(); } else { window.FLOWBACK=true; show('source'); window.SRC.open(b.dataset.k); } });
     if($('fl-bk')) $('fl-bk').onclick=()=>{ step--; paint(); };
     if($('fl-nx')) $('fl-nx').onclick=()=>{ if(step===5) run(); else { step++; paint(); } };
   }
-  function paint(){ $('fl-box').innerHTML=screen(); bind(); }
-  window.FLOWREFRESH=()=>{ if(step===1&&!$('flow').classList.contains('hide')){ if(!cur()){ const f=getSrc().find(usable); st.src=f?f.id:null; } paint(); } };
-  $('so-back').onclick=()=>{ window.FLOWBACK=false; show('flow'); const f=getSrc().find(usable); if(!cur()&&f) st.src=f.id; paint(); };
+  function paint(){ $('fl-box').innerHTML=screen(); bind(); if(step===1&&st.pick&&$('fl-inl')) window.SRC.inline(st.pick,$('fl-inl')); }
+  window.FLOWREFRESH=()=>{ if(step===1&&!$('flow').classList.contains('hide')){ const L=getSrc().filter(usable); if(st.pick&&L.length>(st.n0||0)){ st.src=Math.max(...L.map(x=>x.id)); st.pick=null; st.n0=L.length; } paint(); } };
+  $('so-back').onclick=()=>{ window.FLOWBACK=false; show('flow'); const L=getSrc().filter(usable); if(L.length>(st.n0||0)){ st.src=Math.max(...L.map(x=>x.id)); } paint(); };
   document.querySelector('.nvplus').addEventListener('click',()=>reset());
   reset();
 })();
