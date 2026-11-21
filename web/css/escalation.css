@@ -439,3 +439,7 @@
 .fem-chip-2 { border-color: #854F0B; } .fem-chip-2[aria-pressed="true"] { background: #FAC775; }
 .fem-chip-3 { border-color: #993C1D; } .fem-chip-3[aria-pressed="true"] { background: #F0997B; }
 .fem-chip-4 { border-color: #A32D2D; } .fem-chip-4[aria-pressed="true"] { background: #E24B4A; color: #FFFFFF; }
+.fem-dem { margin: 12px 0; padding: 10px 12px; border: 1px solid var(--line, rgba(127, 127, 127, 0.3)); border-radius: 8px; }
+.fem-dem h3 { margin: 0 0 2px; font-size: 1rem; }
+.fem-dem ul { margin: 6px 0 0; padding-left: 1.25rem; }
+.fem-dem svg { display: block; margin: 8px 0; max-width: 100%; height: auto; }

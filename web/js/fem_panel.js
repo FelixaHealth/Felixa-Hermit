@@ -4,6 +4,7 @@ import { h } from './dom.js';
 import { S } from './state.js';
 import { api } from './api.js';
 import { chartBlock } from './fem_chart.js';
+import { demBlock } from './dem_panel.js';
 
 const LEVEL = { S0: 0, S1: 1, S2: 2, S3: 3, S4: 4 };
 const NAMES = ['Constructive or neutral', 'Emerging tension', 'Hostile incident', 'Escalating conflict', 'Breakdown'];
@@ -132,7 +133,7 @@ const readerNow = () => (choice.model === undefined ? defaultReader(S.options) :
 // Reads the chat with FEM (the AI reader if one is chosen), puts FEM's stages into the pages and repaints. Used by the first read and by "Read again with the AI reader".
 function runRead(R, repaint) {
   states.set(R, 'loading'); repaint();
-  api.jobFem(S.jobId, readerNow() || null, choice.profile || null).then((got) => { if (S.result !== R) return; if (got.fem) R.fem = got.fem; if (got.escalation && got.escalation.stage_source && got.escalation.stage_source.engine === 'felixa_fem') { R.escalation_core = got.escalation_core || R.escalation_core || R.escalation; R.escalation = got.escalation; R.femApplied = true; R.escalation_fem = got.escalation; } else if (got.escalation && !R.escalation) R.escalation = got.escalation; if (got.times && !R.times) R.times = got.times; states.delete(R); repaint(); })
+  api.jobFem(S.jobId, readerNow() || null, choice.profile || null).then((got) => { if (S.result !== R) return; if (got.fem) R.fem = got.fem; R.dem = got.dem || null; if (got.escalation && got.escalation.stage_source && got.escalation.stage_source.engine === 'felixa_fem') { R.escalation_core = got.escalation_core || R.escalation_core || R.escalation; R.escalation = got.escalation; R.femApplied = true; R.escalation_fem = got.escalation; } else if (got.escalation && !R.escalation) R.escalation = got.escalation; if (got.times && !R.times) R.times = got.times; states.delete(R); repaint(); })
     .catch(() => { if (S.result !== R) return; states.set(R, 'failed'); repaint(); });
 }
 
@@ -183,6 +184,7 @@ export function femPanel(R, repaint, shown) {
     rereadBlock(R, repaint), rd, h('p', { class: 'hm-sub' }, profileLine(R.fem)), R.fem.reader_failed ? h('p', { class: 'esc-note', role: 'status' }, 'The AI reader did not work for this chat, so it was read with word rules only. Word rules find much less: treat the stage as weaker.') : null, F.orderOnly ? h('p', { class: 'esc-note', role: 'status' }, R.fem.read_basis || 'Read from words and message order only.') : null,
     F.closeCall ? h('p', { class: 'esc-note', role: 'status' }, 'This is a close call. The stage sits on the border between S2 and S3 and rests on the least evidence that moves it over. A different reader could draw the line one stage away.') : null,
     HB,
+    demBlock(R.dem),
     h('div', { class: 'fem-diff', role: 'status' }, diffs.length ? diffs.map((d) => h('p', null, d)) : h('p', null, 'The Core and FEM agree on the stage and the escalating message here.')),
     h('p', { class: 'hm-sub' }, 'Neither is shown to be right: there are no human labels for this chat. The quiet track describes a pattern and cannot tell busy from ignoring.'),
     h('div', { class: 'fem-agree' }, h('h3', null, 'How FEM agreed with AI labellers'), h('p', { class: 'hm-sub' }, `On ${AGREEMENT.chats} made-up chats nobody had seen. This is only how closely it matched AI labels, not a measure of being right. It has not been checked against human labels.`), h('ul', null, agreementLines().map((l) => h('li', null, l)))), A);

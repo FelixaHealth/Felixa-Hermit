@@ -226,7 +226,21 @@ def run_safe(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile
                 import logging
                 logging.getLogger("ptb.fem").error("fem reader failed: %s", type(e).__name__)
                 info = {"model": str(reader["model"]), "windows": 1, "failed_windows": 1, "reasons": [type(e).__name__], "messages_total": len(prepared), "messages_read": 0}
-        return run(prepared, flags, profile, banter, phase=2, extra=extra, reader=info, order_fallback=order_fallback)
+        res = run(prepared, flags, profile, banter, phase=2, extra=extra, reader=info, order_fallback=order_fallback)
+        if reader and reader.get("model") and isinstance(res, dict):          # DEM's own AI pass (dem_ai.py, same model, same computer): rungs only; a failure leaves DEM "not read" and never touches FEM
+            try:
+                from .felixa_fem import dem as dem_mod
+                if dem_mod.DEM_ON:
+                    import asyncio
+                    from . import dem_ai
+                    got = asyncio.run(dem_ai.read(prepared, str(reader["model"]))); rungs = got.pop("rungs")
+                    res["dem_reader"] = got
+                    if got["windows"] and got["failed_windows"] < got["windows"]: res["dem_rungs"] = {str(k): v for k, v in rungs.items()}
+            except Exception as e:                                                                          # noqa: BLE001
+                import logging
+                logging.getLogger("ptb.fem").error("dem reader failed: %s", type(e).__name__)
+                res["dem_reader"] = {"model": str(reader["model"]), "windows": 1, "failed_windows": 1, "reasons": [type(e).__name__]}
+        return res
     except Exception as e:                                                                                  # noqa: BLE001
         import logging
         logging.getLogger("ptb.fem").error("fem failed: %s", type(e).__name__)

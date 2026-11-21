@@ -251,3 +251,8 @@ Built and held: `felixa_fem/dem.py` (v0.1, switch `DEM_ON`) with `from_results()
 - Rungs 2 (Empathy row) and 3 (repair sign) come from the readers; rungs 1, 4 and 5 are accepted as input and have no word rules yet (decision 9: the lists follow the first test run, each approved by the owner).
 - Not done: the Empathy row is not yet wired into `from_results` by the pipeline (the `empathy_ns` argument is ready); the Stage chart (DEM) tab and Traction (DEM) read `result["dem"]` in a later step.
 - No accuracy figure exists. The Evidence and limits section of the DEM manual records the real-chat runs once they are done.
+
+## 15. AI reader only, and real results (2026-11-20)
+
+Owner decision: DEM has no word rules. `server/ptb_app/dem_ai.py` reads the five rungs (listening, empathy, repair, influence, agreement) with the local AI reader (Ollama, same model as FEM, same computer), in windows like the Empathy pass; the server keeps only valid tags for the messages asked. Without the AI reader DEM answers "not read" and never "calm". `fem_adapter.run_safe` runs the pass after FEM and stores `dem_rungs` and `dem_reader` beside FEM's result; `dem.from_results` builds `result["dem"]`; `POST /api/jobs/{id}/fem` returns it; the FEM tab shows it (`web/js/dem_panel.js`).
+First real run (made-up 20-message chat, qwen2.5:14b, 24 s): the AI tagged listening, repair, influence and agreement on the right messages. DEM read D1 Attempt with all four calming messages accepted and the note "ended, still high", because FEM's stage never fell: FEM's cool-down starts only when FEM itself reads a repair. Open decision: let DEM's AI-found accepted repair start the fall (feed it to FEM as a repair candidate), or let DEM mark the fall itself.

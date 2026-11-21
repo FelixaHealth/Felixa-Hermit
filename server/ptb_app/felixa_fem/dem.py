@@ -6,7 +6,7 @@ DEM describes how a conflict comes down. It is a reader beside FEM and TEM, not 
   D2 Easing    an attempt was accepted and the stage fell one
   D3 Calmed    the stage fell two or more, or to S1 or lower, and held HOLD messages
   D4 Resolved  the stage is S1 or lower, it fell, no High Risk message is held in the chat, and there was no more escalation (no hostile message, no rise) for at least RESOLVE_S seconds (5 minutes; owner decision 2026-11-19). Thanks or agreement do not close the case and are not needed (drawn as the mark R)
-The five rungs (FBI Behavioral Change Stairway): 1 Listening, 2 Empathy, 3 Repair, 4 Influence, 5 Behaviour change. Version 1 takes rungs 2 and 3 from FEM (the empathy row and the repair sign); rungs 1, 4 and 5 come from the caller (word rules for them follow after the first test run).
+The five rungs (FBI Behavioral Change Stairway): 1 Listening, 2 Empathy, 3 Repair, 4 Influence, 5 Behaviour change. All five rungs come from the AI reader (dem_ai.py): DEM has no word rules (owner decision, 2026-11-20).
 Without message times, D4 falls back to HOLD quiet messages after the fall (resolve_basis "messages").
 A repair is judged by the answer of the person it was aimed at within ANSWER messages: accepted (no sign, on topic), rejected (a sign at the repairer) or waiting (no answer). A third person's calming message is judged by the next THIRD_ANSWER messages of either side, and reaches D3 only with HOLD quiet messages; D4 needs the hurt person.
 A rise or a hostile message inside the hold is a relapse. A fall with no behaviour before it (FEM's cool-down alone) is flagged and leaves the level where it was. HR is left as it is: DEM shows "last held at n". A chat that ends at S2 or higher gets the end note "ended, still high".
@@ -120,7 +120,7 @@ def read(messages: Sequence[Mapping], hr_last: int | None = None, hold: int = HO
     first_fall = falls[0]["n"] if falls else None
     first_att = next((a["n"] for a in attempts if a["outcome"] == "accepted"), None)
     return {
-        "version": VERSION, "status": "held, unvalidated",
+        "version": VERSION, "status": "read", "held": "held, unvalidated",
         "resolve_basis": "minutes" if timed else "messages", "resolve_seconds": resolve_s, "level": timeline[-1]["level"], "level_name": NAMES[timeline[-1]["level"]], "max_level": max_level, "max_level_name": NAMES[max_level],
         "timeline": timeline,
         "attempts": [{k: v for k, v in a.items() if k != "i"} for a in attempts],
@@ -137,23 +137,27 @@ def read(messages: Sequence[Mapping], hr_last: int | None = None, hold: int = HO
     }
 
 
-def from_results(prepared: Sequence[Mapping], fem: Mapping | None, tem: Mapping | None = None, empathy_ns: Sequence[int] = ()) -> dict | None:
-    """DEM from what the app already has: `prepared` (message i and label), result["fem"] and result["safety"]["tem"] (either may be None), and the message numbers the Empathy row marked (rung 2).
-    Stage per message is the higher of FEM's loud stage (carried forward between exchanges) and TEM's S2 to S4. A harm event that counts is a sign; a repair event is rung 3. Nothing is changed: FEM and TEM are read only."""
+def from_results(prepared: Sequence[Mapping], fem: Mapping | None, tem: Mapping | None = None) -> dict | None:
+    """DEM from what the app already has: `prepared` (message i and label), result["fem"] and result["safety"]["tem"] (either may be None).
+    The calming rungs come from the AI reader only (dem_ai.py, stored in fem["dem_rungs"] as {message number: [rungs]}); DEM has no word rules. Without them DEM says "not read" and never "calm".
+    Stage per message is the higher of FEM's loud stage (carried forward between exchanges) and TEM's S2 to S4. A harm event that counts is a sign. FEM and TEM are read only: nothing in them changes."""
     if not DEM_ON or not prepared or not fem or fem.get("status") != "read": return None
+    rungs_in = fem.get("dem_rungs")
+    if rungs_in is None:
+        why = (fem.get("dem_reader") or {}).get("reasons")
+        return {"version": VERSION, "status": "not_read", "reason": "DEM reads calming behaviour with the AI reader only. " + ("The AI reader did not work for this chat (" + ", ".join(sorted(set(map(str, why)))) + ")." if why else "Read this chat with the AI reader to get a DEM reading."),
+                "note": "This is not \"calm\": there is no DEM reading."}
     ev = {e["n"]: e for e in fem.get("events") or []}
     fem_stage: dict[int, int] = {}
     for x in fem.get("exchange_results") or []:
         for r in (x.get("loud") or {}).get("by_message") or []: fem_stage[int(r["n"])] = int(r["stage"])
     tem_stage = {int(t["n"]): int(t["stage"]) for t in (tem or {}).get("timeline") or []}
-    emp = {int(n) for n in empathy_ns}
     msgs: list[dict] = []; cur = 0
     for p in prepared:
         n = int(p["i"]); e = ev.get(n)
         if n in fem_stage: cur = fem_stage[n]
         harm = bool(e and e["kind"] == "harm" and e["counts"])
-        rungs = set()
-        if e and e["kind"] == "repair" and e["counts"]: rungs.add(3)
-        if n in emp: rungs.add(2)
-        msgs.append({"t": p.get("t"), "n": n, "speaker": str(p.get("label") or ""), "stage": max(cur, tem_stage.get(n, 0) if tem_stage.get(n, 0) >= 2 else 0), "hostile": harm, "target": (e or {}).get("target"), "rungs": rungs})
-    return read(msgs, hr_last=(tem or {}).get("last_hr"))
+        msgs.append({"n": n, "speaker": str(p.get("label") or ""), "stage": max(cur, tem_stage.get(n, 0) if tem_stage.get(n, 0) >= 2 else 0), "hostile": harm, "target": (e or {}).get("target"), "rungs": set(int(r) for r in rungs_in.get(n, rungs_in.get(str(n), ())))})
+    out = read(msgs, hr_last=(tem or {}).get("last_hr"))
+    if out is not None: out["status"] = "read"; out["reader"] = fem.get("dem_reader")
+    return out
