@@ -1,0 +1,320 @@
+#!/usr/bin/env python3
+"""Felixa Hermit owner dashboard server (standard library only). Run behind HTTPS in production (set HERMIT_SECURE=1)."""
+import json, logging, os, re, threading
+from http.cookies import SimpleCookie
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import unquote
+import auth, config, store
+
+WEB = os.path.join(config.ROOT, "web")
+PUBLIC = {"reset.html", "reset.js", "account.html", "account.js", "login.html", "login.js", "app.js", "style.css", "favicon.svg", "accept.html", "accept.js"}
+TYPES = {"html": "text/html", "css": "text/css", "js": "text/javascript", "svg": "image/svg+xml"}
+CSP = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+log = logging.getLogger("hermit")
+MAX_UPLOAD = 25 * 1024 * 1024
+_jobs: dict = {}                      # chat jobs: numbers only, never the text
+_jobs_lock = threading.Lock()
+
+class H(BaseHTTPRequestHandler):
+    server_version = "Felixa Hermit"
+    sys_version = ""
+
+    # ---- helpers
+    def _send(self, code, body=b"", ctype="application/json", headers=()):
+        self.send_response(code)
+        self.send_header("Content-Type", ctype + ("; charset=utf-8" if ctype.startswith("text") else ""))
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Security-Policy", CSP)
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        if config.SECURE_COOKIE: self.send_header("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+        for k, v in headers: self.send_header(k, v)
+        self.end_headers(); self.wfile.write(body)
+
+    def _json(self, code, obj, headers=()):
+        self._send(code, json.dumps(obj).encode(), headers=headers)
+
+    def _err(self, code, msg): self._json(code, {"error": msg})
+
+    def _token(self):
+        c = SimpleCookie(self.headers.get("Cookie", ""))
+        return c["hermit_session"].value if "hermit_session" in c else None
+
+    def _owner(self):
+        t = self._token()
+        return store.session_email(auth.token_hash(t)) if t else None
+
+    def _who(self):
+        """(email, is_owner, {org_id: role}) of the signed-in person, or None."""
+        email = self._owner()
+        if not email: return None
+        u = store.get_owner(email)
+        if not u: return None
+        return email, bool(u["is_owner"]), ({} if u["is_owner"] else store.memberships_of(email))
+
+    def _role(self, who, org_id):
+        """'owner', 'admin', 'viewer' or None. A customer gets None for any organization that is not theirs."""
+        if who[1]: return "owner"
+        return who[2].get(org_id)
+
+    def _cookie(self, value, max_age):
+        return ("Set-Cookie", f"hermit_session={value}; Path=/; HttpOnly; SameSite=Strict; Max-Age={max_age}" + ("; Secure" if config.SECURE_COOKIE else ""))
+
+    def _body(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > 4096 or "application/json" not in (self.headers.get("Content-Type") or ""): raise ValueError("bad request")
+        b = json.loads(self.rfile.read(n) or b"{}")
+        if not isinstance(b, dict): raise ValueError("bad request")
+        return b
+
+    def _same_origin(self):
+        o = self.headers.get("Origin")
+        return o is None or o.split("://", 1)[-1] == self.headers.get("Host")
+
+    def _ip(self): return self.client_address[0]
+
+    # ---- GET
+    def do_GET(self):
+        p = self.path.split("?")[0]
+        if p == "/healthz": return self._json(200, {"ok": True})
+        if p.startswith("/api/invite/"):                                # public: the invitation page (the person is not signed in yet)
+            inv = store.read_invite(auth.token_hash(p.rsplit("/", 1)[-1]))
+            return self._json(200, {"email": inv["email"], "organization": inv["org_name"]}) if inv else self._err(404, "This invitation is not valid any more")
+        if p.startswith("/api/reset/"):
+            em = store.read_reset(auth.token_hash(p.rsplit("/", 1)[-1]))
+            return self._json(200, {"email": em}) if em else self._err(404, "This link is not valid any more")
+        if p.startswith("/api/"):
+            who = self._who()
+            if not who: return self._err(401, "Not signed in")
+            email, is_owner, orgs = who
+            m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/workplaces(?:/(\d+)/results)?", p)
+            if p == "/api/me":
+                names = store.org_names(set(orgs))
+                return self._json(200, {"email": email, "is_owner": is_owner, "demo": config.DEMO,
+                                        "orgs": [{"id": i, "name": names.get(i, i), "role": r} for i, r in orgs.items()]})
+            if p == "/api/engine":
+                if not is_owner: return self._err(404, "Not found")
+                import engine_connector; return self._json(200, engine_connector.status())
+            if p == "/api/overview": return self._json(200, store.overview(None if is_owner else set(orgs), is_owner))
+            if p == "/api/keys":
+                if not is_owner: return self._err(404, "Not found")
+                return self._json(200, {"keys": store.list_keys()})
+            if m and self._role(who, m.group(1)):
+                if m.group(2): r = store.results(m.group(1), int(m.group(2)), is_owner)
+                else: r = store.workplaces(m.group(1), is_owner)
+                return self._json(200, r) if r else self._err(404, "Not found")
+            m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/members", p)
+            if m:
+                if self._role(who, m.group(1)) not in ("owner", "admin"): return self._err(404, "Not found")
+                return self._json(200, store.members(m.group(1)))
+            m = re.fullmatch(r"/api/chats/([A-Za-z0-9_-]+)", p)
+            if m:
+                j = _jobs.get(m.group(1))
+                if not j or not self._role(who, j["org"]): return self._err(404, "Not found")
+                return self._json(200, {k: j[k] for k in ("state", "error", "numbers")})
+            return self._err(404, "Not found")
+        f = "index.html" if p == "/" else unquote(p).lstrip("/")
+        if f == "index.html" and not self._owner():
+            return self._send(302, headers=[("Location", "/login.html")])
+        if f not in PUBLIC and f != "index.html": return self._send(404, b"Not found", "text/plain")
+        full = os.path.join(WEB, f)
+        if not os.path.isfile(full): return self._send(404, b"Not found", "text/plain")
+        with open(full, "rb") as fh: body = fh.read()
+        self._send(200, body, TYPES[f.rsplit(".", 1)[-1]])
+
+    # ---- POST
+    def do_POST(self):
+        p = self.path.split("?")[0]
+        try:
+            if p in ("/api/usage", "/api/stats"): return self._ingest(p)
+            if p in ("/api/keycheck", "/api/keyreg"): return self._key_machine(p)
+            if not self._same_origin(): return self._err(403, "Not allowed")
+            if p.startswith("/api/keys/"): return self._keys_owner(p)
+            if p == "/api/login": return self._login()
+            if p == "/api/login/code": return self._login_code()
+            if p == "/api/accept": return self._accept()
+            if p == "/api/reset": return self._reset_done()
+            if p == "/api/password": return self._password()
+            m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/(?:members/(role|remove|reset)|invites/(revoke))", p)
+            if m: return self._people(m.group(1), m.group(2) or "revoke")
+            m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/(invites|workplaces)", p)
+            if m: return self._org_action(m.group(1), m.group(2))
+            m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/workplaces/(\d+)/chats", p)
+            if m: return self._chat(m.group(1), int(m.group(2)))
+            if p == "/api/logout":
+                t = self._token()
+                if t: store.drop_session(auth.token_hash(t))
+                return self._json(200, {"ok": True}, headers=[self._cookie("", 0)])
+            return self._err(404, "Not found")
+        except ValueError:
+            return self._err(400, "Bad request")
+        except Exception:
+            log.exception("error on %s", p); return self._err(500, "Something went wrong")
+
+    def _ingest(self, p):
+        import hmac
+        if not hmac.compare_digest(self.headers.get("X-Hermit-Key", ""), config.INGEST_KEY): return self._err(401, "Not allowed")
+        b = self._body()
+        try:
+            if p == "/api/usage":
+                store.record_usage(b.get("org_id"), b.get("workplace"), b.get("service"), b.get("calls", 1), b.get("tokens_in", 0), b.get("tokens_out", 0), b.get("model", ""))
+            else:
+                store.record_stats(b.get("org_id"), b.get("workplace"), b.get("chats"), b.get("low", 0), b.get("medium", 0), b.get("high", 0), b.get("held", 0), b.get("people"))
+        except ValueError as e:
+            return self._err(400, str(e))
+        self._json(200, {"ok": True})
+
+    def _key_machine(self, p):
+        """The Felixa apps (Radar) ask whether a key may be used, and tell Hermit about a new key. Sent with the same X-Hermit-Key as the usage numbers."""
+        import hmac
+        if not hmac.compare_digest(self.headers.get("X-Hermit-Key", ""), config.INGEST_KEY): return self._err(401, "Not allowed")
+        b = self._body()
+        if p == "/api/keycheck":
+            return self._json(200, {"allowed": store.key_allowed(b.get("fingerprint"), str(b.get("org_id") or ""), b.get("workplace") or None)})
+        try: kid, fp = store.register_key(b.get("kind"), b.get("label"), b.get("secret"))
+        except ValueError as e: return self._err(400, str(e))
+        return self._json(200, {"fingerprint": fp})
+
+    def _keys_owner(self, p):
+        who = self._who()
+        if not who or not who[1]: return self._err(404, "Not found")
+        b = self._body(); what = p.rsplit("/", 1)[-1]
+        try:
+            if what == "add":
+                kid, fp = store.register_key(b.get("kind"), b.get("label"), b.get("secret")); store.audit(who[0], "key.add", None, fp); return self._json(200, {"id": kid, "fingerprint": fp})
+            kid = int(b.get("id"))
+            if what == "grant":
+                store.set_grant(kid, str(b.get("org_id") or ""), int(b.get("workplace_id") or 0), bool(b.get("allowed"))); store.audit(who[0], "key.grant" if b.get("allowed") else "key.ungrant", str(b.get("org_id")), str(kid)); return self._json(200, {"ok": True})
+            if what == "revoke":
+                store.set_revoked(kid, bool(b.get("revoked"))); store.audit(who[0], "key.revoke" if b.get("revoked") else "key.restore", None, str(kid)); return self._json(200, {"ok": True})
+            if what == "reveal":
+                sec = store.reveal_key(kid)
+                if sec is None: return self._err(404, "Not found")
+                store.audit(who[0], "key.reveal", None, str(kid)); return self._json(200, {"secret": sec})
+        except (TypeError, ValueError) as e: return self._err(400, str(e) if isinstance(e, ValueError) else "Bad request")
+        return self._err(404, "Not found")
+
+    def _org_action(self, org, what):
+        who = self._who(); role = self._role(who, org) if who else None
+        if role not in ("owner", "admin"): return self._err(404 if not role else 403, "Not found" if not role else "Only an admin can do this")
+        b = self._body()
+        if what == "workplaces":
+            name = str(b.get("name", "")).strip()
+            if not 1 <= len(name) <= 80: return self._err(400, "Give the workplace a name (1 to 80 characters)")
+            try: wid = store.add_workplace(org, name)
+            except Exception: return self._err(400, "That name is already used")
+            return self._json(200, {"id": wid})
+        email = str(b.get("email", "")).strip().lower()
+        if not re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,200}", email): return self._err(400, "That e-mail address is not valid")
+        r = str(b.get("role", "viewer"))
+        tok = auth.new_token()
+        try: res = store.create_invite(email, org, r, auth.token_hash(tok))
+        except ValueError as e: return self._err(400, str(e))
+        if res == "existing": return self._json(200, {"added": True})
+        return self._json(200, {"link": f"/accept.html?token={tok}"})
+
+    def _people(self, org, what):
+        who = self._who(); role = self._role(who, org) if who else None
+        if role not in ("owner", "admin"): return self._err(404 if not role else 403, "Not found" if not role else "Only an admin can do this")
+        b = self._body(); email = str(b.get("email", "")).strip().lower(); me = who[0]
+        try:
+            if what == "role": store.set_role(org, email, str(b.get("role", ""))); store.audit(me, "role:" + str(b.get("role")), org, email)
+            elif what == "remove": store.remove_member(org, email); store.audit(me, "remove", org, email)
+            elif what == "revoke": store.revoke_invite(org, email); store.audit(me, "revoke_invite", org, email)
+            else:
+                if not store.is_member(org, email): return self._err(404, "Not found")
+                tok = auth.new_token(); store.create_reset(email, auth.token_hash(tok)); store.audit(me, "reset_link", org, email)
+                return self._json(200, {"link": f"/reset.html?token={tok}"})
+        except LookupError: return self._err(404, "Not found")
+        except ValueError as e: return self._err(400, str(e))
+        self._json(200, {"ok": True})
+
+    def _reset_done(self):
+        b = self._body(); tok = str(b.get("token", "")); pw = str(b.get("password", ""))
+        if len(pw) < 12 or len(pw) > 200: return self._err(400, "Use a password of at least 12 characters")
+        secret = auth.new_totp_secret(); email = store.complete_reset(auth.token_hash(tok), auth.hash_password(pw), secret)
+        if not email: return self._err(404, "This link is not valid any more")
+        store.audit(email, "reset_done")
+        return self._json(200, {"email": email, "secret": secret, "uri": f"otpauth://totp/Felixa%20Hermit:{email}?secret={secret}&issuer=Felixa%20Hermit"})
+
+    def _password(self):
+        who = self._who()
+        if not who: return self._err(401, "Not signed in")
+        b = self._body(); u = store.get_owner(who[0]); new = str(b.get("new", ""))
+        key = f"pw|{who[0]}"
+        if auth.blocked(key): return self._err(429, "Too many attempts. Try again in 15 minutes.")
+        if not auth.check_password(str(b.get("current", ""))[:200], u["pw_hash"]): auth.fail(key); return self._err(400, "Your current password is not right")
+        if len(new) < 12 or len(new) > 200: return self._err(400, "Use a password of at least 12 characters")
+        store.change_password(who[0], auth.hash_password(new), auth.token_hash(self._token())); store.audit(who[0], "password_change")
+        auth.clear(key); self._json(200, {"ok": True})
+
+    def _accept(self):
+        b = self._body(); tok = str(b.get("token", "")); pw = str(b.get("password", ""))
+        if len(pw) < 12 or len(pw) > 200: return self._err(400, "Use a password of at least 12 characters")
+        if not store.read_invite(auth.token_hash(tok)): return self._err(404, "This invitation is not valid any more")
+        secret = auth.new_totp_secret()
+        email = store.accept_invite(auth.token_hash(tok), auth.hash_password(pw), secret)
+        if not email: return self._err(404, "This invitation is not valid any more")
+        return self._json(200, {"email": email, "secret": secret, "uri": f"otpauth://totp/Felixa%20Hermit:{email}?secret={secret}&issuer=Felixa%20Hermit"})
+
+    def _chat(self, org, wid):
+        who = self._who(); role = self._role(who, org) if who else None
+        if role not in ("owner", "admin"): return self._err(404 if not role else 403, "Not found" if not role else "Only an admin can add chats")
+        res = store.workplaces(org, True); wp = next((w for w in (res or {}).get("workplaces", []) if w["id"] == wid), None)
+        if not wp: return self._err(404, "Not found")
+        n = int(self.headers.get("Content-Length") or 0)
+        if not 0 < n <= MAX_UPLOAD: return self._err(413, "The file is empty or larger than 25 MB")
+        with _jobs_lock:
+            if any(j["org"] == org and j["wid"] == wid and j["state"] == "running" for j in _jobs.values()): return self._err(409, "A chat is already being read for this workplace")
+            data = self.rfile.read(n); jid = auth.new_token()[:24]
+            _jobs[jid] = {"org": org, "wid": wid, "state": "running", "error": None, "numbers": None}
+        name = (self.headers.get("X-Filename") or "chat.txt")[:120]
+        def work():
+            import engine_connector
+            try: _jobs[jid]["numbers"] = engine_connector.analyse(org, wp["name"], name, data); _jobs[jid]["state"] = "done"
+            except Exception as e:
+                log.warning("chat job failed: %s", type(e).__name__); _jobs[jid].update(state="failed", error="The chat could not be read. Try again later.")
+        threading.Thread(target=work, daemon=True).start()
+        self._json(200, {"job": jid})
+
+    def _finish(self, email):
+        t = auth.new_token()
+        store.add_session(auth.token_hash(t), email, config.SESSION_HOURS)
+        self._json(200, {"ok": True}, headers=[self._cookie(t, config.SESSION_HOURS * 3600)])
+
+    def _login(self):
+        b = self._body(); email = str(b.get("email", "")).lower()[:200]; pw = str(b.get("password", ""))[:200]
+        key = f"{self._ip()}|{email}"
+        if auth.blocked(key) or auth.blocked(self._ip()): return self._err(429, "Too many attempts. Try again in 15 minutes.")
+        o = store.get_owner(email)
+        if not (o and auth.check_password(pw, o["pw_hash"])):
+            if not o: auth.check_password(pw, "scrypt$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")   # same work either way
+            auth.fail(key); auth.fail(self._ip()); return self._err(401, "Email or password is not right")
+        if o["totp_secret"]: return self._json(200, {"step": "code", "ticket": auth.make_ticket(email)})
+        auth.clear(key); self._finish(email)
+
+    def _login_code(self):
+        b = self._body(); email = auth.read_ticket(str(b.get("ticket", "")))
+        if not email: return self._err(401, "Sign in again")
+        key = f"{self._ip()}|{email}"
+        if auth.blocked(key): return self._err(429, "Too many attempts. Try again in 15 minutes.")
+        o = store.get_owner(email)
+        c = auth.check_totp(o["totp_secret"], str(b.get("code", "")), o["totp_last"]) if o else None
+        if c is None: auth.fail(key); return self._err(401, "That code is not right")
+        store.set_totp_last(email, c); auth.clear(key); self._finish(email)
+
+    def log_message(self, fmt, *a):
+        log.info("%s %s", self.address_string(), fmt % a)
+
+def main():
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    if config.DEMO:
+        import demo; demo.seed()
+    store.conn().close()
+    log.info("Felixa Hermit on http://%s:%s%s", config.HOST, config.PORT, " (demo data)" if config.DEMO else "")
+    ThreadingHTTPServer((config.HOST, config.PORT), H).serve_forever()
+
+if __name__ == "__main__":
+    main()

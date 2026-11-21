@@ -1,0 +1,57 @@
+"""The Hermit engine runs behind Felixa Hermit. A chat file goes to the engine on this machine; only the NUMBERS are kept, the text is dropped.
+Engine: the Hermit engine when it is ready; otherwise the word rules (backup). Never a Claude login."""
+import json, os, time, urllib.request, uuid
+import store
+
+BASE = os.environ.get("HERMIT_ENGINE_URL", "http://127.0.0.1:8795").rstrip("/")
+
+def _get(path, timeout=5):
+    with urllib.request.urlopen(BASE + path, timeout=timeout) as r:
+        return json.loads(r.read())
+
+def _post_json(path, body, timeout=30):
+    req = urllib.request.Request(BASE + path, json.dumps(body).encode(), {"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read())
+
+def _upload(filename, data):
+    b = uuid.uuid4().hex
+    body = (f'--{b}\r\nContent-Disposition: form-data; name="file"; filename="{os.path.basename(filename)}"\r\nContent-Type: application/octet-stream\r\n\r\n').encode() + data + f"\r\n--{b}--\r\n".encode()
+    req = urllib.request.Request(BASE + "/api/upload", body, {"Content-Type": f"multipart/form-data; boundary={b}"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return json.loads(r.read())
+
+def status():
+    """{connected, engine}: engine is 'hermit_engine', 'word_rules' or None."""
+    try:
+        engines = {e["key"]: e for e in _get("/api/options", 3)["engines"]}
+    except Exception:
+        return {"connected": False, "engine": None}
+    if engines.get("ollama", {}).get("available"): return {"connected": True, "engine": "hermit_engine"}
+    return {"connected": True, "engine": "word_rules" if engines.get("rules", {}).get("available") else None}
+
+def analyse(org_id, workplace, filename, data, days=None, timeout=1800):
+    """Runs one chat through the engine and records numbers for the workplace. Returns the numbers. The chat text is never stored."""
+    st = status()
+    if not st["engine"]: raise RuntimeError("The engine is not reachable")
+    if store.find_workplace(org_id, workplace) is None: raise ValueError("unknown workplace")
+    key = "ollama" if st["engine"] == "hermit_engine" else "rules"
+    up = _upload(filename, data)
+    uid = up.get("upload_id") or up.get("id")
+    tf = {"mode": "last_days", "days": days} if days else {"mode": "all"}
+    jid = _post_json("/api/analyse", {"upload_id": uid, "timeframe": tf, "volume": {"mode": "all"}, "sensitivity": "balanced",
+                                      "engine": {"key": key}, "context": {"key": "general"}, "tracks": []})["job_id"]
+    end = time.time() + timeout
+    while True:
+        j = _get(f"/api/jobs/{jid}", 10)
+        if j["state"] == "done": break
+        if j["state"] in ("failed", "error", "cancelled"): raise RuntimeError("The engine could not read this chat")
+        if time.time() > end: raise RuntimeError("The engine took too long")
+        time.sleep(2)
+    r = j["result"]; s = r["summary"]
+    lv = {x["level"]: x["count"] for x in r["levels"]}
+    nums = {"chats": s["messages_in_scope"], "low": lv.get(1, 0) + lv.get(2, 0), "medium": lv.get(3, 0), "high": lv.get(4, 0) + lv.get(5, 0),
+            "held": s["messages_handoff"], "people": len(s["participants"])}
+    store.record_stats(org_id, workplace, nums["chats"], nums["low"], nums["medium"], nums["high"], nums["held"], nums["people"])
+    store.record_usage(org_id, workplace, st["engine"], nums["chats"], 0, 0)
+    return {**nums, "engine": st["engine"]}

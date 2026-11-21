@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reset sign-in · Felixa Hermit</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"></head>
+<body class="auth"><main class="authcard">
+<div class="brand big">Felixa Hermit</div>
+<h1 id="title">Reset your sign-in</h1>
+<p id="who" class="muted"></p>
+<form id="f1" novalidate hidden>
+ <label for="pw">Choose a new password (12 or more characters)</label><input id="pw" type="password" autocomplete="new-password" minlength="12" required>
+ <button class="primary" type="submit">Save and continue</button>
+</form>
+<section id="done" hidden>
+ <p>Replace Felixa Hermit in your authenticator app with this new key, then sign in.</p>
+ <label for="key">Setup key</label><input id="key" readonly>
+ <p><a id="uri" href="#">Open in authenticator app</a></p>
+ <a class="primary btn" href="/login.html">Go to sign in</a>
+</section>
+<p id="err" class="error" role="alert" hidden></p>
+</main><script src="reset.js"></script></body></html>

@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Account · Felixa Hermit</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"></head>
+<body class="auth"><main class="authcard">
+<div class="brand big">Felixa Hermit</div><h1>Change password</h1>
+<form id="f" autocomplete="off" novalidate>
+ <label for="cur">Current password</label><input id="cur" type="password" autocomplete="current-password" required>
+ <label for="new">New password (12 or more characters)</label><input id="new" type="password" autocomplete="new-password" minlength="12" required>
+ <button class="primary" type="submit">Change password</button>
+</form>
+<p id="ok" class="muted" role="status" hidden>Password changed. Your other devices are signed out.</p>
+<p id="err" class="error" role="alert" hidden></p>
+<p><a href="/">Back to the dashboard</a></p>
+</main><script src="account.js"></script></body></html>

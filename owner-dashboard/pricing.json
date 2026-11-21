@@ -1,0 +1,10 @@
+{
+  "currency": "USD",
+  "confirmed": false,
+  "models": {
+    "claude-haiku-5-5": {"in": 1.0, "out": 5.0},
+    "claude-sonnet-5-5": {"in": 3.0, "out": 15.0},
+    "gpt-5-mini": {"in": 0.25, "out": 2.0},
+    "gpt-5": {"in": 1.25, "out": 10.0}
+  }
+}
