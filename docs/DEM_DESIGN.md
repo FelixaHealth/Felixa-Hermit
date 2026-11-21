@@ -44,7 +44,7 @@ DEM does not invent a stage number. It describes **a fall from a stage**, so the
 | D1 | Attempt | A calming behaviour is present but the stage did not fall yet |
 | D2 | Easing | The stage fell by one |
 | D3 | Calmed | The stage fell by two or more, or back to S0 or S1 |
-| D4 | Resolved | D3, plus the other side accepted (thanks, agreement, plan) and it held (below) |
+| D4 | Resolved | **Owner decision 2026-11-19:** the stage fell to S1 or lower, no High Risk message is held in the chat, and there was no more escalation (no sign, no rise) in the event for at least 5 minutes. Thanks or agreement do not close the case and are not needed. Without message times: `HOLD` quiet messages instead (`resolve_basis` says which) |
 
 A separate flag, not a level: **relapse** ("rose again after message n"). **HR is never calmed** by DEM: it can only show "last held at message n", as in TEM.
 
@@ -68,7 +68,7 @@ Not de-escalation, and DEM must not count: **silence from the person who was pus
 - **Speed:** messages (and minutes when times exist) from the first behaviour to the first fall; and from peak to the lowest stage. Banded in words, not numbers on a person: quick, steady, slow.
 - **Depth:** peak stage minus lowest stage after it, per exchange and per stage line (FEM and TEM separately, so "conflict calmed, wording did not" can show).
 - **Holds:** after the lowest point, no rise for `HOLD = 10` messages (same as TEM's WINDOW). Rise within that: relapse, D4 is not given.
-- **Accepted:** D4 needs a thanks/agreement/plan message from a writer other than the one who repaired, after the repair.
+- **Accepted (D2 and D3 only):** a repair is accepted by a thanks/agreement/plan message from the person it was aimed at. This no longer decides D4 (resolved is time only, see the D4 row).
 - **Peak is always kept** (as in FEM and TEM). One message with two behaviours shows once.
 - **Both lines:** the fall of the FEM line is "conflict calming", of the TEM line is "wording calming"; where the higher wins on the overview chart (owner decision 2026-11-16), DEM names which one drove the fall.
 - **Gaming profile:** the same rules; banter words that are not harm in Gaming are already handled by FEM's profile, DEM reads after that.
@@ -176,7 +176,7 @@ D stays a description, not a new stage line. It combines the highest rung reache
 | D1 Attempt | a behaviour at R1 to R4, none accepted yet, no fall |
 | D2 Easing | an accepted repair and the stage fell one |
 | D3 Calmed | stage fell two or more or to S0/S1, and held `HOLD` messages |
-| D4 Resolved | D3 and R5 reached (the other side changed what it does or agreed) |
+| D4 Resolved | no more escalation for at least 5 minutes after the fall (owner decision 2026-11-19; replaces "D3 and R5 reached") |
 | Flags | relapse (rose again after a fall); "fell without a visible behaviour" (FEM cool-down only); HR "last held at n", never calmed |
 
 Speed and depth as in section 5: messages (and minutes if times exist) from first accepted repair to first fall, and peak to lowest.
@@ -222,7 +222,7 @@ New open questions:
 |---|---|---|
 | 1 | Fall or stage line | DEM describes the fall (D0 to D4); FEM and TEM keep their stage lines |
 | 2 | R and D4 | R is the mark for level D4; DEM explains it |
-| 3 | Who accepts | D4 needs the hurt person to accept or agree. A third person's calming plus 10 quiet messages reaches D3 |
+| 3 | Who accepts | **Changed 2026-11-19:** D4 no longer needs acceptance. Resolved = no more escalation in the event for at least 5 minutes. Acceptance still counts for D2 and D3 |
 | 4 | Fall mark | the green down arrow stays |
 | 5 | Window numbers | answer within 3 messages, hold 10 messages, as starting values |
 | 6 | High Risk | DEM leaves HR as it is and shows "last held at n" |
@@ -243,3 +243,11 @@ Changed rules: D3 can follow a third person's calming plus 10 quiet messages; D4
 
 Next step (decision 10 and 15): write the 40 made-up exchanges with expected D levels, rungs and accepted or rejected answers, for the owner to review; then build `felixa_fem/dem.py` behind a `DEM_ON` switch.
 
+
+## 14. Build status (2026-11-19)
+
+Built and held: `felixa_fem/dem.py` (v0.1, switch `DEM_ON`) with `from_results()`, which reads FEM's result and TEM's timeline and writes only `result["dem"]`. The pipeline adds that key after FEM and Safety; a failure leaves it out.
+- The 40 made-up exchanges are in `tests/dem_cases.py` with expected answers written by hand before the engine ran; `tests/test_dem.py` runs them (40 of 40 pass). FEM and TEM readings in them are written by hand, so DEM's own logic is tested apart from the readers.
+- Rungs 2 (Empathy row) and 3 (repair sign) come from the readers; rungs 1, 4 and 5 are accepted as input and have no word rules yet (decision 9: the lists follow the first test run, each approved by the owner).
+- Not done: the Empathy row is not yet wired into `from_results` by the pipeline (the `empathy_ns` argument is ready); the Stage chart (DEM) tab and Traction (DEM) read `result["dem"]` in a later step.
+- No accuracy figure exists. The Evidence and limits section of the DEM manual records the real-chat runs once they are done.
