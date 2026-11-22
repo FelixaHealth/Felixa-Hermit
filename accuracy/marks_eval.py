@@ -32,6 +32,9 @@ def collect(split):
             if "mark_R" not in contested: out["R~E"].append((mk.get("R"), m["E"])); out["R~B"].append((mk.get("R"), m["B"]))
     return out
 if __name__ == "__main__":
-    for split in ("tune", "held"):
-        o = collect(split); print(f"== {split}")
-        for k in ("Y~T", "Y~I", "R~E"): print("  ", cmp(o[k], *k.split("~")))
+    from ptb_app.felixa_fem import loud
+    base = loud._stage_of
+    for nm in (sys.argv[2:] or ["baseline"]):
+        loud._stage_of = base if nm == "baseline" else T.VARIANTS[nm](base)
+        for split in ("tune", "held"):
+            o = collect(split); print(f"{nm:34s} {split:5s}", cmp(o["R~E"], "R", "E"))

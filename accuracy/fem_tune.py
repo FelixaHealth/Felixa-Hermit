@@ -37,7 +37,7 @@ def show(label, out):
         a, per = out[split]
         print(f"{label:34s} {split:5s} n={a['n']:3d} exact {a['ex']/a['n']:.3f} within1 {a['w1']/a['n']:.3f} over {a['over']:2d} under {a['under']:2d} falseR {a['falseR']:2d} R-point hits {a['R1']}/{a['Rn']}   " + " | ".join(f"{nm} {m['exact']:.2f}/{m['within1']:.2f}" for nm, m in per))
 VARIANTS = {}
-def make(clear_needed=2, groups_needed=2, threat_clear=False, mild_repeat=0, sev3_alone=False, writers_alt=False):
+def make(clear_needed=2, groups_needed=2, threat_clear=False, mild_repeat=0, sev3_alone=False, writers_alt=False, clear_needed_two_way=None, objection_free=False, min_attackers=0):
     """A copy of loud._stage_of with switches. The defaults reproduce the engine exactly (checked first)."""
     CAMP = loud.CAMP_WRITERS
     def factory(base):
@@ -52,12 +52,15 @@ def make(clear_needed=2, groups_needed=2, threat_clear=False, mild_repeat=0, sev
                 if any(v >= mild_repeat for v in cnt.values()): st = 2
             if st < 2: return st
             n_clear = sum(1 for e in evs if e["strength"] >= 2) + (1 if sev3_alone and any(e["strength"] >= 3 for e in evs) else 0)
-            if n_clear < clear_needed: return st
+            gset0 = {it["group"] for it in items}
+            need = clear_needed_two_way if (clear_needed_two_way is not None and "two-way" in gset0) else clear_needed
+            if n_clear < need: return st
             gset = {it["group"] for it in items}; writers = {}
             for it in items: writers.setdefault(it["key"], set()).update(it["writers"])
             multi = any(len(w) >= 2 for w in writers.values())
             if len(gset) < groups_needed or not ("two-way" in gset or multi or (writers_alt and len({e["speaker"] for e in evs}) >= 2)): return st
-            if "objection or a repeat" in profile.s3_needs and not objection_or_repeat: return st
+            if min_attackers and len({e["speaker"] for e in evs if e["strength"] >= 2}) < min_attackers: return st
+            if "objection or a repeat" in profile.s3_needs and not objection_or_repeat and not objection_free: return st
             st = 3
             by_target = {}
             for e in evs: by_target.setdefault(e["target"], set()).add(e["speaker"])
@@ -77,6 +80,11 @@ VARIANTS.update({
  "two_writers_count_as_growth": make(writers_alt=True),
     "three_mild_digs_make_s2": make(mild_repeat=3),
  "one_clear_attack_reaches_s3": make(clear_needed=1),
+ "two_way_needs_one_clear_attack": make(clear_needed_two_way=1),
+ "s3_needs_two_attackers": make(min_attackers=2),
+ "s3_needs_two_attackers_one_group_ok": make(min_attackers=2, groups_needed=1),
+ "s3_without_objection_rule": make(objection_free=True),
+ "two_way_one_clear_and_two_attackers": make(clear_needed_two_way=1, min_attackers=2),
 })
 def candidate_variant(fn):
     """Changes the reader's candidates before FEM reads them (the saved qwen32b output), e.g. a minimum strength for a code."""
