@@ -2,9 +2,10 @@
 Covers: Ollama available -> 'hermit_engine' and the request asks for engine 'ollama'; Ollama missing -> word rules;
 Claude-login-only engine -> not used; engine down -> error; usage is recorded as the service that ran, never as Claude login."""
 import json, os, sys, tempfile, threading, unittest
-os.environ["HERMIT_DATA"] = tempfile.mkdtemp(); os.environ["HERMIT_PORT"] = "0"
+os.environ.setdefault("HERMIT_DATA", tempfile.mkdtemp()); os.environ.setdefault("HERMIT_PORT", "0")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from unittest import mock
 import engine_connector as ec, store, services
 
 STATE = {"engines": {}, "seen": []}
@@ -28,15 +29,21 @@ class T(unittest.TestCase):
     def setUpClass(cls):
         cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), Fake); threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
         ec.BASE = f"http://127.0.0.1:{cls.srv.server_address[1]}"
-        store.add_org("t", "Test", "EU"); store.add_workplace("t", "Main")
+        cls.rec = []  # the store is replaced by stubs: this test never writes to the shared database
+        cls.patches = [mock.patch.object(store, "find_workplace", lambda o, w: {"name": w}),
+                       mock.patch.object(store, "record_stats", lambda *a: cls.rec.append(("stats",) + a)),
+                       mock.patch.object(store, "record_usage", lambda *a: cls.rec.append(("usage",) + a))]
+        for x in cls.patches: x.start()
     @classmethod
-    def tearDownClass(cls): cls.srv.shutdown()
+    def tearDownClass(cls):
+        for x in cls.patches: x.stop()
+        cls.srv.shutdown()
     def setUp(self): STATE["seen"].clear()
 
     def test_ollama_used_when_available(self):
         STATE["engines"] = {"ollama": True, "rules": True}
         self.assertEqual(ec.status(), {"connected": True, "engine": "hermit_engine"})
-        r = ec.analyse("t", "Main", "c.txt", b"x"); self.assertEqual(r["engine"], "hermit_engine"); self.assertEqual(STATE["seen"], ["ollama"])
+        r = ec.analyse("t", "Main", "c.txt", b"x"); self.assertEqual(r["engine"], "hermit_engine"); self.assertEqual(STATE["seen"], ["ollama"]); self.assertEqual(self.rec[-1][3], "hermit_engine")
     def test_falls_back_to_word_rules(self):
         STATE["engines"] = {"ollama": False, "rules": True}
         r = ec.analyse("t", "Main", "c.txt", b"x"); self.assertEqual(r["engine"], "word_rules"); self.assertEqual(STATE["seen"], ["rules"])
