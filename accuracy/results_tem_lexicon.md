@@ -19,7 +19,7 @@ Share of messages at S4, held-out:
 | offensive | 75.4% | 16.2% |
 | neither | 8.7% | 5.4% |
 
-S3+ recall is unchanged (75.4% offensive, 76.6% hate after the patch, same hits at a lower stage). Tune and held-out agree within 1.5 points. The patch moves about 59 of every 100 offensive tweets from "very toxic" to "toxic", which matches the TEM scale (S4 = hate and aggression).
+S3+ recall is unchanged (75.5% offensive, 77.0% hate: the same hits at a lower stage). Tune and held-out agree within 1.5 points. The patch moves about 59 of every 100 offensive tweets from "very toxic" to "toxic", which matches the TEM scale (S4 = hate and aggression).
 
 ## Finding 2: the Not-flagged guard changed nothing on this set
 Results with and without the guard are identical. Its words (anatomy, mild terms) rarely appear in these tweets. Re-test on gaming chat.
