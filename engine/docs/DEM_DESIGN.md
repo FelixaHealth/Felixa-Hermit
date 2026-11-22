@@ -214,3 +214,45 @@ New open questions:
 17. FEM's stage still drops one step after a repair and 3 calm messages (`COOL_DOWN` in `felixa_fem/loud.py`). The repair mark (G) now belongs to DEM. Does the cool-down rule stay in FEM, or does DEM take it over?
 18. Traction (FEM) loses its G and R counts ("calming started at", "resolved at"). A Traction (DEM) is the place for them: build it?
 
+
+## 13. Answers to the open questions (2026-11-19, draft 0.4)
+
+**Status of these answers:** the owner asked Claude to answer the open questions so DEM words things properly and is easy to validate, and AGREED to them on 2026-11-19. The owner can overturn any of them; a changed answer changes a constant or a rule in `felixa_fem/dem.py`, never the shape of the output. Where the owner has already decided (section 12), that stands.
+
+| # | Question | Answer | Why it helps validation |
+|---|---|---|---|
+| 1 | Own stage line or description? | Description only: D0 to D4. No score, no new line. | A level is a rule output that can be compared with a hand label. |
+| 2 | Is R the same as D4? | Yes. DEM explains R and draws it. | One definition to check, not two. |
+| 3 | Who must accept? | The person the repair was aimed at (answer within 3 messages). For D4 the change of behaviour (R5) must come from the OTHER writer than the repairer. A third person's calming is judged by the next two messages from either side. | Each repair gets one of three plain outcomes: accepted, rejected, unanswered. |
+| 4 | Mark D (green down arrow)? | Yes, at the first message where the stage fell after an accepted repair. | One message per exchange to check. |
+| 5 | Window numbers | Keep CREDIT 3 (only when writers are unknown), ANSWER 3, HOLD 10 as named constants. To be tuned on the labelled set; report the result with 2, 3, 5 and 5, 10, 15 so a person sees how much they matter. | Sensitivity is part of the report. |
+| 6 | High Risk | DEM never lowers or comments on it beyond "last held at message n". | Nothing to validate beyond that sentence. |
+| 7 | A chat that just stops after a peak | Outcome word `ended_not_calmed`; a fall with no calming behaviour is `fell_unexplained` and never counted as calm. | Silence is never calm. |
+| 8 | Behaviour names | The five rungs: listening, empathy, repair, proposal, change of behaviour. "Third person calms" is a property of the message (a writer who was not in the conflict), not of a person. | Fixed, closed names. |
+| 9 | New word rules? | No. All reading is by the AI (owner, 2026-11-19): the rungs come from `dem_ai.py` and are checked by code (closed ids, endorsed stance, no hostile wording on the same message). | The AI's part is only the rung labels; everything after is rules. |
+| 10 | Order | Repo first, with the labelled set (below) before the numbers are trusted. The mockup follows. | |
+| 11 | Five-rung ladder? | Yes. | |
+| 12 | Accepted by the person aimed at, 3-message window? | Yes. | |
+| 13 | Solution before listening | Kept internal (`internal.solution_before_listening`), not shown on a page until tested. | |
+| 14 | Warning and shaming | Not calming. The prompt says so. | |
+| 15 | Build the labelled set first? | Yes. `tests/dem_labelled_set.py` has 19 made-up exchanges with the expected level and outcome WRITTEN BY HAND BEFORE DEM RAN; the owner reads the `why` line of each and changes any expected value. | The rules are checked against labels a person wrote. |
+| 16 | Disagreement arrows | Stay on FEM. DEM does not draw a calm form of them in this version. | |
+| 17 | The cool-down rule in FEM | Stays in FEM. DEM measures the stage line FEM produces; if DEM changed that line the fall would be measured against itself. A fall that came from the cool-down alone is `fell_unexplained`. | No circular measurement. |
+| 18 | Traction (DEM) | Later, after the labelled set passes. | |
+
+**Fixed wording.** Every exchange gets one outcome word from a closed list (`none`, `attempt_no_fall`, `eased`, `relapsed`, `calmed`, `resolved`, `ended_not_calmed`, `fell_unexplained`) and one sentence made from a fixed template, for example "Peak S3 at message 3, S1 at message 5 after a repair at message 4, held." The sentence names message numbers and the kind of behaviour, never a person.
+
+**How it is validated (nothing is called reliable before these exist).**
+1. *The rules, given the labels:* `tests/dem_labelled_set.py` (19 exchanges, passes). The owner reviews the expected values; the target is 40 exchanges, adding cases the owner finds missing.
+2. *The AI's rung labels:* a labelled set of short MADE-UP message texts with the rung a person would give (including the traps: "sorry, but you are useless", "calm down", a warning, a sarcastic thanks, silence). Format: one line of JSON per message, `{"chat": id, "n": 1, "speaker": "P1", "text": "...", "rungs": ["R2"]}`. Report, per rung, how often the AI agrees with the person; report as agreement on a small set, never as accuracy. The set is `tests/dem_rung_set.py` (10 made-up chats, traps marked); score it with `tests/dem_rung_eval.py`.
+3. *The whole chain:* the same made-up chats through Hermit with a pretend model giving the person's rung labels, checking that the level and outcome do not change (a no-change check), and a real-model run reported separately.
+4. *No-change check:* with `DEM_ON` off, every FEM, TEM and Safety output is identical.
+Figures from these are agreement on small sets. No accuracy claim, no 99%.
+
+**First measurement of the AI's rung labels (2026-11-19, Claude login, model `haiku`, 35 made-up messages, run twice with the same result).** Agreement on a small set, not accuracy.
+- All 13 labelled rungs were found (R1 1, R2 1, R3 7, R4 3, R5 2). None missed. Every message was read.
+- Three differences, all on messages a person might label either way or on a trap:
+  - the sarcastic thanks ("Oh thanks so much, really appreciate your help.") was labelled R3: the one real miss of a trap; the prompt already says sarcasm does not count;
+  - "Fine. Sorry, I was out of line." got R5 as well as R3 (agreeing can be read as a change of behaviour);
+  - "Ha, deal." got R5 as well as R3 (agreeing to a deal).
+- The prompt was NOT changed to fit these three messages: tuning on the same set would make the next figure meaningless. The owner decides whether the two R5 labels are wrong or the set's labels are; a larger set and a stronger model should be tried before any prompt change.

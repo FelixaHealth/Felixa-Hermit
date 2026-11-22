@@ -42,6 +42,15 @@ def status():
         if have[k]: return {"connected": True, "engine": k}
     return {"connected": True, "engine": None}
 
+def _engine(key):
+    """The engine object for /api/analyse. The AI readers (Ollama, Claude login) read with the Hermit AI reader (engine.reader = hermit: every message, three layers).
+    The Claude login needs the engine's consent tick: it is sent only because the owner switched the login on. HERMIT_OLLAMA_MODEL picks the Ollama model (else the engine's default)."""
+    if key == "rules": return {"key": "rules"}
+    e = {"key": key, "reader": "hermit"}
+    if key == "claude_cli": e["consent_cloud"] = True
+    elif os.environ.get("HERMIT_OLLAMA_MODEL"): e["model"] = os.environ["HERMIT_OLLAMA_MODEL"]
+    return e
+
 def _extra(jid, result):
     """Numbers for conflict, disagreement, the highest escalation stage and resolved episodes. Counts only; no text. If the second reading fails the chat still counts, with zeros."""
     out = {"conflict": 0, "disagreement": 0, "peak_stage": 0, "resolved": 0}
@@ -67,7 +76,7 @@ def analyse(org_id, workplace, filename, data, days=None, timeout=1800):
     uid = up.get("upload_id") or up.get("id")
     tf = {"mode": "last_days", "days": days} if days else {"mode": "all"}
     jid = _post_json("/api/analyse", {"upload_id": uid, "timeframe": tf, "volume": {"mode": "all"}, "sensitivity": "balanced",
-                                      "engine": ({"key": key, "consent_cloud": True} if key == "claude_cli" else {"key": key}), "context": {"key": "general"}, "tracks": []})["job_id"]
+                                      "engine": _engine(key), "context": {"key": "general"}, "tracks": []})["job_id"]
     end = time.time() + timeout
     while True:
         j = _get(f"/api/jobs/{jid}", 10)

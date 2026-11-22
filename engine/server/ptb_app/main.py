@@ -16,13 +16,13 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import APP_VERSION, callers, categories, chat, chat_names, ingest, config, contexts, estimate, file_messages as fm, filetypes, handoff_extra, incognito, levels, limits, mask, parsing, patterns, pipeline, reading, secrets_mem, tracks, tracks_models, transcribe
+from . import APP_VERSION, callers, categories, chat, chat_names, ingest, live_twitch, scrape, config, contexts, estimate, file_messages as fm, filetypes, handoff_extra, incognito, levels, limits, mask, parsing, patterns, pipeline, reading, secrets_mem, tracks, tracks_models, transcribe
 from .engine import ptb_config
 from .store import Sweeper, store, SWEEP_SECONDS
 from . import tracks as tracks_mod
 from . import felixa_safety
 from . import fem_as_core                                 # FEM's stages in the Core's shape (step H)
-from . import safety_ai
+from . import hermit_reader, safety_ai
 from . import predict_ai
 from . import review_store as RS                         # whether the review and teaching feature is on (teach_keep)
 from . import ocr_routes                                  # reading pictures (README, "Pictures and OCR"); its router is included below
@@ -52,6 +52,7 @@ CONSENT_TEXT = {"claude_cli": TICK_CLAUDE, "anthropic": TICK_ANTHROPIC, "openai"
 CHAT_TICK = ("My questions in this chat, and a summary of my file and results, are sent to {provider}{login}, with the people shown as P1 and P2 (a nickname or another spelling goes as I type it). "
              "Short quotes are sent only if I ask for them.")
 CHAT_CONSENT_TEXT = {"claude_cli": CHAT_TICK.format(provider="Anthropic", login=" through my Claude login"), "anthropic": CHAT_TICK.format(provider="Anthropic", login=""), "openai": CHAT_TICK.format(provider="OpenAI", login="")}
+_hermit_reads: dict[str, dict] = {}                          # the Hermit AI readings that were started (state, progress, answer), in memory, dropped with the job
 _safety_reads: dict[str, dict] = {}                          # the AI readings of Safety that were started (state, progress, answer), in memory, dropped with the job
 _requests: dict[str, dict] = {}                              # the choices that made each job (the same time frame, volume and context), in memory, for "read it as well" (job_tracks); dropped with the job
 _fem_last: dict[str, dict] = {}                              # step H: the last FEM reading of each job (the Core's own answer and FEM's), in memory, so the stages can be switched on and off without reading again; dropped with the job
@@ -114,6 +115,7 @@ class EngineIn(Strict):
     consent_cloud: Optional[bool] = None
     incognito: Optional[bool] = None                       # accepted and IGNORED since 2026-11-18: names and other personal details inside the messages are always replaced before any text goes to an AI (incognito.py). Old pages may still send it
     mode: Optional[Literal["screening", "in_depth", "quick", "thorough"]] = None            # how deep an AI engine works: Screening (the default) or In-depth. The old names quick and thorough are accepted as screening and in_depth. Ignored by the word rules.
+    reader: Optional[Literal["hermit"]] = None              # "hermit": the Hermit AI reader reads every message (hermit_reader.py) instead of the old AI reading. Only with the Claude login or the local Ollama. Left out: the old reading.
     tracks_model: Optional[str] = Field(None, max_length=120, pattern=r"^[A-Za-z0-9._:/\-]+$")      # the model the person chose to read the Tracks (tracks_models.py). Left out, the suggested one reads them. Ignored by the word rules.
 
 
@@ -159,6 +161,13 @@ class SafetyReadIn(Strict):
     def _passes(cls, v):
         if not v or any(p not in safety_ai.PASSES for p in v) or len(set(v)) != len(v): raise ValueError("passes")
         return v
+
+
+class HermitReadIn(Strict):
+    model: Optional[str] = None                             # None: the default of the engine
+    engine: Literal["ollama", "claude_cli"] = "claude_cli"  # the Claude login is the default reader (owner, 2026-11-19); the tick (consent) is still needed
+    consent: bool = False
+    teach: bool = False                                     # keep the masked prompts and answers in memory so the person can save them as teaching examples (a separate step; nothing is written until then)
 
 
 class PredictReasonsIn(Strict):
@@ -239,6 +248,18 @@ class ChatIn(Strict):
 
 class RouteIn(Strict):
     text: str = Field(min_length=1, max_length=300)
+
+
+class ScrapeIn(Strict):
+    url: str = Field(min_length=1, max_length=500)
+    site: Optional[Literal["youtube", "reddit", "twitch"]] = None
+    limit: int = Field(2000, ge=10, le=5000)
+
+
+class SiteKeyIn(Strict):
+    key: Optional[str] = Field(None, min_length=8, max_length=400, pattern=r"^\S+$")             # YouTube
+    id: Optional[str] = Field(None, min_length=4, max_length=200, pattern=r"^\S+$")               # Reddit client id
+    secret: Optional[str] = Field(None, min_length=8, max_length=400, pattern=r"^\S+$")           # Reddit client secret
 
 
 class KeyIn(Strict):
@@ -449,6 +470,9 @@ def create_app() -> FastAPI:
     def resolve_engine(e: EngineIn):
         """(engine dict with the model filled in, None) or (None, an error response). The same checks for an analysis and for the chat."""
         eng = {"key": e.key, "model": e.model, "mode": estimate.normalise_mode(e.mode) if e.key != "rules" else None}
+        if e.reader == "hermit":
+            if e.key not in hermit_reader.ENGINES: return None, err(400, "reader_not_allowed", "The Hermit reader works with the Claude login or the local Ollama only.")
+            eng["reader"] = "hermit"
         if e.key == "ollama":
             models = callers.ollama_models()
             if models is None: return None, err(400, "ollama_unavailable", callers.plain("ollama_unreachable") + " Start Ollama, or choose Word rules.")
@@ -466,7 +490,7 @@ def create_app() -> FastAPI:
         elif e.key == "claude_cli":
             if e.consent_cloud is not True: return None, err(400, "consent_required", "To use Claude, tick the box that says your text is sent to Anthropic through your Claude login.")
             if not callers.claude_cli_available(): return None, err(400, "claude_cli_unavailable", callers.plain("claude_cli_missing"))
-            eng["model"] = eng["model"] or config.CLAUDE_CLI_DEFAULT_MODEL
+            eng["model"] = eng["model"] or config.CLAUDE_CLI_DEFAULT_MODEL; eng["consent"] = True                  # the tick was checked just above; the Hermit reader asks for it again
             if eng["model"] not in [m for m, _ in config.CLAUDE_CLI_MODELS]: return None, err(400, "model_not_found", "That model is not on the list for Claude.")
         else: eng["model"] = None
         if e.tracks_model and eng["key"] != "rules":                                                       # the person chose the model that reads the Tracks: one the engine offers for them
@@ -716,7 +740,7 @@ def create_app() -> FastAPI:
             lines = [ln for ln in t["text"].split("\n") if ln.strip()]
             if not lines: return err(422, "no_text_in_file", "We could not hear any speech in that file.")
             res = ingest.add_upload("Voice", "voice", "Voice recording", [{"who": "", "text": ln, "t": None} for ln in lines], needs_speakers=True)
-            return res or err(409, "too_many", "That is as many sources as Radar keeps. Remove one first.")
+            return res or err(409, "too_many", "That is as many sources as Felixa Hermit keeps. Remove one first.")
         real = [m for m in parsed.messages if m.get("text") and not m.get("system") and not m.get("left_out")]
         if not real: return err(422, "no_text_in_file", "We found no messages in that file.")
         deci = incomplete = 0; partial = False
@@ -728,7 +752,7 @@ def create_app() -> FastAPI:
         if not deci and name.lower().endswith(".csv") and raw[:60].lstrip().startswith(b"sequence,sender_alias"): deci = 1          # its CSV has a fixed first line
         msgs = [{"who": m["who"], "text": m["text"], "t": m["t"], **({"channel": m["channel"]} if m.get("channel") else {})} for m in real]
         res = ingest.add_upload("Decipher Lab" if deci else "Text file", "dl" if deci else "text", parsed.format, msgs, relative=fm.RELATIVE_NOTE in parsed.warnings, incomplete=incomplete, partial=partial or parsed.total > len(real))
-        return res or err(409, "too_many", "That is as many sources as Radar keeps. Remove one first.")
+        return res or err(409, "too_many", "That is as many sources as Felixa Hermit keeps. Remove one first.")
 
     @app.post("/api/sources/upload")
     async def upload_source(request: Request):
@@ -747,6 +771,37 @@ def create_app() -> FastAPI:
             except reading.Cancelled: return err(409, "cancelled", fm.READING_STOPPED)
             except MemoryError: return err(413, "too_large", fm.OUT_OF_MEMORY)
 
+    @app.post("/api/sources/scrape")
+    async def scrape_source(body: ScrapeIn):
+        """Public comments of a YouTube video, a Reddit thread or a Twitch replay into a source (scrape.py). People become Person A, B, C; links, mentions and phone numbers are masked; nothing is written to disk."""
+        try: got = await scrape.read(body.url, body.site, body.limit)
+        except scrape.ScrapeError as e: return err(e.status if e.status in (400, 403, 404, 429, 503) else 502, "scrape_failed", str(e))
+        if len(got["messages"]) < 1: return err(422, "no_text_in_file", "There were no comments to read there.")
+        k = {"youtube": "yt", "reddit": "rd", "twitch": "tw"}[got["platform"]]
+        res = ingest.add_upload(got["label"], k, got["label"] + " comments", got["messages"], partial=got["partial"])
+        return res or err(409, "too_many", "That is as many sources as Felixa Hermit keeps. Remove one first.")
+
+    @app.get("/api/sources/keys")
+    def source_keys():
+        """Which scrapers can be used now: booleans only, never a key."""
+        return scrape.configured()
+
+    @app.put("/api/sources/keys/{site}")
+    def put_source_key(site: Literal["youtube", "reddit"], body: SiteKeyIn):
+        """The key of a scraper, held in memory only (secrets_mem.py). YouTube: {key}. Reddit: {id, secret}."""
+        if site == "youtube":
+            if not body.key or body.id or body.secret: return err(422, "invalid_request", "That did not work. Check the key and try again.")
+            secrets_mem.set_key(body.key, "youtube")
+        else:
+            if not body.id or not body.secret or body.key: return err(422, "invalid_request", "That did not work. Check the client id and secret and try again.")
+            secrets_mem.set_key(body.id, "reddit_id"); secrets_mem.set_key(body.secret, "reddit_secret")
+        return scrape.configured()
+
+    @app.delete("/api/sources/keys/{site}")
+    def delete_source_key(site: Literal["youtube", "reddit"]):
+        for k in scrape.KEYS[site]: secrets_mem.clear_key(k)
+        return scrape.configured()
+
     _live_last: dict[str, float] = {}
 
     @app.post("/api/sources/{sid}/analyse")
@@ -757,7 +812,7 @@ def create_app() -> FastAPI:
         now = time.time()
         if now - _live_last.get(sid, 0) < 5: return err(429, "slow_down", "Wait a few seconds before reading this source again.")
         snap = ingest.snapshot(sid)
-        if len(snap) < 5: return err(409, "not_enough_messages", "Radar needs at least 5 messages from this source first.")
+        if len(snap) < 5: return err(409, "not_enough_messages", "Felixa Hermit needs at least 5 messages from this source first.")
         _live_last[sid] = now
         msgs = [{"n": i, "who": m["who"], "text": m["text"], "t": m["t"], **({"channel": m["channel"]} if m.get("channel") else {})} for i, m in enumerate(snap, 1)]
         ctx_key = "online_community"
@@ -767,7 +822,9 @@ def create_app() -> FastAPI:
         jid = store.new_job(uid)
         _requests[jid] = {k: req[k] for k in ("timeframe", "volume", "sensitivity", "context", "focus", "ignored_lines", "repeated_messages")}
         threading.Thread(target=_work, args=(jid, msgs, req, None), daemon=True, name="ptb-job").start()
-        return {"job_id": jid, "upload_id": uid, "messages": len(msgs), "people": len({m["who"] for m in msgs})}
+        counts: dict[str, int] = {}
+        for m in msgs: counts[m["who"]] = counts.get(m["who"], 0) + 1
+        return {"job_id": jid, "upload_id": uid, "messages": len(msgs), "people": len(counts), "participants": [{"name": k, "messages": v} for k, v in counts.items()]}
 
     @app.get("/api/jobs/{job_id}")
     def job(job_id: str):
@@ -802,7 +859,7 @@ def create_app() -> FastAPI:
         except Exception as e:
             log.error("reading tracks failed: %s", type(e).__name__)
             return err(500, "internal", "Something went wrong while reading your chat. Nothing was saved.")
-        return {k: res.get(k) for k in ("tracks", "escalation", "escalation_core", "fem", "talk_flow", "times", "tracks_note", "tracks_read") if res.get(k) is not None}
+        return {k: res.get(k) for k in ("tracks", "escalation", "escalation_core", "fem", "dem", "talk_flow", "times", "tracks_note", "tracks_read") if res.get(k) is not None}
 
     @app.post("/api/jobs/{job_id}/fem")
     async def job_fem(job_id: str, body: FemIn):
@@ -834,7 +891,7 @@ def create_app() -> FastAPI:
         if res.get("escalation") and isinstance(res.get("fem"), dict): _fem_last[job_id] = {"escalation": res["escalation"], "fem": res["fem"]}
         core_answer = res.get("escalation"); do_apply = body.apply if body.apply is not None else config.escalation_engine() == "fem"          # default: the app's engine setting (FEM's stages)
         if do_apply and core_answer and isinstance(res.get("fem"), dict): res["escalation"] = fem_as_core.overlay(core_answer, res["fem"]) or core_answer; res["escalation_core"] = core_answer
-        return {k: res.get(k) for k in ("escalation", "escalation_core", "fem", "times") if res.get(k) is not None}
+        return {k: res.get(k) for k in ("escalation", "escalation_core", "fem", "dem", "times") if res.get(k) is not None}
 
     @app.post("/api/jobs/{job_id}/fem/stages")
     async def job_fem_stages(job_id: str, body: FemStagesIn):
@@ -894,6 +951,82 @@ def create_app() -> FastAPI:
         threading.Thread(target=go, daemon=True).start()
         n = int(((j.get("result") or {}).get("safety") or {}).get("summary", {}).get("read") or 0)
         return {"state": "running", "model": body.model, "passes": body.passes, "estimate_seconds": int(round(n * (CLAUDE_SECONDS if cloud else safety_ai.seconds_per_message(body.model)) * len(body.passes) * (1.1 if "hate" in body.passes else 1)))}
+
+    # ---- Hermit AI reader: every message read by the AI (cues, escalation, High Risk) in one run. The Claude login is the default and needs the tick; the local Ollama is selectable. Nothing is stored.
+    @app.post("/api/jobs/{job_id}/hermit/read")
+    async def hermit_read_start(job_id: str, body: HermitReadIn):
+        j = store.job(job_id); r = _requests.get(job_id)
+        if j is None or r is None: return err(404, "job_not_found", "That result is gone. Please run the analysis again.")
+        if j["state"] != "done": return err(409, "result_not_ready", "There is no result to read yet. Try again in a moment.")
+        up = store.job_upload(job_id)
+        if up is None: return err(404, "upload_not_found", "That file is gone. Please upload your chat again.")
+        cloud = body.engine == "claude_cli"; model = body.model or (config.CLAUDE_CLI_DEFAULT_MODEL if cloud else None)
+        if cloud:
+            if not callers.claude_cli_available(): return err(400, "claude_cli_unavailable", callers.plain("claude_cli_missing"))
+            if body.consent is not True: return err(400, "consent_required", "Tick the box to say the text may go to Anthropic first.")
+            if model not in [i for i, _ in config.CLAUDE_CLI_MODELS]: return err(422, "model_not_installed", "That Claude model is not offered.")
+        else:
+            models = callers.ollama_models()
+            if not models: return err(503, "ollama_unavailable", "The local Ollama is not running, so the AI reading cannot start.")
+            model = model or next((m["id"] for m in models if m["id"].startswith("qwen2.5:14b")), models[0]["id"])
+            if model not in [m["id"] for m in models]: return err(422, "model_not_installed", "That model is not installed in Ollama.")
+        cur = _hermit_reads.get(job_id)
+        if cur and cur["state"] == "running": return err(409, "already_reading", "The AI is already reading this chat.")
+        state = {"state": "running", "model": model, "done": 0, "total": 0, "started": time.monotonic(), "result": None, "error": None, "caller": None, "teach": [] if body.teach else None}
+        _hermit_reads[job_id] = state
+        for k in [k for k in _hermit_reads if store.job(k) is None]: del _hermit_reads[k]
+        req = {**r, "engine": {"key": "rules", "model": None, "mode": None}, "tracks": [], "tracks_min": None}
+
+        def go():
+            try:
+                with _slots:
+                    req["focus_plan"] = _focus_plan(req, None, up["messages"])
+                    prepared = pipeline.start(up["messages"], req, lambda *a: None)["prepared"]
+                caller = callers.make_caller(body.engine) if cloud else callers.OllamaCaller(num_ctx=8192, num_predict=900); state["caller"] = caller
+                def tick(done, total): state["done"], state["total"] = done, total
+                res = asyncio.run(hermit_reader.read_chat(prepared, model=model, engine=body.engine, consent=body.consent, caller=caller, progress=tick, teacher=state["teach"]))
+                if state["state"] == "running":
+                    state["state"] = "done"; state["result"] = hermit_reader.to_json(res, prepared, model)
+            except Exception as e:
+                log.error("hermit reading failed: %s", type(e).__name__)
+                if state["state"] == "running": state["state"] = "error"; state["error"] = "internal"
+            finally: state["caller"] = None
+        threading.Thread(target=go, daemon=True).start()
+        n = int(((j.get("result") or {}).get("safety") or {}).get("summary", {}).get("read") or 0)
+        return {"state": "running", "model": model, "engine": body.engine, "estimate_seconds": int(round(n * (CLAUDE_SECONDS if cloud else safety_ai.seconds_per_message(model)) * 3))}
+
+    @app.get("/api/jobs/{job_id}/hermit/read")
+    def hermit_read_status(job_id: str):
+        s = _hermit_reads.get(job_id)
+        if s is None: return err(404, "not_started", "No AI reading was started for this result.")
+        out = {"state": s["state"], "model": s["model"], "done": s["done"], "total": s["total"], "seconds": int(time.monotonic() - s["started"]), "error": s["error"]}
+        if s["state"] == "done" and s["result"] is not None: out["result"] = s["result"]
+        if s.get("teach") is not None: out["teach_count"] = len(s["teach"])
+        return out
+
+    @app.post("/api/jobs/{job_id}/hermit/teach")
+    def hermit_teach_save(job_id: str):
+        """Saves the held teaching examples (masked text only) to one private file on THIS computer, then forgets them. Only after a reading that was started with teach on."""
+        s = _hermit_reads.get(job_id)
+        if s is None or s.get("teach") is None: return err(404, "nothing_to_save", "No teaching examples were kept for this reading.")
+        if s["state"] != "done": return err(409, "result_not_ready", "The reading is not finished yet.")
+        if not s["teach"]: return err(404, "nothing_to_save", "No teaching examples were kept for this reading.")
+        try: out = hermit_reader.write_teacher(s["teach"])
+        except Exception as e:
+            log.error("teaching file failed: %s", type(e).__name__); return err(500, "write_failed", "The teaching file could not be saved.")
+        s["teach"] = []
+        return {"ok": True, "name": out["name"], "count": out["count"]}
+
+    @app.delete("/api/jobs/{job_id}/hermit/read")
+    def hermit_read_stop(job_id: str):
+        s = _hermit_reads.get(job_id)
+        if s is not None and s["state"] == "running":
+            c = s.get("caller")
+            try:
+                if c is not None: c.cancel()
+            except Exception as e: log.error("stop failed: %s", type(e).__name__)
+            s["state"] = "stopped"
+        return {"ok": True}
 
     # ---- Predictive analytics: the AI adds reasons to a forecast (the numbers are made in the page by a fixed model). Same engines and the same tick as the High Risk reading.
     @app.post("/api/jobs/{job_id}/predict/reasons")
@@ -1041,6 +1174,7 @@ def create_app() -> FastAPI:
 
     from . import review_routes
     app.include_router(ingest.router)                                         # Live Source: a chat program pushes messages (ingest.py); the text stays in memory
+    app.include_router(live_twitch.router)                                    # Live Twitch: reads one public channel as a guest (live_twitch.py); the text stays in memory
     app.include_router(review_routes.router)                                  # Review and teaching: its own module and routes (README, "Review and teaching"); before the static mount
     from . import teach_routes
     app.include_router(teach_routes.router)                                   # Teaching files from the Tracks: its own module and routes (README, "Teaching files from the Tracks")

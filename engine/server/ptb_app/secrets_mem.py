@@ -5,7 +5,8 @@ import threading
 from . import config
 
 _lock = threading.Lock()
-_keys = {"anthropic": "", "openai": ""}
+_keys = {"anthropic": "", "openai": "", "youtube": "", "reddit_id": "", "reddit_secret": ""}
+_ENV = {"youtube": "YOUTUBE_API_KEY", "reddit_id": "REDDIT_CLIENT_ID", "reddit_secret": "REDDIT_CLIENT_SECRET"}          # the Source page's scrapers (scrape.py): a key given at runtime, else the environment
 
 
 def set_key(k: str, which: str = "anthropic") -> None:
@@ -18,7 +19,9 @@ def clear_key(which: str = "anthropic") -> None:
 
 def get_key(which: str = "anthropic") -> str:
     """The runtime key if one was given, else the one in the environment, else an empty string."""
+    import os
     with _lock:
+        if which in _ENV: return _keys.get(which) or os.getenv(_ENV[which], "").strip()
         return _keys.get(which) or (config.env_openai_key() if which == "openai" else config.env_key())
 
 

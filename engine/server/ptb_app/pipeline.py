@@ -33,10 +33,11 @@ from typing import Any, Callable, Collection, Mapping, Sequence
 
 from . import ai_run, big_picture, callers, categories, chat_danger, config, contexts, estimate, handoff_extra, hints as hints_mod, language_guess, levels, pattern_detect, pattern_lexicon as lex, patterns, patterns_ai, tracks as tracks_mod, tracks_ai, verify
 import logging
-from . import empathy_result, escalation_adapter, fem_adapter, fem_as_core, felixa_safety, talk_flow
+from . import empathy_result, escalation_adapter, fem_adapter, fem_as_core, felixa_safety, hermit_reader, hermit_tem, talk_flow
 
 log = logging.getLogger("ptb")
 from .callers import FATAL, LlmError, plain
+from .felixa_fem import dem as dem_model
 from .engine import be_acts, be_stance, org_signals, ptb_boundary, ptb_catalogue, ptb_config, ptb_cues, ptb_engine, ptb_reader, ptb_specs
 from .engine.ptb_types import CueHit, MsgRecord
 from .parsing import iso, ID_KEYS
@@ -1089,13 +1090,18 @@ def assemble(st: Mapping, stage: str, ai: "ai_run.Outcome | None" = None, readin
     if "escalation" in (req.get("tracks") or ()):
         core_esc = escalation_adapter.run(prepared, all_flags, banter=banter); out["escalation"] = core_esc
         if config.escalation_engine() == "fem" and not req.get("fem"):          # step H (a FEM reading asked for in the FEM tab, with its own reader, is made below and applied by the endpoint): the app shows FEM's stages (in the Core's shape); the Core's own answer stays beside it as `escalation_core`, and the FEM tab can switch back
-            fem_res = fem_adapter.with_profile(fem_adapter.run_safe, prepared, all_flags, req.get("context"), req.get("fem_profile"), banter, None, True)
+            fem_res = fem_adapter.with_profile(fem_adapter.run_safe, prepared, all_flags, req.get("context"), req.get("fem_profile"), banter, req.get("hermit_fem"), True)
             applied = fem_as_core.overlay(core_esc, fem_res)
             if applied is not None and applied.get("stage_source", {}).get("engine") == "felixa_fem": out["fem"] = fem_res; out["escalation"] = applied; out["escalation_core"] = core_esc
         out["talk_flow"] = talk_flow.run_safe(prepared, out["escalation"], banter)
-    if req.get("fem") and "escalation" in (req.get("tracks") or ()): out["fem"] = fem_adapter.with_profile(fem_adapter.run_safe, prepared, all_flags, req.get("context"), req.get("fem_profile"), banter, req.get("fem_reader"), bool(req.get("fem_order_fallback", True)))          # FEM (experimental, beside the Core, only when asked for through /api/jobs/{id}/fem): never replaces the Core's answer
+    if req.get("fem") and "escalation" in (req.get("tracks") or ()): out["fem"] = fem_adapter.with_profile(fem_adapter.run_safe, prepared, all_flags, req.get("context"), req.get("fem_profile"), banter, req.get("fem_reader") or req.get("hermit_fem"), bool(req.get("fem_order_fallback", True)))          # FEM (experimental, beside the Core, only when asked for through /api/jobs/{id}/fem): never replaces the Core's answer
     out.update(_safety(prepared))                                                                    # FELIXA Safety (FBSI): word rules only; every risk match is held for a person, none is an alert
+    try:
+        from .felixa_fem import dem as dem_mod
+        if dem_mod.DEM_ON and out.get("fem"): out["dem"] = dem_mod.from_results(prepared, out["fem"], (out.get("safety") or {}).get("tem"))          # DEM (held, unvalidated): its own key; nothing else in the result changes. A failure leaves it out.
+    except Exception: pass
     if req.get("tracks"): out["times"] = message_times(prepared)                                       # when each message was written, for the Escalation page (None when the chat has no times)
+    if "fem" in out and dem_model.DEM_ON: out["dem"] = dem_model.read(out["fem"], (out.get("safety") or {}).get("tem"), None, {m["i"]: m["label"] for m in prepared})          # DEM describes the falls FEM and TEM already show (held, unvalidated); only when FEM was read; with DEM_ON off the result is as before
     if changes_from is not None: out["changes"] = compare_stages(changes_from, out)
     return out
 
@@ -1159,6 +1165,42 @@ def compare_stages(first: Mapping, final: Mapping) -> dict:
     return c
 
 
+HERMIT_NOTE = "The Hermit AI reader read every message. The AI hints, the AI patterns and the checks of findings were not run in this mode. TEM was fed by the AI only (no word lists)."
+
+
+def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], None], tell: Callable[[int, int | None], None], partial: Callable[[dict], None] | None) -> dict:
+    """The run with the Hermit AI reader (hermit_reader) in place of the old AI reading: every message is read by the AI (no word-rule selection, no hand-off screen for the reader), for the cues, escalation and High Risk.
+    The cues go to the engine through `Reading` exactly as the old reading's did; a message the AI did not read is not in `read_ok`, so it is never counted as calm. The word rules of `start` still run (the first result and the word-rule screen
+    stay as they are); only their use as the AI's filter is gone. What Hermit read besides the cues is in result["hermit"] (escalation candidates and High Risk in the shape of safety_ai, `not_read`, `notice`). The engine key stays the
+    real engine (claude_cli or ollama), so the timings, limits and labels work as before. The tick for a cloud engine was checked before the run (main.resolve_engine); hermit_reader checks it again."""
+    engine_key, model = st["engine_key"], st["model"]; eng = req["engine"]; prepared = st["prepared"]
+    reading = Reading([], st["cap"], "screening"); first = None
+    if partial is not None:
+        first = assemble(st, "rules", reading=reading); partial(first); tell(5, None)
+    say("Reading with Hermit", 0, 1)
+
+    def tick(done: int, total: int) -> None:
+        say("Reading with Hermit", done, max(total, 1)); tell(5 + int(85 * done / max(total, 1)), None)
+    res = asyncio.run(hermit_reader.read_chat(prepared, model=model, engine=engine_key, consent=bool(eng.get("consent")), caller=caller, progress=tick))
+    hits, ok = hermit_reader.reading_parts(res, prepared); reading.hits, reading.read_ok = hits, ok
+    cues = res.coverage.get("cues", {}); reading.batches = cues.get("windows_ok", 0) + cues.get("windows_failed", 0); reading.failed = cues.get("windows_failed", 0)
+    if not any("ok" in st_.values() for st_ in res.status.values()):                                    # nothing was read by any layer: the AI was asked and nothing came back
+        codes = Counter(); [codes.update(c.get("reasons", {})) for c in res.coverage.values()]
+        err = res.info.get("refused") or getattr(caller, "last_error", None) or (codes.most_common(1)[0][0] if codes else "call_failed")
+        raise AnalysisError(err, plain(err))
+    ai = ai_run.Outcome(); say("Writing the result", 0, 1)
+    st = {**st, "req": {**st["req"], "hermit_fem": hermit_reader.fem_reader_info(res, model)}}                          # FEM reads the escalation candidates Hermit proposed (the checker still checks each one)
+    out = assemble(st, "final", ai=ai, reading=reading, changes_from=first, cand=candidates(st, "final", ai, reading))
+    out["summary"]["notes"] = [*[n.replace("Felixa set them aside.", "The Hermit reader read them too, like every message.") for n in out["summary"].get("notes", [])], HERMIT_NOTE, *([res.notice] if res.notice else [])]
+    out["hermit"] = {"reader_version": hermit_reader.READER_VERSION, "escalation": {**{k: sorted(v) if isinstance(v, set) else v for k, v in hermit_reader.escalation_pass(res).items()}},
+                     "high_risk": hermit_reader.high_risk_result(res, prepared, model), "not_read": {l: list(v) for l, v in res.not_read.items()}, "status_counts": {l: {k: v for k, v in c.items() if k in ("ok", "missing", "unparsable", "skipped", "unavailable")} for l, c in res.coverage.items()},
+                     "notice": res.notice, **{k: v for k, v in hermit_tem.read(res, prepared, model, (req.get("context") or {}).get("game_setting")).items()}}
+    merged = hermit_tem.merge_into_safety(out.get("safety"), out["hermit"]["high_risk"], out["hermit"])                  # the AI's High Risk and Toxic matches join the Safety list; TEM there is the AI-fed one
+    if merged is not None: out["safety"] = merged
+    if dem_model.DEM_ON and "fem" in out: out["dem"] = dem_model.read(out["fem"], out["hermit"].get("tem"), list(res.dem) if "ok" in res.status.get("dem", {}).values() else None, {m["i"]: m["label"] for m in prepared})                 # DEM over FEM and the Hermit-fed TEM
+    return out
+
+
 def run(all_msgs: Sequence[Mapping], req: Mapping, caller=None, progress: Callable[[str, int, int], None] | None = None, partial: Callable[[dict], None] | None = None,
         meter: Callable[[int, int | None], None] | None = None) -> dict:
     """The whole analysis. `req` is the validated request as plain values (timeframe, volume, sensitivity, engine {key, model, mode}, context {key, areas as labels}). Blocking; call it from a worker thread.
@@ -1172,6 +1214,7 @@ def run(all_msgs: Sequence[Mapping], req: Mapping, caller=None, progress: Callab
         last[0] = (stage, done, total); say0(stage, done, total)
     st = start(all_msgs, req, say); st["look"] = lambda: say0(*last[0]); engine_key = st["engine_key"]
     if engine_key == "rules": return assemble(st, "final")
+    if (req.get("engine") or {}).get("reader") == "hermit": return run_hermit(st, req, caller, say, tell, partial)
     mode = st["mode"]; model = st["model"]; first = None
     none = bool((req.get("focus_plan") or {}).get("none"))                                                  # no category is taken under consideration: the AI is given nothing to read for them, only the Tracks
     reading = Reading([] if none else st["prepared"], st["cap"], mode, look=st["look"])

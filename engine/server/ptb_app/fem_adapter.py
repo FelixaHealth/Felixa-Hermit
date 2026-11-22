@@ -213,12 +213,26 @@ def with_profile(run_fn, prepared, flags, context, chosen, banter, reader, order
     return out
 
 
+def repair_candidates(prepared: Sequence[Mapping], rungs: Mapping[int, Sequence[int]]) -> list[dict]:
+    """A repair candidate (ESC-14) for each message the DEM AI reader tagged as a repair (rung 3), aimed at the writer of the nearest earlier message by someone else. FEM's checker decides whether it is kept."""
+    out: list[dict] = []; last_by: dict = {}
+    for p in prepared:
+        n = int(p["i"]); who = p.get("label")
+        if 3 in rungs.get(n, ()):
+            tgt = next((w for w, (_, k) in sorted(last_by.items(), key=lambda kv: -kv[1][1]) if w != who), None)
+            out.append({"n": n, "codes": ["ESC-14"], "strength": 1, "target": tgt, "stance": "endorsed", "source": "ai", "signs": ["repair"], "source_ref": "DEM AI reader: repair"})
+        last_by[who] = (n, n)
+    return out
+
+
 def run_safe(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any = None, banter: str = "standard", reader: Mapping | None = None, order_fallback: bool = True) -> dict:
     """FEM phase 2 for the app. It never raises: any failure ends in an answer that says FEM could not read the chat (never "calm"), and the log holds the error type, never text.
     `reader`: {"model": an Ollama model of this computer}: the AI reader (fem_reader.py) reads first and its findings go to the checker with the word rules. If the reader does not work for any window the answer is "not read"."""
     try:
         extra: list = []; info = None
-        if reader and reader.get("model"):
+        if reader and reader.get("candidates") is not None:                                                  # an AI reader that already read (Hermit): its candidates are used as they are, nothing is asked again
+            extra = list(reader["candidates"]); info = {k: v for k, v in reader.items() if k != "candidates"}
+        elif reader and reader.get("model"):
             import asyncio
             from . import fem_reader
             try: got = asyncio.run(fem_reader.read(prepared, str(reader["model"]))); extra = got.pop("candidates"); info = got
@@ -226,7 +240,26 @@ def run_safe(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile
                 import logging
                 logging.getLogger("ptb.fem").error("fem reader failed: %s", type(e).__name__)
                 info = {"model": str(reader["model"]), "windows": 1, "failed_windows": 1, "reasons": [type(e).__name__], "messages_total": len(prepared), "messages_read": 0}
-        return run(prepared, flags, profile, banter, phase=2, extra=extra, reader=info, order_fallback=order_fallback)
+        dem_info = dem_rungs = None
+        if reader and reader.get("model"):          # DEM's own AI pass (dem_ai.py, same model, same computer) goes first: a message it tags as a repair (rung 3) is handed to FEM as a repair candidate, which FEM's checker checks like any other; FEM's cool-down then follows its own rule. A failure leaves DEM "not read" and never stops FEM.
+            try:
+                from .felixa_fem import dem as dem_mod
+                if dem_mod.DEM_ON:
+                    import asyncio
+                    from . import dem_ai
+                    got = asyncio.run(dem_ai.read(prepared, str(reader["model"]))); rungs = got.pop("rungs"); dem_info = got
+                    if got["windows"] and got["failed_windows"] < got["windows"]:
+                        dem_rungs = {str(k): v for k, v in rungs.items()}
+                        extra = list(extra) + repair_candidates(prepared, rungs)
+            except Exception as e:                                                                          # noqa: BLE001
+                import logging
+                logging.getLogger("ptb.fem").error("dem reader failed: %s", type(e).__name__)
+                dem_info = {"model": str(reader["model"]), "windows": 1, "failed_windows": 1, "reasons": [type(e).__name__]}
+        res = run(prepared, flags, profile, banter, phase=2, extra=extra, reader=info, order_fallback=order_fallback)
+        if isinstance(res, dict) and dem_info is not None:
+            res["dem_reader"] = dem_info
+            if dem_rungs is not None: res["dem_rungs"] = dem_rungs
+        return res
     except Exception as e:                                                                                  # noqa: BLE001
         import logging
         logging.getLogger("ptb.fem").error("fem failed: %s", type(e).__name__)

@@ -1,17 +1,17 @@
-"""Live Source: a chat program (the Vibecheck bot for Discord, an app, a game server) pushes each message to Radar as it is written. See docs/SOURCE_LIVE_DISCORD.md.
+"""Live Source: a chat program (the Vibecheck bot for Discord, an app, a game server) pushes each message to Felixa Hermit as it is written. See docs/SOURCE_LIVE_DISCORD.md.
 
   POST   /api/sources            make a live source; the key is in the answer ONCE (only its SHA-256 is kept)            (the owner's page; behind the access code)
   GET    /api/sources            the live sources: label, channels, counts, people. Never a message.                       (the owner's page)
   DELETE /api/sources/{id}       revoke the key and drop the window                                                       (the owner's page)
   POST   /api/sources/upload     a chat file or a voice file read into a source (main.py reads it; this module keeps the messages in memory only)
-  GET    /api/sources/{id}/segments, PUT /api/sources/{id}/speakers   the lines of a voice file, and who spoke each (Person A, B, C)
+  GET    /api/sources/{id}/segments, PUT /api/sources/{id}/speakers   the lines of a voice file, and who spoke each (P1, P2, P3)
   POST   /api/ingest             one message or a batch, with  Authorization: Bearer <key>                                (the sender; it has no cookie, so the key is its lock)
 
 What is kept, and where:
   - The text of a message lives ONLY in this program's memory, in a window per source (the last `max_messages`, and nothing older than `max_hours`). A restart empties every window on purpose.
     Nothing of a message is written to disk and nothing of it is logged.
   - On disk (`<data dir>/live_sources.json`, mode 600) is only the setup of each source: id, label, the SHA-256 of its key, the window size, the time it was made.
-  - A sender sends a `person` that it has already made anonymous (a keyed hash). Radar never sees a name or a platform id; it turns each distinct value into Person A, B, C in order of first appearance.
+  - A sender sends a `person` that it has already made anonymous (a keyed hash). Felixa Hermit never sees a name or a platform id; it turns each distinct value into P1, P2, P3 in order of first appearance.
 Every body is strict (an unknown field is a 422), every size is capped, a key that is wrong or revoked is 401 with no hint about which, and a sender that is too fast is 429.
 """
 from __future__ import annotations
@@ -33,7 +33,7 @@ BATCH_MAX = 100                  # messages in one request
 BODY_MAX = 400_000               # bytes of one request
 MAX_SOURCES = 50
 MAX_UPLOADS = 50
-LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+NUMBERS = "123456789"                      # who spoke: P1 to P9
 MAX_WINDOW = 5000
 DEFAULT_WINDOW = 1000
 DEFAULT_HOURS = 24
@@ -81,7 +81,7 @@ def _save() -> None:
     p = _path(); p.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     tmp = p.with_suffix(".tmp")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w", encoding="utf-8") as f: json.dump({"sources": list(_sources.values())}, f)
+    with os.fdopen(fd, "w", encoding="utf-8") as f: json.dump({"sources": [s for s in _sources.values() if not s.get("ephemeral")]}, f)          # (a source that reads a public chat by itself is not kept: a restart ends its reader)
     os.replace(tmp, p)
 
 
@@ -92,10 +92,8 @@ def _hash(key: str) -> str:
 # ---- the window (memory only) ----------------------------------------------------------------------------------------------------------------------------------------------
 
 def label_of(n: int) -> str:
-    """Person A, B, ... Z, AA, AB ... (the same names the rest of Radar uses)."""
-    s = ""; n += 1
-    while n: n, r = divmod(n - 1, 26); s = chr(65 + r) + s
-    return "Person " + s
+    """P1, P2, P3 ... in order of first appearance."""
+    return "P" + str(n + 1)
 
 
 class Window:
@@ -138,6 +136,33 @@ def snapshot(source_id: str, channel: Optional[str] = None) -> list[dict]:
         if w is None: return []
         w.prune(time.time())
         return [dict(m) for m in sorted(w.msgs, key=lambda m: m["t"]) if channel is None or m["channel"] == channel]
+
+
+REVOKE_HOOKS: list = []          # called with the id of a source that is revoked (the Twitch reader stops itself)
+
+
+def make_ephemeral(label: str, kind: str, *, max_messages: int = DEFAULT_WINDOW, max_hours: int = DEFAULT_HOURS) -> str:
+    """A live source that Felixa Hermit fills by itself (a reader of a public chat), so it has no key and is never written to disk."""
+    with _lock:
+        _load()
+        if len(_sources) >= MAX_SOURCES: raise ValueError("too_many")
+        sid = "src_" + secrets.token_hex(6)
+        _sources[sid] = {"id": sid, "label": label, "key_sha256": _hash(secrets.token_urlsafe(32)), "max_messages": max_messages, "max_hours": max_hours,
+                         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "k": kind, "ephemeral": True}
+        return sid
+
+
+def add_live(source_id: str, who: str, text: str, t: float, channel: str) -> bool:
+    """One message from a reader that is part of this program. `who` is already anonymous (a keyed hash). False when it is not kept (full, too old, empty)."""
+    text = "".join(ch for ch in text if ch >= " " and ch != "\x7f").strip()[:TEXT_MAX]
+    if not text: return False
+    with _lock:
+        s = _sources.get(source_id)
+        if s is None: return False
+        w = _windows.get(source_id)
+        if w is None: w = _windows[source_id] = Window(s["max_messages"], s["max_hours"])
+        now = time.time(); w.fast(0, now)                                       # (only trims the one-minute list; a busy chat is not refused)
+        return w.add(who, text, t, channel, None, now)
 
 
 def exists(source_id: str) -> bool:
@@ -233,12 +258,12 @@ def _public(sid: str) -> dict:
 def make_source(body: SourceIn):
     with _lock:
         _load()
-        if len(_sources) >= MAX_SOURCES: return err(409, "too_many", "That is as many live sources as Radar keeps. Remove one first.")
+        if len(_sources) >= MAX_SOURCES: return err(409, "too_many", "That is as many live sources as Felixa Hermit keeps. Remove one first.")
         sid = "src_" + secrets.token_hex(6); key = KEY_PREFIX + secrets.token_urlsafe(32)
         _sources[sid] = {"id": sid, "label": body.label, "key_sha256": _hash(key), "max_messages": body.max_messages, "max_hours": body.max_hours,
                          "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "k": body.kind}
         _save()
-        return {**_public(sid), "key": key, "key_note": "Shown once. Radar keeps only a fingerprint of it."}
+        return {**_public(sid), "key": key, "key_note": "Shown once. Felixa Hermit keeps only a fingerprint of it."}
 
 
 @router.get("/api/sources")
@@ -253,6 +278,9 @@ def revoke_source(sid: str):
         _load()
         if sid in _uploads: _uploads.pop(sid); return {"ok": True}
         if sid not in _sources: return err(404, "not_found", "There is no such source.")
+        for h in REVOKE_HOOKS:
+            try: h(sid)
+            except Exception: pass
         _sources.pop(sid); _windows.pop(sid, None); _save()
         return {"ok": True}
 
@@ -266,7 +294,7 @@ def _public_upload(uid: str) -> dict:
 
 
 def add_upload(label: str, k: str, fmt: str, messages: list[dict], *, relative: bool = False, incomplete: int = 0, partial: bool = False, needs_speakers: bool = False) -> Optional[dict]:
-    """Keeps an uploaded chat as a source. People become Person A, B, C in order of first appearance (a name from the file is not kept); a voice file has no speakers yet (`needs_speakers`): its lines wait for
+    """Keeps an uploaded chat as a source. People become P1, P2, P3 in order of first appearance (a name from the file is not kept); a voice file has no speakers yet (`needs_speakers`): its lines wait for
     PUT /api/sources/{id}/speakers. None when there is no room for one more."""
     with _lock:
         _load()
@@ -297,7 +325,7 @@ class SpeakersIn(Strict):
     @field_validator("persons")
     @classmethod
     def _letters(cls, v):
-        if any(len(x) != 1 or x not in LETTERS for x in v): raise ValueError("persons")
+        if any(len(x) != 1 or x not in NUMBERS for x in v): raise ValueError("persons")
         return v
 
 
@@ -307,7 +335,7 @@ def speakers(sid: str, body: SpeakersIn):
         _load(); u = _uploads.get(sid)
         if u is None or u["status"] != "Add who spoke": return err(404, "not_found", "There is nothing to mark in that source.")
         if len(body.persons) != len(u["messages"]): return err(422, "invalid_request", "That did not work. Mark every part.")
-        for m, x in zip(u["messages"], body.persons): m["who"] = "Person " + x
+        for m, x in zip(u["messages"], body.persons): m["who"] = "P" + x
         u["status"] = "Ready"
         return _public_upload(sid)
 

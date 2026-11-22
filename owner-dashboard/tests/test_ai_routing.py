@@ -22,7 +22,7 @@ class Fake(BaseHTTPRequestHandler):
         n = int(self.headers.get("Content-Length", 0)); body = self.rfile.read(n)
         if self.path == "/api/upload": return self._send({"upload_id": "u1"})
         if self.path.endswith("/tracks"): return self._send({"talk_flow": {"exchanges": [{"messages": [{"stance": "disagree"}, {"stance": "agree"}, {"stance": "disagree"}]}]}, "escalation": {"summary": {"highest_stage": "S3", "resolved": 2}}})
-        if self.path == "/api/analyse": e = json.loads(body)["engine"]; STATE["seen"].append(e["key"]); STATE["consent"].append(e.get("consent_cloud")); return self._send({"job_id": "j1"})
+        if self.path == "/api/analyse": e = json.loads(body)["engine"]; STATE["seen"].append(e["key"]); STATE["consent"].append(e.get("consent_cloud")); STATE.setdefault("eng", []).append(e); return self._send({"job_id": "j1"})
         self.send_response(404); self.end_headers()
 
 class T(unittest.TestCase):
@@ -82,6 +82,13 @@ class T(unittest.TestCase):
         r = ec.analyse("t", "Main", "c.txt", b"x")
         self.assertEqual((r["engine"], STATE["seen"], STATE["consent"]), ("claude_login", ["claude_cli"], [True]))
         self.assertEqual(self.rec[-1][3], "claude_login")                       # recorded as its own service
+    def test_ai_readers_use_the_hermit_reader_and_rules_do_not(self):
+        STATE["eng"] = []
+        STATE["engines"] = {"ollama": True, "rules": True}; os.environ["HERMIT_OLLAMA_MODEL"] = "qwen2.5:14b"
+        try: ec.analyse("t", "Main", "c.txt", b"x")
+        finally: os.environ.pop("HERMIT_OLLAMA_MODEL")
+        STATE["engines"] = {"ollama": False, "rules": True}; ec.analyse("t", "Main", "c.txt", b"x")
+        self.assertEqual(STATE["eng"], [{"key": "ollama", "reader": "hermit", "model": "qwen2.5:14b"}, {"key": "rules"}])
     def test_ollama_comes_before_claude_login(self):
         STATE["engines"] = {"ollama": True, "rules": True, "claude_cli": True}; os.environ["HERMIT_CLAUDE_LOGIN"] = "1"
         self.assertEqual(ec.status()["engine"], "hermit_engine")
