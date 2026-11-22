@@ -8,7 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest import mock
 import engine_connector as ec, store, services
 
-STATE = {"engines": {}, "seen": []}
+STATE = {"engines": {}, "seen": [], "consent": []}
 RESULT = {"conflict": {"summary": {"incidents": 3}}, "summary": {"messages_in_scope": 10, "messages_handoff": 1, "participants": ["A", "B"]}, "levels": [{"level": 1, "count": 6}, {"level": 3, "count": 3}, {"level": 5, "count": 1}]}
 
 class Fake(BaseHTTPRequestHandler):
@@ -22,7 +22,7 @@ class Fake(BaseHTTPRequestHandler):
         n = int(self.headers.get("Content-Length", 0)); body = self.rfile.read(n)
         if self.path == "/api/upload": return self._send({"upload_id": "u1"})
         if self.path.endswith("/tracks"): return self._send({"talk_flow": {"exchanges": [{"messages": [{"stance": "disagree"}, {"stance": "agree"}, {"stance": "disagree"}]}]}, "escalation": {"summary": {"highest_stage": "S3", "resolved": 2}}})
-        if self.path == "/api/analyse": STATE["seen"].append(json.loads(body)["engine"]["key"]); return self._send({"job_id": "j1"})
+        if self.path == "/api/analyse": e = json.loads(body)["engine"]; STATE["seen"].append(e["key"]); STATE["consent"].append(e.get("consent_cloud")); return self._send({"job_id": "j1"})
         self.send_response(404); self.end_headers()
 
 class T(unittest.TestCase):
@@ -39,7 +39,9 @@ class T(unittest.TestCase):
     def tearDownClass(cls):
         for x in cls.patches: x.stop()
         cls.srv.shutdown()
-    def setUp(self): STATE["seen"].clear()
+    def setUp(self):
+        STATE["seen"].clear(); STATE["consent"].clear()
+        for k in ("HERMIT_CLAUDE_LOGIN", "HERMIT_READER"): os.environ.pop(k, None)
 
     def test_ollama_used_when_available(self):
         STATE["engines"] = {"ollama": True, "rules": True}
@@ -72,11 +74,26 @@ class T(unittest.TestCase):
         old = ec.BASE; ec.BASE = "http://127.0.0.1:9"
         try: self.assertEqual(ec.status(), {"connected": False, "engine": None})
         finally: ec.BASE = old
-    def test_claude_login_not_a_recordable_service(self):
-        self.assertNotIn("claude_login", services.SERVICES); self.assertNotIn("claude", services.SERVICES)
-        self.assertFalse(services.SERVICES["hermit_engine"]["ai"])  # "ai" means billed per token with a priced model; local Ollama has no token price
-
-if __name__ == "__main__": unittest.main()
+    def test_claude_login_used_only_when_switched_on(self):
+        STATE["engines"] = {"ollama": False, "rules": True, "claude_cli": True}
+        self.assertEqual(ec.status()["engine"], "word_rules")                  # switch off: backup, not Claude
+        os.environ["HERMIT_CLAUDE_LOGIN"] = "1"
+        self.assertEqual(ec.status()["engine"], "claude_login")
+        r = ec.analyse("t", "Main", "c.txt", b"x")
+        self.assertEqual((r["engine"], STATE["seen"], STATE["consent"]), ("claude_login", ["claude_cli"], [True]))
+        self.assertEqual(self.rec[-1][3], "claude_login")                       # recorded as its own service
+    def test_ollama_comes_before_claude_login(self):
+        STATE["engines"] = {"ollama": True, "rules": True, "claude_cli": True}; os.environ["HERMIT_CLAUDE_LOGIN"] = "1"
+        self.assertEqual(ec.status()["engine"], "hermit_engine")
+        ec.analyse("t", "Main", "c.txt", b"x"); self.assertEqual((STATE["seen"], STATE["consent"]), (["ollama"], [None]))
+    def test_forced_reader_never_falls_back_silently(self):
+        STATE["engines"] = {"ollama": False, "rules": True, "claude_cli": True}
+        os.environ["HERMIT_READER"] = "ollama"; self.assertEqual(ec.status()["engine"], None)
+        with self.assertRaises(RuntimeError): ec.analyse("t", "Main", "c.txt", b"x")
+        os.environ["HERMIT_READER"] = "claude_login"; self.assertEqual(ec.status()["engine"], None)     # forced, but the owner switch is off
+        os.environ["HERMIT_CLAUDE_LOGIN"] = "1"; self.assertEqual(ec.status()["engine"], "claude_login")
+    def test_services_known(self):
+        self.assertIn("claude_login", services.SERVICES); self.assertFalse(services.SERVICES["claude_login"]["ai"])  # "ai" = billed per token with a priced model; neither Ollama nor the login has a token price
 
 class SetupCheck(unittest.TestCase):
     def test_check_setup_against_local_dashboard(self):

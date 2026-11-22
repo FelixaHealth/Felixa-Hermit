@@ -213,7 +213,7 @@ async function engine() {
   try {
     const e = await api('/api/engine'), el = $('eng'); el.hidden = false;
     el.className = 'eng ' + (e.engine === 'hermit_engine' ? 'ok' : e.connected ? 'warn' : 'down');
-    el.textContent = e.engine === 'hermit_engine' ? 'Hermit engine connected' : e.engine === 'word_rules' ? 'Backup: word rules' : 'Engine not reachable';
+    el.textContent = e.engine === 'hermit_engine' ? 'Hermit engine connected (Ollama)' : e.engine === 'claude_login' ? 'Testing: Claude login' : e.engine === 'word_rules' ? 'Backup: word rules' : 'Engine not reachable';
   } catch (e) {}
 }
 /* ---- keys (owner only): remembered keys, allowed per organization or workplace ---- */

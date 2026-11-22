@@ -1,9 +1,14 @@
-"""The Hermit engine runs behind Felixa Hermit. A chat file goes to the engine on this machine; only the NUMBERS are kept, the text is dropped.
-Engine: the Hermit engine when it is ready; otherwise the word rules (backup). Never a Claude login."""
+"""The Hermit engine runs behind Felixa Hermit. A chat file goes to the engine; only the NUMBERS are kept, the text is dropped.
+Readers, in order: Ollama (the Hermit engine's AI reader), then the Claude login ONLY when the owner switches it on (HERMIT_CLAUDE_LOGIN=1, for testing, made-up chats), then the word rules (backup).
+HERMIT_READER=auto (default) | ollama | claude_login | rules forces one reader. The Claude login sends the chat text to Anthropic: the owner's switch is the consent, and it is never on by default."""
 import json, os, time, urllib.request, uuid
 import store
 
 BASE = os.environ.get("HERMIT_ENGINE_URL", "http://127.0.0.1:8795").rstrip("/")
+KEYS = {"hermit_engine": "ollama", "claude_login": "claude_cli", "word_rules": "rules"}      # Hermit's name of a reader -> the engine's key
+
+def _claude_login_on(): return os.environ.get("HERMIT_CLAUDE_LOGIN", "0") == "1"
+def _forced(): return (os.environ.get("HERMIT_READER") or "auto").strip().lower()
 
 def _get(path, timeout=5):
     with urllib.request.urlopen(BASE + path, timeout=timeout) as r:
@@ -22,13 +27,20 @@ def _upload(filename, data):
         return json.loads(r.read())
 
 def status():
-    """{connected, engine}: engine is 'hermit_engine', 'word_rules' or None."""
+    """{connected, engine}: engine is 'hermit_engine' (Ollama), 'claude_login' (testing, switched on by the owner), 'word_rules' or None."""
     try:
         engines = {e["key"]: e for e in _get("/api/options", 3)["engines"]}
     except Exception:
         return {"connected": False, "engine": None}
-    if engines.get("ollama", {}).get("available"): return {"connected": True, "engine": "hermit_engine"}
-    return {"connected": True, "engine": "word_rules" if engines.get("rules", {}).get("available") else None}
+    have = {"hermit_engine": bool(engines.get("ollama", {}).get("available")),
+            "claude_login": _claude_login_on() and bool(engines.get("claude_cli", {}).get("available")),
+            "word_rules": bool(engines.get("rules", {}).get("available"))}
+    want = {"ollama": "hermit_engine", "claude_login": "claude_login", "rules": "word_rules"}.get(_forced())
+    if want:                                                   # forced reader: it is used or nothing is (no silent fallback)
+        return {"connected": True, "engine": want if have[want] else None}
+    for k in ("hermit_engine", "claude_login", "word_rules"):
+        if have[k]: return {"connected": True, "engine": k}
+    return {"connected": True, "engine": None}
 
 def _extra(jid, result):
     """Numbers for conflict, disagreement, the highest escalation stage and resolved episodes. Counts only; no text. If the second reading fails the chat still counts, with zeros."""
@@ -50,12 +62,12 @@ def analyse(org_id, workplace, filename, data, days=None, timeout=1800):
     st = status()
     if not st["engine"]: raise RuntimeError("The engine is not reachable")
     if store.find_workplace(org_id, workplace) is None: raise ValueError("unknown workplace")
-    key = "ollama" if st["engine"] == "hermit_engine" else "rules"
+    key = KEYS[st["engine"]]
     up = _upload(filename, data)
     uid = up.get("upload_id") or up.get("id")
     tf = {"mode": "last_days", "days": days} if days else {"mode": "all"}
     jid = _post_json("/api/analyse", {"upload_id": uid, "timeframe": tf, "volume": {"mode": "all"}, "sensitivity": "balanced",
-                                      "engine": {"key": key}, "context": {"key": "general"}, "tracks": []})["job_id"]
+                                      "engine": ({"key": key, "consent_cloud": True} if key == "claude_cli" else {"key": key}), "context": {"key": "general"}, "tracks": []})["job_id"]
     end = time.time() + timeout
     while True:
         j = _get(f"/api/jobs/{jid}", 10)

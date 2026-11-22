@@ -18,3 +18,13 @@ What the dashboard records per chat (counts only, no text), from `engine_connect
 Readers: Ollama (`hermit_engine`) when available, otherwise word rules. The Claude login (`claude_cli`, consent flag required) exists in the engine for testing and is not used by Hermit.
 Not built in this engine: DEM (design note only). Mac-only: OCR (Apple Vision) and the sandbox helper.
 Patch applied: `felixa_safety/tem_lexicon.py` maps "Sexual / strong profanity" to S3 (see `accuracy/results_tem_lexicon.md`).
+
+## Readers in Hermit (set on the dashboard server)
+| Setting | Effect |
+|---|---|
+| (default) | Ollama if the engine finds it, otherwise the word rules |
+| `HERMIT_CLAUDE_LOGIN=1` | Claude login becomes the fallback after Ollama, for testing with made-up chats. The chat text goes to Anthropic; the owner's switch is the consent the engine requires. Recorded as `claude_login` |
+| `HERMIT_READER=ollama` / `claude_login` / `rules` | Force one reader; if it is not available nothing is read (no silent fallback) |
+The engine server needs `OLLAMA_URL` (default `http://127.0.0.1:11434`) and, for the Claude login, a `claude` command logged in on the same machine.
+Tested here: word rules and Claude login end to end through Hermit on made-up chats; the Ollama path against a stand-in server (wiring only, not reading quality).
+Removed from this copy to keep Hermit separate from other apps: the PTB web pages, the Vibecheck integration, the mockups and the Mac ops scripts.
