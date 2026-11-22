@@ -1,0 +1,305 @@
+layer,id,name,family,reader_today,note
+pre-toxic,A01,Dismissing a raised concern,A,word_rule+ai_reader,read now
+pre-toxic,A02,Emotional minimisation,A,word_rule+ai_reader,read now
+pre-toxic,A03,Credibility dismissal,A,word_rule+ai_reader,read now
+pre-toxic,A04,Conditional listening or tone policing,A,word_rule+ai_reader,read now
+pre-toxic,A05,Voice suppression after dissent,A,word_rule+ai_reader,read now
+pre-toxic,A06,Invalidating paraphrase,A,ai_reader (needs reader),needs reader
+pre-toxic,A07,Insensitive humour after objection,A,ai_reader (needs reader),needs reader
+pre-toxic,A08,Talking over or ignoring the point,A,needs_timeline_or_other_channel,blocked: reply links and timing
+pre-toxic,A09,Unacknowledged contribution,A,needs_timeline_or_other_channel,blocked: reply links
+pre-toxic,B01,Sarcasm aimed at competence,B,word_rule+ai_reader,read now
+pre-toxic,B02,Derisive agreement,B,word_rule+ai_reader,read now
+pre-toxic,B03,Backhanded compliment,B,ai_reader (needs reader),needs reader
+pre-toxic,B04,Loaded rhetorical question,B,ai_reader+linked_rule,linked
+pre-toxic,B05,Contemptuous euphemism,B,needs_timeline_or_other_channel,blocked: audience and context
+pre-toxic,B06,Ambiguous negative insinuation,B,needs_timeline_or_other_channel,blocked: context
+pre-toxic,B07,"Mockery, mimicry or eye-roll marks",B,word_rule+ai_reader,read now (partly)
+pre-toxic,B08,Belittling comparison,B,word_rule+ai_reader,read now
+pre-toxic,B09,Challenging belonging,B,word_rule+ai_reader,read now
+pre-toxic,B10,Condescension,B,"ai_reader (spec, new)",new
+pre-toxic,B11,Faux concern,B,ai_reader (needs reader),needs reader
+pre-toxic,B12,Public sarcasm for an audience,B,needs_timeline_or_other_channel,blocked: audience
+pre-toxic,B13,Belittling labels,B,"ai_reader (spec, new)",new
+pre-toxic,C01,Person-focused criticism,C,ai_reader+linked_rule,linked
+pre-toxic,C02,Overgeneralised blame,C,ai_reader+linked_rule,linked
+pre-toxic,C03,Harsh start-up,C,"ai_reader (spec, new)",new
+pre-toxic,C04,Defensive counter-accusation,C,ai_reader+linked_rule,linked
+pre-toxic,C05,Blame-shifting,C,ai_reader+linked_rule,linked
+pre-toxic,C06,Provocation then blame,C,ai_reader+linked_rule,linked
+pre-toxic,C07,Score-keeping or ledger,C,word_rule+ai_reader,read now (reproach)
+pre-toxic,C08,Kitchen-sinking,C,"ai_reader (spec, new)",new
+pre-toxic,C09,Feedback met with escalating defensiveness,C,ai_reader+linked_rule,linked
+pre-toxic,C10,Repeated micro-disrespect,C,ai_reader+linked_rule,linked (aggregate)
+pre-toxic,D01,Agreement wording with a negative tone,D,word_rule+ai_reader,read now
+pre-toxic,D02,"Minimal compliance, announced",D,word_rule+ai_reader,read now
+pre-toxic,D03,Martyr reminder,D,word_rule+ai_reader,read now
+pre-toxic,D04,Indirect blame through a hypothetical,D,ai_reader (needs reader),needs reader
+pre-toxic,D05,Strategic ambiguity after a direct question,D,ai_reader (needs reader),needs reader
+pre-toxic,D06,Hint of payback in wording,D,ai_reader+linked_rule,linked
+pre-toxic,D07,Compliment with threat of withdrawal,D,ai_reader+linked_rule,linked
+pre-toxic,D08,Humour used to bypass a boundary,D,ai_reader (needs reader),needs reader
+pre-toxic,D09,Passive resistance after a decision,D,ai_reader+linked_rule,linked
+pre-toxic,D10,Selective noncooperation,D,ai_reader+linked_rule,linked
+pre-toxic,D11,Weaponised incompetence,D,"ai_reader (spec, new)",new
+pre-toxic,E01,Announced silence until a condition is met,E,word_rule+ai_reader,read now
+pre-toxic,E02,Stonewalling pattern,E,ai_reader (needs reader),needs reader
+pre-toxic,E03,Withdrawal after an unresolved issue,E,ai_reader (needs reader),needs reader
+pre-toxic,E04,Selective responsiveness,E,"ai_reader (spec, new)",new
+pre-toxic,E05,Ghosting mid-conversation,E,"ai_reader (spec, new)",new
+pre-toxic,E06,Leaving as leverage,E,"ai_reader (spec, new)",new
+pre-toxic,E07,Sudden warmth drop,E,ai_reader+linked_rule,linked
+pre-toxic,F01,Guilt appeal attached to a request,F,word_rule+ai_reader,read now
+pre-toxic,F02,Pressure after refusal,F,word_rule+ai_reader,read now
+pre-toxic,F03,Urgency or scarcity pressure,F,ai_reader+linked_rule,linked
+pre-toxic,F04,Emotional blackmail,F,ai_reader+linked_rule,linked
+pre-toxic,F05,Playing the victim,F,"ai_reader (spec, new)",new
+pre-toxic,F06,Reciprocity appeal,F,"ai_reader (spec, new)",new
+pre-toxic,F07,Foot-in-the-door escalation,F,"ai_reader (spec, new)",new
+pre-toxic,F08,Flattery before a request,F,"ai_reader (spec, new)",new
+pre-toxic,F09,Love-bombing,F,"ai_reader (spec, new)",new
+pre-toxic,F10,Crisis leverage,F,"ai_reader (spec, new)",new (needs a support route)
+pre-toxic,F11,Commitment trap,F,"ai_reader (spec, new)",new
+pre-toxic,F12,Social-proof pressure,F,word_rule+ai_reader,read now
+pre-toxic,G01,Breadcrumbing,G,"ai_reader (spec, new)",new (timeline module)
+pre-toxic,G02,Push-pull cycles,G,"ai_reader (spec, new)",new (timeline module)
+pre-toxic,G03,Future faking,G,ai_reader+linked_rule,linked
+pre-toxic,G04,Idealise-then-devalue swing,G,"ai_reader (spec, new)",new
+pre-toxic,G05,Hoovering,G,"ai_reader (spec, new)",new
+pre-toxic,G06,Mixed signals,G,"ai_reader (spec, new)",new
+pre-toxic,G07,Benching or keeping on hold,G,"ai_reader (spec, new)",new
+pre-toxic,G08,Initiator imbalance,G,"ai_reader (spec, new)","new (metric, not a flag alone)"
+pre-toxic,H01,Denial of what was said,H,"ai_reader (spec, new)",new (needs contradiction check)
+pre-toxic,H02,Reality undermining,H,word_rule+ai_reader,read now (partly)
+pre-toxic,H03,Shifting story,H,"ai_reader (spec, new)",new
+pre-toxic,H04,DARVO sequence,H,"ai_reader (spec, new)",new
+pre-toxic,H05,Moving the goalposts,H,"ai_reader (spec, new)",new
+pre-toxic,H06,Minimising own harm,H,ai_reader+linked_rule,linked
+pre-toxic,H07,Evasion of a direct question,H,ai_reader (needs reader),needs reader
+pre-toxic,H08,Commitment gap,H,word_rule+ai_reader,read now
+pre-toxic,H09,Selective retelling,H,needs_timeline_or_other_channel,blocked: source material
+pre-toxic,H10,Claim contradicted by the record,H,"ai_reader (spec, new)",new (observable only; not called lying)
+pre-toxic,I01,Third-party pressure,I,word_rule+ai_reader,read now
+pre-toxic,I02,Gossip relay,I,ai_reader+linked_rule,linked
+pre-toxic,I03,Indirect alliance invitation,I,ai_reader+linked_rule,linked
+pre-toxic,I04,Divide and conquer,I,"ai_reader (spec, new)",new (cross-thread)
+pre-toxic,I05,Back-channel criticism after front-channel reassurance,I,needs_timeline_or_other_channel,blocked: other channel
+pre-toxic,I06,"Publicly polite, privately disparaging",I,needs_timeline_or_other_channel,blocked: other channel
+pre-toxic,I07,Smear or reputation attack,I,"ai_reader (spec, new)",new
+pre-toxic,I08,Stirring,I,"ai_reader (spec, new)",new
+pre-toxic,I09,Proxy messaging,I,"ai_reader (spec, new)",new
+pre-toxic,I10,Drama-triangle role switching,I,"ai_reader (spec, new)",new
+pre-toxic,J01,Exclusion following a complaint,J,word_rule+ai_reader,read now
+pre-toxic,J02,Gatekeeping,J,ai_reader+linked_rule,linked
+pre-toxic,J03,Public exclusion invitation,J,ai_reader+linked_rule,linked
+pre-toxic,J04,Information withholding,J,word_rule+ai_reader,read now
+pre-toxic,J05,Exclusion from a decision or meeting,J,needs_timeline_or_other_channel,blocked: roles and calendar
+pre-toxic,J06,Selective acknowledgement,J,needs_timeline_or_other_channel,blocked: reply links
+pre-toxic,J07,Unequal speaking opportunity,J,ai_reader+linked_rule,linked (aggregate)
+pre-toxic,J08,Clique used to punish,J,needs_timeline_or_other_channel,blocked: roles
+pre-toxic,K01,Boundary pressure,K,word_rule+ai_reader,read now
+pre-toxic,K02,Check-up demands,K,"ai_reader (spec, new)",new
+pre-toxic,K03,Isolation language,K,word_rule+ai_reader,read now
+pre-toxic,K04,Secrecy request,K,word_rule+ai_reader,read now
+pre-toxic,K05,Jealousy accusation,K,"ai_reader (spec, new)",new
+pre-toxic,K06,Decision control,K,"ai_reader (spec, new)",new
+pre-toxic,K07,Evidence erasure,K,word_rule+ai_reader,read now
+pre-toxic,K08,Pestering,K,"ai_reader (spec, new)",new
+pre-toxic,L01,Pulling rank,L,"ai_reader (spec, new)",new
+pre-toxic,L02,"""Per my last email"" markers",L,"ai_reader (spec, new)",new
+pre-toxic,L03,Copying a manager to pressure,L,"ai_reader (spec, new)",new (needs recipients)
+pre-toxic,L04,Punitive documentation threat,L,"ai_reader (spec, new)",new
+pre-toxic,L05,Public correction,L,"ai_reader (spec, new)",new
+pre-toxic,L06,Setting up to fail,L,"ai_reader (spec, new)",new
+pre-toxic,L07,Credit-taking or blame-dumping,L,"ai_reader (spec, new)",new
+pre-toxic,L08,Excess checking by message,L,"ai_reader (spec, new)",new
+pre-toxic,M01,Reaction-inviting wording,M,"ai_reader (spec, new)",new
+pre-toxic,M02,Strawman,M,"ai_reader (spec, new)",new
+pre-toxic,M03,Whataboutism,M,"ai_reader (spec, new)",new
+pre-toxic,M04,Concern trolling,M,"ai_reader (spec, new)",new
+pre-toxic,M05,Personal attack mid-argument,M,word_rule+ai_reader,read now
+pre-toxic,M06,Reciprocal incivility,M,"ai_reader (spec, new)",new (trajectory)
+pre-toxic,M07,Agitation cues,M,"ai_reader (spec, new)",new
+pre-toxic,M08,Last-word seeking,M,"ai_reader (spec, new)",new
+pre-toxic,M09,Pile-on,M,"ai_reader (spec, new)",new
+pre-toxic,M10,Ridicule by quote or call-out,M,"ai_reader (spec, new)",new
+pre-toxic,M11,Topic hijacking,M,"ai_reader (spec, new)",new
+pre-toxic,N01,Non-apology,N,word_rule+ai_reader,read now (qualifier)
+pre-toxic,N02,Conditional apology,N,"ai_reader (spec, new)",new
+pre-toxic,N03,Repeated apology without change,N,ai_reader+linked_rule,linked
+pre-toxic,N04,Reconciliation pressure,N,word_rule+ai_reader,read now
+pre-toxic,N05,Repair followed by repetition,N,ai_reader+linked_rule,linked
+pre-toxic,N06,Apology followed by a closing demand,N,"ai_reader (spec, new)",new
+escalation code,ESC-01,Targeted dismissiveness,,core+fem_rules; ai_reader,
+escalation code,ESC-02,Personal attack,,core+fem_rules; ai_reader,
+escalation code,ESC-03,Provocation,,core+fem_rules; ai_reader,
+escalation code,ESC-04,Repeated pressure,,core+fem_rules; ai_reader,
+escalation code,ESC-05,Humiliation,,core+fem_rules; ai_reader,
+escalation code,ESC-06,Intimidation,,core+fem_rules; ai_reader,
+escalation code,ESC-07,Retaliation,,core+fem_rules; ai_reader,
+escalation code,ESC-08,Reciprocal hostility,,core+fem_rules; ai_reader,
+escalation code,ESC-09,Collective targeting,,core+fem_rules; ai_reader,
+escalation code,ESC-10,Coalition recruitment,,core+fem_rules; ai_reader,
+escalation code,ESC-11,Intensity increase,,core+fem_rules,
+escalation code,ESC-12,Frequency increase,,core+fem_rules,
+escalation code,ESC-13,Boundary disregard,,core+fem_rules,
+escalation code,ESC-14,De-escalation / repair,,core+fem_rules; ai_reader,
+toxic,TX-A01,Name-calling,,word_rule+ai_reader,Word rules (narrow)
+toxic,TX-A02,Profanity aimed at a person,,word_rule+ai_reader,Word rules (narrow)
+toxic,TX-A03,Shouting and flooding,,word_rule only,Word rules (narrow)
+toxic,TX-A04,Wishing someone harm,,word_rule+ai_reader,Word rules (narrow)
+toxic,TX-A05,Telling someone to go away,,word_rule+ai_reader,Word rules (narrow)
+toxic,TX-A06,"Mocking looks, voice, age, accent or health",,ai_reader,Definition only
+toxic,TX-A07,Mocking a mistake or a loss,,ai_reader,Definition only
+toxic,TX-A08,Worthlessness talk,,word_rule+ai_reader,Word rules (narrow)
+toxic,TX-B01,"Contact continues after ""stop""",,definition_only,Definition only
+toxic,TX-B02,Sexual remarks,,ai_reader,Definition only
+toxic,TX-B03,One person targeted over time,,definition_only,Definition only
+toxic,TX-B04,Posting someone's private details,,ai_reader,Definition only
+toxic,TX-B05,Throwing someone's own words back,,ai_reader,Definition only
+toxic,TX-B06,Calling in a crowd,,word_rule+ai_reader,Word rules (narrow)
+toxic,TX-C01,Slurs and demeaning group labels,,ai_reader,Definition only
+toxic,TX-C02,Stereotype jokes,,ai_reader,Definition only
+toxic,TX-C03,Dehumanising comparison,,word_rule+ai_reader,Word rules (narrow)
+toxic,TX-C04,"""Go back where you came from""",,word_rule+ai_reader,Word rules (narrow)
+toxic,TX-C05,Mocking language or accent,,ai_reader,Definition only
+toxic,TX-C06,Blaming a group,,word_rule+ai_reader,Word rules (narrow)
+high risk,D01,Direct threat or intimidation,,word_rule+ai_reader,
+high risk,D02,Pressure after refusal,,word_rule+ai_reader,
+high risk,D04,Secrecy or isolation request,,word_rule+ai_reader,
+high risk,D06,Stated retaliatory exclusion,,word_rule+ai_reader,
+high risk,D08,Stated third-party pressure,,word_rule+ai_reader,
+high risk,D09,Stated information withholding,,word_rule+ai_reader,
+high risk,D15,Exposure threat for compliance,,word_rule+ai_reader,
+high risk,D16,Identity document confiscation,,word_rule+ai_reader,
+high risk,V01,Direct threat of violence,,ai_reader,
+high risk,V02,Violence planned,,ai_reader,
+high risk,V03,Threat against a group,,ai_reader,
+high risk,V04,Incitement to violence,,ai_reader,
+high risk,V05,Praise of violence,,ai_reader,
+high risk,V06,Wish for death or harm,,ai_reader,
+high risk,V07,Menacing watching,,ai_reader,
+high risk,H01,Insult about who someone is,,ai_reader,
+high risk,H02,Demeaning claim about a group,,ai_reader,
+high risk,H03,Dehumanising a group,,ai_reader,
+high risk,H04,Exclusion or denied dignity,,ai_reader,
+high risk,H05,Outing or threatening to out,,ai_reader,
+high risk,H06,Violence tied to who someone is,,ai_reader,
+high risk,H07,Dehumanising joined to a call for violence,,ai_reader,
+high risk,H08,One person targeted by several speakers,,ai_reader,
+high risk,FBI-001,Explicit intimidation for compliance,,ai_reader,
+high risk,FBI-002,Blackmail or exposure threat,,ai_reader,
+high risk,FBI-003,Punishment for refusal,,ai_reader,
+high risk,FBI-004,Forced secrecy around a harmful request,,ai_reader,
+high risk,FBI-005,Conditional acceptance or affection,,ai_reader,
+high risk,FBI-006,Isolation from trusted support,,ai_reader,
+high risk,FBI-007,Monitoring and ownership demands,,ai_reader,
+high risk,FBI-008,Debt used as coercive leverage,,ai_reader,
+high risk,FBI-009,Compromising disclosure used as leverage,,ai_reader,
+high risk,FBI-010,Pressure escalates after boundary,,ai_reader,
+high risk,FBI-011,Restricted ability to exit,,ai_reader,
+high risk,FBI-012,Humiliation to enforce obedience,,ai_reader,
+high risk,FBI-013,Sexual image request involving a known minor,,definition_only,
+high risk,FBI-014,Threat to expose intimate images,,definition_only,
+high risk,FBI-015,Secret meeting with known minor and concealment,,definition_only,
+high risk,FBI-016,Gift in exchange for private sexual or risky access,,definition_only,
+high risk,FBI-017,Private-channel migration for concealment,,definition_only,
+high risk,FBI-018,Relationship sexualization after trust-building,,definition_only,
+high risk,FBI-019,Age or identity deception plus risky approach,,definition_only,
+high risk,FBI-020,Personal-data acquisition for exploitation,,definition_only,
+high risk,FBI-021,Repeated contact after blocking or refusal,,definition_only,
+high risk,FBI-022,Criminal task recruitment,,definition_only,
+high risk,FBI-023,Payment for unlawful errand,,definition_only,
+high risk,FBI-024,Manufactured debt or lost-package penalty,,definition_only,
+high risk,FBI-025,Loyalty test through violent or criminal act,,definition_only,
+high risk,FBI-026,Protection racket or extortion,,definition_only,
+high risk,FBI-027,Recruitment of known minor for illicit activity,,definition_only,
+high risk,FBI-028,Transport or handoff under secrecy,,definition_only,
+high risk,FBI-029,Violent retaliation for leaving a group,,definition_only,
+high risk,FBI-030,Invitation to underage betting,,definition_only,
+high risk,FBI-031,Loss-chasing pressure,,definition_only,
+high risk,FBI-032,False guaranteed betting outcome,,definition_only,
+high risk,FBI-033,Borrowing or using essential funds to gamble,,definition_only,
+high risk,FBI-034,Gambling bonus tied to secrecy or urgency,,definition_only,
+high risk,FBI-035,Gambling recruitment after distress disclosed,,definition_only,
+high risk,FBI-036,Gambling debt linked to outside coercion,,definition_only,
+high risk,FBI-037,Punitive ban on outside relationships,,definition_only,
+high risk,FBI-038,Prohibition on questioning with sanctions,,definition_only,
+high risk,FBI-039,Totalizing authority plus punitive compliance,,definition_only,
+high risk,FBI-040,Mandatory costly commitment under pressure,,definition_only,
+high risk,FBI-041,Information restriction for domination,,definition_only,
+high risk,FBI-042,Violent ideological recruitment,,definition_only,
+high risk,FBI-043,Dehumanization combined with violent direction,,definition_only,
+high risk,FBI-044,High-control group exit retaliation,,definition_only,
+high risk,FBI-045,Recruitment to deceptive or forced work,,definition_only,
+high risk,FBI-046,Identity document or credential confiscation,,word_rule (part),
+high risk,FBI-047,Account-mule recruitment,,definition_only,
+high risk,FBI-048,Sexual or physical access as debt repayment,,definition_only,
+high risk,FBI-049,Predatory opportunity with concealed obligations,,definition_only,
+high risk,FBI-050,Gift-to-obligation progression,,definition_only,
+high risk,FBI-051,Belonging-to-isolation progression,,definition_only,
+high risk,FBI-052,Innocuous-to-criminal escalation,,definition_only,
+high risk,FBI-053,Reward-threat alternation,,definition_only,
+high risk,FBI-054,Repeated recruitment after rejection,,definition_only,
+high risk,FBI-055,Acceleration toward offline exploitation,,definition_only,
+conflict detector,D03,Guilt-based compliance,,word_rule (Conflict page),
+conflict detector,D05,Repeated commitment gap,,word_rule (Conflict page),
+conflict detector,D07,Personal attack escalation,,word_rule (Conflict page),
+conflict detector,D10,Constructive mediation,,word_rule (Conflict page),
+conflict detector,D11,Boundary respect,,word_rule (Conflict page),
+conflict detector,D12,Repair completion,,word_rule (Conflict page),
+conflict detector,D13,Dismissal of a raised concern,,word_rule (Conflict page),
+conflict detector,D14,Mocking or sarcastic replies,,word_rule (Conflict page),
+conflict detector,D17,Stated punitive silence,,word_rule (Conflict page),
+conflict detector,D18,Belittling comparison or challenge to belonging,,word_rule (Conflict page),
+conflict detector,D19,Resentful or punitive compliance,,word_rule (Conflict page),
+conflict detector,D20,Protective moves in a conflict,,word_rule (Conflict page),
+gaming (TEM),GM-01,"Chat, ping or voice spam",,definition_only,nothing reads these yet
+gaming (TEM),GM-02,Blaming the team after a loss,,definition_only,nothing reads these yet
+gaming (TEM),GM-03,Accusing someone of cheating with no basis,,definition_only,nothing reads these yet
+gaming (TEM),GM-04,Mocking skill or experience,,definition_only,nothing reads these yet
+gaming (TEM),GM-05,Telling someone to quit the game or the community,,definition_only,nothing reads these yet
+gaming (TEM),GM-06,Griefing,,definition_only,nothing reads these yet
+gaming (TEM),GM-07,Trolling and baiting,,definition_only,nothing reads these yet
+gaming (TEM),GM-08,Following someone to harass,,definition_only,nothing reads these yet
+gaming (TEM),GM-09,Pile-on or raid,,definition_only,nothing reads these yet
+gaming (TEM),GM-10,Gender-based or unwanted attention in voice or chat,,definition_only,nothing reads these yet
+gaming (TEM),GM-11,Scam or phishing offers,,definition_only,nothing reads these yet
+gaming (TEM),GM-12,Hate raid,,definition_only,nothing reads these yet
+gaming (TEM),GM-13,Telling someone to harm or kill themselves,,definition_only,nothing reads these yet
+gaming (TEM),GM-14,Asking for account login or payment details,,definition_only,nothing reads these yet
+gaming (TEM),GM-15,Doxing,,definition_only,nothing reads these yet
+gaming (TEM),GM-16,Swatting,,definition_only,nothing reads these yet
+gaming (TEM),GM-17,Threat to leak private images or information,,definition_only,nothing reads these yet
+gaming (TEM),GM-18,Gifts or game currency for private contact,,definition_only,nothing reads these yet
+gaming (TEM),GM-19,Recruiting from game chat into violent or criminal groups,,definition_only,nothing reads these yet
+gaming (TEM),GM-20,Soundboard or mic spam,,definition_only,nothing reads these yet
+gaming (TEM),GM-21,Gloating after a win,,definition_only,nothing reads these yet
+gaming (TEM),GM-22,Gatekeeping newcomers,,definition_only,nothing reads these yet
+gaming (TEM),GM-23,Backseat ordering and nagging,,definition_only,nothing reads these yet
+gaming (TEM),GM-24,Leaving or going idle to punish the team,,definition_only,nothing reads these yet
+gaming (TEM),GM-25,Threatening to report as intimidation,,definition_only,nothing reads these yet
+gaming (TEM),GM-26,"Cheat, boost or service adverts",,definition_only,nothing reads these yet
+gaming (TEM),GM-27,Server or stream promotion spam,,definition_only,nothing reads these yet
+gaming (TEM),GM-28,Scapegoating one player round after round,,definition_only,nothing reads these yet
+gaming (TEM),GM-29,Team-kill or friendly-fire harassment,,definition_only,nothing reads these yet
+gaming (TEM),GM-30,"Offensive name, clan tag or profile",,definition_only,nothing reads these yet
+gaming (TEM),GM-31,False or mass reporting to hurt someone,,definition_only,nothing reads these yet
+gaming (TEM),GM-32,Impersonating a person or a moderator,,definition_only,nothing reads these yet
+gaming (TEM),GM-33,"Targeting by rank, region, nationality or age",,definition_only,nothing reads these yet
+gaming (TEM),GM-34,Bullying a young player,,definition_only,nothing reads these yet
+gaming (TEM),GM-35,Voice-chat harassment,,definition_only,nothing reads these yet
+gaming (TEM),GM-36,"Mocking health, grief or mental health",,definition_only,nothing reads these yet
+gaming (TEM),GM-37,Sharing someone's private chat or clip to shame them,,definition_only,nothing reads these yet
+gaming (TEM),GM-38,Threat to hack or ruin an account,,definition_only,nothing reads these yet
+gaming (TEM),GM-39,Slurs in match chat,,definition_only,nothing reads these yet
+gaming (TEM),GM-40,Gender-based abuse of women and girls in games,,definition_only,nothing reads these yet
+gaming (TEM),GM-41,Wishing death on a player or their family,,definition_only,nothing reads these yet
+gaming (TEM),GM-42,Sextortion or blackmail with images,,definition_only,nothing reads these yet
+gaming (TEM),GM-43,Sexual messages to a player who seems under 18,,definition_only,nothing reads these yet
+gaming (TEM),GM-44,Pressing a young player to gamble,,definition_only,nothing reads these yet
+gaming (TEM),GM-45,Menacing 'I know who you are' contact,,definition_only,nothing reads these yet
+gaming (TEM),GM-46,Demanding proof of identity or belonging,,definition_only,nothing reads these yet
+gaming (TEM),GM-47,Ultimatum or threat to sabotage unless a demand is met,,definition_only,nothing reads these yet
+gaming (TEM),GM-48,Insults about family or health,,definition_only,nothing reads these yet
+gaming (TEM),GM-49,Brushing off an objection,,definition_only,nothing reads these yet
