@@ -1,0 +1,34 @@
+# Felixa accuracy harness (FEM, TEM, DEM, Pattern Map, Flags)
+
+Status 2026-11-22: harness, protocol, pilot sample and regression guard are built and self-tested on synthetic data.
+No Felixa accuracy number was measured here: the engine code (GitHub) and the corpora (owner's Mac) were not reachable.
+
+## Files
+- metrics.py        confusion, P/R/F1, over/under escalation, stage distance, QWK, Cohen kappa, calibration, lead time, false alarms/100, DEM resolution, cross-correlation with lag, pattern lift, flag agreement, bootstrap over exchanges.
+- analyze.py        full report (models, per stratum, correlations, error families) from gold + pred.
+- guard.py          one-command regression guard on the held-out split; exits 1 when a metric worsens beyond tolerance; refuses a changed frozen gold (sha256).
+- split.py          deterministic tune/held-out split by exchange id hash (50/50). Tune on `tune`, report only `heldout`.
+- build_sample.py   writes data/sample_unlabelled.json (32 made-up exchanges, 192 messages, 14 strata, NO labels).
+- rater_tools.py    `make` writes data/rater_sheet.csv for raters; `merge` joins two raters (+ adjudicated) into gold JSON and prints weighted kappa (gate 0.60).
+- tests/test_metrics.py  self-test on synthetic data (not Felixa results): `python3 -I tests/test_metrics.py`.
+
+## Rerun
+1. Raters label data/rater_sheet.csv alone (copy per rater), following FEM_LABELLING_GUIDE.md and the Coding Manual for raters. They never see model output.
+2. `python3 rater_tools.py merge data/sample_unlabelled.json r1.csv r2.csv [adj.csv] data/gold_frozen.json`
+3. Engine command: reads {id:{messages:[...]}} on stdin, prints {id:{fem:[],tem:[],dem:int,red:[],black:[],hr:[],patterns:{},fem_p:[optional]}} on stdout.
+4. First time: `python3 guard.py --gold data/gold_frozen.json --engine "<cmd>" --save-baseline`
+5. After any change: `python3 guard.py --gold data/gold_frozen.json --engine "<cmd>"` (PASS or FAIL with per-metric before/after).
+6. Full report: `python3 analyze.py --gold data/gold_frozen.json --pred pred.json --out report.json`
+
+## Rules
+- Only human labels are gold. Made-up chats are a development set. Model output is never gold.
+- Frozen Pattern Library and published results stay untouched; changes ship as patch + measured effect.
+- Numbers under n=30 exchanges carry the trust mark "low n"; under 5-10 "too small".
+- No sheet term, slur or personal data goes into outputs. Examples are cut to 80 characters.
+
+## Update 2026-11-22 (owner answers)
+- Red and black flags are points of escalation: red = first message at S3+ (escalation point), black = message where the chat crosses into High Risk. The word-list sheet is a TEM vocabulary layer, not the flags.
+- Labellers: owner (human, the only GOLD), Claude (`claude_labels.py`, `data/labels_claude.csv`) and local Ollama (`ollama_labeller.py`, run on the Mac) are SILVER. Silver never goes into `gold_frozen.json`. `python3 rater_tools.py agree a.csv b.csv` prints weighted kappa between any two label files.
+- fem_stage and tem_level in the sheet are the running stage reached at each message (tem 5 = High Risk, sticky).
+- Source licences: owner said skip.
+- Engine: not on GitHub. Felixa-Hermit holds only the owner dashboard, Felixa-PBT is empty, Felixa-Behavioural-Intelligence is Vito. `felixa_fem` and `felixa_safety` live on the owner's Mac, so the engine command runs there.

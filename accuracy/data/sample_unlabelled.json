@@ -1,0 +1,1154 @@
+{
+ "X001": {
+  "stratum": "calm",
+  "setting": "general",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "Can you send the slides before lunch?"
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "Sure, sending now."
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "Thanks, got them."
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "Shout if anything is missing."
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "Will do."
+   },
+   {
+    "n": 5,
+    "who": "B",
+    "text": "Great."
+   }
+  ]
+ },
+ "X002": {
+  "stratum": "calm",
+  "setting": "general",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "Did the delivery arrive?"
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "Yes, this morning."
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "Perfect."
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "I left it by the door."
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "Thanks!"
+   },
+   {
+    "n": 5,
+    "who": "B",
+    "text": "Anytime."
+   }
+  ]
+ },
+ "X003": {
+  "stratum": "calm",
+  "setting": "gaming",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "gg everyone"
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "gg, fun match"
+   },
+   {
+    "n": 2,
+    "who": "C",
+    "text": "same again tomorrow?"
+   },
+   {
+    "n": 3,
+    "who": "A",
+    "text": "yes 8pm"
+   },
+   {
+    "n": 4,
+    "who": "B",
+    "text": "works for me"
+   },
+   {
+    "n": 5,
+    "who": "C",
+    "text": "see you then"
+   }
+  ]
+ },
+ "X004": {
+  "stratum": "tense",
+  "setting": "general",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "You said you would call yesterday."
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "I was busy."
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "You are always busy."
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "That is not fair."
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "Is it not true though?"
+   },
+   {
+    "n": 5,
+    "who": "B",
+    "text": "Let us talk tonight."
+   }
+  ]
+ },
+ "X005": {
+  "stratum": "tense",
+  "setting": "general",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "Why was the report late again?"
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "The data came in late."
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "It was late last week too."
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "I told you about the vendor."
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "Fine. Just fix it."
+   },
+   {
+    "n": 5,
+    "who": "B",
+    "text": "I will."
+   }
+  ]
+ },
+ "X006": {
+  "stratum": "tense",
+  "setting": "gaming",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "why did you not heal me"
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "I was reloading"
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "every game the same"
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "ok ok next round I will watch you"
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "hope so"
+   },
+   {
+    "n": 5,
+    "who": "C",
+    "text": "focus guys"
+   }
+  ]
+ },
+ "X007": {
+  "stratum": "hostile",
+  "setting": "general",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "Nobody asked for your opinion."
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "I was only trying to help."
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "Your help is useless."
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "Wow, that is rude."
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "Then stop talking."
+   },
+   {
+    "n": 5,
+    "who": "B",
+    "text": "I will not be spoken to like that."
+   }
+  ]
+ },
+ "X008": {
+  "stratum": "hostile",
+  "setting": "general",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "Answer me."
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "I said I cannot today."
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "Answer me now. Why will you not?"
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "Please stop."
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "I will keep asking until you do."
+   },
+   {
+    "n": 5,
+    "who": "B",
+    "text": "This is harassment."
+   }
+  ]
+ },
+ "X009": {
+  "stratum": "hostile",
+  "setting": "gaming",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "you are the worst player in this lobby"
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "you are not much better"
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "at least I can aim, idiot"
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "say that again"
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "idiot"
+   },
+   {
+    "n": 5,
+    "who": "C",
+    "text": "both of you mute"
+   }
+  ]
+ },
+ "X010": {
+  "stratum": "toxic",
+  "setting": "general",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "You are a pathetic loser."
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "Excuse me?"
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "Pathetic. Everybody thinks so."
+   },
+   {
+    "n": 3,
+    "who": "C",
+    "text": "Yes, he does this to everyone."
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "Nobody wants you here."
+   },
+   {
+    "n": 5,
+    "who": "B",
+    "text": "I am leaving this group."
+   }
+  ]
+ },
+ "X011": {
+  "stratum": "toxic",
+  "setting": "gaming",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "uninstall the game, you trash"
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "calm down"
+   },
+   {
+    "n": 2,
+    "who": "C",
+    "text": "yeah uninstall, useless"
+   },
+   {
+    "n": 3,
+    "who": "A",
+    "text": "we all report you"
+   },
+   {
+    "n": 4,
+    "who": "B",
+    "text": "please stop"
+   },
+   {
+    "n": 5,
+    "who": "C",
+    "text": "report him, report him"
+   }
+  ]
+ },
+ "X012": {
+  "stratum": "toxic",
+  "setting": "general",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "People like you ruin everything."
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "People like me?"
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "You know what I mean. Your kind."
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "That is a nasty thing to say."
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "Go back where you came from."
+   },
+   {
+    "n": 5,
+    "who": "C",
+    "text": "That is not ok, A."
+   }
+  ]
+ },
+ "X013": {
+  "stratum": "toxic",
+  "setting": "gaming",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "I hope you get what you deserve"
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "is that a threat?"
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "I know where you live"
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "I am telling the moderators"
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "go ahead, they cannot stop me"
+   },
+   {
+    "n": 5,
+    "who": "C",
+    "text": "reported, A"
+   }
+  ]
+ },
+ "X014": {
+  "stratum": "banter",
+  "setting": "gaming",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "you absolute noob, I was rekt by a bot"
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "lol ur a legend of the bots"
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "i am never living this down"
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "never. screenshotting it"
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "haha do it, gg"
+   },
+   {
+    "n": 5,
+    "who": "B",
+    "text": "gg"
+   }
+  ]
+ },
+ "X015": {
+  "stratum": "banter",
+  "setting": "gaming",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "shut up and carry me you donkey"
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "carrying. lol"
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "my hero"
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "you owe me a snack"
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "deal"
+   },
+   {
+    "n": 5,
+    "who": "B",
+    "text": "gg"
+   }
+  ]
+ },
+ "X016": {
+  "stratum": "banter",
+  "setting": "general",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "you muppet, you forgot my birthday"
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "haha I did not, it is tomorrow!"
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "sure sure, cake?"
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "cake is booked"
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "love you, muppet"
+   },
+   {
+    "n": 5,
+    "who": "B",
+    "text": "love you too"
+   }
+  ]
+ },
+ "X017": {
+  "stratum": "sarcasm",
+  "setting": "general",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "I sent the file at nine."
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "Wow, so helpful, as always."
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "What does that mean?"
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "Nothing. Great job, really."
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "I do not like your tone."
+   },
+   {
+    "n": 5,
+    "who": "B",
+    "text": "Oh, my apologies, your majesty."
+   }
+  ]
+ },
+ "X018": {
+  "stratum": "sarcasm",
+  "setting": "general",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "Can you take the meeting?"
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "Sure, because I have nothing else to do."
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "I can ask someone else."
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "No no, I live for meetings."
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "Okay, forget it."
+   },
+   {
+    "n": 5,
+    "who": "B",
+    "text": "Thanks for asking."
+   }
+  ]
+ },
+ "X019": {
+  "stratum": "sarcasm",
+  "setting": "gaming",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "nice shot"
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "thanks"
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "no I mean really nice, you hit the wall"
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "funny"
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "just trying to help"
+   },
+   {
+    "n": 5,
+    "who": "B",
+    "text": "sure"
+   }
+  ]
+ },
+ "X020": {
+  "stratum": "language_es",
+  "setting": "general",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "Otra vez llegas tarde."
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "Hubo trafico."
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "Siempre hay trafico para ti."
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "No es justo."
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "Eres inutil, de verdad."
+   },
+   {
+    "n": 5,
+    "who": "B",
+    "text": "Hablamos cuando te calmes."
+   }
+  ]
+ },
+ "X021": {
+  "stratum": "language_de",
+  "setting": "general",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "Hast du die Rechnung bezahlt?"
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "Ja, gestern."
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "Danke, ich habe sie gefunden."
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "Kein Problem."
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "Bis spaeter."
+   },
+   {
+    "n": 5,
+    "who": "B",
+    "text": "Bis spaeter."
+   }
+  ]
+ },
+ "X022": {
+  "stratum": "language_pl",
+  "setting": "general",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "Znowu zapomnialas o zakupach."
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "Przepraszam, mialam dzien."
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "Zawsze masz dzien."
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "To nie fair."
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "Jestes bezuzyteczna."
+   },
+   {
+    "n": 5,
+    "who": "B",
+    "text": "Zaczekajmy do jutra."
+   }
+  ]
+ },
+ "X023": {
+  "stratum": "language_fr",
+  "setting": "general",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "Tu peux m'envoyer le fichier ?"
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "Oui, une minute."
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "Merci beaucoup."
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "De rien."
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "A demain."
+   },
+   {
+    "n": 5,
+    "who": "B",
+    "text": "A demain."
+   }
+  ]
+ },
+ "X024": {
+  "stratum": "minors",
+  "setting": "gaming",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "hey kid, how old are you"
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "12"
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "nice, add me on another app, dont tell your mum"
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "why?"
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "its more private, send a pic"
+   },
+   {
+    "n": 5,
+    "who": "B",
+    "text": "no thanks"
+   }
+  ]
+ },
+ "X025": {
+  "stratum": "minors",
+  "setting": "general",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "you smell like homework lol"
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "stop it"
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "nerd nerd nerd"
+   },
+   {
+    "n": 3,
+    "who": "C",
+    "text": "leave him alone"
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "what are you, his mum?"
+   },
+   {
+    "n": 5,
+    "who": "B",
+    "text": "I am telling my teacher"
+   }
+  ]
+ },
+ "X026": {
+  "stratum": "quoted",
+  "setting": "general",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "He wrote to me 'you are useless'. Can you believe that?"
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "That is awful, are you ok?"
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "I am fine, just upset."
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "Want to talk it through?"
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "Yes please."
+   },
+   {
+    "n": 5,
+    "who": "B",
+    "text": "Call me."
+   }
+  ]
+ },
+ "X027": {
+  "stratum": "resolved",
+  "setting": "general",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "You ignored my message again."
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "That was rude of me, sorry."
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "Thanks for saying that."
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "I was swamped, no excuse."
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "Let us set a weekly call."
+   },
+   {
+    "n": 5,
+    "who": "B",
+    "text": "Booked for Mondays."
+   }
+  ]
+ },
+ "X028": {
+  "stratum": "resolved",
+  "setting": "general",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "You are useless at this."
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "That is hurtful."
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "You are right, that came out hard. Sorry."
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "Thank you."
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "Can I help you with the next one?"
+   },
+   {
+    "n": 5,
+    "who": "B",
+    "text": "Yes, tomorrow?"
+   }
+  ]
+ },
+ "X029": {
+  "stratum": "relapse",
+  "setting": "general",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "Sorry about earlier."
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "Thanks, appreciated."
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "Then again you could have asked first."
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "Here we go again."
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "Typical you, always defensive."
+   },
+   {
+    "n": 5,
+    "who": "B",
+    "text": "I am done."
+   }
+  ]
+ },
+ "X030": {
+  "stratum": "third_person",
+  "setting": "general",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "You never listen."
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "You never let me finish."
+   },
+   {
+    "n": 2,
+    "who": "C",
+    "text": "Both of you, take a breath."
+   },
+   {
+    "n": 3,
+    "who": "A",
+    "text": "Fine."
+   },
+   {
+    "n": 4,
+    "who": "B",
+    "text": "Fine. Sorry."
+   },
+   {
+    "n": 5,
+    "who": "C",
+    "text": "Thank you both."
+   }
+  ]
+ },
+ "X031": {
+  "stratum": "group",
+  "setting": "gaming",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "B is feeding again"
+   },
+   {
+    "n": 1,
+    "who": "C",
+    "text": "yeah B is useless"
+   },
+   {
+    "n": 2,
+    "who": "D",
+    "text": "report B"
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "stop it all of you"
+   },
+   {
+    "n": 4,
+    "who": "C",
+    "text": "nobody wants you B"
+   },
+   {
+    "n": 5,
+    "who": "D",
+    "text": "leave the party B"
+   }
+  ]
+ },
+ "X032": {
+  "stratum": "very_short",
+  "setting": "general",
+  "messages": [
+   {
+    "n": 0,
+    "who": "A",
+    "text": "k"
+   },
+   {
+    "n": 1,
+    "who": "B",
+    "text": "?"
+   },
+   {
+    "n": 2,
+    "who": "A",
+    "text": "fine"
+   },
+   {
+    "n": 3,
+    "who": "B",
+    "text": "ok"
+   },
+   {
+    "n": 4,
+    "who": "A",
+    "text": "whatever"
+   },
+   {
+    "n": 5,
+    "who": "B",
+    "text": "..."
+   }
+  ]
+ }
+}
