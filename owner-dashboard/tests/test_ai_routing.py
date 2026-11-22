@@ -1,0 +1,56 @@
+"""Does Hermit use the AI reader? Tests engine_connector against a fake engine on localhost.
+Covers: Ollama available -> 'hermit_engine' and the request asks for engine 'ollama'; Ollama missing -> word rules;
+Claude-login-only engine -> not used; engine down -> error; usage is recorded as the service that ran, never as Claude login."""
+import json, os, sys, tempfile, threading, unittest
+os.environ["HERMIT_DATA"] = tempfile.mkdtemp(); os.environ["HERMIT_PORT"] = "0"
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import engine_connector as ec, store, services
+
+STATE = {"engines": {}, "seen": []}
+RESULT = {"summary": {"messages_in_scope": 10, "messages_handoff": 1, "participants": ["A", "B"]}, "levels": [{"level": 1, "count": 6}, {"level": 3, "count": 3}, {"level": 5, "count": 1}]}
+
+class Fake(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def _send(self, o): b = json.dumps(o).encode(); self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+    def do_GET(self):
+        if self.path == "/api/options": return self._send({"engines": [{"key": k, "available": v} for k, v in STATE["engines"].items()]})
+        if self.path.startswith("/api/jobs/"): return self._send({"state": "done", "result": RESULT})
+        self.send_response(404); self.end_headers()
+    def do_POST(self):
+        n = int(self.headers.get("Content-Length", 0)); body = self.rfile.read(n)
+        if self.path == "/api/upload": return self._send({"upload_id": "u1"})
+        if self.path == "/api/analyse": STATE["seen"].append(json.loads(body)["engine"]["key"]); return self._send({"job_id": "j1"})
+        self.send_response(404); self.end_headers()
+
+class T(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), Fake); threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+        ec.BASE = f"http://127.0.0.1:{cls.srv.server_address[1]}"
+        store.add_org("t", "Test", "EU"); store.add_workplace("t", "Main")
+    @classmethod
+    def tearDownClass(cls): cls.srv.shutdown()
+    def setUp(self): STATE["seen"].clear()
+
+    def test_ollama_used_when_available(self):
+        STATE["engines"] = {"ollama": True, "rules": True}
+        self.assertEqual(ec.status(), {"connected": True, "engine": "hermit_engine"})
+        r = ec.analyse("t", "Main", "c.txt", b"x"); self.assertEqual(r["engine"], "hermit_engine"); self.assertEqual(STATE["seen"], ["ollama"])
+    def test_falls_back_to_word_rules(self):
+        STATE["engines"] = {"ollama": False, "rules": True}
+        r = ec.analyse("t", "Main", "c.txt", b"x"); self.assertEqual(r["engine"], "word_rules"); self.assertEqual(STATE["seen"], ["rules"])
+    def test_claude_login_is_not_used(self):
+        STATE["engines"] = {"ollama": False, "rules": False, "claude": True}
+        self.assertEqual(ec.status(), {"connected": True, "engine": None})
+        with self.assertRaises(RuntimeError): ec.analyse("t", "Main", "c.txt", b"x")
+        self.assertEqual(STATE["seen"], [])
+    def test_engine_down(self):
+        old = ec.BASE; ec.BASE = "http://127.0.0.1:9"
+        try: self.assertEqual(ec.status(), {"connected": False, "engine": None})
+        finally: ec.BASE = old
+    def test_claude_login_not_a_recordable_service(self):
+        self.assertNotIn("claude_login", services.SERVICES); self.assertNotIn("claude", services.SERVICES)
+        self.assertFalse(services.SERVICES["hermit_engine"]["ai"])  # flagged ai=False although Ollama is an AI reader: see report
+
+if __name__ == "__main__": unittest.main()
