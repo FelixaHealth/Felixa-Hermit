@@ -52,16 +52,20 @@ def _engine(key):
     return e
 
 def _extra(jid, result):
-    """Numbers for conflict, disagreement, the highest escalation stage and resolved episodes. Counts only; no text. If the second reading fails the chat still counts, with zeros."""
+    """Numbers for conflict, disagreement, the highest escalation stage and resolved episodes. Counts only; no text.
+    The analysis asks for the escalation track, so FEM (fed by the AI reader's candidates when the Hermit reader ran), the disagreement tab (talk_flow) and DEM are already in the result.
+    Only if they are missing is the track read afterwards, with word rules. If that fails too the chat still counts, with zeros."""
     out = {"conflict": 0, "disagreement": 0, "peak_stage": 0, "resolved": 0}
     try: out["conflict"] = int(((result.get("conflict") or {}).get("summary") or {}).get("incidents") or 0)
     except Exception: pass
     try:
-        t = _post_json(f"/api/jobs/{jid}/tracks", {"tracks": ["escalation"]}, timeout=300)
+        t = result if (result.get("talk_flow") and result.get("escalation")) else _post_json(f"/api/jobs/{jid}/tracks", {"tracks": ["escalation"]}, timeout=300)
         tf = t.get("talk_flow") or {}
         out["disagreement"] = sum(1 for ex in tf.get("exchanges") or [] for m in ex.get("messages") or [] if m.get("stance") == "disagree")
+        stages = [int(b.get("stage") or 0) for ex in ((t.get("fem") or {}).get("exchange_results") or []) for b in ((ex.get("loud") or {}).get("by_message") or [])]
         es = (t.get("escalation") or {}).get("summary") or {}
-        hs = str(es.get("highest_stage") or "S0"); out["peak_stage"] = int(hs[1:]) if hs[:1] == "S" and hs[1:].isdigit() and int(hs[1:]) <= 4 else 0
+        hs = str(es.get("highest_stage") or "S0"); from_summary = int(hs[1:]) if hs[:1] == "S" and hs[1:].isdigit() else 0
+        out["peak_stage"] = min(4, max(stages) if stages else from_summary)
         out["resolved"] = int(es.get("resolved") or 0)
     except Exception: pass
     return out
@@ -76,7 +80,7 @@ def analyse(org_id, workplace, filename, data, days=None, timeout=1800):
     uid = up.get("upload_id") or up.get("id")
     tf = {"mode": "last_days", "days": days} if days else {"mode": "all"}
     jid = _post_json("/api/analyse", {"upload_id": uid, "timeframe": tf, "volume": {"mode": "all"}, "sensitivity": "balanced",
-                                      "engine": _engine(key), "context": {"key": "general"}, "tracks": []})["job_id"]
+                                      "engine": _engine(key), "context": {"key": "general"}, "tracks": ["escalation"]})["job_id"]
     end = time.time() + timeout
     while True:
         j = _get(f"/api/jobs/{jid}", 10)

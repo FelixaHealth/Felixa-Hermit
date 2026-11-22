@@ -8,7 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest import mock
 import engine_connector as ec, store, services
 
-STATE = {"engines": {}, "seen": [], "consent": []}
+STATE = {"engines": {}, "seen": [], "consent": [], "full": None}
 RESULT = {"conflict": {"summary": {"incidents": 3}}, "summary": {"messages_in_scope": 10, "messages_handoff": 1, "participants": ["A", "B"]}, "levels": [{"level": 1, "count": 6}, {"level": 3, "count": 3}, {"level": 5, "count": 1}]}
 
 class Fake(BaseHTTPRequestHandler):
@@ -16,12 +16,12 @@ class Fake(BaseHTTPRequestHandler):
     def _send(self, o): b = json.dumps(o).encode(); self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
     def do_GET(self):
         if self.path == "/api/options": return self._send({"engines": [{"key": k, "available": v} for k, v in STATE["engines"].items()]})
-        if self.path.startswith("/api/jobs/"): return self._send({"state": "done", "result": RESULT})
+        if self.path.startswith("/api/jobs/"): return self._send({"state": "done", "result": ({**RESULT, **STATE["full"]} if STATE.get("full") else RESULT)})
         self.send_response(404); self.end_headers()
     def do_POST(self):
         n = int(self.headers.get("Content-Length", 0)); body = self.rfile.read(n)
         if self.path == "/api/upload": return self._send({"upload_id": "u1"})
-        if self.path.endswith("/tracks"): return self._send({"talk_flow": {"exchanges": [{"messages": [{"stance": "disagree"}, {"stance": "agree"}, {"stance": "disagree"}]}]}, "escalation": {"summary": {"highest_stage": "S3", "resolved": 2}}})
+        if self.path.endswith("/tracks"): STATE["tracks_called"] = STATE.get("tracks_called", 0) + 1; return self._send({"talk_flow": {"exchanges": [{"messages": [{"stance": "disagree"}, {"stance": "agree"}, {"stance": "disagree"}]}]}, "escalation": {"summary": {"highest_stage": "S3", "resolved": 2}}})
         if self.path == "/api/analyse": e = json.loads(body)["engine"]; STATE["seen"].append(e["key"]); STATE["consent"].append(e.get("consent_cloud")); STATE.setdefault("eng", []).append(e); return self._send({"job_id": "j1"})
         self.send_response(404); self.end_headers()
 
@@ -62,6 +62,13 @@ class T(unittest.TestCase):
         try: r = ec.analyse("t", "Main", "c.txt", b"x")
         finally: ec._post_json = old
         self.assertEqual((r["chats"], r["conflict"], r["disagreement"], r["peak_stage"]), (10, 3, 0, 0))
+    def test_escalation_numbers_come_from_the_analysis_itself_when_it_has_them(self):
+        STATE["engines"] = {"ollama": True, "rules": True}; STATE["tracks_called"] = 0
+        STATE["full"] = {"talk_flow": {"exchanges": [{"messages": [{"stance": "disagree"}] * 4}]}, "escalation": {"summary": {"highest_stage": "S2", "resolved": 1}},
+                         "fem": {"exchange_results": [{"loud": {"by_message": [{"stage": 0}, {"stage": 3}, {"stage": 2}]}}]}}
+        try: r = ec.analyse("t", "Main", "c.txt", b"x")
+        finally: STATE["full"] = None
+        self.assertEqual((r["disagreement"], r["peak_stage"], r["resolved"], STATE["tracks_called"]), (4, 3, 1, 0))   # AI-fed FEM stage 3 wins over the summary; no second reading
     def test_falls_back_to_word_rules(self):
         STATE["engines"] = {"ollama": False, "rules": True}
         r = ec.analyse("t", "Main", "c.txt", b"x"); self.assertEqual(r["engine"], "word_rules"); self.assertEqual(STATE["seen"], ["rules"])
