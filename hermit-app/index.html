@@ -1154,8 +1154,11 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 
 /* ---- Traction: styles of the previous PTB app, scoped to #resbox2 ---- */
 #resbox2 small, #resbox2 .small{ font-size: .875rem; }
+#resbox3 small, #resbox3 .small{ font-size: .875rem; }
 #resbox2 .muted{ color: var(--ink-2); }
+#resbox3 .muted{ color: var(--ink-2); }
 #resbox2 .sr-only{ position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+#resbox3 .sr-only{ position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 #resbox2 .btn{
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 44px; max-width: 100%; padding: 0 20px; border-radius: 999px;          /* max-width: with bigger text a long label wraps inside the button instead of running past the box (audit wave 4, PG-04) */
@@ -1164,208 +1167,401 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
   transition: background .18s var(--ease), border-color .18s var(--ease), transform .18s var(--ease), box-shadow .18s var(--ease);
 }
 #resbox2 .btn:hover{ border-color: var(--ink-3); background: var(--surface-2); }
+#resbox3 .btn:hover{ border-color: var(--ink-3); background: var(--surface-2); }
 #resbox2 .btn:active{ transform: translateY(1px); }
+#resbox3 .btn:active{ transform: translateY(1px); }
 #resbox2 .btn[disabled], #resbox2 .btn[aria-disabled="true"]{ opacity: .5; cursor: not-allowed; transform: none; }
+#resbox3 .btn[disabled], #resbox3 .btn[aria-disabled="true"]{ opacity: .5; cursor: not-allowed; transform: none; }
 #resbox2 .btn svg{ width: 18px; height: 18px; flex: none; }
+#resbox3 .btn svg{ width: 18px; height: 18px; flex: none; }
 #resbox2 .tag.ok{ background: var(--ok-t); color: var(--ink); }
+#resbox3 .tag.ok{ background: var(--ok-t); color: var(--ink); }
 #resbox2 .seg{ display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 999px; background: var(--paper-2); border: 1px solid var(--line); }
+#resbox3 .seg{ display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 999px; background: var(--paper-2); border: 1px solid var(--line); }
 #resbox2 .seg label{ position: relative; }
+#resbox3 .seg label{ position: relative; }
 #resbox2 .seg input{ position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+#resbox3 .seg input{ position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 #resbox2 .seg span{ display: inline-flex; align-items: center; min-height: 36px; padding: 0 16px; border-radius: 999px; font-weight: 600; font-size: .9375rem; color: var(--ink-2); transition: background .15s, color .15s; }
+#resbox3 .seg span{ display: inline-flex; align-items: center; min-height: 36px; padding: 0 16px; border-radius: 999px; font-weight: 600; font-size: .9375rem; color: var(--ink-2); transition: background .15s, color .15s; }
 #resbox2 .seg input:checked + span{ background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+#resbox3 .seg input:checked + span{ background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
 #resbox2 .seg input:focus-visible + span{ outline: 3px solid var(--focus); outline-offset: 1px; }
+#resbox3 .seg input:focus-visible + span{ outline: 3px solid var(--focus); outline-offset: 1px; }
 #resbox2 .seg input:disabled + span{ opacity: .5; }
+#resbox3 .seg input:disabled + span{ opacity: .5; }
 #resbox2 .bar{ width: min(560px, 100%); height: 12px; border-radius: 999px; background: var(--paper-2); overflow: hidden; border: 1px solid var(--line); }
+#resbox3 .bar{ width: min(560px, 100%); height: 12px; border-radius: 999px; background: var(--paper-2); overflow: hidden; border: 1px solid var(--line); }
 #resbox2 .bar > div{ height: 100%; background: var(--brand-grad-wide); border-radius: 999px; transition: width .4s var(--ease); }
+#resbox3 .bar > div{ height: 100%; background: var(--brand-grad-wide); border-radius: 999px; transition: width .4s var(--ease); }
 #resbox2 .tl-axis{ display: flex; justify-content: space-between; font-size: .8125rem; color: var(--ink-3); }
+#resbox3 .tl-axis{ display: flex; justify-content: space-between; font-size: .8125rem; color: var(--ink-3); }
 #resbox2 .lb-meter .bar{ flex: 1; width: auto; min-width: 0; }
+#resbox3 .lb-meter .bar{ flex: 1; width: auto; min-width: 0; }
 #resbox2 .bar.slim{ height: 8px; }
+#resbox3 .bar.slim{ height: 8px; }
 @media (max-width: 859px){#resbox2 .lb-row .btn{ grid-column: 1 / -1; width: 100%; }
 }
 @media (pointer: coarse), (max-width: 640px){#resbox2 .tab, #resbox2 .seg span, #resbox2 .chip, #resbox2 .lvl-chip{ min-height: 44px; }
 }
 #resbox2 .settings-menu .btn{ justify-content: flex-start; width: 100%; min-height: 44px; }
+#resbox3 .settings-menu .btn{ justify-content: flex-start; width: 100%; min-height: 44px; }
 #resbox2 .settings-menu .btn[hidden]{ display: none; }
+#resbox3 .settings-menu .btn[hidden]{ display: none; }
 @media (max-width: 859px){#resbox2 .rtab-row > button, #resbox2 .rtab-row > .btn{ min-height: 44px; padding: 0 12px; font-size: .875rem; }
 }
 #resbox2 .panel:has(.esc-page){ background: transparent; border: 0; box-shadow: none; }
+#resbox3 .panel:has(.esc-page){ background: transparent; border: 0; box-shadow: none; }
 #resbox2 .panel:has(.esc-page) > .panel-body{ padding: 0; }
+#resbox3 .panel:has(.esc-page) > .panel-body{ padding: 0; }
 #resbox2 .panel:has(.esc-page)::before{ display: none; }
+#resbox3 .panel:has(.esc-page)::before{ display: none; }
 #resbox2 .esc-page{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; }
+#resbox3 .esc-page{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; }
 #resbox2 .esc-lead{ margin: 0; color: var(--ink-2); }
+#resbox3 .esc-lead{ margin: 0; color: var(--ink-2); }
 #resbox2 .esc-sums{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 12px; }
+#resbox3 .esc-sums{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 12px; }
 #resbox2 .esc-sum{ background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: start; border-top: 4px solid var(--line-strong); }
+#resbox3 .esc-sum{ background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: start; border-top: 4px solid var(--line-strong); }
 #resbox2 .esc-sum.red{ border-top-color: var(--lv4); }
+#resbox3 .esc-sum.red{ border-top-color: var(--lv4); }
 #resbox2 .esc-sum.yellow{ border-top-color: #d9a441; }
+#resbox3 .esc-sum.yellow{ border-top-color: #d9a441; }
 #resbox2 .esc-sum p{ margin: 0; }
+#resbox3 .esc-sum p{ margin: 0; }
 #resbox2 .esc-dir{ margin: 0; font: 650 1.25rem/1.2 var(--font-display); }
+#resbox3 .esc-dir{ margin: 0; font: 650 1.25rem/1.2 var(--font-display); }
 #resbox2 .esc-dir.rose{ color: var(--lv4); }
+#resbox3 .esc-dir.rose{ color: var(--lv4); }
 #resbox2 .esc-dir.fell{ color: var(--ok); }
+#resbox3 .esc-dir.fell{ color: var(--ok); }
 #resbox2 .esc-card{ background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+#resbox3 .esc-card{ background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
 #resbox2 .esc-card h2{ margin: 0; font: 650 1.0625rem/1.25 var(--font-display); }
+#resbox3 .esc-card h2{ margin: 0; font: 650 1.0625rem/1.25 var(--font-display); }
 #resbox2 .esc-card p{ margin: 0; }
+#resbox3 .esc-card p{ margin: 0; }
 #resbox2 .esc-head{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+#resbox3 .esc-head{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 #resbox2 .esc-seg label.off{ opacity: .55; }
+#resbox3 .esc-seg label.off{ opacity: .55; }
 #resbox2 .esc-chart{ display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 8px; align-items: stretch; }
+#resbox3 .esc-chart{ display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 8px; align-items: stretch; }
 #resbox2 .esc-y{ display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; font-size: .75rem; color: var(--ink-3); font-variant-numeric: tabular-nums; padding: 0 0 2px; }
+#resbox3 .esc-y{ display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; font-size: .75rem; color: var(--ink-3); font-variant-numeric: tabular-nums; padding: 0 0 2px; }
 #resbox2 .esc-stage{ position: relative; min-width: 0; height: clamp(11rem, 28vh, 18rem); border-left: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); background-image: linear-gradient(to top, transparent calc(50% - .5px), var(--line) calc(50% - .5px), var(--line) calc(50% + .5px), transparent calc(50% + .5px)); }
+#resbox3 .esc-stage{ position: relative; min-width: 0; height: clamp(11rem, 28vh, 18rem); border-left: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); background-image: linear-gradient(to top, transparent calc(50% - .5px), var(--line) calc(50% - .5px), var(--line) calc(50% + .5px), transparent calc(50% + .5px)); }
 #resbox2 .esc-plot{ position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--cols, 12), minmax(0, 1fr)); gap: 3px; align-items: end; padding: 0 2px; }
+#resbox3 .esc-plot{ position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--cols, 12), minmax(0, 1fr)); gap: 3px; align-items: end; padding: 0 2px; }
 #resbox2 .esc-col{ position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
+#resbox3 .esc-col{ position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
 #resbox2 .esc-col i{ display: block; width: 100%; height: calc(var(--h, 0) * 1%); min-height: 0; }
+#resbox3 .esc-col i{ display: block; width: 100%; height: calc(var(--h, 0) * 1%); min-height: 0; }
 #resbox2 .esc-col i.red{ background: var(--lv4); border-radius: 3px 3px 0 0; }
+#resbox3 .esc-col i.red{ background: var(--lv4); border-radius: 3px 3px 0 0; }
 #resbox2 .esc-col i.yellow{ background: #e3b43f; }
+#resbox3 .esc-col i.yellow{ background: #e3b43f; }
 #resbox2 .esc-col i.yellow:first-child{ border-radius: 3px 3px 0 0; }
+#resbox3 .esc-col i.yellow:first-child{ border-radius: 3px 3px 0 0; }
 #resbox2 .esc-col.empty::after{ content: ""; position: absolute; left: 0; right: 0; bottom: 0; border-bottom: 3px dotted var(--line-strong); }
+#resbox3 .esc-col.empty::after{ content: ""; position: absolute; left: 0; right: 0; bottom: 0; border-bottom: 3px dotted var(--line-strong); }
 #resbox2 .esc-col:not(.empty)::after{ content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--line); z-index: -1; }
+#resbox3 .esc-col:not(.empty)::after{ content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--line); z-index: -1; }
 #resbox2 .esc-levels{ position: absolute; inset: 0; pointer-events: none; }
+#resbox3 .esc-levels{ position: absolute; inset: 0; pointer-events: none; }
 #resbox2 .esc-level.late{ border-top-color: var(--accent-text); }
+#resbox3 .esc-level.late{ border-top-color: var(--accent-text); }
 #resbox2 .esc-axis{ margin-left: calc(2.5rem + 8px); }
+#resbox3 .esc-axis{ margin-left: calc(2.5rem + 8px); }
 #resbox2 .esc-dot.yellow{ background: #e3b43f; }
+#resbox3 .esc-dot.yellow{ background: #e3b43f; }
 #resbox2 .esc-dot.red{ background: var(--lv4); }
+#resbox3 .esc-dot.red{ background: var(--lv4); }
 #resbox2 .esc-legend{ list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .8125rem; color: var(--ink-2); }
+#resbox3 .esc-legend{ list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .8125rem; color: var(--ink-2); }
 #resbox2 .esc-legend li{ display: inline-flex; align-items: center; gap: 6px; }
+#resbox3 .esc-legend li{ display: inline-flex; align-items: center; gap: 6px; }
 #resbox2 .esc-legend i{ display: inline-block; width: .75rem; height: .75rem; border-radius: 3px; flex: none; }
+#resbox3 .esc-legend i{ display: inline-block; width: .75rem; height: .75rem; border-radius: 3px; flex: none; }
 #resbox2 .esc-legend i.yellow{ background: #e3b43f; }
+#resbox3 .esc-legend i.yellow{ background: #e3b43f; }
 #resbox2 .esc-legend i.red{ background: var(--lv4); }
+#resbox3 .esc-legend i.red{ background: var(--lv4); }
 #resbox2 .esc-legend i.esc-dot{ position: static; margin: 0; border-radius: 50%; }
+#resbox3 .esc-legend i.esc-dot{ position: static; margin: 0; border-radius: 50%; }
 #resbox2 .esc-line{ display: inline-block; width: 1.25rem; border-top: 2px dashed var(--ink-2); }
+#resbox3 .esc-line{ display: inline-block; width: 1.25rem; border-top: 2px dashed var(--ink-2); }
 #resbox2 .esc-line.late{ border-top-color: var(--accent-text); }
+#resbox3 .esc-line.late{ border-top-color: var(--accent-text); }
 #resbox2 .esc-trend{ font-size: .875rem; color: var(--ink-2); }
+#resbox3 .esc-trend{ font-size: .875rem; color: var(--ink-2); }
 #resbox2 .esc-moments{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 14px; }
+#resbox3 .esc-moments{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 14px; }
 #resbox2 .esc-m{ min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; }
+#resbox3 .esc-m{ min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; }
 #resbox2 .esc-m h3{ margin: 0; font-size: .875rem; color: var(--ink-3); }
+#resbox3 .esc-m h3{ margin: 0; font-size: .875rem; color: var(--ink-3); }
 #resbox2 .esc-chips{ list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+#resbox3 .esc-chips{ list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 #resbox2 .esc-chips li{ display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 4px 10px; border-radius: 10px; border: 1px solid var(--line); border-left-width: 4px; background: var(--surface); font-size: .875rem; }
+#resbox3 .esc-chips li{ display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 4px 10px; border-radius: 10px; border: 1px solid var(--line); border-left-width: 4px; background: var(--surface); font-size: .875rem; }
 #resbox2 .esc-chips li.red{ border-left-color: var(--lv4); }
+#resbox3 .esc-chips li.red{ border-left-color: var(--lv4); }
 #resbox2 .esc-chips li.yellow{ border-left-color: #e3b43f; }
+#resbox3 .esc-chips li.yellow{ border-left-color: #e3b43f; }
 #resbox2 .esc-chips li span{ color: var(--ink-3); font-size: .8125rem; }
+#resbox3 .esc-chips li span{ color: var(--ink-3); font-size: .8125rem; }
 @media (min-width: 1180px) and (min-width: 73.6875rem){#resbox2 .panel:has(.esc-page){ min-height: 0; }
 #resbox2 .esc-page{ max-width: none; }
+#resbox3 .esc-page{ max-width: none; }
 #resbox2 .esc-stage{ height: clamp(12rem, 34vh, 22rem); }
+#resbox3 .esc-stage{ height: clamp(12rem, 34vh, 22rem); }
 }
 #resbox2 .cx-card.s1{ border-left-color: #e3b43f; }
+#resbox3 .cx-card.s1{ border-left-color: #e3b43f; }
 #resbox2 .cx-card.s2{ border-left-color: #d9852c; }
+#resbox3 .cx-card.s2{ border-left-color: #d9852c; }
 #resbox2 .cx-card.s3{ border-left-color: var(--lv4); }
+#resbox3 .cx-card.s3{ border-left-color: var(--lv4); }
 #resbox2 .cx-card.s4{ border-left-color: var(--lv5); }
+#resbox3 .cx-card.s4{ border-left-color: var(--lv5); }
 #resbox2 .cx-stage.s3{ background: var(--danger-soft); border-color: var(--lv4); color: var(--lv4); }
+#resbox3 .cx-stage.s3{ background: var(--danger-soft); border-color: var(--lv4); color: var(--lv4); }
 #resbox2 .cx-stage.s4{ background: var(--danger-soft); border-color: var(--lv5); color: var(--lv5); }
+#resbox3 .cx-stage.s4{ background: var(--danger-soft); border-color: var(--lv5); color: var(--lv5); }
 #resbox2 .cx-stage.s2{ border-color: #d9852c; }
+#resbox3 .cx-stage.s2{ border-color: #d9852c; }
 #resbox2 .cx-stage.s1{ border-color: #e3b43f; }
+#resbox3 .cx-stage.s1{ border-color: #e3b43f; }
 #resbox2 .cx-ribbon i.s1{ background: #f6e6b4; border-color: #e3b43f; }
+#resbox3 .cx-ribbon i.s1{ background: #f6e6b4; border-color: #e3b43f; }
 #resbox2 .cx-ribbon i.s2{ background: #f6d2a4; border-color: #d9852c; }
+#resbox3 .cx-ribbon i.s2{ background: #f6d2a4; border-color: #d9852c; }
 #resbox2 .cx-ribbon i.s3{ background: var(--lv4); border-color: var(--lv4); color: #fff; }
+#resbox3 .cx-ribbon i.s3{ background: var(--lv4); border-color: var(--lv4); color: #fff; }
 #resbox2 .cx-ribbon i.s4{ background: var(--lv5); border-color: var(--lv5); color: #fff; }
+#resbox3 .cx-ribbon i.s4{ background: var(--lv5); border-color: var(--lv5); color: #fff; }
 #resbox2 .cx-basis, #resbox2 .cx-evidence{ font-size: .875rem; }
+#resbox3 .cx-basis, #resbox3 .cx-evidence{ font-size: .875rem; }
 #resbox2 .cx-basis summary, #resbox2 .cx-evidence summary{ cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; font-weight: 650; color: var(--accent-text); }
+#resbox3 .cx-basis summary, #resbox3 .cx-evidence summary{ cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; font-weight: 650; color: var(--accent-text); }
 #resbox2 .cx-evidence summary svg{ width: 16px; height: 16px; }
+#resbox3 .cx-evidence summary svg{ width: 16px; height: 16px; }
 #resbox2 .cx-basis ul, #resbox2 .cx-evs{ margin: 0; padding-left: 1.1rem; }
+#resbox3 .cx-basis ul, #resbox3 .cx-evs{ margin: 0; padding-left: 1.1rem; }
 #resbox2 .cx-evs{ list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+#resbox3 .cx-evs{ list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 #resbox2 .cx-ev{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
+#resbox3 .cx-ev{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
 #resbox2 .cx-ev.boundary{ border-left: 4px solid var(--ok); }
+#resbox3 .cx-ev.boundary{ border-left: 4px solid var(--ok); }
 #resbox2 .cx-ev.repair{ border-left: 4px solid var(--ok); }
+#resbox3 .cx-ev.repair{ border-left: 4px solid var(--ok); }
 #resbox2 .cx-ev.harm{ border-left: 4px solid #d9852c; }
+#resbox3 .cx-ev.harm{ border-left: 4px solid #d9852c; }
 #resbox2 .cx-ev-head{ font-weight: 650; font-size: .8125rem; }
+#resbox3 .cx-ev-head{ font-weight: 650; font-size: .8125rem; }
 #resbox2 .cx-ev-code{ font-size: .8125rem; color: var(--ink-3); }
+#resbox3 .cx-ev-code{ font-size: .8125rem; color: var(--ink-3); }
 #resbox2 .cx-quote{ font-style: normal; overflow-wrap: anywhere; }
+#resbox3 .cx-quote{ font-style: normal; overflow-wrap: anywhere; }
 #resbox2 .cx-quote::before{ content: "\201C"; }
+#resbox3 .cx-quote::before{ content: "\201C"; }
 #resbox2 .cx-quote::after{ content: "\201D"; }
+#resbox3 .cx-quote::after{ content: "\201D"; }
 #resbox2 .pp-detail > .esc-card, #resbox2 .pp-detail > .pp-panel{ max-width: 56rem; }
+#resbox3 .pp-detail > .esc-card, #resbox3 .pp-detail > .pp-panel{ max-width: 56rem; }
 #resbox2 .esc-tabpanel{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+#resbox3 .esc-tabpanel{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 #resbox2 .esc-startflags{ position: absolute; inset: 0; pointer-events: none; }
+#resbox3 .esc-startflags{ position: absolute; inset: 0; pointer-events: none; }
 #resbox2 .esc-start.inline{ width: 22px; height: 22px; position: static; transform: none; display: inline-grid; vertical-align: middle; margin-right: 6px; }
+#resbox3 .esc-start.inline{ width: 22px; height: 22px; position: static; transform: none; display: inline-grid; vertical-align: middle; margin-right: 6px; }
 #resbox2 .esc-fit{ position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#resbox3 .esc-fit{ position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 #resbox2 .esc-fit-line{ stroke: var(--accent-text); stroke-width: 2.5; stroke-dasharray: 7 5; fill: none; }
+#resbox3 .esc-fit-line{ stroke: var(--accent-text); stroke-width: 2.5; stroke-dasharray: 7 5; fill: none; }
 #resbox2 .cx-step.boundary, #resbox2 .cx-step.repair{ border-color: var(--ok); }
+#resbox3 .cx-step.boundary, #resbox3 .cx-step.repair{ border-color: var(--ok); }
 #resbox2 .cx-step .esc-start.inline{ position: absolute; top: -20px; left: 4px; margin: 0; }
+#resbox3 .cx-step .esc-start.inline{ position: absolute; top: -20px; left: 4px; margin: 0; }
 #resbox2 .cx-step i.s2{ background: #f6d2a4; border-color: #d9852c; }
+#resbox3 .cx-step i.s2{ background: #f6d2a4; border-color: #d9852c; }
 #resbox2 .cx-step i.s3{ background: var(--lv4); border-color: var(--lv4); color: #fff; }
+#resbox3 .cx-step i.s3{ background: var(--lv4); border-color: var(--lv4); color: #fff; }
 #resbox2 .cx-step i.s1{ background: #f6e6b4; border-color: #e3b43f; }
+#resbox3 .cx-step i.s1{ background: #f6e6b4; border-color: #e3b43f; }
 #resbox2 .cx-step i.s4{ background: var(--lv5); border-color: var(--lv5); color: #fff; }
+#resbox3 .cx-step i.s4{ background: var(--lv5); border-color: var(--lv5); color: #fff; }
 #resbox2 .esc-col.gap-before{ border-left: 2px dashed var(--control); }
+#resbox3 .esc-col.gap-before{ border-left: 2px dashed var(--control); }
 #resbox2 .esc-col i.bar{ height: calc(var(--h, 0) * 1%); background: color-mix(in srgb, var(--lv4) calc(var(--d, 0) * 100%), #e3b43f); border-radius: 3px 3px 0 0; }
+#resbox3 .esc-col i.bar{ height: calc(var(--h, 0) * 1%); background: color-mix(in srgb, var(--lv4) calc(var(--d, 0) * 100%), #e3b43f); border-radius: 3px 3px 0 0; }
 #resbox2 .esc-fit-line{ stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: none; fill: none; }
+#resbox3 .esc-fit-line{ stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: none; fill: none; }
 #resbox2 .esc-badge{ display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font: 800 .75rem/1 var(--font-display, inherit); border: 0; padding: 0; color: #fff; }
+#resbox3 .esc-badge{ display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font: 800 .75rem/1 var(--font-display, inherit); border: 0; padding: 0; color: #fff; }
 #resbox2 .esc-badge.y{ background: #e3b43f; color: #2b2100; }
+#resbox3 .esc-badge.y{ background: #e3b43f; color: #2b2100; }
 #resbox2 .esc-badge.r{ background: var(--lv4); }
+#resbox3 .esc-badge.r{ background: var(--lv4); }
 #resbox2 .esc-badge.inline{ flex: none; width: 22px; height: 22px; font-size: .6875rem; }
+#resbox3 .esc-badge.inline{ flex: none; width: 22px; height: 22px; font-size: .6875rem; }
 #resbox2 .esc-startflags .esc-badge{ position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1% - 28px); transform: translateX(calc(-50% + var(--k, 0) * 26px)); pointer-events: auto; cursor: pointer; box-shadow: 0 0 0 2px var(--surface); }
+#resbox3 .esc-startflags .esc-badge{ position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1% - 28px); transform: translateX(calc(-50% + var(--k, 0) * 26px)); pointer-events: auto; cursor: pointer; box-shadow: 0 0 0 2px var(--surface); }
 #resbox2 .esc-startflags .esc-badge:hover{ filter: brightness(.92); }
+#resbox3 .esc-startflags .esc-badge:hover{ filter: brightness(.92); }
 #resbox2 .esc-startflags .esc-badge:focus-visible{ outline: 3px solid var(--focus, #1d4ed8); outline-offset: 2px; }
+#resbox3 .esc-startflags .esc-badge:focus-visible{ outline: 3px solid var(--focus, #1d4ed8); outline-offset: 2px; }
 #resbox2 .esc-ramp{ display: inline-block; width: 2.25rem; height: .75rem; border-radius: 3px; background: linear-gradient(to right, #e3b43f, var(--lv4)); flex: none; }
+#resbox3 .esc-ramp{ display: inline-block; width: 2.25rem; height: .75rem; border-radius: 3px; background: linear-gradient(to right, #e3b43f, var(--lv4)); flex: none; }
 #resbox2 .esc-line{ display: inline-block; width: 1.25rem; border-top: 2px solid var(--ink-2); }
+#resbox3 .esc-line{ display: inline-block; width: 1.25rem; border-top: 2px solid var(--ink-2); }
 #resbox2 .pg-card{ gap: 12px; }
+#resbox3 .pg-card{ gap: 12px; }
 #resbox2 .pg-sub{ margin: 4px 0 0; font-size: .9375rem; }
+#resbox3 .pg-sub{ margin: 4px 0 0; font-size: .9375rem; }
 #resbox2 .pg-ladder{ list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 10px; align-items: end; }
+#resbox3 .pg-ladder{ list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 10px; align-items: end; }
 #resbox2 .pg-step{ position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: start; padding: 10px 12px; padding-top: calc(10px + (var(--lv) - 1) * 0px); border: 1px solid var(--line-strong); border-top: 5px solid var(--line-strong); border-radius: 10px; background: var(--surface); font-size: .8125rem; min-height: calc(7rem + var(--lv) * 1.5rem); }
+#resbox3 .pg-step{ position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: start; padding: 10px 12px; padding-top: calc(10px + (var(--lv) - 1) * 0px); border: 1px solid var(--line-strong); border-top: 5px solid var(--line-strong); border-radius: 10px; background: var(--surface); font-size: .8125rem; min-height: calc(7rem + var(--lv) * 1.5rem); }
 #resbox2 .pg-step.s1{ border-top-color: #e3b43f; }
+#resbox3 .pg-step.s1{ border-top-color: #e3b43f; }
 #resbox2 .pg-step.s2{ border-top-color: #d9852c; }
+#resbox3 .pg-step.s2{ border-top-color: #d9852c; }
 #resbox2 .pg-step.s3{ border-top-color: var(--lv4); }
+#resbox3 .pg-step.s3{ border-top-color: var(--lv4); }
 #resbox2 .pg-step.s4{ border-top-color: #6d1f14; }
+#resbox3 .pg-step.s4{ border-top-color: #6d1f14; }
 #resbox2 .pg-step b{ font-size: .875rem; }
+#resbox3 .pg-step b{ font-size: .875rem; }
 #resbox2 .pg-step em{ color: var(--ink-3); font-style: normal; }
+#resbox3 .pg-step em{ color: var(--ink-3); font-style: normal; }
 #resbox2 .pg-flag{ position: absolute; top: -14px; right: 10px; }
+#resbox3 .pg-flag{ position: absolute; top: -14px; right: 10px; }
 #resbox2 .pg-flagnote{ font-size: .8125rem; }
+#resbox3 .pg-flagnote{ font-size: .8125rem; }
 #resbox2 .pg-exs{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+#resbox3 .pg-exs{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 #resbox2 .pg-ex{ margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+#resbox3 .pg-ex{ margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
 #resbox2 .pg-ex figcaption{ font-size: .875rem; color: var(--ink-2); }
+#resbox3 .pg-ex figcaption{ font-size: .875rem; color: var(--ink-2); }
 #resbox2 .pg-cols{ list-style: none; margin: 0; padding: 30px 0 0; display: grid; grid-template-columns: repeat(var(--n, 12), minmax(0, 1fr)); gap: 4px; align-items: end; height: 9.5rem; border-bottom: 1px solid var(--line-strong); }
+#resbox3 .pg-cols{ list-style: none; margin: 0; padding: 30px 0 0; display: grid; grid-template-columns: repeat(var(--n, 12), minmax(0, 1fr)); gap: 4px; align-items: end; height: 9.5rem; border-bottom: 1px solid var(--line-strong); }
 #resbox2 .pg-col{ position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-width: 0; }
+#resbox3 .pg-col{ position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-width: 0; }
 #resbox2 .pg-col i{ display: block; width: 100%; height: calc(var(--lv, 0) * 25%); min-height: 3px; border-radius: 3px 3px 0 0; background: var(--line-strong); }
+#resbox3 .pg-col i{ display: block; width: 100%; height: calc(var(--lv, 0) * 25%); min-height: 3px; border-radius: 3px 3px 0 0; background: var(--line-strong); }
 #resbox2 .pg-col.s1 i{ background: #e3b43f; }
+#resbox3 .pg-col.s1 i{ background: #e3b43f; }
 #resbox2 .pg-col.s2 i{ background: #d9852c; }
+#resbox3 .pg-col.s2 i{ background: #d9852c; }
 #resbox2 .pg-col.s3 i{ background: var(--lv4); }
+#resbox3 .pg-col.s3 i{ background: var(--lv4); }
 #resbox2 .pg-col.s4 i{ background: #6d1f14; }
+#resbox3 .pg-col.s4 i{ background: #6d1f14; }
 #resbox2 .pg-col .esc-badge{ position: absolute; top: calc(100% - var(--lv, 0) * 25% - 28px); }
+#resbox3 .pg-col .esc-badge{ position: absolute; top: calc(100% - var(--lv, 0) * 25% - 28px); }
 #resbox2 .pg-col .esc-badge.up{ top: calc(100% - var(--lv, 0) * 25% - 54px); }
+#resbox3 .pg-col .esc-badge.up{ top: calc(100% - var(--lv, 0) * 25% - 54px); }
 #resbox2 .pg-n{ font-size: .6875rem; color: var(--ink-3); position: absolute; top: 100%; margin-top: 2px; }
+#resbox3 .pg-n{ font-size: .6875rem; color: var(--ink-3); position: absolute; top: 100%; margin-top: 2px; }
 #resbox2 .pg-exs .pg-ex .pg-cols{ margin-bottom: 18px; }
+#resbox3 .pg-exs .pg-ex .pg-cols{ margin-bottom: 18px; }
 #resbox2 .esc-trend{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+#resbox3 .esc-trend{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 #resbox2 .esc-levels{ z-index: 1; }
+#resbox3 .esc-levels{ z-index: 1; }
 #resbox2 .pg-key{ margin: 0; }
+#resbox3 .pg-key{ margin: 0; }
 #resbox2 .pg-ex details{ border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; background: var(--surface); }
+#resbox3 .pg-ex details{ border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; background: var(--surface); }
 #resbox2 .pg-ex details > summary{ min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; font-size: .875rem; }
+#resbox3 .pg-ex details > summary{ min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; font-size: .875rem; }
 #resbox2 .pg-ex details[open]{ padding-bottom: 12px; }
+#resbox3 .pg-ex details[open]{ padding-bottom: 12px; }
 #resbox2 .pg-ex summary svg{ width: 18px; height: 18px; flex: none; }
+#resbox3 .pg-ex summary svg{ width: 18px; height: 18px; flex: none; }
 #resbox2 .pg-act{ display: flex; }
+#resbox3 .pg-act{ display: flex; }
 #resbox2 .esc-badge.b{ background: #14110f; color: #fff; }
+#resbox3 .esc-badge.b{ background: #14110f; color: #fff; }
 #resbox2 .esc-badge.g{ background: #2f7d4f; color: #fff; }
+#resbox3 .esc-badge.g{ background: #2f7d4f; color: #fff; }
 #resbox2 .esc-badge.ok{ background: #fff; color: #2f7d4f; box-shadow: inset 0 0 0 2px #2f7d4f; }
+#resbox3 .esc-badge.ok{ background: #fff; color: #2f7d4f; box-shadow: inset 0 0 0 2px #2f7d4f; }
 #resbox2 .esc-badge.inline{ display: inline-grid; width: 22px; height: 22px; margin-right: 6px; vertical-align: middle; }
+#resbox3 .esc-badge.inline{ display: inline-grid; width: 22px; height: 22px; margin-right: 6px; vertical-align: middle; }
 #resbox2 .esc-legend .esc-badge.inline{ margin-right: 0; }
+#resbox3 .esc-legend .esc-badge.inline{ margin-right: 0; }
 #resbox2 .ix-badges .esc-badge{ position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1% - 28px); transform: translateX(calc(-50% + var(--k, 0) * 26px)); box-shadow: 0 0 0 2px var(--surface); }
+#resbox3 .ix-badges .esc-badge{ position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1% - 28px); transform: translateX(calc(-50% + var(--k, 0) * 26px)); box-shadow: 0 0 0 2px var(--surface); }
 #resbox2 .esc-col i.bar.calm{ background: #2f7d4f; opacity: 1; }
+#resbox3 .esc-col i.bar.calm{ background: #2f7d4f; opacity: 1; }
 #resbox2 .esc-ramp.calm{ background: #2f7d4f; }
+#resbox3 .esc-ramp.calm{ background: #2f7d4f; }
 #resbox2 .esc-fit-line.hot{ stroke: var(--lv4); }
+#resbox3 .esc-fit-line.hot{ stroke: var(--lv4); }
 #resbox2 .esc-line.hot{ border-top-color: var(--lv4); }
+#resbox3 .esc-line.hot{ border-top-color: var(--lv4); }
 #resbox2 .esc-sum.green{ border-top-color: #2f7d4f; }
+#resbox3 .esc-sum.green{ border-top-color: #2f7d4f; }
 #resbox2 .pg-step.calm{ border-top-color: #2f7d4f; }
+#resbox3 .pg-step.calm{ border-top-color: #2f7d4f; }
 #resbox2 .pg-step.calm.c0{ border-top-color: var(--lv4); }
+#resbox3 .pg-step.calm.c0{ border-top-color: var(--lv4); }
 #resbox2 .cx-card.s4.bk-card{ border-left-color: #14110f; }
+#resbox3 .cx-card.s4.bk-card{ border-left-color: #14110f; }
 #resbox2 .cf-ts.muted{ fill: var(--muted, #888); }
+#resbox3 .cf-ts.muted{ fill: var(--muted, #888); }
 #resbox2 .cf-page .btn svg, #resbox2 .cf-msgs summary svg{ width: 16px; height: 16px; flex: none; }
+#resbox3 .cf-page .btn svg, #resbox3 .cf-msgs summary svg{ width: 16px; height: 16px; flex: none; }
 #resbox2 .pt-related .btn svg{ width: 16px; height: 16px; flex: none; }
+#resbox3 .pt-related .btn svg{ width: 16px; height: 16px; flex: none; }
 #resbox2 .rv-actions .btn, #resbox2 .rvq-foot .btn{ white-space: nowrap; }
+#resbox3 .rv-actions .btn, #resbox3 .rvq-foot .btn{ white-space: nowrap; }
 @media (max-width: 640px){#resbox2 .rv-actions .btn{ flex: 1 1 auto; }
 }
 #resbox2 button, #resbox2 .btn, #resbox2 .chip, #resbox2 .tab, #resbox2 .link-btn, #resbox2 .step-btn, #resbox2 .lvl-chip, #resbox2 .seg span, #resbox2 input, #resbox2 select, #resbox2 textarea, #resbox2 code, #resbox2 .mono{ overflow-wrap: normal; }
+#resbox3 button, #resbox3 .btn, #resbox3 .chip, #resbox3 .tab, #resbox3 .link-btn, #resbox3 .step-btn, #resbox3 .lvl-chip, #resbox3 .seg span, #resbox3 input, #resbox3 select, #resbox3 textarea, #resbox3 code, #resbox3 .mono{ overflow-wrap: normal; }
 #resbox2 .hist-bars i.on, #resbox2 .hist-bars.flat i.on, #resbox2 .bar > div{ background: var(--sec-fill); }
+#resbox3 .hist-bars i.on, #resbox3 .hist-bars.flat i.on, #resbox3 .bar > div{ background: var(--sec-fill); }
 #resbox2 .res-block .bar > div, #resbox2 .res-block .hist-bars i.on{ background: linear-gradient(135deg, color-mix(in srgb, var(--rc) 70%, #fff), var(--rc)); }
+#resbox3 .res-block .bar > div, #resbox3 .res-block .hist-bars i.on{ background: linear-gradient(135deg, color-mix(in srgb, var(--rc) 70%, #fff), var(--rc)); }
 #resbox2 .home-side .small{ font-size: .875rem; }
+#resbox3 .home-side .small{ font-size: .875rem; }
 #resbox2 .hm-l{ margin: 0; font-size: .75rem; color: var(--ink-3); }
+#resbox3 .hm-l{ margin: 0; font-size: .75rem; color: var(--ink-3); }
 #resbox2 .hm-big{ margin: 0; font: 650 1.5rem/1.1 var(--font-display); }
+#resbox3 .hm-big{ margin: 0; font: 650 1.5rem/1.1 var(--font-display); }
 #resbox2 .hm-big span{ font: 400 .8125rem/1.2 var(--font); color: var(--ink-3); }
+#resbox3 .hm-big span{ font: 400 .8125rem/1.2 var(--font); color: var(--ink-3); }
 #resbox2 .hm-sub{ margin: 0; font-size: .8125rem; color: var(--ink-2); }
+#resbox3 .hm-sub{ margin: 0; font-size: .8125rem; color: var(--ink-2); }
 #resbox2 .hm-trk-dir.rose{ color: var(--lv4); font-weight: 650; }
+#resbox3 .hm-trk-dir.rose{ color: var(--lv4); font-weight: 650; }
 #resbox2 .wk-tile .hm-big{ font-size: 1.9rem; }
+#resbox3 .wk-tile .hm-big{ font-size: 1.9rem; }
 #resbox2 .wk .btn svg{ width: 16px; height: 16px; }
+#resbox3 .wk .btn svg{ width: 16px; height: 16px; }
 #resbox2 .wk .hm-l{ font: 650 1.05rem/1.2 var(--font-display); color: var(--ink); }
+#resbox3 .wk .hm-l{ font: 650 1.05rem/1.2 var(--font-display); color: var(--ink); }
 #resbox2 .wk-tile .hm-l{ font: 400 .875rem/1.2 var(--font); color: var(--ink-2); }
+#resbox3 .wk-tile .hm-l{ font: 400 .875rem/1.2 var(--font); color: var(--ink-2); }
 #resbox2 .wk-tile .hm-big{ font-size: 2.1rem; }
+#resbox3 .wk-tile .hm-big{ font-size: 2.1rem; }
 #resbox2 .wp-card.on .wp-acts .btn{ background: transparent; color: #fff; border-color: rgba(255, 255, 255, .7); border-radius: 999px; }
+#resbox3 .wp-card.on .wp-acts .btn{ background: transparent; color: #fff; border-color: rgba(255, 255, 255, .7); border-radius: 999px; }
 #resbox2 .wp-card.on .wp-acts .btn:hover{ background: rgba(255, 255, 255, .12); }
+#resbox3 .wp-card.on .wp-acts .btn:hover{ background: rgba(255, 255, 255, .12); }
 #resbox2 .wp-card .wp-acts .btn{ border-radius: 999px; }
+#resbox3 .wp-card .wp-acts .btn{ border-radius: 999px; }
 #resbox2 .wk-drive .hm-l{ font-size: .95rem; }
+#resbox3 .wk-drive .hm-l{ font-size: .95rem; }
 #resbox2 .demo-banner .btn{ margin-left: auto; border-radius: 999px; }
+#resbox3 .demo-banner .btn{ margin-left: auto; border-radius: 999px; }
 @media (max-width: 1099px){#resbox2 .top-actions .btn{ width: 40px; min-height: 40px; padding: 0; }
 }
 @media (max-width: 520px){#resbox2 .panel-foot .btn{ flex: 1; }
@@ -1376,61 +1572,99 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 }
 }
 #resbox2 .rv-steps .btn[aria-disabled="true"]{ opacity: .6; cursor: default; }
+#resbox3 .rv-steps .btn[aria-disabled="true"]{ opacity: .6; cursor: default; }
 @media (pointer: coarse), (max-width: 640px){#resbox2 .rv-steps .btn, #resbox2 .setup-run .link-btn{ min-height: 44px; }
 }
 #resbox2 .pic-actions .btn{ flex: 1 1 44px; min-width: 44px; min-height: 40px; width: auto; padding: 0; }
+#resbox3 .pic-actions .btn{ flex: 1 1 44px; min-width: 44px; min-height: 40px; width: auto; padding: 0; }
 #resbox2 .pic-busy .bar{ width: 100%; }
+#resbox3 .pic-busy .bar{ width: 100%; }
 @media (pointer: coarse), (max-width: 640px){#resbox2 .pic-langs summary, #resbox2 .pic-actions .btn, #resbox2 .pv-acts .btn-ghost, #resbox2 .pv-acts .input.pv-name{ min-height: 44px; }
 }
 #resbox2 .pv-body :is(textarea, #resbox2 button, #resbox2 input), #resbox2 .pv-foot .btn, #resbox2 .pic-btn{ scroll-margin: 150px 0 110px; }
+#resbox3 .pv-body :is(textarea, #resbox3 button, #resbox3 input), #resbox3 .pv-foot .btn, #resbox3 .pic-btn{ scroll-margin: 150px 0 110px; }
 @media (max-width: 520px){#resbox2 .pv-acts .btn svg{ width: 16px; height: 16px; }
 #resbox2 .pv-foot .btn{ flex: 1 1 100%; }
+#resbox3 .pv-foot .btn{ flex: 1 1 100%; }
 #resbox2 .pic-go .btn{ flex: 1; }
+#resbox3 .pic-go .btn{ flex: 1; }
 }
 #resbox2 .pmap-bar.s1{ --fade: 45%; }
+#resbox3 .pmap-bar.s1{ --fade: 45%; }
 #resbox2 .pmap-bar.s2{ --fade: 60%; }
+#resbox3 .pmap-bar.s2{ --fade: 60%; }
 #resbox2 .pmap-bar.s3{ --fade: 80%; }
+#resbox3 .pmap-bar.s3{ --fade: 80%; }
 #resbox2 .flow-step .small{ display: block; color: var(--ink-2); }
+#resbox3 .flow-step .small{ display: block; color: var(--ink-2); }
 #resbox2 .rv-keep .btn{ justify-self: start; }
+#resbox3 .rv-keep .btn{ justify-self: start; }
 @media (max-width: 640px){#resbox2 .rvq-foot .btn{ flex: 1 1 auto; padding: 0 12px; }
 #resbox2 .rv-actions .btn{ flex: 1; }
+#resbox3 .rv-actions .btn{ flex: 1; }
 }
 #resbox2 .rva-progress .bar{ width: 100%; }
+#resbox3 .rva-progress .bar{ width: 100%; }
 #resbox2 .rva-code .btn{ flex: none; align-self: center; }
+#resbox3 .rva-code .btn{ flex: none; align-self: center; }
 #resbox2 .rva-wait .bar{ width: 100%; }
+#resbox3 .rva-wait .bar{ width: 100%; }
 #resbox2 .rva-kept-row .btn{ justify-self: start; }
+#resbox3 .rva-kept-row .btn{ justify-self: start; }
 @media (max-width: 640px){#resbox2 .rva-code .btn{ align-self: flex-start; }
 }
 #resbox2 .pick-seg.seg span{ min-height: 44px; }
+#resbox3 .pick-seg.seg span{ min-height: 44px; }
 #resbox2 .banter .seg{ max-width: 100%; }
+#resbox3 .banter .seg{ max-width: 100%; }
 #resbox2 .banter .seg span{ padding: 0 12px; }
+#resbox3 .banter .seg span{ padding: 0 12px; }
 #resbox2 .tf-tools .btn{ white-space: normal; text-align: left; max-width: 100%; }
+#resbox3 .tf-tools .btn{ white-space: normal; text-align: left; max-width: 100%; }
 #resbox2 .tf-ex .muted{ font-size: .8125rem; }
+#resbox3 .tf-ex .muted{ font-size: .8125rem; }
 #resbox2 .tf-stage.s1{ fill: #f6e6b4; }
+#resbox3 .tf-stage.s1{ fill: #f6e6b4; }
 #resbox2 .tf-stage.s2{ fill: #f6d2a4; }
+#resbox3 .tf-stage.s2{ fill: #f6d2a4; }
 #resbox2 .tf-stage.s3{ fill: var(--lv4); }
+#resbox3 .tf-stage.s3{ fill: var(--lv4); }
 #resbox2 .tf-stage.s4{ fill: var(--lv5); }
+#resbox3 .tf-stage.s4{ fill: var(--lv5); }
 #resbox2 .tf-sn.s1, #resbox2 .tf-sn.s2{ fill: #2b1a12; }
+#resbox3 .tf-sn.s1, #resbox3 .tf-sn.s2{ fill: #2b1a12; }
 #resbox2 .tf-sn.s3{ fill: var(--lv4-t); }
+#resbox3 .tf-sn.s3{ fill: var(--lv4-t); }
 #resbox2 .tf-sn.s4{ fill: var(--lv5-t); }
+#resbox3 .tf-sn.s4{ fill: var(--lv5-t); }
 #resbox2 .tf-step .btn{ min-height: 44px; }
+#resbox3 .tf-step .btn{ min-height: 44px; }
 @media (max-width: 30rem){#resbox2 .tf-step .btn{ flex: 1 1 0; }
 }
 @media (forced-colors: active){#resbox2 .dlb-card .seg input:checked + span{ outline: 3px solid Highlight; outline-offset: -3px; }
 }
 #resbox2 .dlb-card .seg{ max-width: 100%; border-radius: 27px; }
+#resbox3 .dlb-card .seg{ max-width: 100%; border-radius: 27px; }
 #resbox2 .dlb-card .seg label{ min-width: 0; max-width: 100%; }
+#resbox3 .dlb-card .seg label{ min-width: 0; max-width: 100%; }
 #resbox2 .dlb-card .seg span{ min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+#resbox3 .dlb-card .seg span{ min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 #resbox2 .teach-tab, #resbox2 .teach-ans, #resbox2 .teach-more, #resbox2 .teach-go, #resbox2 .teach-actions .btn{ min-height: 44px; }
+#resbox3 .teach-tab, #resbox3 .teach-ans, #resbox3 .teach-more, #resbox3 .teach-go, #resbox3 .teach-actions .btn{ min-height: 44px; }
 @media (max-width: 520px){#resbox2 .teach-answers .btn{ flex: 1 1 8rem; }
 }
 
 #resbox2{background:var(--paper);color:var(--ink);font-family:var(--font);padding:16px;border-radius:14px;line-height:1.45}
 #resbox2 h1,#resbox2 h2,#resbox2 h3,#resbox2 h4{font-family:var(--font)}
+#resbox3 h1,#resbox3 h2,#resbox3 h3,#resbox3 h4{font-family:var(--font)}
 #resbox2 p,#resbox2 ul,#resbox2 ol{margin:0}
+#resbox3 p,#resbox3 ul,#resbox3 ol{margin:0}
 #resbox2 .small{font-size:.875rem}
+#resbox3 .small{font-size:.875rem}
 #resbox2 .muted{color:var(--ink-2)}
+#resbox3 .muted{color:var(--ink-2)}
 #resbox2 .sr-only{position:absolute;left:-9999px}
+#resbox3 .sr-only{position:absolute;left:-9999px}
 
 /* What was happening: opens from a click on a message in the FEM or TEM chart */
 #svg,#svg2{cursor:pointer}
@@ -1451,7 +1685,9 @@ svg text{font-family:inherit}svg text:not([fill]){fill:var(--ink)}
 .wh-act{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line)}
 
 #resbox2 .trbtn{border:1px solid var(--line-strong,#cdbb98);background:var(--surface,#fff);border-radius:999px;padding:6px 14px;font-weight:700;font-size:.85rem;cursor:pointer;color:var(--ink)}
+#resbox3 .trbtn{border:1px solid var(--line-strong,#cdbb98);background:var(--surface,#fff);border-radius:999px;padding:6px 14px;font-weight:700;font-size:.85rem;cursor:pointer;color:var(--ink)}
 #resbox2 .trbtn:hover{background:var(--surface-2,#fcf6ea)}
+#resbox3 .trbtn:hover{background:var(--surface-2,#fcf6ea)}
 
 /* summary tiles: five in one line, small */
 #resbox .summary-strip{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px}
@@ -2868,6 +3104,88 @@ main svg.pr-svg[role=img]:not(#rdsvg):not(#ov-radar-svg){min-width:0}
 .sb #wp-items>.nv::before,.sb #lv-items>.nv::before,.sb #hm-items>.nv::before,.sb #rp-items>.nv::before,.sb #ap-items>.nv::before,.sb #wp-items .envnav>.nv.envi::before,.sb #wp-items>.nv::after,.sb #lv-items>.nv::after,.sb #hm-items>.nv::after,.sb #rp-items>.nv::after,.sb #ap-items>.nv::after,.sb #wp-items .envnav>.nv.envi::after{opacity:.4}
 .sb .sbf{border-image:none;border-top:1px solid rgba(255,255,255,.08)}
 
+.pie-top{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px 32px;align-items:start}
+.pie-wrap{position:sticky;top:8px}
+.pie-s{cursor:pointer;transition:opacity .15s,transform .15s}
+.pie-s:focus-visible,.pie-r:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.pie-leg{display:grid;gap:2px}
+.tox-t{width:100%;border-collapse:collapse;font-size:13.5px}
+.tox-t th{text-align:left;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--ink3);font-weight:650;padding:6px 8px;border-bottom:1px solid var(--line)}
+.tox-t td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tox-t .tx-g th{background:#f7f8fa;padding:5px 8px;color:var(--ink2)}
+tr.pie-r{cursor:pointer}tr.pie-r.zero{cursor:default;opacity:.55}
+.tx-n{font-weight:600}.tx-n i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:9px;vertical-align:-1px}
+.tx-y{display:inline-block;padding:1px 9px;border-radius:999px;background:#fdeeea;color:#a32d2d;font-weight:600;font-size:12px}.tx-y.tx-hr{background:#1f1e1d;color:#fff}
+.tx-no{color:var(--ink3);font-size:12px}.tx-s{color:var(--ink3);font-size:12px}.tx-c{font-variant-numeric:tabular-nums;font-weight:600}.tx-m .trbtn{margin:2px 4px 2px 0}
+@media(max-width:700px){.tox-t:not(.nostage) th:nth-child(3),.tox-t:not(.nostage) td:nth-child(3){display:none}}
+.pie-r.on{background:#f4f5f7}
+.pie-n{font-weight:600}.pie-st{font-size:12px;color:var(--ink3)}.pie-r b{font-variant-numeric:tabular-nums;text-align:right}
+.pie-h{display:block;margin:0 0 6px;font-size:11px;font-weight:650;letter-spacing:.8px;text-transform:uppercase;color:var(--ink3)}
+.pie-go{margin-top:14px}
+.pie-m{display:grid;grid-template-columns:44px 36px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.pie-q{font-style:italic}.pie-tag{grid-column:3;font-size:12px;color:var(--ink3)}.pie-m .trbtn{grid-row:1/3;grid-column:4}
+.pie-none{margin-top:16px}.pie-zs{display:flex;flex-wrap:wrap;gap:6px}
+.pie-z{font-size:12px;color:var(--ink3);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+@media(max-width:700px){.pie-top{grid-template-columns:1fr}.pie-wrap{position:static;margin:0 auto}.pie-m{grid-template-columns:44px 1fr}.pie-q,.pie-tag{grid-column:1/-1}.pie-m .trbtn{grid-row:auto;grid-column:1/-1;justify-self:start}}
+#resbox2 .tr-two,#resbox3 .tr-two{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;align-items:stretch}
+#resbox2 .pie-fx,#resbox3 .pie-fx{margin:0!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px 14px!important;color:#cfefff;background:radial-gradient(ellipse at 50% 28%,#16405e 0%,#0b1626 62%,#070d18 100%);border:1px solid rgba(92,225,255,.3);box-shadow:inset 0 0 40px rgba(92,225,255,.08),0 14px 34px -18px rgba(8,20,40,.7)}
+#resbox2 .pie-fx .trbtn,#resbox3 .pie-fx .trbtn{background:rgba(92,225,255,.08);color:#cfefff;border-color:rgba(92,225,255,.4)}
+#resbox2 .pie-fx .trbtn:hover,#resbox3 .pie-fx .trbtn:hover{background:rgba(92,225,255,.18)}
+.pfx-ring{transform-origin:0 0;animation:pfxspin 60s linear infinite}
+@keyframes pfxspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.pfx-ring{animation:none}}
+@media(max-width:900px){#resbox2 .tr-two,#resbox3 .tr-two{grid-template-columns:1fr}}
+tr.pie-r.gm td{background:#f6f3ff}tr.pie-r.gm td:first-child{box-shadow:inset 3px 0 0 #8C4BD0}tr.pie-r.gm.on td{background:#ece6ff}
+.tx-gm{display:inline-flex;align-items:center;gap:4px;margin-left:10px;padding:1px 8px 1px 6px;border-radius:999px;background:#ece6ff;color:#5b34a8;font-size:11px;font-weight:650;letter-spacing:.2px;vertical-align:1px}
+.tx-gm .gm-i{flex:none}
+#resbox2 .bar-fx,#resbox3 .bar-fx{color:#cfefff;background:radial-gradient(ellipse at 50% 20%,#14384f 0%,#0b1626 60%,#070d18 100%);border:1px solid rgba(92,225,255,.3);box-shadow:inset 0 0 40px rgba(92,225,255,.07),0 14px 34px -18px rgba(8,20,40,.7);overflow:hidden}
+#resbox2 .bar-fx .legd summary,#resbox3 .bar-fx .legd summary{color:#cfefff;background:rgba(92,225,255,.08);border-color:rgba(92,225,255,.4)}
+#resbox2 .bar-fx .legd[open] summary,#resbox3 .bar-fx .legd[open] summary{background:rgba(92,225,255,.16)}
+.bfx-scan{animation:bfxscan 7s linear infinite}
+@keyframes bfxscan{0%{transform:translateX(0);opacity:0}8%{opacity:1}92%{opacity:1}100%{transform:translateX(850px);opacity:0}}
+.bfx-bar{transition:transform .15s}.bfx-bar:hover{transform:translateY(-2px)}
+@media(prefers-reduced-motion:reduce){.bfx-scan{animation:none;opacity:0}}
+.tx-ok{display:inline-block;padding:1px 9px;border-radius:999px;background:#e3f6ec;color:#1f7a4d;font-weight:600;font-size:12px}
+#svg.fx-stage *,#svg2.fx-stage *,#svg3.fx-stage *,#svg4.fx-stage *{--ink:#cfefff;--ink2:#8fd8ea;--ink3:#6aa7ba;--card:#0b1626}
+#svg.fx-stage,#svg2.fx-stage,#svg3.fx-stage{--ink:#cfefff;--ink2:#8fd8ea;--ink3:#6aa7ba;--card:#0b1626;color:#8fd8ea;background:radial-gradient(ellipse at 50% 12%,#14384f 0%,#0b1626 62%,#070d18 100%);border:1px solid rgba(92,225,255,.3);border-radius:14px;box-shadow:inset 0 0 40px rgba(92,225,255,.07),0 14px 34px -18px rgba(8,20,40,.7)}
+#fem > .chart,#tem > .chart,#dem > .chart,#hermit > .chart{position:relative;color:#cfefff;background:radial-gradient(ellipse at 50% 0%,#14384f 0%,#0b1626 58%,#070d18 100%);border:1px solid rgba(92,225,255,.3);border-radius:16px;box-shadow:inset 0 0 50px rgba(92,225,255,.06),0 16px 36px -20px rgba(8,20,40,.7);padding:14px 16px 12px}
+#fem > .chart *,#tem > .chart *,#dem > .chart *,#hermit > .chart *{--ink:#cfefff;--ink2:#8fd8ea;--ink3:#6aa7ba;--card:#0b1626;--line:rgba(92,225,255,.25);--line2:rgba(92,225,255,.4)}
+#fem > .chart .sflt .k,#tem > .chart .sflt .k,#dem > .chart .sflt .k,#hermit > .chart .sflt .k{font-size:10.5px;font-weight:650;letter-spacing:1.4px;text-transform:uppercase;color:#6aa7ba;margin-right:4px}
+#fem > .chart .sflt button,#tem > .chart .sflt button,#dem > .chart .sflt button,#hermit > .chart .sflt button{border:1px solid rgba(92,225,255,.3);background:rgba(92,225,255,.06);color:#cfefff;border-radius:9px;height:28px;padding:0 12px;font-size:12px;font-weight:600;transition:background .15s,box-shadow .15s}
+#fem > .chart .sflt button:hover,#tem > .chart .sflt button:hover,#dem > .chart .sflt button:hover,#hermit > .chart .sflt button:hover{background:rgba(92,225,255,.14)}
+#fem > .chart .sflt button.on,#tem > .chart .sflt button.on,#dem > .chart .sflt button.on,#hermit > .chart .sflt button.on{background:rgba(92,225,255,.22);border-color:#5ce1ff;color:#fff;box-shadow:0 0 12px rgba(92,225,255,.28)}
+#fem > .chart .layb,#tem > .chart .layb,#dem > .chart .layb,#hermit > .chart .layb{gap:8px;margin-top:8px!important}
+#fem > .chart .layt,#tem > .chart .layt,#dem > .chart .layt,#hermit > .chart .layt{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 12px;border-radius:9px;background:rgba(92,225,255,.05);border:1px solid rgba(92,225,255,.28);color:#8fd8ea;font-size:12px;font-weight:650;letter-spacing:.05em}
+#fem > .chart .layt b,#tem > .chart .layt b,#dem > .chart .layt b,#hermit > .chart .layt b{display:none}
+#fem > .chart .layt::before,#tem > .chart .layt::before,#dem > .chart .layt::before,#hermit > .chart .layt::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor}
+#fem > .chart .layt.on,#tem > .chart .layt.on,#dem > .chart .layt.on,#hermit > .chart .layt.on{background:rgba(92,225,255,.2);border-color:#5ce1ff;color:#eaffff;box-shadow:0 0 12px rgba(92,225,255,.25)}
+#fem > .chart .layt.on::before,#tem > .chart .layt.on::before,#dem > .chart .layt.on::before,#hermit > .chart .layt.on::before{background:#5ce1ff;border-color:#5ce1ff;box-shadow:0 0 6px #5ce1ff}
+#fem > .chart .exb[aria-pressed=true],#tem > .chart .exb[aria-pressed=true],#dem > .chart .exb[aria-pressed=true],#hermit > .chart .exb[aria-pressed=true]{filter:drop-shadow(0 0 7px #5ce1ff)}
+#fem > .chart .legd summary,#tem > .chart .legd summary,#dem > .chart .legd summary,#hermit > .chart .legd summary{color:#cfefff;background:rgba(92,225,255,.08);border-color:rgba(92,225,255,.4)}
+#fem > .chart .legd[open] summary,#tem > .chart .legd[open] summary,#dem > .chart .legd[open] summary,#hermit > .chart .legd[open] summary{background:rgba(92,225,255,.16)}
+
+#svg.fx-stage,#svg2.fx-stage,#svg3.fx-stage,#svg4.fx-stage{background:none;border:0;box-shadow:none;border-radius:0}
+.fx-wrap{position:relative}
+.fx-i{position:absolute;top:10px;right:12px;z-index:3;width:30px;height:30px;border-radius:50%;border:1px solid rgba(92,225,255,.55);background:rgba(92,225,255,.1);color:#bff6ff;font:italic 650 15px/1 Georgia,serif;cursor:pointer;box-shadow:0 0 12px rgba(92,225,255,.25);transition:background .15s}
+.fx-i:hover,.fx-i[aria-expanded=true]{background:rgba(92,225,255,.28)}
+.fx-i:focus-visible{outline:2px solid #5ce1ff;outline-offset:2px}
+.fx-pop{position:absolute;top:48px;right:12px;z-index:4;width:min(380px,calc(100% - 24px));padding:12px 14px;border-radius:12px;background:rgba(8,18,32,.92);border:1px solid rgba(92,225,255,.4);box-shadow:0 12px 30px -10px rgba(0,0,0,.6),0 0 18px rgba(92,225,255,.12);backdrop-filter:blur(6px);color:#cfefff;font-size:12.5px;line-height:1.5}
+.fx-pop[hidden]{display:none}.fx-pop p{margin:0 0 6px}.fx-pop p:last-child{margin:0}
+#ov-chart{position:relative;color:#cfefff;background:radial-gradient(ellipse at 50% 0%,#14384f 0%,#0b1626 58%,#070d18 100%);border:1px solid rgba(92,225,255,.3);border-radius:16px;box-shadow:inset 0 0 50px rgba(92,225,255,.06),0 16px 36px -20px rgba(8,20,40,.7);padding:12px 14px}
+section#ov-chart,section#ov-chart *{--ink:#cfefff;--ink2:#8fd8ea;--ink3:#6aa7ba;--card:#0b1626;--line:rgba(92,225,255,.25);--line2:rgba(92,225,255,.4)}
+#ov-chart .ov-leg{background:rgba(92,225,255,.06);border:1px solid rgba(92,225,255,.35);border-radius:10px;color:#cfefff}
+#ov-chart .ov-leg summary{color:#cfefff;background:transparent}
+#ov-chart .btn{border:1px solid rgba(92,225,255,.35);background:rgba(92,225,255,.08);color:#cfefff;border-radius:9px;font-weight:600}
+#ov-chart .btn:hover{background:rgba(92,225,255,.18)}
+#ov-chart .layt{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 12px;border-radius:9px;background:rgba(92,225,255,.05);border:1px solid rgba(92,225,255,.28);color:#8fd8ea;font-size:12px;font-weight:650;letter-spacing:.05em}
+#ov-chart .layt b{display:none}
+#ov-chart .layt::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor}
+#ov-chart .layt.on{background:rgba(92,225,255,.2);border-color:#5ce1ff;color:#eaffff;box-shadow:0 0 12px rgba(92,225,255,.25)}
+#ov-chart .layt.on::before{background:#5ce1ff;border-color:#5ce1ff;box-shadow:0 0 6px #5ce1ff}
+#ov-chart details summary{color:#cfefff;background:rgba(92,225,255,.08);border-color:rgba(92,225,255,.4)}
+#ov-chart input[type=range]{accent-color:#5ce1ff}
+#qtip{position:fixed;z-index:9999;max-width:280px;padding:9px 12px;border-radius:10px;background:#1f2328;color:#fff;font:12.5px/1.4 var(--font,system-ui);box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none}
+#qtip[hidden]{display:none}#qtip b{display:block;font-size:11px;font-weight:600;letter-spacing:.4px;color:#9fb3c8;margin-bottom:2px}
 </style>
 <style id="trwhite">
 #fem,#tem,#dem,#hr,#results,#temtrac,#traction,#demtrac,#fem *,#tem *,#dem *,#hr *,#results *,#temtrac *,#traction *,#demtrac *{--paper:#fff;--paper-2:#f4f5f7;--surface:#fff;--surface-2:#f7f8fa;--line:#e4e6ea;--line-strong:#d3d7dd;--ink:#1f2328;--ink-2:#4b5563;--ink-3:#6b7480;--font-display:var(--font)}
@@ -3118,7 +3436,7 @@ main svg.pr-svg[role=img]:not(#rdsvg):not(#ov-radar-svg){min-width:0}
 <!-- TRACTION (TEM) -->
 <section id="temtrac" class="hide">
   <div class="top"><h1>Traction (TEM)</h1><span class="badge">Part of Toxic (TEM)</span></div>
-  <div id="resbox2"><div class="esc-page"><div id="temtrac-root"></div><section class="esc-card" id="hr-card" style="margin-top:12px" aria-label="High Risk"><div id="hr-list"></div></section></div></div>
+  <div id="resbox2"><div class="esc-page"><div id="temtrac-root"></div></div></div>
 </section>
 
 <!-- BEHAVIOUR PATTERNS (periodic table from the TEM chat) -->
@@ -3408,7 +3726,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
   <div class="top"><h1>Moderation</h1><span class="badge"><i class="dot mflash" style="display:inline-block;margin-right:6px"></i>Chat active</span></div>
   <div class="chart" style="padding:12px;margin-bottom:10px"><svg id="rdtl" viewBox="0 0 1000 268" width="100%" role="img" aria-label="Timeline of the whole conversation: stage of the group and of each person, message by message" style="cursor:pointer;touch-action:none;display:block"></svg></div>
   <div class="chart" style="padding:36px 12px 12px">
-    <div id="rdlow" style="margin-top:0;position:relative"><div id="rdtabs" role="group" aria-label="Lower panel" style="position:absolute;left:0;top:-26px;z-index:2;display:flex;gap:6px;right:0"><button class="chip on" type="button" data-t="mod" aria-pressed="true">Moderator <span id="rdmodn" class="pill">0</span></button><button class="chip" type="button" data-t="ppl" aria-pressed="false">People</button><button class="chip" type="button" data-t="pat" aria-pressed="false">Patterns <span id="rdpatn" class="pill">0</span></button><button class="chip" type="button" data-t="app" aria-pressed="false">Appeals <span id="rdappn" class="pill">2</span></button><button class="chip" id="rdlegb" type="button" aria-label="Action legend" title="Action legend" style="margin-left:auto">i</button><button class="chip" id="rdfsb" type="button" aria-expanded="false">Expand</button></div><div id="rdmod" style="margin-top:6px;overflow-y:auto"></div><div id="rdppl" style="margin-top:6px;overflow-y:auto;display:none"></div><div id="rdapp" style="margin-top:6px;overflow-y:auto;display:none"></div><div id="rdpatw" style="margin-top:6px;overflow-y:auto;display:none"><div id="rdpat" aria-label="Patterns found so far"></div></div></div>
+    <div id="rdlow" style="margin-top:0;position:relative"><div id="rdtabs" role="group" aria-label="Lower panel" style="position:absolute;left:0;top:-26px;z-index:2;display:flex;gap:6px;right:0"><button class="chip on" type="button" data-t="mod" aria-pressed="true">Moderator <span id="rdmodn" class="pill">0</span></button><button class="chip" type="button" data-t="ppl" aria-pressed="false">People</button><button class="chip" type="button" data-t="pat" aria-pressed="false">Patterns <span id="rdpatn" class="pill">0</span></button><button class="chip" type="button" data-t="tox" aria-pressed="false">Toxic <span id="rdtoxn" class="pill">0</span></button><button class="chip" type="button" data-t="app" aria-pressed="false">Appeals <span id="rdappn" class="pill">2</span></button><button class="chip" id="rdlegb" type="button" aria-label="Action legend" title="Action legend" style="margin-left:auto">i</button><button class="chip" id="rdfsb" type="button" aria-expanded="false">Expand</button></div><div id="rdmod" style="margin-top:6px;overflow-y:auto"></div><div id="rdppl" style="margin-top:6px;overflow-y:auto;display:none"></div><div id="rdapp" style="margin-top:6px;overflow-y:auto;display:none"></div><div id="rdpatw" style="margin-top:6px;overflow-y:auto;display:none"><div id="rdpat" aria-label="Patterns found so far"></div></div><div id="rdtoxw" style="margin-top:6px;overflow-y:auto;display:none"><div id="hr-list"></div><div id="rdtox" aria-label="Toxic messages found so far"></div></div></div>
   </div>
 </section>
 
@@ -3505,11 +3823,11 @@ const MANS={
  go:[["Open the Stage chart","fem"],["Open Traction","traction"],["Open the Pattern Map","patterns"],["Open Flags","flags"]]},
 "man-tem":{t:"Toxic (TEM)",s:[
  ["Status",["TEM reads wording with word rules. Every match is held for a person, and nothing it finds is an alert or proof."]],
- ["What it does",["TEM reads the wording of messages only. It continues the line that FEM starts: it begins at S3 and also shows mild S2 matches.","Every match carries a type tag: insult or character attack, exclusion or rejection, pressure or spam, threat, hate speech, homophobia, racism or sexism. The tag sits beside the stage and does not change it."]],
+ ["What it does",["TEM reads the wording of messages only. It continues the line that FEM starts: it begins at S3 and also shows mild S2 matches.","Every match carries a type tag. Toxic behaviour: insult or character attack, name-calling, profanity aimed at a person, ridicule, skill-shaming, violent language that is not a threat, exclusion, pressure after a no, harassment, trolling, blaming a teammate, griefing, spam or chat flooding, false or mass reporting, scams or account trading, hate speech, homophobia, racism, sexism, ableism and religious hate. High Risk: threat of violence, encouraging self-harm, doxxing, swatting or false emergency calls, stalking or turning up in person, grooming and extremist content. The tag sits beside the stage and does not change it."]],
  ["The stages",["S2 Hostile incident: a mild wording, such as rude or spam-like.","S3 Toxic: insults and disrespect aimed at a person, or a mild wording that repeats.","S4 Very toxic: hate and aggression, or the third S3 match at one person within 20 messages."]],
  ["The marks on the chart",["A triangle marks a message with a toxic match.","At the Normal level a match can be lowered one stage, because game banter is common. It stays on the chart with its note.","HR, in black, marks High Risk. It is never lowered."]],
  ["How TEM moves",["Up: at once, to the highest stage in the last 10 messages.","Down: one stage after 10 messages with nothing at or above it, and to none after 20.","HR never drops by itself.","Repeated: two matches of the same stage, by the same person at the same person, within 10 messages. A repeated mild wording counts as S3.","Sustained: the third S3 match at the same person within 20 messages counts as S4.","A message that matches two stages shows once, at the higher stage."]],
- ["Traction (TEM)",["Traction counts the messages at S3 or higher, how many reached S4, the highest stage reached and the message where it was first reached.","A black HR row under the bars marks the stretches with a High Risk match. A thin grey bar shows High Risk is still held until a person reviews it.","Types of toxic wording counts the matches by type, such as insult, exclusion, pressure, threat and hate speech. A type with no match shows 0."]]],
+ ["Traction (TEM)",["Traction counts the messages at S3 or higher, how many reached S4, the highest stage reached and the message where it was first reached.","A dark HR row under the bars marks the stretches with a High Risk match. A thin cyan bar shows High Risk is still held until a person reviews it.","The pie chart splits the matches by type, toxic behaviour and High Risk. The table lists every type, present ones first, with the message numbers. Hover a slice or a row to see its share. A type with no match reads Not found. Types typical of gaming chats carry a purple Gaming tag."]]],
  go:[["Open the Stage chart","tem"],["Open Traction","temtrac"],["Open High Risk","hr"]]},
 "man-dem":{t:"De-escalation (DEM)",s:[
  ["Status",["DEM is a preview. It shows how calming would be read, and its thresholds are starting values."]],
@@ -3520,7 +3838,7 @@ const MANS={
  go:[["Open the Stage chart","dem"],["Open Traction","demtrac"]]},
 "man-hr":{t:"High Risk",s:[
  ["What it does",["High Risk marks a message with High Risk wording, such as a threat, and holds it for a person to review."]],
- ["How it behaves",["It is never lowered by a level, not even Relaxed.","It never drops by itself. It stays until a person reviews it.","The High Risk page lists each held message with its number, who wrote it and when. Pick one to read the message and act."]],
+ ["How it behaves",["It is never lowered by a level, not even Relaxed.","It never drops by itself. It stays until a person reviews it.","Held messages sit in Moderation, on the Toxic tab, with their number, who wrote them and when. Pick one to read the message and act."]],
  ["Switching it on or off",["On the Run step of an analysis, High Risk has its own switch under Looks for. The summary says when it is off."]]],
  go:[["Open High Risk","hr"]]},
 "man-chart":{t:"Stage chart and Traction",s:[
@@ -3609,11 +3927,11 @@ function manUp(id){
  paint(); }
 const _dman=drawManual; drawManual=function(id){ const bar=document.querySelector('#manual .man-up'); if(bar) bar.remove(); const sc=document.getElementById('manual'); sc.ondragover=sc.ondragleave=sc.ondrop=null; document.getElementById('man-b').classList.remove('man-wide'); _dman(id); if(UPM.has(id)) manUp(id); };
 
-function show(id){ if(id==='hr'){ show('temtrac'); const c=document.getElementById('hr-card'); if(c) c.scrollIntoView(); return; } if(id==='source'){ show('flow'); if(window.ANOPEN) window.ANOPEN(0); return; } if(MOVED[id]){ show('overview'); const t=document.getElementById(id); if(t){ ovfSet(t.closest('.ovf'),true); t.scrollIntoView(); } return; } const real=RES[id]?'results':(MANS[id]?'manual':id); if(id==='patterns') setTimeout(()=>{ try{OLD.drawPending(); window.dispatchEvent(new Event('resize'));}catch(e){} },30); $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==real)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===(id==='setup'?'overview':id))); if(WP.includes(id)) wpFold(true); if(['profiles','hermit'].includes(id)) hmFold(true); if(['reports','results','insights','fem','traction','patterns','flags','tem','temtrac','hr','dem','demtrac'].includes(id)) rpFold(true); if(['fem','traction'].includes(id)) rfFold(true); if(['tem','temtrac','hr'].includes(id)) rmFold(true); if(['dem','demtrac'].includes(id)) rdFold(true); if(id==='bpt'||MANS[id]) apFold(true); if(MANS[id]) mnFold(true); if(id==='radar'||id==='moderation') lvFold(true);
+function show(id){ if(id==='hr'){ show('moderation'); if(window.rdTab) rdTab('tox'); return; } if(id==='source'){ show('flow'); if(window.ANOPEN) window.ANOPEN(0); return; } if(MOVED[id]){ show('overview'); const t=document.getElementById(id); if(t){ ovfSet(t.closest('.ovf'),true); t.scrollIntoView(); } return; } const real=RES[id]?'results':(MANS[id]?'manual':id); if(id==='patterns') setTimeout(()=>{ try{OLD.drawPending(); window.dispatchEvent(new Event('resize'));}catch(e){} },30); $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==real)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===(id==='setup'?'overview':id))); if(WP.includes(id)) wpFold(true); if(['profiles','hermit'].includes(id)) hmFold(true); if(['reports','results','insights','fem','traction','patterns','flags','tem','temtrac','hr','dem','demtrac'].includes(id)) rpFold(true); if(['fem','traction'].includes(id)) rfFold(true); if(['tem','temtrac','hr'].includes(id)) rmFold(true); if(['dem','demtrac'].includes(id)) rdFold(true); if(id==='bpt'||MANS[id]) apFold(true); if(MANS[id]) mnFold(true); if(id==='radar'||id==='moderation') lvFold(true);
  if(real==='results'){ const r=RES[id]; document.querySelector('#results .top h1').textContent=r[1]; document.getElementById('results').classList.toggle('fl-only',id==='flags'); document.querySelector('#resbox .res-head').classList.toggle('hide',id!=='results'); Object.values(RES).forEach(x=>document.getElementById(x[0]).classList.toggle('hide',x[0]!==r[0])); }
   { const mt=document.getElementById('mtitle'), on=document.querySelector('.nv.on'); if(mt&&on) mt.textContent=on.dataset.title||on.textContent.trim(); if(id==='setup'&&mt) mt.textContent='Environment'; }
  { const vs=document.getElementById('vsw-res'); if(vs) vs.classList.toggle('hide',id!=='results'); }
- window.scrollTo(0,0); if(MANS[id]) drawManual(id); if(id==='hermit') drawHermit(); if(id==='profiles') hmLoad(id); if(id==='fem')drawFem(); if(id==='traction')drawTraction(); if(id==='tem')drawTem(); if(id==='temtrac'){ drawTemTrac(); drawHr(); } if(id==='bpt'){ setTimeout(fitBpt,120); setTimeout(fitBpt,700); const f=document.getElementById('bpt-frame'); if(!f.dataset.on){ f.onload=function(){ fitBpt(); setTimeout(fitBpt,300); }; f.srcdoc=document.getElementById('bpt-src').textContent.replace('</style>','.cardp.open{display:block}@media(min-width:701px){.r{grid-template-columns:22px repeat(26,minmax(0,1fr))!important;width:100%!important}.r .t{height:46px;padding:2px}.r .t i,.r .t span{display:none}.r .t em{font-size:7.5px;right:2px;bottom:1px}.r .t u{font-size:9px;right:2px;top:0}.r .t b{font-size:12px;letter-spacing:0;margin-top:14px}.nil{height:46px}.hrg{width:calc(100% - 25px)!important;margin-left:25px;grid-template-columns:repeat(23,minmax(0,1fr))!important}.hrg .t{height:46px;padding:2px}.hrg .t i,.hrg .t span{display:none}.hrg .t em{font-size:7.5px;right:2px;bottom:1px}.hrg .t u{font-size:9px;right:2px;top:0}.hrg .t b{font-size:12px;letter-spacing:0;margin-top:14px}.hrt{margin:8px 0 4px}div[style*=overflow-x]{overflow-x:visible!important}body{margin:12px}}.gband{font:600 10px system-ui;text-align:center;padding-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:end}.gnum{display:flex;flex-direction:column;align-items:center;font-size:9px;line-height:1.1}.gnum b{font-size:11px}.gnum span{color:#888;font-size:8.5px}.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px;margin:12px 0 4px;padding:10px 12px;border:1px solid #ddd;border-radius:10px;font-size:12px;line-height:1.35;color:#333;background:#fafaf8}.legend .lt{grid-column:1/-1;font-weight:700;font-size:12px}.legend .li{display:flex;gap:8px;align-items:center}.legend .sw{min-width:36px;height:24px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;background:#f1efe8;border:1px solid #c9c6bb;box-sizing:border-box;padding:0 3px}.legend .wide{grid-column:1/-1}.legend .ch{display:inline-block;min-width:16px;text-align:center;font-weight:700;background:#eceae2;border-radius:4px;padding:0 3px;margin-right:2px}@media(max-width:700px){.legend{grid-template-columns:1fr}}</style>')+'<scr'+'ipt>('+BPT_JS.toString()+')()</scr'+'ipt>'; f.dataset.on=1; } } if(id==='hr') drawHr(); if(id==='radar'||id==='moderation')drawRadar(); else stopRadar(); if(id!=='results') stopOvRadar(); document.getElementById('ov-radar').classList.toggle('hide',id!=='results'); if(id==='dem')drawDem(); if(id==='demtrac')drawDemTrac(); if(id==='results'){ drawOvChart(); drawOvRadar(); } if(id==='reports')drawReports(); }
+ window.scrollTo(0,0); if(MANS[id]) drawManual(id); if(id==='hermit') drawHermit(); if(id==='profiles') hmLoad(id); if(id==='fem')drawFem(); if(id==='traction')drawTraction(); if(id==='tem')drawTem(); if(id==='temtrac') drawTemTrac(); if(id==='bpt'){ setTimeout(fitBpt,120); setTimeout(fitBpt,700); const f=document.getElementById('bpt-frame'); if(!f.dataset.on){ f.onload=function(){ fitBpt(); setTimeout(fitBpt,300); }; f.srcdoc=document.getElementById('bpt-src').textContent.replace('</style>','.cardp.open{display:block}@media(min-width:701px){.r{grid-template-columns:22px repeat(26,minmax(0,1fr))!important;width:100%!important}.r .t{height:46px;padding:2px}.r .t i,.r .t span{display:none}.r .t em{font-size:7.5px;right:2px;bottom:1px}.r .t u{font-size:9px;right:2px;top:0}.r .t b{font-size:12px;letter-spacing:0;margin-top:14px}.nil{height:46px}.hrg{width:calc(100% - 25px)!important;margin-left:25px;grid-template-columns:repeat(23,minmax(0,1fr))!important}.hrg .t{height:46px;padding:2px}.hrg .t i,.hrg .t span{display:none}.hrg .t em{font-size:7.5px;right:2px;bottom:1px}.hrg .t u{font-size:9px;right:2px;top:0}.hrg .t b{font-size:12px;letter-spacing:0;margin-top:14px}.hrt{margin:8px 0 4px}div[style*=overflow-x]{overflow-x:visible!important}body{margin:12px}}.gband{font:600 10px system-ui;text-align:center;padding-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:end}.gnum{display:flex;flex-direction:column;align-items:center;font-size:9px;line-height:1.1}.gnum b{font-size:11px}.gnum span{color:#888;font-size:8.5px}.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px;margin:12px 0 4px;padding:10px 12px;border:1px solid #ddd;border-radius:10px;font-size:12px;line-height:1.35;color:#333;background:#fafaf8}.legend .lt{grid-column:1/-1;font-weight:700;font-size:12px}.legend .li{display:flex;gap:8px;align-items:center}.legend .sw{min-width:36px;height:24px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;background:#f1efe8;border:1px solid #c9c6bb;box-sizing:border-box;padding:0 3px}.legend .wide{grid-column:1/-1}.legend .ch{display:inline-block;min-width:16px;text-align:center;font-weight:700;background:#eceae2;border-radius:4px;padding:0 3px;margin-right:2px}@media(max-width:700px){.legend{grid-template-columns:1fr}}</style>')+'<scr'+'ipt>('+BPT_JS.toString()+')()</scr'+'ipt>'; f.dataset.on=1; } } if(id==='hr') drawHr(); if(id==='radar'||id==='moderation')drawRadar(); else stopRadar(); if(id!=='results') stopOvRadar(); document.getElementById('ov-radar').classList.toggle('hide',id!=='results'); if(id==='dem')drawDem(); if(id==='demtrac')drawDemTrac(); if(id==='results'){ drawOvChart(); drawOvRadar(); } if(id==='reports')drawReports(); }
 (document.getElementById('te-fold')||document.createElement('i')).addEventListener('click',()=>{ const open=document.getElementById('te-fold').getAttribute('aria-expanded')!=='true'; teFold(open); });
 (document.getElementById('dem-fold')||document.createElement('i')).addEventListener('click',()=>{ const open=document.getElementById('dem-fold').getAttribute('aria-expanded')!=='true'; demFold(open); });
 (document.getElementById('pt-fold')||document.createElement('i')).addEventListener('click',()=>{ const open=document.getElementById('pt-fold').getAttribute('aria-expanded')!=='true'; ptFold(open); });
@@ -3686,7 +4004,7 @@ const SPEC=[
  {start:50, pts:[0,0,1,2,2,1,1,0,0,0,0,0], marks:[['T',3],['I',4],['G',7],['R',9]], tox:[], emp:[], dis:[], src:{}},
  {start:64, pts:[0,1,2,2,3,3,3,2,2,1,0,0], marks:[['T',2],['I',3],['E',5],['G',9],['R',12]], tox:[[5,0],[6,0]], tm:[[5,2,0,'A','PRS'],[6,2,0,'A','PRS']], emp:[10], dis:[4], src:{}},
  {start:99, pts:[0,0,1,1,2,3,3,4,4,3,2,1], marks:[['T',3],['I',5],['E',6],['B',8],['G',10]], tox:[[6,0],[7,0]], tm:[[6,3,0,'A','INS'],[7,3,0,'A','INS']], emp:[11], dis:[], src:{}},
- {start:125,pts:[0,1,1,2,3,3,4,4,3,3,2,2], marks:[['T',2],['I',4],['E',5],['B',7],['HR',9],['G',11]], tox:[[5,0],[7,0],[8,1],[10,0]], tm:[[5,3,0,'A','INS'],[7,3,0,'A','EXC'],[8,3,1,'A','INS'],[9,5,0,'A','THR'],[10,3,0,'A','INS']], emp:[], dis:[6], src:{}},
+ {start:125,pts:[0,1,1,2,3,3,4,4,3,3,2,2], marks:[['T',2],['I',4],['E',5],['B',7],['HR',9],['G',11]], tox:[[5,0],[7,0],[8,1],[10,0]], tm:[[5,3,0,'A','INS'],[7,3,0,'A','EXC'],[8,3,1,'A','SKL'],[9,5,0,'A','THR'],[10,3,0,'A','INS']], emp:[], dis:[6], src:{}},
  {start:155,pts:[0,0,1,1,2,2,2,3,3,4,3,2], marks:[['T',3],['I',6],['E',8],['HR',9],['B',10],['G',11],['R',12]], tox:[[5,1]], tm:[[5,3,1,'A','INS'],[9,5,0,'A','THR']], emp:[12], dis:[4], src:{5:'Rise from wording (TEM)',8:'Rise from conflict (FEM)',10:'Rise from conflict (FEM)'}, quiet:{answered:6,none:[7,8,9],q:9,title:'Quiet track: one person who is not answered'}}
 ];
 const TOTAL=180;
@@ -3718,7 +4036,13 @@ function patBadge(i,cx,cy,o){ o=o||{}; const b=PATBADGE[i], sc=o.scale||1, sel=o
 const MW={};
 function whoOf(ex,g){ return SCRIPT[ex][g-SPEC[ex].start][0]; }
 const TEM_NAME={2:'Mild wording (rude or spam-like)',3:'Person-aimed disrespect or insult',4:'Hate or aggression',5:'High Risk wording (threat)'};
-const TEM_TYPES={INS:'Insult or character attack',EXC:'Exclusion or rejection',PRS:'Pressure or spam',THR:'Threat (High Risk)',HAT:'Hate speech',HOM:'Homophobia',RAC:'Racism',SEX:'Sexism'};
+const TEM_TYPES={INS:'Insult or character attack',NAM:'Name-calling',PRF:'Profanity aimed at a person',MOC:'Ridicule or mockery',SKL:'Skill-shaming (noob, uninstall)',VIO:'Violent language, not a threat',EXC:'Exclusion or rejection',PRS:'Pressure after a no',HAR:'Harassment or targeting over time',TRL:'Trolling or baiting',FLM:'Blaming or flaming a teammate',GRF:'Griefing or throwing a game',SPM:'Spam or chat flooding',RPT:'False or mass reporting',SCM:'Scams or account trading',HAT:'Hate speech',HOM:'Homophobia or transphobia',RAC:'Racism or ethnic hate',SEX:'Sexism or sexual harassment',ABL:'Ableism',REL:'Religious hate',THR:'Threat of violence (High Risk)',SLF:'Encouraging self-harm (High Risk)',DOX:'Doxxing: sharing private details (High Risk)',SWT:'Swatting or false emergency calls (High Risk)',STK:'Stalking or turning up in person (High Risk)',GRM:'Grooming or sexual content with a minor (High Risk)',EXT:'Extremist or terror content (High Risk)'};
+const TEM_GROUPS={toxic:['INS','NAM','PRF','MOC','SKL','VIO','EXC','PRS','HAR','TRL','FLM','GRF','SPM','RPT','SCM','HAT','HOM','RAC','SEX','ABL','REL'],hr:['THR','SLF','DOX','SWT','STK','GRM','EXT']};
+const TEM_COL={};
+const TEM_GAMING=new Set(['SKL','FLM','GRF','SPM','RPT','SCM','TRL','DOX','SWT','STK']);
+const GM_ICON='<svg class="gm-i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5"/><circle cx="15.5" cy="11.5" r=".8" fill="currentColor"/><circle cx="18" cy="14" r=".8" fill="currentColor"/></svg>';
+const gmTag=k=>TEM_GAMING.has(k)?'<span class="tx-gm" title="Typical of gaming chats">'+GM_ICON+'Gaming</span>':'';
+function msgQuote(n){ const ex=SPEC.findIndex(x=>n>=x.start&&n<x.start+12); if(ex<0) return null; const m=SCRIPT[ex][n-SPEC[ex].start]; return m?{n,who:'P '+m[0],t:m[1]}:null; }
 const temTy=t=>TEM_TYPES[t.type]||TEM_NAME[t.raw];
 const TEM_STG={2:'S2 Hostile incident',3:'S3 Toxic',4:'S4 Very toxic',5:'HR High Risk'};
 let TM=null;
@@ -3797,6 +4121,19 @@ function demLayer(cfg,full,svgSel){ const ei=SPEC.findIndex(x=>x.start===cfg.sta
 function demLegend(full){ const sv=(g,w=40)=>`<svg width="${w}" height="30" viewBox="-22 -20 44 40" aria-hidden="true" style="opacity:${full?1:.55}">${g}</svg>`; const it=(g,t)=>`<div>${g}<span>${t}</span></div>`;
   return '<section class="lc" style="grid-column:1/-1;margin-top:4px"><div style="font-weight:600">De-escalation (DEM)'+(full?'':', shown faded')+'</div></section><section class="lc">'+it(sv(DEMSVG.rung(1,0,0)),DEMNAME.r1)+it(sv(DEMSVG.emp(0,0)),DEMNAME.emp)+it(sv(DEMSVG.chip('G',0,0)),DEMNAME.chipG)+it(sv(DEMSVG.rung(4,0,0)),DEMNAME.r4)+it(sv(DEMSVG.rung(5,0,0)),DEMNAME.r5)+it(sv(DEMSVG.third(0,0)),DEMNAME.third)+'</section><section class="lc">'+it(sv(DEMSVG.chip('R',0,0)),DEMNAME.chipR)+it(sv(DEMSVG.ok(0,0)),DEMNAME.ok)+it(sv(DEMSVG.no(0,0)),DEMNAME.no)+it(sv(DEMSVG.none(0,0)),DEMNAME.none)+it(sv(DEMSVG.fall(0,0)),DEMNAME.fall)+it(sv(DEMSVG.fall(0,0,1)),DEMNAME.hfall)+it(sv(DEMSVG.rel(0,0)),DEMNAME.rel)+it(sv(DEMSVG.flag(0,0)),DEMNAME.flag)+'</section>'; }
 let FROM=1;
+/* Stage charts (FEM, TEM, DEM): neon line on a 3D floor, glowing nodes */
+function fxStage(sel){ if(!['#svg','#svg2','#svg3','#svg4'].includes(sel)) return; const svg=document.querySelector(sel); if(!svg) return; svg.classList.add('fx-stage'); const id='fxs'+sel.slice(1), DX=26, DY=-16, y0=Y(0);
+  let under=`<defs><linearGradient id="${id}-w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ce1ff" stop-opacity=".28"/><stop offset="1" stop-color="#5ce1ff" stop-opacity="0"/></linearGradient><linearGradient id="${id}-s" x1="0" x2="1"><stop offset="0" stop-color="#5ce1ff" stop-opacity="0"/><stop offset=".85" stop-color="#5ce1ff" stop-opacity=".2"/><stop offset="1" stop-color="#bff6ff" stop-opacity=".5"/></linearGradient></defs>`;
+  under+=`<polygon points="100,${y0} 930,${y0} ${930+DX},${y0+DY} ${100+DX},${y0+DY}" fill="#5ce1ff" fill-opacity=".08" stroke="#5ce1ff" stroke-opacity=".32" pointer-events="none"/>`;
+  for(let k=1;k<=4;k++) under+=`<line x1="${100+DX}" x2="${930+DX}" y1="${Y(k)+DY}" y2="${Y(k)+DY}" stroke="#5ce1ff" stroke-opacity=".14" stroke-dasharray="3 7" pointer-events="none"/>`;
+  for(let n=1;n<=12;n++) under+=`<line x1="${X(n)}" x2="${X(n)+DX}" y1="${y0}" y2="${y0+DY}" stroke="#5ce1ff" stroke-opacity=".12" pointer-events="none"/>`;
+  under+=`<rect class="bfx-scan" x="100" y="${Y(4)-24}" width="70" height="${y0-Y(4)+34}" fill="url(#${id}-s)" pointer-events="none"/>`;
+  svg.insertAdjacentHTML('afterbegin',under);
+  const ln=svg.querySelector('path[stroke-width="3.6"]');
+  if(ln){ const d=ln.getAttribute('d'), nums=d.match(/-?\d+(\.\d+)?/g).map(Number), xs=nums.filter((_,i)=>i%2===0), x1=xs[0], x2=xs[xs.length-1];
+    ln.insertAdjacentHTML('beforebegin',`<path d="${d} L${x2},${y0} L${x1},${y0} Z" fill="url(#${id}-w)" stroke="none" pointer-events="none"/><path d="${d}" transform="translate(0,12)" fill="none" stroke="#0b3a52" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".75" pointer-events="none"/><path d="${d}" transform="translate(0,6)" fill="none" stroke="#14688a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" opacity=".8" pointer-events="none"/>`);
+    ln.setAttribute('stroke','#7df9ff'); ln.setAttribute('stroke-opacity','1'); ln.setAttribute('stroke-width','4'); ln.style.filter='drop-shadow(0 0 5px #5ce1ff)'; }
+  svg.querySelectorAll('circle.mk').forEach(c=>{ const st=+c.dataset.st, col=FX_NEON[st]||'#7df9ff'; c.style.fill=st?col:'#bff6ff'; c.setAttribute('stroke','#ffffff'); c.setAttribute('stroke-opacity','.8'); c.setAttribute('stroke-width','1.6'); c.style.filter='drop-shadow(0 0 5px '+(st?col:'#5ce1ff')+')'; }); }
 function stageChart(svgId,legId,cfg){
   let o=''; for(let s=0;s<=4;s++) o+=`<line x1="100" x2="930" y1="${Y(s)}" y2="${Y(s)}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="6 5"/><text x="28" y="${Y(s)+7}" font-size="20" style="fill:var(--ink)">${SL[s]}</text>`;
   for(let n=1;n<=12;n++) o+=`<text x="${X(n)}" y="394" font-size="20" text-anchor="middle" style="fill:var(--ink2)">${(cfg.start||1)+n-1}</text>`;
@@ -3809,7 +4146,7 @@ function stageChart(svgId,legId,cfg){
   if(cfg.quiet&&LAY.fem){ const q=cfg.quiet, qy=500; o+=`<text x="100" y="446" font-size="23" font-weight="500" style="fill:var(--ink)">${q.title}</text><line x1="${X(1)}" x2="${X(12)+25}" y1="${qy}" y2="${qy}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="6 5"/>`;
     for(let n=1;n<=12;n++){ if(n<=q.answered) o+=`<circle cx="${X(n)}" cy="${qy}" r="6.5" style="fill:var(--ink3)"/>`; else if(q.none.includes(n)) o+=`<circle cx="${X(n)}" cy="${qy}" r="10" style="fill:var(--card)" stroke="currentColor" stroke-opacity=".6" stroke-width="2.4"><title>Message ${(cfg.start||1)+n-1}: not answered</title></circle>`; }
     o+=markSvg('Q',X(q.q),qy-OFF,true,9); }
-  $(svgId).innerHTML=o; layBar(); if(DEMON&&(cfg.id==='fem'||cfg.id==='tem')) $(svgId).insertAdjacentHTML('beforeend',demLayer(cfg,!!cfg.demFull,svgId));
+  $(svgId).innerHTML=o; layBar(); if(DEMON&&(cfg.id==='fem'||cfg.id==='tem')) $(svgId).insertAdjacentHTML('beforeend',demLayer(cfg,!!cfg.demFull,svgId)); try{ fxStage(svgId); }catch(e){}
   const L=[['T','I','E','B'],['Q','HR','tox','dis']]; let h='';
   const small=k=>{const c=MK[k],w=k==='HR'?44:34; return `<svg width="${w}" height="28" viewBox="0 0 ${w} 28" aria-hidden="true"><rect x="1" y="1" width="${w-2}" height="26" rx="6" fill="${c[0]}" stroke="${c[1]}"/><text x="${w/2}" y="20" font-size="18" font-weight="500" text-anchor="middle" style="fill:${c[2]}">${k}</text></svg>`;};
   const sm={tox:[`<svg width="34" height="30" viewBox="-17 -17 34 32" aria-hidden="true"><polygon points="0,-15 16,12 -16,12" fill="#EF9F27" stroke="#B9720F"/><circle cx="0" cy="3" r="5" fill="#3a2406"/><rect x="-3" y="6" width="6" height="4" rx="1" fill="#3a2406"/></svg>`,'Toxic: a message with a toxic match'],
@@ -5057,8 +5394,9 @@ function hrPanel(g){ const ex=exOf(g), n=g-SPEC[ex].start+1, st=SPEC[ex].pts[n-1
 function hrRefresh(){ document.querySelectorAll('#wh-body .hrp').forEach(el=>{ const g=+el.dataset.g; el.outerHTML=hrPanel(g); }); if(document.getElementById('hr-list')) drawHr(); { const pp=document.getElementById('rdppl'); if(pp&&pp.dataset.h&&typeof rdFrame==='function'){ pp.dataset.h=''; RD.lastInt=-1; try{ rdFrame(); }catch(e){} } } }
 function hrDo(g,a){ if(a==='undo') delete HRS[g]; else HRS[g]={a}; hrRefresh(); }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.hrbtn'); if(b){ hrDo(+b.dataset.g,b.dataset.a); } });
-function drawHr(){ const host=document.getElementById('hr-list'); if(!host) return; const items=hrItems(); const open=items.filter(i=>!HRS[i.g]||HRS[i.g].a==='skip').length;
- host.innerHTML=items.map(i=>`<div class="card hrcard" data-g="${i.g}" tabindex="0" role="button" aria-label="Open High Risk message ${i.g}" style="cursor:pointer;margin-bottom:10px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill p-hr">HR</span><b>${escH(TEM_NAME[5])}</b><span class="muted">message ${i.g}, P ${i.who}, ${rdFmt(RDT[i.g],true)}</span><span class="sp">${hrStatus(i.g,i.st)}</span></div><div class="muted" style="margin-top:6px">${ptag(PATBADGE[i.ex].code)} ${patName(i.ex)} &middot; Exchange #${i.ex+1}. Pick to read the message and act.</div></div>`).join('');
+function drawHr(){ const host=document.getElementById('hr-list'); if(!host) return; const lim=window.__hrLim==null?9999:window.__hrLim, items=hrItems().filter(i=>i.g<=lim);
+ const html=items.map(i=>`<div class="card hrcard" data-g="${i.g}" tabindex="0" role="button" aria-label="Open High Risk message ${i.g}" style="cursor:pointer;margin-bottom:10px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill p-hr">HR</span><b>${escH(TEM_NAME[5])}</b><span class="muted">message ${i.g}, P ${i.who}, ${rdFmt(RDT[i.g],true)}</span><span class="sp">${hrStatus(i.g,i.st)}</span></div><div class="muted" style="margin-top:6px">${ptag(PATBADGE[i.ex].code)} ${patName(i.ex)} &middot; Exchange #${i.ex+1}. Pick to read the message and act.</div></div>`).join('');
+ if(host.dataset.h===html) return; host.dataset.h=html; host.innerHTML=html;
  host.querySelectorAll('.hrcard').forEach(c=>{ const go=()=>whOpen(exOf(+c.dataset.g),+c.dataset.g-SPEC[exOf(+c.dataset.g)].start+1,false,'hr'); c.onclick=go; c.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }; }); }
 window.drawHr=drawHr;
 function exOf(g){ return SPEC.findIndex(x=>g>=x.start&&g<=x.start+11); }
@@ -5075,44 +5413,69 @@ function drawExSel(id,tid,tgt,redraw){ id=id||'exsel'; redraw=redraw||drawFem; c
 const ST_NAME=['Constructive or neutral','Emerging tension','Hostile incident','Escalating conflict','Breakdown'];
 const stCol=['#d3d1c7','#FAC775','#F0997B','#E24B4A','#791F1F'];
 function listN(ns){ if(!ns.length) return 'none'; const sh=ns.slice(0,9).map(n=>'message '+n); return sh.join(', ')+(ns.length>9?` and ${ns.length-9} more`:''); }
+/* Traction look shared by FEM, TEM and DEM: neon 3D bars, a 3D pie and a table */
+const FX_NEON={0:'#5b7488',1:'#F7C77A',2:'#F6A27E',3:'#EE5A66',4:'#C8294A'};
+function fxMix(a,b,t){ const p=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)), P=p(a), Q=p(b); return '#'+P.map((v,k)=>Math.round(v+(Q[k]-v)*t).toString(16).padStart(2,'0')).join(''); }
+function fxBars(P,bars,o){ o=o||{}; const NB=bars.length, U=o.U||46, DX=7, DY=-5, L=64, R=984, bw=(R-L)/NB, sp=o.sp||24, extra=o.extra||0;
+ const maxLen=Math.max(1,...bars.map(b=>(b.ms||[]).length)), topPad=Math.max(34,16+(maxLen-1)*sp+26)+extra, base=Math.round(topPad+4*U), W=1000, H=base+96;
+ let s=`<defs><filter id="bfx-g-${P}" x="-40%" y="-20%" width="180%" height="140%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="bfx-scan-${P}" x1="0" x2="1"><stop offset="0" stop-color="#5ce1ff" stop-opacity="0"/><stop offset=".85" stop-color="#5ce1ff" stop-opacity=".22"/><stop offset="1" stop-color="#bff6ff" stop-opacity=".55"/></linearGradient>`+[1,2,3,4].map(k=>`<linearGradient id="bfx-b${k}-${P}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${fxMix(FX_NEON[k],'#ffffff',.28)}"/><stop offset="1" stop-color="${fxMix(FX_NEON[k],'#000000',.32)}"/></linearGradient>`).join('')+`</defs>`;
+ s+=`<polygon points="${L},${base} ${R},${base} ${R+DX},${base+DY} ${L+DX},${base+DY}" fill="#5ce1ff" fill-opacity=".07" stroke="#5ce1ff" stroke-opacity=".35"/>`;
+ for(let k=0;k<=4;k++) s+=`<line x1="${L+DX}" x2="${R+DX}" y1="${base-k*U+DY}" y2="${base-k*U+DY}" stroke="#5ce1ff" stroke-opacity="${k?'.2':'.4'}" ${k?'stroke-dasharray="3 6"':''}/><line x1="${L}" x2="${L+DX}" y1="${base-k*U}" y2="${base-k*U+DY}" stroke="#5ce1ff" stroke-opacity=".3"/><text x="8" y="${base-k*U+5}" font-size="13" style="fill:#8fd8ea">S${k}</text>`;
+ if(o.overlay) s+=o.overlay({L,R,bw,base,U,DX,DY,topPad,NB});
+ s+=`<rect class="bfx-scan" x="${L}" y="${base-4*U+DY-6}" width="70" height="${4*U+10}" fill="url(#bfx-scan-${P})" style="pointer-events:none"/>`;
+ bars.forEach((b,i)=>{ const w=bw-9, x=L+i*bw+4.5, h=b.mx?b.mx*U:3, y0=base-h, c=FX_NEON[b.mx]||FX_NEON[0], cx=x+w/2+DX/2;
+  const ttl=b.mx?`Messages ${b.a} to ${b.b}: highest stage S${b.mx}`:`Messages ${b.a} to ${b.b}: S0`;
+  s+=`<g class="bfx-bar${o.bc?' '+o.bc:''}" data-a="${b.a}"><title>${ttl}</title><polygon points="${x+w},${y0} ${x+w+DX},${y0+DY} ${x+w+DX},${base+DY} ${x+w},${base}" fill="${fxMix(c,'#000000',.5)}"/><rect x="${x}" y="${y0}" width="${w}" height="${h}" fill="${b.mx?`url(#bfx-b${b.mx}-${P})`:c}" ${b.mx?`filter="url(#bfx-g-${P})"`:''}/><polygon points="${x},${y0} ${x+w},${y0} ${x+w+DX},${y0+DY} ${x+DX},${y0+DY}" fill="${fxMix(c,'#ffffff',.5)}"/></g>`;
+  if(o.marks) s+=o.marks(b,cx,y0+DY); });
+ for(let i=0;i<NB;i+=6) s+=`<text x="${L+i*bw+bw/2}" y="${base+22}" font-size="12" text-anchor="middle" style="fill:#8fd8ea">${i*5+1}</text>`; s+=`<text x="${R}" y="${base+22}" font-size="12" text-anchor="end" style="fill:#8fd8ea">${TOTAL}</text>`;
+ { const hy=base+44, hh=20, hrg=o.hrg||[], f0=hrg.length?Math.min(...hrg):0; s+=`<text x="8" y="${hy+hh/2+5}" font-size="13" style="fill:#8fd8ea">HR</text><line x1="${L}" x2="${R}" y1="${hy+hh+4}" y2="${hy+hh+4}" stroke="#5ce1ff" stroke-opacity=".4"/>`;
+   bars.forEach((b,i)=>{ const w=bw-9, x=L+i*bw+4.5, hit=hrg.filter(g=>g>=b.a&&g<=b.b);
+     if(hit.length) s+=`<g><title>Messages ${b.a} to ${b.b}: High Risk held at message ${hit.join(', ')}</title><polygon points="${x+w},${hy} ${x+w+DX},${hy+DY} ${x+w+DX},${hy+hh+DY} ${x+w},${hy+hh}" fill="#04040a"/><rect x="${x}" y="${hy}" width="${w}" height="${hh}" fill="#0d0d12" stroke="#7df9ff" stroke-width="1.3" filter="url(#bfx-g-${P})"/><polygon points="${x},${hy} ${x+w},${hy} ${x+w+DX},${hy+DY} ${x+DX},${hy+DY}" fill="#2a3a4a"/></g>`;
+     else if(f0&&b.b>=f0) s+=`<rect x="${x}" y="${hy+hh-6}" width="${w}" height="6" rx="2" fill="#5ce1ff" opacity=".3"><title>Messages ${b.a} to ${b.b}: High Risk still held for a person</title></rect>`; }); }
+ return {svg:s,W,H}; }
+function fxPie(P,rows,label){ const SL=rows.filter(x=>x.gs.length), TOT=SL.reduce((a,x)=>a+x.gs.length,0), PR=112, Pr=62, SQ=.58, DEP=18; let pa=-Math.PI/2; const pp=(a,r)=>[r*Math.cos(a),r*Math.sin(a)];
+ const geo=SL.map(x=>{ const sp=Math.min(x.gs.length/TOT*2*Math.PI,2*Math.PI-1e-4), a0=pa, a1=pa+sp, am=(a0+a1)/2; pa+=sp; const big=sp>Math.PI?1:0, [x0,y0]=pp(a0,PR), [x1,y1]=pp(a1,PR), [x2,y2]=pp(a1,Pr), [x3,y3]=pp(a0,Pr); return {x,am,d:`M${x0},${y0}A${PR},${PR} 0 ${big} 1 ${x1},${y1}L${x2},${y2}A${Pr},${Pr} 0 ${big} 0 ${x3},${y3}Z`}; });
+ const popA=g=>`data-dx="${(Math.cos(g.am)*9).toFixed(1)}" data-dy="${(Math.sin(g.am)*9).toFixed(1)}"`;
+ const dep=geo.map(g=>{ let d=''; for(let k=DEP;k>=2;k-=2) d+=`<path d="${g.d}" transform="translate(0,${(k/SQ).toFixed(1)})" fill="${g.x.pc}"/>`; return `<g class="pie-s pie-dp" data-k="${g.x.k}" ${popA(g)} aria-hidden="true" style="pointer-events:none"><g style="filter:brightness(.6)">${d}</g></g>`; }).join('');
+ const top=geo.map(g=>`<g class="pie-s" data-k="${g.x.k}" ${popA(g)} tabindex="0" role="button" aria-label="${g.x.name}: ${g.x.gs.length}"><path d="${g.d}" fill="${g.x.pc}" stroke="${g.x.pc==='#0d0d12'?'#7df9ff':'rgba(255,255,255,.7)'}" stroke-width="1.6" filter="url(#pfx-g-${P})"/></g>`).join('');
+ return `<section class="esc-card pie-card pie-fx" aria-label="${label} by type"><svg viewBox="0 0 300 250" width="100%" style="max-width:300px" role="group" aria-label="${label} by type"><defs><radialGradient id="pfx-base-${P}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#5ce1ff" stop-opacity=".55"/><stop offset="1" stop-color="#5ce1ff" stop-opacity="0"/></radialGradient><filter id="pfx-g-${P}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><ellipse cx="150" cy="140" rx="150" ry="62" fill="url(#pfx-base-${P})" style="pointer-events:none"/><g style="pointer-events:none" transform="translate(150,98) scale(1,${SQ})"><circle r="136" fill="none" stroke="#5ce1ff" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="2 7" class="pfx-ring"/><circle r="127" fill="none" stroke="#5ce1ff" stroke-opacity=".22" stroke-width="1"/><circle r="52" fill="none" stroke="#5ce1ff" stroke-opacity=".3" stroke-width="1"/></g><g transform="translate(150,98) scale(1,${SQ})">${TOT?dep+top:'<circle r="87" fill="none" stroke="#2a4a66" stroke-width="50"/>'}</g><text id="${P}-c1" x="150" y="106" text-anchor="middle" font-size="30" font-weight="650" style="fill:#bff6ff;pointer-events:none" filter="url(#pfx-g-${P})">${TOT}</text><text id="${P}-c2" x="150" y="123" text-anchor="middle" font-size="11" letter-spacing="1" style="fill:#8fd8ea;pointer-events:none">${label}</text></svg></section>`; }
+function fxTable(groups,o){ o=o||{}; const sorted=r=>r.slice().sort((a,b)=>(b.gs.length>0)-(a.gs.length>0)||b.gs.length-a.gs.length);
+ const row=x=>`<tr class="pie-r${x.gs.length?'':' zero'}" data-k="${x.k}"${x.gs.length?' tabindex="0" role="button"':''}><td class="tx-n"><i style="background:${x.col}"></i>${x.name}</td><td class="tx-p">${x.gs.length?`<span class="${o.positive&&!x.bad?'tx-ok':'tx-y'}${x.hr?' tx-hr':''}">Present</span>`:'<span class="tx-no">Not found</span>'}</td>${o.noStage?'':`<td class="tx-s">${x.gs.length?(x.st||''):''}</td>`}<td class="tx-c">${x.gs.length||''}</td><td class="tx-m">${x.gs.map(g=>`<button class="trbtn" data-g="${g}" style="padding:1px 9px!important;font-size:12px!important">#${g}</button>`).join('')}</td></tr>`;
+ const cols=o.noStage?4:5;
+ return `<section class="esc-card" style="margin-top:12px" aria-label="${o.label||'Behaviours'}"><table class="tox-t${o.noStage?' nostage':''}"><thead><tr><th>${o.head||'Behaviour'}</th><th>Present</th>${o.noStage?'':'<th>Stage</th>'}<th>Matches</th><th>Messages</th></tr></thead><tbody>${groups.map(([t,rs])=>`<tr class="tx-g"><th colspan="${cols}">${t}</th></tr>`+sorted(rs).map(row).join('')).join('')}</tbody></table></section>`; }
+function fxWire(root,P,rows,openFn,label){ const TOT=rows.reduce((a,x)=>a+x.gs.length,0); let sel=(rows.find(x=>x.gs.length)||{}).k||null; const c1=root.querySelector('#'+P+'-c1'), c2=root.querySelector('#'+P+'-c2'), by=k=>rows.find(x=>x.k===k);
+ const paint=hov=>{ const f=hov||sel; root.querySelectorAll('.pie-s').forEach(p=>{ p.style.filter=(!f||p.dataset.k===f)?'':'saturate(.2) brightness(1.12)'; const pop=p.dataset.k===hov?1:(p.dataset.k===sel?.5:0); p.style.transform=pop?`translate(${(p.dataset.dx*pop).toFixed(1)}px,${(p.dataset.dy*pop).toFixed(1)}px)`:''; });
+   root.querySelectorAll('tr.pie-r').forEach(r=>r.classList.toggle('on',r.dataset.k===f)); const x=by(hov||sel); if(x&&x.gs.length){ c1.textContent=x.gs.length; c2.textContent=Math.round(x.gs.length/TOT*100)+'% share'; } else { c1.textContent=TOT; c2.textContent=label; } };
+ root.querySelectorAll('.pie-s, tr.pie-r').forEach(e=>{ const k=e.dataset.k; e.addEventListener('mouseenter',()=>paint(by(k)&&by(k).gs.length?k:null)); e.addEventListener('mouseleave',()=>paint(null)); e.addEventListener('focus',()=>paint(by(k)&&by(k).gs.length?k:null)); e.addEventListener('blur',()=>paint(null));
+   e.addEventListener('click',ev=>{ if(ev.target.closest&&ev.target.closest('.trbtn')) return; if(by(k)&&by(k).gs.length){ sel=k; paint(null); } }); e.addEventListener('keydown',ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); if(by(k)&&by(k).gs.length){ sel=k; paint(null); } } }); });
+ root.querySelectorAll('.tox-t .trbtn[data-g]').forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); openFn(+b.dataset.g); }); paint(null); }
 function drawTraction(){
  const root=document.getElementById('traction-root'); const BAR=5, NB=TOTAL/BAR;
  const strong=GS.slice(1).filter(v=>v>=2).length, high=GS.slice(1).filter(v=>v>=3).length, hrN=GMK.filter(m=>m.k==='HR').length;
  const third=Math.floor(TOTAL/3), sh=(a,b)=>GS.slice(a,b+1).filter(v=>v>=2).length/(b-a+1), up=sh(TOTAL-third+1,TOTAL)>sh(1,third)+.02, down=sh(TOTAL-third+1,TOTAL)<sh(1,third)-.02;
  const ofK=k=>GMK.filter(m=>m.k===k).map(m=>m.n).sort((a,b)=>a-b);
  const bars=[]; for(let i=0;i<NB;i++){ const a=i*BAR+1,b=a+BAR-1; let mx=0; for(let n=a;n<=b;n++) mx=Math.max(mx,GS[n]); bars.push({a,b,mx,marks:GMK.filter(m=>m.n>=a&&m.n<=b).sort((x,y)=>x.n-y.n)}); }
- const W=1000,H=372,L=64,R=984,base=270,U=46, bw=(R-L)/NB;
- let o=''; for(let s=0;s<=4;s++) o+=`<line x1="${L}" x2="${R}" y1="${base-s*U}" y2="${base-s*U}" stroke="currentColor" stroke-opacity="${s?'.25':'.5'}" ${s?'stroke-dasharray="5 5"':''}/><text x="8" y="${base-s*U+5}" font-size="14" style="fill:var(--ink)">S${s}</text>`;
- bars.forEach((b,i)=>{ const x=L+i*bw+2, h=b.mx*U; if(b.mx) o+=`<rect class="trbar" data-a="${b.a}" x="${x}" y="${base-h}" width="${bw-4}" height="${h}" rx="3" fill="${stCol[b.mx]}"><title>Messages ${b.a} to ${b.b}: highest stage S${b.mx}, ${ST_NAME[b.mx]}</title></rect>`; else o+=`<rect x="${x}" y="${base-3}" width="${bw-4}" height="3" rx="1.5" fill="${stCol[0]}"><title>Messages ${b.a} to ${b.b}: S0</title></rect>`;
-  b.marks.forEach((m,j)=>{ const cx=x+(bw-4)/2, cy=base-h-14-j*21; o+=`<g class="trmark" data-n="${m.n}" style="cursor:pointer" transform="translate(${cx} ${cy}) scale(.58)">${markSvg(m.k,0,0,false,m.st)}</g>`; }); });
- for(let i=0;i<NB;i+=6) o+=`<text x="${L+i*bw+bw/2}" y="${base+22}" font-size="13" text-anchor="middle" style="fill:var(--ink2)">${i*BAR+1}</text>`;
- o+=`<text x="${R}" y="${base+22}" font-size="13" text-anchor="end" style="fill:var(--ink2)">${TOTAL}</text>`;
- { const hy=base+40, hh=22, hrg=GMK.filter(m=>m.k==='HR').map(m=>m.n), f0=hrg.length?Math.min(...hrg):0; o+=`<text x="8" y="${hy+hh/2+5}" font-size="14" style="fill:var(--ink)">HR</text><line x1="${L}" x2="${R}" y1="${hy+hh+3}" y2="${hy+hh+3}" stroke="currentColor" stroke-opacity=".5"/>`;
-   bars.forEach((b,i)=>{ const x=L+i*bw+2, w=bw-4, hit=hrg.filter(g=>g>=b.a&&g<=b.b);
-     if(hit.length) o+=`<rect x="${x}" y="${hy}" width="${w}" height="${hh}" rx="3" fill="#14110f"><title>Messages ${b.a} to ${b.b}: High Risk held at message ${hit.join(', ')}</title></rect>`;
-     else if(f0&&b.b>=f0) o+=`<rect x="${x}" y="${hy+hh-6}" width="${w}" height="6" rx="2" fill="#14110f" opacity=".22"><title>Messages ${b.a} to ${b.b}: High Risk still held for a person</title></rect>`; }); }
+ const hrgF=GMK.filter(m=>m.k==='HR').map(m=>m.n);
+ const FB=fxBars('f',bars.map(b=>({...b,ms:b.marks})),{sp:21,bc:'trbar',hrg:hrgF,marks:(b,cx,yTop)=>b.marks.map((m,j)=>`<g class="trmark" data-n="${m.n}" style="cursor:pointer${m.k==='HR'?';filter:drop-shadow(0 0 3px #7df9ff)':''}" transform="translate(${cx} ${yTop-14-j*21}) scale(.58)">${markSvg(m.k,0,0,false,m.st)}</g>`).join('')});
+ const W=FB.W, H=FB.H; let o=FB.svg;
  const chip=k=>{ const c=MK[k],w=k==='HR'?44:34; return `<svg width="${w}" height="28" viewBox="0 0 ${w} 28" aria-hidden="true"><rect x="1" y="1" width="${w-2}" height="26" rx="6" fill="${c[0]}" stroke="${c[1]}"/><text x="${w/2}" y="20" font-size="18" font-weight="500" text-anchor="middle" style="fill:${c[2]}">${k}</text></svg>`; };
- const leg=['T','I','E','B','HR'].map(k=>`<div style="display:flex;gap:8px;align-items:center">${chip(k)}<span>${MK[k][3]}</span></div>`).join('')+`<div style="display:flex;gap:8px;align-items:center"><svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="2" width="32" height="18" rx="4" fill="#14110f"/></svg><span>HR row: a black bar is a stretch with a High Risk behaviour</span></div><div style="display:flex;gap:8px;align-items:center"><svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="14" width="32" height="6" rx="2" fill="#14110f" opacity=".22"/></svg><span>A thin grey bar: High Risk is still held until a person reviews it</span></div>`;
+ const leg=['T','I','E','B','HR'].map(k=>`<div style="display:flex;gap:8px;align-items:center">${chip(k)}<span>${MK[k][3]}</span></div>`).join('')+`<div style="display:flex;gap:8px;align-items:center"><svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="2" width="32" height="18" rx="4" fill="#0d0d12" stroke="#7df9ff"/></svg><span>HR row: a dark block is a stretch with a High Risk behaviour</span></div><div style="display:flex;gap:8px;align-items:center"><svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="14" width="32" height="6" rx="2" fill="#5ce1ff" opacity=".4"/></svg><span>A thin cyan bar: High Risk is still held until a person reviews it</span></div>`;
  const lines=[['T','Tension (T) first showed at',ofK('T')],['I','The first hostile message (I) came at',ofK('I')],['E','It turned into conflict (E) at',ofK('E')],['B','It broke down (B) at',ofK('B')],['HR','A High Risk behaviour (HR) is held at',ofK('HR')]].map(([k,t,ns])=>`<p class="hm-sub">${t} ${listN(ns)}.</p>`).join('');
  const qn=SPEC.filter(x=>x.quiet).map(x=>x.start+x.quiet.q-1);
- const FT=[['Tension',ofK('T'),MK.T[0],MK.T[1]],['First hostile message',ofK('I'),MK.I[0],MK.I[1]],['Conflict (the hostility feeds itself)',ofK('E'),MK.E[0],MK.E[1]],['Breakdown',ofK('B'),MK.B[0],MK.B[1]],['High Risk, held for a person',ofK('HR'),'#14110f','#14110f'],['Quiet track: one person not answered',qn,MK.Q[0],MK.Q[1]]];
- const ftMax=Math.max(1,...FT.map(t=>t[1].length));
- const ftHtml=FT.map(([nm,ns,c1,c2])=>`<div style="display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:6px 14px;align-items:center;padding:7px 0;border-top:1px solid var(--line)"><b style="font-weight:600;${ns.length?'':'color:var(--ink3)'}">${nm}</b><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="flex:0 0 ${Math.max(6,Math.round(ns.length/ftMax*180))}px;height:16px;border-radius:4px;background:${ns.length?c1:'#d3d7dd'};border:1px solid ${ns.length?c2:'#d3d7dd'}"></div><span style="min-width:18px;font-variant-numeric:tabular-nums">${ns.length}</span>${ns.map(n=>`<button class="trbtn" data-tn="${n}" style="padding:1px 9px!important;font-size:12px!important">#${n}</button>`).join('')}</div></div>`).join('');
- const typesCard=`<section class="esc-card" style="margin-top:12px"><h2 style="margin:0 0 6px">Types of escalation</h2><p class="hm-sub">${FT.reduce((a,t)=>a+t[1].length,0)} marks, by type. Pick a number to see what was happening.</p>${ftHtml}</section>`;
+ const FR=[{k:'T',name:'Tension',gs:ofK('T'),col:MK.T[1],pc:'#F7D58A',st:'S1'},{k:'I',name:'First hostile message',gs:ofK('I'),col:MK.I[1],pc:'#F6A27E',st:'S2'},{k:'E',name:'Conflict (the hostility feeds itself)',gs:ofK('E'),col:MK.E[1],pc:'#EE5A66',st:'S3'},{k:'B',name:'Breakdown',gs:ofK('B'),col:MK.B[1],pc:'#C8294A',st:'S4'},{k:'HR',name:'High Risk, held for a person',gs:ofK('HR'),col:'#14110f',pc:'#0d0d12',st:'HR',hr:true},{k:'Q',name:'Quiet track: one person not answered',gs:qn,col:MK.Q[1],pc:'#8C86D8',st:''}];
+ const pieCard=fxPie('f',FR,'marks');
+ const tableCard=fxTable([['Escalation',FR.filter(x=>x.k!=='HR')],['High Risk',FR.filter(x=>x.k==='HR')]],{label:'Escalation marks'});
  const top=bars.reduce((m,b)=>{ const c=b.marks.length+b.mx; return c>m.c?{b,c}:m; },{b:bars[0],c:-1}).b;
  const ladder=[1,2,3,4].map(s=>`<div class="pg-step" style="display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:start;margin-bottom:8px">${chip(['T','I','E','B'][s-1])}<div><b>S${s} &middot; ${ST_NAME[s]}</b><p class="hm-sub">${MK[['T','I','E','B'][s-1]][3].replace(/^S\d [A-Za-z]+: /,'')}.</p></div></div>`).join('');
  const exs=SPEC.map((x,i)=>{ const mk=x.marks.map(m=>m[0]).filter(k=>!DEMK.has(k)), mx=Math.max(...x.pts); const rib=x.pts.map((st,j)=>`<i style="display:inline-block;width:22px;height:18px;border-radius:4px;margin-right:2px;background:${stCol[st]};font-size:10px;text-align:center;line-height:18px;font-style:normal;color:#222" title="Message ${x.start+j}: S${st}">${st}</i>`).join('');
   return `<article class="esc-card trclu" tabindex="0" role="link" data-fem="${i}" aria-label="${patName(i)}, messages ${x.start} to ${x.start+11}. Open in the Stage chart (FEM)" style="margin-top:10px;cursor:pointer"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;font-size:1rem">${ptag(PATBADGE[i].code)} ${patName(i)}</h3><span class="hm-sub">Exchange #${i+1}, messages ${x.start} to ${x.start+11} &middot; peak S${mx} &middot; ${ST_NAME[mx]}</span><span>${mk.map(chip).join(' ')}</span></div><div style="margin:8px 0">${rib}</div><span class="hm-sub"><b>Open this conversation in the Stage chart (FEM)</b></span></article>`; }).join('');
- root.innerHTML=`<p class="esc-lead">How strong the wording of the messages gets as the chat goes on. Traction counts the same exchanges and marks as the Stage chart (FEM).</p>
- <div class="esc-sums"><div class="esc-sum"><p class="hm-l">Messages at S2 or higher</p><p class="hm-big">${strong}<span> of ${TOTAL} read</span></p></div><div class="esc-sum red"><p class="hm-l">Of these, S3 and S4 (conflict and breakdown)</p><p class="hm-big">${high}<span> messages</span></p></div><div class="esc-sum"><p class="hm-l">Held as High Risk (HR)</p><p class="hm-big">${hrN}<span> ${hrN===1?'message':'messages'}</span></p></div><div class="esc-sum"><p class="hm-l">Which way it moved</p><p class="esc-dir ${up?'rose':''}">${up?'Went up':down?'Went down':'Stayed level'}</p><p class="hm-sub">${up?'The stages of the messages got higher along the chat.':down?'The stages of the messages got lower along the chat.':'The stages stayed about the same along the chat.'}</p></div></div>
- <section class="esc-card" aria-labelledby="trh"><h2 id="trh" class="sr-only">The chart over time</h2><p class="hm-sub">Each bar is a stretch of ${BAR} messages. Its height and colour are the highest stage in it, read by FEM. The marks are FEM's marks, with the same meaning as on the Stage chart. Pick a mark to see what was happening.</p><svg id="trsvg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Stage along the chat with FEM's marks"></svg><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 24px;margin:10px 0;font-size:13px">${leg}</div><div>${lines}<p class="hm-sub">The strongest stretch is messages ${top.a} to ${top.b}, at S${top.mx}.</p><p class="hm-sub">Across the chat the share of messages at S2 or higher went from about ${Math.round(sh(1,third)*100)}% at the start to about ${Math.round(sh(TOTAL-third+1,TOTAL)*100)}% at the end. The label above compares the first third of the chat with the last third.</p></div></section>
- ${typesCard}
- <section class="esc-card" style="margin-top:12px"><h2 style="margin:0 0 6px">How escalation progresses</h2><p class="hm-sub">The steps go up, and a chat can stop at any of them. T marks tension, I the first hostile message, E the turn into conflict, B a breakdown. HR is held for a person.</p>${ladder}</section>
- <section class="esc-card" style="margin-top:12px"><h2 style="margin:0 0 6px">Pre-toxic patterns in this chat</h2><p class="hm-sub">Each cluster is one exchange, named by the pre-toxic pattern it shows. Each box is one message, with its stage. Pick a cluster to read that exact conversation in the Stage chart (FEM).</p>${exs}</section>`;
+ root.innerHTML=`<div class="esc-sums"><div class="esc-sum"><p class="hm-l">Messages at S2 or higher</p><p class="hm-big">${strong}<span> of ${TOTAL} read</span></p></div><div class="esc-sum red"><p class="hm-l">Of these, S3 and S4 (conflict and breakdown)</p><p class="hm-big">${high}<span> messages</span></p></div><div class="esc-sum"><p class="hm-l">Held as High Risk (HR)</p><p class="hm-big">${hrN}<span> ${hrN===1?'message':'messages'}</span></p></div><div class="esc-sum"><p class="hm-l">Which way it moved</p><p class="esc-dir ${up?'rose':''}">${up?'Went up':down?'Went down':'Stayed level'}</p><p class="hm-sub">${up?'The stages of the messages got higher along the chat.':down?'The stages of the messages got lower along the chat.':'The stages stayed about the same along the chat.'}</p></div></div>
+ <div class="tr-two"><section class="esc-card bar-fx" aria-labelledby="trh"><h2 id="trh" class="sr-only">The chart over time</h2><svg id="trsvg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Stage along the chat with FEM's marks"></svg><details class="legd"><summary>Legend</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 24px;margin:10px 0;font-size:13px">${leg}</div></details></section>${pieCard}</div>
+ ${tableCard}`;
  const svg=document.getElementById('trsvg'); svg.innerHTML=o;
  svg.querySelectorAll('.trmark').forEach(g=>g.onclick=()=>{ const n=+g.dataset.n, ex=exOf(n); if(ex>=0) whOpen(ex,n-SPEC[ex].start+1,false,'traction'); });
  svg.querySelectorAll('.trbar').forEach(r=>r.onclick=()=>{ const a=+r.dataset.a; let best=a; for(let n=a;n<a+BAR;n++) if(GS[n]>GS[best]) best=n; const ex=exOf(best); if(ex>=0) goFem(ex); });
- root.querySelectorAll('.trbtn[data-tn]').forEach(b=>b.onclick=()=>{ const n=+b.dataset.tn, ex=exOf(n); if(ex>=0) whOpen(ex,n-SPEC[ex].start+1,false,'traction'); });
+ fxWire(root,'f',FR,n=>{ const ex=exOf(n); if(ex>=0) whOpen(ex,n-SPEC[ex].start+1,false,'traction'); },'marks');
  const goFem=i=>{ EXI=i; show('fem'); };
  root.querySelectorAll('.trclu').forEach(c=>{ c.onclick=()=>goFem(+c.dataset.fem); c.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); goFem(+c.dataset.fem); } }; });
 }
@@ -5123,28 +5486,48 @@ function drawTemTrac(){
  const root=document.getElementById('temtrac-root'), m=temModel(), BAR=5, NB=TOTAL/BAR;
  const cnt=v=>m.tl.slice(1).filter(x=>x>=v).length, s3=cnt(3), s4=cnt(4), hrN=m.live.filter(i=>i.stage===5).length;
  const bars=[]; for(let i=0;i<NB;i++){ const a=i*BAR+1,b=a+BAR-1; let mx=0; for(let n=a;n<=b;n++) mx=Math.max(mx,m.tl[n]); bars.push({a,b,mx,ms:m.items.filter(t=>t.g>=a&&t.g<=b)}); }
- const W=1000,H=372,L=64,R=984,base=270,U=46,bw=(R-L)/NB;
- let o=''; for(let k=0;k<=4;k++) o+=`<line x1="${L}" x2="${R}" y1="${base-k*U}" y2="${base-k*U}" stroke="currentColor" stroke-opacity="${k?'.25':'.5'}" ${k?'stroke-dasharray="5 5"':''}/><text x="8" y="${base-k*U+5}" font-size="14" style="fill:var(--ink)">S${k}</text>`;
- bars.forEach((b,i)=>{ const x=L+i*bw+2, h=b.mx*U, cx=x+(bw-4)/2;
-  if(b.mx) o+=`<rect x="${x}" y="${base-h}" width="${bw-4}" height="${h}" rx="3" fill="${stCol[b.mx]}"><title>Messages ${b.a} to ${b.b}: highest TEM stage S${b.mx}, ${TEM_STG[b.mx].slice(3)}</title></rect>`; else o+=`<rect x="${x}" y="${base-3}" width="${bw-4}" height="3" rx="1.5" fill="${stCol[0]}"><title>Messages ${b.a} to ${b.b}: no TEM stage</title></rect>`;
-  b.ms.forEach((t,j)=>{ const cy=base-h-16-j*24; const tip=`Message ${t.g}: ${temTy(t)}`; o+=`<g class="trmark" data-g="${t.g}" style="cursor:pointer" transform="translate(${cx} ${cy}) scale(.62)">${t.raw===5?markSvg('HR',0,0,false,9,tip):toxSvg(0,0,t.stage||0,t.low,tip)}</g>`; }); });
- for(let i=0;i<NB;i+=6) o+=`<text x="${L+i*bw+bw/2}" y="${base+22}" font-size="13" text-anchor="middle" style="fill:var(--ink2)">${i*BAR+1}</text>`; o+=`<text x="${R}" y="${base+22}" font-size="13" text-anchor="end" style="fill:var(--ink2)">${TOTAL}</text>`;
- { const hy=base+40, hh=22; o+=`<text x="8" y="${hy+hh/2+5}" font-size="14" style="fill:var(--ink)">HR</text><line x1="${L}" x2="${R}" y1="${hy+hh+3}" y2="${hy+hh+3}" stroke="currentColor" stroke-opacity=".5"/>`;
+ const maxLen=Math.max(1,...bars.map(b=>b.ms.length)), U=46, topPad=Math.max(34,16+(maxLen-1)*24+26);
+ const base=Math.round(topPad+4*U), W=1000, H=base+96, L=64, R=984, bw=(R-L)/NB, DX=7, DY=-5;
+ const mix=(a,b,t)=>{ const p=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)); const P=p(a),Q=p(b); return '#'+P.map((v,k)=>Math.round(v+(Q[k]-v)*t).toString(16).padStart(2,'0')).join(''); };
+ const NEON={0:'#5b7488',2:'#F6A27E',3:'#EE5A66',4:'#C8294A'};
+ let o='<defs><filter id="bfx-g" x="-40%" y="-20%" width="180%" height="140%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="bfx-scan" x1="0" x2="1"><stop offset="0" stop-color="#5ce1ff" stop-opacity="0"/><stop offset=".85" stop-color="#5ce1ff" stop-opacity=".22"/><stop offset="1" stop-color="#bff6ff" stop-opacity=".55"/></linearGradient>'+[2,3,4].map(k=>`<linearGradient id="bfx-b${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(NEON[k],'#ffffff',.28)}"/><stop offset="1" stop-color="${mix(NEON[k],'#000000',.32)}"/></linearGradient>`).join('')+'</defs>';
+ /* floor and back wall */
+ o+=`<polygon points="${L},${base} ${R},${base} ${R+DX},${base+DY} ${L+DX},${base+DY}" fill="#5ce1ff" fill-opacity=".07" stroke="#5ce1ff" stroke-opacity=".35"/>`;
+ for(let k=0;k<=4;k++){ o+=`<line x1="${L+DX}" x2="${R+DX}" y1="${base-k*U+DY}" y2="${base-k*U+DY}" stroke="#5ce1ff" stroke-opacity="${k?'.2':'.4'}" ${k?'stroke-dasharray="3 6"':''}/><line x1="${L}" x2="${L+DX}" y1="${base-k*U}" y2="${base-k*U+DY}" stroke="#5ce1ff" stroke-opacity=".3"/><text x="8" y="${base-k*U+5}" font-size="13" style="fill:#8fd8ea">S${k}</text>`; }
+ o+=`<rect class="bfx-scan" x="${L}" y="${base-4*U+DY-6}" width="70" height="${4*U+10}" fill="url(#bfx-scan)" style="pointer-events:none"/>`;
+ bars.forEach((b,i)=>{ const w=bw-9, x=L+i*bw+4.5, h=b.mx?b.mx*U:3, y0=base-h, c=NEON[b.mx]||NEON[0], cx=x+w/2+DX/2;
+  const ttl=b.mx?`Messages ${b.a} to ${b.b}: highest TEM stage S${b.mx}, ${TEM_STG[b.mx].slice(3)}`:`Messages ${b.a} to ${b.b}: no TEM stage`;
+  o+=`<g class="bfx-bar"><title>${ttl}</title><polygon points="${x+w},${y0} ${x+w+DX},${y0+DY} ${x+w+DX},${base+DY} ${x+w},${base}" fill="${mix(c,'#000000',.5)}"/><rect x="${x}" y="${y0}" width="${w}" height="${h}" fill="${b.mx?`url(#bfx-b${b.mx})`:c}" ${b.mx?'filter="url(#bfx-g)"':''}/><polygon points="${x},${y0} ${x+w},${y0} ${x+w+DX},${y0+DY} ${x+DX},${y0+DY}" fill="${mix(c,'#ffffff',.5)}"/></g>`;
+  b.ms.forEach((t,j)=>{ const cy=y0+DY-16-j*24; const tip=`Message ${t.g}: ${temTy(t)}`; o+=`<g class="trmark" data-g="${t.g}" style="cursor:pointer${t.raw===5?';filter:drop-shadow(0 0 3px #7df9ff)':''}" transform="translate(${cx} ${cy}) scale(.62)">${t.raw===5?markSvg('HR',0,0,false,9,tip):toxSvg(0,0,t.stage||0,t.low,tip)}</g>`; }); });
+ for(let i=0;i<NB;i+=6) o+=`<text x="${L+i*bw+bw/2}" y="${base+22}" font-size="12" text-anchor="middle" style="fill:#8fd8ea">${i*BAR+1}</text>`; o+=`<text x="${R}" y="${base+22}" font-size="12" text-anchor="end" style="fill:#8fd8ea">${TOTAL}</text>`;
+ { const hy=base+44, hh=20; o+=`<text x="8" y="${hy+hh/2+5}" font-size="13" style="fill:#8fd8ea">HR</text><line x1="${L}" x2="${R}" y1="${hy+hh+4}" y2="${hy+hh+4}" stroke="#5ce1ff" stroke-opacity=".4"/>`;
    const hrg=m.items.filter(t=>t.raw===5).map(t=>t.g);
-   bars.forEach((b,i)=>{ const x=L+i*bw+2, w=bw-4, hit=hrg.filter(g=>g>=b.a&&g<=b.b), held=m.firstHr&&b.b>=m.firstHr;
-     if(hit.length) o+=`<rect x="${x}" y="${hy}" width="${w}" height="${hh}" rx="3" fill="#14110f"><title>Messages ${b.a} to ${b.b}: High Risk held at message ${hit.join(', ')}</title></rect>`;
-     else if(held) o+=`<rect x="${x}" y="${hy+hh-6}" width="${w}" height="6" rx="2" fill="#14110f" opacity=".22"><title>Messages ${b.a} to ${b.b}: High Risk still held for a person</title></rect>`; }); }
+   bars.forEach((b,i)=>{ const w=bw-9, x=L+i*bw+4.5, hit=hrg.filter(g=>g>=b.a&&g<=b.b), held=m.firstHr&&b.b>=m.firstHr;
+     if(hit.length) o+=`<g><title>Messages ${b.a} to ${b.b}: High Risk held at message ${hit.join(', ')}</title><polygon points="${x+w},${hy} ${x+w+DX},${hy+DY} ${x+w+DX},${hy+hh+DY} ${x+w},${hy+hh}" fill="#04040a"/><rect x="${x}" y="${hy}" width="${w}" height="${hh}" fill="#0d0d12" stroke="#7df9ff" stroke-width="1.3" filter="url(#bfx-g)"/><polygon points="${x},${hy} ${x+w},${hy} ${x+w+DX},${hy+DY} ${x+DX},${hy+DY}" fill="#2a3a4a"/></g>`;
+     else if(held) o+=`<rect x="${x}" y="${hy+hh-6}" width="${w}" height="6" rx="2" fill="#5ce1ff" opacity=".3"><title>Messages ${b.a} to ${b.b}: High Risk still held for a person</title></rect>`; }); }
  const tri=(f)=>`<svg width="34" height="30" viewBox="-17 -17 34 32" aria-hidden="true" ${f?'opacity=".35"':''}><polygon points="0,-15 16,12 -16,12" fill="#EF9F27" stroke="#B9720F"/><circle cx="0" cy="3" r="5" fill="#3a2406"/><rect x="-3" y="6" width="6" height="4" rx="1" fill="#3a2406"/></svg>`;
- const sw=k=>`<svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="1" width="32" height="20" rx="5" fill="${stCol[k]}"/></svg>`;
+ const sw=k=>`<svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="1" width="32" height="20" rx="5" fill="${NEON[k]}"/></svg>`;
  const hrChip=`<svg width="44" height="28" viewBox="0 0 44 28" aria-hidden="true"><rect x="1" y="1" width="42" height="26" rx="6" fill="${MK.HR[0]}" stroke="${MK.HR[1]}"/><text x="22" y="20" font-size="18" font-weight="500" text-anchor="middle" style="fill:#fff">HR</text></svg>`;
- const leg=[[sw(2),'S2 Hostile incident: a mild wording (rude, spam-like)'],[sw(3),'S3 Toxic: person-aimed insults and disrespect, or a mild wording that repeats'],[sw(4),'S4 Very toxic: hate and aggression, or the third S3 match at one person within 20 messages'],[tri(0),'A message with a toxic match'],[tri(1),'A match lowered one stage at Normal (game banter), kept with its note'],[hrChip,'High Risk: held for a person, never lowered'],[`<svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="2" width="32" height="18" rx="4" fill="#14110f"/></svg>`,'HR row: a black bar is a stretch with a High Risk match'],[`<svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="14" width="32" height="6" rx="2" fill="#14110f" opacity=".22"/></svg>`,'A thin grey bar: High Risk is still held until a person reviews it']].map(([a,t])=>`<div style="display:flex;gap:8px;align-items:center">${a}<span>${t}</span></div>`).join('');
+ const leg=[[sw(2),'S2 Hostile incident: a mild wording (rude, spam-like)'],[sw(3),'S3 Toxic: person-aimed insults and disrespect, or a mild wording that repeats'],[sw(4),'S4 Very toxic: hate and aggression, or the third S3 match at one person within 20 messages'],[tri(0),'A message with a toxic match'],[tri(1),'A match lowered one stage at Normal (game banter), kept with its note'],[hrChip,'High Risk: held for a person, never lowered'],[`<svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="2" width="32" height="18" rx="4" fill="#0d0d12" stroke="#7df9ff"/></svg>`,'HR row: a dark block is a stretch with a High Risk match'],[`<svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="14" width="32" height="6" rx="2" fill="#5ce1ff" opacity=".4"/></svg>`,'A thin cyan bar: High Risk is still held until a person reviews it']].map(([a,t])=>`<div style="display:flex;gap:8px;align-items:center">${a}<span>${t}</span></div>`).join('');
  const pk=m.peak, pct=Math.round(s3/TOTAL*100);
- const TYPES=Object.keys(TEM_TYPES).map(k=>[TEM_TYPES[k],m.items.filter(t=>t.type===k).map(t=>t.g)]);
- const tcol=g=>{ const t=m.items.find(x=>x.g===g); return t?(t.raw===5?'#14110f':stCol[t.stage||t.raw]):stCol[2]; };
- const tmax=Math.max(1,...TYPES.map(t=>t[1].length)), tn=TYPES.reduce((a,t)=>a+t[1].length,0);
- const typesHtml=TYPES.map(([nm,gs])=>{ const top=gs.length?gs.map(tcol).reduce((a,c)=>c==='#14110f'?c:(a==='#14110f'?a:(stCol[4]===c?c:(stCol[4]===a?a:(stCol[3]===c?c:(stCol[3]===a?a:c))))),stCol[2]):'#d3d7dd';
-  return `<div style="display:grid;grid-template-columns:minmax(150px,210px) 1fr;gap:6px 14px;align-items:center;padding:7px 0;border-top:1px solid var(--line)"><b style="font-weight:600;${gs.length?'':'color:var(--ink3)'}">${nm}</b><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="flex:0 0 ${Math.max(6,Math.round(gs.length/tmax*180))}px;height:16px;border-radius:4px;background:${top}"></div><span style="min-width:18px;font-variant-numeric:tabular-nums">${gs.length}</span>${gs.map(g=>`<button class="trbtn" data-g="${g}" style="padding:1px 9px!important;font-size:12px!important">#${g}</button>`).join('')}</div></div>`; }).join('');
- const typesCard=`<section class="esc-card" style="margin-top:12px" aria-label="Types of toxic wording">${typesHtml}</section>`;
+ const HRK=TEM_GROUPS.hr, ALLK=[...TEM_GROUPS.toxic,...HRK];
+ const ROWS=ALLK.map(k=>{ const its=m.items.filter(t=>t.type===k), top=its.reduce((a,t)=>Math.max(a,t.raw===5?5:(t.stage||t.raw)),0); return {k,name:TEM_TYPES[k].replace(/ \(High Risk\)$/,''),gs:its.map(t=>t.g),col:its.length?(top===5?'#14110f':stCol[top]):'#d3d7dd',pc:({2:'#F6A27E',3:'#EE5A66',4:'#C8294A',5:'#0d0d12'})[top]||'#d3d7dd',top,hr:HRK.includes(k)}; });
+ const SL=ROWS.filter(x=>x.gs.length), TOT=SL.reduce((a,x)=>a+x.gs.length,0);
+ const tagOf=g=>{ const t=m.items.find(x=>x.g===g); if(!t) return ''; const tg=[t.raw===5?'HR, held for a person':(t.counted?'S'+t.stage:'not counted')]; if(t.low) tg.push('lowered one stage at Normal'); if(t.repeated) tg.push('repeated within 10 messages'); if(t.promoted) tg.push(t.stage===4?'third S3 match at one person: S4':'repeat counts as S3'); tg.push('by P '+t.wr+(t.tg?' to P '+t.tg:'')); return tg.join(', '); };
+ const PR=112,Pr=62,SQ=.58,DEP=18; let pa=-Math.PI/2;
+ const pp=(a,r)=>[r*Math.cos(a),r*Math.sin(a)];
+ const geo=SL.map(x=>{ const sp=Math.min(x.gs.length/TOT*2*Math.PI,2*Math.PI-1e-4), a0=pa, a1=pa+sp, am=(a0+a1)/2; pa+=sp; const big=sp>Math.PI?1:0, [x0,y0]=pp(a0,PR), [x1,y1]=pp(a1,PR), [x2,y2]=pp(a1,Pr), [x3,y3]=pp(a0,Pr);
+  return {x,am,d:`M${x0},${y0}A${PR},${PR} 0 ${big} 1 ${x1},${y1}L${x2},${y2}A${Pr},${Pr} 0 ${big} 0 ${x3},${y3}Z`}; });
+ const popA=g=>`data-dx="${(Math.cos(g.am)*9).toFixed(1)}" data-dy="${(Math.sin(g.am)*9).toFixed(1)}"`;
+ const depthLayer=geo.map(g=>{ let dep=''; for(let k=DEP;k>=2;k-=2) dep+=`<path d="${g.d}" transform="translate(0,${(k/SQ).toFixed(1)})" fill="${g.x.pc}"/>`; return `<g class="pie-s pie-dp" data-k="${g.x.k}" ${popA(g)} aria-hidden="true" style="pointer-events:none"><g style="filter:brightness(.6)">${dep}</g></g>`; }).join('');
+ const topLayer=geo.map(g=>`<g class="pie-s" data-k="${g.x.k}" ${popA(g)} tabindex="0" role="button" aria-label="${g.x.name}: ${g.x.gs.length}"><path d="${g.d}" fill="${g.x.pc}" stroke="${g.x.top===5?'#7df9ff':'rgba(255,255,255,.7)'}" stroke-width="1.6" filter="url(#pfx-g)"/></g>`).join('');
+ const slicePaths=depthLayer+topLayer;
+ const stLab=x=>x.top===5?'HR':'S'+x.top;
+ const trRow=x=>`<tr class="pie-r${x.gs.length?'':' zero'}${TEM_GAMING.has(x.k)?' gm':''}" data-k="${x.k}"${x.gs.length?' tabindex="0" role="button"':''}><td class="tx-n"><i style="background:${x.col}"></i>${x.name}${gmTag(x.k)}</td><td class="tx-p">${x.gs.length?`<span class="tx-y${x.hr?' tx-hr':''}">Present</span>`:'<span class="tx-no">Not found</span>'}</td><td class="tx-s">${x.gs.length?stLab(x):''}</td><td class="tx-c">${x.gs.length||''}</td><td class="tx-m">${x.gs.map(g=>`<button class="trbtn" data-g="${g}" title="${tagOf(g)}" style="padding:1px 9px!important;font-size:12px!important">#${g}</button>`).join('')}</td></tr>`;
+ const trGrp=(t,rows)=>`<tr class="tx-g"><th colspan="5">${t}</th></tr>`+rows.slice().sort((a,b)=>(b.gs.length>0)-(a.gs.length>0)||b.gs.length-a.gs.length).map(trRow).join('');
+ const table=`<table class="tox-t"><thead><tr><th>Behaviour</th><th>Present</th><th>Stage</th><th>Matches</th><th>Messages</th></tr></thead><tbody>${trGrp('Toxic behaviour',ROWS.filter(x=>!x.hr))}${trGrp('High Risk',ROWS.filter(x=>x.hr))}</tbody></table>`;
+ const pieCard=`<section class="esc-card pie-card pie-fx" aria-label="Toxic behaviour and High Risk by type"><svg id="pie-svg" viewBox="0 0 300 250" width="100%" style="max-width:300px" role="group" aria-label="Toxic behaviour and High Risk by type"><defs><radialGradient id="pfx-base" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#5ce1ff" stop-opacity=".55"/><stop offset="1" stop-color="#5ce1ff" stop-opacity="0"/></radialGradient><filter id="pfx-g" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><ellipse cx="150" cy="140" rx="150" ry="62" fill="url(#pfx-base)" style="pointer-events:none"/><g style="pointer-events:none" transform="translate(150,98) scale(1,${SQ})"><circle r="136" fill="none" stroke="#5ce1ff" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="2 7" class="pfx-ring"/><circle r="127" fill="none" stroke="#5ce1ff" stroke-opacity=".22" stroke-width="1"/><circle r="52" fill="none" stroke="#5ce1ff" stroke-opacity=".3" stroke-width="1"/></g><g transform="translate(150,98) scale(1,${SQ})">${TOT?slicePaths:'<circle r="87" fill="none" stroke="#2a4a66" stroke-width="50"/>'}</g><text id="pie-c1" x="150" y="106" text-anchor="middle" font-size="30" font-weight="650" style="fill:#bff6ff;pointer-events:none" filter="url(#pfx-g)">${TOT}</text><text id="pie-c2" x="150" y="123" text-anchor="middle" font-size="11" letter-spacing="1" style="fill:#8fd8ea;pointer-events:none">matches</text></svg></section>`;
+ const tableCard=`<section class="esc-card" style="margin-top:12px" aria-label="Toxic behaviour and High Risk">${table}</section>`;
  const climb=`<p class="hm-sub"><b>The climb.</b> ${m.line}.</p>`;
  const hrLine=m.firstHr?`<p class="hm-sub">High Risk is held from message ${m.firstHr}; last held at message ${m.lastHr}. It never drops by itself: it stays until a person reviews it.</p>`:'<p class="hm-sub">No High Risk match in this chat.</p>';
  const rows=m.items.map(t=>{ const tags=[]; if(t.raw===5) tags.push('held for a person'); else if(!t.counted) tags.push('not counted'); if(t.low) tags.push('lowered one stage at Normal'); if(t.repeated) tags.push('repeated within 10 messages'); if(t.promoted) tags.push(t.stage===4?'third S3 match at one person: S4':'repeat counts as S3'); const stl=t.raw===5?'HR':(t.counted?'S'+t.stage:'S'+t.raw);
@@ -5153,12 +5536,20 @@ function drawTemTrac(){
   const mx=Math.max(...[...Array(12)].map((_,j)=>m.tl[x.start+j])), after=m.tl[x.start+11];
   return `<article class="esc-card" style="margin-top:10px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;font-size:1rem">${ptag(PATBADGE[i].code)} ${patName(i)}</h3><span class="hm-sub">Exchange #${i+1}, messages ${x.start} to ${x.start+11} &middot; TEM peak S${mx}${mx?' &middot; '+TEM_STG[mx].slice(3):''} &middot; ${ms.length} ${ms.length===1?'match':'matches'}</span></div><div style="margin:8px 0">${rib}</div>${after?`<p class="hm-sub">TEM is still at S${after} at message ${x.start+11} and carries on after this window, because a stage drops only after 10 messages with nothing at or above it.</p>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="trbtn" data-g="${ms[0].g}">What was happening</button><button class="trbtn" data-tem="${i}">Open in Toxic stage chart (TEM)</button></div></article>`; }).join('');
  root.innerHTML=`<div class="esc-sums"><div class="esc-sum"><p class="hm-l">Messages at S3 or higher</p><p class="hm-big">${s3}<span> of ${TOTAL} (${pct}%)</span></p></div><div class="esc-sum red"><p class="hm-l">Of these, S4 very toxic</p><p class="hm-big">${s4}<span> messages</span></p></div><div class="esc-sum"><p class="hm-l">Held as High Risk (HR)</p><p class="hm-big">${hrN}<span> ${hrN===1?'message':'messages'}</span></p></div><div class="esc-sum"><p class="hm-l">Highest stage reached</p><p class="esc-dir ${pk.stage>=3?'rose':''}">${pk.stage?'S'+pk.stage+' '+TEM_STG[pk.stage].slice(3):'None'}</p><p class="hm-sub">${pk.n?'First reached at message '+pk.n+'. The peak is always kept.':'No toxic wording was read.'}</p></div></div>
- <section class="esc-card" aria-labelledby="ttrh"><h2 id="ttrh" class="sr-only">The toxic stage over time</h2><svg id="ttsvg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="TEM stage along the chat with the toxic matches"></svg><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 24px;margin:10px 0;font-size:13px">${leg}</div></section>
- ${typesCard}
- <section class="esc-card" style="margin-top:12px"><h2 style="margin:0 0 6px">The matches in this chat</h2><p class="hm-sub">Names only, never the words. Every match is held for a person and is not an alert or proof about anyone.</p>${rows}</section>
- <section class="esc-card" style="margin-top:12px"><h2 style="margin:0 0 6px">The exchanges that have toxic matches</h2><p class="hm-sub">Each box is one message, with its TEM stage. The Toxic stage chart (TEM) draws one exchange at a time.</p>${exs}</section>
+ <div class="tr-two"><section class="esc-card bar-fx" aria-labelledby="ttrh"><h2 id="ttrh" class="sr-only">The toxic stage over time</h2><svg id="ttsvg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="TEM stage along the chat with the toxic matches"></svg><details class="legd"><summary>Legend</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 24px;margin:10px 0;font-size:13px">${leg}</div></details></section>${pieCard}</div>
+ ${tableCard}
  `;
  const svg=document.getElementById('ttsvg'); svg.innerHTML=o;
+ { let sel=(SL[0]||{}).k||null; const c1=document.getElementById('pie-c1'), c2=document.getElementById('pie-c2');
+   const by=k=>ROWS.find(x=>x.k===k);
+   const paint=hov=>{ const f=hov||sel; root.querySelectorAll('.pie-s').forEach(p=>{ p.style.filter=(!f||p.dataset.k===f)?'':'saturate(.2) brightness(1.12)'; { const pop=p.dataset.k===hov?1:(p.dataset.k===sel?.5:0); p.style.transform=pop?`translate(${(p.dataset.dx*pop).toFixed(1)}px,${(p.dataset.dy*pop).toFixed(1)}px)`:''; } });
+     root.querySelectorAll('.pie-r').forEach(r=>r.classList.toggle('on',r.dataset.k===f));
+     const x=by(hov||sel); if(x&&x.gs.length){ c1.textContent=x.gs.length; c2.textContent=Math.round(x.gs.length/TOT*100)+'% share'; } else { c1.textContent=TOT; c2.textContent='matches'; }
+ };
+   root.querySelectorAll('.pie-s, .pie-r').forEach(e=>{ const k=e.dataset.k; e.addEventListener('mouseenter',()=>paint(by(k).gs.length?k:null)); e.addEventListener('mouseleave',()=>paint(null)); e.addEventListener('focus',()=>paint(by(k).gs.length?k:null)); e.addEventListener('blur',()=>paint(null));
+     e.addEventListener('click',ev=>{ if(ev.target.closest&&ev.target.closest('.trbtn')) return; if(by(k).gs.length){ sel=k; paint(null); } }); e.addEventListener('keydown',ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); if(by(k).gs.length){ sel=k; paint(null); } } }); });
+const gm=document.getElementById('pie-mod'); if(gm) gm.onclick=()=>{ show('moderation'); if(window.rdTab) rdTab('tox'); };
+   paint(null); }
  const open=g=>{ const ex=exOf(g); if(ex>=0) whOpen(ex,g-SPEC[ex].start+1,true,'temtrac'); };
  svg.querySelectorAll('.trmark').forEach(g=>g.onclick=()=>open(+g.dataset.g));
  root.querySelectorAll('.trbtn[data-g]').forEach(b=>b.onclick=()=>open(+b.dataset.g));
@@ -5185,27 +5576,22 @@ function drawDemTrac(){
  const root=document.getElementById('demtrac-root'), ms=SPEC.map((x,i)=>demModel(i)); const n=k=>ms.filter(m=>m.lvl===k).length;
  const tile=(k,v,sub)=>`<div class="esc-sum"><p class="hm-l">${k}</p><p class="hm-big">${v}</p><p class="hm-sub">${sub}</p></div>`;
  const tiles=`<div class="esc-sums" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:12px">${tile('Exchanges that calmed',ms.filter(m=>m.lvl>=2).length,'of '+ms.length+' read')}${tile('Resolved (D4)',n(4),'calmed, accepted and held')}${tile('Relapses',ms.filter(m=>m.rel).length,'the harm came back')}${tile('Third person calmed',ms.reduce((a,m)=>a+m.third,0),'someone outside the conflict')}</div>`;
- const W=1000,H=300,L=56,R=988,base=200,U=34,bw=(R-L)/TOTAL; let o='';
- for(let k=0;k<=4;k++) o+=`<line x1="${L}" x2="${R}" y1="${base-k*U}" y2="${base-k*U}" stroke="currentColor" stroke-opacity="${k?'.25':'.5'}" ${k?'stroke-dasharray="5 5"':''}/><text x="8" y="${base-k*U+5}" font-size="13" style="fill:var(--ink)">S${k}</text>`;
- for(let g=1;g<=TOTAL;g++){ const st=GS[g]||0; if(st) o+=`<rect x="${L+(g-1)*bw}" y="${base-st*U}" width="${Math.max(bw-.6,.8)}" height="${st*U}" fill="${stCol[st]}" fill-opacity=".55"/>`; }
- ms.forEach(m=>{ const x0=L+(m.x.start-1)*bw, w=12*bw, cx=x0+w/2; o+=`<g class="trdem" data-i="${m.i}" style="cursor:pointer"><rect x="${x0}" y="${base-4*U-14}" width="${w}" height="${4*U+34}" rx="4" fill="currentColor" fill-opacity="${m.i%2?.04:.08}"><title>${patName(m.i)}, messages ${m.x.start} to ${m.x.start+11}: ${DEM_LVL[m.lvl]}. Open in the Stage chart (DEM)</title></rect><rect x="${cx-24}" y="${base-4*U-12}" width="48" height="26" rx="6" fill="${m.lvl>=3?'#9BC45A':m.lvl?'#BFE3CF':'#e8e6df'}" stroke="${m.lvl>=3?'#6A9A2B':'#2E8A66'}"/><text x="${cx}" y="${base-4*U+6}" font-size="15" font-weight="600" text-anchor="middle" fill="#1F3A06">D${m.lvl}</text></g>`; });
- for(let g=20;g<=TOTAL;g+=20) o+=`<text x="${L+(g-.5)*bw}" y="${base+20}" font-size="12" text-anchor="middle" style="fill:var(--ink2)">${g}</text>`;
- { const hy=base+30, hh=16, hrg=GMK.filter(m=>m.k==='HR').map(m=>m.n); o+=`<text x="8" y="${hy+hh/2+5}" font-size="13" style="fill:var(--ink)">HR</text><line x1="${L}" x2="${R}" y1="${hy+hh+3}" y2="${hy+hh+3}" stroke="currentColor" stroke-opacity=".5"/>`;
-   if(hrg.length){ const f0=Math.min(...hrg); o+=`<rect x="${L+(f0-1)*bw}" y="${hy+hh-5}" width="${R-L-(f0-1)*bw}" height="5" rx="2" fill="#14110f" opacity=".22"><title>High Risk still held for a person from message ${f0}</title></rect>`; }
-   hrg.forEach(g=>{ o+=`<rect x="${L+(g-1)*bw-2}" y="${hy}" width="${Math.max(bw,4)+4}" height="${hh}" rx="3" fill="#14110f"><title>Message ${g}: High Risk held for a person</title></rect>`; }); }
- const chart=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="De-escalation level of each exchange over the whole chat">${o}</svg>`;
+ const hrgD=GMK.filter(m=>m.k==='HR').map(m=>m.n), BARS=[]; for(let i=0;i<TOTAL/5;i++){ const a=i*5+1,b=a+4; let mx=0; for(let g=a;g<=b;g++) mx=Math.max(mx,GS[g]||0); BARS.push({a,b,mx,ms:[]}); }
+ const DB=fxBars('d',BARS,{hrg:hrgD,extra:40,overlay:c=>ms.map(m=>{ const x0=c.L+((m.x.start-1)/5)*c.bw, w=(12/5)*c.bw, cx=x0+w/2, good=m.lvl>=3, col=good?'#6BE59A':m.lvl?'#5ce1ff':'#5b7488';
+   return `<g class="trdem" data-i="${m.i}" style="cursor:pointer"><rect x="${x0}" y="6" width="${w}" height="${c.base-6}" rx="4" fill="#5ce1ff" fill-opacity="${m.i%2?.05:.1}"><title>${patName(m.i)}, messages ${m.x.start} to ${m.x.start+11}: ${DEM_LVL[m.lvl]}. Open in the Stage chart (DEM)</title></rect><rect x="${cx-24}" y="12" width="48" height="26" rx="7" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="1.4" filter="url(#bfx-g-d)"/><text x="${cx}" y="30" font-size="15" font-weight="650" text-anchor="middle" style="fill:${col};pointer-events:none">D${m.lvl}</text></g>`; }).join('')});
+ const chart=`<svg viewBox="0 0 ${DB.W} ${DB.H}" width="100%" role="img" aria-label="De-escalation level of each exchange over the whole chat">${DB.svg}</svg>`;
  const rowsH=ms.map(m=>{ const x=m.x; const rib=x.pts.map((st,j)=>`<i style="display:inline-block;width:22px;height:18px;border-radius:4px;margin-right:2px;background:${stCol[st]};font-size:10px;text-align:center;line-height:18px;font-style:normal;color:#222" title="Message ${x.start+j}: S${st}">${st}</i>`).join('');
   const chips=[m.falls?`${m.falls} fall${m.falls>1?'s':''}`:'',m.ok?`${m.ok} accepted`:'',m.no?`${m.no} rejected`:'',m.none?`${m.none} unanswered`:'',m.third?'third person calmed':'',m.rel?'relapse':'',m.flag?'solution before listening':''].filter(Boolean).map(t=>`<span class="badge">${t}</span>`).join(' ');
   return `<article class="esc-card trclu" tabindex="0" role="link" data-dem="${m.i}" aria-label="${patName(m.i)}, ${DEM_LVL[m.lvl]}. Open in the Stage chart (DEM)" style="margin-top:10px;cursor:pointer"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;font-size:1rem">${ptag(PATBADGE[m.i].code)} ${patName(m.i)}</h3><span class="hm-sub">Exchange #${m.i+1}, messages ${x.start} to ${x.start+11} &middot; S${m.peak} to S${m.end}</span><span class="badge">${DEM_LVL[m.lvl]}</span>${chips}</div><div style="margin:8px 0">${rib}</div><span class="hm-sub"><b>Open this conversation in the Stage chart (DEM)</b></span></article>`; }).join('');
- const DT=[['Listening (rung 1)',['r1']],['Empathy (rung 2)',['r2','emp']],['Repair: apology, owning it, thanks (rung 3)',['r3','chipG']],['Influence: a pause or next step (rung 4)',['r4']],['Behaviour change: the other side stops or agrees (rung 5)',['r5']],['Accepted: the answer shows no sign of hitting back',['ok']],['Rejected: the answer hits back',['no']],['Unanswered',['none']],['Third person calms',['third']],['Fall in stage after a calming move',['fall','hfall']],['Resolved (D4)',['d4','chipR']],['Relapse: the harm came back',['rel']],['Solution before listening',['flag']]];
+ const DT=[['r1','Listening (rung 1)',['r1'],'#5ce1ff'],['r2','Empathy (rung 2)',['r2','emp'],'#6be0c8'],['r3','Repair: apology, owning it, thanks (rung 3)',['r3','chipG'],'#6BE59A'],['r4','Influence: a pause or next step (rung 4)',['r4'],'#9BE15D'],['r5','Behaviour change: the other side stops or agrees (rung 5)',['r5'],'#C9E85B'],['ok','Accepted: the answer shows no sign of hitting back',['ok'],'#4fd1a5'],['no','Rejected: the answer hits back',['no'],'#EE5A66'],['none','Unanswered',['none'],'#8fa6b8'],['third','Third person calms',['third'],'#7aa7ff'],['fall','Fall in stage after a calming move',['fall','hfall'],'#b79bff'],['d4','Resolved (D4)',['d4','chipR'],'#2fe09a'],['rel','Relapse: the harm came back',['rel'],'#F6A27E'],['flag','Solution before listening',['flag'],'#C8294A']];
  const dg=ks=>{ const out=[]; SPEC.forEach((x,i)=>demItems(i).forEach(([k,j])=>{ if(ks.includes(k)) out.push(x.start+j-1); })); return [...new Set(out)].sort((a,b)=>a-b); };
- const DR=DT.map(([nm,ks])=>[nm,dg(ks)]), dMax=Math.max(1,...DR.map(r=>r[1].length));
- const dtHtml=DR.map(([nm,ns])=>`<div style="display:grid;grid-template-columns:minmax(150px,260px) 1fr;gap:6px 14px;align-items:center;padding:7px 0;border-top:1px solid var(--line)"><b style="font-weight:600;${ns.length?'':'color:var(--ink3)'}">${nm}</b><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="flex:0 0 ${Math.max(6,Math.round(ns.length/dMax*160))}px;height:16px;border-radius:4px;background:${ns.length?(nm.startsWith('Rejected')||nm.startsWith('Relapse')||nm.startsWith('Solution')?'#E04B4A':'#9BC45A'):'#d3d7dd'}"></div><span style="min-width:18px;font-variant-numeric:tabular-nums">${ns.length}</span>${ns.map(n=>`<button class="trbtn" data-tn="${n}" style="padding:1px 9px!important;font-size:12px!important">#${n}</button>`).join('')}</div></div>`).join('');
- const typesCard=`<section class="esc-card" style="margin-top:12px"><h2 style="margin:0 0 6px">Types of calming behaviour</h2><p class="hm-sub">What the chat did to calm down, by type. Red bars are the ones that did not help. Pick a number to open it in the Stage chart (DEM).</p>${dtHtml}</section>`;
+ const DRW=DT.map(([k,nm,ks,pc])=>({k,name:nm,gs:dg(ks),pc,col:pc,bad:['no','rel','flag'].includes(k)}));
+ const pieCard=fxPie('d',DRW,'moments');
+ const tableCard=fxTable([['Calming behaviour',DRW.slice(0,5)],['What happened after',DRW.slice(5)]],{noStage:true,positive:true,label:'Calming behaviour'});
  const lv=DEM_LVL.map((t,k)=>`<li><b>${t}.</b> ${DEM_LVL_TXT[k]}.</li>`).join('');
- root.innerHTML=`${tiles}<section class="esc-card" style="margin-top:12px"><h2 style="margin:0 0 6px">De-escalation over the whole chat</h2><p class="hm-sub">Each box is one exchange, with its level. The bars are the FEM stage of each message. Pick an exchange to read it in the Stage chart (DEM).</p>${chart}</section>${typesCard}<section class="esc-card" style="margin-top:12px"><h2 style="margin:0 0 6px">How DEM reads</h2><p class="hm-sub">DEM adds no stage. It gives each exchange one level from what happened after the peak.</p><ul class="st-list">${lv}</ul></section><section class="esc-card" style="margin-top:12px"><h2 style="margin:0 0 6px">Exchanges</h2>${rowsH}</section>`;
+ root.innerHTML=`${tiles}<div class="tr-two" style="margin-top:12px"><section class="esc-card bar-fx">${chart}</section>${pieCard}</div>${tableCard}`;
  const go=i=>{ EXI=i; show('dem'); };
- root.querySelectorAll('.trbtn[data-tn]').forEach(b=>b.onclick=()=>{ const ex=exOf(+b.dataset.tn); if(ex>=0) go(ex); });
+ fxWire(root,'d',DRW,n=>{ const ex=exOf(n); if(ex>=0) go(ex); },'moments');
  root.querySelectorAll('.trclu').forEach(c=>{ c.onclick=()=>go(+c.dataset.dem); c.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(+c.dataset.dem); } }; });
  root.querySelectorAll('.trdem').forEach(g=>g.onclick=()=>go(+g.dataset.i));
 }
@@ -5336,7 +5722,7 @@ function rdFrame(jump){
   const vis=RDP, gnow=Math.max(...vis.map(p=>rdStage(p,ni))), gd=gnow-Math.max(...vis.map(p=>rdStage(p,Math.max(1,ni-6)))), gt=gd>0?'rising':gd<0?'falling':'steady';
   document.getElementById('rdgrp').innerHTML=`<b>Group now: S${gnow}, ${gt}.</b> `+(top?`Most pressure in the last 8 messages: <b>P ${top.from} to P ${top.to}</b> (S${top.st}).`:'No exchange between people in the last 8 messages.');
   const dets=RDDET.filter(d=>d.n<=ni).reverse();
-  rdPatRender(ni);
+  rdPatRender(ni); rdToxRender(ni);
   const mini=(fill,ring)=>`<svg width="26" height="26" viewBox="-21 -21 42 42" aria-hidden="true" style="flex:none"><circle r="19" fill="#06222b" stroke="${ring}" stroke-width="3"/><circle cx="0" cy="-5" r="6.4" fill="${fill}"/><path d="M-11.5,13a11.5,9.5 0 0 1 23,0z" fill="${fill}"/></svg>`;
   rdSetPpl(RDP.map(p=>{ const evs=RDEV.filter(e=>layOK(e)&&e.who===p&&e.n<=ni), cnt={}; evs.forEach(e=>{ const key=e.kind==='mk'?e.k:e.kind==='tox'?'tox':e.kind==='emp'?'E*':'dis'; cnt[key]=(cnt[key]||0)+1; }); const st=Math.round(RD.rad[p]||0), tw=trend(p);
    const txt=Object.entries(cnt).map(([k,v])=>`${{tox:'Toxic','E*':'Empathy',dis:'Disagreement'}[k]||k} ${v}`).join(' · ')||'no marks yet'; const open=RD.pOpen[p]!==false; return `<div class="rdp" data-p="${p}"><div class="rdph" role="button" tabindex="0" aria-expanded="${open}" title="Show or hide the quotes" style="display:flex;gap:8px;align-items:center;margin:4px 0;cursor:pointer"><span><b>P ${p}</b> &middot; S${st} <span title="Compared with 6 messages ago">${tw[0]} ${tw[1]}</span> &middot; <span class="hm-sub">${txt}</span></span>${rdMod(p,ni)}<span class="sp" style="margin-left:auto">${open?'▾':'▸'}</span></div>${open?rdQuotes(p,ni):''}</div>`; }).join('')); }
@@ -5425,8 +5811,12 @@ const pcTile=i=>{ const c=PCODE[PAT[i]]||['PTB','',' ',200], h=c[3]; return `<sp
 function rdPatRender(ni){ const dets=RDDET.filter(d=>d.n<=ni).reverse(), el=document.getElementById('rdpat'), pn=document.getElementById('rdpatn'); if(pn) pn.textContent=dets.length; if(!el) return;
  const h=dets.length?dets.map(d=>`<button type="button" class="pcrow" data-ex="${d.ex}" data-n="${d.n-SPEC[d.ex].start+1}">${pcTile(d.ex)}<span class="pctx"><b>${patName(d.ex)}</b><span class="hm-sub" style="display:block">${rdFmt(RDT[d.n],true)} &middot; message ${d.n} &middot; ${RDBEH[d.beh][0]}</span></span></button>`).join(''):'<p class="muted" style="margin:8px">No patterns detected yet.</p>';
  if(el.dataset.h===h) return; const sc=el.scrollTop; el.dataset.h=h; el.innerHTML=h; el.scrollTop=sc; }
-document.addEventListener('click',e=>{ const r=e.target.closest&&e.target.closest('#rdpat .pcrow'); if(r){ RD.play=false; document.getElementById('rdplay').textContent='Play'; whOpen(+r.dataset.ex,+r.dataset.n,false,'overview'); } });
-function rdTab(t){ RD.tab=t; document.getElementById('rdppl').style.display=t==='ppl'?'':'none'; { const pw=document.getElementById('rdpatw'); if(pw) pw.style.display=t==='pat'?'':'none'; } document.getElementById('rdmod').style.display=t==='mod'?'':'none'; document.querySelectorAll('#rdtabs .chip[data-t]').forEach(b=>{ const on=b.dataset.t===t; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); rdLiveRender(RD.lastInt); }
+function rdToxRender(ni){ const all=temModel().items.filter(t=>t.g<=ni), its=all.filter(t=>t.raw!==5).sort((a,b)=>b.g-a.g), el=document.getElementById('rdtox'), nb=document.getElementById('rdtoxn'); if(nb) nb.textContent=all.length; window.__hrLim=ni; try{ drawHr(); }catch(e){} if(!el) return;
+ const h=its.length?its.map(t=>{ const q=msgQuote(t.g), col=t.raw===5?'#14110f':stCol[t.stage||t.raw]; return `<button type="button" class="pcrow" data-ex="${t.ex}" data-n="${t.g-SPEC[t.ex].start+1}"><span class="pctile" style="background:${col};border:1px solid ${col};color:#fff"><b>${t.raw===5?'HR':'S'+(t.stage||t.raw)}</b></span><span class="pctx"><b>${escH(temTy(t))}${gmTag(t.type)}</b><span class="hm-sub" style="display:block">${rdFmt(RDT[t.g],true)} &middot; message ${t.g} &middot; P ${t.wr}${t.tg?' to P '+t.tg:''}</span><span style="display:block;font-style:italic">${q?'\u201c'+escH(q.t)+'\u201d':''}</span></span></button>`; }).join(''):'<p class="muted" style="margin:8px">No toxic wording yet.</p>';
+ if(el.dataset.h===h) return; const sc=el.scrollTop; el.dataset.h=h; el.innerHTML=h; el.scrollTop=sc; }
+window.rdTab=rdTab;
+document.addEventListener('click',e=>{ const r=e.target.closest&&e.target.closest('#rdpat .pcrow, #rdtox .pcrow'); if(r){ RD.play=false; document.getElementById('rdplay').textContent='Play'; whOpen(+r.dataset.ex,+r.dataset.n,false,'overview'); } });
+function rdTab(t){ RD.tab=t; document.getElementById('rdppl').style.display=t==='ppl'?'':'none'; { const pw=document.getElementById('rdpatw'); if(pw) pw.style.display=t==='pat'?'':'none'; const tw=document.getElementById('rdtoxw'); if(tw) tw.style.display=t==='tox'?'':'none'; } document.getElementById('rdmod').style.display=t==='mod'?'':'none'; document.querySelectorAll('#rdtabs .chip[data-t]').forEach(b=>{ const on=b.dataset.t===t; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); rdLiveRender(RD.lastInt); }
 document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('#rdtabs .chip[data-t]'); if(t){ rdTab(t.dataset.t); return; }
  const q=k=>e.target.closest&&e.target.closest('#rdmod '+k);
  let x; if(x=q('.mqf')){ RD.filt=x.dataset.f; RD.sel=null; rdLiveRender(RD.lastInt); return; }
@@ -7311,5 +7701,27 @@ a.t{display:block;text-decoration:none;cursor:pointer}.cardp{display:none;positi
  d.addEventListener('click',e=>{ if(e.target===d) d.close(); });
  document.getElementById('lg-f').addEventListener('submit',e=>{ e.preventDefault(); const m=document.getElementById('lg-m'); m.classList.add('bad'); m.textContent='Sign-in is not connected in this demo, so nothing was sent.'; });
 })();</script>
+<script>
+(function(){ const tip=document.createElement('div'); tip.id='qtip'; tip.hidden=true; document.body.appendChild(tip);
+ const SKIP='#patterns,#flags,#pmap,#profiles,#pq-pop,#bpt,#manual';
+ function numOf(e){ if(!e||!e.closest||e.closest(SKIP)) return 0; const d=e.closest('[data-g],[data-tn],[data-tg],[data-w],[data-msg],.trmark[data-n]'); if(d&&!d.closest(SKIP)){ const v=d.dataset.g||d.dataset.tn||d.dataset.tg||d.dataset.w||d.dataset.msg||d.dataset.n; if(/^\d{1,3}$/.test(v)) return +v; }
+  const t=(e.textContent||'').trim(), m=/^(?:#|Message\s+)(\d{1,3})$/.exec(t); return m?+m[1]:0; }
+ function show(e){ const n=numOf(e.target), q=n&&msgQuote(n); if(!q){ tip.hidden=true; return; }
+  tip.innerHTML='<b>#'+n+' \u00b7 '+q.who+'</b>\u201c'+q.t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'\u201d'; tip.hidden=false;
+  const r=(e.target.closest('button,a,[data-g],[data-tn],[data-tg],[data-w],.trmark')||e.target).getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight;
+  let x=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2)), y=r.top-h-8; if(y<8) y=r.bottom+8; tip.style.left=x+'px'; tip.style.top=y+'px'; }
+ document.addEventListener('mouseover',show); document.addEventListener('focusin',show);
+ document.addEventListener('mouseout',e=>{ if(!e.relatedTarget||numOf(e.relatedTarget)!==numOf(e.target)) tip.hidden=true; }); document.addEventListener('focusout',()=>{ tip.hidden=true; }); document.addEventListener('scroll',()=>{ tip.hidden=true; },true);
+})();
+</script>
+<script>
+(function(){ ['fem','tem','dem','hermit'].forEach(id=>{ const ch=document.querySelector('#'+id+' > .chart'); if(!ch) return; const texts=[...ch.children].filter(p=>p.tagName==='P'&&(p.classList.contains('ctitle')||p.classList.contains('muted'))).map(p=>{ const t=p.textContent.trim(); p.remove(); return t; }).filter(Boolean);
+  const svg=ch.querySelector('svg[id^="svg"]'); if(!svg||!texts.length) return; const wrap=document.createElement('div'); wrap.className='fx-wrap'; svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg);
+  const btn=document.createElement('button'); btn.type='button'; btn.className='fx-i'; btn.textContent='i'; btn.setAttribute('aria-label','About this chart'); btn.setAttribute('aria-expanded','false');
+  const pop=document.createElement('div'); pop.className='fx-pop'; pop.hidden=true; pop.setAttribute('role','note'); texts.forEach(t=>{ const p=document.createElement('p'); p.textContent=t; pop.appendChild(p); }); wrap.append(btn,pop);
+  let pinned=false; const set=on=>{ pop.hidden=!on; btn.setAttribute('aria-expanded',String(on)); };
+  btn.addEventListener('click',e=>{ e.stopPropagation(); pinned=!pinned; set(pinned); }); btn.addEventListener('mouseenter',()=>set(true)); btn.addEventListener('mouseleave',()=>{ if(!pinned) set(false); }); btn.addEventListener('focus',()=>set(true)); btn.addEventListener('blur',()=>{ if(!pinned) set(false); });
+  document.addEventListener('click',e=>{ if(pinned&&!wrap.contains(e.target)){ pinned=false; set(false); } }); document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!pop.hidden){ pinned=false; set(false); btn.focus(); } }); }); })();
+</script>
 </body>
 </html>
