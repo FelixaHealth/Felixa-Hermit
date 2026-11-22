@@ -32,3 +32,5 @@ No Felixa accuracy number was measured here: the engine code (GitHub) and the co
 - fem_stage and tem_level in the sheet are the running stage reached at each message (tem 5 = High Risk, sticky).
 - Source licences: owner said skip.
 - Engine: not on GitHub. Felixa-Hermit holds only the owner dashboard, Felixa-PBT is empty, Felixa-Behavioural-Intelligence is Vito. `felixa_fem` and `felixa_safety` live on the owner's Mac, so the engine command runs there.
+
+- `lexicon_eval.py` scores the TEM word layer on Davidson labels (needs the private lexicon CSVs and davidson.csv in one folder, never committed). Results: `results_tem_lexicon.md`. Patch: `patches/0001-*.patch` (proposed, engine file not in this repo).
