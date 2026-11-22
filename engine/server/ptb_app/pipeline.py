@@ -1096,10 +1096,6 @@ def assemble(st: Mapping, stage: str, ai: "ai_run.Outcome | None" = None, readin
         out["talk_flow"] = talk_flow.run_safe(prepared, out["escalation"], banter)
     if req.get("fem") and "escalation" in (req.get("tracks") or ()): out["fem"] = fem_adapter.with_profile(fem_adapter.run_safe, prepared, all_flags, req.get("context"), req.get("fem_profile"), banter, req.get("fem_reader") or req.get("hermit_fem"), bool(req.get("fem_order_fallback", True)))          # FEM (experimental, beside the Core, only when asked for through /api/jobs/{id}/fem): never replaces the Core's answer
     out.update(_safety(prepared))                                                                    # FELIXA Safety (FBSI): word rules only; every risk match is held for a person, none is an alert
-    try:
-        from .felixa_fem import dem as dem_mod
-        if dem_mod.DEM_ON and out.get("fem"): out["dem"] = dem_mod.from_results(prepared, out["fem"], (out.get("safety") or {}).get("tem"))          # DEM (held, unvalidated): its own key; nothing else in the result changes. A failure leaves it out.
-    except Exception: pass
     if req.get("tracks"): out["times"] = message_times(prepared)                                       # when each message was written, for the Escalation page (None when the chat has no times)
     if "fem" in out and dem_model.DEM_ON: out["dem"] = dem_model.read(out["fem"], (out.get("safety") or {}).get("tem"), None, {m["i"]: m["label"] for m in prepared})          # DEM describes the falls FEM and TEM already show (held, unvalidated); only when FEM was read; with DEM_ON off the result is as before
     if changes_from is not None: out["changes"] = compare_stages(changes_from, out)

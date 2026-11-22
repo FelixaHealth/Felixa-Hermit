@@ -8,7 +8,7 @@ def test_fem_comes_back_beside_the_core_and_the_run_is_not_changed(client):
     jid = finished(client)
     before = client.get(f"/api/jobs/{jid}").json()["result"]; assert "fem" not in before          # off unless asked for
     r = client.post(f"/api/jobs/{jid}/fem", json={}); assert r.status_code == 200
-    j = r.json(); assert set(j) <= {"escalation", "fem", "dem", "times"} and "escalation" in j and "fem" in j
+    j = r.json(); assert set(j) <= {"escalation", "fem", "times"} and "escalation" in j and "fem" in j
     f = j["fem"]; assert f["engine"] == "felixa_fem" and f["phase"] == 2 and f["status"] in ("read", "not_read") and "limits" in f and f["analytics"]["messages"] > 0
     assert j["escalation"]["summary"]["messages"] == f["analytics"]["messages"]                      # the same messages as the Core read
     assert client.get(f"/api/jobs/{jid}").json()["result"] == before                                 # nothing of the run is touched

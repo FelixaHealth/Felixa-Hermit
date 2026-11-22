@@ -16,7 +16,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import APP_VERSION, callers, categories, chat, chat_names, ingest, live_twitch, scrape, config, contexts, estimate, file_messages as fm, filetypes, handoff_extra, incognito, levels, limits, mask, parsing, patterns, pipeline, reading, secrets_mem, tracks, tracks_models, transcribe
+from . import APP_VERSION, callers, categories, chat, chat_names, ingest, config, contexts, estimate, file_messages as fm, filetypes, handoff_extra, incognito, levels, limits, mask, parsing, patterns, pipeline, reading, secrets_mem, tracks, tracks_models, transcribe
 from .engine import ptb_config
 from .store import Sweeper, store, SWEEP_SECONDS
 from . import tracks as tracks_mod
@@ -248,18 +248,6 @@ class ChatIn(Strict):
 
 class RouteIn(Strict):
     text: str = Field(min_length=1, max_length=300)
-
-
-class ScrapeIn(Strict):
-    url: str = Field(min_length=1, max_length=500)
-    site: Optional[Literal["youtube", "reddit", "twitch"]] = None
-    limit: int = Field(2000, ge=10, le=5000)
-
-
-class SiteKeyIn(Strict):
-    key: Optional[str] = Field(None, min_length=8, max_length=400, pattern=r"^\S+$")             # YouTube
-    id: Optional[str] = Field(None, min_length=4, max_length=200, pattern=r"^\S+$")               # Reddit client id
-    secret: Optional[str] = Field(None, min_length=8, max_length=400, pattern=r"^\S+$")           # Reddit client secret
 
 
 class KeyIn(Strict):
@@ -740,7 +728,7 @@ def create_app() -> FastAPI:
             lines = [ln for ln in t["text"].split("\n") if ln.strip()]
             if not lines: return err(422, "no_text_in_file", "We could not hear any speech in that file.")
             res = ingest.add_upload("Voice", "voice", "Voice recording", [{"who": "", "text": ln, "t": None} for ln in lines], needs_speakers=True)
-            return res or err(409, "too_many", "That is as many sources as Felixa Hermit keeps. Remove one first.")
+            return res or err(409, "too_many", "That is as many sources as Radar keeps. Remove one first.")
         real = [m for m in parsed.messages if m.get("text") and not m.get("system") and not m.get("left_out")]
         if not real: return err(422, "no_text_in_file", "We found no messages in that file.")
         deci = incomplete = 0; partial = False
@@ -752,7 +740,7 @@ def create_app() -> FastAPI:
         if not deci and name.lower().endswith(".csv") and raw[:60].lstrip().startswith(b"sequence,sender_alias"): deci = 1          # its CSV has a fixed first line
         msgs = [{"who": m["who"], "text": m["text"], "t": m["t"], **({"channel": m["channel"]} if m.get("channel") else {})} for m in real]
         res = ingest.add_upload("Decipher Lab" if deci else "Text file", "dl" if deci else "text", parsed.format, msgs, relative=fm.RELATIVE_NOTE in parsed.warnings, incomplete=incomplete, partial=partial or parsed.total > len(real))
-        return res or err(409, "too_many", "That is as many sources as Felixa Hermit keeps. Remove one first.")
+        return res or err(409, "too_many", "That is as many sources as Radar keeps. Remove one first.")
 
     @app.post("/api/sources/upload")
     async def upload_source(request: Request):
@@ -771,37 +759,6 @@ def create_app() -> FastAPI:
             except reading.Cancelled: return err(409, "cancelled", fm.READING_STOPPED)
             except MemoryError: return err(413, "too_large", fm.OUT_OF_MEMORY)
 
-    @app.post("/api/sources/scrape")
-    async def scrape_source(body: ScrapeIn):
-        """Public comments of a YouTube video, a Reddit thread or a Twitch replay into a source (scrape.py). People become Person A, B, C; links, mentions and phone numbers are masked; nothing is written to disk."""
-        try: got = await scrape.read(body.url, body.site, body.limit)
-        except scrape.ScrapeError as e: return err(e.status if e.status in (400, 403, 404, 429, 503) else 502, "scrape_failed", str(e))
-        if len(got["messages"]) < 1: return err(422, "no_text_in_file", "There were no comments to read there.")
-        k = {"youtube": "yt", "reddit": "rd", "twitch": "tw"}[got["platform"]]
-        res = ingest.add_upload(got["label"], k, got["label"] + " comments", got["messages"], partial=got["partial"])
-        return res or err(409, "too_many", "That is as many sources as Felixa Hermit keeps. Remove one first.")
-
-    @app.get("/api/sources/keys")
-    def source_keys():
-        """Which scrapers can be used now: booleans only, never a key."""
-        return scrape.configured()
-
-    @app.put("/api/sources/keys/{site}")
-    def put_source_key(site: Literal["youtube", "reddit"], body: SiteKeyIn):
-        """The key of a scraper, held in memory only (secrets_mem.py). YouTube: {key}. Reddit: {id, secret}."""
-        if site == "youtube":
-            if not body.key or body.id or body.secret: return err(422, "invalid_request", "That did not work. Check the key and try again.")
-            secrets_mem.set_key(body.key, "youtube")
-        else:
-            if not body.id or not body.secret or body.key: return err(422, "invalid_request", "That did not work. Check the client id and secret and try again.")
-            secrets_mem.set_key(body.id, "reddit_id"); secrets_mem.set_key(body.secret, "reddit_secret")
-        return scrape.configured()
-
-    @app.delete("/api/sources/keys/{site}")
-    def delete_source_key(site: Literal["youtube", "reddit"]):
-        for k in scrape.KEYS[site]: secrets_mem.clear_key(k)
-        return scrape.configured()
-
     _live_last: dict[str, float] = {}
 
     @app.post("/api/sources/{sid}/analyse")
@@ -812,7 +769,7 @@ def create_app() -> FastAPI:
         now = time.time()
         if now - _live_last.get(sid, 0) < 5: return err(429, "slow_down", "Wait a few seconds before reading this source again.")
         snap = ingest.snapshot(sid)
-        if len(snap) < 5: return err(409, "not_enough_messages", "Felixa Hermit needs at least 5 messages from this source first.")
+        if len(snap) < 5: return err(409, "not_enough_messages", "Radar needs at least 5 messages from this source first.")
         _live_last[sid] = now
         msgs = [{"n": i, "who": m["who"], "text": m["text"], "t": m["t"], **({"channel": m["channel"]} if m.get("channel") else {})} for i, m in enumerate(snap, 1)]
         ctx_key = "online_community"
@@ -822,9 +779,7 @@ def create_app() -> FastAPI:
         jid = store.new_job(uid)
         _requests[jid] = {k: req[k] for k in ("timeframe", "volume", "sensitivity", "context", "focus", "ignored_lines", "repeated_messages")}
         threading.Thread(target=_work, args=(jid, msgs, req, None), daemon=True, name="ptb-job").start()
-        counts: dict[str, int] = {}
-        for m in msgs: counts[m["who"]] = counts.get(m["who"], 0) + 1
-        return {"job_id": jid, "upload_id": uid, "messages": len(msgs), "people": len(counts), "participants": [{"name": k, "messages": v} for k, v in counts.items()]}
+        return {"job_id": jid, "upload_id": uid, "messages": len(msgs), "people": len({m["who"] for m in msgs})}
 
     @app.get("/api/jobs/{job_id}")
     def job(job_id: str):
@@ -859,7 +814,7 @@ def create_app() -> FastAPI:
         except Exception as e:
             log.error("reading tracks failed: %s", type(e).__name__)
             return err(500, "internal", "Something went wrong while reading your chat. Nothing was saved.")
-        return {k: res.get(k) for k in ("tracks", "escalation", "escalation_core", "fem", "dem", "talk_flow", "times", "tracks_note", "tracks_read") if res.get(k) is not None}
+        return {k: res.get(k) for k in ("tracks", "escalation", "escalation_core", "fem", "talk_flow", "times", "tracks_note", "tracks_read") if res.get(k) is not None}
 
     @app.post("/api/jobs/{job_id}/fem")
     async def job_fem(job_id: str, body: FemIn):
@@ -891,7 +846,7 @@ def create_app() -> FastAPI:
         if res.get("escalation") and isinstance(res.get("fem"), dict): _fem_last[job_id] = {"escalation": res["escalation"], "fem": res["fem"]}
         core_answer = res.get("escalation"); do_apply = body.apply if body.apply is not None else config.escalation_engine() == "fem"          # default: the app's engine setting (FEM's stages)
         if do_apply and core_answer and isinstance(res.get("fem"), dict): res["escalation"] = fem_as_core.overlay(core_answer, res["fem"]) or core_answer; res["escalation_core"] = core_answer
-        return {k: res.get(k) for k in ("escalation", "escalation_core", "fem", "dem", "times") if res.get(k) is not None}
+        return {k: res.get(k) for k in ("escalation", "escalation_core", "fem", "times") if res.get(k) is not None}
 
     @app.post("/api/jobs/{job_id}/fem/stages")
     async def job_fem_stages(job_id: str, body: FemStagesIn):
@@ -1174,7 +1129,6 @@ def create_app() -> FastAPI:
 
     from . import review_routes
     app.include_router(ingest.router)                                         # Live Source: a chat program pushes messages (ingest.py); the text stays in memory
-    app.include_router(live_twitch.router)                                    # Live Twitch: reads one public channel as a guest (live_twitch.py); the text stays in memory
     app.include_router(review_routes.router)                                  # Review and teaching: its own module and routes (README, "Review and teaching"); before the static mount
     from . import teach_routes
     app.include_router(teach_routes.router)                                   # Teaching files from the Tracks: its own module and routes (README, "Teaching files from the Tracks")
