@@ -14,3 +14,7 @@ The dashboard stores numbers only. It reads engine status from `HERMIT_ENGINE_UR
 The engine (`felixa_fem`, `felixa_safety`, PTB app) is not in any repository yet, and the AI reader needs a model server (Ollama).
 To run away from a personal computer, the engine needs: (a) its code in a repository, (b) a server with enough memory for the reader model (qwen2.5:14b about 10 GB, 32b about 20 GB, or a GPU), (c) `HERMIT_ENGINE_URL` pointing to it over a private network.
 Without the engine the dashboard still runs; chat analysis reports "The engine is not reachable".
+
+## Check the whole setup
+`python3 check_setup.py --dashboard https://hermit.example.com --engine http://ENGINE:8795 --ingest-key KEY --ollama http://OLLAMA:11434`
+Prints PASS, WARN or FAIL per link (dashboard, ingest key, engine, AI reader, Ollama model). Exit code 1 on any required failure. Changes nothing.
