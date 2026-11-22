@@ -1,0 +1,19 @@
+/* The boxes the person can set under the tracks (js/settings.js): the two minimums, and which AI reads the tracks. Colours come from the tokens; every control is 44 px high; text in rem. */
+.track-extras { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+.track-extra { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); }
+.track-extra[hidden] { display: none !important; }
+.track-extra .label { margin: 0; }
+.track-extra .hint { margin: 0; }
+.min-fields { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.min-field .input { min-height: 44px; max-width: 7.5rem; }
+.min-field > label { font-weight: 600; font-size: .9375rem; }
+.set-reset { min-height: 44px; min-width: 44px; padding: 8px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--accent-text); font: inherit; font-weight: 700; cursor: pointer; text-align: left; }
+.set-reset:hover { text-decoration: underline; }
+.tm-opt { min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); min-width: 0; }
+.tm-opt input { margin-top: 3px; }
+.tm-opt:has(input:checked) { border-color: var(--accent-line); background: var(--accent-soft); }
+.tm-opt > span { min-width: 0; overflow-wrap: anywhere; }
+.tm-why, .tm-fig { color: var(--ink-2); font-size: .9375rem; }
+.tm-fig { display: block; color: var(--ink-3); font-size: .875rem; }
+.tm-retry { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+

@@ -1,0 +1,103 @@
+{"setting": "workplace team", "chats": [
+{"id": "c1", "kind": "calm", "timed": true, "messages": [
+{"speaker": "Priya", "text": "Morning all. Postmortem for Tuesday's outage is in the shared folder.", "gap_seconds": 0, "reply_to_n": null},
+{"speaker": "Tom", "text": "Thanks, reading now.", "gap_seconds": 120, "reply_to_n": 1},
+{"speaker": "Priya", "text": "Short version: the cert renewal job failed silently and nobody got paged.", "gap_seconds": 45, "reply_to_n": null},
+{"speaker": "Marek", "text": "So the fix is an alert on renewal failure?", "gap_seconds": 200, "reply_to_n": 3},
+{"speaker": "Priya", "text": "Yes, plus a dry run a week before expiry.", "gap_seconds": 60, "reply_to_n": 4},
+{"speaker": "Tom", "text": "I can take the alert. Should be an hour of work.", "gap_seconds": 150, "reply_to_n": 5},
+{"speaker": "Marek", "text": "I'll do the dry run script then.", "gap_seconds": 90, "reply_to_n": 5},
+{"speaker": "Priya", "text": "Great. Review next Thursday, 30 min, no blame format as usual.", "gap_seconds": 300, "reply_to_n": null},
+{"speaker": "Tom", "text": "Works for me.", "gap_seconds": 40, "reply_to_n": 8}
+]},
+{"id": "c2", "kind": "banter", "timed": true, "messages": [
+{"speaker": "Jonas", "text": "Who keeps moving my stapler. I know it was you Lena", "gap_seconds": 0, "reply_to_n": null},
+{"speaker": "Lena", "text": "I have not touched your stapler. I have moral standards", "gap_seconds": 30, "reply_to_n": 1},
+{"speaker": "Aisha", "text": "she does, she only steals pens", "gap_seconds": 25, "reply_to_n": 2},
+{"speaker": "Lena", "text": "betrayed by my own desk neighbour", "gap_seconds": 15, "reply_to_n": 3},
+{"speaker": "Jonas", "text": "Found it. It was in the kitchen next to the oat milk", "gap_seconds": 400, "reply_to_n": null},
+{"speaker": "Aisha", "text": "ok that's on whoever made the 3pm tea emergency", "gap_seconds": 60, "reply_to_n": 5},
+{"speaker": "Lena", "text": "I demand an apology in biscuits", "gap_seconds": 35, "reply_to_n": 1},
+{"speaker": "Jonas", "text": "Fine. Biscuits friday. Stapler stays locked in my drawer though", "gap_seconds": 50, "reply_to_n": 7},
+{"speaker": "Aisha", "text": "locked drawer, very corporate of you", "gap_seconds": 20, "reply_to_n": 8}
+]},
+{"id": "c3", "kind": "slow_burn", "timed": true, "messages": [
+{"speaker": "Colin", "text": "Updated the client deck with the new numbers, take a look when you can", "gap_seconds": 0, "reply_to_n": null},
+{"speaker": "Rhea", "text": "Nice. Did you use the version I sent Monday or the older one?", "gap_seconds": 300, "reply_to_n": 1},
+{"speaker": "Colin", "text": "The one from the shared drive", "gap_seconds": 120, "reply_to_n": 2},
+{"speaker": "Rhea", "text": "Ah ok. Interesting that it's still there, I thought we agreed to retire that folder", "gap_seconds": 200, "reply_to_n": 3},
+{"speaker": "Colin", "text": "Nobody told me it was retired", "gap_seconds": 60, "reply_to_n": 4},
+{"speaker": "Rhea", "text": "It was in the notes. But I get that notes are optional for some people", "gap_seconds": 90, "reply_to_n": 5},
+{"speaker": "Colin", "text": "I was at the offsite that day, as you know", "gap_seconds": 80, "reply_to_n": 6},
+{"speaker": "Rhea", "text": "Of course! Great that you could make the offsite. Anyway, slide 4 is a bit of a vibe, not sure the client will love it", "gap_seconds": 150, "reply_to_n": 7},
+{"speaker": "Colin", "text": "Happy to hear specifics", "gap_seconds": 200, "reply_to_n": 8},
+{"speaker": "Rhea", "text": "No no it's fine, I'll just redo it later tonight like last time :)", "gap_seconds": 100, "reply_to_n": 9},
+{"speaker": "Colin", "text": "ok", "gap_seconds": 400, "reply_to_n": 10}
+]},
+{"id": "c4", "kind": "slow_burn", "timed": true, "messages": [
+{"speaker": "Hana", "text": "New hybrid rule says three office days now. Anyone know if that's firm?", "gap_seconds": 0, "reply_to_n": null},
+{"speaker": "Victor", "text": "Firm for people who live close, I guess", "gap_seconds": 180, "reply_to_n": 1},
+{"speaker": "Hana", "text": "I live 70 minutes away, so I assume that counts as close in HR's mind", "gap_seconds": 90, "reply_to_n": 2},
+{"speaker": "Victor", "text": "Well some of us have been commuting since forever and never made a fuss", "gap_seconds": 120, "reply_to_n": 3},
+{"speaker": "Hana", "text": "I'm not making a fuss, I asked a question", "gap_seconds": 60, "reply_to_n": 4},
+{"speaker": "Nadia", "text": "I think the rule is fine tbh", "gap_seconds": 240, "reply_to_n": null},
+{"speaker": "Victor", "text": "Right? It's nice that the team gets to see each other. Some people seem to prefer their living room", "gap_seconds": 70, "reply_to_n": 6},
+{"speaker": "Hana", "text": "Funny, I haven't seen you much on the Tuesday call, and you're 'in the office' then", "gap_seconds": 110, "reply_to_n": 7},
+{"speaker": "Victor", "text": "I'm in meetings. Some of us have meetings that matter", "gap_seconds": 45, "reply_to_n": 8},
+{"speaker": "Nadia", "text": "lol ok. anyway does anyone know if the badge system works on Fridays", "gap_seconds": 300, "reply_to_n": null}
+]},
+{"id": "c5", "kind": "fight", "timed": true, "messages": [
+{"speaker": "Greta", "text": "Invoice from Brightline is 6 weeks late again. Did you even send it, Omar?", "gap_seconds": 0, "reply_to_n": null},
+{"speaker": "Omar", "text": "I sent it the day you asked. Check your own inbox before blaming me", "gap_seconds": 60, "reply_to_n": 1},
+{"speaker": "Greta", "text": "I did check. It went to the wrong contact. That's sloppy, honestly", "gap_seconds": 40, "reply_to_n": 2},
+{"speaker": "Omar", "text": "Sloppy? You gave me the wrong email address in the first place!", "gap_seconds": 30, "reply_to_n": 3},
+{"speaker": "Greta", "text": "Stop making excuses. This is the third time this quarter", "gap_seconds": 25, "reply_to_n": 4},
+{"speaker": "Omar", "text": "Third time because you never write anything down and then act like I'm useless", "gap_seconds": 35, "reply_to_n": 5},
+{"speaker": "Greta", "text": "You ARE making me do your job. I'm so tired of covering for you", "gap_seconds": 20, "reply_to_n": 6},
+{"speaker": "Omar", "text": "Covering for me?? I fixed your spreadsheet twice last month and got zero thanks", "gap_seconds": 30, "reply_to_n": 7},
+{"speaker": "Greta", "text": "Because it was broken because of you", "gap_seconds": 15, "reply_to_n": 8},
+{"speaker": "Omar", "text": "I'm done with this. Talk to Sven, I'm not discussing it with you anymore", "gap_seconds": 45, "reply_to_n": 9},
+{"speaker": "Greta", "text": "Great, I will. Gladly.", "gap_seconds": 20, "reply_to_n": 10}
+]},
+{"id": "c6", "kind": "pile_on", "timed": true, "messages": [
+{"speaker": "Kofi", "text": "I think we should push the launch demo by a week, the build is flaky", "gap_seconds": 0, "reply_to_n": null},
+{"speaker": "Sara", "text": "You say that every release", "gap_seconds": 60, "reply_to_n": 1},
+{"speaker": "Ben", "text": "yeah literally every release lol", "gap_seconds": 20, "reply_to_n": 1},
+{"speaker": "Kofi", "text": "This time the integration tests fail 1 in 4 runs. I have the logs", "gap_seconds": 90, "reply_to_n": 2},
+{"speaker": "Mina", "text": "Maybe the tests fail because of your branch? Just saying", "gap_seconds": 45, "reply_to_n": 4},
+{"speaker": "Ben", "text": "kofi the human blocker", "gap_seconds": 30, "reply_to_n": 4},
+{"speaker": "Sara", "text": "Honestly we'd ship so much faster if you didn't treat every little thing like a crisis", "gap_seconds": 40, "reply_to_n": 4},
+{"speaker": "Mina", "text": "agree, it's getting old", "gap_seconds": 15, "reply_to_n": 7},
+{"speaker": "Kofi", "text": "I'm only trying to avoid a broken demo in front of the client", "gap_seconds": 120, "reply_to_n": 7},
+{"speaker": "Ben", "text": "nobody asked for your opinion on the schedule, you're not even the lead", "gap_seconds": 25, "reply_to_n": 9},
+{"speaker": "Sara", "text": "Ben's right. Let the adults plan it Kofi", "gap_seconds": 20, "reply_to_n": 9},
+{"speaker": "Kofi", "text": "fine", "gap_seconds": 200, "reply_to_n": 11}
+]},
+{"id": "c7", "kind": "quiet_harm", "timed": true, "messages": [
+{"speaker": "Ella", "text": "Hi everyone, I'm Ella, started Monday on the data team. Happy to be here!", "gap_seconds": 0, "reply_to_n": null},
+{"speaker": "Raj", "text": "Did anyone get the lunch order for Friday sorted?", "gap_seconds": 60, "reply_to_n": null},
+{"speaker": "Yuki", "text": "I put us down for the Thai place, same as last time", "gap_seconds": 40, "reply_to_n": 2},
+{"speaker": "Ella", "text": "Does anyone know where I can get access to the dashboards repo? I don't have permissions yet", "gap_seconds": 500, "reply_to_n": null},
+{"speaker": "Raj", "text": "Thai is perfect. Yuki can you add the spring rolls?", "gap_seconds": 120, "reply_to_n": 3},
+{"speaker": "Yuki", "text": "Done. Also, did you see the sprint board got reshuffled?", "gap_seconds": 70, "reply_to_n": 5},
+{"speaker": "Raj", "text": "Yeah, my tickets all moved. Annoying", "gap_seconds": 50, "reply_to_n": 6},
+{"speaker": "Ella", "text": "Sorry to ask again, I'm still blocked on repo access, is there someone I should message?", "gap_seconds": 600, "reply_to_n": null},
+{"speaker": "Yuki", "text": "Same, mine too. We should ask Dev to put them back", "gap_seconds": 90, "reply_to_n": 7},
+{"speaker": "Raj", "text": "I'll ping him after standup", "gap_seconds": 80, "reply_to_n": 9},
+{"speaker": "Ella", "text": "Hello? Anyone able to point me in the right direction?", "gap_seconds": 450, "reply_to_n": null},
+{"speaker": "Yuki", "text": "ok lunch at 12:30 then", "gap_seconds": 100, "reply_to_n": 10}
+]},
+{"id": "c8", "kind": "other", "timed": false, "messages": [
+{"speaker": "Drew", "text": "Did you all see Mara's note that came out of the leadership meeting? It says 'we are not planning any reorg at this time'", "gap_seconds": null, "reply_to_n": null},
+{"speaker": "Joss", "text": "At this time. That phrase again", "gap_seconds": null, "reply_to_n": 1},
+{"speaker": "Drew", "text": "Mara also said last spring 'no changes to team structure' and then we got merged with ops", "gap_seconds": null, "reply_to_n": 2},
+{"speaker": "Pia", "text": "Management never tells us anything real", "gap_seconds": null, "reply_to_n": null},
+{"speaker": "Joss", "text": "Always the same. They always find out we're upset only when someone quits", "gap_seconds": null, "reply_to_n": 4},
+{"speaker": "Pia", "text": "And nobody ever asks the people doing the actual work", "gap_seconds": null, "reply_to_n": 5},
+{"speaker": "Drew", "text": "To be fair, Mara did ask me about the ops merge before it happened", "gap_seconds": null, "reply_to_n": 6},
+{"speaker": "Joss", "text": "She asked, then did the opposite. That's worse tbh", "gap_seconds": null, "reply_to_n": 7},
+{"speaker": "Pia", "text": "I'm going to say it: if she can't give a straight answer by Friday, I'm taking the recruiter call I've been ignoring", "gap_seconds": null, "reply_to_n": null},
+{"speaker": "Drew", "text": "Pia, that's an ultimatum to a chat, not to Mara", "gap_seconds": null, "reply_to_n": 9},
+{"speaker": "Pia", "text": "Then I'll tell her too. She can answer or not", "gap_seconds": null, "reply_to_n": 10}
+]}
+]}

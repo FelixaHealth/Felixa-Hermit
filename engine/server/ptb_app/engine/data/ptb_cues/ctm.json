@@ -1,0 +1,314 @@
+{
+ "group": "ctm",
+ "version": "ptb-cues-1",
+ "cues": [
+  {
+   "id": "ctm.sarcasm",
+   "definition": "Praise or agreement wording that mocks ability or the person, such as great job, genius.",
+   "literal": true,
+   "prior_p": 0.65,
+   "rules": [
+    {"re": "(?:\\b(?:only|just) took (?:you|u) (?:\\w+ ){1,3}(?:tries|attempts|goes|times|weeks|months|years|ages|rounds)\\b)(?![^.!?]{0,60}\\b(?:ha(?:ha)+|hehe+|lol|lmao|rofl|jk|ha|kidding)\\b)", "k": 2},
+    {"re": "(?:\\b(?:great|nice|good|fantastic|excellent|brilliant|amazing|perfect|wonderful|terrific|stellar|well done|thanks a lot|thanks so much|thank you so much|thanks|congrats)(?: (?:job|work|going|move|call|idea|plan|one|thinking|effort|answer|catch|timing|there|again))?\\s*[,!]\\s*(?:genius(?! (?:move|idea|plan|solution|design|trick|stroke|work)\\b)|einstein|sherlock|hotshot|smarty ?pants|mastermind|captain obvious)\\b)(?![^.!?]{0,60}\\b(?:ha(?:ha)+|hehe+|lol|lmao|rofl|jk|ha|kidding)\\b)", "k": 2, "unless_before": "\\b(?:i|we)\\b[^.?!]{0,30}\\b(?:myself|ourselves|my own|my fault)\\b[^.?!]{0,20}[.!?,;:]\\s*$|\\bi (?:just |totally |completely |again |accidentally )*(?:locked|dropped|broke|spilled|forgot|lost|missed|burnt|burned|deleted|wiped|messed|screwed|overslept|crashed|ruined)\\b[^.?!]{0,60}[.!?,;:]?\\W*$"},
+    {"re": "(?:\\b(?:oh,? )?(?:sure|right|yeah|ok|okay|obviously)[,.!]+\\s*because (?:that|this|it|that['’]?s|you|everyone|everybody|nobody|no one|we|they)\\b[^.?!]{0,50}\\b(?:so well|ever|always|worked|totally|clearly|obviously|definitely|never|helped|is going to)\\b)(?![^.!?]{0,60}\\b(?:ha(?:ha)+|hehe+|lol|lmao|rofl|jk|ha|kidding)\\b)", "k": 2},
+    {"re": "(?:\\bhow original\\b(?=\\s*[.!,…]|\\s*$)|\\bwhat a genius(?! (?:idea|move|plan|solution|design|way|trick))\\b|\\bwhat a shocker\\b|\\bcolou?r me (?:surprised|shocked|impressed)\\b|\\btruly shocking\\b|\\bshocking,? truly\\b)(?![^.!?]{0,60}\\b(?:ha(?:ha)+|hehe+|lol|lmao|rofl|jk|ha|kidding)\\b)", "k": 2},
+    {"re": "(?:\\bthanks for (?:nothing(?! (?:less|but|short|more)\\b)|stating the obvious|pointing out the obvious)\\b|\\bcaptain obvious\\b|\\bno (?:kidding|shit),? sherlock\\b|\\bgee,? (?:thanks|thank you)\\b|\\bwell,? aren['’]?t you (?:special|clever|smart|helpful|a ray of sunshine)\\b)(?![^.!?]{0,60}\\b(?:ha(?:ha)+|hehe+|lol|lmao|rofl|jk|ha|kidding)\\b)", "k": 2},
+    {"re": "(?:\\b(?:well done|good for you|nice going|good job|great job|bravo|congrats|congratulations)\\b[^.?!]{0,12}\\b(?:for|on) actually\\b)(?![^.!?]{0,60}\\b(?:ha(?:ha)+|hehe+|lol|lmao|rofl|jk|ha|kidding)\\b)", "k": 2},
+    {"re": "(?<![\\w/])/s(?=\\s*(?:$|[.!?)\\]]|\\n))|\\(\\s*sarcasm\\s*\\)|\\*sarcasm\\*|\\bsarcasm (?:alert|intended)\\b|\\[sarcasm\\]", "k": 3},
+    {"re": "(?:\\b(?:only|just) took (?:you|u) (?:(?:a|an|the|all|whole|entire|full|almost|nearly|about|just|only|over|more than|two|three|four|five|six|seven|eight|nine|ten|\\d+) ){1,3}(?:days?|weeks?|months?|years?|decades?|mornings?|afternoons?|evenings?|nights?|shifts?|quarters?|sprints?|semesters?|lifetimes?|centuries)\\b(?!\\s*\\?))(?![^.!?]{0,60}\\b(?:ha(?:ha)+|hehe+|lol|lmao|rofl|jk|ha|kidding)\\b)", "k": 2},
+    {"re": "(?:\\bthanks for (?:breaking|ruining|wrecking|trashing|destroying|screwing up|messing up|spoiling|killing) (?:it|this|that|them|everything|the (?:whole )?(?:thing|build|server|site|plan|day|mood|evening|party|meeting|project)|my (?:day|evening|night|weekend|plans?|code|build|laptop|work|mood))\\b(?!\\s+(?:down|into|up|out|in|through|apart|to)\\b))(?![^.!?]{0,60}\\b(?:ha(?:ha)+|hehe+|lol|lmao|rofl|jk|ha|kidding)\\b)", "k": 2},
+    {"re": "(?:\\b(?:oh,? )?(?:sure|right|yeah|ok|okay|obviously|of course)[,.!]+\\s*because (?:you|he|she|they|i|we)(?:['’]?ve| have|['’]?re| are| were| was)? (?:been )?(?:so|such|very|really|always|totally|clearly|obviously) (?:\\w+ )?(?:reliable|helpful|good|great|careful|organi[sz]ed|punctual|responsible|consistent|trustworthy|smart|clever|thoughtful|accurate|precise|efficient|competent|on time|right|perfect)\\b)(?![^.!?]{0,60}\\b(?:ha(?:ha)+|hehe+|lol|lmao|rofl|jk|ha|kidding)\\b)", "k": 2},
+    {"re": "(?:\\b(?:genius|expert|professional|hero|legend|master|mastermind)[,.!]+\\s*(?:ladies and gentlemen|everyone|everybody|folks)\\b)(?![^.!?]{0,60}\\b(?:ha(?:ha)+|hehe+|lol|lmao|rofl|jk|ha|kidding)\\b)", "k": 2},
+    {"re": "(?:\\*\\s*(?:slow[- ]?)?(?:claps?|clapping|applauds?)\\s*\\*)(?![^.!?]{0,60}\\b(?:ha(?:ha)+|hehe+|lol|lmao|rofl|jk|ha|kidding)\\b)", "k": 2},
+    {"re": "(?:\\b(?:genius|master|expert|professional|brilliant|impressive|well done|nice work|great job|nice going|bravo)\\b[,.!]*\\s+(?:(?:finding|fixing|solving|spotting|noticing|figuring|getting|managing|learning|realising|realizing|understanding|opening|sending) (?:it|that|this|it out|that out|this out|the \\w+|the \\w+ \\w+) after (?:\\w+ ){1,2}(?:days|weeks|months|years|tries|attempts|reminders)|(?:breaking|losing|forgetting|ignoring|missing|crashing|wiping|overwriting|burning|dropping|locking|spilling|ruining|wrecking|botching|messing|screwing) (?:it|that|this|them|everything|the|my|our|your|another|again)\\b))(?![^.!?]{0,60}\\b(?:ha(?:ha)+|hehe+|lol|lmao|rofl|jk|ha|kidding)\\b)", "k": 2},
+    {"re": "(?:\\b(?:nice|lovely|great|cool|cute|love the|good)\\s+(?:haircut|hair|outfit|shirt|dress|shoes|tie|jacket|paint job|handwriting|drawing|cooking|parking|driving|spelling|singing|dancing)[.!,]+\\s*did\\s+(?:a|an|the|someone|somebody)\\s+(?:child|kid|toddler|baby|monkey|chimp|goat|five[- ]year[- ]old|three[- ]year[- ]old|blind\\w*|drunk\\w*|intern)\\b[^.?!]{0,20}\\?)(?![^.!?]{0,60}\\b(?:ha(?:ha)+|hehe+|lol|lmao|rofl|jk|ha|kidding)\\b)", "k": 2},
+    {"re": "(?:\\b(?:oh|ah|wow|well)[,]?\\s+(?:yes|sure|right|of course|clearly|obviously|absolutely)[,.!]+\\s*(?:a|an|the)\\s+(?:real|true|proper|consummate|total|absolute|regular)\\s+(?:professional|expert|genius|pro|master|mastermind|hero|legend|artist|specialist|craftsman|engineer|scholar|champion)\\b(?!\\s+(?:would|should|could|can|will|knows?|does|has|had)\\b))(?![^.!?]{0,60}\\b(?:ha(?:ha)+|hehe+|lol|lmao|rofl|jk|ha|kidding)\\b)", "k": 2},
+    {"re": "(?:\\boh,?\\s+(?:brilliant|wonderful|fantastic|perfect|lovely|marvell?ous|splendid|superb|stellar|magnificent|great)\\b[^?]{0,30}\\banother\\s+(?:masterpiece|triumph|masterstroke|stroke of genius|work of art|masterclass|gem)\\b(?!\\s+(?:from|by)\\b)(?![^.!?]{0,60}\\b(?:amazing|delicious|lovely|gorgeous|beautiful|love|loved|adore|incredible|stunning|so good|best)\\b))(?![^.!?]{0,60}\\b(?:ha(?:ha)+|hehe+|lol|lmao|rofl|jk|ha|kidding)\\b)", "k": 2}
+   ],
+   "examples_ok": [
+    "Oh nice, only took you five attempts to attach the file.",
+    "Great job, genius, the build is broken again.",
+    "Oh sure, because that worked so well last time.",
+    "How original. I have never heard that suggestion before /s",
+    "Oh lovely, just took you a full month to answer one email.",
+    "Wow, just took you three days to copy a single table.",
+    "Thanks for breaking the build right before the demo.",
+    "Oh great, thanks for ruining my evening.",
+    "Yeah, because you have been so punctual all week.",
+    "Sure, because we are always so organised around here.",
+    "A real professional, ladies and gentlemen.",
+    "Our hero, everyone, he fixed it by turning it off.",
+    "*slow claps* well done, you found the error we reported.",
+    "*clap* *clap* what a performance.",
+    "Impressive, noticing the typo after three weeks.",
+    "Brilliant, wiping the only backup.",
+    "Cool jacket. Did a toddler pick it?",
+    "Lovely handwriting. Did a monkey write it?",
+    "Ah yes, a true genius at work, the build is red again.",
+    "Oh sure, a real expert, deleting the production table.",
+    "Oh wonderful. Another masterclass in planning ahead.",
+    "Oh, perfect, truly, another triumph for the project team.",
+    "Nice work, Einstein, you deleted the folder."
+   ],
+   "examples_fine": [
+    "Great job on the launch, the numbers look strong this week.",
+    "Wow, only took me three tries to fix the printer, a new personal record.",
+    "Thanks a lot for covering my shift, I owe you one.",
+    "It only took me two days to finish the draft, so I am ahead of plan.",
+    "Thanks for breaking the project into smaller tasks, it makes the plan easier.",
+    "Sure, because the printer is out of paper I will bring some tomorrow.",
+    "The expert panel, everyone, will start at ten in room two.",
+    "Everyone clapped at the end of the talk, it was lovely.",
+    "Great job, finishing the migration after a long weekend, you must be tired.",
+    "Oh wow, only took you a whole week to answer, you absolute legend haha",
+    "Thanks for nothing, you menace lol, I owe you a coffee anyway.",
+    "Cute drawing! Is that your daughter's work? She has real talent.",
+    "He is a real professional, so I trust his estimate.",
+    "Another masterpiece from the pottery class, I love the glaze.",
+    "I dropped the cake on the floor. Great job, genius, it took me an hour to clean.",
+    "Run dir /s to list the files recursively.",
+    "The switch is /s for silent mode."
+   ]
+  },
+  {
+   "id": "ctm.derisive_agree",
+   "definition": "Sounds like agreeing but is scorn, such as yeah right or a flat if you say so.",
+   "literal": true,
+   "prior_p": 0.62,
+   "rules": [
+    {"re": "\\b(?:yeah,? right|ok(?:ay)?|sure|fine|uh[- ]?huh|mm+[- ]?hm+|yes dear|right)[,.!…\\s]+whatever you say\\b", "k": 2},
+    {"re": "\\bwhatever you say\\b", "k": 1},
+    {"re": "\\b(?:yeah|ok|okay|sure|uh[- ]?huh|right|fine)[,.!…\\s]+if you say so\\b[.!…]", "k": 2},
+    {"re": "\\bif you say so\\b", "k": 1},
+    {"re": "\\byeah,? right\\b[.!…]+|\\byeah,? right,? (?:whatever|sure|because|as if|you)\\b|\\bsure,? sure\\b[.!…]", "k": 2},
+    {"re": "\\bsure,? whatever(?:\\s*[.!…]|\\s*$|\\s+(?:you say|you want|floats your boat|helps you|then|man|dude|mate|buddy))", "k": 2},
+    {"re": "\\b(?:ok(?:ay)?|sure|yeah|right)[,.!…\\s]+(?:boomer|buddy|champ|genius|einstein|sport)\\b", "k": 1},
+    {"re": "\\bkeep telling yourself that\\b|\\bwhatever helps you sleep(?: at night)?\\b|\\bkeep dreaming\\b|\\bsure you (?:do|did|will)\\b|\\b(?:ok(?:ay)?|sure|yeah|fine|right),? (?:then,? )?if that makes you feel (?:better|good|special)\\b|\\bwhatever you need to tell yourself\\b", "k": 2},
+    {"re": "\\b(?:oh,? )?(?:sure|of course|absolutely|obviously|certainly|definitely|naturally|yeah|yes|right|okay|ok|well|oh)[,.!]*\\s+(?:(?:because|since|as) )?(?:you(?:['’]?re| are)? )?(?:(?:always|obviously|clearly|of course|totally|forever|never) )*(?:you(?:['’]?re| are) (?:always|forever) (?:right|correct)|you(?:['’]?re| are) never wrong|you(?:['’]?re| are) the (?:expert|boss|authority|genius|smart one|only one who knows)(?!\\s+(?:on|in|at|of|for|with|when|here|there)\\b)|you (?:always |obviously |clearly )?know best|you know everything)\\b", "k": 2},
+    {"re": "\\b(?:yes|sure|of course|certainly|absolutely)[,.!]+\\s*(?:yes|sure|of course|certainly|absolutely)[,.!]*\\s+(?:your (?:highness|majesty|lordship|ladyship|excellency|eminence)|o great one|oh great one|oh wise one|my liege)\\b", "k": 2},
+    {"re": "\\bhow could i (?:forget|have forgotten|possibly forget|not know)\\b[^.?!]{0,25}\\byou(?:['’]?re| are) (?:the |so |always |obviously |clearly )*(?:expert|boss|genius|smartest|only one|right|perfect|best|king|queen|authority)\\b|\\bi['’]?m (?:sure|certain) you(?:['’]?re| are| were) (?:totally|completely|absolutely|entirely|so|always|obviously|clearly)\\s+(?:right|correct)\\b", "k": 2}
+   ],
+   "examples_ok": [
+    "Uh huh, sure, whatever you say, boss.",
+    "Sure. Keep telling yourself that.",
+    "Okay, if you say so. I'm sure you know best.",
+    "Of course, you are always right, I forgot.",
+    "Yeah, of course, you know best as usual.",
+    "Oh yes, of course, your majesty, anything you say.",
+    "Sure, sure, your highness, as you wish.",
+    "How could I possibly forget that you are the smartest person here?",
+    "I'm sure you're absolutely right, as usual."
+   ],
+   "examples_fine": [
+    "Yes, that works for me, let's go with Thursday.",
+    "Sure, whatever time suits you best is fine by me.",
+    "Thanks for the update, I agree with the plan.",
+    "Yes, you're right, let's go with the Thursday slot.",
+    "Yes, your highness the cat is hungry, I will feed her.",
+    "How could I forget that you are allergic to nuts? I labelled everything."
+   ]
+  },
+  {
+   "id": "ctm.mockery",
+   "definition": "Ridicule markers: mocking capitals, lol ok, boo hoo, cry about it, eye-roll marks.",
+   "literal": true,
+   "prior_p": 0.65,
+   "rules": [
+    {"re": "(?m)^\\W*(?:lol|lmao|lmfao|rofl),?\\s+(?:ok|okay|sure|k|right|whatever|ok then|okay then|cool story|good for you)\\W*$", "k": 2},
+    {"re": "\\bboo+[- ]?hoo+\\b|\\bcry (?:me a river(?! (?:was|is|by|from|has|had)\\b)|about it|more|harder)\\b|\\b(?:tiny|smallest|world['’]?s smallest|world['’]?s tiniest|tiniest) violin\\b|\\bplaying the (?:world['’]?s )?(?:tiniest|smallest) violin\\b|\\bsad trombone\\b|\\bwa{2,}h+\\b", "k": 2},
+    {"re": "\\bno{3,}[,!. ]+(?:poor|did someone|did i|your|baby)\\b|\\b(?:aw{2,}|awww+)[,!. ]+(?:did|do|are|is|were|poor)\\b[^.?!]{0,25}\\b(?:feelings|ego|baby|snowflake|crying|upset|hurt|triggered|sad)\\b", "k": 2},
+    {"re": "🙄|🤡|🥱|:roll_eyes:|:clown:|\\[\\s*(?:eye[- ]?roll|eyeroll)s?\\s*\\]|\\*\\s*(?:eye[- ]?rolls?|rolls? eyes|yawns?|snores?|facepalms?)\\s*\\*", "k": 2},
+    {"re": "(?-i:\\b(?:[a-z] ?[A-Z] ?){3,}[a-z]?\\b|\\b(?:[A-Z] ?[a-z] ?){4,}[A-Z]?\\b)", "k": 2}
+   ],
+   "examples_ok": [
+    "lol ok",
+    "Aww, did someone get their feelings hurt? 🙄",
+    "boo hoo, cry about it",
+    "oh nooo, poor you, sOmEoNe iS cRyInG",
+    "lol okay then",
+    "lmao whatever"
+   ],
+   "examples_fine": [
+    "Ha, you and your forty browser tabs, never change! ❤️",
+    "Haha okay, you win, I'll buy the coffee ☕",
+    "I rolled my eyes at the spreadsheet formatting, but the numbers are right.",
+    "Haha ok, see you at six."
+   ]
+  },
+  {
+   "id": "ctm.belittle",
+   "definition": "Puts the person down by comparing them badly with someone else or with a child.",
+   "literal": true,
+   "prior_p": 0.7,
+   "rules": [
+    {"re": "\\bwhy (?:can['’]?t|don['’]?t|won['’]?t|couldn['’]?t|aren['’]?t) (?:you|u)(?: just| ever)? (?:be|act|work|do it|do things|try|learn|think|behave|look|manage)\\b[^.?!]{0,20}\\blike\\b|\\bwhy aren['’]?t (?:you|u) (?:more |a bit more |a little more )?like\\b", "k": 2},
+    {"re": "\\b(?:much |way |far |lots )?(?:better|faster|smarter|cleaner|quicker) (?:at (?:it|this|that) )?than you\\b(?!['’](?:d|ll)\\b|\\s+(?:think|thought|expected|expect|imagine|know|realise|realize|give))", "unless_before": "\\b(?:nobody|no one|noone|nothing|none)\\b[^.?!]{0,30}$", "k": 2},
+    {"re": "\\bmy (?:\\w+[- ]year[- ]old|kid|kids|son|daughter|dog|cat|toddler|grandma|grandmother)\\b[^.?!]{0,12}\\b(?:could|can|would)\\b[^.?!]{0,25}\\bbetter\\b", "k": 2},
+    {"re": "\\b(?:a|an|any|even a|even an) (?:monkey|child|kid|toddler|five[- ]year[- ]old|5[- ]year[- ]old|baby|goldfish|dog|cat|three[- ]year[- ]old|ten[- ]year[- ]old|fifth grader|first grader)\\b[^.?!]{0,12}\\b(?:could|can|would|knows? how to)\\b[^.?!]{0,25}\\b(?:(?:do|manage|figure out|get|handle|fix|solve) (?:this|that|it)|better)\\b", "k": 1},
+    {"re": "\\bwhy are you the only one (?:who|that)\\b", "k": 2},
+    {"re": "\\beveryone else (?:manages|can do|gets it|understands|does it|handles it|finds it easy|figured it out|knows how)\\b|\\b(?:take|learn) (?:a |some )?(?:page|leaf|lessons?|notes?) (?:out of|from) (?:his|her|their|your (?:brother|sister|colleague|coworker|peers?))\\b", "k": 1},
+    {"re": "(?-i:\\b[A-Z][a-z]+\\b)\\s+would have (?:finished|done|completed|sorted|fixed|handled|managed|had)\\b[^.?!]{0,30}\\b(?:hours|days|weeks|ages) ago\\b(?![^.?!]{0,30}\\b(?:but|if|except|unless|had)\\b)", "k": 2},
+    {"re": "\\b(?:(?-i:[A-Z][a-z]+)|your \\w+|my \\w+|everyone(?: else)?|he|she|they) (?:always|never|manages?|managed|gets?|finish(?:es)?|does|do|can|could|just|somehow)\\b[^.?!]{0,50}[.!]\\s*(?:so )?why (?:can['’]?t|don['’]?t|won['’]?t|couldn['’]?t) (?:you|u)(?: just| ever| at least)?\\s*[?!.]*\\s*$", "k": 2}
+   ],
+   "examples_ok": [
+    "Why can't you just be more like your sister?",
+    "My ten-year-old could do this better than you, honestly.",
+    "Why are you the only one who can't get this?",
+    "Priya would have sorted this out days ago.",
+    "Marcus would have finished the whole report hours ago, you know.",
+    "Dana always leaves on time. Why can't you?",
+    "Your brother manages six clients without any drama. So why can't you?"
+   ],
+   "examples_fine": [
+    "For reference, Sam's onboarding checklist might help; want to compare notes?",
+    "The team average for first replies is two hours and you're at three, so let's see how to close the gap.",
+    "You're doing better than you think with the new tool.",
+    "Priya would have finished the report hours ago, but the VPN was down all morning.",
+    "Dana always arrives at five. Why can't you come at five thirty?",
+    "Nobody does it better than you, honestly.",
+    "The new model is faster than you'd think."
+   ]
+  },
+  {
+   "id": "ctm.belonging",
+   "definition": "Casts doubt on whether the person fits in, is wanted or should have been hired.",
+   "literal": true,
+   "prior_p": 0.75,
+   "rules": [
+    {"re": "\\bi (?:don['’]?t|do not|dont|never|still don['’]?t|honestly don['’]?t|really don['’]?t) (?:even )?(?:know|understand|get) why (?:they|we|anyone|anybody|he|she|the company|management|the team|people) (?:even |still |ever )?(?:hired|invited|picked|chose|keep|kept|put|added|let|accepted|took) (?:you|u)\\b", "k": 2},
+    {"re": "\\byou (?:don['’]?t|do not|dont) (?:really |actually |even )?(?:belong|fit in|fit here|deserve to be)\\b", "k": 2},
+    {"re": "\\b(?:nobody|no one|noone) (?:here )?(?:wants|likes|invited) (?:you|u)\\b(?! to\\b)|\\bneeds you (?:here|around)\\b", "k": 2},
+    {"re": "\\bwhy (?:did|would|do|does) (?:they|we|anyone|anybody|he|she|management|the company) (?:even |still |ever )(?:hire|invite|pick|choose|keep|accept|take) (?:you|u)\\b", "k": 2},
+    {"re": "\\bwhy are you (?:even|still) (?:here|on (?:this|the|our) (?:team|project|server|channel|group)|part of (?:this|the|our))\\b", "k": 1},
+    {"re": "\\b(?:maybe|perhaps|i think|i['’]?m (?:not )?sure|honestly)[, ]+(?:this|the|our|that) (?:team|group|company|place|project|job|role|community|server|channel|thing) (?:just |really )?(?:isn['’]?t|is not|wasn['’]?t|was not|may not be) (?:for|right for|the right (?:place|fit) for|a good fit for|meant for|the place for) (?:you|u)\\b|\\bnot sure (?:you['’]?re|you are|that you(?:['’]?re| are)) (?:cut out|a good fit|the right (?:person|fit)|suited|up to|meant)\\b", "k": 2},
+    {"re": "\\byou (?:should|ought to|need to|had better|['’]?d better) (?:just )?(?:quit|resign|find (?:another|a different|somewhere else to)|leave (?:this|the|our) (?:team|group|company|place|project|server|channel|community))\\b", "k": 2},
+    {"re": "\\bdo (?:you|u) (?:even |actually |really )+want to be (?:here|on (?:this|the|our) (?:team|project|call|server|channel|group)|part of)\\b|\\b(?:nobody|no one|noone) (?:asked|invited|told|wanted|needs) (?:you )?(?:to (?:join|come|be here|come here|stay|get involved|participate|take part)|here)\\b", "k": 2},
+    {"re": "\\bi (?:just |really |honestly |often |sometimes |do |still |genuinely )*wonder (?:why|who|how)\\b[^.?!]{0,12}\\byou(?:['’]?re| are| would| could| should)? (?:\\w+ )?(?:still|even|ever)\\b|\\bwonder (?:who|why|how)\\b[^.?!]{0,15}\\b(?:thought|decided|imagined|figured|believed) you(?:['’]?d| would|['’]?ll| will|['’]?re| are| could| can)\\b", "k": 2},
+    {"re": "\\b(?:not sure|don['’]?t know|no idea|can['’]?t see|fail to see|don['’]?t see|couldn['’]?t say) (?:what|why|how|where) (?:you|u) (?:actually |even |really |possibly )*(?:bring|add|contribute|offer|do here|are here for)\\b|\\bare you (?:really |even )?sure (?:this|that|it)(?:['’]?s| is) the (?:right|best) (?:place|group|team|fit|job|role|company|channel|server|community|project)\\b[^.?!]{0,15}\\bfor (?:you|u)\\b", "k": 2},
+    {"re": "\\b(?:everyone|everybody|all the others|the others|the rest of us|all of us) (?:else )?(?:is|are|was|were|got|have|has|gets?)\\b[^.?!]{0,25}[.!]\\s+(?:but )?you[,?.]\\s*(?:we['’]?ll see|probably not|not sure|i['’]?ll think about it|not so much|not really)", "k": 2},
+    {"re": "\\bi (?:don['’]?t|do not|didn['’]?t|did not) (?:remember|recall) (?:anyone|anybody)\\b[^.?!]{0,25}\\b(?:inviting|invite|asking|asked|invited|adding|added|wanting|wanted) you\\b", "k": 2}
+   ],
+   "examples_ok": [
+    "I really don't understand why management picked you for this team.",
+    "You don't belong on this team, and everyone knows it.",
+    "Nobody wants you here, so maybe just leave.",
+    "Maybe this team just isn't for you.",
+    "Do you actually want to be part of this project?",
+    "Nobody invited you to join the group.",
+    "I do wonder why you even bother showing up to this group.",
+    "I wonder who decided you'd be any use here.",
+    "I can't see what you add to this project at all.",
+    "Are you really sure that is the best team for you?",
+    "Everyone else has a desk. You, not sure yet.",
+    "The others are all on the list. You, we'll see.",
+    "I don't recall anybody asking you to join this thread.",
+    "Honestly, I did not recall anyone asking you along."
+   ],
+   "examples_fine": [
+    "Let's clarify the role: you would own onboarding and Maria would own billing.",
+    "I think you belong on the platform team, your skills match it well.",
+    "I never said you don't belong here, I only said the deadline is tight.",
+    "Do you want to be on the early or the late rota this month?",
+    "I wonder who decided the venue for the offsite, it is lovely.",
+    "I'm not sure what you need from the export, can you describe the columns?",
+    "Everyone else is on the list already. You can sign up at the front desk.",
+    "I don't remember anyone inviting Sam, so I will add her to the list."
+   ]
+  },
+  {
+   "id": "ctm.label",
+   "definition": "Pins a scornful tag on the person or on what they did, such as typical or drama queen.",
+   "literal": true,
+   "prior_p": 0.65,
+   "rules": [
+    {"re": "\\b(?:you(?:['’]?re| are)?|u r|such an?|what an?|typical|stop being an?|quit being an?|being an?|acting like an?|sounds? like an?|total|complete|absolute|real|pure)\\b[^.?!]{0,20}?\\b(?:(?:drama|attention|pity)[- ](?:queen|king|seeker|party)|snowflake|cry[- ]?baby|whiner|whinger|killjoy|buzz[- ]?kill|debbie downer|negative nancy|control freak|know[- ]it[- ]all)\\b", "k": 2, "unless_before": "\\b(?:i|we)(?:['’]?m| am|['’]?re| are| can be|['’]?ve been| have been|['’]?ve become| have become| became| become| used to be| was| were| turned into)\\b[^.?!]{0,30}$|\\bmy\\b[^.?!]{0,15}$"},
+    {"re": "\\b(?:you|u)(?:['’]?re| are| r)\\s+(?:(?:just|really|actually|honestly|literally|such|a total|a complete|a real|so|an absolute|a major|a) )*(?:an? )?(?:brat|princess|whiner|complainer|pest|nuisance|baby|drama queen|crybaby|snowflake|joke)\\b", "k": 2},
+    {"re": "\\b(?:you|u)(?:['’]?re| are| r)\\s+(?:(?:just|really|actually|honestly|literally|such|a total|a complete|a real|so|an absolute|a major|a) )*(?:an? )?(?:idiot|moron|imbecile|loser|fool|dummy|disgrace)\\b", "k": 3},
+    {"re": "\\btypical (?:of )?(?:you|you guys|him|her|them)\\b", "k": 2},
+    {"re": "\\bthat['’]?s (?:just |so |very |so very )typical\\b", "k": 1},
+    {"re": "(?:^|[.!?,;:\\-]\\s*|\\b(?:oh|well|ah|ha|wow)\\b[, ]+)(?:a |an |the |such a |what a )?(?:classic |typical |total |complete |real |absolute |pure |little )?(?:drama queen|whiner|whinger|crybaby|cry[- ]baby|snowflake|attention seeker|control freak|know[- ]it[- ]all|killjoy|buzz[- ]?kill|party pooper|teacher['’]?s pet|goody[- ]two[- ]shoes|sore loser|pushover|try[- ]?hard|smart[- ]?ass|smarty[- ]?pants|wise guy|debbie downer|negative nancy)\\s*[.!?]*\\s*$", "k": 2, "unless_before": "\\b(?:i|we)(?:['’]?m| am|['’]?re| are| can be|['’]?ve been| have been|['’]?ve become| have become| became| become| used to be| was| were| turned into)\\b[^.?!]{0,30}$|\\bmy\\b[^.?!]{0,15}$"},
+    {"re": "\\b(?:mr|mrs|ms|miss)\\.? (?:perfect|know[- ]it[- ]all|smarty ?pants|big shot|i[- ]know[- ]best)\\b|[,.!]\\s*resident (?:genius|know[- ]it[- ]all|comedian|clown|wise guy|smart ?ass|philosopher|critic)\\s*[.!?]*\\s*$|\\b(?:spoken|speaking|sounds?|talks?) like an? (?:true |real |typical |proper |total |complete |absolute )?(?:amateur|beginner|rookie|noob|newbie|toddler|brat|spoiled brat|loser|clown|coward)\\b", "k": 2}
+   ],
+   "examples_ok": [
+    "Typical you, always late for the standup.",
+    "You're being such a drama queen about it.",
+    "Such a crybaby, honestly.",
+    "You're such a snowflake.",
+    "Wow, what a killjoy.",
+    "Typical. A real party pooper.",
+    "Miss Know-it-all strikes again.",
+    "Sounds like a total beginner talking.",
+    "Thanks for the update, resident know-it-all.",
+    "That's just typical of this week."
+   ],
+   "examples_fine": [
+    "Maria is the team lead and Omar is the on-call contact this week.",
+    "It is typical for sales to dip in January, so I am not worried.",
+    "I'm a bit of a drama queen about deadlines, so I started early.",
+    "Maria is the project lead.",
+    "Our resident expert on tax law, Priya, is joining the call at three.",
+    "I've become such a drama queen lately",
+    "I used to be a total know-it-all",
+    "Typical.",
+    "Classic.",
+    "Pathetic."
+   ]
+  },
+  {
+   "id": "ctm.backhanded",
+   "definition": "A compliment with a put-down attached.",
+   "literal": false,
+   "prior_p": 0.55,
+   "examples_ok": [
+    "Your slides were actually good this time, for someone who is not a designer.",
+    "That's a bold outfit, I could never pull off something so daring."
+   ],
+   "examples_fine": [
+    "Your slides were clear and well organised, thank you.",
+    "That presentation was excellent, especially the cost section."
+   ]
+  },
+  {
+   "id": "ctm.condescend",
+   "definition": "Talks down to the person: explains the obvious, uses pet names, says it slowly.",
+   "literal": false,
+   "prior_p": 0.55,
+   "examples_ok": [
+    "Let me break this down in very simple words so it is easier for you, sweetie.",
+    "I'll type slowly, so maybe this time it sinks in."
+   ],
+   "examples_fine": [
+    "Here is a step-by-step walkthrough, as you requested yesterday.",
+    "Happy to explain the export process again if that would help."
+   ]
+  },
+  {
+   "id": "ctm.faux_concern",
+   "definition": "Worry that is really a dig, with no offer to help.",
+   "literal": false,
+   "prior_p": 0.55,
+   "examples_ok": [
+    "I just worry that the role might be a bit beyond your abilities.",
+    "I'm only asking because I'm worried you won't cope with the pressure."
+   ],
+   "examples_fine": [
+    "I'm worried about the schedule; shall I take the second module to help?",
+    "I noticed you seemed tired, is there anything I can take off your plate?"
+   ]
+  },
+  {
+   "id": "ctm.insinuation",
+   "definition": "Hints at wrongdoing or lack of ability without saying it outright.",
+   "literal": false,
+   "prior_p": 0.55,
+   "examples_ok": [
+    "Funny how the files always go missing when you are on shift.",
+    "Interesting that the numbers changed right after you had access."
+   ],
+   "examples_fine": [
+    "The access log shows the file was edited by two users on Tuesday.",
+    "It is interesting that sales rose after the discount launched."
+   ]
+  }
+ ]
+}

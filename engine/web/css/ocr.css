@@ -1,0 +1,115 @@
+/* Pictures: the list, the reading page and the check-the-text page (js/ocr.js).
+   Every colour is a token from base.css, so light and dark follow the page. Nothing here is the only sign of anything: "Check this" is a word, a side is a place and a name. */
+
+.pic-flow { display: grid; gap: 20px; }
+.pic-flow.over { outline: 3px dashed var(--accent-line); outline-offset: 8px; border-radius: var(--r); }
+.pic-in, .pv { display: grid; gap: 20px; }
+.pic-in h2, .pv-head h2 { font: 650 1.375rem/1.2 var(--font-display); }
+.pic-head { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; justify-content: space-between; }
+
+/* the one-line note and the languages */
+.dropzone + .pic-note, .dropzone + .pic-note-wrap { margin-top: 14px; }
+.pic-note { display: flex; gap: 10px; align-items: flex-start; color: var(--ink-2); font-size: .9375rem; }
+.pic-note svg { width: 18px; height: 18px; flex: none; margin-top: 3px; color: var(--accent-text); }
+.pic-note-wrap { display: grid; gap: 6px; }
+.pic-langs summary { display: flex; align-items: center; min-height: 32px; cursor: pointer; font-weight: 600; font-size: .875rem; color: var(--accent-text); width: fit-content; }
+.pic-langs p { margin-top: 2px; }
+
+/* 1. the pictures, in the order of the chat */
+.pic-list { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.pic { position: relative; display: grid; gap: 10px; align-content: start; min-width: 0; padding: 10px; border: 1.5px solid var(--line-strong); border-radius: var(--r); background: var(--surface); }
+.pic-num {
+  position: absolute; top: 4px; left: 4px; z-index: 1; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--brand-grad); color: var(--accent-ink); font-weight: 700; font-size: .9375rem; box-shadow: 0 0 0 3px var(--surface);
+}
+.pic-thumb { height: 180px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: var(--r-sm); background: var(--paper-2); border: 1px solid var(--line); }
+.pic-thumb img { width: auto; height: auto; max-width: 100%; max-height: 100%; }
+.pic-thumb .none { display: grid; justify-items: center; gap: 6px; color: var(--ink-2); font-size: .8125rem; font-weight: 600; }
+.pic-thumb .none svg { width: 34px; height: 34px; color: var(--accent-text); }
+.pic-thumb .spinner-inline { color: var(--accent-text); }
+.pic-meta { display: grid; gap: 2px; min-width: 0; }
+.pic-name { font-weight: 600; font-size: .875rem; line-height: 1.3; overflow-wrap: anywhere; }
+.pic-size { color: var(--ink-3); font-size: .8125rem; }
+.pic-actions { display: flex; flex-wrap: wrap; gap: 6px; }                                              /* three buttons of 44 px do not always fit in a card: the row wraps, a button is never narrower than 44 px */
+.pic-actions .btn { flex: 1 1 44px; min-width: 44px; min-height: 40px; width: auto; padding: 0; }
+.pic-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.pic-go { display: flex; }
+
+/* 2. reading */
+.pic-busy { display: grid; gap: 14px; padding: 20px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface-2); }
+.pic-busy-row { display: flex; gap: 14px; align-items: flex-start; }
+.pic-busy-row .spinner-inline { flex: none; margin-top: 3px; width: 22px; height: 22px; color: var(--accent-text); }
+.pic-busy .bar { width: 100%; }
+
+/* 3. check the text */
+.pv-head { display: grid; gap: 8px; }
+.pv-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.pv-tags .tag { font-size: .8125rem; border: 1px solid var(--line-strong); background: var(--surface); }
+
+.pv-names { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px 16px; align-items: start; padding: 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2); }
+.pv-swap { margin-top: 29px; }
+@media (max-width: 700px) { .pv-names { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 14px; } .pv-swap { grid-column: 1 / -1; order: 3; margin-top: 0; justify-self: start; } }
+@media (max-width: 25rem) { .pv-names { grid-template-columns: minmax(0, 1fr); } }          /* under 400 px of room (counted in the text size) the two name boxes sit one above the other: side by side they were 98 to 132 px wide and a long name was hidden (audit wave 4, PG-04) */
+
+.pv-body { display: grid; gap: 16px; }
+.pv-body[aria-busy="true"] { opacity: .6; }
+.pv-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 14px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface); }
+@media (min-width: 860px) { .pv-bar { position: sticky; top: calc(var(--topbar-h, 64px) + 8px); z-index: 5; box-shadow: var(--shadow); } }
+.pv-count { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.pv-pages { display: grid; gap: 24px; }
+.pv-page { display: grid; gap: 12px; }
+.pv-page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.pv-page-head h3 { font-size: 1rem; }
+.pv-page-acts { display: flex; flex-wrap: wrap; gap: 4px; }
+.pv-pic { display: grid; justify-items: center; padding: 8px; border-radius: var(--r-sm); background: var(--paper-2); border: 1px solid var(--line); }
+.pv-pic[hidden] { display: none; }
+.pv-frame { position: relative; display: inline-block; max-width: 100%; }
+.pv-frame img { display: block; width: auto; height: auto; max-width: 100%; max-height: 70vh; border-radius: 8px; }
+/* the lines of the message that has the focus, as a frame on the picture */
+.pv-line { position: absolute; border: 2px solid var(--accent-line); border-radius: 3px; background: color-mix(in srgb, var(--accent) 24%, transparent); pointer-events: none; }
+.pv-list { display: grid; gap: 12px; }
+
+/* a bubble: the left side stays on the left, the right side on the right, and a message with no side yet is full width */
+.pv-msg { display: grid; gap: 8px; width: min(100%, 88%); padding: 10px 12px 8px; border-radius: 16px; border: 1.5px solid var(--line-strong); background: var(--surface-2); }
+.pv-msg[data-side="left"] { margin-right: auto; border-top-left-radius: 6px; }
+.pv-msg[data-side="right"] { margin-left: auto; border-top-right-radius: 6px; background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent-line) 55%, transparent); }
+.pv-msg[data-side="unknown"] { width: 100%; border-style: dashed; border-color: var(--warn); }
+.pv-msg[data-check="true"] { box-shadow: inset 5px 0 0 var(--warn); }
+.pv-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 24px; }
+.pv-who { font-weight: 700; overflow-wrap: anywhere; }
+.pv-n, .pv-time { font-size: .8125rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.pv-badge, .pv-pick { margin-left: auto; border: 1px solid var(--warn); }
+.pv-msg textarea.input.pv-text { min-height: 44px; resize: none; overflow: hidden; padding: 9px 12px; line-height: 1.45; background: var(--surface); }
+.pv-msg textarea.input[aria-invalid="true"], .pv-names .input[aria-invalid="true"] { border-color: var(--danger); }
+.pv-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.pv-acts .btn-ghost { min-height: 36px; padding: 0 10px; }
+.pv-seg { max-width: 100%; }
+.pv-acts .input.pv-name { width: min(100%, 15rem); min-height: 36px; padding: 4px 10px; }
+.pv-seg span { display: block; max-width: 15ch; min-height: 34px; padding: 0 14px; overflow: hidden; line-height: 34px; text-overflow: ellipsis; white-space: nowrap; }
+/* a finger needs 44 px: the controls of the picture pages that are smaller for a mouse (web/tests/look_check.mjs measures them) */
+@media (pointer: coarse), (max-width: 640px) {
+  .pic-langs summary, .pic-actions .btn, .pv-acts .btn-ghost, .pv-acts .input.pv-name { min-height: 44px; }
+  .pv-seg span { min-height: 44px; line-height: 44px; }
+}
+.pv-gone { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 8px 14px; border-radius: var(--r-sm); border: 1px dashed var(--line-strong); color: var(--ink-2); font-size: .9375rem; }
+
+/* a control that gets the focus is scrolled to a place the header and the counter do not cover */
+.pv-body :is(textarea, button, input), .pv-foot .btn, .pic-btn { scroll-margin: 150px 0 110px; }
+
+.pv-error:empty { display: none; }
+.pv-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+.pv-foot-note { flex: 1 1 220px; color: var(--ink-2); font-size: .875rem; text-align: right; }
+.pv-foot-note:empty { display: none; }
+
+@media (max-width: 520px) {
+  .pic-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .pic-thumb { height: 150px; }
+  .pv-msg { width: min(100%, 94%); padding: 10px 7px 8px; }
+  .pv-acts { gap: 2px 4px; }
+  .pv-acts .btn-ghost { padding: 0 5px; gap: 5px; font-size: .8125rem; }
+  .pv-acts .btn svg { width: 16px; height: 16px; }
+  .pv-foot .btn { flex: 1 1 100%; }
+  .pv-foot-note { order: -1; flex-basis: 100%; text-align: left; }
+  .pic-go .btn { flex: 1; }
+}

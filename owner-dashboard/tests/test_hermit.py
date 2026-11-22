@@ -27,6 +27,14 @@ class T(unittest.TestCase):
         except Exception: pass
         return r.status, data, r
 
+    def test_behaviour_numbers_round_trip(self):
+        with store.db() as c: o, w = c.execute("SELECT o.id, w.name FROM workplaces w JOIN orgs o ON o.id=w.org_id LIMIT 1").fetchone()
+        store.record_stats(o, w, 5, 1, 1, 0, 0, conflict=4, disagreement=7, peak_stage=3, resolved=2)
+        wid = store.find_workplace(o, w)
+        b = {x["label"]: x["count"] for x in store.results(o, wid)["behaviour"]}
+        self.assertGreaterEqual(b["Conflict incidents"], 4); self.assertGreaterEqual(b["Disagreements"], 7); self.assertGreaterEqual(b["Highest stage (S0 to S4)"], 3)
+        with self.assertRaises(ValueError): store.record_stats(o, w, 1, 0, 0, 0, 0, peak_stage=9)
+
     def login(self):
         auth._fails.clear(); store.set_totp_last("owner@example.com", 0)
         s, d, _ = self.call("POST", "/api/login", {"email": "owner@example.com", "password": PW}); self.assertEqual(d["step"], "code")

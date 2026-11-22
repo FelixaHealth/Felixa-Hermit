@@ -154,6 +154,7 @@ async function showResults(org, wid) {
           h('h4', {}, 'Flags by level, 30 days'), ...r.levels.map(l => h('div', {class: 'lv'}, h('span', {}, l.level),
             h('svg', {viewBox: '0 0 100 10', preserveAspectRatio: 'none', class: 'lvbar', 'aria-hidden': 'true'}, h('rect', {width: 100 * l.count / lmax, height: 10, rx: 3, fill: '#F0B429'})), h('em', {}, l.count)))),
         h('div', {},
+          h('h4', {}, 'Conflict and disagreement, 30 days'), miniGrid((r.behaviour || []).map(b => [fmt(b.count), b.label])),
           h('h4', {}, 'Usage, last 30 days'),
           miniGrid(u.tokens === undefined ? [[fmt(u.calls), 'calls']] : [[short(u.tokens), 'tokens total'], [`${short(u.tokens_in)} / ${short(u.tokens_out)}`, 'in / out'], [usd(u.cost) + (u.prices_confirmed ? '' : ' est.'), `total price (${u.currency})`], [fmt(u.calls), 'calls']]),
           usageView(u))),

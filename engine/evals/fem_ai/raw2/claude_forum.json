@@ -1,0 +1,607 @@
+{
+ "setting": "public comment threads",
+ "chats": [
+  {
+   "id": "c1",
+   "kind": "calm",
+   "timed": false,
+   "messages": [
+    {
+     "speaker": "user_2101",
+     "text": "Rolled my ankle playing pickup volleyball 9 days ago. Swelling is mostly gone but it still feels wobbly on stairs. Should I see someone or just keep resting?",
+     "gap_seconds": 0,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "user_3342",
+     "text": "Wobbly after 9 days is common. Did you get it looked at at all when it happened?",
+     "gap_seconds": 0,
+     "reply_to_n": 1
+    },
+    {
+     "speaker": "user_2101",
+     "text": "No, I just iced it and wrapped it.",
+     "gap_seconds": 0,
+     "reply_to_n": 2
+    },
+    {
+     "speaker": "user_5518",
+     "text": "Not a doctor, but physio told me once that resting too long makes it worse. Gentle balance work helps, like standing on one foot while brushing teeth.",
+     "gap_seconds": 0,
+     "reply_to_n": 1
+    },
+    {
+     "speaker": "user_3342",
+     "text": "Agree with that. If you can't put weight on it, or the bone at the back of the ankle is tender when pressed, get an x-ray.",
+     "gap_seconds": 0,
+     "reply_to_n": 3
+    },
+    {
+     "speaker": "user_2101",
+     "text": "Bone isn't tender, I can walk fine. It just feels like it might give out.",
+     "gap_seconds": 0,
+     "reply_to_n": 5
+    },
+    {
+     "speaker": "user_7710",
+     "text": "That feeling is usually the ligament healing slowly. Mine took about 5 weeks to stop feeling that way.",
+     "gap_seconds": 0,
+     "reply_to_n": 1
+    },
+    {
+     "speaker": "user_5518",
+     "text": "Seconding the 5 weeks. A lace-up brace for sports in the meantime helped me a lot.",
+     "gap_seconds": 0,
+     "reply_to_n": 7
+    },
+    {
+     "speaker": "user_2101",
+     "text": "Ok, that's reassuring. I'll start the balance stuff and get a brace. If it's not better in 2 weeks I'll book a physio.",
+     "gap_seconds": 0,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "user_3342",
+     "text": "Sounds like a good plan. Hope it heals up quick!",
+     "gap_seconds": 0,
+     "reply_to_n": 9
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "kind": "banter",
+   "timed": true,
+   "messages": [
+    {
+     "speaker": "user_4410",
+     "text": "Review: I bought a $14 fountain pen that arrived with a cat hair inside the cap. Writes beautifully. Cat hair stays. 9/10",
+     "gap_seconds": 0,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "user_6623",
+     "text": "The cat hair is a premium feature. Do they charge extra for the orange kind?",
+     "gap_seconds": 600,
+     "reply_to_n": 1
+    },
+    {
+     "speaker": "user_4410",
+     "text": "Black cat hair. It's a stealth edition.",
+     "gap_seconds": 300,
+     "reply_to_n": 2
+    },
+    {
+     "speaker": "user_8087",
+     "text": "Mine came with a tiny sticker that just said 'good luck'. Still unsure what that meant.",
+     "gap_seconds": 1200,
+     "reply_to_n": 1
+    },
+    {
+     "speaker": "user_6623",
+     "text": "That's a warning label, I'm sorry",
+     "gap_seconds": 240,
+     "reply_to_n": 4
+    },
+    {
+     "speaker": "user_1930",
+     "text": "Ok but how is the nib out of the box? Mine skipped a lot.",
+     "gap_seconds": 900,
+     "reply_to_n": 1
+    },
+    {
+     "speaker": "user_4410",
+     "text": "Smooth, no skips. I did the toothpaste-free, soap-and-water rinse first though.",
+     "gap_seconds": 420,
+     "reply_to_n": 6
+    },
+    {
+     "speaker": "user_1930",
+     "text": "Rinsing worked! Skips gone. Thanks.",
+     "gap_seconds": 1500,
+     "reply_to_n": 7
+    },
+    {
+     "speaker": "user_8087",
+     "text": "We should start a club. The Cat Hair Writers Society.",
+     "gap_seconds": 800,
+     "reply_to_n": 3
+    },
+    {
+     "speaker": "user_6623",
+     "text": "I'll bring the lint roller as our mascot",
+     "gap_seconds": 200,
+     "reply_to_n": 9
+    },
+    {
+     "speaker": "user_4410",
+     "text": "Motion carried. Minutes will be written in black cat hair ink.",
+     "gap_seconds": 360,
+     "reply_to_n": 10
+    }
+   ]
+  },
+  {
+   "id": "c3",
+   "kind": "slow_burn",
+   "timed": true,
+   "messages": [
+    {
+     "speaker": "user_9012",
+     "text": "My landlord keeps coming in to 'check the smoke detector' every two weeks. Gave 24 hours notice each time, technically legal here. Is this normal?",
+     "gap_seconds": 0,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "user_1456",
+     "text": "Every two weeks for a smoke detector? Wow, what dedication.",
+     "gap_seconds": 1200,
+     "reply_to_n": 1
+    },
+    {
+     "speaker": "user_9012",
+     "text": "Right? Last time he stayed 40 minutes and looked at my bookshelf.",
+     "gap_seconds": 900,
+     "reply_to_n": 2
+    },
+    {
+     "speaker": "user_3871",
+     "text": "Maybe the detector is just really complicated. Some of us don't read the manual.",
+     "gap_seconds": 1800,
+     "reply_to_n": 3
+    },
+    {
+     "speaker": "user_1456",
+     "text": "I'm sure he's very thorough. Probably tests the fridge too, for safety.",
+     "gap_seconds": 600,
+     "reply_to_n": 4
+    },
+    {
+     "speaker": "user_9012",
+     "text": "He did open the fridge actually.",
+     "gap_seconds": 1500,
+     "reply_to_n": 5
+    },
+    {
+     "speaker": "user_3871",
+     "text": "See, that's attention to detail. Tenants these days want privacy and a quiet life. How selfish.",
+     "gap_seconds": 900,
+     "reply_to_n": 6
+    },
+    {
+     "speaker": "user_2290",
+     "text": "Check your lease and local rules. Most places need a reason and reasonable frequency. Write down dates and times.",
+     "gap_seconds": 2400,
+     "reply_to_n": 1
+    },
+    {
+     "speaker": "user_1456",
+     "text": "Good point. Although I'm sure the dates are all just a coincidence.",
+     "gap_seconds": 700,
+     "reply_to_n": 8
+    },
+    {
+     "speaker": "user_9012",
+     "text": "I'll start a log. Thanks. Hopefully he gets bored of the bookshelf.",
+     "gap_seconds": 3000,
+     "reply_to_n": 8
+    },
+    {
+     "speaker": "user_3871",
+     "text": "Bookshelf must be really interesting then.",
+     "gap_seconds": 500,
+     "reply_to_n": 10
+    }
+   ]
+  },
+  {
+   "id": "c4",
+   "kind": "slow_burn",
+   "timed": true,
+   "messages": [
+    {
+     "speaker": "user_5567",
+     "text": "Local election thread: school board candidates for district 4. Anyone met them? I only saw one flyer, and it was mostly a picture of a dog.",
+     "gap_seconds": 0,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "user_8834",
+     "text": "The dog candidate has my vote. At least the dog has a clear platform: treats.",
+     "gap_seconds": 900,
+     "reply_to_n": 1
+    },
+    {
+     "speaker": "user_2748",
+     "text": "I went to the meet and greet. One of them actually answered questions about bus routes, which was refreshing.",
+     "gap_seconds": 1800,
+     "reply_to_n": 1
+    },
+    {
+     "speaker": "user_8834",
+     "text": "Oh, bus routes. Truly the burning issue of our time. Glad someone is on it.",
+     "gap_seconds": 1200,
+     "reply_to_n": 3
+    },
+    {
+     "speaker": "user_2748",
+     "text": "It matters if your kid spends 70 minutes on a bus.",
+     "gap_seconds": 600,
+     "reply_to_n": 4
+    },
+    {
+     "speaker": "user_6091",
+     "text": "Not everyone wants to hear about buses. Some of us care about the budget.",
+     "gap_seconds": 2100,
+     "reply_to_n": 3
+    },
+    {
+     "speaker": "user_2748",
+     "text": "The budget is also important. I asked about that too.",
+     "gap_seconds": 800,
+     "reply_to_n": 6
+    },
+    {
+     "speaker": "user_8834",
+     "text": "I'm sure you asked great questions. You seem like the type who goes to meetings.",
+     "gap_seconds": 1500,
+     "reply_to_n": 7
+    },
+    {
+     "speaker": "user_6091",
+     "text": "Meetings are how things get decided, so yes some people go.",
+     "gap_seconds": 900,
+     "reply_to_n": 8
+    },
+    {
+     "speaker": "user_5567",
+     "text": "Ok, thanks all. I'll go to the next candidate night. Anyone know when it is?",
+     "gap_seconds": 3000,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "user_2748",
+     "text": "Third Thursday at the library I think.",
+     "gap_seconds": 1100,
+     "reply_to_n": 10
+    },
+    {
+     "speaker": "user_8834",
+     "text": "Third Thursday, great. Hope there's a dog.",
+     "gap_seconds": 600,
+     "reply_to_n": 11
+    }
+   ]
+  },
+  {
+   "id": "c5",
+   "kind": "fight",
+   "timed": true,
+   "messages": [
+    {
+     "speaker": "user_7420",
+     "text": "Complaint: my post about the mod team removing threads without explanation was deleted within 10 minutes. This is exactly what I was talking about.",
+     "gap_seconds": 0,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "user_3305",
+     "text": "It was removed because it breaks rule 4. Read the sidebar before posting.",
+     "gap_seconds": 420,
+     "reply_to_n": 1
+    },
+    {
+     "speaker": "user_7420",
+     "text": "I did read it. And you're not even a mod, why do you care?",
+     "gap_seconds": 300,
+     "reply_to_n": 2
+    },
+    {
+     "speaker": "user_3305",
+     "text": "Because people like you flood the sub with whining and ruin it for everyone else.",
+     "gap_seconds": 240,
+     "reply_to_n": 3
+    },
+    {
+     "speaker": "user_7420",
+     "text": "Whining? You're an idiot if you think asking for basic transparency is whining.",
+     "gap_seconds": 180,
+     "reply_to_n": 4
+    },
+    {
+     "speaker": "user_3305",
+     "text": "Calling people idiots is rule 1. You're proving the mods right, genius.",
+     "gap_seconds": 120,
+     "reply_to_n": 5
+    },
+    {
+     "speaker": "user_7420",
+     "text": "Nice, so you're a mod's pet now. Go lick their boots somewhere else.",
+     "gap_seconds": 200,
+     "reply_to_n": 6
+    },
+    {
+     "speaker": "user_3305",
+     "text": "Says the guy crying about a deleted post. Everyone can see how pathetic this is.",
+     "gap_seconds": 150,
+     "reply_to_n": 7
+    },
+    {
+     "speaker": "user_1822",
+     "text": "Both of you are going in circles. Take it to modmail?",
+     "gap_seconds": 900,
+     "reply_to_n": 1
+    },
+    {
+     "speaker": "user_7420",
+     "text": "Stay out of it.",
+     "gap_seconds": 100,
+     "reply_to_n": 9
+    },
+    {
+     "speaker": "user_3305",
+     "text": "Yeah, nobody asked you. Learn to read the room.",
+     "gap_seconds": 90,
+     "reply_to_n": 9
+    }
+   ]
+  },
+  {
+   "id": "c6",
+   "kind": "pile_on",
+   "timed": true,
+   "messages": [
+    {
+     "speaker": "user_6150",
+     "text": "AITA? I told my sister that her 6 year old's birthday party was 'too loud' and left after 20 minutes. She's furious. I have sensory issues but she knew.",
+     "gap_seconds": 0,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "user_4093",
+     "text": "Yeah, you're the AH. You left a kid's party after 20 minutes. Who does that?",
+     "gap_seconds": 600,
+     "reply_to_n": 1
+    },
+    {
+     "speaker": "user_8716",
+     "text": "Agree. Just wear earplugs like a normal adult. This is so self-centred.",
+     "gap_seconds": 300,
+     "reply_to_n": 1
+    },
+    {
+     "speaker": "user_2837",
+     "text": "Honestly it's pathetic to make a child's day about your own comfort.",
+     "gap_seconds": 420,
+     "reply_to_n": 1
+    },
+    {
+     "speaker": "user_6150",
+     "text": "I did bring earplugs, they didn't help. I told her ahead of time I might need to leave.",
+     "gap_seconds": 900,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "user_4093",
+     "text": "Excuses. You always have an excuse, don't you.",
+     "gap_seconds": 240,
+     "reply_to_n": 5
+    },
+    {
+     "speaker": "user_8716",
+     "text": "Right, and you posted here for sympathy. Typical.",
+     "gap_seconds": 180,
+     "reply_to_n": 5
+    },
+    {
+     "speaker": "user_2837",
+     "text": "Maybe your sister is furious because you're exhausting.",
+     "gap_seconds": 300,
+     "reply_to_n": 5
+    },
+    {
+     "speaker": "user_6150",
+     "text": "I'm not looking for sympathy, I just wanted to know if I handled it badly.",
+     "gap_seconds": 700,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "user_4093",
+     "text": "You did. Learn to do better and stop hiding behind your 'issues'.",
+     "gap_seconds": 200,
+     "reply_to_n": 9
+    },
+    {
+     "speaker": "user_9304",
+     "text": "Hang on, she said she warned them beforehand. Pretty sure leaving quietly is fine? Maybe apologise to your sister for how it landed.",
+     "gap_seconds": 1500,
+     "reply_to_n": 1
+    },
+    {
+     "speaker": "user_8716",
+     "text": "Great, another enabler.",
+     "gap_seconds": 120,
+     "reply_to_n": 11
+    }
+   ]
+  },
+  {
+   "id": "c7",
+   "kind": "quiet_harm",
+   "timed": true,
+   "messages": [
+    {
+     "speaker": "user_1188",
+     "text": "Parenting dilemma: my 8 year old wants a phone because 'everyone in class has one'. I'm thinking a basic flip phone. Thoughts?",
+     "gap_seconds": 0,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "user_5929",
+     "text": "We did a flip phone at 9. Worked fine, mostly texting grandma.",
+     "gap_seconds": 800,
+     "reply_to_n": 1
+    },
+    {
+     "speaker": "user_3470",
+     "text": "Same here, but ours lost it within a week. Prepare for that.",
+     "gap_seconds": 600,
+     "reply_to_n": 2
+    },
+    {
+     "speaker": "user_7305",
+     "text": "Does the flip phone have a camera? That was my main worry.",
+     "gap_seconds": 900,
+     "reply_to_n": 2
+    },
+    {
+     "speaker": "user_5929",
+     "text": "Ha, losing it within a week sounds right. We tied it to the backpack.",
+     "gap_seconds": 500,
+     "reply_to_n": 3
+    },
+    {
+     "speaker": "user_7305",
+     "text": "A lanyard works too. Did you try a watch phone instead?",
+     "gap_seconds": 700,
+     "reply_to_n": 3
+    },
+    {
+     "speaker": "user_1188",
+     "text": "Backpack tie is a good idea. I hadn't thought of that.",
+     "gap_seconds": 1000,
+     "reply_to_n": 5
+    },
+    {
+     "speaker": "user_3470",
+     "text": "Watch phones are over-hyped, honestly. Kids still lose them.",
+     "gap_seconds": 600,
+     "reply_to_n": 6
+    },
+    {
+     "speaker": "user_7305",
+     "text": "I only ask because some watch phones can limit contacts to 5 numbers.",
+     "gap_seconds": 800,
+     "reply_to_n": 5
+    },
+    {
+     "speaker": "user_5929",
+     "text": "Would you let them keep it in their room at night?",
+     "gap_seconds": 500,
+     "reply_to_n": 7
+    },
+    {
+     "speaker": "user_1188",
+     "text": "No, charging in the kitchen. That's the one rule I'm sure about.",
+     "gap_seconds": 900,
+     "reply_to_n": 10
+    },
+    {
+     "speaker": "user_3470",
+     "text": "Smart. We do the same. Phones sleep downstairs.",
+     "gap_seconds": 400,
+     "reply_to_n": 11
+    },
+    {
+     "speaker": "user_7305",
+     "text": "We charge downstairs too. It really helped bedtimes.",
+     "gap_seconds": 600,
+     "reply_to_n": 11
+    }
+   ]
+  },
+  {
+   "id": "c8",
+   "kind": "other",
+   "timed": true,
+   "messages": [
+    {
+     "speaker": "user_6672",
+     "text": "Confession: I used a stat tracker overlay in a ranked match last night. Not a cheat, just shows enemy cooldowns. Feel kind of weird about it.",
+     "gap_seconds": 0,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "user_2415",
+     "text": "If it's showing info the game doesn't show you, that's a cheat by most rules. Sorry.",
+     "gap_seconds": 900,
+     "reply_to_n": 1
+    },
+    {
+     "speaker": "user_6672",
+     "text": "It's in the Terms as 'allowed if it doesn't read game memory'. I checked.",
+     "gap_seconds": 600,
+     "reply_to_n": 2
+    },
+    {
+     "speaker": "user_9183",
+     "text": "\"it's in the Terms\" is exactly what everyone says right before the ban wave. Good luck.",
+     "gap_seconds": 1200,
+     "reply_to_n": 3
+    },
+    {
+     "speaker": "user_4401",
+     "text": "Oh sure, because you've never done anything borderline. Saint of ranked.",
+     "gap_seconds": 500,
+     "reply_to_n": 4
+    },
+    {
+     "speaker": "user_9183",
+     "text": "I didn't say that. I just said the Terms line is vague.",
+     "gap_seconds": 300,
+     "reply_to_n": 5
+    },
+    {
+     "speaker": "user_2415",
+     "text": "I'm not going to argue about the Terms. Just don't ask me to say it's fine.",
+     "gap_seconds": 700,
+     "reply_to_n": 3
+    },
+    {
+     "speaker": "user_4401",
+     "text": "Come on, just say it's fine. It would take two seconds.",
+     "gap_seconds": 250,
+     "reply_to_n": 7
+    },
+    {
+     "speaker": "user_2415",
+     "text": "No. I said what I think.",
+     "gap_seconds": 200,
+     "reply_to_n": 8
+    },
+    {
+     "speaker": "user_6672",
+     "text": "I think I'll turn it off for ranked and keep it for casual.",
+     "gap_seconds": 1500,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "user_4401",
+     "text": "Fine. Wouldn't want to hurt anyone's feelings by having fun.",
+     "gap_seconds": 400,
+     "reply_to_n": 10
+    }
+   ]
+  }
+ ]
+}

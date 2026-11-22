@@ -11,3 +11,6 @@ venv/
 .venv/
 # backups and archives
 *.zip
+__pycache__/
+*.pyc
+.pytest_cache/

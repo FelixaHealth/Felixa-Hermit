@@ -1,0 +1,73 @@
+{
+ "group": "exc",
+ "version": "ptb-cues-1",
+ "cues": [
+  {
+   "id": "exc.gatekeep",
+   "definition": "Marks the other person as an outsider who could not understand or belong, such as you're not one of the crew.",
+   "literal": true,
+   "prior_p": 0.7,
+   "rules": [
+    {"re": "\\b(?:(?:you['’]?re|you are)|u r|u are) not (?:really |actually |truly |even |exactly )?(?:one of us|one of (?:the|our) (?:team|group|family|crew|gang|boys|girls|guys|own)|part of (?:the|this|our) (?:team|group|family|crew|circle|inner circle)|from here|in the (?:club|circle|inner circle)|our kind|like us)\\b", "k": 2},
+    {"re": "\\b(?:you|u) (?:(?:wouldn['’]?t|would not)|(?:won['’]?t|will not)|(?:can['’]?t|cannot)|couldn['’]?t|could not|never will|never could|never would)(?: ever| possibly)? (?:understand|get it|get this|get us|know what (?:it['’]?s|it is) like|fit in|belong)\\b(?=\\s*[.!,;…]|\\s*$|\\s+(?:unless|because|you|since|if|anyway|so|not|until)\\b)", "k": 2},
+    {"re": "\\b(?:not|isn['’]?t) (?:for|meant for|something for) (?:you|outsiders|people like you|the likes of you)\\b|\\bpeople like you\\b[^.?!]{0,25}\\b(?:(?:wouldn['’]?t|would not)|(?:don['’]?t|do not)|(?:can['’]?t|cannot)|never|aren['’]?t|shouldn['’]?t)\\b|\\b(?:outsiders|newcomers|newbies|rookies|strangers|outsider) (?:(?:don['’]?t|do not)|(?:wouldn['’]?t|would not)|(?:can['’]?t|cannot)|never|aren['’]?t|(?:won['’]?t|will not))\\b[^.?!]{0,20}\\b(?:get|understand|belong|allowed|welcome|know)\\b", "k": 2},
+    {"re": "\\bonly (?:real|true|actual|proper|genuine) (?:members?|fans?|gamers?|engineers?|developers?|friends?|family|locals|insiders|players|veterans|ones)\\b[^.?!]{0,25}\\b(?:get|understand|know|belong|deserve)\\b", "k": 1},
+    {"re": "\\byou (?:(?:haven['’]?t|have not)|(?:didn['’]?t|did not)|never) (?:earned (?:the right|a seat|your place|your spot|it)|paid your dues|put in the (?:work|time|years|hours)|lived (?:it|through it)|been here (?:long|for)|been around (?:long|for))\\b", "k": 2},
+    {"re": "\\bfind your own (?:group|crowd|friends|people|tribe|kind|circle)\\b|\\bnot (?:part of )?our (?:circle|crowd|tribe|club|crew)\\b|\\bnot really for (?:newcomers|outsiders|new people|you)\\b", "k": 2},
+    {"re": "\\b(?:no|(?:don['’]?t|do not) have a) seat at (?:the|this|our) table\\b", "k": 1},
+    {"re": "\\b(?:doesn['’]?t|does not|won['’]?t|will not|wouldn['’]?t|can['’]?t|never will|never would) (?:make|made|mean|turn) (?:you|u) (?:one of us|part of (?:us|the (?:team|group|family|crew|circle|club))|a (?:real|true|proper|full) (?:member|part))\\b", "k": 2},
+    {"re": "\\b(?:you|u) (?:(?:wouldn['’]?t|would not)|(?:won['’]?t|will not)|(?:can['’]?t|cannot)|couldn['’]?t|could not|never will)(?: ever| possibly)? (?:understand|get|grasp|follow) (?:how|the way|why) (?:we|they|things|people here) (?:do|does|work|operate|run|go|are done|get)\\b", "k": 2},
+    {"re": "\\b(?:it['’]?s|this is|that['’]?s) (?:really |kind of |sort of |more )*(?:of )?a (?:close|inner|tight)[- ]circle (?:evening|night|thing|affair|dinner|event|gathering)\\b", "k": 1},
+    {"re": "\\b(?:it['’]?s|that['’]?s) (?:really|actually|only|just|basically) (?:for )?(?:the|those) (?:ones|people|folks|guys|few) who (?:started|founded|built|began) (?:it|this|the (?:group|club|team|company|crew|firm)|us)\\b", "k": 2},
+    {"re": "\\b(?:not|isn['’]?t) the same as (?:being|having been|actually being|working|living) (?:here|there|around|part of (?:it|us|this)|in it|with us)\\b[^.?!]{0,20}\\b(?:from )?(?:day (?:one|1)|the (?:very )?(?:start|beginning)|the early days|years|decades|since)\\b", "k": 2},
+    {"re": "\\bfor (?:people|those|folks|members|anyone) who(?:['’]?ve| have) (?:been (?:here|with us|around)|worked (?:here|with us)|earned|paid|put in|lived through|stuck around|been through\\b[^.?!]{0,30}\\bwith us)\\b", "k": 2}
+   ],
+   "examples_ok": [
+    "This is an inside thing and you're not really one of the crew.",
+    "People like you wouldn't get it anyway.",
+    "You haven't earned the right to an opinion here.",
+    "Only real fans understand why this matters.",
+    "Go and find your own group to hang out with.",
+    "You wouldn't understand.",
+    "Signing up last week doesn't make you one of us, sorry.",
+    "Being added to the chat won't make you part of the crew.",
+    "You can't grasp why people here work like that.",
+    "You couldn't possibly follow how we operate in this team.",
+    "It's more of a tight circle gathering, so no plus-ones.",
+    "This is a close circle dinner, nothing personal.",
+    "We say all are welcome, but it's actually the ones who founded the club.",
+    "It's only the people who started the company, I'm afraid.",
+    "Joining in March is not the same as having been around from the early days.",
+    "Reading the wiki isn't the same as being part of us for years.",
+    "Our group is meant for folks who've been with us from the start.",
+    "The chat is for folks who've worked here for years, sorry."
+   ],
+   "examples_fine": [
+    "Only members of the pension scheme can enrol, and you become eligible after six months.",
+    "This form is for contractors, employees use the HR portal.",
+    "You're not in the loop yet, so I'll forward the whole thread.",
+    "Welcome to the team, you're one of us now!",
+    "Paying the invoice doesn't make the contract valid until it is signed.",
+    "You won't understand how the printer works until you try it.",
+    "It's a circle of trust exercise for the team workshop on Tuesday.",
+    "It's just the people who started the thread who get the notification.",
+    "Watching the recording is not the same as joining the live session.",
+    "This thread is for anyone who has questions about invoices; all are welcome."
+   ]
+  },
+  {
+   "id": "exc.public_exclude",
+   "definition": "Proposes, in front of others, leaving a named person out of an event, a thread or a group.",
+   "literal": false,
+   "prior_p": 0.62,
+   "examples_ok": [
+    "Let's not invite Sam to the offsite, nobody wants the drama.",
+    "Can we make a new channel without Priya in it? Just for the rest of us."
+   ],
+   "examples_fine": [
+    "I'd rather keep my birthday dinner small this year, so I'm only inviting family.",
+    "Sam asked to skip the offsite this year, so I've updated the headcount."
+   ]
+  }
+ ]
+}

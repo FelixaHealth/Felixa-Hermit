@@ -30,6 +30,21 @@ def status():
     if engines.get("ollama", {}).get("available"): return {"connected": True, "engine": "hermit_engine"}
     return {"connected": True, "engine": "word_rules" if engines.get("rules", {}).get("available") else None}
 
+def _extra(jid, result):
+    """Numbers for conflict, disagreement, the highest escalation stage and resolved episodes. Counts only; no text. If the second reading fails the chat still counts, with zeros."""
+    out = {"conflict": 0, "disagreement": 0, "peak_stage": 0, "resolved": 0}
+    try: out["conflict"] = int(((result.get("conflict") or {}).get("summary") or {}).get("incidents") or 0)
+    except Exception: pass
+    try:
+        t = _post_json(f"/api/jobs/{jid}/tracks", {"tracks": ["escalation"]}, timeout=300)
+        tf = t.get("talk_flow") or {}
+        out["disagreement"] = sum(1 for ex in tf.get("exchanges") or [] for m in ex.get("messages") or [] if m.get("stance") == "disagree")
+        es = (t.get("escalation") or {}).get("summary") or {}
+        hs = str(es.get("highest_stage") or "S0"); out["peak_stage"] = int(hs[1:]) if hs[:1] == "S" and hs[1:].isdigit() and int(hs[1:]) <= 4 else 0
+        out["resolved"] = int(es.get("resolved") or 0)
+    except Exception: pass
+    return out
+
 def analyse(org_id, workplace, filename, data, days=None, timeout=1800):
     """Runs one chat through the engine and records numbers for the workplace. Returns the numbers. The chat text is never stored."""
     st = status()
@@ -50,8 +65,9 @@ def analyse(org_id, workplace, filename, data, days=None, timeout=1800):
         time.sleep(2)
     r = j["result"]; s = r["summary"]
     lv = {x["level"]: x["count"] for x in r["levels"]}
+    extra = _extra(jid, r)
     nums = {"chats": s["messages_in_scope"], "low": lv.get(1, 0) + lv.get(2, 0), "medium": lv.get(3, 0), "high": lv.get(4, 0) + lv.get(5, 0),
             "held": s["messages_handoff"], "people": len(s["participants"])}
-    store.record_stats(org_id, workplace, nums["chats"], nums["low"], nums["medium"], nums["high"], nums["held"], nums["people"])
+    store.record_stats(org_id, workplace, nums["chats"], nums["low"], nums["medium"], nums["high"], nums["held"], nums["people"], **extra)
     store.record_usage(org_id, workplace, st["engine"], nums["chats"], 0, 0)
-    return {**nums, "engine": st["engine"]}
+    return {**nums, **extra, "engine": st["engine"]}

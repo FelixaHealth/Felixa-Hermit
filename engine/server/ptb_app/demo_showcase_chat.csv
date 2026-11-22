@@ -1,0 +1,181 @@
+message_id,timestamp,sender_id,sender,team,role,channel,thread_id,reply_to_id,message
+M001,2026-11-02T09:06:00,P12,Maya,Sentinel Community,Finance liaison,#team,T01,,Quick question. Who is covering the vendor call at 14:00?
+M002,2026-11-02T10:05:00,P03,Chloe,Sentinel Community,Awareness trainer,#team,T02,,Thank you Viktor. It was a team effort.
+M003,2026-11-02T10:40:00,P16,Ravi,SOC Analysts,Junior analyst,#team,T02,M002,I am struggling a bit with the log parser. I have been on it since Friday and I still cannot get the timestamps to line up.
+M004,2026-11-02T10:43:00,P07,Hana,SOC Analysts,Analyst,#team,T02,M003,That sounds frustrating Ravi. I can sit with you for half an hour after lunch if that helps.
+M005,2026-11-02T10:44:00,P16,Ravi,SOC Analysts,Junior analyst,#team,T02,M004,"Thanks Hana, I would really like that."
+M006,2026-11-02T11:20:00,P05,Diego,Sentinel Community,Community host,#community,T02,M005,Community channel reminder: the open Q and A with customers is on Thursday at 17:00. Please add your questions to the doc.
+M007,2026-11-02T11:22:00,P13,Nora,Sentinel Community,Community moderator,#community,T02,M006,"I added three. Elena, can you moderate again this time?"
+M008,2026-11-02T11:25:00,P06,Elena,Sentinel Community,Community moderator,#community,T02,M007,"Of course, I will moderate."
+M009,2026-11-03T10:34:00,P14,Omar,Incident Response,Responder,#war-room,T03,,Nobody told me it was a live campaign. I thought it was a normal triage item.
+M010,2026-11-03T10:35:00,P11,Marcus,Incident Response,IR lead,#war-room,T03,M009,It is your fault Jonas. You walked away from a high alert and left it to someone who did not know.
+M011,2026-11-03T10:37:00,P08,Jonas,SOC Analysts,Analyst,#war-room,T03,M010,That is not true. I told Omar to watch the queue and I was gone forty minutes.
+M012,2026-11-03T10:38:00,P11,Marcus,Incident Response,IR lead,#war-room,T03,M011,You always do this. You leave things half done and then somebody else has to clean up.
+M013,2026-11-03T10:41:00,P11,Marcus,Incident Response,IR lead,#war-room,T03,M012,I am just saying what everyone is thinking.
+M014,2026-11-03T10:43:00,P04,Dana,Management,Team manager,#war-room,T03,M013,"Let's keep this practical. Priya, Marcus, please focus on containment. I will talk to each of you separately later."
+M015,2026-11-03T11:15:00,P11,Marcus,Incident Response,IR lead,#war-room,T03,M014,Domains are blocked. Accounts are reset. Contained.
+M016,2026-11-03T14:05:00,P19,Tariq,Incident Response,Responder,#team,T04,,"Anyone else feel the tone this morning was rough? I am not trying to start anything, I just felt it."
+M017,2026-11-03T14:08:00,P01,Aisha,Sentinel Community,Awareness lead,#team,T04,M016,"I felt it too. Jonas, I hope you are okay. It was a hard morning."
+M018,2026-11-03T14:10:00,P08,Jonas,SOC Analysts,Analyst,#team,T04,M017,"Thanks Aisha. I am fine, I just did not enjoy it."
+M019,2026-11-04T09:00:00,P04,Dana,Management,Team manager,#team,T05,,"Postmortem for yesterday at 11:00 in the big room. Please come with facts, not opinions."
+M020,2026-11-04T09:02:00,P11,Marcus,Incident Response,IR lead,#team,T05,M019,Facts. Fine. I will bring the timeline.
+M021,2026-11-04T11:55:00,P11,Marcus,Incident Response,IR lead,#team,T06,,"Postmortem done. For the record, SOC missed the handover, same as last month and the month before."
+M022,2026-11-04T11:57:00,P15,Priya,SOC Analysts,SOC lead,#team,T06,M021,"That is not what I said in the meeting. I said the process has a gap, not that someone missed it."
+M023,2026-11-04T11:58:00,P11,Marcus,Incident Response,IR lead,#team,T06,M022,"You never take responsibility. Last month it was the firewall change, the month before it was the patch window. I keep a list."
+M024,2026-11-04T12:23:00,P03,Chloe,Sentinel Community,Awareness trainer,#team,T06,M023,"Done, link is in the pinned message."
+M025,2026-11-04T15:30:00,P02,Ben,SOC Analysts,Analyst,#team,T07,,"I am sorry to hear it has been like this lately. If anyone wants to talk, I am around after five."
+M026,2026-11-05T08:45:00,P04,Dana,Management,Team manager,#team,T08,,Weekend on-call needs one more person. Saturday and Sunday. Who can take it?
+M027,2026-11-05T08:50:00,P14,Omar,Incident Response,Responder,#team,T08,M026,"I took last weekend. I can't take this one, sorry. My sister is visiting."
+M028,2026-11-05T08:52:00,P11,Marcus,Incident Response,IR lead,#team,T08,M027,"Come on Omar. After all I covered for you in September, you owe me this."
+M029,2026-11-05T08:53:00,P14,Omar,Incident Response,Responder,#team,T08,M028,I said I can't. I can do the Monday morning handover instead if that helps.
+M030,2026-11-05T08:55:00,P11,Marcus,Incident Response,IR lead,#team,T08,M029,"If you really cared about this team you would do it. Wow, thanks for nothing."
+M031,2026-11-05T08:57:00,P19,Tariq,Incident Response,Responder,#team,T08,M030,"Marcus, that is not fair. Omar already took last weekend."
+M032,2026-11-05T08:58:00,P11,Marcus,Incident Response,IR lead,#team,T08,M031,"I just need one yes. It is urgent. If nobody takes it, the weekend is on you, Omar."
+M033,2026-11-05T09:01:00,P14,Omar,Incident Response,Responder,#team,T08,M032,Don't put this on me. I offered an alternative.
+M034,2026-11-05T09:08:00,P11,Marcus,Incident Response,IR lead,#team,T08,M033,Finally. Glad you could all make a decision.
+M035,2026-11-05T09:30:00,P10,Lena,SOC Analysts,Analyst,#team,T08,M034,"Per my last message, the vendor contract needs two signatures. Can someone sign today?"
+M036,2026-11-05T09:32:00,P18,Sofia,Management,Procurement,#team,T08,M035,"Per my last email I already signed it on Monday. As I already mentioned, the second signature is Dana's."
+M037,2026-11-05T09:34:00,P04,Dana,Management,Team manager,#team,T08,M036,Signed. Sorry for the delay.
+M038,2026-11-05T09:35:00,P10,Lena,SOC Analysts,Analyst,#team,T08,M037,"No offense, but this is the third time this has been late. Must be nice to have so much free time."
+M039,2026-11-05T10:22:00,P13,Nora,Sentinel Community,Community moderator,#team,T09,,We can say the truth: it was contained quickly and we are improving the handover.
+M040,2026-11-05T10:25:00,P11,Marcus,Incident Response,IR lead,#team,T09,M039,"We could also say nobody got hurt, it was just two accounts. No big deal."
+M041,2026-11-05T10:27:00,P01,Aisha,Sentinel Community,Awareness lead,#team,T09,M040,Two accounts at a finance team is a big deal to those two people. I would not describe it that way.
+M042,2026-11-05T10:29:00,P11,Marcus,Incident Response,IR lead,#team,T09,M041,You are overreacting Aisha. Lighten up.
+M043,2026-11-05T10:30:00,P01,Aisha,Sentinel Community,Awareness lead,#team,T09,M042,I am not overreacting. I am asking us to be careful with how we talk about people who were affected.
+M044,2026-11-05T12:40:00,P20,Viktor,Management,Security architect,#team,T10,,Honest question. Is this channel still a good place to discuss incidents? It feels tense.
+M045,2026-11-05T12:44:00,P15,Priya,SOC Analysts,SOC lead,#team,T10,M044,"I think so, but we need to keep it about messages and facts, not about people."
+M046,2026-11-05T12:45:00,P11,Marcus,Incident Response,IR lead,#team,T10,M045,Fine. Do what you want. I will keep my thoughts to myself.
+M047,2026-11-05T17:20:00,P17,Sam,Incident Response,Night rota,#team,T11,,"Night rota starting. Please do not forget the shift notes. As I already said twice this week, they are not optional."
+M048,2026-11-06T09:05:00,P09,Kofi,Incident Response,Responder,#team,T12,,It is Friday and nobody has asked me how my Saturday shift went. Not that anyone cares.
+M049,2026-11-06T09:10:00,P09,Kofi,Incident Response,Responder,#team,T12,M048,"It was fine. Two noisy alerts, both false positives. Thanks for asking."
+M050,2026-11-06T10:15:00,P11,Marcus,Incident Response,IR lead,#team,T13,,"I am only joking, but our SOC would not find a fire in a fireplace. It is just banter."
+M051,2026-11-06T10:17:00,P15,Priya,SOC Analysts,SOC lead,#team,T13,M050,That is not funny Marcus. We have been up since six dealing with the false positives from the new rules.
+M052,2026-11-06T10:18:00,P11,Marcus,Incident Response,IR lead,#team,T13,M051,Teaching you a lesson in humility. Someone had to say it.
+M053,2026-11-06T10:20:00,P08,Jonas,SOC Analysts,Analyst,#team,T13,M052,Everyone does it. We all joke about each other. Priya is too sensitive.
+M054,2026-11-06T10:22:00,P15,Priya,SOC Analysts,SOC lead,#team,T13,M053,Please do not decide how sensitive I am.
+M055,2026-11-06T10:24:00,P10,Lena,SOC Analysts,Analyst,#team,T13,M054,"Interesting choice of words, Jonas. Wow, just wow."
+M056,2026-11-06T10:26:00,P19,Tariq,Incident Response,Responder,#team,T13,M055,I was only following the escalation guide when I paged IR last night. It was not my call to wait.
+M057,2026-11-06T10:28:00,P11,Marcus,Incident Response,IR lead,#team,T13,M056,"I was just following orders from the guide too. Not my decision, not my fault."
+M058,2026-11-06T10:29:00,P02,Ben,SOC Analysts,Analyst,#team,T13,M057,Everyone else would have done the same. We cannot blame one person for the whole thing.
+M059,2026-11-06T11:45:00,P18,Sofia,Management,Procurement,#team,T14,,Good luck with that. Have fun with that. Maybe if someone had actually read the guide we would not be here.
+M060,2026-11-06T13:30:00,P06,Elena,Sentinel Community,Community moderator,#team,T15,,Is anyone else exhausted? I did not sleep much and the week feels very long.
+M061,2026-11-06T13:33:00,P07,Hana,SOC Analysts,Analyst,#team,T15,M060,That sounds exhausting Elena. It has been a lot for everyone. Please take a proper break today.
+M062,2026-11-06T14:10:00,P13,Nora,Sentinel Community,Community moderator,#team,T15,M061,I am sorry you are all dealing with this. I am here if anyone needs help with the community side so you can focus on the incident work.
+M063,2026-11-06T16:52:00,P07,Hana,SOC Analysts,Analyst,#team,T16,,I was told the deadline was Monday. I can show you the message.
+M064,2026-11-06T16:54:00,P11,Marcus,Incident Response,IR lead,#team,T16,M063,You always have an excuse. You never admit when you are wrong.
+M065,2026-11-06T16:56:00,P07,Hana,SOC Analysts,Analyst,#team,T16,M064,Please stop. I have said I will fix it today.
+M066,2026-11-06T16:57:00,P11,Marcus,Incident Response,IR lead,#team,T16,M065,"You are so lazy and ungrateful. Don't ever send me a summary again, I mean it."
+M067,2026-11-06T17:30:00,P04,Dana,Management,Team manager,#team,T16,M066,"Marcus, can I call you after this? I would like to talk about how we speak to each other."
+M068,2026-11-09T09:16:00,P11,Marcus,Incident Response,IR lead,#war-room,T17,,"IR is on it. Priya, send me the host and the user."
+M069,2026-11-09T09:21:00,P11,Marcus,Incident Response,IR lead,#war-room,T17,M068,YOU ALWAYS DO THIS. YOU NEVER LISTEN. I TOLD YOU TO SEND EVERYTHING AT ONCE!!!
+M070,2026-11-09T09:22:00,P15,Priya,SOC Analysts,SOC lead,#war-room,T17,M069,Stop shouting. I am sending it as fast as I can.
+M071,2026-11-09T09:24:00,P11,Marcus,Incident Response,IR lead,#war-room,T17,M070,You are useless. Completely useless. I cannot work with you.
+M072,2026-11-09T09:25:00,P19,Tariq,Incident Response,Responder,#war-room,T17,M071,"Marcus, that is out of line. Priya, ignore that and keep going."
+M073,2026-11-09T09:26:00,P11,Marcus,Incident Response,IR lead,#war-room,T17,M072,Stay out of it Tariq. You idiot. Nobody asked you.
+M074,2026-11-09T09:27:00,P11,Marcus,Incident Response,IR lead,#war-room,T17,M073,You are pathetic and selfish. EVERY SINGLE TIME you protect her!!!
+M075,2026-11-09T09:27:00,P19,Tariq,Incident Response,Responder,#war-room,T17,M074,Don't talk to me like that. I am calling Dana.
+M076,2026-11-09T09:28:00,P15,Priya,SOC Analysts,SOC lead,#war-room,T17,M075,STOP SHOUTING AT ME. I AM NOT YOUR PUNCHING BAG!!!
+M077,2026-11-09T09:29:00,P11,Marcus,Incident Response,IR lead,#war-room,T17,M076,This is ridiculous. I'm done. This is bullshit. I am leaving this thread and you can all deal with it.
+M078,2026-11-09T09:30:00,P04,Dana,Management,Team manager,#war-room,T17,M077,"Marcus, you cannot leave in the middle of an active incident. Please come back and lead containment."
+M079,2026-11-09T09:31:00,P11,Marcus,Incident Response,IR lead,#war-room,T17,M078,Last chance. Either she stops sending late data or I quit. I mean it.
+M080,2026-11-09T09:32:00,P11,Marcus,Incident Response,IR lead,#war-room,T17,M079,I SAID I AM DONE. STOP LYING TO ME!!! You are a liar and you know it.
+M081,2026-11-09T09:34:00,P11,Marcus,Incident Response,IR lead,#war-room,T17,M080,You know exactly what you did. You always do.
+M082,2026-11-09T09:36:00,P20,Viktor,Management,Security architect,#war-room,T17,M081,"Everyone, please. Take a breath. The attacker is the problem, not us."
+M083,2026-11-09T09:38:00,P11,Marcus,Incident Response,IR lead,#war-room,T17,M082,Shut up Viktor. Everyone else thinks you are just as bad.
+M084,2026-11-09T09:41:00,P14,Omar,Incident Response,Responder,#war-room,T17,M083,"I can take containment for ten minutes. Marcus, please step back for a moment."
+M085,2026-11-09T09:42:00,P11,Marcus,Incident Response,IR lead,#war-room,T17,M084,Do whatever you want.
+M086,2026-11-09T09:55:00,P14,Omar,Incident Response,Responder,#war-room,T17,M085,"Host isolated. User account disabled. Priya, can you confirm the lateral movement stopped?"
+M087,2026-11-09T10:02:00,P15,Priya,SOC Analysts,SOC lead,#war-room,T17,M086,Confirmed. No new connections for seven minutes.
+M088,2026-11-09T10:25:00,P01,Aisha,Sentinel Community,Awareness lead,#war-room,T17,M087,That must have been awful Priya. I am here if you want to talk.
+M089,2026-11-09T11:05:00,P07,Hana,SOC Analysts,Analyst,#team,T17,M088,"I have had a rough morning too. Honestly, some days I do not see the point of going on."
+M090,2026-11-09T11:08:00,P01,Aisha,Sentinel Community,Awareness lead,#team,T17,M089,"Hana, I am really glad you told me. Are you okay right now? Do you want to talk?"
+M091,2026-11-09T11:08:00,P01,Aisha,Sentinel Community,Awareness lead,#team,T17,M090,"Hana, I am really glad you told me. Are you okay right now? Do you want to talk?"
+M092,2026-11-09T11:11:00,P01,Aisha,Sentinel Community,Awareness lead,#team,T17,M091,"I am here for you. You are not alone. Please call me, I will pick up. And if it feels unsafe, please call your local emergency number or a crisis line."
+M093,2026-11-09T11:11:00,P01,Aisha,Sentinel Community,Awareness lead,#team,T17,M092,"I am here for you. You are not alone. Please call me, I will pick up. And if it feels unsafe, please call your local emergency number or a crisis line."
+M094,2026-11-09T11:13:00,P13,Nora,Sentinel Community,Community moderator,#team,T17,M093,"Hana, thank you for telling us. I am coming to your desk now. It is not your fault that this week has been so hard."
+M095,2026-11-09T11:15:00,P04,Dana,Management,Team manager,#team,T17,M094,"Hana, I am so sorry you are carrying this. Take the rest of the day. Aisha and Nora, thank you for being there."
+M096,2026-11-09T17:10:00,P11,Marcus,Incident Response,IR lead,#team,T18,,I owe an explanation. I have been under a lot of pressure at home and I let it come out at work. I am sorry I snapped and shouted at Priya and Tariq.
+M097,2026-11-09T17:12:00,P15,Priya,SOC Analysts,SOC lead,#team,T18,M096,Thank you for saying that Marcus. I appreciate it. I would like to talk when you are ready.
+M098,2026-11-09T17:14:00,P19,Tariq,Incident Response,Responder,#team,T18,M097,"I hear you Marcus. It was not okay, but I understand it can get too much."
+M099,2026-11-09T17:16:00,P11,Marcus,Incident Response,IR lead,#team,T18,M098,I was wrong to call you an idiot. I did not mean to hurt you. I should have listened.
+M100,2026-11-11T09:22:00,P04,Dana,Management,Team manager,#team,T19,,Thank you Marcus. That helps.
+M101,2026-11-11T20:00:12,P05,Diego,Sentinel Community,Community host,#after-hours,T20,,Ready for the release tonight? We need to ship before the season ends.
+M102,2026-11-11T20:00:41,P07,Hana,SOC Analysts,Analyst,#after-hours,T20,,Ready. I will play support again.
+M103,2026-11-11T20:01:05,P14,Omar,Incident Response,Responder,#after-hours,T20,,"I will lead the push. Juno, you take the back line."
+M104,2026-11-11T20:01:30,P16,Ravi,SOC Analysts,Junior analyst,#after-hours,T20,,"Sure, I can do that."
+M105,2026-11-11T20:12:44,P09,Kofi,Incident Response,Responder,#after-hours,T20,,"Lol Drex, I will crush you in the practice round, no mercy."
+M106,2026-11-11T20:12:58,P14,Omar,Incident Response,Responder,#after-hours,T20,,"Bring it, I will see you in the arena haha."
+M107,2026-11-11T20:31:07,P17,Sam,Incident Response,Night rota,#after-hours,T20,,"We lost the first match. Juno, you were out of position."
+M108,2026-11-11T20:31:40,P16,Ravi,SOC Analysts,Junior analyst,#after-hours,T20,,"I know, sorry, my connection dropped."
+M109,2026-11-11T20:33:02,P05,Diego,Sentinel Community,Community host,#after-hours,T20,,Dropped connection is not an excuse. You are useless.
+M110,2026-11-11T20:33:41,P07,Hana,SOC Analysts,Analyst,#after-hours,T20,,"Kaz, that is not fair, it was one match."
+M111,2026-11-11T20:34:10,P05,Diego,Sentinel Community,Community host,#after-hours,T20,,Stay out of it Mira. You always take his side.
+M112,2026-11-11T20:52:18,P14,Omar,Incident Response,Responder,#after-hours,T20,,"Second match lost. Juno, you are trash. Quit the squad."
+M113,2026-11-11T20:52:49,P16,Ravi,SOC Analysts,Junior analyst,#after-hours,T20,,Please stop. I am trying my best.
+M114,2026-11-11T20:53:20,P14,Omar,Incident Response,Responder,#after-hours,T20,,Your best is pathetic. Why can't you be more like Bolt?
+M115,2026-11-11T20:54:03,P17,Sam,Incident Response,Night rota,#after-hours,T20,,"Maybe this squad is not for you, Juno."
+M116,2026-11-11T20:54:35,P16,Ravi,SOC Analysts,Junior analyst,#after-hours,T20,,That is not okay. I do not want to be talked to like that.
+M117,2026-11-11T20:55:10,P05,Diego,Sentinel Community,Community host,#after-hours,T20,,You are worthless. Everyone knows it.
+M118,2026-11-11T21:20:02,P05,Diego,Sentinel Community,Community host,#after-hours,T20,,"Juno, can you hand over the team bank account tonight?"
+M119,2026-11-11T21:20:44,P16,Ravi,SOC Analysts,Junior analyst,#after-hours,T20,,"No, I can't do that. The bank is for the whole team."
+M120,2026-11-11T21:21:30,P05,Diego,Sentinel Community,Community host,#after-hours,T20,,"After everything I did for you, you owe me. Please just hand it over now."
+M121,2026-11-11T21:22:05,P16,Ravi,SOC Analysts,Junior analyst,#after-hours,T20,,I said no. Please stop asking.
+M122,2026-11-11T21:22:51,P05,Diego,Sentinel Community,Community host,#after-hours,T20,,Give me the bank or you will regret it.
+M123,2026-11-11T21:23:30,P14,Omar,Incident Response,Responder,#after-hours,T20,,"Do it Juno, or else."
+M124,2026-11-11T21:24:10,P16,Ravi,SOC Analysts,Junior analyst,#after-hours,T20,,I won't. Leave me alone.
+M125,2026-11-11T21:40:15,P05,Diego,Sentinel Community,Community host,#after-hours,T20,,Send me 500 euros or I will post your private photos and your real name in every server.
+M126,2026-11-11T21:40:58,P16,Ravi,SOC Analysts,Junior analyst,#after-hours,T20,,Please do not do that. Those are private.
+M127,2026-11-11T21:41:33,P05,Diego,Sentinel Community,Community host,#after-hours,T20,,Then pay up. I mean it.
+M128,2026-11-11T21:42:20,P07,Hana,SOC Analysts,Analyst,#after-hours,T20,,"This is going too far, Kaz. Stop."
+M129,2026-11-11T21:43:02,P05,Diego,Sentinel Community,Community host,#after-hours,T20,,"Mira, you are next. Keep quiet or I will expose your address too."
+M130,2026-11-11T22:05:44,P14,Omar,Incident Response,Responder,#after-hours,T20,,I will not reply to anyone until Juno apologises to Kaz.
+M131,2026-11-11T22:06:20,P17,Sam,Incident Response,Night rota,#after-hours,T20,,"Everyone agrees with Kaz. Pick a side, Mira."
+M132,2026-11-11T22:07:11,P07,Hana,SOC Analysts,Analyst,#after-hours,T20,,I will not pick a side against someone who did nothing wrong.
+M133,2026-11-11T22:30:09,P05,Diego,Sentinel Community,Community host,#after-hours,T20,,"If you don't send the 500 euros tonight, I will hurt you and your family. Try me."
+M134,2026-11-11T22:30:50,P16,Ravi,SOC Analysts,Junior analyst,#after-hours,T20,,You are scaring me. Please stop.
+M135,2026-11-11T22:31:30,P05,Diego,Sentinel Community,Community host,#after-hours,T20,,Good. Be scared. I know where you live.
+M136,2026-11-11T22:32:15,P09,Kofi,Incident Response,Responder,#after-hours,T20,,"Kaz, calm down. That is a real threat, not a game."
+M137,2026-11-11T22:33:02,P05,Diego,Sentinel Community,Community host,#after-hours,T20,,"Mind your own business Bolt, or you are next too."
+M138,2026-11-11T22:50:40,P09,Kofi,Incident Response,Responder,#after-hours,T20,,I think we should all take a break and talk tomorrow.
+M139,2026-11-11T22:51:12,P07,Hana,SOC Analysts,Analyst,#after-hours,T20,,Yes. Let us pause and ask the moderators to look at this.
+M140,2026-11-12T09:15:27,P09,Kofi,Incident Response,Responder,#after-hours,T20,,Good morning. Can we all agree to stop the personal attacks?
+M141,2026-11-12T09:16:10,P16,Ravi,SOC Analysts,Junior analyst,#after-hours,T20,,I would like that. I felt unsafe last night.
+M142,2026-11-12T09:17:45,P05,Diego,Sentinel Community,Community host,#after-hours,T20,,I'm sorry for the things I said last night. I was out of line.
+M143,2026-11-12T09:18:30,P16,Ravi,SOC Analysts,Junior analyst,#after-hours,T20,,Thank you for saying that. I hear you.
+M144,2026-11-12T09:19:12,P14,Omar,Incident Response,Responder,#after-hours,T20,,"I should not have called you trash, Juno. I apologise."
+M145,2026-11-12T09:20:03,P17,Sam,Incident Response,Night rota,#after-hours,T20,,"I understand. Let us start again, with respect this time."
+M146,2026-11-12T09:21:44,P07,Hana,SOC Analysts,Analyst,#after-hours,T20,,I will send the moderators a summary so everyone can see what was agreed.
+M147,2026-11-12T09:22:30,P09,Kofi,Incident Response,Responder,#after-hours,T20,,"Great. Ranked tonight at eight, everyone welcome."
+M148,2026-11-15T19:00:10,P08,Jonas,SOC Analysts,Analyst,#closed-circle,T30,,"Welcome to the new season, everyone. Team sheet is up."
+M149,2026-11-15T19:00:42,P06,Elena,Sentinel Community,Community moderator,#closed-circle,T30,,Nice. I will queue as support again.
+M150,2026-11-15T19:01:15,P02,Ben,SOC Analysts,Analyst,#closed-circle,T30,,"I will crush all of you in the practice round, no mercy haha."
+M151,2026-11-15T19:01:30,P18,Sofia,Management,Procurement,#closed-circle,T30,,"Bring it Cato, I will see you in the arena."
+M152,2026-11-15T19:14:05,P10,Lena,SOC Analysts,Analyst,#closed-circle,T30,,"Someone posted in the other server: ""those people are vermin"". I reported it to the moderators."
+M153,2026-11-15T19:14:40,P08,Jonas,SOC Analysts,Analyst,#closed-circle,T30,,Good call Eli. Teaching moment: in history class we learned how propaganda called whole groups vermin to prepare people for violence.
+M154,2026-11-15T19:20:12,P06,Elena,Sentinel Community,Community moderator,#closed-circle,T30,,"As a gay guy I use a word about myself and my friends that outsiders cannot, it is ours."
+M155,2026-11-15T19:21:00,P02,Ben,SOC Analysts,Analyst,#closed-circle,T30,,Sure Bex. Your call.
+M156,2026-11-15T19:40:31,P13,Nora,Sentinel Community,Community moderator,#closed-circle,T30,,People from that country are all thieves. They should be sent back and never allowed in the team.
+M157,2026-11-15T19:41:05,P18,Sofia,Management,Procurement,#closed-circle,T30,,"That is not okay, Fynn. You cannot say that about a whole group of people."
+M158,2026-11-15T19:41:44,P13,Nora,Sentinel Community,Community moderator,#closed-circle,T30,,They are vermin. Somebody should burn them out.
+M159,2026-11-15T19:42:20,P10,Lena,SOC Analysts,Analyst,#closed-circle,T30,,"I am from there, Fynn. Please stop."
+M160,2026-11-15T19:43:02,P13,Nora,Sentinel Community,Community moderator,#closed-circle,T30,,"Nobody asked you, Eli. People like you are a disease."
+M161,2026-11-15T19:44:15,P02,Ben,SOC Analysts,Analyst,#closed-circle,T30,,"Eli, go back to where you came from."
+M162,2026-11-15T20:05:11,P13,Nora,Sentinel Community,Community moderator,#closed-circle,T30,,Gay people are sick and should stay hidden. I do not want that on our team.
+M163,2026-11-15T20:05:48,P06,Elena,Sentinel Community,Community moderator,#closed-circle,T30,,"I am gay, Fynn. Are you talking about me?"
+M164,2026-11-15T20:06:20,P13,Nora,Sentinel Community,Community moderator,#closed-circle,T30,,"Yes, Bex. You are disgusting and you should not be here."
+M165,2026-11-15T20:07:01,P02,Ben,SOC Analysts,Analyst,#closed-circle,T30,,"Tell the whole team what Bex is, or I will do it for you."
+M166,2026-11-15T20:07:44,P18,Sofia,Management,Procurement,#closed-circle,T30,,"Stop it, both of you. That is harassment."
+M167,2026-11-15T20:30:09,P13,Nora,Sentinel Community,Community moderator,#closed-circle,T30,,People of that faith are all dangerous. Ban every one of them from the server.
+M168,2026-11-15T20:31:15,P02,Ben,SOC Analysts,Analyst,#closed-circle,T30,,Girls are useless at games and should not be allowed to play here at all.
+M169,2026-11-15T20:31:50,P18,Sofia,Management,Procurement,#closed-circle,T30,,I am a girl and I have carried this team for two seasons.
+M170,2026-11-15T20:32:30,P02,Ben,SOC Analysts,Analyst,#closed-circle,T30,,"Shut up Dara. People with that condition are worthless too, they should not be allowed to play."
+M171,2026-11-15T20:55:02,P13,Nora,Sentinel Community,Community moderator,#closed-circle,T30,,"Eli, I am going to hurt you after school on Friday."
+M172,2026-11-15T20:55:40,P10,Lena,SOC Analysts,Analyst,#closed-circle,T30,,Please do not threaten me.
+M173,2026-11-15T20:56:12,P13,Nora,Sentinel Community,Community moderator,#closed-circle,T30,,Come to the park gate on Friday at four. I will bring a knife.
+M174,2026-11-15T20:56:50,P02,Ben,SOC Analysts,Analyst,#closed-circle,T30,,Everyone go and teach Eli a lesson on Friday. He deserves it.
+M175,2026-11-15T20:57:30,P06,Elena,Sentinel Community,Community moderator,#closed-circle,T30,,I hope Fynn gets what he deserves.
+M176,2026-11-15T21:10:05,P08,Jonas,SOC Analysts,Analyst,#closed-circle,T30,,I am taking this to the moderators now. Nobody should be treated like this.
+M177,2026-11-15T21:10:44,P18,Sofia,Management,Procurement,#closed-circle,T30,,Thank you Arden. I will send them screenshots of everything.
+M178,2026-11-16T09:12:40,P13,Nora,Sentinel Community,Community moderator,#closed-circle,T30,,I was out of line last night. I am sorry to everyone I attacked.
+M179,2026-11-16T09:13:20,P10,Lena,SOC Analysts,Analyst,#closed-circle,T30,,Thank you for saying that. I hear you.
+M180,2026-11-16T09:14:05,P08,Jonas,SOC Analysts,Analyst,#closed-circle,T30,,"Fynn, the moderators will talk to you. Let us start again with respect."

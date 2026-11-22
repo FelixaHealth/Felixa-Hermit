@@ -161,7 +161,7 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/usage":
                 store.record_usage(b.get("org_id"), b.get("workplace"), b.get("service"), b.get("calls", 1), b.get("tokens_in", 0), b.get("tokens_out", 0), b.get("model", ""))
             else:
-                store.record_stats(b.get("org_id"), b.get("workplace"), b.get("chats"), b.get("low", 0), b.get("medium", 0), b.get("high", 0), b.get("held", 0), b.get("people"))
+                store.record_stats(b.get("org_id"), b.get("workplace"), b.get("chats"), b.get("low", 0), b.get("medium", 0), b.get("high", 0), b.get("held", 0), b.get("people"), conflict=b.get("conflict", 0), disagreement=b.get("disagreement", 0), peak_stage=b.get("peak_stage", 0), resolved=b.get("resolved", 0))
         except ValueError as e:
             return self._err(400, str(e))
         self._json(200, {"ok": True})

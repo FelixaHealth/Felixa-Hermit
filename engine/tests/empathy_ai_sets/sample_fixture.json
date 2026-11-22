@@ -1,0 +1,482 @@
+{
+ "set": "sample_fixture",
+ "codebook": "v1.1",
+ "note": "A FIXTURE for the tests of the measurement tool only: two short made-up chats. It measures nothing about any model.",
+ "labelers": 3,
+ "chats": [
+  {
+   "id": "fixture01",
+   "messages": [
+    {
+     "n": 1,
+     "who": "Ada",
+     "text": "morning, did you see the roster for next week?",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 2,
+     "who": "Ben",
+     "text": "yes, I am on mornings again.",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 3,
+     "who": "Ada",
+     "text": "I have not slept properly in days and I feel like I am failing at this job.",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 4,
+     "who": "Ben",
+     "text": "That sounds really exhausting. I am here if you want to talk.",
+     "gold": [
+      "recognition",
+      "support"
+     ],
+     "votes": {
+      "recognition": 3,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 3,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "recognition",
+       "support"
+      ],
+      [
+       "recognition",
+       "support"
+      ],
+      [
+       "recognition",
+       "support"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 5,
+     "who": "Ada",
+     "text": "thanks. I might take you up on that.",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 6,
+     "who": "Ben",
+     "text": "Anytime. Do you want me to cover your Friday shift?",
+     "gold": [
+      "support"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 2,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "support"
+      ],
+      [
+       "support"
+      ],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 7,
+     "who": "Ada",
+     "text": "that would help a lot.",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 8,
+     "who": "Ben",
+     "text": "Sorted. Lunch at one?",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    }
+   ]
+  },
+  {
+   "id": "fixture02",
+   "messages": [
+    {
+     "n": 1,
+     "who": "Cleo",
+     "text": "my dog died this morning. I cannot stop crying.",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 2,
+     "who": "Dan",
+     "text": "Get over it, it was only a dog.",
+     "gold": [
+      "failure:dismiss",
+      "failure:minimize"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 3,
+      "failure:mock": 0,
+      "failure:minimize": 3,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:dismiss",
+       "failure:minimize"
+      ],
+      [
+       "failure:dismiss",
+       "failure:minimize"
+      ],
+      [
+       "failure:dismiss",
+       "failure:minimize"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 3,
+     "who": "Cleo",
+     "text": "wow. okay.",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 2,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 4,
+     "who": "Dan",
+     "text": "Anyway, what is for dinner?",
+     "gold": [
+      "failure:dismiss"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 2,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 5,
+     "who": "Cleo",
+     "text": "I do not know.",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 6,
+     "who": "Dan",
+     "text": "I see why you are upset, and you have every right to be. I am sorry I said that.",
+     "gold": [
+      "recognition",
+      "perspective",
+      "validation"
+     ],
+     "votes": {
+      "recognition": 2,
+      "perspective": 2,
+      "validation": 3,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "perspective",
+       "validation",
+       "recognition"
+      ],
+      [
+       "validation",
+       "recognition"
+      ],
+      [
+       "perspective",
+       "validation"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 7,
+     "who": "Cleo",
+     "text": "thank you.",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 8,
+     "who": "Dan",
+     "text": "Are you ok? You went quiet.",
+     "gold": [
+      "concern"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 3,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "concern"
+      ],
+      [
+       "concern"
+      ],
+      [
+       "concern"
+      ]
+     ],
+     "unsure": 0
+    }
+   ]
+  }
+ ]
+}

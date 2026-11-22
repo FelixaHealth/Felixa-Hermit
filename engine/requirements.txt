@@ -1,0 +1,14 @@
+# The versions this app was built and tested with (Python 3.10 or newer).
+# The app needs these to run:
+fastapi>=0.110
+uvicorn>=0.27
+httpx>=0.27
+python-multipart>=0.0.9
+pydantic>=2
+pypdf>=4                # reads PDF files. Without it every PDF is refused, and the app says how to install it (file_messages.NO_PDF_READER)
+cryptography>=42        # encrypts the offence records before they go to Google Drive or the local queue (offence_store.FernetCipher). Without it nothing is written there; tested with 50.0.2
+faster-whisper>=1       # Transcribe: turns a voice file into text on this computer (transcribe.py). Optional: without it the Transcribe tab says it is not ready
+# Only the tests need these (the app never imports them):
+pytest>=8
+Pillow>=10              # draws the made-up chat screenshots of the picture tests (tests/shots.py, phone_shots.py, audit2_shots.py); without it 3 test files do not load
+python-docx>=1.0        # one test compares the Word reader with python-docx; it is skipped when python-docx is not installed

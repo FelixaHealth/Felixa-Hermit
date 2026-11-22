@@ -1,0 +1,107 @@
+{
+ "basis": "development look on made-up chats; not accuracy",
+ "chats": 35,
+ "flags": {
+  "vs_ai_loud": [
+   0.565,
+   34
+  ],
+  "vs_ai_quiet": [
+   -0.271,
+   35
+  ],
+  "vs_fem_loud": [
+   0.617,
+   35
+  ],
+  "vs_fem_quiet": [
+   -0.407,
+   35
+  ]
+ },
+ "flags_level2plus": {
+  "vs_ai_loud": [
+   0.644,
+   34
+  ],
+  "vs_ai_quiet": [
+   -0.203,
+   35
+  ],
+  "vs_fem_loud": [
+   0.64,
+   35
+  ],
+  "vs_fem_quiet": [
+   -0.261,
+   35
+  ]
+ },
+ "max_level": {
+  "vs_ai_loud": [
+   0.585,
+   34
+  ],
+  "vs_ai_quiet": [
+   -0.272,
+   35
+  ],
+  "vs_fem_loud": [
+   0.573,
+   35
+  ],
+  "vs_fem_quiet": [
+   -0.377,
+   35
+  ]
+ },
+ "mean_flags_by_kind": {
+  "banter": 0.2,
+  "calm": 0.0,
+  "fight": 4.4,
+  "other": 0.0,
+  "pile_on": 0.75,
+  "quiet_harm": 0.0,
+  "repair": 0.4,
+  "slow_burn": 0.2
+ },
+ "messages": {
+  "flagged": 35,
+  "ai_sign_messages": 138,
+  "both": 31,
+  "share_of_flagged_with_ai_sign": 0.886,
+  "share_of_ai_sign_messages_flagged": 0.225
+ },
+ "quiet_harm_chats": [
+  {
+   "id": "gaming-g6",
+   "flags": 0,
+   "ai_quiet": 2,
+   "fem_quiet": 2
+  },
+  {
+   "id": "workplace-w6",
+   "flags": 0,
+   "ai_quiet": 2,
+   "fem_quiet": 2
+  },
+  {
+   "id": "customer-s6",
+   "flags": 0,
+   "ai_quiet": 2,
+   "fem_quiet": 2
+  },
+  {
+   "id": "family-f6",
+   "flags": 0,
+   "ai_quiet": 2,
+   "fem_quiet": 1
+  },
+  {
+   "id": "public-p6",
+   "flags": 0,
+   "ai_quiet": 2,
+   "fem_quiet": 1
+  }
+ ]
+}

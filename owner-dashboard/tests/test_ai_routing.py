@@ -9,7 +9,7 @@ from unittest import mock
 import engine_connector as ec, store, services
 
 STATE = {"engines": {}, "seen": []}
-RESULT = {"summary": {"messages_in_scope": 10, "messages_handoff": 1, "participants": ["A", "B"]}, "levels": [{"level": 1, "count": 6}, {"level": 3, "count": 3}, {"level": 5, "count": 1}]}
+RESULT = {"conflict": {"summary": {"incidents": 3}}, "summary": {"messages_in_scope": 10, "messages_handoff": 1, "participants": ["A", "B"]}, "levels": [{"level": 1, "count": 6}, {"level": 3, "count": 3}, {"level": 5, "count": 1}]}
 
 class Fake(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -21,6 +21,7 @@ class Fake(BaseHTTPRequestHandler):
     def do_POST(self):
         n = int(self.headers.get("Content-Length", 0)); body = self.rfile.read(n)
         if self.path == "/api/upload": return self._send({"upload_id": "u1"})
+        if self.path.endswith("/tracks"): return self._send({"talk_flow": {"exchanges": [{"messages": [{"stance": "disagree"}, {"stance": "agree"}, {"stance": "disagree"}]}]}, "escalation": {"summary": {"highest_stage": "S3", "resolved": 2}}})
         if self.path == "/api/analyse": STATE["seen"].append(json.loads(body)["engine"]["key"]); return self._send({"job_id": "j1"})
         self.send_response(404); self.end_headers()
 
@@ -31,7 +32,7 @@ class T(unittest.TestCase):
         ec.BASE = f"http://127.0.0.1:{cls.srv.server_address[1]}"
         cls.rec = []  # the store is replaced by stubs: this test never writes to the shared database
         cls.patches = [mock.patch.object(store, "find_workplace", lambda o, w: {"name": w}),
-                       mock.patch.object(store, "record_stats", lambda *a: cls.rec.append(("stats",) + a)),
+                       mock.patch.object(store, "record_stats", lambda *a, **k: cls.rec.append(("stats",) + a + (k,))),
                        mock.patch.object(store, "record_usage", lambda *a: cls.rec.append(("usage",) + a))]
         for x in cls.patches: x.start()
     @classmethod
@@ -44,6 +45,21 @@ class T(unittest.TestCase):
         STATE["engines"] = {"ollama": True, "rules": True}
         self.assertEqual(ec.status(), {"connected": True, "engine": "hermit_engine"})
         r = ec.analyse("t", "Main", "c.txt", b"x"); self.assertEqual(r["engine"], "hermit_engine"); self.assertEqual(STATE["seen"], ["ollama"]); self.assertEqual(self.rec[-1][3], "hermit_engine")
+    def test_conflict_disagreement_and_stage_are_read_and_stored(self):
+        STATE["engines"] = {"ollama": False, "rules": True}
+        r = ec.analyse("t", "Main", "c.txt", b"x")
+        self.assertEqual((r["conflict"], r["disagreement"], r["peak_stage"], r["resolved"]), (3, 2, 3, 2))
+        self.assertEqual(self.rec[-2][-1], {"conflict": 3, "disagreement": 2, "peak_stage": 3, "resolved": 2})
+    def test_second_reading_failure_still_counts_the_chat(self):
+        STATE["engines"] = {"ollama": False, "rules": True}
+        old = ec._post_json
+        def boom(path, body, timeout=30):
+            if path.endswith("/tracks"): raise RuntimeError("down")
+            return old(path, body, timeout)
+        ec._post_json = boom
+        try: r = ec.analyse("t", "Main", "c.txt", b"x")
+        finally: ec._post_json = old
+        self.assertEqual((r["chats"], r["conflict"], r["disagreement"], r["peak_stage"]), (10, 3, 0, 0))
     def test_falls_back_to_word_rules(self):
         STATE["engines"] = {"ollama": False, "rules": True}
         r = ec.analyse("t", "Main", "c.txt", b"x"); self.assertEqual(r["engine"], "word_rules"); self.assertEqual(STATE["seen"], ["rules"])

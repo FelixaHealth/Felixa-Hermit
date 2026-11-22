@@ -34,6 +34,9 @@ def conn():
     CREATE INDEX IF NOT EXISTS ix_stats ON stats(workplace_id, ts);
     CREATE INDEX IF NOT EXISTS ix_usage ON usage(workplace_id, ts);
     """)
+    have = {r[1] for r in c.execute("PRAGMA table_info(stats)")}
+    for col in ("conflict", "disagreement", "peak_stage", "resolved"):   # numbers from the engine's conflict, disagreement and escalation readings
+        if col not in have: c.execute(f"ALTER TABLE stats ADD COLUMN {col} INTEGER NOT NULL DEFAULT 0")
     if c.execute("SELECT 1 FROM sqlite_master WHERE name='owners'").fetchone():
         c.execute("INSERT OR IGNORE INTO users(email,pw_hash,totp_secret,totp_last,is_owner,created) SELECT email,pw_hash,totp_secret,totp_last,1,created FROM owners")
         c.execute("DROP TABLE owners"); c.commit()
@@ -225,12 +228,14 @@ def record_usage(org_id, workplace, service, calls, tokens_in, tokens_out, model
         c.execute("INSERT INTO usage(ts,workplace_id,service,model,calls,tokens_in,tokens_out) VALUES(?,?,?,?,?,?,?)",
                   (ts or int(time.time()), wid, service, model, calls, tokens_in, tokens_out))
 
-def record_stats(org_id, workplace, chats, low, medium, high, held, people=None, ts=None):
+def record_stats(org_id, workplace, chats, low, medium, high, held, people=None, ts=None, conflict=0, disagreement=0, peak_stage=0, resolved=0):
     wid = find_workplace(org_id, workplace)
     if wid is None: raise ValueError("unknown workplace")
     vals = [_n(v, n) for v, n in ((chats, "chats"), (low, "low"), (medium, "medium"), (high, "high"), (held, "held"))]
+    ex = [_n(v, n) for v, n in ((conflict, "conflict"), (disagreement, "disagreement"), (peak_stage, "peak_stage"), (resolved, "resolved"))]
+    if ex[2] > 4: raise ValueError("peak_stage must be 0 to 4")
     with db() as c:
-        c.execute("INSERT INTO stats(ts,workplace_id,chats,low,medium,high,held) VALUES(?,?,?,?,?,?,?)", (ts or int(time.time()), wid, *vals))
+        c.execute("INSERT INTO stats(ts,workplace_id,chats,low,medium,high,held,conflict,disagreement,peak_stage,resolved) VALUES(?,?,?,?,?,?,?,?,?,?,?)", (ts or int(time.time()), wid, *vals, *ex))
         if people is not None:
             c.execute("UPDATE workplaces SET people=? WHERE id=?", (_n(people, "people"), wid))
 
@@ -308,11 +313,13 @@ def results(org_id, wid, owner=True):
             s = c.execute("SELECT COALESCE(SUM(chats),0) ch, COALESCE(SUM(low+medium+high+held),0) fl FROM stats WHERE workplace_id=? AND ts>=? AND ts<?", (wid, a, b)).fetchone()
             weeks.append({"label": "Now" if i == 0 else f"-{i}w", "chats": s["ch"], "flags": s["fl"]})
         lv = c.execute("SELECT COALESCE(SUM(low),0) l, COALESCE(SUM(medium),0) m, COALESCE(SUM(high),0) h, COALESCE(SUM(held),0) d FROM stats WHERE workplace_id=? AND ts>=?", (wid, now - 30 * DAY)).fetchone()
+        bh = c.execute("SELECT COALESCE(SUM(conflict),0) c, COALESCE(SUM(disagreement),0) d, COALESCE(SUM(resolved),0) r, COALESCE(MAX(peak_stage),0) p FROM stats WHERE workplace_id=? AND ts>=?", (wid, now - 30 * DAY)).fetchone()
         usage = _usage_rows(c, "AND w.id=?", [wid])
     cw, fw = weeks[-1]["chats"], weeks[-1]["flags"]
     return {"organization": w["oname"], "workplace": w["name"], "region": w["region"], "people": w["people"], "chats_week": cw, "flags_week": fw,
             "flag_rate": round(100 * fw / cw, 2) if cw else 0, "weeks": weeks,
             "levels": [{"level": n, "count": v} for n, v in zip(("Low", "Medium", "High", "Held for review"), (lv["l"], lv["m"], lv["h"], lv["d"]))],
+            "behaviour": [{"label": "Conflict incidents", "count": bh["c"]}, {"label": "Disagreements", "count": bh["d"]}, {"label": "Episodes resolved", "count": bh["r"]}, {"label": "Highest stage (S0 to S4)", "count": bh["p"]}],
             "usage": usage if owner else _public_usage(usage)}
 
 

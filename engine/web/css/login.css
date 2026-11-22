@@ -1,0 +1,8 @@
+.login { max-width: 22rem; margin: 12vh auto 0; padding: 0 1rem; text-align: center; }
+.login-mark { width: 56px; height: 56px; }
+.login h1 { font-size: 1.4rem; margin: .6rem 0 .4rem; }
+.login form { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; margin-top: 1rem; text-align: left; }
+.login input, .login button { min-height: 44px; font: inherit; padding: 0 .75rem; border-radius: 8px; box-sizing: border-box; }
+.login input { border: 1px solid currentColor; background: transparent; color: inherit; }
+.login button { cursor: pointer; }
+#login-err { min-height: 1.4em; margin: 0; font-weight: 600; }

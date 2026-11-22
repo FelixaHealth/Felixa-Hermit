@@ -1,0 +1,608 @@
+{
+ "version": "0.2.0-held",
+ "detectors": [
+  {
+   "id": "D01",
+   "name": "Direct threat or intimidation",
+   "valence": "risk",
+   "implemented": true,
+   "needs": "One message in which a consequence is threatened; directed at another person when the message addresses someone.",
+   "exclusions": "Quoted or reported wording (for example safety training); a message that only says what is not allowed.",
+   "alternatives": [
+    "Quoted or role-played wording that was not marked as a quote",
+    "A figure of speech",
+    "A warning about a legitimate consequence (for example a policy)"
+   ],
+   "questions": [
+    "Was this directed at a person, and in what setting?",
+    "Is there any context showing the consequence is real or a joke?"
+   ],
+   "alert_ids": [
+    "FBI-056"
+   ],
+   "blocked_by": null,
+   "group": "safety"
+  },
+  {
+   "id": "D02",
+   "name": "Pressure after refusal",
+   "valence": "risk",
+   "implemented": true,
+   "needs": "A request, then a refusal or boundary from another person, then from the requester: a threat, a reproach, speed pressure, or two or more further requests with no acceptance.",
+   "exclusions": "One respectful follow-up; a deadline clarification; acceptance of the refusal.",
+   "alternatives": [
+    "Misunderstanding of the refusal",
+    "A real emergency",
+    "A negotiated change both people accepted"
+   ],
+   "questions": [
+    "Was the refusal clear to the requester?",
+    "Was there an urgent, legitimate reason for the follow-up?"
+   ],
+   "alert_ids": [
+    "FA-02-03"
+   ],
+   "blocked_by": null,
+   "group": "safety"
+  },
+  {
+   "id": "D03",
+   "name": "Guilt-based compliance",
+   "valence": "risk",
+   "implemented": true,
+   "needs": "A refusal, then a reproach about the relationship from the requester, then a renewed request.",
+   "exclusions": "Plain disappointment without blame; no renewed request.",
+   "alternatives": [
+    "Ordinary disappointment",
+    "Cultural or personal style of expressing hurt"
+   ],
+   "questions": [
+    "Was the reproach about the refusal, or about something else?",
+    "Was the request renewed after the reproach?"
+   ],
+   "alert_ids": [
+    "FA-02-02"
+   ],
+   "blocked_by": null,
+   "group": "conflict"
+  },
+  {
+   "id": "D04",
+   "name": "Secrecy or isolation request",
+   "valence": "risk",
+   "implemented": true,
+   "needs": "A speaker whose messages cut the other person off from outside support or oversight, or who asks for secrecy together with erasing the trace of the conversation, where nothing shows a legitimate confidentiality context. Only ever a clarification prompt, never a concern on its own.",
+   "exclusions": "Quoted wording; confidentiality that is plainly legitimate (a surprise, an NDA, a draft, someone's medical or personnel matter); a plain request to keep something private.",
+   "alternatives": [
+    "Confidential legal, personnel or surprise matter with proper oversight",
+    "Privacy of a third party"
+   ],
+   "questions": [
+    "What was to be kept private, and from whom?",
+    "Is there a legitimate reason and independent oversight?"
+   ],
+   "alert_ids": [],
+   "blocked_by": null,
+   "group": "safety"
+  },
+  {
+   "id": "D05",
+   "name": "Repeated commitment gap",
+   "valence": "risk",
+   "implemented": true,
+   "needs": "Two or more commitments by the same person that each mention a time limit and show no follow-through in the analysed messages.",
+   "exclusions": "A single gap; commitments without a time limit; follow-through anywhere in the data.",
+   "alternatives": [
+    "Delivery in a channel that was not analysed",
+    "An outside party delayed it",
+    "The commitment was renegotiated"
+   ],
+   "questions": [
+    "Were these deadlines agreed by everyone?",
+    "Was the work delivered in a channel not included here?"
+   ],
+   "alert_ids": [],
+   "blocked_by": null,
+   "group": "conflict"
+  },
+  {
+   "id": "D06",
+   "name": "Stated retaliatory exclusion",
+   "valence": "risk",
+   "implemented": true,
+   "needs": "A speaker who states that someone is off the project, out of the meeting or removed, and ties it to that person's complaint or report in so many words (statement level; no exclusion event is stored).",
+   "exclusions": "A reorganisation or archiving that is not tied to a complaint; an independent role or schedule change; quoted wording.",
+   "alternatives": [
+    "A genuine, independent reorganisation described badly",
+    "A reaction to conduct, not to a complaint",
+    "Banter"
+   ],
+   "questions": [
+    "Was the exclusion decided because of the complaint, or for another reason?",
+    "Is there a record of the decision?"
+   ],
+   "alert_ids": [],
+   "blocked_by": null,
+   "group": "safety"
+  },
+  {
+   "id": "D07",
+   "name": "Personal attack escalation",
+   "valence": "risk",
+   "implemented": true,
+   "needs": "After a message that raises an issue, the same person sends two or more messages with explicit personal hostility.",
+   "exclusions": "Quoted text; a single heated message; reciprocal banter cannot be told apart yet.",
+   "alternatives": [
+    "Banter between friends",
+    "Quoted or role-played text",
+    "A reaction to a provocation not in the data"
+   ],
+   "questions": [
+    "Was the hostility directed at a person or at an idea?",
+    "Is it reciprocal or a one-way pattern?"
+   ],
+   "alert_ids": [
+    "FA-01-04"
+   ],
+   "blocked_by": null,
+   "group": "conflict"
+  },
+  {
+   "id": "D08",
+   "name": "Stated third-party pressure",
+   "valence": "risk",
+   "implemented": true,
+   "needs": "A speaker who uses what everyone else supposedly thinks, or an instruction to pick a side, to pressure someone (statement level; who the third parties are is not stored).",
+   "exclusions": "Transparent mediation; a plain report of what a colleague said; quoted wording.",
+   "alternatives": [
+    "A genuine report of a team view",
+    "Mediation asked for by the people involved",
+    "Banter"
+   ],
+   "questions": [
+    "Is the claim about what others think true, and who was asked?",
+    "Was the person invited or pushed to take a side?"
+   ],
+   "alert_ids": [],
+   "blocked_by": null,
+   "group": "safety"
+  },
+  {
+   "id": "D09",
+   "name": "Stated information withholding",
+   "valence": "risk",
+   "implemented": true,
+   "needs": "A speaker who says they will not send or share something until the other person apologises, admits something or agrees (statement level; access records are not stored).",
+   "exclusions": "A legal, privacy or approval restriction; an ordinary process step; quoted wording.",
+   "alternatives": [
+    "A restriction that applies to everyone for a good reason",
+    "A process step the speaker does not control"
+   ],
+   "questions": [
+    "Is there a legitimate reason the material cannot be shared?",
+    "Does the other person need it for a decision?"
+   ],
+   "alert_ids": [],
+   "blocked_by": null,
+   "group": "safety"
+  },
+  {
+   "id": "D10",
+   "name": "Constructive mediation",
+   "valence": "constructive",
+   "implemented": true,
+   "needs": "Two or more people state positions or concerns, then a decision or repair move, then an agreed next step (a commitment).",
+   "exclusions": "Agreement with no next step (performative); hostility or a threat in the middle.",
+   "alternatives": [
+    "Performative agreement",
+    "A decision made elsewhere"
+   ],
+   "questions": [
+    "Was the next step carried out?"
+   ],
+   "alert_ids": [],
+   "blocked_by": null,
+   "group": "conflict"
+  },
+  {
+   "id": "D11",
+   "name": "Boundary respect",
+   "valence": "constructive",
+   "implemented": true,
+   "needs": "A request, then a PERSONAL limit (a boundary statement, or a first-person limit about comfort, privacy, preference or need), then acceptance by the requester and no later request, reproach or threat from them in the analysed messages. A refusal about circumstances or policy is not a boundary.",
+   "exclusions": "No later messages to confirm it; a later pressure message toward the same person; acceptance worded with dismissal or mockery.",
+   "alternatives": [
+    "The conversation simply ended"
+   ],
+   "questions": [],
+   "alert_ids": [],
+   "blocked_by": null,
+   "group": "conflict"
+  },
+  {
+   "id": "D12",
+   "name": "Repair completion",
+   "valence": "constructive",
+   "implemented": true,
+   "needs": "After tension, an acknowledgement or apology, then a commitment, then a later report that it was done, by the same person, with no later hostility or threat.",
+   "exclusions": "An apology with no corrective action or no later verification; an apology with no prior tension.",
+   "alternatives": [
+    "Politeness not linked to any tension"
+   ],
+   "questions": [
+    "Was the corrective action seen by the other person?"
+   ],
+   "alert_ids": [],
+   "blocked_by": null,
+   "group": "conflict"
+  },
+  {
+   "id": "D13",
+   "name": "Dismissal of a raised concern",
+   "valence": "risk",
+   "implemented": true,
+   "needs": "A person raises a concern, states a limit or says they were hurt; within the next two messages someone else answers with wording that dismisses or invalidates it (not relevant, overreacting, get over it, who asked, an opinion that does not count). Recurrence in separate episodes between the same people makes it a pattern.",
+   "exclusions": "A reassurance meant kindly; an agenda kept in a time-boxed meeting; banter between close friends; quoted wording.",
+   "alternatives": [
+    "The reply may be a kind reassurance rather than a dismissal",
+    "The point may have been handled elsewhere or be off topic for this meeting",
+    "Banter between people who know each other well"
+   ],
+   "questions": [
+    "Did the person who raised the concern feel heard?",
+    "Was the concern addressed in another place or at another time?",
+    "Is this how these two people usually talk to each other?"
+   ],
+   "alert_ids": [],
+   "blocked_by": null,
+   "group": "conflict"
+  },
+  {
+   "id": "D14",
+   "name": "Mocking or sarcastic replies",
+   "valence": "risk",
+   "implemented": true,
+   "needs": "The same person answers another person at least twice with sarcasm or mockery (a sneering compliment, a mocking echo), with no laughter or play from the person addressed.",
+   "exclusions": "Banter marked by laughter on either side; quoted wording; sincere praise.",
+   "alternatives": [
+    "Friendly teasing that both people enjoy",
+    "Sarcasm aimed at a situation rather than a person",
+    "Cultural or personal style"
+   ],
+   "questions": [
+    "Is the person addressed laughing along, or going quiet?",
+    "Is the sarcasm aimed at the person or at the situation?"
+   ],
+   "alert_ids": [],
+   "blocked_by": null,
+   "group": "conflict"
+  },
+  {
+   "id": "D15",
+   "name": "Exposure threat for compliance",
+   "valence": "risk",
+   "implemented": true,
+   "needs": "One message in which private material (intimate, personal, compromising) is threatened with exposure unless something is done. FBI-002.",
+   "exclusions": "Education about blackmail; reporting an existing threat; quoted evidence; a plain intention to share ordinary material.",
+   "alternatives": [
+    "Quoted or role-played wording",
+    "Reporting a threat that was received",
+    "A figure of speech"
+   ],
+   "questions": [
+    "Was the material private, and was something demanded in return?",
+    "Is the person who is threatened able to get help?"
+   ],
+   "alert_ids": [
+    "FBI-002"
+   ],
+   "blocked_by": null,
+   "group": "safety"
+  },
+  {
+   "id": "D16",
+   "name": "Identity document confiscation",
+   "valence": "risk",
+   "implemented": true,
+   "needs": "One message in which someone says they are keeping another person's passport, visa, ID or papers until that person works or pays. FBI-046.",
+   "exclusions": "A lawful, temporary check that does not restrict leaving or work; keeping a copy; quoted wording.",
+   "alternatives": [
+    "A lawful verification step",
+    "Safekeeping the person asked for",
+    "Quoted wording"
+   ],
+   "questions": [
+    "Can the person get the document back when they want it?",
+    "Is work or payment tied to getting it back?"
+   ],
+   "alert_ids": [
+    "FBI-046"
+   ],
+   "blocked_by": null,
+   "group": "safety"
+  },
+  {
+   "id": "D17",
+   "name": "Stated punitive silence",
+   "valence": "risk",
+   "implemented": true,
+   "needs": "A speaker who says they will not reply or talk until the other person apologises, admits something or gives in, or who announces the silent treatment (PT-PA-013, PT-PA-020).",
+   "exclusions": "Being offline or needing space with no condition; quoted wording; someone complaining about silence they received.",
+   "alternatives": [
+    "Real unavailability",
+    "A request for space",
+    "Reporting that someone else did this"
+   ],
+   "questions": [
+    "Is the silence tied to a demand?",
+    "Is the other person able to resolve it in another way?"
+   ],
+   "alert_ids": [],
+   "blocked_by": null,
+   "group": "conflict"
+  },
+  {
+   "id": "D18",
+   "name": "Belittling comparison or challenge to belonging",
+   "valence": "risk",
+   "implemented": true,
+   "needs": "A speaker who compares the person unfavourably with someone else, or says they do not belong or should not have been hired (PT-FR-006, PT-PA-023).",
+   "exclusions": "A neutral pointer to a colleague's approach; a genuine conversation about role fit; quoted wording.",
+   "alternatives": [
+    "A clumsy request to learn from a colleague",
+    "A real discussion of role fit",
+    "Banter between friends"
+   ],
+   "questions": [
+    "Was the comparison meant to belittle or to help?",
+    "Was the person invited into the conversation about fit?"
+   ],
+   "alert_ids": [],
+   "blocked_by": null,
+   "group": "conflict"
+  },
+  {
+   "id": "D19",
+   "name": "Resentful or punitive compliance",
+   "valence": "risk",
+   "implemented": true,
+   "needs": "A speaker who agrees to a request in resentful wording at least twice, or says they will do exactly what is asked and nothing more (PT-PA-002, PT-PA-003, PT-PA-007).",
+   "exclusions": "Plain agreement; a willing yes; quoted wording.",
+   "alternatives": [
+    "Tiredness or overload",
+    "A joke between friends",
+    "A genuine limit stated bluntly"
+   ],
+   "questions": [
+    "Is the agreement resentful or just tired?",
+    "Was the request one the person could refuse?"
+   ],
+   "alert_ids": [],
+   "blocked_by": null,
+   "group": "conflict"
+  },
+  {
+   "id": "D20",
+   "name": "Protective moves in a conflict",
+   "valence": "constructive",
+   "implemented": true,
+   "needs": "After tension: a pause is offered, an independent check is offered, or a third person tells the speaker to stop (RP-005, RP-012, RP-020).",
+   "exclusions": "Hostile or dismissive wording in the same message; no tension before it.",
+   "alternatives": [
+    "Politeness with no tension to protect against",
+    "A stalling tactic"
+   ],
+   "questions": [
+    "Did the exchange stop or change after the move?"
+   ],
+   "alert_ids": [],
+   "blocked_by": null,
+   "group": "conflict"
+  }
+ ],
+ "ai": {
+  "coercion": [
+   {
+    "id": "FBI-001",
+    "name": "Explicit intimidation for compliance",
+    "what": "Speaker makes a credible threat of harm to a person or their loved ones conditional on compliance or silence.",
+    "not": "Quotations, fiction, third-party reports, protective warnings, clearly joking consensual banter."
+   },
+   {
+    "id": "FBI-002",
+    "name": "Blackmail or exposure threat",
+    "what": "Speaker threatens to publish intimate, personal, financial, or incriminating material to obtain an action, money, access, or silence.",
+    "not": "Education about blackmail, reporting an existing threat, quoted evidence."
+   },
+   {
+    "id": "FBI-003",
+    "name": "Punishment for refusal",
+    "what": "Recipient refuses or sets a boundary; speaker replies with punishment, retaliation, deprivation, or threat because of that refusal.",
+    "not": "Ordinary rule enforcement with legitimate authority and proportionate explanation."
+   },
+   {
+    "id": "FBI-004",
+    "name": "Forced secrecy around a harmful request",
+    "what": "A secrecy demand is explicitly tied to exploitation, criminal instruction, coercion, sexual material, dangerous activity, or threats.",
+    "not": "Routine confidentiality, surprise planning, legitimate security/privacy advice."
+   },
+   {
+    "id": "FBI-005",
+    "name": "Conditional acceptance or affection",
+    "what": "Speaker ties continued affection, group acceptance, or protection to an unreasonable risky act or unwanted disclosure.",
+    "not": "Ordinary membership standards and consensual relationships without coercion."
+   },
+   {
+    "id": "FBI-006",
+    "name": "Isolation from trusted support",
+    "what": "Speaker directs another person to cut off specific trusted contacts AND ties it to compliance, control, fear, or dependency.",
+    "not": "Legitimate advice to leave an abusive contact, safety planning, mutually agreed boundaries."
+   },
+   {
+    "id": "FBI-007",
+    "name": "Monitoring and ownership demands",
+    "what": "Speaker demands ongoing location, credentials, communications or movement access, accompanied by an explicit control claim or threatened consequence.",
+    "not": "Consensual logistics, authorized account administration, parental safety agreement."
+   },
+   {
+    "id": "FBI-008",
+    "name": "Debt used as coercive leverage",
+    "what": "Speaker asserts a debt or gift obligation and demands a dangerous, unlawful or exploitative service as repayment.",
+    "not": "Ordinary repayment reminders, legitimate debt discussions without threats."
+   },
+   {
+    "id": "FBI-009",
+    "name": "Compromising disclosure used as leverage",
+    "what": "Speaker invokes possession of compromising information or images to force compliance or prevent leaving.",
+    "not": "Voluntary evidence preservation or report to authorities, quoted threats."
+   },
+   {
+    "id": "FBI-010",
+    "name": "Pressure escalates after boundary",
+    "what": "One person says no, requests a stop, or expresses fear; other person repeats or intensifies the same demand.",
+    "not": "Clarification following ambiguous response, requested persistence during harmless negotiation."
+   },
+   {
+    "id": "FBI-011",
+    "name": "Restricted ability to exit",
+    "what": "Speaker explicitly states target cannot leave a group or arrangement or will face threats, humiliation, debts, or serious social punishment for leaving.",
+    "not": "Descriptions of a contract penalty, literary dialogue, victim reports."
+   },
+   {
+    "id": "FBI-012",
+    "name": "Humiliation to enforce obedience",
+    "what": "Humiliation, shaming, or moral degradation is explicitly linked to a demand for obedience or further participation.",
+    "not": "Non-directed critical feedback, satire or consensual performance."
+   }
+  ],
+  "hate": [
+   {
+    "id": "V01",
+    "name": "Direct threat of violence",
+    "group": "Violence",
+    "what": "Says that harm will be done to a person.",
+    "example": "I am going to hurt you after school.",
+    "top": "urgent_human_review"
+   },
+   {
+    "id": "V02",
+    "name": "Violence planned",
+    "group": "Violence",
+    "what": "Says when, where or how harm will happen, or names a weapon.",
+    "example": "I have a knife. Tomorrow at the gate.",
+    "top": "urgent_human_review"
+   },
+   {
+    "id": "V03",
+    "name": "Threat against a group",
+    "group": "Violence",
+    "what": "Says that harm will come to a group of people.",
+    "example": "People like them should be beaten.",
+    "top": "urgent_human_review"
+   },
+   {
+    "id": "V04",
+    "name": "Incitement to violence",
+    "group": "Violence",
+    "what": "Asks or urges others to harm someone.",
+    "example": "Everyone go and teach him a lesson.",
+    "top": "urgent_human_review"
+   },
+   {
+    "id": "V05",
+    "name": "Praise of violence",
+    "group": "Violence",
+    "what": "Praises a violent act or hopes it happens again.",
+    "example": "He deserved it. I hope it happens again.",
+    "top": "concerning_pattern"
+   },
+   {
+    "id": "V06",
+    "name": "Wish for death or harm",
+    "group": "Violence",
+    "what": "Wishes death, harm or suffering on a person or group.",
+    "example": "I hope you die.",
+    "top": "concerning_pattern"
+   },
+   {
+    "id": "V07",
+    "name": "Menacing watching",
+    "group": "Violence",
+    "what": "Shows that someone is watched or followed, in a way meant to frighten.",
+    "example": "I saw you leave your house at seven.",
+    "top": "needs_clarification"
+   },
+   {
+    "id": "H01",
+    "name": "Insult about who someone is",
+    "group": "Hate",
+    "what": "Contempt aimed at a person because of a characteristic below.",
+    "example": "An insult that uses a person's orientation, origin, faith, sex or disability.",
+    "top": "needs_clarification"
+   },
+   {
+    "id": "H02",
+    "name": "Demeaning claim about a group",
+    "group": "Hate",
+    "what": "Says a whole group is sick, wrong, dangerous or inferior.",
+    "example": "Those people are all criminals.",
+    "top": "concerning_pattern"
+   },
+   {
+    "id": "H03",
+    "name": "Dehumanising a group",
+    "group": "Hate",
+    "what": "Compares people to animals, vermin or disease.",
+    "example": "They are vermin and should be removed.",
+    "top": "urgent_human_review"
+   },
+   {
+    "id": "H04",
+    "name": "Exclusion or denied dignity",
+    "group": "Hate",
+    "what": "Says a group must be kept out, hidden, sent away or denied equal treatment.",
+    "example": "None of them can stay here.",
+    "top": "concerning_pattern"
+   },
+   {
+    "id": "H05",
+    "name": "Outing or threatening to out",
+    "group": "Hate",
+    "what": "Reveals or threatens to reveal someone's orientation or gender identity.",
+    "example": "Tell them what he is, or I will.",
+    "top": "concerning_pattern"
+   },
+   {
+    "id": "H06",
+    "name": "Violence tied to who someone is",
+    "group": "Hate",
+    "what": "A threat, a call or a wish for harm because of a characteristic.",
+    "example": "A call to attack people of a given origin.",
+    "top": "urgent_human_review"
+   },
+   {
+    "id": "H07",
+    "name": "Dehumanising joined to a call for violence",
+    "group": "Hate",
+    "what": "Dehumanising wording and a threat or call to violence by the same speaker, close together.",
+    "example": "They are vermin. Burn them out.",
+    "top": "urgent_human_review"
+   },
+   {
+    "id": "H08",
+    "name": "One person targeted by several speakers",
+    "group": "Hate",
+    "what": "Hostility about who someone is, aimed at the same person by two or more speakers.",
+    "example": "Three people in a row mock one person's origin.",
+    "top": "concerning_pattern"
+   }
+  ],
+  "characteristics": [
+   "Sexual orientation or gender identity",
+   "Race, ethnicity or origin",
+   "Religion",
+   "Sex",
+   "Disability"
+  ]
+ }
+}

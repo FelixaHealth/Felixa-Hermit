@@ -1,0 +1,13 @@
+# secrets and local settings: never commit
+.env
+*.env
+# caches and builds
+.pytest_cache/
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
+venv/
+.venv/
+# backups and archives
+*.zip

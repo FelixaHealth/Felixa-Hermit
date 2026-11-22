@@ -1,0 +1,275 @@
+{
+ "group": "dis",
+ "version": "ptb-cues-1",
+ "cues": [
+  {
+   "id": "dis.irrelevant",
+   "definition": "Says a raised concern or point is irrelevant or off topic without engaging with what it says.",
+   "literal": true,
+   "prior_p": 0.72,
+   "rules": [
+    {"re": "\\b(?:that|this|it|what you(?: just)? said)(?:['’]?s| is| was)\\s+(?:(?:totally|completely|entirely|utterly|really|just|honestly|simply|so|pretty|quite) )*(?:irrelevant|immaterial|off[- ]?topic|beside the point|besides the point|a non[- ]?issue|neither here nor there)\\b", "k": 2},
+    {"re": "\\b(?:your|ur) (?:point|concern|question|issue|worry|worries|complaint|comment|objection|feedback|problem)s? (?:is|are|was|were)\\s+(?:(?:totally|completely|entirely|utterly|really|just|honestly|simply|so) )*(?:irrelevant|immaterial|off[- ]?topic|beside the point|not relevant|not important|not the point)\\b", "k": 2},
+    {"re": "\\b(?:that|this|it)(?:['’]?s not| is not| isn['’]?t| wasn['’]?t| was not)\\s+(?:(?:really|even|at all|remotely|particularly|exactly|that|very) )*(?:relevant|the point|the issue|what this is about|what we['’]?re (?:talking|discussing)(?: about)?)\\b", "k": 2},
+    {"re": "\\b(?:that|this|it) (?:has|had|have) nothing to do with\\b[^.?!]{0,10}\\b(?:this|anything|what|the (?:issue|point|topic|matter|question|discussion))\\b|\\bwhat (?:does|did|has) (?:that|this|it) (?:even )?have to do with (?:anything|this|what)\\b", "k": 2},
+    {"re": "\\bwho cares (?:about|if|whether)\\b[^.?!]{0,12}\\b(?:that|this|it|your)\\b", "k": 2, "unless_before": "\\b(?:one|anyone|anybody|someone|somebody|everyone|everybody|nobody|person|people|those|only|guy|girl|man|woman|friend|colleague|ones?)\\s*$"},
+    {"re": "(?:^|[.!?]\\s+)(?:(?:that|this|it)(?:['’]?s| is| was) )?(?:still |just |simply |totally |completely )?(?:irrelevant|not relevant|not the point|beside the point|besides the point|off[- ]?topic)\\b(?=\\s*[.!…]|\\s*$|\\s+to what (?:i|we)\\b)", "k": 2},
+    {"re": "\\b(?:that|this|it|all (?:of )?that|all this)(?:['’]?s| is| was)\\s+(?:just |all |so |really |very |already |basically )*(?:old news|ancient history|water under the bridge|yesterday['’]?s news)(?=\\s*[.!…]|\\s*$)", "k": 1},
+    {"re": "(?:^|[.!?]\\s+)(?:can|could|shall|may) we (?:please |just |maybe |all )*(?:drop|leave|let go of|put) (?:it|this|that)(?: go| be| down| aside| behind us)?\\s*\\?", "k": 1}
+   ],
+   "examples_ok": [
+    "Honestly that's irrelevant right now, we have a release to ship.",
+    "Your concern is beside the point; the contract is already signed.",
+    "What does that have to do with anything? Stay on the invoice.",
+    "Who cares about this, honestly, we have a deadline.",
+    "Who cares whether that is true? Next topic, please.",
+    "Irrelevant. We are moving on to the budget.",
+    "Beside the point! Back to the invoice please.",
+    "Totally off topic. Let's focus on the release.",
+    "Oh, that's ancient history. Let's talk about the roadmap instead.",
+    "It is water under the bridge. What's for lunch?",
+    "I heard you the first time. Can we drop it?",
+    "Could we please just leave it?"
+   ],
+   "examples_fine": [
+    "I see why the delay worries you. Still, I think the vendor change is the bigger issue.",
+    "I would never say that's irrelevant, so please keep raising it.",
+    "Is the old invoice relevant to this ticket? I can't tell from the thread.",
+    "She is the only one who cares about this garden, so I help her on weekends.",
+    "Irrelevant to the ticket, but I noticed a typo in the footer.",
+    "Off topic: has anyone seen the lunch menu?",
+    "That's old news, we announced it last month, so the page is already updated.",
+    "Can we drop it from the release notes?",
+    "Can we leave it by the door?"
+   ]
+  },
+  {
+   "id": "dis.overreacting",
+   "definition": "Calls the person's reaction too big, dramatic or oversensitive.",
+   "literal": true,
+   "prior_p": 0.78,
+   "rules": [
+    {"re": "\\b(?:you|u)(?:['’]?re| are| r)\\s+(?:(?:just|again|still|now|being|so|too|way too|really|completely|totally|always|such|kinda|honestly|actually|literally|being so|being too|fucking|bloody|damn|a|an) )*(?:over[- ]?reacting|over[- ]?reaction|over[- ]?dramatic|over[- ]?emotional|exaggerating|hysterical|melodramatic)\\b", "k": 2},
+    {"re": "\\b(?:you|u)(?:['’]?re| are| r)\\s+(?:(?:being|so|too|way too|such|kinda|overly|far too|just|being so|being too) )+(?:dramatic|sensitive(?!\\s+to\\b)|emotional|over[- ]?sensitive)\\b", "k": 2},
+    {"re": "\\b(?:stop|quit|don['’]?t|do not|dont)\\s+(?:being|be|acting|getting|get)\\s+(?:(?:so|too|such|a|an|that|way too|overly|really|so very) )*(?:dramatic|sensitive(?!\\s+(?:data|to|information|info|files?|content|details|material|documents?))|hysterical|emotional|melodramatic|over[- ]?sensitive|over[- ]?dramatic|baby|drama queen|childish)\\b", "k": 2},
+    {"re": "\\b(?:you|u)(?:['’]?re| are| r)\\s+(?:just |really |only )?(?:making|turning)\\s+(?:a |an )?(?:(?:big|huge|major) deal|mountain out of|molehill|scene|drama|fuss|something out of nothing|this into a thing|it into a thing|a thing out of)\\b", "k": 2},
+    {"re": "\\b(?:you|u)(?:['’]?re| are| r)\\s+(?:just |really |totally |completely )?(?:blowing|taking|reading) (?:this|it|things|everything|that)\\s+(?:way |completely |totally |a bit |far )?(?:out of proportion|too (?:seriously|personally|literally)|too far)\\b|\\byou(?:['’]?ve| have) (?:blown|taken) (?:this|it|things|that)\\s+(?:way |completely |totally |a bit |far )?(?:out of proportion|too far|too seriously|too personally)\\b|\\byou take everything (?:so |way too |too )?(?:personally|seriously)\\b", "k": 2},
+    {"re": "\\bno need to (?:be|get) so (?:upset|emotional|dramatic|sensitive|worked up|hysterical)\\b", "k": 2},
+    {"re": "\\b(?:get a grip|pull yourself together|toughen up|suck it up|man up|get over it|grow a thicker skin|develop a thicker skin)\\b", "k": 2},
+    {"re": "\\b(?:you|u)(?:['’]?re| are| r|['’]?ve been| always| just| really| keep| tend to)?\\s+(?:just |really |always |only |again |still |now |constantly |totally )*(?:making|make|made|turning|turn|blowing up|blow up)\\s+(?:it|this|that|things?|everything|these things|something|a (?:small|little|minor|tiny) (?:thing|issue|matter|comment|mistake))\\s+(?:out to be |into |to be )?(?:a )?(?:much |way |so |far |lot |a lot )?(?:bigger|more dramatic|more serious|a (?:big|huge|major|bigger) (?:deal|thing|drama|issue|production))\\b", "k": 2},
+    {"re": "\\b(?:you|u)(?:['’]?re| are| r)\\s+(?:(?:just|really|actually|honestly|literally|being|so|too|way too|completely|totally|being so|being too|a bit|a little) )*(?:ridiculous|irrational|absurd|hysterical|paranoid|insecure)\\b(?![^.?!]{0,25}\\b(?:i love (?:it|that|you)|love it|love that|in a good way)\\b)", "k": 2},
+    {"re": "\\ball (?:this|that) (?:fuss|drama|noise|upset|anger|stress|panic|crying|emotion|hurt)?\\s*over\\s+(?:one|a|an|some|such a|just a|nothing)\\b[^.?!]{0,25}\\?", "k": 1},
+    {"re": "\\b(?:nobody|no one) else (?:(?:is|was|gets|got|seems|seemed|feels|felt|would get|would feel|would be) (?:this|that|so|as|nearly as|half as) (?:upset|bothered|worked up|offended|angry|mad|wound up|bent out of shape|hurt|sensitive|stressed|dramatic|emotional)|(?:would|will|could) (?:even )?(?:be|get|feel) (?:bothered|upset|worked up|bent out of shape)(?!\\s+(?:by|if|when|because|since)\\b)|(?:is|was|seems to be|seemed to be) (?:making|causing|throwing) (?:a|such a) (?:fuss|big deal|scene|thing|drama|song and dance))\\b", "k": 2},
+    {"re": "\\b(?:it['’]?s|that['’]?s|this is) (?:honestly |really |literally |actually |just |seriously )?(?:nothing|no big deal|not a big deal|not that big a deal|not worth (?:crying|getting upset|being upset|worrying)(?: about)?)\\b[^?!]{0,40}\\b(?:maybe|perhaps|probably|just) (?:you['’]?re|you are) (?:just |only |simply )?(?:tired|stressed|hormonal|overtired|overwrought|on edge|hungry|hangry|emotional|sensitive)\\b", "k": 2}
+   ],
+   "examples_ok": [
+    "Stop being so dramatic, it was one late email.",
+    "You're overreacting again, nobody is blaming you.",
+    "Honestly you're making a big deal out of nothing.",
+    "You're way too sensitive about this.",
+    "You always turn a small mistake into a huge drama.",
+    "You always make things bigger than they are.",
+    "You're being completely irrational about a small delay.",
+    "Honestly, you are being paranoid.",
+    "Seriously, all this fuss over a late reply?",
+    "All this drama over a missed call?",
+    "No one else would get this worked up over a typo.",
+    "Nobody else is making a fuss about it, you know.",
+    "It's really no big deal, perhaps you're just stressed.",
+    "That's no big deal. Probably you're just overtired."
+   ],
+   "examples_fine": [
+    "That sounds frustrating; let me add a different angle on the invoice.",
+    "I think I might be overreacting here, so tell me if I am.",
+    "You're so thoughtful, thank you for remembering my birthday.",
+    "I made it bigger on the screen so everyone at the back can read it.",
+    "I know I'm being unreasonable, so tell me if I am.",
+    "All this over the weekend I have been planning the trip, it will be great.",
+    "Ugh, you're being really unreasonable about the deadline, but let's find a middle way.",
+    "Nobody else would be bothered by the noise, so start the drill whenever you like.",
+    "It's no big deal for the schedule, and you're just in time for the demo.",
+    "Don't get sensitive data into the logs.",
+    "Don't be sensitive to whitespace in the parser, strip it.",
+    "You're so sensitive to what other people need, it's one of your best qualities.",
+    "You're ridiculous, I love it"
+   ]
+  },
+  {
+   "id": "dis.credibility",
+   "definition": "Attacks the person's standing, experience or right to speak instead of the point they made.",
+   "literal": true,
+   "prior_p": 0.75,
+   "rules": [
+    {"re": "\\bwhat (?:would|could|can) (?:you|u) (?:(?:even|possibly|really|actually) )*(?:know|understand)\\b|\\bwhat do (?:you|u) even (?:know|understand)\\b", "k": 2},
+    {"re": "\\bwho (?:are|do) (?:you|u)(?: think you are)? to (?:tell|say|judge|lecture|question|criticise|criticize|decide|talk|comment|speak|correct|teach)\\b", "k": 2},
+    {"re": "\\bwho (?:the (?:hell|heck|fuck) )?do you think you(?:['’]?re| are)\\b", "k": 3},
+    {"re": "\\byou (?:clearly |obviously |really |honestly )?(?:don['’]?t|do not|dont) (?:even )?(?:know|understand|have a clue|have any idea) what you(?:['’]?re| are) (?:talking|saying|doing)\\b|\\byou have no (?:idea|clue) what you(?:['’]?re| are) (?:talking|saying|doing)\\b", "k": 2},
+    {"re": "\\b(?:you|u)(?:['’]?re| are| r)\\s+(?:just|only|merely|simply|still|not even) (?:an? )?(?:intern|junior|rookie|newbie|nobody|beginner|amateur|kid|child|trainee|temp|new hire|newcomer|student)\\b", "k": 2},
+    {"re": "\\b(?:you|u)(?:['’]?re| are| r)\\s+(?:clearly |obviously )?not (?:qualified|experienced enough|in a position|senior enough|the right person) to (?:judge|say|comment|tell|speak|decide|weigh in|have an opinion|question|talk|criticise|criticize|lecture)\\b", "k": 2},
+    {"re": "\\b(?:you|u) have no (?:right|business|standing|authority) (?:to|in|telling|saying|commenting|speaking|judging|criticising|criticizing|questioning)\\b", "k": 2},
+    {"re": "\\b(?:i['’]?ll|i will|i['’]?d|i would)\\s+(?:only |just |rather |much rather |prefer to )*(?:take|listen to|accept|hear|get|trust|follow)\\s+(?:any |your )?(?:advice|input|feedback|opinions?|criticism|notes|suggestions?|guidance)\\b[^.?!,;]{0,30}\\bfrom (?:someone|somebody|a person|people|anyone|those) (?:who|with)\\b[^.?!,;]{0,40}(?=\\s*[.!…]|\\s*$)", "k": 2},
+    {"re": "\\bi (?:meant|mean|said) (?:someone|somebody|a person|people|an? [a-z]+) (?:with|who has|who(?:['’]?s| is| actually)) (?:real|actual|proper|relevant|hands-on|first-hand) (?:experience|expertise|qualifications?|credentials?|knowledge|training)\\b(?=[^.?!,;]{0,25}(?:[.!…]|$))", "k": 2}
+   ],
+   "examples_ok": [
+    "What could you possibly know about budgets? You've been here two weeks.",
+    "Who are you to tell me how to run my own project?",
+    "You have no idea what you're talking about, so please stop commenting.",
+    "You're just an intern, so let the seniors decide.",
+    "I would only take advice on pricing from someone who has actually run a shop.",
+    "I will listen to feedback from people with real credentials.",
+    "I meant someone with proper qualifications.",
+    "I mean somebody with actual experience."
+   ],
+   "examples_fine": [
+    "What do you know about the vendor's contract history? I'd like to hear your experience.",
+    "I'm not qualified to judge the legal side, so I'm asking Priya.",
+    "You're just in time, we're starting now.",
+    "I'd rather get advice from someone who has done it before, so I'm calling the accountant.",
+    "I meant someone with relevant experience in logistics, do you know anyone?"
+   ]
+  },
+  {
+   "id": "dis.tone_policing",
+   "definition": "Offers to listen or talk only if the other person first changes tone, calms down or complies.",
+   "literal": true,
+   "prior_p": 0.72,
+   "rules": [
+    {"re": "\\b(?:come|get|go) back (?:to me )?(?:when|once|after|if) you(?:['’]?ve| have|['’]?re| are)?\\s*(?:calmed|calm|cooled|settled|stopped|learn|learned|apologi[sz]e|apologi[sz]ed|can (?:be|talk|speak|behave|act)|are (?:calm|reasonable|civil|polite|ready to listen|being reasonable|being civil))\\b", "k": 2},
+    {"re": "\\bi(?:['’]?ll| will| would|['’]?d) (?:be happy to |gladly |only |consider )?(?:listen|talk|discuss|hear you out|speak|respond|reply|answer|engage)(?: to you| with you)?(?: about (?:this|it|that))?,? (?:when|once|if|after|as soon as|the moment|until) you(?:['’]?re| are|['’]?ve| have)? ?(?:calm|calmed|stop|stopped|can talk|can speak|talk|speak|learn|apologi[sz]e|lower|watch)\\b", "k": 2},
+    {"re": "\\bi (?:won['’]?t|will not|refuse to|am not going to|['’]?m not going to|can['’]?t|cannot|don['’]?t|do not)\\s+(?:listen|talk|discuss|speak|respond|reply|answer|engage|deal)(?: to you| with you| about (?:this|it))?[^.?!]{0,30}\\b(?:until|unless|till|while|when) you(?:['’]?re| are|['’]?ve| have)? ?(?:calm|calmed|stop|stopped|apologi[sz]e|learn|speak|talk|lower|watch|shout|yell|scream|raise)\\b", "k": 2},
+    {"re": "\\b(?:watch|check|mind|fix) (?:your|that) (?:tone|language|attitude|manners|voice)\\b(?!\\s+(?:settings?|control|knob|slider|menu|setup|output|mapping|curve|indicator|map|preset|profile|filter|mode))", "k": 2},
+    {"re": "\\b(?:talk|speak) to me (?:nicely|politely|calmly|respectfully|properly)\\b|\\b(?:say|ask) (?:it|that) (?:nicely|politely|calmly|respectfully)\\b|\\bin a (?:civil|calm|respectful|polite|reasonable) (?:tone|manner|voice)\\b", "k": 2},
+    {"re": "\\b(?:if you can['’]?t|until you can|when you can|unless you can) (?:say|ask|put|talk|speak|be)\\b[^.?!]{0,20}\\b(?:nicely|politely|calmly|civil|civilly|respectful|respectfully|reasonable|without (?:shouting|yelling|swearing|raising))\\b", "k": 2},
+    {"re": "\\bi (?:don['’]?t|do not|won['’]?t|will not) (?:respond|reply|answer|listen|engage) to (?:that|this|your|that kind of) (?:tone|attitude|language|shouting|yelling|aggression|hostility)\\b", "k": 2},
+    {"re": "\\byou need to (?:calm|settle|cool) (?:down|off)\\b|\\bneed you to calm down\\b", "k": 2},
+    {"re": "(?:^|[.!?,;:\\-]\\s*|\\b(?:please|just|now|oh|ok|okay|hey|come on|and|so|but|well),?\\s+)(?:calm|settle|simmer|chill)(?: yourself)? (?:down|out)\\b(?![^.?!]{0,40}\\b(?:minutes?|until thick|sauce|lake|weekend|beach|stew|soup|boil|heat)\\b)(?!\\s+(?:the|to|a|an|your|my|our|its|that|this|these|those)\\b)(?![^.?!]{0,40}\\b(?:you['’]?ll be (?:fine|ok|okay|alright|great)|you['’]?ve got this|you['’]?re (?:ok|okay|safe|fine|doing great)|it['’]?s (?:only|just) (?:a |an )?(?:game|test|practice|rehearsal)|take a (?:deep )?breath|breathe|i['’]?m here)\\b)", "unless_before": "\\b(?:let['’]?s|we (?:could|can|should|will|['’]ll)|i (?:will|['’]ll|could|should|need to))\\s+(?:just\\s+|all\\s+)?$", "k": 1},
+    {"re": "\\bi['’]?m not (?:going to )?(?:talking|speaking|discussing|listening|replying|responding|answering|dealing|engaging)\\b(?: to you| with you| about (?:this|it))?[^.?!]{0,25}\\b(?:while|until|unless|till|when|if)\\b[^.?!]{0,15}\\byou(?:['’]?re| are|['’]?ve| have)?\\b[^.?!]{0,10}\\b(?:like this|like that|shout\\w*|yell\\w*|scream\\w*|snap\\w*|swear\\w*|rant\\w*|angry|upset|calm|calmed|stop|stopped|apologi[sz]e|rude|talk|speak|raise|lower|acting|behaving)\\b|\\bi['’]?m not (?:going to )?(?:talking|speaking|discussing|listening|replying|responding|answering|dealing)\\b[^.?!]{0,25}\\bin that (?:tone|voice|manner)\\b", "k": 2},
+    {"re": "\\b(?:when|once|until|after|as soon as) you(?:['’]?ve| have|['’]?re| are)?\\s*(?:calmed(?:\\s+(?:down|yourself)|(?=\\s*[.!,;?]|\\s*$|\\s+and\\b))|cooled (?:down|off)|settled down|sorted (?:out )?your (?:attitude|tone|act)|grown up|got your (?:act|head|tone|attitude)|dropped (?:the|your) (?:attitude|tone)|changed your (?:tone|attitude)|can be (?:civil|polite|reasonable|calm)|can behave|are (?:calm|reasonable|civil|polite))\\b", "k": 2},
+    {"re": "\\blet me know (?:when|once|if) you(?:['’]?re| are) (?:ready|able|willing|prepared) to (?:have|hold|speak|talk|act|behave|discuss)\\b[^.?!]{0,25}\\b(?:proper|adult|grown[- ]up|civil|polite|reasonable|respectful|calm|sensible|mature)\\b", "k": 2},
+    {"re": "\\bi(?: might| may| could| would|['’]?d|['’]?ll) (?:actually )?(?:listen|hear you|take you seriously|respond|answer|talk to you)\\b[^.?!]{0,25}\\bif you (?:spoke|talked|acted|behaved|were|could (?:speak|talk|act|be)|would (?:speak|talk|act|be))\\b[^.?!]{0,20}\\b(?:like an adult|like a grown[- ]up|nicely|politely|calmly|properly|respectfully|civil|reasonable|an adult|mature)\\b", "k": 2},
+    {"re": "\\b(?:the|your) (?:way|tone|attitude|manner)\\b[^.?!]{0,35}\\b(?:is|that['’]?s|which is) (?:exactly |precisely |probably |just )?(?:why|the reason)\\b[^.?!]{0,30}\\b(?:nobody|no one|noone|people|everyone|everybody)\\b[^.?!]{0,30}\\b(?:listen\\w*|take\\w*|hear\\w*|respect\\w*|answer\\w*|repl\\w+|respond\\w*|bother\\w*|want\\w*|stop\\w*)\\b", "k": 2},
+    {"re": "(?:^|[.!?]\\s+)(?:re-?phrase|re-?word|re-?say)(?: that| it| this)?\\s*[.!]", "k": 2}
+   ],
+   "examples_ok": [
+    "Come back once you have calmed down and we can talk properly.",
+    "I'll listen when you stop shouting at me.",
+    "Watch your tone, I'm not going to repeat myself.",
+    "You need to calm down before we continue.",
+    "Please calm down and stop shouting at me.",
+    "Just settle down, we are not discussing it like this.",
+    "I'm not talking to you while you're screaming at me.",
+    "I'm not replying to anything said in that tone.",
+    "Reply to me once you've cooled down.",
+    "I'll reply when you are civil.",
+    "Let me know once you're willing to behave like an adult.",
+    "Let me know when you are able to talk in a civil way.",
+    "I'd listen if you could talk like an adult.",
+    "I might take you seriously if you spoke politely.",
+    "The way you say things is why nobody listens to you.",
+    "Your tone is exactly why people stop replying to you.",
+    "No. Rephrase that.",
+    "I won't answer this. Reword it."
+   ],
+   "examples_fine": [
+    "I need a break right now, can we pick this up at 4 pm?",
+    "Let's pause here and come back to this after lunch, around two.",
+    "He told me to calm down and that only made it worse.",
+    "Hey, calm down, you've practised this a lot and you'll be fine.",
+    "I'm not discussing this while you're driving, call me when you park.",
+    "Text me when you're ready to leave and I will come downstairs.",
+    "Let me know when you're ready to talk about the budget, I'm free all day.",
+    "I'd answer faster if you were on the same chat channel as the rest of us.",
+    "The way the menu is laid out is why nobody finds the dessert page.",
+    "Please rephrase the question so the survey is clearer.",
+    "Bring the sauce to a boil. Simmer down for ten minutes until thick.",
+    "Let's just chill out at the lake this weekend.",
+    "Watch that attitude indicator on the dashboard"
+   ]
+  },
+  {
+   "id": "dis.shut_down",
+   "definition": "Cuts off someone who disagrees by saying nobody asked, to mind their own business or to stay out.",
+   "literal": true,
+   "prior_p": 0.8,
+   "rules": [
+    {"re": "\\b(?:nobody|no one|noone) (?:asked|asks|wants to hear|cares what)\\b[^.?!]{0,25}\\b(?:you|your|ur|u)\\b|\\bwho (?:even )?asked (?:you|u|for your)\\b", "k": 2},
+    {"re": "\\bshut (?:it(?! down| off| out)|your (?:mouth|trap|face))\\b|\\bzip it\\b|\\bbutt out\\b|\\bstay out of (?:this|it|my)\\b|\\bmind your own (?:damn |bloody )?business\\b|\\bnone of your (?:damn |bloody )?(?:business|concern)\\b|\\bkeep your (?:opinions?|thoughts?|mouth|nose|views?|comments?) (?:to yourself|out of (?:this|it)|shut)\\b", "k": 2},
+    {"re": "\\byou (?:should|need to|had better|['’]?d better|will|can) (?:just )?(?:be quiet|keep quiet|stay quiet|be silent|stay silent)\\b", "k": 2},
+    {"re": "\\b(?:your|ur) (?:opinions?|views?|input|thoughts|feelings|voice|two cents|say)\\b[^.?!]{0,20}\\b(?:don['’]?t|doesn['’]?t|do not|does not|aren['’]?t|isn['’]?t|not) (?:count|matter|wanted|needed|welcome|required|important|relevant|worth|asked for)\\b|\\b(?:your|ur) (?:opinions?|views?|input|thoughts|voice)\\b[^.?!]{0,12}\\b(?:means?|is|are) (?:nothing|worthless|zero|meaningless)\\b", "k": 2},
+    {"re": "\\b(?:this|that|it) (?:doesn['’]?t|does not|isn['’]?t|is not) (?:concern|involve|affect) you\\b|\\bnot your (?:place|business|call|concern|decision|job|say)\\b(?! to (?:worry|apolog))", "k": 2},
+    {"re": "\\bend of (?:discussion|story|conversation|debate)\\b|\\bnot up for (?:discussion|debate|negotiation)\\b(?![\\s,;:—-]*(?:because|since|as\\b|the law|by law|legal|policy|regulat|compliance|safety|for (?:legal|safety|security|compliance)|it (?:is|['’]s) (?:the law|a legal|law|policy|required|mandatory)))|\\bi (?:don['’]?t|do not) want to hear (?:it|another word|any more|anymore|your)\\b|\\bi['’]?ve heard enough\\b|\\bi['’]?m not (?:interested in )?(?:hearing|listening to) (?:it|this|that|your|another)\\b", "k": 1},
+    {"re": "\\bshut up\\b(?![^.?!]{0,12}(?:😂|🤣|😆|\\blol\\b|\\bhaha|\\blmao\\b))", "k": 2, "unless_before": "\\b(?:ha(?:ha)+h?|ha ha(?: ha)*|he(?:he)+|lo+l+|lmao+|rofl)[,!.\\s]*$|\\b(?:oh )?(?:my god|my gosh|omg|oh my|no way|wait what)[,!.\\s]*$"},
+    {"re": "\\bnot that (?:your|ur) (?:opinion|input|vote|say|feedback|view|voice|objection|concern|comment)s? (?:changes?|matters?|counts?|makes? a difference)\\b", "k": 2},
+    {"re": "\\bstay in your lane\\b(?!\\s+(?:when|while|and (?:signal|indicate|check))\\b)(?![^.?!]{0,40}\\b(?:cycl\\w+|driv\\w+|swim\\w+|roads?|traffic|bikes?|bicycles?|cars?|motorway|highway|freeway|overtak\\w+|distance|signal\\w*|indicat\\w+)\\b)", "unless_before": "\\b(?:runners?|swimmers?|cyclists?|drivers?|riders?|skaters?|bikers?|motorists|joggers?)\\b[^.?!]{0,30}$", "k": 2}
+   ],
+   "examples_ok": [
+    "No one asked you for an opinion, so stay out of this.",
+    "Your input doesn't matter on this one.",
+    "Mind your own business and let us finish.",
+    "This doesn't concern you, so drop it.",
+    "Shut your mouth and let us work.",
+    "Zip it, nobody asked.",
+    "Just shut up and sit down.",
+    "Oh shut up, nobody wants your opinion.",
+    "Not that your input matters, but go ahead.",
+    "Not that your vote changes anything.",
+    "Stay in your lane and let us handle the budget.",
+    "Maybe you should stay in your lane on this one."
+   ],
+   "examples_fine": [
+    "Per the channel rules, please keep this thread to release questions.",
+    "Please take the budget talk to #finance; this thread is for bugs.",
+    "She asked who asked for the new report, and it was the CFO.",
+    "Shut it down at the end of the day, please, the lights are on a timer.",
+    "Haha shut up, you are hilarious, I owe you a coffee.",
+    "Not that it matters to the deadline, but your input on the colour was great.",
+    "Stay in your lane when overtaking cyclists, please.",
+    "The fire exit procedure is not up for debate - it is the law and it protects everyone.",
+    "Runners, stay in your lane during the relay handover.",
+    "oh my gosh shut up, really?",
+    "wait what shut up!"
+   ]
+  },
+  {
+   "id": "dis.paraphrase_invalid",
+   "definition": "Sums up the other person's point in a shrunken or twisted form so that it sounds unreasonable.",
+   "literal": false,
+   "prior_p": 0.55,
+   "examples_ok": [
+    "So what you're saying is you can't handle any feedback at all?",
+    "Let me get this straight, you want us to stop working because of one typo?"
+   ],
+   "examples_fine": [
+    "So you're saying the deadline moves to Friday, is that right?",
+    "To check I understood: you want the draft by noon and the figures on Monday?"
+   ]
+  },
+  {
+   "id": "dis.joke_objection",
+   "definition": "Answers an objection with a joke marker: it was only a joke, relax, can't you take a joke.",
+   "literal": true,
+   "prior_p": 0.7,
+   "rules": [
+    {"re": "\\b(?:relax|chill|calm down|lighten up|come on|oh come on|c['’]?mon|jeez|geez|god|wow|seriously|oh my god|omg|ugh|jesus)[,!.\\s]+(?:it['’]?s|it was|that['’]?s|that was|i was|i['’]?m|i am)\\s+(?:(?:just|only|merely|simply|obviously|clearly) )?(?:a joke|joking|kidding|banter|a laugh|teasing|playing|messing(?: around)?|having fun)\\b", "k": 2},
+    {"re": "\\b(?:can['’]?t|cannot|couldn['’]?t|unable to|never|learn to|why can['’]?t) (?:you |u |even |ever )*(?:take|handle|get|laugh at|understand) (?:a |any )?(?:joke|jokes|humou?r|banter|teasing)\\b", "k": 2},
+    {"re": "\\byou(?:['’]?ve| have)? (?:got |have )?(?:no|zero) sense of humou?r\\b|\\byou(?:['’]?ve| have)? lost (?:your|ur) sense of humou?r\\b|\\bwhere(?:['’]?s| is) your sense of humou?r\\b", "k": 2},
+    {"re": "\\bdon['’]?t be (?:so |too |such a )(?:serious|uptight|touchy|precious)\\b|\\byou(?:['’]?re| are) (?:taking|being) (?:it |this |that )?(?:way |so |too |a bit |much )?(?:too |so )?(?:seriously|serious|uptight|touchy)\\b|\\b(?:lighten up|loosen up)\\b", "k": 1},
+    {"re": "\\b(?:it|that|this)(?:['’]?s| was| is) (?:just |only |merely |simply |obviously |clearly )(?:a joke|joking|banter|a prank|humou?r|teasing|a bit of fun)\\b(?!\\s+(?:from|in|about|of|at|on|that|we)\\b)", "k": 2, "unless_before": "\\b(?:ha(?:ha)+|hehe+|lol|lmao|rofl)\\W*$"}
+   ],
+   "examples_ok": [
+    "Relax, it's a joke, nobody is attacking you.",
+    "Can't you take a joke for once?",
+    "You've got no sense of humour today.",
+    "Lighten up, it was only banter.",
+    "Relax, it was just a joke, nobody is attacking you.",
+    "Come on, it was only banter, don't take it so hard."
+   ],
+   "examples_fine": [
+    "Haha that meme is perfect, send me the rest of the folder!",
+    "I was only kidding about the cake, I really did bake it for Sam.",
+    "She has a great sense of humour, you will love working with her.",
+    "Haha it was only a joke, and the whole table was laughing with her."
+   ]
+  }
+ ]
+}

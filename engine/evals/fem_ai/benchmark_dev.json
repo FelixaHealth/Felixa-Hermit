@@ -1,0 +1,260 @@
+{
+ "is_a_score": false,
+ "human_validated": false,
+ "basis": "Agreement with AI consensus on made-up chats. Not human labels, not accuracy, not a score. It cannot show that either engine is right.",
+ "chats": 40,
+ "contested": {
+  "loud": 1,
+  "quiet": 0,
+  "mark_Y": 2,
+  "mark_R": 2,
+  "mark_Q": 0
+ },
+ "overall": {
+  "core": {
+   "chats": 40,
+   "read": 40,
+   "not_read": 0,
+   "loud_n": 39,
+   "loud_exact": 0.436,
+   "loud_within_one": 0.692,
+   "R_within_one": 0.25,
+   "R_labelled": 8,
+   "Y_within_one": 0.071,
+   "false_R_flags": 3,
+   "false_R_rate": 0.0
+  },
+  "fem": {
+   "quiet_n": 35,
+   "quiet_exact": 0.714,
+   "quiet_within_one": 1.0,
+   "false_Q_flags": 3,
+   "false_Q_rate": 0.0,
+   "chats": 40,
+   "read": 35,
+   "not_read": 5,
+   "loud_n": 34,
+   "loud_exact": 0.471,
+   "loud_within_one": 0.735,
+   "R_within_one": 0.286,
+   "R_labelled": 7,
+   "Y_within_one": 0.091,
+   "false_R_flags": 3,
+   "false_R_rate": 0.0
+  }
+ },
+ "per_setting": {
+  "core": {
+   "customer service": {
+    "chats": 8,
+    "read": 8,
+    "not_read": 0,
+    "loud_n": 7,
+    "loud_exact": 0.571,
+    "loud_within_one": 0.857,
+    "R_within_one": 1.0,
+    "R_labelled": 1,
+    "Y_within_one": 0.5,
+    "false_R_flags": 1,
+    "false_R_rate": 0.0
+   },
+   "family and friends": {
+    "chats": 8,
+    "read": 8,
+    "not_read": 0,
+    "loud_n": 8,
+    "loud_exact": 0.375,
+    "loud_within_one": 0.5,
+    "R_within_one": 0.0,
+    "R_labelled": 2,
+    "Y_within_one": 0.0,
+    "false_R_flags": 0,
+    "false_R_rate": null
+   },
+   "gaming community": {
+    "chats": 8,
+    "read": 8,
+    "not_read": 0,
+    "loud_n": 8,
+    "loud_exact": 0.375,
+    "loud_within_one": 0.625,
+    "R_within_one": 0.5,
+    "R_labelled": 2,
+    "Y_within_one": 0.0,
+    "false_R_flags": 1,
+    "false_R_rate": 0.0
+   },
+   "public comment threads": {
+    "chats": 8,
+    "read": 8,
+    "not_read": 0,
+    "loud_n": 8,
+    "loud_exact": 0.5,
+    "loud_within_one": 0.875,
+    "R_within_one": 0.0,
+    "R_labelled": 1,
+    "Y_within_one": 0.0,
+    "false_R_flags": 1,
+    "false_R_rate": 0.0
+   },
+   "workplace team": {
+    "chats": 8,
+    "read": 8,
+    "not_read": 0,
+    "loud_n": 8,
+    "loud_exact": 0.375,
+    "loud_within_one": 0.625,
+    "R_within_one": 0.0,
+    "R_labelled": 2,
+    "Y_within_one": 0.0,
+    "false_R_flags": 0,
+    "false_R_rate": null
+   }
+  },
+  "fem": {
+   "customer service": {
+    "quiet_n": 7,
+    "quiet_exact": 1.0,
+    "quiet_within_one": 1.0,
+    "false_Q_flags": 1,
+    "false_Q_rate": 0.0,
+    "chats": 8,
+    "read": 7,
+    "not_read": 1,
+    "loud_n": 6,
+    "loud_exact": 0.667,
+    "loud_within_one": 0.833,
+    "R_within_one": 1.0,
+    "R_labelled": 1,
+    "Y_within_one": 0.5,
+    "false_R_flags": 1,
+    "false_R_rate": 0.0
+   },
+   "family and friends": {
+    "quiet_n": 7,
+    "quiet_exact": 0.714,
+    "quiet_within_one": 1.0,
+    "false_Q_flags": 0,
+    "false_Q_rate": null,
+    "chats": 8,
+    "read": 7,
+    "not_read": 1,
+    "loud_n": 7,
+    "loud_exact": 0.429,
+    "loud_within_one": 0.571,
+    "R_within_one": 0.0,
+    "R_labelled": 1,
+    "Y_within_one": 0.0,
+    "false_R_flags": 0,
+    "false_R_rate": null
+   },
+   "gaming community": {
+    "quiet_n": 7,
+    "quiet_exact": 0.714,
+    "quiet_within_one": 1.0,
+    "false_Q_flags": 1,
+    "false_Q_rate": 0.0,
+    "chats": 8,
+    "read": 7,
+    "not_read": 1,
+    "loud_n": 7,
+    "loud_exact": 0.429,
+    "loud_within_one": 0.714,
+    "R_within_one": 0.5,
+    "R_labelled": 2,
+    "Y_within_one": 0.0,
+    "false_R_flags": 1,
+    "false_R_rate": 0.0
+   },
+   "public comment threads": {
+    "quiet_n": 7,
+    "quiet_exact": 0.429,
+    "quiet_within_one": 1.0,
+    "false_Q_flags": 0,
+    "false_Q_rate": null,
+    "chats": 8,
+    "read": 7,
+    "not_read": 1,
+    "loud_n": 7,
+    "loud_exact": 0.429,
+    "loud_within_one": 0.857,
+    "R_within_one": 0.0,
+    "R_labelled": 1,
+    "Y_within_one": 0.0,
+    "false_R_flags": 1,
+    "false_R_rate": 0.0
+   },
+   "workplace team": {
+    "quiet_n": 7,
+    "quiet_exact": 0.714,
+    "quiet_within_one": 1.0,
+    "false_Q_flags": 1,
+    "false_Q_rate": 0.0,
+    "chats": 8,
+    "read": 7,
+    "not_read": 1,
+    "loud_n": 7,
+    "loud_exact": 0.429,
+    "loud_within_one": 0.714,
+    "R_within_one": 0.0,
+    "R_labelled": 2,
+    "Y_within_one": 0.0,
+    "false_R_flags": 0,
+    "false_R_rate": null
+   }
+  }
+ },
+ "worst_setting_loud_within_one": {
+  "core": 0.5,
+  "fem": 0.571
+ },
+ "loud_confusion": {
+  "core": {
+   "AI 0": {
+    "engine 0": 14,
+    "engine 2": 1
+   },
+   "AI 1": {
+    "engine 0": 9
+   },
+   "AI 2": {
+    "engine 0": 4,
+    "engine 2": 2
+   },
+   "AI 3": {
+    "engine 0": 2,
+    "engine 3": 1,
+    "engine 1": 1
+   },
+   "AI 4": {
+    "engine 1": 2,
+    "engine 0": 2,
+    "engine 3": 1
+   }
+  },
+  "fem": {
+   "AI 0": {
+    "engine 0": 14,
+    "engine 2": 1
+   },
+   "AI 1": {
+    "engine 0": 8
+   },
+   "AI 2": {
+    "engine 0": 2,
+    "engine 2": 1
+   },
+   "AI 3": {
+    "engine 3": 1,
+    "engine 0": 1,
+    "engine 1": 1
+   },
+   "AI 4": {
+    "engine 1": 2,
+    "engine 0": 2,
+    "engine 3": 1
+   }
+  }
+ },
+ "fem_differs_from_core": []
+}

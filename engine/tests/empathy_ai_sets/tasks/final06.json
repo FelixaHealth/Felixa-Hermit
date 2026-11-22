@@ -1,0 +1,1200 @@
+{
+ "task": "final06",
+ "chats": [
+  {
+   "id": "f2_f6c1",
+   "messages": [
+    {
+     "n": 1,
+     "who": "Ingrid",
+     "text": "Hi Pavel, quick check on the Q3 deck. Slides 6 to 9 are yours, right?"
+    },
+    {
+     "n": 2,
+     "who": "Pavel",
+     "text": "Hi Ingrid. Yes. Sending them by 3."
+    },
+    {
+     "n": 3,
+     "who": "Ingrid",
+     "text": "Perfect, thanks."
+    },
+    {
+     "n": 4,
+     "who": "Pavel",
+     "text": "Which template are we on, old or new?"
+    },
+    {
+     "n": 5,
+     "who": "Ingrid",
+     "text": "New one. It's linked in Monday's email."
+    },
+    {
+     "n": 6,
+     "who": "Pavel",
+     "text": "Right. Monday's email. Must have got buried between the other forty."
+    },
+    {
+     "n": 7,
+     "who": "Ingrid",
+     "text": "I can resend it if that's easier."
+    },
+    {
+     "n": 8,
+     "who": "Pavel",
+     "text": "No need, found it."
+    },
+    {
+     "n": 9,
+     "who": "Ingrid",
+     "text": "Could you put your initials next to your slides in the tracker? Sandra checks it."
+    },
+    {
+     "n": 10,
+     "who": "Pavel",
+     "text": "Sure. I did add them last week, but I'll do it again."
+    },
+    {
+     "n": 11,
+     "who": "Ingrid",
+     "text": "I may be looking at an old version. It shows nothing under your name."
+    },
+    {
+     "n": 12,
+     "who": "Pavel",
+     "text": "possible. sync is slow on my side"
+    },
+    {
+     "n": 13,
+     "who": "Pavel",
+     "text": "Slide 7 needs the new revenue figures. Do you have them?"
+    },
+    {
+     "n": 14,
+     "who": "Ingrid",
+     "text": "Finance sent them Tuesday. I forwarded the file to the whole team."
+    },
+    {
+     "n": 15,
+     "who": "Pavel",
+     "text": "Found it. Thanks for forwarding. Again."
+    },
+    {
+     "n": 16,
+     "who": "Ingrid",
+     "text": "No problem. I know how much you enjoy a full inbox."
+    },
+    {
+     "n": 17,
+     "who": "Pavel",
+     "text": "ha. Slides to you shortly."
+    },
+    {
+     "n": 18,
+     "who": "Ingrid",
+     "text": "Shortly meaning?"
+    },
+    {
+     "n": 19,
+     "who": "Pavel",
+     "text": "Before four. Is that acceptable?"
+    },
+    {
+     "n": 20,
+     "who": "Ingrid",
+     "text": "Four works. Sandra wants the draft at five."
+    },
+    {
+     "n": 21,
+     "who": "Pavel",
+     "text": "Understood."
+    },
+    {
+     "n": 22,
+     "who": "Pavel",
+     "text": "Sent. Slides 6 to 9, comments inside."
+    },
+    {
+     "n": 23,
+     "who": "Ingrid",
+     "text": "Got it. Slide 7 still has last year's growth rate, doesn't match the Finance file."
+    },
+    {
+     "n": 24,
+     "who": "Pavel",
+     "text": "That was the file I had. Swapping it now."
+    },
+    {
+     "n": 25,
+     "who": "Ingrid",
+     "text": "Thanks. Please check the rest of that slide against the file too."
+    },
+    {
+     "n": 26,
+     "who": "Pavel",
+     "text": "Of course. I'll triple check everything this time."
+    },
+    {
+     "n": 27,
+     "who": "Ingrid",
+     "text": "Thank you, I appreciate it."
+    },
+    {
+     "n": 28,
+     "who": "Pavel",
+     "text": "Updated version attached."
+    },
+    {
+     "n": 29,
+     "who": "Ingrid",
+     "text": "Looks good. One thing for next time: could you tell me when you hand a slide to someone else? I only found out on Thursday."
+    },
+    {
+     "n": 30,
+     "who": "Pavel",
+     "text": "I told Marcus on Wednesday. I assumed he'd pass it on."
+    },
+    {
+     "n": 31,
+     "who": "Ingrid",
+     "text": "I'm not Marcus. Please tell me directly."
+    },
+    {
+     "n": 32,
+     "who": "Pavel",
+     "text": "Noted. Anything else you'd like me to run past you first?"
+    },
+    {
+     "n": 33,
+     "who": "Ingrid",
+     "text": "No, that's all for today."
+    },
+    {
+     "n": 34,
+     "who": "Ingrid",
+     "text": "Morning. Slide 8 uses my chart from the March report. Could you add a source line?"
+    },
+    {
+     "n": 35,
+     "who": "Pavel",
+     "text": "It was in the shared folder. Everyone pulls from there, I didn't think it mattered."
+    },
+    {
+     "n": 36,
+     "who": "Ingrid",
+     "text": "It matters to me."
+    },
+    {
+     "n": 37,
+     "who": "Pavel",
+     "text": "Fine. I'll add 'Source: Ingrid'."
+    },
+    {
+     "n": 38,
+     "who": "Ingrid",
+     "text": "'Q3 operations report, March' is enough."
+    },
+    {
+     "n": 39,
+     "who": "Pavel",
+     "text": "Going down for lunch? Canteen has the lentil soup again"
+    },
+    {
+     "n": 40,
+     "who": "Ingrid",
+     "text": "I brought something. Thanks though."
+    },
+    {
+     "n": 41,
+     "who": "Pavel",
+     "text": "Was it really necessary to copy the whole team on yesterday's status note? Mine was the only name in red."
+    },
+    {
+     "n": 42,
+     "who": "Ingrid",
+     "text": "Sandra asked for status notes to go to everyone. It's what the team does, and it was only a list. Nobody took it personally."
+    },
+    {
+     "n": 43,
+     "who": "Pavel",
+     "text": "I did."
+    },
+    {
+     "n": 44,
+     "who": "Ingrid",
+     "text": "Then I'll raise the next one with you privately first. But I won't chase you a third time on the tracker. After that it goes to Sandra."
+    },
+    {
+     "n": 45,
+     "who": "Pavel",
+     "text": "Understood. Thank you for making it so clear."
+    },
+    {
+     "n": 46,
+     "who": "Ingrid",
+     "text": "You're welcome."
+    },
+    {
+     "n": 47,
+     "who": "Ingrid",
+     "text": "Sorry for the slow replies, workshop all morning. Did you see the extension? Sandra gave us until Monday!!! 🎉"
+    },
+    {
+     "n": 48,
+     "who": "Pavel",
+     "text": "Just saw!! finally some air 🙌"
+    },
+    {
+     "n": 49,
+     "who": "Pavel",
+     "text": "This spreadsheet is driving me up the wall though"
+    },
+    {
+     "n": 50,
+     "who": "Ingrid",
+     "text": "Mine too. I find the dark theme impossible to read, so I switched to the light one. Maybe try that?"
+    },
+    {
+     "n": 51,
+     "who": "Pavel",
+     "text": "I prefer dark, but I'll try it"
+    },
+    {
+     "n": 52,
+     "who": "Ingrid",
+     "text": "You looked tired on the call yesterday. Are you okay?"
+    },
+    {
+     "n": 53,
+     "who": "Pavel",
+     "text": "Rough week. My dad's in hospital for tests. Didn't mean to let it slip into work."
+    },
+    {
+     "n": 54,
+     "who": "Ingrid",
+     "text": "I'm so sorry, Pavel. That sounds really worrying. Take whatever time you need, I'll cover Thursday's call."
+    },
+    {
+     "n": 55,
+     "who": "Pavel",
+     "text": "Thank you. I really appreciate that."
+    },
+    {
+     "n": 56,
+     "who": "Ingrid",
+     "text": "Of course. Let me know how the tests go."
+    },
+    {
+     "n": 57,
+     "who": "Pavel",
+     "text": "I will. I'll update the tracker tonight so you're not chasing me."
+    },
+    {
+     "n": 58,
+     "who": "Ingrid",
+     "text": "Don't worry about the tracker this week."
+    },
+    {
+     "n": 59,
+     "who": "Ingrid",
+     "text": "I'll bring a printed agenda Monday so we all stay on the same page."
+    },
+    {
+     "n": 60,
+     "who": "Pavel",
+     "text": "Great. I'll bring a pen."
+    }
+   ]
+  },
+  {
+   "id": "f2_f6c2",
+   "messages": [
+    {
+     "n": 1,
+     "who": "Cass",
+     "text": "are you alive. it's 11am"
+    },
+    {
+     "n": 2,
+     "who": "Tomas",
+     "text": "technically"
+    },
+    {
+     "n": 3,
+     "who": "Cass",
+     "text": "wow what a report. i'm thrilled for you"
+    },
+    {
+     "n": 4,
+     "who": "Tomas",
+     "text": "I was up till 3 watching a man restore a rusty knife on youtube. don't judge"
+    },
+    {
+     "n": 5,
+     "who": "Cass",
+     "text": "i would never. i'd just quietly tell everyone"
+    },
+    {
+     "n": 6,
+     "who": "Tomas",
+     "text": "that's WORSE and you know it 😂"
+    },
+    {
+     "n": 7,
+     "who": "Cass",
+     "text": "so is saturday still on or did knife man win"
+    },
+    {
+     "n": 8,
+     "who": "Tomas",
+     "text": "Saturday!! 10am. cousin's van. fyi it smells like onions"
+    },
+    {
+     "n": 9,
+     "who": "Cass",
+     "text": "love that for us"
+    },
+    {
+     "n": 10,
+     "who": "Cass",
+     "text": "if it smells like onions i'm walking"
+    },
+    {
+     "n": 11,
+     "who": "Tomas",
+     "text": "you'd still get there after us. you walk like a tired snail 🐌"
+    },
+    {
+     "n": 12,
+     "who": "Cass",
+     "text": "rude. but accurate"
+    },
+    {
+     "n": 13,
+     "who": "Cass",
+     "text": "how many boxes tho"
+    },
+    {
+     "n": 14,
+     "who": "Tomas",
+     "text": "like 30. plus the sofa. plus the cursed armchair"
+    },
+    {
+     "n": 15,
+     "who": "Cass",
+     "text": "the one that looks like it has a dark past"
+    },
+    {
+     "n": 16,
+     "who": "Tomas",
+     "text": "it was my gran's!! it's vintage"
+    },
+    {
+     "n": 17,
+     "who": "Cass",
+     "text": "vintage is just old with good pr"
+    },
+    {
+     "n": 18,
+     "who": "Tomas",
+     "text": "get out of my chat 😂"
+    },
+    {
+     "n": 19,
+     "who": "Cass",
+     "text": "no you love me"
+    },
+    {
+     "n": 20,
+     "who": "Tomas",
+     "text": "unfortunately"
+    },
+    {
+     "n": 21,
+     "who": "Tomas",
+     "text": "ok actual question. do i keep the armchair. it doesn't fit the new place"
+    },
+    {
+     "n": 22,
+     "who": "Cass",
+     "text": "oh. the gran one. hmm"
+    },
+    {
+     "n": 23,
+     "who": "Tomas",
+     "text": "yeah. she used to read me stories in it"
+    },
+    {
+     "n": 24,
+     "who": "Cass",
+     "text": "ok that changes things. sorry, i didn't realise it meant that much to you. we'll find a corner for it"
+    },
+    {
+     "n": 25,
+     "who": "Tomas",
+     "text": "thanks. it's silly i know"
+    },
+    {
+     "n": 26,
+     "who": "Cass",
+     "text": "it's not silly. keep the chair"
+    },
+    {
+     "n": 27,
+     "who": "Tomas",
+     "text": "ok. but it goes in YOUR living room if it doesn't fit"
+    },
+    {
+     "n": 28,
+     "who": "Cass",
+     "text": "absolutely not. the beanbag has seniority"
+    },
+    {
+     "n": 29,
+     "who": "Tomas",
+     "text": "i would never ask anyone to give up a beanbag. only a monster would"
+    },
+    {
+     "n": 30,
+     "who": "Cass",
+     "text": "did you hear back about the design job"
+    },
+    {
+     "n": 31,
+     "who": "Tomas",
+     "text": "ah. yes. no. they went with someone else"
+    },
+    {
+     "n": 32,
+     "who": "Cass",
+     "text": "ugh that's rubbish. i'm sorry, you were so prepared for that one"
+    },
+    {
+     "n": 33,
+     "who": "Tomas",
+     "text": "it's fine honestly. i'll live"
+    },
+    {
+     "n": 34,
+     "who": "Cass",
+     "text": "you can be fine and also annoyed. both allowed"
+    },
+    {
+     "n": 35,
+     "who": "Tomas",
+     "text": "ok i'm a bit annoyed 😅"
+    },
+    {
+     "n": 36,
+     "who": "Cass",
+     "text": "good. pizza after the move, my treat"
+    },
+    {
+     "n": 37,
+     "who": "Tomas",
+     "text": "stuffed crust"
+    },
+    {
+     "n": 38,
+     "who": "Cass",
+     "text": "so refined"
+    },
+    {
+     "n": 39,
+     "who": "Tomas",
+     "text": "says the person who eats cereal for dinner"
+    },
+    {
+     "n": 40,
+     "who": "Cass",
+     "text": "it's a balanced meal. there's milk"
+    },
+    {
+     "n": 41,
+     "who": "Tomas",
+     "text": "oh also i think i broke your mug when i borrowed it. the blue one. sorry!!"
+    },
+    {
+     "n": 42,
+     "who": "Cass",
+     "text": "no harm done, it was a free mug from the bank lol"
+    },
+    {
+     "n": 43,
+     "who": "Tomas",
+     "text": "phew. i thought it was a sacred family mug"
+    },
+    {
+     "n": 44,
+     "who": "Cass",
+     "text": "it was. in my heart. anyway"
+    },
+    {
+     "n": 45,
+     "who": "Tomas",
+     "text": "your playlist for the move is going to be a crime btw"
+    },
+    {
+     "n": 46,
+     "who": "Cass",
+     "text": "my playlist is art. you just have the taste of a dishwasher"
+    },
+    {
+     "n": 47,
+     "who": "Tomas",
+     "text": "ouch 😂 my feelings. all of them"
+    },
+    {
+     "n": 48,
+     "who": "Cass",
+     "text": "it's only banter, you know that"
+    },
+    {
+     "n": 49,
+     "who": "Tomas",
+     "text": "i know i know. last time it was 40 min of sad guitar though"
+    },
+    {
+     "n": 50,
+     "who": "Cass",
+     "text": "it's called mood, tomas"
+    },
+    {
+     "n": 51,
+     "who": "Tomas",
+     "text": "it's called a funeral"
+    },
+    {
+     "n": 52,
+     "who": "Cass",
+     "text": "ok that's it. you're carrying the sofa alone"
+    },
+    {
+     "n": 53,
+     "who": "Tomas",
+     "text": "fine. but you hold the door and the pizza fund"
+    },
+    {
+     "n": 54,
+     "who": "Cass",
+     "text": "deal. as i said, bring tape. last time the boxes were held together by hope"
+    },
+    {
+     "n": 55,
+     "who": "Tomas",
+     "text": "seriously though, thanks for doing this. you didn't have to"
+    },
+    {
+     "n": 56,
+     "who": "Cass",
+     "text": "i know. you owe me. see you saturday, 10, onion van"
+    },
+    {
+     "n": 57,
+     "who": "Tomas",
+     "text": "THE ONION VAN RIDES AGAIN 🚐🧅"
+    },
+    {
+     "n": 58,
+     "who": "Cass",
+     "text": "...i'm bringing a peg for my nose"
+    }
+   ]
+  },
+  {
+   "id": "f2_f6c3",
+   "messages": [
+    {
+     "n": 1,
+     "who": "Noor",
+     "text": "how's the trip? did the train finally get in"
+    },
+    {
+     "n": 2,
+     "who": "Eli",
+     "text": "40 min late 🙄 the guy next to me ate an egg sandwich the whole way"
+    },
+    {
+     "n": 3,
+     "who": "Noor",
+     "text": "the worst. is the hotel ok?"
+    },
+    {
+     "n": 4,
+     "who": "Eli",
+     "text": "fine. tiny room, huge tv. the wifi is making me lose my mind though"
+    },
+    {
+     "n": 5,
+     "who": "Noor",
+     "text": "so very you 😂"
+    },
+    {
+     "n": 6,
+     "who": "Eli",
+     "text": "did you eat?"
+    },
+    {
+     "n": 7,
+     "who": "Noor",
+     "text": "the lentil thing. there's loads left for tomorrow"
+    },
+    {
+     "n": 8,
+     "who": "Eli",
+     "text": "save me some"
+    },
+    {
+     "n": 9,
+     "who": "Eli",
+     "text": "did you get a chance to think about the transfer today?"
+    },
+    {
+     "n": 10,
+     "who": "Noor",
+     "text": "all day. i keep going back and forth"
+    },
+    {
+     "n": 11,
+     "who": "Eli",
+     "text": "same. my head is full of boxes lol"
+    },
+    {
+     "n": 12,
+     "who": "Noor",
+     "text": "did you hear back from Gareth? you said he wanted an answer by friday"
+    },
+    {
+     "n": 13,
+     "who": "Eli",
+     "text": "ah. he called this morning. he needed something so i said i'm probably in"
+    },
+    {
+     "n": 14,
+     "who": "Noor",
+     "text": "probably in?"
+    },
+    {
+     "n": 15,
+     "who": "Eli",
+     "text": "it's not a contract or anything. just a yes in principle. nothing's signed"
+    },
+    {
+     "n": 16,
+     "who": "Noor",
+     "text": "well. glad Gareth got his answer at least"
+    },
+    {
+     "n": 17,
+     "who": "Eli",
+     "text": "is that a real glad or a not-glad glad 😅"
+    },
+    {
+     "n": 18,
+     "who": "Noor",
+     "text": "it's a surprise, that's all. i thought we were deciding together"
+    },
+    {
+     "n": 19,
+     "who": "Eli",
+     "text": "we are! it's only a maybe. i didn't want to stress you before it was real, you had the thesis deadline"
+    },
+    {
+     "n": 20,
+     "who": "Noor",
+     "text": "i'd rather be stressed and in the loop"
+    },
+    {
+     "n": 21,
+     "who": "Eli",
+     "text": "fair. i'll remember that"
+    },
+    {
+     "n": 22,
+     "who": "Eli",
+     "text": "honestly though everyone on my team says yes first and works out the details after. that's just how transfers go"
+    },
+    {
+     "n": 23,
+     "who": "Noor",
+     "text": "that's their lives. this one is ours"
+    },
+    {
+     "n": 24,
+     "who": "Noor",
+     "text": "sorry, that came out sharper than i meant"
+    },
+    {
+     "n": 25,
+     "who": "Eli",
+     "text": "it's ok. you're allowed to be annoyed"
+    },
+    {
+     "n": 26,
+     "who": "Noor",
+     "text": "as i mentioned, the lease ends in march so we have a deadline anyway"
+    },
+    {
+     "n": 27,
+     "who": "Eli",
+     "text": "yes. and the cardamom bun place is 10 min from the new office"
+    },
+    {
+     "n": 28,
+     "who": "Noor",
+     "text": "ok the buns are a point in your favour 😅"
+    },
+    {
+     "n": 29,
+     "who": "Noor",
+     "text": "but what happens to my job"
+    },
+    {
+     "n": 30,
+     "who": "Eli",
+     "text": "you could work remote for a while? or find something there. there's loads going"
+    },
+    {
+     "n": 31,
+     "who": "Noor",
+     "text": "that's what you said last week. i'd just like to know we're planning it together"
+    },
+    {
+     "n": 32,
+     "who": "Eli",
+     "text": "we are planning it together. i said maybe on one phone call, nobody got hurt"
+    },
+    {
+     "n": 33,
+     "who": "Noor",
+     "text": "i was hurt"
+    },
+    {
+     "n": 34,
+     "who": "Eli",
+     "text": "you're making it sound like i went behind your back"
+    },
+    {
+     "n": 35,
+     "who": "Noor",
+     "text": "you did go behind my back"
+    },
+    {
+     "n": 36,
+     "who": "Eli",
+     "text": "come on. it was one phone call. you're blowing it up"
+    },
+    {
+     "n": 37,
+     "who": "Noor",
+     "text": "YOU ANSWERED HIM BEFORE YOU ASKED ME"
+    },
+    {
+     "n": 38,
+     "who": "Eli",
+     "text": "i did ask you. twice this week. you were always too busy to talk about it"
+    },
+    {
+     "n": 39,
+     "who": "Noor",
+     "text": "that's not true and you know it"
+    },
+    {
+     "n": 40,
+     "who": "Eli",
+     "text": "stop being so dramatic"
+    },
+    {
+     "n": 41,
+     "who": "Noor",
+     "text": "You always do this. You decide first and tell me after."
+    },
+    {
+     "n": 42,
+     "who": "Eli",
+     "text": "and you ALWAYS turn it into a trial. i can't win with you"
+    },
+    {
+     "n": 43,
+     "who": "Noor",
+     "text": "Either we decide this together or i'm not moving. simple as that."
+    },
+    {
+     "n": 44,
+     "who": "Noor",
+     "text": "and i'm not discussing it any more tonight"
+    },
+    {
+     "n": 45,
+     "who": "Eli",
+     "text": "goodnight then. enjoy being right"
+    },
+    {
+     "n": 46,
+     "who": "Noor",
+     "text": "morning. i slept badly"
+    },
+    {
+     "n": 47,
+     "who": "Eli",
+     "text": "me too"
+    },
+    {
+     "n": 48,
+     "who": "Eli",
+     "text": "i've been thinking about what i said. 'dramatic' was unfair. you were hurt and i waved it away. i'm sorry"
+    },
+    {
+     "n": 49,
+     "who": "Noor",
+     "text": "thank you. i know you were under pressure too, that call with Gareth can't have been easy"
+    },
+    {
+     "n": 50,
+     "who": "Eli",
+     "text": "it wasn't. but that's not an excuse for how i handled it"
+    },
+    {
+     "n": 51,
+     "who": "Noor",
+     "text": "what i need is for it to be a real decision, together. can you ring Gareth and say we're still talking it through?"
+    },
+    {
+     "n": 52,
+     "who": "Eli",
+     "text": "ok. i can do that"
+    },
+    {
+     "n": 53,
+     "who": "Eli",
+     "text": "i just think we both got a bit carried away last night"
+    },
+    {
+     "n": 54,
+     "who": "Noor",
+     "text": "some of it was me. 'always' wasn't fair either"
+    },
+    {
+     "n": 55,
+     "who": "Eli",
+     "text": "thank you. can we sit down tonight with the lease dates and the job stuff? i'll cook"
+    },
+    {
+     "n": 56,
+     "who": "Noor",
+     "text": "yes. and i'm picking the music"
+    },
+    {
+     "n": 57,
+     "who": "Eli",
+     "text": "terrifying. fine 😂"
+    },
+    {
+     "n": 58,
+     "who": "Noor",
+     "text": "love you. text me when you're on the train"
+    },
+    {
+     "n": 59,
+     "who": "Eli",
+     "text": "love you too. egg sandwich guy better not be there"
+    }
+   ]
+  },
+  {
+   "id": "f2_f6c4",
+   "messages": [
+    {
+     "n": 1,
+     "who": "Rosa",
+     "text": "Morning both! Shopping done for Sunday 🐔 big chicken this time"
+    },
+    {
+     "n": 2,
+     "who": "Theo",
+     "text": "nice. what time"
+    },
+    {
+     "n": 3,
+     "who": "Rosa",
+     "text": "1 o'clock as always. No worries if you can't make it, I'll just freeze the leftovers 🙂"
+    },
+    {
+     "n": 4,
+     "who": "Nadia",
+     "text": "i'll be there! might be 1:30 though, have to drop something at Priya's first"
+    },
+    {
+     "n": 5,
+     "who": "Rosa",
+     "text": "No worries at all, 1:30 is fine. I'll put the potatoes in later"
+    },
+    {
+     "n": 6,
+     "who": "Nadia",
+     "text": "thanks mum. i'll try for 1"
+    },
+    {
+     "n": 7,
+     "who": "Theo",
+     "text": "i'll be there at 1. i'll bring the bread"
+    },
+    {
+     "n": 8,
+     "who": "Theo",
+     "text": "what's for pudding"
+    },
+    {
+     "n": 9,
+     "who": "Rosa",
+     "text": "Apple crumble. Your favourite"
+    },
+    {
+     "n": 10,
+     "who": "Rosa",
+     "text": "Lovely. Is the family chat on mute, by any chance? No worries, I only ask because my last three messages got a thumbs up from nobody 🙂"
+    },
+    {
+     "n": 11,
+     "who": "Theo",
+     "text": "it's not muted mum. we just don't reply to everything"
+    },
+    {
+     "n": 12,
+     "who": "Rosa",
+     "text": "Of course. I'm sure you're both very busy. No worries."
+    },
+    {
+     "n": 13,
+     "who": "Nadia",
+     "text": "mum we're not ignoring you!! work has been insane this week"
+    },
+    {
+     "n": 14,
+     "who": "Rosa",
+     "text": "I know, love. You sound exhausted. Did you manage to eat today?"
+    },
+    {
+     "n": 15,
+     "who": "Nadia",
+     "text": "had a sandwich lol. thanks mum"
+    },
+    {
+     "n": 16,
+     "who": "Rosa",
+     "text": "Eat something proper tonight x"
+    },
+    {
+     "n": 17,
+     "who": "Theo",
+     "text": "can someone remind me what the wifi password at mum's is again"
+    },
+    {
+     "n": 18,
+     "who": "Rosa",
+     "text": "It's on the fridge, love. Same as always 🙂"
+    },
+    {
+     "n": 19,
+     "who": "Theo",
+     "text": "lol ok"
+    },
+    {
+     "n": 20,
+     "who": "Rosa",
+     "text": "Also, is anyone free Saturday to look at the shelf in the hall? No worries if not, I'll just try to lift it myself. The doctor said my back is fine, really."
+    },
+    {
+     "n": 21,
+     "who": "Theo",
+     "text": "don't lift it!! i'll come saturday morning"
+    },
+    {
+     "n": 22,
+     "who": "Rosa",
+     "text": "Thank you Theo. Some people might offer more than once a month but I won't say anything 🙂"
+    },
+    {
+     "n": 23,
+     "who": "Nadia",
+     "text": "mum. that was aimed at me"
+    },
+    {
+     "n": 24,
+     "who": "Rosa",
+     "text": "It was only a little joke. You young ones are so sensitive these days."
+    },
+    {
+     "n": 25,
+     "who": "Theo",
+     "text": "nobody's saying you can't want us over, mum"
+    },
+    {
+     "n": 26,
+     "who": "Nadia",
+     "text": "sorry. i didn't mean to snap. i know you miss us"
+    },
+    {
+     "n": 27,
+     "who": "Rosa",
+     "text": "I do. It's just very quiet in the house these days."
+    },
+    {
+     "n": 28,
+     "who": "Theo",
+     "text": "we know. we'll come over more, promise"
+    },
+    {
+     "n": 29,
+     "who": "Rosa",
+     "text": "Anyway! Did either of you see the photos of the garden I sent? No worries if you didn't have time. I only spent all of Tuesday on it 🙂"
+    },
+    {
+     "n": 30,
+     "who": "Nadia",
+     "text": "they look amazing mum!! the roses especially"
+    },
+    {
+     "n": 31,
+     "who": "Rosa",
+     "text": "Thank you darling. The roses are the only ones who answer me 🌹"
+    },
+    {
+     "n": 32,
+     "who": "Theo",
+     "text": "ok that one was funny lol"
+    },
+    {
+     "n": 33,
+     "who": "Nadia",
+     "text": "mum we love you. we're just terrible at texting"
+    },
+    {
+     "n": 34,
+     "who": "Rosa",
+     "text": "No worries! I'm not complaining. Is it too much to ask for a text when you land on Thursday though, Nadia? Last time I found out you'd arrived from the neighbour 🙂"
+    },
+    {
+     "n": 35,
+     "who": "Nadia",
+     "text": "yes mum. i'll text the second i land"
+    },
+    {
+     "n": 36,
+     "who": "Rosa",
+     "text": "Thank you, Nadia."
+    },
+    {
+     "n": 37,
+     "who": "Theo",
+     "text": "everyone forgets to text sometimes. it's not like anyone's getting hurt, mum"
+    },
+    {
+     "n": 38,
+     "who": "Rosa",
+     "text": "Of course not. Nobody was ever hurt by a bit of silence."
+    },
+    {
+     "n": 39,
+     "who": "Theo",
+     "text": "what?? i'm just trying to help"
+    },
+    {
+     "n": 40,
+     "who": "Rosa",
+     "text": "No worries, I'll sit by the phone then. It's not as if I have anything else to do 🙂"
+    },
+    {
+     "n": 41,
+     "who": "Theo",
+     "text": "MUM. stop. it's not a trial, it's a chicken"
+    },
+    {
+     "n": 42,
+     "who": "Nadia",
+     "text": "theo. enough. she's your mother"
+    },
+    {
+     "n": 43,
+     "who": "Theo",
+     "text": "I can't do this every single Sunday!! it's too much"
+    },
+    {
+     "n": 44,
+     "who": "Rosa",
+     "text": "Don't mind me. I'll stop asking."
+    },
+    {
+     "n": 45,
+     "who": "Nadia",
+     "text": "mum don't say it like that"
+    },
+    {
+     "n": 46,
+     "who": "Theo",
+     "text": "i'm muting this chat til sunday"
+    },
+    {
+     "n": 47,
+     "who": "Nadia",
+     "text": "theo."
+    },
+    {
+     "n": 48,
+     "who": "Theo",
+     "text": "...sorry mum. that was too much. i'm just tired"
+    },
+    {
+     "n": 49,
+     "who": "Rosa",
+     "text": "It's alright, Theo. See you Sunday x"
+    },
+    {
+     "n": 50,
+     "who": "Nadia",
+     "text": "love you both. i'll bring the cake"
+    },
+    {
+     "n": 51,
+     "who": "Rosa",
+     "text": "Chocolate please! I'm SO looking forward to Sunday!!! 🎉"
+    },
+    {
+     "n": 52,
+     "who": "Theo",
+     "text": "i'll bring extra bread"
+    },
+    {
+     "n": 53,
+     "who": "Nadia",
+     "text": "bread bread bread"
+    },
+    {
+     "n": 54,
+     "who": "Rosa",
+     "text": "You and your bread 🙂"
+    },
+    {
+     "n": 55,
+     "who": "Theo",
+     "text": "nadia want me to get you from the station thursday"
+    },
+    {
+     "n": 56,
+     "who": "Nadia",
+     "text": "yes please!! land at 6"
+    },
+    {
+     "n": 57,
+     "who": "Rosa",
+     "text": "And Nadia, don't forget the text on Thursday. No worries if you do, I'll just keep my phone on the kitchen table all night 🙂"
+    },
+    {
+     "n": 58,
+     "who": "Nadia",
+     "text": "ok mum 😅"
+    }
+   ]
+  }
+ ]
+}

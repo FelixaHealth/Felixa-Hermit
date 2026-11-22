@@ -1,0 +1,1743 @@
+{
+  "engines": [
+    {
+      "key": "claude_cli",
+      "label": "Claude",
+      "available": true,
+      "default_model": "haiku",
+      "models": [
+        {
+          "id": "haiku",
+          "label": "Haiku 5.5 (fast, default)"
+        },
+        {
+          "id": "sonnet",
+          "label": "Sonnet 5.5"
+        }
+      ],
+      "note": "Uses the Claude command on this computer. No key needed. Sends your text to Anthropic.",
+      "consent_text": "My chat text and any question I type go to Anthropic through my Claude login. People are shown as P1 and P2, and names written inside a message are replaced where they can be found, not every name. Common emails, phone numbers, links and addresses are hidden, not every kind.",
+      "chat_consent_text": "My questions in this chat, and a summary of my file and results, are sent to Anthropic through my Claude login, with the people shown as P1 and P2 (a nickname or another spelling goes as I type it). Short quotes are sent only if I ask for them.",
+      "modes": [
+        {
+          "key": "screening",
+          "label": "Screening",
+          "description": "Reads every message. Checks each finding once.",
+          "use_when": "A precise first look at the whole chat.",
+          "reads_up_to": 2000,
+          "max_messages": 2106,
+          "estimate_per_100_messages_seconds": 12,
+          "by_model": {
+            "haiku": 12,
+            "sonnet": 18
+          },
+          "cost_points": {
+            "haiku": [
+              [
+                0,
+                0.0
+              ],
+              [
+                100,
+                0.0055
+              ],
+              [
+                350,
+                0.0156
+              ],
+              [
+                1000,
+                0.0354
+              ],
+              [
+                2000,
+                0.07
+              ]
+            ],
+            "sonnet": [
+              [
+                0,
+                0.0
+              ],
+              [
+                100,
+                0.1093
+              ],
+              [
+                350,
+                0.3115
+              ],
+              [
+                1000,
+                0.7078
+              ],
+              [
+                2000,
+                1.4003
+              ]
+            ]
+          },
+          "free": false,
+          "examples": [
+            {
+              "messages": 100,
+              "seconds": 21,
+              "text": "less than a minute",
+              "cost": {
+                "usd": 0.0055,
+                "text": "less than $0.01 at the price of the model; your Claude plan may cover it"
+              }
+            },
+            {
+              "messages": 350,
+              "seconds": 45,
+              "text": "less than a minute",
+              "cost": {
+                "usd": 0.0156,
+                "text": "about $0.02 at the price of the model; your Claude plan may cover it"
+              }
+            },
+            {
+              "messages": 1000,
+              "seconds": 105,
+              "text": "about 2 minutes",
+              "cost": {
+                "usd": 0.0354,
+                "text": "about $0.04 at the price of the model; your Claude plan may cover it"
+              }
+            },
+            {
+              "messages": 2000,
+              "seconds": 198,
+              "text": "about 3 minutes",
+              "cost": {
+                "usd": 0.07,
+                "text": "about $0.07 at the price of the model; your Claude plan may cover it"
+              }
+            }
+          ]
+        },
+        {
+          "key": "in_depth",
+          "label": "In-depth",
+          "description": "Reads everything twice. Tries to prove each finding wrong.",
+          "use_when": "A slower second look for decisions that matter.",
+          "reads_up_to": 2000,
+          "max_messages": 2106,
+          "estimate_per_100_messages_seconds": 34,
+          "by_model": {
+            "haiku": 34,
+            "sonnet": 50
+          },
+          "cost_points": {
+            "haiku": [
+              [
+                0,
+                0.0
+              ],
+              [
+                100,
+                0.0109
+              ],
+              [
+                350,
+                0.0333
+              ],
+              [
+                1000,
+                0.0801
+              ],
+              [
+                2000,
+                0.1594
+              ]
+            ],
+            "sonnet": [
+              [
+                0,
+                0.0
+              ],
+              [
+                100,
+                0.2186
+              ],
+              [
+                350,
+                0.6653
+              ],
+              [
+                1000,
+                1.6025
+              ],
+              [
+                2000,
+                3.1875
+              ]
+            ]
+          },
+          "free": false,
+          "examples": [
+            {
+              "messages": 100,
+              "seconds": 38,
+              "text": "less than a minute",
+              "cost": {
+                "usd": 0.0109,
+                "text": "about $0.01 at the price of the model; your Claude plan may cover it"
+              }
+            },
+            {
+              "messages": 350,
+              "seconds": 88,
+              "text": "about 1 minute",
+              "cost": {
+                "usd": 0.0333,
+                "text": "about $0.03 at the price of the model; your Claude plan may cover it"
+              }
+            },
+            {
+              "messages": 1000,
+              "seconds": 219,
+              "text": "about 4 minutes",
+              "cost": {
+                "usd": 0.0801,
+                "text": "about $0.08 at the price of the model; your Claude plan may cover it"
+              }
+            },
+            {
+              "messages": 2000,
+              "seconds": 420,
+              "text": "about 7 minutes",
+              "cost": {
+                "usd": 0.1594,
+                "text": "about $0.16 at the price of the model; your Claude plan may cover it"
+              }
+            }
+          ]
+        }
+      ],
+      "testing_only": false
+    },
+    {
+      "key": "rules",
+      "label": "Word rules (no AI)",
+      "available": true,
+      "note": "Always works. Looks for clear words on your computer. It cannot spot hints.",
+      "testing_only": false
+    },
+    {
+      "key": "ollama",
+      "label": "Felixa PTB engine",
+      "available": true,
+      "models": [
+        {
+          "id": "llama3.1:8b",
+          "label": "Llama 3.1 8B",
+          "size_gb": 4.9
+        },
+        {
+          "id": "qwen2.5:14b",
+          "label": "Qwen 2.5 14B",
+          "size_gb": 9.0
+        },
+        {
+          "id": "qwen2.5:7b",
+          "label": "Qwen 2.5 7B",
+          "size_gb": 4.7
+        }
+      ],
+      "note": "Runs on your computer. Free. Can notice hints too, but is slower.",
+      "modes": [
+        {
+          "key": "screening",
+          "label": "Screening",
+          "description": "Reads every message. Checks each finding once.",
+          "use_when": "A precise first look at the whole chat.",
+          "reads_up_to": 2000,
+          "max_messages": 2106,
+          "estimate_per_100_messages_seconds": 40,
+          "by_model": {
+            "default": 40
+          },
+          "cost_points": {},
+          "free": true,
+          "examples": [
+            {
+              "messages": 100,
+              "seconds": 66,
+              "text": "about 1 minute",
+              "cost": {
+                "usd": 0.0,
+                "text": "free, on this computer"
+              }
+            },
+            {
+              "messages": 350,
+              "seconds": 181,
+              "text": "about 3 minutes",
+              "cost": {
+                "usd": 0.0,
+                "text": "free, on this computer"
+              }
+            },
+            {
+              "messages": 1000,
+              "seconds": 478,
+              "text": "about 8 minutes",
+              "cost": {
+                "usd": 0.0,
+                "text": "free, on this computer"
+              }
+            },
+            {
+              "messages": 2000,
+              "seconds": 936,
+              "text": "about 16 minutes",
+              "cost": {
+                "usd": 0.0,
+                "text": "free, on this computer"
+              }
+            }
+          ]
+        },
+        {
+          "key": "in_depth",
+          "label": "In-depth",
+          "description": "Reads everything twice. Tries to prove each finding wrong.",
+          "use_when": "A slower second look for decisions that matter.",
+          "reads_up_to": 2000,
+          "max_messages": 2106,
+          "estimate_per_100_messages_seconds": 110,
+          "by_model": {
+            "default": 110
+          },
+          "cost_points": {},
+          "free": true,
+          "examples": [
+            {
+              "messages": 100,
+              "seconds": 136,
+              "text": "about 2 minutes",
+              "cost": {
+                "usd": 0.0,
+                "text": "free, on this computer"
+              }
+            },
+            {
+              "messages": 350,
+              "seconds": 394,
+              "text": "about 7 minutes",
+              "cost": {
+                "usd": 0.0,
+                "text": "free, on this computer"
+              }
+            },
+            {
+              "messages": 1000,
+              "seconds": 1063,
+              "text": "about 18 minutes",
+              "cost": {
+                "usd": 0.0,
+                "text": "free, on this computer"
+              }
+            },
+            {
+              "messages": 2000,
+              "seconds": 2092,
+              "text": "about 35 minutes",
+              "cost": {
+                "usd": 0.0,
+                "text": "free, on this computer"
+              }
+            }
+          ]
+        }
+      ],
+      "testing_only": false
+    },
+    {
+      "key": "anthropic",
+      "label": "Anthropic API",
+      "available": false,
+      "models": [
+        {
+          "id": "claude-haiku-5-5",
+          "label": "Haiku 5.5 (fast, cheap)"
+        },
+        {
+          "id": "claude-sonnet-5-5",
+          "label": "Sonnet 5.5"
+        }
+      ],
+      "note": "Sends your text to Anthropic with your own key. It costs money.",
+      "consent_text": "My chat text and any question I type go to Anthropic. People are shown as P1 and P2, and names written inside a message are replaced where they can be found, not every name. Common emails, phone numbers, links and addresses are hidden, not every kind.",
+      "chat_consent_text": "My questions in this chat, and a summary of my file and results, are sent to Anthropic, with the people shown as P1 and P2 (a nickname or another spelling goes as I type it). Short quotes are sent only if I ask for them.",
+      "modes": [
+        {
+          "key": "screening",
+          "label": "Screening",
+          "description": "Reads every message. Checks each finding once.",
+          "use_when": "A precise first look at the whole chat.",
+          "reads_up_to": 2000,
+          "max_messages": 2106,
+          "estimate_per_100_messages_seconds": 10,
+          "by_model": {
+            "claude-haiku-5-5": 10,
+            "claude-sonnet-5-5": 15
+          },
+          "cost_points": {
+            "claude-haiku-5-5": [
+              [
+                0,
+                0.0
+              ],
+              [
+                100,
+                0.0055
+              ],
+              [
+                350,
+                0.0156
+              ],
+              [
+                1000,
+                0.0354
+              ],
+              [
+                2000,
+                0.07
+              ]
+            ],
+            "claude-sonnet-5-5": [
+              [
+                0,
+                0.0
+              ],
+              [
+                100,
+                0.1093
+              ],
+              [
+                350,
+                0.3115
+              ],
+              [
+                1000,
+                0.7078
+              ],
+              [
+                2000,
+                1.4003
+              ]
+            ]
+          },
+          "free": false,
+          "examples": [
+            {
+              "messages": 100,
+              "seconds": 21,
+              "text": "less than a minute",
+              "cost": {
+                "usd": 0.0055,
+                "text": "less than $0.01"
+              }
+            },
+            {
+              "messages": 350,
+              "seconds": 45,
+              "text": "less than a minute",
+              "cost": {
+                "usd": 0.0156,
+                "text": "about $0.02"
+              }
+            },
+            {
+              "messages": 1000,
+              "seconds": 105,
+              "text": "about 2 minutes",
+              "cost": {
+                "usd": 0.0354,
+                "text": "about $0.04"
+              }
+            },
+            {
+              "messages": 2000,
+              "seconds": 198,
+              "text": "about 3 minutes",
+              "cost": {
+                "usd": 0.07,
+                "text": "about $0.07"
+              }
+            }
+          ]
+        },
+        {
+          "key": "in_depth",
+          "label": "In-depth",
+          "description": "Reads everything twice. Tries to prove each finding wrong.",
+          "use_when": "A slower second look for decisions that matter.",
+          "reads_up_to": 2000,
+          "max_messages": 2106,
+          "estimate_per_100_messages_seconds": 30,
+          "by_model": {
+            "claude-haiku-5-5": 30,
+            "claude-sonnet-5-5": 45
+          },
+          "cost_points": {
+            "claude-haiku-5-5": [
+              [
+                0,
+                0.0
+              ],
+              [
+                100,
+                0.0109
+              ],
+              [
+                350,
+                0.0333
+              ],
+              [
+                1000,
+                0.0801
+              ],
+              [
+                2000,
+                0.1594
+              ]
+            ],
+            "claude-sonnet-5-5": [
+              [
+                0,
+                0.0
+              ],
+              [
+                100,
+                0.2186
+              ],
+              [
+                350,
+                0.6653
+              ],
+              [
+                1000,
+                1.6025
+              ],
+              [
+                2000,
+                3.1875
+              ]
+            ]
+          },
+          "free": false,
+          "examples": [
+            {
+              "messages": 100,
+              "seconds": 38,
+              "text": "less than a minute",
+              "cost": {
+                "usd": 0.0109,
+                "text": "about $0.01"
+              }
+            },
+            {
+              "messages": 350,
+              "seconds": 88,
+              "text": "about 1 minute",
+              "cost": {
+                "usd": 0.0333,
+                "text": "about $0.03"
+              }
+            },
+            {
+              "messages": 1000,
+              "seconds": 219,
+              "text": "about 4 minutes",
+              "cost": {
+                "usd": 0.0801,
+                "text": "about $0.08"
+              }
+            },
+            {
+              "messages": 2000,
+              "seconds": 420,
+              "text": "about 7 minutes",
+              "cost": {
+                "usd": 0.1594,
+                "text": "about $0.16"
+              }
+            }
+          ]
+        }
+      ],
+      "testing_only": false,
+      "hidden": false
+    },
+    {
+      "key": "openai",
+      "label": "OpenAI API",
+      "available": false,
+      "models": [
+        {
+          "id": "gpt-5-mini",
+          "label": "GPT-5 mini (fast, cheap)"
+        },
+        {
+          "id": "gpt-5",
+          "label": "GPT-5"
+        }
+      ],
+      "note": "Sends your text to OpenAI with your own key. It costs money.",
+      "consent_text": "My chat text and any question I type go to OpenAI. People are shown as P1 and P2, and names written inside a message are replaced where they can be found, not every name. Common emails, phone numbers, links and addresses are hidden, not every kind.",
+      "chat_consent_text": "My questions in this chat, and a summary of my file and results, are sent to OpenAI, with the people shown as P1 and P2 (a nickname or another spelling goes as I type it). Short quotes are sent only if I ask for them.",
+      "modes": [
+        {
+          "key": "screening",
+          "label": "Screening",
+          "description": "Reads every message. Checks each finding once.",
+          "use_when": "A precise first look at the whole chat.",
+          "reads_up_to": 2000,
+          "max_messages": 2106,
+          "estimate_per_100_messages_seconds": 15.0,
+          "by_model": {
+            "gpt-5-mini": 15.0,
+            "gpt-5": 20.8
+          },
+          "cost_points": {
+            "gpt-5-mini": [
+              [
+                0,
+                0.0
+              ],
+              [
+                100,
+                0.0153
+              ],
+              [
+                350,
+                0.0436
+              ],
+              [
+                1000,
+                0.0991
+              ],
+              [
+                2000,
+                0.196
+              ]
+            ],
+            "gpt-5": [
+              [
+                0,
+                0.0
+              ],
+              [
+                100,
+                0.0765
+              ],
+              [
+                350,
+                0.218
+              ],
+              [
+                1000,
+                0.4955
+              ],
+              [
+                2000,
+                0.9802
+              ]
+            ]
+          },
+          "free": false,
+          "examples": [
+            {
+              "messages": 100,
+              "seconds": 30,
+              "text": "less than a minute",
+              "cost": {
+                "usd": 0.0153,
+                "text": "about $0.02"
+              }
+            },
+            {
+              "messages": 350,
+              "seconds": 66,
+              "text": "about 1 minute",
+              "cost": {
+                "usd": 0.0436,
+                "text": "about $0.04"
+              }
+            },
+            {
+              "messages": 1000,
+              "seconds": 158,
+              "text": "about 3 minutes",
+              "cost": {
+                "usd": 0.0991,
+                "text": "about $0.10"
+              }
+            },
+            {
+              "messages": 2000,
+              "seconds": 301,
+              "text": "about 5 minutes",
+              "cost": {
+                "usd": 0.196,
+                "text": "about $0.20"
+              }
+            }
+          ]
+        },
+        {
+          "key": "in_depth",
+          "label": "In-depth",
+          "description": "Reads everything twice. Tries to prove each finding wrong.",
+          "use_when": "A slower second look for decisions that matter.",
+          "reads_up_to": 2000,
+          "max_messages": 2106,
+          "estimate_per_100_messages_seconds": 31.8,
+          "by_model": {
+            "gpt-5-mini": 31.8,
+            "gpt-5": 44.3
+          },
+          "cost_points": {
+            "gpt-5-mini": [
+              [
+                0,
+                0.0
+              ],
+              [
+                100,
+                0.0306
+              ],
+              [
+                350,
+                0.0931
+              ],
+              [
+                1000,
+                0.2244
+              ],
+              [
+                2000,
+                0.4463
+              ]
+            ],
+            "gpt-5": [
+              [
+                0,
+                0.0
+              ],
+              [
+                100,
+                0.1531
+              ],
+              [
+                350,
+                0.4657
+              ],
+              [
+                1000,
+                1.1218
+              ],
+              [
+                2000,
+                2.2313
+              ]
+            ]
+          },
+          "free": false,
+          "examples": [
+            {
+              "messages": 100,
+              "seconds": 55,
+              "text": "about 1 minute",
+              "cost": {
+                "usd": 0.0306,
+                "text": "about $0.03"
+              }
+            },
+            {
+              "messages": 350,
+              "seconds": 132,
+              "text": "about 2 minutes",
+              "cost": {
+                "usd": 0.0931,
+                "text": "about $0.09"
+              }
+            },
+            {
+              "messages": 1000,
+              "seconds": 331,
+              "text": "about 6 minutes",
+              "cost": {
+                "usd": 0.2244,
+                "text": "about $0.22"
+              }
+            },
+            {
+              "messages": 2000,
+              "seconds": 638,
+              "text": "about 11 minutes",
+              "cost": {
+                "usd": 0.4463,
+                "text": "about $0.45"
+              }
+            }
+          ]
+        }
+      ],
+      "testing_only": false,
+      "hidden": false,
+      "default_model": "gpt-5-mini"
+    },
+    {
+      "key": "openai",
+      "label": "OpenAI API",
+      "available": false,
+      "models": [
+        {
+          "id": "gpt-5-mini",
+          "label": "GPT-5 mini (fast, cheap)"
+        },
+        {
+          "id": "gpt-5",
+          "label": "GPT-5"
+        }
+      ],
+      "note": "Sends your text to OpenAI with your own key. It costs money.",
+      "consent_text": "My chat text and any question I type go to OpenAI. People are shown as P1 and P2, and names written inside a message are replaced where they can be found, not every name. Common emails, phone numbers, links and addresses are hidden, not every kind.",
+      "chat_consent_text": "My questions in this chat, and a summary of my file and results, are sent to OpenAI, with the people shown as P1 and P2 (a nickname or another spelling goes as I type it). Short quotes are sent only if I ask for them.",
+      "modes": [
+        {
+          "key": "screening",
+          "label": "Screening",
+          "description": "Reads every message. Checks each finding once.",
+          "use_when": "A precise first look at the whole chat.",
+          "reads_up_to": 2000,
+          "max_messages": 2106,
+          "estimate_per_100_messages_seconds": 15.0,
+          "by_model": {
+            "gpt-5-mini": 15.0,
+            "gpt-5": 20.8
+          },
+          "cost_points": {
+            "gpt-5-mini": [
+              [
+                0,
+                0.0
+              ],
+              [
+                100,
+                0.0153
+              ],
+              [
+                350,
+                0.0436
+              ],
+              [
+                1000,
+                0.0991
+              ],
+              [
+                2000,
+                0.196
+              ]
+            ],
+            "gpt-5": [
+              [
+                0,
+                0.0
+              ],
+              [
+                100,
+                0.0765
+              ],
+              [
+                350,
+                0.218
+              ],
+              [
+                1000,
+                0.4955
+              ],
+              [
+                2000,
+                0.9802
+              ]
+            ]
+          },
+          "free": false,
+          "examples": [
+            {
+              "messages": 100,
+              "seconds": 30,
+              "text": "less than a minute",
+              "cost": {
+                "usd": 0.0153,
+                "text": "about $0.02"
+              }
+            },
+            {
+              "messages": 350,
+              "seconds": 66,
+              "text": "about 1 minute",
+              "cost": {
+                "usd": 0.0436,
+                "text": "about $0.04"
+              }
+            },
+            {
+              "messages": 1000,
+              "seconds": 158,
+              "text": "about 3 minutes",
+              "cost": {
+                "usd": 0.0991,
+                "text": "about $0.10"
+              }
+            },
+            {
+              "messages": 2000,
+              "seconds": 301,
+              "text": "about 5 minutes",
+              "cost": {
+                "usd": 0.196,
+                "text": "about $0.20"
+              }
+            }
+          ]
+        },
+        {
+          "key": "in_depth",
+          "label": "In-depth",
+          "description": "Reads everything twice. Tries to prove each finding wrong.",
+          "use_when": "A slower second look for decisions that matter.",
+          "reads_up_to": 2000,
+          "max_messages": 2106,
+          "estimate_per_100_messages_seconds": 31.8,
+          "by_model": {
+            "gpt-5-mini": 31.8,
+            "gpt-5": 44.3
+          },
+          "cost_points": {
+            "gpt-5-mini": [
+              [
+                0,
+                0.0
+              ],
+              [
+                100,
+                0.0306
+              ],
+              [
+                350,
+                0.0931
+              ],
+              [
+                1000,
+                0.2244
+              ],
+              [
+                2000,
+                0.4463
+              ]
+            ],
+            "gpt-5": [
+              [
+                0,
+                0.0
+              ],
+              [
+                100,
+                0.1531
+              ],
+              [
+                350,
+                0.4657
+              ],
+              [
+                1000,
+                1.1218
+              ],
+              [
+                2000,
+                2.2313
+              ]
+            ]
+          },
+          "free": false,
+          "examples": [
+            {
+              "messages": 100,
+              "seconds": 55,
+              "text": "about 1 minute",
+              "cost": {
+                "usd": 0.0306,
+                "text": "about $0.03"
+              }
+            },
+            {
+              "messages": 350,
+              "seconds": 132,
+              "text": "about 2 minutes",
+              "cost": {
+                "usd": 0.0931,
+                "text": "about $0.09"
+              }
+            },
+            {
+              "messages": 1000,
+              "seconds": 331,
+              "text": "about 6 minutes",
+              "cost": {
+                "usd": 0.2244,
+                "text": "about $0.22"
+              }
+            },
+            {
+              "messages": 2000,
+              "seconds": 638,
+              "text": "about 11 minutes",
+              "cost": {
+                "usd": 0.4463,
+                "text": "about $0.45"
+              }
+            }
+          ]
+        }
+      ],
+      "testing_only": false,
+      "hidden": false,
+      "default_model": "gpt-5-mini"
+    }
+  ],
+  "contexts": [
+    {
+      "key": "general",
+      "label": "General",
+      "description": "No special setting. Every pattern counts.",
+      "banter": "standard",
+      "areas": []
+    },
+    {
+      "key": "workplace",
+      "label": "Workplace",
+      "description": "Colleagues, teams, bosses and customers at work.",
+      "banter": "standard",
+      "areas": [
+        {
+          "key": "project",
+          "label": "Project"
+        },
+        {
+          "key": "conflict",
+          "label": "Conflict"
+        },
+        {
+          "key": "performance",
+          "label": "Performance and feedback"
+        },
+        {
+          "key": "meetings",
+          "label": "Meetings"
+        },
+        {
+          "key": "hiring",
+          "label": "Hiring and onboarding"
+        },
+        {
+          "key": "customer",
+          "label": "Customer-facing"
+        },
+        {
+          "key": "leadership",
+          "label": "Leadership and management"
+        },
+        {
+          "key": "remote",
+          "label": "Remote and email"
+        }
+      ]
+    },
+    {
+      "key": "customer_service",
+      "label": "Customer service",
+      "description": "Customers, agents and support teams: tickets, calls and chats.",
+      "banter": "strict",
+      "areas": [
+        {
+          "key": "complaints",
+          "label": "Complaints"
+        },
+        {
+          "key": "refunds_returns",
+          "label": "Refunds and returns"
+        },
+        {
+          "key": "sales_renewals",
+          "label": "Sales and renewals"
+        },
+        {
+          "key": "technical_support",
+          "label": "Technical support"
+        },
+        {
+          "key": "billing_collections",
+          "label": "Billing and collections"
+        },
+        {
+          "key": "onboarding",
+          "label": "Onboarding"
+        },
+        {
+          "key": "escalations",
+          "label": "Escalations"
+        },
+        {
+          "key": "live_chat_social",
+          "label": "Live chat and social care"
+        },
+        {
+          "key": "vip_enterprise",
+          "label": "VIP and enterprise accounts"
+        }
+      ]
+    },
+    {
+      "key": "online_community",
+      "label": "Online community",
+      "description": "Social media, games, forums and other places online.",
+      "banter": "relaxed",
+      "areas": [
+        {
+          "key": "social",
+          "label": "Social media"
+        },
+        {
+          "key": "gaming",
+          "label": "Gaming"
+        },
+        {
+          "key": "forums",
+          "label": "Forums and groups"
+        },
+        {
+          "key": "comments",
+          "label": "Comments"
+        },
+        {
+          "key": "live_chat",
+          "label": "Live chat"
+        },
+        {
+          "key": "creator",
+          "label": "Creator and fan spaces"
+        }
+      ]
+    },
+    {
+      "key": "private",
+      "label": "Private conversation",
+      "description": "Personal chats about everyday life.",
+      "banter": "standard",
+      "areas": [
+        {
+          "key": "relationship",
+          "label": "Relationship"
+        },
+        {
+          "key": "family",
+          "label": "Family"
+        },
+        {
+          "key": "friendship",
+          "label": "Friendship"
+        },
+        {
+          "key": "work_life",
+          "label": "Work and life"
+        },
+        {
+          "key": "school",
+          "label": "School"
+        },
+        {
+          "key": "health",
+          "label": "Health and care"
+        },
+        {
+          "key": "money",
+          "label": "Money"
+        },
+        {
+          "key": "living",
+          "label": "Living together"
+        }
+      ]
+    },
+    {
+      "key": "public_institutions",
+      "label": "Public institutions",
+      "description": "Offices, councils, courts, agencies and other public bodies.",
+      "banter": "strict",
+      "areas": [
+        {
+          "key": "public_service_desk",
+          "label": "Public service desk"
+        },
+        {
+          "key": "permits_licences",
+          "label": "Permits and licences"
+        },
+        {
+          "key": "procurement_contracts",
+          "label": "Procurement and contracts"
+        },
+        {
+          "key": "council_committees",
+          "label": "Council and committee meetings"
+        },
+        {
+          "key": "courts_legal",
+          "label": "Courts and legal process"
+        },
+        {
+          "key": "enforcement_inspections",
+          "label": "Enforcement and inspections"
+        },
+        {
+          "key": "consultations",
+          "label": "Public consultations"
+        },
+        {
+          "key": "international_relations",
+          "label": "International relations"
+        }
+      ]
+    }
+  ],
+  "banter_levels": [
+    {
+      "key": "strict",
+      "label": "Strict",
+      "text": "A laugh or a friendly word makes a dig milder. It does not make it disappear."
+    },
+    {
+      "key": "standard",
+      "label": "Standard",
+      "text": "A laugh or a friendly word can excuse a dig or an insult. A dig or an insult with no laugh is still marked."
+    },
+    {
+      "key": "relaxed",
+      "label": "Relaxed",
+      "text": "Mild digs and a plain \"shut up\" pass as banter. They stop passing when the other person objects or hits back. They also stop when the digs keep coming, pile up on one person, or follow an attack. Insults with no laugh, ultimatums and pressure are still marked."
+    }
+  ],
+  "sensitivities": [
+    {
+      "key": "careful",
+      "level": 1,
+      "label": "Careful",
+      "title": "Level 1 Careful",
+      "shows": "Only clear patterns.",
+      "use_when": "A mistake would cost a lot, like a report or a formal complaint.",
+      "adds": "Clear"
+    },
+    {
+      "key": "balanced",
+      "level": 2,
+      "label": "Balanced",
+      "title": "Level 2 Balanced",
+      "shows": "Clear and likely patterns.",
+      "use_when": "A normal check of a chat.",
+      "adds": "Likely"
+    },
+    {
+      "key": "sensitive",
+      "level": 3,
+      "label": "Sensitive",
+      "title": "Level 3 Sensitive",
+      "shows": "Also early signs.",
+      "use_when": "Something feels off, but nothing is clear yet.",
+      "adds": "Early signs"
+    },
+    {
+      "key": "very_sensitive",
+      "level": 4,
+      "label": "Very sensitive",
+      "title": "Level 4 Very sensitive",
+      "shows": "Also weak signs and guesses.",
+      "use_when": "You want to explore everything and can ignore some false alarms.",
+      "adds": "Weak signs"
+    }
+  ],
+  "timeframes": [
+    {
+      "key": "all",
+      "label": "Whole chat"
+    },
+    {
+      "key": "last_days",
+      "label": "Last few days",
+      "options": [
+        7,
+        30,
+        90,
+        365
+      ]
+    },
+    {
+      "key": "range",
+      "label": "Pick dates"
+    }
+  ],
+  "volumes": [
+    {
+      "key": "all",
+      "label": "All messages"
+    },
+    {
+      "key": "last",
+      "label": "Latest messages",
+      "options": [
+        10,
+        20,
+        50,
+        100,
+        200,
+        500
+      ]
+    },
+    {
+      "key": "sample",
+      "label": "Even sample",
+      "options": [
+        10,
+        20,
+        50,
+        100,
+        200,
+        500
+      ]
+    }
+  ],
+  "limits": {
+    "max_upload_mb": null,
+    "max_messages": 20000,
+    "max_ai_messages": 2000
+  },
+  "version": {
+    "app": "0.1.0-mock",
+    "engine": "ptb-engine mock",
+    "cues": "cues mock",
+    "risk": "ptb-risk-1.0.0"
+  },
+  "categories": [
+    {
+      "id": "C01",
+      "key": "trust",
+      "name": "Trust Erosion",
+      "context": "Making others doubt someone",
+      "looks_for": "Repeated doubts, hints that someone is not honest, sly digs",
+      "question": "Is anyone trying to make others lose trust in someone?",
+      "sub_questions": [
+        {
+          "id": "C01.1",
+          "text": "Do messages repeatedly raise doubts about whether someone can be relied on?"
+        },
+        {
+          "id": "C01.2",
+          "text": "Are there remarks that question whether someone is telling the whole story?"
+        },
+        {
+          "id": "C01.3",
+          "text": "Do any messages hint at something bad about someone without saying it outright?"
+        },
+        {
+          "id": "C01.4",
+          "text": "Are accusations made indirectly, through questions or asides?"
+        }
+      ],
+      "assessable": {
+        "active": 6,
+        "shadow": 0,
+        "deferred": 2
+      }
+    },
+    {
+      "id": "C02",
+      "key": "manipulation",
+      "name": "Covert Manipulation",
+      "context": "Quietly steering what others decide or do",
+      "looks_for": "Guilt, quiet pressure, sharing only some facts, help that has strings attached",
+      "question": "Is anyone secretly trying to control or influence others?",
+      "sub_questions": [
+        {
+          "id": "C02.1",
+          "text": "Do messages use guilt to steer what someone decides?"
+        },
+        {
+          "id": "C02.2",
+          "text": "Is only some of the information shared, so one choice looks like the only one?"
+        },
+        {
+          "id": "C02.3",
+          "text": "Is help or approval made to depend on doing what the writer wants?"
+        },
+        {
+          "id": "C02.4",
+          "text": "Do any messages apply quiet pressure without asking openly?"
+        }
+      ],
+      "assessable": {
+        "active": 9,
+        "shadow": 2,
+        "deferred": 3
+      }
+    },
+    {
+      "id": "C03",
+      "key": "influence",
+      "name": "Social Influence and Persuasion",
+      "context": "Shaping what others think or do",
+      "looks_for": "Repeating the same push, emotional appeals, \"everyone agrees\", pressure to go along",
+      "question": "Who is influencing others, and how?",
+      "sub_questions": [
+        {
+          "id": "C03.1",
+          "text": "Which messages repeat the same suggestion over and over?"
+        },
+        {
+          "id": "C03.2",
+          "text": "Are emotional appeals used to win people over?"
+        },
+        {
+          "id": "C03.3",
+          "text": "Do messages lean on what everyone else thinks or does?"
+        },
+        {
+          "id": "C03.4",
+          "text": "Is there pressure to go along with the group?"
+        }
+      ],
+      "assessable": {
+        "active": 4,
+        "shadow": 1,
+        "deferred": 1
+      }
+    },
+    {
+      "id": "C04",
+      "key": "taking_sides",
+      "name": "Division and Polarization",
+      "context": "Pulling people or groups apart",
+      "looks_for": "\"Us against them\", pushing distrust, keeping sides apart",
+      "question": "Is anyone trying to turn people against each other?",
+      "sub_questions": [
+        {
+          "id": "C04.1",
+          "text": "Do messages frame things as us against them?"
+        },
+        {
+          "id": "C04.2",
+          "text": "Do any messages encourage distrust of another person or group?"
+        },
+        {
+          "id": "C04.3",
+          "text": "Are opposing sides being reinforced rather than bridged?"
+        }
+      ],
+      "assessable": {
+        "active": 3,
+        "shadow": 2,
+        "deferred": 1
+      }
+    },
+    {
+      "id": "C05",
+      "key": "exclusion",
+      "name": "Exclusion and Isolation",
+      "context": "Leaving someone out",
+      "looks_for": "Keeping a group closed, picking who is invited, discouraging people from talking, keeping distance",
+      "question": "Is anyone being left out or pushed away from the group?",
+      "sub_questions": [
+        {
+          "id": "C05.1",
+          "text": "Are some people left out of invitations or decisions?"
+        },
+        {
+          "id": "C05.2",
+          "text": "Do messages discourage people from talking with each other?"
+        },
+        {
+          "id": "C05.3",
+          "text": "Is the group, or some information, being kept closed?"
+        },
+        {
+          "id": "C05.4",
+          "text": "Do messages create distance between someone and the group?"
+        }
+      ],
+      "assessable": {
+        "active": 5,
+        "shadow": 1,
+        "deferred": 0
+      }
+    },
+    {
+      "id": "C06",
+      "key": "reputation",
+      "name": "Reputation and Credibility",
+      "context": "Changing how others see someone",
+      "looks_for": "Rumours, hints, picking on one person, doubting someone is good at their job",
+      "question": "Is anyone trying to make someone else look bad?",
+      "sub_questions": [
+        {
+          "id": "C06.1",
+          "text": "Are rumours or second-hand stories shared about someone?"
+        },
+        {
+          "id": "C06.2",
+          "text": "Is criticism aimed at one person more than at the work itself?"
+        },
+        {
+          "id": "C06.3",
+          "text": "Is someone's competence or reliability questioned in front of others?"
+        },
+        {
+          "id": "C06.4",
+          "text": "Do any messages hint at faults without proof?"
+        }
+      ],
+      "assessable": {
+        "active": 8,
+        "shadow": 1,
+        "deferred": 2
+      }
+    },
+    {
+      "id": "C07",
+      "key": "pressure",
+      "name": "Boundaries and Autonomy",
+      "context": "Not taking no for an answer",
+      "looks_for": "Asking again after a no, making someone feel they owe you, pressure to give in",
+      "question": "Is anyone pushing others to do things they don't want to do?",
+      "sub_questions": [
+        {
+          "id": "C07.1",
+          "text": "Is a request repeated after someone has said no?"
+        },
+        {
+          "id": "C07.2",
+          "text": "Do messages make someone feel they owe something?"
+        },
+        {
+          "id": "C07.3",
+          "text": "Is a refusal met with pressure, guilt or silence?"
+        },
+        {
+          "id": "C07.4",
+          "text": "Do replies suggest someone agreed reluctantly?"
+        }
+      ],
+      "assessable": {
+        "active": 11,
+        "shadow": 2,
+        "deferred": 1
+      }
+    },
+    {
+      "id": "C08",
+      "key": "dependency",
+      "name": "Dependency and Attachment",
+      "context": "Making someone rely on one person",
+      "looks_for": "Special treatment, \"only I can help\", help with strings attached, discouraging own choices",
+      "question": "Is anyone trying to make someone overly dependent on them?",
+      "sub_questions": [
+        {
+          "id": "C08.1",
+          "text": "Do messages say or imply that only one person can help?"
+        },
+        {
+          "id": "C08.2",
+          "text": "Is support offered only with conditions?"
+        },
+        {
+          "id": "C08.3",
+          "text": "Are special treatment or exclusive closeness stressed?"
+        },
+        {
+          "id": "C08.4",
+          "text": "Do messages discourage someone from deciding on their own or asking others?"
+        }
+      ],
+      "assessable": {
+        "active": 5,
+        "shadow": 3,
+        "deferred": 2
+      }
+    },
+    {
+      "id": "C09",
+      "key": "power_control",
+      "name": "Authority and Power",
+      "context": "Using rank or status to steer others",
+      "looks_for": "Pulling rank, hinting at authority, different rules for different people, holding back information",
+      "question": "Is anyone using their position or influence to control others?",
+      "sub_questions": [
+        {
+          "id": "C09.1",
+          "text": "Do messages lean on rank or status to win a point?"
+        },
+        {
+          "id": "C09.2",
+          "text": "Is authority hinted at rather than stated?"
+        },
+        {
+          "id": "C09.3",
+          "text": "Are different standards set for different people?"
+        },
+        {
+          "id": "C09.4",
+          "text": "Is information held back that others need?"
+        }
+      ],
+      "assessable": {
+        "active": 6,
+        "shadow": 2,
+        "deferred": 2
+      }
+    },
+    {
+      "id": "C10",
+      "key": "provocation",
+      "name": "Emotional Provocation",
+      "context": "Winding people up",
+      "looks_for": "Baiting, hidden hostility, nagging criticism, replies that turn defensive",
+      "question": "Is anyone trying to upset, anger or provoke others?",
+      "sub_questions": [
+        {
+          "id": "C10.1",
+          "text": "Do messages seem written to get a reaction?"
+        },
+        {
+          "id": "C10.2",
+          "text": "Is there sarcasm or indirect hostility?"
+        },
+        {
+          "id": "C10.3",
+          "text": "Is criticism persistent, even after it has been answered?"
+        },
+        {
+          "id": "C10.4",
+          "text": "Do replies become defensive after a certain message?"
+        }
+      ],
+      "assessable": {
+        "active": 10,
+        "shadow": 1,
+        "deferred": 2
+      }
+    },
+    {
+      "id": "C11",
+      "key": "creating_conflict",
+      "name": "Conflict Seeding",
+      "context": "Stirring up trouble between others",
+      "looks_for": "Retelling things differently, passing on only part of the story, growing suspicion",
+      "question": "Is anyone quietly causing problems or disagreements between people?",
+      "sub_questions": [
+        {
+          "id": "C11.1",
+          "text": "Is what one person said retold in a different way to another?"
+        },
+        {
+          "id": "C11.2",
+          "text": "Is only part of the information passed on?"
+        },
+        {
+          "id": "C11.3",
+          "text": "Do messages encourage suspicion or resentment toward a third person?"
+        },
+        {
+          "id": "C11.4",
+          "text": "Do disagreements seem to grow after a particular message?"
+        }
+      ],
+      "assessable": {
+        "active": 0,
+        "shadow": 4,
+        "deferred": 2
+      }
+    },
+    {
+      "id": "C12",
+      "key": "hiding_responsibility",
+      "name": "Concealment and Accountability Avoidance",
+      "context": "Hiding who is responsible",
+      "looks_for": "Vague answers, changing explanations, blaming others or events, room to deny",
+      "question": "Is anyone trying to hide what they are doing or avoid taking responsibility?",
+      "sub_questions": [
+        {
+          "id": "C12.1",
+          "text": "Are answers vague when a clear answer is asked for?"
+        },
+        {
+          "id": "C12.2",
+          "text": "Do explanations change from one message to the next?"
+        },
+        {
+          "id": "C12.3",
+          "text": "Is responsibility handed to someone else or to circumstances?"
+        },
+        {
+          "id": "C12.4",
+          "text": "Do messages leave room to deny what was meant?"
+        }
+      ],
+      "assessable": {
+        "active": 7,
+        "shadow": 1,
+        "deferred": 1
+      }
+    }
+  ],
+  "sensitivity_step": {
+    "title": "Sensitivity Meter",
+    "lead": "Felixa is always careful. Pick how much it shows.",
+    "default": "balanced"
+  },
+  "tracks": [
+    {
+      "key": "conflict",
+      "name": "Conflict",
+      "about": "Messages that oppose, dispute or blame.",
+      "colour": 1
+    },
+    {
+      "key": "escalation",
+      "name": "Escalation",
+      "about": "Messages whose wording gets stronger.",
+      "colour": 2
+    },
+    {
+      "key": "empathy",
+      "name": "Empathy",
+      "about": "Messages that acknowledge a feeling or care for the other side.",
+      "colour": 3
+    },
+    {
+      "key": "moral",
+      "name": "Moral disengagement",
+      "about": "Messages that make harm look smaller, shared, deserved or someone else's doing.",
+      "colour": 4
+    },
+    {
+      "key": "passive",
+      "name": "Passive aggressive",
+      "about": "Messages with a veiled dig, a hint or sulky agreement.",
+      "colour": 5
+    }
+  ]
+}
