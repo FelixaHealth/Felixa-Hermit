@@ -10,16 +10,16 @@ from ptb_app import callers, escalation_ai as EA, config
 import fem_tune as T
 CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "reader_cache"); os.makedirs(CACHE, exist_ok=True)
 N_TUNE, N_HELD, CONC = int(os.environ.get("N_TUNE", 40)), int(os.environ.get("N_HELD", 40)), 3
+OLD_A = "Most messages show none."; NEW_A = "Many messages show none, but read every message for mild signs too."
+OLD_S = "i is how strong the harm is: 0 none (a refusal or an apology), 1 clear dismissiveness, disrespect, provocation or belittling, 2 an explicit personal attack, humiliation, ridicule or coercive pressure, 3 explicit intimidation or severe targeted hostility."
+NEW_S = ("i is how strong the harm is: 0 none (a refusal or an apology); 1 mild: sarcasm or a mocking tone (\"wow, so helpful\"), dismissiveness, \"you always / you never\" generalising, eye-rolling replies, provocation; "
+         "2 a clear attack: a direct negative statement about the person (\"you are useless\", \"go away, troll\", \"shut up\"), name-calling, ridicule, humiliation, a hard demand or an ultimatum; 3 explicit intimidation or severe targeted hostility. "
+         "A short rude reply aimed at the person is at least 2, not 1.")
 def system_for(v):
-    s = EA.system_prompt()
-    if v == "baseline": return s
-    if v == "calibrated":
-        s = s.replace("Most messages show none.", "Many messages show none, but read every message for mild signs too.")
-        old = "i is how strong the harm is: 0 none (a refusal or an apology), 1 clear dismissiveness, disrespect, provocation or belittling, 2 an explicit personal attack, humiliation, ridicule or coercive pressure, 3 explicit intimidation or severe targeted hostility."
-        new = ("i is how strong the harm is: 0 none (a refusal or an apology); 1 mild: sarcasm or a mocking tone (\"wow, so helpful\"), dismissiveness, \"you always / you never\" generalising, eye-rolling replies, provocation; "
-               "2 a clear attack: a direct negative statement about the person (\"you are useless\", \"go away, troll\", \"shut up\"), name-calling, ridicule, humiliation, a hard demand or an ultimatum; 3 explicit intimidation or severe targeted hostility. "
-               "A short rude reply aimed at the person is at least 2, not 1.")
-        assert old in s; return s.replace(old, new)
+    """baseline = the instruction before 2026-11-22, calibrated = the one now in escalation_ai.py (works whichever of the two the engine holds)."""
+    s = EA.system_prompt().replace(OLD_A, NEW_A).replace(OLD_S, NEW_S)
+    if v == "calibrated": return s
+    if v == "baseline": return s.replace(NEW_A, OLD_A).replace(NEW_S, OLD_S)
     raise SystemExit("unknown variant " + v)
 def pick(items, n, key):
     return sorted(items, key=lambda x: hashlib.sha256((key + x).encode()).hexdigest())[:n]
