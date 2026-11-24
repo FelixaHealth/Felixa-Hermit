@@ -3190,6 +3190,9 @@ section#ov-chart,section#ov-chart *{--ink:#cfefff;--ink2:#8fd8ea;--ink3:#6aa7ba;
 .rv-q{font-size:12.5px;color:var(--ink2,#4b5563)}
 .rv-ok{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:#e3f6ec;color:#1f7a4d;font-size:12px;font-weight:650}
 .rv-done{opacity:.7}.rv-done:hover{opacity:1}
+.pie-fx{position:relative}
+.pie-tip{position:absolute;z-index:6;pointer-events:none;padding:7px 11px;border-radius:9px;background:rgba(8,18,32,.96);border:1px solid rgba(92,225,255,.5);color:#cfefff;font-size:13px;font-weight:650;white-space:nowrap;box-shadow:0 8px 20px -8px rgba(0,0,0,.6)}
+.pie-tip b{display:block;font-size:11px;font-weight:600;letter-spacing:.3px;color:#8fd8ea;margin-bottom:1px}
 #qtip{position:fixed;z-index:9999;max-width:280px;padding:9px 12px;border-radius:10px;background:#1f2328;color:#fff;font:12.5px/1.4 var(--font,system-ui);box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none}
 #qtip[hidden]{display:none}#qtip b{display:block;font-size:11px;font-weight:600;letter-spacing:.4px;color:#9fb3c8;margin-bottom:2px}
 </style>
@@ -5482,6 +5485,10 @@ function fxBars(P,bars,o){ o=o||{}; const NB=bars.length, U=o.U||46, DX=7, DY=-5
      if(hit.length) s+=`<g><title>Messages ${b.a} to ${b.b}: High Risk held at message ${hit.join(', ')}</title><polygon points="${x+w},${hy} ${x+w+DX},${hy+DY} ${x+w+DX},${hy+hh+DY} ${x+w},${hy+hh}" fill="#04040a"/><rect x="${x}" y="${hy}" width="${w}" height="${hh}" fill="#0d0d12" stroke="#7df9ff" stroke-width="1.3" filter="url(#bfx-g-${P})"/><polygon points="${x},${hy} ${x+w},${hy} ${x+w+DX},${hy+DY} ${x+DX},${hy+DY}" fill="#2a3a4a"/></g>`;
      else if(f0&&b.b>=f0) s+=`<rect x="${x}" y="${hy+hh-6}" width="${w}" height="6" rx="2" fill="#5ce1ff" opacity=".3"><title>Messages ${b.a} to ${b.b}: High Risk still held for a person</title></rect>`; }); }
  return {svg:s,W,H}; }
+const FX_SHORT={INS:'Insults',NAM:'Name-calling',PRF:'Profanity',MOC:'Ridicule',SKL:'Skill-shaming',VIO:'Violent language',EXC:'Exclusion',PRS:'Pressure',HAR:'Harassment',TRL:'Trolling',FLM:'Flaming',GRF:'Griefing',SPM:'Spam',RPT:'False reports',SCM:'Scams',HAT:'Hate speech',HOM:'Homophobia',RAC:'Racism',SEX:'Sexism',ABL:'Ableism',REL:'Religious hate',THR:'Threats',SLF:'Self-harm',DOX:'Doxxing',SWT:'Swatting',STK:'Stalking',GRM:'Grooming',EXT:'Extremism',T:'Tension',I:'First hostile',E:'Conflict',B:'Breakdown',HR:'High Risk',Q:'Quiet track'};
+const fxShort=x=>FX_SHORT[x.k]||String(x.name).split(/[:(]/)[0].trim();
+function pieTip(root,rows){ const card=root.querySelector('.pie-fx'); if(!card||card.querySelector('.pie-tip')) return; const TOT=rows.reduce((a,x)=>a+x.gs.length,0), tip=document.createElement('div'); tip.className='pie-tip'; tip.hidden=true; card.appendChild(tip);
+ root.querySelectorAll('.pie-s:not(.pie-dp)').forEach(g=>{ g.addEventListener('mousemove',e=>{ const x=rows.find(r=>r.k===g.dataset.k); if(!x||!TOT) return; const pc=Math.round(x.gs.length/TOT*100); tip.innerHTML='<b>'+String(x.name).replace(/</g,'&lt;')+'</b>'+fxShort(x)+' '+pc+'% · '+x.gs.length+(x.gs.length===1?' match':' matches'); const r=card.getBoundingClientRect(); tip.style.left=Math.min(r.width-170,Math.max(6,e.clientX-r.left+14))+'px'; tip.style.top=Math.max(6,e.clientY-r.top-64)+'px'; tip.hidden=false; }); g.addEventListener('mouseleave',()=>{ tip.hidden=true; }); }); }
 function fxPie(P,rows,label){ const SL=rows.filter(x=>x.gs.length), TOT=SL.reduce((a,x)=>a+x.gs.length,0), PR=112, Pr=62, SQ=.58, DEP=18; let pa=-Math.PI/2; const pp=(a,r)=>[r*Math.cos(a),r*Math.sin(a)];
  const geo=SL.map(x=>{ const sp=Math.min(x.gs.length/TOT*2*Math.PI,2*Math.PI-1e-4), a0=pa, a1=pa+sp, am=(a0+a1)/2; pa+=sp; const big=sp>Math.PI?1:0, [x0,y0]=pp(a0,PR), [x1,y1]=pp(a1,PR), [x2,y2]=pp(a1,Pr), [x3,y3]=pp(a0,Pr); return {x,am,d:`M${x0},${y0}A${PR},${PR} 0 ${big} 1 ${x1},${y1}L${x2},${y2}A${Pr},${Pr} 0 ${big} 0 ${x3},${y3}Z`}; });
  const popA=g=>`data-dx="${(Math.cos(g.am)*9).toFixed(1)}" data-dy="${(Math.sin(g.am)*9).toFixed(1)}"`;
@@ -5494,10 +5501,10 @@ function fxTable(groups,o){ o=o||{}; const sorted=r=>r.slice().sort((a,b)=>(b.gs
  return `<section class="esc-card" style="margin-top:12px" aria-label="${o.label||'Behaviours'}"><table class="tox-t${o.noStage?' nostage':''}"><thead><tr><th>${o.head||'Behaviour'}</th><th>Present</th>${o.noStage?'':'<th>Stage</th>'}<th>Matches</th><th>Messages</th></tr></thead><tbody>${groups.map(([t,rs])=>`<tr class="tx-g"><th colspan="${cols}">${t}</th></tr>`+sorted(rs).map(row).join('')).join('')}</tbody></table></section>`; }
 function fxWire(root,P,rows,openFn,label){ const TOT=rows.reduce((a,x)=>a+x.gs.length,0); let sel=null; const c1=root.querySelector('#'+P+'-c1'), c2=root.querySelector('#'+P+'-c2'), by=k=>rows.find(x=>x.k===k);
  const paint=hov=>{ const f=hov||sel; root.querySelectorAll('.pie-s').forEach(p=>{ p.style.filter=(!hov||p.dataset.k===hov)?'':'saturate(.2) brightness(1.12)'; const pop=p.dataset.k===hov?1:(p.dataset.k===sel?.5:0); p.style.transform=pop?`translate(${(p.dataset.dx*pop).toFixed(1)}px,${(p.dataset.dy*pop).toFixed(1)}px)`:''; });
-   root.querySelectorAll('tr.pie-r').forEach(r=>r.classList.toggle('on',r.dataset.k===f)); const x=by(hov||sel); if(x&&x.gs.length){ c1.textContent=x.gs.length; c2.textContent=Math.round(x.gs.length/TOT*100)+'% share'; } else { c1.textContent=TOT; c2.textContent=label; } };
+   root.querySelectorAll('tr.pie-r').forEach(r=>r.classList.toggle('on',r.dataset.k===f)); const x=by(hov||sel); if(x&&x.gs.length){ c1.textContent=Math.round(x.gs.length/TOT*100)+'%'; c1.setAttribute('font-size','26'); c2.textContent=fxShort(x); } else { c1.textContent=TOT; c1.setAttribute('font-size','30'); c2.textContent=label; } };
  root.querySelectorAll('.pie-s, tr.pie-r').forEach(e=>{ const k=e.dataset.k; e.addEventListener('mouseenter',()=>paint(by(k)&&by(k).gs.length?k:null)); e.addEventListener('mouseleave',()=>paint(null)); e.addEventListener('focus',()=>paint(by(k)&&by(k).gs.length?k:null)); e.addEventListener('blur',()=>paint(null));
    e.addEventListener('click',ev=>{ if(ev.target.closest&&ev.target.closest('.trbtn')) return; if(by(k)&&by(k).gs.length){ sel=sel===k?null:k; paint(null); } }); e.addEventListener('keydown',ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); if(by(k)&&by(k).gs.length){ sel=sel===k?null:k; paint(null); } } }); });
- root.querySelectorAll('.tox-t .trbtn[data-g]').forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); openFn(+b.dataset.g); }); paint(null); }
+ root.querySelectorAll('.tox-t .trbtn[data-g]').forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); openFn(+b.dataset.g); }); pieTip(root,rows); paint(null); }
 function drawTraction(){
  const root=document.getElementById('traction-root'); const BAR=5, NB=TOTAL/BAR;
  const strong=GS.slice(1).filter(v=>v>=2).length, high=GS.slice(1).filter(v=>v>=3).length, hrN=GMK.filter(m=>m.k==='HR').length;
@@ -5593,12 +5600,12 @@ function drawTemTrac(){
    const by=k=>ROWS.find(x=>x.k===k);
    const paint=hov=>{ const f=hov||sel; root.querySelectorAll('.pie-s').forEach(p=>{ p.style.filter=(!hov||p.dataset.k===hov)?'':'saturate(.2) brightness(1.12)'; { const pop=p.dataset.k===hov?1:(p.dataset.k===sel?.5:0); p.style.transform=pop?`translate(${(p.dataset.dx*pop).toFixed(1)}px,${(p.dataset.dy*pop).toFixed(1)}px)`:''; } });
      root.querySelectorAll('.pie-r').forEach(r=>r.classList.toggle('on',r.dataset.k===f));
-     const x=by(hov||sel); if(x&&x.gs.length){ c1.textContent=x.gs.length; c2.textContent=Math.round(x.gs.length/TOT*100)+'% share'; } else { c1.textContent=TOT; c2.textContent='matches'; }
+     const x=by(hov||sel); if(x&&x.gs.length){ c1.textContent=Math.round(x.gs.length/TOT*100)+'%'; c1.setAttribute('font-size','26'); c2.textContent=fxShort(x); } else { c1.textContent=TOT; c1.setAttribute('font-size','30'); c2.textContent='matches'; }
  };
    root.querySelectorAll('.pie-s, .pie-r').forEach(e=>{ const k=e.dataset.k; e.addEventListener('mouseenter',()=>paint(by(k).gs.length?k:null)); e.addEventListener('mouseleave',()=>paint(null)); e.addEventListener('focus',()=>paint(by(k).gs.length?k:null)); e.addEventListener('blur',()=>paint(null));
      e.addEventListener('click',ev=>{ if(ev.target.closest&&ev.target.closest('.trbtn')) return; if(by(k).gs.length){ sel=sel===k?null:k; paint(null); } }); e.addEventListener('keydown',ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); if(by(k).gs.length){ sel=sel===k?null:k; paint(null); } } }); });
 const gm=document.getElementById('pie-mod'); if(gm) gm.onclick=()=>{ show('moderation'); if(window.rdTab) rdTab('tox'); };
-   paint(null); }
+   pieTip(root,ROWS); paint(null); }
  const open=g=>{ const ex=exOf(g); if(ex>=0) whOpen(ex,g-SPEC[ex].start+1,true,'temtrac'); };
  svg.querySelectorAll('.trmark').forEach(g=>g.onclick=()=>open(+g.dataset.g));
  root.querySelectorAll('.trbtn[data-g]').forEach(b=>b.onclick=()=>open(+b.dataset.g));
