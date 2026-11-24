@@ -116,8 +116,8 @@ class SetupCheck(unittest.TestCase):
         e = ThreadingHTTPServer(("127.0.0.1", 0), Fake); threading.Thread(target=e.serve_forever, daemon=True).start()
         STATE["engines"] = {"ollama": False, "rules": True}
         try:
-            args = ["--dashboard", f"http://127.0.0.1:{d.server_address[1]}", "--engine", f"http://127.0.0.1:{e.server_address[1]}", "--ingest-key", config.INGEST_KEY]
+            args = ["--dashboard", f"http://127.0.0.1:{d.server_address[1]}", "--engine", f"http://127.0.0.1:{e.server_address[1]}", f"--ingest-key={config.INGEST_KEY}"]
             self.assertEqual(check_setup.main(args), 0)                       # word rules only: required checks pass, Ollama is a warning
-            self.assertEqual(check_setup.main(args[:-1] + ["wrong"]), 1)       # a wrong key fails
+            self.assertEqual(check_setup.main(args[:-1] + ["--ingest-key=wrong"]), 1)       # a wrong key fails
             self.assertEqual(check_setup.main(["--dashboard", f"http://127.0.0.1:{d.server_address[1]}", "--engine", "http://127.0.0.1:9"]), 1)  # engine down fails
         finally: d.shutdown(); e.shutdown()
