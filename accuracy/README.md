@@ -39,3 +39,4 @@ No Felixa accuracy number was measured here: the engine code (GitHub) and the co
 - `build_sample2.py` makes `data/sample2_unlabelled.json` (78 made-up chats, 434 messages, mostly calm, six languages, groups of 3 to 5, young people, quotes, repairs, threats) and `data/rater_sheet2.csv`. No labels. Plain instructions for the labellers: `RATER_INSTRUCTIONS.md`.
 - After labelling: `python3 rater_tools.py merge data/sample2_unlabelled.json r1.csv r2.csv data/gold2_frozen.json` (prints weighted kappa).
 - `build_label_tool.py` makes `label_tool.html`, a one-file page for the human labellers (no server, no engine answers; exports the same CSV as the sheets). `rater_tools.py merge` skips any unfinished exchange instead of reading blanks as calm.
+- `build_teach_screen.py` makes `teach_screen.html` (review the AI reader answers, export training data for the local Ollama model); `make_teach_sample.py` makes `data/teach_sample.jsonl` from made-up chats. See `TEACH_SCREEN.md`.
