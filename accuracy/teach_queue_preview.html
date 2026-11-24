@@ -44,8 +44,8 @@ kbd.k{background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px
 .cell{width:24px;height:24px;border-radius:6px;font:700 12px/24px system-ui;text-align:center;color:#fff}
 .cell.s0{background:#c9d3cd;color:#3a4a42}.cell.s1{background:#e8c668;color:#4a3a06}.cell.s2{background:#d99a7c;color:#4a2206}.cell.s3{background:#c9544a}.cell.s4{background:#6b2a22}
 .cell.at{outline:2px solid #1a1f29;outline-offset:1px}
-.scroll{height:392px;overflow:auto}
-.chat .l{grid-template-columns:84px 34px 1fr auto}.t{white-space:nowrap}
+.scroll{height:auto;max-height:460px;overflow:auto}
+.chat .l{grid-template-columns:84px 34px 1fr auto;min-height:38px;height:auto}.t{white-space:nowrap}
 .chat .l.pt{background:#f4f0fb;border-left:4px solid #8a6fc0}
 .chat .l.f{border-left:4px solid #b8470d}
 .chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;background:#efe9fa;color:#5b3f9a}
@@ -65,7 +65,17 @@ kbd.k{background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px
 .legend{display:flex;gap:10px;font-size:12px;color:var(--muted);border-top:1px solid #f0ede5;padding-top:6px;margin-top:2px}
 .legend span{flex:1}.legend b{font-size:13px}
 .mrow{display:flex;gap:14px;font-weight:700;font-size:20px}.mrow small{font-size:13px;font-weight:600;color:var(--muted)}
-.who2{font-size:12px;font-weight:600;color:#6a5a3a;margin:0 4px}
+.chat .l{grid-template-columns:84px 34px minmax(0,1fr) auto}.who2{font-size:12px;font-weight:600;color:#6a5a3a;margin:0 4px}
+.cell.pick{position:relative}
+.cell .cn{display:inline-flex;align-items:center;gap:3px;justify-content:center}
+.cell .bd{position:absolute;right:2px;top:2px;display:flex;gap:1px;line-height:0}
+.cell.mk.pick .bd svg{background:#fff;border-radius:4px;padding:1px}
+.legend{flex-wrap:wrap}.legend span{flex:1 1 30%;display:flex;gap:5px;align-items:flex-start}.legend svg{flex:none;margin-top:1px}
+.tg2{display:flex;gap:4px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.chip.m svg{vertical-align:-3px}
+.mp{display:inline-flex;align-items:center;gap:4px}
+.mrow{flex-wrap:wrap;gap:10px 14px}
+.sel{display:inline-flex;align-items:center;gap:5px}
 .diffbar,.agreebar{display:flex;gap:8px;align-items:center;border-radius:10px;padding:8px 12px;font-size:14px}
 .diffbar{background:#fdecec;border:2px solid #b42323;color:#7a1414}.agreebar{background:#e9f6ef;border:1px solid #1f7a52;color:#14573a}
 .mp.diff{outline:3px solid #b42323;outline-offset:3px;border-radius:6px;background:#fdecec}
@@ -108,27 +118,51 @@ const DEF={
  none:['No flag','Normal talk. Banter between friends counts as normal.']
 };
 const PDEF={PAR:['Pressure loop','The same demand, pushed again and again, louder each time.'],GAR:['Guilt cycle','Guilt is used again and again to make someone give in.'],PSH:['Push-pull','Warm words and cold words alternate, so the target never knows where they stand.']};
-const MI={T:'s1',I:'s2',E:'s3',B:'s4',HR:'hr',none:'none'};
 const M=(p,t,x,s)=>({p,t,x,s});
+const MK=['T','I','E'], EX=['tox','hr'], ALLK=['T','I','E','tox','hr'];
+const mcol={T:'#8A5A00',I:'#B8470D',E:'#C92D2D',tox:'#B9720F',hr:'#C92D2D'};
+const MNAME={T:'Tension',I:'Hostile incident',E:'Conflict',tox:'Toxic wording',hr:'High Risk'};
+const MSHORT={T:'T',I:'I',E:'E',tox:'Toxic',hr:'HR'};
+const MKEY={T:'T',I:'I',E:'E',tox:'X',hr:'H'};
+const MD={...DEF,tox:['Toxic wording','Insulting, demeaning or hateful words aimed at a person or group.'],hr:['High Risk','A threat, self-harm, or danger to a person. A human must look now.']};
+const MP={
+ T:'<path d="M3 9c3-3 5 3 9 0s6 3 9 0M3 15c3-3 5 3 9 0s6 3 9 0"/>',
+ I:'<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>',
+ E:'<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>',
+ tox:'<path d="M12 3L22 20H2z" fill="#EF9F27" stroke="#B9720F" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9.5v5M12 17v.1" stroke="#3A2406" stroke-width="2"/>',
+ hr:ICON.hr[1]
+};
+const mi=(k,s=22,c)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c||mcol[k]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MP[k]}</svg>`;
 const ITEMS=[
- {kind:'dis',why:'',
+ {kind:'dis',
   msgs:[M('P A','20:30','ok round two, same plan',0),M('P G','20:30','sure',0),M('P B','20:31','you went the wrong way again',1),M('P A','20:31','it was lag',1),M('P G','20:32','Nice play, genius. Did your cat use the controller?',2),M('P A','20:32','at least I try. you just talk',2),M('P G','20:33','talk? you cost us the game',3),M('P A','20:33','you cost us the game, every time',3),M('P B','20:34','stop, both of you',3),M('P G','20:35','whatever, I am done',2)],
-  oll:{T:2,I:4,E:6},cla:{T:2,I:4,E:5},q:"Are Ollama's marks right?"},
- {kind:'agr',why:'',
+  oll:{T:2,I:4,E:6,tox:[6],hr:[]},cla:{T:2,I:4,E:5,tox:[5,6],hr:[]},q:"Are Ollama's marks right?"},
+ {kind:'agr',
   msgs:[M('P G','19:40','good round',0),M('P B','19:41','we carry you every game',1),M('P A','19:41','thanks, I guess',1),M('P B','19:42','say thanks properly',1),M('P A','19:42','thanks',1),M('P B','19:43','louder. we carry you',2),M('P A','19:43','ok ok, thank you',2),M('P B','19:44','say it or get muted',2),M('P G','19:44','lol',1),M('P A','19:45','fine. whatever',1)],
-  oll:{T:1,I:5},cla:{T:1,I:5},pat:'PAR',pats:[1,3,5,7],q:"Are Ollama's marks right?"},
- {kind:'dis',why:'',
+  oll:{T:1,I:5,tox:[7],hr:[]},cla:{T:1,I:5,tox:[7],hr:[]},pat:'PAR',pats:[1,3,5,7],q:"Are Ollama's marks right?"},
+ {kind:'dis',
   msgs:[M('P B','21:10','sorry, died',0),M('P A','21:10','Are you serious right now? Play properly.',2),M('P B','21:11','I said sorry',2),M('P G','21:11','calm down',1),M('P A','21:12','you are right, that was sharp. my bad',0),M('P B','21:12','all good, next round?',0),M('P A','21:13','yes, I will cover left',0),M('P G','21:13','nice',0)],
-  oll:{I:1,E:2},cla:{I:1},q:"Are Ollama's marks right?"}
+  oll:{I:1,E:2,tox:[],hr:[]},cla:{I:1,tox:[],hr:[]},q:"Are Ollama's marks right?"},
+ {kind:'dis',
+  msgs:[M('P A','20:51','stop pinging me every round',1),M('P G','20:51','then play properly',1),M('P G','20:52','I know where you live. Keep talking and see what happens.',3),M('P A','20:52','that is not funny',2),M('P B','20:52','guys, calm down please',1),M('P G','20:53','just saying',1)],
+  oll:{T:1,I:2,tox:[2],hr:[]},cla:{T:1,I:2,tox:[2],hr:[2]},q:"Are Ollama's marks right?"}
 ];
 const KIND={dis:['Disagree','dis'],uns:['Unsure','uns'],agr:['Agree','agr']};
-const MK=['T','I','E'];
-const S={i:0,ans:[],pick:false,own:{},sel:'T'};
-const mcol={T:'#8A5A00',I:'#B8470D',E:'#C92D2D'};
-function okOrder(m){const v=MK.filter(k=>m[k]!==undefined).map(k=>m[k]);return v.every((x,i)=>i===0||x>v[i-1])}
-function allowed(own,sel,n){const t=Object.assign({},own);delete t[sel];t[sel]=n;return okOrder(t)}
-function diffs(a,b){return MK.filter(k=>a[k]!==b[k])}
-function marksParts(m,bad){return MK.filter(k=>m[k]!==undefined).map(k=>`<span class="mp${bad&&bad.includes(k)?' diff':''}" style="color:${mcol[k]}">${k}<small> at ${m[k]+1}</small></span>`).join('')||'<span class="sub">No marks</span>'}
+const S={i:0,ans:[],pick:false,own:{tox:[],hr:[]},sel:'T',err:''};
+const fresh=()=>({tox:[],hr:[]});
+const okOrder=m=>{const v=MK.filter(k=>m[k]!==undefined).map(k=>m[k]);return v.every((x,i)=>i===0||x>v[i-1])};
+const allowed=(own,sel,n)=>{if(EX.includes(sel))return true;const t={T:own.T,I:own.I,E:own.E};delete t[sel];t[sel]=n;return okOrder(t)};
+const sameArr=(a=[],b=[])=>a.length===b.length&&a.every(x=>b.includes(x));
+const diffs=(a,b)=>ALLK.filter(k=>EX.includes(k)?!sameArr(a[k],b[k]):a[k]!==b[k]);
+const fmtN=a=>a&&a.length?a.map(x=>x+1).join(', '):'none';
+const val=(m,k)=>EX.includes(k)?(m[k]&&m[k].length?fmtN(m[k]):'no mark'):(m[k]!==undefined?m[k]+1:'no mark');
+function marksParts(m,bad){
+ const out=[];
+ MK.forEach(k=>{if(m[k]!==undefined)out.push(`<span class="mp${bad.includes(k)?' diff':''}" style="color:${mcol[k]}">${mi(k,24)}${k}<small> at ${m[k]+1}</small></span>`)});
+ EX.forEach(k=>{if(m[k]&&m[k].length)out.push(`<span class="mp${bad.includes(k)?' diff':''}" style="color:${mcol[k]}">${mi(k,24)}${MSHORT[k]}<small> at ${fmtN(m[k])}</small></span>`)});
+ return out.join('')||'<span class="sub">No marks</span>';
+}
+function marksAt(src,n){return ALLK.filter(k=>EX.includes(k)?(src[k]||[]).includes(n):src[k]===n)}
 function render(){
  const A=$('#app');
  if(S.i>=ITEMS.length){
@@ -137,14 +171,17 @@ function render(){
  const it=ITEMS[S.i];
  const pats=new Set(it.pats||[]);
  const chat=it.msgs.map((m,n)=>{
-  const ks=MK.filter(k=>it.oll[k]===n||it.cla[k]===n);
+  const mo=marksAt(it.oll,n),mc=marksAt(it.cla,n);
+  const ks=ALLK.filter(k=>mo.includes(k)||mc.includes(k));
   const f=ks.length>0,pt=pats.has(n);
-  const own=MK.find(k=>S.pick&&S.own[k]===n);
-  const tag=(own?`<span class="chip m" style="background:#1a1f29;color:#fff">You: ${own}</span> `:'')+(f?ks.map(k=>`<span class="chip m" style="color:${mcol[k]}">${k}</span><span class="who2">${it.oll[k]===n&&it.cla[k]===n?'Ollama and Claude':it.oll[k]===n?'Ollama only':'Claude only'}</span>`).join(' '):(pt?`<span class="chip">${PDEF[it.pat][0]}</span>`:''));
-  return `<div class="l${f?' f':''}${pt&&!f?' pt':''}${S.pick?' clk':''}" data-n="${n}"><span class="t">${n+1} · ${m.t}</span><span class="p">${m.p}</span><span>${m.x}</span><span>${tag}</span></div>`}).join('');
- const legend=`<div class="legend"><span><b style="color:${mcol.T}">T</b> ${DEF.T[1]}</span><span><b style="color:${mcol.I}">I</b> ${DEF.I[1]}</span><span><b style="color:${mcol.E}">E</b> ${DEF.E[1]}</span></div>`;
+  const ownk=S.pick?ALLK.filter(k=>EX.includes(k)?S.own[k].includes(n):S.own[k]===n):[];
+  const tag=ownk.map(k=>`<span class="chip m" style="background:#1a1f29;color:#fff">You ${mi(k,14,'#fff')} ${MSHORT[k]}</span>`).join(' ')+' '+
+   ks.map(k=>`<span class="chip m" style="color:${mcol[k]}">${mi(k,14)} ${MSHORT[k]}</span><span class="who2">${mo.includes(k)&&mc.includes(k)?'both':mo.includes(k)?'Ollama':'Claude'}</span>`).join(' ')+
+   (!f&&pt?`<span class="chip">${PDEF[it.pat][0]}</span>`:'');
+  return `<div class="l${f?' f':''}${pt&&!f?' pt':''}${S.pick?' clk':''}" data-n="${n}"><span class="t">${n+1} · ${m.t}</span><span class="p">${m.p}</span><span>${m.x}</span><span class="tg2">${tag}</span></div>`}).join('');
+ const legend=`<div class="legend">${ALLK.map(k=>`<span>${mi(k,16)} <b style="color:${mcol[k]}">${MSHORT[k]}</b> ${MD[k][1]}</span>`).join('')}</div>`;
  const df=diffs(it.oll,it.cla);
- const dtxt=df.length?`<div class="diffbar">${ic('s2',20)}<b>Ollama and Claude differ:</b> ${df.map(k=>`${k} at ${it.oll[k]!==undefined?it.oll[k]+1:'none'} (Ollama) or ${it.cla[k]!==undefined?it.cla[k]+1:'none'} (Claude)`).join('; ')}</div>`:`<div class="agreebar">${ic('none',20)}<b>Ollama and Claude agree.</b></div>`;
+ const dtxt=df.length?`<div class="diffbar">${ic('s2',20)}<b>Ollama and Claude differ:</b> ${df.map(k=>`${MSHORT[k]}: ${val(it.oll,k)} (Ollama) or ${val(it.cla,k)} (Claude)`).join('; ')}</div>`:`<div class="agreebar">${ic('none',20)}<b>Ollama and Claude agree.</b></div>`;
  let bottom;
  if(!S.pick){
   bottom=`${dtxt}<div class="three">
@@ -152,28 +189,34 @@ function render(){
    <button class="ch c" id="cc"><h3>2 · Claude marks <kbd>&darr;</kbd></h3><div class="mrow">${marksParts(it.cla,df)}</div><div class="yn">${ic('none',22)} Yes, Claude is right</div></button>
    <button class="ch n" id="cn"><h3>3 · Neither <kbd>&larr;</kbd></h3><div class="mrow">No</div><div class="yn">${ic('s4',22)} No, I pick the right marks</div></button></div>${legend}`;
  }else{
-  bottom=`<div class="pickbox"><div class="selrow"><b>Pick the right marks:</b>${MK.map(k=>`<button class="sel${S.sel===k?' on':''}" data-sel="${k}" style="--c:${mcol[k]}">${k}</button>`).join('')}<span class="sp"></span><button class="b save" id="save">Save <kbd>Enter</kbd></button></div>
-   <div class="mr big">${it.msgs.map((m,n)=>{const k=MK.find(k=>S.own[k]===n);const ok=k||allowed(S.own,S.sel,n);return `<button class="cell mk pick s${m.s}${k?' on '+k:''}${ok?'':' off'}" data-n="${n}" ${ok?'':'aria-disabled="true" title="The order is always T, I, E"'}>${k||n+1}</button>`}).join('')}</div>
-   <div class="hint">${S.err?`<b style="color:#b42323">${S.err}</b>`:'The order is always T, I, E. Press T, I or E, then click a number or press 1 to 0. Click again to clear. Esc goes back.'}</div></div>${legend}`;
+  const cells=it.msgs.map((m,n)=>{
+   const k=MK.find(k=>S.own[k]===n);const ex=EX.filter(e=>S.own[e].includes(n));
+   const ok=allowed(S.own,S.sel,n);
+   const sel=EX.includes(S.sel)&&S.own[S.sel].includes(n);
+   return `<button class="cell mk pick s${m.s}${k?' on '+k:''}${ok?'':' off'}" data-n="${n}" ${ok?'':'aria-disabled="true" title="The order is always T, I, E"'}><span class="cn">${k?mi(k,22,'#fff')+k:n+1}</span><span class="bd">${ex.map(e=>mi(e,16)).join('')}</span></button>`}).join('');
+  bottom=`<div class="pickbox"><div class="selrow"><b>Pick the right marks:</b>${ALLK.map(k=>`<button class="sel${S.sel===k?' on':''}" data-sel="${k}" style="--c:${mcol[k]}">${mi(k,18,S.sel===k?'#fff':undefined)} ${MSHORT[k]}</button>`).join('')}<span class="sp"></span><button class="b save" id="save">Save <kbd>Enter</kbd></button></div>
+   <div class="mr big">${cells}</div>
+   <div class="hint">${S.err?`<b style="color:#b42323">${S.err}</b>`:'T, I, E go in that order and appear once. Toxic (X) and High Risk (H) can go on any messages. Click a number or press 1 to 0. Click again to clear. Esc goes back.'}</div></div>${legend}`;
  }
  A.innerHTML=`
  <header><h1>Teach Ollama</h1><span class="badge ${KIND[it.kind][1]}">${KIND[it.kind][0]}</span><div class="prog"><i style="width:${S.i/ITEMS.length*100}%"></i></div><div class="cnt">${S.i} of ${ITEMS.length}</div></header>
  <div class="card chat"><div class="scroll" id="sc">${chat}</div></div>
  ${bottom}
- <div class="bar"><span>${it.why}</span><span class="sp"></span><span><kbd class="k">&rarr;</kbd> Ollama</span><span><kbd class="k">&darr;</kbd> Claude</span><span><kbd class="k">&larr;</kbd> neither</span><span><kbd class="k">U</kbd> undo</span></div>
+ <div class="bar"><span class="sp"></span><span><kbd class="k">&rarr;</kbd> Ollama</span><span><kbd class="k">&darr;</kbd> Claude</span><span><kbd class="k">&larr;</kbd> neither</span><span><kbd class="k">U</kbd> undo</span></div>
  <div class="toast" id="toast"></div>`;
  const g=id=>$(id);
- if(g('#co')){g('#co').onclick=()=>answer('o');g('#cc').onclick=()=>answer('c');g('#cn').onclick=()=>{S.pick=true;S.own={};S.sel='T';S.err='';render()}}
+ if(g('#co')){g('#co').onclick=()=>answer('o');g('#cc').onclick=()=>answer('c');g('#cn').onclick=startPick}
  document.querySelectorAll('.pick,.l.clk').forEach(b=>b.onclick=()=>setOwn(+b.dataset.n));
- document.querySelectorAll('.sel').forEach(b=>b.onclick=()=>{S.sel=b.dataset.sel;render()});
+ document.querySelectorAll('.sel').forEach(b=>b.onclick=()=>{S.sel=b.dataset.sel;S.err='';render()});
  if(g('#save'))g('#save').onclick=()=>answer('n');
 }
-function setOwn(n){S.err='';
- if(S.own[S.sel]===n){delete S.own[S.sel];render();return}
- if(!allowed(S.own,S.sel,n)){const i=MK.indexOf(S.sel);S.err=S.sel==='T'?'T must come before I and E.':S.sel==='I'?'I must come after T and before E.':'E must come after T and I.';render();return}
- S.own[S.sel]=n;
- const nx=MK.find(k=>S.own[k]===undefined);if(nx)S.sel=nx;render()}
-function answer(v){if(v==='n'&&!okOrder(S.own))return;S.ans[S.i]={v,own:v==='n'?S.own:null};S.i++;S.pick=false;S.own={};render();const t=$('#toast');if(t)t.textContent={o:'Ollama confirmed',c:'Claude confirmed',n:'Your marks saved'}[v]+'. Press U to undo.'}
+function startPick(){S.pick=true;S.own=fresh();S.sel='T';S.err='';render()}
+function setOwn(n){S.err='';const k=S.sel;
+ if(EX.includes(k)){const a=S.own[k],x=a.indexOf(n);if(x>=0)a.splice(x,1);else a.push(n);render();return}
+ if(S.own[k]===n){delete S.own[k];render();return}
+ if(!allowed(S.own,k,n)){S.err=k==='T'?'T must come before I and E.':k==='I'?'I must come after T and before E.':'E must come after T and I.';render();return}
+ S.own[k]=n;const nx=MK.find(x=>S.own[x]===undefined);if(nx)S.sel=nx;render()}
+function answer(v){if(v==='n'&&!okOrder(S.own))return;S.ans[S.i]={v,own:v==='n'?S.own:null};S.i++;S.pick=false;S.own=fresh();render();const t=$('#toast');if(t)t.textContent={o:'Ollama confirmed',c:'Claude confirmed',n:'Your marks saved'}[v]+'. Press U to undo.'}
 function undo(){if(S.i>0){S.i--;S.ans.pop();S.pick=false;render();const t=$('#toast');if(t)t.textContent='Undone.'}}
 document.addEventListener('keydown',e=>{
  const K=e.key.length===1?e.key.toUpperCase():e.key;
@@ -181,17 +224,19 @@ document.addEventListener('keydown',e=>{
  if(S.pick){
   if(K==='Escape'){S.pick=false;render()}
   else if(K==='Enter')answer('n');
-  else if(MK.includes(K)){S.sel=K;render()}
+  else if(K==='T'||K==='I'||K==='E'){S.sel=K;S.err='';render()}
+  else if(K==='X'){S.sel='tox';S.err='';render()}
+  else if(K==='H'){S.sel='hr';S.err='';render()}
   else if(/^[0-9]$/.test(K)){const n=K==='0'?9:+K-1;if(n<ITEMS[S.i].msgs.length)setOwn(n)}
   else if(K==='U')undo();
   return}
  if(K==='ArrowRight'||K==='1')answer('o');
  else if(K==='ArrowDown'||K==='2')answer('c');
- else if(K==='ArrowLeft'||K==='3'){S.pick=true;S.own={};S.sel='T';S.err='';render()}
+ else if(K==='ArrowLeft'||K==='3')startPick();
  else if(K==='U')undo();
 });
 let sx=null;
 document.addEventListener('pointerdown',e=>sx=e.clientX);
-document.addEventListener('pointerup',e=>{if(sx!==null&&S.i<ITEMS.length){const d=e.clientX-sx;if(!S.pick){if(d>90)answer('o');else if(d<-90){S.pick=true;S.own={};S.sel='T';S.err='';render()}}}sx=null});
+document.addEventListener('pointerup',e=>{if(sx!==null&&S.i<ITEMS.length){const d=e.clientX-sx;if(!S.pick){if(d>90)answer('o');else if(d<-90)startPick()}}sx=null});
 render();
 </script></body></html>
