@@ -5443,11 +5443,11 @@ function fxTable(groups,o){ o=o||{}; const sorted=r=>r.slice().sort((a,b)=>(b.gs
  const row=x=>`<tr class="pie-r${x.gs.length?'':' zero'}" data-k="${x.k}"${x.gs.length?' tabindex="0" role="button"':''}><td class="tx-n"><i style="background:${x.col}"></i>${x.name}</td><td class="tx-p">${x.gs.length?`<span class="${o.positive&&!x.bad?'tx-ok':'tx-y'}${x.hr?' tx-hr':''}">Present</span>`:'<span class="tx-no">Not found</span>'}</td>${o.noStage?'':`<td class="tx-s">${x.gs.length?(x.st||''):''}</td>`}<td class="tx-c">${x.gs.length||''}</td><td class="tx-m">${x.gs.map(g=>`<button class="trbtn" data-g="${g}" style="padding:1px 9px!important;font-size:12px!important">#${g}</button>`).join('')}</td></tr>`;
  const cols=o.noStage?4:5;
  return `<section class="esc-card" style="margin-top:12px" aria-label="${o.label||'Behaviours'}"><table class="tox-t${o.noStage?' nostage':''}"><thead><tr><th>${o.head||'Behaviour'}</th><th>Present</th>${o.noStage?'':'<th>Stage</th>'}<th>Matches</th><th>Messages</th></tr></thead><tbody>${groups.map(([t,rs])=>`<tr class="tx-g"><th colspan="${cols}">${t}</th></tr>`+sorted(rs).map(row).join('')).join('')}</tbody></table></section>`; }
-function fxWire(root,P,rows,openFn,label){ const TOT=rows.reduce((a,x)=>a+x.gs.length,0); let sel=(rows.find(x=>x.gs.length)||{}).k||null; const c1=root.querySelector('#'+P+'-c1'), c2=root.querySelector('#'+P+'-c2'), by=k=>rows.find(x=>x.k===k);
- const paint=hov=>{ const f=hov||sel; root.querySelectorAll('.pie-s').forEach(p=>{ p.style.filter=(!f||p.dataset.k===f)?'':'saturate(.2) brightness(1.12)'; const pop=p.dataset.k===hov?1:(p.dataset.k===sel?.5:0); p.style.transform=pop?`translate(${(p.dataset.dx*pop).toFixed(1)}px,${(p.dataset.dy*pop).toFixed(1)}px)`:''; });
+function fxWire(root,P,rows,openFn,label){ const TOT=rows.reduce((a,x)=>a+x.gs.length,0); let sel=null; const c1=root.querySelector('#'+P+'-c1'), c2=root.querySelector('#'+P+'-c2'), by=k=>rows.find(x=>x.k===k);
+ const paint=hov=>{ const f=hov||sel; root.querySelectorAll('.pie-s').forEach(p=>{ p.style.filter=(!hov||p.dataset.k===hov)?'':'saturate(.2) brightness(1.12)'; const pop=p.dataset.k===hov?1:(p.dataset.k===sel?.5:0); p.style.transform=pop?`translate(${(p.dataset.dx*pop).toFixed(1)}px,${(p.dataset.dy*pop).toFixed(1)}px)`:''; });
    root.querySelectorAll('tr.pie-r').forEach(r=>r.classList.toggle('on',r.dataset.k===f)); const x=by(hov||sel); if(x&&x.gs.length){ c1.textContent=x.gs.length; c2.textContent=Math.round(x.gs.length/TOT*100)+'% share'; } else { c1.textContent=TOT; c2.textContent=label; } };
  root.querySelectorAll('.pie-s, tr.pie-r').forEach(e=>{ const k=e.dataset.k; e.addEventListener('mouseenter',()=>paint(by(k)&&by(k).gs.length?k:null)); e.addEventListener('mouseleave',()=>paint(null)); e.addEventListener('focus',()=>paint(by(k)&&by(k).gs.length?k:null)); e.addEventListener('blur',()=>paint(null));
-   e.addEventListener('click',ev=>{ if(ev.target.closest&&ev.target.closest('.trbtn')) return; if(by(k)&&by(k).gs.length){ sel=k; paint(null); } }); e.addEventListener('keydown',ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); if(by(k)&&by(k).gs.length){ sel=k; paint(null); } } }); });
+   e.addEventListener('click',ev=>{ if(ev.target.closest&&ev.target.closest('.trbtn')) return; if(by(k)&&by(k).gs.length){ sel=sel===k?null:k; paint(null); } }); e.addEventListener('keydown',ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); if(by(k)&&by(k).gs.length){ sel=sel===k?null:k; paint(null); } } }); });
  root.querySelectorAll('.tox-t .trbtn[data-g]').forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); openFn(+b.dataset.g); }); paint(null); }
 function drawTraction(){
  const root=document.getElementById('traction-root'); const BAR=5, NB=TOTAL/BAR;
@@ -5540,14 +5540,14 @@ function drawTemTrac(){
  ${tableCard}
  `;
  const svg=document.getElementById('ttsvg'); svg.innerHTML=o;
- { let sel=(SL[0]||{}).k||null; const c1=document.getElementById('pie-c1'), c2=document.getElementById('pie-c2');
+ { let sel=null; const c1=document.getElementById('pie-c1'), c2=document.getElementById('pie-c2');
    const by=k=>ROWS.find(x=>x.k===k);
-   const paint=hov=>{ const f=hov||sel; root.querySelectorAll('.pie-s').forEach(p=>{ p.style.filter=(!f||p.dataset.k===f)?'':'saturate(.2) brightness(1.12)'; { const pop=p.dataset.k===hov?1:(p.dataset.k===sel?.5:0); p.style.transform=pop?`translate(${(p.dataset.dx*pop).toFixed(1)}px,${(p.dataset.dy*pop).toFixed(1)}px)`:''; } });
+   const paint=hov=>{ const f=hov||sel; root.querySelectorAll('.pie-s').forEach(p=>{ p.style.filter=(!hov||p.dataset.k===hov)?'':'saturate(.2) brightness(1.12)'; { const pop=p.dataset.k===hov?1:(p.dataset.k===sel?.5:0); p.style.transform=pop?`translate(${(p.dataset.dx*pop).toFixed(1)}px,${(p.dataset.dy*pop).toFixed(1)}px)`:''; } });
      root.querySelectorAll('.pie-r').forEach(r=>r.classList.toggle('on',r.dataset.k===f));
      const x=by(hov||sel); if(x&&x.gs.length){ c1.textContent=x.gs.length; c2.textContent=Math.round(x.gs.length/TOT*100)+'% share'; } else { c1.textContent=TOT; c2.textContent='matches'; }
  };
    root.querySelectorAll('.pie-s, .pie-r').forEach(e=>{ const k=e.dataset.k; e.addEventListener('mouseenter',()=>paint(by(k).gs.length?k:null)); e.addEventListener('mouseleave',()=>paint(null)); e.addEventListener('focus',()=>paint(by(k).gs.length?k:null)); e.addEventListener('blur',()=>paint(null));
-     e.addEventListener('click',ev=>{ if(ev.target.closest&&ev.target.closest('.trbtn')) return; if(by(k).gs.length){ sel=k; paint(null); } }); e.addEventListener('keydown',ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); if(by(k).gs.length){ sel=k; paint(null); } } }); });
+     e.addEventListener('click',ev=>{ if(ev.target.closest&&ev.target.closest('.trbtn')) return; if(by(k).gs.length){ sel=sel===k?null:k; paint(null); } }); e.addEventListener('keydown',ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); if(by(k).gs.length){ sel=sel===k?null:k; paint(null); } } }); });
 const gm=document.getElementById('pie-mod'); if(gm) gm.onclick=()=>{ show('moderation'); if(window.rdTab) rdTab('tox'); };
    paint(null); }
  const open=g=>{ const ex=exOf(g); if(ex>=0) whOpen(ex,g-SPEC[ex].start+1,true,'temtrac'); };
