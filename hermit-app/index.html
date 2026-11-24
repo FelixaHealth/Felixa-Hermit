@@ -4186,7 +4186,7 @@ function fxStage(sel){ if(!['#svg','#svg2','#svg3','#svg4'].includes(sel)) retur
   if(ln){ const d=ln.getAttribute('d'), nums=d.match(/-?\d+(\.\d+)?/g).map(Number), xs=nums.filter((_,i)=>i%2===0), x1=xs[0], x2=xs[xs.length-1];
     ln.insertAdjacentHTML('beforebegin',`<path d="${d} L${x2},${y0} L${x1},${y0} Z" fill="url(#${id}-w)" stroke="none" pointer-events="none"/><path d="${d}" transform="translate(0,12)" fill="none" stroke="#0b3a52" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".75" pointer-events="none"/><path d="${d}" transform="translate(0,6)" fill="none" stroke="#14688a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" opacity=".8" pointer-events="none"/>`);
     ln.setAttribute('stroke','#7df9ff'); ln.setAttribute('stroke-opacity','1'); ln.setAttribute('stroke-width','4'); ln.style.filter='drop-shadow(0 0 5px #5ce1ff)'; }
-  svg.querySelectorAll('circle.mk').forEach(c=>{ const st=+c.dataset.st, col=FX_NEON[st]||'#7df9ff'; c.style.fill=st?col:'#bff6ff'; c.setAttribute('stroke','#ffffff'); c.setAttribute('stroke-opacity','.8'); c.setAttribute('stroke-width','1.6'); c.style.filter='drop-shadow(0 0 5px '+(st?col:'#5ce1ff')+')'; }); }
+  /*fit-later*/ svg.querySelectorAll('circle.mk').forEach(c=>{ const st=+c.dataset.st, col=FX_NEON[st]||'#7df9ff'; c.style.fill=st?col:'#bff6ff'; c.setAttribute('stroke','#ffffff'); c.setAttribute('stroke-opacity','.8'); c.setAttribute('stroke-width','1.6'); c.style.filter='drop-shadow(0 0 5px '+(st?col:'#5ce1ff')+')'; });  fxFit(svg,380); }
 function stageChart(svgId,legId,cfg){
   let o=''; for(let s=0;s<=4;s++) o+=`<line x1="100" x2="930" y1="${Y(s)}" y2="${Y(s)}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="6 5"/><text x="28" y="${Y(s)+7}" font-size="20" style="fill:var(--ink)">${SL[s]}</text>`;
   for(let n=1;n<=12;n++) o+=`<text x="${X(n)}" y="394" font-size="20" text-anchor="middle" style="fill:var(--ink2)">${(cfg.start||1)+n-1}</text>`;
@@ -5469,6 +5469,8 @@ function listN(ns){ if(!ns.length) return 'none'; const sh=ns.slice(0,9).map(n=>
 /* Traction look shared by FEM, TEM and DEM: neon 3D bars, a 3D pie and a table */
 const FX_NEON={0:'#5b7488',1:'#F7C77A',2:'#F6A27E',3:'#EE5A66',4:'#C8294A'};
 function fxMix(a,b,t){ const p=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)), P=p(a), Q=p(b); return '#'+P.map((v,k)=>Math.round(v+(Q[k]-v)*t).toString(16).padStart(2,'0')).join(''); }
+/* crop a chart to its content: no empty band above or below */
+function fxFit(svg,minH){ try{ const vb=(svg.getAttribute('viewBox')||'0 0 1000 500').split(/\s+/).map(Number), W=vb[2]; let bb=svg.getBBox(); if(!bb||!bb.height) return; const y0=Math.max(0,Math.floor(bb.y-12)), y1=Math.ceil(bb.y+bb.height+12); svg.setAttribute('viewBox','0 '+y0+' '+W+' '+Math.max(minH||300,y1-y0)); }catch(e){} }
 function fxBars(P,bars,o){ o=o||{}; const NB=bars.length, U=o.U||46, DX=7, DY=-5, L=64, R=984, bw=(R-L)/NB, sp=o.sp||24, extra=o.extra||0;
  const maxLen=Math.max(1,...bars.map(b=>(b.ms||[]).length)), topPad=Math.max(34,16+(maxLen-1)*sp+26)+extra, base=Math.round(topPad+4*U), W=1000, H=base+96;
  let s=`<defs><filter id="bfx-g-${P}" x="-40%" y="-20%" width="180%" height="140%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="bfx-scan-${P}" x1="0" x2="1"><stop offset="0" stop-color="#5ce1ff" stop-opacity="0"/><stop offset=".85" stop-color="#5ce1ff" stop-opacity=".22"/><stop offset="1" stop-color="#bff6ff" stop-opacity=".55"/></linearGradient>`+[1,2,3,4].map(k=>`<linearGradient id="bfx-b${k}-${P}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${fxMix(FX_NEON[k],'#ffffff',.28)}"/><stop offset="1" stop-color="${fxMix(FX_NEON[k],'#000000',.32)}"/></linearGradient>`).join('')+`</defs>`;
@@ -5529,7 +5531,7 @@ function drawTraction(){
  root.innerHTML=`<div class="esc-sums"><div class="esc-sum"><p class="hm-l">Messages at S2 or higher</p><p class="hm-big">${strong}<span> of ${TOTAL} read</span></p></div><div class="esc-sum red"><p class="hm-l">Of these, S3 and S4 (conflict and breakdown)</p><p class="hm-big">${high}<span> messages</span></p></div><div class="esc-sum"><p class="hm-l">Held as High Risk (HR)</p><p class="hm-big">${hrN}<span> ${hrN===1?'message':'messages'}</span></p></div><div class="esc-sum"><p class="hm-l">Which way it moved</p><p class="esc-dir ${up?'rose':''}">${up?'Went up':down?'Went down':'Stayed level'}</p><p class="hm-sub">${up?'The stages of the messages got higher along the chat.':down?'The stages of the messages got lower along the chat.':'The stages stayed about the same along the chat.'}</p></div></div>
  <div class="tr-two"><section class="esc-card bar-fx" aria-labelledby="trh"><h2 id="trh" class="sr-only">The chart over time</h2><svg id="trsvg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Stage along the chat with FEM's marks"></svg><details class="legd"><summary>Legend</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 24px;margin:10px 0;font-size:13px">${leg}</div></details></section>${pieCard}</div>
  ${tableCard}`;
- const svg=document.getElementById('trsvg'); svg.innerHTML=o;
+ const svg=document.getElementById('trsvg'); svg.innerHTML=o; fxFit(svg,260);
  svg.querySelectorAll('.trmark').forEach(g=>g.onclick=()=>{ const n=+g.dataset.n, ex=exOf(n); if(ex>=0) whOpen(ex,n-SPEC[ex].start+1,false,'traction'); });
  svg.querySelectorAll('.trbar').forEach(r=>r.onclick=()=>{ const a=+r.dataset.a; let best=a; for(let n=a;n<a+BAR;n++) if(GS[n]>GS[best]) best=n; const ex=exOf(best); if(ex>=0) goFem(ex); });
  fxWire(root,'f',FR,n=>{ const ex=exOf(n); if(ex>=0) whOpen(ex,n-SPEC[ex].start+1,false,'traction'); },'marks');
@@ -5596,7 +5598,7 @@ function drawTemTrac(){
  <div class="tr-two"><section class="esc-card bar-fx" aria-labelledby="ttrh"><h2 id="ttrh" class="sr-only">The toxic stage over time</h2><svg id="ttsvg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="TEM stage along the chat with the toxic matches"></svg><details class="legd"><summary>Legend</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 24px;margin:10px 0;font-size:13px">${leg}</div></details></section>${pieCard}</div>
  ${tableCard}
  `;
- const svg=document.getElementById('ttsvg'); svg.innerHTML=o;
+ const svg=document.getElementById('ttsvg'); svg.innerHTML=o; fxFit(svg,260);
  { let sel=null; const c1=document.getElementById('pie-c1'), c2=document.getElementById('pie-c2');
    const by=k=>ROWS.find(x=>x.k===k);
    const paint=hov=>{ const f=hov||sel; root.querySelectorAll('.pie-s').forEach(p=>{ p.style.filter=(!hov||p.dataset.k===hov)?'':'saturate(.2) brightness(1.12)'; { const pop=p.dataset.k===hov?1:(p.dataset.k===sel?.5:0); p.style.transform=pop?`translate(${(p.dataset.dx*pop).toFixed(1)}px,${(p.dataset.dy*pop).toFixed(1)}px)`:''; } });
@@ -5648,7 +5650,7 @@ function drawDemTrac(){
  const lv=DEM_LVL.map((t,k)=>`<li><b>${t}.</b> ${DEM_LVL_TXT[k]}.</li>`).join('');
  root.innerHTML=`${tiles}<div class="tr-two" style="margin-top:12px"><section class="esc-card bar-fx">${chart}</section>${pieCard}</div>${tableCard}`;
  const go=i=>{ EXI=i; show('dem'); };
- fxWire(root,'d',DRW,n=>{ const ex=exOf(n); if(ex>=0) go(ex); },'moments');
+ root.querySelectorAll('.bar-fx svg').forEach(v=>fxFit(v,260)); fxWire(root,'d',DRW,n=>{ const ex=exOf(n); if(ex>=0) go(ex); },'moments');
  root.querySelectorAll('.trclu').forEach(c=>{ c.onclick=()=>go(+c.dataset.dem); c.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(+c.dataset.dem); } }; });
  root.querySelectorAll('.trdem').forEach(g=>g.onclick=()=>go(+g.dataset.i));
 }
