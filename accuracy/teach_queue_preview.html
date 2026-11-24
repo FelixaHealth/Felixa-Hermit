@@ -93,7 +93,8 @@ kbd.k{background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px
 .cell.pick.on{border:2px solid #1a1f29}
 .cell.mk.pick.s0{background:#c9d3cd;color:#3a4a42}.cell.mk.pick.s1{background:#e8c668;color:#4a3a06}.cell.mk.pick.s2{background:#d99a7c;color:#4a2206}.cell.mk.pick.s3{background:#c9544a;color:#fff}
 .cell.mk.pick.on.T,.cell.mk.pick.on.I,.cell.mk.pick.on.E{background:#1a1f29;color:#fff}
-.sel{font-size:16px;padding:6px 18px}.b.save{height:40px;font-size:15px;padding:0 16px;background:#1f7a52}
+.sel{font-size:16px;padding:6px 18px}.b.back{height:40px;font-size:15px;padding:0 16px;background:#e8e4d9;color:#1a1f29;margin-right:8px}.b.back kbd{background:#fff;color:#1a1f29}
+.b.save{height:40px;font-size:15px;padding:0 16px;background:#1f7a52}
 .l.clk{cursor:pointer}.l.clk:hover{background:#faf8f2}
 .ask{font-weight:700;text-align:center;font-size:15px;padding:2px 0}
 </style></head><body><div class="app" id="app"></div>
@@ -194,9 +195,9 @@ function render(){
    const ok=allowed(S.own,S.sel,n);
    const sel=EX.includes(S.sel)&&S.own[S.sel].includes(n);
    return `<button class="cell mk pick s${m.s}${k?' on '+k:''}${ok?'':' off'}" data-n="${n}" ${ok?'':'aria-disabled="true" title="The order is always T, I, E"'}><span class="cn">${k?mi(k,22,'#fff')+k:n+1}</span><span class="bd">${ex.map(e=>mi(e,16)).join('')}</span></button>`}).join('');
-  bottom=`<div class="pickbox"><div class="selrow"><b>Pick the right marks:</b>${ALLK.map(k=>`<button class="sel${S.sel===k?' on':''}" data-sel="${k}" style="--c:${mcol[k]}">${mi(k,18,S.sel===k?'#fff':undefined)} ${MSHORT[k]}</button>`).join('')}<span class="sp"></span><button class="b save" id="save">Save <kbd>Enter</kbd></button></div>
+  bottom=`<div class="pickbox"><div class="selrow"><b>Pick the right marks:</b>${ALLK.map(k=>`<button class="sel${S.sel===k?' on':''}" data-sel="${k}" style="--c:${mcol[k]}">${mi(k,18,S.sel===k?'#fff':undefined)} ${MSHORT[k]}</button>`).join('')}<span class="sp"></span><button class="b back" id="back">&lsaquo; Back <kbd>Esc</kbd></button><button class="b save" id="save">Save <kbd>Enter</kbd></button></div>
    <div class="mr big">${cells}</div>
-   <div class="hint">${S.err?`<b style="color:#b42323">${S.err}</b>`:'T, I, E go in that order and appear once. Toxic (X) and High Risk (H) can go on any messages. Click a number or press 1 to 0. Click again to clear. Esc goes back.'}</div></div>${legend}`;
+   <div class="hint">${S.err?`<b style="color:#b42323">${S.err}</b>`:'T, I, E go in that order and appear once. Toxic (X) and High Risk (H) can go on any messages. Click a number or press 1 to 0. Click again to clear. Back or the left arrow returns to the three choices.'}</div></div>${legend}`;
  }
  A.innerHTML=`
  <header><h1>Teach Ollama</h1><span class="badge ${KIND[it.kind][1]}">${KIND[it.kind][0]}</span><div class="prog"><i style="width:${S.i/ITEMS.length*100}%"></i></div><div class="cnt">${S.i} of ${ITEMS.length}</div></header>
@@ -209,6 +210,7 @@ function render(){
  document.querySelectorAll('.pick,.l.clk').forEach(b=>b.onclick=()=>setOwn(+b.dataset.n));
  document.querySelectorAll('.sel').forEach(b=>b.onclick=()=>{S.sel=b.dataset.sel;S.err='';render()});
  if(g('#save'))g('#save').onclick=()=>answer('n');
+ if(g('#back'))g('#back').onclick=()=>{S.pick=false;S.err='';render()};
 }
 function startPick(){S.pick=true;S.own=fresh();S.sel='T';S.err='';render()}
 function setOwn(n){S.err='';const k=S.sel;
@@ -222,7 +224,7 @@ document.addEventListener('keydown',e=>{
  const K=e.key.length===1?e.key.toUpperCase():e.key;
  if(S.i>=ITEMS.length){if(K==='U')undo();return}
  if(S.pick){
-  if(K==='Escape'){S.pick=false;render()}
+  if(K==='Escape'||K==='ArrowLeft'){S.pick=false;S.err='';render()}
   else if(K==='Enter')answer('n');
   else if(K==='T'||K==='I'||K==='E'){S.sel=K;S.err='';render()}
   else if(K==='X'){S.sel='tox';S.err='';render()}
