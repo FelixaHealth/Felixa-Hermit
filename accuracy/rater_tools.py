@@ -18,11 +18,12 @@ def read(p):
 def toint(x, d=None): return int(x) if str(x).strip() != "" else d
 def merge(src, *files):
     out = files[-1]; raters = [read(f) for f in files[:-1]]; adj = raters[2] if len(raters) > 2 else None
-    d = json.load(open(src)); gold = {}
+    d = json.load(open(src)); gold = {}; skipped = []
     kp = {"fem_stage": [], "tem_level": [], "dem_level": []}; kb = {"fem_stage": [], "tem_level": [], "dem_level": []}
     for k, v in d.items():
         ns = sorted(m["n"] for m in v["messages"]); src_r = adj if adj and k in adj else raters[0]
         if k not in src_r: continue
+        if any(src_r[k].get(n, {}).get("fem_stage", "") == "" or src_r[k].get(n, {}).get("tem_level", "") == "" for n in ns): skipped.append(k); continue          # an unfinished exchange is never read as calm
         row = lambda r: r[k][ns[0]]
         g = {"stratum": v["stratum"], "split": split.assign(k), "messages": v["messages"],
              "fem": [toint(src_r[k][n]["fem_stage"], 0) for n in ns], "tem": [toint(src_r[k][n]["tem_level"], 0) for n in ns],
@@ -40,6 +41,7 @@ def merge(src, *files):
             a, b = row(raters[0])["dem_level"], row(raters[1])["dem_level"]
             if a != "" and b != "": kp["dem_level"].append(toint(a)); kb["dem_level"].append(toint(b))
     json.dump(gold, open(out, "w"), indent=1, ensure_ascii=False)
+    if skipped: print(f"skipped {len(skipped)} unfinished exchange(s) (blank stage): {', '.join(skipped[:8])}{' ...' if len(skipped) > 8 else ''}")
     lv = {"fem_stage": M.FEM_LV, "tem_level": M.TEM_LV, "dem_level": M.DEM_LV}
     for f in kp:
         if len(kp[f]) > 5:

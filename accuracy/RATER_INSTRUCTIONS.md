@@ -33,3 +33,7 @@ You will read made-up chats and mark what you see. Nothing here is real, and nob
 
 Files: `data/rater_sheet.csv` (round 1, 32 chats) and `data/rater_sheet2.csv` (round 2, 78 chats). Save your copy under your own name and send it back unchanged in format.
 After both of you finish, a third person (or you together) settles the differences. Both original answers are kept.
+
+## Easiest way: the labelling page
+Open `accuracy/label_tool.html` in a browser (double-click it; it works offline and needs no install). Pick a round, click through each chat, and press **Download CSV** when you finish a batch (or **Copy CSV**). Your answers save automatically in that browser, so you can close the page and continue later on the same computer.
+Only finished chats (every message has a stage and a toxic-words level, plus the calming and peace answers) are exported, so nothing is ever read as "calm" by mistake. The page shows no engine or AI answers.
