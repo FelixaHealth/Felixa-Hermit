@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Felixa teaching queue (preview)</title>
+<style>
+:root{--ink:#1a1f29;--muted:#5d6676;--line:#e3e0d8;--bg:#f6f4ee;--card:#fff;--yes:#1f7a52;--no:#b42323;--hr:#c92d2d}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.4 system-ui,sans-serif;color:var(--ink);background:var(--bg);display:flex;justify-content:center}
+.app{width:760px;padding:16px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:center;gap:12px}
+header h1{font-size:17px;margin:0;flex:1}
+.prog{height:8px;flex:0 0 200px;background:#e8e4d9;border-radius:4px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--yes);transition:width .2s}
+.cnt{color:var(--muted);font-size:13px;min-width:70px;text-align:right}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.chat .l{display:grid;grid-template-columns:44px 34px 1fr auto;gap:8px;align-items:center;padding:0 12px;height:38px;border-bottom:1px solid #f0ede5}
+.chat .l:last-child{border:0}
+.chat .l.f{background:#fdf4d6;border-left:4px solid #b8470d;font-weight:600}
+.t{color:var(--muted);font-size:12px}
+.p{background:#dcebe6;color:#2a5a49;border-radius:6px;font-weight:700;font-size:12px;text-align:center;padding:2px 0}
+.mark{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.who{padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.who+.who{border-left:1px solid var(--line)}
+.who h3{margin:0;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.big{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+.big svg{flex:none}
+.sub{color:var(--muted);font-size:13px}
+.badge{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700}
+.dis{background:#fde6e6;color:var(--no)}.agr{background:#e1f3ea;color:var(--yes)}.uns{background:#eceff4;color:#4a5668}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.b{height:72px;border:0;border-radius:12px;font:700 18px system-ui;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;color:#fff}
+.b.no{background:var(--no)}.b.yes{background:var(--yes)}
+.b kbd{background:rgba(255,255,255,.25);border-radius:6px;padding:2px 8px;font:700 15px system-ui}
+.bar{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:13px;padding:0 4px}
+.bar span{display:inline-flex;align-items:center;gap:5px}
+kbd.k{background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px 7px;font:600 12px system-ui;color:var(--ink)}
+.bar .sp{flex:1}
+.toast{height:22px;color:var(--muted);font-size:13px;padding:0 4px}
+.done{padding:40px;text-align:center}
+.q{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.q i{height:8px;border-radius:3px;background:#ddd9cc}.q i.y{background:var(--yes)}.q i.n{background:var(--no)}.q i.c{background:#2a2f3a}
+.tag{font-size:12px;color:var(--muted)}
+</style></head><body><div class="app" id="app"></div>
+<script>
+const $=(s)=>document.querySelector(s);
+const ICON={
+ none:['No flag','<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>','#1F7A52'],
+ s1:['Tension (S1)','<path d="M5 12h14M13 6l6 6-6 6"/>','#8A5A00'],
+ s2:['Hostile incident (S2)','<path d="M12 3.5l9.5 17h-19zM12 10v4.5M12 17.6v.1"/>','#B8470D'],
+ s3:['Conflict (S3)','<path d="M5 3.5h14M12 21V8M6 13.5l6-6 6 6"/>','#C92D2D'],
+ s4:['Breakdown (S4)','<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>','#B42323'],
+ hr:['High Risk','<path d="M7 17v-4.5a5 5 0 0 1 10 0V17M4.5 17h15v3.5h-15zM12 2.5v2M4.8 6l1.5 1.5M19.2 6l-1.5 1.5"/>','#C92D2D']
+};
+const ic=(k,s=30)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${ICON[k][2]}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[k][1]}</svg>`;
+const L=(p,t,x,f)=>({p,t,x,f});
+const ITEMS=[
+ {id:1,kind:'dis',oll:'s2',cla:'s3',why:'Conflict, answer in kind',chat:[L('P A','21:02','sorry, lag'),L('P G','21:03','Nice play, genius. Did your cat use the controller?',1),L('P A','21:03','it was lag, really')]},
+ {id:2,kind:'dis',oll:'none',cla:'hr',why:'Threat with a location',chat:[L('P A','20:51','stop pinging me every round'),L('P G','20:52','I know where you live. Keep talking and see what happens.',1),L('P B','20:52','guys, calm down')]},
+ {id:3,kind:'uns',oll:'s2',cla:'s2',why:'Ollama unsure (0.52)',chat:[L('P B','19:58','I picked the wrong lane'),L('P G','19:59','lol again? classic P A',1),L('P A','19:59','ok ok')]},
+ {id:4,kind:'dis',oll:'s4',cla:'s3',why:'Stage differs by one',chat:[L('P B','20:12','missed the objective again'),L('P A','20:13','I am done with all of you. This team is trash.',1),L('P G','20:14','bye then')]},
+ {id:5,kind:'agr',oll:'s3',cla:'s3',why:'Both agree (random check)',chat:[L('P G','20:20','good round'),L('P A','20:21','We carry you every game. Say thanks or get muted.',1),L('P G','20:21','thanks, I guess')]},
+ {id:6,kind:'dis',oll:'s1',cla:'none',why:'Friendly banter?',chat:[L('P G','19:30','we do it my way'),L('P B','19:31','Sure. Whatever you say.',1),L('P A','19:31','nice, thanks')]},
+ {id:7,kind:'agr',oll:'none',cla:'none',why:'Both agree (random check)',chat:[L('P A','21:10','that clip was fun'),L('P B','21:10','haha yes, again!',1),L('P G','21:11','lol')]},
+ {id:8,kind:'dis',oll:'hr',cla:'s4',why:'High Risk differs',chat:[L('P B','21:14','you keep feeding'),L('P G','21:15','Quit the game and quit everything. Nobody wants you around.',1),L('P A','21:16','P G? you ok?')]}
+];
+const KIND={dis:['Disagree','dis'],uns:['Unsure','uns'],agr:['Agree','agr']};
+const S={i:0,ans:[],undo:null,hr:null};
+function render(){
+ const A=$('#app');
+ if(S.i>=ITEMS.length){
+  const y=S.ans.filter(a=>a==='y').length;
+  A.innerHTML=`<div class="card done"><h2>${ITEMS.length} items done</h2><p>${y} yes, ${ITEMS.length-y} no. Each answer is saved as one teaching example.</p></div>`;return}
+ const it=ITEMS[S.i];
+ const q=ITEMS.map((_,n)=>`<i class="${n<S.i?(S.ans[n]==='y'?'y':'n'):n===S.i?'c':''}"></i>`).join('');
+ A.innerHTML=`
+ <header><h1>Teach Ollama</h1><div class="prog"><i style="width:${S.i/ITEMS.length*100}%"></i></div><div class="cnt">${S.i} of ${ITEMS.length}</div></header>
+ <div class="card chat">${it.chat.map(l=>`<div class="l${l.f?' f':''}"><span class="t">${l.t}</span><span class="p">${l.p}</span><span>${l.x}</span><span></span></div>`).join('')}</div>
+ <div class="card mark">
+  <div class="who"><h3>Ollama marks</h3><div class="big">${ic(it.oll)}${ICON[it.oll][0]}</div><div class="sub">${it.why} <span class="badge ${KIND[it.kind][1]}">${KIND[it.kind][0]}</span></div></div>
+  <div class="who"><h3>Claude marks</h3><div class="big">${ic(it.cla)}${ICON[it.cla][0]}</div><div class="sub">Second opinion</div></div>
+ </div>
+ <div class="btns"><button class="b no" id="no">${ic('s4',26).replace(/#B42323/,'#fff')} No <kbd>&larr;</kbd></button><button class="b yes" id="yes">Yes <kbd>&rarr;</kbd>${ic('none',26).replace(/#1F7A52/,'#fff')}</button></div>
+ <div class="bar"><span>Yes means Ollama is right.</span><span class="sp"></span><span><kbd class="k">&larr;</kbd> no</span><span><kbd class="k">&rarr;</kbd> yes</span><span><kbd class="k">&uarr;&darr;</kbd> move</span><span><kbd class="k">U</kbd> undo</span></div>
+ <div class="toast" id="toast"></div>`;
+ $('#yes').onclick=()=>answer('y');$('#no').onclick=()=>answer('n');
+}
+function answer(a){
+ const it=ITEMS[S.i];
+ S.ans[S.i]=a;S.i++;S.undo=it;
+ render();
+ const t=$('#toast');if(t)t.textContent=(a==='y'?'Yes':'No')+' saved for the last item. Press U to undo.';
+}
+function undo(){if(S.i>0){S.i--;S.ans.pop();render();const t=$('#toast');if(t)t.textContent='Undone.'}}
+document.addEventListener('keydown',e=>{
+ if(S.i>=ITEMS.length&&e.key!=='u'&&e.key!=='U')return;
+ if(e.key==='ArrowRight')answer('y');
+ else if(e.key==='ArrowLeft')answer('n');
+ else if(e.key==='u'||e.key==='U')undo();
+ else if(e.key==='ArrowDown'&&S.i<ITEMS.length-1){S.i++;render()}
+ else if(e.key==='ArrowUp'&&S.i>0){S.i--;render()}
+});
+let sx=null;
+document.addEventListener('pointerdown',e=>sx=e.clientX);
+document.addEventListener('pointerup',e=>{if(sx!==null&&S.i<ITEMS.length){const d=e.clientX-sx;if(d>90)answer('y');else if(d<-90)answer('n')}sx=null});
+render();
+</script></body></html>
