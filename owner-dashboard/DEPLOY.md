@@ -16,5 +16,5 @@ To run away from a personal computer, the engine needs: (a) its code in a reposi
 Without the engine the dashboard still runs; chat analysis reports "The engine is not reachable".
 
 ## Check the whole setup
-`python3 check_setup.py --dashboard https://hermit.example.com --engine http://ENGINE:8795 --ingest-key KEY --ollama http://OLLAMA:11434`
+`python3 check_setup.py --dashboard https://hermit.example.com --engine http://ENGINE:8795 --ingest-key=KEY --ollama http://OLLAMA:11434`
 Prints PASS, WARN or FAIL per link (dashboard, ingest key, engine, AI reader, Ollama model). Exit code 1 on any required failure. Changes nothing.

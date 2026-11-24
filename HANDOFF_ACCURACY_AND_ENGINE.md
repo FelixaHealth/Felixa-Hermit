@@ -44,7 +44,7 @@ Written so another chat can continue without the original conversation. Branch: 
 - The full app's review pages (Review area, Moderation page) are only in the Mac app, not in this repo.
 
 ## How to run
-- Engine: `cd engine && pip install -r requirements.txt && ./run.sh` (set `PTB_HOME`, `PTB_PORT`). Dashboard: `cd owner-dashboard && python3 server.py`. Check: `python3 check_setup.py --dashboard URL --engine URL --ingest-key KEY`.
+- Engine: `cd engine && pip install -r requirements.txt && ./run.sh` (set `PTB_HOME`, `PTB_PORT`). Dashboard: `cd owner-dashboard && python3 server.py`. Check: `python3 check_setup.py --dashboard URL --engine URL --ingest-key=KEY`.
 - Accuracy: `accuracy/README.md`. Guard: `accuracy/guard.py`. Engine run on sample chats: `accuracy/run_engine.py`. FEM rule replay: `accuracy/fem_tune.py` (engine's Python). Reader instruction test: `accuracy/reader_prompt_eval.py` (Claude login, made-up chats only).
 - Engine tests (subset): `cd engine && python -m pytest tests/test_fem*.py tests/test_dem.py tests/test_hermit_reader.py tests/test_hermit_route.py tests/test_tem.py tests/test_safety_ai.py tests/test_escalation_adapter.py` (about 900 tests). The full suite (~22,000) was not completed.
 

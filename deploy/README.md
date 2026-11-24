@@ -19,7 +19,7 @@ Only Caddy is public. The engine and dashboard listen on 127.0.0.1. Ollama has n
 3. `git clone` this repo (branch `accuracy-harness` or its merged successor), `cd deploy`, `cp .env.example .env`, and fill it in (long random `HERMIT_INGEST_KEY` and `HERMIT_SECRET`, `OLLAMA_URL=http://<mac-tailscale-name>:11434`).
 4. `docker compose up -d --build`
 5. First owner: `docker compose exec dashboard python3 manage.py create-owner you@company.com`
-6. Check every link: `python3 ../owner-dashboard/check_setup.py --dashboard https://<domain> --engine http://127.0.0.1:8795 --ingest-key <key> --ollama http://<mac-tailscale-name>:11434` (run it on the server).
+6. Check every link: `python3 ../owner-dashboard/check_setup.py --dashboard https://<domain> --engine http://127.0.0.1:8795 --ingest-key=<key> --ollama http://<mac-tailscale-name>:11434` (run it on the server).
 7. Backups: add `0 3 * * * /path/to/deploy/backup.sh` to cron.
 
 ## Things to know
