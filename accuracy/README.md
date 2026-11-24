@@ -34,3 +34,7 @@ No Felixa accuracy number was measured here: the engine code (GitHub) and the co
 - Engine: not on GitHub. Felixa-Hermit holds only the owner dashboard, Felixa-PBT is empty, Felixa-Behavioural-Intelligence is Vito. `felixa_fem` and `felixa_safety` live on the owner's Mac, so the engine command runs there.
 
 - `lexicon_eval.py` scores the TEM word layer on Davidson labels (needs the private lexicon CSVs and davidson.csv in one folder, never committed). Results: `results_tem_lexicon.md`. Patch: `patches/0001-*.patch` (proposed, engine file not in this repo).
+
+## Round 2 for human labelling (2026-11-24)
+- `build_sample2.py` makes `data/sample2_unlabelled.json` (78 made-up chats, 434 messages, mostly calm, six languages, groups of 3 to 5, young people, quotes, repairs, threats) and `data/rater_sheet2.csv`. No labels. Plain instructions for the labellers: `RATER_INSTRUCTIONS.md`.
+- After labelling: `python3 rater_tools.py merge data/sample2_unlabelled.json r1.csv r2.csv data/gold2_frozen.json` (prints weighted kappa).
