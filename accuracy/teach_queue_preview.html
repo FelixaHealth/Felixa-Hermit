@@ -76,6 +76,10 @@ kbd.k{background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px
 .mp{display:inline-flex;align-items:center;gap:4px}
 .mrow{flex-wrap:wrap;gap:10px 14px}
 .sel{display:inline-flex;align-items:center;gap:5px}
+.hback{height:34px;font-size:14px;padding:0 12px;background:#e8e4d9;color:#1a1f29}.hback:disabled{opacity:.35;cursor:default}
+.chg{height:28px;font-size:13px;padding:0 12px;background:#fff;color:#1a1f29;border:1px solid #b9b3a2}
+.donebar .sp{flex:1}.blk.cur .ch{border-width:2px}.blk.cur{outline:2px solid #1f7a52;outline-offset:6px;border-radius:12px;margin:6px 0}
+.keyhint{margin-left:8px;color:#1f7a52;text-transform:none;letter-spacing:0;font-weight:600}
 .blkt{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
 .blk{display:flex;flex-direction:column;gap:8px}
 .blk.small .ch{padding:8px 12px;gap:4px;border-width:1.5px}.blk.small .ch .mrow{font-size:16px;min-height:24px}.blk.small .ch .yn{font-size:13px}
@@ -165,8 +169,12 @@ const sameArr=(a=[],b=[])=>a.length===b.length&&a.every(x=>b.includes(x));
 const diffs=(a,b)=>ALLK.filter(k=>EX.includes(k)?!sameArr(a[k],b[k]):a[k]!==b[k]);
 const fmtN=a=>a&&a.length?a.map(x=>x+1).join(', '):'none';
 const val=(m,k)=>EX.includes(k)?(m[k]&&m[k].length?fmtN(m[k]):'no mark'):(m[k]!==undefined?m[k]+1:'no mark');
-S.step=0;S.res=[];
-const KINDS=[MK,EX];
+S.res=[];S.hist=[];S.pick=false;
+const KINDS=[MK,EX],KEYS=['tie','th'];
+ITEMS.forEach(it=>{it.kind=diffs(it.oll,it.cla).length?'dis':'agr'});
+ITEMS.sort((x,y)=>(x.kind==='dis'?0:1)-(y.kind==='dis'?0:1));   // every disagreement first, then the 10% agreed sample
+const cur=()=>S.res[S.i]||(S.res[S.i]={});
+const target=()=>KEYS.findIndex(k=>!cur()[k]);                   // the block the arrow keys act on
 function parts(m,kinds,bad,sz){
  const out=[];
  kinds.forEach(k=>{
@@ -182,101 +190,108 @@ function diffbar(it,kinds){
  if(df.length===1)return {df,html:`<div class="diffbar">${ic('s2',20)}<div><b>Ollama and Claude differ:</b> ${line(df[0])}</div></div>`};
  return {df,html:`<div class="diffbar">${ic('s2',20)}<div><b>Ollama and Claude differ on ${df.length} marks:</b><ul>${df.map(k=>`<li>${line(k)}</li>`).join('')}</ul></div></div>`};
 }
-function doneLine(it,r,kinds,label){
- const who={o:"Ollama's marks",c:"Claude's marks",n:'your own marks'}[r.v];
- return `<div class="donebar">${ic('none',20)}<b>${label}:</b> you chose ${who}.</div>`;
-}
 function block(it,step){
- const kinds=KINDS[step],small=step===1,sz=small?20:24;
+ const kinds=KINDS[step],small=step===1,sz=small?20:24,key=KEYS[step];
  const label=step===0?'1 · T, I, E':'2 · Toxic and High Risk';
  const d=diffbar(it,kinds);
  const legend=`<div class="legend">${kinds.map(k=>`<span>${mi(k,16)} <b style="color:${mcol[k]}">${MSHORT[k]}</b> ${MD[k][1]}</span>`).join('')}</div>`;
- if(S.step>step)return doneLine(it,S.res[S.i][step===0?'tie':'th'],kinds,label);
- if(S.step<step)return `<div class="nextbar"><b>${label}</b> comes next. Ollama: ${parts(it.oll,kinds,[],16)} · Claude: ${parts(it.cla,kinds,[],16)}</div>`;
- if(!S.pick){
-  return `<div class="blk${small?' small':''}"><div class="blkt">${label}</div>${d.html}<div class="three">
-   <button class="ch o" id="co"><h3>Ollama marks <kbd>&rarr;</kbd></h3><div class="mrow">${parts(it.oll,kinds,d.df,sz)}</div><div class="yn">${ic('none',20)} Yes, Ollama is right</div></button>
-   <button class="ch c" id="cc"><h3>Claude marks <kbd>&darr;</kbd></h3><div class="mrow">${parts(it.cla,kinds,d.df,sz)}</div><div class="yn">${ic('none',20)} Yes, Claude is right</div></button>
-   <button class="ch n" id="cn"><h3>Neither <kbd>&larr;</kbd></h3><div class="mrow">No</div><div class="yn">${ic('s4',20)} No, I pick the right marks</div></button></div>${legend}</div>`;
+ const r=cur()[key];
+ if(r){
+  const who={o:"Ollama's marks",c:"Claude's marks",n:'your own marks'}[r.v];
+  return `<div class="donebar">${ic('none',20)}<b>${label}:</b> you chose ${who}.<span class="sp"></span><button class="b chg" data-chg="${step}">Change</button></div>`;
  }
- const cells=it.msgs.map((m,n)=>{
-  const k=MK.find(k=>S.own[k]===n);const ex=EX.filter(e=>S.own[e].includes(n));
-  const ok=allowed(S.own,S.sel,n);
-  const inner=step===0?(k?mi(k,22,'#fff')+k:n+1):(ex.length?ex.map(e=>mi(e,22)).join(''):n+1);
-  return `<button class="cell mk pick s${m.s}${step===0&&k?' on '+k:''}${step===1&&ex.length?' onx':''}${ok?'':' off'}" data-n="${n}" ${ok?'':'aria-disabled="true" title="The order is always T, I, E"'}><span class="cn">${inner}</span></button>`}).join('');
- return `<div class="blk${small?' small':''}"><div class="blkt">${label}</div><div class="pickbox"><div class="selrow"><b>Pick the right marks:</b>${kinds.map(k=>`<button class="sel${S.sel===k?' on':''}" data-sel="${k}" style="--c:${mcol[k]}">${mi(k,18,S.sel===k?'#fff':undefined)} ${MSHORT[k]}</button>`).join('')}<span class="sp"></span><button class="b back" id="back">&lsaquo; Back <kbd>Esc</kbd></button><button class="b save" id="save">Save <kbd>Enter</kbd></button></div>
+ const isT=target()===step&&S.pick===false;
+ if(S.pick!==false&&S.pick===step){
+  const cells=it.msgs.map((m,n)=>{
+   const k=MK.find(k=>S.own[k]===n);const ex=EX.filter(e=>S.own[e].includes(n));
+   const ok=allowed(S.own,S.sel,n);
+   const inner=step===0?(k?mi(k,22,'#fff')+k:n+1):(ex.length?ex.map(e=>mi(e,22)).join(''):n+1);
+   return `<button class="cell mk pick s${m.s}${step===0&&k?' on '+k:''}${step===1&&ex.length?' onx':''}${ok?'':' off'}" data-n="${n}" ${ok?'':'aria-disabled="true" title="The order is always T, I, E"'}><span class="cn">${inner}</span></button>`}).join('');
+  return `<div class="blk${small?' small':''}"><div class="blkt">${label}</div><div class="pickbox"><div class="selrow"><b>Pick the right marks:</b>${kinds.map(k=>`<button class="sel${S.sel===k?' on':''}" data-sel="${k}" style="--c:${mcol[k]}">${mi(k,18,S.sel===k?'#fff':undefined)} ${MSHORT[k]}</button>`).join('')}<span class="sp"></span><button class="b back" id="back">&lsaquo; Back <kbd>Esc</kbd></button><button class="b save" id="save">Save <kbd>Enter</kbd></button></div>
   <div class="mr big">${cells}</div>
   <div class="hint">${S.err?`<b style="color:#b42323">${S.err}</b>`:(step===0?'T, I, E go in that order and appear once. ':'Toxic (X) and High Risk (H) can go on any messages. ')+'Click a number or press 1 to 0. Click again to clear. Back or the left arrow returns to the three choices.'}</div></div>${legend}</div>`;
+ }
+ return `<div class="blk${small?' small':''}${isT?' cur':''}"><div class="blkt">${label}${isT?'<span class="keyhint">arrow keys act here</span>':''}</div>${d.html}<div class="three">
+   <button class="ch o" data-ans="${step}:o"><h3>Ollama marks ${isT?'<kbd>&rarr;</kbd>':''}</h3><div class="mrow">${parts(it.oll,kinds,d.df,sz)}</div><div class="yn">${ic('none',20)} Yes, Ollama is right</div></button>
+   <button class="ch c" data-ans="${step}:c"><h3>Claude marks ${isT?'<kbd>&darr;</kbd>':''}</h3><div class="mrow">${parts(it.cla,kinds,d.df,sz)}</div><div class="yn">${ic('none',20)} Yes, Claude is right</div></button>
+   <button class="ch n" data-ans="${step}:n"><h3>Neither ${isT?'<kbd>&larr;</kbd>':''}</h3><div class="mrow">No</div><div class="yn">${ic('s4',20)} No, I pick the right marks</div></button></div>${legend}</div>`;
 }
 function render(){
  const A=$('#app');
  if(S.i>=ITEMS.length){
   const c={o:0,c:0,n:0};S.res.forEach(r=>{c[r.tie.v]++;c[r.th.v]++});
-  A.innerHTML=`<div class="card done"><h2>${ITEMS.length} sequences done</h2><p>${ITEMS.length*2} decisions: ${c.o} for Ollama, ${c.c} for Claude, ${c.n} corrected by you. Each decision is saved with the whole sequence.</p></div>`;return}
+  A.innerHTML=`<div class="card done"><h2>${ITEMS.length} sequences done</h2><p>${ITEMS.length*2} decisions: ${c.o} for Ollama, ${c.c} for Claude, ${c.n} corrected by you. Each decision is saved with the whole sequence.</p><button class="b back" id="back0">&lsaquo; Back</button></div>`;
+  $('#back0').onclick=undo;return}
  const it=ITEMS[S.i];
- const kinds=KINDS[S.step];
+ const pickKinds=S.pick===false?[]:KINDS[S.pick];
  const pats=new Set(it.pats||[]);
  const chat=it.msgs.map((m,n)=>{
-  const mo=marksAt(it.oll,n,kinds),mc=marksAt(it.cla,n,kinds);
-  const ks=kinds.filter(k=>mo.includes(k)||mc.includes(k));
-  const f=ks.length>0,pt=pats.has(n)&&S.step===0;
-  const ownk=S.pick?kinds.filter(k=>EX.includes(k)?S.own[k].includes(n):S.own[k]===n):[];
+  const mo=marksAt(it.oll,n,ALLK),mc=marksAt(it.cla,n,ALLK);
+  const ks=ALLK.filter(k=>mo.includes(k)||mc.includes(k));
+  const f=ks.length>0,pt=pats.has(n);
+  const ownk=pickKinds.filter(k=>EX.includes(k)?S.own[k].includes(n):S.own[k]===n);
   const tag=ownk.map(k=>`<span class="chip m" style="background:#1a1f29;color:#fff">You ${mi(k,14,'#fff')} ${MSHORT[k]}</span>`).join(' ')+' '+
    ks.map(k=>`<span class="chip m" style="color:${mcol[k]}">${mi(k,14)} ${MSHORT[k]}</span><span class="who2">${mo.includes(k)&&mc.includes(k)?'both':mo.includes(k)?'Ollama':'Claude'}</span>`).join(' ')+
    (!f&&pt?`<span class="chip">${PDEF[it.pat][0]}</span>`:'');
-  return `<div class="l${f?' f':''}${pt&&!f?' pt':''}${S.pick?' clk':''}" data-n="${n}"><span class="t">${n+1} · ${m.t}</span><span class="p">${m.p}</span><span>${m.x}</span><span class="tg2">${tag}</span></div>`}).join('');
+  return `<div class="l${f?' f':''}${pt&&!f?' pt':''}${S.pick!==false?' clk':''}" data-n="${n}"><span class="t">${n+1} · ${m.t}</span><span class="p">${m.p}</span><span>${m.x}</span><span class="tg2">${tag}</span></div>`}).join('');
+ const done=KEYS.filter(k=>cur()[k]).length;
  A.innerHTML=`
- <header><h1>Teach Ollama</h1><span class="badge ${KIND[it.kind][1]}">${KIND[it.kind][0]}</span><div class="prog"><i style="width:${(S.i+S.step/2)/ITEMS.length*100}%"></i></div><div class="cnt">${S.i} of ${ITEMS.length}</div></header>
+ <header><button class="b hback" id="hback" ${S.hist.length?'':'disabled'}>&lsaquo; Back</button><h1>Teach Ollama</h1><span class="badge ${KIND[it.kind][1]}">${KIND[it.kind][0]}</span><div class="prog"><i style="width:${(S.i+done/2)/ITEMS.length*100}%"></i></div><div class="cnt">${S.i} of ${ITEMS.length}</div></header>
  <div class="card chat"><div class="scroll" id="sc">${chat}</div></div>
  ${block(it,0)}${block(it,1)}
- <div class="bar"><span class="sp"></span><span><kbd class="k">&rarr;</kbd> Ollama</span><span><kbd class="k">&darr;</kbd> Claude</span><span><kbd class="k">&larr;</kbd> neither</span><span><kbd class="k">U</kbd> undo</span></div>
+ <div class="bar"><span class="sp"></span><span><kbd class="k">&rarr;</kbd> Ollama</span><span><kbd class="k">&darr;</kbd> Claude</span><span><kbd class="k">&larr;</kbd> neither</span><span><kbd class="k">B</kbd> or <kbd class="k">U</kbd> back</span></div>
  <div class="toast" id="toast"></div>`;
- const g=id=>$(id);
- if(g('#co')){g('#co').onclick=()=>answer('o');g('#cc').onclick=()=>answer('c');g('#cn').onclick=startPick}
+ $('#hback').onclick=undo;
+ document.querySelectorAll('[data-ans]').forEach(b=>b.onclick=()=>{const [s,v]=b.dataset.ans.split(':');answer(+s,v)});
+ document.querySelectorAll('[data-chg]').forEach(b=>b.onclick=()=>change(+b.dataset.chg));
  document.querySelectorAll('.pick,.l.clk').forEach(b=>b.onclick=()=>setOwn(+b.dataset.n));
  document.querySelectorAll('.sel').forEach(b=>b.onclick=()=>{S.sel=b.dataset.sel;S.err='';render()});
- if(g('#save'))g('#save').onclick=()=>answer('n');
- if(g('#back'))g('#back').onclick=()=>{S.pick=false;S.err='';render()};
+ if($('#save'))$('#save').onclick=()=>answer(S.pick,'n');
+ if($('#back'))$('#back').onclick=()=>{S.pick=false;S.err='';render()};
 }
-function startPick(){S.pick=true;S.own=fresh();S.sel=S.step===0?'T':'tox';S.err='';render()}
+function startPick(step){S.pick=step;S.own=fresh();S.sel=step===0?'T':'tox';S.err='';render()}
 function setOwn(n){S.err='';const k=S.sel;
  if(EX.includes(k)){const a=S.own[k],x=a.indexOf(n);if(x>=0)a.splice(x,1);else a.push(n);render();return}
  if(S.own[k]===n){delete S.own[k];render();return}
  if(!allowed(S.own,k,n)){S.err=k==='T'?'T must come before I and E.':k==='I'?'I must come after T and before E.':'E must come after T and I.';render();return}
  S.own[k]=n;const nx=MK.find(x=>S.own[x]===undefined);if(nx)S.sel=nx;render()}
-function answer(v){
- if(v==='n'&&S.step===0&&!okOrder(S.own))return;
+function answer(step,v){
+ if(v==='n'&&S.pick!==step){startPick(step);return}
+ if(v==='n'&&step===0&&!okOrder(S.own))return;
  const own=v==='n'?JSON.parse(JSON.stringify(S.own)):null;
- S.res[S.i]=S.res[S.i]||{};
+ cur()[KEYS[step]]={v,own};S.hist.push([S.i,KEYS[step]]);
  S.pick=false;S.own=fresh();
- let msg;
- if(S.step===0){S.res[S.i].tie={v,own};S.step=1;msg='Decision 1 saved. Now Toxic and High Risk.'}
- else{S.res[S.i].th={v,own};S.i++;S.step=0;msg='Both decisions saved.'}
- render();const t=$('#toast');if(t)t.textContent=msg+' Press U to undo.'}
+ const left=KEYS.filter(k=>!cur()[k]).length;
+ let msg='Decision saved.';
+ if(!left){S.i++;msg='Both decisions saved.'}
+ render();const t=$('#toast');if(t)t.textContent=msg+' Press B to go back.'}
+function change(step){delete cur()[KEYS[step]];S.hist=S.hist.filter(h=>!(h[0]===S.i&&h[1]===KEYS[step]));S.pick=false;render()}
 function undo(){
- if(S.step===1){delete S.res[S.i].tie;S.step=0}
- else if(S.i>0){S.i--;delete S.res[S.i].th;S.step=1}
- else return;
- S.pick=false;S.own=fresh();render();const t=$('#toast');if(t)t.textContent='Undone.'}
+ if(S.pick!==false){S.pick=false;S.err='';render();return}
+ const h=S.hist.pop();if(!h)return;
+ S.i=h[0];delete S.res[h[0]][h[1]];S.pick=false;S.own=fresh();render();
+ const t=$('#toast');if(t)t.textContent='Went back one decision.'}
 document.addEventListener('keydown',e=>{
  const K=e.key.length===1?e.key.toUpperCase():e.key;
- if(S.i>=ITEMS.length){if(K==='U')undo();return}
- if(S.pick){
+ if(S.i>=ITEMS.length){if(K==='U'||K==='B'||K==='Backspace')undo();return}
+ if(S.pick!==false){
+  const st=S.pick;
   if(K==='Escape'||K==='ArrowLeft'){S.pick=false;S.err='';render()}
-  else if(K==='Enter')answer('n');
-  else if(S.step===0&&(K==='T'||K==='I'||K==='E')){S.sel=K;S.err='';render()}
-  else if(S.step===1&&K==='X'){S.sel='tox';S.err='';render()}
-  else if(S.step===1&&K==='H'){S.sel='hr';S.err='';render()}
+  else if(K==='Enter')answer(st,'n');
+  else if(st===0&&(K==='T'||K==='I'||K==='E')){S.sel=K;S.err='';render()}
+  else if(st===1&&K==='X'){S.sel='tox';S.err='';render()}
+  else if(st===1&&K==='H'){S.sel='hr';S.err='';render()}
   else if(/^[0-9]$/.test(K)){const n=K==='0'?9:+K-1;if(n<ITEMS[S.i].msgs.length)setOwn(n)}
-  else if(K==='U')undo();
+  else if(K==='U'||K==='B'||K==='Backspace')undo();
   return}
- if(K==='ArrowRight'||K==='1')answer('o');
- else if(K==='ArrowDown'||K==='2')answer('c');
- else if(K==='ArrowLeft'||K==='3')startPick();
- else if(K==='U')undo();
+ const t=target();
+ if(K==='ArrowRight'||K==='1')answer(t,'o');
+ else if(K==='ArrowDown'||K==='2')answer(t,'c');
+ else if(K==='ArrowLeft'||K==='3')startPick(t);
+ else if(K==='U'||K==='B'||K==='Backspace')undo();
 });
 let sx=null;
 document.addEventListener('pointerdown',e=>sx=e.clientX);
-document.addEventListener('pointerup',e=>{if(sx!==null&&S.i<ITEMS.length){const d=e.clientX-sx;if(!S.pick){if(d>90)answer('o');else if(d<-90)startPick()}}sx=null});
+document.addEventListener('pointerup',e=>{if(sx!==null&&S.i<ITEMS.length){const d=e.clientX-sx;if(S.pick===false&&S.i<ITEMS.length){if(d>90)answer(target(),'o');else if(d<-90)startPick(target())}}sx=null});
 render();
 </script></body></html>
