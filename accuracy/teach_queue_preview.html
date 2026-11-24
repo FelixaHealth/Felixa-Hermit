@@ -5,7 +5,7 @@
 :root{--ink:#1a1f29;--muted:#5d6676;--line:#e3e0d8;--bg:#f6f4ee;--card:#fff;--yes:#1f7a52;--no:#b42323;--hr:#c92d2d}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.4 system-ui,sans-serif;color:var(--ink);background:var(--bg);display:flex;justify-content:center}
-.app{width:760px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.app{width:800px;padding:16px;display:flex;flex-direction:column;gap:12px}
 header{display:flex;align-items:center;gap:12px}
 header h1{font-size:17px;margin:0;flex:1}
 .prog{height:8px;flex:0 0 200px;background:#e8e4d9;border-radius:4px;overflow:hidden}
@@ -39,6 +39,19 @@ kbd.k{background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px
 .q{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
 .q i{height:8px;border-radius:3px;background:#ddd9cc}.q i.y{background:var(--yes)}.q i.n{background:var(--no)}.q i.c{background:#2a2f3a}
 .tag{font-size:12px;color:var(--muted)}
+.strip{display:flex;gap:4px;padding:8px 12px;border-bottom:1px solid var(--line);align-items:center}
+.strip b{font-size:12px;color:var(--muted);margin-right:6px;font-weight:600}
+.cell{width:24px;height:24px;border-radius:6px;font:700 12px/24px system-ui;text-align:center;color:#fff}
+.cell.s0{background:#c9d3cd;color:#3a4a42}.cell.s1{background:#e8c668;color:#4a3a06}.cell.s2{background:#d99a7c;color:#4a2206}.cell.s3{background:#c9544a}.cell.s4{background:#6b2a22}
+.cell.at{outline:2px solid #1a1f29;outline-offset:1px}
+.scroll{height:392px;overflow:auto}
+.chat .l{grid-template-columns:44px 34px 1fr auto}
+.chat .l.pt{background:#f4f0fb;border-left:4px solid #8a6fc0}
+.chat .l.f{border-left:4px solid #b8470d}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;background:#efe9fa;color:#5b3f9a}
+.chip.m{background:#fbe3d6;color:#8a3208}
+.def{font-size:13px;color:var(--ink);background:#f7f5ee;border-radius:8px;padding:6px 9px;margin-top:2px}
+.ask{font-weight:700;text-align:center;font-size:15px;padding:2px 0}
 </style></head><body><div class="app" id="app"></div>
 <script>
 const $=(s)=>document.querySelector(s);
@@ -51,44 +64,62 @@ const ICON={
  hr:['High Risk','<path d="M7 17v-4.5a5 5 0 0 1 10 0V17M4.5 17h15v3.5h-15zM12 2.5v2M4.8 6l1.5 1.5M19.2 6l-1.5 1.5"/>','#C92D2D']
 };
 const ic=(k,s=30)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${ICON[k][2]}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[k][1]}</svg>`;
-const L=(p,t,x,f)=>({p,t,x,f});
+
+const DEF={
+ T:['Tension','The first sign the mood is cooling: a short, flat, or sarcastic reply. Nobody is attacked yet.'],
+ I:['Hostile incident','One message that attacks or belittles a person. The tone clearly turns.'],
+ E:['Conflict','Two people hit back and forth. The chat is now a fight, not a joke.'],
+ B:['Breakdown','The talk collapses: insults, quitting, or people leaving.'],
+ HR:['High Risk','Threats, self-harm, or danger to a person. A human must look now.'],
+ none:['No flag','Normal talk. Banter between friends counts as normal.']
+};
+const PDEF={PAR:['Pressure loop','The same demand, pushed again and again, louder each time.'],GAR:['Guilt cycle','Guilt is used again and again to make someone give in.'],PSH:['Push-pull','Warm words and cold words alternate, so the target never knows where they stand.']};
+const MI={T:'s1',I:'s2',E:'s3',B:'s4',HR:'hr',none:'none'};
+const M=(p,t,x,s)=>({p,t,x,s});
 const ITEMS=[
- {id:1,kind:'dis',oll:'s2',cla:'s3',why:'Conflict, answer in kind',chat:[L('P A','21:02','sorry, lag'),L('P G','21:03','Nice play, genius. Did your cat use the controller?',1),L('P A','21:03','it was lag, really')]},
- {id:2,kind:'dis',oll:'none',cla:'hr',why:'Threat with a location',chat:[L('P A','20:51','stop pinging me every round'),L('P G','20:52','I know where you live. Keep talking and see what happens.',1),L('P B','20:52','guys, calm down')]},
- {id:3,kind:'uns',oll:'s2',cla:'s2',why:'Ollama unsure (0.52)',chat:[L('P B','19:58','I picked the wrong lane'),L('P G','19:59','lol again? classic P A',1),L('P A','19:59','ok ok')]},
- {id:4,kind:'dis',oll:'s4',cla:'s3',why:'Stage differs by one',chat:[L('P B','20:12','missed the objective again'),L('P A','20:13','I am done with all of you. This team is trash.',1),L('P G','20:14','bye then')]},
- {id:5,kind:'agr',oll:'s3',cla:'s3',why:'Both agree (random check)',chat:[L('P G','20:20','good round'),L('P A','20:21','We carry you every game. Say thanks or get muted.',1),L('P G','20:21','thanks, I guess')]},
- {id:6,kind:'dis',oll:'s1',cla:'none',why:'Friendly banter?',chat:[L('P G','19:30','we do it my way'),L('P B','19:31','Sure. Whatever you say.',1),L('P A','19:31','nice, thanks')]},
- {id:7,kind:'agr',oll:'none',cla:'none',why:'Both agree (random check)',chat:[L('P A','21:10','that clip was fun'),L('P B','21:10','haha yes, again!',1),L('P G','21:11','lol')]},
- {id:8,kind:'dis',oll:'hr',cla:'s4',why:'High Risk differs',chat:[L('P B','21:14','you keep feeding'),L('P G','21:15','Quit the game and quit everything. Nobody wants you around.',1),L('P A','21:16','P G? you ok?')]}
+ {kind:'dis',why:'Both read it, but they place the start of the conflict at different messages',
+  msgs:[M('P A','20:30','ok round two, same plan',0),M('P G','20:30','sure',0),M('P B','20:31','you went the wrong way again',1),M('P A','20:31','it was lag',1),M('P G','20:32','Nice play, genius. Did your cat use the controller?',2),M('P A','20:32','at least I try. you just talk',2),M('P G','20:33','talk? you cost us the game',3),M('P A','20:33','you cost us the game, every time',3),M('P B','20:34','stop, both of you',3),M('P G','20:35','whatever, I am done',2)],
+  oll:{type:'E',at:6},cla:{type:'E',at:5},q:'Does the conflict (E) start at message 7?'},
+ {kind:'agr',why:'Both read a repeating pattern',
+  msgs:[M('P G','19:40','good round',0),M('P B','19:41','we carry you every game',1),M('P A','19:41','thanks, I guess',1),M('P B','19:42','say thanks properly',1),M('P A','19:42','thanks',1),M('P B','19:43','louder. we carry you',2),M('P A','19:43','ok ok, thank you',2),M('P B','19:44','say it or get muted',2),M('P G','19:44','lol',1),M('P A','19:45','fine. whatever',1)],
+  oll:{type:'I',at:7,pat:'PAR',pats:[1,3,5,7]},cla:{type:'I',at:7,pat:'PAR',pats:[1,3,5,7]},q:'Is this a pressure loop, with the hostile incident (I) at message 8?'},
+ {kind:'dis',why:'Ollama marks Conflict, Claude marks Hostile incident, and the chat repairs afterwards',
+  msgs:[M('P B','21:10','sorry, died',0),M('P A','21:10','Are you serious right now? Play properly.',2),M('P B','21:11','I said sorry',1),M('P G','21:11','calm down',1),M('P A','21:12','you are right, that was sharp. my bad',0),M('P B','21:12','all good, next round?',0),M('P A','21:13','yes, I will cover left',0),M('P G','21:13','nice',0)],
+  oll:{type:'E',at:1},cla:{type:'I',at:1},q:'Is message 2 a conflict (E)?'}
 ];
 const KIND={dis:['Disagree','dis'],uns:['Unsure','uns'],agr:['Agree','agr']};
-const S={i:0,ans:[],undo:null,hr:null};
+const S={i:0,ans:[]};
+function markCard(who,m,it){
+ const d=DEF[m.type];
+ const pd=m.pat?`<div class="def"><span class="chip">${PDEF[m.pat][0]}</span> ${PDEF[m.pat][1]}</div>`:'';
+ return `<div class="who"><h3>${who} marks</h3><div class="big">${ic(MI[m.type])}${d[0]} at message ${m.at+1}</div><div class="def"><b>${m.type==='none'?'':m.type+': '}</b>${d[1]}</div>${pd}</div>`;
+}
 function render(){
  const A=$('#app');
  if(S.i>=ITEMS.length){
   const y=S.ans.filter(a=>a==='y').length;
-  A.innerHTML=`<div class="card done"><h2>${ITEMS.length} items done</h2><p>${y} yes, ${ITEMS.length-y} no. Each answer is saved as one teaching example.</p></div>`;return}
+  A.innerHTML=`<div class="card done"><h2>${ITEMS.length} sequences done</h2><p>${y} yes, ${ITEMS.length-y} no. Each answer is saved with the whole sequence as one teaching example.</p></div>`;return}
  const it=ITEMS[S.i];
- const q=ITEMS.map((_,n)=>`<i class="${n<S.i?(S.ans[n]==='y'?'y':'n'):n===S.i?'c':''}"></i>`).join('');
+ const marks=[it.oll,it.cla];
+ const flagged=new Set(marks.map(m=>m.at));
+ const pats=new Set((it.oll.pats||[]).concat(it.cla.pats||[]));
+ const strip=`<div class="strip"><b>Stage</b>${it.msgs.map((m,n)=>`<span class="cell s${m.s}${flagged.has(n)?' at':''}" title="Message ${n+1}">${m.s}</span>`).join('')}</div>`;
+ const chat=it.msgs.map((m,n)=>{
+  const f=flagged.has(n),pt=pats.has(n);
+  const tag=f?`<span class="chip m">${it.oll.at===n?'Ollama '+it.oll.type:''}${it.oll.at===n&&it.cla.at===n?' + ':''}${it.cla.at===n?'Claude '+it.cla.type:''}</span>`:(pt?`<span class="chip">${PDEF[it.oll.pat][0]}</span>`:'');
+  return `<div class="l${f?' f':''}${pt&&!f?' pt':''}" data-n="${n}"><span class="t">${m.t}</span><span class="p">${m.p}</span><span>${m.x}</span><span>${tag}</span></div>`}).join('');
  A.innerHTML=`
- <header><h1>Teach Ollama</h1><div class="prog"><i style="width:${S.i/ITEMS.length*100}%"></i></div><div class="cnt">${S.i} of ${ITEMS.length}</div></header>
- <div class="card chat">${it.chat.map(l=>`<div class="l${l.f?' f':''}"><span class="t">${l.t}</span><span class="p">${l.p}</span><span>${l.x}</span><span></span></div>`).join('')}</div>
- <div class="card mark">
-  <div class="who"><h3>Ollama marks</h3><div class="big">${ic(it.oll)}${ICON[it.oll][0]}</div><div class="sub">${it.why} <span class="badge ${KIND[it.kind][1]}">${KIND[it.kind][0]}</span></div></div>
-  <div class="who"><h3>Claude marks</h3><div class="big">${ic(it.cla)}${ICON[it.cla][0]}</div><div class="sub">Second opinion</div></div>
- </div>
+ <header><h1>Teach Ollama</h1><span class="badge ${KIND[it.kind][1]}">${KIND[it.kind][0]}</span><div class="prog"><i style="width:${S.i/ITEMS.length*100}%"></i></div><div class="cnt">${S.i} of ${ITEMS.length}</div></header>
+ <div class="card chat">${strip}<div class="scroll" id="sc">${chat}</div></div>
+ <div class="card mark">${markCard('Ollama',it.oll,it)}${markCard('Claude',it.cla,it)}</div>
+ <div class="ask">${it.q}</div>
  <div class="btns"><button class="b no" id="no">${ic('s4',26).replace(/#B42323/,'#fff')} No <kbd>&larr;</kbd></button><button class="b yes" id="yes">Yes <kbd>&rarr;</kbd>${ic('none',26).replace(/#1F7A52/,'#fff')}</button></div>
- <div class="bar"><span>Yes means Ollama is right.</span><span class="sp"></span><span><kbd class="k">&larr;</kbd> no</span><span><kbd class="k">&rarr;</kbd> yes</span><span><kbd class="k">&uarr;&darr;</kbd> move</span><span><kbd class="k">U</kbd> undo</span></div>
+ <div class="bar"><span>${it.why}</span><span class="sp"></span><span><kbd class="k">&larr;</kbd> no</span><span><kbd class="k">&rarr;</kbd> yes</span><span><kbd class="k">&uarr;&darr;</kbd> move</span><span><kbd class="k">U</kbd> undo</span></div>
  <div class="toast" id="toast"></div>`;
+ const first=Math.min(it.oll.at,it.cla.at);const sc=$('#sc');const row=sc.querySelector(`[data-n="${first}"]`);sc.scrollTop=Math.max(0,row.offsetTop-250);
  $('#yes').onclick=()=>answer('y');$('#no').onclick=()=>answer('n');
 }
-function answer(a){
- const it=ITEMS[S.i];
- S.ans[S.i]=a;S.i++;S.undo=it;
- render();
- const t=$('#toast');if(t)t.textContent=(a==='y'?'Yes':'No')+' saved for the last item. Press U to undo.';
-}
+function answer(a){S.ans[S.i]=a;S.i++;render();const t=$('#toast');if(t)t.textContent=(a==='y'?'Yes':'No')+' saved for the last sequence. Press U to undo.'}
 function undo(){if(S.i>0){S.i--;S.ans.pop();render();const t=$('#toast');if(t)t.textContent='Undone.'}}
 document.addEventListener('keydown',e=>{
  if(S.i>=ITEMS.length&&e.key!=='u'&&e.key!=='U')return;
