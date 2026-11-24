@@ -84,7 +84,7 @@ kbd.k{background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px
 .foldbar{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;flex-wrap:wrap}
 .foldbar.cur{border:2px solid #1f7a52}
 .foldbar .fl{display:flex;gap:6px;align-items:center}.foldbar .fm{display:flex;gap:10px;font-weight:700}.foldbar .fa{color:#14573a;font-size:13px}.foldbar .sp{flex:1}
-.b.yes2{height:34px;font-size:14px;padding:0 14px;background:#1f7a52}.b.yes2 kbd{background:rgba(255,255,255,.25)}
+.b.yes2{height:34px;font-size:14px;padding:0 18px;background:#1f7a52}.b.yes2 kbd{background:rgba(255,255,255,.25)}
 .blkt{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
 .blk{display:flex;flex-direction:column;gap:8px}
 .blk.small .ch{padding:8px 12px;gap:4px;border-width:1.5px}.blk.small .ch .mrow{font-size:16px;min-height:24px}.blk.small .ch .yn{font-size:13px}
@@ -204,26 +204,26 @@ function block(it,step){
  const legend=`<div class="legend">${kinds.map(k=>`<span>${mi(k,16)} <b style="color:${mcol[k]}">${MSHORT[k]}</b> ${MD[k][1]}</span>`).join('')}</div>`;
  const r=cur()[key];
  if(r){
-  const who={o:"Ollama's marks",c:"Claude's marks",n:'your own marks',z:'no marks at all'}[r.v];
+  const who={o:'Ollama',c:'Claude',n:'your own pick',z:'none'}[r.v];
   return `<div class="donebar">${ic('none',20)}<b>${label}:</b> you chose ${who}.<span class="sp"></span><button class="b chg" data-chg="${step}">Change</button></div>`;
  }
  const isT=target()===step&&S.pick===false;
  const folded=!d.df.length&&!S.unfold[S.i+':'+step]&&S.pick!==step;
- if(folded)return `<div class="foldbar${isT?' cur':''}"><span class="fl">${ic('none',20)}<b>${label}</b></span><span class="fm">${parts(it.oll,kinds,[],18)}</span><span class="fa">Ollama and Claude agree</span><span class="sp"></span><button class="b chg" data-open="${step}">Open</button><button class="b yes2" data-ans="${step}:o">Yes, right ${isT?'<kbd>&rarr;</kbd>':''}</button></div>`;
+ if(folded)return `<div class="foldbar${isT?' cur':''}"><span class="fl">${ic('none',20)}<b>${label}</b></span><span class="fm">${parts(it.oll,kinds,[],18)}</span><span class="fa">Ollama and Claude agree</span><span class="sp"></span><button class="b chg" data-open="${step}">Open</button><button class="b yes2" data-ans="${step}:o">${ic('none',18,'#fff')} ${isT?'<kbd>&rarr;</kbd>':''}</button></div>`;
  if(S.pick!==false&&S.pick===step){
   const cells=it.msgs.map((m,n)=>{
    const k=MK.find(k=>S.own[k]===n);const ex=EX.filter(e=>S.own[e].includes(n));
    const ok=allowed(S.own,S.sel,n);
    const inner=step===0?(k?mi(k,22,'#fff')+k:n+1):(ex.length?ex.map(e=>mi(e,22)).join(''):n+1);
    return `<button class="cell mk pick s${m.s}${step===0&&k?' on '+k:''}${step===1&&ex.length?' onx':''}${ok?'':' off'}" data-n="${n}" ${ok?'':'aria-disabled="true" title="The order is always T, I, E"'}><span class="cn">${inner}</span></button>`}).join('');
-  return `<div class="blk${small?' small':''}"><div class="blkt">${label}</div><div class="pickbox"><div class="selrow"><b>Pick the right marks:</b>${kinds.map(k=>`<button class="sel${S.sel===k?' on':''}" data-sel="${k}" style="--c:${mcol[k]}">${mi(k,18,S.sel===k?'#fff':undefined)} ${MSHORT[k]}</button>`).join('')}<button class="sel none" id="none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="6" ry="8"/><path d="M5 19L19 5"/></svg> None <kbd class="k">N</kbd></button><span class="sp"></span><button class="b back" id="back">&lsaquo; Back <kbd>Esc</kbd></button><button class="b save" id="save">Save <kbd>Enter</kbd></button></div>
+  return `<div class="blk${small?' small':''}"><div class="blkt">${label}</div><div class="pickbox"><div class="selrow"><b>Pick:</b>${kinds.map(k=>`<button class="sel${S.sel===k?' on':''}" data-sel="${k}" style="--c:${mcol[k]}">${mi(k,18,S.sel===k?'#fff':undefined)} ${MSHORT[k]}</button>`).join('')}<button class="sel none" id="none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="6" ry="8"/><path d="M5 19L19 5"/></svg> None <kbd class="k">N</kbd></button><span class="sp"></span><button class="b back" id="back">&lsaquo; Back <kbd>Esc</kbd></button><button class="b save" id="save">Save <kbd>Enter</kbd></button></div>
   <div class="mr big">${cells}</div>
   <div class="hint">${S.err?`<b style="color:#b42323">${S.err}</b>`:(step===0?'T, I, E go in that order and appear once. ':'Toxic (X) and High Risk (H) can go on any messages. ')+'Click a number or press 1 to 0. Click again to clear. Back or the left arrow returns to the three choices.'}</div></div>${legend}</div>`;
  }
  return `<div class="blk${small?' small':''}${isT?' cur':''}"><div class="blkt">${label}${isT?'<span class="keyhint">arrow keys act here</span>':''}</div>${d.html}<div class="three">
-   <button class="ch o" data-ans="${step}:o"><h3>Ollama marks ${isT?'<kbd>&rarr;</kbd>':''}</h3><div class="mrow">${parts(it.oll,kinds,d.df,sz)}</div><div class="yn">${ic('none',20)} Yes, Ollama is right</div></button>
-   <button class="ch c" data-ans="${step}:c"><h3>Claude marks ${isT?'<kbd>&darr;</kbd>':''}</h3><div class="mrow">${parts(it.cla,kinds,d.df,sz)}</div><div class="yn">${ic('none',20)} Yes, Claude is right</div></button>
-   <button class="ch n" data-ans="${step}:n"><h3>Neither ${isT?'<kbd>&larr;</kbd>':''}</h3><div class="mrow">No</div><div class="yn">${ic('s4',20)} No, I pick the right marks or none</div></button></div>${legend}</div>`;
+   <button class="ch o" data-ans="${step}:o"><h3>Ollama ${isT?'<kbd>&rarr;</kbd>':''}</h3><div class="mrow">${parts(it.oll,kinds,d.df,sz)}</div><div class="yn">${ic('none',26)}</div></button>
+   <button class="ch c" data-ans="${step}:c"><h3>Claude ${isT?'<kbd>&darr;</kbd>':''}</h3><div class="mrow">${parts(it.cla,kinds,d.df,sz)}</div><div class="yn">${ic('none',26)}</div></button>
+   <button class="ch n" data-ans="${step}:n"><h3>Neither ${isT?'<kbd>&larr;</kbd>':''}</h3><div class="mrow">No</div><div class="yn">${ic('s4',26)}</div></button></div>${legend}</div>`;
 }
 function render(){
  const A=$('#app');
