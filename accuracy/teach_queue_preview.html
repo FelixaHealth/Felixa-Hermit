@@ -65,6 +65,7 @@ kbd.k{background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px
 .legend{display:flex;gap:10px;font-size:12px;color:var(--muted);border-top:1px solid #f0ede5;padding-top:6px;margin-top:2px}
 .legend span{flex:1}.legend b{font-size:13px}
 .mrow{display:flex;gap:14px;font-weight:700;font-size:20px}.mrow small{font-size:13px;font-weight:600;color:var(--muted)}
+.who2{font-size:12px;font-weight:600;color:#6a5a3a;margin:0 4px}
 .diffbar,.agreebar{display:flex;gap:8px;align-items:center;border-radius:10px;padding:8px 12px;font-size:14px}
 .diffbar{background:#fdecec;border:2px solid #b42323;color:#7a1414}.agreebar{background:#e9f6ef;border:1px solid #1f7a52;color:#14573a}
 .mp.diff{outline:3px solid #b42323;outline-offset:3px;border-radius:6px;background:#fdecec}
@@ -139,7 +140,7 @@ function render(){
   const ks=MK.filter(k=>it.oll[k]===n||it.cla[k]===n);
   const f=ks.length>0,pt=pats.has(n);
   const own=MK.find(k=>S.pick&&S.own[k]===n);
-  const tag=(own?`<span class="chip m" style="background:#1a1f29;color:#fff">You ${own}</span> `:'')+(f?ks.map(k=>`<span class="chip m">${k}${it.oll[k]===n?' O':''}${it.cla[k]===n?' C':''}</span>`).join(' '):(pt?`<span class="chip">${PDEF[it.pat][0]}</span>`:''));
+  const tag=(own?`<span class="chip m" style="background:#1a1f29;color:#fff">You: ${own}</span> `:'')+(f?ks.map(k=>`<span class="chip m" style="color:${mcol[k]}">${k}</span><span class="who2">${it.oll[k]===n&&it.cla[k]===n?'Ollama and Claude':it.oll[k]===n?'Ollama only':'Claude only'}</span>`).join(' '):(pt?`<span class="chip">${PDEF[it.pat][0]}</span>`:''));
   return `<div class="l${f?' f':''}${pt&&!f?' pt':''}${S.pick?' clk':''}" data-n="${n}"><span class="t">${n+1} · ${m.t}</span><span class="p">${m.p}</span><span>${m.x}</span><span>${tag}</span></div>`}).join('');
  const legend=`<div class="legend"><span><b style="color:${mcol.T}">T</b> ${DEF.T[1]}</span><span><b style="color:${mcol.I}">I</b> ${DEF.I[1]}</span><span><b style="color:${mcol.E}">E</b> ${DEF.E[1]}</span></div>`;
  const df=diffs(it.oll,it.cla);
