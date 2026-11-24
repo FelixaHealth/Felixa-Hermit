@@ -65,6 +65,10 @@ kbd.k{background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px
 .legend{display:flex;gap:10px;font-size:12px;color:var(--muted);border-top:1px solid #f0ede5;padding-top:6px;margin-top:2px}
 .legend span{flex:1}.legend b{font-size:13px}
 .mrow{display:flex;gap:14px;font-weight:700;font-size:20px}.mrow small{font-size:13px;font-weight:600;color:var(--muted)}
+.diffbar,.agreebar{display:flex;gap:8px;align-items:center;border-radius:10px;padding:8px 12px;font-size:14px}
+.diffbar{background:#fdecec;border:2px solid #b42323;color:#7a1414}.agreebar{background:#e9f6ef;border:1px solid #1f7a52;color:#14573a}
+.mp.diff{outline:3px solid #b42323;outline-offset:3px;border-radius:6px;background:#fdecec}
+.cell.pick.off{opacity:.25;cursor:not-allowed}
 .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 .ch{border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;font:inherit;color:var(--ink);display:flex;flex-direction:column;gap:8px}
 .ch h3{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);display:flex;justify-content:space-between}
@@ -120,7 +124,10 @@ const KIND={dis:['Disagree','dis'],uns:['Unsure','uns'],agr:['Agree','agr']};
 const MK=['T','I','E'];
 const S={i:0,ans:[],pick:false,own:{},sel:'T'};
 const mcol={T:'#8A5A00',I:'#B8470D',E:'#C92D2D'};
-function marksParts(m){return MK.filter(k=>m[k]!==undefined).map(k=>`<span style="color:${mcol[k]}">${k}<small> at ${m[k]+1}</small></span>`).join('')||'<span class="sub">No marks</span>'}
+function okOrder(m){const v=MK.filter(k=>m[k]!==undefined).map(k=>m[k]);return v.every((x,i)=>i===0||x>v[i-1])}
+function allowed(own,sel,n){const t=Object.assign({},own);delete t[sel];t[sel]=n;return okOrder(t)}
+function diffs(a,b){return MK.filter(k=>a[k]!==b[k])}
+function marksParts(m,bad){return MK.filter(k=>m[k]!==undefined).map(k=>`<span class="mp${bad&&bad.includes(k)?' diff':''}" style="color:${mcol[k]}">${k}<small> at ${m[k]+1}</small></span>`).join('')||'<span class="sub">No marks</span>'}
 function render(){
  const A=$('#app');
  if(S.i>=ITEMS.length){
@@ -135,16 +142,18 @@ function render(){
   const tag=(own?`<span class="chip m" style="background:#1a1f29;color:#fff">You ${own}</span> `:'')+(f?ks.map(k=>`<span class="chip m">${k}${it.oll[k]===n?' O':''}${it.cla[k]===n?' C':''}</span>`).join(' '):(pt?`<span class="chip">${PDEF[it.pat][0]}</span>`:''));
   return `<div class="l${f?' f':''}${pt&&!f?' pt':''}${S.pick?' clk':''}" data-n="${n}"><span class="t">${n+1} · ${m.t}</span><span class="p">${m.p}</span><span>${m.x}</span><span>${tag}</span></div>`}).join('');
  const legend=`<div class="legend"><span><b style="color:${mcol.T}">T</b> ${DEF.T[1]}</span><span><b style="color:${mcol.I}">I</b> ${DEF.I[1]}</span><span><b style="color:${mcol.E}">E</b> ${DEF.E[1]}</span></div>`;
+ const df=diffs(it.oll,it.cla);
+ const dtxt=df.length?`<div class="diffbar">${ic('s2',20)}<b>Ollama and Claude differ:</b> ${df.map(k=>`${k} at ${it.oll[k]!==undefined?it.oll[k]+1:'none'} (Ollama) or ${it.cla[k]!==undefined?it.cla[k]+1:'none'} (Claude)`).join('; ')}</div>`:`<div class="agreebar">${ic('none',20)}<b>Ollama and Claude agree.</b></div>`;
  let bottom;
  if(!S.pick){
-  bottom=`<div class="three">
-   <button class="ch o" id="co"><h3>1 · Ollama marks <kbd>&rarr;</kbd></h3><div class="mrow">${marksParts(it.oll)}</div><div class="yn">${ic('none',22)} Yes, Ollama is right</div></button>
-   <button class="ch c" id="cc"><h3>2 · Claude marks <kbd>&darr;</kbd></h3><div class="mrow">${marksParts(it.cla)}</div><div class="yn">${ic('none',22)} Yes, Claude is right</div></button>
+  bottom=`${dtxt}<div class="three">
+   <button class="ch o" id="co"><h3>1 · Ollama marks <kbd>&rarr;</kbd></h3><div class="mrow">${marksParts(it.oll,df)}</div><div class="yn">${ic('none',22)} Yes, Ollama is right</div></button>
+   <button class="ch c" id="cc"><h3>2 · Claude marks <kbd>&darr;</kbd></h3><div class="mrow">${marksParts(it.cla,df)}</div><div class="yn">${ic('none',22)} Yes, Claude is right</div></button>
    <button class="ch n" id="cn"><h3>3 · Neither <kbd>&larr;</kbd></h3><div class="mrow">No</div><div class="yn">${ic('s4',22)} No, I pick the right marks</div></button></div>${legend}`;
  }else{
   bottom=`<div class="pickbox"><div class="selrow"><b>Pick the right marks:</b>${MK.map(k=>`<button class="sel${S.sel===k?' on':''}" data-sel="${k}" style="--c:${mcol[k]}">${k}</button>`).join('')}<span class="sp"></span><button class="b save" id="save">Save <kbd>Enter</kbd></button></div>
-   <div class="mr big">${it.msgs.map((m,n)=>{const k=MK.find(k=>S.own[k]===n);return `<button class="cell mk pick s${m.s}${k?' on '+k:''}" data-n="${n}">${k||n+1}</button>`}).join('')}</div>
-   <div class="hint">Press T, I or E, then click a number or press 1 to 0. Click again to clear. Esc goes back.</div></div>${legend}`;
+   <div class="mr big">${it.msgs.map((m,n)=>{const k=MK.find(k=>S.own[k]===n);const ok=k||allowed(S.own,S.sel,n);return `<button class="cell mk pick s${m.s}${k?' on '+k:''}${ok?'':' off'}" data-n="${n}" ${ok?'':'aria-disabled="true" title="The order is always T, I, E"'}>${k||n+1}</button>`}).join('')}</div>
+   <div class="hint">${S.err?`<b style="color:#b42323">${S.err}</b>`:'The order is always T, I, E. Press T, I or E, then click a number or press 1 to 0. Click again to clear. Esc goes back.'}</div></div>${legend}`;
  }
  A.innerHTML=`
  <header><h1>Teach Ollama</h1><span class="badge ${KIND[it.kind][1]}">${KIND[it.kind][0]}</span><div class="prog"><i style="width:${S.i/ITEMS.length*100}%"></i></div><div class="cnt">${S.i} of ${ITEMS.length}</div></header>
@@ -153,13 +162,17 @@ function render(){
  <div class="bar"><span>${it.why}</span><span class="sp"></span><span><kbd class="k">&rarr;</kbd> Ollama</span><span><kbd class="k">&darr;</kbd> Claude</span><span><kbd class="k">&larr;</kbd> neither</span><span><kbd class="k">U</kbd> undo</span></div>
  <div class="toast" id="toast"></div>`;
  const g=id=>$(id);
- if(g('#co')){g('#co').onclick=()=>answer('o');g('#cc').onclick=()=>answer('c');g('#cn').onclick=()=>{S.pick=true;S.own={};S.sel='T';render()}}
+ if(g('#co')){g('#co').onclick=()=>answer('o');g('#cc').onclick=()=>answer('c');g('#cn').onclick=()=>{S.pick=true;S.own={};S.sel='T';S.err='';render()}}
  document.querySelectorAll('.pick,.l.clk').forEach(b=>b.onclick=()=>setOwn(+b.dataset.n));
  document.querySelectorAll('.sel').forEach(b=>b.onclick=()=>{S.sel=b.dataset.sel;render()});
  if(g('#save'))g('#save').onclick=()=>answer('n');
 }
-function setOwn(n){if(S.own[S.sel]===n)delete S.own[S.sel];else S.own[S.sel]=n;render()}
-function answer(v){S.ans[S.i]={v,own:v==='n'?S.own:null};S.i++;S.pick=false;S.own={};render();const t=$('#toast');if(t)t.textContent={o:'Ollama confirmed',c:'Claude confirmed',n:'Your marks saved'}[v]+'. Press U to undo.'}
+function setOwn(n){S.err='';
+ if(S.own[S.sel]===n){delete S.own[S.sel];render();return}
+ if(!allowed(S.own,S.sel,n)){const i=MK.indexOf(S.sel);S.err=S.sel==='T'?'T must come before I and E.':S.sel==='I'?'I must come after T and before E.':'E must come after T and I.';render();return}
+ S.own[S.sel]=n;
+ const nx=MK.find(k=>S.own[k]===undefined);if(nx)S.sel=nx;render()}
+function answer(v){if(v==='n'&&!okOrder(S.own))return;S.ans[S.i]={v,own:v==='n'?S.own:null};S.i++;S.pick=false;S.own={};render();const t=$('#toast');if(t)t.textContent={o:'Ollama confirmed',c:'Claude confirmed',n:'Your marks saved'}[v]+'. Press U to undo.'}
 function undo(){if(S.i>0){S.i--;S.ans.pop();S.pick=false;render();const t=$('#toast');if(t)t.textContent='Undone.'}}
 document.addEventListener('keydown',e=>{
  const K=e.key.length===1?e.key.toUpperCase():e.key;
@@ -173,11 +186,11 @@ document.addEventListener('keydown',e=>{
   return}
  if(K==='ArrowRight'||K==='1')answer('o');
  else if(K==='ArrowDown'||K==='2')answer('c');
- else if(K==='ArrowLeft'||K==='3'){S.pick=true;S.own={};S.sel='T';render()}
+ else if(K==='ArrowLeft'||K==='3'){S.pick=true;S.own={};S.sel='T';S.err='';render()}
  else if(K==='U')undo();
 });
 let sx=null;
 document.addEventListener('pointerdown',e=>sx=e.clientX);
-document.addEventListener('pointerup',e=>{if(sx!==null&&S.i<ITEMS.length){const d=e.clientX-sx;if(!S.pick){if(d>90)answer('o');else if(d<-90){S.pick=true;S.own={};S.sel='T';render()}}}sx=null});
+document.addEventListener('pointerup',e=>{if(sx!==null&&S.i<ITEMS.length){const d=e.clientX-sx;if(!S.pick){if(d>90)answer('o');else if(d<-90){S.pick=true;S.own={};S.sel='T';S.err='';render()}}}sx=null});
 render();
 </script></body></html>
