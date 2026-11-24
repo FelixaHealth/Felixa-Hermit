@@ -111,13 +111,13 @@ const PDEF={PAR:['Pressure loop','The same demand, pushed again and again, loude
 const MI={T:'s1',I:'s2',E:'s3',B:'s4',HR:'hr',none:'none'};
 const M=(p,t,x,s)=>({p,t,x,s});
 const ITEMS=[
- {kind:'dis',why:'Ollama and Claude place E at different messages',
+ {kind:'dis',why:'',
   msgs:[M('P A','20:30','ok round two, same plan',0),M('P G','20:30','sure',0),M('P B','20:31','you went the wrong way again',1),M('P A','20:31','it was lag',1),M('P G','20:32','Nice play, genius. Did your cat use the controller?',2),M('P A','20:32','at least I try. you just talk',2),M('P G','20:33','talk? you cost us the game',3),M('P A','20:33','you cost us the game, every time',3),M('P B','20:34','stop, both of you',3),M('P G','20:35','whatever, I am done',2)],
   oll:{T:2,I:4,E:6},cla:{T:2,I:4,E:5},q:"Are Ollama's marks right?"},
- {kind:'agr',why:'Both read a pressure loop (purple messages)',
+ {kind:'agr',why:'',
   msgs:[M('P G','19:40','good round',0),M('P B','19:41','we carry you every game',1),M('P A','19:41','thanks, I guess',1),M('P B','19:42','say thanks properly',1),M('P A','19:42','thanks',1),M('P B','19:43','louder. we carry you',2),M('P A','19:43','ok ok, thank you',2),M('P B','19:44','say it or get muted',2),M('P G','19:44','lol',1),M('P A','19:45','fine. whatever',1)],
   oll:{T:1,I:5},cla:{T:1,I:5},pat:'PAR',pats:[1,3,5,7],q:"Are Ollama's marks right?"},
- {kind:'dis',why:'Ollama adds a conflict (E) where the chat repairs',
+ {kind:'dis',why:'',
   msgs:[M('P B','21:10','sorry, died',0),M('P A','21:10','Are you serious right now? Play properly.',2),M('P B','21:11','I said sorry',2),M('P G','21:11','calm down',1),M('P A','21:12','you are right, that was sharp. my bad',0),M('P B','21:12','all good, next round?',0),M('P A','21:13','yes, I will cover left',0),M('P G','21:13','nice',0)],
   oll:{I:1,E:2},cla:{I:1},q:"Are Ollama's marks right?"}
 ];
