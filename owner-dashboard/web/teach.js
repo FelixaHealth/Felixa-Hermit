@@ -55,7 +55,7 @@ const diffs = (a, b) => ALLK.filter((k) => (EX.includes(k) ? !sameArr(a[k], b[k]
 const fmtN = (a) => (a && a.length ? a.map((x) => x + 1).join(", ") : "none");
 const val = (m, k) => (EX.includes(k) ? (m[k] && m[k].length ? fmtN(m[k]) : "no mark") : m[k] !== undefined ? m[k] + 1 : "no mark");
 const hasDiff = (s) => diffs(S.it.a, S.it.b).some((k) => KINDS[s].includes(k));
-const target = () => { const u = [0, 1].filter((s) => !S.cur[KEYS[s]]); const d = u.find(hasDiff); return d ?? u[0] ?? -1; };
+const target = () => { const u = [0, 1].filter((s) => !S.cur[KEYS[s]]); return u[0] ?? -1; };   // the keys always act on the first block not answered yet
 
 async function api(path, body) {
   const r = await fetch(path, body === undefined ? { credentials: "same-origin" } : { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -94,7 +94,7 @@ function block(step) {
     return `<div class="donebar">${ic("none", 20)}<b>${label}:</b> you chose ${who}.<span class="sp"></span><button class="b chg" data-chg="${step}">Change</button></div>`;
   }
   const isT = target() === step && S.pick === false;
-  const folded = !d.df.length && !S.unfold[it.id + ":" + step] && S.pick !== step;
+  const folded = false;   // both blocks stay open so nothing is hidden
   if (folded) return `<div class="foldbar${isT ? " cur" : ""}"><span class="fl">${ic("none", 20)}<b>${label}</b></span><span class="fm">${parts(it.a, kinds, [], 18)}</span><span class="fa">${LAB(18)} agree</span><span class="sp"></span><button class="b chg" data-open="${step}">Open</button><button class="b yes2" data-ans="${step}:a" aria-label="Yes, both are right">${ic("none", 18, "#fff")} ${isT ? "<kbd>&rarr;</kbd>" : ""}</button></div>`;
   const picking = S.pick !== false && S.pick === step;
   const choices = `${d.html}<div class="three${picking ? " inert" : ""}">
