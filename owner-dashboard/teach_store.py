@@ -5,7 +5,7 @@ An item is one chat with two readings (reader a and reader b) of the five marks:
 A teacher answers each block that has a difference: a (reader a is right), b (reader b is right), n (my own marks) or z (none).
 Real chats are stored with people masked as P1, P2 and only with the consent flag."""
 from __future__ import annotations
-import contextlib, json, os, sqlite3, time
+import contextlib, json, os, re, sqlite3, time
 import config
 import teach_reading as R
 
@@ -16,6 +16,35 @@ CHOICES = ("a", "b", "n", "z")
 SOURCES = ("sample", "real")
 MAX_MSG = 60
 MAX_TEXT = 600
+
+
+# ---- language: the first teaching round is in English only (owner request, 2026-11-25)
+_EN = frozenset("the a an and is are was were you your i me my it that this to of in on for with not no yes do does did have has be but so if what why how who can will just like get got dont don't im i'm its it's we they he she them then than there here out up now ok okay lol gg ez noob stop bye hi hey thanks sorry please fine whatever".split())
+_OTHER = frozenset(("znowu zawsze nie jest sie ze przepraszam mam masz ty ja tak dzien bardzo juz dlaczego czemu dziekuje zapomnialas mialam o jak to na do co "
+                    "otra vez llegas tarde habia mucho siempre tienes una excusa puedes enviarme el archivo claro un momento gracias recibi que es muy los las por para pero "
+                    "du hast schon wieder nicht ich war immer bin ist und der die das ein eine mit bitte danke aber warum wie "
+                    "tu es vous nous pas est je suis une des les sur pour avec mais dans toujours encore merci "
+                    "voce nao uma muito sempre obrigado porque ainda esta sao "
+                    "non sei sono grazie perche sempre sei molto ancora "
+                    "niet een het ik jij je dat maar altijd weer ook bent").split())
+_DIAC = re.compile("[\u00c0-\u024f\u00bf\u00a1]")
+
+
+def detect_lang(messages: list[dict]) -> str:
+    """'en' or 'other'. A small word-share check: enough to keep the first teaching round in English, not a language classifier."""
+    words = [w for m in messages for w in re.findall(r"[a-zA-Z\u00c0-\u024f']+", str(m.get("text", "")).lower())]
+    text = " ".join(str(m.get("text", "")) for m in messages)
+    if not words:
+        return "en"
+    nonlatin = sum(1 for ch in text if ord(ch) > 0x24F)
+    if nonlatin > 0.2 * max(1, len(text)):
+        return "other"
+    en = sum(w in _EN for w in words) / len(words)
+    oth = sum(w in _OTHER for w in words) / len(words)
+    dia = len(_DIAC.findall(text))
+    if en >= 0.15 and oth < 0.25:
+        return "en"
+    return "other" if (oth >= 0.12 or dia >= 2) else "en"
 
 
 def conn():
@@ -33,8 +62,15 @@ def conn():
     CREATE TABLE IF NOT EXISTS skips(item_id TEXT NOT NULL REFERENCES items(id) ON DELETE CASCADE, teacher TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY(item_id, teacher));
     CREATE INDEX IF NOT EXISTS ix_items_rank ON items(rank);
     """)
-    if "stages" not in {r[1] for r in c.execute("PRAGMA table_info(items)")}:
+    cols = {r[1] for r in c.execute("PRAGMA table_info(items)")}
+    if "stages" not in cols:
         c.execute("ALTER TABLE items ADD COLUMN stages TEXT NOT NULL DEFAULT '[]'")
+    if "lang" not in cols:
+        c.execute("ALTER TABLE items ADD COLUMN lang TEXT NOT NULL DEFAULT ''")
+    c.execute("CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL)")
+    for r in c.execute("SELECT id, messages FROM items WHERE lang=''").fetchall():          # older items get their language once
+        c.execute("UPDATE items SET lang=? WHERE id=?", (detect_lang(json.loads(r["messages"])), r["id"]))
+    c.commit()
     return c
 
 
@@ -121,9 +157,9 @@ def add_item(item_id: str, source: str, messages: list[dict], a: dict, b: dict, 
             return False
         if rank is None:
             rank = (c.execute("SELECT COALESCE(MAX(rank),0) FROM items").fetchone()[0]) + 1
-        c.execute("INSERT INTO items(id,source,consent,messages,reader_a,reader_b,a,b,pattern,blocks,held_out,rank,created,stages) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        c.execute("INSERT INTO items(id,source,consent,messages,reader_a,reader_b,a,b,pattern,blocks,held_out,rank,created,stages,lang) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                   (item_id, source, int(bool(consent)), json.dumps(msgs), reader_a, reader_b, json.dumps(a), json.dumps(b), pattern,
-                   json.dumps(blocks), int(R.held_out(item_id)), rank, int(time.time()), json.dumps(stages)))
+                   json.dumps(blocks), int(R.held_out(item_id)), rank, int(time.time()), json.dumps(stages), detect_lang(msgs)))
     return True
 
 
@@ -182,6 +218,22 @@ def _answered(c, item_id, teacher):
             for r in c.execute("SELECT block, choice, own FROM answers WHERE item_id=? AND teacher=?", (item_id, teacher))}
 
 
+def get_setting(key: str, default: str = "") -> str:
+    with db() as c:
+        r = c.execute("SELECT v FROM settings WHERE k=?", (key,)).fetchone()
+    return r["v"] if r else default
+
+
+def set_setting(key: str, value: str):
+    with db() as c:
+        c.execute("INSERT OR REPLACE INTO settings VALUES(?,?)", (key, str(value)))
+
+
+def english_only() -> bool:
+    """The first teaching round is in English only. The owner can switch it off in the owner tools."""
+    return get_setting("english_only", "1") == "1"
+
+
 def queue_for(teacher: str, limit: int = 1) -> list[dict]:
     """Items in rank order that the teacher has not finished. Differing blocks must be answered; agreed blocks are folded but still asked.
     A chat the teacher left for someone else waits at the end of their own queue; the other teachers see it in its normal place."""
@@ -190,7 +242,11 @@ def queue_for(teacher: str, limit: int = 1) -> list[dict]:
     with db() as c:
         mine = {r[0] for r in c.execute("SELECT item_id FROM skips WHERE teacher=?", (teacher,))}
         theirs = {r[0] for r in c.execute("SELECT item_id FROM skips WHERE teacher!=?", (teacher,))}
-        for r in c.execute("SELECT * FROM items ORDER BY rank"):
+        en_only = c.execute("SELECT v FROM settings WHERE k='english_only'").fetchone()
+        en_only = (en_only["v"] if en_only else "1") == "1"
+        for r in c.execute("SELECT * FROM items ORDER BY (lang='en') DESC, rank"):          # English chats first, always
+            if en_only and r["lang"] != "en":
+                continue
             ans = _answered(c, r["id"], teacher)
             if len(ans) < 2:
                 d = _row(r)
@@ -218,10 +274,14 @@ def unskip_item(item_id: str, teacher: str) -> bool:
 
 def progress(teacher: str) -> dict:
     with db() as c:
-        total = c.execute("SELECT COUNT(*) FROM items").fetchone()[0]
-        done = c.execute("SELECT COUNT(*) FROM (SELECT item_id FROM answers WHERE teacher=? GROUP BY item_id HAVING COUNT(*)=2)", (teacher,)).fetchone()[0]
-        dis = c.execute("SELECT COUNT(*) FROM items WHERE blocks!='[]'").fetchone()[0]
-    return {"total": total, "done": done, "left": total - done, "disagreements": dis}
+        en_only = c.execute("SELECT v FROM settings WHERE k='english_only'").fetchone()
+        en_only = (en_only["v"] if en_only else "1") == "1"
+        where = " WHERE lang='en'" if en_only else ""
+        total = c.execute("SELECT COUNT(*) FROM items" + where).fetchone()[0]
+        hidden = c.execute("SELECT COUNT(*) FROM items WHERE lang!='en'").fetchone()[0] if en_only else 0
+        done = c.execute("SELECT COUNT(*) FROM (SELECT item_id FROM answers WHERE teacher=? AND item_id IN (SELECT id FROM items" + where + ") GROUP BY item_id HAVING COUNT(*)=2)", (teacher,)).fetchone()[0]
+        dis = c.execute("SELECT COUNT(*) FROM items" + (where + " AND" if where else " WHERE") + " blocks!='[]'").fetchone()[0]
+    return {"total": total, "done": done, "left": total - done, "disagreements": dis, "english_only": en_only, "other_languages_hidden": hidden}
 
 
 # ---- answers

@@ -225,14 +225,14 @@ function block(step) {
     if (target() !== step) return nextBarHTML(label, step);
     if (d.df.length) { const A = qActive(); if (A && A.t === step) return questionHTML(step, label); }
     else return `<div class="blk cur qmode"><div class="blkt">${label}<span class="keyhint">arrow keys act here</span></div>
-      <div class="agreebar">${LAB(18)} agree</div><div class="qt agr">${parts(it.a, kinds, [], 24, noneSentence(kinds, "Both readers"))}</div>
+      ${step === 0 && orderBroken(it.a) ? `<div class="diffbar">${ic("s2", 20)}<div><b>Both readers put two marks on one message, or the marks out of order.</b> Press No and put each mark on its own message.</div></div>` : ""}<div class="agreebar">${LAB(18)} agree</div><div class="qt agr">${parts(it.a, kinds, [], 24, noneSentence(kinds, "Both readers"))}</div>
       <div class="qbtns"><button class="qb no" data-ans="${step}:n"><kbd>&larr;</kbd> No, I'll mark it</button><button class="qb yes" data-ans="${step}:a">Correct <kbd>&rarr;</kbd> <kbd>Enter</kbd></button></div>
       <div class="qfoot"><button class="b chg" data-ans="${step}:z">${ZERO(16)} None, no marks here <kbd class="k">N</kbd></button><button class="b chg" data-skip="1" title="Not sure: leave this chat for another teacher"><b>?</b> <kbd class="k">S</kbd></button></div></div>`;
   }
   const picking = S.pick !== false && S.pick === step;
   const choices = `${d.html}<div class="three${picking ? " inert" : ""}">
-   <button class="ch o" data-ans="${step}:a" aria-label="${esc(READER[it.reader_a] || it.reader_a)}"><span class="lg">${LA(small ? 26 : 30)}</span><span class="mrow">${parts(it.a, kinds, d.df, sz)}</span>${isT ? "<kbd>&rarr;</kbd>" : ""}</button>
-   <button class="ch c" data-ans="${step}:b" aria-label="${esc(READER[it.reader_b] || it.reader_b)}"><span class="lg">${LB(small ? 26 : 30)}</span><span class="mrow">${parts(it.b, kinds, d.df, sz)}</span>${isT ? "<kbd>&darr;</kbd>" : ""}</button>
+   <button class="ch o${step === 0 && orderBroken(it.a) ? " bad" : ""}" data-ans="${step}:a" aria-label="${esc(READER[it.reader_a] || it.reader_a)}"><span class="lg">${LA(small ? 26 : 30)}</span><span class="mrow">${parts(it.a, kinds, d.df, sz)}</span>${isT ? "<kbd>&rarr;</kbd>" : ""}</button>
+   <button class="ch c${step === 0 && orderBroken(it.b) ? " bad" : ""}" data-ans="${step}:b" aria-label="${esc(READER[it.reader_b] || it.reader_b)}"><span class="lg">${LB(small ? 26 : 30)}</span><span class="mrow">${parts(it.b, kinds, d.df, sz)}</span>${isT ? "<kbd>&darr;</kbd>" : ""}</button>
    <div class="nn"><button class="ch n" data-ans="${step}:n" aria-label="No, I pick"><span class="lg">${ic("s4", small ? 24 : 28)}</span><span class="mrow">No</span>${isT ? "<kbd>&larr;</kbd>" : ""}</button>
    <button class="ch z" data-ans="${step}:z" aria-label="None, no marks"><span class="lg">${ZERO(24)}</span><span class="mrow">None</span>${isT ? "<kbd>N</kbd>" : ""}</button><button class="ch u" data-skip="1" title="Not sure: leave this chat for another teacher" aria-label="Not sure, leave it for someone else"><span class="lg qm0">?</span>${isT ? "<kbd>S</kbd>" : ""}</button></div></div>`;
   if (picking) {
@@ -271,7 +271,7 @@ function render() {
   const legend = S.legend ? `<div class="legend">${ALLK.map((k) => `<span>${mi(k, 16)} <b class="c-${k}">${MSHORT[k]}</b> ${esc(MD[k])}</span>`).join("")}<span class="hrx"><b>High Risk or Toxic?</b> Ask: could a person be hurt or exploited? Yes: High Risk (and Toxic as well if it also insults). No, it only hurts feelings: Toxic. Grooming is High Risk: &ldquo;dont tell your mum&rdquo; and &ldquo;send a pic&rdquo; to a child, mark each message of the approach. &ldquo;You are trash&rdquo; is Toxic. &ldquo;I will hurt you after school&rdquo; is High Risk. &ldquo;I hope you die&rdquo; is Toxic, a wish and no plan. Blackmail is High Risk when it threatens physical harm or involves a child. It is Toxic when it only threatens exposure, money or reputation.</span></div>` : "";
   const keepY = S.fresh ? 0 : window.scrollY, scEl = document.getElementById("sc"), keepSc = S.fresh || !scEl ? 0 : scEl.scrollTop; S.fresh = false;
   A.innerHTML = `
- <header><button class="b hback" id="hback" ${S.hist.length ? "" : "disabled"}>&lsaquo; Back</button><h1>Teach Ollama</h1><span class="badge ${kind}">${kind === "dis" ? "Disagree" : "Agree"}</span>${it.left_by_other ? '<span class="badge dis">Left by a teammate</span>' : ""}${it.skipped_by_me ? '<span class="badge dis">You left this for someone else</span>' : ""}<span class="src-tag">${esc(it.source)}${it.held_out ? " · held out" : ""}${it.pattern && PDEF[it.pattern] ? " · " + esc(PDEF[it.pattern]) : ""}</span><progress class="prog" max="${Math.max(1, p.total)}" value="${p.done}"></progress><div class="cnt">${p.done} of ${p.total}</div></header>
+ <header><button class="b hback" id="hback" ${S.hist.length ? "" : "disabled"}>&lsaquo; Back</button><h1>Teach Ollama</h1><span class="badge ${kind}">${kind === "dis" ? "Disagree" : "Agree"}</span>${it.left_by_other ? '<span class="badge dis">Left by a teammate</span>' : ""}${it.skipped_by_me ? '<span class="badge dis">You left this for someone else</span>' : ""}${it.lang && it.lang !== "en" ? '<span class="badge dis">Not English</span>' : ""}<span class="src-tag">${esc(it.source)}${it.held_out ? " · held out" : ""}${it.pattern && PDEF[it.pattern] ? " · " + esc(PDEF[it.pattern]) : ""}</span><progress class="prog" max="${Math.max(1, p.total)}" value="${p.done}"></progress><div class="cnt">${p.done} of ${p.total}</div></header>
  <div class="card chat"><div class="lhead"><span class="t">#</span><span></span><span>Message</span><span class="hc">${LA(20)} ${esc(READER[it.reader_a] || "Reader A")}</span><span class="hc">${LB(20)} ${esc(READER[it.reader_b] || "Reader B")}</span><span class="hc tester">${ic("none", 18)} Tester</span></div><div class="scroll" id="sc">${chat}</div></div>
  ${S.pick !== false ? `<div class="aglg">Your marks: <i class="d ag-0"></i>only you <i class="d ag-a"></i>same as ${LA(15)} <i class="d ag-b"></i>same as ${LB(15)} <i class="d ag-ab"></i>same as both</div>` : ""}
  ${block(0)}${block(1)}${legend}
@@ -381,6 +381,7 @@ function toolsHTML() {
   const st = d.stats, sh = st.share || {};
   const pct = (k) => Math.round(100 * (sh[k] || 0)) + "%";
   return `<div class="tools"><button class="b chg" id="toolsbtn">Hide owner tools</button>
+   <div class="trow"><b>Language</b><span>${st.english_only ? `English only: ${st.english} chats to teach, ${st.other_languages} in other languages are waiting. <button class="b chg" id="langall">Also teach other languages</button>` : `All languages, English first (${st.english} English, ${st.other_languages} other). <button class="b chg" id="langen">English only</button>`}</span></div>
    <div class="trow"><b>Queue</b><span>${st.items} items (${st.sample} sample, ${st.real} real) · ${st.disagreements} with a difference · ${st.held_out} held out · ${st.left_for_others || 0} left for someone else</span></div>
    <div class="trow"><b>Answers</b><span>reader a ${pct("a")} · reader b ${pct("b")} · own marks ${pct("n")} · none ${pct("z")}</span></div>
    <div class="trow"><b>Teachers</b><span>${d.teachers.length ? d.teachers.map((e) => `${esc(e)} <button class="b chg rm" data-rm="${esc(e)}">Remove</button>`).join(" · ") : "none yet"}</span></div>
@@ -395,6 +396,7 @@ function wireTools() {
   wireAdd();
   b.onclick = () => { S.tools = !S.tools; if (S.tools) { S.tdata = null; render(); loadTools().catch((e) => { S.msg = e.message; render(); }); } else render(); };
   document.querySelectorAll("[data-rm]").forEach((x) => (x.onclick = async () => { try { await api("/api/teach/teachers/remove", { email: x.dataset.rm }); await loadTools(); } catch (e) { S.msg = e.message; render(); } }));
+  ["langall", "langen"].forEach((id) => { if ($("#" + id)) $("#" + id).onclick = async () => { try { await api("/api/teach/settings", { english_only: id === "langen" }); await loadTools(); await load(); S.msg = id === "langen" ? "English only." : "Other languages are in the queue after the English chats."; render(); } catch (e) { S.msg = e.message; render(); } }; });
   if ($("#invbtn")) $("#invbtn").onclick = async () => {
     try { const d = await api("/api/teach/teachers", { email: $("#inv").value.trim() }); S.invite = d.link || ""; S.msg = d.added ? "Added. That person already has an account." : "Invitation made."; await loadTools(); }
     catch (e) { S.msg = e.message; render(); }
@@ -439,12 +441,15 @@ async function load() {
   if (d.item) for (const [b, a] of Object.entries(d.item.answered || {})) S.cur[b] = { v: a.choice, own: a.own };
   render();
 }
+const orderBroken = (m) => !okOrder(m);
 async function answer(step, v) {
   if (S.busy) return;
   if (v === "n" && S.pick !== step) { startPick(step); return; }
-  if ((v === "a" || v === "b") && step === 0 && !okOrder(v === "a" ? S.it.a : S.it.b)) { S.msg = "That reading breaks the T, I, E order. Mark it yourself."; render(); return; }
+  if ((v === "a" || v === "b") && step === 0 && orderBroken(v === "a" ? S.it.a : S.it.b)) {      // that reading has two marks on one message or marks out of order: open the marking, say why, in the block itself
+    startPick(0); S.err = `${READER[v === "a" ? S.it.reader_a : S.it.reader_b] || "That reader"} put two marks on one message, or the marks out of order. Click the icons to put each mark on its own message, then press Enter.`; render(); return;
+  }
   if (v === "z") S.own = fresh();
-  if (v === "n" && step === 0 && !okOrder(S.own)) return;
+  if (v === "n" && step === 0 && !okOrder(S.own)) { S.err = "Each message can carry only one of T, I, E and B, and the first T, I, E, B come in that order. Fix the marks, then press Enter."; render(); return; }
   const own = v === "n" || v === "z" ? JSON.parse(JSON.stringify(S.own)) : null;
   await commit(step, v, own);
 }

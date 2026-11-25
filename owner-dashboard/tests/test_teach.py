@@ -159,6 +159,20 @@ class Store(unittest.TestCase):
         with self.assertRaises(ValueError): S.save_answer("a", "tie", "t@x.org", "a")
         S.save_answer("a", "tie", "t@x.org", "b")                                        # the other reading is fine
 
+    def test_the_first_round_is_in_english_only(self):
+        pl = [{"who": "A", "text": "Znowu zapomnialas o zakupach."}, {"who": "B", "text": "Przepraszam, mialam dzien."}, {"who": "A", "text": "Zawsze masz dzien."}]
+        es = [{"who": "A", "text": "Otra vez llegas tarde."}, {"who": "B", "text": "Había mucho tráfico."}, {"who": "A", "text": "Siempre tienes una excusa."}]
+        de = [{"who": "A", "text": "Du hast schon wieder nicht geantwortet."}, {"who": "B", "text": "Ich war beschäftigt."}]
+        gamer = [{"who": "A", "text": "gg ez noob"}, {"who": "B", "text": "uninstall the game, trash"}, {"who": "A", "text": "nerd nerd nerd"}]
+        self.assertEqual([S.detect_lang(m) for m in (pl, es, de, gamer, MSGS)], ["other", "other", "other", "en", "en"])
+        S.add_item("p", "sample", pl, {"tox": [], "hr": []}, {"tox": [], "hr": []}); S.add_item("e", "sample", MSGS, A, B)
+        self.assertEqual(S.queue_for("t@x.org", 5)[0]["id"], "e")                           # English first, the others wait
+        self.assertEqual([i["id"] for i in S.queue_for("t@x.org", 5)], ["e"])
+        self.assertEqual(S.progress("t@x.org")["total"], 1); self.assertEqual(S.progress("t@x.org")["other_languages_hidden"], 1)
+        S.set_setting("english_only", "0")
+        self.assertEqual([i["id"] for i in S.queue_for("t@x.org", 5)], ["e", "p"])          # the owner switched it off: English still comes first
+        self.assertEqual(S.progress("t@x.org")["total"], 2)
+
     def test_own_marks_are_checked(self):
         S.add_item("a", "sample", MSGS, A, B)
         with self.assertRaises(ValueError): S.save_answer("a", "tie", "t@x.org", "n", {"T": 4, "I": 3})      # I before T
