@@ -1,0 +1,30 @@
+# Owner decisions: definitions and marks
+
+Short note for every chat and every engineer who works on Felixa Hermit. The details sit in `docs/ENGINEERING_GUIDE.md` and `docs/OLLAMA_TRAINING_GUIDE.md`. Dates are 2026-11-25 unless stated.
+
+## Definitions
+
+- **High Risk (HR)** is danger to a person: a threat or plan to hurt someone, a weapon, urging others to harm someone, intent to self-harm, grooming or sexual exploitation of a child (asking a child's age, a private app, secrecy from parents, pictures, meeting, gifts). Menacing watching, doxing and "I know who you are" stay High Risk.
+- **Toxic** is trash talk and verbal abuse: insults, name-calling, slurs, mocking, shaming, wishing someone ill, hate wording. It hurts feelings and puts no body in danger. Wishes of death, praise of violence and hate wording are TEM stage S4 and carry no black flag.
+- **A message can be both** Toxic and High Risk ("I will hurt you, you trash").
+- **Blackmail** is High Risk when it threatens physical harm or involves a child. Otherwise it is Toxic (S3) and a held item for the reviewer. The engine does not yet read blackmail of a child as such.
+- **Coercion without physical danger** (pressure after a refusal, an exposure threat, held identity papers: D02, D04, D06, D08, D09, D15, D16, FBI-002 to FBI-012, GM-14, GM-17) is Toxic S3 and held for the reviewer.
+- **Calm (de-escalation)** is a message where someone tries to calm the situation: an apology, backing down, a request to stop fighting, a break, a fair way forward.
+
+## Marks
+
+- T Tension, I Incident, E Escalation, B Breakdown (S4): the first of each stays in the order T, I, E, B. Teachers can mark each again while the chat goes back and forth. The engine's own FEM marks the first of each.
+- Toxic, High Risk and Calm sit on any messages.
+
+## Where it lives
+
+- Engine: `engine/server/ptb_app/felixa_safety/tem.py` (`level_of`, `COERCION_S3`, `LIBRARY_S4`), `hate.py` (`HR_CODES`, grooming acts G01 to G07, self-harm V08), `toxic_promote.py` (only TX-B04 is promoted), the generated `engine/docs/TEM_LIBRARY.md`.
+- App: `hermit-app/index.html` manual sections 6.1 and 6.2 and the TEM section.
+- Teach page and training: `owner-dashboard/web/teach.js`, `accuracy/train_on_mac/marks_task.py`.
+
+## Not changed, on purpose
+
+- The frozen Pattern Library and every published result. No accuracy number was recomputed or republished.
+- The hand-off screen still sets aside exposure threats (owner decision open).
+- FEM marks only the first of each of T, I, E, B in the engine.
+- The 86 pattern-library entries in the app still carry the label "High Risk" in the demo data.
