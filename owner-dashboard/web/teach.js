@@ -322,7 +322,7 @@ document.addEventListener("keydown", (e) => {
   if (S.pick !== false) {
     const st = S.pick;
     if (K === "Escape" || K === "ArrowLeft") { S.pick = false; S.err = ""; render(); }
-    else if (K === "Enter") answer(st, "n");
+    else if (K === "Enter") { e.preventDefault(); answer(st, "n"); }
     else if (K === "N") answer(st, "z");
     else if (st === 0 && (K === "T" || K === "I" || K === "E")) { S.sel = K; S.err = ""; render(); }
     else if (st === 1 && K === "X") { S.sel = "tox"; S.err = ""; render(); }
@@ -332,6 +332,7 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   const t = target(); if (t < 0) return;
+  if (K === "Enter") { e.preventDefault(); if (!hasDiff(t)) answer(t, "a"); else { S.msg = "The readers differ here. Press the right or down arrow, or the left arrow to mark it yourself."; render(); } return; }
   if (K === "ArrowRight" || K === "1") answer(t, "a");
   else if (K === "ArrowDown" || K === "2") answer(t, "b");
   else if (K === "ArrowLeft" || K === "3") startPick(t);
