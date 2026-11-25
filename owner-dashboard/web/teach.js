@@ -65,7 +65,7 @@ function buildQuestions(step) {
     if (x === undefined || y === undefined) out.push({ k, type: "yn", n: x ?? y, by: x !== undefined ? "a" : "b" });
     else out.push({ k, type: "which", opts: [{ n: x, by: "a" }, { n: y, by: "b" }].sort((p, q) => p.n - q.n) });
   });
-  else EX.forEach((k) => {
+  else ["hr", "tox"].forEach((k) => {      // High Risk is asked first; a "no" there leads to the Toxic question for that message
     const A = a[k] || [], B = b[k] || [];
     [...new Set([...A, ...B])].filter((n) => A.includes(n) !== B.includes(n)).sort((p, q) => p - q).forEach((n) => out.push({ k, type: "yn", n, by: A.includes(n) ? "a" : "b" }));
   });
@@ -93,14 +93,15 @@ function finalMarks(Q) {
 }
 async function qPick(r) {
   const A = qActive(); if (!A || S.busy) return;
-  const { t, Q } = A; Q.ans.push(r); Q.i++; S.err = ""; S.msg = "";
+  const { t, Q } = A, cur = A.q; Q.ans.push(r); Q.i++; S.err = ""; S.msg = "";
+  if (cur.k === "hr" && r === "no" && !prefill(t).tox.includes(cur.n) && !Q.items.some((x) => x.k === "tox" && x.n === cur.n)) Q.items.splice(Q.i, 0, { k: "tox", type: "yn", n: cur.n, follow: true });
   if (Q.i < Q.items.length) { render(); return; }
   const own = finalMarks(Q), kinds = KINDS[t], same = (m) => kinds.every((k) => (EX.includes(k) ? sameArr(own[k], m[k] || []) : own[k] === m[k]));
   S.q = null;
   if (t === 0 && !okOrder(own)) { S.pick = 0; S.own = own; S.sel = MK.find((k) => own[k] === undefined) || "T"; S.err = "These marks break the T, I, E order. Fix them, then press Enter."; render(); return; }
   if (same(S.it.a)) await commit(t, "a", null); else if (same(S.it.b)) await commit(t, "b", null); else await commit(t, "n", own);
 }
-function qBack() { const A = qActive(); if (A && A.Q.i > 0) { A.Q.i--; A.Q.ans.pop(); render(); return true; } return false; }
+function qBack() { const A = qActive(); if (A && A.Q.i > 0) { const Q = A.Q; Q.i--; Q.ans.pop(); if (Q.items[Q.i + 1] && Q.items[Q.i + 1].follow) Q.items.splice(Q.i + 1, 1); render(); return true; } return false; }
 function qKey(K) {
   const A = qActive(); if (!A) return false;
   if (K === "M") { startPick(A.t); return true; }
