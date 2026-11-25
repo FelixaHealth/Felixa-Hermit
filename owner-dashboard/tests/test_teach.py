@@ -126,6 +126,18 @@ class Store(unittest.TestCase):
         S.save_answer("a", "tie", "t@x.org", "a")
         with S.db() as c: self.assertEqual(c.execute("SELECT COUNT(*) FROM skips").fetchone()[0], 0)
 
+    def test_i_can_repeat_and_calm_is_a_mark(self):
+        S.add_item("a", "sample", MSGS, A, B)
+        S.save_answer("a", "tie", "t@x.org", "n", {"T": 1, "I": 2, "I_more": [4, 6], "E": 3})
+        S.save_answer("a", "th", "t@x.org", "n", {"tox": [4], "de": [5, 7]})
+        rows = {r["block"]: r for r in S.export_rows(False) + S.export_rows(True) if r["id"] == "a"}
+        self.assertEqual(rows["tie"]["target"], {"T": 1, "I": 2, "E": 3, "I_more": [4, 6]})
+        self.assertEqual(rows["th"]["target"], {"tox": [4], "hr": [], "de": [5, 7]})
+        with self.assertRaises(ValueError): S.save_answer("a", "tie", "t@x.org", "n", {"T": 3, "I": 4, "I_more": [3]})      # not after T
+        with self.assertRaises(ValueError): S.save_answer("a", "tie", "t@x.org", "n", {"T": 1, "I": 2, "I_more": [2]})      # same message as I
+        with self.assertRaises(ValueError): S.save_answer("a", "tie", "t@x.org", "n", {"T": 1, "I_more": [4]})              # needs a first I
+        with self.assertRaises(ValueError): S.save_answer("a", "th", "t@x.org", "n", {"de": [50]})
+
     def test_own_marks_are_checked(self):
         S.add_item("a", "sample", MSGS, A, B)
         with self.assertRaises(ValueError): S.save_answer("a", "tie", "t@x.org", "n", {"T": 4, "I": 3})      # I before T
@@ -149,7 +161,7 @@ class Store(unittest.TestCase):
         row = next(r for r in train if r["block"] == "tie")
         self.assertEqual(row["target"], {"T": 2, "I": 4, "E": 5})                       # choice b: reader b's marks
         row = next(r for r in train if r["block"] == "th")
-        self.assertEqual(row["target"], {"tox": [6], "hr": []})                          # own marks
+        self.assertEqual(row["target"], {"tox": [6], "hr": [], "de": []})                          # own marks
 
     def test_latest_answer_wins_in_the_export(self):
         S.add_item("a", "sample", MSGS, A, B)

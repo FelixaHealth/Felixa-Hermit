@@ -29,7 +29,7 @@ You read a chat. Two readers have marked it. You press one button to say which r
 
 Each chat has two short decisions: first the **T, I, E** marks, then **Toxic** and **High Risk**.
 
-## A2. The five marks
+## A2. The marks
 
 Every mark points at a message number. Numbers start at 1, exactly as the page shows them.
 
@@ -40,6 +40,7 @@ Every mark points at a message number. Numbers start at 1, exactly as the page s
 | **E** Conflict | arrows both ways | The message where two people hit back and forth and the chat becomes a fight. | "talk? you cost us the game" |
 | **Toxic** | warning triangle | Trash talk and verbal abuse aimed at a person or group: insults, name-calling, slurs, mocking, shaming, wishing someone ill. It hurts feelings. No body is in danger. | "You are trash", "uninstall the game, useless", "I hope you die" |
 | **High Risk** | alarm light | Danger to a person: a threat or plan to hurt someone, a weapon, urging others to hurt someone, intent to self-harm, or grooming and sexual exploitation of a child. | "I will hurt you after school", "I have a knife", "I want to end it", "its more private, send a pic" |
+| **Calm** (de-escalation) | leaf | Every message where someone tries to calm the situation: they apologise, back down, ask to stop fighting, suggest a break or a fair way forward, or answer hostility with kindness. The readers do not mark it yet; only you do. | "can we all calm down", "fine, sorry" |
 
 Friends joking with each other is normal talk. Banter without a target gets no mark.
 
@@ -69,7 +70,7 @@ The engine uses the same definition since 2026-11-25. Its AI reader now looks fo
 
 ## A3. The one rule: T, then I, then E
 
-T, I and E appear at most once each, and always in that order, each on a later message than the one before. Toxic and High Risk can sit on any messages, as many as the chat has.
+T and E appear at most once, and T, I and E come in that order, each on a later message than the one before. I may repeat: when another person joins the conflict, mark I again on that person's first hostile message (it must come after T and sit on its own message). Toxic, High Risk and Calm can sit on any messages, as many as the chat has.
 
 ![The T, I, E order](images/training/03_tie_order.png)
 
@@ -96,7 +97,9 @@ Follow the order of the questions. The first "yes" is your button.
 
 You mark your own choices in the table. The **Tester** column on the right of the conversation has five icons on every message: T, I, E, Toxic and High Risk. Click an icon to add the mark to that message and click it again to remove it. The icons start with the marks both readers agree on. A mark you add is coloured by who agrees with it: dark for only you, blue for Ollama, orange for Claude, green for both. T, I and E icons turn grey where they cannot go: one per message, in the order T, I, E.
 
-The **Question view** button, next to Definitions, asks one plain question at a time instead: "Message 6, is this High Risk?" with No on the left arrow and Yes on the right arrow. A "No" on High Risk leads straight to "Is this Toxic?" for the same message.
+The **Question view** button, next to Definitions, asks one plain question at a time instead: "Message 6, is this High Risk?" with No on the left arrow and Yes on the right arrow. A "No" on High Risk leads straight to "Is this Toxic?" for the same message. You can move back and forth between the questions: **Previous** and **Next**, the dots above the question, the up arrow and Enter. Your earlier answer stays marked, and you can change it.
+
+Below the table, a short **Your marks** line summarises what you marked, for example "T 1, I 3 and 4, E 5". The table above holds the wording of each mark.
 
 The **Size** button changes the size of the text and the icons. **Start from** copies one reader's marks into your own marking when a reader is mostly right.
 

@@ -25,13 +25,13 @@ def items_from(rows):
                     it["gold"][k] = r["target"][k]
             it["gold"]["_tie"] = True
         else:
-            it["gold"]["tox"], it["gold"]["hr"] = r["target"].get("tox") or [], r["target"].get("hr") or []
+            it["gold"]["tox"], it["gold"]["hr"], it["gold"]["de"] = r["target"].get("tox") or [], r["target"].get("hr") or [], r["target"].get("de") or []
     return items
 
 
 def score(items, answers):
     s = {"n": 0, "bad_format": 0, "bad_order": 0, "tie_exact": 0, "tie_n": 0, "th_exact": 0, "th_n": 0, **{f"{k}_right": 0 for k in "TIE"}, **{f"{k}_n": 0 for k in "TIE"},
-         "tox_tp": 0, "tox_fp": 0, "tox_fn": 0, "hr_tp": 0, "hr_fp": 0, "hr_fn": 0}
+         "tox_tp": 0, "tox_fp": 0, "tox_fn": 0, "hr_tp": 0, "hr_fp": 0, "hr_fn": 0, "de_tp": 0, "de_fp": 0, "de_fn": 0}
     for k, it in items.items():
         g, p = it["gold"], answers.get(k)
         s["n"] += 1
@@ -48,8 +48,8 @@ def score(items, answers):
         if "tox" in g:
             s["th_n"] += 1
             s["th_exact"] += sorted(g["tox"]) == sorted(p.get("tox", [])) and sorted(g["hr"]) == sorted(p.get("hr", []))
-            for x in ("tox", "hr"):
-                gs, ps = set(g[x]), set(p.get(x, []))
+            for x in ("tox", "hr", "de"):
+                gs, ps = set(g.get(x, [])), set(p.get(x, []))
                 s[f"{x}_tp"] += len(gs & ps); s[f"{x}_fp"] += len(ps - gs); s[f"{x}_fn"] += len(gs - ps)
     return s
 
@@ -61,7 +61,7 @@ def report(s):
                       f"T, I, E all exact: {pct(s['tie_exact'], s['tie_n'])}",
                       *(f"  {x} on the right message: {pct(s[x + '_right'], s[x + '_n'])}" for x in "TIE"),
                       f"Toxic and High Risk both exact: {pct(s['th_exact'], s['th_n'])}",
-                      f"  Toxic: {pr(s['tox_tp'], s['tox_fp'], s['tox_fn'])}", f"  High Risk: {pr(s['hr_tp'], s['hr_fp'], s['hr_fn'])}"])
+                      f"  Toxic: {pr(s['tox_tp'], s['tox_fp'], s['tox_fn'])}", f"  High Risk: {pr(s['hr_tp'], s['hr_fp'], s['hr_fn'])}", f"  Calm (de-escalation): {pr(s['de_tp'], s['de_fp'], s['de_fn'])}"])
 
 
 if __name__ == "__main__":

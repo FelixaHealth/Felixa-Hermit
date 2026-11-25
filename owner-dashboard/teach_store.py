@@ -208,6 +208,18 @@ def clean_own(own, n: int, block: str) -> dict:
             out[k] = sorted(set(v))
     if block == "tie" and not R.in_order(out):
         raise ValueError("the order is always T, I, E")
+    if block == "tie":
+        more = own.get("I_more") or []
+        if more:
+            if "I" not in out:
+                raise ValueError("more I marks need a first I")
+            if not isinstance(more, list) or any((not isinstance(x, int)) or isinstance(x, bool) or not 0 <= x < n for x in more):
+                raise ValueError("I is outside the chat")
+            more = sorted(set(more))
+            used = {out[k] for k in R.MARKS if k in out}
+            if used & set(more) or (out.get("T") is not None and any(x <= out["T"] for x in more)):
+                raise ValueError("another I must sit on its own message, after T")
+            out["I_more"] = more      # I again, for example when another person joins in
     return out
 
 
@@ -244,7 +256,10 @@ def truth(item: dict, block: str, choice: str, own: dict | None) -> dict:
         src = own or {}
     else:
         src = {}
-    return {k: src.get(k, [] if k in R.EXTRA else None) for k in kinds}
+    out = {k: src.get(k, [] if k in R.EXTRA else None) for k in kinds}
+    if block == "tie" and src.get("I_more"):
+        out["I_more"] = sorted(src["I_more"])
+    return out
 
 
 def export_rows(held_out: bool) -> list[dict]:

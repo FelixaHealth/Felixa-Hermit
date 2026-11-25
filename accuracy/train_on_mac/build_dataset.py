@@ -18,8 +18,10 @@ def merge(rows):
             for k in ("T", "I", "E"):
                 if t.get(k) is not None:
                     it["marks"][k] = t[k]
+            if t.get("I_more"):
+                it["marks"]["I_more"] = t["I_more"]
         else:
-            it["marks"]["tox"], it["marks"]["hr"] = t.get("tox") or [], t.get("hr") or []
+            it["marks"]["tox"], it["marks"]["hr"], it["marks"]["de"] = t.get("tox") or [], t.get("hr") or [], t.get("de") or []
         it.setdefault("blocks", set()).add(r["block"])
     return {k: v for k, v in items.items() if v["blocks"] == {"tie", "th"}}
 

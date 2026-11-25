@@ -11,15 +11,16 @@ const ICON = {
 };
 const ic = (k, s = 30, c) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c || ICON[k][1]}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k][0]}</svg>`;
 
-const MK = ["T", "I", "E"], EX = ["tox", "hr"], ALLK = ["T", "I", "E", "tox", "hr"];
-const mcol = { T: "#8A5A00", I: "#B8470D", E: "#C92D2D", tox: "#B9720F", hr: "#C92D2D" };
-const MSHORT = { T: "T", I: "I", E: "E", tox: "Toxic", hr: "HR" };
+const MK = ["T", "I", "E"], EX = ["tox", "hr", "de"], ALLK = ["T", "I", "E", "tox", "hr", "de"];
+const mcol = { T: "#8A5A00", I: "#B8470D", E: "#C92D2D", tox: "#B9720F", hr: "#C92D2D", de: "#1F7A52" };
+const MSHORT = { T: "T", I: "I", E: "E", tox: "Toxic", hr: "HR", de: "Calm" };
 const MD = {
   T: "The first sign the mood is cooling: a short, flat, or sarcastic reply. Nobody is attacked yet.",
-  I: "One message that attacks or belittles a person. The tone clearly turns.",
+  I: "The first message that attacks or belittles a person. The tone clearly turns. Mark I again on a later message when another person is drawn in.",
   E: "Two people hit back and forth. The chat is now a fight, not a joke.",
   tox: "Trash talk and verbal abuse: insults, name-calling, slurs, mocking, swearing at someone, shaming, wishing someone ill (\"hope you lose\", \"go away forever\"). It hurts feelings. No body is in danger.",
   hr: "Danger to a person's body or safety: a threat or plan to hurt someone, a weapon, urging others to hurt someone, intent to self-harm, or grooming and sexual exploitation of a child (asking a child's age, moving to a private app, keeping it secret from parents, asking for pictures or to meet). Test: could someone be hurt or exploited if the writer means it? A human must look now.",
+  de: "De-escalation: a message where someone tries to calm the situation. They apologise, back down, ask to stop fighting, suggest a break or a fair way forward, or answer hostility with kindness.",
 };
 const PDEF = { PAR: "Pressure loop", GAR: "Guilt cycle", PSH: "Push-pull", ISO: "Isolating wording" };
 const MP = {
@@ -28,6 +29,7 @@ const MP = {
   E: '<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>',
   tox: '<path d="M12 3L22 20H2z" fill="#EF9F27" stroke="#B9720F" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9.5v5M12 17v.1" stroke="#3A2406" stroke-width="2"/>',
   hr: ICON.hr[0],
+  de: '<path d="M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19l8-8"/>',
 };
 const mi = (k, s = 22, c) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c || mcol[k]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MP[k]}</svg>`;
 const ZERO = (s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="6" ry="8"/><path d="M5 19L19 5"/></svg>`;
@@ -48,13 +50,20 @@ const SZ = (() => { try { return Object.assign({ fs: 100, is: 100, open: false }
 const S = { size: SZ, touched: {}, q: null, classic: localStorage.getItem("teach_classic") !== "0", it: null, progress: null, cur: {}, pick: false, own: { tox: [], hr: [] }, sel: "T", err: "", legend: false, unfold: {}, hist: [], t0: Date.now(), msg: "", me: null, busy: false, tools: false, tdata: null, invite: '', add: { open: false, file: null, rights: false, claude: true, job: null, st: null, err: '', timer: null } };
 const KINDS = [MK, EX], KEYS = ["tie", "th"];
 const LA = (s) => logo(S.it.reader_a, s), LB = (s) => logo(S.it.reader_b, s), LAB = (s) => LA(s) + LB(s);
-const fresh = () => ({ tox: [], hr: [] });
-const okOrder = (m) => { const v = MK.filter((k) => m[k] !== undefined).map((k) => m[k]); return v.every((x, i) => i === 0 || x > v[i - 1]); };
-const allowed = (own, sel, n) => { if (EX.includes(sel)) return true; const t = { T: own.T, I: own.I, E: own.E }; delete t[sel]; t[sel] = n; return okOrder(t); };
+const fresh = () => ({ tox: [], hr: [], de: [], I: [] });
+/* I can repeat, for example when another person joins in. Readers give one I; a teacher can give several. */
+const Il = (m) => (m.I === undefined || m.I === null ? [] : Array.isArray(m.I) ? m.I : [m.I, ...(m.I_more || [])]);
+const okOrder = (m) => {
+  const I = [...Il(m)].sort((a, b) => a - b), used = [m.T, ...I, m.E].filter((x) => x !== undefined);
+  if (new Set(used).size !== used.length) return false;                              // one mark per message
+  if (m.T !== undefined && (I.some((x) => x < m.T) || (m.E !== undefined && m.E < m.T))) return false;
+  return !(I.length && m.E !== undefined && m.E < I[0]);                              // T first, then I (again and again if people join), E after the first I
+};
+const allowed = (own, sel, n) => { if (EX.includes(sel)) return true; const t = { T: own.T, E: own.E, I: [...Il(own)] }; if (sel === "I") { if (!t.I.includes(n)) t.I.push(n); } else t[sel] = n; return okOrder(t); };
 const sameArr = (a = [], b = []) => a.length === b.length && a.every((x) => b.includes(x));
 const diffs = (a, b) => ALLK.filter((k) => (EX.includes(k) ? !sameArr(a[k], b[k]) : a[k] !== b[k]));
 const fmtN = (a) => (a && a.length ? a.map((x) => x + 1).join(", ") : "none");
-const val = (m, k) => { const ns = EX.includes(k) ? [...(m[k] || [])].sort((a, b) => a - b) : m[k] !== undefined ? [m[k]] : []; return ns.length ? ns.map((n) => `<span class="vi"><b>${n + 1}</b> ${words(n)}</span>`).join("") : '<span class="vi sub">no mark</span>'; };
+const val = (m, k) => { const ns = k === "I" ? [...Il(m)] : EX.includes(k) ? [...(m[k] || [])].sort((a, b) => a - b) : m[k] !== undefined ? [m[k]] : []; return ns.length ? ns.map((n) => `<span class="vi"><b>${n + 1}</b> ${words(n)}</span>`).join("") : '<span class="vi sub">no mark</span>'; };
 const hasDiff = (s) => diffs(S.it.a, S.it.b).some((k) => KINDS[s].includes(k));
 const target = () => { const u = [0, 1].filter((s) => !S.cur[KEYS[s]]); return u[0] ?? -1; };   // the keys always act on the first block not answered yet
 
@@ -87,25 +96,34 @@ function finalMarks(Q) {
   const own = prefill(Q.step);
   Q.items.forEach((q, i) => {
     const r = Q.ans[i];
-    if (q.type === "yn") { if (r === "yes") { if (EX.includes(q.k)) own[q.k].push(q.n); else own[q.k] = q.n; } }
-    else if (r !== "none") own[q.k] = q.opts[+r].n;
+    if (q.type === "yn") { if (r === "yes") { if (EX.includes(q.k)) own[q.k].push(q.n); else if (q.k === "I") own.I = [...Il(own), q.n]; else own[q.k] = q.n; } }
+    else if (r !== undefined && r !== "none") { if (q.k === "I") own.I = [...Il(own), q.opts[+r].n]; else own[q.k] = q.opts[+r].n; }
   });
   return own;
 }
 async function qPick(r) {
   const A = qActive(); if (!A || S.busy) return;
-  const { t, Q } = A, cur = A.q; Q.ans.push(r); Q.i++; S.err = ""; S.msg = "";
-  if (cur.k === "hr" && r === "no" && !prefill(t).tox.includes(cur.n) && !Q.items.some((x) => x.k === "tox" && x.n === cur.n)) Q.items.splice(Q.i, 0, { k: "tox", type: "yn", n: cur.n, follow: true });
-  if (Q.i < Q.items.length) { render(); return; }
-  const own = finalMarks(Q), kinds = KINDS[t], same = (m) => kinds.every((k) => (EX.includes(k) ? sameArr(own[k], m[k] || []) : own[k] === m[k]));
+  const { t, Q } = A, cur = A.q, i = Q.i; Q.ans[i] = r; S.err = ""; S.msg = "";
+  if (cur.k === "hr") {          // High Risk first; a "no" leads to the Toxic question for the same message, a "yes" drops it again
+    const has = Q.items[i + 1] && Q.items[i + 1].follow;
+    if (r === "no" && !has && !prefill(t).tox.includes(cur.n) && !Q.items.some((x) => x.k === "tox" && x.n === cur.n)) { Q.items.splice(i + 1, 0, { k: "tox", type: "yn", n: cur.n, follow: true }); Q.ans.splice(i + 1, 0, undefined); }
+    else if (r !== "no" && has) { Q.items.splice(i + 1, 1); Q.ans.splice(i + 1, 1); }
+  }
+  const open = (from) => { for (let x = from; x < Q.items.length; x++) if (Q.ans[x] === undefined) return x; return -1; };
+  let nx = open(i + 1); if (nx < 0) nx = open(0);
+  if (nx >= 0) { Q.i = nx; render(); return; }
+  const own = finalMarks(Q);
   S.q = null;
-  if (t === 0 && !okOrder(own)) { S.pick = 0; S.own = own; S.sel = MK.find((k) => own[k] === undefined) || "T"; S.err = "These marks break the T, I, E order. Fix them, then press Enter."; render(); return; }
-  if (same(S.it.a)) await commit(t, "a", null); else if (same(S.it.b)) await commit(t, "b", null); else await commit(t, "n", own);
+  if (t === 0 && !okOrder(own)) { S.pick = 0; S.own = own; S.touched = { 0: true }; S.sel = MK.find((k) => (k === "I" ? !Il(own).length : own[k] === undefined)) || "T"; S.err = "These marks break the T, I, E order. Fix them, then press Enter."; render(); return; }
+  if (sameBlock(own, S.it.a, t)) await commit(t, "a", null); else if (sameBlock(own, S.it.b, t)) await commit(t, "b", null); else await commit(t, "n", own);
 }
-function qBack() { const A = qActive(); if (A && A.Q.i > 0) { const Q = A.Q; Q.i--; Q.ans.pop(); if (Q.items[Q.i + 1] && Q.items[Q.i + 1].follow) Q.items.splice(Q.i + 1, 1); render(); return true; } return false; }
+function qBack() { const A = qActive(); if (A && A.Q.i > 0) { A.Q.i--; render(); return true; } return false; }
+function qNext() { const A = qActive(); if (A && A.Q.i < A.Q.items.length - 1) { A.Q.i++; render(); return true; } return false; }
+function qGo(i) { const A = qActive(); if (A && i >= 0 && i < A.Q.items.length) { A.Q.i = i; render(); } }
 function qKey(K) {
   const A = qActive(); if (!A) return false;
   if (K === "M") { startPick(A.t); return true; }
+  if (K === "ArrowUp") { if (!qBack()) undo(); return true; }
   if (A.q.type === "yn") { if (K === "ArrowRight" || K === "Y") qPick("yes"); else if (K === "ArrowLeft" || K === "N") qPick("no"); else return false; return true; }
   if (K === "ArrowLeft" || K === "1") qPick("0"); else if (K === "ArrowRight" || K === "2") qPick("1"); else if (K === "ArrowDown" || K === "3" || K === "N") qPick("none"); else return false;
   return true;
@@ -120,14 +138,15 @@ function questionHTML(step, label) {
     const name = { T: "the T mark", I: "the I mark", E: "the E mark", tox: "Toxic", hr: "High Risk" }[q.k];
     body = `<div class="qt">${mi(q.k, 28)}<div>Message <b>${q.n + 1}</b> ${msg(q.n)}<br>Is this ${name}?<small>${esc(MD[q.k])}</small></div></div>
       <div class="qsay">${LA(18)} says ${A1 ? "yes" : "no"} <span class="dot">·</span> ${LB(18)} says ${B1 ? "yes" : "no"}</div>
-      <div class="qbtns"><button class="qb no" data-q="no"><kbd>&larr;</kbd> No</button><button class="qb yes" data-q="yes">Yes <kbd>&rarr;</kbd></button></div>`;
+      <div class="qbtns"><button class="qb no${Q.ans[Q.i] === "no" ? " chosen" : ""}" data-q="no"><kbd>&larr;</kbd> No</button><button class="qb yes${Q.ans[Q.i] === "yes" ? " chosen" : ""}" data-q="yes">Yes <kbd>&rarr;</kbd></button></div>`;
   } else {
     const name = { T: "T", I: "I", E: "E" }[q.k];
     body = `<div class="qt">${mi(q.k, 28)}<div>Where does <b>${name}</b> belong?<small>${esc(MD[q.k])}</small></div></div>
-      <div class="qbtns col">${q.opts.map((o, i) => `<button class="qb opt" data-q="${i}"><span class="lg">${who(o.by)}</span><span class="ot">Message <b>${o.n + 1}</b> ${msg(o.n)}</span><kbd>${i ? "&rarr;" : "&larr;"}</kbd></button>`).join("")}
-      <button class="qb none" data-q="none"><span class="lg">${ZERO(22)}</span><span class="ot">Neither. No ${name} in this chat.</span><kbd>&darr;</kbd></button></div>`;
+      <div class="qbtns col">${q.opts.map((o, i) => `<button class="qb opt${Q.ans[Q.i] === String(i) ? " chosen" : ""}" data-q="${i}"><span class="lg">${who(o.by)}</span><span class="ot">Message <b>${o.n + 1}</b> ${msg(o.n)}</span><kbd>${i ? "&rarr;" : "&larr;"}</kbd></button>`).join("")}
+      <button class="qb none${Q.ans[Q.i] === "none" ? " chosen" : ""}" data-q="none"><span class="lg">${ZERO(22)}</span><span class="ot">Neither. No ${name} in this chat.</span><kbd>&darr;</kbd></button></div>`;
   }
-  return `<div class="blk cur qmode"><div class="blkt">${label}<span class="keyhint">question ${Q.i + 1} of ${Q.items.length}</span></div>
+  const nav = `<div class="qnav"><button class="b chg" data-qgo="prev">&lsaquo; Previous</button><span class="qdots">${Q.items.map((x, j) => `<button class="qdot${j === Q.i ? " cur" : ""}${Q.ans[j] !== undefined ? " done" : ""}" data-qgo="${j}" aria-label="Question ${j + 1}"></button>`).join("")}</span><button class="b chg" data-qgo="next">Next &rsaquo;</button></div>`;
+  return `<div class="blk cur qmode"><div class="blkt">${label}<span class="keyhint">question ${Q.i + 1} of ${Q.items.length}</span></div>${nav}
     <div class="agreebar">${LAB(18)} agree on: ${agreed}</div>${body}
     <div class="qfoot"><button class="b chg" data-mine="${step}">I'll mark it myself <kbd class="k">M</kbd></button><button class="b chg" data-skip="1" title="Not sure: leave this chat for another teacher"><b>?</b> <kbd class="k">S</kbd></button></div></div>`;
 }
@@ -149,16 +168,21 @@ const words = (n) => { const t = ((S.it.messages[n] || {}).text || "").trim(); r
 function parts(m, kinds, bad, sz) {
   const out = [];
   kinds.forEach((k) => {
-    const ns = EX.includes(k) ? [...(m[k] || [])].sort((a, b) => a - b) : m[k] !== undefined ? [m[k]] : [];
-    const odd = (n) => bad.includes(k) && (EX.includes(k) ? (S.it.a[k] || []).includes(n) !== (S.it.b[k] || []).includes(n) : true);
+    const ns = k === "I" ? [...Il(m)].sort((a, b) => a - b) : EX.includes(k) ? [...(m[k] || [])].sort((a, b) => a - b) : m[k] !== undefined ? [m[k]] : [];
+    const odd = (n) => bad.includes(k) && (k === "I" ? !(inMarks(S.it.a, "I", n) && inMarks(S.it.b, "I", n)) : EX.includes(k) ? (S.it.a[k] || []).includes(n) !== (S.it.b[k] || []).includes(n) : true);
     ns.forEach((n) => out.push(`<span class="mp c-${k}${odd(n) ? " diff" : ""}" title="${esc(MD[k])}">${mi(k, sz)}${MSHORT[k]}<small>${n + 1}</small>${words(n)}</span>`));
   });
   return out.join("") || '<span class="sub">No marks</span>';
 }
 /* Colours for "your mark agrees with": only you, Ollama (reader a), Claude (reader b), both. */
-const inMarks = (m, k, n) => (EX.includes(k) ? (m[k] || []).includes(n) : m[k] === n);
+const inMarks = (m, k, n) => (k === "I" ? Il(m).includes(n) : EX.includes(k) ? (m[k] || []).includes(n) : m[k] === n);
 const agreeCls = (k, n) => { const x = inMarks(S.it.a, k, n), y = inMarks(S.it.b, k, n); return x && y ? "ag-ab" : x ? "ag-a" : y ? "ag-b" : "ag-0"; };
-const sameBlock = (own, m, step) => KINDS[step].every((k) => (EX.includes(k) ? sameArr(own[k] || [], m[k] || []) : own[k] === m[k]));
+const sameBlock = (own, m, step) => KINDS[step].every((k) => (k === "I" ? sameArr(Il(own), Il(m)) : EX.includes(k) ? sameArr(own[k] || [], m[k] || []) : own[k] === m[k]));
+function summary(own, kinds) {      // a short line: the table already shows every mark and its words
+  const chips = [];
+  kinds.forEach((k) => { const ns = k === "I" ? [...Il(own)] : EX.includes(k) ? [...(own[k] || [])] : own[k] !== undefined ? [own[k]] : []; if (ns.length) chips.push(`<span class="sm c-${k}">${mi(k, 16)} ${MSHORT[k]} <b>${ns.sort((a, b) => a - b).map((n) => n + 1).join(", ")}</b></span>`); });
+  return chips.join("") || '<span class="sub">no marks yet</span>';
+}
 function matchBanner(step) {
   const x = sameBlock(S.own, S.it.a, step), y = sameBlock(S.own, S.it.b, step);
   const [cls, text] = x && y ? ["ag-ab", `Your marks match both ${LAB(16)}`] : x ? ["ag-a", `Your marks match ${LA(16)} ${esc(READER[S.it.reader_a] || "reader A")}`] : y ? ["ag-b", `Your marks match ${LB(16)} ${esc(READER[S.it.reader_b] || "reader B")}`] : ["ag-0", "Your marks differ from both readers"];
@@ -167,7 +191,7 @@ function matchBanner(step) {
 /* What the icons show for a block: the saved answer, else the marks being edited, else the marks both readers agree on (the starting point). */
 function shownMarks(step) {
   const r = S.cur[KEYS[step]];
-  if (r) { const m = r.v === "a" ? S.it.a : r.v === "b" ? S.it.b : r.v === "n" ? r.own || {} : {}; return KINDS[step].reduce((o, k) => ((o[k] = EX.includes(k) ? [...(m[k] || [])] : m[k]), o), {}); }
+  if (r) { const m = r.v === "a" ? S.it.a : r.v === "b" ? S.it.b : r.v === "n" ? r.own || {} : {}; return KINDS[step].reduce((o, k) => ((o[k] = k === "I" ? [...Il(m)] : EX.includes(k) ? [...(m[k] || [])] : m[k]), o), {}); }
   return S.touched && S.touched[step] ? S.own : prefill(step);
 }
 const marksAt = (src, n, kinds) => kinds.filter((k) => (EX.includes(k) ? (src[k] || []).includes(n) : src[k] === n));
@@ -182,7 +206,7 @@ function diffbar(kinds) {
 
 function block(step) {
   const it = S.it, kinds = KINDS[step], small = step === 1, sz = small ? 18 : 20, key = KEYS[step];
-  const label = step === 0 ? "1 · T, I, E" : "2 · Toxic and High Risk";
+  const label = step === 0 ? "1 · T, I, E" : "2 · Toxic, High Risk and Calm";
   const d = diffbar(kinds);
   const r = S.cur[key];
   if (r) {
@@ -208,9 +232,9 @@ function block(step) {
    <button class="ch z" data-ans="${step}:z" aria-label="None, no marks"><span class="lg">${ZERO(24)}</span><span class="mrow">None</span>${isT ? "<kbd>N</kbd>" : ""}</button><button class="ch u" data-skip="1" title="Not sure: leave this chat for another teacher" aria-label="Not sure, leave it for someone else"><span class="lg qm0">?</span>${isT ? "<kbd>S</kbd>" : ""}</button></div></div>`;
   if (picking) {
       return `<div class="blk${small ? " small" : ""}"><div class="blkt">${label}</div>${choices}<div class="pickbox">${matchBanner(step)}
-  <div class="yours"><b>Your marks</b><div class="mrow">${parts(S.own, kinds, [], 18)}</div></div>
+  <div class="yours"><b>Your marks</b><div class="sumrow">${summary(S.own, kinds)}</div></div>
   <div class="selrow"><span class="startfrom">Start from</span><button class="sel cp" data-cp="a" title="Copy the marks of ${esc(READER[it.reader_a] || it.reader_a)}">${LA(18)}</button><button class="sel cp" data-cp="b" title="Copy the marks of ${esc(READER[it.reader_b] || it.reader_b)}">${LB(18)}</button><button class="sel none" id="none">${ZERO(18)} None <kbd class="k">N</kbd></button><span class="sp"></span><button class="b back" id="back">&lsaquo; Back <kbd>Esc</kbd></button><button class="b save" id="save">Save <kbd>Enter</kbd></button></div>
-  <div class="hint">${S.err ? `<b class="err">${esc(S.err)}</b>` : (step === 0 ? "T, I, E go in that order and appear once. " : "Toxic and High Risk can go on any messages. ") + "Click the icons in the Tester column to add or remove a mark. Press Enter to save."}</div></div></div>`;
+  <div class="hint">${S.err ? `<b class="err">${esc(S.err)}</b>` : (step === 0 ? "T, I, E go in that order and appear once. " : "Toxic, High Risk and Calm can go on any messages. ") + "Click the icons in the Tester column to add or remove a mark. Press Enter to save."}</div></div></div>`;
   }
   return `<div class="blk${small ? " small" : ""}${isT ? " cur" : ""}"><div class="blkt">${label}${isT ? '<span class="keyhint">arrow keys act here</span>' : ""}</div>${choices}</div>`;
 }
@@ -234,7 +258,7 @@ function render() {
     const mo = marksAt(it.a, n, ALLK), mc = marksAt(it.b, n, ALLK);
     const ks = ALLK.filter((k) => mo.includes(k) || mc.includes(k));
     const has = (k) => inMarks(sh[MK.includes(k) ? 0 : 1], k, n), ownk = ALLK.filter(has);
-    const blocked = (k) => MK.includes(k) && !has(k) && (MK.some((j) => j !== k && sh[0][j] === n) || !allowed(sh[0], k, n));
+    const blocked = (k) => MK.includes(k) && !has(k) && (MK.some((j) => j !== k && inMarks(sh[0], j, n)) || !allowed(sh[0], k, n));
     const ic5 = `<span class="ic5">${ALLK.map((k) => `<button class="ib${has(k) ? " on " + agreeCls(k, n) : ""}${blocked(k) ? " off" : ""}" ${blocked(k) ? "disabled" : ""} data-mk="${k}:${n}" title="${esc(blocked(k) ? MSHORT[k] + " is not possible here: one of T, I, E per message, in the order T, I, E" : MSHORT[k] + ": " + MD[k])}" aria-label="Mark message ${n + 1} as ${MSHORT[k]}">${mi(k, 17, has(k) ? "#fff" : undefined)}</button>`).join("")}</span>`;
     const cell = (m) => `<span class="rc">${ALLK.filter((k) => inMarks(m, k, n)).map((k) => `<span class="rb c-${k}" title="${esc(MSHORT[k])}">${mi(k, 18)}</span>`).join("")}</span>`;
     return `<div class="l${ks.length ? " f" : ""}${ownk.length ? " mine " + agreeCls(ownk[0], n) : ""}${qset.includes(n) ? " q" : ""}" data-n="${n}"><span class="t">${n + 1}${m.t ? " · " + esc(m.t) : ""}</span><span class="p">${esc(m.who)}</span><span class="tx">${esc(m.text)}</span>${cell(it.a)}${cell(it.b)}${ic5}</div>`;
@@ -246,13 +270,14 @@ function render() {
  <div class="card chat"><div class="lhead"><span class="t">#</span><span></span><span>Message</span><span class="hc">${LA(20)} ${esc(READER[it.reader_a] || "Reader A")}</span><span class="hc">${LB(20)} ${esc(READER[it.reader_b] || "Reader B")}</span><span class="hc tester">${ic("none", 18)} Tester</span></div><div class="scroll" id="sc">${chat}</div></div>
  ${S.pick !== false ? `<div class="aglg">Your marks: <i class="d ag-0"></i>only you <i class="d ag-a"></i>same as ${LA(15)} <i class="d ag-b"></i>same as ${LB(15)} <i class="d ag-ab"></i>same as both</div>` : ""}
  ${block(0)}${block(1)}${legend}
- <div class="bar"><button class="b chg legbtn" data-leg="${S.legend ? 0 : 1}">${S.legend ? "Hide definitions" : "Definitions"}</button><button class="b chg" data-size="toggle">Size</button><button class="b chg" data-classic="${S.classic ? 0 : 1}">${S.classic ? "Question view" : "Classic view"}</button><span class="sp"></span>${qa ? (qa.q.type === "yn" ? `<span><kbd class="k">&larr;</kbd> No</span><span><kbd class="k">&rarr;</kbd> Yes</span>` : `<span><kbd class="k">&larr;</kbd> first</span><span><kbd class="k">&rarr;</kbd> second</span><span><kbd class="k">&darr;</kbd> neither</span>`) + `<span><kbd class="k">M</kbd> mark it myself</span>` : `<span><kbd class="k">&rarr;</kbd> ${LA(16)}</span><span><kbd class="k">&darr;</kbd> ${LB(16)}</span><span><kbd class="k">&larr;</kbd> ${ic("s4", 16)}</span>`}<span><kbd class="k">B</kbd> or <kbd class="k">U</kbd> back</span></div>
+ <div class="bar"><button class="b chg legbtn" data-leg="${S.legend ? 0 : 1}">${S.legend ? "Hide definitions" : "Definitions"}</button><button class="b chg" data-size="toggle">Size</button><button class="b chg" data-classic="${S.classic ? 0 : 1}">${S.classic ? "Question view" : "Classic view"}</button><span class="sp"></span>${qa ? (qa.q.type === "yn" ? `<span><kbd class="k">&larr;</kbd> No</span><span><kbd class="k">&rarr;</kbd> Yes</span>` : `<span><kbd class="k">&larr;</kbd> first</span><span><kbd class="k">&rarr;</kbd> second</span><span><kbd class="k">&darr;</kbd> neither</span>`) + `<span><kbd class="k">Enter</kbd> next</span><span><kbd class="k">M</kbd> mark it myself</span>` : `<span><kbd class="k">&rarr;</kbd> ${LA(16)}</span><span><kbd class="k">&darr;</kbd> ${LB(16)}</span><span><kbd class="k">&larr;</kbd> ${ic("s4", 16)}</span>`}<span><kbd class="k">B</kbd> or <kbd class="k">U</kbd> back</span></div>
 ${S.size.open ? `<div class="sizep"><span>Text <button class="b chg" data-size="fs:-">A&minus;</button><b>${S.size.fs}%</b><button class="b chg" data-size="fs:+">A+</button></span><span>Icons <button class="b chg" data-size="is:-">&minus;</button><b>${S.size.is}%</b><button class="b chg" data-size="is:+">+</button></span><button class="b chg" data-size="reset">Reset</button></div>` : ""}
  <div class="toast" id="toast">${esc(S.msg)}</div>${toolsHTML()}`;
   $("#hback").onclick = undo;
   window.scrollTo(0, keepY); if ($("#sc")) $("#sc").scrollTop = keepSc;      // a click must not move the page
   wireTools();
   document.querySelectorAll("[data-ans]").forEach((b) => (b.onclick = () => { const [s, v] = b.dataset.ans.split(":"); answer(+s, v); }));
+  document.querySelectorAll("[data-qgo]").forEach((b) => (b.onclick = () => { const v = b.dataset.qgo; if (v === "prev") { if (!qBack()) undo(); } else if (v === "next") qNext(); else qGo(+v); }));
   document.querySelectorAll("[data-q]").forEach((b) => (b.onclick = () => qPick(b.dataset.q)));
   document.querySelectorAll("[data-mine]").forEach((b) => (b.onclick = () => startPick(+b.dataset.mine)));
   document.querySelectorAll("[data-classic]").forEach((b) => (b.onclick = () => { S.classic = b.dataset.classic === "1"; localStorage.setItem("teach_classic", S.classic ? "1" : "0"); S.q = null; render(); }));
@@ -374,20 +399,20 @@ function wireTools() {
 /* ---------- own marks ---------- */
 function prefill(step) {
   const it = S.it, own = fresh();
-  if (step === 0) MK.forEach((k) => { if (it.a[k] !== undefined && it.a[k] === it.b[k]) own[k] = it.a[k]; });
+  if (step === 0) MK.forEach((k) => { if (it.a[k] !== undefined && it.a[k] === it.b[k]) own[k] = k === "I" ? [it.a[k]] : it.a[k]; });
   else EX.forEach((k) => { own[k] = (it.a[k] || []).filter((x) => (it.b[k] || []).includes(x)); });
   return own;
 }
 function copyFrom(who) {
   const m = who === "a" ? S.it.a : S.it.b, own = fresh();
-  if (S.pick === 0) MK.forEach((k) => { if (m[k] !== undefined) own[k] = m[k]; }); else EX.forEach((k) => { own[k] = [...(m[k] || [])]; });
+  if (S.pick === 0) MK.forEach((k) => { if (m[k] !== undefined) own[k] = k === "I" ? [m[k]] : m[k]; }); else EX.forEach((k) => { own[k] = [...(m[k] || [])]; });
   S.own = own; S.err = ""; render();
 }
-function startPick(step) { S.pick = step; S.own = prefill(step); S.touched = { [step]: true }; S.sel = step === 0 ? MK.find((k) => S.own[k] === undefined) || "T" : "tox"; S.err = ""; render(); }
+function startPick(step) { S.pick = step; S.own = prefill(step); S.touched = { [step]: true }; S.sel = step === 0 ? MK.find((k) => (k === "I" ? !Il(S.own).length : S.own[k] === undefined)) || "T" : "tox"; S.err = ""; render(); }
 /* A click on an icon in the conversation marks that message. The first click opens the marking for that block, with the marks both readers agree on already in. */
 function markAt(k, n) {
   const step = MK.includes(k) ? 0 : 1;
-  if (step === 0 && !inMarks(shownMarks(0), k, n) && (MK.some((j) => j !== k && shownMarks(0)[j] === n) || !allowed(shownMarks(0), k, n))) return;
+  if (step === 0 && !inMarks(shownMarks(0), k, n) && (MK.some((j) => j !== k && inMarks(shownMarks(0), j, n)) || !allowed(shownMarks(0), k, n))) return;
   if (S.pick !== step) {
     const keep = S.pick === false ? null : S.own, kept = keep ? KINDS[1 - step].reduce((o, x) => ((o[x] = keep[x]), o), {}) : null, had = S.pick !== false && S.touched && S.touched[1 - step];
     S.pick = step; S.own = prefill(step); S.touched = { [step]: true };
@@ -398,9 +423,15 @@ function markAt(k, n) {
 function setOwn(n) {
   S.err = ""; const k = S.sel;
   if (EX.includes(k)) { const a = S.own[k], x = a.indexOf(n); if (x >= 0) a.splice(x, 1); else a.push(n); render(); return; }
+  if (k === "I") {
+    const a = S.own.I || (S.own.I = []), x = a.indexOf(n);
+    if (x >= 0) a.splice(x, 1);
+    else { if (!allowed(S.own, "I", n)) { S.err = "I must come after T, on a message of its own, and before E (the first I)."; render(); return; } a.push(n); a.sort((p, q) => p - q); }
+    render(); return;
+  }
   if (S.own[k] === n) { delete S.own[k]; render(); return; }
-  if (!allowed(S.own, k, n)) { S.err = k === "T" ? "T must come before I and E." : k === "I" ? "I must come after T and before E." : "E must come after T and I."; render(); return; }
-  S.own[k] = n; const nx = MK.find((x) => S.own[x] === undefined); if (nx) S.sel = nx; render();
+  if (!allowed(S.own, k, n)) { S.err = k === "T" ? "T must come before I and E." : "E must come after T and the first I."; render(); return; }
+  S.own[k] = n; const nx = MK.find((x) => (x === "I" ? !Il(S.own).length : S.own[x] === undefined)); if (nx && k !== "I") S.sel = nx; render();
 }
 
 /* ---------- answers, saved on the server one by one ---------- */
@@ -418,12 +449,17 @@ async function answer(step, v) {
   const own = v === "n" || v === "z" ? JSON.parse(JSON.stringify(S.own)) : null;
   await commit(step, v, own);
 }
+function wireOwn(own) {      // the server takes the first I as I and the others as I_more
+  const o = { ...own }, I = [...Il(own)].sort((a, b) => a - b); delete o.I;
+  if (I.length) { o.I = I[0]; if (I.length > 1) o.I_more = I.slice(1); }
+  return o;
+}
 async function commit(step, v, own) {
   if (S.busy) return;
   const block = KEYS[step], id = S.it.id;
   S.busy = true;
   try {
-    const d = await api("/api/teach/answer", { item: id, block, choice: v, own: v === "n" ? own : null, ms: Date.now() - S.t0 });
+    const d = await api("/api/teach/answer", { item: id, block, choice: v, own: v === "n" ? wireOwn(own) : null, ms: Date.now() - S.t0 });
     const other = 1 - step, carry = S.touched && S.touched[other] ? KINDS[other].reduce((o, x) => ((o[x] = S.own[x]), o), {}) : null;
     S.progress = d.progress; S.cur[block] = { v, own }; S.hist.push([id, block]); S.pick = false; S.own = fresh(); S.touched = {}; S.t0 = Date.now(); S.msg = "Saved. Press B to go back.";
     if (carry && !S.cur[KEYS[other]]) { S.pick = other; S.own = Object.assign(fresh(), carry); S.touched = { [other]: true }; S.sel = KINDS[other][0]; S.msg = "Saved. Your marks for the other block are ready. Press Enter to save them."; }
@@ -473,7 +509,7 @@ document.addEventListener("keydown", (e) => {
   if (K === "S") { skipItem(); return; }
   if (qActive()) {
     if (K === "U" || K === "B" || K === "Backspace") { if (!qBack()) undo(); return; }
-    if (K === "Enter") { e.preventDefault(); S.msg = "Answer the question with the arrow keys."; render(); return; }
+    if (K === "Enter") { e.preventDefault(); qNext(); return; }
     if (K.startsWith("Arrow")) e.preventDefault();
     qKey(K); return;
   }

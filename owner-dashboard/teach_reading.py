@@ -9,7 +9,7 @@ from __future__ import annotations
 import hashlib
 
 MARKS = ("T", "I", "E")
-EXTRA = ("tox", "hr")
+EXTRA = ("tox", "hr", "de")      # Toxic, High Risk and de-escalation (a message that tries to calm things down). The readers do not mark de-escalation yet; only teachers do.
 STAGE_OF = {"T": 1, "I": 2, "E": 3}
 
 
