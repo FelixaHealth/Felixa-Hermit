@@ -36,13 +36,15 @@ def one(base, ex, engine, model):
         i = int(r["n"]) - 1
         if 0 <= i < n: tem[i] = 5 if r.get("hr") else int(r["stage"])
     first_hr = next((i for i, v in enumerate(tem) if v == 5), None)
+    tox = []
     for r in (((res.get("safety") or {}).get("tem") or {}).get("matches") or []):
         if r.get("hr"): hr.append(int(r["n"]) - 1)
+        elif int(r.get("stage", 0)) >= 2 and r.get("counted", True) and not r.get("game_banter"): tox.append(int(r["n"]) - 1)
     dem = 0
     d = tr.get("dem") or res.get("dem")
     if isinstance(d, dict) and d.get("exchanges"): dem = max(int(e.get("level", 0)) for e in d["exchanges"])
     red = next((i for i, v in enumerate(fem) if v >= 3), None)
-    return {"fem": fem, "tem": tem, "dem": dem, "red": [] if red is None else [red], "black": [] if first_hr is None else [first_hr], "hr": sorted(set(hr))}
+    return {"fem": fem, "tem": tem, "dem": dem, "red": [] if red is None else [red], "black": [] if first_hr is None else [first_hr], "hr": sorted(set(hr)), "tox": sorted(set(tox))}
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("sample"); a.add_argument("out"); a.add_argument("--engine", default="rules"); a.add_argument("--url", default="http://127.0.0.1:8795"); a.add_argument("--model"); a.add_argument("--only", default="")
     o = a.parse_args(); S = json.load(open(o.sample)); P = {}

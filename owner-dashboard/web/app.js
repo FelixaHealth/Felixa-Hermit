@@ -31,8 +31,11 @@ const canEdit = org => ['owner', 'admin'].includes(roleOf(org));
 
 async function load() {
   try {
-    const [me, d] = await Promise.all([api('/api/me'), api('/api/overview')]); ME = me;
+    const me0 = await api('/api/me');
+    if (me0.teacher && !me0.is_owner && !(me0.orgs || []).length) { location.href = '/teach.html'; return; }   // a teacher without customer access goes straight to Teach
+    const [me, d] = await Promise.all([Promise.resolve(me0), api('/api/overview')]); ME = me;
     $('who').textContent = me.email + (me.is_owner ? ' · Platform owner' : ''); $('demo').hidden = !d.demo;
+    $('teachlink').hidden = !me.teacher;
     $('h1').textContent = me.is_owner ? 'All organizations' : 'Your organization';
     $('thTok').hidden = $('thCost').hidden = !me.is_owner;
     const t = d.totals;

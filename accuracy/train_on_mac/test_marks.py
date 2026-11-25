@@ -1,0 +1,87 @@
+import json, os, sys, tempfile, threading, unittest
+from http.server import BaseHTTPRequestHandler, HTTPServer
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import marks_task as M, build_dataset as B, eval_marks as E
+
+MSGS = [{"who": "P1", "text": f"line {i}"} for i in range(8)]
+
+
+class Task(unittest.TestCase):
+    def test_answer_round_trip(self):
+        marks = {"T": 2, "I": 4, "E": 6, "tox": [6, 5], "hr": []}
+        txt = M.to_answer(marks)
+        self.assertEqual(json.loads(txt), {"T": 3, "I": 5, "E": 7, "toxic": [6, 7], "high_risk": []})     # 1-based, sorted
+        self.assertEqual(M.parse_answer(txt, 8), {"T": 2, "I": 4, "E": 6, "tox": [5, 6], "hr": []})
+
+    def test_missing_marks_are_null(self):
+        txt = M.to_answer({"tox": [], "hr": []})
+        self.assertEqual(json.loads(txt), {"T": None, "I": None, "E": None, "toxic": [], "high_risk": []})
+        self.assertEqual(M.parse_answer(txt, 8), {"tox": [], "hr": []})
+
+    def test_bad_answers_are_refused(self):
+        for bad in ("", "no json here", '{"T": 99}', '{"T": 0}', '{"T": "3"}', '{"toxic": [1, 99]}', '{"toxic": "7"}', "[1,2]", '{"T": true}'):
+            self.assertIsNone(M.parse_answer(bad, 8), bad)
+        self.assertEqual(M.parse_answer('Sure! {"T": 2} hope that helps', 8), {"T": 1, "tox": [], "hr": []})   # text around the JSON is tolerated
+
+    def test_order_check(self):
+        self.assertTrue(M.in_order({"T": 1, "I": 2})); self.assertFalse(M.in_order({"I": 1, "T": 2})); self.assertFalse(M.in_order({"T": 2, "E": 2}))
+
+    def test_chat_is_numbered_from_one(self):
+        self.assertTrue(M.format_chat(MSGS).startswith("1. P1: line 0\n2. P1: line 1"))
+
+
+def rows(item_id, tie, th, held=False):
+    return [{"id": item_id, "block": "tie", "held_out": held, "messages": MSGS, "target": tie},
+            {"id": item_id, "block": "th", "held_out": held, "messages": MSGS, "target": th}]
+
+
+class Dataset(unittest.TestCase):
+    def test_only_complete_items_and_never_held_out(self):
+        rs = rows("a", {"T": 1, "I": 3, "E": 5}, {"tox": [5], "hr": []}) + [rows("b", {"T": 1}, {})[0]]       # b has only one block
+        items = B.merge(rs)
+        self.assertEqual(list(items), ["a"])
+        with self.assertRaises(SystemExit): B.merge(rows("h", {}, {"tox": [], "hr": []}, held=True))
+        ex = B.example(items["a"])
+        self.assertEqual([m["role"] for m in ex["messages"]], ["system", "user", "assistant"])
+        self.assertEqual(json.loads(ex["messages"][2]["content"])["I"], 4)
+
+    def test_split_is_fixed_per_item(self):
+        self.assertEqual([B.split(f"i{n}") for n in range(40)], [B.split(f"i{n}") for n in range(40)])
+        share = sum(B.split(f"i{n}") == "valid" for n in range(3000)) / 3000
+        self.assertTrue(0.07 < share < 0.13, share)
+
+
+class Score(unittest.TestCase):
+    def test_scoring(self):
+        rs = rows("a", {"T": 1, "I": 3, "E": 5}, {"tox": [5], "hr": []}) + rows("b", {"T": 1, "I": 3}, {"tox": [2, 4], "hr": [4]})
+        items = E.items_from(rs)
+        ans = {"a": {"T": 1, "I": 3, "E": 5, "tox": [5], "hr": []},        # all right
+               "b": {"T": 1, "I": 2, "tox": [2], "hr": []}}                # I wrong, one toxic missed, High Risk missed
+        s = E.score(items, ans)
+        self.assertEqual((s["tie_exact"], s["tie_n"]), (1, 2)); self.assertEqual((s["T_right"], s["T_n"]), (2, 2)); self.assertEqual((s["I_right"], s["I_n"]), (1, 2))
+        self.assertEqual((s["tox_tp"], s["tox_fp"], s["tox_fn"]), (2, 0, 1)); self.assertEqual((s["hr_tp"], s["hr_fn"]), (0, 1))
+        self.assertIn("T, I, E all exact: 50%", E.report(s))
+
+    def test_unreadable_and_out_of_order_answers_count_as_errors(self):
+        items = E.items_from(rows("a", {"T": 1, "I": 3, "E": 5}, {"tox": [], "hr": []}))
+        s = E.score(items, {"a": None}); self.assertEqual((s["bad_format"], s["tie_exact"]), (1, 0))
+        s = E.score(items, {"a": {"T": 4, "I": 3, "tox": [], "hr": []}}); self.assertEqual(s["bad_order"], 1)
+
+    def test_ask_uses_the_ollama_chat_api(self):
+        seen = {}
+        class H(BaseHTTPRequestHandler):
+            def do_POST(self):
+                seen["path"] = self.path; seen["body"] = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                out = json.dumps({"message": {"content": M.to_answer({"T": 1, "I": 3, "E": 5, "tox": [5], "hr": []})}}).encode()
+                self.send_response(200); self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out)
+            def log_message(self, *a): pass
+        srv = HTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            txt = E.ask(f"http://127.0.0.1:{srv.server_address[1]}", "m", MSGS)
+        finally: srv.shutdown()
+        self.assertEqual(seen["path"], "/api/chat"); self.assertEqual(seen["body"]["model"], "m"); self.assertEqual(seen["body"]["options"]["temperature"], 0)
+        self.assertEqual(M.parse_answer(txt, 8)["E"], 5)
+
+
+if __name__ == "__main__":
+    unittest.main()

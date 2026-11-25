@@ -20,3 +20,12 @@ Prices: `pricing.json` (USD per 1M tokens, set `confirmed` to true once checked)
 
 ## Tests
 `python3 -m unittest tests.test_hermit`
+
+## Teach (train Ollama from your answers)
+`/teach.html` shows one chat at a time with the marks of two readers (for example Ollama and Claude). A teacher answers two blocks: T, I, E, then Toxic and High Risk. Each answer is saved at once.
+
+- **Who may teach:** the owner and the teachers the owner invites (Teach page, Owner tools, Invite). A teacher gets a one-time link that sets a password and an authenticator key, the same sign-in as every account. A teacher sees nothing else in the dashboard.
+- **Where the data lives:** `teach.db` next to `hermit.db`. It holds chat text, so it is a separate file and `hermit.db` keeps its promise of numbers only. Real chats are stored only with the consent flag and with people masked as P1, P2.
+- **Loading chats:** `python3 ../accuracy/teach_queue.py --chats CHATS.json --a READING_A.json --b READING_B.json --url http://127.0.0.1:8810 --key $HERMIT_INGEST_KEY` (see the top of that file). The queue holds every chat where the two readers differ plus a fixed 10% of the chats where they agree. About one in five items is held out of training and is used only to check the result.
+- **Training:** on the Mac. Owner tools has two download links (training file, held-out file). `../accuracy/train_on_mac/README.md` has the steps.
+

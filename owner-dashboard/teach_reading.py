@@ -1,0 +1,82 @@
+"""Turns one engine reading of a chat into the marks the Teach page shows, and compares two readings.
+
+A reading has five marks, all by message position (0 is the first message):
+  T, I, E   the first message at FEM stage 1, 2 and 3 (one each, always in that order, any may be missing)
+  tox       messages with toxic wording: a TEM match at stage 2 or higher that counts and is not game banter
+  hr        messages that carry a High Risk act
+"""
+from __future__ import annotations
+import hashlib
+
+MARKS = ("T", "I", "E")
+EXTRA = ("tox", "hr")
+STAGE_OF = {"T": 1, "I": 2, "E": 3}
+
+
+def marks_from_result(res: dict, n: int) -> dict:
+    """res is the engine's job result (with the escalation track). n is the number of messages."""
+    fem = [0] * n
+    for exr in ((res.get("fem") or {}).get("exchange_results") or []):
+        for bm in (exr.get("loud") or {}).get("by_message") or []:
+            i = int(bm["n"]) - 1
+            if 0 <= i < n:
+                fem[i] = int(bm["stage"])
+    tem = ((res.get("safety") or {}).get("tem") or {})
+    tox, hr = set(), set()
+    for m in tem.get("matches") or []:
+        i = int(m["n"]) - 1
+        if not 0 <= i < n:
+            continue
+        if m.get("hr"):
+            hr.add(i)
+        elif int(m.get("stage", 0)) >= 2 and m.get("counted", True) and not m.get("game_banter"):
+            tox.add(i)
+    return marks_from_stages(fem, sorted(tox), sorted(hr))
+
+
+def marks_from_stages(fem: list[int], tox=(), hr=()) -> dict:
+    out: dict = {}
+    for k in MARKS:
+        i = next((j for j, s in enumerate(fem) if s >= STAGE_OF[k]), None)
+        if i is not None:
+            out[k] = i
+    out["tox"] = sorted(set(tox))
+    out["hr"] = sorted(set(hr))
+    return out
+
+
+def in_order(m: dict) -> bool:
+    """T, then I, then E, each on a later message than the one before. A mark may be missing."""
+    v = [m[k] for k in MARKS if m.get(k) is not None]
+    return all(b > a for a, b in zip(v, v[1:]))
+
+
+def diffs(a: dict, b: dict) -> list[str]:
+    """Which of the five marks differ between two readings."""
+    out = [k for k in MARKS if a.get(k) != b.get(k)]
+    out += [k for k in EXTRA if sorted(a.get(k) or []) != sorted(b.get(k) or [])]
+    return out
+
+
+def block_of(mark: str) -> str:
+    return "tie" if mark in MARKS else "th"
+
+
+def differing_blocks(a: dict, b: dict) -> set[str]:
+    return {block_of(k) for k in diffs(a, b)}
+
+
+def held_out(item_id: str, share: float = 0.2) -> bool:
+    """Fixed by the item, so the same item is held out every time the queue is rebuilt."""
+    h = int(hashlib.sha256(item_id.encode()).hexdigest()[:8], 16) / 0xFFFFFFFF
+    return h < share
+
+
+def pick_queue(items: list[dict], agree_share: float = 0.10, seed: str = "teach") -> list[dict]:
+    """Every item where the two readers differ, then a fixed 10% sample of the items where they agree.
+    The sample is chosen by hashing the item id, so it does not change between runs."""
+    dis = [i for i in items if diffs(i["a"], i["b"]) or not in_order(i["a"]) or not in_order(i["b"])]
+    agr = [i for i in items if i not in dis]
+    agr.sort(key=lambda i: hashlib.sha256((seed + i["id"]).encode()).hexdigest())
+    take = max(1, round(len(agr) * agree_share)) if agr else 0
+    return dis + agr[:take]
