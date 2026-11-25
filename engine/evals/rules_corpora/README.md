@@ -6,8 +6,8 @@ Made on 2026-11-12 by two independent reviewers of round 4 (HANDOFF section "Rou
 
 ## How to use after a change
 ```bash
-cd /Users/felixa/Documents/GitHub/PTB-app
-PY=/Users/felixa/VitoApp/.venv/bin/python          # any Python 3.10+ with the app's packages
+cd ~/Documents/GitHub/PTB-app
+PY=~/VitoApp/.venv/bin/python          # any Python 3.10+ with the app's packages
 # 1. the texts as JSON lists of strings (the harness reads that)
 $PY -c "import json; [json.dump([m['t'] for m in json.load(open(f'evals/rules_corpora/{n}.json'))], open(f'/tmp/{n}_texts.json','w')) for n in ('benign_c','hostile_d')]"
 # 2. read them with the code BEFORE your change (a folder that holds ptb_app: a copy of server/ made before you edit) and AFTER (server/)

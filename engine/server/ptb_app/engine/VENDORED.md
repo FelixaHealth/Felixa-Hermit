@@ -2,7 +2,7 @@
 
 This folder is a COPY of the Pre-Toxic Behaviour engine of the Felixa app. Do not edit it here; change it in the source and copy it again.
 
-- Source repository: `/Users/felixa/Documents/GitHub/Felixa-ptb` (git worktree of the Felixa app, branch `build/early-pattern-engine`)
+- Source repository: `~/Documents/GitHub/Felixa-ptb` (git worktree of the Felixa app, branch `build/early-pattern-engine`)
 - Source commit: `6fd1876fa80b34c417f73bf62b27b6df56fe768d` ("Apply the first round of adversarial-review fixes to the Pre-Toxic Behaviour engine (checkpoint, not final)")
 - Contract: `docs/ptb/design.md` in the source; reasons: `design-decisions.md`; risk scale: `risk-scale-v1.md`
 - Engine version: `ptb-engine-1.0.0`, cues `ptb-cues-1`, risk `ptb-risk-1.0.0`, catalogue `ptb-catalogue-1.0.0`

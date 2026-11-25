@@ -2,7 +2,7 @@
 
 ## Phase 1 (2026-11-14): data model, checker, signs, behaviour signals, gate
 
-**Built.** Package `server/ptb_app/felixa_fem/` (standard library only; imports nothing from `ptb_app` or `felixa_core`; no model calls) and `server/ptb_app/fem_adapter.py` (the only part that imports the app). Tests: `tests/test_felixa_fem.py`, `tests/test_fem_adapter.py` (46 tests pass), `tests/test_felixa_core.py` still passes (36). The 15-minute full suite was not run. Tests use the Python of `/Users/felixa/VitoApp/.venv` because the system Pythons lack starlette; `.venv` in this folder does not exist.
+**Built.** Package `server/ptb_app/felixa_fem/` (standard library only; imports nothing from `ptb_app` or `felixa_core`; no model calls) and `server/ptb_app/fem_adapter.py` (the only part that imports the app). Tests: `tests/test_felixa_fem.py`, `tests/test_fem_adapter.py` (46 tests pass), `tests/test_felixa_core.py` still passes (36). The 15-minute full suite was not run. Tests use the Python of `~/VitoApp/.venv` because the system Pythons lack starlette; `.venv` in this folder does not exist.
 
 **Not built in phase 1** (predicates, tracks and marks came in phase 2, below): outlook, AI reader, engine switch, rater tool. `analyze_phase1` gives events, behaviour signals, the gate and notes only.
 
@@ -364,7 +364,7 @@ The owner decided: "Make it default. Never allow not to read. Always read." This
 
 
 ## First test on public chats (CGA-WIKI), 2026-11-15
-- Data: Wikipedia Conversations Gone Awry (ConvoKit, 4,188 conversations, 30,021 comments), downloaded to `/Users/felixa/fem_public/` outside the repo with the owner's OK (45.2 MB zip). No licence file came with it; do not share it. Not in Google Drive (owner chose to skip; the connector limit is 10 MB).
+- Data: Wikipedia Conversations Gone Awry (ConvoKit, 4,188 conversations, 30,021 comments), downloaded to `~/fem_public/` outside the repo with the owner's OK (45.2 MB zip). No licence file came with it; do not share it. Not in Google Drive (owner chose to skip; the connector limit is 10 MB).
 - Code: `evals/fem_public/import_cga_wiki.py` (conversations to FEM chats; section headers dropped) and `evals/fem_public/score_cga.py` (FEM against the crowd label "the conversation reaches a personal attack").
 - Result (agreement with crowd labels on this one question; not accuracy; not stage accuracy): see step D in `FEM_OPEN_STEPS.md`. Word rules alone flag stage 2+ in 41% of attack chats and 2.9% of others (838 test chats); with the reader, 65% and 5% on a balanced 200-chat sample. Every attack conversation ends on the attack comment, so this is detection at the end, not early warning.
 - Limits: talk-page chats are short (median 6 comments) and two-to-few people, not group chats; "no attack" chats are not guaranteed calm; one reader model; one sample.
@@ -439,12 +439,12 @@ The owner decided: "Make it default. Never allow not to read. Always read." This
 - Criterion 2 (real Wikipedia chats): no clear winner. Criterion 3: the early-warning mark lifts about 3 times on the test split; a second sample (the validation split, 837 cut chats) is being read. Criterion 4 (calm real chats) needs a download and the owner's yes. So FEM stays a setting and the Core stays the default.
 
 ## Criterion 3 on the validation split (2026-11-16)
-- 838 Wikipedia chats (420 with an attack on the last comment, 418 without), read without the last comment, reader `fem2` on qwen2.5:32b. Agreement with crowd labels; not accuracy. Script `evals/fem_public/score_early.py --already-cut`; result `/Users/felixa/fem_public/score_early_valcut.json`.
+- 838 Wikipedia chats (420 with an attack on the last comment, 418 without), read without the last comment, reader `fem2` on qwen2.5:32b. Agreement with crowd labels; not accuracy. Script `evals/fem_public/score_early.py --already-cut`; result `~/fem_public/score_early_valcut.json`.
 - Early warning (W): in 10.5% of attack chats and 2.9% of other chats (rate ratio about 3.6); 78.6% of W flags were attack chats against a base of 50.1%. Start mark (Y): 20.7% against 7.4%. Stage 1 or higher: 56.2% against 26.6%. Core stage 2 or higher: 36.0% against 14.4%.
 - Reading: the lift of about 3 times holds on a second sample, so criterion 3 holds for W. W is rare (about 1 in 10 attack chats), so it is a flag with low reach, not a predictor. Criterion 4 (calm chats) still needs the owner's yes for a download. Core stays the default.
 
 ## Criterion 4: Ubuntu IRC help chats (2026-11-16)
-- Data: Ubuntu Dialogue Corpus v1.0, `ubuntu_dialogs.tgz` (552,499,372 bytes) from cs.mcgill.ca/~jpineau/datasets/ubuntu-corpus-1.0/, downloaded with the owner's yes; kept outside the repo in `/Users/felixa/fem_public/`. Sample: 300 chats of 6 to 40 messages from three folders (`evals/fem_public/import_ubuntu.py`). No label says they are calm; they are help chats, so any stage 2 or higher is only a rough "wrong flag" count.
+- Data: Ubuntu Dialogue Corpus v1.0, `ubuntu_dialogs.tgz` (552,499,372 bytes) from cs.mcgill.ca/~jpineau/datasets/ubuntu-corpus-1.0/, downloaded with the owner's yes; kept outside the repo in `~/fem_public/`. Sample: 300 chats of 6 to 40 messages from three folders (`evals/fem_public/import_ubuntu.py`). No label says they are calm; they are help chats, so any stage 2 or higher is only a rough "wrong flag" count.
 - Reader `fem2` on qwen2.5:32b read all 300 (no failed windows). Core and FEM got the same proposals. Share of chats at stage 2 or higher: Core with reader 7.7% (about 23 chats), FEM with reader 2.0% (about 6). Stage 3 or higher: Core 1.3%, FEM 0.0%. Stage 1 or higher: Core 18.0%, FEM 14.7%. Words alone: both 0%.
 - Reading: criterion 4 holds (FEM's rate is not higher; it is lower). Limits: one sample of 300, no human check that the chats are calm, one reader model. Agreement-style numbers only; not accuracy.
 - Status of the five criteria: 1 met, 2 no clear winner, 3 met, 4 met, 5 not yet re-checked in a browser. Core stays the default until the owner decides.

@@ -222,7 +222,7 @@ Not met today. Each needs an owner and a date.
 
 1. ~~Approve and freeze the targets in section 10.~~ Done 2026-11-14.
 2. What is one "use"? Who is the first customer? That decides the first setting to validate.
-3. Which profiles to start with (Kids, General, Gaming and adults), and what Vibe Check set for each (`/Users/felixa/Documents/GitHub/Felixa-BEI-app-with-Vibe-Check`, not yet read).
+3. Which profiles to start with (Kids, General, Gaming and adults), and what Vibe Check set for each (`~/Documents/GitHub/Felixa-BEI-app-with-Vibe-Check`, not yet read).
 4. Whether the early warning W setting the outlook to at least medium is right.
 5. Whether a children's setting is validated at all before safeguarding rules and consent are in place.
 
