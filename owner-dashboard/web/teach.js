@@ -444,6 +444,7 @@ async function load() {
 async function answer(step, v) {
   if (S.busy) return;
   if (v === "n" && S.pick !== step) { startPick(step); return; }
+  if ((v === "a" || v === "b") && step === 0 && !okOrder(v === "a" ? S.it.a : S.it.b)) { S.msg = "That reading breaks the T, I, E order. Mark it yourself."; render(); return; }
   if (v === "z") S.own = fresh();
   if (v === "n" && step === 0 && !okOrder(S.own)) return;
   const own = v === "n" || v === "z" ? JSON.parse(JSON.stringify(S.own)) : null;

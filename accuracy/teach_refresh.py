@@ -22,7 +22,7 @@ if __name__ == "__main__":
     ap.add_argument("--reader-a", default="ollama"); ap.add_argument("--reader-b", default="claude"); ap.add_argument("--prefix", default="")
     o = ap.parse_args()
     chats, pa, pb = json.load(open(o.chats)), json.load(open(o.a)), json.load(open(o.b))
-    refreshed = frozen = missing = 0
+    refreshed = frozen = missing = dropped = 0
     for k, ex in chats.items():
         item_id = f"{o.prefix}{k}"
         if not S.get_item(item_id):
@@ -30,7 +30,7 @@ if __name__ == "__main__":
         if k not in pa or k not in pb:
             missing += 1; continue
         n = len(S.get_item(item_id)["messages"])
-        frozen += S.freeze_answers(item_id)
+        f, d = S.freeze_answers(item_id); frozen += f; dropped += d
         S.set_readings(item_id, marks(pa[k], n), marks(pb[k], n), [min(4, max(0, int(s))) for s in (pb[k]["fem"] or pa[k]["fem"])[:n]], o.reader_a, o.reader_b)
         refreshed += 1
-    print(f"refreshed {refreshed} chats ({frozen} answers turned into the teacher's own marks, {missing} chats without a new reading)")
+    print(f"refreshed {refreshed} chats ({frozen} answers turned into the teacher's own marks, {dropped} answers sent back because the chosen reading broke the T, I, E order, {missing} chats without a new reading)")

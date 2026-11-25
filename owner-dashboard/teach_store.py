@@ -133,13 +133,18 @@ def freeze_answers(item_id: str) -> int:
     it = get_item(item_id)
     if not it:
         raise LookupError("no such item")
-    n, done = len(it["messages"]), 0
+    n, done, dropped = len(it["messages"]), 0, 0
     with db() as c:
         for r in c.execute("SELECT block, teacher, choice FROM answers WHERE item_id=? AND choice IN ('a','b')", (item_id,)).fetchall():
-            own = clean_own(truth(it, r["block"], r["choice"], None), n, r["block"])
+            try:
+                own = clean_own(truth(it, r["block"], r["choice"], None), n, r["block"])
+            except ValueError:      # the chosen reading broke the T, I, E order: it was never a usable answer, so it goes back to the teacher
+                c.execute("DELETE FROM answers WHERE item_id=? AND block=? AND teacher=?", (item_id, r["block"], r["teacher"]))
+                dropped += 1
+                continue
             c.execute("UPDATE answers SET choice='n', own=? WHERE item_id=? AND block=? AND teacher=?", (json.dumps(own), item_id, r["block"], r["teacher"]))
             done += 1
-    return done
+    return done, dropped
 
 
 def set_readings(item_id: str, a: dict, b: dict, stages: list | None = None, reader_a: str | None = None, reader_b: str | None = None):
@@ -263,6 +268,8 @@ def save_answer(item_id: str, block: str, teacher: str, choice: str, own=None, m
     if not it:
         raise LookupError("no such item")
     n = len(it["messages"])
+    if choice in ("a", "b") and block == "tie" and not R.in_order(it[choice]):
+        raise ValueError("that reading breaks the T, I, E order: mark it yourself")
     stored = None
     if choice == "n":
         stored = json.dumps(clean_own(own, n, block))

@@ -142,13 +142,18 @@ class Store(unittest.TestCase):
         S.add_item("a", "sample", MSGS, A, B)
         S.save_answer("a", "tie", "t@x.org", "b"); S.save_answer("a", "th", "t@x.org", "a")
         before = {r["block"]: r["target"] for r in S.export_rows(False) + S.export_rows(True) if r["id"] == "a"}
-        self.assertEqual(S.freeze_answers("a"), 2)
+        self.assertEqual(S.freeze_answers("a"), (2, 0))
         S.set_readings("a", {"T": 0, "tox": [], "hr": []}, {"T": 0, "I": 1, "tox": [1], "hr": []}, [0] * 8)
         after = {r["block"]: r["target"] for r in S.export_rows(False) + S.export_rows(True) if r["id"] == "a"}
         self.assertEqual(before["tie"], after["tie"])                                    # reader b's old marks are now the teacher's own
         self.assertEqual(before["th"]["tox"], after["th"]["tox"])
         self.assertEqual(S.get_item("a")["a"]["T"], 0)                                   # and the item carries the new readings
         self.assertIn("tie", S.get_item("a")["blocks"])
+
+    def test_a_reading_that_breaks_the_order_cannot_be_chosen(self):
+        S.add_item("a", "sample", MSGS, {"T": 4, "I": 2, "tox": [], "hr": []}, B)
+        with self.assertRaises(ValueError): S.save_answer("a", "tie", "t@x.org", "a")
+        S.save_answer("a", "tie", "t@x.org", "b")                                        # the other reading is fine
 
     def test_own_marks_are_checked(self):
         S.add_item("a", "sample", MSGS, A, B)
