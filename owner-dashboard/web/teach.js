@@ -44,7 +44,7 @@ function logo(name, s = 22) {
 }
 
 /* ---------- state ---------- */
-const S = { it: null, progress: null, cur: {}, pick: false, own: { tox: [], hr: [] }, sel: "T", err: "", legend: false, unfold: {}, hist: [], t0: Date.now(), msg: "", me: null, busy: false, tools: false, tdata: null, invite: '' };
+const S = { it: null, progress: null, cur: {}, pick: false, own: { tox: [], hr: [] }, sel: "T", err: "", legend: false, unfold: {}, hist: [], t0: Date.now(), msg: "", me: null, busy: false, tools: false, tdata: null, invite: '', add: { open: false, file: null, rights: false, claude: true, job: null, st: null, err: '', timer: null } };
 const KINDS = [MK, EX], KEYS = ["tie", "th"];
 const LA = (s) => logo(S.it.reader_a, s), LB = (s) => logo(S.it.reader_b, s), LAB = (s) => LA(s) + LB(s);
 const fresh = () => ({ tox: [], hr: [] });
@@ -160,6 +160,66 @@ function render() {
   if ($("#back")) $("#back").onclick = () => { S.pick = false; S.err = ""; render(); };
 }
 
+/* ---------- add chats: any file the engine reads, two readers, into the queue ---------- */
+const bytes = (n) => (n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB");
+function addHTML() {
+  const A = S.add;
+  if (!A.open) return `<button class="b chg" id="addbtn">Add chats</button>`;
+  const st = A.st;
+  if (A.job && st && ["queued", "reading"].includes(st.state)) {
+    const total = st.windows || 0, done = Math.min(st.a_done || 0, st.b_done || 0);
+    return `<div class="up"><div class="steps"><span>1 Choose</span> › <span class="on">2 Reading</span> › <span>3 Queue</span></div><h2>Reading the chats…</h2>
+      <p>${esc(A.file.name)} · ${st.messages ? st.messages + " messages · " : ""}${total ? total + " windows" : "reading the file"}</p>
+      <progress class="prog wide" max="${Math.max(1, total)}" value="${done}"></progress>
+      <table class="tbl"><tr><td>Reader A (${esc(st.reader_a || "…")})</td><td>${st.a_done || 0} of ${total}</td></tr><tr><td>Reader B (${esc(st.reader_b || "…")})</td><td>${st.b_done || 0} of ${total}</td></tr></table>
+      <div class="note">You can leave this page. The queue fills in the background.</div>
+      <div class="row"><span class="sp"></span><button class="b chg" id="canceljob">Cancel</button></div></div>`;
+  }
+  if (A.job && st && st.state === "done") {
+    return `<div class="up"><div class="steps"><span>1 Choose</span> › <span>2 Reading</span> › <span class="on">3 Queue</span></div><h2>${st.added} ${st.added === 1 ? "chat is" : "chats are"} ready to teach</h2>
+      <p>${esc(A.file.name)} · the original file was not kept</p>
+      <table class="tbl"><tr><td>Windows read</td><td>${st.windows}</td></tr><tr><td>Where the readers differ</td><td>${st.differ}</td></tr><tr><td>Agreed (10% sample)</td><td>${st.agreed_in_sample}</td></tr><tr><td>Skipped: agreed, not in the sample</td><td>${st.skipped}</td></tr><tr><td>Held out for the check</td><td>${st.held_out}</td></tr></table>
+      <div class="note">Held-out items look like the others, but they are never used for training.</div>
+      <div class="row"><button class="b chg" id="addagain">Add another file</button><span class="sp"></span><button class="go" id="startteach">Start teaching</button></div></div>`;
+  }
+  const msg = A.job && st && st.state === "failed" ? st.error : A.job && st && st.state === "cancelled" ? "Cancelled. Nothing was added." : A.err;
+  return `<div class="up"><div class="steps"><span class="on">1 Choose</span> › <span>2 Reading</span> › <span>3 Queue</span></div><h2>Add chats to the queue</h2>
+    <p>Upload a chat export of any kind the engine reads: WhatsApp, Slack, Teams, Discord, Telegram, Instagram, Messenger, CSV, JSON, text, PDF, Word, Excel, web pages, mail, message databases and archives. People are masked, long chats are cut into windows, the readers mark them. The file is not kept.</p>
+    ${msg ? `<div class="note err">${esc(msg)}</div>` : ""}
+    <label class="drop${A.file ? " has" : ""}" for="addfile"><b>${A.file ? esc(A.file.name) : "Choose a file"}</b><span>${A.file ? bytes(A.file.size) + " · click to choose another" : "Up to 25 MB"}</span></label><input id="addfile" type="file" class="hid">
+    <label class="chk"><input type="checkbox" id="addrights" ${A.rights ? "checked" : ""}><span><b>These are real chats and I have the right to use them for teaching.</b><small>People are masked as P1, P2. Names written inside a message stay visible to teachers.</small></span></label>
+    <label class="chk"><input type="checkbox" checked disabled><span><b>Ollama reads them.</b><small>The text goes to your own Ollama only. If Ollama is not running, the word rules stand in.</small></span></label>
+    <label class="chk warn"><input type="checkbox" id="addclaude" ${A.claude ? "checked" : ""}><span><b>Also let Claude read them as a second opinion.</b><small>Sends the masked text to Anthropic through your Claude login. Without it, the second reader is the word rules.</small></span></label>
+    <div class="row"><button class="b chg" id="addclose">Close</button><span class="sp"></span><button class="go${A.file && A.rights ? "" : " off"}" id="addgo" ${A.file && A.rights ? "" : "disabled"}>Add to queue</button></div></div>`;
+}
+function stopPoll() { if (S.add.timer) { clearInterval(S.add.timer); S.add.timer = null; } }
+async function poll() {
+  const A = S.add; if (!A.job) return;
+  try { A.st = await api("/api/teach/upload/" + A.job); } catch (e) { A.err = e.message; stopPoll(); }
+  if (A.st && !["queued", "reading"].includes(A.st.state)) { stopPoll(); if (A.st.state === "done") { try { S.progress = (await api("/api/teach/next")).progress; } catch (e) { /* the page still works */ } } }
+  render();
+}
+function wireAdd() {
+  const A = S.add, $$ = (s) => document.querySelector(s);
+  if ($$("#addbtn")) $$("#addbtn").onclick = () => { A.open = true; render(); };
+  if ($$("#addclose")) $$("#addclose").onclick = () => { A.open = false; A.err = ""; if (A.st && A.st.state !== "done") { A.job = null; A.st = null; } render(); };
+  if ($$("#addfile")) $$("#addfile").onchange = (e) => { A.file = e.target.files[0] || null; A.err = ""; render(); };
+  if ($$("#addrights")) $$("#addrights").onchange = (e) => { A.rights = e.target.checked; render(); };
+  if ($$("#addclaude")) $$("#addclaude").onchange = (e) => { A.claude = e.target.checked; };
+  if ($$("#addgo")) $$("#addgo").onclick = async () => {
+    A.err = "";
+    try {
+      const r = await fetch(`/api/teach/upload?rights=1&claude=${A.claude ? 1 : 0}`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/octet-stream", "X-Filename": A.file.name.slice(0, 120) }, body: A.file });
+      if (r.status === 401) { location.href = "/login.html"; return; }
+      const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "The file was not accepted");
+      A.job = d.job; A.st = { state: "queued" }; stopPoll(); A.timer = setInterval(poll, 1500); render();
+    } catch (e) { A.err = e.message; render(); }
+  };
+  if ($$("#canceljob")) $$("#canceljob").onclick = async () => { try { await api("/api/teach/upload/" + A.job + "/cancel", {}); } catch (e) { A.err = e.message; } };
+  if ($$("#addagain")) $$("#addagain").onclick = () => { Object.assign(A, { file: null, job: null, st: null, err: "" }); render(); };
+  if ($$("#startteach")) $$("#startteach").onclick = async () => { A.open = false; S.tools = false; Object.assign(A, { file: null, job: null, st: null }); await load(); };
+}
+
 /* ---------- owner tools: invite teachers, see the numbers, download the files ---------- */
 function toolsHTML() {
   if (!S.me || !S.me.owner) return "";
@@ -174,11 +234,13 @@ function toolsHTML() {
    <div class="trow"><b>Teachers</b><span>${d.teachers.length ? d.teachers.map((e) => `${esc(e)} <button class="b chg rm" data-rm="${esc(e)}">Remove</button>`).join(" · ") : "none yet"}</span></div>
    <div class="trow"><b>Invite</b><span><input id="inv" type="email" placeholder="teacher@example.com" maxlength="200"><button class="b chg" id="invbtn">Invite</button></span></div>
    ${S.invite ? `<div class="trow"><b>Link</b><span class="mono">${esc(location.origin + S.invite)}</span></div><p class="hint">Send this link to the teacher. It sets their password and shows their authenticator key. It works once, for 72 hours.</p>` : ""}
-   <div class="trow"><b>Files</b><span><a href="/api/teach/export/train" download>Training file</a> · <a href="/api/teach/export/heldout" download>Held-out file</a> (for the Mac)</span></div></div>`;
+   <div class="trow"><b>Files</b><span><a href="/api/teach/export/train" download>Training file</a> · <a href="/api/teach/export/heldout" download>Held-out file</a> (for the Mac)</span></div>
+   ${addHTML()}</div>`;
 }
 async function loadTools() { const [stats, t] = await Promise.all([api("/api/teach/stats"), api("/api/teach/teachers")]); S.tdata = { stats, teachers: t.teachers }; render(); }
 function wireTools() {
   const b = $("#toolsbtn"); if (!b) return;
+  wireAdd();
   b.onclick = () => { S.tools = !S.tools; if (S.tools) { S.tdata = null; render(); loadTools().catch((e) => { S.msg = e.message; render(); }); } else render(); };
   document.querySelectorAll("[data-rm]").forEach((x) => (x.onclick = async () => { try { await api("/api/teach/teachers/remove", { email: x.dataset.rm }); await loadTools(); } catch (e) { S.msg = e.message; render(); } }));
   if ($("#invbtn")) $("#invbtn").onclick = async () => {

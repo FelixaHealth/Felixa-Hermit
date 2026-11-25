@@ -1,10 +1,17 @@
 """Routes of the Teach page. Teachers and the owner may teach; only the owner invites teachers, loads items and exports.
 Signed-in checks and the same-origin check for browsers happen in server.py before these run."""
 from __future__ import annotations
-import hmac, json, re
+import hmac, json, re, threading, logging
+from urllib.parse import parse_qs, urlsplit
 import auth, config, store
 import teach_reading as R
 import teach_store as T
+import teach_ingest as I
+
+log = logging.getLogger("hermit")
+MAX_UPLOAD = 25 * 1024 * 1024
+_JOBS: dict = {}
+_JOBS_LOCK = threading.Lock()
 
 MAX_ITEMS_BODY = 6 * 1024 * 1024
 EMAIL = re.compile(r"[^@\s]{1,64}@[^@\s]{1,200}")
@@ -41,6 +48,12 @@ def get(h, p: str, who):
         h._json(200, {"teachers": T.teachers()}); return True
     if p == "/api/teach/stats":
         h._json(200, stats()); return True
+    m = re.fullmatch(r"/api/teach/upload/([A-Za-z0-9_-]{6,40})", p)
+    if m:
+        j = _JOBS.get(m.group(1))
+        if not j:
+            h._err(404, "Not found"); return True
+        h._json(200, {k: v for k, v in j.items() if k not in ("cancel",)}); return True
     m = re.fullmatch(r"/api/teach/export/(train|heldout)", p)
     if m:
         rows = T.export_rows(m.group(1) == "heldout")
@@ -79,6 +92,14 @@ def post(h, p: str, who):
         h._json(200, {"ok": True, "progress": T.progress(who[0])}); return True
     if not owner:
         h._err(404, "Not found"); return True
+    if p == "/api/teach/upload":
+        upload(h, who); return True
+    m = re.fullmatch(r"/api/teach/upload/([A-Za-z0-9_-]{6,40})/cancel", p)
+    if m:
+        j = _JOBS.get(m.group(1))
+        if not j:
+            h._err(404, "Not found"); return True
+        j["cancel"] = True; h._json(200, {"ok": True}); return True
     if p in ("/api/teach/teachers", "/api/teach/teachers/remove"):
         b = h._body(); email = str(b.get("email", "")).strip().lower()
         if not EMAIL.fullmatch(email):
@@ -116,3 +137,35 @@ def load_items(h, who):
     if who:
         store.audit(who[0], "teach.load", None, f"{added} added")
     h._json(200, {"added": added, "skipped": skipped, "errors": errors[:20]})
+
+
+def upload(h, who):
+    """The owner adds a chat file. The rights box is required. The Claude box says whether Claude may read the masked text as the second reader (the engine sends it to Anthropic through the login).
+    The body is the file itself; X-Filename carries its name. The reading runs in the background; ask GET /api/teach/upload/<job>."""
+    q = parse_qs(urlsplit(h.path).query)
+    if q.get("rights", ["0"])[0] != "1":
+        h._err(400, "Confirm that you have the right to use these chats for teaching"); return
+    use_claude = q.get("claude", ["0"])[0] == "1"
+    n = int(h.headers.get("Content-Length") or 0)
+    if not 0 < n <= MAX_UPLOAD:
+        h._err(413, "The file is empty or larger than 25 MB"); return
+    with _JOBS_LOCK:
+        if any(j["state"] in ("queued", "reading") for j in _JOBS.values()):
+            h._err(409, "A file is already being read. Wait for it to finish, or cancel it."); return
+        data = h.rfile.read(n)
+        jid = auth.new_token()[:12].replace("-", "x").replace("_", "y")
+        job = {"id": jid, "state": "queued", "step": "file", "error": None, "cancel": False, "claude": use_claude}
+        _JOBS[jid] = job
+    name = (h.headers.get("X-Filename") or "chat.txt")[:120]
+    store.audit(who[0], "teach.upload", None, f"{len(data)} bytes, claude={int(use_claude)}")
+
+    def work():
+        try:
+            I.run(job, name, data, use_claude)
+        except I.Cancelled:
+            job.update(state="cancelled", error=None)
+        except Exception as e:
+            log.warning("teach upload failed: %s", type(e).__name__)
+            job.update(state="failed", error=str(e) if isinstance(e, RuntimeError) else "The file could not be read. Check that it is a chat export and try again.")
+    threading.Thread(target=work, daemon=True).start()
+    h._json(200, {"job": jid})

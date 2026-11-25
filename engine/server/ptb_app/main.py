@@ -684,6 +684,14 @@ def create_app() -> FastAPI:
     def forget(upload_id: str):
         store.forget_upload(upload_id); return {"ok": True}
 
+    @app.get("/api/uploads/{upload_id}/messages")
+    def upload_messages(upload_id: str):
+        """The messages of an upload exactly as the file reader found them (who, text, when). For Hermit Teach: the owner's own upload, read back by the dashboard on the same computer, so the one file reader
+        (every kind of file in `filetypes`) serves the Teach page too. Nothing is added or kept: the upload still expires like any other, and the caller deletes it when done."""
+        up = store.upload(upload_id)
+        if up is None: return err(404, "upload_not_found", "That file is gone. Please upload your chat again.")
+        return {"format": up["format"], "ignored": up.get("ignored", 0), "messages": [{"n": m["n"], "who": m["who"], "text": m["text"], "at": parsing.iso(m["t"])} for m in up["messages"]]}
+
     # ---- analysis
     @app.post("/api/analyse")
     def analyse(body: AnalyseIn):
