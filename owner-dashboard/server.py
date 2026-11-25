@@ -244,7 +244,7 @@ class H(BaseHTTPRequestHandler):
 
     def _reset_done(self):
         b = self._body(); tok = str(b.get("token", "")); pw = str(b.get("password", ""))
-        if len(pw) < 12 or len(pw) > 200: return self._err(400, "Use a password of at least 12 characters")
+        if len(pw) < config.MIN_PASSWORD or len(pw) > 200: return self._err(400, f"Use a password of at least {config.MIN_PASSWORD} characters")
         secret = auth.new_totp_secret(); email = store.complete_reset(auth.token_hash(tok), auth.hash_password(pw), secret)
         if not email: return self._err(404, "This link is not valid any more")
         store.audit(email, "reset_done")
@@ -257,13 +257,13 @@ class H(BaseHTTPRequestHandler):
         key = f"pw|{who[0]}"
         if auth.blocked(key): return self._err(429, "Too many attempts. Try again in 15 minutes.")
         if not auth.check_password(str(b.get("current", ""))[:200], u["pw_hash"]): auth.fail(key); return self._err(400, "Your current password is not right")
-        if len(new) < 12 or len(new) > 200: return self._err(400, "Use a password of at least 12 characters")
+        if len(new) < config.MIN_PASSWORD or len(new) > 200: return self._err(400, f"Use a password of at least {config.MIN_PASSWORD} characters")
         store.change_password(who[0], auth.hash_password(new), auth.token_hash(self._token())); store.audit(who[0], "password_change")
         auth.clear(key); self._json(200, {"ok": True})
 
     def _accept(self):
         b = self._body(); tok = str(b.get("token", "")); pw = str(b.get("password", ""))
-        if len(pw) < 12 or len(pw) > 200: return self._err(400, "Use a password of at least 12 characters")
+        if len(pw) < config.MIN_PASSWORD or len(pw) > 200: return self._err(400, f"Use a password of at least {config.MIN_PASSWORD} characters")
         if not store.read_invite(auth.token_hash(tok)): return self._err(404, "This invitation is not valid any more")
         secret = auth.new_totp_secret()
         email = store.accept_invite(auth.token_hash(tok), auth.hash_password(pw), secret)
