@@ -2540,6 +2540,7 @@ div[style*='70px 64px 1fr auto']>span:nth-child(3){white-space:nowrap;overflow:h
 .man p{margin:0 0 8px}
 .man ul{margin:0 0 8px;padding-left:20px}
 .man li{margin:3px 0}
+.man-fig{margin:10px 0 14px;overflow-x:auto}.man-fig svg{display:block;width:100%;max-width:720px;height:auto;font-family:inherit}.man-fig figcaption{font-size:12px;color:var(--ink2);margin-top:4px}
 .man-go{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
 @media(max-width:700px){#pr-grid .pr-card svg{min-width:0!important;max-width:100%!important;width:100%!important;height:auto!important}}
 #manual .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -3271,6 +3272,8 @@ section#ov-chart,section#ov-chart *{--ink:#cfefff;--ink2:#8fd8ea;--ink3:#6aa7ba;
   </div>
   <button class="grp grpbtn g-appx" id="ap-fold" type="button" aria-expanded="false" aria-controls="ap-items"><svg class="wpic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.500-2 10-.5V19c-2.500-1.500-6-1.500-10 .5-4-2-7.500-2-10-.5z"/><path d="M12 6v13.500"/></svg>Appendix<span class="chev" aria-hidden="true">&#9656;</span></button>
   <div id="ap-items" class="hide">
+  <button class="nv" data-s="man-run" data-title="Running an analysis"><i class="dot d-s1"></i>Running an analysis</button>
+  <button class="nv" data-s="man-chat" data-title="Felixa Chat"><i class="dot d-s1"></i>Felixa Chat</button>
   <button class="nv" data-s="bpt" data-title="Behaviour Patterns"><i class="dot d-s3"></i>Behaviour Patterns</button>
   <button class="nv" data-s="deciphier" data-title="Deciphier"><i class="dot d-s1"></i>Deciphier</button>
   <button class="nv nvfold" id="mn-fold" type="button" aria-expanded="false" aria-controls="mn-items"><i class="dot d-s1"></i>Manuals<span class="chev" aria-hidden="true">&#9656;</span></button>
@@ -3281,8 +3284,6 @@ section#ov-chart,section#ov-chart *{--ink:#cfefff;--ink2:#8fd8ea;--ink3:#6aa7ba;
     <button class="nv" data-s="man-hr" data-title="Manual: High Risk"><i class="dot d-hr"></i>High Risk</button>
     <button class="nv" data-s="man-chart" data-title="Manual: Stage chart and Traction"><i class="dot d-s2"></i>Stage chart and Traction</button>
     <button class="nv" data-s="man-map" data-title="Manual: Pattern Map and Flags"><i class="dot d-s1"></i>Pattern Map and Flags</button>
-    <button class="nv" data-s="man-run" data-title="Manual: Running an analysis"><i class="dot d-s1"></i>Running an analysis</button>
-    <button class="nv" data-s="man-chat" data-title="Manual: Felixa Chat"><i class="dot d-s1"></i>Felixa Chat</button>
   </div>
   </div>
 <div class="sbf"><button type="button" class="sbf-b" id="sbf-set" aria-label="Settings: the environment of this workspace"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.400 15a1.700 1.700 0 0 0 .3 1.800l.1.100a2 2 0 1 1-2.800 2.800l-.1-.1a1.700 1.700 0 0 0-1.800-.3 1.700 1.700 0 0 0-1 1.500V21a2 2 0 1 1-4 0v-.1a1.700 1.700 0 0 0-1.100-1.500 1.700 1.700 0 0 0-1.800.3l-.1.1a2 2 0 1 1-2.800-2.800l.1-.1a1.700 1.700 0 0 0 .3-1.800 1.700 1.700 0 0 0-1.500-1H3a2 2 0 1 1 0-4h.1a1.700 1.700 0 0 0 1.500-1.100 1.700 1.700 0 0 0-.3-1.800l-.1-.1a2 2 0 1 1 2.800-2.800l.1.1a1.700 1.700 0 0 0 1.800.3H9a1.700 1.700 0 0 0 1-1.500V3a2 2 0 1 1 4 0v.1a1.700 1.700 0 0 0 1 1.500 1.700 1.700 0 0 0 1.800-.3l.1-.1a2 2 0 1 1 2.800 2.800l-.1.100a1.700 1.700 0 0 0-.3 1.800V9a1.700 1.700 0 0 0 1.500 1H21a2 2 0 1 1 0 4h-.1a1.700 1.700 0 0 0-1.500 1z"/></svg><span>Settings</span></button><i class="sbf-d" aria-hidden="true"></i><button type="button" class="sbf-b" id="sbf-login" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/></svg><span>Login</span></button><i class="sbf-d" aria-hidden="true"></i><button type="button" class="sbf-b" id="sbf-about" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500h.01"/></svg><span>About</span></button></div>
@@ -3909,27 +3910,50 @@ const MANS={
  ["Flags",["Flags are signs worth a look. They are not proof. The five tiles at the top count the flags by strength, from 1 Low to 5 Very high.","Along the chat: each bar is a stretch of 5 messages. Its colour and pattern show the strongest flag there. Press a bar to show only the flags of that stretch, and press it again to see all.","Flags are grouped by question, and the strongest come first. Each group says which question it answers.","Each flag has a code tile. The letter is the flag family, and the family sets the colour and icon. When the messages of a flag fall inside a pattern, the pattern's tile is shown under \"In patterns\".","A flag says what we noticed, what the flag looks like, and a question to think about. The strength has a score from 1 to 5. \"How sure we are this is real\" is shown separately and never changes the strength."]],
  ["Behaviour Patterns",["The Behaviour Patterns page in this Appendix holds the reference chart of all patterns. The i on a pattern row opens it at that pattern."]]],
  go:[["Open the Pattern Map","patterns"],["Open Flags","flags"],["Open Behaviour Patterns","bpt"]]},
-"man-chat":{t:"Felixa Chat",s:[
- ["What it is",["Felixa Chat is a small panel where you ask questions about your results in plain words. Felixa describes messages, never people, and its answers are not proof."]],
+"man-chat":{t:"Felixa Chat",plain:1,s:[
+ ["The idea",["Felixa Chat answers your questions about your results in plain words. It describes messages and never judges people. Its answers point you to what to look at. They are not proof."]],
+ ["Four steps",["Open it, tick the box, ask, read."],"chatflow"],
  ["Opening it",["Press the Felixa Chat button at the bottom right of any page. Close it with the x at the top of the panel or with Escape."]],
- ["Before you start",["Tick the box at the top first. It says that your questions in this chat, and a summary of your results, are sent to the AI with people shown as P1 and P2, and that nothing from this chat is stored.","Until you tick the box you cannot type a question or press the buttons. Nothing is sent without your tick."]],
- ["Asking a question",["Type your question and press Enter. Shift and Enter start a new line. A question can have up to 1,000 characters.","Or press one of the buttons under the chat: Explain this pattern, Why was this not lowered? and What should I check first?"]],
- ["What to ask",["About a pattern or the map: what a pattern means and what to check.","About a level: why a stage was or was not lowered. For example, at Normal one stage is taken off only when every condition holds, and High Risk is never lowered.","About where to start: start with the High Risk items, then the strongest flags, and read the messages around each one."]],
- ["Answers",["Felixa answers three kinds of question: about a pattern, about a level and about where to start. If it cannot match your question, it asks whether you want a pattern, a flag or a level explained."]]],
+ ["The tick box",["The box at the top says what the chat does with your questions. Until you tick it, the text field and the buttons stay off. Your tick starts the chat."]],
+ ["Asking",["Type a question and press Enter. Shift and Enter start a new line. A question can have up to 1,000 characters.","Or press a button under the chat: Explain this pattern, Why was this not lowered? or What should I check first?"]],
+ ["What Felixa answers",["Felixa answers three kinds of question. If it cannot match yours, it asks whether you want a pattern, a flag or a level explained."],"chatans"],
+ ["In this version",["The answers are prepared inside the app, and nothing you type leaves it. Nothing from the chat is stored."]]],
  go:[["Open Felixa Chat","chat"],["Open the Pattern Map","patterns"],["Open Flags","flags"]]},
-"man-run":{t:"Running an analysis",s:[
- ["Start with Live or Uploaded",["Choose Live for a chat as it happens, or Uploaded for a file or a past chat. The choice decides which sources you see and how the steps read.","Add sources one at a time. A source you just added or connected is picked for you. One source is read per analysis."]],
- ["The steps",["Source: pick the chat or file.","Timeframe and volume: the period and how many messages to read. A Live source can use an event.","Engine: the most balanced engine is preselected. The least expensive and the best are one click away above the list. The cost is shown per run.","Sensitivity: the recommended level is used. Change it only if you need to.","Run: check the summary and start. Skip to Run jumps there when everything is set."]],
- ["Where it is stored",["Every run is stored in a folder with its settings. By default each run gets a new folder, or you can pick one of your own. No chat text, quotes or names are kept."]]],
+"man-run":{t:"Running an analysis",plain:1,s:[
+ ["The idea",["An analysis reads one chat and shows you how its messages move over time. You make it in five short steps. The last step starts it."]],
+ ["The five steps",["Press Start a new analysis, then go step by step. Skip to Run jumps to the end once everything is set."],"runflow"],
+ ["1. Source",["Choose Live for a chat as it happens, or Uploaded for a file or a past chat. Add a source with the + button. A source you just added is picked for you. One source is read per analysis."]],
+ ["2. Timeframe and volume",["Choose the period: the whole chat, the last 7 days, the last 24 hours or your own dates. Then choose how many messages to read. A Live source can also use an event."]],
+ ["3. Engine",["The engine reads the messages. Three kinds exist, and the balanced one is picked for you. The cost of a run shows next to each."],"runeng"],
+ ["4. Sensitivity",["Sensitivity sets how early Felixa raises a flag. The recommended level fits the age group and the place. Relaxed asks you to write a reason, and it saves with the run."],"runsens"],
+ ["5. Run",["The summary lists your choices: type, source, period, messages, engine, sensitivity and what Felixa looks for. If something is missing, the list says what. Then press Run."]],
+ ["Where it is stored",["Every run goes into a folder together with its settings. Each run gets a new folder by default, or you pick one of your own. The folder holds the settings and results. It holds no chat text, quotes or names."],"runstore"]],
  go:[["Start a new analysis","flow"]]}
+};
+
+const MF={ink:'var(--ink)',ink2:'var(--ink2)',line:'var(--line2)',fill:'var(--s1)'};
+const mfx=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const mfT=(x,y,lines,o={})=>{ const sz=o.sz||12, fw=o.fw||400, c=o.c||MF.ink, an=o.an||'middle'; return '<text x="'+x+'" y="'+y+'" text-anchor="'+an+'" font-size="'+sz+'" font-weight="'+fw+'" fill="'+c+'">'+String(lines).split('|').map((l,i)=>'<tspan x="'+x+'" dy="'+(i?sz*1.3:0)+'">'+mfx(l)+'</tspan>').join('')+'</text>'; };
+const mfBox=(x,y,w,h,o={})=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="8" fill="'+(o.f||MF.fill)+'" stroke="'+(o.s||MF.line)+'" stroke-width="'+(o.sw||1)+'"'+(o.d?' stroke-dasharray="4 3"':'')+'/>';
+const mfArr=(x1,y1,x2,y2)=>'<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" stroke="'+MF.ink2+'" stroke-width="1.5" fill="none" marker-end="url(#mfa)"/>';
+const mfSvg=(w,h,body,label)=>'<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+mfx(label)+'"><defs><marker id="mfa" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="'+MF.ink2+'"/></marker></defs>'+body+'</svg>';
+const mfSteps=(steps,label,hi)=>{ const n=steps.length, g=18, w=Math.floor((720-g*(n-1))/n), H=92; let b=''; steps.forEach((st,i)=>{ const x=i*(w+g), on=hi===i; b+=mfBox(x,4,w,H-8,{f:on?MF.ink:MF.fill,s:on?MF.ink:MF.line}); b+='<circle cx="'+(x+w/2)+'" cy="24" r="10" fill="'+(on?'var(--card)':MF.ink)+'"/>'+mfT(x+w/2,28,st[0],{sz:11,fw:600,c:on?MF.ink:'var(--card)'}); b+=mfT(x+w/2,52,st[1],{sz:12,fw:600,c:on?'var(--card)':MF.ink}); if(st[2]) b+=mfT(x+w/2,52+15*(String(st[1]).split('|').length),st[2],{sz:10.5,c:on?'var(--card)':MF.ink2}); if(i<n-1) b+=mfArr(x+w+2,48,x+w+g-2,48); }); return mfSvg(720,H,b,label); };
+const MANFIG={
+ runflow:()=>mfSteps([['1','Source','Live or|Uploaded'],['2','Timeframe','and volume'],['3','Engine','reads the|messages'],['4','Sensitivity','how early|to flag'],['5','Run','start']],'The five steps of an analysis: source, timeframe and volume, engine, sensitivity, run.',4),
+ runeng:()=>{ const c=[['Least expensive',16],['Balanced',34],['Best',52]]; let b=''; c.forEach((e,i)=>{ const x=i*246, on=i===1; b+=mfBox(x,4,228,112,{f:on?MF.ink:MF.fill,s:on?MF.ink:MF.line}); b+=mfT(x+114,28,e[0],{sz:13,fw:600,c:on?'var(--card)':MF.ink}); b+=mfT(x+114,46,on?'picked for you':'one click away',{sz:11,c:on?'var(--card)':MF.ink2}); b+='<rect x="'+(x+24)+'" y="72" width="'+(i+1)*60+'" height="8" rx="4" fill="'+(on?'var(--card)':MF.ink2)+'"/>'+mfT(x+24,100,'cost per run',{sz:10.5,c:on?'var(--card)':MF.ink2,an:'start'}); }); return mfSvg(720,120,b,'Three engines: least expensive, balanced (picked for you) and best. The bar under each shows the cost per run, from lowest to highest.'); },
+ runsens:()=>{ let b='<path d="M30 52H690" stroke="'+MF.line+'" stroke-width="3" stroke-linecap="round"/>'; [['Strict',60,'Flags earlier|More alerts'],['Normal',360,'Balanced'],['Relaxed',660,'Flags later|Fewer alerts|Needs a reason']].forEach((p,i)=>{ b+='<circle cx="'+p[1]+'" cy="52" r="9" fill="'+(i===1?MF.ink:'var(--card)')+'" stroke="'+MF.ink+'" stroke-width="2"/>'+mfT(p[1],28,p[0],{sz:13,fw:600})+mfT(p[1],82,p[2],{sz:11,c:MF.ink2}); }); return mfSvg(720,126,b,'A scale from Strict, which flags earlier with more alerts, through Normal, which is balanced, to Relaxed, which flags later with fewer alerts and needs a reason.'); },
+ runstore:()=>{ let b=mfBox(0,14,150,76,{})+mfT(75,48,'Your run',{sz:13,fw:600})+mfT(75,66,'settings + results',{sz:11,c:MF.ink2})+mfArr(158,52,238,52)+'<path d="M250 30h40l8 10h92a8 8 0 0 1 8 8v44a8 8 0 0 1-8 8H258a8 8 0 0 1-8-8z" fill="'+MF.fill+'" stroke="'+MF.ink+'" stroke-width="1.5"/>'+mfT(350,70,'A folder',{sz:13,fw:600})+mfBox(480,14,240,76,{d:1})+mfT(600,42,'Left out',{sz:12,fw:600})+mfT(600,62,'chat text, quotes, names',{sz:11.5,c:MF.ink2})+mfArr(412,52,474,52).replace('marker-end="url(#mfa)"','stroke-dasharray="4 3" marker-end="url(#mfa)"'); return mfSvg(720,104,b,'A run goes into a folder with its settings and results. Chat text, quotes and names are left out.'); },
+ chatflow:()=>mfSteps([['1','Open','press the|button'],['2','Tick','the box'],['3','Ask','type or press|a button'],['4','Read','the answer']],'Four steps of Felixa Chat: open it, tick the box, ask, read the answer.',null),
+ chatans:()=>{ const r=[['About a pattern','what it means and what to check'],['About a level','why a stage was or was not lowered'],['Where to start','High Risk first, then the strongest flags']]; let b=''; r.forEach((q,i)=>{ const y=4+i*52; b+=mfBox(0,y,250,42)+mfT(125,y+26,q[0],{sz:13,fw:600})+mfArr(256,y+21,324,y+21)+mfBox(330,y,390,42,{f:'var(--card)'})+mfT(525,y+26,q[1],{sz:12.5}); }); return mfSvg(720,162,b,'Three kinds of question and what Felixa answers: a pattern, what it means; a level, why a stage was or was not lowered; where to start, High Risk first and then the strongest flags.'); }
 };
 function drawManual(id){
   const m=MANS[id]; if(!m) return; const h=document.getElementById('man-h'), b=document.getElementById('man-b');
-  h.textContent='Manual: '+m.t; b.textContent='';
+  h.textContent=(m.plain?'':'Manual: ')+m.t; b.textContent='';
   const el=(t,x)=>{ const e=document.createElement(t); if(x!=null) e.textContent=x; return e; };
   m.s.forEach(sec=>{ b.appendChild(el('h2',sec[0])); const ul=el('ul'); let any=false;
     sec[1].forEach(x=>{ if(sec[1].length===1){ b.appendChild(el('p',x)); } else { ul.appendChild(el('li',x)); any=true; } });
-    if(any) b.appendChild(ul); });
+    if(any) b.appendChild(ul);
+    if(sec[2]&&MANFIG[sec[2]]){ const f=el('div'); f.className='man-fig'; f.innerHTML=MANFIG[sec[2]](); b.appendChild(f); } });
   const g=el('div'); g.className='man-go'; m.go.forEach(x=>{ const bt=el('button',x[0]); bt.type='button'; bt.className='btn'; bt.addEventListener('click',()=>{ if(x[1]==='flow') document.querySelector('.nvplus').click(); else if(x[1]==='chat') document.getElementById('fc-open').click(); else show(x[1]); }); g.appendChild(bt); }); b.appendChild(g);
 }
 
