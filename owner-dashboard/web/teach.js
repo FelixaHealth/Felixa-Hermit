@@ -44,7 +44,7 @@ function logo(name, s = 22) {
 }
 
 /* ---------- state ---------- */
-const S = { it: null, progress: null, cur: {}, pick: false, own: { tox: [], hr: [] }, sel: "T", err: "", legend: false, unfold: {}, hist: [], t0: Date.now(), msg: "", me: null, busy: false, tools: false, tdata: null, invite: '', add: { open: false, file: null, rights: false, claude: true, job: null, st: null, err: '', timer: null } };
+const S = { q: null, classic: localStorage.getItem("teach_classic") === "1", it: null, progress: null, cur: {}, pick: false, own: { tox: [], hr: [] }, sel: "T", err: "", legend: false, unfold: {}, hist: [], t0: Date.now(), msg: "", me: null, busy: false, tools: false, tdata: null, invite: '', add: { open: false, file: null, rights: false, claude: true, job: null, st: null, err: '', timer: null } };
 const KINDS = [MK, EX], KEYS = ["tie", "th"];
 const LA = (s) => logo(S.it.reader_a, s), LB = (s) => logo(S.it.reader_b, s), LAB = (s) => LA(s) + LB(s);
 const fresh = () => ({ tox: [], hr: [] });
@@ -56,6 +56,83 @@ const fmtN = (a) => (a && a.length ? a.map((x) => x + 1).join(", ") : "none");
 const val = (m, k) => (EX.includes(k) ? (m[k] && m[k].length ? fmtN(m[k]) : "no mark") : m[k] !== undefined ? m[k] + 1 : "no mark");
 const hasDiff = (s) => diffs(S.it.a, S.it.b).some((k) => KINDS[s].includes(k));
 const target = () => { const u = [0, 1].filter((s) => !S.cur[KEYS[s]]); return u[0] ?? -1; };   // the keys always act on the first block not answered yet
+
+/* ---------- questions: one plain question per disputed mark ---------- */
+function buildQuestions(step) {
+  const a = S.it.a, b = S.it.b, out = [];
+  if (step === 0) MK.forEach((k) => {
+    const x = a[k], y = b[k]; if (x === y) return;
+    if (x === undefined || y === undefined) out.push({ k, type: "yn", n: x ?? y, by: x !== undefined ? "a" : "b" });
+    else out.push({ k, type: "which", opts: [{ n: x, by: "a" }, { n: y, by: "b" }].sort((p, q) => p.n - q.n) });
+  });
+  else EX.forEach((k) => {
+    const A = a[k] || [], B = b[k] || [];
+    [...new Set([...A, ...B])].filter((n) => A.includes(n) !== B.includes(n)).sort((p, q) => p - q).forEach((n) => out.push({ k, type: "yn", n, by: A.includes(n) ? "a" : "b" }));
+  });
+  return out;
+}
+function qstate(step) {
+  const key = S.it.id + ":" + step;
+  if (!S.q || S.q.key !== key) S.q = { key, step, i: 0, ans: [], items: buildQuestions(step) };
+  return S.q;
+}
+function qActive() {
+  if (!S.it || S.classic || S.pick !== false) return null;
+  const t = target(); if (t < 0 || !hasDiff(t)) return null;
+  const Q = qstate(t); if (!Q.items.length) return null;
+  return { t, Q, q: Q.items[Q.i] };
+}
+function finalMarks(Q) {
+  const own = prefill(Q.step);
+  Q.items.forEach((q, i) => {
+    const r = Q.ans[i];
+    if (q.type === "yn") { if (r === "yes") { if (EX.includes(q.k)) own[q.k].push(q.n); else own[q.k] = q.n; } }
+    else if (r !== "none") own[q.k] = q.opts[+r].n;
+  });
+  return own;
+}
+async function qPick(r) {
+  const A = qActive(); if (!A || S.busy) return;
+  const { t, Q } = A; Q.ans.push(r); Q.i++; S.err = ""; S.msg = "";
+  if (Q.i < Q.items.length) { render(); return; }
+  const own = finalMarks(Q), kinds = KINDS[t], same = (m) => kinds.every((k) => (EX.includes(k) ? sameArr(own[k], m[k] || []) : own[k] === m[k]));
+  S.q = null;
+  if (t === 0 && !okOrder(own)) { S.pick = 0; S.own = own; S.sel = MK.find((k) => own[k] === undefined) || "T"; S.err = "These marks break the T, I, E order. Fix them, then press Enter."; render(); return; }
+  if (same(S.it.a)) await commit(t, "a", null); else if (same(S.it.b)) await commit(t, "b", null); else await commit(t, "n", own);
+}
+function qBack() { const A = qActive(); if (A && A.Q.i > 0) { A.Q.i--; A.Q.ans.pop(); render(); return true; } return false; }
+function qKey(K) {
+  const A = qActive(); if (!A) return false;
+  if (K === "M") { startPick(A.t); return true; }
+  if (A.q.type === "yn") { if (K === "ArrowRight" || K === "Y") qPick("yes"); else if (K === "ArrowLeft" || K === "N") qPick("no"); else return false; return true; }
+  if (K === "ArrowLeft" || K === "1") qPick("0"); else if (K === "ArrowRight" || K === "2") qPick("1"); else if (K === "ArrowDown" || K === "3" || K === "N") qPick("none"); else return false;
+  return true;
+}
+const who = (by) => (by === "a" ? LA(18) : LB(18));
+function questionHTML(step, label) {
+  const A = qActive(), { Q, q } = A, it = S.it, kinds = KINDS[step], msg = (n) => `<span class="qm">&ldquo;${esc(it.messages[n].text)}&rdquo;</span>`;
+  const agreed = parts(prefill(step), kinds, [], 18);
+  let body;
+  if (q.type === "yn") {
+    const A1 = EX.includes(q.k) ? (it.a[q.k] || []).includes(q.n) : it.a[q.k] === q.n, B1 = EX.includes(q.k) ? (it.b[q.k] || []).includes(q.n) : it.b[q.k] === q.n;
+    const name = { T: "the T mark", I: "the I mark", E: "the E mark", tox: "Toxic", hr: "High Risk" }[q.k];
+    body = `<div class="qt">${mi(q.k, 28)}<div>Message <b>${q.n + 1}</b> ${msg(q.n)}<br>Is this ${name}?<small>${esc(MD[q.k])}</small></div></div>
+      <div class="qsay">${LA(18)} says ${A1 ? "yes" : "no"} <span class="dot">·</span> ${LB(18)} says ${B1 ? "yes" : "no"}</div>
+      <div class="qbtns"><button class="qb no" data-q="no"><kbd>&larr;</kbd> No</button><button class="qb yes" data-q="yes">Yes <kbd>&rarr;</kbd></button></div>`;
+  } else {
+    const name = { T: "T", I: "I", E: "E" }[q.k];
+    body = `<div class="qt">${mi(q.k, 28)}<div>Where does <b>${name}</b> belong?<small>${esc(MD[q.k])}</small></div></div>
+      <div class="qbtns col">${q.opts.map((o, i) => `<button class="qb opt" data-q="${i}"><span class="lg">${who(o.by)}</span><span class="ot">Message <b>${o.n + 1}</b> ${msg(o.n)}</span><kbd>${i ? "&rarr;" : "&larr;"}</kbd></button>`).join("")}
+      <button class="qb none" data-q="none"><span class="lg">${ZERO(22)}</span><span class="ot">Neither. No ${name} in this chat.</span><kbd>&darr;</kbd></button></div>`;
+  }
+  return `<div class="blk cur qmode"><div class="blkt">${label}<span class="keyhint">question ${Q.i + 1} of ${Q.items.length}</span></div>
+    <div class="agreebar">${LAB(18)} agree on: ${agreed}</div>${body}
+    <div class="qfoot"><button class="b chg" data-mine="${step}">I'll mark it myself <kbd class="k">M</kbd></button></div></div>`;
+}
+function nextBarHTML(label, step) {
+  const n = buildQuestions(step).length;
+  return `<div class="foldbar nxt"><span class="fl">${ic("none", 20)}<b>${label}</b></span><span class="fa">${n ? n + (n === 1 ? " question" : " questions") + " next" : LAB(18) + " agree"}</span></div>`;
+}
 
 async function api(path, body) {
   const r = await fetch(path, body === undefined ? { credentials: "same-origin" } : { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -96,6 +173,14 @@ function block(step) {
   const isT = target() === step && S.pick === false;
   const folded = false;   // both blocks stay open so nothing is hidden
   if (folded) return `<div class="foldbar${isT ? " cur" : ""}"><span class="fl">${ic("none", 20)}<b>${label}</b></span><span class="fm">${parts(it.a, kinds, [], 18)}</span><span class="fa">${LAB(18)} agree</span><span class="sp"></span><button class="b chg" data-open="${step}">Open</button><button class="b yes2" data-ans="${step}:a" aria-label="Yes, both are right">${ic("none", 18, "#fff")} ${isT ? "<kbd>&rarr;</kbd>" : ""}</button></div>`;
+  if (S.pick !== step && !S.classic) {
+    if (target() !== step) return nextBarHTML(label, step);
+    if (d.df.length) { const A = qActive(); if (A && A.t === step) return questionHTML(step, label); }
+    else return `<div class="blk cur qmode"><div class="blkt">${label}<span class="keyhint">arrow keys act here</span></div>
+      <div class="agreebar">${LAB(18)} agree</div><div class="qt agr">${parts(it.a, kinds, [], 24)}</div>
+      <div class="qbtns"><button class="qb no" data-ans="${step}:n"><kbd>&larr;</kbd> No, I'll mark it</button><button class="qb yes" data-ans="${step}:a">Correct <kbd>&rarr;</kbd> <kbd>Enter</kbd></button></div>
+      <div class="qfoot"><button class="b chg" data-ans="${step}:z">${ZERO(16)} None, no marks here <kbd class="k">N</kbd></button></div></div>`;
+  }
   const picking = S.pick !== false && S.pick === step;
   const choices = `${d.html}<div class="three${picking ? " inert" : ""}">
    <button class="ch o" data-ans="${step}:a" aria-label="${esc(READER[it.reader_a] || it.reader_a)}"><span class="lg">${LA(small ? 26 : 30)}</span><span class="mrow">${parts(it.a, kinds, d.df, sz)}</span>${isT ? "<kbd>&rarr;</kbd>" : ""}</button>
@@ -131,24 +216,28 @@ function render() {
   }
   const it = S.it, kind = diffs(it.a, it.b).length ? "dis" : "agr";
   const pickKinds = S.pick === false ? [] : KINDS[S.pick];
+  const qa = qActive(), qset = qa ? (qa.q.type === "yn" ? [qa.q.n] : qa.q.opts.map((o) => o.n)) : [];
   const chat = it.messages.map((m, n) => {
     const mo = marksAt(it.a, n, ALLK), mc = marksAt(it.b, n, ALLK);
     const ks = ALLK.filter((k) => mo.includes(k) || mc.includes(k));
     const ownk = pickKinds.filter((k) => (EX.includes(k) ? S.own[k].includes(n) : S.own[k] === n));
     const tag = ownk.map((k) => `<span class="chip m you">You ${mi(k, 14, "#fff")} ${MSHORT[k]}</span>`).join(" ") + " " +
       ks.map((k) => `<span class="chip m c-${k}">${mi(k, 14)} ${MSHORT[k]}</span><span class="who2">${mo.includes(k) && mc.includes(k) ? LAB(15) : mo.includes(k) ? LA(15) : LB(15)}</span>`).join(" ");
-    return `<div class="l${ks.length ? " f" : ""}${S.pick !== false ? " clk" : ""}" data-n="${n}"><span class="t">${n + 1}${m.t ? " · " + esc(m.t) : ""}</span><span class="p">${esc(m.who)}</span><span>${esc(m.text)}</span><span class="tg2">${tag}</span></div>`;
+    return `<div class="l${ks.length ? " f" : ""}${qset.includes(n) ? " q" : ""}${S.pick !== false ? " clk" : ""}" data-n="${n}"><span class="t">${n + 1}${m.t ? " · " + esc(m.t) : ""}</span><span class="p">${esc(m.who)}</span><span>${esc(m.text)}</span><span class="tg2">${tag}</span></div>`;
   }).join("");
   const legend = S.legend ? `<div class="legend">${ALLK.map((k) => `<span>${mi(k, 16)} <b class="c-${k}">${MSHORT[k]}</b> ${esc(MD[k])}</span>`).join("")}</div>` : "";
   A.innerHTML = `
  <header><button class="b hback" id="hback" ${S.hist.length ? "" : "disabled"}>&lsaquo; Back</button><h1>Teach Ollama</h1><span class="badge ${kind}">${kind === "dis" ? "Disagree" : "Agree"}</span><span class="src-tag">${esc(it.source)}${it.held_out ? " · held out" : ""}${it.pattern && PDEF[it.pattern] ? " · " + esc(PDEF[it.pattern]) : ""}</span><progress class="prog" max="${Math.max(1, p.total)}" value="${p.done}"></progress><div class="cnt">${p.done} of ${p.total}</div></header>
  <div class="card chat"><div class="scroll" id="sc">${chat}</div></div>
  ${block(0)}${block(1)}${legend}
- <div class="bar"><button class="b chg legbtn" data-leg="${S.legend ? 0 : 1}">${S.legend ? "Hide definitions" : "Definitions"}</button><span class="sp"></span><span><kbd class="k">&rarr;</kbd> ${LA(16)}</span><span><kbd class="k">&darr;</kbd> ${LB(16)}</span><span><kbd class="k">&larr;</kbd> ${ic("s4", 16)}</span><span><kbd class="k">B</kbd> or <kbd class="k">U</kbd> back</span></div>
+ <div class="bar"><button class="b chg legbtn" data-leg="${S.legend ? 0 : 1}">${S.legend ? "Hide definitions" : "Definitions"}</button><button class="b chg" data-classic="${S.classic ? 0 : 1}">${S.classic ? "Question view" : "Classic view"}</button><span class="sp"></span>${qa ? (qa.q.type === "yn" ? `<span><kbd class="k">&larr;</kbd> No</span><span><kbd class="k">&rarr;</kbd> Yes</span>` : `<span><kbd class="k">&larr;</kbd> first</span><span><kbd class="k">&rarr;</kbd> second</span><span><kbd class="k">&darr;</kbd> neither</span>`) + `<span><kbd class="k">M</kbd> mark it myself</span>` : `<span><kbd class="k">&rarr;</kbd> ${LA(16)}</span><span><kbd class="k">&darr;</kbd> ${LB(16)}</span><span><kbd class="k">&larr;</kbd> ${ic("s4", 16)}</span>`}<span><kbd class="k">B</kbd> or <kbd class="k">U</kbd> back</span></div>
  <div class="toast" id="toast">${esc(S.msg)}</div>${toolsHTML()}`;
   $("#hback").onclick = undo;
   wireTools();
   document.querySelectorAll("[data-ans]").forEach((b) => (b.onclick = () => { const [s, v] = b.dataset.ans.split(":"); answer(+s, v); }));
+  document.querySelectorAll("[data-q]").forEach((b) => (b.onclick = () => qPick(b.dataset.q)));
+  document.querySelectorAll("[data-mine]").forEach((b) => (b.onclick = () => startPick(+b.dataset.mine)));
+  document.querySelectorAll("[data-classic]").forEach((b) => (b.onclick = () => { S.classic = b.dataset.classic === "1"; localStorage.setItem("teach_classic", S.classic ? "1" : "0"); S.q = null; render(); }));
   document.querySelectorAll("[data-cp]").forEach((b) => (b.onclick = () => copyFrom(b.dataset.cp)));
   document.querySelectorAll("[data-leg]").forEach((b) => (b.onclick = () => { S.legend = b.dataset.leg === "1"; render(); }));
   document.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => { S.unfold[it.id + ":" + b.dataset.open] = true; render(); }));
@@ -280,7 +369,7 @@ function setOwn(n) {
 /* ---------- answers, saved on the server one by one ---------- */
 async function load() {
   const d = await api("/api/teach/next");
-  S.progress = d.progress; S.it = d.item; S.cur = {}; S.pick = false; S.own = fresh(); S.err = ""; S.t0 = Date.now();
+  S.progress = d.progress; S.it = d.item; S.q = null; S.cur = {}; S.pick = false; S.own = fresh(); S.err = ""; S.t0 = Date.now();
   if (d.item) for (const [b, a] of Object.entries(d.item.answered || {})) S.cur[b] = { v: a.choice, own: a.own };
   render();
 }
@@ -289,7 +378,12 @@ async function answer(step, v) {
   if (v === "n" && S.pick !== step) { startPick(step); return; }
   if (v === "z") S.own = fresh();
   if (v === "n" && step === 0 && !okOrder(S.own)) return;
-  const own = v === "n" || v === "z" ? JSON.parse(JSON.stringify(S.own)) : null, block = KEYS[step], id = S.it.id;
+  const own = v === "n" || v === "z" ? JSON.parse(JSON.stringify(S.own)) : null;
+  await commit(step, v, own);
+}
+async function commit(step, v, own) {
+  if (S.busy) return;
+  const block = KEYS[step], id = S.it.id;
   S.busy = true;
   try {
     const d = await api("/api/teach/answer", { item: id, block, choice: v, own: v === "n" ? own : null, ms: Date.now() - S.t0 });
@@ -332,6 +426,12 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   const t = target(); if (t < 0) return;
+  if (qActive()) {
+    if (K === "U" || K === "B" || K === "Backspace") { if (!qBack()) undo(); return; }
+    if (K === "Enter") { e.preventDefault(); S.msg = "Answer the question with the arrow keys."; render(); return; }
+    if (K.startsWith("Arrow")) e.preventDefault();
+    qKey(K); return;
+  }
   if (K === "Enter") { e.preventDefault(); if (!hasDiff(t)) answer(t, "a"); else { S.msg = "The readers differ here. Press the right or down arrow, or the left arrow to mark it yourself."; render(); } return; }
   if (K === "ArrowRight" || K === "1") answer(t, "a");
   else if (K === "ArrowDown" || K === "2") answer(t, "b");
@@ -343,7 +443,7 @@ let sx = null;
 ["dragover", "drop"].forEach((n) => document.addEventListener(n, (e) => e.preventDefault()));   // a file dropped beside the box does not open in the browser
 document.addEventListener("pointerdown", (e) => { sx = e.clientX; });
 document.addEventListener("pointerup", (e) => {
-  if (sx !== null && S.it && S.pick === false) { const d = e.clientX - sx; if (d > 90) answer(target(), "a"); else if (d < -90) startPick(target()); }
+  if (sx !== null && S.it && S.pick === false) { const d = e.clientX - sx; if (qActive()) { if (d > 90) qKey("ArrowRight"); else if (d < -90) qKey("ArrowLeft"); } else if (d > 90) answer(target(), "a"); else if (d < -90) startPick(target()); }
   sx = null;
 });
 
