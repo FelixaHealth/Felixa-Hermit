@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Add chats (preview)</title>
+<link rel="stylesheet" href="../owner-dashboard/web/teach.css">
+<style>
+.up{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.up h2{margin:0;font-size:18px}.up p{margin:0;color:var(--muted);font-size:14px}
+.drop{border:2px dashed #b9b3a2;border-radius:12px;padding:22px;text-align:center;color:#4a5668;display:flex;flex-direction:column;gap:4px;align-items:center}
+.drop b{font-size:16px;color:#1a1f29}.drop.has{border-style:solid;border-color:#1f7a52;background:#e9f6ef}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.chk input{width:18px;height:18px;margin-top:2px}.chk small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.chk.warn{border-color:#d99a7c;background:#fdf4e9}
+.steps{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}.steps .on{color:#1a1f29;font-weight:700}
+.row{display:flex;gap:10px;align-items:center}.row .sp{flex:1}
+.go{height:42px;padding:0 20px;border:0;border-radius:10px;background:#1f7a52;color:#fff;font:700 15px system-ui}
+.go.off{background:#b9b3a2}
+.bar{height:10px;background:#e8e4d9;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:#1f7a52}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl td{padding:6px 8px;border-bottom:1px solid #f0ede5}.tbl td:last-child{text-align:right;font-weight:700}
+.note{background:#f7f5ee;border-radius:8px;padding:8px 10px;font-size:13px;color:#4a5668}
+</style></head><body><div class="app">
+<div class="up" id="s1"><div class="steps"><span class="on">1 Choose</span> › <span>2 Reading</span> › <span>3 Queue</span></div>
+<h2>Add chats to the queue</h2><p>Upload a chat export. The dashboard masks the people, cuts long chats into windows of up to 60 messages and lets the readers mark them. The file is deleted afterwards.</p>
+<div class="drop has"><b>support_team_oct.txt</b><span>412 KB · 5,380 messages · found 14 chats</span><span>Choose another file</span></div>
+<label class="chk"><input type="checkbox" checked><span><b>These are real chats and I have the right to use them for teaching.</b><small>People are masked as P1, P2. Names written inside a message stay visible to teachers.</small></span></label>
+<label class="chk"><input type="checkbox" checked><span><b>Ollama reads them on my Mac.</b><small>The text goes to your own Ollama only. Nothing leaves your computer.</small></span></label>
+<label class="chk warn"><input type="checkbox"><span><b>Also let Claude read them as a second opinion.</b><small>Sends the masked text to Anthropic through your Claude login. Leave it off for real chats unless you accept that. Without it, the second reader is the word rules.</small></span></label>
+<div class="row"><span class="note">About 14 chats → roughly 9 for you to answer</span><span class="sp"></span><button class="go">Add to queue</button></div></div>
+</div></body></html>
