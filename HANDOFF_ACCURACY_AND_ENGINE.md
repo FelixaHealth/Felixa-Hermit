@@ -1,6 +1,6 @@
 # Handoff: Hermit engine, accuracy work and deployment (status 2026-11-24)
 
-Written so another chat can continue without the original conversation. Branch: `accuracy-harness` of `FelixaHealth/Felixa-Hermit`, draft PR #1. Nothing is merged to `main`. Owner: Ewa (play@ account), works in a Mac checkout `PTB-app`.
+Written so another chat can continue without the original conversation. Branch: `accuracy-harness` of `FelixaHealth/Felixa-Hermit`, draft PR #1. Nothing is merged to `main`. Owner: the product owner, who works from a Mac checkout.
 
 ## Rules the owner set
 - Hermit only: do not merge or mix other apps (Vibecheck, Vito, Source/scrape/Twitch, PTB web pages). Keep user and project details out of external requests.
