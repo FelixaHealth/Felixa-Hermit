@@ -98,6 +98,8 @@ The reader is the part that changes most from model to model. That is why the pr
 
 ## 6. The teaching loop
 
+A step-by-step guide with diagrams for annotators lives in [`OLLAMA_TRAINING_GUIDE.md`](OLLAMA_TRAINING_GUIDE.md).
+
 ```
  chats (made-up samples or real, any file)
         |

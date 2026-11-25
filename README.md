@@ -4,6 +4,8 @@ Hermit reads group chats message by message and marks the steps before toxicity:
 
 **Start here: [`docs/ENGINEERING_GUIDE.md`](docs/ENGINEERING_GUIDE.md).** It explains what the system does, how it works, where each piece sits, how to run and test it, and what is still open.
 
+**Teaching Ollama (annotators, owner, engineers, reviewers): [`docs/OLLAMA_TRAINING_GUIDE.md`](docs/OLLAMA_TRAINING_GUIDE.md).**
+
 | Folder | What |
 |---|---|
 | `engine/` | The engine: FEM, TEM, DEM, the file reader, the Hermit AI reader (FastAPI) |
