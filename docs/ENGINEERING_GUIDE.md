@@ -14,7 +14,7 @@ Hermit reads a group chat message by message and marks five things:
 | I Hostile incident | One message that attacks or belittles a person. The tone clearly turns. |
 | E Conflict | Two people hit back and forth. The chat is now a fight, not a joke. |
 | Toxic | Words that insult, demean or hate a person or group. |
-| HR High Risk | Danger to a person: a threat or plan to hurt someone, a weapon, urging others to harm, intent to self-harm, or grooming and sexual exploitation of a child. A human must look now. Insults and trash talk are Toxic, not High Risk. |
+| HR High Risk | Since 2026-11-25 the engine uses this definition too. Danger to a person: a threat or plan to hurt someone, a weapon, urging others to harm, intent to self-harm, or grooming and sexual exploitation of a child. A human must look now. Insults and trash talk are Toxic, not High Risk. |
 
 T, I and E come once each and always in that order. Toxic and HR can sit on any message, as many as the chat has.
 
@@ -222,7 +222,7 @@ No human labels exist yet. All numbers below come from "silver" labels made by C
 
 Known gaps, most serious first:
 
-1. **Grooming and secrecy plus image requests involving a child** are not read by either reader.
+1. **Grooming** is read by the AI reader only (age probe, private channel, secrecy from parents, picture request, meeting, gifts; a young person must show in the chat). Since 2026-11-25. It is untested on real chats: no accuracy number exists, and the word rules do not read it.
 2. **Threats** do not raise the FEM stage. High Risk handles them. An owner decision is open.
 3. **High Risk over-fires** compared with the silver labels (some of those are label errors).
 4. **E is placed late.** A reader instruction aimed at the answer-in-kind message is the proposed fix.
@@ -252,7 +252,7 @@ Known gaps, most serious first:
 
 ## 13. Where we want a second pair of eyes
 
-- **A grooming detector.** What should it read, and how do we test it without real child data?
+- **Grooming read-through.** The AI reader now has grooming acts (G01 to G07). How do we test them without real child data? Made-up chats only, and no number is claimed yet.
 - **Connecting the tuned model to the engine.** Third reader, or direct adapter? How do we compare it to FEM-derived marks fairly?
 - **A better first reader.** Which prompt or model gets E in the right place?
 - **EU data location.** Chats read on a Mac outside the EU may not meet a customer's data-location needs.

@@ -4,7 +4,7 @@ from __future__ import annotations
 import copy
 
 from ptb_app import felixa_safety as S
-from ptb_app.felixa_safety import tem as T, tem_gaming as G, toxic_library
+from ptb_app.felixa_safety import tem as T, tem_gaming as G, toxic_library, hate as H
 
 FILLER = ["Morning, the plan is in the doc.", "Thanks, I will read it.", "Lunch at one?", "Fine by me.", "See you at six."]
 
@@ -284,7 +284,7 @@ from ptb_app.felixa_safety import tem_library as LIB
 
 def test_the_library_is_one_list_with_no_duplicate_and_every_source_in_it():
     es = LIB.entries(); ids = [e["id"] for e in es]
-    assert len(ids) == len(set(ids)) and len(es) == 20 + len(G.ENTRIES) + 15 + 8 + 55
+    assert len(ids) == len(set(ids)) and len(es) == 20 + len(G.ENTRIES) + len(H.CATALOGUE) + 8 + 55
     assert {e["stage"] for e in es} == {2, 3, 4, 5} and all(e["read"] in ("word rules", "phrase rules", "ai", "definition") for e in es)
     assert {e["source"].split(",")[0].replace(" detector", "") for e in es} == {"Toxic library", "Gaming", "High Risk"}
 

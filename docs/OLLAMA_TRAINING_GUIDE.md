@@ -65,7 +65,7 @@ High Risk means danger to a person. Trash talking never makes a message High Ris
   Message 3 is also Toxic only if it insults. Here it does not. This chat has no T, I or E, because nobody is fighting. The danger is in the approach.
 - Hate wording about who someone is, and several people mocking one person, is Toxic. It becomes High Risk only when it calls for violence.
 
-The engine's High Risk list is wider than this definition, and Claude follows the engine's list. Expect Claude to mark insults and wishes of death as High Risk. Answer No on High Risk, then Yes on Toxic. Your answers teach Ollama the narrower line.
+The engine uses the same definition since 2026-11-25. Its AI reader now looks for grooming and self-harm intent, and it reads wishes of death, praise of violence, hate wording and coercion that is not physical danger as Toxic. A reader can still get it wrong, so answer what you see: if a reader marks an insult as High Risk, answer No on High Risk, then Yes on Toxic.
 
 ## A3. The one rule: T, then I, then E
 
