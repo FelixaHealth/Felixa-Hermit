@@ -164,6 +164,12 @@ function matchBanner(step) {
   const [cls, text] = x && y ? ["ag-ab", `Your marks match both ${LAB(16)}`] : x ? ["ag-a", `Your marks match ${LA(16)} ${esc(READER[S.it.reader_a] || "reader A")}`] : y ? ["ag-b", `Your marks match ${LB(16)} ${esc(READER[S.it.reader_b] || "reader B")}`] : ["ag-0", "Your marks differ from both readers"];
   return `<div class="matchb ${cls}">${text}</div>`;
 }
+/* What the icons show for a block: the saved answer, else the marks being edited, else the marks both readers agree on (the starting point). */
+function shownMarks(step) {
+  const r = S.cur[KEYS[step]];
+  if (r) { const m = r.v === "a" ? S.it.a : r.v === "b" ? S.it.b : r.v === "n" ? r.own || {} : {}; return KINDS[step].reduce((o, k) => ((o[k] = EX.includes(k) ? [...(m[k] || [])] : m[k]), o), {}); }
+  return S.touched && S.touched[step] ? S.own : prefill(step);
+}
 const marksAt = (src, n, kinds) => kinds.filter((k) => (EX.includes(k) ? (src[k] || []).includes(n) : src[k] === n));
 
 function diffbar(kinds) {
@@ -231,10 +237,11 @@ function render() {
   const it = S.it, kind = diffs(it.a, it.b).length ? "dis" : "agr";
   const pickKinds = S.pick === false ? [] : KINDS[S.pick];
   const qa = qActive(), qset = qa ? (qa.q.type === "yn" ? [qa.q.n] : qa.q.opts.map((o) => o.n)) : [];
+  const sh = [shownMarks(0), shownMarks(1)];
   const chat = it.messages.map((m, n) => {
     const mo = marksAt(it.a, n, ALLK), mc = marksAt(it.b, n, ALLK);
     const ks = ALLK.filter((k) => mo.includes(k) || mc.includes(k));
-    const has = (k) => (EX.includes(k) ? (S.own[k] || []).includes(n) : S.own[k] === n), ownk = ALLK.filter(has);
+    const has = (k) => inMarks(sh[MK.includes(k) ? 0 : 1], k, n), ownk = ALLK.filter(has);
     const ic5 = `<span class="ic5">${ALLK.map((k) => `<button class="ib${has(k) ? " on " + agreeCls(k, n) : ""}${MK.includes(k) && S.pick === 0 && !allowed(S.own, k, n) ? " off" : ""}" data-mk="${k}:${n}" title="${esc(MSHORT[k] + ": " + MD[k])}" aria-label="Mark message ${n + 1} as ${MSHORT[k]}">${mi(k, 17, has(k) ? "#fff" : undefined)}</button>`).join("")}</span>`;
     const tag = ""+
       ks.map((k) => `<span class="chip m c-${k}">${mi(k, 14)} ${MSHORT[k]}</span><span class="who2">${mo.includes(k) && mc.includes(k) ? LAB(15) : mo.includes(k) ? LA(15) : LB(15)}</span>`).join(" ");
