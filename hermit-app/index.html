@@ -3198,6 +3198,7 @@ section#ov-chart,section#ov-chart *{--ink:#cfefff;--ink2:#8fd8ea;--ink3:#6aa7ba;
 .dec-l{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0;margin:0}
 .dec-l dt{padding:11px 10px;border-top:1px solid var(--line,#e4e6ea);font-size:11px;font-weight:650;letter-spacing:.6px;text-transform:uppercase;color:var(--ink3,#6b7480)}
 .dec-l dd{margin:0;padding:10px 10px;border-top:1px solid var(--line,#e4e6ea);line-height:1.55}
+.dec-h{font-size:14px;margin:18px 0 4px}
 .dec-l code{background:#f1f3f5;border-radius:5px;padding:1px 6px;font-size:12.5px}
 .cs-free{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:650;background:#e3f6ec;color:#1f7a4d;margin-right:6px}
 @media(max-width:700px){.dec-l{grid-template-columns:1fr}.dec-l dt{padding-bottom:0;border-top:1px solid var(--line,#e4e6ea)}.dec-l dd{border-top:0;padding-top:4px}}
@@ -3410,7 +3411,7 @@ section#ov-chart,section#ov-chart *{--ink:#cfefff;--ink2:#8fd8ea;--ink3:#6aa7ba;
     <div class="leg2" id="us-leg" style="display:flex;gap:14px;flex-wrap:wrap"></div>
   </div>
   <div class="grid g2" style="margin-top:12px">
-    <div class="card"><h2>Engines and prices</h2><table id="us-eng" style="width:100%;border-collapse:collapse;font-size:13px"></table><div id="us-chk" style="margin-top:8px"></div><div class="note" style="margin-top:8px">Price per 1M tokens. Edit a price and the three recommendations update. Local engines are free. A past analysis keeps the price it ran with, so changing a price never changes old totals.</div></div>
+    <div class="card"><h2>Engines and prices</h2><table id="us-eng" style="width:100%;border-collapse:collapse;font-size:13px"></table><div id="us-chk" style="margin-top:8px"></div><div class="note" style="margin-top:8px">Price per 1M tokens. Edit a price and the three recommendations update. Local engines cost $0. A past analysis keeps the price it ran with, so changing a price never changes old totals.</div></div>
     <div class="card"><h2>Analyses</h2><table id="us-tab" style="width:100%;border-collapse:collapse;font-size:13px"></table><div style="margin-top:8px"><button class="btn">Export</button></div></div>
   </div>
 </section>
@@ -3815,13 +3816,18 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
   <div class="top"><h1>Deciphier</h1><span class="badge">Appendix</span></div>
   <div class="card dec-card">
     <p class="muted" style="margin:0 0 12px">Deciphier is a small helper that copies your Mac's Messages database to the Desktop, so you can drag it into Hermit.</p>
+    <div class="man-fig" id="dec-f1"></div>
     <dl class="dec-l">
-      <dt>Cost</dt><dd><span class="cs-free">Free</span> It runs on your Mac, makes no outside calls, and needs no Claude login or paid engine.</dd>
+      <dt>Cost</dt><dd>It runs on your Mac, makes no outside calls, and needs no Claude login or paid engine.</dd>
       <dt>What it does</dt><dd>It only copies <code>chat.db</code> to the Desktop. It sends nothing anywhere, and Hermit keeps nothing from a chat.</dd>
       <dt>What you need</dt><dd>A Mac. Terminal needs Full Disk Access. If macOS says no, Deciphier opens the setting: turn on Terminal, quit Terminal with Command and Q, then open Deciphier again.</dd>
       <dt>Where to get it</dt><dd>In Sources, choose Scrape, then Decipher Lab (Apple Messages). The wizard saves <code>Deciphier.zip</code> when the app is open in claude.ai. Anywhere else, copy and paste this one line into Terminal instead: <code>cp ~/Library/Messages/chat.db ~/Desktop/</code></dd>
       <dt>Privacy</dt><dd>The copy holds all your Messages, not one chat, and stays on the Desktop until you delete it. Delete <code>chat.db</code> after you load your chat.</dd>
     </dl>
+    <h3 class="dec-h">If macOS says no</h3>
+    <div class="man-fig" id="dec-f2"></div>
+    <h3 class="dec-h">Where your chat goes</h3>
+    <div class="man-fig" id="dec-f3"></div>
     <p style="margin:14px 0 0"><button type="button" class="btn" id="dec-go">Open Sources</button></p>
   </div>
 </section>
@@ -3944,8 +3950,12 @@ const MANFIG={
  runsens:()=>{ let b='<path d="M30 52H690" stroke="'+MF.line+'" stroke-width="3" stroke-linecap="round"/>'; [['Strict',60,'Flags earlier|More alerts'],['Normal',360,'Balanced'],['Relaxed',660,'Flags later|Fewer alerts|Needs a reason']].forEach((p,i)=>{ b+='<circle cx="'+p[1]+'" cy="52" r="9" fill="'+(i===1?MF.ink:'var(--card)')+'" stroke="'+MF.ink+'" stroke-width="2"/>'+mfT(p[1],28,p[0],{sz:13,fw:600})+mfT(p[1],82,p[2],{sz:11,c:MF.ink2}); }); return mfSvg(720,126,b,'A scale from Strict, which flags earlier with more alerts, through Normal, which is balanced, to Relaxed, which flags later with fewer alerts and needs a reason.'); },
  runstore:()=>{ let b=mfBox(0,14,150,76,{})+mfT(75,48,'Your run',{sz:13,fw:600})+mfT(75,66,'settings + results',{sz:11,c:MF.ink2})+mfArr(158,52,238,52)+'<path d="M250 30h40l8 10h92a8 8 0 0 1 8 8v44a8 8 0 0 1-8 8H258a8 8 0 0 1-8-8z" fill="'+MF.fill+'" stroke="'+MF.ink+'" stroke-width="1.5"/>'+mfT(350,70,'A folder',{sz:13,fw:600})+mfBox(480,14,240,76,{d:1})+mfT(600,42,'Left out',{sz:12,fw:600})+mfT(600,62,'chat text, quotes, names',{sz:11.5,c:MF.ink2})+mfArr(412,52,474,52).replace('marker-end="url(#mfa)"','stroke-dasharray="4 3" marker-end="url(#mfa)"'); return mfSvg(720,104,b,'A run goes into a folder with its settings and results. Chat text, quotes and names are left out.'); },
  chatflow:()=>mfSteps([['1','Open','press the|button'],['2','Tick','the box'],['3','Ask','type or press|a button'],['4','Read','the answer']],'Four steps of Felixa Chat: open it, tick the box, ask, read the answer.',null),
+ decflow:()=>mfSteps([['1','Deciphier','opens on|your Mac'],['2','Copy','chat.db to|the Desktop'],['3','Drag','the file into|Hermit'],['4','Analyse','pick the chat'],['5','Delete','chat.db|from the Desktop']],'Five steps: open Deciphier, it copies chat.db to the Desktop, drag the file into Hermit, analyse the chat, delete chat.db.',null),
+ decperm:()=>mfSteps([['1','macOS','says no'],['2','Deciphier','opens the|setting'],['3','Turn on','Terminal'],['4','Quit','Terminal|Command + Q'],['5','Open','Deciphier|again']],'If macOS says no: Deciphier opens the setting, you turn on Terminal, quit Terminal with Command and Q, then open Deciphier again.',null),
+ decpriv:()=>{ let b=mfBox(0,4,330,92,{})+mfT(165,24,'Your Mac',{sz:13,fw:600})+mfBox(16,36,130,48,{f:'var(--card)'})+mfT(81,56,'Messages',{sz:12})+mfT(81,71,'all chats',{sz:10.5,c:MF.ink2})+mfArr(150,60,184,60)+mfBox(188,36,126,48,{f:'var(--card)'})+mfT(251,56,'Desktop copy',{sz:12})+mfT(251,71,'chat.db',{sz:10.5,c:MF.ink2})+mfBox(420,4,300,92,{d:1})+mfT(570,40,'Outside your Mac',{sz:13,fw:600})+mfT(570,60,'nothing is sent',{sz:11.5,c:MF.ink2})+mfT(570,76,'Hermit keeps nothing',{sz:11.5,c:MF.ink2})+'<path d="M334 50H414" stroke="'+MF.ink2+'" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M366 40l16 20M382 40l-16 20" stroke="'+MF.ink+'" stroke-width="2" stroke-linecap="round"/>'; return mfSvg(720,102,b,'Your Messages and the Desktop copy stay on your Mac. Nothing is sent outside it, and Hermit keeps nothing from a chat.'); },
  chatans:()=>{ const r=[['About a pattern','what it means and what to check'],['About a level','why a stage was or was not lowered'],['Where to start','High Risk first, then the strongest flags']]; let b=''; r.forEach((q,i)=>{ const y=4+i*52; b+=mfBox(0,y,250,42)+mfT(125,y+26,q[0],{sz:13,fw:600})+mfArr(256,y+21,324,y+21)+mfBox(330,y,390,42,{f:'var(--card)'})+mfT(525,y+26,q[1],{sz:12.5}); }); return mfSvg(720,162,b,'Three kinds of question and what Felixa answers: a pattern, what it means; a level, why a stage was or was not lowered; where to start, High Risk first and then the strongest flags.'); }
 };
+[['dec-f1','decflow'],['dec-f2','decperm'],['dec-f3','decpriv']].forEach(x=>{ const e=document.getElementById(x[0]); if(e) e.innerHTML=MANFIG[x[1]](); });
 function drawManual(id){
   const m=MANS[id]; if(!m) return; const h=document.getElementById('man-h'), b=document.getElementById('man-b');
   h.textContent=(m.plain?'':'Manual: ')+m.t; b.textContent='';
@@ -4647,7 +4657,7 @@ function usDraw(){ const n=+$('#us-range').value, mi=$('#us-model').selectedInde
  cols.forEach((v,i)=>{ let y=H-pb; v.forEach((val,k)=>{ if(usHide.has(k)||!val) return; const h=val/max*(H-pb-10); y-=h; o+=`<rect x="${pl+i*bw+1}" y="${y}" width="${Math.max(bw-2,1)}" height="${h}" fill="${keys[k][1]}"><title>${keys[k][0]}: ${usM==='cost'?'$'+val.toFixed(3):val+' tokens'}</title></rect>`; }); });
  $('#us-svg').innerHTML=o; $('#us-n').textContent=runs; $('#us-t').textContent=(tin/1000).toFixed(0)+'k / '+(tout/1000).toFixed(0)+'k'; $('#us-c').textContent='$'+cost.toFixed(2);
  $('#us-leg').innerHTML=keys.map((k,i)=>usG==='engine'&&!ENG[i][6]?'':`<button class="btn" data-k="${i}" style="display:flex;gap:6px;align-items:center;${usHide.has(i)?'opacity:.4':''}"><i style="width:10px;height:10px;border-radius:2px;background:${k[1]}"></i>${k[0]}</button>`).join(''); $$('#us-leg button').forEach(b=>b.onclick=()=>{ const k=+b.dataset.k; usHide.has(k)?usHide.delete(k):usHide.add(k); usDraw(); });
- $('#us-eng').innerHTML='<tr class="k"><td>Engine</td><td>In / 1M</td><td>Out / 1M</td><td>Typical analysis</td></tr>'+ENG.map((e,ei)=>`<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${e[0]}${engTags(ei).map(t=>` <span class="pill" style="font-size:11px;padding:0 6px;height:auto;line-height:18px;white-space:nowrap;display:inline-block">${t}</span>`).join('')}</td><td>${(e[2]||e[3])?`<input class="pr-in" type="number" min="0" step="0.01" data-e="${ei}" data-f="2" value="${e[2]}" aria-label="${e[0]} input price per 1M tokens">`:'free'}</td><td>${(e[2]||e[3])?`<input class="pr-in" type="number" min="0" step="0.01" data-e="${ei}" data-f="3" value="${e[3]}" aria-label="${e[0]} output price per 1M tokens">`:'free'}</td><td>${e[2]||e[3]?'$'+((11000*e[2]+1300*e[3])/1e6).toFixed(3):'$0.000'}</td></tr>`).join('');
+ $('#us-eng').innerHTML='<tr class="k"><td>Engine</td><td>In / 1M</td><td>Out / 1M</td><td>Typical analysis</td></tr>'+ENG.map((e,ei)=>`<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${e[0]}${engTags(ei).map(t=>` <span class="pill" style="font-size:11px;padding:0 6px;height:auto;line-height:18px;white-space:nowrap;display:inline-block">${t}</span>`).join('')}</td><td>${(e[2]||e[3])?`<input class="pr-in" type="number" min="0" step="0.01" data-e="${ei}" data-f="2" value="${e[2]}" aria-label="${e[0]} input price per 1M tokens">`:'$0'}</td><td>${(e[2]||e[3])?`<input class="pr-in" type="number" min="0" step="0.01" data-e="${ei}" data-f="3" value="${e[3]}" aria-label="${e[0]} output price per 1M tokens">`:'$0'}</td><td>${e[2]||e[3]?'$'+((11000*e[2]+1300*e[3])/1e6).toFixed(3):'$0.000'}</td></tr>`).join('');
  $$('#us-eng .pr-in').forEach(i=>i.onchange=()=>{ const v=parseFloat(i.value); if(!(v>=0)){ i.value=ENG[+i.dataset.e][+i.dataset.f]; return; } ENG[+i.dataset.e][+i.dataset.f]=v; ENGREPICK(); usDraw(); });
  const rows=[]; days.slice(-6).reverse().forEach((day,di)=>day.forEach((c,e)=>{ if(c.runs&&(mi<0||e===mi)) rows.push(`<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${new Date(2026,10,17-di).toISOString().slice(5,10)}</td><td>${EVN[c.ev]}</td><td>${ENG[e][0]}</td><td>${c.tin}/${c.tout}</td><td>$${usCost(e,c).toFixed(3)}</td></tr>`); }));
  $('#us-tab').innerHTML='<tr class="k"><td>Date</td><td>Event</td><td>Engine</td><td>Tokens in/out</td><td>Cost</td></tr>'+rows.slice(0,8).join(''); }
@@ -4662,7 +4672,7 @@ const PRICEPAGES=[['Anthropic','https://platform.claude.com/docs/en/about-claude
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const fmtD=d=>{ const x=new Date(d+'T00:00:00Z'); return x.getUTCDate()+' '+MON[x.getUTCMonth()]+' '+x.getUTCFullYear(); };
  const age=()=>Math.floor((Date.now()-new Date(PRICE_DATE+'T00:00:00Z'))/864e5);
- const usd=n=>n?'$'+(+n).toFixed(2).replace(/\.?0+$/,m=>m==='.00'?'':m):'free';
+ const usd=n=>n?'$'+(+n).toFixed(2).replace(/\.?0+$/,m=>m==='.00'?'':m):'$0';
  const flat=p=>p==null?'':typeof p==='string'?p:Array.isArray(p)?p.map(flat).join('\n'):typeof p==='object'?Object.keys(p).map(k=>flat(p[k])).join('\n'):String(p);
  const inTxt=(t,n)=>[String(n),n.toFixed(2),n.toFixed(3).replace(/0$/,'')].some(f=>t.indexOf(f)>=0);
  function draw(){
@@ -4700,7 +4710,7 @@ const PRICEPAGES=[['Anthropic','https://platform.claude.com/docs/en/about-claude
    rows=out; const paid=ENG.filter(e=>e[2]||e[3]).length;
    if(!out.length){ if(seen){ PRICE_DATE=new Date().toISOString().slice(0,10); msg='Checked '+seen+' of '+paid+' prices. All match the providers.'+(failed.length?' Could not read: '+failed.join(', ')+'.':''); } else msg='No prices could be read'+(failed.length?' from '+failed.join(', '):'')+'. Nothing changed.'; rows=null; }
    else msg=out.length+' of '+seen+' prices differ. Review, then apply.'+(failed.length?' Could not read: '+failed.join(', ')+'.':'');
-  }catch(e){ rows=null; const c=e&&e.code; msg=e&&e.note?e.note:(e&&e.name==='AbortError')||(ctl&&ctl.signal.aborted)?'Stopped. Nothing changed.':c==='server_not_connected'||c==='selection_required'?'Add Parallel Search in claude.ai: Settings, Connectors. It is free and needs no key.':c==='needs_reauth'?'Reconnect Parallel Search in claude.ai: Settings, Connectors.':c==='not_granted'||c==='consent_required'||c==='approval_required'?'Allow Hermit to use Parallel Search and your Claude login, then try again.':'The price check did not finish. Nothing changed.'; }
+  }catch(e){ rows=null; const c=e&&e.code; msg=e&&e.note?e.note:(e&&e.name==='AbortError')||(ctl&&ctl.signal.aborted)?'Stopped. Nothing changed.':c==='server_not_connected'||c==='selection_required'?'Add Parallel Search in claude.ai: Settings, Connectors. It needs no key.':c==='needs_reauth'?'Reconnect Parallel Search in claude.ai: Settings, Connectors.':c==='not_granted'||c==='consent_required'||c==='approval_required'?'Allow Hermit to use Parallel Search and your Claude login, then try again.':'The price check did not finish. Nothing changed.'; }
   busy=false; ctl=null; draw();
  }
  draw();
@@ -6938,7 +6948,7 @@ show('radar');
   /* ---- money ---- */
   const cost=(e,v)=>(v*TOK.inn*e[2]+v*TOK.out*e[3])/1e6;
   const isFree=e=>!e[2]&&!e[3];
-  function money(c){ if(c===0) return 'Free'; if(c>=0.01) return '$'+c.toFixed(2); if(c>=0.001) return '$'+c.toFixed(3); return 'under $0.001'; }
+  function money(c){ if(c===0) return '$0'; if(c>=0.01) return '$'+c.toFixed(2); if(c>=0.001) return '$'+c.toFixed(3); return 'under $0.001'; }
   function cheapestPaid(){ return ENGPICK.bal; }
 
   /* ---- volume ---- */
@@ -7061,14 +7071,14 @@ show('radar');
       RS.drafts.filter(d=>RS.keep[d.label]).forEach(d=>{ const sec=ENVP.sections.find(x=>x[0]===d.section); const row=[d.label,d.value,d.kind,d.src,d.conf]; const i=sec[1].findIndex(r=>r[0]===d.label); if(i>=0) sec[1][i]=row; else sec[1].push(row); d.src.forEach(x=>used.add(x)); n++; });
       RS.srcs.filter(x=>used.has(x.id)).forEach(x=>ENVP.sources.push([x.id,x.name,x.fam,today,itemsOf(x.tx)+' lines'])); ENVP.collected=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}); esync();
       RS.drafts=[]; RS.keep={}; RS.srcs=[]; RS.phase='idle'; RS.saveC=false; RS.msg='Saved '+n+' rows to the profile. Sources and dates are listed below.'; }
-    /* ---- open web through the viewer's Parallel Search connector (free, no key). Uses the viewer's Claude login for the AI steps. ---- */
+    /* ---- open web through the viewer's Parallel Search connector (no key). Uses the viewer's Claude login for the AI steps. ---- */
     const WEB='Parallel Search', DEPTHCFG={Quick:[2,4],Standard:[4,10],Deep:[7,20]};
     const FAMQ=[['games','Rating page','age rating ESRB PEGI content descriptors'],['games','Official page','official game site genre players modes'],['rd','Forum or Reddit','Reddit community players toxicity'],['news','News or report','harassment toxicity safety report news'],['games','Store reviews','Steam reviews'],['yt','Video description','YouTube channel description'],['tw','Video description','Twitch category channel']];
     const CTXW={games:'game',tech:'company',learn:'community',talk:'community',creative:'community',social:'community',sec:'organization',other:''};
     function plan(){ const c=DEPTHCFG[RS.depth]||DEPTHCFG.Standard, qs=FAMQ.filter(f=>RS.fams[f[0]]).slice(0,c[0]).map(f=>({fam:f[1],q:((RS.subject||'').trim()+' '+(CTXW[X.get().env]||'')+' '+f[2]).replace(/\s+/g,' ')})); return {qs,q:qs.length,pages:Math.min(c[1],qs.length*3)}; }
     async function getMcp(){ const m=window.claude&&claude.use?await claude.use('mcp'):null; if(!m) throw {web:'Web access is not available in this view. Open Hermit in claude.ai.'}; return m; }
     async function checkWeb(){ try{ const m=await getMcp(); const r=await m.listTools(WEB); const sv=(r.servers||[]).find(x=>x.server===WEB); RS.webOk=sv&&sv.tools&&sv.tools.length?'ok':'missing'; }catch(e){ RS.webOk='missing'; } if(RS.webOk!=='ok') RS.mode='paste'; paint(); }
-    const webErr=e=>{ const c=e&&e.code; return c==='server_not_connected'||c==='selection_required'?'Add Parallel Search in claude.ai: Settings, Connectors. It is free and needs no key.':c==='needs_reauth'?'Reconnect Parallel Search in claude.ai: Settings, Connectors.':c==='not_in_manifest'||c==='consent_required'||c==='approval_required'?'Allow Hermit to use Parallel Search, then start again.':c==='blocked_by_policy'?'Your organization blocks Parallel Search.':c==='cancelled'?'Research cancelled.':c==='server_unavailable'||c==='upstream_error'?'Parallel Search did not answer. Try again in a minute.':c==='tool_error'?'Parallel Search reported an error: '+String(e.message||'').slice(0,120):'Web research failed. Try again.'; };
+    const webErr=e=>{ const c=e&&e.code; return c==='server_not_connected'||c==='selection_required'?'Add Parallel Search in claude.ai: Settings, Connectors. It needs no key.':c==='needs_reauth'?'Reconnect Parallel Search in claude.ai: Settings, Connectors.':c==='not_in_manifest'||c==='consent_required'||c==='approval_required'?'Allow Hermit to use Parallel Search, then start again.':c==='blocked_by_policy'?'Your organization blocks Parallel Search.':c==='cancelled'?'Research cancelled.':c==='server_unavailable'||c==='upstream_error'?'Parallel Search did not answer. Try again in a minute.':c==='tool_error'?'Parallel Search reported an error: '+String(e.message||'').slice(0,120):'Web research failed. Try again.'; };
     async function toolInput(m,tool,vals){ let pr={}, req=[]; try{ const d=await m.describeTool(WEB,tool); const sc=d.inputSchema||{}; pr=sc.properties||{}; req=sc.required||[]; }catch(e){}
       const ks=Object.keys(pr), o={}, subj=(RS.subject||'').trim();
       const set=(single,multi)=>{ const k=ks.find(x=>single.includes(x)); if(k){ o[k]=vals.v; return true; } const k2=ks.find(x=>multi.includes(x)); if(k2){ o[k2]=[vals.v]; return true; } return false; };
@@ -7322,7 +7332,7 @@ show('radar');
       w.append(rrow('Research',sel,subj));
       if(RS.pick) w.append(rrow('',h('span',{class:'note',text:'Hermit searches the name you see in the box. A generic name finds little: add the game or community name.'})));
       const md=rrow('Source'); [['web','Search the web'],['paste','Paste text']].forEach(x=>md.append(h('button',{type:'button',class:'se2-c',role:'radio','aria-checked':RS.mode===x[0],disabled:busy||(x[0]==='web'&&RS.webOk!=='ok'),onclick:()=>{ RS.mode=x[0]; paint(); }},x[1])));
-      md.append(h('span',{class:'note',text:RS.webOk==='checking'||RS.webOk==='unknown'?'Checking web access…':RS.webOk==='ok'?'Open web pages through Parallel Search. No key.':'Web off. Add Parallel Search in claude.ai: Settings, Connectors. Free, no key.'})); w.append(md);
+      md.append(h('span',{class:'note',text:RS.webOk==='checking'||RS.webOk==='unknown'?'Checking web access…':RS.webOk==='ok'?'Open web pages through Parallel Search. No key.':'Web off. Add Parallel Search in claude.ai: Settings, Connectors. No key.'})); w.append(md);
       if(RS.mode==='web'){ const fr=rrow('Look at'); [['games','Games'],['yt','YouTube'],['tw','Twitch'],['rd','Reddit and forums'],['news','News and research']].forEach(x=>fr.append(h('button',{type:'button',class:'se2-c','aria-pressed':!!RS.fams[x[0]],disabled:busy,onclick:()=>{ RS.fams[x[0]]=RS.fams[x[0]]?0:1; paint(); }},x[1]))); w.append(fr); }
       const dp=rrow('Depth'); DEPTH.forEach(d=>dp.append(h('button',{type:'button',class:'se2-c',role:'radio','aria-checked':RS.depth===d[0],title:d[1],disabled:busy,onclick:()=>{ RS.depth=d[0]; paint(); }},d[0]))); dp.append(h('span',{class:'note',text:DEPTH.find(d=>d[0]===RS.depth)[1]})); w.append(dp);
       const capI=h('input',{class:'se2-in',id:'se2-cap',value:RS.cap,inputmode:'decimal','aria-label':'Budget cap in dollars',style:'width:70px',disabled:busy}); capI.addEventListener('input',()=>{ RS.cap=capI.value; });
@@ -7650,7 +7660,7 @@ show('radar');
       const b=h('button',{type:'button',class:'an-eng',role:'radio','aria-checked':st.eng===i,'data-fk':'eng-'+i,onclick:()=>{ st.eng=i; paintPanel(); }},
         h('span',{class:'c-r fl-mark','aria-hidden':'true'}),
         h('span',{class:'c-n'},h('b',{text:e[0]}),h('span',{class:'an-prov',text:e[4]+' · '+e[5]+'/5'}),...engTags(i).map(t=>h('span',{class:'an-best',text:t}))),
-        h('span',{class:'c-p',text:free?'Free':'Input $'+e[2].toFixed(2)+' · Output $'+e[3].toFixed(2)}),
+        h('span',{class:'c-p',text:free?'$0':'Input $'+e[2].toFixed(2)+' · Output $'+e[3].toFixed(2)}),
         h('span',{class:'c-c'},run),h('span',{class:'c-k'},per));
       grp.append(b); rows.push([e,run,per]);
     });
@@ -7658,7 +7668,7 @@ show('radar');
     st.live=()=>{
       const v=vol();
       tk.textContent=v?fmtN(v)+' messages ≈ '+fmtN(v*TOK.inn)+' tokens in, '+fmtN(v*TOK.out)+' out.':'Enter a number of messages to see the cost.';
-      rows.forEach(r=>{ const e=r[0], free=isFree(e); r[1].textContent=!v?'—':money(cost(e,v)); r[2].textContent=free?'Free':money(cost(e,1000)); });
+      rows.forEach(r=>{ const e=r[0], free=isFree(e); r[1].textContent=!v?'—':money(cost(e,v)); r[2].textContent=free?'$0':money(cost(e,1000)); });
       pkc.forEach(([i,c])=>{ c.textContent=v?money(cost(ENG[i],v)):'—'; });
       paintFoot();
     };
@@ -7739,7 +7749,7 @@ show('radar');
     out.push(h('div',{class:'an-row'},h('span',{class:'an-lab',text:'Looks for'}),g));
     const evn=st.win==='event'?evById(st.ev):null;
     const per=(function(){ if(evn) return 'Event: '+evn.n+' · '+whenText(evn); if(st.win==='pick') return (st.from||'?')+' to '+(st.to||'?'); if(st.win==='all') return r&&isLive(r)?'From now on':'Whole chat'; return WIN.find(w=>w[0]===st.win)[1]; })()+(r&&r.k==='discord'?' · '+st.ch.join(', '):'');
-    const rows=[['Type',r?(isLive(r)?'Live':'Uploaded'):'Not chosen'],['Source',r?(r.label||window.SRC.name(r.k)):'Not chosen'],['Period',per],['Messages',v?fmtN(v):'Not set'],['Engine',eg?eg[0]+' · '+(isFree(eg)?'Free':'about '+money(cost(eg,v))):'Not chosen'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved'],['Looks for',(anList().join(', ')||'Nothing selected')+(st.an.hr?'':' \u00b7 High Risk is off')]];
+    const rows=[['Type',r?(isLive(r)?'Live':'Uploaded'):'Not chosen'],['Source',r?(r.label||window.SRC.name(r.k)):'Not chosen'],['Period',per],['Messages',v?fmtN(v):'Not set'],['Engine',eg?eg[0]+' · '+(isFree(eg)?'$0':'about '+money(cost(eg,v))):'Not chosen'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved'],['Looks for',(anList().join(', ')||'Nothing selected')+(st.an.hr?'':' \u00b7 High Risk is off')]];
     if(evn&&evn.live) rows.splice(3,0,['Connection','✓ Connected to '+platName(evn.plat)+' '+evn.target]);
     out.push(h('dl',{class:'an-sum'},rows.reduce((acc,x)=>acc.concat([h('dt',{text:x[0]}),h('dd',{text:x[1]})]),[])));
     out.push(folderRow());
@@ -7762,7 +7772,7 @@ show('radar');
     runNo++;
     const when=d.getDate()+' '+MON[d.getMonth()]+', '+pad2(d.getHours())+':'+pad2(d.getMinutes());
     const src=r?(r.label||(r.via||window.SRC.name(r.k))+' '+r.id):'Source', lv=st.saved?st.saved.lv:st.lv, frame=st.env==='games'?'Gaming':'';
-    const info={'Run at':when,Type:live?'Live':'Uploaded',Source:src,Period:perText(),Messages:fmtN(v),Engine:eg?eg[0]+(isFree(eg)?' (Free)':' (about '+money(cost(eg,v))+')'):'None',Sensitivity:lv+(st.saved&&st.saved.reason?' (reason saved)':''),'Looks for':anList().join(', ')+(st.an.hr?'':' · High Risk off'),Status:sched()?'Scheduled':'Started'};
+    const info={'Run at':when,Type:live?'Live':'Uploaded',Source:src,Period:perText(),Messages:fmtN(v),Engine:eg?eg[0]+(isFree(eg)?' ($0)':' (about '+money(cost(eg,v))+')'):'None',Sensitivity:lv+(st.saved&&st.saved.reason?' (reason saved)':''),'Looks for':anList().join(', ')+(st.an.hr?'':' · High Risk off'),Status:sched()?'Scheduled':'Started'};
     const row=['Run '+runNo+': '+src,todayIso(),'S0','0',live?'Live':'Uploaded',PLATK[r&&r.k]||'Other',frame,info];
     return window.FOLH.add(st.fold||'',row,{name:'Run '+runNo+': '+src+' ('+when+')',tag:(frame?frame+', ':'')+lv});
   }
