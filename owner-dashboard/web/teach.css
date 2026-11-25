@@ -198,3 +198,9 @@ header h1{white-space:nowrap}header .badge{white-space:nowrap}
 .matchb{display:flex;gap:6px;align-items:center;font-weight:700;font-size:14px;border-radius:10px;padding:7px 12px;margin-bottom:8px;color:#fff}
 .matchb.ag-0{background:#5d6676}.matchb.ag-a{background:#2b5f8a}.matchb.ag-b{background:#D97757}.matchb.ag-ab{background:#1f7a52}
 .matchb svg{background:#fff;border-radius:50%;padding:1px}
+.chat .l.mine{border-left:6px solid #1a1f29;background:#f1f1f3}
+.chat .l.mine.ag-a{border-left-color:#2b5f8a;background:#e8f0f7}.chat .l.mine.ag-b{border-left-color:#D97757;background:#fbece6}.chat .l.mine.ag-ab{border-left-color:#1f7a52;background:#e9f6ef}
+#app{zoom:var(--fs,1)}
+.ib,.mp>svg,.chip svg,.lg svg,.who2 svg,.qt>svg{zoom:var(--is,1)}
+.sizep{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid #d8d4c8;border-radius:12px;padding:8px 12px;font-size:14px}
+.sizep span{display:inline-flex;gap:8px;align-items:center}.sizep b{min-width:44px;text-align:center}
