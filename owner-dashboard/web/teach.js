@@ -44,7 +44,7 @@ function logo(name, s = 22) {
 }
 
 /* ---------- state ---------- */
-const S = { q: null, classic: localStorage.getItem("teach_classic") !== "0", it: null, progress: null, cur: {}, pick: false, own: { tox: [], hr: [] }, sel: "T", err: "", legend: false, unfold: {}, hist: [], t0: Date.now(), msg: "", me: null, busy: false, tools: false, tdata: null, invite: '', add: { open: false, file: null, rights: false, claude: true, job: null, st: null, err: '', timer: null } };
+const S = { touched: {}, q: null, classic: localStorage.getItem("teach_classic") !== "0", it: null, progress: null, cur: {}, pick: false, own: { tox: [], hr: [] }, sel: "T", err: "", legend: false, unfold: {}, hist: [], t0: Date.now(), msg: "", me: null, busy: false, tools: false, tdata: null, invite: '', add: { open: false, file: null, rights: false, claude: true, job: null, st: null, err: '', timer: null } };
 const KINDS = [MK, EX], KEYS = ["tie", "th"];
 const LA = (s) => logo(S.it.reader_a, s), LB = (s) => logo(S.it.reader_b, s), LAB = (s) => LA(s) + LB(s);
 const fresh = () => ({ tox: [], hr: [] });
@@ -53,7 +53,7 @@ const allowed = (own, sel, n) => { if (EX.includes(sel)) return true; const t = 
 const sameArr = (a = [], b = []) => a.length === b.length && a.every((x) => b.includes(x));
 const diffs = (a, b) => ALLK.filter((k) => (EX.includes(k) ? !sameArr(a[k], b[k]) : a[k] !== b[k]));
 const fmtN = (a) => (a && a.length ? a.map((x) => x + 1).join(", ") : "none");
-const val = (m, k) => (EX.includes(k) ? (m[k] && m[k].length ? fmtN(m[k]) : "no mark") : m[k] !== undefined ? m[k] + 1 : "no mark");
+const val = (m, k) => { const ns = EX.includes(k) ? [...(m[k] || [])].sort((a, b) => a - b) : m[k] !== undefined ? [m[k]] : []; return ns.length ? ns.map((n) => `<span class="vi"><b>${n + 1}</b> ${words(n)}</span>`).join("") : '<span class="vi sub">no mark</span>'; };
 const hasDiff = (s) => diffs(S.it.a, S.it.b).some((k) => KINDS[s].includes(k));
 const target = () => { const u = [0, 1].filter((s) => !S.cur[KEYS[s]]); return u[0] ?? -1; };   // the keys always act on the first block not answered yet
 
@@ -144,11 +144,13 @@ async function api(path, body) {
 }
 
 /* ---------- rendering ---------- */
+const words = (n) => { const t = ((S.it.messages[n] || {}).text || "").trim(); return `<span class="wd" title="${esc(t)}">&ldquo;${esc(t.length > 140 ? t.slice(0, 139) + "…" : t)}&rdquo;</span>`; };
 function parts(m, kinds, bad, sz) {
   const out = [];
   kinds.forEach((k) => {
-    if (EX.includes(k)) { if (m[k] && m[k].length) out.push(`<span class="mp c-${k}${bad.includes(k) ? " diff" : ""}" title="${esc(MD[k])}">${mi(k, sz)}${MSHORT[k]}<small>${fmtN(m[k])}</small></span>`); }
-    else if (m[k] !== undefined) out.push(`<span class="mp c-${k}${bad.includes(k) ? " diff" : ""}" title="${esc(MD[k])}">${mi(k, sz)}${k}<small>${m[k] + 1}</small></span>`);
+    const ns = EX.includes(k) ? [...(m[k] || [])].sort((a, b) => a - b) : m[k] !== undefined ? [m[k]] : [];
+    const odd = (n) => bad.includes(k) && (EX.includes(k) ? (S.it.a[k] || []).includes(n) !== (S.it.b[k] || []).includes(n) : true);
+    ns.forEach((n) => out.push(`<span class="mp c-${k}${odd(n) ? " diff" : ""}" title="${esc(MD[k])}">${mi(k, sz)}${MSHORT[k]}<small>${n + 1}</small>${words(n)}</span>`));
   });
   return out.join("") || '<span class="sub">No marks</span>';
 }
@@ -156,7 +158,7 @@ const marksAt = (src, n, kinds) => kinds.filter((k) => (EX.includes(k) ? (src[k]
 
 function diffbar(kinds) {
   const it = S.it, df = diffs(it.a, it.b).filter((k) => kinds.includes(k));
-  const line = (k) => `${MSHORT[k]}: ${val(it.a, k)} (${LA(16)}) or ${val(it.b, k)} (${LB(16)})`;
+  const line = (k) => `<span class="dl"><b>${mi(k, 16)} ${MSHORT[k]}</b><span class="dr">${LA(16)}<span class="vs">${val(it.a, k)}</span></span><span class="dr">${LB(16)}<span class="vs">${val(it.b, k)}</span></span></span>`;
   if (!df.length) return { df, html: `<div class="agreebar">${ic("none", 20)}<b>${LAB(18)} agree</b></div>` };
   if (df.length === 1) return { df, html: `<div class="diffbar">${ic("s2", 20)}<div><b>${LAB(18)} differ:</b> ${line(df[0])}</div></div>` };
   return { df, html: `<div class="diffbar">${ic("s2", 20)}<div><b>${LAB(18)} differ on ${df.length}:</b><ul>${df.map((k) => `<li>${line(k)}</li>`).join("")}</ul></div></div>` };
@@ -221,10 +223,11 @@ function render() {
   const chat = it.messages.map((m, n) => {
     const mo = marksAt(it.a, n, ALLK), mc = marksAt(it.b, n, ALLK);
     const ks = ALLK.filter((k) => mo.includes(k) || mc.includes(k));
-    const ownk = pickKinds.filter((k) => (EX.includes(k) ? S.own[k].includes(n) : S.own[k] === n));
+    const has = (k) => (EX.includes(k) ? (S.own[k] || []).includes(n) : S.own[k] === n), ownk = ALLK.filter(has);
+    const ic5 = `<span class="ic5">${ALLK.map((k) => `<button class="ib${has(k) ? " on" : ""}${MK.includes(k) && S.pick === 0 && !allowed(S.own, k, n) ? " off" : ""}" data-mk="${k}:${n}" title="${esc(MSHORT[k] + ": " + MD[k])}" aria-label="Mark message ${n + 1} as ${MSHORT[k]}">${mi(k, 17, has(k) ? "#fff" : undefined)}</button>`).join("")}</span>`;
     const tag = ownk.map((k) => `<span class="chip m you">You ${mi(k, 14, "#fff")} ${MSHORT[k]}</span>`).join(" ") + " " +
       ks.map((k) => `<span class="chip m c-${k}">${mi(k, 14)} ${MSHORT[k]}</span><span class="who2">${mo.includes(k) && mc.includes(k) ? LAB(15) : mo.includes(k) ? LA(15) : LB(15)}</span>`).join(" ");
-    return `<div class="l${ks.length ? " f" : ""}${qset.includes(n) ? " q" : ""}${S.pick !== false ? " clk" : ""}" data-n="${n}"><span class="t">${n + 1}${m.t ? " · " + esc(m.t) : ""}</span><span class="p">${esc(m.who)}</span><span>${esc(m.text)}</span><span class="tg2">${tag}</span></div>`;
+    return `<div class="l${ks.length ? " f" : ""}${qset.includes(n) ? " q" : ""}${S.pick !== false ? " clk" : ""}" data-n="${n}"><span class="t">${n + 1}${m.t ? " · " + esc(m.t) : ""}</span><span class="p">${esc(m.who)}</span><span>${esc(m.text)}</span><span class="tg2">${tag}</span>${ic5}</div>`;
   }).join("");
   const legend = S.legend ? `<div class="legend">${ALLK.map((k) => `<span>${mi(k, 16)} <b class="c-${k}">${MSHORT[k]}</b> ${esc(MD[k])}</span>`).join("")}</div>` : "";
   A.innerHTML = `
@@ -239,6 +242,7 @@ function render() {
   document.querySelectorAll("[data-q]").forEach((b) => (b.onclick = () => qPick(b.dataset.q)));
   document.querySelectorAll("[data-mine]").forEach((b) => (b.onclick = () => startPick(+b.dataset.mine)));
   document.querySelectorAll("[data-classic]").forEach((b) => (b.onclick = () => { S.classic = b.dataset.classic === "1"; localStorage.setItem("teach_classic", S.classic ? "1" : "0"); S.q = null; render(); }));
+  document.querySelectorAll("[data-mk]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const [k, n] = b.dataset.mk.split(":"); markAt(k, +n); }));
   document.querySelectorAll("[data-cp]").forEach((b) => (b.onclick = () => copyFrom(b.dataset.cp)));
   document.querySelectorAll("[data-leg]").forEach((b) => (b.onclick = () => { S.legend = b.dataset.leg === "1"; render(); }));
   document.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => { S.unfold[it.id + ":" + b.dataset.open] = true; render(); }));
@@ -359,7 +363,17 @@ function copyFrom(who) {
   if (S.pick === 0) MK.forEach((k) => { if (m[k] !== undefined) own[k] = m[k]; }); else EX.forEach((k) => { own[k] = [...(m[k] || [])]; });
   S.own = own; S.err = ""; render();
 }
-function startPick(step) { S.pick = step; S.own = prefill(step); S.sel = step === 0 ? MK.find((k) => S.own[k] === undefined) || "T" : "tox"; S.err = ""; render(); }
+function startPick(step) { S.pick = step; S.own = prefill(step); S.touched = { [step]: true }; S.sel = step === 0 ? MK.find((k) => S.own[k] === undefined) || "T" : "tox"; S.err = ""; render(); }
+/* A click on an icon in the conversation marks that message. The first click opens the marking for that block, with the marks both readers agree on already in. */
+function markAt(k, n) {
+  const step = MK.includes(k) ? 0 : 1;
+  if (S.pick !== step) {
+    const keep = S.pick === false ? null : S.own, kept = keep ? KINDS[1 - step].reduce((o, x) => ((o[x] = keep[x]), o), {}) : null, had = S.pick !== false && S.touched && S.touched[1 - step];
+    S.pick = step; S.own = prefill(step); S.touched = { [step]: true };
+    if (had) { Object.assign(S.own, kept); S.touched[1 - step] = true; }
+  }
+  S.sel = k; setOwn(n);
+}
 function setOwn(n) {
   S.err = ""; const k = S.sel;
   if (EX.includes(k)) { const a = S.own[k], x = a.indexOf(n); if (x >= 0) a.splice(x, 1); else a.push(n); render(); return; }
@@ -371,7 +385,7 @@ function setOwn(n) {
 /* ---------- answers, saved on the server one by one ---------- */
 async function load() {
   const d = await api("/api/teach/next");
-  S.progress = d.progress; S.it = d.item; S.q = null; S.cur = {}; S.pick = false; S.own = fresh(); S.err = ""; S.t0 = Date.now();
+  S.progress = d.progress; S.it = d.item; S.q = null; S.touched = {}; S.cur = {}; S.pick = false; S.own = fresh(); S.err = ""; S.t0 = Date.now();
   if (d.item) for (const [b, a] of Object.entries(d.item.answered || {})) S.cur[b] = { v: a.choice, own: a.own };
   render();
 }
@@ -389,7 +403,9 @@ async function commit(step, v, own) {
   S.busy = true;
   try {
     const d = await api("/api/teach/answer", { item: id, block, choice: v, own: v === "n" ? own : null, ms: Date.now() - S.t0 });
-    S.progress = d.progress; S.cur[block] = { v, own }; S.hist.push([id, block]); S.pick = false; S.own = fresh(); S.t0 = Date.now(); S.msg = "Saved. Press B to go back.";
+    const other = 1 - step, carry = S.touched && S.touched[other] ? KINDS[other].reduce((o, x) => ((o[x] = S.own[x]), o), {}) : null;
+    S.progress = d.progress; S.cur[block] = { v, own }; S.hist.push([id, block]); S.pick = false; S.own = fresh(); S.touched = {}; S.t0 = Date.now(); S.msg = "Saved. Press B to go back.";
+    if (carry && !S.cur[KEYS[other]]) { S.pick = other; S.own = Object.assign(fresh(), carry); S.touched = { [other]: true }; S.sel = KINDS[other][0]; S.msg = "Saved. Your marks for the other block are ready. Press Enter to save them."; }
     if (KEYS.every((k) => S.cur[k])) await load(); else render();
   } catch (e) { S.msg = e.message; S.err = e.message; render(); } finally { S.busy = false; }
 }
