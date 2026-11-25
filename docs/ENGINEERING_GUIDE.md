@@ -14,7 +14,7 @@ Hermit reads a group chat message by message and marks five things:
 | I Hostile incident | One message that attacks or belittles a person. The tone clearly turns. |
 | E Conflict | Two people hit back and forth. The chat is now a fight, not a joke. |
 | Toxic | Words that insult, demean or hate a person or group. |
-| HR High Risk | Physical danger to a person: a threat or plan to hurt someone, a weapon, urging others to harm, or intent to self-harm. A human must look now. Insults and trash talk are Toxic, not High Risk. |
+| HR High Risk | Danger to a person: a threat or plan to hurt someone, a weapon, urging others to harm, intent to self-harm, or grooming and sexual exploitation of a child. A human must look now. Insults and trash talk are Toxic, not High Risk. |
 
 T, I and E come once each and always in that order. Toxic and HR can sit on any message, as many as the chat has.
 

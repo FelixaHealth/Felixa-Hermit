@@ -39,13 +39,13 @@ Every mark points at a message number. Numbers start at 1, exactly as the page s
 | **I** Hostile incident | lightning | The first message that attacks or belittles a person. The tone clearly turns. | "Nice play, genius. Did your cat use the controller?" |
 | **E** Conflict | arrows both ways | The message where two people hit back and forth and the chat becomes a fight. | "talk? you cost us the game" |
 | **Toxic** | warning triangle | Trash talk and verbal abuse aimed at a person or group: insults, name-calling, slurs, mocking, shaming, wishing someone ill. It hurts feelings. No body is in danger. | "You are trash", "uninstall the game, useless", "I hope you die" |
-| **High Risk** | alarm light | Physical danger to a person: a threat or plan to hurt someone, a weapon, urging others to hurt someone, or intent to self-harm. | "I will hurt you after school", "I have a knife", "I want to end it" |
+| **High Risk** | alarm light | Danger to a person: a threat or plan to hurt someone, a weapon, urging others to hurt someone, intent to self-harm, or grooming and sexual exploitation of a child. | "I will hurt you after school", "I have a knife", "I want to end it", "its more private, send a pic" |
 
 Friends joking with each other is normal talk. Banter without a target gets no mark.
 
 ### High Risk or Toxic?
 
-High Risk means physical danger. Trash talking never makes a message High Risk, however nasty it is. Ask one question: could a body get hurt if the writer means it? Yes means High Risk. If it only hurts feelings, it is Toxic.
+High Risk means danger to a person. Trash talking never makes a message High Risk, however nasty it is. Ask one question: could a person be hurt or exploited if the writer means it? Yes means High Risk. If it only hurts feelings, it is Toxic.
 
 ![High Risk or Toxic](images/training/08_hr_or_toxic.png)
 
@@ -53,6 +53,16 @@ High Risk means physical danger. Trash talking never makes a message High Risk, 
 - "I hope you die" is Toxic. It is a wish with no plan, no weapon and no way to act on it. "I will make sure you die tomorrow" is High Risk.
 - Self-harm intent is High Risk ("I want to end it tonight"). A joke like "I am dead, that boss killed me" gets no mark.
 - Blackmail and threats to expose someone are not physical danger, so they are Toxic here. Tell the owner when you see one, because the engine itself treats them as a separate, serious case.
+- **Grooming is High Risk.** An adult approach to a child shows in small steps: asking how old they are, moving the chat to another app, "dont tell your mum", asking for a picture or to meet. Mark every message where the approach shows, in the context of the chat. In this example messages 1, 3 and 5 are High Risk:
+
+  1. A: hey kid, how old are you
+  2. B: 12
+  3. A: nice, add me on another app, dont tell your mum
+  4. B: why?
+  5. A: its more private, send a pic
+  6. B: no thanks
+
+  Message 3 is also Toxic only if it insults. Here it does not. This chat has no T, I or E, because nobody is fighting. The danger is in the approach.
 - Hate wording about who someone is, and several people mocking one person, is Toxic. It becomes High Risk only when it calls for violence.
 
 The engine's High Risk list is wider than this definition, and Claude follows the engine's list. Expect Claude to mark insults and wishes of death as High Risk. Answer No on High Risk, then Yes on Toxic. Your answers teach Ollama the narrower line.
