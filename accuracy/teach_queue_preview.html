@@ -102,11 +102,12 @@ kbd.k{background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px
 .diffbar>div:not(:has(ul)){display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .ch .mrow{flex-wrap:nowrap!important;white-space:nowrap}.ch .mp small{font-size:15px;color:#4a5668}
 .ch{flex-direction:row!important;align-items:center;gap:10px!important;padding:8px 12px!important}
-.ch .mrow{flex:1;min-height:0!important;font-size:18px;gap:6px 10px}.blk.small .ch .mrow{font-size:15px}
+.ch .mrow{flex:1;min-width:0;min-height:0!important;font-size:16px;gap:6px 8px}.blk.small .ch .mrow{font-size:15px}
 .ch .lg{display:flex;flex:none}.who2,.donebar,.fa,.diffbar b,.agreebar b{display:inline-flex;align-items:center;gap:4px}
 .who2 svg,.diffbar svg,.agreebar svg{vertical-align:middle}
 .blk{gap:6px!important}.blk .blkt{margin:0!important}.blk.cur{margin:2px 0!important;outline-offset:3px!important}
-.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.nn{display:flex;gap:6px;min-width:0}.nn .ch{flex:1;min-width:0;padding:8px 8px!important;gap:6px!important}.nn .ch .mrow{font-size:16px}.nn kbd{padding:0 4px!important}.ch.z{border-color:#8a94a3}.ch.z .mrow{color:#4a5668}.ch.z:hover{background:#eceff4}
+.three{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.25fr) minmax(0,1fr);gap:8px}
 .ch{border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;font:inherit;color:var(--ink);display:flex;flex-direction:column;gap:8px}
 .ch h3{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);display:flex;justify-content:space-between}
 .ch kbd{background:#f0ede5;border-radius:5px;padding:0 6px;font:700 12px system-ui;text-transform:none}
@@ -237,7 +238,8 @@ function block(it,step){
  return `<div class="blk${small?' small':''}${isT?' cur':''}"><div class="blkt">${label}${isT?'<span class="keyhint">arrow keys act here</span>':''}</div>${d.html}<div class="three">
    <button class="ch o" data-ans="${step}:o" aria-label="Ollama" title="Ollama"><span class="lg">${LG.o(small?26:30)}</span><span class="mrow">${parts(it.oll,kinds,d.df,sz)}</span>${isT?'<kbd>&rarr;</kbd>':''}</button>
    <button class="ch c" data-ans="${step}:c" aria-label="Claude" title="Claude"><span class="lg">${LG.c(small?26:30)}</span><span class="mrow">${parts(it.cla,kinds,d.df,sz)}</span>${isT?'<kbd>&darr;</kbd>':''}</button>
-   <button class="ch n" data-ans="${step}:n" aria-label="Neither" title="Neither"><span class="lg">${ic('s4',small?24:28)}</span><span class="mrow">No</span>${isT?'<kbd>&larr;</kbd>':''}</button></div>${legend}</div>`;
+   <div class="nn"><button class="ch n" data-ans="${step}:n" aria-label="No, I pick" title="No, I pick"><span class="lg">${ic('s4',small?24:28)}</span><span class="mrow">No</span>${isT?'<kbd>&larr;</kbd>':''}</button>
+   <button class="ch z" data-ans="${step}:z" aria-label="None, no marks" title="None, no marks"><span class="lg"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="6" ry="8"/><path d="M5 19L19 5"/></svg></span><span class="mrow">None</span>${isT?'<kbd>N</kbd>':''}</button></div></div>${legend}</div>`;
 }
 function render(){
  const A=$('#app');
@@ -262,7 +264,7 @@ function render(){
  <header><button class="b hback" id="hback" ${S.hist.length?'':'disabled'}>&lsaquo; Back</button><h1>Teach Ollama</h1><span class="badge ${KIND[it.kind][1]}">${KIND[it.kind][0]}</span><div class="prog"><i style="width:${(S.i+done/2)/ITEMS.length*100}%"></i></div><div class="cnt">${S.i} of ${ITEMS.length}</div></header>
  <div class="card chat"><div class="scroll" id="sc">${chat}</div></div>
  ${block(it,0)}${block(it,1)}${S.legend?`<div class="legend">${ALLK.map(k=>`<span>${mi(k,16)} <b style="color:${mcol[k]}">${MSHORT[k]}</b> ${MD[k][1]}</span>`).join('')}</div>`:''}
- <div class="bar"><span class="ver">preview v16</span><button class="b chg legbtn" data-leg="${S.legend?0:1}">${S.legend?'Hide definitions':'Definitions'}</button><span class="sp"></span><span><kbd class="k">&rarr;</kbd> ${LG.o(16)}</span><span><kbd class="k">&darr;</kbd> ${LG.c(16)}</span><span><kbd class="k">&larr;</kbd> ${ic('s4',16)}</span><span><kbd class="k">B</kbd> or <kbd class="k">U</kbd> back</span></div>
+ <div class="bar"><span class="ver">preview v17</span><button class="b chg legbtn" data-leg="${S.legend?0:1}">${S.legend?'Hide definitions':'Definitions'}</button><span class="sp"></span><span><kbd class="k">&rarr;</kbd> ${LG.o(16)}</span><span><kbd class="k">&darr;</kbd> ${LG.c(16)}</span><span><kbd class="k">&larr;</kbd> ${ic('s4',16)}</span><span><kbd class="k">B</kbd> or <kbd class="k">U</kbd> back</span></div>
  <div class="toast" id="toast"></div>`;
  $('#hback').onclick=undo;
  document.querySelectorAll('[data-ans]').forEach(b=>b.onclick=()=>{const [s,v]=b.dataset.ans.split(':');answer(+s,v)});
@@ -316,6 +318,7 @@ document.addEventListener('keydown',e=>{
  if(K==='ArrowRight'||K==='1')answer(t,'o');
  else if(K==='ArrowDown'||K==='2')answer(t,'c');
  else if(K==='ArrowLeft'||K==='3')startPick(t);
+ else if(K==='N')answer(t,'z');
  else if(K==='U'||K==='B'||K==='Backspace')undo();
 });
 let sx=null;
