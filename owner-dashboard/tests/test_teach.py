@@ -138,6 +138,18 @@ class Store(unittest.TestCase):
         with self.assertRaises(ValueError): S.save_answer("a", "tie", "t@x.org", "n", {"T": 1, "I_more": [4]})              # needs a first I
         with self.assertRaises(ValueError): S.save_answer("a", "th", "t@x.org", "n", {"de": [50]})
 
+    def test_new_readings_keep_what_the_teacher_decided(self):
+        S.add_item("a", "sample", MSGS, A, B)
+        S.save_answer("a", "tie", "t@x.org", "b"); S.save_answer("a", "th", "t@x.org", "a")
+        before = {r["block"]: r["target"] for r in S.export_rows(False) + S.export_rows(True) if r["id"] == "a"}
+        self.assertEqual(S.freeze_answers("a"), 2)
+        S.set_readings("a", {"T": 0, "tox": [], "hr": []}, {"T": 0, "I": 1, "tox": [1], "hr": []}, [0] * 8)
+        after = {r["block"]: r["target"] for r in S.export_rows(False) + S.export_rows(True) if r["id"] == "a"}
+        self.assertEqual(before["tie"], after["tie"])                                    # reader b's old marks are now the teacher's own
+        self.assertEqual(before["th"]["tox"], after["th"]["tox"])
+        self.assertEqual(S.get_item("a")["a"]["T"], 0)                                   # and the item carries the new readings
+        self.assertIn("tie", S.get_item("a")["blocks"])
+
     def test_own_marks_are_checked(self):
         S.add_item("a", "sample", MSGS, A, B)
         with self.assertRaises(ValueError): S.save_answer("a", "tie", "t@x.org", "n", {"T": 4, "I": 3})      # I before T

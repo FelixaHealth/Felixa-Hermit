@@ -127,6 +127,37 @@ def add_item(item_id: str, source: str, messages: list[dict], a: dict, b: dict, 
     return True
 
 
+def freeze_answers(item_id: str) -> int:
+    """Turns every "reader a is right" or "reader b is right" answer into the teacher's own marks (the same marks), so the readings can be replaced
+    without changing what the teacher decided. Returns how many answers were turned."""
+    it = get_item(item_id)
+    if not it:
+        raise LookupError("no such item")
+    n, done = len(it["messages"]), 0
+    with db() as c:
+        for r in c.execute("SELECT block, teacher, choice FROM answers WHERE item_id=? AND choice IN ('a','b')", (item_id,)).fetchall():
+            own = clean_own(truth(it, r["block"], r["choice"], None), n, r["block"])
+            c.execute("UPDATE answers SET choice='n', own=? WHERE item_id=? AND block=? AND teacher=?", (json.dumps(own), item_id, r["block"], r["teacher"]))
+            done += 1
+    return done
+
+
+def set_readings(item_id: str, a: dict, b: dict, stages: list | None = None, reader_a: str | None = None, reader_b: str | None = None):
+    """Replaces the two readings of an item (a new engine read the chat again). Answers are kept: freeze_answers first when any answer says "reader a/b is right"."""
+    it = get_item(item_id)
+    if not it:
+        raise LookupError("no such item")
+    n = len(it["messages"])
+    a, b = _clean_marks(a, n), _clean_marks(b, n)
+    blocks = sorted(R.differing_blocks(a, b))
+    for m in (a, b):
+        if not R.in_order(m):
+            blocks = sorted(set(blocks) | {"tie"})
+    with db() as c:
+        c.execute("UPDATE items SET a=?, b=?, blocks=?, stages=?, reader_a=COALESCE(?, reader_a), reader_b=COALESCE(?, reader_b) WHERE id=?",
+                  (json.dumps(a), json.dumps(b), json.dumps(blocks), json.dumps(stages or []), reader_a, reader_b, item_id))
+
+
 def _row(r) -> dict:
     d = dict(r)
     for k in ("messages", "a", "b", "blocks", "stages"):
