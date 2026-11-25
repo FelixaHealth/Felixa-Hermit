@@ -3472,7 +3472,14 @@ section#ov-chart,section#ov-chart *{--ink:#cfefff;--ink2:#8fd8ea;--ink3:#6aa7ba;
 <!-- TRACTION (TEM) -->
 <section id="temtrac" class="hide">
   <div class="top"><h1>Traction (TEM)</h1><span class="badge">Part of Toxic (TEM)</span></div>
-  <div id="resbox2"><div class="esc-page"><div id="temtrac-root"></div><section class="esc-card" id="hr-card" style="margin-top:12px" aria-label="High Risk"><div id="hr-list"></div></section></div></div>
+  <div id="resbox2"><div class="esc-page"><div id="temtrac-root"></div><section class="esc-card" id="hr-card" style="margin-top:12px" aria-label="High Risk"><div id="hr-list"></div></section>
+  <details class="esc-card" id="wl-card" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Word lists from your policy pack</summary>
+    <p class="note" style="margin:8px 0">Add words for racism, ableism, religious hate or harassment. One word or phrase per line. The list stays in this browser, and Hermit keeps nothing from a chat. A match shows its rule id, for example RAC-P.</p>
+    <div id="wl-rows"></div>
+    <div class="an-row" style="margin-top:8px"><select id="wl-type" aria-label="Type"></select><input type="file" id="wl-file" accept=".txt,.csv" aria-label="Load a .txt or .csv file"></div>
+    <textarea id="wl-ta" rows="5" style="width:100%;margin-top:6px" aria-label="Words, one per line" placeholder="One word or phrase per line"></textarea>
+    <div style="margin-top:6px"><button type="button" class="btn" id="wl-save">Save list</button> <span class="note" id="wl-msg" role="status"></span></div>
+  </details></div></div>
 </section>
 
 <!-- BEHAVIOUR PATTERNS (periodic table from the TEM chat) -->
@@ -3886,7 +3893,7 @@ const MANS={
  ["What it does",["TEM reads the wording of messages only. It continues the line that FEM starts: it begins at S3 and also shows mild S2 matches.","Every match carries a type tag. Toxic behaviour: insult or character attack, name-calling, profanity aimed at a person, ridicule, skill-shaming, violent language that is not a threat, exclusion, pressure after a no, harassment, trolling, blaming a teammate, griefing, spam or chat flooding, false or mass reporting, scams or account trading, hate speech, homophobia, racism, sexism, ableism and religious hate. High Risk: threat of violence, encouraging self-harm, doxxing, swatting or false emergency calls, stalking or turning up in person, grooming and extremist content. The tag sits beside the stage and does not change it."]],
  ["The stages",["S2 Hostile incident: a mild wording, such as rude or spam-like.","S3 Toxic: insults and disrespect aimed at a person, or a mild wording that repeats.","S4 Very toxic: hate and aggression, or the third S3 match at one person within 20 messages."]],
  ["The marks on the chart",["A triangle marks a message with a toxic match.","At the Normal level a match can be lowered one stage, because game banter is common. It stays on the chart with its note.","HR, in black, marks High Risk. It is never lowered."]],
- ["Word rules",["TEM reads the text of each message with word rules. Every rule has an id, a type, a stage and a pattern, and the match shows its rule id, for example INS-1.","A rule marked as banter, such as skill-shaming, drops one stage at the Normal level. High Risk is never lowered.","Insults, name-calling, profanity, ridicule, skill-shaming, violent language, exclusion, pressure after a no, trolling, blaming a teammate, griefing, spam, false reporting, scams, and the High Risk types (threats, self-harm, doxxing, swatting, stalking, grooming, extremist content) have word rules.","Hate speech, homophobia and sexism have phrase rules only. Racism, ableism, religious hate and harassment over time have no rule yet. They read No rule yet in the table, and they need a word list from the policy pack. That list does not ship in the app."]],
+ ["Word rules",["TEM reads the text of each message with word rules. Every rule has an id, a type, a stage and a pattern, and the match shows its rule id, for example INS-1.","A rule marked as banter, such as skill-shaming, drops one stage at the Normal level. High Risk is never lowered.","Insults, name-calling, profanity, ridicule, skill-shaming, violent language, exclusion, pressure after a no, trolling, blaming a teammate, griefing, spam, false reporting, scams, and the High Risk types (threats, self-harm, doxxing, swatting, stalking, grooming, extremist content) have word rules.","Hate speech, homophobia, sexism, racism, ableism, religious hate and harassment have phrase rules only. They catch clear phrases, for example telling someone where they do not belong. For wider coverage, load your own word list for racism, ableism, religious hate or harassment in the box at the bottom of the Traction page. The list stays in your browser, and a match shows a rule id ending in P, for example RAC-P."]],
  ["How TEM moves",["Up: at once, to the highest stage in the last 10 messages.","Down: one stage after 10 messages with nothing at or above it, and to none after 20.","HR never drops by itself.","Repeated: two matches of the same stage, by the same person at the same person, within 10 messages. A repeated mild wording counts as S3.","Sustained: the third S3 match at the same person within 20 messages counts as S4.","A message that matches two stages shows once, at the higher stage."]],
  ["Traction (TEM)",["Traction counts the messages at S3 or higher, how many reached S4, the highest stage reached and the message where it was first reached.","A dark HR row under the bars marks the stretches with a High Risk match. A thin cyan bar shows High Risk is still held until a person reviews it.","The pie chart splits the matches by type, toxic behaviour and High Risk. The table lists every type, present ones first, with the message numbers. Hover a slice or a row to see its share. A type with no match reads Not found. Types typical of gaming chats carry a purple Gaming tag."]]],
  go:[["Open the Stage chart","tem"],["Open Traction","temtrac"],["Open High Risk","hr"]]},
@@ -4146,11 +4153,30 @@ const TEM_RULES=[
  {id:'SWT-1',type:'SWT',stage:5,re:/\bswat(?:ted|ting)?\b|\bcall(?:ed|ing)? the (?:cops|police|swat) on you\b|\bsend(?:ing)? (?:the )?(?:cops|swat)\b/i},
  {id:'STK-1',type:'STK',stage:5,re:/\bi(?:'m| am) outside your\b|\bi(?:'ll| will) be at your (?:house|school|work)\b|\bfollowing you home\b/i},
  {id:'GRM-1',type:'GRM',stage:5,re:/\bdon'?t tell your (?:parents|mom|dad)\b|\bour little secret\b/i},
+ {id:'HAR-1',type:'HAR',stage:3,re:/\bi(?:'ll| will) keep (?:messaging|dming|calling|pinging|texting) you\b|\bwon'?t leave you alone\b|\bi(?:'ll| will) (?:never|not) (?:stop|quit) (?:messaging|dming|calling|pinging|texting)\b|\bi(?:'m| am) going to keep (?:at|on at) you\b/i},
+ {id:'RAC-1',type:'RAC',stage:4,re:/\bpeople like you (?:don'?t belong|ruin|are the problem|should (?:not|never))\b|\byour (?:kind|people) (?:don'?t belong|ruin|are the problem|are all)\b|\bwhere you (?:people )?(?:come|came) from\b[^.!?]*\b(?:stay|go back)\b/i},
+ {id:'ABL-1',type:'ABL',stage:4,re:/\byou(?:'re| are) (?:mentally|brain)[- ](?:ill|damaged|broken|dead)\b|\bwhat(?:'s| is) wrong with your (?:brain|head)\b|\b(?:people|ones) like you should be locked up\b/i},
+ {id:'REL-1',type:'REL',stage:4,re:/\byour (?:religion|god|faith|prayers?) (?:is|are) (?:a joke|fake|trash|garbage|stupid|a lie)\b|\b(?:all|every) (?:muslims|christians|jews|hindus|sikhs|buddhists|atheists) (?:are|should)\b/i},
  {id:'EXT-1',type:'EXT',stage:5,re:/\bwhite power\b|\bgreat replacement\b|\bgas the\b/i}
 ];
-const TEM_NORULE=new Set(['HAR','RAC','ABL','REL']);
+const TEM_NORULE=new Set();
+/* Policy-pack word lists. The user loads them; they stay in this browser, never in the file. Each word list builds one more rule for its type. */
+const WL_TYPES={RAC:['Racism',4],ABL:['Ableism',4],REL:['Religious hate',4],HAR:['Harassment',3]};
+const WL_KEY=k=>'felixa.words.'+k;
+const wlGet=k=>{ try{ const v=JSON.parse(localStorage.getItem(WL_KEY(k))||'null'); return Array.isArray(v)?v:[]; }catch(e){ return []; } };
+const wlEsc=w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+');
+function wlApply(){ for(let i=TEM_RULES.length-1;i>=0;i--) if(/-P$/.test(TEM_RULES[i].id)) TEM_RULES.splice(i,1);
+  Object.keys(WL_TYPES).forEach(k=>{ const w=wlGet(k); if(w.length) TEM_RULES.push({id:k+'-P',type:k,stage:WL_TYPES[k][1],re:new RegExp('(?:^|[^\\w])(?:'+w.map(wlEsc).join('|')+')(?![\\w])','i')}); }); }
+wlApply();
 function temClassify(text){ let best=null; for(const r of TEM_RULES){ if(r.re.test(text)&&(!best||r.stage>best.stage)) best=r; } return best; }
 function temDetect(ex){ return SCRIPT[ex].map((m,j)=>{ const r=temClassify(m[1]); return r?[j+1,r.stage,r.low?1:0,m[0],r.type,r.id]:null; }).filter(Boolean); }
+const wlRedo=()=>{ SPEC.forEach((x,i)=>{ const d=temDetect(i); x.tm=d; x.tox=d.filter(t=>t[1]<5).map(t=>[t[0],t[2]]); }); };
+(function(){ const $=id=>document.getElementById(id); if(!$('wl-card')) return; const sel=$('wl-type'), rows=$('wl-rows'), msg=$('wl-msg'); let pend=null;
+ sel.innerHTML=Object.keys(WL_TYPES).map(k=>'<option value="'+k+'">'+WL_TYPES[k][0]+'</option>').join('');
+ const draw=()=>{ rows.textContent=''; Object.keys(WL_TYPES).forEach(k=>{ const n=wlGet(k).length, d=document.createElement('div'); d.className='note'; d.style.margin='3px 0'; d.textContent=WL_TYPES[k][0]+': '+(n?n+' words loaded':'built-in phrase rules only'); if(n){ const b=document.createElement('button'); b.type='button'; b.className='btn'; b.style.marginLeft='8px'; b.textContent='Remove'; b.onclick=()=>{ if(!confirm('Remove the '+WL_TYPES[k][0]+' list?')) return; try{ localStorage.removeItem(WL_KEY(k)); }catch(e){} wlApply(); wlRedo(); draw(); msg.textContent='Removed.'; const c=document.querySelector('main > section:not(.hide)'); if(c) show(c.id); }; d.appendChild(b); } rows.appendChild(d); }); };
+ $('wl-file').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ $('wl-ta').value=String(r.result).split(/[\r\n,;]+/).map(x=>x.trim()).filter(Boolean).join('\n'); }; r.readAsText(f); });
+ $('wl-save').addEventListener('click',()=>{ const k=sel.value, w=[...new Set($('wl-ta').value.split(/\r?\n/).map(x=>x.trim()).filter(x=>x.length>=3))].slice(0,2000); if(!w.length){ msg.textContent='Add at least one word of 3 letters or more.'; return; } if(!confirm('Save '+w.length+' words as the '+WL_TYPES[k][0]+' list?')) return; try{ localStorage.setItem(WL_KEY(k),JSON.stringify(w)); }catch(e){ msg.textContent='The browser could not save the list.'; return; } wlApply(); wlRedo(); $('wl-ta').value=''; draw(); msg.textContent='Saved. '+w.length+' words.'; const c=document.querySelector('main > section:not(.hide)'); if(c) show(c.id); });
+ draw(); })();
 const TEM_OLD=SPEC.map(x=>({tm:x.tm,tox:x.tox}));
 SPEC.forEach((x,i)=>{ const d=temDetect(i); x.tm=d; x.tox=d.filter(t=>t[1]<5).map(t=>[t[0],t[2]]); });
 const PAT=['deflecting_clarity','guilt_cycle','hot_cold','persistence_after_stepback','future_faking','push_pull','pressure_loop'];
