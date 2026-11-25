@@ -72,7 +72,7 @@ Four ideas hold the design together:
 | `accuracy/train_on_mac/` | Training tools for the owner's Mac: dataset builder, scorer, guide. |
 | `deploy/` | Docker Compose for the engine, dashboard and Caddy; backup script. Written, not yet built into images. |
 | `.github/workflows/ci.yml` | Continuous integration. |
-| `docs/` | This guide. |
+| `docs/` | This guide and its screenshots (`docs/images/`). |
 
 Two services, two ports by default: engine `8795`, dashboard `8810`. Ollama listens on `11434`.
 
@@ -128,6 +128,14 @@ Why this order:
 - **A 10% sample of agreements.** Two readers can be wrong in the same way. The sample is how that shows up.
 - **Own marks.** Choosing "my own marks" opens a row with one cell per message. The T, I, E order is enforced: a cell that would break it is greyed out. Toxic and HR can go on any message.
 - **Speed.** Arrow keys answer (right = reader A, down = reader B, left = my own marks, N = none, B = back). Agreed blocks fold into one line.
+
+### What the Teach page looks like
+
+Three screenshots sit in `docs/images/` (and next to this guide in the shared folder):
+
+- `teach_choices.png`: one chat with its messages numbered. The two readers' marks sit side by side as large buttons. A red bar says where they differ. The reader logos show who marked what. Toxic and High Risk sit below as a second decision.
+- `teach_pick_marks.png`: the row that opens when neither reader is right. One cell per message, coloured by stage. A cell that would break the T, I, E order is greyed out. Small logos on a cell show which reader marked that message.
+- `teach_add_chats.png`: the panel for adding chats. The owner chooses any chat file, ticks the rights box, and decides whether Claude may read it as the second reader.
 
 The training target is the "marks task": the model reads a chat and answers with a JSON object of the five marks (`accuracy/train_on_mac/marks_task.py` has the exact prompt and the parser). The same file is used to train and to score, so the numbers are comparable.
 
