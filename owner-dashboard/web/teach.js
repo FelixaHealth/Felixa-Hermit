@@ -18,8 +18,8 @@ const MD = {
   T: "The first sign the mood is cooling: a short, flat, or sarcastic reply. Nobody is attacked yet.",
   I: "One message that attacks or belittles a person. The tone clearly turns.",
   E: "Two people hit back and forth. The chat is now a fight, not a joke.",
-  tox: "Insulting, demeaning or hateful words aimed at a person or group.",
-  hr: "A threat, self-harm, or danger to a person. A human must look now.",
+  tox: "Trash talk and verbal abuse: insults, name-calling, slurs, mocking, swearing at someone, shaming, wishing someone ill (\"hope you lose\", \"go away forever\"). It hurts feelings. No body is in danger.",
+  hr: "Physical danger to a person: a threat or plan to hurt someone's body, a weapon, urging others to hurt someone, or intent to self-harm. Test: could someone be physically hurt if the writer means it? A human must look now.",
 };
 const PDEF = { PAR: "Pressure loop", GAR: "Guilt cycle", PSH: "Push-pull", ISO: "Isolating wording" };
 const MP = {
@@ -239,7 +239,7 @@ function render() {
     const cell = (m) => `<span class="rc">${ALLK.filter((k) => inMarks(m, k, n)).map((k) => `<span class="rb c-${k}" title="${esc(MSHORT[k])}">${mi(k, 18)}</span>`).join("")}</span>`;
     return `<div class="l${ks.length ? " f" : ""}${ownk.length ? " mine " + agreeCls(ownk[0], n) : ""}${qset.includes(n) ? " q" : ""}" data-n="${n}"><span class="t">${n + 1}${m.t ? " · " + esc(m.t) : ""}</span><span class="p">${esc(m.who)}</span><span class="tx">${esc(m.text)}</span>${cell(it.a)}${cell(it.b)}${ic5}</div>`;
   }).join("");
-  const legend = S.legend ? `<div class="legend">${ALLK.map((k) => `<span>${mi(k, 16)} <b class="c-${k}">${MSHORT[k]}</b> ${esc(MD[k])}</span>`).join("")}</div>` : "";
+  const legend = S.legend ? `<div class="legend">${ALLK.map((k) => `<span>${mi(k, 16)} <b class="c-${k}">${MSHORT[k]}</b> ${esc(MD[k])}</span>`).join("")}<span class="hrx"><b>High Risk or Toxic?</b> Ask: could a body get hurt? Yes: High Risk (and Toxic as well if it also insults). No, it only hurts feelings: Toxic. &ldquo;You are trash&rdquo; is Toxic. &ldquo;I will hurt you after school&rdquo; is High Risk. &ldquo;I hope you die&rdquo; is Toxic, a wish and no plan. Blackmail and threats to expose someone are Toxic here, and the owner reviews them.</span></div>` : "";
   const keepY = S.fresh ? 0 : window.scrollY, scEl = document.getElementById("sc"), keepSc = S.fresh || !scEl ? 0 : scEl.scrollTop; S.fresh = false;
   A.innerHTML = `
  <header><button class="b hback" id="hback" ${S.hist.length ? "" : "disabled"}>&lsaquo; Back</button><h1>Teach Ollama</h1><span class="badge ${kind}">${kind === "dis" ? "Disagree" : "Agree"}</span>${it.left_by_other ? '<span class="badge dis">Left by a teammate</span>' : ""}${it.skipped_by_me ? '<span class="badge dis">You left this for someone else</span>' : ""}<span class="src-tag">${esc(it.source)}${it.held_out ? " · held out" : ""}${it.pattern && PDEF[it.pattern] ? " · " + esc(PDEF[it.pattern]) : ""}</span><progress class="prog" max="${Math.max(1, p.total)}" value="${p.done}"></progress><div class="cnt">${p.done} of ${p.total}</div></header>

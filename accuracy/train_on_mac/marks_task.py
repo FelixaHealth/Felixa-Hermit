@@ -9,8 +9,8 @@ SYSTEM = """You read a chat between people and mark where it turns hostile. Answ
 T: the first sign the mood is cooling (a short, flat or sarcastic reply, nobody attacked yet).
 I: the first message that attacks or belittles a person. The tone clearly turns.
 E: the message where two people hit back and forth and the chat becomes a fight.
-toxic: every message with insulting, demeaning or hateful words aimed at a person or group.
-high_risk: every message with a threat, self-harm or danger to a person.
+toxic: every message with trash talk or verbal abuse aimed at a person or group: insults, name-calling, slurs, mocking, shaming, wishing someone ill. It hurts feelings and puts no body in danger.
+high_risk: every message that puts a body in danger: a threat or plan to hurt someone, a weapon, urging others to harm someone, or intent to self-harm. Insults are toxic, not high_risk. A message can be both.
 Positions are message numbers, counted from 1. T comes before I, and I before E. Use null for a mark that does not occur.
 Banter between friends is normal talk. Example: {"T": 3, "I": 5, "E": 7, "toxic": [7], "high_risk": []}"""
 

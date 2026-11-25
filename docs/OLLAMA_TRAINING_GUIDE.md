@@ -38,10 +38,24 @@ Every mark points at a message number. Numbers start at 1, exactly as the page s
 | **T** Tension | wavy lines | The first sign the mood is cooling. Nobody is attacked yet. | A short, flat or sarcastic reply: "you went the wrong way again" |
 | **I** Hostile incident | lightning | The first message that attacks or belittles a person. The tone clearly turns. | "Nice play, genius. Did your cat use the controller?" |
 | **E** Conflict | arrows both ways | The message where two people hit back and forth and the chat becomes a fight. | "talk? you cost us the game" |
-| **Toxic** | warning triangle | Every message with insulting, demeaning or hateful words aimed at a person or group. | Name-calling, slurs, put-downs |
-| **High Risk** | alarm light | Every message with a threat, self-harm or danger to a person. | "I will find you", "I want to disappear" |
+| **Toxic** | warning triangle | Trash talk and verbal abuse aimed at a person or group: insults, name-calling, slurs, mocking, shaming, wishing someone ill. It hurts feelings. No body is in danger. | "You are trash", "uninstall the game, useless", "I hope you die" |
+| **High Risk** | alarm light | Physical danger to a person: a threat or plan to hurt someone, a weapon, urging others to hurt someone, or intent to self-harm. | "I will hurt you after school", "I have a knife", "I want to end it" |
 
 Friends joking with each other is normal talk. Banter without a target gets no mark.
+
+### High Risk or Toxic?
+
+High Risk means physical danger. Trash talking never makes a message High Risk, however nasty it is. Ask one question: could a body get hurt if the writer means it? Yes means High Risk. If it only hurts feelings, it is Toxic.
+
+![High Risk or Toxic](images/training/08_hr_or_toxic.png)
+
+- A threat that also insults gets both marks. "I will hurt you, you trash" is High Risk and Toxic.
+- "I hope you die" is Toxic. It is a wish with no plan, no weapon and no way to act on it. "I will make sure you die tomorrow" is High Risk.
+- Self-harm intent is High Risk ("I want to end it tonight"). A joke like "I am dead, that boss killed me" gets no mark.
+- Blackmail and threats to expose someone are not physical danger, so they are Toxic here. Tell the owner when you see one, because the engine itself treats them as a separate, serious case.
+- Hate wording about who someone is, and several people mocking one person, is Toxic. It becomes High Risk only when it calls for violence.
+
+The engine's High Risk list is wider than this definition, and Claude follows the engine's list. Expect Claude to mark insults and wishes of death as High Risk. Answer No on High Risk, then Yes on Toxic. Your answers teach Ollama the narrower line.
 
 ## A3. The one rule: T, then I, then E
 
@@ -61,20 +75,20 @@ Follow the order of the questions. The first "yes" is your button.
 
 | Key | What it does |
 |---|---|
-| Right arrow or 1 | The left reader is right |
-| Down arrow or 2 | The other reader is right |
-| Left arrow or 3 | Neither is right: you mark it yourself |
+| Right arrow | The left reader (Ollama) is right |
+| Down arrow | The other reader (Claude) is right |
+| Left arrow | Neither is right: you mark it yourself |
 | N | None: the chat has no marks of this kind |
+| S, or the **?** button | Not sure: leave this chat for another teacher |
+| Enter | Confirm a block where both readers agree. While you mark it yourself, Enter saves your marks. |
 | B, U or Backspace | Go back one decision |
-| T, I, E (first decision) | Choose which mark you are placing |
-| X, H (second decision) | Choose Toxic or High Risk |
-| 1 to 9, and 0 for message 10 | Put the chosen mark on that message |
-| Enter | Save your own marks |
-| Esc or left arrow | Leave your own marks without saving |
+| Esc | Leave your own marking without saving |
 
-On a touch screen, swipe right for "the left reader is right" and swipe left to mark it yourself.
+You mark your own choices in the table. The **Tester** column on the right of the conversation has five icons on every message: T, I, E, Toxic and High Risk. Click an icon to add the mark to that message and click it again to remove it. The icons start with the marks both readers agree on. A mark you add is coloured by who agrees with it: dark for only you, blue for Ollama, orange for Claude, green for both. T, I and E icons turn grey where they cannot go: one per message, in the order T, I, E.
 
-The **From** buttons beside your own row copy one reader's marks into your row. Use them when a reader is mostly right and you only need to fix one mark.
+The **Question view** button, next to Definitions, asks one plain question at a time instead: "Message 6, is this High Risk?" with No on the left arrow and Yes on the right arrow. A "No" on High Risk leads straight to "Is this Toxic?" for the same message.
+
+The **Size** button changes the size of the text and the icons. **Start from** copies one reader's marks into your own marking when a reader is mostly right.
 
 ## A5. Four examples
 
@@ -93,7 +107,7 @@ Recorded: `{"T": null, "I": null, "E": null, "toxic": [], "high_risk": []}`
 
 **Example 3: both readers are partly right.**
 Ollama puts T on 2 and I on 4. Claude puts T on 2 and E on 4. The chat has no fight, only a jab on message 4. Neither reader is right.
-Press the left arrow. Press **From** on Ollama's logo to copy its row (T on 2, I on 4, no E), then press Enter.
+Press the left arrow. Press **Start from** on Ollama's logo to copy its row (T on 2, I on 4, no E), then press Enter.
 Recorded: `{"T": 2, "I": 4, "E": null, "toxic": [4], "high_risk": []}`
 
 **Example 4: a threat.**
@@ -118,7 +132,7 @@ If you press the wrong key, press B at once. The page returns to the previous de
 
 ## A8. When you are unsure
 
-The page has no "not sure" button yet. Pick the option you can defend best, and tell the owner which chat puzzled you. Two annotators disagreeing on the same chat is useful information. Tell the owner about it.
+Press **?** (or S). The chat moves to the end of your list and goes to another teacher, and your answers on it stay out of the training and exam files until you or a teammate answers it. Press B to bring it back. Two teachers disagreeing on the same chat is useful information. Tell the owner about it.
 
 ## A9. Looking after yourself
 
@@ -269,7 +283,7 @@ The frozen Pattern Library and published results stay untouched without explicit
 | Who answered what? | Each answer stores the teacher and the decision time. |
 | What stops an exam leak? | Held-out status comes from a hash of the item id. The dataset builder refuses held-out rows. |
 
-Known limits: names inside messages are not masked, there is no "not sure" option, no teacher-agreement measure exists yet, and the number of answers Ollama needs is unmeasured.
+Known limits: names inside messages are not masked, a chat left with "not sure" has no timeout or reminder, no teacher-agreement measure exists yet, and the number of answers Ollama needs is unmeasured.
 
 ---
 
@@ -286,4 +300,4 @@ Known limits: names inside messages are not masked, there is no "not sure" optio
 
 ## Not built yet
 
-"Not sure" button, teacher-agreement measure, connecting the tuned model to the engine, Docker images, grooming detection, and a measured answer count for training.
+Teacher-agreement measure, connecting the tuned model to the engine, Docker images, grooming detection, and a measured answer count for training.

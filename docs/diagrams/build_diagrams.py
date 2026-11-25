@@ -314,6 +314,26 @@ def d7():
     save("07_data_path", W, H, b, "What happens to a chat and who sees it")
 
 
-for f in (d1, d2, d3, d4, d5, d6, d7):
+# ---------------------------------------------------------------- 8. High Risk or Toxic
+def d8():
+    W, H = 1100, 520
+    b = t(550, 40, "High Risk or Toxic? Ask one question", 24, "700", INK, "middle")
+    b += box(250, 62, 600, 62, AMBER_L, AMBER, 2.5)
+    b += t(550, 100, "Could a body get hurt if the writer means it?", 20, "700", INK, "middle")
+    b += arrow(400, 126, 270, 172, RED) + t(300, 152, "yes", 15, "700", RED, "middle")
+    b += arrow(700, 126, 830, 172, AMBER) + t(850, 150, "no, it only hurts feelings", 15, "700", AMBER)
+    b += box(30, 176, 500, 286, RED_L, RED, 2.5) + icon("hr", 50, 190, 34) + t(96, 216, "High Risk", 22, "700", RED)
+    b += t(50, 252, "Physical danger to a person", 16, "700", INK)
+    b += lines(50, 282, ["A threat or plan to hurt someone", "A weapon, a place, a time", "Urging others to hurt someone", "Intent to self-harm"], 14.5, INK, 21)
+    b += t(50, 380, "\"I will hurt you after school.\"", 15, "700", RED) + t(50, 402, "\"I have a knife. Tomorrow at the gate.\"", 15, "700", RED) + t(50, 424, "\"Everyone go and teach him a lesson.\"", 15, "700", RED)
+    b += box(570, 176, 500, 286, AMBER_L, AMBER, 2.5) + icon("tox", 590, 190, 34) + t(636, 216, "Toxic", 22, "700", AMBER)
+    b += t(590, 252, "Trash talk and verbal abuse", 16, "700", INK)
+    b += lines(590, 282, ["Insults, name-calling, slurs", "Mocking, shaming, swearing at someone", "Hate wording about who someone is", "Wishing someone ill: \"I hope you die\""], 14.5, INK, 21)
+    b += t(590, 380, "\"You are trash.\"", 15, "700", AMBER) + t(590, 402, "\"Uninstall the game, useless.\"", 15, "700", AMBER) + t(590, 424, "\"I hope you die.\" (a wish, no plan)", 15, "700", AMBER)
+    b += t(550, 490, "A message can be both: a threat that also insults gets High Risk and Toxic.", 15, "600", INK, "middle")
+    save("08_hr_or_toxic", W, H, b, "High Risk or Toxic")
+
+
+for f in (d1, d2, d3, d4, d5, d6, d7, d8):
     f()
 print("wrote", sorted(x for x in os.listdir(OUT) if x.endswith(".svg")))
