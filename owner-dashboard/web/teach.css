@@ -212,3 +212,6 @@ header h1{white-space:nowrap}header .badge{white-space:nowrap}
 .rb svg{zoom:var(--is,1)}
 .chat .l .ic5{margin-left:0;justify-content:center;border-left:1px solid #ece8dc;padding-left:4px}
 .chat .l .tx{min-width:0;overflow-wrap:anywhere}
+.yours{display:flex;gap:10px;align-items:flex-start;margin:4px 0 10px}.yours>b{font-size:13px;color:#5d6676;min-width:78px;padding-top:2px}
+.yours .mrow{display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:16px;flex:1}
+.selrow .startfrom{font-size:13px;color:#5d6676}

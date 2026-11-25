@@ -207,18 +207,10 @@ function block(step) {
    <div class="nn"><button class="ch n" data-ans="${step}:n" aria-label="No, I pick"><span class="lg">${ic("s4", small ? 24 : 28)}</span><span class="mrow">No</span>${isT ? "<kbd>&larr;</kbd>" : ""}</button>
    <button class="ch z" data-ans="${step}:z" aria-label="None, no marks"><span class="lg">${ZERO(24)}</span><span class="mrow">None</span>${isT ? "<kbd>N</kbd>" : ""}</button><button class="ch u" data-skip="1" title="Not sure: leave this chat for another teacher" aria-label="Not sure, leave it for someone else"><span class="lg qm0">?</span>${isT ? "<kbd>S</kbd>" : ""}</button></div></div>`;
   if (picking) {
-    const cells = it.messages.map((m, n) => {
-      const k = MK.find((k) => S.own[k] === n), ex = EX.filter((e) => S.own[e].includes(n));
-      const ok = allowed(S.own, S.sel, n), sk = S.sel;
-      const inner = step === 0 ? (k ? mi(k, 22, "#fff") + k : n + 1) : ex.length ? ex.map((e) => mi(e, 22)).join("") : n + 1;
-      const oo = EX.includes(sk) ? (it.a[sk] || []).includes(n) : it.a[sk] === n, cc = EX.includes(sk) ? (it.b[sk] || []).includes(n) : it.b[sk] === n;
-      const src = oo || cc ? `<span class="src">${oo ? LA(12) : ""}${cc ? LB(12) : ""}</span>` : "";
-      const st = (it.stages || [])[n];
-      return `<button class="cell mk pick s${st === undefined ? "N" : st}${step === 0 && k ? " on " + k : ""}${step === 1 && ex.length ? " onx" : ""}${ok ? "" : " off"}" data-n="${n}" ${ok ? "" : 'aria-disabled="true" title="The order is always T, I, E"'}><span class="cn">${inner}</span>${src}</button>`;
-    }).join("");
-    return `<div class="blk${small ? " small" : ""}"><div class="blkt">${label}</div>${choices}<div class="pickbox">${matchBanner(step)}<div class="selrow"><b>Pick:</b>${kinds.map((k) => `<button class="sel k-${k}${S.sel === k ? " on" : ""}" data-sel="${k}">${mi(k, 18, S.sel === k ? "#fff" : undefined)} ${MSHORT[k]}</button>`).join("")}<span class="startfrom">From</span><button class="sel cp" data-cp="a" title="Copy the marks of ${esc(READER[it.reader_a] || it.reader_a)}">${LA(18)}</button><button class="sel cp" data-cp="b" title="Copy the marks of ${esc(READER[it.reader_b] || it.reader_b)}">${LB(18)}</button><button class="sel none" id="none">${ZERO(18)} None <kbd class="k">N</kbd></button><span class="sp"></span><button class="b back" id="back">&lsaquo; Back <kbd>Esc</kbd></button><button class="b save" id="save">Save <kbd>Enter</kbd></button></div>
-  <div class="mr big">${cells}</div>
-  <div class="hint">${S.err ? `<b class="err">${esc(S.err)}</b>` : (step === 0 ? "T, I, E go in that order and appear once. " : "Toxic (X) and High Risk (H) can go on any messages. ") + "Click a number or press 1 to 0. Click again to clear. Back or the left arrow returns to the three choices."}</div></div></div>`;
+      return `<div class="blk${small ? " small" : ""}"><div class="blkt">${label}</div>${choices}<div class="pickbox">${matchBanner(step)}
+  <div class="yours"><b>Your marks</b><div class="mrow">${parts(S.own, kinds, [], 18)}</div></div>
+  <div class="selrow"><span class="startfrom">Start from</span><button class="sel cp" data-cp="a" title="Copy the marks of ${esc(READER[it.reader_a] || it.reader_a)}">${LA(18)}</button><button class="sel cp" data-cp="b" title="Copy the marks of ${esc(READER[it.reader_b] || it.reader_b)}">${LB(18)}</button><button class="sel none" id="none">${ZERO(18)} None <kbd class="k">N</kbd></button><span class="sp"></span><button class="b back" id="back">&lsaquo; Back <kbd>Esc</kbd></button><button class="b save" id="save">Save <kbd>Enter</kbd></button></div>
+  <div class="hint">${S.err ? `<b class="err">${esc(S.err)}</b>` : (step === 0 ? "T, I, E go in that order and appear once. " : "Toxic and High Risk can go on any messages. ") + "Click the icons in the Tester column to add or remove a mark. Press Enter to save."}</div></div></div>`;
   }
   return `<div class="blk${small ? " small" : ""}${isT ? " cur" : ""}"><div class="blkt">${label}${isT ? '<span class="keyhint">arrow keys act here</span>' : ""}</div>${choices}</div>`;
 }
@@ -244,7 +236,7 @@ function render() {
     const has = (k) => inMarks(sh[MK.includes(k) ? 0 : 1], k, n), ownk = ALLK.filter(has);
     const ic5 = `<span class="ic5">${ALLK.map((k) => `<button class="ib${has(k) ? " on " + agreeCls(k, n) : ""}${MK.includes(k) && S.pick === 0 && !allowed(S.own, k, n) ? " off" : ""}" data-mk="${k}:${n}" title="${esc(MSHORT[k] + ": " + MD[k])}" aria-label="Mark message ${n + 1} as ${MSHORT[k]}">${mi(k, 17, has(k) ? "#fff" : undefined)}</button>`).join("")}</span>`;
     const cell = (m) => `<span class="rc">${ALLK.filter((k) => inMarks(m, k, n)).map((k) => `<span class="rb c-${k}" title="${esc(MSHORT[k])}">${mi(k, 18)}</span>`).join("")}</span>`;
-    return `<div class="l${ks.length ? " f" : ""}${ownk.length ? " mine " + agreeCls(ownk[0], n) : ""}${qset.includes(n) ? " q" : ""}${S.pick !== false ? " clk" : ""}" data-n="${n}"><span class="t">${n + 1}${m.t ? " · " + esc(m.t) : ""}</span><span class="p">${esc(m.who)}</span><span class="tx">${esc(m.text)}</span>${cell(it.a)}${cell(it.b)}${ic5}</div>`;
+    return `<div class="l${ks.length ? " f" : ""}${ownk.length ? " mine " + agreeCls(ownk[0], n) : ""}${qset.includes(n) ? " q" : ""}" data-n="${n}"><span class="t">${n + 1}${m.t ? " · " + esc(m.t) : ""}</span><span class="p">${esc(m.who)}</span><span class="tx">${esc(m.text)}</span>${cell(it.a)}${cell(it.b)}${ic5}</div>`;
   }).join("");
   const legend = S.legend ? `<div class="legend">${ALLK.map((k) => `<span>${mi(k, 16)} <b class="c-${k}">${MSHORT[k]}</b> ${esc(MD[k])}</span>`).join("")}</div>` : "";
   const keepY = S.fresh ? 0 : window.scrollY, scEl = document.getElementById("sc"), keepSc = S.fresh || !scEl ? 0 : scEl.scrollTop; S.fresh = false;
@@ -274,7 +266,7 @@ ${S.size.open ? `<div class="sizep"><span>Text <button class="b chg" data-size="
   document.querySelectorAll("[data-leg]").forEach((b) => (b.onclick = () => { S.legend = b.dataset.leg === "1"; render(); }));
   document.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => { S.unfold[it.id + ":" + b.dataset.open] = true; render(); }));
   document.querySelectorAll("[data-chg]").forEach((b) => (b.onclick = () => change(+b.dataset.chg)));
-  document.querySelectorAll(".pick,.l.clk").forEach((b) => (b.onclick = () => setOwn(+b.dataset.n)));
+  
   document.querySelectorAll(".sel[data-sel]").forEach((b) => (b.onclick = () => { S.sel = b.dataset.sel; S.err = ""; render(); }));
   document.querySelectorAll("[data-skip]").forEach((b) => (b.onclick = skipItem));
   if ($("#save")) $("#save").onclick = () => answer(S.pick, "n");
@@ -472,10 +464,6 @@ document.addEventListener("keydown", (e) => {
     if (K === "Escape" || K === "ArrowLeft") { S.pick = false; S.err = ""; render(); }
     else if (K === "Enter") { e.preventDefault(); answer(st, "n"); }
     else if (K === "N") answer(st, "z");
-    else if (st === 0 && (K === "T" || K === "I" || K === "E")) { S.sel = K; S.err = ""; render(); }
-    else if (st === 1 && K === "X") { S.sel = "tox"; S.err = ""; render(); }
-    else if (st === 1 && K === "H") { S.sel = "hr"; S.err = ""; render(); }
-    else if (/^[0-9]$/.test(K)) { const n = K === "0" ? 9 : +K - 1; if (n < S.it.messages.length) setOwn(n); }
     else if (K === "U" || K === "B" || K === "Backspace") undo();
     return;
   }
