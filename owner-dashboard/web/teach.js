@@ -154,6 +154,15 @@ function parts(m, kinds, bad, sz) {
   });
   return out.join("") || '<span class="sub">No marks</span>';
 }
+/* Colours for "your mark agrees with": only you, Ollama (reader a), Claude (reader b), both. */
+const inMarks = (m, k, n) => (EX.includes(k) ? (m[k] || []).includes(n) : m[k] === n);
+const agreeCls = (k, n) => { const x = inMarks(S.it.a, k, n), y = inMarks(S.it.b, k, n); return x && y ? "ag-ab" : x ? "ag-a" : y ? "ag-b" : "ag-0"; };
+const sameBlock = (own, m, step) => KINDS[step].every((k) => (EX.includes(k) ? sameArr(own[k] || [], m[k] || []) : own[k] === m[k]));
+function matchBanner(step) {
+  const x = sameBlock(S.own, S.it.a, step), y = sameBlock(S.own, S.it.b, step);
+  const [cls, text] = x && y ? ["ag-ab", `Your marks match both ${LAB(16)}`] : x ? ["ag-a", `Your marks match ${LA(16)} ${esc(READER[S.it.reader_a] || "reader A")}`] : y ? ["ag-b", `Your marks match ${LB(16)} ${esc(READER[S.it.reader_b] || "reader B")}`] : ["ag-0", "Your marks differ from both readers"];
+  return `<div class="matchb ${cls}">${text}</div>`;
+}
 const marksAt = (src, n, kinds) => kinds.filter((k) => (EX.includes(k) ? (src[k] || []).includes(n) : src[k] === n));
 
 function diffbar(kinds) {
@@ -200,7 +209,7 @@ function block(step) {
       const st = (it.stages || [])[n];
       return `<button class="cell mk pick s${st === undefined ? "N" : st}${step === 0 && k ? " on " + k : ""}${step === 1 && ex.length ? " onx" : ""}${ok ? "" : " off"}" data-n="${n}" ${ok ? "" : 'aria-disabled="true" title="The order is always T, I, E"'}><span class="cn">${inner}</span>${src}</button>`;
     }).join("");
-    return `<div class="blk${small ? " small" : ""}"><div class="blkt">${label}</div>${choices}<div class="pickbox"><div class="selrow"><b>Pick:</b>${kinds.map((k) => `<button class="sel k-${k}${S.sel === k ? " on" : ""}" data-sel="${k}">${mi(k, 18, S.sel === k ? "#fff" : undefined)} ${MSHORT[k]}</button>`).join("")}<span class="startfrom">From</span><button class="sel cp" data-cp="a" title="Copy the marks of ${esc(READER[it.reader_a] || it.reader_a)}">${LA(18)}</button><button class="sel cp" data-cp="b" title="Copy the marks of ${esc(READER[it.reader_b] || it.reader_b)}">${LB(18)}</button><button class="sel none" id="none">${ZERO(18)} None <kbd class="k">N</kbd></button><span class="sp"></span><button class="b back" id="back">&lsaquo; Back <kbd>Esc</kbd></button><button class="b save" id="save">Save <kbd>Enter</kbd></button></div>
+    return `<div class="blk${small ? " small" : ""}"><div class="blkt">${label}</div>${choices}<div class="pickbox">${matchBanner(step)}<div class="selrow"><b>Pick:</b>${kinds.map((k) => `<button class="sel k-${k}${S.sel === k ? " on" : ""}" data-sel="${k}">${mi(k, 18, S.sel === k ? "#fff" : undefined)} ${MSHORT[k]}</button>`).join("")}<span class="startfrom">From</span><button class="sel cp" data-cp="a" title="Copy the marks of ${esc(READER[it.reader_a] || it.reader_a)}">${LA(18)}</button><button class="sel cp" data-cp="b" title="Copy the marks of ${esc(READER[it.reader_b] || it.reader_b)}">${LB(18)}</button><button class="sel none" id="none">${ZERO(18)} None <kbd class="k">N</kbd></button><span class="sp"></span><button class="b back" id="back">&lsaquo; Back <kbd>Esc</kbd></button><button class="b save" id="save">Save <kbd>Enter</kbd></button></div>
   <div class="mr big">${cells}</div>
   <div class="hint">${S.err ? `<b class="err">${esc(S.err)}</b>` : (step === 0 ? "T, I, E go in that order and appear once. " : "Toxic (X) and High Risk (H) can go on any messages. ") + "Click a number or press 1 to 0. Click again to clear. Back or the left arrow returns to the three choices."}</div></div></div>`;
   }
@@ -224,8 +233,8 @@ function render() {
     const mo = marksAt(it.a, n, ALLK), mc = marksAt(it.b, n, ALLK);
     const ks = ALLK.filter((k) => mo.includes(k) || mc.includes(k));
     const has = (k) => (EX.includes(k) ? (S.own[k] || []).includes(n) : S.own[k] === n), ownk = ALLK.filter(has);
-    const ic5 = `<span class="ic5">${ALLK.map((k) => `<button class="ib${has(k) ? " on" : ""}${MK.includes(k) && S.pick === 0 && !allowed(S.own, k, n) ? " off" : ""}" data-mk="${k}:${n}" title="${esc(MSHORT[k] + ": " + MD[k])}" aria-label="Mark message ${n + 1} as ${MSHORT[k]}">${mi(k, 17, has(k) ? "#fff" : undefined)}</button>`).join("")}</span>`;
-    const tag = ownk.map((k) => `<span class="chip m you">You ${mi(k, 14, "#fff")} ${MSHORT[k]}</span>`).join(" ") + " " +
+    const ic5 = `<span class="ic5">${ALLK.map((k) => `<button class="ib${has(k) ? " on " + agreeCls(k, n) : ""}${MK.includes(k) && S.pick === 0 && !allowed(S.own, k, n) ? " off" : ""}" data-mk="${k}:${n}" title="${esc(MSHORT[k] + ": " + MD[k])}" aria-label="Mark message ${n + 1} as ${MSHORT[k]}">${mi(k, 17, has(k) ? "#fff" : undefined)}</button>`).join("")}</span>`;
+    const tag = ownk.map((k) => `<span class="chip m you ${agreeCls(k, n)}">You ${mi(k, 14, "#fff")} ${MSHORT[k]}</span>`).join(" ") + " " +
       ks.map((k) => `<span class="chip m c-${k}">${mi(k, 14)} ${MSHORT[k]}</span><span class="who2">${mo.includes(k) && mc.includes(k) ? LAB(15) : mo.includes(k) ? LA(15) : LB(15)}</span>`).join(" ");
     return `<div class="l${ks.length ? " f" : ""}${qset.includes(n) ? " q" : ""}${S.pick !== false ? " clk" : ""}" data-n="${n}"><span class="t">${n + 1}${m.t ? " · " + esc(m.t) : ""}</span><span class="p">${esc(m.who)}</span><span>${esc(m.text)}</span><span class="tg2">${tag}</span>${ic5}</div>`;
   }).join("");
@@ -233,6 +242,7 @@ function render() {
   A.innerHTML = `
  <header><button class="b hback" id="hback" ${S.hist.length ? "" : "disabled"}>&lsaquo; Back</button><h1>Teach Ollama</h1><span class="badge ${kind}">${kind === "dis" ? "Disagree" : "Agree"}</span>${it.left_by_other ? '<span class="badge dis">Left by a teammate</span>' : ""}${it.skipped_by_me ? '<span class="badge dis">You left this for someone else</span>' : ""}<span class="src-tag">${esc(it.source)}${it.held_out ? " · held out" : ""}${it.pattern && PDEF[it.pattern] ? " · " + esc(PDEF[it.pattern]) : ""}</span><progress class="prog" max="${Math.max(1, p.total)}" value="${p.done}"></progress><div class="cnt">${p.done} of ${p.total}</div></header>
  <div class="card chat"><div class="scroll" id="sc">${chat}</div></div>
+ ${S.pick !== false ? `<div class="aglg">Your marks: <i class="d ag-0"></i>only you <i class="d ag-a"></i>same as ${LA(15)} <i class="d ag-b"></i>same as ${LB(15)} <i class="d ag-ab"></i>same as both</div>` : ""}
  ${block(0)}${block(1)}${legend}
  <div class="bar"><button class="b chg legbtn" data-leg="${S.legend ? 0 : 1}">${S.legend ? "Hide definitions" : "Definitions"}</button><button class="b chg" data-classic="${S.classic ? 0 : 1}">${S.classic ? "Question view" : "Classic view"}</button><span class="sp"></span>${qa ? (qa.q.type === "yn" ? `<span><kbd class="k">&larr;</kbd> No</span><span><kbd class="k">&rarr;</kbd> Yes</span>` : `<span><kbd class="k">&larr;</kbd> first</span><span><kbd class="k">&rarr;</kbd> second</span><span><kbd class="k">&darr;</kbd> neither</span>`) + `<span><kbd class="k">M</kbd> mark it myself</span>` : `<span><kbd class="k">&rarr;</kbd> ${LA(16)}</span><span><kbd class="k">&darr;</kbd> ${LB(16)}</span><span><kbd class="k">&larr;</kbd> ${ic("s4", 16)}</span>`}<span><kbd class="k">B</kbd> or <kbd class="k">U</kbd> back</span></div>
  <div class="toast" id="toast">${esc(S.msg)}</div>${toolsHTML()}`;
