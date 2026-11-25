@@ -147,6 +147,7 @@ a.back-link{font-size:13px;color:#4a5668;margin-left:auto}
 .up{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;margin-top:8px}
 .up h2{margin:0;font-size:17px}.up p{margin:0;color:var(--muted);font-size:13px}
 .drop{border:2px dashed #b9b3a2;border-radius:12px;padding:16px;text-align:center;color:#4a5668;display:flex;flex-direction:column;gap:3px;align-items:center;cursor:pointer}
+.drop.over{border-color:#1f7a52;background:#e9f6ef}
 .drop b{font-size:15px;color:#1a1f29;word-break:break-all}.drop.has{border-style:solid;border-color:#1f7a52;background:#e9f6ef}
 .hid{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}

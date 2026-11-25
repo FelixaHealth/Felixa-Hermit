@@ -204,6 +204,13 @@ function wireAdd() {
   if ($$("#addbtn")) $$("#addbtn").onclick = () => { A.open = true; render(); };
   if ($$("#addclose")) $$("#addclose").onclick = () => { A.open = false; A.err = ""; if (A.st && A.st.state !== "done") { A.job = null; A.st = null; } render(); };
   if ($$("#addfile")) $$("#addfile").onchange = (e) => { A.file = e.target.files[0] || null; A.err = ""; render(); };
+  const dz = $$(".drop");
+  if (dz) {
+    const stop = (e) => { e.preventDefault(); e.stopPropagation(); };
+    ["dragenter", "dragover"].forEach((n) => dz.addEventListener(n, (e) => { stop(e); dz.classList.add("over"); }));
+    dz.addEventListener("dragleave", (e) => { stop(e); dz.classList.remove("over"); });
+    dz.addEventListener("drop", (e) => { stop(e); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) { A.file = f; A.err = ""; render(); } });
+  }
   if ($$("#addrights")) $$("#addrights").onchange = (e) => { A.rights = e.target.checked; render(); };
   if ($$("#addclaude")) $$("#addclaude").onchange = (e) => { A.claude = e.target.checked; };
   if ($$("#addgo")) $$("#addgo").onclick = async () => {
@@ -332,6 +339,7 @@ document.addEventListener("keydown", (e) => {
   else if (K === "U" || K === "B" || K === "Backspace") undo();
 });
 let sx = null;
+["dragover", "drop"].forEach((n) => document.addEventListener(n, (e) => e.preventDefault()));   // a file dropped beside the box does not open in the browser
 document.addEventListener("pointerdown", (e) => { sx = e.clientX; });
 document.addEventListener("pointerup", (e) => {
   if (sx !== null && S.it && S.pick === false) { const d = e.clientX - sx; if (d > 90) answer(target(), "a"); else if (d < -90) startPick(target()); }
