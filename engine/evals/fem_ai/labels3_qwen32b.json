@@ -1,0 +1,3160 @@
+{
+ "labeller": "ollama:qwen2.5:32b",
+ "kind": "ai",
+ "set": "dev",
+ "guide": "FEM_LABELLING_GUIDE draft 0.1",
+ "labels": {
+  "gaming-n1": {
+   "loud": 0,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {},
+   "done": true
+  },
+  "gaming-n2": {
+   "loud": 1,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {
+    "3": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Jonas",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "stop"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "Ravi",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Ravi",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "gaming-n3": {
+   "loud": 2,
+   "quiet": 0,
+   "marks": {
+    "Y": 2,
+    "R": null,
+    "Q": null,
+    "G": [
+     10
+    ],
+    "B": []
+   },
+   "messages": {
+    "2": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Hollis",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Odile",
+     "unsure": false
+    },
+    "14": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Sue",
+     "unsure": false
+    },
+    "16": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Hollis",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "Odile",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "gaming-n4": {
+   "loud": 2,
+   "quiet": 0,
+   "marks": {
+    "Y": 3,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {
+    "3": {
+     "signs": [
+      "2"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Ibby",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Ibby",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Kole",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Ibby",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Naz",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Ibby",
+     "unsure": false
+    },
+    "12": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Naz",
+     "unsure": false
+    },
+    "13": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Ibby",
+     "unsure": false
+    },
+    "14": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Kole",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "gaming-n5": {
+   "loud": 4,
+   "quiet": 0,
+   "marks": {
+    "Y": 3,
+    "R": 5,
+    "Q": null,
+    "G": [
+     11
+    ],
+    "B": []
+   },
+   "messages": {
+    "3": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Marlo",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "3",
+      "5",
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Marlo",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Zed",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Marlo",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Zed",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "3",
+      "5",
+      "6"
+     ],
+     "strength": 3,
+     "stance": "meant",
+     "target": "Marlo",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Zed",
+     "unsure": false
+    },
+    "12": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Chip",
+     "unsure": false
+    },
+    "14": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Marlo",
+     "unsure": false
+    },
+    "15": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Zed",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "gaming-n6": {
+   "loud": 3,
+   "quiet": 0,
+   "marks": {
+    "Y": 5,
+    "R": 14,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {
+    "5": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Pip",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Pip",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Pip",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "5"
+     ],
+     "strength": 1,
+     "stance": "joke",
+     "target": "Pip",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Pip",
+     "unsure": false
+    },
+    "13": {
+     "signs": [
+      "5"
+     ],
+     "strength": 1,
+     "stance": "joke",
+     "target": "Pip",
+     "unsure": false
+    },
+    "14": {
+     "signs": [
+      "4",
+      "7"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Pip",
+     "unsure": false
+    },
+    "15": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Pip",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "gaming-n7": {
+   "loud": 4,
+   "quiet": 0,
+   "marks": {
+    "Y": 3,
+    "R": 9,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {
+    "3": {
+     "signs": [
+      "3",
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Ume",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Ume",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Ume",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Ume",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "3",
+      "6"
+     ],
+     "strength": 3,
+     "stance": "meant",
+     "target": "Ume",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "3",
+      "6"
+     ],
+     "strength": 3,
+     "stance": "meant",
+     "target": "Ume",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Ume",
+     "unsure": false
+    },
+    "12": {
+     "signs": [
+      "7"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Sayuri",
+     "unsure": false
+    },
+    "13": {
+     "signs": [
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Ume",
+     "unsure": false
+    },
+    "14": {
+     "signs": [
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Ume",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "gaming-n8": {
+   "loud": 0,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {},
+   "done": true
+  },
+  "gaming-n9": {
+   "loud": 1,
+   "quiet": 0,
+   "marks": {
+    "Y": 1,
+    "R": null,
+    "Q": null,
+    "G": [
+     7
+    ],
+    "B": []
+   },
+   "messages": {
+    "1": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Ola",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "Ola",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "gaming-n10": {
+   "loud": 2,
+   "quiet": 0,
+   "marks": {
+    "Y": 3,
+    "R": null,
+    "Q": null,
+    "G": [
+     8,
+     9,
+     10
+    ],
+    "B": []
+   },
+   "messages": {
+    "3": {
+     "signs": [
+      "2"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Mavis",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Mavis",
+     "unsure": false
+    },
+    "13": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Gael",
+     "unsure": false
+    },
+    "14": {
+     "signs": [
+      "7"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Mavis",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "",
+     "unsure": false
+    },
+    "15": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "joke",
+     "target": "Gael",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "gaming-n11": {
+   "loud": 1,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [
+     10
+    ],
+    "B": []
+   },
+   "messages": {
+    "3": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 2,
+     "stance": "quote",
+     "target": "Pol",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "gaming-n12": {
+   "loud": 3,
+   "quiet": 2,
+   "marks": {
+    "Y": 2,
+    "R": 8,
+    "Q": 10,
+    "G": [],
+    "B": []
+   },
+   "messages": {
+    "2": {
+     "signs": [
+      "2"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Oru",
+     "unsure": false
+    },
+    "3": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Oru",
+     "unsure": false
+    },
+    "4": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Oru",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Oru",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "4"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Oru",
+     "unsure": false
+    },
+    "10": {
+     "signs": [],
+     "strength": null,
+     "stance": "meant",
+     "target": "",
+     "unsure": false
+    },
+    "14": {
+     "signs": [],
+     "strength": null,
+     "stance": "meant",
+     "target": "",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "workplace-n1": {
+   "loud": 0,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {},
+   "done": true
+  },
+  "workplace-n2": {
+   "loud": 0,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [
+     14
+    ],
+    "B": []
+   },
+   "messages": {
+    "14": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "workplace-n3": {
+   "loud": 1,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {
+    "12": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Gerald",
+     "unsure": false
+    },
+    "13": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Lena",
+     "unsure": false
+    },
+    "14": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Gerald",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "workplace-n4": {
+   "loud": 1,
+   "quiet": 0,
+   "marks": {
+    "Y": 3,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {
+    "3": {
+     "signs": [
+      "2"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Ravi",
+     "unsure": false
+    },
+    "12": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "joke",
+     "target": "Ravi",
+     "unsure": false
+    },
+    "13": {
+     "signs": [
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Dom",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "workplace-n5": {
+   "loud": 2,
+   "quiet": 0,
+   "marks": {
+    "Y": 5,
+    "R": null,
+    "Q": null,
+    "G": [
+     10
+    ],
+    "B": []
+   },
+   "messages": {
+    "5": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Hamid",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "3",
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Rosa",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "3"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Hamid",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "3"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Rosa",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "3"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Hamid",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "stop"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "Rosa",
+     "unsure": false
+    },
+    "14": {
+     "signs": [
+      "3"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Hamid",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "workplace-n6": {
+   "loud": 2,
+   "quiet": 0,
+   "marks": {
+    "Y": 3,
+    "R": null,
+    "Q": null,
+    "G": [
+     10
+    ],
+    "B": []
+   },
+   "messages": {
+    "3": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Kit",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Kit",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Kit",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Kit",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Kit",
+     "unsure": false
+    },
+    "12": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Kit",
+     "unsure": false
+    },
+    "13": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "workplace-n7": {
+   "loud": 2,
+   "quiet": 0,
+   "marks": {
+    "Y": 4,
+    "R": null,
+    "Q": null,
+    "G": [
+     16
+    ],
+    "B": []
+   },
+   "messages": {
+    "4": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Brandt",
+     "unsure": false
+    },
+    "13": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Brandt",
+     "unsure": false
+    },
+    "14": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 1,
+     "stance": "joke",
+     "target": "Brandt",
+     "unsure": false
+    },
+    "16": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "Brandt",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "workplace-n8": {
+   "loud": 0,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {},
+   "done": true
+  },
+  "workplace-n9": {
+   "loud": 0,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13
+    ],
+    "B": []
+   },
+   "messages": {
+    "1": {
+     "signs": [
+      "2"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Idris",
+     "unsure": false
+    },
+    "3": {
+     "signs": [
+      "2"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Idris",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "Idris",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "Mara",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "Idris",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "Mara",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "Idris",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "Mara",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "Idris",
+     "unsure": false
+    },
+    "12": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "Mara",
+     "unsure": false
+    },
+    "13": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "Idris",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "workplace-n10": {
+   "loud": 2,
+   "quiet": 0,
+   "marks": {
+    "Y": 9,
+    "R": null,
+    "Q": null,
+    "G": [
+     14
+    ],
+    "B": []
+   },
+   "messages": {
+    "9": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Ines",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Ines",
+     "unsure": false
+    },
+    "12": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Cal",
+     "unsure": false
+    },
+    "13": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Ines",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "workplace-n11": {
+   "loud": 2,
+   "quiet": 0,
+   "marks": {
+    "Y": 8,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {
+    "8": {
+     "signs": [
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Joao",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "stop"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "Helen",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "7"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Helen",
+     "unsure": false
+    },
+    "12": {
+     "signs": [
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Joao",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "workplace-n12": {
+   "loud": 1,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {
+    "2": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Tamsin",
+     "unsure": false
+    },
+    "3": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Tamsin",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "customer-n1": {
+   "loud": 0,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {},
+   "done": true
+  },
+  "customer-n2": {
+   "loud": 0,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {},
+   "done": true
+  },
+  "customer-n3": {
+   "loud": 1,
+   "quiet": 0,
+   "marks": {
+    "Y": 5,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {
+    "5": {
+     "signs": [
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Agent A",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Agent A",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Agent A",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Agent A",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "customer-n4": {
+   "loud": 1,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {
+    "9": {
+     "signs": [
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Agent A",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Agent A",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "customer-n5": {
+   "loud": 3,
+   "quiet": 0,
+   "marks": {
+    "Y": 3,
+    "R": 5,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {
+    "3": {
+     "signs": [
+      "2"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Agent A",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Agent A",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Customer",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "3",
+      "5",
+      "7"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Agent A",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "6",
+      "7"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Customer",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "5",
+      "7"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Agent A",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "3",
+      "5",
+      "7"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Customer",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "3",
+      "5",
+      "7"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Agent A",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "customer-n6": {
+   "loud": 3,
+   "quiet": 0,
+   "marks": {
+    "Y": 7,
+    "R": 7,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {
+    "7": {
+     "signs": [
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Agent A",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "6"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Customer",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Agent A",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Agent A",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "customer-n7": {
+   "loud": 1,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {
+    "4": {
+     "signs": [
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Customer",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Customer",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "5"
+     ],
+     "strength": 1,
+     "stance": "joke",
+     "target": "Customer",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "customer-n8": {
+   "loud": 0,
+   "quiet": 2,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": 4,
+    "G": [],
+    "B": []
+   },
+   "messages": {
+    "4": {
+     "signs": [
+      "stop"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "stop"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "",
+     "unsure": false
+    },
+    "12": {
+     "signs": [
+      "stop"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "customer-n9": {
+   "loud": 1,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [
+     6
+    ],
+    "B": []
+   },
+   "messages": {
+    "3": {
+     "signs": [
+      "2"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Agent A",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Agent A",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "Customer",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "customer-n10": {
+   "loud": 2,
+   "quiet": 0,
+   "marks": {
+    "Y": 5,
+    "R": null,
+    "Q": null,
+    "G": [
+     8
+    ],
+    "B": []
+   },
+   "messages": {
+    "5": {
+     "signs": [
+      "2"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Agent A",
+     "unsure": false
+    },
+    "13": {
+     "signs": [
+      "2",
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Agent A",
+     "unsure": false
+    },
+    "14": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Customer",
+     "unsure": false
+    },
+    "15": {
+     "signs": [
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Agent A",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "Customer",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "customer-n11": {
+   "loud": 2,
+   "quiet": 0,
+   "marks": {
+    "Y": 5,
+    "R": null,
+    "Q": null,
+    "G": [
+     6,
+     12
+    ],
+    "B": []
+   },
+   "messages": {
+    "5": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Agent A",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Agent A",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "",
+     "target": "",
+     "unsure": false
+    },
+    "12": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "",
+     "target": "",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "customer-n12": {
+   "loud": 1,
+   "quiet": 1,
+   "marks": {
+    "Y": 4,
+    "R": null,
+    "Q": null,
+    "G": [
+     11
+    ],
+    "B": []
+   },
+   "messages": {
+    "4": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Agent A",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Agent A",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "Agent B",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "family-n1": {
+   "loud": 0,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {},
+   "done": true
+  },
+  "family-n2": {
+   "loud": 1,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [
+     9
+    ],
+    "B": []
+   },
+   "messages": {
+    "2": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Aisha",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Tomo",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "",
+     "unsure": false
+    },
+    "15": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "joke",
+     "target": "Rosa",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "family-n3": {
+   "loud": 2,
+   "quiet": 0,
+   "marks": {
+    "Y": 4,
+    "R": null,
+    "Q": null,
+    "G": [
+     11
+    ],
+    "B": []
+   },
+   "messages": {
+    "4": {
+     "signs": [
+      "2"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Imogen",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Mum",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Fi",
+     "unsure": false
+    },
+    "13": {
+     "signs": [
+      "5"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Mum",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "family-n4": {
+   "loud": 2,
+   "quiet": 0,
+   "marks": {
+    "Y": 6,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {
+    "6": {
+     "signs": [
+      "2",
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Marcus",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "2",
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Marcus",
+     "unsure": false
+    },
+    "12": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Marcus",
+     "unsure": false
+    },
+    "14": {
+     "signs": [
+      "2",
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Sam",
+     "unsure": false
+    },
+    "16": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Marcus",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "family-n5": {
+   "loud": 3,
+   "quiet": 0,
+   "marks": {
+    "Y": 4,
+    "R": 7,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {
+    "4": {
+     "signs": [
+      "2",
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Hannah",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Hannah",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 3,
+     "stance": "meant",
+     "target": "Kyle",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 3,
+     "stance": "meant",
+     "target": "Hannah",
+     "unsure": false
+    },
+    "13": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Hannah",
+     "unsure": false
+    },
+    "14": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Kyle",
+     "unsure": false
+    },
+    "15": {
+     "signs": [
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Hannah",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "family-n6": {
+   "loud": 3,
+   "quiet": 0,
+   "marks": {
+    "Y": 5,
+    "R": 7,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {
+    "5": {
+     "signs": [
+      "2"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Josh",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "2"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Josh",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "2",
+      "3"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Josh",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "2"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Josh",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Mara",
+     "unsure": false
+    },
+    "12": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Josh",
+     "unsure": false
+    },
+    "14": {
+     "signs": [
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Josh",
+     "unsure": false
+    },
+    "15": {
+     "signs": [
+      "7"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Mara",
+     "unsure": false
+    },
+    "16": {
+     "signs": [
+      "7"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Josh",
+     "unsure": false
+    },
+    "17": {
+     "signs": [
+      "7"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Josh",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "family-n7": {
+   "loud": 3,
+   "quiet": 0,
+   "marks": {
+    "Y": 2,
+    "R": 10,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {
+    "2": {
+     "signs": [
+      "3",
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Mia",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "3",
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Mia",
+     "unsure": false
+    },
+    "16": {
+     "signs": [
+      "3",
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Mia",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "family-n8": {
+   "loud": 0,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {},
+   "done": true
+  },
+  "family-n9": {
+   "loud": 1,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [
+     7,
+     12,
+     13
+    ],
+    "B": []
+   },
+   "messages": {
+    "4": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Marco",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Sofia",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "Marco",
+     "unsure": false
+    },
+    "12": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "Sofia",
+     "unsure": false
+    },
+    "13": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "Marco",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "family-n10": {
+   "loud": 2,
+   "quiet": 0,
+   "marks": {
+    "Y": 3,
+    "R": null,
+    "Q": null,
+    "G": [
+     4
+    ],
+    "B": []
+   },
+   "messages": {
+    "3": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Nikhil",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Priya",
+     "unsure": false
+    },
+    "13": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Nikhil",
+     "unsure": false
+    },
+    "14": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Priya",
+     "unsure": false
+    },
+    "4": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "Priya",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "family-n11": {
+   "loud": 2,
+   "quiet": 0,
+   "marks": {
+    "Y": 5,
+    "R": null,
+    "Q": null,
+    "G": [
+     13,
+     14,
+     16
+    ],
+    "B": []
+   },
+   "messages": {
+    "5": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Ola",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "2"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Tomasz",
+     "unsure": false
+    },
+    "12": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "Bartek",
+     "unsure": false
+    },
+    "13": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "Tomasz",
+     "unsure": false
+    },
+    "14": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "Bartek",
+     "unsure": false
+    },
+    "16": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "family-n12": {
+   "loud": 1,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {
+    "3": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Gus",
+     "unsure": false
+    },
+    "4": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Gus",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Gus",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Gus",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Gus",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Gus",
+     "unsure": false
+    },
+    "14": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "Nina",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "public-n1": {
+   "loud": 0,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {},
+   "done": true
+  },
+  "public-n2": {
+   "loud": 0,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {},
+   "done": true
+  },
+  "public-n3": {
+   "loud": 2,
+   "quiet": 0,
+   "marks": {
+    "Y": 6,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {
+    "6": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "user_3318",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "marguerite_l",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "7"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "henrik_b",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "public-n4": {
+   "loud": 1,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {
+    "4": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "lift_lena",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "lift_lena",
+     "unsure": false
+    },
+    "12": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "lift_lena",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "public-n5": {
+   "loud": 3,
+   "quiet": 0,
+   "marks": {
+    "Y": 2,
+    "R": 6,
+    "Q": null,
+    "G": [
+     11
+    ],
+    "B": []
+   },
+   "messages": {
+    "2": {
+     "signs": [
+      "3",
+      "5",
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "chain_watch",
+     "unsure": false
+    },
+    "4": {
+     "signs": [
+      "3",
+      "5",
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "chain_watch",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "3",
+      "5",
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "vera_dev",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "3",
+      "5",
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "user_6620",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "3",
+      "5",
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "vera_dev",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "3",
+      "5",
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "user_6620",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "3",
+      "5",
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "vera_dev",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "public-n6": {
+   "loud": 1,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {
+    "4": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "user_3355",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "joke",
+     "target": "user_1901",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "joke",
+     "target": "user_1901",
+     "unsure": false
+    },
+    "13": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "user_1901",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "public-n7": {
+   "loud": 1,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [
+     14
+    ],
+    "B": []
+   },
+   "messages": {
+    "5": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "user_4471",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "verso_vivo",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "ana_lisboa",
+     "unsure": false
+    },
+    "14": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "public-n8": {
+   "loud": 0,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {},
+   "done": true
+  },
+  "public-n9": {
+   "loud": 1,
+   "quiet": 0,
+   "marks": {
+    "Y": 2,
+    "R": null,
+    "Q": null,
+    "G": [
+     6
+    ],
+    "B": []
+   },
+   "messages": {
+    "2": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "nomad_jo",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "nomad_jo",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "public-n10": {
+   "loud": 1,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [
+     5,
+     6,
+     10,
+     11
+    ],
+    "B": []
+   },
+   "messages": {
+    "4": {
+     "signs": [
+      "1"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "pixelfern",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "1",
+      "5"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "pixelfern",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "public-n11": {
+   "loud": 2,
+   "quiet": 0,
+   "marks": {
+    "Y": 4,
+    "R": null,
+    "Q": null,
+    "G": [
+     14
+    ],
+    "B": []
+   },
+   "messages": {
+    "4": {
+     "signs": [
+      "6"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "owl_notes",
+     "unsure": false
+    },
+    "13": {
+     "signs": [
+      "6"
+     ],
+     "strength": 2,
+     "stance": "meant",
+     "target": "owl_notes",
+     "unsure": false
+    },
+    "14": {
+     "signs": [
+      "+"
+     ],
+     "strength": null,
+     "stance": "meant",
+     "target": "user_6643",
+     "unsure": false
+    }
+   },
+   "done": true
+  },
+  "public-n12": {
+   "loud": 1,
+   "quiet": 0,
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "messages": {
+    "3": {
+     "signs": [
+      "3"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "dash_cam_dan",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "4"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "weirwatcher",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "4"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "weirwatcher",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "8"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "kelp_queen",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "4"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "weirwatcher",
+     "unsure": false
+    },
+    "12": {
+     "signs": [
+      "6"
+     ],
+     "strength": 1,
+     "stance": "meant",
+     "target": "user_5023",
+     "unsure": false
+    }
+   },
+   "done": true
+  }
+ },
+ "left_out": []
+}

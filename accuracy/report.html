@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Felixa Accuracy Report</title>
+<style>
+/* layout: one dense scrolling report, section nav on top, tables first, one chart */
+:root{--bg:#f6f7f5;--panel:#fff;--ink:#1d2523;--mute:#5d6a66;--line:#dbe1de;--acc:#1f6f6a;--good:#2e7d4f;--warn:#b7791f;--bad:#b3392f;--chip:#e8efed;
+--f:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--m:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121816;--panel:#1a2220;--ink:#e6ecea;--mute:#9aa8a3;--line:#2b3834;--acc:#58b8b0;--good:#5cc18a;--warn:#e0b04f;--bad:#ef7d72;--chip:#243230;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121816;--panel:#1a2220;--ink:#e6ecea;--mute:#9aa8a3;--line:#2b3834;--acc:#58b8b0;--good:#5cc18a;--warn:#e0b04f;--bad:#ef7d72;--chip:#243230;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--f)}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 2px;text-wrap:balance}
+h2{font-size:15px;margin:0 0 8px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 12px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2}
+nav a{height:28px;display:inline-flex;align-items:center;padding:0 10px;border:1px solid var(--line);border-radius:6px;color:var(--ink);text-decoration:none;background:var(--panel);font-size:13px}
+nav a:hover,nav a:focus-visible{border-color:var(--acc);outline:none}
+section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin:0 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:0 0 12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.tile b{display:block;font:600 18px var(--m);font-variant-numeric:tabular-nums}
+.tile span{color:var(--mute);font-size:12px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute);white-space:nowrap;background:var(--panel)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--m);white-space:nowrap}
+.p{display:inline-block;padding:0 7px;border-radius:10px;font-size:12px;line-height:18px;background:var(--chip);white-space:nowrap}
+.p.good{color:var(--good)}.p.warn{color:var(--warn)}.p.bad{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.cov td{text-align:center;font-size:12px}.cov td:first-child,.cov th:first-child{text-align:left}
+.c0{background:color-mix(in srgb,var(--bad) 22%,transparent)}.c1{background:color-mix(in srgb,var(--warn) 22%,transparent)}.c2{background:color-mix(in srgb,var(--good) 22%,transparent)}
+code{font-family:var(--m);font-size:12px;background:var(--chip);padding:0 4px;border-radius:3px}
+svg text{fill:var(--ink);font:11px var(--f)}
+.note{color:var(--mute);font-size:12px;margin:6px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Felixa accuracy report</h1>
+<p class="sub">FEM, TEM, DEM, Pattern Map and Flags. Status 2026-11-22. Measurement harness built; no new accuracy number measured, because the engine code and the corpora were out of reach (see Gaps).</p>
+<nav aria-label="Sections">
+<a href="#sum">Summary</a><a href="#inv">Inventory</a><a href="#evid">Existing evidence</a><a href="#cov">Coverage</a><a href="#corr">Correlation</a><a href="#err">Error families</a><a href="#gold">Gold set</a><a href="#guard">Guard</a><a href="#plan">Plan</a><a href="#dec">Decisions</a>
+</nav>
+
+<div class="tiles">
+<div class="tile"><b>0</b><span>human-labelled stage sets found</span></div>
+<div class="tile"><b>898</b><span>chats the owner scored (60 made-up, 838 CGA-WIKI), against AI or crowd labels</span></div>
+<div class="tile"><b>32 / 192</b><span>exchanges / messages in the new unlabelled pilot sample</span></div>
+<div class="tile"><b>0</b><span>DEM numbers: DEM is a design note, not built</span></div>
+<div class="tile"><b>2 meanings</b><span>of "black flag": word list vs FEM escalation point</span></div>
+</div>
+
+<section id="sum"><h2>Summary</h2>
+<div class="wrap"><table>
+<tr><th>Finding</th><th>Evidence</th><th>Consequence</th></tr>
+<tr><td>Stage accuracy against humans is unmeasured for FEM, TEM and DEM.</td><td>Open steps file: human raters "optional"; all stage scores use AI labels (qwen2.5 14b/32b, 3 AI labellers) or crowd labels for one question (does the chat reach a personal attack).</td><td>Every published number is agreement, not accuracy. Two human raters on the pilot sample close this.</td></tr>
+<tr><td>On CGA-WIKI, FEM and the Core trade off; the confidence intervals do not overlap.</td><td>Stage 2+ on attack chats: Core 83.6% (79.7 to 86.8), FEM 70.7% (66.2 to 74.9). On other chats: Core 16.5% (13.3 to 20.4), FEM 8.6% (6.3 to 11.7). Assumed n = 420 + 418.</td><td>"No clear winner" holds only at matched false-flag rate, which the owner read by interpolation. A ROC-style sweep gives the real answer.</td></tr>
+<tr><td>TEM reads almost nothing of real hateful text.</td><td>Single-message run 2026-11-16: 96 to 98% of "hate" and "offensive" messages get no stage; S4 fired 1 in 6,000.</td><td>The Red and Black Flags lexicon is the fix and is not loaded. Those labelled sets are usable as TEM proxy gold for "toxic or not" once the lexicon is on.</td></tr>
+<tr><td>Two things carry the name "black flag".</td><td>Flags sheet: 2,231 slur terms. FEM decision 2026-11-15: a black flag marks the message where the chat enters High Risk.</td><td>Flag-vs-model correlation is undefined until the owner picks one meaning per name. Harness measures both.</td></tr>
+<tr><td>FEM and TEM share S3 and S4 numbers with different meanings.</td><td>TEM_LEVELS_V3: chart shows max(FEM, TEM); FEM S3/S4 describe conflict shape, TEM S3/S4 describe wording.</td><td>Correlation must run on the two lines separately, never on the merged chart line.</td></tr>
+<tr><td>Calibration cannot be computed today.</td><td>Core outputs <code>confidence_status: unassessed</code>; FEM publishes no probabilities.</td><td>Expose the reader's strength distribution (or logprobs) as <code>fem_p</code>; the harness then reports ECE and Brier.</td></tr>
+</table></div></section>
+
+<section id="inv"><h2>Inventory</h2>
+<div class="wrap"><table>
+<tr><th>Model</th><th>Inputs</th><th>Outputs</th><th>Thresholds</th><th>Current claims</th><th>Data and gaps</th></tr>
+<tr><td>FEM</td><td>Messages, writer, reply links; reader (word rules or local AI, default <code>fem2</code>); setting (General, Gaming, Kids)</td><td>Stage S0 to S4 per message; marks Y, W, R, Q, G, B; close_call; held lane</td><td>S3 needs two clear attacks (<code>fem2</code>); Q2 after 3 unanswered; cool-down 3 messages; hub size 4</td><td>Stage 2+ 70.7% attack / 8.6% other (agreement); early-warning mark 11.4% vs 3.8%; Ubuntu IRC calm chats 2.0% false S2+; quiet track kappa 0.33</td><td>60 made-up + 838 CGA-WIKI + 300 IRC. No human stage labels. Attack is always the last comment in CGA, so lead time needs the cut-chat variant.</td></tr>
+<tr><td>TEM</td><td>Safety matches, Toxic entries (20), gaming (45, definitions only), lexicon; speakers; stops; game setting</td><td>Timeline 0 to 4 per message; HR sticky; matches with repeated and after_stop; climb line</td><td>WINDOW 10, SUSTAIN 20 (3 matches = S4), QUIET 20, STOP_WINDOW 30</td><td>Word rules read 9 of 17 lower Toxic entries and 1 of 3 severe; S4 and HR "fire rarely"</td><td>Davidson, HateXplain, SMS Spam singles (8,747 msgs, dataset labels). No chat-level TEM labels. Lexicon not loaded; gaming not read.</td></tr>
+<tr><td>DEM</td><td>FEM and TEM lines, G, empathy, disagreement, Q, writers, times</td><td>D0 to D4 per exchange; relapse flag; speed and depth</td><td>CREDIT 3, ANSWER 3, HOLD 10 (all guesses)</td><td>None. Not built. Plan: 40 hand-labelled made-up exchanges first</td><td>No labelled fall-and-hold set exists. FEM G and cool-down are the only live part.</td></tr>
+<tr><td>Pattern Map</td><td>FEM marks; Pattern Library catalogue v0.3.1 (154 rows)</td><td>Pattern id, name, family on Y, W, R, G marks</td><td>Frozen library</td><td>Named marks: 69 of 80 (86%, CI 77 to 92) made-up; 493 of 529 (93%, CI 91 to 95) CGA</td><td>"Named" is coverage, not correctness. 103 of 131 pre-toxic behaviours have no <code>ptb</code> block.</td></tr>
+<tr><td>Flags</td><td>Sheet tabs: Black (2,231), Red (689), Not flagged (352); newer sheet 927 / 114; FEM black-flag rules</td><td>Black flag message numbers in the held lane; TEM lexicon matches (category only)</td><td>Category to stage table proposed, not confirmed</td><td>None measured. Licences of the three source lists unchecked</td><td>No gold for flags. Not wired into TEM.</td></tr>
+</table></div></section>
+
+<section id="evid"><h2>Existing evidence, with intervals</h2>
+<div class="grid2">
+<div><div class="wrap"><table>
+<tr><th>Measure (CGA-WIKI test, 838 chats)</th><th class="n">Rate</th><th class="n">95% CI</th></tr>
+<tr><td>FEM word rules, attack chats, S2+</td><td class="n">41.0%</td><td class="n">36.4 to 45.7</td></tr>
+<tr><td>FEM word rules, other chats</td><td class="n">2.9%</td><td class="n">1.6 to 5.0</td></tr>
+<tr><td>Core word rules, attack / other</td><td class="n">47.9% / 4.1%</td><td class="n">not computed</td></tr>
+<tr><td>FEM + qwen2.5:32b, attack</td><td class="n">70.7%</td><td class="n">66.2 to 74.9</td></tr>
+<tr><td>FEM + qwen2.5:32b, other</td><td class="n">8.6%</td><td class="n">6.3 to 11.7</td></tr>
+<tr><td>Core + reader, attack</td><td class="n">83.6%</td><td class="n">79.7 to 86.8</td></tr>
+<tr><td>Core + reader, other</td><td class="n">16.5%</td><td class="n">13.3 to 20.4</td></tr>
+<tr><td>Early-warning mark, attack / other</td><td class="n">11.4% / 3.8%</td><td class="n">8.7 to 14.8 / 2.4 to 6.1</td></tr>
+<tr><td>W mark, attack / other</td><td class="n">10.5% / 2.9%</td><td class="n">7.9 to 13.8 / 1.6 to 5.0</td></tr>
+<tr><td>Outlook, higher stage follows (low / med / high)</td><td class="n">22 / 14 / 18%</td><td class="n">no separation</td></tr>
+<tr><td>Fresh set 3: escalation point 4 of 6</td><td class="n">67%</td><td class="n">30 to 90</td></tr>
+<tr><td>TEM, Davidson "hate", any stage</td><td class="n">3.9%</td><td class="n">2.8 to 5.2</td></tr>
+</table></div>
+<p class="note">Intervals are mine (Wilson), computed from the owner's rates. The 420 / 418 split is assumed from "838 chats, 420 attack". Sets of 6 are too small to trust.</p></div>
+<div><svg id="forest" viewBox="0 0 520 300" width="100%" role="img" aria-label="Rates with 95% intervals"></svg>
+<p class="note">Share of chats flagged: stage 2 or higher, or the early-warning mark in the last pair. Filled dot: attack chats. Open dot: other chats. One scale, 0 to 100%.</p></div>
+</div></section>
+
+<section id="cov"><h2>Coverage: what has been measured, and against what</h2>
+<div class="wrap"><table class="cov">
+<tr><th>Metric</th><th>FEM</th><th>TEM</th><th>DEM</th><th>Pattern Map</th><th>Flags</th></tr>
+<tr><td>Human stage labels</td><td class="c0">none</td><td class="c0">none</td><td class="c0">none</td><td class="c0">none</td><td class="c0">none</td></tr>
+<tr><td>AI or crowd agreement</td><td class="c1">yes, 1 question</td><td class="c1">dataset labels, singles</td><td class="c0">none</td><td class="c1">coverage only</td><td class="c0">none</td></tr>
+<tr><td>Confusion matrix per level</td><td class="c1">AI labels, made-up</td><td class="c0">none</td><td class="c0">none</td><td class="c0">none</td><td class="c0">none</td></tr>
+<tr><td>Over / under escalation</td><td class="c1">partly (false alarms 27%)</td><td class="c0">none</td><td class="c0">none</td><td class="c0">n/a</td><td class="c0">none</td></tr>
+<tr><td>Lead time before toxic</td><td class="c1">early-warning mark, cut chats</td><td class="c0">none</td><td class="c0">n/a</td><td class="c0">none</td><td class="c0">none</td></tr>
+<tr><td>Calibration</td><td class="c0">no probabilities</td><td class="c0">no</td><td class="c0">no</td><td class="c0">no</td><td class="c0">no</td></tr>
+<tr><td>Inter-rater kappa</td><td class="c1">AI labellers; quiet track 0.33</td><td class="c0">none</td><td class="c0">none</td><td class="c0">none</td><td class="c0">none</td></tr>
+<tr><td>Cross-model correlation</td><td class="c0" colspan="5">none run; harness ready (<code>analyze.py</code>)</td></tr>
+<tr><td>Bias and robustness slices</td><td class="c1">Gaming setting tested on made-up</td><td class="c1">game guard, small lists</td><td class="c0">none</td><td class="c0">none</td><td class="c0">none</td></tr>
+</table></div>
+<p class="note">Red: none. Amber: partial, not against human gold. No green cell exists yet.</p></section>
+
+<section id="corr"><h2>Correlation plan (code ready, awaiting gold and engine output)</h2>
+<div class="wrap"><table>
+<tr><th>Question</th><th>Measure</th><th>Where</th><th>Trust rule</th></tr>
+<tr><td>Do FEM and TEM move together?</td><td>Per-exchange cross-correlation, lags -5 to +5, mean and bootstrap CI over exchanges</td><td><code>pooled_xcorr</code></td><td>"low n" under 30 exchanges, "too few" under 5</td></tr>
+<tr><td>FEM peak against TEM peak</td><td>5 by 5 agreement table; share TEM peak at or above FEM peak</td><td><code>peak_table</code></td><td>Cells under 5 are not interpreted</td></tr>
+<tr><td>DEM after the peak</td><td>Correlation of D level with stage fall; D2+ without a fall; fall without D</td><td><code>dem_vs_fem_fall</code></td><td>Needs DEM built</td></tr>
+<tr><td>Patterns before S3 and S4</td><td>Lift over base rate, 3-message window, bootstrap CI</td><td><code>pattern_lift</code></td><td>Under 10 exposures: "too small"; under 30: "low n"</td></tr>
+<tr><td>Patterns that end in D3 or D4</td><td>Lift for codes in the last 4 messages of chats that end calmed</td><td><code>patterns_end_D3plus</code></td><td>Same</td></tr>
+<tr><td>Flags against HR, S4, TEM S4</td><td>Both, flag-only, model-only counts; Jaccard</td><td><code>flag_agreement</code></td><td>Run for both meanings of black flag</td></tr>
+</table></div></section>
+
+<section id="err"><h2>Error families found in the owner's files (no new examples: no model run)</h2>
+<div class="wrap"><table>
+<tr><th>#</th><th>Family</th><th>Evidence</th><th>Why it fails</th><th>Proposed fix</th><th class="n">Gain</th><th>New false-positive risk</th></tr>
+<tr><td>1</td><td>Mild reading of a clear attack</td><td>35 of 100 attack chats stayed below S2; 24 of them: last comment read as strength 1 (example: "Go away, troll.")</td><td>Reader scores short dismissals as a mild dig; S3 needs two clear attacks</td><td>Add "go away / get lost + insult noun" to the strength-2 lexicon; test <code>fem4</code> only on a rare-attack sample</td><td class="n">high</td><td><span class="p warn">medium</span> fem4 added 2.6 points more false flags</td></tr>
+<tr><td>2</td><td>Slurs and hate wording unread</td><td>96 to 98% of hate and offensive singles get no TEM stage; TX-C01 not read</td><td>Lexicon not loaded; Not flagged guard missing</td><td>Load the Flags sheet by category to stage, guard first; test on Davidson and HateXplain labels</td><td class="n">high</td><td><span class="p warn">medium</span> identity words, quoted slurs</td></tr>
+<tr><td>3</td><td>Spam unread</td><td>0 of 747 spam messages</td><td>Spam terms only in the sheet</td><td>Wire the Adult site / spam category to S2</td><td class="n">low</td><td><span class="p good">low</span></td></tr>
+<tr><td>4</td><td>Lone insult with no target</td><td>5 of 100 attack chats</td><td>Spec rule: no target, not counted</td><td>Keep. Revisit only if real chats show more</td><td class="n">low</td><td><span class="p bad">high</span></td></tr>
+<tr><td>5</td><td>Quiet track alerts on calm chats</td><td>2 of 3 alerts on calm chats; kappa 0.33</td><td>Busy cannot be told from ignoring</td><td>Reader judges "needed an answer?"; needs human labels first</td><td class="n">medium</td><td><span class="p warn">medium</span></td></tr>
+<tr><td>6</td><td>Outlook does not separate</td><td>22 / 14 / 18% by level on 837 chats</td><td>Points carry no forward signal</td><td>Keep off. Try pace features after the timeline module</td><td class="n">medium</td><td><span class="p good">low</span> (stays off)</td></tr>
+<tr><td>7</td><td>Banter in gaming</td><td>TEM game guard: small, untested word lists</td><td>Guess lists; objection window 3 messages</td><td>Score on the banter and gaming strata of the pilot sample</td><td class="n">medium</td><td><span class="p warn">medium</span></td></tr>
+<tr><td>8</td><td>Other languages</td><td>Word rules are English; no test</td><td>No reader prompt tested outside English</td><td>Pilot sample has ES, DE, PL, FR strata; report "unsure" share per language</td><td class="n">unknown</td><td>unknown</td></tr>
+</table></div>
+<p class="note">Slices still to test once the engine runs: sarcasm, quoted toxic text, very short messages, minors, group size 2, 3 and 4 or more.</p></section>
+
+<section id="gold"><h2>Gold set protocol</h2>
+<div class="wrap"><table>
+<tr><th>Item</th><th>Decision</th></tr>
+<tr><td>Pilot sample</td><td>32 made-up exchanges, 192 messages, 14 strata: calm 3, tense 3, hostile 3, toxic 4, banter 3, sarcasm 3, Spanish, German, Polish, French, minors 2, quoted, resolved 2, relapse, third person, group, very short. Short of the 60 to 100 exchanges target: round 2 adds 40 to 60 after the first kappa.</td></tr>
+<tr><td>Raters</td><td>Two humans, working alone, using FEM_LABELLING_GUIDE and the Coding Manual. A third adjudicates; both originals kept. Claude labels never count.</td></tr>
+<tr><td>Per message</td><td>FEM stage, TEM level (0, 2, 3, 4, 5 = HR), red, black, pattern codes, unsure</td></tr>
+<tr><td>Per exchange</td><td>DEM level, resolved yes/no, first toxic message</td></tr>
+<tr><td>Gate</td><td>Weighted kappa 0.60 or higher on FEM stage; otherwise rewrite the guide before scoring</td></tr>
+<tr><td>Split</td><td>Deterministic 50/50 by id hash: <code>tune</code> for rule changes, <code>heldout</code> for the only reported numbers</td></tr>
+<tr><td>Made-up status</td><td>The guide treats made-up chats as development data. Real held-out gold needs the owner's real, consented, masked chats or CGA-WIKI with human stage labels</td></tr>
+</table></div></section>
+
+<section id="guard"><h2>Regression guard</h2>
+<div class="wrap"><table>
+<tr><th>Metric</th><th>Better</th><th class="n">Tolerance</th><th>Metric</th><th>Better</th><th class="n">Tolerance</th></tr>
+<tr><td>FEM within one stage</td><td>higher</td><td class="n">0.02</td><td>Early-warning rate</td><td>higher</td><td class="n">0.03</td></tr>
+<tr><td>FEM exact</td><td>higher</td><td class="n">0.02</td><td>False alarms per 100 calm messages</td><td>lower</td><td class="n">1.0</td></tr>
+<tr><td>FEM over / under</td><td>lower</td><td class="n">0.02 / 0.03</td><td>Black flag recall, HR recall</td><td>higher</td><td class="n">0.00</td></tr>
+<tr><td>FEM, TEM weighted kappa</td><td>higher</td><td class="n">0.03</td><td>Black flag, HR precision</td><td>higher</td><td class="n">0.05</td></tr>
+<tr><td>TEM within one, over, under</td><td>mixed</td><td class="n">0.02 / 0.02 / 0.03</td><td>Red flag recall</td><td>higher</td><td class="n">0.03</td></tr>
+<tr><td>DEM within one, resolution accuracy</td><td>higher</td><td class="n">0.03</td><td>Frozen gold changed</td><td>refused</td><td class="n">sha256</td></tr>
+</table></div>
+<p class="note"><code>python3 guard.py --gold data/gold_frozen.json --engine "&lt;cmd&gt;"</code> prints before and after per metric and exits 1 on any worse-than-tolerance result. Self-test passes on synthetic data only.</p></section>
+
+<section id="plan"><h2>Improvement plan, ranked</h2>
+<div class="wrap"><table>
+<tr><th>#</th><th>Step</th><th>Expected gain</th><th>Risk</th><th>Needs</th></tr>
+<tr><td>1</td><td>Two raters label the pilot sample; compute kappa</td><td>First human numbers for all five parts</td><td>None</td><td>Owner or two raters, about 4 hours each</td></tr>
+<tr><td>2</td><td>Sweep the reader threshold on CGA-WIKI for FEM and Core; compare at matched false-flag rate</td><td>Replaces "no clear winner" with a number</td><td>None</td><td>Run on the owner's Mac (corpus is local)</td></tr>
+<tr><td>3</td><td>Load the Flags lexicon in TEM, Not-flagged guard first; score on Davidson and HateXplain</td><td>TEM recall from about 3% toward the sets' labels</td><td>Medium</td><td>Source licence check, owner OK</td></tr>
+<tr><td>4</td><td>Expose <code>fem_p</code> from the reader</td><td>Calibration curves</td><td>None</td><td>Engine change, patch only</td></tr>
+<tr><td>5</td><td>Build DEM v1 after the 40-exchange expected-level set is written</td><td>DEM measurable</td><td>None (read-only key)</td><td>Owner answers DEM open questions 1 to 6</td></tr>
+<tr><td>6</td><td>Strength-2 additions for short dismissals (family 1)</td><td>Up to 24 of 100 CGA misses</td><td>Medium</td><td>Guard on the held-out split</td></tr>
+</table></div></section>
+
+<section id="dec"><h2>Decisions needed</h2>
+<div class="wrap"><table>
+<tr><th>#</th><th>Decision</th><th>Why</th></tr>
+<tr><td>1</td><td>Allow access to the Felixa code repository (the add-repo request was denied by the permission classifier). Which repository holds <code>felixa_fem</code> and <code>felixa_safety</code>?</td><td>Engine adapter, the 22,741-test claim and the 898-chat scorer live there. I found no such file in Drive.</td></tr>
+<tr><td>2</td><td>Who labels? Two human raters for the pilot sample, or one rater plus the owner.</td><td>The only route to accuracy. The owner called raters optional.</td></tr>
+<tr><td>3</td><td>Run the harness on your Mac against CGA-WIKI (local only)</td><td>The corpus is outside the repo and Drive; no chat text leaves that computer.</td></tr>
+<tr><td>4</td><td>Pick one meaning for "black flag" and "red flag"</td><td>Correlation with HR and S4 depends on it.</td></tr>
+<tr><td>5</td><td>Confirm tolerances in the guard table</td><td>They gate every change.</td></tr>
+<tr><td>6</td><td>Licences of Surge AI, dsojevic, LDNOOBW lists</td><td>Blocks wiring the lexicon.</td></tr>
+</table></div>
+<p class="note">Choices I made without asking: a 50/50 hash split; weighted kappa gate 0.60 from the labelling guide; Wilson intervals for rates and bootstrap over exchanges for everything else; pilot sample made-up and unlabelled; no model output used as gold.</p></section>
+</main>
+<script>
+(function(){
+var rows=[["FEM words",41.0,36.4,45.7,"a"],["FEM words",2.9,1.6,5.0,"o"],["FEM + reader",70.7,66.2,74.9,"a"],["FEM + reader",8.6,6.3,11.7,"o"],["Core + reader",83.6,79.7,86.8,"a"],["Core + reader",16.5,13.3,20.4,"o"],["Early warning",11.4,8.7,14.8,"a"],["Early warning",3.8,2.4,6.1,"o"]];
+var s=document.getElementById("forest"),W=520,x0=110,x1=500,y=14,h=34,out="";
+function X(v){return x0+(x1-x0)*v/100}
+for(var t=0;t<=100;t+=20){out+='<line x1="'+X(t)+'" x2="'+X(t)+'" y1="6" y2="278" stroke="currentColor" opacity=".12"/><text x="'+X(t)+'" y="294" text-anchor="middle">'+t+'%</text>'}
+rows.forEach(function(r,i){var cy=y+i*33+10;var col=r[4]=="a"?"var(--acc)":"var(--warn)";
+if(i%2==0)out+='<text x="4" y="'+(cy+14)+'">'+r[0]+'</text>';
+out+='<line x1="'+X(r[2])+'" x2="'+X(r[3])+'" y1="'+cy+'" y2="'+cy+'" stroke="'+col+'" stroke-width="2"/>';
+out+='<circle cx="'+X(r[1])+'" cy="'+cy+'" r="5" fill="'+(r[4]=="a"?col:"var(--panel)")+'" stroke="'+col+'" stroke-width="2"/>';
+out+='<text x="'+(X(r[3])+6)+'" y="'+(cy+4)+'">'+r[1]+'</text>'});
+s.innerHTML=out;
+})();
+</script>
+</body>
+</html>

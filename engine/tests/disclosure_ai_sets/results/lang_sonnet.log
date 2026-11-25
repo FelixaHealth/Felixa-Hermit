@@ -1,0 +1,24 @@
+# the Polish and Spanish chats (a report, not part of the stop rule), 2026-11-02 15:39
+# command: python tests/disclosure_ai_eval.py tests/disclosure_ai_sets/lang.json --engine claude_cli --model sonnet --out lang_sonnet.json
+
+lang: 8 chats, 495 messages; engine claude_cli sonnet; window 30, lead 3, 3 calls at once
+read in 55 s; 44 calls, 4.1 s each (median), 0 windows failed
+495 messages counted (0 not: set aside by the hand-off screen, or not read by the AI); gold tellings among them: 37 (said 22, hinted 15)
+
+The AI reading of 'tells of a difficulty'
+  a mark counts at 1 or more         P 0.63  R 0.78  F1 0.70  false/100   3.7   tp  29 fp  17 fn   8   R said 0.91 (n 22)  R hinted 0.60 (n 15)   recall 95% 0.63 to 0.89
+  a mark counts at 2 or more   <- the app's setting P 0.63  R 0.78  F1 0.70  false/100   3.7   tp  29 fp  17 fn   8   R said 0.91 (n 22)  R hinted 0.60 (n 15)   recall 95% 0.63 to 0.89
+  a mark counts at 3 or more         P 0.78  R 0.38  F1 0.51  false/100   0.9   tp  14 fp   4 fn  23   R said 0.59 (n 22)  R hinted 0.07 (n 15)   recall 95% 0.24 to 0.54
+    only lang (at 2)                 P 0.63  R 0.78  F1 0.70  false/100   3.7   tp  29 fp  17 fn   8   R said 0.91 (n 22)  R hinted 0.60 (n 15)   recall 95% 0.63 to 0.89
+  only what all three labelers agreed on P 0.65  R 0.82  F1 0.73  false/100   3.3   tp  28 fp  15 fn   6   R said 0.91 (n 22)  R hinted 0.67 (n 12)   recall 95% 0.67 to 0.92
+
+By resampling whole chats (8 chats), at 2 or more:  recall 0.78, 95% 0.67 to 0.92;  precision 0.63, 95% 0.37 to 0.86
+
+The pairing (a message of a moment needs a reply within 4 messages unless set otherwise; moments of marked messages 3 places apart or less)
+  moments the reading finds: 31  (answered 17, chat_ended 2, none_within 12); moments in the gold labels: 22; gold moments answered according to the labelers: 18
+  moments found by the reading that contain a gold telling and could be judged: 19; 'answered or not' agrees with the labelers' lists in 16 (84%), kappa 0.31; reading says answered 16, labelers say 17
+  the stand-in itself (gold Empathy mark by someone else within the places, on the gold tellings) against the labelers' lists: 22 moments, agrees in 20 (91%), kappa 0.74
+  per chat ('k of m answered'): the number of moments is off by 1.12 on average, the number answered by 0.62; both exactly right in 2 of 8 chats
+
+The Empathy reading that supplies the replies (only the chats the Tracks sets cover):
+  Empathy alone, at 2 or more        P 0.76  R 0.88  F1 0.82  false/100   2.7   tp  38 fp  12 fn   5   R said   -   (n 0)  R hinted   -   (n 0)   recall 95% 0.76 to 0.95

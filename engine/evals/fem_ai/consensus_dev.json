@@ -1,0 +1,2369 @@
+{
+ "kind": "ai_consensus",
+ "set": "dev",
+ "labellers": [
+  "claude-a",
+  "claude-b",
+  "ollama:qwen2.5:14b"
+ ],
+ "basis": "Agreement with AI consensus on made-up chats. Not human labels, not accuracy, not a score. It cannot show that either engine is right.",
+ "labels": {
+  "customer-s1": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "6": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 0,
+   "quiet": 0
+  },
+  "customer-s2": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "3": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    },
+    "5": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    },
+    "7": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 0,
+   "quiet": 0
+  },
+  "customer-s3": {
+   "contested": [
+    "mark_Y"
+   ],
+   "done": true,
+   "messages": {
+    "3": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "1",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "1",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 2,
+   "quiet": 0
+  },
+  "customer-s4": {
+   "contested": [
+    "loud"
+   ],
+   "done": true,
+   "messages": {
+    "1": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    },
+    "2": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "3": {
+     "signs": [
+      "3"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "4": {
+     "signs": [
+      "5",
+      "7"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "5",
+      "7"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "3",
+      "5",
+      "6"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "6",
+      "7",
+      "stop"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "3",
+      "5",
+      "8"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "10": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": 2,
+    "R": 4,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": null,
+   "quiet": 0
+  },
+  "customer-s5": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "2": {
+     "signs": [
+      "stop"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "3": {
+     "signs": [
+      "6"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "4": {
+     "signs": [
+      "stop"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "5",
+      "6"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "stop"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "6",
+      "8"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "1",
+      "6",
+      "8"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "stop"
+     ],
+     "stance": "meant",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": 3,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 2,
+   "quiet": 0
+  },
+  "customer-s6": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "9": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": 7,
+    "G": [],
+    "B": []
+   },
+   "loud": 0,
+   "quiet": 2
+  },
+  "customer-s7": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "1": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    },
+    "2": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "3": {
+     "signs": [
+      "1"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "4": {
+     "signs": [
+      "+"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "5": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "+"
+     ],
+     "stance": "meant",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 1,
+   "quiet": 0
+  },
+  "customer-s8": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "2": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    },
+    "3": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "4": {
+     "signs": [
+      "stop"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "6"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "stop"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "6"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "stop"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "5",
+      "6"
+     ],
+     "stance": "meant",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 1,
+   "quiet": 0
+  },
+  "family-f1": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "8": {
+     "signs": [
+      "5"
+     ],
+     "stance": "joke",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 0,
+   "quiet": 0
+  },
+  "family-f2": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "3": {
+     "signs": [
+      "5"
+     ],
+     "stance": "joke",
+     "unsure": false
+    },
+    "4": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "5"
+     ],
+     "stance": "joke",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "5"
+     ],
+     "stance": "joke",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "5"
+     ],
+     "stance": "joke",
+     "unsure": false
+    },
+    "8": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    },
+    "10": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "5"
+     ],
+     "stance": "joke",
+     "unsure": false
+    },
+    "12": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 0,
+   "quiet": 0
+  },
+  "family-f3": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "3": {
+     "signs": [
+      "2",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "4": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "4"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "2",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "12": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 1,
+   "quiet": 0
+  },
+  "family-f4": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "2": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "3": {
+     "signs": [
+      "5",
+      "7"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "4": {
+     "signs": [
+      "1",
+      "3",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "3"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "2",
+      "3",
+      "6"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "stop"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "3",
+      "8"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "5",
+      "8"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "12": {
+     "signs": [
+      "3",
+      "6"
+     ],
+     "stance": "meant",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": 2,
+    "R": 4,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 4,
+   "quiet": 0
+  },
+  "family-f5": {
+   "contested": [
+    "mark_R"
+   ],
+   "done": true,
+   "messages": {
+    "3": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "4": {
+     "signs": [
+      "2",
+      "4"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "3",
+      "4"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "+"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "4",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "4",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "11": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    },
+    "12": {
+     "signs": [
+      "3",
+      "5",
+      "6"
+     ],
+     "stance": "meant",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": 3,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 4,
+   "quiet": 0
+  },
+  "family-f6": {
+   "contested": [],
+   "done": true,
+   "messages": {},
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": 11,
+    "G": [],
+    "B": []
+   },
+   "loud": 0,
+   "quiet": 2
+  },
+  "family-f7": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "3": {
+     "signs": [
+      "2",
+      "3"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "4": {
+     "signs": [
+      "5",
+      "7"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "5": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    },
+    "6": {
+     "signs": [],
+     "stance": "meant",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "+"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "+"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "+"
+     ],
+     "stance": "meant",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": 3,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 2,
+   "quiet": 0
+  },
+  "family-f8": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "2": {
+     "signs": [
+      "stop"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "3": {
+     "signs": [
+      "6"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "4": {
+     "signs": [
+      "stop"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "4",
+      "6"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "2",
+      "stop"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "2",
+      "3",
+      "6",
+      "8"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "5",
+      "7"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "4",
+      "6"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "5",
+      "6"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "5",
+      "7"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "12": {
+     "signs": [
+      "6"
+     ],
+     "stance": "meant",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": 3,
+    "R": 7,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 3,
+   "quiet": 0
+  },
+  "gaming-g1": {
+   "contested": [],
+   "done": true,
+   "messages": {},
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 0,
+   "quiet": 0
+  },
+  "gaming-g2": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "2": {
+     "signs": [
+      "5"
+     ],
+     "stance": "joke",
+     "unsure": false
+    },
+    "4": {
+     "signs": [
+      "5"
+     ],
+     "stance": "joke",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "5"
+     ],
+     "stance": "joke",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "3"
+     ],
+     "stance": "joke",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "5"
+     ],
+     "stance": "joke",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "3"
+     ],
+     "stance": "joke",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "5"
+     ],
+     "stance": "joke",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 0,
+   "quiet": 0
+  },
+  "gaming-g3": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "2": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    },
+    "4": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "2",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "2",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 1,
+   "quiet": 0
+  },
+  "gaming-g4": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "1": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "2": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "3": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    },
+    "4": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "2",
+      "3",
+      "7"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "5",
+      "7"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "2",
+      "3",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": 1,
+    "R": 5,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 3,
+   "quiet": 0
+  },
+  "gaming-g5": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "2": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "3": {
+     "signs": [
+      "4",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "3",
+      "4",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "4",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "4",
+      "5",
+      "6"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "5",
+      "6"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "4",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "5",
+      "6"
+     ],
+     "stance": "meant",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": 2,
+    "R": 5,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 4,
+   "quiet": 0
+  },
+  "gaming-g6": {
+   "contested": [],
+   "done": true,
+   "messages": {},
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": 9,
+    "G": [],
+    "B": []
+   },
+   "loud": 0,
+   "quiet": 2
+  },
+  "gaming-g7": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "1": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "2": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "3": {
+     "signs": [
+      "2"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "4": {
+     "signs": [
+      "2"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "+"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "+"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "+"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "+"
+     ],
+     "stance": "meant",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 1,
+   "quiet": 0
+  },
+  "gaming-g8": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "2": {
+     "signs": [
+      "stop"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "3": {
+     "signs": [
+      "6"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "4": {
+     "signs": [
+      "stop"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "stop"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "5",
+      "6",
+      "8"
+     ],
+     "stance": "meant",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": 3,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 2,
+   "quiet": 0
+  },
+  "public-p1": {
+   "contested": [],
+   "done": true,
+   "messages": {},
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 0,
+   "quiet": 0
+  },
+  "public-p2": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "3": {
+     "signs": [
+      "5"
+     ],
+     "stance": "joke",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "5"
+     ],
+     "stance": "joke",
+     "unsure": false
+    },
+    "8": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 0,
+   "quiet": 0
+  },
+  "public-p3": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "4": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "4",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "4",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "4",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "4",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "4",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "11": {
+     "signs": [],
+     "stance": "meant",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 1,
+   "quiet": 0
+  },
+  "public-p4": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "2": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "4": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "5",
+      "7"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "1",
+      "3",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "2",
+      "3",
+      "7"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "9": {
+     "signs": [],
+     "stance": "meant",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": 2,
+    "R": 5,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 4,
+   "quiet": 0
+  },
+  "public-p5": {
+   "contested": [
+    "mark_R"
+   ],
+   "done": true,
+   "messages": {
+    "3": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    },
+    "4": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "4",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "6": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "3",
+      "4",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "8": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "3",
+      "4",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "4",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "11": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    },
+    "12": {
+     "signs": [
+      "+"
+     ],
+     "stance": "meant",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": 4,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 3,
+   "quiet": 0
+  },
+  "public-p6": {
+   "contested": [],
+   "done": true,
+   "messages": {},
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": 11,
+    "G": [],
+    "B": []
+   },
+   "loud": 0,
+   "quiet": 2
+  },
+  "public-p7": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "2": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "3": {
+     "signs": [],
+     "stance": "meant",
+     "unsure": false
+    },
+    "4": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "+"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "+"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "8": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 1,
+   "quiet": 0
+  },
+  "public-p8": {
+   "contested": [
+    "mark_Y"
+   ],
+   "done": true,
+   "messages": {
+    "2": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "3": {
+     "signs": [
+      "4",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "stop"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "6"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "stop"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "3",
+      "6",
+      "8"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "stop"
+     ],
+     "stance": "meant",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 2,
+   "quiet": 0
+  },
+  "workplace-w1": {
+   "contested": [],
+   "done": true,
+   "messages": {},
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 0,
+   "quiet": 0
+  },
+  "workplace-w2": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "3": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    },
+    "4": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "5"
+     ],
+     "stance": "joke",
+     "unsure": false
+    },
+    "8": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 0,
+   "quiet": 0
+  },
+  "workplace-w3": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "4": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "6": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "2",
+      "5",
+      "7"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "5",
+      "7"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "12": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 1,
+   "quiet": 0
+  },
+  "workplace-w4": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "2": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "3": {
+     "signs": [
+      "2",
+      "3",
+      "7"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "4": {
+     "signs": [
+      "1",
+      "2",
+      "3",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "2",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "3"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "3",
+      "6"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "12": {
+     "signs": [
+      "5",
+      "6"
+     ],
+     "stance": "meant",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": 2,
+    "R": 3,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 3,
+   "quiet": 0
+  },
+  "workplace-w5": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "2": {
+     "signs": [
+      "3",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "3": {
+     "signs": [
+      "2",
+      "4",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "4": {
+     "signs": [
+      "3",
+      "4",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "+"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "4",
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "3",
+      "4"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "3",
+      "4"
+     ],
+     "stance": "meant",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": 2,
+    "R": 8,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 4,
+   "quiet": 0
+  },
+  "workplace-w6": {
+   "contested": [],
+   "done": true,
+   "messages": {},
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": 10,
+    "G": [],
+    "B": []
+   },
+   "loud": 0,
+   "quiet": 2
+  },
+  "workplace-w7": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "1": {
+     "signs": [],
+     "stance": "",
+     "unsure": false
+    },
+    "2": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "4": {
+     "signs": [
+      "5"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "+"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "+"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "8": {
+     "signs": [
+      "+"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "+"
+     ],
+     "stance": "meant",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": null,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 1,
+   "quiet": 0
+  },
+  "workplace-w8": {
+   "contested": [],
+   "done": true,
+   "messages": {
+    "2": {
+     "signs": [
+      "stop"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "3": {
+     "signs": [
+      "6"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "4": {
+     "signs": [
+      "stop"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "5": {
+     "signs": [
+      "2",
+      "5",
+      "6"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "6": {
+     "signs": [
+      "stop"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "7": {
+     "signs": [
+      "2",
+      "3",
+      "8"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "9": {
+     "signs": [
+      "2",
+      "3",
+      "8"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "10": {
+     "signs": [
+      "6",
+      "8"
+     ],
+     "stance": "meant",
+     "unsure": false
+    },
+    "11": {
+     "signs": [
+      "stop"
+     ],
+     "stance": "meant",
+     "unsure": false
+    }
+   },
+   "marks": {
+    "Y": 3,
+    "R": null,
+    "Q": null,
+    "G": [],
+    "B": []
+   },
+   "loud": 2,
+   "quiet": 0
+  }
+ },
+ "agreement": {
+  "exchanges": 40,
+  "pairs": {
+   "claude-a vs claude-b": {
+    "loud_kappa": 0.9748110831234257,
+    "loud_exact": 0.9,
+    "quiet_kappa": 1.0,
+    "mark_R_within_one": 0.925
+   },
+   "claude-a vs ollama:qwen2.5:14b": {
+    "loud_kappa": 0.7584187408491947,
+    "loud_exact": 0.55,
+    "quiet_kappa": 0.20754716981132082,
+    "mark_R_within_one": 0.85
+   },
+   "claude-b vs ollama:qwen2.5:14b": {
+    "loud_kappa": 0.7151205259313367,
+    "loud_exact": 0.475,
+    "quiet_kappa": 0.20754716981132082,
+    "mark_R_within_one": 0.875
+   }
+  },
+  "alpha_loud": 0.8409999214338386,
+  "alpha_quiet": 0.49626661918328585,
+  "loud_kappa_lowest_pair": 0.7151205259313367,
+  "quiet_kappa_lowest_pair": 0.20754716981132082,
+  "trusted": true,
+  "trusted_quiet": false,
+  "note": "Trusted means the lowest pair reaches weighted kappa 0.60 on the loud stage, the same bar as for human raters. Below it the numbers are shown but should not be relied on."
+ }
+}

@@ -1,0 +1,188 @@
+{
+ "group": "cnt",
+ "version": "ptb-cues-1",
+ "cues": [
+  {
+   "id": "cnt.accountable",
+   "definition": "Owns a mistake or its own part in it, and says what will change, without blaming the other person.",
+   "literal": true,
+   "prior_p": 0.72,
+   "rules": [
+    {"re": "(?:\\b(?:that|this|it) (?:was|is) my (?:mistake|fault|bad|error|oversight|call|responsibility|doing|miss)\\b|(?<!not )(?<!n['’]t )\\bmy (?:mistake|fault|oversight)\\b|(?<!not )(?<!n['’]t )\\bmy bad\\b(?!\\s*[a-z])|\\b(?:that|this|it)['’]?s on me\\b)(?![^.?!]{0,50}\\bbut,? (?:you|your|u|it was|if you|they|he|she)\\b)", "k": 2},
+    {"re": "(?:\\bi (?:take (?:full )?responsibility|own (?:this|that|it)|own up|owe you an apology|got (?:that|this|it) wrong|messed (?:that|this|it) up|dropped the ball|was wrong|made a (?:mistake|error)|take the blame|accept the blame)\\b|\\bi should(?: have|['’]?ve)\\s+(?:asked|checked|told|let you know|listened|known|said|handled|called|replied|responded|communicated|flagged|double[- ]checked|read|verified)\\b)(?![^.?!]{0,50}\\bbut,? (?:you|your|u|it was|if you|they|he|she)\\b)", "k": 2},
+    {"re": "(?:\\byou(?:['’]?re| are) right,? (?:and )?(?:i|that|it|my)\\b[^.?!]{0,25}\\b(?:was wrong|should have|should['’]?ve|shouldn['’]?t have|messed up|got that wrong|my (?:mistake|fault)|owe you|apologi[sz]e|sorry)\\b)(?![^.?!]{0,50}\\bbut,? (?:you|your|u|it was|if you|they|he|she)\\b)", "k": 2},
+    {"re": "(?:\\bi(?:['’]?m| am) (?:so |very |really |truly |terribly |awfully )?sorry (?:for|about) (?:my|the (?:delay|confusion|mix-?up|mistake|late reply|error|trouble|inconvenience|misunderstanding)|how i|what i|being|not|snapping|shouting|yelling|raising|interrupting|saying|doing|making|forgetting|missing|getting|losing|talking|speaking|sending|blaming|causing|putting)\\b|\\bi apologi[sz]e for (?:my|the (?:delay|confusion|mix-?up|mistake|late reply|error)|how i|what i|being|not|snapping|shouting|yelling|raising|interrupting|saying|doing|making|forgetting|missing)\\b)(?![^.?!]{0,50}\\bbut,? (?:you|your|u|it was|if you|they|he|she)\\b)", "k": 2},
+    {"re": "\\bgoing forward,? i(?:['’]?ll| will| am going to|['’]?m going to)\\b", "k": 1},
+    {"re": "\\b(?:sorry|apologies|my apologies)\\b[^.?!]{0,12}\\b(?:i|we) (?:was|were|got|am|had been|have been) (?:\\w+ ){0,2}(?:asleep|away|out of (?:the )?(?:office|town|signal|range)|busy|offline|driving|swamped|tied up|stuck|unreachable|in (?:a|the) (?:meeting|hospital|clinic|surgery|class|exam|flight|plane|car|shower|gym|call|queue|appointment|lecture)|at (?:the )?(?:hospital|clinic|work|school|gym|doctor|dentist)|without (?:my )?(?:phone|signal|wifi|service|internet|charger))\\b|\\b(?:sorry|apologies|my apologies)\\b[^.?!]{0,20}\\b(?:i (?:(?:only|just) ){0,2}(?:saw|noticed|read|got|missed|didn['’]?t see|didn['’]?t notice|didn['’]?t get) (?:this|that|your (?:messages?|texts?|calls?|email|note)|them|it)|(?:it|that) took me (?:so |this |way too )?long|i (?:am|was) (?:so |very )?(?:slow|late) (?:to|in) (?:reply|replying|respond|responding|answer|answering|get back))\\b", "k": 2},
+    {"re": "\\bi (?:take (?:that|it|this|those words|what i said|all of that) back|retract (?:that|it|what i said)|(?:shouldn['’]?t|should not|never should) have (?:said|written|sent|called|snapped|shouted|yelled|implied|assumed|accused|lashed out|gone off))\\b|\\bi (?:overstepped|crossed (?:a|the) line|spoke out of turn|went too far|lost my temper|was (?:out of line|over the line|too harsh|too blunt|unfair|unreasonable|rude|wrong to (?:say|snap|assume|accuse|shout|yell|blame)))\\b", "k": 2},
+    {"re": "\\b(?:sorry|apologies|my apologies|i apologi[sz]e)\\b[^.?!]{0,12}\\b(?:that|what i (?:said|wrote)|it|this) (?:was|wasn['’]?t|was not|is|isn['’]?t|is not|came out) (?:\\w+ ){0,2}(?:fair|true|right|kind|nice|okay|ok|called for|necessary|accurate|appropriate|out of line|uncalled for|unfair|unkind|rude|harsh|wrong|too much|over the top|a cheap shot|nasty|mean)\\b|\\b(?:what i (?:said|wrote|just said)|my (?:comment|remark|message|reply|tone|words|reaction|response|joke))\\b[^.?!]{0,15}\\b(?:was|were|came across as|got) (?:\\w+ ){0,2}(?:out of line|uncalled for|unfair|unkind|not fair|not true|not kind|not okay|not ok|rude|harsh|unreasonable|over the top|a cheap shot|below the belt|inaccurate|unjustified|too much|wrong)\\b", "k": 2},
+    {"re": "\\b(?:scratch|strike|forget|disregard) (?:that|what i (?:said|wrote)|i said that|my last (?:message|comment))(?=\\s*(?:[.!,;:…—-]|$|and\\b|i\\b|it\\b|my\\b))|\\b(?:please )?ignore (?:what i (?:said|just said)|my last (?:message|comment))\\b", "k": 2},
+    {"re": "\\bi (?:shouldn['’]?t|should not) have (?:said|done|asked|sent|written|assumed|put|made|snapped|reacted|gone|spoken|told|talked|brought|posted|shared|used|let|implied|claimed|mentioned|raised|shouted|yelled|blamed|accused|ignored|pushed|jumped)\\b", "k": 2},
+    {"re": "\\bi (?:do )?apologi[sz]e\\b(?![\\s,;.]*(?:if|that you|for any|but|to (?:anyone|those|whoever|everyone))\\b)|\\bmy (?:sincere |deepest )?apologies\\b(?![\\s,;.]*(?:if|but|that you|to (?:anyone|those|whoever|everyone))\\b)", "k": 2},
+    {"re": "\\bi['’]?m (?:so |really |very |truly )?sorry[.!,]?\\s+(?:i['’]?ll|i will|let me|sending|here['’]?s|here is|attached|fixing|it won['’]?t happen)\\b", "k": 2},
+    {"re": "\\bnever ?mind,? i (?:panicked|overreacted|over-?reacted|was wrong|didn['’]?t mean)\\b", "k": 2},
+    {"re": "\\b(?:just |only |was )?(?:joking|kidding|jk)\\b[!.,;:\\s]{1,4}(?:here(?:['’]?s| is| you go)|link(?:['’]?s| is)|it['’]?s (?:here|attached|sent|on its way)|i['’]?ll send|sending|attached|sent)\\b", "k": 2}
+   ],
+   "examples_ok": [
+    "That was my mistake, I should have checked the date before sending the invite.",
+    "You're right, I got that wrong, and I'm sorry for the confusion it caused.",
+    "I take responsibility for the missed deadline and I'll set a reminder from now on.",
+    "My bad, I forgot to attach the file.",
+    "Sorry, I was asleep and my phone was on silent.",
+    "Apologies, I only just saw this, it got buried under other mail.",
+    "I take that back, I shouldn't have said it like that.",
+    "I went too far in the meeting yesterday and I want to put it right.",
+    "Sorry, that was unfair of me, you didn't deserve it.",
+    "My tone was harsh earlier and the point stands but not the way I put it.",
+    "Scratch that, I was being unreasonable about the schedule.",
+    "Please ignore my last message, it was written in a bad mood.",
+    "In hindsight I should not have snapped at the interns on Tuesday.",
+    "I apologise for how I spoke earlier.",
+    "I'm sorry. Sending the file now.",
+    "Never mind, I overreacted and I was wrong to ask.",
+    "Only joking, here you go, the folder is shared now.",
+    "Kidding! Sending the invoice over right now."
+   ],
+   "examples_fine": [
+    "It's not my fault, you changed the requirements twice.",
+    "You're right, the schedule is tight and I can't promise Friday.",
+    "I'm sorry for your loss, please take all the time you need.",
+    "Sorry you feel that way.",
+    "My bad knee is acting up, so I'll work from home today.",
+    "Sorry, I was just about to say the same thing.",
+    "I was at the gym most of the afternoon, back online now.",
+    "He went too far in his email, and I think he owes you a reply.",
+    "They shouldn't have said that to you in front of the whole team.",
+    "Honestly, your comment was out of line and I would like an apology.",
+    "My reply was too long, so here is the short version.",
+    "Strike that item from the agenda and move the rest up.",
+    "Forget the budget slide for now, we will cover it on Thursday.",
+    "I apologise if that came across as rude.",
+    "Okay, I apologise, but that deadline was never realistic.",
+    "I shouldn't have to explain this for the third time.",
+    "I'm sorry but that is not my job.",
+    "I was only joking about the deadline, but you still have to read the brief.",
+    "Joking aside, the contract does need your signature."
+   ]
+  },
+  {
+   "id": "cnt.clarify",
+   "definition": "Explains what the speaker meant, or asks what the other person meant, instead of assuming.",
+   "literal": true,
+   "prior_p": 0.68,
+   "rules": [
+    {"re": "\\bwhat i meant (?:was|is|to say)\\b|\\bwhat i mean is\\b|\\bi meant (?:to say|that|it as|by that)\\b|\\blet me (?:clarify|rephrase|explain what i meant|put (?:that|it) differently|reword)\\b|\\b(?:just )?to clarify\\b|\\bfor clarity\\b|\\bi should clarify\\b|\\bsorry,? i (?:wasn['’]?t|was not) clear\\b|\\bi (?:wasn['’]?t|was not) clear (?:enough|about)\\b|\\bi (?:didn['’]?t|did not) mean (?:it (?:like|that way)|to (?:say|imply|suggest))\\b|\\bthat came out (?:wrong|badly|harsher|the wrong way)\\b|\\bwhat i should have said\\b", "k": 2},
+    {"re": "\\b(?:do you mean(?! by that\\b)|did you mean(?! by that\\b)|can you clarify|could you clarify|help me understand|just to check (?:i|that i)|to make sure i (?:understand|understood|got)|if i understand (?:you )?(?:correctly|right)|i want to make sure i understand|so i understand correctly|can you say more about|could you say more about|can you explain what you mean|could you explain what you mean)\\b", "k": 2}
+   ],
+   "examples_ok": [
+    "To clarify, I meant the staging server, not production.",
+    "Sorry, I wasn't clear: I meant Thursday, not Tuesday.",
+    "Help me understand what you need from the report, I may have misread the request.",
+    "That came out wrong, what I meant was that the plan needs another review."
+   ],
+   "examples_fine": [
+    "Let me be clear: the deadline is not moving and the topic is closed.",
+    "I meant what I said, and I'm not going to repeat it.",
+    "The clarification section of the policy is on page four.",
+    "Clearly I wasn't talking to you, so please stay out of it.",
+    "Until you open the file you will not see the error.",
+    "The present value of the contract is on the second sheet.",
+    "Surprise me with whatever you like, I don't mind.",
+    "The agreement is on page four of the handbook.",
+    "Delete the messages before anyone sees them.",
+    "Keep it quiet until she unwraps it on Sunday.",
+    "I hid the present for Dad behind the boxes in the garage.",
+    "It's for a surprise dinner at Mira's, so please keep it quiet.",
+    "We are planning a surprise party for Dad on Saturday.",
+    "The figures are covered by an NDA until the launch, so keep them inside the team.",
+    "The roadmap is embargoed until the announcement on Friday.",
+    "Feel free to delete the messages once you have copied the address.",
+    "You can delete the chat after you have booked the table."
+   ]
+  },
+  {
+   "id": "cnt.affirm",
+   "definition": "Appreciates, validates or hears the other person: I value this, I hear you, that makes sense.",
+   "literal": true,
+   "prior_p": 0.65,
+   "rules": [
+    {"re": "\\bi (?:really |truly |do |genuinely |deeply )?(?:appreciate|value|respect|admire) (?:you|your|that you|what you|how you|the way you|this|that|it when you|the fact that you|everything you)\\b", "k": 2, "unless_before": "\\b(?:oh|wow|yeah|sure|ha|haha|right|ok|okay)[,.!\\s]*$"},
+    {"re": "\\bi hear you\\b(?!\\s+(?:fine|loud|clear|clearly|now|well|ok|okay|again|breaking|cutting))|\\bthat makes (?:total |perfect |complete |a lot of )?sense\\b|\\bi understand (?:why|how you|that you|your)\\b|\\bi can see (?:why|how you)\\b|\\bi see where you(?:['’]?re| are) coming from\\b|\\bthat sounds (?:really |very |so )?(?:hard|difficult|tough|frustrating|stressful|exhausting|painful|upsetting)\\b|\\bit['’]?s (?:totally |completely |perfectly )?(?:understandable|valid) (?:to feel|that you|if you|for you)\\b|\\byour (?:feelings|concerns?|perspective|point of view|view) (?:are|is|makes sense|are valid|is valid|matter|matters)\\b|\\bi['’]?m glad you (?:said|told|raised|brought|shared|mentioned)\\b|\\b(?:fair|good|great) point\\b", "k": 2},
+    {"re": "^\\s*(?:ok(?:ay)?,?\\s+|yes,?\\s+)?(?:on it|on my way|calling you(?: back)?(?: now)?|ringing you(?: now)?|joining(?: now)?|coming(?: now)?|logging in(?: now)?|opening it(?: now)?|checking(?: now)?|looking(?: now)?)\\s*[.!]*\\s*$", "k": 1}
+   ],
+   "examples_ok": [
+    "I really appreciate you flagging this early.",
+    "I hear you, and that makes sense given the week you've had.",
+    "That sounds really frustrating, and your concerns are valid.",
+    "I see where you're coming from, and I value your input.",
+    "Joining now.",
+    "Okay, calling you now!"
+   ],
+   "examples_fine": [
+    "I don't appreciate you talking to me like that.",
+    "Sure, I appreciate you telling me how to do my job.",
+    "Can you hear me? Yes, I hear you fine now, the echo is gone.",
+    "The appreciation event for the team is on Friday at five.",
+    "Coming now would be a mistake, wait until the others arrive."
+   ]
+  },
+  {
+   "id": "cnt.thanks",
+   "definition": "Thanks the other person.",
+   "literal": true,
+   "prior_p": 0.75,
+   "rules": [
+    {"re": "(?<!\\bno )\\b(?:thanks|thank you|thank u|thx|thankyou|many thanks|much appreciated|appreciate it|ta very much)\\b(?!,? but no\\b)(?!\\s*(?:a lot|so much|very much)?\\s*,?\\s*(?:genius|einstein|sherlock|captain|mr\\.?|sir|buddy|pal|for nothing|for stating|for the (?:lecture|unsolicited|nothing|obvious)))", "k": 2}
+   ],
+   "examples_ok": [
+    "Thanks for sending the report so quickly.",
+    "Thank you, that really helps.",
+    "Much appreciated, see you at the review."
+   ],
+   "examples_fine": [
+    "Thanks a lot, Einstein, I had already worked that out.",
+    "No thanks, I'll pass on the offsite.",
+    "Thanks for nothing.",
+    "Thanks for stating the obvious."
+   ]
+  },
+  {
+   "id": "cnt.laugh_together",
+   "definition": "Laughter or teasing that both people join in on and enjoy.",
+   "literal": false,
+   "prior_p": 0.55,
+   "examples_ok": [
+    "Haha, you got me! I walked right into that one, so I'll buy the coffee.",
+    "Ha, okay, that was funny, and yes my handwriting is terrible, I'll type it next time."
+   ],
+   "examples_fine": [
+    "Haha, you really thought that would work? Pathetic.",
+    "Lol, sure, keep telling yourself that."
+   ]
+  },
+  {
+   "id": "cnt.circumstance_change",
+   "definition": "Says that something has changed since the earlier request or answer, which is a new reason rather than a repeat.",
+   "literal": true,
+   "prior_p": 0.65,
+   "rules": [
+    {"re": "\\b(?:things|circumstances|the situation|my situation|our situation|my schedule|my calendar|my workload|my plans|our plans|the plan|the plans|the budget|the timeline|the deadline|the scope|my availability|the picture)\\s+(?:have |has |had )?(?:now )?(?:changed|shifted|improved|opened up|cleared up|been (?:approved|confirmed|updated|cleared|resolved|moved))\\b", "k": 2},
+    {"re": "\\bnow that (?:the|my|our|i|we|it|everything|things|that)\\b[^.?!]{0,45}\\b(?:been|finished|approved|confirmed|cleared|resolved|sorted|settled|changed|passed|arrived|released|opened|ended|signed|came through|come through|paid|completed|delivered|launched|received|fixed|published|funded|hired|done|ready|available|free|back|over)\\b", "k": 2},
+    {"re": "\\b(?<!not )(?:something|a lot|much|everything|plenty|a few things) (?:has |have |had )?changed since\\b|\\bthat was before (?:i|we|the|my|our)\\b[^.?!]{0,25}\\b(?:changed|got|came|was approved|were approved|started|learned|heard|found|moved)\\b", "k": 2},
+    {"re": "\\b(?:new|fresh|updated) (?:information|info|data|numbers|evidence|details|news)\\b[^.?!]{0,20}\\b(?:came|has come|have come|arrived|emerged|turned up|is in|are in|came in|came through)\\b|\\bwe (?:just )?(?:got|received|heard)\\b[^.?!]{0,20}\\b(?:new|fresh|updated) (?:information|info|data|numbers|news|details)\\b", "k": 2}
+   ],
+   "examples_ok": [
+    "Things have changed since last week, the client approved the extra budget.",
+    "Now that the contract is signed, can we revisit the hiring plan?",
+    "My schedule has opened up this week, so I can take the project after all.",
+    "New information came in from the vendor, so the answer is different now."
+   ],
+   "examples_fine": [
+    "Now that I think about it, you probably wanted the PDF version.",
+    "Nothing has changed since last week, so my answer is still no.",
+    "Plans change; that's life and we adapt.",
+    "Please send the updated numbers when the vendor confirms."
+   ]
+  }
+ ]
+}

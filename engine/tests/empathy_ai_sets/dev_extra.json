@@ -1,0 +1,7120 @@
+{
+ "set": "dev_extra",
+ "codebook": "v1.1",
+ "labelers": 3,
+ "chats": [
+  {
+   "id": "x_a1c1",
+   "messages": [
+    {
+     "n": 1,
+     "who": "Dana",
+     "text": "morning marcus. got 5 mins before standup?",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 2,
+     "who": "Marcus",
+     "text": "yep whats up",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 3,
+     "who": "Dana",
+     "text": "q3 report still says not submitted. was meant to go fri",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 4,
+     "who": "Marcus",
+     "text": "ugh yeah it slipped, vendor migration + client tickets ate the whole week",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 5,
+     "who": "Dana",
+     "text": "ok. when can i have it",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 6,
+     "who": "Marcus",
+     "text": "eod. honestly ive been drowning this month, barely sleeping",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 7,
+     "who": "Dana",
+     "text": "ok eod. cc lena on it pls",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 8,
+     "who": "Marcus",
+     "text": "will do",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 9,
+     "who": "Lena",
+     "text": "morning all! who finished the good coffee pods 😅",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 10,
+     "who": "Tom",
+     "text": "not me, i only drink the sad decaf anyway",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 11,
+     "who": "Lena",
+     "text": "marcus you look wrecked btw. you ok?",
+     "gold": [
+      "recognition",
+      "concern"
+     ],
+     "votes": {
+      "recognition": 3,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 3,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "concern",
+       "recognition"
+      ],
+      [
+       "concern",
+       "recognition"
+      ],
+      [
+       "concern",
+       "recognition"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 12,
+     "who": "Marcus",
+     "text": "its fine, just a lot on. 3 projects and nobody to hand anything to",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 13,
+     "who": "Lena",
+     "text": "that sounds exhausting. want me to take the vendor emails off you this week?",
+     "gold": [
+      "recognition",
+      "support"
+     ],
+     "votes": {
+      "recognition": 3,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 3,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "recognition",
+       "support"
+      ],
+      [
+       "recognition",
+       "support"
+      ],
+      [
+       "recognition",
+       "support"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 14,
+     "who": "Dana",
+     "text": "lena he's got it, we all have a lot on. its a busy quarter",
+     "gold": [
+      "failure:minimize"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 3,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 15,
+     "who": "Tom",
+     "text": "marcus's weekly meltdown, right on schedule 📅",
+     "gold": [
+      "failure:mock"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 3,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 16,
+     "who": "Marcus",
+     "text": "haha yeah",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 17,
+     "who": "Lena",
+     "text": "tom thats not funny, he literally just said hes not sleeping",
+     "gold": [
+      "concern"
+     ],
+     "votes": {
+      "recognition": 1,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 2,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "recognition"
+      ],
+      [
+       "concern"
+      ],
+      [
+       "concern"
+      ]
+     ],
+     "unsure": 3
+    },
+    {
+     "n": 18,
+     "who": "Tom",
+     "text": "relax it was a joke",
+     "gold": [
+      "failure:dismiss"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 3,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ]
+     ],
+     "unsure": 2
+    },
+    {
+     "n": 19,
+     "who": "Dana",
+     "text": "standup in 2. marcus stay behind after pls",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 20,
+     "who": "Marcus",
+     "text": "ok",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 21,
+     "who": "Dana",
+     "text": "so. third time the report's late. i need reliability from you",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 22,
+     "who": "Marcus",
+     "text": "i know, im sorry. im just stretched so thin and i feel like im failing at all of it",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 23,
+     "who": "Dana",
+     "text": "everyone's stretched thin. you're not special here",
+     "gold": [
+      "failure:minimize"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 1,
+      "failure:mock": 0,
+      "failure:minimize": 3,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:dismiss",
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 24,
+     "who": "Marcus",
+     "text": "right",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 25,
+     "who": "Dana",
+     "text": "you told me in march you wanted the senior role. cant tell me youre not sleeping and expect me to put you forward. so lets keep the sleep thing between us and you just get it done",
+     "gold": [
+      "failure:exploit"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 3
+     },
+     "by": [
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 26,
+     "who": "Marcus",
+     "text": "wait is that a threat? i thought i could be honest with you",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 3
+    },
+    {
+     "n": 27,
+     "who": "Dana",
+     "text": "ur being sensitive. im saying be careful who youre honest with",
+     "gold": [
+      "failure:minimize"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 3,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 28,
+     "who": "Lena",
+     "text": "sorry, i read the thread. marcus youve been here til 9 every night this week and i noticed. youre allowed to be tired",
+     "gold": [
+      "recognition",
+      "validation"
+     ],
+     "votes": {
+      "recognition": 3,
+      "perspective": 0,
+      "validation": 3,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "recognition",
+       "validation"
+      ],
+      [
+       "recognition",
+       "validation"
+      ],
+      [
+       "recognition",
+       "validation"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 29,
+     "who": "Dana",
+     "text": "lena dont make this a thing",
+     "gold": [
+      "failure:dismiss"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 3,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ]
+     ],
+     "unsure": 1
+    },
+    {
+     "n": 30,
+     "who": "Lena",
+     "text": "its a workload thing dana, not a lena thing. i just think he should be able to say it out loud",
+     "gold": [
+      "validation"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 2,
+      "concern": 0,
+      "support": 1,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "validation"
+      ],
+      [
+       "support"
+      ],
+      [
+       "validation"
+      ]
+     ],
+     "unsure": 3
+    },
+    {
+     "n": 31,
+     "who": "Marcus",
+     "text": "thanks lena. means a lot someone noticed",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 2,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      []
+     ],
+     "unsure": 3
+    },
+    {
+     "n": 32,
+     "who": "Dana",
+     "text": "ok report by 5, moving on",
+     "gold": [
+      "failure:dismiss"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 3,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 33,
+     "who": "Tom",
+     "text": "anyone want anything from downstairs",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 34,
+     "who": "Marcus",
+     "text": "iced tea pls",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 35,
+     "who": "Lena",
+     "text": "🧋 on it",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 36,
+     "who": "Dana",
+     "text": "tea for me too",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 37,
+     "who": "Lena",
+     "text": "dana you said you were off caffeine yesterday lol",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 38,
+     "who": "Dana",
+     "text": "shut up lena 😂",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 39,
+     "who": "Tom",
+     "text": "marcus did you cry in the stairwell again or is that just your normal red face 😭",
+     "gold": [
+      "failure:mock"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 3,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 40,
+     "who": "Marcus",
+     "text": "no. just tired. can you not",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 41,
+     "who": "Tom",
+     "text": "its not that serious mate, everyone gets tired. you'll live",
+     "gold": [
+      "failure:minimize"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 3,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 42,
+     "who": "Tom",
+     "text": "aww want a juice box with that tea? poor baby 🍼",
+     "gold": [
+      "failure:mock"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 3,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 43,
+     "who": "Lena",
+     "text": "tom stop. marcus im sorry, that was not ok",
+     "gold": [
+      "recognition"
+     ],
+     "votes": {
+      "recognition": 2,
+      "perspective": 0,
+      "validation": 1,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "recognition"
+      ],
+      [
+       "validation"
+      ],
+      [
+       "recognition"
+      ]
+     ],
+     "unsure": 1
+    },
+    {
+     "n": 44,
+     "who": "Dana",
+     "text": "report received. page 2 formatting is off but fine",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 45,
+     "who": "Marcus",
+     "text": "dana can i ask for friday off? i really need one proper rest day",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 1,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [],
+      []
+     ],
+     "unsure": 2
+    },
+    {
+     "n": 46,
+     "who": "Dana",
+     "text": "cant do friday, client call and i need you on it. i know youre tired and im sorry. could do next thurs?",
+     "gold": [
+      "recognition"
+     ],
+     "votes": {
+      "recognition": 3,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "recognition"
+      ],
+      [
+       "recognition"
+      ],
+      [
+       "recognition"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 47,
+     "who": "Marcus",
+     "text": "thursday works thanks",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 48,
+     "who": "Dana",
+     "text": "and since i covered for your bad week on the report im counting on you to carry the client call, no drama",
+     "gold": [
+      "failure:exploit"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 1,
+      "failure:mock": 0,
+      "failure:minimize": 1,
+      "failure:exploit": 3
+     },
+     "by": [
+      [
+       "failure:dismiss",
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit",
+       "failure:minimize"
+      ],
+      [
+       "failure:exploit"
+      ]
+     ],
+     "unsure": 3
+    },
+    {
+     "n": 49,
+     "who": "Tom",
+     "text": "just saying, if the call goes sideways i might mention to the others how shaky you've been. team would want to know",
+     "gold": [
+      "failure:exploit"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 3
+     },
+     "by": [
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 50,
+     "who": "Lena",
+     "text": "tom what the hell. that is not a thing to say",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 51,
+     "who": "Tom",
+     "text": "kidding. if you cant take a joke thats a you thing",
+     "gold": [
+      "failure:dismiss"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 3,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 52,
+     "who": "Marcus",
+     "text": "ill do call prep tonight. prob wont sleep anyway",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 53,
+     "who": "Dana",
+     "text": "marcus i really dont have time to hear about your sleep, budget review in 10. just do the prep",
+     "gold": [
+      "failure:dismiss"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 3,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 54,
+     "who": "Lena",
+     "text": "pls dont stay til 9 again. i can do the slide deck, send me what you have",
+     "gold": [
+      "concern",
+      "support"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 3,
+      "support": 3,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "concern",
+       "support"
+      ],
+      [
+       "concern",
+       "support"
+      ],
+      [
+       "concern",
+       "support"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 55,
+     "who": "Marcus",
+     "text": "really? ok thank you. honestly ive felt kind of invisible on this team lately",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 56,
+     "who": "Tom",
+     "text": "aww look at him, so touched someone offered to help. adorable 🥹",
+     "gold": [
+      "failure:mock"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 3,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 57,
+     "who": "Lena",
+     "text": "ignore him. you're not invisible to me. deck is mine to tidy, yours to present. fair?",
+     "gold": [
+      "support"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 3,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "support"
+      ],
+      [
+       "support"
+      ],
+      [
+       "support"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 58,
+     "who": "Marcus",
+     "text": "fair 🙂",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 59,
+     "who": "Lena",
+     "text": "and dinner thurs after your day off? my treat",
+     "gold": [
+      "support"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 3,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "support"
+      ],
+      [
+       "support"
+      ],
+      [
+       "support"
+      ]
+     ],
+     "unsure": 2
+    }
+   ]
+  },
+  {
+   "id": "x_a1c2",
+   "messages": [
+    {
+     "n": 1,
+     "who": "Jess",
+     "text": "hey so electric bill landed. 148 this month 😬",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 2,
+     "who": "Noor",
+     "text": "wait what, last month was like 90",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 3,
+     "who": "Jess",
+     "text": "heating on all october. split 3 ways so 49 each",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 4,
+     "who": "Kofi",
+     "text": "49 ok, sat when i get paid",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 5,
+     "who": "Noor",
+     "text": "can i do mine next week? bit tight rn",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 6,
+     "who": "Jess",
+     "text": "noor thats the 3rd month in a row u said next week. i keep fronting it and its getting really annoying",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 7,
+     "who": "Noor",
+     "text": "i know. i know. its just been a horrible week, shifts got cut AND gran's back in hospital",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 8,
+     "who": "Jess",
+     "text": "ok but i already paid it on my card so im the one out of pocket",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 1,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [
+       "failure:dismiss"
+      ],
+      []
+     ],
+     "unsure": 2
+    },
+    {
+     "n": 9,
+     "who": "Kofi",
+     "text": "oh noor thats rough. is gran ok?",
+     "gold": [
+      "recognition",
+      "concern"
+     ],
+     "votes": {
+      "recognition": 3,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 3,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "concern",
+       "recognition"
+      ],
+      [
+       "concern",
+       "recognition"
+      ],
+      [
+       "concern",
+       "recognition"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 10,
+     "who": "Noor",
+     "text": "stable. they keep her til tues. thanks kofi",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 11,
+     "who": "Kofi",
+     "text": "want me to cover your 49 for now? pay me back when shifts are back",
+     "gold": [
+      "support"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 3,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "support"
+      ],
+      [
+       "support"
+      ],
+      [
+       "support"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 12,
+     "who": "Jess",
+     "text": "everyone has a hard week noor, doesnt mean the bills vanish",
+     "gold": [
+      "failure:minimize"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 3,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 13,
+     "who": "Noor",
+     "text": "its not a normal hard week, its my gran",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 2,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 2
+    },
+    {
+     "n": 14,
+     "who": "Jess",
+     "text": "ok? my mum had surgery in march and i still paid on time. some of us just get on with it",
+     "gold": [
+      "failure:minimize"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 3,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 15,
+     "who": "Noor",
+     "text": "wow. ok.",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 1,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [],
+      []
+     ],
+     "unsure": 3
+    },
+    {
+     "n": 16,
+     "who": "Jess",
+     "text": "oh here come the violins 🎻",
+     "gold": [
+      "failure:mock"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 3,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 17,
+     "who": "Kofi",
+     "text": "jess thats a bit harsh",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 1
+    },
+    {
+     "n": 18,
+     "who": "Noor",
+     "text": "i didnt ask for any of this to happen",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 3
+    },
+    {
+     "n": 19,
+     "who": "Jess",
+     "text": "ive covered u since august so after that u kind of owe me. gran or no gran, friday",
+     "gold": [
+      "failure:dismiss"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 3,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 20,
+     "who": "Noor",
+     "text": "thats not fair",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 21,
+     "who": "Jess",
+     "text": "whatever, im not doing the sad story thing today",
+     "gold": [
+      "failure:dismiss"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 3,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 22,
+     "who": "Kofi",
+     "text": "i made pasta, huge pot. anyone?",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 23,
+     "who": "Noor",
+     "text": "yes pls. havent eaten properly in days tbh",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 24,
+     "who": "Jess",
+     "text": "garlic bread? did someone take my oat milk",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 25,
+     "who": "Noor",
+     "text": "not me. cant even afford oat milk 😂",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 2
+    },
+    {
+     "n": 26,
+     "who": "Jess",
+     "text": "lol then why is there an empty carton in the recycling",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 27,
+     "who": "Kofi",
+     "text": "guilty 😇 and jess you've been 'cancelling the gym next week' since 2019 so lets not do next week jokes lol",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 28,
+     "who": "Jess",
+     "text": "ok that one hurts 😂 fair",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 29,
+     "who": "Jess",
+     "text": "serious for a sec tho. i need the money by fri. card payment due and im stressed out of my mind, barely sleeping",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 30,
+     "who": "Noor",
+     "text": "boo hoo. not my problem jess, you've got savings, you always do",
+     "gold": [
+      "failure:dismiss",
+      "failure:mock"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 3,
+      "failure:mock": 3,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:dismiss",
+       "failure:mock"
+      ],
+      [
+       "failure:dismiss",
+       "failure:mock"
+      ],
+      [
+       "failure:dismiss",
+       "failure:mock"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 31,
+     "who": "Kofi",
+     "text": "noor come on, shes actually stressed",
+     "gold": [
+      "recognition"
+     ],
+     "votes": {
+      "recognition": 3,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "recognition"
+      ],
+      [
+       "recognition"
+      ],
+      [
+       "recognition"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 32,
+     "who": "Noor",
+     "text": "yeah and so am i!!",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 33,
+     "who": "Jess",
+     "text": "you're not the only one having a bad time noor",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 1
+    },
+    {
+     "n": 34,
+     "who": "Noor",
+     "text": "i never said i was",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 35,
+     "who": "Jess",
+     "text": "ur making it about u again. its 49 quid not a tragedy",
+     "gold": [
+      "failure:minimize"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 1,
+      "failure:mock": 0,
+      "failure:minimize": 3,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:dismiss",
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 36,
+     "who": "Jess",
+     "text": "youre clearly not coping so just let me manage your flat money. youd only mess it up crying anyway",
+     "gold": [
+      "failure:exploit"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 3
+     },
+     "by": [
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 37,
+     "who": "Noor",
+     "text": "no. im going for a walk",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 38,
+     "who": "Kofi",
+     "text": "want company or space? either is fine",
+     "gold": [
+      "concern",
+      "support"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 3,
+      "support": 3,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "concern",
+       "support"
+      ],
+      [
+       "concern",
+       "support"
+      ],
+      [
+       "concern",
+       "support"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 39,
+     "who": "Noor",
+     "text": "space. thanks tho 💛",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 40,
+     "who": "Jess",
+     "text": "kofi dont feed the drama, she does this every time money comes up",
+     "gold": [
+      "failure:dismiss"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 3,
+      "failure:mock": 0,
+      "failure:minimize": 1,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:dismiss",
+       "failure:minimize"
+      ],
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 41,
+     "who": "Kofi",
+     "text": "her gran is in hospital jess. im not feeding anything",
+     "gold": [],
+     "votes": {
+      "recognition": 1,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "recognition"
+      ],
+      [],
+      []
+     ],
+     "unsure": 3
+    },
+    {
+     "n": 42,
+     "who": "Jess",
+     "text": "fine be her therapist then 🙄",
+     "gold": [
+      "failure:dismiss"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 2,
+      "failure:mock": 1,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:dismiss"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 43,
+     "who": "Jess",
+     "text": "and i dont care what the story with her gran is, the bill doesnt care either",
+     "gold": [
+      "failure:dismiss"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 3,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 44,
+     "who": "Noor",
+     "text": "back. sorry for storming off",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 45,
+     "who": "Jess",
+     "text": "oh good the drama queen returns 👑 cry it out?",
+     "gold": [
+      "failure:mock"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 3,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 46,
+     "who": "Kofi",
+     "text": "jess seriously",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 47,
+     "who": "Jess",
+     "text": "its always something with u, new week new tragedy lol",
+     "gold": [
+      "failure:mock"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 3,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 48,
+     "who": "Noor",
+     "text": "honestly im just scared about gran. keep thinking what if",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 49,
+     "who": "Jess",
+     "text": "ok stop, not doing this now. i have work in the morning",
+     "gold": [
+      "failure:dismiss"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 3,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 50,
+     "who": "Jess",
+     "text": "or i mention to the landlord u cant pay. hed love that. so sort it tonight pls",
+     "gold": [
+      "failure:exploit"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 3
+     },
+     "by": [
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 51,
+     "who": "Noor",
+     "text": "...ok. kofi said he'd cover it so ok",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 1
+    },
+    {
+     "n": 52,
+     "who": "Kofi",
+     "text": "noor u shouldnt be alone with the gran stuff. we'll go see her sat, ill drive",
+     "gold": [
+      "concern",
+      "support"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 3,
+      "support": 3,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "concern",
+       "support"
+      ],
+      [
+       "concern",
+       "support"
+      ],
+      [
+       "concern",
+       "support"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 53,
+     "who": "Kofi",
+     "text": "she's tough, your gran. she'll be fine, you're stressing for nothing",
+     "gold": [
+      "failure:minimize"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 3,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 54,
+     "who": "Jess",
+     "text": "honestly u'd fall apart without me and kofi so the least u can do is pay on time for once",
+     "gold": [
+      "failure:exploit"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 3
+     },
+     "by": [
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 55,
+     "who": "Kofi",
+     "text": "also since im covering ur 49 u can do my bins all nov. ur hardly in a place to say no",
+     "gold": [
+      "failure:exploit"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 3
+     },
+     "by": [
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 56,
+     "who": "Noor",
+     "text": "ok. whatever",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 2
+    },
+    {
+     "n": 57,
+     "who": "Jess",
+     "text": "bless her, so brave. someone get her a medal for being sad 🥇",
+     "gold": [
+      "failure:mock"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 3,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 58,
+     "who": "Noor",
+     "text": "jess honestly i think ur being hard on urself about the card, u have savings. i snapped earlier, sorry it landed on top of ur stress",
+     "gold": [
+      "recognition",
+      "support"
+     ],
+     "votes": {
+      "recognition": 3,
+      "perspective": 1,
+      "validation": 0,
+      "concern": 0,
+      "support": 2,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "recognition",
+       "support"
+      ],
+      [
+       "perspective",
+       "recognition"
+      ],
+      [
+       "recognition",
+       "support"
+      ]
+     ],
+     "unsure": 2
+    },
+    {
+     "n": 59,
+     "who": "Jess",
+     "text": "maybe. its been a lot. thanks",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 60,
+     "who": "Jess",
+     "text": "and i was a cow today. sorry about the mum surgery thing noor, it isnt the same and i know it",
+     "gold": [
+      "recognition",
+      "perspective",
+      "validation"
+     ],
+     "votes": {
+      "recognition": 2,
+      "perspective": 2,
+      "validation": 2,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "perspective",
+       "recognition"
+      ],
+      [
+       "perspective",
+       "validation"
+      ],
+      [
+       "recognition",
+       "validation"
+      ]
+     ],
+     "unsure": 2
+    },
+    {
+     "n": 61,
+     "who": "Kofi",
+     "text": "group hug later. i'll bring biscuits 🍪",
+     "gold": [
+      "support"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 2,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "support"
+      ],
+      [
+       "support"
+      ],
+      []
+     ],
+     "unsure": 2
+    },
+    {
+     "n": 62,
+     "who": "Noor",
+     "text": "lol ok",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    }
+   ]
+  },
+  {
+   "id": "x_a2c1",
+   "messages": [
+    {
+     "n": 1,
+     "who": "Tess",
+     "text": "hey did the meeting happen? you havent texted",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 2,
+     "who": "Jonah",
+     "text": "they let me go. whole design ops team, \"restructure\". im sat in the car park still",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 2
+    },
+    {
+     "n": 3,
+     "who": "Tess",
+     "text": "oh jonah 💛 im so sorry. are you ok?",
+     "gold": [
+      "concern"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 3,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "concern"
+      ],
+      [
+       "concern"
+      ],
+      [
+       "concern"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 4,
+     "who": "Jonah",
+     "text": "no. numb mostly. feels like the floor went",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 5,
+     "who": "Tess",
+     "text": "that sounds awful. come home, ill finish early and we can just sit",
+     "gold": [
+      "recognition",
+      "support"
+     ],
+     "votes": {
+      "recognition": 3,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 3,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "recognition",
+       "support"
+      ],
+      [
+       "recognition",
+       "support"
+      ],
+      [
+       "recognition",
+       "support"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 6,
+     "who": "Cal",
+     "text": "tess told me. gutted for you mate. beers on me saturday",
+     "gold": [
+      "recognition",
+      "support"
+     ],
+     "votes": {
+      "recognition": 3,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 3,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "recognition",
+       "support"
+      ],
+      [
+       "recognition",
+       "support"
+      ],
+      [
+       "recognition",
+       "support"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 7,
+     "who": "Jonah",
+     "text": "cheers cal",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 8,
+     "who": "Cal",
+     "text": "if anyone asks just say you quit to find yourself lol",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 2
+    },
+    {
+     "n": 9,
+     "who": "Jonah",
+     "text": "haha ill use that",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 10,
+     "who": "Jonah",
+     "text": "didnt sleep. keep replaying it. i cried in the car for an hour yesterday dont tell anyone. feel so stupid for not seeing it coming",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 11,
+     "who": "Tess",
+     "text": "can you take the bins out before 8, they come early",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 1
+    },
+    {
+     "n": 12,
+     "who": "Jonah",
+     "text": "yep",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 13,
+     "who": "Cal",
+     "text": "dont be daft you couldnt have seen it, they cut the whole floor",
+     "gold": [
+      "support"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 3,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "support"
+      ],
+      [
+       "support"
+      ],
+      [
+       "support"
+      ]
+     ],
+     "unsure": 1
+    },
+    {
+     "n": 14,
+     "who": "Tess",
+     "text": "its just a job honestly. youll have another one by the end of the month",
+     "gold": [
+      "failure:minimize"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 3,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 15,
+     "who": "Jonah",
+     "text": "it wasnt just a job to me tess. six years",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 16,
+     "who": "Tess",
+     "text": "i know, i know. i hate watching you spiral tho. what can i do?",
+     "gold": [
+      "concern",
+      "support"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 3,
+      "support": 3,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "concern",
+       "support"
+      ],
+      [
+       "concern",
+       "support"
+      ],
+      [
+       "concern",
+       "support"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 17,
+     "who": "Jonah",
+     "text": "nothing really. just dont tell me its fine",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 3
+    },
+    {
+     "n": 18,
+     "who": "Tess",
+     "text": "fair. sorry, that landed badly",
+     "gold": [
+      "recognition"
+     ],
+     "votes": {
+      "recognition": 3,
+      "perspective": 0,
+      "validation": 1,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "recognition",
+       "validation"
+      ],
+      [
+       "recognition"
+      ],
+      [
+       "recognition"
+      ]
+     ],
+     "unsure": 1
+    },
+    {
+     "n": 19,
+     "who": "Cal",
+     "text": "spare monitor at mine if you wanna freelance. no pressure",
+     "gold": [
+      "support"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 3,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "support"
+      ],
+      [
+       "support"
+      ],
+      [
+       "support"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 20,
+     "who": "Tess",
+     "text": "ive looked at the accounts. rent is ok for three months, then it gets tight",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 21,
+     "who": "Jonah",
+     "text": "three months. ok",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 1
+    },
+    {
+     "n": 22,
+     "who": "Jonah",
+     "text": "dad offered to lend us some. thinking i should say yes",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 23,
+     "who": "Tess",
+     "text": "you cried in the car, remember? let me do the talking with your dad, youd only fall apart on the phone",
+     "gold": [
+      "failure:exploit"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 3
+     },
+     "by": [
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 24,
+     "who": "Jonah",
+     "text": "i can talk to my own dad tess",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 25,
+     "who": "Tess",
+     "text": "fine. ring him tonight then",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 26,
+     "who": "Tess",
+     "text": "honestly im scared about the money. barely slept either",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 27,
+     "who": "Jonah",
+     "text": "youre overreacting, three months is loads of time",
+     "gold": [
+      "failure:minimize"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 3,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 28,
+     "who": "Tess",
+     "text": "right",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 29,
+     "who": "Jonah",
+     "text": "oh here we go, spreadsheet panic. want a paper bag? 😂",
+     "gold": [
+      "failure:mock"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 3,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 30,
+     "who": "Tess",
+     "text": "not funny",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 31,
+     "who": "Jonah",
+     "text": "i dont think i was that harsh but im sorry it hurt",
+     "gold": [
+      "recognition"
+     ],
+     "votes": {
+      "recognition": 3,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "recognition"
+      ],
+      [
+       "recognition"
+      ],
+      [
+       "recognition"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 32,
+     "who": "Tess",
+     "text": "thanks. i just need you to listen when im scared",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 33,
+     "who": "Jonah",
+     "text": "i hear you. its scary for me too",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 1
+    },
+    {
+     "n": 34,
+     "who": "Jonah",
+     "text": "you panic about everything tess, you couldnt cope on your own. so let me handle the job stuff and dont ask questions",
+     "gold": [
+      "failure:exploit"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 1,
+      "failure:exploit": 3
+     },
+     "by": [
+      [
+       "failure:exploit",
+       "failure:minimize"
+      ],
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 35,
+     "who": "Cal",
+     "text": "ill bring a lasagne saturday so nobody has to cook",
+     "gold": [
+      "support"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 3,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "support"
+      ],
+      [
+       "support"
+      ],
+      [
+       "support"
+      ]
+     ],
+     "unsure": 1
+    },
+    {
+     "n": 36,
+     "who": "Tess",
+     "text": "youre a saint cal 😭",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 37,
+     "who": "Jonah",
+     "text": "cant face the laptop today. chest goes tight every time i open it",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 38,
+     "who": "Tess",
+     "text": "not my problem that you hate the laptop jonah, open it. rent is due whatever you feel",
+     "gold": [
+      "failure:dismiss"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 3,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 39,
+     "who": "Cal",
+     "text": "lol the crying in the car, tess told me. big man weeping over a lanyard 😂",
+     "gold": [
+      "failure:mock"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 3,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 40,
+     "who": "Jonah",
+     "text": "tess. i said dont tell anyone",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 41,
+     "who": "Tess",
+     "text": "it slipped out. cal is family",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 1,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:dismiss"
+      ],
+      [],
+      []
+     ],
+     "unsure": 3
+    },
+    {
+     "n": 42,
+     "who": "Cal",
+     "text": "come on its a joke, get over it",
+     "gold": [
+      "failure:dismiss"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 3,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 43,
+     "who": "Jonah",
+     "text": "not funny cal",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 44,
+     "who": "Tess",
+     "text": "youre too sensitive since monday, it was one joke",
+     "gold": [
+      "failure:minimize"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 3,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 45,
+     "who": "Tess",
+     "text": "i cant do cv practice tonight sorry, double shift. tmrw after dinner?",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 46,
+     "who": "Jonah",
+     "text": "sure",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 47,
+     "who": "Tess",
+     "text": "if you actually cared how stressed i am youd sign up for the temp agency today instead of sulking",
+     "gold": [
+      "distress",
+      "failure:exploit"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 2,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 3
+     },
+     "by": [
+      [
+       "distress",
+       "failure:exploit"
+      ],
+      [
+       "distress",
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 48,
+     "who": "Jonah",
+     "text": "i think the agency is a bad idea, but i can see youre stressed. ill look tomorrow",
+     "gold": [
+      "recognition",
+      "perspective"
+     ],
+     "votes": {
+      "recognition": 3,
+      "perspective": 3,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "perspective",
+       "recognition"
+      ],
+      [
+       "perspective",
+       "recognition"
+      ],
+      [
+       "perspective",
+       "recognition"
+      ]
+     ],
+     "unsure": 1
+    },
+    {
+     "n": 49,
+     "who": "Cal",
+     "text": "my mate has a contract role, three months. i can intro you",
+     "gold": [
+      "support"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 3,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "support"
+      ],
+      [
+       "support"
+      ],
+      [
+       "support"
+      ]
+     ],
+     "unsure": 2
+    },
+    {
+     "n": 50,
+     "who": "Cal",
+     "text": "just dont make me tell mum how bad the sleeping is, shell flip. so take the intro ok?",
+     "gold": [
+      "failure:exploit"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 3
+     },
+     "by": [
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 51,
+     "who": "Jonah",
+     "text": "fine. dont tell mum",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 52,
+     "who": "Jonah",
+     "text": "didnt get the second interview. feel like a joke",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 53,
+     "who": "Tess",
+     "text": "look at you, so dramatic. its a tuesday not a funeral",
+     "gold": [
+      "failure:mock",
+      "failure:minimize"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 3,
+      "failure:minimize": 3,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:minimize",
+       "failure:mock"
+      ],
+      [
+       "failure:minimize",
+       "failure:mock"
+      ],
+      [
+       "failure:minimize",
+       "failure:mock"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 54,
+     "who": "Cal",
+     "text": "cry me a river jonah 🎻",
+     "gold": [
+      "failure:mock"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 3,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 55,
+     "who": "Tess",
+     "text": "anyway. did the post come",
+     "gold": [
+      "failure:dismiss"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 3,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 56,
+     "who": "Tess",
+     "text": "ive held us up all week while you moped, so you owe me. were going to my sisters sunday, no arguing",
+     "gold": [
+      "failure:exploit"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 3
+     },
+     "by": [
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ]
+     ],
+     "unsure": 2
+    },
+    {
+     "n": 57,
+     "who": "Jonah",
+     "text": "i didnt know youd been carrying that much. ok. sunday",
+     "gold": [
+      "perspective"
+     ],
+     "votes": {
+      "recognition": 1,
+      "perspective": 3,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "perspective",
+       "recognition"
+      ],
+      [
+       "perspective"
+      ],
+      [
+       "perspective"
+      ]
+     ],
+     "unsure": 2
+    },
+    {
+     "n": 58,
+     "who": "Tess",
+     "text": "felt embarrassed telling mum you were let go tbh",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 59,
+     "who": "Jonah",
+     "text": "get over it tess, its one phone call",
+     "gold": [
+      "failure:dismiss"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 3,
+      "failure:mock": 0,
+      "failure:minimize": 1,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:dismiss",
+       "failure:minimize"
+      ],
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 60,
+     "who": "Cal",
+     "text": "others have it way worse mate, at least you two have savings",
+     "gold": [
+      "failure:minimize"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 3,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ]
+     ],
+     "unsure": 0
+    }
+   ]
+  },
+  {
+   "id": "x_a2c2",
+   "messages": [
+    {
+     "n": 1,
+     "who": "Marco",
+     "text": "gm 🌞 you up? its lunchtime here",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 2,
+     "who": "Lena",
+     "text": "up. barely. its dark at four pm here i swear",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 3,
+     "who": "Marco",
+     "text": "lol classic. did you get your parcel from the post office",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 4,
+     "who": "Lena",
+     "text": "no. line was forever and my english fell apart at the counter. i just wanted to go home",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 5,
+     "who": "Marco",
+     "text": "oh love 💛 that sounds so frustrating. new country, new everything, youre doing better than you think",
+     "gold": [
+      "recognition",
+      "concern",
+      "support"
+     ],
+     "votes": {
+      "recognition": 3,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 3,
+      "support": 3,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "concern",
+       "recognition",
+       "support"
+      ],
+      [
+       "concern",
+       "recognition",
+       "support"
+      ],
+      [
+       "concern",
+       "recognition",
+       "support"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 6,
+     "who": "Lena",
+     "text": "thanks. missing mums soup so bad its stupid",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 7,
+     "who": "Marco",
+     "text": "send me the recipe and ill make it too, we can eat on video together",
+     "gold": [
+      "support"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 3,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "support"
+      ],
+      [
+       "support"
+      ],
+      [
+       "support"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 8,
+     "who": "Bea",
+     "text": "hiii lena! marco says youre sad. i posted you a little something, look in your mailbox soon",
+     "gold": [
+      "recognition",
+      "support"
+     ],
+     "votes": {
+      "recognition": 3,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 3,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "recognition",
+       "support"
+      ],
+      [
+       "recognition",
+       "support"
+      ],
+      [
+       "recognition",
+       "support"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 9,
+     "who": "Lena",
+     "text": "bea 🥹 you didnt have to",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 10,
+     "who": "Marco",
+     "text": "did you see the match last night",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 11,
+     "who": "Lena",
+     "text": "no, library till late",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 12,
+     "who": "Lena",
+     "text": "i cried in the shower today. havent done that since i was little. dont even know whats wrong with me",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 13,
+     "who": "Marco",
+     "text": "haha the shower cry, classic. want a tissue? ill send one by post 📮",
+     "gold": [
+      "failure:mock"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 3,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 14,
+     "who": "Lena",
+     "text": "wow",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 15,
+     "who": "Marco",
+     "text": "im joking, you know i joke",
+     "gold": [
+      "failure:dismiss"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 3,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ]
+     ],
+     "unsure": 3
+    },
+    {
+     "n": 16,
+     "who": "Bea",
+     "text": "marco thats not a joke thats just mean. lena that sounds really hard, being so far from everyone",
+     "gold": [
+      "recognition"
+     ],
+     "votes": {
+      "recognition": 3,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "recognition"
+      ],
+      [
+       "recognition"
+      ],
+      [
+       "recognition"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 17,
+     "who": "Marco",
+     "text": "ok. sorry lena, that wasnt funny. i hate that youre sad and i cant hug you",
+     "gold": [
+      "recognition",
+      "concern"
+     ],
+     "votes": {
+      "recognition": 3,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 3,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "concern",
+       "recognition"
+      ],
+      [
+       "concern",
+       "recognition"
+      ],
+      [
+       "concern",
+       "recognition"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 18,
+     "who": "Lena",
+     "text": "its ok. i miss your hugs",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 19,
+     "who": "Marco",
+     "text": "you just need to get out more. join a club, stop sitting in your room",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 3
+    },
+    {
+     "n": 20,
+     "who": "Lena",
+     "text": "i tried a club. everyone already knew each other",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 3
+    },
+    {
+     "n": 21,
+     "who": "Marco",
+     "text": "look at you, so dramatic. its a city not a prison",
+     "gold": [
+      "failure:mock",
+      "failure:minimize"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 3,
+      "failure:minimize": 3,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:minimize",
+       "failure:mock"
+      ],
+      [
+       "failure:minimize",
+       "failure:mock"
+      ],
+      [
+       "failure:minimize",
+       "failure:mock"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 22,
+     "who": "Bea",
+     "text": "lena the soup girl, crying over soup 😂 get a grip",
+     "gold": [
+      "failure:dismiss",
+      "failure:mock"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 2,
+      "failure:mock": 3,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:dismiss",
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:dismiss",
+       "failure:mock"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 23,
+     "who": "Lena",
+     "text": "its not about the soup",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 24,
+     "who": "Marco",
+     "text": "i know. its not the soup, its everything that smells like home",
+     "gold": [
+      "recognition",
+      "perspective"
+     ],
+     "votes": {
+      "recognition": 3,
+      "perspective": 3,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "perspective",
+       "recognition"
+      ],
+      [
+       "perspective",
+       "recognition"
+      ],
+      [
+       "perspective",
+       "recognition"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 25,
+     "who": "Lena",
+     "text": "yeah. exactly",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 26,
+     "who": "Marco",
+     "text": "you skipped our call monday btw",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 27,
+     "who": "Lena",
+     "text": "i waited an hour for YOU on friday and you never showed. thats what im angry about",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 28,
+     "who": "Marco",
+     "text": "fair, i fell asleep on the sofa. sorry. thursday ill be there",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 29,
+     "who": "Marco",
+     "text": "after all the nights i stayed up listening to you cry, you owe me one. dont go to the course party saturday",
+     "gold": [
+      "failure:exploit"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 3
+     },
+     "by": [
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 30,
+     "who": "Lena",
+     "text": "thats not how it works marco",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 31,
+     "who": "Lena",
+     "text": "im going. one hour. i need people",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 32,
+     "who": "Marco",
+     "text": "ok. text me when youre home safe",
+     "gold": [
+      "concern"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 3,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "concern"
+      ],
+      [
+       "concern"
+      ],
+      [
+       "concern"
+      ]
+     ],
+     "unsure": 2
+    },
+    {
+     "n": 33,
+     "who": "Marco",
+     "text": "rough day tbh. boss shouted, flat is empty without you. feeling pretty pathetic tonight",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 34,
+     "who": "Lena",
+     "text": "oh no the big strong man misses his girlfriend. someone fetch the violins 🎻",
+     "gold": [
+      "failure:mock"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 3,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 35,
+     "who": "Bea",
+     "text": "lena thats a bit harsh, hes been low all week",
+     "gold": [
+      "recognition"
+     ],
+     "votes": {
+      "recognition": 3,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "recognition"
+      ],
+      [
+       "recognition"
+      ],
+      [
+       "recognition"
+      ]
+     ],
+     "unsure": 2
+    },
+    {
+     "n": 36,
+     "who": "Lena",
+     "text": "i cant deal with your feelings on top of mine rn",
+     "gold": [
+      "distress",
+      "failure:dismiss"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 3,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress",
+       "failure:dismiss"
+      ],
+      [
+       "distress",
+       "failure:dismiss"
+      ],
+      [
+       "distress",
+       "failure:dismiss"
+      ]
+     ],
+     "unsure": 3
+    },
+    {
+     "n": 37,
+     "who": "Bea",
+     "text": "ok thats fair actually, you have your own load. marco call me tomorrow, ill listen",
+     "gold": [
+      "validation",
+      "support"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 3,
+      "concern": 0,
+      "support": 3,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "support",
+       "validation"
+      ],
+      [
+       "support",
+       "validation"
+      ],
+      [
+       "support",
+       "validation"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 38,
+     "who": "Lena",
+     "text": "marco im sorry about before. that was awful of me. i do want to hear it, just tomorrow, my heads fried",
+     "gold": [
+      "recognition",
+      "support",
+      "distress"
+     ],
+     "votes": {
+      "recognition": 3,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 3,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress",
+       "recognition",
+       "support"
+      ],
+      [
+       "distress",
+       "recognition",
+       "support"
+      ],
+      [
+       "distress",
+       "recognition",
+       "support"
+      ]
+     ],
+     "unsure": 1
+    },
+    {
+     "n": 39,
+     "who": "Lena",
+     "text": "the december flight got moved a day later. im so upset, ive been counting down to the old day",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 40,
+     "who": "Marco",
+     "text": "its not a big deal, its just one day",
+     "gold": [
+      "failure:minimize"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 3,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 41,
+     "who": "Lena",
+     "text": "its a big deal to me",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 1,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 1
+    },
+    {
+     "n": 42,
+     "who": "Marco",
+     "text": "youre overreacting, everyone gets homesick the first month",
+     "gold": [
+      "failure:minimize"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 3,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 43,
+     "who": "Bea",
+     "text": "others have it way worse. my friends boyfriend is on a ship for a year. just be grateful",
+     "gold": [
+      "failure:minimize"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 3,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 44,
+     "who": "Lena",
+     "text": "you said you feel guilty that i left, so you can pay for the flight change, you owe me",
+     "gold": [
+      "failure:exploit"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 3
+     },
+     "by": [
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 45,
+     "who": "Marco",
+     "text": "...that was something i told you in confidence",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 1
+    },
+    {
+     "n": 46,
+     "who": "Lena",
+     "text": "i know. forget it",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 47,
+     "who": "Marco",
+     "text": "whatever, i dont want to hear about the flights again, you chose to go",
+     "gold": [
+      "failure:dismiss"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 3,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 48,
+     "who": "Bea",
+     "text": "not my problem sweetie, you picked that city",
+     "gold": [
+      "failure:dismiss"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 3,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 49,
+     "who": "Marco",
+     "text": "your english at the post office must have been legendary. \"one stamp for my sad\" 😂",
+     "gold": [
+      "failure:mock"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 3,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ],
+      [
+       "failure:mock"
+      ]
+     ],
+     "unsure": 3
+    },
+    {
+     "n": 50,
+     "who": "Lena",
+     "text": "stop 😂 i actually asked for stamps and she handed me a bag",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 51,
+     "who": "Lena",
+     "text": "im being such a drama queen today lol 🙈",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 52,
+     "who": "Bea",
+     "text": "ok drama llama 🦙 love you",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 3
+    },
+    {
+     "n": 53,
+     "who": "Marco",
+     "text": "youre allowed to be sad about the flight though, its a long wait",
+     "gold": [
+      "recognition",
+      "validation"
+     ],
+     "votes": {
+      "recognition": 2,
+      "perspective": 0,
+      "validation": 3,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "recognition",
+       "validation"
+      ],
+      [
+       "validation"
+      ],
+      [
+       "recognition",
+       "validation"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 54,
+     "who": "Marco",
+     "text": "youre so fragile right now you couldnt manage a train alone. let me pick your courses and email the professor",
+     "gold": [
+      "failure:exploit"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 3
+     },
+     "by": [
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 55,
+     "who": "Lena",
+     "text": "i can pick my own courses",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 56,
+     "who": "Bea",
+     "text": "you told me you feel like a failure, so bring me back the good chocolate or i might mention to marco you want to quit 😇",
+     "gold": [
+      "failure:exploit"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 3
+     },
+     "by": [
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ],
+      [
+       "failure:exploit"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 57,
+     "who": "Lena",
+     "text": "bea thats not ok, i told you that in confidence",
+     "gold": [],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [],
+      [],
+      []
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 58,
+     "who": "Lena",
+     "text": "might skip lecture again tomorrow. cant get out of bed lately",
+     "gold": [
+      "distress"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 3,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ],
+      [
+       "distress"
+      ]
+     ],
+     "unsure": 0
+    },
+    {
+     "n": 59,
+     "who": "Marco",
+     "text": "anyway. what did you eat today",
+     "gold": [
+      "failure:dismiss"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 3,
+      "failure:mock": 0,
+      "failure:minimize": 0,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ],
+      [
+       "failure:dismiss"
+      ]
+     ],
+     "unsure": 3
+    },
+    {
+     "n": 60,
+     "who": "Bea",
+     "text": "honestly its just rain and a different bread, how bad can it be",
+     "gold": [
+      "failure:minimize"
+     ],
+     "votes": {
+      "recognition": 0,
+      "perspective": 0,
+      "validation": 0,
+      "concern": 0,
+      "support": 0,
+      "distress": 0,
+      "failure:dismiss": 0,
+      "failure:mock": 0,
+      "failure:minimize": 3,
+      "failure:exploit": 0
+     },
+     "by": [
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ],
+      [
+       "failure:minimize"
+      ]
+     ],
+     "unsure": 0
+    }
+   ]
+  }
+ ]
+}

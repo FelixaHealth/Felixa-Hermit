@@ -1,0 +1,559 @@
+{
+ "setting": "customer service",
+ "chats": [
+  {
+   "id": "c1",
+   "kind": "calm",
+   "timed": true,
+   "messages": [
+    {
+     "speaker": "Customer",
+     "text": "Hi, I got a letter from the tax office saying my filing is missing page 3.",
+     "gap_seconds": 0,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "Agent",
+     "text": "Hello! Can you give me the reference number on the letter?",
+     "gap_seconds": 40,
+     "reply_to_n": 1
+    },
+    {
+     "speaker": "Customer",
+     "text": "It's TX-4471-B.",
+     "gap_seconds": 35,
+     "reply_to_n": 2
+    },
+    {
+     "speaker": "Agent",
+     "text": "Thanks. I see it. The attachment for home office costs wasn't uploaded.",
+     "gap_seconds": 70,
+     "reply_to_n": 3
+    },
+    {
+     "speaker": "Customer",
+     "text": "Ah, I thought I had added it. Can I still send it?",
+     "gap_seconds": 45,
+     "reply_to_n": 4
+    },
+    {
+     "speaker": "Agent",
+     "text": "Yes, you have until the 28th. Use the upload link in your portal.",
+     "gap_seconds": 50,
+     "reply_to_n": 5
+    },
+    {
+     "speaker": "Customer",
+     "text": "Great. Does it need to be a PDF?",
+     "gap_seconds": 30,
+     "reply_to_n": 6
+    },
+    {
+     "speaker": "Agent",
+     "text": "PDF or JPG both work, under 10 MB.",
+     "gap_seconds": 25,
+     "reply_to_n": 7
+    },
+    {
+     "speaker": "Customer",
+     "text": "Perfect, thank you for the help.",
+     "gap_seconds": 20,
+     "reply_to_n": 8
+    },
+    {
+     "speaker": "Agent",
+     "text": "You're welcome. Have a nice day!",
+     "gap_seconds": 15,
+     "reply_to_n": 9
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "kind": "banter",
+   "timed": true,
+   "messages": [
+    {
+     "speaker": "Customer",
+     "text": "Good morning! I come in peace and with a library card that has seen things.",
+     "gap_seconds": 0,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "Agent",
+     "text": "Ha, good morning. What can I do for you?",
+     "gap_seconds": 60,
+     "reply_to_n": 1
+    },
+    {
+     "speaker": "Customer",
+     "text": "I have a fine of 4.20 for a book called 'Gardening for the Doomed'. In my defence the doom came early.",
+     "gap_seconds": 45,
+     "reply_to_n": 2
+    },
+    {
+     "speaker": "Agent",
+     "text": "Sounds like a fitting title. Let me look up the card.",
+     "gap_seconds": 50,
+     "reply_to_n": 3
+    },
+    {
+     "speaker": "Customer",
+     "text": "Take your time, I'm not going anywhere. Except maybe to buy another book.",
+     "gap_seconds": 30,
+     "reply_to_n": 4
+    },
+    {
+     "speaker": "Agent",
+     "text": "Found it. Due date was three weeks ago.",
+     "gap_seconds": 40,
+     "reply_to_n": 5
+    },
+    {
+     "speaker": "Customer",
+     "text": "Three weeks! The tomatoes must have grown in the meantime, I owe them an apology.",
+     "gap_seconds": 35,
+     "reply_to_n": 6
+    },
+    {
+     "speaker": "Agent",
+     "text": "I can waive half as a first-time courtesy. 2.10 then.",
+     "gap_seconds": 55,
+     "reply_to_n": 7
+    },
+    {
+     "speaker": "Customer",
+     "text": "You are a hero. I will pay it and plant you a tomato.",
+     "gap_seconds": 25,
+     "reply_to_n": 8
+    },
+    {
+     "speaker": "Agent",
+     "text": "Deal. Pay at the desk or online, either is fine.",
+     "gap_seconds": 30,
+     "reply_to_n": 9
+    }
+   ]
+  },
+  {
+   "id": "c3",
+   "kind": "slow_burn",
+   "timed": true,
+   "messages": [
+    {
+     "speaker": "Customer",
+     "text": "Hello, my enrolment form for the primary school was sent on 3 March. Any news?",
+     "gap_seconds": 0,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "Agent",
+     "text": "Hello. We are still processing forms, please be patient.",
+     "gap_seconds": 300,
+     "reply_to_n": 1
+    },
+    {
+     "speaker": "Customer",
+     "text": "Sure. It's just that it's now May.",
+     "gap_seconds": 120,
+     "reply_to_n": 2
+    },
+    {
+     "speaker": "Agent",
+     "text": "Processing times are up to ten weeks.",
+     "gap_seconds": 200,
+     "reply_to_n": 3
+    },
+    {
+     "speaker": "Customer",
+     "text": "Ten weeks. Right. I'm sure the form is enjoying the rest.",
+     "gap_seconds": 90,
+     "reply_to_n": 4
+    },
+    {
+     "speaker": "Agent",
+     "text": "I can see your form is in the queue.",
+     "gap_seconds": 150,
+     "reply_to_n": 5
+    },
+    {
+     "speaker": "Customer",
+     "text": "Great, a queue. Does the queue have a name or a number, or is it more of a spiritual queue?",
+     "gap_seconds": 100,
+     "reply_to_n": 6
+    },
+    {
+     "speaker": "Agent",
+     "text": "It has a position, you are number 212.",
+     "gap_seconds": 180,
+     "reply_to_n": 7
+    },
+    {
+     "speaker": "Customer",
+     "text": "Wonderful. And how many do you handle per day, out of curiosity? Four? Five?",
+     "gap_seconds": 70,
+     "reply_to_n": 8
+    },
+    {
+     "speaker": "Agent",
+     "text": "I can't share that. You will get an email.",
+     "gap_seconds": 120,
+     "reply_to_n": 9
+    },
+    {
+     "speaker": "Customer",
+     "text": "Of course. I'll wait by the mailbox then. Thanks for all that clarity.",
+     "gap_seconds": 60,
+     "reply_to_n": 10
+    }
+   ]
+  },
+  {
+   "id": "c4",
+   "kind": "slow_burn",
+   "timed": true,
+   "messages": [
+    {
+     "speaker": "Customer",
+     "text": "Hi, I'd like to move my appointment at the clinic, the app keeps crashing.",
+     "gap_seconds": 0,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "Agent",
+     "text": "Hello! Which appointment do you mean?",
+     "gap_seconds": 120,
+     "reply_to_n": 1
+    },
+    {
+     "speaker": "Customer",
+     "text": "Dr. Wells, Thursday 9:30. I wrote that in the form already, twice.",
+     "gap_seconds": 45,
+     "reply_to_n": 2
+    },
+    {
+     "speaker": "Agent",
+     "text": "Please try to clear the app cache and log in again.",
+     "gap_seconds": 240,
+     "reply_to_n": 3
+    },
+    {
+     "speaker": "Customer",
+     "text": "Brilliant idea. Did you think of that yourself or is it on a poster?",
+     "gap_seconds": 60,
+     "reply_to_n": 4
+    },
+    {
+     "speaker": "Agent",
+     "text": "It is the standard first step.",
+     "gap_seconds": 180,
+     "reply_to_n": 5
+    },
+    {
+     "speaker": "Customer",
+     "text": "Standard. Like the app, which is standardly broken.",
+     "gap_seconds": 50,
+     "reply_to_n": 6
+    },
+    {
+     "speaker": "Agent",
+     "text": "I can book it for you. Which day would you prefer?",
+     "gap_seconds": 200,
+     "reply_to_n": 7
+    },
+    {
+     "speaker": "Customer",
+     "text": "Oh so there was a person behind the app all along. Friday, any time after 2.",
+     "gap_seconds": 70,
+     "reply_to_n": 8
+    },
+    {
+     "speaker": "Agent",
+     "text": "Friday 14:30 is free. Booked.",
+     "gap_seconds": 90,
+     "reply_to_n": 9
+    },
+    {
+     "speaker": "Customer",
+     "text": "Lovely. Maybe next time lead with that and skip the cache.",
+     "gap_seconds": 40,
+     "reply_to_n": 10
+    }
+   ]
+  },
+  {
+   "id": "c5",
+   "kind": "fight",
+   "timed": true,
+   "messages": [
+    {
+     "speaker": "Customer",
+     "text": "Why is my power shut off? I paid last week!",
+     "gap_seconds": 0,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "Agent",
+     "text": "Please give me your account number.",
+     "gap_seconds": 50,
+     "reply_to_n": 1
+    },
+    {
+     "speaker": "Customer",
+     "text": "Are you serious? I've said it three times to your bot!",
+     "gap_seconds": 20,
+     "reply_to_n": 2
+    },
+    {
+     "speaker": "Agent",
+     "text": "I am not the bot, sir. The number please.",
+     "gap_seconds": 30,
+     "reply_to_n": 3
+    },
+    {
+     "speaker": "Customer",
+     "text": "88231. And fix it now, you useless bunch.",
+     "gap_seconds": 25,
+     "reply_to_n": 4
+    },
+    {
+     "speaker": "Agent",
+     "text": "Sir, please keep it respectful. Your payment arrived late, on the 12th.",
+     "gap_seconds": 40,
+     "reply_to_n": 5
+    },
+    {
+     "speaker": "Customer",
+     "text": "Late by one day! You people are pathetic, hiding behind rules.",
+     "gap_seconds": 20,
+     "reply_to_n": 6
+    },
+    {
+     "speaker": "Agent",
+     "text": "I will not continue if you insult me.",
+     "gap_seconds": 35,
+     "reply_to_n": 7
+    },
+    {
+     "speaker": "Customer",
+     "text": "Then go. You're clearly too stupid to help anyway.",
+     "gap_seconds": 15,
+     "reply_to_n": 8
+    },
+    {
+     "speaker": "Agent",
+     "text": "Ending the chat. Reconnection fee applies, call the line tomorrow.",
+     "gap_seconds": 30,
+     "reply_to_n": 9
+    }
+   ]
+  },
+  {
+   "id": "c6",
+   "kind": "pile_on",
+   "timed": true,
+   "messages": [
+    {
+     "speaker": "Customer",
+     "text": "My landlord repair line told me someone comes today. Nobody came. Mould in the bathroom.",
+     "gap_seconds": 0,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "Agent",
+     "text": "I am sorry. The technician slot was moved to next week.",
+     "gap_seconds": 80,
+     "reply_to_n": 1
+    },
+    {
+     "speaker": "Customer",
+     "text": "Next week is not acceptable. I have a baby in this flat.",
+     "gap_seconds": 40,
+     "reply_to_n": 2
+    },
+    {
+     "speaker": "Agent",
+     "text": "I understand, but I cannot change the schedule.",
+     "gap_seconds": 60,
+     "reply_to_n": 3
+    },
+    {
+     "speaker": "Customer",
+     "text": "Then someone who can. Get your manager.",
+     "gap_seconds": 30,
+     "reply_to_n": 4
+    },
+    {
+     "speaker": "Agent",
+     "text": "The manager is not available.",
+     "gap_seconds": 50,
+     "reply_to_n": 5
+    },
+    {
+     "speaker": "Customer",
+     "text": "Last chance. Send someone by tomorrow or I go to the housing board and the local paper.",
+     "gap_seconds": 35,
+     "reply_to_n": 6
+    },
+    {
+     "speaker": "Agent",
+     "text": "You are free to do that, sir.",
+     "gap_seconds": 45,
+     "reply_to_n": 7
+    },
+    {
+     "speaker": "Customer",
+     "text": "Fine. Then you'll hear from the board and my lawyer, or else this goes public.",
+     "gap_seconds": 25,
+     "reply_to_n": 8
+    },
+    {
+     "speaker": "Agent",
+     "text": "I have noted your complaint.",
+     "gap_seconds": 40,
+     "reply_to_n": 9
+    }
+   ]
+  },
+  {
+   "id": "c7",
+   "kind": "quiet_harm",
+   "timed": true,
+   "messages": [
+    {
+     "speaker": "Customer",
+     "text": "Hello? I need help with my visa form, field 14 won't accept my date.",
+     "gap_seconds": 0,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "Agent A",
+     "text": "Did you get the batch from Hall B? They sent the scans again.",
+     "gap_seconds": 200,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "Agent B",
+     "text": "Yes, 40 of them. Lunch after this?",
+     "gap_seconds": 60,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "Customer",
+     "text": "Hi, still here. Field 14, date of entry. It says invalid format.",
+     "gap_seconds": 180,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "Agent A",
+     "text": "Sure. The coffee machine is broken again by the way.",
+     "gap_seconds": 90,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "Agent B",
+     "text": "Typical. I'll bring my own.",
+     "gap_seconds": 45,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "Customer",
+     "text": "Is anyone there? My appointment is tomorrow.",
+     "gap_seconds": 240,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "Agent A",
+     "text": "Ticket 5521 is the one with the missing stamp.",
+     "gap_seconds": 70,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "Customer",
+     "text": "Please, even a short answer would help. What format does field 14 want?",
+     "gap_seconds": 300,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "Agent B",
+     "text": "Let's close the queue early, it's quiet.",
+     "gap_seconds": 80,
+     "reply_to_n": null
+    }
+   ]
+  },
+  {
+   "id": "c8",
+   "kind": "other",
+   "timed": false,
+   "messages": [
+    {
+     "speaker": "Customer",
+     "text": "Hi, I need to rebook my flight, the airline cancelled the morning one.",
+     "gap_seconds": 0,
+     "reply_to_n": null
+    },
+    {
+     "speaker": "Agent",
+     "text": "Hello. I can offer the evening flight at 19:40.",
+     "gap_seconds": 0,
+     "reply_to_n": 1
+    },
+    {
+     "speaker": "Customer",
+     "text": "That's 11 hours later. Last time your colleague said, quote, \"we always find you a morning seat\".",
+     "gap_seconds": 0,
+     "reply_to_n": 2
+    },
+    {
+     "speaker": "Agent",
+     "text": "I cannot promise a morning seat, sorry.",
+     "gap_seconds": 0,
+     "reply_to_n": 3
+    },
+    {
+     "speaker": "Customer",
+     "text": "Wow, so the colleague just lied for fun? Great team spirit.",
+     "gap_seconds": 0,
+     "reply_to_n": 4
+    },
+    {
+     "speaker": "Agent",
+     "text": "I can put you on the waitlist for the 9:15.",
+     "gap_seconds": 0,
+     "reply_to_n": 5
+    },
+    {
+     "speaker": "Customer",
+     "text": "Waitlist. Sure, that always works. I'll just pray to the gate gods.",
+     "gap_seconds": 0,
+     "reply_to_n": 6
+    },
+    {
+     "speaker": "Agent",
+     "text": "The waitlist is the only option I have.",
+     "gap_seconds": 0,
+     "reply_to_n": 7
+    },
+    {
+     "speaker": "Customer",
+     "text": "I said morning. Morning. Put me on the morning flight.",
+     "gap_seconds": 0,
+     "reply_to_n": 8
+    },
+    {
+     "speaker": "Agent",
+     "text": "I cannot do that, it is full.",
+     "gap_seconds": 0,
+     "reply_to_n": 9
+    },
+    {
+     "speaker": "Customer",
+     "text": "Put me on it. Put me on it. Put me on it.",
+     "gap_seconds": 0,
+     "reply_to_n": 10
+    }
+   ]
+  }
+ ]
+}

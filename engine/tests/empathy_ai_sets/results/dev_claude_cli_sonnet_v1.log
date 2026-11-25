@@ -1,0 +1,37 @@
+dev: 16 chats, 872 messages; engine claude_cli sonnet; window 30, lead 3, 3 calls at once; prompt 915833b9612cb681
+read in 98 s; 32 calls, 9.0 s each (median), 0 windows failed {}
+872 messages counted (0 not: set aside by the hand-off screen, or not read by the AI)
+
+The tags (found: of every 100 messages the helpers marked, how many the model marked. right: of every 100 messages the model marked, how many the helpers marked too)
+  name              marked by marked by  found  right    f1
+                      helpers     model (of 100) (of 100)
+  recognition              26        20     73     95  0.83
+  perspective               3         2     33     50  0.40
+  validation               14        16     86     75  0.80
+  concern                  49        46     86     91  0.88
+  support                  68        67     91     93  0.92
+  distress                 98        94     87     90  0.89
+  failure:dismiss           4         4     75     75  0.75
+  failure:mock              2         1     50    100  0.67
+  failure:minimize          5         3     60    100  0.75
+  failure:exploit           0         0      -      -     -
+
+The groups
+  name              marked by marked by  found  right    f1
+                      helpers     model (of 100) (of 100)
+  care                     95        93     91     92  0.91
+  failure                  11         7     64    100  0.78
+  distress                 98        94     87     90  0.89
+
+The derived sensitivity to distress (the pairing worked out from the model's tags, against the pairing worked out from the helpers' tags, for the moments the helpers marked)
+  moments marked by the helpers: 98; the same outcome from the model's tags: 79 (81 of every 100)
+  helpers / model        care  failure     none  unclear
+  care                     54        0        3        8
+  failure                   0        6        1        2
+  none                      2        0       19        3
+  unclear                   0        0        0        0
+
+The three helpers against each other (of every 100 messages one helper marked, how many another helper marked too)
+  care                  95
+  failure               91
+  distress              96

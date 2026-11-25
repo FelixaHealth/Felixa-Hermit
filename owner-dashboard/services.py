@@ -1,6 +1,7 @@
-"""The services Felixa Hermit knows. Claude login (the testing-only route) is not one of them: it is never recorded."""
+"""The services Felixa Hermit knows. The Claude login is a testing-only reader: it is recorded as its own service, never as the Hermit engine, and has no token price."""
 SERVICES = {
     "hermit_engine": {"label": "Hermit engine", "role": "Primary", "ai": False},
+    "claude_login": {"label": "Claude login (testing)", "role": "Testing", "ai": False},
     "word_rules": {"label": "Word rules", "role": "Backup", "ai": False},
     "anthropic_api": {"label": "Anthropic API", "role": "Optional", "ai": True},
     "openai_api": {"label": "OpenAI API", "role": "Optional", "ai": True},

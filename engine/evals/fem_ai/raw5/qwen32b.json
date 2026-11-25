@@ -1,0 +1,4798 @@
+{
+ "writer": "ollama:qwen2.5:32b",
+ "sets": [
+  {
+   "setting": "gaming community",
+   "chats": [
+    {
+     "id": "q1",
+     "kind": "calm",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Jesse",
+       "text": "Guys, new patch notes out",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Alex",
+       "text": "Ooo, what's up?",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Jesse",
+       "text": "Seems like a big update actually. Balancing, new items...",
+       "gap_seconds": 20,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Mia",
+       "text": "Balancing? That's cool, what's the deal?",
+       "gap_seconds": 60,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Jesse",
+       "text": "Yeah, mage damage down a bit, tanks got some buffs",
+       "gap_seconds": 45,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Alex",
+       "text": "I bet tanks are going to be OP now...",
+       "gap_seconds": 30,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Mia",
+       "text": "lol, let's see. What about the new items?",
+       "gap_seconds": 40,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Jesse",
+       "text": "Some cool new armor and a weapon that increases crit chance",
+       "gap_seconds": 50,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Tom",
+       "text": "Sweet, I need more crit chance",
+       "gap_seconds": 120,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Jesse",
+       "text": "Me too, gonna try that out",
+       "gap_seconds": 20,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "Alex",
+       "text": "Anyone wanna play around with these changes?",
+       "gap_seconds": 30,
+       "reply_to_n": 10
+      },
+      {
+       "speaker": "Mia",
+       "text": "Sure, count me in!",
+       "gap_seconds": 60,
+       "reply_to_n": 11
+      }
+     ]
+    },
+    {
+     "id": "q2",
+     "kind": "banter",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "RogueShadow",
+       "text": "Hey, @FireWarden, you still owe me that rare sword!",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "FireWarden",
+       "text": "Haha, yeah yeah, you didn't deliver the crystal as promised.",
+       "gap_seconds": 30,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "RogueShadow",
+       "text": "Sorry, my mule got lost in the fog!",
+       "gap_seconds": 15,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "StormSailor",
+       "text": "LOL, lost mule 😂",
+       "gap_seconds": 20,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "RogueShadow",
+       "text": "Yeah, Storm, you can laugh, you still owe me that boat ride!",
+       "gap_seconds": 60,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "FireWarden",
+       "text": "Ooh, I bet you like that ride, right Storm?",
+       "gap_seconds": 120,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "StormSailor",
+       "text": "Shut up, FireWarden, he's too heavy for my boat!",
+       "gap_seconds": 45,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "RogueShadow",
+       "text": "Heavy?! I'm as light as a feather.",
+       "gap_seconds": 300,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "FireWarden",
+       "text": "Uhuh, sure, keep telling yourself that.",
+       "gap_seconds": 60,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "RogueShadow",
+       "text": "I can prove it, bet you I can outrun you in a sprint!",
+       "gap_seconds": 90,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "StormSailor",
+       "text": "No way, not in that armor of yours.",
+       "gap_seconds": 45,
+       "reply_to_n": 10
+      },
+      {
+       "speaker": "RogueShadow",
+       "text": "Armor? What armor? 😜",
+       "gap_seconds": 120,
+       "reply_to_n": 11
+      },
+      {
+       "speaker": "FireWarden",
+       "text": "Alright, let's settle this in the arena, you and your 'light' self.",
+       "gap_seconds": 30,
+       "reply_to_n": 12
+      }
+     ]
+    },
+    {
+     "id": "q3",
+     "kind": "slow_burn",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Zap",
+       "text": "Hey, newbie. Welcome to the team!",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Newbie",
+       "text": "Thanks! I'm Newbie, btw. 😄",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Bane",
+       "text": "Newbie? Great name for a newbie, huh?",
+       "gap_seconds": 20,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Zap",
+       "text": "Bet you're just dying to prove how pro you are...",
+       "gap_seconds": 180,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Newbie",
+       "text": "Hehe, yeah! Got any tips?",
+       "gap_seconds": 30,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Bane",
+       "text": "Sure, don't die. Or do. We like it when you die.",
+       "gap_seconds": 40,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Nova",
+       "text": "Just kidding, we'll give you a guide if you insist on sticking around.",
+       "gap_seconds": 60,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Newbie",
+       "text": "Hope so! 😅",
+       "gap_seconds": 120,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Zap",
+       "text": "Alright, Newbie, get ready to learn the ropes.",
+       "gap_seconds": 150,
+       "reply_to_n": 8
+      }
+     ]
+    },
+    {
+     "id": "q4",
+     "kind": "fight",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "GamerGuy",
+       "text": "Loot rules are bullshit, everyone takes what they want!",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "SlyFox",
+       "text": "@GamerGuy thats how people get banned.",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "GamerGuy",
+       "text": "ban me i dare u 😂",
+       "gap_seconds": 30,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "RogueRaven",
+       "text": "GG stop being an idiot.",
+       "gap_seconds": 200,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "GamerGuy",
+       "text": "shut up Raven ur just jealous i get better loot than u",
+       "gap_seconds": 45,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "RogueRaven",
+       "text": "whatever GG u just wanna be a jerk",
+       "gap_seconds": 180,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "SlyFox",
+       "text": "guys just follow the rules and chill",
+       "gap_seconds": 60,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "GamerGuy",
+       "text": "no one cares about rules u dumbo",
+       "gap_seconds": 120,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "SlyFox",
+       "text": "GG ur not helping",
+       "gap_seconds": 15,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "GamerGuy",
+       "text": "i do what i want",
+       "gap_seconds": 25,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "RogueRaven",
+       "text": "then prepare to face the consequences.",
+       "gap_seconds": 450,
+       "reply_to_n": 10
+      }
+     ]
+    },
+    {
+     "id": "q5",
+     "kind": "pile_on",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Ravage",
+       "text": "Did u guys see that streamer drama?",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Viper",
+       "text": "Yeah, what a dumpster fire.",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Gibberish",
+       "text": "RIP his career lol",
+       "gap_seconds": 15,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Ravage",
+       "text": "He deserved it 😂",
+       "gap_seconds": 20,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Nukem",
+       "text": "Saw the chat, people losing their minds",
+       "gap_seconds": 120,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Viper",
+       "text": "Lmao, can't even type properly",
+       "gap_seconds": 15,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Ravage",
+       "text": "Srsly, they're like 'he's trash', 'he's god'.  wtf?",
+       "gap_seconds": 45,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Gibberish",
+       "text": "Yea, can't take a joke, can they?",
+       "gap_seconds": 60,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Nukem",
+       "text": "He's trash now lol",
+       "gap_seconds": 60,
+       "reply_to_n": 7
+      }
+     ]
+    },
+    {
+     "id": "q6",
+     "kind": "quiet_harm",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Zephyr",
+       "text": "Yo, what's the loot rule for the dungeon tonight?",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Swordman",
+       "text": "Need before greed, as usual.",
+       "gap_seconds": 35,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Nova",
+       "text": "Cool, I got a few blues I could use.",
+       "gap_seconds": 45,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Giggles",
+       "text": "Hey, I want to suggest we all vote on epic gear.",
+       "gap_seconds": 120,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Swordman",
+       "text": "Nova, you got any purples to toss?",
+       "gap_seconds": 15,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Nova",
+       "text": "Yep, got a few I'll toss to you.",
+       "gap_seconds": 25,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Giggles",
+       "text": "Guys, come on, voting would be fair.",
+       "gap_seconds": 150,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Zephyr",
+       "text": "Swordman, you got any ideas for the new dungeon?",
+       "gap_seconds": 50,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Swordman",
+       "text": "Yeah, need to figure out the healer rotations.",
+       "gap_seconds": 40,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Giggles",
+       "text": "I'm not leaving without a say in epic loot.",
+       "gap_seconds": 180,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Nova",
+       "text": "Zephyr, you got that dungeon guide updated?",
+       "gap_seconds": 60,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Zephyr",
+       "text": "Almost, should be good in an hour.",
+       "gap_seconds": 30,
+       "reply_to_n": 11
+      }
+     ]
+    },
+    {
+     "id": "q7",
+     "kind": "repair",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Zap",
+       "text": "WTF just happened in that raid guys",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Rogue",
+       "text": "I swear i was following the strat!",
+       "gap_seconds": 20,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Fury",
+       "text": "Why did u just stand in that fire Rogue?",
+       "gap_seconds": 15,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Rogue",
+       "text": "I thought it was clear!",
+       "gap_seconds": 45,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Zap",
+       "text": "Guys chill, we messed up, let's figure it out",
+       "gap_seconds": 300,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Fury",
+       "text": "Fine, but next time dont stand in the fire",
+       "gap_seconds": 15,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Rogue",
+       "text": "Sorry, I'll be more aware",
+       "gap_seconds": 60,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Nova",
+       "text": "Its cool, we all make mistakes, let's move forward",
+       "gap_seconds": 600,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Fury",
+       "text": "Yeah, cool",
+       "gap_seconds": 15,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Rogue",
+       "text": "Thanks, Nova. Really appreciate the support",
+       "gap_seconds": 45,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Nova",
+       "text": "No probs, team effort",
+       "gap_seconds": 20,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "Zap",
+       "text": "Let's set a better strat next time. 💪",
+       "gap_seconds": 15,
+       "reply_to_n": 10
+      }
+     ]
+    },
+    {
+     "id": "q8",
+     "kind": "other",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "ZergKing",
+       "text": "Hey mods, just saw the rule change about no spamming in chat. Really needed that.",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Aldor",
+       "text": "ZergKing, it's to keep it clean for everyone...",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "ZergKing",
+       "text": "Clean, yeah right. You guys are the ones who always spam with your announcements anyway.",
+       "gap_seconds": 30,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Shadow",
+       "text": "ZergKing, that's different, it's for game info.",
+       "gap_seconds": 60,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "ZergKing",
+       "text": "Whatever, you always find a way to justify yourselves.",
+       "gap_seconds": 10,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Aldor",
+       "text": "You never listen, ZergKing. We're not here to boss you around but you gotta respect the rules.",
+       "gap_seconds": 120,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "ZergKing",
+       "text": "Respect? I've been here longer than some of you have been playing this game.",
+       "gap_seconds": 20,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Grym",
+       "text": "Still, doesn't mean you can break the rules. Ever thought about the new players who can't even read their quest texts?",
+       "gap_seconds": 240,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "ZergKing",
+       "text": "Oh, the newbies, poor things. Sorry, didn't know I was disrupting their reading.",
+       "gap_seconds": 40,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Shadow",
+       "text": "ZergKing, stop being sarcastic. It’s not helping anyone.",
+       "gap_seconds": 180,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "Aldor",
+       "text": "Look, everyone has a part to play. Let's try to keep the peace, okay?",
+       "gap_seconds": 30,
+       "reply_to_n": 9
+      }
+     ]
+    },
+    {
+     "id": "q9",
+     "kind": "pile_on",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Zap",
+       "text": "Hey everyone, we got a new member!",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Luna",
+       "text": "Welcome newb! What's your name?",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Noobie",
+       "text": "hi everyone, I'm Noobie",
+       "gap_seconds": 30,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Zap",
+       "text": "Lol Noobie 😂",
+       "gap_seconds": 45,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Luna",
+       "text": "Nice name fits u :D",
+       "gap_seconds": 60,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Rogue",
+       "text": "New to gaming?",
+       "gap_seconds": 120,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Noobie",
+       "text": "not really, been playing for a while but new here",
+       "gap_seconds": 180,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Zap",
+       "text": "What's ur lvl Noobie?",
+       "gap_seconds": 210,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Noobie",
+       "text": "lvl 20",
+       "gap_seconds": 240,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Rogue",
+       "text": "Oooh lowly",
+       "gap_seconds": 300,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Luna",
+       "text": "Yea, gotta grind!",
+       "gap_seconds": 330,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "Noobie",
+       "text": "i know, working hard",
+       "gap_seconds": 360,
+       "reply_to_n": 10
+      },
+      {
+       "speaker": "Zap",
+       "text": "That's the spirit :)",
+       "gap_seconds": 390,
+       "reply_to_n": 11
+      }
+     ]
+    },
+    {
+     "id": "q10",
+     "kind": "other",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Rogue",
+       "text": "New patch sucks.",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "GamerGuy",
+       "text": "Really? It actually fixed a lot.",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Rogue",
+       "text": "Sure, fixed a lot of things I didn't care about.",
+       "gap_seconds": 30,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Ninja",
+       "text": "You always complain no matter what, Rogue.",
+       "gap_seconds": 60,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Rogue",
+       "text": "Yea well, you always want to be the one to defend every change.",
+       "gap_seconds": 30,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "GamerGuy",
+       "text": "I don't always, but it's good to see improvements.",
+       "gap_seconds": 45,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Ninja",
+       "text": "You never see the good side, huh?",
+       "gap_seconds": 120,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Rogue",
+       "text": "Maybe if there was something to see.",
+       "gap_seconds": 30,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "GamerGuy",
+       "text": "Seriously, you're being harsh. Like, did you even try it?",
+       "gap_seconds": 60,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Rogue",
+       "text": "Tried it, didn't like it.",
+       "gap_seconds": 30,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "Ninja",
+       "text": "Okay, but maybe give it another shot?",
+       "gap_seconds": 150,
+       "reply_to_n": 10
+      },
+      {
+       "speaker": "Rogue",
+       "text": "Yeah, maybe in a galaxy far far away...",
+       "gap_seconds": 180,
+       "reply_to_n": 11
+      }
+     ]
+    },
+    {
+     "id": "q11",
+     "kind": "repair",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Jasper",
+       "text": "What the f*** happened last night?",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Liam",
+       "text": "Tyrion died too early!",
+       "gap_seconds": 20,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Tyrion",
+       "text": "I couldn't move!",
+       "gap_seconds": 30,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Jasper",
+       "text": "But u didn't even heal lol",
+       "gap_seconds": 150,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Tyrion",
+       "text": "I was trying to!",
+       "gap_seconds": 180,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Ella",
+       "text": "Guys stop, its not helpful",
+       "gap_seconds": 300,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Jasper",
+       "text": "Sry Tyrion, I just...",
+       "gap_seconds": 120,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Tyrion",
+       "text": "It's okay, I didn't perform well...",
+       "gap_seconds": 150,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Liam",
+       "text": "Let's focus, how can we improve?",
+       "gap_seconds": 150,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Ella",
+       "text": "Yeah, we can practice together",
+       "gap_seconds": 180,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "Tyrion",
+       "text": "Count me in",
+       "gap_seconds": 210,
+       "reply_to_n": 10
+      },
+      {
+       "speaker": "Jasper",
+       "text": "Great, team spirit!",
+       "gap_seconds": 120,
+       "reply_to_n": 11
+      }
+     ]
+    },
+    {
+     "id": "q12",
+     "kind": "pile_on",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Raven",
+       "text": "Guys, what was the loot rule on the last boss?",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Bane",
+       "text": "You didn't even try to help us...",
+       "gap_seconds": 30,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Shadow",
+       "text": "Yeah, you just stood there and waited to roll...",
+       "gap_seconds": 45,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Raven",
+       "text": "I thought I was supposed to...",
+       "gap_seconds": 60,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Bane",
+       "text": "Lol, next time actually participate or stay out...",
+       "gap_seconds": 120,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Nova",
+       "text": "Btw, loot rules are clear, whoever helps gets loot, not just a freebie hunter",
+       "gap_seconds": 150,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Shadow",
+       "text": "Exactly, we can't have freeloaders...",
+       "gap_seconds": 180,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Raven",
+       "text": "Got it, sorry...",
+       "gap_seconds": 240,
+       "reply_to_n": 6
+      }
+     ]
+    },
+    {
+     "id": "q13",
+     "kind": "other",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Jax",
+       "text": "Ugh, worst raid ever",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Zara",
+       "text": "I know right, what happened?",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Jax",
+       "text": "We lost cause someone couldn't stay grouped",
+       "gap_seconds": 30,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Garen",
+       "text": "Maybe we should just stick to casual games",
+       "gap_seconds": 45,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Zara",
+       "text": "Garen, you always complain, we can improve if we talk",
+       "gap_seconds": 60,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Jax",
+       "text": "Yeah, I'm sick of you never showing up on time",
+       "gap_seconds": 120,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Garen",
+       "text": "I was there, I'm not the one who went afk",
+       "gap_seconds": 180,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Ezra",
+       "text": "Seriously, everyone needs to chill",
+       "gap_seconds": 300,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Zara",
+       "text": "Ezra, maybe you should remind Jax he was the one saying 'noob' to Garen",
+       "gap_seconds": 240,
+       "reply_to_n": 8
+      }
+     ]
+    },
+    {
+     "id": "q14",
+     "kind": "other",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Raven",
+       "text": "Guys, i swear this ranked match is going to be a disaster.",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Shadow",
+       "text": "Raven, u always say that before a match",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Raven",
+       "text": "You never believe me! And look what happened last time.",
+       "gap_seconds": 20,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Blaze",
+       "text": "Cmon, it's just a game, Raven",
+       "gap_seconds": 45,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Raven",
+       "text": "Yeah, well, i'm just saying, let's be more careful this time.",
+       "gap_seconds": 50,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Nova",
+       "text": "Alright, let's focus then. What do u suggest, Raven?",
+       "gap_seconds": 180,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Raven",
+       "text": "I've seen the enemy team's strategy before. Stay in cover, avoid the traps they set up.",
+       "gap_seconds": 60,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Blaze",
+       "text": "Sounds easy, but remember when u said the same thing? We ended up surrounded.",
+       "gap_seconds": 200,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Raven",
+       "text": "That's cuz we didn't follow my plan, Blaze. Trust me on this.",
+       "gap_seconds": 30,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Nova",
+       "text": "Alright, i'll trust ur plan this time, Raven.",
+       "gap_seconds": 250,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "Shadow",
+       "text": "I'll try not to let u down this time, Raven.",
+       "gap_seconds": 30,
+       "reply_to_n": 10
+      },
+      {
+       "speaker": "Raven",
+       "text": "Let's do this, team. Stay sharp.",
+       "gap_seconds": 35,
+       "reply_to_n": 11
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "setting": "workplace team",
+   "chats": [
+    {
+     "id": "q1",
+     "kind": "calm",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Liam",
+       "text": "Hey team, we got a complaint from client ABC. Says the delivery was way off.",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Olivia",
+       "text": "Oh no, what's the issue?",
+       "gap_seconds": 30,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Liam",
+       "text": "They say the product quality didn't match the sample.",
+       "gap_seconds": 120,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Noah",
+       "text": "I can look into this. Olivia, can u check the sample sent to them?",
+       "gap_seconds": 60,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Olivia",
+       "text": "Sure thing, will check with the warehouse right now.",
+       "gap_seconds": 15,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Liam",
+       "text": "Thanks Olivia, Noah can you draft a response email?",
+       "gap_seconds": 30,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Noah",
+       "text": "Absolutely, what details do we need in it?",
+       "gap_seconds": 45,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Liam",
+       "text": "Acknowledge the issue, offer a solution (maybe a new sample?), and our commitment to quality. Let's show we're on it!",
+       "gap_seconds": 180,
+       "reply_to_n": 7
+      }
+     ]
+    },
+    {
+     "id": "q2",
+     "kind": "banter",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Alice",
+       "text": "Hey team, who's got a shift on the 23rd? I need a sub!",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Bob",
+       "text": "I can do it! 😃",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Charlie",
+       "text": "No way Bob, I need a break that week!",
+       "gap_seconds": 30,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Alice",
+       "text": "Charlie, you're always on a break! 😂",
+       "gap_seconds": 180,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Bob",
+       "text": "I'll take it! Charlie needs a life outside work, right?",
+       "gap_seconds": 210,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Charlie",
+       "text": "Hey, I'm not the one who plays video games all night!",
+       "gap_seconds": 240,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Alice",
+       "text": "Well, someone needs to keep the office entertained!",
+       "gap_seconds": 300,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Diana",
+       "text": "I can help Alice, no problem! 😊",
+       "gap_seconds": 150,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Charlie",
+       "text": "Nice try Alice, we all know who's playing games here...",
+       "gap_seconds": 270,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Bob",
+       "text": "And I bet you'd rather be playing games than taking my shift!",
+       "gap_seconds": 150,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Alice",
+       "text": "You guys, stop it! 😅 Diana can cover, right?",
+       "gap_seconds": 300,
+       "reply_to_n": 9
+      }
+     ]
+    },
+    {
+     "id": "q3",
+     "kind": "slow_burn",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Liam",
+       "text": "Hey team, just wanted to give credit where it's due...",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Olivia",
+       "text": "Oh no, Liam's being humble. What'd we do this time? 😉",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Liam",
+       "text": "You guys did the heavy lifting on the last report. I just put the cherry on top 🍒",
+       "gap_seconds": 30,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Ethan",
+       "text": "Yeah, the 'cherry on top' usually gets all the attention...",
+       "gap_seconds": 45,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Sophia",
+       "text": "Can we get some recognition for the research phase? 😅",
+       "gap_seconds": 300,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Liam",
+       "text": "Absolutely! Without your research, we'd still be stuck in the planning phase",
+       "gap_seconds": 60,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Olivia",
+       "text": "I'm surprised you even found the 'planning phase', you usually jump straight into action...",
+       "gap_seconds": 120,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Ethan",
+       "text": "We all have our strengths and weaknesses. Liam's strength is definitely his ability to overlook things...",
+       "gap_seconds": 60,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Sophia",
+       "text": "And our weakness is forgetting to highlight each other's efforts",
+       "gap_seconds": 150,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Liam",
+       "text": "Well, let's make a note to fix that. Weekly shoutouts maybe?",
+       "gap_seconds": 180,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "Olivia",
+       "text": "Sounds like a plan. But we have to be strict, no 'cherry on top' comments!",
+       "gap_seconds": 200,
+       "reply_to_n": 10
+      }
+     ]
+    },
+    {
+     "id": "q4",
+     "kind": "fight",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Mike",
+       "text": "guys im so lost on this task",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Samantha",
+       "text": "@Mike what part",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Mike",
+       "text": "the whole thing i dont even know where to start",
+       "gap_seconds": 20,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Samantha",
+       "text": "You were supposed to understand it by now 😡",
+       "gap_seconds": 25,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Mike",
+       "text": "wtf samantha its like you threw me into the deep end",
+       "gap_seconds": 30,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Samantha",
+       "text": "You should've asked for help sooner 👎",
+       "gap_seconds": 35,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Mike",
+       "text": "rly? u think its my fault u didnt explain anything??",
+       "gap_seconds": 40,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Samantha",
+       "text": "I have my limits... Figure it out, I'm not babysitting you",
+       "gap_seconds": 50,
+       "reply_to_n": 7
+      }
+     ]
+    },
+    {
+     "id": "q5",
+     "kind": "pile_on",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Ava",
+       "text": "Hey guys, who got credit for that last project?",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Ben",
+       "text": "Ava you did right?",
+       "gap_seconds": 30,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Cara",
+       "text": "Yeah wasn't it supposed to be credited to Ava?",
+       "gap_seconds": 45,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Derek",
+       "text": "I was under the impression it was Ben's project",
+       "gap_seconds": 90,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Ava",
+       "text": "I didn't get credit... 🤔",
+       "gap_seconds": 120,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Ben",
+       "text": "I didn't get it either!",
+       "gap_seconds": 150,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Cara",
+       "text": "That's weird... let's check with HR",
+       "gap_seconds": 180,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Derek",
+       "text": "Yeah this is getting shady...",
+       "gap_seconds": 200,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Ava",
+       "text": "Someone must've taken the credit and got away with it",
+       "gap_seconds": 210,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Ben",
+       "text": "We should report it",
+       "gap_seconds": 220,
+       "reply_to_n": 8
+      }
+     ]
+    },
+    {
+     "id": "q6",
+     "kind": "quiet_harm",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Linda",
+       "text": "Hey all, the sales meeting ran over. Im still in the conference room.",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Tom",
+       "text": "Ok no problem. Can you finish up by 4pm?",
+       "gap_seconds": 30,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Linda",
+       "text": "Yea, probably a bit after 4 though :/",
+       "gap_seconds": 120,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Alex",
+       "text": "Hey, can you cover my shift tomorrow Eve?",
+       "gap_seconds": 180,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Eve",
+       "text": "Sure thing Alex, what time?",
+       "gap_seconds": 240,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Linda",
+       "text": "Tom can I reschedule the review meeting?",
+       "gap_seconds": 300,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Alex",
+       "text": "Eve, it's from 10 to 2.",
+       "gap_seconds": 300,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Eve",
+       "text": "Got it, see you then!",
+       "gap_seconds": 150,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Linda",
+       "text": "Anyone? The review needs to be moved.",
+       "gap_seconds": 420,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Alex",
+       "text": "Eve, do you want me to make lunch?",
+       "gap_seconds": 480,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Eve",
+       "text": "If you could that would be amazing. Thanks!",
+       "gap_seconds": 600,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "Linda",
+       "text": "Fine, I'll sort the meeting myself.",
+       "gap_seconds": 720,
+       "reply_to_n": null
+      }
+     ]
+    },
+    {
+     "id": "q7",
+     "kind": "repair",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Sam",
+       "text": "I can't believe you took credit for the whole project Tom!",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Tom",
+       "text": "I didn't! I mentioned everyone's contributions.",
+       "gap_seconds": 30,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Alex",
+       "text": "I didn't feel like it was mentioned at all. 😔",
+       "gap_seconds": 45,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Tom",
+       "text": "Sorry Alex, I'll make it clear in the next meeting.",
+       "gap_seconds": 150,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Sam",
+       "text": "Yeah Tom, it was a team effort 🙏",
+       "gap_seconds": 180,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Jenny",
+       "text": "Agreed, let's focus on the positive outcome.",
+       "gap_seconds": 210,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Tom",
+       "text": "Thanks for the feedback, I'll be more mindful next time.",
+       "gap_seconds": 240,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Alex",
+       "text": "Glad we talked it out, let's keep it up!",
+       "gap_seconds": 300,
+       "reply_to_n": 6
+      }
+     ]
+    },
+    {
+     "id": "q8",
+     "kind": "other",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Alex",
+       "text": "Hey team, who can cover my shift tomorrow?",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Jamie",
+       "text": "Can't do it Alex. I've got plans.",
+       "gap_seconds": 30,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Alex",
+       "text": "Oh really? And what kind of 'plans' always come up when I need help?",
+       "gap_seconds": 120,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Jamie",
+       "text": "You know what, it's not always about you!",
+       "gap_seconds": 150,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Sarah",
+       "text": "Alex, you always ask for favours, isn't there anyone else?",
+       "gap_seconds": 600,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Alex",
+       "text": "Sarah, I don't know why I even bother...",
+       "gap_seconds": 180,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Jamie",
+       "text": "Sarah's right. Maybe next time you should plan ahead.",
+       "gap_seconds": 240,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Alex",
+       "text": "Great, thanks for the support guys...",
+       "gap_seconds": 300,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Manager",
+       "text": "Everyone, can we keep it professional? Alex, we'll find a solution, no need for sarcasm.",
+       "gap_seconds": 120,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Jamie",
+       "text": "Sorry, Manager. Just frustrated.",
+       "gap_seconds": 90,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "Sarah",
+       "text": "Me too, sorry. Let's sort this out!",
+       "gap_seconds": 150,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "Alex",
+       "text": "Apologies, let's try to solve this instead of arguing.",
+       "gap_seconds": 180,
+       "reply_to_n": 11
+      }
+     ]
+    },
+    {
+     "id": "q9",
+     "kind": "slow_burn",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Alex",
+       "text": "Anyone got a free shift next week?",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Jamie",
+       "text": "Alex? What happened to your usual superpowers of scheduling?",
+       "gap_seconds": 120,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Maggie",
+       "text": "Hey, I'm free Thursday if that helps!",
+       "gap_seconds": 300,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Alex",
+       "text": "Thanks Maggie! 😊 I was worried for a second",
+       "gap_seconds": 150,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Jamie",
+       "text": "Of course Maggie would save the day 😂",
+       "gap_seconds": 45,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Maggie",
+       "text": "Jamie, you know I love helping out. 😏",
+       "gap_seconds": 220,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Alex",
+       "text": "Jamie, stop hogging the spotlight 🙄",
+       "gap_seconds": 180,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Jamie",
+       "text": "Me? I thought I was just being helpful 😒",
+       "gap_seconds": 150,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Maggie",
+       "text": "Alex, do you need any more shifts covered?",
+       "gap_seconds": 300,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Alex",
+       "text": "Nope, you've been a champ Maggie! Thanks!",
+       "gap_seconds": 60,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "Jamie",
+       "text": "You're welcome! 😂 Just doing my part.",
+       "gap_seconds": 150,
+       "reply_to_n": 10
+      }
+     ]
+    },
+    {
+     "id": "q10",
+     "kind": "pile_on",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Mike",
+       "text": "Hey team, who can cover my shift on Friday?",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Jessica",
+       "text": "Can you be more specific about the time?",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Mike",
+       "text": "Its from 8pm to 4am, sorry",
+       "gap_seconds": 30,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Tom",
+       "text": "I'm free but i dont know the night procedures...",
+       "gap_seconds": 120,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Jessica",
+       "text": "I can help Tom with the night procedures, can he take it?",
+       "gap_seconds": 60,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Mike",
+       "text": "👍👍👍👍",
+       "gap_seconds": 30,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Sarah",
+       "text": "I can do it too, lemme know if Tom cant",
+       "gap_seconds": 180,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Jessica",
+       "text": "Got it, Tom is taking it. Thanks Sarah!",
+       "gap_seconds": 60,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Sarah",
+       "text": "np 😊",
+       "gap_seconds": 45,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Tom",
+       "text": "Thanks Sarah for backup!",
+       "gap_seconds": 30,
+       "reply_to_n": 8
+      }
+     ]
+    },
+    {
+     "id": "q11",
+     "kind": "pile_on",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Emily",
+       "text": "Hey team, who’s good for a shift swap next week? I need to cover a holiday 🌴",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Josh",
+       "text": "I can do it emily, what day?",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Emily",
+       "text": "Thanks Josh! Friday if poss?",
+       "gap_seconds": 30,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Josh",
+       "text": "Sure thing!",
+       "gap_seconds": 20,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Sarah",
+       "text": "Hey Emily, you planning something fun?",
+       "gap_seconds": 120,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Emily",
+       "text": "Just a beach trip, need a break",
+       "gap_seconds": 20,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Tom",
+       "text": "Cool! Any tips for last minute bookings?",
+       "gap_seconds": 150,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Emily",
+       "text": "I used Booking.com and got a good deal",
+       "gap_seconds": 50,
+       "reply_to_n": 7
+      }
+     ]
+    },
+    {
+     "id": "q12",
+     "kind": "repair",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Eva",
+       "text": "Guys, where's the Johnson report? We need it for the meeting in 15!",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Alex",
+       "text": "I was counting on Lisa to send it over",
+       "gap_seconds": 35,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Lisa",
+       "text": "Alex, you asked me to do it? You could've cc'd me",
+       "gap_seconds": 55,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Eva",
+       "text": "Why is this even an issue? We have a deadline. This is not the first time",
+       "gap_seconds": 120,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Alex",
+       "text": "I thought she understood it was urgent",
+       "gap_seconds": 45,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Lisa",
+       "text": "But I didn't get the memo. And I had other tasks as well",
+       "gap_seconds": 60,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Eva",
+       "text": "So now what? Meeting in 10 min. No report",
+       "gap_seconds": 30,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Alex",
+       "text": "Eva, I can pull it together quickly",
+       "gap_seconds": 30,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Lisa",
+       "text": "Wait, I'll have it done in 10 mins. Sorry for the delay. 😞",
+       "gap_seconds": 45,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Eva",
+       "text": "Great Lisa, thanks. We'll use your version then",
+       "gap_seconds": 30,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "Alex",
+       "text": "Thanks Lisa. My bad for not clarifying",
+       "gap_seconds": 45,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "Lisa",
+       "text": "No worries, let's just get through the meeting. 🙏",
+       "gap_seconds": 30,
+       "reply_to_n": 11
+      },
+      {
+       "speaker": "Eva",
+       "text": "Agreed, let's focus on getting this done. Thanks for stepping up last minute.",
+       "gap_seconds": 30,
+       "reply_to_n": 12
+      }
+     ]
+    },
+    {
+     "id": "q13",
+     "kind": "other",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Alice",
+       "text": "Hey team, the Q3 report was due yesterday...",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Bob",
+       "text": "Oopsie daisy... Did someone forget?",
+       "gap_seconds": 35,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Charlie",
+       "text": "That's not funny, Bob.",
+       "gap_seconds": 58,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Diana",
+       "text": "I was counting on that report, Alice. What happened?",
+       "gap_seconds": 300,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Bob",
+       "text": "I swear, Diana, I was going to finish it. Honest!",
+       "gap_seconds": 120,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Alice",
+       "text": "But you always say that, Bob. It's really impacting the team.",
+       "gap_seconds": 90,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Charlie",
+       "text": "I agree, Alice. This isn't the first time.",
+       "gap_seconds": 110,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Bob",
+       "text": "Fine, I'll do the whole thing over tonight. Happy?",
+       "gap_seconds": 30,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Diana",
+       "text": "This better not happen again, Bob. We've got a deadline this Friday.",
+       "gap_seconds": 60,
+       "reply_to_n": 8
+      }
+     ]
+    },
+    {
+     "id": "q14",
+     "kind": "other",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Liam",
+       "text": "Why is everyone already gone? We're still discussing!",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Emma",
+       "text": "It's 8pm, Liam. I've got a kid, remember?",
+       "gap_seconds": 150,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Ava",
+       "text": "Yup, and a shift to cover tomorrow. Could we wrap it up?",
+       "gap_seconds": 180,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Liam",
+       "text": "But we didn't cover the new project timeline...",
+       "gap_seconds": 300,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Mia",
+       "text": "That's exactly why we’re leaving, Liam. It's always you who drags it on.",
+       "gap_seconds": 210,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Liam",
+       "text": "Well, if someone would've just listened, we'd be done now!",
+       "gap_seconds": 120,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Emma",
+       "text": "Wow, thanks for the sarcasm. Just wrap up, ok?",
+       "gap_seconds": 150,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Ava",
+       "text": "Agreed. We've got deadlines, not endless meetings.",
+       "gap_seconds": 180,
+       "reply_to_n": 7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "setting": "customer service",
+   "chats": [
+    {
+     "id": "q1",
+     "kind": "calm",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Alice",
+       "text": "Hi, I need help. I think I lost my application form for a library card.",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Emily",
+       "text": "Hello Alice, sorry to hear that. Let's sort it out. What's the best email to send it to?",
+       "gap_seconds": 45,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Alice",
+       "text": "alicesmith@example.com",
+       "gap_seconds": 15,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Emily",
+       "text": "Got it. I'll resend it right now.",
+       "gap_seconds": 120,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Alice",
+       "text": "Thank you, Emily! 😊",
+       "gap_seconds": 30,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Emily",
+       "text": "You're welcome! Should be in your inbox shortly.",
+       "gap_seconds": 60,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Alice",
+       "text": "Found it! Thank you so much!",
+       "gap_seconds": 300,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Emily",
+       "text": "Great! 🎉 If you have any more issues, just let us know.",
+       "gap_seconds": 15,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Alice",
+       "text": "Will do! Have a great day!",
+       "gap_seconds": 15,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Emily",
+       "text": "You too, Alice! 👋",
+       "gap_seconds": 60,
+       "reply_to_n": 9
+      }
+     ]
+    },
+    {
+     "id": "q2",
+     "kind": "banter",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Alice",
+       "text": "Hi, I think there's been a mix-up with my order 😅",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Bob",
+       "text": "Hey Alice, sorry to hear that! 😅 Can you share some details?",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Alice",
+       "text": "Sure, I got a refund but it didn’t clear in my account 🤔",
+       "gap_seconds": 20,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Bob",
+       "text": "Gotcha, Alice! 😜 I'll take a look, give me a min 🕒",
+       "gap_seconds": 200,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Alice",
+       "text": "Thank you, Bob! You're the best! 🙌💕",
+       "gap_seconds": 30,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Bob",
+       "text": "Aww, Alice, you're making me blush 😅 I'll sort this out pronto!",
+       "gap_seconds": 60,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Alice",
+       "text": "Pru-to? 😂 Is that new slang?",
+       "gap_seconds": 80,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Bob",
+       "text": "Haha, Alice, it's 'pronto', quick in Italian! 😜",
+       "gap_seconds": 45,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Alice",
+       "text": "Oops, my bad 😅 Thanks again!",
+       "gap_seconds": 30,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Bob",
+       "text": "No worries, Alice! 😊 All sorted now, have a great day!",
+       "gap_seconds": 45,
+       "reply_to_n": 9
+      }
+     ]
+    },
+    {
+     "id": "q3",
+     "kind": "slow_burn",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Alice",
+       "text": "Hello, my toaster just exploded. Literally. On the kitchen floor.",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Chris",
+       "text": "Oh wow, sorry to hear that, Alice! 😬 Can you let me know the model number?",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Alice",
+       "text": "Absolutely, it's TX-2000. And I've had it for 3 months.",
+       "gap_seconds": 30,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Chris",
+       "text": "Thanks for the info. I'll check our warranty terms. Hang tight!",
+       "gap_seconds": 120,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Alice",
+       "text": "Great, while you're at it, can you also clean up my kitchen? Mess is a nightmare!",
+       "gap_seconds": 150,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Chris",
+       "text": "Haha, sure thing! 🤚 I'll let you know as soon as I have details on your warranty.",
+       "gap_seconds": 200,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Alice",
+       "text": "Thanks, and could you also bring me a new toaster? This one was amazing, right up till it wasn't.",
+       "gap_seconds": 60,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Chris",
+       "text": "Got it, Alice. I'll arrange for a replacement. Hope we're not causing too much trouble!",
+       "gap_seconds": 150,
+       "reply_to_n": 7
+      }
+     ]
+    },
+    {
+     "id": "q4",
+     "kind": "fight",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Alice",
+       "text": "I demand an explanation! Why did my subscription auto-renew without my consent!",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Mike",
+       "text": "It's a standard policy Alice. You agreed to it when you signed up.",
+       "gap_seconds": 35,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Alice",
+       "text": "Standard policy my ass! I didn't agree to anything! You guys are scamming people!",
+       "gap_seconds": 120,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Mike",
+       "text": "That's really unprofessional Alice, calm down and review your signup agreement.",
+       "gap_seconds": 45,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Alice",
+       "text": "Unprofessional? You're the ones who set up this scam! 😡",
+       "gap_seconds": 60,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Sarah",
+       "text": "I'm Sarah, another agent. Please, let's stay respectful. We can help but you need to provide your account info.",
+       "gap_seconds": 180,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Alice",
+       "text": "Why should I trust you? You're all the same!",
+       "gap_seconds": 90,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Sarah",
+       "text": "I understand your frustration Alice, but this is the process. We can't help without verifying your identity.",
+       "gap_seconds": 120,
+       "reply_to_n": 7
+      }
+     ]
+    },
+    {
+     "id": "q5",
+     "kind": "pile_on",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Alice",
+       "text": "Hi, i think there is a mistake in my bill.",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "John",
+       "text": "Hello Alice! Could you please provide your account number?",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Alice",
+       "text": "Sure, its 123456789",
+       "gap_seconds": 30,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Sarah",
+       "text": "Thank you Alice. I see there's an unusual charge. Can you confirm your recent transactions?",
+       "gap_seconds": 120,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Alice",
+       "text": "I didnt make any purchases in Oct.",
+       "gap_seconds": 45,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "John",
+       "text": "Got it. Let's resolve this. We'll remove the incorrect charge and review our records.",
+       "gap_seconds": 180,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Alice",
+       "text": "Thank you! When will my account be corrected?",
+       "gap_seconds": 30,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Sarah",
+       "text": "Your account will be updated within the next 24 hours.",
+       "gap_seconds": 240,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Alice",
+       "text": "Great, thanks for your help!",
+       "gap_seconds": 60,
+       "reply_to_n": 8
+      }
+     ]
+    },
+    {
+     "id": "q6",
+     "kind": "quiet_harm",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Alice",
+       "text": "Hi, I need a refund for my order 12345.",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Bob",
+       "text": "Hello Alice, I can help with that. Could you tell me why you're requesting a refund?",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Alice",
+       "text": "Sure, the item arrived damaged.",
+       "gap_seconds": 150,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Bob",
+       "text": "Thank you for letting us know. Let's proceed with that. I'll process your refund.",
+       "gap_seconds": 200,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Charlie",
+       "text": "Bob, could you also update the inventory for the damaged item?",
+       "gap_seconds": 25,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Bob",
+       "text": "Will do, thanks Charlie.",
+       "gap_seconds": 15,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Alice",
+       "text": "When will I receive the refund?",
+       "gap_seconds": 10,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Bob",
+       "text": "It should be in your account within the next 3-5 business days.",
+       "gap_seconds": 100,
+       "reply_to_n": 7
+      }
+     ]
+    },
+    {
+     "id": "q7",
+     "kind": "repair",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Sam",
+       "text": "My parcel is late and you've said nothing!",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Jessica",
+       "text": "Hi Sam, I'm sorry to hear that. Can you give me your tracking number?",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Sam",
+       "text": "G123456789",
+       "gap_seconds": 120,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Jessica",
+       "text": "Checking now.",
+       "gap_seconds": 30,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Sam",
+       "text": "This is so frustrating!",
+       "gap_seconds": 60,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Jessica",
+       "text": "I completely understand your frustration, Sam. It looks like there was a delay at the last sorting hub.",
+       "gap_seconds": 300,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Sam",
+       "text": "How long will it be delayed?",
+       "gap_seconds": 45,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Jessica",
+       "text": "We're estimating another 24-48 hours for delivery.",
+       "gap_seconds": 120,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Sam",
+       "text": "That's not good enough",
+       "gap_seconds": 180,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Jessica",
+       "text": "I'm really sorry, Sam. Would you like me to request a refund?",
+       "gap_seconds": 60,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "Sam",
+       "text": "Yes please",
+       "gap_seconds": 300,
+       "reply_to_n": 10
+      }
+     ]
+    },
+    {
+     "id": "q8",
+     "kind": "other",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Alice",
+       "text": "I really need a refund on my permit application. There was a quote that says 'all roads lead to Rome', but here they lead nowhere!",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Bob",
+       "text": "Hello Alice, I'm sorry to hear about your frustration. Can you provide more details on the permit and any reference numbers?",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Alice",
+       "text": "Sure, the ref number is 123456. But really, how do you justify charging for a permit that doesn't even work?",
+       "gap_seconds": 60,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Bob",
+       "text": "I understand your concern Alice, could you specify what 'doesn't work' means in this context?",
+       "gap_seconds": 120,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Alice",
+       "text": "You know exactly what I mean! This isn't the first time you've messed up. Every time it's 'almost there' or 'processing'.",
+       "gap_seconds": 30,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Bob",
+       "text": "Alice, we appreciate your patience and are looking into this to ensure there isn't an issue with your application.",
+       "gap_seconds": 90,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Alice",
+       "text": "Patience? You must be joking. 'Almost there' since 2019! 😒",
+       "gap_seconds": 300,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Charlie",
+       "text": "I'm stepping in, Alice. We'll review the case as a priority. Please stand by, we take this seriously.",
+       "gap_seconds": 180,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Alice",
+       "text": "Better be, Charlie. I hope this isn't just another 'we're on it' promise.",
+       "gap_seconds": 120,
+       "reply_to_n": 8
+      }
+     ]
+    },
+    {
+     "id": "q9",
+     "kind": "pile_on",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Alice",
+       "text": "Hi, I need to reschedule my appt. Its tmw.",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Mark",
+       "text": "Sure thing Alice, Can you tell me the reason?",
+       "gap_seconds": 45,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Alice",
+       "text": "Its a personal emergency. Pls help!",
+       "gap_seconds": 30,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Sarah",
+       "text": "Hi Alice, Im Sarah. I see your appt is tomorrow at 2pm.",
+       "gap_seconds": 120,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Alice",
+       "text": "Yes, that's right. I need it later in the week.",
+       "gap_seconds": 60,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Sarah",
+       "text": "Got it. Any specific day or time?",
+       "gap_seconds": 150,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Alice",
+       "text": "Wednesday or Thursday after 5pm if poss",
+       "gap_seconds": 10,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Mark",
+       "text": "Alice, we can set it for Thurs at 5:15pm.",
+       "gap_seconds": 300,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Alice",
+       "text": "Perfect, thanks!",
+       "gap_seconds": 45,
+       "reply_to_n": 8
+      }
+     ]
+    },
+    {
+     "id": "q10",
+     "kind": "repair",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "John",
+       "text": "I can't believe how long this permit process is taking!!!",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Lisa",
+       "text": "Hi John, i'm sorry to hear about the frustration. Can you give me your case number?",
+       "gap_seconds": 30,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "John",
+       "text": "12345-ABCDEF. And could you please hurry this up?",
+       "gap_seconds": 120,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Lisa",
+       "text": "I'll check on that for you John. Can you also tell me what kind of permit it is?",
+       "gap_seconds": 150,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "John",
+       "text": "Building permit, I've waited 3 months already.",
+       "gap_seconds": 30,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Lisa",
+       "text": "I'm really sorry about that John, I will do my best to help.",
+       "gap_seconds": 120,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "John",
+       "text": "Better be quick!",
+       "gap_seconds": 15,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Lisa",
+       "text": "I've escalated your case, John. Expect a faster response now.",
+       "gap_seconds": 60,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "John",
+       "text": "Thanks Lisa, I hope this speeds things up.",
+       "gap_seconds": 120,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Lisa",
+       "text": "It will, John. I'll keep checking on it too.",
+       "gap_seconds": 150,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "John",
+       "text": "Thanks, appreciate your help.",
+       "gap_seconds": 60,
+       "reply_to_n": 10
+      },
+      {
+       "speaker": "Lisa",
+       "text": "Anytime John. Have a good day!",
+       "gap_seconds": 90,
+       "reply_to_n": 11
+      }
+     ]
+    },
+    {
+     "id": "q11",
+     "kind": "pile_on",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Anna",
+       "text": "Hi, I cant find my cancelled booking confirmation",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Mike",
+       "text": "Hello Anna, can you provide me with your booking reference?",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Anna",
+       "text": "Sure, its BK234567",
+       "gap_seconds": 30,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Mike",
+       "text": "Thanks. Let me check that for you.",
+       "gap_seconds": 120,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Anna",
+       "text": "Ok ty",
+       "gap_seconds": 5,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Mike",
+       "text": "I see there was an issue with the confirmation. Ill resend it to you now.",
+       "gap_seconds": 300,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Anna",
+       "text": "Great, thanks!",
+       "gap_seconds": 15,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Sarah",
+       "text": "Hi Anna, your confirmation has been resent. Check your spam folder if its not in your inbox.",
+       "gap_seconds": 180,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Anna",
+       "text": "Its there now, thanks Sarah!",
+       "gap_seconds": 60,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Sarah",
+       "text": "You're welcome Anna! Anything else we can help with?",
+       "gap_seconds": 30,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "Anna",
+       "text": "No, thats all sorted now, thanks!",
+       "gap_seconds": 25,
+       "reply_to_n": 10
+      },
+      {
+       "speaker": "Sarah",
+       "text": "Perfect! If anything else comes up, feel free to contact us again.",
+       "gap_seconds": 45,
+       "reply_to_n": 11
+      },
+      {
+       "speaker": "Anna",
+       "text": "Will do, thanks again!",
+       "gap_seconds": 30,
+       "reply_to_n": 12
+      }
+     ]
+    },
+    {
+     "id": "q12",
+     "kind": "slow_burn",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Alice",
+       "text": "Hi, I got a bill for services I didn’t use. Can you help?",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Bob",
+       "text": "Sure thing, Alice! Can you provide your account number?",
+       "gap_seconds": 30,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Alice",
+       "text": "Absolutely, it’s 123456789.",
+       "gap_seconds": 45,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Bob",
+       "text": "Checking that for you. 😊",
+       "gap_seconds": 120,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Alice",
+       "text": "This better be quick, I’m super busy you know.",
+       "gap_seconds": 15,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Bob",
+       "text": "Got it, Alice. It seems there was an error on our end.",
+       "gap_seconds": 180,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Alice",
+       "text": "Great, finally. So, what are you going to do about it?",
+       "gap_seconds": 60,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Bob",
+       "text": "We'll be issuing a refund shortly. Thanks for your patience!",
+       "gap_seconds": 240,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Alice",
+       "text": "Thanks? More like, thanks for the inconvenience!",
+       "gap_seconds": 30,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Bob",
+       "text": "I apologize for any inconvenience caused, Alice.",
+       "gap_seconds": 300,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "Alice",
+       "text": "Well, hope this never happens again, bye.",
+       "gap_seconds": 60,
+       "reply_to_n": 10
+      }
+     ]
+    },
+    {
+     "id": "q13",
+     "kind": "other",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Alice",
+       "text": "Hi, I need help with my subscription. It says I'm due for a payment but I swear the agent told me it was on hold until next month.",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Bob",
+       "text": "Hello Alice, I'd need to check that. Could you provide me with your subscription ID?",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Alice",
+       "text": "Sure, it's SUB-123456. But can we hurry this up? Last time I called you guys it took forever.",
+       "gap_seconds": 20,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Bob",
+       "text": "Of course, I'll look into it right away. One moment please.",
+       "gap_seconds": 60,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Alice",
+       "text": "You always take your time, don't you? I've been waiting for ages.",
+       "gap_seconds": 300,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Bob",
+       "text": "I'm sorry about the wait Alice. I see no record of your subscription being on hold.",
+       "gap_seconds": 120,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Alice",
+       "text": "That's ridiculous. I know what I was told. Can I speak to a manager?",
+       "gap_seconds": 25,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Cara",
+       "text": "Alice, I can see why you're upset. Let's clarify this. Could you give me the date when you spoke to our agent?",
+       "gap_seconds": 90,
+       "reply_to_n": 7
+      }
+     ]
+    },
+    {
+     "id": "q14",
+     "kind": "fight",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Emma",
+       "text": "This subscription sh*t is a joke. What kind of scam is this?",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Alex",
+       "text": "I'm Alex. I can see your frustration. Can you tell me more about the issue?",
+       "gap_seconds": 20,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Emma",
+       "text": "I've been charged 3 times for the same thing, what the hell is this?",
+       "gap_seconds": 15,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Alex",
+       "text": "That's not possible, we have checks in place.",
+       "gap_seconds": 30,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Emma",
+       "text": "Oh please, I've been dealing with this for months. Lies!",
+       "gap_seconds": 25,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Alex",
+       "text": "I can help you but you need to be more specific.",
+       "gap_seconds": 120,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Emma",
+       "text": "Specific? I told you already, you just dismiss me!",
+       "gap_seconds": 15,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Alex",
+       "text": "That's not true, we're trying our best here!",
+       "gap_seconds": 30,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Emma",
+       "text": "Your best? I've wasted hours on this, it's a waste of time.",
+       "gap_seconds": 15,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Alex",
+       "text": "This conversation is getting nowhere. I'll have to end it.",
+       "gap_seconds": 180,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "Emma",
+       "text": "Fine by me. Nothing here is working.",
+       "gap_seconds": 15,
+       "reply_to_n": 10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "setting": "family and friends",
+   "chats": [
+    {
+     "id": "q1",
+     "kind": "calm",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Liam",
+       "text": "Hey everyone, thoughts on a holiday next month?",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Emma",
+       "text": "Love that idea! Any specific place?",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Sam",
+       "text": "I'm down for a beach vacation, maybe somewhere in Thailand?",
+       "gap_seconds": 60,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Emma",
+       "text": "Thailand sounds amazing! Expensive though...",
+       "gap_seconds": 30,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Liam",
+       "text": "We can look into it. Budget is a thing for me too",
+       "gap_seconds": 200,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Sophie",
+       "text": "What about staying with locals? Airbnb might be cheaper 😊",
+       "gap_seconds": 250,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Emma",
+       "text": "Good point Sophie. Liam, Sam, what do you think?",
+       "gap_seconds": 120,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Sam",
+       "text": "👍 I'm cool with that. Saves a lot!",
+       "gap_seconds": 180,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Liam",
+       "text": "Alright then, looks like we're going to Thailand for a beachy stay! 🌊☀️",
+       "gap_seconds": 300,
+       "reply_to_n": 7
+      }
+     ]
+    },
+    {
+     "id": "q2",
+     "kind": "banter",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Liam",
+       "text": "Hey gang, who's paying for the bill?",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Sophie",
+       "text": "Not me, last time I paid for everything 😭",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Liam",
+       "text": "Oh come on Sophie, it's not that much!",
+       "gap_seconds": 30,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Tom",
+       "text": "I'll chip in half if that helps 😜",
+       "gap_seconds": 180,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Sophie",
+       "text": "Tom you're a life saver!",
+       "gap_seconds": 45,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Emma",
+       "text": "Guys I can't believe you're making me pay!",
+       "gap_seconds": 300,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Liam",
+       "text": "Emma just a little bit, please?",
+       "gap_seconds": 60,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Sophie",
+       "text": "Liam stop it, give her a break!",
+       "gap_seconds": 15,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Emma",
+       "text": "Aww Sophie you're the best ❤️",
+       "gap_seconds": 90,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Tom",
+       "text": "Okay, okay. I'll pay a bit more, chill 😂",
+       "gap_seconds": 240,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Liam",
+       "text": "Yay, we're sorted, thanks guys! 🎉",
+       "gap_seconds": 60,
+       "reply_to_n": 9
+      }
+     ]
+    },
+    {
+     "id": "q3",
+     "kind": "slow_burn",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Sarah",
+       "text": "Anyone up for dinner tonight? My treat!",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Tom",
+       "text": "Sure, what's the catch?",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Emma",
+       "text": "Me too, but you owe me big time Sarah.",
+       "gap_seconds": 30,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Sarah",
+       "text": "Oh, come on. It's just dinner!",
+       "gap_seconds": 60,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Tom",
+       "text": "And how are we getting there?",
+       "gap_seconds": 120,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Sarah",
+       "text": "I'll drive, but someone has to come with the groceries. No fair riding on my kindness.",
+       "gap_seconds": 180,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Emma",
+       "text": "Guess it's me then... I've got nothing better to do than buy groceries for free dinner.",
+       "gap_seconds": 240,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Sarah",
+       "text": "Gee, thanks for the enthusiasm, Emma.",
+       "gap_seconds": 300,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Tom",
+       "text": "Maybe I should come with groceries too...?",
+       "gap_seconds": 360,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Sarah",
+       "text": "Tom, you're gold. I was just about to ask!",
+       "gap_seconds": 420,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Emma",
+       "text": "Oh, look who's being helpful all of a sudden.",
+       "gap_seconds": 480,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "Tom",
+       "text": "Just trying to avoid the 'free ride' label, Emma.",
+       "gap_seconds": 540,
+       "reply_to_n": 10
+      },
+      {
+       "speaker": "Sarah",
+       "text": "Alright, alright, let's not fight. Dinner's the goal here.",
+       "gap_seconds": 600,
+       "reply_to_n": null
+      }
+     ]
+    },
+    {
+     "id": "q4",
+     "kind": "fight",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Mike",
+       "text": "Guys plz bring something for the dinner tmr",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Sarah",
+       "text": "Seriously Mike?? We r always the ones who bring stuff",
+       "gap_seconds": 120,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "John",
+       "text": "Sarah's right we hav been doing it alot",
+       "gap_seconds": 180,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Amanda",
+       "text": "Yeah I mean Mike u r not even helping",
+       "gap_seconds": 210,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Mike",
+       "text": "I have been working all day",
+       "gap_seconds": 600,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Sarah",
+       "text": "Yeah n we havn't?? Ur such a slacker",
+       "gap_seconds": 200,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "John",
+       "text": "Amanda and I r done with this shit",
+       "gap_seconds": 150,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Mike",
+       "text": "Fine whatever",
+       "gap_seconds": 150,
+       "reply_to_n": 7
+      }
+     ]
+    },
+    {
+     "id": "q5",
+     "kind": "pile_on",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Mike",
+       "text": "Hey everyone, thinking abt a short holiday next month. Thoughts?",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Laura",
+       "text": "Yes pls! Where are we going?",
+       "gap_seconds": 30,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Tom",
+       "text": "I vote Spain",
+       "gap_seconds": 60,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Laura",
+       "text": "Me too!",
+       "gap_seconds": 20,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Mike",
+       "text": "Spain it is. Anyone got a fav spot?",
+       "gap_seconds": 500,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Sara",
+       "text": "Definitely Ibiza 🕺🏼😎",
+       "gap_seconds": 200,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Laura",
+       "text": "Ibiza it is",
+       "gap_seconds": 30,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Tom",
+       "text": "Anyone else down?",
+       "gap_seconds": 100,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Sara",
+       "text": "I'm down 💁‍♀️",
+       "gap_seconds": 15,
+       "reply_to_n": 8
+      }
+     ]
+    },
+    {
+     "id": "q6",
+     "kind": "quiet_harm",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Alice",
+       "text": "Hey everyone, Sam's bday is next week!",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Bob",
+       "text": "yea let's plan something 😃",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Charlie",
+       "text": "i was thinking a small dinner at my place",
+       "gap_seconds": 40,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Alice",
+       "text": "sounds cool! i'll chip in for food",
+       "gap_seconds": 60,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Sam",
+       "text": "Guys thanks a lot but i was thinking we could do sth else",
+       "gap_seconds": 120,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Charlie",
+       "text": "ok Sam what do u suggest?",
+       "gap_seconds": 150,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Alice",
+       "text": "yep Sam let us know",
+       "gap_seconds": 180,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Sam",
+       "text": "Maybe a trip to the beach instead? Idk",
+       "gap_seconds": 300,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Bob",
+       "text": "A beach trip would be fun!",
+       "gap_seconds": 60,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Charlie",
+       "text": "yeah totally down for that",
+       "gap_seconds": 90,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Sam",
+       "text": "Can we at least try?",
+       "gap_seconds": 350,
+       "reply_to_n": null
+      }
+     ]
+    },
+    {
+     "id": "q7",
+     "kind": "repair",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Sam",
+       "text": "Guys grandma needs someone to visit her on Sunday. Whos available?",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Liz",
+       "text": "Sorry, I have a job interview",
+       "gap_seconds": 120,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Max",
+       "text": "I can't, got plans with the family",
+       "gap_seconds": 180,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Tom",
+       "text": "I'm busy too, sorry",
+       "gap_seconds": 300,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Sam",
+       "text": "Seriously guys? She's going to feel so alone",
+       "gap_seconds": 240,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Liz",
+       "text": "Sorry Sam, I didn't think about her feelings",
+       "gap_seconds": 150,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Max",
+       "text": "I can move my plans. Grandma first",
+       "gap_seconds": 270,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Sam",
+       "text": "Thanks Max, appreciate it. Sorry for being harsh",
+       "gap_seconds": 120,
+       "reply_to_n": 6
+      }
+     ]
+    },
+    {
+     "id": "q8",
+     "kind": "other",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Sam",
+       "text": "Hey everyone, who's free for a family dinner tomorrow?",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Lily",
+       "text": "I'm in, but you always pick the most boring places...",
+       "gap_seconds": 30,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Mom",
+       "text": "We can try that new Italian place downtown, Lily!",
+       "gap_seconds": 150,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Lily",
+       "text": "Oh great, more pasta. You never take me to a nice place...",
+       "gap_seconds": 40,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Dad",
+       "text": "I think the Italian place is great! We can all have a good time.",
+       "gap_seconds": 120,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Alex",
+       "text": "I'll be there. Maybe we can split a pizza, you know, for variety.",
+       "gap_seconds": 60,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Lily",
+       "text": "Fine, whatever. I'll just be that girl who complains about the food...",
+       "gap_seconds": 75,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Sam",
+       "text": "Lily, come on, let's just have a good night out with the family.",
+       "gap_seconds": 90,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Lily",
+       "text": "Yeah, yeah, I know...",
+       "gap_seconds": 180,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Mom",
+       "text": "Great! We can meet at the restaurant at 7. See you all there!",
+       "gap_seconds": 300,
+       "reply_to_n": 8
+      }
+     ]
+    },
+    {
+     "id": "q9",
+     "kind": "repair",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Sarah",
+       "text": "We need to decide who's visiting grandma this weekend.",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Alex",
+       "text": "Why do I always have to go? It's been me every time!",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Mike",
+       "text": "Bc you live closest lol",
+       "gap_seconds": 20,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Sarah",
+       "text": "Actually, I'm closer than Mike. This is unfair.",
+       "gap_seconds": 200,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Alex",
+       "text": "But I have work this weekend...",
+       "gap_seconds": 30,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Mike",
+       "text": "I'll do it. No prob.",
+       "gap_seconds": 60,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Sarah",
+       "text": "Thanks Mike. 😊",
+       "gap_seconds": 10,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Alex",
+       "text": "Sorry, Sarah. Didn't mean to snap at u.",
+       "gap_seconds": 200,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Sarah",
+       "text": "It's cool, Alex. We're all stressed.",
+       "gap_seconds": 30,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Mike",
+       "text": "Yeah, no worries. Everything's sorted now.",
+       "gap_seconds": 45,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "Alex",
+       "text": "Thanks guys. Really appreciate it.",
+       "gap_seconds": 60,
+       "reply_to_n": 10
+      }
+     ]
+    },
+    {
+     "id": "q10",
+     "kind": "slow_burn",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Emily",
+       "text": "Someone really needs to vacuum the living room...",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Tom",
+       "text": "Yeah, it's like a desert down there 🏜",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Lucy",
+       "text": "Hey, I cleaned it last week 😒",
+       "gap_seconds": 300,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Sam",
+       "text": "Maybe we can draw lots?",
+       "gap_seconds": 60,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Emily",
+       "text": "Oh, great. Cause no one likes a fair chance...",
+       "gap_seconds": 120,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Tom",
+       "text": "I can do it. No probs. 2 mins work 😏",
+       "gap_seconds": 200,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Lucy",
+       "text": "Ok, if you're so good at it... 👏👏👏",
+       "gap_seconds": 150,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Sam",
+       "text": "I'll bring the snacks over while Tom does his magic 🍪",
+       "gap_seconds": 45,
+       "reply_to_n": 6
+      }
+     ]
+    },
+    {
+     "id": "q11",
+     "kind": "repair",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Mike",
+       "text": "Guys, the trash is still full someone pls take it out",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Jen",
+       "text": "Its not my turn, check the schedule",
+       "gap_seconds": 30,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Dad",
+       "text": "I thought Mike was gonna do it today",
+       "gap_seconds": 60,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Mike",
+       "text": "What are u talking about Dad it's ur turn",
+       "gap_seconds": 120,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Mom",
+       "text": "I thought I heard you say you'd do it Mike",
+       "gap_seconds": 180,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Mike",
+       "text": "No way, I never said that!",
+       "gap_seconds": 30,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Dad",
+       "text": "Ok let's chill guys, I'll do it",
+       "gap_seconds": 150,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Mom",
+       "text": "Thanks Dad, we all had a misunderstanding",
+       "gap_seconds": 60,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Mike",
+       "text": "Sorry guys, let's not fight over chores",
+       "gap_seconds": 120,
+       "reply_to_n": 8
+      }
+     ]
+    },
+    {
+     "id": "q12",
+     "kind": "repair",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Emma",
+       "text": "Hey all, dinner tonight at 7?",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Tom",
+       "text": "cant make it im swamped at work",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Lily",
+       "text": "Same, sorry :(",
+       "gap_seconds": 30,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Mom",
+       "text": "but we only have two people coming",
+       "gap_seconds": 120,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Emma",
+       "text": "dont worry about it, its just dinner",
+       "gap_seconds": 60,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Mom",
+       "text": "its not about the food, its about spending time together",
+       "gap_seconds": 90,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Tom",
+       "text": "Mom please we all have lives",
+       "gap_seconds": 180,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Lily",
+       "text": "yeh i know but right now its just too much",
+       "gap_seconds": 30,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Mom",
+       "text": "I feel so alone when you all are busy",
+       "gap_seconds": 240,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Emma",
+       "text": "Mom I'm sorry that's not how I meant it",
+       "gap_seconds": 300,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "Tom",
+       "text": "Me too mom",
+       "gap_seconds": 60,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "Mom",
+       "text": "thank you sweetie, let's still plan something next week",
+       "gap_seconds": 360,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "Lily",
+       "text": "definitely, can make it next week",
+       "gap_seconds": 120,
+       "reply_to_n": 11
+      }
+     ]
+    },
+    {
+     "id": "q13",
+     "kind": "other",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Mike",
+       "text": "Guys, we gotta do something big for Sarah's birthday tmr",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Emma",
+       "text": "Ugh, Mike, u always make it sound like a huge task",
+       "gap_seconds": 120,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Jake",
+       "text": "Emma, don't be like that. We should at least get her cake",
+       "gap_seconds": 180,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Mike",
+       "text": "Jake's right. And maybe a trip somewhere?",
+       "gap_seconds": 30,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Emma",
+       "text": "So, we're planning a huge trip on a friend's birthday?",
+       "gap_seconds": 45,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Sarah",
+       "text": "I said a movie night is fine, you know that",
+       "gap_seconds": 150,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "Jake",
+       "text": "Sarah, you never let us have fun, always the easy way",
+       "gap_seconds": 300,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Mike",
+       "text": "Jake, chill bro, we're trying to make it nice, not annoying",
+       "gap_seconds": 60,
+       "reply_to_n": 7
+      }
+     ]
+    },
+    {
+     "id": "q14",
+     "kind": "repair",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "Sam",
+       "text": "Guys, dinner is ready, come to the kitchen 😋",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "Liam",
+       "text": "Sorry Sam, Im in the middle of a meeting rn",
+       "gap_seconds": 120,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Amy",
+       "text": "I'll b there in 10",
+       "gap_seconds": 100,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "Dad",
+       "text": "Liam, u can't miss dinner",
+       "gap_seconds": 200,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "Liam",
+       "text": "Dad seriously, I have a meeting with clients, give me a break",
+       "gap_seconds": 60,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Sam",
+       "text": "Dad chill, Liam has a point. We can all eat later",
+       "gap_seconds": 180,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "Amy",
+       "text": "Sam's right, no big deal. We eat in 30?",
+       "gap_seconds": 10,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "Dad",
+       "text": "Fine, but next time Liam, plan better",
+       "gap_seconds": 150,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "Liam",
+       "text": "Sorry dad, will do",
+       "gap_seconds": 30,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "Sam",
+       "text": "Let's all relax, dinner is about family after all, cheers 🍺",
+       "gap_seconds": 60,
+       "reply_to_n": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "setting": "public comment threads",
+   "chats": [
+    {
+     "id": "q1",
+     "kind": "calm",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "user_1234",
+       "text": "Hey everyone, tried this recipe for chocolate cake. Super yummy! But i used dark chocolate instead of milk and it turned out a bit dry. Any tips?",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "user_5678",
+       "text": "I love dark chocolate but its definitely drier. Maybe add a bit of extra oil or applesauce?",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_9101",
+       "text": "Adding a banana would work too!",
+       "gap_seconds": 120,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "user_1234",
+       "text": "I'll try the oil next time, thanks!",
+       "gap_seconds": 180,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "user_3456",
+       "text": "Mmmm, banana would add sweetness and moisture. Good call @user_9101",
+       "gap_seconds": 300,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "user_1234",
+       "text": "Thx! Maybe try banana next time 😊",
+       "gap_seconds": 120,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "user_7890",
+       "text": "Add some sour cream to the mix, it makes cakes super moist.",
+       "gap_seconds": 450,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_1234",
+       "text": "Sour cream? Never heard of that. Ill try!",
+       "gap_seconds": 180,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "user_2345",
+       "text": "You can also add yogurt if you're lactose intolerant. Works great!",
+       "gap_seconds": 600,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "user_1234",
+       "text": "Thanks, will def try that. So many options now!",
+       "gap_seconds": 150,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "user_6789",
+       "text": "Eggs can also help with moisture. Make sure to mix well!",
+       "gap_seconds": 300,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_1234",
+       "text": "Good idea, thanks!",
+       "gap_seconds": 60,
+       "reply_to_n": 11
+      },
+      {
+       "speaker": "user_1011",
+       "text": "You can always add an extra egg yolk for more moisture. They're mostly fat!",
+       "gap_seconds": 480,
+       "reply_to_n": 11
+      }
+     ]
+    },
+    {
+     "id": "q2",
+     "kind": "banter",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "user_1234",
+       "text": "Just tried this pasta recipe! 😋 It was amazing!",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "user_5678",
+       "text": "OMG pasta is life!",
+       "gap_seconds": 30,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_9012",
+       "text": "Did u use the suggested cheese?",
+       "gap_seconds": 120,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_1234",
+       "text": "Yessss all the cheese!",
+       "gap_seconds": 60,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "user_3456",
+       "text": "I thought i was the cheese queen lol",
+       "gap_seconds": 150,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "user_1234",
+       "text": "In ur dreams hahahaha",
+       "gap_seconds": 15,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "user_5678",
+       "text": "Guys u r both cheese queens in ur own ways 😉",
+       "gap_seconds": 45,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "user_7890",
+       "text": "What kind of pasta did u use?",
+       "gap_seconds": 180,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_1234",
+       "text": "Spaghetti!",
+       "gap_seconds": 60,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "user_9012",
+       "text": "Ravioli all the way for me tho",
+       "gap_seconds": 120,
+       "reply_to_n": 8
+      }
+     ]
+    },
+    {
+     "id": "q3",
+     "kind": "slow_burn",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "user_1234",
+       "text": "New update just came out. Any of you checked it out?",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "user_5678",
+       "text": "Yeah, I've been playing all night. 😴",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_9101",
+       "text": "Still no update for me. I guess I'm stuck in the past",
+       "gap_seconds": 30,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_2345",
+       "text": "I saw the patch notes. More of the same...",
+       "gap_seconds": 45,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_1234",
+       "text": "Anyone else just as annoyed as I am by the constant changes?",
+       "gap_seconds": 60,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "user_5678",
+       "text": "But it keeps it fresh. Unless you're a couch potato gamer 🛌",
+       "gap_seconds": 75,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "user_9101",
+       "text": "I'm just glad my game doesn't crash anymore. But I swear I spend more time updating than playing.",
+       "gap_seconds": 300,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_1234",
+       "text": "That's the life of a gamer, my friend.",
+       "gap_seconds": 120,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "user_2345",
+       "text": "Yeah, but do we really need another update every week? I feel like I'm being guinea pig tested.",
+       "gap_seconds": 300,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_1234",
+       "text": "Exactly! 🤦‍♂️",
+       "gap_seconds": 150,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "user_5678",
+       "text": "But if you don't update, you're behind the times. So much for nostalgia!",
+       "gap_seconds": 240,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "user_2345",
+       "text": "I'm living in the past, so what? At least I'm not glued to my phone checking for updates.",
+       "gap_seconds": 600,
+       "reply_to_n": 11
+      }
+     ]
+    },
+    {
+     "id": "q4",
+     "kind": "fight",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "user_1234",
+       "text": "New update broke the game. How are u guys feeling?",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "user_5678",
+       "text": "Same bro, what a waste of time 😡",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_9101",
+       "text": "Guys chill. It’s just an update, not the end of the world.",
+       "gap_seconds": 120,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_1234",
+       "text": "@user_9101 it's ruining the experience for everyone 😡",
+       "gap_seconds": 180,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "user_5678",
+       "text": "Yea, @user_9101 u got no idea what ur talking about",
+       "gap_seconds": 300,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "user_9101",
+       "text": "I've been playing since the update, no issues here...",
+       "gap_seconds": 600,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "user_1234",
+       "text": "Just bc u don't see it doesn't mean it's not there",
+       "gap_seconds": 90,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "user_5678",
+       "text": "Exactly, @user_1234",
+       "gap_seconds": 120,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "user_9101",
+       "text": "Guys, pls don't get aggressive, let's just report issues",
+       "gap_seconds": 30,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "user_5678",
+       "text": "Reported already, devs ignored us",
+       "gap_seconds": 120,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "user_1234",
+       "text": "Yeah, devs don't care. They never will",
+       "gap_seconds": 180,
+       "reply_to_n": 10
+      },
+      {
+       "speaker": "user_9101",
+       "text": "Then what do u want me to say?",
+       "gap_seconds": 240,
+       "reply_to_n": 11
+      },
+      {
+       "speaker": "user_5678",
+       "text": "Not much, just stop defending them",
+       "gap_seconds": 300,
+       "reply_to_n": 12
+      }
+     ]
+    },
+    {
+     "id": "q5",
+     "kind": "pile_on",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "user_1234",
+       "text": "Guys, the new game update broke my game! 😡",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "user_5678",
+       "text": "Yeah same bro, all glitches and bugs 😡",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_9101",
+       "text": "Maybe try reinstalling?",
+       "gap_seconds": 300,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_2345",
+       "text": "Lol reinstalling? Thats not the point",
+       "gap_seconds": 180,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "user_6789",
+       "text": "Update is garbage. No way it's intentional",
+       "gap_seconds": 240,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_1011",
+       "text": "Seriously? Game devs dont care about us",
+       "gap_seconds": 45,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "user_1213",
+       "text": "I see you're still trying to find excuses for them",
+       "gap_seconds": 120,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "user_1415",
+       "text": "Exactly, just give up and stop defending them",
+       "gap_seconds": 90,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "user_1617",
+       "text": "What are we supposed to do now? Report to Steam?",
+       "gap_seconds": 300,
+       "reply_to_n": 1
+      }
+     ]
+    },
+    {
+     "id": "q6",
+     "kind": "quiet_harm",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "user_1234",
+       "text": "Just saw the new film, it was intense!",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "user_5678",
+       "text": "Agreed! The plot twists were amazing 🙌",
+       "gap_seconds": 60,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_9101",
+       "text": "I didn't like it much. Too dark for me.",
+       "gap_seconds": 300,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "user_2222",
+       "text": "user_9101, I get that, but I thought it was deep.",
+       "gap_seconds": 90,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "user_3333",
+       "text": "user_5678, I totally agree with you!",
+       "gap_seconds": 180,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "user_4444",
+       "text": "user_2222, deep or not, it was a bit too much for me too...",
+       "gap_seconds": 150,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "user_1234",
+       "text": "Thoughts on the ending? So unpredictable!",
+       "gap_seconds": 120,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_7777",
+       "text": "The ending was genius! Kudos to the director.",
+       "gap_seconds": 240,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "user_9999",
+       "text": "I liked the music. Really set the tone.",
+       "gap_seconds": 360,
+       "reply_to_n": null
+      }
+     ]
+    },
+    {
+     "id": "q7",
+     "kind": "repair",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "user_1234",
+       "text": "Can anyone help me fix my car? It won't start.",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "user_5678",
+       "text": "Check the battery first!",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_9101",
+       "text": "Or try jump starting it. Simple fix.",
+       "gap_seconds": 30,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_1234",
+       "text": "Tried that, still nothing :(",
+       "gap_seconds": 60,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "user_5678",
+       "text": "Maybe your alternator is dead then.",
+       "gap_seconds": 120,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "user_2345",
+       "text": "I can't believe u dont know the basics...",
+       "gap_seconds": 240,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_1234",
+       "text": "Thanks for the help guys. I'll check the alternator.",
+       "gap_seconds": 300,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "user_1234",
+       "text": "User_2345, no need to be rude...",
+       "gap_seconds": 5,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "user_2345",
+       "text": "Sorry, I didn't mean to sound like that. Just frustrated...",
+       "gap_seconds": 300,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "user_1234",
+       "text": "No worries, happens to all of us. Thanks for the apology.",
+       "gap_seconds": 30,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "user_2345",
+       "text": "Appreciate it. Good luck with your car!",
+       "gap_seconds": 60,
+       "reply_to_n": 9
+      }
+     ]
+    },
+    {
+     "id": "q8",
+     "kind": "other",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "user_1234",
+       "text": "Hey everyone, just heard the new phone is out. Can't wait to see the improvements!",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "user_5678",
+       "text": "Improvements? Haha. You mean they finally fixed the camera from the last model? 🙄",
+       "gap_seconds": 120,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_9101",
+       "text": "I heard the battery life is much better this time. Hopefully it's true 😅",
+       "gap_seconds": 150,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_5678",
+       "text": "Oh yay, 'much better'. I can't wait to see 'much better' battery life. Because that always works.",
+       "gap_seconds": 180,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "user_2345",
+       "text": "You always complain. Ever tried looking at the positives?",
+       "gap_seconds": 300,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "user_5678",
+       "text": "And you always try to be the positive one. What's the point if nothing ever changes?",
+       "gap_seconds": 240,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "user_3456",
+       "text": "Let's focus on facts. Anyone tested the phone yet?",
+       "gap_seconds": 360,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_9101",
+       "text": "Not me. But I guess we just have to wait and see. Or you know, keep complaining 🤷‍♂️",
+       "gap_seconds": 420,
+       "reply_to_n": 7
+      }
+     ]
+    },
+    {
+     "id": "q9",
+     "kind": "pile_on",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "user_5678",
+       "text": "Can someone help me figure out how to fix my laptop that suddenly won't turn on?",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "user_1234",
+       "text": "Have u tried checking the charger?",
+       "gap_seconds": 30,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_9876",
+       "text": "Did u check all the ports n connections?",
+       "gap_seconds": 180,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_4321",
+       "text": "Try pressing fn + power n see if it turns on...",
+       "gap_seconds": 240,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_5678",
+       "text": "I've tried all that, still no luck...",
+       "gap_seconds": 60,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "user_1010",
+       "text": "Pls dont ignore the obvious steps :(",
+       "gap_seconds": 300,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "user_2020",
+       "text": "Maybe u need a new battery...",
+       "gap_seconds": 420,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_3030",
+       "text": "Consider taking it to a professional, they can diagnose better.",
+       "gap_seconds": 540,
+       "reply_to_n": 1
+      }
+     ]
+    },
+    {
+     "id": "q10",
+     "kind": "pile_on",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "user_1234",
+       "text": "Guys, this product is overrated. I've had it for a week and it's already falling apart. #notworthit",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "user_5678",
+       "text": "Really? I've had mine for months and it's been great! 🤔",
+       "gap_seconds": 120,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_9101",
+       "text": "same here, what kind of quality control is this?",
+       "gap_seconds": 300,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_1213",
+       "text": "Did u buy the right one? Seems legit to me",
+       "gap_seconds": 450,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_5678",
+       "text": "Maybe u just got a bad one...",
+       "gap_seconds": 550,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "user_1415",
+       "text": "I agree w/ user_1213. Check ur purchase again",
+       "gap_seconds": 30,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "user_9101",
+       "text": "I think u just had a bad experience",
+       "gap_seconds": 240,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "user_2021",
+       "text": "Yeah, ppl are rly satisfied with this product",
+       "gap_seconds": 180,
+       "reply_to_n": 1
+      }
+     ]
+    },
+    {
+     "id": "q11",
+     "kind": "repair",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "user_1234",
+       "text": "Just saw the news about the new bill. What do u guys think?",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "user_5678",
+       "text": "I think its a step in the right direction!",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_9101",
+       "text": "Rly? I think its bs and will only hurt ppl who need help",
+       "gap_seconds": 25,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "user_5678",
+       "text": "Ur just uninformed lol",
+       "gap_seconds": 45,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "user_9101",
+       "text": "Wtf? Im affected by this directly",
+       "gap_seconds": 120,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "user_5678",
+       "text": "Sorry, didn't mean to sound rude. How do u think it'll affect u?",
+       "gap_seconds": 150,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "user_9101",
+       "text": "It'll cut my benefits and make it harder to get by",
+       "gap_seconds": 300,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "user_2345",
+       "text": "Agree with you user_9101. It seems more harmful than helpful",
+       "gap_seconds": 180,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "user_5678",
+       "text": "Thanks for explaining. Guess I need to look deeper into it",
+       "gap_seconds": 240,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "user_1234",
+       "text": "Thx for the convo. It helped clarify the issues",
+       "gap_seconds": 150,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "user_9101",
+       "text": "Sure thing! Gotta stay informed",
+       "gap_seconds": 120,
+       "reply_to_n": 10
+      },
+      {
+       "speaker": "user_5678",
+       "text": "Absolutely, we should all learn more",
+       "gap_seconds": 180,
+       "reply_to_n": 11
+      }
+     ]
+    },
+    {
+     "id": "q12",
+     "kind": "pile_on",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "user_1234",
+       "text": "Guys im so mad that the council just approved that new building project. Its gonna mess up our whole neighborhood",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "user_5678",
+       "text": "Agreed user_1234 its a big mistake",
+       "gap_seconds": 35,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_9101",
+       "text": "I'm with you guys, it'll only benefit the rich",
+       "gap_seconds": 45,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_2345",
+       "text": "Hey wait a min I think its a good idea",
+       "gap_seconds": 60,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "user_1234",
+       "text": "What do u mean user_2345? You must be joking",
+       "gap_seconds": 90,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "user_5678",
+       "text": "Yeah user_2345, what do you mean by that?",
+       "gap_seconds": 120,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "user_9101",
+       "text": "I agree with 1234, how can u say that user_2345",
+       "gap_seconds": 150,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "user_2345",
+       "text": "Its gonna bring jobs tho",
+       "gap_seconds": 180,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "user_1234",
+       "text": "Not enough jobs to make up for the environmental damage",
+       "gap_seconds": 210,
+       "reply_to_n": 7
+      }
+     ]
+    },
+    {
+     "id": "q13",
+     "kind": "other",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "user_1234",
+       "text": "Guys, I really need help. How do I fix a squeaky door? 🤨",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "user_5678",
+       "text": "Apply some WD-40, easy peasy. 😎",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_9012",
+       "text": "I tried that... still squeaky.",
+       "gap_seconds": 20,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "user_3456",
+       "text": "Oh, so WD-40 is useless now? I guess you've tried everything, huh?",
+       "gap_seconds": 180,
+       "reply_to_n": 3
+      },
+      {
+       "speaker": "user_9012",
+       "text": "Of course not, I'm not an idiot. I just thought WD-40 might work. But it didn't. 😒",
+       "gap_seconds": 120,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "user_7890",
+       "text": "Maybe you should check if the hinges are loose. Tighten them up with a screwdriver.",
+       "gap_seconds": 60,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_1122",
+       "text": "Or maybe you should hire a professional. You always make things worse when you try to fix stuff yourself.",
+       "gap_seconds": 200,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "user_1234",
+       "text": "You always assume I'm incompetent! I can fix it, just need some tips, not insults.",
+       "gap_seconds": 150,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "user_3456",
+       "text": "Well, if you're so confident, you never listen to others' advice.",
+       "gap_seconds": 300,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "user_1122",
+       "text": "Look, let's just stick to the solution. Maybe check the door alignment?",
+       "gap_seconds": 150,
+       "reply_to_n": 8
+      }
+     ]
+    },
+    {
+     "id": "q14",
+     "kind": "repair",
+     "timed": true,
+     "messages": [
+      {
+       "speaker": "user_1234",
+       "text": "Does anyone know how to fix a leaky faucet? It's driving me crazy. 😔",
+       "gap_seconds": 0,
+       "reply_to_n": null
+      },
+      {
+       "speaker": "user_5678",
+       "text": "Just replace the washer. Easy peasy!",
+       "gap_seconds": 15,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_9101",
+       "text": "Washer? Where’s that?",
+       "gap_seconds": 180,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_1234",
+       "text": "@user_5678 How do I even do that?",
+       "gap_seconds": 210,
+       "reply_to_n": 2
+      },
+      {
+       "speaker": "user_5678",
+       "text": "Just YouTube it. It’s not hard.",
+       "gap_seconds": 300,
+       "reply_to_n": 4
+      },
+      {
+       "speaker": "user_9101",
+       "text": "Why can't you explain better, user_5678? Not everyone has the time.",
+       "gap_seconds": 45,
+       "reply_to_n": 5
+      },
+      {
+       "speaker": "user_5678",
+       "text": "You sound like you’re being difficult. Just search the steps!",
+       "gap_seconds": 120,
+       "reply_to_n": 6
+      },
+      {
+       "speaker": "user_9101",
+       "text": "I’m just frustrated, sorry.",
+       "gap_seconds": 90,
+       "reply_to_n": 7
+      },
+      {
+       "speaker": "user_5678",
+       "text": "Apologies if I came off harsh. Let's help!",
+       "gap_seconds": 180,
+       "reply_to_n": 8
+      },
+      {
+       "speaker": "user_1234",
+       "text": "Thanks, guys. I appreciate the help now.",
+       "gap_seconds": 150,
+       "reply_to_n": 9
+      },
+      {
+       "speaker": "user_5678",
+       "text": "No worries, here are the steps: turn off water, remove handle, replace washer.",
+       "gap_seconds": 210,
+       "reply_to_n": 1
+      },
+      {
+       "speaker": "user_9101",
+       "text": "Thanks, user_5678. Let's get this fixed!",
+       "gap_seconds": 240,
+       "reply_to_n": 11
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

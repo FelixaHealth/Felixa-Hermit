@@ -4,10 +4,10 @@ import json, logging, os, re, threading
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote
-import auth, config, store
+import auth, config, store, teach_routes
 
 WEB = os.path.join(config.ROOT, "web")
-PUBLIC = {"reset.html", "reset.js", "account.html", "account.js", "login.html", "login.js", "app.js", "style.css", "favicon.svg", "accept.html", "accept.js"}
+PUBLIC = {"reset.html", "reset.js", "account.html", "account.js", "login.html", "login.js", "app.js", "style.css", "favicon.svg", "accept.html", "accept.js", "teach.js", "teach.css"}
 TYPES = {"html": "text/html", "css": "text/css", "js": "text/javascript", "svg": "image/svg+xml"}
 CSP = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 log = logging.getLogger("hermit")
@@ -62,9 +62,9 @@ class H(BaseHTTPRequestHandler):
     def _cookie(self, value, max_age):
         return ("Set-Cookie", f"hermit_session={value}; Path=/; HttpOnly; SameSite=Strict; Max-Age={max_age}" + ("; Secure" if config.SECURE_COOKIE else ""))
 
-    def _body(self):
+    def _body(self, limit=4096):
         n = int(self.headers.get("Content-Length") or 0)
-        if n > 4096 or "application/json" not in (self.headers.get("Content-Type") or ""): raise ValueError("bad request")
+        if n > limit or "application/json" not in (self.headers.get("Content-Type") or ""): raise ValueError("bad request")
         b = json.loads(self.rfile.read(n) or b"{}")
         if not isinstance(b, dict): raise ValueError("bad request")
         return b
@@ -89,10 +89,12 @@ class H(BaseHTTPRequestHandler):
             who = self._who()
             if not who: return self._err(401, "Not signed in")
             email, is_owner, orgs = who
+            if p.startswith("/api/teach/"):
+                return None if teach_routes.get(self, p, who) else self._err(404, "Not found")
             m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/workplaces(?:/(\d+)/results)?", p)
             if p == "/api/me":
                 names = store.org_names(set(orgs))
-                return self._json(200, {"email": email, "is_owner": is_owner, "demo": config.DEMO,
+                return self._json(200, {"email": email, "is_owner": is_owner, "teacher": teach_routes.can_teach(who), "demo": config.DEMO,
                                         "orgs": [{"id": i, "name": names.get(i, i), "role": r} for i, r in orgs.items()]})
             if p == "/api/engine":
                 if not is_owner: return self._err(404, "Not found")
@@ -118,7 +120,11 @@ class H(BaseHTTPRequestHandler):
         f = "index.html" if p == "/" else unquote(p).lstrip("/")
         if f == "index.html" and not self._owner():
             return self._send(302, headers=[("Location", "/login.html")])
-        if f not in PUBLIC and f != "index.html": return self._send(404, b"Not found", "text/plain")
+        if f == "teach.html":
+            who = self._who()
+            if not who: return self._send(302, headers=[("Location", "/login.html")])
+            if not teach_routes.can_teach(who): return self._send(404, b"Not found", "text/plain")
+        elif f not in PUBLIC and f != "index.html": return self._send(404, b"Not found", "text/plain")
         full = os.path.join(WEB, f)
         if not os.path.isfile(full): return self._send(404, b"Not found", "text/plain")
         with open(full, "rb") as fh: body = fh.read()
@@ -130,7 +136,12 @@ class H(BaseHTTPRequestHandler):
         try:
             if p in ("/api/usage", "/api/stats"): return self._ingest(p)
             if p in ("/api/keycheck", "/api/keyreg"): return self._key_machine(p)
+            if p == "/api/teach/items": return teach_routes.load_items(self, self._who())
             if not self._same_origin(): return self._err(403, "Not allowed")
+            if p.startswith("/api/teach/"):
+                who = self._who()
+                if not who: return self._err(401, "Not signed in")
+                return None if teach_routes.post(self, p, who) else self._err(404, "Not found")
             if p.startswith("/api/keys/"): return self._keys_owner(p)
             if p == "/api/login": return self._login()
             if p == "/api/login/code": return self._login_code()
@@ -161,7 +172,7 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/usage":
                 store.record_usage(b.get("org_id"), b.get("workplace"), b.get("service"), b.get("calls", 1), b.get("tokens_in", 0), b.get("tokens_out", 0), b.get("model", ""))
             else:
-                store.record_stats(b.get("org_id"), b.get("workplace"), b.get("chats"), b.get("low", 0), b.get("medium", 0), b.get("high", 0), b.get("held", 0), b.get("people"))
+                store.record_stats(b.get("org_id"), b.get("workplace"), b.get("chats"), b.get("low", 0), b.get("medium", 0), b.get("high", 0), b.get("held", 0), b.get("people"), conflict=b.get("conflict", 0), disagreement=b.get("disagreement", 0), peak_stage=b.get("peak_stage", 0), resolved=b.get("resolved", 0))
         except ValueError as e:
             return self._err(400, str(e))
         self._json(200, {"ok": True})

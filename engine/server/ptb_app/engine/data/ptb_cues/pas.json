@@ -1,0 +1,125 @@
+{
+ "group": "pas",
+ "version": "ptb-cues-1",
+ "cues": [
+  {
+   "id": "pas.resentful_agree",
+   "definition": "Says yes on the surface while sounding resentful, giving in with a bad grace.",
+   "literal": true,
+   "prior_p": 0.65,
+   "rules": [
+    {"re": "\\b(?:fine|ok|okay|sure|alright|all right|whatever)[.,!…]+\\s*(?:have it your way|do (?:what|whatever) you (?:want|like|please)|be my guest|your call|suit yourself|if you insist|if that['’]?s what you want|don['’]?t mind me|i don['’]?t care)\\b|\\bhave it your way\\b|\\bfine[.,!…]+\\s*(?:you(?:['’]?ve won| win)|whatever you (?:want|like|say|prefer))\\b", "k": 2},
+    {"re": "\\bno,? no,? (?:it['’]?s|that['’]?s|i['’]?m) (?:fine|okay|ok|alright|all right|good)\\b[.,!…]*\\s*(?:really|honestly|i['’]?m (?:used to it|fine)|i['’]?ll (?:just|manage|survive|cope)|don['’]?t worry about me|just forget it|forget it|never mind|whatever|it doesn['’]?t matter)|\\bit['’]?s (?:fine|okay|ok|alright),? (?:really|honestly|i['’]?m (?:used to it|fine)|i['’]?ll (?:just|manage|survive|cope)|don['’]?t worry about me|just forget it)\\b", "k": 2},
+    {"re": "\\bi['’]?m used to it\\b|\\b(?:fine|sure|ok|okay|whatever)[,!…]+\\s*(?:like (?:always|usual|every time)|as (?:always|usual)|as per usual)\\b", "k": 1},
+    {"re": "\\b(?:fine|ok|okay|sure|alright)[.,!…]+\\s*(?:since|if) you (?:know best|insist|want it that way|know everything)\\b|\\bsince you (?:know best|know everything|always know best|clearly know best)\\b", "k": 2},
+    {"re": "\\bdo (?:what|whatever) you (?:want|like|please)\\b[.,!…\\s]*(?:i|it) (?:don['’]?t|doesn['’]?t) (?:care|matter)\\b", "k": 2},
+    {"re": "\\bsuit yourself\\b", "k": 1},
+    {"re": "(?:^|[.!?]\\s+)(?:yes|yeah|ok|okay|sure|fine|alright|all right|whatever)[.!…]+\\s+(?:(?:fine|sure|ok|okay)[.!…]+\\s+)?whatever(?:[.!…]|\\s*$)|\\bwhatever[.!…]+\\s*(?:sure|fine|you win|have it your way)\\b|\\b(?:fine|ok|okay|sure|alright|all right|whatever)(?: then)?[.,!…]+\\s*you(?:['’]?re| are) the (?:boss|expert|one in charge|one who decides)(?=[.!…]|\\s*$)", "k": 2},
+    {"re": "\\b(?:fine|ok|okay|sure|alright|all right|whatever)(?: then)?[.,!…]+\\s*(?:your (?:call|decision|choice|show|funeral)|up to you)[.!…,]*\\s*(?:as (?:always|usual)|like (?:always|usual)|again)\\b|\\byour (?:call|decision|choice)[.!…,]+\\s*as (?:always|usual)\\b|\\bnot like (?:my|our) (?:opinion|input|view|say|vote|feelings?|thoughts?) (?:(?:changes?|makes?) (?:anything|a difference|any difference)|(?:matters?|counts?) (?:anyway|anyhow|to anyone|to you|at all|for anything))\\b|\\b(?:great|good) idea[.,!…]+\\s*(?:do|go) (?:what|whatever|ahead and do)\\b[^.?!]{0,10}\\b(?:you|u) (?:want|like|please|wish)\\b", "k": 2},
+    {"re": "\\b(?:you|u) (?:didn['’]?t|did not|never|haven['’]?t|hadn['’]?t|forgot to|could have|should have|could've|should've)\\b[^.?!]{0,40},? but (?:sure|fine|ok|okay|alright|whatever)(?=\\s*[.!…]+\\s*$)", "k": 2}
+   ],
+   "examples_ok": [
+    "Okay. Have it your way then, I won't argue.",
+    "No no, it's fine. I'm used to it.",
+    "Okay, since you know best.",
+    "Do whatever you want, I don't care.",
+    "Fine. Whatever.",
+    "Okay then. You're the boss.",
+    "Alright then. Your decision. As usual.",
+    "Not like my vote makes a difference around here anyway.",
+    "You didn't check with me first, but fine.",
+    "You could have told me earlier, but okay."
+   ],
+   "examples_fine": [
+    "Fine by me, Thursday works for the demo.",
+    "Sure, I'm happy to take the first slot, thanks for offering.",
+    "That's fine, I can cover the late shift and swap next week.",
+    "Sure. Whatever the group decides works for me.",
+    "Your call on the venue, I trust you, and thanks for taking it on.",
+    "You didn't mention the time, but sure, I can be there by six."
+   ]
+  },
+  {
+   "id": "pas.punitive_comply",
+   "definition": "Announces strict minimum effort, only the literal task and no extra, as a rebuke.",
+   "literal": true,
+   "prior_p": 0.78,
+   "rules": [
+    {"re": "\\bi['’]?ll (?:do|follow|stick to|only do|just do|go by) (?:exactly|precisely|strictly|only|just|literally)\\b[^.?!]{0,45}\\b(?:nothing (?:more|else|extra|beyond)|not a (?:thing|step|minute) (?:more|extra|beyond)|no more than|nothing less)\\b", "k": 2},
+    {"re": "\\bnothing more,? nothing less\\b|\\bno more,? no less\\b", "k": 1},
+    {"re": "\\bdon['’]?t expect (?:me )?(?:to do )?(?:anything|any|a thing) (?:more|extra|else|beyond|additional|above)\\b|\\bi['’]?m not (?:going|gonna) to go (?:the extra mile|above and beyond)\\b|\\bi['’]?ll do (?:only )?(?:the )?bare minimum\\b|\\bonly (?:what['’]?s|what is) (?:in my (?:job description|contract|role)|required|expected|asked|paid for)\\b", "k": 2},
+    {"re": "\\b(?:literally|to the letter|exactly as (?:written|requested|specified|asked|instructed|stated|listed)|precisely as (?:written|requested|specified|asked|instructed|stated|listed)|as (?:written|requested|specified|asked|instructed|listed))\\b[.!…,;]*\\s*(?:and )?(?:nothing (?:else|more|extra|beyond|further)|not a (?:thing|word|comma|step|minute|second|inch|line|character|bit) (?:more|extra|else|beyond)|no (?:more|extra)|don['’]?t expect (?:more|extra|anything)|and not a)\\b|\\bnot a (?:thing|word|comma|step|minute|second|inch|line|character|bit) (?:more|extra|beyond)\\b|\\bdon['’]?t expect (?:me )?(?:to do )?(?:anything |any |a thing )?(?:more|extra|beyond|additional|above)\\b", "k": 2}
+   ],
+   "examples_ok": [
+    "I'll do exactly what the ticket says and nothing more.",
+    "Nothing more, nothing less, as you asked.",
+    "Don't expect anything extra from me this sprint.",
+    "I'll do only what's in my job description from now on.",
+    "Done exactly as requested. Nothing more.",
+    "Exactly as specified and nothing beyond it."
+   ],
+   "examples_fine": [
+    "My scope for this sprint is the API only; the UI belongs to Priya's team.",
+    "I can do exactly what the brief says by Friday, and the extras next week if you want them.",
+    "Nothing more to add from my side, thanks everyone for the quick review.",
+    "Done as requested, and I added a short note in case you want extra detail."
+   ]
+  },
+  {
+   "id": "pas.hypo_blame",
+   "definition": "Blame placed inside an if-someone-had sentence.",
+   "literal": false,
+   "prior_p": 0.55,
+   "examples_ok": [
+    "If anyone had read the brief properly we would not be here.",
+    "If some people had listened, we would have finished by now."
+   ],
+   "examples_fine": [
+    "If the vendor ships by Friday, we can start testing Monday.",
+    "What happens if someone leaves the team midway through the project?"
+   ]
+  },
+  {
+   "id": "pas.veiled_retaliation",
+   "definition": "Hints at payback later without stating it.",
+   "literal": false,
+   "prior_p": 0.55,
+   "examples_ok": [
+    "We will see how helpful I feel the next time your request lands on my desk.",
+    "Don't be surprised when your name is left off the next list."
+   ],
+   "examples_fine": [
+    "I'm happy to return the favour next time you cover for me.",
+    "Remind me to thank you next time, you saved my weekend."
+   ]
+  },
+  {
+   "id": "pas.warmth_threat",
+   "definition": "Praise or help offered together with a warning that it may stop.",
+   "literal": false,
+   "prior_p": 0.55,
+   "examples_ok": [
+    "I love helping the team, but I might stop if it stays this unappreciated.",
+    "You know I always say yes, at least while it feels valued."
+   ],
+   "examples_fine": [
+    "Thanks for the feedback, I can take on two more tickets this sprint.",
+    "I'm glad to keep helping, and I appreciate you recognising the extra hours."
+   ]
+  },
+  {
+   "id": "pas.helpless",
+   "definition": "Says they cannot do a task, again and again, so that someone else takes it over.",
+   "literal": false,
+   "prior_p": 0.55,
+   "examples_ok": [
+    "I never get this spreadsheet right, you do it.",
+    "I'm hopeless with the printer, can you just do it for me again?"
+   ],
+   "examples_fine": [
+    "I'm new to the spreadsheet, could you walk me through it once so I can do it next time?",
+    "I don't know the tool yet, can I get 30 minutes of training this week?"
+   ]
+  }
+ ]
+}

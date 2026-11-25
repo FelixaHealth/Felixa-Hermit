@@ -1,0 +1,15 @@
+{"labeler": "final09",
+ "chats": {
+  "f3_q3c1": {"read_to": 51,
+   "tags": {"6": ["distress"], "13": ["concern"], "16": ["concern"], "17": ["distress"], "18": ["support"], "25": ["distress"], "35": ["distress"], "36": ["distress"], "45": ["distress"], "46": ["distress"], "47": ["concern", "support"], "49": ["support"]},
+   "unsure": {"15": true, "17": true, "26": true}},
+  "f3_q3c2": {"read_to": 55,
+   "tags": {"15": ["distress"], "16": ["recognition", "support"], "18": ["support"], "19": ["support"], "21": ["distress"], "33": ["distress"], "37": ["distress"], "38": ["distress"], "39": ["distress"], "40": ["concern", "support"], "42": ["concern", "support"], "44": ["distress"], "45": ["support"], "48": ["distress"], "49": ["recognition", "concern", "support"]},
+   "unsure": {"21": true, "37": true, "43": true}},
+  "f3_q3c3": {"read_to": 54,
+   "tags": {"6": ["distress"], "9": ["support"], "12": ["distress"], "21": ["distress"], "27": ["concern"], "29": ["distress"], "30": ["recognition", "validation", "concern"], "33": ["perspective"], "34": ["distress"], "35": ["recognition", "concern", "support"], "45": ["distress"], "46": ["distress"], "52": ["support"]},
+   "unsure": {"7": true, "22": true, "27": true, "45": true, "49": true}},
+  "f3_q3c4": {"read_to": 53,
+   "tags": {"16": ["distress"], "17": ["failure:minimize"], "22": ["distress"], "31": ["distress"], "32": ["support"], "39": ["validation", "support", "concern"], "42": ["distress"], "43": ["concern", "support"], "44": ["support"], "49": ["distress"], "50": ["support"]},
+   "unsure": {"32": true}}
+ }}

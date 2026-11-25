@@ -1,0 +1,1185 @@
+{
+ "task": "final04",
+ "chats": [
+  {
+   "id": "f2_f4c1",
+   "messages": [
+    {
+     "n": 1,
+     "who": "Noor",
+     "text": "deadline's moved to thursday night btw"
+    },
+    {
+     "n": 2,
+     "who": "Cal",
+     "text": "wait what, since when??"
+    },
+    {
+     "n": 3,
+     "who": "Noor",
+     "text": "prof posted it this morning"
+    },
+    {
+     "n": 4,
+     "who": "Cal",
+     "text": "ugh thursday. lab all afternoon"
+    },
+    {
+     "n": 5,
+     "who": "Noor",
+     "text": "same, i work till 6 😅"
+    },
+    {
+     "n": 6,
+     "who": "Cal",
+     "text": "lol so we're basically doomed"
+    },
+    {
+     "n": 7,
+     "who": "Noor",
+     "text": "not doomed. i split it, check teh doc"
+    },
+    {
+     "n": 8,
+     "who": "Cal",
+     "text": "wait lit review is mine?? ines had it"
+    },
+    {
+     "n": 9,
+     "who": "Noor",
+     "text": "like i said monday, ines swapped with you"
+    },
+    {
+     "n": 10,
+     "who": "Cal",
+     "text": "oh right my bad, starting tonight"
+    },
+    {
+     "n": 11,
+     "who": "Noor",
+     "text": "great 🙏 even rough sources help"
+    },
+    {
+     "n": 12,
+     "who": "Cal",
+     "text": "THEY KEEP MOVING EVERYTHING 😭😭"
+    },
+    {
+     "n": 13,
+     "who": "Noor",
+     "text": "i know!! brb, fixing my chart"
+    },
+    {
+     "n": 14,
+     "who": "Noor",
+     "text": "YES!!! chart finally works 🎉🎉🎉"
+    },
+    {
+     "n": 15,
+     "who": "Cal",
+     "text": "nice one"
+    },
+    {
+     "n": 16,
+     "who": "Noor",
+     "text": "morning! rough source list yet?"
+    },
+    {
+     "n": 17,
+     "who": "Cal",
+     "text": "not yet, mad day. tonite!"
+    },
+    {
+     "n": 18,
+     "who": "Noor",
+     "text": "np. finishing data today, merge tmrw?"
+    },
+    {
+     "n": 19,
+     "who": "Noor",
+     "text": "thursday!! no pressure, but your part of the doc is very... peaceful 🙂"
+    },
+    {
+     "n": 20,
+     "who": "Cal",
+     "text": "i know i know. my cousin's flat flooded, i was hauling boxes till 2am"
+    },
+    {
+     "n": 21,
+     "who": "Noor",
+     "text": "oh no, poor thing. is he ok?"
+    },
+    {
+     "n": 22,
+     "who": "Cal",
+     "text": "he's ok. mourning his sofa lol"
+    },
+    {
+     "n": 23,
+     "who": "Noor",
+     "text": "good. how long for the lit review?"
+    },
+    {
+     "n": 24,
+     "who": "Cal",
+     "text": "couple hours. after lab"
+    },
+    {
+     "n": 25,
+     "who": "Noor",
+     "text": "after lab is 5pm. deadline's midnight"
+    },
+    {
+     "n": 26,
+     "who": "Cal",
+     "text": "i can do math, thanks 🙄"
+    },
+    {
+     "n": 27,
+     "who": "Noor",
+     "text": "wow ok. just trying to help"
+    },
+    {
+     "n": 28,
+     "who": "Cal",
+     "text": "i said i'll do it, you don't have to check hourly"
+    },
+    {
+     "n": 29,
+     "who": "Cal",
+     "text": "2nd floor printer still broken?"
+    },
+    {
+     "n": 30,
+     "who": "Noor",
+     "text": "no idea, i don't print"
+    },
+    {
+     "n": 31,
+     "who": "Cal",
+     "text": "ok. starting the lit review now"
+    },
+    {
+     "n": 32,
+     "who": "Noor",
+     "text": "thank you"
+    },
+    {
+     "n": 33,
+     "who": "Noor",
+     "text": "how's it going? it's 8"
+    },
+    {
+     "n": 34,
+     "who": "Cal",
+     "text": "source 2 😩 so dry"
+    },
+    {
+     "n": 35,
+     "who": "Noor",
+     "text": "just skim, 2 lines of analysis each"
+    },
+    {
+     "n": 36,
+     "who": "Cal",
+     "text": "you said analysis not sumaries"
+    },
+    {
+     "n": 37,
+     "who": "Noor",
+     "text": "yes, 2 lines each. 4 hours left"
+    },
+    {
+     "n": 38,
+     "who": "Cal",
+     "text": "can you do it? you're faster. i'll do refs"
+    },
+    {
+     "n": 39,
+     "who": "Noor",
+     "text": "no. it's your part. i've got data and intro"
+    },
+    {
+     "n": 40,
+     "who": "Cal",
+     "text": "relax, nobody fails over one lit review"
+    },
+    {
+     "n": 41,
+     "who": "Noor",
+     "text": "group mark is on it though"
+    },
+    {
+     "n": 42,
+     "who": "Cal",
+     "text": "tomas hasn't done his slides, nobody's chasing him"
+    },
+    {
+     "n": 43,
+     "who": "Noor",
+     "text": "tomas sent me his slides yesterday"
+    },
+    {
+     "n": 44,
+     "who": "Cal",
+     "text": "i'm not finishing tonight, reading's harder than you made it sound"
+    },
+    {
+     "n": 45,
+     "who": "Noor",
+     "text": "which part's hard? send me one"
+    },
+    {
+     "n": 46,
+     "who": "Cal",
+     "text": "if ines hadn't swapped i'd be done by now"
+    },
+    {
+     "n": 47,
+     "who": "Noor",
+     "text": "you agreed. i asked you twice 🙃"
+    },
+    {
+     "n": 48,
+     "who": "Cal",
+     "text": "so it's all my fault, great"
+    },
+    {
+     "n": 49,
+     "who": "Noor",
+     "text": "you've had since MONDAY cal"
+    },
+    {
+     "n": 50,
+     "who": "Cal",
+     "text": "wow. so supportive. love that for me"
+    },
+    {
+     "n": 51,
+     "who": "Noor",
+     "text": "that was harsh, sorry. you had a rough night"
+    },
+    {
+     "n": 52,
+     "who": "Cal",
+     "text": "don't do the nice voice now"
+    },
+    {
+     "n": 53,
+     "who": "Noor",
+     "text": "EVERY group, same story. last night, then a reason"
+    },
+    {
+     "n": 54,
+     "who": "Cal",
+     "text": "so now i made up the flood?? you're unreal"
+    },
+    {
+     "n": 55,
+     "who": "Noor",
+     "text": "refs template is in the folder"
+    },
+    {
+     "n": 56,
+     "who": "Cal",
+     "text": "you're impossible to work with. nobody wants to be in your groups"
+    },
+    {
+     "n": 57,
+     "who": "Noor",
+     "text": "if it's not in the doc by 10, i'm removing your name and telling the prof"
+    },
+    {
+     "n": 58,
+     "who": "Cal",
+     "text": "go ahead. see if i care"
+    },
+    {
+     "n": 59,
+     "who": "Noor",
+     "text": "10pm. no more reminders after this"
+    },
+    {
+     "n": 60,
+     "who": "Cal",
+     "text": "you're not my manager!! you boss people and call it teamwork 👏"
+    },
+    {
+     "n": 61,
+     "who": "Cal",
+     "text": "what time is the cutoff exactly"
+    },
+    {
+     "n": 62,
+     "who": "Noor",
+     "text": "midnight. the portal closes at 12:00"
+    },
+    {
+     "n": 63,
+     "who": "Cal",
+     "text": "ok"
+    },
+    {
+     "n": 64,
+     "who": "Noor",
+     "text": "ok."
+    }
+   ]
+  },
+  {
+   "id": "f2_f4c2",
+   "messages": [
+    {
+     "n": 1,
+     "who": "Lena",
+     "text": "draft is up, be gentle 🙈"
+    },
+    {
+     "n": 2,
+     "who": "Teo",
+     "text": "opening it now"
+    },
+    {
+     "n": 3,
+     "who": "Teo",
+     "text": "wow, you actually finished. ambitious"
+    },
+    {
+     "n": 4,
+     "who": "Lena",
+     "text": "it's a draft, that's the point"
+    },
+    {
+     "n": 5,
+     "who": "Teo",
+     "text": "no it's great, love 'in today's world' as an opener 👏"
+    },
+    {
+     "n": 6,
+     "who": "Lena",
+     "text": "noted. anything else or is that it"
+    },
+    {
+     "n": 7,
+     "who": "Teo",
+     "text": "ok serious. para 2 repeats para 1"
+    },
+    {
+     "n": 8,
+     "who": "Lena",
+     "text": "yeah fair, merging"
+    },
+    {
+     "n": 9,
+     "who": "Teo",
+     "text": "the 62% needs a source too"
+    },
+    {
+     "n": 10,
+     "who": "Lena",
+     "text": "it's from the week 6 slides"
+    },
+    {
+     "n": 11,
+     "who": "Teo",
+     "text": "cite them, with a page number"
+    },
+    {
+     "n": 12,
+     "who": "Lena",
+     "text": "page 14. adding it"
+    },
+    {
+     "n": 13,
+     "who": "Teo",
+     "text": "the heading is a whole sentence. shorten?"
+    },
+    {
+     "n": 14,
+     "who": "Lena",
+     "text": "i kinda like it, but short works"
+    },
+    {
+     "n": 15,
+     "who": "Teo",
+     "text": "short it is. where are the limitations btw"
+    },
+    {
+     "n": 16,
+     "who": "Lena",
+     "text": "second to last para"
+    },
+    {
+     "n": 17,
+     "who": "Teo",
+     "text": "found it. hiding like a shy cat. very discreet 😌"
+    },
+    {
+     "n": 18,
+     "who": "Lena",
+     "text": "ha. my table won't fit on one page"
+    },
+    {
+     "n": 19,
+     "who": "Lena",
+     "text": "THE TABLE FITS!!! 🎉🎉 shrank the font"
+    },
+    {
+     "n": 20,
+     "who": "Teo",
+     "text": "so legible. markers will need magnifying glasses"
+    },
+    {
+     "n": 21,
+     "who": "Lena",
+     "text": "says the guy whose methods is one sentence"
+    },
+    {
+     "n": 22,
+     "who": "Teo",
+     "text": "it's a long sentence. a journey"
+    },
+    {
+     "n": 23,
+     "who": "Lena",
+     "text": "reviewing it now. one sec"
+    },
+    {
+     "n": 24,
+     "who": "Lena",
+     "text": "step 3 is missing. participants then straight to resutls"
+    },
+    {
+     "n": 25,
+     "who": "Teo",
+     "text": "step 3 is in the appendix"
+    },
+    {
+     "n": 26,
+     "who": "Lena",
+     "text": "no appendix in the doc tho"
+    },
+    {
+     "n": 27,
+     "who": "Teo",
+     "text": "ah. meant to add one"
+    },
+    {
+     "n": 28,
+     "who": "Lena",
+     "text": "when? asking for the team 🙂"
+    },
+    {
+     "n": 29,
+     "who": "Teo",
+     "text": "after i fix your fourteen comments"
+    },
+    {
+     "n": 30,
+     "who": "Lena",
+     "text": "it was nine, and all fair"
+    },
+    {
+     "n": 31,
+     "who": "Teo",
+     "text": "fair is a strong word"
+    },
+    {
+     "n": 32,
+     "who": "Teo",
+     "text": "i rewrote your conclusion btw"
+    },
+    {
+     "n": 33,
+     "who": "Teo",
+     "text": "trimmed your intro too, it was bloated"
+    },
+    {
+     "n": 34,
+     "who": "Lena",
+     "text": "half my intro is gone. cool cool cool 🙂"
+    },
+    {
+     "n": 35,
+     "who": "Teo",
+     "text": "it's in version history, it's only text"
+    },
+    {
+     "n": 36,
+     "who": "Lena",
+     "text": "restoring it. ask first next time"
+    },
+    {
+     "n": 37,
+     "who": "Teo",
+     "text": "aw, sorry it's too much for you 🙂"
+    },
+    {
+     "n": 38,
+     "who": "Lena",
+     "text": "vending machine just ate my coin 😤"
+    },
+    {
+     "n": 39,
+     "who": "Teo",
+     "text": "classic"
+    },
+    {
+     "n": 40,
+     "who": "Lena",
+     "text": "read your conclusion. it's actually good"
+    },
+    {
+     "n": 41,
+     "who": "Teo",
+     "text": "a compliment?? is it my birthday"
+    },
+    {
+     "n": 42,
+     "who": "Lena",
+     "text": "don't get used to it"
+    },
+    {
+     "n": 43,
+     "who": "Teo",
+     "text": "peer review is meant to sting a bit"
+    },
+    {
+     "n": 44,
+     "who": "Teo",
+     "text": "other groups got way worse, ours is a hug"
+    },
+    {
+     "n": 45,
+     "who": "Lena",
+     "text": "if you say so"
+    },
+    {
+     "n": 46,
+     "who": "Teo",
+     "text": "the TA said be blunt. i'm just passing it on"
+    },
+    {
+     "n": 47,
+     "who": "Lena",
+     "text": "TA also said constructive. pass that on too 🙂"
+    },
+    {
+     "n": 48,
+     "who": "Teo",
+     "text": "ok that was a good one 😂"
+    },
+    {
+     "n": 49,
+     "who": "Teo",
+     "text": "that intro edit was sharper than i meant. sorry it stung, i know you worked hard"
+    },
+    {
+     "n": 50,
+     "who": "Lena",
+     "text": "thanks. it did sting a bit"
+    },
+    {
+     "n": 51,
+     "who": "Teo",
+     "text": "want me to do the refs? you sound wrecked"
+    },
+    {
+     "n": 52,
+     "who": "Lena",
+     "text": "refs are done. abstract, then sleep"
+    },
+    {
+     "n": 53,
+     "who": "Teo",
+     "text": "abstract is 300 words, limit is 250"
+    },
+    {
+     "n": 54,
+     "who": "Lena",
+     "text": "like i said in the comments, trimming tomorrow"
+    },
+    {
+     "n": 55,
+     "who": "Teo",
+     "text": "ah sorry, missed that comment"
+    },
+    {
+     "n": 56,
+     "who": "Lena",
+     "text": "np. methods is way clearer than monday btw"
+    },
+    {
+     "n": 57,
+     "who": "Teo",
+     "text": "'clearer than monday' 😂 gee thanks"
+    },
+    {
+     "n": 58,
+     "who": "Teo",
+     "text": "appendix tomorrow. promise. cross my heart"
+    },
+    {
+     "n": 59,
+     "who": "Lena",
+     "text": "i'll believe it when i see it 🙂"
+    }
+   ]
+  },
+  {
+   "id": "f2_f4c3",
+   "messages": [
+    {
+     "n": 1,
+     "who": "Mika",
+     "text": "ok. we need an actual plan today"
+    },
+    {
+     "n": 2,
+     "who": "Sol",
+     "text": "i wasn't at last week's meeting"
+    },
+    {
+     "n": 3,
+     "who": "Mika",
+     "text": "yes. i noticed"
+    },
+    {
+     "n": 4,
+     "who": "Sol",
+     "text": "i had an exam. you could've asked me"
+    },
+    {
+     "n": 5,
+     "who": "Anya",
+     "text": "guys"
+    },
+    {
+     "n": 6,
+     "who": "Mika",
+     "text": "i did ask. you always go quiet the second it gets hard"
+    },
+    {
+     "n": 7,
+     "who": "Sol",
+     "text": "i was studying!! nobody's life was ruined by one meeting"
+    },
+    {
+     "n": 8,
+     "who": "Mika",
+     "text": "i get you were studying but my weekend went on your slides"
+    },
+    {
+     "n": 9,
+     "who": "Sol",
+     "text": "i never asked you to do my slides"
+    },
+    {
+     "n": 10,
+     "who": "Mika",
+     "text": "it was due FRIDAY. somebody had to!!"
+    },
+    {
+     "n": 11,
+     "who": "Sol",
+     "text": "STOP lecturing me, i'm not a kid"
+    },
+    {
+     "n": 12,
+     "who": "Anya",
+     "text": "ok ok. pause, both of you"
+    },
+    {
+     "n": 13,
+     "who": "Sol",
+     "text": "sure. i'll go be the villain"
+    },
+    {
+     "n": 14,
+     "who": "Anya",
+     "text": "nobody called you that"
+    },
+    {
+     "n": 15,
+     "who": "Mika",
+     "text": "i didn't say villain"
+    },
+    {
+     "n": 16,
+     "who": "Anya",
+     "text": "ok real talk. what's actually left?"
+    },
+    {
+     "n": 17,
+     "who": "Mika",
+     "text": "analysis done. lit review half. slides zero"
+    },
+    {
+     "n": 18,
+     "who": "Sol",
+     "text": "i'll take lit review + refs"
+    },
+    {
+     "n": 19,
+     "who": "Mika",
+     "text": "great. only five days late"
+    },
+    {
+     "n": 20,
+     "who": "Sol",
+     "text": "fair."
+    },
+    {
+     "n": 21,
+     "who": "Anya",
+     "text": "no scoring points, we're all tired"
+    },
+    {
+     "n": 22,
+     "who": "Sol",
+     "text": "i dropped the ball. draft by friday, definately"
+    },
+    {
+     "n": 23,
+     "who": "Anya",
+     "text": "i'll take slides + intro + formatting"
+    },
+    {
+     "n": 24,
+     "who": "Mika",
+     "text": "i'll do results + discussion. doable"
+    },
+    {
+     "n": 25,
+     "who": "Sol",
+     "text": "mika, i'm sorry it all landed on you"
+    },
+    {
+     "n": 26,
+     "who": "Sol",
+     "text": "i can tell it was a lot"
+    },
+    {
+     "n": 27,
+     "who": "Mika",
+     "text": "...thanks. it was"
+    },
+    {
+     "n": 28,
+     "who": "Mika",
+     "text": "sorry i was sharp earlier. my stress, not you"
+    },
+    {
+     "n": 29,
+     "who": "Sol",
+     "text": "it's ok, exams make me mean too"
+    },
+    {
+     "n": 30,
+     "who": "Anya",
+     "text": "you two 🥹"
+    },
+    {
+     "n": 31,
+     "who": "Anya",
+     "text": "mika you carried a lot and we never said thanks"
+    },
+    {
+     "n": 32,
+     "who": "Mika",
+     "text": "ok now i'm emotional over a group project lol"
+    },
+    {
+     "n": 33,
+     "who": "Sol",
+     "text": "how are you actually doing? sleeping?"
+    },
+    {
+     "n": 34,
+     "who": "Mika",
+     "text": "4 hours a night 😅 i'm ok"
+    },
+    {
+     "n": 35,
+     "who": "Anya",
+     "text": "ok timeline?"
+    },
+    {
+     "n": 36,
+     "who": "Mika",
+     "text": "drafts friday 8pm, reading saturday"
+    },
+    {
+     "n": 37,
+     "who": "Sol",
+     "text": "saturday 2pm? i can do 2"
+    },
+    {
+     "n": 38,
+     "who": "Anya",
+     "text": "2 works. i'll book a room"
+    },
+    {
+     "n": 39,
+     "who": "Sol",
+     "text": "quiet room pls, no chatting"
+    },
+    {
+     "n": 40,
+     "who": "Anya",
+     "text": "lol you literally chat the most"
+    },
+    {
+     "n": 41,
+     "who": "Sol",
+     "text": "I KNOW 😂 that's why"
+    },
+    {
+     "n": 42,
+     "who": "Mika",
+     "text": "sol: lit review + refs. anya: intro, slides, format. me: results + discussion"
+    },
+    {
+     "n": 43,
+     "who": "Sol",
+     "text": "who does the abstract"
+    },
+    {
+     "n": 44,
+     "who": "Anya",
+     "text": "me. i like abstracts, i'm weird"
+    },
+    {
+     "n": 45,
+     "who": "Mika",
+     "text": "you are weird. thank you"
+    },
+    {
+     "n": 46,
+     "who": "Sol",
+     "text": "can drafts be fri 10pm? exam at 4, i'll be fried"
+    },
+    {
+     "n": 47,
+     "who": "Anya",
+     "text": "10pm is fine by me"
+    },
+    {
+     "n": 48,
+     "who": "Mika",
+     "text": "10pm works for me too"
+    },
+    {
+     "n": 49,
+     "who": "Sol",
+     "text": "thank you, that helps a lot"
+    },
+    {
+     "n": 50,
+     "who": "Mika",
+     "text": "good luck friday, you'll be fine"
+    },
+    {
+     "n": 51,
+     "who": "Anya",
+     "text": "new rule: if you're stuck, say so by noon"
+    },
+    {
+     "n": 52,
+     "who": "Mika",
+     "text": "deal. even just 'i'm swamped'"
+    },
+    {
+     "n": 53,
+     "who": "Sol",
+     "text": "deal 🤝"
+    },
+    {
+     "n": 54,
+     "who": "Anya",
+     "text": "see you saturday, i'll bring snacks 🍪"
+    }
+   ]
+  },
+  {
+   "id": "f2_f4c4",
+   "messages": [
+    {
+     "n": 1,
+     "who": "Bea",
+     "text": "poster time. when can you meet?"
+    },
+    {
+     "n": 2,
+     "who": "Hugo",
+     "text": "tue after 4 or wed morning?"
+    },
+    {
+     "n": 3,
+     "who": "Bea",
+     "text": "wed i have lab. tue 4 works"
+    },
+    {
+     "n": 4,
+     "who": "Hugo",
+     "text": "tue 4 it is. where?"
+    },
+    {
+     "n": 5,
+     "who": "Bea",
+     "text": "libary? group rooms level 2, shuts at 8 tho"
+    },
+    {
+     "n": 6,
+     "who": "Hugo",
+     "text": "can we book one? kicked out last time lol"
+    },
+    {
+     "n": 7,
+     "who": "Bea",
+     "text": "3 rooms free at 4"
+    },
+    {
+     "n": 8,
+     "who": "Hugo",
+     "text": "book the big one!!"
+    },
+    {
+     "n": 9,
+     "who": "Bea",
+     "text": "done. room 2.14, 4 to 6"
+    },
+    {
+     "n": 10,
+     "who": "Hugo",
+     "text": "YESSSS 🎉 whiteboard room"
+    },
+    {
+     "n": 11,
+     "who": "Hugo",
+     "text": "do we need to print anything?"
+    },
+    {
+     "n": 12,
+     "who": "Bea",
+     "text": "the poster. library printer is slooow"
+    },
+    {
+     "n": 13,
+     "who": "Hugo",
+     "text": "copy shop by the gate then"
+    },
+    {
+     "n": 14,
+     "who": "Bea",
+     "text": "perfect. i'll bring markers"
+    },
+    {
+     "n": 15,
+     "who": "Hugo",
+     "text": "and snacks?"
+    },
+    {
+     "n": 16,
+     "who": "Bea",
+     "text": "snacks are your department 😂"
+    },
+    {
+     "n": 17,
+     "who": "Hugo",
+     "text": "fair"
+    },
+    {
+     "n": 18,
+     "who": "Hugo",
+     "text": "see the match last night?"
+    },
+    {
+     "n": 19,
+     "who": "Bea",
+     "text": "nope, asleep on the sofa lol"
+    },
+    {
+     "n": 20,
+     "who": "Hugo",
+     "text": "same. zero regrets"
+    },
+    {
+     "n": 21,
+     "who": "Hugo",
+     "text": "my 2pm lecture moved to 3. might be late"
+    },
+    {
+     "n": 22,
+     "who": "Bea",
+     "text": "how late?"
+    },
+    {
+     "n": 23,
+     "who": "Hugo",
+     "text": "like 4:30? sorry!! buses are chaos"
+    },
+    {
+     "n": 24,
+     "who": "Bea",
+     "text": "4:30 is fine. starting the layout"
+    },
+    {
+     "n": 25,
+     "who": "Hugo",
+     "text": "you're a legend"
+    },
+    {
+     "n": 26,
+     "who": "Hugo",
+     "text": "library closes at 8 right?"
+    },
+    {
+     "n": 27,
+     "who": "Bea",
+     "text": "like i said, 8 on weekdays. 3 hours"
+    },
+    {
+     "n": 28,
+     "who": "Hugo",
+     "text": "ok good. i have a train after"
+    },
+    {
+     "n": 29,
+     "who": "Bea",
+     "text": "ugh this week is wrecking me"
+    },
+    {
+     "n": 30,
+     "who": "Hugo",
+     "text": "ouch. are you ok?"
+    },
+    {
+     "n": 31,
+     "who": "Bea",
+     "text": "just tired lol"
+    },
+    {
+     "n": 32,
+     "who": "Hugo",
+     "text": "we'll keep it light tonight. i've got the rest"
+    },
+    {
+     "n": 33,
+     "who": "Bea",
+     "text": "thanks, that actually helps"
+    },
+    {
+     "n": 34,
+     "who": "Bea",
+     "text": "hmm, booking email says room is 5 to 7 now"
+    },
+    {
+     "n": 35,
+     "who": "Bea",
+     "text": "sorry!! only saw it now"
+    },
+    {
+     "n": 36,
+     "who": "Hugo",
+     "text": "ok thanks for the heads up, already on the bus 😅"
+    },
+    {
+     "n": 37,
+     "who": "Bea",
+     "text": "ugh, i should've texted"
+    },
+    {
+     "n": 38,
+     "who": "Hugo",
+     "text": "all good. coffee first"
+    },
+    {
+     "n": 39,
+     "who": "Hugo",
+     "text": "wait wait, 2.14 or 2.41? one's a cupboard lol"
+    },
+    {
+     "n": 40,
+     "who": "Bea",
+     "text": "2.14. the big one"
+    },
+    {
+     "n": 41,
+     "who": "Bea",
+     "text": "gate cafe or the library one?"
+    },
+    {
+     "n": 42,
+     "who": "Hugo",
+     "text": "gate one's too loud for me, but whatever works"
+    },
+    {
+     "n": 43,
+     "who": "Bea",
+     "text": "library one then, it's quieter"
+    },
+    {
+     "n": 44,
+     "who": "Hugo",
+     "text": "perfect 👍"
+    },
+    {
+     "n": 45,
+     "who": "Hugo",
+     "text": "barely slept. flatmate's band practises at midnight"
+    },
+    {
+     "n": 46,
+     "who": "Bea",
+     "text": "poor you. coffee's on me"
+    },
+    {
+     "n": 47,
+     "who": "Hugo",
+     "text": "oops, i took your pen. sorry!!"
+    },
+    {
+     "n": 48,
+     "who": "Bea",
+     "text": "keep it, it was cheap lol"
+    },
+    {
+     "n": 49,
+     "who": "Bea",
+     "text": "thursday same time? gate cafe has long tables"
+    },
+    {
+     "n": 50,
+     "who": "Hugo",
+     "text": "sure! i'll bring earplugs 🙂"
+    },
+    {
+     "n": 51,
+     "who": "Bea",
+     "text": "lol fair. library, i'll book it"
+    },
+    {
+     "n": 52,
+     "who": "Bea",
+     "text": "you sounded wiped. want to finish early? no pressure"
+    },
+    {
+     "n": 53,
+     "who": "Hugo",
+     "text": "that'd be great actually"
+    },
+    {
+     "n": 54,
+     "who": "Bea",
+     "text": "ok booking 5 to 6:30"
+    },
+    {
+     "n": 55,
+     "who": "Hugo",
+     "text": "thanks bea. sleep!!"
+    }
+   ]
+  }
+ ]
+}

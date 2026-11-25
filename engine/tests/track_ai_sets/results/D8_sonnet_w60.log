@@ -1,0 +1,70 @@
+tests/track_ai_sets/dev2_8authors.json: 32 chats, 1897 messages; engine claude_cli sonnet; window 60, lead 3, 3 calls at once; tracks conflict,escalation,empathy,moral,passive
+read in 92 s; 45 calls, 7.2 s each (median), 0 windows failed {}
+1896 messages counted (1 not: set aside by the hand-off screen, or not read by the AI)
+
+The AI, a mark counts at confidence 1 or more
+  track       precision  recall    f1 false/100   tp  fp  fn     (95% interval of recall)
+  conflict         0.90    0.72  0.80       1.9  251  29  98     0.67 to 0.76
+  escalation       0.92    0.71  0.81       0.3   60   5  24     0.61 to 0.80
+  empathy          0.87    0.83  0.85       1.3  141  22  28     0.77 to 0.88
+  moral            0.94    0.85  0.89       0.3   90   6  16     0.77 to 0.91
+  passive          0.69    0.82  0.75       3.2  122  56  26     0.76 to 0.88
+
+The AI, a mark counts at confidence 2 or more   <- what the app uses
+  track       precision  recall    f1 false/100   tp  fp  fn     (95% interval of recall)
+  conflict         0.90    0.72  0.80       1.9  251  29  98     0.67 to 0.76
+  escalation       0.92    0.71  0.81       0.3   60   5  24     0.61 to 0.80
+  empathy          0.87    0.83  0.85       1.3  141  22  28     0.77 to 0.88
+  moral            0.94    0.85  0.89       0.3   90   6  16     0.77 to 0.91
+  passive          0.70    0.82  0.75       3.0  121  53  27     0.75 to 0.87
+
+The AI, a mark counts at confidence 3 or more
+  track       precision  recall    f1 false/100   tp  fp  fn     (95% interval of recall)
+  conflict         0.99    0.33  0.49       0.1  114   1 235     0.28 to 0.38
+  escalation       1.00    0.32  0.49       0.0   27   0  57     0.23 to 0.43
+  empathy          0.96    0.63  0.76       0.2  107   4  62     0.56 to 0.70
+  moral            1.00    0.32  0.49       0.0   34   0  72     0.24 to 0.41
+  passive          0.95    0.38  0.54       0.2   56   3  92     0.30 to 0.46
+
+The word rules on the same messages
+  track       precision  recall    f1 false/100   tp  fp  fn     (95% interval of recall)
+  conflict         0.67    0.06  0.11       0.6   20  10 329     0.04 to 0.09
+  escalation       0.75    0.04  0.07       0.1    3   1  81     0.01 to 0.10
+  empathy          1.00    0.05  0.10       0.0    9   0 160     0.03 to 0.10
+  moral            0.89    0.08  0.14       0.1    8   1  98     0.04 to 0.14
+  passive          0.33    0.01  0.01       0.1    1   2 147     0.00 to 0.04
+
+The AI (confidence 2 or more) or the word rules
+  track       precision  recall    f1 false/100   tp  fp  fn     (95% interval of recall)
+  conflict         0.87    0.72  0.79       2.5  252  38  97     0.67 to 0.77
+  escalation       0.91    0.71  0.80       0.3   60   6  24     0.61 to 0.80
+  empathy          0.87    0.83  0.85       1.3  141  22  28     0.77 to 0.88
+  moral            0.93    0.87  0.90       0.4   92   7  14     0.79 to 0.92
+  passive          0.69    0.82  0.75       3.1  121  54  27     0.75 to 0.87
+
+Only the 1750 messages on which all three labelers agreed on every track
+
+The AI (confidence 2 or more)
+  track       precision  recall    f1 false/100   tp  fp  fn     (95% interval of recall)
+  conflict         0.91    0.77  0.83       1.4  205  21  62     0.71 to 0.81
+  escalation       0.96    0.76  0.85       0.1   55   2  17     0.65 to 0.85
+  empathy          0.88    0.85  0.86       1.1  137  18  25     0.78 to 0.89
+  moral            0.96    0.90  0.93       0.2   69   3   8     0.81 to 0.95
+  passive          0.70    0.85  0.77       2.6   97  42  17     0.77 to 0.91
+
+The AI against ONE labeler at a time, next to one labeler against another (F1 of the same track; the ceiling for one reader is how well two independent labelers agree)
+  track       AI vs labeler  labeler vs labeler
+  conflict             0.79                0.94
+  escalation           0.80                0.93
+  empathy              0.85                0.97
+  moral                0.89                0.94
+  passive              0.74                0.92
+
+The direction along each chat (AI against the gold labels; the word rules for comparison)
+  track       chats  AI right  rules right   (chats where the gold labels give a direction)
+  conflict       22      0.86         0.05
+  escalation     10      0.70         0.00
+  empathy        17      0.53         0.00
+  moral          13      0.62         0.00
+  passive        15      0.73         0.00
+  all            77      0.70         0.01

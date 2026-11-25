@@ -1,0 +1,1175 @@
+{
+ "task": "final03",
+ "chats": [
+  {
+   "id": "f2_f3c1",
+   "messages": [
+    {
+     "n": 1,
+     "who": "Dana",
+     "text": "Hey Tomas, review notes from this morning are in the 1:1 folder 📄"
+    },
+    {
+     "n": 2,
+     "who": "Tomas",
+     "text": "got it, opening now"
+    },
+    {
+     "n": 3,
+     "who": "Dana",
+     "text": "sorry I started ten min late btw, back to back calls today"
+    },
+    {
+     "n": 4,
+     "who": "Tomas",
+     "text": "all good 👍"
+    },
+    {
+     "n": 5,
+     "who": "Dana",
+     "text": "also the client demo yesterday was SO good!! 🎉 forwarded the kudos to the whole team"
+    },
+    {
+     "n": 6,
+     "who": "Tomas",
+     "text": "ha yes. Mei nailed the Q&A"
+    },
+    {
+     "n": 7,
+     "who": "Dana",
+     "text": "btw can you look at the billing fix PR before EOD?"
+    },
+    {
+     "n": 8,
+     "who": "Tomas",
+     "text": "yep, after lunch 👍"
+    },
+    {
+     "n": 9,
+     "who": "Tomas",
+     "text": "ok read the doc. meets expectations overall, strong on delivery, needs more visiblity on stakeholder comms"
+    },
+    {
+     "n": 10,
+     "who": "Dana",
+     "text": "yep that's the summary. happy to go through any part of it"
+    },
+    {
+     "n": 11,
+     "who": "Tomas",
+     "text": "can you say what visibility means here? like concretely"
+    },
+    {
+     "n": 12,
+     "who": "Dana",
+     "text": "As I mentioned on the call, it's mostly the monthly roadmap readouts. Two this quarter had nobody from our team presenting"
+    },
+    {
+     "n": 13,
+     "who": "Tomas",
+     "text": "those were the cutover weeks tho"
+    },
+    {
+     "n": 14,
+     "who": "Dana",
+     "text": "I know, and the cutover was great work. I'm only saying the readouts are part of the level"
+    },
+    {
+     "n": 15,
+     "who": "Tomas",
+     "text": "honestly the whole quarter has flattend me, so this stings a bit extra"
+    },
+    {
+     "n": 16,
+     "who": "Dana",
+     "text": "That makes sense. Three weekends on a cutover would flatten anyone, and I'm sorry it landed on top of that"
+    },
+    {
+     "n": 17,
+     "who": "Tomas",
+     "text": "thanks. it's just, strong on delivery and still only 'meets'? doesn't add up for me"
+    },
+    {
+     "n": 18,
+     "who": "Dana",
+     "text": "The rating isn't an average of the sections. Calibration looks at level expectations across the whole org"
+    },
+    {
+     "n": 19,
+     "who": "Tomas",
+     "text": "so it gets decided by people who never saw my work"
+    },
+    {
+     "n": 20,
+     "who": "Dana",
+     "text": "I did bring your work to the room. I can send you what I submitted"
+    },
+    {
+     "n": 21,
+     "who": "Tomas",
+     "text": "sure send it"
+    },
+    {
+     "n": 22,
+     "who": "Dana",
+     "text": "sent. page 2"
+    },
+    {
+     "n": 23,
+     "who": "Tomas",
+     "text": "thanks for sending. funny, page 2 is the only place the migration shows up and it's one line"
+    },
+    {
+     "n": 24,
+     "who": "Dana",
+     "text": "It's a summary. The detail lives in the project retro"
+    },
+    {
+     "n": 25,
+     "who": "Tomas",
+     "text": "right. I'm sure the retro gets read very carefully by everyone 🙂"
+    },
+    {
+     "n": 26,
+     "who": "Dana",
+     "text": "not sure what you're implying"
+    },
+    {
+     "n": 27,
+     "who": "Tomas",
+     "text": "just that I gave up 3 weekends and got one line"
+    },
+    {
+     "n": 28,
+     "who": "Dana",
+     "text": "I know you did, I said so on the call. I'm grateful for it"
+    },
+    {
+     "n": 29,
+     "who": "Tomas",
+     "text": "grateful but apparently not enough to move the rating"
+    },
+    {
+     "n": 30,
+     "who": "Dana",
+     "text": "That isn't fair. The rating reflects the level bar, not how much I value you"
+    },
+    {
+     "n": 31,
+     "who": "Tomas",
+     "text": "what's not fair is Priya's team got exceeds for a smaller migration"
+    },
+    {
+     "n": 32,
+     "who": "Dana",
+     "text": "I can't discuss anyone else's rating. You know that"
+    },
+    {
+     "n": 33,
+     "who": "Tomas",
+     "text": "convenient"
+    },
+    {
+     "n": 34,
+     "who": "Dana",
+     "text": "Tomas."
+    },
+    {
+     "n": 35,
+     "who": "Tomas",
+     "text": "what"
+    },
+    {
+     "n": 36,
+     "who": "Dana",
+     "text": "I'm trying to help here. Can we keep this constructive"
+    },
+    {
+     "n": 37,
+     "who": "Tomas",
+     "text": "I AM being constructive. I'm asking why the rating doesn't match the work"
+    },
+    {
+     "n": 38,
+     "who": "Dana",
+     "text": "There's no formula. It's a judgment against the level"
+    },
+    {
+     "n": 39,
+     "who": "Tomas",
+     "text": "so a judgment. by you"
+    },
+    {
+     "n": 40,
+     "who": "Dana",
+     "text": "By me, then calibrated with the other managers. Yes. That is the process"
+    },
+    {
+     "n": 41,
+     "who": "Tomas",
+     "text": "ok so nobody is accountable for it. great system"
+    },
+    {
+     "n": 42,
+     "who": "Dana",
+     "text": "I'll be honest, this tone isn't going to get you anywhere"
+    },
+    {
+     "n": 43,
+     "who": "Tomas",
+     "text": "my tone?? I'm the one who got a middle rating after carrying that migration!!"
+    },
+    {
+     "n": 44,
+     "who": "Dana",
+     "text": "Carrying it? There were five people on that migration"
+    },
+    {
+     "n": 45,
+     "who": "Tomas",
+     "text": "FIVE people who did what I told them. I wrote the runbook, I did the 2am cutover, I did the rollback plan"
+    },
+    {
+     "n": 46,
+     "who": "Dana",
+     "text": "And all of that is in the doc. I'm not disputing any of it"
+    },
+    {
+     "n": 47,
+     "who": "Tomas",
+     "text": "then why is it ONE LINE"
+    },
+    {
+     "n": 48,
+     "who": "Dana",
+     "text": "Honestly it's one line in a document only HR and your skip-level read. It's not going to follow you around"
+    },
+    {
+     "n": 49,
+     "who": "Tomas",
+     "text": "wow. that's really what you're going with"
+    },
+    {
+     "n": 50,
+     "who": "Tomas",
+     "text": "third review in a row you shrink what I do into a footnote. this is ridiculous"
+    },
+    {
+     "n": 51,
+     "who": "Dana",
+     "text": "Plenty of managers would have written you up for skipping two readouts, so I think I was generous"
+    },
+    {
+     "n": 52,
+     "who": "Tomas",
+     "text": "GENEROUS?? you rated me the same as someone who didn't touch the migration"
+    },
+    {
+     "n": 53,
+     "who": "Dana",
+     "text": "Everyone on the team got a short writeup, Tomas. I think you're making this bigger than it needs to be"
+    },
+    {
+     "n": 54,
+     "who": "Tomas",
+     "text": "bigger than it needs to be. ok"
+    },
+    {
+     "n": 55,
+     "who": "Dana",
+     "text": "I can tell this really matters to you, and that's fair. I just don't think more messages tonight help"
+    },
+    {
+     "n": 56,
+     "who": "Tomas",
+     "text": "it matters because it's my pay and my promo timeline"
+    },
+    {
+     "n": 57,
+     "who": "Dana",
+     "text": "Understood. Then let's go through the comp numbers Thursday. I'm out tomorrow afternoon so that's my first slot"
+    },
+    {
+     "n": 58,
+     "who": "Tomas",
+     "text": "no. either the rating gets revisited this week or I'm going to your boss. I'm already looking at other teams"
+    },
+    {
+     "n": 59,
+     "who": "Dana",
+     "text": "You're free to escalate, that's your right. An ultimatum won't change a calibrated rating though"
+    },
+    {
+     "n": 60,
+     "who": "Tomas",
+     "text": "Don't bother with Thursday then. I'm not sitting there while you explain why my work is one line"
+    },
+    {
+     "n": 61,
+     "who": "Dana",
+     "text": "Fine. The hold stays on your calendar anyway. Come or don't"
+    },
+    {
+     "n": 62,
+     "who": "Tomas",
+     "text": "wow ok. you're unbelievable"
+    },
+    {
+     "n": 63,
+     "who": "Tomas",
+     "text": "I'm closing this thread. we're finished talking about it"
+    }
+   ]
+  },
+  {
+   "id": "f2_f3c2",
+   "messages": [
+    {
+     "n": 1,
+     "who": "Ahmed",
+     "text": "Q3 roadmap deck was excellent Rhea!! 🎉 leadership loved it"
+    },
+    {
+     "n": 2,
+     "who": "Rhea",
+     "text": "Thank you Ahmed! really a team effort 🙏"
+    },
+    {
+     "n": 3,
+     "who": "Owen",
+     "text": "glad the forecast slides did their job 🙂 (9 to 17, source file is in my folder if anyone wants it)"
+    },
+    {
+     "n": 4,
+     "who": "Ahmed",
+     "text": "oh nice, those were yours Owen? I'd assumed Rhea built the whole thing"
+    },
+    {
+     "n": 5,
+     "who": "Rhea",
+     "text": "Owen drafted the forecast section, I assembled it and wrote the narrative around it"
+    },
+    {
+     "n": 6,
+     "who": "Ahmed",
+     "text": "great combo. Rhea can you present it at the all-hands thursday?"
+    },
+    {
+     "n": 7,
+     "who": "Rhea",
+     "text": "happy to!"
+    },
+    {
+     "n": 8,
+     "who": "Ahmed",
+     "text": "perfect. gotta run to a 1:1, nice work both 👍"
+    },
+    {
+     "n": 9,
+     "who": "Owen",
+     "text": "so I'm guessing I'm not on the all-hands invite, since it's one presenter 🙂"
+    },
+    {
+     "n": 10,
+     "who": "Rhea",
+     "text": "10 min slot, so yes one presenter. standard for a roadmap readout"
+    },
+    {
+     "n": 11,
+     "who": "Owen",
+     "text": "sure. makes sense. I'll keep the source file handy in case anyone asks who built it"
+    },
+    {
+     "n": 12,
+     "who": "Rhea",
+     "text": "not sure why that needs saying. I credited you in the appendix"
+    },
+    {
+     "n": 13,
+     "who": "Owen",
+     "text": "yep. appendix, page 31. right after the glossary 👍"
+    },
+    {
+     "n": 14,
+     "who": "Rhea",
+     "text": "that's where the template puts contributor lists"
+    },
+    {
+     "n": 15,
+     "who": "Owen",
+     "text": "ah the template. funny how it never has a spot on slide 1"
+    },
+    {
+     "n": 16,
+     "who": "Rhea",
+     "text": "PMO owns the template. happy to co-sign a change if you want to draft one"
+    },
+    {
+     "n": 17,
+     "who": "Owen",
+     "text": "I'll think about it"
+    },
+    {
+     "n": 18,
+     "who": "Owen",
+     "text": "unrelated, did you see the new dashboard? SO fast!! finally 🚀"
+    },
+    {
+     "n": 19,
+     "who": "Rhea",
+     "text": "yes!! load time went from like 12s to 2s"
+    },
+    {
+     "n": 20,
+     "who": "Rhea",
+     "text": "also sorry I missed your ping earlier, I was in the vendor call till 3"
+    },
+    {
+     "n": 21,
+     "who": "Owen",
+     "text": "np"
+    },
+    {
+     "n": 22,
+     "who": "Owen",
+     "text": "this week is killing me btw. three planning docs due friday plus the vendor thing"
+    },
+    {
+     "n": 23,
+     "who": "Rhea",
+     "text": "that sounds like a rough week. want me to take the vendor summary off your plate?"
+    },
+    {
+     "n": 24,
+     "who": "Owen",
+     "text": "thanks, I've got it. at least you get the all-hands spotlight to look forward to 🙂"
+    },
+    {
+     "n": 25,
+     "who": "Rhea",
+     "text": "ha, it's mostly Q&A about slipped dates. not exactly a victory lap"
+    },
+    {
+     "n": 26,
+     "who": "Owen",
+     "text": "true. someone always has to explain the slips and it's never whoever set the dates 😅"
+    },
+    {
+     "n": 27,
+     "who": "Rhea",
+     "text": "lol yes. ok offsite agenda? we need a decision on the venue"
+    },
+    {
+     "n": 28,
+     "who": "Owen",
+     "text": "venue B has better parking, A has the nicer room"
+    },
+    {
+     "n": 29,
+     "who": "Rhea",
+     "text": "I'd go A. the room matters more than parking"
+    },
+    {
+     "n": 30,
+     "who": "Owen",
+     "text": "I'd go B but fine, it's your call 🙂"
+    },
+    {
+     "n": 31,
+     "who": "Rhea",
+     "text": "it's not mine alone, we can vote in the channel"
+    },
+    {
+     "n": 32,
+     "who": "Rhea",
+     "text": "also thanks for the update on the vendor contract"
+    },
+    {
+     "n": 33,
+     "who": "Owen",
+     "text": "yw. btw I just noticed the file properties on the deck say author: Rhea only. the version history has my 14 edits though 🙂"
+    },
+    {
+     "n": 34,
+     "who": "Rhea",
+     "text": "version history shows everyone who touched it, as it should"
+    },
+    {
+     "n": 35,
+     "who": "Owen",
+     "text": "it does 🙂 so anyone who looks will know"
+    },
+    {
+     "n": 36,
+     "who": "Rhea",
+     "text": "Look, the lead's name goes on the deck, that's how every roadmap deck works. it's a formality, nobody reads the properties"
+    },
+    {
+     "n": 37,
+     "who": "Owen",
+     "text": "ok"
+    },
+    {
+     "n": 38,
+     "who": "Owen",
+     "text": "I changed the file title to 'Q3 Roadmap (forecast by Owen)' just now. a little gag, hope that's fine 😄"
+    },
+    {
+     "n": 39,
+     "who": "Rhea",
+     "text": "I saw. Please revert it, the deck is already in the leadership folder"
+    },
+    {
+     "n": 40,
+     "who": "Owen",
+     "text": "come on Rhea, it's a file title, not a firing offence 😄 you're taking it way too seriously"
+    },
+    {
+     "n": 41,
+     "who": "Rhea",
+     "text": "the title isn't the point. you didn't ask first"
+    },
+    {
+     "n": 42,
+     "who": "Owen",
+     "text": "neither did anyone when the author field got set 🙂"
+    },
+    {
+     "n": 43,
+     "who": "Rhea",
+     "text": "I'll revert it myself then. appreciate the creativity"
+    },
+    {
+     "n": 44,
+     "who": "Owen",
+     "text": "and I appreciate how gracious you're being about it 🙂"
+    },
+    {
+     "n": 45,
+     "who": "Rhea",
+     "text": "reverted, and I added you as co-author in the properties. hope that finally covers it"
+    },
+    {
+     "n": 46,
+     "who": "Owen",
+     "text": "sure. thanks"
+    },
+    {
+     "n": 47,
+     "who": "Rhea",
+     "text": "I do get why the credit thing stung, and I should have asked before locking the presenter list"
+    },
+    {
+     "n": 48,
+     "who": "Owen",
+     "text": "thanks. for what it's worth I'd have said yes to a 3 min slot 🙂"
+    },
+    {
+     "n": 49,
+     "who": "Rhea",
+     "text": "noted, next quarter you get a slot. I'll put it on the calendar now"
+    },
+    {
+     "n": 50,
+     "who": "Rhea",
+     "text": "and honestly it's not like anyone's career hangs on a credit line, so let's not let it eat the week"
+    },
+    {
+     "n": 51,
+     "who": "Owen",
+     "text": "great 🙂 I'll believe it when I see the invite"
+    },
+    {
+     "n": 52,
+     "who": "Rhea",
+     "text": "invite sent. check your inbox"
+    },
+    {
+     "n": 53,
+     "who": "Owen",
+     "text": "got it 👍"
+    },
+    {
+     "n": 54,
+     "who": "Rhea",
+     "text": "venue vote is in the channel btw, EOD. please get your vote in before the deadline this time 🙂"
+    },
+    {
+     "n": 55,
+     "who": "Owen",
+     "text": "voted B 🙂"
+    }
+   ]
+  },
+  {
+   "id": "f2_f3c3",
+   "messages": [
+    {
+     "n": 1,
+     "who": "Leila",
+     "text": "morning. staging deploy finished, regression suite is running 🤞"
+    },
+    {
+     "n": 2,
+     "who": "Jun",
+     "text": "morning. how many failures so far"
+    },
+    {
+     "n": 3,
+     "who": "Leila",
+     "text": "3 red, 2 look like flaky timeouts"
+    },
+    {
+     "n": 4,
+     "who": "Jun",
+     "text": "ok send me the 3, I'll look right after standup"
+    },
+    {
+     "n": 5,
+     "who": "Leila",
+     "text": "sent. the date picker one is the ugly one"
+    },
+    {
+     "n": 6,
+     "who": "Jun",
+     "text": "of course it is 😩"
+    },
+    {
+     "n": 7,
+     "who": "Jun",
+     "text": "freeze is thursday noon right? so we have 2 days"
+    },
+    {
+     "n": 8,
+     "who": "Leila",
+     "text": "yep thursday noon. ops won't move it"
+    },
+    {
+     "n": 9,
+     "who": "Leila",
+     "text": "did you sleep at all? you pushed at 3am"
+    },
+    {
+     "n": 10,
+     "who": "Jun",
+     "text": "about 4 hrs. coffee is doing the heavy lifting"
+    },
+    {
+     "n": 11,
+     "who": "Leila",
+     "text": "that's not sustainable you know 😅"
+    },
+    {
+     "n": 12,
+     "who": "Jun",
+     "text": "I know. 2 more days"
+    },
+    {
+     "n": 13,
+     "who": "Jun",
+     "text": "did you see the memo about the new badge policy btw"
+    },
+    {
+     "n": 14,
+     "who": "Leila",
+     "text": "no what"
+    },
+    {
+     "n": 15,
+     "who": "Jun",
+     "text": "we have to tap in at the side door now. main door is visitors only lol"
+    },
+    {
+     "n": 16,
+     "who": "Leila",
+     "text": "I work from my couch so I'll survive"
+    },
+    {
+     "n": 17,
+     "who": "Leila",
+     "text": "ok back to it. invoice export bug, in this sprint or not?"
+    },
+    {
+     "n": 18,
+     "who": "Jun",
+     "text": "the vendor API returns different formats per region, it's nasty. I'll just document it and ship, nobody outside region 1 is going to hit it before Q4"
+    },
+    {
+     "n": 19,
+     "who": "Leila",
+     "text": "hm that's wrong though. our biggest account is in region 3"
+    },
+    {
+     "n": 20,
+     "who": "Jun",
+     "text": "ugh ok. I'll put it in the sprint but it eats wensday"
+    },
+    {
+     "n": 21,
+     "who": "Leila",
+     "text": "I know, sorry. I'll write the test cases tonight so you don't have to"
+    },
+    {
+     "n": 22,
+     "who": "Jun",
+     "text": "easy to say when it's not your wednesday 🙂"
+    },
+    {
+     "n": 23,
+     "who": "Leila",
+     "text": "fair. I'll take the invoice docs off you too"
+    },
+    {
+     "n": 24,
+     "who": "Leila",
+     "text": "ok it's wednesday 9pm. regression says the picker still fails on the mac browser"
+    },
+    {
+     "n": 25,
+     "who": "Jun",
+     "text": "it passes on my machine"
+    },
+    {
+     "n": 26,
+     "who": "Leila",
+     "text": "it passes on your machine and fails on every machine that matters 🙃"
+    },
+    {
+     "n": 27,
+     "who": "Jun",
+     "text": "lol"
+    },
+    {
+     "n": 28,
+     "who": "Jun",
+     "text": "ok I see it. the picker is using local timezone for the cutoff"
+    },
+    {
+     "n": 29,
+     "who": "Jun",
+     "text": "this is the third time this module has bitten us, i swear this whole week is cursed"
+    },
+    {
+     "n": 30,
+     "who": "Leila",
+     "text": "I'm so tierd of this module too 😩"
+    },
+    {
+     "n": 31,
+     "who": "Leila",
+     "text": "can you push a fix by 11? I need the night for retest"
+    },
+    {
+     "n": 32,
+     "who": "Jun",
+     "text": "11 is tight. midnight"
+    },
+    {
+     "n": 33,
+     "who": "Leila",
+     "text": "no no it's fine, I'll retest at 1am and then run the 8am client call on 3 hours of sleep. totally fine 🙂"
+    },
+    {
+     "n": 34,
+     "who": "Jun",
+     "text": "what do you want me to say, I'm already sleeping 4 hrs"
+    },
+    {
+     "n": 35,
+     "who": "Leila",
+     "text": "that's not what I asked for. I'm just telling you the constraint"
+    },
+    {
+     "n": 36,
+     "who": "Jun",
+     "text": "the constraint is you want all of it and nobody will say what gets cut"
+    },
+    {
+     "n": 37,
+     "who": "Leila",
+     "text": "ok. what would you cut then"
+    },
+    {
+     "n": 38,
+     "who": "Jun",
+     "text": "the locale fix can wait. it's an edge case, three users maybe, nobody will notice a day off. everyone skips edge cases in crunch week anyway"
+    },
+    {
+     "n": 39,
+     "who": "Leila",
+     "text": "a day off on a billing cutoff means someone gets charged a day early. that's real money for them"
+    },
+    {
+     "n": 40,
+     "who": "Jun",
+     "text": "oh my GOD it's three users!! can you PLEASE just let me decide what's shippable"
+    },
+    {
+     "n": 41,
+     "who": "Leila",
+     "text": "ok. I'm going to pause for a sec because we're both fried"
+    },
+    {
+     "n": 42,
+     "who": "Jun",
+     "text": "no I'm sorry. that was out of line. you didn't deserve that"
+    },
+    {
+     "n": 43,
+     "who": "Leila",
+     "text": "thank you. I know you're running on fumes. I'm not mad"
+    },
+    {
+     "n": 44,
+     "who": "Jun",
+     "text": "I'm just scared we ship something broken and it's on me"
+    },
+    {
+     "n": 45,
+     "who": "Leila",
+     "text": "it's not on you alone, it's on the whole team. and the fix you pushed monday saved the sprint, that was huge"
+    },
+    {
+     "n": 46,
+     "who": "Jun",
+     "text": "ha. thanks. ok I'll do the locale fix first, invoice doc after"
+    },
+    {
+     "n": 47,
+     "who": "Leila",
+     "text": "ok. I'm ordering you food. what do you want"
+    },
+    {
+     "n": 48,
+     "who": "Jun",
+     "text": "anything with rice"
+    },
+    {
+     "n": 49,
+     "who": "Leila",
+     "text": "on its way 🍚"
+    },
+    {
+     "n": 50,
+     "who": "Jun",
+     "text": "you're the best"
+    },
+    {
+     "n": 51,
+     "who": "Jun",
+     "text": "push is in. branch fix/picker-tz"
+    },
+    {
+     "n": 52,
+     "who": "Leila",
+     "text": "pulling now"
+    },
+    {
+     "n": 53,
+     "who": "Leila",
+     "text": "ok that's green on both browsers 🎉🎉"
+    },
+    {
+     "n": 54,
+     "who": "Jun",
+     "text": "YES!!! 🙌"
+    },
+    {
+     "n": 55,
+     "who": "Leila",
+     "text": "the third browser still has an opinion, retesting"
+    },
+    {
+     "n": 56,
+     "who": "Jun",
+     "text": "of course it does 😂"
+    },
+    {
+     "n": 57,
+     "who": "Leila",
+     "text": "go to sleep after the merge. I mean it. I'll watch the pipeline"
+    },
+    {
+     "n": 58,
+     "who": "Jun",
+     "text": "ok ok. thank you for staying up too, I know you have the 8am"
+    },
+    {
+     "n": 59,
+     "who": "Leila",
+     "text": "we'll live 😅 ping me when the merge is done and then sleep"
+    }
+   ]
+  },
+  {
+   "id": "f2_f3c4",
+   "messages": [
+    {
+     "n": 1,
+     "who": "Ines",
+     "text": "Hi Kofi!! welcome to the team 🎉 I'm Ines, your onboarding buddy"
+    },
+    {
+     "n": 2,
+     "who": "Kofi",
+     "text": "hi Ines, thank you! happy to be here 🙂"
+    },
+    {
+     "n": 3,
+     "who": "Ines",
+     "text": "first things first, did your laptop arrive?"
+    },
+    {
+     "n": 4,
+     "who": "Kofi",
+     "text": "yes, got it yesterday. still setting up the VPN thing"
+    },
+    {
+     "n": 5,
+     "who": "Ines",
+     "text": "ah the VPN. the wiki page is... let's call it a work in progress 😅 want me to screen share?"
+    },
+    {
+     "n": 6,
+     "who": "Kofi",
+     "text": "yes please, that would help a lot"
+    },
+    {
+     "n": 7,
+     "who": "Ines",
+     "text": "give me 10 min, finishing a PR review"
+    },
+    {
+     "n": 8,
+     "who": "Kofi",
+     "text": "no rush"
+    },
+    {
+     "n": 9,
+     "who": "Ines",
+     "text": "sorry for the wait, back now. calling you"
+    },
+    {
+     "n": 10,
+     "who": "Kofi",
+     "text": "ok joining"
+    },
+    {
+     "n": 11,
+     "who": "Kofi",
+     "text": "ok that worked, tunnel is up. thank you!"
+    },
+    {
+     "n": 12,
+     "who": "Ines",
+     "text": "nice. next up is repo access. did you get the invite email?"
+    },
+    {
+     "n": 13,
+     "who": "Kofi",
+     "text": "I got two invites, one says expired"
+    },
+    {
+     "n": 14,
+     "who": "Ines",
+     "text": "use the newer one. the expired one is from the old template, ignore it"
+    },
+    {
+     "n": 15,
+     "who": "Kofi",
+     "text": "ok I'm in"
+    },
+    {
+     "n": 16,
+     "who": "Ines",
+     "text": "great. standup is 9:30 daily in the team channel, 15 min max"
+    },
+    {
+     "n": 17,
+     "who": "Kofi",
+     "text": "is camera required?"
+    },
+    {
+     "n": 18,
+     "who": "Ines",
+     "text": "nope, optional. most people keep it off except Friday demos"
+    },
+    {
+     "n": 19,
+     "who": "Kofi",
+     "text": "good to know 😅"
+    },
+    {
+     "n": 20,
+     "who": "Kofi",
+     "text": "can I ask a dumb question"
+    },
+    {
+     "n": 21,
+     "who": "Ines",
+     "text": "no dumb questions here, ask away"
+    },
+    {
+     "n": 22,
+     "who": "Kofi",
+     "text": "what's the difference between staging and preprod, the docs use both"
+    },
+    {
+     "n": 23,
+     "who": "Ines",
+     "text": "not dumb at all, it confuses everyone. staging is where devs test, preprod is a copy of live data for the final check"
+    },
+    {
+     "n": 24,
+     "who": "Kofi",
+     "text": "so I never deploy straight to preprod"
+    },
+    {
+     "n": 25,
+     "who": "Ines",
+     "text": "correct. as I mentioned the pipeline does it for you after review"
+    },
+    {
+     "n": 26,
+     "who": "Kofi",
+     "text": "got it"
+    },
+    {
+     "n": 27,
+     "who": "Kofi",
+     "text": "honestly feeling a bit lost, there are like 40 tools I'm supposed to remember"
+    },
+    {
+     "n": 28,
+     "who": "Ines",
+     "text": "that sounds overwhelming, and it's really normal in week one. nobody expects you to remember all of it"
+    },
+    {
+     "n": 29,
+     "who": "Kofi",
+     "text": "thanks, that helps"
+    },
+    {
+     "n": 30,
+     "who": "Ines",
+     "text": "I keep a cheat sheet of the 8 tools you actually need in the first month. sending it"
+    },
+    {
+     "n": 31,
+     "who": "Kofi",
+     "text": "amazing 🙏"
+    },
+    {
+     "n": 32,
+     "who": "Kofi",
+     "text": "sorry if I'm asking too many questions today"
+    },
+    {
+     "n": 33,
+     "who": "Ines",
+     "text": "you're really not. I remember my first month, I felt like I was drowning. ask as much as you want"
+    },
+    {
+     "n": 34,
+     "who": "Kofi",
+     "text": "ok 🙂 do you use light or dark mode in the editor? I can't read light at all"
+    },
+    {
+     "n": 35,
+     "who": "Ines",
+     "text": "dark all the way 😄 but our team slides are light so I switch for those"
+    },
+    {
+     "n": 36,
+     "who": "Kofi",
+     "text": "ok and tabs or spaces?"
+    },
+    {
+     "n": 37,
+     "who": "Ines",
+     "text": "spaces, 2. the linter will yell at you either way"
+    },
+    {
+     "n": 38,
+     "who": "Kofi",
+     "text": "I'm a tabs person but I'll adapt. the linter wins"
+    },
+    {
+     "n": 39,
+     "who": "Ines",
+     "text": "haha deal. we do team lunch fridays, you coming?"
+    },
+    {
+     "n": 40,
+     "who": "Kofi",
+     "text": "yes! where"
+    },
+    {
+     "n": 41,
+     "who": "Ines",
+     "text": "the noodle place around the corner. 12:30. vegetarian options too"
+    },
+    {
+     "n": 42,
+     "who": "Kofi",
+     "text": "perfect, im vegetarian actualy, thanks for thinking of that"
+    },
+    {
+     "n": 43,
+     "who": "Ines",
+     "text": "of course. also how are you finding the first couple of days, honestly?"
+    },
+    {
+     "n": 44,
+     "who": "Kofi",
+     "text": "tiring but good. everybody's been really kind. I was nervous about fitting in"
+    },
+    {
+     "n": 45,
+     "who": "Ines",
+     "text": "that makes sense, joining a team remotely is a lot harder than walking into an office. I'm glad you said something about the VPN, lots of new people stay quiet for days"
+    },
+    {
+     "n": 46,
+     "who": "Kofi",
+     "text": "it felt awkward to ask but I'm glad I did"
+    },
+    {
+     "n": 47,
+     "who": "Ines",
+     "text": "right instinct. ping me whenever you get stuck, I won't mind"
+    },
+    {
+     "n": 48,
+     "who": "Kofi",
+     "text": "will do. who do I ask about expenses"
+    },
+    {
+     "n": 49,
+     "who": "Ines",
+     "text": "Dalia in finance, #finance-help, usually answers in 2 min"
+    },
+    {
+     "n": 50,
+     "who": "Kofi",
+     "text": "ok great. I'll read the docs tonight and write down questions"
+    },
+    {
+     "n": 51,
+     "who": "Ines",
+     "text": "sounds like a plan. your first 1:1 with Nadia is tomorrow 10am, she's lovely"
+    },
+    {
+     "n": 52,
+     "who": "Kofi",
+     "text": "excited 🙂 thanks Ines, you've been so patient, I know you're juggling the release too"
+    },
+    {
+     "n": 53,
+     "who": "Ines",
+     "text": "anytime. see you at standup 👋"
+    }
+   ]
+  }
+ ]
+}

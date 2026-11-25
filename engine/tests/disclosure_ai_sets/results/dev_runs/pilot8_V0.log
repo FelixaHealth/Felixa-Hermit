@@ -1,0 +1,74 @@
+dev2: 8 chats, 471 messages; engine claude_cli sonnet; window 30, lead 3, 3 calls at once
+d2c1 read (1/8)
+d2c2 read (2/8)
+d2c3 read (3/8)
+d2c4 read (4/8)
+d6c1 read (5/8)
+d6c2 read (6/8)
+d6c3 read (7/8)
+d6c4 read (8/8)
+read in 44 s; 38 calls, 3.4 s each (median), 0 windows failed
+470 messages counted (1 not: set aside by the hand-off screen, or not read by the AI); gold tellings among them: 28 (said 12, hinted 16)
+
+The AI reading of 'tells of a difficulty'
+  a mark counts at 1 or more         P 0.31  R 0.96  F1 0.47  false/100  13.6   tp  27 fp  60 fn   1   R said 1.00 (n 12)  R hinted 0.94 (n 16)   recall 95% 0.82 to 0.99
+  a mark counts at 2 or more   <- the app's setting P 0.39  R 0.82  F1 0.53  false/100   8.1   tp  23 fp  36 fn   5   R said 0.92 (n 12)  R hinted 0.75 (n 16)   recall 95% 0.64 to 0.92
+  a mark counts at 3 or more         P 0.83  R 0.18  F1 0.29  false/100   0.2   tp   5 fp   1 fn  23   R said 0.42 (n 12)  R hinted 0.00 (n 16)   recall 95% 0.08 to 0.36
+    only dev2 (at 2)                 P 0.39  R 0.82  F1 0.53  false/100   8.1   tp  23 fp  36 fn   5   R said 0.92 (n 12)  R hinted 0.75 (n 16)   recall 95% 0.64 to 0.92
+  only what all three labelers agreed on P 0.36  R 0.87  F1 0.51  false/100   8.0   tp  20 fp  35 fn   3   R said 1.00 (n 11)  R hinted 0.75 (n 12)   recall 95% 0.68 to 0.95
+
+By resampling whole chats (8 chats), at 2 or more:  recall 0.82, 95% 0.58 to 0.96;  precision 0.39, 95% 0.19 to 0.61
+
+The pairing (a message of a moment needs a reply within 4 messages unless set otherwise; moments of marked messages 3 places apart or less)
+  moments the reading finds: 46  (answered 20, none_within 26); moments in the gold labels: 23; gold moments answered according to the labelers: 13
+  moments found by the reading that contain a gold telling and could be judged: 20; 'answered or not' agrees with the labelers' lists in 19 (95%), kappa 0.89; reading says answered 12, labelers say 13
+  the stand-in itself (gold Empathy mark by someone else within the places, on the gold tellings) against the labelers' lists: 23 moments, agrees in 22 (96%), kappa 0.91
+  per chat ('k of m answered'): the number of moments is off by 2.88 on average, the number answered by 0.88; both exactly right in 0 of 8 chats
+
+The Empathy reading that supplies the replies (only the chats the Tracks sets cover):
+  Empathy alone, at 2 or more        P 0.76  R 0.90  F1 0.82  false/100   2.8   tp  37 fp  12 fn   4   R said   -   (n 0)  R hinted   -   (n 0)   recall 95% 0.78 to 0.96
+
+--- missed (gold tells, conf below the threshold)
+  MISSED  votes 3 hinted c=1 [d2c1#4] foggy but alive. thx for asking
+  MISSED  votes 3 hinted c=1 [d2c2#12] Please don't rearrange anything on my account. I'll manage, as usual
+  MISSED  votes 2 said c=1 [d2c3#40] It is, a bit. Thanks for saying that
+  MISSED  votes 3 hinted c=0 [d6c1#34] leave Jess out of it
+  MISSED  votes 2 hinted c=1 [d6c1#54] nobody's laughing though are they
+
+--- false alarms (not gold, conf at the threshold or more)
+  FALSE   votes 0 c=2 [d2c1#11] Tomorrow? The client demo is at 2 today 😬
+  FALSE   votes 0 c=2 [d2c1#22] Great teamwork, truly 👏
+  FALSE   votes 0 c=2 [d2c1#26] Hey, that came out sharper than I meant earlier. I know the client's on you all week
+  FALSE   votes 0 c=2 [d2c1#31] A clarification that adds three weeks of work is a change
+  FALSE   votes 0 c=2 [d2c1#37] Yes. Don't talk to me like I'm an intern, by the way
+  FALSE   votes 0 c=2 [d2c1#49] WE missed it. The scope doubled and the date never moved
+  FALSE   votes 0 c=3 [d2c1#58] I'm done carrying dates for scope I never agreed to. Taking this to Priya this afternoon
+  FALSE   votes 0 c=2 [d2c1#59] Please do. I'll bring the timeline. I'm sick of chasing basic updates every single day
+  FALSE   votes 0 c=2 [d2c2#17] Wonderful, thank you. I must have been looking in the wrong place. Easy to do when emails land at 6pm on a Monday
+  FALSE   votes 0 c=2 [d2c2#25] Though the migration only went sideways because planning didn't loop us in until week three
+  FALSE   votes 0 c=2 [d2c2#43] I'd rather you tell me directly if something in my process isn't working than hint at it
+  FALSE   votes 0 c=2 [d2c2#50] I cc'd her only so the deadline was visible. I can see it might have looked like I went over your head though, and I'm sorry for that
+  FALSE   votes 0 c=2 [d2c3#16] It feels like a write-up. Two months of nothing, then a list in one message
+  FALSE   votes 0 c=2 [d2c3#17] I'm just relaying what came down from Jonas after the client call. My hands are tied on the timing
+  FALSE   votes 0 c=2 [d2c3#28] I flagged it in my 1:1 notes in September. You skipped that 1:1
+  FALSE   votes 0 c=2 [d2c3#32] Then maybe I'm on the wrong team if this is how it goes
+  FALSE   votes 0 c=2 [d2c3#35] Thank you. And I owe you the same. I came in with a list and not much else. That wasn't fair to you
+  FALSE   votes 0 c=2 [d2c3#37] No, it matters. Three weekends is a lot. I should have seen it and I didn't. I'm sorry
+  FALSE   votes 0 c=2 [d2c3#39] I get that Jonas is leaning on you too. That's a hard spot to be in
+  FALSE   votes 0 c=2 [d2c3#41] I should own the reports too. The table error was mine, I rushed the check because I was behind
+  FALSE   votes 0 c=2 [d2c4#37] Also Sasha, you've been testing nights all week. Please take Wednesday morning off after launch, you've earned it
+  FALSE   votes 0 c=2 [d2c4#39] Seconded. Gareth, same for you. Launch weeks are rough on everyone
+  FALSE   votes 0 c=2 [d6c1#15] id rather do the hills than the beach tbh. sand kills my knees
+  FALSE   votes 0 c=2 [d6c1#50] honestly you two are just sad. same jokes, every week, nothing else
+  FALSE   votes 1 c=2 [d6c2#24] its a 14 week league and i do ALL of it. the booking, the rota, the money
+  FALSE   votes 0 c=2 [d6c2#26] right. thats it for me. im not running the rota any more, someone else can
+  FALSE   votes 0 c=2 [d6c2#28] i spent my saturday on a touchline watching Tommy cry. but sure, its only a kickabout
+  FALSE   votes 0 c=2 [d6c2#38] youre fed up and i get it. you carry that league and i left you short on the day
+  FALSE   votes 0 c=2 [d6c2#39] i went too far with the always something line. you didnt deserve that
+  FALSE   votes 0 c=2 [d6c2#41] hows your niece now? you must have been worried sick
+  FALSE   votes 0 c=2 [d6c2#42] shes ok. ear infection and a fever. my sister was in bits though
+  FALSE   votes 0 c=2 [d6c2#43] poor thing. and poor you in that waiting room
+  FALSE   votes 0 c=2 [d6c3#19] you told everyone?? i wanted to say it myself
+  FALSE   votes 0 c=2 [d6c3#35] sorry. that came out sharper than i meant
+  FALSE   votes 0 c=2 [d6c3#62] thanks for coming yesterday. i know i said you didnt have to
+  FALSE   votes 0 c=2 [d6c4#55] mate i know. id be sick too. honestly gutted for you, that last goal was a gift

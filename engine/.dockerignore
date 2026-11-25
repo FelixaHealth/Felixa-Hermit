@@ -1,0 +1,6 @@
+tests/
+evals/
+docs/
+demo/
+__pycache__/
+*.pyc

@@ -31,8 +31,11 @@ const canEdit = org => ['owner', 'admin'].includes(roleOf(org));
 
 async function load() {
   try {
-    const [me, d] = await Promise.all([api('/api/me'), api('/api/overview')]); ME = me;
+    const me0 = await api('/api/me');
+    if (me0.teacher && !me0.is_owner && !(me0.orgs || []).length) { location.href = '/teach.html'; return; }   // a teacher without customer access goes straight to Teach
+    const [me, d] = await Promise.all([Promise.resolve(me0), api('/api/overview')]); ME = me;
     $('who').textContent = me.email + (me.is_owner ? ' · Platform owner' : ''); $('demo').hidden = !d.demo;
+    $('teachlink').hidden = !me.teacher;
     $('h1').textContent = me.is_owner ? 'All organizations' : 'Your organization';
     $('thTok').hidden = $('thCost').hidden = !me.is_owner;
     const t = d.totals;
@@ -154,6 +157,7 @@ async function showResults(org, wid) {
           h('h4', {}, 'Flags by level, 30 days'), ...r.levels.map(l => h('div', {class: 'lv'}, h('span', {}, l.level),
             h('svg', {viewBox: '0 0 100 10', preserveAspectRatio: 'none', class: 'lvbar', 'aria-hidden': 'true'}, h('rect', {width: 100 * l.count / lmax, height: 10, rx: 3, fill: '#F0B429'})), h('em', {}, l.count)))),
         h('div', {},
+          h('h4', {}, 'Conflict and disagreement, 30 days'), miniGrid((r.behaviour || []).map(b => [fmt(b.count), b.label])),
           h('h4', {}, 'Usage, last 30 days'),
           miniGrid(u.tokens === undefined ? [[fmt(u.calls), 'calls']] : [[short(u.tokens), 'tokens total'], [`${short(u.tokens_in)} / ${short(u.tokens_out)}`, 'in / out'], [usd(u.cost) + (u.prices_confirmed ? '' : ' est.'), `total price (${u.currency})`], [fmt(u.calls), 'calls']]),
           usageView(u))),
@@ -212,7 +216,7 @@ async function engine() {
   try {
     const e = await api('/api/engine'), el = $('eng'); el.hidden = false;
     el.className = 'eng ' + (e.engine === 'hermit_engine' ? 'ok' : e.connected ? 'warn' : 'down');
-    el.textContent = e.engine === 'hermit_engine' ? 'Hermit engine connected' : e.engine === 'word_rules' ? 'Backup: word rules' : 'Engine not reachable';
+    el.textContent = e.engine === 'hermit_engine' ? 'Hermit engine connected (Ollama)' : e.engine === 'claude_login' ? 'Testing: Claude login' : e.engine === 'word_rules' ? 'Backup: word rules' : 'Engine not reachable';
   } catch (e) {}
 }
 /* ---- keys (owner only): remembered keys, allowed per organization or workplace ---- */

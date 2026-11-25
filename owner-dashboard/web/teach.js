@@ -1,0 +1,344 @@
+/* Teach page. One chat at a time: two readers (a and b) each marked it; a person answers two blocks,
+   block 0 (T, I, E) and block 1 (Toxic, High Risk). Every answer is saved on the server at once. */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const ICON = {
+  none: ['<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>', "#1F7A52"],
+  s2: ['<path d="M12 3.5l9.5 17h-19zM12 10v4.5M12 17.6v.1"/>', "#B8470D"],
+  s4: ['<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>', "#B42323"],
+  hr: ['<path d="M7 17v-4.5a5 5 0 0 1 10 0V17M4.5 17h15v3.5h-15zM12 2.5v2M4.8 6l1.5 1.5M19.2 6l-1.5 1.5"/>', "#C92D2D"],
+};
+const ic = (k, s = 30, c) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c || ICON[k][1]}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k][0]}</svg>`;
+
+const MK = ["T", "I", "E"], EX = ["tox", "hr"], ALLK = ["T", "I", "E", "tox", "hr"];
+const mcol = { T: "#8A5A00", I: "#B8470D", E: "#C92D2D", tox: "#B9720F", hr: "#C92D2D" };
+const MSHORT = { T: "T", I: "I", E: "E", tox: "Toxic", hr: "HR" };
+const MD = {
+  T: "The first sign the mood is cooling: a short, flat, or sarcastic reply. Nobody is attacked yet.",
+  I: "One message that attacks or belittles a person. The tone clearly turns.",
+  E: "Two people hit back and forth. The chat is now a fight, not a joke.",
+  tox: "Insulting, demeaning or hateful words aimed at a person or group.",
+  hr: "A threat, self-harm, or danger to a person. A human must look now.",
+};
+const PDEF = { PAR: "Pressure loop", GAR: "Guilt cycle", PSH: "Push-pull", ISO: "Isolating wording" };
+const MP = {
+  T: '<path d="M3 9c3-3 5 3 9 0s6 3 9 0M3 15c3-3 5 3 9 0s6 3 9 0"/>',
+  I: '<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>',
+  E: '<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>',
+  tox: '<path d="M12 3L22 20H2z" fill="#EF9F27" stroke="#B9720F" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9.5v5M12 17v.1" stroke="#3A2406" stroke-width="2"/>',
+  hr: ICON.hr[0],
+};
+const mi = (k, s = 22, c) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c || mcol[k]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MP[k]}</svg>`;
+const ZERO = (s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="6" ry="8"/><path d="M5 19L19 5"/></svg>`;
+
+/* The logo of a reader. Ollama and Claude have their own; any other reader (word rules) gets a plain mark. */
+const READER = { ollama: "Ollama", claude: "Claude", claude_cli: "Claude", rules: "Word rules" };
+function logo(name, s = 22) {
+  const label = esc(READER[name] || name);
+  if (name === "ollama")
+    return `<svg class="lgo" width="${s}" height="${s}" viewBox="0 0 24 24" fill="#fff" stroke="#1a1f29" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${label}"><title>${label}</title><path d="M7.6 9.5V4.6a1.3 1.3 0 0 1 2.6 0V8M13.8 8V4.6a1.3 1.3 0 0 1 2.6 0v4.9"/><path d="M6.4 11c0-2.3 2.5-3.4 5.6-3.4s5.6 1.1 5.6 3.4v5c0 3-2.1 5-5.6 5s-5.6-2-5.6-5z"/><circle cx="9.6" cy="12.3" r=".9" fill="#1a1f29" stroke="none"/><circle cx="14.4" cy="12.3" r=".9" fill="#1a1f29" stroke="none"/><ellipse cx="12" cy="16.4" rx="2.4" ry="1.7"/><path d="M12 15.2v.9" stroke-width="1.4"/></svg>`;
+  if (name === "claude" || name === "claude_cli")
+    return `<svg class="lgc" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="2.6" stroke-linecap="round" role="img" aria-label="${label}"><title>${label}</title><path d="M12 2.8v18.4M2.8 12h18.4M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg>`;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="#4a5668" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${label}"><title>${label}</title><path d="M5 5h14v14H5zM9 9h6M9 12h6M9 15h4"/></svg>`;
+}
+
+/* ---------- state ---------- */
+const S = { it: null, progress: null, cur: {}, pick: false, own: { tox: [], hr: [] }, sel: "T", err: "", legend: false, unfold: {}, hist: [], t0: Date.now(), msg: "", me: null, busy: false, tools: false, tdata: null, invite: '', add: { open: false, file: null, rights: false, claude: true, job: null, st: null, err: '', timer: null } };
+const KINDS = [MK, EX], KEYS = ["tie", "th"];
+const LA = (s) => logo(S.it.reader_a, s), LB = (s) => logo(S.it.reader_b, s), LAB = (s) => LA(s) + LB(s);
+const fresh = () => ({ tox: [], hr: [] });
+const okOrder = (m) => { const v = MK.filter((k) => m[k] !== undefined).map((k) => m[k]); return v.every((x, i) => i === 0 || x > v[i - 1]); };
+const allowed = (own, sel, n) => { if (EX.includes(sel)) return true; const t = { T: own.T, I: own.I, E: own.E }; delete t[sel]; t[sel] = n; return okOrder(t); };
+const sameArr = (a = [], b = []) => a.length === b.length && a.every((x) => b.includes(x));
+const diffs = (a, b) => ALLK.filter((k) => (EX.includes(k) ? !sameArr(a[k], b[k]) : a[k] !== b[k]));
+const fmtN = (a) => (a && a.length ? a.map((x) => x + 1).join(", ") : "none");
+const val = (m, k) => (EX.includes(k) ? (m[k] && m[k].length ? fmtN(m[k]) : "no mark") : m[k] !== undefined ? m[k] + 1 : "no mark");
+const hasDiff = (s) => diffs(S.it.a, S.it.b).some((k) => KINDS[s].includes(k));
+const target = () => { const u = [0, 1].filter((s) => !S.cur[KEYS[s]]); const d = u.find(hasDiff); return d ?? u[0] ?? -1; };
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? { credentials: "same-origin" } : { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (r.status === 401) { location.href = "/login.html"; throw new Error("signed out"); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || "Something went wrong");
+  return d;
+}
+
+/* ---------- rendering ---------- */
+function parts(m, kinds, bad, sz) {
+  const out = [];
+  kinds.forEach((k) => {
+    if (EX.includes(k)) { if (m[k] && m[k].length) out.push(`<span class="mp c-${k}${bad.includes(k) ? " diff" : ""}" title="${esc(MD[k])}">${mi(k, sz)}${MSHORT[k]}<small>${fmtN(m[k])}</small></span>`); }
+    else if (m[k] !== undefined) out.push(`<span class="mp c-${k}${bad.includes(k) ? " diff" : ""}" title="${esc(MD[k])}">${mi(k, sz)}${k}<small>${m[k] + 1}</small></span>`);
+  });
+  return out.join("") || '<span class="sub">No marks</span>';
+}
+const marksAt = (src, n, kinds) => kinds.filter((k) => (EX.includes(k) ? (src[k] || []).includes(n) : src[k] === n));
+
+function diffbar(kinds) {
+  const it = S.it, df = diffs(it.a, it.b).filter((k) => kinds.includes(k));
+  const line = (k) => `${MSHORT[k]}: ${val(it.a, k)} (${LA(16)}) or ${val(it.b, k)} (${LB(16)})`;
+  if (!df.length) return { df, html: `<div class="agreebar">${ic("none", 20)}<b>${LAB(18)} agree</b></div>` };
+  if (df.length === 1) return { df, html: `<div class="diffbar">${ic("s2", 20)}<div><b>${LAB(18)} differ:</b> ${line(df[0])}</div></div>` };
+  return { df, html: `<div class="diffbar">${ic("s2", 20)}<div><b>${LAB(18)} differ on ${df.length}:</b><ul>${df.map((k) => `<li>${line(k)}</li>`).join("")}</ul></div></div>` };
+}
+
+function block(step) {
+  const it = S.it, kinds = KINDS[step], small = step === 1, sz = small ? 18 : 20, key = KEYS[step];
+  const label = step === 0 ? "1 · T, I, E" : "2 · Toxic and High Risk";
+  const d = diffbar(kinds);
+  const r = S.cur[key];
+  if (r) {
+    const who = { a: LA(20), b: LB(20), n: "your own pick", z: "none" }[r.v];
+    return `<div class="donebar">${ic("none", 20)}<b>${label}:</b> you chose ${who}.<span class="sp"></span><button class="b chg" data-chg="${step}">Change</button></div>`;
+  }
+  const isT = target() === step && S.pick === false;
+  const folded = !d.df.length && !S.unfold[it.id + ":" + step] && S.pick !== step;
+  if (folded) return `<div class="foldbar${isT ? " cur" : ""}"><span class="fl">${ic("none", 20)}<b>${label}</b></span><span class="fm">${parts(it.a, kinds, [], 18)}</span><span class="fa">${LAB(18)} agree</span><span class="sp"></span><button class="b chg" data-open="${step}">Open</button><button class="b yes2" data-ans="${step}:a" aria-label="Yes, both are right">${ic("none", 18, "#fff")} ${isT ? "<kbd>&rarr;</kbd>" : ""}</button></div>`;
+  const picking = S.pick !== false && S.pick === step;
+  const choices = `${d.html}<div class="three${picking ? " inert" : ""}">
+   <button class="ch o" data-ans="${step}:a" aria-label="${esc(READER[it.reader_a] || it.reader_a)}"><span class="lg">${LA(small ? 26 : 30)}</span><span class="mrow">${parts(it.a, kinds, d.df, sz)}</span>${isT ? "<kbd>&rarr;</kbd>" : ""}</button>
+   <button class="ch c" data-ans="${step}:b" aria-label="${esc(READER[it.reader_b] || it.reader_b)}"><span class="lg">${LB(small ? 26 : 30)}</span><span class="mrow">${parts(it.b, kinds, d.df, sz)}</span>${isT ? "<kbd>&darr;</kbd>" : ""}</button>
+   <div class="nn"><button class="ch n" data-ans="${step}:n" aria-label="No, I pick"><span class="lg">${ic("s4", small ? 24 : 28)}</span><span class="mrow">No</span>${isT ? "<kbd>&larr;</kbd>" : ""}</button>
+   <button class="ch z" data-ans="${step}:z" aria-label="None, no marks"><span class="lg">${ZERO(24)}</span><span class="mrow">None</span>${isT ? "<kbd>N</kbd>" : ""}</button></div></div>`;
+  if (picking) {
+    const cells = it.messages.map((m, n) => {
+      const k = MK.find((k) => S.own[k] === n), ex = EX.filter((e) => S.own[e].includes(n));
+      const ok = allowed(S.own, S.sel, n), sk = S.sel;
+      const inner = step === 0 ? (k ? mi(k, 22, "#fff") + k : n + 1) : ex.length ? ex.map((e) => mi(e, 22)).join("") : n + 1;
+      const oo = EX.includes(sk) ? (it.a[sk] || []).includes(n) : it.a[sk] === n, cc = EX.includes(sk) ? (it.b[sk] || []).includes(n) : it.b[sk] === n;
+      const src = oo || cc ? `<span class="src">${oo ? LA(12) : ""}${cc ? LB(12) : ""}</span>` : "";
+      const st = (it.stages || [])[n];
+      return `<button class="cell mk pick s${st === undefined ? "N" : st}${step === 0 && k ? " on " + k : ""}${step === 1 && ex.length ? " onx" : ""}${ok ? "" : " off"}" data-n="${n}" ${ok ? "" : 'aria-disabled="true" title="The order is always T, I, E"'}><span class="cn">${inner}</span>${src}</button>`;
+    }).join("");
+    return `<div class="blk${small ? " small" : ""}"><div class="blkt">${label}</div>${choices}<div class="pickbox"><div class="selrow"><b>Pick:</b>${kinds.map((k) => `<button class="sel k-${k}${S.sel === k ? " on" : ""}" data-sel="${k}">${mi(k, 18, S.sel === k ? "#fff" : undefined)} ${MSHORT[k]}</button>`).join("")}<span class="startfrom">From</span><button class="sel cp" data-cp="a" title="Copy the marks of ${esc(READER[it.reader_a] || it.reader_a)}">${LA(18)}</button><button class="sel cp" data-cp="b" title="Copy the marks of ${esc(READER[it.reader_b] || it.reader_b)}">${LB(18)}</button><button class="sel none" id="none">${ZERO(18)} None <kbd class="k">N</kbd></button><span class="sp"></span><button class="b back" id="back">&lsaquo; Back <kbd>Esc</kbd></button><button class="b save" id="save">Save <kbd>Enter</kbd></button></div>
+  <div class="mr big">${cells}</div>
+  <div class="hint">${S.err ? `<b class="err">${esc(S.err)}</b>` : (step === 0 ? "T, I, E go in that order and appear once. " : "Toxic (X) and High Risk (H) can go on any messages. ") + "Click a number or press 1 to 0. Click again to clear. Back or the left arrow returns to the three choices."}</div></div></div>`;
+  }
+  return `<div class="blk${small ? " small" : ""}${isT ? " cur" : ""}"><div class="blkt">${label}${isT ? '<span class="keyhint">arrow keys act here</span>' : ""}</div>${choices}</div>`;
+}
+
+function render() {
+  const A = $("#app");
+  const p = S.progress || { done: 0, total: 0 };
+  if (!S.it) {
+    A.innerHTML = `<header><button class="b hback" id="hback" ${S.hist.length ? "" : "disabled"}>&lsaquo; Back</button><h1>Teach Ollama</h1><progress class="prog" max="${Math.max(1, p.total)}" value="${p.done}"></progress><div class="cnt">${p.done} of ${p.total}</div></header>
+      <div class="card done"><h2>${p.total ? "All items answered" : "Nothing to teach yet"}</h2><p>${p.total ? `You answered all ${p.total} items. Thank you.` : "The queue is empty. The owner loads chats into it."}</p></div><div class="toast">${esc(S.msg)}</div>${toolsHTML()}`;
+    if ($("#hback")) $("#hback").onclick = undo;
+    wireTools();
+    return;
+  }
+  const it = S.it, kind = diffs(it.a, it.b).length ? "dis" : "agr";
+  const pickKinds = S.pick === false ? [] : KINDS[S.pick];
+  const chat = it.messages.map((m, n) => {
+    const mo = marksAt(it.a, n, ALLK), mc = marksAt(it.b, n, ALLK);
+    const ks = ALLK.filter((k) => mo.includes(k) || mc.includes(k));
+    const ownk = pickKinds.filter((k) => (EX.includes(k) ? S.own[k].includes(n) : S.own[k] === n));
+    const tag = ownk.map((k) => `<span class="chip m you">You ${mi(k, 14, "#fff")} ${MSHORT[k]}</span>`).join(" ") + " " +
+      ks.map((k) => `<span class="chip m c-${k}">${mi(k, 14)} ${MSHORT[k]}</span><span class="who2">${mo.includes(k) && mc.includes(k) ? LAB(15) : mo.includes(k) ? LA(15) : LB(15)}</span>`).join(" ");
+    return `<div class="l${ks.length ? " f" : ""}${S.pick !== false ? " clk" : ""}" data-n="${n}"><span class="t">${n + 1}${m.t ? " · " + esc(m.t) : ""}</span><span class="p">${esc(m.who)}</span><span>${esc(m.text)}</span><span class="tg2">${tag}</span></div>`;
+  }).join("");
+  const legend = S.legend ? `<div class="legend">${ALLK.map((k) => `<span>${mi(k, 16)} <b class="c-${k}">${MSHORT[k]}</b> ${esc(MD[k])}</span>`).join("")}</div>` : "";
+  A.innerHTML = `
+ <header><button class="b hback" id="hback" ${S.hist.length ? "" : "disabled"}>&lsaquo; Back</button><h1>Teach Ollama</h1><span class="badge ${kind}">${kind === "dis" ? "Disagree" : "Agree"}</span><span class="src-tag">${esc(it.source)}${it.held_out ? " · held out" : ""}${it.pattern && PDEF[it.pattern] ? " · " + esc(PDEF[it.pattern]) : ""}</span><progress class="prog" max="${Math.max(1, p.total)}" value="${p.done}"></progress><div class="cnt">${p.done} of ${p.total}</div></header>
+ <div class="card chat"><div class="scroll" id="sc">${chat}</div></div>
+ ${block(0)}${block(1)}${legend}
+ <div class="bar"><button class="b chg legbtn" data-leg="${S.legend ? 0 : 1}">${S.legend ? "Hide definitions" : "Definitions"}</button><span class="sp"></span><span><kbd class="k">&rarr;</kbd> ${LA(16)}</span><span><kbd class="k">&darr;</kbd> ${LB(16)}</span><span><kbd class="k">&larr;</kbd> ${ic("s4", 16)}</span><span><kbd class="k">B</kbd> or <kbd class="k">U</kbd> back</span></div>
+ <div class="toast" id="toast">${esc(S.msg)}</div>${toolsHTML()}`;
+  $("#hback").onclick = undo;
+  wireTools();
+  document.querySelectorAll("[data-ans]").forEach((b) => (b.onclick = () => { const [s, v] = b.dataset.ans.split(":"); answer(+s, v); }));
+  document.querySelectorAll("[data-cp]").forEach((b) => (b.onclick = () => copyFrom(b.dataset.cp)));
+  document.querySelectorAll("[data-leg]").forEach((b) => (b.onclick = () => { S.legend = b.dataset.leg === "1"; render(); }));
+  document.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => { S.unfold[it.id + ":" + b.dataset.open] = true; render(); }));
+  document.querySelectorAll("[data-chg]").forEach((b) => (b.onclick = () => change(+b.dataset.chg)));
+  document.querySelectorAll(".pick,.l.clk").forEach((b) => (b.onclick = () => setOwn(+b.dataset.n)));
+  document.querySelectorAll(".sel[data-sel]").forEach((b) => (b.onclick = () => { S.sel = b.dataset.sel; S.err = ""; render(); }));
+  if ($("#save")) $("#save").onclick = () => answer(S.pick, "n");
+  if ($("#none")) $("#none").onclick = () => answer(S.pick, "z");
+  if ($("#back")) $("#back").onclick = () => { S.pick = false; S.err = ""; render(); };
+}
+
+/* ---------- add chats: any file the engine reads, two readers, into the queue ---------- */
+const bytes = (n) => (n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB");
+function addHTML() {
+  const A = S.add;
+  if (!A.open) return `<button class="b chg" id="addbtn">Add chats</button>`;
+  const st = A.st;
+  if (A.job && st && ["queued", "reading"].includes(st.state)) {
+    const total = st.windows || 0, done = Math.min(st.a_done || 0, st.b_done || 0);
+    return `<div class="up"><div class="steps"><span>1 Choose</span> › <span class="on">2 Reading</span> › <span>3 Queue</span></div><h2>Reading the chats…</h2>
+      <p>${esc(A.file.name)} · ${st.messages ? st.messages + " messages · " : ""}${total ? total + " windows" : "reading the file"}</p>
+      <progress class="prog wide" max="${Math.max(1, total)}" value="${done}"></progress>
+      <table class="tbl"><tr><td>Reader A (${esc(st.reader_a || "…")})</td><td>${st.a_done || 0} of ${total}</td></tr><tr><td>Reader B (${esc(st.reader_b || "…")})</td><td>${st.b_done || 0} of ${total}</td></tr></table>
+      <div class="note">You can leave this page. The queue fills in the background.</div>
+      <div class="row"><span class="sp"></span><button class="b chg" id="canceljob">Cancel</button></div></div>`;
+  }
+  if (A.job && st && st.state === "done") {
+    return `<div class="up"><div class="steps"><span>1 Choose</span> › <span>2 Reading</span> › <span class="on">3 Queue</span></div><h2>${st.added} ${st.added === 1 ? "chat is" : "chats are"} ready to teach</h2>
+      <p>${esc(A.file.name)} · the original file was not kept</p>
+      <table class="tbl"><tr><td>Windows read</td><td>${st.windows}</td></tr><tr><td>Where the readers differ</td><td>${st.differ}</td></tr><tr><td>Agreed (10% sample)</td><td>${st.agreed_in_sample}</td></tr><tr><td>Skipped: agreed, not in the sample</td><td>${st.skipped}</td></tr><tr><td>Held out for the check</td><td>${st.held_out}</td></tr></table>
+      <div class="note">Held-out items look like the others, but they are never used for training.</div>
+      <div class="row"><button class="b chg" id="addagain">Add another file</button><span class="sp"></span><button class="go" id="startteach">Start teaching</button></div></div>`;
+  }
+  const msg = A.job && st && st.state === "failed" ? st.error : A.job && st && st.state === "cancelled" ? "Cancelled. Nothing was added." : A.err;
+  return `<div class="up"><div class="steps"><span class="on">1 Choose</span> › <span>2 Reading</span> › <span>3 Queue</span></div><h2>Add chats to the queue</h2>
+    <p>Upload a chat export of any kind the engine reads: WhatsApp, Slack, Teams, Discord, Telegram, Instagram, Messenger, CSV, JSON, text, PDF, Word, Excel, web pages, mail, message databases and archives. People are masked, long chats are cut into windows, the readers mark them. The file is not kept.</p>
+    ${msg ? `<div class="note err">${esc(msg)}</div>` : ""}
+    <label class="drop${A.file ? " has" : ""}" for="addfile"><b>${A.file ? esc(A.file.name) : "Choose a file"}</b><span>${A.file ? bytes(A.file.size) + " · click to choose another" : "Up to 25 MB"}</span></label><input id="addfile" type="file" class="hid">
+    <label class="chk"><input type="checkbox" id="addrights" ${A.rights ? "checked" : ""}><span><b>These are real chats and I have the right to use them for teaching.</b><small>People are masked as P1, P2. Names written inside a message stay visible to teachers.</small></span></label>
+    <label class="chk"><input type="checkbox" checked disabled><span><b>Ollama reads them.</b><small>The text goes to your own Ollama only. If Ollama is not running, the word rules stand in.</small></span></label>
+    <label class="chk warn"><input type="checkbox" id="addclaude" ${A.claude ? "checked" : ""}><span><b>Also let Claude read them as a second opinion.</b><small>Sends the masked text to Anthropic through your Claude login. Without it, the second reader is the word rules.</small></span></label>
+    <div class="row"><button class="b chg" id="addclose">Close</button><span class="sp"></span><button class="go${A.file && A.rights ? "" : " off"}" id="addgo" ${A.file && A.rights ? "" : "disabled"}>Add to queue</button></div></div>`;
+}
+function stopPoll() { if (S.add.timer) { clearInterval(S.add.timer); S.add.timer = null; } }
+async function poll() {
+  const A = S.add; if (!A.job) return;
+  try { A.st = await api("/api/teach/upload/" + A.job); } catch (e) { A.err = e.message; stopPoll(); }
+  if (A.st && !["queued", "reading"].includes(A.st.state)) { stopPoll(); if (A.st.state === "done") { try { S.progress = (await api("/api/teach/next")).progress; } catch (e) { /* the page still works */ } } }
+  render();
+}
+function wireAdd() {
+  const A = S.add, $$ = (s) => document.querySelector(s);
+  if ($$("#addbtn")) $$("#addbtn").onclick = () => { A.open = true; render(); };
+  if ($$("#addclose")) $$("#addclose").onclick = () => { A.open = false; A.err = ""; if (A.st && A.st.state !== "done") { A.job = null; A.st = null; } render(); };
+  if ($$("#addfile")) $$("#addfile").onchange = (e) => { A.file = e.target.files[0] || null; A.err = ""; render(); };
+  if ($$("#addrights")) $$("#addrights").onchange = (e) => { A.rights = e.target.checked; render(); };
+  if ($$("#addclaude")) $$("#addclaude").onchange = (e) => { A.claude = e.target.checked; };
+  if ($$("#addgo")) $$("#addgo").onclick = async () => {
+    A.err = "";
+    try {
+      const r = await fetch(`/api/teach/upload?rights=1&claude=${A.claude ? 1 : 0}`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/octet-stream", "X-Filename": A.file.name.slice(0, 120) }, body: A.file });
+      if (r.status === 401) { location.href = "/login.html"; return; }
+      const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "The file was not accepted");
+      A.job = d.job; A.st = { state: "queued" }; stopPoll(); A.timer = setInterval(poll, 1500); render();
+    } catch (e) { A.err = e.message; render(); }
+  };
+  if ($$("#canceljob")) $$("#canceljob").onclick = async () => { try { await api("/api/teach/upload/" + A.job + "/cancel", {}); } catch (e) { A.err = e.message; } };
+  if ($$("#addagain")) $$("#addagain").onclick = () => { Object.assign(A, { file: null, job: null, st: null, err: "" }); render(); };
+  if ($$("#startteach")) $$("#startteach").onclick = async () => { A.open = false; S.tools = false; Object.assign(A, { file: null, job: null, st: null }); await load(); };
+}
+
+/* ---------- owner tools: invite teachers, see the numbers, download the files ---------- */
+function toolsHTML() {
+  if (!S.me || !S.me.owner) return "";
+  if (!S.tools) return `<div class="tools"><button class="b chg" id="toolsbtn">Owner tools</button></div>`;
+  const d = S.tdata;
+  if (!d) return `<div class="tools"><button class="b chg" id="toolsbtn">Hide owner tools</button><p>Loading…</p></div>`;
+  const st = d.stats, sh = st.share || {};
+  const pct = (k) => Math.round(100 * (sh[k] || 0)) + "%";
+  return `<div class="tools"><button class="b chg" id="toolsbtn">Hide owner tools</button>
+   <div class="trow"><b>Queue</b><span>${st.items} items (${st.sample} sample, ${st.real} real) · ${st.disagreements} with a difference · ${st.held_out} held out</span></div>
+   <div class="trow"><b>Answers</b><span>reader a ${pct("a")} · reader b ${pct("b")} · own marks ${pct("n")} · none ${pct("z")}</span></div>
+   <div class="trow"><b>Teachers</b><span>${d.teachers.length ? d.teachers.map((e) => `${esc(e)} <button class="b chg rm" data-rm="${esc(e)}">Remove</button>`).join(" · ") : "none yet"}</span></div>
+   <div class="trow"><b>Invite</b><span><input id="inv" type="email" placeholder="teacher@example.com" maxlength="200"><button class="b chg" id="invbtn">Invite</button></span></div>
+   ${S.invite ? `<div class="trow"><b>Link</b><span class="mono">${esc(location.origin + S.invite)}</span></div><p class="hint">Send this link to the teacher. It sets their password and shows their authenticator key. It works once, for 72 hours.</p>` : ""}
+   <div class="trow"><b>Files</b><span><a href="/api/teach/export/train" download>Training file</a> · <a href="/api/teach/export/heldout" download>Held-out file</a> (for the Mac)</span></div>
+   ${addHTML()}</div>`;
+}
+async function loadTools() { const [stats, t] = await Promise.all([api("/api/teach/stats"), api("/api/teach/teachers")]); S.tdata = { stats, teachers: t.teachers }; render(); }
+function wireTools() {
+  const b = $("#toolsbtn"); if (!b) return;
+  wireAdd();
+  b.onclick = () => { S.tools = !S.tools; if (S.tools) { S.tdata = null; render(); loadTools().catch((e) => { S.msg = e.message; render(); }); } else render(); };
+  document.querySelectorAll("[data-rm]").forEach((x) => (x.onclick = async () => { try { await api("/api/teach/teachers/remove", { email: x.dataset.rm }); await loadTools(); } catch (e) { S.msg = e.message; render(); } }));
+  if ($("#invbtn")) $("#invbtn").onclick = async () => {
+    try { const d = await api("/api/teach/teachers", { email: $("#inv").value.trim() }); S.invite = d.link || ""; S.msg = d.added ? "Added. That person already has an account." : "Invitation made."; await loadTools(); }
+    catch (e) { S.msg = e.message; render(); }
+  };
+}
+
+/* ---------- own marks ---------- */
+function prefill(step) {
+  const it = S.it, own = fresh();
+  if (step === 0) MK.forEach((k) => { if (it.a[k] !== undefined && it.a[k] === it.b[k]) own[k] = it.a[k]; });
+  else EX.forEach((k) => { own[k] = (it.a[k] || []).filter((x) => (it.b[k] || []).includes(x)); });
+  return own;
+}
+function copyFrom(who) {
+  const m = who === "a" ? S.it.a : S.it.b, own = fresh();
+  if (S.pick === 0) MK.forEach((k) => { if (m[k] !== undefined) own[k] = m[k]; }); else EX.forEach((k) => { own[k] = [...(m[k] || [])]; });
+  S.own = own; S.err = ""; render();
+}
+function startPick(step) { S.pick = step; S.own = prefill(step); S.sel = step === 0 ? MK.find((k) => S.own[k] === undefined) || "T" : "tox"; S.err = ""; render(); }
+function setOwn(n) {
+  S.err = ""; const k = S.sel;
+  if (EX.includes(k)) { const a = S.own[k], x = a.indexOf(n); if (x >= 0) a.splice(x, 1); else a.push(n); render(); return; }
+  if (S.own[k] === n) { delete S.own[k]; render(); return; }
+  if (!allowed(S.own, k, n)) { S.err = k === "T" ? "T must come before I and E." : k === "I" ? "I must come after T and before E." : "E must come after T and I."; render(); return; }
+  S.own[k] = n; const nx = MK.find((x) => S.own[x] === undefined); if (nx) S.sel = nx; render();
+}
+
+/* ---------- answers, saved on the server one by one ---------- */
+async function load() {
+  const d = await api("/api/teach/next");
+  S.progress = d.progress; S.it = d.item; S.cur = {}; S.pick = false; S.own = fresh(); S.err = ""; S.t0 = Date.now();
+  if (d.item) for (const [b, a] of Object.entries(d.item.answered || {})) S.cur[b] = { v: a.choice, own: a.own };
+  render();
+}
+async function answer(step, v) {
+  if (S.busy) return;
+  if (v === "n" && S.pick !== step) { startPick(step); return; }
+  if (v === "z") S.own = fresh();
+  if (v === "n" && step === 0 && !okOrder(S.own)) return;
+  const own = v === "n" || v === "z" ? JSON.parse(JSON.stringify(S.own)) : null, block = KEYS[step], id = S.it.id;
+  S.busy = true;
+  try {
+    const d = await api("/api/teach/answer", { item: id, block, choice: v, own: v === "n" ? own : null, ms: Date.now() - S.t0 });
+    S.progress = d.progress; S.cur[block] = { v, own }; S.hist.push([id, block]); S.pick = false; S.own = fresh(); S.t0 = Date.now(); S.msg = "Saved. Press B to go back.";
+    if (KEYS.every((k) => S.cur[k])) await load(); else render();
+  } catch (e) { S.msg = e.message; S.err = e.message; render(); } finally { S.busy = false; }
+}
+async function change(step) {
+  const block = KEYS[step];
+  try { await api("/api/teach/undo", { item: S.it.id, block }); delete S.cur[block]; S.hist = S.hist.filter((h) => !(h[0] === S.it.id && h[1] === block)); S.pick = false; S.msg = "Answer removed. Answer again."; render(); }
+  catch (e) { S.msg = e.message; render(); }
+}
+async function undo() {
+  if (S.busy) return;
+  if (S.pick !== false) { S.pick = false; S.err = ""; render(); return; }
+  const h = S.hist.pop(); if (!h) return;
+  S.busy = true;
+  try {
+    await api("/api/teach/undo", { item: h[0], block: h[1] });
+    if (S.it && h[0] === S.it.id) { delete S.cur[h[1]]; S.progress = (await api("/api/teach/next")).progress; S.msg = "Went back one decision."; render(); }
+    else { await load(); S.msg = "Went back one decision."; render(); }
+  } catch (e) { S.msg = e.message; render(); } finally { S.busy = false; }
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  const K = e.key.length === 1 ? e.key.toUpperCase() : e.key;
+  if (!S.it) { if (K === "U" || K === "B" || K === "Backspace") undo(); return; }
+  if (S.pick !== false) {
+    const st = S.pick;
+    if (K === "Escape" || K === "ArrowLeft") { S.pick = false; S.err = ""; render(); }
+    else if (K === "Enter") answer(st, "n");
+    else if (K === "N") answer(st, "z");
+    else if (st === 0 && (K === "T" || K === "I" || K === "E")) { S.sel = K; S.err = ""; render(); }
+    else if (st === 1 && K === "X") { S.sel = "tox"; S.err = ""; render(); }
+    else if (st === 1 && K === "H") { S.sel = "hr"; S.err = ""; render(); }
+    else if (/^[0-9]$/.test(K)) { const n = K === "0" ? 9 : +K - 1; if (n < S.it.messages.length) setOwn(n); }
+    else if (K === "U" || K === "B" || K === "Backspace") undo();
+    return;
+  }
+  const t = target(); if (t < 0) return;
+  if (K === "ArrowRight" || K === "1") answer(t, "a");
+  else if (K === "ArrowDown" || K === "2") answer(t, "b");
+  else if (K === "ArrowLeft" || K === "3") startPick(t);
+  else if (K === "N") answer(t, "z");
+  else if (K === "U" || K === "B" || K === "Backspace") undo();
+});
+let sx = null;
+document.addEventListener("pointerdown", (e) => { sx = e.clientX; });
+document.addEventListener("pointerup", (e) => {
+  if (sx !== null && S.it && S.pick === false) { const d = e.clientX - sx; if (d > 90) answer(target(), "a"); else if (d < -90) startPick(target()); }
+  sx = null;
+});
+
+(async () => {
+  try { S.me = await api("/api/teach/me"); await load(); }
+  catch (e) { $("#app").innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+})();

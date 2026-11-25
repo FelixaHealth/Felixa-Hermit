@@ -1,0 +1,6 @@
+--- a/felixa_safety/tem_lexicon.py
++++ b/felixa_safety/tem_lexicon.py
+@@ CATEGORY_STAGE = {
+  "Mild profanity / hostility": 2, "Adult site / spam": 2,
+- "Sexual / adult content": 3,
++ "Sexual / adult content": 3, "Sexual / strong profanity": 3,

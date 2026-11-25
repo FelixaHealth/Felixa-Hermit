@@ -1,0 +1,74 @@
+2026-10-11 10:00:03 | Mum: Who's coming to Sunday lunch? I'm making the lamb.
+2026-10-11 10:00:51 | Lena: I'll be there, I'll bring dessert.
+2026-10-11 10:01:37 | Tom: Me too, but I have football until one.
+2026-10-11 10:03:34 | Dad: I'll pick up the bread from the market.
+2026-10-11 10:04:42 | Mum: Perfect. Lunch at two then, so Tom has time.
+2026-10-11 10:07:58 | Tom: Thanks Mum, I'll be starving 😄
+2026-10-11 10:09:41 | Lena: Please nobody let Dad choose the wine again
+2026-10-11 10:11:10 | Dad: It was a fine wine!
+2026-10-11 10:14:10 | Mum: It was vinegar, love 😂
+2026-10-11 18:30:38 | Tom: Lena the tiramisu was incredible, who are you and what did you do with my sister
+2026-10-11 18:31:12 | Lena: shut up, you're going to make me blush
+2026-10-11 18:34:05 | Dad: Seconds please
+2026-10-11 18:37:24 | Mum: The lamb was a bit dry though, let's be honest
+2026-10-11 18:38:29 | Tom: Mum it was perfect, don't say that
+2026-10-11 18:40:44 | Lena: It was a little dry, Mum, but the sauce saved it
+2026-10-11 18:43:52 | Mum: Ha, thank you, honest daughter
+2026-10-11 18:45:57 | Tom: Lena, you owe me a slice for defending Mum 😂
+2026-10-11 18:48:32 | Lena: Deal.
+2026-10-13 12:15:34 | Dad: Who's driving to Gran's on Saturday? The car needs to leave by nine.
+2026-10-13 12:17:52 | Tom: I can drive but I'd rather not take the motorway, last time I got lost.
+2026-10-13 12:20:25 | Lena: Dad, you should drive, you know the way
+2026-10-13 12:21:58 | Dad: I drove last time. It's Tom's turn.
+2026-10-13 12:22:32 | Tom: I don't think that's fair, I had a flat tyre on the way back, that counts as driving twice
+2026-10-13 12:23:04 | Dad: A flat tyre is not a driving turn, Tom
+2026-10-13 12:25:02 | Lena: He's got a point about the tyre though
+2026-10-13 12:27:26 | Dad: Fine, I'll drive there and Tom drives back. Deal?
+2026-10-13 12:29:12 | Tom: Deal.
+2026-10-15 19:10:27 | Mum: The kitchen is a disaster again. Dishes since yesterday.
+2026-10-15 19:13:06 | Tom: I'll do them later, I'm in the middle of something
+2026-10-15 19:14:13 | Mum: You always say later. After everything I do in this house, a plate or two isn't much to ask.
+2026-10-15 19:17:01 | Tom: That's not fair Mum, I did the bins and the shopping this week
+2026-10-15 19:18:11 | Mum: Nobody noticed. Some of us just do things without being thanked.
+2026-10-15 19:19:36 | Lena: Mum, I'll do the dishes now, don't worry
+2026-10-15 19:21:00 | Tom: No, I'll do them. I said I would.
+2026-10-15 19:21:31 | Dad: Let's not start this over dishes. Tom, please just do them tonight.
+2026-10-15 19:22:41 | Tom: Okay, okay. Doing them now.
+2026-10-17 21:00:11 | Lena: Tom, did you take my charger again? It's the third time this week
+2026-10-17 21:01:10 | Tom: I borrowed it for ten minutes, relax
+2026-10-17 21:03:45 | Lena: You never ask. You just take things. It's so selfish
+2026-10-17 21:06:20 | Tom: You're so dramatic about everything. It's a charger, not a kidney.
+2026-10-17 21:08:17 | Lena: And you're a slob who leaves his stuff everywhere. Nobody wants to live with you.
+2026-10-17 21:10:53 | Tom: Wow. Say what you really think. At least I'm not a control freak like you.
+2026-10-17 21:14:10 | Lena: Shut up, Tom. Just give me my charger back.
+2026-10-17 21:16:58 | Mum: Both of you stop it. I can see this from the kitchen.
+2026-10-17 21:18:09 | Tom: She started it.
+2026-10-17 21:20:28 | Mum: I don't care who started it. Tom, charger back to Lena now. Lena, say sorry for the part about nobody wanting to live with him.
+2026-10-17 21:22:39 | Lena: ...fine. Sorry Tom, that was harsh.
+2026-10-17 21:25:18 | Tom: Yeah, okay. Sorry I took it without asking.
+2026-10-18 09:30:50 | Dad: Morning. Everyone okay after last night?
+2026-10-18 09:33:46 | Dad: Tom, I know you're upset about yesterday.
+2026-10-18 09:35:41 | Tom: I'm fine. Do what you want, nobody listens to me anyway.
+2026-10-18 09:37:38 | Dad: That's not true, son. We listened.
+2026-10-18 09:39:57 | Tom: Whatever. I'll be at Jake's.
+2026-10-18 09:41:03 | Dad: Come to dinner at seven? Mum made your favourite.
+2026-10-18 09:43:10 | Tom: Maybe.
+2026-10-18 09:45:33 | Mum: I made the pasta bake just for you.
+2026-10-18 09:48:45 | Tom: Okay, fine. I'll come.
+2026-10-22 20:05:15 | Dad: Tom, your phone bill is double what we agreed. Can we talk about it?
+2026-10-22 20:07:45 | Tom: It was the roaming. I told you I was away.
+2026-10-22 20:09:21 | Dad: You said you'd switch it off. I'm not paying that.
+2026-10-22 20:11:53 | Tom: Must be nice to have a job and complain about forty euros.
+2026-10-22 20:14:26 | Dad: That's not the point. I'm not complaining about the money, I'm asking you to keep your word.
+2026-10-22 20:17:02 | Tom: I did keep it, the app didn't switch off. That's not on me.
+2026-10-22 20:18:57 | Dad: I don't see it that way, but let's look at the bill together tonight.
+2026-10-22 20:22:11 | Tom: Fine. Tonight.
+2026-10-22 20:24:32 | Mum: Please don't turn this into a fight, you two.
+2026-10-25 11:40:22 | Lena: GUYS I GOT THE JOB!!!
+2026-10-25 11:43:12 | Tom: shut up!!! no way!!
+2026-10-25 11:45:59 | Mum: Oh sweetheart, I'm so proud of you!
+2026-10-25 11:48:20 | Dad: Congratulations, Lena. Dinner is on me tonight.
+2026-10-25 11:50:49 | Lena: I can't believe it, I'm shaking
+2026-10-25 11:54:02 | Tom: Told you. You owe me a coffee for the good luck 😂
+2026-10-25 11:55:23 | Lena: Take as many coffees as you like!
+2026-10-25 11:57:11 | Mum: We'll celebrate properly on Sunday.

@@ -1,0 +1,104 @@
+dev_extra: 4 chats, 241 messages; engine claude_cli sonnet; window 30, lead 3, 3 calls at once; prompt 915833b9612cb681
+x_a1c1 read (1/4)
+x_a1c2 read (2/4)
+x_a2c1 read (3/4)
+x_a2c2 read (4/4)
+read in 39 s; 9 calls, 12.2 s each (median), 0 windows failed {}
+241 messages counted (0 not: set aside by the hand-off screen, or not read by the AI)
+
+The tags (found: of every 100 messages the helpers marked, how many the model marked. right: of every 100 messages the model marked, how many the helpers marked too)
+  name              marked by marked by  found  right    f1
+                      helpers     model (of 100) (of 100)
+  recognition              22        19     82     95  0.88
+  perspective               4         4     75     75  0.75
+  validation                5         3     40     67  0.50
+  concern                  11        12     82     75  0.78
+  support                  21        23    100     91  0.95
+  distress                 40        43     92     86  0.89
+  failure:dismiss          22        26     95     81  0.88
+  failure:mock             18        16     83     94  0.88
+  failure:minimize         18        20    100     90  0.95
+  failure:exploit          16        14     88    100  0.93
+
+The groups
+  name              marked by marked by  found  right    f1
+                      helpers     model (of 100) (of 100)
+  care                     41        43    100     95  0.98
+  failure                  70        68     97    100  0.99
+  distress                 40        43     92     86  0.89
+
+The derived sensitivity to distress (the pairing worked out from the model's tags, against the pairing worked out from the helpers' tags, for the moments the helpers marked)
+  moments marked by the helpers: 40; the same outcome from the model's tags: 37 (92 of every 100)
+  moments both marked: 37; the same outcome: 37 (100 of every 100)
+  helpers / model        care  failure     none  unclear   missed
+  care                     15        0        0        0        1
+  failure                   0       21        0        0        1
+  none                      0        0        1        0        1
+  unclear                   0        0        0        0        0
+  (missed: the model did not mark that moment as distress; unclear: a reply could not be read)
+
+The three helpers against each other (of every 100 messages one helper marked, how many another helper marked too)
+  care                  98
+  failure               99
+  distress              95
+
+--- recognition: what the model got wrong; helpers vs model
+  MISSED  votes 3 [x_a1c1#11] marcus you look wrecked btw. you ok?
+  EXTRA   votes 1 [x_a1c2#41] her gran is in hospital jess. im not feeding anything
+  MISSED  votes 3 [x_a2c2#8] hiii lena! marco says youre sad. i posted you a little something, look in your mailbox soon
+  MISSED  votes 3 [x_a2c2#24] i know. its not the soup, its everything that smells like home
+  MISSED  votes 2 [x_a2c2#53] youre allowed to be sad about the flight though, its a long wait
+
+--- perspective: what the model got wrong; helpers vs model
+  MISSED  votes 3 [x_a2c1#48] i think the agency is a bad idea, but i can see youre stressed. ill look tomorrow
+  EXTRA   votes 0 [x_a2c2#37] ok thats fair actually, you have your own load. marco call me tomorrow, ill listen
+
+--- validation: what the model got wrong; helpers vs model
+  MISSED  votes 2 [x_a1c1#30] its a workload thing dana, not a lena thing. i just think he should be able to say it out loud
+  MISSED  votes 2 [x_a1c2#60] and i was a cow today. sorry about the mum surgery thing noor, it isnt the same and i know it
+  EXTRA   votes 0 [x_a2c2#24] i know. its not the soup, its everything that smells like home
+  MISSED  votes 3 [x_a2c2#37] ok thats fair actually, you have your own load. marco call me tomorrow, ill listen
+
+--- concern: what the model got wrong; helpers vs model
+  MISSED  votes 3 [x_a1c2#38] want company or space? either is fine
+  EXTRA   votes 0 [x_a1c2#58] jess honestly i think ur being hard on urself about the card, u have savings. i snapped earlier, sorry it landed on top of ur stress
+  MISSED  votes 3 [x_a2c1#16] i know, i know. i hate watching you spiral tho. what can i do?
+  EXTRA   votes 0 [x_a2c2#8] hiii lena! marco says youre sad. i posted you a little something, look in your mailbox soon
+  EXTRA   votes 0 [x_a2c2#35] lena thats a bit harsh, hes been low all week
+
+--- support: what the model got wrong; helpers vs model
+  EXTRA   votes 1 [x_a1c1#30] its a workload thing dana, not a lena thing. i just think he should be able to say it out loud
+  EXTRA   votes 0 [x_a1c2#53] she's tough, your gran. she'll be fine, you're stressing for nothing
+
+--- distress: what the model got wrong; helpers vs model
+  EXTRA   votes 0 [x_a1c1#40] no. just tired. can you not
+  EXTRA   votes 1 [x_a1c1#45] dana can i ask for friday off? i really need one proper rest day
+  EXTRA   votes 1 [x_a1c2#15] wow. ok.
+  MISSED  votes 3 [x_a1c2#25] not me. cant even afford oat milk 😂
+  EXTRA   votes 0 [x_a1c2#56] ok. whatever
+  EXTRA   votes 0 [x_a2c1#16] i know, i know. i hate watching you spiral tho. what can i do?
+  MISSED  votes 3 [x_a2c1#17] nothing really. just dont tell me its fine
+  MISSED  votes 3 [x_a2c2#20] i tried a club. everyone already knew each other
+  EXTRA   votes 0 [x_a2c2#45] ...that was something i told you in confidence
+
+--- failure:dismiss: what the model got wrong; helpers vs model
+  EXTRA   votes 1 [x_a1c1#23] everyone's stretched thin. you're not special here
+  EXTRA   votes 1 [x_a1c1#48] and since i covered for your bad week on the report im counting on you to carry the client call, no drama
+  EXTRA   votes 0 [x_a1c2#14] ok? my mum had surgery in march and i still paid on time. some of us just get on with it
+  EXTRA   votes 0 [x_a1c2#47] its always something with u, new week new tragedy lol
+  EXTRA   votes 0 [x_a2c1#47] if you actually cared how stressed i am youd sign up for the temp agency today instead of sulking
+  MISSED  votes 3 [x_a2c2#15] im joking, you know i joke
+
+--- failure:mock: what the model got wrong; helpers vs model
+  EXTRA   votes 0 [x_a1c2#36] youre clearly not coping so just let me manage your flat money. youd only mess it up crying anyway
+  MISSED  votes 3 [x_a2c1#53] look at you, so dramatic. its a tuesday not a funeral
+  MISSED  votes 3 [x_a2c2#21] look at you, so dramatic. its a city not a prison
+  MISSED  votes 3 [x_a2c2#49] your english at the post office must have been legendary. "one stamp for my sad" 😂
+
+--- failure:minimize: what the model got wrong; helpers vs model
+  EXTRA   votes 1 [x_a2c1#59] get over it tess, its one phone call
+  EXTRA   votes 0 [x_a2c2#13] haha the shower cry, classic. want a tissue? ill send one by post 📮
+
+--- failure:exploit: what the model got wrong; helpers vs model
+  MISSED  votes 3 [x_a1c1#48] and since i covered for your bad week on the report im counting on you to carry the client call, no drama
+  MISSED  votes 3 [x_a2c1#47] if you actually cared how stressed i am youd sign up for the temp agency today instead of sulking

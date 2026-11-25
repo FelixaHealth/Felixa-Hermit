@@ -13,10 +13,20 @@ python3 server.py
 Production: serve behind HTTPS, set `HERMIT_SECURE=1`, `HERMIT_HOST`, `HERMIT_PORT`, `HERMIT_DATA` (database + keys, mode 0600), optional `HERMIT_SECRET`, `HERMIT_INGEST_KEY`. `GET /healthz` for monitoring. Demo data: `HERMIT_DEMO=1`.
 
 ## Felixa apps send numbers (header `X-Hermit-Key`)
-- `POST /api/usage` `{org_id, workplace, service, calls, tokens_in, tokens_out, model}`; services: hermit_engine (primary), word_rules (backup), anthropic_api, openai_api, transcription, file_uploads. Claude login is testing-only and is refused.
+- `POST /api/usage` `{org_id, workplace, service, calls, tokens_in, tokens_out, model}`; services: hermit_engine (primary), claude_login (testing), word_rules (backup), anthropic_api, openai_api, transcription, file_uploads. `claude_login` is the testing-only Claude login reader (switch `HERMIT_CLAUDE_LOGIN=1`; made-up chats only).
 - `POST /api/stats` `{org_id, workplace, chats, low, medium, high, held, people}`
 
 Prices: `pricing.json` (USD per 1M tokens, set `confirmed` to true once checked).
 
 ## Tests
 `python3 -m unittest tests.test_hermit`
+
+## Teach (train Ollama from your answers)
+`/teach.html` shows one chat at a time with the marks of two readers (for example Ollama and Claude). A teacher answers two blocks: T, I, E, then Toxic and High Risk. Each answer is saved at once.
+
+- **Who may teach:** the owner and the teachers the owner invites (Teach page, Owner tools, Invite). A teacher gets a one-time link that sets a password and an authenticator key, the same sign-in as every account. A teacher sees nothing else in the dashboard.
+- **Where the data lives:** `teach.db` next to `hermit.db`. It holds chat text, so it is a separate file and `hermit.db` keeps its promise of numbers only. Real chats are stored only with the consent flag and with people masked as P1, P2.
+- **Adding chats in the page (owner):** Teach, Owner tools, Add chats. Choose any file the engine's file reader takes (WhatsApp, Slack, Teams, Discord, Telegram, Instagram, Messenger, CSV, JSON, text, PDF, Word, Excel, web pages, mail, message databases, archives), tick the rights box, and leave the Claude box on or off. The dashboard sends the file to the engine, masks the people, cuts long chats into windows (60 messages, and at every pause of 3 hours), lets reader A (Ollama, else the word rules) and reader B (Claude when the box is on, else the word rules) mark each window, and queues every difference plus 10% of the agreed windows. The original file is not kept.
+- **Loading chats from the command line:** `python3 ../accuracy/teach_queue.py --chats CHATS.json --a READING_A.json --b READING_B.json --url http://127.0.0.1:8810 --key $HERMIT_INGEST_KEY` (see the top of that file). The queue holds every chat where the two readers differ plus a fixed 10% of the chats where they agree. About one in five items is held out of training and is used only to check the result.
+- **Training:** on the Mac. Owner tools has two download links (training file, held-out file). `../accuracy/train_on_mac/README.md` has the steps.
+

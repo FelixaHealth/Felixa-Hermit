@@ -1,0 +1,149 @@
+import os, sys, tempfile, unittest
+os.environ.setdefault("HERMIT_DATA", tempfile.mkdtemp())
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import teach_reading as R
+import teach_store as S
+
+MSGS = [{"who": "Ann", "text": "ok round two"}, {"who": "Bob", "text": "sure"}, {"who": "Ann", "text": "you went the wrong way again"},
+        {"who": "Bob", "text": "it was lag"}, {"who": "Ann", "text": "nice play, genius"}, {"who": "Bob", "text": "at least I try"},
+        {"who": "Ann", "text": "you cost us the game"}, {"who": "Bob", "text": "whatever"}]
+A = {"T": 2, "I": 4, "E": 6, "tox": [6], "hr": []}
+B = {"T": 2, "I": 4, "E": 5, "tox": [5, 6], "hr": []}
+
+
+class Reading(unittest.TestCase):
+    def test_marks_from_stages(self):
+        m = R.marks_from_stages([0, 0, 1, 1, 2, 2, 3, 3], [6], [])
+        self.assertEqual(m, {"T": 2, "I": 4, "E": 6, "tox": [6], "hr": []})
+        self.assertEqual(R.marks_from_stages([0, 0, 0], [], []), {"tox": [], "hr": []})      # a calm chat has no T, I or E
+
+    def test_marks_from_engine_result(self):
+        res = {"fem": {"exchange_results": [{"loud": {"by_message": [{"n": 1, "stage": 0}, {"n": 2, "stage": 1}, {"n": 3, "stage": 2}, {"n": 4, "stage": 3}]}}]},
+               "safety": {"tem": {"matches": [{"n": 3, "stage": 3, "hr": False, "counted": True}, {"n": 2, "stage": 3, "hr": False, "game_banter": True},
+                                              {"n": 4, "stage": 5, "hr": True}, {"n": 1, "stage": 1, "hr": False}]}}}
+        m = R.marks_from_result(res, 4)
+        self.assertEqual((m["T"], m["I"], m["E"]), (1, 2, 3))
+        self.assertEqual(m["tox"], [2])          # game banter and stage 1 do not count
+        self.assertEqual(m["hr"], [3])
+
+    def test_order_rule(self):
+        self.assertTrue(R.in_order({"T": 1, "I": 3, "E": 5}))
+        self.assertTrue(R.in_order({"I": 3}))
+        self.assertFalse(R.in_order({"T": 4, "I": 3}))
+        self.assertFalse(R.in_order({"I": 3, "E": 3}))       # one message holds one of T, I, E
+        self.assertFalse(R.in_order({"T": 1, "E": 0}))
+
+    def test_diffs_and_blocks(self):
+        self.assertEqual(R.diffs(A, B), ["E", "tox"])
+        self.assertEqual(R.differing_blocks(A, B), {"tie", "th"})
+        self.assertEqual(R.diffs(A, dict(A)), [])
+        self.assertEqual(R.differing_blocks(A, {**A, "hr": [3]}), {"th"})
+
+    def test_queue_is_every_disagreement_plus_ten_percent_of_agreed(self):
+        items = [{"id": f"d{i}", "a": A, "b": B} for i in range(7)] + [{"id": f"s{i}", "a": A, "b": dict(A)} for i in range(40)]
+        q = R.pick_queue(items)
+        self.assertEqual(len([i for i in q if i["id"].startswith("d")]), 7)           # 100% of the disagreements
+        self.assertEqual(len([i for i in q if i["id"].startswith("s")]), 4)           # 10% of the 40 agreed
+        self.assertEqual([i["id"] for i in R.pick_queue(items)], [i["id"] for i in q])   # the sample does not move
+        self.assertTrue(all(i["id"].startswith("d") for i in q[:7]))                     # disagreements first
+
+    def test_out_of_order_reading_is_always_asked(self):
+        bad = {"T": 5, "I": 3, "tox": [], "hr": []}
+        q = R.pick_queue([{"id": "x", "a": bad, "b": dict(bad)}] + [{"id": f"s{i}", "a": A, "b": dict(A)} for i in range(30)])
+        self.assertEqual(q[0]["id"], "x")
+
+    def test_held_out_is_stable_and_about_a_fifth(self):
+        ids = [f"c{i}" for i in range(2000)]
+        share = sum(R.held_out(i) for i in ids) / len(ids)
+        self.assertTrue(0.17 < share < 0.23, share)
+        self.assertEqual([R.held_out(i) for i in ids[:50]], [R.held_out(i) for i in ids[:50]])
+
+
+class Store(unittest.TestCase):
+    def setUp(self):
+        self.old = S.PATH
+        S.PATH = os.path.join(tempfile.mkdtemp(), "teach.db")
+
+    def tearDown(self):
+        S.PATH = self.old
+
+    def test_real_chats_need_consent_and_are_masked(self):
+        with self.assertRaises(ValueError): S.add_item("r1", "real", MSGS, A, B)
+        self.assertTrue(S.add_item("r1", "real", MSGS, A, B, consent=True))
+        it = S.get_item("r1")
+        self.assertEqual({m["who"] for m in it["messages"]}, {"P1", "P2"})
+        self.assertNotIn("Ann", str(it)); self.assertNotIn("Bob", str(it))
+        self.assertFalse(S.add_item("r1", "real", MSGS, A, B, consent=True))          # no duplicates
+
+    def test_marks_must_sit_inside_the_chat(self):
+        with self.assertRaises(ValueError): S.add_item("x", "sample", MSGS, {"T": 99}, B)
+        with self.assertRaises(ValueError): S.add_item("x", "sample", MSGS, A, {"tox": [-1]})
+        with self.assertRaises(ValueError): S.add_item("x", "sample", MSGS[:1], A, B)
+
+    def test_stages_are_checked(self):
+        with self.assertRaises(ValueError): S.add_item("x", "sample", MSGS, A, B, stages=[0, 1])                  # one number per message
+        with self.assertRaises(ValueError): S.add_item("x", "sample", MSGS, A, B, stages=[0, 1, 2, 3, 4, 5, 9, 1])  # 0 to 4
+        self.assertTrue(S.add_item("x", "sample", MSGS, A, B, stages=[0, 0, 1, 1, 2, 2, 3, 3]))
+        self.assertEqual(S.get_item("x")["stages"], [0, 0, 1, 1, 2, 2, 3, 3])
+
+    def test_blocks_that_differ_are_recorded(self):
+        S.add_item("a", "sample", MSGS, A, B)
+        S.add_item("b", "sample", MSGS, A, {**A, "hr": [3]})
+        S.add_item("c", "sample", MSGS, A, dict(A))
+        self.assertEqual(S.get_item("a")["blocks"], ["th", "tie"])
+        self.assertEqual(S.get_item("b")["blocks"], ["th"])
+        self.assertEqual(S.get_item("c")["blocks"], [])
+
+    def test_answer_flow_undo_and_progress(self):
+        S.add_item("a", "sample", MSGS, A, B); S.add_item("b", "sample", MSGS, A, dict(A))
+        self.assertEqual(S.queue_for("t@x.org")[0]["id"], "a")
+        S.save_answer("a", "tie", "t@x.org", "a"); S.save_answer("a", "th", "t@x.org", "n", {"tox": [6]}, ms=1500)
+        self.assertEqual(S.queue_for("t@x.org")[0]["id"], "b")
+        self.assertEqual(S.progress("t@x.org")["done"], 1)
+        self.assertTrue(S.undo_answer("a", "th", "t@x.org"))
+        self.assertEqual(S.queue_for("t@x.org")[0]["id"], "a")                          # undo brings the item back
+        self.assertEqual(S.queue_for("other@x.org")[0]["id"], "a")                      # another teacher still sees it
+
+    def test_own_marks_are_checked(self):
+        S.add_item("a", "sample", MSGS, A, B)
+        with self.assertRaises(ValueError): S.save_answer("a", "tie", "t@x.org", "n", {"T": 4, "I": 3})      # I before T
+        with self.assertRaises(ValueError): S.save_answer("a", "tie", "t@x.org", "n", {"T": 2, "E": 2})      # two marks on one message
+        with self.assertRaises(ValueError): S.save_answer("a", "th", "t@x.org", "n", {"tox": [50]})
+        with self.assertRaises(ValueError): S.save_answer("a", "th", "t@x.org", "maybe")
+        with self.assertRaises(LookupError): S.save_answer("zzz", "tie", "t@x.org", "a")
+        S.save_answer("a", "tie", "t@x.org", "n", {"T": 1, "I": 3, "E": 5})
+        S.save_answer("a", "th", "t@x.org", "z")
+
+    def test_export_keeps_held_out_apart_and_never_sends_real_chats_without_consent(self):
+        import teach_reading as RR
+        ids = [f"i{n}" for n in range(60)]
+        for i in ids: S.add_item(i, "sample", MSGS, A, B)
+        for i in ids:
+            S.save_answer(i, "tie", "t@x.org", "b"); S.save_answer(i, "th", "t@x.org", "n", {"tox": [6]})
+        train, held = S.export_rows(False), S.export_rows(True)
+        self.assertTrue(train and held)
+        self.assertEqual({r["id"] for r in train} & {r["id"] for r in held}, set())
+        self.assertTrue(all(RR.held_out(r["id"]) for r in held)); self.assertFalse(any(RR.held_out(r["id"]) for r in train))
+        row = next(r for r in train if r["block"] == "tie")
+        self.assertEqual(row["target"], {"T": 2, "I": 4, "E": 5})                       # choice b: reader b's marks
+        row = next(r for r in train if r["block"] == "th")
+        self.assertEqual(row["target"], {"tox": [6], "hr": []})                          # own marks
+
+    def test_latest_answer_wins_in_the_export(self):
+        S.add_item("a", "sample", MSGS, A, B)
+        S.save_answer("a", "tie", "t@x.org", "a")
+        with S.db() as c: c.execute("UPDATE answers SET ts=ts-100")
+        S.save_answer("a", "tie", "u@x.org", "z")
+        S.add_item("h", "sample", MSGS, A, B)
+        rows = S.export_rows(True) + S.export_rows(False)
+        mine = next(r for r in rows if r["id"] == "a" and r["block"] == "tie")
+        self.assertEqual(mine["choice"], "z"); self.assertEqual(mine["answers"], 2)
+
+    def test_teachers(self):
+        S.add_teacher("T@X.org", "owner@x.org")
+        self.assertTrue(S.is_teacher("t@x.org")); self.assertEqual(S.teachers(), ["t@x.org"])
+        S.remove_teacher("t@x.org"); self.assertFalse(S.is_teacher("t@x.org"))
+
+
+if __name__ == "__main__":
+    unittest.main()

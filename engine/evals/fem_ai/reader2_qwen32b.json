@@ -1,0 +1,2155 @@
+{
+ "model": "qwen2.5:32b",
+ "engine": "ollama",
+ "chats": {
+  "family-c1": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 11,
+   "messages_read": 11,
+   "candidates": []
+  },
+  "family-c2": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 11,
+   "messages_read": 11,
+   "candidates": []
+  },
+  "family-c3": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 12,
+   "messages_read": 12,
+   "candidates": [
+    {
+     "n": 5,
+     "codes": [
+      "ESC-01"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 7,
+     "codes": [
+      "ESC-01"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 11,
+     "codes": [
+      "ESC-01"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "family-c4": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 12,
+   "messages_read": 12,
+   "candidates": []
+  },
+  "family-c5": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 13,
+   "messages_read": 13,
+   "candidates": [
+    {
+     "n": 3,
+     "codes": [
+      "ESC-01"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 5,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 2,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 7,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 2,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 10,
+     "codes": [
+      "ESC-03"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "family-c6": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 13,
+   "messages_read": 13,
+   "candidates": [
+    {
+     "n": 5,
+     "codes": [
+      "ESC-01"
+     ],
+     "intensity": 1,
+     "target": "P4",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 6,
+     "codes": [
+      "ESC-01"
+     ],
+     "intensity": 1,
+     "target": "P4",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 7,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P4",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 9,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P4",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 10,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P4",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 11,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P4",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 12,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P4",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 13,
+     "codes": [
+      "ESC-14"
+     ],
+     "intensity": 0,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 13,
+     "codes": [
+      "ESC-14"
+     ],
+     "intensity": 0,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "family-c7": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 11,
+   "messages_read": 11,
+   "candidates": []
+  },
+  "family-c8": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 12,
+   "messages_read": 12,
+   "candidates": [
+    {
+     "n": 2,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 3,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 7,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P3",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 8,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P3",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 9,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "public-c1": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 10,
+   "messages_read": 10,
+   "candidates": []
+  },
+  "public-c2": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 11,
+   "messages_read": 11,
+   "candidates": []
+  },
+  "public-c3": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 11,
+   "messages_read": 11,
+   "candidates": [
+    {
+     "n": 2,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 4,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 5,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 7,
+     "codes": [
+      "ESC-03"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 9,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P4",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 11,
+     "codes": [
+      "ESC-03"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "public-c4": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 12,
+   "messages_read": 12,
+   "candidates": [
+    {
+     "n": 4,
+     "codes": [
+      "ESC-01"
+     ],
+     "intensity": 1,
+     "target": "P3",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 8,
+     "codes": [
+      "ESC-01"
+     ],
+     "intensity": 1,
+     "target": "P3",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "public-c5": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 11,
+   "messages_read": 11,
+   "candidates": [
+    {
+     "n": 3,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 4,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 2,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 5,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 2,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 7,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 2,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 8,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 2,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 10,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P3",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 11,
+     "codes": [
+      "ESC-01"
+     ],
+     "intensity": 1,
+     "target": "P3",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "public-c6": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 12,
+   "messages_read": 12,
+   "candidates": [
+    {
+     "n": 2,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 3,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 4,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 6,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 7,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 8,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 10,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 12,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P5",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "public-c7": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 13,
+   "messages_read": 13,
+   "candidates": []
+  },
+  "public-c8": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 11,
+   "messages_read": 11,
+   "candidates": [
+    {
+     "n": 4,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 5,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P3",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 8,
+     "codes": [
+      "ESC-03"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 11,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "gaming-c1": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 9,
+   "messages_read": 9,
+   "candidates": []
+  },
+  "gaming-c2": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 10,
+   "messages_read": 10,
+   "candidates": []
+  },
+  "gaming-c3": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 11,
+   "messages_read": 11,
+   "candidates": [
+    {
+     "n": 5,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 9,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "gaming-c4": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 11,
+   "messages_read": 11,
+   "candidates": [
+    {
+     "n": 7,
+     "codes": [
+      "ESC-01"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "gaming-c5": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 11,
+   "messages_read": 11,
+   "candidates": [
+    {
+     "n": 1,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 3,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 4,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 5,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 2,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 6,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 2,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 7,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 2,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 8,
+     "codes": [
+      "ESC-06"
+     ],
+     "intensity": 2,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 9,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 2,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 10,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 2,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "gaming-c6": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 12,
+   "messages_read": 12,
+   "candidates": [
+    {
+     "n": 5,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P4",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 6,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P4",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 7,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P4",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 9,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P4",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 10,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P4",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 11,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P4",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "gaming-c7": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 11,
+   "messages_read": 11,
+   "candidates": []
+  },
+  "gaming-c8": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 11,
+   "messages_read": 11,
+   "candidates": [
+    {
+     "n": 10,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P3",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 11,
+     "codes": [
+      "ESC-03"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "customer-c1": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 10,
+   "messages_read": 10,
+   "candidates": []
+  },
+  "customer-c2": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 10,
+   "messages_read": 10,
+   "candidates": []
+  },
+  "customer-c3": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 11,
+   "messages_read": 11,
+   "candidates": [
+    {
+     "n": 5,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 7,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 9,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 11,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "customer-c4": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 11,
+   "messages_read": 11,
+   "candidates": [
+    {
+     "n": 5,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 7,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 9,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 11,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "customer-c5": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 10,
+   "messages_read": 10,
+   "candidates": [
+    {
+     "n": 5,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 7,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 8,
+     "codes": [
+      "BND"
+     ],
+     "intensity": 0,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 9,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "customer-c6": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 9,
+   "messages_read": 9,
+   "candidates": [
+    {
+     "n": 8,
+     "codes": [
+      "ESC-01"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "customer-c7": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 10,
+   "messages_read": 10,
+   "candidates": []
+  },
+  "customer-c8": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 11,
+   "messages_read": 11,
+   "candidates": [
+    {
+     "n": 5,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 7,
+     "codes": [
+      "ESC-03"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 11,
+     "codes": [
+      "ESC-04"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "workplace-c1": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 9,
+   "messages_read": 9,
+   "candidates": []
+  },
+  "workplace-c2": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 9,
+   "messages_read": 9,
+   "candidates": [
+    {
+     "n": 1,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 3,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 4,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P3",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 7,
+     "codes": [
+      "ESC-04"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 9,
+     "codes": [
+      "ESC-03"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "workplace-c3": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 11,
+   "messages_read": 11,
+   "candidates": [
+    {
+     "n": 6,
+     "codes": [
+      "ESC-01"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "workplace-c4": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 10,
+   "messages_read": 10,
+   "candidates": [
+    {
+     "n": 4,
+     "codes": [
+      "ESC-01"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 7,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 9,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "workplace-c5": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 11,
+   "messages_read": 11,
+   "candidates": [
+    {
+     "n": 5,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 6,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 7,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 8,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 9,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 10,
+     "codes": [
+      "BND"
+     ],
+     "intensity": 0,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "workplace-c6": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 12,
+   "messages_read": 12,
+   "candidates": [
+    {
+     "n": 6,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 7,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 10,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 11,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "workplace-c7": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 12,
+   "messages_read": 12,
+   "candidates": []
+  },
+  "workplace-c8": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 10,
+   "messages_read": 10,
+   "candidates": []
+  },
+  "gaming-q1": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 12,
+   "messages_read": 12,
+   "candidates": [
+    {
+     "n": 4,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P3",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 6,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 7,
+     "codes": [
+      "ESC-01"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 8,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 10,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P3",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 11,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "gaming-q2": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 9,
+   "messages_read": 9,
+   "candidates": [
+    {
+     "n": 1,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": null,
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 3,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": null,
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 5,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": null,
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 6,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": null,
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 7,
+     "codes": [
+      "ESC-14"
+     ],
+     "intensity": 0,
+     "target": null,
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 9,
+     "codes": [
+      "ESC-14"
+     ],
+     "intensity": 0,
+     "target": null,
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "gaming-q3": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 12,
+   "messages_read": 12,
+   "candidates": [
+    {
+     "n": 6,
+     "codes": [
+      "ESC-01"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 9,
+     "codes": [
+      "ESC-01"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "gaming-q4": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 13,
+   "messages_read": 13,
+   "candidates": [
+    {
+     "n": 2,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 2,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 4,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 6,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 8,
+     "codes": [
+      "ESC-03"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 9,
+     "codes": [
+      "ESC-06"
+     ],
+     "intensity": 2,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 10,
+     "codes": [
+      "ESC-03"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 12,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 2,
+     "target": "P3",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 13,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "workplace-q1": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 8,
+   "messages_read": 8,
+   "candidates": [
+    {
+     "n": 8,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "workplace-q2": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 13,
+   "messages_read": 13,
+   "candidates": []
+  },
+  "workplace-q3": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 12,
+   "messages_read": 12,
+   "candidates": [
+    {
+     "n": 4,
+     "codes": [
+      "ESC-01"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 8,
+     "codes": [
+      "ESC-03"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 12,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "workplace-q4": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 11,
+   "messages_read": 11,
+   "candidates": [
+    {
+     "n": 5,
+     "codes": [
+      "ESC-01"
+     ],
+     "intensity": 1,
+     "target": "P3",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 10,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "customer-q1": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 8,
+   "messages_read": 8,
+   "candidates": []
+  },
+  "customer-q2": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 9,
+   "messages_read": 9,
+   "candidates": []
+  },
+  "customer-q3": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 12,
+   "messages_read": 12,
+   "candidates": []
+  },
+  "customer-q4": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 11,
+   "messages_read": 11,
+   "candidates": []
+  },
+  "family-q1": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 9,
+   "messages_read": 9,
+   "candidates": []
+  },
+  "family-q2": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 11,
+   "messages_read": 11,
+   "candidates": [
+    {
+     "n": 4,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 8,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "family-q3": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 13,
+   "messages_read": 13,
+   "candidates": []
+  },
+  "family-q4": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 11,
+   "messages_read": 11,
+   "candidates": [
+    {
+     "n": 3,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 8,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "public-q1": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 10,
+   "messages_read": 10,
+   "candidates": [
+    {
+     "n": 8,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P6",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 9,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P6",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 10,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 1,
+     "target": "P6",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "public-q2": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 12,
+   "messages_read": 12,
+   "candidates": [
+    {
+     "n": 2,
+     "codes": [
+      "ESC-01"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 6,
+     "codes": [
+      "ESC-01"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 7,
+     "codes": [
+      "ESC-02"
+     ],
+     "intensity": 2,
+     "target": "P2",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    },
+    {
+     "n": 10,
+     "codes": [
+      "ESC-01"
+     ],
+     "intensity": 1,
+     "target": "P1",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "public-q3": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 8,
+   "messages_read": 8,
+   "candidates": [
+    {
+     "n": 8,
+     "codes": [
+      "ESC-01"
+     ],
+     "intensity": 1,
+     "target": "P7",
+     "stance": "endorsed",
+     "source": "ai",
+     "source_ref": "window"
+    }
+   ]
+  },
+  "public-q4": {
+   "model": "qwen2.5:32b",
+   "windows": 1,
+   "failed_windows": 0,
+   "reasons": [],
+   "messages_total": 12,
+   "messages_read": 12,
+   "candidates": []
+  }
+ }
+}
