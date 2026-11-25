@@ -44,7 +44,7 @@ function logo(name, s = 22) {
 }
 
 /* ---------- state ---------- */
-const S = { q: null, classic: localStorage.getItem("teach_classic") === "1", it: null, progress: null, cur: {}, pick: false, own: { tox: [], hr: [] }, sel: "T", err: "", legend: false, unfold: {}, hist: [], t0: Date.now(), msg: "", me: null, busy: false, tools: false, tdata: null, invite: '', add: { open: false, file: null, rights: false, claude: true, job: null, st: null, err: '', timer: null } };
+const S = { q: null, classic: localStorage.getItem("teach_classic") !== "0", it: null, progress: null, cur: {}, pick: false, own: { tox: [], hr: [] }, sel: "T", err: "", legend: false, unfold: {}, hist: [], t0: Date.now(), msg: "", me: null, busy: false, tools: false, tdata: null, invite: '', add: { open: false, file: null, rights: false, claude: true, job: null, st: null, err: '', timer: null } };
 const KINDS = [MK, EX], KEYS = ["tie", "th"];
 const LA = (s) => logo(S.it.reader_a, s), LB = (s) => logo(S.it.reader_b, s), LAB = (s) => LA(s) + LB(s);
 const fresh = () => ({ tox: [], hr: [] });
@@ -127,7 +127,7 @@ function questionHTML(step, label) {
   }
   return `<div class="blk cur qmode"><div class="blkt">${label}<span class="keyhint">question ${Q.i + 1} of ${Q.items.length}</span></div>
     <div class="agreebar">${LAB(18)} agree on: ${agreed}</div>${body}
-    <div class="qfoot"><button class="b chg" data-mine="${step}">I'll mark it myself <kbd class="k">M</kbd></button></div></div>`;
+    <div class="qfoot"><button class="b chg" data-mine="${step}">I'll mark it myself <kbd class="k">M</kbd></button><button class="b chg" data-skip="1" title="Not sure: leave this chat for another teacher"><b>?</b> <kbd class="k">S</kbd></button></div></div>`;
 }
 function nextBarHTML(label, step) {
   const n = buildQuestions(step).length;
@@ -179,14 +179,14 @@ function block(step) {
     else return `<div class="blk cur qmode"><div class="blkt">${label}<span class="keyhint">arrow keys act here</span></div>
       <div class="agreebar">${LAB(18)} agree</div><div class="qt agr">${parts(it.a, kinds, [], 24)}</div>
       <div class="qbtns"><button class="qb no" data-ans="${step}:n"><kbd>&larr;</kbd> No, I'll mark it</button><button class="qb yes" data-ans="${step}:a">Correct <kbd>&rarr;</kbd> <kbd>Enter</kbd></button></div>
-      <div class="qfoot"><button class="b chg" data-ans="${step}:z">${ZERO(16)} None, no marks here <kbd class="k">N</kbd></button></div></div>`;
+      <div class="qfoot"><button class="b chg" data-ans="${step}:z">${ZERO(16)} None, no marks here <kbd class="k">N</kbd></button><button class="b chg" data-skip="1" title="Not sure: leave this chat for another teacher"><b>?</b> <kbd class="k">S</kbd></button></div></div>`;
   }
   const picking = S.pick !== false && S.pick === step;
   const choices = `${d.html}<div class="three${picking ? " inert" : ""}">
    <button class="ch o" data-ans="${step}:a" aria-label="${esc(READER[it.reader_a] || it.reader_a)}"><span class="lg">${LA(small ? 26 : 30)}</span><span class="mrow">${parts(it.a, kinds, d.df, sz)}</span>${isT ? "<kbd>&rarr;</kbd>" : ""}</button>
    <button class="ch c" data-ans="${step}:b" aria-label="${esc(READER[it.reader_b] || it.reader_b)}"><span class="lg">${LB(small ? 26 : 30)}</span><span class="mrow">${parts(it.b, kinds, d.df, sz)}</span>${isT ? "<kbd>&darr;</kbd>" : ""}</button>
    <div class="nn"><button class="ch n" data-ans="${step}:n" aria-label="No, I pick"><span class="lg">${ic("s4", small ? 24 : 28)}</span><span class="mrow">No</span>${isT ? "<kbd>&larr;</kbd>" : ""}</button>
-   <button class="ch z" data-ans="${step}:z" aria-label="None, no marks"><span class="lg">${ZERO(24)}</span><span class="mrow">None</span>${isT ? "<kbd>N</kbd>" : ""}</button></div></div>`;
+   <button class="ch z" data-ans="${step}:z" aria-label="None, no marks"><span class="lg">${ZERO(24)}</span><span class="mrow">None</span>${isT ? "<kbd>N</kbd>" : ""}</button><button class="ch u" data-skip="1" title="Not sure: leave this chat for another teacher" aria-label="Not sure, leave it for someone else"><span class="lg qm0">?</span>${isT ? "<kbd>S</kbd>" : ""}</button></div></div>`;
   if (picking) {
     const cells = it.messages.map((m, n) => {
       const k = MK.find((k) => S.own[k] === n), ex = EX.filter((e) => S.own[e].includes(n));
@@ -230,7 +230,7 @@ function render() {
  <header><button class="b hback" id="hback" ${S.hist.length ? "" : "disabled"}>&lsaquo; Back</button><h1>Teach Ollama</h1><span class="badge ${kind}">${kind === "dis" ? "Disagree" : "Agree"}</span>${it.left_by_other ? '<span class="badge dis">Left by a teammate</span>' : ""}${it.skipped_by_me ? '<span class="badge dis">You left this for someone else</span>' : ""}<span class="src-tag">${esc(it.source)}${it.held_out ? " · held out" : ""}${it.pattern && PDEF[it.pattern] ? " · " + esc(PDEF[it.pattern]) : ""}</span><progress class="prog" max="${Math.max(1, p.total)}" value="${p.done}"></progress><div class="cnt">${p.done} of ${p.total}</div></header>
  <div class="card chat"><div class="scroll" id="sc">${chat}</div></div>
  ${block(0)}${block(1)}${legend}
- <div class="bar"><button class="b chg legbtn" data-leg="${S.legend ? 0 : 1}">${S.legend ? "Hide definitions" : "Definitions"}</button><button class="b chg" id="notsure" title="Not sure? Leave this chat for another teacher">Not sure, leave it <kbd class="k">S</kbd></button><button class="b chg" data-classic="${S.classic ? 0 : 1}">${S.classic ? "Question view" : "Classic view"}</button><span class="sp"></span>${qa ? (qa.q.type === "yn" ? `<span><kbd class="k">&larr;</kbd> No</span><span><kbd class="k">&rarr;</kbd> Yes</span>` : `<span><kbd class="k">&larr;</kbd> first</span><span><kbd class="k">&rarr;</kbd> second</span><span><kbd class="k">&darr;</kbd> neither</span>`) + `<span><kbd class="k">M</kbd> mark it myself</span>` : `<span><kbd class="k">&rarr;</kbd> ${LA(16)}</span><span><kbd class="k">&darr;</kbd> ${LB(16)}</span><span><kbd class="k">&larr;</kbd> ${ic("s4", 16)}</span>`}<span><kbd class="k">B</kbd> or <kbd class="k">U</kbd> back</span></div>
+ <div class="bar"><button class="b chg legbtn" data-leg="${S.legend ? 0 : 1}">${S.legend ? "Hide definitions" : "Definitions"}</button><button class="b chg" data-classic="${S.classic ? 0 : 1}">${S.classic ? "Question view" : "Classic view"}</button><span class="sp"></span>${qa ? (qa.q.type === "yn" ? `<span><kbd class="k">&larr;</kbd> No</span><span><kbd class="k">&rarr;</kbd> Yes</span>` : `<span><kbd class="k">&larr;</kbd> first</span><span><kbd class="k">&rarr;</kbd> second</span><span><kbd class="k">&darr;</kbd> neither</span>`) + `<span><kbd class="k">M</kbd> mark it myself</span>` : `<span><kbd class="k">&rarr;</kbd> ${LA(16)}</span><span><kbd class="k">&darr;</kbd> ${LB(16)}</span><span><kbd class="k">&larr;</kbd> ${ic("s4", 16)}</span>`}<span><kbd class="k">B</kbd> or <kbd class="k">U</kbd> back</span></div>
  <div class="toast" id="toast">${esc(S.msg)}</div>${toolsHTML()}`;
   $("#hback").onclick = undo;
   wireTools();
@@ -244,7 +244,7 @@ function render() {
   document.querySelectorAll("[data-chg]").forEach((b) => (b.onclick = () => change(+b.dataset.chg)));
   document.querySelectorAll(".pick,.l.clk").forEach((b) => (b.onclick = () => setOwn(+b.dataset.n)));
   document.querySelectorAll(".sel[data-sel]").forEach((b) => (b.onclick = () => { S.sel = b.dataset.sel; S.err = ""; render(); }));
-  if ($("#notsure")) $("#notsure").onclick = skipItem;
+  document.querySelectorAll("[data-skip]").forEach((b) => (b.onclick = skipItem));
   if ($("#save")) $("#save").onclick = () => answer(S.pick, "n");
   if ($("#none")) $("#none").onclick = () => answer(S.pick, "z");
   if ($("#back")) $("#back").onclick = () => { S.pick = false; S.err = ""; render(); };

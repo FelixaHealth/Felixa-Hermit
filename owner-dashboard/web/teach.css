@@ -110,7 +110,7 @@ kbd.k{background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px
 .src{position:absolute;left:3px;bottom:2px;display:flex;gap:1px;line-height:0;background:#fff;border-radius:4px;padding:1px 2px}
 .startfrom{font-size:12px;color:var(--muted);margin-left:4px}
 .selrow{gap:6px!important}.pickbox .b.back,.pickbox .b.save{padding:0 12px}.sel.cp{padding:3px 8px;border-color:#b9b3a2;color:#1a1f29}
-.three{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.25fr) minmax(0,1fr);gap:8px}
+.three{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.15fr) minmax(0,1.35fr);gap:8px}
 .ch{border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;font:inherit;color:var(--ink);display:flex;flex-direction:column;gap:8px}
 .ch h3{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);display:flex;justify-content:space-between}
 .ch kbd{background:#f0ede5;border-radius:5px;padding:0 6px;font:700 12px system-ui;text-transform:none}
@@ -172,3 +172,6 @@ progress.prog.wide{width:100%}
 .qb .ot{flex:1;font-weight:400}.qb .ot b{font-weight:700}.qb kbd{font-size:13px;background:#fff;border:1px solid #d8d4c8;border-radius:6px;padding:1px 6px}
 .qfoot{display:flex}
 .foldbar.nxt{opacity:.75}
+.ch.u{flex:0 0 auto}.ch.u .qm0{font-size:26px;font-weight:700;color:#5d6676;line-height:1}
+.ch.u{padding:8px 10px!important;gap:4px!important;flex:0 0 auto!important}.ch.u kbd{padding:0 4px!important}
+header h1{white-space:nowrap}header .badge{white-space:nowrap}
