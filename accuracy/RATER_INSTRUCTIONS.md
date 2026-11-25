@@ -19,7 +19,7 @@ You will read made-up chats and mark what you see. Nothing here is real, and nob
   - 4 = camps: several people against one, calls to throw someone out, or threats from both sides
 - `tem_level`: how toxic the *words* have become so far (this stays up once reached): 0 none, 2 mildly rude, 3 toxic (insults or attacks at a person), 4 very toxic (hate, wishing harm), 5 serious danger (threats of harm, secret contact with a child, "I know where you live").
 - `red`: put `1` on the first message where the fight starts feeding itself (stage 3).
-- `black`: put `1` on the message where words become seriously dangerous (level 5).
+- `black`: put `1` on the message where a person is put in danger (level 5): a threat or plan to hurt someone, self-harm intent, grooming of a child. Insults and trash talk are Toxic, not level 5.
 - `patterns`: optional, a short word for what you see (for example sarcasm, pile-on, pressure).
 - `unsure`: `1` if you cannot tell.
 

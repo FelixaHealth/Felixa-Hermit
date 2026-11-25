@@ -15,7 +15,7 @@ def read(res: R.HermitRead, prepared: Sequence[Mapping], model: str, game_settin
     """{"tem": TEM's answer or None, "toxic": {"matches", "promoted", "dropped"}, "high_risk_matches": the High Risk matches TEM was given, "complete": whether the layers TEM needs were read}. Never raises."""
     try:
         hr = R.high_risk_result(res, prepared, model)["matches"]; hr_ns = {n for x in hr for n in x["messages"]}
-        tox_all = toxic_ai.matches(res.toxic); tox = [x for x in tox_all if x["messages"][0] not in hr_ns]
+        tox_all = toxic_ai.matches(res.toxic); tox = list(tox_all)          # a message can be both Toxic and High Risk (owner decision, 2026-11-25)
         spk = {int(m["i"]): m["label"] for m in prepared}; times = {int(m["i"]): m.get("t") for m in prepared}
         stops = sorted({int(c["n"]) for c in res.escalation if "BND" in (c.get("codes") or ())})
         pr = toxic_promote.promote(tox, spk, stops, times); hr = hr + pr["promoted"]

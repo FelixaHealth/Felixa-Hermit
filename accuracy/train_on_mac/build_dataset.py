@@ -15,11 +15,13 @@ def merge(rows):
         it = items.setdefault(r["id"], {"messages": r["messages"], "marks": {}})
         t = r["target"]
         if r["block"] == "tie":
-            for k in ("T", "I", "E"):
+            for k in ("T", "I", "E", "B"):
                 if t.get(k) is not None:
                     it["marks"][k] = t[k]
+                if t.get(k + "_more"):
+                    it["marks"][k + "_more"] = t[k + "_more"]
         else:
-            it["marks"]["tox"], it["marks"]["hr"] = t.get("tox") or [], t.get("hr") or []
+            it["marks"]["tox"], it["marks"]["hr"], it["marks"]["de"] = t.get("tox") or [], t.get("hr") or [], t.get("de") or []
         it.setdefault("blocks", set()).add(r["block"])
     return {k: v for k, v in items.items() if v["blocks"] == {"tie", "th"}}
 

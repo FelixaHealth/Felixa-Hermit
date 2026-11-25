@@ -29,9 +29,9 @@ def entries() -> list[dict]:
         add(i, f"High Risk, {kind.lower()}", title, 4 if i in tem.LIBRARY_S4 else tem.HR, "ai", what)
     from . import reads
     for d in reads():
-        if d.get("group") == "safety": add(d["id"], "High Risk detector", d["name"], tem.HR, "word rules" if d["id"] in _WORD_RULE_DET else "definition", d.get("needs", ""), d.get("alert_ids") or ())
+        if d.get("group") == "safety": add(d["id"], "High Risk detector", d["name"], 3 if d["id"] in tem.COERCION_S3 else tem.HR, "word rules" if d["id"] in _WORD_RULE_DET else "definition", d.get("needs", ""), d.get("alert_ids") or ())
     for e in be_safety55.entries():
-        add(e["id"], f"High Risk, {e['category']}", e["title"], tem.HR, "word rules" if e["id"] in _WORD_RULE_FBI else "definition")
+        add(e["id"], f"High Risk, {e['category']}", e["title"], 3 if e["id"] in tem.COERCION_S3 else tem.HR, "word rules" if e["id"] in _WORD_RULE_FBI else "definition")
     return out
 
 

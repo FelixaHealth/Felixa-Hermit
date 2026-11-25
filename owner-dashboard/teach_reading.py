@@ -1,16 +1,16 @@
 """Turns one engine reading of a chat into the marks the Teach page shows, and compares two readings.
 
 A reading has five marks, all by message position (0 is the first message):
-  T, I, E   the first message at FEM stage 1, 2 and 3 (one each, always in that order, any may be missing)
+  T, I, E, B   the first message at FEM stage 1, 2, 3 and 4 (one each from a reader, always in that order, any may be missing)
   tox       messages with toxic wording: a TEM match at stage 2 or higher that counts and is not game banter
   hr        messages that carry a High Risk act
 """
 from __future__ import annotations
 import hashlib
 
-MARKS = ("T", "I", "E")
-EXTRA = ("tox", "hr")
-STAGE_OF = {"T": 1, "I": 2, "E": 3}
+MARKS = ("T", "I", "E", "B")      # the first message at FEM stage 1, 2, 3 and 4; a teacher can repeat each of them (T_more, I_more, E_more, B_more)
+EXTRA = ("tox", "hr", "de")      # Toxic, High Risk and de-escalation (a message that tries to calm things down). The readers do not mark de-escalation yet; only teachers do.
+STAGE_OF = {"T": 1, "I": 2, "E": 3, "B": 4}
 
 
 def marks_from_result(res: dict, n: int) -> dict:
@@ -46,7 +46,7 @@ def marks_from_stages(fem: list[int], tox=(), hr=()) -> dict:
 
 
 def in_order(m: dict) -> bool:
-    """T, then I, then E, each on a later message than the one before. A mark may be missing."""
+    """T, then I, then E, then B, each on a later message than the one before. A mark may be missing. Only the first of each counts here; a teacher's later T, I, E and B marks follow the same order through their first mark."""
     v = [m[k] for k in MARKS if m.get(k) is not None]
     return all(b > a for a, b in zip(v, v[1:]))
 

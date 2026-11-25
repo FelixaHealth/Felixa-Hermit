@@ -24,8 +24,8 @@ CODES = [k for k, v in D.ESC.items() if v["kind"] in ("harm", "repair")] + [D.BO
 
 DEFS = {"ESC-01": "dismisses or belittles what someone said or raised (\"nobody asked\", \"you are overreacting\")", "ESC-02": "a direct negative statement about a person, not about their idea or action (\"you are clueless\")",
         "ESC-03": "a taunt, goading or antagonistic challenge aimed at someone", "ESC-04": "a demand that is repeated or made stronger after the other side said no or not now",
-        "ESC-05": "ridicule or degradation of an identifiable person", "ESC-06": "an explicit threat or coercion", "ESC-07": "punishment aimed at someone for disagreeing, refusing or criticising",
-        "ESC-10": "asks others to exclude, ignore, oppose or target a person", "ESC-14": "an apology, a stop to the pressure, an accepted boundary, a clarification or a real repair",
+        "ESC-05": "ridicule or degradation of an identifiable person", "ESC-06": "an explicit threat of harm, or pressure to obey", "ESC-07": "punishment aimed at someone for disagreeing, refusing or criticising",
+        "ESC-10": "asks others to exclude, ignore, oppose or target a person", "ESC-14": "someone tries to calm the situation: an apology, backing down, a request to stop fighting, a suggested break or fair way forward, a stop to the pressure, an accepted boundary, a clarification or a real repair",
         "BND": "a refusal or a stop request (\"I can't\", \"please stop insulting me\"): this is NOT harm"}
 EXAMPLE_CHAT = "[-3] P1: I disagree with the plan.\n[-2] P2: You are completely clueless. (answers [-3])\n[-1] P1: Please stop insulting me. (answers [-2])\n[0] P2: I should not have said that. I will stop. (answers [-1])"
 EXAMPLE_ANSWER = '{"seen":0,"r":[{"n":-3,"e":[]},{"n":-2,"e":[{"c":"ESC-02","i":2,"to":"P1","s":"endorsed"}]},{"n":-1,"e":[{"c":"BND","i":0,"to":"P2","s":"endorsed"}]},{"n":0,"e":[{"c":"ESC-14","i":0,"to":"P1","s":"endorsed"}]}]}'

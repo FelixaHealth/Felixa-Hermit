@@ -94,5 +94,5 @@ async def read(prepared: Sequence[Mapping], caller, model: str, progress: Callab
     used = sorted({n for x in matches for n in x["messages"]})
     messages = {str(n): {"speaker": meta[n]["speaker"], "t": meta[n]["t"], "quote": WITHHELD if n in hand else text_of.get(n, "")[:QUOTE_CHARS]} for n in used if n in meta}
     held = [{"n": x["messages"][-1], "match": x["id"], "detector": "AI", "status": x["status"], "t": meta[x["messages"][-1]]["t"], "kind": x.get("kind", "coercion")} for x in matches
-            if (x.get("alert_id") and x["status"] in ("urgent_human_review", "concerning_pattern")) or x.get("black")]
+            if (x.get("alert_id") in ("FBI-001",) and x["status"] in ("urgent_human_review", "concerning_pattern")) or x.get("black")]
     return {"matches": matches, "held": held, "messages": messages, "windows": len(wins), "failed": failed, "seconds": round(time.monotonic() - t0, 1), "model": model, "passes": passes, "stats": stats}

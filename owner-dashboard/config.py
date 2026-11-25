@@ -9,6 +9,8 @@ HOST = os.environ.get("HERMIT_HOST", "127.0.0.1")
 PORT = int(os.environ.get("HERMIT_PORT", "8810"))
 SECURE_COOKIE = os.environ.get("HERMIT_SECURE", "0") == "1"      # set to 1 when served over HTTPS
 DEMO = os.environ.get("HERMIT_DEMO", "0") == "1"                  # fills an empty database with demo data
+MIN_PASSWORD = max(1, int(os.environ.get("HERMIT_MIN_PASSWORD", "12")))   # 12 by default; lower it only on a private test machine
+NO_2FA = os.environ.get("HERMIT_NO_2FA", "0") == "1"   # 1 skips the authenticator code at sign-in; only for a private test machine
 SESSION_HOURS = int(os.environ.get("HERMIT_SESSION_HOURS", "12"))
 DB_PATH = os.path.join(DATA, "hermit.db")
 PRICING_PATH = os.environ.get("HERMIT_PRICING", os.path.join(ROOT, "pricing.json"))

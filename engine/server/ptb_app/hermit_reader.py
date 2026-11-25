@@ -3,7 +3,7 @@
   2. escalation  ESC-01 to ESC-10, ESC-14 and the stop request BND (escalation_ai.py)
   3. toxic       17 of the 20 Toxic entries (toxic_ai.py; the three that need a count over many messages stay with the word rules and TEM's detectors)
   4. dem         the five rungs of calming behaviour (dem_ai.py), judged later by felixa_fem/dem.py
-  5. high_risk   coercion acts (FBI-001 to FBI-012 are worked out from them), violence acts V01-V07 and hate acts H01-H08 (felixa_safety/coercion.py, hate.py): two prompts (coercion, violence and hate) and, as in safety_ai.py, a second look for every hate act
+  5. high_risk   coercion acts (FBI-001 to FBI-012 are worked out from them; only a threat of harm is danger), violence acts V01-V08 (V08 self-harm intent), hate acts H01-H08 and grooming acts G01-G07 (danger to a person: V01-V04, V07, V08, H06, H07 and G01-G07; the rest read as Toxic S4) (felixa_safety/coercion.py, hate.py): two prompts (coercion, violence and hate) and, as in safety_ai.py, a second look for every hate act
 What stays the same as engine/ptb_reader.py: only closed codes; a message above `seen` is `missing`, never clean; one retry of an unusable window with its unread messages split in halves (a call that fails outright is not retried);
 after `breaker` failed windows in a row the rest is `unavailable` (a fatal fault such as no login stops at once); nothing raises, a bad window gets a reason code and the other windows go on. Calls 2 and 3 keep the
 dense shape their own validators already check (one entry for every message read, plus `seen`); only call 1 is sparse.
@@ -348,7 +348,7 @@ def high_risk_result(res: HermitRead, prepared: Sequence[Mapping], model: str) -
     meta = {m["i"]: {"speaker": m["label"], "t": m.get("t")} for m in op}; used = sorted({n for x in matches for n in x["messages"]})
     messages = {str(n): {"speaker": meta[n]["speaker"], "t": meta[n]["t"], "quote": safety_ai.WITHHELD if n in hand else text_of.get(n, "")[:safety_ai.QUOTE_CHARS]} for n in used if n in meta}
     held = [{"n": x["messages"][-1], "match": x["id"], "detector": "AI", "status": x["status"], "t": meta[x["messages"][-1]]["t"], "kind": x.get("kind", "coercion")} for x in matches
-            if (x.get("alert_id") and x["status"] in ("urgent_human_review", "concerning_pattern")) or x.get("black")]
+            if (x.get("alert_id") in ("FBI-001",) and x["status"] in ("urgent_human_review", "concerning_pattern")) or x.get("black")]
     cov = res.coverage.get("high_risk", {})
     return {"matches": matches, "held": held, "messages": messages, "windows": cov.get("windows_ok", 0) + cov.get("windows_failed", 0), "failed": cov.get("windows_failed", 0), "seconds": cov.get("seconds", 0), "model": model,
             "passes": ["coercion", "hate"], "stats": dict(cov.get("reasons", {})), "not_read": list(res.not_read.get("high_risk", ())), "complete": res.high_risk_complete, "notice": res.notice}

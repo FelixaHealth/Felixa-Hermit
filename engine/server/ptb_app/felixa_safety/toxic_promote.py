@@ -1,6 +1,6 @@
 """Severity 3 Toxic matches reaching High Risk (proposal: docs/TOXIC_TO_HIGH_RISK_PROPOSAL.md, confirmed by FEM for the owner, 2026-11-15).
 
-Rule 1: a Toxic match of severity 3 (TX-B04, TX-C01, TX-C03, from toxic_library) becomes ONE High Risk match (group "safety", source "words", detector "WORDS", status "concerning_pattern", held). It is moved, not copied: it leaves the Toxic list and
+Rule 1 (owner decision, 2026-11-25: only danger to a person is High Risk, so hate wording TX-C01 and TX-C03 stays Toxic at S4): a Toxic match of severity 3 that is danger to a person (TX-B04, posting private details, from toxic_library) becomes ONE High Risk match (group "safety", source "words", detector "WORDS", status "concerning_pattern", held). It is moved, not copied: it leaves the Toxic list and
 only its name stays in `promoted` (names only, for FEM). Rule 2: a black flag (an item of the safety "held" list) only where the chat crosses the line: the same writer has a second severity 3 match at the same person within WINDOW messages
 (the flag sits on the second), or a severity 3 match comes after that person said stop (the engine's boundary statement) within STOP_WINDOW messages. The person aimed at is the other speaker when the last WINDOW messages have exactly two writers;
 otherwise unknown, and then there is no flag. Nothing here reads words beyond what toxic_words already found, calls no model, moves no stage or count, and adds no status. Held, unassessed, never an alert."""
@@ -14,6 +14,7 @@ VERSION = "0.1.0-held-unvalidated"
 WINDOW = 10            # messages: the repeat, and the writers that make a target known
 STOP_WINDOW = 30       # messages: a severity 3 match this soon after a stop request is a crossing
 SEVERE = 3
+PROMOTED = frozenset({"TX-B04"})          # of the severity 3 entries only this one is danger to a person
 SEVERITY = {e["id"]: e["severity"] for e in toxic_library.ENTRIES}
 
 
@@ -35,7 +36,7 @@ def promote(matches: Sequence[dict], who: Mapping[int, str], stops: Sequence[int
     keep, promoted, held, names, severe = [], [], [], [], []
     for m in matches:
         try:
-            if SEVERITY.get(m.get("alert_id")) == SEVERE and m.get("messages") and int(m["messages"][-1]) in pos: severe.append(m)
+            if SEVERITY.get(m.get("alert_id")) == SEVERE and m.get("alert_id") in PROMOTED and m.get("messages") and int(m["messages"][-1]) in pos: severe.append(m)
             else: keep.append(m)
         except Exception:
             keep.append(m)

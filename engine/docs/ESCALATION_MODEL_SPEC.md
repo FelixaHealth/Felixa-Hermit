@@ -78,7 +78,7 @@ Candidate signs, tested alone and kept only if they help: quiet resistance, hot 
 Three kinds of behaviour are kept apart (full tables in `FEM_EXPLAINED`, section 6):
 - **Pre-toxic** (14 families, 131 behaviours of the PTB engine): early and mild. They drive signs, S1 and S2, Y, W and the quiet track. Tracked as a flag per message with family and behaviour; the engine's confidence number is treated as unverified.
 - **Toxic** (insult, humiliation, aggression, threat, hostility about who someone is): strength 2 to 3. Tracked as events with strength and tags. The type is a tag and never changes a stage. For every toxic message FEM records the build-up in the same exchange (earlier incidents, stage after each, first incident, time taken) or marks it "sudden".
-- **High Risk** (8 detectors: D01, D02, D15, D16 can carry a B mark; D04, D06, D08, D09 are questions only): tracked as held matches. Always held for a person, never an alert by the software, never moves a stage. The other 12 detectors (conflict module) feed FEM as signs.
+- **High Risk** (8 detectors: only D01, a direct threat, carries the High Risk mark and a black flag; D02, D15 and D16 are read as Toxic S3 and held for the reviewer; D04, D06, D08, D09 are questions only. Owner decision, 2026-11-25: High Risk is danger to a person): tracked as held matches. Always held for a person, never an alert by the software, never moves a stage. The other 12 detectors (conflict module) feed FEM as signs.
 
 A message may be all three at once. Each lane records its own finding. The stage comes from the first two only.
 

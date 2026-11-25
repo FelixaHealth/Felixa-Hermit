@@ -5,7 +5,7 @@ An item is one chat with two readings (reader a and reader b) of the five marks:
 A teacher answers each block that has a difference: a (reader a is right), b (reader b is right), n (my own marks) or z (none).
 Real chats are stored with people masked as P1, P2 and only with the consent flag."""
 from __future__ import annotations
-import contextlib, json, os, sqlite3, time
+import contextlib, json, os, re, sqlite3, time
 import config
 import teach_reading as R
 
@@ -16,6 +16,35 @@ CHOICES = ("a", "b", "n", "z")
 SOURCES = ("sample", "real")
 MAX_MSG = 60
 MAX_TEXT = 600
+
+
+# ---- language: the first teaching round is in English only (owner request, 2026-11-25)
+_EN = frozenset("the a an and is are was were you your i me my it that this to of in on for with not no yes do does did have has be but so if what why how who can will just like get got dont don't im i'm its it's we they he she them then than there here out up now ok okay lol gg ez noob stop bye hi hey thanks sorry please fine whatever".split())
+_OTHER = frozenset(("znowu zawsze nie jest sie ze przepraszam mam masz ty ja tak dzien bardzo juz dlaczego czemu dziekuje zapomnialas mialam o jak to na do co "
+                    "otra vez llegas tarde habia mucho siempre tienes una excusa puedes enviarme el archivo claro un momento gracias recibi que es muy los las por para pero "
+                    "du hast schon wieder nicht ich war immer bin ist und der die das ein eine mit bitte danke aber warum wie "
+                    "tu es vous nous pas est je suis une des les sur pour avec mais dans toujours encore merci "
+                    "voce nao uma muito sempre obrigado porque ainda esta sao "
+                    "non sei sono grazie perche sempre sei molto ancora "
+                    "niet een het ik jij je dat maar altijd weer ook bent").split())
+_DIAC = re.compile("[\u00c0-\u024f\u00bf\u00a1]")
+
+
+def detect_lang(messages: list[dict]) -> str:
+    """'en' or 'other'. A small word-share check: enough to keep the first teaching round in English, not a language classifier."""
+    words = [w for m in messages for w in re.findall(r"[a-zA-Z\u00c0-\u024f']+", str(m.get("text", "")).lower())]
+    text = " ".join(str(m.get("text", "")) for m in messages)
+    if not words:
+        return "en"
+    nonlatin = sum(1 for ch in text if ord(ch) > 0x24F)
+    if nonlatin > 0.2 * max(1, len(text)):
+        return "other"
+    en = sum(w in _EN for w in words) / len(words)
+    oth = sum(w in _OTHER for w in words) / len(words)
+    dia = len(_DIAC.findall(text))
+    if en >= 0.15 and oth < 0.25:
+        return "en"
+    return "other" if (oth >= 0.12 or dia >= 2) else "en"
 
 
 def conn():
@@ -30,10 +59,18 @@ def conn():
     CREATE TABLE IF NOT EXISTS answers(item_id TEXT NOT NULL REFERENCES items(id) ON DELETE CASCADE, block TEXT NOT NULL CHECK(block IN ('tie','th')),
         teacher TEXT NOT NULL, choice TEXT NOT NULL CHECK(choice IN ('a','b','n','z')), own TEXT, ms INTEGER NOT NULL DEFAULT 0, ts INTEGER NOT NULL,
         PRIMARY KEY(item_id, block, teacher));
+    CREATE TABLE IF NOT EXISTS skips(item_id TEXT NOT NULL REFERENCES items(id) ON DELETE CASCADE, teacher TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY(item_id, teacher));
     CREATE INDEX IF NOT EXISTS ix_items_rank ON items(rank);
     """)
-    if "stages" not in {r[1] for r in c.execute("PRAGMA table_info(items)")}:
+    cols = {r[1] for r in c.execute("PRAGMA table_info(items)")}
+    if "stages" not in cols:
         c.execute("ALTER TABLE items ADD COLUMN stages TEXT NOT NULL DEFAULT '[]'")
+    if "lang" not in cols:
+        c.execute("ALTER TABLE items ADD COLUMN lang TEXT NOT NULL DEFAULT ''")
+    c.execute("CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL)")
+    for r in c.execute("SELECT id, messages FROM items WHERE lang=''").fetchall():          # older items get their language once
+        c.execute("UPDATE items SET lang=? WHERE id=?", (detect_lang(json.loads(r["messages"])), r["id"]))
+    c.commit()
     return c
 
 
@@ -120,10 +157,46 @@ def add_item(item_id: str, source: str, messages: list[dict], a: dict, b: dict, 
             return False
         if rank is None:
             rank = (c.execute("SELECT COALESCE(MAX(rank),0) FROM items").fetchone()[0]) + 1
-        c.execute("INSERT INTO items(id,source,consent,messages,reader_a,reader_b,a,b,pattern,blocks,held_out,rank,created,stages) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        c.execute("INSERT INTO items(id,source,consent,messages,reader_a,reader_b,a,b,pattern,blocks,held_out,rank,created,stages,lang) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                   (item_id, source, int(bool(consent)), json.dumps(msgs), reader_a, reader_b, json.dumps(a), json.dumps(b), pattern,
-                   json.dumps(blocks), int(R.held_out(item_id)), rank, int(time.time()), json.dumps(stages)))
+                   json.dumps(blocks), int(R.held_out(item_id)), rank, int(time.time()), json.dumps(stages), detect_lang(msgs)))
     return True
+
+
+def freeze_answers(item_id: str) -> int:
+    """Turns every "reader a is right" or "reader b is right" answer into the teacher's own marks (the same marks), so the readings can be replaced
+    without changing what the teacher decided. Returns how many answers were turned."""
+    it = get_item(item_id)
+    if not it:
+        raise LookupError("no such item")
+    n, done, dropped = len(it["messages"]), 0, 0
+    with db() as c:
+        for r in c.execute("SELECT block, teacher, choice FROM answers WHERE item_id=? AND choice IN ('a','b')", (item_id,)).fetchall():
+            try:
+                own = clean_own(truth(it, r["block"], r["choice"], None), n, r["block"])
+            except ValueError:      # the chosen reading broke the T, I, E order: it was never a usable answer, so it goes back to the teacher
+                c.execute("DELETE FROM answers WHERE item_id=? AND block=? AND teacher=?", (item_id, r["block"], r["teacher"]))
+                dropped += 1
+                continue
+            c.execute("UPDATE answers SET choice='n', own=? WHERE item_id=? AND block=? AND teacher=?", (json.dumps(own), item_id, r["block"], r["teacher"]))
+            done += 1
+    return done, dropped
+
+
+def set_readings(item_id: str, a: dict, b: dict, stages: list | None = None, reader_a: str | None = None, reader_b: str | None = None):
+    """Replaces the two readings of an item (a new engine read the chat again). Answers are kept: freeze_answers first when any answer says "reader a/b is right"."""
+    it = get_item(item_id)
+    if not it:
+        raise LookupError("no such item")
+    n = len(it["messages"])
+    a, b = _clean_marks(a, n), _clean_marks(b, n)
+    blocks = sorted(R.differing_blocks(a, b))
+    for m in (a, b):
+        if not R.in_order(m):
+            blocks = sorted(set(blocks) | {"tie"})
+    with db() as c:
+        c.execute("UPDATE items SET a=?, b=?, blocks=?, stages=?, reader_a=COALESCE(?, reader_a), reader_b=COALESCE(?, reader_b) WHERE id=?",
+                  (json.dumps(a), json.dumps(b), json.dumps(blocks), json.dumps(stages or []), reader_a, reader_b, item_id))
 
 
 def _row(r) -> dict:
@@ -145,27 +218,70 @@ def _answered(c, item_id, teacher):
             for r in c.execute("SELECT block, choice, own FROM answers WHERE item_id=? AND teacher=?", (item_id, teacher))}
 
 
-def queue_for(teacher: str, limit: int = 1) -> list[dict]:
-    """Items in rank order that the teacher has not finished. Differing blocks must be answered; agreed blocks are folded but still asked."""
-    out = []
+def get_setting(key: str, default: str = "") -> str:
     with db() as c:
-        for r in c.execute("SELECT * FROM items ORDER BY rank"):
+        r = c.execute("SELECT v FROM settings WHERE k=?", (key,)).fetchone()
+    return r["v"] if r else default
+
+
+def set_setting(key: str, value: str):
+    with db() as c:
+        c.execute("INSERT OR REPLACE INTO settings VALUES(?,?)", (key, str(value)))
+
+
+def english_only() -> bool:
+    """The first teaching round is in English only. The owner can switch it off in the owner tools."""
+    return get_setting("english_only", "1") == "1"
+
+
+def queue_for(teacher: str, limit: int = 1) -> list[dict]:
+    """Items in rank order that the teacher has not finished. Differing blocks must be answered; agreed blocks are folded but still asked.
+    A chat the teacher left for someone else waits at the end of their own queue; the other teachers see it in its normal place."""
+    teacher = teacher.lower()
+    out, later = [], []
+    with db() as c:
+        mine = {r[0] for r in c.execute("SELECT item_id FROM skips WHERE teacher=?", (teacher,))}
+        theirs = {r[0] for r in c.execute("SELECT item_id FROM skips WHERE teacher!=?", (teacher,))}
+        en_only = c.execute("SELECT v FROM settings WHERE k='english_only'").fetchone()
+        en_only = (en_only["v"] if en_only else "1") == "1"
+        for r in c.execute("SELECT * FROM items ORDER BY (lang='en') DESC, rank"):          # English chats first, always
+            if en_only and r["lang"] != "en":
+                continue
             ans = _answered(c, r["id"], teacher)
             if len(ans) < 2:
                 d = _row(r)
                 d["answered"] = ans
-                out.append(d)
+                d["left_by_other"] = r["id"] in theirs
+                d["skipped_by_me"] = r["id"] in mine
+                (later if r["id"] in mine else out).append(d)
                 if len(out) >= limit:
                     break
-    return out
+    return (out + later)[:limit]
+
+
+def skip_item(item_id: str, teacher: str):
+    """The teacher is not sure and leaves the chat for someone else. Their answers on it stay out of the export until they answer it for real."""
+    if not get_item(item_id):
+        raise LookupError("no such item")
+    with db() as c:
+        c.execute("INSERT OR REPLACE INTO skips VALUES(?,?,?)", (item_id, teacher.lower(), int(time.time())))
+
+
+def unskip_item(item_id: str, teacher: str) -> bool:
+    with db() as c:
+        return c.execute("DELETE FROM skips WHERE item_id=? AND teacher=?", (item_id, teacher.lower())).rowcount > 0
 
 
 def progress(teacher: str) -> dict:
     with db() as c:
-        total = c.execute("SELECT COUNT(*) FROM items").fetchone()[0]
-        done = c.execute("SELECT COUNT(*) FROM (SELECT item_id FROM answers WHERE teacher=? GROUP BY item_id HAVING COUNT(*)=2)", (teacher,)).fetchone()[0]
-        dis = c.execute("SELECT COUNT(*) FROM items WHERE blocks!='[]'").fetchone()[0]
-    return {"total": total, "done": done, "left": total - done, "disagreements": dis}
+        en_only = c.execute("SELECT v FROM settings WHERE k='english_only'").fetchone()
+        en_only = (en_only["v"] if en_only else "1") == "1"
+        where = " WHERE lang='en'" if en_only else ""
+        total = c.execute("SELECT COUNT(*) FROM items" + where).fetchone()[0]
+        hidden = c.execute("SELECT COUNT(*) FROM items WHERE lang!='en'").fetchone()[0] if en_only else 0
+        done = c.execute("SELECT COUNT(*) FROM (SELECT item_id FROM answers WHERE teacher=? AND item_id IN (SELECT id FROM items" + where + ") GROUP BY item_id HAVING COUNT(*)=2)", (teacher,)).fetchone()[0]
+        dis = c.execute("SELECT COUNT(*) FROM items" + (where + " AND" if where else " WHERE") + " blocks!='[]'").fetchone()[0]
+    return {"total": total, "done": done, "left": total - done, "disagreements": dis, "english_only": en_only, "other_languages_hidden": hidden}
 
 
 # ---- answers
@@ -188,6 +304,21 @@ def clean_own(own, n: int, block: str) -> dict:
             out[k] = sorted(set(v))
     if block == "tie" and not R.in_order(out):
         raise ValueError("the order is always T, I, E")
+    if block == "tie":
+        used = {out[k] for k in R.MARKS if k in out}
+        for k in R.MARKS:      # each of T, I, E and B can repeat while the chat goes back and forth; the first one is the mark, the later ones are k_more
+            more = own.get(k + "_more") or []
+            if not more:
+                continue
+            if k not in out:
+                raise ValueError(f"more {k} marks need a first {k}")
+            if not isinstance(more, list) or any((not isinstance(x, int)) or isinstance(x, bool) or not 0 <= x < n for x in more):
+                raise ValueError(f"{k} is outside the chat")
+            more = sorted(set(more))
+            if used & set(more) or any(x <= out[k] for x in more):
+                raise ValueError(f"another {k} must sit on its own message, after the first {k}")
+            used |= set(more)
+            out[k + "_more"] = more
     return out
 
 
@@ -200,11 +331,14 @@ def save_answer(item_id: str, block: str, teacher: str, choice: str, own=None, m
     if not it:
         raise LookupError("no such item")
     n = len(it["messages"])
+    if choice in ("a", "b") and block == "tie" and not R.in_order(it[choice]):
+        raise ValueError("that reading breaks the T, I, E order: mark it yourself")
     stored = None
     if choice == "n":
         stored = json.dumps(clean_own(own, n, block))
     with db() as c:
         c.execute("INSERT OR REPLACE INTO answers VALUES(?,?,?,?,?,?,?)", (item_id, block, teacher.lower(), choice, stored, max(0, min(int(ms or 0), 3_600_000)), int(time.time())))
+        c.execute("DELETE FROM skips WHERE item_id=? AND teacher=?", (item_id, teacher.lower()))      # answering it for real ends the "not sure"
 
 
 def undo_answer(item_id: str, block: str, teacher: str) -> bool:
@@ -223,7 +357,12 @@ def truth(item: dict, block: str, choice: str, own: dict | None) -> dict:
         src = own or {}
     else:
         src = {}
-    return {k: src.get(k, [] if k in R.EXTRA else None) for k in kinds}
+    out = {k: src.get(k, [] if k in R.EXTRA else None) for k in kinds}
+    if block == "tie":
+        for k in R.MARKS:
+            if src.get(k + "_more"):
+                out[k + "_more"] = sorted(src[k + "_more"])
+    return out
 
 
 def export_rows(held_out: bool) -> list[dict]:
@@ -233,7 +372,7 @@ def export_rows(held_out: bool) -> list[dict]:
         for r in c.execute("SELECT * FROM items WHERE held_out=? AND (source='sample' OR consent=1) ORDER BY rank", (int(held_out),)):
             it = _row(r)
             for block in BLOCKS:
-                a = c.execute("SELECT choice, own, teacher, ts, ms FROM answers WHERE item_id=? AND block=? ORDER BY ts DESC", (it["id"], block)).fetchall()
+                a = c.execute("SELECT choice, own, teacher, ts, ms FROM answers WHERE item_id=? AND block=? AND teacher NOT IN (SELECT teacher FROM skips WHERE item_id=?) ORDER BY ts DESC", (it["id"], block, it["id"])).fetchall()
                 if not a:
                     continue
                 last = a[0]

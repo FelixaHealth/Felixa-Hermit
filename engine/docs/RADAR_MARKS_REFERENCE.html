@@ -45,9 +45,9 @@ ol.steps{padding-left:22px}ol.steps li{margin:3px 0}
 <table>
 <tr><th>Reader</th><th>Reads</th><th>Draws</th><th>Status</th></tr>
 <tr><td><b>FEM</b> Felixa Escalation Model</td><td>behaviour and text signs: who writes to whom, pace, repeats, boundaries, repairs</td><td>solid grey line S0 to S4, marks T I E B Q, disagreement arrows</td><td>built, held for review</td></tr>
-<tr><td><b>TEM</b> Toxic Escalation Module</td><td>toxic wording: insults, hate, aggression, gaming toxicity</td><td>dashed amber line S2 to S4, toxic triangles</td><td>built, held for review</td></tr>
+<tr><td><b>TEM</b> Toxic Escalation Module</td><td>toxic wording: trash talk and verbal abuse (insults, name-calling, slurs, mocking, wishing someone ill), hate wording, gaming toxicity</td><td>dashed amber line S2 to S4, toxic triangles</td><td>built, held for review</td></tr>
 <tr><td><b>DEM</b> De-escalation Model</td><td>what lowered a stage, whether the other side accepted it, how far it fell and whether it held</td><td>rungs 1 to 5 (including the empathy triangle and G calming), accepted, rejected, waiting, fall, relapse, R resolved</td><td>design stage (docs/DEM_DESIGN.md); the marks are a mockup</td></tr>
-<tr><td><b>HR</b> High Risk</td><td>held matches of the High Risk lane: threats, plans, coercion, grooming, doxing and similar</td><td>black HR chip in its own lane, apart from stage numbers</td><td>built by the High Risk team; this manual shows the marker</td></tr>
+<tr><td><b>HR</b> High Risk</td><td>held matches of the High Risk lane: danger to a person (threats, plans, self-harm intent, grooming of a child, doxing and similar). Insults and trash talk are Toxic; coercion without physical danger is Toxic S3, held for the reviewer</td><td>black HR chip in its own lane, apart from stage numbers</td><td>built by the High Risk team; this manual shows the marker</td></tr>
 </table>
 <div class="box">On the Results overview, the S line shows the higher of the FEM stage and the TEM stage (up to S4) and names the driver of each rise: "conflict" (FEM) or "wording" (TEM). HR appears as a black marker beside the numbers. DEM adds its marks beside the lines and leaves the stage values as they are.</div>
 
@@ -181,7 +181,7 @@ const row=(g,name,means,rule)=>`<tr><td class="g">${g}</td><td><b>${name}</b></t
 const tbl=rows=>`<table><tr><th>Mark</th><th>Name</th><th>Meaning</th><th>How it appears</th></tr>${rows.join('')}</table>`;
 document.getElementById('t-fem').innerHTML=tbl([
  row(small(chip('T')),'T Tension','S1: first sign of tension','one mark, at the first message that reaches S1'),
- row(small(chip('I')),'I Incident','S2: first hostile message','first message at S2 or higher'),
+ row(small(chip('I')),'I Incident','S2: a hostile message','the first message at S2 or higher marks I. A teacher can mark I again when another person joins'),
  row(small(chip('E')),'E Escalation','S3: the hostility feeds itself','first message at S3 or higher'),
  row(small(chip('B')),'B Breakdown','S4: the exchange has broken down','first message at S4; B and HR are two separate marks'),
  row(small(chip('Q')),'Q Frozen out','third message of one person left waiting for a reply','sits on the quiet track Q0 to Q3 and reports the pattern that fits being left out'),
@@ -194,7 +194,7 @@ document.getElementById('t-tem').innerHTML=tbl([
 document.getElementById('t-dem').innerHTML=tbl([
  row(small(rung('1')),'Rung 1 Listening','restates or asks to understand','needs a small word rule (new)'),
  row(small(G.emp,48),'Rung 2 Empathy (empathy triangle)','names or acknowledges the other person\'s feeling','drawn when the Empathy track is ticked for the run'),
- row(small(chip('G')),'G Calming (rung 3)','a repair message: apology, owning it, thanks, calm warmth','uses the repair sign ESC-14 and politeness cues'),
+ row(small(chip('G')),'G Calming (rung 3)','Calm: someone tries to calm the situation (an apology, owning it, backing down, a break, thanks, calm warmth)','uses the repair sign ESC-14 and politeness cues'),
  row(small(rung('4')),'Rung 4 Influence','proposes a pause or a next step','needs a small word rule (new)'),
  row(small(rung('5')),'Rung 5 Behaviour change','the other side stops or agrees','accepted stop request, agreement'),
  row(small(G.third),'Third person calms','a writer from outside the conflict calms it','counted for empathy, a question or humour'),

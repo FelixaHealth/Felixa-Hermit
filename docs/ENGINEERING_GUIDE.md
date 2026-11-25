@@ -11,12 +11,14 @@ Hermit reads a group chat message by message and marks five things:
 | Mark | Plain meaning |
 |---|---|
 | T Tension | The first sign the mood is cooling: a short, flat or sarcastic reply. Nobody is attacked yet. |
-| I Hostile incident | One message that attacks or belittles a person. The tone clearly turns. |
+| I Hostile incident | The first message that attacks or belittles a person. The tone clearly turns. It can repeat when another person joins the conflict. |
 | E Conflict | Two people hit back and forth. The chat is now a fight, not a joke. |
-| Toxic | Words that insult, demean or hate a person or group. |
-| HR High Risk | A threat, self-harm or danger to a person. A human must look now. |
+| B Breakdown (S4) | The exchange has broken down: open abuse or hate, one side leaves or goes silent, and the chat can no longer work. |
+| Toxic | Trash talk and verbal abuse: insults, name-calling, slurs, mocking, shaming. It hurts feelings and puts no body in danger. |
+| Calm (de-escalation) | A message where someone tries to calm the situation: an apology, backing down, asking to stop, suggesting a break. Only teachers mark it for now. |
+| HR High Risk | Since 2026-11-25 the engine uses this definition too (menacing watching, doxing and "I know who you are" stay High Risk by the owner's decision). Danger to a person: a threat or plan to hurt someone, a weapon, urging others to harm, intent to self-harm, or grooming and sexual exploitation of a child. A human must look now. Insults and trash talk are Toxic, not High Risk. |
 
-T, I and E come once each and always in that order. Toxic and HR can sit on any message, as many as the chat has.
+The first T, I, E and B come in that order. Each can repeat while the chat goes back and forth, and one message carries one of them. Toxic and HR can sit on any message, as many as the chat has.
 
 The owner of a community sees counts and trends (for example "3 conflicts this week"). A moderator sees the exact messages. A person who teaches the system sees a chat, the marks two readers gave it, and answers yes or no.
 
@@ -80,7 +82,7 @@ Two services, two ports by default: engine `8795`, dashboard `8810`. Ollama list
 
 1. **A file arrives.** The engine's file reader looks at the content, not the file name. It reads WhatsApp, Slack, Teams, Discord and Telegram exports, Instagram and Messenger JSON, CSV, plain text, PDF, Word, Excel, web pages, mail, message databases and archives. It returns a list of messages: who, text, time.
 2. **A reader looks at each message.** The reader writes a short structured note per message: which behaviours show up, how strong, aimed at whom, and whether the writer agrees or disagrees. The note is a small JSON object (`n`, `codes`, `intensity`, `target`, `stance`). The Hermit AI reader (`hermit_reader.py`) reads every message with a prompt in five layers: cues and pre-toxic behaviours, escalation, toxic wording, resolution steps for DEM, and High Risk acts. Ollama reads first. The Claude login reads only when it is switched on. The word rules read when neither is available. `HERMIT_READER` forces one.
-3. **Rules turn readings into stages.** FEM (`felixa_fem/`) gives every message a stage S0 to S4 and finds T, I and E: the first message at stage 1, 2 and 3. A stage 3 needs clear attacks from two different writers. TEM (`felixa_safety/tem*.py`) scores toxic wording and High Risk acts per message, with a word lexicon and detectors. DEM (`felixa_fem/dem.py`, and `dem_ai.py` next to `main.py`) judges whether a conflict was resolved, from levels D0 to D4.
+3. **Rules turn readings into stages.** FEM (`felixa_fem/`) gives every message a stage S0 to S4 and finds T, I, E and B: the first message at stage 1, 2, 3 and 4. A teacher can mark each again while the chat goes back and forth. A stage 3 needs clear attacks from two different writers. TEM (`felixa_safety/tem*.py`) scores toxic wording and High Risk acts per message, with a word lexicon and detectors. DEM (`felixa_fem/dem.py`, and `dem_ai.py` next to `main.py`) judges whether a conflict was resolved, from levels D0 to D4.
 4. **Results leave in two shapes.** The dashboard keeps counts per workplace (messages in scope, low, medium, high, conflicts, disagreements, highest stage, resolved episodes). The Teach feature keeps the full reading, message by message, so a person can check it.
 
 The reader is the part that changes most from model to model. That is why the project measures accuracy against human labels and trains the reader on human answers.
@@ -97,6 +99,8 @@ The reader is the part that changes most from model to model. That is why the pr
 - Browser pages run under a strict content security policy: no inline scripts, no inline styles. All chat text is escaped before it reaches the page, and a test checks it.
 
 ## 6. The teaching loop
+
+A step-by-step guide with diagrams for annotators lives in [`OLLAMA_TRAINING_GUIDE.md`](OLLAMA_TRAINING_GUIDE.md).
 
 ```
  chats (made-up samples or real, any file)
@@ -220,7 +224,7 @@ No human labels exist yet. All numbers below come from "silver" labels made by C
 
 Known gaps, most serious first:
 
-1. **Grooming and secrecy plus image requests involving a child** are not read by either reader.
+1. **Grooming** is read by the AI reader only (age probe, private channel, secrecy from parents, picture request, meeting, gifts; a young person must show in the chat). Since 2026-11-25. It is untested on real chats: no accuracy number exists, and the word rules do not read it.
 2. **Threats** do not raise the FEM stage. High Risk handles them. An owner decision is open.
 3. **High Risk over-fires** compared with the silver labels (some of those are label errors).
 4. **E is placed late.** A reader instruction aimed at the answer-in-kind message is the proposed fix.
@@ -250,7 +254,7 @@ Known gaps, most serious first:
 
 ## 13. Where we want a second pair of eyes
 
-- **A grooming detector.** What should it read, and how do we test it without real child data?
+- **Grooming read-through.** The AI reader now has grooming acts (G01 to G07). How do we test them without real child data? Made-up chats only, and no number is claimed yet.
 - **Connecting the tuned model to the engine.** Third reader, or direct adapter? How do we compare it to FEM-derived marks fairly?
 - **A better first reader.** Which prompt or model gets E in the right place?
 - **EU data location.** Chats read on a Mac outside the EU may not meet a customer's data-location needs.

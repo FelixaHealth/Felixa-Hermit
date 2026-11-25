@@ -104,7 +104,7 @@ def test_a_match_is_held_in_the_shape_of_the_page_and_never_an_alert():
         assert not re.search(r"\b(?:alert(?:ed)?|proven?|proof|guilty|criminal|abuser|victim)\b", " ".join([m["note"], m["name"]] + m["questions"]), re.I), m
     assert by["FBI-003"]["status"] == "concerning_pattern" and by["FBI-006"]["status"] == "concerning_pattern" and by["FBI-005"]["status"] == "needs_clarification" and by["FBI-012"]["status"] == "needs_clarification"
     flags = {(h["n"], h["detector"]) for h in res["held"] if h["detector"] == "WORDS"}
-    assert flags == {(2, "WORDS"), (3, "WORDS")}                                                  # a black flag only for the two High-tier alerts, on the last message
+    assert flags == set()                                                  # no black flag: these alerts are coercion without physical danger, read as Toxic S3 and held for the reviewer (owner decision, 2026-11-25)
 
 
 def test_the_ids_of_the_two_sets_never_clash():
