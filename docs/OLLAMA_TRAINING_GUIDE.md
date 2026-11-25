@@ -35,9 +35,10 @@ Every mark points at a message number. Numbers start at 1, exactly as the page s
 
 | Mark | Icon | Meaning | Looks like |
 |---|---|---|---|
-| **T** Tension | wavy lines | The first sign the mood is cooling. Nobody is attacked yet. | A short, flat or sarcastic reply: "you went the wrong way again" |
+| **T** Tension | wavy lines | A sign the mood is cooling. Nobody is attacked yet. Mark it again each time the mood cools again. | A short, flat or sarcastic reply: "you went the wrong way again" |
 | **I** Hostile incident | lightning | The first message that attacks or belittles a person. The tone clearly turns. | "Nice play, genius. Did your cat use the controller?" |
 | **E** Conflict | arrows both ways | The message where two people hit back and forth and the chat becomes a fight. | "talk? you cost us the game" |
+| **B** Breakdown (S4) | broken link | The exchange has broken down: open abuse or hate, one side leaves or goes silent, and the chat can no longer work. | "I am done, bye" after a fight |
 | **Toxic** | warning triangle | Trash talk and verbal abuse aimed at a person or group: insults, name-calling, slurs, mocking, shaming, wishing someone ill. It hurts feelings. No body is in danger. | "You are trash", "uninstall the game, useless", "I hope you die" |
 | **High Risk** | alarm light | Danger to a person: a threat or plan to hurt someone, a weapon, urging others to hurt someone, intent to self-harm, or grooming and sexual exploitation of a child. | "I will hurt you after school", "I have a knife", "I want to end it", "its more private, send a pic" |
 | **Calm** (de-escalation) | leaf | Every message where someone tries to calm the situation: they apologise, back down, ask to stop fighting, suggest a break or a fair way forward, or answer hostility with kindness. The readers do not mark it yet; only you do. | "can we all calm down", "fine, sorry" |
@@ -70,7 +71,7 @@ The engine uses the same definition since 2026-11-25. Its AI reader now looks fo
 
 ## A3. The one rule: T, then I, then E
 
-T and E appear at most once, and T, I and E come in that order, each on a later message than the one before. I may repeat: when another person joins the conflict, mark I again on that person's first hostile message (it must come after T and sit on its own message). Toxic, High Risk and Calm can sit on any messages, as many as the chat has.
+The first T, then the first I, then the first E, then the first B come in that order, each on a later message than the one before. Before the chat becomes a full fight there is often back and forth, so you can mark T, I, E and B as many times as you see them. Every later mark sits on its own message and after the first mark of its kind. One message carries one of T, I, E or B. Toxic, High Risk and Calm can sit on any messages, as many as the chat has.
 
 ![The T, I, E order](images/training/03_tie_order.png)
 

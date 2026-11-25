@@ -245,17 +245,20 @@ def clean_own(own, n: int, block: str) -> dict:
     if block == "tie" and not R.in_order(out):
         raise ValueError("the order is always T, I, E")
     if block == "tie":
-        more = own.get("I_more") or []
-        if more:
-            if "I" not in out:
-                raise ValueError("more I marks need a first I")
+        used = {out[k] for k in R.MARKS if k in out}
+        for k in R.MARKS:      # each of T, I, E and B can repeat while the chat goes back and forth; the first one is the mark, the later ones are k_more
+            more = own.get(k + "_more") or []
+            if not more:
+                continue
+            if k not in out:
+                raise ValueError(f"more {k} marks need a first {k}")
             if not isinstance(more, list) or any((not isinstance(x, int)) or isinstance(x, bool) or not 0 <= x < n for x in more):
-                raise ValueError("I is outside the chat")
+                raise ValueError(f"{k} is outside the chat")
             more = sorted(set(more))
-            used = {out[k] for k in R.MARKS if k in out}
-            if used & set(more) or (out.get("T") is not None and any(x <= out["T"] for x in more)):
-                raise ValueError("another I must sit on its own message, after T")
-            out["I_more"] = more      # I again, for example when another person joins in
+            if used & set(more) or any(x <= out[k] for x in more):
+                raise ValueError(f"another {k} must sit on its own message, after the first {k}")
+            used |= set(more)
+            out[k + "_more"] = more
     return out
 
 
@@ -295,8 +298,10 @@ def truth(item: dict, block: str, choice: str, own: dict | None) -> dict:
     else:
         src = {}
     out = {k: src.get(k, [] if k in R.EXTRA else None) for k in kinds}
-    if block == "tie" and src.get("I_more"):
-        out["I_more"] = sorted(src["I_more"])
+    if block == "tie":
+        for k in R.MARKS:
+            if src.get(k + "_more"):
+                out[k + "_more"] = sorted(src[k + "_more"])
     return out
 
 

@@ -13,11 +13,12 @@ Hermit reads a group chat message by message and marks five things:
 | T Tension | The first sign the mood is cooling: a short, flat or sarcastic reply. Nobody is attacked yet. |
 | I Hostile incident | The first message that attacks or belittles a person. The tone clearly turns. It can repeat when another person joins the conflict. |
 | E Conflict | Two people hit back and forth. The chat is now a fight, not a joke. |
+| B Breakdown (S4) | The exchange has broken down: open abuse or hate, one side leaves or goes silent, and the chat can no longer work. |
 | Toxic | Trash talk and verbal abuse: insults, name-calling, slurs, mocking, shaming. It hurts feelings and puts no body in danger. |
 | Calm (de-escalation) | A message where someone tries to calm the situation: an apology, backing down, asking to stop, suggesting a break. Only teachers mark it for now. |
 | HR High Risk | Since 2026-11-25 the engine uses this definition too. Danger to a person: a threat or plan to hurt someone, a weapon, urging others to harm, intent to self-harm, or grooming and sexual exploitation of a child. A human must look now. Insults and trash talk are Toxic, not High Risk. |
 
-T and E come once each, and T, I, E always in that order. I may repeat when another person joins the conflict. Toxic and HR can sit on any message, as many as the chat has.
+The first T, I, E and B come in that order. Each can repeat while the chat goes back and forth, and one message carries one of them. Toxic and HR can sit on any message, as many as the chat has.
 
 The owner of a community sees counts and trends (for example "3 conflicts this week"). A moderator sees the exact messages. A person who teaches the system sees a chat, the marks two readers gave it, and answers yes or no.
 

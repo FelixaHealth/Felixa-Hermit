@@ -20,7 +20,7 @@ def items_from(rows):
     for r in rows:
         it = items.setdefault(r["id"], {"messages": r["messages"], "gold": {}})
         if r["block"] == "tie":
-            for k in ("T", "I", "E"):
+            for k in ("T", "I", "E", "B"):
                 if r["target"].get(k) is not None:
                     it["gold"][k] = r["target"][k]
             it["gold"]["_tie"] = True
@@ -30,7 +30,7 @@ def items_from(rows):
 
 
 def score(items, answers):
-    s = {"n": 0, "bad_format": 0, "bad_order": 0, "tie_exact": 0, "tie_n": 0, "th_exact": 0, "th_n": 0, **{f"{k}_right": 0 for k in "TIE"}, **{f"{k}_n": 0 for k in "TIE"},
+    s = {"n": 0, "bad_format": 0, "bad_order": 0, "tie_exact": 0, "tie_n": 0, "th_exact": 0, "th_n": 0, **{f"{k}_right": 0 for k in "TIEB"}, **{f"{k}_n": 0 for k in "TIEB"},
          "tox_tp": 0, "tox_fp": 0, "tox_fn": 0, "hr_tp": 0, "hr_fp": 0, "hr_fn": 0, "de_tp": 0, "de_fp": 0, "de_fn": 0}
     for k, it in items.items():
         g, p = it["gold"], answers.get(k)
@@ -41,8 +41,8 @@ def score(items, answers):
             s["bad_order"] += 1
         if g.get("_tie"):
             s["tie_n"] += 1
-            s["tie_exact"] += all(g.get(x) == p.get(x) for x in "TIE")
-            for x in "TIE":
+            s["tie_exact"] += all(g.get(x) == p.get(x) for x in "TIEB")
+            for x in "TIEB":
                 if g.get(x) is not None:
                     s[f"{x}_n"] += 1; s[f"{x}_right"] += g.get(x) == p.get(x)
         if "tox" in g:
@@ -58,8 +58,8 @@ def report(s):
     pct = lambda a, b: "n/a" if not b else f"{100 * a / b:.0f}% ({a}/{b})"
     pr = lambda tp, fp, fn: f"precision {pct(tp, tp + fp)}, recall {pct(tp, tp + fn)}"
     return "\n".join([f"chats scored: {s['n']}   unreadable answers: {s['bad_format']}   answers that break the T, I, E order: {s['bad_order']}",
-                      f"T, I, E all exact: {pct(s['tie_exact'], s['tie_n'])}",
-                      *(f"  {x} on the right message: {pct(s[x + '_right'], s[x + '_n'])}" for x in "TIE"),
+                      f"T, I, E, B all exact: {pct(s['tie_exact'], s['tie_n'])}",
+                      *(f"  {x} on the right message: {pct(s[x + '_right'], s[x + '_n'])}" for x in "TIEB"),
                       f"Toxic and High Risk both exact: {pct(s['th_exact'], s['th_n'])}",
                       f"  Toxic: {pr(s['tox_tp'], s['tox_fp'], s['tox_fn'])}", f"  High Risk: {pr(s['hr_tp'], s['hr_fp'], s['hr_fn'])}", f"  Calm (de-escalation): {pr(s['de_tp'], s['de_fp'], s['de_fn'])}"])
 

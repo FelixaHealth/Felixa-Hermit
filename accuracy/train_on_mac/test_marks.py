@@ -10,12 +10,12 @@ class Task(unittest.TestCase):
     def test_answer_round_trip(self):
         marks = {"T": 2, "I": 4, "E": 6, "tox": [6, 5], "hr": []}
         txt = M.to_answer(marks)
-        self.assertEqual(json.loads(txt), {"T": 3, "I": 5, "E": 7, "toxic": [6, 7], "high_risk": [], "calm": []})     # 1-based, sorted
+        self.assertEqual(json.loads(txt), {"T": 3, "I": 5, "E": 7, "B": None, "toxic": [6, 7], "high_risk": [], "calm": []})     # 1-based, sorted
         self.assertEqual(M.parse_answer(txt, 8), {"T": 2, "I": 4, "E": 6, "tox": [5, 6], "hr": [], "de": []})
 
     def test_missing_marks_are_null(self):
         txt = M.to_answer({"tox": [], "hr": []})
-        self.assertEqual(json.loads(txt), {"T": None, "I": None, "E": None, "toxic": [], "high_risk": [], "calm": []})
+        self.assertEqual(json.loads(txt), {"T": None, "I": None, "E": None, "B": None, "toxic": [], "high_risk": [], "calm": []})
         self.assertEqual(M.parse_answer(txt, 8), {"tox": [], "hr": [], "de": []})
 
     def test_bad_answers_are_refused(self):
@@ -60,7 +60,7 @@ class Score(unittest.TestCase):
         s = E.score(items, ans)
         self.assertEqual((s["tie_exact"], s["tie_n"]), (1, 2)); self.assertEqual((s["T_right"], s["T_n"]), (2, 2)); self.assertEqual((s["I_right"], s["I_n"]), (1, 2))
         self.assertEqual((s["tox_tp"], s["tox_fp"], s["tox_fn"]), (2, 0, 1)); self.assertEqual((s["hr_tp"], s["hr_fn"]), (0, 1))
-        self.assertIn("T, I, E all exact: 50%", E.report(s))
+        self.assertIn("T, I, E, B all exact: 50%", E.report(s))
 
     def test_unreadable_and_out_of_order_answers_count_as_errors(self):
         items = E.items_from(rows("a", {"T": 1, "I": 3, "E": 5}, {"tox": [], "hr": []}))
@@ -84,13 +84,14 @@ class Score(unittest.TestCase):
 
 
 class MoreMarks(unittest.TestCase):
-    def test_i_can_repeat_and_calm_is_marked(self):
-        txt = M.to_answer({"T": 1, "I": 2, "I_more": [5], "E": 3, "tox": [4], "hr": [], "de": [6, 7]})
-        self.assertEqual(json.loads(txt), {"T": 2, "I": 3, "E": 4, "toxic": [5], "high_risk": [], "calm": [7, 8], "I_more": [6]})
+    def test_marks_can_repeat_and_calm_and_breakdown_are_marked(self):
+        txt = M.to_answer({"T": 0, "T_more": [3], "I": 1, "I_more": [4], "E": 2, "B": 6, "B_more": [7], "tox": [4], "hr": [], "de": [5, 6]})
+        self.assertEqual(json.loads(txt), {"T": 1, "I": 2, "E": 3, "B": 7, "toxic": [5], "high_risk": [], "calm": [6, 7], "T_more": [4], "I_more": [5], "B_more": [8]})
         back = M.parse_answer(txt, 8)
-        self.assertEqual((back["I_more"], back["de"]), ([5], [6, 7]))
+        self.assertEqual((back["T_more"], back["I_more"], back["B"], back["B_more"], back["de"]), ([3], [4], 6, [7], [5, 6]))
         self.assertIsNone(M.parse_answer('{"I_more": [99]}', 8))
         self.assertNotIn("I_more", json.loads(M.to_answer({"T": 1})))                  # left out when there is none
+        self.assertFalse(M.in_order({"E": 5, "B": 3})); self.assertTrue(M.in_order({"T": 0, "I": 1, "E": 2, "B": 3}))
 
 
 if __name__ == "__main__":

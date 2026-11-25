@@ -116,7 +116,7 @@ class Store(unittest.TestCase):
         self.assertEqual(S.export_rows(False) + S.export_rows(True), [])                   # my answer stays out of the export
         S.save_answer("a", "tie", "other@x.org", "b")
         rows = [r for r in S.export_rows(False) + S.export_rows(True) if r["id"] == "a"]
-        self.assertEqual([r["target"] for r in rows], [{"T": 2, "I": 4, "E": 5}])           # the teammate's answer counts
+        self.assertEqual([r["target"] for r in rows], [{"T": 2, "I": 4, "E": 5, "B": None}])           # the teammate's answer counts
         self.assertTrue(S.unskip_item("a", "t@x.org"))
         with self.assertRaises(LookupError): S.skip_item("zzz", "t@x.org")
 
@@ -126,16 +126,20 @@ class Store(unittest.TestCase):
         S.save_answer("a", "tie", "t@x.org", "a")
         with S.db() as c: self.assertEqual(c.execute("SELECT COUNT(*) FROM skips").fetchone()[0], 0)
 
-    def test_i_can_repeat_and_calm_is_a_mark(self):
+    def test_marks_can_repeat_and_calm_and_breakdown_are_marks(self):
         S.add_item("a", "sample", MSGS, A, B)
-        S.save_answer("a", "tie", "t@x.org", "n", {"T": 1, "I": 2, "I_more": [4, 6], "E": 3})
+        S.save_answer("a", "tie", "t@x.org", "n", {"T": 0, "T_more": [3], "I": 1, "I_more": [4], "E": 2, "B": 6, "B_more": [7]})
         S.save_answer("a", "th", "t@x.org", "n", {"tox": [4], "de": [5, 7]})
         rows = {r["block"]: r for r in S.export_rows(False) + S.export_rows(True) if r["id"] == "a"}
-        self.assertEqual(rows["tie"]["target"], {"T": 1, "I": 2, "E": 3, "I_more": [4, 6]})
+        self.assertEqual(rows["tie"]["target"], {"T": 0, "I": 1, "E": 2, "B": 6, "T_more": [3], "I_more": [4], "B_more": [7]})
         self.assertEqual(rows["th"]["target"], {"tox": [4], "hr": [], "de": [5, 7]})
-        with self.assertRaises(ValueError): S.save_answer("a", "tie", "t@x.org", "n", {"T": 3, "I": 4, "I_more": [3]})      # not after T
-        with self.assertRaises(ValueError): S.save_answer("a", "tie", "t@x.org", "n", {"T": 1, "I": 2, "I_more": [2]})      # same message as I
-        with self.assertRaises(ValueError): S.save_answer("a", "tie", "t@x.org", "n", {"T": 1, "I_more": [4]})              # needs a first I
+        bad = [{"T": 3, "I": 4, "I_more": [3]},                  # a later I before the first I
+               {"T": 1, "I": 2, "I_more": [2]},                  # the same message as the first I
+               {"T": 1, "I_more": [4]},                          # more I without a first I
+               {"T": 1, "I": 2, "E": 3, "B": 2},                 # B before E
+               {"T": 1, "T_more": [1]}]                          # the same message twice
+        for own in bad:
+            with self.assertRaises(ValueError): S.save_answer("a", "tie", "t@x.org", "n", own)
         with self.assertRaises(ValueError): S.save_answer("a", "th", "t@x.org", "n", {"de": [50]})
 
     def test_new_readings_keep_what_the_teacher_decided(self):
@@ -176,7 +180,7 @@ class Store(unittest.TestCase):
         self.assertEqual({r["id"] for r in train} & {r["id"] for r in held}, set())
         self.assertTrue(all(RR.held_out(r["id"]) for r in held)); self.assertFalse(any(RR.held_out(r["id"]) for r in train))
         row = next(r for r in train if r["block"] == "tie")
-        self.assertEqual(row["target"], {"T": 2, "I": 4, "E": 5})                       # choice b: reader b's marks
+        self.assertEqual(row["target"], {"T": 2, "I": 4, "E": 5, "B": None})                       # choice b: reader b's marks
         row = next(r for r in train if r["block"] == "th")
         self.assertEqual(row["target"], {"tox": [6], "hr": [], "de": []})                          # own marks
 
