@@ -303,7 +303,7 @@ class H(BaseHTTPRequestHandler):
         if not (o and auth.check_password(pw, o["pw_hash"])):
             if not o: auth.check_password(pw, "scrypt$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")   # same work either way
             auth.fail(key); auth.fail(self._ip()); return self._err(401, "Email or password is not right")
-        if o["totp_secret"]: return self._json(200, {"step": "code", "ticket": auth.make_ticket(email)})
+        if o["totp_secret"] and not config.NO_2FA: return self._json(200, {"step": "code", "ticket": auth.make_ticket(email)})
         auth.clear(key); self._finish(email)
 
     def _login_code(self):
