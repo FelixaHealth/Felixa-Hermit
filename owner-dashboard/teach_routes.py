@@ -23,6 +23,7 @@ def can_teach(who) -> bool:
 
 def _public(item: dict, owner: bool) -> dict:
     out = {k: item[k] for k in ("id", "source", "messages", "a", "b", "reader_a", "reader_b", "pattern", "blocks", "stages", "answered")}
+    out["left_by_other"] = bool(item.get("left_by_other")); out["skipped_by_me"] = bool(item.get("skipped_by_me"))
     if owner:
         out["held_out"] = item["held_out"]
     return out
@@ -68,20 +69,25 @@ def stats() -> dict:
         items = c.execute("SELECT COUNT(*), SUM(source='sample'), SUM(source='real'), SUM(held_out), SUM(blocks!='[]') FROM items").fetchone()
         by = [dict(r) for r in c.execute("SELECT teacher, COUNT(*) answers, COUNT(DISTINCT item_id) items FROM answers GROUP BY teacher ORDER BY teacher")]
         ch = {r["choice"]: r["n"] for r in c.execute("SELECT choice, COUNT(*) n FROM answers GROUP BY choice")}
+        left = c.execute("SELECT COUNT(DISTINCT item_id) FROM skips").fetchone()[0]
     total = sum(ch.values()) or 1
     return {"items": items[0] or 0, "sample": items[1] or 0, "real": items[2] or 0, "held_out": items[3] or 0, "disagreements": items[4] or 0,
-            "teachers": by, "choices": ch, "share": {k: round(v / total, 3) for k, v in ch.items()}}
+            "left_for_others": left, "teachers": by, "choices": ch, "share": {k: round(v / total, 3) for k, v in ch.items()}}
 
 
 def post(h, p: str, who):
     owner = who[1]
-    if p in ("/api/teach/answer", "/api/teach/undo"):
+    if p in ("/api/teach/answer", "/api/teach/undo", "/api/teach/skip", "/api/teach/unskip"):
         if not can_teach(who):
             h._err(404, "Not found"); return True
         b = h._body()
         item, block = str(b.get("item", "")), str(b.get("block", ""))
         try:
-            if p.endswith("undo"):
+            if p.endswith("unskip"):
+                T.unskip_item(item, who[0])
+            elif p.endswith("skip"):
+                T.skip_item(item, who[0])
+            elif p.endswith("undo"):
                 T.undo_answer(item, block, who[0])
             else:
                 T.save_answer(item, block, who[0], str(b.get("choice", "")), b.get("own"), int(b.get("ms") or 0))

@@ -104,6 +104,28 @@ class Store(unittest.TestCase):
         self.assertEqual(S.queue_for("t@x.org")[0]["id"], "a")                          # undo brings the item back
         self.assertEqual(S.queue_for("other@x.org")[0]["id"], "a")                      # another teacher still sees it
 
+    def test_not_sure_leaves_the_chat_for_someone_else(self):
+        S.add_item("a", "sample", MSGS, A, B); S.add_item("b", "sample", MSGS, A, {**A, "hr": [3]})
+        S.save_answer("a", "tie", "t@x.org", "a")
+        S.skip_item("a", "t@x.org")
+        first = S.queue_for("t@x.org")[0]
+        self.assertEqual(first["id"], "b")                                               # my queue moves on
+        self.assertEqual(S.queue_for("t@x.org", 2)[1]["id"], "a")                         # and keeps the skipped chat at the end
+        other = S.queue_for("other@x.org")[0]
+        self.assertEqual((other["id"], other["left_by_other"]), ("a", True))              # a teammate sees it in its place, tagged
+        self.assertEqual(S.export_rows(False) + S.export_rows(True), [])                   # my answer stays out of the export
+        S.save_answer("a", "tie", "other@x.org", "b")
+        rows = [r for r in S.export_rows(False) + S.export_rows(True) if r["id"] == "a"]
+        self.assertEqual([r["target"] for r in rows], [{"T": 2, "I": 4, "E": 5}])           # the teammate's answer counts
+        self.assertTrue(S.unskip_item("a", "t@x.org"))
+        with self.assertRaises(LookupError): S.skip_item("zzz", "t@x.org")
+
+    def test_answering_for_real_ends_the_not_sure(self):
+        S.add_item("a", "sample", MSGS, A, B)
+        S.skip_item("a", "t@x.org")
+        S.save_answer("a", "tie", "t@x.org", "a")
+        with S.db() as c: self.assertEqual(c.execute("SELECT COUNT(*) FROM skips").fetchone()[0], 0)
+
     def test_own_marks_are_checked(self):
         S.add_item("a", "sample", MSGS, A, B)
         with self.assertRaises(ValueError): S.save_answer("a", "tie", "t@x.org", "n", {"T": 4, "I": 3})      # I before T

@@ -30,6 +30,7 @@ def conn():
     CREATE TABLE IF NOT EXISTS answers(item_id TEXT NOT NULL REFERENCES items(id) ON DELETE CASCADE, block TEXT NOT NULL CHECK(block IN ('tie','th')),
         teacher TEXT NOT NULL, choice TEXT NOT NULL CHECK(choice IN ('a','b','n','z')), own TEXT, ms INTEGER NOT NULL DEFAULT 0, ts INTEGER NOT NULL,
         PRIMARY KEY(item_id, block, teacher));
+    CREATE TABLE IF NOT EXISTS skips(item_id TEXT NOT NULL REFERENCES items(id) ON DELETE CASCADE, teacher TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY(item_id, teacher));
     CREATE INDEX IF NOT EXISTS ix_items_rank ON items(rank);
     """)
     if "stages" not in {r[1] for r in c.execute("PRAGMA table_info(items)")}:
@@ -146,18 +147,37 @@ def _answered(c, item_id, teacher):
 
 
 def queue_for(teacher: str, limit: int = 1) -> list[dict]:
-    """Items in rank order that the teacher has not finished. Differing blocks must be answered; agreed blocks are folded but still asked."""
-    out = []
+    """Items in rank order that the teacher has not finished. Differing blocks must be answered; agreed blocks are folded but still asked.
+    A chat the teacher left for someone else waits at the end of their own queue; the other teachers see it in its normal place."""
+    teacher = teacher.lower()
+    out, later = [], []
     with db() as c:
+        mine = {r[0] for r in c.execute("SELECT item_id FROM skips WHERE teacher=?", (teacher,))}
+        theirs = {r[0] for r in c.execute("SELECT item_id FROM skips WHERE teacher!=?", (teacher,))}
         for r in c.execute("SELECT * FROM items ORDER BY rank"):
             ans = _answered(c, r["id"], teacher)
             if len(ans) < 2:
                 d = _row(r)
                 d["answered"] = ans
-                out.append(d)
+                d["left_by_other"] = r["id"] in theirs
+                d["skipped_by_me"] = r["id"] in mine
+                (later if r["id"] in mine else out).append(d)
                 if len(out) >= limit:
                     break
-    return out
+    return (out + later)[:limit]
+
+
+def skip_item(item_id: str, teacher: str):
+    """The teacher is not sure and leaves the chat for someone else. Their answers on it stay out of the export until they answer it for real."""
+    if not get_item(item_id):
+        raise LookupError("no such item")
+    with db() as c:
+        c.execute("INSERT OR REPLACE INTO skips VALUES(?,?,?)", (item_id, teacher.lower(), int(time.time())))
+
+
+def unskip_item(item_id: str, teacher: str) -> bool:
+    with db() as c:
+        return c.execute("DELETE FROM skips WHERE item_id=? AND teacher=?", (item_id, teacher.lower())).rowcount > 0
 
 
 def progress(teacher: str) -> dict:
@@ -205,6 +225,7 @@ def save_answer(item_id: str, block: str, teacher: str, choice: str, own=None, m
         stored = json.dumps(clean_own(own, n, block))
     with db() as c:
         c.execute("INSERT OR REPLACE INTO answers VALUES(?,?,?,?,?,?,?)", (item_id, block, teacher.lower(), choice, stored, max(0, min(int(ms or 0), 3_600_000)), int(time.time())))
+        c.execute("DELETE FROM skips WHERE item_id=? AND teacher=?", (item_id, teacher.lower()))      # answering it for real ends the "not sure"
 
 
 def undo_answer(item_id: str, block: str, teacher: str) -> bool:
@@ -233,7 +254,7 @@ def export_rows(held_out: bool) -> list[dict]:
         for r in c.execute("SELECT * FROM items WHERE held_out=? AND (source='sample' OR consent=1) ORDER BY rank", (int(held_out),)):
             it = _row(r)
             for block in BLOCKS:
-                a = c.execute("SELECT choice, own, teacher, ts, ms FROM answers WHERE item_id=? AND block=? ORDER BY ts DESC", (it["id"], block)).fetchall()
+                a = c.execute("SELECT choice, own, teacher, ts, ms FROM answers WHERE item_id=? AND block=? AND teacher NOT IN (SELECT teacher FROM skips WHERE item_id=?) ORDER BY ts DESC", (it["id"], block, it["id"])).fetchall()
                 if not a:
                     continue
                 last = a[0]

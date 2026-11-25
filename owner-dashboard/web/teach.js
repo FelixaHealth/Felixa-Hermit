@@ -227,10 +227,10 @@ function render() {
   }).join("");
   const legend = S.legend ? `<div class="legend">${ALLK.map((k) => `<span>${mi(k, 16)} <b class="c-${k}">${MSHORT[k]}</b> ${esc(MD[k])}</span>`).join("")}</div>` : "";
   A.innerHTML = `
- <header><button class="b hback" id="hback" ${S.hist.length ? "" : "disabled"}>&lsaquo; Back</button><h1>Teach Ollama</h1><span class="badge ${kind}">${kind === "dis" ? "Disagree" : "Agree"}</span><span class="src-tag">${esc(it.source)}${it.held_out ? " · held out" : ""}${it.pattern && PDEF[it.pattern] ? " · " + esc(PDEF[it.pattern]) : ""}</span><progress class="prog" max="${Math.max(1, p.total)}" value="${p.done}"></progress><div class="cnt">${p.done} of ${p.total}</div></header>
+ <header><button class="b hback" id="hback" ${S.hist.length ? "" : "disabled"}>&lsaquo; Back</button><h1>Teach Ollama</h1><span class="badge ${kind}">${kind === "dis" ? "Disagree" : "Agree"}</span>${it.left_by_other ? '<span class="badge dis">Left by a teammate</span>' : ""}${it.skipped_by_me ? '<span class="badge dis">You left this for someone else</span>' : ""}<span class="src-tag">${esc(it.source)}${it.held_out ? " · held out" : ""}${it.pattern && PDEF[it.pattern] ? " · " + esc(PDEF[it.pattern]) : ""}</span><progress class="prog" max="${Math.max(1, p.total)}" value="${p.done}"></progress><div class="cnt">${p.done} of ${p.total}</div></header>
  <div class="card chat"><div class="scroll" id="sc">${chat}</div></div>
  ${block(0)}${block(1)}${legend}
- <div class="bar"><button class="b chg legbtn" data-leg="${S.legend ? 0 : 1}">${S.legend ? "Hide definitions" : "Definitions"}</button><button class="b chg" data-classic="${S.classic ? 0 : 1}">${S.classic ? "Question view" : "Classic view"}</button><span class="sp"></span>${qa ? (qa.q.type === "yn" ? `<span><kbd class="k">&larr;</kbd> No</span><span><kbd class="k">&rarr;</kbd> Yes</span>` : `<span><kbd class="k">&larr;</kbd> first</span><span><kbd class="k">&rarr;</kbd> second</span><span><kbd class="k">&darr;</kbd> neither</span>`) + `<span><kbd class="k">M</kbd> mark it myself</span>` : `<span><kbd class="k">&rarr;</kbd> ${LA(16)}</span><span><kbd class="k">&darr;</kbd> ${LB(16)}</span><span><kbd class="k">&larr;</kbd> ${ic("s4", 16)}</span>`}<span><kbd class="k">B</kbd> or <kbd class="k">U</kbd> back</span></div>
+ <div class="bar"><button class="b chg legbtn" data-leg="${S.legend ? 0 : 1}">${S.legend ? "Hide definitions" : "Definitions"}</button><button class="b chg" id="notsure" title="Not sure? Leave this chat for another teacher">Not sure, leave it <kbd class="k">S</kbd></button><button class="b chg" data-classic="${S.classic ? 0 : 1}">${S.classic ? "Question view" : "Classic view"}</button><span class="sp"></span>${qa ? (qa.q.type === "yn" ? `<span><kbd class="k">&larr;</kbd> No</span><span><kbd class="k">&rarr;</kbd> Yes</span>` : `<span><kbd class="k">&larr;</kbd> first</span><span><kbd class="k">&rarr;</kbd> second</span><span><kbd class="k">&darr;</kbd> neither</span>`) + `<span><kbd class="k">M</kbd> mark it myself</span>` : `<span><kbd class="k">&rarr;</kbd> ${LA(16)}</span><span><kbd class="k">&darr;</kbd> ${LB(16)}</span><span><kbd class="k">&larr;</kbd> ${ic("s4", 16)}</span>`}<span><kbd class="k">B</kbd> or <kbd class="k">U</kbd> back</span></div>
  <div class="toast" id="toast">${esc(S.msg)}</div>${toolsHTML()}`;
   $("#hback").onclick = undo;
   wireTools();
@@ -244,6 +244,7 @@ function render() {
   document.querySelectorAll("[data-chg]").forEach((b) => (b.onclick = () => change(+b.dataset.chg)));
   document.querySelectorAll(".pick,.l.clk").forEach((b) => (b.onclick = () => setOwn(+b.dataset.n)));
   document.querySelectorAll(".sel[data-sel]").forEach((b) => (b.onclick = () => { S.sel = b.dataset.sel; S.err = ""; render(); }));
+  if ($("#notsure")) $("#notsure").onclick = skipItem;
   if ($("#save")) $("#save").onclick = () => answer(S.pick, "n");
   if ($("#none")) $("#none").onclick = () => answer(S.pick, "z");
   if ($("#back")) $("#back").onclick = () => { S.pick = false; S.err = ""; render(); };
@@ -325,7 +326,7 @@ function toolsHTML() {
   const st = d.stats, sh = st.share || {};
   const pct = (k) => Math.round(100 * (sh[k] || 0)) + "%";
   return `<div class="tools"><button class="b chg" id="toolsbtn">Hide owner tools</button>
-   <div class="trow"><b>Queue</b><span>${st.items} items (${st.sample} sample, ${st.real} real) · ${st.disagreements} with a difference · ${st.held_out} held out</span></div>
+   <div class="trow"><b>Queue</b><span>${st.items} items (${st.sample} sample, ${st.real} real) · ${st.disagreements} with a difference · ${st.held_out} held out · ${st.left_for_others || 0} left for someone else</span></div>
    <div class="trow"><b>Answers</b><span>reader a ${pct("a")} · reader b ${pct("b")} · own marks ${pct("n")} · none ${pct("z")}</span></div>
    <div class="trow"><b>Teachers</b><span>${d.teachers.length ? d.teachers.map((e) => `${esc(e)} <button class="b chg rm" data-rm="${esc(e)}">Remove</button>`).join(" · ") : "none yet"}</span></div>
    <div class="trow"><b>Invite</b><span><input id="inv" type="email" placeholder="teacher@example.com" maxlength="200"><button class="b chg" id="invbtn">Invite</button></span></div>
@@ -396,12 +397,21 @@ async function change(step) {
   try { await api("/api/teach/undo", { item: S.it.id, block }); delete S.cur[block]; S.hist = S.hist.filter((h) => !(h[0] === S.it.id && h[1] === block)); S.pick = false; S.msg = "Answer removed. Answer again."; render(); }
   catch (e) { S.msg = e.message; render(); }
 }
+async function skipItem() {
+  if (S.busy || !S.it) return;
+  S.busy = true;
+  try {
+    const id = S.it.id; await api("/api/teach/skip", { item: id });
+    S.hist.push([id, "skip"]); await load(); S.msg = "Left for someone else. Press B to bring it back."; render();
+  } catch (e) { S.msg = e.message; render(); } finally { S.busy = false; }
+}
 async function undo() {
   if (S.busy) return;
   if (S.pick !== false) { S.pick = false; S.err = ""; render(); return; }
   const h = S.hist.pop(); if (!h) return;
   S.busy = true;
   try {
+    if (h[1] === "skip") { await api("/api/teach/unskip", { item: h[0] }); await load(); S.msg = "Brought it back."; render(); return; }
     await api("/api/teach/undo", { item: h[0], block: h[1] });
     if (S.it && h[0] === S.it.id) { delete S.cur[h[1]]; S.progress = (await api("/api/teach/next")).progress; S.msg = "Went back one decision."; render(); }
     else { await load(); S.msg = "Went back one decision."; render(); }
@@ -426,6 +436,7 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   const t = target(); if (t < 0) return;
+  if (K === "S") { skipItem(); return; }
   if (qActive()) {
     if (K === "U" || K === "B" || K === "Backspace") { if (!qBack()) undo(); return; }
     if (K === "Enter") { e.preventDefault(); S.msg = "Answer the question with the arrow keys."; render(); return; }
