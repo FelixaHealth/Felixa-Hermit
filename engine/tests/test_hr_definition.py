@@ -49,3 +49,11 @@ def test_the_prompt_names_the_new_acts_and_keeps_insults_out():
     for a in ("self_harm_intent", "age_probe", "private_channel", "guardian_secrecy", "image_request", "meet_request", "gift_offer"):
         assert a in p
     assert "Insults, name-calling and trash talk are never one of these acts" in p
+
+
+def test_blackmail_is_high_risk_only_with_physical_danger():
+    spk = {1: "A", 2: "B", 3: "A", 4: "B"}
+    m = lambda code, **k: {"group": "safety", "source": "ai", "code": code, "alert_id": k.get("alert_id"), "detector": "AI", "messages": [3], "status": "urgent_human_review", "held": True, "black": True, "id": code + "3"}
+    row = lambda ms: next(r for r in T.read({"matches": ms}, speakers=spk, count=4)["timeline"] if r["n"] == 3)
+    assert row([m("X", alert_id="FBI-002")]).get("hr") is False                       # an exposure threat alone: Toxic
+    assert row([m("X", alert_id="FBI-002"), m("V01")]).get("hr") is True                # the same message also threatens harm: High Risk

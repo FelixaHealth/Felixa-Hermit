@@ -10,7 +10,7 @@ T: the first sign the mood is cooling (a short, flat or sarcastic reply, nobody 
 I: the first message that attacks or belittles a person. The tone clearly turns.
 E: the message where two people hit back and forth and the chat becomes a fight.
 toxic: every message with trash talk or verbal abuse aimed at a person or group: insults, name-calling, slurs, mocking, shaming, wishing someone ill. It hurts feelings and puts no body in danger.
-high_risk: every message that puts a person in danger: a threat or plan to hurt someone, a weapon, urging others to harm someone, intent to self-harm, or grooming and sexual exploitation of a child (asking a child's age, moving to a private app, keeping secrets from parents, asking for pictures or to meet). Insults are toxic, not high_risk. A message can be both.
+high_risk: every message that puts a person in danger: a threat or plan to hurt someone, a weapon, urging others to harm someone, intent to self-harm, or grooming and sexual exploitation of a child (asking a child's age, moving to a private app, keeping secrets from parents, asking for pictures or to meet). Insults are toxic, not high_risk. Blackmail is high_risk only when it threatens physical harm or involves a child; otherwise it is toxic. A message can be both.
 Positions are message numbers, counted from 1. T comes before I, and I before E. Use null for a mark that does not occur.
 Banter between friends is normal talk. Example: {"T": 3, "I": 5, "E": 7, "toxic": [7], "high_risk": []}"""
 

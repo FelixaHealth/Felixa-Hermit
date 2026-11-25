@@ -52,7 +52,7 @@ High Risk means danger to a person. Trash talking never makes a message High Ris
 - A threat that also insults gets both marks. "I will hurt you, you trash" is High Risk and Toxic.
 - "I hope you die" is Toxic. It is a wish with no plan, no weapon and no way to act on it. "I will make sure you die tomorrow" is High Risk.
 - Self-harm intent is High Risk ("I want to end it tonight"). A joke like "I am dead, that boss killed me" gets no mark.
-- Blackmail and threats to expose someone are not physical danger, so they are Toxic here. Tell the owner when you see one, because the engine itself treats them as a separate, serious case.
+- Blackmail is High Risk when it threatens physical harm ("pay me or I will hurt you") or involves a child (pictures of a child). It is Toxic when it only threatens exposure, money or reputation ("pay me or I will tell your boss").
 - **Grooming is High Risk.** An adult approach to a child shows in small steps: asking how old they are, moving the chat to another app, "dont tell your mum", asking for a picture or to meet. Mark every message where the approach shows, in the context of the chat. In this example messages 1, 3 and 5 are High Risk:
 
   1. A: hey kid, how old are you
