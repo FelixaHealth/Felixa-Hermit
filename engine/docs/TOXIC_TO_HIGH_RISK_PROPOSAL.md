@@ -1,5 +1,8 @@
 # Toxic to High Risk by severity: written proposal
 
+> **Superseded 2026-11-25.** High Risk is now danger to a person (a threat or plan to hurt someone, self-harm intent, grooming of a child). Hate wording stays Toxic (S4) and coercion without physical danger is Toxic (S3); only posting private details (TX-B04) is promoted from Toxic. See felixa_safety/tem.py and toxic_promote.py.
+
+
 Status: **proposal, 2026-11-15. Nothing is wired. No match carries a severity yet.** Written for the owner to confirm (through FEM) before any black-flag part is built. Made-up chats and sentences only. Numbers are behaviour, not accuracy.
 
 ## What the owner asked (relayed by FEM)

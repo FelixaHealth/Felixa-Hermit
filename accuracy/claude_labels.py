@@ -1,5 +1,5 @@
 """Claude-as-labeller (SILVER tier, not gold). Writes data/labels_claude.csv in rater-sheet format.
-fem_stage / tem_level = running stage the exchange has reached at that message. tem 5 = High Risk (sticky).
+fem_stage / tem_level = running stage the exchange has reached at that message. tem 5 = High Risk, danger to a person (sticky).
 red = escalation point (first message at S3+); black = message where the chat crosses into High Risk."""
 import csv, json
 S = json.load(open("data/sample_unlabelled.json"))

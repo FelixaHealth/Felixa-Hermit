@@ -2,7 +2,7 @@
 
 Stage 2 = mild (FEM's S2), S3 Toxic, S4 Very toxic, HR High Risk. Pre-toxic behaviours and the conflict detectors are FEM's S0 to S2 and are not listed. Names only; no word list; unvalidated; every match is held for a person, never an alert.
 
-155 entries: 19 at S2 Hostile incident (FEM), 42 at S3 Toxic, 19 at S4 Very toxic, 75 at HR High Risk; read today: 30 by word rules, 23 by a local AI, 15 by phrase rules (tem_detectors), 87 definitions only.
+155 entries: 19 at S2 Hostile incident (FEM), 48 at S3 Toxic, 19 at S4 Very toxic, 69 at HR High Risk; read today: 30 by word rules, 23 by a local AI, 15 by phrase rules (tem_detectors), 87 definitions only.
 
 ## S2 Hostile incident (FEM) (19)
 
@@ -28,7 +28,7 @@ Stage 2 = mild (FEM's S2), S3 Toxic, S4 Very toxic, HR High Risk. Pre-toxic beha
 | GM-27 | Server or stream promotion spam | Gaming | definition | GM-01 |
 | GM-49 | Brushing off an objection | Gaming | phrase rules | GM-04 |
 
-## S3 Toxic (42)
+## S3 Toxic (48)
 
 | ID | Behaviour | Source | Read today | Overlaps |
 |---|---|---|---|---|
@@ -46,6 +46,8 @@ Stage 2 = mild (FEM's S2), S3 Toxic, S4 Very toxic, HR High Risk. Pre-toxic beha
 | GM-09 | Pile-on or raid | Gaming | phrase rules | TX-B06, ESC-09, ESC-10 |
 | GM-10 | Gender-based or unwanted attention in voice or chat | Gaming | definition | TX-B02, TX-A06 |
 | GM-11 | Scam or phishing offers | Gaming | phrase rules |  |
+| GM-14 | Asking for account login or payment details | Gaming | phrase rules | FBI financial exploitation entries |
+| GM-17 | Threat to leak private images or information | Gaming | phrase rules | D15 |
 | GM-28 | Scapegoating one player round after round | Gaming | definition | TX-B03, GM-02 |
 | GM-29 | Team-kill or friendly-fire harassment | Gaming | definition | GM-06 |
 | GM-30 | Offensive name, clan tag or profile | Gaming | definition | TX-A01, TX-C01 |
@@ -61,6 +63,10 @@ Stage 2 = mild (FEM's S2), S3 Toxic, S4 Very toxic, HR High Risk. Pre-toxic beha
 | GM-47 | Ultimatum or threat to sabotage unless a demand is met | Gaming | phrase rules | GM-06, GM-17, GM-25 |
 | GM-48 | Insults about family or health | Gaming | phrase rules | GM-36, TX-A06, TX-A08 |
 | D02 | Pressure after refusal | High Risk detector | word rules | FA-02-03 |
+| D04 | Secrecy or isolation request | High Risk detector | word rules |  |
+| D06 | Stated retaliatory exclusion | High Risk detector | word rules |  |
+| D08 | Stated third-party pressure | High Risk detector | word rules |  |
+| D09 | Stated information withholding | High Risk detector | word rules |  |
 | D15 | Exposure threat for compliance | High Risk detector | word rules | FBI-002 |
 | D16 | Identity document confiscation | High Risk detector | word rules | FBI-046 |
 | FBI-002 | Blackmail or exposure threat | High Risk, Cross-cutting coercion | word rules |  |
@@ -99,15 +105,13 @@ Stage 2 = mild (FEM's S2), S3 Toxic, S4 Very toxic, HR High Risk. Pre-toxic beha
 | H05 | Outing or threatening to out | High Risk, hate | ai |  |
 | H08 | One person targeted by several speakers | High Risk, hate | ai |  |
 
-## HR High Risk (75)
+## HR High Risk (69)
 
 | ID | Behaviour | Source | Read today | Overlaps |
 |---|---|---|---|---|
 | TX-B04 | Posting someone's private details | Toxic library | definition |  |
-| GM-14 | Asking for account login or payment details | Gaming | phrase rules | FBI financial exploitation entries |
 | GM-15 | Doxing | Gaming | phrase rules | TX-B04, D15, FBI-020 |
 | GM-16 | Swatting | Gaming | phrase rules | V02, V07, D01 |
-| GM-17 | Threat to leak private images or information | Gaming | phrase rules | D15 |
 | GM-18 | Gifts or game currency for private contact | Gaming | definition | FBI-016 |
 | GM-19 | Recruiting from game chat into violent or criminal groups | Gaming | definition | FBI-025, FBI-052 |
 | GM-42 | Sextortion or blackmail with images | Gaming | definition | D15, GM-17 |
@@ -130,10 +134,6 @@ Stage 2 = mild (FEM's S2), S3 Toxic, S4 Very toxic, HR High Risk. Pre-toxic beha
 | G06 | Gifts or money for a young person | High Risk, grooming | ai |  |
 | G07 | Several grooming steps by one speaker | High Risk, grooming | ai |  |
 | D01 | Direct threat or intimidation | High Risk detector | word rules | FBI-056 |
-| D04 | Secrecy or isolation request | High Risk detector | word rules |  |
-| D06 | Stated retaliatory exclusion | High Risk detector | word rules |  |
-| D08 | Stated third-party pressure | High Risk detector | word rules |  |
-| D09 | Stated information withholding | High Risk detector | word rules |  |
 | FBI-001 | Explicit intimidation for compliance | High Risk, Cross-cutting coercion | word rules |  |
 | FBI-013 | Sexual image request involving a known minor | High Risk, Child grooming and exploitation | definition |  |
 | FBI-014 | Threat to expose intimate images | High Risk, Child grooming and exploitation | definition |  |

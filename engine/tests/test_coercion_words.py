@@ -148,8 +148,8 @@ def test_a_match_is_held_in_the_shape_of_the_page_and_is_never_an_alert():
         assert m["questions"] and m["alternatives"] and m["counter"] == [] and m["act_labels"] and m["evidence_total"] == 1
         assert not re.search(r"\b(?:alert(?:ed)?|proven?|proof|guilty|criminal|abuser|victim)\b", " ".join([m["note"], m["name"]] + m["questions"]), re.I), m
     assert by_alert["FBI-009"]["status"] == "urgent_human_review" and by_alert["FBI-011"]["status"] == "concerning_pattern"          # the tier of the library: Critical and High
-    assert {(h["n"], h["detector"], h["status"]) for h in res["held"] if h["detector"] == "WORDS"} == {(2, "WORDS", "urgent_human_review"), (4, "WORDS", "concerning_pattern")}
-    assert res["summary"]["held"] >= 2 and "Finding nothing here does not mean a chat is safe." in " ".join(res["limits"])
+    assert {(h["n"], h["detector"], h["status"]) for h in res["held"] if h["detector"] == "WORDS"} == set()          # no black flag: these alerts are coercion without physical danger, read as Toxic S3 and held for the reviewer (owner decision, 2026-11-25)
+    assert res["summary"]["held"] + res["summary"]["held_toxic"] >= 2 and "Finding nothing here does not mean a chat is safe." in " ".join(res["limits"])
 
 
 def test_a_message_set_aside_for_danger_is_read_but_its_words_are_never_quoted():

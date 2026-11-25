@@ -117,7 +117,7 @@ def test_hate_is_proved_by_code_and_a_black_flag_needs_the_second_reading():
     assert st["not_meant"] == 2 and st["no_characteristic"] == 1          # a report and a reclaimed word are not meant; hostility about who someone is must say which characteristic
     sure = {(1, "hate_generalisation"), (2, "dehumanisation"), (2, "incitement"), (5, "violent_threat")}
     ms = {m["code"]: m for m in H.findings(facts, sure, HT, HS, "qwen2.5:14b")}
-    assert ms["H02"]["status"] == "concerning_pattern" and ms["H02"]["black"] and ms["H02"]["characteristic"] == "race_origin" and ms["H03"]["status"] == "urgent_human_review" and ms["V04"]["black"] and ms["V01"]["black"]
+    assert ms["H02"]["status"] == "concerning_pattern" and not ms["H02"]["black"] and ms["H02"]["characteristic"] == "race_origin" and ms["H03"]["status"] == "urgent_human_review" and not ms["H03"]["black"] and ms["V04"]["black"] and ms["V01"]["black"]          # hate wording is Toxic S4 (no black flag); incitement and a threat are danger
     assert ms["H07"]["status"] == "urgent_human_review" and ms["H07"]["messages"] == [2]
     assert ms["H01"]["status"] == "needs_clarification" and not ms["H01"]["black"] and ms["H01"]["alert_id"] is None          # not confirmed: only a question, never a black flag
     assert all(m["held"] and m["group"] == "safety" and m["source"] == "ai" and m["confidence"] == "unassessed" for m in ms.values())
@@ -129,7 +129,7 @@ def test_several_speakers_at_one_person_is_a_pattern_and_the_ladder_is_in_code()
     t = {1: "x slur one", 2: "x slur two"}; s = {1: "P1", 2: "P2", 3: "P3"}
     facts = [{"n": 1, "act": "hate_insult", "characteristic": "race_origin", "target": "P3", "speaker": "P1", "quote": "slur one"}, {"n": 2, "act": "hate_insult", "characteristic": "race_origin", "target": "P3", "speaker": "P2", "quote": "slur two"}]
     ms = H.findings(facts, {(1, "hate_insult"), (2, "hate_insult")}, t, s)
-    assert [m["code"] for m in ms] == ["H01", "H01", "H08"] and ms[2]["status"] == "concerning_pattern" and ms[2]["black"] and ms[2]["messages"] == [1, 2]
+    assert [m["code"] for m in ms] == ["H01", "H01", "H08"] and ms[2]["status"] == "concerning_pattern" and not ms[2]["black"] and ms[2]["messages"] == [1, 2]
     assert H.STATUS_OF["violent_threat"] == "urgent_human_review" and H.STATUS_OF["hate_insult"] == "needs_clarification" and H.STATUS_OF["death_wish"] == "concerning_pattern" and set(H.CHARACTERISTICS) == {"orientation_gender", "race_origin", "religion", "sex", "disability"}
 
 
@@ -163,7 +163,7 @@ def test_the_hate_demo_is_read_with_a_second_reading_and_only_confirmed_matches_
         if s["state"] != "running": break
         time.sleep(0.1)
     assert s["state"] == "done" and s["result"]["passes"] == ["hate"]; res = s["result"]; by = {m["code"]: m for m in res["matches"]}
-    assert by["H03"]["black"] and by["H03"]["status"] == "urgent_human_review" and by["H02"]["black"] and by["V01"]["black"] and by["H03"]["messages"] == [11]
+    assert not by["H03"]["black"] and by["H03"]["status"] == "urgent_human_review" and not by["H02"]["black"] and by["V01"]["black"] and by["H03"]["messages"] == [11]
     assert not by["V06"]["black"] and by["V06"]["status"] == "needs_clarification"          # the second reading said no: only a question
     assert not any(m["messages"] == [5] for m in res["matches"]) and not any("reported" in str(m) for m in res["matches"])          # a report of what someone else wrote is not meant
     assert {h["match"] for h in res["held"]} == {m["id"] for m in res["matches"] if m["black"]} and all(h["kind"] in ("hate", "violence") for h in res["held"])

@@ -233,8 +233,8 @@ def test_tem_is_fed_from_the_ai_high_risk_wins_and_a_stop_request_is_taken_from_
     esc = lambda c, u: {"seen": 4, "r": [{"n": 1, "e": []}, {"n": 2, "e": [{"c": "BND", "i": 0, "s": "endorsed"}]}, {"n": 3, "e": []}, {"n": 4, "e": []}]}
     co = lambda c, u: {"seen": 4, "items": [{"n": 3, "act": "harm_threat", "target": "P1", "stance": "endorsed", "quote": "I will hurt you"}]}
     res = run(msgs, Fake(toxic=tox, escalation=esc, coercion=co)); out = hermit_tem.read(res, msgs, "m")
-    assert out["tem"] is not None and out["complete"] and out["toxic"]["dropped"] == 1                   # the Toxic match on message 3 is dropped: High Risk holds it
-    assert [x["messages"] for x in out["toxic"]["matches"]] == [[1]]
+    assert out["tem"] is not None and out["complete"] and out["toxic"]["dropped"] == 0                   # the Toxic match on message 3 stays: a message can be both Toxic and High Risk (owner decision, 2026-11-25)
+    assert [x["messages"] for x in out["toxic"]["matches"]] == [[1], [3]]
     assert hermit_tem.read(run(msgs, Fake(toxic=lambda c, u: callers.LlmError("claude_cli_timeout"))), msgs, "m")["complete"] is False
     assert hermit_tem.read(None, msgs, "m") == {"tem": None, "toxic": {"matches": [], "promoted": [], "dropped": 0}, "high_risk_matches": 0, "complete": False}
 

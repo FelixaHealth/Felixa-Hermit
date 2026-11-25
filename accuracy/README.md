@@ -27,7 +27,7 @@ No Felixa accuracy number was measured here: the engine code (GitHub) and the co
 - No sheet term, slur or personal data goes into outputs. Examples are cut to 80 characters.
 
 ## Update 2026-11-22 (owner answers)
-- Red and black flags are points of escalation: red = first message at S3+ (escalation point), black = message where the chat crosses into High Risk. The word-list sheet is a TEM vocabulary layer, not the flags.
+- Red and black flags are points of escalation: red = first message at S3+ (escalation point), black = message where the chat crosses into High Risk (danger to a person: a threat, a plan, self-harm intent, grooming). The word-list sheet is a TEM vocabulary layer, not the flags.
 - Labellers: owner (human, the only GOLD), Claude (`claude_labels.py`, `data/labels_claude.csv`) and local Ollama (`ollama_labeller.py`, run on the Mac) are SILVER. Silver never goes into `gold_frozen.json`. `python3 rater_tools.py agree a.csv b.csv` prints weighted kappa between any two label files.
 - fem_stage and tem_level in the sheet are the running stage reached at each message (tem 5 = High Risk, sticky).
 - Source licences: owner said skip.

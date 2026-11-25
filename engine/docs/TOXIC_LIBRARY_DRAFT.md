@@ -1,5 +1,8 @@
 # Toxic library: DRAFT for the owner to read and cross out
 
+> **Superseded 2026-11-25.** High Risk is now danger to a person (a threat or plan to hurt someone, self-harm intent, grooming of a child). Hate wording stays Toxic (S4) and coercion without physical danger is Toxic (S3); only posting private details (TX-B04) is promoted from Toxic. See felixa_safety/tem.py and toxic_promote.py.
+
+
 Status: **draft, 2026-11-15. Nothing is built. Nothing detects anything yet.** Written words only. No real chats, no real slurs (they are named by kind, never spelled).
 
 ## What this library is

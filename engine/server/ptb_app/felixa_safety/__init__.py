@@ -18,12 +18,13 @@ TOXIC_PROMOTE_ON = True          # severity 3 Toxic matches reach High Risk as h
 TEM_DETECTORS_ON = True          # the phrase-shape readers in tem_detectors (Toxic patterns list): feed TEM's gaming matches and stop requests; needs TEM_ON; a failure never stops a run
 TEM_ON = True                    # TEM (tem.py): read-only stages S3 Toxic, S4 Very toxic and HR from the matches above, in result["safety"]["tem"] only; everything else in the result is identical with this switch on or off
 TOXIC_ON = True                  # the Toxic word rules (toxic_words.py): names only, in their own list (result["safety"]["toxic"]); everything else in the result is identical with this switch on or off
-# The detectors are split in two modules. SAFETY is coercion and danger (a threat, exposure, pressure after a refusal, secrecy, held identity papers, stated retaliation, third-party pressure, withholding). CONFLICT is how conflict
+# The detectors are split in two modules. SAFETY is what the reviewer holds: danger to a person (a direct threat) and coercion that is read as Toxic, stage S3 (exposure, pressure after a refusal, secrecy, held identity papers, stated retaliation, third-party pressure, withholding). Owner decision, 2026-11-25: only danger to a person is High Risk. CONFLICT is how conflict
 # and its repair show in messages (guilt, commitment gaps, personal attacks, dismissal, sarcasm, silence, belittling, resentful compliance, and the protective moves). The owner's decision, 2026-11-11: conflict detectors are not Safety.
 SAFETY = ("D01", "D02", "D04", "D06", "D08", "D09", "D15", "D16")
 CONFLICT = ("D03", "D05", "D07", "D10", "D11", "D12", "D13", "D14", "D17", "D18", "D19", "D20")
 GROUP_OF = {**{d: "safety" for d in SAFETY}, **{d: "conflict" for d in CONFLICT}}
-BLACK_FLAG = ("D01", "D02", "D15", "D16")          # only a match of these can carry a black flag: the ones that can become an alert
+BLACK_FLAG = ("D01",)          # only a direct threat carries a black flag (owner decision, 2026-11-25); D02, D15 and D16 are held for the reviewer and read as Toxic S3
+DANGER_ALERTS = ("FBI-001",)          # of the coercion alerts only a threat of harm is danger to a person
 GAP_SECONDS = 12 * 3600          # a quiet stretch of this length starts a new episode
 MAX_EPISODE = 150                # an episode is at most this many messages
 QUOTE_CHARS = 240
@@ -76,11 +77,11 @@ def analyze_all(prepared: Sequence[Mapping], game_setting: str | None = None) ->
     cw = coercion_words.matches(wrows)
     for x in cw + coercion_words2.matches(wrows, len(cw)):          # four more coercion alerts read by word rules inside one message: held matches, in the same shape; a black flag only for a complete match of an alert that can become one (the same rule as the AI reading)
         out.append(x); used.update(x["messages"])
-        if x["alert_id"] and x["status"] in ("urgent_human_review", "concerning_pattern"): held.append({"n": x["messages"][-1], "match": x["id"], "detector": "WORDS", "status": x["status"], "t": meta[x["messages"][-1]]["t"]})
+        if x["alert_id"] in DANGER_ALERTS and x["status"] in ("urgent_human_review", "concerning_pattern"): held.append({"n": x["messages"][-1], "match": x["id"], "detector": "WORDS", "status": x["status"], "t": meta[x["messages"][-1]]["t"]})
     tox = []
     if TOXIC_ON:          # Toxic word rules: High Risk wins, so a message High Risk holds, the hand-off screen set aside, or the engine reads as a threat is not read here
-        hr = {n for x in out if x["group"] == "safety" for n in x["messages"]} | set(set_aside)
-        tox = toxic_words.matches([{"n": r["n"], "text": r["text"], "skip": r["n"] in hr or bool({"threat", "exposure_threat"} & set(r["features"].get("acts") or ()))} for r in wrows])
+        hr = set(set_aside)          # a message can be both Toxic and High Risk (owner decision, 2026-11-25): only a message set aside by the hand-off screen is not read here
+        tox = toxic_words.matches([{"n": r["n"], "text": r["text"], "skip": r["n"] in hr} for r in wrows])
     promoted_names: list = []
     if tox and TOXIC_ON and TOXIC_PROMOTE_ON:          # severity 3: moved out of the Toxic list to High Risk (once), a black flag only where the chat crosses the line
         pr = toxic_promote.promote(tox, {n: meta[n]["speaker"] for n in (r["id"] for r in rows)}, [r["n"] for r in wrows if "boundary_statement" in (r["features"].get("acts") or ())], {n: meta[n]["t"] for n in meta})
@@ -88,10 +89,10 @@ def analyze_all(prepared: Sequence[Mapping], game_setting: str | None = None) ->
         for x in pr["promoted"]: out.append(x); used.update(x["messages"])
         held.extend(pr["held"])
     tem_out = None
-    hr_ns = {n for x in out if x["group"] == "safety" for n in x["messages"]} | set(set_aside)
+    hr_ns = set(set_aside)
     if TEM_ON:
         try:
-            lex = tem_lexicon.matches([{"n": r["n"], "text": r["text"], "skip": r["n"] in hr_ns or bool({"threat", "exposure_threat"} & set(r["features"].get("acts") or ()))} for r in wrows]) if TEM_ON else []
+            lex = tem_lexicon.matches([{"n": r["n"], "text": r["text"], "skip": r["n"] in hr_ns} for r in wrows]) if TEM_ON else []
             spk = {n: meta[n]["speaker"] for n in (r["id"] for r in rows)}; stops0 = [r["n"] for r in wrows if "boundary_statement" in (r["features"].get("acts") or ())]; texts = {r["n"]: r["text"] for r in wrows}
             gam, stops1, dsum = (), stops0, None
             if TEM_DETECTORS_ON:
@@ -119,7 +120,9 @@ def analyze_all(prepared: Sequence[Mapping], game_setting: str | None = None) ->
             base.update({"mode": "held", "held": held, "not_run": res["not_run"]})
             base["toxic"] = {"version": toxic_words.VERSION, "library_version": toxic_library.VERSION, "matches": tox, "promoted": promoted_names, "summary": {"matches": len(tox), "promoted": len(promoted_names)}, "limits": ["Narrow word rules, unvalidated: a miss is expected, and a name is something for a person to check, never a conclusion about anyone.", "Names only: never a black flag, never an alert. A threat is High Risk, not Toxic."]}
             if tem_out is not None: base["tem"] = tem_out
-            base["summary"]["held"] = len(risk_m); base["summary"]["incidents"] = len({x["incident"] for x in mine})
+            danger = [x for x in risk_m if tem.level_of(x, "safety") == tem.HR]
+            base["summary"]["held"] = len(danger); base["summary"]["held_toxic"] = len(risk_m) - len(danger)          # held items that are High Risk, and held items the reviewer sees that are read as Toxic (S3)
+            base["summary"]["incidents"] = len({x["incident"] for x in mine})
             base["limits"] += ["Finding nothing here does not mean a chat is safe. If someone may be in danger now, contact the right help.", "No match is an alert: no named reviewer, second reviewer or emergency protocol exists, so every risk match is held."]
         else:
             base["summary"]["incidents"] = len({x["incident"] for x in mine})

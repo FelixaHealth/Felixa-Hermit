@@ -3,7 +3,7 @@
 TEM continues FEM's stage line. FEM owns S0 (neutral) to S2 (hostile incident), so TEM has no quiet or tense stage. Built only from detections that already exist, plus the gaming definitions (tem_gaming); it reads them and changes nothing:
   S2 (shown, not TEM's own)  one mild hostile wording (rude, spam-like): FEM's hostile incident. Repeating at the same person within WINDOW messages, or after a stop, makes it S3.
   S3 Toxic                    Toxic entries about a person (insults, disrespect, personal attacks) and gaming toxicity
-  S4 Very toxic               hate and aggression (slurs, dehumanising, violent language, harm wishes) and the High Risk wording entries V05, V06, H01, H02, H03, H04, H05, H08; and 3 or more Toxic matches at the same person within SUSTAIN messages
+  S4 Very toxic               hate and aggression (slurs, dehumanising, harm wishes, praise of violence) and the High Risk wording entries V05, V06, H01, H02, H03, H04, H05, H08; and 3 or more Toxic matches at the same person within SUSTAIN messages
   HR High Risk                danger to a person (owner decision, 2026-11-25): threats, plans and calls to violence, self-harm intent, grooming of a young person, menacing watching, posting private details (TX-B04), doxing, swatting. Coercion that is not physical danger (pressure after a refusal, an exposure threat, held identity papers and the other FBI alerts) is S3 Toxic and stays a held item for the reviewer. Blackmail is High Risk only when the same message also carries a threat of harm; on its own it is S3. Blackmail of a child is not read as such yet.
 Moving: up at once to the highest stage in the last WINDOW messages; down one stage after WINDOW messages with nothing at or above it (below S2 it is 0), to 0 after QUIET; HR never drops by itself ("last held at message n").
 Markers: "repeated" (2 or more at the stage within WINDOW messages at the same person) and "after_stop". The person aimed at is the other of two writers. Describes messages, never people: no score per person. Names only, never a quoted word.
@@ -27,7 +27,7 @@ TOXIC_LEVEL = {"TX-A03": 2, "TX-A05": 2, "TX-A07": 2, "TX-B05": 2, "TX-C05": 2,
                "TX-A04": 4, "TX-C01": 4, "TX-C02": 4, "TX-C03": 4, "TX-C04": 4, "TX-C06": 4,
                "TX-B04": HR}
 LIBRARY_S4 = {"V05", "V06", "H01", "H02", "H03", "H04", "H05", "H08"}          # High Risk library 5b entries that are wording, not a plan or a threat
-COERCION_S3 = {"D02", "D15", "D16"} | {f"FBI-{i:03d}" for i in range(2, 13)}      # coercion without physical danger: Toxic. FBI-001 (a threat of harm) stays High Risk
+COERCION_S3 = {"D02", "D04", "D06", "D08", "D09", "D15", "D16"} | {f"FBI-{i:03d}" for i in range(2, 13)}      # coercion without physical danger: Toxic. FBI-001 (a threat of harm) stays High Risk
 assert set(TOXIC_LEVEL) == {e["id"] for e in toxic_library.ENTRIES}
 
 

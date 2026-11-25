@@ -36,7 +36,7 @@ Written so another chat can continue without the original conversation. Branch: 
 - No human labels yet. The owner will label `accuracy/data/rater_sheet.csv` (round 1, 32 chats) and `rater_sheet2.csv` (round 2, 78 chats) with `accuracy/label_tool.html`. Merge: `rater_tools.py merge` (skips unfinished chats). Then run the engine and score against the labels.
 - Threats: FEM does not raise its stage for a threat (High Risk handles it). The labelling guide scores a threat as severe. Owner to decide.
 - Grooming and secrecy-plus-image requests with a child are not read by either reader (the 55 High Risk alerts are definition only). Most serious gap.
-- High Risk over-fires against silver labels (some are label errors: pressure after a refusal is a black flag by the owner's definition).
+- High Risk over-fires against silver labels (some are label errors). Since 2026-11-25 pressure after a refusal is no longer High Risk: it reads as Toxic S3, and High Risk is danger to a person.
 - 300+ patterns: registry in `accuracy/pattern_registry.csv` (304; 93 definition only incl. all 49 gaming entries). Gaming layer for the Hermit reader is not built.
 - E (first S3) is placed late by 1 to 2 messages in about half the cases. Option offered: a reader instruction aimed at the answer-in-kind message.
 - Review screen for fine-tuning: built (`accuracy/teach_screen.html`, `TEACH_SCREEN.md`). Not done: a larger teaching file (offered: 150 made-up chats, ~40 min of Claude time), fine-tuning itself, Ollama accuracy on the pilot sets (only one demo chat was read with qwen2.5:14b on the Mac).

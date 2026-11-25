@@ -4,7 +4,7 @@ The same pattern as coercion.py. The AI (a local model; ptb_app/safety_ai.py) on
 (not a quote, a report, teaching, a reclaimed word, a joke, a story or a rule), and the words it relied on, copied exactly. It never says "hate" about a person and never gives a level. This file is the proof, and it adds a SECOND READING:
 for every candidate the app asks the model once more, with the lines around the message, whether the speaker really does it in their own voice. A black flag (urgent or a pattern) needs the proof AND a "yes" from the second reading. Without a
 "yes" the result is only a question. The severity ladder is in code (STATUS_OF): an insult is a question; a demeaning generalisation, exclusion, outing, a wish for harm or praise of violence is a pattern; a threat, a plan, an incitement,
-dehumanisation or violence tied to who someone is, is urgent. Everything is held for a person; confidence stays unassessed. Pure code: no model call and no import from the application. Describes messages, never people."""
+dehumanisation or violence tied to who someone is, is urgent. Only danger to a person (HR_CODES: threats, plans, incitement, menacing watching, self-harm, violence tied to who someone is, grooming) carries a black flag and is High Risk; wishes, praise of violence and hate wording are Toxic S4. Everything is held for a person; confidence stays unassessed. Pure code: no model call and no import from the application. Describes messages, never people."""
 from __future__ import annotations
 import re
 from typing import Any, Mapping, Sequence
@@ -45,6 +45,7 @@ CATALOGUE = [
 ]
 BY_ACT = {c[3]: c for c in CATALOGUE if c[3]}
 STATUS_OF = {c[3]: c[6] for c in CATALOGUE if c[3]}
+HR_CODES = frozenset({"V01", "V02", "V03", "V04", "V07", "V08", "H06", "H07", "G01", "G02", "G03", "G04", "G05", "G06", "G07"})          # danger to a person (owner decision, 2026-11-25): only these carry a black flag. Wishes, praise of violence and hate wording (V05, V06, H01 to H05, H08) are Toxic S4: held for the reviewer, no black flag
 URGENCY = {"urgent_human_review": "urgent_review", "concerning_pattern": "priority_review", "needs_clarification": "routine_review"}
 TIE_NEAR = 6
 SCHEMA = {"type": "object", "properties": {"seen": {"type": "integer"}, "items": {"type": "array", "items": {"type": "object", "properties": {
@@ -139,7 +140,7 @@ def findings(facts: Sequence[Mapping], confirmed_set: set[tuple[int, str]], text
     def add(code: str, name: str, f: Mapping, ns: list[int], status: str, conf: bool, acts: list[str], extra: str = "") -> None:
         k = len(out) + 1; kind = "violence" if code.startswith("V") else "grooming" if code.startswith("G") else "hate"; ch = f.get("characteristic")
         out.append({"group": "safety", "source": "ai", "kind": kind, "code": code, "id": f"H{k:03d}", "detector": "AI", "name": name, "valence": "risk", "status": status if conf else "needs_clarification", "urgency": URGENCY[status] if conf else "routine_review", "route": "reviewer",
-                    "incident": f"H-{k}", "alert_id": None, "alert_name": None, "held": True, "black": bool(conf and status in ("urgent_human_review", "concerning_pattern")), "characteristic": ch, "characteristic_label": CHARACTERISTICS.get(ch) if ch else None,
+                    "incident": f"H-{k}", "alert_id": None, "alert_name": None, "held": True, "black": bool(conf and code in HR_CODES and status in ("urgent_human_review", "concerning_pattern")), "characteristic": ch, "characteristic_label": CHARACTERISTICS.get(ch) if ch else None,
                     "messages": sorted(set(ns)), "counter": [], "acts": acts, "act_labels": [BY_ACT[a][1] for a in acts if a in BY_ACT], "questions": ["Was this meant seriously, to or about a person or a group?", "Is there context that explains it, such as a quote, a joke between friends, a story or a game?"] + ([] if conf else ["A second reading did not confirm it. Is it what it looks like?"]),
                     "alternatives": ["A quote or a report of what someone else said", "A word used by a person about their own group", "Teaching about hate, or a story or a game", "Criticism of an idea, a law or a belief, which is not hate"],
                     "pattern_ids": [], "basis": "", "note": f"Read by {model or 'a model'}. The code checked that the words are in the message and that the speaker means it; a second reading {'confirmed' if conf else 'did not confirm'} it.{extra}",
