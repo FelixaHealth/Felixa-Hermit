@@ -90,7 +90,7 @@ class T(unittest.TestCase):
         self.assertEqual(a["downloads"], before["downloads"] + 1); self.assertEqual(a["installs"], before["installs"] + 1); self.assertEqual(a["runs"], before["runs"] + 1)
         self.assertEqual(len(a["series"]["runs"]), 12); self.assertGreaterEqual(sum(a["series"]["installs"]), 1)
         self.assertTrue(any(f["kind"] == "download" and f["organization"] == "Master Test" for f in a["feed"]))
-        self.assertTrue(any(f["kind"] == "run" and f["text"] == "Run finished, 3 flags, 1 High Risk" for f in a["feed"]))
+        self.assertTrue(any(f["kind"] == "run" and f["text"] == "Report finished, 3 flags, 1 High Risk" for f in a["feed"]))
         self.assertGreaterEqual(a["active_workplaces"], 1)
         self.assertEqual(a["workplaces"], a["active_workplaces"] + a["quiet_workplaces"])
 
@@ -128,49 +128,158 @@ class T(unittest.TestCase):
         log = self.call("GET", f"/api/audit?org={ORG}", headers=self.owner)[1]["log"]
         self.assertTrue(log and all(x["organization"] == "Master Test" for x in log))
 
-    # ---- price
+    # ---- price: Live and Reports apart, no margin, many engines
     def test_settings_are_checked_and_audited(self):
-        s, d, _ = self.call("POST", "/api/price", {"markup_pct": 150, "deciphier_cents": 1599, "min_monthly_cents": 0}, self.owner); self.assertEqual(s, 200); self.assertEqual(d["settings"]["markup_pct"], 150)
-        for bad in ({"markup_pct": -1}, {"markup_pct": 5000}, {"deciphier_cents": "15.99"}, {"min_monthly_cents": True}, {"nope": 1}, {}):
+        s, d, _ = self.call("POST", "/api/price", {"report_markup_pct": 10, "live_markup_pct": 20, "report_per_1k_cents": 5, "live_per_1k_cents": 9, "min_monthly_cents": 0, "deciphier_cents": 1599}, self.owner)
+        self.assertEqual(s, 200); self.assertEqual((d["settings"]["report_markup_pct"], d["settings"]["live_markup_pct"]), (10, 20))
+        for bad in ({"report_markup_pct": -1}, {"live_markup_pct": 5000}, {"deciphier_cents": "15.99"}, {"min_monthly_cents": True}, {"markup_pct": 5}, {"nope": 1}, {}):
             self.assertEqual(self.call("POST", "/api/price", bad, self.owner)[0], 400, bad)
         self.assertTrue(any(x["action"] == "price.set" for x in store.audit_log(20)))
-        store.set_settings(markup_pct=100, deciphier_cents=1599, min_monthly_cents=0)
+        store.set_settings(**store.PRICE_DEFAULTS)
 
-    def test_billing_math(self):
-        for oid, st in (("mb-active", "Active"), ("mb-trial", "Trial")):
-            if store.find_workplace(oid, "Main") is None:
-                try: store.add_org(oid, "Bill " + st, "US", "Team", st)
-                except Exception: pass
-                store.add_workplace(oid, "Main", 1)
-            store.record_usage(oid, "Main", "anthropic_api", 4, 2_000_000, 1_000_000, "claude-haiku-5-5")      # provider cost 2.00 + 5.00 = 7.00
-            store.record_stats(oid, "Main", 20, 1, 0, 0, 0)
-        store.set_settings(markup_pct=100, deciphier_cents=1599, min_monthly_cents=0)
-        b = {o["id"]: o for o in store.billing(30)["organizations"]}
-        self.assertEqual((b["mb-active"]["ai_cost_cents"], b["mb-active"]["usage_cents"]), (700, 1400))      # cost plus 100 percent
-        self.assertEqual((b["mb-trial"]["usage_cents"], b["mb-trial"]["note"]), (0, "Trial, not billed"))
-        store.set_settings(min_monthly_cents=2000)
-        self.assertEqual({o["id"]: o for o in store.billing(30)["organizations"]}["mb-active"]["usage_cents"], 2000)      # the monthly minimum lifts a small bill
-        store.set_settings(min_monthly_cents=0)
-        s, d, _ = self.call("POST", "/api/purchases", {"org_id": "mb-active", "qty": 2}, self.owner); self.assertEqual(s, 200)
-        row = {o["id"]: o for o in store.billing(30)["organizations"]}["mb-active"]
-        self.assertEqual((row["deciphier_qty"], row["deciphier_cents"], row["total_cents"]), (2, 3198, 1400 + 3198))      # 2 x 15.99
-        for bad in ({"org_id": "mb-active", "qty": 0}, {"org_id": "mb-active", "qty": 2000}, {"org_id": "nope", "qty": 1}, {"org_id": "mb-active", "qty": 1, "amount_cents": -5}):
+    def test_defaults_charge_no_margin_and_deciphier_is_15_99(self):
+        self.assertEqual(store.PRICE_DEFAULTS["deciphier_cents"], 1599)
+        self.assertEqual((store.PRICE_DEFAULTS["report_markup_pct"], store.PRICE_DEFAULTS["live_markup_pct"]), (0, 0))
+        self.assertEqual((store.PRICE_DEFAULTS["report_per_1k_cents"], store.PRICE_DEFAULTS["live_per_1k_cents"]), (0, 0))
+        self.assertNotIn("margin_cents", store.billing(30)["totals"])
+
+    def test_more_engines_are_known(self):
+        pl = {m["model"]: m for m in store.price_list()["models"]}
+        self.assertGreaterEqual(len(pl), 15)
+        for k in ("claude-opus-5-5", "gpt-6-2-astra", "gemini-4-carbon", "mistral-large-4", "deepseek-v4-pro", "grok-4-7"): self.assertIn(k, pl)
+        self.assertEqual((pl["claude-opus-5-5"]["cost_in"], pl["claude-opus-5-5"]["cost_out"], pl["claude-opus-5-5"]["provider"]), (4, 20, "Anthropic"))
+        for svc in ("google_api", "mistral_api", "deepseek_api", "xai_api"): self.assertTrue(store.SERVICES[svc]["ai"])
+        store.add_workplace(ORG, "Engines") if store.find_workplace(ORG, "Engines") is None else None
+        store.record_usage(ORG, "Engines", "google_api", 1, 1000, 1000, "gemini-4-carbon")            # accepted: a known engine
+        with self.assertRaises(ValueError): store.record_usage(ORG, "Engines", "google_api", 1, 1, 1, "gemini-99")
+
+    def test_price_list_follows_each_markup(self):
+        store.set_settings(report_markup_pct=100, live_markup_pct=50)
+        m = {x["model"]: x for x in store.price_list()["models"]}["claude-haiku-5-5"]
+        self.assertEqual((m["cost_in"], m["report_in"], m["live_in"], m["cost_out"], m["report_out"], m["live_out"]), (1.0, 2.0, 1.5, 5.0, 10.0, 7.5))
+        store.set_settings(**store.PRICE_DEFAULTS)
+
+    def test_mode_is_live_or_report(self):
+        with self.assertRaises(ValueError): store.record_stats(ORG, "Main", 1, 0, 0, 0, 0, mode="batch")
+        with self.assertRaises(ValueError): store.record_usage(ORG, "Main", "word_rules", 1, 0, 0, mode="x")
+        key = {"X-Hermit-Key": config.INGEST_KEY}
+        self.assertEqual(self.call("POST", "/api/stats", {"org_id": ORG, "workplace": "Main", "chats": 4, "mode": "live"}, key)[0], 200)
+        self.assertEqual(self.call("POST", "/api/stats", {"org_id": ORG, "workplace": "Main", "chats": 4, "mode": "nope"}, key)[0], 400)
+        a = store.activity(30)
+        self.assertEqual(a["runs"], a["runs_live"] + a["runs_report"]); self.assertGreaterEqual(a["runs_live"], 1)
+        self.assertTrue(any(f["kind"] == "run" and f["text"].startswith("Live read") for f in a["feed"]))
+
+    def _org(self, oid, status):
+        if store.find_workplace(oid, "Main") is None:
+            try: store.add_org(oid, "Bill " + oid, "US", "Team", status)
+            except Exception: pass
+            store.add_workplace(oid, "Main", 1)
+
+    def test_billing_is_pass_through_and_live_and_reports_apart(self):
+        self._org("mb-a", "Active"); self._org("mb-t", "Trial")
+        for oid in ("mb-a", "mb-t"):
+            store.record_usage(oid, "Main", "anthropic_api", 4, 2_000_000, 1_000_000, "claude-haiku-5-5", mode="report")      # cost 2.00 + 5.00 = 7.00
+            store.record_stats(oid, "Main", 2000, 1, 0, 0, 0, mode="report")
+        store.record_usage("mb-a", "Main", "anthropic_api", 2, 1_000_000, 0, "claude-haiku-5-5", mode="live")               # cost 1.00
+        store.record_stats("mb-a", "Main", 3000, 0, 0, 0, 0, mode="live")
+        store.set_settings(**store.PRICE_DEFAULTS)
+        b = {o["id"]: o for o in store.billing(30)["organizations"]}["mb-a"]
+        self.assertEqual((b["report"]["ai_cost_cents"], b["report"]["usage_cents"]), (700, 700))                               # no markup: the AI cost passes through
+        self.assertEqual((b["live"]["ai_cost_cents"], b["live"]["usage_cents"]), (100, 100))
+        self.assertEqual(b["usage_cents"], 800)
+        store.set_settings(report_markup_pct=100, live_markup_pct=0)                                                          # each line has its own markup
+        b = {o["id"]: o for o in store.billing(30)["organizations"]}["mb-a"]; self.assertEqual((b["report"]["usage_cents"], b["live"]["usage_cents"], b["usage_cents"]), (1400, 100, 1500))
+        store.set_settings(report_markup_pct=0, report_per_1k_cents=50, live_per_1k_cents=200)                                # a fee per 1,000 messages read, per line
+        b = {o["id"]: o for o in store.billing(30)["organizations"]}["mb-a"]
+        self.assertEqual(b["report"]["usage_cents"], 700 + round(b["report"]["messages"] / 1000 * 50)); self.assertEqual(b["live"]["usage_cents"], 100 + round(b["live"]["messages"] / 1000 * 200))
+        self.assertGreaterEqual(b["live"]["messages"], 3000)
+        store.set_settings(**store.PRICE_DEFAULTS)
+        self.assertEqual({o["id"]: o for o in store.billing(30)["organizations"]}["mb-t"]["note"], "Trial, not billed")
+        store.set_settings(min_monthly_cents=5000)
+        self.assertEqual({o["id"]: o for o in store.billing(30)["organizations"]}["mb-a"]["usage_cents"], 5000)                # the monthly minimum lifts a small bill
+        store.set_settings(**store.PRICE_DEFAULTS)
+
+    def test_deciphier_purchases(self):
+        self._org("mb-a", "Active"); store.set_settings(**store.PRICE_DEFAULTS)
+        before = {o["id"]: o for o in store.billing(30)["organizations"]}["mb-a"]
+        s, d, _ = self.call("POST", "/api/purchases", {"org_id": "mb-a", "qty": 2}, self.owner); self.assertEqual(s, 200)
+        row = {o["id"]: o for o in store.billing(30)["organizations"]}["mb-a"]
+        self.assertEqual((row["deciphier_qty"] - before["deciphier_qty"], row["deciphier_cents"] - before["deciphier_cents"]), (2, 3198))      # 2 x 15.99
+        self.assertEqual(row["total_cents"], row["usage_cents"] + row["deciphier_cents"])
+        for bad in ({"org_id": "mb-a", "qty": 0}, {"org_id": "mb-a", "qty": 2000}, {"org_id": "nope", "qty": 1}, {"org_id": "mb-a", "qty": 1, "amount_cents": -5}):
             self.assertEqual(self.call("POST", "/api/purchases", bad, self.owner)[0], 400, bad)
-        t = store.billing(30)["totals"]; self.assertEqual(t["margin_cents"], t["usage_cents"] - t["ai_cost_cents"])
 
-    def test_price_list_has_the_markup(self):
-        store.set_settings(markup_pct=100)
-        pl = {m["model"]: m for m in store.price_list()["models"]}["claude-haiku-5-5"]
-        self.assertEqual((pl["cost_in"], pl["price_in"], pl["cost_out"], pl["price_out"]), (1.0, 2.0, 5.0, 10.0))
+    # ---- Ollama must work
+    def _fake_ollama(self, models):
+        from http.server import BaseHTTPRequestHandler
+        class F(BaseHTTPRequestHandler):
+            def log_message(self, *a): pass
+            def do_GET(h):
+                b = json.dumps({"models": [{"name": n} for n in models]}).encode(); h.send_response(200); h.send_header("Content-Length", str(len(b))); h.end_headers(); h.wfile.write(b)
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), F); threading.Thread(target=srv.serve_forever, daemon=True).start(); self.addCleanup(srv.shutdown)
+        return f"http://127.0.0.1:{srv.server_address[1]}"
+
+    def test_ollama_status_in_plain_words(self):
+        import engine_connector as ec
+        old = {k: os.environ.get(k) for k in ("HERMIT_OLLAMA_URL", "HERMIT_OLLAMA_MODEL")}
+        try:
+            os.environ["HERMIT_OLLAMA_MODEL"] = "qwen2.5:14b"
+            os.environ["HERMIT_OLLAMA_URL"] = "http://127.0.0.1:9"                                    # nothing there
+            st = ec.ollama_status(1); self.assertFalse(st["reachable"]); self.assertIn("ollama serve", st["advice"])
+            os.environ["HERMIT_OLLAMA_URL"] = self._fake_ollama(["llama3:8b"])
+            st = ec.ollama_status(2); self.assertTrue(st["reachable"]); self.assertFalse(st["model_ready"]); self.assertIn("ollama pull qwen2.5:14b", st["advice"])
+            os.environ["HERMIT_OLLAMA_URL"] = self._fake_ollama(["llama3:8b", "qwen2.5:14b"])
+            st = ec.ollama_status(2); self.assertTrue(st["reachable"] and st["model_ready"]); self.assertTrue(st["advice"].startswith("Ready"))
+        finally:
+            for k, v in old.items():
+                if v is None: os.environ.pop(k, None)
+                else: os.environ[k] = v
+
+    def test_ollama_fix_starts_it_and_pulls_the_model_once(self):
+        import engine_connector as ec
+        from unittest import mock
+        calls = []
+        old = {k: os.environ.get(k) for k in ("HERMIT_OLLAMA_URL", "HERMIT_OLLAMA_MODEL")}
+        os.environ["HERMIT_OLLAMA_URL"] = self._fake_ollama(["llama3:8b"]); os.environ["HERMIT_OLLAMA_MODEL"] = "qwen2.5:14b"      # up, but the model is missing
+        ec._fix_at["serve"] = ec._fix_at["pull"] = 0.0
+        try:
+            with mock.patch.object(ec.shutil, "which", return_value="/usr/bin/ollama"), mock.patch.object(ec.subprocess, "Popen", side_effect=lambda *a, **k: calls.append(("serve", a[0]))), \
+                 mock.patch.object(ec.subprocess, "run", side_effect=lambda *a, **k: calls.append(("pull", a[0]))):
+                r = ec.ollama_fix(); import time as _t; _t.sleep(0.3)
+                self.assertEqual(r["did"], ["pulling"]); self.assertIn(("pull", ["/usr/bin/ollama", "pull", "qwen2.5:14b"]), calls); self.assertNotIn("serve", [c[0] for c in calls])
+                r2 = ec.ollama_fix(); _t.sleep(0.2); self.assertEqual(r2["did"], [])                                                # a second call inside the cooldown does nothing
+            os.environ["HERMIT_OLLAMA_URL"] = "http://127.0.0.1:9"; ec._fix_at["serve"] = 0.0; calls.clear()                         # silent: it is started
+            with mock.patch.object(ec.shutil, "which", return_value="/usr/bin/ollama"), mock.patch.object(ec.subprocess, "Popen", side_effect=lambda *a, **k: calls.append(("serve", a[0]))), \
+                 mock.patch.object(ec.time, "sleep"):
+                r3 = ec.ollama_fix(); self.assertEqual(r3["did"], ["started"]); self.assertIn(("serve", ["/usr/bin/ollama", "serve"]), calls)
+            with mock.patch.object(ec.shutil, "which", return_value=None): self.assertEqual(ec.ollama_fix()["did"], [])             # not installed: nothing to start
+        finally:
+            for k, v in old.items():
+                if v is None: os.environ.pop(k, None)
+                else: os.environ[k] = v
+
+    def test_ollama_routes_are_owner_only_and_audited(self):
+        import engine_connector as ec
+        from unittest import mock
+        self.assertEqual(self.call("GET", "/api/ollama")[0], 401); self.assertEqual(self.call("GET", "/api/ollama", headers=self.cust)[0], 404)
+        self.assertEqual(self.call("POST", "/api/ollama/fix", {}, self.cust)[0], 404)
+        s, d, _ = self.call("GET", "/api/ollama", headers=self.owner); self.assertEqual(s, 200); self.assertIn("advice", d)
+        with mock.patch.object(ec, "ollama_fix", return_value={"reachable": True, "model": "m", "model_ready": True, "models": [], "url": "u", "advice": "Ready: m.", "did": ["started"]}):
+            s, d, _ = self.call("POST", "/api/ollama/fix", {}, self.owner)
+        self.assertEqual((s, d["did"]), (200, ["started"]))
+        self.assertTrue(any(x["action"] == "ollama.fix" and x["target"] == "started" for x in store.audit_log(20)))
+
+    def test_watchdog_can_be_switched_off(self):
+        import engine_connector as ec
+        os.environ["HERMIT_OLLAMA_WATCHDOG"] = "0"
+        try: self.assertIsNone(ec.start_watchdog())
+        finally: os.environ.pop("HERMIT_OLLAMA_WATCHDOG", None)
 
     def test_the_master_files_are_served(self):
         for f, ctype in (("master.css", "text/css"), ("master.js", "text/javascript"), ("hermit-emblem.png", "image/png")):
             s, _, r = self.call("GET", "/" + f); self.assertEqual(s, 200, f); self.assertTrue(r.getheader("Content-Type").startswith(ctype), f)
         s, _, r = self.call("GET", "/", headers=self.owner); self.assertEqual(s, 200)
         self.assertIn("style-src 'self'", r.getheader("Content-Security-Policy"))
-
-    def test_default_deciphier_fee_is_15_99(self):
-        self.assertEqual(store.PRICE_DEFAULTS["deciphier_cents"], 1599)
 
 
 if __name__ == "__main__": unittest.main()

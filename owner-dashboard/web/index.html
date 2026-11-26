@@ -18,7 +18,7 @@
   <div class="g2">
    <section class="card"><div class="ch"><h2>Activity</h2><span class="grow"></span><div class="seg2" role="group" aria-label="Filter activity"><button class="chip evf" data-e="all" aria-pressed="true">All</button><button class="chip evf" data-e="install" aria-pressed="false">Installs</button><button class="chip evf" data-e="download" aria-pressed="false">Downloads</button><button class="chip evf" data-e="run" aria-pressed="false">Runs</button><button class="chip evf" data-e="login" aria-pressed="false">Sign-ins</button></div></div>
     <ul class="feed" id="feed" aria-live="polite"></ul></section>
-   <section class="card"><div class="ch"><h2>Versions and readers</h2><span class="grow"></span><span class="pill" id="behind" hidden></span></div><div id="fleet"></div></section>
+   <section class="card"><div class="ch"><h2>Versions and readers</h2><span class="grow"></span><span class="pill" id="behind" hidden></span></div><div class="ollama" id="ollama" aria-live="polite"></div><div id="fleet"></div></section>
   </div>
  </section>
  <h1 id="h1">All organizations</h1>
@@ -40,28 +40,32 @@
  <div class="g2 price-top">
   <section class="card"><div class="ch"><h2>What we charge for</h2></div>
    <ul class="plain">
-    <li><b>Usage.</b> The AI reading of a chat, at the list price below: the provider price plus a markup. Billed monthly, in arrears. Word rules and Ollama on the customer's own machine cost nothing to run, so they carry no usage charge.</li>
-    <li><b>Deciphier, one time and optional.</b> A single fee when an organization asks for the Mac helper. Not a subscription.</li>
+    <li><b>One monthly fee that follows usage.</b> One invoice a month, in arrears. The AI cost passes through at the engine's list price. No margin is added unless you set a markup. You can also set a fee per 1,000 messages read.</li>
+    <li><b>Live and Reports are priced apart.</b> Live is a chat read as it happens (Radar, Moderation). Reports are finished chats and files. Each has its own markup and its own fee per 1,000 messages.</li>
+    <li><b>Ollama and word rules</b> run on the customer's machine and have no AI cost.</li>
+    <li><b>Deciphier, one time and optional.</b> A single fee when an organization asks for the Mac helper.</li>
     <li><b>Not charged for:</b> seats, workplaces, viewing results, Teach, the app itself.</li>
    </ul>
-   <p class="note">Payment collection is not built into Hermit yet. Record each Deciphier purchase here, and use the billing table below to issue the invoice.</p></section>
+   <p class="note">Payment collection is not built into Hermit yet. Record each Deciphier purchase here, and use the billing table to issue the invoice.</p></section>
   <section class="card"><div class="ch"><h2>Prices</h2></div>
-   <div class="fgrid">
-    <label for="p-markup">Markup on AI cost</label><div class="inp"><input id="p-markup" type="number" min="0" max="1000" step="1"><em>%</em></div>
-    <label for="p-dec">Deciphier, one time</label><div class="inp"><em>$</em><input id="p-dec" type="number" min="0" max="1000" step="0.01"></div>
-    <label for="p-min">Monthly minimum, active organization</label><div class="inp"><em>$</em><input id="p-min" type="number" min="0" max="10000" step="1"></div>
+   <div class="fgrid3">
+    <span></span><b class="colh">Reports</b><b class="colh">Live</b>
+    <label for="p-rm">Markup on AI cost</label><div class="inp"><input id="p-rm" type="number" min="0" max="1000" step="1"><em>%</em></div><div class="inp"><input id="p-lm" type="number" min="0" max="1000" step="1" aria-label="Live markup"><em>%</em></div>
+    <label for="p-r1k">Fee per 1,000 messages</label><div class="inp"><em>$</em><input id="p-r1k" type="number" min="0" max="1000" step="0.01"></div><div class="inp"><em>$</em><input id="p-l1k" type="number" min="0" max="1000" step="0.01" aria-label="Live fee per 1,000 messages"></div>
+    <label for="p-min">Monthly minimum, active organization</label><div class="inp"><em>$</em><input id="p-min" type="number" min="0" max="10000" step="1"></div><span></span>
+    <label for="p-dec">Deciphier, one time</label><div class="inp"><em>$</em><input id="p-dec" type="number" min="0" max="1000" step="0.01"></div><span></span>
    </div>
    <div class="row"><button class="ibtn pri" id="p-save">Save prices</button><span class="muted" id="p-msg" role="status"></span></div></section>
  </div>
  <div class="g2">
-  <section class="card"><div class="ch"><h2>Billing</h2><span class="grow"></span><div class="seg2" role="group" aria-label="Billing period"><button class="chip brg" data-r="7" aria-pressed="false">7 days</button><button class="chip brg" data-r="30" aria-pressed="true">30 days</button><button class="chip brg" data-r="90" aria-pressed="false">90 days</button></div></div>
-   <div class="scroll"><table class="tbl" id="bill"><thead><tr><th>Organization</th><th>Status</th><th class="n">Runs</th><th class="n">Tokens</th><th class="n">AI cost</th><th class="n">Usage charge</th><th class="n">Deciphier</th><th class="n">Total</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+  <section class="card"><div class="ch"><h2>Monthly fee by organization</h2><span class="grow"></span><div class="seg2" role="group" aria-label="Billing period"><button class="chip brg" data-r="7" aria-pressed="false">7 days</button><button class="chip brg" data-r="30" aria-pressed="true">30 days</button><button class="chip brg" data-r="90" aria-pressed="false">90 days</button></div></div>
+   <div class="scroll"><table class="tbl" id="bill"><thead><tr><th>Organization</th><th>Status</th><th class="n">Live messages</th><th class="n">Live fee</th><th class="n">Reports messages</th><th class="n">Reports fee</th><th class="n">AI cost</th><th class="n">Deciphier</th><th class="n">Total</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
    <p class="note" id="bill-note"></p></section>
-  <section class="card"><div class="ch"><h2>List price per 1 million tokens</h2></div>
-   <div class="scroll"><table class="tbl" id="plist"><thead><tr><th>Model</th><th class="n">Our cost in</th><th class="n">out</th><th class="n">Customer in</th><th class="n">out</th></tr></thead><tbody></tbody></table></div>
+  <section class="card"><div class="ch"><h2>Engines, price per 1 million tokens</h2></div>
+   <div class="scroll"><table class="tbl" id="plist"><thead><tr><th>Engine</th><th>Provider</th><th class="n">In</th><th class="n">Out</th><th class="n">Reports in / out</th><th class="n">Live in / out</th></tr></thead><tbody></tbody></table></div>
    <p class="note" id="pl-note"></p>
    <div class="ch tight"><h2>Try it</h2></div>
-   <div class="row"><select id="c-model" aria-label="Model"></select><input id="c-in" type="number" min="0" step="0.1" value="2" aria-label="Million tokens in"><span class="note">M in</span><input id="c-out" type="number" min="0" step="0.1" value="1" aria-label="Million tokens out"><span class="note">M out</span></div>
+   <div class="row"><select id="c-model" aria-label="Engine"></select><select id="c-mode" aria-label="Live or Reports"><option value="report">Reports</option><option value="live">Live</option></select><input id="c-in" type="number" min="0" step="0.1" value="2" aria-label="Million tokens in"><span class="note">M in</span><input id="c-out" type="number" min="0" step="0.1" value="1" aria-label="Million tokens out"><span class="note">M out</span><input id="c-msg" type="number" min="0" step="100" value="5000" aria-label="Messages read"><span class="note">messages</span></div>
    <p class="calc" id="c-res" aria-live="polite"></p>
    <div class="ch tight"><h2>Record a Deciphier purchase</h2></div>
    <div class="row"><select id="d-org" aria-label="Organization"></select><input id="d-qty" type="number" min="1" max="1000" step="1" value="1" aria-label="How many"><button class="ibtn" id="d-add">Record</button></div>

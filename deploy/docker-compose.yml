@@ -23,14 +23,23 @@ services:
       HERMIT_ENGINE_URL: http://127.0.0.1:8795
       HERMIT_INGEST_KEY: ${HERMIT_INGEST_KEY:?set HERMIT_INGEST_KEY in .env}
       HERMIT_SECRET: ${HERMIT_SECRET:?set HERMIT_SECRET in .env}
-      HERMIT_READER: ${HERMIT_READER:-auto}
+      HERMIT_READER: ${HERMIT_READER:-ollama}        # Ollama reads, so the Teach answers can train it. Nothing is read when it is down (Hermit Master says so); the dashboard restarts it when it can.
       HERMIT_OLLAMA_MODEL: ${HERMIT_OLLAMA_MODEL:-qwen2.5:14b}
       HERMIT_CLAUDE_LOGIN: "0"
     volumes: [ "dashboard-data:/data" ]
+  # Optional: run Ollama on this host instead of on the owner's Mac. Start with: docker compose --profile local-ollama up -d
+  # then set OLLAMA_URL=http://127.0.0.1:11434 and HERMIT_OLLAMA_WATCHDOG=0 in .env, and load the model once: docker compose exec ollama ollama pull qwen2.5:14b
+  ollama:
+    image: ollama/ollama
+    profiles: [ "local-ollama" ]
+    network_mode: host
+    restart: unless-stopped
+    volumes: [ "ollama-data:/root/.ollama" ]
+    healthcheck: { test: [ "CMD", "ollama", "list" ], interval: 30s, timeout: 10s, retries: 3 }
   caddy:
     image: caddy:2
     network_mode: host
     restart: unless-stopped
     environment: { HERMIT_DOMAIN: "${HERMIT_DOMAIN:?set HERMIT_DOMAIN in .env}" }
     volumes: [ "./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy-data:/data" ]
-volumes: { engine-data: {}, dashboard-data: {}, caddy-data: {} }
+volumes: { engine-data: {}, dashboard-data: {}, caddy-data: {}, ollama-data: {} }

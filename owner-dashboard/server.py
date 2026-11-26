@@ -114,12 +114,14 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/keys":
                 if not is_owner: return self._err(404, "Not found")
                 return self._json(200, {"keys": store.list_keys()})
-            if p in ("/api/activity", "/api/fleet", "/api/audit", "/api/price"):          # Hermit Master: the owner only
+            if p in ("/api/activity", "/api/fleet", "/api/audit", "/api/price", "/api/ollama"):          # Hermit Master: the owner only
                 if not is_owner: return self._err(404, "Not found")
                 try: days = int((q.get("days") or ["30"])[0])
                 except ValueError: days = 30
                 if p == "/api/activity": return self._json(200, store.activity(days))
                 if p == "/api/fleet": return self._json(200, store.fleet_summary())
+                if p == "/api/ollama":
+                    import engine_connector; return self._json(200, engine_connector.ollama_status())
                 if p == "/api/audit": return self._json(200, {"log": store.audit_log(100, (q.get("org") or [None])[0])})
                 return self._json(200, {"settings": store.get_settings(), "price_list": store.price_list(), "billing": store.billing(days), "purchases": store.list_purchases()})
             if m and self._role(who, m.group(1)):
@@ -164,6 +166,7 @@ class H(BaseHTTPRequestHandler):
                 return None if teach_routes.post(self, p, who) else self._err(404, "Not found")
             if p.startswith("/api/keys/"): return self._keys_owner(p)
             if p in ("/api/price", "/api/purchases"): return self._price_owner(p)
+            if p == "/api/ollama/fix": return self._ollama_fix()
             if p == "/api/login": return self._login()
             if p == "/api/login/code": return self._login_code()
             if p == "/api/accept": return self._accept()
@@ -191,9 +194,9 @@ class H(BaseHTTPRequestHandler):
         b = self._body()
         try:
             if p == "/api/usage":
-                store.record_usage(b.get("org_id"), b.get("workplace"), b.get("service"), b.get("calls", 1), b.get("tokens_in", 0), b.get("tokens_out", 0), b.get("model", ""))
+                store.record_usage(b.get("org_id"), b.get("workplace"), b.get("service"), b.get("calls", 1), b.get("tokens_in", 0), b.get("tokens_out", 0), b.get("model", ""), mode=b.get("mode", "report"))
             else:
-                store.record_stats(b.get("org_id"), b.get("workplace"), b.get("chats"), b.get("low", 0), b.get("medium", 0), b.get("high", 0), b.get("held", 0), b.get("people"), conflict=b.get("conflict", 0), disagreement=b.get("disagreement", 0), peak_stage=b.get("peak_stage", 0), resolved=b.get("resolved", 0))
+                store.record_stats(b.get("org_id"), b.get("workplace"), b.get("chats"), b.get("low", 0), b.get("medium", 0), b.get("high", 0), b.get("held", 0), b.get("people"), conflict=b.get("conflict", 0), disagreement=b.get("disagreement", 0), peak_stage=b.get("peak_stage", 0), resolved=b.get("resolved", 0), mode=b.get("mode", "report"))
             if any(b.get(k) for k in ("app_version", "engine_version", "reader")):
                 store.touch_fleet(b.get("org_id"), b.get("workplace"), b.get("app_version", ""), b.get("engine_version", ""), b.get("reader", ""))
         except ValueError as e:
@@ -219,6 +222,13 @@ class H(BaseHTTPRequestHandler):
         for k, v in (("Access-Control-Allow-Origin", "*"), ("Access-Control-Allow-Methods", "POST, OPTIONS"), ("Access-Control-Allow-Headers", "Content-Type"), ("Access-Control-Max-Age", "86400"), ("Content-Length", "0")): self.send_header(k, v)
         self.end_headers()
 
+    def _ollama_fix(self):
+        who = self._who()
+        if not who or not who[1]: return self._err(404, "Not found")
+        import engine_connector
+        res = engine_connector.ollama_fix(); store.audit(who[0], "ollama.fix", None, ",".join(res["did"]) or "nothing to do")
+        self._json(200, res)
+
     def _price_owner(self, p):
         who = self._who()
         if not who or not who[1]: return self._err(404, "Not found")
@@ -227,7 +237,7 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/purchases":
                 pid = store.record_purchase(str(b.get("org_id") or ""), "deciphier", b.get("qty", 1), b.get("amount_cents"), b.get("note", ""))
                 store.audit(who[0], "purchase.deciphier", str(b.get("org_id")), str(pid)); return self._json(200, {"id": pid})
-            vals = {k: b[k] for k in ("markup_pct", "deciphier_cents", "min_monthly_cents") if k in b}
+            vals = {k: b[k] for k in store.PRICE_DEFAULTS if k in b}
             if not vals: return self._err(400, "Nothing to change")
             res = store.set_settings(**vals); store.audit(who[0], "price.set", None, ",".join(f"{k}={v}" for k, v in vals.items())); return self._json(200, {"settings": res})
         except ValueError as e: return self._err(400, str(e))
@@ -380,6 +390,7 @@ def main():
     if config.DEMO:
         import demo; demo.seed()
     store.conn().close()
+    import engine_connector; engine_connector.start_watchdog()              # keeps Ollama running so the reader that learns from the Teach answers always works
     log.info("Felixa Hermit on http://%s:%s%s", config.HOST, config.PORT, " (demo data)" if config.DEMO else "")
     ThreadingHTTPServer((config.HOST, config.PORT), H).serve_forever()
 

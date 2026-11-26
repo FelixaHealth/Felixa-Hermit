@@ -45,6 +45,8 @@ def conn():
     have = {r[1] for r in c.execute("PRAGMA table_info(stats)")}
     for col in ("conflict", "disagreement", "peak_stage", "resolved"):   # numbers from the engine's conflict, disagreement and escalation readings
         if col not in have: c.execute(f"ALTER TABLE stats ADD COLUMN {col} INTEGER NOT NULL DEFAULT 0")
+    if "mode" not in have: c.execute("ALTER TABLE stats ADD COLUMN mode TEXT NOT NULL DEFAULT 'report'")     # live (a chat read as it happens) or report (a finished chat or file)
+    if "mode" not in {r[1] for r in c.execute("PRAGMA table_info(usage)")}: c.execute("ALTER TABLE usage ADD COLUMN mode TEXT NOT NULL DEFAULT 'report'")
     if c.execute("SELECT 1 FROM sqlite_master WHERE name='owners'").fetchone():
         c.execute("INSERT OR IGNORE INTO users(email,pw_hash,totp_secret,totp_last,is_owner,created) SELECT email,pw_hash,totp_secret,totp_last,1,created FROM owners")
         c.execute("DROP TABLE owners"); c.commit()
@@ -222,7 +224,15 @@ def _n(v, name):
         raise ValueError(f"{name} must be a whole number, 0 or more")
     return v
 
-def record_usage(org_id, workplace, service, calls, tokens_in, tokens_out, model="", ts=None):
+MODES = ("live", "report")
+
+def _mode(m):
+    m = "report" if m in (None, "") else m
+    if m not in MODES: raise ValueError("mode must be live or report")
+    return m
+
+def record_usage(org_id, workplace, service, calls, tokens_in, tokens_out, model="", ts=None, mode="report"):
+    mode = _mode(mode)
     spec = SERVICES.get(service)
     if not spec: raise ValueError("unknown service")
     wid = find_workplace(org_id, workplace)
@@ -233,17 +243,18 @@ def record_usage(org_id, workplace, service, calls, tokens_in, tokens_out, model
     else:
         model, tokens_in, tokens_out = "", 0, 0
     with db() as c:
-        c.execute("INSERT INTO usage(ts,workplace_id,service,model,calls,tokens_in,tokens_out) VALUES(?,?,?,?,?,?,?)",
-                  (ts or int(time.time()), wid, service, model, calls, tokens_in, tokens_out))
+        c.execute("INSERT INTO usage(ts,workplace_id,service,model,calls,tokens_in,tokens_out,mode) VALUES(?,?,?,?,?,?,?,?)",
+                  (ts or int(time.time()), wid, service, model, calls, tokens_in, tokens_out, mode))
 
-def record_stats(org_id, workplace, chats, low, medium, high, held, people=None, ts=None, conflict=0, disagreement=0, peak_stage=0, resolved=0):
+def record_stats(org_id, workplace, chats, low, medium, high, held, people=None, ts=None, conflict=0, disagreement=0, peak_stage=0, resolved=0, mode="report"):
+    mode = _mode(mode)
     wid = find_workplace(org_id, workplace)
     if wid is None: raise ValueError("unknown workplace")
     vals = [_n(v, n) for v, n in ((chats, "chats"), (low, "low"), (medium, "medium"), (high, "high"), (held, "held"))]
     ex = [_n(v, n) for v, n in ((conflict, "conflict"), (disagreement, "disagreement"), (peak_stage, "peak_stage"), (resolved, "resolved"))]
     if ex[2] > 4: raise ValueError("peak_stage must be 0 to 4")
     with db() as c:
-        c.execute("INSERT INTO stats(ts,workplace_id,chats,low,medium,high,held,conflict,disagreement,peak_stage,resolved) VALUES(?,?,?,?,?,?,?,?,?,?,?)", (ts or int(time.time()), wid, *vals, *ex))
+        c.execute("INSERT INTO stats(ts,workplace_id,chats,low,medium,high,held,conflict,disagreement,peak_stage,resolved,mode) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)", (ts or int(time.time()), wid, *vals, *ex, mode))
         if people is not None:
             c.execute("UPDATE workplaces SET people=? WHERE id=?", (_n(people, "people"), wid))
 
@@ -455,6 +466,7 @@ def activity(days=30):
         ev = lambda k, a: [r[0] for r in c.execute("SELECT ts FROM events WHERE kind=? AND ts>=?", (k, a))]
         ins, dls, fo = ev("install", since), ev("deciphier_download", since), ev("first_open", since)
         runs = [r[0] for r in c.execute("SELECT ts FROM stats WHERE ts>=?", (since,))]
+        live_runs = c.execute("SELECT COUNT(*) FROM stats WHERE ts>=? AND mode='live'", (since,)).fetchone()[0]
         flags = c.execute("SELECT COALESCE(SUM(low+medium+high+held),0) f, COALESCE(SUM(high),0) h FROM stats WHERE ts>=?", (since,)).fetchone()
         flag_ts = [r[0] for r in c.execute("SELECT ts FROM stats WHERE ts>=? AND low+medium+high+held>0", (since,))]
         total = c.execute("SELECT COUNT(*) FROM workplaces").fetchone()[0]
@@ -465,15 +477,15 @@ def activity(days=30):
         for r in c.execute("SELECT e.ts, e.kind, e.channel, o.name org FROM events e LEFT JOIN orgs o ON o.id=e.org_id ORDER BY e.ts DESC LIMIT 40"):
             feed.append({"ts": r["ts"], "kind": {"install": "install", "first_open": "install", "deciphier_download": "download", "open": "open"}[r["kind"]], "organization": r["org"],
                          "text": EVENT_TEXT[r["kind"]] + (f" ({r['channel']})" if r["channel"] not in ("", "unknown") else "")})
-        for r in c.execute("SELECT s.ts, o.name org, s.high, s.low+s.medium+s.high+s.held fl FROM stats s JOIN workplaces w ON w.id=s.workplace_id JOIN orgs o ON o.id=w.org_id ORDER BY s.ts DESC LIMIT 40"):
-            feed.append({"ts": r["ts"], "kind": "run", "organization": r["org"], "text": f"Run finished, {r['fl']} flag{'' if r['fl'] == 1 else 's'}" + (f", {r['high']} High Risk" if r["high"] else "")})
+        for r in c.execute("SELECT s.ts, s.mode, o.name org, s.high, s.low+s.medium+s.high+s.held fl FROM stats s JOIN workplaces w ON w.id=s.workplace_id JOIN orgs o ON o.id=w.org_id ORDER BY s.ts DESC LIMIT 40"):
+            feed.append({"ts": r["ts"], "kind": "run", "organization": r["org"], "text": ("Live read" if r["mode"] == "live" else "Report finished") + f", {r['fl']} flag{'' if r['fl'] == 1 else 's'}" + (f", {r['high']} High Risk" if r["high"] else "")})
         for r in c.execute("SELECT a.ts, a.actor, a.action, o.name org FROM audit a LEFT JOIN orgs o ON o.id=a.org_id ORDER BY a.ts DESC LIMIT 40"):
             feed.append({"ts": r["ts"], "kind": "login" if r["action"] == "login" else "change", "organization": r["org"],
                          "text": (f"{r['actor']} signed in" if r["action"] == "login" else f"{r['actor']}: {r['action']}")})
     feed.sort(key=lambda x: -x["ts"])
     wkn = lambda a: len([t for t in a if t >= wk])
     return {"days": days, "installs": len(ins), "first_opens": len(fo), "downloads": len(dls), "installs_week": wkn(ins), "downloads_week": wkn(dls),
-            "workplaces": total, "active_workplaces": act, "quiet_workplaces": total - act, "runs": len(runs), "flags": flags["f"], "high": flags["h"], "cost": cost,
+            "workplaces": total, "active_workplaces": act, "quiet_workplaces": total - act, "runs": len(runs), "runs_live": live_runs, "runs_report": len(runs) - live_runs, "flags": flags["f"], "high": flags["h"], "cost": cost,
             "series": {"installs": _bins(ins, since, now), "downloads": _bins(dls, since, now), "runs": _bins(runs, since, now), "flags": _bins(flag_ts, since, now)},
             "feed": feed[:40]}
 
@@ -501,9 +513,11 @@ def audit_log(limit=100, org_id=None):
         if org_id: q += " WHERE a.org_id=?"; args.append(org_id)
         return [{"ts": r["ts"], "actor": r["actor"], "action": r["action"], "target": r["target"], "organization": r["org"]} for r in c.execute(q + " ORDER BY a.ts DESC, a.id DESC LIMIT ?", [*args, limit])]
 
-# ---- price: usage at list price (provider cost plus a markup) and an optional one-time Deciphier fee
-PRICE_DEFAULTS = {"markup_pct": 100, "deciphier_cents": 1599, "min_monthly_cents": 0}
-PRICE_LIMITS = {"markup_pct": (0, 1000), "deciphier_cents": (0, 100000), "min_monthly_cents": (0, 1000000)}
+# ---- price: one monthly fee that follows usage, in two lines: Live (a chat read as it happens) and Reports (finished chats and files).
+# AI cost passes through at the engine's list price, with a markup per line that is 0 by default (no margin). An optional fee per 1,000 messages read can be set per line.
+# Word rules and Ollama on the customer's machine have no AI cost. Deciphier is a one-time optional fee.
+PRICE_DEFAULTS = {"report_markup_pct": 0, "live_markup_pct": 0, "report_per_1k_cents": 0, "live_per_1k_cents": 0, "min_monthly_cents": 0, "deciphier_cents": 1599}
+PRICE_LIMITS = {"report_markup_pct": (0, 1000), "live_markup_pct": (0, 1000), "report_per_1k_cents": (0, 100000), "live_per_1k_cents": (0, 100000), "min_monthly_cents": (0, 1000000), "deciphier_cents": (0, 100000)}
 
 def get_settings():
     with db() as c:
@@ -520,29 +534,40 @@ def set_settings(**kw):
     return get_settings()
 
 def price_list():
-    """What a customer pays per 1 million tokens: the provider price plus the markup."""
-    s, pr = get_settings(), pricing(); f = 1 + s["markup_pct"] / 100
-    return {"currency": pr["currency"], "prices_confirmed": pr["confirmed"], "markup_pct": s["markup_pct"],
-            "models": [{"model": m, "cost_in": p["in"], "cost_out": p["out"], "price_in": round(p["in"] * f, 2), "price_out": round(p["out"] * f, 2)} for m, p in pr["models"].items()]}
+    """Every engine with the provider's price per 1 million tokens and what a customer pays on each line (Reports, Live)."""
+    s, pr = get_settings(), pricing(); fr, fl = 1 + s["report_markup_pct"] / 100, 1 + s["live_markup_pct"] / 100
+    return {"currency": pr["currency"], "prices_confirmed": pr["confirmed"], "report_markup_pct": s["report_markup_pct"], "live_markup_pct": s["live_markup_pct"],
+            "report_per_1k_cents": s["report_per_1k_cents"], "live_per_1k_cents": s["live_per_1k_cents"],
+            "models": [{"model": m, "label": p.get("label", m), "provider": p.get("provider", ""), "cost_in": p["in"], "cost_out": p["out"],
+                        "report_in": round(p["in"] * fr, 2), "report_out": round(p["out"] * fr, 2), "live_in": round(p["in"] * fl, 2), "live_out": round(p["out"] * fl, 2)} for m, p in pr["models"].items()]}
+
+def _line(c, org_id, mode, days, since, markup_pct, per_1k_cents):
+    u = _usage_rows(c, "AND w.org_id=? AND u.mode=?", [org_id, mode], days)
+    st = c.execute("SELECT COUNT(*) n, COALESCE(SUM(s.chats),0) m FROM stats s JOIN workplaces w ON w.id=s.workplace_id WHERE w.org_id=? AND s.mode=? AND s.ts>=?", (org_id, mode, since)).fetchone()
+    cost_c = round(u["cost"] * 100)
+    return {"runs": st["n"], "messages": st["m"], "calls": u["calls"], "tokens": u["tokens"], "ai_cost_cents": cost_c,
+            "usage_cents": round(cost_c * (1 + markup_pct / 100)) + round(st["m"] / 1000 * per_1k_cents)}
 
 def billing(days=30):
-    """Per organization for the last `days`: usage charge (AI cost plus markup, at least the monthly minimum for an Active organization that ran something; Trial is free)
-    and the Deciphier fees recorded in the period."""
+    """Per organization for the last `days`: the monthly fee that follows usage, Live and Reports apart, plus Deciphier fees recorded in the period.
+    An Active organization that ran something pays at least the monthly minimum. Trial is free. There is no margin line: AI cost passes through at the list price."""
     days = max(1, min(int(days), 365)); since = int(time.time()) - days * DAY; s = get_settings(); pr = pricing(); out = []
     with db() as c:
         for o in c.execute("SELECT * FROM orgs ORDER BY name").fetchall():
-            u = _usage_rows(c, "AND w.org_id=?", [o["id"]], days)
-            runs = c.execute("SELECT COUNT(*) FROM stats s JOIN workplaces w ON w.id=s.workplace_id WHERE w.org_id=? AND s.ts>=?", (o["id"], since)).fetchone()[0]
-            cost_c = round(u["cost"] * 100); use_c = round(cost_c * (1 + s["markup_pct"] / 100)); active = runs > 0 or u["calls"] > 0
-            note = ""
+            live = _line(c, o["id"], "live", days, since, s["live_markup_pct"], s["live_per_1k_cents"])
+            rep = _line(c, o["id"], "report", days, since, s["report_markup_pct"], s["report_per_1k_cents"])
+            use_c = live["usage_cents"] + rep["usage_cents"]; active = live["runs"] + rep["runs"] > 0 or live["calls"] + rep["calls"] > 0; note = ""
             if o["status"] == "Trial": use_c, note = 0, "Trial, not billed"
             elif o["status"] == "Active" and active: use_c = max(use_c, s["min_monthly_cents"])
             elif o["status"] == "Paused" and not use_c: note = "Paused"
             p = c.execute("SELECT COALESCE(SUM(qty),0) q, COALESCE(SUM(amount_cents),0) a FROM purchases WHERE org_id=? AND kind='deciphier' AND ts>=?", (o["id"], since)).fetchone()
-            out.append({"id": o["id"], "name": o["name"], "status": o["status"], "runs": runs, "calls": u["calls"], "tokens": u["tokens"], "ai_cost_cents": cost_c,
-                        "usage_cents": use_c, "deciphier_qty": p["q"], "deciphier_cents": p["a"], "total_cents": use_c + p["a"], "note": note})
-    tot = {k: sum(x[k] for x in out) for k in ("runs", "calls", "tokens", "ai_cost_cents", "usage_cents", "deciphier_qty", "deciphier_cents", "total_cents")}
-    tot["margin_cents"] = tot["usage_cents"] - tot["ai_cost_cents"]
+            out.append({"id": o["id"], "name": o["name"], "status": o["status"], "live": live, "report": rep, "runs": live["runs"] + rep["runs"], "messages": live["messages"] + rep["messages"],
+                        "tokens": live["tokens"] + rep["tokens"], "ai_cost_cents": live["ai_cost_cents"] + rep["ai_cost_cents"], "usage_cents": use_c,
+                        "deciphier_qty": p["q"], "deciphier_cents": p["a"], "total_cents": use_c + p["a"], "note": note})
+    keys = ("runs", "messages", "tokens", "ai_cost_cents", "usage_cents", "deciphier_qty", "deciphier_cents", "total_cents")
+    tot = {k: sum(x[k] for x in out) for k in keys}
+    tot["live_messages"] = sum(x["live"]["messages"] for x in out); tot["report_messages"] = sum(x["report"]["messages"] for x in out)
+    tot["live_usage_cents"] = sum(x["live"]["usage_cents"] for x in out); tot["report_usage_cents"] = sum(x["report"]["usage_cents"] for x in out)
     return {"days": days, "currency": pr["currency"], "prices_confirmed": pr["confirmed"], "settings": s, "organizations": out, "totals": tot}
 
 def record_purchase(org_id, kind="deciphier", qty=1, amount_cents=None, note=""):

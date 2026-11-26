@@ -35,12 +35,20 @@
     const a = ACT, wk = a.days === 7 ? 'this period' : 'this week';
     const items = [['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Downloads', fmt(a.downloads), `+${a.downloads_week} ${wk}`, '', a.series.downloads],
       ['Active workplaces', `${a.active_workplaces} of ${a.workplaces}`, a.quiet_workplaces ? `${a.quiet_workplaces} quiet` : 'all active', a.quiet_workplaces ? 'w' : '', null],
-      ['Runs', fmt(a.runs), `${a.days} days`, '', a.series.runs], ['Flags', fmt(a.flags), `${a.high} High Risk`, a.high ? 'w' : '', a.series.flags], ['AI cost', usd(a.cost), 'provider price', '', null]];
+      ['Runs', fmt(a.runs), `${a.runs_live} live · ${a.runs_report} reports`, '', a.series.runs], ['Flags', fmt(a.flags), `${a.high} High Risk`, a.high ? 'w' : '', a.series.flags], ['AI cost', usd(a.cost), 'provider price', '', null]];
     clear($('kpis')).append(...items.map(([l, v, d, c, s]) => h('div', {class: 'card kpi'}, h('div', {class: 'l'}, l), h('div', {class: 'v'}, v), h('div', {class: 'd ' + c}, d), s ? spark(s) : null)));
   }
   function feed() {
     const rows = ACT.feed.filter(e => filt === 'all' || e.kind === filt);
     clear($('feed')).append(...(rows.length ? rows.map(e => h('li', {}, h('span', {class: 't'}, ago(e.ts)), icon(e.kind), h('span', {class: 'e'}, h('b', {}, e.organization || (e.kind === 'login' || e.kind === 'change' ? 'Owner' : 'Anonymous')), ' · ' + e.text))) : [h('li', {}, h('span', {class: 'note'}, 'Nothing yet.'))]));
+  }
+  async function ollama() {
+    const box = clear($('ollama'));
+    try {
+      const o = await api('/api/ollama'), ok = o.reachable && o.model_ready;
+      box.append(h('span', {class: 'dot ' + (ok ? 'ok' : o.reachable ? 'warn' : 'bad')}), h('span', {}, ok ? [h('b', {}, 'Ollama '), 'ready, ' + o.model] : o.advice),
+        ok ? h('span', {}) : h('button', {class: 'ibtn', onclick: async () => { try { await post('/api/ollama/fix', {}); } catch (e) {} setTimeout(ollama, 1500); }}, 'Fix Ollama'));
+    } catch (e) { if (e.message !== 'signed out') box.append(h('span', {class: 'dot bad'}), h('span', {}, 'Could not check Ollama.')); }
   }
   async function fleet() {
     const f = await api('/api/fleet'), box = clear($('fleet')), max = Math.max(1, ...f.versions.map(v => v.workplaces));
@@ -61,24 +69,30 @@
       h('tbody', {}, ...d.log.slice(0, 25).map(x => h('tr', {}, h('td', {}, when(x.ts)), h('td', {}, x.actor), h('td', {}, x.action === 'login' ? 'Signed in' : x.action), h('td', {}, x.organization || '–'), h('td', {}, x.target || '–')))))));
   }
   async function loadMaster() {
-    try { ACT = await api('/api/activity?days=' + days); kpis(); feed(); await Promise.all([fleet(), audit()]); }
+    try { ACT = await api('/api/activity?days=' + days); kpis(); feed(); await Promise.all([fleet(), audit(), ollama()]); }
     catch (e) { if (e.message !== 'signed out') fail($('kpis'), 'Could not load the activity. Reload the page.'); }
   }
 
   /* ---- price ---- */
+  const feeCell = (o, k) => o.note === 'Trial, not billed' ? 'Trial' : money(o[k].usage_cents);
   async function price() {
     try {
       PR = await api('/api/price?days=' + bdays); const s = PR.settings;
-      $('p-markup').value = s.markup_pct; $('p-dec').value = (s.deciphier_cents / 100).toFixed(2); $('p-min').value = Math.round(s.min_monthly_cents / 100);
+      $('p-rm').value = s.report_markup_pct; $('p-lm').value = s.live_markup_pct; $('p-r1k').value = (s.report_per_1k_cents / 100).toFixed(2); $('p-l1k').value = (s.live_per_1k_cents / 100).toFixed(2);
+      $('p-min').value = Math.round(s.min_monthly_cents / 100); $('p-dec').value = (s.deciphier_cents / 100).toFixed(2);
       const tb = q('#bill tbody'), tf = q('#bill tfoot'), b = PR.billing; clear(tb); clear(tf);
-      b.organizations.forEach(o => tb.append(h('tr', {title: o.note}, h('td', {}, o.name), h('td', {}, h('span', {class: 'st ' + o.status}, o.status)), h('td', {class: 'n'}, fmt(o.runs)), h('td', {class: 'n'}, short(o.tokens)),
-        h('td', {class: 'n'}, money(o.ai_cost_cents)), h('td', {class: 'n'}, o.note === 'Trial, not billed' ? 'Trial' : money(o.usage_cents)), h('td', {class: 'n'}, o.deciphier_qty ? `${o.deciphier_qty} × · ${money(o.deciphier_cents)}` : '–'), h('td', {class: 'n'}, money(o.total_cents)))));
-      const t = b.totals; tf.append(h('tr', {}, h('td', {colspan: 2}, 'All organizations'), h('td', {class: 'n'}, fmt(t.runs)), h('td', {class: 'n'}, short(t.tokens)), h('td', {class: 'n'}, money(t.ai_cost_cents)), h('td', {class: 'n'}, money(t.usage_cents)), h('td', {class: 'n'}, money(t.deciphier_cents)), h('td', {class: 'n'}, money(t.total_cents))));
-      $('bill-note').textContent = `Last ${b.days} days. Margin on usage ${money(t.margin_cents)}. ${b.prices_confirmed ? '' : 'Provider prices are estimates until you confirm them in pricing.json. '}Trial organizations are not billed.`;
+      b.organizations.forEach(o => tb.append(h('tr', {title: o.note}, h('td', {}, o.name), h('td', {}, h('span', {class: 'st ' + o.status}, o.status)),
+        h('td', {class: 'n'}, fmt(o.live.messages)), h('td', {class: 'n'}, o.note === 'Trial, not billed' ? 'Trial' : money(o.live.usage_cents)),
+        h('td', {class: 'n'}, fmt(o.report.messages)), h('td', {class: 'n'}, o.note === 'Trial, not billed' ? 'Trial' : money(o.report.usage_cents)),
+        h('td', {class: 'n'}, money(o.ai_cost_cents)), h('td', {class: 'n'}, o.deciphier_qty ? `${o.deciphier_qty} × · ${money(o.deciphier_cents)}` : '–'), h('td', {class: 'n'}, money(o.total_cents)))));
+      const t = b.totals; tf.append(h('tr', {}, h('td', {colspan: 2}, 'All organizations'), h('td', {class: 'n'}, fmt(t.live_messages)), h('td', {class: 'n'}, money(t.live_usage_cents)), h('td', {class: 'n'}, fmt(t.report_messages)), h('td', {class: 'n'}, money(t.report_usage_cents)),
+        h('td', {class: 'n'}, money(t.ai_cost_cents)), h('td', {class: 'n'}, money(t.deciphier_cents)), h('td', {class: 'n'}, money(t.total_cents))));
+      $('bill-note').textContent = `Last ${b.days} days. The fee is the AI cost at list price plus any markup and per-1,000-message fee you set, Live and Reports apart. ${b.prices_confirmed ? '' : 'Engine prices are estimates until you confirm them in pricing.json. '}Trial organizations are not billed.`;
       const pl = PR.price_list, pb = q('#plist tbody'); clear(pb);
-      pl.models.forEach(m => pb.append(h('tr', {}, h('td', {}, m.model), h('td', {class: 'n'}, usd(m.cost_in)), h('td', {class: 'n'}, usd(m.cost_out)), h('td', {class: 'n'}, usd(m.price_in)), h('td', {class: 'n'}, usd(m.price_out)))));
-      $('pl-note').textContent = `Customer price = our cost + ${pl.markup_pct}%. Word rules and Ollama have no AI cost, so they carry no usage charge.`;
-      const sel = $('c-model'), keep = sel.value; clear(sel).append(...pl.models.map(m => h('option', {value: m.model}, m.model))); if (keep) sel.value = keep; calc();
+      pl.models.forEach(m => pb.append(h('tr', {}, h('td', {}, m.label), h('td', {}, m.provider || '–'), h('td', {class: 'n'}, usd(m.cost_in)), h('td', {class: 'n'}, usd(m.cost_out)),
+        h('td', {class: 'n'}, `${usd(m.report_in)} / ${usd(m.report_out)}`), h('td', {class: 'n'}, `${usd(m.live_in)} / ${usd(m.live_out)}`))));
+      $('pl-note').textContent = `${pl.models.length} engines. Reports markup ${pl.report_markup_pct}%, Live markup ${pl.live_markup_pct}%. Ollama and word rules have no AI cost.`;
+      const sel = $('c-model'), keep = sel.value; clear(sel).append(...pl.models.map(m => h('option', {value: m.model}, m.label))); if (keep) sel.value = keep; calc();
       const org = $('d-org'), ok = org.value; clear(org).append(...b.organizations.map(o => h('option', {value: o.id}, o.name))); if (ok) org.value = ok;
       const pc = clear($('purch'));
       pc.append(PR.purchases.length ? h('table', {class: 'tbl'}, h('thead', {}, h('tr', {}, ['When', 'Organization', 'How many', 'Amount'].map(x => h('th', {}, x)))),
@@ -86,10 +100,10 @@
     } catch (e) { if (e.message !== 'signed out') fail($('purch'), 'Could not load the prices.'); }
   }
   function calc() {
-    if (!PR) return; const m = PR.price_list.models.find(x => x.model === $('c-model').value); if (!m) return;
-    const i = Math.max(0, parseFloat($('c-in').value) || 0), o = Math.max(0, parseFloat($('c-out').value) || 0);
-    const cost = i * m.cost_in + o * m.cost_out, charge = i * m.price_in + o * m.price_out;
-    $('c-res').textContent = `Customer pays ${usd(charge)}. Our cost ${usd(cost)}, margin ${usd(charge - cost)}.`;
+    if (!PR) return; const pl = PR.price_list, m = pl.models.find(x => x.model === $('c-model').value); if (!m) return;
+    const live = $('c-mode').value === 'live', i = Math.max(0, parseFloat($('c-in').value) || 0), o = Math.max(0, parseFloat($('c-out').value) || 0), n = Math.max(0, parseFloat($('c-msg').value) || 0);
+    const ai = i * (live ? m.live_in : m.report_in) + o * (live ? m.live_out : m.report_out), fee = n / 1000 * (live ? pl.live_per_1k_cents : pl.report_per_1k_cents) / 100;
+    $('c-res').textContent = `${live ? 'Live' : 'Reports'}: AI ${usd(ai)} + message fee ${usd(fee)} = ${usd(ai + fee)}.`;
   }
 
   window.masterInit = function () {
@@ -100,12 +114,13 @@
     qa('.rng').forEach(b => b.addEventListener('click', () => { days = +b.dataset.r; qa('.rng').forEach(x => x.setAttribute('aria-pressed', String(x === b))); loadMaster(); }));
     qa('.evf').forEach(b => b.addEventListener('click', () => { filt = b.dataset.e; qa('.evf').forEach(x => x.setAttribute('aria-pressed', String(x === b))); if (ACT) feed(); }));
     qa('.brg').forEach(b => b.addEventListener('click', () => { bdays = +b.dataset.r; qa('.brg').forEach(x => x.setAttribute('aria-pressed', String(x === b))); price(); }));
-    ['c-model', 'c-in', 'c-out'].forEach(id => $(id).addEventListener('input', calc));
+    ['c-model', 'c-mode', 'c-in', 'c-out', 'c-msg'].forEach(id => $(id).addEventListener('input', calc));
     $('p-save').addEventListener('click', async () => {
-      const msg = $('p-msg'), mk = parseInt($('p-markup').value, 10), dc = Math.round(parseFloat($('p-dec').value) * 100), mn = Math.round(parseFloat($('p-min').value) * 100);
-      if ([mk, dc, mn].some(Number.isNaN)) { msg.textContent = 'Fill in all three prices.'; return; }
+      const msg = $('p-msg'), cents = id => Math.round(parseFloat($(id).value) * 100), whole = id => parseInt($(id).value, 10);
+      const body = {report_markup_pct: whole('p-rm'), live_markup_pct: whole('p-lm'), report_per_1k_cents: cents('p-r1k'), live_per_1k_cents: cents('p-l1k'), min_monthly_cents: cents('p-min'), deciphier_cents: cents('p-dec')};
+      if (Object.values(body).some(Number.isNaN)) { msg.textContent = 'Fill in every price.'; return; }
       if (!confirm('Change the prices for every organization?')) return;
-      try { await post('/api/price', {markup_pct: mk, deciphier_cents: dc, min_monthly_cents: mn}); msg.textContent = 'Saved.'; price(); } catch (e) { msg.textContent = e.message; }
+      try { await post('/api/price', body); msg.textContent = 'Saved.'; price(); } catch (e) { msg.textContent = e.message; }
     });
     $('d-add').addEventListener('click', async () => {
       const msg = $('d-msg'); try { await post('/api/purchases', {org_id: $('d-org').value, qty: parseInt($('d-qty').value, 10) || 1}); msg.textContent = 'Recorded.'; price(); } catch (e) { msg.textContent = e.message; }

@@ -5,6 +5,10 @@ SERVICES = {
     "word_rules": {"label": "Word rules", "role": "Backup", "ai": False},
     "anthropic_api": {"label": "Anthropic API", "role": "Optional", "ai": True},
     "openai_api": {"label": "OpenAI API", "role": "Optional", "ai": True},
+    "google_api": {"label": "Google API", "role": "Optional", "ai": True},
+    "mistral_api": {"label": "Mistral API", "role": "Optional", "ai": True},
+    "deepseek_api": {"label": "DeepSeek API", "role": "Optional", "ai": True},
+    "xai_api": {"label": "xAI API", "role": "Optional", "ai": True},
     "transcription": {"label": "Transcription", "role": "Feature", "ai": False},
     "file_uploads": {"label": "File uploads", "role": "Feature", "ai": False},
 }

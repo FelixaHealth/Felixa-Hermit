@@ -1,7 +1,7 @@
 """The Hermit engine runs behind Felixa Hermit. A chat file goes to the engine; only the NUMBERS are kept, the text is dropped.
 Readers, in order: Ollama (the Hermit engine's AI reader), then the Claude login ONLY when the owner switches it on (HERMIT_CLAUDE_LOGIN=1, for testing, made-up chats), then the word rules (backup).
 HERMIT_READER=auto (default) | ollama | claude_login | rules forces one reader. The Claude login sends the chat text to Anthropic: the owner's switch is the consent, and it is never on by default."""
-import json, os, time, urllib.request, uuid
+import json, os, shutil, subprocess, threading, time, urllib.request, uuid
 import store
 
 BASE = os.environ.get("HERMIT_ENGINE_URL", "http://127.0.0.1:8795").rstrip("/")
@@ -98,3 +98,54 @@ def analyse(org_id, workplace, filename, data, days=None, timeout=1800):
     try: store.touch_fleet(org_id, workplace, os.environ.get("HERMIT_VERSION", ""), os.environ.get("HERMIT_ENGINE_VERSION", ""), st["engine"])
     except Exception: pass                                           # a missing version note never fails a chat that was already read
     return {**nums, **extra, "engine": st["engine"]}
+
+
+# ---- Ollama must work: it is the reader that learns from the Teach answers. These check it, and on the machine the dashboard runs on, start it and pull its model.
+def ollama_url(): return (os.environ.get("HERMIT_OLLAMA_URL") or os.environ.get("OLLAMA_URL") or "http://127.0.0.1:11434").rstrip("/")
+def ollama_model(): return os.environ.get("HERMIT_OLLAMA_MODEL") or "qwen2.5:14b"
+
+def ollama_status(timeout=3):
+    """{reachable, model, model_ready, models, url, advice}: plain words for the owner on what to do when Ollama is not ready."""
+    url, model = ollama_url(), ollama_model()
+    try:
+        with urllib.request.urlopen(url + "/api/tags", timeout=timeout) as r: names = [str(m.get("name", "")) for m in json.loads(r.read()).get("models", [])]
+    except Exception:
+        how = " Fix Ollama can start it on this machine." if shutil.which("ollama") else " It is not installed on this machine: install it from ollama.com."
+        return {"reachable": False, "model": model, "model_ready": False, "models": [], "url": url, "advice": "Ollama does not answer. Start it with: ollama serve." + how}
+    ready = any(n == model or n == model + ":latest" for n in names)
+    return {"reachable": True, "model": model, "model_ready": ready, "models": names[:20], "url": url,
+            "advice": f"Ready: {model}." if ready else f"Ollama runs but does not have {model}. Get it with: ollama pull {model}"}
+
+_fix_lock = threading.Lock(); _fix_at = {"serve": 0.0, "pull": 0.0}
+
+def ollama_fix(cooldown=120):
+    """Best effort on this machine: start `ollama serve` when it is installed and silent, and pull the model when it is missing. Each step at most once per `cooldown` seconds.
+    Returns the new status and `did`: what was started."""
+    did = []; st = ollama_status(2); exe = shutil.which("ollama")
+    if not exe: return {**st, "did": did}
+    with _fix_lock:
+        now = time.time()
+        if not st["reachable"] and now - _fix_at["serve"] > cooldown:
+            _fix_at["serve"] = now
+            try: subprocess.Popen([exe, "serve"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True); did.append("started")
+            except OSError: pass
+            for _ in range(20):
+                time.sleep(0.5)
+                if ollama_status(1)["reachable"]: break
+        st = ollama_status(2)
+        if st["reachable"] and not st["model_ready"] and now - _fix_at["pull"] > cooldown:
+            _fix_at["pull"] = now; did.append("pulling")
+            threading.Thread(target=lambda: subprocess.run([exe, "pull", st["model"]], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL), daemon=True).start()
+    return {**ollama_status(2), "did": did}
+
+def start_watchdog(interval=60):
+    """Every minute: when Ollama is not ready, try to fix it. Off with HERMIT_OLLAMA_WATCHDOG=0 (for example when Ollama runs on another machine)."""
+    if os.environ.get("HERMIT_OLLAMA_WATCHDOG", "1") == "0": return None
+    def loop():
+        while True:
+            try:
+                st = ollama_status(3)
+                if not (st["reachable"] and st["model_ready"]): ollama_fix()
+            except Exception: pass
+            time.sleep(interval)
+    t = threading.Thread(target=loop, daemon=True, name="ollama-watchdog"); t.start(); return t

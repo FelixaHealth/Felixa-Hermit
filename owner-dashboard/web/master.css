@@ -81,3 +81,6 @@ body.master .tag.have{color:var(--ok);background:transparent;border:1px solid rg
 .frow .bar.w0{width:0%}.frow .bar.w5{width:5%}.frow .bar.w10{width:10%}.frow .bar.w15{width:15%}.frow .bar.w20{width:20%}.frow .bar.w25{width:25%}.frow .bar.w30{width:30%}.frow .bar.w35{width:35%}.frow .bar.w40{width:40%}.frow .bar.w45{width:45%}.frow .bar.w50{width:50%}.frow .bar.w55{width:55%}.frow .bar.w60{width:60%}.frow .bar.w65{width:65%}.frow .bar.w70{width:70%}.frow .bar.w75{width:75%}.frow .bar.w80{width:80%}.frow .bar.w85{width:85%}.frow .bar.w90{width:90%}.frow .bar.w95{width:95%}.frow .bar.w100{width:100%}
 
 body.master .row input[type=number]{width:84px;text-align:right}
+
+.fgrid3{display:grid;grid-template-columns:1fr 130px 130px;gap:8px 12px;align-items:center;margin-bottom:10px}.colh{color:var(--gold);font-size:11px;text-transform:uppercase;letter-spacing:.06em;text-align:right}
+.ollama{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;min-height:34px;border-bottom:1px solid var(--line);margin-bottom:4px}

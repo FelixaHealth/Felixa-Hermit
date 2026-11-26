@@ -25,13 +25,14 @@ def seed():
                 lo, me, hi, he = lv
                 ts = now - d * 86400 - 3600 - (30 * 86400 if status == "Paused" else 0) * 0
                 if status == "Paused": ts -= 12 * 86400
-                store.record_stats(oid, wname, ch, lo, me, hi, he, ts=ts)
-                store.record_usage(oid, wname, "hermit_engine", ch, 0, 0, ts=ts)
+                md = "live" if (oid == "harbor" and wname == "Community Discord") else "report"      # one workplace is read live, the others in reports
+                store.record_stats(oid, wname, ch, lo, me, hi, he, ts=ts, mode=md)
+                store.record_usage(oid, wname, "hermit_engine", ch, 0, 0, ts=ts, mode=md)
                 store.record_usage(oid, wname, "word_rules", round(ch * 0.02), 0, 0, ts=ts)
                 store.record_usage(oid, wname, "transcription", round(ch * 0.01), 0, 0, ts=ts)
                 store.record_usage(oid, wname, "file_uploads", round(ch * 0.005), 0, 0, ts=ts)
                 if oid == "harbor":
-                    c = round(ch * 0.05); store.record_usage(oid, wname, "anthropic_api", c, round(c * 2000), round(c * 500), "claude-haiku-5-5", ts=ts)
+                    c = round(ch * 0.05); store.record_usage(oid, wname, "anthropic_api", c, round(c * 2000), round(c * 500), "claude-haiku-5-5", ts=ts, mode=md)
                 if oid == "lakeview":
                     c = round(ch * 0.03); store.record_usage(oid, wname, "openai_api", c, round(c * 1800), round(c * 400), "gpt-5-mini", ts=ts)
 

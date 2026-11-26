@@ -27,9 +27,17 @@ The dashboard page is Hermit Master, with three tabs: **Master** (installs, down
 - **Owner-only API:** `GET /api/activity?days=`, `/api/fleet`, `/api/audit?org=`, `/api/price?days=`; `POST /api/price` `{markup_pct, deciphier_cents, min_monthly_cents}`; `POST /api/purchases` `{org_id, qty}`. Sign-ins and every change are in the audit log.
 
 ## Price
-- **Usage:** the AI reading at list price = provider price (`pricing.json`) plus `markup_pct` (default 100). Word rules and Ollama on the customer's machine have no AI cost and no usage charge. Trial organizations are not billed. An Active organization that ran something pays at least `min_monthly_cents` (default 0).
+- **One monthly fee that follows usage**, billed in arrears. The AI cost passes through at the engine's list price (`pricing.json`, 15 engines: Anthropic, OpenAI, Google, Mistral, DeepSeek, xAI). **No margin is added by default**: both markups are 0. You can set a markup and a fee per 1,000 messages read.
+- **Live and Reports are priced apart.** Live is a chat read as it happens; Reports are finished chats and files. Send `"mode": "live"` (default `"report"`) with `POST /api/stats` and `/api/usage`. Each line has its own markup (`live_markup_pct`, `report_markup_pct`) and its own fee per 1,000 messages (`live_per_1k_cents`, `report_per_1k_cents`). The Price tab shows both for every organization.
+- Word rules and Ollama on the customer's machine have no AI cost. Trial organizations are not billed. An Active organization that ran something pays at least `min_monthly_cents` (default 0).
 - **Deciphier:** one time and optional, `deciphier_cents` (default 1599, that is $15.99). The owner records each purchase on the Price tab.
-- **Not built:** collecting payment and sending invoices. The Price tab shows what each organization owes for the period.
+- **Not built:** collecting payment and sending invoices. The new engines' prices come from the app's Usage page and are estimates until `"confirmed"` is set to true in `pricing.json`.
+
+## Ollama always works
+Ollama is the reader that learns from the Teach answers, so Hermit keeps it running:
+- The Master tab shows whether Ollama answers and has the model (`HERMIT_OLLAMA_MODEL`, default `qwen2.5:14b`), with plain advice and a **Fix Ollama** button. `GET /api/ollama`, `POST /api/ollama/fix` (owner only; the fix is in the audit log).
+- On the machine the dashboard runs on, a watchdog checks every minute. If Ollama is installed but silent it starts `ollama serve`, and if the model is missing it runs `ollama pull`. Each step at most once every 2 minutes. Switch it off with `HERMIT_OLLAMA_WATCHDOG=0` when Ollama runs on another machine (it can only be restarted there).
+- `deploy/docker-compose.yml` now defaults to `HERMIT_READER=ollama`: Ollama reads, and when it is down nothing is read and Master says so, instead of falling back to word rules and teaching nothing. It also has an optional `ollama` service (`--profile local-ollama`). The compose changes are not tried here.
 
 ## Tests
 `python3 -m unittest tests.test_hermit tests.test_master` (or `python -m pytest -q tests`)
