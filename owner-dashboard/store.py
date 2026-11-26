@@ -40,6 +40,7 @@ def conn():
         app_version TEXT NOT NULL DEFAULT '', engine_version TEXT NOT NULL DEFAULT '', reader TEXT NOT NULL DEFAULT '');
     CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS addons(org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE, addon TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 0, ts INTEGER NOT NULL, PRIMARY KEY(org_id, addon));
+    CREATE TABLE IF NOT EXISTS org_sources(org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE, source TEXT NOT NULL, secret TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY(org_id, source));
     CREATE TABLE IF NOT EXISTS purchases(id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE,
         kind TEXT NOT NULL, qty INTEGER NOT NULL, amount_cents INTEGER NOT NULL, note TEXT NOT NULL DEFAULT '');
     """)
@@ -517,7 +518,7 @@ def audit_log(limit=100, org_id=None):
 # ---- price: one monthly fee that follows usage, in two lines: Live (a chat read as it happens) and Reports (finished chats and files).
 # AI cost passes through at the engine's list price, with a markup per line that is 0 by default (no margin). An optional fee per 1,000 messages read can be set per line.
 # Word rules and Ollama on the customer's machine have no AI cost. Deciphier is a one-time optional fee.
-PRICE_DEFAULTS = {"report_markup_pct": 0, "live_markup_pct": 0, "report_per_1k_cents": 0, "live_per_1k_cents": 0, "min_monthly_cents": 0, "deciphier_cents": 1599, "environment_per_use_cents": 5}
+PRICE_DEFAULTS = {"report_markup_pct": 0, "live_markup_pct": 0, "report_per_1k_cents": 0, "live_per_1k_cents": 0, "min_monthly_cents": 0, "deciphier_cents": 1599, "environment_per_use_cents": 500}
 PRICE_LIMITS = {"report_markup_pct": (0, 1000), "live_markup_pct": (0, 1000), "report_per_1k_cents": (0, 100000), "live_per_1k_cents": (0, 100000), "min_monthly_cents": (0, 1000000), "deciphier_cents": (0, 100000), "environment_per_use_cents": (0, 10000)}
 
 def get_settings():
@@ -612,3 +613,27 @@ def list_addons():
     with db() as c:
         return [{"org_id": r["id"], "organization": r["name"], "environment": bool(r["e"])} for r in c.execute(
             "SELECT o.id, o.name, (SELECT enabled FROM addons a WHERE a.org_id=o.id AND a.addon='environment') e FROM orgs o ORDER BY o.name")]
+
+
+# ---- sources an organization connects for Environment Setup. The secret is stored here and never returned: lists show only that a source is connected.
+SOURCE_KINDS = ("youtube", "twitch", "reddit")
+
+def set_org_source(org_id, source, secret):
+    if source not in SOURCE_KINDS: raise ValueError("unknown source")
+    secret = str(secret or "").strip()
+    if not 8 <= len(secret) <= 300: raise ValueError("A key is 8 to 300 characters")
+    if source != "youtube" and not re.fullmatch(r"[^:\s]+:[^:\s]+", secret): raise ValueError("Write it as id:secret")
+    with db() as c:
+        if not c.execute("SELECT 1 FROM orgs WHERE id=?", (org_id,)).fetchone(): raise ValueError("unknown organization")
+        c.execute("INSERT OR REPLACE INTO org_sources(org_id,source,secret,ts) VALUES(?,?,?,?)", (org_id, source, secret, int(time.time())))
+
+def remove_org_source(org_id, source):
+    if source not in SOURCE_KINDS: raise ValueError("unknown source")
+    with db() as c: c.execute("DELETE FROM org_sources WHERE org_id=? AND source=?", (org_id, source))
+
+def org_sources(org_id):
+    with db() as c: got = {r["source"]: r["ts"] for r in c.execute("SELECT source, ts FROM org_sources WHERE org_id=?", (org_id,))}
+    return [{"source": k, "connected": k in got, "since": got.get(k)} for k in SOURCE_KINDS]
+
+def org_source_secrets(org_id):
+    with db() as c: return {r["source"]: r["secret"] for r in c.execute("SELECT source, secret FROM org_sources WHERE org_id=?", (org_id,))}

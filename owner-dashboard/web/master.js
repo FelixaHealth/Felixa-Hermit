@@ -98,7 +98,7 @@
       ev.append(...b.organizations.map(o => { const on = o.environment.enabled;
         return h('div', {class: 'envrow'}, h('span', {}, o.name), h('span', {class: 'muted'}, `${fmt(o.environment.searches)} searches · ${money(o.environment.cents)}`),
           h('button', {class: 'ibtn' + (on ? ' pri' : ''), 'aria-pressed': String(on), onclick: async () => {
-            if (!confirm(`${on ? 'Turn off' : 'Turn on'} Environment research for ${o.name}?`)) return;
+            if (!confirm(`${on ? 'Turn off' : 'Turn on'} Environment Setup for ${o.name}?`)) return;
             try { await post('/api/addons', {org_id: o.id, addon: 'environment', enabled: !on}); price(); } catch (e) { fail($('envs'), e.message); } }}, on ? 'On' : 'Off')); }));
       const pc = clear($('purch'));
       pc.append(PR.purchases.length ? h('table', {class: 'tbl'}, h('thead', {}, h('tr', {}, ['When', 'Organization', 'How many', 'Amount'].map(x => h('th', {}, x)))),

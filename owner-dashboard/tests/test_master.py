@@ -181,8 +181,8 @@ class T(unittest.TestCase):
         row = lambda: {o["id"]: o for o in store.billing(30)["organizations"]}["me-a"]
         self.assertFalse(store.addon_on("me-a", "environment")); self.assertEqual(row()["environment"], {"enabled": False, "searches": 200, "cents": 0})   # off: nothing billed
         store.set_addon("me-a", "environment", True)
-        self.assertEqual(row()["environment"]["cents"], 1000)                                                               # 200 uses at 5 cents each
-        self.assertEqual(row()["usage_cents"], 1000)
+        self.assertEqual(row()["environment"]["cents"], 100000)                                                           # 200 setups at $5 each
+        self.assertEqual(row()["usage_cents"], 100000)
         store.set_settings(environment_per_use_cents=0); self.assertEqual(row()["environment"]["cents"], 0)               # the owner can make it free
         store.set_settings(**store.PRICE_DEFAULTS)
         for bad in (("x", "environment", True), ("me-a", "other", True), ("me-a", "environment", 1)):
@@ -228,8 +228,40 @@ class T(unittest.TestCase):
             s, d, _ = self.call("POST", "/api/environment/lookup", {"org_id": "me-c", "name": "<script>"}, key); self.assertEqual(d["status"], "bad_name")
             s, _, _ = self.call("POST", "/api/environment/lookup", {"org_id": "me-c", "name": "Raid Game"}, {"X-Hermit-Key": "wrong"}); self.assertEqual(s, 401)
             b = {o["id"]: o for o in store.billing(30)["organizations"]}["me-c"]["environment"]
-            self.assertEqual((b["searches"], b["cents"]), (4, 20))                       # four real lookups at 5 cents; the bad name is not billed
+            self.assertEqual((b["searches"], b["cents"]), (4, 2000))                     # four real setups at $5; the bad name is not billed
         finally: environment.fetch, environment.BRAVE_KEY = old
+
+    def test_org_sources_are_connected_by_the_org_admin_and_feed_the_lookup(self):
+        import environment
+        self._org("me-d", "Active")
+        with store.db() as c: c.execute("INSERT OR REPLACE INTO memberships VALUES(?,?,?)", ("master-cust@example.com", "me-d", "admin"))
+        s, d, _ = self.call("POST", "/api/orgs/me-d/sources", {"source": "youtube", "secret": "AIzaFAKEKEY12345"}, self.cust); self.assertEqual(s, 200)
+        s, d, _ = self.call("GET", "/api/orgs/me-d/sources", None, self.cust)
+        self.assertEqual({x["source"]: x["connected"] for x in d["sources"]}, {"youtube": True, "twitch": False, "reddit": False}); self.assertNotIn("FAKEKEY", json.dumps(d))   # the key is never shown
+        s, _, _ = self.call("POST", "/api/orgs/me-d/sources", {"source": "twitch", "secret": "nocolonhere"}, self.cust); self.assertEqual(s, 400)
+        s, _, _ = self.call("POST", "/api/orgs/me-d/sources", {"source": "nope", "secret": "abcdefghij"}, self.cust); self.assertEqual(s, 400)
+        s, _, _ = self.call("GET", "/api/orgs/mm1/sources", None, {}); self.assertIn(s, (401, 403, 404))
+        calls = []
+        def fake(url, headers=None):
+            calls.append(url)
+            if "wbsearchentities" in url: return {"search": []}
+            if "youtube/v3/search" in url: return {"items": [{"snippet": {"description": "Official channel"}, "id": {"videoId": "v1"}}]}
+            if "commentThreads" in url: return {"items": [{"snippet": {"topLevelComment": {"snippet": {"textDisplay": "toxic raids", "authorDisplayName": "SomeoneReal"}}}}] * 3}
+            raise AssertionError(url)
+        old = environment.fetch; environment.fetch = fake
+        try:
+            r = environment.lookup("Raid Game", store.org_source_secrets("me-d"))
+            self.assertEqual((r["status"], r["source"]), ("found", "Connected sources")); self.assertEqual(len(r["deep"]["youtube"]["comments"]), 3)
+            self.assertNotIn("SomeoneReal", json.dumps(r))                                  # no author names
+            def boom(url, headers=None):
+                if "wbsearchentities" in url: return {"search": []}
+                raise OSError("key=AIzaFAKEKEY12345")
+            environment.fetch = boom; r = environment.lookup("Raid Game", store.org_source_secrets("me-d"))
+            self.assertEqual(r["status"], "not_found"); self.assertNotIn("FAKEKEY", json.dumps(r))                      # a failing source never shows its key
+        finally: environment.fetch = old
+        s, _, _ = self.call("POST", "/api/orgs/me-d/sources", {"source": "youtube", "remove": True}, self.cust); self.assertEqual(s, 200)
+        self.assertEqual(store.org_source_secrets("me-d"), {})
+        self.assertTrue(any(a["action"] == "source.connect" for a in store.audit_log(80)))
 
     def test_billing_is_pass_through_and_live_and_reports_apart(self):
         self._org("mb-a", "Active"); self._org("mb-t", "Trial")

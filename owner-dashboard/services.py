@@ -9,7 +9,7 @@ SERVICES = {
     "mistral_api": {"label": "Mistral API", "role": "Optional", "ai": True},
     "deepseek_api": {"label": "DeepSeek API", "role": "Optional", "ai": True},
     "xai_api": {"label": "xAI API", "role": "Optional", "ai": True},
-    "environment_search": {"label": "Environment research", "role": "Optional add-on", "ai": False},
+    "environment_search": {"label": "Environment Setup", "role": "Optional add-on", "ai": False},
     "transcription": {"label": "Transcription", "role": "Feature", "ai": False},
     "file_uploads": {"label": "File uploads", "role": "Feature", "ai": False},
 }

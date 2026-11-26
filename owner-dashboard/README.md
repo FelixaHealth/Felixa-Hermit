@@ -52,10 +52,12 @@ Ollama is the reader that learns from the Teach answers, so Hermit keeps it runn
 - **Training:** on the Mac. Owner tools has two download links (training file, held-out file). `../accuracy/train_on_mac/README.md` has the steps.
 
 
-## Environment research (optional add-on)
+## Environment Setup (optional add-on)
 
 Off for every organization. The owner turns it on per organization in the Price tab (`POST /api/addons`, audited). The app asks `POST /api/addoncheck`, then `POST /api/environment/lookup` with `{org_id, workplace, name}` and `X-Hermit-Key`.
 
-Free sources come first: Wikidata, then Wikipedia. A Wikidata match that is a human is refused, so people are never researched. Only when both find nothing and `HERMIT_BRAVE_KEY` is set does a paid Brave search run. Only the place name leaves the server.
+**Fee:** each setup is billed once at `environment_per_use_cents` (default 500, that is $5), whichever sources answer. Set it to 0 to include it free. Trial organizations are not billed. A name that fails validation is not billed.
 
-Every lookup is recorded as one use of `environment_search` and billed per use (`environment_per_use_cents`, default 5 cents), whichever source answered. Set it to 0 to include it free. Trial organizations are not billed.
+**Free sources first:** Wikidata, then Wikipedia. A Wikidata match that is a human is refused, so people are never researched. Only when both find nothing and `HERMIT_BRAVE_KEY` is set does a paid Brave search run. Only the place name leaves the server.
+
+**Sources each organization connects:** an admin of the organization (or the owner) adds a key in the organization panel, under Sources (`GET/POST /api/orgs/<id>/sources`, audited). YouTube takes an API key. Twitch and Reddit take `client id:secret`. Reddit access for commercial use needs the organization's own agreement with Reddit. Keys are stored in `hermit.db`, never shown again, and used only for that organization's lookups. Only aggregated text comes back, with no author names or handles: YouTube channel description and comment text, Twitch category counts, languages and tags (no chat, no channel names), Reddit community description and top post titles. A source that fails reports an error and never shows its key.

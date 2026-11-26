@@ -133,6 +133,10 @@ class H(BaseHTTPRequestHandler):
             if m:
                 if self._role(who, m.group(1)) not in ("owner", "admin"): return self._err(404, "Not found")
                 return self._json(200, store.members(m.group(1)))
+            m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/sources", p)
+            if m:
+                if self._role(who, m.group(1)) not in ("owner", "admin"): return self._err(404, "Not found")
+                return self._json(200, {"sources": store.org_sources(m.group(1)), "enabled": store.addon_on(m.group(1), "environment")})
             m = re.fullmatch(r"/api/chats/([A-Za-z0-9_-]+)", p)
             if m:
                 j = _jobs.get(m.group(1))
@@ -177,6 +181,8 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/password": return self._password()
             m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/(?:members/(role|remove|reset)|invites/(revoke))", p)
             if m: return self._people(m.group(1), m.group(2) or "revoke")
+            m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/sources", p)
+            if m: return self._sources(m.group(1))
             m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/(invites|workplaces)", p)
             if m: return self._org_action(m.group(1), m.group(2))
             m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/workplaces/(\d+)/chats", p)
@@ -261,7 +267,7 @@ class H(BaseHTTPRequestHandler):
         b = self._body(); org = str(b.get("org_id") or "")
         if not store.addon_on(org, "environment"): return self._err(403, "Environment research is not turned on for this organization")
         wp = store.find_workplace(org, str(b.get("workplace") or "")) if b.get("workplace") else None
-        r = environment.lookup(b.get("name"))
+        r = environment.lookup(b.get("name"), store.org_source_secrets(org))
         if r["status"] != "bad_name":
             if wp is None:
                 with store.db() as c: row = c.execute("SELECT name FROM workplaces WHERE org_id=? ORDER BY name LIMIT 1", (org,)).fetchone()
@@ -299,6 +305,17 @@ class H(BaseHTTPRequestHandler):
                 store.audit(who[0], "key.reveal", None, str(kid)); return self._json(200, {"secret": sec})
         except (TypeError, ValueError) as e: return self._err(400, str(e) if isinstance(e, ValueError) else "Bad request")
         return self._err(404, "Not found")
+
+    def _sources(self, org):
+        """An admin of the organization (or the owner) connects or removes a source for Environment Setup. The key is never shown again."""
+        who = self._who(); role = self._role(who, org) if who else None
+        if role not in ("owner", "admin"): return self._err(404 if not role else 403, "Not found" if not role else "Only an admin can do this")
+        b = self._body(); src = str(b.get("source") or "")
+        try:
+            if b.get("remove"): store.remove_org_source(org, src); store.audit(who[0], "source.remove", org, src)
+            else: store.set_org_source(org, src, b.get("secret")); store.audit(who[0], "source.connect", org, src)
+        except ValueError as e: return self._err(400, str(e))
+        return self._json(200, {"sources": store.org_sources(org)})
 
     def _org_action(self, org, what):
         who = self._who(); role = self._role(who, org) if who else None

@@ -106,6 +106,24 @@ function peopleSection(id, post, msg) {
   reload(); box.reload = reload; return box;
 }
 
+const SRC = {youtube: ['YouTube', 'API key'], twitch: ['Twitch', 'client id:secret'], reddit: ['Reddit', 'client id:secret']};
+function sourcesSection(id, post, msg) {
+  const box = h('div', {class: 'people'});
+  const reload = async () => {
+    try {
+      const d = await api(`/api/orgs/${id}/sources`);
+      clear(box).append(h('h4', {}, 'Sources for Environment Setup' + (d.enabled ? '' : ' (not turned on)')), ...d.sources.map(x => {
+        const inp = h('input', {type: 'password', autocomplete: 'off', placeholder: SRC[x.source][1], 'aria-label': SRC[x.source][0] + ' key', maxlength: 300});
+        const go = async body => { try { await post(`/api/orgs/${id}/sources`, body); msg.textContent = body.remove ? 'Removed.' : 'Connected.'; reload(); } catch (e) { msg.textContent = e.message; } };
+        return h('div', {class: 'person'}, h('span', {class: 'em'}, SRC[x.source][0] + (x.connected ? ' · connected' : ' · not connected')), inp,
+          h('button', {class: 'ibtn', onclick: () => { if (!inp.value.trim()) { msg.textContent = 'Paste the key first.'; return; } go({source: x.source, secret: inp.value.trim()}); }}, x.connected ? 'Replace' : 'Connect'),
+          ...(x.connected ? [h('button', {class: 'ibtn', onclick: () => { if (confirm('Remove the ' + SRC[x.source][0] + ' connection?')) go({source: x.source, remove: true}); }}, 'Remove')] : []));
+      }));
+    } catch (e) { clear(box).append(h('p', {class: 'error'}, 'Could not load sources.')); }
+  };
+  reload(); return box;
+}
+
 function orgActions(id) {
   const msg = h('p', {class: 'muted', role: 'status'}, '');
   const wn = h('input', {type: 'text', maxlength: 80, placeholder: 'New workplace name'});
@@ -119,7 +137,7 @@ function orgActions(id) {
     h('h4', {}, 'Invite a person'),
       h('div', {class: 'row'}, em, rl, h('button', {class: 'ibtn', onclick: async () => { try { const d = await post(`/api/orgs/${id}/invites`, {email: em.value, role: rl.value});
         if (d.added) { msg.textContent = 'That person already has an account and now has access.'; link.hidden = true; } else { link.value = location.origin + d.link; link.hidden = false; link.select(); msg.textContent = 'Send this link to the person. It works once and expires in 3 days.'; people.reload(); } } catch (e) { msg.textContent = e.message; } }}, 'Invite')),
-      link, msg, people)];
+      link, msg, people, sourcesSection(id, post, msg))];
 }
 
 function chatForm(org, wid) {
