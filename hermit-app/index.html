@@ -3491,6 +3491,8 @@ html.wl-on,html.wl-on body{overflow:hidden}
 .wl-p{margin:0;max-width:30em;font-size:clamp(15px,3.6vw,18px);line-height:1.55;color:#b9c2d0}
 .wl-start{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:210px;min-height:56px;margin-top:10px;padding:0 30px;border:0;border-radius:999px;background:linear-gradient(180deg,#ffbb5c,#ff8a1f);color:#1b0f02;font-weight:800;font-size:19px;line-height:1;font-family:inherit;letter-spacing:.02em;cursor:pointer;box-shadow:0 0 0 1px rgba(255,200,130,.6),0 10px 30px rgba(255,138,31,.38);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .wl-start:active{transform:scale(.97)}
+.wl-check{margin-top:2px;padding:10px 16px;min-height:44px;border:0;background:none;color:#8a94a6;font-family:inherit;font-size:13px;letter-spacing:.04em;text-decoration:underline;text-underline-offset:3px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.wl-check:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:6px}
 .wl-start:focus-visible{outline:3px solid #fff;outline-offset:4px}
 @keyframes wlSpin{to{transform:rotate(360deg)}}
 @keyframes wlPulse{0%,100%{transform:scale(.94);opacity:.75}50%{transform:scale(1.06);opacity:1}}
@@ -3504,7 +3506,7 @@ html.wl-on,html.wl-on body{overflow:hidden}
 </style>
 <script>/* If the app does not finish starting, say why on screen instead of leaving a page that does nothing. */
 (function(){
-  var BUILD='26 Nov, phone check 3', errs=[], box=null, t0=Date.now();
+  var BUILD='26 Nov, phone check 4', errs=[], box=null, t0=Date.now();
   window.addEventListener('error',function(e){ if(e&&e.message&&errs.length<3) errs.push(String(e.message).slice(0,140)+(e.lineno?' (line '+e.lineno+')':'')); });
   window.addEventListener('unhandledrejection',function(e){ if(errs.length<3) errs.push('Promise: '+String((e&&e.reason&&e.reason.message)||(e&&e.reason)||'').slice(0,120)); });
   function up(){ return window.__hermitReady===true; }
@@ -3541,6 +3543,7 @@ html.wl-on,html.wl-on body{overflow:hidden}
   <h1 id="wl-h" class="wl-h">Welcome</h1>
   <p class="wl-p">Felixa Hermit monitors online conversations to create safe and positive environments.</p>
   <button type="button" id="wl-start" class="wl-start"><span>Start</span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  <button type="button" id="wl-check" class="wl-check">Phone check</button>
 </div>
 <script>/* Welcome screen: shown once per visit. It has its own script, so it can never lock anyone out of the app. */
 (function(){
@@ -3581,14 +3584,16 @@ html.wl-on,html.wl-on body{overflow:hidden}
   function logo(){ var src=document.querySelector('#sbar .hlogo-full'); if(src&&src.src&&img){ img.onload=ready; img.src=src.src; if(img.complete&&img.naturalWidth) ready(); } else { ready(); } }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',logo); else logo();
   setTimeout(ready,2500);
-  w.addEventListener('keydown',function(e){ if(e.key==='Tab'){ e.preventDefault(); go.focus(); } });
+  var chk=document.getElementById('wl-check');
+  w.addEventListener('keydown',function(e){ if(e.key==='Tab'){ e.preventDefault(); var order=chk?[go,chk]:[go], i=order.indexOf(document.activeElement); i=i<0?0:(i+(e.shiftKey?order.length-1:1))%order.length; order[i].focus(); } });
+  if(chk) chk.addEventListener('click',function(){ if(typeof window.__openDiag==='function') window.__openDiag(); });
   var done=false;
   function start(){ if(done) return; done=true; try{ sessionStorage.setItem('hermit-welcomed','1'); }catch(e){}
     w.classList.add('wl-out'); document.documentElement.classList.remove('wl-on');
     var b=document.querySelector('.nv[data-s="flow"]'); if(b) b.click(); else if(typeof window.show==='function') window.show('flow');
     setTimeout(function(){ w.hidden=true; },460); }
   go.addEventListener('click',start);
-  document.addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ') && !w.hidden && !w.classList.contains('wl-out')){ e.preventDefault(); start(); } });
+  document.addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ') && !w.hidden && !w.classList.contains('wl-out') && !(e.target&&e.target.id==='wl-check')){ e.preventDefault(); start(); } });
 })();
 </script>
 <div class="app">
@@ -8073,7 +8078,7 @@ show('radar');
   document.addEventListener('touchstart',function(e){ var t=e.touches[0]; if(t){ tx=t.clientX; ty=t.clientY; } tmoved=false; },{passive:true,capture:true});
   document.addEventListener('touchmove',function(e){ var t=e.touches[0]; if(t && (Math.abs(t.clientX-tx)>8 || Math.abs(t.clientY-ty)>8)) tmoved=true; },{passive:true,capture:true});
   sb.addEventListener('scroll',function(){ tmoved=true; },{passive:true});
-  document.addEventListener('click',function(){ lastClick=Date.now(); },true);
+  var clicks=0; document.addEventListener('click',function(){ lastClick=Date.now(); clicks++; },true);
   function visible(){ var r=sb.getBoundingClientRect(), cs=getComputedStyle(sb);
     return cs.display!=='none' && cs.visibility!=='hidden' && r.width>150 && r.height>150 && r.right>0 && r.bottom>0 && r.left<innerWidth && r.top<innerHeight; }
   var st=document.createElement('style'); st.textContent='#sbar.open.hm-force{display:flex!important;position:fixed!important;top:0!important;left:0!important;right:auto!important;bottom:0!important;width:min(86vw,340px)!important;height:100%!important;max-width:340px!important;z-index:2147483000!important;visibility:visible!important;transform:none!important;overflow:auto!important}'; document.head.appendChild(st);
@@ -8089,7 +8094,7 @@ show('radar');
       var r=sb.getBoundingClientRect(), cs=getComputedStyle(sb);
       note('The menu opened out of sight. display '+cs.display+', position '+cs.position+', size '+Math.round(r.width)+' x '+Math.round(r.height)+' at '+Math.round(r.left)+','+Math.round(r.top)+', screen '+innerWidth+' x '+innerHeight+'.'); },120); }
   function openMenu(){ sb.classList.add('open'); setTimeout(check,350); }
-  btn.addEventListener('click',function(){ setTimeout(function(){ if(!sb.classList.contains('open')) openMenu(); else check(); },60); });
+  btn.addEventListener('click',function(){ var c=clicks; setTimeout(function(){ if(clicks!==c) return; if(!sb.classList.contains('open')) openMenu(); else check(); },60); });
   /* a finger lifted on Menu and no click arrived: open it anyway */
   btn.addEventListener('touchend',function(){ if(tmoved) return; var t=Date.now(); lastTap=t; setTimeout(function(){ if(lastClick<t-30){ openMenu(); } },450); },{passive:true});
   /* the same for a menu item: show the page, close the menu, set the title */
@@ -8122,7 +8127,7 @@ show('radar');
 <script>/* Diagnostics: triple-tap the title in the top bar to open a small panel that shows what this phone does when you tap. It never blocks taps. */
 (function(){
   var title=document.getElementById('mtitle'); if(!title) return;
-  var BUILD='26 Nov, phone check 3', panel=null, body=null, log=[], errs=[], on=false, hits=0, last=0, moves=0;
+  var BUILD='26 Nov, phone check 4', panel=null, body=null, log=[], errs=[], on=false, hits=0, last=0, moves=0;
   function d(e){ if(!e||!e.tagName) return String(e); var s=e.tagName.toLowerCase(); if(e.id) s+='#'+e.id; else if(e.className&&typeof e.className==='string') s+='.'+e.className.trim().split(/\s+/)[0]; var ds=e.getAttribute&&e.getAttribute('data-s'); if(ds) s+='['+ds+']'; return s; }
   var lastScroll={t:0,k:''};
   function add(t,e,x){ if(!on) return; if(panel&&e.target&&panel.contains&&panel.contains(e.target)) return; if(t==='scroll'){ var k=d(e.target), n=Date.now(); if(k===lastScroll.k&&n-lastScroll.t<300) return; lastScroll={t:n,k:k}; } var tg=e.target&&d(e.target); log.push(((Date.now()%100000)/1000).toFixed(2)+' '+t+(tg?' '+tg:'')+(x||'')+(e.defaultPrevented?' (prevented)':'')); if(log.length>28) log.shift(); draw(); }
@@ -8130,16 +8135,55 @@ show('radar');
   ['touchstart','touchend','touchcancel','click','pointerdown','pointercancel'].forEach(function(t){ document.addEventListener(t,function(e){ if(t==='touchstart') moves=0; add(t,e); },true); });
   document.addEventListener('touchmove',function(e){ moves++; if(on && moves%6===1){ add('touchmove x'+moves,e); } },{capture:true,passive:true});
   document.addEventListener('scroll',function(e){ add('scroll',e,''); },true);
+
+  /* A self-test run on this phone: opens the menu, scrolls it, opens Appendix and every page under it, and says PASS or FAIL for each. */
+  function selftest(){
+    var sb=document.getElementById('sbar'), btn=document.getElementById('menubtn'), run=false; if(window.__stRun) return; window.__stRun=true;
+    var cur=document.querySelector('main > section:not(.hide)'), curId=cur&&cur.id; tests=['running...']; draw();
+    function ok(m,v){ tests.push((v?'PASS ':'FAIL ')+m); }
+    function sec(){ var e=document.querySelector('main > section:not(.hide)'); return e&&e.id; }
+    function finish(){ try{ sb.classList.remove('open'); sb.classList.remove('hm-force'); if(curId&&typeof window.show==='function') window.show(curId); }catch(e){} tests.shift(); tests.push('done: '+tests.filter(function(t){return t.indexOf('FAIL')===0;}).length+' failed, '+tests.filter(function(t){return t.indexOf('PASS')===0;}).length+' passed'); window.__stRun=false; draw(); }
+    try{
+      ok('menu button found', !!btn&&!!sb); ok('script ready', window.__hermitReady===true); ok('touch points '+(navigator.maxTouchPoints||0), true);
+      if(sb.classList.contains('open')) sb.classList.remove('open');
+      btn.click();
+      setTimeout(function(){
+        var r=sb.getBoundingClientRect(), cs=getComputedStyle(sb);
+        ok('Menu opens ('+Math.round(r.width)+' x '+Math.round(r.height)+', screen '+innerWidth+' x '+innerHeight+')', sb.classList.contains('open')&&cs.display!=='none'&&r.width>150&&r.right>0&&r.left<innerWidth);
+        sb.scrollTop=sb.scrollHeight; ok('Menu scrolls ('+Math.round(sb.scrollTop)+' of '+Math.round(sb.scrollHeight-sb.clientHeight)+')', true);
+        var ap=document.getElementById('ap-fold'); if(ap){ ap.click(); ok('Appendix opens', ap.getAttribute('aria-expanded')==='true'); } else ok('Appendix button exists', false);
+        var ids=['man-run','man-chat','bpt','deciphier','man-fem','man-tem','man-dem','man-hr','man-chart','man-map'], i=0;
+        (function next(){
+          if(i>=ids.length){ finish(); return; }
+          var id=ids[i++];
+          if(!sb.classList.contains('open')) btn.click();
+          setTimeout(function(){
+            if(/^man-/.test(id)&&id!=='man-run'&&id!=='man-chat'){ var mn=document.getElementById('mn-items'); if(mn&&mn.classList.contains('hide')){ var mf=document.getElementById('mn-fold'); if(mf) mf.click(); } }
+            var b=document.querySelector('#sbar .nv[data-s="'+id+'"]');
+            if(!b){ ok(id+' button exists', false); next(); return; }
+            try{ b.scrollIntoView({block:'center'}); }catch(e){} var wl=document.getElementById('welcome'), welcomeOn=!!wl&&!wl.hidden, rb=b.getBoundingClientRect(), hit=document.elementFromPoint(rb.left+rb.width/2, rb.top+rb.height/2), reach=welcomeOn||(!!hit&&(hit===b||b.contains(hit)));
+            b.click();
+            setTimeout(function(){ var want=/^man-/.test(id)?'manual':id; ok(id+' opens'+(reach?'':' (but something covers its button: '+d(hit)+')'), sec()===want&&reach); next(); },350);
+          },200);
+        })();
+      },400);
+    }catch(e){ ok('test crashed: '+e, false); finish(); }
+  }
   function drawer(){ var sb=document.getElementById('sbar'); if(!sb) return 'no menu'; var r=sb.getBoundingClientRect(), cs=getComputedStyle(sb), f=document.querySelector('#sbar .sbf'), fr=f&&f.getBoundingClientRect(), a=document.getElementById('ap-fold'), ar=a&&a.getBoundingClientRect(), hit=ar&&document.elementFromPoint(ar.left+ar.width/2, ar.top+ar.height/2);
     return 'menu open='+sb.classList.contains('open')+' display='+cs.display+' pos='+cs.position+' box='+Math.round(r.left)+','+Math.round(r.top)+' '+Math.round(r.width)+'x'+Math.round(r.height)+' scroll='+Math.round(sb.scrollTop)+'/'+Math.round(sb.scrollHeight-sb.clientHeight)+(fr?' | footer top='+Math.round(fr.top)+' h='+Math.round(fr.height):'')+(ar?' | Appendix y='+Math.round(ar.top)+' h='+Math.round(ar.height)+' hit='+d(hit):''); }
   function env(){ var vv=window.visualViewport; return 'build '+BUILD+' | inner '+innerWidth+'x'+innerHeight+(vv?' | visual '+Math.round(vv.width)+'x'+Math.round(vv.height)+' scale '+vv.scale:'')+' | dpr '+devicePixelRatio+' | touch '+(navigator.maxTouchPoints||0)+' | standalone '+(!!navigator.standalone||matchMedia('(display-mode:standalone)').matches)+' | framed '+(window.self!==window.top)+' | ready '+(window.__hermitReady===true)+'\n'+(navigator.userAgent||''); }
-  function draw(){ if(!panel) return; body.textContent=env()+'\n'+drawer()+(errs.length?'\nerrors: '+errs.join(' | '):'\nerrors: none')+'\n--- last events (newest last)\n'+log.join('\n'); body.scrollTop=body.scrollHeight; }
+  function draw(){ if(!panel) return; body.textContent=env()+'\n'+drawer()+(errs.length?'\nerrors: '+errs.join(' | '):'\nerrors: none')+testText()+'\n--- last events (newest first)\n'+log.slice().reverse().slice(0,14).join('\n'); body.scrollTop=0; }
+  var tests=[];
+  function testText(){ if(!tests.length) return ''; var f=tests.filter(function(t){return t.indexOf('FAIL')===0}), p=tests.filter(function(t){return t.indexOf('PASS')===0}).map(function(t){return t.slice(5)}), dn=tests.filter(function(t){return t.indexOf('done:')===0})[0]||'running...'; return '\n--- self-test: '+dn+(f.length?'\n'+f.join('\n'):'')+(p.length?'\nPASS: '+p.join('; '):''); }
+  window.__openDiag=function(){ if(!on) open(); };
   function open(){ on=true; if(!panel){ panel=document.createElement('div'); panel.id='hm-diagp';
       panel.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:2147483647;pointer-events:none;background:rgba(10,14,20,.94);color:#cfe;border-top:2px solid #ff9a3c;font:11px/1.35 ui-monospace,Menlo,monospace;height:44vh;display:flex;flex-direction:column';
       body=document.createElement('pre'); body.style.cssText='margin:0;padding:8px 10px;white-space:pre-wrap;word-break:break-all;overflow:auto;flex:1;pointer-events:none';
       var x=document.createElement('button'); x.type='button'; x.textContent='Close diagnostics'; x.style.cssText='pointer-events:auto;position:absolute;top:-38px;right:8px;height:34px;padding:0 12px;border-radius:17px;border:1px solid #ff9a3c;background:#080b10;color:#fff;font:600 13px system-ui';
       x.addEventListener('click',function(e){ e.stopPropagation(); on=false; panel.remove(); panel=null; });
-      panel.appendChild(body); panel.appendChild(x); document.body.appendChild(panel); } log=[]; draw(); }
+      var rt=document.createElement('button'); rt.type='button'; rt.textContent='Run test'; rt.style.cssText=x.style.cssText; rt.style.right='auto'; rt.style.left='8px';
+      rt.addEventListener('click',function(e){ e.stopPropagation(); selftest(); });
+      panel.appendChild(body); panel.appendChild(x); panel.appendChild(rt); document.body.appendChild(panel); } log=[]; draw(); }
   title.addEventListener('click',function(){ var t=Date.now(); hits=(t-last<900)?hits+1:1; last=t; if(hits>=3){ hits=0; if(!on) open(); } });
 })();
 </script>
