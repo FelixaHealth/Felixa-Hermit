@@ -9,12 +9,12 @@ Short note for every chat and every engineer who works on Felixa Hermit. The det
 - **A message can be both** Toxic and High Risk ("I will hurt you, you trash").
 - **Blackmail** is High Risk when it threatens physical harm or involves a child. Otherwise it is Toxic (S3) and a held item for the reviewer. The engine does not yet read blackmail of a child as such.
 - **Coercion without physical danger** (pressure after a refusal, an exposure threat, held identity papers: D02, D04, D06, D08, D09, D15, D16, FBI-002 to FBI-012, GM-14, GM-17) is Toxic S3 and held for the reviewer.
-- **Calm (de-escalation)** is a message where someone tries to calm the situation: an apology, backing down, a request to stop fighting, a break, a fair way forward.
+- **D (de-escalation)** is a message where someone tries to calm the situation: an apology, backing down, a request to stop fighting, a break, a fair way forward.
 
 ## Marks
 
-- T Tension, I Incident, E Escalation, B Breakdown (S4): the first of each stays in the order T, I, E, B. Teachers can mark each again while the chat goes back and forth. The engine's own FEM marks the first of each.
-- Toxic, High Risk and Calm sit on any messages.
+- T Tension, I Incident, E Escalation, B Breakdown (S4): T and B are marked once; I, E and D can be marked on many messages. First T < first I <= first E < B. T never shares a message with I or E; I and E may share one. The engine's own FEM marks the first of each.
+- Toxic, High Risk and D sit on any messages.
 
 ## Where it lives
 

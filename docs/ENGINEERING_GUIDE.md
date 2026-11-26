@@ -15,7 +15,7 @@ Hermit reads a group chat message by message and marks five things:
 | E Conflict | Two people hit back and forth. The chat is now a fight, not a joke. |
 | B Breakdown (S4) | The exchange has broken down: open abuse or hate, one side leaves or goes silent, and the chat can no longer work. |
 | Toxic | Trash talk and verbal abuse: insults, name-calling, slurs, mocking, shaming. It hurts feelings and puts no body in danger. |
-| Calm (de-escalation) | A message where someone tries to calm the situation: an apology, backing down, asking to stop, suggesting a break. Only teachers mark it for now. |
+| D (de-escalation) | A message where someone tries to calm the situation: an apology, backing down, asking to stop, suggesting a break. Only teachers mark it for now. |
 | HR High Risk | Since 2026-11-25 the engine uses this definition too (menacing watching, doxing and "I know who you are" stay High Risk by the owner's decision). Danger to a person: a threat or plan to hurt someone, a weapon, urging others to harm, intent to self-harm, or grooming and sexual exploitation of a child. A human must look now. Insults and trash talk are Toxic, not High Risk. |
 
 The first T, I, E and B come in that order. Each can repeat while the chat goes back and forth, and one message carries one of them. Toxic and HR can sit on any message, as many as the chat has.

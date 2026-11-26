@@ -8,7 +8,7 @@ A reading has five marks, all by message position (0 is the first message):
 from __future__ import annotations
 import hashlib
 
-MARKS = ("T", "I", "E", "B")      # the first message at FEM stage 1, 2, 3 and 4; a teacher can repeat each of them (T_more, I_more, E_more, B_more)
+MARKS = ("T", "I", "E", "B")      # the first message at FEM stage 1, 2, 3 and 4. T and B are marked once; a teacher can mark I and E on more messages (I_more, E_more). De-escalation (de) can sit on any number of messages.
 EXTRA = ("tox", "hr", "de")      # Toxic, High Risk and de-escalation (a message that tries to calm things down). The readers do not mark de-escalation yet; only teachers do.
 STAGE_OF = {"T": 1, "I": 2, "E": 3, "B": 4}
 
@@ -46,9 +46,12 @@ def marks_from_stages(fem: list[int], tox=(), hr=()) -> dict:
 
 
 def in_order(m: dict) -> bool:
-    """T, then I, then E, then B, each on a later message than the one before. A mark may be missing. Only the first of each counts here; a teacher's later T, I, E and B marks follow the same order through their first mark."""
-    v = [m[k] for k in MARKS if m.get(k) is not None]
-    return all(b > a for a, b in zip(v, v[1:]))
+    """The first T, then the first I, then the first E, then B, each on a later message than the one before. The one exception: I and E may sit on the same message (a message that attacks and hits back at once). A mark may be missing."""
+    present = [(k, m[k]) for k in MARKS if m.get(k) is not None]
+    for (k1, v1), (k2, v2) in zip(present, present[1:]):
+        if v2 < v1 or (v2 == v1 and not (k1 == "I" and k2 == "E")):
+            return False
+    return True
 
 
 def diffs(a: dict, b: dict) -> list[str]:

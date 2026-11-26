@@ -338,8 +338,11 @@ def clean_own(own, n: int, block: str) -> dict:
     if block == "tie" and not R.in_order(out):
         raise ValueError("the order is always T, I, E")
     if block == "tie":
-        used = {out[k] for k in R.MARKS if k in out}
-        for k in R.MARKS:      # each of T, I, E and B can repeat while the chat goes back and forth; the first one is the mark, the later ones are k_more
+        for k in ("T", "B"):
+            if own.get(k + "_more"):
+                raise ValueError(f"{k} can be marked once")
+        taken = {out[k] for k in ("T", "B") if k in out}          # T and B sit alone; I and E can share a message, and both can be marked again
+        for k in ("I", "E"):
             more = own.get(k + "_more") or []
             if not more:
                 continue
@@ -348,9 +351,8 @@ def clean_own(own, n: int, block: str) -> dict:
             if not isinstance(more, list) or any((not isinstance(x, int)) or isinstance(x, bool) or not 0 <= x < n for x in more):
                 raise ValueError(f"{k} is outside the chat")
             more = sorted(set(more))
-            if used & set(more) or any(x <= out[k] for x in more):
-                raise ValueError(f"another {k} must sit on its own message, after the first {k}")
-            used |= set(more)
+            if taken & set(more) or any(x <= out[k] for x in more):
+                raise ValueError(f"another {k} must come after the first {k} and not on the message of T or B")
             out[k + "_more"] = more
     return out
 

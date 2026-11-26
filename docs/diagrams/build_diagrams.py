@@ -176,10 +176,10 @@ def d3():
     # right panel: the rule
     b += box(700, 70, 370, 190, GREEN_L, GREEN, 2.5)
     b += t(885, 102, "Allowed", 18, "700", GREEN, "middle")
-    b += lines(722, 134, ["The first T, I, E, B come in that order.", "T comes on an earlier message than I.", "Each can repeat while the chat goes back", "and forth. A chat may have none.", "Toxic and High Risk can sit on any", "messages, as many as the chat has."], 14.5, INK, 21)
+    b += lines(722, 134, ["T is marked once. I, E and D can repeat.", "The first T, I, E, B come in that order.", "I and E may share a message.", "T never shares with I or E. B stands alone.", "Toxic, High Risk and D can sit on any", "messages, as many as the chat has."], 14.5, INK, 21)
     b += box(700, 280, 370, 186, RED_L, RED, 2.5)
     b += t(885, 312, "Not allowed (the page greys these out)", 17, "700", RED, "middle")
-    b += lines(722, 344, ["E on an earlier message than I.", "T after I or after E.", "Two of T, I, E on the same message.", "A later mark before the first of its kind."], 14.5, INK, 21)
+    b += lines(722, 344, ["E on an earlier message than I.", "T after I or after E.", "T on the same message as I or E.", "A later mark before the first of its kind."], 14.5, INK, 21)
     b += lines(722, 438, ["The screen blocks these for you."], 14, MUTED, 20)
     # reading guide
     b += t(30, 462, "How to read it", 16, "700", INK)
