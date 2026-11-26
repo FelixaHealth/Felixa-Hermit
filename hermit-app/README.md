@@ -2,7 +2,24 @@
 
 A single-file app: `index.html` (with `manifest.webmanifest`, `sw.js`, `icons/`). It holds the Stage charts (FEM, TEM, DEM), Traction pages, Pattern Map with Pre-toxic and Toxic patterns, Profiles, Radar and the manuals.
 
-Owner rule (2026-11-26): everything in the app is computed by the Hermit engine, not typed in. Stage 1 covered the Pattern Map. Stage 2 covered the Flags tab, the Insights tab (incl. Hints) and the Results overview strip. Stage 3 (this file) covers the stage charts (FEM `#fem`, TEM `#tem`, DEM `#dem`, Hermit `#hermit`), the three Traction pages, High Risk, the Results overview chart and forecast, the message panels and the exchange picker. All of them read the same engine result (`PTB.res`: the snapshot offline, live after "Analyse a chat") and redraw on every new analysis; each page says which chat its numbers are from. Still not computed: the Reports page (`drawReports`, a demo run history), the Radar's decorative parts (16 anonymous other members, the stream names, the appeals list and the moderator-decision buttons keep their state in the page only) and the per-question advice texts on Insights (fixed guidance; only which cards are marked "Found in this chat" is computed).
+Owner rule (2026-11-26): everything in the app is computed by the Hermit engine, not typed in. Stage 1 covered the Pattern Map. Stage 2 covered the Flags tab, the Insights tab (incl. Hints) and the Results overview strip. Stage 3 covered the stage charts (FEM, TEM, DEM, Hermit), the three Traction pages, High Risk, the Results overview chart and forecast, the message panels and the exchange picker. Stage 4 (this file) covers the Radar, Reports, Profiles, Usage, the Analysis wizard and the Raid Night Guild overview. All of them read the same engine result (`PTB.res`: the snapshot offline, live after "Analyse a chat" or an Analysis run) and redraw on every new analysis; each page says which chat its numbers are from.
+
+## What is still not computed (and says so, or is a setting)
+
+- Per-question advice texts on Insights: fixed guidance. Only the "Found in this chat" marks are computed.
+- Workspace setup is the user's own input, not a result, and nothing is shipped in it any more: Members, Events, Folders, Policies and the environment research dossier start empty. The workspace name ("Raid Night Guild"), the environment name ("Sample raid guild chat") and the setup defaults (age group adults, Games and play) are still typed-in labels and settings. The "Viewing as admin" and "Admin only" badges are a role label; there is no sign-in behind them.
+- Engine prices on the Usage page (13 model names and prices) are typed-in settings with a "price check" that reads the providers online; the "Typical analysis" cost assumes 11,000 tokens in and 1,300 out (labelled as an assumption). Token counts and cost of a run are "not read": the engine reports neither. The word rules count as $0.
+- The Analysis wizard: sources come from the engine (`/api/sources`); with no engine there are none. Its volume estimate for a live source or event uses assumed rates (`LIVE_PER_DAY`, `EVENT_PER_HOUR`), which can be typed over. Run sends the source to `/api/sources/{id}/analyse`, which reads with the word rules at the balanced level: the period, engine and sensitivity chosen in steps 2 to 4 are not sent (the Run panel says so). Scheduling an event does nothing.
+- Reports keep no history: one bar per analysis made in this visit (`RUNS`), starting with the snapshot.
+- Manuals and the Appendix are documentation text.
+
+## Stage 4: how the new pages get their data
+
+- Radar: every writer of the chat is a person. The control "People shown" (Top N of M, or All) sets how many are drawn on the radar and the timeline; the group stage always counts all writers. A person's stage at message n is the stage the engine gave after that person's last message inside the exchange (`fem.exchange_results[].loud.by_message`); no stage before their first message in an exchange. The 12 spokes are the engine's 12 questions; an exchange sits on the spoke of the first category of its strongest pattern (`patSpoke`), and with no pattern read the people sit on a spoke boundary. The clock is `times`. Below the radar: the stage timeline (group and each person), then People, Patterns and Toxic lists. Removed: the 16 anonymous members, the stream/environment menu and its multi-tile code, the moderator queue with its light/pause/ban buttons, the appeals list. The Level and Frame badges now read the result's sensitivity and context. Only the background colour choice is kept (a setting in the browser).
+- Reports (`drawReports`, `recordRun`): FEM peak, TEM peak (`safety.tem.peak`), DEM level (`dem.exchanges`), pattern counts (`patterns`) and the High Risk count of each run. "not read" when the engine did not read that track.
+- Profiles (`drawProfiles`): one card per writer: message share, stage after their own messages, toxic wording matches and High Risk written (`safety.tem`), calming and empathy marks, and the patterns where they hold a role (`patterns[].roles`). This replaces an embedded hand-written sample page.
+- Usage (`usDraw`): analyses of this visit with messages read, engine, AI calls and seconds from `summary`.
+- Overview: the "latest analysis" pills read the result (context, sensitivity, FEM profile, messages read).
 
 ## Open it
 
@@ -21,7 +38,6 @@ Owner rule (2026-11-26): everything in the app is computed by the Hermit engine,
 - Exchange labels: a pattern of `result.patterns` belongs to the exchange that holds most of its messages (steps and evidence, else its span); the exchange is named after its strongest pattern, and has no label when none sits in it.
 - Message text: not part of the result. The snapshot embeds it (`demo-chat`); a live upload fetches `/api/uploads/{id}/messages` before the upload is deleted and keeps it in the page only. Without text the panels show "text not read".
 - Forecast (Results page): a statistical model (Markov chain over stretches of the chat, sampled 200 times). Its inputs, the stage of each message and the empathy marks, come from the result; with no empathy read it leaves the Empathy card out.
-- Radar: the three most active writers, the 12 spokes (the engine's 12 questions), each exchange on the spoke of the first category of its strongest pattern, the clock from the message times.
 
 ## Pattern Map: where its data comes from
 
