@@ -85,6 +85,15 @@ Two services, two ports by default: engine `8795`, dashboard `8810`. Ollama list
 3. **Rules turn readings into stages.** FEM (`felixa_fem/`) gives every message a stage S0 to S4 and finds T, I, E and B: the first message at stage 1, 2, 3 and 4. A teacher can mark each again while the chat goes back and forth. A stage 3 needs clear attacks from two different writers. TEM (`felixa_safety/tem*.py`) scores toxic wording and High Risk acts per message, with a word lexicon and detectors. DEM (`felixa_fem/dem.py`, and `dem_ai.py` next to `main.py`) judges whether a conflict was resolved, from levels D0 to D4.
 4. **Results leave in two shapes.** The dashboard keeps counts per workplace (messages in scope, low, medium, high, conflicts, disagreements, highest stage, resolved episodes). The Teach feature keeps the full reading, message by message, so a person can check it.
 
+**Community policies (since 2026-11-26).** A policy says which kinds of behaviour a community treats as a breach. A policy list is a version and policies; each policy is a short code, one or more categories and on or off. The categories are threats, harassment, pressure, provocation, retaliation, spam and toxic wording. One more category, High Risk (`hr_safety`), belongs to the built-in policy `HR-SAFETY`, which is always on and cannot be edited, switched off, removed or sent in a request.
+
+- Where it lives: `offence_policy.py` holds the design (`PolicyList.make`, `MARK_CATEGORY`, `NO_CATEGORY`, the confirmation step `to_records`). `policy_match.py` reads a finished result and returns the `policy` block. `main.py` accepts an optional `policies` object (`{version, items: [{id, categories, enabled}]}`) in `POST /api/analyse` and an optional JSON body with the same `policies` in `POST /api/sources/{id}/analyse`. No list means only `HR-SAFETY`. A bad list gets a 422 with the code `invalid_policies` and a plain message.
+- What counts as a finding: High Risk and counted toxic matches (`safety.tem.matches`), FEM events with an ESC code in `MARK_CATEGORY` that are counted and meant, FEM timing marks, flags and patterns whose behaviour or key is in `FLAG_CATEGORY_EXTRA`, `escalation_adapter.FLAG_TO_ESC` or `PATTERN_CATEGORY`. One message that shows one kind of breach is one finding, whatever number of sources saw it. Marks that only describe how people talk (`NO_CATEGORY`, and every flag or pattern in no table) are counted as `describing` and never matched.
+- The block: `{version, policies: [{id, categories, enabled, builtin, count, findings}], findings, matched, unmatched, describing, confirmed: 0, note}`. A finding is `{id, n, person, mark, marks, category, strength, source, hr, confirmed: false}`: codes and numbers only, no text. Pure and deterministic: no model, no network, nothing stored. The first look of a running job has no `policy` block; the final result has it. Every finding stays an unconfirmed candidate; confirmation by a person (`offence_policy.to_records`, `offence_store.py`) is a later step and nothing calls it yet.
+- The mapping tables are the owner's to confirm. A test (`tests/test_policy_match.py`) fails when a pattern key is in neither the mapped table nor the describing-only set.
+- Tests: `tests/test_policy_api.py` (bad list, default list, categories on and off, HR-SAFETY locked, determinism, source analysis) and `tests/test_policy_match.py` (tables, each source, one finding per message).
+- The app (`hermit-app/index.html`) keeps the list in the browser (`localStorage`), sends it with each analysis and shows `result.policy` on the Policies page and as a small line or badge on Flags and Insights. It matches nothing itself.
+
 The reader is the part that changes most from model to model. That is why the project measures accuracy against human labels and trains the reader on human answers.
 
 ## 5. Privacy rules (these are hard rules)
@@ -208,6 +217,7 @@ python3 teach_queue.py --chats data/sample_unlabelled.json --a readings_a.json -
 | Queue builder | `python accuracy/tests/test_teach_queue.py` | 2 |
 | Accuracy metrics self-test | `cd accuracy && python tests/test_metrics.py` | 1 file |
 | Engine subset (DEM, Hermit reader, TEM, safety, FEM, upload read-back) | see `.github/workflows/ci.yml` | about 1,100 |
+| Community policies | `cd engine && python3 -m pytest -q tests/test_policy_api.py tests/test_policy_match.py tests/test_offence_policy.py` | 40 |
 
 CI runs all of these on every push. The engine has about 22,000 tests in total; the full suite has not been run to completion.
 

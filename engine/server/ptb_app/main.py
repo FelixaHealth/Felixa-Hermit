@@ -24,6 +24,7 @@ from . import felixa_safety
 from . import fem_as_core                                 # FEM's stages in the Core's shape (step H)
 from . import hermit_reader, safety_ai
 from . import predict_ai
+from . import offence_policy, policy_match                 # community policies: the list in the request, the `policy` block of the result
 from . import review_store as RS                         # whether the review and teaching feature is on (teach_keep)
 from . import ocr_routes                                  # reading pictures (README, "Pictures and OCR"); its router is included below
 
@@ -193,6 +194,28 @@ class FemIn(Strict):
     order_fallback: bool = True          # a chat with too few times and reply links is read from words and message order only (loud track; quiet track off) and says so. FEM always reads; False restores the strict gate
 
 
+class PolicyItemIn(Strict):
+    id: str = Field(max_length=64)
+    categories: list[str] = Field(max_length=16)
+    enabled: bool = True
+
+
+class PoliciesIn(Strict):
+    """The community's policy list: a version and policies (id, categories, on or off). Checked again by offence_policy.PolicyList.make; HR-SAFETY is added there and cannot be sent."""
+    version: str = Field(max_length=64)
+    items: list[PolicyItemIn] = Field(default_factory=list, max_length=50)
+
+
+class SourceAnalyseIn(Strict):
+    policies: Optional[PoliciesIn] = None
+
+
+def policy_list_of(p: Optional[PoliciesIn]):
+    """(the PolicyList, None) or (None, the 422 answer). No list sent = only the built-in HR-SAFETY policy."""
+    try: return offence_policy.PolicyList.make(p.version if p else "default", [i.model_dump() for i in p.items] if p else []), None
+    except ValueError as e: return None, err(422, "invalid_policies", str(e))
+
+
 class AnalyseIn(Strict):
     upload_id: str = Field(max_length=64)
     timeframe: TimeframeIn
@@ -203,6 +226,7 @@ class AnalyseIn(Strict):
     focus: Optional[FocusIn] = None
     tracks: list[str] = Field(default_factory=list, max_length=5)                          # the tracks ticked on the Focus step (tracks.KEYS); none = nothing is added to the result
     tracks_min: Optional[TracksMinIn] = None                                               # the person's minimums for a direction (messages with the wording, messages read)
+    policies: Optional[PoliciesIn] = None                                                  # the community's policy list; none = only HR-SAFETY. The result gets a `policy` block (policy_match.py)
     teach_keep: Optional[bool] = None                                                      # the tick "Keep what the AI read ...": the masked messages are held in memory beside the job for the check and the teaching files (tracks_teach). Ignored by the word rules.
 
     @field_validator("tracks")
@@ -713,10 +737,12 @@ def create_app() -> FastAPI:
         if areas is None: return err(422, "invalid_request", "One of the areas you picked does not fit that context.")
         eng, bad = resolve_engine(body.engine)
         if bad is not None: return bad
+        plist, bad_pol = policy_list_of(body.policies)
+        if bad_pol is not None: return bad_pol
         if body.focus is not None and body.focus.none and not body.tracks: return err(422, "nothing_to_read", "No category and no track were picked, so there is nothing to read. Pick at least one.")
         req = {"timeframe": body.timeframe.plain(), "volume": body.volume.model_dump(), "sensitivity": body.sensitivity, "engine": eng, "context": {"key": ctx_key, "areas": areas, "banter": contexts.banter_of(ctx_key, body.context.banter)},
                "focus": body.focus.model_dump() if body.focus else None, "ignored_lines": up.get("ignored", 0), "repeated_messages": up.get("repeated", 0), "tracks": list(body.tracks),
-               "tracks_min": body.tracks_min.model_dump(exclude_none=True) if body.tracks_min else None}
+               "tracks_min": body.tracks_min.model_dump(exclude_none=True) if body.tracks_min else None, "policy_list": plist}
         jid = store.new_job(body.upload_id)
         for k in [k for k in _requests if store.job(k) is None]: del _requests[k]
         for k in [k for k in _fem_last if store.job(k) is None]: del _fem_last[k]
@@ -781,10 +807,12 @@ def create_app() -> FastAPI:
     _live_last: dict[str, float] = {}
 
     @app.post("/api/sources/{sid}/analyse")
-    def analyse_live(sid: str):
+    def analyse_live(sid: str, body: Optional[SourceAnalyseIn] = None):
         """Reads what a live source holds right now (ingest.py: the messages of its window, in memory) with the WORD RULES: no AI, nothing leaves this computer. The answer is a job to ask about at GET /api/jobs/{id}, like
         any analysis; the Radar page shows its result. At least 5 messages, and not twice within 5 seconds for one source. Nothing is added to what the window already holds: the copy that the job reads goes away with the other uploads."""
         if not ingest.exists(sid): return err(404, "not_found", "There is no such source.")
+        plist, bad_pol = policy_list_of(body.policies if body else None)
+        if bad_pol is not None: return bad_pol
         now = time.time()
         if now - _live_last.get(sid, 0) < 5: return err(429, "slow_down", "Wait a few seconds before reading this source again.")
         snap = ingest.snapshot(sid)
@@ -793,7 +821,7 @@ def create_app() -> FastAPI:
         msgs = [{"n": i, "who": m["who"], "text": m["text"], "t": m["t"], **({"channel": m["channel"]} if m.get("channel") else {})} for i, m in enumerate(snap, 1)]
         ctx_key = "online_community"
         req = {"timeframe": TimeframeIn(mode="all").plain(), "volume": VolumeIn(mode="all").model_dump(), "sensitivity": "balanced", "engine": {"key": "rules", "model": None, "mode": None},
-               "context": {"key": ctx_key, "areas": contexts.area_labels(ctx_key, []) or [], "banter": contexts.banter_of(ctx_key, None)}, "focus": None, "ignored_lines": 0, "repeated_messages": 0, "tracks": [], "tracks_min": None}
+               "context": {"key": ctx_key, "areas": contexts.area_labels(ctx_key, []) or [], "banter": contexts.banter_of(ctx_key, None)}, "focus": None, "ignored_lines": 0, "repeated_messages": 0, "tracks": [], "tracks_min": None, "policy_list": plist}
         uid = store.add_upload("Live source", "live", msgs, 0, 0)
         jid = store.new_job(uid)
         _requests[jid] = {k: req[k] for k in ("timeframe", "volume", "sensitivity", "context", "focus", "ignored_lines", "repeated_messages")}
@@ -1352,6 +1380,7 @@ def _work(jid: str, messages: list[dict], req: dict, caller=None) -> None:
                 if hasattr(caller, "cancel"): _cancellers.setdefault(jid, caller.cancel)
             req["focus_plan"] = _focus_plan(req, caller, messages)
             result = pipeline.run(messages, req, caller, _progress(jid), partial=_partial(jid), meter=_meter(jid))
+            result["policy"] = policy_match.block(result, req.get("policy_list"))          # which findings break which policy (candidates only, nothing is stored)
             if isinstance(getattr(caller, "teach", None), dict): store.set_teach(jid, caller.teach)          # before `finish`: a page that sees "done" finds the slot
             store.finish(jid, result)
         except _JobGone:
