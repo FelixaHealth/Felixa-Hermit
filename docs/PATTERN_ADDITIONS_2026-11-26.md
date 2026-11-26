@@ -165,3 +165,29 @@ The engine work kept the spec's keys, steps and codes. These differences came ou
 - Checks: the old 22 patterns give identical results on `eval_set` and `eval_heldout`; none of the 12 fires on those 41 chats. 637 tests pass in the pattern test files.
 
 Open for the owner: give `ignored_in_group` and `help_unanswered` timing or reply links; decide whether new patterns may displace old ones when a result is trimmed to the page limit; check the research ratings above before they go in any document.
+
+## Second batch, 2026-11-26
+
+Owner decision (2026-11-26, later the same day): add 5 more patterns, which brings the Pattern Library to 39. They already existed as demo rows on the app's Pattern Map Toxic tab. The wording of the demo rows was reused and changed only where the wording tests failed.
+
+The 5 are Toxic-level patterns: open hostility with no physical danger. **They are new and not validated on real chats. No accuracy number exists. Their research base has NOT been checked: this document gives no rating and no citation for them.** A reviewer has to find and check the research before any rating goes in a document.
+
+| # | key | Name (plain) | Scope | Code | Categories |
+|---|---|---|---|---|---|
+| 13 | `insult_after_missed_promise` | Insult after a missed promise | pair | IMP | reputation, provocation |
+| 14 | `contempt_after_question` | Contempt after a question | pair | CAQ | exclusion, provocation |
+| 15 | `conditional_threat` | Conditional threat | pair | CTT | pressure, provocation |
+| 16 | `pressure_to_hostility` | Pressure to hostility | pair | PTH | pressure, provocation |
+| 17 | `debt_then_attack` | Debt, then attack | pair | DTA | dependency, provocation |
+
+- Steps (each has `min_steps` 3): `insult_after_missed_promise` promise, late, always, insult; `contempt_after_question` question, complain, reject, pause; `conditional_threat` demand, limit, threat (an if-then message), quiet; `pressure_to_hostility` ask, no, jab, no again, dismiss; `debt_then_attack` favour, push, debt, attack.
+- `conditional_threat` describes the shape: an if-then demand with a harsh consequence. A threat of physical harm is also High Risk and is read by the High Risk detectors. The library text says so, and the detector never reads wording of physical harm as its if-then message. The pattern never replaces High Risk; both can show on the same messages.
+- Codes: IMP, CAQ, CTT, PTH, DTA. They collide with no code in the `bpt-src` table of `hermit-app/index.html`, in `PCODE` or in `CODES` of `hermit-app/embed_pattern_library.py`. The demo rows on the Toxic tab use other codes for the same five keys (PCODE: NAM, ISO, ULT, HLO, PFC, family "Toxic wording"). The owner has to decide which code each key keeps.
+- Engine: entries in `patterns.py` (the older 34 are unchanged, the 5 come last), five detectors in `pattern_detect.py` (`NEW_DETECTORS_2`), new word lists in `pattern_lexicon.py` outside `tag()`, headlines and lines in `big_picture.py`, names in `chat_topics.py`. `ONE_SIDE_OK` is unchanged: each needs a step from both sides.
+- Weakest detectors, because they lean on word lists: `conditional_threat`, `contempt_after_question`, `insult_after_missed_promise`. `pressure_to_hostility` leaves out mild jabs such as "come on" on purpose, because the first version fired on five polite pressure-loop chats of the eval sets. `debt_then_attack` is the most structural of the five.
+- Checks: none of the 5 fires on the 53 made-up chats of `eval_set`, `eval_heldout` and `eval_third`, and `detect()` and `pipeline.run` give identical results for the 34 older patterns before and after. A short positive and a negative made-up chat for each detector are in `tests/test_pattern_detect.py`.
+- App: only `hermit-app/embed_pattern_library.py` knows the 5 (codes, the "What it does" groups and the NEW mark). The script has not been run for this batch, because it rewrites `hermit-app/index.html`.
+
+### The `tier` field
+
+Every pattern in the engine result now has `tier`: `"toxic"` or `"pre_toxic"`. It is `"toxic"` when at least one message inside the pattern's span (first to last step, both ends included) is at TEM stage S3 or higher, or has a Toxic or High Risk match from the safety layer. Otherwise it is `"pre_toxic"`. It is a pure function of the engine's own output (`pattern_detect.tier_of`, set in `pipeline.assemble`), it adds a key and changes none. Details are in `engine/README.md`. It follows the safety layer's word rules, not the wording of the pattern, so a pattern made of insults the Toxic word list does not know stays `"pre_toxic"`.

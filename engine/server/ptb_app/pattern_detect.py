@@ -1384,13 +1384,172 @@ def detect_tilt_spiral(ctx: Ctx) -> list[dict]:
     return out
 
 
+# ---- the second batch, 2026-11-26: five Toxic-level patterns (open hostility, no physical danger). New, not validated. Wording of physical harm is High Risk's and is never read here. ------------------------------------
+
+W_FAR = 10                           # read messages within which the last step of these five patterns must come
+
+
+def _pair_only(ctx: Ctx, a: int, b: int, x: str, y: str) -> bool:
+    """True when only x and y write between positions a and b: a third voice makes it no pair."""
+    return not any(ctx.who[p] not in (x, y) for p in ctx.reads() if a <= p <= b)
+
+
+def _insulting(ctx: Ctx, p: int) -> bool:
+    """A personal insult or put-down (not a joke): the `insult` tag, or hostile wording of heat 3 or more. "You always ..." alone is a criticism (heat 2), not an insult."""
+    return ctx.hg(p, "insult") or (ctx.hg(p, "hostile") and ctx.heat(p) >= 3)
+
+
+def _promises(ctx: Ctx, p: int) -> bool:
+    return ctx.hg(p, "vow") or "promise" in ctx.T[p]
+
+
+# 13. Insult after a missed promise ------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+def detect_insult_after_missed_promise(ctx: Ctx) -> list[dict]:
+    """A promises something (I will finish it tonight, I promise), B points at the delay or an earlier miss (you said Monday, still waiting) within six messages, and B then insults A as a person (you are useless,
+    a liar) in the same message or within ten. An "always" or "never" in B's messages, a second insult, or a second promise by A add to the report. A pointer to the delay with no insult gives nothing: the first
+    complaint can be fair. A joking marker removes the insult."""
+    out = []; used = -1
+    for i in ctx.reads():
+        if i <= used or not _promises(ctx, i) or _insulting(ctx, i): continue
+        X = ctx.who[i]
+        j = next((p for p in ctx.after(i, W_NEAR) if ctx.who[p] != X and (ctx.hg(p, "miss") or "chase" in ctx.T[p])), None)
+        if j is None: continue
+        Y = ctx.who[j]
+        k = next((p for p in [j] + ctx.after(j, W_FAR) if ctx.who[p] == Y and _insulting(ctx, p)), None)
+        if k is None or not _pair_only(ctx, i, k, X, Y): continue
+        mine = [p for p in ctx.reads() if j <= p <= k + W_NEAR and ctx.who[p] == Y]
+        always = next((p for p in mine if p <= k and re.search(r"\b(?:always|never)\b", str(ctx.m[p]["text"]), re.I)), None)
+        second = [p for p in mine if p != k and _insulting(ctx, p)]
+        again = any(ctx.who[p] == X and _promises(ctx, p) for p in ctx.reads() if j < p <= k)
+        events = [ctx.evg(i, "promise", "promising", "vow" if ctx.hg(i, "vow") else None), ctx.evg(j, "late", "insulting", "miss" if ctx.hg(j, "miss") else None)]
+        if always is not None: events.append(ctx.evg(always, "always", "insulting"))
+        events.append(ctx.evg(k, "insult", "insulting", "insult" if ctx.hg(k, "insult") else "hostile"))
+        cues = 1 + int(always is not None) + int(bool(second) or again)
+        out.append(_finish(ctx, "insult_after_missed_promise", events, {"promising": X, "insulting": Y}, 1 + len(second), min(cues, 3), 1 + int(always is not None) + int(bool(second)) + int(ctx.heat(k) >= 2), [], loop=False, other_name=X))
+        used = max([k] + second)
+    return out
+
+
+# 14. Contempt after a question ---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+def detect_contempt_after_question(ctx: Ctx) -> list[dict]:
+    """A asks a plain question (a question mark, aimed at B, no hostile wording itself), B answers within three messages with a complaint about the asking (stop checking up on me, so needy) or mockery, and B then
+    insults or rejects A within ten. A message of A that states the aim again or asks to pause afterwards adds to the report. Without the complaint or mockery first there is nothing: a question answered with
+    one insult is not read here."""
+    out = []; used = -1
+    for i in ctx.reads():
+        if i <= used or "?" not in str(ctx.m[i]["text"]) or ctx.heat(i) >= 1 or ctx.hg(i, "stopask", "insult"): continue
+        X = ctx.who[i]
+        j = next((p for p in ctx.after(i, 3) if ctx.who[p] != X and (ctx.hg(p, "stopask") or ctx.hg(p, "contempt"))), None)
+        if j is None: continue
+        Y = ctx.who[j]
+        k = next((p for p in ctx.after(j, W_FAR) if ctx.who[p] == Y and _insulting(ctx, p)), None)
+        if k is None or not _pair_only(ctx, i, k, X, Y): continue
+        pause = next((p for p in ctx.after(k, 8) if ctx.who[p] == X and (ctx.hg(p, "repair") or re.search(r"\b(?:please stop|i'?m (?:only|just) asking|i am (?:only|just) asking|can we (?:talk|pause))\b", str(ctx.m[p]["text"]), re.I))), None)
+        more = [p for p in ctx.reads() if j < p <= k + W_NEAR and ctx.who[p] == Y and p != k and (_insulting(ctx, p) or ctx.hg(p, "contempt"))]
+        events = [ctx.evg(i, "question", "questioning"), ctx.evg(j, "complain", "rejecting", "stopask" if ctx.hg(j, "stopask") else "contempt"), ctx.evg(k, "reject", "rejecting", "insult" if ctx.hg(k, "insult") else "hostile")]
+        if pause is not None: events.append(ctx.evg(pause, "pause", "questioning", "repair" if ctx.hg(pause, "repair") else None))
+        cues = 1 + int(pause is not None) + int(bool(more))
+        out.append(_finish(ctx, "contempt_after_question", events, {"questioning": X, "rejecting": Y}, 1 + len(more), min(cues, 3), 1 + int(bool(more)) + int(pause is not None) + int(ctx.heat(k) >= 2), [], loop=False, other_name=X))
+        used = max([k] + more + ([pause] if pause is not None else []))
+    return out
+
+
+# 15. Conditional threat ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+def detect_conditional_threat(ctx: Ctx) -> list[dict]:
+    """A message with an if-then consequence that is hostile or coercive (say that again and see what happens, if you tell anyone you will regret it, or else). It counts when A made a demand or asked for an answer
+    in the ten messages before it and B said no or stated a limit in between. B going quiet afterwards (none of the next four messages is B's) adds to the report. Wording of physical harm is never read as such a
+    message here (the word list drops it): High Risk reads that. A threat with no demand and no limit before it gives nothing."""
+    out = []; used = -1
+    for t in ctx.reads():
+        if t <= used or not ctx.hg(t, "cthreat"): continue
+        A = ctx.who[t]; before = ctx.before(t, W_FAR)
+        d = next((p for p in before if ctx.who[p] == A and (ctx.hg(p, "demand") or ctx.hg(p, "answerme") or "clarity" in ctx.T[p] or ("ask" in ctx.T[p] and "?" not in str(ctx.m[p]["text"])))), None)
+        if d is None: continue
+        r = next((p for p in ctx.reads() if d < p < t and ctx.who[p] != A and ("decline" in ctx.T[p] or "stepback" in ctx.T[p] or ctx.hg(p, "pushback") or ctx.hg(p, "defend") or ctx.hg(p, "stopask") or _REFUSE.search(str(ctx.m[p]["text"])))), None)
+        if r is None: continue
+        B = ctx.who[r]
+        if not _pair_only(ctx, d, t, A, B): continue
+        rest = ctx.after(t, 4); cold = next((p for p in rest if ctx.who[p] == B and "cold" in ctx.T[p]), None)
+        quiet = cold is not None or (len(rest) >= 2 and all(ctx.who[p] != B for p in rest))
+        events = [ctx.evg(d, "demand", "demanding", "demand" if ctx.hg(d, "demand") else ("answerme" if ctx.hg(d, "answerme") else None)), ctx.evg(r, "limit", "answering"), ctx.evg(t, "threat", "demanding", "cthreat")]
+        if cold is not None: events.append(ctx.evg(cold, "quiet", "answering"))
+        elif quiet: events.append(ctx.silent(t, "quiet", "answering", B, "No answer in the next messages"))
+        demands = sum(1 for p in ctx.reads() if d <= p < t and ctx.who[p] == A and (ctx.hg(p, "demand") or ctx.hg(p, "answerme")))
+        softened = any(ctx.who[p] == A and (ctx.hg(p, "repair") or "apology" in ctx.T[p]) for p in ctx.reads() if r < p < t)          # a sorry, then the demand and the if-then message
+        cues = 1 + int(quiet) + int(demands >= 2 or ctx.heat(t) >= 1 or softened)
+        out.append(_finish(ctx, "conditional_threat", events, {"demanding": A, "answering": B}, 1, min(cues, 3), 1 + int(quiet) + int(demands >= 2), [], loop=False))
+        used = t
+    return out
+
+
+# 16. Pressure to hostility ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+HOP = 3                              # read messages between two steps of the pressure that turns hostile: the steps are close together
+
+
+def detect_pressure_to_hostility(ctx: Ctx) -> list[dict]:
+    """A asks for something, B says no or not now within three messages, A asks again with a rude or dismissive remark (come on, do not be boring, whatever, just log in already) that is no insult, and then either B says
+    no again or A brushes the no aside and repeats the demand. A plain repeat with no jab is the pressure loop, an insult is read by the insult patterns: neither is read here. Each step follows the one before within three messages. A joking marker removes the jab."""
+    out = []; used = -1
+    for i in ctx.reads():
+        if i <= used or "ask" not in ctx.T[i] or "stepback" in ctx.T[i] or ctx.hg(i, "jab") or _insulting(ctx, i): continue
+        X = ctx.who[i]
+        r = next((p for p in ctx.after(i, HOP) if ctx.who[p] != X and ("decline" in ctx.T[p] or "stepback" in ctx.T[p] or _REFUSE.search(str(ctx.m[p]["text"])))), None)
+        if r is None: continue
+        Y = ctx.who[r]
+        j = next((p for p in ctx.after(r, HOP) if ctx.who[p] == X and ctx.hg(p, "jab") and not _insulting(ctx, p)), None)
+        if j is None or not _pair_only(ctx, i, j, X, Y): continue
+        again = next((p for p in ctx.after(j, HOP) if ctx.who[p] == Y and ("decline" in ctx.T[p] or "stepback" in ctx.T[p] or _REFUSE.search(str(ctx.m[p]["text"])))), None)
+        dis = next((p for p in ctx.after(j, HOP) if ctx.who[p] == X and (ctx.hg(p, "jab") or "ask" in ctx.T[p]) and not _insulting(ctx, p)), None)
+        if again is None and dis is None: continue
+        events = [ctx.evg(i, "ask", "pressing"), ctx.evg(r, "no", "refusing"), ctx.evg(j, "jab", "pressing", "jab")]
+        if again is not None: events.append(ctx.evg(again, "no_again", "refusing"))
+        if dis is not None: events.append(ctx.evg(dis, "dismiss", "pressing", "jab" if ctx.hg(dis, "jab") else None))
+        cues = 1 + int(again is not None) + int(dis is not None)
+        out.append(_finish(ctx, "pressure_to_hostility", events, {"pressing": X, "refusing": Y}, 1 + int(dis is not None), min(cues, 3), 1 + int(again is not None) + int(dis is not None), [], loop=False))
+        used = max(p for p in (j, again, dis) if p is not None)
+    return out
+
+
+# 17. Debt, then attack ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+def detect_debt_then_attack(ctx: Ctx) -> list[dict]:
+    """A points at help given (I covered your shift, after everything I do for you, you owe me), B pushes back within six messages (I did not ask you to, that is not fair, stop making me the bad guy), and A then
+    attacks B as a person (you are so selfish) within ten. A second mention of the debt by A, or B giving in and thanking A, adds to the report. Pointing at a favour with no pushback and no attack gives nothing:
+    wanting thanks is human."""
+    out = []; used = -1
+    for i in ctx.reads():
+        if i <= used or not ctx.hg(i, "debt"): continue
+        X = ctx.who[i]
+        j = next((p for p in ctx.after(i, W_NEAR) if ctx.who[p] != X and (ctx.hg(p, "pushback") or ctx.hg(p, "defend") or "decline" in ctx.T[p] or ctx.hg(p, "stopask"))), None)
+        if j is None: continue
+        Y = ctx.who[j]
+        k = next((p for p in ctx.after(j, W_FAR) if ctx.who[p] == X and (ctx.hg(p, "insult") or (ctx.hg(p, "crit") and ctx.heat(p) >= 1))), None)
+        if k is None or not _pair_only(ctx, i, k, X, Y): continue
+        debt2 = next((p for p in ctx.reads() if j < p < k and ctx.who[p] == X and ctx.hg(p, "debt")), None)
+        later = next((p for p in ctx.after(k, W_NEAR) if ctx.who[p] == X and ctx.hg(p, "debt")), None)
+        gave = next((p for p in ctx.after(k, W_NEAR) if ctx.who[p] == Y and (re.search(r"\b(?:thanks|thank you|you'?re right|i should have)\b", str(ctx.m[p]["text"]), re.I))), None)
+        events = [ctx.evg(i, "favour", "holding_debt", "debt"), ctx.evg(j, "push", "pushing_back", "pushback" if ctx.hg(j, "pushback") else ("defend" if ctx.hg(j, "defend") else None))]
+        if debt2 is not None: events.append(ctx.evg(debt2, "debt", "holding_debt", "debt"))
+        events.append(ctx.evg(k, "attack", "holding_debt", "insult" if ctx.hg(k, "insult") else "crit"))
+        if debt2 is None and later is not None: events.append(ctx.evg(later, "debt", "holding_debt", "debt"))
+        cues = 1 + int(debt2 is not None or later is not None) + int(gave is not None)
+        out.append(_finish(ctx, "debt_then_attack", events, {"holding_debt": X, "pushing_back": Y}, 1 + int(debt2 is not None or later is not None), min(cues, 3), 1 + int(debt2 is not None or later is not None) + int(gave is not None) + int(ctx.heat(k) >= 2), [], loop=False, other_name=Y))
+        used = max(p for p in (k, later, gave) if p is not None)
+    return out
+
+
 NEW_DETECTORS: list[Callable[[Ctx], list[dict]]] = [detect_tit_for_tat, detect_criticism_cascade, detect_failed_repair, detect_pile_on, detect_scapegoating, detect_ignored_in_group, detect_help_unanswered,
                                                    detect_dissent_shut_down, detect_mood_spread, detect_us_vs_them, detect_ultimatum_ladder, detect_tilt_spiral]
+NEW_DETECTORS_2: list[Callable[[Ctx], list[dict]]] = [detect_insult_after_missed_promise, detect_contempt_after_question, detect_conditional_threat, detect_pressure_to_hostility, detect_debt_then_attack]          # the second batch, 2026-11-26
 
 
 DETECTORS: list[Callable[[Ctx], list[dict]]] = [
     detect_pressure_loop, detect_guilt_cycle, detect_bargaining, detect_reframe, detect_boundary_testing, detect_push_pull, detect_hot_cold, detect_intermittent, detect_pursue_withdraw,
-    detect_love_bombing, detect_charm_then_ask, detect_future_faking, detect_moving_goalposts, detect_side_channel, detect_insinuation, detect_isolation, detect_deflect, detect_blame_shifting, detect_silence_pressure, detect_apology_repeat, detect_probing, detect_asking_after_stepback] + NEW_DETECTORS
+    detect_love_bombing, detect_charm_then_ask, detect_future_faking, detect_moving_goalposts, detect_side_channel, detect_insinuation, detect_isolation, detect_deflect, detect_blame_shifting, detect_silence_pressure, detect_apology_repeat, detect_probing, detect_asking_after_stepback] + NEW_DETECTORS + NEW_DETECTORS_2
 
 
 FIRST = {"pressure_loop": 0, "asking_after_stepback": 1, "guilt_cycle": 1, "bargaining": 1, "reframe_no": 1, "boundary_testing": 1, "apology_repeat": 1}          # at equal strength the patterns that follow a no come first: a no is the clearest thing in a chat
@@ -1468,9 +1627,45 @@ def _sane_loop(loop: Mapping | None, events: Sequence[Mapping]) -> dict | None:
     return {**loop, "from_n": min(ns)} if ns and isinstance(b, int) and min(ns) < b else None
 
 
-def to_api(instances: Sequence[Mapping], focus_ids: Sequence[str] = (), evidence_max: int = 12) -> tuple[list[dict], list[dict]]:
-    """(RESULT.patterns, RESULT.pattern_map). Ids are p1, p2 ... in order of strength."""
-    out: list[dict] = []; pmap: list[dict] = []; focus = set(focus_ids); used: set[str] = set()
+TOXIC_STAGE = 3                      # TEM stage S3 (Toxic) or higher
+
+
+def toxic_messages(safety: Mapping | None) -> list[int]:
+    """The numbers (sorted) of the messages the safety layer reads as Toxic or High Risk, from `result["safety"]` (felixa_safety.analyze_all()["safety"], or the Hermit-merged copy of it). Three sources, all word
+    rules or the AI's matches in the same shape: (1) a Toxic match (safety["toxic"]["matches"]); (2) a held High Risk or coercion match (safety["matches"] with held true); (3) a TEM mark (safety["tem"]["matches"]) that is
+    counted and High Risk or at stage S3 or higher (a mark of the game guard that is not counted is banter and does not count). None or an unreadable block gives []."""
+    ns: set[int] = set()
+    if not isinstance(safety, Mapping): return []
+    def add(vals: Any) -> None:
+        for v in vals or ():
+            if isinstance(v, int) and not isinstance(v, bool): ns.add(v)
+            elif isinstance(v, str) and v.isdigit(): ns.add(int(v))
+    for m in (safety.get("toxic") or {}).get("matches") or []: add(m.get("messages"))
+    for m in safety.get("matches") or []:
+        if m.get("held"): add(m.get("messages"))
+    for m in (safety.get("tem") or {}).get("matches") or []:
+        if m.get("counted", True) and (m.get("hr") or (isinstance(m.get("stage"), int) and m["stage"] >= TOXIC_STAGE)): add([m.get("n")])
+    return sorted(ns)
+
+
+def tier_of(span: Mapping | Sequence, toxic_ns: Sequence[int]) -> str:
+    """"toxic" when at least one message inside the span of a pattern (from its first to its last step, inclusive) is in `toxic_ns` (sorted, from toxic_messages), else "pre_toxic". `span` is {"from_n", "to_n"} or
+    (first, last). A pure function of the pattern's span and the safety result: it reads no wording and makes no model call."""
+    a, b = (span.get("from_n"), span.get("to_n")) if isinstance(span, Mapping) else (span[0], span[1])
+    if not isinstance(a, int) or not isinstance(b, int) or not toxic_ns: return "pre_toxic"
+    j = bisect_left(toxic_ns, a); return "toxic" if j < len(toxic_ns) and toxic_ns[j] <= b else "pre_toxic"
+
+
+def add_tiers(plist: Sequence[dict], safety: Mapping | None) -> None:
+    """Sets p["tier"] on every pattern of the list, in place (see tier_of). Called by pipeline.assemble once the safety result is known."""
+    ns = toxic_messages(safety)
+    for p in plist: p["tier"] = tier_of(p.get("span") or {}, ns)
+
+
+def to_api(instances: Sequence[Mapping], focus_ids: Sequence[str] = (), evidence_max: int = 12, safety: Mapping | None = None) -> tuple[list[dict], list[dict]]:
+    """(RESULT.patterns, RESULT.pattern_map). Ids are p1, p2 ... in order of strength. Every pattern has a `tier` ("toxic" or "pre_toxic", see tier_of): from `safety` when it is given, else "pre_toxic"
+    until pipeline.assemble sets it (the safety layer runs after the patterns are built)."""
+    out: list[dict] = []; pmap: list[dict] = []; focus = set(focus_ids); used: set[str] = set(); tox_ns = toxic_messages(safety)
     for k, f in enumerate(instances, 1):
         lib = patterns.BY_KEY[f["key"]]; pid = f"p{k}"
         ev = []
@@ -1493,6 +1688,7 @@ def to_api(instances: Sequence[Mapping], focus_ids: Sequence[str] = (), evidence
                     "function": lib["function"], "why_confusing": lib["why_confusing"], "alternatives": list(lib["alternatives"]), "what_to_check": list(lib["what_to_check"]),
                     "counter_evidence": [dict(c) for c in f["counter"]], "categories": list(lib["categories"]), "source": f.get("source", "rules"),
                     **({"members": {r: list(v) for r, v in f["members"].items()}} if f.get("members") else {}),          # a group role: everyone who played it (roles[r] is the first)
-                    "in_focus": (not focus) or bool(set(lib["categories"]) & focus), "evidence": ev[:evidence_max], "span": {"from_n": f["span"][0], "to_n": f["span"][1]}, "repeats": f["repeats"], "reads": f.get("reads")})
+                    "in_focus": (not focus) or bool(set(lib["categories"]) & focus), "evidence": ev[:evidence_max], "span": {"from_n": f["span"][0], "to_n": f["span"][1]}, "repeats": f["repeats"], "reads": f.get("reads"),
+                    "tier": tier_of(f["span"], tox_ns)})
         pmap.append({"pattern_id": pid, "key": f["key"], "from_n": f["span"][0], "to_n": f["span"][1], "strength": f["strength"]})
     return out, pmap

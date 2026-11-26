@@ -87,7 +87,7 @@ def test_analyse_job_result_shape(client):
     job = wait_job(client, r.json()["job_id"]); assert job["state"] == "done" and set(job) == {"state", "progress", "result"}
     assert set(job["progress"]) == {"stage", "done", "total", "percent", "eta_seconds"} and job["progress"]["percent"] == 100 and job["progress"]["eta_seconds"] == 0
     res = job["result"]
-    assert set(res) == {"stage", "summary", "levels", "flags", "families", "timeline", "focus", "principles", "hints", "patterns", "pattern_map", "big_picture", "level_counts", "candidates", "safety", "conflict"} and res["stage"] == "final"       # a run with the word rules has no `changes` and no first look
+    assert set(res) == {"stage", "summary", "levels", "flags", "families", "timeline", "focus", "principles", "hints", "patterns", "pattern_map", "big_picture", "level_counts", "candidates", "safety", "conflict", "policy"} and res["stage"] == "final"       # a run with the word rules has no `changes` and no first look
     s = res["summary"]
     assert set(s) == {"messages_total", "messages_in_scope", "messages_read", "messages_handoff", "participants", "period", "engine_used", "context", "sensitivity", "notes", "not_assessable", "validated", "volume", "ai_read", "ignored_lines", "contact_only_messages", "hints", "patterns",
                       "sung_or_list_blocks", "speed", "depth"}

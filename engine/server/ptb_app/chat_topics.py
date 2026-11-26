@@ -308,6 +308,10 @@ _ALIASES = {
     "pile_on": ["pile on", "piling on", "pile on one person", "dogpile", "dog pile"], "scapegoating": ["scapegoating", "scapegoat", "blame on one member"], "ignored_in_group": ["ignored in a group", "ignored in the group"],
     "help_unanswered": ["unanswered help", "help unanswered", "no answer to a request for help"], "dissent_shut_down": ["dissent shut down", "shutting down a doubt", "silenced doubt"], "mood_spread": ["mood spread", "emotional contagion", "tone spreads"],
     "us_vs_them": ["us vs them", "us versus them", "us against them", "us and them"], "ultimatum_ladder": ["ultimatum ladder", "ultimatum", "ultimatums"], "tilt_spiral": ["tilt spiral", "game tilt"],
+    # the second batch, 2026-11-26 (Toxic-level, new, not validated)
+    "insult_after_missed_promise": ["insult after a missed promise", "insults after a missed promise", "insult after a late promise"], "contempt_after_question": ["contempt after a question", "contempt after a direct question"],
+    "conditional_threat": ["conditional threat", "if then threat", "a threat to get an answer"], "pressure_to_hostility": ["pressure to hostility", "pressure that turns hostile"],
+    "debt_then_attack": ["debt then attack", "debt and attack", "a favour held up as a debt"],
 }
 
 

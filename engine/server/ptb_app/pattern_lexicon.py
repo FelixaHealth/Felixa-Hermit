@@ -719,10 +719,46 @@ _G_CALLOUT = _c(r"\bwhat (?:was|the hell was) that\b", r"\bnice (?:one|going|job
                 r"\bwho (?:picked|let)\b", r"\bunbelievable\b", r"\bhow did you (?:miss|die|not)\b", r"\bwatch (?:the|your)\b", r"\bseriously\??\b", r"\bnoob\b", r"\bnice throw\b")
 _G_QUITGAME = _c(r"\bmuting you\b", r"\bi'?m muting\b", r"\bmuted\b", r"\bi'?m (?:out|leaving|done)\b", r"\bi quit\b", r"\buninstall\b", r"\bgg ff\b", r"\bgoing afk\b", r"\bleaving the (?:game|lobby|match|party)\b", r"\bgg,? i'?m out\b", r"\bnot playing with\b")
 _G_JOKE = re.compile(r"\blol\b|\blmao\b|\bhaha+\b|\bhehe\b|\bjk\b|\bjust kidding\b|\bkidding\b|[\U0001F600-\U0001F606\U0001F602\U0001F923\U0001F609\U0001F60B\U0001F61C\U0001F61B]|:\)|;\)|:D|\bxd\b|\bjoking\b", I)
+# ---- wording for the 5 Toxic-level patterns added later on 2026-11-26 (new, not validated). Same rules as above: narrow lists, describing wording of MESSAGES, read only by the new detectors.
+#   miss      a late or broken promise pointed at (you said Monday, still waiting, you promised)     insult   a personal insult or put-down (you are useless, idiot, nobody wants you here)
+#   stopask   a complaint about being asked (stop checking up on me, so needy, none of your business)  cthreat  an if-then message with a hostile or coercive consequence (say that again and see what happens). Never wording of physical harm
+#   jab       a rude or dismissive push after a no (do not be boring, just log in already, whatever)  debt  help given held up as owed (after everything I do for you, you owe me)
+#   answerme  a demand for an answer (answer me, yes or no, I am waiting)
+#   vow       a promise by the writer in words of a plan (I will finish it tonight, I promise)
+#   pushback  a reply that rejects the framing (I did not ask you to, not fair, stop making me the bad guy)
+_CONSEQ = (r"(?:regret|be sorry|pay(?: for)?|consequences|trouble|find out|see what happens|ruin|expose|tell everyone|tell (?:your|the|them|everyone)|post (?:it|this|your|about)|leak|share (?:it|your|the|this)|block you|report you|"
+           r"ban you|kick you|get you (?:banned|kicked|fired|reported)|cut you off|never (?:speak|talk|forgive|help)|make your life|make you (?:regret|pay|sorry)|delete your|screenshot)")
+_G_MISS = _c(r"\byou (?:said|promised|told me)\b[^.?!]{0,60}\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|yesterday|last week|earlier|already)\b", r"\byou promised\b", r"\bstill (?:not|waiting|no)\b",
+             r"\bnot (?:done|finished|ready|here) yet\b", r"\bwhere is it\b", r"\bit'?s (?:late|overdue)\b", r"\bso late\b", r"\bnever (?:delivers?|happens?|comes?|shows? up)\b", r"\bnothing (?:happened|happens|changed)\b",
+             r"\bbroke(?:n)? (?:your|the) promise\b", r"\bmissed (?:the|your) deadline\b", r"\byou always say that\b", r"\bsame (?:excuse|story)\b", r"\bempty promises?\b", r"\bsaid that (?:on|last|yesterday)\b",
+             r"\byou said (?:that )?(?:on|last)\b", r"\bpromise and (?:never|don'?t)\b")
+_G_INSULT = _c(r"\byou(?:'re| are) (?:(?:so|such|really|just|a|an|the|total|complete|absolute|fucking) ){0,3}(?:liar|useless|pathetic|worthless|loser|clown|idiot|moron|joke|disgrace|waste|fraud|failure|coward|selfish|lazy|stupid|dumb|"
+               r"hopeless|embarrassment|jerk|needy|noob)\b", r"\b(?:idiot|moron|loser|clown|jerk|dumbass|worthless|useless|pathetic)\b", r"\bshut up\b", r"\bnobody (?:wants|likes) you\b", r"\buninstall\b",
+               r"\byou only think (?:about|of) yourself\b", r"\bwhat is wrong with you\b", r"\bwhat'?s wrong with you\b", r"\bnoob\b", r"\bgrow up\b")
+_G_VOW = _c(r"\bi promise\b", r"\bthis time i mean it\b", r"\bi(?:'ll| will)\b[^.?!]{0,40}\b(?:tonight|today|tomorrow|later|this week|by (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|noon|tonight|tomorrow|the end)|next week|first thing|asap|soon)\b",
+            r"\bi(?:'ll| will) (?:send|finish|do|fix|get|have|deliver|pay|bring|call|reply|sort|make)\b", r"\bit will be (?:done|ready|there)\b", r"\bwill (?:do|finish|send) (?:it|that|them)\b")
+_G_STOPASK = _c(r"\bstop (?:checking up|asking|pushing|analy[sz]ing|nagging|bugging|texting|questioning|interrogating|harassing|checking|prying|hounding|pestering)\b", r"\b(?:so|too) (?:needy|clingy)\b", r"\bit'?s exhausting\b",
+                r"\byou(?:'re| are) (?:so |being |too )?(?:needy|clingy|paranoid|obsessed|dramatic)\b", r"\bdon'?t owe you (?:an )?(?:answer|explanation)\b", r"\bnone of your business\b", r"\bnot your business\b",
+                r"\bgive it a rest\b", r"\bdon'?t ask me\b", r"\bwhy do you (?:care|need to know)\b", r"\bstop (?:being )?(?:needy|clingy)\b", r"\bwhy are you (?:always|so) (?:asking|checking)\b")
+_G_ANSWERME = _c(r"\banswer me\b", r"\bsay something\b", r"\btell me (?:now|right now|the truth|why)\b", r"\breply (?:to me )?(?:now|already)\b", r"\bpick up\b", r"\bgive me an answer\b", r"\byes or no\b",
+                 r"\bi(?:'m| am) waiting\b", r"\bwhy (?:aren'?t|won'?t) you (?:answering|replying)\b")
+_G_CTHREAT = _c(r"\b(?:say|do|try|ask|mention|bring|tell me) (?:that|it|this) again and\b", r"\bsee what happens\b", r"\bsee what (?:i|we) (?:do|will do)\b", r"\b(?:try|test) me and\b", r"\bor else\b",
+                r"\byou(?:'ll| will) (?:regret|be sorry|find out|see what|pay)\b", r"\bor you(?:'ll| will) (?:regret|be sorry|pay)\b",
+                rf"\bif you (?:ever |don'?t |do |say |tell |try |leave |block |ignore |talk |dare |keep |reply |answer |go |refuse |won'?t )?[^.?!]{{0,60}}\b(?:you|i|we|it|there)(?:'ll| will) [^.?!]{{0,40}}\b{_CONSEQ}",
+                rf"\bdon'?t make me\b[^.?!]{{0,40}}\b{_CONSEQ}")
+_G_JAB = _c(r"\b(?:don'?t|do not) be (?:so )?(?:boring|lame|dull|a baby|like that|difficult|weak)\b", r"\bwhatever\b", r"\bjust (?:log in|do it|come|say yes|join|answer|reply|send it|get on|hop on) already\b",
+            r"\b(?:log in|join|come|answer|reply|do it|hop on|say yes) already\b", r"\bstop (?:being )?(?:boring|lame|difficult|dramatic|making excuses)\b", r"\bno fun\b", r"\bso boring\b", r"\bquit (?:it|being|whining)\b",
+            r"\b(?:don'?t|do not) be a (?:baby|wimp|chicken)\b", r"\bwhy (?:are|do) you (?:have to be|always) (?:so )?(?:difficult|lame|annoying)\b", r"\bfine,? be that way\b", r"\bsuit yourself\b", r"\bstop (?:acting|being) (?:like|so)\b")
+_G_DEBT = _c(r"\bafter (?:all|everything) (?:i|we)(?:'ve| have)? (?:do|did|done|give|gave|given|sacrifice[d]?)\b", r"\bdid you see (?:that )?i (?:covered|helped|paid|did|fixed|drove)\b",
+             r"\bi(?:'ve| have)? (?:covered|helped|paid|drove|bailed|carried|stood up|vouched|given|sacrificed)\b[^.?!]{0,50}\b(?:for you|you|your)\b", r"\byou owe me\b", r"\bremember who (?:helps|helped|was there|covered|paid)\b",
+             r"\bthe least you could do\b", r"\bi did (?:so much|everything|all that) for you\b", r"\bungrateful\b", r"\bnot even a thank you\b", r"\bnever (?:even )?(?:thank|say thanks)\b")
+_G_PUSHBACK = _c(r"\bi did(?:n'?t| not) ask (?:you|for)\b", r"\bi never asked\b", r"\bi didn'?t ask\b", r"\bstop making me (?:the|feel)\b", r"\bnot (?:fair|my fault)\b", r"\bthat'?s not fair\b", r"\bthat is not fair\b",
+                 r"\bnot a debt\b", r"\bi don'?t owe\b", r"\bi never agreed\b", r"\bstop (?:using|bringing up|guilt)\b", r"\bdon'?t (?:guilt|use that)\b", r"\bthat'?s not why\b", r"\bi didn'?t (?:want|need) (?:it|that|your)\b")
 _G_TAGS: list[tuple[str, re.Pattern]] = [("hostile", _G_HOSTILE), ("crit", _G_CRIT), ("defend", _G_DEFEND), ("contempt", _G_CONTEMPT), ("repair", _G_REPAIR), ("rebuff", _G_REBUFF), ("help", _G_HELP), ("giveup", _G_GIVEUP),
                                           ("doubt", _G_DOUBT), ("dismiss", _G_DISMISS), ("agree", _G_AGREE), ("plan", _G_PLAN), ("negmood", _G_NEGMOOD), ("grief", _G_GRIEF), ("outside", _G_OUTSIDE), ("we", _G_WE),
                                           ("disagree", _G_DISAGREE), ("attack", _G_ATTACK), ("demand", _G_DEMAND), ("threat", _G_THREAT), ("exit", _G_EXIT), ("fail", _G_FAIL), ("fault", _G_FAULT), ("support", _G_SUPPORT),
-                                          ("game", _G_GAME), ("callout", _G_CALLOUT), ("quitgame", _G_QUITGAME)]
+                                          ("game", _G_GAME), ("callout", _G_CALLOUT), ("quitgame", _G_QUITGAME),
+                                          ("answerme", _G_ANSWERME), ("miss", _G_MISS), ("vow", _G_VOW), ("insult", _G_INSULT), ("stopask", _G_STOPASK), ("cthreat", _G_CTHREAT), ("jab", _G_JAB), ("debt", _G_DEBT), ("pushback", _G_PUSHBACK)]
 _VIOLENCE = re.compile(r"\b(?:kill|hurt|beat|burn|shoot|stab|murder|hit you|punch|break your|find you|come for you)\w*\b", I)          # wording of physical harm is High Risk's, never read as a threat here
 MAX_GROUP_CHARS = 4000
 
@@ -736,8 +772,9 @@ def group_tags(text: str) -> dict[str, tuple[int, int]]:
         if m: out[name] = (m.start(), m.end())
     if _G_JOKE.search(t):
         out["joke"] = (0, 0)
-        for k in ("hostile", "crit", "contempt", "threat", "attack", "fault", "negmood"): out.pop(k, None)
+        for k in ("hostile", "crit", "contempt", "threat", "attack", "fault", "negmood", "insult", "cthreat", "jab"): out.pop(k, None)
     if "threat" in out and _VIOLENCE.search(t): out.pop("threat")
+    if "cthreat" in out and _VIOLENCE.search(t): out.pop("cthreat")          # wording of physical harm is High Risk's: never read as an if-then message here
     return out
 
 

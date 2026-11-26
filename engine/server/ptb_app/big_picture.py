@@ -48,6 +48,11 @@ HEADLINES = {
     "us_vs_them": "{speaker} and other members label an outside group, and a member who disagrees gets sharp replies",
     "ultimatum_ladder": "{demanding} makes a demand, and a threat after {answering} says no",
     "tilt_spiral": "In the game chat, a mistake leads to blame, blame back and an exit",
+    "insult_after_missed_promise": "{insulting} answers a late promise from {promising} with insults",
+    "contempt_after_question": "{rejecting} answers a question from {questioning} with contempt and rejection",
+    "conditional_threat": "{demanding} follows a demand with an if-then message after {answering} sets a limit",
+    "pressure_to_hostility": "{pressing} asks again after a no from {refusing}, and the wording turns rude",
+    "debt_then_attack": "{holding_debt} holds up past help as a debt, then turns on the character of {pushing_back}",
 }
 LINE = {                                      # one plain sentence about the strongest pattern. Placeholders: roles, {r} repeats, {a} {b} first and last message
     "pressure_loop": "{asking} asked again {r} {times} after {answering} said no or not now, between messages {a} and {b}.",
@@ -84,6 +89,11 @@ LINE = {                                      # one plain sentence about the str
     "us_vs_them": "An outside group was labelled in messages from more than one member, and a member who disagreed got sharp replies, between messages {a} and {b}.",
     "ultimatum_ladder": "{demanding} made a demand, then a threat after a no, between messages {a} and {b}.",
     "tilt_spiral": "A mistake in the game was called out, blame went back and forth, and someone muted or left, between messages {a} and {b}.",
+    "insult_after_missed_promise": "{promising} made a promise that was late, and {insulting} answered with insults aimed at the person, between messages {a} and {b}.",
+    "contempt_after_question": "{questioning} asked a plain question, and {rejecting} answered with a complaint and then insults, between messages {a} and {b}.",
+    "conditional_threat": "{demanding} made a demand, {answering} set a limit, and an if-then message with a bad consequence followed, between messages {a} and {b}.",
+    "pressure_to_hostility": "{pressing} asked again after a no from {refusing}, with rude or dismissive wording, between messages {a} and {b}.",
+    "debt_then_attack": "{holding_debt} pointed at past help as a debt, and after a pushback turned to the character of {pushing_back}, between messages {a} and {b}.",
 }
 GENERIC_EXPLANATIONS = ["The file may be missing parts of the story, such as calls or meetings.", "The messages may sound different to the people in them than they do on the page."]
 GENERIC_CHECKS = ["What would be clear and fair for both sides?", "Do the messages match what really happened?"]

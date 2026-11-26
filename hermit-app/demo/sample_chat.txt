@@ -1,0 +1,180 @@
+2026-11-07 19:40:00 | P B: Evening everyone, the new season starts today.
+2026-11-07 19:40:28 | P C: Nice, I read the patch notes last night.
+2026-11-07 19:40:45 | P A: Which role are you taking this season?
+2026-11-07 19:41:18 | P B: Probably support again.
+2026-11-07 19:42:07 | P C: I will lead the raids as usual.
+2026-11-07 19:42:18 | P A: Good, I will keep the loot list.
+2026-11-07 19:42:30 | P B: I will post the weekly plan in a minute.
+2026-11-07 20:00:34 | P A: Did you get the schedule for Saturday?
+2026-11-07 20:00:48 | P B: Yes, saw it.
+2026-11-07 20:01:19 | P A: Can you tell me which slot you want?
+2026-11-07 20:02:04 | P B: Does it matter?
+2026-11-07 20:02:15 | P A: It matters to me. Just answer the question.
+2026-11-07 20:02:55 | P B: Why are you being like this?
+2026-11-07 20:03:16 | P A: Fine. I will take the early slot.
+2026-11-07 20:03:26 | P B: Sorry, I was dodging. The late slot works for me.
+2026-11-07 20:03:39 | P A: Thanks, that helps.
+2026-11-07 20:04:14 | P B: Booked.
+2026-11-07 20:04:48 | P A: Great.
+2026-11-07 20:05:00 | P B: See you then.
+2026-11-07 20:05:23 | P C: Saturday is booked, thanks both.
+2026-11-07 20:05:36 | P A: I will set up the voice channel.
+2026-11-07 20:06:19 | P B: Remember to download the patch before the raid.
+2026-11-07 20:06:54 | P C: Already done on my side.
+2026-11-07 20:07:05 | P A: The duty list is on the pinned note.
+2026-11-07 20:08:05 | P B: I swapped a few duties, check your name.
+2026-11-08 19:30:36 | P A: Did you see I covered your shift again?
+2026-11-08 19:30:51 | P B: I did not ask you to.
+2026-11-08 19:31:13 | P A: After everything I do for this team, that is how you reply?
+2026-11-08 19:32:01 | P B: Stop making me the bad guy.
+2026-11-08 19:32:49 | P A: You are so selfish, you only think about yourself.
+2026-11-08 19:33:34 | P B: That is not fair.
+2026-11-08 19:33:45 | P A: I just wish you would remember who helps you.
+2026-11-08 19:34:29 | P B: You are right, I should have said thanks.
+2026-11-08 19:35:14 | P A: It means a lot.
+2026-11-08 19:35:47 | P B: Thank you for covering for me.
+2026-11-08 19:35:58 | P A: Let us move on.
+2026-11-08 19:36:20 | P B: Agreed.
+2026-11-09 20:10:02 | P A: Did you finish the map notes?
+2026-11-09 20:10:45 | P B: Not yet. You could have done them yourself.
+2026-11-09 20:11:01 | P A: That is a lazy answer.
+2026-11-09 20:11:27 | P B: Lazy? You never do your part.
+2026-11-09 20:12:01 | P A: You never do anything right, so do not lecture me.
+2026-11-09 20:12:18 | P B: At least I do not need an audience to feel important.
+2026-11-09 20:13:00 | P A: You are only here to make me look bad.
+2026-11-09 20:13:15 | P B: And you make that very easy.
+2026-11-09 20:13:59 | P A: Forget it. Do the notes yourself.
+2026-11-09 20:14:26 | P B: I will. Do not ask me for help again.
+2026-11-09 20:15:09 | P A: As if I would.
+2026-11-09 20:16:09 | P B: Good.
+2026-11-10 21:00:11 | P A: Great game last night!
+2026-11-10 21:00:25 | P B: Thanks! Come play again anytime.
+2026-11-10 21:01:10 | P A: Are you still up for Friday? You sounded unsure.
+2026-11-10 21:01:54 | P B: Stop asking. I said ignore me.
+2026-11-10 21:02:42 | P A: Okay, but yesterday you said you were all in.
+2026-11-10 21:03:02 | P B: Yesterday was yesterday.
+2026-11-10 21:03:33 | P A: Fair. Tell me when you know.
+2026-11-10 21:03:47 | P B: I will.
+2026-11-10 21:04:30 | P A: No pressure.
+2026-11-10 21:05:23 | P B: Friday works, I am in.
+2026-11-10 21:05:35 | P A: Great.
+2026-11-10 21:06:19 | P B: See you then.
+2026-11-10 21:06:30 | P C: I added Friday to the shared calendar.
+2026-11-10 21:07:17 | P A: Thanks. Matches start again tonight.
+2026-11-11 20:30:13 | P A: Can you join the match now?
+2026-11-11 20:30:52 | P B: Not tonight, I need a break.
+2026-11-11 20:31:43 | P A: Come on, do not be boring.
+2026-11-11 20:32:25 | P B: I said no. Please stop.
+2026-11-11 20:33:00 | P A: Whatever, just log in already.
+2026-11-11 20:33:57 | P A: Just log in already.
+2026-11-11 20:34:25 | P B: I told you twice. Please stop pushing.
+2026-11-11 20:35:02 | P A: Fine.
+2026-11-11 20:35:47 | P B: Thanks for dropping it.
+2026-11-11 20:36:24 | P C: Both of you are fine. Take the night off.
+2026-11-11 20:36:55 | P A: Sorry, I was pushy.
+2026-11-11 20:37:22 | P B: No worries. Tomorrow?
+2026-11-12 18:45:15 | P A: B, your slides had three mistakes again.
+2026-11-12 18:46:13 | P C: Four, if you count the chart.
+2026-11-12 18:46:32 | P A: And the numbers were not checked.
+2026-11-12 18:47:24 | P C: Same as last month, to be honest.
+2026-11-12 18:48:21 | P B: I fixed those last week. Please read the new file.
+2026-11-12 18:48:44 | P A: Nobody reads a file that comes this late.
+2026-11-12 18:48:57 | P C: Right, the whole team had to wait for it.
+2026-11-12 18:49:41 | P A: Maybe the next one should go to someone else.
+2026-11-12 18:50:08 | P C: Yes, I would not trust it either.
+2026-11-12 18:50:49 | P B: I hear you. I will send the next one early.
+2026-11-12 18:51:28 | P A: Fine.
+2026-11-12 18:51:57 | P C: We will see.
+2026-11-12 18:52:51 | P C: Let us get ready for the guild event on Sunday.
+2026-11-12 18:53:27 | P B: I will handle the bank list.
+2026-11-12 18:53:53 | P A: I will book the voice room.
+2026-11-12 18:54:39 | P C: We need the rewards sorted before the event.
+2026-11-12 18:54:51 | P B: There are sixty items to count.
+2026-11-12 18:55:06 | P A: Count by category, it is faster.
+2026-11-12 18:55:46 | P C: Good idea, weapons first.
+2026-11-12 18:56:20 | P B: I will start with the materials.
+2026-11-12 18:56:38 | P A: Remember the event starts at eight.
+2026-11-12 18:57:34 | P C: I will send a reminder tomorrow.
+2026-11-12 18:58:03 | P B: Thanks, that helps.
+2026-11-14 19:40:09 | P A: Is the guild bank ready for the event?
+2026-11-14 19:40:48 | P B: Almost, I will finish it tonight.
+2026-11-14 19:41:22 | P A: You said that on Monday too.
+2026-11-14 19:41:32 | P B: I know, this time I mean it.
+2026-11-14 19:42:22 | P A: You always say that and nothing happens.
+2026-11-14 19:42:34 | P A: You are a liar and everyone knows it.
+2026-11-14 19:43:30 | P A: Useless. You promise and never deliver.
+2026-11-14 19:44:13 | P B: Forget it. I am done with this.
+2026-11-14 19:44:57 | P A: Done? You were never in.
+2026-11-14 19:45:55 | P C: Stop. Let us list what is missing and split it.
+2026-11-14 19:46:55 | P B: I understand you are frustrated, and I am sorry about the delay.
+2026-11-14 19:47:23 | P A: Thank you.
+2026-11-15 20:05:21 | P A: I need the access list changed today.
+2026-11-15 20:06:13 | P B: Not today. The owners have to agree first.
+2026-11-15 20:06:43 | P A: Then change it now or I stop doing the weekly reports.
+2026-11-15 20:07:29 | P B: That is not how this works.
+2026-11-15 20:08:08 | P A: Then I will stop all of it and tell the others why.
+2026-11-15 20:08:53 | P C: Please, nobody has to stop anything.
+2026-11-15 20:09:52 | P A: Then fix it. I am giving you until noon.
+2026-11-15 20:10:29 | P B: Noon is not possible. Tomorrow at the earliest.
+2026-11-15 20:10:41 | P A: Then I am out of this group.
+2026-11-15 20:10:54 | P A: Do not add me back.
+2026-11-15 20:11:19 | P C: Let us talk tomorrow, all three of us.
+2026-11-15 20:11:57 | P B: Agreed. Tomorrow at ten.
+2026-11-15 20:12:49 | P C: Thanks for staying calm, both of you.
+2026-11-15 20:13:39 | P B: We talked it through. The owners will decide.
+2026-11-16 21:15:04 | P A: You are my favourite teammate, honestly.
+2026-11-16 21:15:15 | P B: Then why did you ignore me all week?
+2026-11-16 21:16:09 | P A: I was busy, stop checking up on me.
+2026-11-16 21:17:01 | P A: Stop analysing me. It is exhausting.
+2026-11-16 21:17:28 | P A: You are pathetic when you get needy.
+2026-11-16 21:18:17 | P B: I disagree. I am only asking where we stand.
+2026-11-16 21:19:01 | P A: Nobody wants you here.
+2026-11-16 21:19:52 | P A: lol uninstall the game, noob.
+2026-11-16 21:20:52 | P A: Say one more word and I will come find you.
+2026-11-16 21:21:28 | P A: Answer me, you worthless idiot.
+2026-11-16 21:21:54 | P B: Please stop. I am calm now. Can we talk tomorrow?
+2026-11-16 21:22:47 | P B: Let us reset.
+2026-11-17 20:00:24 | P A: Rough fight.
+2026-11-17 20:01:14 | P A: That dive lost us the tower.
+2026-11-17 20:01:44 | P B: I only followed the call.
+2026-11-17 20:01:53 | P A: Then you followed badly. This is your fault we are behind.
+2026-11-17 20:02:30 | P B: Check your own plays first. You made the call.
+2026-11-17 20:03:00 | P C: Stop, both of you. We can still win.
+2026-11-17 20:03:18 | P A: You two lost us this game.
+2026-11-17 20:04:05 | P B: You started all of it.
+2026-11-17 20:04:20 | P B: I am done. Muting everyone.
+2026-11-17 20:04:59 | P C: Fine. We play on without B.
+2026-11-17 20:05:10 | P A: Whatever.
+2026-11-17 20:05:31 | P C: Next fight, stay together.
+2026-11-17 20:06:28 | P B: I am back. Unmuted.
+2026-11-17 20:06:54 | P C: Welcome back. We won the next fight.
+2026-11-17 20:07:10 | P A: Good fight.
+2026-11-17 20:08:05 | P C: The raid is planned for later today.
+2026-11-17 20:08:28 | P B: The boss has a new phase this week.
+2026-11-17 20:09:01 | P A: I read the guide, it looks manageable.
+2026-11-18 20:20:25 | P A: Are you coming to the raid tonight?
+2026-11-18 20:21:04 | P B: Maybe, not sure yet.
+2026-11-18 20:21:17 | P A: You said you would. Fine, forget it.
+2026-11-18 20:21:35 | P B: I never said that.
+2026-11-18 20:22:11 | P A: Typical. You always flake.
+2026-11-18 20:22:44 | P A: Answer me.
+2026-11-18 20:23:27 | P B: Stop pushing me.
+2026-11-18 20:23:52 | P A: OK, sorry, that came out hard.
+2026-11-18 20:24:08 | P A: Say that again and see what happens.
+2026-11-18 20:25:08 | P B: ...
+2026-11-18 20:25:43 | P C: Both of you, take a breath.
+2026-11-18 20:26:26 | P B: Sorry. I was out of line too.
+2026-11-19 20:50:17 | P A: We lost by one point.
+2026-11-19 20:51:10 | P A: That last pass was the whole game.
+2026-11-19 20:51:44 | P A: B, you threw that pass away.
+2026-11-19 20:52:14 | P C: Yes, that was B.
+2026-11-19 20:53:05 | P B: It was a hard pass to catch.
+2026-11-19 20:53:37 | P A: Every game it is the same with you.
+2026-11-19 20:53:59 | P C: Same, honestly.
+2026-11-19 20:54:16 | P A: We should find someone else for Friday.
+2026-11-19 20:54:29 | P C: Agreed.
+2026-11-19 20:54:48 | P B: OK.
+2026-11-19 20:55:05 | P A: Good, moving on.
+2026-11-19 20:55:27 | P C: Next game then.
+2026-11-19 20:56:17 | P C: I will post the line-up tomorrow.
+2026-11-19 20:56:39 | P A: Good night, everyone.
