@@ -29,6 +29,7 @@ def _secret(env: str, filename: str) -> str:
 
 
 SECRET = _secret("HERMIT_SECRET", "secret.key")             # signs the sign-in ticket
+VAULT = _secret("HERMIT_VAULT_KEY", "vault.key")           # encrypts the keys stored in the database
 INGEST_KEY = _secret("HERMIT_INGEST_KEY", "ingest.key")     # the key Felixa apps send with usage numbers
 
 VERSION = os.environ.get("HERMIT_VERSION", "0.1.0")                 # this dashboard

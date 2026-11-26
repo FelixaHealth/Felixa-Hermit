@@ -263,6 +263,22 @@ class T(unittest.TestCase):
         self.assertEqual(store.org_source_secrets("me-d"), {})
         self.assertTrue(any(a["action"] == "source.connect" for a in store.audit_log(80)))
 
+    def test_stored_keys_are_encrypted_and_old_plain_ones_are_migrated(self):
+        import vault
+        sealed = vault.seal("sk-test-1234567890"); self.assertTrue(sealed.startswith("enc1:")); self.assertNotIn("1234567890", sealed)
+        self.assertEqual(vault.unseal(sealed), "sk-test-1234567890"); self.assertNotEqual(vault.seal("sk-test-1234567890"), sealed)       # a fresh nonce each time
+        self.assertEqual(vault.unseal("plain-old-key"), "plain-old-key")
+        bad = sealed[:-4] + ("AAAA" if not sealed.endswith("AAAA") else "BBBB")
+        with self.assertRaises(ValueError): vault.unseal(bad)                                                                             # a changed value is refused
+        self._org("me-e", "Active"); store.set_org_source("me-e", "youtube", "AIzaPLAINKEY12345")
+        kid, _ = store.register_key("other", "t", "provider-secret-9999")
+        with store.db() as c:
+            self.assertTrue(c.execute("SELECT secret FROM org_sources WHERE org_id='me-e'").fetchone()["secret"].startswith("enc1:"))
+            self.assertNotIn("9999", c.execute("SELECT secret FROM keys WHERE id=?", (kid,)).fetchone()["secret"])
+            c.execute("UPDATE keys SET secret='legacy-plain-key-1' WHERE id=?", (kid,)); c.commit()
+        with store.db() as c: self.assertTrue(c.execute("SELECT secret FROM keys WHERE id=?", (kid,)).fetchone()["secret"].startswith("enc1:"))   # opening the database migrates it
+        self.assertEqual(store.reveal_key(kid), "legacy-plain-key-1"); self.assertEqual(store.org_source_secrets("me-e")["youtube"], "AIzaPLAINKEY12345")
+
     def test_billing_is_pass_through_and_live_and_reports_apart(self):
         self._org("mb-a", "Active"); self._org("mb-t", "Trial")
         for oid in ("mb-a", "mb-t"):

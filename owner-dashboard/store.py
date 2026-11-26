@@ -1,6 +1,6 @@
 """All data. SQLite. Numbers and names of organizations and workplaces only: no chat text, no names of people."""
 import contextlib, json, sqlite3, time
-import config
+import config, vault
 from services import SERVICES, ORDER
 
 DAY = 86400
@@ -53,6 +53,10 @@ def conn():
         c.execute("INSERT OR IGNORE INTO users(email,pw_hash,totp_secret,totp_last,is_owner,created) SELECT email,pw_hash,totp_secret,totp_last,1,created FROM owners")
         c.execute("DROP TABLE owners"); c.commit()
     c.execute("UPDATE usage SET service='hermit_engine' WHERE service='felixa_engine'")
+    for tbl, pk in (("keys", "id"), ("org_sources", "rowid")):              # keys saved before encryption existed are encrypted now
+        for r in c.execute(f"SELECT {pk} k, secret FROM {tbl}").fetchall():
+            if not vault.is_encrypted(r["secret"]): c.execute(f"UPDATE {tbl} SET secret=? WHERE {pk}=?", (vault.seal(r["secret"]), r["k"]))
+    c.commit()
     return c
 
 @contextlib.contextmanager
@@ -371,7 +375,7 @@ def register_key(kind, label, secret):
         row = c.execute("SELECT id FROM keys WHERE fingerprint=?", (fp,)).fetchone()
         if row:
             c.execute("UPDATE keys SET label=?, kind=? WHERE id=?", (label, kind, row["id"])); return row["id"], fp
-        cur = c.execute("INSERT INTO keys(kind,label,fingerprint,secret,created) VALUES(?,?,?,?,?)", (kind, label, fp, secret, int(time.time())))
+        cur = c.execute("INSERT INTO keys(kind,label,fingerprint,secret,created) VALUES(?,?,?,?,?)", (kind, label, fp, vault.seal(secret), int(time.time())))
         return cur.lastrowid, fp
 
 def list_keys():
@@ -386,7 +390,7 @@ def list_keys():
 def reveal_key(key_id):
     with db() as c:
         r = c.execute("SELECT secret FROM keys WHERE id=?", (key_id,)).fetchone()
-        return r["secret"] if r else None
+        return vault.unseal(r["secret"]) if r else None
 
 def set_grant(key_id, org_id, workplace_id, allowed):
     """workplace_id 0 = the whole organization."""
@@ -625,7 +629,7 @@ def set_org_source(org_id, source, secret):
     if source != "youtube" and not re.fullmatch(r"[^:\s]+:[^:\s]+", secret): raise ValueError("Write it as id:secret")
     with db() as c:
         if not c.execute("SELECT 1 FROM orgs WHERE id=?", (org_id,)).fetchone(): raise ValueError("unknown organization")
-        c.execute("INSERT OR REPLACE INTO org_sources(org_id,source,secret,ts) VALUES(?,?,?,?)", (org_id, source, secret, int(time.time())))
+        c.execute("INSERT OR REPLACE INTO org_sources(org_id,source,secret,ts) VALUES(?,?,?,?)", (org_id, source, vault.seal(secret), int(time.time())))
 
 def remove_org_source(org_id, source):
     if source not in SOURCE_KINDS: raise ValueError("unknown source")
@@ -636,4 +640,4 @@ def org_sources(org_id):
     return [{"source": k, "connected": k in got, "since": got.get(k)} for k in SOURCE_KINDS]
 
 def org_source_secrets(org_id):
-    with db() as c: return {r["source"]: r["secret"] for r in c.execute("SELECT source, secret FROM org_sources WHERE org_id=?", (org_id,))}
+    with db() as c: return {r["source"]: vault.unseal(r["secret"]) for r in c.execute("SELECT source, secret FROM org_sources WHERE org_id=?", (org_id,))}
