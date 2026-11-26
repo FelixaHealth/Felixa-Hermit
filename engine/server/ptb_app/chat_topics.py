@@ -303,6 +303,11 @@ _ALIASES = {
     "charm_then_ask": ["charm then ask", "charm and ask"], "blame_shifting": ["blame shifting", "shifting blame", "shifting the blame", "blame shift", "turn it back", "turning the blame back"],
     "silence_pressure": ["silent treatment", "the silent treatment", "stonewalling", "pressure by silence"], "isolation_nudging": ["isolation nudging", "nudging away"],
     "reframe_no": ["reframing a no", "reframe a no", "no as a test"], "apology_repeat": ["sorry then again", "apology repeat"], "probing": ["probing", "questions about money", "money questions"],
+    # the 12 patterns added on 2026-11-26 (new, not validated on real chats)
+    "tit_for_tat": ["tit for tat", "hitting back", "hit back", "negative reciprocity"], "criticism_cascade": ["criticism defence contempt", "criticism cascade"], "failed_repair": ["failed repair", "repair attempt", "calm down attempt"],
+    "pile_on": ["pile on", "piling on", "pile on one person", "dogpile", "dog pile"], "scapegoating": ["scapegoating", "scapegoat", "blame on one member"], "ignored_in_group": ["ignored in a group", "ignored in the group"],
+    "help_unanswered": ["unanswered help", "help unanswered", "no answer to a request for help"], "dissent_shut_down": ["dissent shut down", "shutting down a doubt", "silenced doubt"], "mood_spread": ["mood spread", "emotional contagion", "tone spreads"],
+    "us_vs_them": ["us vs them", "us versus them", "us against them", "us and them"], "ultimatum_ladder": ["ultimatum ladder", "ultimatum", "ultimatums"], "tilt_spiral": ["tilt spiral", "game tilt"],
 }
 
 

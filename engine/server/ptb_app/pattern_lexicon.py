@@ -641,3 +641,111 @@ def sentence_around(text: str, span: tuple[int, int] | None, limit: int = 80) ->
     out = pre + chunk + post
     if len(out) > limit: out = pre + chunk[:limit - len(pre) - len(post)].rsplit(" ", 1)[0] + post
     return out
+
+
+# ---- wording for the 12 patterns added on 2026-11-26 (new, not validated on real chats) ------------------------------------------------------------------------------------------------------
+# These lists are NOT part of tag(): tag() and its tags are exactly as before, so no old detector reads them. `group_tags(text)` is used only by the new detectors in pattern_detect.py.
+# Every list is narrow on purpose: a missed pattern is better than a wrong one. They describe wording of MESSAGES.
+#   hostile   direct hostile wording to someone: shut up, you are pathetic, I hate you, whose fault, you always ...   crit      a criticism of the person, not of one act (you are so lazy, what is wrong with you)
+#   defend    a defence or a counter (that is not true, you do the same)       contempt  mockery or an eye-roll (oh sure, lol ok, good for you, the eye-roll emoji)
+#   repair    an attempt to calm things down (sorry, let us stop, I need a break)   rebuff  a brush-off of such an attempt (save it, too late, sorry is not enough)
+#   help      a request for help to the group (can anyone help, does anyone know)   giveup  dropping it (never mind, forget it, I will work it out myself)
+#   doubt     a doubt about a plan (I am not sure, bad idea)   dismiss  a doubt dismissed or mocked (relax, stop being negative)   agree  agreement   plan  a plan or proposal
+#   negmood   a negative tone (ugh, worst, I hate, so annoying)   grief  wording of loss or bad news (a shared reaction to that is not a spread of tone)
+#   outside   an outside group named with a label (those clowns, they are all trash)   we  a shared view (we all, everyone knows)   disagree  a disagreement (not all of them)   attack  an attack on a member who disagrees
+#   demand    a demand (you must, I demand, now)   threat  a consequence put as a threat (or else, I will leave, last chance)   exit  leaving or cutting off   fail  a loss or a mistake (we lost, you threw)
+#   fault     blame put on a member (his fault, because of him)   support  support for a blamed member (not your fault, leave him alone)   game  a word of a game chat   callout  a call-out of a game mistake   quitgame  mute or leave
+#   joke      a joking marker (lol, haha, jk, an emoji): a hostile word with one is not read as hostile
+
+_G_HOSTILE = _c(r"\bshut up\b", r"\bshut your\b", r"\bget lost\b", r"\bgo away\b", r"\bscrew (?:you|off)\b", r"\bi hate you\b", r"\bsick of you\b", r"\bfed up with you\b", r"\bcan'?t stand you\b",
+                r"\bwhat'?s wrong with you\b", r"\bwhat is wrong with you\b", r"\bgrow up\b", r"\bdon'?t talk to me\b", r"\bnobody asked (?:you|for your)\b", r"\bwho asked you\b", r"\bnobody cares\b",
+                r"\byou(?:'re| are) (?:(?:so|such|really|just|a|an|the|total|complete|absolute|fucking|f\*+ing) ){0,3}(?:useless|pathetic|annoying|joke|liar|selfish|lazy|stupid|dumb|idiot|ridiculous|disgusting|worthless|clown|loser|"
+                r"incompetent|rude|impossible|unbearable|mess|failure|waste|moron|jerk|fraud|coward|snake|disgrace|embarrassment|menace|problem|burden)\b",
+                r"\b(?:idiot|moron|loser|pathetic|clown|jerk|dumbass)\b", r"\byour fault\b", r"\bit'?s all on you\b", r"\bblame you\b", r"\byou (?:always|never) \w+", r"\bnot my problem\b",
+                r"\bi don'?t care (?:what|about) you\b", r"\bpiss off\b", r"\bfuck (?:you|off)\b", r"\bscrew you\b", r"\bdisgusting\b", r"\bstop talking\b", r"\bdon'?t you dare\b")
+_G_CRIT = _c(r"\byou(?:'re| are) (?:(?:so|such|really|just|a|an|the|always|totally|completely) ){0,3}(?:lazy|selfish|useless|pathetic|careless|irresponsible|immature|childish|rude|annoying|arrogant|liar|mess|incompetent|hopeless|"
+             r"clueless|stupid|dumb|idiot|ridiculous|impossible|unreliable|dishonest|difficult|disrespectful|inconsiderate|thoughtless|sloppy|negative|failure|worst|problem|joke)\b",
+             r"\byou (?:always|never) (?!said|told|replied|answered|called|texted|asked|made me laugh)\w+", r"\bwhat'?s wrong with you\b", r"\bwhat is wrong with you\b", r"\btypical (?:of )?you\b", r"\bthat'?s (?:so )?like you\b",
+             r"\byou(?:'re| are) the (?:worst|problem)\b", r"\byou (?:just )?(?:don'?t|do not) (?:care|listen|think|try)\b", r"\bnothing is ever enough for you\b")
+_G_DEFEND = _c(r"\bthat'?s not true\b", r"\bthat is not true\b", r"\bnot true\b", r"\bi didn'?t\b", r"\bi did not\b", r"\bnot my fault\b", r"\bdon'?t blame me\b", r"\byou(?:'re| are) the one\b", r"\bthat'?s unfair\b",
+               r"\bthat is unfair\b", r"\byou do the same\b", r"\bwhat about you\b", r"\bi'?m not (?:the one|lazy|selfish|useless)\b", r"\bnot fair\b", r"\bi was only\b", r"\bi (?:do|did) (?:try|care|help)\b", r"\bso are you\b")
+_G_CONTEMPT = _c(r"\boh sure\b", r"\byeah,? right\b", r"\blol,? ok(?:ay)?\b", r"\bgood for you\b", r"\bboo ?hoo\b", r"\bcry (?:about it|me a river)\b", r"\boh please\b", r"\bnice try\b", r"\bas if\b", r"\bsure you did\b",
+                 r"\bhow original\b", r"\bwow,? ok\b", "\U0001F644", r"\bsmh\b", r"\bso dramatic\b", r"\bpoor (?:you|baby)\b", r"\bget over it\b", r"\bwhatever you say\b", r"\bkeep telling yourself\b", r"\bsure,? buddy\b",
+                 r"\bright,? because\b", r"\bsay it louder\b", r"\bwhat a joke\b", r"\bpathetic\b", r"\bgrow up\b")
+_G_REPAIR = _c(r"\bi'?m (?:really |so |truly )?sorry\b", r"\bi apologi[sz]e\b", r"\blet'?s (?:both |all )?(?:calm down|stop|take a break|drop it|not fight|start over|move on)\b", r"\bcan we (?:please )?(?:stop|calm down|take a break|start over)\b",
+               r"\bi need a break\b", r"\bi don'?t want to (?:fight|argue)\b", r"\bcan we talk (?:about this )?(?:later|tomorrow|tonight)\b", r"\btruce\b", r"\bmy bad\b", r"\blet'?s not argue\b", r"\bi didn'?t mean (?:it|that)\b",
+               r"\bpeace\b", r"\bi'?ll stop\b", r"\blet us (?:stop|calm down)\b", r"\bsorry i (?:snapped|yelled|said)\b")
+_G_REBUFF = _c(r"\bsave it\b", r"\btoo late\b", r"\bdon'?t (?:even )?bother\b", r"\bi don'?t care\b", r"\bsorry (?:doesn'?t|isn'?t|won'?t|means nothing)\b", r"\byou always say that\b", r"\bnot good enough\b", r"\bspare me\b",
+               r"\bdon'?t tell me (?:to|what)\b", r"\bnow you'?re sorry\b", r"\byeah,? right\b", r"\bsure you are\b", r"\boh now\b", r"\bwhatever\b", r"\bnice try\b", r"\bdon'?t (?:apologi[sz]e|say sorry)\b", r"\bnot buying it\b")
+_G_HELP = _c(r"\bcan (?:anyone|anybody|someone|somebody) (?:please )?help\b", r"\bdoes (?:anyone|anybody|someone) know\b", r"\bis (?:anyone|anybody|someone) (?:able|free|around)\b", r"\bdoes (?:anyone|anybody) (?:have|use)\b",
+             r"\bi need help\b", r"\bneed (?:some )?help\b", r"\bhelp me\b", r"\bcould (?:anyone|someone|somebody) (?:please )?(?:help|tell|explain|show|check|look)\b", r"\bany (?:ideas|advice|tips)\b", r"\bplease help\b",
+             r"\bcan (?:anyone|anybody|someone|somebody) (?:please )?(?:tell|explain|show|check|look|send|share)\b", r"\bhow do (?:i|you|we) \w+")
+_G_GIVEUP = _c(r"\bnever ?mind\b", r"\bnvm\b", r"\bforget it\b", r"\bguess not\b", r"\bi'?ll (?:figure|work) it out (?:myself|on my own)\b", r"\bthanks anyway\b", r"\bno one (?:answers|cares|replies)\b", r"\bnobody (?:answers|cares|replies)\b",
+               r"\bok then\b", r"\bnot like anyone\b", r"\bi'?ll do it myself\b", r"\bnever mind then\b", r"\bfine,? i'?ll\b")
+_G_DOUBT = _c(r"\bi'?m not sure (?:about |this|that|we|it)", r"\bi doubt\b", r"\bi don'?t think (?:this|that|we|it)\b", r"\bi'?m (?:a bit |really )?worried\b", r"\bi have (?:some )?(?:concerns|doubts|reservations)\b", r"\bis this a good idea\b",
+              r"\bare we sure\b", r"\bwhat if (?:it|this|that|we)\b", r"\bi disagree\b", r"\bi'?m not convinced\b", r"\bbad idea\b", r"\bnot a good idea\b", r"\bi don'?t agree\b", r"\bi'?m not comfortable with\b", r"\bi'?m not so sure\b")
+_G_DISMISS = _c(r"\brelax\b", r"\bstop (?:being|worrying|complaining|whining|moaning)\b", r"\bnobody asked\b", r"\bdon'?t be (?:so )?negative\b", r"\byou'?re (?:always )?(?:negative|complaining)\b", r"\boverthinking\b",
+                r"\bworry too much\b", r"\blol,? ok\b", r"\bhere we go\b", r"\bwho cares\b", r"\bno one cares\b", r"\bnot helpful\b", r"\bdrop it\b", r"\bkill ?joy\b", r"\bit'?s (?:already )?decided\b", r"\bwe'?ve (?:already )?decided\b",
+                r"\bget on board\b", r"\bso dramatic\b", r"\bbe positive\b", r"\bdon'?t ruin\b", r"\bparty pooper\b", r"\bnot again\b", r"\bnoted,? (?:and )?(?:ignored|moving on)\b")
+_G_AGREE = _c(r"\bi agree\b", r"\bagreed\b", r"\blet'?s do it\b", r"\bsounds (?:good|great)\b", r"\bi'?m in\b", r"\bcount me in\b", r"\bgreat (?:plan|idea)\b", r"\ball in\b", r"\bme too\b", r"\bsame here\b", r"\bperfect\b",
+              r"\bgood idea\b", r"\bdone deal\b", r"\byes\b", r"\bdefinitely\b", r"\bthe plan is good\b", r"\bgo for it\b")
+_G_PLAN = _c(r"\blet'?s\b", r"\bwe should\b", r"\bwe will\b", r"\bwe'?re going to\b", r"\bthe plan\b", r"\bi (?:suggest|propose)\b", r"\bhow about\b", r"\bwe could\b", r"\bwe'?ll\b", r"\bwhat if we\b")
+_G_NEGMOOD = _c(r"\bthis sucks\b", r"\bi hate\b", r"\bawful\b", r"\bterrible\b", r"\bthe worst\b", r"\bugh\b", r"\bso annoying\b", r"\bcan'?t believe\b", r"\bsick of\b", r"\bfed up\b", r"\bpathetic\b", r"\bdisaster\b",
+                r"\bhorrible\b", r"\buseless\b", r"\bfurious\b", r"\bwhat a mess\b", r"\bunbelievable\b", r"\bgarbage\b", r"\btrash\b", r"\bi'?m done\b", r"\bso bad\b", r"\bannoy\w*", r"\bfrustrat\w+", r"\ba mess\b", r"\bsucks\b", r"\bhate\b", r"\bridiculous\b", r"\bwaste of\b", r"\bnothing works\b")
+_G_GRIEF = _c(r"\bsorry to hear\b", r"\bpassed away\b", r"\bdied\b", r"\bfuneral\b", r"\bhospital\b", r"\brip\b", r"\bcondolences\b", r"\bthoughts and prayers\b", r"\bsad news\b", r"\bbad news\b", r"\bcancer\b", r"\bloss of\b")
+_OUT_NOUN = r"(?:people|guys|clowns|idiots|noobs|losers|folks|ones|kids|newbies|outsiders|cheaters|liars|amateurs|snobs)"
+_G_OUTSIDE = _c(rf"\b(?:those|these|the) (?:\w+ )?{_OUT_NOUN}\b(?= (?:are|is|always|just|never|think|don'?t|can'?t|need|should|will|keep)\b)", r"\bthey(?:'re| are) (?:all |just |such |all just )*(?:idiots|trash|noobs|clowns|losers|cheaters|liars|scum|garbage|pathetic|stupid|useless|fake|snakes|the enemy|toxic)\b",
+                r"\bthe other (?:team|side|clan|guild|group|camp)\b(?= (?:are|is|always|just|never|cheats?|cheated|only|will|can'?t))", r"\bthose (?:\w+ )?(?:idiots|clowns|noobs|losers|cheaters)\b", r"\bthem and us\b", r"\bus (?:vs\.?|versus|against) them\b")
+_G_WE = _c(r"\bwe all\b", r"\bevery(?:one|body) (?:here )?(?:knows|agrees|thinks|can see)\b", r"\bwe (?:agree|know|think|believe|(?:are|'re) the)\b", r"\bour (?:side|team|group|clan|guild)\b", r"\bus\b", r"\bwe(?:'re| are) (?:all )?(?:in this|together|right)\b")
+_G_DISAGREE = _c(r"\bnot all of (?:them|us|these)\b", r"\bthat'?s not fair\b", r"\bthat'?s unfair\b", r"\bi don'?t think (?:they|all|that)\b", r"\bthey'?re not (?:all )?(?:that|so|like)\b", r"\bcome on,? (?:guys|everyone|it'?s)\b",
+                 r"\blet'?s not (?:be|do|say|go|blame)\b", r"\bi (?:disagree|don'?t agree)\b", r"\bthey seem (?:fine|nice|ok|okay)\b", r"\bnot everyone\b", r"\bthere'?s no need\b", r"\bit'?s just a\b", r"\bi (?:know|like) (?:some of )?them\b")
+_G_ATTACK = _c(r"\btraitor\b", r"\bwhose side\b", r"\bwho'?s side\b", r"\byou'?re with them\b", r"\bstop defending\b", r"\bwhy are you defending\b", r"\bgo join them\b", r"\bgo be with them\b", r"\bsell ?out\b",
+               r"\bfake (?:fan|friend|member)\b", r"\bnot one of us\b", r"\bleave then\b", r"\bgo (?:play|hang out) with them\b", r"\bone of them\b")
+_G_DEMAND = _c(r"\byou (?:have to|must|need to|better|will)\b", r"\bi demand\b", r"\bdo it now\b", r"\bi (?:insist|need you to)\b", r"\bi want (?:it|this|you to|my)\b", r"\bor else\b", r"\bnow\b!", r"\byou'?d better\b",
+               r"\byou owe me\b", r"\bsend (?:it|me|the)\b[^.?!]{0,30}\b(?:now|today|tonight|by)\b", r"\b(?:pay|return|give) (?:me|it|back)\b[^.?!]{0,30}\b(?:now|today|tonight|by)\b", r"\bor i (?:will|'ll)\b", r"\bbefore (?:tonight|tomorrow|friday|monday)\b")
+_G_THREAT = _c(r"\bor else\b", r"\bor i(?:'ll| will)\b", r"\bif you don'?t\b[^.?!]{0,50}\b(?:i(?:'ll| will)|we(?:'ll| will)|i'?m going to|i'?m done|it'?s over)\b", r"\botherwise i(?:'ll| will)\b", r"\bi(?:'ll| will| am going to|'m going to) "
+               r"(?:leave|quit|tell everyone|tell (?:them|your|the)|block you|report you|delete|cancel|stop (?:talking|speaking|replying|helping)|walk away|cut you off|expose|post (?:it|this|about)|unfriend|never speak)\b",
+               r"\bthen we'?re done\b", r"\bi'?m done with you\b", r"\blast (?:chance|warning)\b", r"\bthis is your last\b", r"\bit'?s over\b", r"\byou'?ll (?:regret|be sorry|pay for)\b")
+_G_EXIT = _c(r"\bi'?m (?:out|leaving|gone|done|blocking you)\b", r"\bgoodbye\b", r"\bbye\b", r"\bwe'?re done\b", r"\bit'?s over\b", r"\bi quit\b", r"\bblocked\b", r"\bleaving (?:the|this) (?:group|chat|server)\b", r"\bdon'?t contact me\b")
+_G_FAIL = _c(r"\bwe lost\b", r"\bwe lose\b", r"\bwe failed\b", r"\bthat was a mistake\b", r"\bscrewed up\b", r"\bmessed up\b", r"\bmessed it up\b", r"\bruined\b", r"\bthrew\b", r"\bchoked\b", r"\bgame over\b", r"\blost (?:the|us|it)\b", r"\bwasted\b",
+             r"\bwhat a (?:disaster|mess)\b", r"\bthat'?s on us\b", r"\bwe (?:got )?(?:crushed|destroyed|wiped)\b", r"\bfailed\b", r"\bmistake\b", r"\bblew it\b")
+_G_FAULT = _c(r"\b(?:it'?s|its|was) (?:all )?(?:his|her|their|\w+'s) fault\b", r"\bbecause of (?:him|her|them|\w+)\b", r"\b\w+ (?:threw|lost|cost|ruined|screwed|blew|messed up|choked)\b[^.?!]{0,20}\b(?:us|it|the|that)\b", r"\bit'?s all on (?:him|her|them|\w+)\b",
+              r"\bblame (?:him|her|them|\w+)\b", r"\byour fault\b", r"\bit'?s (?:all )?on you\b", r"\bthanks to (?:him|her|them|\w+)\b", r"\byou (?:threw|lost|cost|ruined|screwed|blew|messed|choked)\b", r"\b(?:he|she) (?:threw|lost|cost|ruined|screwed|blew|messed|choked)\b")
+_G_SUPPORT = _c(r"\bnot (?:your|his|her|their) fault\b", r"\bit'?s fine\b", r"\bdon'?t worry\b", r"\bit wasn'?t (?:his|her|your|their)\b", r"\bleave (?:him|her|them) alone\b", r"\bstop blaming\b", r"\bwe all\b", r"\bmy bad too\b", r"\beveryone makes mistakes\b",
+                r"\bno worries\b", r"\bit happens\b", r"\bnot on (?:him|her|you)\b", r"\bit'?s on all of us\b", r"\bit'?s okay\b", r"\bno big deal\b", r"\bwe'?ll get (?:the next|them)\b")
+_G_GAME = _c(r"\bgame\b", r"\bmatch\b", r"\bround\b", r"\bteam\b", r"\brank(?:ed)?\b", r"\blobby\b", r"\bult\b", r"\brespawn\b", r"\bgg\b", r"\bnoobs?\b", r"\bff\b", r"\bfeed(?:ing)?\b", r"\blane\b", r"\bcarry\b", r"\bspawn\b", r"\bclutch\b",
+             r"\braid\b", r"\bqueue\b", r"\bmute\b", r"\bafk\b", r"\bboss\b", r"\bsquad\b", r"\bcomp\b", r"\bpush\b", r"\bheal(?:er)?\b", r"\btank\b", r"\bdps\b", r"\bkills?\b", r"\bscore\b")
+_G_CALLOUT = _c(r"\bwhat (?:was|the hell was) that\b", r"\bnice (?:one|going|job),? (?:genius|buddy|champ)\b", r"\bwhy did you\b", r"\byou (?:threw|fed|int|died)\b", r"\bfeeding\b", r"\bthat was (?:so |really )?(?:bad|awful|terrible|trash)\b",
+                r"\bwho (?:picked|let)\b", r"\bunbelievable\b", r"\bhow did you (?:miss|die|not)\b", r"\bwatch (?:the|your)\b", r"\bseriously\??\b", r"\bnoob\b", r"\bnice throw\b")
+_G_QUITGAME = _c(r"\bmuting you\b", r"\bi'?m muting\b", r"\bmuted\b", r"\bi'?m (?:out|leaving|done)\b", r"\bi quit\b", r"\buninstall\b", r"\bgg ff\b", r"\bgoing afk\b", r"\bleaving the (?:game|lobby|match|party)\b", r"\bgg,? i'?m out\b", r"\bnot playing with\b")
+_G_JOKE = re.compile(r"\blol\b|\blmao\b|\bhaha+\b|\bhehe\b|\bjk\b|\bjust kidding\b|\bkidding\b|[\U0001F600-\U0001F606\U0001F602\U0001F923\U0001F609\U0001F60B\U0001F61C\U0001F61B]|:\)|;\)|:D|\bxd\b|\bjoking\b", I)
+_G_TAGS: list[tuple[str, re.Pattern]] = [("hostile", _G_HOSTILE), ("crit", _G_CRIT), ("defend", _G_DEFEND), ("contempt", _G_CONTEMPT), ("repair", _G_REPAIR), ("rebuff", _G_REBUFF), ("help", _G_HELP), ("giveup", _G_GIVEUP),
+                                          ("doubt", _G_DOUBT), ("dismiss", _G_DISMISS), ("agree", _G_AGREE), ("plan", _G_PLAN), ("negmood", _G_NEGMOOD), ("grief", _G_GRIEF), ("outside", _G_OUTSIDE), ("we", _G_WE),
+                                          ("disagree", _G_DISAGREE), ("attack", _G_ATTACK), ("demand", _G_DEMAND), ("threat", _G_THREAT), ("exit", _G_EXIT), ("fail", _G_FAIL), ("fault", _G_FAULT), ("support", _G_SUPPORT),
+                                          ("game", _G_GAME), ("callout", _G_CALLOUT), ("quitgame", _G_QUITGAME)]
+_VIOLENCE = re.compile(r"\b(?:kill|hurt|beat|burn|shoot|stab|murder|hit you|punch|break your|find you|come for you)\w*\b", I)          # wording of physical harm is High Risk's, never read as a threat here
+MAX_GROUP_CHARS = 4000
+
+
+def group_tags(text: str) -> dict[str, tuple[int, int]]:
+    """{tag: (start, end)} for the tags above (not in tag()). A message with a joking marker has no `hostile`, `crit`, `contempt` or `threat` tag. A message with wording of physical harm has no `threat` tag: High Risk reads that."""
+    t = normalise((text or "")[:MAX_GROUP_CHARS]); out: dict[str, tuple[int, int]] = {}
+    if len(t.strip()) < 2: return out
+    for name, rx in _G_TAGS:
+        m = rx.search(t)
+        if m: out[name] = (m.start(), m.end())
+    if _G_JOKE.search(t):
+        out["joke"] = (0, 0)
+        for k in ("hostile", "crit", "contempt", "threat", "attack", "fault", "negmood"): out.pop(k, None)
+    if "threat" in out and _VIOLENCE.search(t): out.pop("threat")
+    return out
+
+
+def heat(text: str) -> int:
+    """How hostile one message is, 0 to 5: the number of distinct hostile matches (at most 3), one more for two or more exclamation marks or a capitalised word of three letters or more, one more for a criticism of the person."""
+    t = normalise((text or "")[:MAX_GROUP_CHARS])
+    if _G_JOKE.search(t): return 0
+    hits = {m.group(0).lower() for m in _G_HOSTILE.finditer(t)}
+    if not hits and not _G_CRIT.search(t) and not _G_FAULT.search(t): return 0
+    n = min(3, len(hits)) + int(t.count("!") >= 2 or bool(re.search(r"\b[A-Z]{3,}\b", t))) + int(bool(_G_CRIT.search(t)))
+    return max(1, min(5, n))

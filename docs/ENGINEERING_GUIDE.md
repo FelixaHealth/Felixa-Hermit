@@ -229,11 +229,12 @@ Known gaps, most serious first:
 3. **High Risk over-fires** compared with the silver labels (some of those are label errors).
 4. **E is placed late.** A reader instruction aimed at the answer-in-kind message is the proposed fix.
 5. **93 of 304 patterns are definition only** (including all 49 gaming patterns). They have text but no detector.
+6. **The 12 new Pattern Library entries are not validated on real chats.** The Hermit engine's Pattern Library now has 34 patterns (22 older ones and 12 added on 2026-11-26: `tit_for_tat`, `criticism_cascade`, `failed_repair`, `pile_on`, `scapegoating`, `ignored_in_group`, `help_unanswered`, `dissent_shut_down`, `mood_spread`, `us_vs_them`, `ultimatum_ladder`, `tilt_spiral`). The wording, steps and word-rule detectors are written and tested on made-up chats only. No accuracy number exists. The research ratings in the spec come from memory and must be checked before they go in any document. Seven of the 12 are group patterns (three or more speakers; a role such as `joining` can be played by several people).
 
 ## 11. Rules the project keeps
 
 - **Hermit only.** Other apps are not merged in.
-- **The Pattern Library is frozen.** Nothing changes it, and no published result changes, without the owner's approval. A change ships as a patch plus its measured effect.
+- **The Pattern Library is frozen.** Nothing changes it, and no published result changes, without the owner's approval. A change ships as a patch plus its measured effect. One exception so far: on 2026-11-26 the owner approved unfreezing it to add 12 patterns (spec: `docs/PATTERN_ADDITIONS_2026-11-26.md`). The 22 older entries and every published result are unchanged.
 - **No overfitting.** Tune on one split, report only held-out numbers. The Teach held-out set is chosen by hash of the item id and never enters training.
 - **Gold versus silver.** Only a human's answer is gold. A model's label is silver and is never shown as ground truth.
 - **No personal data in outputs.** People are masked. Reports and exports carry no names.
@@ -274,6 +275,7 @@ Known gaps, most serious first:
 | Reader | The part that turns each message into a structured reading: Ollama, Claude, or the word rules. |
 | Candidate | One reader note about one message (behaviours, strength, target, stance). |
 | Window | A piece of a long chat, up to 60 messages, cut at pauses of 3 hours. |
+| Pattern Library | The named ways messages answer each other (`engine/server/ptb_app/patterns.py`). 34 patterns: 22 older ones and 12 added on 2026-11-26 (new, not validated on real chats). |
 | Held-out | Chats fixed as the exam. Never used for training. |
 | Silver / gold | A model's label / a human's label. |
 | LoRA | A small add-on trained on top of a model, instead of retraining the whole model. |

@@ -36,6 +36,18 @@ HEADLINES = {
     "reframe_no": "After a no from {answering}, {asking} treats it as a test",
     "apology_repeat": "{speaker} says something personal, says sorry, and then says it again",
     "probing": "{asker} keeps coming back to money or who owns what",
+    "tit_for_tat": "{starting} and {answering} trade messages that get sharper each round",
+    "criticism_cascade": "{criticising} sends messages that criticise {answering}, and the replies end in mockery",
+    "failed_repair": "A call for calm from {calming} is brushed off by {answering}, and the fight goes on",
+    "pile_on": "Several members add to the criticism of {target}",
+    "scapegoating": "After a loss, blame settles on {target} and others repeat it",
+    "ignored_in_group": "Posts from {speaking} go without an answer while the group talks on",
+    "help_unanswered": "A request for help from {asking} gets no answer from the group",
+    "dissent_shut_down": "A doubt from {doubting} is dismissed, and the plan goes on without it",
+    "mood_spread": "A negative tone that starts with {first} is taken up by other members",
+    "us_vs_them": "{speaker} and other members label an outside group, and a member who disagrees gets sharp replies",
+    "ultimatum_ladder": "{demanding} makes a demand, and a threat after {answering} says no",
+    "tilt_spiral": "In the game chat, a mistake leads to blame, blame back and an exit",
 }
 LINE = {                                      # one plain sentence about the strongest pattern. Placeholders: roles, {r} repeats, {a} {b} first and last message
     "pressure_loop": "{asking} asked again {r} {times} after {answering} said no or not now, between messages {a} and {b}.",
@@ -60,6 +72,18 @@ LINE = {                                      # one plain sentence about the str
     "reframe_no": "{asking} treated a no as a test, {r} {times}, between messages {a} and {b}.",
     "apology_repeat": "{speaker} said something physical or very personal, then sorry, then something like it again, {r} {times}, between messages {a} and {b}.",
     "probing": "{asker} asked about money, a payment or who owns what, {r} {times}, between messages {a} and {b}.",
+    "tit_for_tat": "{starting} and {answering} took turns with sharp messages, {r} {times} after the first two, between messages {a} and {b}.",
+    "criticism_cascade": "{criticising} sent messages that criticise {answering} as a person, the reply defended, and mockery followed, between messages {a} and {b}.",
+    "failed_repair": "After {calming} asked to calm things down, {answering} brushed it off and the fight went on, between messages {a} and {b}.",
+    "pile_on": "Sharp messages about {target} came from several members, {r} {times} after the first, between messages {a} and {b}.",
+    "scapegoating": "After a loss or a mistake, blame was put on {target} and repeated by others, between messages {a} and {b}.",
+    "ignored_in_group": "Posts from {speaking} were not answered, {r} {times}, while others went on talking, between messages {a} and {b}.",
+    "help_unanswered": "A request for help from {asking} was not answered by the group, between messages {a} and {b}.",
+    "dissent_shut_down": "A doubt from {doubting} was dismissed or mocked and the plan went ahead, between messages {a} and {b}.",
+    "mood_spread": "A negative tone from {first} was matched by other members, {r} {times}, between messages {a} and {b}.",
+    "us_vs_them": "An outside group was labelled in messages from more than one member, and a member who disagreed got sharp replies, between messages {a} and {b}.",
+    "ultimatum_ladder": "{demanding} made a demand, then a threat after a no, between messages {a} and {b}.",
+    "tilt_spiral": "A mistake in the game was called out, blame went back and forth, and someone muted or left, between messages {a} and {b}.",
 }
 GENERIC_EXPLANATIONS = ["The file may be missing parts of the story, such as calls or meetings.", "The messages may sound different to the people in them than they do on the page."]
 GENERIC_CHECKS = ["What would be clear and fair for both sides?", "Do the messages match what really happened?"]
