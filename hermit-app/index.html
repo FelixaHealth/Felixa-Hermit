@@ -345,6 +345,11 @@ scoped to #bpt ---- */
 .bpt-intro { max-width: 900px; margin: 0 0 12px; }
 .bpt-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
 .bpt-tools input { min-width: 220px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: var(--card, #fff); color: inherit; }
+.bpt-f { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.bpt-f select { padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: var(--card, #fff); color: inherit; max-width: 260px; }
+.bpt-tools input[type="checkbox"] { min-width: 0; width: auto; margin: 0; padding: 0; }
+.bpt-flow { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.bpt-dg { margin: 8px 0; }
 .bpt-chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .bpt-chips button { border: 1px solid var(--line); background: var(--card, #fff); color: inherit; border-radius: 99px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; }
 .bpt-chips button[aria-pressed="true"] { background: var(--accent, #2b4bd8); color: #fff; border-color: transparent; }
@@ -4011,7 +4016,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
   </div>
   <div id="bpt-panel-esc" role="tabpanel" aria-labelledby="bpt-tab-esc" hidden>
     <p class="bpt-intro">The patterns the Hermit engine looks for in exchanges between people. Each card shows the pattern the way the engine holds it: the definition, the steps in order, the mechanism and what the pattern does. The 12 marked <b>New, not validated</b> were added on 2026-11-26 and have not been tested on real chats.</p>
-    <div class="bpt-tools"><input id="bpt-q" type="search" placeholder="Search a pattern" aria-label="Search patterns"><div id="bpt-filter" class="bpt-chips" role="group" aria-label="Show"></div><span id="bpt-count" class="muted small" role="status"></span></div>
+    <div class="bpt-tools"><input id="bpt-q" type="search" placeholder="Search a pattern" aria-label="Search patterns"><label class="bpt-f">Helps answer <select id="bpt-cat" aria-label="Helps answer this question"></select></label><label class="bpt-f">Between <select id="bpt-who" aria-label="Who is involved"><option value="any">Anyone</option><option value="pair">Two people</option><option value="group">A group (3 or more)</option></select></label><label class="bpt-f bpt-chk"><input type="checkbox" id="bpt-new"> Only the 12 new</label><span id="bpt-count" class="muted small" role="status"></span></div>
     <div id="bpt-esc-list" class="bpt-list"></div>
   </div>
 </section>
@@ -5566,8 +5571,10 @@ function drawBpt(){
     return h('article',{class:'pt-card bpt-card',id:'pattern-'+p.key,tabindex:'-1','aria-labelledby':tid},
       h('div',{class:'pt-head'},
         h('div',{class:'pt-title'},code,h('h3',{id:tid},p.name),p.new?h('span',{class:'conf-badge cf-new'},'New, not validated'):null,h('span',{class:'tag'},scope),h('span',{class:'tag'},`${p.min_steps} steps at least`)),
-        h('p',{class:'pt-def'},p.definition)),
-      h('div',{class:'pt-diagram'},diagramBlock(spec)),
+        h('p',{class:'pt-def'},p.definition),
+        h('p',{class:'bpt-flow'},h('b',null,'Steps: '),p.steps.map(s=>s.label).join(' \u2192 '))),
+      (()=>{ const holder=h('div',{class:'pt-diagram'}), d=h('details',{class:'evidence bpt-dg'},h('summary',null,icon('chevron'),'Show the steps diagram'),holder); let built=false;
+        d.addEventListener('toggle',()=>{ if(d.open&&!built){ built=true; holder.append(diagramBlock(spec)); } }); return d; })(),
       h('div',{class:'pt-core'},
         h('div',{class:'pt-box mech'},h('h4',null,`Mechanism in ${p.mechanism.length} steps`),h('ol',null,p.mechanism.map(t=>h('li',null,t)))),
         h('div',{class:'pt-box func'},h('h4',null,'What it does'),h('p',null,p.function),h('h4',{class:'pt-sub'},'Why it can feel confusing'),h('p',null,p.why_confusing))),
@@ -5575,10 +5582,12 @@ function drawBpt(){
       p.categories.length?h('div',{class:'pt-cats'},h('span',{class:'muted small'},'Helps answer: '),p.categories.map(id=>h('span',{class:'tag qtag',style:{background:`hsl(${qHue(id)},70%,94%)`,borderColor:`hsl(${qHue(id)},50%,78%)`,color:`hsl(${qHue(id)},55%,26%)`}},catLabel(id)))):null,
       h('details',{class:'evidence bpt-steps-words'},h('summary',null,icon('chevron'),'How the engine words each step'),h('ol',null,p.steps.map(s=>h('li',null,h('b',null,s.label+': '),wording(p,s))))));
   }
-  const FILT=[['all','All'],['old','Original 22'],['new','New 12'],['group','Group patterns']];
-  const keep=p=>(mode==='all'||(mode==='old'&&!p.new)||(mode==='new'&&p.new)||(mode==='group'&&p.min_people>2))&&(!q.value.trim()||(p.name+' '+p.short+' '+p.definition).toLowerCase().includes(q.value.trim().toLowerCase()));
-  function render(){ const xs=L.filter(keep); host.replaceChildren(...xs.map(libCard)); cnt.textContent=`${xs.length} of ${L.length} patterns`;
-    fl.replaceChildren(...FILT.map(([k,t])=>h('button',{type:'button','aria-pressed':String(mode===k),on:{click:()=>{ mode=k; render(); }}},t))); }
+  const selCat=document.getElementById('bpt-cat'), selWho=document.getElementById('bpt-who'), onlyNew=document.getElementById('bpt-new');
+  const ids=[...new Set(L.flatMap(p=>p.categories))].sort((x,y)=>qnum(x)-qnum(y));
+  selCat.replaceChildren(h('option',{value:''},'Any question'),...ids.map(id=>h('option',{value:id},catLabel(id))));
+  const keep=p=>(!selCat.value||p.categories.includes(selCat.value))&&(selWho.value==='any'||(selWho.value==='group'?p.min_people>2:p.min_people<=2))&&(!onlyNew.checked||p.new)&&(!q.value.trim()||(p.name+' '+p.short+' '+p.definition).toLowerCase().includes(q.value.trim().toLowerCase()));
+  function render(){ const xs=L.filter(keep); host.replaceChildren(...(xs.length?xs.map(libCard):[h('p',{class:'muted'},'No pattern matches. Clear a filter to see more.')])); cnt.textContent=xs.length===L.length?`All ${L.length} patterns`:`Showing ${xs.length} of ${L.length}`; }
+  [selCat,selWho,onlyNew].forEach(e=>e.addEventListener('change',render));
   q.addEventListener('input',render); render();
 }
 window.drawBpt=drawBpt;
