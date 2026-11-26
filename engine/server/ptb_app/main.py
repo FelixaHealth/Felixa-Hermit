@@ -1,6 +1,6 @@
 """The PTB web app: JSON API under /api and the static front end from /. No login, no cookies, no database. See README.md."""
 from __future__ import annotations
-import asyncio, contextlib, json, logging, re, signal, threading, time, unicodedata
+import asyncio, contextlib, json, logging, os, re, signal, threading, time, unicodedata
 from collections import Counter, deque
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -30,6 +30,7 @@ from . import ocr_routes                                  # reading pictures (RE
 log = logging.getLogger("ptb")
 ROOT = Path(__file__).resolve().parent
 WEB_DIR = ROOT.parent.parent / "web"
+APP_DIR = Path(os.environ.get("HERMIT_APP_DIR") or (ROOT.parent.parent.parent / "hermit-app"))          # the Hermit app (hermit-app/index.html), served at / when web/ has no page of its own, so the app and /api are one origin
 SAMPLE = ROOT / "sample_chat.txt"
 SAMPLE_GAMING = ROOT / "demo_gaming_chat.txt"          # a made-up toxic chat of a gaming guild (47 lines, six players, two days): insults, pressure after a refusal, an exposure threat and a threat of harm, then an apology. It makes the Safety page hold matches and shows the black flags
 SAMPLE_HATE = ROOT / "demo_hate_chat.txt"          # a made-up chat of a gaming guild (35 lines, six players, two days) with threats, hateful claims about origin, orientation, faith, sex and disability, outing, a planned attack, and lookalikes that are not hate (a report, teaching, a reclaimed word, banter). It makes the violence and hate reading of Safety hold matches
@@ -336,6 +337,13 @@ class PageFiles(StaticFiles):
         return await super().get_response(path, scope)
 
 
+class AppFiles(PageFiles):
+    """The Hermit app's files (index.html, manifest, sw.js, icons, demo/): as PageFiles, and the Python scripts and the figures' sources of the folder are not served either."""
+    @staticmethod
+    def private(path: str) -> bool:
+        return PageFiles.private(path) or path.lower().endswith((".py", ".pyc"))
+
+
 def hangup_ends_like_term():
     """Closing the terminal sends SIGHUP to the server's process group. With no handler the server dies at once and runs no clean-up, and the `claude` children (each is in a group of its own, callers._spawn, so that a Stop
     reaches everything they started) go on until their time limit. So SIGHUP is given to the handler that SIGTERM has (uvicorn's: it stops the server in order, and the end of the lifespan below ends every child). Only in the
@@ -424,6 +432,7 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Pre-Toxic Behaviour (PTB)", version=APP_VERSION, docs_url=None, redoc_url=None, openapi_url=None, lifespan=_lifespan)
     limiter = RateLimit(config.CHAT_PER_MINUTE); app.state.chat_limiter = limiter
     app.add_middleware(SizeLimit)
+    serve_hermit_app = not (WEB_DIR / "index.html").is_file() and (APP_DIR / "index.html").is_file()      # web/ has no page of its own: the Hermit app is served at / (see the mount at the end of create_app)
     app.add_middleware(CrossSite)
     hosts = ["localhost", "127.0.0.1", "[::1]", "testserver"] + [h for h in (__import__("os").getenv("PTB_ALLOWED_HOSTS") or "").split(",") if h.strip()]
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
@@ -438,6 +447,8 @@ def create_app() -> FastAPI:
         if request.url.path.startswith("/api"): resp.headers["Cache-Control"] = "no-store"
         else: resp.headers.setdefault("Cache-Control", "no-cache")           # the page files are checked again each time, so an update shows at once
         resp.headers.setdefault("X-Content-Type-Options", "nosniff"); resp.headers.setdefault("Referrer-Policy", "no-referrer"); resp.headers.setdefault("X-Frame-Options", "DENY")
+        if serve_hermit_app and not request.url.path.startswith("/api"):                              # the Hermit app is one file with its own inline scripts and styles (hermit-app/index.html); it talks to /api only
+            resp.headers.setdefault("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self' data: blob:; frame-ancestors 'none'")
         resp.headers.setdefault("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'")
         return resp
 
@@ -1148,10 +1159,12 @@ def create_app() -> FastAPI:
     if (WEB_DIR / "assets" / "favicon.png").is_file():
         @app.get("/favicon.ico", include_in_schema=False)
         def favicon(): return FileResponse(str(WEB_DIR / "assets" / "favicon.png"), media_type="image/png")
-    if WEB_DIR.is_dir(): app.mount("/", PageFiles(directory=str(WEB_DIR), html=True), name="web")
-    else:
-        @app.get("/")
-        def placeholder(): return JSONResponse({"app": "Pre-Toxic Behaviour (PTB)", "note": "The front end folder web/ was not found."})
+    if not serve_hermit_app:
+        if WEB_DIR.is_dir(): app.mount("/", PageFiles(directory=str(WEB_DIR), html=True), name="web")
+        else:
+            @app.get("/")
+            def placeholder(): return JSONResponse({"app": "Pre-Toxic Behaviour (PTB)", "note": "The front end folder web/ was not found."})
+    else: app.mount("/", AppFiles(directory=str(APP_DIR), html=True), name="hermit-app")          # no page in web/: the Hermit app is the front end (HERMIT_APP_DIR names another folder)
     return app
 
 
