@@ -3463,7 +3463,7 @@ section#ov-chart,section#ov-chart *{--ink:#cfefff;--ink2:#8fd8ea;--ink3:#6aa7ba;
 </style>
 <script>/* If the app does not finish starting, say why on screen instead of leaving a page that does nothing. */
 (function(){
-  var BUILD='26 Nov, phone check 2', errs=[], box=null, t0=Date.now();
+  var BUILD='26 Nov, phone check 3', errs=[], box=null, t0=Date.now();
   window.addEventListener('error',function(e){ if(e&&e.message&&errs.length<3) errs.push(String(e.message).slice(0,140)+(e.lineno?' (line '+e.lineno+')':'')); });
   window.addEventListener('unhandledrejection',function(e){ if(errs.length<3) errs.push('Promise: '+String((e&&e.reason&&e.reason.message)||(e&&e.reason)||'').slice(0,120)); });
   function up(){ return window.__hermitReady===true; }
@@ -8239,6 +8239,30 @@ show('radar');
   function sync(){ root.classList.toggle('sbo', sb.classList.contains('open') && !wide()); }
   try{ new MutationObserver(sync).observe(sb,{attributes:true,attributeFilter:['class']}); }catch(e){}
   window.addEventListener('resize',sync); sync();
+})();
+</script>
+<script>/* Diagnostics: triple-tap the title in the top bar to open a small panel that shows what this phone does when you tap. It never blocks taps. */
+(function(){
+  var title=document.getElementById('mtitle'); if(!title) return;
+  var BUILD='26 Nov, phone check 3', panel=null, body=null, log=[], errs=[], on=false, hits=0, last=0, moves=0;
+  function d(e){ if(!e||!e.tagName) return String(e); var s=e.tagName.toLowerCase(); if(e.id) s+='#'+e.id; else if(e.className&&typeof e.className==='string') s+='.'+e.className.trim().split(/\s+/)[0]; var ds=e.getAttribute&&e.getAttribute('data-s'); if(ds) s+='['+ds+']'; return s; }
+  var lastScroll={t:0,k:''};
+  function add(t,e,x){ if(!on) return; if(panel&&e.target&&panel.contains&&panel.contains(e.target)) return; if(t==='scroll'){ var k=d(e.target), n=Date.now(); if(k===lastScroll.k&&n-lastScroll.t<300) return; lastScroll={t:n,k:k}; } var tg=e.target&&d(e.target); log.push(((Date.now()%100000)/1000).toFixed(2)+' '+t+(tg?' '+tg:'')+(x||'')+(e.defaultPrevented?' (prevented)':'')); if(log.length>28) log.shift(); draw(); }
+  window.addEventListener('error',function(e){ if(errs.length<4) errs.push(String(e.message||'').slice(0,100)+(e.lineno?' ('+e.lineno+')':'')); });
+  ['touchstart','touchend','touchcancel','click','pointerdown','pointercancel'].forEach(function(t){ document.addEventListener(t,function(e){ if(t==='touchstart') moves=0; add(t,e); },true); });
+  document.addEventListener('touchmove',function(e){ moves++; if(on && moves%6===1){ add('touchmove x'+moves,e); } },{capture:true,passive:true});
+  document.addEventListener('scroll',function(e){ add('scroll',e,''); },true);
+  function drawer(){ var sb=document.getElementById('sbar'); if(!sb) return 'no menu'; var r=sb.getBoundingClientRect(), cs=getComputedStyle(sb), f=document.querySelector('#sbar .sbf'), fr=f&&f.getBoundingClientRect(), a=document.getElementById('ap-fold'), ar=a&&a.getBoundingClientRect(), hit=ar&&document.elementFromPoint(ar.left+ar.width/2, ar.top+ar.height/2);
+    return 'menu open='+sb.classList.contains('open')+' display='+cs.display+' pos='+cs.position+' box='+Math.round(r.left)+','+Math.round(r.top)+' '+Math.round(r.width)+'x'+Math.round(r.height)+' scroll='+Math.round(sb.scrollTop)+'/'+Math.round(sb.scrollHeight-sb.clientHeight)+(fr?' | footer top='+Math.round(fr.top)+' h='+Math.round(fr.height):'')+(ar?' | Appendix y='+Math.round(ar.top)+' h='+Math.round(ar.height)+' hit='+d(hit):''); }
+  function env(){ var vv=window.visualViewport; return 'build '+BUILD+' | inner '+innerWidth+'x'+innerHeight+(vv?' | visual '+Math.round(vv.width)+'x'+Math.round(vv.height)+' scale '+vv.scale:'')+' | dpr '+devicePixelRatio+' | touch '+(navigator.maxTouchPoints||0)+' | standalone '+(!!navigator.standalone||matchMedia('(display-mode:standalone)').matches)+' | framed '+(window.self!==window.top)+' | ready '+(window.__hermitReady===true)+'\n'+(navigator.userAgent||''); }
+  function draw(){ if(!panel) return; body.textContent=env()+'\n'+drawer()+(errs.length?'\nerrors: '+errs.join(' | '):'\nerrors: none')+'\n--- last events (newest last)\n'+log.join('\n'); body.scrollTop=body.scrollHeight; }
+  function open(){ on=true; if(!panel){ panel=document.createElement('div'); panel.id='hm-diagp';
+      panel.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:2147483647;pointer-events:none;background:rgba(10,14,20,.94);color:#cfe;border-top:2px solid #ff9a3c;font:11px/1.35 ui-monospace,Menlo,monospace;height:44vh;display:flex;flex-direction:column';
+      body=document.createElement('pre'); body.style.cssText='margin:0;padding:8px 10px;white-space:pre-wrap;word-break:break-all;overflow:auto;flex:1;pointer-events:none';
+      var x=document.createElement('button'); x.type='button'; x.textContent='Close diagnostics'; x.style.cssText='pointer-events:auto;position:absolute;top:-38px;right:8px;height:34px;padding:0 12px;border-radius:17px;border:1px solid #ff9a3c;background:#080b10;color:#fff;font:600 13px system-ui';
+      x.addEventListener('click',function(e){ e.stopPropagation(); on=false; panel.remove(); panel=null; });
+      panel.appendChild(body); panel.appendChild(x); document.body.appendChild(panel); } log=[]; draw(); }
+  title.addEventListener('click',function(){ var t=Date.now(); hits=(t-last<900)?hits+1:1; last=t; if(hits>=3){ hits=0; if(!on) open(); } });
 })();
 </script>
 <!-- PLIB:start -->
