@@ -46,9 +46,11 @@ with TestClient(create_app()) as c:
     if job.get("state") != "done": sys.exit(f"the engine did not finish: {job}")
     msgs = c.get(f"/api/uploads/{up['upload_id']}/messages").json()["messages"]
     result = job["result"]
-    from ptb_app import patterns as P
+    from ptb_app import patterns as P, categories as CAT
     result["meta"] = {"source": "snapshot", "file": chat.name, "messages": len(msgs), "engine": "rules", "sensitivity": a.sensitivity, "context": a.context, "tracks": ["escalation"],
-                      "pattern_library": len(P.KEYS), "built_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "built_by": "hermit-app/build_demo_snapshot.py"}
+                      "pattern_library": len(P.KEYS),
+                      "categories": [{"id": c["id"], "name": c["name"], "question": c["question"], "short_name": c["short_name"]} for c in CAT.options()],          # the engine's 12 questions (categories.py): the Flags page and the question picker read them from here
+                      "built_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "built_by": "hermit-app/build_demo_snapshot.py"}
 
 def js(o):          # JSON that cannot end its <script> element or open a comment: every < is escaped
     return json.dumps(o, ensure_ascii=True, separators=(",", ":")).replace("<", "\\u003c")

@@ -2,7 +2,7 @@
 
 A single-file app: `index.html` (with `manifest.webmanifest`, `sw.js`, `icons/`). It holds the Stage charts (FEM, TEM, DEM), Traction pages, Pattern Map with Pre-toxic and Toxic patterns, Profiles, Radar and the manuals.
 
-Owner rule (2026-11-26): everything in the app is computed by the Hermit engine, not typed in. Stage 1 (this one) covers the Pattern Map. The other pages still show demo data that is typed into the file (the 12 exchanges `SPEC`/`SCRIPT`, the Flags page `FD`, the Escalation tab's exchange labels) and are replaced in later stages.
+Owner rule (2026-11-26): everything in the app is computed by the Hermit engine, not typed in. Stage 1 covered the Pattern Map. Stage 2 covers the Flags tab, the Insights tab (incl. Hints) and the Results overview strip: all read the same engine result (`PTB.res`: snapshot offline, live after "Analyse a chat") and redraw on every new analysis; each page says which chat its numbers are from. Still demo data typed into the file (stage 3): the 12 exchanges `SPEC`/`SCRIPT` (stage charts, Traction, overview chart `drawOvChart`/`renderOv`, forecast, small radar) and the Escalation tab's exchange labels. The per-question advice texts on Insights are fixed guidance text; only which cards are marked "Found in this chat" is computed. The 12 questions come from the snapshot's `meta.categories` (engine `categories.py`).
 
 ## Open it
 
