@@ -39,6 +39,7 @@ def conn():
     CREATE TABLE IF NOT EXISTS fleet(workplace_id INTEGER PRIMARY KEY REFERENCES workplaces(id) ON DELETE CASCADE, ts INTEGER NOT NULL,
         app_version TEXT NOT NULL DEFAULT '', engine_version TEXT NOT NULL DEFAULT '', reader TEXT NOT NULL DEFAULT '');
     CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS addons(org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE, addon TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 0, ts INTEGER NOT NULL, PRIMARY KEY(org_id, addon));
     CREATE TABLE IF NOT EXISTS purchases(id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE,
         kind TEXT NOT NULL, qty INTEGER NOT NULL, amount_cents INTEGER NOT NULL, note TEXT NOT NULL DEFAULT '');
     """)
@@ -516,8 +517,8 @@ def audit_log(limit=100, org_id=None):
 # ---- price: one monthly fee that follows usage, in two lines: Live (a chat read as it happens) and Reports (finished chats and files).
 # AI cost passes through at the engine's list price, with a markup per line that is 0 by default (no margin). An optional fee per 1,000 messages read can be set per line.
 # Word rules and Ollama on the customer's machine have no AI cost. Deciphier is a one-time optional fee.
-PRICE_DEFAULTS = {"report_markup_pct": 0, "live_markup_pct": 0, "report_per_1k_cents": 0, "live_per_1k_cents": 0, "min_monthly_cents": 0, "deciphier_cents": 1599}
-PRICE_LIMITS = {"report_markup_pct": (0, 1000), "live_markup_pct": (0, 1000), "report_per_1k_cents": (0, 100000), "live_per_1k_cents": (0, 100000), "min_monthly_cents": (0, 1000000), "deciphier_cents": (0, 100000)}
+PRICE_DEFAULTS = {"report_markup_pct": 0, "live_markup_pct": 0, "report_per_1k_cents": 0, "live_per_1k_cents": 0, "min_monthly_cents": 0, "deciphier_cents": 1599, "environment_per_100_cents": 50}
+PRICE_LIMITS = {"report_markup_pct": (0, 1000), "live_markup_pct": (0, 1000), "report_per_1k_cents": (0, 100000), "live_per_1k_cents": (0, 100000), "min_monthly_cents": (0, 1000000), "deciphier_cents": (0, 100000), "environment_per_100_cents": (0, 100000)}
 
 def get_settings():
     with db() as c:
@@ -560,12 +561,18 @@ def billing(days=30):
             if o["status"] == "Trial": use_c, note = 0, "Trial, not billed"
             elif o["status"] == "Active" and active: use_c = max(use_c, s["min_monthly_cents"])
             elif o["status"] == "Paused" and not use_c: note = "Paused"
+            env_on = bool(c.execute("SELECT enabled FROM addons WHERE org_id=? AND addon='environment'", (o["id"],)).fetchone() and c.execute("SELECT enabled FROM addons WHERE org_id=? AND addon='environment'", (o["id"],)).fetchone()["enabled"])
+            ec = c.execute("SELECT COALESCE(SUM(u.calls),0) n FROM usage u JOIN workplaces w ON w.id=u.workplace_id WHERE w.org_id=? AND u.service='environment_search' AND u.ts>=?", (o["id"], since)).fetchone()["n"]
+            env_c = round(ec / 100 * s["environment_per_100_cents"]) if env_on and o["status"] != "Trial" else 0
+            use_c += env_c
             p = c.execute("SELECT COALESCE(SUM(qty),0) q, COALESCE(SUM(amount_cents),0) a FROM purchases WHERE org_id=? AND kind='deciphier' AND ts>=?", (o["id"], since)).fetchone()
             out.append({"id": o["id"], "name": o["name"], "status": o["status"], "live": live, "report": rep, "runs": live["runs"] + rep["runs"], "messages": live["messages"] + rep["messages"],
-                        "tokens": live["tokens"] + rep["tokens"], "ai_cost_cents": live["ai_cost_cents"] + rep["ai_cost_cents"], "usage_cents": use_c,
+                        "tokens": live["tokens"] + rep["tokens"], "ai_cost_cents": live["ai_cost_cents"] + rep["ai_cost_cents"], "usage_cents": use_c, "environment": {"enabled": env_on, "searches": ec, "cents": env_c},
                         "deciphier_qty": p["q"], "deciphier_cents": p["a"], "total_cents": use_c + p["a"], "note": note})
+    tot_env = {"searches": sum(x["environment"]["searches"] for x in out), "cents": sum(x["environment"]["cents"] for x in out), "workplaces_on": sum(1 for x in out if x["environment"]["enabled"])}
     keys = ("runs", "messages", "tokens", "ai_cost_cents", "usage_cents", "deciphier_qty", "deciphier_cents", "total_cents")
     tot = {k: sum(x[k] for x in out) for k in keys}
+    tot["environment"] = tot_env
     tot["live_messages"] = sum(x["live"]["messages"] for x in out); tot["report_messages"] = sum(x["report"]["messages"] for x in out)
     tot["live_usage_cents"] = sum(x["live"]["usage_cents"] for x in out); tot["report_usage_cents"] = sum(x["report"]["usage_cents"] for x in out)
     return {"days": days, "currency": pr["currency"], "prices_confirmed": pr["confirmed"], "settings": s, "organizations": out, "totals": tot}
@@ -583,3 +590,25 @@ def record_purchase(org_id, kind="deciphier", qty=1, amount_cents=None, note="")
 def list_purchases(limit=50):
     with db() as c:
         return [dict(r) for r in c.execute("SELECT p.id, p.ts, p.org_id, o.name organization, p.kind, p.qty, p.amount_cents, p.note FROM purchases p JOIN orgs o ON o.id=p.org_id ORDER BY p.ts DESC, p.id DESC LIMIT ?", (max(1, min(int(limit), 200)),))]
+
+
+# ---- optional add-ons: off for every organization until the owner turns them on. Environment research is billed at the search provider's list price, no margin.
+ADDONS = ("environment",)
+
+def set_addon(org_id, addon, enabled):
+    if addon not in ADDONS: raise ValueError("unknown add-on")
+    if not isinstance(enabled, bool): raise ValueError("enabled must be true or false")
+    with db() as c:
+        if not c.execute("SELECT 1 FROM orgs WHERE id=?", (org_id,)).fetchone(): raise ValueError("unknown organization")
+        c.execute("INSERT OR REPLACE INTO addons(org_id,addon,enabled,ts) VALUES(?,?,?,?)", (org_id, addon, int(enabled), int(time.time())))
+    return enabled
+
+def addon_on(org_id, addon):
+    with db() as c:
+        r = c.execute("SELECT enabled FROM addons WHERE org_id=? AND addon=?", (org_id, addon)).fetchone()
+    return bool(r and r["enabled"])
+
+def list_addons():
+    with db() as c:
+        return [{"org_id": r["id"], "organization": r["name"], "environment": bool(r["e"])} for r in c.execute(
+            "SELECT o.id, o.name, (SELECT enabled FROM addons a WHERE a.org_id=o.id AND a.addon='environment') e FROM orgs o ORDER BY o.name")]

@@ -51,3 +51,7 @@ Ollama is the reader that learns from the Teach answers, so Hermit keeps it runn
 - **Loading chats from the command line:** `python3 ../accuracy/teach_queue.py --chats CHATS.json --a READING_A.json --b READING_B.json --url http://127.0.0.1:8810 --key $HERMIT_INGEST_KEY` (see the top of that file). The queue holds every chat where the two readers differ plus a fixed 10% of the chats where they agree. About one in five items is held out of training and is used only to check the result.
 - **Training:** on the Mac. Owner tools has two download links (training file, held-out file). `../accuracy/train_on_mac/README.md` has the steps.
 
+
+## Environment research (optional add-on)
+
+Off for every organization. The owner turns it on per organization in the Price tab (`POST /api/addons`, audited). The app asks `POST /api/addoncheck` with `X-Hermit-Key` before it searches, and reports each search as usage of the service `environment_search`. The fee is searches x `environment_per_100_cents` (default $0.50 per 100, the list price of a paid search API), no margin. Set it to 0 to include it free. Trial organizations are not billed.

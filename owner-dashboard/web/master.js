@@ -79,7 +79,7 @@
     try {
       PR = await api('/api/price?days=' + bdays); const s = PR.settings;
       $('p-rm').value = s.report_markup_pct; $('p-lm').value = s.live_markup_pct; $('p-r1k').value = (s.report_per_1k_cents / 100).toFixed(2); $('p-l1k').value = (s.live_per_1k_cents / 100).toFixed(2);
-      $('p-min').value = Math.round(s.min_monthly_cents / 100); $('p-dec').value = (s.deciphier_cents / 100).toFixed(2);
+      $('p-min').value = Math.round(s.min_monthly_cents / 100); $('p-dec').value = (s.deciphier_cents / 100).toFixed(2); $('p-env').value = (s.environment_per_100_cents / 100).toFixed(2);
       const tb = q('#bill tbody'), tf = q('#bill tfoot'), b = PR.billing; clear(tb); clear(tf);
       b.organizations.forEach(o => tb.append(h('tr', {title: o.note}, h('td', {}, o.name), h('td', {}, h('span', {class: 'st ' + o.status}, o.status)),
         h('td', {class: 'n'}, fmt(o.live.messages)), h('td', {class: 'n'}, o.note === 'Trial, not billed' ? 'Trial' : money(o.live.usage_cents)),
@@ -94,6 +94,12 @@
       $('pl-note').textContent = `${pl.models.length} engines. Reports markup ${pl.report_markup_pct}%, Live markup ${pl.live_markup_pct}%. Ollama and word rules have no AI cost.`;
       const sel = $('c-model'), keep = sel.value; clear(sel).append(...pl.models.map(m => h('option', {value: m.model}, m.label))); if (keep) sel.value = keep; calc();
       const org = $('d-org'), ok = org.value; clear(org).append(...b.organizations.map(o => h('option', {value: o.id}, o.name))); if (ok) org.value = ok;
+      const ev = clear($('envs'));
+      ev.append(...b.organizations.map(o => { const on = o.environment.enabled;
+        return h('div', {class: 'envrow'}, h('span', {}, o.name), h('span', {class: 'muted'}, `${fmt(o.environment.searches)} searches · ${money(o.environment.cents)}`),
+          h('button', {class: 'ibtn' + (on ? ' pri' : ''), 'aria-pressed': String(on), onclick: async () => {
+            if (!confirm(`${on ? 'Turn off' : 'Turn on'} Environment research for ${o.name}?`)) return;
+            try { await post('/api/addons', {org_id: o.id, addon: 'environment', enabled: !on}); price(); } catch (e) { fail($('envs'), e.message); } }}, on ? 'On' : 'Off')); }));
       const pc = clear($('purch'));
       pc.append(PR.purchases.length ? h('table', {class: 'tbl'}, h('thead', {}, h('tr', {}, ['When', 'Organization', 'How many', 'Amount'].map(x => h('th', {}, x)))),
         h('tbody', {}, ...PR.purchases.map(p => h('tr', {}, h('td', {}, when(p.ts)), h('td', {}, p.organization), h('td', {class: 'n'}, p.qty), h('td', {class: 'n'}, money(p.amount_cents)))))) : h('p', {class: 'empty'}, 'No Deciphier purchases recorded yet.'));
@@ -117,7 +123,7 @@
     ['c-model', 'c-mode', 'c-in', 'c-out', 'c-msg'].forEach(id => $(id).addEventListener('input', calc));
     $('p-save').addEventListener('click', async () => {
       const msg = $('p-msg'), cents = id => Math.round(parseFloat($(id).value) * 100), whole = id => parseInt($(id).value, 10);
-      const body = {report_markup_pct: whole('p-rm'), live_markup_pct: whole('p-lm'), report_per_1k_cents: cents('p-r1k'), live_per_1k_cents: cents('p-l1k'), min_monthly_cents: cents('p-min'), deciphier_cents: cents('p-dec')};
+      const body = {report_markup_pct: whole('p-rm'), live_markup_pct: whole('p-lm'), report_per_1k_cents: cents('p-r1k'), live_per_1k_cents: cents('p-l1k'), min_monthly_cents: cents('p-min'), deciphier_cents: cents('p-dec'), environment_per_100_cents: cents('p-env')};
       if (Object.values(body).some(Number.isNaN)) { msg.textContent = 'Fill in every price.'; return; }
       if (!confirm('Change the prices for every organization?')) return;
       try { await post('/api/price', body); msg.textContent = 'Saved.'; price(); } catch (e) { msg.textContent = e.message; }

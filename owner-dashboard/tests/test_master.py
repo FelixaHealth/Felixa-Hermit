@@ -175,6 +175,29 @@ class T(unittest.TestCase):
             except Exception: pass
             store.add_workplace(oid, "Main", 1)
 
+    def test_environment_addon_is_off_until_turned_on_and_billed_at_cost(self):
+        self._org("me-a", "Active"); store.set_settings(**store.PRICE_DEFAULTS)
+        store.record_usage("me-a", "Main", "environment_search", 200, 0, 0, "")
+        row = lambda: {o["id"]: o for o in store.billing(30)["organizations"]}["me-a"]
+        self.assertFalse(store.addon_on("me-a", "environment")); self.assertEqual(row()["environment"], {"enabled": False, "searches": 200, "cents": 0})   # off: nothing billed
+        store.set_addon("me-a", "environment", True)
+        self.assertEqual(row()["environment"]["cents"], 100)                                                                # 200 searches at 50 cents per 100, no margin
+        self.assertEqual(row()["usage_cents"], 100)
+        store.set_settings(environment_per_100_cents=0); self.assertEqual(row()["environment"]["cents"], 0)               # the owner can make it free
+        store.set_settings(**store.PRICE_DEFAULTS)
+        for bad in (("x", "environment", True), ("me-a", "other", True), ("me-a", "environment", 1)):
+            with self.assertRaises(ValueError): store.set_addon(*bad)
+
+    def test_environment_addon_routes(self):
+        self._org("me-b", "Active")
+        s, _, _ = self.call("POST", "/api/addons", {"org_id": "me-b", "addon": "environment", "enabled": True}, self.cust); self.assertIn(s, (401, 403, 404))
+        s, _, _ = self.call("POST", "/api/addons", {"org_id": "me-b", "addon": "environment", "enabled": True}, self.owner); self.assertEqual(s, 200)
+        s, d, _ = self.call("POST", "/api/addoncheck", {"org_id": "me-b", "addon": "environment"}, {"X-Hermit-Key": config.INGEST_KEY}); self.assertEqual((s, d["allowed"]), (200, True))
+        s, d, _ = self.call("POST", "/api/addoncheck", {"org_id": "nobody", "addon": "environment"}, {"X-Hermit-Key": config.INGEST_KEY}); self.assertEqual(d["allowed"], False)
+        s, _, _ = self.call("POST", "/api/addoncheck", {"org_id": "me-b", "addon": "environment"}, {"X-Hermit-Key": "wrong"}); self.assertEqual(s, 401)
+        s, d, _ = self.call("GET", "/api/price", None, self.owner); self.assertTrue(any(a["org_id"] == "me-b" and a["environment"] for a in d["addons"]))
+        self.assertTrue(any(a["action"] == "addon.on" for a in store.audit_log(50)))
+
     def test_billing_is_pass_through_and_live_and_reports_apart(self):
         self._org("mb-a", "Active"); self._org("mb-t", "Trial")
         for oid in ("mb-a", "mb-t"):

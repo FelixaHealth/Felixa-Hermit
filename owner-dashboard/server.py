@@ -114,7 +114,7 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/keys":
                 if not is_owner: return self._err(404, "Not found")
                 return self._json(200, {"keys": store.list_keys()})
-            if p in ("/api/activity", "/api/fleet", "/api/audit", "/api/price", "/api/ollama"):          # Hermit Master: the owner only
+            if p in ("/api/activity", "/api/fleet", "/api/audit", "/api/price", "/api/ollama", "/api/addons"):          # Hermit Master: the owner only
                 if not is_owner: return self._err(404, "Not found")
                 try: days = int((q.get("days") or ["30"])[0])
                 except ValueError: days = 30
@@ -122,8 +122,9 @@ class H(BaseHTTPRequestHandler):
                 if p == "/api/fleet": return self._json(200, store.fleet_summary())
                 if p == "/api/ollama":
                     import engine_connector; return self._json(200, engine_connector.ollama_status())
+                if p == "/api/addons": return self._json(200, {"addons": store.list_addons()})
                 if p == "/api/audit": return self._json(200, {"log": store.audit_log(100, (q.get("org") or [None])[0])})
-                return self._json(200, {"settings": store.get_settings(), "price_list": store.price_list(), "billing": store.billing(days), "purchases": store.list_purchases()})
+                return self._json(200, {"settings": store.get_settings(), "price_list": store.price_list(), "billing": store.billing(days), "addons": store.list_addons(), "purchases": store.list_purchases()})
             if m and self._role(who, m.group(1)):
                 if m.group(2): r = store.results(m.group(1), int(m.group(2)), is_owner)
                 else: r = store.workplaces(m.group(1), is_owner)
@@ -165,7 +166,8 @@ class H(BaseHTTPRequestHandler):
                 if not who: return self._err(401, "Not signed in")
                 return None if teach_routes.post(self, p, who) else self._err(404, "Not found")
             if p.startswith("/api/keys/"): return self._keys_owner(p)
-            if p in ("/api/price", "/api/purchases"): return self._price_owner(p)
+            if p in ("/api/price", "/api/purchases", "/api/addons"): return self._price_owner(p)
+            if p == "/api/addoncheck": return self._addoncheck()
             if p == "/api/ollama/fix": return self._ollama_fix()
             if p == "/api/login": return self._login()
             if p == "/api/login/code": return self._login_code()
@@ -237,10 +239,19 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/purchases":
                 pid = store.record_purchase(str(b.get("org_id") or ""), "deciphier", b.get("qty", 1), b.get("amount_cents"), b.get("note", ""))
                 store.audit(who[0], "purchase.deciphier", str(b.get("org_id")), str(pid)); return self._json(200, {"id": pid})
+            if p == "/api/addons":
+                store.set_addon(str(b.get("org_id") or ""), str(b.get("addon") or ""), b.get("enabled"))
+                store.audit(who[0], "addon.on" if b.get("enabled") else "addon.off", str(b.get("org_id")), str(b.get("addon"))); return self._json(200, {"ok": True})
             vals = {k: b[k] for k in store.PRICE_DEFAULTS if k in b}
             if not vals: return self._err(400, "Nothing to change")
             res = store.set_settings(**vals); store.audit(who[0], "price.set", None, ",".join(f"{k}={v}" for k, v in vals.items())); return self._json(200, {"settings": res})
         except ValueError as e: return self._err(400, str(e))
+
+    def _addoncheck(self):
+        """The Hermit app asks whether this organization has an optional add-on (Environment research). Same X-Hermit-Key as the usage numbers. Off unless the owner turned it on."""
+        import hmac
+        if not hmac.compare_digest(self.headers.get("X-Hermit-Key", ""), config.INGEST_KEY): return self._err(401, "Not allowed")
+        b = self._body(); return self._json(200, {"allowed": store.addon_on(str(b.get("org_id") or ""), str(b.get("addon") or ""))})
 
     def _key_machine(self, p):
         """The Felixa apps (Radar) ask whether a key may be used, and tell Hermit about a new key. Sent with the same X-Hermit-Key as the usage numbers."""
