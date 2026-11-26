@@ -3275,7 +3275,6 @@ section#ov-chart,section#ov-chart *{--ink:#cfefff;--ink2:#8fd8ea;--ink3:#6aa7ba;
   <div id="ap-items" class="hide">
   <button class="nv" data-s="man-run" data-title="Running an analysis"><i class="dot d-s1"></i>Running an analysis</button>
   <button class="nv" data-s="man-chat" data-title="Felixa Chat"><i class="dot d-s1"></i>Felixa Chat</button>
-  <button class="nv" data-s="bpt" data-title="Behaviour Patterns"><i class="dot d-s3"></i>Behaviour Patterns</button>
   <button class="nv" data-s="deciphier" data-title="Deciphier"><i class="dot d-s1"></i>Deciphier</button>
   <button class="nv nvfold" id="mn-fold" type="button" aria-expanded="false" aria-controls="mn-items"><i class="dot d-s1"></i>Manuals<span class="chev" aria-hidden="true">&#9656;</span></button>
   <div id="mn-items" class="nvsub hide">
@@ -3486,7 +3485,6 @@ section#ov-chart,section#ov-chart *{--ink:#cfefff;--ink2:#8fd8ea;--ink3:#6aa7ba;
   </details></div></div>
 </section>
 
-<!-- BEHAVIOUR PATTERNS (periodic table from the TEM chat) -->
 <section id="hermit" class="hide">
   <div class="top"><h1>Hermit</h1><span class="badge">FEM, TEM and DEM together</span><span class="badge">Level: Normal</span><span class="badge">Frame: Gaming</span></div>
   <div class="chart">
@@ -3765,11 +3763,6 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
   <div id="man-b" class="man"></div>
 </section>
 
-<section id="bpt" class="hide">
-  <div class="doc-brand"><img alt="Felixa Hermit" width="96" height="84"></div>
-  <div class="top"><h1>Behaviour Patterns</h1></div>
-  <iframe id="bpt-frame" title="Behaviour Patterns, periodic table" style="width:100%;height:calc(100vh - 120px);min-height:260px;border:1px solid var(--line);border-radius:12px;background:#fff"></iframe>
-</section>
 
 <!-- MODERATION -->
 <section id="moderation" class="hide" hidden aria-hidden="true" style="display:none!important">
@@ -3922,12 +3915,11 @@ const MANS={
 "man-map":{t:"Pattern Map and Flags",s:[
  ["Where it is",["Pattern Map sits under Results overview in Reports. It has three tabs, Pre-toxic patterns, Toxic patterns and Flags, each with a count. Pre-toxic patterns show how a chat moves toward harm. Toxic patterns show how harmful wording is built from the messages TEM matches, with the same diagram, quotes and checks. The Questions button at the top works for all three tabs."]],
  ["The questions",["The Questions button lists the 12 questions Felixa can look at, each with its full wording, for example \"Is anyone being left out or pushed away from the group?\".","Tick the questions that matter to you. All and None change every question at once. All 12 are ticked at the start.","Patterns that help answer a ticked question stay in the main list. The others move into the fold \"Other patterns outside your questions\", and their rows on the timeline are dimmed.","On the Flags tab only the flags that match a ticked question stay. The strength tiles and the line along the chat follow.","Each question has its own colour. The same colour is used on the \"Helps answer\" tags and in the picker."]],
- ["Pattern timeline",["Each row is one pattern. The tile at the left is its code and colour. The i next to it opens that pattern in Behaviour Patterns.","The bar shows where the pattern runs, from message 1 to the last message. A longer bar means the steps are spread over more messages. The number in the bar is its intensity, from 1 to 5.","Press a bar to read that pattern below. The Update icon at the top right reads the page again and says when."]],
+ ["Pattern timeline",["Each row is one pattern. The tile at the left is its code and colour.","The bar shows where the pattern runs, from message 1 to the last message. A longer bar means the steps are spread over more messages. The number in the bar is its intensity, from 1 to 5.","Press a bar to read that pattern below. The Update icon at the top right reads the page again and says when."]],
  ["Mark reviewed",["Each pattern card and each flag card has a Mark reviewed button. It asks you to confirm first.","A reviewed card shows a Reviewed badge and fades a little. Undo brings it back.","This changes only what you see on this page. Nothing is saved or sent, and it resets when you reload."]],
  ["A pattern card",["The badge next to the name says how sure Felixa is: Clear (several different signs agree), Likely (more than one sign points here) or Possible (only a little sure, it may be nothing). Hover it to read what the word means and, when the pattern repeats, how many times it goes round.","The sparkle icon says how it was found, by word rules, by the AI, or both. Hover it to read which.","Intensity runs from 1 to 5. Under it the diagram shows the messages step by step: who wrote each one, what kind of step it is, and where the pattern repeats.","Below the diagram: how it works in a few steps, what it does, why it can feel confusing, other explanations and what to check. \"Messages in this pattern\" opens the messages themselves."]],
- ["Flags",["Flags are signs worth a look. They are not proof. The five tiles at the top count the flags by strength, from 1 Low to 5 Very high.","Along the chat: each bar is a stretch of 5 messages. Its colour and pattern show the strongest flag there. Press a bar to show only the flags of that stretch, and press it again to see all.","Flags are grouped by question, and the strongest come first. Each group says which question it answers.","Each flag has a code tile. The letter is the flag family, and the family sets the colour and icon. When the messages of a flag fall inside a pattern, the pattern's tile is shown under \"In patterns\".","A flag says what we noticed, what the flag looks like, and a question to think about. The strength has a score from 1 to 5. \"How sure we are this is real\" is shown separately and never changes the strength."]],
- ["Behaviour Patterns",["The Behaviour Patterns page in this Appendix holds the reference chart of all patterns. The i on a pattern row opens it at that pattern."]]],
- go:[["Open the Pattern Map","patterns"],["Open Flags","flags"],["Open Behaviour Patterns","bpt"]]},
+ ["Flags",["Flags are signs worth a look. They are not proof. The five tiles at the top count the flags by strength, from 1 Low to 5 Very high.","Along the chat: each bar is a stretch of 5 messages. Its colour and pattern show the strongest flag there. Press a bar to show only the flags of that stretch, and press it again to see all.","Flags are grouped by question, and the strongest come first. Each group says which question it answers.","Each flag has a code tile. The letter is the flag family, and the family sets the colour and icon. When the messages of a flag fall inside a pattern, the pattern's tile is shown under \"In patterns\".","A flag says what we noticed, what the flag looks like, and a question to think about. The strength has a score from 1 to 5. \"How sure we are this is real\" is shown separately and never changes the strength."]]],
+ go:[["Open the Pattern Map","patterns"],["Open Flags","flags"]]},
 "man-chat":{t:"Felixa Chat",plain:1,s:[
  ["The idea",["Felixa Chat answers your questions about your results in plain words. It describes messages and never judges people. Its answers point you to what to look at. They are not proof."]],
  ["Four steps",["Open it, tick the box, ask, read."],"chatflow"],
@@ -4032,7 +4024,7 @@ function show(id){ if(id==='moderation'){ show('radar'); return; } if(id==='hr')
  if(real==='results'){ const r=RES[id]; document.querySelector('#results .top h1').textContent=r[1]; document.getElementById('results').classList.toggle('fl-only',id==='flags'); document.querySelector('#resbox .res-head').classList.toggle('hide',id!=='results'); Object.values(RES).forEach(x=>document.getElementById(x[0]).classList.toggle('hide',x[0]!==r[0])); }
   { const mt=document.getElementById('mtitle'), on=document.querySelector('.nv.on'); if(mt&&on) mt.textContent=on.dataset.title||on.textContent.trim(); if(id==='setup'&&mt) mt.textContent='Environment'; }
  { const vs=document.getElementById('vsw-res'); if(vs) vs.classList.toggle('hide',id!=='results'); }
- window.scrollTo(0,0); if(MANS[id]) drawManual(id); if(id==='hermit') drawHermit(); if(id==='profiles') hmLoad(id); if(id==='fem')drawFem(); if(id==='traction')drawTraction(); if(id==='tem')drawTem(); if(id==='temtrac'){ drawTemTrac(); drawHr(); } if(id==='bpt'){ setTimeout(fitBpt,120); setTimeout(fitBpt,700); const f=document.getElementById('bpt-frame'); if(!f.dataset.on){ f.onload=function(){ fitBpt(); setTimeout(fitBpt,300); }; f.srcdoc=document.getElementById('bpt-src').textContent.replace('</style>','.cardp.open{display:block}@media(min-width:701px){.r{grid-template-columns:22px repeat(26,minmax(0,1fr))!important;width:100%!important}.r .t{height:46px;padding:2px}.r .t i,.r .t span{display:none}.r .t em{font-size:7.5px;right:2px;bottom:1px}.r .t u{font-size:9px;right:2px;top:0}.r .t b{font-size:12px;letter-spacing:0;margin-top:14px}.nil{height:46px}.hrg{width:calc(100% - 25px)!important;margin-left:25px;grid-template-columns:repeat(23,minmax(0,1fr))!important}.hrg .t{height:46px;padding:2px}.hrg .t i,.hrg .t span{display:none}.hrg .t em{font-size:7.5px;right:2px;bottom:1px}.hrg .t u{font-size:9px;right:2px;top:0}.hrg .t b{font-size:12px;letter-spacing:0;margin-top:14px}.hrt{margin:8px 0 4px}div[style*=overflow-x]{overflow-x:visible!important}body{margin:12px}}.gband{font:600 10px system-ui;text-align:center;padding-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:end}.gnum{display:flex;flex-direction:column;align-items:center;font-size:9px;line-height:1.1}.gnum b{font-size:11px}.gnum span{color:#888;font-size:8.5px}.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px;margin:12px 0 4px;padding:10px 12px;border:1px solid #ddd;border-radius:10px;font-size:12px;line-height:1.35;color:#333;background:#fafaf8}.legend .lt{grid-column:1/-1;font-weight:700;font-size:12px}.legend .li{display:flex;gap:8px;align-items:center}.legend .sw{min-width:36px;height:24px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;background:#f1efe8;border:1px solid #c9c6bb;box-sizing:border-box;padding:0 3px}.legend .wide{grid-column:1/-1}.legend .ch{display:inline-block;min-width:16px;text-align:center;font-weight:700;background:#eceae2;border-radius:4px;padding:0 3px;margin-right:2px}@media(max-width:700px){.legend{grid-template-columns:1fr}}</style>')+'<scr'+'ipt>('+BPT_JS.toString()+')()</scr'+'ipt>'; f.dataset.on=1; } } if(id==='hr') drawHr(); if(id==='radar'||id==='moderation')drawRadar(); else stopRadar(); if(id!=='results') stopOvRadar(); document.getElementById('ov-radar').classList.toggle('hide',id!=='results'); if(id==='dem')drawDem(); if(id==='demtrac')drawDemTrac(); if(id==='results'){ drawOvChart(); drawOvRadar(); } if(id==='reports')drawReports(); }
+ window.scrollTo(0,0); if(MANS[id]) drawManual(id); if(id==='hermit') drawHermit(); if(id==='profiles') hmLoad(id); if(id==='fem')drawFem(); if(id==='traction')drawTraction(); if(id==='tem')drawTem(); if(id==='temtrac'){ drawTemTrac(); drawHr(); } if(id==='hr') drawHr(); if(id==='radar'||id==='moderation')drawRadar(); else stopRadar(); if(id!=='results') stopOvRadar(); document.getElementById('ov-radar').classList.toggle('hide',id!=='results'); if(id==='dem')drawDem(); if(id==='demtrac')drawDemTrac(); if(id==='results'){ drawOvChart(); drawOvRadar(); } if(id==='reports')drawReports(); }
 (document.getElementById('te-fold')||document.createElement('i')).addEventListener('click',()=>{ const open=document.getElementById('te-fold').getAttribute('aria-expanded')!=='true'; teFold(open); });
 (document.getElementById('dem-fold')||document.createElement('i')).addEventListener('click',()=>{ const open=document.getElementById('dem-fold').getAttribute('aria-expanded')!=='true'; demFold(open); });
 (document.getElementById('pt-fold')||document.createElement('i')).addEventListener('click',()=>{ const open=document.getElementById('pt-fold').getAttribute('aria-expanded')!=='true'; ptFold(open); });
@@ -4345,14 +4337,12 @@ filt('#sflt'); filt('#sflt2'); filt('#sflt4');
   ['svg','svg2','svg3','svg4'].forEach(id=>{ const s=document.getElementById(id); if(!s) return; const run=()=>shrink(s); new MutationObserver(run).observe(s,{childList:true}); run(); });
 })();
 
-/* Behavioural patterns always carry their code and a colour-coded icon (taken from the Behaviour Patterns table); the "i" opens that table at the pattern */
+/* Behavioural patterns always carry their code and a colour-coded icon (the code, glyph and colour come from the pattern table data kept in bpt-src; the Behaviour Patterns page itself was removed) */
 let BPTI=null;
 function bptInfo(code){ if(!BPTI){ BPTI={}; const d=new DOMParser().parseFromString(document.getElementById('bpt-src').textContent,'text/html'); d.querySelectorAll('a.t').forEach(a=>{ const b=a.querySelector('b'); if(!b) return; const c=b.textContent.trim(); BPTI[c]={code:c,g:(a.querySelector('u')||{}).textContent||'',style:a.getAttribute('style')||'',name:(a.querySelector('span')||{}).textContent||c,title:a.getAttribute('title')||''}; }); }
   if(BPTI[code]) return BPTI[code]; for(const k in BPTI){ const m=new RegExp('[ ,]'+code+' ([^,|]+)').exec(BPTI[k].title); if(m) return {code:code,g:BPTI[k].g,style:BPTI[k].style,name:m[1].trim(),title:BPTI[k].title}; } return {code:code,g:'',style:'',name:code,title:''}; }
 const ptag=code=>{ const c=bptInfo(code); return `<span class="ptag" style="${c.style}" title="${c.name} (${c.code})"><u>${c.g}</u><b>${c.code}</b></span>`; };
-const ibtn=(code,name)=>`<button type="button" class="ibtn" data-bpt="${code}" aria-label="${name} (${code}): open in Behaviour Patterns" title="${name} (${code}): open in Behaviour Patterns">i</button>`;
-function bptOpen(code){ if(typeof whClose==='function') whClose(); show('bpt'); const f=document.getElementById('bpt-frame'); let n=0; const t=setInterval(()=>{ n++; const d=f.contentDocument; const tile=d&&d.readyState==='complete'&&[...d.querySelectorAll('a.t')].find(a=>{ const b=a.querySelector('b'); return (b&&b.textContent.trim()===code)||(a.getAttribute('title')||'').includes(' '+code+' '); }); if(tile||n>60){ clearInterval(t); if(tile){ tile.scrollIntoView({block:'center'}); tile.click(); } } },100); }
-document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-bpt]'); if(b) bptOpen(b.dataset.bpt); });
+const ibtn=()=>'';   /* the i button that opened the Behaviour Patterns page was removed with that page */
 function drawReports(){
   const runs=[['Oct 24',2,1],['Oct 31',3,3],['Nov 7',1,0],['Nov 10',2,2],['Nov 14',4,3],['Nov 17',3,3],['Nov 18',2,1],['Nov 21',1,1]];
   let o=''; for(let s=0;s<=4;s++){ const y=170-s*34; o+=`<line x1="34" x2="396" y1="${y}" y2="${y}" stroke="currentColor" stroke-opacity=".12"/><text x="6" y="${y+4}" font-size="11">${SL[s]}</text>`; }
@@ -5335,9 +5325,7 @@ function pgUpdate(btn,what,redraw){ btn.classList.add('spin'); setTimeout(()=>bt
 window.pgUpdate=pgUpdate;
 window.pmAttach=pmAttach;
 const pmUpdateBtn=()=>{ const b=h('button',{class:'pg-upd no-print',id:'pm-upd',type:'button','aria-label':'Update',title:'Update'}); b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4.5L20 16"/><path d="M20 20v-4h-4"/></svg>'; b.addEventListener('click',()=>pgUpdate(b,'Patterns',()=>{ window.renderPatterns(); }),false); return b; };
-/* the i next to a code opens that pattern in Behaviour Patterns (Appendix). A code that is not a tile there opens its closest tile. */
-const BPTCODE={RPR:'PAR'};
-function pmInfo(p){ const c=pmCode(p)[0], to=BPTCODE[c]||c; return h('button',{class:'ibtn pm-i',type:'button','data-bpt':to,'aria-label':`${p.name} (${c}): open in Behaviour Patterns`,title:`${p.name} (${c}): open in Behaviour Patterns`},'i'); }
+function pmInfo(p){ return h('span',{}); }
 /* Explain this pattern: the text comes from the pattern's own data and is read out by Felixa Chat */
 window.PATEXPLAIN=name=>{ const p=PDATA.patterns.find(x=>x.name===name); if(!p) return null; const arr=v=>Array.isArray(v)?v.filter(Boolean):[]; const end=t=>/[.!?]$/.test(t)?t:t+'.';
   const o=[end(`${p.name} (${pmCode(p)[0]})`)]; if(p.definition) o.push(end(p.definition)); if(p.function) o.push('What it does: '+end(p.function)); if(p.why_confusing) o.push('Why it can feel confusing: '+end(p.why_confusing));
@@ -6084,34 +6072,7 @@ function orFrame(jump){ const n=OR.n, ni=Math.floor(n), ei=rdEx(ni), beh=rdBehAt
 function orTick(ts){ if(!OR.running) return; const dt=Math.min(.1,(ts-(OR.last||ts))/1000); OR.last=ts; OR.t+=dt; OR.n+=dt*5; if(OR.n>=TOTAL+1) OR.n=1; orFrame(false); OR.raf=requestAnimationFrame(orTick); }
 window.drawOvRadar=drawOvRadar;
 
-function fitBpt(){ const f=document.getElementById('bpt-frame'); if(!f||f.offsetParent===null) return; try{ const b=f.contentDocument.body, h=Math.ceil(b.getBoundingClientRect().height)+parseInt(getComputedStyle(b).marginTop||0)+parseInt(getComputedStyle(b).marginBottom||0); f.style.height=Math.max(260,Math.min(h+6,innerHeight-120))+'px'; }catch(e){} }
-addEventListener('resize',()=>{ if(document.getElementById('bpt-frame').dataset.on) fitBpt(); });
 
-/* runs inside the Behaviour Patterns frame: tidy header, card open and close without navigation */
-function BPT_JS(){
- var h0=document.querySelector('.r'), ghs=[].slice.call(h0.querySelectorAll('.gh')), groups=[];
- ghs.forEach(function(g){ var m=/^(\d+)<br>(.*?)<small>(.*?)<\/small>$/.exec(g.innerHTML); g._n=m[1]; g._q=m[3]; g._c=g.style.color; var l=groups[groups.length-1]; if(l&&l.name===m[2]) l.n++; else groups.push({name:m[2],n:1,col:g._c}); });
- var sh={'Mixed signals':'Mixed','Third party':'3rd party','Exploit':'Expl.'}, st=h0.getAttribute('style');
- h0.innerHTML='<div></div>'+groups.map(function(g){ return '<div class="gband" title="'+g.name+'" style="grid-column:span '+g.n+';color:'+g.col+';border-bottom:2px solid '+g.col+'">'+(g.n<3&&sh[g.name]?sh[g.name]:g.name)+'</div>'; }).join('');
- var nr=document.createElement('div'); nr.className='r'; nr.setAttribute('style',st);
- nr.innerHTML='<div></div>'+ghs.map(function(g){ return '<div class="gnum" title="'+g._q+'" style="color:'+g._c+'"><b>'+g._n+'</b><span>'+(g._q==='quiet'?'q':'o')+'</span></div>'; }).join('');
- h0.parentNode.insertBefore(nr,h0.nextSibling);
- var key=document.querySelector('.key'); if(key) key.parentNode.removeChild(key);
- var lg=document.createElement('div'); lg.className='legend';
- lg.innerHTML='<div class="lt">Legend</div>'
-  +'<div class="li"><span class="sw">DIS</span><span>Pattern symbol: the 3-letter code</span></div>'
-  +'<div class="li"><span class="sw">&#8779;</span><span>Shows over several messages</span></div>'
-  +'<div class="li"><span class="sw">+4</span><span>Variants: library codes of the same behaviour</span></div>'
-  +'<div class="li"><span class="sw" style="border:3px solid #333;background:#fff">T</span><span>Thick border: toxic level</span></div>'
-  +'<div class="li"><span class="sw">q &middot; o</span><span>Cover: q quiet, o open</span></div>'
-  +'<div class="li wide"><span class="sw">O</span><span><b>Aim</b> (corner letter): <span class="ch">O</span> other &nbsp; <span class="ch">I</span> self &nbsp; <span class="ch">R</span> relationship &nbsp; <span class="ch">T</span> third party &nbsp; <span class="ch">C</span> the record &nbsp; <span class="ch">G</span> a group &nbsp; <span class="ch">N</span> none</span></div>';
- var hg=document.querySelector('.hrg'); if(hg) hg.parentNode.insertBefore(lg,hg.nextSibling);
- var ru=document.querySelector('.rules'); if(ru){ var dt=document.createElement('details'); dt.innerHTML='<summary style="cursor:pointer;font-weight:600;font-size:13px;margin:10px 0 6px">How to read this table</summary>'; ru.parentNode.insertBefore(dt,ru); dt.appendChild(ru); dt.addEventListener('toggle',function(){ try{ parent.fitBpt(); }catch(e){} }); }
- document.querySelectorAll('.src').forEach(function(x){ x.parentNode.removeChild(x); });
- function closeAll(){ document.querySelectorAll('.cardp.open').forEach(function(c){ c.classList.remove('open'); }); }
- document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a[href^="#"]'); if(!a) return; e.preventDefault(); var id=a.getAttribute('href').slice(1); closeAll(); var t=id&&document.getElementById(id); if(t&&t.classList.contains('cardp')){ t.classList.add('open'); var ci=t.querySelector('.cardin'); if(ci) ci.scrollTop=0; } });
- document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeAll(); });
-}
 
 /* phone menu */
 (function(){ const sb=document.getElementById('sbar'), t=document.getElementById('mtitle'); const open=v=>sb.classList.toggle('open',v);
