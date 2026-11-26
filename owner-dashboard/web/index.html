@@ -53,7 +53,7 @@
     <label for="p-rm">Markup on AI cost</label><div class="inp"><input id="p-rm" type="number" min="0" max="1000" step="1"><em>%</em></div><div class="inp"><input id="p-lm" type="number" min="0" max="1000" step="1" aria-label="Live markup"><em>%</em></div>
     <label for="p-r1k">Fee per 1,000 messages</label><div class="inp"><em>$</em><input id="p-r1k" type="number" min="0" max="1000" step="0.01"></div><div class="inp"><em>$</em><input id="p-l1k" type="number" min="0" max="1000" step="0.01" aria-label="Live fee per 1,000 messages"></div>
     <label for="p-min">Monthly minimum, active organization</label><div class="inp"><em>$</em><input id="p-min" type="number" min="0" max="10000" step="1"></div><span></span>
-    <label for="p-env">Environment research, per 100 searches</label><div class="inp"><em>$</em><input id="p-env" type="number" min="0" max="1000" step="0.01"></div><span></span>
+    <label for="p-env">Environment research, per use</label><div class="inp"><em>$</em><input id="p-env" type="number" min="0" max="1000" step="0.01"></div><span></span>
     <label for="p-dec">Deciphier, one time</label><div class="inp"><em>$</em><input id="p-dec" type="number" min="0" max="1000" step="0.01"></div><span></span>
    </div>
    <div class="row"><button class="ibtn pri" id="p-save">Save prices</button><span class="muted" id="p-msg" role="status"></span></div></section>
@@ -73,7 +73,7 @@
    <p class="muted" id="d-msg" role="status"></p></section>
  </div>
  <section class="card"><div class="ch"><h2>Environment research, optional add-on</h2></div><div id="envs"></div>
-  <p class="note">Off for every organization until you turn it on. It looks up a game, channel, server, community, company or platform by name, never a person. Each search is billed at the search provider's list price, no margin.</p></section>
+  <p class="note">Off for every organization until you turn it on. It looks up a game, channel, server, community, company or platform by name, never a person. Every research is billed per use, whether a free source (Wikipedia, Wikidata) or a paid search answered. Free sources come first.</p></section>
  <section class="card"><div class="ch"><h2>Deciphier purchases</h2></div><div id="purch"></div></section>
 </div>
 

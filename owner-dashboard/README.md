@@ -54,4 +54,8 @@ Ollama is the reader that learns from the Teach answers, so Hermit keeps it runn
 
 ## Environment research (optional add-on)
 
-Off for every organization. The owner turns it on per organization in the Price tab (`POST /api/addons`, audited). The app asks `POST /api/addoncheck` with `X-Hermit-Key` before it searches, and reports each search as usage of the service `environment_search`. The fee is searches x `environment_per_100_cents` (default $0.50 per 100, the list price of a paid search API), no margin. Set it to 0 to include it free. Trial organizations are not billed.
+Off for every organization. The owner turns it on per organization in the Price tab (`POST /api/addons`, audited). The app asks `POST /api/addoncheck`, then `POST /api/environment/lookup` with `{org_id, workplace, name}` and `X-Hermit-Key`.
+
+Free sources come first: Wikidata, then Wikipedia. A Wikidata match that is a human is refused, so people are never researched. Only when both find nothing and `HERMIT_BRAVE_KEY` is set does a paid Brave search run. Only the place name leaves the server.
+
+Every lookup is recorded as one use of `environment_search` and billed per use (`environment_per_use_cents`, default 5 cents), whichever source answered. Set it to 0 to include it free. Trial organizations are not billed.

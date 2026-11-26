@@ -79,7 +79,7 @@
     try {
       PR = await api('/api/price?days=' + bdays); const s = PR.settings;
       $('p-rm').value = s.report_markup_pct; $('p-lm').value = s.live_markup_pct; $('p-r1k').value = (s.report_per_1k_cents / 100).toFixed(2); $('p-l1k').value = (s.live_per_1k_cents / 100).toFixed(2);
-      $('p-min').value = Math.round(s.min_monthly_cents / 100); $('p-dec').value = (s.deciphier_cents / 100).toFixed(2); $('p-env').value = (s.environment_per_100_cents / 100).toFixed(2);
+      $('p-min').value = Math.round(s.min_monthly_cents / 100); $('p-dec').value = (s.deciphier_cents / 100).toFixed(2); $('p-env').value = (s.environment_per_use_cents / 100).toFixed(2);
       const tb = q('#bill tbody'), tf = q('#bill tfoot'), b = PR.billing; clear(tb); clear(tf);
       b.organizations.forEach(o => tb.append(h('tr', {title: o.note}, h('td', {}, o.name), h('td', {}, h('span', {class: 'st ' + o.status}, o.status)),
         h('td', {class: 'n'}, fmt(o.live.messages)), h('td', {class: 'n'}, o.note === 'Trial, not billed' ? 'Trial' : money(o.live.usage_cents)),
@@ -123,7 +123,7 @@
     ['c-model', 'c-mode', 'c-in', 'c-out', 'c-msg'].forEach(id => $(id).addEventListener('input', calc));
     $('p-save').addEventListener('click', async () => {
       const msg = $('p-msg'), cents = id => Math.round(parseFloat($(id).value) * 100), whole = id => parseInt($(id).value, 10);
-      const body = {report_markup_pct: whole('p-rm'), live_markup_pct: whole('p-lm'), report_per_1k_cents: cents('p-r1k'), live_per_1k_cents: cents('p-l1k'), min_monthly_cents: cents('p-min'), deciphier_cents: cents('p-dec'), environment_per_100_cents: cents('p-env')};
+      const body = {report_markup_pct: whole('p-rm'), live_markup_pct: whole('p-lm'), report_per_1k_cents: cents('p-r1k'), live_per_1k_cents: cents('p-l1k'), min_monthly_cents: cents('p-min'), deciphier_cents: cents('p-dec'), environment_per_use_cents: cents('p-env')};
       if (Object.values(body).some(Number.isNaN)) { msg.textContent = 'Fill in every price.'; return; }
       if (!confirm('Change the prices for every organization?')) return;
       try { await post('/api/price', body); msg.textContent = 'Saved.'; price(); } catch (e) { msg.textContent = e.message; }

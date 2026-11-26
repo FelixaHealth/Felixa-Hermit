@@ -168,6 +168,7 @@ class H(BaseHTTPRequestHandler):
             if p.startswith("/api/keys/"): return self._keys_owner(p)
             if p in ("/api/price", "/api/purchases", "/api/addons"): return self._price_owner(p)
             if p == "/api/addoncheck": return self._addoncheck()
+            if p == "/api/environment/lookup": return self._env_lookup()
             if p == "/api/ollama/fix": return self._ollama_fix()
             if p == "/api/login": return self._login()
             if p == "/api/login/code": return self._login_code()
@@ -252,6 +253,22 @@ class H(BaseHTTPRequestHandler):
         import hmac
         if not hmac.compare_digest(self.headers.get("X-Hermit-Key", ""), config.INGEST_KEY): return self._err(401, "Not allowed")
         b = self._body(); return self._json(200, {"allowed": store.addon_on(str(b.get("org_id") or ""), str(b.get("addon") or ""))})
+
+    def _env_lookup(self):
+        """One Environment research for a place name. Needs the add-on on for the organization. Every lookup is recorded as one use and billed per use."""
+        import hmac, environment
+        if not hmac.compare_digest(self.headers.get("X-Hermit-Key", ""), config.INGEST_KEY): return self._err(401, "Not allowed")
+        b = self._body(); org = str(b.get("org_id") or "")
+        if not store.addon_on(org, "environment"): return self._err(403, "Environment research is not turned on for this organization")
+        wp = store.find_workplace(org, str(b.get("workplace") or "")) if b.get("workplace") else None
+        r = environment.lookup(b.get("name"))
+        if r["status"] != "bad_name":
+            if wp is None:
+                with store.db() as c: row = c.execute("SELECT name FROM workplaces WHERE org_id=? ORDER BY name LIMIT 1", (org,)).fetchone()
+                wpn = row["name"] if row else None
+            else: wpn = str(b.get("workplace"))
+            if wpn: store.record_usage(org, wpn, "environment_search", 1, 0, 0, "brave" if r["paid"] else "wikipedia")
+        return self._json(200, r)
 
     def _key_machine(self, p):
         """The Felixa apps (Radar) ask whether a key may be used, and tell Hermit about a new key. Sent with the same X-Hermit-Key as the usage numbers."""

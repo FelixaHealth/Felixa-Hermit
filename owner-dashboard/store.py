@@ -517,8 +517,8 @@ def audit_log(limit=100, org_id=None):
 # ---- price: one monthly fee that follows usage, in two lines: Live (a chat read as it happens) and Reports (finished chats and files).
 # AI cost passes through at the engine's list price, with a markup per line that is 0 by default (no margin). An optional fee per 1,000 messages read can be set per line.
 # Word rules and Ollama on the customer's machine have no AI cost. Deciphier is a one-time optional fee.
-PRICE_DEFAULTS = {"report_markup_pct": 0, "live_markup_pct": 0, "report_per_1k_cents": 0, "live_per_1k_cents": 0, "min_monthly_cents": 0, "deciphier_cents": 1599, "environment_per_100_cents": 50}
-PRICE_LIMITS = {"report_markup_pct": (0, 1000), "live_markup_pct": (0, 1000), "report_per_1k_cents": (0, 100000), "live_per_1k_cents": (0, 100000), "min_monthly_cents": (0, 1000000), "deciphier_cents": (0, 100000), "environment_per_100_cents": (0, 100000)}
+PRICE_DEFAULTS = {"report_markup_pct": 0, "live_markup_pct": 0, "report_per_1k_cents": 0, "live_per_1k_cents": 0, "min_monthly_cents": 0, "deciphier_cents": 1599, "environment_per_use_cents": 5}
+PRICE_LIMITS = {"report_markup_pct": (0, 1000), "live_markup_pct": (0, 1000), "report_per_1k_cents": (0, 100000), "live_per_1k_cents": (0, 100000), "min_monthly_cents": (0, 1000000), "deciphier_cents": (0, 100000), "environment_per_use_cents": (0, 10000)}
 
 def get_settings():
     with db() as c:
@@ -563,7 +563,7 @@ def billing(days=30):
             elif o["status"] == "Paused" and not use_c: note = "Paused"
             env_on = bool(c.execute("SELECT enabled FROM addons WHERE org_id=? AND addon='environment'", (o["id"],)).fetchone() and c.execute("SELECT enabled FROM addons WHERE org_id=? AND addon='environment'", (o["id"],)).fetchone()["enabled"])
             ec = c.execute("SELECT COALESCE(SUM(u.calls),0) n FROM usage u JOIN workplaces w ON w.id=u.workplace_id WHERE w.org_id=? AND u.service='environment_search' AND u.ts>=?", (o["id"], since)).fetchone()["n"]
-            env_c = round(ec / 100 * s["environment_per_100_cents"]) if env_on and o["status"] != "Trial" else 0
+            env_c = ec * s["environment_per_use_cents"] if env_on and o["status"] != "Trial" else 0
             use_c += env_c
             p = c.execute("SELECT COALESCE(SUM(qty),0) q, COALESCE(SUM(amount_cents),0) a FROM purchases WHERE org_id=? AND kind='deciphier' AND ts>=?", (o["id"], since)).fetchone()
             out.append({"id": o["id"], "name": o["name"], "status": o["status"], "live": live, "report": rep, "runs": live["runs"] + rep["runs"], "messages": live["messages"] + rep["messages"],
@@ -592,7 +592,7 @@ def list_purchases(limit=50):
         return [dict(r) for r in c.execute("SELECT p.id, p.ts, p.org_id, o.name organization, p.kind, p.qty, p.amount_cents, p.note FROM purchases p JOIN orgs o ON o.id=p.org_id ORDER BY p.ts DESC, p.id DESC LIMIT ?", (max(1, min(int(limit), 200)),))]
 
 
-# ---- optional add-ons: off for every organization until the owner turns them on. Environment research is billed at the search provider's list price, no margin.
+# ---- optional add-ons: off for every organization until the owner turns them on. Environment research is billed per use: every lookup counts, whether a free or a paid source answered.
 ADDONS = ("environment",)
 
 def set_addon(org_id, addon, enabled):
