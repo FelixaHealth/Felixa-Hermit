@@ -14,10 +14,23 @@ NEW = {"tit_for_tat", "criticism_cascade", "failed_repair", "pile_on", "scapegoa
        "us_vs_them", "ultimatum_ladder", "tilt_spiral"}   # added 2026-11-26, not validated on real chats (docs/PATTERN_ADDITIONS_2026-11-26.md)
 cat_no = {v: i for i, v in enumerate(C.IDS, 1)}
 
+# Reading aid for the Escalation tab filter "What it does". It is NOT an engine field: each pattern is placed by hand under the effect its own `function` sentence describes.
+# Written 2026-11-26 from the 34 `function` texts; change it here and re-run this script.
+EFFECTS = [
+    ("Makes saying no cost more", ["pressure_loop", "asking_after_stepback", "guilt_cycle", "boundary_testing", "bargaining", "charm_then_ask", "reframe_no", "ultimatum_ladder", "silence_pressure"]),
+    ("Keeps someone hoping or chasing", ["pursue_withdraw", "push_pull", "intermittent_reward", "future_faking", "hot_cold", "love_bombing", "moving_goalposts"]),
+    ("Steers the talk or keeps it unclear", ["deflect_clarity", "blame_shifting", "apology_repeat", "probing"]),
+    ("Builds a fight and blocks calm", ["tit_for_tat", "criticism_cascade", "failed_repair", "tilt_spiral"]),
+    ("Leaves one person alone or cuts them off", ["pile_on", "scapegoating", "ignored_in_group", "help_unanswered", "side_channel", "insinuation", "isolation_nudging"]),
+    ("Moves the whole group one way", ["mood_spread", "us_vs_them", "dissent_shut_down"]),
+]
+EFFECT_OF = {k: (i, name) for i, (name, keys) in enumerate(EFFECTS, 1) for k in keys}
+assert set(EFFECT_OF) == {p["key"] for p in P.LIBRARY}, "every pattern needs an effect"
+
 
 def entry(p):
     types = P.STEP_TYPES.get(p["key"], {})
-    return {"key": p["key"], "name": p["name"], "definition": p["definition"], "short": p.get("short", ""), "new": p["key"] in NEW,
+    return {"key": p["key"], "effect_no": EFFECT_OF[p["key"]][0], "effect": EFFECT_OF[p["key"]][1], "name": p["name"], "definition": p["definition"], "short": p.get("short", ""), "new": p["key"] in NEW,
             "roles": [{"key": r["key"], "label": r["label"]} for r in p["roles"]], "min_steps": p["min_steps"], "min_people": p.get("min_people", 2),
             "mechanism": list(p["mechanism"]), "function": p["function"], "why_confusing": p["why_confusing"],
             "alternatives": list(p["alternatives"]), "what_to_check": list(p["what_to_check"]),
