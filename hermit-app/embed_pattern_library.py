@@ -24,13 +24,21 @@ EFFECTS = [
     ("Leaves one person alone or cuts them off", ["pile_on", "scapegoating", "ignored_in_group", "help_unanswered", "side_channel", "insinuation", "isolation_nudging"]),
     ("Moves the whole group one way", ["mood_spread", "us_vs_them", "dissent_shut_down"]),
 ]
+# Three-letter codes for the tiles. The first six already existed in the app (PCODE); the other 28 were chosen on 2026-11-26 and checked against every code in the Behaviours table.
+CODES = {"pressure_loop": "PAR", "guilt_cycle": "GAR", "push_pull": "PSH", "future_faking": "FUT", "hot_cold": "MXS", "deflect_clarity": "OVR",
+         "asking_after_stepback": "ASB", "pursue_withdraw": "PWD", "love_bombing": "LBM", "intermittent_reward": "IRW", "moving_goalposts": "MVG", "side_channel": "SDC", "insinuation": "INU",
+         "boundary_testing": "BTS", "bargaining": "BRG", "charm_then_ask": "CHA", "blame_shifting": "BLS", "silence_pressure": "SLP", "isolation_nudging": "ING", "reframe_no": "RFN",
+         "apology_repeat": "APR", "probing": "PRB",
+         "tit_for_tat": "TFT", "criticism_cascade": "CDC", "failed_repair": "FRP", "pile_on": "PLO", "scapegoating": "SCG", "ignored_in_group": "IGN", "help_unanswered": "HUN",
+         "dissent_shut_down": "DSD", "mood_spread": "MSP", "us_vs_them": "UVT", "ultimatum_ladder": "UTL", "tilt_spiral": "TLT"}
+assert set(CODES) == {p["key"] for p in P.LIBRARY} and len(set(CODES.values())) == len(CODES), "one unique code per pattern"
 EFFECT_OF = {k: (i, name) for i, (name, keys) in enumerate(EFFECTS, 1) for k in keys}
 assert set(EFFECT_OF) == {p["key"] for p in P.LIBRARY}, "every pattern needs an effect"
 
 
 def entry(p):
     types = P.STEP_TYPES.get(p["key"], {})
-    return {"key": p["key"], "effect_no": EFFECT_OF[p["key"]][0], "effect": EFFECT_OF[p["key"]][1], "name": p["name"], "definition": p["definition"], "short": p.get("short", ""), "new": p["key"] in NEW,
+    return {"key": p["key"], "code": CODES[p["key"]], "effect_no": EFFECT_OF[p["key"]][0], "effect": EFFECT_OF[p["key"]][1], "name": p["name"], "definition": p["definition"], "short": p.get("short", ""), "new": p["key"] in NEW,
             "roles": [{"key": r["key"], "label": r["label"]} for r in p["roles"]], "min_steps": p["min_steps"], "min_people": p.get("min_people", 2),
             "mechanism": list(p["mechanism"]), "function": p["function"], "why_confusing": p["why_confusing"],
             "alternatives": list(p["alternatives"]), "what_to_check": list(p["what_to_check"]),
