@@ -6030,7 +6030,7 @@ function rdSecOf(n){ const m=STM&&STM.msgs.get(n); let t=m&&m.at?Date.parse(Stri
 function rdRebuild(){
  const cnt={}; if(STM) STM.msgs.forEach(m=>{ const w=String(m.who||''); if(w) cnt[w]=(cnt[w]||0)+1; });
  RDALL=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||(a<b?-1:1)); RDCNT=cnt;
- if(RD.topN==null||RD.topFor!==RDALL.join('|')){ RD.topN=RDALL.length<=8?RDALL.length:6; RD.topFor=RDALL.join('|'); }
+ if(RD.topN==null||RD.topFor!==RDALL.join('|')){ RD.topN=RDALL.length; RD.topFor=RDALL.join('|'); }
  RD.topN=Math.max(1,Math.min(RDALL.length,RD.topN||1));
  RDP=RDALL.slice(0,RD.topN); RDCOL={}; RDOFF={}; RDP.forEach((p,i)=>{ RDCOL[p]=rdColor(i); RDOFF[p]=RDP.length<2?0:(i/(RDP.length-1)-.5)*Math.min(26,RDP.length*7); });
  RDBEH=Array.from({length:12},(_,k)=>{ const c=(window.QCATS||[])[k]; return c?[c.name,c.short||c.name]:['Question '+(k+1),'Question '+(k+1)]; });
