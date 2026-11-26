@@ -1096,10 +1096,19 @@ def assemble(st: Mapping, stage: str, ai: "ai_run.Outcome | None" = None, readin
         out["talk_flow"] = talk_flow.run_safe(prepared, out["escalation"], banter)
     if req.get("fem") and "escalation" in (req.get("tracks") or ()): out["fem"] = fem_adapter.with_profile(fem_adapter.run_safe, prepared, all_flags, req.get("context"), req.get("fem_profile"), banter, req.get("fem_reader") or req.get("hermit_fem"), bool(req.get("fem_order_fallback", True)))          # FEM (experimental, beside the Core, only when asked for through /api/jobs/{id}/fem): never replaces the Core's answer
     out.update(_safety(prepared))                                                                    # FELIXA Safety (FBSI): word rules only; every risk match is held for a person, none is an alert
+    _add_tiers(out)                                                                                  # the `tier` of every pattern ("toxic" or "pre_toxic"): from the safety result just made (pattern_detect.tier_of)
     if req.get("tracks"): out["times"] = message_times(prepared)                                       # when each message was written, for the Escalation page (None when the chat has no times)
     if "fem" in out and dem_model.DEM_ON: out["dem"] = dem_model.read(out["fem"], (out.get("safety") or {}).get("tem"), None, {m["i"]: m["label"] for m in prepared})          # DEM describes the falls FEM and TEM already show (held, unvalidated); only when FEM was read; with DEM_ON off the result is as before
     if changes_from is not None: out["changes"] = compare_stages(changes_from, out)
     return out
+
+
+def _add_tiers(out: dict) -> None:
+    """Sets `tier` on every pattern in out["patterns"] and out["candidates"]["patterns"] from out["safety"] (pattern_detect.add_tiers). Never stops a run: a pattern keeps "pre_toxic" if this fails."""
+    try:
+        for lst in (out.get("patterns") or [], (out.get("candidates") or {}).get("patterns") or []): pattern_detect.add_tiers(lst, out.get("safety"))
+    except Exception as e:                                                                                      # noqa: BLE001
+        log.error("pattern tiers failed: %s", type(e).__name__)
 
 
 def _safety(prepared: Sequence[Mapping]) -> dict:
@@ -1193,6 +1202,7 @@ def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], No
                      "notice": res.notice, **{k: v for k, v in hermit_tem.read(res, prepared, model, (req.get("context") or {}).get("game_setting")).items()}}
     merged = hermit_tem.merge_into_safety(out.get("safety"), out["hermit"]["high_risk"], out["hermit"])                  # the AI's High Risk and Toxic matches join the Safety list; TEM there is the AI-fed one
     if merged is not None: out["safety"] = merged
+    if merged is not None: _add_tiers(out)                                                                              # the AI's High Risk and Toxic matches may add to the tiers
     if dem_model.DEM_ON and "fem" in out: out["dem"] = dem_model.read(out["fem"], out["hermit"].get("tem"), list(res.dem) if "ok" in res.status.get("dem", {}).values() else None, {m["i"]: m["label"] for m in prepared})                 # DEM over FEM and the Hermit-fed TEM
     return out
 

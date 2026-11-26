@@ -14,8 +14,9 @@ Short note for every chat and every engineer who works on Felixa Hermit. The det
 ## Patterns
 
 - A pattern needs several steps in order, as T, I and E show them. One message is a mark, not a pattern.
-- The Pattern Library has 34 patterns: the original 22 and 12 added on 2026-11-26 (tit-for-tat, criticism cascade, failed repair, pile-on, scapegoating, ignored in group, help unanswered, dissent shut down, mood spread, us versus them, ultimatum ladder, tilt spiral).
-- The Hermit app shows all 34 under Behaviour Patterns > Escalation, copied from the engine by `hermit-app/embed_pattern_library.py`.
+- The Pattern Library has 39 patterns: the original 22, 12 added on 2026-11-26 (tit-for-tat, criticism cascade, failed repair, pile-on, scapegoating, ignored in group, help unanswered, dissent shut down, mood spread, us versus them, ultimatum ladder, tilt spiral) and 5 Toxic-level ones added later the same day (insult after a missed promise, contempt after a question, conditional threat, pressure to hostility, debt then attack).
+- Every pattern in an engine result has a `tier`: `toxic` if a message inside its span is Toxic, High Risk or at TEM stage S3 or higher in the safety layer, else `pre_toxic` (see `engine/README.md`). A threat of physical harm stays High Risk even when `conditional_threat` also shows.
+- The Hermit app shows all 39 under Behaviour Patterns > Escalation, copied from the engine by `hermit-app/embed_pattern_library.py`.
 
 ## Marks
 
@@ -30,7 +31,7 @@ Short note for every chat and every engineer who works on Felixa Hermit. The det
 
 ## Not changed, on purpose
 
-- The frozen Pattern Library and every published result, with one exception: on 2026-11-26 the owner approved adding 12 patterns (34 in all). The original 22 are unchanged and their results are identical on the eval sets. The 12 are new and not validated on real chats. See `docs/PATTERN_ADDITIONS_2026-11-26.md`.
+- The frozen Pattern Library and every published result, with one exception: on 2026-11-26 the owner approved adding 12 patterns (34 in all), and later the same day 5 more (39 in all). The original 22 are unchanged and their results are identical on the eval sets. The 17 are new and not validated on real chats. See `docs/PATTERN_ADDITIONS_2026-11-26.md`.
 - The hand-off screen still sets aside exposure threats (owner decision open).
 - FEM marks only the first of each of T, I, E, B in the engine.
 - The 86 pattern-library entries in the app still carry the label "High Risk" in the demo data.
