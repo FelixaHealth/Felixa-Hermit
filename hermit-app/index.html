@@ -4016,7 +4016,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
   </div>
   <div id="bpt-panel-esc" role="tabpanel" aria-labelledby="bpt-tab-esc" hidden>
     <p class="bpt-intro">The patterns the Hermit engine looks for in exchanges between people. Each card shows the pattern the way the engine holds it: the definition, the steps in order, the mechanism and what the pattern does. The 12 marked <b>New, not validated</b> were added on 2026-11-26 and have not been tested on real chats.</p>
-    <div class="bpt-tools"><input id="bpt-q" type="search" placeholder="Search a pattern" aria-label="Search patterns"><label class="bpt-f">Helps answer <select id="bpt-cat" aria-label="Helps answer this question"></select></label><label class="bpt-f">Between <select id="bpt-who" aria-label="Who is involved"><option value="any">Anyone</option><option value="pair">Two people</option><option value="group">A group (3 or more)</option></select></label><label class="bpt-f">What it does <select id="bpt-fn" aria-label="What the pattern does"></select></label><label class="bpt-f">How it works <select id="bpt-how" aria-label="Kind of step in the mechanism"></select></label></div>
+    <div class="bpt-tools"><input id="bpt-q" type="search" placeholder="Search a pattern" aria-label="Search patterns"><label class="bpt-f">Helps answer <select id="bpt-cat" aria-label="Helps answer this question"></select></label><label class="bpt-f">Between <select id="bpt-who" aria-label="Who is involved"><option value="any">Anyone</option><option value="pair">Two people</option><option value="group">A group (3 or more)</option></select></label><label class="bpt-f">What it does <select id="bpt-fn" aria-label="What the pattern does"></select></label></div>
     <div id="bpt-esc-list" class="bpt-list"></div>
   </div>
 </section>
@@ -5582,17 +5582,14 @@ function drawBpt(){
       p.categories.length?h('div',{class:'pt-cats'},h('span',{class:'muted small'},'Helps answer: '),p.categories.map(id=>h('span',{class:'tag qtag',style:{background:`hsl(${qHue(id)},70%,94%)`,borderColor:`hsl(${qHue(id)},50%,78%)`,color:`hsl(${qHue(id)},55%,26%)`}},catLabel(id)))):null,
       h('details',{class:'evidence bpt-steps-words'},h('summary',null,icon('chevron'),'How the engine words each step'),h('ol',null,p.steps.map(s=>h('li',null,h('b',null,s.label+': '),wording(p,s))))));
   }
-  const selCat=document.getElementById('bpt-cat'), selWho=document.getElementById('bpt-who'), selFn=document.getElementById('bpt-fn'), selHow=document.getElementById('bpt-how');
+  const selCat=document.getElementById('bpt-cat'), selWho=document.getElementById('bpt-who'), selFn=document.getElementById('bpt-fn');
   const ids=[...new Set(L.flatMap(p=>p.categories))].sort((x,y)=>qnum(x)-qnum(y));
   selCat.replaceChildren(h('option',{value:''},'Any question'),...ids.map(id=>h('option',{value:id},catLabel(id))));
   const fns=[...new Map(L.map(p=>[p.effect_no,p.effect])).entries()].sort((x,y)=>x[0]-y[0]);
   selFn.replaceChildren(h('option',{value:''},'Anything'),...fns.map(([n,t])=>h('option',{value:String(n)},t)));
-  const KIND_MEANS={ask:'asks for something, or invites',limit:'says no, or sets a limit',pull:'moves close, with warm or close words',push:'moves away, or goes cool',guilt:'says what the no costs, or what was given',promise:'says that something will happen later',deflect:'answers something else, or puts it off'};   /* same words as the step-kind legend of the diagrams */
-  const kinds=Object.keys(KIND_MEANS).filter(t=>L.some(p=>p.steps.some(s=>s.type===t)));
-  selHow.replaceChildren(h('option',{value:''},'Any steps'),...kinds.map(t=>h('option',{value:t},`A step that ${KIND_MEANS[t]}`)));
-  const keep=p=>(!selCat.value||p.categories.includes(selCat.value))&&(selWho.value==='any'||(selWho.value==='group'?p.min_people>2:p.min_people<=2))&&(!selFn.value||String(p.effect_no)===selFn.value)&&(!selHow.value||p.steps.some(s=>s.type===selHow.value))&&(!q.value.trim()||(p.name+' '+p.short+' '+p.definition).toLowerCase().includes(q.value.trim().toLowerCase()));
+  const keep=p=>(!selCat.value||p.categories.includes(selCat.value))&&(selWho.value==='any'||(selWho.value==='group'?p.min_people>2:p.min_people<=2))&&(!selFn.value||String(p.effect_no)===selFn.value)&&(!q.value.trim()||(p.name+' '+p.short+' '+p.definition).toLowerCase().includes(q.value.trim().toLowerCase()));
   function render(){ const xs=L.filter(keep); host.replaceChildren(...(xs.length?xs.map(libCard):[h('p',{class:'muted'},'No pattern matches. Clear a filter to see more.')])); }
-  [selCat,selWho,selFn,selHow].forEach(e=>e.addEventListener('change',render));
+  [selCat,selWho,selFn].forEach(e=>e.addEventListener('change',render));
   q.addEventListener('input',render); render();
 }
 window.drawBpt=drawBpt;
