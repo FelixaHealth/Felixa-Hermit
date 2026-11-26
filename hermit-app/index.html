@@ -3481,10 +3481,12 @@ html.wl-on,html.wl-on body{overflow:hidden}
 .wl-logowrap{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
 .wl-logo{width:88%;height:auto;opacity:0;transform:scale(.8);filter:drop-shadow(0 0 16px rgba(255,150,50,.55))}
 #welcome.wl-ready .wl-logo{animation:wlIn .9s cubic-bezier(.2,.8,.2,1) both,wlFloat 4.6s ease-in-out .9s infinite}
-.wl-h,.wl-p,.wl-start{opacity:0;transform:translateY(14px)}
-#welcome.wl-ready .wl-h{animation:wlUp .7s ease .5s both}
-#welcome.wl-ready .wl-p{animation:wlUp .7s ease .7s both}
-#welcome.wl-ready .wl-start{animation:wlUp .7s ease .95s both,wlBtn 2.8s ease-in-out 1.8s infinite}
+.wl-start{opacity:0}
+#welcome.wl-done .wl-start{animation:wlFade .6s ease both,wlBtn 2.8s ease-in-out .8s infinite}
+.wl-w{display:inline-block;white-space:nowrap}
+.wl-ch{display:inline-flex;justify-content:center;white-space:pre;vertical-align:baseline}
+.wl-x{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600;font-size:.84em;color:#ff9a3c;text-shadow:0 0 9px rgba(255,154,60,.75)}
+.wl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .wl-h{margin:6px 0 0;font-size:clamp(26px,5.4vw,38px);font-weight:800;letter-spacing:.01em;color:#fff}
 .wl-p{margin:0;max-width:30em;font-size:clamp(15px,3.6vw,18px);line-height:1.55;color:#b9c2d0}
 .wl-start{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:210px;min-height:56px;margin-top:10px;padding:0 30px;border:0;border-radius:999px;background:linear-gradient(180deg,#ffbb5c,#ff8a1f);color:#1b0f02;font-weight:800;font-size:19px;line-height:1;font-family:inherit;letter-spacing:.02em;cursor:pointer;box-shadow:0 0 0 1px rgba(255,200,130,.6),0 10px 30px rgba(255,138,31,.38);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -3495,10 +3497,10 @@ html.wl-on,html.wl-on body{overflow:hidden}
 @keyframes wlScan{0%{top:-6%;opacity:0}12%{opacity:1}88%{opacity:1}100%{top:104%;opacity:0}}
 @keyframes wlIn{from{opacity:0;transform:scale(.78)}to{opacity:1;transform:scale(1)}}
 @keyframes wlFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-@keyframes wlUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes wlFade{from{opacity:0}to{opacity:1}}
 @keyframes wlBtn{0%,100%{box-shadow:0 0 0 1px rgba(255,200,130,.6),0 10px 30px rgba(255,138,31,.34)}50%{box-shadow:0 0 0 1px rgba(255,214,150,.9),0 12px 42px rgba(255,138,31,.62)}}
 @keyframes wlTw{from{opacity:.55}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){#welcome *,#welcome::before{animation:none!important;transition:none!important}.wl-logo,.wl-h,.wl-p,.wl-start{opacity:1!important;transform:none!important}.wl-scan,.wl-orbit{display:none}}
+@media(prefers-reduced-motion:reduce){#welcome *,#welcome::before{animation:none!important;transition:none!important}.wl-logo,.wl-start{opacity:1!important;transform:none!important}.wl-scan,.wl-orbit{display:none}}
 </style>
 <script>/* If the app does not finish starting, say why on screen instead of leaving a page that does nothing. */
 (function(){
@@ -3546,9 +3548,39 @@ html.wl-on,html.wl-on body{overflow:hidden}
   var seen=false; try{ seen=sessionStorage.getItem('hermit-welcomed')==='1'; }catch(e){}
   if(seen) return;
   w.hidden=false; document.documentElement.classList.add('wl-on');
-  function logo(){ var src=document.querySelector('#sbar .hlogo-full'); if(src&&src.src&&img){ img.onload=function(){ w.classList.add('wl-ready'); }; img.src=src.src; if(img.complete&&img.naturalWidth) w.classList.add('wl-ready'); } else { w.classList.add('wl-ready'); } }
+  var H=w.querySelector('.wl-h'), P=w.querySelector('.wl-p'), reduce=false;
+  try{ reduce=!!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
+  var GL='01ABCDEF23456789#$%&*+=<>/\\|?!@;:~^', cip=[];
+  function rnd(){ return GL.charAt(Math.floor(Math.random()*GL.length)); }
+  /* turn a line of text into one slot per letter: the real letter is locked in later, left to right */
+  function cipher(el){
+    var txt=el.textContent, n=0; el.setAttribute('data-final',txt); el.textContent='';
+    var sr=document.createElement('span'); sr.className='wl-sr'; sr.textContent=txt; el.appendChild(sr);
+    var vis=document.createElement('span'); vis.setAttribute('aria-hidden','true'); el.appendChild(vis);
+    var slots=[], words=txt.split(' ');
+    words.forEach(function(wd,wi){ var ws=document.createElement('span'); ws.className='wl-w';
+      for(var i=0;i<wd.length;i++){ var c=document.createElement('span'); c.className='wl-ch wl-x'; c.textContent=rnd(); ws.appendChild(c); slots.push({el:c,ch:wd.charAt(i),at:0,done:false}); }
+      vis.appendChild(ws); if(wi<words.length-1) vis.appendChild(document.createTextNode(' ')); });
+    /* fix every slot to the width of its real letter, so nothing jumps while it changes */
+    slots.forEach(function(sl){ sl.el.className='wl-ch'; sl.el.textContent=sl.ch; }); slots.forEach(function(sl){ sl.wd=sl.el.getBoundingClientRect().width; }); slots.forEach(function(sl){ sl.el.style.width=sl.wd+'px'; sl.el.className='wl-ch wl-x'; sl.el.textContent=rnd(); });
+    var o={el:el,txt:txt,slots:slots,t0:0,dur:0,done:false}; cip.push(o); return o;
+  }
+  function begin(o,delay,dur){ var now=Date.now(); o.t0=now+delay; o.dur=dur; var n=o.slots.length; o.slots.forEach(function(sl,i){ sl.at=o.t0+(i/Math.max(1,n-1))*dur*.82+Math.random()*dur*.18; }); }
+  function finish(o){ o.done=true; o.el.removeAttribute('data-final'); o.el.textContent=o.txt; o.el.setAttribute('data-decoded','1'); }
+  function tick(){ var now=Date.now(), all=true;
+    cip.forEach(function(o){ if(o.done) return; var left=0;
+      o.slots.forEach(function(sl){ if(sl.done) return; if(o.t0&&now>=sl.at){ sl.done=true; sl.el.textContent=sl.ch; sl.el.className='wl-ch'; } else { left++; if(Math.random()<.55) sl.el.textContent=rnd(); } });
+      if(!left){ finish(o); } else all=false; });
+    if(all){ clearInterval(timer); w.classList.add('wl-done'); } }
+  var timer=null;
+  if(reduce){ w.classList.add('wl-done'); }
+  else { try{ var oh=cipher(H), op=cipher(P); window.__wlc={h:oh,p:op}; timer=setInterval(tick,45); setTimeout(function(){ cip.forEach(function(o){ if(!o.done) finish(o); }); w.classList.add('wl-done'); if(timer) clearInterval(timer); },7500); }
+    catch(e){ w.classList.add('wl-done'); } }
+  var started=false;
+  function ready(){ if(started) return; started=true; w.classList.add('wl-ready'); if(!reduce&&window.__wlc){ begin(window.__wlc.h,450,800); begin(window.__wlc.p,900,1500); } }
+  function logo(){ var src=document.querySelector('#sbar .hlogo-full'); if(src&&src.src&&img){ img.onload=ready; img.src=src.src; if(img.complete&&img.naturalWidth) ready(); } else { ready(); } }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',logo); else logo();
-  setTimeout(function(){ w.classList.add('wl-ready'); },2500);
+  setTimeout(ready,2500);
   w.addEventListener('keydown',function(e){ if(e.key==='Tab'){ e.preventDefault(); go.focus(); } });
   var done=false;
   function start(){ if(done) return; done=true; try{ sessionStorage.setItem('hermit-welcomed','1'); }catch(e){}
