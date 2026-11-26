@@ -173,6 +173,17 @@ class Store(unittest.TestCase):
         self.assertEqual([i["id"] for i in S.queue_for("t@x.org", 5)], ["e", "p"])          # the owner switched it off: English still comes first
         self.assertEqual(S.progress("t@x.org")["total"], 2)
 
+    def test_moving_between_chats_keeps_every_answer(self):
+        for i in "abc": S.add_item(i, "sample", MSGS, A, B)
+        S.save_answer("a", "tie", "t@x.org", "a"); S.save_answer("a", "th", "t@x.org", "a"); S.save_answer("b", "tie", "t@x.org", "b")
+        self.assertEqual([(r["id"], r["state"]) for r in S.list_for("t@x.org")], [("a", "done"), ("b", "partial"), ("c", "new")])
+        it = S.item_for("t@x.org", "a")
+        self.assertEqual({k: v["choice"] for k, v in it["answered"].items()}, {"tie": "a", "th": "a"})        # any chat can be opened with the teacher's own answers on it
+        self.assertEqual(S.item_for("other@x.org", "a")["answered"], {})
+        self.assertIsNone(S.item_for("t@x.org", "zzz"))
+        S.save_answer("a", "th", "t@x.org", "b")                                                              # changing an answer on an old chat replaces it
+        self.assertEqual(S.item_for("t@x.org", "a")["answered"]["th"]["choice"], "b")
+
     def test_own_marks_are_checked(self):
         S.add_item("a", "sample", MSGS, A, B)
         with self.assertRaises(ValueError): S.save_answer("a", "tie", "t@x.org", "n", {"T": 4, "I": 3})      # I before T

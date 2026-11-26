@@ -43,6 +43,14 @@ def get(h, p: str, who):
     if p == "/api/teach/next":
         q = T.queue_for(who[0], 1)
         h._json(200, {"item": _public(q[0], owner) if q else None, "progress": T.progress(who[0])}); return True
+    if p == "/api/teach/list":
+        h._json(200, {"items": T.list_for(who[0]), "progress": T.progress(who[0])}); return True
+    m = re.fullmatch(r"/api/teach/item/([A-Za-z0-9_.-]{1,64})", p)
+    if m:
+        it = T.item_for(who[0], m.group(1))
+        if not it:
+            h._err(404, "Not found"); return True
+        h._json(200, {"item": _public(it, owner), "progress": T.progress(who[0])}); return True
     if not owner:
         h._err(404, "Not found"); return True
     if p == "/api/teach/teachers":

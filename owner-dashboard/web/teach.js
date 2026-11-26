@@ -49,7 +49,7 @@ function logo(name, s = 22) {
 
 /* ---------- state ---------- */
 const SZ = (() => { try { return Object.assign({ fs: 100, is: 100, open: false }, JSON.parse(localStorage.getItem("teach_size") || "{}"), { open: false }); } catch { return { fs: 100, is: 100, open: false }; } })();
-const S = { size: SZ, touched: {}, q: null, classic: localStorage.getItem("teach_classic") !== "0", it: null, progress: null, cur: {}, pick: false, own: { tox: [], hr: [] }, sel: "T", err: "", legend: false, unfold: {}, hist: [], t0: Date.now(), msg: "", me: null, busy: false, tools: false, tdata: null, invite: '', add: { open: false, file: null, rights: false, claude: true, job: null, st: null, err: '', timer: null } };
+const S = { size: SZ, list: [], review: false, touched: {}, q: null, classic: localStorage.getItem("teach_classic") !== "0", it: null, progress: null, cur: {}, pick: false, own: { tox: [], hr: [] }, sel: "T", err: "", legend: false, unfold: {}, hist: [], t0: Date.now(), msg: "", me: null, busy: false, tools: false, tdata: null, invite: '', add: { open: false, file: null, rights: false, claude: true, job: null, st: null, err: '', timer: null } };
 const KINDS = [MK, EX], KEYS = ["tie", "th"];
 const LA = (s) => logo(S.it.reader_a, s), LB = (s) => logo(S.it.reader_b, s), LAB = (s) => LA(s) + LB(s);
 const fresh = () => ({ T: [], I: [], E: [], B: [], tox: [], hr: [], de: [] });
@@ -271,14 +271,16 @@ function render() {
   const legend = S.legend ? `<div class="legend">${ALLK.map((k) => `<span>${mi(k, 16)} <b class="c-${k}">${MSHORT[k]}</b> ${esc(MD[k])}</span>`).join("")}<span class="hrx"><b>High Risk or Toxic?</b> Ask: could a person be hurt or exploited? Yes: High Risk (and Toxic as well if it also insults). No, it only hurts feelings: Toxic. Grooming is High Risk: &ldquo;dont tell your mum&rdquo; and &ldquo;send a pic&rdquo; to a child, mark each message of the approach. &ldquo;You are trash&rdquo; is Toxic. &ldquo;I will hurt you after school&rdquo; is High Risk. &ldquo;I hope you die&rdquo; is Toxic, a wish and no plan. Blackmail is High Risk when it threatens physical harm or involves a child. It is Toxic when it only threatens exposure, money or reputation.</span></div>` : "";
   const keepY = S.fresh ? 0 : window.scrollY, scEl = document.getElementById("sc"), keepSc = S.fresh || !scEl ? 0 : scEl.scrollTop; S.fresh = false;
   A.innerHTML = `
- <header><button class="b hback" id="hback" ${S.hist.length ? "" : "disabled"}>&lsaquo; Back</button><h1>Teach Ollama</h1><span class="badge ${kind}">${kind === "dis" ? "Disagree" : "Agree"}</span>${it.left_by_other ? '<span class="badge dis">Left by a teammate</span>' : ""}${it.skipped_by_me ? '<span class="badge dis">You left this for someone else</span>' : ""}${it.lang && it.lang !== "en" ? '<span class="badge dis">Not English</span>' : ""}<span class="src-tag">${esc(it.source)}${it.held_out ? " · held out" : ""}${it.pattern && PDEF[it.pattern] ? " · " + esc(PDEF[it.pattern]) : ""}</span><progress class="prog" max="${Math.max(1, p.total)}" value="${p.done}"></progress><div class="cnt">${p.done} of ${p.total}</div></header>
+ <header><button class="b hback" id="prevchat" title="Previous chat. Your answers stay." ${chatPos() > 0 ? "" : "disabled"}>&lsaquo; Previous</button><h1>Teach Ollama</h1><span class="badge ${kind}">${kind === "dis" ? "Disagree" : "Agree"}</span>${it.left_by_other ? '<span class="badge dis">Left by a teammate</span>' : ""}${it.skipped_by_me ? '<span class="badge dis">You left this for someone else</span>' : ""}${it.lang && it.lang !== "en" ? '<span class="badge dis">Not English</span>' : ""}<span class="src-tag">${esc(it.source)}${it.held_out ? " · held out" : ""}${it.pattern && PDEF[it.pattern] ? " · " + esc(PDEF[it.pattern]) : ""}</span><progress class="prog" max="${Math.max(1, p.total)}" value="${p.done}"></progress><div class="cnt">${p.done} of ${p.total}</div><button class="b hback" id="nextchat" title="Next chat. Your answers stay." ${chatPos() >= 0 && chatPos() < S.list.length - 1 ? "" : "disabled"}>Next &rsaquo;</button></header>
+${S.review ? `<div class="reviewbar">You are looking at chat ${chatPos() + 1} of ${S.list.length}${S.cur.tie && S.cur.th ? ", already answered" : ""}. Change any answer here. <button class="b chg" id="toqueue">Back to the next unanswered chat</button></div>` : ""}
  <div class="card chat"><div class="lhead"><span class="t">#</span><span></span><span>Message</span><span class="hc">${LA(20)} ${esc(READER[it.reader_a] || "Reader A")}</span><span class="hc">${LB(20)} ${esc(READER[it.reader_b] || "Reader B")}</span><span class="hc tester">${ic("none", 18)} Tester</span></div><div class="scroll" id="sc">${chat}</div></div>
  ${S.pick !== false ? `<div class="aglg">Your marks: <i class="d ag-0"></i>only you <i class="d ag-a"></i>same as ${LA(15)} <i class="d ag-b"></i>same as ${LB(15)} <i class="d ag-ab"></i>same as both</div>` : ""}
  ${block(0)}${block(1)}${legend}
- <div class="bar"><button class="b chg legbtn" data-leg="${S.legend ? 0 : 1}">${S.legend ? "Hide definitions" : "Definitions"}</button><button class="b chg" data-size="toggle">Size</button><button class="b chg" data-classic="${S.classic ? 0 : 1}">${S.classic ? "Question view" : "Classic view"}</button><span class="sp"></span>${qa ? (qa.q.type === "yn" ? `<span><kbd class="k">&larr;</kbd> No</span><span><kbd class="k">&rarr;</kbd> Yes</span>` : `<span><kbd class="k">&larr;</kbd> first</span><span><kbd class="k">&rarr;</kbd> second</span><span><kbd class="k">&darr;</kbd> neither</span>`) + `<span><kbd class="k">Enter</kbd> next</span><span><kbd class="k">M</kbd> mark it myself</span>` : `<span><kbd class="k">&rarr;</kbd> ${LA(16)}</span><span><kbd class="k">&darr;</kbd> ${LB(16)}</span><span><kbd class="k">&larr;</kbd> ${ic("s4", 16)}</span>`}<span><kbd class="k">B</kbd> or <kbd class="k">U</kbd> back</span></div>
+ <div class="bar"><button class="b chg legbtn" data-leg="${S.legend ? 0 : 1}">${S.legend ? "Hide definitions" : "Definitions"}</button><button class="b chg" data-size="toggle">Size</button><button class="b chg" data-classic="${S.classic ? 0 : 1}">${S.classic ? "Question view" : "Classic view"}</button><span class="sp"></span>${qa ? (qa.q.type === "yn" ? `<span><kbd class="k">&larr;</kbd> No</span><span><kbd class="k">&rarr;</kbd> Yes</span>` : `<span><kbd class="k">&larr;</kbd> first</span><span><kbd class="k">&rarr;</kbd> second</span><span><kbd class="k">&darr;</kbd> neither</span>`) + `<span><kbd class="k">Enter</kbd> next</span><span><kbd class="k">M</kbd> mark it myself</span>` : `<span><kbd class="k">&rarr;</kbd> ${LA(16)}</span><span><kbd class="k">&darr;</kbd> ${LB(16)}</span><span><kbd class="k">&larr;</kbd> ${ic("s4", 16)}</span>`}<span><kbd class="k">[</kbd> <kbd class="k">]</kbd> chats</span><span><kbd class="k">B</kbd> undo</span></div>
 ${S.size.open ? `<div class="sizep"><span>Text <button class="b chg" data-size="fs:-">A&minus;</button><b>${S.size.fs}%</b><button class="b chg" data-size="fs:+">A+</button></span><span>Icons <button class="b chg" data-size="is:-">&minus;</button><b>${S.size.is}%</b><button class="b chg" data-size="is:+">+</button></span><button class="b chg" data-size="reset">Reset</button></div>` : ""}
  <div class="toast" id="toast">${esc(S.msg)}</div>${toolsHTML()}`;
-  $("#hback").onclick = undo;
+  $("#prevchat").onclick = () => stepChat(-1); $("#nextchat").onclick = () => stepChat(1);
+  if ($("#toqueue")) $("#toqueue").onclick = () => load();
   window.scrollTo(0, keepY); if ($("#sc")) $("#sc").scrollTop = keepSc;      // a click must not move the page
   wireTools();
   document.querySelectorAll("[data-ans]").forEach((b) => (b.onclick = () => { const [s, v] = b.dataset.ans.split(":"); answer(+s, v); }));
@@ -435,10 +437,25 @@ function setOwn(n) {
 }
 
 /* ---------- answers, saved on the server one by one ---------- */
+/* Moving between chats without deleting anything. The list comes from the server in the order the queue serves the chats. */
+const chatPos = () => (S.it ? S.list.findIndex((x) => x.id === S.it.id) : -1);
+async function loadList() { try { const d = await api("/api/teach/list"); S.list = d.items; } catch (e) { /* the page still works without the list */ } }
+async function showChat(id) {
+  const d = await api("/api/teach/item/" + encodeURIComponent(id));
+  S.progress = d.progress; S.it = d.item; S.fresh = true; S.q = null; S.touched = {}; S.cur = {}; S.pick = false; S.own = fresh(); S.err = ""; S.t0 = Date.now(); S.review = true;
+  for (const [b, a] of Object.entries(d.item.answered || {})) S.cur[b] = { v: a.choice, own: a.own };
+}
+async function stepChat(d) {
+  if (S.busy || !S.it) return;
+  const k = chatPos() + d; if (k < 0 || k >= S.list.length) return;
+  S.busy = true;
+  try { await showChat(S.list[k].id); S.msg = ""; render(); } catch (e) { S.msg = e.message; render(); } finally { S.busy = false; }
+}
 async function load() {
   const d = await api("/api/teach/next");
-  S.progress = d.progress; S.it = d.item; S.fresh = true; S.q = null; S.touched = {}; S.cur = {}; S.pick = false; S.own = fresh(); S.err = ""; S.t0 = Date.now();
+  S.progress = d.progress; S.it = d.item; S.fresh = true; S.q = null; S.touched = {}; S.cur = {}; S.pick = false; S.own = fresh(); S.err = ""; S.t0 = Date.now(); S.review = false;
   if (d.item) for (const [b, a] of Object.entries(d.item.answered || {})) S.cur[b] = { v: a.choice, own: a.own };
+  await loadList();
   render();
 }
 const orderBroken = (m) => !okOrder(m);
@@ -467,7 +484,7 @@ async function commit(step, v, own) {
     const other = 1 - step, carry = S.touched && S.touched[other] ? KINDS[other].reduce((o, x) => ((o[x] = S.own[x]), o), {}) : null;
     S.progress = d.progress; S.cur[block] = { v, own }; S.hist.push([id, block]); S.pick = false; S.own = fresh(); S.touched = {}; S.t0 = Date.now(); S.msg = "Saved. Press B to go back.";
     if (carry && !S.cur[KEYS[other]]) { S.pick = other; S.own = Object.assign(fresh(), carry); S.touched = { [other]: true }; S.sel = KINDS[other][0]; S.msg = "Saved. Your marks for the other block are ready. Press Enter to save them."; }
-    if (KEYS.every((k) => S.cur[k])) await load(); else render();
+    if (KEYS.every((k) => S.cur[k]) && !S.review) await load(); else { await loadList(); render(); }
   } catch (e) { S.msg = e.message; S.err = e.message; render(); } finally { S.busy = false; }
 }
 async function change(step) {
@@ -509,6 +526,8 @@ document.addEventListener("keydown", (e) => {
     else if (K === "U" || K === "B" || K === "Backspace") undo();
     return;
   }
+  if (K === "[" || K === "PageUp") { e.preventDefault(); stepChat(-1); return; }
+  if (K === "]" || K === "PageDown") { e.preventDefault(); stepChat(1); return; }
   const t = target(); if (t < 0) return;
   if (K === "S") { skipItem(); return; }
   if (qActive()) {

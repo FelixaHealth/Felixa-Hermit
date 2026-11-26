@@ -259,6 +259,39 @@ def queue_for(teacher: str, limit: int = 1) -> list[dict]:
     return (out + later)[:limit]
 
 
+def list_for(teacher: str) -> list[dict]:
+    """Every chat the teacher can reach, in the order the queue serves them, with how far the teacher got: done (both blocks answered), partial or new. For moving back and forth without deleting anything."""
+    teacher = teacher.lower()
+    out, tail = [], []
+    with db() as c:
+        en_only = c.execute("SELECT v FROM settings WHERE k='english_only'").fetchone()
+        en_only = (en_only["v"] if en_only else "1") == "1"
+        mine = {r[0] for r in c.execute("SELECT item_id FROM skips WHERE teacher=?", (teacher,))}
+        got = {}
+        for r in c.execute("SELECT item_id, COUNT(*) n FROM answers WHERE teacher=? GROUP BY item_id", (teacher,)):
+            got[r["item_id"]] = r["n"]
+        for r in c.execute("SELECT id, blocks, lang FROM items ORDER BY (lang='en') DESC, rank"):
+            if en_only and r["lang"] != "en":
+                continue
+            n = got.get(r["id"], 0)
+            row = {"id": r["id"], "state": "done" if n >= 2 else "partial" if n == 1 else "new", "skipped": r["id"] in mine, "differ": r["blocks"] != "[]"}
+            (tail if r["id"] in mine and n < 2 else out).append(row)
+    return out + tail
+
+
+def item_for(teacher: str, item_id: str) -> dict | None:
+    """One chat with this teacher's own answers on it (any chat, answered or not)."""
+    with db() as c:
+        r = c.execute("SELECT * FROM items WHERE id=?", (item_id,)).fetchone()
+        if not r:
+            return None
+        d = _row(r)
+        d["answered"] = _answered(c, item_id, teacher.lower())
+        d["left_by_other"] = bool(c.execute("SELECT 1 FROM skips WHERE item_id=? AND teacher!=?", (item_id, teacher.lower())).fetchone())
+        d["skipped_by_me"] = bool(c.execute("SELECT 1 FROM skips WHERE item_id=? AND teacher=?", (item_id, teacher.lower())).fetchone())
+    return d
+
+
 def skip_item(item_id: str, teacher: str):
     """The teacher is not sure and leaves the chat for someone else. Their answers on it stay out of the export until they answer it for real."""
     if not get_item(item_id):

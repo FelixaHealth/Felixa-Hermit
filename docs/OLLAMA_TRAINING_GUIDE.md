@@ -94,7 +94,8 @@ Follow the order of the questions. The first "yes" is your button.
 | N | None: the chat has no marks of this kind |
 | S, or the **?** button | Not sure: leave this chat for another teacher |
 | Enter | Confirm a block where both readers agree. While you mark it yourself, Enter saves your marks. |
-| B, U or Backspace | Go back one decision |
+| [ and ] (or Page Up and Page Down) | Go to the previous or next chat. Your answers stay. |
+| B, U or Backspace | Undo your last decision (it deletes that answer) |
 | Esc | Leave your own marking without saving |
 
 You mark your own choices in the table. The **Tester** column on the right of the conversation has five icons on every message: T, I, E, Toxic and High Risk. Click an icon to add the mark to that message and click it again to remove it. The icons start with the marks both readers agree on. A mark you add is coloured by who agrees with it: dark for only you, blue for Ollama, orange for Claude, green for both. T, I and E icons turn grey where they cannot go: one per message, in the order T, I, E.
@@ -102,6 +103,8 @@ You mark your own choices in the table. The **Tester** column on the right of th
 The **Question view** button, next to Definitions, asks one plain question at a time instead: "Message 6, is this High Risk?" with No on the left arrow and Yes on the right arrow. A "No" on High Risk leads straight to "Is this Toxic?" for the same message. You can move back and forth between the questions: **Previous** and **Next**, the dots above the question, the up arrow and Enter. Your earlier answer stays marked, and you can change it.
 
 Below the table, a short **Your marks** line summarises what you marked, for example "T 1, I 3 and 4, E 5". The table above holds the wording of each mark.
+
+The **Previous** and **Next** buttons in the header (and the [ and ] keys) move through the chats in the order of the queue without deleting anything. A chat you already answered opens with your answers, and you can change them. A blue bar says you are reviewing, with a button back to the next unanswered chat.
 
 The **Size** button changes the size of the text and the icons. **Start from** copies one reader's marks into your own marking when a reader is mostly right.
 
