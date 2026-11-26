@@ -15,6 +15,7 @@ function h(tag, attrs, ...kids) {
   for (const c of kids.flat()) if (c != null) el.append(c.nodeType ? c : document.createTextNode(String(c)));
   return el;
 }
+const READER = {hermit_engine: 'Ollama', claude_login: 'Claude login', word_rules: 'Word rules'};
 const clear = el => { while (el.firstChild) el.removeChild(el.firstChild); return el; };
 
 async function api(url) {
@@ -37,7 +38,7 @@ async function load() {
     $('who').textContent = me.email + (me.is_owner ? ' · Platform owner' : ''); $('demo').hidden = !d.demo;
     $('teachlink').hidden = !me.teacher;
     $('h1').textContent = me.is_owner ? 'All organizations' : 'Your organization';
-    $('thTok').hidden = $('thCost').hidden = !me.is_owner;
+    $('thTok').hidden = $('thCost').hidden = $('thRdr').hidden = $('thApp').hidden = !me.is_owner;
     const t = d.totals;
     clear($('totals')).append(...[['Organizations', fmt(t.organizations)], ['Workplaces', fmt(t.workplaces)], ['People', fmt(t.people)],
       ['Flags this week', fmt(t.flags_week)], ...(t.tokens === undefined ? [] : [['Tokens, 30 days', short(t.tokens)], ['Cost, 30 days', usd(t.cost), t.prices_confirmed ? '' : 'Estimated']])]
@@ -46,7 +47,7 @@ async function load() {
     clear($('orgs')).append(...d.organizations.map(o => {
       const tr = h('tr', {tabindex: 0, role: 'button', 'aria-label': 'Show workplaces of ' + o.name},
         h('td', {}, o.name), h('td', {}, o.region), h('td', {}, o.plan), h('td', {}, h('span', {class: 'st ' + o.status}, o.status)),
-        h('td', {class: 'n'}, o.workplaces), h('td', {class: 'n'}, fmt(o.people)), ...(me.is_owner ? [h('td', {class: 'n'}, short(o.tokens)), h('td', {class: 'n'}, usd(o.cost))] : []), h('td', {}, o.last_active));
+        h('td', {class: 'n'}, o.workplaces), h('td', {class: 'n'}, fmt(o.people)), ...(me.is_owner ? [h('td', {class: 'n'}, short(o.tokens)), h('td', {class: 'n'}, usd(o.cost)), h('td', {}, READER[o.reader] || o.reader || '–'), h('td', {}, o.app_version ? 'v' + o.app_version : '–')] : []), h('td', {}, o.last_active));
       const go = () => showOrg(tr, o.id);
       tr.addEventListener('click', go); tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
       return tr;
@@ -76,7 +77,7 @@ async function showOrg(row, id) {
     clear($('pbody')).append(
       ...d.workplaces.map(w => {
         const card = h('div', {class: 'wp', tabindex: 0, role: 'button', 'aria-label': 'Show results of ' + w.name}, h('b', {}, w.name),
-          h('small', {}, `${fmt(w.people)} people · ${fmt(w.chats_week)} chats this week · ${w.flags_week} flags${w.tokens === undefined ? '' : ` · ${short(w.tokens)} tokens · ${usd(w.cost)}`} · ${w.status}`));
+          h('small', {}, `${fmt(w.people)} people · ${fmt(w.chats_week)} chats this week · ${w.flags_week} flags${w.tokens === undefined ? '' : ` · ${short(w.tokens)} tokens · ${usd(w.cost)}`} · ${w.status} · last active ${w.last_active}${w.reader ? ' · ' + (READER[w.reader] || w.reader) : ''}${w.app_version ? ' · v' + w.app_version : ''}`));
         const go = () => showResults(id, w.id);
         card.addEventListener('click', go); card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
         return card;
@@ -251,4 +252,4 @@ $('kadd').addEventListener('click', async () => {
   try { await kpost('/api/keys/add', {kind: $('kkind').value, label: $('klabel').value, secret: $('ksecret').value}); $('ksecret').value = ''; $('klabel').value = ''; $('kmsg').textContent = 'Remembered. Now allow it below.'; keys(); }
   catch (e) { $('kmsg').textContent = e.message; }
 });
-load().then(() => { engine(); keys(); }); setInterval(engine, 30000);
+load().then(() => { engine(); keys(); if (window.masterInit) masterInit(); }); setInterval(engine, 30000);

@@ -30,3 +30,7 @@ def _secret(env: str, filename: str) -> str:
 
 SECRET = _secret("HERMIT_SECRET", "secret.key")             # signs the sign-in ticket
 INGEST_KEY = _secret("HERMIT_INGEST_KEY", "ingest.key")     # the key Felixa apps send with usage numbers
+
+VERSION = os.environ.get("HERMIT_VERSION", "0.1.0")                 # this dashboard
+LATEST_VERSION = os.environ.get("HERMIT_LATEST_VERSION", "0.1.0")   # the newest app release; workplaces on another version show as "behind"
+EVENT_LIMIT = int(os.environ.get("HERMIT_EVENT_LIMIT", "60"))       # anonymous pings accepted per minute per address

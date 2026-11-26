@@ -34,3 +34,18 @@ def seed():
                     c = round(ch * 0.05); store.record_usage(oid, wname, "anthropic_api", c, round(c * 2000), round(c * 500), "claude-haiku-5-5", ts=ts)
                 if oid == "lakeview":
                     c = round(ch * 0.03); store.record_usage(oid, wname, "openai_api", c, round(c * 1800), round(c * 400), "gpt-5-mini", ts=ts)
+
+    # installs, downloads, versions and readers for the Hermit Master screens
+    day = 86400; r2 = random.Random(11); chans = ("web", "desktop", "phone", "mac")
+    reader = {"northwind": "hermit_engine", "harbor": "claude_login", "lakeview": "hermit_engine", "brightkids": "word_rules"}
+    ver = {"northwind": "0.1.0", "harbor": "0.1.0", "lakeview": "0.0.9", "brightkids": "0.0.9"}
+    for oid, name, region, plan, status, wps in DEMO:
+        for wname, people, chats in wps:
+            store.touch_fleet(oid, wname, ver[oid], "0.1.0", reader[oid], ts=now - r2.randint(0, 3) * day - 600)
+            for i in range(2 if status != "Paused" else 1):
+                iid = f"demo-{oid}-{wname[:4]}-{i}".replace(" ", "")
+                store.record_event("install", iid, r2.choice(chans), ver[oid], oid, wname, ts=now - r2.randint(1, 25) * day)
+                store.record_event("first_open", iid, "web", ver[oid], oid, wname, ts=now - r2.randint(0, 24) * day)
+            if oid != "brightkids": store.record_event("deciphier_download", "", "mac", ver[oid], oid, wname, ts=now - r2.randint(0, 20) * day)
+        store.audit("owner@example.com", "login", None, None)
+    store.record_purchase("harbor", "deciphier", 2, None, "demo")

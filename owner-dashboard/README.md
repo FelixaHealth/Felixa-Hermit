@@ -18,8 +18,21 @@ Production: serve behind HTTPS, set `HERMIT_SECURE=1`, `HERMIT_HOST`, `HERMIT_PO
 
 Prices: `pricing.json` (USD per 1M tokens, set `confirmed` to true once checked).
 
+## Hermit Master (the owner screens)
+The dashboard page is Hermit Master, with three tabs: **Master** (installs, downloads, active workplaces, runs, flags, AI cost, activity feed, versions and readers, organizations with last active, sign-ins and changes), **Price** and **Distribution** (how the app reaches a customer). Customers keep the plain organization view.
+
+- **Anonymous pings from the app** (no sign-in, any origin): `POST /api/events` `{kind, install, channel, app_version}`. `kind` is `install`, `first_open`, `open` or `deciphier_download`; `install` is a random id the app keeps in its own browser (only a short hash is stored); `channel` is `web`, `desktop`, `phone` or `mac`. An install and a first open count once per id, an open once an hour. At most `HERMIT_EVENT_LIMIT` (default 60) a minute per address. The app sends them only when `<meta name="hermit-master" content="https://your-dashboard">` is set in `hermit-app/index.html` (empty by default: nothing is sent) and never when the browser says Do Not Track.
+- **Versions and readers:** add `app_version`, `engine_version` and `reader` (`hermit_engine`, `claude_login`, `word_rules`) to `POST /api/stats` or `/api/usage`; a part left out keeps its last value. The dashboard's own chat reads report them too (`HERMIT_VERSION`, `HERMIT_ENGINE_VERSION`). `HERMIT_LATEST_VERSION` is the newest release: workplaces on another version show as behind.
+- **Last active** per workplace and organization counts the latest numbers, usage, ping or version report.
+- **Owner-only API:** `GET /api/activity?days=`, `/api/fleet`, `/api/audit?org=`, `/api/price?days=`; `POST /api/price` `{markup_pct, deciphier_cents, min_monthly_cents}`; `POST /api/purchases` `{org_id, qty}`. Sign-ins and every change are in the audit log.
+
+## Price
+- **Usage:** the AI reading at list price = provider price (`pricing.json`) plus `markup_pct` (default 100). Word rules and Ollama on the customer's machine have no AI cost and no usage charge. Trial organizations are not billed. An Active organization that ran something pays at least `min_monthly_cents` (default 0).
+- **Deciphier:** one time and optional, `deciphier_cents` (default 1599, that is $15.99). The owner records each purchase on the Price tab.
+- **Not built:** collecting payment and sending invoices. The Price tab shows what each organization owes for the period.
+
 ## Tests
-`python3 -m unittest tests.test_hermit`
+`python3 -m unittest tests.test_hermit tests.test_master` (or `python -m pytest -q tests`)
 
 ## Teach (train Ollama from your answers)
 `/teach.html` shows one chat at a time with the marks of two readers (for example Ollama and Claude). A teacher answers two blocks: T, I, E, then Toxic and High Risk. Each answer is saved at once.

@@ -95,4 +95,6 @@ def analyse(org_id, workplace, filename, data, days=None, timeout=1800):
             "held": s["messages_handoff"], "people": len(s["participants"])}
     store.record_stats(org_id, workplace, nums["chats"], nums["low"], nums["medium"], nums["high"], nums["held"], nums["people"], **extra)
     store.record_usage(org_id, workplace, st["engine"], nums["chats"], 0, 0)
+    try: store.touch_fleet(org_id, workplace, os.environ.get("HERMIT_VERSION", ""), os.environ.get("HERMIT_ENGINE_VERSION", ""), st["engine"])
+    except Exception: pass                                           # a missing version note never fails a chat that was already read
     return {**nums, **extra, "engine": st["engine"]}

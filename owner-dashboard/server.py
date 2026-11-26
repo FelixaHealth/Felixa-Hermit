@@ -1,19 +1,30 @@
 #!/usr/bin/env python3
 """Felixa Hermit owner dashboard server (standard library only). Run behind HTTPS in production (set HERMIT_SECURE=1)."""
-import json, logging, os, re, threading
+import json, logging, os, re, threading, time
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit, parse_qs
 import auth, config, store, teach_routes
 
 WEB = os.path.join(config.ROOT, "web")
-PUBLIC = {"reset.html", "reset.js", "account.html", "account.js", "login.html", "login.js", "app.js", "style.css", "favicon.svg", "accept.html", "accept.js", "teach.js", "teach.css"}
-TYPES = {"html": "text/html", "css": "text/css", "js": "text/javascript", "svg": "image/svg+xml"}
+PUBLIC = {"reset.html", "reset.js", "account.html", "account.js", "login.html", "login.js", "app.js", "style.css", "favicon.svg", "accept.html", "accept.js", "teach.js", "teach.css", "master.js", "master.css", "hermit-emblem.png"}
+TYPES = {"html": "text/html", "css": "text/css", "js": "text/javascript", "svg": "image/svg+xml", "png": "image/png"}
 CSP = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 log = logging.getLogger("hermit")
 MAX_UPLOAD = 25 * 1024 * 1024
 _jobs: dict = {}                      # chat jobs: numbers only, never the text
 _jobs_lock = threading.Lock()
+_pings: dict = {}                     # anonymous pings per address in the last minute (in memory only)
+_pings_lock = threading.Lock()
+
+def _ping_ok(ip):
+    now = time.time()
+    with _pings_lock:
+        v = [t for t in _pings.get(ip, []) if t > now - 60]
+        if len(v) >= config.EVENT_LIMIT: _pings[ip] = v; return False
+        v.append(now); _pings[ip] = v
+        if len(_pings) > 5000: _pings.clear()
+    return True
 
 class H(BaseHTTPRequestHandler):
     server_version = "Felixa Hermit"
@@ -77,7 +88,7 @@ class H(BaseHTTPRequestHandler):
 
     # ---- GET
     def do_GET(self):
-        p = self.path.split("?")[0]
+        p = self.path.split("?")[0]; q = parse_qs(urlsplit(self.path).query)
         if p == "/healthz": return self._json(200, {"ok": True})
         if p.startswith("/api/invite/"):                                # public: the invitation page (the person is not signed in yet)
             inv = store.read_invite(auth.token_hash(p.rsplit("/", 1)[-1]))
@@ -103,6 +114,14 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/keys":
                 if not is_owner: return self._err(404, "Not found")
                 return self._json(200, {"keys": store.list_keys()})
+            if p in ("/api/activity", "/api/fleet", "/api/audit", "/api/price"):          # Hermit Master: the owner only
+                if not is_owner: return self._err(404, "Not found")
+                try: days = int((q.get("days") or ["30"])[0])
+                except ValueError: days = 30
+                if p == "/api/activity": return self._json(200, store.activity(days))
+                if p == "/api/fleet": return self._json(200, store.fleet_summary())
+                if p == "/api/audit": return self._json(200, {"log": store.audit_log(100, (q.get("org") or [None])[0])})
+                return self._json(200, {"settings": store.get_settings(), "price_list": store.price_list(), "billing": store.billing(days), "purchases": store.list_purchases()})
             if m and self._role(who, m.group(1)):
                 if m.group(2): r = store.results(m.group(1), int(m.group(2)), is_owner)
                 else: r = store.workplaces(m.group(1), is_owner)
@@ -135,6 +154,7 @@ class H(BaseHTTPRequestHandler):
         p = self.path.split("?")[0]
         try:
             if p in ("/api/usage", "/api/stats"): return self._ingest(p)
+            if p == "/api/events": return self._event()
             if p in ("/api/keycheck", "/api/keyreg"): return self._key_machine(p)
             if p == "/api/teach/items": return teach_routes.load_items(self, self._who())
             if not self._same_origin(): return self._err(403, "Not allowed")
@@ -143,6 +163,7 @@ class H(BaseHTTPRequestHandler):
                 if not who: return self._err(401, "Not signed in")
                 return None if teach_routes.post(self, p, who) else self._err(404, "Not found")
             if p.startswith("/api/keys/"): return self._keys_owner(p)
+            if p in ("/api/price", "/api/purchases"): return self._price_owner(p)
             if p == "/api/login": return self._login()
             if p == "/api/login/code": return self._login_code()
             if p == "/api/accept": return self._accept()
@@ -173,9 +194,43 @@ class H(BaseHTTPRequestHandler):
                 store.record_usage(b.get("org_id"), b.get("workplace"), b.get("service"), b.get("calls", 1), b.get("tokens_in", 0), b.get("tokens_out", 0), b.get("model", ""))
             else:
                 store.record_stats(b.get("org_id"), b.get("workplace"), b.get("chats"), b.get("low", 0), b.get("medium", 0), b.get("high", 0), b.get("held", 0), b.get("people"), conflict=b.get("conflict", 0), disagreement=b.get("disagreement", 0), peak_stage=b.get("peak_stage", 0), resolved=b.get("resolved", 0))
+            if any(b.get(k) for k in ("app_version", "engine_version", "reader")):
+                store.touch_fleet(b.get("org_id"), b.get("workplace"), b.get("app_version", ""), b.get("engine_version", ""), b.get("reader", ""))
         except ValueError as e:
             return self._err(400, str(e))
         self._json(200, {"ok": True})
+
+    def _event(self):
+        """Anonymous ping from an app: installed, first open, Deciphier downloaded, opened. Counts only: no cookie, no name, no text. Cross-origin on purpose (the app is served from elsewhere)."""
+        cors = [("Access-Control-Allow-Origin", "*")]
+        if not _ping_ok(self._ip()): return self._json(429, {"error": "Too many"}, headers=cors)
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            if not 0 < n <= 1024: raise ValueError("size")
+            b = json.loads(self.rfile.read(n))
+            if not isinstance(b, dict): raise ValueError("shape")
+            stored = store.record_event(str(b.get("kind", "")), b.get("install", ""), str(b.get("channel", "unknown")), b.get("app_version", ""), None, None)
+        except (ValueError, TypeError): return self._json(400, {"error": "Bad request"}, headers=cors)
+        self._json(200, {"ok": True, "stored": stored}, headers=cors)
+
+    def do_OPTIONS(self):
+        if self.path.split("?")[0] != "/api/events": return self._send(404, b"Not found", "text/plain")
+        self.send_response(204)
+        for k, v in (("Access-Control-Allow-Origin", "*"), ("Access-Control-Allow-Methods", "POST, OPTIONS"), ("Access-Control-Allow-Headers", "Content-Type"), ("Access-Control-Max-Age", "86400"), ("Content-Length", "0")): self.send_header(k, v)
+        self.end_headers()
+
+    def _price_owner(self, p):
+        who = self._who()
+        if not who or not who[1]: return self._err(404, "Not found")
+        b = self._body()
+        try:
+            if p == "/api/purchases":
+                pid = store.record_purchase(str(b.get("org_id") or ""), "deciphier", b.get("qty", 1), b.get("amount_cents"), b.get("note", ""))
+                store.audit(who[0], "purchase.deciphier", str(b.get("org_id")), str(pid)); return self._json(200, {"id": pid})
+            vals = {k: b[k] for k in ("markup_pct", "deciphier_cents", "min_monthly_cents") if k in b}
+            if not vals: return self._err(400, "Nothing to change")
+            res = store.set_settings(**vals); store.audit(who[0], "price.set", None, ",".join(f"{k}={v}" for k, v in vals.items())); return self._json(200, {"settings": res})
+        except ValueError as e: return self._err(400, str(e))
 
     def _key_machine(self, p):
         """The Felixa apps (Radar) ask whether a key may be used, and tell Hermit about a new key. Sent with the same X-Hermit-Key as the usage numbers."""
@@ -291,6 +346,7 @@ class H(BaseHTTPRequestHandler):
         self._json(200, {"job": jid})
 
     def _finish(self, email):
+        store.audit(email, "login")
         t = auth.new_token()
         store.add_session(auth.token_hash(t), email, config.SESSION_HOURS)
         self._json(200, {"ok": True}, headers=[self._cookie(t, config.SESSION_HOURS * 3600)])

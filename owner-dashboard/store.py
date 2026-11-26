@@ -33,6 +33,14 @@ def conn():
         workplace_id INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(key_id, org_id, workplace_id));
     CREATE INDEX IF NOT EXISTS ix_stats ON stats(workplace_id, ts);
     CREATE INDEX IF NOT EXISTS ix_usage ON usage(workplace_id, ts);
+    CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, kind TEXT NOT NULL, install TEXT NOT NULL DEFAULT '', channel TEXT NOT NULL DEFAULT '',
+        app_version TEXT NOT NULL DEFAULT '', org_id TEXT, workplace_id INTEGER);
+    CREATE INDEX IF NOT EXISTS ix_events ON events(kind, ts);
+    CREATE TABLE IF NOT EXISTS fleet(workplace_id INTEGER PRIMARY KEY REFERENCES workplaces(id) ON DELETE CASCADE, ts INTEGER NOT NULL,
+        app_version TEXT NOT NULL DEFAULT '', engine_version TEXT NOT NULL DEFAULT '', reader TEXT NOT NULL DEFAULT '');
+    CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS purchases(id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE,
+        kind TEXT NOT NULL, qty INTEGER NOT NULL, amount_cents INTEGER NOT NULL, note TEXT NOT NULL DEFAULT '');
     """)
     have = {r[1] for r in c.execute("PRAGMA table_info(stats)")}
     for col in ("conflict", "disagreement", "peak_stage", "resolved"):   # numbers from the engine's conflict, disagreement and escalation readings
@@ -274,10 +282,15 @@ def overview(org_ids=None, owner=True):
             if org_ids is not None and o["id"] not in org_ids: continue
             wps = c.execute("SELECT COUNT(*) n, COALESCE(SUM(people),0) p FROM workplaces WHERE org_id=?", (o["id"],)).fetchone()
             last = c.execute("SELECT MAX(t) m FROM (SELECT MAX(s.ts) t FROM stats s JOIN workplaces w ON w.id=s.workplace_id WHERE w.org_id=? UNION ALL "
-                             "SELECT MAX(u.ts) FROM usage u JOIN workplaces w ON w.id=u.workplace_id WHERE w.org_id=?)", (o["id"], o["id"])).fetchone()["m"]
+                             "SELECT MAX(u.ts) FROM usage u JOIN workplaces w ON w.id=u.workplace_id WHERE w.org_id=? UNION ALL "
+                             "SELECT MAX(e.ts) FROM events e JOIN workplaces w ON w.id=e.workplace_id WHERE w.org_id=? UNION ALL "
+                             "SELECT MAX(f.ts) FROM fleet f JOIN workplaces w ON w.id=f.workplace_id WHERE w.org_id=?)", (o["id"], o["id"], o["id"], o["id"])).fetchone()["m"]
+            fl = c.execute("SELECT f.app_version av, f.reader rd FROM fleet f JOIN workplaces w ON w.id=f.workplace_id WHERE w.org_id=? ORDER BY f.ts DESC LIMIT 1", (o["id"],)).fetchone()
+            sg = c.execute("SELECT COUNT(*) n, COALESCE(SUM(high),0) h, COALESCE(SUM(low+medium+high+held),0) f FROM stats s JOIN workplaces w ON w.id=s.workplace_id WHERE w.org_id=? AND s.ts>=?", (o["id"], wk)).fetchone()
             u = _usage_rows(c, "AND w.org_id=?", [o["id"]])
             orgs.append({"id": o["id"], "name": o["name"], "region": o["region"], "plan": o["plan"], "status": o["status"], "workplaces": wps["n"],
-                         "people": wps["p"], "tokens": u["tokens"], "cost": u["cost"], "last_active": _ago(last)})
+                         "people": wps["p"], "tokens": u["tokens"], "cost": u["cost"], "last_active": _ago(last), "last_ts": last or 0,
+                         "runs_week": sg["n"], "flags_week": sg["f"], "high_week": sg["h"], "app_version": (fl["av"] if fl else "") or "", "reader": (fl["rd"] if fl else "") or ""})
         ids = [o["id"] for o in orgs]; ph = ",".join("?" * len(ids)) or "''"
         flags = c.execute(f"SELECT COALESCE(SUM(s.low+s.medium+s.high+s.held),0) f FROM stats s JOIN workplaces w ON w.id=s.workplace_id WHERE s.ts>=? AND w.org_id IN ({ph})", [wk, *ids]).fetchone()["f"]
         t = c.execute(f"SELECT COUNT(*) FROM workplaces WHERE org_id IN ({ph})", ids).fetchone()[0]
@@ -298,7 +311,11 @@ def workplaces(org_id, owner=True):
         for w in c.execute("SELECT * FROM workplaces WHERE org_id=? ORDER BY name", (org_id,)):
             s = c.execute("SELECT COALESCE(SUM(chats),0) ch, COALESCE(SUM(low+medium+high+held),0) fl FROM stats WHERE workplace_id=? AND ts>=?", (w["id"], wk)).fetchone()
             u = _usage_rows(c, "AND w.id=?", [w["id"]])
-            out.append({"id": w["id"], "name": w["name"], "people": w["people"], "status": w["status"], "chats_week": s["ch"], "flags_week": s["fl"], "tokens": u["tokens"], "cost": u["cost"]})
+            la = c.execute("SELECT MAX(t) m FROM (SELECT MAX(ts) t FROM stats WHERE workplace_id=? UNION ALL SELECT MAX(ts) FROM usage WHERE workplace_id=? UNION ALL "
+                           "SELECT MAX(ts) FROM events WHERE workplace_id=? UNION ALL SELECT MAX(ts) FROM fleet WHERE workplace_id=?)", (w["id"],) * 4).fetchone()["m"]
+            fl = c.execute("SELECT app_version av, engine_version ev, reader rd FROM fleet WHERE workplace_id=?", (w["id"],)).fetchone()
+            out.append({"id": w["id"], "name": w["name"], "people": w["people"], "status": w["status"], "chats_week": s["ch"], "flags_week": s["fl"], "tokens": u["tokens"], "cost": u["cost"],
+                        "last_active": _ago(la), "app_version": (fl["av"] if fl else "") or "", "engine_version": (fl["ev"] if fl else "") or "", "reader": (fl["rd"] if fl else "") or ""})
             if not owner: out[-1].pop("tokens"); out[-1].pop("cost")
     return {"organization": o["name"], "workplaces": out}
 
@@ -380,3 +397,164 @@ def key_allowed(fingerprint, org_id, workplace=None):
         ok = c.execute("SELECT 1 FROM key_grants WHERE key_id=? AND org_id=? AND (workplace_id=0 OR workplace_id=?)", (k["id"], str(org_id or ""), wid or -1)).fetchone() is not None
         if ok: c.execute("UPDATE keys SET last_used=? WHERE id=?", (int(time.time()), k["id"]))
         return ok
+
+
+# ---- Hermit Master: installs, versions, last active, activity, audit log, price
+import hashlib, re
+EVENT_KINDS = ("install", "first_open", "deciphier_download", "open")
+CHANNELS = ("web", "desktop", "phone", "mac", "unknown")
+_ID = re.compile(r"[A-Za-z0-9_-]{6,64}")
+_VER = re.compile(r"[0-9A-Za-z.+-]{1,20}")
+_RDR = re.compile(r"[a-z_]{2,24}")
+
+def _ver(v, what):
+    v = "" if v in (None, "") else str(v)
+    if v and not _VER.fullmatch(v): raise ValueError(f"{what} is not a version number")
+    return v
+
+def record_event(kind, install="", channel="unknown", app_version="", org_id=None, workplace=None, ts=None):
+    """An anonymous ping from an app: a random install id (only a short hash of it is kept), the kind, the channel and the app version. No names, no text.
+    Returns True when it was stored. An install and a first open count once per install id; an open counts once an hour."""
+    if kind not in EVENT_KINDS: raise ValueError("unknown event")
+    install = "" if install in (None, "") else str(install)
+    if install and not _ID.fullmatch(install): raise ValueError("bad install id")
+    ih = hashlib.sha256(install.encode()).hexdigest()[:16] if install else ""
+    channel = channel if channel in CHANNELS else "unknown"
+    ver = _ver(app_version, "app_version"); now = ts or int(time.time())
+    wid = find_workplace(org_id, workplace) if org_id and workplace else None
+    with db() as c:
+        if kind in ("install", "first_open") and ih and c.execute("SELECT 1 FROM events WHERE kind=? AND install=?", (kind, ih)).fetchone(): return False
+        if kind == "open" and ih and c.execute("SELECT 1 FROM events WHERE kind='open' AND install=? AND ts>?", (ih, now - 3600)).fetchone(): return False
+        c.execute("INSERT INTO events(ts,kind,install,channel,app_version,org_id,workplace_id) VALUES(?,?,?,?,?,?,?)", (now, kind, ih, channel, ver, org_id if wid else None, wid))
+    return True
+
+def touch_fleet(org_id, workplace, app_version="", engine_version="", reader="", ts=None):
+    """Remembers which app version, engine version and reader a workplace is using now. A part left out keeps its last known value."""
+    wid = find_workplace(org_id, workplace)
+    if wid is None: raise ValueError("unknown workplace")
+    av, ev = _ver(app_version, "app_version"), _ver(engine_version, "engine_version")
+    reader = "" if reader in (None, "") else str(reader)
+    if reader and not _RDR.fullmatch(reader): raise ValueError("reader is not valid")
+    with db() as c:
+        old = c.execute("SELECT app_version a, engine_version e, reader r FROM fleet WHERE workplace_id=?", (wid,)).fetchone()
+        if old: av, ev, reader = av or old["a"], ev or old["e"], reader or old["r"]
+        c.execute("INSERT OR REPLACE INTO fleet(workplace_id,ts,app_version,engine_version,reader) VALUES(?,?,?,?,?)", (wid, ts or int(time.time()), av, ev, reader))
+
+def _bins(stamps, since, now, n=12):
+    out = [0] * n; span = max(1, now - since)
+    for t in stamps:
+        if since <= t <= now: out[min(n - 1, int((t - since) * n / span))] += 1
+    return out
+
+EVENT_TEXT = {"install": "App installed", "first_open": "First open", "deciphier_download": "Deciphier downloaded", "open": "App opened"}
+
+def activity(days=30):
+    """Owner view: installs, downloads, who is active, runs and flags, with a short trend and a feed of what just happened."""
+    days = max(1, min(int(days), 365)); now = int(time.time()); since = now - days * DAY; wk = now - 7 * DAY
+    with db() as c:
+        ev = lambda k, a: [r[0] for r in c.execute("SELECT ts FROM events WHERE kind=? AND ts>=?", (k, a))]
+        ins, dls, fo = ev("install", since), ev("deciphier_download", since), ev("first_open", since)
+        runs = [r[0] for r in c.execute("SELECT ts FROM stats WHERE ts>=?", (since,))]
+        flags = c.execute("SELECT COALESCE(SUM(low+medium+high+held),0) f, COALESCE(SUM(high),0) h FROM stats WHERE ts>=?", (since,)).fetchone()
+        flag_ts = [r[0] for r in c.execute("SELECT ts FROM stats WHERE ts>=? AND low+medium+high+held>0", (since,))]
+        total = c.execute("SELECT COUNT(*) FROM workplaces").fetchone()[0]
+        act = c.execute("SELECT COUNT(*) FROM (SELECT workplace_id FROM stats WHERE ts>=? UNION SELECT workplace_id FROM usage WHERE ts>=? UNION "
+                        "SELECT workplace_id FROM events WHERE ts>=? AND workplace_id IS NOT NULL UNION SELECT workplace_id FROM fleet WHERE ts>=?)", (wk,) * 4).fetchone()[0]
+        cost = _usage_rows(c, "", [], days)["cost"]
+        feed = []
+        for r in c.execute("SELECT e.ts, e.kind, e.channel, o.name org FROM events e LEFT JOIN orgs o ON o.id=e.org_id ORDER BY e.ts DESC LIMIT 40"):
+            feed.append({"ts": r["ts"], "kind": {"install": "install", "first_open": "install", "deciphier_download": "download", "open": "open"}[r["kind"]], "organization": r["org"],
+                         "text": EVENT_TEXT[r["kind"]] + (f" ({r['channel']})" if r["channel"] not in ("", "unknown") else "")})
+        for r in c.execute("SELECT s.ts, o.name org, s.high, s.low+s.medium+s.high+s.held fl FROM stats s JOIN workplaces w ON w.id=s.workplace_id JOIN orgs o ON o.id=w.org_id ORDER BY s.ts DESC LIMIT 40"):
+            feed.append({"ts": r["ts"], "kind": "run", "organization": r["org"], "text": f"Run finished, {r['fl']} flag{'' if r['fl'] == 1 else 's'}" + (f", {r['high']} High Risk" if r["high"] else "")})
+        for r in c.execute("SELECT a.ts, a.actor, a.action, o.name org FROM audit a LEFT JOIN orgs o ON o.id=a.org_id ORDER BY a.ts DESC LIMIT 40"):
+            feed.append({"ts": r["ts"], "kind": "login" if r["action"] == "login" else "change", "organization": r["org"],
+                         "text": (f"{r['actor']} signed in" if r["action"] == "login" else f"{r['actor']}: {r['action']}")})
+    feed.sort(key=lambda x: -x["ts"])
+    wkn = lambda a: len([t for t in a if t >= wk])
+    return {"days": days, "installs": len(ins), "first_opens": len(fo), "downloads": len(dls), "installs_week": wkn(ins), "downloads_week": wkn(dls),
+            "workplaces": total, "active_workplaces": act, "quiet_workplaces": total - act, "runs": len(runs), "flags": flags["f"], "high": flags["h"], "cost": cost,
+            "series": {"installs": _bins(ins, since, now), "downloads": _bins(dls, since, now), "runs": _bins(runs, since, now), "flags": _bins(flag_ts, since, now)},
+            "feed": feed[:40]}
+
+def fleet_summary():
+    """Which app version, engine version and reader each workplace reports, and who is behind the newest release."""
+    latest = config.LATEST_VERSION
+    with db() as c:
+        rows = c.execute("SELECT w.name wn, o.name org, f.app_version av, f.engine_version ev, f.reader rd, f.ts FROM workplaces w JOIN orgs o ON o.id=w.org_id "
+                         "LEFT JOIN fleet f ON f.workplace_id=w.id ORDER BY o.name, w.name").fetchall()
+    ver, rdr, behind = {}, {}, []
+    for r in rows:
+        v = r["av"] or "unknown"; ver[v] = ver.get(v, 0) + 1
+        k = r["rd"] or "unknown"; rdr[k] = rdr.get(k, 0) + 1
+        if r["av"] and r["av"] != latest: behind.append({"organization": r["org"], "workplace": r["wn"], "version": r["av"]})
+    order = lambda d: [{"name": k, "workplaces": n} for k, n in sorted(d.items(), key=lambda x: (-x[1], x[0]))]
+    eng = {}
+    for r in rows: k = r["ev"] or "unknown"; eng[k] = eng.get(k, 0) + 1
+    return {"latest": latest, "workplaces": len(rows), "versions": order(ver), "engine_versions": order(eng), "readers": order(rdr), "behind": behind}
+
+def audit_log(limit=100, org_id=None):
+    limit = max(1, min(int(limit), 500))
+    with db() as c:
+        q = "SELECT a.ts, a.actor, a.action, a.target, o.name org FROM audit a LEFT JOIN orgs o ON o.id=a.org_id"
+        args = []
+        if org_id: q += " WHERE a.org_id=?"; args.append(org_id)
+        return [{"ts": r["ts"], "actor": r["actor"], "action": r["action"], "target": r["target"], "organization": r["org"]} for r in c.execute(q + " ORDER BY a.ts DESC, a.id DESC LIMIT ?", [*args, limit])]
+
+# ---- price: usage at list price (provider cost plus a markup) and an optional one-time Deciphier fee
+PRICE_DEFAULTS = {"markup_pct": 100, "deciphier_cents": 1599, "min_monthly_cents": 0}
+PRICE_LIMITS = {"markup_pct": (0, 1000), "deciphier_cents": (0, 100000), "min_monthly_cents": (0, 1000000)}
+
+def get_settings():
+    with db() as c:
+        got = {r["k"]: r["v"] for r in c.execute("SELECT k, v FROM settings")}
+    return {k: (int(got[k]) if k in got and re.fullmatch(r"\d+", got[k]) else d) for k, d in PRICE_DEFAULTS.items()}
+
+def set_settings(**kw):
+    for k, v in kw.items():
+        if k not in PRICE_LIMITS: raise ValueError("unknown setting")
+        lo, hi = PRICE_LIMITS[k]
+        if isinstance(v, bool) or not isinstance(v, int) or not lo <= v <= hi: raise ValueError(f"{k} must be a whole number from {lo} to {hi}")
+    with db() as c:
+        for k, v in kw.items(): c.execute("INSERT OR REPLACE INTO settings(k,v) VALUES(?,?)", (k, str(v)))
+    return get_settings()
+
+def price_list():
+    """What a customer pays per 1 million tokens: the provider price plus the markup."""
+    s, pr = get_settings(), pricing(); f = 1 + s["markup_pct"] / 100
+    return {"currency": pr["currency"], "prices_confirmed": pr["confirmed"], "markup_pct": s["markup_pct"],
+            "models": [{"model": m, "cost_in": p["in"], "cost_out": p["out"], "price_in": round(p["in"] * f, 2), "price_out": round(p["out"] * f, 2)} for m, p in pr["models"].items()]}
+
+def billing(days=30):
+    """Per organization for the last `days`: usage charge (AI cost plus markup, at least the monthly minimum for an Active organization that ran something; Trial is free)
+    and the Deciphier fees recorded in the period."""
+    days = max(1, min(int(days), 365)); since = int(time.time()) - days * DAY; s = get_settings(); pr = pricing(); out = []
+    with db() as c:
+        for o in c.execute("SELECT * FROM orgs ORDER BY name").fetchall():
+            u = _usage_rows(c, "AND w.org_id=?", [o["id"]], days)
+            runs = c.execute("SELECT COUNT(*) FROM stats s JOIN workplaces w ON w.id=s.workplace_id WHERE w.org_id=? AND s.ts>=?", (o["id"], since)).fetchone()[0]
+            cost_c = round(u["cost"] * 100); use_c = round(cost_c * (1 + s["markup_pct"] / 100)); active = runs > 0 or u["calls"] > 0
+            note = ""
+            if o["status"] == "Trial": use_c, note = 0, "Trial, not billed"
+            elif o["status"] == "Active" and active: use_c = max(use_c, s["min_monthly_cents"])
+            elif o["status"] == "Paused" and not use_c: note = "Paused"
+            p = c.execute("SELECT COALESCE(SUM(qty),0) q, COALESCE(SUM(amount_cents),0) a FROM purchases WHERE org_id=? AND kind='deciphier' AND ts>=?", (o["id"], since)).fetchone()
+            out.append({"id": o["id"], "name": o["name"], "status": o["status"], "runs": runs, "calls": u["calls"], "tokens": u["tokens"], "ai_cost_cents": cost_c,
+                        "usage_cents": use_c, "deciphier_qty": p["q"], "deciphier_cents": p["a"], "total_cents": use_c + p["a"], "note": note})
+    tot = {k: sum(x[k] for x in out) for k in ("runs", "calls", "tokens", "ai_cost_cents", "usage_cents", "deciphier_qty", "deciphier_cents", "total_cents")}
+    tot["margin_cents"] = tot["usage_cents"] - tot["ai_cost_cents"]
+    return {"days": days, "currency": pr["currency"], "prices_confirmed": pr["confirmed"], "settings": s, "organizations": out, "totals": tot}
+
+def record_purchase(org_id, kind="deciphier", qty=1, amount_cents=None, note=""):
+    """The owner records that an organization bought Deciphier (one time, optional). Payment itself is handled outside Hermit for now."""
+    if kind != "deciphier": raise ValueError("unknown purchase")
+    if isinstance(qty, bool) or not isinstance(qty, int) or not 1 <= qty <= 1000: raise ValueError("qty must be a whole number from 1 to 1000")
+    amount = qty * get_settings()["deciphier_cents"] if amount_cents is None else amount_cents
+    if isinstance(amount, bool) or not isinstance(amount, int) or not 0 <= amount <= 10**7: raise ValueError("amount must be whole cents, 0 or more")
+    with db() as c:
+        if not c.execute("SELECT 1 FROM orgs WHERE id=?", (org_id,)).fetchone(): raise ValueError("unknown organization")
+        return c.execute("INSERT INTO purchases(ts,org_id,kind,qty,amount_cents,note) VALUES(?,?,?,?,?,?)", (int(time.time()), org_id, kind, qty, amount, str(note or "")[:120])).lastrowid
+
+def list_purchases(limit=50):
+    with db() as c:
+        return [dict(r) for r in c.execute("SELECT p.id, p.ts, p.org_id, o.name organization, p.kind, p.qty, p.amount_cents, p.note FROM purchases p JOIN orgs o ON o.id=p.org_id ORDER BY p.ts DESC, p.id DESC LIMIT ?", (max(1, min(int(limit), 200)),))]
