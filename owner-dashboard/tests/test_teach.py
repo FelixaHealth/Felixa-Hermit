@@ -30,7 +30,10 @@ class Reading(unittest.TestCase):
         self.assertTrue(R.in_order({"T": 1, "I": 3, "E": 5}))
         self.assertTrue(R.in_order({"I": 3}))
         self.assertFalse(R.in_order({"T": 4, "I": 3}))
-        self.assertFalse(R.in_order({"I": 3, "E": 3}))       # one message holds one of T, I, E
+        self.assertTrue(R.in_order({"I": 3, "E": 3}))        # I and E may share a message
+        self.assertFalse(R.in_order({"T": 3, "I": 3}))       # T never shares with I
+        self.assertFalse(R.in_order({"T": 3, "E": 3}))       # nor with E
+        self.assertFalse(R.in_order({"E": 3, "B": 3}))
         self.assertFalse(R.in_order({"T": 1, "E": 0}))
 
     def test_diffs_and_blocks(self):
@@ -126,18 +129,21 @@ class Store(unittest.TestCase):
         S.save_answer("a", "tie", "t@x.org", "a")
         with S.db() as c: self.assertEqual(c.execute("SELECT COUNT(*) FROM skips").fetchone()[0], 0)
 
-    def test_marks_can_repeat_and_calm_and_breakdown_are_marks(self):
+    def test_i_and_e_repeat_t_and_b_once_and_de_escalation_is_a_mark(self):
         S.add_item("a", "sample", MSGS, A, B)
-        S.save_answer("a", "tie", "t@x.org", "n", {"T": 0, "T_more": [3], "I": 1, "I_more": [4], "E": 2, "B": 6, "B_more": [7]})
+        S.save_answer("a", "tie", "t@x.org", "n", {"T": 0, "I": 1, "I_more": [4], "E": 1, "E_more": [5], "B": 6})
         S.save_answer("a", "th", "t@x.org", "n", {"tox": [4], "de": [5, 7]})
         rows = {r["block"]: r for r in S.export_rows(False) + S.export_rows(True) if r["id"] == "a"}
-        self.assertEqual(rows["tie"]["target"], {"T": 0, "I": 1, "E": 2, "B": 6, "T_more": [3], "I_more": [4], "B_more": [7]})
+        self.assertEqual(rows["tie"]["target"], {"T": 0, "I": 1, "E": 1, "B": 6, "I_more": [4], "E_more": [5]})      # I and E share message 2
         self.assertEqual(rows["th"]["target"], {"tox": [4], "hr": [], "de": [5, 7]})
         bad = [{"T": 3, "I": 4, "I_more": [3]},                  # a later I before the first I
-               {"T": 1, "I": 2, "I_more": [2]},                  # the same message as the first I
-               {"T": 1, "I_more": [4]},                          # more I without a first I
-               {"T": 1, "I": 2, "E": 3, "B": 2},                 # B before E
-               {"T": 1, "T_more": [1]}]                          # the same message twice
+               {"T": 1, "I": 1},                                 # T with I on one message
+               {"T": 1, "E": 1},                                 # T with E on one message
+               {"T": 1, "T_more": [3]},                          # T once
+               {"T": 1, "I": 2, "E": 3, "B": 3},                 # B with E
+               {"T": 1, "I": 2, "E": 3, "B": 5, "B_more": [6]},  # B once
+               {"T": 1, "I": 2, "I_more": [1]},                  # a later I on the message of T
+               {"T": 1, "I_more": [4]}]                          # more I without a first I
         for own in bad:
             with self.assertRaises(ValueError): S.save_answer("a", "tie", "t@x.org", "n", own)
         with self.assertRaises(ValueError): S.save_answer("a", "th", "t@x.org", "n", {"de": [50]})
@@ -172,6 +178,17 @@ class Store(unittest.TestCase):
         S.set_setting("english_only", "0")
         self.assertEqual([i["id"] for i in S.queue_for("t@x.org", 5)], ["e", "p"])          # the owner switched it off: English still comes first
         self.assertEqual(S.progress("t@x.org")["total"], 2)
+
+    def test_moving_between_chats_keeps_every_answer(self):
+        for i in "abc": S.add_item(i, "sample", MSGS, A, B)
+        S.save_answer("a", "tie", "t@x.org", "a"); S.save_answer("a", "th", "t@x.org", "a"); S.save_answer("b", "tie", "t@x.org", "b")
+        self.assertEqual([(r["id"], r["state"]) for r in S.list_for("t@x.org")], [("a", "done"), ("b", "partial"), ("c", "new")])
+        it = S.item_for("t@x.org", "a")
+        self.assertEqual({k: v["choice"] for k, v in it["answered"].items()}, {"tie": "a", "th": "a"})        # any chat can be opened with the teacher's own answers on it
+        self.assertEqual(S.item_for("other@x.org", "a")["answered"], {})
+        self.assertIsNone(S.item_for("t@x.org", "zzz"))
+        S.save_answer("a", "th", "t@x.org", "b")                                                              # changing an answer on an old chat replaces it
+        self.assertEqual(S.item_for("t@x.org", "a")["answered"]["th"]["choice"], "b")
 
     def test_own_marks_are_checked(self):
         S.add_item("a", "sample", MSGS, A, B)

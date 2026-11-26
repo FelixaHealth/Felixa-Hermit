@@ -454,8 +454,8 @@ def test_a_pattern_that_one_side_can_show_alone_may_have_steps_from_one_side(key
 
 def test_the_one_side_list_only_names_patterns_of_the_library():
     assert pai.ONE_SIDE_OK <= set(patterns.KEYS)
-    for key in set(patterns.KEYS) - pai.ONE_SIDE_OK:                                         # every other pattern is an exchange with two roles that have steps
-        assert len({s["role"] for s in patterns.BY_KEY[key]["step_defs"]}) == 2, key
+    for key in set(patterns.KEYS) - pai.ONE_SIDE_OK:                                         # every other pattern is an exchange: at least two roles, and every role has a step (a group pattern, added 2026-11-26, has three)
+        assert len({s["role"] for s in patterns.BY_KEY[key]["step_defs"]}) == len(patterns.BY_KEY[key]["roles"]) >= 2, key
 
 
 def test_through_the_window_the_one_sided_loop_is_counted_and_nothing_fails():

@@ -61,7 +61,7 @@ def report(s):
                       f"T, I, E, B all exact: {pct(s['tie_exact'], s['tie_n'])}",
                       *(f"  {x} on the right message: {pct(s[x + '_right'], s[x + '_n'])}" for x in "TIEB"),
                       f"Toxic and High Risk both exact: {pct(s['th_exact'], s['th_n'])}",
-                      f"  Toxic: {pr(s['tox_tp'], s['tox_fp'], s['tox_fn'])}", f"  High Risk: {pr(s['hr_tp'], s['hr_fp'], s['hr_fn'])}", f"  Calm (de-escalation): {pr(s['de_tp'], s['de_fp'], s['de_fn'])}"])
+                      f"  Toxic: {pr(s['tox_tp'], s['tox_fp'], s['tox_fn'])}", f"  High Risk: {pr(s['hr_tp'], s['hr_fp'], s['hr_fn'])}", f"  D (de-escalation): {pr(s['de_tp'], s['de_fp'], s['de_fn'])}"])
 
 
 if __name__ == "__main__":

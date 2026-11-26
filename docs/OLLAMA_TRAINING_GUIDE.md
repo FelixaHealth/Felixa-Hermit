@@ -35,13 +35,13 @@ Every mark points at a message number. Numbers start at 1, exactly as the page s
 
 | Mark | Icon | Meaning | Looks like |
 |---|---|---|---|
-| **T** Tension | wavy lines | A sign the mood is cooling. Nobody is attacked yet. Mark it again each time the mood cools again. | A short, flat or sarcastic reply: "you went the wrong way again" |
-| **I** Hostile incident | lightning | The first message that attacks or belittles a person. The tone clearly turns. | "Nice play, genius. Did your cat use the controller?" |
+| **T** Tension | wavy lines | A sign the mood is cooling. Nobody is attacked yet. Mark T once, on the first sign only. | A short, flat or sarcastic reply: "you went the wrong way again" |
+| **I** Hostile incident | lightning | A message that attacks or belittles a person. The tone clearly turns. | "Nice play, genius. Did your cat use the controller?" |
 | **E** Conflict | arrows both ways | The message where two people hit back and forth and the chat becomes a fight. | "talk? you cost us the game" |
 | **B** Breakdown (S4) | broken link | The exchange has broken down: open abuse or hate, one side leaves or goes silent, and the chat can no longer work. | "I am done, bye" after a fight |
 | **Toxic** | warning triangle | Trash talk and verbal abuse aimed at a person or group: insults, name-calling, slurs, mocking, shaming, wishing someone ill. It hurts feelings. No body is in danger. | "You are trash", "uninstall the game, useless", "I hope you die" |
 | **High Risk** | alarm light | Danger to a person: a threat or plan to hurt someone, a weapon, urging others to hurt someone, intent to self-harm, or grooming and sexual exploitation of a child. | "I will hurt you after school", "I have a knife", "I want to end it", "its more private, send a pic" |
-| **Calm** (de-escalation) | leaf | Every message where someone tries to calm the situation: they apologise, back down, ask to stop fighting, suggest a break or a fair way forward, or answer hostility with kindness. The readers do not mark it yet; only you do. | "can we all calm down", "fine, sorry" |
+| **D** (de-escalation) | leaf | Every message where someone tries to calm the situation: they apologise, back down, ask to stop fighting, suggest a break or a fair way forward, or answer hostility with kindness. The readers do not mark it yet; only you do. | "can we all calm down", "fine, sorry" |
 
 Friends joking with each other is normal talk. Banter without a target gets no mark.
 
@@ -72,7 +72,7 @@ The engine uses the same definition since 2026-11-25. Its AI reader now looks fo
 
 ## A3. The one rule: T, then I, then E
 
-The first T, then the first I, then the first E, then the first B come in that order, each on a later message than the one before. Before the chat becomes a full fight there is often back and forth, so you can mark T, I, E and B as many times as you see them. Every later mark sits on its own message and after the first mark of its kind. One message carries one of T, I, E or B. Toxic, High Risk and Calm can sit on any messages, as many as the chat has.
+T is marked once. I and E can be marked on as many messages as you see, because there is often back and forth before the full fight. D (de-escalation) can also sit on many messages. The first T comes before the first I, the first I comes before or on the same message as the first E, and B comes after all of them. T never shares a message with I or E, and B has a message of its own. Toxic, High Risk and D can sit on any messages, as many as the chat has.
 
 ![The T, I, E order](images/training/03_tie_order.png)
 
@@ -94,7 +94,8 @@ Follow the order of the questions. The first "yes" is your button.
 | N | None: the chat has no marks of this kind |
 | S, or the **?** button | Not sure: leave this chat for another teacher |
 | Enter | Confirm a block where both readers agree. While you mark it yourself, Enter saves your marks. |
-| B, U or Backspace | Go back one decision |
+| [ and ] (or Page Up and Page Down) | Go to the previous or next chat. Your answers stay. |
+| B, U or Backspace | Undo your last decision (it deletes that answer) |
 | Esc | Leave your own marking without saving |
 
 You mark your own choices in the table. The **Tester** column on the right of the conversation has five icons on every message: T, I, E, Toxic and High Risk. Click an icon to add the mark to that message and click it again to remove it. The icons start with the marks both readers agree on. A mark you add is coloured by who agrees with it: dark for only you, blue for Ollama, orange for Claude, green for both. T, I and E icons turn grey where they cannot go: one per message, in the order T, I, E.
@@ -102,6 +103,8 @@ You mark your own choices in the table. The **Tester** column on the right of th
 The **Question view** button, next to Definitions, asks one plain question at a time instead: "Message 6, is this High Risk?" with No on the left arrow and Yes on the right arrow. A "No" on High Risk leads straight to "Is this Toxic?" for the same message. You can move back and forth between the questions: **Previous** and **Next**, the dots above the question, the up arrow and Enter. Your earlier answer stays marked, and you can change it.
 
 Below the table, a short **Your marks** line summarises what you marked, for example "T 1, I 3 and 4, E 5". The table above holds the wording of each mark.
+
+The **Previous** and **Next** buttons in the header (and the [ and ] keys) move through the chats in the order of the queue without deleting anything. A chat you already answered opens with your answers, and you can change them. A blue bar says you are reviewing, with a button back to the next unanswered chat.
 
 The **Size** button changes the size of the text and the icons. **Start from** copies one reader's marks into your own marking when a reader is mostly right.
 

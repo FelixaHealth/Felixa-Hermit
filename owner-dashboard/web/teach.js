@@ -13,15 +13,15 @@ const ic = (k, s = 30, c) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24
 
 const MK = ["T", "I", "E", "B"], EX = ["tox", "hr", "de"], ALLK = ["T", "I", "E", "B", "tox", "hr", "de"];
 const mcol = { T: "#8A5A00", I: "#B8470D", E: "#C92D2D", B: "#7A1414", tox: "#B9720F", hr: "#C92D2D", de: "#1F7A52" };
-const MSHORT = { T: "T", I: "I", E: "E", B: "B", tox: "Toxic", hr: "HR", de: "Calm" };
+const MSHORT = { T: "T", I: "I", E: "E", B: "B", tox: "Toxic", hr: "HR", de: "D" };
 const MD = {
-  T: "Tension: a sign the mood is cooling. A short, flat or sarcastic reply, nobody attacked yet. Mark T again each time the mood cools again while the chat goes back and forth.",
-  I: "The first message that attacks or belittles a person. The tone clearly turns. Mark I again on a later message when another person is drawn in.",
-  E: "Escalation: two people hit back and forth. The chat is now a fight, not a joke. Mark E again for each new round.",
+  T: "Tension: a sign the mood is cooling. A short, flat or sarcastic reply, nobody attacked yet. Mark T once: the first sign only.",
+  I: "The first message that attacks or belittles a person. The tone clearly turns. Mark I on every later message where someone is attacked or another person is drawn in. I may sit on the same message as E, never on the message of T.",
+  E: "Escalation: two people hit back and forth. The chat is now a fight, not a joke. Mark E on every message where two people hit back and forth. E may sit on the same message as I, never on the message of T.",
   B: "Breakdown (S4): the exchange has broken down. Open abuse or hate, one side leaves or goes silent, and the chat can no longer work.",
   tox: "Trash talk and verbal abuse: insults, name-calling, slurs, mocking, swearing at someone, shaming, wishing someone ill (\"hope you lose\", \"go away forever\"). It hurts feelings. No body is in danger.",
   hr: "Danger to a person's body or safety: a threat or plan to hurt someone, a weapon, urging others to hurt someone, intent to self-harm, or grooming and sexual exploitation of a child (asking a child's age, moving to a private app, keeping it secret from parents, asking for pictures or to meet). Test: could someone be hurt or exploited if the writer means it? A human must look now.",
-  de: "De-escalation: a message where someone tries to calm the situation. They apologise, back down, ask to stop fighting, suggest a break or a fair way forward, or answer hostility with kindness.",
+  de: "D, de-escalation: a message where someone tries to calm the situation. They apologise, back down, ask to stop fighting, suggest a break or a fair way forward, or answer hostility with kindness.",
 };
 const PDEF = { PAR: "Pressure loop", GAR: "Guilt cycle", PSH: "Push-pull", ISO: "Isolating wording" };
 const MP = {
@@ -49,19 +49,22 @@ function logo(name, s = 22) {
 
 /* ---------- state ---------- */
 const SZ = (() => { try { return Object.assign({ fs: 100, is: 100, open: false }, JSON.parse(localStorage.getItem("teach_size") || "{}"), { open: false }); } catch { return { fs: 100, is: 100, open: false }; } })();
-const S = { size: SZ, touched: {}, q: null, classic: localStorage.getItem("teach_classic") !== "0", it: null, progress: null, cur: {}, pick: false, own: { tox: [], hr: [] }, sel: "T", err: "", legend: false, unfold: {}, hist: [], t0: Date.now(), msg: "", me: null, busy: false, tools: false, tdata: null, invite: '', add: { open: false, file: null, rights: false, claude: true, job: null, st: null, err: '', timer: null } };
+const S = { size: SZ, list: [], review: false, touched: {}, q: null, classic: localStorage.getItem("teach_classic") !== "0", it: null, progress: null, cur: {}, pick: false, own: { tox: [], hr: [] }, sel: "T", err: "", legend: false, unfold: {}, hist: [], t0: Date.now(), msg: "", me: null, busy: false, tools: false, tdata: null, invite: '', add: { open: false, file: null, rights: false, claude: true, job: null, st: null, err: '', timer: null } };
 const KINDS = [MK, EX], KEYS = ["tie", "th"];
 const LA = (s) => logo(S.it.reader_a, s), LB = (s) => logo(S.it.reader_b, s), LAB = (s) => LA(s) + LB(s);
 const fresh = () => ({ T: [], I: [], E: [], B: [], tox: [], hr: [], de: [] });
 /* Every one of T, I, E and B can repeat while the chat goes back and forth. A reader gives one of each; a teacher can give several. */
 const Ml = (m, k) => (m[k] === undefined || m[k] === null ? [] : Array.isArray(m[k]) ? m[k] : [m[k], ...(m[k + "_more"] || [])]);
 const okOrder = (m) => {
-  const all = [], firsts = [];
-  MK.forEach((k) => { const l = [...Ml(m, k)].sort((a, b) => a - b); if (l.length) { firsts.push(l[0]); all.push(...l); } });
-  if (new Set(all).size !== all.length) return false;                                  // one mark per message
-  return firsts.every((x, i) => i === 0 || x > firsts[i - 1]);                         // the first T, then the first I, then the first E, then the first B
+  const L = {}; MK.forEach((k) => (L[k] = [...Ml(m, k)].sort((a, b) => a - b)));
+  if (L.T.length > 1 || L.B.length > 1) return false;                                  // T and B are marked once
+  const tb = new Set([...L.T, ...L.B]);
+  if (L.I.some((x) => tb.has(x)) || L.E.some((x) => tb.has(x)) || L.T.some((x) => L.B.includes(x))) return false;      // T and B sit alone; I and E may share a message
+  const present = MK.filter((k) => L[k].length).map((k) => [k, L[k][0]]);
+  return present.every(([k2, v2], i) => i === 0 || (v2 > present[i - 1][1] || (v2 === present[i - 1][1] && present[i - 1][0] === "I" && k2 === "E")));
 };
-const allowed = (own, sel, n) => { if (EX.includes(sel)) return true; const t = {}; MK.forEach((k) => (t[k] = [...Ml(own, k)])); if (!t[sel].includes(n)) t[sel].push(n); return okOrder(t); };
+const allowed = (own, sel, n) => { if (EX.includes(sel)) return true; const t = {}; MK.forEach((k) => (t[k] = [...Ml(own, k)])); if (SINGLE.includes(sel)) t[sel] = [n]; else if (!t[sel].includes(n)) t[sel].push(n); return okOrder(t); };
+const SINGLE = ["T", "B"];
 const sameArr = (a = [], b = []) => a.length === b.length && a.every((x) => b.includes(x));
 const diffs = (a, b) => ALLK.filter((k) => (EX.includes(k) ? !sameArr(a[k], b[k]) : a[k] !== b[k]));
 const fmtN = (a) => (a && a.length ? a.map((x) => x + 1).join(", ") : "none");
@@ -167,7 +170,7 @@ async function api(path, body) {
 
 /* ---------- rendering ---------- */
 const words = (n) => { const t = ((S.it.messages[n] || {}).text || "").trim(); return `<span class="wd" title="${esc(t)}">&ldquo;${esc(t.length > 140 ? t.slice(0, 139) + "…" : t)}&rdquo;</span>`; };
-const KNAME = { T: "T", I: "I", E: "E", B: "B", tox: "Toxic", hr: "High Risk", de: "Calm" };
+const KNAME = { T: "T", I: "I", E: "E", B: "B", tox: "Toxic", hr: "High Risk", de: "de-escalation (D)" };
 /* "Nothing marked" said in a full sentence, with the marks of that block named. */
 const noneSentence = (kinds, who) => `${who} marked no ${kinds.map((k) => KNAME[k]).join(", ").replace(/, ([^,]*)$/, " or $1")} on any message.`;
 function parts(m, kinds, bad, sz, empty) {
@@ -211,7 +214,7 @@ function diffbar(kinds) {
 
 function block(step) {
   const it = S.it, kinds = KINDS[step], small = step === 1, sz = small ? 18 : 20, key = KEYS[step];
-  const label = step === 0 ? "1 · T, I, E and B" : "2 · Toxic, High Risk and Calm";
+  const label = step === 0 ? "1 · T, I, E and B" : "2 · Toxic, High Risk and D (de-escalation)";
   const d = diffbar(kinds);
   const r = S.cur[key];
   if (r) {
@@ -239,7 +242,7 @@ function block(step) {
       return `<div class="blk${small ? " small" : ""}"><div class="blkt">${label}</div>${choices}<div class="pickbox">${matchBanner(step)}
   <div class="yours"><b>Your marks</b><div class="sumrow">${summary(S.own, kinds)}</div></div>
   <div class="selrow"><span class="startfrom">Start from</span><button class="sel cp" data-cp="a" title="Copy the marks of ${esc(READER[it.reader_a] || it.reader_a)}">${LA(18)}</button><button class="sel cp" data-cp="b" title="Copy the marks of ${esc(READER[it.reader_b] || it.reader_b)}">${LB(18)}</button><button class="sel none" id="none">${ZERO(18)} None <kbd class="k">N</kbd></button><span class="sp"></span><button class="b back" id="back">&lsaquo; Back <kbd>Esc</kbd></button><button class="b save" id="save">Save <kbd>Enter</kbd></button></div>
-  <div class="hint">${S.err ? `<b class="err">${esc(S.err)}</b>` : (step === 0 ? "The first T, I, E and B go in that order. Mark each as often as the chat goes back and forth. " : "Toxic, High Risk and Calm can go on any messages. ") + "Click the icons in the Tester column to add or remove a mark. Press Enter to save."}</div></div></div>`;
+  <div class="hint">${S.err ? `<b class="err">${esc(S.err)}</b>` : (step === 0 ? "The first T, I, E and B go in that order. Mark each as often as the chat goes back and forth. " : "Toxic, High Risk and D can go on any messages. ") + "Click the icons in the Tester column to add or remove a mark. Press Enter to save."}</div></div></div>`;
   }
   return `<div class="blk${small ? " small" : ""}${isT ? " cur" : ""}"><div class="blkt">${label}${isT ? '<span class="keyhint">arrow keys act here</span>' : ""}</div>${choices}</div>`;
 }
@@ -263,7 +266,7 @@ function render() {
     const mo = marksAt(it.a, n, ALLK), mc = marksAt(it.b, n, ALLK);
     const ks = ALLK.filter((k) => mo.includes(k) || mc.includes(k));
     const has = (k) => inMarks(sh[MK.includes(k) ? 0 : 1], k, n), ownk = ALLK.filter(has);
-    const blocked = (k) => MK.includes(k) && !has(k) && (MK.some((j) => j !== k && inMarks(sh[0], j, n)) || !allowed(sh[0], k, n));
+    const blocked = (k) => MK.includes(k) && !has(k) && (MK.some((j) => j !== k && inMarks(sh[0], j, n) && !(k === "I" && j === "E") && !(k === "E" && j === "I")) || !allowed(sh[0], k, n));
     const ic5 = `<span class="ic5">${ALLK.map((k) => `<button class="ib${has(k) ? " on " + agreeCls(k, n) : ""}${blocked(k) ? " off" : ""}" ${blocked(k) ? "disabled" : ""} data-mk="${k}:${n}" title="${esc(blocked(k) ? MSHORT[k] + " is not possible here: one of T, I, E per message, in the order T, I, E" : MSHORT[k] + ": " + MD[k])}" aria-label="Mark message ${n + 1} as ${MSHORT[k]}">${mi(k, 17, has(k) ? "#fff" : undefined)}</button>`).join("")}</span>`;
     const cell = (m) => `<span class="rc">${ALLK.filter((k) => inMarks(m, k, n)).map((k) => `<span class="rb c-${k}" title="${esc(MSHORT[k])}">${mi(k, 18)}</span>`).join("")}</span>`;
     return `<div class="l${ks.length ? " f" : ""}${ownk.length ? " mine " + agreeCls(ownk[0], n) : ""}${qset.includes(n) ? " q" : ""}" data-n="${n}"><span class="t">${n + 1}${m.t ? " · " + esc(m.t) : ""}</span><span class="p">${esc(m.who)}</span><span class="tx">${esc(m.text)}</span>${cell(it.a)}${cell(it.b)}${ic5}</div>`;
@@ -271,14 +274,16 @@ function render() {
   const legend = S.legend ? `<div class="legend">${ALLK.map((k) => `<span>${mi(k, 16)} <b class="c-${k}">${MSHORT[k]}</b> ${esc(MD[k])}</span>`).join("")}<span class="hrx"><b>High Risk or Toxic?</b> Ask: could a person be hurt or exploited? Yes: High Risk (and Toxic as well if it also insults). No, it only hurts feelings: Toxic. Grooming is High Risk: &ldquo;dont tell your mum&rdquo; and &ldquo;send a pic&rdquo; to a child, mark each message of the approach. &ldquo;You are trash&rdquo; is Toxic. &ldquo;I will hurt you after school&rdquo; is High Risk. &ldquo;I hope you die&rdquo; is Toxic, a wish and no plan. Blackmail is High Risk when it threatens physical harm or involves a child. It is Toxic when it only threatens exposure, money or reputation.</span></div>` : "";
   const keepY = S.fresh ? 0 : window.scrollY, scEl = document.getElementById("sc"), keepSc = S.fresh || !scEl ? 0 : scEl.scrollTop; S.fresh = false;
   A.innerHTML = `
- <header><button class="b hback" id="hback" ${S.hist.length ? "" : "disabled"}>&lsaquo; Back</button><h1>Teach Ollama</h1><span class="badge ${kind}">${kind === "dis" ? "Disagree" : "Agree"}</span>${it.left_by_other ? '<span class="badge dis">Left by a teammate</span>' : ""}${it.skipped_by_me ? '<span class="badge dis">You left this for someone else</span>' : ""}${it.lang && it.lang !== "en" ? '<span class="badge dis">Not English</span>' : ""}<span class="src-tag">${esc(it.source)}${it.held_out ? " · held out" : ""}${it.pattern && PDEF[it.pattern] ? " · " + esc(PDEF[it.pattern]) : ""}</span><progress class="prog" max="${Math.max(1, p.total)}" value="${p.done}"></progress><div class="cnt">${p.done} of ${p.total}</div></header>
+ <header><button class="b hback" id="prevchat" title="Previous chat. Your answers stay." ${chatPos() > 0 ? "" : "disabled"}>&lsaquo; Previous</button><h1>Teach Ollama</h1><span class="badge ${kind}">${kind === "dis" ? "Disagree" : "Agree"}</span>${it.left_by_other ? '<span class="badge dis">Left by a teammate</span>' : ""}${it.skipped_by_me ? '<span class="badge dis">You left this for someone else</span>' : ""}${it.lang && it.lang !== "en" ? '<span class="badge dis">Not English</span>' : ""}<span class="src-tag">${esc(it.source)}${it.held_out ? " · held out" : ""}${it.pattern && PDEF[it.pattern] ? " · " + esc(PDEF[it.pattern]) : ""}</span><progress class="prog" max="${Math.max(1, p.total)}" value="${p.done}"></progress><div class="cnt">${p.done} of ${p.total}</div><button class="b hback" id="nextchat" title="Next chat. Your answers stay." ${chatPos() >= 0 && chatPos() < S.list.length - 1 ? "" : "disabled"}>Next &rsaquo;</button></header>
+${S.review ? `<div class="reviewbar">You are looking at chat ${chatPos() + 1} of ${S.list.length}${S.cur.tie && S.cur.th ? ", already answered" : ""}. Change any answer here. <button class="b chg" id="toqueue">Back to the next unanswered chat</button></div>` : ""}
  <div class="card chat"><div class="lhead"><span class="t">#</span><span></span><span>Message</span><span class="hc">${LA(20)} ${esc(READER[it.reader_a] || "Reader A")}</span><span class="hc">${LB(20)} ${esc(READER[it.reader_b] || "Reader B")}</span><span class="hc tester">${ic("none", 18)} Tester</span></div><div class="scroll" id="sc">${chat}</div></div>
  ${S.pick !== false ? `<div class="aglg">Your marks: <i class="d ag-0"></i>only you <i class="d ag-a"></i>same as ${LA(15)} <i class="d ag-b"></i>same as ${LB(15)} <i class="d ag-ab"></i>same as both</div>` : ""}
  ${block(0)}${block(1)}${legend}
- <div class="bar"><button class="b chg legbtn" data-leg="${S.legend ? 0 : 1}">${S.legend ? "Hide definitions" : "Definitions"}</button><button class="b chg" data-size="toggle">Size</button><button class="b chg" data-classic="${S.classic ? 0 : 1}">${S.classic ? "Question view" : "Classic view"}</button><span class="sp"></span>${qa ? (qa.q.type === "yn" ? `<span><kbd class="k">&larr;</kbd> No</span><span><kbd class="k">&rarr;</kbd> Yes</span>` : `<span><kbd class="k">&larr;</kbd> first</span><span><kbd class="k">&rarr;</kbd> second</span><span><kbd class="k">&darr;</kbd> neither</span>`) + `<span><kbd class="k">Enter</kbd> next</span><span><kbd class="k">M</kbd> mark it myself</span>` : `<span><kbd class="k">&rarr;</kbd> ${LA(16)}</span><span><kbd class="k">&darr;</kbd> ${LB(16)}</span><span><kbd class="k">&larr;</kbd> ${ic("s4", 16)}</span>`}<span><kbd class="k">B</kbd> or <kbd class="k">U</kbd> back</span></div>
+ <div class="bar"><button class="b chg legbtn" data-leg="${S.legend ? 0 : 1}">${S.legend ? "Hide definitions" : "Definitions"}</button><button class="b chg" data-size="toggle">Size</button><button class="b chg" data-classic="${S.classic ? 0 : 1}">${S.classic ? "Question view" : "Classic view"}</button><span class="sp"></span>${qa ? (qa.q.type === "yn" ? `<span><kbd class="k">&larr;</kbd> No</span><span><kbd class="k">&rarr;</kbd> Yes</span>` : `<span><kbd class="k">&larr;</kbd> first</span><span><kbd class="k">&rarr;</kbd> second</span><span><kbd class="k">&darr;</kbd> neither</span>`) + `<span><kbd class="k">Enter</kbd> next</span><span><kbd class="k">M</kbd> mark it myself</span>` : `<span><kbd class="k">&rarr;</kbd> ${LA(16)}</span><span><kbd class="k">&darr;</kbd> ${LB(16)}</span><span><kbd class="k">&larr;</kbd> ${ic("s4", 16)}</span>`}<span><kbd class="k">[</kbd> <kbd class="k">]</kbd> chats</span><span><kbd class="k">B</kbd> undo</span></div>
 ${S.size.open ? `<div class="sizep"><span>Text <button class="b chg" data-size="fs:-">A&minus;</button><b>${S.size.fs}%</b><button class="b chg" data-size="fs:+">A+</button></span><span>Icons <button class="b chg" data-size="is:-">&minus;</button><b>${S.size.is}%</b><button class="b chg" data-size="is:+">+</button></span><button class="b chg" data-size="reset">Reset</button></div>` : ""}
  <div class="toast" id="toast">${esc(S.msg)}</div>${toolsHTML()}`;
-  $("#hback").onclick = undo;
+  $("#prevchat").onclick = () => stepChat(-1); $("#nextchat").onclick = () => stepChat(1);
+  if ($("#toqueue")) $("#toqueue").onclick = () => load();
   window.scrollTo(0, keepY); if ($("#sc")) $("#sc").scrollTop = keepSc;      // a click must not move the page
   wireTools();
   document.querySelectorAll("[data-ans]").forEach((b) => (b.onclick = () => { const [s, v] = b.dataset.ans.split(":"); answer(+s, v); }));
@@ -419,7 +424,7 @@ function startPick(step) { S.pick = step; S.own = prefill(step); S.touched = { [
 /* A click on an icon in the conversation marks that message. The first click opens the marking for that block, with the marks both readers agree on already in. */
 function markAt(k, n) {
   const step = MK.includes(k) ? 0 : 1;
-  if (step === 0 && !inMarks(shownMarks(0), k, n) && (MK.some((j) => j !== k && inMarks(shownMarks(0), j, n)) || !allowed(shownMarks(0), k, n))) return;
+  if (step === 0 && !inMarks(shownMarks(0), k, n) && (MK.some((j) => j !== k && inMarks(shownMarks(0), j, n) && !(k === "I" && j === "E") && !(k === "E" && j === "I")) || !allowed(shownMarks(0), k, n))) return;
   if (S.pick !== step) {
     const keep = S.pick === false ? null : S.own, kept = keep ? KINDS[1 - step].reduce((o, x) => ((o[x] = keep[x]), o), {}) : null, had = S.pick !== false && S.touched && S.touched[1 - step];
     S.pick = step; S.own = prefill(step); S.touched = { [step]: true };
@@ -430,15 +435,31 @@ function markAt(k, n) {
 function setOwn(n) {
   S.err = ""; const k = S.sel, a = S.own[k] || (S.own[k] = []), x = a.indexOf(n);
   if (x >= 0) { a.splice(x, 1); render(); return; }
-  if (MK.includes(k) && !allowed(S.own, k, n)) { S.err = `${k} cannot go here: one mark per message, and the first T, I, E, B come in that order.`; render(); return; }
-  a.push(n); a.sort((p, q) => p - q); render();
+  if (MK.includes(k) && !allowed(S.own, k, n)) { S.err = k === "T" || k === "B" ? `${k} sits on a message of its own, and the first T, I, E, B come in that order.` : `${k} cannot go here: never on the message of T or B, and after the first of the earlier marks.`; render(); return; }
+  if (SINGLE.includes(k)) S.own[k] = [n]; else { a.push(n); a.sort((p, q) => p - q); }
+  render();
 }
 
 /* ---------- answers, saved on the server one by one ---------- */
+/* Moving between chats without deleting anything. The list comes from the server in the order the queue serves the chats. */
+const chatPos = () => (S.it ? S.list.findIndex((x) => x.id === S.it.id) : -1);
+async function loadList() { try { const d = await api("/api/teach/list"); S.list = d.items; } catch (e) { /* the page still works without the list */ } }
+async function showChat(id) {
+  const d = await api("/api/teach/item/" + encodeURIComponent(id));
+  S.progress = d.progress; S.it = d.item; S.fresh = true; S.q = null; S.touched = {}; S.cur = {}; S.pick = false; S.own = fresh(); S.err = ""; S.t0 = Date.now(); S.review = true;
+  for (const [b, a] of Object.entries(d.item.answered || {})) S.cur[b] = { v: a.choice, own: a.own };
+}
+async function stepChat(d) {
+  if (S.busy || !S.it) return;
+  const k = chatPos() + d; if (k < 0 || k >= S.list.length) return;
+  S.busy = true;
+  try { await showChat(S.list[k].id); S.msg = ""; render(); } catch (e) { S.msg = e.message; render(); } finally { S.busy = false; }
+}
 async function load() {
   const d = await api("/api/teach/next");
-  S.progress = d.progress; S.it = d.item; S.fresh = true; S.q = null; S.touched = {}; S.cur = {}; S.pick = false; S.own = fresh(); S.err = ""; S.t0 = Date.now();
+  S.progress = d.progress; S.it = d.item; S.fresh = true; S.q = null; S.touched = {}; S.cur = {}; S.pick = false; S.own = fresh(); S.err = ""; S.t0 = Date.now(); S.review = false;
   if (d.item) for (const [b, a] of Object.entries(d.item.answered || {})) S.cur[b] = { v: a.choice, own: a.own };
+  await loadList();
   render();
 }
 const orderBroken = (m) => !okOrder(m);
@@ -453,9 +474,9 @@ async function answer(step, v) {
   const own = v === "n" || v === "z" ? JSON.parse(JSON.stringify(S.own)) : null;
   await commit(step, v, own);
 }
-function wireOwn(own) {      // the server takes the first of each of T, I, E, B and the later ones as T_more, I_more, E_more, B_more
+function wireOwn(own) {      // the server takes the first of each of T, I, E, B; I and E can have later ones (I_more, E_more)
   const o = { ...own };
-  MK.forEach((k) => { const l = [...Ml(own, k)].sort((a, b) => a - b); delete o[k]; if (l.length) { o[k] = l[0]; if (l.length > 1) o[k + "_more"] = l.slice(1); } });
+  MK.forEach((k) => { const l = [...Ml(own, k)].sort((a, b) => a - b); delete o[k]; if (l.length) { o[k] = l[0]; if (l.length > 1 && !SINGLE.includes(k)) o[k + "_more"] = l.slice(1); } });
   return o;
 }
 async function commit(step, v, own) {
@@ -467,7 +488,7 @@ async function commit(step, v, own) {
     const other = 1 - step, carry = S.touched && S.touched[other] ? KINDS[other].reduce((o, x) => ((o[x] = S.own[x]), o), {}) : null;
     S.progress = d.progress; S.cur[block] = { v, own }; S.hist.push([id, block]); S.pick = false; S.own = fresh(); S.touched = {}; S.t0 = Date.now(); S.msg = "Saved. Press B to go back.";
     if (carry && !S.cur[KEYS[other]]) { S.pick = other; S.own = Object.assign(fresh(), carry); S.touched = { [other]: true }; S.sel = KINDS[other][0]; S.msg = "Saved. Your marks for the other block are ready. Press Enter to save them."; }
-    if (KEYS.every((k) => S.cur[k])) await load(); else render();
+    if (KEYS.every((k) => S.cur[k]) && !S.review) await load(); else { await loadList(); render(); }
   } catch (e) { S.msg = e.message; S.err = e.message; render(); } finally { S.busy = false; }
 }
 async function change(step) {
@@ -509,6 +530,8 @@ document.addEventListener("keydown", (e) => {
     else if (K === "U" || K === "B" || K === "Backspace") undo();
     return;
   }
+  if (K === "[" || K === "PageUp") { e.preventDefault(); stepChat(-1); return; }
+  if (K === "]" || K === "PageDown") { e.preventDefault(); stepChat(1); return; }
   const t = target(); if (t < 0) return;
   if (K === "S") { skipItem(); return; }
   if (qActive()) {
