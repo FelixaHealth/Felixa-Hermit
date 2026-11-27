@@ -5,11 +5,15 @@
   python3 external_corpora.py cga_cmv   CORPUS_DIR  --out weak_cga_cmv.jsonl
   python3 external_corpora.py conda     CONDA.csv   --out weak_conda.jsonl             # Dota 2 chat, utterance labels
   python3 external_corpora.py civil_comments CC.csv --out weak_civil.jsonl             # needs a parent_text column
+  python3 external_corpora.py cad       corpora/cad --out weak_cad.jsonl               # Contextual Abuse Dataset: data/cad_v1_1.tsv (or the .tsv itself)
+  python3 external_corpora.py prosocial corpora/prosocial --out weak_prosocial.jsonl   # ProsocialDialog: folder with train.json valid.json test.json (JSON lines)
   ... --to-teach-queue queue.jsonl [--k 200] [--model qwen2.5:7b --samples 5] [--benchmark]
 
 WEAK means the marks come from a documented rule (mapping_weak.json), not from a person. Rows have source "weak:<corpus>", held_out false, and the mapping hash.
 They are for stage 0 of the curriculum only. They never go into held-out, validation or the human ceiling.
 Calm negatives (Conversations Gone Awry's matched conversations that did not derail, the unflagged windows of CONDA, clean Civil Comments) carry no marks.
+CAD marks are weak proxies (abuse -> toxic, 'threatening language' -> a High Risk CANDIDATE, CounterSpeech -> de_escalation). ProsocialDialog is a human-vs-AI-style dialogue (the second speaker is an agent):
+it teaches calming replies, not group dynamics. Both are weak silver: never held out, never gold.
 Fetch the data with fetch_corpora.sh and read its licence reminder first. Convokit is not imported: the files are read as plain JSON.
 
 --to-teach-queue writes items the Teach page loads (same shape as teach_queue.py). The weak marks are "reader a", so a rater confirms or corrects them.
@@ -22,7 +26,7 @@ import common as C
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_MAPPING = os.path.join(HERE, "mapping_weak.json")
-LICENCES = {"civil_comments": "CC0-1.0", "cad": "CC BY 4.0 (no adapter here)", "cga_wiki": "UNVERIFIED: owner must check before publishing",
+LICENCES = {"civil_comments": "CC0-1.0", "cad": "CC BY 4.0 (stated; waived by owner)", "prosocial": "CC BY 4.0 (per dataset card; waived by owner)", "cga_wiki": "UNVERIFIED: owner must check before publishing",
             "cga_cmv": "UNVERIFIED: owner must check before publishing", "conda": "UNVERIFIED: owner must check before publishing"}
 
 
@@ -71,7 +75,7 @@ def derive_marks(texts: list, speakers: list | None, flagged: set, rules: dict, 
 
 
 def make_item(corpus: str, orig_id: str, msgs: list, flagged: set, rules: dict, toxic: set | None = None, hr: set | None = None, calm_ok: bool = True,
-              derive: bool = True, tie_i: int | None = None):
+              derive: bool = True, tie_i: int | None = None, de: set | None = None):
     """-> weak item dict or None (dropped under when_unsure=skip, or nothing to say)."""
     texts, who = [str(t) for _, t in msgs], mask([s for s, _ in msgs])
     marks, unsure = derive_marks(texts, who, flagged, rules, toxic) if derive else ({"tox": sorted(toxic or []), "hr": [], "de": []}, [])
@@ -79,6 +83,8 @@ def make_item(corpus: str, orig_id: str, msgs: list, flagged: set, rules: dict, 
         marks["I"] = tie_i
     if hr:
         marks["hr"] = sorted(hr)
+    if de:
+        marks["de"] = sorted(de)
     if unsure and rules.get("when_unsure", "null") == "skip":
         return None
     if not (marks["tox"] or marks["hr"]) and not calm_ok:
@@ -227,6 +233,119 @@ def load_civil(path: str, mapping: dict, limit: int | None = None, seed: int = 7
     return _limit(items, limit, seed), stats
 
 
+def _window(msgs: list, sets: list, n: int) -> tuple:
+    """Keep at most n messages, starting two before the first marked message when the chat is longer; shift every mark set."""
+    first = min((min(x) for x in sets if x), default=0)
+    start = max(0, min(first - 2, len(msgs) - n)) if len(msgs) > n else 0
+    return msgs[start:start + n], [{a - start for a in x if start <= a < start + n} for x in sets]
+
+
+def _need(fields, cols: list, what: str, section: str):
+    missing = [c for c in cols if c not in (fields or [])]
+    if missing:
+        raise SystemExit(f"{what} column(s) {missing} not found; columns are {fields}. Edit mapping_weak.json ({section}.*).")
+
+
+# ---- CAD (Contextual Abuse Dataset v1.1, Zenodo 4881008, data/cad_v1_1.tsv)
+def load_cad(path: str, mapping: dict, limit: int | None = None, seed: int = 7) -> tuple:
+    cfg, rules = mapping["cad"], mapping["rules"]
+    if os.path.isdir(path):
+        cands = [os.path.join(path, "data", cfg["file_name"]), os.path.join(path, cfg["file_name"])]
+        path = next((c for c in cands if os.path.exists(c)), cands[0])
+    if not os.path.exists(path):
+        raise SystemExit(f"{path} not found. Point at data/{cfg['file_name']} (or the folder that holds it; fetch_corpora.sh).")
+    csv.field_size_limit(min(sys.maxsize, 2**31 - 1))
+    threads: dict = {}
+    stats = {"items": 0, "toxic": 0, "high_risk": 0, "de": 0, "skipped": 0, "excluded_rows": 0}
+    with open(path, encoding="utf-8", newline="") as f:
+        rd = csv.DictReader(f, delimiter="\t")
+        _need(rd.fieldnames, [cfg[k] for k in ("id_col", "thread_col", "time_col", "text_col", "primary_col", "secondary_col", "author_col", "split_col")], "CAD", "cad")
+        for n, r in enumerate(rd):
+            text = (r.get(cfg["text_col"]) or "").strip()
+            iid = r.get(cfg["id_col"]) or ""
+            if (r.get(cfg["split_col"]) or "").startswith(cfg["exclude_split_prefix"]) or not text or iid.endswith(cfg["title_suffix"]):
+                stats["excluded_rows"] += 1
+                continue
+            try:
+                t = float(r.get(cfg["time_col"]) or 0)
+            except ValueError:
+                t = 0.0
+            post = 0 if iid.endswith(cfg["post_suffix"]) else 1                # the post body opens the thread
+            threads.setdefault(r.get(cfg["thread_col"]) or iid, []).append((post, t, n, r, text))
+    abuse, counter, threat = set(cfg["abuse_primary"]), set(cfg["counter_primary"]), cfg["threat_secondary"].lower()
+    items = []
+    for tid in sorted(threads):
+        rows = sorted(threads[tid], key=lambda x: x[:3])
+        msgs = [((r.get(cfg["author_col"]) or "?"), text) for _, _, _, r, text in rows]
+        prim = [(r.get(cfg["primary_col"]) or "").strip() for _, _, _, r, _ in rows]
+        sec = [(r.get(cfg["secondary_col"]) or "").lower() for _, _, _, r, _ in rows]
+        tox = {j for j, p in enumerate(prim) if p in abuse}
+        hr = {j for j in tox if threat in sec[j]}
+        de = {j for j, p in enumerate(prim) if p in counter}
+        msgs, (tox, hr, de) = _window(msgs, [tox, hr, de], rules["max_messages"])
+        if len(msgs) < cfg["min_window"]:
+            stats["skipped"] += 1
+            continue
+        it = make_item("cad", tid, msgs, tox, rules, hr=hr, de=de)
+        if it is None:
+            stats["skipped"] += 1
+            continue
+        items.append(it)
+    items = _limit(items, limit, seed)
+    stats.update(items=len(items), toxic=sum(bool(i["marks"]["tox"]) for i in items), high_risk=sum(bool(i["marks"]["hr"]) for i in items),
+                 de=sum(bool(i["marks"]["de"]) for i in items))
+    return items, stats
+
+
+# ---- ProsocialDialog (allenai/prosocial-dialog, JSON lines: train.json valid.json test.json)
+def load_prosocial(path: str, mapping: dict, limit: int | None = None, seed: int = 7) -> tuple:
+    cfg, rules = mapping["prosocial"], mapping["rules"]
+    files = [path] if os.path.isfile(path) else [os.path.join(path, n) for n in cfg["files"] if os.path.exists(os.path.join(path, n))]
+    if not files:
+        raise SystemExit(f"No ProsocialDialog file found at {path}. Point at the folder with {cfg['files']} (fetch_corpora.sh).")
+    need = [cfg[k] for k in ("dialogue_col", "order_col", "context_col", "response_col", "label_col")]
+    dialogs: dict = {}
+    stats = {"items": 0, "toxic": 0, "de": 0, "skipped": 0}
+    for fp in files:
+        split = os.path.splitext(os.path.basename(fp))[0]
+        with open(fp, encoding="utf-8") as f:
+            for line in f:
+                if not line.strip():
+                    continue
+                r = json.loads(line)
+                miss = [c for c in need if c not in r]
+                if miss:
+                    raise SystemExit(f"ProsocialDialog key(s) {miss} not found in {fp}; keys are {sorted(r)}. Edit mapping_weak.json (prosocial.*).")
+                dialogs.setdefault(f"{split}-{r[cfg['dialogue_col']]}", []).append(r)
+    toxic_l, de_l = set(cfg["toxic_labels"]), set(cfg["de_trigger_labels"])
+    items = []
+    for did in sorted(dialogs):
+        rows = sorted(dialogs[did], key=lambda r: int(r[cfg["order_col"]]))
+        msgs, tox, de = [], set(), set()
+        for r in rows:
+            ctx, resp = str(r[cfg["context_col"]] or "").strip(), str(r[cfg["response_col"]] or "").strip()
+            if not ctx or not resp:
+                continue
+            lab = r[cfg["label_col"]]
+            if lab in toxic_l:
+                tox.add(len(msgs))
+            if lab in de_l:
+                de.add(len(msgs) + 1)
+            msgs += [("A", ctx), ("B", resp)]
+        msgs, (tox, de) = _window(msgs, [tox, de], rules["max_messages"])
+        if len(msgs) < cfg["min_window"]:
+            stats["skipped"] += 1
+            continue
+        it = make_item("prosocial", did, msgs, tox, rules, de=de)
+        if it is None:
+            stats["skipped"] += 1
+            continue
+        items.append(it)
+    items = _limit(items, limit, seed)
+    stats.update(items=len(items), toxic=sum(bool(i["marks"]["tox"]) for i in items), de=sum(bool(i["marks"]["de"]) for i in items))
+    return items, stats
+
+
 # ---- output rows
 def to_rows(item: dict, mapping_hash: str) -> list:
     """Two export-shaped rows (tie, th), flagged weak. held_out is always false."""
@@ -298,7 +417,7 @@ def to_teach_queue(items: list, k: int, mapping: dict, benchmark: bool = False, 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("corpus", choices=["cga_wiki", "cga_cmv", "conda", "civil_comments"]); ap.add_argument("path")
+    ap.add_argument("corpus", choices=["cga_wiki", "cga_cmv", "conda", "civil_comments", "cad", "prosocial"]); ap.add_argument("path")
     ap.add_argument("--out"); ap.add_argument("--mapping", default=DEFAULT_MAPPING); ap.add_argument("--limit", type=int); ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--to-teach-queue"); ap.add_argument("--k", type=int, default=200)
     ap.add_argument("--benchmark", action="store_true", help="treat the corpus as an outside benchmark: Teach ids land in the held-out side and nothing is written for training")
@@ -313,6 +432,10 @@ def main(argv=None):
         items, stats = load_cga(o.path, o.corpus, mapping, o.limit, o.seed)
     elif o.corpus == "conda":
         items, stats = load_conda(o.path, mapping, o.limit, o.seed)
+    elif o.corpus == "cad":
+        items, stats = load_cad(o.path, mapping, o.limit, o.seed)
+    elif o.corpus == "prosocial":
+        items, stats = load_prosocial(o.path, mapping, o.limit, o.seed)
     else:
         items, stats = load_civil(o.path, mapping, o.limit, o.seed)
     print(f"{o.corpus}: {len(items)} items {stats}; mapping hash {mh[:12]}; licence: {LICENCES[o.corpus]}")

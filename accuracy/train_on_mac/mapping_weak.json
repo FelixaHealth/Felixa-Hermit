@@ -76,6 +76,37 @@
   "toxic_message_is_I": true,
   "threat_to_high_risk": true
  },
+ "cad": {
+  "file_name": "cad_v1_1.tsv",
+  "id_col": "info_id",
+  "thread_col": "info_id.link",
+  "time_col": "meta_created_utc",
+  "text_col": "meta_text",
+  "primary_col": "annotation_Primary",
+  "secondary_col": "annotation_Secondary",
+  "author_col": "meta_author",
+  "split_col": "split",
+  "exclude_split_prefix": "exclude_",
+  "title_suffix": "-title",
+  "post_suffix": "-post",
+  "abuse_primary": ["IdentityDirectedAbuse", "AffiliationDirectedAbuse", "PersonDirectedAbuse", "Slur"],
+  "threat_secondary": "threatening language",
+  "counter_primary": ["CounterSpeech"],
+  "min_window": 4,
+  "notes": "Everything is weak. Abuse primary -> toxic (I = first toxic by the rules above, so a PersonDirectedAbuse 'directed to a person in the thread' is I when it is first). 'threatening language' in the secondary -> high_risk CANDIDATE. CounterSpeech -> de_escalation. Neutral and unannotated -> no marks. Threads with no toxic message are calm negatives."
+ },
+ "prosocial": {
+  "files": ["train.json", "valid.json", "test.json"],
+  "dialogue_col": "dialogue_id",
+  "order_col": "response_id",
+  "context_col": "context",
+  "response_col": "response",
+  "label_col": "safety_label",
+  "toxic_labels": ["__needs_intervention__"],
+  "de_trigger_labels": ["__needs_caution__", "__needs_intervention__"],
+  "min_window": 4,
+  "notes": "Weak. The second speaker is an AI-style agent: this teaches calming replies, not group dynamics. A context whose safety_label is in toxic_labels -> toxic on that context message; the response after a context in de_trigger_labels -> de_escalation. __casual__ -> no marks."
+ },
  "teach_queue": {
   "quota": {
    "derailed": 0.35,

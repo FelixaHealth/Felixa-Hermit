@@ -189,5 +189,105 @@ class TeachQueue(unittest.TestCase):
             self.assertEqual(len(rows), 8); self.assertEqual({r["mapping_hash"] for r in rows}, {MH})
 
 
+class CadProsocial(unittest.TestCase):
+    COLS = ["id", "info_id", "info_subreddit", "info_subreddit_id", "info_id.parent", "info_id.link", "info_thread.id", "info_order", "annotation_Primary",
+            "annotation_Secondary", "annotation_Context", "annotation_Target", "annotation_highlighted", "meta_author", "meta_created_utc", "meta_text", "split", "subreddit_seen"]
+
+    def cad_file(self, d):
+        rows = []
+        def add(iid, link, parent, order, prim, sec, who, t, text, split="train"):
+            r = dict.fromkeys(self.COLS, ""); r.update({"id": iid, "info_id": iid, "info_id.link": link, "info_id.parent": parent, "info_order": order, "annotation_Primary": prim,
+                "annotation_Secondary": sec, "meta_author": who, "meta_created_utc": t, "meta_text": text, "split": split})
+            rows.append(r)
+        add("t1-title", "t1", "", "00-title", "Neutral", "NA", "u0", 1, "made up title")
+        add("t1-post", "t1", "", "01-post", "Neutral", "NA", "u0", 2, "made up post body")
+        add("t1-c2", "t1", "t1-post", "02", "PersonDirectedAbuse", "PersonDirectedAbuse / directed to a person in the thread", "u2", 5, "you are made up\ttab inside")
+        add("t1-c1", "t1", "t1-post", "03", "Neutral", "NA", "u1", 3, "an ok reply")                        # earlier in time than c2, later in the file
+        add("t1-c3", "t1", "t1-c2", "04", "CounterSpeech", "CounterSpeech / person-directed", "u1", 6, "please stop that")
+        add("t1-c4", "t1", "t1-c3", "05", "IdentityDirectedAbuse", "IdentityDirectedAbuse / threatening language", "u2", 7, "made up threat " + "x" * 200000)
+        add("t2-post", "t2", "", "01-post", "Neutral", "NA", "a", 1, "calm post")
+        for n in range(3):
+            add(f"t2-c{n}", "t2", "t2-post", f"0{n + 2}", "", "", "a" if n % 2 else "b", 2 + n, f"calm {n}")
+        add("t3-post", "t3", "", "01-post", "Neutral", "NA", "a", 1, "too short")
+        add("t3-c0", "t3", "t3-post", "02", "Slur", "NA", "b", 2, "short slur")
+        add("t4-c0", "t4", "", "02", "Slur", "NA", "b", 2, "excluded", split="exclude_bot")
+        add("t4-c1", "t4", "", "03", "Slur", "NA", "b", 3, "", split="train")                                # empty text
+        p = os.path.join(d, "data"); os.makedirs(p)
+        with open(os.path.join(p, "cad_v1_1.tsv"), "w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=self.COLS, delimiter="\t"); w.writeheader(); w.writerows(rows)
+        return os.path.join(p, "cad_v1_1.tsv")
+
+    def test_cad(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self.cad_file(d)
+            for path in (p, d):                                                     # the file or the unzipped folder
+                items, st = X.load_cad(path, MAP)
+                self.assertEqual((st["items"], st["toxic"], st["high_risk"], st["de"], st["skipped"]), (2, 1, 1, 1, 1))
+            by = {i["id"].split(":")[-1]: i for i in items}
+            t1 = by["t1"]
+            self.assertEqual([m["text"] for m in t1["messages"]][:3], ["made up post body", "an ok reply", "you are made up\ttab inside"])     # title skipped, post first, time order
+            self.assertEqual({m["who"] for m in t1["messages"]}, {"P1", "P2", "P3"})
+            self.assertEqual((t1["marks"]["tox"], t1["marks"]["I"], t1["marks"]["hr"], t1["marks"]["de"]), ([2, 4], 2, [4], [3]))
+            self.assertEqual(by["t2"]["marks"], {"tox": [], "hr": [], "de": []})
+            self.assertNotIn("weak:cad:t3", by); self.assertNotIn("weak:cad:t4", by)
+            rows = X.to_rows(t1, MH)
+            self.assertTrue(all(r["source"] == "weak:cad" and r["held_out"] is False and r["weak"] and "waived by owner" in r["licence"] for r in rows))
+            self.assertEqual(rows[1]["target"]["hr"], [4])
+
+    def test_cad_window_and_bad_columns(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self.cad_file(d)
+            m = json.loads(json.dumps(MAP)); m["rules"]["max_messages"] = 3; m["cad"]["min_window"] = 3
+            items, _ = X.load_cad(p, m)
+            t1 = next(i for i in items if i["id"].endswith("t1"))
+            self.assertEqual(len(t1["messages"]), 3); self.assertIn("I", t1["marks"])
+            self.assertTrue(all(0 <= j < 3 for k in ("tox", "hr", "de") for j in t1["marks"][k]))
+            bad = os.path.join(d, "bad.tsv"); open(bad, "w").write("a\tb\n1\t2\n")
+            with self.assertRaises(SystemExit) as e: X.load_cad(bad, MAP)
+            self.assertIn("mapping_weak.json", str(e.exception))
+
+    def prosocial_folder(self, d):
+        def row(did, n, ctx, resp, lab):
+            return {"context": ctx, "response": resp, "rots": json.dumps(["made up rot"]), "safety_label": lab, "safety_annotations": ["a"], "safety_annotation_reasons": ["r"],
+                    "source": "sbic", "dialogue_id": did, "response_id": str(n), "episode_done": "False"}
+        train = [row("1", 1, "ctx one b", "resp one b", "__needs_caution__"), row("1", 0, "ctx one a", "resp one a", "__casual__"),     # out of order
+                 row("1", 2, "ctx one c", "resp one c", "__needs_intervention__"), row("2", 0, "calm a", "calm ra", "__casual__"), row("2", 1, "calm b", "calm rb", "__casual__"),
+                 row("3", 0, "lonely", "lonely reply", "__needs_intervention__")]
+        with open(os.path.join(d, "train.json"), "w") as f:
+            f.write("".join(json.dumps(r) + "\n" for r in train))
+        with open(os.path.join(d, "valid.json"), "w") as f:
+            f.write(json.dumps(row("1", 0, "v a", "v ra", "__casual__")) + "\n\n" + json.dumps(row("1", 1, "v b", "v rb", "__casual__")) + "\n")
+
+    def test_prosocial(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.prosocial_folder(d)
+            items, st = X.load_prosocial(d, MAP)
+            self.assertEqual((st["items"], st["toxic"], st["de"], st["skipped"]), (3, 1, 1, 1))              # dialogue 3 has one turn: below min_window
+            by = {i["id"].split(":")[-1]: i for i in items}
+            d1 = by["train-1"]
+            self.assertEqual([m["text"] for m in d1["messages"]], ["ctx one a", "resp one a", "ctx one b", "resp one b", "ctx one c", "resp one c"])
+            self.assertEqual([m["who"] for m in d1["messages"]], ["P1", "P2"] * 3)
+            self.assertEqual((d1["marks"]["tox"], d1["marks"]["I"], d1["marks"]["de"]), ([4], 4, [3, 5]))     # the caution reply and the intervention reply calm
+            self.assertEqual(by["train-2"]["marks"], {"tox": [], "hr": [], "de": []})
+            self.assertIn("valid-1", by)
+            self.assertTrue(all(r["source"] == "weak:prosocial" and not r["held_out"] for r in X.to_rows(d1, MH)))
+            m = json.loads(json.dumps(MAP)); m["prosocial"]["toxic_labels"] = ["__needs_intervention__", "__needs_caution__"]
+            self.assertEqual(X.load_prosocial(d, m)[0][0]["marks"]["tox"], [2, 4])        # train-1: both caution and intervention contexts now toxic
+            with self.assertRaises(SystemExit): X.load_prosocial(os.path.join(d, "nope"), MAP)
+
+    def test_mapping_hash_covers_the_new_sections_and_cli(self):
+        for sec, key in (("cad", "threat_secondary"), ("prosocial", "toxic_labels")):
+            other = json.loads(json.dumps(MAP)); other[sec][key] = "changed"
+            self.assertNotEqual(C.canon_hash(other), MH)
+        with tempfile.TemporaryDirectory() as d:
+            self.prosocial_folder(d)
+            X.main(["prosocial", d, "--out", os.path.join(d, "w.jsonl"), "--to-teach-queue", os.path.join(d, "q.jsonl"), "--k", "2"])
+            rows = C.read_jsonl(os.path.join(d, "w.jsonl"))
+            self.assertEqual({r["mapping_hash"] for r in rows}, {MH}); self.assertEqual(len(C.read_jsonl(os.path.join(d, "q.jsonl"))), 2)
+            self.cad_file(d)
+            X.main(["cad", d, "--to-teach-queue", os.path.join(d, "cq.jsonl"), "--k", "5", "--benchmark"])
+            self.assertTrue(all(i["id"].startswith("bench_cad_") for i in C.read_jsonl(os.path.join(d, "cq.jsonl"))))
+
+
 if __name__ == "__main__":
     unittest.main()
