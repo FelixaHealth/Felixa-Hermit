@@ -4,6 +4,13 @@ import common as C, publish_model as PM, run_pipeline as P
 from test_pipeline import FakeMac, write_inputs, factory, cfg_for, registry
 
 
+def _tok(d):
+    tok = os.path.join(d, "base_tokenizer"); os.makedirs(tok, exist_ok=True)
+    for name in P.TOKENIZER_FILES:
+        open(os.path.join(tok, name), "w").write("{}")
+    return tok
+
+
 class FakeHttp:
     def __init__(self, status=200):
         self.status, self.calls = status, []
@@ -75,6 +82,7 @@ class PipelineHook(unittest.TestCase):
         out = []
         ctx = P.Ctx(cfg, runner=FakeMac(), client_factory=factory(held, tuned_change), now=lambda: "2026-11-27", out=out.append, workdir_base=d)
         ctx.http, ctx.env = http, {"HERMIT_KEY": "secret-key"}
+        ctx.tokenizer_dir = _tok(d)
         return P.run_pipeline(ctx), out
 
     def test_a_passing_run_publishes_the_entry_then_the_active_model(self):
@@ -122,6 +130,7 @@ class PipelineHook(unittest.TestCase):
             # a second passing version, then roll back to v1
             ctx = P.Ctx(cfg, runner=FakeMac(), client_factory=factory(held, lambda i, m: m), now=lambda: "2026-11-28", out=lambda s: None, workdir_base=d)
             ctx.http, ctx.env = h, {"HERMIT_KEY": "secret-key"}
+            ctx.tokenizer_dir = _tok(d)
             P.run_pipeline(ctx)
             reg = registry(d)
             self.assertEqual(reg["active"], "v2")

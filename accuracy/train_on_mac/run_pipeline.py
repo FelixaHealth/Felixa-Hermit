@@ -90,6 +90,30 @@ class Ctx:
         self.out(s)
 
 
+TOKENIZER_FILES = ("tokenizer.json", "tokenizer_config.json", "vocab.json", "merges.txt", "generation_config.json")
+
+
+def copy_base_tokenizer(ctx, hf: str, fused: str):
+    """mlx-lm writes a tokenizer_config.json that the llama.cpp converter's older transformers cannot read (found on the Mac, 2026-11-27: 'list' object has no attribute 'keys').
+    The tokenizer does not change in LoRA training, so the base model's own files replace the written ones before conversion."""
+    if ctx.dry:
+        ctx.say(f"  (copy the base tokenizer files of {hf} into {fused} before converting)")
+        return
+    src = getattr(ctx, "tokenizer_dir", None)
+    if src is None:
+        from huggingface_hub import snapshot_download
+        src = snapshot_download(hf, allow_patterns=list(TOKENIZER_FILES), local_files_only=True)
+    os.makedirs(fused, exist_ok=True)
+    n = 0
+    for name in TOKENIZER_FILES:
+        f = os.path.join(src, name)
+        if os.path.exists(f):
+            shutil.copyfile(f, os.path.join(fused, name)); n += 1
+    if not n:
+        raise PipelineError(f"No tokenizer files found for {hf} in {src}. Download the base model first.")
+    ctx.say(f"  base tokenizer files copied ({n})")
+
+
 def _publisher(ctx) -> "PM.Publisher":
     return PM.Publisher(ctx.cfg.get("publish"), ctx.p(ctx.cfg["paths"]["workdir"], "publish_outbox"), http=getattr(ctx, "http", None), env=getattr(ctx, "env", None))
 
@@ -273,6 +297,7 @@ def serve(ctx: Ctx, run_dir: str, model_key: str, adapter_dir: str, ollama_name:
         if m.get("quantized"):
             fuse.append("--de-quantize")          # a 4-bit QLoRA base is merged in 16-bit, then re-quantised for Ollama
         ctx.run(fuse)
+        copy_base_tokenizer(ctx, m["hf"], fused)
         ctx.run([sv.get("convert_python") or sys.executable, os.path.join(lc, "convert_hf_to_gguf.py"), fused, "--outfile", f16, "--outtype", "f16"])
         ctx.run([os.path.join(lc, "build", "bin", "llama-quantize"), f16, q, sv["quant"]])
         text = modelfile_text("fuse", m["ollama"], os.path.abspath(q), adapter_dir)

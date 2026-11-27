@@ -52,6 +52,10 @@ def ctx_for(d, mac, held, tuned_change, path="fuse", dry=False, day="2026-11-27"
     out = []
     ctx = P.Ctx(cfg_for(d, path), runner=mac, dry=dry, client_factory=factory(held, tuned_change), now=lambda: day, out=out.append, workdir_base=d)
     ctx.log = out
+    tok = os.path.join(d, "base_tokenizer"); os.makedirs(tok, exist_ok=True)
+    for name in P.TOKENIZER_FILES:
+        open(os.path.join(tok, name), "w").write("{}")
+    ctx.tokenizer_dir = tok
     return ctx
 
 
@@ -83,6 +87,7 @@ class Orchestration(unittest.TestCase):
             y = open(os.path.join(d, "runs/v1/adapters/stage0/lora_config.yaml")).read()
             self.assertIn("rank: 16", y); self.assertIn("scale: 2.0", y)
             self.assertTrue(any(c[0].endswith("llama-quantize") for c in mac.cmds))
+            self.assertTrue(os.path.exists(os.path.join(d, "runs/v1/fused/tokenizer_config.json")))      # base tokenizer copied in before the conversion
             mf = open(os.path.join(d, "runs/v1/Modelfile")).read()
             self.assertTrue(mf.startswith("FROM ") and "model.gguf" in mf and "<|im_end|>" in mf)
             reg = registry(d)
@@ -114,6 +119,8 @@ class Orchestration(unittest.TestCase):
                 return factory(held, lambda i, m: m)(model)
             for _ in range(2):
                 ctx = P.Ctx(cfg_for(d), runner=FakeMac(), client_factory=fac, now=lambda: "2026-11-27", out=lambda s: None, workdir_base=d)
+                ctx.tokenizer_dir = os.path.join(d, "base_tokenizer"); os.makedirs(ctx.tokenizer_dir, exist_ok=True)
+                open(os.path.join(ctx.tokenizer_dir, "tokenizer.json"), "w").write("{}")
                 P.run_pipeline(ctx)
             self.assertEqual(made.count("qwen2.5:7b"), 1)
 
