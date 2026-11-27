@@ -37,6 +37,13 @@ Short note for every chat and every engineer who works on Felixa Hermit. The det
 - The policy list is kept per workspace.
 - Findings are candidates; confirmation by a person and storage are a later step.
 
+## Fine-tuning data and licences (decided 2026-11-27)
+
+- The owner said data licences do not matter and the public datasets may be used. Manifests record each licence as stated and mark it 'waived by owner'. Publishing still needs a citation for every source, and some datasets sit behind access forms or platform rules that licence waivers do not remove.
+- Public data is weak or silver: it trains stage 0 only (capped at 60% of training examples), never enters validation, held-out or the human ceiling. A corpus flagged as outside benchmark stays out of training completely.
+- Teacher labels from Claude are silver. The held-out set and the gold set stay human-only.
+- Training happens on the Mac (mlx-lm, Apple silicon). A rented Nvidia GPU path is not built.
+
 ## Not changed, on purpose
 
 - The frozen Pattern Library and every published result, with one exception: on 2026-11-26 the owner approved adding 12 patterns (34 in all), and later the same day 5 more (39 in all). The original 22 are unchanged and their results are identical on the eval sets. The 17 are new and not validated on real chats. See `docs/PATTERN_ADDITIONS_2026-11-26.md`.
