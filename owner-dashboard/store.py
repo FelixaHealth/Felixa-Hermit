@@ -53,6 +53,10 @@ def conn():
         c.execute("INSERT OR IGNORE INTO users(email,pw_hash,totp_secret,totp_last,is_owner,created) SELECT email,pw_hash,totp_secret,totp_last,1,created FROM owners")
         c.execute("DROP TABLE owners"); c.commit()
     c.execute("UPDATE usage SET service='hermit_engine' WHERE service='felixa_engine'")
+    ocols = {r[1] for r in c.execute("PRAGMA table_info(orgs)")}               # pilot controls: when a trial ends, a monthly cost cap, whether teaching data may be kept
+    if "trial_end" not in ocols: c.execute("ALTER TABLE orgs ADD COLUMN trial_end INTEGER")
+    if "cap_cents" not in ocols: c.execute("ALTER TABLE orgs ADD COLUMN cap_cents INTEGER NOT NULL DEFAULT 0")
+    if "share_teaching" not in ocols: c.execute("ALTER TABLE orgs ADD COLUMN share_teaching INTEGER NOT NULL DEFAULT 0")
     for tbl, pk in (("keys", "id"), ("org_sources", "rowid")):              # keys saved before encryption existed are encrypted now
         for r in c.execute(f"SELECT {pk} k, secret FROM {tbl}").fetchall():
             if not vault.is_encrypted(r["secret"]): c.execute(f"UPDATE {tbl} SET secret=? WHERE {pk}=?", (vault.seal(r["secret"]), r["k"]))
@@ -85,7 +89,10 @@ def set_totp_last(email, counter):
         c.execute("UPDATE users SET totp_last=? WHERE email=?", (counter, email.lower()))
 
 def memberships_of(email):
-    """{org_id: role} for a customer."""
+    """{org_id: role} for a customer, only for organizations that are open (not Paused, trial not ended)."""
+    return {k: v for k, v in all_memberships(email).items() if access(k) is None}
+
+def all_memberships(email):
     with db() as c:
         return {r["org_id"]: r["role"] for r in c.execute("SELECT org_id, role FROM memberships WHERE email=?", (email,))}
 
@@ -209,7 +216,7 @@ def drop_session(th):
 # ---- organizations
 def add_org(org_id, name, region, plan="Team", status="Active"):
     with db() as c:
-        c.execute("INSERT INTO orgs VALUES(?,?,?,?,?,?)", (org_id, name, region, plan, status, int(time.time())))
+        c.execute("INSERT INTO orgs(id,name,region,plan,status,created) VALUES(?,?,?,?,?,?)", (org_id, name, region, plan, status, int(time.time())))
 
 def add_workplace(org_id, name, people=0, status="Active"):
     with db() as c:
@@ -307,7 +314,7 @@ def overview(org_ids=None, owner=True):
             u = _usage_rows(c, "AND w.org_id=?", [o["id"]])
             orgs.append({"id": o["id"], "name": o["name"], "region": o["region"], "plan": o["plan"], "status": o["status"], "workplaces": wps["n"],
                          "people": wps["p"], "tokens": u["tokens"], "cost": u["cost"], "last_active": _ago(last), "last_ts": last or 0,
-                         "runs_week": sg["n"], "flags_week": sg["f"], "high_week": sg["h"], "app_version": (fl["av"] if fl else "") or "", "reader": (fl["rd"] if fl else "") or ""})
+                         "runs_week": sg["n"], "flags_week": sg["f"], "high_week": sg["h"], "state": org_state(o), "trial_end": o["trial_end"], "cap_cents": o["cap_cents"], "share_teaching": bool(o["share_teaching"]), "app_version": (fl["av"] if fl else "") or "", "reader": (fl["rd"] if fl else "") or ""})
         ids = [o["id"] for o in orgs]; ph = ",".join("?" * len(ids)) or "''"
         flags = c.execute(f"SELECT COALESCE(SUM(s.low+s.medium+s.high+s.held),0) f FROM stats s JOIN workplaces w ON w.id=s.workplace_id WHERE s.ts>=? AND w.org_id IN ({ph})", [wk, *ids]).fetchone()["f"]
         t = c.execute(f"SELECT COUNT(*) FROM workplaces WHERE org_id IN ({ph})", ids).fetchone()[0]
@@ -641,3 +648,72 @@ def org_sources(org_id):
 
 def org_source_secrets(org_id):
     with db() as c: return {r["source"]: vault.unseal(r["secret"]) for r in c.execute("SELECT source, secret FROM org_sources WHERE org_id=?", (org_id,))}
+
+
+# ---- pilot controls: Pause really stops access, a trial can end, and a monthly cap stops new reads. The owner sets them; nothing here touches the numbers already recorded.
+TRIAL_DAYS = 28
+
+def org_state(o):
+    """Active, Trial, Paused or Expired (a Trial whose end date has passed)."""
+    if o["status"] == "Trial" and o["trial_end"] and o["trial_end"] < int(time.time()): return "Expired"
+    return o["status"]
+
+def access(org_id):
+    """None when the organization may sign in, send numbers and read chats. Otherwise the plain reason."""
+    with db() as c: o = c.execute("SELECT status, trial_end FROM orgs WHERE id=?", (str(org_id or ""),)).fetchone()
+    if not o: return None                      # an unknown organization is the route's own error, not a pause
+    st = org_state(o)
+    if st == "Paused": return "This organization is paused"
+    if st == "Expired": return "The trial has ended"
+    return None
+
+def month_cost_cents(org_id, days=30):
+    """What the customer would be billed for reading in the last `days`: AI cost plus fees, Live and Reports. Used for the cap."""
+    s = get_settings(); since = int(time.time()) - days * DAY
+    with db() as c:
+        return (_line(c, org_id, "live", days, since, s["live_markup_pct"], s["live_per_1k_cents"])["usage_cents"]
+                + _line(c, org_id, "report", days, since, s["report_markup_pct"], s["report_per_1k_cents"])["usage_cents"])
+
+def cap_reached(org_id):
+    with db() as c: o = c.execute("SELECT cap_cents FROM orgs WHERE id=?", (str(org_id or ""),)).fetchone()
+    return bool(o and o["cap_cents"] and month_cost_cents(org_id) >= o["cap_cents"])
+
+def org_limits(org_id):
+    with db() as c: o = c.execute("SELECT status, trial_end, cap_cents, share_teaching FROM orgs WHERE id=?", (org_id,)).fetchone()
+    return {"status": o["status"], "state": org_state(o), "trial_end": o["trial_end"], "cap_cents": o["cap_cents"], "share_teaching": bool(o["share_teaching"])} if o else None
+
+def set_org_limits(org_id, status=None, trial_end="keep", cap_cents=None, share_teaching=None):
+    """Owner only (the route checks). trial_end is a whole number of seconds, or None for no end. cap_cents 0 means no cap."""
+    with db() as c:
+        if not c.execute("SELECT 1 FROM orgs WHERE id=?", (org_id,)).fetchone(): raise ValueError("unknown organization")
+        if status is not None:
+            if status not in ("Active", "Trial", "Paused"): raise ValueError("status must be Active, Trial or Paused")
+            c.execute("UPDATE orgs SET status=? WHERE id=?", (status, org_id))
+        if trial_end != "keep":
+            if trial_end is not None and (isinstance(trial_end, bool) or not isinstance(trial_end, int) or not 0 < trial_end < 4102444800): raise ValueError("trial end is not a valid date")
+            c.execute("UPDATE orgs SET trial_end=? WHERE id=?", (trial_end, org_id))
+        if cap_cents is not None:
+            if isinstance(cap_cents, bool) or not isinstance(cap_cents, int) or not 0 <= cap_cents <= 10**7: raise ValueError("the cap must be whole cents, 0 or more")
+            c.execute("UPDATE orgs SET cap_cents=? WHERE id=?", (cap_cents, org_id))
+        if share_teaching is not None:
+            if not isinstance(share_teaching, bool): raise ValueError("teaching must be true or false")
+            c.execute("UPDATE orgs SET share_teaching=? WHERE id=?", (int(share_teaching), org_id))
+    return org_limits(org_id)
+
+def teaching_consent(org_id):
+    """May masked examples from this organization be kept for teaching? Off by default. The Teach pipeline asks this before it keeps anything."""
+    with db() as c: o = c.execute("SELECT share_teaching FROM orgs WHERE id=?", (str(org_id or ""),)).fetchone()
+    return bool(o and o["share_teaching"]) and access(org_id) is None
+
+def create_org(name, region="US", plan="Team", status="Trial"):
+    """A new organization with a url-safe id. A Trial gets an end date TRIAL_DAYS from now."""
+    name = re.sub(r"\s+", " ", str(name or "")).strip()
+    if not 2 <= len(name) <= 80: raise ValueError("Give the organization a name (2 to 80 characters)")
+    if region not in ("US", "EU"): raise ValueError("region must be US or EU")
+    if status not in ("Active", "Trial", "Paused"): raise ValueError("status must be Active, Trial or Paused")
+    base = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:40] or "org"; oid, n = base, 1
+    with db() as c:
+        while c.execute("SELECT 1 FROM orgs WHERE id=?", (oid,)).fetchone(): n += 1; oid = f"{base}-{n}"
+        c.execute("INSERT INTO orgs(id,name,region,plan,status,created,trial_end) VALUES(?,?,?,?,?,?,?)",
+                  (oid, name, region, str(plan or "Team")[:40], status, int(time.time()), int(time.time()) + TRIAL_DAYS * DAY if status == "Trial" else None))
+    return oid

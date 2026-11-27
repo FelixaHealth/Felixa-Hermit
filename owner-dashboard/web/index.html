@@ -32,6 +32,9 @@
     <button class="ibtn" id="wide" aria-label="Expand" aria-pressed="false" title="Expand">&#10530;</button><button class="ibtn" id="close" aria-label="Close" title="Close (Esc)">&#10005;</button></div>
    <div id="pbody" aria-live="polite"></div></aside>
  </div>
+ <section class="card" id="newo" hidden><div class="ch"><h2>New organization</h2></div>
+  <div class="row"><input id="no-name" type="text" maxlength="80" placeholder="Organization name" aria-label="Organization name"><select id="no-region" aria-label="Region"><option value="US">US</option><option value="EU">EU</option></select>
+   <select id="no-status" aria-label="Status"><option value="Trial">Trial, 28 days</option><option value="Active">Active</option></select><button class="ibtn pri" id="no-add">Create</button><span class="muted" id="no-msg" role="status"></span></div></section>
  <section class="card" id="audit" hidden><div class="ch"><h2>Sign-ins and changes</h2><span class="grow"></span><span class="note">Audit log, newest first</span></div><div id="auditlist"></div></section>
  <section class="card" id="keys" hidden><h2>Keys</h2><p class="muted">Every key of the Felixa apps. Nothing works until you allow it for an organization or a workplace.</p><div id="keylist"></div>
   <div class="actions"><h4>Remember a key</h4><div class="row"><select id="kkind" aria-label="Kind"><option value="radar_source">Radar source</option><option value="discord_bot">Discord bot</option><option value="youtube">YouTube</option><option value="reddit">Reddit</option><option value="other">Other</option></select><input type="text" id="klabel" maxlength="80" placeholder="Label, for example Radar bot, main office"><input type="password" id="ksecret" autocomplete="off" placeholder="The key" aria-label="The key"><button class="ibtn" id="kadd">Remember</button></div><p class="muted" id="kmsg" role="status"></p></div></section>

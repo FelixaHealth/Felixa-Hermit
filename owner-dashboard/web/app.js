@@ -46,7 +46,7 @@ async function load() {
     $('empty').hidden = d.organizations.length > 0;
     clear($('orgs')).append(...d.organizations.map(o => {
       const tr = h('tr', {tabindex: 0, role: 'button', 'aria-label': 'Show workplaces of ' + o.name},
-        h('td', {}, o.name), h('td', {}, o.region), h('td', {}, o.plan), h('td', {}, h('span', {class: 'st ' + o.status}, o.status)),
+        h('td', {}, o.name), h('td', {}, o.region), h('td', {}, o.plan), h('td', {}, h('span', {class: 'st ' + (o.state || o.status), title: o.trial_end ? 'Trial ends ' + new Date(o.trial_end * 1000).toLocaleDateString() : ''}, o.state || o.status)),
         h('td', {class: 'n'}, o.workplaces), h('td', {class: 'n'}, fmt(o.people)), ...(me.is_owner ? [h('td', {class: 'n'}, short(o.tokens)), h('td', {class: 'n'}, usd(o.cost)), h('td', {}, READER[o.reader] || o.reader || '–'), h('td', {}, o.app_version ? 'v' + o.app_version : '–')] : []), h('td', {}, o.last_active));
       const go = () => showOrg(tr, o.id);
       tr.addEventListener('click', go); tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
@@ -124,6 +124,28 @@ function sourcesSection(id, post, msg) {
   reload(); return box;
 }
 
+const iso = ts => ts ? new Date(ts * 1000).toISOString().slice(0, 10) : '';
+function limitsSection(id, post, msg) {
+  const box = h('div', {class: 'people'});
+  const load = async () => {
+    try {
+      const d = await api('/api/overview'), o = d.organizations.find(x => x.id === id); if (!o) return;
+      const st = h('select', {'aria-label': 'Status'}, ...['Trial', 'Active', 'Paused'].map(x => h('option', {value: x}, x))); st.value = o.status;
+      const te = h('input', {type: 'date', 'aria-label': 'Trial ends', value: iso(o.trial_end)});
+      const cap = h('input', {type: 'number', min: 0, step: 1, 'aria-label': 'Monthly cost cap in dollars, 0 for none', value: Math.round((o.cap_cents || 0) / 100)});
+      const sh = h('input', {type: 'checkbox', 'aria-label': 'Teaching data allowed'}); sh.checked = !!o.share_teaching;
+      clear(box).append(h('h4', {}, 'Plan and limits' + (o.state && o.state !== o.status ? ' (' + o.state + ')' : '')),
+        h('div', {class: 'row'}, st, h('span', {class: 'note'}, 'Trial ends'), te, h('span', {class: 'note'}, 'Cap $/month'), cap),
+        h('div', {class: 'row'}, h('label', {class: 'row'}, sh, h('span', {}, 'Masked examples may be kept for teaching')),
+          h('button', {class: 'ibtn pri', onclick: async () => {
+            if (!confirm('Save the plan and limits for ' + o.name + '? Paused takes effect on the next request.')) return;
+            const body = {status: st.value, trial_end: te.value ? Math.floor(new Date(te.value + 'T23:59:59Z').getTime() / 1000) : null, cap_cents: Math.round((parseFloat(cap.value) || 0) * 100), share_teaching: sh.checked};
+            try { await post(`/api/orgs/${id}/limits`, body); msg.textContent = 'Saved.'; load(); } catch (e) { msg.textContent = e.message; } }}, 'Save')));
+    } catch (e) { clear(box).append(h('p', {class: 'error'}, 'Could not load the limits.')); }
+  };
+  load(); return box;
+}
+
 function orgActions(id) {
   const msg = h('p', {class: 'muted', role: 'status'}, '');
   const wn = h('input', {type: 'text', maxlength: 80, placeholder: 'New workplace name'});
@@ -137,7 +159,7 @@ function orgActions(id) {
     h('h4', {}, 'Invite a person'),
       h('div', {class: 'row'}, em, rl, h('button', {class: 'ibtn', onclick: async () => { try { const d = await post(`/api/orgs/${id}/invites`, {email: em.value, role: rl.value});
         if (d.added) { msg.textContent = 'That person already has an account and now has access.'; link.hidden = true; } else { link.value = location.origin + d.link; link.hidden = false; link.select(); msg.textContent = 'Send this link to the person. It works once and expires in 3 days.'; people.reload(); } } catch (e) { msg.textContent = e.message; } }}, 'Invite')),
-      link, msg, people, sourcesSection(id, post, msg))];
+      link, msg, ...(ME.is_owner ? [limitsSection(id, post, msg)] : []), people, sourcesSection(id, post, msg))];
 }
 
 function chatForm(org, wid) {

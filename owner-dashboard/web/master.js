@@ -128,7 +128,7 @@
 
   window.masterInit = function () {
     if (!ME || !ME.is_owner) return;
-    $('mtabs').hidden = false; $('mm').hidden = false; $('audit').hidden = false; $('totals').hidden = true; $('h1').textContent = 'Organizations';
+    $('mtabs').hidden = false; $('mm').hidden = false; $('audit').hidden = false; $('newo').hidden = false; $('totals').hidden = true; $('h1').textContent = 'Organizations';
     qa('.mtab').forEach(t => t.addEventListener('click', () => { history.replaceState(null, '', '#' + t.dataset.v); view(t.dataset.v); }));
     addEventListener('hashchange', route);
     qa('.rng').forEach(b => b.addEventListener('click', () => { days = +b.dataset.r; qa('.rng').forEach(x => x.setAttribute('aria-pressed', String(x === b))); loadMaster(); }));
@@ -141,6 +141,9 @@
       if (Object.values(body).some(Number.isNaN)) { msg.textContent = 'Fill in every price.'; return; }
       if (!confirm('Change the prices for every organization?')) return;
       try { await post('/api/price', body); msg.textContent = 'Saved.'; price(); } catch (e) { msg.textContent = e.message; }
+    });
+    $('no-add').addEventListener('click', async () => {
+      const msg = $('no-msg'); try { const r = await post('/api/orgs', {name: $('no-name').value, region: $('no-region').value, status: $('no-status').value}); msg.textContent = 'Created: ' + r.id + '. Invite its admin from the organization panel.'; $('no-name').value = ''; location.reload(); } catch (e) { msg.textContent = e.message; }
     });
     $('d-add').addEventListener('click', async () => {
       const msg = $('d-msg'); try { await post('/api/purchases', {org_id: $('d-org').value, qty: parseInt($('d-qty').value, 10) || 1}); msg.textContent = 'Recorded.'; price(); } catch (e) { msg.textContent = e.message; }

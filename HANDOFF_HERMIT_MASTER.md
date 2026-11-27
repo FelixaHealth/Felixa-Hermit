@@ -21,7 +21,8 @@ Read `HANDOFF_ACCURACY_AND_ENGINE.md` first for the engine and accuracy work. Th
 ## Open decisions (owner)
 1. Provider prices: the app lists Haiku 0.1/0.5 and Sonnet 2/10, `pricing.json` lists 1/5 and 3/15. Pick one pair.
 2. Usage fee: per-1,000-message fee or pass-through (today: pass-through, 0% markup).
-3. Pilot controls (proposed, not built): Pause must cut off sign-in and reads (today it only changes the billing note), a trial end date, a monthly cost and message cap per organization, a New organization form and a Trial/Active/Paused switch in Hermit Master (today organizations are created with `manage.py add-org`).
+3. Pilot controls: BUILT (head after 17c4fd4). Real Pause, trial end date (28 days default), monthly cost cap, New organization form, per-organization teaching consent (`store.teaching_consent`). See `owner-dashboard/README.md`, section Pilot controls.
+3b. Models API: BUILT (`POST /api/models`, `/api/models/active`, Models tab). Contract: `docs/MODELS_API_CONTRACT.md` on `finetune-integration`.
 4. Teaching from live use (proposed, not built): per-organization consent, off by default; moderator verdict (AI right, partly, wrong, unsure) and the fix on each flag; masked windows into the teach queue; owner confirms; fine-tune on the Mac; load into Ollama; measure on held-out rows. Plan: `accuracy/MODERATION_TO_TRAINING.md`. Open question: may masked live text go to Claude or OpenAI as a second reader (suggested: not yet).
 5. OpenAI as a second teacher reader in Teach (today: Claude or word rules only).
 6. A trust and safety company (Firstcheck) wants a pilot. Needs the pilot controls above, a hosted server, and a signed agreement (confidentiality, label ownership, data processing, end date, no training a competing system). Do not hand them the app file or the engine.

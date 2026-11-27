@@ -174,6 +174,7 @@ class Customers(T):
         self.assertEqual(self.call("POST", "/api/orgs/harbor/workplaces", {"name": "X"}, h)[0], 404)
 
     def test_admin_adds_workplace_and_uploads_chat_numbers_only(self):
+        store.set_org_limits("brightkids", status="Active")                      # the demo organization is Paused, and a paused organization cannot sign in
         _, sec, pw = self.make_customer("brightkids", "adm@bk.test", "admin"); h = self.sign_in("adm@bk.test", sec, pw)
         s, d, _ = self.call("POST", "/api/orgs/brightkids/workplaces", {"name": "New group"}, h); self.assertEqual(s, 200)
         self.assertEqual(self.call("POST", "/api/orgs/brightkids/workplaces", {"name": "New group"}, h)[0], 400)
@@ -274,6 +275,7 @@ class Customers(T):
         self.assertEqual(self.call("POST", "/api/keys/reveal", {"id": 99999}, h)[0], 404)
         self.assertEqual(self.call("POST", "/api/keys/add", {"kind": "youtube", "label": "YT", "secret": "short"}, h)[0], 400)
         self.assertEqual(self.call("POST", "/api/keys/add", {"kind": "youtube", "label": "YT", "secret": "AIza" + "x" * 30}, h)[0], 200)
+        store.set_org_limits(org, status="Active")
         _, sec, pw = self.make_customer(org, "keys@cust.test", "admin"); hc = self.sign_in("keys@cust.test", sec, pw)
         for path, body in (("/api/keys/reveal", {"id": k["id"]}), ("/api/keys/add", {"kind": "other", "label": "x", "secret": "12345678"})): self.assertEqual(self.call("POST", path, body, hc)[0], 404)
         self.assertEqual(self.call("GET", "/api/keys", headers=hc)[0], 404)

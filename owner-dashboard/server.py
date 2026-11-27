@@ -174,6 +174,9 @@ class H(BaseHTTPRequestHandler):
             if p.startswith("/api/keys/"): return self._keys_owner(p)
             if p in ("/api/price", "/api/purchases", "/api/addons"): return self._price_owner(p)
             if p in ("/api/models", "/api/models/active"): return self._models_machine(p)
+            if p == "/api/orgs": return self._org_new()
+            m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/limits", p)
+            if m: return self._org_limits(m.group(1))
             if p == "/api/addoncheck": return self._addoncheck()
             if p == "/api/environment/lookup": return self._env_lookup()
             if p == "/api/ollama/fix": return self._ollama_fix()
@@ -204,6 +207,8 @@ class H(BaseHTTPRequestHandler):
         import hmac
         if not hmac.compare_digest(self.headers.get("X-Hermit-Key", ""), config.INGEST_KEY): return self._err(401, "Not allowed")
         b = self._body()
+        why = store.access(b.get("org_id"))
+        if why: return self._err(403, why)
         try:
             if p == "/api/usage":
                 store.record_usage(b.get("org_id"), b.get("workplace"), b.get("service"), b.get("calls", 1), b.get("tokens_in", 0), b.get("tokens_out", 0), b.get("model", ""), mode=b.get("mode", "report"))
@@ -271,11 +276,34 @@ class H(BaseHTTPRequestHandler):
             store.audit("mac", "model.live", None, str(b.get("version"))); return self._json(200, {"result": "active"})
         except ValueError as e: return self._err(400, str(e))
 
+    def _org_new(self):
+        who = self._who()
+        if not who or not who[1]: return self._err(404, "Not found")
+        b = self._body()
+        try: oid = store.create_org(b.get("name"), str(b.get("region") or "US"), str(b.get("plan") or "Team"), str(b.get("status") or "Trial"))
+        except ValueError as e: return self._err(400, str(e))
+        store.audit(who[0], "org.create", oid, str(b.get("name"))[:80]); return self._json(200, {"id": oid})
+
+    def _org_limits(self, org):
+        """Owner only: status (Active, Trial, Paused), trial end, monthly cost cap, teaching consent. Pause takes effect on the next request."""
+        who = self._who()
+        if not who or not who[1]: return self._err(404, "Not found")
+        b = self._body(); kw = {}
+        if "status" in b: kw["status"] = b["status"]
+        if "trial_end" in b: kw["trial_end"] = b["trial_end"]
+        if "cap_cents" in b: kw["cap_cents"] = b["cap_cents"]
+        if "share_teaching" in b: kw["share_teaching"] = b["share_teaching"]
+        if not kw: return self._err(400, "Nothing to change")
+        try: res = store.set_org_limits(org, **kw)
+        except ValueError as e: return self._err(400, str(e))
+        store.audit(who[0], "org.limits", org, ",".join(f"{k}={kw[k]}" for k in kw)); return self._json(200, res)
+
     def _addoncheck(self):
         """The Hermit app asks whether this organization has an optional add-on (Environment research). Same X-Hermit-Key as the usage numbers. Off unless the owner turned it on."""
         import hmac
         if not hmac.compare_digest(self.headers.get("X-Hermit-Key", ""), config.INGEST_KEY): return self._err(401, "Not allowed")
-        b = self._body(); return self._json(200, {"allowed": store.addon_on(str(b.get("org_id") or ""), str(b.get("addon") or ""))})
+        b = self._body(); org = str(b.get("org_id") or "")
+        return self._json(200, {"allowed": store.addon_on(org, str(b.get("addon") or "")) and store.access(org) is None and not store.cap_reached(org)})
 
     def _env_lookup(self):
         """One Environment research for a place name. Needs the add-on on for the organization. Every lookup is recorded as one use and billed per use."""
@@ -283,6 +311,8 @@ class H(BaseHTTPRequestHandler):
         if not hmac.compare_digest(self.headers.get("X-Hermit-Key", ""), config.INGEST_KEY): return self._err(401, "Not allowed")
         b = self._body(); org = str(b.get("org_id") or "")
         if not store.addon_on(org, "environment"): return self._err(403, "Environment research is not turned on for this organization")
+        why = store.access(org) or ("The monthly cost cap is reached" if store.cap_reached(org) else None)
+        if why: return self._err(403, why)
         wp = store.find_workplace(org, str(b.get("workplace") or "")) if b.get("workplace") else None
         r = environment.lookup(b.get("name"), store.org_source_secrets(org))
         if r["status"] != "bad_name":
@@ -400,6 +430,8 @@ class H(BaseHTTPRequestHandler):
     def _chat(self, org, wid):
         who = self._who(); role = self._role(who, org) if who else None
         if role not in ("owner", "admin"): return self._err(404 if not role else 403, "Not found" if not role else "Only an admin can add chats")
+        why = store.access(org) or ("The monthly cost cap is reached" if store.cap_reached(org) else None)
+        if why: return self._err(403, why)
         res = store.workplaces(org, True); wp = next((w for w in (res or {}).get("workplaces", []) if w["id"] == wid), None)
         if not wp: return self._err(404, "Not found")
         n = int(self.headers.get("Content-Length") or 0)
@@ -418,6 +450,9 @@ class H(BaseHTTPRequestHandler):
         self._json(200, {"job": jid})
 
     def _finish(self, email):
+        u = store.get_owner(email)
+        if u and not u["is_owner"] and store.all_memberships(email) and not store.memberships_of(email):
+            store.audit(email, "login.blocked"); return self._err(403, "Your organization is paused or its trial has ended. Contact Felixa.")
         store.audit(email, "login")
         t = auth.new_token()
         store.add_session(auth.token_hash(t), email, config.SESSION_HOURS)

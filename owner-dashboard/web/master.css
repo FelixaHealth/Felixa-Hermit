@@ -86,3 +86,4 @@ body.master .row input[type=number]{width:84px;text-align:right}
 .ollama{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;min-height:34px;border-bottom:1px solid var(--line);margin-bottom:4px}
 
 .envrow{display:grid;grid-template-columns:1fr 1fr 64px;gap:8px;align-items:center;min-height:34px;border-bottom:1px solid rgba(255,194,26,.08)}
+body.master .st.Expired{color:var(--bad);border-color:rgba(255,90,77,.45)}
