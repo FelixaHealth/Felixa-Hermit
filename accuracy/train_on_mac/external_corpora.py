@@ -165,7 +165,7 @@ def load_conda(path: str, mapping: dict, limit: int | None = None, seed: int = 7
     cfg, rules = mapping["conda"], mapping["rules"]
     with open(path, encoding="utf-8", newline="") as f:
         rd = csv.DictReader(f)
-        need = [cfg["conversation_col"], cfg["text_col"], cfg["label_col"]]
+        need = [cfg["conversation_col"], cfg["text_col"], cfg["label_col"], cfg["speaker_col"]] + ([cfg["time_col"]] if cfg.get("time_col") else [])
         missing = [c for c in need if c not in (rd.fieldnames or [])]
         if missing:
             raise SystemExit(f"CONDA column(s) {missing} not found; columns are {rd.fieldnames}. Edit mapping_weak.json (conda.*).")
@@ -174,13 +174,20 @@ def load_conda(path: str, mapping: dict, limit: int | None = None, seed: int = 7
             convs.setdefault(r[cfg["conversation_col"]], []).append(r)
     items, stats = [], {"windows": 0, "toxic_windows": 0, "skipped": 0}
     w, minw = cfg["window"], cfg["min_window"]
+    def _t(r):
+        try:
+            return float(r[cfg["time_col"]])
+        except (KeyError, TypeError, ValueError):
+            return 0.0
     for cid in sorted(convs):
         rows = convs[cid]
+        if cfg.get("time_col"):
+            rows = sorted(rows, key=_t)            # the CSV rows are not in chat order: order each match by chat time
         for start in range(0, len(rows), w):
             win = rows[start:start + w]
             if len(win) < minw:
                 continue
-            msgs = [(r.get(cfg.get("speaker_col") or "", "?") or "?", r[cfg["text_col"]]) for r in win]
+            msgs = [(r[cfg["speaker_col"]] or "?", r[cfg["text_col"]]) for r in win]
             flagged = {j for j, r in enumerate(win) if str(r[cfg["label_col"]]).strip() in cfg["toxic_values"]}
             it = make_item("conda", f"{cid}-{start // w}", msgs, flagged, rules)
             if it is None:

@@ -95,16 +95,18 @@ class CsvCorpora(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "c.csv")
             with open(p, "w", newline="") as f:
-                w = csv.writer(f); w.writerow(["matchId", "utterance", "slot", "intentClass"])
-                for n in range(8):
-                    w.writerow(["m1", f"word {n}", f"s{n % 2}", "E" if n == 5 else "O"])
-                for n in range(5):
-                    w.writerow(["m2", f"calm {n}", f"s{n % 2}", "O"])
+                w = csv.writer(f); w.writerow(["matchId", "utterance", "playerSlot", "chatTime", "intentClass"])
+                rows = [["m1", f"word {n}", f"s{n % 2}", n * 10, "E" if n == 5 else "O"] for n in range(8)]
+                rows += [["m2", f"calm {n}", f"s{n % 2}", n * 10, "O"] for n in range(5)]
+                for r in reversed(rows):                 # the real file is not in chat order
+                    w.writerow(r)
             m = json.loads(json.dumps(MAP)); m["conda"]["window"] = 8
             items, st = X.load_conda(p, m)
             self.assertEqual(st["windows"], 2); self.assertEqual(st["toxic_windows"], 1)
             tox = next(i for i in items if i["marks"]["tox"])
             self.assertEqual((tox["marks"]["tox"], tox["marks"]["I"]), ([5], 5))
+            self.assertEqual([m["text"] for m in tox["messages"]][:3], ["word 0", "word 1", "word 2"])      # ordered by chat time
+            self.assertEqual(len({m["who"] for m in tox["messages"]}), 2)                                   # two different speakers
             bad = os.path.join(d, "bad.csv"); open(bad, "w").write("a,b\n1,2\n")
             with self.assertRaises(SystemExit): X.load_conda(bad, MAP)
 
