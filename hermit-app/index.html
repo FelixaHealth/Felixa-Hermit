@@ -3536,6 +3536,17 @@ html.wl-on,html.wl-on body{overflow:hidden}
 @keyframes wlBtn{0%,100%{box-shadow:0 0 0 1px rgba(255,200,130,.6),0 10px 30px rgba(255,138,31,.34)}50%{box-shadow:0 0 0 1px rgba(255,214,150,.9),0 12px 42px rgba(255,138,31,.62)}}
 @keyframes wlTw{from{opacity:.55}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#welcome *,#welcome::before{animation:none!important;transition:none!important}.wl-logo,.wl-start{opacity:1!important;transform:none!important}.wl-scan,.wl-orbit{display:none}}
+
+/* Install guide */
+#inst-d .inst-b p{margin:0 0 10px;line-height:1.55}
+#inst-d .inst-b ol{margin:6px 0 12px;padding-left:22px;line-height:1.75}
+#inst-d .inst-b li{padding-left:2px}
+#inst-d .inst-ico{vertical-align:-3px}
+#inst-d .inst-note{margin:0 0 6px;font-size:13px;color:#98a2b3}
+#inst-d .inst-addr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}
+#inst-d .inst-addr code{flex:1 1 100%;font-size:11.5px;line-height:1.4;word-break:break-all;background:rgba(255,255,255,.08);border-radius:8px;padding:8px 10px;color:#cfd6e4}
+#inst-d .inst-addr button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,154,60,.7);background:rgba(255,154,60,.14);color:#fff;font-weight:600;font-size:13px;font-family:inherit;cursor:pointer}
+#inst-d .inst-warn{flex:1 1 100%;font-size:12.5px;color:#ffb36b}
 </style>
 <script>/* Tap safety net. On some phones a tap reaches the page as a touch but never becomes a click, so buttons seem dead. If a short tap on a button or link produces no click, the page makes the click itself. A real click that arrives anyway is blocked so nothing runs twice. */
 (function(){
@@ -8516,16 +8527,54 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
     b.addEventListener('click',()=>{ const a=document.createElement('a'); a.href='x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles'; a.target='_top'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); }); }
 })();
 </script>
-<script>/* Progressive web app: offline copy and an Install button. Runs only when the file is served over http or https. */
+<script>/* Progressive web app: offline copy and an Install button. The button always answers: it uses the browser's one-tap install when there is one, and otherwise shows the steps for this device. */
 (function(){
-  var btn=document.getElementById('sbf-inst'), dv=document.getElementById('sbf-instd'), dp=null;
-  var show=function(on){ if(btn) btn.classList.toggle('hide',!on); if(dv) dv.classList.toggle('hide',!on); };
+  var btn=document.getElementById('sbf-inst'), dv=document.getElementById('sbf-instd'), dp=null, dlg=null;
+  function installed(){ try{ return !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)); }catch(e){ return false; } }
+  /* the button shows unless the app is already installed and open as an app */
+  function paint(){ var off=installed(); if(btn){ btn.classList.remove('hide'); btn.style.display=off?'none':''; } if(dv){ dv.classList.remove('hide'); dv.style.display=off?'none':''; } }
+  paint();
   if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
     window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){}); });
   }
-  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); dp=e; show(true); });
-  window.addEventListener('appinstalled',function(){ dp=null; show(false); });
-  if(btn) btn.addEventListener('click',function(){ if(!dp) return; dp.prompt(); dp.userChoice.then(function(){ dp=null; show(false); }); });
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); dp=e; });
+  window.addEventListener('appinstalled',function(){ dp=null; paint(); });
+  function plat(){ var ua=navigator.userAgent||'', tp=navigator.maxTouchPoints||0;
+    var ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&tp>1), edge=/Edg\//.test(ua);
+    return {ios:ios, android:/Android/.test(ua), firefox:/Firefox|FxiOS/.test(ua), edge:edge, chrome:/Chrome|CriOS/.test(ua)&&!edge, safari:/Safari/.test(ua)&&!/Chrome|CriOS|Edg|FxiOS|Firefox/.test(ua), mac:/Macintosh/.test(ua)&&!ios}; }
+  var SHARE='<svg class="inst-ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+  function build(){
+    var P=plat(), framed=false; try{ framed=window.self!==window.top; }catch(e){ framed=true; }
+    var web=/^https?:$/.test(location.protocol), lead, steps, note='Installed, Hermit opens in its own window and keeps a copy to open without a network.';
+    if(framed) lead='You are looking at Felixa Hermit inside another page or app. A browser can install an app only from the app\'s own page, so open it in your browser first, then follow the steps below.';
+    else if(!web) lead='Install works only when the app is opened from a web address, not from a saved file.';
+    else lead='Your browser did not offer a one-tap install here. Use its menu instead:';
+    if(P.ios) steps=['Open this page in <b>Safari</b> (or Chrome).','Tap the <b>Share</b> button '+SHARE+'.','Scroll down and tap <b>Add to Home Screen</b>.','Tap <b>Add</b>. Hermit opens full screen from your home screen.'];
+    else if(P.android&&P.firefox) steps=['Tap the <b>&#8942;</b> menu in Firefox.','Tap <b>Install</b>.','Tap <b>Add</b>.'];
+    else if(P.android) steps=['Tap the <b>&#8942;</b> menu in Chrome.','Tap <b>Install app</b> (or <b>Add to Home screen</b>).','Tap <b>Install</b>.'];
+    else if(P.firefox) { steps=[]; lead='Firefox on a computer cannot install web apps. Open this page in Chrome, Edge or Safari, then follow that browser\'s steps.'; }
+    else if(P.mac&&P.safari) steps=['Open the <b>File</b> menu.','Choose <b>Add to Dock</b>.','Click <b>Add</b>.'];
+    else if(P.chrome||P.edge) steps=['Look for the <b>install icon</b> at the right end of the address bar, or open the <b>&#8942;</b> menu.','Choose <b>Install Felixa Hermit</b> (in Chrome it can sit under <b>Cast, save and share</b>, as <b>Install page as app</b>).','Click <b>Install</b>.'];
+    else steps=['Open your browser\'s menu.','Choose <b>Install app</b> or <b>Add to Home screen</b>.'];
+    var h='<p></p>'+(framed&&web?'<div class="inst-addr"><code></code><button type="button" data-a="open">Open in browser</button><button type="button" data-a="copy">Copy address</button></div>':'')+(steps.length?'<ol>'+steps.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol>':'')+(steps.length?'<p class="inst-note"></p>':'');
+    return {html:h,lead:lead,note:note,addr:framed&&web};
+  }
+  function help(){
+    if(!dlg){ dlg=document.createElement('dialog'); dlg.id='inst-d'; dlg.className='abt'; dlg.setAttribute('aria-labelledby','inst-t');
+      var im=document.querySelector('#about-d .abt-h img'), src=im&&im.getAttribute('src')||'';
+      dlg.innerHTML='<form method="dialog"><div class="abt-h">'+(src?'<img alt="" width="48" height="48">':'')+'<div><b id="inst-t">Install Hermit</b><span>by Felixa</span></div></div><div class="inst-b"></div><button class="abt-x" value="close" autofocus>Close</button></form>';
+      if(src) dlg.querySelector('img').setAttribute('src',src);
+      dlg.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('button[data-a]'); if(!b) return; e.preventDefault();
+        if(b.getAttribute('data-a')==='copy'){ var done=function(){ b.textContent='Copied'; }; try{ navigator.clipboard.writeText(location.href).then(done,function(){ b.textContent='Select the address and copy it'; }); }catch(x){ b.textContent='Select the address and copy it'; } }
+        else { var w=null; try{ w=window.open(location.href,'_blank','noopener'); }catch(x){} if(!w){ var n=dlg.querySelector('.inst-addr'); if(n&&!n.querySelector('.inst-warn')){ var s2=document.createElement('span'); s2.className='inst-warn'; s2.textContent='This view blocked it. Copy the address and paste it into Safari or Chrome.'; n.appendChild(s2); } } } });
+    }
+    var o=build(), box=dlg.querySelector('.inst-b'); box.innerHTML=o.html;
+    box.querySelector('p').textContent=o.lead; var c=box.querySelector('code'); if(c) c.textContent=location.href; var nn=box.querySelector('.inst-note'); if(nn) nn.textContent=o.note;
+    if(!dlg.isConnected) document.body.appendChild(dlg);
+    if(dlg.showModal) { try{ dlg.showModal(); }catch(e){ dlg.setAttribute('open',''); } } else dlg.setAttribute('open','');
+  }
+  if(btn) btn.addEventListener('click',function(){ if(dp){ var d=dp; dp=null; try{ d.prompt(); d.userChoice.then(function(){ paint(); }); }catch(e){ help(); } return; } help(); });
+  window.__installHelp=help;
 })();
 </script>
 <script>(function(){
