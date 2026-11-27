@@ -9,8 +9,8 @@ class Rehearsal(unittest.TestCase):
         rows = weak_rows(30, 30, n_hr=0)
         res = R.build(rows, max_items=40, calm_share=0.4, valid_share=0.2)
         c = res["counts"]
-        self.assertEqual(c["train"], c["calm"] + c["escalated"]); self.assertLessEqual(c["train"], 40)
-        self.assertLessEqual(c["calm"], int(40 * 0.4)); self.assertGreater(c["valid"], 0)
+        self.assertEqual(c["train"], sum(c["by_kind"].values())); self.assertLessEqual(c["train"], 40)
+        self.assertLessEqual(c["by_kind"].get("calm", 0), int(40 * 0.4)); self.assertGreater(c["valid"], 0)
         tr = {json.dumps(e["messages"][1]) for e in res["train"]}
         va = {json.dumps(e["messages"][1]) for e in res["valid"]}
         self.assertFalse(tr & va)                       # no chat in both

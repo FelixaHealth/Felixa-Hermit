@@ -9,7 +9,7 @@ Held-out ids are refused (weak items never carry them)."""
 import argparse, json, os, random, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import common as C, build_dataset as B
+import common as C, build_dataset as B, build_curriculum as BC
 
 
 def is_calm(marks: dict) -> bool:
@@ -17,24 +17,32 @@ def is_calm(marks: dict) -> bool:
 
 
 def build(rows: list, max_items: int = 800, calm_share: float = 0.4, valid_share: float = 0.1, seed: int = 7) -> dict:
+    """Uses the curriculum's own balancing (calm share, high_risk / derailed / toxic kinds in equal parts, corpora taking turns), so a rehearsal tests the real thing."""
     if any(r.get("held_out") for r in rows):
         raise SystemExit("A held-out row is in the weak file. Stage 0 never uses held-out items.")
-    items = B.merge(rows)
+    BC.check_weak_rows(rows)
+    items = BC.weak_items(rows)
     if not items:
         raise SystemExit("No complete weak items (each needs both blocks).")
-    rng = random.Random(seed)
-    ids = sorted(items)
-    valid_ids = {i for i in ids if int(C.sha256_bytes(("rv" + i).encode())[:8], 16) / 0xFFFFFFFF < valid_share}
-    calm = [i for i in ids if i not in valid_ids and is_calm(items[i]["marks"])]
-    esc = [i for i in ids if i not in valid_ids and not is_calm(items[i]["marks"])]
-    rng.shuffle(calm); rng.shuffle(esc)
-    n_calm = min(len(calm), int(max_items * calm_share))
-    n_esc = min(len(esc), max_items - n_calm)
-    pick = calm[:n_calm] + esc[:n_esc]
-    rng.shuffle(pick)
-    val = sorted(valid_ids)[:max(5, int(max_items * valid_share))]
-    return {"train": [B.example(items[i]) for i in pick], "valid": [B.example(items[i]) for i in val],
-            "counts": {"weak_items": len(items), "train": len(pick), "calm": n_calm, "escalated": n_esc, "valid": len(val)}}
+    seen, uniq = set(), []
+    for it in items:                                   # one copy of each chat text across corpora
+        if it["text_hash"] not in seen:
+            seen.add(it["text_hash"]); uniq.append(it)
+    valid_ids = {it["id"] for it in uniq if int(C.sha256_bytes(("rv" + it["id"]).encode())[:8], 16) / 0xFFFFFFFF < valid_share}
+    pool = [it for it in uniq if it["id"] not in valid_ids]
+    pick = BC.balanced_pick(pool, max_items, calm_share, seed)
+    random.Random(seed).shuffle(pick)
+    val = [it for it in uniq if it["id"] in valid_ids]
+    val = BC._hash_order(val, seed)[:max(5, int(max_items * valid_share))]
+    ex = lambda it: B.example({"messages": it["messages"], "marks": it["marks"]})
+    kinds = {}
+    for it in pick:
+        kinds[BC.kind_of(it)] = kinds.get(BC.kind_of(it), 0) + 1
+    corp = {}
+    for it in pick:
+        corp[it["corpus"]] = corp.get(it["corpus"], 0) + 1
+    return {"train": [ex(it) for it in pick], "valid": [ex(it) for it in val],
+            "counts": {"weak_items": len(items), "unique": len(uniq), "train": len(pick), "by_kind": kinds, "by_corpus": corp, "valid": len(val)}}
 
 
 if __name__ == "__main__":
