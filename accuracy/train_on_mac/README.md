@@ -46,3 +46,58 @@ Keep the tuned model only if, on the held-out file, T, I and E are right more of
 
 ## How the tuned model reaches the engine
 The marks task is a separate question from the per-message reading the engine's FEM and TEM use today. The tuned model answers it directly. Two ways to use it: (a) as a third reader in the Teach queue, so the next round of teaching starts from a better first guess; (b) as the engine's marks reader once the held-out numbers beat the current engine. Step (b) needs an adapter in the engine and the owner's decision.
+
+---
+
+# Research pipeline (new)
+
+None of this has run on a Mac yet. It was tested with fakes: `python3 -I -m pytest accuracy/train_on_mac` runs in seconds and needs no Ollama, mlx or network. Start every real run with `--dry-run`.
+
+Rules that hold everywhere
+- Held-out items are fixed by the SHA-256 of the item id. They never train, never validate and never feed the human ceiling.
+- Weak labels are proxies from public corpora. They pretrain (stage 0). They are never gold.
+- Reports hold numbers and ids only. No chat text goes into logs, reports or tests. People are P1, P2.
+
+## One command
+```
+python3 run_pipeline.py init                 # writes pipeline.json
+python3 run_pipeline.py run --dry-run        # prints every command, runs none
+python3 run_pipeline.py run --base 7b        # or 14b for the final model
+python3 run_pipeline.py rollback             # live name goes back to the previous passing version
+```
+Steps: export check, aggregate, build_curriculum, baseline eval (cached), `mlx_lm.lora` stage 0 then stage 1, `mlx_lm.fuse`, GGUF, `ollama create`, eval_report, gate, `models.json`. Settings are in `pipeline.json`: LoRA rank 16, alpha 32 (mlx `scale` 2.0), learning rate 1e-5, loss on the answer only, epochs, seed. `mlx_lm.lora` has no early stopping, so the script trains in chunks, reads the validation loss and keeps the best adapter. A failed or inconclusive model is stored as rejected and never replaces the live model. `--path fuse` (default) fuses, converts with llama.cpp and loads a GGUF. `--path adapter` writes `FROM base` plus `ADAPTER`; mlx adapters are not in the PEFT format Ollama reads, so set `serve.adapter_convert_cmd` first. `run_pipeline.py doctor` lists missing tools.
+
+## aggregate.py: consensus and the human ceiling
+```
+python3 aggregate.py teach_train.jsonl --out agg/ [--method majority|ds] [--gate 0.75]
+```
+Writes `consensus_gold.jsonl` (only blocks with at least 2 raters and agreement above the gate), `needs_adjudication.json`, `agreement.json` (exact and within-1 per T, I, E; Cohen kappa for Toxic, High Risk, De-escalation per message; Krippendorff alpha on T, I, E positions), `raters.json` (reliability, flag for a rater far below the others) and `ceiling.json` (each rater against the consensus of the others). The formulas are in the file header.
+The current export keeps only the latest answer per item. For agreement it needs each row to carry `"teacher_answers": [{"rater": "<opaque id>", "target": {...}}]`. Until the dashboard adds that field, every item has one rater and nothing becomes consensus.
+
+## external_corpora.py and fetch_corpora.sh: weak data
+```
+bash fetch_corpora.sh corpora/
+python3 external_corpora.py cga_wiki corpora/conversations-gone-awry-corpus --out weak_cga_wiki.jsonl
+```
+Adapters for Conversations Gone Awry (wiki and CMV, read as plain JSON, no convokit import), CONDA and Civil Comments. The rule that turns flagged messages into T, I, E lives in `mapping_weak.json` (I = first attack, E = next reply from another person that hits back, T = a short or sarcastic message just before I; null when unsure, or skip the item). Matched calm conversations become negatives with no marks. Every row has source `weak:<corpus>`, `held_out` false and the mapping hash. Column and key names in the mapping are unverified against the real files; the adapters stop with a clear error if one is missing. Licences: Civil Comments CC0, CAD CC BY 4.0, CGA and CONDA unverified (the owner must check before publishing).
+
+**Public corpora in the Teach page.** `--to-teach-queue queue.jsonl` writes the corpus chats in the Teach loader's format, with the weak marks as reader a so a rater confirms or corrects them (`--model` ranks the picks with active_select, otherwise a stratified sample: derailed, calm, rare classes upweighted). The loader accepts only source `sample` or `real`, so the corpus is carried in `origin`, `pattern` and the id prefix `weak_`. Ids are salted so the dashboard's hash rule keeps them out of held-out. Their corrected answers count as gold only when two raters agree: pass `--consensus agg/consensus_gold.jsonl` to `build_curriculum.py`, which drops `weak_` items without it. With `--benchmark` the corpus is an outside benchmark: ids (`bench_`) land in held-out, nothing is written for training, and `build_curriculum.py` never trains on them.
+
+## build_curriculum.py: staged data
+```
+python3 build_curriculum.py teach_train.jsonl --heldout teach_heldout.jsonl --weak weak_*.jsonl --out data/
+```
+`data/stage0/` is weak data, capped (default 60% of all training examples counting gold repeats), balanced by label type and calm vs escalated. `data/stage1/` is gold repeated 3 times, always last. Validation is gold only in both. `manifest.json` has counts, shares, sha256 of every file, mapping hash, seed and licences. It stops without writing if a held-out id is in the training data, a gold id hashes into held-out, or a weak or gold item has the same normalised text as a held-out item. Weak items that copy a gold item are dropped. Weak items with toxic text but no I mark are dropped by default.
+
+## eval_report.py and gate.py: honest measurement
+```
+python3 eval_report.py teach_heldout.jsonl --model qwen2.5:7b --out reports/base [--samples 5] [--preds engine_preds.json] [--ceiling agg/heldout/ceiling.json]
+python3 gate.py reports/base/report.json reports/tuned/report.json
+```
+The report gives T, I, E exact and within 1 and 2 messages, invalid JSON, order violations, Toxic, High Risk and De-escalation precision, recall and F1, false alarms per 100 calm messages, early-warning lead time, strata and a ceiling-normalised score. Every number has a 95% bootstrap interval over chats. `eval_marks.py` still works. The gate passes only if T, I, E are each equal within the interval or better and not lower, at least one improves, High Risk recall is not lower (no slack), Toxic precision is not lower, false alarms and invalid answers are not higher. Under 30 shared chats it prints `low n` and the verdict is inconclusive. Exit code 0 only for a pass.
+
+## active_select.py: what to teach next
+```
+python3 active_select.py pool.json --model qwen2.5:7b --samples 5 --k 100 --out queue.jsonl [--other engine_preds.json]
+```
+Ranks unlabelled chats by disagreement between sampled answers, disagreement with another reader, and rarity (S3, S4 and High Risk candidates count extra), then picks greedily so near-duplicates do not pile up. Each pick has a `reason`. The output loads into the Teach page like `teach_queue.py` output.

@@ -255,6 +255,20 @@ python3 eval_marks.py teach_heldout.jsonl --model hermit-marks
 
 If Ollama does not accept the adapter for your model family, fuse it with `mlx_lm.fuse`, convert to GGUF and use `FROM ./model.gguf`. Check Ollama's current documentation first. Nobody has run this path on the Mac yet.
 
+## C3b. The research pipeline (new, not yet run on the Mac)
+
+The simple commands above still work. For research use, `accuracy/train_on_mac/` now has a staged pipeline. Nothing in it has run on the Mac yet: it was tested only with fakes. Start with `python3 run_pipeline.py run --dry-run` and read every command.
+
+- `aggregate.py`: consensus marks, agreement between teachers, Krippendorff alpha and the **human ceiling**. The current export keeps only each item's latest answer, so it needs an optional `teacher_answers` field on each row to work (see the README there).
+- `external_corpora.py` + `fetch_corpora.sh`: public corpora (Conversations Gone Awry, CONDA, Civil Comments) as **weak** data, and an option to send them to the Teach page for people to confirm or correct. Licences of CGA and CONDA are unverified.
+- `build_curriculum.py`: stage 0 (weak, at most 60% of training examples), stage 1 (gold, three times, always last). Validation and held-out are gold only.
+- `eval_report.py`: bootstrap intervals over chats, per-stratum results, false alarms on calm chats, early-warning lead time, human-ceiling score.
+- `gate.py`: the acceptance rule below with paired intervals. It says "low n" and "inconclusive" under 30 chats.
+- `active_select.py`: picks the chats a person should read next.
+- `run_pipeline.py`: one command, a `models.json` record per model, and `rollback`.
+
+**Weak labels are proxies.** They come from public corpora by a written rule (`mapping_weak.json`), not from a person. They pretrain the model. They never enter the held-out set, the validation set or the human ceiling.
+
 ## C4. What the scorer prints
 
 For T, I and E: how often each lands on the right message. For Toxic and High Risk: precision and recall. It also counts answers that break the T, I, E order and answers that are not valid JSON. Both count as errors.
@@ -275,6 +289,8 @@ Keep the tuned model only if, on the held-out file, all three hold:
 3. Toxic precision does not fall.
 
 Record the version name, the date, the number of training chats and the three scores for every model you keep. Rolling back means pointing Ollama at the previous model name.
+
+`gate.py` applies this rule with 95% intervals (paired bootstrap over chats), also requires false alarms on calm chats and invalid answers not to rise, and never passes a result with fewer than 30 held-out chats. `run_pipeline.py` writes the outcome to `models.json` and moves the live model name only on a pass.
 
 ## C7. Connecting the tuned model to the engine (open decision)
 
