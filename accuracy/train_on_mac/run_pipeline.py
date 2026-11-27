@@ -17,7 +17,7 @@ iterations from epochs, early stopping on GOLD validation loss, seed. mlx_lm.lor
 early_stopping.eval_every iterations, reads the last "Val loss" line of each chunk, keeps the best adapter and stops after `patience` chunks without a gain."""
 import argparse, copy, datetime, json, math, os, re, shutil, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import common as C, aggregate as A, build_curriculum as BC, eval_report as ER, gate as G
+import common as C, aggregate as A, build_curriculum as BC, eval_report as ER, gate as G, publish_model as PM
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULTS = {
@@ -31,6 +31,7 @@ DEFAULTS = {
     "stages": {"stage0": {"epochs": 1}, "stage1": {"epochs": 2}},
     "early_stopping": {"eval_every": 100, "patience": 3, "min_delta": 0.001},
     "eval": {"url": "http://127.0.0.1:11434", "samples": 0, "n_boot": 1000, "min_chats": 30, "engine_preds": None, "seed": 7},
+    "publish": {"enabled": False, "url": "", "key_env": "HERMIT_KEY"},
     "serve": {"path": "fuse", "ollama_name": "hermit-marks", "llama_cpp_dir": None, "quant": "Q4_K_M", "adapter_convert_cmd": None},
 }
 TEMPLATE = ('TEMPLATE """{{- if .System }}<|im_start|>system\n{{ .System }}<|im_end|>\n{{ end }}{{- range .Messages }}<|im_start|>{{ .Role }}\n{{ .Content }}<|im_end|>\n{{ end }}<|im_start|>assistant\n"""\n'
@@ -89,6 +90,10 @@ class Ctx:
         self.out(s)
 
 
+def _publisher(ctx) -> "PM.Publisher":
+    return PM.Publisher(ctx.cfg.get("publish"), ctx.p(ctx.cfg["paths"]["workdir"], "publish_outbox"), http=getattr(ctx, "http", None), env=getattr(ctx, "env", None))
+
+
 # ---- registry (models.json)
 def load_registry(path: str) -> dict:
     if os.path.exists(path):
@@ -145,6 +150,7 @@ def rollback(ctx: Ctx, to: str | None = None) -> str:
         reg["active"] = target
         reg["events"].append({"date": ctx.now(), "event": "rollback", "from": cur["version"], "to": target})
         save_registry(path, reg)
+        ctx.say("  dashboard: " + str(_publisher(ctx).publish_active(target, name)))
     ctx.say(f"live model '{live}' now points at {target} ({name}).")
     return target
 
@@ -399,6 +405,15 @@ def run_pipeline(ctx: Ctx, model_key: str | None = None) -> dict:
     else:
         ctx.say(f"{verdict['verdict'].upper()}: {version} is recorded as rejected. The live model '{cfg['serve']['ollama_name']}' is unchanged.")
     save_registry(reg_path, reg)
+    pub = _publisher(ctx)
+    if pub.enabled:
+        gate_doc = verdict if isinstance(verdict, dict) else None
+        counts = json.load(open(os.path.join(data_dir, "manifest.json")))["counts"] if os.path.exists(os.path.join(data_dir, "manifest.json")) else None
+        entry = PM.build_entry(reg["records"][-1], json.load(open(os.path.join(rep_dir, "report.json"))), gate_doc, counts)
+        ctx.say("  dashboard: " + str(pub.publish_entry(entry)))
+        if passed:
+            ctx.say("  dashboard: " + str(pub.publish_active(version, cfg["serve"]["ollama_name"])))
+        pub.flush()
     return {"version": version, "verdict": verdict["verdict"], "active": reg["active"]}
 
 
