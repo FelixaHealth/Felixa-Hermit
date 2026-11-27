@@ -5,6 +5,7 @@
  <nav class="mtabs" id="mtabs" role="tablist" aria-label="Views" hidden>
   <button role="tab" class="mtab" id="tab-master" aria-selected="true" aria-controls="v-master" data-v="master">Master</button>
   <button role="tab" class="mtab" id="tab-price" aria-selected="false" aria-controls="v-price" data-v="price">Price</button>
+  <button role="tab" class="mtab" id="tab-models" aria-selected="false" aria-controls="v-models" data-v="models">Models</button>
   <button role="tab" class="mtab" id="tab-dist" aria-selected="false" aria-controls="v-dist" data-v="distribution">Distribution</button>
  </nav>
  <span class="badge" id="demo" hidden>Demo data</span><span class="eng" id="eng" hidden></span><span class="who" id="who"></span><a class="link" id="teachlink" href="/teach.html" hidden>Teach</a><a class="link" href="/account.html">Password</a><button class="link" id="out">Sign out</button>
@@ -77,6 +78,11 @@
  <section class="card"><div class="ch"><h2>Deciphier purchases</h2></div><div id="purch"></div></section>
 </div>
 
+<div id="v-models" role="tabpanel" aria-labelledby="tab-models" hidden>
+ <section class="card"><div class="ch"><h2>Reader models trained on the owner's Mac</h2></div><div id="mlive"></div>
+  <div class="scroll"><table class="tbl" id="mtbl"><thead><tr><th>Version</th><th>Date</th><th>Gate</th><th>Status</th><th class="n">Chats trained</th><th class="n">Held-out</th><th class="n">T exact</th><th class="n">I exact</th><th class="n">E exact</th><th class="n">High Risk recall</th><th class="n">False alarms /100</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" id="mnote"></p></section>
+</div>
 <div id="v-dist" role="tabpanel" aria-labelledby="tab-dist" hidden>
  <section class="card"><div class="ch"><h2>How Hermit reaches a customer</h2></div>
   <p class="muted">You publish once. A customer opens a link, installs the app and starts the engine on their side. Each workplace then sends only numbers back here, with its own key. Chat text stays with the customer unless they tick the teaching box.</p>

@@ -2,7 +2,7 @@
 Readers, in order: Ollama (the Hermit engine's AI reader), then the Claude login ONLY when the owner switches it on (HERMIT_CLAUDE_LOGIN=1, for testing, made-up chats), then the word rules (backup).
 HERMIT_READER=auto (default) | ollama | claude_login | rules forces one reader. The Claude login sends the chat text to Anthropic: the owner's switch is the consent, and it is never on by default."""
 import json, os, shutil, subprocess, threading, time, urllib.request, uuid
-import store
+import store, models_registry
 
 BASE = os.environ.get("HERMIT_ENGINE_URL", "http://127.0.0.1:8795").rstrip("/")
 KEYS = {"hermit_engine": "ollama", "claude_login": "claude_cli", "word_rules": "rules"}      # Hermit's name of a reader -> the engine's key
@@ -48,7 +48,9 @@ def _engine(key):
     if key == "rules": return {"key": "rules"}
     e = {"key": key, "reader": "hermit"}
     if key == "claude_cli": e["consent_cloud"] = True
-    elif os.environ.get("HERMIT_OLLAMA_MODEL"): e["model"] = os.environ["HERMIT_OLLAMA_MODEL"]
+    else:
+        m = ollama_model(registry_first=True)             # the live fine-tuned model when the Mac reported one, else the owner's setting, else the engine's default
+        if m and (models_registry.active_model() or os.environ.get("HERMIT_OLLAMA_MODEL")): e["model"] = m
     return e
 
 def _extra(jid, result):
@@ -102,7 +104,9 @@ def analyse(org_id, workplace, filename, data, days=None, timeout=1800):
 
 # ---- Ollama must work: it is the reader that learns from the Teach answers. These check it, and on the machine the dashboard runs on, start it and pull its model.
 def ollama_url(): return (os.environ.get("HERMIT_OLLAMA_URL") or os.environ.get("OLLAMA_URL") or "http://127.0.0.1:11434").rstrip("/")
-def ollama_model(): return os.environ.get("HERMIT_OLLAMA_MODEL") or "qwen2.5:14b"
+def ollama_model(registry_first=True):
+    """The model Hermit asks Ollama for, read on every call: the live model the Mac reported (it passed its gate), else HERMIT_OLLAMA_MODEL, else the default."""
+    return (models_registry.active_model() if registry_first else None) or os.environ.get("HERMIT_OLLAMA_MODEL") or "qwen2.5:14b"
 
 def ollama_status(timeout=3):
     """{reachable, model, model_ready, models, url, advice}: plain words for the owner on what to do when Ollama is not ready."""
@@ -134,7 +138,9 @@ def ollama_fix(cooldown=120):
                 if ollama_status(1)["reachable"]: break
         st = ollama_status(2)
         if st["reachable"] and not st["model_ready"] and now - _fix_at["pull"] > cooldown:
-            _fix_at["pull"] = now; did.append("pulling")
+            _fix_at["pull"] = now
+            if models_registry.active_model(): return {**ollama_status(2), "did": did, "note": "The live model was made on the owner's Mac and cannot be pulled here."}
+            did.append("pulling")
             threading.Thread(target=lambda: subprocess.run([exe, "pull", st["model"]], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL), daemon=True).start()
     return {**ollama_status(2), "did": did}
 

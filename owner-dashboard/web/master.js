@@ -1,8 +1,8 @@
 /* Hermit Master: tabs, activity, versions and readers, audit log, price. For the platform owner. Customers keep the plain dashboard.
    Uses h, api, clear, fmt, usd, short and ME from app.js. */
 (function () {
-  const VIEWS = {master: 'v-master', price: 'v-price', distribution: 'v-dist'};
-  const TABS = {master: 'tab-master', price: 'tab-price', distribution: 'tab-dist'};
+  const VIEWS = {master: 'v-master', price: 'v-price', distribution: 'v-dist', models: 'v-models'};
+  const TABS = {master: 'tab-master', price: 'tab-price', distribution: 'tab-dist', models: 'tab-models'};
   const money = c => '$' + (c / 100).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const ago = ts => { const s = Math.max(0, Math.floor(Date.now() / 1000) - ts); return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : Math.floor(s / 86400) + ' d ago'; };
   const when = ts => new Date(ts * 1000).toLocaleString(undefined, {dateStyle: 'short', timeStyle: 'short'});
@@ -27,6 +27,20 @@
     if (!VIEWS[v]) v = 'master';
     for (const k in VIEWS) { $(VIEWS[k]).hidden = k !== v; $(TABS[k]).setAttribute('aria-selected', String(k === v)); }
     if (v === 'price') price();
+    if (v === 'models') models();
+  }
+  const pct = v => v === null || v === undefined ? '–' : (v * 100).toFixed(1) + '%';
+  async function models() {
+    try {
+      const d = await api('/api/models'), tb = q('#mtbl tbody'); clear(tb);
+      clear($('mlive')).append(h('div', {class: 'ollama'}, h('span', {class: 'dot ' + (d.active ? 'ok' : '')}),
+        h('span', {}, d.active ? `Live: ${d.active.version} (${d.active.ollama_model}), since ${d.active.date}` : 'No fine-tuned model is live. Hermit uses the model set in HERMIT_OLLAMA_MODEL.'), h('span', {})));
+      d.models.forEach(m => { const r = m.report || {}; tb.append(h('tr', {title: m.gate_reason || ''}, h('td', {}, m.version + (m.live ? ' · live' : '')), h('td', {}, m.date),
+        h('td', {}, h('span', {class: 'pill' + (m.gate === 'pass' ? '' : ' warn')}, m.gate)), h('td', {}, m.status), h('td', {class: 'n'}, m.n_train_chats === null || m.n_train_chats === undefined ? '–' : fmt(m.n_train_chats)),
+        h('td', {class: 'n'}, fmt(m.n_heldout_chats || 0)), h('td', {class: 'n'}, pct(r.T_exact)), h('td', {class: 'n'}, pct(r.I_exact)), h('td', {class: 'n'}, pct(r.E_exact)),
+        h('td', {class: 'n'}, pct(r.high_risk_recall)), h('td', {class: 'n'}, r.false_alarms_per_100 === null || r.false_alarms_per_100 === undefined ? '–' : r.false_alarms_per_100.toFixed(1)))); });
+      $('mnote').textContent = d.models.length ? 'Only a model whose gate passed can be live. A gate needs at least 30 held-out chats. Numbers only: no chat text is stored here.' : 'No model reported yet. The owner\'s Mac sends each training run here.';
+    } catch (e) { if (e.message !== 'signed out') fail($('mnote'), 'Could not load the models.'); }
   }
   const route = () => view(location.hash.slice(1));
 

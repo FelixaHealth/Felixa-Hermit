@@ -114,7 +114,7 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/keys":
                 if not is_owner: return self._err(404, "Not found")
                 return self._json(200, {"keys": store.list_keys()})
-            if p in ("/api/activity", "/api/fleet", "/api/audit", "/api/price", "/api/ollama", "/api/addons"):          # Hermit Master: the owner only
+            if p in ("/api/activity", "/api/fleet", "/api/audit", "/api/price", "/api/ollama", "/api/addons", "/api/models"):          # Hermit Master: the owner only
                 if not is_owner: return self._err(404, "Not found")
                 try: days = int((q.get("days") or ["30"])[0])
                 except ValueError: days = 30
@@ -122,6 +122,8 @@ class H(BaseHTTPRequestHandler):
                 if p == "/api/fleet": return self._json(200, store.fleet_summary())
                 if p == "/api/ollama":
                     import engine_connector; return self._json(200, engine_connector.ollama_status())
+                if p == "/api/models":
+                    import models_registry; return self._json(200, models_registry.list_models())
                 if p == "/api/addons": return self._json(200, {"addons": store.list_addons()})
                 if p == "/api/audit": return self._json(200, {"log": store.audit_log(100, (q.get("org") or [None])[0])})
                 return self._json(200, {"settings": store.get_settings(), "price_list": store.price_list(), "billing": store.billing(days), "addons": store.list_addons(), "purchases": store.list_purchases()})
@@ -171,6 +173,7 @@ class H(BaseHTTPRequestHandler):
                 return None if teach_routes.post(self, p, who) else self._err(404, "Not found")
             if p.startswith("/api/keys/"): return self._keys_owner(p)
             if p in ("/api/price", "/api/purchases", "/api/addons"): return self._price_owner(p)
+            if p in ("/api/models", "/api/models/active"): return self._models_machine(p)
             if p == "/api/addoncheck": return self._addoncheck()
             if p == "/api/environment/lookup": return self._env_lookup()
             if p == "/api/ollama/fix": return self._ollama_fix()
@@ -252,6 +255,20 @@ class H(BaseHTTPRequestHandler):
             vals = {k: b[k] for k in store.PRICE_DEFAULTS if k in b}
             if not vals: return self._err(400, "Nothing to change")
             res = store.set_settings(**vals); store.audit(who[0], "price.set", None, ",".join(f"{k}={v}" for k, v in vals.items())); return self._json(200, {"settings": res})
+        except ValueError as e: return self._err(400, str(e))
+
+    def _models_machine(self, p):
+        """The owner's Mac reports a training run (/api/models) and which model is live (/api/models/active). Same X-Hermit-Key as the usage numbers. A 4xx stays in the Mac's outbox."""
+        import hmac, models_registry
+        if not hmac.compare_digest(self.headers.get("X-Hermit-Key", ""), config.INGEST_KEY): return self._err(401, "Not allowed")
+        try:
+            b = self._body(limit=65536)
+            if p == "/api/models":
+                res = models_registry.record(b.get("entry"))
+                if res != "same": store.audit("mac", "model." + res, None, str(b["entry"].get("version")))
+                return self._json(200, {"result": res})
+            models_registry.set_active(b.get("version"), b.get("ollama_model"), b.get("date"))
+            store.audit("mac", "model.live", None, str(b.get("version"))); return self._json(200, {"result": "active"})
         except ValueError as e: return self._err(400, str(e))
 
     def _addoncheck(self):
