@@ -101,3 +101,6 @@ The report gives T, I, E exact and within 1 and 2 messages, invalid JSON, order 
 python3 active_select.py pool.json --model qwen2.5:7b --samples 5 --k 100 --out queue.jsonl [--other engine_preds.json]
 ```
 Ranks unlabelled chats by disagreement between sampled answers, disagreement with another reader, and rarity (S3, S4 and High Risk candidates count extra), then picks greedily so near-duplicates do not pile up. Each pick has a `reason`. The output loads into the Teach page like `teach_queue.py` output.
+
+## Mac setup used on 2026-11-27 (two environments)
+`mlx-lm` and llama.cpp's converter pin different `transformers` versions, so they live in two virtual environments next to the repo: `.venv-train` (mlx-lm) and `.venv-convert` (the converter's requirements). llama.cpp is cloned to `tools/llama.cpp` and only `llama-quantize` is built (CMake, installed with pip). In `pipeline.json` set `serve.llama_cpp_dir` to `tools/llama.cpp` and `serve.convert_python` to `.venv-convert/bin/python`, and run the pipeline with `.venv-train/bin/python run_pipeline.py ...` so `mlx_lm.lora` and `mlx_lm.fuse` are found. The folders are not committed.

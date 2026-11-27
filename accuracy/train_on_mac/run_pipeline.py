@@ -32,7 +32,7 @@ DEFAULTS = {
     "early_stopping": {"eval_every": 100, "patience": 3, "min_delta": 0.001},
     "eval": {"url": "http://127.0.0.1:11434", "samples": 0, "n_boot": 1000, "min_chats": 30, "engine_preds": None, "seed": 7},
     "publish": {"enabled": False, "url": "", "key_env": "HERMIT_KEY"},
-    "serve": {"path": "fuse", "ollama_name": "hermit-marks", "llama_cpp_dir": None, "quant": "Q4_K_M", "adapter_convert_cmd": None},
+    "serve": {"path": "fuse", "ollama_name": "hermit-marks", "llama_cpp_dir": None, "convert_python": None, "quant": "Q4_K_M", "adapter_convert_cmd": None},
 }
 TEMPLATE = ('TEMPLATE """{{- if .System }}<|im_start|>system\n{{ .System }}<|im_end|>\n{{ end }}{{- range .Messages }}<|im_start|>{{ .Role }}\n{{ .Content }}<|im_end|>\n{{ end }}<|im_start|>assistant\n"""\n'
             'PARAMETER stop "<|im_end|>"\nPARAMETER temperature 0\n')
@@ -273,7 +273,7 @@ def serve(ctx: Ctx, run_dir: str, model_key: str, adapter_dir: str, ollama_name:
         if m.get("quantized"):
             fuse.append("--de-quantize")          # a 4-bit QLoRA base is merged in 16-bit, then re-quantised for Ollama
         ctx.run(fuse)
-        ctx.run([sys.executable, os.path.join(lc, "convert_hf_to_gguf.py"), fused, "--outfile", f16, "--outtype", "f16"])
+        ctx.run([sv.get("convert_python") or sys.executable, os.path.join(lc, "convert_hf_to_gguf.py"), fused, "--outfile", f16, "--outtype", "f16"])
         ctx.run([os.path.join(lc, "build", "bin", "llama-quantize"), f16, q, sv["quant"]])
         text = modelfile_text("fuse", m["ollama"], os.path.abspath(q), adapter_dir)
     else:
