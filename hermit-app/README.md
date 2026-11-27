@@ -59,3 +59,13 @@ A policy says which kinds of behaviour a community treats as a breach. The engin
 4. "Analyse a chat" (Pattern Map page): when the page is served by the engine, the file goes to `/api/upload`, `/api/analyse` runs, the job is polled and the map is drawn from the live result. The uploaded chat is deleted afterwards. Otherwise the page says live analysis needs the engine and keeps the snapshot.
 
 `embed_pattern_library.py` copies the engine's Pattern Library into the Behaviour Patterns > Escalation tab (`plib-src`); run it when the library changes.
+
+## Hosting on GitHub Pages (installable app)
+
+`.github/workflows/hermit-pages.yml` publishes the app to GitHub Pages whenever the app files on `main` change (or when it is started by hand under Actions > hermit-app-pages > Run workflow). It publishes only what the app needs, assembled by `hermit-app/make_site.sh`: `index.html`, `manifest.webmanifest`, `sw.js` and the three icons. Nothing else from the repository is published (no scripts, demo chat, figures or engine).
+
+One-time setup, as a repository admin: **Settings > Pages > Build and deployment > Source: GitHub Actions**. The address is `https://<organisation>.github.io/<repository>/`. Everything the app refers to is relative, so it works from that sub-path, and the browser can then offer a real install (Chrome, Edge, Android) or the guide's steps (iPhone: Share > Add to Home Screen).
+
+Be aware: a Pages site is public on GitHub Free, Pro and Team, even when the repository is private. Only GitHub Enterprise Cloud can limit a Pages site to people with access to the repository. The page contains the app code, the Pattern Library and the made-up demo chat. It has no engine behind it, so "Analyse a chat" falls back to the built-in demo and nothing a visitor loads leaves their browser.
+
+Check the site locally before it goes up: `bash hermit-app/make_site.sh _site`, then serve `_site` under a sub-path.
