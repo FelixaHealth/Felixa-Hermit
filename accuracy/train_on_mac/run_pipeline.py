@@ -27,7 +27,7 @@ DEFAULTS = {
     "paths": {"workdir": "runs", "train_export": "teach_train.jsonl", "heldout_export": "teach_heldout.jsonl", "weak": [], "models_json": "models.json"},
     "curriculum": {"weak_max_share": 0.6, "gold_repeat": 3, "valid_share": 0.10, "calm_share": 0.4, "use_consensus": False, "consensus_only": False},
     "aggregate": {"method": "majority", "gate": 0.75},
-    "lora": {"rank": 16, "alpha": 32, "dropout": 0.0, "num_layers": 16, "lr": 1e-5, "batch_size": 2, "max_seq_length": 4096, "mask_prompt": True, "seed": 7},
+    "lora": {"rank": 16, "alpha": 32, "dropout": 0.0, "num_layers": 16, "lr": 1e-5, "batch_size": 1, "grad_accumulation_steps": 2, "grad_checkpoint": True, "max_seq_length": 4096, "mask_prompt": True, "seed": 7},
     "stages": {"stage0": {"epochs": 1}, "stage1": {"epochs": 2}},
     "early_stopping": {"eval_every": 100, "patience": 3, "min_delta": 0.001},
     "eval": {"url": "http://127.0.0.1:11434", "samples": 0, "n_boot": 1000, "min_chats": 30, "engine_preds": None, "seed": 7},
@@ -220,6 +220,10 @@ def lora_cmd(cfg: dict, hf: str, data_dir: str, adapter_dir: str, iters: int, ya
     cmd = ["mlx_lm.lora", "--model", hf, "--train", "--data", data_dir, "--adapter-path", adapter_dir, "-c", yaml_path, "--iters", iters,
            "--batch-size", lo["batch_size"], "--learning-rate", lo["lr"], "--seed", lo["seed"], "--max-seq-length", lo["max_seq_length"],
            "--steps-per-eval", es["eval_every"], "--save-every", es["eval_every"]]
+    if lo.get("grad_accumulation_steps", 1) > 1:
+        cmd += ["--grad-accumulation-steps", lo["grad_accumulation_steps"]]
+    if lo.get("grad_checkpoint"):
+        cmd.append("--grad-checkpoint")                 # trades speed for memory: a long chat at batch 2 ran out of Metal memory on the 48 GB Mac without it
     if lo["mask_prompt"]:
         cmd.append("--mask-prompt")
     if resume:
@@ -382,7 +386,7 @@ def run_pipeline(ctx: Ctx, model_key: str | None = None) -> dict:
         weak_rows = [r for w in pa["weak"] for r in C.read_jsonl(ctx.p(w))]
         man = BC.build(train_rows, weak_rows, held_rows, data_dir, cu["weak_max_share"], cu["gold_repeat"], cfg["lora"]["seed"], cu["valid_share"],
                        cu.get("heldout_share", C.HELD_OUT_SHARE), cu["calm_share"], consensus_rows=C.read_jsonl(cons_path) if cu["use_consensus"] else None,
-                       consensus_only=cu["consensus_only"], inputs={tr_path: C.sha256_file(tr_path), he_path: held_sha})
+                       consensus_only=cu["consensus_only"], inputs={tr_path: C.sha256_file(tr_path), he_path: held_sha}, max_seq_tokens=cfg["lora"]["max_seq_length"] - 396)
         ctx.say(f"  stage0 {man['counts']['stage0_train']} weak, stage1 {man['counts']['stage1_train']} gold, valid {man['counts']['valid']}; weak share {man['shares']['weak_of_all_training_examples']:.0%}")
         n0, n1 = man["counts"]["stage0_train"], man["counts"]["stage1_train"]
         manifest_sha = C.sha256_file(os.path.join(data_dir, "manifest.json"))

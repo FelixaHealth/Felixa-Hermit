@@ -21,6 +21,16 @@ class Rehearsal(unittest.TestCase):
         with self.assertRaises(SystemExit):
             R.build(rows)
 
+    def test_over_long_chats_are_left_out_and_counted(self):
+        rows = weak_rows(20, 20, n_hr=0)
+        long_id = rows[0]["id"]
+        for r in rows:
+            if r["id"] == long_id:
+                r["messages"] = [{"who": "P1", "text": "word " * 4000}] + r["messages"][1:]
+        res = R.build(rows, max_items=40, max_seq_tokens=3700)
+        self.assertGreaterEqual(res["counts"]["too_long_dropped"], 1)
+        self.assertTrue(all(len(json.dumps(e)) < 3700 * 4 for e in res["train"]))
+
     def test_deterministic(self):
         rows = weak_rows(20, 20, n_hr=0)
         self.assertEqual(R.build(rows, 30)["counts"], R.build(rows, 30)["counts"])

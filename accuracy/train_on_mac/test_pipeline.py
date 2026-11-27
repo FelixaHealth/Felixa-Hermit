@@ -199,6 +199,13 @@ class Orchestration(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(d, "models.json")))
 
 
+class LoraFlags(unittest.TestCase):
+    def test_memory_flags_are_on_by_default(self):
+        cmd = P.lora_cmd(P.DEFAULTS, "m", "d", "a", 10, "y.yaml", None)
+        self.assertIn("--grad-checkpoint", cmd); self.assertEqual(str(cmd[cmd.index("--grad-accumulation-steps") + 1]), "2")
+        self.assertEqual(str(cmd[cmd.index("--batch-size") + 1]), "1")
+
+
 class Training(unittest.TestCase):
     def test_early_stopping_keeps_the_best_adapter(self):
         with tempfile.TemporaryDirectory() as d:

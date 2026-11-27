@@ -16,7 +16,7 @@ def is_calm(marks: dict) -> bool:
     return not (marks.get("T") is not None or marks.get("I") is not None or marks.get("E") is not None or marks.get("tox") or marks.get("hr") or marks.get("de"))
 
 
-def build(rows: list, max_items: int = 800, calm_share: float = 0.4, valid_share: float = 0.1, seed: int = 7) -> dict:
+def build(rows: list, max_items: int = 800, calm_share: float = 0.4, valid_share: float = 0.1, seed: int = 7, max_seq_tokens: int = 3700) -> dict:
     """Uses the curriculum's own balancing (calm share, high_risk / derailed / toxic kinds in equal parts, corpora taking turns), so a rehearsal tests the real thing."""
     if any(r.get("held_out") for r in rows):
         raise SystemExit("A held-out row is in the weak file. Stage 0 never uses held-out items.")
@@ -24,6 +24,10 @@ def build(rows: list, max_items: int = 800, calm_share: float = 0.4, valid_share
     items = BC.weak_items(rows)
     if not items:
         raise SystemExit("No complete weak items (each needs both blocks).")
+    from marks_task import SYSTEM
+    n_all = len(items)
+    items = [it for it in items if C.est_tokens(it["messages"], SYSTEM) <= max_seq_tokens]      # too long: the answer would be cut off, see build_curriculum
+    too_long = n_all - len(items)
     seen, uniq = set(), []
     for it in items:                                   # one copy of each chat text across corpora
         if it["text_hash"] not in seen:
@@ -42,7 +46,7 @@ def build(rows: list, max_items: int = 800, calm_share: float = 0.4, valid_share
     for it in pick:
         corp[it["corpus"]] = corp.get(it["corpus"], 0) + 1
     return {"train": [ex(it) for it in pick], "valid": [ex(it) for it in val],
-            "counts": {"weak_items": len(items), "unique": len(uniq), "train": len(pick), "by_kind": kinds, "by_corpus": corp, "valid": len(val)}}
+            "counts": {"weak_items": n_all, "too_long_dropped": too_long, "unique": len(uniq), "train": len(pick), "by_kind": kinds, "by_corpus": corp, "valid": len(val)}}
 
 
 if __name__ == "__main__":

@@ -39,6 +39,12 @@ def text_hash(messages: list) -> str:
     return sha256_bytes(norm_text(messages).encode())
 
 
+def est_tokens(messages: list, system: str = "") -> int:
+    """Rough, deliberately high token count of one marks-task example (system prompt + numbered chat + a long answer). Qwen text averages 3.5 to 4 characters per token; 3 is used so the estimate errs high."""
+    chars = len(system) + sum(len(str(m.get("who", ""))) + len(str(m.get("text", ""))) + 6 for m in messages)
+    return int(chars / 3.0) + 150
+
+
 def clip(s, n: int = 80) -> str:
     s = re.sub(r"\s+", " ", str(s))
     return s if len(s) <= n else s[: n - 1] + "..."
