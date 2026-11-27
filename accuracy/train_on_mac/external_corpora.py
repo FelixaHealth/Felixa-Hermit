@@ -261,7 +261,7 @@ def load_cad(path: str, mapping: dict, limit: int | None = None, seed: int = 7) 
         rd = csv.DictReader(f, delimiter="\t")
         _need(rd.fieldnames, [cfg[k] for k in ("id_col", "thread_col", "time_col", "text_col", "primary_col", "secondary_col", "author_col", "split_col")], "CAD", "cad")
         for n, r in enumerate(rd):
-            text = (r.get(cfg["text_col"]) or "").strip()
+            text = (r.get(cfg["text_col"]) or "").replace("[linebreak]", "\n").strip()          # CAD stores line breaks as the word [linebreak]
             iid = r.get(cfg["id_col"]) or ""
             if (r.get(cfg["split_col"]) or "").startswith(cfg["exclude_split_prefix"]) or not text or iid.endswith(cfg["title_suffix"]):
                 stats["excluded_rows"] += 1

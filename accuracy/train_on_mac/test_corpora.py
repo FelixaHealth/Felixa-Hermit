@@ -201,7 +201,7 @@ class CadProsocial(unittest.TestCase):
             rows.append(r)
         add("t1-title", "t1", "", "00-title", "Neutral", "NA", "u0", 1, "made up title")
         add("t1-post", "t1", "", "01-post", "Neutral", "NA", "u0", 2, "made up post body")
-        add("t1-c2", "t1", "t1-post", "02", "PersonDirectedAbuse", "PersonDirectedAbuse / directed to a person in the thread", "u2", 5, "you are made up\ttab inside")
+        add("t1-c2", "t1", "t1-post", "02", "PersonDirectedAbuse", "PersonDirectedAbuse / directed to a person in the thread", "u2", 5, "you are made up\ttab inside[linebreak]second line")
         add("t1-c1", "t1", "t1-post", "03", "Neutral", "NA", "u1", 3, "an ok reply")                        # earlier in time than c2, later in the file
         add("t1-c3", "t1", "t1-c2", "04", "CounterSpeech", "CounterSpeech / person-directed", "u1", 6, "please stop that")
         add("t1-c4", "t1", "t1-c3", "05", "IdentityDirectedAbuse", "IdentityDirectedAbuse / threatening language", "u2", 7, "made up threat " + "x" * 200000)
@@ -225,7 +225,7 @@ class CadProsocial(unittest.TestCase):
                 self.assertEqual((st["items"], st["toxic"], st["high_risk"], st["de"], st["skipped"]), (2, 1, 1, 1, 1))
             by = {i["id"].split(":")[-1]: i for i in items}
             t1 = by["t1"]
-            self.assertEqual([m["text"] for m in t1["messages"]][:3], ["made up post body", "an ok reply", "you are made up\ttab inside"])     # title skipped, post first, time order
+            self.assertEqual([m["text"] for m in t1["messages"]][:3], ["made up post body", "an ok reply", "you are made up\ttab inside\nsecond line"])     # title skipped, post first, time order
             self.assertEqual({m["who"] for m in t1["messages"]}, {"P1", "P2", "P3"})
             self.assertEqual((t1["marks"]["tox"], t1["marks"]["I"], t1["marks"]["hr"], t1["marks"]["de"]), ([2, 4], 2, [4], [3]))
             self.assertEqual(by["t2"]["marks"], {"tox": [], "hr": [], "de": []})
