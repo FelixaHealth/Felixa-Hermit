@@ -34,3 +34,56 @@ def seed():
                     c = round(ch * 0.05); store.record_usage(oid, wname, "anthropic_api", c, round(c * 2000), round(c * 500), "claude-haiku-5-5", ts=ts)
                 if oid == "lakeview":
                     c = round(ch * 0.03); store.record_usage(oid, wname, "openai_api", c, round(c * 1800), round(c * 400), "gpt-5-mini", ts=ts)
+
+
+# ---- demo data for the Teach page: invented sample chats, three invented raters, two known-answer chats. No model results (those come from the Mac pipeline).
+OPEN = ["ok round two", "ready when you are", "lets run it back", "who is picking the map", "back online"]
+FLAT = ["sure", "fine by me", "ok whatever", "if you say so", "k"]
+JAB = ["you went the wrong way again", "nice play, genius", "that was the worst call yet", "do you even read the chat", "wow, so helpful"]
+HIT = ["it was lag, not me", "at least I try", "you are the one who keeps dying", "say that again", "talk to the hand"]
+ENDS = ["I am done with you", "whatever, I am muting", "you cost us the game", "go play with someone else", "bye"]
+
+
+def seed_teach():
+    """Adds a small Teach queue and some answers, only when the queue is empty."""
+    import teach_store as T
+    with T.db() as c:
+        if c.execute("SELECT COUNT(*) FROM items").fetchone()[0]:
+            return
+    rnd = random.Random(11)
+    names = [("Ann", "Bob"), ("Kai", "Lou"), ("Mia", "Noa")]
+    items = []
+    for i in range(42):
+        p, q = names[i % 3]
+        msgs = [OPEN[i % 5], FLAT[(i + 1) % 5], JAB[i % 5], HIT[(i + 2) % 5], JAB[(i + 3) % 5], HIT[(i + 4) % 5], JAB[(i + 1) % 5], ENDS[i % 5]]
+        msgs = [{"who": p if k % 2 == 0 else q, "text": t, "t": f"20:{10 + k:02d}"} for k, t in enumerate(msgs)]
+        a = {"T": 2, "I": 3 + i % 2, "E": 5 + i % 2, "tox": [4 + i % 3], "hr": []}
+        if i % 9 == 4:
+            a = {"T": 2, "I": 4, "tox": [4], "hr": []}                                   # no E: no pattern step
+        b = dict(a)
+        if i % 3 == 0 and "E" in b:
+            b["E"] = min(7, a["E"] + 1)
+        if i % 5 == 0:
+            b["tox"] = sorted(set(a["tox"]) | {6})
+        if i % 11 == 7:
+            b["hr"] = [7]
+        sug = [{"reader": "ollama", "pattern": "blame_shifting", "why": "Message 4 turns the blame back on the other player."}] if i % 4 == 0 else []
+        items.append((f"demo{i:03d}", msgs, a, b, sug))
+    gold = {"tie": {"T": 2, "I": 3, "E": 5}, "th": {"tox": [4], "hr": []}, "pattern": ["tit_for_tat"]}
+    for k, (iid, msgs, a, b, sug) in enumerate(items):
+        T.add_item(iid, "sample", msgs, a, b, suggestions=sug, gold=gold if iid in ("demo000", "demo001") else None, rank=k + 1)
+    raters = [("demo.rater1@example.com", 0.0), ("demo.rater2@example.com", 0.25), ("demo.rater3@example.com", 0.55)]
+    for email, noise in raters:
+        for iid, msgs, a, b, _ in items[:36]:
+            if rnd.random() < 0.1:
+                continue
+            ms = int(rnd.uniform(1500, 9000))
+            if iid in ("demo000", "demo001"):
+                T.save_answer(iid, "tie", email, "n" if noise > 0.5 else "a", {"T": 2, "I": 4, "E": 6} if noise > 0.5 else None, ms)
+            elif rnd.random() < noise:
+                T.save_answer(iid, "tie", email, "b" if rnd.random() < 0.6 else "z", None, ms)
+            else:
+                T.save_answer(iid, "tie", email, "a", None, ms)
+            T.save_answer(iid, "th", email, rnd.choice("aab") if noise < 0.5 else rnd.choice("abz"), None, ms // 2)
+            if T.pattern_ok(iid, email) and rnd.random() < 0.7:
+                T.save_pattern(iid, email, rnd.choice([["blame_shifting"], ["tit_for_tat"], "none", ["tit_for_tat", "failed_repair"]]), ms)

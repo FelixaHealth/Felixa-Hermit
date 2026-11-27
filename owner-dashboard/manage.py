@@ -32,7 +32,7 @@ def main(a):
         tok = auth.new_token(); store.create_reset(a[1], auth.token_hash(tok)); store.audit("manage.py", "reset_link", None, a[1])
         print(f"Send this link (works once, 24 hours): http://127.0.0.1:{config.PORT}/reset.html?token={tok}")
     elif cmd == "seed-demo":
-        import demo; demo.seed(); print("Demo data added." if True else "")
+        import demo; demo.seed(); demo.seed_teach(); print("Demo data added." if True else "")
     else:
         sys.exit(__doc__)
 
