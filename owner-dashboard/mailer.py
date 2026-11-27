@@ -1,0 +1,46 @@
+"""E-mail from Hermit: the invitation to a new admin and a reminder when an organization is stuck. Off until SMTP is set. Standard library only.
+Settings (environment): HERMIT_SMTP_HOST, HERMIT_SMTP_PORT (587; 465 uses SSL), HERMIT_SMTP_USER, HERMIT_SMTP_PASSWORD, HERMIT_MAIL_FROM, HERMIT_PUBLIC_URL (the address customers open, for the links).
+Mails hold the organization name, a link and a plain sentence. No chat text, no numbers about people."""
+import os, re, smtplib, ssl
+from email.message import EmailMessage
+
+def _cfg():
+    return {"host": os.environ.get("HERMIT_SMTP_HOST", ""), "port": int(os.environ.get("HERMIT_SMTP_PORT", "587") or 587), "user": os.environ.get("HERMIT_SMTP_USER", ""),
+            "password": os.environ.get("HERMIT_SMTP_PASSWORD", ""), "from": os.environ.get("HERMIT_MAIL_FROM", ""), "url": os.environ.get("HERMIT_PUBLIC_URL", "").rstrip("/")}
+
+def enabled():
+    c = _cfg(); return bool(c["host"] and c["from"] and c["url"].startswith("https://"))
+
+def _send(msg):
+    """The one place that talks to the mail server. Tests replace it."""
+    c = _cfg(); ctx = ssl.create_default_context()
+    if c["port"] == 465:
+        with smtplib.SMTP_SSL(c["host"], c["port"], context=ctx, timeout=15) as s:
+            if c["user"]: s.login(c["user"], c["password"])
+            s.send_message(msg)
+    else:
+        with smtplib.SMTP(c["host"], c["port"], timeout=15) as s:
+            s.starttls(context=ctx)
+            if c["user"]: s.login(c["user"], c["password"])
+            s.send_message(msg)
+
+def _clean(t): return re.sub(r"[\r\n]+", " ", str(t or "")).strip()[:120]
+
+def _mail(to, subject, body):
+    if not enabled(): return False
+    if not re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,200}", to or ""): return False
+    m = EmailMessage(); m["From"] = _cfg()["from"]; m["To"] = to; m["Subject"] = _clean(subject); m.set_content(body)
+    try: _send(m); return True
+    except Exception: return False
+
+def invite(to, org_name, link_path, role="admin"):
+    """The invitation to a new person. The link works once and expires in 3 days."""
+    url = _cfg()["url"] + link_path
+    who = "an admin" if role == "admin" else "a viewer"
+    return _mail(to, f"You are invited to {_clean(org_name)} on Felixa Hermit",
+                 f"You have been invited to {_clean(org_name)} on Felixa Hermit as {who}.\n\nOpen this link to set your password and your authenticator code. It works once and expires in 3 days:\n{url}\n\nIf you did not expect this, ignore this message.\n")
+
+def reminder(to, org_name, next_step, done, total):
+    """A short nudge to an admin: what is done and the one next step."""
+    return _mail(to, f"Next step for {_clean(org_name)} on Felixa Hermit",
+                 f"{_clean(org_name)} is {done} of {total} steps into setting up Felixa Hermit.\n\nNext step: {_clean(next_step)}\n\nSign in at {_cfg()['url']}/ to continue. Reply to this message if you need help.\n")

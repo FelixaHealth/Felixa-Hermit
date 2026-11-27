@@ -3313,7 +3313,7 @@ html.hm .hx-go{color:#1a1203}
 html.hm .hm-dk{color:#1f1e1d!important}
 html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
 </style>
-<script>try{if(localStorage.getItem("hermit.look")==="gold")document.documentElement.classList.add("hm")}catch(e){}</script>
+<script>/* the Gold look is the default; the Gold button in the sidebar switches it off and the choice is remembered */var __g=true;try{if(localStorage.getItem("hermit.look")==="plain")__g=false}catch(e){}if(__g)document.documentElement.classList.add("hm")</script>
 </head>
 <body>
 <div class="app">

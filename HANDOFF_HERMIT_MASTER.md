@@ -30,6 +30,9 @@ Read `HANDOFF_ACCURACY_AND_ENGINE.md` first for the engine and accuracy work. Th
 - **Onboarding checklist:** BUILT (`onboarding.py`, Setup column, Getting started panel).
 - **Gold look switch in the app:** BUILT in `hermit-app/index.html` (sidebar Gold button, `html.hm`, off by default, pixel-identical when off). The live claude.ai app was NOT changed; a separate preview artifact carries it. The live app is about 390 KB larger than the repo file, so the repo copy is behind it.
 
+- **E-mail:** BUILT, off until SMTP is set (`mailer.py`): invitation e-mail, owner-triggered reminder, `manage.py remind` for a daily job. Not tested against a real mail server.
+- **Gold look** is now the default in `hermit-app/index.html`; the Gold button switches it off.
+
 ## Not built
 App connection to `/api/environment/lookup` (the app's Research with AI is a sample that works on pasted text); alert e-mails; update notice; payment collection; the fine-tuning step itself; the deployed dashboard address (pings and Environment need it).
 

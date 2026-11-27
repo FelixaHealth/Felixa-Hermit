@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run once to set up. Commands: create-owner EMAIL | add-org ID NAME REGION [PLAN] | add-workplace ORG_ID NAME | show-ingest-key | seed-demo | analyse ORG_ID WORKPLACE FILE [DAYS] | invite EMAIL ORG_ID [admin|viewer] | reset-user EMAIL"""
+"""Run once to set up. Commands: create-owner EMAIL | add-org ID NAME REGION [PLAN] | add-workplace ORG_ID NAME | show-ingest-key | seed-demo | analyse ORG_ID WORKPLACE FILE [DAYS] | invite EMAIL ORG_ID [admin|viewer] | reset-user EMAIL | remind"""
 import getpass, sys
 import auth, config, store
 
@@ -31,6 +31,13 @@ def main(a):
         if not store.get_owner(a[1]): sys.exit("No such user.")
         tok = auth.new_token(); store.create_reset(a[1], auth.token_hash(tok)); store.audit("manage.py", "reset_link", None, a[1])
         print(f"Send this link (works once, 24 hours): http://127.0.0.1:{config.PORT}/reset.html?token={tok}")
+    elif cmd == "remind":
+        import onboarding, mailer
+        if not mailer.enabled(): sys.exit("E-mail is not set up (HERMIT_SMTP_HOST, HERMIT_MAIL_FROM, HERMIT_PUBLIC_URL).")
+        n = 0
+        for oid in onboarding.stuck():
+            r = onboarding.remind(oid, "manage.py"); n += r.get("sent", 0); print(oid, r)
+        print(f"{n} reminder e-mails sent.")
     elif cmd == "seed-demo":
         import demo; demo.seed(); print("Demo data added." if True else "")
     else:

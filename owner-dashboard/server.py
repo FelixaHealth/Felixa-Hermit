@@ -119,7 +119,7 @@ class H(BaseHTTPRequestHandler):
             mo = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/onboarding", p)
             if mo:
                 if self._role(who, mo.group(1)) not in ("owner", "admin"): return self._err(404, "Not found")
-                import onboarding; return self._json(200, {"steps": onboarding.steps(mo.group(1)), **onboarding.progress(mo.group(1))})
+                import onboarding, mailer; return self._json(200, {"steps": onboarding.steps(mo.group(1)), "mail": mailer.enabled(), **onboarding.progress(mo.group(1))})
             if p == "/api/keys":
                 if not is_owner: return self._err(404, "Not found")
                 return self._json(200, {"keys": store.list_keys()})
@@ -186,6 +186,8 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/orgs": return self._org_new()
             m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/limits", p)
             if m: return self._org_limits(m.group(1))
+            m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/remind", p)
+            if m: return self._org_remind(m.group(1))
             if p == "/api/addoncheck": return self._addoncheck()
             if p == "/api/environment/lookup": return self._env_lookup()
             if p == "/api/ollama/fix": return self._ollama_fix()
@@ -293,6 +295,15 @@ class H(BaseHTTPRequestHandler):
         except ValueError as e: return self._err(400, str(e))
         store.audit(who[0], "org.create", oid, str(b.get("name"))[:80]); return self._json(200, {"id": oid})
 
+    def _org_remind(self, org):
+        """Owner only: e-mail the organization's admins what the next onboarding step is. At most one reminder a day for an organization."""
+        who = self._who()
+        if not who or not who[1]: return self._err(404, "Not found")
+        import mailer, onboarding
+        res = onboarding.remind(org, who[0])
+        if res.get("error"): return self._err(res.get("code", 400), res["error"])
+        return self._json(200, res)
+
     def _org_limits(self, org):
         """Owner only: status (Active, Trial, Paused), trial end, monthly cost cap, teaching consent. Pause takes effect on the next request."""
         who = self._who()
@@ -390,7 +401,10 @@ class H(BaseHTTPRequestHandler):
         try: res = store.create_invite(email, org, r, auth.token_hash(tok))
         except ValueError as e: return self._err(400, str(e))
         if res == "existing": return self._json(200, {"added": True})
-        return self._json(200, {"link": f"/accept.html?token={tok}"})
+        import mailer
+        link = f"/accept.html?token={tok}"; sent = mailer.invite(email, (store.org_names([org]) or {}).get(org, org), link, r)
+        if sent: store.audit(who[0], "mail.invite", org, email)
+        return self._json(200, {"link": link, "emailed": sent})
 
     def _people(self, org, what):
         who = self._who(); role = self._role(who, org) if who else None

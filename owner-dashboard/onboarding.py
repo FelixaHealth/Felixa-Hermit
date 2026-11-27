@@ -1,6 +1,6 @@
 """Where is each organization on the way from first contact to first paying read? Derived from what Hermit already knows: nothing is asked of the customer."""
 import time
-import store
+import store, mailer
 
 STEPS = (
     ("created", "Organization created", "Create it in Hermit Master."),
@@ -40,3 +40,33 @@ def progress(org_id):
     if s is None: return None
     n = sum(1 for x in s if x["done"]); nxt = next((x for x in s if x["next"]), None)
     return {"done": n, "total": len(s), "next": nxt["label"] if nxt else None}
+
+
+DAY = 86400
+
+def remind(org_id, actor, now=None):
+    """E-mail every admin of the organization the next step. Refused when mail is off, when everything is done, or when one went out in the last day."""
+    now = int(now or time.time()); p = progress(org_id)
+    if p is None: return {"error": "Unknown organization", "code": 404}
+    if not mailer.enabled(): return {"error": "E-mail is not set up on this server", "code": 409}
+    if not p["next"]: return {"error": "Every step is done", "code": 409}
+    with store.db() as c:
+        o = c.execute("SELECT name FROM orgs WHERE id=?", (org_id,)).fetchone()
+        last = c.execute("SELECT MAX(ts) t FROM audit WHERE action='mail.remind' AND org_id=?", (org_id,)).fetchone()["t"]
+        admins = [r["email"] for r in c.execute("SELECT email FROM memberships WHERE org_id=? AND role='admin'", (org_id,))]
+    if last and now - last < DAY: return {"error": "A reminder already went out in the last day", "code": 429}
+    if not admins: return {"error": "No admin has joined yet: invite one first", "code": 409}
+    sent = [e for e in admins if mailer.reminder(e, o["name"], p["next"], p["done"], p["total"])]
+    if sent: store.audit(actor, "mail.remind", org_id, p["next"])
+    return {"sent": len(sent), "of": len(admins), "next": p["next"]}
+
+def stuck(min_age_days=3):
+    """Organizations older than `min_age_days`, not finished, with an admin, that have not had a reminder in 7 days. For the daily job (`manage.py remind`)."""
+    out = []; now = int(time.time())
+    with store.db() as c:
+        for o in c.execute("SELECT id, created, status FROM orgs").fetchall():
+            if o["status"] == "Paused" or now - o["created"] < min_age_days * DAY: continue
+            last = c.execute("SELECT MAX(ts) t FROM audit WHERE action='mail.remind' AND org_id=?", (o["id"],)).fetchone()["t"]
+            if last and now - last < 7 * DAY: continue
+            out.append(o["id"])
+    return [i for i in out if (progress(i) or {}).get("next")]

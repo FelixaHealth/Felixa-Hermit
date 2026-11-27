@@ -152,7 +152,10 @@ function onboardingSection(id) {
   (async () => { try {
     const d = await api(`/api/orgs/${id}/onboarding`);
     clear(box).append(h('h4', {}, `Getting started, ${d.done} of ${d.total}`), ...d.steps.map(x => h('div', {class: 'person'},
-      h('span', {class: 'dot ' + (x.done ? 'ok' : x.next ? 'warn' : '')}), h('span', {class: 'em'}, x.label), h('span', {class: 'note'}, x.done ? 'Done' : x.next ? x.hint : ''))));
+      h('span', {class: 'dot ' + (x.done ? 'ok' : x.next ? 'warn' : '')}), h('span', {class: 'em'}, x.label), h('span', {class: 'note'}, x.done ? 'Done' : x.next ? x.hint : ''))),
+      ...(ME.is_owner && d.mail && d.next ? [h('div', {class: 'row'}, h('button', {class: 'ibtn', onclick: async () => {
+        if (!confirm('E-mail the admins of this organization the next step?')) return; const out = box.querySelector('.rem');
+        try { const r = await fetch(`/api/orgs/${id}/remind`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}', credentials: 'same-origin'}); const j = await r.json().catch(() => ({})); out.textContent = r.ok ? `Sent to ${j.sent} of ${j.of} admins.` : (j.error || 'Could not send.'); } catch (e) { out.textContent = 'Could not send.'; } }}, 'Send reminder'), h('span', {class: 'muted rem', role: 'status'}, ''))] : []));
   } catch (e) { clear(box).append(h('p', {class: 'error'}, 'Could not load the checklist.')); } })();
   return box;
 }
@@ -169,7 +172,7 @@ function orgActions(id) {
       h('div', {class: 'row'}, wn, h('button', {class: 'ibtn', onclick: async () => { try { await post(`/api/orgs/${id}/workplaces`, {name: wn.value}); showOrg(curRow, id); } catch (e) { msg.textContent = e.message; } }}, 'Add')),
     h('h4', {}, 'Invite a person'),
       h('div', {class: 'row'}, em, rl, h('button', {class: 'ibtn', onclick: async () => { try { const d = await post(`/api/orgs/${id}/invites`, {email: em.value, role: rl.value});
-        if (d.added) { msg.textContent = 'That person already has an account and now has access.'; link.hidden = true; } else { link.value = location.origin + d.link; link.hidden = false; link.select(); msg.textContent = 'Send this link to the person. It works once and expires in 3 days.'; people.reload(); } } catch (e) { msg.textContent = e.message; } }}, 'Invite')),
+        if (d.added) { msg.textContent = 'That person already has an account and now has access.'; link.hidden = true; } else { link.value = location.origin + d.link; link.hidden = false; link.select(); msg.textContent = d.emailed ? 'Invitation e-mailed. The link below also works once and expires in 3 days.' : 'Send this link to the person. It works once and expires in 3 days.'; people.reload(); } } catch (e) { msg.textContent = e.message; } }}, 'Invite')),
       link, msg, onboardingSection(id), ...(ME.is_owner ? [limitsSection(id, post, msg)] : []), people, sourcesSection(id, post, msg))];
 }
 
