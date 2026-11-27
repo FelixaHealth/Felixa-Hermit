@@ -27,6 +27,9 @@ Read `HANDOFF_ACCURACY_AND_ENGINE.md` first for the engine and accuracy work. Th
 5. OpenAI as a second teacher reader in Teach (today: Claude or word rules only).
 6. A trust and safety company (Firstcheck) wants a pilot. Needs the pilot controls above, a hosted server, and a signed agreement (confidentiality, label ownership, data processing, end date, no training a competing system). Do not hand them the app file or the engine.
 
+- **Onboarding checklist:** BUILT (`onboarding.py`, Setup column, Getting started panel).
+- **Gold look switch in the app:** BUILT in `hermit-app/index.html` (sidebar Gold button, `html.hm`, off by default, pixel-identical when off). The live claude.ai app was NOT changed; a separate preview artifact carries it. The live app is about 390 KB larger than the repo file, so the repo copy is behind it.
+
 ## Not built
 App connection to `/api/environment/lookup` (the app's Research with AI is a sample that works on pasted text); alert e-mails; update notice; payment collection; the fine-tuning step itself; the deployed dashboard address (pings and Environment need it).
 

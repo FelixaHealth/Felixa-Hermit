@@ -76,3 +76,7 @@ Create an organization in Hermit Master (New organization: name, region, Trial o
 - **Paused or an ended trial:** sign-in is refused for its members, open sessions lose access on the next request, and numbers, chat reads, Environment lookups and add-on checks are refused (403). The owner always has access. Setting the status back to Active reopens everything at once.
 - **Cap:** when the last 30 days of billed usage (AI cost plus fees, Live and Reports) reach the cap, new chat reads and Environment lookups are refused (403). Numbers that were already earned are still recorded.
 - **Teaching consent:** `store.teaching_consent(org_id)` is true only when the owner switched it on and the organization is open. The Teach pipeline must ask it before it keeps any example.
+
+## Onboarding checklist
+
+Each organization has a seven-step checklist, worked out from what Hermit already knows: organization created, admin invited, admin signed in, first workplace added, app connected (the app reached Hermit Master), first chat read, switched to Active. The owner sees `n/7` in the Setup column of the organizations table (hover for the next step), and the organization panel shows the list under Getting started (owner and admin). Environment searches alone do not count as a first read. `GET /api/orgs/<id>/onboarding` (owner and admin); `setup` is added to each organization in `/api/overview` for the owner. Code: `onboarding.py`.

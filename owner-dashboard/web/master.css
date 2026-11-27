@@ -87,3 +87,4 @@ body.master .row input[type=number]{width:84px;text-align:right}
 
 .envrow{display:grid;grid-template-columns:1fr 1fr 64px;gap:8px;align-items:center;min-height:34px;border-bottom:1px solid rgba(255,194,26,.08)}
 body.master .st.Expired{color:var(--bad);border-color:rgba(255,90,77,.45)}
+body.master .person .dot{width:9px;height:9px;flex:none;margin-right:6px}

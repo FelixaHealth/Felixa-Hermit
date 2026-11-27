@@ -38,7 +38,7 @@ async function load() {
     $('who').textContent = me.email + (me.is_owner ? ' · Platform owner' : ''); $('demo').hidden = !d.demo;
     $('teachlink').hidden = !me.teacher;
     $('h1').textContent = me.is_owner ? 'All organizations' : 'Your organization';
-    $('thTok').hidden = $('thCost').hidden = $('thRdr').hidden = $('thApp').hidden = !me.is_owner;
+    $('thSetup').hidden = !me.is_owner; $('thTok').hidden = $('thCost').hidden = $('thRdr').hidden = $('thApp').hidden = !me.is_owner;
     const t = d.totals;
     clear($('totals')).append(...[['Organizations', fmt(t.organizations)], ['Workplaces', fmt(t.workplaces)], ['People', fmt(t.people)],
       ['Flags this week', fmt(t.flags_week)], ...(t.tokens === undefined ? [] : [['Tokens, 30 days', short(t.tokens)], ['Cost, 30 days', usd(t.cost), t.prices_confirmed ? '' : 'Estimated']])]
@@ -47,6 +47,7 @@ async function load() {
     clear($('orgs')).append(...d.organizations.map(o => {
       const tr = h('tr', {tabindex: 0, role: 'button', 'aria-label': 'Show workplaces of ' + o.name},
         h('td', {}, o.name), h('td', {}, o.region), h('td', {}, o.plan), h('td', {}, h('span', {class: 'st ' + (o.state || o.status), title: o.trial_end ? 'Trial ends ' + new Date(o.trial_end * 1000).toLocaleDateString() : ''}, o.state || o.status)),
+        ...(me.is_owner ? [h('td', {title: o.setup && o.setup.next ? 'Next: ' + o.setup.next : 'All steps done'}, o.setup ? h('span', {class: 'pill' + (o.setup.done === o.setup.total ? '' : ' warn')}, o.setup.done + '/' + o.setup.total) : '–')] : []),
         h('td', {class: 'n'}, o.workplaces), h('td', {class: 'n'}, fmt(o.people)), ...(me.is_owner ? [h('td', {class: 'n'}, short(o.tokens)), h('td', {class: 'n'}, usd(o.cost)), h('td', {}, READER[o.reader] || o.reader || '–'), h('td', {}, o.app_version ? 'v' + o.app_version : '–')] : []), h('td', {}, o.last_active));
       const go = () => showOrg(tr, o.id);
       tr.addEventListener('click', go); tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
@@ -146,6 +147,16 @@ function limitsSection(id, post, msg) {
   load(); return box;
 }
 
+function onboardingSection(id) {
+  const box = h('div', {class: 'people'});
+  (async () => { try {
+    const d = await api(`/api/orgs/${id}/onboarding`);
+    clear(box).append(h('h4', {}, `Getting started, ${d.done} of ${d.total}`), ...d.steps.map(x => h('div', {class: 'person'},
+      h('span', {class: 'dot ' + (x.done ? 'ok' : x.next ? 'warn' : '')}), h('span', {class: 'em'}, x.label), h('span', {class: 'note'}, x.done ? 'Done' : x.next ? x.hint : ''))));
+  } catch (e) { clear(box).append(h('p', {class: 'error'}, 'Could not load the checklist.')); } })();
+  return box;
+}
+
 function orgActions(id) {
   const msg = h('p', {class: 'muted', role: 'status'}, '');
   const wn = h('input', {type: 'text', maxlength: 80, placeholder: 'New workplace name'});
@@ -159,7 +170,7 @@ function orgActions(id) {
     h('h4', {}, 'Invite a person'),
       h('div', {class: 'row'}, em, rl, h('button', {class: 'ibtn', onclick: async () => { try { const d = await post(`/api/orgs/${id}/invites`, {email: em.value, role: rl.value});
         if (d.added) { msg.textContent = 'That person already has an account and now has access.'; link.hidden = true; } else { link.value = location.origin + d.link; link.hidden = false; link.select(); msg.textContent = 'Send this link to the person. It works once and expires in 3 days.'; people.reload(); } } catch (e) { msg.textContent = e.message; } }}, 'Invite')),
-      link, msg, ...(ME.is_owner ? [limitsSection(id, post, msg)] : []), people, sourcesSection(id, post, msg))];
+      link, msg, onboardingSection(id), ...(ME.is_owner ? [limitsSection(id, post, msg)] : []), people, sourcesSection(id, post, msg))];
 }
 
 function chatForm(org, wid) {

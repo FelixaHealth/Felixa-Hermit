@@ -110,7 +110,16 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/engine":
                 if not is_owner: return self._err(404, "Not found")
                 import engine_connector; return self._json(200, engine_connector.status())
-            if p == "/api/overview": return self._json(200, store.overview(None if is_owner else set(orgs), is_owner))
+            if p == "/api/overview":
+                ov = store.overview(None if is_owner else set(orgs), is_owner)
+                if is_owner:
+                    import onboarding
+                    for o in ov.get("organizations", []): o["setup"] = onboarding.progress(o["id"])
+                return self._json(200, ov)
+            mo = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/onboarding", p)
+            if mo:
+                if self._role(who, mo.group(1)) not in ("owner", "admin"): return self._err(404, "Not found")
+                import onboarding; return self._json(200, {"steps": onboarding.steps(mo.group(1)), **onboarding.progress(mo.group(1))})
             if p == "/api/keys":
                 if not is_owner: return self._err(404, "Not found")
                 return self._json(200, {"keys": store.list_keys()})
