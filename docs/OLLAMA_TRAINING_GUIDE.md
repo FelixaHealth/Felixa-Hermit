@@ -184,9 +184,24 @@ Nobody has measured this on Hermit yet. As a rule of thumb, a few hundred answer
 
 ## B3. People
 
-- Add teachers on the Teach page. Each gets a one-time link that sets a password and an authenticator key.
-- Remove a teacher on the same page. Their earlier answers stay.
+- Add raters on the Teaching dashboard (Set-up). Each gets a one-time link that sets a password and an authenticator key, and a fixed ID (RTR-001, RTR-002 ...). Old teachers became raters with no loss of answers.
+- Remove a rater on the same page. Their earlier answers and their ID stay. IDs are never reused.
+- Raters see their own ID on screen. E-mail addresses stay on the dashboard host: they are never exported and never shown to other raters.
 - Back up with `deploy/backup.sh`. It copies `hermit.db` and `teach.db`.
+
+## B3a. Seeing how raters agree and how the model learns
+
+Open the Teaching dashboard (owner only).
+
+- **Raters:** answers, how often each rater took reader A, reader B, their own marks or none, average decision time.
+- **Agreement:** for every two raters, on the chats both answered: the share with T, I and E on exactly the same messages, and the share where both say Toxic or High Risk is there (or not). "Low n" means fewer than 30 shared chats: do not trust the number yet. A rater who agrees with the others 20 points less than they agree with each other gets a "Check" flag.
+- **Disagreements to settle:** open the chat and answer it yourself. Your answer is the newest, so the training file uses it.
+- **Known answers:** on a chat you have answered, press "Use my answers as the known answer". Raters cannot tell. Each rater's score on these chats shows only to you. These chats stay out of the training and held-out files. Scripts can also load them with a `gold` field.
+- **How is the model learning:** reads `models.json` (written by the Mac pipeline, in the dashboard data folder or the path in `HERMIT_MODELS`): a list of `{version, date, n_train_chats, report: {T_exact, I_exact, E_exact, toxic_precision, toxic_recall, high_risk_recall, false_alarms_per_100}, gate}`. Shares from 0 to 1 are shown as percent. With no file the page says "No model results yet".
+
+**Pattern step.** After the marks, a rater names which of the 39 library patterns the chat shows, or says none fits. It appears only when their own marks have a T, an I and an E: one message is a mark, not a pattern. A reader's suggestion (`suggestions` on a loaded chat) is shown with a short why. The pattern list is a copy of the engine library: run `python3 owner-dashboard/sync_patterns.py` after the engine library changes (a test fails when it is out of date).
+
+**Export.** The old fields are unchanged. Added: `rater_ids` (one per answer, newest first), `patterns` (`[{rater_id, patterns: "none" | [keys]}]`) and `teacher_answers` (`[{rater, target}]`, every rater's own answer, `target` shaped like the row's `target`). No e-mail addresses.
 
 ## B4. Real chats
 

@@ -566,5 +566,6 @@ def export_rows(held_out: bool) -> list[dict]:
                              "target": truth(it, block, last["choice"], own), "choice": last["choice"], "readers": [it["reader_a"], it["reader_b"]],
                              "reader_marks": [{k: it["a"].get(k) for k in KINDS[block]}, {k: it["b"].get(k) for k in KINDS[block]}],
                              "answers": len(a), "decision_ms": last["ms"],
-                             "rater_ids": [rid.get(x["teacher"], "") for x in a], "patterns": pats})
+                             "rater_ids": [rid.get(x["teacher"], "") for x in a], "patterns": pats,
+                             "teacher_answers": [{"rater": rid.get(x["teacher"], ""), "target": truth(it, block, x["choice"], json.loads(x["own"]) if x["own"] else None)} for x in a]})
     return rows

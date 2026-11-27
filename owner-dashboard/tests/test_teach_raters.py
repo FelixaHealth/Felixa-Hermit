@@ -84,12 +84,26 @@ class Export(Base):
         self.assertEqual(len(rows), 4)
         for r in rows:
             self.assertEqual(list(r)[:11], LEGACY_KEYS)
-            self.assertEqual(list(r)[11:], ["rater_ids", "patterns"])
+            self.assertEqual(list(r)[11:], ["rater_ids", "patterns", "teacher_answers"])
             self.assertEqual(len(r["rater_ids"]), r["answers"])                                   # aligned with answers
             self.assertIsInstance(r["answers"], int)
         r = rows[0]
         self.assertEqual(r["target"].keys() >= {"T", "I", "E", "B"}, r["block"] == "tie")
         self.assertEqual(r["readers"], ["ollama", "claude"]); self.assertEqual(r["choice"], "a")
+
+    def test_every_raters_own_answer_is_exported_without_email(self):
+        S.add_item("a", "sample", MSGS, A, B)
+        S.save_answer("a", "tie", "one@example.com", "a"); S.save_answer("a", "tie", "two@example.com", "n", {"T": 2, "I": 4, "E": 7})
+        S.save_answer("a", "th", "one@example.com", "b"); S.save_answer("a", "th", "two@example.com", "z")
+        rows = {r["block"]: r for r in S.export_rows(False) + S.export_rows(True)}
+        for block, r in rows.items():
+            ta = {x["rater"]: x["target"] for x in r["teacher_answers"]}
+            self.assertEqual(set(ta), {"RTR-001", "RTR-002"}); self.assertEqual(len(r["teacher_answers"]), r["answers"])
+            self.assertEqual(ta[r["rater_ids"][0]], r["target"])                                   # the newest answer is the row's target, same shape
+            self.assertEqual(set(ta["RTR-001"]), set(r["target"]))
+        self.assertEqual({x["rater"]: x["target"]["E"] for x in rows["tie"]["teacher_answers"]}, {"RTR-001": 6, "RTR-002": 7})
+        self.assertEqual({x["rater"]: x["target"]["tox"] for x in rows["th"]["teacher_answers"]}, {"RTR-001": [5, 6], "RTR-002": []})
+        self.assertNotIn("@", json.dumps(rows)); self.assertNotIn("example.com", json.dumps(rows))
 
     def test_pattern_answers_are_exported_with_rater_ids(self):
         S.add_item("a", "sample", MSGS, A, dict(A))
