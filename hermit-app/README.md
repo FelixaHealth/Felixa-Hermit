@@ -59,3 +59,11 @@ A policy says which kinds of behaviour a community treats as a breach. The engin
 4. "Analyse a chat" (Pattern Map page): when the page is served by the engine, the file goes to `/api/upload`, `/api/analyse` runs, the job is polled and the map is drawn from the live result. The uploaded chat is deleted afterwards. Otherwise the page says live analysis needs the engine and keeps the snapshot.
 
 `embed_pattern_library.py` copies the engine's Pattern Library into the Behaviour Patterns > Escalation tab (`plib-src`); run it when the library changes.
+
+## Gold and black look (switch) and the logo
+
+The **Gold** button in the sidebar footer switches between the Hermit Master look (black page, gold line and gold highlights in the charts; on by default) and the plain look. The choice is remembered in the browser (`localStorage` key `hermit.look`, `plain` or `gold`). With the switch off the app is pixel-identical to the plain look.
+
+How it works: the chart colours (cyan and navy) are CSS variables `--fx*` set in `:root`. The switch toggles the class `hm` on `<html>`; one `<style id="hm-theme">` block (every rule starts with `html.hm`) sets the gold values and the dark page colours. Profiles and the Behaviour Patterns table are their own documents, so the switch gives them a matching dark style. A small helper gives dark text to pastel pills so they stay readable. The radar keeps its teal colours; the printed manuals stay light.
+
+Clicking the Hermit logo in the sidebar (or pressing Enter on it) shows the Welcome screen again, without reloading the page. Start returns to Analyse.
