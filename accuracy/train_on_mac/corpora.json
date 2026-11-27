@@ -1,0 +1,1775 @@
+{
+  "meta": {
+    "generated": "2026-11-27",
+    "purpose": "Public corpora that can supply weak or gold labels for the multi-person chat escalation reader (T, I, E, B, D, Toxic, High Risk, patterns).",
+    "marks_vocabulary": {
+      "T": "first sign the mood cools",
+      "I": "first attack",
+      "E": "hit-back-and-forth fight",
+      "B": "breakdown",
+      "D": "de-escalation",
+      "Toxic": "verbal abuse",
+      "HighRisk": "threats, self-harm intent, grooming",
+      "pattern:pile-on": "pile-on",
+      "pattern:ignored": "ignored person"
+    },
+    "verified_values": {
+      "yes": "official page read; name, size and schema confirmed (download not byte-tested from the sandbox)",
+      "partly": "page read but size, licence, access or schema only partly confirmed",
+      "unverified": "named in a secondary source only; link or figures not confirmed"
+    },
+    "note": "Licences are recorded as stated and were NOT used to exclude anything. 'excluded' lists items that cannot be downloaded without an agreement/approval we cannot meet.",
+    "counts_per_tier": {
+      "1": 16,
+      "2": 34,
+      "3": 23
+    }
+  },
+  "corpora": [
+    {
+      "id": "cga_cmv_large",
+      "name": "Conversations Gone Awry CMV-Large (ConvoKit)",
+      "url": "https://convokit.cornell.edu/documentation/awry_cmv_large.html",
+      "fetch": "from convokit import Corpus, download; corpus = Corpus(filename=download(\"conversations-gone-awry-cmv-corpus-large\"))",
+      "format": "ConvoKit corpus (zip of utterances.jsonl, conversations.json, speakers.json)",
+      "size": "19,578 conversations; 116,793 utterances; 24,555 speakers",
+      "languages": "en",
+      "marks": [
+        "T",
+        "I",
+        "E",
+        "pattern:pile-on"
+      ],
+      "tier": 1,
+      "verified": "yes",
+      "mapping_note": "Conversation label has_removed_comment (final comment removed by CMV mods for Rule 2) = derailed; pair_id gives a matched civil thread = negatives. First hostile comment before the removal ~ I; replies trading hostility ~ E; earlier turns of derailed threads are where T must be weakly labelled (LLM/Perspective pass). Page recommends this over original CGA-CMV.",
+      "domain": "Reddit r/ChangeMyView threads that derail",
+      "licence": "not stated on ConvoKit page (Reddit-derived)",
+      "has_context": true,
+      "access": "open",
+      "notes": "Updated to 2022. Summaries of conversation dynamics for a subset. Thread = top-level reply subtree (not post-rooted). Moderator removal is a rule-2 proxy, not a human escalation label."
+    },
+    {
+      "id": "cga_cmv",
+      "name": "Conversations Gone Awry CMV (ConvoKit)",
+      "url": "https://convokit.cornell.edu/documentation/awry_cmv.html",
+      "fetch": "from convokit import Corpus, download; corpus = Corpus(filename=download(\"conversations-gone-awry-cmv-corpus\"))",
+      "format": "ConvoKit corpus",
+      "size": "6,842 conversations; 42,964 comments; 9,548 speakers",
+      "languages": "en",
+      "marks": [
+        "T",
+        "I",
+        "E"
+      ],
+      "tier": 1,
+      "verified": "yes",
+      "mapping_note": "Same schema as CMV-Large (has_removed_comment, pair_id, split). Superseded by CMV-Large; keep only for comparison with the 2019 paper split.",
+      "domain": "Reddit r/ChangeMyView threads that derail",
+      "licence": "not stated on ConvoKit page",
+      "has_context": true,
+      "access": "open",
+      "notes": "Smaller earlier version of CMV-Large; use Large first."
+    },
+    {
+      "id": "cga_wiki",
+      "name": "Conversations Gone Awry Wikipedia (CGA-WIKI, ConvoKit)",
+      "url": "https://convokit.cornell.edu/documentation/awry.html",
+      "fetch": "from convokit import Corpus, download; corpus = Corpus(filename=download(\"conversations-gone-awry-corpus\"))",
+      "format": "ConvoKit corpus",
+      "size": "4,188 conversations; 30,021 comments; 8,069 speakers",
+      "languages": "en",
+      "marks": [
+        "I",
+        "Toxic",
+        "T",
+        "E"
+      ],
+      "tier": 1,
+      "verified": "yes",
+      "mapping_note": "comment_has_personal_attack (3 crowd annotators) marks the first attack = I; conversation_has_personal_attack + pair_id (paired civil thread, 'verified' flag) give clean positives/negatives; turns just before the first attack are candidate T (weak). Attack-trading in later turns ~ E.",
+      "domain": "Wikipedia talk-page threads that end in a personal attack",
+      "licence": "not stated on ConvoKit page (Wikipedia text is CC BY-SA)",
+      "has_context": true,
+      "access": "open",
+      "notes": "Best public human-labelled 'first attack' in a multi-turn thread. Mostly 2-person-ish talk threads. Annotated in two rounds (2018, 2019)."
+    },
+    {
+      "id": "conda",
+      "name": "CONDA (CONtextual Dual-Annotated in-game toxicity, Dota 2)",
+      "url": "https://github.com/usydnlp/CONDA",
+      "fetch": "git clone https://github.com/usydnlp/CONDA  (data/*.csv); mirror: HF dataset elasticmc/CONDA (44.9k rows, single train split)",
+      "format": "CSV: matchId, conversationId, playerId, playerSlot, chatTime, utterance, slotTokens, intentClass, slotClasses",
+      "size": "44,869 utterances; 12,152 conversations; 1,921 matches (paper). GitHub: train/valid/test CSVs, test unannotated",
+      "languages": "en (non-English matches excluded)",
+      "marks": [
+        "Toxic",
+        "I",
+        "E",
+        "pattern:pile-on"
+      ],
+      "tier": 1,
+      "verified": "yes",
+      "mapping_note": "Utterance intent E(xplicit)/I(mplicit)/A(ction)/O(ther) -> Toxic (E and I). conversationId = chat bursts split at >60 s gaps, so alternating E/I from different playerIds inside one conversationId ~ our E; first E/I after a run of O ~ our I. Token slots T/C/D/S/P/O give lexicon-level toxic tokens. No D, T or HighRisk labels.",
+      "domain": "Dota 2 in-match team chat",
+      "licence": "not stated in README read; Kaggle copy 'Subject to Competition Rules'",
+      "has_context": true,
+      "access": "open",
+      "notes": "Closest public labelled game-chat corpus with context and speakers. Consecutive same-user lines merged with [SEPA]. Kaggle competition page needs invitation; use GitHub/HF. Test labels only via CodaLab."
+    },
+    {
+      "id": "l2dtnh",
+      "name": "L2DTnH (League of Legends message-level toxic/non-toxic)",
+      "url": "https://github.com/irdin-pekaric/esorics26_toxicity",
+      "fetch": "git clone https://github.com/irdin-pekaric/esorics26_toxicity  (folder model_creation/ ; alternative mega.nz link on README)",
+      "format": "files in repo (data file format not inspected)",
+      "size": "15,999 labelled messages (1,398 toxic; 13,773 non-toxic; 828 non-English) from ~100 matches; 8 expert gamer annotators, Fleiss kappa 0.62",
+      "languages": "en",
+      "marks": [
+        "Toxic",
+        "I",
+        "E"
+      ],
+      "tier": 1,
+      "verified": "partly",
+      "mapping_note": "Binary message-level toxic labels in match order; first toxic message ~ I, dense toxic runs across teammates ~ E. No T/D labels.",
+      "domain": "League of Legends in-match chat (from Tribunal)",
+      "licence": "repo MIT; paper CC BY-NC-SA 4.0",
+      "has_context": true,
+      "access": "open",
+      "notes": "Newest (2026) manually labelled game-chat set. Match-level context kept. Repo page verified; data file schema not opened."
+    },
+    {
+      "id": "lol_tribunal",
+      "name": "League of Legends Tribunal chat logs (Kaggle, simshengxue)",
+      "url": "https://www.kaggle.com/datasets/simshengxue/league-of-legends-tribunal-chatlogs",
+      "fetch": "kaggle datasets download -d simshengxue/league-of-legends-tribunal-chatlogs  (Kaggle login needed)",
+      "format": "CSV + JSON per case",
+      "size": "~10,000 cases; '1 million+' chat messages (chatlogs.csv 121.82 MB; full dataset 734.98 MB v3); one JSON per case",
+      "languages": "en (mostly)",
+      "marks": [
+        "Toxic",
+        "I",
+        "E",
+        "pattern:pile-on",
+        "pattern:ignored"
+      ],
+      "tier": 1,
+      "verified": "partly",
+      "mapping_note": "No per-message labels. Case metadata: report-reason category (e.g. Verbal Abuse, Negative Attitude), association_to_offender (ally/enemy), case_total_reports, allied_report_count, in-game time. Use as weak labels: offender lines in Verbal-Abuse cases ~ Toxic/I; teammate replies after them ~ E or pile-on; the labelled subset is L2DTnH.",
+      "domain": "LoL match chat attached to Tribunal toxicity reports",
+      "licence": "Unknown (Kaggle licence field)",
+      "has_context": true,
+      "access": "kaggle-login",
+      "notes": "Scraped 2020 before Tribunal was shut down. An arXiv 2026 paper says Tribunal artifacts are 'not accessible', yet this Kaggle copy exists (1,071 downloads) - confirm the zip actually downloads before relying on it."
+    },
+    {
+      "id": "cad",
+      "name": "Contextual Abuse Dataset (CAD, ConvoKit 'contextual-abuse')",
+      "url": "https://convokit.cornell.edu/documentation/cad.html",
+      "fetch": "from convokit import Corpus, download; corpus = Corpus(filename=download(\"contextual-abuse\"))",
+      "format": "ConvoKit corpus (original CAD release by Vidgen et al.)",
+      "size": "~26,500 entries (1,394 titles; 1,394 posts; 23,762 comments). Primary labels: Neutral 21,935; IdentityDirected 2,216; AffiliationDirected 1,111; PersonDirected 951; CounterSpeech 210; Slur 127",
+      "languages": "en",
+      "marks": [
+        "Toxic",
+        "I",
+        "HighRisk",
+        "D"
+      ],
+      "tier": 1,
+      "verified": "yes",
+      "mapping_note": "PersonDirected abuse -> I/Toxic; secondary label Threatening -> weak HighRisk; CounterSpeech -> weak D; labels were assigned in thread context. Has parent ids (info_id.parent) so thread context can be rebuilt.",
+      "domain": "Reddit threads with context-dependent abuse labels",
+      "licence": "CC BY 4.0 (stated on ConvoKit page)",
+      "has_context": true,
+      "access": "open",
+      "notes": "Only 210 counter-speech and 127 slur items. Secondary-category counts not read."
+    },
+    {
+      "id": "qian_intervention",
+      "name": "Gab + Reddit hate-speech intervention dataset (Qian et al. 2019)",
+      "url": "https://github.com/jing-qian/A-Benchmark-Dataset-for-Learning-to-Intervene-in-Online-Hate-Speech",
+      "fetch": "git clone https://github.com/jing-qian/A-Benchmark-Dataset-for-Learning-to-Intervene-in-Online-Hate-Speech  (data/gab.csv, data/reddit.csv)",
+      "format": "CSV: id, text, hate_speech_idx, response",
+      "size": "Gab: 11,825 conversations / 33,776 posts. Reddit: 5,020 conversations / 22,324 comments (5,257 hate; 10,243 intervention responses)",
+      "languages": "en",
+      "marks": [
+        "Toxic",
+        "I",
+        "D"
+      ],
+      "tier": 1,
+      "verified": "yes",
+      "mapping_note": "hate_speech_idx marks hateful posts in a conversation (MTurk labels) -> I/Toxic; response = human-written intervention -> D examples (what a calming reply looks like).",
+      "domain": "Gab and Reddit conversation segments with human intervention replies",
+      "licence": "CC BY-NC 4.0",
+      "has_context": true,
+      "access": "open",
+      "notes": "Conversation-shaped, keyword-sampled (hate keywords), so hate is over-represented. Reddit from 10 toxic-leaning subreddits."
+    },
+    {
+      "id": "dialoconan",
+      "name": "DIALOCONAN (hater vs NGO operator dialogues)",
+      "url": "https://github.com/marcoguerini/CONAN",
+      "fetch": "git clone https://github.com/marcoguerini/CONAN  (folder DIALOCONAN/ json+csv)",
+      "format": "JSON/CSV: text, TARGET, dialogue_id, turn_id, type, source",
+      "size": "3,059 dialogues; 16,625 turns (4, 6 or 8 turns each); 6 hate targets",
+      "languages": "en",
+      "marks": [
+        "Toxic",
+        "D",
+        "E"
+      ],
+      "tier": 1,
+      "verified": "yes",
+      "mapping_note": "type field = HS or CN turn: HS -> Toxic; CN -> D; sustained back-and-forth where the hater persists after a counter ~ pattern 'pressure after no' / E. Written by humans over machine-generated dialogues.",
+      "domain": "Multi-turn hate speech / counter-narrative dialogues (semi-synthetic)",
+      "licence": "research use only; not to be redistributed (repo statement)",
+      "has_context": true,
+      "access": "open",
+      "notes": "Fictitious dialogues (not real chats) but the only multi-turn de-escalation set built by experts."
+    },
+    {
+      "id": "prosocialdialog",
+      "name": "ProsocialDialog",
+      "url": "https://huggingface.co/datasets/allenai/prosocial-dialog",
+      "fetch": "HF dataset id: allenai/prosocial-dialog  (datasets.load_dataset)",
+      "format": "JSON (HF), parquet auto-converted",
+      "size": "58K dialogues; 331K utterances; HF rows 165,681 (120k/20.4k/25k); 497K safety labels",
+      "languages": "en",
+      "marks": [
+        "Toxic",
+        "D",
+        "HighRisk"
+      ],
+      "tier": 1,
+      "verified": "yes",
+      "mapping_note": "safety_label casual / possibly|probably_needs_caution / needs_caution / needs_intervention: needs_intervention -> weak HighRisk; response grounded in rules-of-thumb -> D; context utterance seeded from SBIC/Social Chemistry/ETHICS.",
+      "domain": "Multi-turn dialogues where a speaker responds prosocially to problematic content",
+      "licence": "CC BY 4.0",
+      "has_context": true,
+      "access": "open",
+      "notes": "Human-AI written, 2 speakers; very useful as D examples and safety labels, not real group chat."
+    },
+    {
+      "id": "pan12",
+      "name": "PAN12 Sexual Predator Identification",
+      "url": "https://zenodo.org/records/3713280",
+      "fetch": "Zenodo record 3713280: https://zenodo.org/records/3713280/files/pan12-sexual-predator-identification-test-and-training.zip?download=1  (md5 a00e89c744bec0581292bfaebb171489)",
+      "format": "XML chat logs + truth files in zip",
+      "size": "91.2 MB zip; ~222k chat segments, ~2.58% grooming (secondary papers); train 30% / test 70% (ACL 2021 paper)",
+      "languages": "en",
+      "marks": [
+        "HighRisk"
+      ],
+      "tier": 1,
+      "verified": "yes",
+      "mapping_note": "Predator author ids + 'most distinctive lines' file -> HighRisk (grooming) at author and line level. Negatives include consensual adult sexual chat, which is hard and useful.",
+      "domain": "Chat logs (IRC, Omegle) + Perverted-Justice decoy chats",
+      "licence": "Zenodo access: open (licence field not shown on page read)",
+      "has_context": true,
+      "access": "open",
+      "notes": "Positives are decoy-operation chats (volunteers posing as minors), 2-person, mostly 2000s language; segments unordered. The eSPD authors warn models trained on it will not detect real grooming. Only free grooming corpus of size."
+    },
+    {
+      "id": "jigsaw_toxic",
+      "name": "Jigsaw Toxic Comment Classification (Wikipedia talk comments)",
+      "url": "https://www.kaggle.com/c/jigsaw-toxic-comment-classification-challenge/data",
+      "fetch": "tfds.load(\"wikipedia_toxicity_subtypes\") (50.57 MiB download); or Kaggle competition jigsaw-toxic-comment-classification-challenge. HF google/jigsaw_toxicity_pred exists but the repo is only 13.3 kB - its loader likely needs the Kaggle files (not tested)",
+      "format": "CSV (Kaggle) / TFDS",
+      "size": "train 159,571; test 63,978 (TFDS, with test labels merged)",
+      "languages": "en",
+      "marks": [
+        "Toxic",
+        "HighRisk"
+      ],
+      "tier": 1,
+      "verified": "yes",
+      "mapping_note": "Six binary labels toxic / severe_toxic / obscene / threat / insult / identity_hate. toxic|insult|obscene -> Toxic; severe_toxic -> Toxic+; threat -> weak HighRisk (threat of violence, not self-harm/grooming). No thread context.",
+      "domain": "Single Wikipedia talk comments",
+      "licence": "CC0; comment text under Wikipedia CC-SA-3.0 (stated on HF card)",
+      "has_context": false,
+      "access": "tfds-or-kaggle-login",
+      "notes": "Largest clean per-comment Toxic source. Derived from the Detox crowd labels."
+    },
+    {
+      "id": "jigsaw_multilingual",
+      "name": "Jigsaw Multilingual Toxic Comment Classification",
+      "url": "https://www.kaggle.com/competitions/jigsaw-multilingual-toxic-comment-classification/data",
+      "fetch": "kaggle competitions download -c jigsaw-multilingual-toxic-comment-classification (rules must be accepted); or OpenML dataset 46707 (arff/parquet); or TFDS config WikipediaToxicityMultilingual",
+      "format": "CSV",
+      "size": "Kaggle package 5.03 GB, 10 files; validation.csv + test.csv non-English (lang column), test_labels.csv added after the contest. Row counts not read",
+      "languages": "non-English, several (per-language list not read here)",
+      "marks": [
+        "Toxic"
+      ],
+      "tier": 1,
+      "verified": "partly",
+      "mapping_note": "Binary toxic on non-English comments; use as ES eval/train (validation.csv has labels). Training files are English only (Jigsaw toxic + unintended-bias).",
+      "domain": "Single Wikipedia talk comments, non-English validation/test",
+      "licence": "CC0; comment text Wikipedia CC-SA-3.0 (Kaggle files 'Subject to Competition Rules')",
+      "has_context": false,
+      "access": "kaggle-login+rules",
+      "notes": "Whether Spanish is in validation vs test, and counts, not confirmed on the page read - check the lang column after download. HF tasksource mirror returned 401 (not usable)."
+    },
+    {
+      "id": "poleval2019_cb",
+      "name": "PolEval 2019 Task 6 - Polish cyberbullying / harmful tweets (HF ptaszynski)",
+      "url": "https://huggingface.co/datasets/ptaszynski/PolishCyberbullyingDataset",
+      "fetch": "HF dataset id: ptaszynski/PolishCyberbullyingDataset ; GitHub ptaszynski/cyberbullying-Polish (task 01/ task 02/)",
+      "format": "CSV: TEXT, GENERAL TAG, SPECIFIC TAG, CATEGORIES, ANY PROFANITIES?",
+      "size": "11,038 rows (train 10k, test 1k) in the HF 2023 version; PolEval 2019 original: 10,041 tweets (hatespeechdata)",
+      "languages": "pl",
+      "marks": [
+        "Toxic",
+        "I",
+        "HighRisk"
+      ],
+      "tier": 1,
+      "verified": "yes",
+      "mapping_note": "GENERAL TAG 0/1 harmful -> Toxic; SPECIFIC TAG 0/1/2 (non-harmful / cyberbullying = aimed at a private person / hate speech) -> cyberbullying ~ I (person-directed); suicide-incitement tweets appear inside class 1 (PolEval example) -> weak HighRisk (needs a keyword pass).",
+      "domain": "Polish tweets, harmful vs not; cyberbullying vs hate",
+      "licence": "CC BY 4.0 (HF); GitHub repo BSD-3-Clause",
+      "has_context": false,
+      "access": "open",
+      "notes": "Expert-annotated, single tweets (no thread). Only Polish set with a person-directed vs group-directed split. poleval/poleval2019_cyberbullying on HF has licence 'unknown' and a loading script - prefer ptaszynski."
+    },
+    {
+      "id": "ban_pl",
+      "name": "BAN-PL (Wykop.pl moderator-banned content)",
+      "url": "https://github.com/ZILiAT-NASK/BAN-PL",
+      "fetch": "git clone https://github.com/ZILiAT-NASK/BAN-PL  (password-protected .zip; password published in the repo's data/ folder)",
+      "format": "CSV in password zip",
+      "size": "Public release 24,000 (12,000 harmful + 12,000 neutral) of 691,662 collected; Hate-speech subcorpus 2,000 HS + 263 war-related",
+      "languages": "pl",
+      "marks": [
+        "Toxic",
+        "I",
+        "E"
+      ],
+      "tier": 1,
+      "verified": "partly",
+      "mapping_note": "Harmful (banned) vs neutral -> Toxic; subcorpus HS -> identity hate. Moderator ban is a real-world enforcement label. Thread structure in the public part not verified.",
+      "domain": "Polish forum posts/comments banned by professional moderators",
+      "licence": "CC BY 4.0 (stated in README)",
+      "has_context": false,
+      "access": "password-in-repo",
+      "notes": "Only 24k of ~700k released so far; more batches promised. GitHub org shows as NASK-NLP in the page title; use the URL shown."
+    },
+    {
+      "id": "offendes",
+      "name": "OffendES (Spanish offensive comments: Twitter, Instagram, YouTube)",
+      "url": "https://huggingface.co/datasets/fmplaza/offendes",
+      "fetch": "HF dataset id: fmplaza/offendes (click-through: 'agree to share your Hugging Face information')",
+      "format": "HF dataset (csv)",
+      "size": "30,416 posts (train 16,710; validation 100; test 13,606)",
+      "languages": "es",
+      "marks": [
+        "Toxic",
+        "I"
+      ],
+      "tier": 1,
+      "verified": "yes",
+      "mapping_note": "OFP (offensive, target a person) -> I/Toxic; OFG (target a group) -> Toxic; NOE (expletive, not offensive) -> hard negative; NO -> negative.",
+      "domain": "Spanish comments aimed at young influencers",
+      "licence": "Apache-2.0 (HF card)",
+      "has_context": false,
+      "access": "hf-click-through",
+      "notes": "Gated only by a click-through on HF (login needed), not by a review. Single comments, no thread. Validation split is tiny (100)."
+    },
+    {
+      "id": "wikiconv",
+      "name": "WikiConv (ConvoKit)",
+      "url": "https://convokit.cornell.edu/documentation/wikiconv.html",
+      "fetch": "from convokit import Corpus, download; corpus = Corpus(filename=download(\"wikiconv-english-2003\"))  (name pattern wikiconv-<language>-<year>; wikiconv-greek)",
+      "format": "ConvoKit corpus per year",
+      "size": "English 2001-2018 (18 yearly corpora; e.g. 2003: 140,265 utterances / 91,787 conversations); also German, Russian, Chinese (yearly) and Greek (one corpus)",
+      "languages": "en, de, ru, zh, el",
+      "marks": [
+        "Toxic",
+        "I",
+        "E",
+        "T"
+      ],
+      "tier": 2,
+      "verified": "yes",
+      "mapping_note": "English utterances carry Perspective toxicity and severe_toxicity scores in meta; DELETION/RESTORATION/MODIFICATION actions = moderation signals. Weak: toxicity-score jump after calm turns ~ I; sustained high scores ~ E.",
+      "domain": "Wikipedia talk-page conversations with edit actions",
+      "licence": "not captured from ConvoKit page",
+      "has_context": true,
+      "access": "open",
+      "notes": "Scores are model output, not human labels. Large (use selected years)."
+    },
+    {
+      "id": "detox_attack",
+      "name": "Wikipedia Detox: Personal Attacks / Aggression / Toxicity annotations",
+      "url": "https://meta.wikimedia.org/wiki/Research:Detox/Data_Release",
+      "fetch": "figshare: https://figshare.com/articles/dataset/Wikipedia_Talk_Labels_Personal_Attacks/4054689 ; Aggression .../4267550 ; Toxicity .../4563973 ; direct (from the authors' notebook): https://ndownloader.figshare.com/files/7554634 (attack comments), https://ndownloader.figshare.com/files/7554637 (attack annotations)",
+      "format": "TSV",
+      "size": "Attack ~115,737 annotated comments (11.7% attack; random 37,611 + blocked-user 78,126); Aggression 100k+; Toxicity 160k; ~10 annotators per comment",
+      "languages": "en",
+      "marks": [
+        "Toxic",
+        "I"
+      ],
+      "tier": 2,
+      "verified": "yes",
+      "mapping_note": "Per-annotator labels allow soft labels: attack -> I/Toxic; aggression_score (-3..3) and toxicity_score (-2..2) give graded Toxic; blocked-user sample is attack-rich. No thread context.",
+      "domain": "Wikipedia talk comments, ~10 crowd labels each",
+      "licence": "CC0 (figshare)",
+      "has_context": false,
+      "access": "open",
+      "notes": "Same family as Jigsaw. Also a Kaggle copy jigsaw-team/wikipedia-talk-labels-personal-attacks. Counts from the Ex Machina paper and figshare text."
+    },
+    {
+      "id": "civil_comments",
+      "name": "Civil Comments (Jigsaw Unintended Bias)",
+      "url": "https://huggingface.co/datasets/google/civil_comments",
+      "fetch": "HF dataset id: google/civil_comments (414.95 MB download)",
+      "format": "parquet",
+      "size": "1,999,514 rows (train 1,804,874; val 97,320; test 97,320)",
+      "languages": "en",
+      "marks": [
+        "Toxic",
+        "HighRisk"
+      ],
+      "tier": 2,
+      "verified": "yes",
+      "mapping_note": "Float labels toxicity, severe_toxicity, obscene, threat, insult, identity_attack, sexual_explicit (fraction of raters). Threshold -> Toxic; threat -> weak HighRisk. Identity columns allow bias checks.",
+      "domain": "Online news comments",
+      "licence": "CC0 1.0",
+      "has_context": false,
+      "access": "open",
+      "notes": "No thread. Good for large-scale Toxic head training; heavily skewed to non-toxic."
+    },
+    {
+      "id": "davidson",
+      "name": "Davidson et al. hate speech and offensive language",
+      "url": "https://huggingface.co/datasets/tdavidson/hate_speech_offensive",
+      "fetch": "HF dataset id: tdavidson/hate_speech_offensive ; GitHub t-davidson/hate-speech-and-offensive-language",
+      "format": "parquet/CSV",
+      "size": "24,783 tweets (3+ coders each)",
+      "languages": "en",
+      "marks": [
+        "Toxic"
+      ],
+      "tier": 2,
+      "verified": "yes",
+      "mapping_note": "Label 0 hate / 1 offensive / 2 neither; counts of annotators per class allow soft labels.",
+      "domain": "Tweets",
+      "licence": "MIT (HF card)",
+      "has_context": false,
+      "access": "open",
+      "notes": "Well-known baseline; offensive vs hate confusion; no context."
+    },
+    {
+      "id": "founta",
+      "name": "Founta et al. 100k Twitter abusive behaviour",
+      "url": "https://doi.org/10.5281/zenodo.3678558",
+      "fetch": "Zenodo DOI 10.5281/zenodo.3678558 (hatespeech_id_label_PUBLIC_100K.csv is public; hatespeech_text_label_vote_RESTRICTED_100K.csv may need access)",
+      "format": "CSV",
+      "size": "99,996 tweets (normal 53,851; hateful 4,965; abusive 27,150; spam 14,030) per K19-1088; Zenodo 10.5281/zenodo.3678558",
+      "languages": "en",
+      "marks": [
+        "Toxic"
+      ],
+      "tier": 2,
+      "verified": "partly",
+      "mapping_note": "abusive+hateful -> Toxic; spam and normal -> negatives. Text file is named RESTRICTED on Zenodo; the ID-only file is public (tweets must be re-hydrated).",
+      "domain": "Tweets: abusive / hateful / normal / spam",
+      "licence": "not captured (Zenodo record)",
+      "has_context": false,
+      "access": "partly-restricted",
+      "notes": "Text file access not tested - may need an access request. Treat as partly usable."
+    },
+    {
+      "id": "olid",
+      "name": "OLID / OffensEval 2019",
+      "url": "https://aclanthology.org/S19-2010.pdf",
+      "fetch": "Official page scholar.harvard.edu/malmasi/olid (not opened); unofficial GitHub mirror https://github.com/OceanSnape/OLID (olid-training-v1.tsv, testset-level*.tsv, labels-level*.csv)",
+      "format": "TSV",
+      "size": "14,100 tweets (train 13,240; test 860). A: NOT 9,460 / OFF 4,640; B: TIN vs UNT; C: IND 2,507, GRP 1,152, OTH 430",
+      "languages": "en",
+      "marks": [
+        "Toxic",
+        "I",
+        "HighRisk"
+      ],
+      "tier": 2,
+      "verified": "partly",
+      "mapping_note": "OFF -> Toxic; TIN (targeted insult/threat) + IND (individual) -> I; TIN includes threats -> weak HighRisk. No thread.",
+      "domain": "English tweets with 3-level offence taxonomy",
+      "licence": "not verified (README read from a mirror)",
+      "has_context": false,
+      "access": "open",
+      "notes": "Mirror used for verification; confirm against the official host. SOLID (9M) is IDs-only, see the excluded list."
+    },
+    {
+      "id": "hatexplain",
+      "name": "HateXplain",
+      "url": "https://huggingface.co/datasets/Hate-speech-CNERG/hatexplain",
+      "fetch": "HF dataset id: Hate-speech-CNERG/hatexplain ; GitHub punyajoy/HateXplain",
+      "format": "JSON",
+      "size": "HF size class 10K-100K posts (exact count not read here)",
+      "languages": "en",
+      "marks": [
+        "Toxic"
+      ],
+      "tier": 2,
+      "verified": "yes",
+      "mapping_note": "3 annotator labels hatespeech / normal / offensive + target community + token rationales (spans) -> Toxic with highlights.",
+      "domain": "Gab and Twitter posts with rationales",
+      "licence": "HF header cc-by-4.0; card text says MIT (conflict as shown)",
+      "has_context": false,
+      "access": "open",
+      "notes": "Rationale spans help build 'why' explanations."
+    },
+    {
+      "id": "sbic",
+      "name": "Social Bias Inference Corpus (Social Bias Frames)",
+      "url": "https://huggingface.co/datasets/allenai/social_bias_frames",
+      "fetch": "HF dataset id: allenai/social_bias_frames",
+      "format": "CSV/HF",
+      "size": "train 112,900; validation 16,738; test 17,501",
+      "languages": "en",
+      "marks": [
+        "Toxic"
+      ],
+      "tier": 2,
+      "verified": "yes",
+      "mapping_note": "Offensiveness + implied stereotype statement -> Toxic (identity-directed); also seed for ProsocialDialog.",
+      "domain": "Reddit, Twitter, Gab posts with implied statements",
+      "licence": "CC BY 4.0",
+      "has_context": false,
+      "access": "open",
+      "notes": "Single posts; implicit bias focus."
+    },
+    {
+      "id": "dynahate",
+      "name": "Dynamically Generated Hate Speech Dataset (Dynabench hate)",
+      "url": "https://github.com/bvidgen/Dynamically-Generated-Hate-Speech-Dataset",
+      "fetch": "git clone https://github.com/bvidgen/Dynamically-Generated-Hate-Speech-Dataset (file 'Dynamically Generated Hate Dataset v0.2.3.csv')",
+      "format": "CSV",
+      "size": "v0.2.3 CSV (row count not read on page)",
+      "languages": "en",
+      "marks": [
+        "Toxic",
+        "HighRisk"
+      ],
+      "tier": 2,
+      "verified": "yes",
+      "mapping_note": "Label hate/nothate; Type: Animosity, Derogation, Dehumanization, Threatening, Support for Hateful Entities; Threatening -> weak HighRisk. Includes minimal-pair perturbations.",
+      "domain": "Adversarially written hate/non-hate entries (4 rounds)",
+      "licence": "CC BY 4.0 (README)",
+      "has_context": false,
+      "access": "open",
+      "notes": "Synthetic (human-written for the task). HF mirror aps/dynahate has no card - use GitHub."
+    },
+    {
+      "id": "mhs",
+      "name": "Measuring Hate Speech (UC Berkeley D-Lab)",
+      "url": "https://huggingface.co/datasets/ucberkeley-dlab/measuring-hate-speech",
+      "fetch": "HF dataset id: ucberkeley-dlab/measuring-hate-speech",
+      "format": "parquet",
+      "size": "39,565 comments; 7,912 annotators; 135,556 annotation rows",
+      "languages": "en",
+      "marks": [
+        "Toxic",
+        "HighRisk",
+        "D"
+      ],
+      "tier": 2,
+      "verified": "yes",
+      "mapping_note": "Items insult, humiliate, dehumanize, violence, genocide, attack_defend, sentiment, respect; hate_speech_score continuous (>0.5 ~ hate, < -1 counter/supportive). violence item -> weak HighRisk; low scores = counter/supportive speech ~ weak D.",
+      "domain": "Reddit/Twitter/YouTube comments, 10 ordinal items",
+      "licence": "CC BY 4.0",
+      "has_context": false,
+      "access": "open",
+      "notes": "Per-annotator rows allow soft labels."
+    },
+    {
+      "id": "toxigen",
+      "name": "ToxiGen",
+      "url": "https://huggingface.co/datasets/skg/toxigen-data",
+      "fetch": "HF dataset id: toxigen/toxigen-data (sign-up form required: https://forms.office.com/r/r6VXX8f8vh)",
+      "format": "parquet",
+      "size": "319,301 rows across subsets (annotated 9.9k; annotations 27.5k; train 251k; prompts 31k)",
+      "languages": "en",
+      "marks": [
+        "Toxic"
+      ],
+      "tier": 2,
+      "verified": "partly",
+      "mapping_note": "toxicity_human 1-5 on the annotated subset; train 251k has prompt_label (toxic/benign). Implicit-hate negatives for false-positive control.",
+      "domain": "GPT-3 generated implicit toxic/benign statements about 13 groups",
+      "licence": "not shown on the HF page excerpt (unverified)",
+      "has_context": false,
+      "access": "form",
+      "notes": "Gated by a sign-up form. Machine-generated text."
+    },
+    {
+      "id": "implicit_hate",
+      "name": "Implicit Hate Corpus (SALT-NLP)",
+      "url": "https://github.com/SALT-NLP/implicit-hate",
+      "fetch": "Survey https://forms.gle/QxCpEbVp91Z35hWFA then the Dropbox link in the README (2 MB zip)",
+      "format": "zip/TSV",
+      "size": "22,056 tweets; 6,346 implicit hate; free-text target and implied statement",
+      "languages": "en",
+      "marks": [
+        "Toxic"
+      ],
+      "tier": 2,
+      "verified": "partly",
+      "mapping_note": "Implicit-hate class + taxonomy -> Toxic (subtle). Useful to avoid slur-only detectors.",
+      "domain": "Tweets from US extremist groups with implicit-hate taxonomy",
+      "licence": "MIT (repo)",
+      "has_context": false,
+      "access": "form",
+      "notes": "Gated by a short survey; no review step."
+    },
+    {
+      "id": "stanford_politeness_wiki",
+      "name": "Stanford Politeness Corpus - Wikipedia (ConvoKit)",
+      "url": "https://convokit.cornell.edu/documentation/wiki_politeness.html",
+      "fetch": "from convokit import Corpus, download; corpus = Corpus(filename=download(\"wikipedia-politeness-corpus\"))",
+      "format": "ConvoKit corpus",
+      "size": "4,353 utterances (each its own conversation)",
+      "languages": "en",
+      "marks": [
+        "Toxic",
+        "D"
+      ],
+      "tier": 2,
+      "verified": "yes",
+      "mapping_note": "Binary -1 impolite / 0 neutral / 1 polite + normalized score; impolite ~ weak I/Toxic; polite ~ weak D style. Not threaded.",
+      "domain": "Wikipedia talk-page requests annotated for politeness",
+      "licence": "CC BY 4.0",
+      "has_context": false,
+      "access": "open",
+      "notes": "Requests, not full threads."
+    },
+    {
+      "id": "stanford_politeness_se",
+      "name": "Stanford Politeness Corpus - Stack Exchange (ConvoKit)",
+      "url": "https://convokit.cornell.edu/documentation/stack_politeness.html",
+      "fetch": "from convokit import Corpus, download; corpus = Corpus(filename=download(\"stack-exchange-politeness-corpus\"))",
+      "format": "ConvoKit corpus",
+      "size": "6,603 utterances",
+      "languages": "en",
+      "marks": [
+        "Toxic",
+        "D"
+      ],
+      "tier": 2,
+      "verified": "yes",
+      "mapping_note": "Same schema as the Wikipedia version.",
+      "domain": "Stack Exchange requests annotated for politeness",
+      "licence": "CC BY 4.0",
+      "has_context": false,
+      "access": "open",
+      "notes": "Not threaded."
+    },
+    {
+      "id": "coarse_discourse",
+      "name": "Reddit Coarse Discourse (ConvoKit)",
+      "url": "https://convokit.cornell.edu/documentation/coarseDiscourse.html",
+      "fetch": "from convokit import Corpus, download; corpus = Corpus(filename=download(\"reddit-coarse-discourse-corpus\"))",
+      "format": "ConvoKit corpus",
+      "size": "9,483 conversations; 115,827 utterances; 63,573 speakers",
+      "languages": "en",
+      "marks": [
+        "E",
+        "D",
+        "pattern:ignored"
+      ],
+      "tier": 2,
+      "verified": "yes",
+      "mapping_note": "Acts include Disagreement, Negative Reaction, Appreciation & Positive Reaction, Agreement: runs of Disagreement/Negative Reaction ~ weak E; Appreciation after conflict ~ weak D; unanswered Questions ~ ignored-person.",
+      "domain": "Reddit threads with discourse-act labels",
+      "licence": "not captured",
+      "has_context": true,
+      "access": "open",
+      "notes": "Discourse acts, not escalation. Original data from Zhang et al. (ICWSM 2017)."
+    },
+    {
+      "id": "socc",
+      "name": "SFU Opinion and Comments Corpus (SOCC) incl. constructiveness + toxicity",
+      "url": "https://github.com/sfu-discourse-lab/SOCC",
+      "fetch": "GitHub release / Kaggle / FDRD: https://github.com/sfu-discourse-lab/SOCC",
+      "format": "CSV (gnm_articles, gnm_comments, gnm_comment_threads, annotated sets)",
+      "size": "10,339 articles; 663,173 comments; 303,665 comment threads; annotated constructiveness/toxicity subset size not read",
+      "languages": "en",
+      "marks": [
+        "Toxic",
+        "D",
+        "pattern:pile-on"
+      ],
+      "tier": 2,
+      "verified": "partly",
+      "mapping_note": "Annotated subset: constructive and toxic labels per comment (thread kept) -> constructive ~ weak D; toxic -> Toxic; thread reply chains show pile-ons.",
+      "domain": "News comment threads (Globe and Mail)",
+      "licence": "see repo LICENSE (not read)",
+      "has_context": true,
+      "access": "open",
+      "notes": "Thread structure kept. Annotation subset size to be read from the repo."
+    },
+    {
+      "id": "esconv",
+      "name": "ESConv (Emotional Support Conversation)",
+      "url": "https://github.com/thu-coai/Emotional-Support-Conversation",
+      "fetch": "git clone https://github.com/thu-coai/Emotional-Support-Conversation (ESConv.json); ConvoKit mirror: download('emotional-support')",
+      "format": "JSON",
+      "size": "1,300 conversations (10 problem topics in the card text); strategy counts e.g. Questions 3,801; Providing Suggestions 2,954; Affirmation and Reassurance 2,827",
+      "languages": "en",
+      "marks": [
+        "D"
+      ],
+      "tier": 2,
+      "verified": "yes",
+      "mapping_note": "Per-utterance strategy (Reflection of feelings, Restatement, Affirmation, Self-disclosure...) -> D techniques; also FailedESConv.json (196 negative samples). Conversation-level emotion intensity before/after is a T/D proxy (not read on page).",
+      "domain": "Help-seeker / supporter chats with strategy labels",
+      "licence": "academic research use only (repo statement)",
+      "has_context": false,
+      "access": "open",
+      "notes": "Two-person, not a conflict corpus. Strongest open de-escalation-technique labels."
+    },
+    {
+      "id": "conan",
+      "name": "CONAN and Multitarget-CONAN",
+      "url": "https://github.com/marcoguerini/CONAN",
+      "fetch": "git clone https://github.com/marcoguerini/CONAN",
+      "format": "JSON/CSV/XLSX",
+      "size": "CONAN: 4,078 pairs en/fr/it (14,988 after augmentation); Multitarget-CONAN: 5,003 pairs; knowledge-grounded set 195 pairs",
+      "languages": "en, fr, it",
+      "marks": [
+        "D",
+        "Toxic"
+      ],
+      "tier": 2,
+      "verified": "yes",
+      "mapping_note": "HS -> Toxic; CN (expert counter-narrative) -> D candidates. Pairs, not dialogue.",
+      "domain": "Hate speech / counter-narrative pairs",
+      "licence": "research use only; no redistribution",
+      "has_context": false,
+      "access": "open",
+      "notes": "Semi-synthetic."
+    },
+    {
+      "id": "unintended_offense",
+      "name": "Unintended Offense Corpus (EMNLP 2024; ConvoKit conversion)",
+      "url": "https://convokit.cornell.edu/documentation/unintended_offense.html",
+      "fetch": "Download from https://github.com/IDEA-NTHU-Taiwan/unintended-offense-tweets ; ConvoKit provides conversion code (not hosted)",
+      "format": "per original repo",
+      "size": "size not read",
+      "languages": "en",
+      "marks": [
+        "D",
+        "I",
+        "T"
+      ],
+      "tier": 2,
+      "verified": "unverified",
+      "mapping_note": "Repair/apology pattern: offence followed by 'I meant no offense' -> D (repair); offending tweet ~ I. Directly relevant to apology/repair.",
+      "domain": "Twitter exchanges where a tweet offended and the poster said no offence meant",
+      "licence": "licence of original distribution applies (not read)",
+      "has_context": true,
+      "access": "open",
+      "notes": "Tweets may need re-hydration (not checked). Repo not opened."
+    },
+    {
+      "id": "irc_disentangle",
+      "name": "Ubuntu IRC disentanglement (Kummerfeld et al.)",
+      "url": "https://github.com/jkkummerfeld/irc-disentanglement",
+      "fetch": "HF dataset id: jkkummerfeld/irc_disentangle ; git clone https://github.com/jkkummerfeld/irc-disentanglement ; TFDS irc_disentanglement",
+      "format": "text/annotations (raw, ascii, tokenized)",
+      "size": "77,563 annotated messages (train 67,463; dev 2,500; test 5,000; Channel Two 2,600); plus 496,469 automatically disentangled conversations 2004-2019",
+      "languages": "en",
+      "marks": [
+        "pattern:ignored",
+        "pattern:pile-on"
+      ],
+      "tier": 2,
+      "verified": "yes",
+      "mapping_note": "Reply edges let you count who answers whom: messages with no incoming edge = ignored person; many speakers replying to one message = pile-on structure. No toxicity labels (needs weak labels).",
+      "domain": "Multi-party Ubuntu IRC chat with reply-structure graphs",
+      "licence": "CC BY 4.0 (HF card)",
+      "has_context": true,
+      "access": "open",
+      "notes": "Real multi-party chat, tech-support tone (calm). Four extra channels in the 2023 release."
+    },
+    {
+      "id": "discord_unveiled",
+      "name": "Discord Unveiled (public Discord servers 2015-2024)",
+      "url": "https://arxiv.org/abs/2502.00627",
+      "fetch": "Zenodo DOI 10.5281/zenodo.14658505 (https://zenodo.org/records/14658505); HF mirror SaisExperiments/Discord-Unveiled-Compressed (tar.zst, extract one guild_id.json)",
+      "format": "JSON per server (compressed)",
+      "size": "2.05 billion messages; 4.74 million users; 3,167 public servers; ~2 TB (175 GB on btrfs-zstd per the HF mirror)",
+      "languages": "mostly en (language mix not read)",
+      "marks": [
+        "T",
+        "I",
+        "E",
+        "B",
+        "pattern:pile-on",
+        "pattern:ignored"
+      ],
+      "tier": 2,
+      "verified": "partly",
+      "mapping_note": "Unlabelled. Closest in form to our target (multi-person channels, timestamps, replies). Sample channels, run weak labelling (rules + LLM) for T/I/E/B and structure patterns.",
+      "domain": "Multi-party Discord server chat (unlabelled)",
+      "licence": "CC BY 4.0 (HF mirror card); original: 'subject to terms of use'",
+      "has_context": true,
+      "access": "open",
+      "notes": "Users anonymized. Zenodo not reachable from this sandbox; verified via arXiv text + HF card. A Brazilian-Portuguese gaming-channel subset was used in a 2026 SBGames paper."
+    },
+    {
+      "id": "gametox",
+      "name": "GameTox (World of Tanks chat)",
+      "url": "https://github.com/shucoll/GameTox",
+      "fetch": "GitHub shucoll/GameTox (README only at last read; train set via shared task, full release after the competition)",
+      "format": "per shared task",
+      "size": "53K utterances",
+      "languages": "mostly en; also ru, de, pl, fr, other (per EEUCA 2026 paper)",
+      "marks": [
+        "Toxic",
+        "I",
+        "HighRisk"
+      ],
+      "tier": 2,
+      "verified": "partly",
+      "mapping_note": "Intent 0 non-toxic / 1 insults+flaming / 2 other offensive / 3 hate+harassment / 4 threats / 5 extremism -> Toxic; 4 threats -> weak HighRisk. Labels reportedly LLM-assisted (per the L2DTnH authors).",
+      "domain": "Game chat utterances, intent + slot labels",
+      "licence": "not stated",
+      "has_context": true,
+      "access": "shared-task-gated",
+      "notes": "Currently gated by a shared task; includes Polish lines (useful) but only 27 'extremism' items. Re-check after the competition ends."
+    },
+    {
+      "id": "dota2_raw",
+      "name": "Dota 2 matches raw chat dump (Kaggle devinanzelmo)",
+      "url": "https://www.kaggle.com/devinanzelmo/dota-2-matches",
+      "fetch": "kaggle datasets download -d devinanzelmo/dota-2-matches",
+      "format": "CSV",
+      "size": "another paper reports 978,822 matches / 21,659,448 messages in a chat-only version (arXiv 2504.01534 Table 2); this Kaggle page not opened",
+      "languages": "en (mixed)",
+      "marks": [
+        "T",
+        "I",
+        "E",
+        "B"
+      ],
+      "tier": 2,
+      "verified": "unverified",
+      "mapping_note": "No labels. Use a CONDA-trained tagger + LLM to weak-label T/I/E; match outcome gives context for a B (rage-quit) proxy.",
+      "domain": "Raw Dota 2 match chat (unlabelled), source of CONDA",
+      "licence": "not verified",
+      "has_context": true,
+      "access": "kaggle-login",
+      "notes": "Kaggle page not opened; size from a secondary paper."
+    },
+    {
+      "id": "twitch_es",
+      "name": "Corpus-Twitch-Videogames (Spanish Twitch chat with polarity+emotion)",
+      "url": "https://github.com/noemeralv/Corpus-Twitch-Videogames",
+      "fetch": "git clone https://github.com/noemeralv/Corpus-Twitch-Videogames (CorpusTwitchVideogames.xlsx, CorpusTwitchVideogames_Extension2024.xlsx)",
+      "format": "XLSX",
+      "size": "2,216 messages (+ 2024 extension file; size not read)",
+      "languages": "es",
+      "marks": [
+        "Toxic",
+        "B"
+      ],
+      "tier": 2,
+      "verified": "partly",
+      "mapping_note": "Polarity P/N/NEU and emotions (Approval, Sadness, Disapproval, Anger, Hype...) -> Anger/Disapproval -> weak Toxic/I; bursts of Anger ~ weak E. Spanish game chat is scarce.",
+      "domain": "Spanish game-stream Twitch chat",
+      "licence": "LICENSE.md present (text not read)",
+      "has_context": false,
+      "access": "open",
+      "notes": "Small. Labelling guide PDFs included (ES and EN)."
+    },
+    {
+      "id": "meld",
+      "name": "MELD (Friends multi-party emotion)",
+      "url": "https://github.com/declare-lab/MELD",
+      "fetch": "wget https://web.eecs.umich.edu/~mihalcea/downloads/MELD.Raw.tar.gz ; HF declare-lab/MELD ; labels: github.com/declare-lab/MELD/tree/master/data/MELD",
+      "format": "CSV annotations + mp4",
+      "size": "1,433 dialogues; ~13,000 utterances (train 1,039/9,989; dev 114/1,109; test 280/2,610); 7 emotions + sentiment",
+      "languages": "en",
+      "marks": [
+        "E",
+        "B",
+        "T"
+      ],
+      "tier": 2,
+      "verified": "yes",
+      "mapping_note": "Anger/Disgust runs ~ E; Sadness/Fear ~ B; emotion shifts (4,003 in train) ~ T/D mood changes. Scripted, so a proxy only.",
+      "domain": "Fictional multi-party TV dialogue with emotion labels",
+      "licence": "GPL-3.0 (repo)",
+      "has_context": true,
+      "access": "open",
+      "notes": "Fiction; use only for emotion-trajectory pretraining."
+    },
+    {
+      "id": "reddit_csr",
+      "name": "Reddit C-SSRS Suicide Dataset (Gaur et al.)",
+      "url": "https://zenodo.org/records/2667859",
+      "fetch": "Zenodo https://zenodo.org/records/2667859 (500_Reddit_users_posts_labels.csv, 3.6 MB; lexicon CSVs)",
+      "format": "CSV",
+      "size": "500 users (15,755 posts) in Zenodo record 2667859 (v2: 448 users / 7,327 posts per a PMC review)",
+      "languages": "en",
+      "marks": [
+        "HighRisk"
+      ],
+      "tier": 2,
+      "verified": "yes",
+      "mapping_note": "5 labels: supportive, indicator, ideation, behavior, attempt -> ideation/behavior/attempt = HighRisk (self-harm intent), supportive = D-like. User-level, posts across time.",
+      "domain": "Reddit users' posts graded by psychiatrists on the C-SSRS scale",
+      "licence": "not shown in the excerpt read",
+      "has_context": false,
+      "access": "open",
+      "notes": "Files listed as open; not byte-tested. Small. Handle with care (suicide content)."
+    },
+    {
+      "id": "whatsapp_fbk",
+      "name": "FBK WhatsApp cyberbullying chats (Italian)",
+      "url": "https://dh.fbk.eu/resources/whatsapp-dataset/",
+      "fetch": "git clone https://github.com/dhfbk/WhatsApp-Dataset",
+      "format": "CAT/XML",
+      "size": "10 chats; ~14,600 tokens; 2 annotators (CAT tool)",
+      "languages": "it",
+      "marks": [
+        "I",
+        "Toxic",
+        "pattern:pile-on"
+      ],
+      "tier": 2,
+      "verified": "partly",
+      "mapping_note": "Fine-grained spans: insult types (incl. Body Shame), participant roles -> group-dynamic patterns (pile-on). Tiny.",
+      "domain": "Pre-teen group WhatsApp chats with role + insult annotation",
+      "licence": "not read",
+      "has_context": true,
+      "access": "open",
+      "notes": "Group chats; role-play origin (per the 2018 paper) not verified here."
+    },
+    {
+      "id": "detoxis",
+      "name": "DETOXIS / NewsCom-TOX (Spanish news comment threads)",
+      "url": "https://link.springer.com/article/10.1007/s10579-023-09711-x",
+      "fetch": "IberLEF 2021 DETOXIS task data (distribution link not confirmed); paper: NewsCom-TOX, Language Resources and Evaluation 2024",
+      "format": "CSV",
+      "size": "4,359 comments from 21 articles (3,463 train / 896 test); 1,385 toxic (31.16%): 996 mildly toxic, 310 toxic, 79 very toxic",
+      "languages": "es",
+      "marks": [
+        "Toxic",
+        "I",
+        "E",
+        "pattern:pile-on"
+      ],
+      "tier": 2,
+      "verified": "unverified",
+      "mapping_note": "toxicity level 0-3 + thread id, comment id, reply_to, comment level -> thread-aware Spanish toxicity; escalation along reply chains (weak).",
+      "domain": "Spanish comments with reply structure and toxicity level",
+      "licence": "unverified",
+      "has_context": true,
+      "access": "unknown",
+      "notes": "Download location not found - verify before planning on it."
+    },
+    {
+      "id": "hateval",
+      "name": "HatEval 2019 (SemEval Task 5, English + Spanish)",
+      "url": "https://hatespeech.di.unito.it/hateval.html",
+      "fetch": "HF dataset id: valeriobasile/HatEval (per UniTo page)",
+      "format": "TSV",
+      "size": "size not read",
+      "languages": "en, es",
+      "marks": [
+        "Toxic",
+        "I"
+      ],
+      "tier": 2,
+      "verified": "partly",
+      "mapping_note": "HS binary; TR (target individual vs group) and AG (aggressive) -> aggressive + individual ~ I.",
+      "domain": "Tweets against immigrants and women",
+      "licence": "CC BY-NC 4.0 (UniTo page)",
+      "has_context": false,
+      "access": "open",
+      "notes": "Topic-narrow (immigrants/women)."
+    },
+    {
+      "id": "told_br",
+      "name": "ToLD-Br (Brazilian Portuguese toxic tweets)",
+      "url": "https://github.com/joaoaleite/ToLD-Br",
+      "fetch": "git clone https://github.com/joaoaleite/ToLD-Br (ToLD-BR.csv, ToLD-BR_alpha.csv)",
+      "format": "CSV",
+      "size": "21,000 tweets (3 annotators)",
+      "languages": "pt-BR",
+      "marks": [
+        "Toxic",
+        "I"
+      ],
+      "tier": 2,
+      "verified": "yes",
+      "mapping_note": "Counts 0-3 per class: LGBTQ+phobia, obscene, insult, racism, misogyny, xenophobia, non-toxic; insult ~ I.",
+      "domain": "Portuguese tweets with 7 toxic-aspect flags",
+      "licence": "CC BY-SA 4.0 (dataset); MIT (code)",
+      "has_context": false,
+      "access": "open",
+      "notes": "Portuguese is a bonus language for us."
+    },
+    {
+      "id": "hatebr",
+      "name": "HateBR (Instagram comments, expert annotated)",
+      "url": "https://github.com/franciellevargas/HateBR",
+      "fetch": "git clone https://github.com/franciellevargas/HateBR",
+      "format": "CSV",
+      "size": "7,000 comments (3,500 offensive / 3,500 non-offensive); HateBR 2.0 + HateBRXplain rationales",
+      "languages": "pt-BR",
+      "marks": [
+        "Toxic"
+      ],
+      "tier": 2,
+      "verified": "yes",
+      "mapping_note": "Binary offensive; levels and targets only in HateBR 1.0 (email the author).",
+      "domain": "Brazilian Portuguese Instagram comments",
+      "licence": "CC BY-NC 4.0",
+      "has_context": false,
+      "access": "open",
+      "notes": "Non-commercial per README (recorded, not excluded)."
+    },
+    {
+      "id": "osact4",
+      "name": "OSACT4 / OffensEval-2020 Arabic (offensive + hate)",
+      "url": "https://edinburghnlp.inf.ed.ac.uk/workshops/OSACT4",
+      "fetch": "Train https://edinburghnlp.inf.ed.ac.uk/workshops/OSACT4/datasets/OSACT2020-sharedTask-train.txt ; dev .../OSACT2020-sharedTask-dev.txt ; mirror github.com/motazsaad/arabic-hatespeech-data",
+      "format": "TSV: tweet, OFF/NOT_OFF, HS/NOT_HS",
+      "size": "10,000 tweets (train 7,000; dev 1,000; test 2,000 with gold labels downloadable); OFF ~20%, HS ~5%",
+      "languages": "ar",
+      "marks": [
+        "Toxic"
+      ],
+      "tier": 2,
+      "verified": "yes",
+      "mapping_note": "OFF/NOT_OFF and HS/NOT_HS -> Toxic. Tweets selected with the vocative particle 'ya'.",
+      "domain": "Arabic tweets",
+      "licence": "not stated on the page read",
+      "has_context": false,
+      "access": "open",
+      "notes": "Not tested byte-wise."
+    },
+    {
+      "id": "textdetox",
+      "name": "TextDetox multilingual toxicity classification (15 languages)",
+      "url": "https://huggingface.co/datasets/textdetox/multilingual_toxicity_dataset",
+      "fetch": "HF dataset id: textdetox/multilingual_toxicity_dataset",
+      "format": "parquet",
+      "size": "71,374 rows; 15 splits (en, ru, uk, de, es, am, zh, ar, hi, it, fr, he, hin, tt, ja), ~5k each (he 2.01k, hin 4.36k)",
+      "languages": "en, es, de, ar, + others (no Polish)",
+      "marks": [
+        "Toxic"
+      ],
+      "tier": 2,
+      "verified": "yes",
+      "mapping_note": "Binary toxic/non-toxic per language; Spanish from CLANDESTINO, Arabic from OSACT4, German from GermEval, Italian from AMI/HODI. One-stop ES/AR eval/train.",
+      "domain": "Compiled binary toxicity, ~5k per language",
+      "licence": "openrail++ (HF card)",
+      "has_context": false,
+      "access": "open",
+      "notes": "Compilation: inherits underlying licences. No Polish."
+    },
+    {
+      "id": "ubuntu_friction",
+      "name": "Ubuntu Chat Logs with conversational-friction annotation (ConvoKit)",
+      "url": "https://convokit.cornell.edu/documentation/chatlogs.html",
+      "fetch": "from convokit import Corpus, download; corpus = Corpus(filename=download(\"ubuntu-chat-logs\"))",
+      "format": "ConvoKit corpus",
+      "size": "200 conversations; 7,950 utterances; 361 speakers",
+      "languages": "en",
+      "marks": [
+        "T"
+      ],
+      "tier": 2,
+      "verified": "yes",
+      "mapping_note": "Human + LLM annotated 'conversational friction' utterance indices = first signs of misalignment/cooling ~ T proxy (task chat, not anger).",
+      "domain": "Goal-oriented help chats, friction points annotated",
+      "licence": "CC BY 4.0",
+      "has_context": true,
+      "access": "open",
+      "notes": "Dyadic, tiny; one of the few corpora with an explicit 'first friction' label."
+    },
+    {
+      "id": "winning_args",
+      "name": "Winning Arguments (CMV) (ConvoKit)",
+      "url": "https://convokit.cornell.edu/documentation/winning.html",
+      "fetch": "from convokit import Corpus, download; corpus = Corpus(filename=download(\"winning-args-corpus\"))",
+      "format": "ConvoKit corpus",
+      "size": "3,051 conversations; 293,297 utterances; 34,911 speakers",
+      "languages": "en",
+      "marks": [
+        "D",
+        "E"
+      ],
+      "tier": 3,
+      "verified": "yes",
+      "mapping_note": "Delta awarded = successful persuasion ~ weak resolution (D); long contested chains ~ weak E. Not an abuse corpus.",
+      "domain": "r/ChangeMyView threads with delta (persuasion success)",
+      "licence": "not captured",
+      "has_context": true,
+      "access": "open",
+      "notes": "Good-faith debate; low toxicity."
+    },
+    {
+      "id": "reddit_small",
+      "name": "Reddit Corpus small + per-subreddit (ConvoKit)",
+      "url": "https://convokit.cornell.edu/documentation/subreddit.html",
+      "fetch": "download(\"reddit-corpus-small\") or download(\"subreddit-<Name>\") (check the zip size first)",
+      "format": "ConvoKit corpus",
+      "size": "subreddit-Cornell 74,467 utterances / 10,744 conversations; subreddit-ApplyingToCollege 1,148,299 / 121,007; reddit-corpus-small size not read",
+      "languages": "en",
+      "marks": [
+        "T",
+        "I",
+        "E",
+        "pattern:pile-on",
+        "pattern:ignored"
+      ],
+      "tier": 3,
+      "verified": "yes",
+      "mapping_note": "Unlabelled threads for LLM weak labelling. Pick toxic-leaning subreddits.",
+      "domain": "Unlabelled Reddit conversations (900k+ subreddits available)",
+      "licence": "not captured",
+      "has_context": true,
+      "access": "open",
+      "notes": "Beta; not all subreddits and not full history."
+    },
+    {
+      "id": "ubuntu_dialogue",
+      "name": "Ubuntu Dialogue Corpus v1",
+      "url": "https://aclanthology.org/W15-4640.pdf",
+      "fetch": "http://www.cs.mcgill.ca/~jpineau/datasets/ubuntu-corpus-1.0 (per paper footnote; not tested)",
+      "format": "CSV",
+      "size": "~1 million dialogues; >7 million utterances; 100M words (paper)",
+      "languages": "en",
+      "marks": [
+        "T"
+      ],
+      "tier": 3,
+      "verified": "partly",
+      "mapping_note": "Unlabelled; calm tech support. Pretraining only.",
+      "domain": "Two-party Ubuntu IRC dialogues extracted from multi-party logs",
+      "licence": "not read",
+      "has_context": true,
+      "access": "open",
+      "notes": "Multi-party structure removed; prefer the IRC disentanglement set."
+    },
+    {
+      "id": "molweni",
+      "name": "Molweni (Ubuntu multi-party with discourse structure)",
+      "url": "https://aclanthology.org/2020.coling-main.238.pdf",
+      "fetch": "see paper for the repository link (not opened)",
+      "format": "JSON",
+      "size": "~10,000 dialogs; 88,303 utterances (8-15 utterances, 2-9 speakers)",
+      "languages": "en",
+      "marks": [
+        "pattern:ignored"
+      ],
+      "tier": 3,
+      "verified": "unverified",
+      "mapping_note": "Discourse dependency graph per dialog -> who answers whom; no toxicity.",
+      "domain": "Multi-party dialogs with discourse links + QA",
+      "licence": "not read",
+      "has_context": true,
+      "access": "open",
+      "notes": "Download link not verified."
+    },
+    {
+      "id": "stac",
+      "name": "STAC strategic chat corpus (Settlers of Catan)",
+      "url": "https://www.irit.fr/STAC/corpus.html",
+      "fetch": "https://www.irit.fr/STAC/corpus.html (stac_jsons.zip, linguistic/situated tables)",
+      "format": "CSV/JSON/Glozz XML",
+      "size": "45 games",
+      "languages": "en",
+      "marks": [
+        "E",
+        "B"
+      ],
+      "tier": 3,
+      "verified": "yes",
+      "mapping_note": "Negotiation dialogue acts + discourse relations; refusals/betrayal moments ~ weak E/B.",
+      "domain": "Multi-party negotiation chat, SDRT discourse annotation",
+      "licence": "not stated on the page",
+      "has_context": true,
+      "access": "open",
+      "notes": "Small."
+    },
+    {
+      "id": "deli",
+      "name": "DeliData (ConvoKit mirror)",
+      "url": "https://convokit.cornell.edu/documentation/deli.html",
+      "fetch": "from convokit import Corpus, download; corpus = Corpus(filename=download(\"deli-corpus\"))",
+      "format": "ConvoKit corpus",
+      "size": "500 conversations; 17,111 utterances; 30 speakers in ConvoKit (paper: 500 dialogues/14k utterances)",
+      "languages": "en",
+      "marks": [
+        "D",
+        "pattern:ignored"
+      ],
+      "tier": 3,
+      "verified": "yes",
+      "mapping_note": "annotation_type/target incl. 'Moderation' -> D-like facilitation; no conflict.",
+      "domain": "Small-group deliberation chat (Wason-style task)",
+      "licence": "licence of the original distribution applies",
+      "has_context": true,
+      "access": "open",
+      "notes": "Original needs a request; the ConvoKit copy is downloadable."
+    },
+    {
+      "id": "diplomacy",
+      "name": "Deception in Diplomacy (ConvoKit)",
+      "url": "https://convokit.cornell.edu/",
+      "fetch": "from convokit import Corpus, download; corpus = Corpus(filename=download(\"diplomacy-corpus\"))",
+      "format": "ConvoKit corpus",
+      "size": ">17,000 messages (ConvoKit home page)",
+      "languages": "en",
+      "marks": [
+        "B"
+      ],
+      "tier": 3,
+      "verified": "partly",
+      "mapping_note": "Betrayal/trust-break signal; sender-intended lie vs receiver-perceived.",
+      "domain": "Game negotiation messages with intended/perceived truthfulness",
+      "licence": "not read",
+      "has_context": true,
+      "access": "open",
+      "notes": "Only the home-page blurb was read."
+    },
+    {
+      "id": "slack_dev",
+      "name": "Software-related Slack chats with disentangled conversations",
+      "url": "https://damevski.github.io/files/slackdata_msr_2020.pdf",
+      "fetch": "see the MSR 2020 paper for the repository link (not opened)",
+      "format": "XML",
+      "size": "38,955 conversations; 437,893 utterances; 12,171 users (python, clojure, elm channels, 2017-2019)",
+      "languages": "en",
+      "marks": [
+        "pattern:ignored"
+      ],
+      "tier": 3,
+      "verified": "unverified",
+      "mapping_note": "Unlabelled; calm Q&A. For structure only.",
+      "domain": "Public developer Slack channels",
+      "licence": "not read",
+      "has_context": true,
+      "access": "open",
+      "notes": "Download link unverified."
+    },
+    {
+      "id": "twitch_chat_hf",
+      "name": "lparkourer10/twitch_chat",
+      "url": "https://huggingface.co/datasets/lparkourer10/twitch_chat",
+      "fetch": "HF dataset id: lparkourer10/twitch_chat",
+      "format": "parquet",
+      "size": "8.98M rows (8.92M train; 61.1k validation)",
+      "languages": "en",
+      "marks": [
+        "T",
+        "E"
+      ],
+      "tier": 3,
+      "verified": "yes",
+      "mapping_note": "Message strings only (no users, no timestamps) -> only for domain pretraining.",
+      "domain": "Raw Twitch chat messages (unlabelled)",
+      "licence": "CC BY-SA 4.0",
+      "has_context": false,
+      "access": "open",
+      "notes": "No thread structure."
+    },
+    {
+      "id": "toxicchat",
+      "name": "ToxicChat (user-LLM chats)",
+      "url": "https://huggingface.co/datasets/lmsys/toxic-chat",
+      "fetch": "HF dataset id: lmsys/toxic-chat",
+      "format": "parquet",
+      "size": "20,330 rows",
+      "languages": "en",
+      "marks": [
+        "Toxic"
+      ],
+      "tier": 3,
+      "verified": "yes",
+      "mapping_note": "Human toxicity flag on user turns; not human-human.",
+      "domain": "User prompts to a chatbot with toxicity labels",
+      "licence": "CC BY-NC 4.0",
+      "has_context": false,
+      "access": "open",
+      "notes": "Wrong domain; marginal."
+    },
+    {
+      "id": "paradetox",
+      "name": "ParaDetox (English parallel detoxification)",
+      "url": "https://huggingface.co/datasets/s-nlp/paradetox",
+      "fetch": "HF dataset id: s-nlp/paradetox ; github s-nlp/paradetox",
+      "format": "CSV",
+      "size": "19,744 rows (HF); 11,939 toxic sentences, 19,766 paraphrases (card)",
+      "languages": "en",
+      "marks": [
+        "Toxic",
+        "D"
+      ],
+      "tier": 3,
+      "verified": "yes",
+      "mapping_note": "Minimal pairs: toxic text and the same content made neutral -> contrastive Toxic examples; paraphrases show de-escalated wording.",
+      "domain": "Toxic sentences with human neutral paraphrases",
+      "licence": "openrail++ (HF); CC0-1.0 (GitHub)",
+      "has_context": false,
+      "access": "open",
+      "notes": "Sentence level; multilingual TextDetox versions exist."
+    },
+    {
+      "id": "multilingual_hatecheck",
+      "name": "Multilingual HateCheck (functional tests, 10 languages)",
+      "url": "https://huggingface.co/datasets/Paul/hatecheck-polish",
+      "fetch": "HF dataset id: Paul/hatecheck-polish (and the sibling per-language repos)",
+      "format": "CSV",
+      "size": "Polish 3,815 rows (HF Paul/hatecheck-polish); other languages similar structure (counts not read)",
+      "languages": "ar, de, es, fr, hi, it, nl, pl, pt, zh",
+      "marks": [
+        "Toxic"
+      ],
+      "tier": 3,
+      "verified": "yes",
+      "mapping_note": "Evaluation only: functional tests (slur, negation, reclaimed use, counter-speech quotes). Good for ES/PL false-positive checks.",
+      "domain": "Hate speech test suites incl. Polish, Spanish, Portuguese, Arabic",
+      "licence": "CC BY 4.0 (Polish card)",
+      "has_context": false,
+      "access": "open",
+      "notes": "Test set, not for training."
+    },
+    {
+      "id": "germeval2021",
+      "name": "GermEval 2021 (Toxic, Engaging, Fact-claiming Facebook comments)",
+      "url": "https://germeval2021toxic.github.io/SharedTask",
+      "fetch": "Data link on https://germeval2021toxic.github.io/SharedTask (not opened)",
+      "format": "CSV",
+      "size": "4,188 posts (labelled by 4 annotators)",
+      "languages": "de",
+      "marks": [
+        "Toxic",
+        "D"
+      ],
+      "tier": 3,
+      "verified": "partly",
+      "mapping_note": "Sub1_Toxic -> Toxic; Sub2_Engaging (fosters discussion) -> weak D.",
+      "domain": "German Facebook comments",
+      "licence": "not read",
+      "has_context": false,
+      "access": "open",
+      "notes": "German only if needed."
+    },
+    {
+      "id": "olid_br",
+      "name": "OLID-BR (Brazilian Portuguese offensive)",
+      "url": "https://huggingface.co/datasets/dougtrajano/olid-br",
+      "fetch": "HF dataset id: dougtrajano/olid-br ; Kaggle dougtrajano/olidbr (both named in the paper)",
+      "format": "parquet",
+      "size": "6,354 comments (extendable to 13,538)",
+      "languages": "pt-BR",
+      "marks": [
+        "Toxic",
+        "I"
+      ],
+      "tier": 3,
+      "verified": "partly",
+      "mapping_note": "OLID-style layers incl. insult, target, toxic spans.",
+      "domain": "YouTube/Twitter comments, 3-layer OLID schema",
+      "licence": "not read",
+      "has_context": false,
+      "access": "open",
+      "notes": "Dataset page not opened (from paper)."
+    },
+    {
+      "id": "lhsab",
+      "name": "L-HSAB (Levantine Arabic hate/abusive)",
+      "url": "https://aclanthology.org/W19-3512.pdf",
+      "fetch": "see the paper for the data link (not read)",
+      "format": "CSV",
+      "size": "size not read",
+      "languages": "ar (Levantine)",
+      "marks": [
+        "Toxic"
+      ],
+      "tier": 3,
+      "verified": "unverified",
+      "mapping_note": "Normal / Abusive / Hate.",
+      "domain": "Levantine tweets",
+      "licence": "not read",
+      "has_context": false,
+      "access": "open",
+      "notes": "Link unverified."
+    },
+    {
+      "id": "enron",
+      "name": "Enron email corpus (CMU)",
+      "url": "https://www.cs.cmu.edu/~enron",
+      "fetch": "https://www.cs.cmu.edu/~enron/enron_mail_20150507.tar.gz ; HF corbt/enron-emails",
+      "format": "mail files",
+      "size": "~0.5M messages; May 7 2015 version ~1.7 GB tar.gz",
+      "languages": "en",
+      "marks": [
+        "E",
+        "pattern:pile-on"
+      ],
+      "tier": 3,
+      "verified": "yes",
+      "mapping_note": "Unlabelled workplace email threads; mine for conflict via weak labels. No chat timing.",
+      "domain": "Workplace email, ~150 users",
+      "licence": "open for non-commercial research (WAC page); some messages redacted",
+      "has_context": true,
+      "access": "open",
+      "notes": "Emails, not chat. Marginal."
+    },
+    {
+      "id": "cs_twitter",
+      "name": "Customer Support on Twitter (Kaggle)",
+      "url": "https://www.kaggle.com/datasets/thoughtvector/customer-support-on-twitter",
+      "fetch": "kaggle datasets download -d thoughtvector/customer-support-on-twitter ; HF TNE-AI/customer-support-on-twitter-conversation",
+      "format": "CSV",
+      "size": "3M+ tweets; HF TNE-AI conversation version 794,335 rows",
+      "languages": "en (mostly)",
+      "marks": [
+        "E",
+        "B",
+        "T"
+      ],
+      "tier": 3,
+      "verified": "yes",
+      "mapping_note": "No labels. Angry customers vs agent replies: weak B/E (rage escalations) and T (customer cools after a fix).",
+      "domain": "Customer/brand support conversations",
+      "licence": "CC BY-NC-SA 4.0",
+      "has_context": true,
+      "access": "kaggle-login",
+      "notes": "Kaggle page: commercial use needs the owner's permission."
+    },
+    {
+      "id": "abcd",
+      "name": "ABCD Action-Based Conversations Dataset",
+      "url": "https://github.com/asappresearch/abcd",
+      "fetch": "git clone https://github.com/asappresearch/abcd",
+      "format": "JSON",
+      "size": "10,042 conversations; 55 intents",
+      "languages": "en",
+      "marks": [
+        "T",
+        "D"
+      ],
+      "tier": 3,
+      "verified": "yes",
+      "mapping_note": "Task flows, not anger labels; agent de-escalation only implicit.",
+      "domain": "Customer service chats with agent guidelines",
+      "licence": "MIT",
+      "has_context": true,
+      "access": "open",
+      "notes": "Scripted via a live-chat tool; marginal."
+    },
+    {
+      "id": "tweetsumm",
+      "name": "TweetSumm (Twitter customer-care dialogs with summaries)",
+      "url": "https://github.com/guyfe/Tweetsumm",
+      "fetch": "git clone https://github.com/guyfe/Tweetsumm",
+      "format": "JSONL",
+      "size": "1,100 dialogs (3 extractive + 3 abstractive summaries each)",
+      "languages": "en",
+      "marks": [
+        "D"
+      ],
+      "tier": 3,
+      "verified": "partly",
+      "mapping_note": "Summaries may mention resolution; tweets must be rehydrated from Kaggle ids.",
+      "domain": "Customer-care dialogs, 1,100",
+      "licence": "CC0-1.0",
+      "has_context": true,
+      "access": "open",
+      "notes": "Needs the Kaggle CS-Twitter data."
+    },
+    {
+      "id": "chromium",
+      "name": "Chromium Conversations (ConvoKit)",
+      "url": "https://convokit.cornell.edu/",
+      "fetch": "from convokit import Corpus, download; corpus = Corpus(filename=download(\"chromium-corpus\"))",
+      "format": "ConvoKit corpus",
+      "size": "~1.5M conversations; ~2.8M comments (ConvoKit home page)",
+      "languages": "en",
+      "marks": [
+        "Toxic",
+        "E"
+      ],
+      "tier": 3,
+      "verified": "partly",
+      "mapping_note": "Unlabelled; friction in reviews; use with a toxicity model.",
+      "domain": "Developer code-review comment threads",
+      "licence": "not read",
+      "has_context": true,
+      "access": "open",
+      "notes": "Only the home-page blurb was read."
+    },
+    {
+      "id": "wiki_afd",
+      "name": "Wikipedia Articles for Deletion (ConvoKit)",
+      "url": "https://convokit.cornell.edu/documentation/",
+      "fetch": "from convokit import Corpus, download; corpus = Corpus(filename=download(\"wiki-articles-for-deletion-corpus\"))",
+      "format": "ConvoKit corpus",
+      "size": "size not read",
+      "languages": "en",
+      "marks": [
+        "E",
+        "pattern:pile-on"
+      ],
+      "tier": 3,
+      "verified": "unverified",
+      "mapping_note": "Votes/outcome per thread; no abuse labels. Possible E proxy via stance clashes.",
+      "domain": "Wikipedia deletion debates (multi-participant)",
+      "licence": "not read",
+      "has_context": true,
+      "access": "open",
+      "notes": "Name only confirmed in the ConvoKit download list; page not opened."
+    },
+    {
+      "id": "kaggle_suicide",
+      "name": "Suicide and Depression Detection (Kaggle, SuicideWatch vs teenagers)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9407719",
+      "fetch": "Kaggle dataset (search 'Suicide and Depression Detection'; exact id not confirmed)",
+      "format": "CSV",
+      "size": "232,074 posts (116,037 SuicideWatch + 116,037 non-suicidal) per a review paper (PMC9407719)",
+      "languages": "en",
+      "marks": [
+        "HighRisk"
+      ],
+      "tier": 3,
+      "verified": "unverified",
+      "mapping_note": "Label = subreddit, not clinical -> very noisy HighRisk proxy.",
+      "domain": "Reddit posts labelled by source subreddit",
+      "licence": "not read",
+      "has_context": false,
+      "access": "open",
+      "notes": "Kaggle page not opened; id unconfirmed."
+    },
+    {
+      "id": "salawu",
+      "name": "Salawu et al. 62,587 cyberbullying tweets",
+      "url": "https://aclanthology.org/2021.woah-1.16",
+      "fetch": "see the paper for the data link (not read)",
+      "format": "unknown",
+      "size": "62,587 tweets (3 annotators)",
+      "languages": "en",
+      "marks": [
+        "Toxic",
+        "I",
+        "HighRisk"
+      ],
+      "tier": 3,
+      "verified": "unverified",
+      "mapping_note": "Insult, trolling, profanity, sarcasm, threat, porn, exclusion; threat -> weak HighRisk.",
+      "domain": "Tweets with 7 abuse types",
+      "licence": "not read",
+      "has_context": false,
+      "access": "open",
+      "notes": "Availability not confirmed."
+    }
+  ],
+  "excluded": [
+    {
+      "id": "umd_reddit_suicidality",
+      "name": "UMD Reddit Suicidality Dataset v2 (basis of CLPsych 2019)",
+      "size": "11,129 SuicideWatch users + 11,129 controls; risk labels: 621 crowd users, 245 expert users (+ matched controls)",
+      "reason": "Application requires IRB or equivalent ethics approval; advisor sign-off not accepted",
+      "access_route": "https://psresnik.github.io/umd_reddit_suicidality_dataset.html (apply with ethics documentation)",
+      "marks": [
+        "HighRisk"
+      ]
+    },
+    {
+      "id": "clpsych_2021",
+      "name": "CLPsych 2021 shared task (OurDataHelps tweets of attempt survivors)",
+      "size": "not stated",
+      "reason": "Data only inside a secure Enclave during the shared task",
+      "access_route": "https://seanmacavaney.github.io/clpsych2021-shared-task (practice dataset only)",
+      "marks": [
+        "HighRisk"
+      ]
+    },
+    {
+      "id": "swmh",
+      "name": "Reddit SuicideWatch and Mental Health Collection (SWMH)",
+      "size": "54,412 posts",
+      "reason": "Zenodo files restricted; HF gated; needs institutional email and a data access agreement",
+      "access_route": "https://zenodo.org/records/6476179 or HF AIMH/SWMH (CC BY-NC 4.0 on HF)",
+      "marks": [
+        "HighRisk"
+      ]
+    },
+    {
+      "id": "hasoc",
+      "name": "HASOC 2019-2024 (en, hi, de, mr, Bangla, code-mixed)",
+      "size": "not read",
+      "reason": "Zips are password protected; key issued after registration/email to organisers",
+      "access_route": "https://hasocfire.github.io/hasoc/2021/dataset.html (and /2019, /2020, /2024 pages)",
+      "marks": [
+        "Toxic"
+      ]
+    },
+    {
+      "id": "chatcoder2",
+      "name": "ChatCoder2 (Perverted-Justice predator chats, segmented)",
+      "size": "497 conversations (per Springer review)",
+      "reason": "Available by request to the author (named in the eSPD README)",
+      "access_route": "request via the eSPD datasets README https://gitlab.com/early-sexual-predator-detection/eSPD-datasets",
+      "marks": [
+        "HighRisk"
+      ]
+    },
+    {
+      "id": "perverted_justice",
+      "name": "Perverted-Justice raw logs",
+      "size": "622 chat logs, ~3.7M words of groomer language (per a Corpus Pragmatics paper)",
+      "reason": "No packaged dataset or licence; site only (decoy operations ceased 2019); ethics and legal risk; PAN12 already contains a processed slice",
+      "access_route": "perverted-justice.com (not recommended)",
+      "marks": [
+        "HighRisk"
+      ]
+    },
+    {
+      "id": "instagram_vine_askfm",
+      "name": "Hosseinmardi Instagram (2,218 sessions), Vine (970), ASKfm (90,296 per survey)",
+      "size": "see name",
+      "reason": "Sent on request after a release form; no direct download",
+      "access_route": "cucybersafety.org / ysilva.cs.luc.edu/BullyBlocker/data (on request)",
+      "marks": [
+        "I",
+        "Toxic",
+        "pattern:pile-on"
+      ]
+    },
+    {
+      "id": "formspring",
+      "name": "Formspring cyberbullying (Reynolds et al.)",
+      "size": "12,773 (survey) / 12,851 (WhatsApp paper)",
+      "reason": "Original host (chatcoder.com) not confirmed to still serve it",
+      "access_route": "unverified",
+      "marks": [
+        "Toxic",
+        "I"
+      ]
+    },
+    {
+      "id": "deli_original",
+      "name": "DeliData original release",
+      "size": "500 dialogues",
+      "reason": "Original is on request; the ConvoKit copy IS in the catalogue",
+      "access_route": "delibot.xyz/delidata",
+      "marks": [
+        "D"
+      ]
+    },
+    {
+      "id": "solid",
+      "name": "SOLID (OffensEval 2020, 9M semi-supervised tweets)",
+      "size": ">9 million tweets",
+      "reason": "Released as tweet ids only, text requires Twitter/X API access",
+      "access_route": "OffensEval 2020 / SOLID paper",
+      "marks": [
+        "Toxic"
+      ]
+    },
+    {
+      "id": "toraman_en_tr",
+      "name": "Large-scale hate speech EN/TR (Toraman et al.)",
+      "size": "v2: 68,597 EN + 60,310 TR tweets (ids only)",
+      "reason": "Tweet ids only; author must be contacted if the API cannot be used",
+      "access_route": "https://github.com/avaapm/hatespeech",
+      "marks": [
+        "Toxic"
+      ]
+    },
+    {
+      "id": "tribunal_original",
+      "name": "Riot Tribunal original (11M reports in papers)",
+      "size": "~11M reports in prior papers",
+      "reason": "Tribunal taken down; prior-work subsets not released (only the Kaggle scrape, in the catalogue)",
+      "access_route": "none",
+      "marks": [
+        "Toxic"
+      ]
+    },
+    {
+      "id": "proprietary_game",
+      "name": "For Honor / Rainbow Six Siege (Ubisoft), MWIII (Activision), Dotalicious, 765k RO+DOTA set",
+      "size": "e.g. For Honor 99,371 labelled lines; R6S 95,612 (ToxBuster); MWIII 3,677 labelled",
+      "reason": "Proprietary or never released",
+      "access_route": "none (partnership with the studio)",
+      "marks": [
+        "Toxic",
+        "I",
+        "E",
+        "HighRisk"
+      ]
+    },
+    {
+      "id": "gametox_full",
+      "name": "GameTox full release",
+      "size": "53K utterances",
+      "reason": "Full set only after the shared task ends; train part via shared task",
+      "access_route": "https://github.com/shucoll/GameTox (kept in the catalogue as partly)",
+      "marks": [
+        "Toxic"
+      ]
+    },
+    {
+      "id": "moviestarplanet",
+      "name": "MovieStarPlanet child-chat grooming corpus (Cheong et al.)",
+      "size": "not stated",
+      "reason": "Not publicly available (ACL 2021 early-detection paper)",
+      "access_route": "none",
+      "marks": [
+        "HighRisk"
+      ]
+    },
+    {
+      "id": "cease",
+      "name": "CEASE (annotated suicide notes)",
+      "size": "unverified",
+      "reason": "Could not locate an official download page (a guessed GitHub URL returned 404)",
+      "access_route": "unverified - search for the LREC paper authors",
+      "marks": [
+        "HighRisk"
+      ]
+    }
+  ],
+  "failed_links": [
+    {
+      "url": "https://github.com/ALIAS-ASU/CEASE",
+      "result": "404 (guessed URL, not an official link)"
+    },
+    {
+      "url": "https://huggingface.co/datasets/tasksource/jigsaw_toxicity_multilingual",
+      "result": "401 (guessed mirror; use Kaggle/OpenML/TFDS)"
+    },
+    {
+      "url": "https://huggingface.co/datasets/ProsocialDialog/ProsocialDialog",
+      "result": "401 (wrong id; the working id is allenai/prosocial-dialog)"
+    },
+    {
+      "url": "https://huggingface.co/datasets/aps/dynahate",
+      "result": "page loads but has no dataset card and only 12.6 kB of files; use the GitHub release"
+    },
+    {
+      "url": "convokit.cornell.edu/documentation/{conversations_gone_awry_large,wiki_corpus,stanford_politeness,reddit-corpus-small,ubuntu,esc,politeness-wiki,stack_exchange_politeness,ubuntu_chat_logs,emotional_support}.html",
+      "result": "404 (guessed doc URLs; real ones: awry_cmv_large.html, wiki_politeness.html, stack_politeness.html, reddit-small.html, chatlogs.html)"
+    },
+    {
+      "url": "https://www.kaggle.com/c/conda",
+      "result": "login/invitation required ('Invitation required'); use the GitHub CSVs"
+    }
+  ]
+}
