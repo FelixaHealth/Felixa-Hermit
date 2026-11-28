@@ -172,18 +172,18 @@ def reading_reason(rec: "Recorder", coverage: Mapping[str, int]) -> str:
 
 async def run_ai(prepared: Sequence[Mapping], reading, caller, model: str, engine_key: str, names: Mapping[str, str], second_look: bool = True,
                  say: Callable[[str, int, int], None] | None = None, meter: Callable[[int, int | None], None] | None = None, parallel: int | None = None, big_picture_planned: bool = False,
-                 depth: str = "screening", after_seconds: float = 0.0, meter_top: int = 95, tracks: Sequence[str] = (), tracks_model: str | None = None, empathy: bool = False) -> Outcome:
+                 depth: str = "screening", after_seconds: float = 0.0, meter_top: int = 95, tracks: Sequence[str] = (), tracks_model: str | None = None, empathy: bool = False, windows: Sequence[Sequence[int]] | None = None) -> Outcome:
     """Runs the reading, the second look and the pattern pass together (In-depth: and the second independent read of all three). `second_look` False runs the reading only. `after_seconds` is the time the
     later steps (the checks, the big picture) are expected to take, for the seconds left; `meter_top` is the percent this phase ends at. `tracks`: the tracks the person ticked; when there are some, the Tracks pass
     (tracks_ai) is queued with the others, after them: one call per window of 30 messages. With none, nothing is added and nothing changes. `tracks_model`: the model the Tracks pass reads with (the stronger model of the engine,
     callers.tracks_model); the model the person chose reads everything else, and also the Tracks when none is given. `empathy`: the Empathy pass (empathy_ai) is queued too, one call per window of 30 messages,
-    read by the same model as the Tracks (`tracks_model`); `tracks` then does not list "empathy". Returns the Outcome."""
+    read by the same model as the Tracks (`tracks_model`); `tracks` then does not list "empathy". `windows`: windows of the second look made by the caller (lists of indexes into `prepared`); with them the second look and the pattern pass run over exactly those windows, once (Screening), and `reading.chosen` is not used. Returns the Outcome."""
     par = max(1, parallel or config.ai_parallel(engine_key)); sem = asyncio.Semaphore(par); health = Health(); out = Outcome(); out.depth = depth; say = say or (lambda *a: None); meter = meter or (lambda *a: None)
     deep = depth == "in_depth"; track_model = tracks_model or model
     opts = reading_options(engine_key); opts2 = reading_options(engine_key, True); a_s, s_s, c_s, _k_s = estimate.call_seconds(engine_key, model)
     plan = reading.batches_plan(); reading.batches = len(plan); plan2 = reading.batches_plan2() if deep else []
     budget = config.SECOND_LOOK_CHARS.get(engine_key, 14000)
-    wins = hints_mod.make_windows(reading.chosen, prepared=prepared, budget=budget) if second_look and reading.chosen else []
+    wins = [list(w) for w in windows] if (windows is not None and second_look) else (hints_mod.make_windows(reading.chosen, prepared=prepared, budget=budget) if second_look and reading.chosen else [])          # `windows`: the Hermit reader's own (hermit_look); it never fills reading.chosen
     wins2 = hints_mod.make_windows(reading.chosen, size=config.SECOND_LOOK_WINDOW_2, prepared=prepared, budget=int(budget * 0.8), lead=config.SECOND_LOOK_CONTEXT_2, first=config.SECOND_LOOK_FIRST_2) if (deep and wins) else []
     hint_sys = hints_mod.system_prompt() if wins else ""; pat_sys = patterns_ai.system_prompt() if wins else ""
     tws, left_out = tracks_ai.limit(tracks_ai.make_windows(prepared, budget=tracks_ai.CHARS.get(engine_key, 14000))) if tracks else ([], 0); track_sys = tracks_ai.system_prompt(tracks) if tws else ""

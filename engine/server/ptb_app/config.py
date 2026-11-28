@@ -119,6 +119,11 @@ HINT_SENTENCE_CHARS = 240
 HINT_COUNTER_CHARS = 200
 HINT_MAX_EVIDENCE = 6                # message numbers in one observation
 
+# The second look of the Hermit AI reader (hermit_look.py): the hints and the AI pattern pass run only over the messages the reader marked (tension, escalation, a Toxic or High Risk match, a message inside a pattern the word rules found).
+# Every window is two calls (hints and patterns), so these two numbers are the cost cap of the pass: the windows with the most marked messages are kept, the rest are not read and the result says so.
+HERMIT_LOOK_MAX_WINDOWS = 6          # windows of the second look in one Hermit run (up to 12 calls, plus the checks of the patterns the AI named)
+HERMIT_LOOK_MAX_MESSAGES = 360       # marked messages given to the second look in one run (six windows of HINT_WINDOW)
+
 BURST_COLLAPSE_SECONDS = 120.0       # messages from one speaker within this many seconds of each other are one turn for the pattern engine (typing in pieces)
 
 # The second independent read of In-depth: other windows (the first one is short, so its boundaries fall in other places than the first read's) and wider context (the first read shows 3 earlier messages).
