@@ -443,3 +443,22 @@ def test_by_setting_keeps_the_high_risk_game_note_when_there_is_no_soft_match():
     for k in ("gaming_shooter", "gaming_team"):
         blk = [m for m in t["by_setting"][k]["matches"] if m["hr"]]
         assert blk and all(m["game_banter"] and not m["phrase_only"] for m in blk), k      # the lenient blocks: a note only, still High Risk
+
+
+def _pressure_safety(ns):
+    return {"matches": [{"group": "safety", "held": True, "alert_id": "FBI-010", "id": f"A{n}", "name": "Pressure escalates after boundary", "messages": [n]} for n in ns]}
+
+
+def test_pressure_after_a_refusal_stays_s3_however_often_it_repeats():
+    """Owner decision 2026-11-28: coercion without physical danger is S3 and never becomes S4 by repetition alone."""
+    speakers = {i: ("A" if i % 2 else "B") for i in range(1, 25)}
+    r = T.read(_pressure_safety([1, 3, 5, 7, 9, 11]), speakers=speakers, count=24)
+    assert r["peak"]["stage"] == 3 and {m["stage"] for m in r["matches"]} == {3} and not any(t["stage"] == 4 for t in r["timeline"])
+
+
+def test_three_toxic_matches_still_make_s4_when_pressure_sits_between_them():
+    rows = [("A", FILLER[0]), ("B", FILLER[1]), ("A", "You are such an idiot."), ("B", FILLER[2]), ("A", "You are such a loser."), ("B", FILLER[3]), ("A", "You are such a clown.")]
+    res, r = full(rows)
+    assert r["peak"]["stage"] == 4                                                                # the existing rule for Toxic wording is unchanged
+    assert T.is_coercion({"alert_id": "FBI-010", "group": "safety"}, "safety") is True and T.is_coercion({"library_id": "V06", "group": "safety"}, "safety") is False
+    assert T.is_coercion({"alert_id": "TX-A01"}, "toxic") is False and T.is_coercion({"detector": "D01"}, "safety") is False
