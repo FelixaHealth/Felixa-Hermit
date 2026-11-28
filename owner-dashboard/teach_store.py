@@ -66,15 +66,15 @@ def conn():
     CREATE TABLE IF NOT EXISTS pattern_answers(item_id TEXT NOT NULL REFERENCES items(id) ON DELETE CASCADE, teacher TEXT NOT NULL, patterns TEXT NOT NULL,
         ms INTEGER NOT NULL DEFAULT 0, ts INTEGER NOT NULL, PRIMARY KEY(item_id, teacher));
     """)
-    cols = {r[1] for r in c.execute("PRAGMA table_info(items)")}
-    if "stages" not in cols:
-        c.execute("ALTER TABLE items ADD COLUMN stages TEXT NOT NULL DEFAULT '[]'")
-    if "lang" not in cols:
-        c.execute("ALTER TABLE items ADD COLUMN lang TEXT NOT NULL DEFAULT ''")
-    if "gold" not in cols:
-        c.execute("ALTER TABLE items ADD COLUMN gold TEXT")                 # the owner's known answer (calibration items); never sent to raters
-    if "suggestions" not in cols:
-        c.execute("ALTER TABLE items ADD COLUMN suggestions TEXT NOT NULL DEFAULT '[]'")
+    for col, ddl in (("stages", "TEXT NOT NULL DEFAULT '[]'"), ("lang", "TEXT NOT NULL DEFAULT ''"),
+                     ("gold", "TEXT"),                                          # the owner's known answer (calibration items); never sent to raters
+                     ("suggestions", "TEXT NOT NULL DEFAULT '[]'")):
+        if col not in {r[1] for r in c.execute("PRAGMA table_info(items)")}:
+            try:
+                c.execute(f"ALTER TABLE items ADD COLUMN {col} {ddl}")
+            except sqlite3.OperationalError as e:                               # two threads or processes set up the same file at once: the other one added the column first
+                if "duplicate column name" not in str(e):
+                    raise
     c.execute("CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL)")
     _migrate_raters(c)
     for r in c.execute("SELECT id, messages FROM items WHERE lang=''").fetchall():          # older items get their language once
