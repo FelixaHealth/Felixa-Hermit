@@ -16,6 +16,9 @@ What was run, what passed, what was not tested. Read it before the first deploym
 | `docker compose config` with a filled `.env` | Valid; a missing `HERMIT_VAULT_KEY` is refused |
 | Live app (artifact `1dbadaa4`, version `1795791778-0a4a`) | Same file as branch `hermit-app-gold-live`; Gold on by default; logo opens Welcome; Escalation tab shows 39 patterns; no page errors |
 
+## Added after the first check: the Hermit app on its own address
+The engine image now holds the Hermit app and serves it at `HERMIT_APP_DOMAIN` (second Caddy site), locked by `PTB_ACCESS_CODE`. Found on the way: the engine's lock sends visitors to `/login.html`, and that page did not exist in this repository, so every remote visitor was locked out. `deploy/login/login.html` is the new page (copied into the image). Tested on a copy laid out like the image: visitor is sent to the login page, a wrong code gets 401, the right code sets a Secure cookie, then the app, manifest (`application/manifest+json`), `sw.js` and icons are served, and the dashboard's own local call still works. See "Where the Hermit app lives" in `README.md`.
+
 ## Not tested here
 - **Docker images were not built** (no Docker daemon in the build environment). Build and start them once on a cheap server before any customer.
 - HTTPS through Caddy, Tailscale, and Ollama on the Mac with the real model.

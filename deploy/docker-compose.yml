@@ -3,11 +3,12 @@
 # gives the engine a private route to Ollama on the owner's Mac.
 services:
   engine:
-    build: ../engine
+    build: { context: .., dockerfile: engine/Dockerfile }     # the repository root: the engine image also holds the Hermit app, which it serves at /
     network_mode: host
     restart: unless-stopped
     environment:
       OLLAMA_URL: ${OLLAMA_URL:?set OLLAMA_URL in .env, e.g. http://felixas-mac:11434}
+      PTB_ACCESS_CODE: "${PTB_ACCESS_CODE:?set PTB_ACCESS_CODE in .env, 10 or more characters, it is the lock on the public Hermit app}"
       HOME: /data
     volumes: [ "engine-data:/data" ]
   dashboard:
@@ -50,6 +51,6 @@ services:
     image: caddy:2
     network_mode: host
     restart: unless-stopped
-    environment: { HERMIT_DOMAIN: "${HERMIT_DOMAIN:?set HERMIT_DOMAIN in .env}" }
+    environment: { HERMIT_DOMAIN: "${HERMIT_DOMAIN:?set HERMIT_DOMAIN in .env}", HERMIT_APP_DOMAIN: "${HERMIT_APP_DOMAIN:?set HERMIT_APP_DOMAIN in .env}" }
     volumes: [ "./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy-data:/data" ]
 volumes: { engine-data: {}, dashboard-data: {}, caddy-data: {}, ollama-data: {} }
