@@ -202,6 +202,32 @@ def cost(n: int, engine_key: str, model: str | None, mode: str, substantive: int
     return {"usd": round(usd, 4), "text": text + (" at the price of the model; your Claude plan may cover it" if engine_key == "claude_cli" else "")}
 
 
+# ---- the second look of the Hermit reader (hermit_look.py) ---------------------------------------------------------------------------------------------------------------------------------
+# The hints and the AI pattern pass over the windows the Hermit reader marked: two calls for each window (the hints and the patterns, each with its instructions) plus a check call for each AI pattern. The seconds per message
+# are those of the same two passes in CALL_SECONDS (`s`: seconds of second look and pattern pass per message shown); the instructions are 3,665 and 5,685 characters (hints.system_prompt, patterns_ai.system_prompt).
+LOOK_SYSTEM_CHARS = 3665 + 5685
+CHECK_CHARS = 2500                      # one check call: its instructions and the messages around the finding (about 2.5 thousand characters)
+
+
+def look_seconds(shown: int, checks: int, engine_key: str, model: str | None) -> float:
+    """About how many seconds the second look of the Hermit reader takes: `shown` messages in its windows and `checks` check calls, `config.ai_parallel` calls at a time."""
+    _a, s, _c, k = call_seconds(engine_key, model)
+    return (max(0, shown) * s + max(0, checks) * k) / max(1, config.ai_parallel(engine_key)) * OVERHEAD
+
+
+def look_cost(chars: int, windows: int, checks: int, engine_key: str, model: str | None) -> dict | None:
+    """{usd, text} for the second look of the Hermit reader, in the way `cost` prices a run: the chat of each window goes out twice (hints, patterns) with the instructions of each, and each check sends CHECK_CHARS.
+    Free for the local engine, None for the word rules or a model with no price."""
+    if engine_key == "rules": return None
+    if engine_key == "ollama": return {"usd": 0.0, "text": "free, on this computer"}
+    price = PRICE_PER_MTOK.get((engine_key, known_model(engine_key, model)))
+    if not price: return None
+    sent = 2 * max(0, chars) + max(0, windows) * LOOK_SYSTEM_CHARS + max(0, checks) * CHECK_CHARS
+    tin = sent / CHARS_PER_TOKEN; tout = tin * OUTPUT_SHARE * OPENAI_REASONING_EXTRA
+    usd = (tin * price[0] + tout * price[1]) / 1e6
+    return {"usd": round(usd, 4), "text": "less than $0.01" if usd < 0.01 else f"about ${usd:.2f}"}
+
+
 def one(n: int, engine_key: str, model: str | None, mode: str, substantive: int | None = None, tracks: int = 0, tracks_model: str | None = None, empathy: bool = False) -> dict:
     s = seconds(n, engine_key, model, mode, substantive, tracks, tracks_model=tracks_model, empathy=empathy); r = reads(n, engine_key, mode, substantive)
     return {"cost": cost(n, engine_key, model, mode, substantive, tracks, tracks_model, empathy), "mode": mode, "ai_reads": r, "seconds": int(round(s)), "minutes": max(1, math.ceil(s / 60.0)), "text": words(s) + " for your chat", "first_results_seconds": max(1, int(math.ceil(0.5 + 2 * PER_MESSAGE_S * n)))}
