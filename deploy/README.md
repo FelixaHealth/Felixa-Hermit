@@ -16,7 +16,7 @@ Only Caddy is public. The engine and dashboard listen on 127.0.0.1. Ollama has n
 ## 2. The server (per region)
 1. Create a small Linux server (2 vCPU, 4 GB is enough for the dashboard and engine; the AI model runs on the Mac). Install Docker and Tailscale, and join the same Tailscale network. In the Tailscale access rules, let the server reach only the Mac on port 11434.
 2. Point DNS (an A record) for the region's domain at the server.
-3. `git clone` this repo (branch `accuracy-harness` or its merged successor), `cd deploy`, `cp .env.example .env`, and fill it in (long random `HERMIT_INGEST_KEY` and `HERMIT_SECRET`, `OLLAMA_URL=http://<mac-tailscale-name>:11434`).
+3. `git clone` this repo (branch `accuracy-harness` or its merged successor), `cd deploy`, `cp .env.example .env`, and fill it in (long random `HERMIT_INGEST_KEY`, `HERMIT_SECRET` and `HERMIT_VAULT_KEY`: copy the vault key somewhere other than the server and the database backups, because without it the stored keys cannot be read; `OLLAMA_URL=http://<mac-tailscale-name>:11434`).
 4. `docker compose up -d --build`
 5. First owner: `docker compose exec dashboard python3 manage.py create-owner you@company.com`
 6. Check every link: `python3 ../owner-dashboard/check_setup.py --dashboard https://<domain> --engine http://127.0.0.1:8795 --ingest-key=<key> --ollama http://<mac-tailscale-name>:11434` (run it on the server).

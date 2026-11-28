@@ -53,6 +53,8 @@ def record(entry):
         _ensure(c)
         old = c.execute("SELECT content_sha256 FROM models WHERE version=?", (e["version"],)).fetchone()
         if old and old["content_sha256"] == e["content_sha256"]: return "same"
+        live = c.execute("SELECT version FROM model_active WHERE id=1").fetchone()
+        if live and live["version"] == e["version"] and e["gate"] != "pass": raise ValueError("the live version cannot be re-sent with a gate that is not pass: roll back to another version first")
         c.execute("INSERT OR REPLACE INTO models(version,date,gate,status,content_sha256,entry,received) VALUES(?,?,?,?,?,?,?)",
                   (e["version"], e["date"], e["gate"], e["status"], e["content_sha256"], json.dumps(e, separators=(",", ":")), int(time.time())))
     return "updated" if old else "stored"

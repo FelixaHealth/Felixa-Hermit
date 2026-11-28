@@ -1,6 +1,4 @@
-tests/
-evals/
-docs/
-demo/
 __pycache__/
 *.pyc
+tests/
+.pytest_cache/

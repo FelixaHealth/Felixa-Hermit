@@ -53,6 +53,23 @@ class T(unittest.TestCase):
         models_registry.record(entry("v6", gate="pass", sha="1" * 64)); models_registry.set_active("v6", "hermit-marks", "2026-11-28")      # a rollback is the same call with another version
         self.assertEqual(models_registry.active()["version"], "v6"); os.environ.pop("HERMIT_OLLAMA_MODEL", None)
 
+    def test_remote_ollama_advice_names_the_machine_and_not_a_local_install(self):
+        old = os.environ.get("OLLAMA_URL"), os.environ.get("HERMIT_OLLAMA_URL")
+        try:
+            os.environ.pop("HERMIT_OLLAMA_URL", None); os.environ["OLLAMA_URL"] = "http://felixas-mac:1"
+            a = engine_connector.ollama_status(1)["advice"]; self.assertIn("felixas-mac", a); self.assertIn("Tailscale", a); self.assertNotIn("ollama.com", a)
+            os.environ["OLLAMA_URL"] = "http://127.0.0.1:1"; self.assertIn("ollama serve", engine_connector.ollama_status(1)["advice"])
+        finally:
+            for k, v in zip(("OLLAMA_URL", "HERMIT_OLLAMA_URL"), old):
+                if v is None: os.environ.pop(k, None)
+                else: os.environ[k] = v
+
+    def test_the_live_version_cannot_be_overwritten_by_a_failed_gate(self):
+        models_registry.record(entry("v20", gate="pass", sha="7" * 64)); models_registry.set_active("v20", "hermit-marks", "2026-11-27")
+        with self.assertRaises(ValueError): models_registry.record(entry("v20", gate="fail", status="rejected", sha="8" * 64))
+        self.assertEqual(models_registry.record(entry("v20", gate="pass", status="rolled_back", sha="9" * 64)), "updated")          # leaving the live slot after a rollback is fine
+        self.assertEqual([m["gate"] for m in models_registry.list_models()["models"] if m["version"] == "v20"], ["pass"])
+
     def test_routes_need_the_key_and_the_owner(self):
         s, _ = self.call("POST", "/api/models", {"entry": entry("v7", sha="2" * 64)}); self.assertEqual(s, 401)
         s, _ = self.call("POST", "/api/models", {"entry": entry("v7", sha="2" * 64)}, {"X-Hermit-Key": "wrong"}); self.assertEqual(s, 401)

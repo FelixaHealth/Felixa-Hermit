@@ -1,7 +1,7 @@
 """The Hermit engine runs behind Felixa Hermit. A chat file goes to the engine; only the NUMBERS are kept, the text is dropped.
 Readers, in order: Ollama (the Hermit engine's AI reader), then the Claude login ONLY when the owner switches it on (HERMIT_CLAUDE_LOGIN=1, for testing, made-up chats), then the word rules (backup).
 HERMIT_READER=auto (default) | ollama | claude_login | rules forces one reader. The Claude login sends the chat text to Anthropic: the owner's switch is the consent, and it is never on by default."""
-import json, os, shutil, subprocess, threading, time, urllib.request, uuid
+import json, os, shutil, subprocess, threading, time, urllib.parse, urllib.request, uuid
 import store, models_registry
 
 BASE = os.environ.get("HERMIT_ENGINE_URL", "http://127.0.0.1:8795").rstrip("/")
@@ -114,6 +114,10 @@ def ollama_status(timeout=3):
     try:
         with urllib.request.urlopen(url + "/api/tags", timeout=timeout) as r: names = [str(m.get("name", "")) for m in json.loads(r.read()).get("models", [])]
     except Exception:
+        host = urllib.parse.urlsplit(url).hostname or ""
+        if host not in ("127.0.0.1", "localhost", "::1"):         # Ollama runs on another machine (the owner's Mac): starting it here would not help
+            return {"reachable": False, "model": model, "model_ready": False, "models": [], "url": url,
+                    "advice": f"Ollama at {host} does not answer. Check that the machine is awake, online and on the same private network (Tailscale), and that Ollama is running there."}
         how = " Fix Ollama can start it on this machine." if shutil.which("ollama") else " It is not installed on this machine: install it from ollama.com."
         return {"reachable": False, "model": model, "model_ready": False, "models": [], "url": url, "advice": "Ollama does not answer. Start it with: ollama serve." + how}
     ready = any(n == model or n == model + ":latest" for n in names)
