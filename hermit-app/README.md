@@ -1,11 +1,61 @@
 # Felixa Hermit app
 
-A single-file version of the Hermit app: open `index.html` in a browser.
+A single-file app: `index.html` (with `manifest.webmanifest`, `sw.js`, `icons/`). It holds the Stage charts (FEM, TEM, DEM), Traction pages, Pattern Map with Pre-toxic and Toxic patterns, Profiles, Radar and the manuals.
 
-It holds the Stage charts (FEM, TEM, DEM), Traction pages, Pattern Map with Pre-toxic and Toxic patterns, Profiles, Radar, and the manuals. All data in it is sample data.
+Owner rule (2026-11-26): everything in the app is computed by the Hermit engine, not typed in. Stage 1 covered the Pattern Map. Stage 2 covered the Flags tab, the Insights tab (incl. Hints) and the Results overview strip. Stage 3 covered the stage charts (FEM, TEM, DEM, Hermit), the three Traction pages, High Risk, the Results overview chart and forecast, the message panels and the exchange picker. Stage 4 covers the Radar, Reports, Profiles, Usage, the Analysis wizard and the Raid Night Guild overview. Stage 5 (2026-11-26) covers community Policies: the user's policy list goes to the engine and the engine's `policy` block is shown. All of them read the same engine result (`PTB.res`: the snapshot offline, live after "Analyse a chat" or an Analysis run) and redraw on every new analysis; each page says which chat its numbers are from.
 
-## Gold and black look (switch)
+## What is still not computed (and says so, or is a setting)
 
-The **Gold** button in the sidebar footer switches the app to the Hermit Master look: black page, gold line and gold highlights in the charts. It is on by default; pressing it switches to the plain look, and the choice is remembered in the browser (`localStorage` key `hermit.look`, value `plain` or `gold`). With the switch off the app is pixel-identical to the plain look before this change.
+- Per-question advice texts on Insights: fixed guidance. Only the "Found in this chat" marks are computed.
+- Workspace setup is the user's own input, not a result, and nothing is shipped in it any more: Members, Events, Folders and the environment research dossier start empty (Policies start as only the built-in HR-SAFETY). The workspace name ("Raid Night Guild"), the environment name ("Sample raid guild chat") and the setup defaults (age group adults, Games and play) are still typed-in labels and settings. The "Viewing as admin" and "Admin only" badges are a role label; there is no sign-in behind them.
+- Engine prices on the Usage page (13 model names and prices) are typed-in settings with a "price check" that reads the providers online; the "Typical analysis" cost assumes 11,000 tokens in and 1,300 out (labelled as an assumption). Token counts and cost of a run are "not read": the engine reports neither. The word rules count as $0.
+- The Analysis wizard: sources come from the engine (`/api/sources`); with no engine there are none. Its volume estimate for a live source or event uses assumed rates (`LIVE_PER_DAY`, `EVENT_PER_HOUR`), which can be typed over. Run sends the source to `/api/sources/{id}/analyse`, which reads with the word rules at the balanced level: the period, engine and sensitivity chosen in steps 2 to 4 are not sent (the Run panel says so). Scheduling an event does nothing.
+- Reports keep no history: one bar per analysis made in this visit (`RUNS`), starting with the snapshot.
+- Manuals and the Appendix are documentation text.
 
-How it works: the chart colours (cyan and navy) are CSS variables `--fx*` set in `:root`; the switch adds the class `hm` to `<html>`, and one `<style id="hm-theme">` block (all rules start with `html.hm`) sets the gold values and the dark page colours. The Profiles page is its own document, so the switch gives it the same palette through its dark theme. A small helper adds dark text to pastel pills so they stay readable. The radar keeps its teal colours. The Behaviour Patterns table (Appendix) and the printed manuals are not themed.
+## Stage 4: how the new pages get their data
+
+- Radar: every writer of the chat is a person. The control "People shown" (Top N of M, or All) sets how many are drawn on the radar and the timeline; the group stage always counts all writers. A person's stage at message n is the stage the engine gave after that person's last message inside the exchange (`fem.exchange_results[].loud.by_message`); no stage before their first message in an exchange. The 12 spokes are the engine's 12 questions; an exchange sits on the spoke of the first category of its strongest pattern (`patSpoke`), and with no pattern read the people sit on a spoke boundary. The clock is `times`. Below the radar: the stage timeline (group and each person), then People, Patterns and Toxic lists. Removed: the 16 anonymous members, the stream/environment menu and its multi-tile code, the moderator queue with its light/pause/ban buttons, the appeals list. The Level and Frame badges now read the result's sensitivity and context. Only the background colour choice is kept (a setting in the browser).
+- Reports (`drawReports`, `recordRun`): FEM peak, TEM peak (`safety.tem.peak`), DEM level (`dem.exchanges`), pattern counts (`patterns`) and the High Risk count of each run. "not read" when the engine did not read that track.
+- Profiles (`drawProfiles`): one card per writer: message share, stage after their own messages, toxic wording matches and High Risk written (`safety.tem`), calming and empathy marks, and the patterns where they hold a role (`patterns[].roles`). This replaces an embedded hand-written sample page.
+- Usage (`usDraw`): analyses of this visit with messages read, engine, AI calls and seconds from `summary`.
+- Overview: the "latest analysis" pills read the result (context, sensitivity, FEM profile, messages read).
+
+## Stage 5: Policies
+
+A policy says which kinds of behaviour a community treats as a breach. The engine does the matching; the page only sets the list and shows the answer.
+
+- Where: the Policies page (Environment menu, next to Events and Folders). `+ Policy` takes a short code (letters, numbers and `- _ . :`, no spaces), checkboxes for the kinds of behaviour (threats, harassment, pressure, provocation, retaliation, spam, toxic wording, each with a plain explanation) and on or off. Each policy can be switched, edited (not its code) and removed (it asks first). `HR-SAFETY` (High Risk, danger to a person) is always shown first, locked on: it cannot be edited, switched off or removed.
+- Version label: "default" until the first change, then v1, v2 and so on; it goes up by one with every change (add, remove, switch, edit). The list is kept in this browser (`localStorage` key `hermit.policies.v1`), per environment while the page is open. Nothing goes to a server except with an analysis.
+- Sent with the analysis: the Analysis wizard run on a source (`/api/sources/{id}/analyse`) and "Analyse a chat" on the Pattern Map (`/api/analyse`). Nothing is sent while the list is still the default (the engine then uses only HR-SAFETY).
+- Shown: the result's `policy` block. On the Policies page each policy shows its number of findings, and a list that opens the message in the same message viewer as the stage charts. Flags and Insights get one line ("Policies (list v2): 22 of 28 findings match a policy ...") with a link to the page, and a flag that breaks a policy gets a "Breaks policy" badge.
+- Findings are candidates. Nobody has confirmed them and nothing is stored.
+- With no engine: the default snapshot (built by `build_demo_snapshot.py`, which now includes the `policy` block for the default list) shows its counts. Once the list differs from the list the shown result was matched with, the page says "not read: needs the engine" (opened from disk) or "not read for this list ... run the analysis again" (served by the engine). The browser never matches anything itself.
+- Not connected: the setup wizard's step "Policies" (a written-rule checklist drafted with AI, with typed culture defaults) does not feed the matching. It says so. The old rule list with stances (Allowed, Note only, Not allowed) and the "Check policy with AI" box on the Policies page are gone.
+
+## Open it
+
+- Served by the engine (live analysis works): start `engine/run.sh` and open **http://127.0.0.1:8795/** (port from `PTB_PORT`; the Mac start script uses 8796). The engine serves `hermit-app/` at `/`, the same address as `/api`. `HERMIT_APP_DIR=/other/folder` serves another folder; if `engine/web/index.html` exists it is served instead. Only the app's own files are served (no `.py`, no `.md`, no dot files).
+- From disk (snapshot only): open `index.html`. The Pattern Map shows the embedded snapshot and says that live analysis needs the engine.
+
+## Stage model: how the stage charts get their data
+
+`specFromResult(result, messages)` (index.html, next to the stage chart code) turns one engine result into the structures every stage page draws. It handles any number of exchanges and messages, and messages outside exchanges. `setPatternResult(res, meta, messages)` keeps the result and the messages in `PTB`, then `stageRefresh()` rebuilds the model and redraws the page that is open (the others draw from the new model when opened).
+
+- Exchanges: `result.fem.exchange_results[]` (`ns` = its message numbers, `loud.by_message` = the stage after each message). The chart's x axis is the exchange's own length.
+- Marks: FEM marks T, I, E, B and G from `result.fem.marks`; R (resolved) and E (empathy) from `result.dem.marks`; High Risk and the toxic triangles from `result.safety.tem`. Two marks on one message stand one above the other.
+- Quiet track: `exchange_results[].quiet[]` (ignored messages, third unanswered message). Drawn only when the engine read a quiet stage above 0.
+- TEM: the engine's `safety.tem` (timeline, matches with name and id, peak, climb, first/last High Risk). A game setting from `by_setting` can be picked on the TEM page. The browser no longer has TEM rules or word lists.
+- DEM: `result.dem.exchanges[]` (level, conflict line, behaviours with rung and the answer, repairs, outcome, words). Rungs 1, 2, 4, 5, a third person who calms, and resolved (D4) are not read by the word rules: the pages say "not read".
+- Exchange labels: a pattern of `result.patterns` belongs to the exchange that holds most of its messages (steps and evidence, else its span); the exchange is named after its strongest pattern, and has no label when none sits in it.
+- Message text: not part of the result. The snapshot embeds it (`demo-chat`); a live upload fetches `/api/uploads/{id}/messages` before the upload is deleted and keeps it in the page only. Without text the panels show "text not read".
+- Forecast (Results page): a statistical model (Markov chain over stretches of the chat, sampled 200 times). Its inputs, the stage of each message and the empathy marks, come from the result; with no empathy read it leaves the Empathy card out.
+
+## Pattern Map: where its data comes from
+
+1. `demo/sample_chat.txt`: a made-up 180-message gaming guild chat (P A, P B, P C). It is only input.
+2. `python3 hermit-app/build_demo_snapshot.py` runs the engine on it in-process (word rules, tracks `["escalation"]`, no AI, no network) and writes the result between `<!-- DEMO:start -->` and `<!-- DEMO:end -->` in `index.html` (`demo-result`, `demo-chat`). Run it again whenever the engine's patterns or the chat change.
+3. The page reads patterns by `tier` (`pre_toxic`, `toxic`; a result without `tier` counts as `pre_toxic`) into the two tabs.
+4. "Analyse a chat" (Pattern Map page): when the page is served by the engine, the file goes to `/api/upload`, `/api/analyse` runs, the job is polled and the map is drawn from the live result. The uploaded chat is deleted afterwards. Otherwise the page says live analysis needs the engine and keeps the snapshot.
+
+`embed_pattern_library.py` copies the engine's Pattern Library into the Behaviour Patterns > Escalation tab (`plib-src`); run it when the library changes.

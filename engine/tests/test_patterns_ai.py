@@ -190,7 +190,7 @@ def test_injection_in_the_chat_and_in_the_answer_changes_nothing():
                          {"key": "pressure_loop", "steps": [{"n": 1, "step": "ask"}, {"n": 2, "step": "decline"}, {"n": 99, "step": "reask"}], "strength": 3}]}
     model = PatternModel(patterns_answer=evil); r = run_ai(rows, model)
     assert all(p["key"] in patterns.KEYS for p in r["patterns"]) and not any(p["source"] == "ai" for p in r["patterns"])
-    txt = json.dumps(r["patterns"]) + json.dumps(r["big_picture"]); assert "guilty" not in txt and "toxic" not in txt and "judge" not in txt.lower()
+    txt = json.dumps([{k: v for k, v in p.items() if k != "tier"} for p in r["patterns"]]) + json.dumps(r["big_picture"]); assert "guilty" not in txt and "toxic" not in txt and "judge" not in txt.lower()
 
 
 def test_what_is_sent_is_masked_and_hides_withheld_and_pasted_text():
@@ -234,3 +234,59 @@ def test_one_message_may_play_two_steps_only_where_that_is_natural():
     no = pai.validate({"patterns": [{"key": "pressure_loop", "steps": [{"n": 1, "step": "ask"}, {"n": 1, "step": "reask"}, {"n": 2, "step": "decline"}], "strength": 2}]}, window_of(prep), NAMES)
     assert len(no) == 1 and [n for n, _ in no[0]["steps_raw"]] == [1, 2]
     inst = pai.to_instance(ok[0], {m["i"]: m for m in prep}, ["Sam Lee", "Alex Rowe"]); assert inst["span"] == (1, 2)
+
+
+# ---- the 12 patterns added on 2026-11-26: group roles in the AI pass -------------------------------------------------------------------------------------------------------------------------------------
+
+PILE = [("Sam Lee", "Jo, the report is a mess."), ("Alex Rowe", "Yes Jo, it is."), ("Jo Park", "I did my part."), ("Kim Day", "Jo, it is not good enough."), ("Sam Lee", "Agreed.")]
+PILE_ANSWER = {"patterns": [{"key": "pile_on", "steps": [{"n": 1, "step": "criticise"}, {"n": 2, "step": "join"}, {"n": 3, "step": "defend"}, {"n": 4, "step": "more"}], "strength": 2}]}
+
+
+def test_the_closed_list_holds_the_new_keys_and_says_which_roles_take_several_speakers():
+    new = ("tit_for_tat", "criticism_cascade", "failed_repair", "pile_on", "scapegoating", "ignored_in_group", "help_unanswered", "dissent_shut_down", "mood_spread", "us_vs_them", "ultimatum_ladder", "tilt_spiral")
+    sp = pai.system_prompt(); assert all(k in patterns.KEYS and k in sp for k in new) and len(patterns.KEYS) == 39
+    assert "joining (several speakers)" in sp and "(several speakers)" in sp and not (set(new) & pai.ONE_SIDE_OK)          # none of the 12 is led by one side alone: each needs a step from each of its roles
+    assert pai.SCHEMA["properties"]["patterns"]["items"]["properties"]["key"]["enum"] == list(patterns.KEYS)
+
+
+def test_the_second_batch_is_in_the_closed_list_needs_both_sides_and_works_with_two_speakers():
+    new = ("insult_after_missed_promise", "contempt_after_question", "conditional_threat", "pressure_to_hostility", "debt_then_attack")
+    sp = pai.system_prompt(); assert all(k in patterns.KEYS and k in sp for k in new) and not (set(new) & pai.ONE_SIDE_OK)          # each needs a step from each of its two roles
+    prep = prepared_for([("Sam Lee", "Did you see I covered your shift again?"), ("Alex Rowe", "I did not ask you to."), ("Sam Lee", "You are so selfish, you only think about yourself.")])
+    ans = {"patterns": [{"key": "debt_then_attack", "steps": [{"n": 1, "step": "favour"}, {"n": 2, "step": "push"}, {"n": 3, "step": "attack"}], "strength": 2}]}
+    got = pai.validate(ans, window_of(prep), NAMES); assert len(got) == 1 and got[0]["roles_who"] == {"holding_debt": "Sam Lee", "pushing_back": "Alex Rowe"}
+    one_side = {"patterns": [{"key": "debt_then_attack", "steps": [{"n": 1, "step": "favour"}, {"n": 3, "step": "attack"}, {"n": 3, "step": "debt"}], "strength": 2}]}
+    assert pai.validate(one_side, window_of(prep), NAMES) == []                                                      # one side only: not kept
+
+
+def test_a_group_pattern_may_have_several_speakers_in_one_role_and_the_target_is_other():
+    prep = prepared_for(PILE); got = pai.validate(PILE_ANSWER, window_of(prep), {"P1": "Sam", "P2": "Alex"})
+    assert len(got) == 1 and got[0]["roles_who"] == {"starting": "Sam Lee", "joining": "Alex Rowe", "target": "Jo Park"}          # the first speaker of the group role is the one named in roles
+    assert got[0]["members"] == {"joining": ["Alex Rowe", "Kim Day"]}
+    inst = pai.to_instance(got[0], {m["i"]: m for m in prep}, ["Sam Lee", "Alex Rowe", "Jo Park", "Kim Day"])
+    assert inst["members"] == {"joining": ["Alex Rowe", "Kim Day"]} and inst["roles"]["target"] == "Jo Park" and inst["steps"][0]["what_happens"] == "Sam criticises Jo"
+
+
+def test_group_roles_never_weaken_the_checks_of_one_speaker_roles():
+    prep = window_of(prepared_for(PILE)); names = {"P1": "Sam", "P2": "Alex"}
+    # the one who starts and the one who joins are the same speaker: that speaker's joining steps are dropped, so the pattern loses a role
+    same = {"patterns": [{"key": "pile_on", "steps": [{"n": 1, "step": "criticise"}, {"n": 5, "step": "join"}, {"n": 3, "step": "defend"}], "strength": 2}]}
+    assert pai.validate(same, prep, names) == []
+    # the target also sends a message that the AI calls "join": that step is dropped, the others stay
+    rows = [("Sam Lee", "Jo, the report is a mess."), ("Alex Rowe", "Yes Jo, it is."), ("Jo Park", "I did my part."), ("Jo Park", "Stop it."), ("Kim Day", "Jo, it is not good enough.")]
+    tgt = {"patterns": [{"key": "pile_on", "steps": [{"n": 1, "step": "criticise"}, {"n": 2, "step": "join"}, {"n": 3, "step": "defend"}, {"n": 4, "step": "join"}, {"n": 5, "step": "more"}], "strength": 2}]}
+    got = pai.validate(tgt, window_of(prepared_for(rows)), names); assert len(got) == 1 and [n for n, _ in got[0]["steps_raw"]] == [1, 2, 3, 5] and got[0]["members"] == {"joining": ["Alex Rowe", "Kim Day"]}
+    # a role of one speaker that two speakers play keeps only the speaker with most steps, as before
+    two = {"patterns": [{"key": "pile_on", "steps": [{"n": 1, "step": "criticise"}, {"n": 5, "step": "criticise"}, {"n": 2, "step": "join"}, {"n": 3, "step": "defend"}], "strength": 2}]}
+    got = pai.validate(two, prep, names); assert len(got) == 1 and [n for n, _ in got[0]["steps_raw"]] == [1, 2, 3, 5] and got[0]["roles_who"]["starting"] == "Sam Lee"
+
+
+def test_a_group_pattern_needs_three_speakers_in_the_ai_pass_and_the_old_ones_still_need_both_sides():
+    two = [("Sam Lee", "Jo, the report is a mess."), ("Jo Park", "I did my part."), ("Sam Lee", "Jo, it is not good enough."), ("Jo Park", "Stop.")]
+    ans = {"patterns": [{"key": "pile_on", "steps": [{"n": 1, "step": "criticise"}, {"n": 2, "step": "defend"}, {"n": 3, "step": "more"}], "strength": 2}]}
+    stats: dict = {}; assert pai.validate(ans, window_of(prepared_for(two)), NAMES, stats=stats) == [] and sum(stats["rejected"].values()) == 1
+    one_side = {"patterns": [{"key": "pressure_loop", "steps": [{"n": 1, "step": "ask"}, {"n": 3, "step": "reask"}, {"n": 5, "step": "reask"}], "strength": 2}]}
+    assert pai.validate(one_side, window_of(prepared_for(LOOP)), NAMES) == []
+    ign = [("Jo Park", "Has anybody tried the new menu?"), ("Sam Lee", "Who saw the game?"), ("Alex Rowe", "What a finish."), ("Jo Park", "I made a playlist."), ("Sam Lee", "Who drives Saturday?"), ("Alex Rowe", "I can.")]
+    ok = {"patterns": [{"key": "ignored_in_group", "steps": [{"n": 1, "step": "post"}, {"n": 2, "step": "no_reply"}, {"n": 4, "step": "post"}, {"n": 5, "step": "moves_on"}, {"n": 6, "step": "no_reply"}], "strength": 2}]}
+    got = pai.validate(ok, window_of(prepared_for(ign)), NAMES); assert len(got) == 1 and got[0]["members"]["others"] == ["Sam Lee", "Alex Rowe"]

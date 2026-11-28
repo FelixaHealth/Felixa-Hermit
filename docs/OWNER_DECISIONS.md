@@ -9,12 +9,19 @@ Short note for every chat and every engineer who works on Felixa Hermit. The det
 - **A message can be both** Toxic and High Risk ("I will hurt you, you trash").
 - **Blackmail** is High Risk when it threatens physical harm or involves a child. Otherwise it is Toxic (S3) and a held item for the reviewer. The engine does not yet read blackmail of a child as such.
 - **Coercion without physical danger** (pressure after a refusal, an exposure threat, held identity papers: D02, D04, D06, D08, D09, D15, D16, FBI-002 to FBI-012, GM-14, GM-17) is Toxic S3 and held for the reviewer.
-- **Calm (de-escalation)** is a message where someone tries to calm the situation: an apology, backing down, a request to stop fighting, a break, a fair way forward.
+- **D (de-escalation)** is a message where someone tries to calm the situation: an apology, backing down, a request to stop fighting, a break, a fair way forward.
+
+## Patterns
+
+- A pattern needs several steps in order, as T, I and E show them. One message is a mark, not a pattern.
+- The Pattern Library has 39 patterns: the original 22, 12 added on 2026-11-26 (tit-for-tat, criticism cascade, failed repair, pile-on, scapegoating, ignored in group, help unanswered, dissent shut down, mood spread, us versus them, ultimatum ladder, tilt spiral) and 5 Toxic-level ones added later the same day (insult after a missed promise, contempt after a question, conditional threat, pressure to hostility, debt then attack).
+- Every pattern in an engine result has a `tier`: `toxic` if a message inside its span is Toxic, High Risk or at TEM stage S3 or higher in the safety layer, else `pre_toxic` (see `engine/README.md`). A threat of physical harm stays High Risk even when `conditional_threat` also shows.
+- The Hermit app shows all 39 under Behaviour Patterns > Escalation, copied from the engine by `hermit-app/embed_pattern_library.py`.
 
 ## Marks
 
-- T Tension, I Incident, E Escalation, B Breakdown (S4): the first of each stays in the order T, I, E, B. Teachers can mark each again while the chat goes back and forth. The engine's own FEM marks the first of each.
-- Toxic, High Risk and Calm sit on any messages.
+- T Tension, I Incident, E Escalation, B Breakdown (S4): T and B are marked once; I, E and D can be marked on many messages. First T < first I <= first E < B. T never shares a message with I or E; I and E may share one. The engine's own FEM marks the first of each.
+- Toxic, High Risk and D sit on any messages.
 
 ## Where it lives
 
@@ -22,9 +29,17 @@ Short note for every chat and every engineer who works on Felixa Hermit. The det
 - App: `hermit-app/index.html` manual sections 6.1 and 6.2 and the TEM section.
 - Teach page and training: `owner-dashboard/web/teach.js`, `accuracy/train_on_mac/marks_task.py`.
 
+## Policies (decided 2026-11-26)
+
+- The engine matches findings against the community's policy list (`engine/server/ptb_app/policy_match.py`); a policy names the kinds of behaviour the community treats as a breach. HR-SAFETY is built in, always on, and cannot be edited.
+- The owner approved the mapping of flags and patterns to behaviour kinds (`FLAG_CATEGORY_EXTRA`, `PATTERN_CATEGORY`): for example "Asking on after a clear step back" counts as pressure and "Conditional threat" as threats. Pursue-withdraw and ghosting-type patterns only describe how people talk and are never a breach.
+- One message with one kind of breach counts once, even when a flag, a pattern and an event all saw it; the other marks stay in the `marks` list.
+- The policy list is kept per workspace.
+- Findings are candidates; confirmation by a person and storage are a later step.
+
 ## Not changed, on purpose
 
-- The frozen Pattern Library and every published result. No accuracy number was recomputed or republished.
+- The frozen Pattern Library and every published result, with one exception: on 2026-11-26 the owner approved adding 12 patterns (34 in all), and later the same day 5 more (39 in all). The original 22 are unchanged and their results are identical on the eval sets. The 17 are new and not validated on real chats. See `docs/PATTERN_ADDITIONS_2026-11-26.md`.
 - The hand-off screen still sets aside exposure threats (owner decision open).
 - FEM marks only the first of each of T, I, E, B in the engine.
 - The 86 pattern-library entries in the app still carry the label "High Risk" in the demo data.

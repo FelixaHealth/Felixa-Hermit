@@ -80,7 +80,7 @@ def test_result_has_patterns_pattern_map_and_big_picture(client):
     assert set(r) >= {"patterns", "pattern_map", "big_picture"}
     p = next(p for p in r["patterns"] if p["key"] == "pressure_loop")
     assert set(p) == {"id", "uid", "key", "name", "definition", "confidence", "strength", "roles", "role_labels", "mechanism", "function", "why_confusing", "alternatives", "what_to_check", "counter_evidence", "categories",
-                      "source", "in_focus", "evidence", "span", "repeats", "min_level", "confirmed", "check", "reads"}
+                      "source", "in_focus", "evidence", "span", "repeats", "min_level", "confirmed", "check", "reads", "tier"}
     assert p["roles"] == {"asking": "Sam Lee", "answering": "Alex Rowe"} and p["source"] == "rules" and p["in_focus"] is True and p["confidence"] in ("likely", "clear") and 1 <= p["strength"] <= 5
     assert all(set(s) == {"role", "who", "n", "excerpt", "what_happens", "step", "label", "type"} for s in p["mechanism"]["steps"]) and set(p["mechanism"]["loop"]) == {"repeats", "from_n", "to_n"}
     assert all(s["type"] in patterns.STEP_TYPE_NAMES for s in p["mechanism"]["steps"]) and len({x["uid"] for x in r["patterns"]}) == len(r["patterns"]) and p["uid"].startswith("pressure_loop-")

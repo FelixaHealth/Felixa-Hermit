@@ -8,6 +8,9 @@ JARGON = re.compile(r"\b(cues?|specs?|specifications?|hand-?off|candidates?|tier
 MAX_WORDS = 25
 REQUIRED = {"pressure_loop", "pursue_withdraw", "push_pull", "guilt_cycle", "love_bombing", "intermittent_reward", "future_faking", "moving_goalposts", "side_channel", "insinuation", "boundary_testing",
             "hot_cold", "deflect_clarity", "bargaining", "charm_then_ask", "blame_shifting", "silence_pressure", "isolation_nudging"}
+NEW = {"tit_for_tat", "criticism_cascade", "failed_repair", "pile_on", "scapegoating", "ignored_in_group", "help_unanswered", "dissent_shut_down", "mood_spread", "us_vs_them", "ultimatum_ladder", "tilt_spiral"}          # added 2026-11-26
+NEW2 = {"insult_after_missed_promise", "contempt_after_question", "conditional_threat", "pressure_to_hostility", "debt_then_attack"}          # the second batch, added 2026-11-26: Toxic-level, new, not validated
+GROUP = {"pile_on": ("joining",), "scapegoating": ("joining",), "ignored_in_group": ("others",), "help_unanswered": ("group",), "dissent_shut_down": ("group",), "mood_spread": ("others",), "us_vs_them": ("group",)}
 
 
 def texts(p):
@@ -19,7 +22,8 @@ def texts(p):
 
 
 def test_the_library_has_the_required_patterns_with_everything_the_page_needs():
-    assert REQUIRED <= set(patterns.KEYS) and len(patterns.KEYS) >= 18 and len(set(patterns.KEYS)) == len(patterns.KEYS)
+    assert REQUIRED <= set(patterns.KEYS) and NEW <= set(patterns.KEYS) and NEW2 <= set(patterns.KEYS) and len(patterns.KEYS) >= 18 and len(set(patterns.KEYS)) == len(patterns.KEYS)
+    assert len(patterns.KEYS) == 39 and patterns.KEYS[:22] == tuple(k for k in patterns.KEYS if k not in NEW | NEW2) and set(patterns.KEYS[22:34]) == NEW and set(patterns.KEYS[34:]) == NEW2          # the 22 older entries first and unchanged, then the 12, then the 5
     for p in patterns.LIBRARY:
         assert 3 <= len(p["mechanism"]) <= 6, p["key"]
         assert 2 <= len(p["alternatives"]) <= 3 and 2 <= len(p["what_to_check"]) <= 3 and len(p["roles"]) >= 2 and p["step_defs"] and p["categories"]
@@ -138,3 +142,44 @@ def test_options_and_results_carry_the_kind(client):
                                                                                   ("Alex Rowe", "Not right now."), ("Sam Lee", "After everything I have done for you, this hurts."), ("Sam Lee", "Please say yes.")], 1)]
     r = pipeline.run(rows, dict(timeframe={"mode": "all"}, volume={"mode": "all"}, sensitivity="very_sensitive", engine={"key": "rules"}, context={"key": "general", "areas": []}))
     steps = [s for p in r["patterns"] for s in p["mechanism"]["steps"]]; assert steps and all(s["type"] == patterns.step_type(next(p["key"] for p in r["patterns"] if s in p["mechanism"]["steps"]), s["step"]) for s in steps)
+
+
+# ---- the 12 patterns added on 2026-11-26 ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+def test_the_new_patterns_have_three_steps_at_least_and_the_group_ones_say_who_can_play_which_role():
+    for k in NEW:
+        p = patterns.BY_KEY[k]; assert p["min_steps"] == 3 and len(p["step_defs"]) >= 3 and len(p["roles"]) >= 2 and p["short"], k
+        assert set(p["multi_roles"]) == set(GROUP.get(k, ())) and set(p["multi_roles"]) <= set(p["role_keys"]), k
+        if p["other_role"]: assert p["other_role"] in p["role_keys"]
+        assert all(s["role"] in p["role_keys"] for s in p["step_defs"]) and all(any(s["role"] == r for s in p["step_defs"]) for r in p["role_keys"]), k          # no role without a step (the outside group of us_vs_them is not a speaker)
+    assert {k for k in NEW if patterns.BY_KEY[k]["min_people"] == 3} == {"pile_on", "scapegoating", "ignored_in_group", "help_unanswered", "dissent_shut_down", "mood_spread"}
+    assert patterns.BY_KEY["pile_on"]["other_role"] == "target" and patterns.BY_KEY["scapegoating"]["other_role"] == "target"
+    assert all(not patterns.BY_KEY[k]["multi_roles"] and patterns.BY_KEY[k]["min_people"] == 2 and not patterns.BY_KEY[k]["other_role"] for k in patterns.KEYS if k not in NEW)          # the older entries use the defaults
+
+
+def test_the_second_batch_is_toxic_level_pair_patterns_and_says_that_a_threat_of_harm_is_also_high_risk():
+    for k in NEW2:
+        p = patterns.BY_KEY[k]; assert p["min_steps"] == 3 and len(p["step_defs"]) >= 4 and len(p["roles"]) == 2 and p["short"] and not p["multi_roles"] and p["min_people"] == 2 and not p["other_role"], k
+        assert all(any(s["role"] == r for s in p["step_defs"]) for r in p["role_keys"]), k
+    text = " ".join(patterns.BY_KEY["conditional_threat"]["what_to_check"])
+    assert "physical harm" in text and "High Risk" in text and "also" in text          # the shape is described here; a threat of physical harm stays High Risk and is read there
+    assert not any(re.search(r"\b(?:kill|hurt|beat|stab|shoot|punch)\w*", t, re.I) for _w, t in texts(patterns.BY_KEY["conditional_threat"])), "the library text names the shape, never wording of harm"
+    assert patterns.BY_KEY["conditional_threat"]["categories"] == [categories.ID_OF["pressure"], categories.ID_OF["provocation"]]
+
+
+def test_the_new_patterns_are_in_the_page_options_and_have_a_headline_and_a_line():
+    assert NEW | NEW2 <= {o["key"] for o in patterns.options()} and all(k in big_picture.HEADLINES and k in big_picture.LINE for k in patterns.KEYS)
+    for k in NEW | NEW2:
+        p = patterns.BY_KEY[k]; assert set(patterns.STEP_TYPES[k]) == {s["key"] for s in p["step_defs"]}
+
+
+def test_big_picture_for_a_group_pattern_names_the_target_and_reads_plain():
+    def pat(key, roles): return {"key": key, "roles": roles, "repeats": 3, "span": {"from_n": 2, "to_n": 40}, "counter_evidence": []}
+    bp = big_picture.build([pat("pile_on", {"starting": "Sam Lee", "joining": "Alex Rowe", "target": "Jo Park"})], ["Sam Lee", "Alex Rowe", "Jo Park"], 80)
+    assert bp["headline"] == "Several members add to the criticism of Jo" and "Jo" in bp["paragraph"] and "nothing here is proven" in bp["paragraph"]
+    for k in NEW | NEW2:
+        roles = {r: n for r, n in zip(patterns.BY_KEY[k]["role_keys"], ("Sam Lee", "Alex Rowe", "Jo Park"))}
+        b = big_picture.build([pat(k, roles)], ["Sam Lee", "Alex Rowe", "Jo Park"], 50)
+        for t in [b["headline"], b["paragraph"], *[d["detail"] for d in b["dynamics"]]]:
+            assert not hints._INTENT.search(t) and not hints._PERSON_LABEL.search(t) and not JARGON.search(t), (k, t)
+            for sent in re.split(r"(?<=[.!?])\s+", t): assert len(sent.split()) <= 32, (k, sent)

@@ -1,4 +1,4 @@
-"""Policy matching and confirmation (plan step 5 of the privacy and offence plan, 2026-11-17). Nothing in the app calls this yet.
+"""Policy matching and confirmation (plan step 5 of the privacy and offence plan, 2026-11-17). Matching is used now: policy_match.py puts a `policy` block in every analysis result and the app's Policies page sets the list (2026-11-26). Confirmation (to_records) is not called by the app yet: nothing is stored.
 An offence is stored only if (1) it breaks a policy of the community and (2) a person confirmed it during the run. This module does both checks and builds the records (offence_record.Offence); offence_store.py keeps them.
  - A POLICY LIST is what the admin sets in onboarding: a version and policies, each a code, a set of categories and an on/off. The words an admin writes for a policy ("No threats") stay in the onboarding settings: only the code and the version go into a record.
  - A CATEGORY is a kind of behaviour (CATEGORIES). Every mark the app can raise belongs to one category (MARK_CATEGORY) or to none (NO_CATEGORY: describing marks such as ghosting or warmth drop are not breaches by themselves). A test keeps both tables in step with the marks in felixa_fem.
@@ -15,6 +15,7 @@ from . import offence_record as OR
 CATEGORIES = ("threats", "harassment", "pressure", "provocation", "retaliation", "spam", "toxic_wording", "hr_safety")
 BUILTIN_ID = "HR-SAFETY"
 _CODE = re.compile(r"^[A-Za-z0-9_.:-]{1,40}$")
+_TEM_ID = re.compile(r"^[TSAH]\d{3}$")
 
 # mark -> category. ESC codes are felixa_fem.signs.CODES; the others are the keys of felixa_fem.timing.PATTERNS; GM- ids are TEM's gaming list (by prefix, see category_of).
 MARK_CATEGORY = {
@@ -34,7 +35,7 @@ def category_of(mark: str, hr: bool) -> Optional[str]:
     if hr: return "hr_safety"
     if mark in MARK_CATEGORY: return MARK_CATEGORY[mark]
     if mark in NO_CATEGORY: return None
-    if isinstance(mark, str) and mark.startswith("GM-"): return "toxic_wording"                   # TEM's wording matches that are not High Risk
+    if isinstance(mark, str) and (mark.startswith("GM-") or _TEM_ID.match(mark)): return "toxic_wording"          # TEM's wording matches that are not High Risk (gaming list GM-nn, toxic list Tnnn, and the safety words S/A/H nnn that TEM counts as toxic)
     return None                                                                                   # a mark nobody mapped: not stored (and the test below fails when a FEM mark is new)
 
 
@@ -71,7 +72,10 @@ class PolicyList:
 
     def broken(self, mark: str, hr: bool) -> list[str]:
         """The ids of the policies this mark breaks, in list order. A High Risk match always includes the built-in one."""
-        cat = category_of(mark, hr)
+        return self.broken_by_category(category_of(mark, hr))
+
+    def broken_by_category(self, cat: Optional[str]) -> list[str]:
+        """The ids of the enabled policies that cover one category, in list order (none for a category of None)."""
         if cat is None: return []
         return [p.id for p in self.policies if p.enabled and cat in p.categories]
 

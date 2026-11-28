@@ -1,6 +1,6 @@
 """The PTB web app: JSON API under /api and the static front end from /. No login, no cookies, no database. See README.md."""
 from __future__ import annotations
-import asyncio, contextlib, json, logging, re, signal, threading, time, unicodedata
+import asyncio, contextlib, json, logging, os, re, signal, threading, time, unicodedata
 from collections import Counter, deque
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -24,12 +24,14 @@ from . import felixa_safety
 from . import fem_as_core                                 # FEM's stages in the Core's shape (step H)
 from . import hermit_reader, safety_ai
 from . import predict_ai
+from . import offence_policy, policy_match                 # community policies: the list in the request, the `policy` block of the result
 from . import review_store as RS                         # whether the review and teaching feature is on (teach_keep)
 from . import ocr_routes                                  # reading pictures (README, "Pictures and OCR"); its router is included below
 
 log = logging.getLogger("ptb")
 ROOT = Path(__file__).resolve().parent
 WEB_DIR = ROOT.parent.parent / "web"
+APP_DIR = Path(os.environ.get("HERMIT_APP_DIR") or (ROOT.parent.parent.parent / "hermit-app"))          # the Hermit app (hermit-app/index.html), served at / when web/ has no page of its own, so the app and /api are one origin
 SAMPLE = ROOT / "sample_chat.txt"
 SAMPLE_GAMING = ROOT / "demo_gaming_chat.txt"          # a made-up toxic chat of a gaming guild (47 lines, six players, two days): insults, pressure after a refusal, an exposure threat and a threat of harm, then an apology. It makes the Safety page hold matches and shows the black flags
 SAMPLE_HATE = ROOT / "demo_hate_chat.txt"          # a made-up chat of a gaming guild (35 lines, six players, two days) with threats, hateful claims about origin, orientation, faith, sex and disability, outing, a planned attack, and lookalikes that are not hate (a report, teaching, a reclaimed word, banter). It makes the violence and hate reading of Safety hold matches
@@ -192,6 +194,28 @@ class FemIn(Strict):
     order_fallback: bool = True          # a chat with too few times and reply links is read from words and message order only (loud track; quiet track off) and says so. FEM always reads; False restores the strict gate
 
 
+class PolicyItemIn(Strict):
+    id: str = Field(max_length=64)
+    categories: list[str] = Field(max_length=16)
+    enabled: bool = True
+
+
+class PoliciesIn(Strict):
+    """The community's policy list: a version and policies (id, categories, on or off). Checked again by offence_policy.PolicyList.make; HR-SAFETY is added there and cannot be sent."""
+    version: str = Field(max_length=64)
+    items: list[PolicyItemIn] = Field(default_factory=list, max_length=50)
+
+
+class SourceAnalyseIn(Strict):
+    policies: Optional[PoliciesIn] = None
+
+
+def policy_list_of(p: Optional[PoliciesIn]):
+    """(the PolicyList, None) or (None, the 422 answer). No list sent = only the built-in HR-SAFETY policy."""
+    try: return offence_policy.PolicyList.make(p.version if p else "default", [i.model_dump() for i in p.items] if p else []), None
+    except ValueError as e: return None, err(422, "invalid_policies", str(e))
+
+
 class AnalyseIn(Strict):
     upload_id: str = Field(max_length=64)
     timeframe: TimeframeIn
@@ -202,6 +226,7 @@ class AnalyseIn(Strict):
     focus: Optional[FocusIn] = None
     tracks: list[str] = Field(default_factory=list, max_length=5)                          # the tracks ticked on the Focus step (tracks.KEYS); none = nothing is added to the result
     tracks_min: Optional[TracksMinIn] = None                                               # the person's minimums for a direction (messages with the wording, messages read)
+    policies: Optional[PoliciesIn] = None                                                  # the community's policy list; none = only HR-SAFETY. The result gets a `policy` block (policy_match.py)
     teach_keep: Optional[bool] = None                                                      # the tick "Keep what the AI read ...": the masked messages are held in memory beside the job for the check and the teaching files (tracks_teach). Ignored by the word rules.
 
     @field_validator("tracks")
@@ -336,6 +361,13 @@ class PageFiles(StaticFiles):
         return await super().get_response(path, scope)
 
 
+class AppFiles(PageFiles):
+    """The Hermit app's files (index.html, manifest, sw.js, icons, demo/): as PageFiles, and the Python scripts and the figures' sources of the folder are not served either."""
+    @staticmethod
+    def private(path: str) -> bool:
+        return PageFiles.private(path) or path.lower().endswith((".py", ".pyc"))
+
+
 def hangup_ends_like_term():
     """Closing the terminal sends SIGHUP to the server's process group. With no handler the server dies at once and runs no clean-up, and the `claude` children (each is in a group of its own, callers._spawn, so that a Stop
     reaches everything they started) go on until their time limit. So SIGHUP is given to the handler that SIGTERM has (uvicorn's: it stops the server in order, and the end of the lifespan below ends every child). Only in the
@@ -424,6 +456,7 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Pre-Toxic Behaviour (PTB)", version=APP_VERSION, docs_url=None, redoc_url=None, openapi_url=None, lifespan=_lifespan)
     limiter = RateLimit(config.CHAT_PER_MINUTE); app.state.chat_limiter = limiter
     app.add_middleware(SizeLimit)
+    serve_hermit_app = not (WEB_DIR / "index.html").is_file() and (APP_DIR / "index.html").is_file()      # web/ has no page of its own: the Hermit app is served at / (see the mount at the end of create_app)
     app.add_middleware(CrossSite)
     hosts = ["localhost", "127.0.0.1", "[::1]", "testserver"] + [h for h in (__import__("os").getenv("PTB_ALLOWED_HOSTS") or "").split(",") if h.strip()]
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
@@ -438,6 +471,8 @@ def create_app() -> FastAPI:
         if request.url.path.startswith("/api"): resp.headers["Cache-Control"] = "no-store"
         else: resp.headers.setdefault("Cache-Control", "no-cache")           # the page files are checked again each time, so an update shows at once
         resp.headers.setdefault("X-Content-Type-Options", "nosniff"); resp.headers.setdefault("Referrer-Policy", "no-referrer"); resp.headers.setdefault("X-Frame-Options", "DENY")
+        if serve_hermit_app and not request.url.path.startswith("/api"):                              # the Hermit app is one file with its own inline scripts and styles (hermit-app/index.html); it talks to /api only
+            resp.headers.setdefault("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self' data: blob:; frame-ancestors 'none'")
         resp.headers.setdefault("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'")
         return resp
 
@@ -702,10 +737,12 @@ def create_app() -> FastAPI:
         if areas is None: return err(422, "invalid_request", "One of the areas you picked does not fit that context.")
         eng, bad = resolve_engine(body.engine)
         if bad is not None: return bad
+        plist, bad_pol = policy_list_of(body.policies)
+        if bad_pol is not None: return bad_pol
         if body.focus is not None and body.focus.none and not body.tracks: return err(422, "nothing_to_read", "No category and no track were picked, so there is nothing to read. Pick at least one.")
         req = {"timeframe": body.timeframe.plain(), "volume": body.volume.model_dump(), "sensitivity": body.sensitivity, "engine": eng, "context": {"key": ctx_key, "areas": areas, "banter": contexts.banter_of(ctx_key, body.context.banter)},
                "focus": body.focus.model_dump() if body.focus else None, "ignored_lines": up.get("ignored", 0), "repeated_messages": up.get("repeated", 0), "tracks": list(body.tracks),
-               "tracks_min": body.tracks_min.model_dump(exclude_none=True) if body.tracks_min else None}
+               "tracks_min": body.tracks_min.model_dump(exclude_none=True) if body.tracks_min else None, "policy_list": plist}
         jid = store.new_job(body.upload_id)
         for k in [k for k in _requests if store.job(k) is None]: del _requests[k]
         for k in [k for k in _fem_last if store.job(k) is None]: del _fem_last[k]
@@ -770,10 +807,12 @@ def create_app() -> FastAPI:
     _live_last: dict[str, float] = {}
 
     @app.post("/api/sources/{sid}/analyse")
-    def analyse_live(sid: str):
+    def analyse_live(sid: str, body: Optional[SourceAnalyseIn] = None):
         """Reads what a live source holds right now (ingest.py: the messages of its window, in memory) with the WORD RULES: no AI, nothing leaves this computer. The answer is a job to ask about at GET /api/jobs/{id}, like
         any analysis; the Radar page shows its result. At least 5 messages, and not twice within 5 seconds for one source. Nothing is added to what the window already holds: the copy that the job reads goes away with the other uploads."""
         if not ingest.exists(sid): return err(404, "not_found", "There is no such source.")
+        plist, bad_pol = policy_list_of(body.policies if body else None)
+        if bad_pol is not None: return bad_pol
         now = time.time()
         if now - _live_last.get(sid, 0) < 5: return err(429, "slow_down", "Wait a few seconds before reading this source again.")
         snap = ingest.snapshot(sid)
@@ -782,7 +821,7 @@ def create_app() -> FastAPI:
         msgs = [{"n": i, "who": m["who"], "text": m["text"], "t": m["t"], **({"channel": m["channel"]} if m.get("channel") else {})} for i, m in enumerate(snap, 1)]
         ctx_key = "online_community"
         req = {"timeframe": TimeframeIn(mode="all").plain(), "volume": VolumeIn(mode="all").model_dump(), "sensitivity": "balanced", "engine": {"key": "rules", "model": None, "mode": None},
-               "context": {"key": ctx_key, "areas": contexts.area_labels(ctx_key, []) or [], "banter": contexts.banter_of(ctx_key, None)}, "focus": None, "ignored_lines": 0, "repeated_messages": 0, "tracks": [], "tracks_min": None}
+               "context": {"key": ctx_key, "areas": contexts.area_labels(ctx_key, []) or [], "banter": contexts.banter_of(ctx_key, None)}, "focus": None, "ignored_lines": 0, "repeated_messages": 0, "tracks": [], "tracks_min": None, "policy_list": plist}
         uid = store.add_upload("Live source", "live", msgs, 0, 0)
         jid = store.new_job(uid)
         _requests[jid] = {k: req[k] for k in ("timeframe", "volume", "sensitivity", "context", "focus", "ignored_lines", "repeated_messages")}
@@ -1148,10 +1187,12 @@ def create_app() -> FastAPI:
     if (WEB_DIR / "assets" / "favicon.png").is_file():
         @app.get("/favicon.ico", include_in_schema=False)
         def favicon(): return FileResponse(str(WEB_DIR / "assets" / "favicon.png"), media_type="image/png")
-    if WEB_DIR.is_dir(): app.mount("/", PageFiles(directory=str(WEB_DIR), html=True), name="web")
-    else:
-        @app.get("/")
-        def placeholder(): return JSONResponse({"app": "Pre-Toxic Behaviour (PTB)", "note": "The front end folder web/ was not found."})
+    if not serve_hermit_app:
+        if WEB_DIR.is_dir(): app.mount("/", PageFiles(directory=str(WEB_DIR), html=True), name="web")
+        else:
+            @app.get("/")
+            def placeholder(): return JSONResponse({"app": "Pre-Toxic Behaviour (PTB)", "note": "The front end folder web/ was not found."})
+    else: app.mount("/", AppFiles(directory=str(APP_DIR), html=True), name="hermit-app")          # no page in web/: the Hermit app is the front end (HERMIT_APP_DIR names another folder)
     return app
 
 
@@ -1339,6 +1380,7 @@ def _work(jid: str, messages: list[dict], req: dict, caller=None) -> None:
                 if hasattr(caller, "cancel"): _cancellers.setdefault(jid, caller.cancel)
             req["focus_plan"] = _focus_plan(req, caller, messages)
             result = pipeline.run(messages, req, caller, _progress(jid), partial=_partial(jid), meter=_meter(jid))
+            result["policy"] = policy_match.block(result, req.get("policy_list"))          # which findings break which policy (candidates only, nothing is stored)
             if isinstance(getattr(caller, "teach", None), dict): store.set_teach(jid, caller.teach)          # before `finish`: a page that sees "done" finds the slot
             store.finish(jid, result)
         except _JobGone:

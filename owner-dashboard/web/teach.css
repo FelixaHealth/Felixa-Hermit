@@ -226,3 +226,5 @@ header h1{white-space:nowrap}header .badge{white-space:nowrap}
 .c-B{color:#7A1414}.rb.c-B{background:#f5dcdc}
 .qt.agr .sub{font-size:16px;font-weight:600;color:#14573a}
 .ch.bad{border-color:#b42323!important;box-shadow:0 0 0 2px #fdecec inset}.ch{position:relative}
+.reviewbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#e8f0f7;border:1px solid #2b5f8a;border-radius:10px;padding:8px 12px;font-size:14px;color:#1d4466}
+#nextchat{margin-left:6px}

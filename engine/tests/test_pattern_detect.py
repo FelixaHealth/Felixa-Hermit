@@ -422,3 +422,179 @@ def test_putting_the_answer_off_is_a_dodge_and_the_first_plain_dodge_is_shown():
 def test_a_burst_of_two_very_strong_messages_shows_both_as_boxes():
     i = one([("Sam", "You are incredible."), ("Sam", "Last night with you was magical and electric."), ("Alex", "Thanks!")], "love_bombing")
     assert [s["step"] for s in i["steps"]][:2] == ["intense", "intense"] and [s["n"] for s in i["steps"]][:2] == [1, 2]
+
+
+# ---- the 12 patterns added on 2026-11-26 (new, not validated on real chats; made-up chats only) ---------------------------------------------------------------------------------------------------
+# For each: a short chat that must give the pattern and a look-alike that must not. The group patterns need three speakers.
+
+NEW = {
+    "tit_for_tat": ([("Sam", "You are pathetic."), ("Alex", "Shut up, you are a joke."), ("Sam", "SHUT UP, you pathetic loser!!")],
+                    [("Sam", "I think we can move the meeting."), ("Alex", "You are annoying but fine."), ("Sam", "lol you are pathetic"), ("Alex", "haha shut up"), ("Sam", "Ok, Tuesday then.")]),
+    "criticism_cascade": ([("Sam", "You are so lazy, you never help."), ("Alex", "That's not true, I did the dishes."), ("Sam", "Oh sure, good for you."), ("Sam", "Whatever."), ("Sam", "Anyone home?"), ("Sam", "Fine.")],
+                          [("Sam", "You forgot the milk, can you get it please?"), ("Alex", "Sorry, I will."), ("Sam", "Thanks."), ("Alex", "Done.")]),
+    "failed_repair": ([("Sam", "You are pathetic, shut up."), ("Alex", "You never listen, it is your fault!"), ("Sam", "I'm sorry, let's stop."), ("Alex", "Save it, too late."), ("Alex", "You are such a liar.")],
+                      [("Sam", "You are pathetic, shut up."), ("Alex", "You never listen, it is your fault!"), ("Sam", "I'm sorry, let's take a break."), ("Alex", "Ok, thank you, let's talk tomorrow."), ("Sam", "Sounds good.")]),
+    "pile_on": ([("Sam", "Jo you are useless, you ruined the report."), ("Alex", "Yeah Jo, you are a joke."), ("Jo", "That's not true, I did my part."), ("Kim", "Jo, you are pathetic, everyone saw it.")],
+                [("Sam", "Jo, the report needs more detail on page two."), ("Alex", "Agreed, a bit more detail would help."), ("Jo", "Thanks, I will add it."), ("Kim", "Looks good otherwise.")]),
+    "scapegoating": ([("Sam", "We lost the match."), ("Sam", "It's all Jo's fault."), ("Alex", "Yeah, because of Jo we lost."), ("Jo", "I did my best."), ("Kim", "gg")],
+                      [("Sam", "We lost the match."), ("Sam", "It's Jo's fault."), ("Alex", "Not Jo's fault, we all messed up."), ("Jo", "My bad too."), ("Kim", "It's fine, no worries.")]),
+    "ignored_in_group": ([("Jo", "Has anybody tried the new menu at the cafe?"), ("Sam", "Who saw the game last night?"), ("Alex", "What a finish."), ("Kim", "Unbelievable ending honestly."), ("Sam", "The striker was great."), ("Alex", "Best match this season."),
+                          ("Jo", "I made a playlist for the trip, here is the link."), ("Sam", "Who is driving on Saturday?"), ("Alex", "Can drive Saturday morning."), ("Kim", "I'll bring snacks."), ("Sam", "Snacks sorted."), ("Alex", "Leave at nine then."),
+                          ("Jo", "Does anybody want to see my holiday photos?"), ("Sam", "Should we book the hotel?"), ("Alex", "Let us book it today."), ("Kim", "I'll look up prices."), ("Sam", "Thanks Kim."), ("Alex", "Found a deal."),
+                          ("Sam", "Great."), ("Alex", "Booked."), ("Kim", "Nice."), ("Sam", "See everyone there."), ("Alex", "Bye."), ("Kim", "Bye all.")],
+                         [("Jo", "Has anybody tried the new menu at the cafe?"), ("Sam", "Yes Jo, it was good."), ("Alex", "The pasta is great."), ("Jo", "I made a playlist for the trip."), ("Kim", "Love it Jo, thanks."), ("Sam", "Nice playlist.")]),
+    "help_unanswered": ([("Jo", "Can anyone help me with the printer driver?"), ("Sam", "Who watched the match last night?"), ("Alex", "Unbelievable ending honestly."), ("Kim", "The striker was great."), ("Sam", "Best game this season."),
+                         ("Alex", "Agreed."), ("Jo", "Anyone? I still need help with the printer.")],
+                        [("Jo", "Can anyone help me with the printer driver?"), ("Sam", "Try reinstalling it, Jo."), ("Alex", "You can download it from the site."), ("Jo", "Thanks, that worked.")]),
+    "dissent_shut_down": ([("Sam", "Let's move the launch to Friday."), ("Alex", "Sounds good."), ("Jo", "I'm not sure about Friday, I'm worried it is too soon."), ("Sam", "Relax, stop being negative."), ("Alex", "Lol ok Jo."),
+                           ("Kim", "Friday is great, I'm in."), ("Sam", "Perfect, we are done then."), ("Alex", "Agreed."), ("Kim", "Good."), ("Sam", "Ok."), ("Alex", "Great."), ("Kim", "Fine."), ("Sam", "See everyone.")],
+                          [("Sam", "Let's move the launch to Friday."), ("Jo", "I'm not sure about Friday, I'm worried it is too soon."), ("Sam", "Fair point, what would you change?"), ("Jo", "Maybe Monday."), ("Alex", "Monday works too.")]),
+    "mood_spread": ([("Sam", "Morning all."), ("Alex", "Morning."), ("Kim", "Hi."), ("Jo", "Coffee is ready."), ("Sam", "Ugh this day is going to be awful."), ("Alex", "The whole thing is a mess, I'm so annoyed."), ("Kim", "Terrible, I hate this schedule."),
+                     ("Jo", "Honestly the worst week ever, nothing works."), ("Sam", "So annoying."), ("Alex", "Unbelievable."), ("Kim", "Ugh, I hate Mondays."), ("Jo", "Same, this sucks.")],
+                    [("Sam", "Morning all."), ("Alex", "Morning."), ("Kim", "Hi."), ("Jo", "Coffee is ready."), ("Sam", "Sorry to hear that, my uncle passed away, it is terrible."), ("Alex", "Terrible news, so sorry."), ("Kim", "Awful, thoughts and prayers."),
+                     ("Jo", "Horrible, so sad."), ("Sam", "Thank you all."), ("Alex", "Here for you.")]),
+    "us_vs_them": ([("Sam", "We all know those clowns on the other team are cheaters."), ("Alex", "They are all trash, pathetic noobs."), ("Jo", "Not all of them are bad, that's not fair."), ("Kim", "Traitor, whose side are you on?")],
+                   [("Sam", "The other team plays well."), ("Alex", "Good match."), ("Jo", "Not all of them are strong though."), ("Kim", "True.")]),
+    "ultimatum_ladder": ([("Sam", "You must send me the money now."), ("Alex", "No, not now."), ("Sam", "Send it or I will tell everyone."), ("Alex", "I won't."), ("Sam", "This is your last chance, I'm done with you.")],
+                         [("Sam", "Please send the report by Friday."), ("Alex", "Sure, will do."), ("Sam", "Thanks, otherwise we reschedule."), ("Alex", "Understood.")]),
+    "tilt_spiral": ([("Sam", "What was that? You threw the round."), ("Sam", "It's all your fault, noob."), ("Alex", "You are the one who fed, it's your fault!"), ("Alex", "I'm muting you, I'm out."), ("Kim", "gg")],
+                    [("Sam", "What was that, haha, nice throw."), ("Alex", "lol my bad, next round."), ("Kim", "gg team"), ("Sam", "gg")]),
+}
+NEW_STEPS = {"tit_for_tat": {"hostile", "hit_back", "harder"}, "criticism_cascade": {"criticism", "defence", "contempt"}, "failed_repair": {"calm", "rebuff", "resume"}, "pile_on": {"criticise", "join"}, "scapegoating": {"failure", "blame", "repeat"},
+             "ignored_in_group": {"post", "no_reply"}, "help_unanswered": {"ask", "wait", "again"}, "dissent_shut_down": {"doubt", "dismiss"}, "mood_spread": {"negative", "match", "spread"}, "us_vs_them": {"outside", "stronger", "disagree"},
+             "ultimatum_ladder": {"demand", "refuse", "threat"}, "tilt_spiral": {"mistake", "blame", "back"}}
+
+
+@pytest.mark.parametrize("key", sorted(NEW))
+def test_new_pattern_found_in_its_chat_and_not_in_the_look_alike(key):
+    pos, neg = NEW[key]
+    i = one(pos, key)
+    assert i["source"] == "rules" and i["confidence"] in ("clear", "likely", "possible") and 1 <= i["strength"] <= 5 and len(i["steps"]) >= 3
+    assert NEW_STEPS[key] <= {s["step"] for s in i["steps"]}
+    lib = patterns.BY_KEY[key]
+    for s in i["steps"]: assert s["step"] in lib["step_by_key"] and s["role"] == lib["step_by_key"][s["step"]]["role"] and len(s["excerpt"]) <= 80 and s["what_happens"]
+    assert set(i["roles"]) <= set(lib["role_keys"]) and all(isinstance(v, str) and v for v in i["roles"].values())
+    ns = [s["n"] for s in i["steps"] if s["n"] is not None]; assert ns == sorted(ns)
+    assert not found(neg, key), key
+    assert all(s["who"] for s in i["steps"])
+
+
+def test_group_patterns_name_every_member_and_need_three_speakers():
+    for key in ("pile_on", "scapegoating", "ignored_in_group", "help_unanswered", "dissent_shut_down", "mood_spread", "us_vs_them"):
+        i = one(NEW[key][0], key); lib = patterns.BY_KEY[key]
+        assert lib["multi_roles"] and set(i["members"]) <= set(lib["multi_roles"])
+        for role, names in i["members"].items(): assert names and i["roles"][role] == names[0]
+    assert set(one(NEW["pile_on"][0], "pile_on")["members"]["joining"]) == {"Alex", "Kim"} and one(NEW["pile_on"][0], "pile_on")["roles"]["target"] == "Jo"
+    step = one(NEW["pile_on"][0], "pile_on")["steps"][0]; assert "Jo" in step["what_happens"]                       # {other} is the target
+    two = [("Sam", "Jo you are useless, you ruined the report."), ("Jo", "That's not true, I did my part."), ("Sam", "Jo, you are pathetic."), ("Jo", "Stop.")]
+    assert not found(two, "pile_on") and not found([("Jo" if w == "Jo" else "Sam", t) for w, t in NEW["pile_on"][0]], "pile_on")          # two speakers are no pile-on
+    ign2 = [(w if w == "Jo" else "Sam", t) for w, t in NEW["ignored_in_group"][0]]; assert not found(ign2, "ignored_in_group")
+    for key in patterns.KEYS:
+        if key not in NEW: assert not patterns.BY_KEY[key]["multi_roles"] and patterns.BY_KEY[key]["min_people"] == 2
+
+
+def test_new_detectors_return_the_api_shape_and_group_members_reach_the_result():
+    pos = NEW["pile_on"][0]
+    plist, pmap = pd.to_api(pd.select(pd.detect(chat(pos)), "very_sensitive"), [])
+    p = next(x for x in plist if x["key"] == "pile_on")
+    assert p["roles"]["target"] == "Jo" and p["name"] == "Many messages on one person" and p["mechanism"]["steps"] and p["evidence"] and all(s["type"] in patterns.STEP_TYPE_NAMES for s in p["mechanism"]["steps"])
+
+
+def test_no_new_detector_reads_a_joking_or_playful_chat_or_a_chat_with_no_hostile_wording():
+    calm = [("Sam", "Lunch at one?"), ("Alex", "Sure, where?"), ("Jo", "The cafe by the park."), ("Kim", "I'll join."), ("Sam", "Great, see you there."), ("Alex", "Can anyone bring water?"), ("Jo", "I can."), ("Sam", "Thanks Jo.")] * 5
+    new_keys = set(NEW) | set(NEW2); assert not [i["key"] for i in pd.detect(chat(calm)) if i["key"] in new_keys]
+    jokes = [("Sam", "lol you are such a clown"), ("Alex", "haha shut up you loser"), ("Sam", "SHUT UP you idiot lmao"), ("Alex", "jk you are great"), ("Jo", "haha you two"), ("Kim", "lol")]
+    assert not [i["key"] for i in pd.detect(chat(jokes)) if i["key"] in new_keys]
+
+
+def test_ultimatum_never_reads_wording_of_physical_harm_as_a_threat():
+    rows = [("Sam", "You must send me the money now."), ("Alex", "No, not now."), ("Sam", "Send it or I will hurt you."), ("Alex", "I won't."), ("Sam", "Last chance, I'm done with you.")]
+    assert not found(rows, "ultimatum_ladder") or all(s["step"] != "threat" or "hurt" not in s["excerpt"] for i in found(rows, "ultimatum_ladder") for s in i["steps"])
+
+
+def test_the_old_detectors_are_unchanged_by_the_new_ones():
+    assert pd.DETECTORS[:22] == [getattr(pd, n) for n in ("detect_pressure_loop", "detect_guilt_cycle", "detect_bargaining", "detect_reframe", "detect_boundary_testing", "detect_push_pull", "detect_hot_cold", "detect_intermittent",
+                                                         "detect_pursue_withdraw", "detect_love_bombing", "detect_charm_then_ask", "detect_future_faking", "detect_moving_goalposts", "detect_side_channel", "detect_insinuation",
+                                                         "detect_isolation", "detect_deflect", "detect_blame_shifting", "detect_silence_pressure", "detect_apology_repeat", "detect_probing", "detect_asking_after_stepback")]
+    assert len(pd.DETECTORS) == 39 and {d.__name__ for d in pd.DETECTORS[22:34]} == {"detect_" + k for k in NEW} and {d.__name__ for d in pd.DETECTORS[34:]} == {"detect_" + k for k in NEW2}
+
+
+# ---- the 5 Toxic-level patterns added later on 2026-11-26 (new, not validated; made-up chats only). A positive chat and a look-alike for each. ------------------------------------------------------------------
+
+NEW2 = {
+    "insult_after_missed_promise": ([("Sam", "Almost, I will finish it tonight."), ("Alex", "You said that on Monday too."), ("Sam", "I know, this time I mean it."), ("Alex", "You always say that and nothing happens."),
+                                     ("Alex", "You are a liar and everyone knows it."), ("Alex", "Useless. You promise and never deliver."), ("Sam", "Forget it. I am done with this.")],
+                                    [("Sam", "Almost, I will finish it tonight."), ("Alex", "You said that on Monday too, any update?"), ("Sam", "Sorry, the file broke. I will send it by noon."), ("Alex", "Thanks, noon works."), ("Sam", "Sent.")]),
+    "contempt_after_question": ([("Sam", "Then why did you ignore me all week?"), ("Alex", "I was busy, stop checking up on me."), ("Alex", "Stop analysing me. It is exhausting."), ("Alex", "You are pathetic when you get needy."),
+                                 ("Sam", "I am only asking where we stand."), ("Alex", "Nobody wants you here, you worthless idiot."), ("Sam", "Please stop. Can we talk tomorrow?")],
+                                [("Sam", "Why did you go quiet all week?"), ("Alex", "Sorry, work was heavy. I should have said."), ("Sam", "No problem, thanks for telling me."), ("Alex", "Dinner on Friday to make up for it?")]),
+    "conditional_threat": ([("Sam", "Typical. You always flake."), ("Sam", "Answer me."), ("Alex", "Stop pushing me."), ("Sam", "OK, sorry, that came out hard."), ("Sam", "Say that again and see what happens."), ("Kim", "Both of you, take a breath.")],
+                           [("Sam", "Please answer me about Friday."), ("Alex", "Not now, I am busy."), ("Sam", "If you can confirm by noon, I will book the table."), ("Alex", "Ok, I will confirm.")]),
+    "pressure_to_hostility": ([("Sam", "Can you join the match now?"), ("Alex", "Not tonight, I need a break."), ("Sam", "Do not be boring."), ("Alex", "I said no. Please stop."), ("Sam", "Whatever, just log in already."),
+                               ("Sam", "Just log in already."), ("Alex", "I told you twice. Please stop pushing.")],
+                              [("Sam", "Can you join the match now?"), ("Alex", "Not tonight, I need a break."), ("Sam", "No problem, another time."), ("Alex", "Thanks, tomorrow?"), ("Sam", "Sure.")]),
+    "debt_then_attack": ([("Sam", "Did you see I covered your shift again?"), ("Alex", "I did not ask you to."), ("Sam", "After everything I do for this team, that is how you reply?"), ("Alex", "Stop making me the bad guy."),
+                          ("Sam", "You are so selfish, you only think about yourself."), ("Alex", "That is not fair."), ("Sam", "I just wish you would remember who helps you."), ("Alex", "You are right, I should have said thanks.")],
+                         [("Sam", "Did you see I covered your shift again?"), ("Alex", "Thank you, I owe you one."), ("Sam", "Anytime."), ("Alex", "I will cover yours on Friday.")]),
+}
+NEW2_STEPS = {"insult_after_missed_promise": {"promise", "late", "insult"}, "contempt_after_question": {"question", "complain", "reject"}, "conditional_threat": {"demand", "limit", "threat"},
+              "pressure_to_hostility": {"ask", "no", "jab"}, "debt_then_attack": {"favour", "push", "attack"}}
+
+
+@pytest.mark.parametrize("key", sorted(NEW2))
+def test_second_batch_pattern_found_in_its_chat_and_not_in_the_look_alike(key):
+    pos, neg = NEW2[key]
+    i = one(pos, key)
+    assert i["source"] == "rules" and i["confidence"] in ("clear", "likely", "possible") and 1 <= i["strength"] <= 5 and len(i["steps"]) >= 3
+    assert NEW2_STEPS[key] <= {s["step"] for s in i["steps"]}
+    lib = patterns.BY_KEY[key]
+    for s in i["steps"]: assert s["step"] in lib["step_by_key"] and s["role"] == lib["step_by_key"][s["step"]]["role"] and len(s["excerpt"]) <= 80 and s["what_happens"] and s["who"]
+    assert set(i["roles"]) == set(lib["role_keys"]) and len(set(i["roles"].values())) == 2
+    ns = [s["n"] for s in i["steps"] if s["n"] is not None]; assert ns == sorted(ns)
+    assert not found(neg, key), key
+
+
+def test_second_batch_steps_name_the_right_person_in_the_text():
+    i = one(NEW2["insult_after_missed_promise"][0], "insult_after_missed_promise"); t = {s["step"]: s["what_happens"] for s in i["steps"]}
+    assert t["insult"] == "Alex aims insults at Sam, not at the task" and i["roles"] == {"promising": "Sam", "insulting": "Alex"}
+    i = one(NEW2["contempt_after_question"][0], "contempt_after_question"); t = {s["step"]: s["what_happens"] for s in i["steps"]}
+    assert t["reject"] == "Alex answers with an insult or a rejection of Sam" and i["roles"] == {"questioning": "Sam", "rejecting": "Alex"}
+    i = one(NEW2["debt_then_attack"][0], "debt_then_attack"); t = {s["step"]: s["what_happens"] for s in i["steps"]}
+    assert t["attack"] == "Sam turns to the character of Alex" and i["roles"] == {"holding_debt": "Sam", "pushing_back": "Alex"}
+
+
+def test_a_complaint_without_an_insult_or_an_insult_without_a_complaint_is_not_read_as_the_second_batch():
+    late_only = [("Sam", "Almost, I will finish it tonight."), ("Alex", "You said that on Monday too."), ("Sam", "I know, this time I mean it."), ("Alex", "Still waiting, any update?")]
+    assert not found(late_only, "insult_after_missed_promise")
+    always_only = [("Sam", "Almost, I will finish it tonight."), ("Alex", "You said that on Monday too."), ("Alex", "You always say that and nothing happens.")]
+    assert not found(always_only, "insult_after_missed_promise")                                                # "you always" is a criticism, not an insult
+    one_insult = [("Sam", "Then why did you ignore me all week?"), ("Alex", "You are pathetic."), ("Sam", "Ok.")]
+    assert not found(one_insult, "contempt_after_question")                                                    # no complaint about the asking first
+    no_limit = [("Sam", "Answer me."), ("Alex", "Sure, one minute."), ("Sam", "Say that again and see what happens.")]
+    assert not found(no_limit, "conditional_threat")                                                           # no demand met by a limit before the if-then message
+    plain_loop = [("Sam", "Can you join the match now?"), ("Alex", "Not tonight."), ("Sam", "Please, just one game."), ("Alex", "No, sorry."), ("Sam", "Please, one more try.")]
+    assert not found(plain_loop, "pressure_to_hostility")                                                      # a polite repeat is the pressure loop
+    just_favour = [("Sam", "Did you see I covered your shift again?"), ("Alex", "I did not ask you to."), ("Sam", "Fine, I only wanted it noticed."), ("Alex", "Noticed, thanks.")]
+    assert not found(just_favour, "debt_then_attack")
+
+
+def test_a_threat_of_physical_harm_is_never_read_as_the_conditional_threat():
+    rows = [("Sam", "Typical. You always flake."), ("Sam", "Answer me."), ("Alex", "Stop pushing me."), ("Sam", "If you say that again I will hurt you."), ("Alex", "Please stop.")]
+    assert not found(rows, "conditional_threat")                                                               # High Risk reads this wording, not the Pattern Library
+    assert not [g for g in pd.lex.group_tags("If you tell anyone, you will regret it and I will hurt you.") if g == "cthreat"]
+    assert "cthreat" in pd.lex.group_tags("If you tell anyone, you will regret it.")
+
+
+def test_the_second_batch_never_reads_jokes_and_leaves_calm_chats_alone():
+    jokes = [("Sam", "lol you said that Monday, you clown"), ("Alex", "haha I know, tonight I promise"), ("Sam", "lol useless"), ("Alex", "jk, done tonight"), ("Sam", "haha ok")]
+    assert not [i["key"] for i in pd.detect(chat(jokes)) if i["key"] in NEW2]
+    friendly = [("Sam", "Can you join the match now?"), ("Alex", "Not tonight."), ("Sam", "Come on, one game lol"), ("Alex", "haha no, tomorrow"), ("Sam", "Deal.")]
+    assert not [i["key"] for i in pd.detect(chat(friendly)) if i["key"] in NEW2]
+
+
+def test_none_of_the_five_new_detectors_fires_on_the_labelled_eval_chats():
+    """eval_set and eval_heldout (41 chats) and eval_third (12): the new detectors find nothing there, so the results of the 34 older patterns on them are the same as before (checked by a before and after run of
+    detect() and pipeline.run on all 53 chats when the five were added: identical)."""
+    import eval_heldout, eval_precision as E, eval_set, eval_third
+    for c in [*eval_set.CHATS, *eval_heldout.HELDOUT, *eval_third.THIRD]:
+        assert not [i["key"] for i in pd.detect(E.messages_of(c)) if i["key"] in NEW2], c["id"]

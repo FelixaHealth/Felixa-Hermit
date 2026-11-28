@@ -15,7 +15,7 @@ Hermit reads a group chat message by message and marks five things:
 | E Conflict | Two people hit back and forth. The chat is now a fight, not a joke. |
 | B Breakdown (S4) | The exchange has broken down: open abuse or hate, one side leaves or goes silent, and the chat can no longer work. |
 | Toxic | Trash talk and verbal abuse: insults, name-calling, slurs, mocking, shaming. It hurts feelings and puts no body in danger. |
-| Calm (de-escalation) | A message where someone tries to calm the situation: an apology, backing down, asking to stop, suggesting a break. Only teachers mark it for now. |
+| D (de-escalation) | A message where someone tries to calm the situation: an apology, backing down, asking to stop, suggesting a break. Only teachers mark it for now. |
 | HR High Risk | Since 2026-11-25 the engine uses this definition too (menacing watching, doxing and "I know who you are" stay High Risk by the owner's decision). Danger to a person: a threat or plan to hurt someone, a weapon, urging others to harm, intent to self-harm, or grooming and sexual exploitation of a child. A human must look now. Insults and trash talk are Toxic, not High Risk. |
 
 The first T, I, E and B come in that order. Each can repeat while the chat goes back and forth, and one message carries one of them. Toxic and HR can sit on any message, as many as the chat has.
@@ -84,6 +84,15 @@ Two services, two ports by default: engine `8795`, dashboard `8810`. Ollama list
 2. **A reader looks at each message.** The reader writes a short structured note per message: which behaviours show up, how strong, aimed at whom, and whether the writer agrees or disagrees. The note is a small JSON object (`n`, `codes`, `intensity`, `target`, `stance`). The Hermit AI reader (`hermit_reader.py`) reads every message with a prompt in five layers: cues and pre-toxic behaviours, escalation, toxic wording, resolution steps for DEM, and High Risk acts. Ollama reads first. The Claude login reads only when it is switched on. The word rules read when neither is available. `HERMIT_READER` forces one.
 3. **Rules turn readings into stages.** FEM (`felixa_fem/`) gives every message a stage S0 to S4 and finds T, I, E and B: the first message at stage 1, 2, 3 and 4. A teacher can mark each again while the chat goes back and forth. A stage 3 needs clear attacks from two different writers. TEM (`felixa_safety/tem*.py`) scores toxic wording and High Risk acts per message, with a word lexicon and detectors. DEM (`felixa_fem/dem.py`, and `dem_ai.py` next to `main.py`) judges whether a conflict was resolved, from levels D0 to D4.
 4. **Results leave in two shapes.** The dashboard keeps counts per workplace (messages in scope, low, medium, high, conflicts, disagreements, highest stage, resolved episodes). The Teach feature keeps the full reading, message by message, so a person can check it.
+
+**Community policies (since 2026-11-26).** A policy says which kinds of behaviour a community treats as a breach. A policy list is a version and policies; each policy is a short code, one or more categories and on or off. The categories are threats, harassment, pressure, provocation, retaliation, spam and toxic wording. One more category, High Risk (`hr_safety`), belongs to the built-in policy `HR-SAFETY`, which is always on and cannot be edited, switched off, removed or sent in a request.
+
+- Where it lives: `offence_policy.py` holds the design (`PolicyList.make`, `MARK_CATEGORY`, `NO_CATEGORY`, the confirmation step `to_records`). `policy_match.py` reads a finished result and returns the `policy` block. `main.py` accepts an optional `policies` object (`{version, items: [{id, categories, enabled}]}`) in `POST /api/analyse` and an optional JSON body with the same `policies` in `POST /api/sources/{id}/analyse`. No list means only `HR-SAFETY`. A bad list gets a 422 with the code `invalid_policies` and a plain message.
+- What counts as a finding: High Risk and counted toxic matches (`safety.tem.matches`), FEM events with an ESC code in `MARK_CATEGORY` that are counted and meant, FEM timing marks, flags and patterns whose behaviour or key is in `FLAG_CATEGORY_EXTRA`, `escalation_adapter.FLAG_TO_ESC` or `PATTERN_CATEGORY`. One message that shows one kind of breach is one finding, whatever number of sources saw it. Marks that only describe how people talk (`NO_CATEGORY`, and every flag or pattern in no table) are counted as `describing` and never matched.
+- The block: `{version, policies: [{id, categories, enabled, builtin, count, findings}], findings, matched, unmatched, describing, confirmed: 0, note}`. A finding is `{id, n, person, mark, marks, category, strength, source, hr, confirmed: false}`: codes and numbers only, no text. Pure and deterministic: no model, no network, nothing stored. The first look of a running job has no `policy` block; the final result has it. Every finding stays an unconfirmed candidate; confirmation by a person (`offence_policy.to_records`, `offence_store.py`) is a later step and nothing calls it yet.
+- The mapping tables are the owner's to confirm. A test (`tests/test_policy_match.py`) fails when a pattern key is in neither the mapped table nor the describing-only set.
+- Tests: `tests/test_policy_api.py` (bad list, default list, categories on and off, HR-SAFETY locked, determinism, source analysis) and `tests/test_policy_match.py` (tables, each source, one finding per message).
+- The app (`hermit-app/index.html`) keeps the list in the browser (`localStorage`), sends it with each analysis and shows `result.policy` on the Policies page and as a small line or badge on Flags and Insights. It matches nothing itself.
 
 The reader is the part that changes most from model to model. That is why the project measures accuracy against human labels and trains the reader on human answers.
 
@@ -208,6 +217,7 @@ python3 teach_queue.py --chats data/sample_unlabelled.json --a readings_a.json -
 | Queue builder | `python accuracy/tests/test_teach_queue.py` | 2 |
 | Accuracy metrics self-test | `cd accuracy && python tests/test_metrics.py` | 1 file |
 | Engine subset (DEM, Hermit reader, TEM, safety, FEM, upload read-back) | see `.github/workflows/ci.yml` | about 1,100 |
+| Community policies | `cd engine && python3 -m pytest -q tests/test_policy_api.py tests/test_policy_match.py tests/test_offence_policy.py` | 40 |
 
 CI runs all of these on every push. The engine has about 22,000 tests in total; the full suite has not been run to completion.
 
@@ -229,11 +239,12 @@ Known gaps, most serious first:
 3. **High Risk over-fires** compared with the silver labels (some of those are label errors).
 4. **E is placed late.** A reader instruction aimed at the answer-in-kind message is the proposed fix.
 5. **93 of 304 patterns are definition only** (including all 49 gaming patterns). They have text but no detector.
+6. **The 12 new Pattern Library entries are not validated on real chats.** The Hermit engine's Pattern Library now has 39 patterns (22 older ones, 12 added on 2026-11-26 and 5 Toxic-level ones added later the same day, so 17 new patterns are not validated; the 5 are `insult_after_missed_promise`, `contempt_after_question`, `conditional_threat`, `pressure_to_hostility`, `debt_then_attack`; the 12 are: `tit_for_tat`, `criticism_cascade`, `failed_repair`, `pile_on`, `scapegoating`, `ignored_in_group`, `help_unanswered`, `dissent_shut_down`, `mood_spread`, `us_vs_them`, `ultimatum_ladder`, `tilt_spiral`). The wording, steps and word-rule detectors are written and tested on made-up chats only. No accuracy number exists. The research ratings in the spec come from memory and must be checked before they go in any document. Seven of the 12 are group patterns (three or more speakers; a role such as `joining` can be played by several people); the 5 are pair patterns. The research base of the 5 has not been checked. Every pattern in a result also carries a `tier` (`toxic` or `pre_toxic`, from the safety layer's Toxic, High Risk and TEM S3 results inside the pattern's span; see `engine/README.md`).
 
 ## 11. Rules the project keeps
 
 - **Hermit only.** Other apps are not merged in.
-- **The Pattern Library is frozen.** Nothing changes it, and no published result changes, without the owner's approval. A change ships as a patch plus its measured effect.
+- **The Pattern Library is frozen.** Nothing changes it, and no published result changes, without the owner's approval. A change ships as a patch plus its measured effect. Exceptions so far: on 2026-11-26 the owner approved unfreezing it to add 12 patterns and then 5 more (39 in all; spec: `docs/PATTERN_ADDITIONS_2026-11-26.md`). The 22 older entries and every published result are unchanged.
 - **No overfitting.** Tune on one split, report only held-out numbers. The Teach held-out set is chosen by hash of the item id and never enters training.
 - **Gold versus silver.** Only a human's answer is gold. A model's label is silver and is never shown as ground truth.
 - **No personal data in outputs.** People are masked. Reports and exports carry no names.
@@ -274,6 +285,7 @@ Known gaps, most serious first:
 | Reader | The part that turns each message into a structured reading: Ollama, Claude, or the word rules. |
 | Candidate | One reader note about one message (behaviours, strength, target, stance). |
 | Window | A piece of a long chat, up to 60 messages, cut at pauses of 3 hours. |
+| Pattern Library | The named ways messages answer each other (`engine/server/ptb_app/patterns.py`). 39 patterns: 22 older ones and 17 added on 2026-11-26 (12 + 5; new, not validated on real chats). |
 | Held-out | Chats fixed as the exam. Never used for training. |
 | Silver / gold | A model's label / a human's label. |
 | LoRA | A small add-on trained on top of a model, instead of retraining the whole model. |
