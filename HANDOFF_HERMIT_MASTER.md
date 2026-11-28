@@ -33,6 +33,8 @@ Read `HANDOFF_ACCURACY_AND_ENGINE.md` first for the engine and accuracy work. Th
 - **E-mail:** BUILT, off until SMTP is set (`mailer.py`): invitation e-mail, owner-triggered reminder, `manage.py remind` for a daily job. Not tested against a real mail server.
 - **Gold look** is now the default in `hermit-app/index.html`; the Gold button switches it off.
 
+- **App gateway:** BUILT (`owner-dashboard/gateway.py`): the Hermit app on its own address, an access code per organization (App access in the organization panel), Pause, trial end and cap enforced, the owner's reader, only the pilot's routes, every read counted per organization. See `deploy/README.md`.
+
 ## Not built
 App connection to `/api/environment/lookup` (the app's Research with AI is a sample that works on pasted text); alert e-mails; update notice; payment collection; the fine-tuning step itself; the deployed dashboard address (pings and Environment need it).
 

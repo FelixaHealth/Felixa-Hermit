@@ -16,7 +16,7 @@ Only Caddy is public. The engine and dashboard listen on 127.0.0.1. Ollama has n
 ## 2. The server (per region)
 1. Create a small Linux server (2 vCPU, 4 GB is enough for the dashboard and engine; the AI model runs on the Mac). Install Docker and Tailscale, and join the same Tailscale network. In the Tailscale access rules, let the server reach only the Mac on port 11434.
 2. Point DNS (A records) for two names at the server: `HERMIT_DOMAIN` (Hermit Master) and `HERMIT_APP_DOMAIN` (the Hermit app, for example `app.` in front of the first).
-3. `git clone` this repo (branch `accuracy-harness` or its merged successor), `cd deploy`, `cp .env.example .env`, and fill it in (a `PTB_ACCESS_CODE` of 10 or more characters, which is the lock on the Hermit app; long random `HERMIT_INGEST_KEY`, `HERMIT_SECRET` and `HERMIT_VAULT_KEY`: copy the vault key somewhere other than the server and the database backups, because without it the stored keys cannot be read; `OLLAMA_URL=http://<mac-tailscale-name>:11434`).
+3. `git clone` this repo (branch `accuracy-harness` or its merged successor), `cd deploy`, `cp .env.example .env`, and fill it in (long random `HERMIT_INGEST_KEY`, `HERMIT_SECRET` and `HERMIT_VAULT_KEY`: copy the vault key somewhere other than the server and the database backups, because without it the stored keys cannot be read; `OLLAMA_URL=http://<mac-tailscale-name>:11434`).
 4. `docker compose up -d --build`
 5. First owner: `docker compose exec dashboard python3 manage.py create-owner you@company.com`
 6. Check every link: `python3 ../owner-dashboard/check_setup.py --dashboard https://<domain> --engine http://127.0.0.1:8795 --ingest-key=<key> --ollama http://<mac-tailscale-name>:11434` (run it on the server).
@@ -27,11 +27,20 @@ Only Caddy is public. The engine and dashboard listen on 127.0.0.1. Ollama has n
 - The Claude login is switched off here (`HERMIT_CLAUDE_LOGIN=0`). It is for testing with made-up chats only.
 - Not tested here: the Docker images (no Docker daemon in the build environment); the compose file validates. Everything else was run directly on Linux.
 
-## Where the Hermit app lives
-The engine serves the Hermit app (the `hermit-app` folder) at `/` of `HERMIT_APP_DOMAIN`, on the same address as its `/api`, so "Analyse a chat" works and the app installs from that address (one folder, one origin: `index.html`, `manifest.webmanifest` as `application/manifest+json`, `sw.js` and `icons/`; page files are sent with `Cache-Control: no-cache`, so an update shows at once; `.py`, `.md` and dot files are never served).
-- **The lock.** The engine's own gate: with `PTB_ACCESS_CODE` set, every visitor needs the code once (`login.html`, a cookie for a year, 5 wrong tries lock an address for 10 minutes). This is one shared code for pilots, not accounts. Anyone with the code can read everything the app can read, and the engine does not count usage per organization, so Pause, caps and billing in Hermit Master do not reach it.
-- **For paying customers** the app should talk to the engine through Hermit Master (sign-in, per-organization numbers, Pause and caps). That gateway is not built.
-- **The install pings.** Set `<meta name="hermit-master" content="https://HERMIT_DOMAIN">` in `hermit-app/index.html` so installs and opens reach Hermit Master (cross-origin pings are allowed).
-- **A static copy of the app** (the seven files on any static host) installs and opens but cannot analyse a chat: there is no engine behind it. It also lives on another origin, so people who installed it from there must install again when the app moves to its final address.
-- **Railway** builds one service from one Dockerfile, so this compose file does not run there as it is, and Railway has no private network to the Mac by default. A plain server is the tested plan.
-- Not tested here: the Docker build and Caddy. The login flow, the file types and the cache headers were tested on a copy laid out like the image.
+## Where the Hermit app lives, and the gateway
+Customers open the app at `HERMIT_APP_DOMAIN` (for example `app.` in front of the Hermit Master name). Caddy sends that name to the dashboard, whose **gateway** (`owner-dashboard/gateway.py`) is the only public door to the app and the engine. The engine stays on 127.0.0.1 and holds the app's files; the gateway forwards to it. No new service, no extra cost: it runs inside the dashboard.
+
+What a customer sees: the app address, one box for the access code, then the app. It can be installed from there (the manifest, `sw.js` and icons are served without the code, because a browser asks for them before it signs in).
+
+What the owner does: in Hermit Master, open an organization. **App access** shows the address and that organization's code (for example `pond-crane-heron-6403`), with Copy and New code. Send the address and the code to the customer. A new code signs everyone out of the old one.
+
+What the gateway enforces for every request:
+- **Pause, an ended trial and the monthly cap.** Pause or an ended trial closes the app at once; the cap stops new reads (looking at old results still works).
+- **The owner's reader.** Every read uses the reader the owner chose (Ollama, else word rules), whatever the page asked for. Nothing leaves for Anthropic through the gateway.
+- **Only what the pilot needs:** open the app, upload a chat, read it, see the result, delete the upload, upload and read a source with the word rules. Scraping, keys, live push and the engine's other routes answer "not part of the pilot yet". The dashboard is not reachable from the app address.
+- **Nothing shared between organizations.** An upload, a source or a job belongs to the organization that made it (kept in memory; a restart of the dashboard forgets them, and a chat is deleted after its read anyway).
+- **Every finished read is counted** for its organization (messages, flags, people, reader), so it shows in Hermit Master, the Setup checklist and billing. Only numbers; no chat text.
+- **A login lock.** 5 wrong codes lock one address for 15 minutes, and 40 wrong codes from anywhere pause the login for a few minutes.
+
+Limits: the code is one per organization, not accounts; anyone who knows it gets in. The install pings need `<meta name="hermit-master" content="https://HERMIT_DOMAIN">` in `hermit-app/index.html`. A static copy of the app on another host opens but cannot analyse (no engine behind it), and people who install it there must install again when the app moves. Railway builds one service from one Dockerfile and has no private route to the Mac, so this compose file does not run there as it is.
+Not tested here: the Docker build and Caddy. The gateway was tested with a fake engine (10 tests) and end to end with the real engine and a browser: wrong code, right code, app loads, upload, read, result, keys and scraping refused.

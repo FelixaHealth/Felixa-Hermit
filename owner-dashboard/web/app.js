@@ -160,6 +160,24 @@ function onboardingSection(id) {
   return box;
 }
 
+function appAccessSection(id, post, msg) {
+  const box = h('div', {class: 'people'});
+  const load = async () => {
+    try {
+      const d = await api(`/api/orgs/${id}/appaccess`);
+      const code = h('input', {type: 'text', readonly: true, value: d.code, 'aria-label': 'App access code'});
+      const link = d.url ? h('a', {href: d.url, target: '_blank', rel: 'noopener'}, d.url.replace(/^https:\/\//, '')) : h('span', {class: 'muted'}, 'Set HERMIT_APP_URL to show the address here');
+      clear(box).append(h('h4', {}, 'App access' + (d.enabled ? '' : ' (not set up on this server)')),
+        h('div', {class: 'row'}, h('span', {class: 'note'}, 'Address'), link),
+        h('div', {class: 'row'}, h('span', {class: 'note'}, 'Code'), code,
+          h('button', {class: 'ibtn', onclick: async () => { try { await navigator.clipboard.writeText(d.code); msg.textContent = 'Code copied.'; } catch (e) { code.select(); msg.textContent = 'Press Copy on your keyboard.'; } }}, 'Copy'),
+          h('button', {class: 'ibtn', onclick: async () => { if (!confirm('Make a new code? Everyone using the old code is signed out of the app.')) return;
+            try { await post(`/api/orgs/${id}/appaccess`, {action: 'new'}); msg.textContent = 'New code made.'; load(); } catch (e) { msg.textContent = e.message; } }}, 'New code')));
+    } catch (e) { clear(box).append(h('p', {class: 'error'}, 'Could not load the app access.')); }
+  };
+  load(); return box;
+}
+
 function orgActions(id) {
   const msg = h('p', {class: 'muted', role: 'status'}, '');
   const wn = h('input', {type: 'text', maxlength: 80, placeholder: 'New workplace name'});
@@ -173,7 +191,7 @@ function orgActions(id) {
     h('h4', {}, 'Invite a person'),
       h('div', {class: 'row'}, em, rl, h('button', {class: 'ibtn', onclick: async () => { try { const d = await post(`/api/orgs/${id}/invites`, {email: em.value, role: rl.value});
         if (d.added) { msg.textContent = 'That person already has an account and now has access.'; link.hidden = true; } else { link.value = location.origin + d.link; link.hidden = false; link.select(); msg.textContent = d.emailed ? 'Invitation e-mailed. The link below also works once and expires in 3 days.' : 'Send this link to the person. It works once and expires in 3 days.'; people.reload(); } } catch (e) { msg.textContent = e.message; } }}, 'Invite')),
-      link, msg, onboardingSection(id), ...(ME.is_owner ? [limitsSection(id, post, msg)] : []), people, sourcesSection(id, post, msg))];
+      link, msg, onboardingSection(id), appAccessSection(id, post, msg), ...(ME.is_owner ? [limitsSection(id, post, msg)] : []), people, sourcesSection(id, post, msg))];
 }
 
 function chatForm(org, wid) {

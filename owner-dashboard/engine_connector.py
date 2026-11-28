@@ -72,6 +72,25 @@ def _extra(jid, result):
     except Exception: pass
     return out
 
+def numbers_from_result(jid, result):
+    """The numbers of one finished job (counts only, no text): (nums, extra). Used for a chat added in the dashboard and for a chat read through the app gateway."""
+    s = result["summary"]; lv = {x["level"]: x["count"] for x in result["levels"]}
+    nums = {"chats": s["messages_in_scope"], "low": lv.get(1, 0) + lv.get(2, 0), "medium": lv.get(3, 0), "high": lv.get(4, 0) + lv.get(5, 0),
+            "held": s["messages_handoff"], "people": len(s["participants"])}
+    return nums, _extra(jid, result)
+
+def record_numbers(org_id, workplace, engine_label, nums, extra):
+    store.record_stats(org_id, workplace, nums["chats"], nums["low"], nums["medium"], nums["high"], nums["held"], nums["people"], **extra)
+    store.record_usage(org_id, workplace, engine_label, nums["chats"], 0, 0)
+    try: store.touch_fleet(org_id, workplace, os.environ.get("HERMIT_VERSION", ""), os.environ.get("HERMIT_ENGINE_VERSION", ""), engine_label)
+    except Exception: pass                                           # a missing version note never fails a chat that was already read
+
+def reader_for_app():
+    """(label, engine object) the gateway puts into every analysis a customer starts: the reader the owner chose (Ollama, else word rules), never the customer's own pick. (None, None) when no reader is available."""
+    st = status()
+    if not st["engine"]: return None, None
+    return st["engine"], _engine(KEYS[st["engine"]])
+
 def analyse(org_id, workplace, filename, data, days=None, timeout=1800):
     """Runs one chat through the engine and records numbers for the workplace. Returns the numbers. The chat text is never stored."""
     st = status()
@@ -90,15 +109,8 @@ def analyse(org_id, workplace, filename, data, days=None, timeout=1800):
         if j["state"] in ("failed", "error", "cancelled"): raise RuntimeError("The engine could not read this chat")
         if time.time() > end: raise RuntimeError("The engine took too long")
         time.sleep(2)
-    r = j["result"]; s = r["summary"]
-    lv = {x["level"]: x["count"] for x in r["levels"]}
-    extra = _extra(jid, r)
-    nums = {"chats": s["messages_in_scope"], "low": lv.get(1, 0) + lv.get(2, 0), "medium": lv.get(3, 0), "high": lv.get(4, 0) + lv.get(5, 0),
-            "held": s["messages_handoff"], "people": len(s["participants"])}
-    store.record_stats(org_id, workplace, nums["chats"], nums["low"], nums["medium"], nums["high"], nums["held"], nums["people"], **extra)
-    store.record_usage(org_id, workplace, st["engine"], nums["chats"], 0, 0)
-    try: store.touch_fleet(org_id, workplace, os.environ.get("HERMIT_VERSION", ""), os.environ.get("HERMIT_ENGINE_VERSION", ""), st["engine"])
-    except Exception: pass                                           # a missing version note never fails a chat that was already read
+    nums, extra = numbers_from_result(jid, j["result"])
+    record_numbers(org_id, workplace, st["engine"], nums, extra)
     return {**nums, **extra, "engine": st["engine"]}
 
 

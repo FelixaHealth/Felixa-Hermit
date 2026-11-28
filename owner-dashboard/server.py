@@ -4,7 +4,7 @@ import json, logging, os, re, threading, time
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlsplit, parse_qs
-import auth, config, store, teach_routes
+import auth, config, gateway, store, teach_routes
 
 WEB = os.path.join(config.ROOT, "web")
 PUBLIC = {"reset.html", "reset.js", "account.html", "account.js", "login.html", "login.js", "app.js", "style.css", "favicon.svg", "accept.html", "accept.js", "teach.js", "teach.css", "master.js", "master.css", "hermit-emblem.png"}
@@ -84,10 +84,31 @@ class H(BaseHTTPRequestHandler):
         o = self.headers.get("Origin")
         return o is None or o.split("://", 1)[-1] == self.headers.get("Host")
 
-    def _ip(self): return self.client_address[0]
+    def client_ip(self):
+        """The visitor's address. Behind Caddy on the same machine every request comes from 127.0.0.1, so the address Caddy puts in X-Forwarded-For is used then (and only then)."""
+        peer = self.client_address[0]
+        if peer in ("127.0.0.1", "::1"):
+            first = (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+            if re.fullmatch(r"[0-9a-fA-F:.]{3,45}", first or ""): return first
+        return peer
+
+    def _ip(self): return self.client_ip()
 
     # ---- GET
+    def _gate(self):
+        """True when the request is for the Hermit app's address: the gateway answers it, not the dashboard."""
+        if gateway.is_app_host(self):
+            try: gateway.handle(self)
+            except (BrokenPipeError, ConnectionResetError): pass
+            except Exception:
+                log.exception("gateway error on %s", self.path)
+                try: self._json(500, {"code": "error", "message": "Something went wrong."})
+                except Exception: pass
+            return True
+        return False
+
     def do_GET(self):
+        if self._gate(): return
         p = self.path.split("?")[0]; q = parse_qs(urlsplit(self.path).query)
         if p == "/healthz": return self._json(200, {"ok": True})
         if p.startswith("/api/invite/"):                                # public: the invitation page (the person is not signed in yet)
@@ -116,6 +137,10 @@ class H(BaseHTTPRequestHandler):
                     import onboarding
                     for o in ov.get("organizations", []): o["setup"] = onboarding.progress(o["id"])
                 return self._json(200, ov)
+            mo = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/appaccess", p)
+            if mo:
+                if self._role(who, mo.group(1)) not in ("owner", "admin"): return self._err(404, "Not found")
+                return self._json(200, self._appaccess(who[0], mo.group(1)))
             mo = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/onboarding", p)
             if mo:
                 if self._role(who, mo.group(1)) not in ("owner", "admin"): return self._err(404, "Not found")
@@ -169,6 +194,7 @@ class H(BaseHTTPRequestHandler):
 
     # ---- POST
     def do_POST(self):
+        if self._gate(): return
         p = self.path.split("?")[0]
         try:
             if p in ("/api/usage", "/api/stats"): return self._ingest(p)
@@ -186,6 +212,13 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/orgs": return self._org_new()
             m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/limits", p)
             if m: return self._org_limits(m.group(1))
+            m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/appaccess", p)
+            if m:
+                who = self._who(); role = self._role(who, m.group(1)) if who else None
+                if role not in ("owner", "admin"): return self._err(404 if not role else 403, "Not found" if not role else "Only an admin can do this")
+                if self._body().get("action") != "new": return self._err(400, "Nothing to change")
+                new = store.regenerate_app_code(m.group(1)); store.audit(who[0], "appaccess.new", m.group(1), None)
+                return self._json(200, {**self._appaccess(who[0], m.group(1), quiet=True), "code": new["code"]})
             m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/remind", p)
             if m: return self._org_remind(m.group(1))
             if p == "/api/addoncheck": return self._addoncheck()
@@ -244,6 +277,18 @@ class H(BaseHTTPRequestHandler):
         except (ValueError, TypeError): return self._json(400, {"error": "Bad request"}, headers=cors)
         self._json(200, {"ok": True, "stored": stored}, headers=cors)
 
+    def do_DELETE(self):
+        if self._gate(): return
+        self._err(405, "Not allowed")
+
+    def do_PUT(self):
+        if self._gate(): return
+        self._err(405, "Not allowed")
+
+    def do_HEAD(self):
+        if self._gate(): return
+        self._err(405, "Not allowed")
+
     def do_OPTIONS(self):
         if self.path.split("?")[0] != "/api/events": return self._send(404, b"Not found", "text/plain")
         self.send_response(204)
@@ -294,6 +339,13 @@ class H(BaseHTTPRequestHandler):
         try: oid = store.create_org(b.get("name"), str(b.get("region") or "US"), str(b.get("plan") or "Team"), str(b.get("status") or "Trial"))
         except ValueError as e: return self._err(400, str(e))
         store.audit(who[0], "org.create", oid, str(b.get("name"))[:80]); return self._json(200, {"id": oid})
+
+    def _appaccess(self, actor, org, quiet=False):
+        """What an owner or admin needs to give the app to their people: the address and the organization's access code (made on first ask)."""
+        made = store.app_code(org, create=False) is None
+        code = store.app_code(org, create=True)
+        if made and not quiet: store.audit(actor, "appaccess.create", org, None)
+        return {"enabled": gateway.enabled(), "url": os.environ.get("HERMIT_APP_URL", ""), "code": code}
 
     def _org_remind(self, org):
         """Owner only: e-mail the organization's admins what the next onboarding step is. At most one reminder a day for an organization."""

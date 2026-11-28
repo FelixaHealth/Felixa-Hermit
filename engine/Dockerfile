@@ -1,12 +1,11 @@
 # Build from the repository root (deploy/docker-compose.yml does: context "..", dockerfile "engine/Dockerfile").
-# The engine also serves the Hermit app (hermit-app/) at "/", on the same address as its /api, so the installable app and its analysis are one origin.
+# The engine also serves the Hermit app (hermit-app/) at "/". It is private (127.0.0.1): the dashboard's gateway (owner-dashboard/gateway.py) is the only public door to the app and to /api.
 FROM python:3.12-slim
 WORKDIR /app
 COPY engine/requirements.txt /app/
 RUN pip install --no-cache-dir -r requirements.txt
 COPY engine/server /app/server
 COPY hermit-app /app/hermit-app
-COPY deploy/login/login.html /app/hermit-app/login.html
 RUN useradd -r -u 10002 hermit-engine && mkdir -p /data && chown hermit-engine /data
 USER hermit-engine
 ENV PYTHONDONTWRITEBYTECODE=1 PTB_DATA_DIR=/data HERMIT_APP_DIR=/app/hermit-app

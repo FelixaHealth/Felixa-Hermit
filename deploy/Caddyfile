@@ -5,9 +5,9 @@
 	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
 }
 
-# The Hermit app: installable, and its analysis. Served by the engine, behind its access code (PTB_ACCESS_CODE).
+# The Hermit app: installable, and its analysis. The dashboard's gateway answers this name: access code per organization, Pause and caps, the owner's reader. The engine itself is never public.
 {$HERMIT_APP_DOMAIN} {
 	encode gzip
-	reverse_proxy 127.0.0.1:8795
+	reverse_proxy 127.0.0.1:8810
 	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
 }

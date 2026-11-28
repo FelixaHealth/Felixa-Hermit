@@ -1,0 +1,193 @@
+"""The Hermit app gateway: access code per organization, Pause/cap/trial, the owner's reader, only the pilot's routes, counting per organization, nothing shared between organizations."""
+import http.client, json, os, sys, tempfile, threading, time, unittest
+os.environ.setdefault("HERMIT_DATA", tempfile.mkdtemp()); os.environ.setdefault("HERMIT_PORT", "0")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import auth, config, store, server, gateway, engine_connector, onboarding
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+PW = "correct horse battery"; HOST = "app.test"
+SEEN = []                          # what the fake engine was asked: (method, path, body)
+RESULT = {"summary": {"messages_in_scope": 12, "messages_handoff": 1, "participants": ["A", "B", "C"]}, "levels": [{"level": 1, "count": 2}, {"level": 3, "count": 1}, {"level": 4, "count": 1}],
+          "talk_flow": {"exchanges": []}, "escalation": {"summary": {"highest_stage": "S2", "resolved": 1}}, "fem": {"exchange_results": []}}
+
+
+class FakeEngine(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def _out(self, obj, code=200, ctype="application/json"):
+        b = obj if isinstance(obj, bytes) else json.dumps(obj).encode()
+        self.send_response(code); self.send_header("Content-Type", ctype); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+    def _go(self, method):
+        n = int(self.headers.get("Content-Length") or 0); body = self.rfile.read(n) if n else b""; SEEN.append((method, self.path, body)); p = self.path.split("?")[0]
+        if p == "/api/options": return self._out({"engines": [{"key": "rules", "available": True}, {"key": "ollama", "available": False}, {"key": "claude_cli", "available": True}], "patterns": [1]})
+        if p == "/api/upload": return self._out({"upload_id": "up_user0001", "messages": 12})
+        if p == "/api/analyse": return self._out({"job_id": "job_user0001"})
+        if p == "/api/jobs/job_user0001": return self._out({"state": "done", "result": RESULT})
+        if p == "/api/jobs/job_src00001": return self._out({"state": "done", "result": RESULT})
+        if p == "/api/uploads/up_user0001/messages": return self._out({"messages": [{"n": 1}]})
+        if p == "/api/uploads/up_user0001": return self._out({"ok": True})
+        if p == "/api/sources/upload": return self._out({"id": "up_src00001", "messages": 6})
+        if p == "/api/sources": return self._out({"sources": [{"id": "up_src00001"}, {"id": "src_other0001"}]})
+        if p == "/api/sources/up_src00001/analyse": return self._out({"job_id": "job_src00001", "upload_id": "up_src00001", "messages": 6})
+        if p == "/": return self._out(b"<html>the app</html>", ctype="text/html")
+        if p == "/manifest.webmanifest": return self._out(b"{}", ctype="application/manifest+json")
+        if p == "/sw.js": return self._out(b"//sw", ctype="text/javascript")
+        if p.startswith("/icons/"): return self._out(b"PNG", ctype="image/png")
+        return self._out({"leak": True})
+    do_GET = lambda self: self._go("GET"); do_POST = lambda self: self._go("POST"); do_DELETE = lambda self: self._go("DELETE"); do_PUT = lambda self: self._go("PUT")
+
+
+class T(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.eng = ThreadingHTTPServer(("127.0.0.1", 0), FakeEngine); threading.Thread(target=cls.eng.serve_forever, daemon=True).start()
+        cls.old_base = engine_connector.BASE; engine_connector.BASE = f"http://127.0.0.1:{cls.eng.server_address[1]}"
+        cls.old_env = {k: os.environ.get(k) for k in ("HERMIT_APP_HOST", "HERMIT_READER", "HERMIT_APP_URL")}
+        os.environ["HERMIT_APP_HOST"] = HOST; os.environ["HERMIT_READER"] = "auto"; os.environ["HERMIT_APP_URL"] = "https://app.test"
+        cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.H); cls.port = cls.httpd.server_address[1]; threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
+        store.put_owner("gate-owner@example.com", auth.hash_password(PW), auth.new_totp_secret())
+        t = auth.new_token(); store.add_session(auth.token_hash(t), "gate-owner@example.com", 1); cls.owner = {"Cookie": "hermit_session=" + t}
+    @classmethod
+    def tearDownClass(cls):
+        cls.httpd.shutdown(); cls.eng.shutdown(); engine_connector.BASE = cls.old_base
+        for k, v in cls.old_env.items():
+            if v is None: os.environ.pop(k, None)
+            else: os.environ[k] = v
+
+    def setUp(self): SEEN.clear(); gateway.OWN.clear(); gateway.RECORDED.clear(); gateway.JOB_LABEL.clear(); auth._fails.clear(); gateway._FAILS.clear()
+
+    def call(self, method, path, body=None, headers=None, host=HOST, raw=None):
+        c = http.client.HTTPConnection("127.0.0.1", self.port)
+        h = {"Host": host, **(headers or {})}
+        if raw is None and body is not None: h["Content-Type"] = "application/json"
+        c.request(method, path, raw if raw is not None else (json.dumps(body) if body is not None else None), h)
+        r = c.getresponse(); data = r.read(); hdrs = dict((k.lower(), v) for k, v in r.getheaders()); c.close()
+        try: data = json.loads(data)
+        except Exception: pass
+        return r.status, data, hdrs
+
+    def org(self, name="Gate Co", status="Active"):
+        oid = store.create_org(name, "US", "Team", status); return oid, store.app_code(oid)
+
+    def signin(self, code):
+        s, d, h = self.call("POST", "/api/gate/login", {"code": code}); self.assertEqual(s, 200, d)
+        return {"Cookie": h["set-cookie"].split(";")[0]}
+
+    # ---- the door
+    def test_login_wrong_code_right_code_and_lockout(self):
+        oid, code = self.org()
+        self.assertRegex(code, r"^[a-z]+-[a-z]+-[a-z]+-\d{4}$")
+        s, d, _ = self.call("POST", "/api/gate/login", {"code": "nope-nope-nope-0000"}); self.assertEqual((s, d["code"]), (401, "bad_code"))
+        s, d, h = self.call("POST", "/api/gate/login", {"code": "  " + code.upper().replace("-", " ") + " "}); self.assertEqual((s, d["ok"]), (200, True))     # case and spaces do not matter
+        self.assertIn("HttpOnly", h["set-cookie"]); self.assertIn("SameSite=Lax", h["set-cookie"])
+        self.assertTrue(any(a["action"] == "app.login" for a in store.audit_log(50)))
+        for i in range(5): self.call("POST", "/api/gate/login", {"code": "wrong-wrong-wrong-0001"}, {"X-Forwarded-For": "203.0.113.7"}, )
+        s, d, _ = self.call("POST", "/api/gate/login", {"code": code}, {"X-Forwarded-For": "203.0.113.7"}); self.assertEqual((s, d["code"]), (429, "slow_down"))      # that address is locked
+        s, d, _ = self.call("POST", "/api/gate/login", {"code": code}, {"X-Forwarded-For": "198.51.100.2"}); self.assertEqual(s, 200)                           # another visitor is not
+
+    def test_signed_out_visitors_see_the_login_page_and_the_install_files_only(self):
+        s, _, h = self.call("GET", "/"); self.assertEqual((s, h["location"]), (302, "/login.html"))
+        s, d, _ = self.call("GET", "/api/options"); self.assertEqual((s, d["code"]), (401, "locked"))
+        s, b, _ = self.call("GET", "/login.html"); self.assertEqual(s, 200); self.assertIn("access code", str(b).lower())
+        for p in ("/manifest.webmanifest", "/sw.js", "/icons/icon-192.png"): self.assertEqual(self.call("GET", p)[0], 200, p)      # a browser asks for these without the cookie when it installs the app
+        s, _, _ = self.call("POST", "/api/upload", raw=b"x"); self.assertEqual(s, 401)
+        self.assertNotIn(("GET", "/"), [(m, p) for m, p, _ in SEEN])                                                               # the app page itself never left the engine
+
+    def test_a_visitor_never_reaches_the_dashboard_from_the_app_address(self):
+        oid, code = self.org(); ck = self.signin(code)
+        for p in ("/api/overview", "/api/price", "/api/models", "/api/keys", f"/api/orgs/{oid}/appaccess"):
+            s, d, _ = self.call("GET", p, headers=ck); self.assertEqual((s, d["code"]), (403, "not_in_pilot"), p)
+        s, d, _ = self.call("POST", "/api/gate/login", {"code": code}, host="dashboard.test"); self.assertEqual(s, 404)           # on the dashboard's own address the gateway does not exist
+
+    # ---- what a customer may do
+    def test_only_the_pilot_routes_pass(self):
+        oid, code = self.org(); ck = self.signin(code)
+        s, b, _ = self.call("GET", "/", headers=ck); self.assertEqual((s, b), (200, "<html>the app</html>") if isinstance(b, str) else (200, b))
+        self.assertEqual(self.call("GET", "/api/options", headers=ck)[0], 200)
+        for m, p in (("GET", "/api/secret"), ("POST", "/api/sources/scrape"), ("GET", "/api/sources/keys"), ("POST", "/api/sources/keys"), ("POST", "/api/sources"), ("POST", "/api/ingest"), ("GET", "/api/chat/x")):
+            s, d, _ = self.call(m, p, headers=ck, body={} if m == "POST" else None); self.assertEqual((s, d["code"]), (403, "not_in_pilot"), (m, p))
+        self.assertFalse([x for x in SEEN if x[1] in ("/api/secret", "/api/sources/scrape", "/api/sources/keys", "/api/ingest")])            # the engine never saw them
+
+    def test_a_read_is_counted_for_its_organization_once_and_uses_the_owners_reader(self):
+        oid, code = self.org("Count Co"); ck = self.signin(code)
+        s, d, _ = self.call("POST", "/api/upload", headers=ck, raw=b"--b\r\nfile\r\n--b--", ); self.assertEqual((s, d["upload_id"]), (200, "up_user0001"))
+        ask = {"upload_id": "up_user0001", "timeframe": {"mode": "all"}, "engine": {"key": "claude_cli", "consent_cloud": True}, "tracks": ["escalation"]}
+        s, d, _ = self.call("POST", "/api/analyse", ask, ck); self.assertEqual((s, d["job_id"]), (200, "job_user0001"))
+        sent = json.loads([b for m, p, b in SEEN if p == "/api/analyse"][0]); self.assertEqual(sent["engine"]["key"], "rules"); self.assertNotIn("consent_cloud", sent["engine"])   # not the visitor's pick
+        before = onboarding.keys if False else None
+        for _ in range(3):
+            s, d, _ = self.call("GET", "/api/jobs/job_user0001", headers=ck); self.assertEqual((s, d["state"]), (200, "done"))
+        with store.db() as c:
+            st = c.execute("SELECT COUNT(*) n, SUM(s.chats) m FROM stats s JOIN workplaces w ON w.id=s.workplace_id WHERE w.org_id=?", (oid,)).fetchone()
+            use = c.execute("SELECT u.service FROM usage u JOIN workplaces w ON w.id=u.workplace_id WHERE w.org_id=?", (oid,)).fetchall()
+        self.assertEqual((st["n"], st["m"]), (1, 12)); self.assertEqual([u["service"] for u in use], ["word_rules"])                          # counted once, for this organization
+        self.assertEqual(self.call("GET", "/api/uploads/up_user0001/messages", headers=ck)[0], 200); self.assertEqual(self.call("DELETE", "/api/uploads/up_user0001", headers=ck)[0], 200)
+        self.assertTrue(next(x for x in onboarding.steps(oid) if x["key"] == "first_read")["done"])
+        self.assertTrue(next(x for x in onboarding.steps(oid) if x["key"] == "app")["done"])                                                   # the first open counts as the app connected
+
+    def test_organizations_share_nothing(self):
+        a, ca = self.org("Org A"); b, cb = self.org("Org B"); ka, kb = self.signin(ca), self.signin(cb)
+        self.call("POST", "/api/upload", headers=ka, raw=b"x"); self.call("POST", "/api/analyse", {"upload_id": "up_user0001", "engine": {"key": "rules"}}, ka)
+        self.assertEqual(self.call("GET", "/api/jobs/job_user0001", headers=kb)[0], 404)                                                       # B cannot read A's job
+        self.assertEqual(self.call("GET", "/api/uploads/up_user0001/messages", headers=kb)[0], 404)
+        self.assertEqual(self.call("DELETE", "/api/uploads/up_user0001", headers=kb)[0], 404)
+        self.assertEqual(self.call("POST", "/api/analyse", {"upload_id": "up_user0001"}, kb)[0], 404)                                        # nor start one on A's upload
+        self.call("POST", "/api/sources/upload", headers=ka, raw=b"x")
+        s, d, _ = self.call("GET", "/api/sources", headers=ka); self.assertEqual([x["id"] for x in d["sources"]], ["up_src00001"])           # A sees only its own source, not "src_other0001"
+        s, d, _ = self.call("GET", "/api/sources", headers=kb); self.assertEqual(d["sources"], [])
+        self.assertEqual(self.call("POST", "/api/sources/up_src00001/analyse", {}, kb)[0], 404)
+        s, d, _ = self.call("POST", "/api/sources/up_src00001/analyse", {}, ka, ); self.assertEqual((s, d["job_id"]), (200, "job_src00001"))
+        self.assertEqual(self.call("GET", "/api/jobs/job_src00001", headers=ka)[0], 200)
+
+    # ---- the owner stays in charge
+    def test_pause_trial_end_cap_and_a_new_code_stop_the_app(self):
+        oid, code = self.org("Control Co"); ck = self.signin(code)
+        self.assertEqual(self.call("GET", "/api/options", headers=ck)[0], 200)
+        store.set_org_limits(oid, status="Paused")
+        s, d, _ = self.call("GET", "/api/options", headers=ck); self.assertEqual((s, d["code"]), (403, "not_allowed"))
+        s, _, h = self.call("GET", "/", headers=ck); self.assertEqual((s, h["location"]), (302, "/login.html"))
+        s, d, _ = self.call("POST", "/api/gate/login", {"code": code}); self.assertEqual((s, d["code"]), (403, "not_allowed"))              # and nobody new gets in
+        store.set_org_limits(oid, status="Active"); self.assertEqual(self.call("GET", "/api/options", headers=ck)[0], 200)                    # back at once
+        store.set_org_limits(oid, status="Trial", trial_end=int(time.time()) - 5)
+        self.assertEqual(self.call("GET", "/api/options", headers=ck)[0], 403); store.set_org_limits(oid, status="Active", trial_end=None)
+        store.add_workplace(oid, "Main"); store.record_usage(oid, "Main", "anthropic_api", 4, 2_000_000, 1_000_000, "claude-haiku-5-5", mode="report")      # 7 dollars of AI cost
+        store.set_settings(**store.PRICE_DEFAULTS); store.set_org_limits(oid, cap_cents=500)
+        s, d, _ = self.call("POST", "/api/upload", headers=ck, raw=b"x"); self.assertEqual((s, d["message"]), (403, "The monthly cost cap is reached. Please contact Felixa."))
+        self.assertEqual(self.call("GET", "/api/options", headers=ck)[0], 200)                                                                  # looking is still allowed, only new reads stop
+        store.set_org_limits(oid, cap_cents=0)
+        store.regenerate_app_code(oid)
+        s, d, _ = self.call("GET", "/api/options", headers=ck); self.assertEqual((s, d["code"]), (401, "locked"))                             # a new code signs the old session out
+        s, d, _ = self.call("POST", "/api/gate/login", {"code": code}); self.assertEqual(s, 401)                                              # and the old code no longer works
+
+    def test_no_reader_means_a_plain_message(self):
+        oid, code = self.org("No Reader Co"); ck = self.signin(code); self.call("POST", "/api/upload", headers=ck, raw=b"x")
+        old = engine_connector.BASE; engine_connector.BASE = "http://127.0.0.1:9"
+        try: s, d, _ = self.call("POST", "/api/analyse", {"upload_id": "up_user0001"}, ck); self.assertEqual((s, d["code"]), (503, "engine_down"))
+        finally: engine_connector.BASE = old
+
+    # ---- the owner's side
+    def test_owner_and_admin_see_the_code_a_viewer_does_not_and_a_new_one_replaces_it(self):
+        oid = store.create_org("Access Co", "US", "Team", "Active")
+        s, d, _ = self.call("GET", f"/api/orgs/{oid}/appaccess", headers=self.owner, host="dash.test"); self.assertEqual(s, 200)
+        self.assertEqual((d["enabled"], d["url"]), (True, "https://app.test")); code = d["code"]; self.assertEqual(code, store.app_code(oid))
+        self.assertTrue(any(a["action"] == "appaccess.create" for a in store.audit_log(50)))
+        for role, email in (("admin", "gate-admin@example.com"), ("viewer", "gate-viewer@example.com")):
+            store.put_owner(email, auth.hash_password(PW), None, is_owner=False)
+            with store.db() as c: c.execute("INSERT OR REPLACE INTO memberships VALUES(?,?,?)", (email, oid, role))
+            t = auth.new_token(); store.add_session(auth.token_hash(t), email, 1); ck = {"Cookie": "hermit_session=" + t}
+            s, d, _ = self.call("GET", f"/api/orgs/{oid}/appaccess", headers=ck, host="dash.test"); self.assertEqual(s, 200 if role == "admin" else 404, role)
+            if role == "admin":
+                s, d, _ = self.call("POST", f"/api/orgs/{oid}/appaccess", {"action": "new"}, ck, host="dash.test"); self.assertEqual(s, 200); self.assertNotEqual(d["code"], code); code = d["code"]
+            else:
+                self.assertEqual(self.call("POST", f"/api/orgs/{oid}/appaccess", {"action": "new"}, ck, host="dash.test")[0], 403)
+        self.assertEqual(store.app_code(oid), code); self.assertTrue(any(a["action"] == "appaccess.new" for a in store.audit_log(50)))
+        self.assertEqual(self.call("GET", f"/api/orgs/{oid}/appaccess", host="dash.test")[0], 401)
+
+    def test_the_visitors_address_comes_from_caddy_only_on_this_machine(self):
+        class Fake:
+            def __init__(s, peer, xff): s.client_address = (peer, 1); s.headers = {"X-Forwarded-For": xff} if xff else {}
+        self.assertEqual(server.H.client_ip(Fake("127.0.0.1", "203.0.113.9, 10.0.0.1")), "203.0.113.9")
+        self.assertEqual(server.H.client_ip(Fake("198.51.100.4", "203.0.113.9")), "198.51.100.4")          # a stranger cannot pick the address it is counted under
+        self.assertEqual(server.H.client_ip(Fake("127.0.0.1", "not an address")), "127.0.0.1")
+
+
+if __name__ == "__main__": unittest.main()

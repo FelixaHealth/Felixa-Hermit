@@ -1,5 +1,5 @@
 """All data. SQLite. Numbers and names of organizations and workplaces only: no chat text, no names of people."""
-import contextlib, json, sqlite3, time
+import contextlib, hashlib, hmac, json, sqlite3, time
 import config, vault
 from services import SERVICES, ORDER
 
@@ -57,6 +57,8 @@ def conn():
     if "trial_end" not in ocols: c.execute("ALTER TABLE orgs ADD COLUMN trial_end INTEGER")
     if "cap_cents" not in ocols: c.execute("ALTER TABLE orgs ADD COLUMN cap_cents INTEGER NOT NULL DEFAULT 0")
     if "share_teaching" not in ocols: c.execute("ALTER TABLE orgs ADD COLUMN share_teaching INTEGER NOT NULL DEFAULT 0")
+    for col, ddl in (("app_code_hash", "TEXT"), ("app_code_enc", "TEXT"), ("app_code_gen", "INTEGER NOT NULL DEFAULT 0")):      # the access code of the Hermit app, one per organization
+        if col not in ocols: c.execute(f"ALTER TABLE orgs ADD COLUMN {col} {ddl}")
     for tbl, pk in (("keys", "id"), ("org_sources", "rowid")):              # keys saved before encryption existed are encrypted now
         for r in c.execute(f"SELECT {pk} k, secret FROM {tbl}").fetchall():
             if not vault.is_encrypted(r["secret"]): c.execute(f"UPDATE {tbl} SET secret=? WHERE {pk}=?", (vault.seal(r["secret"]), r["k"]))
@@ -493,8 +495,9 @@ def activity(days=30):
         for r in c.execute("SELECT s.ts, s.mode, o.name org, s.high, s.low+s.medium+s.high+s.held fl FROM stats s JOIN workplaces w ON w.id=s.workplace_id JOIN orgs o ON o.id=w.org_id ORDER BY s.ts DESC LIMIT 40"):
             feed.append({"ts": r["ts"], "kind": "run", "organization": r["org"], "text": ("Live read" if r["mode"] == "live" else "Report finished") + f", {r['fl']} flag{'' if r['fl'] == 1 else 's'}" + (f", {r['high']} High Risk" if r["high"] else "")})
         for r in c.execute("SELECT a.ts, a.actor, a.action, o.name org FROM audit a LEFT JOIN orgs o ON o.id=a.org_id ORDER BY a.ts DESC LIMIT 40"):
-            feed.append({"ts": r["ts"], "kind": "login" if r["action"] == "login" else "change", "organization": r["org"],
-                         "text": (f"{r['actor']} signed in" if r["action"] == "login" else f"{r['actor']}: {r['action']}")})
+            app = r["action"] == "app.login"
+            feed.append({"ts": r["ts"], "kind": "login" if r["action"] in ("login", "app.login") else "change", "organization": r["org"],
+                         "text": ("Someone signed in to the app with the access code" if app else f"{r['actor']} signed in" if r["action"] == "login" else f"{r['actor']}: {r['action']}")})
     feed.sort(key=lambda x: -x["ts"])
     wkn = lambda a: len([t for t in a if t >= wk])
     return {"days": days, "installs": len(ins), "first_opens": len(fo), "downloads": len(dls), "installs_week": wkn(ins), "downloads_week": wkn(dls),
@@ -717,3 +720,52 @@ def create_org(name, region="US", plan="Team", status="Trial"):
         c.execute("INSERT INTO orgs(id,name,region,plan,status,created,trial_end) VALUES(?,?,?,?,?,?,?)",
                   (oid, name, region, str(plan or "Team")[:40], status, int(time.time()), int(time.time()) + TRIAL_DAYS * DAY if status == "Trial" else None))
     return oid
+
+
+# ---- the access code of the Hermit app: one per organization. The gateway (gateway.py) lets a visitor in with it. Easy to read and to type, easy to replace.
+APP_WORDS = ("amber", "anchor", "apple", "arrow", "aspen", "atlas", "badge", "baker", "beach", "birch", "blaze", "bloom", "brave", "bridge", "brook", "cabin", "candle", "canyon", "cedar", "cherry",
+             "cliff", "cloud", "clover", "coast", "comet", "coral", "crane", "creek", "daisy", "dawn", "delta", "desert", "dune", "eagle", "ember", "falcon", "fern", "field", "flame", "forest",
+             "frost", "garden", "glade", "glow", "grove", "harbor", "hazel", "heron", "hill", "honey", "island", "ivory", "jade", "jewel", "juniper", "kite", "lake", "lantern", "laurel", "lemon",
+             "light", "lilac", "lotus", "maple", "meadow", "mint", "misty", "moon", "moss", "north", "oasis", "ocean", "olive", "orchid", "otter", "pearl", "pebble", "pine", "plum", "pond",
+             "poppy", "quartz", "quiet", "rain", "raven", "reed", "ridge", "river", "robin", "rose", "sage", "sand", "shell", "silver", "sky", "snow", "spark", "spring", "star", "stone",
+             "storm", "summit", "sun", "swan", "thistle", "tide", "tulip", "valley", "velvet", "violet", "walnut", "wave", "willow", "wind", "winter", "wren", "yarrow", "zephyr", "zinnia", "zest")
+
+def _code_hash(code):
+    return hmac.new(config.SECRET.encode(), b"appcode|" + code.encode(), hashlib.sha256).hexdigest()
+
+def normalize_app_code(code):
+    return re.sub(r"[\s_]+", "-", str(code or "").strip().lower())[:60]
+
+def _new_app_code():
+    import secrets as _s
+    return "-".join(_s.choice(APP_WORDS) for _ in range(3)) + "-" + f"{_s.randbelow(10000):04d}"
+
+def app_code(org_id, create=True):
+    """The organization's access code, or None. Made on first ask when `create` is true."""
+    with db() as c:
+        o = c.execute("SELECT app_code_enc FROM orgs WHERE id=?", (org_id,)).fetchone()
+        if not o: return None
+        if o["app_code_enc"]: return vault.unseal(o["app_code_enc"])
+    return regenerate_app_code(org_id)["code"] if create else None
+
+def regenerate_app_code(org_id):
+    """A new code. Everyone who was let in with the old one is signed out (the generation number goes up)."""
+    code = _new_app_code()
+    with db() as c:
+        if not c.execute("SELECT 1 FROM orgs WHERE id=?", (org_id,)).fetchone(): raise ValueError("unknown organization")
+        c.execute("UPDATE orgs SET app_code_hash=?, app_code_enc=?, app_code_gen=app_code_gen+1 WHERE id=?", (_code_hash(code), vault.seal(code), org_id))
+        gen = c.execute("SELECT app_code_gen g FROM orgs WHERE id=?", (org_id,)).fetchone()["g"]
+    return {"code": code, "generation": gen}
+
+def org_for_app_code(code):
+    """(org_id, generation) for a code someone typed, or None."""
+    code = normalize_app_code(code)
+    if len(code) < 8: return None
+    with db() as c:
+        o = c.execute("SELECT id, app_code_gen g FROM orgs WHERE app_code_hash=?", (_code_hash(code),)).fetchone()
+    return (o["id"], o["g"]) if o else None
+
+def app_code_generation(org_id):
+    with db() as c:
+        o = c.execute("SELECT app_code_gen g FROM orgs WHERE id=?", (org_id,)).fetchone()
+    return o["g"] if o else None

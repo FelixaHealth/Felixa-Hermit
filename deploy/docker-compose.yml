@@ -8,7 +8,6 @@ services:
     restart: unless-stopped
     environment:
       OLLAMA_URL: ${OLLAMA_URL:?set OLLAMA_URL in .env, e.g. http://felixas-mac:11434}
-      PTB_ACCESS_CODE: "${PTB_ACCESS_CODE:?set PTB_ACCESS_CODE in .env, 10 or more characters, it is the lock on the public Hermit app}"
       HOME: /data
     volumes: [ "engine-data:/data" ]
   dashboard:
@@ -27,6 +26,8 @@ services:
       HERMIT_VAULT_KEY: ${HERMIT_VAULT_KEY:?set HERMIT_VAULT_KEY in .env}   # encrypts the keys stored in the database; keep a copy apart from the database backups
       OLLAMA_URL: ${OLLAMA_URL}                      # the dashboard checks Ollama at the same address as the engine
       HERMIT_OLLAMA_WATCHDOG: ${HERMIT_OLLAMA_WATCHDOG:-0}   # 0: Ollama is on another machine, so the dashboard does not try to start it here
+      HERMIT_APP_HOST: ${HERMIT_APP_DOMAIN}          # requests for this name are the Hermit app's gateway (gateway.py), everything else is Hermit Master
+      HERMIT_APP_URL: https://${HERMIT_APP_DOMAIN}   # shown to owners and admins next to the access code
       HERMIT_PUBLIC_URL: ${HERMIT_PUBLIC_URL:-}      # https address for e-mailed links; e-mail stays off when empty
       HERMIT_SMTP_HOST: ${HERMIT_SMTP_HOST:-}
       HERMIT_SMTP_PORT: ${HERMIT_SMTP_PORT:-587}
