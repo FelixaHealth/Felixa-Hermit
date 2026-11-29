@@ -39,14 +39,16 @@ def level_of(m: Mapping, kind: str) -> int:
     if m.get("toxic_id"): return TOXIC_LEVEL.get(m["toxic_id"], HR)          # a promoted severity 3 match
     ids = {str(m.get(k)) for k in ("library_id", "alert_id", "detector_id", "detector", "entry", "code")}
     if ids & LIBRARY_S4: return 4
-    return 3 if ids & COERCION_S3 else HR
+    if ids & COERCION_S3: return 3
+    # An unproven coercion match (the AI saw an act but a needed fact is missing) has no alert_id; its `candidate_id` says which alert it would be. Owner rule: coercion without physical danger is Toxic S3 and held, so an unproven one is S3 too. Only a threat of harm (FBI-001) or an unknown candidate stays High Risk.
+    return 3 if str(m.get("candidate_id")) in COERCION_S3 else HR
 
 
 def is_coercion(m: Mapping, kind: str) -> bool:
     """A match that is S3 because it is coercion without physical danger (pressure after a refusal and the like, COERCION_S3). Owner decision, 2026-11-28: such a match stays S3 however often it repeats, because S4 is for hate, dehumanising, harm wishes and praise of violence."""
     if kind != "safety" or m.get("toxic_id"): return False
     ids = {str(m.get(k)) for k in ("library_id", "alert_id", "detector_id", "detector", "entry", "code")}
-    return not (ids & LIBRARY_S4) and bool(ids & COERCION_S3)
+    return not (ids & LIBRARY_S4) and (bool(ids & COERCION_S3) or str(m.get("candidate_id")) in COERCION_S3)
 
 
 def read(safety: Mapping | None, gaming: Sequence[Mapping] = (), lexicon: Sequence[Mapping] = (), speakers: Mapping[int, str] | None = None, stops: Sequence[int] = (), count: int | None = None,

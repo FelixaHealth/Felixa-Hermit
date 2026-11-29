@@ -462,3 +462,16 @@ def test_three_toxic_matches_still_make_s4_when_pressure_sits_between_them():
     assert r["peak"]["stage"] == 4                                                                # the existing rule for Toxic wording is unchanged
     assert T.is_coercion({"alert_id": "FBI-010", "group": "safety"}, "safety") is True and T.is_coercion({"library_id": "V06", "group": "safety"}, "safety") is False
     assert T.is_coercion({"alert_id": "TX-A01"}, "toxic") is False and T.is_coercion({"detector": "D01"}, "safety") is False
+
+
+def test_an_unproven_coercion_match_is_s3_and_only_a_threat_of_harm_stays_high_risk():
+    """Owner rule: coercion without physical danger is Toxic S3 and held. A match whose needed fact is missing has no alert_id; its candidate_id decides."""
+    base = {"group": "safety", "source": "ai", "alert_id": None, "held": True}
+    assert T.level_of({**base, "candidate_id": "FBI-007"}, "safety") == 3            # monitoring and ownership demands
+    assert T.level_of({**base, "candidate_id": "FBI-008"}, "safety") == 3            # punishment for a refusal
+    assert T.level_of({**base, "candidate_id": "FBI-001"}, "safety") == T.HR         # a threat of harm stays High Risk
+    assert T.level_of({**base}, "safety") == T.HR and T.level_of({**base, "candidate_id": "FBI-999"}, "safety") == T.HR      # unknown stays High Risk, as before
+    assert T.level_of({**base, "candidate_id": "V06"}, "safety") == T.HR              # wording entries and others keep their own routes
+    assert T.is_coercion({**base, "candidate_id": "FBI-007"}, "safety") is True and T.is_coercion({**base, "candidate_id": "FBI-001"}, "safety") is False
+    r = T.read({"matches": [{**base, "id": "A1", "name": "Monitoring and ownership demands", "candidate_id": "FBI-007", "messages": [3]}]}, speakers={1: "A", 2: "B", 3: "A", 4: "B"}, count=4)
+    assert r["first_hr"] is None and r["peak"]["stage"] == 3
