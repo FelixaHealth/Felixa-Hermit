@@ -108,7 +108,7 @@ def findings(facts: Sequence[Mapping], text_of: Mapping[int, str], speaker_of: M
         status = TIER_STATUS.get(e["source_tier"], "needs_clarification") if complete else "needs_clarification"
         msgs = sorted({*ties, f["n"]}); k = len(out) + 1
         out.append({"group": "safety", "source": "ai", "id": f"A{k:03d}", "detector": "AI", "name": e["title"], "valence": "risk", "status": status, "urgency": e["urgency"] if complete else "routine_review", "route": "reviewer", "incident": f"A-{k}",
-                    "alert_id": fid if complete else None, "alert_name": e["title"] if complete else None, "held": True, "messages": msgs, "counter": [], "acts": [x for x in have], "act_labels": [ACT_WORDS.get(x, x) for x in have],
+                    "alert_id": fid if complete else None, "alert_name": e["title"] if complete else None, "candidate_id": fid, "held": True, "messages": msgs, "counter": [], "acts": [x for x in have], "act_labels": [ACT_WORDS.get(x, x) for x in have],
                     "questions": ["Was this meant for a person, and in what setting?", "Is there context that explains it, such as a quote, a story or a game?"] + ([f"Is this missing: {', '.join(m.replace('_', ' ') for m in missing)}?"] if missing else []),
                     "alternatives": [e["exclusion_and_context_check"]], "pattern_ids": [], "basis": "", "note": f"Read by {model or 'a model'}. The code checked that the words are in the message, that the speaker means it and that the demand is tied to it." + (f" Not shown: {', '.join(m.replace('_', ' ') for m in missing)}." if missing else ""),
                     "evidence_total": len(msgs), "confidence": "unassessed", "validated": False})

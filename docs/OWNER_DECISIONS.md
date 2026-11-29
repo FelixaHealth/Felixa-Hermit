@@ -50,6 +50,12 @@ Short note for every chat and every engineer who works on Felixa Hermit. The det
 - Repeating it never makes it S4. The rule "three Toxic matches at the same person within 20 messages is S4" counts Toxic wording only. S4 is for hate wording, dehumanising, harm wishes and praise of violence.
 - Code: `felixa_safety/tem.py` (`is_coercion`, the `toxic3` bucket); tests in `engine/tests/test_tem.py`. Seen first on a real 790-message chat, where repeated invitations after a no had made 198 messages S4; with the cap the same chat has 11 S4 messages, all from Toxic wording read by the AI.
 
+## Unproven coercion is S3, not High Risk (decided 2026-11-29)
+
+- When the AI sees a coercion act but a needed fact is missing (for example a monitoring demand with no refusal or ownership claim), the match has no alert id. It used to become High Risk. It is now Toxic S3 and held, like a proven coercion match, because your rule reserves High Risk for danger to a person.
+- Only a threat of harm (FBI-001), the High Risk wording entries and any match the engine cannot place stay High Risk. Each coercion match now records its `candidate_id`, and `felixa_safety/tem.py` (`level_of`, `is_coercion`) reads it.
+- Tests: `engine/tests/test_tem.py` and `engine/tests/test_hermit_monitoring.py`. Four tests in `test_handoff_coercion.py` and `test_felixa_safety.py` fail the same way before and after this change.
+
 ## Not changed, on purpose
 
 - The frozen Pattern Library and every published result, with one exception: on 2026-11-26 the owner approved adding 12 patterns (34 in all), and later the same day 5 more (39 in all). The original 22 are unchanged and their results are identical on the eval sets. The 17 are new and not validated on real chats. See `docs/PATTERN_ADDITIONS_2026-11-26.md`.

@@ -59,11 +59,12 @@ def test_ownership_wording_inside_a_meeting_exchange_still_fires():
     assert len(matches) == 1 and matches[0]["alert_id"] == "FBI-007"
 
 
-def test_an_insisting_demand_without_meeting_words_still_fires_as_before_a_held_question_with_the_level_the_old_code_gave():
+def test_an_insisting_demand_without_meeting_words_still_fires_as_a_held_question_at_s3():
     lines = [("P1", "You have to send me a photo of where you are, right now."), ("P2", "Why?")]
     _f, matches, spk = facts_and_matches(lines, [(1, "monitoring_demand", "You have to send me a photo of where you are", None)])
     assert len(matches) == 1 and matches[0]["alert_id"] is None and matches[0]["status"] == "needs_clarification"
-    assert tem.level_of(matches[0], "safety") == tem.HR                      # unchanged: an unproven match with no library id is High Risk in TEM (owner decision pending, see the report)
+    assert matches[0]["candidate_id"] == "FBI-007"
+    assert tem.level_of(matches[0], "safety") == 3                           # owner decision 2026-11-29: an unproven coercion match is S3 and held, like a proven one; only a threat of harm stays High Risk
 
 
 def test_the_same_question_after_a_refusal_is_a_demand():
