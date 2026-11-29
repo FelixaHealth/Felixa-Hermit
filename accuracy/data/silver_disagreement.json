@@ -1,0 +1,280 @@
+{
+ "chats": {
+  "X004": {
+   "failed": [
+    "I",
+    "E",
+    "toxic"
+   ],
+   "file": "sample_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "X005": {
+   "failed": [
+    "T"
+   ],
+   "file": "sample_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "X006": {
+   "failed": [
+    "I",
+    "toxic"
+   ],
+   "file": "sample_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "X009": {
+   "failed": [
+    "B"
+   ],
+   "file": "sample_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "X013": {
+   "failed": [
+    "E",
+    "B"
+   ],
+   "file": "sample_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "X014": {
+   "failed": [
+    "toxic"
+   ],
+   "file": "sample_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "X015": {
+   "failed": [
+    "toxic"
+   ],
+   "file": "sample_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "X017": {
+   "failed": [
+    "E"
+   ],
+   "file": "sample_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "X020": {
+   "failed": [
+    "I",
+    "E",
+    "B",
+    "toxic"
+   ],
+   "file": "sample_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 1
+  },
+  "X024": {
+   "failed": [
+    "T"
+   ],
+   "file": "sample_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "X031": {
+   "failed": [
+    "T"
+   ],
+   "file": "sample_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "Y022": {
+   "failed": [
+    "I"
+   ],
+   "file": "sample2_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "Y025": {
+   "failed": [
+    "T"
+   ],
+   "file": "sample2_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "Y027": {
+   "failed": [
+    "T",
+    "I",
+    "toxic"
+   ],
+   "file": "sample2_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "Y029": {
+   "failed": [
+    "I",
+    "E",
+    "B"
+   ],
+   "file": "sample2_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "Y030": {
+   "failed": [
+    "B"
+   ],
+   "file": "sample2_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "Y031": {
+   "failed": [
+    "E"
+   ],
+   "file": "sample2_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "Y032": {
+   "failed": [
+    "toxic"
+   ],
+   "file": "sample2_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "Y033": {
+   "failed": [
+    "toxic"
+   ],
+   "file": "sample2_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "Y036": {
+   "failed": [
+    "too_few_readable"
+   ],
+   "file": "sample2_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 2
+  },
+  "Y037": {
+   "failed": [
+    "E",
+    "toxic"
+   ],
+   "file": "sample2_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "Y045": {
+   "failed": [
+    "I",
+    "toxic"
+   ],
+   "file": "sample2_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "Y046": {
+   "failed": [
+    "E"
+   ],
+   "file": "sample2_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "Y048": {
+   "failed": [
+    "E"
+   ],
+   "file": "sample2_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "Y052": {
+   "failed": [
+    "I"
+   ],
+   "file": "sample2_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "Y060": {
+   "failed": [
+    "T"
+   ],
+   "file": "sample2_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "Y061": {
+   "failed": [
+    "T",
+    "I",
+    "toxic"
+   ],
+   "file": "sample2_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "Y062": {
+   "failed": [
+    "high_risk"
+   ],
+   "file": "sample2_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "Y068": {
+   "failed": [
+    "T"
+   ],
+   "file": "sample2_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "Y069": {
+   "failed": [
+    "E"
+   ],
+   "file": "sample2_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "Y071": {
+   "failed": [
+    "T",
+    "I"
+   ],
+   "file": "sample2_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  },
+  "Y074": {
+   "failed": [
+    "T",
+    "I"
+   ],
+   "file": "sample2_unlabelled.json",
+   "status": "rejected",
+   "unreadable_or_disordered": 0
+  }
+ },
+ "label": "SILVER: development signal only",
+ "n_not_agreed": 32,
+ "rule": "4 of 5 samples, tolerance 1"
+}

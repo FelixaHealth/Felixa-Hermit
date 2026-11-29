@@ -109,3 +109,20 @@ Ranks unlabelled chats by disagreement between sampled answers, disagreement wit
 
 ## First end-to-end check on the Mac (2026-11-27, 20 steps, made-up quality)
 Qwen2.5-7B-Instruct, LoRA, batch 2, 20 iterations on 25 weak CONDA windows: 56 s including model load, validation loss 0.87 -> 0.19, peak memory 27.5 GB. Fuse (7 s), GGUF convert (23 s) and Q4_K_M quantise (20 s) worked, `ollama create` loaded the 4.7 GB model, and it answered 10 of 10 test chats in valid JSON (the base `qwen2.5:7b` answered 9 of 10). These numbers prove the path works, not that the model is good. One fix came out of it: the converter could not read the tokenizer file mlx-lm wrote, so the pipeline now copies the base model's tokenizer files into the fused folder first.
+
+---
+
+# SILVER development set (a progress meter, not evidence)
+
+Before any human gold exists, `dev_set.py` and `dev_eval.py` give a quick read on how good the local marks model is. **SILVER means labelled by Claude.** It says nothing about agreement with people, never goes into gold or the human held-out set, and every report starts with the line `SILVER: development signal only`. The chats are made up (`accuracy/data/sample_unlabelled.json`, 32 chats, and `sample2_unlabelled.json`, 78 chats), so sending their text to Claude is fine.
+
+```
+python3 dev_set.py all --consent-cloud     # label with Claude (Haiku, claude CLI, 5 samples), then split. Reruns are free: samples are cached by text hash
+python3 dev_set.py verify                  # DEV file still matches the sha256 in dev_manifest.json, no train row shares its text
+python3 dev_eval.py --model qwen2.5:7b --model hermit-marks-v1 --claude --rules --out reports/dev
+```
+- **Agreement rule:** a label is kept only where at least 4 of 5 samples agree: T, I, E, B within 1 message, and the same Toxic, High Risk and De-escalation sets. The claude CLI has no temperature switch, so the five samples are five default-sampling (above 0) draws. Chats without agreement are listed in `data/silver_disagreement.json` with the failing parts, never guessed.
+- **Older labels:** the 32 chats of `sample_unlabelled.json` are labelled again with fresh samples and compared with `labels_claude.csv` (`data/silver_vs_old.json`). The old file holds stages per message, so the comparison maps stages to marks; a mismatch is not an error of either side.
+- **Splits:** `data/dev_silver.jsonl` (about 40 chats, chosen by id hash, stratified by calm, T/I/E, toxic, High Risk and group chats of 3+ speakers in proportion to what exists) and `data/silver_train.jsonl` (the rest). `data/dev_manifest.json` holds counts per stratum, sha256 of both files, label source, agreement rate and date. DEV is frozen: `dev_set.py split` does not rewrite it, refuses if its hash changed (`--refreeze` is the deliberate exception), and refuses to write a train row whose text hash is in DEV. DEV rows carry `held_out: true`, so `build_dataset.py` and `boost/teacher_labels.py` also refuse them. **Never let any tool train on DEV.** Rows are export-shaped (one per block, 0-based marks, `source: silver:claude`), so `build_dataset.merge` and `eval_report.py` accept them.
+- **dev_eval.py:** one command, readers side by side: Ollama models (`--model`, repeatable), Haiku through the CLI (`--claude`; the labeller's own family, so read it as a ceiling-ish line) and the engine word rules (`--rules`, needs the engine running on `127.0.0.1:8795`, see `engine/run.sh`). Metrics: T, I, E exact and within 1, Toxic and High Risk precision and recall, false alarms per 100 calm messages, invalid JSON rate, mean seconds per chat, bootstrap intervals over chats and a per-stratum table. With about 40 chats every strata has under 30 chats: only large gaps mean anything. Output: `report.md` and `report.json`.
+- Tests use tiny made-up fixtures and injected Claude, Ollama and engine clients: `python3 -I -m pytest accuracy -q`.
