@@ -40,3 +40,11 @@ No Felixa accuracy number was measured here: the engine code (GitHub) and the co
 - After labelling: `python3 rater_tools.py merge data/sample2_unlabelled.json r1.csv r2.csv data/gold2_frozen.json` (prints weighted kappa).
 - `build_label_tool.py` makes `label_tool.html`, a one-file page for the human labellers (no server, no engine answers; exports the same CSV as the sheets). `rater_tools.py merge` skips any unfinished exchange instead of reading blanks as calm.
 - `build_teach_screen.py` makes `teach_screen.html` (review the AI reader answers, export training data for the local Ollama model); `make_teach_sample.py` makes `data/teach_sample.jsonl` from made-up chats. See `TEACH_SCREEN.md`.
+
+## Fine-tuning the marks model (2026-11-27, not yet run on the Mac)
+`train_on_mac/` now holds a research pipeline for the local Ollama model that marks T, I, E, Toxic and High Risk: `aggregate.py` (consensus, agreement, human ceiling), `external_corpora.py` (public corpora as weak data), `build_curriculum.py` (weak stage 0, gold stage 1), `eval_report.py` (bootstrap intervals, strata, calm false alarms, lead time), `gate.py` (acceptance rule), `active_select.py` (what to teach next) and `run_pipeline.py` (one command, `models.json`, rollback). See `train_on_mac/README.md`.
+- Weak labels are proxies from public corpora. They pretrain. They never enter held-out, validation or the human ceiling.
+- Everything was tested with fakes only (`python3 -I -m pytest accuracy/train_on_mac`). Nothing needing Ollama, mlx or the network has run yet.
+
+## Agreement study (2026-11-28, draft, not yet run)
+`docs/STUDY_PROTOCOL.md` is a pre-registration-ready protocol for a non-inferiority study: do humans, local Ollama models and Claude agree about where a chat escalates (T, I, E, B) and which of the 39 patterns it shows? `study/` holds the code: one ratings format, agreement statistics (kappa, Krippendorff alpha with MASI, PABAK, bootstrap, non-inferiority test), a blind AI-rater runner, an enriched sampler and the report. Run order and file list: `study/README.md`. Tests: `python3 -I -m pytest accuracy/study`.

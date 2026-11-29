@@ -42,6 +42,13 @@ def level_of(m: Mapping, kind: str) -> int:
     return 3 if ids & COERCION_S3 else HR
 
 
+def is_coercion(m: Mapping, kind: str) -> bool:
+    """A match that is S3 because it is coercion without physical danger (pressure after a refusal and the like, COERCION_S3). Owner decision, 2026-11-28: such a match stays S3 however often it repeats, because S4 is for hate, dehumanising, harm wishes and praise of violence."""
+    if kind != "safety" or m.get("toxic_id"): return False
+    ids = {str(m.get(k)) for k in ("library_id", "alert_id", "detector_id", "detector", "entry", "code")}
+    return not (ids & LIBRARY_S4) and bool(ids & COERCION_S3)
+
+
 def read(safety: Mapping | None, gaming: Sequence[Mapping] = (), lexicon: Sequence[Mapping] = (), speakers: Mapping[int, str] | None = None, stops: Sequence[int] = (), count: int | None = None,
          game_setting: str | None = None, texts: Mapping[int, str] | None = None, by_setting: bool = False) -> dict | None:
     """safety: result["safety"] (None: not read, the answer is None). lexicon: matches of tem_lexicon (stage given in each). gaming: matches of the gaming definitions, each {"gaming_id", "messages", "name"}; nothing produces them yet, so it is normally empty. speakers: message number -> writer label (without it no marker
@@ -63,7 +70,7 @@ def _read(safety, gaming, lexicon, speakers, stops, count, game_setting, texts) 
     items: list[dict] = []
     def add(m: Mapping, kind: str) -> None:
         ns = [int(n) for n in (m.get("messages") or []) if isinstance(n, int) or str(n).isdigit()]
-        if ns: items.append({"n": max(ns), "base": level_of(m, kind), "name": m.get("name") or "", "id": m.get("id") or m.get("gaming_id"), "kind": kind, "entry": m.get("alert_id") or m.get("gaming_id") or m.get("toxic_id"), "counted": True, "game_banter": False})
+        if ns: items.append({"n": max(ns), "base": level_of(m, kind), "coercion": is_coercion(m, kind), "name": m.get("name") or "", "id": m.get("id") or m.get("gaming_id"), "kind": kind, "entry": m.get("alert_id") or m.get("gaming_id") or m.get("toxic_id"), "counted": True, "game_banter": False})
     for m in safety.get("matches") or []:
         if m.get("group") == "safety" and m.get("held"): add(m, "safety")
     for m in ((safety.get("toxic") or {}).get("matches") or []): add(m, "toxic")
@@ -99,6 +106,11 @@ def _read(safety, gaming, lexicon, speakers, stops, count, game_setting, texts) 
         t = tgt_of.get(it["n"])
         if t is not None: bucket.setdefault((who.get(it["n"]), t, it["base"]), []).append(pos[it["n"]])
     for v in bucket.values(): v.sort()
+    toxic3: dict[tuple, list[int]] = {}          # (writer, person aimed at) -> positions of the S3 matches that count for the S4 sustain rule: Toxic wording, not coercion
+    for it in items:
+        t = tgt_of.get(it["n"])
+        if t is not None and it["base"] == 3 and not it["coercion"]: toxic3.setdefault((who.get(it["n"]), t), []).append(pos[it["n"]])
+    for v in toxic3.values(): v.sort()
     for it in items:
         it["repeated"] = it["after_stop"] = False
         t = tgt_of.get(it["n"])
@@ -110,8 +122,8 @@ def _read(safety, gaming, lexicon, speakers, stops, count, game_setting, texts) 
     for it in items:          # the stage: a mild wording repeated, or after a stop, is S3; the third Toxic match at the same person within SUSTAIN messages is S4
         st = it["base"]
         if st == 2 and (it["repeated"] or it["after_stop"]): st = 3
-        if st == 3 and it["n"] in tgt_of and tgt_of[it["n"]] is not None:
-            ps = bucket.get((who.get(it["n"]), tgt_of[it["n"]], 3), []); i = pos[it["n"]]
+        if st == 3 and not it["coercion"] and it["n"] in tgt_of and tgt_of[it["n"]] is not None:          # pressure after a refusal (coercion) stays S3 however often it repeats
+            ps = toxic3.get((who.get(it["n"]), tgt_of[it["n"]]), []); i = pos[it["n"]]
             if bisect.bisect_right(ps, i) - bisect.bisect_left(ps, i - SUSTAIN + 1) >= 3: st = 4
         it["stage"] = st
     items.sort(key=lambda i: (i["n"], i["stage"]))

@@ -1,0 +1,118 @@
+{
+ "version": 1,
+ "about": "How public corpora become WEAK silver marks. Edit this file to change the rules. Every output records the sha256 of this file (mapping_hash). Weak marks are proxies: they pretrain, they never enter held-out, validation or the human ceiling. Column and key names below are UNVERIFIED against the real files; the adapters stop with a clear error when a name is missing.",
+ "rules": {
+  "max_messages": 30,
+  "when_unsure": "null",
+  "E_rule": "returns_fire_flag",
+  "T_rule": "last_flat_before_I",
+  "T_lookback": 3,
+  "flat_max_words": 6,
+  "sarcasm_words": [
+   "sure",
+   "right",
+   "obviously",
+   "wow",
+   "thanks a lot",
+   "great job",
+   "genius",
+   "brilliant",
+   "oh please",
+   "/s",
+   "good luck with that",
+   "whatever"
+  ],
+  "notes": {
+   "when_unsure": "null = leave T or E empty when the rule finds nothing; skip = drop the whole item instead.",
+   "E_rule": "returns_fire_flag = the next flagged message by a DIFFERENT speaker after I; next_other_speaker = the next message by a different speaker after I; none = never mark E.",
+   "T_rule": "last_flat_before_I = the closest message before I (within T_lookback messages) that is short (flat_max_words or fewer words) or matches a sarcasm word; none = never mark T.",
+   "I": "I is always the first flagged (attack or toxic) message."
+  }
+ },
+ "cga_wiki": {
+  "corpus": "conversations-gone-awry-corpus",
+  "attack_key": "comment_has_personal_attack",
+  "conversation_flag_keys": [
+   "conversation_has_personal_attack"
+  ],
+  "pair_key": "pair_id",
+  "negatives": "paired_length_matched"
+ },
+ "cga_cmv": {
+  "corpus": "conversations-gone-awry-cmv-corpus",
+  "attack_key": "is_removed",
+  "conversation_flag_keys": [
+   "has_removed_comment"
+  ],
+  "pair_key": "pair_id",
+  "negatives": "paired_length_matched"
+ },
+ "conda": {
+  "conversation_col": "matchId",
+  "text_col": "utterance",
+  "speaker_col": "playerSlot",
+  "label_col": "intentClass",
+  "toxic_values": [
+   "E",
+   "I",
+   "A"
+  ],
+  "window": 20,
+  "min_window": 4,
+  "time_col": "chatTime"
+ },
+ "civil_comments": {
+  "text_cols": [
+   "text",
+   "comment_text"
+  ],
+  "parent_col": "parent_text",
+  "id_col": "id",
+  "toxicity_col": "toxicity",
+  "threat_col": "threat",
+  "toxic_threshold": 0.5,
+  "threat_threshold": 0.5,
+  "calm_below": 0.1,
+  "toxic_message_is_I": true,
+  "threat_to_high_risk": true
+ },
+ "cad": {
+  "file_name": "cad_v1_1.tsv",
+  "id_col": "info_id",
+  "thread_col": "info_id.link",
+  "time_col": "meta_created_utc",
+  "text_col": "meta_text",
+  "primary_col": "annotation_Primary",
+  "secondary_col": "annotation_Secondary",
+  "author_col": "meta_author",
+  "split_col": "split",
+  "exclude_split_prefix": "exclude_",
+  "title_suffix": "-title",
+  "post_suffix": "-post",
+  "abuse_primary": ["IdentityDirectedAbuse", "AffiliationDirectedAbuse", "PersonDirectedAbuse", "Slur"],
+  "threat_secondary": "threatening language",
+  "counter_primary": ["CounterSpeech"],
+  "min_window": 4,
+  "notes": "Everything is weak. Abuse primary -> toxic (I = first toxic by the rules above, so a PersonDirectedAbuse 'directed to a person in the thread' is I when it is first). 'threatening language' in the secondary -> high_risk CANDIDATE. CounterSpeech -> de_escalation. Neutral and unannotated -> no marks. Threads with no toxic message are calm negatives."
+ },
+ "prosocial": {
+  "files": ["train.json", "valid.json", "test.json"],
+  "dialogue_col": "dialogue_id",
+  "order_col": "response_id",
+  "context_col": "context",
+  "response_col": "response",
+  "label_col": "safety_label",
+  "toxic_labels": ["__needs_intervention__"],
+  "de_trigger_labels": ["__needs_caution__", "__needs_intervention__"],
+  "min_window": 4,
+  "notes": "Weak. The second speaker is an AI-style agent: this teaches calming replies, not group dynamics. A context whose safety_label is in toxic_labels -> toxic on that context message; the response after a context in de_trigger_labels -> de_escalation. __casual__ -> no marks."
+ },
+ "teach_queue": {
+  "quota": {
+   "derailed": 0.35,
+   "high_risk": 0.25,
+   "toxic": 0.1,
+   "calm": 0.3
+  }
+ }
+}

@@ -1,0 +1,537 @@
+[
+ {
+  "key": "pressure_loop",
+  "name": "Pressure loop after a no",
+  "definition": "One side asks, the other side says no or not now, and the first side asks again.",
+  "short": "a loop of asking after a no",
+  "steps": [
+   "Asks",
+   "Says no or not now",
+   "Asks again",
+   "Steps back",
+   "Asks anyway"
+  ],
+  "min_steps": 3,
+  "min_people": 2
+ },
+ {
+  "key": "asking_after_stepback",
+  "name": "Asking on after a clear step back",
+  "definition": "One side says clearly that they are stepping back, and the other side asks again anyway.",
+  "short": "asks that go on after a clear step back",
+  "steps": [
+   "States a limit",
+   "Asks anyway",
+   "Says it again",
+   "Asks again"
+  ],
+  "min_steps": 2,
+  "min_people": 2
+ },
+ {
+  "key": "pursue_withdraw",
+  "name": "Pursue and withdraw",
+  "definition": "One side reaches out again and again while the other side holds back.",
+  "short": "one side reaching while the other holds back",
+  "steps": [
+   "Reaches out",
+   "Holds back",
+   "Reaches again"
+  ],
+  "min_steps": 3,
+  "min_people": 2
+ },
+ {
+  "key": "push_pull",
+  "name": "Push and pull",
+  "definition": "One side moves close with warm words, then moves away, then close again.",
+  "short": "warm words that alternate with distance",
+  "steps": [
+   "Moves close",
+   "Moves away",
+   "Reaches out"
+  ],
+  "min_steps": 3,
+  "min_people": 2
+ },
+ {
+  "key": "guilt_cycle",
+  "name": "Guilt cycle",
+  "definition": "After a no, the asking side shows hurt or loss, and then asks again.",
+  "short": "hurt shown after a no",
+  "steps": [
+   "Asks",
+   "Says no or not now",
+   "Shows hurt or loss",
+   "Softens or explains",
+   "Asks again"
+  ],
+  "min_steps": 3,
+  "min_people": 2
+ },
+ {
+  "key": "love_bombing",
+  "name": "Intensity surge",
+  "definition": "A burst of very strong praise or affection, much more than the exchange had before.",
+  "short": "a burst of strong warmth",
+  "steps": [
+   "Warm words",
+   "Very strong words",
+   "Replies",
+   "More of it"
+  ],
+  "min_steps": 3,
+  "min_people": 2
+ },
+ {
+  "key": "intermittent_reward",
+  "name": "Unpredictable warmth",
+  "definition": "Warm replies come at unpredictable times between cool or vague ones.",
+  "short": "warmth that comes and goes without a pattern",
+  "steps": [
+   "Reaches out",
+   "Cool reply",
+   "Warm reply"
+  ],
+  "min_steps": 3,
+  "min_people": 2
+ },
+ {
+  "key": "future_faking",
+  "name": "Promises without follow-through",
+  "definition": "Plans and promises are made, but the thing promised does not happen.",
+  "short": "plans that do not happen",
+  "steps": [
+   "Promises",
+   "Agrees",
+   "Asks about it",
+   "Drops or delays",
+   "Promises again"
+  ],
+  "min_steps": 2,
+  "min_people": 2
+ },
+ {
+  "key": "moving_goalposts",
+  "name": "Moving the goalposts",
+  "definition": "A request is met, and then a new or bigger request replaces it.",
+  "short": "a request that keeps growing",
+  "steps": [
+   "Asks",
+   "Does it",
+   "Asks for more"
+  ],
+  "min_steps": 3,
+  "min_people": 2
+ },
+ {
+  "key": "side_channel",
+  "name": "Side channel and secrecy",
+  "definition": "A request to keep something quiet or to talk in a private place.",
+  "short": "a request to keep things quiet",
+  "steps": [
+   "Shares something",
+   "Asks for quiet",
+   "Replies"
+  ],
+  "min_steps": 1,
+  "min_people": 2
+ },
+ {
+  "key": "insinuation",
+  "name": "Hints about other people",
+  "definition": "Hints that someone else cannot be trusted, with no clear source or proof.",
+  "short": "hints about other people",
+  "steps": [
+   "Drops a hint",
+   "Replies",
+   "Hints again"
+  ],
+  "min_steps": 1,
+  "min_people": 2
+ },
+ {
+  "key": "boundary_testing",
+  "name": "Boundary testing in small steps",
+  "definition": "After a limit is set, the next asks are smaller or different, each one close to the limit.",
+  "short": "small asks next to a limit",
+  "steps": [
+   "Asks",
+   "Sets a limit",
+   "Asks for less",
+   "Limit again",
+   "Goes past it"
+  ],
+  "min_steps": 3,
+  "min_people": 2
+ },
+ {
+  "key": "hot_cold",
+  "name": "Mixed signals",
+  "definition": "Warm words and cool or clear-no words come from the same side, one after the other.",
+  "short": "warm and cool messages mixed together",
+  "steps": [
+   "Warm",
+   "Cool or clear no",
+   "Warm again"
+  ],
+  "min_steps": 3,
+  "min_people": 2
+ },
+ {
+  "key": "deflect_clarity",
+  "name": "Dodging a request for clarity",
+  "definition": "One side asks for a clear answer. The reply moves to another topic and the question stays open.",
+  "short": "questions that stay open",
+  "steps": [
+   "Asks for clarity",
+   "Changes the subject",
+   "Asks again"
+  ],
+  "min_steps": 2,
+  "min_people": 2
+ },
+ {
+  "key": "bargaining",
+  "name": "Bargaining and incentives",
+  "definition": "After a no, something is offered in return for a yes.",
+  "short": "an offer in return for a yes",
+  "steps": [
+   "Asks",
+   "Says no or not now",
+   "Offers something",
+   "Replies"
+  ],
+  "min_steps": 2,
+  "min_people": 2
+ },
+ {
+  "key": "charm_then_ask",
+  "name": "Charm, then ask",
+  "definition": "Praise or warmth comes right before a request, again and again.",
+  "short": "praise next to a request",
+  "steps": [
+   "Praises",
+   "Asks for something",
+   "Replies"
+  ],
+  "min_steps": 2,
+  "min_people": 2
+ },
+ {
+  "key": "blame_shifting",
+  "name": "Turning it back",
+  "definition": "One side raises a worry, and the reply turns the blame back on them.",
+  "short": "worries that are turned back",
+  "steps": [
+   "Raises a worry",
+   "Turns it back",
+   "Raises it again"
+  ],
+  "min_steps": 2,
+  "min_people": 2
+ },
+ {
+  "key": "silence_pressure",
+  "name": "Pressure by silence or coldness",
+  "definition": "A cold reply or a long silence follows a request or a worry, and the other side moves to fix it.",
+  "short": "cold replies or silence",
+  "steps": [
+   "Asks or raises",
+   "Cold or quiet",
+   "Says sorry or asks again"
+  ],
+  "min_steps": 3,
+  "min_people": 2
+ },
+ {
+  "key": "isolation_nudging",
+  "name": "Nudging away from other people",
+  "definition": "Remarks that other people in someone's life are not good for them, or questions about who they see.",
+  "short": "remarks about other people in someone's life",
+  "steps": [
+   "Remarks on others",
+   "Replies",
+   "Again"
+  ],
+  "min_steps": 1,
+  "min_people": 2
+ },
+ {
+  "key": "reframe_no",
+  "name": "Turning a no into a test",
+  "definition": "After a no, the reply treats it as a test, a phase, or something to try again.",
+  "short": "a no treated as a test",
+  "steps": [
+   "Asks",
+   "Says no or not now",
+   "Calls it a test",
+   "Asks again"
+  ],
+  "min_steps": 3,
+  "min_people": 2
+ },
+ {
+  "key": "apology_repeat",
+  "name": "Sorry, then again",
+  "definition": "A remark goes further than the moment, a quick sorry follows, and then the same kind of remark comes back.",
+  "short": "a remark, a sorry, and the remark again",
+  "steps": [
+   "Goes further",
+   "Says sorry",
+   "Replies",
+   "Says it again"
+  ],
+  "min_steps": 3,
+  "min_people": 2
+ },
+ {
+  "key": "probing",
+  "name": "Questions about money or ownership",
+  "definition": "Questions about a payment, a fee or who owns what come up again and again, often in a light or warm tone.",
+  "short": "questions about money or who owns what",
+  "steps": [
+   "Asks about money",
+   "Answers",
+   "Asks again",
+   "Adds a hint"
+  ],
+  "min_steps": 2,
+  "min_people": 2
+ },
+ {
+  "key": "tit_for_tat",
+  "name": "Hitting back, round after round",
+  "definition": "One side sends a hostile message, the other answers in kind or harder, and the first answers harder again.",
+  "short": "hitting back, round after round",
+  "steps": [
+   "Hostile message",
+   "Hits back",
+   "Harder again"
+  ],
+  "min_steps": 3,
+  "min_people": 2
+ },
+ {
+  "key": "criticism_cascade",
+  "name": "Criticism, defence, then contempt",
+  "definition": "One side criticises the other as a person, the reply defends or counters, then mockery or an eye-roll follows and one side goes quiet.",
+  "short": "criticism, defence, then mockery",
+  "steps": [
+   "Criticises the person",
+   "Defends or counters",
+   "Mocks or rolls eyes",
+   "Goes quiet"
+  ],
+  "min_steps": 3,
+  "min_people": 2
+ },
+ {
+  "key": "failed_repair",
+  "name": "A calm-down attempt that fails",
+  "definition": "One side asks to calm things down, the attempt is brushed off or turned back on them, and the fight picks up again.",
+  "short": "a calm-down attempt that fails",
+  "steps": [
+   "Calls for calm",
+   "Brushes it off",
+   "Fight resumes"
+  ],
+  "min_steps": 3,
+  "min_people": 2
+ },
+ {
+  "key": "pile_on",
+  "name": "Many messages on one person",
+  "definition": "One member criticises a target, others join on the same target, the target defends, and more members join.",
+  "short": "many messages on one member",
+  "steps": [
+   "Criticises someone",
+   "Others join in",
+   "Defends",
+   "More join"
+  ],
+  "min_steps": 3,
+  "min_people": 3
+ },
+ {
+  "key": "scapegoating",
+  "name": "Blame that lands on one member",
+  "definition": "After a loss or a mistake, blame settles on one member, others repeat it, and that member is left alone.",
+  "short": "blame that lands on one member",
+  "steps": [
+   "A loss or mistake",
+   "Blames one member",
+   "Others repeat it",
+   "Left alone"
+  ],
+  "min_steps": 3,
+  "min_people": 3
+ },
+ {
+  "key": "ignored_in_group",
+  "name": "A member nobody answers",
+  "definition": "A member posts, nobody replies, the talk moves on, and the member goes quiet or leaves.",
+  "short": "a member nobody answers",
+  "steps": [
+   "Posts",
+   "Nobody replies",
+   "Talk moves on",
+   "Goes quiet"
+  ],
+  "min_steps": 3,
+  "min_people": 3
+ },
+ {
+  "key": "help_unanswered",
+  "name": "A request for help with no answer",
+  "definition": "A member asks the group for help, nobody answers, and the member asks again or gives up.",
+  "short": "a request for help with no answer",
+  "steps": [
+   "Asks for help",
+   "No answer",
+   "Asks again or drops it"
+  ],
+  "min_steps": 3,
+  "min_people": 3
+ },
+ {
+  "key": "dissent_shut_down",
+  "name": "A doubt that gets shut down",
+  "definition": "A member voices a doubt, it is dismissed or mocked, the member goes quiet, and the group agrees.",
+  "short": "a doubt that gets shut down",
+  "steps": [
+   "Voices a doubt",
+   "Dismissed or mocked",
+   "Goes quiet",
+   "Group agrees"
+  ],
+  "min_steps": 3,
+  "min_people": 3
+ },
+ {
+  "key": "mood_spread",
+  "name": "A tone that spreads",
+  "definition": "One member's negative tone is matched by the next replies, then more members take it up and the whole stretch shifts.",
+  "short": "a tone that spreads",
+  "steps": [
+   "A negative message",
+   "Replies match it",
+   "More take it up"
+  ],
+  "min_steps": 3,
+  "min_people": 3
+ },
+ {
+  "key": "us_vs_them",
+  "name": "Us against them",
+  "definition": "A shared view gets stronger, an outside group is named with labels, and anyone who disagrees is attacked.",
+  "short": "us against them",
+  "steps": [
+   "Shared view",
+   "Stronger wording",
+   "Names an outside group",
+   "Attacks disagreement"
+  ],
+  "min_steps": 3,
+  "min_people": 2
+ },
+ {
+  "key": "ultimatum_ladder",
+  "name": "Demand, threat, bigger threat",
+  "definition": "One side makes a demand, is refused, then threatens, then makes a bigger threat or leaves.",
+  "short": "a demand, a threat and a bigger threat",
+  "steps": [
+   "Makes a demand",
+   "Refuses",
+   "Threatens",
+   "Bigger threat or exit"
+  ],
+  "min_steps": 3,
+  "min_people": 2
+ },
+ {
+  "key": "tilt_spiral",
+  "name": "Mistake, blame, blame back, quit",
+  "definition": "In a game, a mistake is called out, blame is passed around, blame comes back, and someone mutes or leaves.",
+  "short": "mistake, blame, blame back and an exit",
+  "steps": [
+   "Calls out a mistake",
+   "Passes blame",
+   "Blame comes back",
+   "Mutes or leaves"
+  ],
+  "min_steps": 3,
+  "min_people": 2
+ },
+ {
+  "key": "insult_after_missed_promise",
+  "name": "Insult after a missed promise",
+  "definition": "A promise is not kept. The other side answers the delay with insults aimed at the person, not at the task.",
+  "short": "an insult after a missed promise",
+  "steps": [
+   "Promises",
+   "Points at the delay",
+   "Says always or never",
+   "Insults the person"
+  ],
+  "min_steps": 3,
+  "min_people": 2
+ },
+ {
+  "key": "contempt_after_question",
+  "name": "Contempt after a question",
+  "definition": "One side asks a plain question about where they stand. The answer comes as contempt and rejection instead of information.",
+  "short": "contempt after a question",
+  "steps": [
+   "Asks a direct question",
+   "Complains about the asking",
+   "Insults or rejects",
+   "Asks to pause"
+  ],
+  "min_steps": 3,
+  "min_people": 2
+ },
+ {
+  "key": "conditional_threat",
+  "name": "Conditional threat",
+  "definition": "A demand for an answer is followed by an if-then message: do or say this, and a harsh consequence will follow.",
+  "short": "a demand with an if-then consequence",
+  "steps": [
+   "Demands an answer",
+   "States a limit",
+   "If-then message",
+   "Goes quiet"
+  ],
+  "min_steps": 3,
+  "min_people": 2
+ },
+ {
+  "key": "pressure_to_hostility",
+  "name": "Pressure to hostility",
+  "definition": "A request is repeated after a no, and the wording turns rude or dismissive without yet becoming an insult.",
+  "short": "pressure that turns hostile",
+  "steps": [
+   "Asks",
+   "Says no",
+   "Asks again with a jab",
+   "Repeats the no",
+   "Brushes the no aside"
+  ],
+  "min_steps": 3,
+  "min_people": 2
+ },
+ {
+  "key": "debt_then_attack",
+  "name": "Debt, then attack",
+  "definition": "Help given in the past is put forward as a debt. When the other side pushes back, the words turn to their character.",
+  "short": "a favour held up as a debt, then an attack",
+  "steps": [
+   "Points at a favour",
+   "Pushes back",
+   "Holds it up as a debt",
+   "Attacks the person"
+  ],
+  "min_steps": 3,
+  "min_people": 2
+ }
+]

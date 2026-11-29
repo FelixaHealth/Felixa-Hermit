@@ -7,6 +7,7 @@ Real chats are stored with people masked as P1, P2 and only with the consent fla
 from __future__ import annotations
 import contextlib, json, os, re, sqlite3, time
 import config
+import teach_patterns as P
 import teach_reading as R
 
 PATH = os.environ.get("HERMIT_TEACH_DB") or os.path.join(config.DATA, "teach.db")
@@ -61,17 +62,47 @@ def conn():
         PRIMARY KEY(item_id, block, teacher));
     CREATE TABLE IF NOT EXISTS skips(item_id TEXT NOT NULL REFERENCES items(id) ON DELETE CASCADE, teacher TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY(item_id, teacher));
     CREATE INDEX IF NOT EXISTS ix_items_rank ON items(rank);
+    CREATE TABLE IF NOT EXISTS raters(email TEXT PRIMARY KEY, rid TEXT NOT NULL UNIQUE, created INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS pattern_answers(item_id TEXT NOT NULL REFERENCES items(id) ON DELETE CASCADE, teacher TEXT NOT NULL, patterns TEXT NOT NULL,
+        ms INTEGER NOT NULL DEFAULT 0, ts INTEGER NOT NULL, PRIMARY KEY(item_id, teacher));
     """)
-    cols = {r[1] for r in c.execute("PRAGMA table_info(items)")}
-    if "stages" not in cols:
-        c.execute("ALTER TABLE items ADD COLUMN stages TEXT NOT NULL DEFAULT '[]'")
-    if "lang" not in cols:
-        c.execute("ALTER TABLE items ADD COLUMN lang TEXT NOT NULL DEFAULT ''")
+    for col, ddl in (("stages", "TEXT NOT NULL DEFAULT '[]'"), ("lang", "TEXT NOT NULL DEFAULT ''"),
+                     ("gold", "TEXT"),                                          # the owner's known answer (calibration items); never sent to raters
+                     ("suggestions", "TEXT NOT NULL DEFAULT '[]'")):
+        if col not in {r[1] for r in c.execute("PRAGMA table_info(items)")}:
+            try:
+                c.execute(f"ALTER TABLE items ADD COLUMN {col} {ddl}")
+            except sqlite3.OperationalError as e:                               # two threads or processes set up the same file at once: the other one added the column first
+                if "duplicate column name" not in str(e):
+                    raise
     c.execute("CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL)")
+    _migrate_raters(c)
     for r in c.execute("SELECT id, messages FROM items WHERE lang=''").fetchall():          # older items get their language once
         c.execute("UPDATE items SET lang=? WHERE id=?", (detect_lang(json.loads(r["messages"])), r["id"]))
     c.commit()
     return c
+
+
+def _migrate_raters(c):
+    """Every person who ever taught gets a rater ID (RTR-001, RTR-002 ...), in the order they first appeared. Answers keep their e-mail key, so nothing is lost."""
+    rows = c.execute("""SELECT email, MIN(ts) ts FROM (SELECT email, added ts FROM teachers UNION ALL SELECT teacher, ts FROM answers UNION ALL SELECT teacher, ts FROM skips
+                        UNION ALL SELECT teacher, ts FROM pattern_answers) WHERE email NOT IN (SELECT email FROM raters) GROUP BY email ORDER BY ts, email""").fetchall()
+    for r in rows:
+        _rid(c, r["email"], r["ts"])
+
+
+def _rid(c, email: str, ts: int | None = None) -> str:
+    email = email.lower()
+    for _ in range(5):
+        r = c.execute("SELECT rid FROM raters WHERE email=?", (email,)).fetchone()
+        if r:
+            return r["rid"]
+        n = c.execute("SELECT COALESCE(MAX(CAST(SUBSTR(rid, 5) AS INTEGER)), 0) FROM raters").fetchone()[0] + 1
+        try:
+            c.execute("INSERT INTO raters VALUES(?,?,?)", (email, f"RTR-{n:03d}", ts or int(time.time())))
+        except sqlite3.IntegrityError:
+            continue
+    raise RuntimeError("could not give a rater ID")
 
 
 @contextlib.contextmanager
@@ -88,6 +119,7 @@ def db():
 def add_teacher(email: str, by: str):
     with db() as c:
         c.execute("INSERT OR IGNORE INTO teachers VALUES(?,?,?)", (email.lower(), int(time.time()), by))
+        _rid(c, email)
 
 def remove_teacher(email: str):
     with db() as c:
@@ -100,6 +132,24 @@ def is_teacher(email: str) -> bool:
 def teachers() -> list[str]:
     with db() as c:
         return [r["email"] for r in c.execute("SELECT email FROM teachers ORDER BY email")]
+
+
+# ---- raters: a stable ID per person. The e-mail stays in this file and is never exported or shown to other raters.
+def rater_id(email: str) -> str:
+    with db() as c:
+        return _rid(c, email)
+
+
+def rater_table() -> list[dict]:
+    """Every rater ever, oldest ID first: {rater_id, email, invited}. Owner use only. invited means the person is on the invited list now (the owner rates without being invited)."""
+    with db() as c:
+        inv = {r[0] for r in c.execute("SELECT email FROM teachers")}
+        return [{"rater_id": r["rid"], "email": r["email"], "invited": r["email"] in inv} for r in c.execute("SELECT rid, email FROM raters ORDER BY rid")]
+
+
+def rid_map() -> dict:
+    with db() as c:
+        return {r["email"]: r["rid"] for r in c.execute("SELECT email, rid FROM raters")}
 
 
 # ---- items
@@ -132,8 +182,10 @@ def _clean_marks(m: dict, n: int) -> dict:
 
 
 def add_item(item_id: str, source: str, messages: list[dict], a: dict, b: dict, reader_a: str = "ollama", reader_b: str = "claude",
-             consent: bool = False, pattern: str | None = None, rank: int | None = None, stages: list | None = None) -> bool:
-    """Returns False when the item is already there. Real chats need consent and are masked here, whatever the caller did."""
+             consent: bool = False, pattern: str | None = None, rank: int | None = None, stages: list | None = None,
+             suggestions: list | None = None, gold: dict | None = None) -> bool:
+    """Returns False when the item is already there. Real chats need consent and are masked here, whatever the caller did.
+    suggestions: what a reader said about the pattern, [{reader, pattern, why}]. gold: the owner's known answer for a calibration item (see clean_gold)."""
     if source not in SOURCES:
         raise ValueError("source must be sample or real")
     if source == "real" and not consent:
@@ -157,10 +209,47 @@ def add_item(item_id: str, source: str, messages: list[dict], a: dict, b: dict, 
             return False
         if rank is None:
             rank = (c.execute("SELECT COALESCE(MAX(rank),0) FROM items").fetchone()[0]) + 1
-        c.execute("INSERT INTO items(id,source,consent,messages,reader_a,reader_b,a,b,pattern,blocks,held_out,rank,created,stages,lang) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        c.execute("INSERT INTO items(id,source,consent,messages,reader_a,reader_b,a,b,pattern,blocks,held_out,rank,created,stages,lang,suggestions,gold) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                   (item_id, source, int(bool(consent)), json.dumps(msgs), reader_a, reader_b, json.dumps(a), json.dumps(b), pattern,
-                   json.dumps(blocks), int(R.held_out(item_id)), rank, int(time.time()), json.dumps(stages), detect_lang(msgs)))
+                   json.dumps(blocks), int(R.held_out(item_id)), rank, int(time.time()), json.dumps(stages), detect_lang(msgs),
+                   json.dumps(P.clean_suggestions(suggestions)), json.dumps(clean_gold(gold, n)) if gold else None))
     return True
+
+
+def clean_gold(gold, n: int) -> dict:
+    """The owner's known answer for a chat of n messages: {tie: {T, I, E, B}, th: {tox, hr}, pattern: 'none' | [keys]}. Marks are message positions from 0."""
+    if not isinstance(gold, dict):
+        raise ValueError("gold must be an object")
+    out = {"tie": clean_own(gold.get("tie"), n, "tie"), "th": clean_own(gold.get("th"), n, "th")}
+    if gold.get("pattern") is not None:
+        out["pattern"] = P.clean(gold["pattern"])
+    return out
+
+
+def gold_from_answers(item_id: str, teacher: str) -> dict:
+    """The known answer taken from one person's own answers on the chat (the owner's): both blocks must be answered; the pattern comes along when they gave one."""
+    it = get_item(item_id)
+    if not it:
+        raise LookupError("no such item")
+    with db() as c:
+        ans = {r["block"]: truth(it, r["block"], r["choice"], json.loads(r["own"]) if r["own"] else None)
+               for r in c.execute("SELECT block, choice, own FROM answers WHERE item_id=? AND teacher=?", (item_id, teacher.lower()))}
+        pat = _my_pattern(c, item_id, teacher)
+    if set(ans) != set(BLOCKS):
+        raise ValueError("Answer both blocks on this chat first, then use your answers as the known answer.")
+    gold = {"tie": {k: v for k, v in ans["tie"].items() if v is not None and v != []}, "th": ans["th"]}
+    if pat is not None:
+        gold["pattern"] = pat
+    return gold
+
+
+def set_gold(item_id: str, gold: dict | None):
+    """Makes an item a known-answer item (or an ordinary one again with None). Gold items leave the training and held-out files."""
+    it = get_item(item_id)
+    if not it:
+        raise LookupError("no such item")
+    with db() as c:
+        c.execute("UPDATE items SET gold=? WHERE id=?", (json.dumps(clean_gold(gold, len(it["messages"]))) if gold else None, item_id))
 
 
 def freeze_answers(item_id: str) -> int:
@@ -203,6 +292,8 @@ def _row(r) -> dict:
     d = dict(r)
     for k in ("messages", "a", "b", "blocks", "stages"):
         d[k] = json.loads(d[k])
+    d["suggestions"] = json.loads(d.get("suggestions") or "[]")
+    d["gold"] = json.loads(d["gold"]) if d.get("gold") else None
     d["held_out"] = bool(d["held_out"])
     return d
 
@@ -251,6 +342,7 @@ def queue_for(teacher: str, limit: int = 1) -> list[dict]:
             if len(ans) < 2:
                 d = _row(r)
                 d["answered"] = ans
+                d["my_pattern"] = _my_pattern(c, r["id"], teacher)
                 d["left_by_other"] = r["id"] in theirs
                 d["skipped_by_me"] = r["id"] in mine
                 (later if r["id"] in mine else out).append(d)
@@ -287,6 +379,7 @@ def item_for(teacher: str, item_id: str) -> dict | None:
             return None
         d = _row(r)
         d["answered"] = _answered(c, item_id, teacher.lower())
+        d["my_pattern"] = _my_pattern(c, item_id, teacher.lower())
         d["left_by_other"] = bool(c.execute("SELECT 1 FROM skips WHERE item_id=? AND teacher!=?", (item_id, teacher.lower())).fetchone())
         d["skipped_by_me"] = bool(c.execute("SELECT 1 FROM skips WHERE item_id=? AND teacher=?", (item_id, teacher.lower())).fetchone())
     return d
@@ -357,6 +450,51 @@ def clean_own(own, n: int, block: str) -> dict:
     return out
 
 
+def _my_pattern(c, item_id: str, teacher: str):
+    """This rater's pattern answer on the item: None (not answered), 'none' or a list of keys."""
+    r = c.execute("SELECT patterns FROM pattern_answers WHERE item_id=? AND teacher=?", (item_id, teacher.lower())).fetchone()
+    return json.loads(r["patterns"]) if r else None
+
+
+def has_tie(marks: dict) -> bool:
+    """A pattern needs a T, an I and an E. A single message is a mark, not a pattern."""
+    return all(marks.get(k) is not None for k in ("T", "I", "E"))
+
+
+def _pattern_ok(c, it: dict, teacher: str) -> bool:
+    """True when this rater's own answer on the marks block has all of T, I and E."""
+    r = c.execute("SELECT choice, own FROM answers WHERE item_id=? AND block='tie' AND teacher=?", (it["id"], teacher.lower())).fetchone()
+    if not r:
+        return False
+    return has_tie(truth(it, "tie", r["choice"], json.loads(r["own"]) if r["own"] else None))
+
+
+def pattern_ok(item_id: str, teacher: str) -> bool:
+    it = get_item(item_id)
+    if not it:
+        return False
+    with db() as c:
+        return _pattern_ok(c, it, teacher)
+
+
+def save_pattern(item_id: str, teacher: str, patterns, ms: int = 0):
+    """The rater names the patterns the chat shows ('none' or a list of library keys). Only when their own marks have a T, an I and an E."""
+    stored = P.clean(patterns)
+    it = get_item(item_id)
+    if not it:
+        raise LookupError("no such item")
+    with db() as c:
+        if not _pattern_ok(c, it, teacher):
+            raise ValueError("A pattern needs a T, an I and an E. Mark them first.")
+        c.execute("INSERT OR REPLACE INTO pattern_answers VALUES(?,?,?,?,?)", (item_id, teacher.lower(), json.dumps(stored), max(0, min(int(ms or 0), 3_600_000)), int(time.time())))
+        c.execute("DELETE FROM skips WHERE item_id=? AND teacher=?", (item_id, teacher.lower()))
+
+
+def undo_pattern(item_id: str, teacher: str) -> bool:
+    with db() as c:
+        return c.execute("DELETE FROM pattern_answers WHERE item_id=? AND teacher=?", (item_id, teacher.lower())).rowcount > 0
+
+
 def save_answer(item_id: str, block: str, teacher: str, choice: str, own=None, ms: int = 0):
     if block not in BLOCKS:
         raise ValueError("unknown block")
@@ -372,13 +510,19 @@ def save_answer(item_id: str, block: str, teacher: str, choice: str, own=None, m
     if choice == "n":
         stored = json.dumps(clean_own(own, n, block))
     with db() as c:
+        _rid(c, teacher)
         c.execute("INSERT OR REPLACE INTO answers VALUES(?,?,?,?,?,?,?)", (item_id, block, teacher.lower(), choice, stored, max(0, min(int(ms or 0), 3_600_000)), int(time.time())))
         c.execute("DELETE FROM skips WHERE item_id=? AND teacher=?", (item_id, teacher.lower()))      # answering it for real ends the "not sure"
+        if block == "tie" and not _pattern_ok(c, it, teacher):                                      # the marks changed: a pattern needs a T, an I and an E
+            c.execute("DELETE FROM pattern_answers WHERE item_id=? AND teacher=?", (item_id, teacher.lower()))
 
 
 def undo_answer(item_id: str, block: str, teacher: str) -> bool:
     with db() as c:
-        return c.execute("DELETE FROM answers WHERE item_id=? AND block=? AND teacher=?", (item_id, block, teacher.lower())).rowcount > 0
+        gone = c.execute("DELETE FROM answers WHERE item_id=? AND block=? AND teacher=?", (item_id, block, teacher.lower())).rowcount > 0
+        if block == "tie":
+            c.execute("DELETE FROM pattern_answers WHERE item_id=? AND teacher=?", (item_id, teacher.lower()))
+        return gone
 
 
 # ---- export (training happens on the owner's Mac)
@@ -401,13 +545,19 @@ def truth(item: dict, block: str, choice: str, own: dict | None) -> dict:
 
 
 def export_rows(held_out: bool) -> list[dict]:
-    """One row per item and block, the latest answer winning. Training takes held_out=False, the check takes held_out=True. Only real chats with consent leave."""
+    """One row per item and block, the latest answer winning. Training takes held_out=False, the check takes held_out=True. Only real chats with consent leave.
+    Known-answer (gold) items stay out. The first eleven fields never change; rater_ids (the rater of each answer, newest first, as many as `answers`) and
+    patterns (every rater's pattern answer: {rater_id, patterns: 'none' or a list of keys}) are added. E-mail addresses never leave."""
     rows = []
     with db() as c:
-        for r in c.execute("SELECT * FROM items WHERE held_out=? AND (source='sample' OR consent=1) ORDER BY rank", (int(held_out),)):
+        rid = {r["email"]: r["rid"] for r in c.execute("SELECT email, rid FROM raters")}
+        skipped = "SELECT teacher FROM skips WHERE item_id=?"
+        for r in c.execute("SELECT * FROM items WHERE held_out=? AND gold IS NULL AND (source='sample' OR consent=1) ORDER BY rank", (int(held_out),)):
             it = _row(r)
+            pats = [{"rater_id": rid.get(p["teacher"], ""), "patterns": json.loads(p["patterns"])} for p in
+                    c.execute(f"SELECT teacher, patterns FROM pattern_answers WHERE item_id=? AND teacher NOT IN ({skipped}) ORDER BY ts DESC", (it["id"], it["id"]))]
             for block in BLOCKS:
-                a = c.execute("SELECT choice, own, teacher, ts, ms FROM answers WHERE item_id=? AND block=? AND teacher NOT IN (SELECT teacher FROM skips WHERE item_id=?) ORDER BY ts DESC", (it["id"], block, it["id"])).fetchall()
+                a = c.execute(f"SELECT choice, own, teacher, ts, ms FROM answers WHERE item_id=? AND block=? AND teacher NOT IN ({skipped}) ORDER BY ts DESC", (it["id"], block, it["id"])).fetchall()
                 if not a:
                     continue
                 last = a[0]
@@ -415,5 +565,7 @@ def export_rows(held_out: bool) -> list[dict]:
                 rows.append({"id": it["id"], "block": block, "source": it["source"], "held_out": it["held_out"], "messages": it["messages"],
                              "target": truth(it, block, last["choice"], own), "choice": last["choice"], "readers": [it["reader_a"], it["reader_b"]],
                              "reader_marks": [{k: it["a"].get(k) for k in KINDS[block]}, {k: it["b"].get(k) for k in KINDS[block]}],
-                             "answers": len(a), "decision_ms": last["ms"]})
+                             "answers": len(a), "decision_ms": last["ms"],
+                             "rater_ids": [rid.get(x["teacher"], "") for x in a], "patterns": pats,
+                             "teacher_answers": [{"rater": rid.get(x["teacher"], ""), "target": truth(it, block, x["choice"], json.loads(x["own"]) if x["own"] else None)} for x in a]})
     return rows
