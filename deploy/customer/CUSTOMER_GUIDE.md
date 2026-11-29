@@ -3,7 +3,7 @@
 One page. Takes about a minute.
 
 ## 1. Open it
-Go to the address you received: **{{ADDRESS}}**
+Go to the address in the message we sent you.
 Type your access code, then press **Open**.
 The code looks like `pond-crane-heron-6403`. Capital letters and spaces do not matter.
 
@@ -41,4 +41,4 @@ Press the Hermit logo any time to return to the welcome screen.
 - **Something not working?** Close and reopen the app. If the code is refused, ask us for a new one.
 - **The Gold button** (bottom of the left menu) switches between the dark gold look and the plain look.
 
-Contact: {{YOUR_EMAIL}}
+Questions? Reply to the message we sent you.
