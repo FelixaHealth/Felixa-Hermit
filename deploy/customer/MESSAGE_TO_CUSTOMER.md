@@ -23,6 +23,8 @@ Your trial runs until {{TRIAL_END}}. During the trial everything is free.
 
 What to try first: press the + next to Analysis, choose Uploaded, pick a chat file and press Run. Hermit shows where a conversation heats up and where someone calms it down.
 
+Hermit points out where to look, and a person decides what to do. It can miss things, so please do not use it alone to ban, mute or punish anyone.
+
 Your chat stays private. Hermit reads it, shows you the result, and deletes your upload. We keep counts only, such as how many messages were read, and never the words.
 
 Share the code only with the people on your team. If the code stops working or you want a new one, tell us and we will send a new code the same day.

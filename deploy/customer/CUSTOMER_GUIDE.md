@@ -36,6 +36,7 @@ If your browser offers no Install button, you can still use Hermit in the browse
 Press the Hermit logo any time to return to the welcome screen.
 
 ## Good to know
+- **Hermit points out where to look. A person decides what to do.** It finds patterns and early signs, and it can miss things. Do not use it alone to ban, mute or punish anyone.
 - **Your chat is private.** Hermit reads it, shows the result, and deletes your upload. Hermit keeps counts only (how many messages were read), never the words.
 - **The code is for your team only.** Anyone who has it can open Hermit for your organization.
 - **Something not working?** Close and reopen the app. If the code is refused, ask us for a new one.
