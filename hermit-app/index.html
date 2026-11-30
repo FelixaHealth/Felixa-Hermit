@@ -8690,5 +8690,101 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
  document.addEventListener('ptb-result',refresh); refresh(); probe();
 })();
 </script>
+<!-- Hermit at work: while the engine or the AI is busy, a small card shows Hermit deciphering code, with the step it is on. It only watches for work; it changes nothing the app does. -->
+<style id="hm-busy-css">
+#hm-busy{position:fixed;left:50%;bottom:24px;z-index:4000;width:min(400px,calc(100vw - 24px));box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:12px 16px 12px 12px;border-radius:16px;border:1px solid rgba(236,198,128,.42);background:rgba(16,16,15,.95);box-shadow:0 10px 36px rgba(0,0,0,.55),0 0 28px rgba(220,154,74,.16);color:#f3f6fb;pointer-events:none;opacity:0;transform:translate(-50%,14px);transition:opacity .35s ease,transform .35s ease}
+#hm-busy[hidden]{display:none}
+#hm-busy.hb-on{opacity:1;transform:translate(-50%,0)}
+#hm-busy .hb-mark{position:relative;flex:0 0 auto;width:64px;height:64px;display:flex;align-items:center;justify-content:center}
+#hm-busy .hb-ring{position:absolute;left:-3px;top:-3px;right:-3px;bottom:-3px;border-radius:50%;border:1.5px solid transparent;border-top-color:#ecc680;border-right-color:rgba(220,154,74,.45);animation:hbSpin 1.5s linear infinite}
+#hm-busy .hb-logo{width:56px;height:56px;border-radius:50%;object-fit:cover;filter:drop-shadow(0 0 8px rgba(220,154,74,.5));animation:hbPulse 2.2s ease-in-out infinite}
+#hm-busy .hb-txt{min-width:0;flex:1;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+#hm-busy .hb-log{font-size:11.5px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:rgba(236,198,128,.5)}
+#hm-busy .hb-log div{overflow:hidden;text-overflow:ellipsis;animation:hbIn .4s ease both}
+#hm-busy .hb-log b{font-weight:400;color:#6fcf97;margin-right:6px}
+#hm-busy .hb-line{font-size:14.5px;line-height:1.4;letter-spacing:.02em;white-space:nowrap;overflow:hidden;color:#f6efe2}
+#hm-busy .hb-line .ar{color:#dc9a4a;margin-right:6px}
+#hm-busy .hb-line i{font-style:normal;color:#dc9a4a}
+#hm-busy .hb-line .cur{display:inline-block;width:.55em;height:1em;margin-left:2px;vertical-align:-2px;background:#dc9a4a;animation:hbBlink 1s steps(2,end) infinite}
+#hm-busy .hb-code{margin-top:5px;font-size:11px;line-height:1.2;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:rgba(220,154,74,.62)}
+#hm-busy .hb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@keyframes hbSpin{to{transform:rotate(360deg)}}
+@keyframes hbPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes hbBlink{to{visibility:hidden}}
+@keyframes hbIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media (max-width:700px){#hm-busy{bottom:84px}}
+@media (prefers-reduced-motion:reduce){#hm-busy,#hm-busy.hb-on{transition:none}#hm-busy .hb-ring,#hm-busy .hb-logo,#hm-busy .hb-line .cur,#hm-busy .hb-log div{animation:none}}
+</style>
+<div id="hm-busy" hidden>
+  <div class="hb-mark" aria-hidden="true"><span class="hb-ring"></span><img class="hb-logo" id="hb-logo" alt=""></div>
+  <div class="hb-txt"><div class="hb-log" id="hb-log" aria-hidden="true"></div><div class="hb-line" id="hb-line" aria-hidden="true"></div><div class="hb-code" id="hb-code" aria-hidden="true"></div></div>
+  <span class="hb-sr" id="hb-sr" role="status" aria-live="polite"></span>
+</div>
+<script>/* Hermit at work: the card above shows while the engine reads or the AI thinks, with the step it is on. It has its own script, so it can never stop the app from working. */
+(function(){
+  var box=document.getElementById('hm-busy'); if(!box) return;
+  var logEl=document.getElementById('hb-log'), line=document.getElementById('hb-line'), code=document.getElementById('hb-code'), sr=document.getElementById('hb-sr'), logo=document.getElementById('hb-logo');
+  var reduce=false; try{ reduce=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
+  var GL='01<>/\\|[]{}#$%&*+=?~ΛΣΔΩ', n=0, shown=false, shownAt=0, tShow=0, tHide=0, tDraw=0, tStep=0;
+  /* what the app is doing, in plain steps. The engine reports its own steps while it analyses; the other waits go through a short list of steps. */
+  var LISTS={
+    add:['Adding your chat','Reading the messages','Finding who is speaking','Putting messages in order','Still working'],
+    scrape:['Reaching the link','Reading the comments','Adding them to your sources','Still working'],
+    ai:['Thinking it through','Reading the text closely','Weighing the wording','Writing it up','Still working'],
+    analyse:['Getting ready'],
+    save:['Saving'],
+    result:['Saving the result'],
+    work:['Working on it','Still working']
+  };
+  var MAP={'Waiting to start':'Getting ready','Choosing the messages':'Choosing the messages','Checking for words about danger':'Analyzing conversations','Looking for named patterns':'Analyzing patterns','Looking for patterns':'Analyzing patterns','Reading with Hermit':'Analyzing escalation points','Writing the big picture':'Weighing the big picture','Writing the result':'Saving the result','Finding out how the chat is written':'Recognizing the chat format','Putting the messages in order':'Putting messages in order'};
+  var active=[], kind='work', li=0, cur='', done=[], detail='', realAt=0, t0=0, hold=0, pending='', lastGlitch=0;
+  function rnd(){ return GL.charAt(Math.floor(Math.random()*GL.length)); }
+  function esc(c){ return c==='<'?'&lt;':c==='>'?'&gt;':c==='&'?'&amp;':c; }
+  function paintLog(){ logEl.textContent=''; for(var i=Math.max(0,done.length-2);i<done.length;i++){ var d=document.createElement('div'), t=document.createElement('b'); t.textContent='✓'; d.appendChild(t); d.appendChild(document.createTextNode(done[i])); logEl.appendChild(d); } }
+  function paintCode(){ if(detail){ code.textContent=detail; return; } var s='',i; for(i=0;i<32;i++) s+=rnd(); code.textContent=s; }
+  function draw(){
+    if(!cur) return; var now=Date.now()-t0, html='<span class="ar">›</span>', all=true, i, c, glitch=false;
+    if(all&&now>1800&&now-lastGlitch>2600){ lastGlitch=now; glitch=true; }
+    for(i=0;i<cur.length;i++){ c=cur.charAt(i); if(c===' '){ html+=' '; continue; }
+      if(now<260+i*42||(glitch&&Math.random()<.12)){ all=false; html+='<i>'+esc(rnd())+'</i>'; } else html+=esc(c); }
+    line.innerHTML=html+'<span class="cur"></span>'; paintCode();
+  }
+  function startDraw(){ if(reduce){ line.innerHTML='<span class="ar">›</span>'+esc(cur); paintCode(); return; } if(!tDraw) tDraw=setInterval(draw,70); draw(); }
+  function stopDraw(){ if(tDraw){ clearInterval(tDraw); tDraw=0; } }
+  function setStep(label){ if(!label||label===cur) return; if(cur&&done[done.length-1]!==cur) done.push(cur); if(done.length>8) done.shift(); cur=label; t0=Date.now(); lastGlitch=0; paintLog(); if(shown) startDraw(); }
+  function nextTimed(){ if(Date.now()-realAt<2600) return; var L=LISTS[kind]||LISTS.work; if(li<L.length-1){ li++; setStep(L[li]); } }
+  function setKind(k){ if(k===kind&&cur) return; kind=k; li=0; detail=''; if(Date.now()-realAt>=2600||!cur) setStep((LISTS[k]||LISTS.work)[0]); }
+  function feed(j){ try{ var pr=j&&j.progress; if(!pr||!pr.stage||pr.stage==='Done') return; var st=String(pr.stage), head=st.split(/[:.]/)[0].trim(), rest=st.slice(head.length).replace(/^[:.\s]+|[.\s]+$/g,'');
+      realAt=Date.now(); detail=(pr.total>1&&pr.done>=0)?(Number(pr.done).toLocaleString('en-US')+' of '+Number(pr.total).toLocaleString('en-US')):rest; setStep(MAP[head]||head); }catch(e){} }
+  function show(){ tShow=0; if(shown||n<=0) return;
+    try{ var src=document.querySelector('.mbar-logo'); if(src&&src.src&&logo.src!==src.src) logo.src=src.src; }catch(e){}
+    shown=true; shownAt=Date.now(); box.hidden=false; paintLog(); sr.textContent='Hermit is working: '+(cur||'getting ready')+'.'; startDraw();
+    if(!tStep) tStep=setInterval(nextTimed,2000); setTimeout(function(){ if(shown) box.classList.add('hb-on'); },20); }
+  function reset(){ cur=''; done=[]; detail=''; li=0; kind='work'; realAt=0; logEl.innerHTML=''; line.innerHTML=''; code.textContent=''; }
+  function hide(){ tHide=0; if(!shown||n>0) return; var wait=shownAt+1600-Date.now(); if(wait>0){ tHide=setTimeout(hide,wait); return; }
+    shown=false; box.classList.remove('hb-on'); sr.textContent='';
+    setTimeout(function(){ if(!shown){ box.hidden=true; stopDraw(); if(tStep){ clearInterval(tStep); tStep=0; } reset(); } },380); }
+  function begin(k){ k=k||'work'; n++; active.push(k); if(tHide){ clearTimeout(tHide); tHide=0; } setKind(k); if(!shown&&!tShow) tShow=setTimeout(show,350); }
+  function end(k){ k=k||'work'; n=Math.max(0,n-1); var i=active.lastIndexOf(k); if(i>=0) active.splice(i,1); if(n===0){ if(tShow){ clearTimeout(tShow); tShow=0; if(!shown) reset(); } if(shown&&!tHide) tHide=setTimeout(hide,1200); } }
+  window.HermitBusy={begin:begin,end:end};
+  /* the engine's slow calls: adding a file, starting an analysis, waiting for its result, reading a link, saving */
+  function kindOf(u,m){ try{ if(/\/api\/upload(?:[?#]|$)/.test(u)||/\/api\/sources\/upload(?:[?#]|$)/.test(u)) return 'add';
+      if(/\/api\/sources\/scrape(?:[?#]|$)/.test(u)) return 'scrape';
+      if(/\/api\/(?:analyse|jobs\/)/.test(u)||/\/api\/sources\/[^\/?#]+\/analyse/.test(u)) return 'analyse';
+      if(/\/api\/uploads\/[^\/?#]+\/messages/.test(u)) return 'result';
+      if(/\/api\/sources\/keys/.test(u)&&m!=='GET') return 'save'; }catch(e){} return ''; }
+  try{ var of=window.fetch; if(typeof of==='function'){ window.fetch=function(input,init){
+      var u='', m='GET'; try{ u=typeof input==='string'?input:(input&&input.url)||String(input||''); m=String((init&&init.method)||(input&&input.method)||'GET').toUpperCase(); }catch(e){}
+      var p=of.apply(this,arguments), k=kindOf(u,m), jb=/\/api\/jobs\//.test(u);
+      if(k){ begin(k); p.then(function(r){ try{ if(jb&&r&&r.clone) r.clone().json().then(feed,function(){}); }catch(e){} end(k); },function(){ end(k); }); } return p; }; } }catch(e){}
+  /* the AI's calls (reading a policy, research, summaries) */
+  function wrapClaude(){ try{ var c=window.claude; if(!c||typeof c.use!=='function'||c.use.__hb) return !!(c&&c.use&&c.use.__hb);
+      var ou=c.use; var nu=function(name){ var r=ou.apply(this,arguments); if(name!=='sample') return r;
+        return Promise.resolve(r).then(function(fn){ if(typeof fn!=='function') return fn;
+          return function(){ begin('ai'); var q; try{ q=fn.apply(this,arguments); }catch(e){ end('ai'); throw e; } Promise.resolve(q).then(function(){ end('ai'); },function(){ end('ai'); }); return q; }; }); };
+      nu.__hb=true; c.use=nu; return true; }catch(e){ return false; } }
+  if(!wrapClaude()){ var tries=0, iv=setInterval(function(){ if(wrapClaude()||++tries>20) clearInterval(iv); },500); }
+})();
+</script>
 </body>
 </html>
