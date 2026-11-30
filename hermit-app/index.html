@@ -7613,7 +7613,7 @@ show('radar');
         RS.msg='Checking quotes against the sources…'; paint();
         RS.drafts=verify(j.rows); RS.keep={}; RS.drafts.forEach(d=>{ RS.keep[d.label]=true; });
         RS.phase='done'; RS.msg=RS.drafts.length+' draft rows. Keep the ones you want, then save.';
-      }catch(e){ RS.phase='idle'; if(e&&e.web){ RS.msg=e.web; RS.ctl=null; paint(); return; } RS.msg=e&&e.code==='no_ai'?'Your Claude login is not available here. Open Hermit in claude.ai to use it.':e&&e.name==='AbortError'?'Research cancelled.':e&&e.code==='rate_limited'?'The AI is busy. Try again in a minute.':e&&e.code==='not_granted'?'The AI needs your permission. Start again and allow it.':'The AI answer could not be read. Start again.'; }
+      }catch(e){ RS.phase='idle'; if(e&&e.web){ RS.msg=e.web; RS.ctl=null; paint(); return; } RS.msg=e&&e.code==='no_ai'?((e.hermit&&e.message)||'Your Claude login is not available here. Open Hermit in claude.ai to use it.'):e&&e.name==='AbortError'?'Research cancelled.':e&&e.code==='rate_limited'?'The AI is busy. Try again in a minute.':e&&e.code==='not_granted'?'The AI needs your permission. Start again and allow it.':((e&&e.hermit&&e.message)||'The AI answer could not be read. Start again.'); }
       RS.ctl=null; paint(); }
     function saveDrafts(){
       const today=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'}); let n=0; const used=new Set();
@@ -7747,7 +7747,7 @@ show('radar');
         const tx=(r&&r.text)||'', i=tx.indexOf('{'), j=tx.lastIndexOf('}'); if(i<0||j<i) throw {code:'bad'}; const arr=JSON.parse(tx.slice(i,j+1)).rules||[]; const src=normT(p.text); let add=0, drop=0;
         arr.slice(0,12).forEach(x=>{ if(!x||typeof x.rule!=='string'||!STANCE.includes(x.stance)||!x.quote||!src.includes(normT(x.quote))){ drop++; return; } const ex=t.rules.find(y=>normT(y.rule)===normT(x.rule)); if(ex){ ex.stance=x.stance; ex.src='Detected'; ex.quote=x.quote; } else t.rules.push({id:'d'+Math.random().toString(36).slice(2,7),rule:x.rule.slice(0,60),stance:x.stance,src:'Detected',quote:x.quote}); add++; });
         t.rulesOk=false; p.msg=add+' rules found'+(drop?', '+drop+' dropped because the quote is not in your policy':'')+'. Check them, then confirm the checklist.';
-      }catch(e){ p.msg=e&&e.code==='no_ai'?'Your Claude login is not available here. Open Hermit in claude.ai.':'The AI answer could not be read. Try again.'; }
+      }catch(e){ p.msg=e&&e.code==='no_ai'?((e.hermit&&e.message)||'Your Claude login is not available here. Open Hermit in claude.ai.'):((e&&e.hermit&&e.message)||'The AI answer could not be read. Try again.'); }
       p.busy=false; paint(); }
     function policyPane(main){ const t=W.tmp, p=t.policy; const box=h('div',{class:'se2-box'}); box.append(h('div',{class:'note',text:'This is a written checklist for people. Felixa matches what it finds against the policies on the Policies page: the kinds of behaviour your community treats as a breach.'}));
       const cr=h('div',{class:'chips',role:'radiogroup','aria-label':'Written policy'}); ['Upload a file','Paste text','No written policy','Other'].forEach(m=>cr.append(h('span',{class:'chip'+(p.mode===m?' on':''),role:'radio','aria-checked':p.mode===m,tabindex:'0',onclick:()=>{ p.mode=m; paint(); }},m))); box.append(cr);
@@ -8775,6 +8775,32 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
  drop.addEventListener('drop',e=>{ const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f) run(f); });
  snap.addEventListener('click',()=>{ if(SNAP){ setPatternResult(SNAP,{source:'snapshot'},SNAPM); refresh(); } });
  document.addEventListener('ptb-result',refresh); refresh(); probe();
+})();
+</script>
+<script>/* Hermit AI on this computer: inside claude.ai the page already has the viewer's Claude login (window.claude). Served by the Hermit engine it has none, so the same call goes to the engine (POST /api/ai/read), which uses the Claude login of this computer or Ollama. Own script: it can never stop the app from working. */
+(function(){
+  if(window.claude||!/^https?:$/.test(location.protocol)) return;
+  var ok=null, tick=null; try{ tick=sessionStorage.getItem('hermit-ai-tick'); }catch(e){}
+  function probe(){ if(!ok) ok=fetch('/api/options',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ return !!(j&&j.patterns); },function(){ return false; }); return ok; }
+  function fail(code,msg){ var e=new Error(msg||code); e.code=code; e.hermit=true; return e; }
+  function call(prompt,eng,signal){
+    return fetch('/api/ai/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(eng?{prompt:prompt,engine:eng}:{prompt:prompt}),signal:signal}).then(function(r){
+      return r.json().then(function(j){ return {r:r,j:j}; },function(){ return {r:r,j:null}; }); });
+  }
+  function sample(prompt,opts){
+    var signal=opts&&opts.signal||undefined, eng=null; try{ if(tick) eng=JSON.parse(tick); }catch(e){}
+    return call(String(prompt),eng,signal).then(function(o){
+      var j=o.j;
+      if(j&&j.consent_needed){ var c=j.consent_needed, yes=false; try{ yes=window.confirm(c.text+'\n\nPress OK to allow it for this visit.'); }catch(e){}
+        if(!yes) throw fail('not_granted','The AI needs your permission. Start again and allow it.');
+        eng={key:c.engine,consent_cloud:true}; if(c.model) eng.model=c.model; try{ tick=JSON.stringify(eng); sessionStorage.setItem('hermit-ai-tick',tick); }catch(e){}
+        return call(String(prompt),eng,signal).then(function(o2){ return done(o2); }); }
+      return done(o); });
+  }
+  function done(o){ var j=o.j; if(o.r.ok&&j&&typeof j.text==='string') return {text:j.text};
+    if(o.r.status===429) throw fail('rate_limited',j&&j.message);
+    throw fail(j&&j.code==='no_ai'?'no_ai':'ai_failed',j&&j.message); }
+  window.claude={use:function(name){ return probe().then(function(on){ return on&&name==='sample'?sample:null; }); }};
 })();
 </script>
 <!-- Hermit at work: while the engine or the AI is busy, a small card shows Hermit deciphering code, with the step it is on. It only watches for work; it changes nothing the app does. -->

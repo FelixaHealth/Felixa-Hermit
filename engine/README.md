@@ -1308,6 +1308,8 @@ flags[i].categories: [id]      flags[i].in_focus: bool      // a flag outside th
 
 **GET /api/options** changes: `volumes[1]` and `volumes[2]` (`last`, `sample`) are `{key, label, min:1, max:20000, options:[10,20,50,100,200,500], default:100, hint}`; `limits` is `{max_upload_mb, max_messages:20000, min_messages:1, max_ai_messages:2000}`. Labels are in plain words (for example "Whole chat", "The latest messages", "An even spread of messages", "Local AI (Ollama)"). `POST /api/analyse` accepts `volume: {mode:"last"|"sample", n: 1..20000}` (anything else is a 422). The RESULT `summary` gains `volume: {mode, n?}`. Pattern wording: "Other patterns found" replaces "Other behaviours found" in notes and answers.
 
+**POST /api/ai/read** `{prompt (1..60000 characters), engine?: {key, model?, consent_cloud?}}` answers `{text, consent_needed, used}`. One AI answer for the Environment research of the Hermit app: inside claude.ai the page has its own Claude login (`window.claude`); served by this engine it has none, so the same call (`claude.use('sample')`) comes here. The engine choice and the cloud tick are those of the chat (Claude login through the `claude` command, else Ollama; the word rules cannot answer: `409 no_ai`). The tick text says that pasted pages, reviews, comments or policies are sent, and that no chat is. Nothing is stored or logged. Tests: `tests/test_ai_read.py`.
+
 **POST /api/chat** `{upload_id?, job_id?, message (1..1000), history:[{role:"user"|"assistant", text (<=1500)}] (up to 40, the last 10 used), engine?: {key, model?, consent_cloud?}, ai?: bool (default true), pattern_id?: str (the `uid` or the `id` of a pattern of the result: "Explain this pattern")}`
 -> 200
 ```
