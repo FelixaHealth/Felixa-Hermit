@@ -76,7 +76,9 @@ def conn():
                 if "duplicate column name" not in str(e):
                     raise
     c.execute("CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL)")
+    c.execute("CREATE TABLE IF NOT EXISTS rater_pools(email TEXT NOT NULL, pool TEXT NOT NULL, PRIMARY KEY(email, pool))")
     _migrate_raters(c)
+    _migrate_pools(c)
     for r in c.execute("SELECT id, messages FROM items WHERE lang=''").fetchall():          # older items get their language once
         c.execute("UPDATE items SET lang=? WHERE id=?", (detect_lang(json.loads(r["messages"])), r["id"]))
     c.commit()
@@ -116,14 +118,20 @@ def db():
 
 
 # ---- teachers
-def add_teacher(email: str, by: str):
+def add_teacher(email: str, by: str, pools=None):
+    """pools: the pools to grant (set exactly). None: a new person gets the practice chats only; a person who already has pools keeps them."""
     with db() as c:
         c.execute("INSERT OR IGNORE INTO teachers VALUES(?,?,?)", (email.lower(), int(time.time()), by))
         _rid(c, email)
+        if pools is not None:
+            _set_pools(c, email, pools)
+        elif not c.execute("SELECT 1 FROM rater_pools WHERE email=?", (email.lower(),)).fetchone():
+            c.execute("INSERT OR IGNORE INTO rater_pools VALUES(?,?)", (email.lower(), "sample"))
 
 def remove_teacher(email: str):
     with db() as c:
         c.execute("DELETE FROM teachers WHERE email=?", (email.lower(),))
+        c.execute("DELETE FROM rater_pools WHERE email=?", (email.lower(),))        # a person who is removed and invited again starts with the practice chats only
 
 def is_teacher(email: str) -> bool:
     with db() as c:
@@ -144,7 +152,12 @@ def rater_table() -> list[dict]:
     """Every rater ever, oldest ID first: {rater_id, email, invited}. Owner use only. invited means the person is on the invited list now (the owner rates without being invited)."""
     with db() as c:
         inv = {r[0] for r in c.execute("SELECT email FROM teachers")}
-        return [{"rater_id": r["rid"], "email": r["email"], "invited": r["email"] in inv} for r in c.execute("SELECT rid, email FROM raters ORDER BY rid")]
+        pl = {}
+        for r in c.execute("SELECT email, pool FROM rater_pools ORDER BY pool"):
+            pl.setdefault(r["email"], []).append(r["pool"])
+        ans = {r[0]: r[1] for r in c.execute("SELECT teacher, COUNT(DISTINCT item_id) FROM answers GROUP BY teacher")}
+        return [{"rater_id": r["rid"], "email": r["email"], "invited": r["email"] in inv, "pools": pl.get(r["email"], []), "answered": ans.get(r["email"], 0)}
+                for r in c.execute("SELECT rid, email FROM raters ORDER BY rid")]
 
 
 def rid_map() -> dict:
@@ -336,7 +349,7 @@ def english_only() -> bool:
     return get_setting("english_only", "1") == "1"
 
 
-def queue_for(teacher: str, limit: int = 1) -> list[dict]:
+def queue_for(teacher: str, limit: int = 1, pools=None) -> list[dict]:
     """Items in rank order that the teacher has not finished. Differing blocks must be answered; agreed blocks are folded but still asked.
     A chat the teacher left for someone else waits at the end of their own queue; the other teachers see it in its normal place."""
     teacher = teacher.lower()
@@ -348,6 +361,8 @@ def queue_for(teacher: str, limit: int = 1) -> list[dict]:
         en_only = (en_only["v"] if en_only else "1") == "1"
         for r in c.execute("SELECT * FROM items ORDER BY " + _order(c)):          # English chats first, always
             if en_only and r["lang"] != "en":
+                continue
+            if pools is not None and pool_of(r["id"], r["source"]) not in pools:
                 continue
             ans = _answered(c, r["id"], teacher)
             if len(ans) < 2:
@@ -362,7 +377,7 @@ def queue_for(teacher: str, limit: int = 1) -> list[dict]:
     return (out + later)[:limit]
 
 
-def list_for(teacher: str) -> list[dict]:
+def list_for(teacher: str, pools=None) -> list[dict]:
     """Every chat the teacher can reach, in the order the queue serves them, with how far the teacher got: done (both blocks answered), partial or new. For moving back and forth without deleting anything."""
     teacher = teacher.lower()
     out, tail = [], []
@@ -373,8 +388,10 @@ def list_for(teacher: str) -> list[dict]:
         got = {}
         for r in c.execute("SELECT item_id, COUNT(*) n FROM answers WHERE teacher=? GROUP BY item_id", (teacher,)):
             got[r["item_id"]] = r["n"]
-        for r in c.execute("SELECT id, blocks, lang FROM items ORDER BY " + _order(c)):
+        for r in c.execute("SELECT id, blocks, lang, source FROM items ORDER BY " + _order(c)):
             if en_only and r["lang"] != "en":
+                continue
+            if pools is not None and pool_of(r["id"], r["source"]) not in pools:
                 continue
             n = got.get(r["id"], 0)
             row = {"id": r["id"], "state": "done" if n >= 2 else "partial" if n == 1 else "new", "skipped": r["id"] in mine, "differ": r["blocks"] != "[]"}
@@ -382,11 +399,11 @@ def list_for(teacher: str) -> list[dict]:
     return out + tail
 
 
-def item_for(teacher: str, item_id: str) -> dict | None:
+def item_for(teacher: str, item_id: str, pools=None) -> dict | None:
     """One chat with this teacher's own answers on it (any chat, answered or not)."""
     with db() as c:
         r = c.execute("SELECT * FROM items WHERE id=?", (item_id,)).fetchone()
-        if not r:
+        if not r or (pools is not None and pool_of(r["id"], r["source"]) not in pools):
             return None
         d = _row(r)
         d["answered"] = _answered(c, item_id, teacher.lower())
@@ -396,20 +413,24 @@ def item_for(teacher: str, item_id: str) -> dict | None:
     return d
 
 
-def skip_item(item_id: str, teacher: str):
+def skip_item(item_id: str, teacher: str, pools=None):
     """The teacher is not sure and leaves the chat for someone else. Their answers on it stay out of the export until they answer it for real."""
+    _gate(item_id, pools)
     if not get_item(item_id):
         raise LookupError("no such item")
     with db() as c:
         c.execute("INSERT OR REPLACE INTO skips VALUES(?,?,?)", (item_id, teacher.lower(), int(time.time())))
 
 
-def unskip_item(item_id: str, teacher: str) -> bool:
+def unskip_item(item_id: str, teacher: str, pools=None) -> bool:
+    _gate(item_id, pools)
     with db() as c:
         return c.execute("DELETE FROM skips WHERE item_id=? AND teacher=?", (item_id, teacher.lower())).rowcount > 0
 
 
-def progress(teacher: str) -> dict:
+def progress(teacher: str, pools=None) -> dict:
+    if pools is not None:
+        return _progress_pools(teacher, pools)
     with db() as c:
         en_only = c.execute("SELECT v FROM settings WHERE k='english_only'").fetchone()
         en_only = (en_only["v"] if en_only else "1") == "1"
@@ -488,8 +509,9 @@ def pattern_ok(item_id: str, teacher: str) -> bool:
         return _pattern_ok(c, it, teacher)
 
 
-def save_pattern(item_id: str, teacher: str, patterns, ms: int = 0):
+def save_pattern(item_id: str, teacher: str, patterns, ms: int = 0, pools=None):
     """The rater names the patterns the chat shows ('none' or a list of library keys). Only when their own marks have a T, an I and an E."""
+    _gate(item_id, pools)
     stored = P.clean(patterns)
     it = get_item(item_id)
     if not it:
@@ -501,12 +523,14 @@ def save_pattern(item_id: str, teacher: str, patterns, ms: int = 0):
         c.execute("DELETE FROM skips WHERE item_id=? AND teacher=?", (item_id, teacher.lower()))
 
 
-def undo_pattern(item_id: str, teacher: str) -> bool:
+def undo_pattern(item_id: str, teacher: str, pools=None) -> bool:
+    _gate(item_id, pools)
     with db() as c:
         return c.execute("DELETE FROM pattern_answers WHERE item_id=? AND teacher=?", (item_id, teacher.lower())).rowcount > 0
 
 
-def save_answer(item_id: str, block: str, teacher: str, choice: str, own=None, ms: int = 0):
+def save_answer(item_id: str, block: str, teacher: str, choice: str, own=None, ms: int = 0, pools=None):
+    _gate(item_id, pools)
     if block not in BLOCKS:
         raise ValueError("unknown block")
     if choice not in CHOICES:
@@ -528,7 +552,8 @@ def save_answer(item_id: str, block: str, teacher: str, choice: str, own=None, m
             c.execute("DELETE FROM pattern_answers WHERE item_id=? AND teacher=?", (item_id, teacher.lower()))
 
 
-def undo_answer(item_id: str, block: str, teacher: str) -> bool:
+def undo_answer(item_id: str, block: str, teacher: str, pools=None) -> bool:
+    _gate(item_id, pools)
     with db() as c:
         gone = c.execute("DELETE FROM answers WHERE item_id=? AND block=? AND teacher=?", (item_id, block, teacher.lower())).rowcount > 0
         if block == "tie":
@@ -580,3 +605,105 @@ def export_rows(held_out: bool) -> list[dict]:
                              "rater_ids": [rid.get(x["teacher"], "") for x in a], "patterns": pats,
                              "teacher_answers": [{"rater": rid.get(x["teacher"], ""), "target": truth(it, block, x["choice"], json.loads(x["own"]) if x["own"] else None)} for x in a]})
     return rows
+
+
+# ---- pools: which chats a rater may see. Worked out when read; items have no pool column.
+# 'sample' made-up practice chats, 'public' public-corpus chats (ids start with weak_), 'real:<batch>' the owner's own chats of one import (id without the last _NNN).
+# The owner and owner-role accounts see everything (the routes pass pools=None for them). A rater sees only the pools granted in rater_pools.
+DEFAULT_POOLS = ("sample",)
+LEGACY_POOLS = ("sample", "public")           # raters who existed before pools were added keep what they could effectively use
+
+
+def pool_of(item_id: str, source: str) -> str:
+    if source == "real":                       # the owner's chats win even if the id looks public
+        return "real:" + (item_id.rsplit("_", 1)[0] if re.search(r"_\d+$", item_id) else item_id)
+    return "public" if item_id.startswith("weak_") else "sample"
+
+
+def _migrate_pools(c):
+    """Once: people who were invited before pools existed get sample and public. A flag in settings keeps this from running again after the owner changed their pools."""
+    if c.execute("SELECT 1 FROM settings WHERE k='pools_migrated'").fetchone():
+        return
+    try:
+        for r in c.execute("SELECT email FROM teachers").fetchall():
+            for pool in LEGACY_POOLS:
+                c.execute("INSERT OR IGNORE INTO rater_pools VALUES(?,?)", (r["email"], pool))
+        c.execute("INSERT OR IGNORE INTO settings VALUES('pools_migrated','1')")
+    except sqlite3.OperationalError as e:
+        if "locked" not in str(e):
+            raise
+
+
+def rater_pools(email: str) -> set:
+    with db() as c:
+        return {r[0] for r in c.execute("SELECT pool FROM rater_pools WHERE email=?", (email.lower(),))}
+
+
+def pools_for(who) -> set | None:
+    """None means every pool (owner accounts). who is (email, is_owner)."""
+    return None if who[1] else rater_pools(who[0])
+
+
+def _gate(item_id: str, pools):
+    """Raises LookupError, the same as a missing item, when the item is outside pools. pools None allows everything."""
+    if pools is None:
+        return
+    with db() as c:
+        r = c.execute("SELECT id, source FROM items WHERE id=?", (item_id,)).fetchone()
+    if not r or pool_of(r["id"], r["source"]) not in pools:
+        raise LookupError("no such item")
+
+
+def pool_catalog() -> list[dict]:
+    """Every pool that has chats, with a plain name and the number of chats. sample and public are always listed. No chat text."""
+    with db() as c:
+        rows = c.execute("SELECT id, source, created FROM items").fetchall()
+    seen: dict = {"sample": {"n": 0, "ts": 0}, "public": {"n": 0, "ts": 0}}
+    for r in rows:
+        k = pool_of(r["id"], r["source"])
+        d = seen.setdefault(k, {"n": 0, "ts": r["created"]})
+        d["n"] += 1; d["ts"] = min(d["ts"] or r["created"], r["created"])
+    out = []
+    for k, d in seen.items():
+        if k == "sample": name = "Practice chats"
+        elif k == "public": name = "Public chats"
+        else: name = f"My chat: {time.strftime('%Y-%m-%d', time.gmtime(d['ts']))} {k[5:]}"
+        out.append({"pool": k, "name": name, "chats": d["n"]})
+    out.sort(key=lambda x: (x["pool"] not in ("sample", "public"), x["pool"] != "sample", x["pool"]))
+    return out
+
+
+def valid_pool(pool: str) -> bool:
+    return pool in ("sample", "public") or any(p["pool"] == pool for p in pool_catalog())
+
+
+def _set_pools(c, email: str, pools):
+    email = email.lower()
+    c.execute("DELETE FROM rater_pools WHERE email=?", (email,))
+    for p in sorted(set(pools)):
+        c.execute("INSERT OR IGNORE INTO rater_pools VALUES(?,?)", (email, p))
+
+
+def set_pools(email: str, pools):
+    """Replaces the rater's pools. Earlier answers stay in the database whatever the pools are."""
+    pools = [str(p) for p in (pools or [])]
+    bad = [p for p in pools if not valid_pool(p)]
+    if bad:
+        raise ValueError("unknown pool")
+    with db() as c:
+        _set_pools(c, email, pools)
+
+
+def _progress_pools(teacher: str, pools) -> dict:
+    teacher = teacher.lower()
+    with db() as c:
+        en_only = (c.execute("SELECT v FROM settings WHERE k='english_only'").fetchone() or {"v": "1"})["v"] == "1"
+        got = {r[0]: r[1] for r in c.execute("SELECT item_id, COUNT(*) FROM answers WHERE teacher=? GROUP BY item_id", (teacher,))}
+        total = done = dis = hidden = 0
+        for r in c.execute("SELECT id, source, lang, blocks FROM items"):
+            if pool_of(r["id"], r["source"]) not in pools:
+                continue
+            if en_only and r["lang"] != "en":
+                hidden += 1; continue
+            total += 1; done += got.get(r["id"], 0) >= 2; dis += r["blocks"] != "[]"
+    return {"total": total, "done": done, "left": total - done, "disagreements": dis, "english_only": en_only, "other_languages_hidden": hidden}

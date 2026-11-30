@@ -36,33 +36,34 @@ def _public(item: dict, owner: bool) -> dict:
 
 def me(who) -> dict:
     return {"email": who[0], "rater_id": T.rater_id(who[0]) if can_teach(who) else None, "owner": who[1], "teacher": can_teach(who),
-            "progress": T.progress(who[0]) if can_teach(who) else None}
+            "progress": T.progress(who[0], T.pools_for(who)) if can_teach(who) else None}
 
 
 def get(h, p: str, who):
     """Returns True when the path was handled."""
     owner = who[1]
+    pools = T.pools_for(who) if can_teach(who) else None                 # None: every pool (owner accounts). A rater sees only the pools the owner granted.
     if p == "/api/teach/me":
         h._json(200, me(who)); return True
     if not can_teach(who):
         h._err(404, "Not found"); return True
     if p == "/api/teach/next":
-        q = T.queue_for(who[0], 1)
-        h._json(200, {"item": _public(q[0], owner) if q else None, "progress": T.progress(who[0])}); return True
+        q = T.queue_for(who[0], 1, pools)
+        h._json(200, {"item": _public(q[0], owner) if q else None, "progress": T.progress(who[0], pools)}); return True
     if p == "/api/teach/list":
-        h._json(200, {"items": T.list_for(who[0]), "progress": T.progress(who[0])}); return True
+        h._json(200, {"items": T.list_for(who[0], pools), "progress": T.progress(who[0], pools)}); return True
     if p == "/api/teach/patterns":
         h._json(200, {"patterns": P.LIBRARY}); return True
     m = re.fullmatch(r"/api/teach/item/([A-Za-z0-9_.-]{1,64})", p)
     if m:
-        it = T.item_for(who[0], m.group(1))
+        it = T.item_for(who[0], m.group(1), pools)
         if not it:
             h._err(404, "Not found"); return True
-        h._json(200, {"item": _public(it, owner), "progress": T.progress(who[0])}); return True
+        h._json(200, {"item": _public(it, owner), "progress": T.progress(who[0], pools)}); return True
     if not owner:
         h._err(404, "Not found"); return True
     if p in ("/api/teach/teachers", "/api/teach/raters"):
-        h._json(200, {"teachers": T.teachers(), "raters": T.rater_table(), "owner_rater_id": T.rater_id(who[0])}); return True
+        h._json(200, {"teachers": T.teachers(), "raters": rater_screen(), "pools": T.pool_catalog(), "owner_rater_id": T.rater_id(who[0])}); return True
     if p == "/api/teach/stats":
         h._json(200, stats()); return True
     if p == "/api/teach/dashboard":
@@ -99,8 +100,29 @@ def stats() -> dict:
             "left_for_others": left, "english_only": T.english_only(), "real_first": T.real_first(), "english": langs.get("en", 0), "other_languages": sum(v for k, v in langs.items() if k != "en"), "teachers": by, "choices": ch, "share": {k: round(v / total, 3) for k, v in ch.items()}}
 
 
+OWNER_ONLY_POST = ("/api/teach/teachers", "/api/teach/teachers/remove", "/api/teach/raters", "/api/teach/raters/remove", "/api/teach/raters/link", "/api/teach/raters/pools")
+
+
+def rater_screen() -> list[dict]:
+    """The owner's rater list: id, e-mail, status, pools, number of chats answered. Status active means the person has used their link to set a password."""
+    out = []
+    for r in T.rater_table():
+        u = store.get_owner(r["email"])
+        r["status"] = "removed" if not r["invited"] else ("active" if u and u["totp_secret"] else "invited")
+        out.append(r)
+    return out
+
+
+def new_link(email: str) -> str:
+    tok = auth.new_token(); store.create_reset(email, auth.token_hash(tok), hours=72)
+    return f"/reset.html?token={tok}"
+
+
 def post(h, p: str, who):
     owner = who[1]
+    pools = T.pools_for(who) if can_teach(who) else None
+    if p in OWNER_ONLY_POST and not owner:                                # only an owner account invites, removes, makes links or changes pools
+        h._err(403, "Only the owner can do this"); return True
     if p in ("/api/teach/answer", "/api/teach/undo", "/api/teach/skip", "/api/teach/unskip"):
         if not can_teach(who):
             h._err(404, "Not found"); return True
@@ -108,32 +130,32 @@ def post(h, p: str, who):
         item, block = str(b.get("item", "")), str(b.get("block", ""))
         try:
             if p.endswith("unskip"):
-                T.unskip_item(item, who[0])
+                T.unskip_item(item, who[0], pools)
             elif p.endswith("skip"):
-                T.skip_item(item, who[0])
+                T.skip_item(item, who[0], pools)
             elif p.endswith("undo"):
-                T.undo_answer(item, block, who[0])
+                T.undo_answer(item, block, who[0], pools)
             else:
-                T.save_answer(item, block, who[0], str(b.get("choice", "")), b.get("own"), int(b.get("ms") or 0))
+                T.save_answer(item, block, who[0], str(b.get("choice", "")), b.get("own"), int(b.get("ms") or 0), pools)
         except LookupError:
             h._err(404, "Not found"); return True
         except (ValueError, TypeError) as e:
             h._err(400, str(e) if isinstance(e, ValueError) else "Bad request"); return True
-        h._json(200, {"ok": True, "progress": T.progress(who[0])}); return True
+        h._json(200, {"ok": True, "progress": T.progress(who[0], pools)}); return True
     if p in ("/api/teach/pattern", "/api/teach/pattern/undo"):
         if not can_teach(who):
             h._err(404, "Not found"); return True
         b = h._body(); item = str(b.get("item", ""))
         try:
             if p.endswith("undo"):
-                T.undo_pattern(item, who[0])
+                T.undo_pattern(item, who[0], pools)
             else:
-                T.save_pattern(item, who[0], b.get("patterns"), int(b.get("ms") or 0))
+                T.save_pattern(item, who[0], b.get("patterns"), int(b.get("ms") or 0), pools)
         except LookupError:
             h._err(404, "Not found"); return True
         except (ValueError, TypeError) as e:
             h._err(400, str(e) if isinstance(e, ValueError) else "Bad request"); return True
-        h._json(200, {"ok": True, "progress": T.progress(who[0])}); return True
+        h._json(200, {"ok": True, "progress": T.progress(who[0], pools)}); return True
     if not owner:
         h._err(404, "Not found"); return True
     if p == "/api/teach/gold":                  # the owner marks a chat as a known-answer chat (gold) or clears it: {item, gold} with gold null to clear, or {item, mine: true} to use their own answers
@@ -159,20 +181,37 @@ def post(h, p: str, who):
         if not j:
             h._err(404, "Not found"); return True
         j["cancel"] = True; h._json(200, {"ok": True}); return True
-    if p in ("/api/teach/teachers", "/api/teach/teachers/remove", "/api/teach/raters", "/api/teach/raters/remove"):
+    if p in OWNER_ONLY_POST:
         b = h._body(); email = str(b.get("email", "")).strip().lower()
         if not EMAIL.fullmatch(email):
             h._err(400, "That e-mail address is not valid"); return True
+        want = None
+        if "pools" in b:                                                    # the owner chooses the pools; a pool that does not exist is refused
+            if not isinstance(b["pools"], list) or not all(isinstance(x, str) and T.valid_pool(x) for x in b["pools"]):
+                h._err(400, "Unknown pool"); return True
+            want = list(b["pools"])
         if p.endswith("remove"):
             T.remove_teacher(email); store.audit(who[0], "teach.remove", None, email); h._json(200, {"ok": True}); return True
+        if p.endswith("/pools"):
+            if not T.is_teacher(email) or want is None:
+                h._err(404, "Not found"); return True
+            T.set_pools(email, want); store.audit(who[0], "teach.pools", None, f"{email}: {', '.join(sorted(want)) or 'none'}")
+            h._json(200, {"ok": True, "pools": sorted(want)}); return True
+        if p.endswith("/link"):                                             # a new link for a rater who lost the first one (it also resets their password and authenticator key)
+            u = store.get_owner(email)
+            if not T.is_teacher(email) or not u or u["is_owner"]:
+                h._err(404, "Not found"); return True
+            store.audit(who[0], "teach.link", None, email)
+            h._json(200, {"link": new_link(email)}); return True
         existed = bool(store.get_owner(email))
         if not existed:                                                     # a person without an account gets one with no usable password; the link sets it
             store.put_owner(email, auth.hash_password(auth.new_token()), None, is_owner=False)
-        T.add_teacher(email, who[0]); store.audit(who[0], "teach.add", None, email)
+        T.add_teacher(email, who[0], want); store.audit(who[0], "teach.add", None, email)
+        if want is not None:
+            store.audit(who[0], "teach.pools", None, f"{email}: {', '.join(sorted(want)) or 'none'}")
         if existed:
             h._json(200, {"added": True}); return True
-        tok = auth.new_token(); store.create_reset(email, auth.token_hash(tok), hours=72)
-        h._json(200, {"link": f"/reset.html?token={tok}"}); return True
+        h._json(200, {"link": new_link(email)}); return True
     return False
 
 

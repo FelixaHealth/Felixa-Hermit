@@ -526,11 +526,8 @@ function toolsHTML() {
   if (!d) return `<section class="panel tools" aria-labelledby="sethead"><h2 id="sethead">Set-up</h2><p>Loading…</p></section>`;
   const st = d.stats, sh = st.share || {};
   const pct = (k) => Math.round(100 * (sh[k] || 0)) + "%";
-  const raters = (d.raters || []).map((r) => `<li><b class="rid2">${esc(r.rater_id)}</b> ${esc(r.email)} ${r.rater_id === d.owner_rater_id ? '<span class="sub">you</span>' : r.invited ? `<button class="b chg rm" data-rm="${esc(r.email)}">Remove</button>` : '<span class="sub">removed, answers kept</span>'}</li>`).join("");
   return `<section class="panel tools" aria-labelledby="sethead"><h2 id="sethead">Set-up</h2>
-   <div class="trow"><b>Raters</b><span><ul class="raterlist">${raters || "<li>No raters yet.</li>"}</ul><span class="sub">Each rater has a fixed ID. Answers, agreement and the training file use the ID. E-mail addresses stay here and are never exported or shown to other raters.</span></span></div>
-   <div class="trow"><b>Add a rater</b><span><input id="inv" type="email" placeholder="rater@example.com" maxlength="200" aria-label="E-mail address of the new rater"><button class="b chg" id="invbtn">Invite</button></span></div>
-   ${S.invite ? `<div class="trow"><b>Link</b><span class="mono">${esc(location.origin + S.invite)}</span></div><p class="hint">Send this link to the rater. It sets their password and shows their authenticator key. It works once, for 72 hours.</p>` : ""}
+   ${ratersHTML(d)}
    <div class="trow"><b>Language</b><span>${st.english_only ? `English only: ${st.english} chats to teach, ${st.other_languages} in other languages are waiting. <button class="b chg" id="langall">Also teach other languages</button>` : `All languages, English first (${st.english} English, ${st.other_languages} other). <button class="b chg" id="langen">English only</button>`}</span></div>
    <div class="trow"><b>Order</b><span>${st.real_first ? `Your own chats (added from files) come first. <button class="b chg" id="rfoff">Sample chats first again</button>` : `Sample chats come first. <button class="b chg" id="rfon">Show my own chats first</button>`}</span></div>
    <div class="trow"><b>Queue</b><span>${st.items} chats (${st.sample} sample, ${st.real} real) · ${st.disagreements} where the readers differ · ${st.held_out} held out · ${st.left_for_others || 0} left for someone else</span></div>
@@ -538,15 +535,51 @@ function toolsHTML() {
    <div class="trow"><b>Files</b><span><a href="/api/teach/export/train" download>Training file</a> · <a href="/api/teach/export/heldout" download>Held-out file</a> (for the Mac)</span></div>
    ${addHTML()}</section>`;
 }
-async function loadTools() { const [stats, t] = await Promise.all([api("/api/teach/stats"), api("/api/teach/raters")]); S.tdata = { stats, teachers: t.teachers, raters: t.raters, owner_rater_id: t.owner_rater_id }; render(); }
+/* ---------- raters: who is invited and which chats each rater may see (owner only; the server enforces it too) ---------- */
+function poolLabel(p) { return p.pool.startsWith("real:") ? `${p.name} (${p.chats} ${p.chats === 1 ? "window" : "windows"})` : `${p.name} (${p.chats})`; }
+function poolBoxes(pools, have, attr, idp) {
+  return pools.map((p, i) => `<label class="chk pbox" for="${idp}${i}"><input type="checkbox" id="${idp}${i}" ${attr}="${esc(p.pool)}" ${have.includes(p.pool) ? "checked" : ""}><span>${esc(poolLabel(p))}</span></label>`).join("");
+}
+function ratersHTML(d) {
+  const pools = d.pools || [], inv = S.inv || (S.inv = { email: "", pools: ["sample"] });
+  const SL = { invited: "Invited, not yet signed in", active: "Active", removed: "Removed, answers kept" };
+  const rows = (d.raters || []).filter((r) => r.rater_id !== d.owner_rater_id).map((r, n) => {
+    const who = esc(r.email), live = r.status !== "removed";
+    return `<li class="rcard" aria-label="Rater ${esc(r.rater_id)}"><div class="rtop"><b class="rid2">${esc(r.rater_id)}</b> <span class="remail">${who}</span> <span class="rstat ${esc(r.status)}">${SL[r.status] || ""}</span></div>
+      <div class="rsub">${r.answered} ${r.answered === 1 ? "chat" : "chats"} answered</div>
+      ${live ? `<fieldset class="rpools"><legend>Chats ${who} can see</legend>${poolBoxes(pools, r.pools || [], "data-pool", "rp" + n + "_")}</fieldset>
+      <div class="racts"><button class="b chg" data-link="${who}" aria-label="New invite link for ${who}">New invite link</button><button class="b chg rm" data-rm="${who}" aria-label="Remove ${who}">Remove</button></div>` : ""}</li>`;
+  }).join("");
+  const link = S.invite ? `<div class="linkbox" role="status"><label for="invlink">Invite link</label><div class="linkrow"><input id="invlink" class="mono" readonly value="${esc(location.origin + S.invite)}"><button class="b chg" id="copylink">Copy</button></div>
+      <p class="hint">Send this link to the person. It lets them set their own password and expires in 72 hours.</p></div>` : "";
+  return `<div class="trow"><b>Raters</b><span><ul class="raterlist" aria-label="Raters">${rows || "<li>No raters yet.</li>"}</ul>
+    <span class="sub">Each rater has a fixed ID. Answers, agreement and the training file use the ID. E-mail addresses stay here and are never exported or shown to other raters. A new rater sees only the practice chats until you tick more. Only you can invite, remove or change this.</span></span></div>
+   <div class="trow"><b>Invite a rater</b><span><form id="invform" class="invform" novalidate><label for="inv">E-mail address</label><input id="inv" type="email" placeholder="rater@example.com" maxlength="200" value="${esc(inv.email)}" autocomplete="off">
+     <fieldset class="rpools"><legend>Chats this person can see</legend>${poolBoxes(pools, inv.pools, "data-invpool", "ip")}</fieldset>
+     <button class="b chg" id="invbtn" type="submit">Create invite</button>
+     <span class="sub">No password is made for the person and none is put in the link. The link lets them choose their own.</span></form>${link}</span></div>`;
+}
+async function loadTools() { const [stats, t] = await Promise.all([api("/api/teach/stats"), api("/api/teach/raters")]); S.tdata = { stats, teachers: t.teachers, raters: t.raters, pools: t.pools || [], owner_rater_id: t.owner_rater_id }; render(); }
 function wireTools() {
   wireAdd();
-  document.querySelectorAll("[data-rm]").forEach((x) => (x.onclick = async () => { try { await api("/api/teach/raters/remove", { email: x.dataset.rm }); await loadTools(); } catch (e) { S.msg = e.message; render(); } }));
+  document.querySelectorAll("[data-rm]").forEach((x) => (x.onclick = async () => { if (!confirm("Remove " + x.dataset.rm + "? Their answers are kept.")) return; try { await api("/api/teach/raters/remove", { email: x.dataset.rm }); S.msg = "Removed."; await loadTools(); } catch (e) { S.msg = e.message; render(); } }));
+  document.querySelectorAll("[data-link]").forEach((x) => (x.onclick = async () => { try { const d = await api("/api/teach/raters/link", { email: x.dataset.link }); S.invite = d.link || ""; S.msg = "New link made for " + x.dataset.link + ". It replaces the old one."; await loadTools(); const b = $("#invlink"); if (b) b.focus(); } catch (e) { S.msg = e.message; render(); } }));
+  document.querySelectorAll("[data-pool]").forEach((x) => (x.onchange = async () => {
+    const li = x.closest("li"), email = li.querySelector("[data-rm]").dataset.rm, pools = [...li.querySelectorAll("[data-pool]")].filter((c) => c.checked).map((c) => c.dataset.pool);
+    try { await api("/api/teach/raters/pools", { email, pools }); S.msg = "Saved. " + email + " can now see " + (pools.length || "no") + (pools.length === 1 ? " group of chats." : " groups of chats."); await loadTools(); } catch (e) { S.msg = e.message; await loadTools(); }
+  }));
+  document.querySelectorAll("[data-invpool]").forEach((x) => (x.onchange = () => { S.inv.pools = [...document.querySelectorAll("[data-invpool]")].filter((c) => c.checked).map((c) => c.dataset.invpool); }));
+  if ($("#inv")) $("#inv").oninput = () => { S.inv.email = $("#inv").value; };
+  if ($("#copylink")) $("#copylink").onclick = async () => { const f = $("#invlink"); f.select(); try { await navigator.clipboard.writeText(f.value); S.msg = "Link copied."; } catch (e) { document.execCommand && document.execCommand("copy"); S.msg = "Link selected. Copy it now."; } const t = document.querySelector(".toast"); if (t) t.textContent = S.msg; };
   ["rfon", "rfoff"].forEach((id) => { if ($("#" + id)) $("#" + id).onclick = async () => { try { await api("/api/teach/settings", { real_first: id === "rfon" }); await loadTools(); S.msg = id === "rfon" ? "Your own chats come first." : "Sample chats come first."; render(); } catch (e) { S.msg = e.message; render(); } }; });
   ["langall", "langen"].forEach((id) => { if ($("#" + id)) $("#" + id).onclick = async () => { try { await api("/api/teach/settings", { english_only: id === "langen" }); await loadTools(); S.msg = id === "langen" ? "English only." : "Other languages are in the queue after the English chats."; render(); } catch (e) { S.msg = e.message; render(); } }; });
-  if ($("#invbtn")) $("#invbtn").onclick = async () => {
-    try { const d = await api("/api/teach/raters", { email: $("#inv").value.trim() }); S.invite = d.link || ""; S.msg = d.added ? "Added. That person already has an account." : "Invitation made."; await loadTools(); }
-    catch (e) { S.msg = e.message; render(); }
+  if ($("#invform")) $("#invform").onsubmit = async (ev) => {
+    ev.preventDefault();
+    try {
+      const d = await api("/api/teach/raters", { email: $("#inv").value.trim(), pools: S.inv.pools });
+      S.invite = d.link || ""; S.msg = d.added ? "Added. That person already has an account and signs in as usual. Use New invite link if they need a link." : "Invite created. Copy the link below.";
+      S.inv = { email: "", pools: ["sample"] }; await loadTools(); const b = $("#invlink"); if (b) b.focus();
+    } catch (e) { S.msg = e.message; render(); }
   };
 }
 
