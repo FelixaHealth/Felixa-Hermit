@@ -2252,15 +2252,22 @@ scoped to #bpt ---- */
 .envb b{font-size:17px;line-height:1;font-weight:500}
 .envdel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--bad,#d9534f);border-radius:10px;background:rgba(217,83,79,.08)}
 .envdel span{flex:1 1 220px;min-width:0}
-.envrow{display:flex;align-items:center;gap:2px}.envrow .envi{flex:1;min-width:0}
-.envx{flex:none;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:transparent;color:var(--ink2);cursor:pointer;opacity:0}
-.envx b{font-size:18px;line-height:1;font-weight:500}
-.envrow:hover .envx,.envrow:focus-within .envx,.envrow .envi.cur~.envx{opacity:.85}
-.envx:hover{background:rgba(255,255,255,.1);color:var(--ink)}
-@media (hover:none){.envx{opacity:.8}}
 .cards[hidden],.fr-none[hidden]{display:none}
 .frcards{min-width:0}
 .se2-bands{display:block!important}
+.hb-step{display:flex;flex-direction:column;gap:2px;margin:2px 0 6px}
+.hb-step .n{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.hb-step b{font-size:17px;font-weight:600}
+.hb-step .d{color:var(--ink2);font-size:13px;line-height:1.4}
+.se2-bands .wmain>.wtag{display:none}
+.rs-intro{padding:10px 12px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03)}
+.rs-intro ol{margin:6px 0 0 18px;padding:0;display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--ink2)}
+.rs-need{padding:8px 10px;border:1px dashed var(--accent,#dc9a4a);border-radius:8px;color:var(--ink);font-size:13px;line-height:1.4;margin:4px 0}
+.rs-more{margin:6px 0;border:1px solid var(--line);border-radius:10px;padding:2px 10px}
+.rs-more summary{cursor:pointer;min-height:36px;display:flex;align-items:center;color:var(--ink2);font-size:13px}
+.rs-more[open] summary{margin-bottom:4px}
+#environment{padding-bottom:104px}
+
 .se2-bands .wmain{padding:12px 14px}
 .se2-w .se2-in,.se2-w .se2-ta,.se2-w select,.se2-w input[type=number],.se2-w input[type=text]{max-width:100%;min-width:0;box-sizing:border-box}
 @media (max-width:820px){
@@ -2269,6 +2276,7 @@ scoped to #bpt ---- */
  .se2-w .se2-r{align-items:stretch}
  .se2-w .se2-r>.se2-in,.se2-w .se2-r>select,.se2-w .se2-r>.se2-c{flex:1 1 140px}
  .se2-w .wfoot{flex-wrap:wrap}
+ .se2-w .se2-add>.se2-in,.se2-w .se2-add>select{flex:1 1 100%!important;min-width:100%!important}
  .se2-dr{grid-template-columns:minmax(0,1fr) auto!important;height:auto;padding:4px 8px}
  .envact2{margin-left:0;width:100%}
  .envb>span:not(.se2-i){display:none}.envb{min-width:44px;justify-content:center}
@@ -7710,9 +7718,9 @@ show('radar');
     function eload(i){ SUM.edit=false; SUM.draft=null; SUM.confirm=''; SUM.msg=''; const e=ENVL.list[i]; ENVL.cur=i; ENVP.name=e.name; ENVP.collected=e.collected; ENVP.sections=e.sections; ENVP.sources=e.sources; resetResearch(); }
     const strictType=(age,types)=>{ let best=types[0]||'other', bl=-1; (types.length?types:['other']).forEach(t=>{ const l=X.recommend(age,t).lvl; if(l>bl){ bl=l; best=t; } }); return best; };
     function eswitch(i){ SUM.edit=false; SUM.draft=null; SUM.confirm=''; SUM.msg=''; esync(); dataSave(); eload(i); W.open=false; VV.msg=''; const e=rec(); dataLoad(e); lookOf(e); X.set(e.age,strictType(e.age,e.types)); }
-    function openWiz(step){ const e=rec(), t=clone(Object.fromEntries(SETUPK.map(k=>[k,e[k]]))); t.name=ENVP.name; W.tmp=t; W.open=true; W.step=step; W.err=''; paint(); }
+    function openWiz(step){ VV.hb={}; const e=rec(), t=clone(Object.fromEntries(SETUPK.map(k=>[k,e[k]]))); t.name=ENVP.name; W.tmp=t; W.open=true; W.step=step; W.err=''; paint(); }
     function startNew(){ esync(); dataSave(); const prev=ENVL.cur; ENVL.list.push(Object.assign({name:'',collected:'Not researched yet',sections:blank(),sources:[],age:X.get().age,pending:true,prev,data:window.ENVDATA?ENVDATA.blank():null,color:null,icon:null,open:false,uid:'e'+(++ENVL.n)},newSetup())); eload(ENVL.list.length-1); ENVP.name=''; dataLoad(rec()); openWiz(0); }
-    function removeEnv(){ const live=ENVL.list.filter(e=>!e.pending); if(W.open){ VV.msg='Finish or cancel this setup first.'; VV.del=false; paint(); return; }
+    function removeEnv(){ const live=ENVL.list.filter(e=>!e.pending); if(W.open){ VV.msg='You are in the middle of a setup. Press Save or Cancel first.'; VV.del=false; paint(); return; }
       if(live.length<2){ VV.msg='Keep at least one environment. Add another one first.'; VV.del=false; paint(); return; }
       const nameOld=ENVP.name||'this environment'; esync(); dataSave(); const i=ENVL.cur; ENVL.list.splice(i,1);
       eload(Math.max(0,Math.min(i,ENVL.list.length-1))); const r=rec(); dataLoad(r); lookOf(r); X.set(r.age,strictType(r.age,r.types)); VV.del=false; VV.msg='Removed "'+nameOld+'".'; paint(); }
@@ -7807,9 +7815,11 @@ show('radar');
         else if(c.classList.contains('opt')){ c.classList.toggle('on'); }
         else c.parentElement.querySelectorAll(c.tagName.toLowerCase()).forEach(x=>x.classList.toggle('on',x===c));
         W.main=main; capture(); if(k==='Age group'||k==='The Frame') W.tmp.level=null; if(k==='The Frame') syncCards(); showOther(main,okey,k); syncNext(); }); }
+    const STEPT=[['Name the place','A game, channel, server, company or community. Not a person.'],['Where does it live?','Optional. Connect Discord, Twitch, YouTube or Reddit so Hermit can find the right pages.'],['Who is in the chat?','The age group makes Hermit more careful when younger people are there.'],['What kind of place is it?','Pick one or more. Each one shows the kinds of place it covers.'],['Does it have written rules?','Add them if you have them. Hermit drafts a checklist and you confirm it.'],['Which languages are used?','Pick every language people write in.'],['How sensitive should Hermit be?','Hermit suggests a level from the age and the frame. You can change it.'],['Let AI learn about this place','Give Hermit something to read, then press Research with AI. Hermit writes draft rows and you keep the ones you want.'],['Check and save','Check the summary, then press Save.']];
+    function stepHead(){ const t=STEPT[W.step]||['','']; return h('div',{class:'hb-step'},h('span',{class:'n',text:'Step '+(W.step+1)+' of '+WK.length}),h('b',{text:t[0]}),h('span',{class:'d',text:t[1]})); }
     function wizard(){
       const wrap=h('div',{class:'wiz se2-w se2-bands'}); const main=h('div',{class:'wmain '+WK[W.step][0],role:'group','aria-label':WK[W.step][1]}); W.main=main;
-      stepPane(main);
+      main.append(stepHead()); stepPane(main);
       const busy=RS.phase==='running'||RS.phase==='match', last=W.step===WK.length-1;
       main.append(h('div',{class:'wfoot'},h('button',{type:'button',class:'btn',disabled:W.step===0||busy,onclick:()=>{ capture(); W.step--; W.err=''; paint(); }},'Back'),
         last?h('button',{type:'button',class:'btn pri',onclick:()=>{ capture(); commit(); }},'Confirm'):h('button',{type:'button',class:'btn pri',id:'se2-next',onclick:()=>{ capture(); if(W.step===0&&(W.tmp.name||'').trim().length<2){ W.err='Name the environment first.'; paint(); return; } if(otherMissing()){ W.err='Say what "Other" is first.'; paint(); return; } W.step++; W.err=''; paint(); }},'Next'),
@@ -7821,8 +7831,8 @@ show('radar');
       const L={0:'Name',1:'Connect',2:'Age group',3:'Frame',4:'Policies',5:'Languages',6:'Level',7:'Research',8:'Review'};
       const B=[['setup','Setup','Age: '+ag+' · Frame: '+fr,[0,1,2,3,4,5]],['env','Environment',researched?'Profile of '+(name||'this environment')+' · read '+ENVP.collected:'Not researched yet',[7]],['sens','Sensitivity',lv+' · '+ag+' · '+fr,edit?[6,8]:[6]]];
       const w=h('div',{class:'hbands',role:'group','aria-label':'Setup, Environment and Sensitivity'});
-      B.forEach(([id,title,sum,steps])=>{ const open=VV.hb[id]!==false||(edit&&steps.includes(W.step)), sec=h('section',{class:'hb hb-'+id});
-        sec.append(h('button',{type:'button',class:'hb-h','aria-expanded':String(open),onclick:()=>{ VV.hb[id]=!open; paint(); }},h('span',{class:'chev','aria-hidden':'true',text:'▸'}),h('b',{text:title}),h('span',{class:'hb-s',text:sum})));
+      B.forEach(([id,title,sum,steps])=>{ const open=edit?(steps.includes(W.step)||VV.hb[id]===true):VV.hb[id]!==false, sec=h('section',{class:'hb hb-'+id});
+        sec.append(h('button',{type:'button',class:'hb-h','aria-expanded':String(open),onclick:()=>{ if(edit){ if(!steps.includes(W.step)){ capture(); W.step=steps[0]; W.err=''; paint(); } return; } VV.hb[id]=!open; paint(); }},h('span',{class:'chev','aria-hidden':'true',text:'▸'}),h('b',{text:title}),h('span',{class:'hb-s',text:sum})));
         if(open){ const row=h('div',{class:'hb-chips'}); steps.forEach(i=>{ const on=edit&&W.step===i, todo=(i===0&&!name)||(i===7&&!researched);
           row.append(h('button',{type:'button',class:'hb-chip'+(on?' on':'')+(todo?' todo':''),'aria-current':on?'step':null,title:L[i]+': '+V[i],onclick:()=>{ if(edit){ capture(); W.step=i; W.err=''; paint(); } else openWiz(i); }},h('span',{class:'k',text:L[i]}),h('span',{class:'v',text:String(V[i])}))); }); sec.append(row); }
         w.append(sec); });
@@ -7911,24 +7921,24 @@ show('radar');
       const srcs=(connList(W.open&&W.tmp?W.tmp:rec())).filter(x=>x.label||x.k), SK={discord:['games','rd'],twl:['tw','games'],tw:['tw','games'],yt:['yt','games'],rd:['rd','news'],api:['games','news']};
       const sel=h('select',{class:'se2-in',id:'se2-pick','aria-label':'Pick one of your sources',disabled:busy,style:'max-width:190px'},h('option',{value:'',text:srcs.length?'From the connected sources':'Nothing connected'}),srcs.map(x=>h('option',{value:String(x.id),text:x.label||x.k,selected:RS.pick===String(x.id)})));
       sel.addEventListener('change',()=>{ RS.pick=sel.value; const x=srcs.find(y=>String(y.id)===sel.value); if(x){ RS.subject=(x.label||x.k).replace(/^[^:]*:\s*/,''); const f=SK[x.k]||['games']; RS.fams={games:0,rd:0,news:0,yt:0,tw:0}; f.forEach(k=>{ RS.fams[k]=1; }); RS.fams.news=1; } paint(); });
-      w.append(rrow('Research',sel,subj));
+      w.append(srcs.length?rrow('Name of the place',sel,subj):rrow('Name of the place',subj));
       if(RS.pick) w.append(rrow('',h('span',{class:'note',text:'Hermit searches the name you see in the box. A generic name finds little: add the game or community name.'})));
-      const md=rrow('Source'); [['web','Search the web'],['paste','Paste text']].forEach(x=>md.append(h('button',{type:'button',class:'se2-c',role:'radio','aria-checked':RS.mode===x[0],disabled:busy||(x[0]==='web'&&RS.webOk!=='ok'),onclick:()=>{ RS.mode=x[0]; paint(); }},x[1])));
+      const md=rrow('Learn from'); [['web','Search the web'],['paste','Paste text']].forEach(x=>md.append(h('button',{type:'button',class:'se2-c',role:'radio','aria-checked':RS.mode===x[0],disabled:busy||(x[0]==='web'&&RS.webOk!=='ok'),onclick:()=>{ RS.mode=x[0]; paint(); }},x[1])));
       md.append(h('span',{class:'note',text:RS.webOk==='checking'||RS.webOk==='unknown'?'Checking web access…':RS.webOk==='ok'?'Open web pages through Parallel Search. No key.':'Web off. Add Parallel Search in claude.ai: Settings, Connectors. No key.'})); w.append(md);
-      if(RS.mode==='web'){ const fr=rrow('Look at'); [['games','Games'],['yt','YouTube'],['tw','Twitch'],['rd','Reddit and forums'],['news','News and research']].forEach(x=>fr.append(h('button',{type:'button',class:'se2-c','aria-pressed':!!RS.fams[x[0]],disabled:busy,onclick:()=>{ RS.fams[x[0]]=RS.fams[x[0]]?0:1; paint(); }},x[1]))); w.append(fr); }
-      const dp=rrow('Depth'); DEPTH.forEach(d=>dp.append(h('button',{type:'button',class:'se2-c',role:'radio','aria-checked':RS.depth===d[0],title:d[1],disabled:busy,onclick:()=>{ RS.depth=d[0]; paint(); }},d[0]))); dp.append(h('span',{class:'note',text:DEPTH.find(d=>d[0]===RS.depth)[1]})); w.append(dp);
+      if(RS.mode==='web'){ const fr=rrow('Look at'); [['games','Games'],['yt','YouTube'],['tw','Twitch'],['rd','Reddit and forums'],['news','News and research']].forEach(x=>fr.append(h('button',{type:'button',class:'se2-c','aria-pressed':!!RS.fams[x[0]],disabled:busy,onclick:()=>{ RS.fams[x[0]]=RS.fams[x[0]]?0:1; paint(); }},x[1]))); fr.classList.add('rs-opt'); w.append(fr); }
+      const dp=rrow('Depth'); DEPTH.forEach(d=>dp.append(h('button',{type:'button',class:'se2-c',role:'radio','aria-checked':RS.depth===d[0],title:d[1],disabled:busy,onclick:()=>{ RS.depth=d[0]; paint(); }},d[0]))); dp.append(h('span',{class:'note',text:DEPTH.find(d=>d[0]===RS.depth)[1]})); dp.classList.add('rs-opt'); w.append(dp);
       const capI=h('input',{class:'se2-in',id:'se2-cap',value:RS.cap,inputmode:'decimal','aria-label':'Budget cap in dollars',style:'width:70px',disabled:busy}); capI.addEventListener('input',()=>{ RS.cap=capI.value; });
       capI.addEventListener('change',()=>paint());
-      w.append(rrow('Budget cap',h('span',{text:'$'}),capI,h('span',{class:'note',text:'The run stops at the cap and keeps what it found.'})));
+      w.append((r=>{ r.classList.add('rs-opt'); return r; })(rrow('Budget cap',h('span',{text:'$'}),capI,h('span',{class:'note',text:'The run stops at the cap and keeps what it found.'}))));
       if(!busy){
         RS.srcs.forEach(x=>w.append(rrow(x.id,h('span',{class:'se2-t',style:'flex:1',title:x.name,text:x.name+' · '+x.fam+' · '+itemsOf(x.tx)+' lines'}),h('button',{type:'button',class:'btn',onclick:()=>{ RS.srcs=RS.srcs.filter(y=>y!==x); RS.phase='idle'; paint(); }},'Remove'))));
         const fs=h('select',{class:'se2-in',id:'se2-fam','aria-label':'Where the text comes from'},FAM.map(f=>h('option',{value:f,text:f,selected:RS.fam===f}))); fs.addEventListener('change',()=>{ RS.fam=fs.value; });
         const ni=h('input',{class:'se2-in',id:'se2-nm',value:RS.nm,placeholder:'Source name or link','aria-label':'Source name or link',style:'flex:1;min-width:120px'}); ni.addEventListener('input',()=>{ RS.nm=ni.value; });
-        { const r1=rrow('Add source',fs,ni); r1.classList.add('se2-add'); w.append(r1); }
+        { const r1=rrow('Add information',fs,ni); r1.classList.add('se2-add'); w.append(r1); }
         const ta=h('textarea',{class:'se2-ta',id:'se2-tx',placeholder:'Paste the page, reviews or comments here. One review or comment per line.','aria-label':'Pasted text'}); ta.value=RS.tx; ta.addEventListener('input',()=>{ RS.tx=ta.value; });
         ta.classList.add('se2-add'); w.append(ta);
         const add=h('button',{type:'button',class:'btn',onclick:()=>{ if(!RS.tx.trim()){ RS.msg='Paste some text first.'; paint(); return; } RS.srcs.push({id:'S'+(RS.nextId++),fam:RS.fam,name:RS.nm.trim()||RS.fam,tx:RS.tx.trim()}); RS.nm=''; RS.tx=''; RS.msg=''; RS.phase='idle'; paint(); }},'Add source');
-        const ex=h('button',{type:'button',class:'btn',onclick:()=>{ RS.srcs.push({id:'S'+(RS.nextId++),fam:'Rating page',name:'Example rating page',tx:'Rated Teen. Fantasy violence, mild language, crude humour. Online interactions not rated.'},{id:'S'+(RS.nextId++),fam:'Official page',name:'Example game page',tx:'Raid Guild is a cooperative fantasy game for teams of four to eight players. Raids last about an hour. Players can join public raids with strangers.'}); RS.phase='idle'; paint(); }},'Add example text');
+        const ex=h('button',{type:'button',class:'btn',onclick:()=>{ RS.srcs.push({id:'S'+(RS.nextId++),fam:'Rating page',name:'Example rating page',tx:'Rated Teen. Fantasy violence, mild language, crude humour. Online interactions not rated.'},{id:'S'+(RS.nextId++),fam:'Official page',name:'Example game page',tx:'Raid Guild is a cooperative fantasy game for teams of four to eight players. Raids last about an hour. Players can join public raids with strangers.'}); RS.phase='idle'; paint(); }},'Try with example text');
         { const r2=rrow('',add,ex); r2.classList.add('se2-add'); w.append(r2); }
       }
       if(RS.phase==='match') matchRows(w); else if(RS.phase==='running') w.append(rrow('Progress',h('span',{role:'status',text:'◌ '+RS.msg}),h('button',{type:'button',class:'btn',onclick:()=>{ if(RS.ctl) RS.ctl.abort(); }},'Cancel')));
@@ -7942,18 +7952,20 @@ show('radar');
         else a.append(h('button',{type:'button',class:'btn pri',disabled:!kept,onclick:()=>{ RS.saveC=true; paint(); }},'Save '+kept+' rows'),h('button',{type:'button',class:'btn',onclick:()=>{ RS.drafts=[]; RS.phase='idle'; RS.msg='Draft discarded.'; paint(); }},'Discard draft'));
         w.append(a); }
       w.append(h('div',{class:'se2-r'},h('span',{class:'note',role:'status',text:(RS.phase==='running'?'':RS.msg)||'Places only, never individual people. Uses your Claude login, no API key. Keys for the YouTube, Twitch and Reddit APIs are optional and come with the server version.'})));
+      { const opts=[...w.querySelectorAll(':scope>.rs-opt')];
+        if(opts.length){ const d=h('details',{class:'rs-more'},h('summary',{text:'More options: what to look at, depth and budget'})); const adds=[...w.querySelectorAll(':scope>.se2-add')], last=adds[adds.length-1]; if(last) last.after(d); else opts[0].before(d); opts.forEach(o=>d.append(o)); d.open=!!VV.rsMore; d.addEventListener('toggle',()=>{ VV.rsMore=d.open; }); }
+        if(!busy&&!RS.srcs.length&&RS.phase==='idle'){ const first=w.querySelector(':scope>.se2-add'); if(first) first.before(h('div',{class:'rs-need',role:'note',text:'Hermit has nothing to read yet. Paste the text of this place below (its website, store page, reviews, comments or rules), then press Research with AI.'})); }
+        w.prepend(h('div',{class:'rs-intro'},h('b',{text:'How it works'}),h('ol',null,h('li',{text:'Name the place.'}),h('li',{text:'Give Hermit something to read: paste text about it, or let AI search the web when that is switched on.'}),h('li',{text:'Press Research with AI. Hermit writes draft rows and you keep the ones you want.'})))); }
       return w; }
     const PAGES=[['environment','Profile'],['events','Events'],['folders','Folders'],['policies','Policies']];
-    function goPage(i,id){ if(W.open&&(i!==ENVL.cur||id!=='environment')){ show('environment'); W.err='Finish or cancel this setup first.'; paint(); return; } if(i!==ENVL.cur) eswitch(i); show(id); paint(); }
-    function envRow(i,nm2,btn){ const r=h('div',{class:'envrow'}); r.append(btn,
-        h('button',{type:'button',class:'envx','aria-label':'Edit '+nm2,title:'Edit',onclick:e=>{ e.stopPropagation(); if(W.open){ show('environment'); W.err='Finish or cancel this setup first.'; paint(); return; } if(i!==ENVL.cur){ VV.del=false; eswitch(i); } show('environment'); openWiz(0); }},ico('pen',13)),
-        h('button',{type:'button',class:'envx','aria-label':'Remove '+nm2,title:'Remove',onclick:e=>{ e.stopPropagation(); if(W.open){ show('environment'); W.err='Finish or cancel this setup first.'; paint(); return; } if(i!==ENVL.cur) eswitch(i); VV.del=true; show('environment'); paint(); }},h('b',{'aria-hidden':'true',text:'−'}))); return r; }
+    function goPage(i,id){ if(W.open&&(i!==ENVL.cur||id!=='environment')){ show('environment'); W.err='You are in the middle of a setup. Press Save or Cancel first.'; paint(); return; } if(i!==ENVL.cur) eswitch(i); show(id); paint(); }
+    function envRow(i,nm2,btn){ return btn; }
     function navList(){ const box=document.getElementById('env-nav'); if(!box) return; box.textContent='';
       { const sig=ENVAPI.list().map(e=>e.uid+':'+e.name).join('|'); if(sig!==ENVL.sig){ ENVL.sig=sig; ENVAPI.subs.forEach(f=>{ try{ f(); }catch(err){} }); } }
       document.querySelectorAll('.env-badge').forEach(b=>{ b.textContent=ENVP.name||'New environment'; });
       ENVL.list.forEach((e,i)=>{ if(e.pending) return; const cur=i===ENVL.cur, nm2=(cur?ENVP.name:e.name)||'Untitled';
         const ic=h('span',{class:'dot'}); if(e.icon&&window.ENVICON){ ic.className='nvic'; ic.innerHTML=ENVICON(e.icon,14); ic.style.color=e.color||'var(--ink2)'; }
-        box.append(envRow(i,nm2,h('button',{type:'button',class:'nv envi'+(cur?' cur':''),title:nm2,'aria-expanded':!!e.open,onclick:()=>{ if(W.open&&!cur){ show('environment'); W.err='Finish or cancel this setup first.'; paint(); return; } if(!cur){ eswitch(i); e.open=true; show('environment'); } else if(ACT==='environment'&&!W.open){ e.open=!e.open; } else { e.open=true; show('environment'); } paint(); }},h('span',{class:'chev','aria-hidden':'true',text:'▸'}),ic,h('span',{class:'en',text:nm2}))));
+        box.append(envRow(i,nm2,h('button',{type:'button',class:'nv envi'+(cur?' cur':''),title:nm2,'aria-expanded':!!e.open,onclick:()=>{ if(W.open&&!cur){ show('environment'); W.err='You are in the middle of a setup. Press Save or Cancel first.'; paint(); return; } if(!cur){ eswitch(i); e.open=true; show('environment'); } else if(ACT==='environment'&&!W.open){ e.open=!e.open; } else { e.open=true; show('environment'); } paint(); }},h('span',{class:'chev','aria-hidden':'true',text:'▸'}),ic,h('span',{class:'en',text:nm2}))));
         if(e.open){ const sub=h('div',{class:'envsub'}); PAGES.forEach(([id,l])=>sub.append(h('button',{type:'button',class:'nv envs'+(cur&&ACT===id?' on':''),onclick:()=>goPage(i,id)},h('i',{class:'dot'}),l))); box.append(sub); } }); }
     (function(){ const _s=show; show=function(){ const r=_s.apply(this,arguments); ACT=arguments[0]; navList(); return r; }; })();
     (function(){ const main=document.querySelector('main'), anchor=document.getElementById('setup');
