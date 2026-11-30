@@ -3524,8 +3524,6 @@ html.wl-on,html.wl-on body{overflow:hidden}
 .wl-p{margin:0;max-width:30em;font-size:clamp(15px,3.6vw,18px);line-height:1.55;color:#b9c2d0}
 .wl-start{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:210px;min-height:56px;margin-top:10px;padding:0 30px;border:0;border-radius:999px;background:linear-gradient(180deg,#ffbb5c,#ff8a1f);color:#1b0f02;font-weight:800;font-size:19px;line-height:1;font-family:inherit;letter-spacing:.02em;cursor:pointer;box-shadow:0 0 0 1px rgba(255,200,130,.6),0 10px 30px rgba(255,138,31,.38);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .wl-start:active{transform:scale(.97)}
-.wl-check{margin-top:2px;padding:10px 16px;min-height:44px;border:0;background:none;color:#8a94a6;font-family:inherit;font-size:13px;letter-spacing:.04em;text-decoration:underline;text-underline-offset:3px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.wl-check:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:6px}
 .wl-start:focus-visible{outline:3px solid #fff;outline-offset:4px}
 @keyframes wlSpin{to{transform:rotate(360deg)}}
 @keyframes wlPulse{0%,100%{transform:scale(.94);opacity:.75}50%{transform:scale(1.06);opacity:1}}
@@ -3673,7 +3671,6 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
   <h1 id="wl-h" class="wl-h">Welcome</h1>
   <p class="wl-p">Felixa Hermit monitors online conversations to create safe and positive environments.</p>
   <button type="button" id="wl-start" class="wl-start"><span>Start</span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-  <button type="button" id="wl-check" class="wl-check">Phone check</button>
 </div>
 <script>/* Welcome screen: shown once per visit. It has its own script, so it can never lock anyone out of the app. */
 (function(){
@@ -6968,7 +6965,7 @@ show('radar');
       const r=await fetch('/api/sources/upload',{method:'POST',body:fd}); let j=null; try{ j=await r.json(); }catch(e){}
       if(!r.ok||!j||!j.id){ box.innerHTML='<b style="color:var(--bad)">'+((j&&j.message)||'That did not work. Try another file.')+'</b><div class="so-hint" style="margin:4px 0 0">Choose another file or drop it here.</div>'; return; }
       if(rep&&rep.real){ try{ await fetch('/api/sources/'+rep.real,{method:'DELETE'}); }catch(e){} S=S.filter(x=>x!==rep); }
-      const e=fromServer(j); S.push(e); flt='All'; list(); closeAll(); if(e.st==='Add who spoke') speakers(e); else detail(e.id);
+      const e=fromServer(j); S.push(e); flt='All'; list(); closeAll(); if(e.st==='Add who spoke') speakers(e); else if(window.ANUSE&&(e.st==='Ready'||e.st==='Live')) window.ANUSE(e.id); else detail(e.id);
     }catch(e){ box.innerHTML='<b style="color:var(--bad)">Felixa Hermit could not be reached.</b>'; }
   }
   async function scrapeReal(pick,rep){
@@ -7097,7 +7094,7 @@ show('radar');
       else { const o=JSON.parse(t); if(!o||o.schema_version!=='felixa.messages.privacy.v1'||!Array.isArray(o.messages)) throw 0; o.messages.forEach(m=>who.add(m.sender_alias)); n=o.messages.length; inc=+o.incomplete_message_count||0; }
       if(!n) throw 0;
       const e={id:nid++,k:'dl',msgs:n.toLocaleString('en-US'),ppl:who.size,span:'Relative timing only',st:'Ready',note:inc?inc+' messages incomplete':''};
-      S.push(e); flt='All'; list(); closeAll(); detail(e.id);
+      S.push(e); flt='All'; list(); closeAll(); if(window.ANUSE&&(e.st==='Ready'||e.st==='Live')) window.ANUSE(e.id); else detail(e.id);
     }catch(err){ box.innerHTML='<b style="color:var(--bad)">That is not a Decipher Lab export.</b><div class="so-hint" style="margin:4px 0 0">Choose the JSON or CSV file that Decipher Lab exported.</div>'; }
   }
   function bindZone(pick,rep){
