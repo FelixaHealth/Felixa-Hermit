@@ -119,3 +119,20 @@ def test_the_estimate_includes_the_checks_and_the_run_counts_them_even_when_the_
 def test_a_chat_without_flags_asks_for_no_check():
     calm = [("Sam Lee", "Did the parcel come today?"), ("Alex Rowe", "Yes, it is on the table."), ("Sam Lee", "Lovely, thanks."), ("Alex Rowe", "No problem at all.")]
     res, f = go(verdict("holds"), rows=calm, marks=()); assert f.second["check"] == [] and "check_flags" not in res["hermit"]["second_look"]
+
+
+HINTS = {"observations": [{"category_id": "pressure", "what_we_noticed": "Messages [1], [3] ask to meet again after each no.", "message_numbers": [1, 3], "strength": 2, "kind": "hint"}]}
+
+
+def test_hints_are_checked_and_a_not_confirmed_hint_is_hidden_not_removed():
+    base, _ = go(verdict("holds"), sens="very_sensitive", hints=HINTS); hb = base["candidates"]["hints"]
+    res, _ = go(verdict("not_confirmed", "friendly_banter"), sens="very_sensitive", hints=HINTS); hn = res["candidates"]["hints"]
+    assert hb and len(hn) == len(hb)                                                                          # the pretend model gave hints, and a not confirmed hint is kept (only hidden)
+    assert res["hermit"]["second_look"]["check_hints"] == len(hb)
+    assert all(h["check"]["verdict"] == "holds" for h in hb) and all(h["check"]["verdict"] == "not_confirmed" and h["min_level"] == 4 for h in hn)
+
+
+def test_a_failed_hint_check_leaves_the_hint_unchecked():
+    def boom(user): raise RuntimeError("down")
+    res, _ = go(boom, sens="very_sensitive", hints=HINTS)
+    assert res["candidates"]["hints"] and all("check" not in h or h["check"].get("verdict") in (None, "unchecked") for h in res["candidates"]["hints"])

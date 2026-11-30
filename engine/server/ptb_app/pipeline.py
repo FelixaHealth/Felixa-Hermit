@@ -1199,7 +1199,7 @@ def hermit_second_look(st: dict, res, reading: "Reading", caller, say: Callable[
 def plan_hermit_checks(cand: Mapping, st: Mapping) -> tuple[list["verify.Case"], dict]:
     """The checks of a Hermit run, the same findings as the old route's Screening and in the same order: first the patterns (the ones the AI named, then the ones the word rules found, together at most
     config.CHECK_MAX_PATTERNS, strongest first inside each group), then the flags that could show by Level 3 (at most config.CHECK_MAX_FLAGS_SCREENING, strongest first). Deterministic: the same chat gives the same cases.
-    Returns (cases, {"over_cap", "eligible", "patterns", "flags"}). Hints are not checked."""
+    Returns (cases, {"over_cap", "eligible", "patterns", "flags", "hints"}). Then the hints (at most config.CHECK_MAX_HINTS, strongest first)."""
     ai_uids = {p["uid"] for p in cand["patterns"] if p.get("source") != "rules"}
     rule_uids = {p["uid"] for p in cand["patterns"] if p.get("source") == "rules"}
     pa_ai, _ = plan_checks(cand, st, "screening", only_patterns=ai_uids) if ai_uids else ([], {})
@@ -1209,13 +1209,14 @@ def plan_hermit_checks(cand: Mapping, st: Mapping) -> tuple[list["verify.Case"],
     n2l = {m["speaker"]: m["label"] for m in st["prepared"]}
     for lab, short in st["label_short"].items(): n2l.setdefault(short, lab)
     fl = verify.flag_cases([f for f in cand["flags"] if not needs_replies(f, st)], n2l, 10 ** 6, 3); lim_f = config.CHECK_MAX_FLAGS_SCREENING
-    return pa + fl[:lim_f], {"over_cap": max(0, pa_all - lim_p) + max(0, len(fl) - lim_f), "eligible": pa_all + len(fl), "patterns": len(pa), "flags": min(len(fl), lim_f)}
+    hi = verify.hint_cases(cand["hints"], n2l, 10 ** 6); lim_h = config.CHECK_MAX_HINTS
+    return pa + fl[:lim_f] + hi[:lim_h], {"over_cap": max(0, pa_all - lim_p) + max(0, len(fl) - lim_f) + max(0, len(hi) - lim_h), "eligible": pa_all + len(fl) + len(hi), "patterns": len(pa), "flags": min(len(fl), lim_f), "hints": min(len(hi), lim_h)}
 
 
 def hermit_checks(st: dict, cand: dict, ai: "ai_run.Outcome", checks, check_plan, look: dict, caller, say: Callable[[str, int, int], None], tell: Callable[[int, int | None], None]):
     """The final checks of a Hermit run (verify.py: one call each, the same caller, prompt and validation as the old route's Screening): each flag that could show by Level 3 (at most 80) and each pattern (the AI's and the word
     rules', at most 16 together) against the messages around the ones it rests on. `not_confirmed` moves the item to Level 4 (a pattern only the AI named is dropped, as before), `weaker` one level later; a check that fails
-    or times out leaves the item as it was (unchecked). Only flags and patterns are touched: no High Risk, Toxic or TEM item, no hint. Runs whether or not the second look ran (a chat with flags and no mark has flags)."""
+    or times out leaves the item as it was (unchecked). Flags, patterns and hints are touched (a hint that is not confirmed is only hidden): no High Risk, Toxic or TEM item. Runs whether or not the second look ran (a chat with flags and no mark has flags)."""
     cases, plan = plan_hermit_checks(cand, st)
     if not cases: return checks, plan, look
     engine_key, model = st["engine_key"], st["model"]; par = config.ai_parallel(engine_key)
@@ -1223,7 +1224,7 @@ def hermit_checks(st: dict, cand: dict, ai: "ai_run.Outcome", checks, check_plan
     c0 = int(getattr(chk, "calls", 0) or 0)
     checks = asyncio.run(ai_run.run_check_stage(cases, st["prepared"], chk, model, engine_key, "screening", say=say, meter=lambda pct, left: tell(96 + pct * 3 // 100, left), parallel=par, start_percent=0, end_percent=100, after_seconds=0.0))
     ai.calls = look["calls"] + int(getattr(chk, "calls", 0) or 0) - c0; ai.seconds += checks.seconds
-    look = {**look, "checks": len(cases), "check_patterns": plan["patterns"], "check_flags": plan["flags"], "calls": look["calls"] + len(cases),
+    look = {**look, "checks": len(cases), "check_patterns": plan["patterns"], "check_flags": plan["flags"], "check_hints": plan["hints"], "calls": look["calls"] + len(cases),
             "estimate": hermit_look.estimate_of({k: look.get(k, 0) for k in ("windows", "shown", "chars")}, engine_key, model, len(cases))}
     return checks, plan, look
 
@@ -1239,10 +1240,10 @@ def hermit_look_notes(look: Mapping) -> list[str]:
 
 def hermit_check_notes(look: Mapping) -> list[str]:
     """What the final checks of a Hermit run asked, from the numbers: how many flags and patterns got a check call (the verdicts and the ones that could not be used are in the notes of `assemble`)."""
-    f, p = int(look.get("check_flags") or 0), int(look.get("check_patterns") or 0)
-    if not (f or p): return []
-    nf = f"{f:,} flag{'' if f == 1 else 's'}"; npat = f"{p:,} pattern{'' if p == 1 else 's'}"
-    return [f"The AI checked {' and '.join(x for x, n in ((nf, f), (npat, p)) if n)} (up to Level 3) once against the 3 messages before and after each message they rest on."]
+    f, p, h = int(look.get("check_flags") or 0), int(look.get("check_patterns") or 0), int(look.get("check_hints") or 0)
+    if not (f or p or h): return []
+    nf = f"{f:,} flag{'' if f == 1 else 's'}"; npat = f"{p:,} pattern{'' if p == 1 else 's'}"; nh = f"{h:,} hint{'' if h == 1 else 's'}"
+    return [f"The AI checked {' and '.join(x for x, n in ((nf, f), (npat, p), (nh, h)) if n)} (up to Level 3) once against the 3 messages before and after each message they rest on."]
 
 
 def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], None], tell: Callable[[int, int | None], None], partial: Callable[[dict], None] | None) -> dict:
