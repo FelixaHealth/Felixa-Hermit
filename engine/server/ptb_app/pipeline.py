@@ -1196,19 +1196,35 @@ def hermit_second_look(st: dict, res, reading: "Reading", caller, say: Callable[
     return ai, look
 
 
+def plan_hermit_checks(cand: Mapping, st: Mapping) -> tuple[list["verify.Case"], dict]:
+    """The checks of a Hermit run, the same findings as the old route's Screening and in the same order: first the patterns (the ones the AI named, then the ones the word rules found, together at most
+    config.CHECK_MAX_PATTERNS, strongest first inside each group), then the flags that could show by Level 3 (at most config.CHECK_MAX_FLAGS_SCREENING, strongest first). Deterministic: the same chat gives the same cases.
+    Returns (cases, {"over_cap", "eligible", "patterns", "flags"}). Hints are not checked."""
+    ai_uids = {p["uid"] for p in cand["patterns"] if p.get("source") != "rules"}
+    rule_uids = {p["uid"] for p in cand["patterns"] if p.get("source") == "rules"}
+    pa_ai, _ = plan_checks(cand, st, "screening", only_patterns=ai_uids) if ai_uids else ([], {})
+    pa_rule, _ = plan_checks(cand, st, "screening", only_patterns=rule_uids) if rule_uids else ([], {})
+    lim_p = config.CHECK_MAX_PATTERNS; pa = (pa_ai + pa_rule)
+    pa_all = len(pa); pa = pa[:lim_p]
+    n2l = {m["speaker"]: m["label"] for m in st["prepared"]}
+    for lab, short in st["label_short"].items(): n2l.setdefault(short, lab)
+    fl = verify.flag_cases([f for f in cand["flags"] if not needs_replies(f, st)], n2l, 10 ** 6, 3); lim_f = config.CHECK_MAX_FLAGS_SCREENING
+    return pa + fl[:lim_f], {"over_cap": max(0, pa_all - lim_p) + max(0, len(fl) - lim_f), "eligible": pa_all + len(fl), "patterns": len(pa), "flags": min(len(fl), lim_f)}
+
+
 def hermit_checks(st: dict, cand: dict, ai: "ai_run.Outcome", checks, check_plan, look: dict, caller, say: Callable[[str, int, int], None], tell: Callable[[int, int | None], None]):
-    """Checks the patterns the AI named (verify.py: one call each, the same prompt and the same validation as any run), and only those: a pattern of the word rules and every flag are as the Hermit run had them before. A pattern that
-    only the AI named stays an early sign (never before Level 3) until its check holds, and is dropped when its check cannot confirm it."""
-    uids = {p["uid"] for p in cand["patterns"] if p.get("source") != "rules"}
-    if not uids: return checks, check_plan, look
-    cases, plan = plan_checks(cand, st, "screening", only_patterns=uids)
+    """The final checks of a Hermit run (verify.py: one call each, the same caller, prompt and validation as the old route's Screening): each flag that could show by Level 3 (at most 80) and each pattern (the AI's and the word
+    rules', at most 16 together) against the messages around the ones it rests on. `not_confirmed` moves the item to Level 4 (a pattern only the AI named is dropped, as before), `weaker` one level later; a check that fails
+    or times out leaves the item as it was (unchecked). Only flags and patterns are touched: no High Risk, Toxic or TEM item, no hint. Runs whether or not the second look ran (a chat with flags and no mark has flags)."""
+    cases, plan = plan_hermit_checks(cand, st)
     if not cases: return checks, plan, look
     engine_key, model = st["engine_key"], st["model"]; par = config.ai_parallel(engine_key)
     tokens = config.CHECK_THINKING_TOKENS.get("screening", 0); chk = caller.with_thinking(tokens) if (tokens and hasattr(caller, "with_thinking")) else caller
     c0 = int(getattr(chk, "calls", 0) or 0)
     checks = asyncio.run(ai_run.run_check_stage(cases, st["prepared"], chk, model, engine_key, "screening", say=say, meter=lambda pct, left: tell(96 + pct * 3 // 100, left), parallel=par, start_percent=0, end_percent=100, after_seconds=0.0))
     ai.calls = look["calls"] + int(getattr(chk, "calls", 0) or 0) - c0; ai.seconds += checks.seconds
-    look = {**look, "checks": len(cases), "calls": look["calls"] + len(cases), "estimate": hermit_look.estimate_of({k: look[k] for k in ("windows", "shown", "chars")}, engine_key, model, len(cases))}
+    look = {**look, "checks": len(cases), "check_patterns": plan["patterns"], "check_flags": plan["flags"], "calls": look["calls"] + len(cases),
+            "estimate": hermit_look.estimate_of({k: look.get(k, 0) for k in ("windows", "shown", "chars")}, engine_key, model, len(cases))}
     return checks, plan, look
 
 
@@ -1216,9 +1232,17 @@ def hermit_look_notes(look: Mapping) -> list[str]:
     """What the second look of a Hermit run did, from the numbers (no text of the chat)."""
     if not look["ran"]: return [HERMIT_LOOK_NONE] if not look["marked"] else []
     part = lambda n: "part" if n == 1 else "parts"
-    out = [f"The AI second look (hints and patterns) read {look['shown']:,} messages around what the Hermit reader marked, in {look['windows']} {part(look['windows'])}." + (f" It checked {look['checks']} {'pattern' if look['checks'] == 1 else 'patterns'} the AI named." if look["checks"] else "")]
+    out = [f"The AI second look (hints and patterns) read {look['shown']:,} messages around what the Hermit reader marked, in {look['windows']} {part(look['windows'])}."]
     if look["left_out"]: out.append(f"The second look has a limit: {look['left_out']} {part(look['left_out'])} with fewer marked messages {'was' if look['left_out'] == 1 else 'were'} not read.")
     return out
+
+
+def hermit_check_notes(look: Mapping) -> list[str]:
+    """What the final checks of a Hermit run asked, from the numbers: how many flags and patterns got a check call (the verdicts and the ones that could not be used are in the notes of `assemble`)."""
+    f, p = int(look.get("check_flags") or 0), int(look.get("check_patterns") or 0)
+    if not (f or p): return []
+    nf = f"{f:,} flag{'' if f == 1 else 's'}"; npat = f"{p:,} pattern{'' if p == 1 else 's'}"
+    return [f"The AI checked {' and '.join(x for x, n in ((nf, f), (npat, p)) if n)} (up to Level 3) once against the 3 messages before and after each message they rest on."]
 
 
 def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], None], tell: Callable[[int, int | None], None], partial: Callable[[dict], None] | None) -> dict:
@@ -1244,12 +1268,11 @@ def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], No
     st = {**st, "req": {**st["req"], "hermit_fem": hermit_reader.fem_reader_info(res, model)}, "mode": "screening"}      # FEM reads the escalation candidates Hermit proposed (the checker still checks each one); the second look below is one read, so the run says Screening
     ai, look = hermit_second_look(st, res, reading, caller, say, tell); checks = check_plan = None
     cand = candidates(st, "final", ai, reading)
-    if look["ran"]:
-        checks, check_plan, look = hermit_checks(st, cand, ai, checks, check_plan, look, caller, say, tell)
+    checks, check_plan, look = hermit_checks(st, cand, ai, checks, check_plan, look, caller, say, tell)
     say("Writing the result", 0, 1)
     out = assemble(st, "final", ai=ai, reading=reading, changes_from=first, cand=cand, checks=checks, check_plan=check_plan)
     drop = ("Screening: the AI checked",)                                                                              # only the patterns the AI named are checked in this mode, not every flag: the note below says what was done
-    out["summary"]["notes"] = [*[n.replace("Felixa set them aside.", "The Hermit reader read them too, like every message.") for n in out["summary"].get("notes", []) if not n.startswith(drop)], HERMIT_NOTE, *hermit_look_notes(look), *([res.notice] if res.notice else [])]
+    out["summary"]["notes"] = [*[n.replace("Felixa set them aside.", "The Hermit reader read them too, like every message.") for n in out["summary"].get("notes", []) if not n.startswith(drop)], HERMIT_NOTE, *hermit_look_notes(look), *hermit_check_notes(look), *([res.notice] if res.notice else [])]
     out["hermit"] = {"reader_version": hermit_reader.READER_VERSION, "escalation": {**{k: sorted(v) if isinstance(v, set) else v for k, v in hermit_reader.escalation_pass(res).items()}},
                      "high_risk": hermit_reader.high_risk_result(res, prepared, model), "not_read": {l: list(v) for l, v in res.not_read.items()}, "status_counts": {l: {k: v for k, v in c.items() if k in ("ok", "missing", "unparsable", "skipped", "unavailable")} for l, c in res.coverage.items()},
                      "notice": res.notice, "second_look": look, **{k: v for k, v in hermit_tem.read(res, prepared, model, (req.get("context") or {}).get("game_setting")).items()}}

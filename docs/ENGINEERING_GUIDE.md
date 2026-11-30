@@ -231,6 +231,7 @@ No human labels exist yet. All numbers below come from "silver" labels made by C
 - I lands on the right message in 12 of 12 cases found. T is exact in 15 of 20. E is the weakest mark and is placed one or two messages late in about half the cases.
 - TEM lexicon check on the public Davidson tweets: stage 3 and above now catches about 77% of hate and 75% of offensive tweets (it caught about 3% before one fix) and flags 8.8% of tweets labelled "neither".
 - Ollama (qwen2.5:14b) has not been measured on the sample sets.
+- Hermit route, final checks (2026-11-30): the engine's flags (up to Level 3, at most 80) and its patterns (at most 16) now get the same one-call-each check as the old AI route (`pipeline.hermit_checks`); a check that is not confirmed only hides the item at the default levels, it never touches High Risk, Toxic or TEM. On 41 made-up chats with Haiku, flag precision at Level 2 went 82% to 98% with flag recall unchanged (47%), look-alike chats with something at Level 2 3 to 0 of 22. Not measured with the local model. See `engine/README.md`.
 
 Known gaps, most serious first:
 

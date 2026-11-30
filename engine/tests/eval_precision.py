@@ -134,11 +134,11 @@ class HermitCache:
         return cached
 
 
-def run_chat(chat: Mapping, mode: str, caller=None, model: str = "haiku", cache: StageCache | None = None, reader: str | None = None, hcache: HermitCache | None = None) -> dict:
+def run_chat(chat: Mapping, mode: str, caller=None, model: str = "haiku", cache: StageCache | None = None, reader: str | None = None, hcache: HermitCache | None = None, backend: str = "claude_cli") -> dict:
     """Runs one chat. mode: rules | screening | in_depth. `caller` is the model (a pretend one in the tests, the real `claude` command by default). `reader` "hermit": the Hermit AI reader reads (and `hcache`, when given, keeps
     its reading). Returns items_of(...) and the seconds."""
-    msgs = messages_of(chat); eng = {"key": "rules"} if mode == "rules" else {"key": "claude_cli", "model": model, "mode": mode, **({"reader": "hermit", "consent": True} if reader == "hermit" else {})}
-    if mode != "rules" and caller is None: caller = callers.make_caller("claude_cli")
+    msgs = messages_of(chat); eng = {"key": "rules"} if mode == "rules" else {"key": backend, "model": model, "mode": mode, **({"reader": "hermit", **({"consent": True} if backend == "claude_cli" else {})} if reader == "hermit" else {})}          # backend "ollama": the local model reads, nothing leaves the machine, no consent
+    if mode != "rules" and caller is None: caller = callers.make_caller(backend)
     real, real_read = ai_run.run_ai, hermit_reader.read_chat
     if cache is not None and reader != "hermit": ai_run.run_ai = cache.wrap(chat["id"])
     if hcache is not None and reader == "hermit": hermit_reader.read_chat = hcache.wrap(chat["id"])
@@ -263,7 +263,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--set", default="dev", choices=["dev", "heldout", "third", "all"], dest="which")
     ap.add_argument("--ids", default="", help="comma separated chat ids (default: the whole set)")
     ap.add_argument("--out", default=os.environ.get("PTB_EVAL_OUT") or DEFAULT_OUT)
-    ap.add_argument("--tag", default="run"); ap.add_argument("--model", default="haiku"); ap.add_argument("--thinking", type=int, default=None, help="hidden thinking tokens for the checks (default: the app's setting)")
+    ap.add_argument("--tag", default="run"); ap.add_argument("--backend", default="claude_cli", choices=["claude_cli", "ollama"], help="claude_cli: Claude through the login (testing only); ollama: a local model, give it with --model (for example qwen2.5:14b)"); ap.add_argument("--model", default="haiku"); ap.add_argument("--thinking", type=int, default=None, help="hidden thinking tokens for the checks (default: the app's setting)")
     ap.add_argument("--reader", default=None, choices=["hermit"], help="hermit: the Hermit AI reader reads every message (hermit_reader.py), then the second look (hints and AI patterns) runs over what it marked")
     ap.add_argument("--cache", action="store_true", help="keep and reuse the first part of each AI run in the output folder")
     ap.add_argument("--export-sets", action="store_true", help="only write the chats and their labels as JSON and text files into <out>/sets/")
@@ -280,10 +280,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     modes = ["rules", "screening", "in_depth"] if a.engine == "all" else [a.engine]
     report = [f"# Precision run `{a.tag}`: {len(chats)} chats ({a.which}), reader {a.reader or 'old reading'}, model {a.model}, checks thinking {config.CHECK_THINKING_TOKENS}, guidance {verify.GUIDANCE}, rationale {verify.RATIONALE}", ""]
     for mode in modes:
-        cache = StageCache(out if a.cache else None, f"{mode}_{a.model}") if mode != "rules" else None; results: dict[str, dict] = {}; t0 = time.monotonic()
-        hcache = HermitCache(out if a.cache else None, f"{mode}_{a.model}") if (mode != "rules" and a.reader == "hermit") else None
+        cache = StageCache(out if a.cache else None, f"{mode}_{a.backend}_{a.model}") if mode != "rules" else None; results: dict[str, dict] = {}; t0 = time.monotonic()
+        hcache = HermitCache(out if a.cache else None, f"{mode}_{a.backend}_{a.model}") if (mode != "rules" and a.reader == "hermit") else None
         for i, c in enumerate(chats, 1):
-            r = run_chat(c, mode, model=a.model, cache=cache, reader=a.reader if mode != "rules" else None, hcache=hcache); results[c["id"]] = r
+            r = run_chat(c, mode, model=a.model, cache=cache, reader=a.reader if mode != "rules" else None, hcache=hcache, backend=a.backend); results[c["id"]] = r
             print(f"[{mode}] {i}/{len(chats)} {c['id']}: {r['seconds']}s {r['calls']} calls, levels {r['meta']['level_counts']}", flush=True)
         (out / f"results_{a.tag}_{mode}.json").write_text(json.dumps(results, indent=1))
         report += [table(chats, results, f"{mode} on {a.which} ({len(chats)} chats, {time.monotonic() - t0:.0f} s)"), ""]
