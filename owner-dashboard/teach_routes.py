@@ -96,7 +96,7 @@ def stats() -> dict:
         row["rater_id"] = rid.get(row["teacher"])
     total = sum(ch.values()) or 1
     return {"items": items[0] or 0, "sample": items[1] or 0, "real": items[2] or 0, "held_out": items[3] or 0, "disagreements": items[4] or 0,
-            "left_for_others": left, "english_only": T.english_only(), "english": langs.get("en", 0), "other_languages": sum(v for k, v in langs.items() if k != "en"), "teachers": by, "choices": ch, "share": {k: round(v / total, 3) for k, v in ch.items()}}
+            "left_for_others": left, "english_only": T.english_only(), "real_first": T.real_first(), "english": langs.get("en", 0), "other_languages": sum(v for k, v in langs.items() if k != "en"), "teachers": by, "choices": ch, "share": {k: round(v / total, 3) for k, v in ch.items()}}
 
 
 def post(h, p: str, who):
@@ -148,8 +148,9 @@ def post(h, p: str, who):
         h._json(200, {"ok": True, "gold_items": D.gold_count()}); return True
     if p == "/api/teach/settings":
         b = h._body()
-        T.set_setting("english_only", "1" if b.get("english_only", True) else "0")
-        h._json(200, {"ok": True, "english_only": T.english_only(), "progress": T.progress(who[0])}); return True
+        if "real_first" in b: T.set_setting("real_first", "1" if b.get("real_first") else "0")
+        if "english_only" in b or "real_first" not in b: T.set_setting("english_only", "1" if b.get("english_only", True) else "0")
+        h._json(200, {"ok": True, "english_only": T.english_only(), "real_first": T.real_first(), "progress": T.progress(who[0])}); return True
     if p == "/api/teach/upload":
         upload(h, who); return True
     m = re.fullmatch(r"/api/teach/upload/([A-Za-z0-9_-]{6,40})/cancel", p)

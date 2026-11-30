@@ -233,3 +233,20 @@ class Store(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RealFirst(unittest.TestCase):
+    def test_real_chats_come_first_only_when_asked(self):
+        S.add_item("rf_sample", "sample", MSGS, A, B)
+        S.add_item("rf_real", "real", MSGS, A, B, consent=True)
+        try:
+            S.set_setting("real_first", "0")
+            self.assertFalse(S.real_first())
+            ids = [x["id"] for x in S.queue_for("someone@example.com", 500)]
+            self.assertLess(ids.index("rf_sample"), ids.index("rf_real"))              # the sample chat is ahead by default
+            S.set_setting("real_first", "1")
+            self.assertTrue(S.real_first())
+            ids = [x["id"] for x in S.queue_for("someone@example.com", 500)]
+            self.assertLess(ids.index("rf_real"), ids.index("rf_sample"))              # the owner's own chat jumps ahead
+        finally:
+            S.set_setting("real_first", "0")

@@ -532,6 +532,7 @@ function toolsHTML() {
    <div class="trow"><b>Add a rater</b><span><input id="inv" type="email" placeholder="rater@example.com" maxlength="200" aria-label="E-mail address of the new rater"><button class="b chg" id="invbtn">Invite</button></span></div>
    ${S.invite ? `<div class="trow"><b>Link</b><span class="mono">${esc(location.origin + S.invite)}</span></div><p class="hint">Send this link to the rater. It sets their password and shows their authenticator key. It works once, for 72 hours.</p>` : ""}
    <div class="trow"><b>Language</b><span>${st.english_only ? `English only: ${st.english} chats to teach, ${st.other_languages} in other languages are waiting. <button class="b chg" id="langall">Also teach other languages</button>` : `All languages, English first (${st.english} English, ${st.other_languages} other). <button class="b chg" id="langen">English only</button>`}</span></div>
+   <div class="trow"><b>Order</b><span>${st.real_first ? `Your own chats (added from files) come first. <button class="b chg" id="rfoff">Sample chats first again</button>` : `Sample chats come first. <button class="b chg" id="rfon">Show my own chats first</button>`}</span></div>
    <div class="trow"><b>Queue</b><span>${st.items} chats (${st.sample} sample, ${st.real} real) · ${st.disagreements} where the readers differ · ${st.held_out} held out · ${st.left_for_others || 0} left for someone else</span></div>
    <div class="trow"><b>Answers</b><span>reader a ${pct("a")} · reader b ${pct("b")} · own marks ${pct("n")} · none ${pct("z")}</span></div>
    <div class="trow"><b>Files</b><span><a href="/api/teach/export/train" download>Training file</a> · <a href="/api/teach/export/heldout" download>Held-out file</a> (for the Mac)</span></div>
@@ -541,6 +542,7 @@ async function loadTools() { const [stats, t] = await Promise.all([api("/api/tea
 function wireTools() {
   wireAdd();
   document.querySelectorAll("[data-rm]").forEach((x) => (x.onclick = async () => { try { await api("/api/teach/raters/remove", { email: x.dataset.rm }); await loadTools(); } catch (e) { S.msg = e.message; render(); } }));
+  ["rfon", "rfoff"].forEach((id) => { if ($("#" + id)) $("#" + id).onclick = async () => { try { await api("/api/teach/settings", { real_first: id === "rfon" }); await loadTools(); S.msg = id === "rfon" ? "Your own chats come first." : "Sample chats come first."; render(); } catch (e) { S.msg = e.message; render(); } }; });
   ["langall", "langen"].forEach((id) => { if ($("#" + id)) $("#" + id).onclick = async () => { try { await api("/api/teach/settings", { english_only: id === "langen" }); await loadTools(); S.msg = id === "langen" ? "English only." : "Other languages are in the queue after the English chats."; render(); } catch (e) { S.msg = e.message; render(); } }; });
   if ($("#invbtn")) $("#invbtn").onclick = async () => {
     try { const d = await api("/api/teach/raters", { email: $("#inv").value.trim() }); S.invite = d.link || ""; S.msg = d.added ? "Added. That person already has an account." : "Invitation made."; await loadTools(); }

@@ -320,6 +320,17 @@ def set_setting(key: str, value: str):
         c.execute("INSERT OR REPLACE INTO settings VALUES(?,?)", (key, str(value)))
 
 
+def real_first() -> bool:
+    """True when the owner wants real chats (the ones added from files) before the sample chats. Default off."""
+    return get_setting("real_first", "0") == "1"
+
+
+def _order(c) -> str:
+    """The ORDER BY of the queue: English chats first always; with real_first the real chats come before the sample chats inside each language group."""
+    on = c.execute("SELECT v FROM settings WHERE k='real_first'").fetchone()
+    return "(lang='en') DESC, (source='real') DESC, rank" if on and on["v"] == "1" else "(lang='en') DESC, rank"
+
+
 def english_only() -> bool:
     """The first teaching round is in English only. The owner can switch it off in the owner tools."""
     return get_setting("english_only", "1") == "1"
@@ -335,7 +346,7 @@ def queue_for(teacher: str, limit: int = 1) -> list[dict]:
         theirs = {r[0] for r in c.execute("SELECT item_id FROM skips WHERE teacher!=?", (teacher,))}
         en_only = c.execute("SELECT v FROM settings WHERE k='english_only'").fetchone()
         en_only = (en_only["v"] if en_only else "1") == "1"
-        for r in c.execute("SELECT * FROM items ORDER BY (lang='en') DESC, rank"):          # English chats first, always
+        for r in c.execute("SELECT * FROM items ORDER BY " + _order(c)):          # English chats first, always
             if en_only and r["lang"] != "en":
                 continue
             ans = _answered(c, r["id"], teacher)
@@ -362,7 +373,7 @@ def list_for(teacher: str) -> list[dict]:
         got = {}
         for r in c.execute("SELECT item_id, COUNT(*) n FROM answers WHERE teacher=? GROUP BY item_id", (teacher,)):
             got[r["item_id"]] = r["n"]
-        for r in c.execute("SELECT id, blocks, lang FROM items ORDER BY (lang='en') DESC, rank"):
+        for r in c.execute("SELECT id, blocks, lang FROM items ORDER BY " + _order(c)):
             if en_only and r["lang"] != "en":
                 continue
             n = got.get(r["id"], 0)
