@@ -2227,6 +2227,56 @@ scoped to #bpt ---- */
 .se2-ib{width:28px;height:28px}.se2-sq{width:28px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .se2-edited,.se2-warn{display:inline-flex;align-items:center;color:var(--ink2)}.se2-warn{color:var(--warn)}
 .se2-sum .sh .ib+.ib{margin-left:0}
+/* Environments: the Setup, Environment and Sensitivity bands, add / edit / remove, and a setup that fits every screen */
+.hbands{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
+.hb{border:1px solid var(--hbr);background:var(--hbg);border-radius:12px;overflow:hidden}
+.hb-setup{--hbr:rgba(236,120,170,.55);--hbg:rgba(236,120,170,.09);--hbt:#f6b9d1}
+.hb-env{--hbr:rgba(110,170,240,.55);--hbg:rgba(110,170,240,.09);--hbt:#adcff8}
+.hb-sens{--hbr:rgba(236,170,80,.6);--hbg:rgba(236,170,80,.09);--hbt:#f2c98d}
+.hb-h{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;width:100%;min-height:44px;padding:8px 14px;border:0;background:transparent;color:var(--hbt);font:inherit;text-align:left;cursor:pointer}
+.hb-h b{font-weight:600;font-size:14px}
+.hb-h .chev{font-size:10px;transition:transform .15s}.hb-h[aria-expanded=true] .chev{transform:rotate(90deg)}
+.hb-h .hb-s{margin-left:auto;font-size:13px;opacity:.92;min-width:0;max-width:100%;overflow-wrap:anywhere;text-align:right}
+.hb-h:focus-visible,.hb-chip:focus-visible,.envb:focus-visible,.envx:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.hb-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px}
+.hb-chip{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:44px;max-width:100%;min-width:0;padding:6px 12px;border-radius:10px;border:1px solid var(--hbr);background:rgba(0,0,0,.28);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.hb-chip .k{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;opacity:.7}
+.hb-chip .v{font-size:13px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb-chip.todo .v{color:var(--warn,#e8a33d);font-weight:500}
+.hb-chip.on{background:var(--hbr);color:#16110a;border-color:transparent}.hb-chip.on .k{opacity:.8}.hb-chip.on .v{color:inherit}
+.hb-pre{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}.hb-pre .k{margin-right:4px}
+.hb-pre .se2-c[aria-pressed=true]{background:var(--age-b);border-color:var(--age-r);color:var(--age-t);font-weight:600}
+.envbar{display:flex;flex-direction:column;gap:6px}
+.envact2{display:inline-flex;gap:6px;margin-left:auto}
+.envb{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.envb b{font-size:17px;line-height:1;font-weight:500}
+.envdel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--bad,#d9534f);border-radius:10px;background:rgba(217,83,79,.08)}
+.envdel span{flex:1 1 220px;min-width:0}
+.envrow{display:flex;align-items:center;gap:2px}.envrow .envi{flex:1;min-width:0}
+.envx{flex:none;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:transparent;color:var(--ink2);cursor:pointer;opacity:0}
+.envx b{font-size:18px;line-height:1;font-weight:500}
+.envrow:hover .envx,.envrow:focus-within .envx,.envrow .envi.cur~.envx{opacity:.85}
+.envx:hover{background:rgba(255,255,255,.1);color:var(--ink)}
+@media (hover:none){.envx{opacity:.8}}
+.cards[hidden],.fr-none[hidden]{display:none}
+.frcards{min-width:0}
+.se2-bands{display:block!important}
+.se2-bands .wmain{padding:12px 14px}
+.se2-w .se2-in,.se2-w .se2-ta,.se2-w select,.se2-w input[type=number],.se2-w input[type=text]{max-width:100%;min-width:0;box-sizing:border-box}
+@media (max-width:820px){
+ .se2-w .wmain [style*="grid-template-columns:170px"]{grid-template-columns:1fr!important}
+ .se2-w .se2-k{width:100%}
+ .se2-w .se2-r{align-items:stretch}
+ .se2-w .se2-r>.se2-in,.se2-w .se2-r>select,.se2-w .se2-r>.se2-c{flex:1 1 140px}
+ .se2-w .wfoot{flex-wrap:wrap}
+ .se2-dr{grid-template-columns:minmax(0,1fr) auto!important;height:auto;padding:4px 8px}
+ .envact2{margin-left:0;width:100%}
+ .envb>span:not(.se2-i){display:none}.envb{min-width:44px;justify-content:center}
+ .envbar .se2-k{width:auto}
+ .hb-h .hb-s{margin-left:0;width:100%;text-align:left}
+}
+@media (prefers-reduced-motion:reduce){.hb-h .chev{transition:none}}
+
 button.se2-pill{cursor:pointer;font:inherit;font-size:12px;color:var(--ink);gap:5px}button.se2-pill:hover{border-color:var(--line2);background:var(--card)}
 button.se2-pill:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 
@@ -4603,7 +4653,7 @@ const STEPS=[
  ['ws','Workspace name','Name your workspace','<input class="t" value="Guild leadership" aria-label="Workspace name"><div class="note">Shown in the sidebar. You can rename it later.</div>'],
  ['ws','People and roles','Add the people','<table><tr><th>Name</th><th>Email</th><th>Role</th></tr><tr><td>Name one</td><td>name1@example.org</td><td><span class="seg"><button class="on">Admin</button><button>Collaborator</button></span></td></tr><tr><td>Name two</td><td>name2@example.org</td><td><span class="seg"><button>Admin</button><button class="on">Collaborator</button></span></td></tr></table><div class="note">Invitations go out by email. Each person sets their own password. Admins have full access. Collaborators get the privileges you choose.</div>'],
  ['ag','Age group','Who is in the chat?','<div class="chips"><span class="chip">Under 13</span><span class="chip">13 to 17</span><span class="chip on">Adults 18+</span><span class="chip">Unknown</span><span class="chip">Other</span></div><div class="note">The strictest group you pick sets the defaults. Unknown always means Strict.</div>'],
- ['fr','The Frame','','<div style="display:grid;grid-template-columns:170px 1fr;gap:10px"><div style="display:flex;flex-direction:column;gap:3px"><span class="chip on">Games and play</span><span class="chip">Tech and business</span><span class="chip">Learning and care</span><span class="chip">Talk and ideas</span><span class="chip">Creative</span><span class="chip">Social</span><span class="chip">Security forces</span><span class="chip">Other</span></div><div class="cards"><button class="opt on"><b>Gaming</b><span>Shooter, team, casual</span></button><button class="opt"><b>Esports</b><span>Competitive play</span></button><button class="opt"><b>Gambling</b><span>Betting, casino</span></button><button class="opt"><b>Sports and fan talk</b><span>Clubs, matches</span></button><button class="opt"><b>Streaming and live chat</b><span>Channels</span></button></div></div><div class="note">Pick the Frame that fits the talk. You can change it later.</div>'],
+ ['fr','The Frame','','<div style="display:grid;grid-template-columns:170px 1fr;gap:10px"><div style="display:flex;flex-direction:column;gap:3px"><span class="chip on">Games and play</span><span class="chip">Tech and business</span><span class="chip">Workplace</span><span class="chip">Research</span><span class="chip">Learning and care</span><span class="chip">Talk and ideas</span><span class="chip">Creative</span><span class="chip">Social</span><span class="chip">Security forces</span><span class="chip">Other</span></div><div class="frcards"><div class="cards" data-f="games" hidden><button class="opt"><b>Gaming</b><span>Shooter, team, casual</span></button><button class="opt"><b>Esports</b><span>Competitive play</span></button><button class="opt"><b>Gambling</b><span>Betting, casino</span></button><button class="opt"><b>Sports and fan talk</b><span>Clubs, matches</span></button><button class="opt"><b>Streaming and live chat</b><span>Channels</span></button></div><div class="cards" data-f="tech" hidden><button class="opt"><b>Company chat</b><span>Teams, projects</span></button><button class="opt"><b>Customer care</b><span>Support and help desks</span></button><button class="opt"><b>Developer community</b><span>Open source, tools</span></button><button class="opt"><b>Start-up team</b><span>Small and fast</span></button></div><div class="cards" data-f="work" hidden><button class="opt"><b>Team chat</b><span>Day-to-day talk</span></button><button class="opt"><b>Remote and hybrid teams</b><span>Spread over places</span></button><button class="opt"><b>Customer-facing teams</b><span>Sales, service</span></button><button class="opt"><b>Leadership and HR</b><span>Sensitive topics</span></button></div><div class="cards" data-f="research" hidden><button class="opt"><b>Online communities</b><span>Forums, servers, groups</span></button><button class="opt"><b>Social media</b><span>Posts and replies</span></button><button class="opt"><b>Games and streaming</b><span>Players and viewers</span></button><button class="opt"><b>Comments and reviews</b><span>Under videos, stores, news</span></button></div><div class="cards" data-f="learn" hidden><button class="opt"><b>School or class</b><span>Pupils, students</span></button><button class="opt"><b>Youth club</b><span>Under-18 groups</span></button><button class="opt"><b>Care and support</b><span>Help and wellbeing</span></button><button class="opt"><b>Tutoring</b><span>One to one or small groups</span></button></div><div class="cards" data-f="talk" hidden><button class="opt"><b>Debate and politics</b><span>Heated by nature</span></button><button class="opt"><b>Hobby forums</b><span>Shared interests</span></button><button class="opt"><b>Questions and answers</b><span>Help each other</span></button><button class="opt"><b>Fan communities</b><span>Shows, music, books</span></button></div><div class="cards" data-f="creative" hidden><button class="opt"><b>Art and writing</b><span>Sharing work</span></button><button class="opt"><b>Role play</b><span>Stories and characters</span></button><button class="opt"><b>Music and mods</b><span>Makers</span></button></div><div class="cards" data-f="social" hidden><button class="opt"><b>Friends and family</b><span>Group chats</span></button><button class="opt"><b>Neighbours</b><span>Local groups</span></button><button class="opt"><b>Interest groups</b><span>Clubs and societies</span></button></div><div class="cards" data-f="sec" hidden><button class="opt"><b>Emergency services</b><span>Police, fire, medical</span></button><button class="opt"><b>Defence</b><span>Teams and units</span></button></div><div class="fr-none note" hidden>Pick a frame on the left to see its kinds of place. For Other, say what it is below.</div></div></div><div class="note">Pick the Frame that fits the talk. You can change it later.</div>'],
  ['ru','Policies','Do you have written rules?','<div class="chips"><span class="chip on">Upload a file</span><span class="chip">Paste text</span><span class="chip">No written policy</span><span class="chip">Other</span></div><div class="card" style="margin-top:4px"><div class="k">The AI drafts a checklist. You confirm it. Only the confirmed checklist is used.</div><table><tr><td>Threats and intimidation</td><td>Not allowed</td></tr><tr><td>Kill-talk as play</td><td>Allowed</td></tr></table></div>'],
  ['ru','Languages','Which languages are in the chat?','<div class="chips"><span class="chip on">English</span><span class="chip">German</span><span class="chip">Polish</span><span class="chip">Spanish</span><span class="chip">Other</span></div><div class="note">English is trained. Any other language shows Not trained yet, with Allow training or Not now. Until trained, matches in that language count in full.</div>'],
  ['ru','Culture','What is normal here?','<table><tr><td>Swearing</td><td><span class="seg"><button class="on">Allowed</button><button>Note only</button><button>Not allowed</button></span></td></tr><tr><td>Insults and trash talk</td><td><span class="seg"><button>Allowed</button><button class="on">Note only</button><button>Not allowed</button></span></td></tr><tr><td>Kill-talk as play</td><td><span class="seg"><button class="on">Allowed</button><button>Note only</button><button>Not allowed</button></span></td></tr><tr><td>Friendly teasing</td><td><span class="seg"><button>Allowed</button><button class="on">Note only</button><button>Not allowed</button></span></td></tr></table>'],
@@ -7425,7 +7475,7 @@ show('radar');
   const LVC={Strict:'sc1',Normal:'sc2',Relaxed:'sc3'};
   /* Age groups and environment types come from the set-up wizard. Points add caution: 1 + age + environment decides the level. */
   const AGE=[['u13','Under 13',2,'Under 13 adds two steps of caution.'],['t','13 to 17',1,'Ages 13 to 17 add one step of caution.'],['ad','Adults 18+',0,'Adults 18+ add no caution.'],['unk','Unknown',null,'Unknown age always means Strict.']];
-  const ENV=[['games','Games and play',0,'Games and play adds none, because banter and trash talk are normal there.'],['tech','Tech and business',0,'Tech and business adds none, because the talk is mostly calm.'],['learn','Learning and care',1,'Learning and care adds one step, because the people there need more protection.'],['talk','Talk and ideas',0,'Talk and ideas adds none, because heated debate is normal.'],['creative','Creative',-1,'Creative takes one step off, because dark themes and role play are common.'],['social','Social',0,'Social adds none.'],['sec','Security forces',1,'Security forces adds one step, because the stakes are high.'],['other','Other',1,'An unknown setting adds one step.']];
+  const ENV=[['games','Games and play',0,'Games and play adds none, because banter and trash talk are normal there.'],['tech','Tech and business',0,'Tech and business adds none, because the talk is mostly calm.'],['learn','Learning and care',1,'Learning and care adds one step, because the people there need more protection.'],['talk','Talk and ideas',0,'Talk and ideas adds none, because heated debate is normal.'],['creative','Creative',-1,'Creative takes one step off, because dark themes and role play are common.'],['social','Social',0,'Social adds none.'],['research','Research',0,'Research adds none, because the group is read to learn from it.'],['work','Workplace',0,'Workplace adds none, because the talk is mostly calm.'],['sec','Security forces',1,'Security forces adds one step, because the stakes are high.'],['other','Other',1,'An unknown setting adds one step.']];
   const START={age:'ad',env:'games'};                /* where the advice starts: adults 18+, Games and play */
   /* Events: a stream, tournament or match on a set day and time. They belong to the workspace, so they survive a reset of the analysis. */
   const PLAT=[['discord','Discord','Channel',true],['twitch','Twitch','Channel name',false],['yt','YouTube','Live video link',true],['rd','Reddit','Post link',true],['api','API','Stream name',false]];   /* id, name, what to point at, needs a key */
@@ -7573,7 +7623,7 @@ show('radar');
     /* ---- open web through the viewer's Parallel Search connector (no key). Uses the viewer's Claude login for the AI steps. ---- */
     const WEB='Parallel Search', DEPTHCFG={Quick:[2,4],Standard:[4,10],Deep:[7,20]};
     const FAMQ=[['games','Rating page','age rating ESRB PEGI content descriptors'],['games','Official page','official game site genre players modes'],['rd','Forum or Reddit','Reddit community players toxicity'],['news','News or report','harassment toxicity safety report news'],['games','Store reviews','Steam reviews'],['yt','Video description','YouTube channel description'],['tw','Video description','Twitch category channel']];
-    const CTXW={games:'game',tech:'company',learn:'community',talk:'community',creative:'community',social:'community',sec:'organization',other:''};
+    const CTXW={games:'game',tech:'company',learn:'community',talk:'community',creative:'community',social:'community',research:'community',work:'organization',sec:'organization',other:''};
     function plan(){ const c=DEPTHCFG[RS.depth]||DEPTHCFG.Standard, qs=FAMQ.filter(f=>RS.fams[f[0]]).slice(0,c[0]).map(f=>({fam:f[1],q:((RS.subject||'').trim()+' '+(CTXW[X.get().env]||'')+' '+f[2]).replace(/\s+/g,' ')})); return {qs,q:qs.length,pages:Math.min(c[1],qs.length*3)}; }
     async function getMcp(){ const m=window.claude&&claude.use?await claude.use('mcp'):null; if(!m) throw {web:'Web access is not available in this view. Open Hermit in claude.ai.'}; return m; }
     async function checkWeb(){ try{ const m=await getMcp(); const r=await m.listTools(WEB); const sv=(r.servers||[]).find(x=>x.server===WEB); RS.webOk=sv&&sv.tools&&sv.tools.length?'ok':'missing'; }catch(e){ RS.webOk='missing'; } if(RS.webOk!=='ok') RS.mode='paste'; paint(); }
@@ -7630,7 +7680,14 @@ show('radar');
     /* ---- environments: each has its own setup, the same steps as Setup. Research with AI is the last step. ---- */
     const ENVL={list:[]};
     const WK=[['ws','Name','name'],['ws','Connect','connect'],['ag','Age group','Age group'],['fr','The Frame','The Frame'],['ru','Policies','policies'],['ru','Languages','Languages'],['lv','Level','Level'],['fr','Research','research'],['rv','Review and confirm','review']];
-    const W={open:false,step:0,tmp:null,err:'',main:null,poll:0}, VV={open:{Environment:true},src:false,msg:''};
+    const W={open:false,step:0,tmp:null,err:'',main:null,poll:0}, VV={open:{Environment:true},src:false,msg:'',hb:{},del:false};
+    const PRESETS=[
+      {id:'gaming',label:'Gaming',types:['games'],rules:null},
+      {id:'business',label:'Business',types:['tech'],rules:[['Swearing','Not allowed'],['Insults and trash talk','Not allowed'],['Sarcasm aimed at a person','Note only'],['Friendly teasing','Note only']]},
+      {id:'workplace',label:'Workplace',types:['work'],rules:[['Swearing','Not allowed'],['Insults and trash talk','Not allowed'],['Blame and pressure','Note only'],['Friendly teasing','Allowed']]},
+      {id:'research',label:'Research',types:['research'],rules:[['Swearing','Allowed'],['Insults and trash talk','Not allowed'],['Heated disagreement','Allowed'],['Personal attacks','Not allowed']]},
+      {id:'learning',label:'Learning',types:['learn'],rules:[['Swearing','Not allowed'],['Insults and trash talk','Not allowed'],['Pressure to join in','Not allowed'],['Friendly teasing','Note only']]},
+      {id:'community',label:'Community',types:['social'],rules:[['Swearing','Note only'],['Insults and trash talk','Not allowed'],['Friendly teasing','Allowed'],['Spoilers','Allowed']]}];
     const DEFRULES=[['Swearing','Allowed'],['Insults and trash talk','Note only'],['Kill-talk as play','Allowed'],['Friendly teasing','Note only']];
     const STANCE=['Allowed','Note only','Not allowed'];
     const PLATS=[['discord','Discord'],['twl','Twitch live'],['tw','Twitch broadcasts'],['yt','YouTube'],['rd','Reddit'],['api','Other API']];
@@ -7655,6 +7712,10 @@ show('radar');
     function eswitch(i){ SUM.edit=false; SUM.draft=null; SUM.confirm=''; SUM.msg=''; esync(); dataSave(); eload(i); W.open=false; VV.msg=''; const e=rec(); dataLoad(e); lookOf(e); X.set(e.age,strictType(e.age,e.types)); }
     function openWiz(step){ const e=rec(), t=clone(Object.fromEntries(SETUPK.map(k=>[k,e[k]]))); t.name=ENVP.name; W.tmp=t; W.open=true; W.step=step; W.err=''; paint(); }
     function startNew(){ esync(); dataSave(); const prev=ENVL.cur; ENVL.list.push(Object.assign({name:'',collected:'Not researched yet',sections:blank(),sources:[],age:X.get().age,pending:true,prev,data:window.ENVDATA?ENVDATA.blank():null,color:null,icon:null,open:false,uid:'e'+(++ENVL.n)},newSetup())); eload(ENVL.list.length-1); ENVP.name=''; dataLoad(rec()); openWiz(0); }
+    function removeEnv(){ const live=ENVL.list.filter(e=>!e.pending); if(W.open){ VV.msg='Finish or cancel this setup first.'; VV.del=false; paint(); return; }
+      if(live.length<2){ VV.msg='Keep at least one environment. Add another one first.'; VV.del=false; paint(); return; }
+      const nameOld=ENVP.name||'this environment'; esync(); dataSave(); const i=ENVL.cur; ENVL.list.splice(i,1);
+      eload(Math.max(0,Math.min(i,ENVL.list.length-1))); const r=rec(); dataLoad(r); lookOf(r); X.set(r.age,strictType(r.age,r.types)); VV.del=false; VV.msg='Removed "'+nameOld+'".'; paint(); }
     function cancelWiz(){ const e=rec(); if(e.pending){ const p=e.prev; ENVL.list.splice(ENVL.cur,1); eload(Math.min(p,ENVL.list.length-1)); dataLoad(rec()); lookOf(rec()); } clearInterval(W.poll); W.open=false; W.err=''; paint(); }
     const needOther=(t,k)=>{ const m=W.main; if(!m||WK[W.step][2]!==k) return false; return [...m.querySelectorAll('.chip.on')].some(c=>/^Other/i.test(c.textContent.trim())); };
     function otherMissing(){ const t=W.tmp, k=WK[W.step][2], key=k==='policies'?'Policies':k; if(!t||!['Age group','The Frame','policies','Languages'].includes(k)) return false; const m=W.main; if(!m) return false; return [...m.querySelectorAll('.chip.on')].some(c=>/^Other/i.test(c.textContent.trim()))&&!((t.other[key]||'').trim()); }
@@ -7719,7 +7780,11 @@ show('radar');
       const cnt=all.length; clearInterval(W.poll); W.poll=setInterval(()=>{ if(!W.open||WK[W.step][2]!=='connect'||!document.getElementById('se2-cx-'+PLATS[0][0])){ clearInterval(W.poll); return; } const now=((window.SRC&&SRC.all)?SRC.all():[]).map(x=>x.id+x.st+(x.label||'')).join('|'); if(now!==W.seen&&W.seen!==undefined){ const open=PLATS.some(p=>{ const hh=document.getElementById('se2-cx-'+p[0]); return hh&&hh.dataset.on&&hh.innerHTML; }); W.seen=now; if(!open) paint(); } W.seen=now; },1200); W.seen=all.map(x=>x.id+x.st+(x.label||'')).join('|'); }
     function stepPane(main){ const t=W.tmp, k=WK[W.step][2], cls=WK[W.step][0];
       main.append(h('span',{class:'wtag',text:k==='research'?'Research':k==='name'?'Environment':k==='connect'?'Connect':k==='policies'?'The rules':(typeof GN!=='undefined'&&GN[cls])||''}));
-      if(k==='name'){ const i=h('input',{class:'se2-in',id:'se2-wn',value:t.name,placeholder:'Name of a game, channel or community, not a person','aria-label':'Environment name',style:'width:100%'}); i.addEventListener('input',()=>{ t.name=i.value; }); main.append(h('div',{class:'k',text:'Name'}),i,h('div',{class:'note',text:'The place this setup is for. Each environment has its own setup, profile and research.'})); return; }
+      if(k==='name'){ const i=h('input',{class:'se2-in',id:'se2-wn',value:t.name,placeholder:'Name of a game, channel or community, not a person','aria-label':'Environment name',style:'width:100%'}); i.addEventListener('input',()=>{ t.name=i.value; }); main.append(h('div',{class:'k',text:'Name'}),i,h('div',{class:'note',text:'The place this setup is for. Each environment has its own setup, profile and research.'}));
+        if(rec().pending){ const pr=h('div',{class:'hb-pre',role:'group','aria-label':'Start from a kind of place'},h('span',{class:'k',text:'Start from'}));
+          PRESETS.forEach(p=>pr.append(h('button',{type:'button',class:'se2-c','aria-pressed':String(t.preset===p.id),onclick:()=>{ const el=document.getElementById('se2-wn'); if(el) t.name=el.value; t.preset=p.id; t.types=p.types.slice(); t.ans['The Frame']=[]; t.level=null; t.rules=p.rules?p.rules.map((r,n)=>({id:'p'+n,rule:r[0],stance:r[1],src:'Culture'})):defRules(); t.rulesOk=false; paint(); }},p.label)));
+          main.append(pr,h('div',{class:'note',text:'Picks the frame and the culture rules to start from. Change anything afterwards.'})); }
+        return; }
       if(k==='connect'){ connectPane(main); return; }
       if(k==='policies'){ policyPane(main); return; }
       if(k==='research'){ if(!RS.subject&&t.name) RS.subject=t.name.trim(); main.append(researchPanel()); return; }
@@ -7732,6 +7797,8 @@ show('radar');
       if(k==='Age group') chipsOn([nm(X.AGE,t.age)]); else if(k==='The Frame'){ chipsOn(t.types.map(x=>nm(X.ENV,x))); if(t.ans[k]) box.querySelectorAll('.opt').forEach(c=>c.classList.toggle('on',t.ans[k].includes(c.textContent.trim()))); }
       else if(t.ans[k]) box.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',t.ans[k].includes(c.textContent.trim())));
       if(k==='Level'){ const rc=X.LVN[X.recommend(t.age,strictType(t.age,t.types)).lvl], want=t.level||rc; box.querySelectorAll('.scale button').forEach(b=>{ const w=b.textContent.replace(' (recommended)','').replace(/\s*\(.*$/,'').trim(); b.classList.toggle('on',w===want); b.textContent=w+(w===rc?' (recommended)':''); }); }
+      const syncCards=()=>{ const on=[...box.querySelectorAll('.chip.on')].map(c=>{ const f=X.ENV.find(y=>y[1]===c.textContent.trim()); return f?f[0]:'other'; }); box.querySelectorAll('.cards[data-f]').forEach(g=>{ g.hidden=!on.includes(g.dataset.f); }); const none=!box.querySelector('.cards[data-f]:not([hidden])'), n=box.querySelector('.fr-none'); if(n) n.hidden=!none; };
+      if(k==='The Frame') syncCards();
       const mult=k==='Languages'||k==='The Frame';
       const okey=k;
       showOther(main,okey,k);
@@ -7739,20 +7806,37 @@ show('radar');
         if(c.classList.contains('chip')){ if(mult) c.classList.toggle('on'); else c.parentElement.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c)); }
         else if(c.classList.contains('opt')){ c.classList.toggle('on'); }
         else c.parentElement.querySelectorAll(c.tagName.toLowerCase()).forEach(x=>x.classList.toggle('on',x===c));
-        W.main=main; capture(); if(k==='Age group'||k==='The Frame') W.tmp.level=null; showOther(main,okey,k); syncNext(); }); }
+        W.main=main; capture(); if(k==='Age group'||k==='The Frame') W.tmp.level=null; if(k==='The Frame') syncCards(); showOther(main,okey,k); syncNext(); }); }
     function wizard(){
-      const wrap=h('div',{class:'wiz se2-w'}), steps=h('div',{class:'steps'}); const main=h('div',{class:'wmain '+WK[W.step][0],role:'group','aria-label':WK[W.step][1]}); W.main=main;
-      WK.forEach((s,i)=>steps.append(h('button',{type:'button',class:'sbtn '+s[0]+(i===W.step?' on':''),'aria-current':i===W.step?'step':null,onclick:()=>{ capture(); W.step=i; W.err=''; paint(); }},h('span',{class:'n',text:String(i+1)}),s[1])));
+      const wrap=h('div',{class:'wiz se2-w se2-bands'}); const main=h('div',{class:'wmain '+WK[W.step][0],role:'group','aria-label':WK[W.step][1]}); W.main=main;
       stepPane(main);
       const busy=RS.phase==='running'||RS.phase==='match', last=W.step===WK.length-1;
       main.append(h('div',{class:'wfoot'},h('button',{type:'button',class:'btn',disabled:W.step===0||busy,onclick:()=>{ capture(); W.step--; W.err=''; paint(); }},'Back'),
         last?h('button',{type:'button',class:'btn pri',onclick:()=>{ capture(); commit(); }},'Confirm'):h('button',{type:'button',class:'btn pri',id:'se2-next',onclick:()=>{ capture(); if(W.step===0&&(W.tmp.name||'').trim().length<2){ W.err='Name the environment first.'; paint(); return; } if(otherMissing()){ W.err='Say what "Other" is first.'; paint(); return; } W.step++; W.err=''; paint(); }},'Next'),
-        h('button',{type:'button',class:'btn',onclick:cancelWiz},'Cancel'),h('span',{class:'note '+(W.err?'se2-bad':''),role:'status',text:W.err||(WK[W.step][2]==='research'?'Research comes last, after the setup is filled in.':'')})));
-      wrap.append(steps,main); setTimeout(syncNext,0); return wrap; }
-    function envBar(){
-      const w=h('div',{class:'se2-r',role:'radiogroup','aria-label':'Environments'},h('span',{class:'se2-k',text:'Environments'}));
-      ENVL.list.forEach((e,i)=>{ if(e.pending) return; w.append(h('button',{type:'button',class:'se2-c',role:'radio','aria-checked':ENVL.cur===i,onclick:()=>{ if(i!==ENVL.cur){ eswitch(i); paint(); } }},i===ENVL.cur?ENVP.name:e.name)); });
+        last?null:h('button',{type:'button',class:'btn',onclick:()=>{ capture(); commit(); }},'Save'),h('button',{type:'button',class:'btn',onclick:cancelWiz},'Cancel'),h('span',{class:'note '+(W.err?'se2-bad':''),role:'status',text:W.err||(WK[W.step][2]==='research'?'Research comes last, after the setup is filled in.':'')})));
+      wrap.append(bandsEl(true),main); setTimeout(syncNext,0); return wrap; }
+    function bandsEl(edit){
+      const T=edit?W.tmp:rec(), name=edit?(T.name||''):ENVP.name, fr=(T.types||[]).map(x=>nm(X.ENV,x)).join(', ')||'Not set', ag=nm(X.AGE,T.age), lv=lvOf(T), cn=connList(T).length, researched=ENVP.sources.length>0;
+      const V={0:name||'Not named',1:cn?cn+' connected':'None',2:ag,3:fr,4:(T.policy&&T.policy.mode)||'No written policy',5:((T.ans&&T.ans.Languages)||['English']).join(', '),6:lv,7:researched?'Read '+ENVP.collected:'Not read yet',8:'Check and save'};
+      const L={0:'Name',1:'Connect',2:'Age group',3:'Frame',4:'Policies',5:'Languages',6:'Level',7:'Research',8:'Review'};
+      const B=[['setup','Setup','Age: '+ag+' · Frame: '+fr,[0,1,2,3,4,5]],['env','Environment',researched?'Profile of '+(name||'this environment')+' · read '+ENVP.collected:'Not researched yet',[7]],['sens','Sensitivity',lv+' · '+ag+' · '+fr,edit?[6,8]:[6]]];
+      const w=h('div',{class:'hbands',role:'group','aria-label':'Setup, Environment and Sensitivity'});
+      B.forEach(([id,title,sum,steps])=>{ const open=VV.hb[id]!==false||(edit&&steps.includes(W.step)), sec=h('section',{class:'hb hb-'+id});
+        sec.append(h('button',{type:'button',class:'hb-h','aria-expanded':String(open),onclick:()=>{ VV.hb[id]=!open; paint(); }},h('span',{class:'chev','aria-hidden':'true',text:'▸'}),h('b',{text:title}),h('span',{class:'hb-s',text:sum})));
+        if(open){ const row=h('div',{class:'hb-chips'}); steps.forEach(i=>{ const on=edit&&W.step===i, todo=(i===0&&!name)||(i===7&&!researched);
+          row.append(h('button',{type:'button',class:'hb-chip'+(on?' on':'')+(todo?' todo':''),'aria-current':on?'step':null,title:L[i]+': '+V[i],onclick:()=>{ if(edit){ capture(); W.step=i; W.err=''; paint(); } else openWiz(i); }},h('span',{class:'k',text:L[i]}),h('span',{class:'v',text:String(V[i])}))); }); sec.append(row); }
+        w.append(sec); });
       return w; }
+    function envBar(){
+      const box=h('div',{class:'envbar'}), w=h('div',{class:'se2-r',role:'radiogroup','aria-label':'Environments'},h('span',{class:'se2-k',text:'Environments'}));
+      ENVL.list.forEach((e,i)=>{ if(e.pending) return; w.append(h('button',{type:'button',class:'se2-c',role:'radio','aria-checked':ENVL.cur===i,onclick:()=>{ if(i!==ENVL.cur){ VV.del=false; eswitch(i); paint(); } }},i===ENVL.cur?ENVP.name:e.name)); });
+      const act=h('span',{class:'envact2'});
+      act.append(h('button',{type:'button',class:'envb',title:'Add an environment','aria-label':'Add an environment',onclick:()=>{ VV.del=false; wpFold(true); show('environment'); startNew(); }},h('b',{'aria-hidden':'true',text:'+'}),h('span',{text:'Add'})),
+        h('button',{type:'button',class:'envb',title:'Edit this environment','aria-label':'Edit this environment',onclick:()=>{ VV.del=false; openWiz(0); }},ico('pen',14),h('span',{text:'Edit'})),
+        h('button',{type:'button',class:'envb',title:'Remove this environment','aria-label':'Remove this environment',onclick:()=>{ VV.del=!VV.del; paint(); }},h('b',{'aria-hidden':'true',text:'−'}),h('span',{text:'Remove'})));
+      w.append(act); box.append(w);
+      if(VV.del) box.append(h('div',{class:'envdel',role:'alert'},h('span',{text:'Remove "'+(ENVP.name||'this environment')+'"? Its setup, profile and research notes go with it.'}),h('button',{type:'button',class:'btn pri',onclick:removeEnv},'Remove'),h('button',{type:'button',class:'btn',onclick:()=>{ VV.del=false; paint(); }},'Keep')));
+      return box; }
     const addBtn=document.getElementById('env-add'); if(addBtn) addBtn.addEventListener('click',()=>{ wpFold(true); show('environment'); startNew(); });
     /* ---- AI summary at the top of the Profile: written from the rows, editable with the pencil ---- */
     const SUM={edit:false,draft:null,busy:false,msg:'',confirm:''};
@@ -7808,7 +7892,7 @@ show('radar');
     function view(){
       const w=h('div',{class:'se2-b'}), e=rec(), tp=strictType(e.age,e.types), lv=e.level||X.LVN[X.recommend(e.age,tp).lvl], cn=connList(e);
       w.append(envBar());
-      w.append(h('div',{class:'se2-r'},h('span',{class:'se2-k',title:'Setup','aria-label':'Setup',role:'img'},ico('sliders',16)),pillBtn(nm(X.AGE,e.age),2,'Age group: change'),e.types.map(x=>pillBtn(nm(X.ENV,x),3,'Frame: change')),pillBtn([ico('shield',13),lv],6,'Level: change'),pillBtn([ico('link',13),String(cn.length)],1,cn.length?'Connected sources: change':'Nothing connected: connect')));
+      w.append(bandsEl(false));
       const done=ENVP.sources.length>0;
       if(e.summary===undefined) e.summary=null;
       w.append(summaryCard());
@@ -7861,12 +7945,15 @@ show('radar');
       return w; }
     const PAGES=[['environment','Profile'],['events','Events'],['folders','Folders'],['policies','Policies']];
     function goPage(i,id){ if(W.open&&(i!==ENVL.cur||id!=='environment')){ show('environment'); W.err='Finish or cancel this setup first.'; paint(); return; } if(i!==ENVL.cur) eswitch(i); show(id); paint(); }
+    function envRow(i,nm2,btn){ const r=h('div',{class:'envrow'}); r.append(btn,
+        h('button',{type:'button',class:'envx','aria-label':'Edit '+nm2,title:'Edit',onclick:e=>{ e.stopPropagation(); if(W.open){ show('environment'); W.err='Finish or cancel this setup first.'; paint(); return; } if(i!==ENVL.cur){ VV.del=false; eswitch(i); } show('environment'); openWiz(0); }},ico('pen',13)),
+        h('button',{type:'button',class:'envx','aria-label':'Remove '+nm2,title:'Remove',onclick:e=>{ e.stopPropagation(); if(W.open){ show('environment'); W.err='Finish or cancel this setup first.'; paint(); return; } if(i!==ENVL.cur) eswitch(i); VV.del=true; show('environment'); paint(); }},h('b',{'aria-hidden':'true',text:'−'}))); return r; }
     function navList(){ const box=document.getElementById('env-nav'); if(!box) return; box.textContent='';
       { const sig=ENVAPI.list().map(e=>e.uid+':'+e.name).join('|'); if(sig!==ENVL.sig){ ENVL.sig=sig; ENVAPI.subs.forEach(f=>{ try{ f(); }catch(err){} }); } }
       document.querySelectorAll('.env-badge').forEach(b=>{ b.textContent=ENVP.name||'New environment'; });
       ENVL.list.forEach((e,i)=>{ if(e.pending) return; const cur=i===ENVL.cur, nm2=(cur?ENVP.name:e.name)||'Untitled';
         const ic=h('span',{class:'dot'}); if(e.icon&&window.ENVICON){ ic.className='nvic'; ic.innerHTML=ENVICON(e.icon,14); ic.style.color=e.color||'var(--ink2)'; }
-        box.append(h('button',{type:'button',class:'nv envi'+(cur?' cur':''),title:nm2,'aria-expanded':!!e.open,onclick:()=>{ if(W.open&&!cur){ show('environment'); W.err='Finish or cancel this setup first.'; paint(); return; } if(!cur){ eswitch(i); e.open=true; show('environment'); } else if(ACT==='environment'&&!W.open){ e.open=!e.open; } else { e.open=true; show('environment'); } paint(); }},h('span',{class:'chev','aria-hidden':'true',text:'▸'}),ic,h('span',{class:'en',text:nm2})));
+        box.append(envRow(i,nm2,h('button',{type:'button',class:'nv envi'+(cur?' cur':''),title:nm2,'aria-expanded':!!e.open,onclick:()=>{ if(W.open&&!cur){ show('environment'); W.err='Finish or cancel this setup first.'; paint(); return; } if(!cur){ eswitch(i); e.open=true; show('environment'); } else if(ACT==='environment'&&!W.open){ e.open=!e.open; } else { e.open=true; show('environment'); } paint(); }},h('span',{class:'chev','aria-hidden':'true',text:'▸'}),ic,h('span',{class:'en',text:nm2}))));
         if(e.open){ const sub=h('div',{class:'envsub'}); PAGES.forEach(([id,l])=>sub.append(h('button',{type:'button',class:'nv envs'+(cur&&ACT===id?' on':''),onclick:()=>goPage(i,id)},h('i',{class:'dot'}),l))); box.append(sub); } }); }
     (function(){ const _s=show; show=function(){ const r=_s.apply(this,arguments); ACT=arguments[0]; navList(); return r; }; })();
     (function(){ const main=document.querySelector('main'), anchor=document.getElementById('setup');
