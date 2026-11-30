@@ -8,7 +8,7 @@
   5. The queue keeps every window where the two readers differ (or one breaks the T, I, E order) plus a fixed 10% of the rest. Only those are stored.
 The original file is never stored. Only masked windows that enter the queue are."""
 from __future__ import annotations
-import json, re, time, urllib.request
+import hashlib, json, re, time, urllib.request
 import engine_connector as EC
 import teach_reading as R
 import teach_store as T
@@ -128,20 +128,39 @@ def choose_readers(use_claude: bool) -> tuple[str, str]:
 NAME = {"ollama": "ollama", "claude_cli": "claude", "rules": "rules"}
 
 
+def window_id(win: list[dict]) -> str:
+    """A stable id from the masked content of one window: the same chat sent twice (from a file or from the app) gives the same ids, so the store refuses the second copy,
+    and held_out (decided by the id) never changes for a window."""
+    raw = json.dumps([[m["who"], m["text"]] for m in win], ensure_ascii=False, separators=(",", ":"))
+    return "w" + hashlib.sha256(raw.encode()).hexdigest()[:24]
+
+
 def run(job: dict, name: str, data: bytes, use_claude: bool, agree_share: float = 0.10) -> None:
-    """Does the whole import and fills `job` (state, counts) as it goes. Raises Cancelled when job["cancel"] is set."""
+    """The import of a file: the engine's file reader, then process(). Raises Cancelled when job["cancel"] is set."""
     job.update(state="reading", step="file")
     f = read_file(name, data)
-    msgs = f["messages"]
+    job["format"] = f["format"]
+    process(job, f["messages"], use_claude, agree_share)
+
+
+def process(job: dict, msgs: list[dict], use_claude: bool, agree_share: float = 0.10) -> None:
+    """Masks the messages ([{who, text, at}]), cuts windows, reads each with two readers, queues, and fills `job` (state, counts) as it goes.
+    Used by the file import and by 'Add to Teach queue' in the Hermit app."""
+    job.update(state="reading", step="file")
     if not msgs:
         raise RuntimeError("The file has no messages in it.")
-    job["format"], job["messages"] = f["format"], len(msgs)
+    msgs = [dict(m) for m in msgs]
+    job["messages"] = len(msgs)
     masked = T.mask_who([{"who": m["who"], "text": m["text"], "t": (m.get("at") or "")[11:16]} for m in msgs])
     for m, k in zip(msgs, masked):
         m["who"], m["text"], m["t"] = k["who"], k["text"], k["t"]
     wins = windows(msgs)
     if not wins:
         raise RuntimeError(f"No chat in the file has {MIN_WINDOW} messages or more.")
+    ids = [window_id(w) for w in wins]
+    if all(T.get_item(i) for i in ids):                              # nothing new: say so before any reader runs
+        job.update(windows=len(wins), added=0, differ=0, agreed_in_sample=0, skipped=0, held_out=0, duplicates=len(wins), already_in_queue=True, state="done", step="done")
+        return
     ka, kb = choose_readers(use_claude)
     job.update(windows=len(wins), reader_a=NAME[ka], reader_b=NAME[kb], a_done=0, b_done=0, step="reading")
     items = []
@@ -153,7 +172,7 @@ def run(job: dict, name: str, data: bytes, use_claude: bool, agree_share: float 
         if job.get("cancel"):
             raise Cancelled()
         rb = read_window(win, kb, should_stop=stop); job["b_done"] = i + 1
-        items.append({"id": f"{job['id']}_{i:03d}", "a": ra["marks"], "b": rb["marks"], "stages": rb["stages"] if kb != "rules" else ra["stages"], "win": win})
+        items.append({"id": ids[i], "a": ra["marks"], "b": rb["marks"], "stages": rb["stages"] if kb != "rules" else ra["stages"], "win": win})
     job["step"] = "queue"
     picked = R.pick_queue(items, agree_share)
     differ = sum(1 for i in picked if R.diffs(i["a"], i["b"]) or not R.in_order(i["a"]) or not R.in_order(i["b"]))
@@ -163,4 +182,4 @@ def run(job: dict, name: str, data: bytes, use_claude: bool, agree_share: float 
                         NAME[ka], NAME[kb], consent=True, stages=it["stages"])
         added += ok
         held += ok and R.held_out(it["id"])
-    job.update(state="done", step="done", added=added, differ=differ, agreed_in_sample=len(picked) - differ, skipped=len(items) - len(picked), held_out=held)
+    job.update(state="done", step="done", added=added, differ=differ, agreed_in_sample=len(picked) - differ, skipped=len(items) - len(picked), held_out=held, duplicates=len(picked) - added, already_in_queue=False)

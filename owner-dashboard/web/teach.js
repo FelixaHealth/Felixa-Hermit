@@ -548,12 +548,12 @@ function ratersHTML(d) {
     return `<li class="rcard" aria-label="Rater ${esc(r.rater_id)}"><div class="rtop"><b class="rid2">${esc(r.rater_id)}</b> <span class="remail">${who}</span> <span class="rstat ${esc(r.status)}">${SL[r.status] || ""}</span></div>
       <div class="rsub">${r.answered} ${r.answered === 1 ? "chat" : "chats"} answered</div>
       ${live ? `<fieldset class="rpools"><legend>Chats ${who} can see</legend>${poolBoxes(pools, r.pools || [], "data-pool", "rp" + n + "_")}</fieldset>
-      <div class="racts"><button class="b chg" data-link="${who}" aria-label="New invite link for ${who}">New invite link</button><button class="b chg rm" data-rm="${who}" aria-label="Remove ${who}">Remove</button></div>` : ""}</li>`;
+      <div class="racts"><button class="b chg" data-link="${who}" aria-label="New invite link for ${who}. This also resets their password and authenticator." title="Replaces the old link and resets their password and authenticator">New invite link</button><button class="b chg rm" data-rm="${who}" aria-label="Remove ${who}">Remove</button></div>` : ""}</li>`;
   }).join("");
   const link = S.invite ? `<div class="linkbox" role="status"><label for="invlink">Invite link</label><div class="linkrow"><input id="invlink" class="mono" readonly value="${esc(location.origin + S.invite)}"><button class="b chg" id="copylink">Copy</button></div>
       <p class="hint">Send this link to the person. It lets them set their own password and expires in 72 hours.</p></div>` : "";
   return `<div class="trow"><b>Raters</b><span><ul class="raterlist" aria-label="Raters">${rows || "<li>No raters yet.</li>"}</ul>
-    <span class="sub">Each rater has a fixed ID. Answers, agreement and the training file use the ID. E-mail addresses stay here and are never exported or shown to other raters. A new rater sees only the practice chats until you tick more. Only you can invite, remove or change this.</span></span></div>
+    <span class="sub">Each rater has a fixed ID. Answers, agreement and the training file use the ID. E-mail addresses stay here and are never exported or shown to other raters. A new rater sees only the practice chats until you tick more. Only you can invite, remove or change this. A new invite link replaces the old one and also resets that person&rsquo;s password and authenticator, so use it when someone is locked out.</span></span></div>
    <div class="trow"><b>Invite a rater</b><span><form id="invform" class="invform" novalidate><label for="inv">E-mail address</label><input id="inv" type="email" placeholder="rater@example.com" maxlength="200" value="${esc(inv.email)}" autocomplete="off">
      <fieldset class="rpools"><legend>Chats this person can see</legend>${poolBoxes(pools, inv.pools, "data-invpool", "ip")}</fieldset>
      <button class="b chg" id="invbtn" type="submit">Create invite</button>

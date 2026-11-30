@@ -181,7 +181,7 @@ class Upload(unittest.TestCase):
     def test_a_threat_only_claude_marks_is_a_high_risk_difference(self):
         owner = self.sign_in("owner@example.com", self.secret)
         j = self.wait(self.up(chat_file([(1, THREAT)]), owner)[1]["job"], owner)
-        it = TS.get_item(j["id"] + "_000"); self.assertEqual(it["b"]["hr"], [2]); self.assertEqual(it["a"]["hr"], [])
+        with TS.db() as c: it = TS.get_item(c.execute("SELECT id FROM items").fetchone()[0]); self.assertEqual(it["b"]["hr"], [2]); self.assertEqual(it["a"]["hr"], [])
         self.assertIn("th", it["blocks"])
 
     def test_claude_box_off_uses_the_word_rules_as_reader_b(self):

@@ -616,6 +616,8 @@ LEGACY_POOLS = ("sample", "public")           # raters who existed before pools 
 
 def pool_of(item_id: str, source: str) -> str:
     if source == "real":                       # the owner's chats win even if the id looks public
+        if re.fullmatch(r"w[0-9a-f]{24}", item_id):          # a content-hash id (teach_ingest.window_id): one pool for every chat added this way
+            return "real:imports"
         return "real:" + (item_id.rsplit("_", 1)[0] if re.search(r"_\d+$", item_id) else item_id)
     return "public" if item_id.startswith("weak_") else "sample"
 
@@ -667,6 +669,7 @@ def pool_catalog() -> list[dict]:
     for k, d in seen.items():
         if k == "sample": name = "Practice chats"
         elif k == "public": name = "Public chats"
+        elif k == "real:imports": name = "My chats added from files or the app"
         else: name = f"My chat: {time.strftime('%Y-%m-%d', time.gmtime(d['ts']))} {k[5:]}"
         out.append({"pool": k, "name": name, "chats": d["n"]})
     out.sort(key=lambda x: (x["pool"] not in ("sample", "public"), x["pool"] != "sample", x["pool"]))
