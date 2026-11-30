@@ -30,3 +30,5 @@ def _secret(env: str, filename: str) -> str:
 
 SECRET = _secret("HERMIT_SECRET", "secret.key")             # signs the sign-in ticket
 INGEST_KEY = _secret("HERMIT_INGEST_KEY", "ingest.key")     # the key Felixa apps send with usage numbers
+# Pages (the Hermit app, served by the engine) whose 'Add to Teach queue' chat the Teach page accepts (postMessage, checked by origin). Comma separated origins.
+APP_ORIGINS = {o.strip().rstrip("/") for o in os.environ.get("HERMIT_APP_ORIGINS", "http://127.0.0.1:8795,http://localhost:8795,http://127.0.0.1:8796,http://localhost:8796").split(",") if o.strip()}

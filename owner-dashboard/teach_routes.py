@@ -35,7 +35,7 @@ def _public(item: dict, owner: bool) -> dict:
 
 
 def me(who) -> dict:
-    return {"email": who[0], "rater_id": T.rater_id(who[0]) if can_teach(who) else None, "owner": who[1], "teacher": can_teach(who),
+    return {"email": who[0], "rater_id": T.rater_id(who[0]) if can_teach(who) else None, "owner": who[1], "teacher": can_teach(who), "app_origins": sorted(config.APP_ORIGINS) if who[1] else [],
             "progress": T.progress(who[0]) if can_teach(who) else None}
 
 
@@ -153,6 +153,8 @@ def post(h, p: str, who):
         h._json(200, {"ok": True, "english_only": T.english_only(), "real_first": T.real_first(), "progress": T.progress(who[0])}); return True
     if p == "/api/teach/upload":
         upload(h, who); return True
+    if p == "/api/teach/from-app":
+        from_app(h, who); return True
     m = re.fullmatch(r"/api/teach/upload/([A-Za-z0-9_-]{6,40})/cancel", p)
     if m:
         j = _JOBS.get(m.group(1))
@@ -197,6 +199,49 @@ def load_items(h, who):
     if who:
         store.audit(who[0], "teach.load", None, f"{added} added")
     h._json(200, {"added": added, "skipped": skipped, "errors": errors[:20]})
+
+
+def _start(who, use_claude: bool, nbytes: int, how: str, target, *args):
+    """One import at a time. Starts `target(job, *args)` in the background and returns the job id (or None and an error message)."""
+    with _JOBS_LOCK:
+        if any(j["state"] in ("queued", "reading") for j in _JOBS.values()):
+            return None, "A chat is already being read. Wait for it to finish, or cancel it in Teach, Data."
+        jid = auth.new_token()[:12].replace("-", "x").replace("_", "y")
+        job = {"id": jid, "state": "queued", "step": "file", "error": None, "cancel": False, "claude": use_claude}
+        _JOBS[jid] = job
+    store.audit(who[0], "teach." + how, None, f"{nbytes} bytes, claude={int(use_claude)}")
+
+    def work():
+        try:
+            target(job, *args)
+        except I.Cancelled:
+            job.update(state="cancelled", error=None)
+        except Exception as e:
+            log.warning("teach %s failed: %s", how, type(e).__name__)
+            job.update(state="failed", error=str(e) if isinstance(e, RuntimeError) else "The chat could not be read. Check that it is a chat and try again.")
+    threading.Thread(target=work, daemon=True).start()
+    return jid, None
+
+
+def from_app(h, who):
+    """'Add to Teach queue' in the Hermit app: the owner's own chat (messages the app already holds after its analysis) goes through the same import as a file (teach_ingest.process).
+    Owner only, by the signed-in session of the dashboard page that the app opened (the app hands the chat to that page with postMessage); the browser never holds the ingest key. The rights box and the Claude box work as in Data; Claude is off unless the body says true."""
+    b = h._body(limit=MAX_ITEMS_BODY)
+    if b.get("rights") is not True:
+        h._err(400, "Tick the box to confirm this is your own chat and you want it in the Teach queue"); return
+    raw = b.get("messages")
+    if not isinstance(raw, list) or not raw or len(raw) > 100000:
+        h._err(400, "There is no analysed chat to send. Analyse a chat in the app first."); return
+    msgs = []
+    for m in raw:
+        if not isinstance(m, dict) or not isinstance(m.get("who"), str) or not isinstance(m.get("text"), str):
+            h._err(400, "The chat is not in the shape the app sends (who, text, at)"); return
+        msgs.append({"who": m["who"], "text": m["text"], "at": m["at"] if isinstance(m.get("at"), str) else None})
+    use_claude = b.get("claude") is True
+    jid, err = _start(who, use_claude, len(json.dumps(raw)), "from_app", I.process, msgs, use_claude)
+    if err:
+        h._err(409, err); return
+    h._json(200, {"job": jid})
 
 
 def upload(h, who):
