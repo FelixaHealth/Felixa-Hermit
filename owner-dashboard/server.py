@@ -7,7 +7,7 @@ from urllib.parse import unquote, urlsplit, parse_qs
 import auth, config, gateway, store, teach_routes
 
 WEB = os.path.join(config.ROOT, "web")
-PUBLIC = {"reset.html", "reset.js", "account.html", "account.js", "login.html", "login.js", "app.js", "style.css", "favicon.svg", "accept.html", "accept.js", "teach.js", "teach.css", "master.js", "master.css", "hermit-emblem.png"}
+PUBLIC = {"reset.html", "reset.js", "account.html", "account.js", "login.html", "login.js", "app.js", "style.css", "favicon.svg", "accept.html", "accept.js", "teach.js", "teach.css", "teach_dash.js", "master.js", "master.css", "hermit-emblem.png"}
 TYPES = {"html": "text/html", "css": "text/css", "js": "text/javascript", "svg": "image/svg+xml", "png": "image/png"}
 CSP = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 log = logging.getLogger("hermit")
@@ -560,7 +560,7 @@ class H(BaseHTTPRequestHandler):
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     if config.DEMO:
-        import demo; demo.seed()
+        import demo; demo.seed(); demo.seed_teach()
     store.conn().close()
     import engine_connector; engine_connector.start_watchdog()              # keeps Ollama running so the reader that learns from the Teach answers always works
     log.info("Felixa Hermit on http://%s:%s%s", config.HOST, config.PORT, " (demo data)" if config.DEMO else "")

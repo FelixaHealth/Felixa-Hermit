@@ -39,7 +39,7 @@ def main(a):
             r = onboarding.remind(oid, "manage.py"); n += r.get("sent", 0); print(oid, r)
         print(f"{n} reminder e-mails sent.")
     elif cmd == "seed-demo":
-        import demo; demo.seed(); print("Demo data added." if True else "")
+        import demo; demo.seed(); demo.seed_teach(); print("Demo data added." if True else "")
     else:
         sys.exit(__doc__)
 

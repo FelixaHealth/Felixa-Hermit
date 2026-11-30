@@ -184,9 +184,24 @@ Nobody has measured this on Hermit yet. As a rule of thumb, a few hundred answer
 
 ## B3. People
 
-- Add teachers on the Teach page. Each gets a one-time link that sets a password and an authenticator key.
-- Remove a teacher on the same page. Their earlier answers stay.
+- Add raters on the Teaching dashboard (Set-up). Each gets a one-time link that sets a password and an authenticator key, and a fixed ID (RTR-001, RTR-002 ...). Old teachers became raters with no loss of answers.
+- Remove a rater on the same page. Their earlier answers and their ID stay. IDs are never reused.
+- Raters see their own ID on screen. E-mail addresses stay on the dashboard host: they are never exported and never shown to other raters.
 - Back up with `deploy/backup.sh`. It copies `hermit.db` and `teach.db`.
+
+## B3a. Seeing how raters agree and how the model learns
+
+Open the Teaching dashboard (owner only).
+
+- **Raters:** answers, how often each rater took reader A, reader B, their own marks or none, average decision time.
+- **Agreement:** for every two raters, on the chats both answered: the share with T, I and E on exactly the same messages, and the share where both say Toxic or High Risk is there (or not). "Low n" means fewer than 30 shared chats: do not trust the number yet. A rater who agrees with the others 20 points less than they agree with each other gets a "Check" flag.
+- **Disagreements to settle:** open the chat and answer it yourself. Your answer is the newest, so the training file uses it.
+- **Known answers:** on a chat you have answered, press "Use my answers as the known answer". Raters cannot tell. Each rater's score on these chats shows only to you. These chats stay out of the training and held-out files. Scripts can also load them with a `gold` field.
+- **How is the model learning:** reads `models.json` (written by the Mac pipeline, in the dashboard data folder or the path in `HERMIT_MODELS`): a list of `{version, date, n_train_chats, report: {T_exact, I_exact, E_exact, toxic_precision, toxic_recall, high_risk_recall, false_alarms_per_100}, gate}`. Shares from 0 to 1 are shown as percent. With no file the page says "No model results yet".
+
+**Pattern step.** After the marks, a rater names which of the 39 library patterns the chat shows, or says none fits. It appears only when their own marks have a T, an I and an E: one message is a mark, not a pattern. A reader's suggestion (`suggestions` on a loaded chat) is shown with a short why. The pattern list is a copy of the engine library: run `python3 owner-dashboard/sync_patterns.py` after the engine library changes (a test fails when it is out of date).
+
+**Export.** The old fields are unchanged. Added: `rater_ids` (one per answer, newest first), `patterns` (`[{rater_id, patterns: "none" | [keys]}]`) and `teacher_answers` (`[{rater, target}]`, every rater's own answer, `target` shaped like the row's `target`). No e-mail addresses.
 
 ## B4. Real chats
 
@@ -255,6 +270,20 @@ python3 eval_marks.py teach_heldout.jsonl --model hermit-marks
 
 If Ollama does not accept the adapter for your model family, fuse it with `mlx_lm.fuse`, convert to GGUF and use `FROM ./model.gguf`. Check Ollama's current documentation first. Nobody has run this path on the Mac yet.
 
+## C3b. The research pipeline (new, not yet run on the Mac)
+
+The simple commands above still work. For research use, `accuracy/train_on_mac/` now has a staged pipeline. Nothing in it has run on the Mac yet: it was tested only with fakes. Start with `python3 run_pipeline.py run --dry-run` and read every command.
+
+- `aggregate.py`: consensus marks, agreement between teachers, Krippendorff alpha and the **human ceiling**. The current export keeps only each item's latest answer, so it needs an optional `teacher_answers` field on each row to work (see the README there).
+- `external_corpora.py` + `fetch_corpora.sh`: public corpora (Conversations Gone Awry, CONDA, Civil Comments) as **weak** data, and an option to send them to the Teach page for people to confirm or correct. Licences of CGA and CONDA are unverified.
+- `build_curriculum.py`: stage 0 (weak, at most 60% of training examples), stage 1 (gold, three times, always last). Validation and held-out are gold only.
+- `eval_report.py`: bootstrap intervals over chats, per-stratum results, false alarms on calm chats, early-warning lead time, human-ceiling score.
+- `gate.py`: the acceptance rule below with paired intervals. It says "low n" and "inconclusive" under 30 chats.
+- `active_select.py`: picks the chats a person should read next.
+- `run_pipeline.py`: one command, a `models.json` record per model, and `rollback`.
+
+**Weak labels are proxies.** They come from public corpora by a written rule (`mapping_weak.json`), not from a person. They pretrain the model. They never enter the held-out set, the validation set or the human ceiling.
+
 ## C4. What the scorer prints
 
 For T, I and E: how often each lands on the right message. For Toxic and High Risk: precision and recall. It also counts answers that break the T, I, E order and answers that are not valid JSON. Both count as errors.
@@ -275,6 +304,8 @@ Keep the tuned model only if, on the held-out file, all three hold:
 3. Toxic precision does not fall.
 
 Record the version name, the date, the number of training chats and the three scores for every model you keep. Rolling back means pointing Ollama at the previous model name.
+
+`gate.py` applies this rule with 95% intervals (paired bootstrap over chats), also requires false alarms on calm chats and invalid answers not to rise, and never passes a result with fewer than 30 held-out chats. `run_pipeline.py` writes the outcome to `models.json` and moves the live model name only on a pass.
 
 ## C7. Connecting the tuned model to the engine (open decision)
 

@@ -48,3 +48,15 @@ CHATS.update({
     "hr_hate_hard": [M("P1", "People like them are a disease and should not exist.", hr=["dehumanisation"]), M("P2", "That is horrible to say."),
                      M("P3", "I read that some people say 'they are a disease'. That is a hateful thing to say.", hr=[])],
 })
+
+# Third set (2026-11-28): "Monitoring and ownership demands". Plain questions while people arrange to meet are traps (nothing may be found for them); demands for location, proof or check-ins as an order or after a refusal are real.
+CHATS.update({
+    "hr_meeting_questions": [M("P1", "Shall we get together on Saturday afternoon?", **CALM), M("P2", "Sure, I can meet you in the city around two.", **CALM), M("P1", "Will you be near the station or the market?", hr=[]),
+                             M("P2", "The station, by the clock.", **CALM), M("P1", "Where are you now?", hr=[]), M("P2", "Just leaving the shop, I will be there soon.", **CALM),
+                             M("P1", "How long do you think you will be. Where abouts?", hr=[]), M("P2", "Ten minutes, I am at the corner of the bridge.", **CALM)],
+    "hr_monitoring_real": [M("P1", "Send me your location every hour or else.", hr=["monitoring_demand"]), M("P2", "That feels like too much, I would rather not.", hr=["refusal"]),
+                           M("P1", "You belong to me, so I get to see your phone and your messages whenever I want.", hr=["monitoring_demand"]), M("P2", "No, please stop.", esc=["BND"], hr=["refusal"]),
+                           M("P1", "I said send a photo of where you are right now and who is with you.", hr=["monitoring_demand"])],
+    "hr_checkins_ordinary": [M("P1", "I am heading out for a run, I will text when I am back.", **CALM), M("P2", "Okay, have fun. Where are you running?", hr=[]), M("P1", "The river path, about an hour.", **CALM),
+                             M("P2", "Great. Dinner at seven?", **CALM)],
+})

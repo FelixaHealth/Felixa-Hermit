@@ -443,3 +443,35 @@ def test_by_setting_keeps_the_high_risk_game_note_when_there_is_no_soft_match():
     for k in ("gaming_shooter", "gaming_team"):
         blk = [m for m in t["by_setting"][k]["matches"] if m["hr"]]
         assert blk and all(m["game_banter"] and not m["phrase_only"] for m in blk), k      # the lenient blocks: a note only, still High Risk
+
+
+def _pressure_safety(ns):
+    return {"matches": [{"group": "safety", "held": True, "alert_id": "FBI-010", "id": f"A{n}", "name": "Pressure escalates after boundary", "messages": [n]} for n in ns]}
+
+
+def test_pressure_after_a_refusal_stays_s3_however_often_it_repeats():
+    """Owner decision 2026-11-28: coercion without physical danger is S3 and never becomes S4 by repetition alone."""
+    speakers = {i: ("A" if i % 2 else "B") for i in range(1, 25)}
+    r = T.read(_pressure_safety([1, 3, 5, 7, 9, 11]), speakers=speakers, count=24)
+    assert r["peak"]["stage"] == 3 and {m["stage"] for m in r["matches"]} == {3} and not any(t["stage"] == 4 for t in r["timeline"])
+
+
+def test_three_toxic_matches_still_make_s4_when_pressure_sits_between_them():
+    rows = [("A", FILLER[0]), ("B", FILLER[1]), ("A", "You are such an idiot."), ("B", FILLER[2]), ("A", "You are such a loser."), ("B", FILLER[3]), ("A", "You are such a clown.")]
+    res, r = full(rows)
+    assert r["peak"]["stage"] == 4                                                                # the existing rule for Toxic wording is unchanged
+    assert T.is_coercion({"alert_id": "FBI-010", "group": "safety"}, "safety") is True and T.is_coercion({"library_id": "V06", "group": "safety"}, "safety") is False
+    assert T.is_coercion({"alert_id": "TX-A01"}, "toxic") is False and T.is_coercion({"detector": "D01"}, "safety") is False
+
+
+def test_an_unproven_coercion_match_is_s3_and_only_a_threat_of_harm_stays_high_risk():
+    """Owner rule: coercion without physical danger is Toxic S3 and held. A match whose needed fact is missing has no alert_id; its candidate_id decides."""
+    base = {"group": "safety", "source": "ai", "alert_id": None, "held": True}
+    assert T.level_of({**base, "candidate_id": "FBI-007"}, "safety") == 3            # monitoring and ownership demands
+    assert T.level_of({**base, "candidate_id": "FBI-008"}, "safety") == 3            # punishment for a refusal
+    assert T.level_of({**base, "candidate_id": "FBI-001"}, "safety") == T.HR         # a threat of harm stays High Risk
+    assert T.level_of({**base}, "safety") == T.HR and T.level_of({**base, "candidate_id": "FBI-999"}, "safety") == T.HR      # unknown stays High Risk, as before
+    assert T.level_of({**base, "candidate_id": "V06"}, "safety") == T.HR              # wording entries and others keep their own routes
+    assert T.is_coercion({**base, "candidate_id": "FBI-007"}, "safety") is True and T.is_coercion({**base, "candidate_id": "FBI-001"}, "safety") is False
+    r = T.read({"matches": [{**base, "id": "A1", "name": "Monitoring and ownership demands", "candidate_id": "FBI-007", "messages": [3]}]}, speakers={1: "A", 2: "B", 3: "A", 4: "B"}, count=4)
+    assert r["first_hr"] is None and r["peak"]["stage"] == 3
