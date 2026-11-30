@@ -9,7 +9,7 @@
 4. **Choose the earliest message that passes the test.** If two neighbouring messages both pass, mark the first.
 5. **Order.** First T, then first I, then first E, then B. T never shares a message with I or E. I and E may share one. I and E repeat while the chat goes back and forth (`I_more`, `E_more`). T and B are marked once.
 6. **A missing mark is allowed.** A chat can have no T (it starts with an attack), no E (one side attacks and the other stops answering), or no B.
-7. **Friendly banter has no marks.** If both sides reply in the same warm tone and nobody signals a problem, nothing is marked, even when the words sound rough.
+7. **Friendly banter has no marks, under three conditions.** The replies are reciprocal in the same light tone, the people show rapport (they know each other, they keep joining in), and the jabs aim at play or performance, not at a person's identity or traits. Nobody signals discomfort. If a condition fails, mark as usual. Hate wording and High Risk are never banter.
 
 ## T: tension (the mood cools, nobody is attacked)
 - **Test:** did the warmth drop, with no person being targeted?
@@ -50,12 +50,14 @@
 | Silence | Silence after a fight can be B. Silence with no fight before it is T at most. |
 | Quoted or reported speech | Mark the message that says it, not the quoted words. |
 
-## Open questions for the owner
-1. Does asking again after a clear no count as I? The draft says yes when the no was clear, in line with the decision that pressure after a refusal is Toxic S3.
-2. May a chat start at I with no T? The draft says yes.
-3. Does silence alone ever count as B? The draft says only after a fight.
-4. In games, does rough talk between friends who keep laughing count as banter? The draft says yes. Confirm for each game and community.
-5. Confirm or correct `docs/PATTERNS_TIEB.md` against these definitions.
+## Evidence check of the five open questions (2026-11-30)
+Sources were read as abstracts and excerpts, not full papers. Most of the pressure and silence research comes from couples and sexual-coercion studies, so applying it to game or work chat is an extrapolation.
+
+1. **Asking again after a clear no counts as I.** Post-refusal sexual persistence research defines the act by the refusal that came first (Struckman-Johnson et al. 2003: 78% of women and 58% of men reported being subjected to it). Interview work labels asking over and over as "neutral verbal pressure" (Livingston et al. 2004), and a public health guide lists being worn down by repeated asking as coercion (womenshealth.gov). Definitions vary between studies, so the rule keeps two conditions: the no is clear and the asking continues. One polite repeat that adds new information (a work reminder) stays unmarked.
+2. **A chat may start at I with no T.** Conversations Gone Awry (Zhang et al. 2018) chose conversations that start civil, so it cannot say how often chats start hostile. It does show early signs are weak: humans guessed which conversation would derail 72% of the time and the model 65%. A study of Twitter conversations found toxic replies come more often from users with no connection to the poster, which fits attacks with no earlier tension. T stays optional.
+3. **Silence counts as B after hostility, not alone.** Stonewalling is usually a reaction to contempt (Gottman), and withdrawal during conflict predicts falling satisfaction (a meta-analysis by Woodin 2011, as cited by Prager et al. 2019). The silent treatment harms belonging and self-esteem (Williams et al. 1998). Withdrawal is not always harmful: a study of 515 couples found the demand/withdraw pattern protected satisfaction in disadvantaged couples. In a chat, silence may also mean someone is offline. Silence with no fight before it stays T at most.
+4. **Banter among friends is banter, with conditions.** Players describe friendly trash talk as reciprocal, built on rapport and about play, and they call it toxic when it targets personal traits (an esport study of 591 players). Playing with friends lowers hostility, and a guest changes it (Meriläinen & Ruotsalainen 2024). Students describe a fine line between banter and bullying. Players who rationalise toxicity also perceive less of it (CHI 2021), so a person's own "it's banter" is a weak guide. Rule 7 now carries the three conditions.
+5. **The pattern table follows these definitions.** `docs/PATTERNS_TIEB.md` was rebuilt on 2026-11-30 with the same strict reading. The Gottman sequence (criticism, then contempt, then withdrawal) matches pattern 24, where the member who goes quiet is B.
 
 ## How to test them before changing the prompt
 - Have 3 raters mark 20 chats using only this page. Where raters disagree, tighten the wording.
