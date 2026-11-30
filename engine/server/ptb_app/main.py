@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 from starlette.concurrency import run_in_threadpool
@@ -253,6 +253,19 @@ class EstimateIn(Strict):
 class TurnIn(Strict):
     role: Literal["user", "assistant"]
     text: str = Field(max_length=config.CHAT_MAX_TURN)
+
+
+LOGIN_HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080b10"><title>Felixa Hermit: sign in</title>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse 80% 55% at 50% 36%,#2a1a08 0,#10100f 38%,#06080c 100%);color:#f3f6fb;font:16px/1.45 -apple-system,system-ui,sans-serif}
+main{width:min(380px,100%);text-align:center}h1{font-size:24px;margin:0 0 6px}p{margin:0 0 18px;color:#b3a995}
+input{width:100%;height:48px;border-radius:12px;border:1px solid rgba(236,198,128,.5);background:#100e0b;color:#f5efe4;padding:0 14px;font:inherit;font-size:17px;text-align:center;letter-spacing:.06em}
+button{margin-top:12px;width:100%;height:48px;border:0;border-radius:12px;background:linear-gradient(180deg,#ffb347,#e08a1e);color:#1a1203;font:inherit;font-weight:700;font-size:17px}
+#m{min-height:24px;margin-top:12px;color:#f0a09a}</style></head><body><main><h1>Felixa Hermit</h1><p>Type the access code from the Terminal on the computer that runs Hermit.</p>
+<form id="f" autocomplete="off"><input id="c" type="password" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Access code" placeholder="Access code"><button type="submit">Open Hermit</button></form><div id="m" role="status"></div></main>
+<script>(function(){var f=document.getElementById('f'),c=document.getElementById('c'),m=document.getElementById('m');
+function go(code){m.textContent='';return fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code})}).then(function(r){return r.json().then(function(j){return{r:r,j:j}})}).then(function(o){if(o.r.ok){location.replace('/');return true}m.textContent=o.j&&o.j.message||'That did not work.';return false}).catch(function(){m.textContent='Hermit could not be reached.';return false})}
+f.addEventListener('submit',function(e){e.preventDefault();if(c.value)go(c.value)});
+var h=decodeURIComponent((location.hash||'').replace(/^#/,''));if(h){history.replaceState(null,'','/login.html');go(h).then(function(ok){if(!ok)c.focus()})}else c.focus()})();</script></body></html>"""
 
 
 class AiReadIn(Strict):
@@ -1222,6 +1235,12 @@ def create_app() -> FastAPI:
     if (WEB_DIR / "assets" / "favicon.png").is_file():
         @app.get("/favicon.ico", include_in_schema=False)
         def favicon(): return FileResponse(str(WEB_DIR / "assets" / "favicon.png"), media_type="image/png")
+    if serve_hermit_app:
+        @app.get("/login.html")
+        def login_page():
+            """The sign-in page of the access code (access.py), for a phone or another computer that opens the Hermit app from outside this computer (`run.sh --phone`). The link of the Terminal carries the code after a #,
+            which a browser never sends to the server: the page reads it, signs in and goes on. Without it, the person types the code."""
+            return HTMLResponse(LOGIN_HTML, headers={"Cache-Control": "no-store"})
     if not serve_hermit_app:
         if WEB_DIR.is_dir(): app.mount("/", PageFiles(directory=str(WEB_DIR), html=True), name="web")
         else:

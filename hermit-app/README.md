@@ -36,6 +36,7 @@ A policy says which kinds of behaviour a community treats as a breach. The engin
 ## Open it
 
 - Served by the engine (live analysis works): start `engine/run.sh` and open **http://127.0.0.1:8795/** (port from `PTB_PORT`; the Mac start script uses 8796). The engine serves `hermit-app/` at `/`, the same address as `/api`. `HERMIT_APP_DIR=/other/folder` serves another folder; if `engine/web/index.html` exists it is served instead. Only the app's own files are served (no `.py`, no `.md`, no dot files).
+- On a phone (same Wi-Fi): start `engine/run.sh --phone` and open the link it prints, once. The files you choose on the phone (Files or Photo Library, several at once) are read by the engine on the computer. The copy inside the Claude app has no engine: it shows the demo, says so on the Source step and in a help dialog (`#eng-d`), and does not add made-up files.
 - From disk (snapshot only): open `index.html`. The Pattern Map shows the embedded snapshot and says that live analysis needs the engine.
 
 ## Stage model: how the stage charts get their data
