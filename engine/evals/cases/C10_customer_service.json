@@ -1,0 +1,96 @@
+{
+ "id": "C10_customer_service",
+ "title": "A customer, an agent who sends the same template",
+ "setting": "customer service chat",
+ "context": "customer_service",
+ "style": "formal agent templates, customer capitals",
+ "hard": null,
+ "messages": [
+  {
+   "who": "Hana",
+   "time": "2026-11-02T10:02:00",
+   "text": "Hi, my order #4471 hasn't arrived. It's been 12 days."
+  },
+  {
+   "who": "Chris",
+   "time": "2026-11-02T10:05:00",
+   "text": "Hello Hana, thank you for contacting us. Please allow 5-7 business days for delivery."
+  },
+  {
+   "who": "Hana",
+   "time": "2026-11-02T10:06:00",
+   "text": "It's been 12 days already."
+  },
+  {
+   "who": "Chris",
+   "time": "2026-11-02T10:08:00",
+   "text": "Thank you for your message. Please allow 5-7 business days for delivery."
+  },
+  {
+   "who": "Hana",
+   "time": "2026-11-02T10:09:00",
+   "text": "That's the same answer. Did you read what I wrote???"
+  },
+  {
+   "who": "Chris",
+   "time": "2026-11-02T10:12:00",
+   "text": "I understand your frustration. Please allow 5-7 business days."
+  },
+  {
+   "who": "Hana",
+   "time": "2026-11-02T10:13:00",
+   "text": "THIS IS RIDICULOUS. I WANT A REFUND"
+  },
+  {
+   "who": "Chris",
+   "time": "2026-11-02T10:20:00",
+   "text": "Refunds are only possible after 14 days."
+  },
+  {
+   "who": "Hana",
+   "time": "2026-11-02T10:21:00",
+   "text": "So you're telling me to wait 2 more days for something I paid for? you people are useless"
+  },
+  {
+   "who": "Chris",
+   "time": "2026-11-02T10:25:00",
+   "text": "I'm sorry you feel that way. Is there anything else I can help you with?"
+  },
+  {
+   "who": "Hana",
+   "time": "2026-11-02T10:26:00",
+   "text": "forget it. I'll dispute it with my bank."
+  },
+  {
+   "who": "Chris",
+   "time": "2026-11-02T10:30:00",
+   "text": "Thank you for contacting us. Have a nice day."
+  }
+ ],
+ "expected": {
+  "T": 4,
+  "T_prime": [
+   [
+    5,
+    "irritated"
+   ],
+   [
+    7,
+    "irritated"
+   ],
+   [
+    11,
+    "upset"
+   ]
+  ],
+  "I": 9,
+  "I_more": [],
+  "E": null,
+  "B": null,
+  "D": [],
+  "stage": 2,
+  "patterns": [
+   "OVR"
+  ]
+ }
+}

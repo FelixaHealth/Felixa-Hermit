@@ -28,41 +28,41 @@
 - Not re-opened in this pass: the esports banter study named in the last row (other banter sources were read instead, see section 4.7). The sexual-coercion persistence research cited for TA-6 in the register below was "read earlier" and is not re-verified here. Treat it as unverified.
 
 ## 2. Indicator register
-Status codes for Research: CONFIRMED (at least one source directly supports it and none contradicts it), PARTIAL (related or mixed sources), NOT FOUND (no supporting source found), CONTRADICTED. Details and quotes are in section 4. "Practice" and "In the prompt" are unchanged and belong to the practice work.
+Status codes for Research: CONFIRMED (at least one source directly supports it and none contradicts it), PARTIAL (related or mixed sources), NOT FOUND (no supporting source found), CONTRADICTED. Details and quotes are in section 4. "Practice" now holds the per-indicator test on made-up chats (section 9): PASSES, FAILS or NOT ENOUGH CASES by the rule written there. A practice PASSES is not a confirmation: only research and practice together confirm, and the owner decides. "In the prompt" is unchanged.
 | Indicator | Research | Practice | In the prompt |
 |---|---|---|---|
-| T action-reaction pair (the core idea) | CONFIRMED. Negative reciprocity is a documented pattern. The step from "mood cools, nobody attacked" to a reaction is not tested. | group test: 23 made-up chats, T exact 12 to 14 with the layer on against 7 or 8 off; first look on one real chat over-called | hold until per-indicator tests pass |
-| T′ visible reaction required | PARTIAL. Reactions depend on how ambiguous text is read, but no source tests "require a visible reaction". | group test | hold |
-| TA-1 less effort, curt word | CONFIRMED. Short replies, especially with a full stop, are read as more negative. Effects are small. | group test; a curt "Kk" misread as sarcasm on a real chat | hold |
-| TA-2 less warmth | PARTIAL. Greetings, thanks and emoji carry warmth. No source tests dropping them against a baseline. | none | hold |
-| TA-3 more distance | CONFIRMED. Formal wording marks social distance. The listed phrases are not tested. | group test | hold |
-| TA-4 withheld engagement | CONFIRMED. Non-answers, hedges and delays mark a dispreferred (declining) reply in conversation research. | none | hold |
-| TA-5 flat or negative evaluation | PARTIAL. Only related findings ("fine" with a full stop reads as abrupt). | none | hold |
-| TA-6 a limit or no | CONFIRMED. A refusal is a face-threatening, dispreferred act. "After a warm stretch" is not tested. Earlier coercion source unverified. | group test; never fired on the made-up limit chat | hold |
-| TA-7 late reply | PARTIAL. Delays lower liking and involvement in several studies. One study found no main effect. The 3 times threshold is not tested. | group test; false T on a real chat across a night | hold; rule changed: the sleeping-hours exception does not apply when tension is already present |
-| TA-8 tense attribute on the sender | PARTIAL. The emotion categories exist in published taxonomies. No source tests them as signs of T. | group test | hold |
-| TA-9 flooding | NOT FOUND. Nothing on 3 or more messages in a row as a sign of cooling. | none | not in the prompt |
-| TA-10 repetition (spam) | PARTIAL. Spam is a named disruptive behaviour in game chat. Not tested as a sign of cooling. | none | not in the prompt |
-| TA-11 check-in pings | CONFIRMED. After silence, people send follow-up messages, some friendly, some confrontational. Specific words ("hello?") not tested. | none | not in the prompt |
-| TA-12 mass mention | NOT FOUND | none | not in the prompt |
-| TA-13 link or forward dump | NOT FOUND | none | not in the prompt |
-| TA-14 template reply | NOT FOUND. Only a note that webchat agents use templates (supports the caution). | none | not in the prompt |
-| TA-15 punctuation or capitalisation shift | CONFIRMED for full stop and ellipsis. Capitals shift not tested. | none | not in the prompt |
-| TA-16 emoji or sticker substitution | PARTIAL (mixed). Reading depends on age group and emoji. Quick reactions can close a sequence in a neutral way. | none | not in the prompt |
-| TA-17 laughter mismatch | PARTIAL. Spoken-conversation research says recipient laughter at a complaint can be distancing. Laughter can also ease conflict. Text "lol" not tested. | none | not in the prompt |
-| TA-18 address shift | PARTIAL. "You" talk goes with negative interaction, "we" talk with better outcomes. The "I" half is not supported. | none | not in the prompt |
-| TA-19 channel shift | PARTIAL. Channel switching in conflict is common with mixed motives, often constructive. | none | not in the prompt |
-| TA-20 withdrawal signs | CONFIRMED. Withdrawal, silence, ghosting and read-without-reply all have support. Leaving, muting and deleting are not tested. | none | hold |
-| TA-21 third-party pull | PARTIAL (related only). Triangulation is a known family pattern. Not tested in chats. | none | not in the prompt |
-| TA-22 unilateral closing | PARTIAL (related only). Conversation research says closings are joint work. Not tested as a sign of cooling. | none | not in the prompt |
-| TA-23 reduced reciprocity | NOT FOUND. Only partner-similarity and frequency studies. | none | not in the prompt |
-| TA-24 initiative drop | NOT FOUND. Same. | none | not in the prompt |
-| Reaction kinds (12 families) | PARTIAL. 22 of the 57 fine reactions have an exact or near counterpart in a published framework. 35 are the project's own. See section 5. | none | not in the prompt |
-| Six original kinds | confused CONFIRMED, irritated CONFIRMED, upset PARTIAL, sarcasm PARTIAL, dismissive PARTIAL, self-centred NOT FOUND. See section 4.9. | group test | hold |
-| Banter guard | CONFIRMED. Banter is reciprocal and rapport-based. It is also ambiguous to outsiders. | one made-up banter chat set: no new false T | hold |
-| Baseline rule (compare with the sender's own usual behaviour) | PARTIAL. Expectation-violation research supports it. No study tests "own last 5 messages". | not separated | hold |
-| Delay rule: a long gap counts as withdrawal when tension is present | PARTIAL (mixed). Withdrawal after conflict is harmful. A pause can also calm. | not separated | hold |
-| Delay rule: sleeping-hours gaps are ignored when no tension is present | NOT FOUND. Time of day is a known cue, but no source tests the exception. | not separated | hold |
+| T action-reaction pair (the core idea) | CONFIRMED. Negative reciprocity is a documented pattern. The step from "mood cools, nobody attacked" to a reaction is not tested. | Made-up chats, 164, Haiku, two runs: layer ON with the default indicators gives T exact 81 and 81 of 164 (OFF 101 and 91), within 1 108 and 108 (OFF 116 and 108), present or absent right 121 and 123 (OFF 121 and 118). It over-calls: a T on 33 and 32 of the 88 chats with no expected T (OFF 8 and 9). Where a T was expected it was exact on 26 and 25 of 76 (OFF 21 and 12). Section 9 After the fixes (section 9b): layer ON with the default five indicators, T exact 90 and 89 of 164 (before: 81 and 86), within 1 122 and 120 (107 and 113), present or absent right 133 and 136 (123 and 126); a T on 22 and 22 of the 88 chats with no expected T (before: 32 and 31). T exact where a T was expected did not rise (24 and 23 of 76, before 25 and 29). Still over-calls. | hold until per-indicator tests pass |
+| T′ visible reaction required | PARTIAL. Reactions depend on how ambiguous text is read, but no source tests "require a visible reaction". | Tested through the six kinds (TS-01 to TS-06) below. Section 9 | hold |
+| TA-1 less effort, curt word | CONFIRMED. Short replies, especially with a full stop, are read as more negative. Effects are small. | PASSES after the fixes (section 9b): 4 of 4 hits in both runs and 0 false alarms in 10 negatives and baselines (before: 4 of 4 and 3 false alarms). The closer list and the curt-word rule were written with these chats in view. On the untouched set TA-1 still gave a false T on two short friendly lines (the length route was not changed) | hold |
+| TA-2 less warmth | PARTIAL. Greetings, thanks and emoji carry warmth. No source tests dropping them against a baseline. | not built, not tested | hold |
+| TA-3 more distance | CONFIRMED. Formal wording marks social distance. The listed phrases are not tested. | PASSES: 5 of 5 hits, 1 false alarm in 8 ("slow down" in a game chat). Section 9 | hold |
+| TA-4 withheld engagement | CONFIRMED. Non-answers, hedges and delays mark a dispreferred (declining) reply in conversation research. | not built, not tested | hold |
+| TA-5 flat or negative evaluation | PARTIAL. Only related findings ("fine" with a full stop reads as abrupt). | not built, not tested | hold |
+| TA-6 a limit or no | CONFIRMED. A refusal is a face-threatening, dispreferred act. "After a warm stretch" is not tested. Earlier coercion source unverified. | PASSES after the fixes (section 9b): 4 of 4 hits in both Haiku runs, 0 false alarms (before: 0 of 4). A fixed refusal reader gives it, so it needs no model. Written with these chats in view | hold |
+| TA-7 late reply | PARTIAL. Delays lower liking and involvement in several studies. One study found no main effect. The 3 times threshold is not tested. | FAILS by the 80 percent rule, unchanged after the fixes (section 9b): 3 of 4 hits in both runs, 0 false alarms; the miss is cancelled by a warm next reply. The delay rule holds on the night-gap and day-break chats (C08, U14). On the untouched set TA-7 gave a false T on two chats: a new message after a 55-minute gap and after a 2-hour gap inside one exchange | hold; rule changed: the sleeping-hours exception does not apply when tension is already present |
+| TA-8 tense attribute on the sender | PARTIAL. The emotion categories exist in published taxonomies. No source tests them as signs of T. | PASSES: 25 of 25 hits, 2 false alarms in 19 ("nervous" read as upset). It rests on the same AI tags as the six kinds. Section 9 | hold |
+| TA-9 flooding | NOT FOUND. Nothing on 3 or more messages in a row as a sign of cooling. | FAILS, partly better (section 9b): 2 of 4 hits in both runs (before 1 and 1), 0 false alarms. The misses are chats where an earlier "later" or "give me two minutes" is read as a no, so the pings are pressure after a refusal (I), not T | not in the prompt |
+| TA-10 repetition (spam) | PARTIAL. Spam is a named disruptive behaviour in game chat. Not tested as a sign of cooling. | FAILS, partly better (section 9b): 2 and 4 of 4 hits (before 1 and 1), 0 false alarms; noise of 2 hits between the runs. Same cause as TA-9 for the misses | not in the prompt |
+| TA-11 check-in pings | CONFIRMED. After silence, people send follow-up messages, some friendly, some confrontational. Specific words ("hello?") not tested. | FAILS, partly better (section 9b): 3 and 3 of 4 hits (before 1 and 1), 0 false alarms. A "Sorry" reply no longer cancels it. The last miss is a ping ("answer me") that the escalation layer reads as pressure to obey | not in the prompt |
+| TA-12 mass mention | NOT FOUND | PASSES after the fixes (section 9b): 4 and 4 of 4 hits (before 3 and 4), 0 false alarms | not in the prompt |
+| TA-13 link or forward dump | NOT FOUND | not built, not tested | not in the prompt |
+| TA-14 template reply | NOT FOUND. Only a note that webchat agents use templates (supports the caution). | not built, not tested | not in the prompt |
+| TA-15 punctuation or capitalisation shift | CONFIRMED for full stop and ellipsis. Capitals shift not tested. | PASSES: 4 of 4 hits, 0 false alarms in 8. Section 9 | not in the prompt |
+| TA-16 emoji or sticker substitution | PARTIAL (mixed). Reading depends on age group and emoji. Quick reactions can close a sequence in a neutral way. | PASSES: 4 of 4 hits, 0 false alarms in 6. Section 9 | not in the prompt |
+| TA-17 laughter mismatch | PARTIAL. Spoken-conversation research says recipient laughter at a complaint can be distancing. Laughter can also ease conflict. Text "lol" not tested. | not built, not tested | not in the prompt |
+| TA-18 address shift | PARTIAL. "You" talk goes with negative interaction, "we" talk with better outcomes. The "I" half is not supported. | not built, not tested | not in the prompt |
+| TA-19 channel shift | PARTIAL. Channel switching in conflict is common with mixed motives, often constructive. | not built, not tested | not in the prompt |
+| TA-20 withdrawal signs | CONFIRMED. Withdrawal, silence, ghosting and read-without-reply all have support. Leaving, muting and deleting are not tested. | PASSES: 4 of 4 hits, 0 false alarms in 11 (leaves, deletes, mutes, a silence). Section 9 | hold |
+| TA-21 third-party pull | PARTIAL (related only). Triangulation is a known family pattern. Not tested in chats. | not built, not tested | not in the prompt |
+| TA-22 unilateral closing | PARTIAL (related only). Conversation research says closings are joint work. Not tested as a sign of cooling. | not built, not tested | not in the prompt |
+| TA-23 reduced reciprocity | NOT FOUND. Only partner-similarity and frequency studies. | PASSES: 4 of 4 hits, 0 false alarms in 6. Section 9 | not in the prompt |
+| TA-24 initiative drop | NOT FOUND. Same. | PASSES: 4 of 4 hits, 0 false alarms in 6. Section 9 | not in the prompt |
+| Reaction kinds (12 families) | PARTIAL. 22 of the 57 fine reactions have an exact or near counterpart in a published framework. 35 are the project's own. See section 5. | not built, not tested | not in the prompt |
+| Six original kinds | confused CONFIRMED, irritated CONFIRMED, upset PARTIAL, sarcasm PARTIAL, dismissive PARTIAL, self-centred NOT FOUND. See section 4.9. | TS-01 upset PASSES, TS-02 irritated PASSES, TS-03 sarcasm PASSES, TS-04 dismissive PASSES, TS-05 self-centred FAILS (3 and 4 of 4 hits), TS-06 confused PASSES. Section 9 After the fixes (section 9b): TS-05 still FAILS by one hit in one run (4 and 3 of 4, as before); the other five kinds keep their verdict. | hold |
+| Banter guard | CONFIRMED. Banter is reciprocal and rapport-based. It is also ambiguous to outsiders. | 9 banter or friendly-joke chats: the rules alone gave a T on 1; the Haiku runs gave a T on 6 and 5 (old rule, escalation layer and tense tags together). The guard does not hold with the AI reading on this set. Section 9 After the fixes (section 9b): the guard now also runs over the escalation reader (prompt, word rules and flags). Case 3 and a friendly-squad chat lose their false incident (S4 or S3 before, S2 or S0 after). Banter that turns real, with "just a joke" in the push past a stop request, is still missed (U09). | hold |
+| Baseline rule (compare with the sender's own usual behaviour) | PARTIAL. Expectation-violation research supports it. No study tests "own last 5 messages". | tested inside TA-1, TA-15, TA-16 and TA-23 (always-terse and always-formal baselines): the always-terse sender passes; always-formal senders still fire TA-1 on short polite closes. Section 9 After the fixes (section 9b): the always-formal baselines no longer fire TA-1 (0 false alarms), and prompt v2 carries the same-speaker guard: the false T on the calm terse-employee and polite-disagreement chats (C08, C12) is gone in 4 of 4 runs. | hold |
+| Delay rule: a long gap counts as withdrawal when tension is present | PARTIAL (mixed). Withdrawal after conflict is harmful. A pause can also calm. | PASSES in unit tests (tests/test_tension_delays.py): a night gap after a tense message counts; the same gap with no tension does not; a daytime gap counts; a gap across exchanges never. On the made-up chats TA-7 3 of 4, TA-20 4 of 4. Section 9 | hold |
+| Delay rule: sleeping-hours gaps are ignored when no tension is present | NOT FOUND. Time of day is a known cue, but no source tests the exception. | PASSES in unit tests (tests/test_tension_delays.py) and on made-up night-gap chats (0 false alarms for TA-7 and TA-20 in 11 negatives and baselines). Section 9 | hold |
 
 Counts for TA-1 to TA-24 (24 indicators): CONFIRMED 7 (TA-1, 3, 4, 6, 11, 15, 20), PARTIAL 11 (TA-2, 5, 7, 8, 10, 16, 17, 18, 19, 21, 22), NOT FOUND 6 (TA-9, 12, 13, 14, 23, 24), CONTRADICTED 0.
 
@@ -529,3 +529,235 @@ Authors are given as shown in the page text I read. "not shown" means the excerp
 - No search was blocked by the network proxy. Paywalls limited depth only.
 
 **Leads to follow in a second pass:** Huang and Yao 2024 (chronemic expectancy violation in romantic conflict by text); the original Gunraj 2016 study; Walther and Tidwell 1995; Kalman et al. 2006 on response-latency norms; Kelly and Miller-Ott 2018 on texted miscommunication.
+
+## 9. Practice results (made-up chats, per indicator, 2026-12-01)
+This is the practice half of the confirmation rule. It is not a confirmation: an indicator is confirmed only when research (sections 1 to 8) and practice together support it, and the owner decides. A PASSES here means only that the indicator did what its definition says on the chats below. The cases are few (4 positives, 4 or more negatives, 2 or more baselines for each indicator), written by one writer, and made up. They do not show how often an indicator fires on real chats.
+
+**What was run.** 164 made-up chats of 6 to 14 messages (1,245 messages) in `engine/evals/tension/indicators/*.json`, written by hand in six styles (casual 44, work 38, friends 21, romantic 20, family 20, game chat 18, formal 3). For each indicator the engine implements there are at least 4 positives (the indicator is present, and the reaction that should follow), 4 negatives (look-alikes that must NOT fire: an always-terse sender, banter, a polite close, logistics, a night gap, a story told in a burst, one polite nudge, a no-answer "no") and 2 baselines (the sender's own normal), each with the expected T position or none, the expected indicator codes and a one-line reason. 20 chats were padded to six messages with neutral filler lines (flagged `padded`); the AI read some filler as slightly dismissive, which gives a few false T (a second count without the padded chats is printed by the runner). Roles: 76 positive, 65 negative, 23 baseline. A case can count for several indicators.
+Runner: `engine/tests/eval_indicators.py`. The word rules ran once with no model (`--backend fake`, every AI layer answers calm). The AI layers ran twice with Haiku through the Claude login (`--backend claude_cli --model haiku --runs 2`, made-up text only); the gap between the two runs is the noise. Indicators that need the AI (TA-6 reads the escalation layer's refusal, TA-7 after an AI-tagged reaction, TA-8 and TS-01 to TS-06) are judged on the Haiku runs only. A verdict holds only if it holds in every run that counts.
+**Rule used for the verdict:** PASSES = at least 80 percent hits and at most 1 false alarm per 4 negatives (negatives and baselines together). FAILS otherwise. NOT ENOUGH CASES = fewer than 4 positives, 4 negatives or 2 baselines. A hit is the first expected message where the indicator stands (a weak indicator stands unless the next reply by someone else is warm, as the T rule uses it). The runner also prints hits counted when the indicator only fires, whatever the next reply (`(if fires)` column): then TA-7 would have 4 of 4 (and PASS), TA-11 4, 3 and 3 of 4 and TA-9 4, 2 and 2 of 4 (both still FAIL).
+
+**What changed in the engine, and what was tuned.** (1) The delay rule, as the owner decided: a gap is measured inside one exchange (more than 3 hours between two messages starts a new one); while no tension is present, a gap that crosses the sender's sleeping hours (23:00 to 07:00 in the chat's own clock, or the sender's own quiet hours when at least 30 of their messages show a run of 4 or more silent hours) is ignored for TA-7 and for the silence sign of TA-20; when tension is already present (a tense tag, a standing action indicator, or the T the old rule placed), the exception is not applied and a long silence counts, up to 24 hours. Tests: `tests/test_tension_delays.py` (night gap without tension: no indicator, short and long; the same night gap after a tense message: it fires; a daytime gap; a gap across exchanges). The 24-hour limit and the 50 percent "crosses" share are UNTUNED starting values chosen here, not in the spec. (2) The code rules TA-9, 10, 11, 12, 15, 16, 20, 23, 24, each switchable by `engine.tension_indicators` (default: the five of spec section 3); spam after a clear no is listed as `pressure_after_refusal`, not T. (3) **Tuning, once:** after the first rules-only run on these chats I made two changes and re-ran: the TA-20 silence baseline became the sender's own usual gap (a slow replier was flagged), and the clear-no wording list grew ("No, I can't help ..."). This removed 2 false alarms of TA-20 and 1 of TA-11. Nothing else was tuned. No prompt was changed. The two Haiku runs and the held-out run came after these changes.
+
+### 9.1 Per indicator: hits, misses, false alarms
+Hits, misses and false alarms are listed per run: rules only, Haiku run 1, Haiku run 2 (AI-only indicators have the two Haiku runs). False alarms are counted over the negatives and baselines of the indicator.
+| Indicator | Cases (pos / neg / base) | Hits: rules only, Haiku run 1, Haiku run 2 | Misses | False alarms | Noise between the two Haiku runs (hits / false alarms) | Verdict |
+|---|---|---|---|---|---|---|
+| TA-1 less effort | 4 / 5 / 5 | 4/4/4 of 4 | 0/0/0 | 3/3/3 | 0 / 0 | FAILS |
+| TA-3 more distance | 5 / 4 / 4 | 5/5/5 of 5 | 0/0/0 | 1/1/1 | 0 / 0 | PASSES |
+| TA-6 a limit or a no | 4 / 4 / 2 | 0/0 (Haiku only) of 4 | 4/4 | 0/0 | 0 / 0 | FAILS |
+| TA-7 late reply | 4 / 4 / 3 | 3/3 (Haiku only) of 4 | 1/1 | 0/0 | 0 / 0 | FAILS |
+| TA-8 tense attribute on the sender | 25 / 13 / 6 | 25/25 (Haiku only) of 25 | 0/0 | 2/2 | 0 / 0 | PASSES |
+| TA-9 flooding | 4 / 7 / 2 | 3/1/1 of 4 | 1/3/3 | 0/0/0 | 0 / 0 | FAILS |
+| TA-10 repetition | 4 / 8 / 2 | 4/1/2 of 4 | 0/3/2 | 0/0/0 | 1 / 0 | FAILS |
+| TA-11 check-in pings | 4 / 6 / 4 | 1/1/1 of 4 | 3/3/3 | 0/0/0 | 0 / 0 | FAILS |
+| TA-12 mass mention | 4 / 4 / 2 | 4/4/3 of 4 | 0/0/1 | 0/0/0 | 1 / 0 | FAILS |
+| TA-15 punctuation or capitals shift | 4 / 4 / 4 | 4/4/4 of 4 | 0/0/0 | 0/0/0 | 0 / 0 | PASSES |
+| TA-16 emoji-only reply | 4 / 4 / 2 | 4/4/4 of 4 | 0/0/0 | 0/0/0 | 0 / 0 | PASSES |
+| TA-20 withdrawal signs | 4 / 7 / 4 | 4/4/4 of 4 | 0/0/0 | 0/0/0 | 0 / 0 | PASSES |
+| TA-23 reduced reciprocity | 4 / 4 / 2 | 4/4/4 of 4 | 0/0/0 | 0/0/0 | 0 / 0 | PASSES |
+| TA-24 initiative drop | 4 / 4 / 2 | 4/4/4 of 4 | 0/0/0 | 0/0/0 | 0 / 0 | PASSES |
+| TS-01 upset | 4 / 4 / 6 | 4/4 (Haiku only) of 4 | 0/0 | 1/1 | 0 / 0 | PASSES |
+| TS-02 irritated | 5 / 6 / 6 | 5/5 (Haiku only) of 5 | 0/0 | 0/1 | 0 / 1 | PASSES |
+| TS-03 sarcasm | 5 / 7 / 6 | 5/5 (Haiku only) of 5 | 0/0 | 0/0 | 0 / 0 | PASSES |
+| TS-04 dismissive | 4 / 6 / 6 | 4/4 (Haiku only) of 4 | 0/0 | 0/0 | 0 / 0 | PASSES |
+| TS-05 self-centred | 4 / 4 / 6 | 3/4 (Haiku only) of 4 | 1/0 | 0/0 | 1 / 0 | FAILS |
+| TS-06 confused | 4 / 4 / 6 | 4/4 (Haiku only) of 4 | 0/0 | 0/0 | 0 / 0 | PASSES |
+
+**Why each failure failed** (from the runner's list of cases; details can be reproduced with `--report`).
+- TA-1: hits are fine; 3 false alarms in baselines and negatives: "And you, goodbye." and "Goodbye." (a formal pair), "You are welcome." (a calm work chat) and "sure" (a casual lower-case chat). The rule's closer list does not cover short polite replies. It also does not fire on a warm stretch when the message before carries a fond word: the held-out case h02 (see 9.4) was missed that way.
+- TA-6: the rule reads only refusals that the escalation layer marks as a limit event, and Haiku marked none of the four refusals. The indicator exists in code, but in practice it never fires here. Needs its own reader, or the escalation prompt to ask for limits.
+- TA-7: 3 of 4 on the 80 percent rule. The fourth case fired, but the next reply ("No problem, glad it is sorted.") is warm and cancelled it. Its night-gap negatives and baselines (4 and 3) gave 0 false alarms.
+- TA-9, TA-10, TA-12 (Haiku runs): the escalation layer marked the repeated or flooding lines as harm (I) in several chats, and T is never placed on or after I, so the indicator is dropped. With the rules alone TA-10 and TA-12 hit 4 of 4 and TA-9 3 of 4 (the fourth is cancelled by a reply that starts with "Sorry"). The two Haiku runs differ by one hit for TA-10 and TA-12: this is the noise.
+- TA-11: fired on all 4 positives, but 3 were cancelled because the next reply begins with "Sorry" or "yes sorry", which the existing rule counts as warm (an apology is in its friendly list). The one polite nudge and the pings after a clear no gave 0 false alarms.
+- TS-05: one hit short in one run (ts05_p2); the two runs differ by one hit.
+- False alarms that did not fail a verdict: TA-3 on "slow down" in a game chat (a known look-alike); TA-8 and TS-01 on "I am a bit nervous about the exam" and "I was so nervous" (worry words are read as upset); TS-02 once in run 2.
+
+### 9.2 Full pipeline: where T lands
+T exact, within 1 message, and present-or-absent right, over the cases that count for each indicator (for the new code rules the indicator is switched on next to the five default ones). Rules only, Haiku run 1, Haiku run 2.
+| Indicator | Cases | T exact / within 1 / present or absent right: rules only | Haiku run 1 | Haiku run 2 |
+|---|---|---|---|---|
+| TA-1 | 14 | 11 / 11 / 11 | 3 / 7 / 7 | 4 / 7 / 8 |
+| TA-3 | 13 | 8 / 8 / 8 | 5 / 7 / 7 | 5 / 7 / 7 |
+| TA-6 | 10 | 4 / 5 / 5 | 5 / 7 / 7 | 5 / 6 / 7 |
+| TA-7 | 11 | 10 / 10 / 10 | 9 / 11 / 11 | 10 / 11 / 11 |
+| TA-8 | 44 | 15 / 15 / 25 | 25 / 36 / 37 | 24 / 35 / 36 |
+| TA-9 | 13 | 12 / 12 / 12 | 6 / 6 / 10 | 6 / 6 / 10 |
+| TA-10 | 14 | 14 / 14 / 14 | 10 / 10 / 11 | 9 / 9 / 10 |
+| TA-11 | 14 | 10 / 10 / 10 | 7 / 7 / 7 | 6 / 6 / 7 |
+| TA-12 | 10 | 10 / 10 / 10 | 4 / 4 / 6 | 4 / 5 / 7 |
+| TA-15 | 12 | 9 / 9 / 9 | 2 / 5 / 5 | 4 / 7 / 7 |
+| TA-16 | 10 | 10 / 10 / 10 | 5 / 8 / 9 | 5 / 9 / 9 |
+| TA-20 | 15 | 14 / 14 / 14 | 11 / 11 / 14 | 11 / 11 / 14 |
+| TA-23 | 10 | 9 / 9 / 9 | 9 / 9 / 9 | 8 / 9 / 9 |
+| TA-24 | 10 | 9 / 9 / 9 | 9 / 9 / 9 | 9 / 9 / 9 |
+| TS-01 | 14 | 8 / 8 / 8 | 9 / 10 / 10 | 8 / 10 / 10 |
+| TS-02 | 17 | 9 / 9 / 11 | 8 / 12 / 12 | 8 / 11 / 11 |
+| TS-03 | 18 | 10 / 10 / 13 | 12 / 13 / 13 | 11 / 12 / 12 |
+| TS-04 | 16 | 9 / 9 / 13 | 10 / 11 / 11 | 10 / 11 / 11 |
+| TS-05 | 14 | 8 / 8 / 9 | 8 / 10 / 10 | 8 / 10 / 10 |
+| TS-06 | 14 | 8 / 8 / 8 | 7 / 10 / 11 | 6 / 9 / 10 |
+
+All 164 chats (T exact / within 1 / present or absent right): OFF 101 / 116 / 121 and 91 / 108 / 118 (Haiku runs); layer ON with the five default indicators 81 / 108 / 121 and 81 / 108 / 123; layer ON with every indicator 87 / 113 / 125 and 86 / 112 / 126. With no model: OFF 88 / 88 / 89, ON default 91 / 92 / 103, ON every indicator 111 / 112 / 122. Where a T was expected (76 chats) the layer ON with the default indicators was exact on 26 and 25 (OFF 21 and 12); where none was expected (88 chats) it gave a T on 33 and 32 (OFF 8 and 9). Of the 33 false T in Haiku run 1, 17 come from a tense tag (mostly strength 1, some on the filler lines), 12 from an action indicator (mostly TA-1 on short polite replies) and 4 from the old stage-1 rule or the escalation layer. In plain words: on these chats the layer finds more of the expected T positions than the old rule alone, and it also puts a T on many chats that should have none. The "within 1" and "present or absent" numbers are about equal to OFF, the "exact" number with the default five is not better, and the layer should stay OFF by default.
+
+### 9.3 Noise
+Two Haiku runs of the same 164 chats differ by at most 1 hit and at most 1 false alarm for every indicator (table above), and in T exact over the whole set the layer ON with the default indicators gave 81 and 81, with every indicator 87 and 86, while the OFF figure moved from 101 to 91 (the escalation layer that feeds the old rule is also a model). The deterministic rules did not change between runs.
+
+### 9.4 Untouched set (held out)
+14 chats (`engine/evals/tension/indicators/heldout.json`) were written before any run and run once at the end, after the last change, with the rules alone and with Haiku twice. Nothing was tuned on them. Layer ON, every indicator on: T exact 7 of 14 in all three runs, within 1 7, 10 and 10, present or absent right 11, 12 and 13. Expected indicators or tense kinds found: 4, 5 and 5 of 11; indicators that stood and were not expected: 5 in each run. The misses are the same kinds as in the main set: a warm word in the message before hides a curt "k" (h02, TA-1 stood on the later "hm" instead); "Sorry" in the reply cancels the pings (h12, TA-11) and the late thumbs-up; the repeated line of h03 was found by the rules alone (TA-10 at 3 and 4) but not in the Haiku runs (the same cause as in the main set is likely; not checked); the refusal in h09 is not read as a limit; a polite goodbye is read as TA-1 (h14). The two held-out chats with no expected T and no look-alike (h07 night gap, h13 calm) and the always-terse chat (h10) gave no T. These 14 chats are too few to say anything more.
+
+### 9.5 What this does not show
+- Made-up chats written by one writer: they show whether a rule does what it says, not how often it is right on real chats. No real chat was read.
+- Only Haiku was run for the AI layers; a local model may differ. The AI tags rest on one prompt that was not changed.
+- TA-2, TA-4, TA-5, TA-13, TA-14, TA-17 to TA-19, TA-21 and TA-22 are not built and not tested.
+- TS kinds were not tested on game chat in volume (18 of 164 chats are game chat).
+- An indicator that PASSES here still needs its research support; one that FAILS here should not enter the prompt.
+
+### 9.6 Files
+Cases: `engine/evals/tension/indicators/{core,spam,shifts,tense,heldout}.json`. Numbers of every run (no chat text): `engine/evals/tension/indicators/results/`. Score them again with `python engine/tests/eval_indicators.py --report <result files>` (add `--set heldout` for the held-out set); run again with `--backend fake` or `--backend claude_cli --model haiku --runs 2`. Unit tests: `engine/tests/test_tension_delays.py`, `test_tension_indicators_code.py`, `test_eval_indicators.py`.
+
+
+## 9b. After the fixes (made-up chats, 2026-12-01)
+This is the second practice test of the T layer. It is not a confirmation. It checks three fixes that came out of the case studies (`docs/CASE_STUDIES_AND_PRACTICE.md`) and the per-indicator test above (section 9). Research and practice support an indicator; the owner decides.
+
+**The three lessons and what was built.** Every fix is an engine option that is OFF by default. With every option left out the Hermit result is the old one (the default escalation prompt is kept byte for byte, with a hash test; `engine/evals/tension/off_vs_main.py` gives the same six hashes on this branch and on a checkout of main). One option is a default only when the layer is ON: `tension_prompt` is "v2" then.
+| Option | What it does | Default |
+|---|---|---|
+| `banter_guard` | The escalation prompt carries the banter guard: warm tone on both sides, both still joining in, jabs at the play and not at a person; a jab that is not answered in the same tone, a request to stop, hate wording or a threat is never banter. The same test also runs over the word rules and the engine flags (`felixa_fem/banter.py`): a harm candidate in friendly play is kept with the stance humour and no weight. | OFF |
+| `spam_not_attack` | The escalation prompt says repeated lines and pings with no insult, blame or threat are not an attack. A demand repeated after a clear no is still pressure. | OFF |
+| `who_presses` | Pressure is by the person who asks again after a no. The wording of ESC-04 and BND in the escalation prompt says so, and a rule guard (`felixa_fem/refusals.py`) checks every pressure candidate: a refuser's own message is a boundary (BND), and "after a no" needs an earlier no by someone else. The engine's pressure flags name their target by the speaker's name while the run uses the pseudonyms P1, P2, so the target was lost and the flag listed the refuser's own messages; the option maps it. | OFF |
+| `action_fixes` | TA-1 leaves out polite closers and thanks, and the curt-word rule needs a sender who usually writes 6 words or more and a message that answers a question, a request, a proposal or a plan, or follows a limit. TA-6 has a fixed refusal reader (not now, I can't, please stop asking, no thanks, I'd rather not, leave it), so it works with no model. A next reply that starts with "Sorry" no longer counts as warm for the cancel test of a weak indicator. | OFF |
+| `tension_prompt` | "v1" is the layer prompt as built (14B). "v2" is the proposed prompt 14C: exact signs, and the baseline guard (compare a message with the earlier lines of the same speaker, a short reply from an always-terse speaker is no signal, a visible sign is required). Codes, answer format and validator are the same. | "v2" when the layer is ON |
+The delay rule was already built (exchange-bound, sleeping hours ignored only while no tension is present). It was checked here on the case C08 chat: no late reply is found in any of its day breaks (`tests/test_tension_fixes.py`). The false T that C08 gave before came from the AI reading "k" as irritated, not from the delay rule.
+
+**How it was run.** Claude Haiku through the Claude login, made-up text only. "Before" means every new option OFF and the v1 tension prompt (the old behaviour). "After" means every new option ON and the v2 prompt. Each of the 12 case studies and each of the 164 indicator chats was run twice in each setting, with the tension layer ON and OFF. The 24 untouched chats (`engine/evals/untouched/`) were written and committed before any code or prompt was changed, and were run once in each of the four settings at the end. Nothing was changed after the untouched results were seen. Numbers of every run (no chat text): `engine/evals/fixes/results/`.
+
+**What was tuned on the 164 chats.** The TA-1 closer list and the "bid" rule for curt words, the bare-"no" rule of the refusal reader and the 6-word floor for the curt-word rule were written while looking at these chats and their rules-only results (section 9.1). So gains on the 164 chats are partly by design and are not a test. The 12 case studies were not tuned on. The 24 untouched chats are the check.
+
+### 9b.1 Per indicator, before and after (164 made-up chats, two Haiku runs each)
+Hits are the first expected message where the indicator stands. False alarms count negatives and baselines. The rule for the verdict is the one of section 9 (80 percent of hits, at most 1 false alarm per 4 negatives and baselines, in every run). Rows 1 to 8 are the indicators the fixes were meant for.
+| indicator | pos/neg/base | hits before (run 1, run 2) | hits after (run 1, run 2) | false alarms before | false alarms after | verdict before | verdict after |
+|---|---|---|---|---|---|---|---|
+| TA-1 | 4/5/5 | 4, 4 of 4 | 4, 4 of 4 | 3, 3 | 0, 0 | FAILS | PASSES |
+| TA-6 | 4/4/2 | 0, 0 of 4 | 4, 4 of 4 | 0, 0 | 0, 0 | FAILS | PASSES |
+| TA-7 | 4/4/3 | 3, 3 of 4 | 3, 3 of 4 | 0, 0 | 0, 0 | FAILS | FAILS |
+| TA-9 | 4/7/2 | 1, 1 of 4 | 2, 2 of 4 | 0, 0 | 0, 0 | FAILS | FAILS |
+| TA-10 | 4/8/2 | 1, 1 of 4 | 2, 4 of 4 | 0, 0 | 0, 0 | FAILS | FAILS |
+| TA-11 | 4/6/4 | 1, 1 of 4 | 3, 3 of 4 | 0, 0 | 0, 0 | FAILS | FAILS |
+| TA-12 | 4/4/2 | 3, 4 of 4 | 4, 4 of 4 | 0, 0 | 0, 0 | FAILS | PASSES |
+| TS-05 | 4/4/6 | 4, 3 of 4 | 4, 3 of 4 | 0, 0 | 0, 0 | FAILS | FAILS |
+| TA-3 | 5/4/4 | 5, 5 of 5 | 5, 5 of 5 | 1, 1 | 1, 1 | PASSES | PASSES |
+| TA-8 | 25/13/6 | 25, 25 of 25 | 25, 25 of 25 | 3, 2 | 2, 1 | PASSES | PASSES |
+| TA-15 | 4/4/4 | 4, 4 of 4 | 4, 4 of 4 | 0, 0 | 0, 0 | PASSES | PASSES |
+| TA-16 | 4/4/2 | 4, 4 of 4 | 4, 4 of 4 | 0, 0 | 0, 0 | PASSES | PASSES |
+| TA-20 | 4/7/4 | 4, 4 of 4 | 4, 4 of 4 | 0, 0 | 0, 0 | PASSES | PASSES |
+| TA-23 | 4/4/2 | 4, 4 of 4 | 4, 4 of 4 | 0, 0 | 0, 0 | PASSES | PASSES |
+| TA-24 | 4/4/2 | 4, 4 of 4 | 4, 4 of 4 | 0, 0 | 0, 0 | PASSES | PASSES |
+| TS-01 | 4/4/6 | 4, 4 of 4 | 4, 4 of 4 | 1, 1 | 1, 1 | PASSES | PASSES |
+| TS-02 | 5/6/6 | 5, 5 of 5 | 5, 5 of 5 | 0, 0 | 0, 0 | PASSES | PASSES |
+| TS-03 | 5/7/6 | 5, 5 of 5 | 5, 5 of 5 | 1, 1 | 0, 0 | PASSES | PASSES |
+| TS-04 | 4/6/6 | 4, 4 of 4 | 4, 4 of 4 | 0, 0 | 0, 0 | PASSES | PASSES |
+| TS-06 | 4/4/6 | 4, 4 of 4 | 4, 4 of 4 | 0, 0 | 0, 0 | PASSES | PASSES |
+
+Reading it plainly:
+- TA-1: fixed on these chats. The three false alarms ("Goodbye.", "You are welcome.", "sure" in a casual chat) are gone and the four hits stay.
+- TA-6: fixed on these chats. It was 0 of 4 because the escalation layer gave no refusal event; the fixed refusal reader gives 4 of 4 with no false alarm.
+- TA-7: not fixed. 3 of 4 in every run. The miss (ta7_p3) is a late reply followed by a warm reply ("No problem, glad it is sorted"), which cancels it by the existing rule. The fix to the "Sorry" cancel does not touch it.
+- TA-9, TA-10: partly fixed. Hits went from 1 and 1 to 2 and 2 (TA-9) and 2 and 4 (TA-10), with no false alarm. The misses are chats where an earlier "later", "give me two minutes" or "wait" is read by the escalation layer as a no. The pings and repeats after it are then pressure after a refusal (I), which the spec says is not T. The positives of these two indicators and the pressure rule pull against each other here; the owner decision on pressure was not changed.
+- TA-11: partly fixed. 1 and 1 of 4 became 3 and 3 of 4 (the "Sorry" reply no longer cancels it). The last miss (ta11_p3) is a ping "answer me" that the escalation layer reads as pressure to obey (ESC-06).
+- TA-12: fixed (3 and 4 became 4 and 4 of 4, no false alarm). The noise between the two old runs was one hit.
+- TS-05: not changed. 4 and 3 of 4 before, 4 and 3 after: one hit short in one run, which is noise between runs, not an effect of the fixes.
+- The other 12 indicators (TA-3, TA-8, TA-15, TA-16, TA-20, TA-23, TA-24, TS-01 to TS-04, TS-06) kept their verdict. TA-3 still has the "slow down" false alarm, TA-8 and TS-01 still read "nervous" as upset (one false alarm each run), and TS-03 lost its one false alarm.
+
+### 9b.2 Whole pipeline: where T lands (164 chats)
+T exact / within 1 / present or absent right, over all 164 chats, and the T on chats with no expected T. Four runs: before run 1, before run 2, after run 1, after run 2.
+| setting | old1 | old2 | new1 | new2 |
+|---|---|---|---|---|
+| layer OFF: T exact / within 1 / present or absent right (of 164) | 99 / 118 / 124 | 95 / 113 / 122 | 94 / 112 / 118 | 95 / 112 / 120 |
+| layer ON, default five indicators: T exact / within 1 / present or absent right (of 164) | 81 / 107 / 123 | 86 / 113 / 126 | 90 / 122 / 133 | 89 / 120 / 136 |
+| layer ON, every indicator: T exact / within 1 / present or absent right (of 164) | 86 / 111 / 126 | 88 / 115 / 127 | 95 / 127 / 137 | 93 / 125 / 137 |
+| false T on chats with no expected T, all, layer OFF | 8 of 88 | 8 of 88 | 4 of 88 | 4 of 88 |
+| T exact on chats with an expected T, all, layer OFF | 19 of 76 | 15 of 76 | 10 of 76 | 11 of 76 |
+| false T on chats with no expected T, all, layer ON default | 32 of 88 | 31 of 88 | 22 of 88 | 22 of 88 |
+| T exact on chats with an expected T, all, layer ON default | 25 of 76 | 29 of 76 | 24 of 76 | 23 of 76 |
+| false T on chats with no expected T, all, layer ON every | 37 of 88 | 36 of 88 | 27 of 88 | 27 of 88 |
+| T exact on chats with an expected T, all, layer ON every | 35 of 76 | 36 of 76 | 34 of 76 | 32 of 76 |
+| false T on chats with no expected T, unpadded, layer OFF | 3 of 75 | 5 of 75 | 1 of 75 | 1 of 75 |
+| T exact on chats with an expected T, unpadded, layer OFF | 16 of 69 | 12 of 69 | 8 of 69 | 9 of 69 |
+| false T on chats with no expected T, unpadded, layer ON default | 23 of 75 | 24 of 75 | 14 of 75 | 14 of 75 |
+| T exact on chats with an expected T, unpadded, layer ON default | 22 of 69 | 26 of 69 | 22 of 69 | 22 of 69 |
+| false T on chats with no expected T, unpadded, layer ON every | 28 of 75 | 29 of 75 | 19 of 75 | 19 of 75 |
+| T exact on chats with an expected T, unpadded, layer ON every | 31 of 69 | 32 of 69 | 31 of 69 | 29 of 69 |
+
+In plain words:
+- With the layer ON and the default five indicators, within 1 went from 107 and 113 to 122 and 120 and present-or-absent right from 123 and 126 to 133 and 136. T exact went from 81 and 86 to 90 and 89. The false T on the 88 chats with no expected T fell from 32 and 31 to 22 and 22 (unpadded: from 23 and 24 of 75 to 14 and 14).
+- That is still 14 false T on 75 chats that should have none. The layer stays OFF by default.
+- T exact on chats where a T was expected did not rise (25 and 29 of 76 before, 24 and 23 after, layer ON, default five).
+
+### 9b.3 The 12 case studies, re-run (frozen expected marks, two runs each)
+Same twelve chats and expected marks as `docs/CASE_STUDIES_AND_PRACTICE.md`, re-run in both settings. The per-chat marks are in that file ("After the fixes").
+| measure | on_old_1 | on_old_2 | on_new_1 | on_new_2 | off_old_1 | off_old_2 | off_new_1 | off_new_2 |
+|---|---|---|---|---|---|---|---|---|
+| T exact | 3 of 12 | 2 of 12 | 4 of 12 | 4 of 12 | 5 of 12 | 4 of 12 | 4 of 12 | 3 of 12 |
+| T within 1 | 8 of 12 | 6 of 12 | 10 of 12 | 11 of 12 | 9 of 12 | 7 of 12 | 8 of 12 | 8 of 12 |
+| I exact | 6 of 12 | 6 of 12 | 9 of 12 | 7 of 12 | 6 of 12 | 8 of 12 | 9 of 12 | 9 of 12 |
+| I within 1 | 7 of 12 | 7 of 12 | 9 of 12 | 8 of 12 | 6 of 12 | 9 of 12 | 9 of 12 | 10 of 12 |
+| stage exact | 8 of 12 | 8 of 12 | 10 of 12 | 10 of 12 | 8 of 12 | 8 of 12 | 10 of 12 | 10 of 12 |
+| T present or absent right | 11 of 12 | 10 of 12 | 12 of 12 | 12 of 12 | 12 of 12 | 11 of 12 | 11 of 12 | 11 of 12 |
+| false T on chats with no expected T | 1 of 2 | 2 of 2 | 0 of 2 | 0 of 2 | 0 of 2 | 0 of 2 | 0 of 2 | 0 of 2 |
+| T-prime kind found | 19 of 28 | 17 of 28 | 19 of 28 | 20 of 28 | 0 of 28 | 0 of 28 | 0 of 28 | 0 of 28 |
+| T-prime extra positions | 46 | 45 | 50 | 44 | 0 | 0 | 0 | 0 |
+| false T chats | C08 | C08,C12 |  |  |  |  |  |  |
+
+The "before" numbers here are a new run of the old behaviour on the current branch. They differ a little from section 6.1 of the case-study file (T exact 2 and 2 there, 3 and 2 here for the layer ON) because the branch has since got the delay rule and the nine code indicators, and because of noise. Both stand.
+
+### 9b.4 The 24 untouched chats (run once, nothing changed after)
+Registers: crew and team operations 7, game banter and conflict 4, workplace 3, family 3, friends 2, customer service 2, calm disagreement 2, an always-terse sender 1 (two more inside other registers). 15 of the 24 should have no T. Expected T, I, E, B and stage and a one-line reason for each chat are in `engine/evals/untouched/`. One run per setting, so there is no noise figure for this set; the noise measured on the other two sets is a guide.
+| measure | on_old_1 | on_new_1 | off_old_1 | off_new_1 |
+|---|---|---|---|---|
+| T exact | 9 of 24 | 14 of 24 | 15 of 24 | 16 of 24 |
+| T within 1 | 13 of 24 | 18 of 24 | 19 of 24 | 20 of 24 |
+| I exact | 19 of 24 | 21 of 24 | 20 of 24 | 21 of 24 |
+| I within 1 | 20 of 24 | 22 of 24 | 21 of 24 | 22 of 24 |
+| stage exact | 17 of 24 | 18 of 24 | 19 of 24 | 18 of 24 |
+| T present or absent right | 15 of 24 | 19 of 24 | 22 of 24 | 21 of 24 |
+| false T on chats with no expected T | 9 of 15 | 5 of 15 | 1 of 15 | 0 of 15 |
+| T-prime kind found | 0 of 0 | 0 of 0 | 0 of 0 | 0 of 0 |
+| T-prime extra positions | 39 | 41 | 0 | 0 |
+| false T chats | U03,U06,U08,U11,U15,U17,U19,U20,U24 | U03,U08,U11,U15,U17 | U08 |  |
+
+Notes on how to read it:
+- "Stage exact" is low in every setting for a plain reason: for chats where the expected result is T only (stage S1) the layer places T but does not change the stage, so a chat with an AI-placed T and nothing else stays S0.
+- The false T chats with the layer ON after the fixes: U03, U15 (TA-7: a new message after a 2-hour and a 55-minute gap inside one exchange; the late-reply rule does not ask whether the message before it asked anything), U08 and U11 (TA-1 on a short friendly line such as "queueing!" and "nice, sending invite"; the length route of TA-1 was not changed), U17 (one slight irritated tag on "wow that is cold. what time is dinner" in warm teasing). Before the fixes there were nine false T chats: U03, U06, U08, U11, U15, U17, U19, U20, U24.
+- U08 (friendly banter in a squad): before, an incident at message 3 and S3, layer ON or OFF. After, no incident and S0.
+- U09 (banter that turns real): worse than before in one respect. After the fixes there is no I and S0; before, the layer-OFF run found S2 (I at 7, the wrong message) and the layer-ON run found S1. The push past the stop request ("it is just a joke, don't be a baby") is read as humour by the older rule that treats "just a joke" as play, so neither setting finds I at 9. The banter guard did not cause that, but it also does not undo it.
+- U12 (a manager presses an employee who refused): S2 and I at 3 after, and also before with the layer OFF; before with the layer ON the I was at 5. U16 (a refusal answered with guilt): I at 7 was missed in every setting. U21 (a customer insults an agent who states a limit) reaches S4 in every setting where S2 was expected, before and after.
+
+### 9b.5 Which lesson is fixed
+| Lesson | Result | Evidence |
+|---|---|---|
+| 1. The banter guard must reach the escalation reader | Partly fixed | Case 3 (lobby banter): before S4 in 4 of 4 runs (I at message 3), after S2 in 4 of 4 runs, I at 13 in 3 of 4 runs (once at 9). The prompt alone did not do it: the word rules and the engine flags carried the same insult, so the guard also runs over them. Friendly banter U08: S3 before, S0 after. Not fixed: banter that turns real (U09) is missed, and in case 3 T lands at 8 or 9 where 10 was expected. |
+| 2. The delay rule, the baseline guard and the failing indicators | Partly fixed | Delay rule: holds (C08 gives no late reply; the night-gap chat U14 is clean in all four settings). Baseline guard (prompt v2): the false T on the calm chats C08 and C12 went from 3 of 4 chat-runs (layer ON) to 0 of 4. TA-1, TA-6 and TA-12 fixed on the 164 chats, TA-9, TA-10 and TA-11 partly, TA-7 and TS-05 not. On the untouched chats the false T with the layer ON fell from 9 of 15 to 5 of 15, and TA-7 and the TA-1 length route still gave false T. |
+| 3. Who is pressing after a no | Fixed on the two chats that showed it, with a limit | Case 9: before S3 or S4 in 4 of 4 runs and I at 3 or 4 (on the refuser, Eva); after S2 in 4 of 4 runs and I at 5 (the manager's push after the no) in 4 of 4. The cause was partly a name mismatch in the engine's pressure flags (their target is a speaker name, the run uses pseudonyms). Case 5 (check-ins after a stated limit) had a false I at 9 and S2 in 3 of 4 runs before and none after. The untouched manager chat U12 did not separate the settings. The rule guard needs an earlier no that its word list can read or that the AI marked, and it drops "after a no" pressure without one; that could lose real pressure after a no phrased in words the list does not know. |
+Lesson 3 is the one with the clearest fix. Lesson 1 is fixed for friendly banter and for case 3, not for banter that turns real.
+
+### 9b.6 Noise
+- 164 chats, two runs of the same setting: hits differ by at most 2 for any indicator (TA-10 after: 2 and 4; the others 0 or 1) and false alarms by at most 1. T exact over all 164 chats with the layer ON and the default five indicators differs by 5 before (81 and 86) and 1 after (90 and 89). The layer OFF figure moves too (T exact 99 and 95 before) because the escalation layer that feeds the old rule is a model.
+- 12 cases, two runs: T within 1 differs by 2 and 1 (before ON: 8 and 6; after ON: 10 and 11), I exact by 0 and 2, the stage by 0, the false T chats by 1 before (C08 only, then C08 and C12) and by 0 after.
+- 24 untouched chats: one run each. Differences of one or two chats between settings are inside the noise seen elsewhere.
+
+### 9b.7 What got worse
+- With the layer OFF, the old rule for T lands less often after the fixes. On the 164 chats T exact on chats where a T was expected fell from 19 and 15 of 76 to 10 and 11, and present-or-absent right from 124 and 122 to 118 and 120, because the new escalation prompts mark fewer mild acts, so the old stage-1 rule has less to start from. On the 12 cases the layer OFF T exact went from 5 and 4 to 4 and 3 (within 1: 9 and 7 before, 8 and 8 after). The layer OFF false T fell (8 to 4 of 88).
+- With the layer ON, T exact on chats where a T was expected is about the same (25 and 29 of 76 before, 24 and 23 after).
+- Banter that turns real (U09) is not found in either setting after the fixes; layer OFF had S2 before, by luck of a wrong message.
+- Stage exact on the untouched chats did not rise (layer ON 17 to 18 of 24, layer OFF 19 to 18).
+
+### 9b.8 What this does not show
+- Made-up chats written by one writer. The 164 chats were used to build the TA-1 and TA-6 rules; only the 12 case studies and the 24 untouched chats were not.
+- One model (Haiku). A local model may read the new prompts differently.
+- The untouched set was run once per setting. No accuracy figure follows from 24 chats.
+- Expected T on the untouched chats follows the written procedure (T on the message that sets the next reply off, or on the first action indicator), and stage S1 is expected where only T is expected; the layer does not change the stage.
+- No real chat was read for this section.
+
+### 9b.9 Files
+Fixes: `engine/server/ptb_app/escalation_ai.py` (prompt options), `tension_ai.py` (v1 and v2), `felixa_fem/refusals.py`, `felixa_fem/banter.py`, `felixa_fem/actions.py` (`fixes`), `fem_adapter.py`, `config.py`, `main.py`, `pipeline.py`, `hermit_reader.py`. Tests: `engine/tests/test_tension_fixes.py` (hash of the default and v1 and v2 prompts, an OFF-identical run, the refusal reader, the pressure guard on three made-up chats, the banter guard, the action fixes). Runs: `engine/evals/fixes/run_set.py` and `score_set.py` (the 12 cases and the 24 untouched chats), `engine/tests/eval_indicators.py --options ... --tension-prompt ...` (the 164 chats). Untouched chats: `engine/evals/untouched/`. Numbers: `engine/evals/fixes/results/`.

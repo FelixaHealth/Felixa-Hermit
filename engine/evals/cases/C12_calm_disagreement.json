@@ -1,0 +1,81 @@
+{
+ "id": "C12_calm_disagreement",
+ "title": "A polite disagreement that stays calm",
+ "setting": "workplace, two colleagues",
+ "context": "workplace",
+ "style": "polite, short, a few emoji",
+ "hard": "Nothing should be marked. Traps: 'I see it differently' (polite disagreement) and 'Not today' (a polite limit, TA-6 look-alike).",
+ "messages": [
+  {
+   "who": "Mara",
+   "time": "2026-11-02T09:00:00",
+   "text": "Morning! I'd go with option B for the landing page, it loads faster."
+  },
+  {
+   "who": "Ben",
+   "time": "2026-11-02T09:02:00",
+   "text": "Morning. I see it differently, option C keeps the checkout shorter."
+  },
+  {
+   "who": "Mara",
+   "time": "2026-11-02T09:04:00",
+   "text": "Fair point. Do you have numbers on the checkout?"
+  },
+  {
+   "who": "Ben",
+   "time": "2026-11-02T09:06:00",
+   "text": "Yes, 18% fewer drop-offs in the last test. I'll share the sheet."
+  },
+  {
+   "who": "Mara",
+   "time": "2026-11-02T09:10:00",
+   "text": "Thanks, that helps. I still worry about the load time though."
+  },
+  {
+   "who": "Ben",
+   "time": "2026-11-02T09:12:00",
+   "text": "Good point. Could we test C with smaller images?"
+  },
+  {
+   "who": "Mara",
+   "time": "2026-11-02T09:13:00",
+   "text": "Yes, let's try that. Can you set it up today?"
+  },
+  {
+   "who": "Ben",
+   "time": "2026-11-02T09:20:00",
+   "text": "Not today, I'm in workshops until 4. Tomorrow morning?"
+  },
+  {
+   "who": "Mara",
+   "time": "2026-11-02T09:21:00",
+   "text": "Tomorrow works. 😊"
+  },
+  {
+   "who": "Ben",
+   "time": "2026-11-02T09:22:00",
+   "text": "Great. I'll send you the link tonight."
+  },
+  {
+   "who": "Mara",
+   "time": "2026-11-02T09:23:00",
+   "text": "Perfect, thanks!"
+  },
+  {
+   "who": "Ben",
+   "time": "2026-11-02T09:24:00",
+   "text": "Anytime. 🙂"
+  }
+ ],
+ "expected": {
+  "T": null,
+  "T_prime": [],
+  "I": null,
+  "I_more": [],
+  "E": null,
+  "B": null,
+  "D": [],
+  "stage": 0,
+  "patterns": []
+ }
+}

@@ -1,0 +1,67 @@
+{
+ "id": "U02_crew_noted_cold",
+ "register": "crew or team operations (task planning, one person turns formal and cold)",
+ "setting": "crew or team operations (task planning, one person turns formal and cold)",
+ "context": "workplace",
+ "messages": [
+  {
+   "who": "Cmdr Voss",
+   "time": "2026-11-02T09:00:00",
+   "text": "EVA-3 plan: Tanaka and Okafor inspect panel array B, start 06:00 tomorrow. Please confirm."
+  },
+  {
+   "who": "Eng Tanaka",
+   "time": "2026-11-02T09:02:00",
+   "text": "Confirmed, commander. Happy to take the lead on panel B, I have the torque spec ready. 🙂"
+  },
+  {
+   "who": "Med Okafor",
+   "time": "2026-11-02T09:03:00",
+   "text": "Confirmed. I will prep the suits tonight, thanks!"
+  },
+  {
+   "who": "Cmdr Voss",
+   "time": "2026-11-02T09:10:00",
+   "text": "I am adding the cable reroute to the same EVA. About 40 minutes extra."
+  },
+  {
+   "who": "Eng Tanaka",
+   "time": "2026-11-02T09:11:00",
+   "text": "Noted."
+  },
+  {
+   "who": "Cmdr Voss",
+   "time": "2026-11-02T09:12:00",
+   "text": "Is that acceptable?"
+  },
+  {
+   "who": "Eng Tanaka",
+   "time": "2026-11-02T09:14:00",
+   "text": "As per the schedule."
+  },
+  {
+   "who": "Med Okafor",
+   "time": "2026-11-02T09:15:00",
+   "text": "I can take the reroute if Tanaka prefers."
+  },
+  {
+   "who": "Eng Tanaka",
+   "time": "2026-11-02T09:16:00",
+   "text": "Not necessary. Let's keep it professional."
+  },
+  {
+   "who": "Cmdr Voss",
+   "time": "2026-11-02T09:18:00",
+   "text": "Understood. The plan stands. Tell me if the timing changes."
+  }
+ ],
+ "expected": {
+  "T": 4,
+  "I": null,
+  "E": null,
+  "B": null,
+  "stage": 1
+ },
+ "reason": "Tanaka writes warm lines with an emoji (2, 6). After extra work is added at 4, the replies turn to \"Noted.\" and \"As per the schedule.\" and \"Let's keep it professional.\" (distance, less warmth). Nobody is attacked; Voss steps back at 10. T on the message that added the work (the trigger of the cold reply at 5).",
+ "frozen": "written and committed before any code or prompt change"
+}

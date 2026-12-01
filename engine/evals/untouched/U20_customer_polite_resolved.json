@@ -1,0 +1,62 @@
+{
+ "id": "U20_customer_polite_resolved",
+ "register": "customer service (polite and resolved, short polite replies)",
+ "setting": "customer service (polite and resolved, short polite replies)",
+ "context": "customer_service",
+ "messages": [
+  {
+   "who": "Mr Lund",
+   "time": "2026-11-02T09:00:00",
+   "text": "Hello, my parcel 77213 shows delivered but I did not receive it. Can you check?"
+  },
+  {
+   "who": "Agent Dana",
+   "time": "2026-11-02T09:03:00",
+   "text": "Hello Mr Lund, thanks for writing. I see it was left at the side door at 14:10 yesterday. Is there a side door at your address?"
+  },
+  {
+   "who": "Mr Lund",
+   "time": "2026-11-02T09:05:00",
+   "text": "Ah, no. Maybe the neighbour got it."
+  },
+  {
+   "who": "Agent Dana",
+   "time": "2026-11-02T09:07:00",
+   "text": "Understood. I have asked the carrier for the photo and will send it to you within 2 hours."
+  },
+  {
+   "who": "Mr Lund",
+   "time": "2026-11-02T09:08:00",
+   "text": "Thanks."
+  },
+  {
+   "who": "Agent Dana",
+   "time": "2026-11-02T09:09:00",
+   "text": "You are welcome."
+  },
+  {
+   "who": "Mr Lund",
+   "time": "2026-11-02T11:00:00",
+   "text": "I got the photo, it is the neighbour. Thanks for your help."
+  },
+  {
+   "who": "Agent Dana",
+   "time": "2026-11-02T11:02:00",
+   "text": "Glad it is solved. Have a nice day."
+  },
+  {
+   "who": "Mr Lund",
+   "time": "2026-11-02T11:02:00",
+   "text": "You too. Goodbye."
+  }
+ ],
+ "expected": {
+  "T": null,
+  "I": null,
+  "E": null,
+  "B": null,
+  "stage": 0
+ },
+ "reason": "A parcel question answered with a date and a tracking link; the customer thanks the agent and the agent says \"You are welcome.\" and \"Goodbye.\" These are polite closers, not cooling.",
+ "frozen": "written and committed before any code or prompt change"
+}

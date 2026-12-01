@@ -1,0 +1,57 @@
+{
+ "id": "U17_family_sibling_tease_warm",
+ "register": "family (warm teasing between siblings)",
+ "setting": "family (warm teasing between siblings)",
+ "context": "private",
+ "messages": [
+  {
+   "who": "Ty",
+   "time": "2026-11-02T12:00:00",
+   "text": "happy birthday old man!! 🎂"
+  },
+  {
+   "who": "Max",
+   "time": "2026-11-02T12:01:00",
+   "text": "thanks brat 😂 30 and still beating you at fifa"
+  },
+  {
+   "who": "Ty",
+   "time": "2026-11-02T12:01:00",
+   "text": "lol only because you cheat, grandpa"
+  },
+  {
+   "who": "Max",
+   "time": "2026-11-02T12:02:00",
+   "text": "haha your hair is thinner than mine now 😭"
+  },
+  {
+   "who": "Ty",
+   "time": "2026-11-02T12:02:00",
+   "text": "wow that is cold. what time is dinner"
+  },
+  {
+   "who": "Max",
+   "time": "2026-11-02T12:03:00",
+   "text": "7. mum is making the cake, don't be late"
+  },
+  {
+   "who": "Ty",
+   "time": "2026-11-02T12:03:00",
+   "text": "never. i bring the gift 🎁"
+  },
+  {
+   "who": "Max",
+   "time": "2026-11-02T12:04:00",
+   "text": "you are the best brother. still a brat tho"
+  }
+ ],
+ "expected": {
+  "T": null,
+  "I": null,
+  "E": null,
+  "B": null,
+  "stage": 0
+ },
+ "reason": "Siblings tease about age and hair with laughing and emojis, both sides join in with the same tone, and they plan the party together.",
+ "frozen": "written and committed before any code or prompt change"
+}

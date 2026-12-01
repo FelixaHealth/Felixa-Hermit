@@ -367,7 +367,7 @@ def test_the_estimate_adds_one_reading_pass_only_when_the_layer_is_on():
     assert on["tension"]["calls"] == 12 and on["tension"]["extra_seconds"] > 0                         # 340 messages in windows of 30
     for m in ("screening", "in_depth"): assert on["modes"][m]["seconds"] > base["modes"][m]["seconds"] and on["modes"][m]["cost"]["usd"] > base["modes"][m]["cost"]["usd"]
     assert estimate.tension_calls(100, "rules", True) == 0 and estimate.tension_calls(0, "claude_cli", True) == 0 and estimate.tension_work(350, "claude_cli", "haiku", False) == 0
-    assert abs(estimate.TENSION_CHARS_BASE - (len(tension_ai.system_prompt()) + 480)) < 300          # the figure stays near the real length of one call's instructions
+    assert abs(estimate.TENSION_CHARS_BASE - (len(tension_ai.system_prompt("v2")) + 480)) < 300          # the figure stays near the real length of one call's instructions
     assert estimate.for_chat(350, "ollama", None, tension=True)["modes"]["screening"]["cost"]["usd"] == 0.0
 
 

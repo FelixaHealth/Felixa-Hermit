@@ -164,7 +164,7 @@ def track_work(n: int, engine_key: str, tracks: int, empathy: bool, model: str |
 # ---- the tension layer (tension_ai, only with the Hermit reader and the setting ON) ----------------------------------------------------------------------------------------------------------------------
 # One more reading pass: windows of TENSION_MESSAGES messages (tension_ai.WINDOW) with the same dense answer as the other Hermit layers, so a call takes the time of a Tracks call (TRACK_SECONDS; NOT measured for this prompt). OFF: nothing is added.
 TENSION_MESSAGES = 30.0
-TENSION_CHARS_BASE = 3200               # the instructions of a call (tension_ai.system_prompt, about 2,700 characters) and the fixed words around the chat (480); tests/test_tension_layer.py keeps this near the real length
+TENSION_CHARS_BASE = 3900               # the instructions of a call (tension_ai.system_prompt('v2'), the default when the layer is ON, about 3,450 characters; version 1 is about 2,800) and the fixed words around the chat (480); tests/test_tension_layer.py keeps this near the real length
 TENSION_CHARS_PER_MESSAGE = TRACK_CHARS_PER_MESSAGE
 
 

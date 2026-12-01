@@ -1,0 +1,416 @@
+{
+ "backend": "fake",
+ "model": "fake",
+ "set": "heldout",
+ "runs": {
+  "h01": {
+   "id": "h01",
+   "off": null,
+   "signals": [],
+   "variants": {
+    "default": {
+     "t": 6,
+     "actions": [
+      {
+       "n": 6,
+       "code": "TA-3",
+       "stands": true
+      }
+     ],
+     "pressure": []
+    },
+    "all": {
+     "t": 6,
+     "actions": [
+      {
+       "n": 6,
+       "code": "TA-3",
+       "stands": true
+      }
+     ],
+     "pressure": []
+    }
+   },
+   "not_read": 0,
+   "seconds": 0.3
+  },
+  "h02": {
+   "id": "h02",
+   "off": null,
+   "signals": [],
+   "variants": {
+    "default": {
+     "t": 8,
+     "actions": [
+      {
+       "n": 8,
+       "code": "TA-1",
+       "stands": true
+      }
+     ],
+     "pressure": []
+    },
+    "all": {
+     "t": 8,
+     "actions": [
+      {
+       "n": 8,
+       "code": "TA-1",
+       "stands": true
+      }
+     ],
+     "pressure": []
+    }
+   },
+   "not_read": 0,
+   "seconds": 0.1
+  },
+  "h03": {
+   "id": "h03",
+   "off": null,
+   "signals": [],
+   "variants": {
+    "default": {
+     "t": null,
+     "actions": [],
+     "pressure": []
+    },
+    "all": {
+     "t": 3,
+     "actions": [
+      {
+       "n": 3,
+       "code": "TA-10",
+       "stands": true
+      },
+      {
+       "n": 4,
+       "code": "TA-10",
+       "stands": true
+      }
+     ],
+     "pressure": []
+    },
+    "plus:TA-10": {
+     "t": 3,
+     "actions": [
+      {
+       "n": 3,
+       "code": "TA-10",
+       "stands": true
+      },
+      {
+       "n": 4,
+       "code": "TA-10",
+       "stands": true
+      }
+     ],
+     "pressure": []
+    }
+   },
+   "not_read": 0,
+   "seconds": 0.1
+  },
+  "h04": {
+   "id": "h04",
+   "off": null,
+   "signals": [],
+   "variants": {
+    "default": {
+     "t": null,
+     "actions": [],
+     "pressure": []
+    },
+    "all": {
+     "t": null,
+     "actions": [],
+     "pressure": []
+    }
+   },
+   "not_read": 0,
+   "seconds": 0.2
+  },
+  "h05": {
+   "id": "h05",
+   "off": null,
+   "signals": [],
+   "variants": {
+    "default": {
+     "t": 8,
+     "actions": [
+      {
+       "n": 8,
+       "code": "TA-1",
+       "stands": true
+      }
+     ],
+     "pressure": []
+    },
+    "all": {
+     "t": 8,
+     "actions": [
+      {
+       "n": 8,
+       "code": "TA-1",
+       "stands": true
+      }
+     ],
+     "pressure": []
+    }
+   },
+   "not_read": 0,
+   "seconds": 0.1
+  },
+  "h06": {
+   "id": "h06",
+   "off": null,
+   "signals": [],
+   "variants": {
+    "default": {
+     "t": 8,
+     "actions": [
+      {
+       "n": 8,
+       "code": "TA-1",
+       "stands": true
+      }
+     ],
+     "pressure": []
+    },
+    "all": {
+     "t": 8,
+     "actions": [
+      {
+       "n": 8,
+       "code": "TA-1",
+       "stands": true
+      }
+     ],
+     "pressure": []
+    }
+   },
+   "not_read": 0,
+   "seconds": 0.1
+  },
+  "h07": {
+   "id": "h07",
+   "off": null,
+   "signals": [],
+   "variants": {
+    "default": {
+     "t": null,
+     "actions": [],
+     "pressure": []
+    },
+    "all": {
+     "t": null,
+     "actions": [],
+     "pressure": []
+    }
+   },
+   "not_read": 0,
+   "seconds": 0.1
+  },
+  "h08": {
+   "id": "h08",
+   "off": null,
+   "signals": [],
+   "variants": {
+    "default": {
+     "t": null,
+     "actions": [],
+     "pressure": []
+    },
+    "all": {
+     "t": 6,
+     "actions": [
+      {
+       "n": 6,
+       "code": "TA-16",
+       "stands": true
+      }
+     ],
+     "pressure": []
+    },
+    "plus:TA-16": {
+     "t": 6,
+     "actions": [
+      {
+       "n": 6,
+       "code": "TA-16",
+       "stands": true
+      }
+     ],
+     "pressure": []
+    }
+   },
+   "not_read": 0,
+   "seconds": 0.2
+  },
+  "h09": {
+   "id": "h09",
+   "off": null,
+   "signals": [],
+   "variants": {
+    "default": {
+     "t": null,
+     "actions": [],
+     "pressure": []
+    },
+    "all": {
+     "t": null,
+     "actions": [],
+     "pressure": []
+    }
+   },
+   "not_read": 0,
+   "seconds": 0.2
+  },
+  "h10": {
+   "id": "h10",
+   "off": null,
+   "signals": [],
+   "variants": {
+    "default": {
+     "t": null,
+     "actions": [],
+     "pressure": []
+    },
+    "all": {
+     "t": null,
+     "actions": [],
+     "pressure": []
+    }
+   },
+   "not_read": 0,
+   "seconds": 0.3
+  },
+  "h11": {
+   "id": "h11",
+   "off": null,
+   "signals": [],
+   "variants": {
+    "default": {
+     "t": 6,
+     "actions": [
+      {
+       "n": 6,
+       "code": "TA-1",
+       "stands": true
+      }
+     ],
+     "pressure": []
+    },
+    "all": {
+     "t": 6,
+     "actions": [
+      {
+       "n": 6,
+       "code": "TA-1",
+       "stands": true
+      }
+     ],
+     "pressure": []
+    }
+   },
+   "not_read": 0,
+   "seconds": 0.1
+  },
+  "h12": {
+   "id": "h12",
+   "off": null,
+   "signals": [],
+   "variants": {
+    "default": {
+     "t": null,
+     "actions": [],
+     "pressure": []
+    },
+    "all": {
+     "t": null,
+     "actions": [
+      {
+       "n": 2,
+       "code": "TA-11",
+       "stands": false
+      },
+      {
+       "n": 3,
+       "code": "TA-11",
+       "stands": false
+      }
+     ],
+     "pressure": []
+    },
+    "plus:TA-11": {
+     "t": null,
+     "actions": [
+      {
+       "n": 2,
+       "code": "TA-11",
+       "stands": false
+      },
+      {
+       "n": 3,
+       "code": "TA-11",
+       "stands": false
+      }
+     ],
+     "pressure": []
+    }
+   },
+   "not_read": 0,
+   "seconds": 0.1
+  },
+  "h13": {
+   "id": "h13",
+   "off": null,
+   "signals": [],
+   "variants": {
+    "default": {
+     "t": null,
+     "actions": [],
+     "pressure": []
+    },
+    "all": {
+     "t": null,
+     "actions": [],
+     "pressure": []
+    }
+   },
+   "not_read": 0,
+   "seconds": 0.1
+  },
+  "h14": {
+   "id": "h14",
+   "off": null,
+   "signals": [],
+   "variants": {
+    "default": {
+     "t": 6,
+     "actions": [
+      {
+       "n": 6,
+       "code": "TA-1",
+       "stands": true
+      }
+     ],
+     "pressure": []
+    },
+    "all": {
+     "t": 6,
+     "actions": [
+      {
+       "n": 6,
+       "code": "TA-1",
+       "stands": true
+      }
+     ],
+     "pressure": []
+    }
+   },
+   "not_read": 0,
+   "seconds": 0.1
+  }
+ }
+}
