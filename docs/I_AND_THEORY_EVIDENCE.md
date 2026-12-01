@@ -1,6 +1,6 @@
 # I and the escalation model: research evidence (2026-12-01)
 
-**Rule (owner, 2026-12-01):** everything must be confirmed in research and in practice. A claim counts only when I read a source that says it. No citation is written from memory. When nothing is found, the entry says "no supporting source found" and says what was searched.
+**Rule (owner, 2026-12-01):** an indicator enters the algorithm when practice and/or research supports it (revised 2026-12-01). A claim counts only when I read a source that says it. No citation is written from memory. When nothing is found, the entry says "no supporting source found" and says what was searched.
 
 **What this file is.** The research half only, for the incident mark I (indicators IA-1 to IA-6, the I definition, and the border with T-prime) and for the escalation model (stages S0 to S4, marks T, T-prime, I, E, B, D). It does not touch practice. It does not change any other file. It does not repeat the T research in `origin/t-evidence-research` (draft PR #45); it reuses a few of its sources and says so.
 
