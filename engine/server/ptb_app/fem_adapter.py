@@ -173,9 +173,9 @@ def is_banter(text: str) -> bool:
     return ea._stance(text, (0, len(text)), humour=True, fond=True) == "humour"
 
 
-def apply_tension(fem: dict, prepared: Sequence[Mapping], proposals: Sequence[Mapping], read: Sequence[int] | None = None, use_actions: bool = True) -> dict:
+def apply_tension(fem: dict, prepared: Sequence[Mapping], proposals: Sequence[Mapping], read: Sequence[int] | None = None, use_actions: bool = True, indicators: Sequence[str] | None = None) -> dict:
     """The tension layer's T rule (felixa_fem/tension.py) over a FEM result of this run, in place: the tense tags the AI proposed and (use_actions) the action indicators the word rules read (felixa_fem/actions.py). Only the T mark moves; `fem["tension"]` says what was done."""
-    return felixa_fem.tension.apply(fem, fem_messages(prepared), proposals, read, is_banter, use_actions)
+    return felixa_fem.tension.apply(fem, fem_messages(prepared), proposals, read, is_banter, use_actions, indicators)
 
 
 def parse_reader_output(text: str) -> list[dict] | None:

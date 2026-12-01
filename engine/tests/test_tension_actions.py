@@ -44,9 +44,10 @@ def test_ta3_distance_wording_and_ta6_a_limit_are_read_and_ta2_ta4_ta5_are_not()
 
 def test_ta7_a_late_reply_needs_times_and_three_times_the_usual_gap():
     rows = [("A", "Lunch?"), ("B", "Sure, noon?"), ("A", "Perfect."), ("B", "Great."), ("A", "See you there."), ("B", "Yes sorry, busy day.")]
-    assert (6, "TA-7") in codes(A.indicators(chat(rows, gaps={6: 21600.0})))
+    assert (6, "TA-7") in codes(A.indicators(chat(rows, gaps={6: 3600.0})))                                                               # an hour inside one exchange (the chat's clock reads the middle of a day)
     assert A.indicators(chat(rows)) == [] and A.indicators(chat(rows, gaps={6: 600.0})) == []                                             # no big gap, or under 3 times the usual
-    no_times = [{**m, "t": None} for m in chat(rows, gaps={6: 21600.0})]; assert A.indicators(no_times) == []                             # no times: no TA-7
+    assert A.indicators(chat(rows, gaps={6: 21600.0})) == []                                                                              # 6 hours is a new exchange (owner rule 2026-12-01): never measured across a long break
+    no_times = [{**m, "t": None} for m in chat(rows, gaps={6: 3600.0})]; assert A.indicators(no_times) == []                              # no times: no TA-7
 
 
 def test_ta8_is_a_tense_tag_on_a_message_that_is_not_an_attack_and_banter_has_no_indicator():
