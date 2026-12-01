@@ -74,10 +74,37 @@ When the page is opened inside Claude (as an artifact) there is no Python engine
 - **What it cannot do here:** voice and video recordings (a web page cannot turn speech into text; use a transcript or the engine on a Mac), old `.xls`/`.doc`/`.ppt` files (save as `.xlsx`/`.docx`/`.csv`), scanned or custom-font PDFs (add screenshots of the pages instead).
 - **How it runs:** `window.claude.use('sample')` (the platform's own call, declared in the artifact's capabilities). The first call asks the viewer to allow it. The chat text, or the pictures, go to Anthropic through the viewer's login; they are not stored by Hermit.
 - **What it fills:** Results overview, Pattern Map, Flags, Insights and the big picture. Every pattern Claude names must exist in the pattern library, its steps must point at real messages, and the wording shown comes from the library and the real chat, never from Claude. Anything else is dropped.
-- **What it leaves empty (and says so):** the stage charts (FEM/TEM/DEM), Radar and the forecast. They need the engine; there is no made-up forecast.
+- **The stage charts (FEM, TEM, DEM) and the forecast:** Claude names, for every message, the signs of escalation (the engine's codes ESC-01 to ESC-10, the stop request, repair), the calming rungs R1 to R5 and the toxic wording (the TX entries), using the engine's own prompt wording. Then the engine's own rules, ported to JavaScript (`hermit-app/stage-model.js`, embedded in `index.html`), decide every stage, mark (T, I, E, B, G, R) and level (D0 to D4) and build the TEM line. `engine/tests/test_stage_js_port.py` runs the real Python engine and this script on the same seeded proposals and compares every stage, mark, event, TEM line and DEM level. The proposals themselves are unvalidated, as in the engine.
+- **What it leaves empty (and says so):** High Risk, the quiet track (Q) and the Radar. They need the engine. A chat whose stages could not be read has no forecast.
 - **Limits:** the latest 1,600 messages are read, in windows of 200. It is an estimate by a language model, so it can miss or over-call a pattern. The shim that makes `window.claude.use('sample')` work against the engine (`POST /api/ai/read`) is marked `__hermitShim` and is ignored by this reader.
 - **With the engine running** (`engine/run.sh`) the page uses the engine as before; the built-in reader stays off.
 - **Code:** the `HermitReader` script at the end of `index.html`.
+
+## The "Hermit at work" indicator
+
+While the engine or Claude works, a small animated Hermit shows in the place where the work happens (under the upload box, above the run status, under the Pattern Map status line, or beside the control that started it). It is part of the page, with no box, so it never covers other parts or text. It names the current step and shows progress in percent. The percent is real when the engine reports its stage and counts, or when the built-in reader works through windows, screenshots or text parts. When nothing reports progress (for example while a file is added) it is an estimate that rises slowly and never reaches 100% by itself; it jumps to 100% when the work is done.
+
+## The forecast windows (Results, Predictive analytics)
+
+Each forecast card (Escalation, Conflict, Empathy, Healthy talk) opens a window, and the tabs at its top switch between the four. A window has: what the number means in plain words; why it is what it is (counted from the stretches of the chat); who wrote what (messages that raised the stage, hostile messages, who wrote the first hostile message of an exchange, who answered hostility with hostility within three messages, empathic messages, calming attempts and which the other person accepted, who calmed first); the chat stretch by stretch; the signs to look at, first half against second half (calm stretches, stretches with a hostile incident, hostile and empathic messages per 100 messages, the share of calming attempts the other person accepted, how high each exchange went, conflicts that cooled down or came back, the longest calm run); and how often the forecast was right on this chat against a plain guess. Everything is counted from the result (`fem.events`, the stage of each message, the DEM behaviours) and the messages, with no model call. These are counts of messages, said in proportion to how much each person wrote; they are not a score or a label for a person, and the signs come from a reading that is not validated. The counts are checked against an independent count of the demo result.
+
+## Members and invitations
+
+Adding a member asks for a name, an email, a role and the environments they can open. The page then writes the invitation (the workplace, the role, a login and a generated six-digit code, and the link to Felixa Hermit) and opens the owner's own email app with it ready to send, or copies it. The page cannot send email itself, and **nothing in the app checks the login or the code yet**: there is no sign-in service behind the Members list. Members are kept in the page only.
+
+## The Romantic frame
+
+Step 1 of an environment offers Romantic next to Gaming, Business, Workplace, Research, Learning and Community, and the Frame step lists it with its kinds of relationship (dating, partners, married or engaged, ex-partners, long distance). It adds one sensitivity step. The Rules step then shows a Relationship context form (how long and how they met, where the relationship is now, important history, shared life, agreed boundaries, hopes for these conversations). "Research with AI" reads that text as a source ("Relationship context") and summarises it in the profile rows. Only the parts that are filled in are used.
+
+## Easier to read, icons, and a question before every save or removal
+
+- Choosing a page in the side menu closes the menu on a computer (the menu button brings it back) and on a phone.
+- Text is 1 to 3 px bigger everywhere, rows are taller (they were 28 px) and buttons are at least 40 px.
+- Buttons are icons with a tooltip and an accessible name: Back, Next, Save, Cancel, Open, Edit, Remove, Add, and the tick and cross that answer a question. About and Install moved into the Settings menu.
+- Every Save and every removal asks first: the wizard (Save, Confirm, Cancel after a change), profile rows, rules, pasted sources, draft rows, policies. Only an edited policy and the wizard asked nothing before.
+- The Environment profile shows its groups only when there are rows, written by AI or by the person (kind Y, "written by you"). Each row has a pencil and a minus. Without rows it shows one card with two icons: research with AI, or write a row yourself.
+- The working Hermit is an SVG whose legs step, claws tap a tablet and eyes look around. It stands still when the system asks for reduced motion.
+- In the analysis flow the period (step 2) now limits the messages the in-app reader reads (the whole chat, last 7 days, last 24 hours, or dates), the new folder for a run can be named, and step 5 (Run) is aligned.
 
 ## Hosting on GitHub Pages (installable app)
 
