@@ -29,6 +29,7 @@ from statistics import median
 from typing import Any, Callable, Mapping, Sequence
 
 from . import warmth as W
+from . import refusals as RF
 
 BASE_N = 5                      # the sender's last this many messages are the baseline
 BASE_MIN = 2                    # at least this many earlier messages by the sender for TA-1 and TA-7 (reply gaps: BASE_MIN + 1 messages)
@@ -44,6 +45,11 @@ FORMAL = re.compile("|".join([r"\bas per my (?:last|previous) (?:message|email|m
                               r"\bwith all due respect\b", r"\bfor the record\b", r"\bgoing forward\b.{0,20}\bplease\b", r"\bi would appreciate it if\b"]), re.I)
 FRIENDLY = re.compile(r"\b(?:thanks|thank you|thx|great|lovely|glad|happy|perfect|awesome|sounds good|no worries|no problem|sorry)\b|[:;]-?[)D]|[\U0001F600-\U0001F64F\u2764]", re.I)
 CLOSER = re.compile(r"^\W*(?:see you|talk\b|speak\b|on my way|bye|good ?night|cheers|take care|later\b|deal\b|correct\b|done\b|noted\b|got it|will do|yeah\b|yep\b|no problem|np\b|right\b|exactly\b|agreed\b)", re.I)          # logistics, a polite close or a plain agreement: not less effort (the length route only)
+# The fixes of docs/CASE_STUDIES_AND_PRACTICE.md ("After the fixes"), each behind the engine option `action_fixes` (OFF by default; the `fixes` argument below). Starting values, written before the untouched chats were run.
+POLITE = re.compile(r"^\W*(?:(?:and\s+)?(?:you|u)(?:\s+too)?\W+)?(?:thanks?|thank\s+you|thx|ty|you(?:'re|\s+are)\s+welcome|welcome|my\s+pleasure|pleasure|no\s+problem|no\s+worries|np|anytime|cheers|(?:good\s?)?bye|goodbye|farewell|see\s+you|take\s+care|have\s+a\s+(?:nice|good|great|lovely)|good\s+(?:morning|night|evening|afternoon)|you\s+too|same\s+to\s+you|of\s+course|certainly|will\s+do|likewise)\b", re.I)          # a polite closer, thanks or a greeting: never less effort
+THANKS = re.compile(r"\b(?:thanks?|thank\s+you|thx)\b", re.I)
+BID = re.compile(r"\?|\b(?:please|can\s+you|could\s+you|would\s+you|will\s+you|let'?s|we\s+(?:should|could|can|will)|shall\s+we|how\s+about|do\s+you\s+want|want\s+to|need\s+you|let\s+me\s+know|remember\s+to|don'?t\s+forget|if\s+you\s+can|i(?:'ll|\s+will)\s+\w+)\b", re.I)          # what a short reply answers: a question, a request, a proposal or a plan put to the sender (a thanks or a compliment is none of these)
+FRIENDLY_CANCEL = re.compile(r"\b(?:thanks|thank you|thx|great|lovely|glad|happy|perfect|awesome|sounds good|no worries|no problem)\b|[:;]-?[)D]|[\U0001F600-\U0001F64F\u2764]", re.I)          # FRIENDLY without "sorry": an apology is not a warm reply (the cancel test of a weak indicator)
 BREAK_HOURS = 3.0               # more than this between two messages ends the exchange (no delay indicator across it) ...
 CARRY_HOURS = 24.0              # ... unless tension is present: then a silence counts up to this long
 SLEEP_START, SLEEP_LEN = 23, 8  # the default sleeping hours: 23:00 to 07:00 in the chat's own clock (the times as the chat shows them)
@@ -89,11 +95,14 @@ def normalise_options(options: Sequence[str] | None) -> tuple[str, ...]:
 
 
 def indicators(msgs: Sequence[Mapping], boundary_ns: Sequence[int] = (), tags: Mapping[int, Sequence[str]] | None = None, attack_ns: Sequence[int] = (), is_banter: Callable[[str], bool] | None = None,
-               options: Sequence[str] | None = None, tense_ns: Sequence[int] = ()) -> list[dict]:
+               options: Sequence[str] | None = None, tense_ns: Sequence[int] = (), fixes: bool = False) -> list[dict]:
     """The action indicators of a chat, in message order: [{"n", "code", "weak": bool}] (at most one entry for a code and message). `msgs`: the whole chat in order, each {"n", "speaker", "text", "t"} (t may be None); `boundary_ns`: the messages FEM
     read as a limit or a refusal (BND, counted); `tags`: message number -> the tense kinds the AI proposed for it (any non-empty list gives TA-8); `attack_ns`: messages that are attacks or sit at or after the first I (no TA-8 there: an attack is I, not T);
-    `options`: the indicators switched on (see normalise_options; default the five of spec section 3); `tense_ns`: messages the caller already knows to be tense (for example the T the old rule placed): they count as tension present for the delay rule."""
+    `options`: the indicators switched on (see normalise_options; default the five of spec section 3); `tense_ns`: messages the caller already knows to be tense (for example the T the old rule placed): they count as tension present for the delay rule.
+    `fixes` (engine option `action_fixes`, OFF by default): TA-1 leaves out polite closers and thanks, and the curt-word rule needs a sender whose usual message is long (LONG_USUAL words) and a message that answers a question, a request, a proposal or a plan, or follows a limit;
+    TA-6 also reads the refusals and limits the fixed rule reader finds (felixa_fem/refusals.py), so it no longer depends on the escalation reader's limit event; a weak indicator is cancelled by a warm next reply, and an apology is not warm."""
     opts = set(normalise_options(options)); out: list[dict] = []; tags = tags or {}; attack = set(attack_ns); bnd = set(boundary_ns)
+    if fixes: bnd |= set(RF.refusal_ns(msgs))
     def banter(text: str) -> bool:
         try: return bool(is_banter and is_banter(text))
         except Exception: return False                                                                   # noqa: BLE001
@@ -106,18 +115,32 @@ def indicators(msgs: Sequence[Mapping], boundary_ns: Sequence[int] = (), tags: M
         near_banter = k > 0 and banter(str(msgs[k - 1].get("text") or ""))                                  # the message before is friendly banter: the same light tone goes on
         if k > 0 and n not in attack and not banter(text) and not near_banter:                                                # the first message of the chat has no baseline: no TA-1 to TA-5 or TA-7 (TA-3 is a phrase list, still not read on it)
             usual = _usual_words(prior); w = W.words(text)
-            if usual is not None and usual > TERSE_USUAL and (CURT.match(text) or (usual >= LONG_USUAL and w <= SHORT_WORDS and w <= HALF * usual and not CLOSER.match(text) and not FRIENDLY.search(text) and "?" not in text)): add("TA-1")          # TERSE_USUAL: an always-terse person does not trigger it by being terse
+            curt = bool(CURT.match(text)); short = usual is not None and usual >= LONG_USUAL and w <= SHORT_WORDS and w <= HALF * usual and not CLOSER.match(text) and not FRIENDLY.search(text) and "?" not in text
+            if fixes:
+                if POLITE.match(text) or (w <= SHORT_WORDS and THANKS.search(text)): curt = short = False                                          # a polite closer, thanks or a goodbye is no less effort
+                else:
+                    if curt: short = False                                                                                                                # a curt word is judged by the curt-word rule only (it is also "short", which would make the length route fire on every "ok")
+                    curt = curt and usual is not None and usual >= LONG_USUAL and _bid_before(msgs, k, bnd)                                              # the curt word counts when the sender usually writes more and it answers something put to them
+            if usual is not None and usual > TERSE_USUAL and (curt or short): add("TA-1")          # TERSE_USUAL: an always-terse person does not trigger it by being terse
             if W.distance(text) or FORMAL.search(text): add("TA-3")
         prior.append(m)
     extra, _ = _extra(msgs, opts, bnd, attack, banter)
     out += extra
     if opts & set(DELAY):
-        tense = {n for n, v in tags.items() if v} | set(tense_ns) | {a["n"] for a in out if a["code"] not in DELAY and (not a["weak"] or stands(a, msgs, None, is_banter))}
+        tense = {n for n, v in tags.items() if v} | set(tense_ns) | {a["n"] for a in out if a["code"] not in DELAY and (not a["weak"] or stands(a, msgs, None, is_banter, fixes))}
         out += _delays(msgs, opts, tense, attack, banter)
     pos = {m["n"]: k for k, m in enumerate(msgs)}; seen: set = set(); res: list[dict] = []
     for a in sorted(out, key=lambda a: pos.get(a["n"], 0)):
         if (a["n"], a["code"]) not in seen: seen.add((a["n"], a["code"])); res.append(a)
     return res
+
+
+def _bid_before(msgs: Sequence[Mapping], k: int, refusals: set) -> bool:
+    """Does message k answer something put to the sender: the latest message before it by someone else is a question, a request, a proposal or a plan (BID), or a limit (a refusal the rule reader or FEM found)?"""
+    who = msgs[k].get("speaker")
+    for j in range(k - 1, -1, -1):
+        if msgs[j].get("speaker") != who: return bool(BID.search(str(msgs[j].get("text") or ""))) or msgs[j]["n"] in refusals
+    return False
 
 
 def pressure_after_refusal(msgs: Sequence[Mapping], boundary_ns: Sequence[int] = (), attack_ns: Sequence[int] = (), is_banter: Callable[[str], bool] | None = None) -> list[dict]:
@@ -346,12 +369,13 @@ def _safe(rule: Callable[[str], bool] | None, text: str) -> bool:
     except Exception: return False                                                                       # noqa: BLE001
 
 
-def stands(ind: Mapping, msgs: Sequence[Mapping], is_warm: Callable[[str], bool] | None = None, is_banter: Callable[[str], bool] | None = None) -> bool:
-    """Does this indicator place T? A strong one always does. A weak one does unless the next reply by someone else, within REPLY_WITHIN messages, is warm (the one "ok" in a fast chat when the reply stays warm); with no such reply it stands."""
+def stands(ind: Mapping, msgs: Sequence[Mapping], is_warm: Callable[[str], bool] | None = None, is_banter: Callable[[str], bool] | None = None, fixes: bool = False) -> bool:
+    """Does this indicator place T? A strong one always does. A weak one does unless the next reply by someone else, within REPLY_WITHIN messages, is warm (the one "ok" in a fast chat when the reply stays warm); with no such reply it stands.
+    `fixes` (engine option `action_fixes`): an apology ("Sorry ...", "yes sorry") is not a warm reply, so it does not cancel the indicator."""
     if not ind.get("weak"): return True
     pos = next((k for k, m in enumerate(msgs) if m["n"] == ind["n"]), None)
     if pos is None: return False
-    who = msgs[pos].get("speaker"); warm = is_warm or (lambda t: W.warm(t) or bool(FRIENDLY.search(t)) or _safe(is_banter, t))
+    who = msgs[pos].get("speaker"); friendly = FRIENDLY_CANCEL if fixes else FRIENDLY; warm = is_warm or (lambda t: W.warm(t) or bool(friendly.search(t)) or _safe(is_banter, t))
     for m in msgs[pos + 1:pos + 1 + REPLY_WITHIN]:
         if m.get("speaker") != who: return not warm(str(m.get("text") or ""))
     return True
