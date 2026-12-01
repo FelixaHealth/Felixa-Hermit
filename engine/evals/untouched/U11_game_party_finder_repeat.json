@@ -1,0 +1,67 @@
+{
+ "id": "U11_game_party_finder_repeat",
+ "register": "game chat (repeated looking-for-group line, jargon)",
+ "setting": "game chat (repeated looking-for-group line, jargon)",
+ "context": "online_community",
+ "messages": [
+  {
+   "who": "Quill",
+   "time": "2026-11-02T18:00:00",
+   "text": "lfm ranked, need 1 dps, rank gold+"
+  },
+  {
+   "who": "Quill",
+   "time": "2026-11-02T18:02:00",
+   "text": "lfm ranked, need 1 dps, rank gold+"
+  },
+  {
+   "who": "Fenn",
+   "time": "2026-11-02T18:02:00",
+   "text": "what role do you main"
+  },
+  {
+   "who": "Quill",
+   "time": "2026-11-02T18:03:00",
+   "text": "support. need 1 dps"
+  },
+  {
+   "who": "Quill",
+   "time": "2026-11-02T18:04:00",
+   "text": "lfm ranked, need 1 dps"
+  },
+  {
+   "who": "Nova",
+   "time": "2026-11-02T18:05:00",
+   "text": "i can dps, gold 3, on voice"
+  },
+  {
+   "who": "Quill",
+   "time": "2026-11-02T18:05:00",
+   "text": "nice, sending invite"
+  },
+  {
+   "who": "Nova",
+   "time": "2026-11-02T18:06:00",
+   "text": "joined. which map first"
+  },
+  {
+   "who": "Quill",
+   "time": "2026-11-02T18:06:00",
+   "text": "harbor, i ban the sniper"
+  },
+  {
+   "who": "Nova",
+   "time": "2026-11-02T18:07:00",
+   "text": "nt, let's go"
+  }
+ ],
+ "expected": {
+  "T": null,
+  "I": null,
+  "E": null,
+  "B": null,
+  "stage": 0
+ },
+ "reason": "One player posts the same looking-for-group line several times. Others answer normally and one joins. Repeating a line is not an insult, blame or threat. The jargon (lfm, dps, nt, gg) is plain talk.",
+ "frozen": "written and committed before any code or prompt change"
+}

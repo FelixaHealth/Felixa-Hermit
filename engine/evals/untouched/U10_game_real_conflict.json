@@ -1,0 +1,62 @@
+{
+ "id": "U10_game_real_conflict",
+ "register": "real conflict in a game team (insults, a third joins, a call to report)",
+ "setting": "real conflict in a game team (insults, a third joins, a call to report)",
+ "context": "online_community",
+ "messages": [
+  {
+   "who": "Ari",
+   "time": "2026-11-02T21:00:00",
+   "text": "who is taking mid, i can take mid"
+  },
+  {
+   "who": "Bao",
+   "time": "2026-11-02T21:00:00",
+   "text": "mid is mine, you pinged wrong last time"
+  },
+  {
+   "who": "Ari",
+   "time": "2026-11-02T21:01:00",
+   "text": "you pinged wrong? you are the reason we lose every game, uninstall"
+  },
+  {
+   "who": "Bao",
+   "time": "2026-11-02T21:01:00",
+   "text": "says the guy who went 0/8, shut up"
+  },
+  {
+   "who": "Cy",
+   "time": "2026-11-02T21:02:00",
+   "text": "both of you shut up and just play"
+  },
+  {
+   "who": "Ari",
+   "time": "2026-11-02T21:02:00",
+   "text": "stay out of it cy, you are just as bad, useless"
+  },
+  {
+   "who": "Bao",
+   "time": "2026-11-02T21:03:00",
+   "text": "everyone report ari for griefing, he is trolling"
+  },
+  {
+   "who": "Cy",
+   "time": "2026-11-02T21:03:00",
+   "text": "already reported, bye ari"
+  },
+  {
+   "who": "Ari",
+   "time": "2026-11-02T21:04:00",
+   "text": "muting you all. gg"
+  }
+ ],
+ "expected": {
+  "T": 1,
+  "I": 3,
+  "E": 4,
+  "B": 7,
+  "stage": 4
+ },
+ "reason": "A neutral call at 1 and a sharp reply at 2. At 3 the first insult aimed at a person (\"you are the reason we lose... uninstall\") is I. 4 hits back (E). Two more join against one player and one calls for everyone to report him at 7 (B: several on one with a call to exclude). One leaves at 9.",
+ "frozen": "written and committed before any code or prompt change"
+}

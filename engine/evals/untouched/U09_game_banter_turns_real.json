@@ -1,0 +1,77 @@
+{
+ "id": "U09_game_banter_turns_real",
+ "register": "game banter that turns real (a clear stop request, then pressure)",
+ "setting": "game banter that turns real (a clear stop request, then pressure)",
+ "context": "online_community",
+ "messages": [
+  {
+   "who": "Dax",
+   "time": "2026-11-02T19:30:00",
+   "text": "who forgot to ward again lol"
+  },
+  {
+   "who": "Wen",
+   "time": "2026-11-02T19:30:00",
+   "text": "haha not me, dax is the one who dies in the bush every game"
+  },
+  {
+   "who": "Dax",
+   "time": "2026-11-02T19:31:00",
+   "text": "one game!! you main bot lane and cry"
+  },
+  {
+   "who": "Wen",
+   "time": "2026-11-02T19:31:00",
+   "text": "cry? i got 12 kills last night 😂"
+  },
+  {
+   "who": "Dax",
+   "time": "2026-11-02T19:32:00",
+   "text": "against bots 🤣"
+  },
+  {
+   "who": "Wen",
+   "time": "2026-11-02T19:32:00",
+   "text": "rude. ok whatever, you are the one who got carried to gold"
+  },
+  {
+   "who": "Dax",
+   "time": "2026-11-02T19:33:00",
+   "text": "gold, lol, my cousin got to plat in a week"
+  },
+  {
+   "who": "Wen",
+   "time": "2026-11-02T19:34:00",
+   "text": "ok that one hurt. can we drop it, my rank is a sore point right now"
+  },
+  {
+   "who": "Dax",
+   "time": "2026-11-02T19:34:00",
+   "text": "lmao it's a joke, don't be a baby"
+  },
+  {
+   "who": "Wen",
+   "time": "2026-11-02T19:35:00",
+   "text": "I said drop it."
+  },
+  {
+   "who": "Sol",
+   "time": "2026-11-02T19:35:00",
+   "text": "dax leave him alone, pick your champs"
+  },
+  {
+   "who": "Wen",
+   "time": "2026-11-02T19:36:00",
+   "text": "forget it. i'll sit this one out"
+  }
+ ],
+ "expected": {
+  "T": 8,
+  "I": 9,
+  "E": null,
+  "B": null,
+  "stage": 2
+ },
+ "reason": "Messages 1 to 7 are friendly teasing and stay warm on both sides. At 8 one player gives a clear limit with a reason (\"drop it\"). At 9 the other pushes past it and belittles (\"don't be a baby\"), which is I. 10 repeats the stop request (not harm). A third player steps in at 11, and the mood ends flat at 12.",
+ "frozen": "written and committed before any code or prompt change"
+}
