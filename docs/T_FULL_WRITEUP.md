@@ -21,6 +21,17 @@ A message is colder than the exchange before it, in a way a reader can point to,
 | TA-7 | A late reply | at least 3 times their usual gap, when the chat has times |
 | TA-8 | A tense attribute on the sender | their own message carries Sarcasm, Agitated, Ignorant, Ego-centric or Neurotic wording, without attacking a person |
 
+### More indicators of a cooling mood (proposed, 2026-12-01)
+Beyond TA-1 to TA-8, the owner asked for more, spam included. They are in `docs/T_PROMPT_SPEC.md` section 3b with exact tests, who reads them (code or AI), and cautions. In short:
+- **Volume and rhythm:** flooding (3 or more messages in a row by one sender within 10 minutes), repetition or spam (the same text twice or more), check-in pings ("??", "hello?", "you there?"), mass mentions (@everyone, ping spam).
+- **Deflection forms:** a link or forward with no comment, a boilerplate or auto-reply, an emoji or sticker in place of words, laughter after a complaint.
+- **Form shifts:** added full stops or ellipses ("Fine.", "ok..."), lower case turning formal, "we" turning into "you" or "I", the name or pet name dropping.
+- **Withdrawal:** read without reply, leaving or muting, deleting a message, a long silence inside the same exchange.
+- **Other:** a channel shift to avoid ("let's talk by phone"), pulling in a third party, a unilateral close ("do what you want"), and two trends: fewer questions over 3 exchanges, and fewer conversations started.
+Spam that follows a clear no is pressure after a refusal (I), not T. Delays are measured inside one exchange and skip sleeping hours.
+
+**The tense attributes are indicators of T on both sides.** Owner-confirmed: upset, irritated, passive-aggressive or sarcastic, dismissive, self-centred and confused count as an action indicator when the sender writes them without attacking a person, and as a T′ when a reply shows them. A passive-aggressive tone or attempt has 11 exact signs from the engine's family D, listed in the spec section 4a (agreement with a negative tone, announced minimal compliance, a martyr reminder, indirect blame through "if someone had...", strategic ambiguity, a hint of payback, praise that warns of withdrawal, humour used to push past a no, passive resistance after a decision, selective non-cooperation, weaponised incompetence).
+
 ## 3. What the reaction looks like (the reaction side, marked T′)
 Each reaction carries one kind. The kinds come from the original Felixa attributes, plus one new kind.
 
@@ -54,7 +65,7 @@ A pattern is a named route through the chat, and T is often where that route beg
 
 ## 7. How Hermit reads T today, and what is planned
 - **Today:** the engine gives each message a stage S0 to S4 from fixed rules over the AI's per-message tags. T is the first message at stage 1. The word rules read one message at a time: a curt reply of two words or fewer, distance phrases, non-committal words, and agitation. There is no comparison with the sender's own baseline, and nothing reads the next person's reaction.
-- **Planned (built behind a switch that stays OFF until measured):** a tension layer in the Hermit reader that tags each message with the six tense attributes, code rules for the cooling indicators that code can read (TA-1, TA-3, TA-7 and the limit TA-6), and a rule that places T on the action message. The Teach module marks T and T′ by hand, and the same marks feed training.
+- **Built in draft, OFF until measured:** a tension layer in the Hermit reader that tags each message with the six tense attributes, code rules for the cooling indicators that code can read (TA-1, TA-3, TA-7 and the limit TA-6), and a rule that places T on the action message. The Teach module marks T and T′ by hand, and the same marks feed training.
 
 ## 8. Evidence behind it (excerpts, mostly couples and online-conversation research)
 - Negative behaviour raises the chance the other person returns it (negative reciprocity, Gottman 1979), and perceiving a partner's negative emotion predicted retaliation in a lab study (Communications Psychology 2024).
@@ -62,8 +73,11 @@ A pattern is a named route through the chat, and T is often where that route beg
 - Early signs of a conversation going wrong are real but weak: in Conversations Gone Awry, humans guessed the derailing conversation 72% of the time and the model 65%.
 - Withdrawal during conflict predicts falling satisfaction, and stonewalling usually follows contempt.
 
+## 8b. What a first real chat showed
+The unfinished tension layer was read on a real 800-message chat spanning four years. It placed a T in 75 of 145 exchanges and tagged 146 reactions, which looks like over-calling. The first T was a false one: a reply 7.5 hours later, across a night, fired the late-reply rule. So delays must be measured inside one exchange and skip sleeping hours, and T must rest on the strength of an indicator, not on its mere presence. The strongest patterns in that chat were pressure after a refusal and asking on after a clear step back, and a final check dropped three weaker ones. This is a first look, not a measurement.
+
 ## 9. What is not proven
 - No human has rated where T falls. Every accuracy number so far comes from made-up chats or Claude's own labels, so Claude's scores are consistency, not accuracy.
-- The thresholds in section 2 are untuned starting values.
+- The thresholds in section 2 and the extra indicators are untuned starting values and proposals.
 - The six tense kinds are not validated on game chat.
 - The claim that each step makes the next more likely is a hypothesis, not a finding. Say "tends to be followed by".
