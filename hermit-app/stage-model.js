@@ -271,14 +271,161 @@
       limits:['Every number here is an untested guess. DEM describes how a chat fell and what came before, never why a person acted and never whether anyone is safe.','High Risk is never calmed: it only shows the last message it was held at.','A fall with no calming behaviour before it is said as such and is not counted as calm.']};
   }
 
+
+  /* ---- the tension layer (felixa_fem/tension.py, actions.py, warmth.py): where T goes when the setting is ON. The reader only proposes tense signals (TS-01 to TS-06); a fixed rule decides T. Not used unless the caller gives proposals. ---- */
+  var TS_CODES=['TS-01','TS-02','TS-03','TS-04','TS-05','TS-06'];
+  var TS_NAMES={'TS-01':'upset or anxious','TS-02':'irritated','TS-03':'passive-aggressive','TS-04':'derailing or dismissive','TS-05':'self-centred','TS-06':'confused'};
+  var TS_KIND={'TS-01':'upset','TS-02':'irritated','TS-03':'sarcasm','TS-04':'dismissive','TS-05':'self_centred','TS-06':'confused'};
+  var TA_NAMES={'TA-1':'less effort than usual','TA-3':'more distance','TA-6':'a limit or a no','TA-7':'a late reply','TA-8':'a tense attribute on the sender'};
+  var TS_WITHIN=3, TS_MIN=1, TA_BASE_N=5, TA_BASE_MIN=2, TA_HALF=0.5, TA_SHORT=4, TA_LONG_USUAL=6.0, TA_TERSE=2.0, TA_LATE_TIMES=3.0, TA_LATE_MIN=300.0, TA_REPLY_WITHIN=3;
+  var TA_WEAK=['TA-1','TA-6','TA-7'], TA_NOT_READ=['TA-2','TA-4','TA-5'], T_ORDER=['T','I','E','B','Q','G','HR'];
+  var W_NEG,W_WARM,W_DISTANCE,A_CURT,A_FORMAL,A_FRIENDLY,A_CLOSER;
+  W_NEG=new RegExp("(?:\\b(?:don't|dont|do not|didn't|did not|not|never|no longer|can't|cant|cannot|won't)\\b|n't)\\W+(?:\\w+\\W+){0,3}$",'');
+  W_WARM=new RegExp("\\b(?:i\\s+)?(?:love|adore)\\s+(?:you|u|being\\s+with\\s+you|us)\\b|\\bmiss(?:ing)?\\s+(?:you|u)\\b|\\bthinking\\s+(?:of|about)\\s+(?:you|u)\\b|\\bcan'?t\\s+stop\\s+thinking\\s+about\\s+(?:you|u)\\b|\\byou(?:'re|\\s+are)\\s+(?:so\\s+|really\\s+|absolutely\\s+)?(?:amazing|perfect|wonderful|incredible|beautiful|gorgeous|the\\s+best|my\\s+everything)\\b|\\bso\\s+happy\\s+(?:with|to\\s+be\\s+with)\\s+you\\b|\\bmy\\s+(?:love|darling|angel|baby|everything)\\b|[\\u{2764}\\u{1F495}\\u{1F60D}\\u{1F970}\\u{1F618}\\u{1F496}\\u{1F49E}]",'iu');
+  W_DISTANCE=new RegExp("\\bnot\\s+sure\\s+(?:about|how\\s+i\\s+feel|what\\s+i\\s+want)\\b|\\bneed\\s+(?:some\\s+)?(?:space|time)\\b|\\bjust\\s+friends\\b|\\bslow\\s+down\\b|\\bi\\s+don'?t\\s+know\\s+(?:if|what)\\b.{0,20}\\b(?:us|this|feel|want)\\b",'i');
+  A_CURT=new RegExp("^\\W*(?:ok|okay|k|kk|fine|sure|whatever|idc|hm+|mhm|if you say so)\\W*$",'i');
+  A_FORMAL=new RegExp("\\bas per my (?:last|previous) (?:message|email|mail)\\b|\\blet'?s keep (?:it|this|things) (?:professional|formal|civil)\\b|\\bkindly note\\b|\\bas (?:previously|already) (?:stated|mentioned)\\b|\\bwith all due respect\\b|\\bfor the record\\b|\\bgoing forward\\b.{0,20}\\bplease\\b|\\bi would appreciate it if\\b",'i');
+  A_FRIENDLY=new RegExp("\\b(?:thanks|thank you|thx|great|lovely|glad|happy|perfect|awesome|sounds good|no worries|no problem|sorry)\\b|[:;]-?[)D]|[\\u{1F600}-\\u{1F64F}\\u2764]",'iu');
+  A_CLOSER=new RegExp("^\\W*(?:see you|talk\\b|speak\\b|on my way|bye|good ?night|cheers|take care|later\\b|deal\\b|correct\\b|done\\b|noted\\b|got it|will do|yeah\\b|yep\\b|no problem|np\\b|right\\b|exactly\\b|agreed\\b)",'i');
+  var LAUGH_WORD=/(?:l+o+l+(?:ol)*|lmao+|rofl|ha(?:ha)+h?|he(?:he)+h?|ahaha+h?|ha ha|xd)(?![a-z])/gi;
+  var LAUGH_EMOJI=/[\u{1F602}\u{1F923}\u{1F61C}\u{1F604}\u{1F606}\u{1F609}\u{1F60A}\u{1F60D}❤\u{1F605}\u{1F601}\u{1F603}\u{1F600}\u{1F970}\u{1F618}\u{1F92D}\u{1F648}\u{1F917}\u{1F61D}\u{1F61B}\u{1F92A}]/u;
+  var FOND_CORE=/(?:(?:love|adore) (?:you|ya|it|that|this|having|being|working|playing)|trust your|so proud of (?:you|us|him|her|them)|in (?:a|the) (?:good|best|nice) way|affectionately|teasing|jk|j\/k|lovable|legend|so sweet|my favou?rite|grateful|forgive you|made me (?:love|laugh|smile)|(?:gave|saved|treated|surprised) us|happy tears|loving way|exactly why)(?![a-z])/gi;
+  var QUOTE_WORD=/^(?:said|says|told me|wrote|called me|calls me|he'?s like|she'?s like)\b/, QUOTE_DQ=/^["“][^"”]{3,300}["”]/;
+  var NOT_LOVE=['used to ','never ',"n't ",'not ','no longer '];
+  function letterBefore(t,i){ return i>0&&/[A-Za-z]/.test(t.charAt(i-1)); }
+  function laughs(t){ if(LAUGH_EMOJI.test(t)) return true; LAUGH_WORD.lastIndex=0; var m; while((m=LAUGH_WORD.exec(t))){ if(!letterBefore(t,m.index)) return true; LAUGH_WORD.lastIndex=m.index+1; } return false; }
+  function fond(t){ FOND_CORE.lastIndex=0; var m; while((m=FOND_CORE.exec(t))){ var ok=!letterBefore(t,m.index);
+      if(ok&&/^(?:love|adore) /i.test(m[0])){ var pre=t.slice(Math.max(0,m.index-9),m.index).toLowerCase(); ok=!NOT_LOVE.some(function(s){ return pre.slice(pre.length-s.length)===s&&pre.length>=s.length; }); }
+      if(ok) return true; FOND_CORE.lastIndex=m.index+1; } return false; }
+  function quoteAtStart(t){ if(QUOTE_DQ.test(t)) return true; var m=QUOTE_WORD.exec(t); if(!m) return false; var end=m[0].length, run=0; while(end+run<t.length&&run<30&&'.!?'.indexOf(t.charAt(end+run))<0) run++; if(end+run<t.length&&run===30&&'.!?'.indexOf(t.charAt(end+run))>=0) run=30;
+    for(var c=run;c>=0;c--){ var i=end+c; if(i>=t.length) continue; var ch=t.charAt(i); if(ch==='"'||ch==='“') return true; if(ch==="'"&&!(i>0&&/[A-Za-z]/.test(t.charAt(i-1)))) return true; } return false; }
+  /* the checker's stance rule for friendly banter: laughter or a fond word (felixa escalation_adapter._stance with humour and fond) */
+  function isBanter(t){ t=String(t==null?'':t); return !quoteAtStart(t)&&(laughs(t)||fond(t)); }
+  function banterOf(rule,t){ try{ return !!(rule&&rule(t)); }catch(e){ return false; } }
+  function wWords(t){ var m=String(t==null?'':t).match(/[\p{L}\p{N}_']+/gu); return m?m.length:0; }
+  function wHit(rx,t,guard){ t=String(t==null?'':t); var g=new RegExp(rx.source,rx.flags.indexOf('g')<0?rx.flags+'g':rx.flags), m; while((m=g.exec(t))){ if(guard&&W_NEG.test(t.slice(0,m.index).slice(-30))){ if(m[0].length===0) g.lastIndex++; continue; } return true; } return false; }
+  function wWarm(t){ return wHit(W_WARM,t,true); }
+  function wDistance(t){ return wHit(W_DISTANCE,t,false); }
+  function median(a){ var s=a.slice().sort(function(x,y){ return x-y; }), n=s.length, m=n>>1; return n%2?s[m]:(s[m-1]+s[m])/2; }
+  function isInt(x){ return typeof x==='number'&&isFinite(x)&&Math.floor(x)===x; }
+  function usableSignals(proposals,texts,rule){
+    var out=[]; (proposals||[]).forEach(function(p){ if(!p||typeof p!=='object') return; var n=p.n, code=p.code, k=p.strength;
+      if(!isInt(n)||TS_CODES.indexOf(code)<0||!isInt(k)||k<TS_MIN) return;
+      if(code==='TS-03'&&rule&&texts&&typeof texts[n]==='string'&&banterOf(rule,texts[n])) return;
+      out.push({n:n,code:code,strength:Math.min(3,k)}); });
+    out.sort(function(a,b){ return (a.n-b.n)||(b.strength-a.strength)||(a.code<b.code?-1:a.code>b.code?1:0); }); return out; }
+  function tReact(signals,tn){ if(tn==null) return []; var seen={},out=[]; signals.forEach(function(s){ var k=s.n+'|'+TS_KIND[s.code]; if(s.n>tn&&!seen[k]){ seen[k]=1; out.push({n:s.n,kind:TS_KIND[s.code]}); } }); return out; }
+  function usualWords(prior){ var own=prior.slice(-TA_BASE_N).map(function(m){ return wWords(m.text||''); }); return own.length>=TA_BASE_MIN?median(own):null; }
+  var TA_BREAK=3*3600, TA_CARRY=24*3600, SLEEP_START=23, SLEEP_LEN=8, SLEEP_SHARE=0.5, QUIET_MIN_MSGS=30, QUIET_MIN_RUN=4, TA_DELAY=['TA-7','TA-20'];
+  function tmOf(m){ var t=m.t; if(t==null) return null; var v=+t; return isNaN(v)?null:v; }
+  function quietWindow(msgs,who){ var hours=[]; msgs.forEach(function(m){ if(m.speaker===who){ var t=tmOf(m); if(t!=null) hours.push(new Date(t*1000).getUTCHours()); } });
+    if(hours.length<QUIET_MIN_MSGS) return [SLEEP_START,SLEEP_LEN]; var used={}; hours.forEach(function(h){ used[h]=1; }); var best=[0,0];
+    for(var st=0;st<24;st++){ var run=0; while(run<24&&!used[(st+run)%24]) run++; if(run>best[1]) best=[st,run]; }
+    return (best[1]>=QUIET_MIN_RUN&&best[1]<24)?best:[SLEEP_START,SLEEP_LEN]; }
+  function asleepShare(t0,t1,w){ if(t1<=t0) return 0; var over=0, day=Math.floor(t0/86400)-1; while(day*86400<=t1){ var a=day*86400+w[0]*3600, b=a+w[1]*3600; over+=Math.max(0,Math.min(b,t1)-Math.max(a,t0)); day++; } return over/(t1-t0); }
+  /* a late reply (TA-7) is read inside one exchange: a gap across the sender's sleeping hours is ignored while no tension is present, a long break starts a new exchange (felixa_fem/actions.py _delays) */
+  function delays(msgs,tense,attack,rule){
+    var out=[], start=0, quiet={};
+    function gap(j){ var a=tmOf(msgs[j-1]), b=j>=1?tmOf(msgs[j]):null; return (a==null||b==null||b<a)?null:b-a; }
+    for(var k=1;k<msgs.length;k++){ var g=gap(k); if(g==null) continue; var tension=false, j;
+      for(j=start;j<k;j++){ if(tense[msgs[j].n]){ tension=true; break; } }
+      if(g>TA_BREAK){ if(!(tension&&g<=TA_CARRY)){ start=k; continue; } }
+      var n=msgs[k].n, who=msgs[k].speaker, text=String(msgs[k].text==null?'':msgs[k].text);
+      if(attack[n]||banterOf(rule,text)) continue;
+      if(!tension){ if(!has(quiet,who)) quiet[who]=quietWindow(msgs,who); if(asleepShare(tmOf(msgs[k-1]),tmOf(msgs[k]),quiet[who])>=SLEEP_SHARE) continue; }
+      var before=[]; for(j=start+1;j<k;j++){ var gj=gap(j); if(gj!=null&&gj<=TA_BREAK) before.push([j,gj]); }
+      if(msgs[k-1].speaker!==who&&g>=TA_LATE_MIN){ var own=before.filter(function(p){ return msgs[p[0]].speaker===who&&msgs[p[0]-1].speaker!==who; }).map(function(p){ return p[1]; }).slice(-TA_BASE_N);
+        if(own.length>=TA_BASE_MIN&&g>=TA_LATE_TIMES*median(own)) out.push({n:n,code:'TA-7',weak:true}); } }
+    return out; }
+  function indicators(msgs,boundaryNs,tags,attackNs,rule,tenseNs){
+    var out=[]; tags=tags||{}; var attack={},bnd={}; (attackNs||[]).forEach(function(n){ attack[n]=1; }); (boundaryNs||[]).forEach(function(n){ bnd[n]=1; }); var by={};
+    msgs.forEach(function(m,k){ var n=m.n, who=m.speaker, text=String(m.text==null?'':m.text); if(!has(by,who)) by[who]=[]; var prior=by[who];
+      function add(code){ out.push({n:n,code:code,weak:TA_WEAK.indexOf(code)>=0}); }
+      if(bnd[n]&&!attack[n]&&!banterOf(rule,text)) add('TA-6');
+      if(tags[n]&&tags[n].length&&!attack[n]) add('TA-8');
+      var near=k>0&&banterOf(rule,String(msgs[k-1].text==null?'':msgs[k-1].text));
+      if(k>0&&!attack[n]&&!banterOf(rule,text)&&!near){
+        var usual=usualWords(prior), w=wWords(text);
+        if(usual!=null&&usual>TA_TERSE&&(A_CURT.test(text)||(usual>=TA_LONG_USUAL&&w<=TA_SHORT&&w<=TA_HALF*usual&&!A_CLOSER.test(text)&&!A_FRIENDLY.test(text)&&text.indexOf('?')<0))) add('TA-1');
+        if(wDistance(text)||A_FORMAL.test(text)) add('TA-3');
+      }
+      prior.push(m); });
+    var tense={}; Object.keys(tags).forEach(function(n){ if(tags[n]&&tags[n].length) tense[n]=1; }); (tenseNs||[]).forEach(function(n){ tense[n]=1; }); out.forEach(function(a){ if(TA_DELAY.indexOf(a.code)<0&&(!a.weak||stands(a,msgs,null,rule))) tense[a.n]=1; });
+    out=out.concat(delays(msgs,tense,attack,rule));
+    var pos={}; msgs.forEach(function(m,k){ pos[m.n]=k; }); var seen={}, res=[];
+    out.map(function(a,i){ return [a,i]; }).sort(function(x,y){ return ((has(pos,x[0].n)?pos[x[0].n]:0)-(has(pos,y[0].n)?pos[y[0].n]:0))||(x[1]-y[1]); }).forEach(function(p){ var a=p[0], key=a.n+'|'+a.code; if(!seen[key]){ seen[key]=1; res.push(a); } });
+    return res; }
+  function stands(ind,msgs,isWarm,rule){
+    if(!ind.weak) return true; var pos=-1,i; for(i=0;i<msgs.length;i++){ if(msgs[i].n===ind.n){ pos=i; break; } } if(pos<0) return false;
+    var who=msgs[pos].speaker, warm=isWarm||function(t){ return wWarm(t)||A_FRIENDLY.test(t)||banterOf(rule,t); };
+    var rest=msgs.slice(pos+1,pos+1+TA_REPLY_WITHIN); for(i=0;i<rest.length;i++){ if(rest[i].speaker!==who) return !warm(String(rest[i].text==null?'':rest[i].text)); } return true; }
+  function fmt(s,o){ return s.replace(/\{(\w+)\}/g,function(_,k){ return o[k]; }); }
+  var WHY_NEW='The first tense signal ({code}, {name}) came in message {sig}{who}; this is the message that set it off.';
+  var WHY_OWN='The first tense signal ({code}, {name}) is in this message{who}; there is no earlier message by someone else within {within} messages to put it on.';
+  var WHY_ACT='Action indicator {code} ({name}) on this message, measured against the sender\'s own usual messages; this is the first message that cools the mood.';
+  function place(speech,signals,oldT,firstI,stageAfter,firstE,firstB,acts){
+    acts=acts||[]; var keep={t:oldT,changed:false,source:oldT!=null?'old':null,via:null,signal:null,action:null,why:null,kept_old:null};
+    var order=speech.map(function(m){ return m.n; }), at={}, who={}; order.forEach(function(n,k){ at[n]=k; }); speech.forEach(function(m){ who[m.n]=m.speaker; });
+    var mine=signals.filter(function(s){ return has(at,s.n); }), actsM=acts.filter(function(a){ return has(at,a.n); }).sort(function(a,b){ return (at[a.n]-at[b.n])||(a.code<b.code?-1:a.code>b.code?1:0); });
+    if(!mine.length&&!actsM.length) return Object.assign({},keep,{kept_old:'no tense signal and no action indicator in this exchange'});
+    var later=[firstI,firstE,firstB].filter(function(x){ return x!=null&&has(at,x); }), sig=null, act=null, cands=[], whyNo=[];
+    function ok(n,what){ if(later.indexOf(n)>=0){ whyNo.push('the place for T ('+what+') is an I, E or B message: T never shares a message with them'); return false; }
+      if(later.some(function(x){ return at[n]>=at[x]; })){ whyNo.push('T ('+what+') would not come before I, E and B'); return false; } return true; }
+    if(mine.length){
+      var first=mine.slice().sort(function(a,b){ return (at[a.n]-at[b.n])||(b.strength-a.strength)||(a.code<b.code?-1:a.code>b.code?1:0); })[0], k=at[first.n], b=who[first.n]; sig={n:first.n,code:first.code,strength:first.strength};
+      if(firstI!=null&&has(at,firstI)&&k>at[firstI]) whyNo.push('the first tense signal comes after the first I: it answers an attack, not a build-up');
+      else { var trigger=first.n, own=true;
+        for(var j=k-1;j>Math.max(-1,k-TS_WITHIN-1)-0&&j>=0;j--){ var a=order[j]; if(who[a]!==b&&(has(stageAfter,a)?stageAfter[a]:0)<=1&&later.indexOf(a)<0){ trigger=a; own=false; break; } }
+        if(ok(trigger,'reaction')) cands.push([at[trigger],trigger,'reaction',fmt(own?WHY_OWN:WHY_NEW,{code:first.code,name:TS_NAMES[first.code],sig:first.n,who:b?' (by '+b+')':'',within:TS_WITHIN})]); } }
+    if(actsM.length){ var a0=actsM[0]; act={n:a0.n,code:a0.code}; if((has(stageAfter,a0.n)?stageAfter[a0.n]:0)<=1&&ok(a0.n,'action')) cands.push([at[a0.n],a0.n,'action',fmt(WHY_ACT,{code:a0.code,name:has(TA_NAMES,a0.code)?TA_NAMES[a0.code]:a0.code})]); }
+    var base=Object.assign({},keep,{signal:sig,action:act});
+    if(!cands.length) return Object.assign({},base,{kept_old:whyNo.join('; ')||'no place for T'});
+    cands.sort(function(x,y){ return (x[0]-y[0])||(x[1]-y[1])||(x[2]<y[2]?-1:x[2]>y[2]?1:0)||(x[3]<y[3]?-1:x[3]>y[3]?1:0); }); var c=cands[0];
+    if(oldT!=null&&has(at,oldT)&&at[oldT]<=c[0]) return Object.assign({},base,{kept_old:'the old T (first message at stage 1) is the same or earlier'});
+    return Object.assign({},base,{t:c[1],changed:true,source:'tension',via:c[2],why:c[3]}); }
+  function swapMarks(marks,nw,exId){ var keepM=marks.filter(function(m){ return !(m.mark==='T'&&m.track==='loud'&&(exId==null||m.exchange_id===exId)); }); keepM.push(nw); marks.length=0; keepM.forEach(function(m){ marks.push(m); });
+    if(exId==null) marks.sort(function(a,b){ var x=T_ORDER.indexOf(a.mark), y=T_ORDER.indexOf(b.mark); return (a.n-b.n)||((x<0?99:x)-(y<0?99:y)); }); }
+  function applyTension(f,messages,proposals,read,rule,useActions){
+    if(useActions==null) useActions=true;
+    var info={on:true,applied:false,placed:[],signals:0,read:read!=null?read.length:null,t:null,t_react:[],actions:[],actions_not_read:TA_NOT_READ.slice(),indicators_on:['TA-1','TA-3','TA-6','TA-7','TA-8'],pressure_after_refusal:[]};
+    try{ f.tension=info;
+      if(f.status!=='read'||!f.exchange_results||!f.exchange_results.length){ info.reason='FEM did not read this chat'; return f; }
+      var texts={},who={}; messages.forEach(function(m){ texts[m.n]=m.text; who[m.n]=m.speaker; });
+      var sig=usableSignals(proposals,texts,rule); info.signals=sig.length; var done=[], stage={};
+      f.exchange_results.forEach(function(e){ ((e.loud||{}).by_message||[]).forEach(function(x){ stage[+x.n]=+x.stage; }); });
+      var firsts={I:{},E:{},B:{}}; (f.marks||[]).forEach(function(m){ if(has(firsts,m.mark)&&m.track==='loud') firsts[m.mark][m.n]=1; });
+      var late={}; ['I','E','B'].forEach(function(k){ Object.keys(firsts[k]).forEach(function(n){ late[n]=1; }); });
+      var iKeys=Object.keys(firsts.I).map(Number), firstI=iKeys.length?Math.min.apply(null,iKeys):null, attack={};
+      Object.keys(stage).forEach(function(n){ if(stage[n]>=2||late[n]||(firstI!=null&&+n>=firstI)) attack[n]=1; }); Object.keys(late).forEach(function(n){ attack[n]=1; });
+      var tags={}; sig.forEach(function(s){ (tags[s.n]=tags[s.n]||[]).push(TS_KIND[s.code]); });
+      var bnd=(f.events||[]).filter(function(e){ return e.kind==='boundary'&&(e.evidence==null||e.evidence==='supported'); }).map(function(e){ return e.n; });
+      var oldTs=(f.marks||[]).filter(function(m){ return m.mark==='T'&&m.track==='loud'; }).map(function(m){ return m.n; });
+      var found=useActions?indicators(messages,bnd,tags,Object.keys(attack).map(Number),rule,oldTs):[];
+      var stand=found.filter(function(a){ return a.code!=='TA-8'&&stands(a,messages,null,rule); }), standIds={}; stand.forEach(function(a){ standIds[a.n+'|'+a.code]=1; });
+      info.actions=found.map(function(a){ var o={n:a.n,code:a.code,stands:a.code==='TA-8'||!!standIds[a.n+'|'+a.code]}; if(a.code==='TA-8') o.kind=tags[a.n][0]; return o; });
+      f.exchange_results.forEach(function(ex){
+        var speech=ex.ns.filter(function(n){ return has(who,n); }).map(function(n){ return {n:n,speaker:who[n]}; }); if(!speech.length) return;
+        var marks=ex.marks||[], first=function(name){ for(var i=0;i<marks.length;i++){ if(marks[i].mark===name&&marks[i].track==='loud') return marks[i].n; } return null; };
+        var oldT=first('T'), after={}; ((ex.loud||{}).by_message||[]).forEach(function(x){ after[+x.n]=+x.stage; });
+        var r=place(speech,sig,oldT,first('I'),after,first('E'),first('B'),stand);
+        info.placed.push({exchange_id:ex.exchange_id,old_t:oldT,t:r.t,changed:r.changed,via:r.via,signal:r.signal,action:r.action,kept_old:r.kept_old}); if(r.changed) done.push([ex,r]); });
+      done.forEach(function(p){ var ex=p[0], r=p[1], nw={n:r.t,mark:'T',track:'loud',stage:1,why:r.why,source:'tension',via:r.via,signal:r.signal,action:r.action};
+        swapMarks(ex.marks,nw,null); swapMarks(f.marks=f.marks||[],Object.assign({},nw,{exchange_id:ex.exchange_id}),ex.exchange_id); info.applied=true; });
+      var tn=(f.marks||[]).filter(function(m){ return m.mark==='T'&&m.track==='loud'; }).map(function(m){ return m.n; }); info.t=tn.length?Math.min.apply(null,tn):null; info.t_react=tReact(sig,info.t);
+      var ord={}; f.exchange_results.forEach(function(e,k){ ord[e.exchange_id]=k; });
+      if(info.applied) f.marks.sort(function(a,b){ var x=T_ORDER.indexOf(a.mark), y=T_ORDER.indexOf(b.mark); return ((has(ord,a.exchange_id)?ord[a.exchange_id]:99)-(has(ord,b.exchange_id)?ord[b.exchange_id]:99))||(a.n-b.n)||((x<0?99:x)-(y<0?99:y)); });
+      return f;
+    }catch(e){ info.applied=false; info.reason='the tension rule failed; the old T may stay'; return f; } }
+
   /* ---- all three from what the reader proposed ---- */
-  function build(msgs,cands,rungs,toxic){
+  function build(msgs,cands,rungs,toxic,tension){
     var f=fem(msgs,cands), who={}; msgs.forEach(function(m){ who[m.n]=m.who; });
+    if(tension&&tension.on!==false&&tension.proposals) applyTension(f,msgs.map(function(m){ return {n:m.n,speaker:m.who,text:m.text,t:m.t}; }),tension.proposals,tension.read||null,isBanter,tension.actions!==false);
     var stops=uniq((cands||[]).filter(function(c){ return (c.codes||[]).indexOf('BND')>=0; }).map(function(c){ return c.n; }));
     var t=tem((toxic||[]).map(function(x){ return {id:x.id,name:x.name||x.id,messages:[x.n]}; }),who,stops,msgs.length?msgs[msgs.length-1].n:0);
     var d=dem(f,t,rungs||[],who);
     return {fem:f,tem:t,dem:d};
   }
-  root.HermitStages={groupExchanges:groupExchanges,makeEvents:makeEvents,fem:fem,tem:tem,dem:dem,build:build,TOXIC_LEVEL:TOXIC_LEVEL,STAGES:STAGES};
+  root.HermitStages={groupExchanges:groupExchanges,makeEvents:makeEvents,fem:fem,tem:tem,dem:dem,build:build,TOXIC_LEVEL:TOXIC_LEVEL,STAGES:STAGES,tension:{apply:applyTension,place:place,usableSignals:usableSignals,indicators:indicators,stands:stands,isBanter:isBanter,CODES:TS_CODES,NAMES:TS_NAMES}};
   if(typeof module!=='undefined'&&module.exports) module.exports=root.HermitStages;
 })(typeof window!=='undefined'?window:(typeof globalThis!=='undefined'?globalThis:this));

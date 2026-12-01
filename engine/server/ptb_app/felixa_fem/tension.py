@@ -109,7 +109,7 @@ def apply(fem: dict, messages: Sequence[Mapping], proposals: Sequence[Mapping], 
         attack_ns = {n for n, st in stage.items() if st >= 2} | late | ({n for n in stage if first_i is not None and n >= first_i} if first_i is not None else set())
         tags = {}
         for sg in sig: tags.setdefault(sg["n"], []).append(KIND[sg["code"]])
-        bnd = [e["n"] for e in fem.get("events") or [] if e.get("kind") == "boundary" and e.get("counts", True)]
+        bnd = [e["n"] for e in fem.get("events") or [] if e.get("kind") == "boundary" and e.get("evidence", "supported") == "supported"]          # a checked limit (a boundary event never "counts" toward a stage, so counts was always False here and TA-6 could never fire)
         old_ts = [m["n"] for m in fem.get("marks", []) if m.get("mark") == "T" and m.get("track") == "loud"]                  # the T the old rule placed counts as tension present for the delay rule
         found = actions_mod.indicators(list(messages), bnd, tags, attack_ns, is_banter, options, old_ts + (sorted(attack_ns) if carry_open else []), fixes, carry_open, ({e["n"] for e in fem.get("events") or [] if e.get("kind") == "harm" and e.get("counts")} | late) if carry_open else None) if use_actions else []
         if carry_open: info["delay_rule"] = {"carry_open": True}
