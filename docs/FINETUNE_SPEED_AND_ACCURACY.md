@@ -173,7 +173,7 @@ These are mechanisms, not promises.
 - **Confidence is not accuracy until it is calibrated,** and calibration needs enough gold validation chats. With a few hundred chats, expect noisy thresholds. Report coverage with every accuracy figure.
 - **The schema does not enforce T < I <= E < B.** A valid JSON answer can still be out of order. It counts as an error.
 - **A student can fail the gate.** Then it does not ship as the main model.
-- **Privacy.** `teacher_labels.py` sends chat text to Anthropic. Chats are masked (P1, P2), but names inside messages stay visible. The owner has waived licence concerns. Privacy and consent for participants are still the owner's call. The tests and logs contain no real chat text.
+- **Privacy.** `teacher_labels.py` sends chat text to Anthropic. Chats are masked (P1, P2), and names inside messages are replaced by rules and a roster (some can stay). The owner has waived licence concerns. Privacy and consent for participants are still the owner's call. The tests and logs contain no real chat text.
 
 ## Recommended default configuration
 

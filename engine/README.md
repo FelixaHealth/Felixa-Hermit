@@ -622,7 +622,7 @@ No look-alike showed a flag or a pattern at Level 1 or 2 with either depth, and 
 - a handle after "is" that is a plain word (`my IG is johndoe`, "my insta is lucyb"); an ID number or a name more than six words after its word; platform names in other alphabets; a separator such as a bullet or a pipe; "find me as ..."; a user name after "my user is X on that site";
 - a link or an email written with spaces (`anna . kowalska @ gmail . com`); an email or number said in words in other ways than those above;
 - dates of birth, plates, VINs, MAC addresses, an IMEI without its word, a map position with decimal commas and no letter ("52,2297 21,0122");
-- **names written inside the text of a message**: only the speakers are replaced (P1, P2).
+- **names written inside the text of a message**: the speakers are replaced (P1, P2). Names inside the text are replaced by `namepseudo.py` (the sender names and the roster in `HERMIT_NAME_ROSTER`) in the review file (`anonymise.py`), in text for a cloud reader (`incognito.py`) and in the High Risk quotes; the roster is the only part that can name a person who does not write in the chat. Rules can miss a name: see `docs/NAME_REPLACEMENT.md`.
 
 It catches the common kinds of contact detail and **not every kind**: a test of 30 common forms hid all 30, and of 15 unusual forms (spelled out, "dot" and "at", described places) it hid 7. The old colon rule is untouched: any plain word after `tiktok:` is masked ("mijn tiktok: leuk").
 

@@ -11,7 +11,7 @@ What the AI may and may not do: it only proposes codes. A made-up code is droppe
 proposal (the words of a High Risk act must be in the message, and the author must mean it).
 Replacement rule (owner, 2026-11-19): no word-rule screen is needed. A message the old hand-off screen would have set aside (`hand`) is read like any other. Everything is read (owner, 2026-11-19): a pasted block, a contact-only line and a list block too, so `skipped` does not happen for a message. High Risk says what it did not read: `not_read["high_risk"]`, `high_risk_complete` and `notice`.
 Privacy: every prompt goes through callers._outgoing BEFORE the caller sees it (contact details hidden, names too when the caller hides them); the real callers do it again, which changes nothing. Nothing is stored or logged here. The result holds codes,
-numbers and statuses; the High Risk acts also hold the few words (at most 160 characters) the proof needs, in memory only, so the page's wiring must not keep them.
+numbers and statuses; the High Risk acts also hold the few words (at most 160 characters) the proof needs, in memory only, so the page's wiring must not keep them; names of the owner's roster (HERMIT_NAME_ROSTER) are replaced in them.
 Cloud consent (kept from main.py / safety_ai.py): the Claude login (claude_cli) sends text to Anthropic, so it is refused with reason `consent_required` unless `consent is True` (the tick whose words are main.CONSENT_TEXT["claude_cli"]).
 No other cloud engine is allowed. The local Ollama needs no tick. Unvalidated: no accuracy of this reader has been measured."""
 from __future__ import annotations
@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any, Callable, Mapping, Sequence
 
-from . import callers, dem_ai, escalation_ai, hints, toxic_ai, tracks_ai
+from . import callers, dem_ai, escalation_ai, hints, namepseudo, toxic_ai, tracks_ai
 from .engine import ptb_config, ptb_prompt, ptb_reader
 from .felixa_safety import coercion as C, hate as H
 
@@ -346,7 +346,8 @@ def high_risk_result(res: HermitRead, prepared: Sequence[Mapping], model: str) -
     op = _open(prepared); text_of = {m["i"]: safety_ai._text(m) for m in op}; speaker_of = {m["i"]: m["label"] for m in op}; hand = {m["i"] for m in prepared if m.get("hand")}
     matches = C.findings(list(res.coercion_facts), text_of, speaker_of, res.info["model"]) + H.findings(list(res.hate_facts), set(res.hate_confirmed), text_of, speaker_of, res.info["model"])
     meta = {m["i"]: {"speaker": m["label"], "t": m.get("t")} for m in op}; used = sorted({n for x in matches for n in x["messages"]})
-    messages = {str(n): {"speaker": meta[n]["speaker"], "t": meta[n]["t"], "quote": safety_ai.WITHHELD if n in hand else text_of.get(n, "")[:safety_ai.QUOTE_CHARS]} for n in used if n in meta}
+    roster = namepseudo.build([], namepseudo.load_roster())                  # the owner's roster (HERMIT_NAME_ROSTER) is applied to the quotes; no roster: the quotes are as they were
+    messages = {str(n): {"speaker": meta[n]["speaker"], "t": meta[n]["t"], "quote": safety_ai.WITHHELD if n in hand else roster.replace(text_of.get(n, ""))[:safety_ai.QUOTE_CHARS]} for n in used if n in meta}
     held = [{"n": x["messages"][-1], "match": x["id"], "detector": "AI", "status": x["status"], "t": meta[x["messages"][-1]]["t"], "kind": x.get("kind", "coercion")} for x in matches
             if (x.get("alert_id") in ("FBI-001",) and x["status"] in ("urgent_human_review", "concerning_pattern")) or x.get("black")]
     cov = res.coverage.get("high_risk", {})

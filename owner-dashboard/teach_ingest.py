@@ -2,7 +2,8 @@
 
   1. The file goes to the engine (/api/upload). It reads every kind of file it supports (WhatsApp, Slack, Teams, Discord, Telegram, Instagram and Messenger JSON, CSV, SMS backups, PDF, Word, Excel,
      web pages, mail, archives, message databases ...). The messages come back from /api/uploads/{id}/messages and the upload is forgotten at once.
-  2. People are masked as P1, P2 ... (names written inside a message stay: the consent box says so).
+  2. People are masked as P1, P2 ... and the names written inside a message are replaced too: the names of the senders and the owner's roster (namepseudo.py, teach_store.mask_who).
+     It is rule-based and can miss a name. The job reports counts only: names replaced, and capitalised words that look like names and are still there.
   3. A long chat is cut into windows of at most 60 messages, and at every pause of 3 hours or more. A window needs at least 4 messages.
   4. Each window is read by reader A (Ollama when the engine has it, else the word rules) and reader B (Claude through the login when the owner allows it, else the word rules).
   5. The queue keeps every window where the two readers differ (or one breaks the T, I, E order) plus a fixed 10% of the rest. Only those are stored.
@@ -136,7 +137,8 @@ def run(job: dict, name: str, data: bytes, use_claude: bool, agree_share: float 
     if not msgs:
         raise RuntimeError("The file has no messages in it.")
     job["format"], job["messages"] = f["format"], len(msgs)
-    masked = T.mask_who([{"who": m["who"], "text": m["text"], "t": (m.get("at") or "")[11:16]} for m in msgs])
+    masked, names = T.mask_who_report([{"who": m["who"], "text": m["text"], "t": (m.get("at") or "")[11:16]} for m in msgs])
+    job.update(names)
     for m, k in zip(msgs, masked):
         m["who"], m["text"], m["t"] = k["who"], k["text"], k["t"]
     wins = windows(msgs)
