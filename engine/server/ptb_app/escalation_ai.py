@@ -45,11 +45,18 @@ PRESS_DEFS = {"ESC-04": "a demand that is repeated or made stronger after the OT
               "BND": "a refusal or a stop request (\"I can't\", \"my answer is the same\", \"please stop insulting me\"), also when it is repeated, has a reason or offers an alternative: this is a boundary, NOT harm and NOT pressure"}
 
 
-def system_prompt(banter_guard: bool = False, spam_not_attack: bool = False, who_presses: bool = False) -> str:
+# The wording of the finalised model (docs/FEM_THEORETICAL_MODEL.md, 4.3 and 4.6; engine option `model_v2`, part `prompt`): ESC-04 also covers asking again after a request for space or a stated need for time, ESC-14 also covers an announced, bounded pause.
+# Added to the definition that is in use (the default one, or the who_presses one), so the options combine. The code, the schema and the validator do not change; the kind of I (image or freedom) is worked out in code from the code (felixa_fem/model_v2.i_kind), never asked of the model.
+V2_ADD = {"ESC-04": ", and also asking again after a request for space or a stated need for time (\"I need some space\", \"give me until Friday\")",
+          "ESC-14": ", or an announced, bounded pause (\"I need a minute\", \"let's talk tonight\")"}
+
+
+def system_prompt(banter_guard: bool = False, spam_not_attack: bool = False, who_presses: bool = False, model_v2: bool = False) -> str:
     """The escalation layer's instructions. With no option set this is the default prompt, byte for byte. `banter_guard`: friendly banter is not an act (the guard of the tension prompt, for the layer that places I, E and B). `spam_not_attack`: repetition and pings
-    with no insult, blame or threat are not an attack. `who_presses`: pressure is by the one who asks again after a no; a refusal is a boundary (BND)."""
-    if banter_guard or spam_not_attack or who_presses:
+    with no insult, blame or threat are not an attack. `who_presses`: pressure is by the one who asks again after a no; a refusal is a boundary (BND). `model_v2`: ESC-04 also covers asking again after a request for space or a stated need for time, ESC-14 also covers an announced, bounded pause."""
+    if banter_guard or spam_not_attack or who_presses or model_v2:
         extra = (BANTER_RULE if banter_guard else "") + (SPAM_RULE if spam_not_attack else "") + (PRESS_RULE if who_presses else ""); defs = {**DEFS, **(PRESS_DEFS if who_presses else {})}
+        if model_v2: defs = {**defs, **{k: defs[k] + v for k, v in V2_ADD.items()}}
         base = system_prompt(); marker = "- Never mark a message shown as [message withheld] or [pasted text].\n"
         return base.replace(marker, extra + marker, 1).replace("\n".join(f"- {k}: {DEFS[k]}" for k in CODES), "\n".join(f"- {k}: {defs[k]}" for k in CODES), 1)
     return (

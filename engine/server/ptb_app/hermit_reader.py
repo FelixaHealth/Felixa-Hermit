@@ -276,7 +276,7 @@ def _build(total: int, status: Mapping, cues: Mapping, esc: Sequence, tox: Seque
 async def read_chat(prepared: Sequence[Mapping], *, model: str, engine: str = DEFAULT_ENGINE, consent: bool = False, caller: Any = None, layers: Sequence[str] = LAYERS, progress: Callable[[int, int], Any] | None = None, teacher: list | None = None,
                     escalation_options: Sequence[str] = (), tension_prompt: str = "v2") -> HermitRead:
     """Reads `prepared` (the app's message dicts: i, label, text, and optionally hand, pasted, contact, block, src_id, reply_to) with the AI. NEVER raises, except asyncio.CancelledError.
-    `escalation_options`: which variants of the escalation prompt to read with (escalation_ai.system_prompt: "banter_guard", "spam_not_attack", "who_presses"); none (the default) is the default prompt, byte for byte. `tension_prompt`: "v1" or "v2", the instructions of the tension layer (read only when that layer runs).
+    `escalation_options`: which variants of the escalation prompt to read with (escalation_ai.system_prompt: "banter_guard", "spam_not_attack", "who_presses", "model_v2"); none (the default) is the default prompt, byte for byte. `tension_prompt`: "v1" or "v2", the instructions of the tension layer (read only when that layer runs).
     `progress(done_windows, total_windows)` is called after each window of any layer (a callback that raises never stops the reading). `caller`: replaces the real one (tests); None makes the engine's own (callers.make_caller). Without the tick for a cloud engine, or with an engine that is not allowed, nothing is sent and every message is `unavailable`."""
     layers = tuple(l for l in ALL_LAYERS if l in set(layers)) or LAYERS; model = str(model or ""); t0 = time.monotonic()
     try:
@@ -301,7 +301,7 @@ async def read_chat(prepared: Sequence[Mapping], *, model: str, engine: str = DE
             if layer == "cues": return await _cues(prep, guards[layer], model, opts, tick)
             if layer == "escalation":
                 wins = escalation_ai.make_windows(prep, size=escalation_ai.WINDOW, lead=lead, budget=budget)
-                return await _dense(prep, wins, _escalation_attempt(prep, guards[layer], model, escalation_ai.system_prompt(**{o: True for o in escalation_options if o in ("banter_guard", "spam_not_attack", "who_presses")}), lead, esc_stats), tick, "escalation")
+                return await _dense(prep, wins, _escalation_attempt(prep, guards[layer], model, escalation_ai.system_prompt(**{o: True for o in escalation_options if o in ("banter_guard", "spam_not_attack", "who_presses", "model_v2")}), lead, esc_stats), tick, "escalation")
             if layer == "dem":
                 wins = escalation_ai.make_windows(prep, size=escalation_ai.WINDOW, lead=lead, budget=budget)
                 return await _dense(prep, wins, _dem_attempt(prep, guards[layer], model, dem_ai.system_prompt(), lead, dem_stats), tick, "dem")
@@ -345,12 +345,12 @@ def tension_pass(res: HermitRead) -> dict:
     return {"read": sorted(n for n, s in st.items() if s == "ok"), "candidates": [dict(c) for c in res.tension]}
 
 
-def fem_reader_info(res: HermitRead, model: str, who_presses: bool = False, banter_guard: bool = False) -> dict:
+def fem_reader_info(res: HermitRead, model: str, who_presses: bool = False, banter_guard: bool = False, model_v2_parts: Sequence[str] = ()) -> dict:
     """The escalation layer as FEM's AI reader hands it over (what fem_reader.read returns): the same keys, so fem_adapter.run_safe takes the candidates as they are and says "the AI reader did not work" when no window worked.
     felixa_fem's checker still checks every candidate against the message; a message the AI did not read is not in `messages_read`."""
     cov = res.coverage.get("escalation", {}); st = res.status.get("escalation", {})
     return {"model": model, "windows": cov.get("windows_ok", 0) + cov.get("windows_failed", 0), "failed_windows": cov.get("windows_failed", 0), "reasons": sorted(cov.get("reasons", {})), "messages_total": len(st),
-            "messages_read": sum(1 for s in st.values() if s == "ok"), "candidates": list(res.escalation), "reader": "hermit", **({"who_presses": True} if who_presses else {}), **({"banter_guard": True} if banter_guard else {})}
+            "messages_read": sum(1 for s in st.values() if s == "ok"), "candidates": list(res.escalation), "reader": "hermit", **({"who_presses": True} if who_presses else {}), **({"banter_guard": True} if banter_guard else {}), **({"model_v2": True, "model_v2_parts": list(model_v2_parts)} if model_v2_parts else {})}
 
 
 def reading_parts(res: HermitRead, prepared: Sequence[Mapping]) -> tuple[dict[int, tuple], set[int]]:

@@ -1263,6 +1263,8 @@ def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], No
         say("Reading with Hermit", done, max(total, 1)); tell(5 + int(85 * done / max(total, 1)), None)
     tension_on = config.tension_layer(eng.get("tension_layer"))                                           # OFF by default: the layers, the calls and the result are then exactly as before
     esc_opts = tuple(o for o, on in (("banter_guard", config.banter_guard(eng.get("banter_guard"))), ("spam_not_attack", config.spam_not_attack(eng.get("spam_not_attack"))), ("who_presses", config.who_presses(eng.get("who_presses")))) if on)          # all OFF by default: the escalation prompt is then the default one, byte for byte
+    v2_parts = config.model_v2_parts(eng.get("model_v2_parts")) if config.model_v2(eng.get("model_v2")) else ()                  # the finalised model (engine option model_v2, OFF by default): empty when OFF
+    if v2_parts and "prompt" in v2_parts: esc_opts = (*esc_opts, "model_v2")
     res = asyncio.run(hermit_reader.read_chat(prepared, model=model, engine=engine_key, consent=bool(eng.get("consent")), caller=caller, progress=tick, escalation_options=esc_opts, tension_prompt=config.tension_prompt(eng.get("tension_prompt")), **({"layers": (*hermit_reader.LAYERS, "tension")} if tension_on else {})))
     hits, ok = hermit_reader.reading_parts(res, prepared); reading.hits, reading.read_ok = hits, ok
     cues = res.coverage.get("cues", {}); reading.batches = cues.get("windows_ok", 0) + cues.get("windows_failed", 0); reading.failed = cues.get("windows_failed", 0)
@@ -1270,7 +1272,7 @@ def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], No
         codes = Counter(); [codes.update(c.get("reasons", {})) for c in res.coverage.values()]
         err = res.info.get("refused") or getattr(caller, "last_error", None) or (codes.most_common(1)[0][0] if codes else "call_failed")
         raise AnalysisError(err, plain(err))
-    st = {**st, "req": {**st["req"], "hermit_fem": hermit_reader.fem_reader_info(res, model, who_presses="who_presses" in esc_opts, banter_guard="banter_guard" in esc_opts)}, "mode": "screening"}      # FEM reads the escalation candidates Hermit proposed (the checker still checks each one); the second look below is one read, so the run says Screening
+    st = {**st, "req": {**st["req"], "hermit_fem": hermit_reader.fem_reader_info(res, model, who_presses="who_presses" in esc_opts, banter_guard="banter_guard" in esc_opts, model_v2_parts=v2_parts)}, "mode": "screening"}      # FEM reads the escalation candidates Hermit proposed (the checker still checks each one); the second look below is one read, so the run says Screening
     ai, look = hermit_second_look(st, res, reading, caller, say, tell); checks = check_plan = None
     cand = candidates(st, "final", ai, reading)
     checks, check_plan, look = hermit_checks(st, cand, ai, checks, check_plan, look, caller, say, tell)
@@ -1280,12 +1282,14 @@ def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], No
     out["summary"]["notes"] = [*[n.replace("Felixa set them aside.", "The Hermit reader read them too, like every message.") for n in out["summary"].get("notes", []) if not n.startswith(drop)], HERMIT_NOTE, *hermit_look_notes(look), *hermit_check_notes(look), *([res.notice] if res.notice else [])]
     if tension_on:                                                                                      # the owner's new T: a fixed rule over the tense signals the AI proposed (felixa_fem/tension.py); only the T mark moves
         if isinstance(out.get("fem"), dict):
-            fem_adapter.apply_tension(out["fem"], prepared, res.tension, [n for n, s_ in res.status.get("tension", {}).items() if s_ == "ok"], indicators=config.tension_indicators(eng.get("tension_indicators")), fixes=config.action_fixes(eng.get("action_fixes")))
+            fem_adapter.apply_tension(out["fem"], prepared, res.tension, [n for n, s_ in res.status.get("tension", {}).items() if s_ == "ok"], indicators=config.tension_indicators(eng.get("tension_indicators")), fixes=config.action_fixes(eng.get("action_fixes")), model_v2_parts=v2_parts)
             out["summary"]["notes"] = [*out["summary"].get("notes", []), TENSION_NOTE, ACTION_NOTE]
+    if v2_parts and isinstance(out.get("fem"), dict): fem_adapter.apply_model_v2(out["fem"], prepared, v2_parts)                 # the finalised model: new fields under result["fem"]["model_v2"] only
     out["hermit"] = {"reader_version": hermit_reader.READER_VERSION, "escalation": {**{k: sorted(v) if isinstance(v, set) else v for k, v in hermit_reader.escalation_pass(res).items()}},
                      "high_risk": hermit_reader.high_risk_result(res, prepared, model), "not_read": {l: list(v) for l, v in res.not_read.items()}, "status_counts": {l: {k: v for k, v in c.items() if k in ("ok", "missing", "unparsable", "skipped", "unavailable")} for l, c in res.coverage.items()},
                      "notice": res.notice, "second_look": look, **{k: v for k, v in hermit_tem.read(res, prepared, model, (req.get("context") or {}).get("game_setting")).items()},
                      **({"tension": {**hermit_reader.tension_pass(res), "layer": True, "applied": bool((out.get("fem") or {}).get("tension", {}).get("applied")), "t": (out.get("fem") or {}).get("tension", {}).get("t"), "actions": list((out.get("fem") or {}).get("tension", {}).get("actions") or []), "T_react": list((out.get("fem") or {}).get("tension", {}).get("t_react") or [])}} if tension_on else {})}
+    if v2_parts and tension_on and isinstance(out["hermit"].get("tension"), dict): out["hermit"]["tension"]["model_v2"] = {k: (out.get("fem") or {}).get("model_v2", {}).get(k) for k in ("parts", "delay", "pursuit")}          # the T side of the finalised model, beside the other tension fields
     merged = hermit_tem.merge_into_safety(out.get("safety"), out["hermit"]["high_risk"], out["hermit"])                  # the AI's High Risk and Toxic matches join the Safety list; TEM there is the AI-fed one
     if merged is not None: out["safety"] = merged
     if merged is not None: _add_tiers(out)                                                                              # the AI's High Risk and Toxic matches may add to the tiers

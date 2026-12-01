@@ -95,12 +95,14 @@ def normalise_options(options: Sequence[str] | None) -> tuple[str, ...]:
 
 
 def indicators(msgs: Sequence[Mapping], boundary_ns: Sequence[int] = (), tags: Mapping[int, Sequence[str]] | None = None, attack_ns: Sequence[int] = (), is_banter: Callable[[str], bool] | None = None,
-               options: Sequence[str] | None = None, tense_ns: Sequence[int] = (), fixes: bool = False) -> list[dict]:
+               options: Sequence[str] | None = None, tense_ns: Sequence[int] = (), fixes: bool = False, carry_open: bool = False, delay_attack_ns: Sequence[int] | None = None) -> list[dict]:
     """The action indicators of a chat, in message order: [{"n", "code", "weak": bool}] (at most one entry for a code and message). `msgs`: the whole chat in order, each {"n", "speaker", "text", "t"} (t may be None); `boundary_ns`: the messages FEM
     read as a limit or a refusal (BND, counted); `tags`: message number -> the tense kinds the AI proposed for it (any non-empty list gives TA-8); `attack_ns`: messages that are attacks or sit at or after the first I (no TA-8 there: an attack is I, not T);
     `options`: the indicators switched on (see normalise_options; default the five of spec section 3); `tense_ns`: messages the caller already knows to be tense (for example the T the old rule placed): they count as tension present for the delay rule.
     `fixes` (engine option `action_fixes`, OFF by default): TA-1 leaves out polite closers and thanks, and the curt-word rule needs a sender whose usual message is long (LONG_USUAL words) and a message that answers a question, a request, a proposal or a plan, or follows a limit;
-    TA-6 also reads the refusals and limits the fixed rule reader finds (felixa_fem/refusals.py), so it no longer depends on the escalation reader's limit event; a weak indicator is cancelled by a warm next reply, and an apology is not warm."""
+    TA-6 also reads the refusals and limits the fixed rule reader finds (felixa_fem/refusals.py), so it no longer depends on the escalation reader's limit event; a weak indicator is cancelled by a warm next reply, and an apology is not warm.
+    `carry_open` (engine option `model_v2`, part `delay`; OFF by default): once tension is present the exchange stays open past BREAK_HOURS and past CARRY_HOURS until someone answers or the chat ends (docs/FEM_THEORETICAL_MODEL.md, section 5, point 4). `delay_attack_ns`: with `carry_open`, the messages that are attacks themselves (stage 2 or more, an I, E or B mark); only they carry no delay indicator,
+    so a late reply AFTER the first I is read as a delay too (it cannot place T after an I, but the result lists it: the silence after tension is part of the build-up)."""
     opts = set(normalise_options(options)); out: list[dict] = []; tags = tags or {}; attack = set(attack_ns); bnd = set(boundary_ns)
     if fixes: bnd |= set(RF.refusal_ns(msgs))
     def banter(text: str) -> bool:
@@ -128,7 +130,7 @@ def indicators(msgs: Sequence[Mapping], boundary_ns: Sequence[int] = (), tags: M
     out += extra
     if opts & set(DELAY):
         tense = {n for n, v in tags.items() if v} | set(tense_ns) | {a["n"] for a in out if a["code"] not in DELAY and (not a["weak"] or stands(a, msgs, None, is_banter, fixes))}
-        out += _delays(msgs, opts, tense, attack, banter)
+        out += _delays(msgs, opts, tense, set(delay_attack_ns) if (carry_open and delay_attack_ns is not None) else attack, banter, carry_open)
     pos = {m["n"]: k for k, m in enumerate(msgs)}; seen: set = set(); res: list[dict] = []
     for a in sorted(out, key=lambda a: pos.get(a["n"], 0)):
         if (a["n"], a["code"]) not in seen: seen.add((a["n"], a["code"])); res.append(a)
@@ -182,7 +184,7 @@ def _asleep_share(t0: float, t1: float, window: tuple[int, int]) -> float:
     return over / (t1 - t0)
 
 
-def _delays(msgs: Sequence[Mapping], opts: set, tense: set, attack: set, banter: Callable[[str], bool]) -> list[dict]:
+def _delays(msgs: Sequence[Mapping], opts: set, tense: set, attack: set, banter: Callable[[str], bool], carry_open: bool = False) -> list[dict]:
     """TA-7 and the silence of TA-20 with the delay rule: a gap is read inside one exchange; no tension present: a gap across the sender's sleeping hours is ignored, and a gap longer than BREAK_HOURS starts a new exchange; tension present: neither applies (up to CARRY_HOURS)."""
     out: list[dict] = []; start = 0; brk = BREAK_HOURS * 3600; carry = CARRY_HOURS * 3600; quiet: dict = {}
     def gap(j: int) -> float | None:
@@ -193,7 +195,7 @@ def _delays(msgs: Sequence[Mapping], opts: set, tense: set, attack: set, banter:
         if g is None: continue
         tension = any(msgs[j]["n"] in tense for j in range(start, k))
         if g > brk:
-            if not (tension and g <= carry): start = k; continue                                        # a new exchange: nothing is measured across the break
+            if not (tension and (carry_open or g <= carry)): start = k; continue                                        # a new exchange: nothing is measured across the break
         n, who, text = msgs[k]["n"], msgs[k].get("speaker"), str(msgs[k].get("text") or "")
         if n in attack or banter(text): continue
         if not tension:
