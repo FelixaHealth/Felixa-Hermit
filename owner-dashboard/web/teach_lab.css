@@ -348,3 +348,7 @@ ol.plan h3{margin:0 0 2px}ol.plan p{margin:0;font-size:13.5px;color:var(--muted)
 a.cta.alt{background:var(--card);color:var(--accent);border:2px solid var(--accent)}
 a.cta.play{min-height:56px;padding:0 36px;font-size:20px}
 @media (max-width:700px){.ctas{width:100%}.ctas a.cta{flex:1 1 140px;min-height:56px}}
+/* T-prime (T_react), light and dark */
+#app .rb.c-T_react,#app .mp.c-T_react,#app .sm.c-T_react,#app .c-T_react{color:var(--m-T)}
+#app .rk{border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:var(--body)}
+#app .rk.on{border-color:var(--m-T);background:var(--accent-soft)}

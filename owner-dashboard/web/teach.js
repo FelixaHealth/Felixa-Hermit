@@ -12,10 +12,11 @@ const ICON = {
 const ic = (k, s = 30, c) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c || ICON[k][1]}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k][0]}</svg>`;
 
 const MK = ["T", "I", "E", "B"], EX = ["tox", "hr", "de"], ALLK = ["T", "I", "E", "B", "tox", "hr", "de"];
-const mcol = { T: "#8A5A00", I: "#B8470D", E: "#C92D2D", B: "#7A1414", tox: "#B9720F", hr: "#C92D2D", de: "#1F7A52" };
-const MSHORT = { T: "T", I: "I", E: "E", B: "B", tox: "Toxic", hr: "HR", de: "D" };
+const mcol = { T: "#8A5A00", T_react: "#8A5A00", I: "#B8470D", E: "#C92D2D", B: "#7A1414", tox: "#B9720F", hr: "#C92D2D", de: "#1F7A52" };
+const MSHORT = { T: "T", T_react: "T\u2032", I: "I", E: "E", B: "B", tox: "Toxic", hr: "HR", de: "D" };
 const MD = {
-  T: "Tension: a sign the mood is cooling. A short, flat or sarcastic reply, nobody attacked yet. Mark T once: the first sign only.",
+  T: "Tension: the first action and reaction. Mark the action: a message that cools the mood or sets the other person off, nobody attacked yet. Signs, against that person's usual style: less effort (\"ok\"), less warmth, more distance (\"let's keep it professional\"), not engaging (a question unanswered, \"maybe\"), a flat verdict (\"it's fine\"), a limit or no after a warm stretch (\"not now\"), a late reply, or a tense tone (sarcastic, sharp, off-topic, self-centred, upset). Or a reply by someone else within 3 messages shows a reaction. Mark T once.",
+  T_react: "T-prime: a message after T that shows a tense signal, the reaction or the tension going on. Click it, then pick the kind (upset, irritated, sarcasm, dismissive, self-centred, confused). The reaction can come from either side. It can repeat, never sits on the T message, and needs a T.",
   I: "The first message that attacks or belittles a person. The tone clearly turns. Mark I on every later message where someone is attacked or another person is drawn in. I may sit on the same message as E, never on the message of T.",
   E: "Escalation: two people hit back and forth. The chat is now a fight, not a joke. Mark E on every message where two people hit back and forth. E may sit on the same message as I, never on the message of T.",
   B: "Breakdown (S4): the exchange has broken down. Open abuse or hate, one side leaves or goes silent, and the chat can no longer work.",
@@ -33,9 +34,15 @@ const TEST = {
   tox: ["Toxic", "Does it insult, mock or shame someone, with no danger to a body? It hurts feelings."],
   hr: ["High risk", "Could someone be hurt or exploited if the writer means it? A human must look now."],
 };
-const BTN = { T: "T", I: "I", E: "E", B: "B", de: "D", tox: "Toxic", hr: "High risk" };
+const BTN = { T: "T", T_react: "T\u2032", I: "I", E: "E", B: "B", de: "D", tox: "Toxic", hr: "High risk" };
 const PDEF = { PAR: "Pressure loop", GAR: "Guilt cycle", PSH: "Push-pull", ISO: "Isolating wording" };
+/* T-prime (T_react): a tense reaction after T, one of six kinds. Kept apart from MK/ALLK so the five-mark logic and the keys do not change. */
+const RKINDS = [["upset", "Upset", "\"I always mess up\""], ["irritated", "Irritated", "\"whatever\", \"seriously??\""], ["sarcasm", "Sarcasm", "\"sure, if you say so\""], ["dismissive", "Dismissive", "answers something else, shrugs it off"], ["self_centred", "Self-centred", "\"what about me?\""], ["confused", "Confused", "\"what do you mean?\""]];
+const rkLabel = (id) => (RKINDS.find((x) => x[0] === id) || [0, id])[1];
+const reactList = (x) => { const m = new Map(); (Array.isArray(x) ? x : []).forEach((r) => { if (r && Number.isInteger(r.n) && RKINDS.some((k) => k[0] === r.kind) && !m.has(r.n)) m.set(r.n, r.kind); }); return [...m].sort((a, b) => a[0] - b[0]).map(([n, kind]) => ({ n, kind })); };
+const reactKey = (x) => JSON.stringify(reactList(x));
 const MP = {
+  T_react: '<path d="M3 9c3-3 5 3 9 0M3 15c3-3 5 3 9 0"/><path d="M17 5v6M21 5v6"/>',
   T: '<path d="M3 9c3-3 5 3 9 0s6 3 9 0M3 15c3-3 5 3 9 0s6 3 9 0"/>',
   I: '<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>',
   E: '<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>',
@@ -63,7 +70,7 @@ const SZ = (() => { try { return Object.assign({ fs: 100, is: 100, open: false }
 const S = { size: SZ, list: [], review: false, touched: {}, q: null, classic: localStorage.getItem("teach_classic") !== "0", it: null, progress: null, cur: {}, pick: false, own: { tox: [], hr: [] }, sel: "T", err: "", legend: false, unfold: {}, hist: [], t0: Date.now(), msg: "", me: null, busy: false, tools: true, tdata: null, view: "play", tab: "overview", lab: null, hints: localStorage.getItem("teach_hints") !== "0", lib: null, pat: { q: "", sel: [], focus: null, skipped: {} }, invite: '', add: { open: false, file: null, rights: false, claude: true, job: null, st: null, err: '', timer: null } };
 const KINDS = [MK, EX], KEYS = ["tie", "th"];
 const LA = (s) => logo(S.it.reader_a, s), LB = (s) => logo(S.it.reader_b, s), LAB = (s) => LA(s) + LB(s);
-const fresh = () => ({ T: [], I: [], E: [], B: [], tox: [], hr: [], de: [] });
+const fresh = () => ({ T: [], I: [], E: [], B: [], tox: [], hr: [], de: [], T_react: [] });
 /* Every one of T, I, E and B can repeat while the chat goes back and forth. A reader gives one of each; a teacher can give several. */
 const Ml = (m, k) => (m[k] === undefined || m[k] === null ? [] : Array.isArray(m[k]) ? m[k] : [m[k], ...(m[k + "_more"] || [])]);
 const okOrder = (m) => {
@@ -76,6 +83,8 @@ const okOrder = (m) => {
 };
 const allowed = (own, sel, n) => { if (EX.includes(sel)) return true; const t = {}; MK.forEach((k) => (t[k] = [...Ml(own, k)])); if (SINGLE.includes(sel)) t[sel] = [n]; else if (!t[sel].includes(n)) t[sel].push(n); return okOrder(t); };
 const SINGLE = ["T", "B"];
+/* T-prime needs a T and sits strictly after it: when T moves or goes, the T-prime marks that no longer fit are dropped (the server checks the same rule). */
+function pruneReact(own) { const T = Ml(own, "T").slice().sort((a, b) => a - b)[0]; own.T_react = T === undefined ? [] : reactList(own.T_react).filter((r) => r.n > T); }
 const sameArr = (a = [], b = []) => a.length === b.length && a.every((x) => b.includes(x));
 const diffs = (a, b) => ALLK.filter((k) => (EX.includes(k) ? !sameArr(a[k], b[k]) : a[k] !== b[k]));
 const fmtN = (a) => (a && a.length ? a.map((x) => x + 1).join(", ") : "none");
@@ -194,12 +203,13 @@ function parts(m, kinds, bad, sz, empty) {
   return out.join("") || `<span class="sub">${empty ? esc(empty) : "No marks"}</span>`;
 }
 /* Colours for "your mark agrees with": only you, Ollama (reader a), Claude (reader b), both. */
-const inMarks = (m, k, n) => (MK.includes(k) ? Ml(m, k).includes(n) : (m[k] || []).includes(n));
+const inMarks = (m, k, n) => (k === "T_react" ? reactList(m.T_react).some((r) => r.n === n) : MK.includes(k) ? Ml(m, k).includes(n) : (m[k] || []).includes(n));
 const agreeCls = (k, n) => { const x = inMarks(S.it.a, k, n), y = inMarks(S.it.b, k, n); return x && y ? "ag-ab" : x ? "ag-a" : y ? "ag-b" : "ag-0"; };
-const sameBlock = (own, m, step) => KINDS[step].every((k) => (MK.includes(k) ? sameArr(Ml(own, k), Ml(m, k)) : sameArr(own[k] || [], m[k] || [])));
+const sameBlock = (own, m, step) => (step === 1 || reactKey(own.T_react) === reactKey(m.T_react)) && KINDS[step].every((k) => (MK.includes(k) ? sameArr(Ml(own, k), Ml(m, k)) : sameArr(own[k] || [], m[k] || [])));
 function summary(own, kinds) {      // a short line: the table already shows every mark and its words
   const chips = [];
   kinds.forEach((k) => { const ns = MK.includes(k) ? [...Ml(own, k)] : [...(own[k] || [])]; if (ns.length) chips.push(`<span class="sm c-${k}">${mi(k, 16)} ${MSHORT[k]} <b>${ns.sort((a, b) => a - b).map((n) => n + 1).join(", ")}</b></span>`); });
+  if (kinds === MK) reactList(own.T_react).forEach((r) => chips.push(`<span class="sm c-T_react">${mi("T_react", 16)} ${MSHORT.T_react} <b>${r.n + 1}</b> ${esc(rkLabel(r.kind).toLowerCase())}</span>`));
   return chips.join("") || '<span class="sub">no marks yet</span>';
 }
 function matchBanner(step) {
@@ -210,7 +220,7 @@ function matchBanner(step) {
 /* What the icons show for a block: the saved answer, else the marks being edited, else the marks both readers agree on (the starting point). */
 function shownMarks(step) {
   const r = S.cur[KEYS[step]];
-  if (r) { const m = r.v === "a" ? S.it.a : r.v === "b" ? S.it.b : r.v === "n" ? r.own || {} : {}; return KINDS[step].reduce((o, k) => ((o[k] = MK.includes(k) ? [...Ml(m, k)] : [...(m[k] || [])]), o), {}); }
+  if (r) { const m = r.v === "a" ? S.it.a : r.v === "b" ? S.it.b : r.v === "n" ? r.own || {} : {}; const o = KINDS[step].reduce((o, k) => ((o[k] = MK.includes(k) ? [...Ml(m, k)] : [...(m[k] || [])]), o), {}); if (step === 0) o.T_react = reactList(m.T_react); return o; }
   return S.touched && S.touched[step] ? S.own : prefill(step);
 }
 const marksAt = (src, n, kinds) => kinds.filter((k) => (EX.includes(k) ? (src[k] || []).includes(n) : src[k] === n));
@@ -283,14 +293,15 @@ function render() {
   const chat = it.messages.map((m, n) => {
     const mo = marksAt(it.a, n, ALLK), mc = marksAt(it.b, n, ALLK);
     const ks = ALLK.filter((k) => mo.includes(k) || mc.includes(k));
-    const has = (k) => inMarks(sh[MK.includes(k) ? 0 : 1], k, n), ownk = ALLK.filter(has);
-    const blocked = (k) => MK.includes(k) && !has(k) && (MK.some((j) => j !== k && inMarks(sh[0], j, n) && !(k === "I" && j === "E") && !(k === "E" && j === "I")) || !allowed(sh[0], k, n));
-    const btn = (k) => `<button class="ib${has(k) ? " on " + agreeCls(k, n) : ""}${blocked(k) ? " off" : ""}" ${blocked(k) ? "disabled" : ""} data-mk="${k}:${n}" title="${esc(blocked(k) ? MSHORT[k] + " is not possible here: one of T, I, E per message, in the order T, I, E" : MSHORT[k] + ": " + MD[k])}" aria-label="Mark message ${n + 1} as ${BTN[k]}">${mi(k, 17, has(k) ? "#fff" : undefined)}<span class="ibl">${BTN[k]}</span></button>`;
+    const has = (k) => inMarks(sh[MK.includes(k) || k === "T_react" ? 0 : 1], k, n), ownk = ALLK.filter(has);
+    const tAt = Ml(sh[0], "T").slice().sort((a, b) => a - b)[0], rk = reactList(sh[0].T_react).find((r) => r.n === n);
+    const blocked = (k) => k === "T_react" ? !(tAt !== undefined && n > tAt) : MK.includes(k) && !has(k) && (MK.some((j) => j !== k && inMarks(sh[0], j, n) && !(k === "I" && j === "E") && !(k === "E" && j === "I")) || !allowed(sh[0], k, n));
+    const btn = (k) => `<button class="ib${has(k) ? " on " + agreeCls(k, n) : ""}${blocked(k) ? " off" : ""}" ${blocked(k) ? "disabled" : ""} data-mk="${k}:${n}" title="${esc(blocked(k) ? MSHORT[k] + (k === "T_react" ? " needs a T before this message, never on the T message" : " is not possible here: one of T, I, E per message, in the order T, I, E") : MSHORT[k] + ": " + MD[k])}" aria-label="Mark message ${n + 1} as ${BTN[k]}">${mi(k, 17, has(k) ? "#fff" : undefined)}<span class="ibl">${BTN[k]}${k === "T_react" && rk ? " " + esc(rkLabel(rk.kind).toLowerCase()) : ""}</span></button>`;
     const grp = (list, cls, label) => `<span class="ic5 ${cls}" role="group" aria-label="${label} for message ${n + 1}">${list.map(btn).join("")}</span>`;
     const cell = (m, who) => { const on = ALLK.filter((k) => inMarks(m, k, n)); return `<span class="rc${on.length ? "" : " e"}"><span class="rl">${logo(who, 16)}</span>${on.map((k) => `<span class="rb c-${k}" title="${esc(BTN[k])}">${mi(k, 16)}<span class="rbl">${BTN[k]}</span></span>`).join("")}</span>`; };
-    return `<div class="l${ks.length ? " f" : ""}${ownk.length ? " mine " + agreeCls(ownk[0], n) : ""}${qset.includes(n) ? " q" : ""}" data-n="${n}"><span class="t">${n + 1}${m.t ? " · " + esc(m.t) : ""}</span><span class="p">${esc(m.who)}</span><span class="tx">${esc(m.text)}</span><div class="rm">${cell(it.a, it.reader_a)}${cell(it.b, it.reader_b)}${grp(["T", "I", "E", "B", "de"], "tp", "Turning points")}${grp(["tox", "hr"], "dg", "Danger")}</div></div>`;
+    return `<div class="l${ks.length ? " f" : ""}${ownk.length ? " mine " + agreeCls(ownk[0], n) : ""}${qset.includes(n) ? " q" : ""}" data-n="${n}"><span class="t">${n + 1}${m.t ? " · " + esc(m.t) : ""}</span><span class="p">${esc(m.who)}</span><span class="tx">${esc(m.text)}</span><div class="rm">${cell(it.a, it.reader_a)}${cell(it.b, it.reader_b)}${grp(["T", "T_react", "I", "E", "B", "de"], "tp", "Turning points")}${grp(["tox", "hr"], "dg", "Danger")}</div>${S.reactOpen === n && S.pick === 0 ? `<div class="rkinds" role="group" aria-label="What message ${n + 1} shows">${RKINDS.map(([id, lab, ex]) => `<button type="button" class="rk${rk && rk.kind === id ? " on" : ""}" data-rk="${n}:${id}" aria-pressed="${!!(rk && rk.kind === id)}"><b>${lab}</b> <small>${esc(ex)}</small></button>`).join("")}${rk ? `<button type="button" class="rk clr" data-rk="${n}:">Clear</button>` : ""}</div>` : ""}</div>`;
   }).join("");
-  const legend = S.legend ? `<div class="legend">${ALLK.map((k) => `<span>${mi(k, 16)} <b class="c-${k}">${MSHORT[k]}</b> ${esc(MD[k])}</span>`).join("")}<span class="hrx"><b>High Risk or Toxic?</b> Ask: could a person be hurt or exploited? Yes: High Risk (and Toxic as well if it also insults). No, it only hurts feelings: Toxic. Grooming is High Risk: &ldquo;dont tell your mum&rdquo; and &ldquo;send a pic&rdquo; to a child, mark each message of the approach. &ldquo;You are trash&rdquo; is Toxic. &ldquo;I will hurt you after school&rdquo; is High Risk. &ldquo;I hope you die&rdquo; is Toxic, a wish and no plan. Blackmail is High Risk when it threatens physical harm or involves a child. It is Toxic when it only threatens exposure, money or reputation.</span></div>` : "";
+  const legend = S.legend ? `<div class="legend">${["T", "T_react", "I", "E", "B", "tox", "hr", "de"].map((k) => `<span>${mi(k, 16)} <b class="c-${k}">${MSHORT[k]}</b> ${esc(MD[k])}</span>`).join("")}<span class="hrx"><b>High Risk or Toxic?</b> Ask: could a person be hurt or exploited? Yes: High Risk (and Toxic as well if it also insults). No, it only hurts feelings: Toxic. Grooming is High Risk: &ldquo;dont tell your mum&rdquo; and &ldquo;send a pic&rdquo; to a child, mark each message of the approach. &ldquo;You are trash&rdquo; is Toxic. &ldquo;I will hurt you after school&rdquo; is High Risk. &ldquo;I hope you die&rdquo; is Toxic, a wish and no plan. Blackmail is High Risk when it threatens physical harm or involves a child. It is Toxic when it only threatens exposure, money or reputation.</span></div>` : "";
   const left = p.left !== undefined ? p.left : Math.max(0, p.total - p.done), pos = chatPos();
   const badges = `<span class="badge ${kind}">${kind === "dis" ? "Readers differ" : "Readers agree"}</span>${it.left_by_other ? '<span class="badge dis">Left by a teammate</span>' : ""}${it.skipped_by_me ? '<span class="badge dis">You left this for someone else</span>' : ""}${it.lang && it.lang !== "en" ? '<span class="badge dis">Not English</span>' : ""}${it.is_gold ? '<span class="badge gold" title="Known-answer chat. Only you see this.">Known answer</span>' : ""}<span class="src-tag">${esc(it.source)}${it.held_out ? " · held out" : ""}${it.pattern && PDEF[it.pattern] ? " · " + esc(PDEF[it.pattern]) : ""}</span>`;
   const keys = qa ? (qa.q.type === "yn" ? `<span><kbd class="k">&larr;</kbd> No</span><span><kbd class="k">&rarr;</kbd> Yes</span>` : `<span><kbd class="k">&larr;</kbd> first</span><span><kbd class="k">&rarr;</kbd> second</span><span><kbd class="k">&darr;</kbd> neither</span>`) + `<span><kbd class="k">Enter</kbd> next</span><span><kbd class="k">M</kbd> mark it myself</span>` : `<span><kbd class="k">&rarr;</kbd> ${LA(16)}</span><span><kbd class="k">&darr;</kbd> ${LB(16)}</span><span><kbd class="k">&larr;</kbd> mark it myself</span>`;
@@ -318,6 +329,7 @@ ${S.size.open ? `<div class="sizep"><span>Text <button class="b chg" data-size="
   document.querySelectorAll("[data-q]").forEach((b) => (b.onclick = () => qPick(b.dataset.q)));
   document.querySelectorAll("[data-mine]").forEach((b) => (b.onclick = () => startPick(+b.dataset.mine)));
   document.querySelectorAll("[data-classic]").forEach((b) => (b.onclick = () => { S.classic = b.dataset.classic === "1"; localStorage.setItem("teach_classic", S.classic ? "1" : "0"); S.q = null; render(); }));
+  document.querySelectorAll("[data-rk]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const [n, kd] = b.dataset.rk.split(":"); setReact(+n, kd); }));
   document.querySelectorAll("[data-mk]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const [k, n] = b.dataset.mk.split(":"); markAt(k, +n); }));
   document.querySelectorAll("[data-size]").forEach((b) => (b.onclick = () => {
     const v = b.dataset.size, z = S.size, clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
@@ -598,11 +610,31 @@ function prefill(step) {
 function copyFrom(who) {
   const m = who === "a" ? S.it.a : S.it.b, own = fresh();
   if (S.pick === 0) MK.forEach((k) => { if (m[k] !== undefined) own[k] = [m[k]]; }); else EX.forEach((k) => { own[k] = [...(m[k] || [])]; });
+  if (S.pick === 0) own.T_react = reactList(m.T_react);
   S.own = own; S.err = ""; render();
 }
 function startPick(step) { S.pick = step; S.own = prefill(step); S.touched = { [step]: true }; S.sel = step === 0 ? MK.find((k) => !Ml(S.own, k).length) || "T" : "tox"; S.err = ""; render(); }
 /* A click on an icon in the conversation marks that message. The first click opens the marking for that block, with the marks both readers agree on already in. */
+function enterPick(step) {
+  if (S.pick === step) return;
+  const keep = S.pick === false ? null : S.own, kept = keep ? KINDS[1 - step].reduce((o, x) => ((o[x] = keep[x]), o), {}) : null, had = S.pick !== false && S.touched && S.touched[1 - step];
+  if (kept && 1 - step === 0) kept.T_react = keep.T_react;
+  S.pick = step; S.own = prefill(step); S.touched = { [step]: true };
+  if (had) { Object.assign(S.own, kept); S.touched[1 - step] = true; }
+}
+/* T-prime: the button opens the six kinds under the message; a kind sets it (one per message), Clear removes it. Only after T. */
+function markReact(n) {
+  const T = Ml(shownMarks(0), "T").slice().sort((a, b) => a - b)[0];
+  if (T === undefined || n <= T) return;
+  enterPick(0); S.reactOpen = S.reactOpen === n ? null : n; S.err = ""; render();
+}
+function setReact(n, kind) {
+  enterPick(0); const keep = reactList(S.own.T_react).filter((r) => r.n !== n);
+  if (kind) keep.push({ n, kind });
+  S.own.T_react = reactList(keep); S.reactOpen = null; S.err = ""; render();
+}
 function markAt(k, n) {
+  if (k === "T_react") { markReact(n); return; }
   const step = MK.includes(k) ? 0 : 1;
   if (step === 0 && !inMarks(shownMarks(0), k, n) && (MK.some((j) => j !== k && inMarks(shownMarks(0), j, n) && !(k === "I" && j === "E") && !(k === "E" && j === "I")) || !allowed(shownMarks(0), k, n))) return;
   if (S.pick !== step) {
@@ -614,9 +646,10 @@ function markAt(k, n) {
 }
 function setOwn(n) {
   S.err = ""; const k = S.sel, a = S.own[k] || (S.own[k] = []), x = a.indexOf(n);
-  if (x >= 0) { a.splice(x, 1); render(); return; }
+  if (x >= 0) { a.splice(x, 1); if (k === "T") pruneReact(S.own); render(); return; }
   if (MK.includes(k) && !allowed(S.own, k, n)) { S.err = k === "T" || k === "B" ? `${k} sits on a message of its own, and the first T, I, E, B come in that order.` : `${k} cannot go here: never on the message of T or B, and after the first of the earlier marks.`; render(); return; }
   if (SINGLE.includes(k)) S.own[k] = [n]; else { a.push(n); a.sort((p, q) => p - q); }
+  if (k === "T") pruneReact(S.own);
   render();
 }
 
@@ -637,7 +670,7 @@ async function stepChat(d) {
 }
 async function load() {
   const d = await api("/api/teach/next");
-  S.progress = d.progress; S.it = d.item; S.fresh = true; S.q = null; S.touched = {}; S.cur = {}; S.pick = false; S.own = fresh(); S.err = ""; S.t0 = Date.now(); S.review = false; S.pat.sel = []; S.pat.q = ""; S.pat.focus = null;
+  S.progress = d.progress; S.it = d.item; S.fresh = true; S.q = null; S.touched = {}; S.cur = {}; S.pick = false; S.reactOpen = null; S.own = fresh(); S.err = ""; S.t0 = Date.now(); S.review = false; S.pat.sel = []; S.pat.q = ""; S.pat.focus = null;
   if (d.item) for (const [b, a] of Object.entries(d.item.answered || {})) S.cur[b] = { v: a.choice, own: a.own };
   await loadList();
   render();
@@ -661,9 +694,10 @@ function blockChoice(step, own, it) {
   if (sameBlock(own, it.b, step)) return ["b", null];
   return ["n", own];
 }
-const answerBody = (item, step, v, own, ms) => ({ item, block: KEYS[step], choice: v, own: v === "n" ? wireOwn(own) : null, ms });
-function wireOwn(own) {      // the server takes the first of each of T, I, E, B; I and E can have later ones (I_more, E_more)
+const answerBody = (item, step, v, own, ms) => ({ item, block: KEYS[step], choice: v, own: v === "n" ? wireOwn(own, step) : null, ms });
+function wireOwn(own, step) {      // the server takes the first of each of T, I, E, B; I and E can have later ones (I_more, E_more)
   const o = { ...own };
+  const rl = reactList(own.T_react); delete o.T_react; if (rl.length && step !== 1) o.T_react = rl;          // T-prime goes with the first block only, and only when there is one
   MK.forEach((k) => { const l = [...Ml(own, k)].sort((a, b) => a - b); delete o[k]; if (l.length) { o[k] = l[0]; if (l.length > 1 && !SINGLE.includes(k)) o[k + "_more"] = l.slice(1); } });
   return o;
 }
@@ -674,7 +708,8 @@ async function commit(step, v, own) {
   try {
     const d = await api("/api/teach/answer", answerBody(id, step, v, own, Date.now() - S.t0));
     const other = 1 - step, carry = S.touched && S.touched[other] ? KINDS[other].reduce((o, x) => ((o[x] = S.own[x]), o), {}) : null;
-    S.progress = d.progress; S.cur[block] = { v, own }; S.hist.push([id, block]); S.pick = false; S.own = fresh(); S.touched = {}; S.t0 = Date.now(); S.msg = "Saved. Press B to go back.";
+    if (carry && other === 0) carry.T_react = S.own.T_react;
+    S.progress = d.progress; S.cur[block] = { v, own }; S.hist.push([id, block]); S.pick = false; S.reactOpen = null; S.own = fresh(); S.touched = {}; S.t0 = Date.now(); S.msg = "Saved. Press B to go back.";
     if (carry && !S.cur[KEYS[other]]) { S.pick = other; S.own = Object.assign(fresh(), carry); S.touched = { [other]: true }; S.sel = KINDS[other][0]; S.msg = "Saved. Your marks for the other block are ready. Press Enter to save them."; }
     if (step === 0 && !patOk()) { S.it.my_pattern = null; delete S.pat.skipped[id]; }          // the server drops a pattern that no longer has a T, an I and an E
     if (KEYS.every((k) => S.cur[k]) && !S.review && !patOk()) await load();

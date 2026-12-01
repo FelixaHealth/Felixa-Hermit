@@ -181,3 +181,15 @@ progress.pl-prog::-moz-progress-bar,.pl-xpbar progress::-moz-progress-bar{backgr
 .pl-app.pat .pl-chat{flex:none;overflow:visible}
 .pl-bar .pl-yn{display:flex}
 .pl-moreinfo summary{min-height:48px;display:flex;align-items:center;font-weight:700;color:var(--accent);cursor:pointer;font-size:15px}
+
+/* T-prime question: the six kinds under a tapped message. 48px or more tap targets, 16px text. */
+.pl-chip.c-T_react{color:var(--m-T)}
+.pl-kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 6px 48px;max-width:calc(100% - 48px)}
+.pl-kind{min-height:56px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left;padding:6px 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:700 16px var(--body);cursor:pointer}
+.pl-kind small{font:500 14px/1.25 var(--body);color:var(--muted)}
+.pl-kind.on{border-color:var(--accent);background:var(--accent-soft)}
+.pl-kind.clr{grid-column:1/-1;align-items:center;border-style:dashed;min-height:48px}
+.pl-kind:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.pl-btn[aria-disabled="true"]{opacity:.6}
+@media (max-width:340px){.pl-kinds{grid-template-columns:1fr;margin-left:0;max-width:100%}}
+@media (max-width:420px){.pl-kinds{margin-left:0;max-width:100%}}

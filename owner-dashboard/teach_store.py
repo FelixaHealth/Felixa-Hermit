@@ -191,6 +191,9 @@ def _clean_marks(m: dict, n: int) -> dict:
         if not isinstance(v, list) or any((not isinstance(x, int)) or isinstance(x, bool) or not 0 <= x < n for x in v):
             raise ValueError(f"marks {k} are outside the chat")
         out[k] = sorted(set(v))
+    react = R.clean_react(m.get("T_react"), n, out.get("T"))          # a reader may carry T-prime too (none does yet); stored beside the five marks, never part of diffs()
+    if react:
+        out["T_react"] = react
     return out
 
 
@@ -479,6 +482,11 @@ def clean_own(own, n: int, block: str) -> dict:
             if taken & set(more) or any(x <= out[k] for x in more):
                 raise ValueError(f"another {k} must come after the first {k} and not on the message of T or B")
             out[k + "_more"] = more
+        react = R.clean_react(own.get("T_react"), n, out.get("T"))          # T-prime: optional, stored in the same own-marks JSON (no schema change)
+        if react:
+            out["T_react"] = react
+    elif own.get("T_react"):
+        raise ValueError("T-prime belongs with T, I, E and B")
     return out
 
 
@@ -577,6 +585,8 @@ def truth(item: dict, block: str, choice: str, own: dict | None) -> dict:
         for k in R.MARKS:
             if src.get(k + "_more"):
                 out[k + "_more"] = sorted(src[k + "_more"])
+        if src.get("T_react"):
+            out["T_react"] = [{"n": r["n"], "kind": r["kind"]} for r in sorted(src["T_react"], key=lambda r: r["n"])]       # T-prime, only when there is one: old rows stay identical
     return out
 
 

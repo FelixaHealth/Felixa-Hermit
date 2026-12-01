@@ -10,6 +10,7 @@ import hashlib
 
 MARKS = ("T", "I", "E", "B")      # the first message at FEM stage 1, 2, 3 and 4. T and B are marked once; a teacher can mark I and E on more messages (I_more, E_more). De-escalation (de) can sit on any number of messages.
 EXTRA = ("tox", "hr", "de")      # Toxic, High Risk and de-escalation (a message that tries to calm things down). The readers do not mark de-escalation yet; only teachers do.
+REACT_KINDS = ("upset", "irritated", "sarcasm", "dismissive", "self_centred", "confused")     # T-prime (T_react): the six tense signals, docs/TENSION_SIGNALS.md
 STAGE_OF = {"T": 1, "I": 2, "E": 3, "B": 4}
 
 
@@ -52,6 +53,39 @@ def in_order(m: dict) -> bool:
         if v2 < v1 or (v2 == v1 and not (k1 == "I" and k2 == "E")):
             return False
     return True
+
+
+def clean_react(v, n: int, t) -> list:
+    """T-prime: [{"n": 0-based message, "kind": one of REACT_KINDS}] -> the same, sorted by message, repeats of the same entry dropped.
+    Rules: a closed list of kinds; strictly after T (so a T is needed, and never on the T message); one kind per message. Raises ValueError, same as the other marks."""
+    if v in (None, []):
+        return []
+    if not isinstance(v, list):
+        raise ValueError("T-prime marks are a list")
+    seen: dict = {}
+    for r in v:
+        if not isinstance(r, dict) or not isinstance(r.get("n"), int) or isinstance(r.get("n"), bool) or not 0 <= r["n"] < n:
+            raise ValueError("a T-prime mark is outside the chat")
+        if r.get("kind") not in REACT_KINDS:
+            raise ValueError("T-prime needs one of: " + ", ".join(REACT_KINDS))
+        if seen.setdefault(r["n"], r["kind"]) != r["kind"]:
+            raise ValueError("a message can show only one T-prime kind")
+    if not seen:
+        return []
+    if t is None:
+        raise ValueError("T-prime needs a T: the first tense message is the T itself")
+    if any(i <= t for i in seen):
+        raise ValueError(f"T-prime comes after T (message {t + 1}) and never on its message")
+    return [{"n": i, "kind": seen[i]} for i in sorted(seen)]
+
+
+def react_key(m: dict) -> tuple:
+    return tuple((r["n"], r["kind"]) for r in sorted(m.get("T_react") or [], key=lambda r: r["n"]))
+
+
+def react_diffs(a: dict, b: dict) -> list[str]:
+    """T-prime is compared apart from the five marks: this list is [] or ["T_react"], and diffs() never changes because of it, so old agreement numbers do not move."""
+    return ["T_react"] if react_key(a) != react_key(b) else []
 
 
 def diffs(a: dict, b: dict) -> list[str]:

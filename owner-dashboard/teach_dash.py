@@ -17,6 +17,10 @@ def _tie_key(t: dict):
     return (t.get("T"), t.get("I"), t.get("E"), tuple(t.get("I_more") or ()), tuple(t.get("E_more") or ()))
 
 
+def _react_key(t: dict):
+    return tuple((r["n"], r["kind"]) for r in sorted(t.get("T_react") or [], key=lambda r: r["n"]))
+
+
 def _danger_key(t: dict):
     return (bool(t.get("tox")), bool(t.get("hr")))
 
@@ -29,6 +33,8 @@ def _summary(block: str, t: dict) -> str:
             if t.get(k) is not None:
                 more = t.get(k + "_more") or []
                 parts.append(f"{k} {', '.join(str(x + 1) for x in [t[k], *more])}")
+        if t.get("T_react"):
+            parts.append("T\u2032 " + ", ".join(f"{r['n'] + 1} {r['kind']}" for r in sorted(t["T_react"], key=lambda r: r["n"])))
         return " · ".join(parts) or "no marks"
     nums = lambda k: ", ".join(str(x + 1) for x in t.get(k) or []) or "none"
     return f"Toxic {nums('tox')} · High Risk {nums('hr')}"
@@ -101,12 +107,22 @@ def dashboard() -> dict:
     # agreement between every two raters, on the chats both answered
     pair_tot: dict = {}
     dis: list = []
+    react_tot: dict = {}              # T-prime (T_react) agreement, kept apart so the numbers above do not move. Counted only on chats where at least one of the two marked a T-prime.
+    react_dis: list = []
     for (iid, block), per in sorted(answers.items()):
         key = _tie_key if block == "tie" else _danger_key
         for e1, e2 in itertools.combinations(sorted(per, key=lambda e: rid.get(e, e)), 2):
             ok = key(per[e1]) == key(per[e2])
             p = pair_tot.setdefault((rid.get(e1, e1), rid.get(e2, e2)), {"tie": [0, 0], "danger": [0, 0]})["tie" if block == "tie" else "danger"]
             p[0] += 1; p[1] += ok
+        if block == "tie":
+            for e1, e2 in itertools.combinations(sorted(per, key=lambda e: rid.get(e, e)), 2):
+                if per[e1].get("T_react") or per[e2].get("T_react"):
+                    p = react_tot.setdefault((rid.get(e1, e1), rid.get(e2, e2)), [0, 0])
+                    p[0] += 1; p[1] += _react_key(per[e1]) == _react_key(per[e2])
+            if len({_react_key(t) for t in per.values()}) > 1:
+                react_dis.append({"item": iid, "held_out": its[iid]["held_out"], "gold": bool(its[iid]["gold"]),
+                                  "picks": sorted(({"rater_id": rid.get(e, e), "says": ", ".join(f"{r['n'] + 1} {r['kind']}" for r in sorted(t.get("T_react") or [], key=lambda r: r["n"])) or "none"} for e, t in per.items()), key=lambda x: x["rater_id"])})
         if len(per) >= 2 and len({key(t) for t in per.values()}) > 1:
             dis.append({"item": iid, "block": block, "held_out": its[iid]["held_out"], "gold": bool(its[iid]["gold"]),
                         "picks": sorted(({"rater_id": rid.get(e, e), "says": _summary(block, t)} for e, t in per.items()), key=lambda x: x["rater_id"])})
@@ -142,7 +158,8 @@ def dashboard() -> dict:
         g = r["gold"]
         if not r["flag"] and g and g["tie_n"] >= 3 and g["tie_ok"] / g["tie_n"] < 0.5:
             r["flag"] = "Gets fewer than half of the known-answer chats right. Check how this rater understands the marks."
-    return {"raters": raters, "pairs": pairs, "disagreements": dis[:300], "disagreement_count": len(dis), "low_n": LOW_N, "gold_items": gold_count()}
+    return {"raters": raters, "pairs": pairs, "disagreements": dis[:300], "disagreement_count": len(dis), "low_n": LOW_N, "gold_items": gold_count(),
+            "react_pairs": [{"a": a, "b": b, "react": _pair(*v)} for (a, b), v in sorted(react_tot.items())], "react_disagreements": react_dis[:300], "react_disagreement_count": len(react_dis)}
 
 
 def gold_count() -> int:

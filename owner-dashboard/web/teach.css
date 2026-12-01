@@ -371,3 +371,10 @@ code{background:#f0ede5;border-radius:4px;padding:0 4px;font-size:12px}
 .linkbox{margin-top:12px;border:1px solid #2b5f8a;border-radius:10px;padding:10px 12px}.linkrow{display:flex;gap:8px}.linkrow input{flex:1;min-width:0}
 .raterlist{margin-bottom:8px}
 @media (max-width:480px){.linkrow{flex-direction:column}.racts .b,.invform .b{min-height:40px}}
+/* T-prime (T_react) on the desktop screen: the kind chooser under a message, the summary chip */
+.c-T_react{color:#8A5A00}
+.rkinds{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;padding:6px 0 4px;width:100%}
+.rk{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border:1px solid #d8d4c8;border-radius:12px;background:#fff;color:inherit;font:600 14px/1.2 inherit;cursor:pointer}
+.rk small{font-weight:500;opacity:.8}
+.rk.on{border-width:2px;border-color:#8A5A00;background:#fdf4d6}
+.rk.clr{border-style:dashed}
