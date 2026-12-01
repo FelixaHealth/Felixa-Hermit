@@ -11,11 +11,15 @@
 6. **A missing mark is allowed.** A chat can have no T (it starts with an attack), no E (one side attacks and the other stops answering), or no B.
 7. **Friendly banter has no marks, under three conditions.** The replies are reciprocal in the same light tone, the people show rapport (they know each other, they keep joining in), and the jabs aim at play or performance, not at a person's identity or traits. Nobody signals discomfort. If a condition fails, mark as usual. Hate wording and High Risk are never banter.
 
-## T: tension (the mood cools, nobody is attacked)
-- **Test:** did the warmth drop, with no person being targeted?
-- **Counts:** a no or a limit; a short, flat reply after warmer ones; sarcasm that targets nobody; a deflection or an unanswered question; a complaint about the process ("this is the third reminder").
-- **Does not count:** a polite disagreement; one "ok" in a fast chat; an attack (that is I); the first message of the chat.
-- **Example:** `1 Sam: can you send the files today? 2 Alex: sure 3 Sam: great, thanks 4 Alex: I told you I'm busy. 5 Sam: it's the third time I'm asking.` T is message 4 (a limit, nobody attacked yet).
+## T: tension (the mood cools, or the next person is likely to be triggered; nobody is attacked yet)
+**Owner addition, 2026-12-01:** T is also the moment when the next person may feel triggered. The first draft only covered the cooling. T now has two faces and one test.
+- **Test:** did the warmth drop, with no person attacked, or did this message plausibly land badly with the next person, and does their reply show it?
+- **Counts (cooling):** a no or a limit; a short, flat reply after warmer ones; sarcasm that targets nobody; a deflection or an unanswered question; a complaint about the process ("this is the third reminder").
+- **Counts (trigger):** a message the next person plausibly takes badly, shown by the reply that follows: a shorter or flatter answer, a defensive explanation, sarcasm, a question about tone ("are you mad?"), a long silence. Mark the earlier message, the one that set it off, not the reply. Rule 4 (earliest message that passes) applies.
+- **Intent does not matter.** A message can trigger the next person without meaning to. Mark what the chat shows, not what the sender intended.
+- **A visible reaction is required.** "May feel triggered" is internal, and people differ in what they read as hostile. Without a change in the next reply, the message is not T, however it might feel.
+- **Does not count:** a polite disagreement; one "ok" in a fast chat when the next reply stays warm; an attack (that is I); the first message of the chat (no past to compare with).
+- **Example (continued):** `1 Sam: can you send the files today? 2 Alex: sure 3 Sam: great, thanks 4 Alex: I told you I'm busy. 5 Sam: it's the third time I'm asking.` T is message 4 (a limit, nobody attacked yet). A second example: `1 Ann: did you read my draft? 2 Bob: yes. 3 Ann: and? 4 Bob: it's fine. 5 Ann: fine?? ok.` T is message 4: it lands badly with Ann and message 5 shows it.
 
 ## I: incident (a person becomes the target)
 - **Test:** is a person now blamed, belittled, pressured against a clear no, or threatened?
@@ -43,7 +47,7 @@
 ## Common mix-ups and the rule that settles them
 | Mix-up | Rule |
 |---|---|
-| T or I? | No person is targeted: T. A person is targeted or pressured against a clear no: I. |
+| T or I? | No person is targeted: T. A message that only might trigger someone, with no visible reaction: no mark. A person is targeted or pressured against a clear no: I. |
 | I or E? | The first push or attack is I. The first hit-back or raise after it is E. One message may carry both when it attacks and raises at once. |
 | E or B? | E is a fight that continues. B is the moment it can no longer work. |
 | Banter or I? | Both sides stay warm and laugh: no marks. Someone signals discomfort or stops joining in: T or I on the next message. |
