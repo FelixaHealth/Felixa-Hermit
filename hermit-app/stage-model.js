@@ -316,9 +316,28 @@
     out.sort(function(a,b){ return (a.n-b.n)||(b.strength-a.strength)||(a.code<b.code?-1:a.code>b.code?1:0); }); return out; }
   function tReact(signals,tn){ if(tn==null) return []; var seen={},out=[]; signals.forEach(function(s){ var k=s.n+'|'+TS_KIND[s.code]; if(s.n>tn&&!seen[k]){ seen[k]=1; out.push({n:s.n,kind:TS_KIND[s.code]}); } }); return out; }
   function usualWords(prior){ var own=prior.slice(-TA_BASE_N).map(function(m){ return wWords(m.text||''); }); return own.length>=TA_BASE_MIN?median(own):null; }
-  function gapOf(msgs,i){ if(i<1||msgs[i].t==null||msgs[i-1].t==null||msgs[i-1].speaker===msgs[i].speaker) return null; var g=+msgs[i].t-+msgs[i-1].t; return g>=0?g:null; }
-  function gaps(msgs,who,k){ var now=gapOf(msgs,k); if(now==null) return null; var before=[]; for(var i=0;i<k;i++){ if(msgs[i].speaker===who){ var g=gapOf(msgs,i); if(g!=null) before.push(g); } } before=before.slice(-TA_BASE_N); return before.length>=TA_BASE_MIN?[now,median(before)]:null; }
-  function indicators(msgs,boundaryNs,tags,attackNs,rule){
+  var TA_BREAK=3*3600, TA_CARRY=24*3600, SLEEP_START=23, SLEEP_LEN=8, SLEEP_SHARE=0.5, QUIET_MIN_MSGS=30, QUIET_MIN_RUN=4, TA_DELAY=['TA-7','TA-20'];
+  function tmOf(m){ var t=m.t; if(t==null) return null; var v=+t; return isNaN(v)?null:v; }
+  function quietWindow(msgs,who){ var hours=[]; msgs.forEach(function(m){ if(m.speaker===who){ var t=tmOf(m); if(t!=null) hours.push(new Date(t*1000).getUTCHours()); } });
+    if(hours.length<QUIET_MIN_MSGS) return [SLEEP_START,SLEEP_LEN]; var used={}; hours.forEach(function(h){ used[h]=1; }); var best=[0,0];
+    for(var st=0;st<24;st++){ var run=0; while(run<24&&!used[(st+run)%24]) run++; if(run>best[1]) best=[st,run]; }
+    return (best[1]>=QUIET_MIN_RUN&&best[1]<24)?best:[SLEEP_START,SLEEP_LEN]; }
+  function asleepShare(t0,t1,w){ if(t1<=t0) return 0; var over=0, day=Math.floor(t0/86400)-1; while(day*86400<=t1){ var a=day*86400+w[0]*3600, b=a+w[1]*3600; over+=Math.max(0,Math.min(b,t1)-Math.max(a,t0)); day++; } return over/(t1-t0); }
+  /* a late reply (TA-7) is read inside one exchange: a gap across the sender's sleeping hours is ignored while no tension is present, a long break starts a new exchange (felixa_fem/actions.py _delays) */
+  function delays(msgs,tense,attack,rule){
+    var out=[], start=0, quiet={};
+    function gap(j){ var a=tmOf(msgs[j-1]), b=j>=1?tmOf(msgs[j]):null; return (a==null||b==null||b<a)?null:b-a; }
+    for(var k=1;k<msgs.length;k++){ var g=gap(k); if(g==null) continue; var tension=false, j;
+      for(j=start;j<k;j++){ if(tense[msgs[j].n]){ tension=true; break; } }
+      if(g>TA_BREAK){ if(!(tension&&g<=TA_CARRY)){ start=k; continue; } }
+      var n=msgs[k].n, who=msgs[k].speaker, text=String(msgs[k].text==null?'':msgs[k].text);
+      if(attack[n]||banterOf(rule,text)) continue;
+      if(!tension){ if(!has(quiet,who)) quiet[who]=quietWindow(msgs,who); if(asleepShare(tmOf(msgs[k-1]),tmOf(msgs[k]),quiet[who])>=SLEEP_SHARE) continue; }
+      var before=[]; for(j=start+1;j<k;j++){ var gj=gap(j); if(gj!=null&&gj<=TA_BREAK) before.push([j,gj]); }
+      if(msgs[k-1].speaker!==who&&g>=TA_LATE_MIN){ var own=before.filter(function(p){ return msgs[p[0]].speaker===who&&msgs[p[0]-1].speaker!==who; }).map(function(p){ return p[1]; }).slice(-TA_BASE_N);
+        if(own.length>=TA_BASE_MIN&&g>=TA_LATE_TIMES*median(own)) out.push({n:n,code:'TA-7',weak:true}); } }
+    return out; }
+  function indicators(msgs,boundaryNs,tags,attackNs,rule,tenseNs){
     var out=[]; tags=tags||{}; var attack={},bnd={}; (attackNs||[]).forEach(function(n){ attack[n]=1; }); (boundaryNs||[]).forEach(function(n){ bnd[n]=1; }); var by={};
     msgs.forEach(function(m,k){ var n=m.n, who=m.speaker, text=String(m.text==null?'':m.text); if(!has(by,who)) by[who]=[]; var prior=by[who];
       function add(code){ out.push({n:n,code:code,weak:TA_WEAK.indexOf(code)>=0}); }
@@ -329,9 +348,13 @@
         var usual=usualWords(prior), w=wWords(text);
         if(usual!=null&&usual>TA_TERSE&&(A_CURT.test(text)||(usual>=TA_LONG_USUAL&&w<=TA_SHORT&&w<=TA_HALF*usual&&!A_CLOSER.test(text)&&!A_FRIENDLY.test(text)&&text.indexOf('?')<0))) add('TA-1');
         if(wDistance(text)||A_FORMAL.test(text)) add('TA-3');
-        var g=gaps(msgs,who,k); if(g!=null&&g[0]>=TA_LATE_MIN&&g[0]>=TA_LATE_TIMES*g[1]) add('TA-7'); }
+      }
       prior.push(m); });
-    return out; }
+    var tense={}; Object.keys(tags).forEach(function(n){ if(tags[n]&&tags[n].length) tense[n]=1; }); (tenseNs||[]).forEach(function(n){ tense[n]=1; }); out.forEach(function(a){ if(TA_DELAY.indexOf(a.code)<0&&(!a.weak||stands(a,msgs,null,rule))) tense[a.n]=1; });
+    out=out.concat(delays(msgs,tense,attack,rule));
+    var pos={}; msgs.forEach(function(m,k){ pos[m.n]=k; }); var seen={}, res=[];
+    out.map(function(a,i){ return [a,i]; }).sort(function(x,y){ return ((has(pos,x[0].n)?pos[x[0].n]:0)-(has(pos,y[0].n)?pos[y[0].n]:0))||(x[1]-y[1]); }).forEach(function(p){ var a=p[0], key=a.n+'|'+a.code; if(!seen[key]){ seen[key]=1; res.push(a); } });
+    return res; }
   function stands(ind,msgs,isWarm,rule){
     if(!ind.weak) return true; var pos=-1,i; for(i=0;i<msgs.length;i++){ if(msgs[i].n===ind.n){ pos=i; break; } } if(pos<0) return false;
     var who=msgs[pos].speaker, warm=isWarm||function(t){ return wWarm(t)||A_FRIENDLY.test(t)||banterOf(rule,t); };
@@ -364,7 +387,7 @@
     if(exId==null) marks.sort(function(a,b){ var x=T_ORDER.indexOf(a.mark), y=T_ORDER.indexOf(b.mark); return (a.n-b.n)||((x<0?99:x)-(y<0?99:y)); }); }
   function applyTension(f,messages,proposals,read,rule,useActions){
     if(useActions==null) useActions=true;
-    var info={on:true,applied:false,placed:[],signals:0,read:read!=null?read.length:null,t:null,t_react:[],actions:[],actions_not_read:TA_NOT_READ.slice()};
+    var info={on:true,applied:false,placed:[],signals:0,read:read!=null?read.length:null,t:null,t_react:[],actions:[],actions_not_read:TA_NOT_READ.slice(),indicators_on:['TA-1','TA-3','TA-6','TA-7','TA-8'],pressure_after_refusal:[]};
     try{ f.tension=info;
       if(f.status!=='read'||!f.exchange_results||!f.exchange_results.length){ info.reason='FEM did not read this chat'; return f; }
       var texts={},who={}; messages.forEach(function(m){ texts[m.n]=m.text; who[m.n]=m.speaker; });
@@ -375,8 +398,9 @@
       var iKeys=Object.keys(firsts.I).map(Number), firstI=iKeys.length?Math.min.apply(null,iKeys):null, attack={};
       Object.keys(stage).forEach(function(n){ if(stage[n]>=2||late[n]||(firstI!=null&&+n>=firstI)) attack[n]=1; }); Object.keys(late).forEach(function(n){ attack[n]=1; });
       var tags={}; sig.forEach(function(s){ (tags[s.n]=tags[s.n]||[]).push(TS_KIND[s.code]); });
-      var bnd=(f.events||[]).filter(function(e){ return e.kind==='boundary'&&(e.counts==null||e.counts); }).map(function(e){ return e.n; });
-      var found=useActions?indicators(messages,bnd,tags,Object.keys(attack).map(Number),rule):[];
+      var bnd=(f.events||[]).filter(function(e){ return e.kind==='boundary'&&(e.evidence==null||e.evidence==='supported'); }).map(function(e){ return e.n; });
+      var oldTs=(f.marks||[]).filter(function(m){ return m.mark==='T'&&m.track==='loud'; }).map(function(m){ return m.n; });
+      var found=useActions?indicators(messages,bnd,tags,Object.keys(attack).map(Number),rule,oldTs):[];
       var stand=found.filter(function(a){ return a.code!=='TA-8'&&stands(a,messages,null,rule); }), standIds={}; stand.forEach(function(a){ standIds[a.n+'|'+a.code]=1; });
       info.actions=found.map(function(a){ var o={n:a.n,code:a.code,stands:a.code==='TA-8'||!!standIds[a.n+'|'+a.code]}; if(a.code==='TA-8') o.kind=tags[a.n][0]; return o; });
       f.exchange_results.forEach(function(ex){

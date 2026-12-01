@@ -41,7 +41,7 @@ def run(seed: int) -> dict:
             "marks": [(m["n"], m["mark"], m["exchange_id"], m.get("source"), m.get("via"), m.get("why") if m.get("source") == "tension" else None) for m in fem["marks"] if m["mark"] == "T"],
             "allmarks": [(m["n"], m["mark"], m["exchange_id"]) for m in fem["marks"]],
             "exmarks": [[(m["n"], m["mark"], m.get("source")) for m in e["marks"]] for e in fem["exchange_results"]],
-            "info": {k: info[k] for k in ("applied", "signals", "read", "t", "t_react", "placed", "actions", "actions_not_read")}}
+            "info": {k: info[k] for k in ("applied", "signals", "read", "t", "t_react", "placed", "actions", "actions_not_read", "indicators_on", "pressure_after_refusal")}}
 
 CMP = r"""
 const HS=require(process.argv[2]); const cases=JSON.parse(require('fs').readFileSync(process.argv[3],'utf8')); let bad=0,n=0;
@@ -53,7 +53,7 @@ cases.forEach((c,ci)=>{ const L='case '+ci+' ';
   ok(eq(f.marks.filter(m=>m.mark==='T').map(m=>[m.n,m.mark,m.exchange_id,m.source||null,m.via||null,m.source==='tension'?m.why:null]),c.marks),L+'T marks',JSON.stringify(f.marks.filter(m=>m.mark==='T').map(m=>[m.n,m.exchange_id,m.source,m.via]))+' vs '+JSON.stringify(c.marks.map(m=>[m[0],m[2],m[3],m[4]])));
   ok(eq(f.marks.map(m=>[m.n,m.mark,m.exchange_id]).filter(m=>m[1]!=='Q'),c.allmarks.filter(m=>m[1]!=='Q')),L+'all marks in order');
   ok(eq(f.exchange_results.map(e=>e.marks.map(m=>[m.n,m.mark,m.source||null])),c.exmarks),L+'marks inside each exchange');
-  ['applied','signals','read','t','t_react','actions','actions_not_read'].forEach(k=>ok(eq(info[k],c.info[k]),L+'info.'+k,JSON.stringify(info[k]).slice(0,200)+' vs '+JSON.stringify(c.info[k]).slice(0,200)));
+  ['applied','signals','read','t','t_react','actions','actions_not_read','indicators_on','pressure_after_refusal'].forEach(k=>ok(eq(info[k],c.info[k]),L+'info.'+k,JSON.stringify(info[k]).slice(0,200)+' vs '+JSON.stringify(c.info[k]).slice(0,200)));
   ok(eq(info.placed,c.info.placed),L+'placed',JSON.stringify(info.placed).slice(0,300)+' vs '+JSON.stringify(c.info.placed).slice(0,300)); });
 console.log(n-bad+'/'+n+' checks match'); process.exit(bad?1:0);
 """
@@ -66,11 +66,11 @@ def test_page_tension_rule_matches_the_engine():
         assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-1000:]
         assert sum(1 for c in cases if c["info"]["applied"]) >= 20, "the seeded chats must move T in enough cases for the comparison to mean something"
         assert sum(1 for c in cases if any(a["code"] in ("TA-1", "TA-3", "TA-6", "TA-7", "TA-8") for a in c["info"]["actions"])) >= 100
-        assert {a["code"] for c in cases for a in c["info"]["actions"]} >= {"TA-1", "TA-3", "TA-7", "TA-8"}      # TA-6 never comes through apply(): the engine's boundary events have counts False (see the direct test below)
+        assert {a["code"] for c in cases for a in c["info"]["actions"]} >= {"TA-1", "TA-3", "TA-6", "TA-7", "TA-8"}
 
 
 def direct(seed: int) -> dict:
-    """actions.indicators and actions.stands on their own, with boundary messages given by hand (through apply() a boundary event never counts, so TA-6 is checked here)."""
+    """actions.indicators and actions.stands on their own, with boundary messages given by hand (given by hand here, besides the run through apply() above)."""
     r = random.Random(1000 + seed); msgs, cands, props, read, acts = make(seed); n = [m["n"] for m in msgs]
     bnd = sorted(r.sample(n, r.randint(0, min(8, len(n))))); tags = {x: [r.choice(["upset", "sarcasm"])] for x in r.sample(n, r.randint(0, 6))}; attack = sorted(r.sample(n, r.randint(0, 6)))
     found = A.indicators(msgs, bnd, tags, attack, fem_adapter.is_banter)
