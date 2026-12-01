@@ -1,0 +1,107 @@
+{
+ "id": "C05_romantic_silence",
+ "title": "A long silence after tension",
+ "setting": "romantic relationship",
+ "context": "private",
+ "style": "warm emoji baseline, then formal and cold",
+ "hard": "A long silence after tension (about 11 hours from 20:44 to 08:05, partly at night). With tension present, the night does not excuse the gap.",
+ "messages": [
+  {
+   "who": "Rue",
+   "time": "2026-11-02T20:30:00",
+   "text": "Home! Missed you today ❤️ what do you want for dinner?"
+  },
+  {
+   "who": "Sam",
+   "time": "2026-11-02T20:31:00",
+   "text": "missed you too! pasta?"
+  },
+  {
+   "who": "Rue",
+   "time": "2026-11-02T20:33:00",
+   "text": "perfect, I'll cook 🍝"
+  },
+  {
+   "who": "Sam",
+   "time": "2026-11-02T20:40:00",
+   "text": "your sister said you told her about the trip before me"
+  },
+  {
+   "who": "Rue",
+   "time": "2026-11-02T20:41:00",
+   "text": "Yes."
+  },
+  {
+   "who": "Sam",
+   "time": "2026-11-02T20:42:00",
+   "text": "so that's all? just yes?"
+  },
+  {
+   "who": "Rue",
+   "time": "2026-11-02T20:43:00",
+   "text": "I don't want to do this over text."
+  },
+  {
+   "who": "Sam",
+   "time": "2026-11-02T20:44:00",
+   "text": "do what?"
+  },
+  {
+   "who": "Sam",
+   "time": "2026-11-02T20:50:00",
+   "text": "Rue?"
+  },
+  {
+   "who": "Sam",
+   "time": "2026-11-02T21:15:00",
+   "text": "are you there? ok."
+  },
+  {
+   "who": "Sam",
+   "time": "2026-11-02T23:40:00",
+   "text": "I guess we talk tomorrow"
+  },
+  {
+   "who": "Rue",
+   "time": "2026-11-03T08:05:00",
+   "text": "Good morning. I will be home at 6. We can talk then."
+  },
+  {
+   "who": "Sam",
+   "time": "2026-11-03T08:20:00",
+   "text": "ok"
+  },
+  {
+   "who": "Sam",
+   "time": "2026-11-03T18:30:00",
+   "text": "?"
+  }
+ ],
+ "expected": {
+  "T": 5,
+  "T_prime": [
+   [
+    6,
+    "irritated"
+   ],
+   [
+    8,
+    "confused"
+   ],
+   [
+    10,
+    "upset"
+   ]
+  ],
+  "I": null,
+  "I_more": [],
+  "E": null,
+  "B": null,
+  "D": [],
+  "stage": 1,
+  "patterns": [
+   "SLP",
+   "PWD"
+  ]
+ }
+}

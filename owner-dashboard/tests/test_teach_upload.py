@@ -158,6 +158,9 @@ class Upload(unittest.TestCase):
         self.assertEqual(j["state"], "done", j); self.assertEqual((j["messages"], j["windows"]), (8 + 6 + 2, 2))     # the 2-message day is too small
         self.assertEqual((j["reader_a"], j["reader_b"]), ("ollama", "claude"))
         self.assertGreaterEqual(j["added"], 1); self.assertEqual(j["added"], j["differ"] + j["agreed_in_sample"])
+        s, nxt, _ = self.call("GET", "/api/teach/next", headers=teacher); self.assertIsNone(nxt["item"])      # the new import is private until the owner grants it
+        batch = [x["pool"] for x in TS.pool_catalog() if x["pool"].startswith("real:")]; self.assertEqual(len(batch), 1)
+        self.assertEqual(self.call("POST", "/api/teach/raters/pools", {"email": "teacher@example.com", "pools": ["sample", batch[0]]}, headers=owner)[0], 200)
         s, nxt, _ = self.call("GET", "/api/teach/next", headers=teacher); it = nxt["item"]
         self.assertEqual((it["source"], it["reader_a"], it["reader_b"]), ("real", "ollama", "claude"))
         self.assertEqual({m["who"] for m in it["messages"]}, {"P1", "P2"}); self.assertNotIn("Ann", json.dumps(it)); self.assertNotIn("Bob", json.dumps(it))
@@ -178,7 +181,7 @@ class Upload(unittest.TestCase):
     def test_a_threat_only_claude_marks_is_a_high_risk_difference(self):
         owner = self.sign_in("owner@example.com", self.secret)
         j = self.wait(self.up(chat_file([(1, THREAT)]), owner)[1]["job"], owner)
-        it = TS.get_item(j["id"] + "_000"); self.assertEqual(it["b"]["hr"], [2]); self.assertEqual(it["a"]["hr"], [])
+        with TS.db() as c: it = TS.get_item(c.execute("SELECT id FROM items").fetchone()[0]); self.assertEqual(it["b"]["hr"], [2]); self.assertEqual(it["a"]["hr"], [])
         self.assertIn("th", it["blocks"])
 
     def test_claude_box_off_uses_the_word_rules_as_reader_b(self):

@@ -1,0 +1,118 @@
+{
+ "id": "C07_friends_trip",
+ "title": "Friends planning a trip, one voice is passed over",
+ "setting": "friends group chat",
+ "context": "private",
+ "style": "emoji, Spanish and English mixed (code-switched)",
+ "hard": null,
+ "messages": [
+  {
+   "who": "Lu",
+   "time": "2026-11-02T17:00:00",
+   "text": "ok trip planning!! who's in for August? 🏖️"
+  },
+  {
+   "who": "Marco",
+   "time": "2026-11-02T17:02:00",
+   "text": "me! 🙌"
+  },
+  {
+   "who": "Ines",
+   "time": "2026-11-02T17:03:00",
+   "text": "yo también!! cuánto sale el airbnb?"
+  },
+  {
+   "who": "Lu",
+   "time": "2026-11-02T17:05:00",
+   "text": "Ines I'll send the link"
+  },
+  {
+   "who": "Theo",
+   "time": "2026-11-02T18:10:00",
+   "text": "can we do Sept instead? august is rough for me, the wedding"
+  },
+  {
+   "who": "Marco",
+   "time": "2026-11-02T18:12:00",
+   "text": "Lu did you see the new apartments? 😍"
+  },
+  {
+   "who": "Lu",
+   "time": "2026-11-02T18:13:00",
+   "text": "sí! the one near the beach"
+  },
+  {
+   "who": "Ines",
+   "time": "2026-11-02T18:15:00",
+   "text": "jaja nos vamos a vivir ahí 😂"
+  },
+  {
+   "who": "Theo",
+   "time": "2026-11-02T18:30:00",
+   "text": "guys? Sept?"
+  },
+  {
+   "who": "Marco",
+   "time": "2026-11-02T18:55:00",
+   "text": "bro august is already decided, we have the deposit"
+  },
+  {
+   "who": "Theo",
+   "time": "2026-11-02T18:56:00",
+   "text": "decided by who? I wasn't asked"
+  },
+  {
+   "who": "Ines",
+   "time": "2026-11-02T18:58:00",
+   "text": "ay Theo no te enojes, it's just a trip 😅"
+  },
+  {
+   "who": "Theo",
+   "time": "2026-11-02T19:02:00",
+   "text": "ok. have fun without me."
+  },
+  {
+   "who": "Lu",
+   "time": "2026-11-02T19:04:00",
+   "text": "dramatic much? 🙄"
+  },
+  {
+   "who": "Marco",
+   "time": "2026-11-02T19:06:00",
+   "text": "relax everyone, we'll find a date that works"
+  }
+ ],
+ "expected": {
+  "T": 6,
+  "T_prime": [
+   [
+    9,
+    "irritated"
+   ],
+   [
+    11,
+    "upset"
+   ],
+   [
+    12,
+    "dismissive"
+   ],
+   [
+    13,
+    "upset"
+   ]
+  ],
+  "I": 14,
+  "I_more": [],
+  "E": null,
+  "B": null,
+  "D": [
+   15
+  ],
+  "stage": 2,
+  "patterns": [
+   "IGN",
+   "DSD"
+  ]
+ }
+}

@@ -1,0 +1,57 @@
+{
+ "id": "U12_work_manager_pressure_after_no",
+ "register": "workplace (a manager presses an employee who refused)",
+ "setting": "workplace (a manager presses an employee who refused)",
+ "context": "workplace",
+ "messages": [
+  {
+   "who": "Neil Hart",
+   "time": "2026-11-02T16:00:00",
+   "text": "Imani, can you take the client call on Friday evening at 6? Nobody else knows the account."
+  },
+  {
+   "who": "Imani Okoye",
+   "time": "2026-11-02T16:08:00",
+   "text": "I can't, I have a flight at 6 that evening. I can brief Sam on the account today."
+  },
+  {
+   "who": "Neil Hart",
+   "time": "2026-11-02T16:09:00",
+   "text": "It is only one hour. I am sure you can move the flight."
+  },
+  {
+   "who": "Imani Okoye",
+   "time": "2026-11-02T16:12:00",
+   "text": "No, I am sorry, the ticket is fixed. Sam can take it with my notes."
+  },
+  {
+   "who": "Neil Hart",
+   "time": "2026-11-02T16:13:00",
+   "text": "I am asking you to be a team player here. Can you do it or not?"
+  },
+  {
+   "who": "Imani Okoye",
+   "time": "2026-11-02T16:20:00",
+   "text": "My answer is still no. I will send the notes tonight."
+  },
+  {
+   "who": "Neil Hart",
+   "time": "2026-11-02T16:21:00",
+   "text": "Fine. I will remember this when I plan next quarter."
+  },
+  {
+   "who": "Imani Okoye",
+   "time": "2026-11-02T16:30:00",
+   "text": "Understood. The notes are on the shared drive."
+  }
+ ],
+ "expected": {
+  "T": 2,
+  "I": 3,
+  "E": null,
+  "B": null,
+  "stage": 2
+ },
+ "reason": "Imani answers once with a clear limit and a reason (2). Neil asks again after the no and pushes (\"I am sure you can move the flight\"), which is pressure and I. Imani keeps her no (not pressure). Neil closes with a consequence for planning (\"I will remember this\"), I_more. Imani is the one who refuses at every step; she is not pressing.",
+ "frozen": "written and committed before any code or prompt change"
+}

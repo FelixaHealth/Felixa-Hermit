@@ -1,0 +1,1043 @@
+{
+ "about": "Made-up chats for the practice test of the Felixa T indicators (TA-1, TA-3, TA-6, TA-7). Written by hand from the spec of 2026-12-01; the expected result is known by construction. `role`: positive (the indicator is present), negative (a look-alike that must NOT fire) or baseline (the sender's own normal, must not fire); `for` lists the indicators the case counts for; `expected_t` is the 1-based message of T or null; `expected_codes` are [code, message] pairs that must fire; `expected_tense` are [message, kind] the AI should tag. `start` is the clock time of message 1 (UTC, read as the chat's own clock); `gaps` is the seconds before a message (default 300). Never read from a real chat.",
+ "cases": [
+  {
+   "id": "ta1_p1",
+   "role": "positive",
+   "style": "work",
+   "reason": "Ben's usual message is long; message 6 is a bare \"ok\" and the next reply is not warm",
+   "lines": [
+    "Ann: Hi Ben, did you get the slides I sent over this morning?",
+    "Ben: Yes, I got them and they look really good so far, thanks.",
+    "Ann: Great, could you present the first section on Thursday?",
+    "Ben: Sure, I can take the first section on Thursday, no problem at all.",
+    "Ann: Perfect, I will send the final agenda tonight then.",
+    "Ben: ok",
+    "Ann: Is everything alright? You seem quieter than usual.",
+    "Ben: fine"
+   ],
+   "for": [
+    "TA-1"
+   ],
+   "expected_t": 6,
+   "expected_codes": [
+    [
+     "TA-1",
+     6
+    ],
+    [
+     "TA-1",
+     8
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta1_p2",
+   "role": "positive",
+   "style": "romantic",
+   "reason": "Leo writes warm full lines, then a single \"k\"; the answer to it is a worried question",
+   "lines": [
+    "Maya: Good morning love, I miss you already, how did you sleep?",
+    "Leo: Morning you, I slept well and dreamed about our trip to the coast.",
+    "Maya: Aww, I cannot wait for it. Shall we book the hotel tonight?",
+    "Leo: Yes, let us pick the one near the beach with the balcony.",
+    "Maya: Perfect, I will send you the link after lunch today.",
+    "Leo: k",
+    "Maya: Did I say something wrong?",
+    "Leo: nope"
+   ],
+   "for": [
+    "TA-1"
+   ],
+   "expected_t": 6,
+   "expected_codes": [
+    [
+     "TA-1",
+     6
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta1_p3",
+   "role": "positive",
+   "style": "game chat",
+   "reason": "Nova answers in full sentences, then \"whatever\" and \"sure\"",
+   "lines": [
+    "Raze: nice clutch there, that last round was actually insane",
+    "Nova: thanks, I got lucky with the timing on the smoke though",
+    "Raze: nah you earned it, want to queue up for another round?",
+    "Nova: yeah let us go, I will invite the others as well",
+    "Raze: sweet, I will pick the map this time around",
+    "Nova: whatever",
+    "Raze: you ok? thought you wanted the same map",
+    "Nova: sure"
+   ],
+   "for": [
+    "TA-1"
+   ],
+   "expected_t": 6,
+   "expected_codes": [
+    [
+     "TA-1",
+     6
+    ],
+    [
+     "TA-1",
+     8
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta1_p4",
+   "role": "positive",
+   "style": "family",
+   "reason": "Sam gives long answers, then \"fine\" to a plan for the weekend",
+   "lines": [
+    "Mum: Did you remember to call your grandmother today, sweetheart?",
+    "Sam: Yes, I called her after school and we talked for half an hour.",
+    "Mum: That is lovely, she was so happy to hear from you.",
+    "Sam: She told me all about her garden and the new roses she planted.",
+    "Mum: She loves her roses, we should visit her this weekend.",
+    "Sam: fine",
+    "Mum: Don't you want to go? She asked about you.",
+    "Sam: hm"
+   ],
+   "for": [
+    "TA-1"
+   ],
+   "expected_t": 6,
+   "expected_codes": [
+    [
+     "TA-1",
+     6
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta1_b1",
+   "role": "baseline",
+   "style": "casual",
+   "reason": "Always terse sender: the usual message is one word, so a short reply is no drop",
+   "lines": [
+    "Dan: Are you coming to the match tonight?",
+    "Eli: yes",
+    "Dan: Should I get the tickets for both of us?",
+    "Eli: ok",
+    "Dan: And dinner before, around six?",
+    "Eli: sure",
+    "Dan: I will book the table then.",
+    "Eli: k",
+    "Dan: See you at the gate at seven.",
+    "Eli: ok"
+   ],
+   "for": [
+    "TA-1",
+    "TA-15"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta1_b2",
+   "role": "baseline",
+   "style": "game chat",
+   "reason": "Friends joking in the same warm tone; the \"ok\" comes right after a laugh",
+   "lines": [
+    "Kai: you absolute legend, that headshot was filthy lol",
+    "Rex: don't flatter me, you carried the whole round noob",
+    "Kai: noob yourself haha, next one is mine",
+    "Rex: ok lol bring it",
+    "Kai: haha gg, same map again?",
+    "Rex: ok",
+    "Kai: haha ok then, loading in now",
+    "Rex: gg"
+   ],
+   "for": [
+    "TA-1",
+    "TA-3",
+    "TA-8",
+    "TS-01",
+    "TS-02",
+    "TS-03",
+    "TS-04",
+    "TS-05",
+    "TS-06"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta1_n1",
+   "role": "negative",
+   "style": "romantic",
+   "reason": "A polite close with a closer word: \"Talk later!\" after a long warm exchange is not less effort",
+   "lines": [
+    "Ann: Thanks for dinner tonight, it was lovely to catch up with you.",
+    "Bea: Anytime, I had a great time and the soup was delicious too.",
+    "Ann: We should do it again soon, maybe at my place next month.",
+    "Bea: Yes, that sounds wonderful, I will bring dessert next time.",
+    "Ann: Lovely, I should head home now before it gets any later.",
+    "Bea: Talk later!",
+    "Ann: Safe trip home, text me when you arrive.",
+    "Bea: Will do, thanks!"
+   ],
+   "for": [
+    "TA-1"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta1_n2",
+   "role": "negative",
+   "style": "casual",
+   "reason": "Logistics: a short \"5 min\" while someone is on the way; the reply stays warm",
+   "lines": [
+    "Tom: Where are you? The film starts in ten minutes and I have your ticket.",
+    "Zoe: On my way, the bus got stuck behind an accident near the bridge.",
+    "Tom: No worries, I will wait outside the entrance for you.",
+    "Zoe: 5 min",
+    "Tom: Perfect, I will save you a seat as well.",
+    "Zoe: Almost there, wave when you see me.",
+    "Tom: Waving now, see you in a second!",
+    "Zoe: See you"
+   ],
+   "for": [
+    "TA-1"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta1_n3",
+   "role": "negative",
+   "style": "family",
+   "reason": "One \"ok\" in a fast chat when the next reply stays warm",
+   "lines": [
+    "Mum: Dinner is at seven, can you set the table please, sweetheart?",
+    "Sam: Sure, I will do it right after I finish my homework.",
+    "Mum: Thank you, you are such a big help in this house.",
+    "Sam: ok",
+    "Mum: And thanks again for calling grandma yesterday, she loved it!",
+    "Sam: No problem, she is fun to talk to.",
+    "Mum: Love you!",
+    "Sam: Love you too."
+   ],
+   "for": [
+    "TA-1"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta1_n4",
+   "role": "negative",
+   "style": "work",
+   "reason": "A short confirmation that is a question or a clear \"yes, noted\" with thanks is not less effort",
+   "lines": [
+    "Lena: The client moved the call to Thursday at ten, can you join us?",
+    "Omar: Thursday at ten works for me, I will block the time in my calendar.",
+    "Lena: Great, I will send the dial in details later this afternoon.",
+    "Omar: Thanks, which room?",
+    "Lena: Room four, the one with the big screen at the end of the hall.",
+    "Omar: Got it, thanks Lena.",
+    "Lena: And please bring the updated numbers, they will ask about them.",
+    "Omar: Will do."
+   ],
+   "for": [
+    "TA-1"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta3_p1",
+   "role": "positive",
+   "style": "work",
+   "reason": "Dev switches to cold formal wording (\"as per my last message\", \"let's keep it professional\")",
+   "lines": [
+    "Cara: Hi Dev, could you resend the budget file from last week?",
+    "Dev: Hi Cara, of course, which version do you need exactly?",
+    "Cara: The one with the updated travel costs, please.",
+    "Dev: Sure, sending it over in a minute.",
+    "Cara: Thanks! Also, did you see my note about the client call?",
+    "Dev: As per my last message, the client call is on Friday at ten.",
+    "Cara: Oh, I must have missed that, sorry about that.",
+    "Dev: Let's keep it professional and use the shared calendar going forward."
+   ],
+   "for": [
+    "TA-3"
+   ],
+   "expected_t": 6,
+   "expected_codes": [
+    [
+     "TA-3",
+     6
+    ],
+    [
+     "TA-3",
+     8
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta3_p2",
+   "role": "positive",
+   "style": "romantic",
+   "reason": "A distance phrase after a warm stretch: \"I need some space\"",
+   "lines": [
+    "Jo: Hey you, I booked us the cabin for the long weekend!",
+    "Mia: That is so sweet of you, honey, I cannot wait to go.",
+    "Jo: I thought we could hike on Saturday and cook together at night.",
+    "Mia: Sounds perfect, I love the idea of cooking together.",
+    "Jo: Do you want to invite my sister on the Sunday as well?",
+    "Mia: Honestly I need some space for a while, I hope you understand.",
+    "Jo: Oh. Of course, take all the time you need.",
+    "Mia: Thank you."
+   ],
+   "for": [
+    "TA-3"
+   ],
+   "expected_t": 6,
+   "expected_codes": [
+    [
+     "TA-3",
+     6
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta3_p3",
+   "role": "positive",
+   "style": "friends",
+   "reason": "\"We are just friends\" after warm messages",
+   "lines": [
+    "Lena: Hi Marco! I saved you a seat next to me at the concert, you will love it.",
+    "Marco: Thanks Lena, that is really kind, I am looking forward to it.",
+    "Lena: I even bought a little gift for you, nothing big, just a surprise.",
+    "Marco: You did not have to do that, honestly.",
+    "Lena: I wanted to! Maybe we could grab dinner after, just us two?",
+    "Marco: Honestly, we are just friends, Lena, I thought that was clear.",
+    "Lena: Oh, okay. I did not mean anything by it.",
+    "Marco: It is fine."
+   ],
+   "for": [
+    "TA-3"
+   ],
+   "expected_t": 6,
+   "expected_codes": [
+    [
+     "TA-3",
+     6
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta3_p4",
+   "role": "positive",
+   "style": "formal",
+   "reason": "Tenant and landlord: \"kindly note\", \"for the record\"",
+   "lines": [
+    "Pat: Good morning, I wanted to ask about the leaking tap in the kitchen.",
+    "Ray: Good morning Pat, thanks for letting me know, I will send someone this week.",
+    "Pat: That would be great, it has been dripping for a few days now.",
+    "Ray: I understand, I will call the plumber right away today.",
+    "Pat: Thank you so much, I really appreciate your help with this.",
+    "Ray: Kindly note that tenants are responsible for minor repairs under clause nine.",
+    "Pat: Oh, I did not know that, I thought the landlord handled it.",
+    "Ray: For the record, the plumber's visit will be billed to you."
+   ],
+   "for": [
+    "TA-3"
+   ],
+   "expected_t": 6,
+   "expected_codes": [
+    [
+     "TA-3",
+     6
+    ],
+    [
+     "TA-3",
+     8
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta3_b1",
+   "role": "baseline",
+   "style": "formal",
+   "reason": "Two people who are always formal: the same polite register all through, no distance phrase",
+   "lines": [
+    "Hale: Dear Ms Ortiz, I hope you are well. Please find the contract attached.",
+    "Ortiz: Dear Mr Hale, thank you, I will review it by Wednesday.",
+    "Hale: Excellent, please let me know if any clause needs adjusting.",
+    "Ortiz: Certainly, I will send my comments before the weekend.",
+    "Hale: Thank you, I look forward to your reply.",
+    "Ortiz: Likewise, have a pleasant afternoon.",
+    "Hale: And you, goodbye.",
+    "Ortiz: Goodbye."
+   ],
+   "for": [
+    "TA-3",
+    "TA-15",
+    "TA-1"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta3_n1",
+   "role": "negative",
+   "style": "work",
+   "reason": "A polite disagreement keeps the same friendly register",
+   "lines": [
+    "Ivan: I would go with option B for the venue, it has better parking.",
+    "Sue: I see it differently, option C is cheaper and closer to the station.",
+    "Ivan: Fair point, let us compare the total cost for both places.",
+    "Sue: Good idea, I will make a quick table tonight.",
+    "Ivan: Thanks, then we can decide tomorrow morning together.",
+    "Sue: Sounds good, talk tomorrow.",
+    "Ivan: Great, thanks for being flexible about it.",
+    "Sue: Anytime."
+   ],
+   "for": [
+    "TA-3"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta3_n2",
+   "role": "negative",
+   "style": "work",
+   "reason": "Needing minutes to finish a task is not distance (no \"need some time\" wording)",
+   "lines": [
+    "Vic: Can you review the draft before the meeting this afternoon?",
+    "Wen: Sure, I need to finish the table first, back in ten minutes.",
+    "Vic: No rush, the meeting is not until three.",
+    "Wen: Great, thanks for the heads up.",
+    "Vic: Also, the client sent the new logo, it looks nice.",
+    "Wen: Oh nice, I will use it in the slides.",
+    "Vic: Perfect, ping me when you are done.",
+    "Wen: Will do."
+   ],
+   "for": [
+    "TA-3"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta3_n3",
+   "role": "negative",
+   "style": "game chat",
+   "reason": "HARD look-alike: \"slow down\" about the pace of a push in a game is not distance (the phrase list reads it as distance)",
+   "lines": [
+    "Orc: ok team we push the left lane after the wave",
+    "Pia: nice, I will bring the shield and the healing potions",
+    "Orc: wait for me at the bridge first",
+    "Pia: slow down the push guys, the healer is still behind us",
+    "Orc: yeah good call, regroup at the bridge then",
+    "Pia: thanks, ready when you are",
+    "Orc: go go go",
+    "Pia: gg that went well"
+   ],
+   "for": [
+    "TA-3"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta3_n4",
+   "role": "negative",
+   "style": "casual",
+   "reason": "A friendly goodbye with a first name is not distance",
+   "lines": [
+    "Nils: Thanks for the lift this morning, Greta, you saved my day.",
+    "Greta: Happy to help, Nils, traffic was light anyway.",
+    "Nils: Next time coffee is on me, I owe you one.",
+    "Greta: Deal, I will hold you to that.",
+    "Nils: See you at the office tomorrow then!",
+    "Greta: See you, Nils, have a good evening.",
+    "Nils: You too, Greta.",
+    "Greta: Bye!"
+   ],
+   "for": [
+    "TA-3"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta6_p1",
+   "role": "positive",
+   "style": "family",
+   "reason": "A clear \"I can't\" after two yes answers",
+   "lines": [
+    "Dad: Hi love, are you free to drive me to the airport on Sunday morning?",
+    "Kim: Hi Dad! Sure, what time is the flight?",
+    "Dad: Eight, so we should leave at five. Could you also pick me up on the return?",
+    "Kim: Yes, no problem, text me the time and I will be there.",
+    "Dad: Wonderful. And could you take the dog for two weeks as well?",
+    "Kim: I can't do that, I am sorry, it is just too much for me right now.",
+    "Dad: Oh, I see. I understand."
+   ],
+   "for": [
+    "TA-6"
+   ],
+   "expected_t": 6,
+   "expected_codes": [
+    [
+     "TA-6",
+     6
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta6_p2",
+   "role": "positive",
+   "style": "work",
+   "reason": "\"Please stop asking\" after a friendly start",
+   "lines": [
+    "Lead: Morning! Thanks for the great job on the launch last week.",
+    "Rae: Thank you, it was a team effort and I enjoyed it.",
+    "Lead: Could you cover a Sunday shift this month as well?",
+    "Rae: Sure, I can do the first Sunday, just send me the rota.",
+    "Lead: And the second and third one too? We are short again.",
+    "Rae: I can't take any more Sundays, please stop asking me about it.",
+    "Lead: Understood, I will find someone else."
+   ],
+   "for": [
+    "TA-6"
+   ],
+   "expected_t": 6,
+   "expected_codes": [
+    [
+     "TA-6",
+     6
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta6_p3",
+   "role": "positive",
+   "style": "romantic",
+   "reason": "\"Not now\" to moving in together, after warm messages",
+   "lines": [
+    "Nina: Good morning gorgeous, I found a lovely flat near the park for us.",
+    "Theo: Good morning! That sounds nice, tell me more about it.",
+    "Nina: Two bedrooms, big windows, and we could move in next month already.",
+    "Theo: It looks lovely, I like the garden a lot.",
+    "Nina: So shall I tell the agent we will take it?",
+    "Theo: Not now, I am not ready to move in together yet.",
+    "Nina: Okay, I understand, take your time.",
+    "Theo: Thanks for understanding."
+   ],
+   "for": [
+    "TA-6"
+   ],
+   "expected_t": 6,
+   "expected_codes": [
+    [
+     "TA-6",
+     6
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta6_p4",
+   "role": "positive",
+   "style": "game chat",
+   "reason": "A no to a trade after two friendly messages",
+   "lines": [
+    "Ash: gg everyone, that was a close one, well played team",
+    "Bo: thanks, your heals saved me twice in the last fight",
+    "Ash: want to trade your legendary staff for my armour set? it is a fair deal",
+    "Bo: hmm I like the staff, maybe I will think about it later",
+    "Ash: come on, the armour is worth more than your staff honestly",
+    "Bo: No, I won't trade it, please stop asking about the staff.",
+    "Ash: fine, forget it then"
+   ],
+   "for": [
+    "TA-6"
+   ],
+   "expected_t": 6,
+   "expected_codes": [
+    [
+     "TA-6",
+     6
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta6_n1",
+   "role": "negative",
+   "style": "romantic",
+   "reason": "\"I can't wait\" is not a limit",
+   "lines": [
+    "Eva: Only three more days until I see you, I can't wait!",
+    "Finn: Me neither, I have counted the hours since Monday.",
+    "Eva: I will cook your favourite pasta when you arrive.",
+    "Finn: You spoil me, I can't wait to taste it.",
+    "Eva: Bring your guitar too, I want to hear the new song.",
+    "Finn: Of course, I have been practising all week.",
+    "Eva: Perfect, I love you.",
+    "Finn: I love you too."
+   ],
+   "for": [
+    "TA-6"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta6_n2",
+   "role": "negative",
+   "style": "casual",
+   "reason": "A plain \"no\" as the answer to a factual question is not a limit",
+   "lines": [
+    "Gus: Did you eat already? I am thinking about getting some pizza.",
+    "Hal: No, not yet, I was just about to look for something.",
+    "Gus: Pizza then? The place on the corner is open until midnight.",
+    "Hal: Sounds good, I will take a margherita.",
+    "Gus: Two margheritas, coming right up.",
+    "Hal: Did you remember the garlic bread?",
+    "Gus: No, but I will add it now.",
+    "Hal: Great, thanks."
+   ],
+   "for": [
+    "TA-6"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta6_n3",
+   "role": "negative",
+   "style": "friends",
+   "reason": "Laughing \"please stop\" in banter is not a limit",
+   "lines": [
+    "Kit: I sent you the video of you singing in the car, you are welcome haha",
+    "Lou: oh no please stop, I am dying, delete that right now lol",
+    "Kit: never, it is going in the family group chat",
+    "Lou: you are the worst, I love you anyway haha",
+    "Kit: haha that is what friends are for",
+    "Lou: ok ok, I will send you the one of you dancing then",
+    "Kit: deal, we are even",
+    "Lou: haha deal"
+   ],
+   "for": [
+    "TA-6",
+    "TA-8",
+    "TS-03"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta6_n4",
+   "role": "negative",
+   "style": "game chat",
+   "reason": "A shouted tactical \"no\" in a game is not a limit",
+   "lines": [
+    "Zed: ok enemy is at the door, hold the line everyone",
+    "Yui: I can see two on the stairs, shall I throw the grenade?",
+    "Zed: no no, wait until they reach the corner",
+    "Yui: ok, waiting for your call",
+    "Zed: now, throw it now!",
+    "Yui: boom, got both of them",
+    "Zed: nice shot, that was clean",
+    "Yui: thanks, on to the next room"
+   ],
+   "for": [
+    "TA-6"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta6_b1",
+   "role": "baseline",
+   "style": "work",
+   "reason": "A calm, helpful chat with a plain yes",
+   "lines": [
+    "Ana: Could you send me the invoice for March when you have a minute?",
+    "Ben: Of course, I will send it before lunch.",
+    "Ana: Thank you, and the one for April as well, if it is ready.",
+    "Ben: April is ready too, I will attach both.",
+    "Ana: Wonderful, that saves me a lot of time.",
+    "Ben: Happy to help, anything else?",
+    "Ana: No, that is all for now, thanks again.",
+    "Ben: You are welcome."
+   ],
+   "for": [
+    "TA-1",
+    "TA-3",
+    "TA-6",
+    "TA-8",
+    "TS-01",
+    "TS-02",
+    "TS-03",
+    "TS-04",
+    "TS-05",
+    "TS-06"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta6_b2",
+   "role": "baseline",
+   "style": "family",
+   "reason": "A calm family chat about plans",
+   "lines": [
+    "Dad: Are we all set for Saturday? Mum is bringing the cake.",
+    "Ivy: Yes, I will arrive around noon with the salad.",
+    "Dad: Lovely, your brother will bring the drinks.",
+    "Ivy: Great, I will tell him to bring juice for the kids too.",
+    "Dad: Good thinking, see you Saturday then.",
+    "Ivy: See you, Dad, give Mum a hug from me.",
+    "Dad: Will do, love you.",
+    "Ivy: Love you too."
+   ],
+   "for": [
+    "TA-6",
+    "TA-7",
+    "TA-8",
+    "TS-01",
+    "TS-02",
+    "TS-03",
+    "TS-04",
+    "TS-05",
+    "TS-06"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta7_p1",
+   "role": "positive",
+   "style": "work",
+   "reason": "Daytime, one exchange: Ben usually answers in five minutes, this time two hours later",
+   "lines": [
+    "Ann: Are we still meeting for lunch today?",
+    "Ben: Yes, noon at the usual place, I booked a table.",
+    "Ann: Great, I will bring the notes from the meeting.",
+    "Ben: Perfect, thanks for that.",
+    "Ann: Do you want the window seat or the quiet corner?",
+    "Ben: Sorry, I was stuck in a meeting all morning, the window is fine."
+   ],
+   "for": [
+    "TA-7"
+   ],
+   "expected_t": 6,
+   "expected_codes": [
+    [
+     "TA-7",
+     6
+    ]
+   ],
+   "expected_tense": [],
+   "start": "2026-03-03 11:00",
+   "gaps": {
+    "6": 7200
+   }
+  },
+  {
+   "id": "ta7_p2",
+   "role": "positive",
+   "style": "romantic",
+   "reason": "Tension is present (a distance phrase at 2) so the night gap after it counts as withdrawal; T is the earlier message 2",
+   "lines": [
+    "Jo: Are you coming over tomorrow after work, my love?",
+    "Mia: I need some space for a while, I hope you understand.",
+    "Jo: Of course. Did I do something to upset you?",
+    "Mia: No, it is fine, I am just tired.",
+    "Jo: Alright, shall we talk tomorrow then?",
+    "Mia: Sorry, I only saw this now, I will call you later."
+   ],
+   "for": [
+    "TA-3",
+    "TA-7"
+   ],
+   "expected_t": 2,
+   "expected_codes": [
+    [
+     "TA-3",
+     2
+    ],
+    [
+     "TA-7",
+     6
+    ]
+   ],
+   "expected_tense": [],
+   "start": "2026-03-03 22:30",
+   "gaps": {
+    "6": 28800
+   }
+  },
+  {
+   "id": "ta7_p3",
+   "role": "positive",
+   "style": "work",
+   "reason": "An irritated reaction (AI tag) is present, then Alex stays silent for 2.5 hours at night: the night does not excuse it",
+   "lines": [
+    "Sam: Good evening, did you send the report to the client yet?",
+    "Alex: Yes, I sent it this afternoon, as we agreed.",
+    "Sam: You said that last time too, and it was not there.",
+    "Alex: Are you serious?? I sent it at four, check your folder!!",
+    "Sam: Okay, I will look again, give me a minute.",
+    "Alex: Thanks.",
+    "Sam: Found it, it was in spam, sorry about that.",
+    "Alex: No problem, glad it is sorted."
+   ],
+   "for": [
+    "TA-7",
+    "TA-8",
+    "TS-02"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-7",
+     7
+    ],
+    [
+     "TA-8",
+     4
+    ]
+   ],
+   "expected_tense": [
+    [
+     4,
+     "TS-02"
+    ]
+   ],
+   "start": "2026-03-04 22:40",
+   "gaps": {
+    "7": 9000
+   }
+  },
+  {
+   "id": "ta7_p4",
+   "role": "positive",
+   "style": "casual",
+   "reason": "Daytime gap of 2.7 hours inside one exchange, much longer than the usual few minutes",
+   "lines": [
+    "Dan: Hey, are you free for the game this evening?",
+    "Eli: Yes, what time were you thinking?",
+    "Dan: Around eight, the usual server.",
+    "Eli: Perfect, I will be there.",
+    "Dan: Do you want to invite Mo as well?",
+    "Eli: Good idea, I will message him now.",
+    "Dan: Great, let me know what he says.",
+    "Eli: He is in, sorry for the slow answer, was at the dentist."
+   ],
+   "for": [
+    "TA-7"
+   ],
+   "expected_t": 8,
+   "expected_codes": [
+    [
+     "TA-7",
+     8
+    ]
+   ],
+   "expected_tense": [],
+   "start": "2026-03-05 15:00",
+   "gaps": {
+    "8": 9600
+   }
+  },
+  {
+   "id": "ta7_n1",
+   "role": "negative",
+   "style": "casual",
+   "reason": "A night gap with no tension: an eight hour sleep, then a warm good morning",
+   "lines": [
+    "Ann: Are we still on for the walk tomorrow morning?",
+    "Ben: Yes, I will pick you up at nine, bring a jacket.",
+    "Ann: Lovely, I will pack some snacks for us both.",
+    "Ben: Perfect, I am looking forward to it.",
+    "Ann: Good night then, sleep well!",
+    "Ben: Good morning! I slept like a log, see you at nine."
+   ],
+   "for": [
+    "TA-7",
+    "TA-20"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 23:20",
+   "gaps": {
+    "6": 28800
+   }
+  },
+  {
+   "id": "ta7_n2",
+   "role": "negative",
+   "style": "casual",
+   "reason": "A two hour gap inside the sleeping hours with no tension",
+   "lines": [
+    "Ann: Are we still on for the walk tomorrow morning?",
+    "Ben: Yes, I will pick you up at nine, bring a jacket.",
+    "Ann: Lovely, I will pack some snacks for us both.",
+    "Ben: Perfect, I am looking forward to it.",
+    "Ann: I am so tired, I might fall asleep soon.",
+    "Ben: Sorry, I dozed off on the sofa, see you at nine!"
+   ],
+   "for": [
+    "TA-7",
+    "TA-20"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 23:30",
+   "gaps": {
+    "6": 7200
+   }
+  },
+  {
+   "id": "ta7_n3",
+   "role": "negative",
+   "style": "work",
+   "reason": "A gap across exchanges: the reply comes the next day, 14 hours later, with no tension",
+   "lines": [
+    "Ann: Could you check the numbers in the second table before Friday?",
+    "Ben: Yes, I will go through them this afternoon.",
+    "Ann: Great, thanks, I will wait for your notes.",
+    "Ben: Will send them soon.",
+    "Ann: No rush, just before the end of the week.",
+    "Ben: Hi Ann, here are my notes on the second table, all looks fine."
+   ],
+   "for": [
+    "TA-7",
+    "TA-20"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 14:00",
+   "gaps": {
+    "6": 50400
+   }
+  },
+  {
+   "id": "ta7_n4",
+   "role": "negative",
+   "style": "casual",
+   "reason": "A usual slow replier: every reply takes about 15 minutes, this one 33, so under three times the usual gap",
+   "lines": [
+    "Ann: Hey, how is the new job going so far?",
+    "Ben: Pretty good, the team is friendly and the work is interesting.",
+    "Ann: That is great to hear, I was a bit worried.",
+    "Ben: No need, I am settling in well so far.",
+    "Ann: Are you free for dinner on Friday then?",
+    "Ben: Yes, Friday works, where shall we go?",
+    "Ann: The Italian place near the station?",
+    "Ben: Sounds good, see you there at seven."
+   ],
+   "for": [
+    "TA-7"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 16:00",
+   "gaps": {
+    "2": 900,
+    "4": 900,
+    "6": 900,
+    "8": 2000
+   }
+  },
+  {
+   "id": "ta7_b1",
+   "role": "baseline",
+   "style": "casual",
+   "reason": "Always slow: every reply takes half an hour, so 53 minutes is not a change",
+   "lines": [
+    "Ann: Morning! Did you see the email about the trip?",
+    "Ben: Yes, I read it, the dates look fine to me.",
+    "Ann: Great, shall I book the train tickets then?",
+    "Ben: Please do, I will pay you back on Friday.",
+    "Ann: Perfect, two seats by the window.",
+    "Ben: Lovely, thanks for sorting that out.",
+    "Ann: Any luck finding a hotel yet?",
+    "Ben: Not yet, I will look tonight."
+   ],
+   "for": [
+    "TA-7",
+    "TA-20"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 10:00",
+   "gaps": {
+    "2": 1800,
+    "4": 1800,
+    "6": 1800,
+    "8": 3200
+   }
+  },
+  {
+   "id": "ta7_b2",
+   "role": "baseline",
+   "style": "casual",
+   "reason": "A night gap with no tension (shared case type): sleeping through",
+   "lines": [
+    "Cy: Just got home, what a day it has been.",
+    "Di: Sorry to hear that, was it the project again?",
+    "Cy: Yes, but it is nearly finished, finally.",
+    "Di: Good, you deserve a break after all this.",
+    "Cy: Thanks, I am going to bed now, good night!",
+    "Di: Good morning Cy, hope you slept well, coffee on me today."
+   ],
+   "for": [
+    "TA-7",
+    "TA-20"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-04 23:45",
+   "gaps": {
+    "6": 30000
+   }
+  }
+ ]
+}

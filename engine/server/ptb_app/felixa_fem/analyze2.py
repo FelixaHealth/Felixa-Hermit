@@ -25,7 +25,7 @@ def close_call(peak: int, evs: Sequence[dict]) -> dict:
     return {"is": on, "clear_attacks": clear, "says": CLOSE_CALL if on else None}
 
 
-def analyze(messages: Sequence[Any], candidates: Sequence[Any], profile: Any = None, gate_threshold: float | None = None, order_fallback: bool = False) -> dict:
+def analyze(messages: Sequence[Any], candidates: Sequence[Any], profile: Any = None, gate_threshold: float | None = None, order_fallback: bool = False, hold_threats: bool = False) -> dict:
     res = analyze_phase1(messages, candidates, profile, gate_threshold, order_fallback)
     res["version"] = VERSION; res["phase"] = 2; res["limits"] = LIMITS
     if res["status"] != "read":
@@ -41,7 +41,7 @@ def analyze(messages: Sequence[Any], candidates: Sequence[Any], profile: Any = N
     out = []; allp = []; allm = []
     for ex in res["exchanges"]:
         evs = [e for e in res["events"] if e["exchange_id"] == ex["exchange_id"]]
-        lo = loud.run_exchange(ex["ns"], evs, speechpos, prof, {r for r in repeat_ns if r in set(ex["ns"])})
+        lo = loud.run_exchange(ex["ns"], evs, speechpos, prof, {r for r in repeat_ns if r in set(ex["ns"])}, hold_threats)
         qu = {"people": [], "marks": []} if res.get("mode") == "order_only" else quiet.run_exchange(ex["ns"], sig, msgpos, prof)          # without times the quiet track is off: it cannot tell a missing answer from a missing clock
         marks = lo["marks"] + qu["marks"] + [{"n": e["n"], "mark": "HR", "track": "high_risk", "why": "Held for a person (safety flag on the candidate). Never changes a stage."} for e in evs if e["safety"]]
         marks.sort(key=lambda m: (speechpos.get(m["n"], 0), ["T", "I", "E", "B", "Q", "G", "HR"].index(m["mark"])))
@@ -49,7 +49,7 @@ def analyze(messages: Sequence[Any], candidates: Sequence[Any], profile: Any = N
         ou = outlook.run_exchange(ex["ns"], lo, evs, sig, qu["people"], prof)          # step P: report only, changes no stage and no mark
         reference.annotate(marks, evs)          # a name and family on the mark; no stage, mark or rule changes
         out.append({"exchange_id": ex["exchange_id"], "ns": ex["ns"], "loud": {"stage": lo["stage"], "stage_name": STAGES[lo["stage"]], "peak": lo["peak"], "peak_name": STAGES[lo["peak"]], "by_message": lo["stage_by_message"],
-                    "signs_by_message": {str(k): v for k, v in lo["signs_by_message"].items()}, "cool_downs": lo["cool_downs"], "excluded_by_profile": lo["excluded"], "close_call": close_call(lo["peak"], evs)},
+                    "signs_by_message": {str(k): v for k, v in lo["signs_by_message"].items()}, "cool_downs": lo["cool_downs"], "excluded_by_profile": lo["excluded"], "close_call": close_call(lo["peak"], evs), **({"held_threats": lo["held_threats"]} if "held_threats" in lo else {})},
                     "quiet": [{**p, "stage_name": QUIET_STAGES[p["stage"]]} for p in qu["people"]], "marks": marks, "timing": ti, "outlook": ou})
         allp += [{**p, "exchange_id": ex["exchange_id"]} for p in lo["predicates"]]; allm += [{**m, "exchange_id": ex["exchange_id"]} for m in marks]
     res["exchange_results"] = out; res["predicates"] = allp; res["marks"] = allm;

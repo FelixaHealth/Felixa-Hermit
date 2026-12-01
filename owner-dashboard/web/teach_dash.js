@@ -72,7 +72,7 @@ const TeachDash = (() => {
   function wire() {
     wireTools();
     document.querySelectorAll("[data-adj]").forEach((b) => (b.onclick = async () => {
-      try { await showChat(b.dataset.adj); S.view = "play"; S.msg = "Answer this chat yourself. Your answer replaces the others in the training file."; render(); window.scrollTo(0, 0); }
+      try { await showChat(b.dataset.adj); S.view = "play"; setHash("rate"); S.msg = "Answer this chat yourself. Your answer replaces the others in the training file."; render(); window.scrollTo(0, 0); }
       catch (e) { S.msg = e.message; render(); }
     }));
   }
@@ -81,5 +81,5 @@ const TeachDash = (() => {
     try { const [d] = await Promise.all([api("/api/teach/dashboard"), loadTools()]); S.dash = d; } catch (e) { S.msg = e.message; S.view = "play"; }
     render();
   }
-  return { html, wire, open };
+  return { html, wire, open, modelsHTML, pct, tone };
 })();

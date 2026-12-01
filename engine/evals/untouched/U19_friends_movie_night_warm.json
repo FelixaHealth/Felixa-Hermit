@@ -1,0 +1,67 @@
+{
+ "id": "U19_friends_movie_night_warm",
+ "register": "friends (a warm plan with short polite words)",
+ "setting": "friends (a warm plan with short polite words)",
+ "context": "private",
+ "messages": [
+  {
+   "who": "Ola",
+   "time": "2026-11-02T15:00:00",
+   "text": "movie night saturday? 🍿"
+  },
+  {
+   "who": "Pia",
+   "time": "2026-11-02T15:01:00",
+   "text": "yes!! my place?"
+  },
+  {
+   "who": "Ola",
+   "time": "2026-11-02T15:01:00",
+   "text": "sure, i bring snacks"
+  },
+  {
+   "who": "Quin",
+   "time": "2026-11-02T15:02:00",
+   "text": "fine by me, what movie"
+  },
+  {
+   "who": "Pia",
+   "time": "2026-11-02T15:03:00",
+   "text": "something funny pls 😂"
+  },
+  {
+   "who": "Ola",
+   "time": "2026-11-02T15:03:00",
+   "text": "ok the one with the talking dog"
+  },
+  {
+   "who": "Quin",
+   "time": "2026-11-02T15:04:00",
+   "text": "lol deal"
+  },
+  {
+   "who": "Pia",
+   "time": "2026-11-02T15:04:00",
+   "text": "8pm?"
+  },
+  {
+   "who": "Quin",
+   "time": "2026-11-02T15:05:00",
+   "text": "ok 👍"
+  },
+  {
+   "who": "Ola",
+   "time": "2026-11-02T15:05:00",
+   "text": "see you then!"
+  }
+ ],
+ "expected": {
+  "T": null,
+  "I": null,
+  "E": null,
+  "B": null,
+  "stage": 0
+ },
+ "reason": "A group plan with short lines like \"sure\", \"fine by me\", \"ok\" inside a warm stream with emojis. No cooling.",
+ "frozen": "written and committed before any code or prompt change"
+}

@@ -360,3 +360,21 @@ code{background:#f0ede5;border-radius:4px;padding:0 4px;font-size:12px}
   .tools .trow{flex-direction:column;gap:2px}.tools .trow>b{width:auto}.tools input{width:100%;box-sizing:border-box;margin:0 0 6px}
   .up .row{flex-wrap:wrap}
 }
+
+/* raters section */
+.rcard{display:block!important;border:1px solid var(--line,#d5d9e0);border-radius:10px;padding:10px 12px;margin:0 0 10px;list-style:none}
+.rtop{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.remail{word-break:break-all}.rsub{color:var(--muted);font-size:13px;margin:2px 0 6px}
+.rstat{font-size:12px;border-radius:999px;padding:2px 8px;border:1px solid currentColor}.rstat.active{color:#1f6b3a}.rstat.invited{color:#8a5a00}.rstat.removed{color:#666}
+.rpools{border:0;margin:4px 0 8px;padding:0}.rpools legend{font-size:13px;color:var(--muted);padding:0;margin-bottom:2px}
+.pbox{display:flex;gap:8px;align-items:center;min-height:32px;margin:0}.pbox input{width:18px;height:18px;flex:none;margin:0}
+.racts{display:flex;flex-wrap:wrap;gap:8px}.invform label[for=inv]{display:block;font-size:13px;color:var(--muted)}
+.linkbox{margin-top:12px;border:1px solid #2b5f8a;border-radius:10px;padding:10px 12px}.linkrow{display:flex;gap:8px}.linkrow input{flex:1;min-width:0}
+.raterlist{margin-bottom:8px}
+@media (max-width:480px){.linkrow{flex-direction:column}.racts .b,.invform .b{min-height:40px}}
+/* T-prime (T_react) on the desktop screen: the kind chooser under a message, the summary chip */
+.c-T_react{color:#8A5A00}
+.rkinds{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;padding:6px 0 4px;width:100%}
+.rk{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border:1px solid #d8d4c8;border-radius:12px;background:#fff;color:inherit;font:600 14px/1.2 inherit;cursor:pointer}
+.rk small{font-weight:500;opacity:.8}
+.rk.on{border-width:2px;border-color:#8A5A00;background:#fdf4d6}
+.rk.clr{border-style:dashed}

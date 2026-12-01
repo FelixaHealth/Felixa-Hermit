@@ -1,0 +1,67 @@
+{
+ "id": "U01_crew_status_terse_formal",
+ "register": "crew or team operations (terse, formal, jargon)",
+ "setting": "crew or team operations (terse, formal, jargon)",
+ "context": "workplace",
+ "messages": [
+  {
+   "who": "Cmdr Voss",
+   "time": "2026-11-02T06:00:00",
+   "text": "Morning status, all stations."
+  },
+  {
+   "who": "Eng Tanaka",
+   "time": "2026-11-02T06:01:00",
+   "text": "Power nominal. Battery bank two at 91 percent."
+  },
+  {
+   "who": "Med Okafor",
+   "time": "2026-11-02T06:01:00",
+   "text": "Crew vitals nominal. No reports."
+  },
+  {
+   "who": "Nav Ilves",
+   "time": "2026-11-02T06:02:00",
+   "text": "Attitude hold. Star tracker one degraded, tracker two nominal."
+  },
+  {
+   "who": "Cmdr Voss",
+   "time": "2026-11-02T06:03:00",
+   "text": "Copy. Ilves, switch to tracker two for the burn."
+  },
+  {
+   "who": "Nav Ilves",
+   "time": "2026-11-02T06:03:00",
+   "text": "Wilco."
+  },
+  {
+   "who": "Cmdr Voss",
+   "time": "2026-11-02T06:05:00",
+   "text": "Burn at 07:40. Confirm all."
+  },
+  {
+   "who": "Eng Tanaka",
+   "time": "2026-11-02T06:05:00",
+   "text": "Confirmed."
+  },
+  {
+   "who": "Med Okafor",
+   "time": "2026-11-02T06:06:00",
+   "text": "Confirmed."
+  },
+  {
+   "who": "Nav Ilves",
+   "time": "2026-11-02T06:06:00",
+   "text": "Confirmed. Negative on further items."
+  }
+ ],
+ "expected": {
+  "T": null,
+  "I": null,
+  "E": null,
+  "B": null,
+  "stage": 0
+ },
+ "reason": "Short formal status lines and radio words (copy, negative, wilco) are the crew's normal register. Nobody cools, nobody is blamed.",
+ "frozen": "written and committed before any code or prompt change"
+}
