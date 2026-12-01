@@ -40,10 +40,39 @@ A chat can be S0 and Q2 at once. The track reports a pattern ("consistent with b
 - **The cooling and withdrawal indicators** (less effort, less warmth, more distance, withheld engagement, a late reply, silence, reduced reciprocity, initiative drop) are the closest relatives of the quiet track (Q1 to Q3, ignored, frozen out, shut out), and of the early warning mark W (two signs while the loud track is S0 or S1). They are not wired to the quiet track in code today.
 - **The pre-toxic behaviour families** (14 families, 131 behaviours, such as passive aggression, silence and withdrawal, guilt and pressure, push and pull) drive the signs, S1 and S2. The tense attributes and the passive-aggressive signs in section 4 are the same ground, read per message.
 
-### 0.6 What does not fit yet (open for the owner)
-- The written S1 rule says "only mild signs (strength 1), no reply". That was written before T became an action-reaction pair, and a T′ is by definition a reply. The rules keep T′ replies at S1 as long as they are not hostile acts. The rule's wording should be updated to "mild signs and tense replies, no hostile act".
+### 0.6 What stays as written, and what is open
+- **S1 stays a mild-sign stage** (owner, 2026-12-01). A T′ is a mild sign too, so it stays at S1. The only part of the written S1 rule to review is the words "no reply", which came from before T became an action-reaction pair.
+- **T does not always need T′.** A clear cooling action stands as T alone. T′ appears only when a reply or a later message visibly shows a tense signal, and it cannot exist without a T.
 - The tension layer places T through its own rule (`felixa_fem/tension.py`) and the stage of T stays 1. It does not yet feed the quiet track or W.
 - Nothing about the mapping of T and T′ to the stages is confirmed in practice yet; it follows the engine's written rules.
+
+### 0.7 I, the incident, and how it differs from T and T′
+**I is the first message where a person becomes the target:** blamed, belittled, threatened, or pressed against a clear no. It is the first message at S2 (a hostile incident, at least one clear act at strength 2 or more). It repeats as `I_more`. It can share a message with E and with T′, never with T.
+
+**Test:** is a person now the target?
+
+**I indicators (not yet confirmed in research or in practice).** They come from the engine's act signs (aims at the person, contempt, pressure) and from the original Felixa high attributes (Aggressive, Judgmental, Disrespectful, Rude).
+| Code | Indicator | Exact signs |
+|---|---|---|
+| IA-1 | Aims at the person | what they did becomes who they are: "you're lazy", "typical you", "you always", "you never" |
+| IA-2 | Contempt | mocking, sneering, put-downs, name-calling, belittling: "nobody asked" with an insult, "sure, genius" aimed at them |
+| IA-3 | Blame | fault assigned to a person: "this is your fault", "you ruined it" |
+| IA-4 | Pressure | a demand repeated or made stronger after a no or not now; an ultimatum; asking again after a clear step back; the strongest case follows a clear refusal |
+| IA-5 | A threat of consequence | an if-then message with a harsh consequence ("do this or I will..."); a threat of physical harm is also High Risk, held for review |
+| IA-6 | A rude or disrespectful tone aimed at the person | rude commands, capitals aimed at them, shouting at the person |
+
+**How I differs from T and T′**
+| | T (tension, the action) | T′ (the reaction) | I (the incident) |
+|---|---|---|---|
+| About | the mood cooling, or a message that sets the next person off | the sender's own state or the situation | a person, addressed or named |
+| Content | less effort, less warmth, distance, withheld engagement, a limit or a no, a tense tone | upset, irritated, sarcastic, confused, defensive, withdrawn | blame, contempt, pressure, threat, aims at the person |
+| Stage | S1 | S1, mild | S2 or higher |
+| Question | did the warmth drop, or does a reply show a tense signal? | does this message show a tense signal? | is a person now the target? |
+| Frequency | once | repeats | first is I, repeats are `I_more` |
+| Shares a message with | never I or E | I, E or D | T′ and E, never T |
+| Example | "I told you I'm busy." | "ugh, again?" | "you never listen, you're useless" |
+
+**The rule at the border.** A veiled dig that names or addresses no one stays T′ (sarcasm, passive-aggressive). Mockery aimed at a named or addressed person is I. An angry or indignant reply that attacks the person is I. A plea that follows a clear no counts as pressure (I) from the person asking. Gottman files mocking sarcasm and eye-rolling under contempt (an attack), so this border is the part most open to challenge.
 
 ## 1. Definitions
 - **T (tension)** is the first action-reaction pair where the mood cools and nobody is attacked yet.
