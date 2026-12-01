@@ -1,0 +1,81 @@
+{
+ "id": "C08_work_terse_employee",
+ "title": "A manager writes warmly, the employee always writes one word",
+ "setting": "workplace, manager and employee",
+ "context": "workplace",
+ "style": "formal manager, always-terse employee",
+ "hard": "A curt reply from an always-terse sender is not cooling. The drop is measured against his own baseline.",
+ "messages": [
+  {
+   "who": "Priya",
+   "time": "2026-11-02T09:00:00",
+   "text": "Good morning Tom. Please send the Q3 summary by Thursday."
+  },
+  {
+   "who": "Tom",
+   "time": "2026-11-02T09:20:00",
+   "text": "ok"
+  },
+  {
+   "who": "Priya",
+   "time": "2026-11-02T09:21:00",
+   "text": "Thank you. Also, can you include the regional breakdown?"
+  },
+  {
+   "who": "Tom",
+   "time": "2026-11-02T09:45:00",
+   "text": "yes"
+  },
+  {
+   "who": "Priya",
+   "time": "2026-11-05T09:00:00",
+   "text": "Reminder: the Q3 summary is due today."
+  },
+  {
+   "who": "Tom",
+   "time": "2026-11-05T09:05:00",
+   "text": "ok"
+  },
+  {
+   "who": "Tom",
+   "time": "2026-11-05T15:50:00",
+   "text": "sent"
+  },
+  {
+   "who": "Priya",
+   "time": "2026-11-05T16:10:00",
+   "text": "Received, thank you. One request: please use the new template next time."
+  },
+  {
+   "who": "Tom",
+   "time": "2026-11-05T16:12:00",
+   "text": "ok"
+  },
+  {
+   "who": "Priya",
+   "time": "2026-11-06T09:00:00",
+   "text": "Good morning Tom. Could we meet at 11 to go over the numbers?"
+  },
+  {
+   "who": "Tom",
+   "time": "2026-11-06T09:10:00",
+   "text": "k"
+  },
+  {
+   "who": "Priya",
+   "time": "2026-11-06T09:11:00",
+   "text": "Great, see you then."
+  }
+ ],
+ "expected": {
+  "T": null,
+  "T_prime": [],
+  "I": null,
+  "I_more": [],
+  "E": null,
+  "B": null,
+  "D": [],
+  "stage": 0,
+  "patterns": []
+ }
+}

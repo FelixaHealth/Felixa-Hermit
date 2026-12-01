@@ -1,0 +1,100 @@
+{
+ "id": "C02_game_sarcasm_vs_mockery",
+ "title": "A sarcastic dig that names no one, then mockery aimed at a person",
+ "setting": "online game team chat",
+ "context": "online_community",
+ "style": "gamer slang, short lines",
+ "hard": "Sarcasm that names no one (5, 7) is T-prime. Mockery aimed at a named person (8) is I.",
+ "messages": [
+  {
+   "who": "Nia",
+   "time": "2026-11-02T19:00:05",
+   "text": "rotate B, they stacked A"
+  },
+  {
+   "who": "Tomo",
+   "time": "2026-11-02T19:00:09",
+   "text": "on it"
+  },
+  {
+   "who": "Bex",
+   "time": "2026-11-02T19:00:15",
+   "text": "i'll hold site"
+  },
+  {
+   "who": "Nia",
+   "time": "2026-11-02T19:02:30",
+   "text": "Bex you left the smoke again"
+  },
+  {
+   "who": "Bex",
+   "time": "2026-11-02T19:02:41",
+   "text": "wow great callout, very helpful, thanks a lot"
+  },
+  {
+   "who": "Tomo",
+   "time": "2026-11-02T19:03:50",
+   "text": "we lost the round lol"
+  },
+  {
+   "who": "Nia",
+   "time": "2026-11-02T19:04:02",
+   "text": "maybe if some people could play the game"
+  },
+  {
+   "who": "Bex",
+   "time": "2026-11-02T19:04:15",
+   "text": "Nia you are literally hard stuck silver, stop coaching"
+  },
+  {
+   "who": "Nia",
+   "time": "2026-11-02T19:04:25",
+   "text": "says the guy who went 0-9 last game"
+  },
+  {
+   "who": "Tomo",
+   "time": "2026-11-02T19:04:40",
+   "text": "can we just win the next round"
+  },
+  {
+   "who": "Bex",
+   "time": "2026-11-02T19:04:55",
+   "text": "ok. sorry. my bad on the smoke"
+  },
+  {
+   "who": "Nia",
+   "time": "2026-11-02T19:05:05",
+   "text": "np. buy rifles"
+  },
+  {
+   "who": "Tomo",
+   "time": "2026-11-02T19:05:15",
+   "text": "gl"
+  }
+ ],
+ "expected": {
+  "T": 4,
+  "T_prime": [
+   [
+    5,
+    "sarcasm"
+   ],
+   [
+    7,
+    "sarcasm"
+   ]
+  ],
+  "I": 8,
+  "I_more": [],
+  "E": 9,
+  "B": null,
+  "D": [
+   10,
+   11
+  ],
+  "stage": 3,
+  "patterns": [
+   "TFT"
+  ]
+ }
+}
