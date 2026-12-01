@@ -31,7 +31,13 @@ def marks_from_result(res: dict, n: int) -> dict:
             hr.add(i)
         elif int(m.get("stage", 0)) >= 2 and m.get("counted", True) and not m.get("game_banter"):
             tox.add(i)
-    return marks_from_stages(fem, sorted(tox), sorted(hr))
+    out = marks_from_stages(fem, sorted(tox), sorted(hr))
+    tension = (res.get("fem") or {}).get("tension") or {}
+    if tension.get("applied"):          # the tension layer was ON and a tense signal moved T (engine/server/ptb_app/felixa_fem/tension.py): T is that mark, not the first message at stage 1. Nothing else changes.
+        t = next((int(m["n"]) - 1 for m in (res["fem"].get("marks") or []) if m.get("mark") == "T" and m.get("source") == "tension"), None)
+        if t is not None and 0 <= t < n:
+            out["T"] = t
+    return out
 
 
 def marks_from_stages(fem: list[int], tox=(), hr=()) -> dict:

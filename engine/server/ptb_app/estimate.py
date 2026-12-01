@@ -74,14 +74,14 @@ def check_calls(r: int, mode: str) -> float:
     return min(float(CHECK_CAP.get(mode, CHECK_CAP["screening"])), CHECK_BASE.get(mode, 4.0) + CHECK_PER_READ.get(mode, 0.08) * r) if r else 0.0
 
 
-def seconds(n: int, engine_key: str, model: str | None, mode: str, substantive: int | None = None, tracks: int = 0, categories: bool = True, tracks_model: str | None = None, empathy: bool = False) -> float:
+def seconds(n: int, engine_key: str, model: str | None, mode: str, substantive: int | None = None, tracks: int = 0, categories: bool = True, tracks_model: str | None = None, empathy: bool = False, tension: bool = False) -> float:
     """About how many seconds a run takes. `categories` False: no category is taken under consideration, so the AI reads only the Tracks (no reading, no second look, no checks, no big picture)."""
     mode = normalise_mode(mode)
     if engine_key == "rules": return 0.5 + 0.0005 * n
-    if not categories: return FIXED_S + PER_MESSAGE_S * n + track_work(n, engine_key, tracks, empathy, model, tracks_model) / max(1, config.ai_parallel(engine_key)) * OVERHEAD
+    if not categories: return FIXED_S + PER_MESSAGE_S * n + (track_work(n, engine_key, tracks, empathy, model, tracks_model) + tension_work(n, engine_key, model, tension)) / max(1, config.ai_parallel(engine_key)) * OVERHEAD
     r = reads(n, engine_key, mode, substantive); a, s, c, k = call_seconds(engine_key, model)
     windows = r / MESSAGES_PER_WINDOW[mode] + (r / SECOND_READ_PER_WINDOW if mode == "in_depth" else 0.0)
-    work = windows * a + r * s * PASSES[mode] + check_calls(r, mode) * (k + THINKING_SECONDS[mode]) + track_work(n, engine_key, tracks, empathy, model, tracks_model)
+    work = windows * a + r * s * PASSES[mode] + check_calls(r, mode) * (k + THINKING_SECONDS[mode]) + track_work(n, engine_key, tracks, empathy, model, tracks_model) + tension_work(n, engine_key, model, tension)
     return FIXED_S + PER_MESSAGE_S * n + work / max(1, config.ai_parallel(engine_key)) * OVERHEAD + (c if r else 0.0)
 
 
@@ -161,6 +161,28 @@ def track_work(n: int, engine_key: str, tracks: int, empathy: bool, model: str |
     return calls * track_call_seconds(engine_key, model, chosen)
 
 
+# ---- the tension layer (tension_ai, only with the Hermit reader and the setting ON) ----------------------------------------------------------------------------------------------------------------------
+# One more reading pass: windows of TENSION_MESSAGES messages (tension_ai.WINDOW) with the same dense answer as the other Hermit layers, so a call takes the time of a Tracks call (TRACK_SECONDS; NOT measured for this prompt). OFF: nothing is added.
+TENSION_MESSAGES = 30.0
+TENSION_CHARS_BASE = 3200               # the instructions of a call (tension_ai.system_prompt, about 2,700 characters) and the fixed words around the chat (480); tests/test_tension_layer.py keeps this near the real length
+TENSION_CHARS_PER_MESSAGE = TRACK_CHARS_PER_MESSAGE
+
+
+def tension_calls(n: int, engine_key: str, tension: bool) -> float:
+    """The calls of the tension layer: one for each window of TENSION_MESSAGES messages read. 0 when the layer is OFF or the engine is the word rules."""
+    return math.ceil(track_reads(n) / TENSION_MESSAGES) if (tension and engine_key != "rules" and n > 0) else 0.0
+
+
+def tension_chars(n: int, engine_key: str, tension: bool) -> float:
+    calls = tension_calls(n, engine_key, tension)
+    return calls * TENSION_CHARS_BASE + track_reads(n) * TENSION_CHARS_PER_MESSAGE if calls else 0.0
+
+
+def tension_work(n: int, engine_key: str, model: str | None, tension: bool) -> float:
+    """Seconds of calls, one after the other, of the tension layer (the model of the run reads it)."""
+    return tension_calls(n, engine_key, tension) * TRACK_SECONDS.get((engine_key, known_model(engine_key, model)), TRACK_SECONDS[("claude_cli", "haiku")])
+
+
 # ---- the price of one evaluation ----------------------------------------------------------------------------------------------------------------------------------------------------------
 # US dollars per million tokens (input, output), from the price pages of the two companies (checked 2026-11-01; prices change). The Claude command uses the person's Claude login: its row is the same
 # as the API price of the same model, which is what the run would cost, and the person's plan may cover it. The local Felixa PTB engine and the word rules are free.
@@ -184,7 +206,7 @@ def input_chars(r: int, mode: str) -> float:
     return pts[-1][1]
 
 
-def cost(n: int, engine_key: str, model: str | None, mode: str, substantive: int | None = None, tracks: int = 0, tracks_model: str | None = None, empathy: bool = False) -> dict | None:
+def cost(n: int, engine_key: str, model: str | None, mode: str, substantive: int | None = None, tracks: int = 0, tracks_model: str | None = None, empathy: bool = False, tension: bool = False) -> dict | None:
     """{usd, text}: about what one run costs for n messages in scope, or None for the word rules. Free for the local engine. `tracks`: how many tracks are ticked (the Tracks pass adds its own calls)."""
     if engine_key == "rules": return None
     if engine_key == "ollama": return {"usd": 0.0, "text": "free, on this computer"}
@@ -193,6 +215,8 @@ def cost(n: int, engine_key: str, model: str | None, mode: str, substantive: int
     chars = input_chars(reads(n, engine_key, mode, substantive), mode)
     tin = chars / CHARS_PER_TOKEN; tout = tin * OUTPUT_SHARE * OPENAI_REASONING_EXTRA
     usd = (tin * price[0] + tout * price[1]) / 1e6
+    if tension:                                                                 # the tension layer is read by the model of the run
+        tin_n = tension_chars(n, engine_key, tension) / CHARS_PER_TOKEN; usd += (tin_n * price[0] + tin_n * OUTPUT_SHARE * OPENAI_REASONING_EXTRA * price[1]) / 1e6
     tchars = track_chars(n, engine_key, others(tracks, empathy)) + empathy_chars(n, engine_key, empathy)
     if tchars:                                                                  # the Tracks pass is priced at the model that reads it (the stronger model of the engine), not at the model of the run
         tp = PRICE_PER_MTOK.get((engine_key, known_model(engine_key, track_model(engine_key, model, tracks_model)))) or price
@@ -228,9 +252,9 @@ def look_cost(chars: int, windows: int, checks: int, engine_key: str, model: str
     return {"usd": round(usd, 4), "text": "less than $0.01" if usd < 0.01 else f"about ${usd:.2f}"}
 
 
-def one(n: int, engine_key: str, model: str | None, mode: str, substantive: int | None = None, tracks: int = 0, tracks_model: str | None = None, empathy: bool = False) -> dict:
-    s = seconds(n, engine_key, model, mode, substantive, tracks, tracks_model=tracks_model, empathy=empathy); r = reads(n, engine_key, mode, substantive)
-    return {"cost": cost(n, engine_key, model, mode, substantive, tracks, tracks_model, empathy), "mode": mode, "ai_reads": r, "seconds": int(round(s)), "minutes": max(1, math.ceil(s / 60.0)), "text": words(s) + " for your chat", "first_results_seconds": max(1, int(math.ceil(0.5 + 2 * PER_MESSAGE_S * n)))}
+def one(n: int, engine_key: str, model: str | None, mode: str, substantive: int | None = None, tracks: int = 0, tracks_model: str | None = None, empathy: bool = False, tension: bool = False) -> dict:
+    s = seconds(n, engine_key, model, mode, substantive, tracks, tracks_model=tracks_model, empathy=empathy, tension=tension); r = reads(n, engine_key, mode, substantive)
+    return {"cost": cost(n, engine_key, model, mode, substantive, tracks, tracks_model, empathy, tension), "mode": mode, "ai_reads": r, "seconds": int(round(s)), "minutes": max(1, math.ceil(s / 60.0)), "text": words(s) + " for your chat", "first_results_seconds": max(1, int(math.ceil(0.5 + 2 * PER_MESSAGE_S * n)))}
 
 
 def ai_limit(substantive: int) -> dict:
@@ -244,14 +268,15 @@ def ai_limit(substantive: int) -> dict:
     return {"max_messages": cap, "substantive": int(substantive), "over": over, "text": text, "suggest": {"volume": {"mode": "last", "n": cap}} if over else None}
 
 
-def for_chat(n: int, engine_key: str, model: str | None = None, substantive: int | None = None, tracks: int = 0, tracks_model: str | None = None, empathy: bool = False) -> dict:
+def for_chat(n: int, engine_key: str, model: str | None = None, substantive: int | None = None, tracks: int = 0, tracks_model: str | None = None, empathy: bool = False, tension: bool = False) -> dict:
     """{messages_in_scope, engine, modes: {screening: {...}, in_depth: {...}}, ai_limit} for a chat of n messages in scope. The word rules have no modes: one entry under `rules`. `tracks`: how many tracks are ticked; with an AI
     engine they add the calls of the Tracks pass to the time and the price (the answer has `tracks` with the extra seconds and what the pass reads)."""
     sub = substantive if substantive is not None else math.ceil(PLAYABLE * max(0, n))
     if engine_key == "rules":
         s = seconds(n, "rules", None, config.DEFAULT_MODE)
         return {"messages_in_scope": n, "engine": engine_key, "modes": {}, "rules": {"seconds": int(round(s)), "text": words(s) + " for your chat"}, "ai_limit": ai_limit(sub)}
-    out = {"messages_in_scope": n, "engine": engine_key, "modes": {m: one(n, engine_key, model, m, substantive, tracks, tracks_model, empathy) for m in config.MODES}, "ai_limit": ai_limit(sub)}
+    out = {"messages_in_scope": n, "engine": engine_key, "modes": {m: one(n, engine_key, model, m, substantive, tracks, tracks_model, empathy, tension) for m in config.MODES}, "ai_limit": ai_limit(sub)}
+    if tension: out["tension"] = {"calls": int(tension_calls(n, engine_key, tension)), "extra_seconds": int(round(tension_work(n, engine_key, model, tension) / max(1, config.ai_parallel(engine_key))))}
     if tracks: out["tracks"] = {"ticked": tracks, "model": track_model(engine_key, model, tracks_model), "reads": track_reads(n), "calls": int(math.ceil(track_calls(n, engine_key, others(tracks, empathy)) + empathy_calls(n, engine_key, empathy))), "extra_seconds": int(round(track_work(n, engine_key, tracks, empathy, model, tracks_model) / max(1, config.ai_parallel(engine_key))))}
     return out
 
