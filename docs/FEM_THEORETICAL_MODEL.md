@@ -20,7 +20,7 @@ Three features define the concept.
 2. **It has direction.** Escalation moves toward more intensity, a wider issue, more participants, or a smaller chance of repair. Calming (D) moves the other way.
 3. **It is a tendency.** One step can be followed by a stronger step. Research shows that reciprocity exists and that spirals occur, and it also shows that many exchanges stop, repair or fade after one or two steps (Section 7). The model therefore says "can be followed by" and treats each transition as something to test.
 
-The unit of observation is the **message**. The unit of interpretation is the **exchange**: a run of messages between the same people with no gap of more than three hours. Each mark describes what one message does inside its exchange. It says nothing about what the sender is like.
+The unit of observation is the **message**. The unit of interpretation is the **exchange**: a run of messages between the same people with no gap of more than three hours (an unanswered tension keeps the exchange open; see section 5, point 4). Each mark describes what one message does inside its exchange. It says nothing about what the sender is like.
 
 ## 2. The model in one chain
 
@@ -121,7 +121,7 @@ Three further measures stay outside the stages so they do not mix.
 | TA-4 | Withheld engagement | a direct question goes unanswered, the subject changes, no question comes back, or the answer stays vague ("maybe", "we'll see") |
 | TA-5 | Flat or negative evaluation | "it's fine", "not my problem", a dig that names no one |
 | TA-6 | A limit or a no after a warm stretch | "not now", "I can't", "please stop asking" (a refusal is not an attack) |
-| TA-7 | A late reply | a gap at least three times the sender's usual gap, measured inside one exchange |
+| TA-7 | A late reply | a gap at least three times the sender's usual gap, measured inside one exchange. Once tension is present, an unanswered message counts at any hour |
 | TA-8 | A tense attribute on the sender | the sender's own message carries one of the six tense kinds (see 4.2) without attacking a person |
 
 Further candidate indicators (message flooding, repetition, a switch of channel, a shift from first name to formal address, third-party pull, unilateral closing, a drop in reciprocity or initiative) widen the list. They stay candidates until the research on each one is complete.
@@ -239,7 +239,7 @@ Apply these questions in order to a message.
 1. **Baseline first.** Cold, curt or late means different from this person's usual. A terse writer does not trigger TA-1 by being terse.
 2. **Visible indicator required.** Without a text sign on the action side and without a reaction, no T applies.
 3. **Two sides.** The action and the reaction are read from both writers. Both can carry tense attributes.
-4. **Time.** Reply gaps are measured inside one exchange (a gap above three hours starts a new exchange). A gap that falls inside a person's usual sleeping hours is not read as delay while no tension is present. When tension is already present in the exchange, a long gap counts as withdrawal at any hour.
+4. **Time and unanswered tension.** Reply gaps are measured inside one exchange (a gap above three hours starts a new exchange). While no tension is present, a gap that falls inside a person's usual sleeping hours counts as ordinary rest and is not read as delay. **Once tension is present, the model assumes that tension keeps building while nobody answers.** A silence after T, T′ or I counts as part of the build-up at any hour, the sleeping-hours exception stops applying, and the exchange stays open past the three-hour limit until someone answers or the chat ends. The unanswered gap itself is read as a sign of withdrawal (TA-7) and as a possible Q1 (ignored) signal on the quiet track.
 5. **Stance and target.** A sign counts when the message is read as meant, has a known target, and the words are in the message. Quotes, reported speech and jokes between friends carry no sign.
 6. **Strength.** Each sign has a strength from 0 to 3. The stage rules use strength and group, never a sum of points, so every stage can be recomputed by hand.
 7. **A reader proposes, a rule decides.** A reader (a rule-based detector or a language model) proposes the signs from the text. Fixed rules decide the stage. The same reading rules apply to a chat read by anyone.
@@ -298,7 +298,7 @@ Gottman's studies of couples find that four behaviours (criticism, contempt, def
 *Mapping.* Criticism (aims at the person) and contempt are the act signs behind I (S2). Defensiveness corresponds to hit back (E). Stonewalling corresponds to the quiet track and to the withdrawal indicators of T (TA-4, TA-7).
 *Limits.* The sample is married couples in a lab. Prediction accuracy drops sharply on cross-validation (Heyman and Slep, 2001). One long-term follow-up of newlyweds did not find that anger, active listening or reciprocated negative affect predicted outcomes. The cascade is not a strict order in text.
 
-**Withdrawal and silence.** Withdrawal during conflict predicts lower satisfaction, and punitive withdrawal slows recovery (Prager and colleagues, 2019, a 21-day diary study of 115 cohabiting partners). A meta-analysis of 74 studies links the demand-withdraw pattern to worse individual, relational and communicative outcomes. The silent treatment threatens belonging, self-esteem and control (Williams and colleagues, 1998). People who are ostracised go on to write more provoking messages. A short enforced pause between provocation and the chance to aggress reduced aggression in a 2024 study of couples. A pause can also calm. These findings support treating a long silence after tension as withdrawal (TA-7) and also warn that silence alone is ambiguous. The model therefore reads silence only against tension that is already present.
+**Withdrawal and silence.** Withdrawal during conflict predicts lower satisfaction, and punitive withdrawal slows recovery (Prager and colleagues, 2019, a 21-day diary study of 115 cohabiting partners). A meta-analysis of 74 studies links the demand-withdraw pattern to worse individual, relational and communicative outcomes. The silent treatment threatens belonging, self-esteem and control (Williams and colleagues, 1998). People who are ostracised go on to write more provoking messages. A short enforced pause between provocation and the chance to aggress reduced aggression in a 2024 study of couples. A pause can also calm. These findings support treating a long silence after tension as withdrawal (TA-7) and also warn that silence alone is ambiguous. The model therefore reads silence as a build-up only when tension is already present, and in that case assumes the tension keeps growing while nobody answers. A silence with no earlier tension, such as a night's sleep, carries no mark.
 
 ### 7.3 Negative reciprocity
 
@@ -429,7 +429,7 @@ The thresholds for the indicators need to change by setting. A one-word reply is
 4. **"Can be followed by".** Reciprocity is well supported, but several studies find retaliation without further escalation, and some find spirals relatively uncommon. The model asserts a tendency and treats each transition as a prediction to test.
 5. **The cooling stage.** Research supports the action-reaction pair for negative acts. A cooling that carries no attack (T) is the least tested part. No source tests the rule "no visible reaction, no T".
 6. **Sarcasm.** Gottman files mocking sarcasm under contempt. The model keeps covert sarcasm that names no one in T′ and moves mockery aimed at a person into I. Sarcasm studies are mixed (it can mute or sharpen, and cultures read it differently).
-7. **Silence and sleeping hours.** The rule that ignores sleeping-hours gaps when no tension is present is a design choice. No study tests it.
+7. **Silence and sleeping hours.** Two rules rest on assumption. A sleeping-hours gap carries no meaning while no tension is present, and an unanswered tension keeps building. The second follows the withdrawal and ostracism findings (7.2), and no study tests either rule in chat. A silence after tension can also be a calming pause, which the model cannot tell from withdrawal by the text alone.
 8. **Numerical thresholds** (half the usual length, four words, three times the usual gap, a window of five messages, three messages for the reaction) are starting values with no source. They need calibration for each setting.
 9. **Unit and generality.** Most evidence comes from couples, children, workplaces and game chat. Studies of group chat in general are few. The model does not claim to hold in every language, culture or platform.
 10. **No accuracy claim.** The model describes what to look for and why. It reports no accuracy, and any figure needs a frozen test on a set the designers have not seen.
