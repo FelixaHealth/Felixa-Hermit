@@ -761,3 +761,7 @@ Lesson 3 is the one with the clearest fix. Lesson 1 is fixed for friendly banter
 
 ### 9b.9 Files
 Fixes: `engine/server/ptb_app/escalation_ai.py` (prompt options), `tension_ai.py` (v1 and v2), `felixa_fem/refusals.py`, `felixa_fem/banter.py`, `felixa_fem/actions.py` (`fixes`), `fem_adapter.py`, `config.py`, `main.py`, `pipeline.py`, `hermit_reader.py`. Tests: `engine/tests/test_tension_fixes.py` (hash of the default and v1 and v2 prompts, an OFF-identical run, the refusal reader, the pressure guard on three made-up chats, the banter guard, the action fixes). Runs: `engine/evals/fixes/run_set.py` and `score_set.py` (the 12 cases and the 24 untouched chats), `engine/tests/eval_indicators.py --options ... --tension-prompt ...` (the 164 chats). Untouched chats: `engine/evals/untouched/`. Numbers: `engine/evals/fixes/results/`.
+
+
+## 9c. The finalised model text (option `model_v2`, made-up chats, 2026-12-01)
+A third practice test checks the rules that the finalised model text adds (the quiet track in four forms, the kind of I, a threat that stands alone, pursuit and the delay rule). 24 new made-up chats with frozen expected values were written and committed before any code or prompt change. The method, the numbers, the misses and the limits are in `docs/MODEL_V2_PRACTICE.md`; the files are in `engine/evals/model_v2/`. It is a practice test of whether each rule does what it says. It is not an accuracy figure.

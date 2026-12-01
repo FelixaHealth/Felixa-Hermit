@@ -116,6 +116,23 @@ def who_presses(chosen: bool | None = None) -> bool:
     return _switch(chosen, "PTB_WHO_PRESSES")
 
 
+MODEL_V2_PARTS = ("prompt", "threat", "pursuit", "delay", "quiet")          # the five parts of the option `model_v2` (docs/MODEL_V2_PRACTICE.md); each can be asked for alone with `model_v2_parts`
+
+
+def model_v2(chosen: bool | None = None) -> bool:
+    """The reading of the finalised Felixa Escalation Model (docs/FEM_THEORETICAL_MODEL.md, sections 2 to 5 and 10): the escalation prompt covers asking again after a request for space and an announced pause, the kind of I (image or freedom) is reported,
+    a threat alone does not raise the stage, pursuit after a no or a request for space is I and check-ins in a pair can place T, the delay rule carries tension over any gap, and the quiet track has its four forms (exclusion, withdrawal, push and pull, calming pause).
+    OFF by default: with it OFF the result is the old one exactly. `chosen` is engine.model_v2; left out, PTB_MODEL_V2=1 asks. Needs the Hermit reader."""
+    return _switch(chosen, "PTB_MODEL_V2")
+
+
+def model_v2_parts(chosen: list | tuple | None = None) -> tuple[str, ...]:
+    """Which parts of `model_v2` are switched on (only read when model_v2 is ON). None or an empty list: all five. A list wins; left out, PTB_MODEL_V2_PARTS (comma separated names) is asked. A name that does not exist is dropped."""
+    names = [str(x).strip().lower() for x in chosen] if isinstance(chosen, (list, tuple)) else [x.strip().lower() for x in (os.getenv("PTB_MODEL_V2_PARTS") or "").split(",") if x.strip()]
+    keep = tuple(p for p in MODEL_V2_PARTS if p in names)
+    return keep or MODEL_V2_PARTS
+
+
 def action_fixes(chosen: bool | None = None) -> bool:
     """The fixes of the action indicators: TA-1 leaves out polite closers and thanks and needs a bid for a curt word, TA-6 has a fixed refusal reader, an apology does not cancel a weak indicator. OFF by default (engine.action_fixes, PTB_ACTION_FIXES). Only used when the tension layer is ON."""
     return _switch(chosen, "PTB_ACTION_FIXES")

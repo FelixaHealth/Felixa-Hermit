@@ -124,6 +124,8 @@ class EngineIn(Strict):
     spam_not_attack: Optional[bool] = None                  # the escalation prompt says repetition and pings with no insult, blame or threat are not an attack. OFF by default; needs reader "hermit" (PTB_SPAM_NOT_ATTACK)
     who_presses: Optional[bool] = None                      # pressure is by the person who asks again after a no; a refusal is a boundary (escalation prompt wording and a rule guard). OFF by default; needs reader "hermit" (PTB_WHO_PRESSES)
     action_fixes: Optional[bool] = None                     # fixes of the action indicators (TA-1 polite closers, TA-6 refusal reader, an apology does not cancel). OFF by default; only used with the tension layer ON (PTB_ACTION_FIXES)
+    model_v2: Optional[bool] = None                         # the finalised model text (docs/FEM_THEORETICAL_MODEL.md): prompt wording, kind of I, threat alone, pursuit, delay rule and the four forms of the quiet track. OFF by default; needs reader "hermit" (PTB_MODEL_V2)
+    model_v2_parts: Optional[list[Literal["prompt", "threat", "pursuit", "delay", "quiet"]]] = Field(None, max_length=5)      # which parts of model_v2 are on; left out, all five. Only used with model_v2 ON (PTB_MODEL_V2_PARTS)
     tension_prompt: Optional[Literal["v1", "v2"]] = None    # the tension layer's instructions: v1 (first prompt) or v2 (baseline guard, 14C). Left out: v2 when the layer is ON (PTB_TENSION_PROMPT). Only used with the layer ON
     tracks_model: Optional[str] = Field(None, max_length=120, pattern=r"^[A-Za-z0-9._:/\-]+$")      # the model the person chose to read the Tracks (tracks_models.py). Left out, the suggested one reads them. Ignored by the word rules.
 
@@ -530,10 +532,11 @@ def create_app() -> FastAPI:
             eng["reader"] = "hermit"
             if e.tension_layer is not None: eng["tension_layer"] = e.tension_layer
             if e.tension_indicators is not None: eng["tension_indicators"] = list(e.tension_indicators)
-            for opt in ("banter_guard", "spam_not_attack", "who_presses", "action_fixes", "tension_prompt"):
+            for opt in ("banter_guard", "spam_not_attack", "who_presses", "action_fixes", "model_v2", "tension_prompt"):
                 if getattr(e, opt) is not None: eng[opt] = getattr(e, opt)
+            if e.model_v2_parts is not None: eng["model_v2_parts"] = list(e.model_v2_parts)
         elif e.tension_layer: return None, err(400, "tension_needs_hermit", "The tension layer works with the Hermit reader only.")
-        elif any(getattr(e, opt) for opt in ("banter_guard", "spam_not_attack", "who_presses", "action_fixes")) or e.tension_prompt: return None, err(400, "options_need_hermit", "These options work with the Hermit reader only.")
+        elif any(getattr(e, opt) for opt in ("banter_guard", "spam_not_attack", "who_presses", "action_fixes", "model_v2")) or e.tension_prompt: return None, err(400, "options_need_hermit", "These options work with the Hermit reader only.")
         if e.key == "ollama":
             models = callers.ollama_models()
             if models is None: return None, err(400, "ollama_unavailable", callers.plain("ollama_unreachable") + " Start Ollama, or choose Word rules.")
