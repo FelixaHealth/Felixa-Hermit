@@ -1,0 +1,30 @@
+# Tense signals: how T is read (owner-confirmed 2026-12-01)
+
+**T, tension,** is the first message where the mood cools, or where the next person starts to show a tense signal because of what was said. The tense signals come from the original Felixa attribute list (13 attributes in `felixa_classifier_v41.py`, kept in the owner's Drive). The owner confirmed five of the 13, and one new signal.
+
+| Tense signal | Original Felixa attribute | What it looks like in a reply |
+|---|---|---|
+| Upset or anxious | Neurotic | worry, hurt, spiralling negativity, "I always mess up", over-apologising |
+| Irritated | Agitated | short sharp replies, capitals, runs of ! or ?, "whatever" |
+| Passive-aggressive tone or attempt | Sarcasm | veiled dig, sulky agreement, "sure, if you say so", agreement wording with a negative tone |
+| Derailing, dismissive | Ignorant | off-topic answer, ignores the question, shrugs it off |
+| Self-centred | Ego-centric | turns it to oneself, "what about me", claims the spotlight |
+| Confused | new (not in the original 13) | "what do you mean?", "why are you saying that?", "are you mad?" |
+
+The other eight original attributes do not make T. Polite, Funny, Empathetic and Encouraging are positive. Aggressive, Judgmental, Disrespectful and Rude are attacks and belong to I and E.
+
+## The rule
+1. A message carries a tense signal when its wording shows one of the six above. The AI proposes the signal; a fixed rule decides T.
+2. **T is the first message that carries a tense signal, or the message that set it off.** If the signal sits in a reply to another person, and that reply comes within 3 messages of the earlier message, T goes on the earlier message (the trigger), not on the reply.
+3. **A visible reaction is required.** A message that might sting, with no change in the next reply, is not T.
+4. **Intent does not matter.** A message can set someone off without meaning to.
+5. T never shares a message with I or E, and the first T comes before the first I.
+6. Sarcasm in friendly banter, where both sides keep joking and keep the same warm tone, is not a signal (see banter rule 7 in `docs/MARKS_DEFINITIONS_v2_DRAFT.md`).
+
+## Where this lives
+- Definitions: `docs/MARKS_DEFINITIONS_v2_DRAFT.md`, section T.
+- Training Lab: the T question in Play mode and the help text on the rating screen.
+- Engine: a tension layer in the Hermit reader, behind a setting that stays OFF until it is measured on the 41 app chats and the 40 test chats.
+
+## What is not proven
+Everything here is the owner's definition plus supporting research (negative reciprocity, perception of ambiguous text, hostile attribution). No human has rated where T falls yet, and the six signals are not validated on game chat.

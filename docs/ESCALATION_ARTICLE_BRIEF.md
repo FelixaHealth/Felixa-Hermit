@@ -7,7 +7,7 @@ Escalation is a change over time in an exchange between people. Tension builds, 
 Two phrases from an earlier wording went too far: "each step makes the next more likely" is a hypothesis nobody has tested, and "harmful behaviour" leaves out the early steps (a cold reply, a no) that carry no harm yet.
 
 ## The five marks
-- **T, tension:** the mood cools and nobody is attacked (a no, a flat reply, a deflection, an unanswered question). Owner addition: T is also the moment the next person may feel triggered, shown by a visible change in their reply. The trigger message is the one marked, whatever the sender meant.
+- **T, tension:** the mood cools and nobody is attacked (a no, a flat reply, a deflection, an unanswered question). Owner addition: T is also the moment the next person may feel triggered, shown by a visible tense signal in their reply: upset or anxious, irritated, passive-aggressive or sarcastic, dismissive or off-topic, self-centred, or confused. Five of these come from the original Felixa attribute list (Neurotic, Agitated, Sarcasm, Ignorant, Ego-centric); confusion is new. The trigger message is the one marked, whatever the sender meant. Details: `docs/TENSION_SIGNALS.md`.
 - **I, incident:** a person is blamed, belittled, threatened, or pressed against a clear no.
 - **E, escalation point:** the other side hits back, the attacker raises it, or others join.
 - **B, breakdown:** the exchange stops working (leaving, open abuse, going silent after a fight).
