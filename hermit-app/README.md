@@ -102,6 +102,12 @@ Step 1 of an environment offers Romantic next to Gaming, Business, Workplace, Re
 - The working Hermit is an SVG whose legs step, claws tap a tablet and eyes look around. It stands still when the system asks for reduced motion.
 - In the analysis flow the period (step 2) now limits the messages the in-app reader reads (the whole chat, last 7 days, last 24 hours, or dates), the new folder for a run can be named, and step 5 (Run) is aligned.
 
+## Tension signals (off by default)
+
+The engine's tension layer (PR #35: the new T rule and the action indicators) runs in the page too. The Run step has a switch, "Tension signals", OFF by default and remembered in this browser. When it is OFF nothing changes: no extra call, no extra note, the same T as before. When it is ON the reader makes one more pass (windows like the stage pass) that only proposes tense signals TS-01 to TS-06 with a strength 1 to 3; a fixed rule in `stage-model.js` (`HermitStages.tension`, a port of `felixa_fem/tension.py`, `actions.py` and `warmth.py`) decides where T goes, and word rules read the action indicators (less effort, more distance, a late reply, a tense tag; a limit or a no). Only the T mark moves; the result says so in its notes and in `result.tension`.
+
+`engine/tests/test_tension_js_port.py` checks the port against the real engine: 200 seeded chats (T marks, signals, placements, action indicators, banter rule) and 200 direct runs of the indicators, with node. It needs the engine from main (PR #35). English text only: the word rules use `\\b` and `\\w`, which treat non-ASCII letters differently in JavaScript. One finding: through the engine's own pipeline TA-6 (a limit or a no) never fires, because boundary events have `counts` False and `actions.py` reads only counted ones. The page does the same.
+
 ## Hosting on GitHub Pages (installable app)
 
 `.github/workflows/hermit-pages.yml` publishes the app to GitHub Pages whenever the app files on `main` change (or when it is started by hand under Actions > hermit-app-pages > Run workflow). It publishes only what the app needs, assembled by `hermit-app/make_site.sh`: `index.html`, `manifest.webmanifest`, `sw.js` and the three icons. Nothing else from the repository is published (no scripts, demo chat, figures or engine).
