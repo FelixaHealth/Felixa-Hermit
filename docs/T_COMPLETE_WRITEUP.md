@@ -4,6 +4,47 @@ One document with everything about T: the definition, the decision procedure, th
 
 **Status. Read this first.** Under the owner's rule, an indicator goes into the algorithm prompt only when it is confirmed in research and in practice. **Nothing is fully confirmed yet.** Section 12 lists the research verified so far and the practice results. Sections 3b and 13 are proposals. The thresholds are untuned starting values. The prompts in section 14 are given as they are in the code and as a proposal; the proposal is untested.
 
+## 0. Escalation and its stages
+
+### 0.1 What escalation is
+Escalation is a change over time in an exchange between people. Tension builds, pressure or hostility toward a person rises in intensity or spreads to more people, and each step tends to be followed by a stronger one, unless someone steps back. It shows in the words people write and in how they answer each other, and every finding cites the messages it rests on. "Each step tends to be followed by a stronger one" is a hypothesis, not a finding; it is stated as a tendency.
+
+### 0.2 The stages (the loud track of the Felixa Escalation Model, FEM)
+Every message gets a stage from S0 to S4. The stage comes from fixed rules over the signs the AI reader proposes, never from points, so each stage can be re-checked by hand. The stage only goes up inside one exchange, except through a cool-down.
+| Stage | Name | Engine rule | In plain words | Mark |
+|---|---|---|---|---|
+| S0 | Constructive or neutral | no sign | nothing is wrong | none |
+| S1 | Emerging tension | only mild signs (strength 1), no hostile act yet | the mood cools or the next person is put on edge, nobody is attacked | **T** is the first message at S1 |
+| S2 | Hostile incident | one clear act sign at strength 2 or more: aims at the person, contempt, or pressure | a person is blamed, belittled, or pressed against a clear no | **I** is the first message at S2 |
+| S3 | Escalating conflict | signs from two different groups (act, growth, two-way) in one exchange, and at least one is two-way or has more than one writer | the other side hits back, it is raised, or others join | **E** is the first message at S3 |
+| S4 | Polarisation or breakdown | S3 plus one of: several people target one and someone calls to exclude them, threats from both sides, a stop request ignored while it goes both ways | the exchange stops working | **B** is the first message at S4 |
+The eight text signs behind the stages are: getting harder, the issue spreads, aims at the person, more join in, contempt, pressure, hit back, and stop ignored. Repair (an apology, "I'll stop", listening) lowers the risk points and is the base of the calming mark D, which the resolution model (DEM, levels D0 to D4) judges: D3 "calmed" means the stage fell by two or more or back to S0 or S1.
+
+### 0.3 The quiet track (Q0 to Q3), independent of the stages
+| Stage | Name | Engine rule |
+|---|---|---|
+| Q0 | Nothing | no pattern |
+| Q1 | Ignored | no answer within k times the group's normal reply time while later messages from others are answered |
+| Q2 | Frozen out | Q1 happens 3 or more times and the others keep talking to each other |
+| Q3 | Shut out | after Q2 the person writes nothing for 10 group messages, or leaves |
+A chat can be S0 and Q2 at once. The track reports a pattern ("consistent with being frozen out"), never a motive, and cannot tell "busy" from "ignoring".
+
+### 0.4 Separate scales, so they are not mixed up
+- **Toxic wording (TEM)** has its own stages for hostile wording (insults, hate wording and so on). They are read from the wording of one message and never move the FEM stage. A threat does not raise the FEM stage either.
+- **High Risk** is danger to a person and is held for a person to review. It is separate from every stage and mark.
+- **The levels 1 to 4 in the app** are how sensitive the display is. They are not stages.
+
+### 0.5 Which stage T and T′ relate to
+- **T relates to S1, emerging tension.** T is the first message at S1, and the engine's mark list gives T stage 1. The new definition keeps that: T is the action message of the first action-reaction pair, and it is still a stage 1 message. It sits before the first incident (I, S2).
+- **T′ relates to S1 as well, as evidence that the tension is real and continuing.** A T′ is a tense reply or a later tense message. It does not change the stage by itself. It can appear at S1, and also next to an incident (I) or an escalation (E) at S2 or S3, and after a calming step (D) when the person is still triggered. A T′ that attacks or hits back is not T′ any more: it is I or E, and it can raise the stage through the usual signs.
+- **The cooling and withdrawal indicators** (less effort, less warmth, more distance, withheld engagement, a late reply, silence, reduced reciprocity, initiative drop) are the closest relatives of the quiet track (Q1 to Q3, ignored, frozen out, shut out), and of the early warning mark W (two signs while the loud track is S0 or S1). They are not wired to the quiet track in code today.
+- **The pre-toxic behaviour families** (14 families, 131 behaviours, such as passive aggression, silence and withdrawal, guilt and pressure, push and pull) drive the signs, S1 and S2. The tense attributes and the passive-aggressive signs in section 4 are the same ground, read per message.
+
+### 0.6 What does not fit yet (open for the owner)
+- The written S1 rule says "only mild signs (strength 1), no reply". That was written before T became an action-reaction pair, and a T′ is by definition a reply. The rules keep T′ replies at S1 as long as they are not hostile acts. The rule's wording should be updated to "mild signs and tense replies, no hostile act".
+- The tension layer places T through its own rule (`felixa_fem/tension.py`) and the stage of T stays 1. It does not yet feed the quiet track or W.
+- Nothing about the mapping of T and T′ to the stages is confirmed in practice yet; it follows the engine's written rules.
+
 ## 1. Definitions
 - **T (tension)** is the first action-reaction pair where the mood cools and nobody is attacked yet.
   - The **action** is a message that cools the mood or sets the other person off. **T is marked on the action message.**
