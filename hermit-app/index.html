@@ -6769,8 +6769,8 @@ const ovr=document.getElementById('ov-radar-link'); ovr.addEventListener('click'
 function renderPred(){
  const host=document.getElementById('pr-grid'); if(!host) return; PRD=null;
  if(PTB.meta&&PTB.meta.engine==='claude'&&!(PTB.res&&PTB.res.fem&&PTB.res.fem.status==='read')){ host.innerHTML='<p class="hm-sub" style="grid-column:1/-1">There is no forecast for a chat that Claude read in this app. The forecast needs the stage of every message, and only the engine reads that. Open Hermit with its engine to get it.</p>'; const pn=document.getElementById('pr-n'); if(pn) pn.textContent=PTB.res&&PTB.res.summary?PTB.res.summary.messages_read:''; return; }
- const WIN=Math.max(5,Math.ceil(NMSG/60)),HOR=4,MINW=4,DISC=.9,nW=Math.floor(NMSG/WIN), empOK=!!(STM&&STM.dem&&(STM.dem.rungs_read!==false||EXS.some(x=>x.emp.length)));
- const hp=document.querySelector('#h-pred'), hpp=hp&&hp.closest('.section-title')&&hp.closest('.section-title').querySelector('p'); if(hpp) hpp.textContent='A forecast of the next '+(HOR*WIN)+' messages, redone after every '+WIN+' messages. It is a model (a Markov chain over stretches of the chat, sampled 200 times) whose only inputs are the stage of each message and the empathy marks of this engine result. Each one is a chance with a range, never a promise.';
+ const WIN=Math.max(5,Math.ceil(NMSG/60)),HOR=4,MINW=4,DISC=.95,PRI_S=1,PRI_STAY=.9,PRI_CA=.2,PRI_CB=3.8,nW=Math.floor(NMSG/WIN), empOK=!!(STM&&STM.dem&&(STM.dem.rungs_read!==false||EXS.some(x=>x.emp.length)));
+ const hp=document.querySelector('#h-pred'), hpp=hp&&hp.closest('.section-title')&&hp.closest('.section-title').querySelector('p'); if(hpp) hpp.textContent='A forecast of the next '+(HOR*WIN)+' messages, redone after every '+WIN+' messages. It is a Bayesian model. Each chance starts from a low prior (a calm chat is expected to stay calm) and is updated only by what this chat shows, stretch by stretch: the stage of each message and the empathy marks of this engine result. A chat with no sign of conflict keeps a low chance. Each one is a chance with a range (the middle 80% of what the evidence allows), never a promise.';
  if(nW<MINW+2){ host.innerHTML='<p class="hm-sub" style="grid-column:1/-1">Too few messages for a forecast: it needs at least '+((MINW+2)*WIN)+' messages in exchanges and this result has '+NREAD+'.'+(EXS.length?'':' '+noExchangeText())+'</p>'; const pn=document.getElementById('pr-n'); if(pn) pn.textContent=NMSG; return; }
  let seed=12345; const rng=()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
  const nrm=()=>{ let u=0; while(!u) u=rng(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*rng()); };
@@ -6787,9 +6787,9 @@ function renderPred(){
  const F={escalation:{},conflict:{},empathy:{},healthy:{}}, DR=200;
  for(let k=MINW;k<=nW;k++){
   const n=[0,1,2,3].map(()=>[0,0,0,0]); for(let i=0;i<k-1;i++) n[lvl[i]][lvl[i+1]]++;
-  const cur=lvl[k-1], es=[]; for(let d=0;d<DR;d++){ const P=n.map((row,i)=>{ const g=row.map((c,j)=>gam(c+(i===j?1.8:.3))); const s=g.reduce((a,b)=>a+b,0); return g.map(x=>x/s); }); es.push(escOf(cur,P)); }
+  const cur=lvl[k-1], es=[]; for(let d=0;d<DR;d++){ const P=n.map((row,i)=>{ const g=row.map((c,j)=>gam(c+PRI_S*(i===j?PRI_STAY:(1-PRI_STAY)/3))); const s=g.reduce((a,b)=>a+b,0); return g.map(x=>x/s); }); es.push(escOf(cur,P)); }
   F.escalation[k]={p:mean(es),lo:qt(es,.1),hi:qt(es,.9)};
-  const ca=1+wsum(k,w=>inc[w]), cb=1+wsum(k,w=>1-inc[w]), cf=[]; for(let d=0;d<DR;d++){ const p=beta(ca,cb); cf.push(1-Math.pow(1-p,HOR)); }
+  const ca=PRI_CA+wsum(k,w=>inc[w]), cb=PRI_CB+wsum(k,w=>1-inc[w]), cf=[]; for(let d=0;d<DR;d++){ const p=beta(ca,cb); cf.push(1-Math.pow(1-p,HOR)); }
   F.conflict[k]={p:mean(cf),lo:qt(cf,.1),hi:qt(cf,.9)};
   const ha=1+wsum(k,w=>calm(w)?1:0), hb=1+wsum(k,w=>calm(w)?0:1), hf=[]; for(let d=0;d<DR;d++){ const q=beta(ha,hb); hf.push(4*q*q*q*(1-q)+q*q*q*q); }
   F.healthy[k]={p:mean(hf),lo:qt(hf,.1),hi:qt(hf,.9)};
@@ -6815,7 +6815,7 @@ function renderPred(){
  PRD={F,TEST,META,WIN,HOR,nW,MINW,lvl,inc,em,empOK,cur:nW};
  host.querySelectorAll('.pr-card').forEach(card=>{ card.tabIndex=0; card.setAttribute('role','button'); card.setAttribute('aria-label',((META.find(x=>x[0]===card.dataset.c)||[0,''])[1])+': open the details'); card.addEventListener('click',()=>prOpen(card.dataset.c)); card.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); prOpen(card.dataset.c); } }); });
  const upd=k=>{ if(PRD) PRD.cur=k; document.getElementById('pr-n').textContent=k*WIN; META.forEach(([c,,,bad])=>{ const f=F[c][k], card=host.querySelector(`[data-c="${c}"]`); card.querySelector('.pr-pc').textContent=pct(f.p)+'%'; card.querySelector('.pr-rng').textContent='Range '+pct(f.lo)+' to '+pct(f.hi)+'%';
-   const t=card.querySelector('.pr-tone'), hi=f.p>=.6, lo=f.p<.4, w=hi?bad:lo&&!bad, bt=hi?!bad:lo&&bad; t.textContent=w?'Likely worse':bt?'Likely better':'Open'; t.className='pr-tone'+(w?' worse':bt?' better':'');
+   const t=card.querySelector('.pr-tone'), hi=f.p>=.6, lo=f.p<.4, w=hi?bad:lo&&!bad, bt=hi?!bad:lo&&bad, quiet=bad&&lvl.slice(0,k).every(v=>v===0)&&inc.slice(0,k).every(v=>!v); t.textContent=quiet?'No sign of it':w?'Likely worse':bt?'Likely better':'Open'; t.className='pr-tone'+(w?' worse':bt?' better':'');
    const x=xk(k), cur=card.querySelector('.pr-cur'); cur.setAttribute('x1',x); cur.setAttribute('x2',x); const d=card.querySelector('.pr-dot'); d.setAttribute('cx',x); d.setAttribute('cy',yp(f.p));
    const fr=card.querySelector('.pr-fr'); fr.setAttribute('y1',yp(f.hi)); fr.setAttribute('y2',yp(f.lo)); }); };
  const sl=document.getElementById('pr-k'); sl.min=MINW*WIN; sl.max=nW*WIN; sl.step=WIN; sl.oninput=()=>upd(+sl.value/WIN); upd(nW);
@@ -6924,7 +6924,7 @@ function prWho(c,M){
 function prTrust(c){ const t=PRD.TEST[c]; if(!t) return ''; const worse=t.hit<t.guess+2; return `<p>When this model was run on this same chat (${t.n} tests: cut the chat after each stretch, forecast, then look at what really happened), it was right ${t.hit}% of the time. Always guessing the more common answer would have been right ${t.guess}% of the time.${worse?' <b>So it is not better than a plain guess on this chat.</b>':''}</p><p>It is a statistical model of the stages, with a range around every number. It is a way to think about the chat, never a promise.</p>`; }
 function prRender(c){
  PRC=c; const d=document.getElementById('pr-d'); if(!d||!PRD) return; const m=PRD.META.find(x=>x[0]===c)||PRD.META[0]; c=m[0]; PRC=c;
- const k=PRD.cur, f=PRD.F[c][k], WIN=PRD.WIN, cut=k*WIN, M=prModel(cut), p=Math.round(f.p*100), bad=m[3], hi=f.p>=.6, lo=f.p<.4, w=hi?bad:lo&&!bad, bt=hi?!bad:lo&&bad, tone=w?'Likely worse':bt?'Likely better':'Open';
+ const k=PRD.cur, f=PRD.F[c][k], WIN=PRD.WIN, cut=k*WIN, M=prModel(cut), p=Math.round(f.p*100), bad=m[3], hi=f.p>=.6, lo=f.p<.4, w=hi?bad:lo&&!bad, bt=hi?!bad:lo&&bad, quiet=bad&&PRD.lvl.slice(0,k).every(v=>v===0)&&PRD.inc.slice(0,k).every(v=>!v), tone=quiet?'No sign of it':w?'Likely worse':bt?'Likely better':'Open';
  d.querySelector('.prd-tabs').innerHTML=PRD.META.map(x=>`<button type="button" role="tab" aria-selected="${x[0]===c}" data-c="${x[0]}">${x[1]}</button>`).join('');
  d.querySelector('.prd-body').innerHTML=`<div class="prd-top"><b class="prd-pc">${p}%</b><span class="pr-tone${w?' worse':bt?' better':''}">${tone}</span><span class="prd-rng">Range ${Math.round(f.lo*100)} to ${Math.round(f.hi*100)}% · forecast after message ${cut}</span></div>
   <p class="prd-what"><b>${escH(PRMEAN[c][0])}.</b> ${escH(PRMEAN[c][1])}</p><p class="prd-nt">The forecast event: ${escH(m[2])}</p>
