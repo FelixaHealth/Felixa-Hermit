@@ -4810,6 +4810,7 @@ function specFromResult(res,messages){
  return {res,exs,total,read,msgs:bn,fem,dem,tem,temCache:{},source:null};
 }
 let EXS=[], NMSG=0, NREAD=0, STM=null, TEMSET=null, EXI=0;
+let PRD=null, PRC='conflict', PRFOCUS=null;
 const EXOF=new Map();
 function setStageModel(res,messages,source){
  STM=specFromResult(res,messages); STM.source=source||'live'; EXS=STM.exs; NMSG=STM.total; NREAD=STM.read; TEMSET=null; EXOF.clear(); EXS.forEach((x,i)=>x.ns.forEach(n=>EXOF.set(n,i)));
@@ -6756,7 +6757,7 @@ const ovr=document.getElementById('ov-radar-link'); ovr.addEventListener('click'
 
 /* Predictive analytics (from PTB): the forecast is redone after every 5-message stretch, so each graph shows how it moved as the chat went on */
 function renderPred(){
- const host=document.getElementById('pr-grid'); if(!host) return;
+ const host=document.getElementById('pr-grid'); if(!host) return; PRD=null;
  if(PTB.meta&&PTB.meta.engine==='claude'&&!(PTB.res&&PTB.res.fem&&PTB.res.fem.status==='read')){ host.innerHTML='<p class="hm-sub" style="grid-column:1/-1">There is no forecast for a chat that Claude read in this app. The forecast needs the stage of every message, and only the engine reads that. Open Hermit with its engine to get it.</p>'; const pn=document.getElementById('pr-n'); if(pn) pn.textContent=PTB.res&&PTB.res.summary?PTB.res.summary.messages_read:''; return; }
  const WIN=Math.max(5,Math.ceil(NMSG/60)),HOR=4,MINW=4,DISC=.9,nW=Math.floor(NMSG/WIN), empOK=!!(STM&&STM.dem&&(STM.dem.rungs_read!==false||EXS.some(x=>x.emp.length)));
  const hp=document.querySelector('#h-pred'), hpp=hp&&hp.closest('.section-title')&&hp.closest('.section-title').querySelector('p'); if(hpp) hpp.textContent='A forecast of the next '+(HOR*WIN)+' messages, redone after every '+WIN+' messages. It is a model (a Markov chain over stretches of the chat, sampled 200 times) whose only inputs are the stage of each message and the empathy marks of this engine result. Each one is a chance with a range, never a promise.';
@@ -6800,13 +6801,144 @@ function renderPred(){
   <rect class="pr-next" x="${X1+4}" y="${Y0-4}" width="${252-4-X1-4}" height="${Y1-Y0+8}" rx="4"/><polygon class="pr-band" points="${top} ${bot}"/><path class="pr-line" d="${ln}"/>
   <line class="pr-cur" y1="${Y0-4}" y2="${Y1+4}"/><line class="pr-fr" x1="${(X1+4+248)/2}" x2="${(X1+4+248)/2}"/><circle class="pr-dot" r="4"/>
   <text class="pr-ax" x="${X0}" y="96" text-anchor="middle">${MINW*WIN}</text><text class="pr-ax" x="${xk(nW)+6}" y="96" text-anchor="end">${nW*WIN}</text><text class="pr-ax" x="${(X1+4+248)/2+4}" y="96" text-anchor="middle">next ${HOR*WIN}</text></svg>
-  <div class="pr-rng"></div><p class="pr-txt">${txt}</p><p class="pr-test">Right ${TEST[c].hit}% when tested on this chat (${TEST[c].n} tests). A plain guess: ${TEST[c].guess}%.${TEST[c].hit<TEST[c].guess+2?' <b>Not better than a plain guess.</b>':''}</p></div>`; }).join('');
- const upd=k=>{ document.getElementById('pr-n').textContent=k*WIN; META.forEach(([c,,,bad])=>{ const f=F[c][k], card=host.querySelector(`[data-c="${c}"]`); card.querySelector('.pr-pc').textContent=pct(f.p)+'%'; card.querySelector('.pr-rng').textContent='Range '+pct(f.lo)+' to '+pct(f.hi)+'%';
+  <div class="pr-rng"></div><p class="pr-txt">${txt}</p><p class="pr-test">Right ${TEST[c].hit}% when tested on this chat (${TEST[c].n} tests). A plain guess: ${TEST[c].guess}%.${TEST[c].hit<TEST[c].guess+2?' <b>Not better than a plain guess.</b>':''}</p><span class="pr-open">Open the details <span aria-hidden="true">›</span></span></div>`; }).join('');
+ PRD={F,TEST,META,WIN,HOR,nW,MINW,lvl,inc,em,empOK,cur:nW};
+ host.querySelectorAll('.pr-card').forEach(card=>{ card.tabIndex=0; card.setAttribute('role','button'); card.setAttribute('aria-label',((META.find(x=>x[0]===card.dataset.c)||[0,''])[1])+': open the details'); card.addEventListener('click',()=>prOpen(card.dataset.c)); card.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); prOpen(card.dataset.c); } }); });
+ const upd=k=>{ if(PRD) PRD.cur=k; document.getElementById('pr-n').textContent=k*WIN; META.forEach(([c,,,bad])=>{ const f=F[c][k], card=host.querySelector(`[data-c="${c}"]`); card.querySelector('.pr-pc').textContent=pct(f.p)+'%'; card.querySelector('.pr-rng').textContent='Range '+pct(f.lo)+' to '+pct(f.hi)+'%';
    const t=card.querySelector('.pr-tone'), hi=f.p>=.6, lo=f.p<.4, w=hi?bad:lo&&!bad, bt=hi?!bad:lo&&bad; t.textContent=w?'Likely worse':bt?'Likely better':'Open'; t.className='pr-tone'+(w?' worse':bt?' better':'');
    const x=xk(k), cur=card.querySelector('.pr-cur'); cur.setAttribute('x1',x); cur.setAttribute('x2',x); const d=card.querySelector('.pr-dot'); d.setAttribute('cx',x); d.setAttribute('cy',yp(f.p));
    const fr=card.querySelector('.pr-fr'); fr.setAttribute('y1',yp(f.hi)); fr.setAttribute('y2',yp(f.lo)); }); };
  const sl=document.getElementById('pr-k'); sl.min=MINW*WIN; sl.max=nW*WIN; sl.step=WIN; sl.oninput=()=>upd(+sl.value/WIN); upd(nW);
 }
+/* Predictive analytics: each card opens a window with the dynamics behind its number. What it means, why the number is what it is, who wrote what (counts of messages, never a score for a person),
+   the chat stretch by stretch, and the signs to look at (first half against second half). Everything is counted from the engine result and the messages; nothing here calls a model. */
+const prPl=(n,w,p)=>n+' '+(n===1?w:(p||w+'s'));
+const prPc=(a,b)=>b?Math.round(100*a/b):0;
+const PRCOL=['#378ADD','#E8A33D','#2F9E63','#B25BD8','#D6556B','#4FA3A5'];
+function prModel(cut){
+ const msgs=STM&&STM.msgs?STM.msgs:new Map(), W=n=>whoAt(n)||'';
+ const ev=((STM&&STM.fem&&STM.fem.events)||[]).filter(e=>e.n<=cut), lab={};
+ ev.forEach(e=>{ const w=W(e.n); if(w&&e.speaker&&!(e.speaker in lab)) lab[e.speaker]=w; });
+ const evWho=e=>W(e.n)||lab[e.speaker]||e.speaker||'', evTo=e=>(e.target&&lab[e.target])||e.target||'';
+ const people=[], pi={}, mk=w=>({who:w,msgs:0,hostile:0,started:0,hitBack:0,ups:0,hot:0,emp:0,calm:0,accepted:0,firstCalm:0});
+ const addP=w=>{ if(!w) return null; if(!(w in pi)){ pi[w]=people.length; people.push(mk(w)); } return people[pi[w]]; };
+ [...msgs.keys()].sort((a,b)=>a-b).forEach(n=>{ if(n<=cut){ const p=addP(W(n)); if(p) p.msgs++; } });
+ ev.forEach(e=>addP(evWho(e)));
+ const P=w=>(w&&w in pi)?people[pi[w]]:null;
+ const hostile=ev.filter(e=>e.kind==='harm'&&e.counts), hostileNs=hostile.map(e=>e.n);
+ hostile.forEach(e=>{ const me=evWho(e), p=P(me); if(!p) return; p.hostile++; if(hostile.some(f=>f!==e&&f.n<e.n&&e.n-f.n<=3&&evTo(f)===me)) p.hitBack++; });
+ let hostEx=0, twoWay=0;
+ EXS.forEach(x=>{ if(x.start>cut) return; const hs=hostile.filter(e=>x.idx[e.n]).sort((a,b)=>a.n-b.n); if(!hs.length) return; hostEx++; const p=P(evWho(hs[0])); if(p) p.started++; if(new Set(hs.map(evWho)).size>=2) twoWay++;
+  const beh=((x.dem&&x.dem.behaviours)||[]).filter(b=>b.n>hs[0].n&&b.n<=cut).sort((a,b)=>a.n-b.n); if(beh.length){ const q=P(W(beh[0].n)); if(q) q.firstCalm++; } });
+ let ups=0, hotTotal=0, peaks=[0,0,0,0,0];
+ EXS.forEach(x=>{ if(x.start>cut) return; peaks[Math.min(4,x.peak)]++; x.ns.forEach((n,j)=>{ if(n>cut) return; const st=x.pts[j], prev=j?x.pts[j-1]:0, p=P(W(n)); if(st>prev){ ups++; if(p) p.ups++; } if(st>=2){ hotTotal++; if(p) p.hot++; } }); });
+ const empNs=[], calmBeh=[]; let conflEx=0, calmedEx=0, relapse=0, speeds={quick:0,steady:0,slow:0};
+ EXS.forEach(x=>{ if(x.start>cut) return; (x.emp||[]).forEach(j=>{ const n=x.ns[j-1]; if(n>cut) return; empNs.push(n); const p=P(W(n)); if(p) p.emp++; });
+  const d=x.dem; if(!d) return;
+  (d.behaviours||[]).forEach(b=>{ if(b.n>cut) return; const rg=String(b.rung||''); if(rg==='R2'||rg==='R3'||rg==='R4'){ calmBeh.push({n:b.n,answer:b.answer||null}); const p=P(W(b.n)); if(p){ p.calm++; if(b.answer==='accepted') p.accepted++; } } });
+  if(x.peak>=2){ conflEx++; if((d.level|0)>=3) calmedEx++; if(d.relapse_at||(d.conflict&&d.conflict.relapse_at)) relapse++; const sp=d.conflict&&d.conflict.speed; if(sp&&speeds[sp.band]!=null) speeds[sp.band]++; } });
+ const sum=k=>people.reduce((a,p)=>a+p[k],0);
+ return {people,cut,hostileNs,empNs,calmBeh,hostEx,twoWay,conflEx,calmedEx,relapse,speeds,peaks,ups,hotTotal,msgsTotal:sum('msgs'),hostileTotal:hostile.length,empTotal:empNs.length,calmTotal:calmBeh.length,
+  acceptedTotal:calmBeh.filter(b=>b.answer==='accepted').length,haveWho:people.some(p=>p.msgs>0)};
+}
+/* "who wrote more", said against how much each person wrote: a person who writes most of the messages will write most of everything */
+function prLead(rows,total,msgsTotal,what){
+ if(!total) return 'None were found.';
+ const tot=rows.reduce((a,r)=>a+r.v,0)||1; let best=null; rows.forEach(r=>{ const share=r.v/tot, base=msgsTotal?r.msgs/msgsTotal:1/rows.length; const d=share-base; if(!best||d>best.d) best={r,share,base,d}; });
+ if(total<5) return 'There are only '+total+', too few to say who wrote more. Read this with care.';
+ if(rows.length<2||best.d<.1) return 'About in proportion to how much each person wrote.';
+ return best.r.who+' wrote more of the '+what+' than their share of the messages ('+Math.round(best.share*100)+'% of the '+what+', '+Math.round(best.base*100)+'% of all messages).';
+}
+function prGroup(title,what,M,key,note){
+ const rows=M.people.map((p,i)=>({who:p.who,v:p[key],msgs:p.msgs,i})), total=rows.reduce((a,r)=>a+r.v,0), max=Math.max(1,...rows.map(r=>r.v));
+ if(!rows.length) return '';
+ return `<div class="prd-g"><h5>${escH(title)}</h5>${note?`<p class="prd-nt">${escH(note)}</p>`:''}${rows.map(r=>`<div class="prd-r" style="--pc:${PRCOL[r.i%PRCOL.length]}"><span class="prd-w">${escH(r.who)}</span><span class="prd-tr" aria-hidden="true"><i style="width:${Math.round(100*r.v/max)}%"></i></span><span class="prd-v">${r.v}${total?' · '+prPc(r.v,total)+'%':''}</span></div>`).join('')}<p class="prd-lead">${escH(prLead(rows,total,M.msgsTotal,what))}</p></div>`;
+}
+function prStretchStrip(c,k){
+ const {WIN,lvl,inc,em,nW}=PRD, cells=[]; const calm=w=>lvl[w]===0&&!inc[w];
+ for(let w=0;w<nW;w++){ const a=w*WIN+1, b=(w+1)*WIN; let cls='',t='';
+  if(c==='escalation'){ cls='L'+lvl[w]; t='highest stage S'+lvl[w]; }
+  else if(c==='conflict'){ cls=inc[w]?'L2':'L0'; t=inc[w]?'a hostile incident':'no hostile incident'; }
+  else if(c==='empathy'){ cls=em[w]>=2?'E2':em[w]===1?'E1':'E0'; t=prPl(em[w],'empathic message'); }
+  else { cls=calm(w)?'C1':inc[w]?'L2':'C0'; t=calm(w)?'calm':inc[w]?'a hostile incident':'tense, no incident'; }
+  cells.push(`<i class="${cls}${w>=k?' off':''}" title="Messages ${a} to ${b}: ${t}"></i>`); }
+ const key=c==='escalation'?[['L0','S0'],['L1','S1'],['L2','S2'],['L3','S3 or more']]:c==='conflict'?[['L0','no incident'],['L2','hostile incident']]:c==='empathy'?[['E0','none'],['E1','one'],['E2','two or more']]:[['C1','calm'],['C0','tense'],['L2','hostile incident']];
+ return `<div class="prd-strip" role="img" aria-label="Each cell is a stretch of ${WIN} messages, from message 1 to message ${nW*WIN}. ${PRD.cur<nW?'The pale cells come after the forecast point.':''}">${cells.join('')}</div><div class="prd-key">${key.map(([k,t])=>`<span><i class="${k}"></i>${t}</span>`).join('')}<span class="prd-ax">1 to ${nW*WIN}</span></div>`;
+}
+function prHalf(M){
+ const {WIN,lvl,inc,em,cur}=PRD, h=Math.max(1,Math.floor(cur/2)), calm=w=>lvl[w]===0&&!inc[w];
+ const rng=(a,b)=>({a,b,str:b-a,msgs:(b-a)*WIN});
+ const R=[rng(0,h),rng(h,cur)];
+ return R.map(r=>{ const lo=r.a*WIN, hi=r.b*WIN, calmN=[...Array(r.str)].filter((_,i)=>calm(r.a+i)).length, incN=[...Array(r.str)].filter((_,i)=>inc[r.a+i]).length;
+  const hostile=M.hostileNs.filter(n=>n>lo&&n<=hi).length, emp=M.empNs.filter(n=>n>lo&&n<=hi).length, cb=M.calmBeh.filter(b=>b.n>lo&&b.n<=hi), acc=cb.filter(b=>b.answer==='accepted').length;
+  return {calm:r.str?100*calmN/r.str:0,inc:r.str?100*incN/r.str:0,hostile:r.msgs?100*hostile/r.msgs:0,emp:r.msgs?100*emp/r.msgs:0,acc:cb.length?100*acc/cb.length:null,tries:cb.length,msgs:r.msgs}; });
+}
+function prRead(a,b,good){ if(a==null||b==null) return ['','not enough to compare']; const sc=Math.max(Math.abs(a),Math.abs(b),1e-9); if(Math.abs(b-a)/sc<.15||Math.abs(b-a)<1) return ['same','about the same']; const up=b>a; return up===(good==='up')?['better','better in the second half']:['worse','worse in the second half']; }
+function prSigns(c,M){
+ const H=prHalf(M), f=H[0], s=H[1], rows=[], pc=v=>v==null?'–':Math.round(v)+'%', r1=v=>v==null?'–':(Math.round(v*10)/10).toString();
+ const add=(label,a,b,good,fmt,why)=>{ const rd=prRead(a,b,good); rows.push(`<tr><th scope="row">${label}<span>${why}</span></th><td>${fmt(a)}</td><td>${fmt(b)}</td><td><b class="prd-rd ${rd[0]}">${rd[1]}</b></td></tr>`); };
+ const calmS=()=>add('Calm stretches',f.calm,s.calm,'up',pc,'Stage 0 and no hostile incident. More is healthier.');
+ const incS=()=>add('Stretches with a hostile incident',f.inc,s.inc,'down',pc,'Stage 2 or higher at least once. Fewer is healthier.');
+ const hosS=()=>add('Hostile messages per 100 messages',f.hostile,s.hostile,'down',r1,'Messages that aim hostile words at a person.');
+ const empS=()=>{ if(PRD.empOK) add('Empathic messages per 100 messages',f.emp,s.emp,'up',r1,'A message that names or acknowledges how the other person feels.'); };
+ const accS=()=>{ if(f.acc!=null||s.acc!=null) add('Calming attempts the other person accepted',f.acc,s.acc,'up',pc,'Of the repairs, proposals and empathy aimed at someone, how many were taken well.'); };
+ if(c==='escalation'){ calmS(); incS(); hosS(); }
+ else if(c==='conflict'){ incS(); hosS(); }
+ else if(c==='empathy'){ empS(); accS(); }
+ else { calmS(); incS(); hosS(); empS(); accS(); }
+ const wholeRows=[];
+ const lineRow=(label,val,why)=>wholeRows.push(`<tr><th scope="row">${label}<span>${why}</span></th><td colspan="3">${val}</td></tr>`);
+ if(c==='escalation'||c==='healthy'){ const pk=M.peaks; lineRow('How high each exchange went',`${prPl(pk[0],'exchange')} stayed at S0, ${pk[1]} reached S1, ${pk[2]} S2, ${pk[3]} S3, ${pk[4]} S4.`,'The highest stage of every exchange in the chat.'); }
+ if(c==='escalation'||c==='conflict'||c==='healthy'){ lineRow('Exchanges with a conflict that cooled down',M.conflEx?`${M.calmedEx} of ${M.conflEx} (${prPc(M.calmedEx,M.conflEx)}%)`:'No exchange reached S2.','An exchange that reached S2 and then fell by two stages or more (D3 or D4).'); }
+ if(c==='escalation'||c==='healthy'){ lineRow('Conflict that came back after a repair',M.conflEx?prPl(M.relapse,'exchange'):'–','The stage rose again after it had fallen.'); }
+ if(c==='escalation'&&M.conflEx){ const sp=M.speeds; lineRow('How fast it came down',`${sp.quick} quick, ${sp.steady} steady, ${sp.slow} slow`,'Messages between the peak and the first fall: 2 or fewer is quick, 6 or fewer steady.'); }
+ if(c==='conflict'||c==='healthy'){ lineRow('Exchanges where both people wrote hostile messages',M.hostEx?`${M.twoWay} of ${M.hostEx}`:'No hostile message was found.','Two-way conflict is different from one person aiming at another.'); }
+ if(c==='healthy'){ const {WIN,lvl,inc,cur}=PRD; let run=0,best=0; for(let w=0;w<cur;w++){ if(lvl[w]===0&&!inc[w]){ run++; best=Math.max(best,run); } else run=0; } lineRow('Longest calm run',best?`${prPl(best,'stretch','stretches')} in a row (${best*WIN} messages)`:'No calm stretch.','Stretches in a row at stage 0 with no hostile incident.'); }
+ return (rows.length?`<table class="prd-t"><thead><tr><th></th><th>First half</th><th>Second half</th><th>Reading</th></tr></thead><tbody>${rows.join('')}${wholeRows.join('')}</tbody></table>`:(wholeRows.length?`<table class="prd-t"><tbody>${wholeRows.join('')}</tbody></table>`:'<p class="prd-nt">There is not enough in this result to compare the two halves.</p>'));
+}
+function prWhy(c,M){
+ const {WIN,lvl,inc,em,cur,F,HOR}=PRD, r0=Math.max(0,cur-8), calm=w=>lvl[w]===0&&!inc[w], cnt=(f,a,b)=>{ let n=0; for(let w=a;w<b;w++) if(f(w)) n++; return n; };
+ if(c==='conflict'){ const all=cnt(w=>inc[w],0,cur), rec=cnt(w=>inc[w],r0,cur); return `${all} of the ${cur} stretches so far (each ${WIN} messages) had a hostile incident, stage S2 or higher. In the last ${cur-r0}, ${rec} did. The model counts recent stretches more, then asks how likely at least one more incident is in the next ${HOR} stretches.`; }
+ if(c==='escalation'){ const cu=lvl[cur-1]; let n=0,up=0; for(let i=0;i<cur-1;i++) if(lvl[i]===cu){ n++; if(lvl[i+1]>cu) up++; } return `The last stretch reached stage S${cu}. In this chat, after a stretch like that, the next stretch went higher ${up} of ${n} times. The model learns that from how the stages moved between stretches and asks how likely a higher stage is within the next ${HOR} stretches.`; }
+ if(c==='empathy'){ const half=Math.max(1,Math.floor(cur/2)); let e2=0,e1=0; for(let w=0;w<half;w++) e2+=em[w]; for(let w=r0;w<cur;w++) e1+=em[w]; return `The first half of the chat had ${prPl(e2,'empathic message')} in ${half*WIN} messages. The last ${(cur-r0)*WIN} messages had ${e1}. The forecast asks how likely the next ${HOR*WIN} messages are to keep at least the first half's rate.`; }
+ const all=cnt(calm,0,cur), rec=cnt(calm,r0,cur); return `${all} of the ${cur} stretches so far were calm (stage 0, no hostile incident). In the last ${cur-r0}, ${rec} were. The model asks how likely it is that at least 3 of the next ${HOR} stretches are calm.`;
+}
+const PRMEAN={escalation:['Escalation','How likely the conversation is to reach a higher stage than it is at now.'],conflict:['Conflict','How likely a new hostile incident is. An incident is a stage S2 message: someone aimed hostile words at a person.'],empathy:['Empathy','Whether empathy stays as common as it was in the first half of the chat.'],healthy:['Healthy talk','How likely it is that the conversation stays calm: stage 0 and no hostile incident.']};
+function prWho(c,M){
+ if(!M.haveWho&&c!=='healthy') return '<p class="prd-nt">Who wrote each message was not read for this result, so it cannot be split by person.</p>';
+ if(c==='conflict') return prGroup('Hostile messages','hostile messages',M,'hostile','Counted messages that aim hostile words at a person.')+prGroup('Wrote the first hostile message of an exchange','first hostile messages',M,'started')+prGroup('Answered hostility with hostility within 3 messages','answers in kind',M,'hitBack','A hostile message written soon after a hostile message aimed at the same person.');
+ if(c==='escalation') return prGroup('Messages that raised the stage','stage-raising messages',M,'ups','The message at which the stage went up.')+prGroup('Messages written while the stage was S2 or higher','messages in a hot stage',M,'hot');
+ if(c==='empathy'){ if(!PRD.empOK) return '<p class="prd-nt">Empathy was not read for this result (the word rules do not read it).</p>'; return prGroup('Empathic messages','empathic messages',M,'emp','Messages that name or acknowledge how the other person feels.')+prGroup('Calming attempts','calming attempts',M,'calm','A repair, a proposal or empathy aimed at someone in a conflict.')+prGroup('Calming attempts the other person accepted','accepted attempts',M,'accepted')+prGroup('First calming message after a hostile message','first calming messages',M,'firstCalm'); }
+ return prGroup('Messages written','messages',M,'msgs','How much each person wrote.')+prGroup('Hostile messages','hostile messages',M,'hostile')+(PRD.empOK?prGroup('Empathic messages','empathic messages',M,'emp'):'')+prGroup('Calming attempts','calming attempts',M,'calm');
+}
+function prTrust(c){ const t=PRD.TEST[c]; if(!t) return ''; const worse=t.hit<t.guess+2; return `<p>When this model was run on this same chat (${t.n} tests: cut the chat after each stretch, forecast, then look at what really happened), it was right ${t.hit}% of the time. Always guessing the more common answer would have been right ${t.guess}% of the time.${worse?' <b>So it is not better than a plain guess on this chat.</b>':''}</p><p>It is a statistical model of the stages, with a range around every number. It is a way to think about the chat, never a promise.</p>`; }
+function prRender(c){
+ PRC=c; const d=document.getElementById('pr-d'); if(!d||!PRD) return; const m=PRD.META.find(x=>x[0]===c)||PRD.META[0]; c=m[0]; PRC=c;
+ const k=PRD.cur, f=PRD.F[c][k], WIN=PRD.WIN, cut=k*WIN, M=prModel(cut), p=Math.round(f.p*100), bad=m[3], hi=f.p>=.6, lo=f.p<.4, w=hi?bad:lo&&!bad, bt=hi?!bad:lo&&bad, tone=w?'Likely worse':bt?'Likely better':'Open';
+ d.querySelector('.prd-tabs').innerHTML=PRD.META.map(x=>`<button type="button" role="tab" aria-selected="${x[0]===c}" data-c="${x[0]}">${x[1]}</button>`).join('');
+ d.querySelector('.prd-body').innerHTML=`<div class="prd-top"><b class="prd-pc">${p}%</b><span class="pr-tone${w?' worse':bt?' better':''}">${tone}</span><span class="prd-rng">Range ${Math.round(f.lo*100)} to ${Math.round(f.hi*100)}% · forecast after message ${cut}</span></div>
+  <p class="prd-what"><b>${escH(PRMEAN[c][0])}.</b> ${escH(PRMEAN[c][1])}</p><p class="prd-nt">The forecast event: ${escH(m[2])}</p>
+  <section><h4>Why this number</h4><p>${escH(prWhy(c,M))}</p></section>
+  <section><h4>Who wrote what</h4>${prWho(c,M)}</section>
+  <section><h4>Stretch by stretch</h4>${prStretchStrip(c,k)}</section>
+  <section><h4>Signs to look at</h4>${prSigns(c,M)}</section>
+  <section><h4>How far to trust it</h4>${prTrust(c)}</section>
+  <p class="prd-note">These are counts of messages in this result. They describe what the messages do, not what a person is like. The signs come from a reading that has not been checked by people.</p>`;
+ d.querySelector('.prd-tabs [aria-selected=true]')&&d.querySelector('.prd-body').scrollTo&&d.querySelector('.prd-body').scrollTo(0,0);
+}
+function prOpen(c){
+ if(!PRD) return; let d=document.getElementById('pr-d');
+ if(!d){ d=document.createElement('dialog'); d.id='pr-d'; d.className='prd'; d.setAttribute('aria-labelledby','prd-t');
+  d.innerHTML='<div class="prd-card"><header class="prd-h"><h3 id="prd-t">Predictive analytics in detail</h3><button type="button" class="prd-x" aria-label="Close">×</button></header><div class="prd-tabs" role="tablist" aria-label="Choose one"></div><div class="prd-body"></div></div>';
+  document.body.appendChild(d);
+  d.querySelector('.prd-x').addEventListener('click',()=>d.close());
+  d.addEventListener('click',e=>{ if(e.target===d) d.close(); });
+  d.querySelector('.prd-tabs').addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button[data-c]'); if(b) prRender(b.dataset.c); });
+  d.addEventListener('close',()=>{ if(PRFOCUS&&PRFOCUS.focus) PRFOCUS.focus(); }); }
+ PRFOCUS=document.activeElement; prRender(c);
+ try{ if(d.showModal) d.showModal(); else d.setAttribute('open',''); }catch(e){ d.setAttribute('open',''); }
+}
+
 /* Results overview: FEM and TEM on one chart, every marker of the design, with a timeline below to zoom into any stretch */
 const OVMIN=12;
 function renderOv(){
@@ -9221,6 +9353,47 @@ html.hm #flow #source .so-inl .so-drop span{color:var(--ink2)}
  html body #environment .se2-rl .seg,html body #se2-host .se2-rl .seg{grid-column:1 / -1;grid-row:2;display:flex}
  html body #environment .se2-rl .seg button,html body #se2-host .se2-rl .seg button{flex:1 1 0;min-height:40px;padding:6px 4px;font-size:13.5px}
 }
+</style>
+<style>/* Predictive analytics: the cards open a window with the dynamics */
+#resbox .pr-card{cursor:pointer}#resbox .pr-card:hover{border-color:var(--line2)}#resbox .pr-card:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.pr-open{align-self:flex-end;margin-top:6px;font-size:12.5px;font-weight:650;color:var(--ink)}
+dialog.prd{width:min(900px,calc(100vw - 24px));max-width:none;max-height:calc(100vh - 24px);padding:0;border:1px solid var(--line2,#999);border-radius:18px;background:var(--card,#fff);color:var(--ink,#1f1e1d);box-shadow:0 24px 70px -10px rgba(0,0,0,.5);overflow:hidden}
+dialog.prd::backdrop{background:rgba(0,0,0,.55)}
+.prd-card{display:flex;flex-direction:column;max-height:calc(100vh - 26px)}
+.prd-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px 6px}
+.prd-h h3{margin:0;font-size:18px}
+.prd-x{flex:none;width:40px;height:40px;border-radius:999px;border:1px solid var(--line2,#999);background:var(--card,#fff);color:var(--ink,#1f1e1d);font-size:24px;line-height:1;cursor:pointer}
+.prd-tabs{display:flex;gap:6px;padding:4px 18px 12px;overflow-x:auto;border-bottom:1px solid var(--line,#ddd)}
+.prd-tabs button{flex:0 0 auto;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line2,#999);background:var(--card,#fff);color:var(--ink,#1f1e1d);font:inherit;font-weight:600;cursor:pointer}
+.prd-tabs button[aria-selected=true]{background:var(--ink,#1f1e1d);color:var(--card,#fff);border-color:var(--ink,#1f1e1d)}
+.prd-h,.prd-tabs{flex:none}
+.prd-body{flex:1 1 auto;min-height:0;overflow:auto;padding:14px 18px 22px;display:flex;flex-direction:column;gap:16px}
+.prd-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.prd-pc{font-size:44px;line-height:1;font-weight:800}
+.prd-rng{color:var(--ink2,#666);font-size:13px}
+.prd .pr-tone{font-size:.8rem;border-radius:99px;padding:2px 10px;background:#f1efe8;color:var(--ink2,#666)}
+.prd .pr-tone.worse{background:var(--warn-b,#fbe9d6);color:var(--warn,#8a4b00)}.prd .pr-tone.better{background:var(--good-b,#e0f2e6);color:var(--good,#1f6b3a)}
+html.hm .prd .pr-tone{background:rgba(255,194,26,.14);color:var(--ink)}
+.prd-what{margin:0;font-size:15px;line-height:1.5}
+.prd-body section{margin:0}.prd-body h4{margin:0 0 8px;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink2,#666)}
+.prd-body p{margin:0 0 6px;line-height:1.5}
+.prd-g{margin:0 0 14px}.prd-g h5{margin:0 0 2px;font-size:15px}
+.prd-nt{margin:0 0 6px;color:var(--ink2,#666);font-size:13px}
+.prd-r{display:grid;grid-template-columns:76px minmax(0,1fr) 96px;gap:8px;align-items:center;margin:5px 0}
+.prd-w{font-weight:700;font-size:14px;border-left:6px solid var(--pc);padding-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prd-tr{height:12px;background:var(--line,#e3e0d6);border-radius:6px;overflow:hidden}
+.prd-tr i{display:block;height:100%;background:var(--pc);border-radius:6px;min-width:2px}
+.prd-v{font-variant-numeric:tabular-nums;font-size:14px;text-align:right}
+.prd-lead{margin:6px 0 0!important;font-size:14px;font-weight:550}
+.prd-strip{display:flex;gap:1px;height:28px;border-radius:6px;overflow:hidden}
+.prd-strip i,.prd-key i{background:#e5e2d8}.prd-strip i{flex:1;min-width:2px}
+.prd i.L0{background:#cfe9dc}.prd i.L1{background:#FBEBD8}.prd i.L2{background:#F9C77A}.prd i.L3{background:#EE9A7E}.prd i.C1{background:#9ed6b9}.prd i.C0{background:#e5e2d8}.prd i.E0{background:#e5e2d8}.prd i.E1{background:#b7d98a}.prd i.E2{background:#6fae3a}.prd-strip i.off{opacity:.35}
+.prd-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;margin-top:8px;color:var(--ink2,#666)}.prd-key i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid rgba(0,0,0,.12)}.prd-ax{margin-left:auto}
+.prd-t{width:100%;border-collapse:collapse;font-size:14px}.prd-t th,.prd-t td{padding:9px 6px;border-bottom:1px solid var(--line,#e3e0d6);text-align:left;vertical-align:top}.prd-t thead th{font-size:12.5px;color:var(--ink2,#666);font-weight:600}
+.prd-t th[scope=row]{font-weight:650}.prd-t th[scope=row] span{display:block;font-weight:400;color:var(--ink2,#666);font-size:12.5px;margin-top:2px}
+.prd-rd{font-weight:650}.prd-rd.better::before{content:'▲ '}.prd-rd.worse::before{content:'▼ '}.prd-rd.same::before{content:'= '}
+.prd-note{margin:0;font-size:13px;color:var(--ink2,#666);border-top:1px solid var(--line,#e3e0d6);padding-top:10px}
+@media(max-width:700px){dialog.prd{width:100vw;max-height:100vh;height:100vh;border-radius:0;margin:0;border:0}.prd-card{max-height:100vh;height:100vh}.prd-r{grid-template-columns:60px minmax(0,1fr) 84px}.prd-pc{font-size:38px}.prd-t th,.prd-t td{padding:8px 4px;font-size:13.5px}.prd-body{padding:12px 14px 24px}.prd-h,.prd-tabs{padding-left:14px;padding-right:14px}}
 </style>
 <script>/* Hermit stage model in the page: the engine's own rules for FEM (the loud track S0 to S4 and the marks T, I, E, B, G), TEM (S2 to S4 from toxic wording) and DEM (calming behaviour, fall, held, level D0 to D4), written in JavaScript so the app can show the stage charts without the Python engine.
    The same rules as engine/server/ptb_app/felixa_fem/{checker,loud,dem}.py and felixa_safety/tem.py. A reader (Claude) only PROPOSES codes; these fixed rules decide every stage, mark and level. Every number is an untested guess, as in the engine. Not ported: the quiet track (Q), High Risk, repeats of identical words across exchanges, replies/threads, game settings. */
