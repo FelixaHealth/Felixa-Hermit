@@ -158,3 +158,9 @@ Only the closed codes. Message numbers must exist. A message not read is "not re
 - Engine: the tension layer, the code rules for TA-1, TA-3, TA-6, TA-7 and the T rule are in a draft pull request, OFF by default. TA-2, TA-4, TA-5 and the section 3b indicators are not built yet. The delay rule with the tension exception is not built yet.
 - Teach module: the T′ mark with its six kinds, and the new T help text, are in a draft pull request.
 - Training prompt: SYSTEM_V2 carries the action-reaction wording and a T′ paragraph. The old prompt stays the default so earlier models and baselines remain comparable.
+
+## 12. What the finalised model text adds for T, T-prime and I (option `model_v2`, 2026-12-01)
+The tension prompt (v2, the baseline guard), the six T-prime kinds with their exact signs and the action fixes stay as they are. `docs/FEM_THEORETICAL_MODEL.md` adds three things, all behind the engine option `model_v2` (OFF by default; `engine/docs/ESCALATION_MODEL_SPEC.md`, section 16):
+- **Delay rule.** Once tension is present (an earlier T, T-prime or I), an unanswered message counts at any hour, the sleeping-hours exception stops, and the exchange stays open past the 3 hour limit until someone answers or the chat ends. Without tension a gap inside the sender's usual sleeping hours is not read as delay.
+- **Pursuit.** In a close pair, repeated pings, "are you there?" and a question asked again can place T (TA-10 and TA-11 are read in a pair). Pursuit after a clear no, a request for space or a stated need for time is I through ESC-04; the escalation prompt says so, and a code rule proposes it for pings and repeated questions.
+- **Escalation prompt wording.** ESC-04 also covers asking again after a request for space or a stated need for time; ESC-14 also covers an announced, bounded pause. The kind of I (image or freedom) is not asked of the model: it is worked out in code from the code.
