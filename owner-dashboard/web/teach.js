@@ -131,7 +131,7 @@ async function qPick(r) {
   const own = finalMarks(Q);
   S.q = null;
   if (t === 0 && !okOrder(own)) { S.pick = 0; S.own = own; S.touched = { 0: true }; S.sel = MK.find((k) => !Ml(own, k).length) || "T"; S.err = "These marks break the T, I, E order. Fix them, then press Enter."; render(); return; }
-  if (sameBlock(own, S.it.a, t)) await commit(t, "a", null); else if (sameBlock(own, S.it.b, t)) await commit(t, "b", null); else await commit(t, "n", own);
+  const [v, o] = blockChoice(t, own, S.it); await commit(t, v, o);
 }
 function qBack() { const A = qActive(); if (A && A.Q.i > 0) { A.Q.i--; render(); return true; } return false; }
 function qNext() { const A = qActive(); if (A && A.Q.i < A.Q.items.length - 1) { A.Q.i++; render(); return true; } return false; }
@@ -262,6 +262,9 @@ function block(step) {
 
 function render() {
   const A = $("#app");
+  A.classList.toggle("pl-on", S.view === "round");
+  if (S.view !== "round") document.body.classList.remove("pl-lock");
+  if (S.view === "round") { TeachPlay.render(); return; }
   A.style.setProperty("--fs", S.size.fs / 100); A.style.setProperty("--is", S.size.is / 100);
   const p = S.progress || { done: 0, total: 0 };
   if (S.view === "lab" && S.me && S.me.owner) { A.innerHTML = topbar() + TeachLab.html(); TeachLab.wire(); afterRender(); return; }
@@ -337,7 +340,7 @@ ${S.size.open ? `<div class="sizep"><span>Text <button class="b chg" data-size="
 /* ---------- top bar: the pages (owner), who you are, the theme and Hints switches; then the step rail ---------- */
 function topbar() {
   const m = S.me || {}, cur = (v) => (S.view === v ? ' aria-current="page"' : ""), on = (v) => (S.view === v ? " on" : "");
-  const tabs = m.owner ? `<nav class="tabs" aria-label="Teach pages"><a class="tab${on("lab")}" href="#overview"${cur("lab")}>Training Lab</a><a class="tab${on("play")}" href="#rate"${cur("play")}>Rate chats</a><a class="tab${on("dash")}" href="#dashboard"${cur("dash")}>Teaching dashboard</a></nav>` : "";
+  const tabs = m.owner ? `<nav class="tabs" aria-label="Teach pages"><a class="tab${on("lab")}" href="#overview"${cur("lab")}>Training Lab</a><a class="tab${on("play")}" href="#rate"${cur("play")}>Rate chats</a><a class="tab${on("dash")}" href="#dashboard"${cur("dash")}>Teaching dashboard</a><a class="tab" href="#play">Play</a></nav>` : `<nav class="tabs" aria-label="Teach pages"><a class="tab on" href="#rate" aria-current="page">Rate chats</a><a class="tab" href="#play">Play</a></nav>`;
   const dark = TeachLab.isDark();
   return `<div class="topbar"><div class="brand"><span class="dot"></span>Felixa Hermit</div><h1>${S.view === "lab" ? "Training Lab" : S.view === "dash" ? "Teaching dashboard" : "Rate chats"}</h1>${tabs}<span class="sp"></span>${m.rater_id ? `<span class="rid" title="Your rater ID. Your answers are saved under this ID. Your e-mail address stays private.">Rater <b>${esc(m.rater_id)}</b></span>` : ""}<button class="themesw" data-theme-toggle="1" aria-pressed="${dark}" title="Switch between the light and the dark theme">${dark ? "Dark" : "Light"} theme</button><button class="hintsw" role="switch" aria-checked="${S.hints}" data-hints="1" title="Show or hide the pop-up explanations when you point at an icon"><span class="knob"></span><span>${S.hints ? "Hints on" : "Hints off"}</span></button></div>`;
 }
@@ -649,6 +652,14 @@ async function answer(step, v) {
   const own = v === "n" || v === "z" ? JSON.parse(JSON.stringify(S.own)) : null;
   await commit(step, v, own);
 }
+/* The one place that turns a block of marks into what the server stores. The desktop question screen and the phone Play screen both use it,
+   so the same marks on the same chat always produce the same stored row: reader a if the marks equal a, else reader b if they equal b, else own marks. */
+function blockChoice(step, own, it) {
+  if (sameBlock(own, it.a, step)) return ["a", null];
+  if (sameBlock(own, it.b, step)) return ["b", null];
+  return ["n", own];
+}
+const answerBody = (item, step, v, own, ms) => ({ item, block: KEYS[step], choice: v, own: v === "n" ? wireOwn(own) : null, ms });
 function wireOwn(own) {      // the server takes the first of each of T, I, E, B; I and E can have later ones (I_more, E_more)
   const o = { ...own };
   MK.forEach((k) => { const l = [...Ml(own, k)].sort((a, b) => a - b); delete o[k]; if (l.length) { o[k] = l[0]; if (l.length > 1 && !SINGLE.includes(k)) o[k + "_more"] = l.slice(1); } });
@@ -659,7 +670,7 @@ async function commit(step, v, own) {
   const block = KEYS[step], id = S.it.id;
   S.busy = true;
   try {
-    const d = await api("/api/teach/answer", { item: id, block, choice: v, own: v === "n" ? wireOwn(own) : null, ms: Date.now() - S.t0 });
+    const d = await api("/api/teach/answer", answerBody(id, step, v, own, Date.now() - S.t0));
     const other = 1 - step, carry = S.touched && S.touched[other] ? KINDS[other].reduce((o, x) => ((o[x] = S.own[x]), o), {}) : null;
     S.progress = d.progress; S.cur[block] = { v, own }; S.hist.push([id, block]); S.pick = false; S.own = fresh(); S.touched = {}; S.t0 = Date.now(); S.msg = "Saved. Press B to go back.";
     if (carry && !S.cur[KEYS[other]]) { S.pick = other; S.own = Object.assign(fresh(), carry); S.touched = { [other]: true }; S.sel = KINDS[other][0]; S.msg = "Saved. Your marks for the other block are ready. Press Enter to save them."; }
@@ -735,10 +746,13 @@ document.addEventListener("pointerup", (e) => {
 
 /* ---------- pages: plain ASCII hash routes. #overview #accuracy #marks #data #models #study (Training Lab), #rate (rating), #dashboard (owner) ---------- */
 const LAB_TABS = ["overview", "accuracy", "marks", "data", "models", "study"];
+const narrow = () => !!(window.matchMedia && window.matchMedia("(max-width: 699px)").matches);
 const setHash = (h) => { if (location.hash !== "#" + h) history.replaceState(null, "", "#" + h); };
 function viewFromHash() {
   const h = (location.hash || "").replace(/^#/, ""), owner = !!(S.me && S.me.owner);
-  if (!owner || h === "rate") return ["play"];
+  if (h === "play") return ["round"];                                   // the phone Play mode (teach_play.js)
+  if (!owner) return h !== "rate" && narrow() ? ["round"] : ["play"];  // raters on a narrow screen land on Play; #rate is the desktop rating screen
+  if (h === "rate") return ["play"];
   if (h === "dashboard") return ["dash"];
   return ["lab", LAB_TABS.includes(h) ? h : "overview"];
 }
@@ -747,6 +761,7 @@ async function go() {
   S.view = v; if (tab) S.tab = tab;
   try {
     if (v === "dash") await TeachDash.open();
+    else if (v === "round") await TeachPlay.open();
     else if (v === "lab") { if (before !== "lab" || !S.lab) await TeachLab.open(); else render(); }
     else if (before !== "play") await load();
     else render();
@@ -759,7 +774,7 @@ window.addEventListener("hashchange", go);
   try {
     S.me = await api("/api/teach/me"); await ensureLib();
     const [v, tab] = viewFromHash(); S.view = v; if (tab) S.tab = tab;
-    await load();
+    if (v === "round") await TeachPlay.open(); else await load();
     if (v === "lab") await TeachLab.open(); else if (v === "dash") await TeachDash.open();
   }
   catch (e) { $("#app").innerHTML = `<div class="empty">${esc(e.message)}</div>`; }

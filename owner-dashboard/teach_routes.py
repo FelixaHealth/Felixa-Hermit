@@ -9,6 +9,7 @@ import teach_patterns as P
 import teach_reading as R
 import teach_store as T
 import teach_ingest as I
+import teach_play as PL
 
 log = logging.getLogger("hermit")
 MAX_UPLOAD = 25 * 1024 * 1024
@@ -52,6 +53,8 @@ def get(h, p: str, who):
         h._json(200, {"item": _public(q[0], owner) if q else None, "progress": T.progress(who[0], pools)}); return True
     if p == "/api/teach/list":
         h._json(200, {"items": T.list_for(who[0], pools), "progress": T.progress(who[0], pools)}); return True
+    if p == "/api/teach/play":                                             # numbers for the phone Play mode (read only)
+        h._json(200, PL.state(who, pools)); return True
     if p == "/api/teach/patterns":
         h._json(200, {"patterns": P.LIBRARY}); return True
     m = re.fullmatch(r"/api/teach/item/([A-Za-z0-9_.-]{1,64})", p)

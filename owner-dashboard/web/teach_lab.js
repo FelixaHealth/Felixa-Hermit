@@ -61,7 +61,7 @@ const TeachLab = (() => {
   /* ---- tabs ---- */
   function overview(n) {
     const loop = loopStatus(n);
-    const cta = `<div class="card cta-card"><div><h2>Rate chats</h2><p class="muted">${n.left ? `${n.left} ${n.left === 1 ? "chat is" : "chats are"} waiting for you. You have done ${n.done} of ${n.total}.` : n.total ? `You have answered all ${n.total} chats. You can still look back at any of them.` : "The queue is empty. Add chats on the Data tab."}</p></div><a class="cta" href="#rate">Start rating</a></div>`;
+    const cta = `<div class="card cta-card"><div><h2>Rate chats</h2><p class="muted">${n.left ? `${n.left} ${n.left === 1 ? "chat is" : "chats are"} waiting for you. You have done ${n.done} of ${n.total}.` : n.total ? `You have answered all ${n.total} chats. You can still look back at any of them.` : "The queue is empty. Add chats on the Data tab."}</p></div><div class="ctas"><a class="cta play" href="#play">Play</a><a class="cta alt" href="#rate">Start rating</a></div></div>`;
     return `<section aria-labelledby="t-ov"><h2 id="t-ov">Where we stand</h2>
       <p>Hermit shows patterns and early signs well enough to help a person decide. Finding the exact turning point of a chat is the weak part, and the numbers below say how much people have confirmed so far.</p>
       ${cta}

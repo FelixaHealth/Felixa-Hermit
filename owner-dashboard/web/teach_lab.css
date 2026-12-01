@@ -343,3 +343,8 @@ ol.plan h3{margin:0 0 2px}ol.plan p{margin:0;font-size:13.5px;color:var(--muted)
 #app .mp small,#app .ch .mp small{color:var(--muted)}
 #app .ch.prim .mp small{color:var(--accent-ink)}
 #app .vi.sub{color:var(--bad)}
+
+.ctas{display:flex;gap:10px;flex-wrap:wrap}
+a.cta.alt{background:var(--card);color:var(--accent);border:2px solid var(--accent)}
+a.cta.play{min-height:56px;padding:0 36px;font-size:20px}
+@media (max-width:700px){.ctas{width:100%}.ctas a.cta{flex:1 1 140px;min-height:56px}}

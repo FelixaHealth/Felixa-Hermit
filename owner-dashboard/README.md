@@ -31,3 +31,10 @@ Prices: `pricing.json` (USD per 1M tokens, set `confirmed` to true once checked)
 - **Loading chats from the command line:** `python3 ../accuracy/teach_queue.py --chats CHATS.json --a READING_A.json --b READING_B.json --url http://127.0.0.1:8810 --key $HERMIT_INGEST_KEY` (see the top of that file). The queue holds every chat where the two readers differ plus a fixed 10% of the chats where they agree. About one in five items is held out of training and is used only to check the result.
 - **Training:** on the Mac. Owner tools has two download links (training file, held-out file). `../accuracy/train_on_mac/README.md` has the steps.
 
+
+## Teach, Play mode (phone)
+`/teach.html#play` is the phone-first way to rate. Raters on a screen under 700px land on it; the owner has a Play button on the Training Lab home. The desktop rating screen (`#rate`) is unchanged.
+- One chat is one round: readable bubbles, one plain question at a time (T, I, E, B, D, Toxic, High risk), tap the message or None here. Order rules grey out impossible messages and say why. Undo and Not sure, skip are always there.
+- **Blind first:** Ollama's and Claude's marks are drawn only in the reveal after the last question. Answers go through `POST /api/teach/answer` with the same `blockChoice()` / `answerBody()` the desktop screen uses (choice a, b or n), so the stored row is identical (`tests/test_teach_play.py`, `SameRow`).
+- Fun that cannot bias labels: XP per finished chat, a daily goal (`PLAY_GOAL`, a plain constant), day streak, levels, a short celebration (none for real chats or High Risk, none with reduced motion). No reward or timer for speed, none for agreeing with a reader, no leaderboard, no sign of known-answer chats. The "Spot on" bonus for matching a known answer was dropped: it would show over time which chats are known-answer chats.
+- `GET /api/teach/play` (read only) returns the rater's own finish times (streak and XP are worked out in the browser) and real counts for the Teaching Ollama panel; "not measured yet" where nothing exists. The owner also gets the training file link and the last `models.json` result. There is no button that starts training.
