@@ -39,7 +39,15 @@ vm.runInContext(fs.readFileSync(playJs, "utf8"), ctx);
     const desktop = posts.filter((p) => p.path.endsWith("/answer")).map((p) => ({ ...p.body, ms: 0 }));
     // play: exactly what finish() sends
     const play = vm.runInContext(`[0, 1].map((step) => { const [v, o] = blockChoice(step, playOwn(marks), item); return answerBody(item.id, step, v, o, 0); })`, ctx);
-    out.push({ name: sc.name, desktop, play });
+    let pats = null;
+    if (sc.pat !== undefined) {     // the pattern step: the desktop screen's savePattern against Play's playPatternValue and the shared patternBody
+      ctx.pat = sc.pat; posts.length = 0;
+      await vm.runInContext(`(async () => { S.it = item; S.busy = false; S.review = true; S.t0 = Date.now(); await savePattern(pat.length ? [...pat] : "none"); })()`, ctx);
+      const d = posts.filter((p) => p.path.endsWith("/pattern")).map((p) => ({ ...p.body, ms: 0 }));
+      const pl = vm.runInContext(`patternBody(item.id, playPatternValue(pat), 0)`, ctx);
+      pats = { desktop: d, play: [pl] };
+    }
+    out.push({ name: sc.name, desktop, play, pats });
   }
   console.log(JSON.stringify(out));
 })().catch((e) => { console.error(e); process.exit(1); });

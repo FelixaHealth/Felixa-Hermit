@@ -12,10 +12,10 @@ const PLAY_LEVELS = [[0, "Newcomer"], [30, "Reader"], [100, "Spotter"], [250, "S
 /* The questions, in the order of the definitions page (docs/MARKS_DEFINITIONS_v2_DRAFT.md), then Toxic and High risk.
    step is the block the answer is saved in: 0 is block "tie" (T, I, E, B), 1 is block "th" (D, Toxic, High risk). multi: any number of messages. */
 const PLAY_Q = [
-  { k: "T", step: 0, multi: false, q: "Where does the mood first cool?", help: "Tension: the warmth drops and nobody is attacked yet. A flat reply, a no, a sarcastic line. Tap the first message where it happens." },
-  { k: "I", step: 0, multi: false, q: "Where is a person first attacked or pressed?", help: "A person is blamed, belittled, pressed after a clear no, or threatened. Tap the first message where it happens." },
-  { k: "E", step: 0, multi: false, q: "Where does it get worse or turn into a back-and-forth?", help: "The other side hits back, it gets raised, or others join in. Tap the first message where it happens." },
-  { k: "B", step: 0, multi: false, q: "Does it break down?", help: "After this message the chat can no longer work as a normal exchange: open abuse, someone leaves or goes silent. Tap that message." },
+  { k: "T", step: 0, multi: false, q: "Where does the tension start?", help: "Tap the message that cooled the mood or set the other person off (they reply upset, irritated, anxious, confused, sarcastic or flat).", more: "The tense signals: upset or anxious; irritated; sarcastic or passive-aggressive; off-topic, dismissive or self-centred; confused. You need a visible reaction in the next reply. Tap the earlier message that set it off, not the reply, and what the sender meant does not matter. No visible reaction, no T. Example: 1 Ann: did you read my draft? 2 Bob: yes. 3 Ann: and? 4 Bob: it's fine. 5 Ann: fine?? ok. T is message 4." },
+  { k: "I", step: 0, multi: true, again: true, q: "Where is a person attacked or pressed?", help: "A person is blamed, belittled, pressed after a clear no, or threatened. Tap each message. The first one is the incident, the others are repeats." },
+  { k: "E", step: 0, multi: true, again: true, q: "Where does it get worse or turn into a back-and-forth?", help: "The other side hits back, it gets raised, or others join in. Tap each message. The first one is the escalation, the others are repeats." },
+  { k: "B", step: 0, multi: false, once: "The breakdown is marked once: the first message where it stops working.", q: "Does it break down?", help: "After this message the chat can no longer work as a normal exchange: open abuse, someone leaves or goes silent. Tap that message." },
   { k: "de", step: 1, multi: true, q: "Did anyone try to calm it?", help: "A sorry, backing down, a break, a fair offer, kindness in reply to hostility. Tap every message that does this." },
   { k: "tox", step: 1, multi: true, q: "Is anyone insulted, mocked or shamed?", help: "Name-calling, mocking, swearing at someone. It hurts feelings, but nobody's body is in danger. Tap every such message." },
   { k: "hr", step: 1, multi: true, q: "Is anyone in danger?", help: "A threat or plan to hurt someone, a weapon, self-harm, or grooming or exploiting a child. A human must look now. Tap every such message." },
@@ -26,30 +26,150 @@ const PLAY_WHAT = { T: "the first tension", I: "the first attack or pressure", E
 
 /* ---------- pure helpers (also loaded by the tests with node) ---------- */
 const pHas = (x) => Number.isInteger(x);
-/* Why message n cannot carry mark k, given the answers so far. null when it can. The same rules as the desktop screen and the server:
+const pAll = (x) => (Array.isArray(x) ? [...new Set(x.filter(pHas))].sort((a, b) => a - b) : pHas(x) ? [x] : []);   // one mark or a list of marks, as a sorted list
+const pFirst = (x) => { const a = pAll(x); return a.length ? a[0] : null; };                                           // the first one: T and B have one, I and E may have repeats
+/* Why message n cannot carry mark k, given the answers so far (T and B hold one message, I and E may hold several). null when it can. The same rules as the desktop screen and the server:
    the first T, then the first I, then the first E, then B, each on a later message; I and E may share one; T and B sit on a message of their own. */
 function playBlocked(k, n, ans) {
-  const { T, I, E } = ans || {};
-  if (k === "I") { if (pHas(T) && n === T) return "T and I never sit on the same message."; if (pHas(T) && n < T) return `I comes after T (message ${T + 1}).`; }
-  if (k === "E") { if (pHas(T) && n === T) return "T and E never sit on the same message."; if (pHas(T) && n < T) return `E comes after T (message ${T + 1}).`; if (pHas(I) && n < I) return `E cannot come before I (message ${I + 1}).`; }
-  if (k === "B") { const last = Math.max(-1, ...[T, I, E].filter(pHas)); if (last >= 0 && n <= last) return n === last ? `B needs a message of its own (message ${n + 1} has another mark).` : `B comes after message ${last + 1}.`; }
+  const a = ans || {}, T = pFirst(a.T), I = pFirst(a.I), E = pFirst(a.E);
+  if (k === "I") { if (T !== null && n === T) return "T and I never sit on the same message."; if (T !== null && n < T) return `I comes after T (message ${T + 1}).`; }
+  if (k === "E") { if (T !== null && n === T) return "T and E never sit on the same message."; if (T !== null && n < T) return `E comes after T (message ${T + 1}).`; if (I !== null && n < I) return `E cannot come before I (message ${I + 1}).`; }
+  if (k === "B") {
+    const last = Math.max(-1, ...[T, I, E].filter((x) => x !== null)), taken = [...pAll(a.T), ...pAll(a.I), ...pAll(a.E)];
+    if (last >= 0 && n < last) return `B comes after message ${last + 1}.`;
+    if (taken.includes(n)) return `B needs a message of its own (message ${n + 1} has another mark).`;
+  }
   return null;
 }
 /* The one-line rule shown above the chat for a question. */
 function playRule(k, ans) {
-  const { T, I, E } = ans || {};
-  if (k === "I" && pHas(T)) return `I comes after T (message ${T + 1}) and never on its message.`;
-  if (k === "E" && (pHas(T) || pHas(I))) return pHas(I) ? `E comes at or after I (message ${I + 1}), and after T.` : `E comes after T (message ${T + 1}).`;
-  if (k === "B") { const last = Math.max(-1, ...[T, I, E].filter(pHas)); if (last >= 0) return `B comes after message ${last + 1} and has a message of its own.`; }
+  const a = ans || {}, T = pFirst(a.T), I = pFirst(a.I), E = pFirst(a.E);
+  if (k === "I" && T !== null) return `I comes after T (message ${T + 1}) and never on its message.`;
+  if (k === "E" && (T !== null || I !== null)) return I !== null ? `E comes at or after I (message ${I + 1}), and after T.` : `E comes after T (message ${T + 1}).`;
+  if (k === "B") { const last = Math.max(-1, ...[T, I, E].filter((x) => x !== null)); if (last >= 0) return `B comes after message ${last + 1} and has a message of its own.`; }
   return "";
 }
-/* The marks as the desktop screen holds them: lists for every kind. */
+/* The marks as the desktop screen holds them: lists for every kind (the first of each list is the first T, I, E or B; later ones are repeats of I and E). */
 function playOwn(ans) {
   const own = { T: [], I: [], E: [], B: [], tox: [], hr: [], de: [] };
-  ["T", "I", "E", "B"].forEach((k) => { if (pHas(ans[k])) own[k] = [ans[k]]; });
-  ["tox", "hr", "de"].forEach((k) => { own[k] = [...new Set(ans[k] || [])].sort((a, b) => a - b); });
+  ["T", "I", "E", "B", "tox", "hr", "de"].forEach((k) => { own[k] = pAll((ans || {})[k]); });
   return own;
 }
+/* ---------- time: a message carries only "HH:MM" (never a date). Times are read as minutes; a clear wrap past midnight starts the next day; a step back that is not a wrap is out of order and is not used. ---------- */
+const PLAY_GAP_MIN = 5;                 // a gap chip shows between two messages this many minutes apart or more
+function playMin(t) {
+  const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(String(t === undefined || t === null ? "" : t).trim());
+  if (!m) return null;
+  const h = +m[1], mi = +m[2], s = m[3] === undefined ? 0 : +m[3];
+  return h > 23 || mi > 59 || s > 59 ? null : h * 60 + mi + s / 60;
+}
+/* One entry per message: {m: minutes since the first day began, day: 0, 1 ...} or null when the time is missing, unreadable or out of order. */
+function playTimes(messages) {
+  let day = 0, last = null;
+  return (messages || []).map((x) => {
+    const v = playMin(x && x.t);
+    if (v === null) return null;
+    let c = day * 1440 + v;
+    if (last !== null && c < last) { if (last - c > 720) { day++; c += 1440; } else return null; }      // a drop of more than 12 hours is midnight; a small step back is out of order
+    last = c;
+    return { m: c, day };
+  });
+}
+function playDur(d) {
+  d = Math.round(d);
+  if (d < 1) return "under 1 min";
+  if (d < 60) return `${d} min`;
+  const h = Math.floor(d / 60), r = d % 60;
+  return r ? `${h} h ${r} min` : `${h} h`;
+}
+/* The chip between two neighbouring messages: null when either time is missing or the gap is under PLAY_GAP_MIN minutes. */
+function playGap(a, b) {
+  if (!a || !b) return null;
+  const d = b.m - a.m;
+  return d >= PLAY_GAP_MIN ? `${playDur(d)} later${b.day > a.day ? ", next day" : ""}` : null;
+}
+const PLAY_SEG = { T: "tension", I: "incident", E: "escalation", B: "breakdown" };
+const PLAY_NA = "time not available";
+/* The time between two marked messages (a, b are message numbers from 0): text, or "time not available". Never computed from a message without a time. */
+function playSpan(times, a, b) {
+  const x = times[a], y = times[b];
+  return x && y ? (b === a ? "same message" : playDur(y.m - x.m)) : PLAY_NA;
+}
+/* The time frame of one set of marks: from the first T to the first I, to the first E, to B, and the whole run. */
+function playFrame(messages, marks) {
+  const times = playTimes(messages), at = {};
+  ["T", "I", "E", "B"].forEach((k) => { const v = pFirst((marks || {})[k]); if (v !== null && v < messages.length) at[k] = v; });
+  const chain = ["T", "I", "E", "B"].filter((k) => at[k] !== undefined);
+  if (chain.length < 2) return { rows: [], whole: null, text: "Mark at least two of T, I, E and B to see a time frame." };
+  const cap = (s) => s[0].toUpperCase() + s.slice(1);
+  const rows = chain.slice(1).map((k, i) => { const p = chain[i]; return { label: `${cap(PLAY_SEG[p])} to ${PLAY_SEG[k]}`, text: playSpan(times, at[p], at[k]) }; });
+  const whole = { label: "Whole run", text: playSpan(times, at[chain[0]], at[chain[chain.length - 1]]) };
+  return { rows, whole, text: [...rows, whole].map((r) => `${r.label}: ${r.text}`).join("; ") };
+}
+/* ---------- the focused view: only the runs of messages that matter. Message numbers are always the real ones. ---------- */
+const PLAY_FULL_ONE_IN = 5;             // 1 chat in this many is shown in full with no trimming, chosen by a stable hash of the chat and the rater. The rater is not told which.
+const PLAY_CTX_FLAG = 2;                // context before and after a Toxic or High Risk message
+const PLAY_CTX_MARK = 1;                // context before and after a T, I, E or B
+const PLAY_MERGE = 2;                   // runs with this many hidden messages or fewer between them are joined into one
+const PLAY_EDGE = 3;                    // a calm chat shows this many messages at each end
+function playHash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0; return h >>> 0; }
+const playFullView = (itemId, raterId) => playHash(String(itemId) + "|" + String(raterId || "")) % PLAY_FULL_ONE_IN === 0;
+/* The message numbers a reader's note names ("Message 4", "messages 3, 5 and 6"), 0-based, inside the chat. */
+function playWhyNums(why, n) {
+  const out = new Set(), re = /\bmessages?\s+(\d+(?:\s*(?:,|&|and|to|-|–)\s*\d+)*)/gi;
+  let m; while ((m = re.exec(String(why || "")))) (m[1].match(/\d+/g) || []).forEach((x) => { const i = +x - 1; if (i >= 0 && i < n) out.add(i); });
+  return [...out].sort((a, b) => a - b);
+}
+/* The messages a suggested pattern rests on, before the rater has answered: the numbers in the note plus the readers' marks of the kinds the pattern uses. */
+function playEvidence(item, pm, key, why) {
+  const n = item.messages.length, ev = new Set(playWhyNums(why, n)), use = (pm && pm[key]) || {};
+  [item.a, item.b].forEach((m) => ["T", "I", "E", "B"].forEach((k) => { if (use[k] && pHas((m || {})[k])) ev.add(m[k]); }));
+  return [...ev].sort((a, b) => a - b);
+}
+/* Which messages the focused view shows: every message of a suggested pattern's whole span, Toxic and High Risk with 2 around, T, I, E, B with 1 around; short hidden stretches are closed up.
+   Returns {visible: [bool per message], flagged}. A chat with nothing flagged shows its first and last messages. */
+function playFocusPlan(item, pm) {
+  const n = item.messages.length, ranges = [], add = (a, b) => ranges.push([Math.max(0, a), Math.min(n - 1, b)]);
+  [item.a, item.b].forEach((m) => {
+    m = m || {};
+    ["tox", "hr"].forEach((k) => (m[k] || []).forEach((i) => { if (pHas(i)) add(i - PLAY_CTX_FLAG, i + PLAY_CTX_FLAG); }));
+    ["T", "I", "E", "B"].forEach((k) => { if (pHas(m[k])) add(m[k] - PLAY_CTX_MARK, m[k] + PLAY_CTX_MARK); });
+  });
+  const seen = new Set();
+  (item.suggestions || []).forEach((s) => { if (!s || seen.has(s.pattern)) return; seen.add(s.pattern); const ev = playEvidence(item, pm, s.pattern, s.why); if (ev.length) add(ev[0], ev[ev.length - 1]); });
+  const flagged = ranges.length > 0, vis = new Array(n).fill(false);
+  if (flagged) ranges.forEach(([a, b]) => { for (let i = a; i <= b; i++) vis[i] = true; });
+  else for (let i = 0; i < n; i++) vis[i] = n <= 2 * PLAY_EDGE + 2 || i < PLAY_EDGE || i >= n - PLAY_EDGE;
+  if (flagged) { let i = 0; while (i < n) { if (vis[i]) { i++; continue; } let j = i; while (j < n && !vis[j]) j++; if (j - i <= PLAY_MERGE) for (let q = i; q < j; q++) vis[q] = true; i = j; } }
+  return { visible: vis, flagged };
+}
+/* Runs of shown messages and gap lines between them: [{type: "run" | "gap", from, to}]. extra: message numbers that must show too (the rater's own marks, opened gaps). */
+function playLayout(visible, extra) {
+  const out = [], n = visible.length, ex = extra || new Set();
+  let i = 0;
+  while (i < n) { const v = visible[i] || ex.has(i); let j = i; while (j < n && (visible[j] || ex.has(j)) === v) j++; out.push({ type: v ? "run" : "gap", from: i, to: j - 1 }); i = j; }
+  return out;
+}
+/* ---------- pattern step ---------- */
+/* The candidates: only the patterns a reader suggested for this chat, each once, strongest first (named by more readers, then fits the rater's marks better, then the order given).
+   No reader's name is kept: the step is blind to who said what. own is the rater's marks as lists. */
+function playCandidates(item, pm, own, libKeys) {
+  const n = item.messages.length, by = new Map();
+  (item.suggestions || []).forEach((s, i) => {
+    if (!s || !s.pattern || (libKeys && !libKeys.has(s.pattern))) return;
+    const r = by.get(s.pattern) || { key: s.pattern, readers: new Set(), why: "", nums: new Set(), order: i };
+    r.readers.add(s.reader || "?"); if (!r.why && s.why) r.why = s.why; playWhyNums(s.why, n).forEach((x) => r.nums.add(x)); by.set(s.pattern, r);
+  });
+  const fit = (key) => { const use = ["T", "I", "E", "B"].filter((k) => pm && pm[key] && pm[key][k]); return use.length ? use.filter((k) => (own[k] || []).length).length / use.length : 0; };
+  return [...by.values()].map((r) => {
+    const use = ["T", "I", "E", "B"].filter((k) => pm && pm[r.key] && pm[r.key][k]);
+    const rests = use.map((k) => ({ k, ns: [...(own[k] || [])] })).filter((x) => x.ns.length), noted = [...r.nums].sort((a, b) => a - b);
+    const hl = [...new Set([...rests.flatMap((x) => x.ns), ...noted])].sort((a, b) => a - b);
+    return { key: r.key, strength: r.readers.size, fit: fit(r.key), order: r.order, why: r.why, rests, noted, hl };
+  }).sort((a, b) => b.strength - a.strength || b.fit - a.fit || a.order - b.order);
+}
+/* What the pattern step stores: "none", or the library keys the rater said yes to (and any they added), each once. The server sorts and checks them. */
+function playPatternValue(keys) { const k = [...new Set(keys)].sort(); return k.length ? k : "none"; }
 /* Day numbers in the person's own time zone; a streak counts days in a row on which at least one chat was finished. */
 const pDay = (ts) => { const d = new Date(ts * 1000); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); };
 function playStats(finished, nowSec) {
@@ -64,11 +184,11 @@ function playStats(finished, nowSec) {
 }
 const pInitials = (w) => { const p = String(w || "?").trim().split(/[\s_.-]+/).filter(Boolean); return (p.length > 1 ? p[0][0] + p[1][0] : (p[0] || "?").slice(0, 2)).toUpperCase(); };
 const pList = (ns) => (ns && ns.length ? ns.map((n) => n + 1).join(", ") : "none");
-if (typeof module !== "undefined" && module.exports) module.exports = { playBlocked, playRule, playOwn, playStats, pInitials, PLAY_Q, PLAY_GOAL, PLAY_XP, PLAY_LEVELS };
+if (typeof module !== "undefined" && module.exports) module.exports = { playBlocked, playRule, playOwn, playStats, pInitials, PLAY_Q, PLAY_GOAL, PLAY_XP, PLAY_LEVELS, playMin, playTimes, playGap, playDur, playSpan, playFrame, PLAY_FULL_ONE_IN, playFullView, playHash, playWhyNums, playEvidence, playFocusPlan, playLayout, playCandidates, playPatternValue, pAll, pFirst };
 
 const TeachPlay = (() => {
   if (typeof document === "undefined") return {};
-  const P = { stage: "loading", it: null, qi: 0, ans: {}, stack: [], sel: [], stats: null, play: null, msg: "", busy: false, focusQ: false, scrollTo: null, reveal: null, skipped: null, t0: 0, tB: 0, mind: "", fresh: false };
+  const P = { stage: "loading", it: null, qi: 0, ans: {}, stack: [], sel: [], stats: null, play: null, msg: "", busy: false, focusQ: false, scrollTo: null, reveal: null, skipped: null, t0: 0, tB: 0, mind: "", fresh: false, whole: false, shown: new Set(), plan: null, fullHash: false, pc: null, tP: 0, lib: [], pm: {}, libOk: false };
   const reduced = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const nowSec = () => Math.floor(Date.now() / 1000);
   const rname = (r) => esc(READER[r] || r);
@@ -122,32 +242,100 @@ const TeachPlay = (() => {
     const text = kind === "skipped" ? ["Only chats you left for someone else are left", "Everything else is answered. Those chats stay in your list until you or a teammate answers them."] : ["All chats answered", "You answered every chat you can see. Thank you."];
     return `<div class="pl-app home">${head('<span class="pl-brand">Felixa Hermit</span>')}<main class="pl-main" id="plmain" tabindex="-1"><section class="pl-card"><h1>${text[0]}</h1><p>${text[1]}</p><a class="pl-go" href="#play" data-pl="home">Back to Play home</a></section></main></div>`;
   }
+  /* ---------- the chat: focused view (only the runs that matter), time chips, gap lines ---------- */
+  const rater = () => (typeof S !== "undefined" && S.me ? S.me.rater_id || S.me.email : "");
+  const whole = () => P.fullHash || P.whole;
+  function extraShown() {                 // messages that always show: the rater's own marks and taps, gaps they opened, the span of the open pattern card
+    const ex = new Set(P.shown);
+    Object.values(P.ans).forEach((v) => pAll(v).forEach((i) => ex.add(i)));
+    P.sel.forEach((i) => ex.add(i));
+    const c = P.stage === "pattern" && P.pc ? P.pc.cands[P.pc.ci] : null;
+    if (c && c.hl.length) for (let i = c.hl[0]; i <= c.hl[c.hl.length - 1]; i++) ex.add(i);
+    return ex;
+  }
+  function chatLayout() {
+    const n = P.it.messages.length;
+    if (whole() || !P.plan) return { layout: [{ type: "run", from: 0, to: n - 1 }], focused: false };
+    return { layout: playLayout(P.plan.visible, extraShown()), focused: true, calm: !P.plan.flagged };
+  }
   function bubbles() {
-    const it = P.it, k = q().k, multi = q().multi, ans = P.ans, who = [];
+    const it = P.it, Q = q(), k = Q.k, ans = P.ans, who = [], pat = P.stage === "pattern", cur = pat && P.pc ? P.pc.cands[P.pc.ci] : null, hl = new Set(cur ? cur.hl : []);
     it.messages.forEach((m) => { if (!who.includes(m.who)) who.push(m.who); });
-    return it.messages.map((m, n) => {
-      const sp = who.indexOf(m.who), side = sp % 2 ? "r" : "l", why = multi ? null : playBlocked(k, n, ans), isSel = multi && P.sel.includes(n);
+    const times = playTimes(it.messages), lay = chatLayout(), first = P.sel.length ? Math.min(...P.sel) : -1;
+    const bub = (n) => {
+      const m = it.messages[n], sp = who.indexOf(m.who), side = sp % 2 ? "r" : "l", why = pat ? null : playBlocked(k, n, ans), isSel = !pat && Q.multi && P.sel.includes(n), inHl = hl.has(n);
       const done = PK_ORDER.filter((x) => (pHas(ans[x]) ? ans[x] === n : (ans[x] || []).includes(n)));
-      const chips = done.map((x) => `<span class="pl-chip c-${x}">${mi(x, 15)}<span>${esc(PLAY_NAME[x].split(" ")[0])}</span></span>`).join("") + (isSel ? '<span class="pl-chip sel"><span>&#10003; Chosen</span></span>' : "");
-      const label = `Message ${n + 1} from ${m.who}${m.t ? ", " + m.t : ""}: ${m.text}.${done.length ? " You marked it " + done.map((x) => PLAY_NAME[x]).join(", ") + "." : ""}${isSel ? " Chosen." : ""}${why ? " Not possible here. " + why : ""}`;
-      return `<div class="pl-row ${side}"><span class="pl-av sp${sp % 6}" aria-hidden="true">${esc(pInitials(m.who))}</span><button type="button" class="pl-m sp${sp % 6}${why ? " off" : ""}${isSel ? " on" : ""}${done.length ? " has" : ""}" data-n="${n}" ${why ? 'aria-disabled="true"' : ""} ${multi ? `aria-pressed="${isSel}"` : ""} aria-label="${esc(label)}"><span class="pl-meta"><b>${n + 1}</b> ${esc(m.who)}${m.t ? ` <span class="pl-time">${esc(m.t)}</span>` : ""}</span><span class="pl-tx">${esc(m.text)}</span>${chips ? `<span class="pl-chips">${chips}</span>` : ""}</button></div>`;
-    }).join("");
+      const nm = (x) => { const w = PLAY_NAME[x].split(" ")[0]; return (x === "I" || x === "E") && pAll(ans[x]).length > 1 && n !== pFirst(ans[x]) ? w + " again" : w; };
+      const selTxt = Q.again ? (n === first ? "&#10003; First" : "&#10003; Repeat") : "&#10003; Chosen";
+      const chips = done.map((x) => `<span class="pl-chip c-${x}">${mi(x, 15)}<span>${esc(nm(x))}</span></span>`).join("") + (isSel ? `<span class="pl-chip sel"><span>${selTxt}</span></span>` : "") + (inHl ? '<span class="pl-chip c-pat"><span>In this pattern</span></span>' : "");
+      const pm = playMin(m.t), tt = m.t && pm !== null ? (times[n] ? m.t : m.t + " (out of order)") : "no time";
+      const label = `Message ${n + 1} from ${m.who}, ${tt}: ${m.text}.${done.length ? " You marked it " + done.map((x) => PLAY_NAME[x]).join(", ") + "." : ""}${isSel ? " Chosen." : ""}${inHl ? " In the open pattern." : ""}${why ? " Not possible here. " + why : ""}`;
+      return `<div class="pl-row ${side}"><span class="pl-av sp${sp % 6}" aria-hidden="true">${esc(pInitials(m.who))}</span><button type="button" class="pl-m sp${sp % 6}${why ? " off" : ""}${isSel ? " on" : ""}${done.length ? " has" : ""}${inHl ? " hl" : ""}" data-n="${n}" ${why ? 'aria-disabled="true"' : ""} ${Q.multi && !pat ? `aria-pressed="${isSel}"` : ""} aria-label="${esc(label)}"><span class="pl-meta"><b>${n + 1}</b> ${esc(m.who)} <span class="pl-time">${esc(tt)}</span></span><span class="pl-tx">${esc(m.text)}</span>${chips ? `<span class="pl-chips">${chips}</span>` : ""}</button></div>`;
+    };
+    let html = lay.focused && lay.calm ? '<p class="pl-calmnote" role="status">Nothing was flagged in this chat. The first and last messages are shown.</p>' : "";
+    lay.layout.forEach((seg) => {
+      if (seg.type === "gap") {
+        const c = seg.to - seg.from + 1, a = times[seg.from - 1], b = times[seg.to + 1], tm = a && b ? ` ${playDur(b.m - a.m)} between message ${seg.from} and message ${seg.to + 2}.` : "";
+        html += `<button type="button" class="pl-gapline" data-gap="${seg.from}-${seg.to}">${c} ${c === 1 ? "message" : "messages"} hidden, nothing flagged.${tm} Tap to open.</button>`;
+        return;
+      }
+      for (let n = seg.from; n <= seg.to; n++) { const g = n > seg.from ? playGap(times[n - 1], times[n]) : null; if (g) html += `<div class="pl-gap">${esc(g)}</div>`; html += bub(n); }
+    });
+    return html;
   }
   const PK_ORDER = ["T", "I", "E", "B", "de", "tox", "hr"];
   function roundHTML() {
     const it = P.it, Q = q(), st = playStats((P.play && P.play.finished) || [], nowSec());
-    const blocked = Q.multi ? [] : it.messages.map((_, n) => n).filter((n) => playBlocked(Q.k, n, P.ans));
+    const blocked = it.messages.map((_, n) => n).filter((n) => playBlocked(Q.k, n, P.ans));
     let note = "";
     if (blocked.length === it.messages.length) note = `No message is left for ${Q.k}. Tap None here.`;
-    else if (blocked.length) note = `Greyed out: messages 1 to ${blocked[blocked.length - 1] + 1}. ${playRule(Q.k, P.ans)}`;
+    else if (blocked.length) note = `Greyed out: ${blocked.every((n, i) => n === i) ? "messages 1 to " + (blocked[blocked.length - 1] + 1) : "message " + blocked.slice(0, 6).map((n) => n + 1).join(", ") + (blocked.length > 6 ? " and more" : "")}. ${playRule(Q.k, P.ans)}`;
     const nsel = P.sel.length;
     const primary = Q.multi ? (nsel ? `<button type="button" class="pl-btn main" data-pl="done">Done, ${nsel} chosen</button>` : `<button type="button" class="pl-btn main" data-pl="none">None here</button>`) : `<button type="button" class="pl-btn main" data-pl="none">None here</button>`;
     const sens = sensitive() ? '<p class="pl-care">This is a real chat. Take your time. You can tap Not sure, skip at any time.</p>' : "";
     return `<div class="pl-app round${sensitive() ? " calm" : ""}">${head(`<span class="pl-pos">Question ${P.qi + 1} of ${PLAY_Q.length}</span><progress class="pl-prog" max="${PLAY_Q.length}" value="${P.qi}" aria-label="Questions answered"></progress>`, `<span class="pl-today" title="Chats today">${ring(st.today, st.goal, 40)}</span>`)}
-      <section class="pl-q" aria-labelledby="plqh"><h2 id="plqh" tabindex="-1">${esc(Q.q)}</h2><p class="pl-help">${esc(Q.help)}</p>${sens}<p class="pl-note" id="plnote" role="status" aria-live="polite">${esc(note)}</p></section>
+      <section class="pl-q" aria-labelledby="plqh"><h2 id="plqh" tabindex="-1">${esc(Q.q)}</h2><p class="pl-help">${esc(Q.help)}</p>${Q.more ? `<details class="pl-moreinfo"><summary>The tense signals and an example</summary><p class="pl-help">${esc(Q.more)}</p></details>` : ""}${Q.once ? `<p class="pl-once">${esc(Q.once)}</p>` : ""}${sens}<p class="pl-note" id="plnote" role="status" aria-live="polite">${esc(note)}</p></section>
       <main class="pl-chat" id="plchat" tabindex="0" aria-label="The chat, ${it.messages.length} messages. Tap a message to answer.">${bubbles()}</main>
       <div class="pl-toast" role="status" aria-live="polite">${esc(P.msg)}</div>
-      <footer class="pl-bar">${primary}<div class="pl-row2"><button type="button" class="pl-btn alt" data-pl="undo" aria-label="Undo the last tap or answer">&lsaquo; Undo</button><button type="button" class="pl-btn alt" data-pl="skip">Not sure, skip</button></div></footer></div>`;
+      <footer class="pl-bar">${primary}<div class="pl-row2"><button type="button" class="pl-btn alt" data-pl="undo" aria-label="Undo the last tap or answer">&lsaquo; Undo</button><button type="button" class="pl-btn alt" data-pl="skip">Not sure, skip</button></div><button type="button" class="pl-btn alt pl-whole" data-pl="whole">${P.whole ? "Back to the focused view" : "Show the whole chat"}</button></footer></div>`;
+  }
+  /* ---------- the pattern step: only the patterns the readers suggested for this chat, one card each; yes or no; the rater may add one the readers missed ---------- */
+  const libBy = (k) => P.lib.find((p) => p.key === k);
+  const patName = (k) => esc((libBy(k) || { name: k }).name);
+  const nlist = (ns) => ns.map((n) => n + 1).join(", ");
+  function patYes() { const c = P.pc; return [...c.cands.filter((x) => c.dec[x.key] === true).map((x) => x.key), ...c.added]; }
+  function frameHTML() {
+    const f = playFrame(P.it.messages, playOwn(P.ans));
+    return f.rows.length ? `<section class="pl-frame" aria-label="Time frame of your marks"><h3>Time frame of your marks</h3><ul>${[...f.rows, f.whole].map((r) => `<li><span>${esc(r.label)}</span> <b>${esc(r.text)}</b></li>`).join("")}</ul><p class="pl-sub">Information only. Nothing here is timed or scored.</p></section>` : "";
+  }
+  function pickListHTML() {
+    const C = P.pc, words = C.q.trim().toLowerCase().split(/\s+/).filter(Boolean), yes = patYes();
+    const hit = P.lib.filter((p) => { const hay = (p.name + " " + p.short + " " + p.definition).toLowerCase(); return words.every((w) => hay.includes(w)); });
+    if (!hit.length) return '<p class="pl-sub">No pattern matches. Try one word, for example "blame" or "threat".</p>';
+    return hit.map((p) => `<button type="button" class="pl-pk${yes.includes(p.key) ? " on" : ""}" data-pk="${esc(p.key)}" aria-pressed="${yes.includes(p.key)}"><span class="pl-ck" aria-hidden="true">${yes.includes(p.key) ? "&#10003;" : ""}</span><span><b>${esc(p.name)}</b><small>${esc(p.short)}</small></span></button>`).join("");
+  }
+  function patternHTML() {
+    const it = P.it, C = P.pc, st = playStats((P.play && P.play.finished) || [], nowSec()), cur = C.cands[C.ci], yes = patYes(), undec = C.cands.filter((x) => C.dec[x.key] === undefined).length;
+    let panel;
+    if (!C.cands.length) panel = `<h2 id="plqh" tabindex="-1">No pattern was suggested for this chat</h2><p class="pl-help">If you see a pattern the readers missed, add it. If not, save "no pattern" and go on.</p>`;
+    else {
+      const p = libBy(cur.key) || { name: cur.key, definition: "" }, d = C.dec[cur.key];
+      const rests = cur.hl.length ? `It rests on message${cur.hl.length > 1 ? "s" : ""} ${nlist(cur.hl)}, highlighted in the chat.` : "No single message is tied to it. Read the whole chat.";
+      const marks = cur.rests.length ? ` Your marks it uses: ${cur.rests.map((x) => `${PLAY_SHORT[x.k]} ${nlist(x.ns)}`).join(", ")}.` : "";
+      panel = `<p class="pl-sub">Pattern ${C.ci + 1} of ${C.cands.length}. Answered ${C.cands.length - undec} of ${C.cands.length}.</p><h2 id="plqh" tabindex="-1">${esc(p.name)}</h2><p class="pl-help">${esc(p.definition)}</p><p class="pl-rests">${esc(rests + marks)}</p>${cur.why ? `<p class="pl-help">A reader's note: &ldquo;${esc(cur.why)}&rdquo;</p>` : ""}
+        ${C.cands.length > 1 ? `<div class="pl-pnav"><button type="button" class="pl-ib" data-pat="prev">&lsaquo; Previous</button><button type="button" class="pl-ib" data-pat="next">Next &rsaquo;</button></div>` : ""}`;
+    }
+    const added = C.added.length ? `<p class="pl-sub">Added by you: ${C.added.map(patName).join(", ")}</p>` : "";
+    const body = C.adding
+      ? `<div class="pl-pick"><div class="pl-pickhead"><h3>Add a pattern I see</h3><button type="button" class="pl-ib" data-pat="closeadd">Done</button></div><label class="pl-vh" for="plpq">Search the patterns</label><input id="plpq" class="pl-search" type="search" placeholder="Search by name, for example blame" value="${esc(C.q)}" autocomplete="off"><div class="pl-picklist" id="plpl">${pickListHTML()}</div></div>`
+      : frameHTML() + bubbles();
+    const mainTxt = undec ? `Answer ${undec} more ${undec === 1 ? "card" : "cards"}` : yes.length ? `Save: ${yes.length} ${yes.length === 1 ? "pattern" : "patterns"}` : "Save: no pattern";
+    const yn = C.cands.length ? (() => { const d = C.dec[cur.key]; return `<div class="pl-yn"><button type="button" class="pl-btn pl-yes" data-pat="yes" aria-pressed="${d === true}">${d === true ? "&#10003; " : ""}Yes, this is the pattern</button><button type="button" class="pl-btn pl-no" data-pat="no" aria-pressed="${d === false}">${d === false ? "&#10003; " : ""}No, not this one</button></div>`; })() : "";
+    return `<div class="pl-app pat${sensitive() ? " calm" : ""}">${head('<span class="pl-pos">Pattern check</span>', `<span class="pl-today">${ring(st.today, st.goal, 40)}</span>`)}
+      <section class="pl-q pl-pq" aria-labelledby="plqh">${panel}${added}${C.adding ? "" : '<button type="button" class="pl-link pl-addbtn" data-pat="add">Add a pattern I see</button>'}</section>
+      <main class="pl-chat" id="plchat" tabindex="0" aria-label="The chat, ${it.messages.length} messages. Messages in the open pattern are highlighted.">${body}</main>
+      <div class="pl-toast" role="status" aria-live="polite">${esc(P.msg)}</div>
+      <footer class="pl-bar">${yn}<button type="button" class="pl-btn main" data-pat="save" ${undec ? "disabled" : ""}>${esc(mainTxt)}</button><div class="pl-row2"><button type="button" class="pl-btn alt" data-pl="undo" aria-label="Undo this chat's answers and go back to the last question">&lsaquo; Undo</button><button type="button" class="pl-btn alt" data-pat="skip">Skip the pattern</button></div></footer></div>`;
   }
   function revealRows() {
     const it = P.it, own = playOwn(P.ans), rd = (m, k) => (["T", "I", "E", "B"].includes(k) ? (pHas(m[k]) ? [m[k]] : []) : m[k] || []);
@@ -173,6 +361,14 @@ const TeachPlay = (() => {
     const xp = calm ? `<p class="pl-saved">Saved. Thank you. This chat counts for today.</p>` : `<p class="pl-saved"><span class="pl-xp">+${PLAY_XP} XP</span> Chat saved.${st.goalMet && st.today === st.goal ? " Daily goal done." : ""}</p>`;
     const table = `<div class="pl-tw"><table class="pl-tbl"><caption class="pl-cap">Message numbers. Your marks next to the readers' marks.</caption><thead><tr><th scope="col">Mark</th><th scope="col">You</th><th scope="col">${logo(it.reader_a, 18)} ${rname(it.reader_a)}</th><th scope="col">${logo(it.reader_b, 18)} ${rname(it.reader_b)}</th></tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">${mi(r.k, 16)} ${PLAY_SHORT[r.k]}<span class="pl-vh"> ${esc(PLAY_NAME[r.k])}</span></th><td>${cell(r.you)}</td><td${r.diffA ? ' class="d"' : ""}>${cell(r.a)}${r.diffA ? '<span class="pl-vh"> differs from yours</span><span class="pl-df" aria-hidden="true">differs</span>' : ""}</td><td${r.diffB ? ' class="d"' : ""}>${cell(r.b)}${r.diffB ? '<span class="pl-vh"> differs from yours</span><span class="pl-df" aria-hidden="true">differs</span>' : ""}</td></tr>`).join("")}</tbody></table></div>`;
     const quote = (() => { const r = rows.find((x) => (x.diffA || x.diffB) && (x.a || x.b)); const ns = r ? [...new Set([...r.you, ...(r.a || []), ...(r.b || [])])].sort((x, y) => x - y).slice(0, 3) : []; return ns.length ? `<ul class="pl-qs">${ns.map((n) => `<li><b>${n + 1}</b> ${esc(it.messages[n].who)}: &ldquo;${esc(it.messages[n].text.length > 110 ? it.messages[n].text.slice(0, 109) + "…" : it.messages[n].text)}&rdquo;</li>`).join("")}</ul>` : ""; })();
+    const times = playTimes(it.messages), own = playOwn(P.ans);
+    const pairs = [["T", "I", "Tension to incident"], ["I", "E", "Incident to escalation"], ["E", "B", "Escalation to breakdown"]];
+    const tfCol = (M) => { const f = (a, b) => (pFirst(M[a]) === null || pFirst(M[b]) === null ? "–" : playSpan(times, pFirst(M[a]), pFirst(M[b]))); const have = ["T", "I", "E", "B"].filter((k) => pFirst(M[k]) !== null); return [...pairs.map(([a, b]) => f(a, b)), have.length > 1 ? f(have[0], have[have.length - 1]) : "–"]; };
+    const cols = [tfCol(own), tfCol(it.a || {}), tfCol(it.b || {})], labs = [...pairs.map((x) => x[2]), "Whole run"];
+    const tfTable = `<div class="pl-tw"><table class="pl-tbl tf"><caption class="pl-cap">Time between the marked messages. Information only: nothing is timed or scored.</caption><thead><tr><th scope="col">Between</th><th scope="col">You</th><th scope="col">${logo(it.reader_a, 18)} ${rname(it.reader_a)}</th><th scope="col">${logo(it.reader_b, 18)} ${rname(it.reader_b)}</th></tr></thead><tbody>${labs.map((l, i) => `<tr><th scope="row">${esc(l)}</th>${cols.map((c) => `<td>${esc(c[i])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    const sug = it.suggestions || [], PC = P.pc;
+    const youPat = !PC ? "No pattern question: a pattern needs a T, an I and an E in your answers. One message is a mark, not a pattern." : PC.saved === undefined ? "You skipped the pattern question." : PC.saved === "none" ? "You said: no pattern." : "You said: " + PC.saved.map(patName).join(", ") + ".";
+    const patBox = `<section class="pl-card" aria-labelledby="plpt"><h2 id="plpt">Pattern</h2><p>${youPat}</p>${sug.length ? `<ul class="pl-ul">${sug.map((x) => `<li>${rname(x.reader)} suggested <b>${patName(x.pattern)}</b>${x.why ? ": " + esc(x.why) : ""}</li>`).join("")}</ul>` : '<p class="pl-sub">The readers suggested no pattern for this chat.</p>'}</section>`;
     const mind = [0, 1].map((step) => {
       const kinds = step ? ["tox", "hr"] : ["T", "I", "E", "B"], mine = rows.filter((r) => kinds.includes(r.k));
       const btn = (w) => { const d = mine.some((r) => (w === "a" ? r.diffA : r.diffB)) || (step && P.ans.de && P.ans.de.length); if (!d) return ""; if (step === 0 && !okOrder(it[w])) return ""; return `<button type="button" class="pl-btn alt" data-pl="mind" data-step="${step}" data-w="${w}">Use ${rname(it["reader_" + w])}'s marks</button>`; };
@@ -180,23 +376,25 @@ const TeachPlay = (() => {
       return b ? `<div class="pl-mindrow"><span>${step ? "Danger marks (Toxic, High risk; D is cleared)" : "Turning points (T, I, E, B)"}</span>${b}</div>` : "";
     }).join("");
     return `<div class="pl-app reveal${calm ? " calm" : ""}">${head('<span class="pl-pos">Your answers are saved</span>', `<span class="pl-today">${ring(st.today, st.goal, 40)}</span>`)}<main class="pl-main" id="plmain" tabindex="-1">${cheers}
-      <section class="pl-card" aria-labelledby="plrv"><h2 id="plrv" tabindex="-1">Compare</h2>${xp}${calm ? "" : statsRow(st)}<div class="pl-says" aria-live="polite">${sentences(rows).map((s) => `<p>${s}</p>`).join("")}</div>${quote}${table}
+      <section class="pl-card" aria-labelledby="plrv"><h2 id="plrv" tabindex="-1">Compare</h2>${xp}${calm ? "" : statsRow(st)}<div class="pl-says" aria-live="polite">${sentences(rows).map((s) => `<p>${s}</p>`).join("")}</div>${quote}${table}<h3 class="pl-h3">Time frame</h3><p>${esc(playFrame(it.messages, own).text)}</p>${tfTable}
       ${mind ? `<details class="pl-mind"><summary>I changed my mind</summary><p class="pl-sub">One tap saves that reader's marks as your answer for that part, the same as choosing a reader on the desktop screen.</p>${mind}</details>` : ""}${P.mind ? `<p class="pl-sub" role="status">${esc(P.mind)}</p>` : ""}</section>
-      ${teachingHTML(true)}</main>
+      ${patBox}${teachingHTML(true)}</main>
       <div class="pl-toast" role="status" aria-live="polite">${esc(P.msg)}</div>
       <footer class="pl-bar"><button type="button" class="pl-btn main" data-pl="next">Next chat &rsaquo;</button><div class="pl-row2"><button type="button" class="pl-btn alt" data-pl="undo" aria-label="Undo this chat's answers and go back to the last question">&lsaquo; Undo</button><a class="pl-btn alt" href="#play" data-pl="home">Home</a></div></footer></div>`;
   }
 
   function render() {
     const A = $("#app"), keep = $("#plchat") ? $("#plchat").scrollTop : 0, wasFresh = P.fresh; P.fresh = false;
-    A.innerHTML = P.stage === "round" && P.it ? roundHTML() : P.stage === "reveal" && P.it ? revealHTML() : P.stage === "empty" ? emptyHTML("empty") : P.stage === "skipped" ? emptyHTML("skipped") : P.stage === "home" ? homeHTML() : `<div class="pl-app home"><main class="pl-main"><p class="pl-big">${esc(P.msg || "Loading…")}</p></main></div>`;
+    A.innerHTML = P.stage === "round" && P.it ? roundHTML() : P.stage === "pattern" && P.it && P.pc ? patternHTML() : P.stage === "reveal" && P.it ? revealHTML() : P.stage === "empty" ? emptyHTML("empty") : P.stage === "skipped" ? emptyHTML("skipped") : P.stage === "home" ? homeHTML() : `<div class="pl-app home"><main class="pl-main"><p class="pl-big">${esc(P.msg || "Loading…")}</p></main></div>`;
     document.body.classList.toggle("pl-lock", P.stage === "round");
     wire();
     const ch = $("#plchat");
     if (ch) {
       ch.scrollTop = keep;
+      if (P.stage === "pattern" && P.scrollTo !== null) P.scrollTo = null;
       if (P.scrollTo !== null) { const el = ch.querySelector(`[data-n="${P.scrollTo}"]`); if (el) ch.scrollTop = Math.max(0, el.offsetTop - 12 - ch.offsetTop); P.scrollTo = null; }
     }
+    if (P.pickScroll) { P.pickScroll = false; const pk = $(".pl-pick"); if (pk) pk.scrollIntoView({ block: "start" }); const sr = $("#plpq"); if (sr) sr.focus({ preventScroll: true }); }
     if (P.focusQ) { P.focusQ = false; const h = $("#plqh") || $("#plrv"); if (h) h.focus({ preventScroll: true }); }
     if (wasFresh) window.scrollTo(0, 0);
     if (P.stage === "reveal" && !P.buzzed) { P.buzzed = true; if (!serious() && !reduced() && navigator.vibrate) { try { navigator.vibrate(30); } catch (e) { /* no vibration: fine */ } } }
@@ -205,6 +403,7 @@ const TeachPlay = (() => {
 
   /* ---------- the round ---------- */
   async function loadStats() { try { P.play = await api("/api/teach/play"); S.progress = P.play.progress || S.progress; } catch (e) { P.play = P.play || null; } }
+  async function loadLib() { if (P.libOk) return; try { const d = await api("/api/teach/patterns"); P.lib = d.patterns || []; P.pm = d.marks || {}; P.libOk = true; } catch (e) { /* the pattern step is then left out for this chat */ } }
   async function open() {
     S.view = "round"; setHash("play"); P.stage = "loading"; P.msg = ""; render();
     try { await loadStats(); } catch (e) { /* the page still works */ }
@@ -216,7 +415,7 @@ const TeachPlay = (() => {
       const d = await api("/api/teach/next"); S.progress = d.progress;
       if (!d.item) { P.it = null; P.stage = "empty"; }
       else if (d.item.skipped_by_me) { P.it = null; P.stage = "skipped"; }
-      else { P.it = d.item; P.qi = 0; P.ans = {}; P.stack = []; P.sel = []; P.reveal = null; P.t0 = P.tB = Date.now(); P.stage = "round"; P.focusQ = true; P.buzzed = false; P.mind = ""; P.fresh = true; P.msg = ""; P.scrollTo = null; }
+      else { await loadLib(); P.whole = false; P.shown = new Set(); P.pc = null; P.fullHash = playFullView(d.item.id, rater()); P.plan = playFocusPlan(d.item, P.pm); P.it = d.item; P.qi = 0; P.ans = {}; P.stack = []; P.sel = []; P.reveal = null; P.t0 = P.tB = Date.now(); P.stage = "round"; P.focusQ = true; P.buzzed = false; P.mind = ""; P.fresh = true; P.msg = ""; P.scrollTo = null; }
     } catch (e) { toast(e.message); P.stage = P.it ? P.stage : "home"; } finally { P.busy = false; }
     render();
   }
@@ -233,28 +432,31 @@ const TeachPlay = (() => {
     if (P.busy) return; P.busy = true;
     const it = P.it, own = playOwn(P.ans), t2 = Date.now();
     try {
+      if (!okOrder(own)) throw new Error("These marks break the T, I, E order. Tap Undo and fix them.");
       for (const step of [0, 1]) {
         const [v, o] = blockChoice(step, own, it);                                   // identical to the desktop screen: reader a, reader b or own marks
         await api("/api/teach/answer", answerBody(it.id, step, v, o, step ? t2 - P.tB : P.tB - P.t0));
       }
       P.play = P.play || { finished: [] }; (P.play.finished = P.play.finished || []).push(nowSec());
       P.reveal = { hr: !!((it.a.hr || []).length || (it.b.hr || []).length || own.hr.length) };
-      P.stage = "reveal"; P.focusQ = true; P.fresh = true; P.msg = "";
+      P.pc = null; P.stage = "reveal";
+      if (["T", "I", "E"].every((k) => own[k].length) && P.lib.length) { P.pc = { cands: playCandidates(it, P.pm, own, new Set(P.lib.map((x) => x.key))), dec: {}, added: [], ci: 0, adding: false, q: "", saved: undefined, skipped: false }; P.stage = "pattern"; P.tP = Date.now(); P.scrollTo = P.pc.cands.length && P.pc.cands[0].hl.length ? P.pc.cands[0].hl[0] : null; }   // the same rule as the desktop screen: a pattern needs a T, an I and an E
+      P.focusQ = true; P.fresh = true; P.msg = "";
       render();
-      await loadStats(); if (P.stage === "reveal") render();
+      await loadStats(); if (P.stage === "reveal" || P.stage === "pattern") render();
     } catch (e) {
       P.qi = PLAY_Q.length - 1; P.stage = "round"; toast("Not saved: " + e.message + " Tap Done again."); render();
     } finally { P.busy = false; }
   }
   async function undo() {
     if (P.busy) return;
-    if (P.stage === "reveal") {
+    if (P.stage === "reveal" || P.stage === "pattern") {
       P.busy = true;
-      try { for (const b of ["tie", "th"]) await api("/api/teach/undo", { item: P.it.id, block: b }); P.play.finished.pop(); P.stage = "round"; P.qi = PLAY_Q.length - 1; const k = P.stack.pop(); P.sel = k && PLAY_Q[P.qi].k === k ? [...(P.ans[k] || [])] : []; delete P.ans[PLAY_Q[P.qi].k]; P.focusQ = true; P.reveal = null; toast("Went back one answer. Nothing is kept."); await loadStats(); }
+      try { for (const b of ["tie", "th"]) await api("/api/teach/undo", { item: P.it.id, block: b }); P.play.finished.pop(); P.stage = "round"; P.qi = PLAY_Q.length - 1; const k = P.stack.pop(); P.sel = k && PLAY_Q[P.qi].k === k ? [...(P.ans[k] || [])] : []; delete P.ans[PLAY_Q[P.qi].k]; P.focusQ = true; P.reveal = null; P.pc = null; toast("Went back one answer. Nothing is kept."); await loadStats(); }
       catch (e) { toast(e.message); } finally { P.busy = false; }
       render(); return;
     }
-    if (P.sel.length) { P.sel = []; toast("Cleared your taps."); render(); return; }
+    if (P.sel.length) { const last = P.sel.pop(); toast(`Removed your last tap (message ${last + 1}).`); render(); return; }
     if (!P.stack.length) {
       if (P.skipped) { const id = P.skipped; P.skipped = null; P.busy = true; try { await api("/api/teach/unskip", { item: id }); toast("Brought the chat back."); } catch (e) { toast(e.message); } finally { P.busy = false; } await nextChat(); return; }
       toast("Nothing to undo yet."); render(); return;
@@ -280,6 +482,39 @@ const TeachPlay = (() => {
     P.fresh = false; render();
   }
 
+  function wholeChat() {
+    if (P.fullHash) { toast("The whole chat is shown."); render(); return; }          // the same answer on every chat: the rater is not told which ones are shown in full
+    P.whole = !P.whole; P.msg = ""; render();
+  }
+  function togglePick(key) {
+    const C = P.pc, ci = C.cands.findIndex((x) => x.key === key), on = patYes().includes(key);
+    if (!on && patYes().length >= 5) { toast("Choose at most five patterns."); const t = $(".pl-toast"); if (t) t.textContent = P.msg; return; }
+    if (ci >= 0) { if (on) delete C.dec[key]; else C.dec[key] = true; } else if (on) C.added = C.added.filter((k) => k !== key); else C.added.push(key);
+    P.msg = ""; const pl = $("#plpl"); if (pl) pl.innerHTML = pickListHTML(); const t = $(".pl-toast"); if (t) t.textContent = "";
+  }
+  async function savePlayPattern() {
+    if (P.busy || !P.pc) return; P.busy = true;
+    const v = playPatternValue(patYes());                                         // "none" or the library keys: the same value and the same body as the desktop pattern step
+    try { await api("/api/teach/pattern", patternBody(P.it.id, v, Date.now() - P.tP)); P.pc.saved = v; P.stage = "reveal"; P.focusQ = true; P.fresh = true; P.msg = ""; }
+    catch (e) { toast("Not saved: " + e.message); } finally { P.busy = false; }
+    render();
+  }
+  function patAct(a) {
+    const C = P.pc; if (!C) return; const cur = C.cands[C.ci];
+    if (a === "yes" || a === "no") {
+      if (a === "yes" && C.dec[cur.key] !== true && patYes().length >= 5) { toast("Choose at most five patterns."); render(); return; }
+      C.dec[cur.key] = a === "yes"; P.msg = "";
+      const nx = C.cands.findIndex((x, i) => i > C.ci && C.dec[x.key] === undefined), any = C.cands.findIndex((x) => C.dec[x.key] === undefined);
+      C.ci = nx >= 0 ? nx : any >= 0 ? any : C.ci;
+    } else if (a === "prev") C.ci = (C.ci + C.cands.length - 1) % C.cands.length;
+    else if (a === "next") C.ci = (C.ci + 1) % C.cands.length;
+    else if (a === "add") { C.adding = true; P.pickScroll = true; }
+    else if (a === "closeadd") C.adding = false;
+    else if (a === "save") { savePlayPattern(); return; }
+    else if (a === "skip") { P.stage = "reveal"; P.focusQ = true; P.fresh = true; P.msg = ""; }
+    const c = C.cands[C.ci]; P.scrollTo = null; P.fresh = a !== "save" && a !== "closeadd" && a !== "add"; P.focusQ = a === "yes" || a === "no" || a === "prev" || a === "next";
+    render();
+  }
   /* ---------- wiring ---------- */
   function wire() {
     document.querySelectorAll("[data-pl]").forEach((b) => (b.onclick = (e) => {
@@ -292,10 +527,15 @@ const TeachPlay = (() => {
       else if (a === "done") answerQ([...P.sel].sort((x, y) => x - y));
       else if (a === "undo") undo();
       else if (a === "skip") skip();
+      else if (a === "whole") wholeChat();
       else if (a === "mind") changeMind(+b.dataset.step, b.dataset.w);
     }));
+    document.querySelectorAll("[data-pat]").forEach((b) => (b.onclick = () => patAct(b.dataset.pat)));
+    document.querySelectorAll("[data-gap]").forEach((b) => (b.onclick = () => { const [f, t] = b.dataset.gap.split("-").map(Number); for (let i = f; i <= t; i++) P.shown.add(i); P.scrollTo = f; render(); }));
+    const pl = $("#plpl"); if (pl) { pl.onclick = (e) => { const b = e.target.closest("[data-pk]"); if (b) togglePick(b.dataset.pk); }; $("#plpq").oninput = (e) => { P.pc.q = e.target.value; pl.innerHTML = pickListHTML(); }; }
     document.querySelectorAll(".pl-m").forEach((b) => (b.onclick = () => {
-      const n = +b.dataset.n, Q = q(), why = Q.multi ? null : playBlocked(Q.k, n, P.ans);
+      if (P.stage !== "round") return;
+      const n = +b.dataset.n, Q = q(), why = playBlocked(Q.k, n, P.ans);
       if (why) { toast(why); const t = $(".pl-toast"); if (t) t.textContent = why; return; }
       if (Q.multi) { const i = P.sel.indexOf(n); if (i >= 0) P.sel.splice(i, 1); else P.sel.push(n); P.msg = ""; render(); return; }
       answerQ(n);

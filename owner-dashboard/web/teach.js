@@ -434,10 +434,12 @@ function wirePattern() {
   $("#patsave").onclick = () => { if (S.pat.sel.length) savePattern([...S.pat.sel]); };
   $("#patskip").onclick = () => { S.pat.skipped[it.id] = true; S.msg = "Pattern skipped."; if (!S.review) load(); else render(); };
 }
+/* The one place that builds the body of a pattern answer; the desktop pattern step and the phone Play pattern step both use it. v is "none" or a list of library keys (the server sorts and checks them). */
+const patternBody = (item, v, ms) => ({ item, patterns: v, ms });
 async function savePattern(v) {
   if (S.busy) return; S.busy = true;
   try {
-    const d = await api("/api/teach/pattern", { item: S.it.id, patterns: v, ms: Date.now() - S.t0 });
+    const d = await api("/api/teach/pattern", patternBody(S.it.id, v, Date.now() - S.t0));
     S.progress = d.progress; S.it.my_pattern = v; S.hist.push([S.it.id, "pattern"]); S.pat.sel = []; S.pat.focus = null; S.pat.q = ""; S.msg = "Saved. Press B to go back.";
     if (!S.review) await load(); else { await loadList(); render(); }
   } catch (e) { S.msg = e.message; render(); } finally { S.busy = false; }

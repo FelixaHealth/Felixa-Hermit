@@ -139,3 +139,45 @@ progress.pl-prog::-moz-progress-bar,.pl-xpbar progress::-moz-progress-bar{backgr
 .pl-tbl th[scope=row]{padding-right:2px}
 @media (max-width:260px){.pl-herotop{flex-direction:column;align-items:flex-start}.pl-top .pl-today{display:none}}
 @media (max-width:300px),(max-height:420px){.pl-help{display:none}.pl-top .pl-mid{display:none}.pl-top{flex-wrap:nowrap;justify-content:space-between;padding-bottom:4px}.pl-q{max-height:22dvh;padding:6px 10px}.pl-q h2{font-size:17px}.pl-bar{padding:6px 8px;gap:6px}.pl-btn{min-height:48px;font-size:16px}.pl-btn.main{min-height:48px}.pl-row2{flex-direction:column;gap:6px}}
+
+/* time chips, focused view, gap lines */
+.pl-gap{flex:none;align-self:center;font-size:13px;font-weight:700;color:var(--muted);background:var(--info-soft);border-radius:99px;padding:3px 12px;text-align:center}
+.pl-gapline{flex:none;align-self:stretch;min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 12px;border:2px dashed var(--line);border-radius:12px;background:transparent;color:var(--accent);font:700 15px/1.3 var(--body);cursor:pointer}
+.pl-calmnote{flex:none;margin:0;padding:8px 12px;border-radius:12px;background:var(--accent-soft);font-size:15px;font-weight:600}
+.pl-time{color:var(--ink);font-weight:600}
+.pl-once{margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink)}
+.pl-whole{flex:none;min-height:48px;font-size:15px}
+.pl-chip.c-pat{color:var(--accent)}
+.pl-m.hl{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+.pl-h3{font-size:17px;margin:4px 0 0}
+
+/* pattern step */
+.pl-pq{display:flex;flex-direction:column;gap:6px}
+.pl-pq h2{font-size:20px}
+.pl-rests{margin:0;font-size:15px;font-weight:600}
+.pl-yn{display:flex;gap:8px}
+.pl-yn .pl-btn{flex:1 1 0;min-height:56px;font-size:16px}
+.pl-yn .pl-yes[aria-pressed=true]{background:var(--good-soft);border-color:var(--good);color:var(--ink)}
+.pl-yn .pl-no[aria-pressed=true]{background:var(--info-soft);border-color:var(--ink)}
+.pl-pnav{display:flex;justify-content:space-between;gap:8px}
+.pl-addbtn{align-self:flex-start;background:none;border:0;padding:0;font:700 16px var(--body);text-decoration:underline;cursor:pointer}
+.pl-frame{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card)}
+.pl-frame h3{margin:0 0 4px;font-size:16px}
+.pl-frame ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px;font-size:15px}
+.pl-frame p{margin:4px 0 0}
+.pl-pick{display:flex;flex-direction:column;gap:8px}
+.pl-pickhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pl-pickhead h3{margin:0;font-size:18px}
+.pl-search{min-height:48px;font:500 16px var(--body);padding:0 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:100%}
+.pl-picklist{display:flex;flex-direction:column;gap:6px}
+.pl-pk{min-height:48px;display:flex;align-items:center;gap:10px;text-align:left;padding:6px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:500 16px/1.3 var(--body);cursor:pointer}
+.pl-pk small{display:block;font-size:14px;color:var(--muted)}
+.pl-pk.on{border-color:var(--accent);background:var(--accent-soft)}
+.pl-ck{flex:none;width:24px;height:24px;border:2px solid var(--line);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.pl-tbl.tf td{white-space:normal;font-weight:600}
+/* the pattern step is a page that scrolls: the card, then the chat with its messages highlighted; the buttons stay in the sticky bar */
+.pl-app.pat .pl-top{position:sticky;top:0;z-index:6}
+.pl-app.pat .pl-pq{max-height:none;overflow:visible}
+.pl-app.pat .pl-chat{flex:none;overflow:visible}
+.pl-bar .pl-yn{display:flex}
+.pl-moreinfo summary{min-height:48px;display:flex;align-items:center;font-weight:700;color:var(--accent);cursor:pointer;font-size:15px}

@@ -56,7 +56,7 @@ def get(h, p: str, who):
     if p == "/api/teach/play":                                             # numbers for the phone Play mode (read only)
         h._json(200, PL.state(who, pools)); return True
     if p == "/api/teach/patterns":
-        h._json(200, {"patterns": P.LIBRARY}); return True
+        h._json(200, {"patterns": P.LIBRARY, "marks": P.MARKS}); return True
     m = re.fullmatch(r"/api/teach/item/([A-Za-z0-9_.-]{1,64})", p)
     if m:
         it = T.item_for(who[0], m.group(1), pools)
