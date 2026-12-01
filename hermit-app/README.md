@@ -61,6 +61,18 @@ A policy says which kinds of behaviour a community treats as a breach. The engin
 
 `embed_pattern_library.py` copies the engine's Pattern Library into the Behaviour Patterns > Escalation tab (`plib-src`); run it when the library changes.
 
+## Built-in reader (no engine: Claude through your Claude login)
+
+When the page is opened inside Claude (as an artifact) there is no Python engine, so Hermit reads chats itself. Nothing to install, no Mac, no server.
+
+- **What it reads:** WhatsApp exports, `Name: message` text (also pasted), CSV and JSON, and screenshots of a chat (Claude looks at the picture and writes down who said what). Several files or pictures at once become one chat.
+- **How it runs:** `window.claude.use('sample')` (the platform's own call, declared in the artifact's capabilities). The first call asks the viewer to allow it. The chat text, or the pictures, go to Anthropic through the viewer's login; they are not stored by Hermit.
+- **What it fills:** Results overview, Pattern Map, Flags, Insights and the big picture. Every pattern Claude names must exist in the pattern library, its steps must point at real messages, and the wording shown comes from the library and the real chat, never from Claude. Anything else is dropped.
+- **What it leaves empty (and says so):** the stage charts (FEM/TEM/DEM), Radar and the forecast. They need the engine; there is no made-up forecast.
+- **Limits:** the latest 1,600 messages are read, in windows of 200. It is an estimate by a language model, so it can miss or over-call a pattern. The shim that makes `window.claude.use('sample')` work against the engine (`POST /api/ai/read`) is marked `__hermitShim` and is ignored by this reader.
+- **With the engine running** (`engine/run.sh`) the page uses the engine as before; the built-in reader stays off.
+- **Code:** the `HermitReader` script at the end of `index.html`.
+
 ## Hosting on GitHub Pages (installable app)
 
 `.github/workflows/hermit-pages.yml` publishes the app to GitHub Pages whenever the app files on `main` change (or when it is started by hand under Actions > hermit-app-pages > Run workflow). It publishes only what the app needs, assembled by `hermit-app/make_site.sh`: `index.html`, `manifest.webmanifest`, `sw.js` and the three icons. Nothing else from the repository is published (no scripts, demo chat, figures or engine).

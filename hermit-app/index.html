@@ -6738,6 +6738,7 @@ const ovr=document.getElementById('ov-radar-link'); ovr.addEventListener('click'
 /* Predictive analytics (from PTB): the forecast is redone after every 5-message stretch, so each graph shows how it moved as the chat went on */
 function renderPred(){
  const host=document.getElementById('pr-grid'); if(!host) return;
+ if(PTB.meta&&PTB.meta.engine==='claude'){ host.innerHTML='<p class="hm-sub" style="grid-column:1/-1">There is no forecast for a chat that Claude read in this app. The forecast needs the stage of every message, and only the engine reads that. Open Hermit with its engine to get it.</p>'; const pn=document.getElementById('pr-n'); if(pn) pn.textContent=PTB.res&&PTB.res.summary?PTB.res.summary.messages_read:''; return; }
  const WIN=Math.max(5,Math.ceil(NMSG/60)),HOR=4,MINW=4,DISC=.9,nW=Math.floor(NMSG/WIN), empOK=!!(STM&&STM.dem&&(STM.dem.rungs_read!==false||EXS.some(x=>x.emp.length)));
  const hp=document.querySelector('#h-pred'), hpp=hp&&hp.closest('.section-title')&&hp.closest('.section-title').querySelector('p'); if(hpp) hpp.textContent='A forecast of the next '+(HOR*WIN)+' messages, redone after every '+WIN+' messages. It is a model (a Markov chain over stretches of the chat, sampled 200 times) whose only inputs are the stage of each message and the empathy marks of this engine result. Each one is a chance with a range, never a promise.';
  if(nW<MINW+2){ host.innerHTML='<p class="hm-sub" style="grid-column:1/-1">Too few messages for a forecast: it needs at least '+((MINW+2)*WIN)+' messages in exchanges and this result has '+NREAD+'.'+(EXS.length?'':' '+noExchangeText())+'</p>'; const pn=document.getElementById('pr-n'); if(pn) pn.textContent=NMSG; return; }
@@ -7122,7 +7123,21 @@ show('radar');
     try{ const r=await fetch('/api/sources'); if(!r.ok) return; const j=await r.json(); if(!j||!Array.isArray(j.sources)) return;
       REAL=true; S=j.sources.map(fromServer); list(); }catch(e){}
   }
+  /* built in: no engine here, so Claude reads the chat through the viewer's Claude login (HermitReader). The chat stays in this page; nothing is stored. */
+  async function uploadLocal(file,pick,rep,box,quiet){
+    const R=window.HermitReader, say=t=>{ if(!quiet&&box){ box.innerHTML=''; const b=document.createElement('b'); b.textContent=t; box.appendChild(b); } };
+    say(R.pic(file)?'Claude is reading the screenshot ...':'Reading the file ...');
+    try{
+      let out, label=file.name;
+      if(R.pic(file)){ out=await R.screens([file],say); label=file.name.replace(/\.[A-Za-z0-9]+$/,'')+' (screenshot)'; }
+      else { const pr=R.parse(await file.text(),file.name); if(pr.error) throw Object.assign(new Error(pr.error),{hermit:true}); out=pr; }
+      const at=out.messages.map(m=>m.at).filter(Boolean), e={id:nid++,k:'text',label:label,msgs:out.messages.length.toLocaleString('en-US'),ppl:out.people.length,span:at.length?(at[0].slice(0,10)+(at[at.length-1].slice(0,10)!==at[0].slice(0,10)?' – '+at[at.length-1].slice(0,10):'')):'No dates',st:'Ready',note:(R.pic(file)?'Read from a screenshot in this app':'Read in this app'),local:{messages:out.messages,people:out.people}};
+      if(rep&&rep.local) S=S.filter(x=>x!==rep);
+      S.push(e); flt='All'; list(); if(quiet) return true; closeAll(); if(window.ANUSE) window.ANUSE(e.id); return true;
+    }catch(err){ const m=R.why(err); if(quiet) return m; if(box){ box.innerHTML=''; const b=document.createElement('b'); b.style.color='var(--bad)'; b.textContent=m; box.appendChild(b); } }
+  }
   async function uploadFile(file,pick,rep,box,quiet){
+    if(!REAL&&window.__builtinOk&&window.HermitReader&&pick==='text') return uploadLocal(file,pick,rep,box,quiet);
     if(!quiet) box.innerHTML='<b>Reading '+(pick==='voice'?'and listening to ':'')+'the file…</b><div class="so-hint" style="margin:4px 0 0">This can take a while for a long recording.</div>';
     try{
       const fd=new FormData(); fd.append('file',file);
@@ -7490,7 +7505,7 @@ show('radar');
       let h='';
       if(pick==='api') h=`<div style="margin-bottom:10px">Your app sends each message to this address with a key.</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="so-code">https://radar.example/ingest</span><button class="so-btn sm" id="mk-key">Create key</button><span id="key" class="so-code hide">rk_live_7f3a…c91e</span></div><div class="so-hint" style="margin:6px 2px 0">The key is shown once.</div>`;
       
-      if(pick==='text'){ h=`<div class="so-two"><div class="so-pane"><div class="so-pt">Upload</div>`+(REAL?fileZone('Choose or drop your chat files','WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip, or screenshots of a chat: Hermit reads the words in them. Pick several at once. On a phone, choose Files or Photo Library.',pick,rep):drop('Drop chat files here or choose them','WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip')+'<div class="so-act"><button class="so-btn pri" id="nf-go" type="button">Add</button></div>')+`</div><div class="so-pane"><div class="so-pt">Paste</div><div id="tx-body"><textarea id="tx-ta" class="so-ta" rows="4" aria-label="Paste the chat here" placeholder="Paste the chat here"></textarea></div><div class="so-act"><button class="so-btn pri" id="tx-add" type="button" disabled>Add</button></div></div></div>`; }
+      if(pick==='text'){ h=`<div class="so-two"><div class="so-pane"><div class="so-pt">Upload</div>`+((REAL||window.__builtinOk)?fileZone('Choose or drop your chat files',REAL?'WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip, or screenshots of a chat: Hermit reads the words in them. Pick several at once. On a phone, choose Files or Photo Library.':'WhatsApp exports, text, CSV, JSON, or screenshots of a chat. Claude reads them in this app through your Claude login. Pick several at once. On a phone, choose Files or Photo Library.',pick,rep):drop('Drop chat files here or choose them','WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip')+'<div class="so-act"><button class="so-btn pri" id="nf-go" type="button">Add</button></div>')+`</div><div class="so-pane"><div class="so-pt">Paste</div><div id="tx-body"><textarea id="tx-ta" class="so-ta" rows="4" aria-label="Paste the chat here" placeholder="Paste the chat here"></textarea></div><div class="so-act"><button class="so-btn pri" id="tx-add" type="button" disabled>Add</button></div></div></div>`; }
       if(pick==='voice') h=REAL?fileZone('Drop a voice recording here or choose it','Turned into text on this computer. The sound is not saved.',pick,rep):drop('Drop a voice recording here or choose it','Turned into text on this computer. The sound is not saved.');
       if(pick==='dl') h=steps(['Open <b>Terminal</b>: press <kbd>&#8984;</kbd> <kbd>Space</kbd>, type <b>Terminal</b>, press <kbd>Return</kbd>.','Press <b>Copy</b> below. Click in Terminal, press <kbd>&#8984;</kbd> <kbd>V</kbd>, then <kbd>Return</kbd>.','Drag <b>chat.db</b> from your Desktop into the box.'])+'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0"><span class="so-code" id="dl-cmd">cp ~/Library/Messages/chat.db ~/Desktop/</span><button class="so-btn sm" id="dl-copy">Copy</button></div>'+fileZone('Drop chat.db here','Or a Decipher Lab export (JSON or CSV)',pick,rep)+'<details class="so-fix"><summary>Terminal says &ldquo;Operation not permitted&rdquo;?</summary><ol><li>Open <b>System Settings</b> &rsaquo; <b>Privacy &amp; Security</b> &rsaquo; <b>Full Disk Access</b>.</li><li>Turn on <b>Terminal</b>.</li><li>Quit Terminal (<kbd>&#8984;</kbd> <kbd>Q</kbd>) and open it again.</li><li>Paste the line again and press <kbd>Return</kbd>.</li></ol></details>';
       if(pick==='twl') h=`<label class="k" for="tw-ch" style="display:block;font-size:13px;margin:0 0 4px">Channel</label><input class="so-in" id="tw-ch" placeholder="channel name" autocomplete="off" aria-label="Twitch channel"><div class="so-hint" id="lv-miss" style="margin:4px 2px 0">Enter the channel name to connect.</div>`;
@@ -7503,13 +7518,13 @@ show('radar');
     },bind:()=>{
       if($('mk-key')) $('mk-key').onclick=()=>{$('key').classList.remove('hide');$('mk-key').classList.add('hide');};
       if($('tx-ta')){ const ta=$('tx-ta'), btn=$('tx-add'); ta.oninput=()=>{ btn.disabled=!ta.value.trim(); };
-        btn.onclick=()=>{ if(REAL) uploadFile(new File([ta.value],'Pasted text.txt',{type:'text/plain'}),'text',S.find(x=>x.id===rep),$('tx-body')); else if($('nf-go')){ lastPaste=true; $('nf-go').click(); } }; }
+        btn.onclick=()=>{ if(REAL||window.__builtinOk) uploadFile(new File([ta.value],'Pasted text.txt',{type:'text/plain'}),'text',S.find(x=>x.id===rep),$('tx-body')); else if($('nf-go')){ lastPaste=true; $('nf-go').click(); } }; }
       bindZone(pick,S.find(x=>x.id===rep));
       if(!$('nf-go')) return;
       if(pick==='twl'&&$('tw-ch')){ $('nf-go').disabled=true; $('tw-ch').oninput=()=>{ const ok=!!$('tw-ch').value.trim(); $('nf-go').disabled=!ok; $('lv-miss').textContent=ok?'':'Enter the channel name to connect.'; }; }
       if(pick==='discord'&&$('lv-key')){ $('nf-go').disabled=true; $('lv-key').oninput=()=>{ const ok=!!$('lv-key').value.trim(); $('nf-go').disabled=!ok; $('lv-miss').textContent=ok?'':'Enter the key to connect.'; }; }
       $('nf-go').onclick=async()=>{
-        if(!REAL&&(pick==='text'||pick==='voice')){ if(window.__engineHelp) window.__engineHelp(); return; }          /* no engine in this copy: no made-up file is added, the help says how to open Hermit with its engine */
+        if(!REAL&&(pick==='voice'||(pick==='text'&&!window.__builtinOk))){ if(window.__engineHelp) window.__engineHelp(); return; }          /* no engine in this copy: no made-up file is added, the help says how to open Hermit with its engine */
         if(REAL&&['yt','rd','tw'].includes(pick)){ await scrapeReal(pick,S.find(x=>x.id===rep)); return; }
         if(['api','discord'].includes(pick)&&!rep){ const j=await createReal(NAME[pick],pick); if(j){ S.push({id:nid++,k:pick,msgs:0,ppl:0,span:'Now',st:'Waiting',real:j.id}); flt='All'; list(); reveal(j,pick); return; } }
         if(LIVEK.includes(pick)&&!rep){
@@ -8523,10 +8538,23 @@ show('radar');
     }catch(e){ if(st.prog!==p) return; p.err=(e&&e.message)||'The analysis did not work.'; p.done=false; }
     paintPanel(); const b=$('fl-res'); if(b) b.focus();
   }
+  async function localRun(rr,fname,row){
+    const p=st.prog, R=window.HermitReader, ctl=new AbortController(); p.stop=()=>ctl.abort();
+    const say=t=>{ p.note=t; const e=document.getElementById('fl-rt'); if(e) e.textContent='Running: '+t; };
+    try{
+      const out=await R.analyse(rr.local.messages,{file:rr.label||('Chat '+rr.id)},say,ctl.signal);
+      if(st.prog!==p) return;
+      setPatternResult(out.result,out.result.meta,out.messages);
+      row[2]='not read'; row[3]='not read'; { const sm=out.result.summary||{}; row[6]=(sm.context&&sm.context.label)||''; window.FOLH.touch(p.fname,[(sm.context&&sm.context.label)||'',(sm.sensitivity&&sm.sensitivity.label)||''].filter(Boolean).join(', ')); }
+      p.items.forEach((n,i)=>{ p.w[i]=true; p.ok[i]=true; }); p.done=true; p.note='Claude read '+out.messages.length+' messages. The result is in the Results overview, the Pattern Map, the Flags and the Insights.';
+    }catch(e){ if(st.prog!==p) return; p.err=R.why(e); p.done=false; }
+    paintPanel(); const b=$('fl-res'); if(b) b.focus();
+  }
   function run(){
     if(sched()){ st.prog={scheduled:true,ev:evById(st.ev),items:[],w:[],ok:[],done:true,fname:storeRun()}; paintPanel(); focusId('an-sch'); return; }
     const items=anList(), rr=cur();
     st.prog={items,w:[],ok:[],done:false,live:false,fname:null,err:null,note:'The engine reads this source with the word rules at the balanced level and shows its result in the Results overview. The period, engine, sensitivity and what-to-look-for choices of the earlier steps are not sent to the engine yet.'};
+    if(rr&&rr.local&&window.__builtinOk&&window.HermitReader){ st.prog.items=['Patterns and flags','The big picture']; st.prog.note='Claude reads this chat through your Claude login and fills the Results overview, the Pattern Map, the Flags and the Insights. The chat text goes to Anthropic. The stage charts (FEM, TEM, DEM) and the Radar are filled by the engine, not by this reader.'; st.prog.fname=storeRun(); const row=lastRow; paintPanel(); localRun(rr,st.prog.fname,row); return; }
     if(!rr||!rr.real){ st.prog.err='Hermit cannot read this chat here. This copy of the app has no engine, and the engine is the part that reads a chat. Open Hermit from your Mac or your phone with its engine, add your chat under Source, and run the analysis there.'; st.prog.help=true; paintPanel(); return; }
     st.prog.fname=storeRun(); const row=lastRow; paintPanel(); realRun(rr,st.prog.fname,row);
   }
@@ -8900,13 +8928,19 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
  const say=t=>{ src.textContent=t; };
  const date=iso=>{ const d=new Date(iso); return isNaN(d)?'':d.toISOString().slice(0,10); };
  function describe(){ const m=PTB.meta||{}, r=PTB.res, n=r&&r.patterns?r.patterns.length:0, np=PRE_DATA.patterns.length, nt=TOX_DATA.patterns.length, cnt=`${n} pattern${n===1?'':'s'} in this result (${np} pre-toxic, ${nt} toxic).`;
+  if(m.source==='live'&&m.engine==='claude') return `Live result for ${m.file}: ${m.messages} messages read by Claude through your Claude login. ${PTB.res&&PTB.res.patterns?PTB.res.patterns.length:0} pattern${PTB.res&&PTB.res.patterns&&PTB.res.patterns.length===1?'':'s'} in this result (${PRE_DATA.patterns.length} pre-toxic, ${TOX_DATA.patterns.length} toxic). Claude estimates, so it can differ from an engine run. The stage charts are filled by the engine.`;
   if(m.source==='live') return `Live result for ${m.file}: ${m.messages} messages read by the engine's word rules (${m.sensitivity}). ${cnt} The Flags, Insights, the Results strip, the stage charts (FEM, TEM, DEM, Hermit), Traction, the overview chart, the forecast and the radar are all drawn from this result.`;
   const mm=(SNAP&&SNAP.meta)||{}; const rulesOnly=!mm.engine||/rules/i.test(String(mm.engine)); const how=rulesOnly?"the engine's word rules":'the Hermit engine with its AI reader ('+mm.engine+')'; const note=rulesOnly?' Word rules alone find about a quarter of the flags a careful reader expects, so an empty list does not mean the chat is calm.':''; return `Showing the demo snapshot: ${how} on ${mm.file||'the sample chat'} (${mm.messages||'?'} messages, ${mm.sensitivity||''}${mm.built_at?', run '+date(mm.built_at):''}).${note} ${cnt} `+(engine===false||!served?'Live analysis needs the Hermit engine: open this app through the engine (for example http://127.0.0.1:8795/) and choose a chat file.':'Choose a chat file to analyse your own.'); }
  const refresh=()=>{ say(describe()); snap.hidden=!(PTB.meta&&PTB.meta.source==='live'); };
  async function probe(){ if(!served){ engine=false; refresh(); return false; } try{ const r=await fetch('/api/options',{cache:'no-store'}); const j=r.ok?await r.json():null; engine=!!(j&&j.patterns); }catch(e){ engine=false; } refresh(); return engine; }
  const fail=async r=>{ let m=''; try{ m=(await r.json()).message; }catch(e){} throw new Error(m||('The engine answered '+r.status+'.')); };
+ async function runBuiltin(f){
+  const R=window.HermitReader; try{ say('Reading '+f.name+' ...'); let out; if(R.pic(f)) out=await R.screens([f],say); else { const pr=R.parse(await f.text(),f.name); if(pr.error) throw Object.assign(new Error(pr.error),{hermit:true}); out=pr; }
+   const a=await R.analyse(out.messages,{file:f.name},say); a.result.meta.file=f.name; setPatternResult(a.result,a.result.meta,a.messages); refresh();
+  }catch(e){ say('The analysis did not work: '+R.why(e)+' The previous result stays on screen.'); } finally{ file.value=''; } }
  async function run(f){
   if(engine===null||engine===false) await probe();
+  if(!engine&&window.__builtinOk&&window.HermitReader) return runBuiltin(f);
   if(!engine){ say('Live analysis needs the Hermit engine, and this page is not served by it. Start the engine (engine/run.sh) and open this app at its address, for example http://127.0.0.1:8795/ . The demo snapshot stays on screen.'); return; }
   const level=sens.value; let up=null;
   try{
@@ -8950,7 +8984,8 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
   }
   function wait(ms){ return new Promise(function(k){ setTimeout(k,ms); }); }
   window.__screens=function(files,say){
-    files=[].slice.call(files); var id='ocr'+Math.random().toString(36).slice(2,12)+Date.now().toString(36).slice(-4), stop=false, tell=function(t){ try{ if(say) say(t); }catch(e){} };
+    files=[].slice.call(files);
+    if(window.__builtinOk&&window.HermitReader){ return window.HermitReader.screens(files,say).then(function(o){ return new File([window.HermitReader.csvText(o.messages)],(files.length===1?files[0].name.replace(/\.[A-Za-z0-9]+$/,''):'Screenshots ('+files.length+')')+' (screenshots).csv',{type:'text/csv'}); }); } var id='ocr'+Math.random().toString(36).slice(2,12)+Date.now().toString(36).slice(-4), stop=false, tell=function(t){ try{ if(say) say(t); }catch(e){} };
     function fail(m){ var e=new Error(m); e.hermit=true; return e; }
     tell('Reading '+(files.length>1?files.length+' screenshots':'the screenshot')+' ...');
     (function poll(){ if(stop) return; fetch('/api/ocr/'+id+'/status',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ var p=j&&j.progress; if(p&&p.message&&!stop) tell(p.message+(p.percent?' '+p.percent+'%':'')); },function(){}).then(function(){ return wait(800); }).then(poll); })();
@@ -8988,7 +9023,7 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
   function done(o){ var j=o.j; if(o.r.ok&&j&&typeof j.text==='string') return {text:j.text};
     if(o.r.status===429) throw fail('rate_limited',j&&j.message);
     throw fail(j&&j.code==='no_ai'?'no_ai':'ai_failed',j&&j.message); }
-  window.claude={use:function(name){ return probe().then(function(on){ return on&&name==='sample'?sample:null; }); }};
+  window.claude={use:function(name){ return probe().then(function(on){ return on&&name==='sample'?sample:null; }); }}; window.claude.__hermitShim=true;
 })();
 </script>
 <!-- Hermit at work: while the engine or the AI is busy, a small card shows Hermit deciphering code, with the step it is on. It only watches for work; it changes nothing the app does. -->
@@ -9088,6 +9123,120 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
           return function(){ begin('ai'); var q; try{ q=fn.apply(this,arguments); }catch(e){ end('ai'); throw e; } Promise.resolve(q).then(function(){ end('ai'); },function(){ end('ai'); }); return q; }; }); };
       nu.__hb=true; c.use=nu; return true; }catch(e){ return false; } }
   if(!wrapClaude()){ var tries=0, iv=setInterval(function(){ if(wrapClaude()||++tries>20) clearInterval(iv); },500); }
+})();
+</script>
+<script>/* Hermit reader, built in: when the app runs inside claude.ai there is no engine, so Claude reads the chat through the viewer's own Claude login (claude.use('sample')) and the page turns the answer into the same result the engine makes, for the main pages (Results overview, Pattern Map, Flags, Insights). Screenshots are read by Claude too (images). The chat text goes to Anthropic. Own script: it can never stop the app from working. */
+(function(){
+  var PL=null, ST={fn:null};
+  function lib(){ if(!PL){ try{ PL=JSON.parse(document.getElementById('plib-src').textContent); }catch(e){ PL=[]; } } return PL; }
+  function wait(ms){ return new Promise(function(k){ setTimeout(k,ms); }); }
+  function fail(m){ var e=new Error(m); e.hermit=true; return e; }
+  function why(e){ var c=e&&e.code; if(c==='not_granted'||c==='sampling_disabled'||c==='capability_disabled') return 'Claude is not allowed here. Allow it when Claude asks, or open Hermit from claude.ai.'; if(c==='rate_limited') return 'Claude is busy or your usage limit is reached. Try again in a while.'; if(c==='cancelled') return 'Stopped.'; if(c==='images_unavailable') return 'This view cannot send pictures to Claude.'; if(c==='image_rejected') return 'A picture could not be used. Try a different screenshot.'; if(c==='prompt_too_large') return 'The chat is too long for one reading. Try fewer messages.'; return (e&&e.hermit&&e.message)||'Claude could not read this just now. Try again.'; }
+  /* is the built-in reader available: the platform's own window.claude (not the engine's stand-in) gives a sample function */
+  function probe(){ try{ var c=window.claude; if(!c||c.__hermitShim||typeof c.use!=='function') return; c.use('sample').then(function(fn){ if(typeof fn==='function'){ ST.fn=fn; window.__builtinOk=true; try{ document.dispatchEvent(new Event('hermit-builtin')); }catch(e){} } },function(){}); }catch(e){} }
+  function ask(prompt,opts){ if(!ST.fn) return Promise.reject(fail('Claude is not available here.')); return ST.fn(prompt,opts||{}).then(function(r){ return (r&&r.text)||''; }); }
+  function json(text){ var s=String(text||''), a=s.indexOf('{'), b=s.lastIndexOf('}'); if(a<0||b<a){ var a2=s.indexOf('['), b2=s.lastIndexOf(']'); if(a2<0||b2<a2) return null; a=a2; b=b2; } try{ return JSON.parse(s.slice(a,b+1)); }catch(e){ return null; } }
+  /* ---------- reading a chat file in the page ---------- */
+  var SYS=/(end-to-end encrypted|<media omitted>|media omitted|image omitted|video omitted|audio omitted|sticker omitted|gif omitted|document omitted|you deleted this message|this message was deleted|missed voice call|missed video call|security code changed|changed the subject|changed this group|joined using this group|^messages and calls)/i;
+  function pad(n){ n=String(n); return n.length<2?'0'+n:n; }
+  function isoOf(ds,ts){ try{ var d=String(ds).split(/[\/.\-]/).map(Number), t=String(ts||'').match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp])?/); if(d.length<3||d.some(isNaN)) return ''; var y,m,dd; if(d[0]>31){ y=d[0]; m=d[1]; dd=d[2]; } else { y=d[2]; if(y<100) y+=2000; if(d[0]>12){ dd=d[0]; m=d[1]; } else if(d[1]>12){ m=d[0]; dd=d[1]; } else { dd=d[0]; m=d[1]; } }
+      var h=0,mi=0,se=0; if(t){ h=+t[1]; mi=+t[2]; se=+(t[3]||0); if(t[4]){ var pm=/p/i.test(t[4]); if(pm&&h<12) h+=12; if(!pm&&h===12) h=0; } }
+      if(m<1||m>12||dd<1||dd>31) return ''; return y+'-'+pad(m)+'-'+pad(dd)+'T'+pad(h)+':'+pad(mi)+':'+pad(se); }catch(e){ return ''; } }
+  var RX=[
+    {k:'whatsapp',re:/^\[(\d{1,4}[\/.\-]\d{1,2}[\/.\-]\d{1,4}),?\s+(\d{1,2}:\d{2}(?::\d{2})?(?:\s?[APap]\.?[Mm]\.?)?)\]\s+([^:]{1,40}?):\s?(.*)$/,d:1,t:2,w:3,x:4},
+    {k:'whatsapp',re:/^(\d{1,4}[\/.\-]\d{1,2}[\/.\-]\d{1,4}),?\s+(\d{1,2}:\d{2}(?::\d{2})?(?:\s?[APap]\.?[Mm]\.?)?)\s+[-\u2013]\s+([^:]{1,40}?):\s?(.*)$/,d:1,t:2,w:3,x:4},
+    {k:'timed',re:/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2})?)\s*(?:\||-|\u2013)?\s*([^:|]{1,40}?):\s?(.*)$/,d:1,t:2,w:3,x:4},
+    {k:'names',re:/^([^\s:\d\[<][^:]{0,39}?):\s+(.+)$/,w:1,x:2}];
+  function csvRows(t,dl){ var R=[],r=[],c='',q=false,i,ch; for(i=0;i<t.length;i++){ ch=t.charAt(i);
+      if(q){ if(ch==='"'){ if(t.charAt(i+1)==='"'){ c+='"'; i++; } else q=false; } else c+=ch; }
+      else if(ch==='"') q=true; else if(ch===dl){ r.push(c); c=''; } else if(ch==='\n'||ch==='\r'){ if(ch==='\r'&&t.charAt(i+1)==='\n') i++; r.push(c); c=''; R.push(r); r=[]; } else c+=ch; }
+    if(c||r.length){ r.push(c); R.push(r); } return R.filter(function(x){ return x.some(function(y){ return y!==''; }); }); }
+  function pick(h,names){ for(var i=0;i<h.length;i++){ var k=String(h[i]).toLowerCase().trim(); if(names.indexOf(k)>=0) return i; } return -1; }
+  var WHO=['speaker','sender','sender_alias','name','author','from','user','username','person'], TXT=['text','message','body','content','msg'], TIM=['time','timestamp','date','datetime','at','sent','created_at'];
+  function fromRows(rows){ var out=[]; rows.forEach(function(o){ var t=String(o.text==null?'':o.text).trim(); if(!t||SYS.test(t)) return; out.push({who:String(o.who==null?'':o.who).trim()||'Someone',text:t,at:o.at||''}); }); return out; }
+  function number(list){ return list.map(function(m,i){ return {n:i+1,who:m.who,at:m.at||'',text:m.text}; }); }
+  function parse(text,name){
+    var t=String(text||'').replace(/^\uFEFF/,''); if(!t.trim()) return {error:'The file is empty.'};
+    var s=t.trim(), list=null, fmt='';
+    if(s.charAt(0)==='['||s.charAt(0)==='{'){ try{ var j=JSON.parse(s); var arr=Array.isArray(j)?j:(j&&(j.messages||j.data||j.items)); if(Array.isArray(arr)&&arr.length&&typeof arr[0]==='object'){ var ks=Object.keys(arr[0]), lk=function(a){ for(var i=0;i<ks.length;i++){ if(a.indexOf(ks[i].toLowerCase())>=0) return ks[i]; } return null; }, kw=lk(WHO), kt=lk(TXT), ka=lk(TIM); if(kt){ list=fromRows(arr.map(function(o){ return {who:kw?o[kw]:'',text:o[kt],at:ka?(isoOf(String(o[ka]).split(/[T ]/)[0].replace(/(\d{4})-(\d{2})-(\d{2})/,'$3/$2/$1'),String(o[ka]).split(/[T ]/)[1]||'')||''):''}; })); fmt='json'; } } }catch(e){} }
+    if(!list){ var first=s.split(/\r?\n/)[0], dl=first.indexOf('\t')>=0?'\t':first.indexOf(';')>=0&&first.indexOf(',')<0?';':','; if(first.indexOf(dl)>=0){ var rows=csvRows(s,dl), h=rows[0]||[], iw=pick(h,WHO), it=pick(h,TXT), ia=pick(h,TIM); if(it>=0&&rows.length>1){ list=fromRows(rows.slice(1).map(function(r){ var a=ia>=0?String(r[ia]||''):''; var p=a.split(/[T ]/); return {who:iw>=0?r[iw]:'',text:r[it],at:a?(isoOf(/^\d{4}/.test(p[0])?p[0]:p[0],p[1]||'')||''):''}; })); fmt='table'; } } }
+    if(!list){ var lines=s.split(/\r?\n/), probe=lines.filter(function(l){ return l.trim(); }).slice(0,300), best=null, bc=0;
+      RX.forEach(function(f){ var c=probe.filter(function(l){ return f.re.test(l); }).length; if(c>bc){ bc=c; best=f; } });
+      if(best&&bc>=Math.max(2,probe.length*0.3)){ list=[]; var cur=null; lines.forEach(function(l){ var m=best.re.exec(l); if(m){ if(cur) list.push(cur); cur={who:m[best.w].trim(),text:m[best.x].trim(),at:best.d?isoOf(m[best.d],m[best.t]):''}; } else if(cur&&l.trim()) cur.text+='\n'+l.trim(); }); if(cur) list.push(cur); list=fromRows(list); fmt=best.k; } }
+    if(!list||list.length<2) return {error:'I could not tell who wrote what in this file. Hermit reads WhatsApp exports, lines like "Name: message", CSV and JSON here, and screenshots. For other files, copy the text and paste it as "Name: message" lines, or open Hermit with its engine.'};
+    var msgs=number(list), people=[]; msgs.forEach(function(m){ if(people.indexOf(m.who)<0) people.push(m.who); });
+    return {messages:msgs,people:people,format:fmt,name:name||''};
+  }
+  /* ---------- reading screenshots with Claude ---------- */
+  function screens(files,say,signal){
+    files=[].slice.call(files); var per=4, groups=[], i; for(i=0;i<files.length;i+=per) groups.push(files.slice(i,i+per));
+    var all=[], p=Promise.resolve();
+    groups.forEach(function(g,gi){ p=p.then(function(){ if(say) say('Claude is reading '+(files.length>1?'screenshots '+(gi*per+1)+' to '+Math.min(files.length,gi*per+g.length)+' of '+files.length:'the screenshot')+' ...');
+      var prompt='These are screenshots of ONE chat conversation, in order from the oldest to the newest'+(gi?' (this is part '+(gi+1)+' of '+groups.length+', it goes on from the earlier part)':'')+'. Write down every chat message you can see, in order. Skip the phone status bar, the chat header, the typing box, dates shown as dividers and anything that is not a message. Copy the words as they are, in the language they are written. Do not invent or guess words.\nReply with only JSON: {"messages":[{"side":"left" or "right","who":"the name shown for the sender, or null","text":"the message","time":"time or date shown with it, or null"}]}. In most chats the left side is the other person and the right side is the person who took the screenshot.';
+      return ask(prompt,{images:g,modelTier:'default',cache:false,signal:signal}).then(function(t){ var j=json(t); if(!j||!Array.isArray(j.messages)) throw fail('Claude could not read these screenshots. Try clearer or larger ones.'); j.messages.forEach(function(m){ if(m&&m.text&&String(m.text).trim()) all.push(m); }); }); }); });
+    return p.then(function(){
+      if(!all.length) throw fail('No messages were found in the screenshots. Try clearer or larger ones.');
+      var names={}, seq=['P A','P B']; var left=null,right=null; all.forEach(function(m){ var w=m.who&&String(m.who).trim(); if(w&&w.length<=40&&!/^null$/i.test(w)){ if(m.side==='left'&&!left) left=w; if(m.side==='right'&&!right) right=w; } });
+      if(!left||!right||left.toLowerCase()===right.toLowerCase()){ left=left||'P A'; right=right||'P B'; if(left.toLowerCase()===right.toLowerCase()) right=left==='P A'?'P B':'P A'; }
+      var last='left', list=[]; all.forEach(function(m){ var side=m.side==='left'||m.side==='right'?m.side:last; last=side; var w=m.who&&String(m.who).trim()&&!/^null$/i.test(String(m.who).trim())?String(m.who).trim().slice(0,40):(side==='left'?left:right); var tx=String(m.text).replace(/\s+/g,' ').trim(); var prev=list[list.length-1]; if(prev&&prev.who===w&&prev.text===tx) return; list.push({who:w,text:tx,at:''}); });
+      var msgs=number(list), people=[]; msgs.forEach(function(m){ if(people.indexOf(m.who)<0) people.push(m.who); }); return {messages:msgs,people:people,format:'screenshots'}; }); }
+  function csvText(msgs){ var q=function(x){ return '"'+String(x).replace(/"/g,'""')+'"'; }; return ['Speaker,Text,Time'].concat(msgs.map(function(m){ return [m.who,m.text,(m.at||'').replace('T',' ')].map(q).join(','); })).join('\n'); }
+  /* ---------- the analysis ---------- */
+  var FAM={B:'Contempt, sarcasm and indirect hostility',C:'Criticism, blame and score-keeping',D:'Dismissal and invalidation',F:'Guilt, pressure and emotional leverage',H:'Harassment, threats and open hostility',K:'Boundary erosion, control and isolation (early forms)',M:'Provocation, baiting and escalation behaviours'};
+  var FAMCAT={B:['cat5','cat10'],C:['cat6','cat10'],D:['cat6','cat10'],F:['cat2','cat7'],H:['cat10','cat11'],K:['cat7','cat8','cat9'],M:['cat10','cat11']};
+  var LVN=['Low','Mild','Moderate','High','Very high'], CONFV={clear:0.85,likely:0.65,possible:0.4}, MINL={clear:1,likely:2,possible:3};
+  function libText(){ return lib().map(function(p){ return p.key+' | '+p.name+' | '+p.definition+' | steps: '+(p.steps||[]).map(function(s){ return s.key+' ('+s.role+')'; }).join(', '); }).join('\n'); }
+  function prompt(msgs){
+    var lines=msgs.map(function(m){ return m.n+' | '+m.who+' | '+String(m.text).replace(/\s+/g,' ').slice(0,500); }).join('\n');
+    return 'You read a chat for a safety tool called Felixa Hermit. You describe what MESSAGES do in an exchange. You never judge, diagnose or label people and never guess what anyone means or wants.\n'
+    +'The chat is a list of numbered messages: "n | who | text".\n\nTASK. Find (1) PATTERNS from the PATTERN LIBRARY below: a pattern is a short sequence of messages between two or more people that fits one library entry. Report a pattern only when it clearly appears. For each, give the message numbers for its steps, using only the step keys that entry lists. (2) FLAGS: single behaviours that are worth a look, each with the message numbers that show it. (3) A short BIG PICTURE of the exchange in plain words.\n'
+    +'RULES. Use only message numbers that exist in the chat below. Never invent a quote: the page adds the words itself from the numbers. Describe messages, not people. A calm chat has empty lists and a calm big picture. At most 10 patterns and 12 flags. Pattern "tier" is "toxic" only when the messages contain open insults, threats or harassment, otherwise "pre_toxic" (pressure, dismissal, blame or control before open hostility). "confidence" is "clear" (several signs agree), "likely" or "possible". "strength" is 1 to 5. Flag "risk" is 1 (low) to 5 (very high). Flag "family" is one of the letters below.\n\n'
+    +'PATTERN LIBRARY (key | name | what it is | step keys with roles):\n'+libText()+'\n\nFLAG FAMILIES:\n'+Object.keys(FAM).map(function(k){ return k+' '+FAM[k]; }).join('\n')
+    +'\n\nREPLY with only JSON of this shape:\n{"patterns":[{"key":"library key","tier":"pre_toxic","confidence":"likely","strength":3,"steps":[{"key":"step key","n":12}]}],"flags":[{"name":"short behaviour name","shows":"one short line","family":"C","actor":"who","target":"who or empty","risk":3,"confidence":"likely","messages":[12,13],"question":"one question for the people reading"}],"big_picture":{"headline":"one sentence","paragraph":"two to four sentences","dynamics":["short line"],"other_explanations":["short line"],"what_to_check":["short question"]}}\n\nCHAT:\n'+lines;
+  }
+  function windows(msgs){ var W=200, O=12, out=[], i=0; if(msgs.length<=W+30) return [msgs]; while(i<msgs.length){ out.push(msgs.slice(i,i+W)); if(i+W>=msgs.length) break; i+=W-O; } return out; }
+  function ids(list){ var o={}; list.forEach(function(m){ o[m.n]=m; }); return o; }
+  function validPattern(p,by){ var L=lib().filter(function(x){ return x.key===p.key; })[0]; if(!L) return null; var steps=[]; (p.steps||[]).forEach(function(st){ var d=(L.steps||[]).filter(function(x){ return x.key===st.key; })[0], m=by[Number(st.n)]; if(d&&m) steps.push({d:d,m:m}); }); if(steps.length<2) return null; steps.sort(function(a,b){ return a.m.n-b.m.n; });
+    var roles={}, labels={}; (L.roles||[]).forEach(function(r){ labels[r.key]=r.label; });
+    var ms=steps.map(function(s){ if(!roles[s.d.role]) roles[s.d.role]=s.m.who; return {role:s.d.role,who:s.m.who,n:s.m.n,excerpt:s.m.text,what_happens:String(s.d.text||'').replace('{who}',s.m.who),step:s.d.key,label:s.d.label,type:s.d.type}; });
+    var conf=['clear','likely','possible'].indexOf(p.confidence)>=0?p.confidence:'possible', str=Math.max(1,Math.min(5,Math.round(Number(p.strength)||2))), from=ms[0].n, to=ms[ms.length-1].n;
+    return {key:L.key,name:L.name,definition:L.definition,confidence:conf,strength:str,roles:roles,role_labels:labels,mechanism:{steps:ms,loop:null,generic_steps:L.mechanism||[]},function:L.function,why_confusing:L.why_confusing,alternatives:L.alternatives||[],what_to_check:L.what_to_check||[],counter_evidence:[],categories:(L.categories||[]).map(function(c){ var n=parseInt(String(c).replace(/\D/g,''),10); return n?'cat'+n:c; }),source:'ai',in_focus:true,evidence:ms.map(function(s){ return {n:s.n,who:s.who,role:s.role,excerpt:s.excerpt}; }),span:{from_n:from,to_n:to},repeats:Math.max(1,Math.floor(ms.length/Math.max(1,(L.steps||[]).length))),reads:null,tier:p.tier==='toxic'?'toxic':'pre_toxic',min_level:MINL[conf],confirmed:null,check:{by:'none',verdict:'unchecked',reason:null,note:'',label:'',messages:[]}}; }
+  function validFlag(f,by,i){ var ns=(Array.isArray(f.messages)?f.messages:[]).map(Number).filter(function(n){ return by[n]; }); if(!ns.length||!f.name) return null; var fam=FAM[f.family]?f.family:'C', risk=Math.max(1,Math.min(5,Math.round(Number(f.risk)||2))), conf=['clear','likely','possible'].indexOf(f.confidence)>=0?f.confidence:'possible', actor=String(f.actor||by[ns[0]].who).slice(0,40), target=String(f.target||'').slice(0,40);
+    return {key:'ai'+(i+1),behaviour:{id:fam+String(i+1).replace(/^(\d)$/,'0$1'),name:String(f.name).slice(0,80),family:fam,family_name:FAM[fam],shows:String(f.shows||'').slice(0,140)},actor:actor,target:target,risk:{value:risk,level:risk,level_name:LVN[risk-1]},confidence:{value:CONFV[conf],band:conf},occurrences:ns.length,first_n:Math.min.apply(null,ns),last_n:Math.max.apply(null,ns),what_we_noticed:'In messages'+(target?' from '+actor+' to '+target:' by '+actor)+': '+String(f.shows||f.name).slice(0,140)+'. Seen '+(ns.length===1?'once':ns.length+' times')+'.',question:String(f.question||'Is this how the people involved want to talk to each other?').slice(0,200),in_context:true,evidence:ns.slice(0,8).map(function(n){ var m=by[n]; return {n:n,who:m.who,at:m.at||'',text:m.text,cue:String(f.shows||'').slice(0,140)}; }),categories:(FAMCAT[fam]||['cat10']).slice(),in_focus:true,min_level:MINL[conf],confirmed:null,check:{by:'none',verdict:'unchecked',reason:null,note:'',label:'',messages:[]}}; }
+  function mergeBig(a,b){ return a||b; }
+  function analyse(msgs,meta,say,signal){
+    var total=msgs.length, cut=msgs.length>1600, use=cut?msgs.slice(msgs.length-1600):msgs, wins=windows(use), by=ids(use), pats=[], flags=[], big=null, failed=0, p=Promise.resolve(), people=[];
+    use.forEach(function(m){ if(people.indexOf(m.who)<0) people.push(m.who); });
+    wins.forEach(function(w,wi){ p=p.then(function(){ if(say) say('Claude is reading messages '+w[0].n+' to '+w[w.length-1].n+' of '+use[use.length-1].n+(wins.length>1?' (part '+(wi+1)+' of '+wins.length+')':'')+' ...');
+      return ask(prompt(w),{modelTier:'default',cache:false,signal:signal}).then(function(t){ var j=json(t); if(!j) throw fail('bad'); return j; }).catch(function(e){ if(e&&e.code==='cancelled') throw e; if(e&&e.code&&e.code!=='upstream_error'&&e.code!=='empty_completion') throw e; failed++; return null; }).then(function(j){ if(!j) return; (j.patterns||[]).forEach(function(x){ var v=validPattern(x||{},by); if(v&&!pats.some(function(o){ return o.key===v.key&&Math.abs(o.span.from_n-v.span.from_n)<4; })) pats.push(v); }); (j.flags||[]).forEach(function(x){ var v=validFlag(x||{},by,flags.length); if(v&&!flags.some(function(o){ return o.behaviour.name===v.behaviour.name&&o.actor===v.actor&&Math.abs(o.first_n-v.first_n)<3; })) flags.push(v); }); if(j.big_picture&&!big) big=j.big_picture; }); }); });
+    return p.then(function(){
+      if(failed===wins.length) throw fail('Claude could not read this chat just now. Try again.');
+      pats.forEach(function(x,i){ x.id='p'+(i+1); x.uid=x.key+'-'+x.span.from_n; });
+      flags.forEach(function(x,i){ x.behaviour.id=x.behaviour.family+String(i+1).replace(/^(\d)$/,'0$1'); x.key='ai'+(i+1); });
+      return build(use,total,cut,people,pats,flags,big,wins.length,failed,meta); }); }
+  function build(use,total,cut,people,pats,flags,big,nw,failed,meta){
+    var demo={}; try{ demo=JSON.parse(document.getElementById('demo-result').textContent); }catch(e){}
+    var first=use[0], last=use[use.length-1], from=first.at||null, to=last.at||null;
+    var levels=[1,2,3,4,5].map(function(l){ return {level:l,name:LVN[l-1],count:flags.filter(function(f){ return f.risk.level===l; }).length}; });
+    var famMap={}; flags.forEach(function(f){ var k=f.behaviour.family; famMap[k]=famMap[k]||{id:k,name:FAM[k],count:0,max_level:0}; famMap[k].count++; famMap[k].max_level=Math.max(famMap[k].max_level,f.risk.level); });
+    var timeline=[], B=5, nmax=last.n, b; for(b=0;b*B<nmax;b++){ var fn=b*B+1, tn=Math.min(nmax,(b+1)*B), hit=flags.filter(function(f){ return f.first_n<=tn&&f.last_n>=fn; }); timeline.push({bucket:b,from_n:fn,to_n:tn,max_level:hit.reduce(function(a,f){ return Math.max(a,f.risk.level); },0),count:hit.length}); }
+    var LV=[['careful','Careful'],['balanced','Balanced'],['sensitive','Sensitive'],['very_sensitive','Very sensitive']];
+    var level_counts=LV.map(function(x,i){ var L=i+1, fl=flags.filter(function(f){ return f.min_level<=L; }).length, pa=pats.filter(function(p){ return p.min_level<=L; }).length; return {level:L,key:x[0],label:x[1],title:'Level '+L+' '+x[1],flags:fl,patterns:pa,hints:0,total:fl+pa,other:0,all:fl+pa}; });
+    var pm=pats.map(function(p){ return {pattern_id:p.id,key:p.key,from_n:p.span.from_n,to_n:p.span.to_n,strength:p.strength}; });
+    var conf={clear:0,likely:0,possible:0}; pats.forEach(function(p){ conf[p.confidence]++; });
+    var bp=big||{}; var bigp={headline:String(bp.headline||(pats.length||flags.length?'Some messages are worth a look':'Nothing stood out in these messages')).slice(0,200),paragraph:String(bp.paragraph||'Claude read '+use.length+' messages and found '+pats.length+' patterns and '+flags.length+' flags. This describes the messages only.').slice(0,900),dynamics:(Array.isArray(bp.dynamics)?bp.dynamics:[]).slice(0,6).map(String),other_explanations:(Array.isArray(bp.other_explanations)?bp.other_explanations:[]).slice(0,6).map(String),what_to_check:(Array.isArray(bp.what_to_check)?bp.what_to_check:[]).slice(0,6).map(String),source:'ai'};
+    var sens={key:'very_sensitive',show_from:0.5,level:4,label:'Very sensitive',title:'Level 4 Very sensitive',shows:'Also weak signs and guesses.',use_when:'You want to explore everything and can ignore some false alarms.'};
+    var notes=['Claude read this chat through your Claude login. It estimates; it does not follow the engine\'s word rules, so the result can differ from an engine run.','Patterns describe what the messages do in the exchange. They do not say what a person thinks or wants.'];
+    if(cut) notes.push('The chat has '+total+' messages. Claude read the latest '+use.length+'.'); if(failed) notes.push('Claude could not read '+failed+' of '+nw+' parts. Those parts are not covered.');
+    notes.push('The stage charts (FEM, TEM, DEM) and the Radar are filled by the engine, not by this reader.');
+    var res={stage:'final',summary:{messages_total:total,messages_in_scope:use.length,messages_read:use.length,messages_handoff:0,participants:people,period:{from:from,to:to},engine_used:{key:'claude_api',model:null,llm_read:use.length},ai_read:null,ignored_lines:0,contact_only_messages:0,hints:{ran:false,windows:0,windows_failed:0,found:0,shown:0,reasons:{},given:0},patterns:{found:pats.length,shown:pats.length,hidden_possible:0,shows:'possible',ai:{ran:true,windows:nw,windows_failed:failed,found:pats.length,reasons:{},rejected:{},repaired:0},pasted_blocks:0},sung_or_list_blocks:0,context:{key:'online_community',label:'Online community',areas:[],banter:'relaxed',banter_label:'Relaxed'},sensitivity:sens,depth:null,notes:notes,not_assessable:0,validated:false,volume:{mode:'all',n:null},speed:{seconds:0,ai_seconds:0,ai_calls:nw,calls_at_once:1,mode:null}},
+      levels:levels,flags:flags,families:Object.keys(famMap).map(function(k){ return famMap[k]; }),timeline:timeline,hints:[],patterns:pats,pattern_map:pm,big_picture:bigp,level_counts:level_counts,candidates:{flags:flags.length,patterns:pats.length,hints:0,pattern_map:pm.length,big_picture:1},focus:demo.focus||{all:true,categories:[],questions:[],free_text:null,routed:[],answers:[]},principles:demo.principles||[],tracks:[],tracks_note:'Read by Claude through your Claude login. The stage charts are filled by the engine, not by this reader.',tracks_read:{},
+      meta:{source:'live',file:(meta&&meta.file)||'a chat',messages:use.length,engine:'claude',sensitivity:'very_sensitive',context:'online_community',tracks:[],pattern_library:lib().length,categories:(demo.meta&&demo.meta.categories)||[],built_at:new Date().toISOString(),built_by:'Claude through the viewer\'s own login'}};
+    if(res.focus&&res.focus.answers) res.focus.answers=res.focus.answers.map(function(a){ return Object.assign({},a,{flag_keys:[],state:'nothing_reached_threshold',strongest:null}); });
+    return {result:res,messages:use.map(function(m){ return {n:m.n,who:m.who,text:m.text,at:m.at||''}; })};
+  }
+  window.HermitReader={available:function(){ return window.__builtinOk===true; },parse:parse,screens:screens,csvText:csvText,analyse:analyse,why:why,pic:function(f){ return window.__isPic?window.__isPic(f):false; }};
+  probe(); setTimeout(function(){ if(!ST.fn) probe(); },1500);
 })();
 </script>
 </body>
