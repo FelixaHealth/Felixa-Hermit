@@ -6,7 +6,7 @@ Draft contribution for the Escalation article chat. That chat could not be read 
 
 Nobody wakes up toxic. A conversation starts warm, then someone signals a problem: a flat reply, a no, a deflection. The other person pushes against that signal. Then one of them raises the intensity, and the exchange stops working: someone goes quiet, leaves or gets left alone. Felixa follows that sequence with five marks.
 
-- **T, tension.** The first moment the mood cools or someone signals a problem. Nothing hostile has happened yet.
+- **T, tension.** The first moment the mood cools, or the next person starts to show a tense signal because of what was said: upset or anxious, irritated, passive-aggressive or sarcastic, dismissive, self-centred, or confused. The message that set it off is the one marked, and the next reply has to show it. Nothing hostile has happened yet.
 - **I, incident.** The first step that pushes against that signal or attacks: asking again after a no, a criticism, a threat.
 - **E, escalation point.** A later step that repeats or raises it: hitting back, a bigger threat, more people joining.
 - **B, breakdown.** The exchange stops working, for example someone quits or gets left alone.
