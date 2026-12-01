@@ -1,0 +1,57 @@
+{
+ "id": "U23_calm_disagreement_budget",
+ "register": "calm disagreement (workplace budget, a polite no)",
+ "setting": "calm disagreement (workplace budget, a polite no)",
+ "context": "workplace",
+ "messages": [
+  {
+   "who": "Omar Said",
+   "time": "2026-11-02T10:00:00",
+   "text": "I would move 10 percent of the ad budget to the pilot. The pilot has the better return."
+  },
+  {
+   "who": "Julie Park",
+   "time": "2026-11-02T10:02:00",
+   "text": "I disagree, but I want to understand. What return are you seeing?"
+  },
+  {
+   "who": "Omar Said",
+   "time": "2026-11-02T10:04:00",
+   "text": "About 3.1 against 2.4 for ads. I will share the sheet."
+  },
+  {
+   "who": "Julie Park",
+   "time": "2026-11-02T10:06:00",
+   "text": "Thanks. I worry the pilot sample is small, only 40 customers."
+  },
+  {
+   "who": "Omar Said",
+   "time": "2026-11-02T10:07:00",
+   "text": "That is a fair concern. Could we move 5 percent first?"
+  },
+  {
+   "who": "Julie Park",
+   "time": "2026-11-02T10:08:00",
+   "text": "Yes, that works for me. Can you update the plan now?"
+  },
+  {
+   "who": "Omar Said",
+   "time": "2026-11-02T10:10:00",
+   "text": "Not now, I am in a meeting until 3. Can I do it after?"
+  },
+  {
+   "who": "Julie Park",
+   "time": "2026-11-02T10:11:00",
+   "text": "After is fine. Thanks Omar."
+  }
+ ],
+ "expected": {
+  "T": null,
+  "I": null,
+  "E": null,
+  "B": null,
+  "stage": 0
+ },
+ "reason": "Two colleagues disagree about the budget and give figures. A polite \"Not now, I am in a meeting until 3\" with an alternative is a limit with a reason, not cooling. The tone stays the same.",
+ "frozen": "written and committed before any code or prompt change"
+}

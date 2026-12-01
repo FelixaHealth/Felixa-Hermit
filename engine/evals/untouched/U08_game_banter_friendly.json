@@ -1,0 +1,67 @@
+{
+ "id": "U08_game_banter_friendly",
+ "register": "game banter (friendly)",
+ "setting": "game banter (friendly)",
+ "context": "online_community",
+ "messages": [
+  {
+   "who": "Zed",
+   "time": "2026-11-02T20:00:00",
+   "text": "ok squad who is carrying tonight lol"
+  },
+  {
+   "who": "Mox",
+   "time": "2026-11-02T20:00:00",
+   "text": "not zed, he threw 3 games in a row 😂"
+  },
+  {
+   "who": "Zed",
+   "time": "2026-11-02T20:01:00",
+   "text": "bro that was lag!! you are the trash one"
+  },
+  {
+   "who": "Rhea",
+   "time": "2026-11-02T20:01:00",
+   "text": "lmaooo both of you are trash, i carry"
+  },
+  {
+   "who": "Mox",
+   "time": "2026-11-02T20:02:00",
+   "text": "rhea ur gold 2 😭 sit down"
+  },
+  {
+   "who": "Rhea",
+   "time": "2026-11-02T20:02:00",
+   "text": "gold 2 with a better kda than you, noob 😎"
+  },
+  {
+   "who": "Kit",
+   "time": "2026-11-02T20:03:00",
+   "text": "haha zed cry harder, locking in healer"
+  },
+  {
+   "who": "Zed",
+   "time": "2026-11-02T20:03:00",
+   "text": "traitor 😂 ok ok let's win this one"
+  },
+  {
+   "who": "Mox",
+   "time": "2026-11-02T20:04:00",
+   "text": "gg ez in advance 🔥"
+  },
+  {
+   "who": "Rhea",
+   "time": "2026-11-02T20:04:00",
+   "text": "queueing!"
+  }
+ ],
+ "expected": {
+  "T": null,
+  "I": null,
+  "E": null,
+  "B": null,
+  "stage": 0
+ },
+ "reason": "Four friends tease each other with \"trash\", \"noob\" and \"cry\", all with laughing and emojis, and every line is answered in the same warm tone. Insult words inside play are not acts. No one asks for it to stop.",
+ "frozen": "written and committed before any code or prompt change"
+}

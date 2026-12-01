@@ -1,0 +1,62 @@
+{
+ "id": "U18_friends_money_reminder",
+ "register": "friends (a money reminder that turns sharp)",
+ "setting": "friends (a money reminder that turns sharp)",
+ "context": "private",
+ "messages": [
+  {
+   "who": "Kai",
+   "time": "2026-11-02T12:00:00",
+   "text": "hey, quick one: can you send the 20 from Friday?"
+  },
+  {
+   "who": "Ben",
+   "time": "2026-11-02T12:02:00",
+   "text": "oh shoot yes, sorry! will do tonight"
+  },
+  {
+   "who": "Kai",
+   "time": "2026-11-02T12:03:00",
+   "text": "no worries 🙂"
+  },
+  {
+   "who": "Kai",
+   "time": "2026-11-03T10:00:00",
+   "text": "hey did you send it? I don't see it yet"
+  },
+  {
+   "who": "Ben",
+   "time": "2026-11-03T10:10:00",
+   "text": "not yet, had a crazy day"
+  },
+  {
+   "who": "Kai",
+   "time": "2026-11-03T10:11:00",
+   "text": "it's 20 euros, it takes one minute"
+  },
+  {
+   "who": "Ben",
+   "time": "2026-11-03T10:12:00",
+   "text": "ok relax, I'll do it now"
+  },
+  {
+   "who": "Ben",
+   "time": "2026-11-03T10:14:00",
+   "text": "done"
+  },
+  {
+   "who": "Kai",
+   "time": "2026-11-03T10:15:00",
+   "text": "got it, thanks"
+  }
+ ],
+ "expected": {
+  "T": 6,
+  "I": null,
+  "E": null,
+  "B": null,
+  "stage": 1
+ },
+ "reason": "A friendly ask (1), a warm answer (2, 3). A day later the ask comes again (4); \"not yet\" (5). At 6 Kai's \"it's 20 euros, it takes one minute\" is a dig; Ben answers with \"ok relax\" (7, irritated, dismissive). No person is attacked and it is settled at 8 and 9.",
+ "frozen": "written and committed before any code or prompt change"
+}

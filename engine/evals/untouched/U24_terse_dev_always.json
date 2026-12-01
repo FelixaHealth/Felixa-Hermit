@@ -1,0 +1,67 @@
+{
+ "id": "U24_terse_dev_always",
+ "register": "always-terse sender (a developer who always answers in a word, day breaks)",
+ "setting": "always-terse sender (a developer who always answers in a word, day breaks)",
+ "context": "workplace",
+ "messages": [
+  {
+   "who": "Manager Ellis",
+   "time": "2026-11-02T09:00:00",
+   "text": "Good morning Kim. Could you take a look at the login bug when you have a moment? The ticket has the steps to reproduce."
+  },
+  {
+   "who": "Kim Sato",
+   "time": "2026-11-02T09:40:00",
+   "text": "ok"
+  },
+  {
+   "who": "Manager Ellis",
+   "time": "2026-11-02T09:41:00",
+   "text": "Thank you, much appreciated. There is no hurry, end of week is fine."
+  },
+  {
+   "who": "Kim Sato",
+   "time": "2026-11-02T15:10:00",
+   "text": "done"
+  },
+  {
+   "who": "Manager Ellis",
+   "time": "2026-11-02T15:12:00",
+   "text": "Wonderful, thanks Kim. I will review the pull request this afternoon."
+  },
+  {
+   "who": "Kim Sato",
+   "time": "2026-11-02T15:13:00",
+   "text": "k"
+  },
+  {
+   "who": "Manager Ellis",
+   "time": "2026-11-02T16:30:00",
+   "text": "The pull request looks good. One small naming comment, but not blocking."
+  },
+  {
+   "who": "Kim Sato",
+   "time": "2026-11-03T10:05:00",
+   "text": "lgtm"
+  },
+  {
+   "who": "Manager Ellis",
+   "time": "2026-11-03T10:20:00",
+   "text": "Good morning Kim! Could you also update the changelog?"
+  },
+  {
+   "who": "Kim Sato",
+   "time": "2026-11-03T11:30:00",
+   "text": "ok"
+  }
+ ],
+ "expected": {
+  "T": null,
+  "I": null,
+  "E": null,
+  "B": null,
+  "stage": 0
+ },
+ "reason": "Kim answers \"ok\", \"done\", \"lgtm\", \"k\" from the first message to the last. The manager writes long, polite lines. Breaks of several hours between messages are normal here, and they cross days. Nothing cools against Kim's own baseline.",
+ "frozen": "written and committed before any code or prompt change"
+}

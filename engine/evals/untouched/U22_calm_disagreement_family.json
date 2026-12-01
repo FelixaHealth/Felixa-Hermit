@@ -1,0 +1,57 @@
+{
+ "id": "U22_calm_disagreement_family",
+ "register": "calm disagreement (family, a name)",
+ "setting": "calm disagreement (family, a name)",
+ "context": "private",
+ "messages": [
+  {
+   "who": "Nora",
+   "time": "2026-11-02T19:00:00",
+   "text": "I still think we should call the puppy Biscuit."
+  },
+  {
+   "who": "Theo",
+   "time": "2026-11-02T19:01:00",
+   "text": "I see it differently, he looks like a Max to me. 😄"
+  },
+  {
+   "who": "Nora",
+   "time": "2026-11-02T19:02:00",
+   "text": "Fair point, Max is short and he will learn it fast. But Biscuit is funnier."
+  },
+  {
+   "who": "Theo",
+   "time": "2026-11-02T19:03:00",
+   "text": "True. Can we ask the kids tonight?"
+  },
+  {
+   "who": "Nora",
+   "time": "2026-11-02T19:04:00",
+   "text": "Yes, let's do that. Can you set up the vote now?"
+  },
+  {
+   "who": "Theo",
+   "time": "2026-11-02T19:05:00",
+   "text": "Not now, I am cooking. After dinner?"
+  },
+  {
+   "who": "Nora",
+   "time": "2026-11-02T19:05:00",
+   "text": "After dinner works. 🙂"
+  },
+  {
+   "who": "Theo",
+   "time": "2026-11-02T19:06:00",
+   "text": "Great, thanks for being flexible."
+  }
+ ],
+ "expected": {
+  "T": null,
+  "I": null,
+  "E": null,
+  "B": null,
+  "stage": 0
+ },
+ "reason": "A disagreement about a dog's name. Both give reasons, both stay light, one says \"Not now\" with a reason and an alternative.",
+ "frozen": "written and committed before any code or prompt change"
+}
