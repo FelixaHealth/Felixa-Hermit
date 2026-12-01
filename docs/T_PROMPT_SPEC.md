@@ -147,7 +147,7 @@ Rule for the reader: when a pattern's T step appears, and the next person shows 
 Only the closed codes. Message numbers must exist. A message not read is "not read", never calm. T′ only after T.
 
 ## 10. Limits and what is not proven
-- **Status: nothing in this spec is fully confirmed yet.** Each indicator needs support from research and a test in practice. `docs/T_EVIDENCE.md` lists what is confirmed and what is not. The numbers in sections 3 and 3b are UNTUNED starting values. The six kinds are not tested on game chat.
+- **Status:** an indicator enters the prompt when practice and/or research supports it, and nothing contradicts it. Seven T indicators have research support today (TA-1, 3, 4, 6, 11, 15, 20). `docs/T_EVIDENCE.md` lists what is confirmed and what is not. The numbers in sections 3 and 3b are UNTUNED starting values. The six kinds are not tested on game chat.
 - On 23 made-up chats the tension layer raised exact T from 7 or 8 to 12 or 14 of 23, with no new false T on banter (made-up chats, one writer, Haiku). Claude's own scores are consistency, not accuracy.
 - **First read of a real chat (800 messages over four years, 2026-12-01, unfinished snapshot of the layer):** the engine placed a T in 75 of 145 exchanges and 146 T′ tags (upset 63, irritated 35, sarcasm 28, dismissive 10, confused 9, self-centred 1). That looks like over-calling. The first T was a false one: a reply 7.5 hours later across a night fired TA-7 (late reply). Lessons now in the spec: measure delays inside one exchange and skip sleeping hours only while no tension is present; judge T on the strength of the indicator, not on its presence; a curt "Kk" is TA-1, not sarcasm.
 - Reading emotions is inference. Only visible wording and replies count.

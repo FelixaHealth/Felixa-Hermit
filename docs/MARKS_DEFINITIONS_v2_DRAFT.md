@@ -19,7 +19,7 @@
 **Test:** did the warmth drop (action indicators), or does the next reply show a tense signal (reaction indicators), with no person attacked?
 
 ### Action indicators (what the T message does, measured against the sender's own baseline)
-Baseline = that person's last 5 messages in this chat. The numbers below are starting values. They are not confirmed: each needs research support and a test in practice (`docs/T_EVIDENCE.md`).
+Baseline = that person's last 5 messages in this chat. The numbers below are starting values. They enter the algorithm when research and/or a practice test supports them (`docs/T_EVIDENCE.md`).
 | Code | Indicator | Exact signs |
 |---|---|---|
 | TA-1 | Less effort | at most half the length of their usual message and at most 4 words, or only a curt word: ok, k, fine, sure, whatever, idc, hm, "if you say so" |

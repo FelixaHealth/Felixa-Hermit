@@ -1,6 +1,6 @@
 # T: evidence status (research and practice), 2026-12-01
 
-**Rule (owner, 2026-12-01):** everything in the T specification must be confirmed in research and in practice. An indicator enters the prompt only when both are shown. This file is the register. It lists, for each indicator, what was verified and what was not. Nothing is fully confirmed yet.
+**Gate (owner, 2026-12-01, revised):** an indicator enters the algorithm prompt when practice and/or research supports it. Research support alone is enough; a passed practice test alone is enough; having both is stronger and is the stated aim. Support is recorded per indicator in `docs/T_EVIDENCE.md`, with what kind of support it is. Contradicting evidence from either side is also recorded and blocks the indicator until it is resolved. This file is the register. It lists, for each indicator, what was verified and what was not. Nothing is fully confirmed yet.
 
 **Research** means a published source that supports the indicator, read in this project (the URL and the supported claim are given). **Practice** means the engine was run on chats where the expected result is known by construction (made-up chats), and the hits and false alarms were counted, and then the indicator was looked at on a real chat. "Group test" means the indicator was only tested together with others.
 
