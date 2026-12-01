@@ -1,4 +1,4 @@
-# T, I, E, B and D: working definitions for training and rating (DRAFT v2, 2026-11-30)
+# T, I, E, B and D: working definitions for training and the engine (DRAFT v2, 2026-11-30)
 
 **Status: proposal for the owner.** The live task prompt (`accuracy/train_on_mac/marks_task.py`, `SYSTEM`) keeps its current words until these are confirmed. Changing them changes what a trained model learns, so every model, baseline and rater instruction that uses the old words must be re-run or labelled with the version it used. The examples are made up.
 
@@ -19,7 +19,7 @@
 **Test:** did the warmth drop (action indicators), or does the next reply show a tense signal (reaction indicators), with no person attacked?
 
 ### Action indicators (what the T message does, measured against the sender's own baseline)
-Baseline = that person's last 5 messages in this chat. The numbers below are starting values to tune on human labels; they are not tested.
+Baseline = that person's last 5 messages in this chat. The numbers below are starting values. They are not confirmed: each needs research support and a test in practice (`docs/T_EVIDENCE.md`).
 | Code | Indicator | Exact signs |
 |---|---|---|
 | TA-1 | Less effort | at most half the length of their usual message and at most 4 words, or only a curt word: ok, k, fine, sure, whatever, idc, hm, "if you say so" |
@@ -112,7 +112,7 @@ Sources were read as abstracts and excerpts, not full papers. Most of the pressu
 4. **Banter among friends is banter, with conditions.** Players describe friendly trash talk as reciprocal, built on rapport and about play, and they call it toxic when it targets personal traits (an esport study of 591 players). Playing with friends lowers hostility, and a guest changes it (Meriläinen & Ruotsalainen 2024). Students describe a fine line between banter and bullying. Players who rationalise toxicity also perceive less of it (CHI 2021), so a person's own "it's banter" is a weak guide. Rule 7 now carries the three conditions.
 5. **The pattern table follows these definitions.** `docs/PATTERNS_TIEB.md` was rebuilt on 2026-11-30 with the same strict reading. The Gottman sequence (criticism, then contempt, then withdrawal) matches pattern 24, where the member who goes quiet is B.
 
-## How to test them before changing the prompt
-- Have 3 raters mark 20 chats using only this page. Where raters disagree, tighten the wording.
-- Measure agreement between raters first. Compare the AI after that.
-- Keep the version number with every label.
+## How to confirm them before changing the prompt
+- **Research:** every indicator needs a source that supports it. `docs/T_EVIDENCE.md` lists what is confirmed and what is not.
+- **Practice:** run the engine on chats whose expected result is known by construction (made-up chats with a known T or none), measure hits and false alarms for each indicator, then look at a real chat.
+- Keep the version number with every definition and every result.
