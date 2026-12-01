@@ -7,12 +7,15 @@ Escalation is a change over time in an exchange between people. Tension builds, 
 Two phrases from an earlier wording went too far: "each step makes the next more likely" is a hypothesis nobody has tested, and "harmful behaviour" leaves out the early steps (a cold reply, a no) that carry no harm yet.
 
 ## The five marks
-- **T, tension:** the mood cools and nobody is attacked (a no, a flat reply, a deflection, an unanswered question).
+- **T, tension:** the mood cools and nobody is attacked (a no, a flat reply, a deflection, an unanswered question). Owner addition: T is also the moment the next person may feel triggered, shown by a visible change in their reply. The trigger message is the one marked, whatever the sender meant.
 - **I, incident:** a person is blamed, belittled, threatened, or pressed against a clear no.
 - **E, escalation point:** the other side hits back, the attacker raises it, or others join.
 - **B, breakdown:** the exchange stops working (leaving, open abuse, going silent after a fight).
 - **D, de-escalation:** a step that calms (a sorry, a pause, a fair offer).
 Order: T once, I and E may repeat, B once. First T before first I, first I before or at first E, first E before B. T never shares a message with I or E. A chat may lack any mark.
+
+## Why the trigger belongs in T (evidence, excerpts)
+Negative behaviour raises the chance the other person returns it (negative reciprocity, Gottman 1979). In a lab study, perceiving a partner's negative emotion predicted retaliation, and short breaks reduced it (Communications Psychology 2024). Reactions depend on how a message is read: people who read ambiguous behaviour as hostile react more aggressively (hostile attribution bias, a review of 25 adult studies), and a bare "K." in a text is read as negative. So T needs a visible reaction in the reply, not only a guess about feelings.
 
 ## Evidence behind the choices (excerpts, not full papers; mostly couples and coercion research)
 - Asking again after a clear no counts as pressure: post-refusal persistence research (Struckman-Johnson et al. 2003) and interview work on "neutral verbal pressure" (Livingston et al. 2004).
