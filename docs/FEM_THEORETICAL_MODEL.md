@@ -172,6 +172,8 @@ Passive-aggressive wording sits inside these kinds (sulky agreement, veiled digs
 
 The same six kinds can appear on the action side (TA-8) and on the reaction side (T′). A pair can show a different kind on each side: a sarcastic action met by a confused reaction.
 
+**One kind is enough.** Each T′ message carries exactly one kind, the one that shows most clearly. A single T′ message with a single kind completes the reaction. T′ is optional: T can stand alone when the cooling action is clear and nobody has reacted yet. When tension keeps showing, later messages receive their own T′, each with its own kind, and the kind can change from one to the next.
+
 **Test.** Does this message show a tense signal after T, without attacking a person?
 
 **What separates T′ from I.** T′ concerns the writer's own state or the situation. I concerns a person. "ugh, again?" is T′. "you never listen, you're useless" is I.
