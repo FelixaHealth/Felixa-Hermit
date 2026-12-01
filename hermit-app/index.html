@@ -4074,6 +4074,14 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
     </div>
     <p class="small muted" id="pm-src" role="status" aria-live="polite"></p>
   </div>
+  <div class="pm-teach" id="pm-teach" hidden style="margin:12px 0;padding:12px 14px;border:1px solid var(--line,#ccc);border-radius:10px;max-width:60em">
+    <b>Add to Teach queue</b> <span class="small muted">(owner only)</span>
+    <p class="small" style="margin:6px 0">Send this analysed chat to the Teach module, where you can evaluate and rate it. Only your own chats.</p>
+    <label class="small" style="display:block;margin:6px 0"><input type="checkbox" id="pt-ok"> This is my own chat. I understand: people are masked (P1, P2; names written inside messages stay), only the masked windows that enter the queue are stored, the original file is not stored, and the two readers run on this computer.</label>
+    <label class="small" style="display:block;margin:6px 0"><input type="checkbox" id="pt-claude"> Also let Claude read the masked text as the second reader (the text is sent to Anthropic). Off by default.</label>
+    <button type="button" class="obtn" id="pt-go" disabled>Add to Teach queue</button>
+    <p class="small" id="pt-msg" role="status" aria-live="polite" style="margin:8px 0 0"></p>
+  </div>
 </section>
 
 <section id="results" class="hide">
@@ -8963,6 +8971,43 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
  drop.addEventListener('drop',e=>{ const fs=e.dataTransfer&&e.dataTransfer.files?[...e.dataTransfer.files]:[]; if(fs.length) pmGo(fs); });
  snap.addEventListener('click',()=>{ if(SNAP){ setPatternResult(SNAP,{source:'snapshot'},SNAPM); refresh(); } });
  document.addEventListener('ptb-result',refresh); refresh(); probe();
+})();
+</script>
+
+<script>
+/* Add to Teach queue (owner only). The chat the app holds after an analysis (PTB.msgs) is handed to the owner dashboard's Teach page (teach.html#from-app, opened in a new tab) with postMessage.
+   That page uses the owner's signed-in dashboard session to call /api/teach/from-app. The ingest key is never in this page, and nothing is fetched from another address (the engine's CSP allows only itself).
+   The dashboard masks, cuts windows, runs two readers and queues, like a file uploaded in Teach, Data. */
+(function(){
+ const $=id=>document.getElementById(id), box=$('pm-teach'), ok=$('pt-ok'), cl=$('pt-claude'), go=$('pt-go'), msg=$('pt-msg');
+ if(!box) return;
+ const base=()=>((function(){ try{ return localStorage.getItem('hermit.teach.url'); }catch(e){ return null; } })()||'http://127.0.0.1:8821').replace(/\/+$/,'');
+ const have=()=>!!(PTB.meta&&PTB.meta.source==='live'&&Array.isArray(PTB.msgs)&&PTB.msgs.length>=4);
+ let busy=false, timer=null, win=null, sent=false;
+ const sync=()=>{ box.hidden=!have(); go.disabled=busy||!ok.checked; };
+ const say=(t,node)=>{ msg.textContent=t; if(node) msg.append(node); };
+ const stop=()=>{ busy=false; clearTimeout(timer); sync(); };
+ function done(j){
+  const a=document.createElement('a'); a.href=base()+'/teach.html#rate'; a.target='_blank'; a.rel='noopener'; a.textContent='Open in Teach';
+  if(j.already_in_queue) return say('This chat is already in the Teach queue ('+j.duplicates+' window'+(j.duplicates===1?'':'s')+'). Nothing was added twice. ',a);
+  say('Added '+j.added+' window'+(j.added===1?'':'s')+' to the Teach queue ('+j.differ+' where the two readers ('+j.reader_a+' and '+j.reader_b+') differ). '+j.agreed_in_sample+' agreed and kept as a sample, '+j.skipped+' agreed and left out'+(j.duplicates?', '+j.duplicates+' already in the queue':'')+'. ',a); }
+ window.addEventListener('message',ev=>{
+  if(ev.origin!==new URL(base()).origin||ev.source!==win||!ev.data) return;
+  const d=ev.data;
+  if(d.type==='hermit-teach-ready'&&busy&&!sent){ sent=true; clearTimeout(timer);
+   const messages=PTB.msgs.map(m=>({who:String(m.who==null?'':m.who),text:String(m.text==null?'':m.text),at:m.at||null}));
+   win.postMessage({type:'hermit-teach-chat',rights:true,claude:!!cl.checked,messages},ev.origin); say('Sent to the Teach tab. Reading ...'); }
+  if(d.type==='hermit-teach-status'){
+   if(d.state==='done'){ done(d.job); stop(); }
+   else if(d.state==='error'){ say(d.error||'It did not work.'); stop(); }
+   else if(d.job) say('Reading windows: '+(d.job.a_done||0)+' of '+(d.job.windows||'?')+' by reader A, '+(d.job.b_done||0)+' by reader B ...'); } });
+ go.addEventListener('click',()=>{
+  if(busy||!ok.checked||!have()) return; busy=true; sent=false; sync();
+  win=window.open(base()+'/teach.html#from-app','hermit_teach_'+Date.now());
+  if(!win){ say('The browser blocked the new tab. Allow pop-ups for this page and try again.'); stop(); return; }
+  say('Opening the Teach dashboard in a new tab ...');
+  timer=setTimeout(()=>{ if(!sent){ say('The Teach tab did not answer. Sign in to the owner dashboard at '+base()+'/ in that tab (only the owner can add chats), make sure the dashboard is running, open this app at http://127.0.0.1:8795/ (the address the dashboard expects), then press the button again.'); stop(); } },25000); });
+ ok.addEventListener('change',sync); document.addEventListener('ptb-result',()=>{ if(!busy) msg.textContent=''; sync(); }); sync();
 })();
 </script>
 <script>/* Screenshots of a chat: the engine reads the words in the pictures on its own computer (POST /api/ocr), and this script turns that draft into a chat (who said what, in order) with no check by a person. The page then adds it like any other chat file. The draft is dropped from the engine afterwards. Own script: it can never stop the app from working. */

@@ -1,7 +1,8 @@
 import json, os, sys, tempfile, threading, unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import marks_task as M, build_dataset as B, eval_marks as E
+import hashlib
+import marks_task as M, build_dataset as B, eval_marks as E, scoring as S, common as C
 
 MSGS = [{"who": "P1", "text": f"line {i}"} for i in range(8)]
 
@@ -95,6 +96,78 @@ class MoreMarks(unittest.TestCase):
         self.assertFalse(M.in_order({"T": 1, "I": 1}))                                  # T never shares with I
         self.assertFalse(M.in_order({"T": 1, "E": 1}))                                  # nor with E
         self.assertFalse(M.in_order({"E": 5, "B": 3})); self.assertFalse(M.in_order({"I": 2, "T": 3}))
+
+
+class TPrime(unittest.TestCase):
+    """T-prime (T_react): a tense reaction after T, with its kind. Optional everywhere: old data and old tests behave exactly as before."""
+    R = [{"n": 4, "kind": "irritated"}, {"n": 6, "kind": "sarcasm"}]
+
+    def test_the_old_prompt_is_unchanged_and_the_switch_defaults_to_it(self):
+        self.assertEqual(hashlib.sha256(M.SYSTEM.encode()).hexdigest(), "c46c4fe18c82916aeac290150b480b2be4ab85e92f677e8d038832fb5b7c705a")
+        self.assertIs(M.system_prompt(), M.SYSTEM); self.assertIs(M.system_prompt(False), M.SYSTEM); self.assertIs(M.system_prompt(True), M.SYSTEM_V2)
+        self.assertTrue(M.SYSTEM_V2.startswith("You read a chat") and "T_react" in M.SYSTEM_V2 and "T_react" not in M.SYSTEM)
+        for kind in M.T_REACT_KINDS: self.assertIn(kind, M.SYSTEM_V2)
+
+    def test_round_trip_is_one_based_in_the_answer_and_zero_based_in_the_marks(self):
+        txt = M.to_answer({"T": 2, "I": 5, "T_react": self.R})
+        self.assertEqual(json.loads(txt)["T_react"], [{"n": 5, "kind": "irritated"}, {"n": 7, "kind": "sarcasm"}])
+        back = M.parse_answer(txt, 8)
+        self.assertEqual(back["T_react"], self.R); self.assertEqual(back["T"], 2)
+        self.assertNotIn("T_react", json.loads(M.to_answer({"T": 2, "I": 5})))          # left out when there is none
+        self.assertNotIn("T_react", M.parse_answer(M.to_answer({"T": 2}), 8))
+        self.assertEqual(M.to_answer({"T": 2, "I": 5}), M.to_answer({"T": 2, "I": 5, "T_react": []}))     # old answers are byte for byte the same
+
+    def test_bad_react_is_refused(self):
+        for bad in ('{"T_react": [{"n": 99, "kind": "upset"}]}', '{"T_react": [{"n": 0, "kind": "upset"}]}', '{"T_react": [{"n": 3, "kind": "angry"}]}', '{"T_react": [{"n": "3", "kind": "upset"}]}',
+                    '{"T_react": "3"}', '{"T_react": [3]}', '{"T_react": [{"n": 3, "kind": "upset"}, {"n": 3, "kind": "sarcasm"}]}'):
+            self.assertIsNone(M.parse_answer(bad, 8), bad)
+        self.assertEqual(M.parse_answer('{"T": 2, "T_react": [{"n": 3, "kind": "upset"}, {"n": 3, "kind": "upset"}]}', 8)["T_react"], [{"n": 2, "kind": "upset"}])   # the same one twice is one
+
+    def test_order(self):
+        self.assertTrue(M.in_order({"T": 1, "T_react": [{"n": 2, "kind": "upset"}]}))
+        self.assertFalse(M.in_order({"T": 2, "T_react": [{"n": 2, "kind": "upset"}]}))       # never on the T message
+        self.assertFalse(M.in_order({"T": 2, "T_react": [{"n": 1, "kind": "upset"}]}))       # strictly after T
+        self.assertFalse(M.in_order({"I": 1, "T_react": [{"n": 2, "kind": "upset"}]}))       # no T, no T-prime
+        self.assertFalse(M.in_order({"T_react": [{"n": 2, "kind": "upset"}]}))
+        self.assertTrue(M.in_order({"T": 0, "I": 2, "E": 2, "B": 5, "T_react": [{"n": 2, "kind": "sarcasm"}, {"n": 4, "kind": "confused"}]}))      # shares a message with I and E, free otherwise
+        self.assertTrue(M.in_order({"T": 0, "I": 1, "T_react": [{"n": 3, "kind": "upset"}], "de": [3]}))
+
+    def test_dataset_carries_react_and_the_prompt_switch(self):
+        rs = rows("a", {"T": 1, "I": 3, "E": 5, "T_react": [{"n": 2, "kind": "upset"}]}, {"tox": [5], "hr": []})
+        it = B.merge(rs)["a"]
+        self.assertEqual(it["marks"]["T_react"], [{"n": 2, "kind": "upset"}])
+        ex = B.example(it); self.assertEqual(ex["messages"][0]["content"], M.SYSTEM)
+        self.assertEqual(json.loads(ex["messages"][2]["content"])["T_react"], [{"n": 3, "kind": "upset"}])
+        self.assertEqual(B.example(it, tprime=True)["messages"][0]["content"], M.SYSTEM_V2)
+        old = B.merge(rows("b", {"T": 1, "I": 3}, {"tox": [], "hr": []}))["b"]
+        self.assertNotIn("T_react", old["marks"]); self.assertNotIn("T_react", json.loads(B.example(old)["messages"][2]["content"]))
+
+    def test_common_rows_and_eval_items_carry_react(self):
+        rs = rows("a", {"T": 1, "I": 3, "T_react": [{"n": 2, "kind": "upset"}]}, {"tox": [], "hr": []})
+        self.assertEqual(C.items_from_rows(rs)["a"]["gold"]["T_react"], [{"n": 2, "kind": "upset"}])
+        self.assertEqual(E.items_from(rs)["a"]["gold"]["T_react"], [{"n": 2, "kind": "upset"}])
+        self.assertNotIn("T_react", C.items_from_rows(rows("b", {"T": 1}, {"tox": [], "hr": []}))["b"]["gold"])
+
+    def test_scoring_adds_new_metrics_and_leaves_the_old_ones_alone(self):
+        gold = {"T": 1, "I": 4, "T_react": [{"n": 2, "kind": "upset"}, {"n": 3, "kind": "sarcasm"}]}
+        pred = {"T": 1, "I": 4, "T_react": [{"n": 2, "kind": "upset"}, {"n": 3, "kind": "irritated"}, {"n": 5, "kind": "upset"}]}
+        plain_g, plain_p = {k: v for k, v in gold.items() if k != "T_react"}, {k: v for k, v in pred.items() if k != "T_react"}
+        with_r = S.metrics_from_counts(S.chat_stats(gold, pred, 8)); without = S.metrics_from_counts(S.chat_stats(plain_g, plain_p, 8))
+        for k, v in without.items():
+            if not k.startswith("T_react"): self.assertEqual(with_r[k], v, k)           # no old metric moves
+        self.assertEqual(with_r["T_react_kind_accuracy"], 0.5)                          # one of two gold messages has the right kind
+        self.assertEqual((with_r["T_react_msg_recall"], with_r["T_react_msg_precision"]), (1.0, 2 / 3))
+        self.assertEqual((with_r["T_react_presence_recall"], with_r["T_react_presence_precision"]), (1.0, 1.0))
+        self.assertTrue(all(without[k] is None for k in without if k.startswith("T_react") and k != "T_react_gold_n"))
+        missed = S.metrics_from_counts(S.chat_stats(gold, plain_p, 8)); self.assertEqual((missed["T_react_presence_recall"], missed["T_react_kind_accuracy"]), (0.0, 0.0))
+        self.assertFalse([k for k in S.chat_stats(plain_g, plain_p, 8) if k.startswith("react_")])      # old chats get no new counts
+
+    def test_eval_marks_reports_react_only_when_present(self):
+        rs = rows("a", {"T": 1, "I": 3, "E": 5, "T_react": [{"n": 2, "kind": "upset"}]}, {"tox": [], "hr": []})
+        s = E.score(E.items_from(rs), {"a": {"T": 1, "I": 3, "E": 5, "T_react": [{"n": 2, "kind": "upset"}], "tox": [], "hr": []}})
+        self.assertEqual((s["react_n"], s["react_msg_right"], s["react_kind_right"]), (1, 1, 1)); self.assertIn("T-prime", E.report(s))
+        old = E.score(E.items_from(rows("b", {"T": 1}, {"tox": [], "hr": []})), {"b": {"T": 1, "tox": [], "hr": []}})
+        self.assertNotIn("react_n", old); self.assertNotIn("T-prime", E.report(old))
 
 
 if __name__ == "__main__":

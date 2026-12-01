@@ -10,6 +10,11 @@ MAX_PICKS = 5
 with open(PATH, encoding="utf-8") as _f:
     LIBRARY: list[dict] = json.load(_f)
 KEYS = {p["key"] for p in LIBRARY}
+TIEB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pattern_tieb.json")     # a copy of docs/pattern_tieb.json (a test keeps them equal)
+with open(TIEB_PATH, encoding="utf-8") as _f:
+    _TIEB = json.load(_f)
+# Which of T, I, E and B a pattern rests on: True where the pattern has a step for that mark. Only these booleans leave the server, never the step codes.
+MARKS = {k: {m: bool((_TIEB.get(k) or {}).get(m)) for m in ("T", "I", "E", "B")} for k in KEYS}
 BY_KEY = {p["key"]: p for p in LIBRARY}
 
 

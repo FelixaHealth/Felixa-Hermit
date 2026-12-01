@@ -33,6 +33,10 @@ A policy says which kinds of behaviour a community treats as a breach. The engin
 - With no engine: the default snapshot (built by `build_demo_snapshot.py`, which now includes the `policy` block for the default list) shows its counts. Once the list differs from the list the shown result was matched with, the page says "not read: needs the engine" (opened from disk) or "not read for this list ... run the analysis again" (served by the engine). The browser never matches anything itself.
 - Not connected: the setup wizard's step "Policies" (a written-rule checklist drafted with AI, with typed culture defaults) does not feed the matching. It says so. The old rule list with stances (Allowed, Note only, Not allowed) and the "Check policy with AI" box on the Policies page are gone.
 
+## Add to Teach queue
+
+On the Pattern Map, after a live analysis, the owner can send that chat to the Teach module (dashboard, http://127.0.0.1:8821; change with `localStorage` key `hermit.teach.url`). A consent tick is required; Claude as second reader is a separate tick, off by default. The app opens the dashboard's Teach page in a new tab and hands the chat over with `postMessage`; the dashboard's own owner sign-in does the rest. The app never holds the ingest key. See owner-dashboard/README.md.
+
 ## Open it
 
 - Served by the engine (live analysis works): start `engine/run.sh` and open **http://127.0.0.1:8795/** (port from `PTB_PORT`; the Mac start script uses 8796). The engine serves `hermit-app/` at `/`, the same address as `/api`. `HERMIT_APP_DIR=/other/folder` serves another folder; if `engine/web/index.html` exists it is served instead. Only the app's own files are served (no `.py`, no `.md`, no dot files).

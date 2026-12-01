@@ -40,6 +40,13 @@ def chat_stats(gold: dict, pred, n_msgs: int, has_tie: bool = True, has_th: bool
             c[k + "_exact"] = int(d == 0)
             c[k + "_w1"] = int(d is not None and d <= 1)
             c[k + "_w2"] = int(d is not None and d <= 2)
+    greact, preact = {r["n"]: r["kind"] for r in gold.get("T_react") or []}, {r["n"]: r["kind"] for r in pred.get("T_react") or []}
+    if has_tie and (greact or preact):          # T-prime counts only appear for chats that have any, so the older counts and metrics stay exactly as they were
+        c["react_gold_chats"], c["react_pred_chats"] = int(bool(greact)), int(bool(preact))
+        c["react_both_chats"] = int(bool(greact) and bool(preact))
+        c["react_msg_tp"], c["react_msg_fp"], c["react_msg_fn"] = len(set(greact) & set(preact)), len(set(preact) - set(greact)), len(set(greact) - set(preact))
+        c["react_kind_n"] = len(greact)
+        c["react_kind_right"] = sum(preact.get(n) == k for n, k in greact.items())
     if has_th:
         c["th_chats"] = 1
         for x in ("tox", "hr", "de"):
@@ -87,6 +94,13 @@ def metrics_from_counts(c: dict) -> dict:
     m["lead_mean"] = _ratio(g("lead_sum", 0), g("lead_n", 0))
     m["early_rate"] = _ratio(g("early", 0), g("lead_chats", 0))
     m["lead_chats"] = g("lead_chats", 0)
+    # T-prime (T_react): new metrics, added after all the old ones. Presence is per chat (is there any T-prime), kind accuracy is per gold T-prime message (right message and right kind).
+    m["T_react_presence_precision"] = _ratio(g("react_both_chats", 0), g("react_pred_chats", 0))
+    m["T_react_presence_recall"] = _ratio(g("react_both_chats", 0), g("react_gold_chats", 0))
+    m["T_react_msg_precision"] = _ratio(g("react_msg_tp", 0), g("react_msg_tp", 0) + g("react_msg_fp", 0))
+    m["T_react_msg_recall"] = _ratio(g("react_msg_tp", 0), g("react_msg_tp", 0) + g("react_msg_fn", 0))
+    m["T_react_kind_accuracy"] = _ratio(g("react_kind_right", 0), g("react_kind_n", 0))
+    m["T_react_gold_n"] = g("react_kind_n", 0)
     return m
 
 
