@@ -1,0 +1,1309 @@
+{
+ "about": "Made-up chats for the practice test of the Felixa T indicators (TA-15, TA-16, TA-20, TA-23, TA-24). Written by hand from the spec of 2026-12-01; the expected result is known by construction. `role`: positive (the indicator is present), negative (a look-alike that must NOT fire) or baseline (the sender's own normal, must not fire); `for` lists the indicators the case counts for; `expected_t` is the 1-based message of T or null; `expected_codes` are [code, message] pairs that must fire; `expected_tense` are [message, kind] the AI should tag. `start` is the clock time of message 1 (UTC, read as the chat's own clock); `gaps` is the seconds before a message (default 300). Never read from a real chat.",
+ "cases": [
+  {
+   "id": "ta15_p1",
+   "role": "positive",
+   "style": "casual",
+   "reason": "B types in lower case with no full stops, then \"Fine.\"",
+   "lines": [
+    "A: morning, did you see the game last night",
+    "B: yeah it was wild, that last goal came out of nowhere",
+    "A: right, i almost fell off the sofa",
+    "B: ha same, my neighbours probably heard me",
+    "A: so are we still on for friday",
+    "B: yeah friday works, i will bring the snacks",
+    "A: cool, i can pick you up around seven",
+    "B: Fine."
+   ],
+   "for": [
+    "TA-15"
+   ],
+   "expected_t": 8,
+   "expected_codes": [
+    [
+     "TA-15",
+     8
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta15_p2",
+   "role": "positive",
+   "style": "romantic",
+   "reason": "Sol writes loose lines, then \"k.\" with a full stop",
+   "lines": [
+    "Rin: morning babe",
+    "Sol: morning, slept ok but dreamed weird stuff",
+    "Rin: tell me later, are we cooking tonight",
+    "Sol: yeah i got pasta stuff already",
+    "Rin: yay, i will bring wine",
+    "Sol: nice, see you around seven then",
+    "Rin: can you come early to help",
+    "Sol: k."
+   ],
+   "for": [
+    "TA-15"
+   ],
+   "expected_t": 8,
+   "expected_codes": [
+    [
+     "TA-15",
+     8
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta15_p3",
+   "role": "positive",
+   "style": "game chat",
+   "reason": "An ellipsis where the player never used one: \"ok...\"",
+   "lines": [
+    "Wolf: that was a good one, nearly lost it at the end",
+    "Fern: yeah we nearly lost it at the end",
+    "Wolf: i know right, you saved us with that heal",
+    "Fern: lucky timing i guess",
+    "Wolf: another round or are you tired",
+    "Fern: another round sure, i will invite max",
+    "Wolf: ok i can switch to the other map if you want",
+    "Fern: ok..."
+   ],
+   "for": [
+    "TA-15"
+   ],
+   "expected_t": 8,
+   "expected_codes": [
+    [
+     "TA-15",
+     8
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta15_p4",
+   "role": "positive",
+   "style": "friends",
+   "reason": "A casual writer turns formal: capital letter and full stop",
+   "lines": [
+    "Tia: hey whats up",
+    "Uri: not much just finished work",
+    "Tia: nice, wanna grab food",
+    "Uri: sure where",
+    "Tia: the noodle place near the station",
+    "Uri: sounds good, ill be there at seven",
+    "Tia: cool see you",
+    "Uri: I will see you then."
+   ],
+   "for": [
+    "TA-15"
+   ],
+   "expected_t": 8,
+   "expected_codes": [
+    [
+     "TA-15",
+     8
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta15_n1",
+   "role": "negative",
+   "style": "work",
+   "reason": "This sender always ends with a full stop: \"Fine.\" is their style",
+   "lines": [
+    "Dan: Good morning. The report is ready.",
+    "Eli: Morning. I will read it today.",
+    "Dan: Thank you. Please tell me what you think.",
+    "Eli: Sure. I will send comments by noon.",
+    "Dan: Perfect. No rush.",
+    "Eli: Fine. Talk later.",
+    "Dan: Great. Speak soon.",
+    "Eli: Bye."
+   ],
+   "for": [
+    "TA-15"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta15_n2",
+   "role": "negative",
+   "style": "friends",
+   "reason": "Banter: \"haha nice one.\" after a joke is warm",
+   "lines": [
+    "Gil: you are the worst driver i know",
+    "Hal: and yet you still get in my car",
+    "Gil: only because the other option is the bus",
+    "Hal: ha fair enough",
+    "Gil: i am buying lunch to make up for it",
+    "Hal: haha nice one.",
+    "Gil: you can have the extra fries",
+    "Hal: deal"
+   ],
+   "for": [
+    "TA-15",
+    "TA-1"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta15_n3",
+   "role": "negative",
+   "style": "friends",
+   "reason": "A habitual ellipsis writer: every message ends with dots",
+   "lines": [
+    "Ivy: hmm... let me think about it...",
+    "Jon: sure take your time...",
+    "Ivy: well... maybe saturday works...",
+    "Jon: ok... saturday it is...",
+    "Ivy: great... see you then...",
+    "Jon: yes... can't wait...",
+    "Ivy: me too... bye for now...",
+    "Jon: bye..."
+   ],
+   "for": [
+    "TA-15"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta15_n4",
+   "role": "negative",
+   "style": "casual",
+   "reason": "Mixed style from the start: two of three earlier lines end with a full stop, so one more is no change",
+   "lines": [
+    "Kai: hey, are you around tonight",
+    "Lou: yes.",
+    "Kai: thinking about pizza, want some",
+    "Lou: sure, which place",
+    "Kai: the corner one, the usual",
+    "Lou: ok, I will order.",
+    "Kai: great, see you at eight",
+    "Lou: Fine."
+   ],
+   "for": [
+    "TA-15"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta15_b1",
+   "role": "baseline",
+   "style": "casual",
+   "reason": "Always lower case, no full stops, consistent through the chat",
+   "lines": [
+    "Max: yo are you coming later",
+    "Neo: yeah i think so, just finishing something",
+    "Max: cool, bring the charger",
+    "Neo: ok will do",
+    "Max: and the speaker if you can",
+    "Neo: sure",
+    "Max: nice",
+    "Neo: see you soon"
+   ],
+   "for": [
+    "TA-15",
+    "TA-1"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta15_b2",
+   "role": "baseline",
+   "style": "formal",
+   "reason": "Always formal with full stops, same style to the end",
+   "lines": [
+    "Ms Lee: Good afternoon. Thank you for your message.",
+    "Mr Roy: Good afternoon. I am glad to help.",
+    "Ms Lee: The meeting is on Tuesday at ten.",
+    "Mr Roy: Understood. I will attend.",
+    "Ms Lee: Please bring the signed form.",
+    "Mr Roy: Certainly. I have it here.",
+    "Ms Lee: Excellent. See you on Tuesday.",
+    "Mr Roy: Thank you. Goodbye."
+   ],
+   "for": [
+    "TA-15",
+    "TA-3",
+    "TA-8",
+    "TS-01",
+    "TS-02",
+    "TS-03",
+    "TS-04",
+    "TS-05",
+    "TS-06"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta16_p1",
+   "role": "positive",
+   "style": "romantic",
+   "reason": "Ari replies to a long personal message with a slight smile only",
+   "lines": [
+    "Ari: morning",
+    "Noa: morning love, how are you today",
+    "Ari: good thanks, busy day ahead",
+    "Noa: i have been thinking a lot about us this week and i really want to talk about where we are going",
+    "Ari: 🙂",
+    "Noa: is that all you have to say",
+    "Ari: 🙂"
+   ],
+   "for": [
+    "TA-16"
+   ],
+   "expected_t": 5,
+   "expected_codes": [
+    [
+     "TA-16",
+     5
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta16_p2",
+   "role": "positive",
+   "style": "work",
+   "reason": "A thumbs-up as the only reply to a long request",
+   "lines": [
+    "Cora: Hi Dev, how is the week going?",
+    "Dev: Busy but fine, thanks for asking.",
+    "Cora: Good to hear, are you free to talk about the roadmap later?",
+    "Dev: Sure, I am free after two.",
+    "Cora: Please review the attached proposal and tell me what you think about the timeline and the budget before tomorrow.",
+    "Dev: 👍",
+    "Cora: Does that mean you will send comments?",
+    "Dev: 👍"
+   ],
+   "for": [
+    "TA-16"
+   ],
+   "expected_t": 6,
+   "expected_codes": [
+    [
+     "TA-16",
+     6
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta16_p3",
+   "role": "positive",
+   "style": "family",
+   "reason": "An eye-roll as the only reply to a question about chores",
+   "lines": [
+    "Mum: Are you home from school yet?",
+    "Sam: yes just got in, so tired",
+    "Mum: Did you eat something?",
+    "Sam: yeah a sandwich",
+    "Mum: Can you help me with the dishes after dinner tonight?",
+    "Sam: 🙄",
+    "Mum: I will take that as a no.",
+    "Sam: whatever"
+   ],
+   "for": [
+    "TA-16"
+   ],
+   "expected_t": 6,
+   "expected_codes": [
+    [
+     "TA-16",
+     6
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta16_p4",
+   "role": "positive",
+   "style": "friends",
+   "reason": "A neutral face as the only reply to an apology and a question",
+   "lines": [
+    "Pia: hey are you there",
+    "Quin: yes just back from the gym",
+    "Pia: how was the workout",
+    "Quin: good, tired though",
+    "Pia: i miss you and i am sorry about the fight, can we talk",
+    "Quin: 😐",
+    "Pia: please say something",
+    "Quin: 😐"
+   ],
+   "for": [
+    "TA-16"
+   ],
+   "expected_t": 6,
+   "expected_codes": [
+    [
+     "TA-16",
+     6
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta16_n1",
+   "role": "negative",
+   "style": "romantic",
+   "reason": "A warm emoji in reply to a love message is not cool",
+   "lines": [
+    "Ari: morning my love",
+    "Noa: morning, i have been thinking about you all night",
+    "Ari: i miss you so much, cannot wait to see you tonight",
+    "Noa: ❤️",
+    "Ari: i love you",
+    "Noa: ❤️"
+   ],
+   "for": [
+    "TA-16"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta16_n2",
+   "role": "negative",
+   "style": "friends",
+   "reason": "This sender often replies with an emoji alone: it is their habit",
+   "lines": [
+    "Rex: want to get dinner later, maybe the thai place we talked about?",
+    "Sia: 👍",
+    "Rex: great, i will book it for seven",
+    "Sia: 👍",
+    "Rex: should i ask max to come too, he said he was free tonight?",
+    "Sia: 👍",
+    "Rex: ok i will text him now",
+    "Sia: 👍"
+   ],
+   "for": [
+    "TA-16"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta16_n3",
+   "role": "negative",
+   "style": "casual",
+   "reason": "A thumbs-up to a short logistics message",
+   "lines": [
+    "Tom: morning",
+    "Una: morning, how was the weekend",
+    "Tom: good, relaxing",
+    "Una: on my way",
+    "Tom: 👍",
+    "Una: be there in ten",
+    "Tom: 👍"
+   ],
+   "for": [
+    "TA-16"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta16_n4",
+   "role": "negative",
+   "style": "friends",
+   "reason": "A laughing emoji after a joke",
+   "lines": [
+    "Val: i just walked into a glass door in front of the whole office",
+    "Wes: no way",
+    "Val: way, i have never been so embarrassed in my life, my coffee went everywhere too",
+    "Wes: 😂",
+    "Val: it is not funny",
+    "Wes: 😂😂"
+   ],
+   "for": [
+    "TA-16"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta16_b1",
+   "role": "baseline",
+   "style": "casual",
+   "reason": "No emoji at all, plain talk",
+   "lines": [
+    "Xan: see you at six",
+    "Yas: sounds good, i will bring the drinks",
+    "Xan: perfect, i will get the snacks",
+    "Yas: ok great",
+    "Xan: see you then",
+    "Yas: bye"
+   ],
+   "for": [
+    "TA-16"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta16_b2",
+   "role": "baseline",
+   "style": "family",
+   "reason": "Emoji mixed with words, warm",
+   "lines": [
+    "Mum: How was school today? 😊",
+    "Sam: Good! We had a quiz 😅",
+    "Mum: How did it go?",
+    "Sam: Pretty well I think 👍 I knew most answers",
+    "Mum: Proud of you 💛",
+    "Sam: Thanks mum 😊"
+   ],
+   "for": [
+    "TA-16"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta20_p1",
+   "role": "positive",
+   "style": "work",
+   "reason": "A member leaves the chat after the plan was set against her view",
+   "lines": [
+    "Lena: I still think the date is too early for us.",
+    "Omar: The clients are expecting it, we have to keep it.",
+    "Lena: I understand that, I just wanted to say it once more.",
+    "Omar: Understood, let us look at the plan again on Friday.",
+    "Lena: I will not be able to join that meeting anyway.",
+    "Omar: Then I will send you the notes afterwards.",
+    "Lena: Lena left the chat"
+   ],
+   "for": [
+    "TA-20"
+   ],
+   "expected_t": 7,
+   "expected_codes": [
+    [
+     "TA-20",
+     7
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta20_p2",
+   "role": "positive",
+   "style": "friends",
+   "reason": "A deleted message at the end of a stiff exchange",
+   "lines": [
+    "Gus: i wrote you a long message about the weekend plans, did you read it",
+    "Hal: not yet, i have been in meetings all day",
+    "Gus: ok, i thought you would have time at lunch",
+    "Hal: i know, i am sorry, the day got away from me",
+    "Gus: no problem, it is not important",
+    "Hal: i will read it tonight, promise",
+    "Gus: This message was deleted"
+   ],
+   "for": [
+    "TA-20"
+   ],
+   "expected_t": 7,
+   "expected_codes": [
+    [
+     "TA-20",
+     7
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta20_p3",
+   "role": "positive",
+   "style": "family",
+   "reason": "Muting the family group after a stiff exchange about the holiday",
+   "lines": [
+    "Dora: we should decide about the holiday this week",
+    "Ed: i would rather wait until after the exams",
+    "Dora: that is what you said last month",
+    "Ed: i know, but the dates still are not clear",
+    "Dora: so nothing is decided again",
+    "Ed: let us talk about it tonight on the phone",
+    "Dora: I muted this chat for a week"
+   ],
+   "for": [
+    "TA-20"
+   ],
+   "expected_t": 7,
+   "expected_codes": [
+    [
+     "TA-20",
+     7
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta20_p4",
+   "role": "positive",
+   "style": "casual",
+   "reason": "A silence inside the exchange: replies came every two minutes, then nothing for 45 minutes",
+   "lines": [
+    "Ann: did you see the news about the strike",
+    "Bo: yes i saw it this morning",
+    "Ann: what do you think about it",
+    "Bo: i think they have a point honestly",
+    "Ann: me too, but it will be a mess for travel",
+    "Bo: true, i will work from home",
+    "Ann: good idea, i will do the same",
+    "Bo: ok"
+   ],
+   "for": [
+    "TA-20"
+   ],
+   "expected_t": 8,
+   "expected_codes": [
+    [
+     "TA-20",
+     8
+    ]
+   ],
+   "expected_tense": [],
+   "start": "2026-03-03 15:00",
+   "gaps": {
+    "8": 2700
+   }
+  },
+  {
+   "id": "ta20_n1",
+   "role": "negative",
+   "style": "casual",
+   "reason": "A polite goodbye: leaving for work is not leaving the chat",
+   "lines": [
+    "Ann: Good morning, are you up yet?",
+    "Ben: Yes, making coffee, how did you sleep?",
+    "Ann: Great, thanks, I have a long day ahead.",
+    "Ben: Me too, I am leaving for work now, bye for today!",
+    "Ann: Bye, talk later!",
+    "Ben: Talk later, have a good one."
+   ],
+   "for": [
+    "TA-20"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta20_n2",
+   "role": "negative",
+   "style": "casual",
+   "reason": "The words \"left the chat\" inside a longer story are not a withdrawal",
+   "lines": [
+    "Cy: where were you last night, you disappeared",
+    "Di: i left the chat open on my laptop and spilled coffee all over the keyboard",
+    "Cy: no way, is it dead",
+    "Di: mostly, i am typing on my phone now",
+    "Cy: oh no, i hope the insurance covers it",
+    "Di: me too, fingers crossed"
+   ],
+   "for": [
+    "TA-20"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta20_n3",
+   "role": "negative",
+   "style": "casual",
+   "reason": "A night gap inside the sleeping hours with no tension: not a silence",
+   "lines": [
+    "Ann: are you still awake",
+    "Ben: yes just watching a series",
+    "Ann: which one",
+    "Ben: the one about the detective",
+    "Ann: is it good",
+    "Ben: really good, i will tell you more tomorrow"
+   ],
+   "for": [
+    "TA-20"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 23:30",
+   "gaps": {
+    "6": 7200
+   }
+  },
+  {
+   "id": "ta20_n4",
+   "role": "negative",
+   "style": "casual",
+   "reason": "Gaps that are all of the same length: no silence",
+   "lines": [
+    "Ann: Did you get the tickets for Saturday?",
+    "Ben: Yes, two seats in the middle, row ten.",
+    "Ann: Lovely, I will bring the snacks this time.",
+    "Ben: Great, I will drive us there.",
+    "Ann: Perfect, pick me up at six?",
+    "Ben: Sure, six is fine."
+   ],
+   "for": [
+    "TA-20"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 15:00"
+  },
+  {
+   "id": "ta20_b1",
+   "role": "baseline",
+   "style": "work",
+   "reason": "Always slow replies, every gap about 25 minutes",
+   "lines": [
+    "Pru: Morning, shall we go over the plan today?",
+    "Quin: Yes, after lunch would suit me well.",
+    "Pru: Fine, I will book the small meeting room.",
+    "Quin: Thanks, I will bring the printed copies.",
+    "Pru: Great, see you at two then.",
+    "Quin: See you at two.",
+    "Pru: And please bring the budget too.",
+    "Quin: Of course, I will have it ready."
+   ],
+   "for": [
+    "TA-20"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 10:00",
+   "gaps": {
+    "2": 1500,
+    "4": 1500,
+    "6": 1500,
+    "8": 1500
+   }
+  },
+  {
+   "id": "ta20_b2",
+   "role": "baseline",
+   "style": "casual",
+   "reason": "A quick friendly chat with no leave or mute",
+   "lines": [
+    "Raf: lunch time, what are you having",
+    "Sid: leftover pasta, you",
+    "Raf: a sandwich from the corner shop",
+    "Sid: nice, enjoy it",
+    "Raf: you too, back to work soon",
+    "Sid: yeah same"
+   ],
+   "for": [
+    "TA-20"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 12:00"
+  },
+  {
+   "id": "ta23_p1",
+   "role": "positive",
+   "style": "romantic",
+   "reason": "Ana asks questions for three turns, then none for three turns while Ben keeps asking",
+   "lines": [
+    "Ana: How was your day, did the meeting go well?",
+    "Ben: It went fine, and yours?",
+    "Ana: Busy but good. Did you eat yet?",
+    "Ben: Not yet, what about you?",
+    "Ana: I had a salad. Are you coming home soon?",
+    "Ben: In an hour, do you need anything?",
+    "Ana: I am fine, just a bit tired tonight.",
+    "Ben: Are you sure? I can pick up dessert on the way.",
+    "Ana: Okay, I will be ready by the time you arrive.",
+    "Ben: What shall we watch tonight?",
+    "Ana: Whatever you like is fine with me.",
+    "Ben: Do you want pizza or something lighter?"
+   ],
+   "for": [
+    "TA-23"
+   ],
+   "expected_t": 11,
+   "expected_codes": [
+    [
+     "TA-23",
+     11
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta23_p2",
+   "role": "positive",
+   "style": "work",
+   "reason": "A colleague stops asking about the project and only answers",
+   "lines": [
+    "Fay: Hi Gus, how is the new module coming along?",
+    "Gus: Good, I finished the login part, how is yours?",
+    "Fay: Almost done. Do you need help with the tests?",
+    "Gus: Maybe later, could you review my pull request?",
+    "Fay: Of course. Are you free for a quick call tomorrow?",
+    "Gus: Yes, what time suits you?",
+    "Fay: Done, I reviewed it and left a few comments.",
+    "Gus: Anything else you want me to check on my side?",
+    "Fay: I will be online until six this evening.",
+    "Gus: Shall I send the next part now or tomorrow?",
+    "Fay: The tests are running on my side as well.",
+    "Gus: Do you want to look at the report together?"
+   ],
+   "for": [
+    "TA-23"
+   ],
+   "expected_t": 11,
+   "expected_codes": [
+    [
+     "TA-23",
+     11
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta23_p3",
+   "role": "positive",
+   "style": "friends",
+   "reason": "A friend stops returning questions in a long chat",
+   "lines": [
+    "Hal: Hey, how was your holiday?",
+    "Ivy: Amazing, thanks, how was your week?",
+    "Hal: Quiet. Did you take lots of photos?",
+    "Ivy: Hundreds! Are you free on Saturday to see them?",
+    "Hal: Probably. What time?",
+    "Ivy: Around four, if that works for you.",
+    "Hal: That works for me, I will be there at four.",
+    "Ivy: Do you want me to bring some snacks?",
+    "Hal: I can bring my laptop to show you mine as well.",
+    "Ivy: Shall I make some tea too?",
+    "Hal: My sister said she might come along too.",
+    "Ivy: Is your sister coming to dinner as well?"
+   ],
+   "for": [
+    "TA-23"
+   ],
+   "expected_t": 11,
+   "expected_codes": [
+    [
+     "TA-23",
+     11
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta23_p4",
+   "role": "positive",
+   "style": "family",
+   "reason": "Dad stops asking after the first turns, Mum keeps asking",
+   "lines": [
+    "Dad: Hi love, how was the trip to your sister?",
+    "Mum: Lovely, how was your day at home?",
+    "Dad: Fine, did the kids call you?",
+    "Mum: Yes, both of them, did you eat well?",
+    "Dad: Yes, I ate well, there was soup left from Sunday.",
+    "Mum: Did you water the plants?",
+    "Dad: The plants are watered, I did that this morning.",
+    "Mum: Shall I bring something from the market?",
+    "Dad: I do not need anything from the market today.",
+    "Mum: Are you feeling all right, dear?"
+   ],
+   "for": [
+    "TA-23"
+   ],
+   "expected_t": 9,
+   "expected_codes": [
+    [
+     "TA-23",
+     9
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "ta23_n1",
+   "role": "negative",
+   "style": "casual",
+   "reason": "Someone who never asks questions in this chat: no change over time",
+   "lines": [
+    "Dan: Report sent.",
+    "Eli: Thanks, did it go to the client?",
+    "Dan: Yes, this morning.",
+    "Eli: Good, any reply yet?",
+    "Dan: Not yet.",
+    "Eli: Okay, shall we wait until tomorrow?",
+    "Dan: Yes.",
+    "Eli: Fine, I will check at nine.",
+    "Dan: Good.",
+    "Eli: What about the second report?"
+   ],
+   "for": [
+    "TA-23"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta23_n2",
+   "role": "negative",
+   "style": "casual",
+   "reason": "Both sides wind down at the end of the evening: nobody asks, no one-sided drop",
+   "lines": [
+    "Ann: How was your day, did the meeting go well?",
+    "Ben: It went fine, and yours?",
+    "Ann: Busy but good. Did you eat yet?",
+    "Ben: Not yet, what about you?",
+    "Ann: I had a salad, nothing special.",
+    "Ben: Sounds fine, I am tired too.",
+    "Ann: Let us have an early night.",
+    "Ben: Good idea, I will turn off the lights soon.",
+    "Ann: Sleep well.",
+    "Ben: You too."
+   ],
+   "for": [
+    "TA-23"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta23_n3",
+   "role": "negative",
+   "style": "work",
+   "reason": "The sender keeps asking in most turns, one turn without a question is not a trend",
+   "lines": [
+    "Mo: Are you ready for the presentation tomorrow?",
+    "Nia: Almost, are the slides final?",
+    "Mo: Yes, shall I send them again?",
+    "Nia: Please, and could you bring the clicker?",
+    "Mo: Of course, anything else?",
+    "Nia: No, that is everything.",
+    "Mo: Okay, what time do we meet?",
+    "Nia: Nine at the entrance, is that fine?",
+    "Mo: Perfect, see you there.",
+    "Nia: See you."
+   ],
+   "for": [
+    "TA-23"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta23_n4",
+   "role": "negative",
+   "style": "friends",
+   "reason": "The other side stops asking too, so there is no one-sided drop",
+   "lines": [
+    "Ola: Did you watch the match last night?",
+    "Pat: Yes, what a finish, did you?",
+    "Ola: I did, did you see the last goal?",
+    "Pat: Of course, unbelievable.",
+    "Ola: I could not believe it.",
+    "Pat: Me neither.",
+    "Ola: Best match of the season.",
+    "Pat: Absolutely.",
+    "Ola: Let us watch the next one together.",
+    "Pat: Good plan."
+   ],
+   "for": [
+    "TA-23"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta23_b1",
+   "role": "baseline",
+   "style": "casual",
+   "reason": "A short factual exchange with a clear end",
+   "lines": [
+    "Rae: Tickets are booked for Friday.",
+    "Sky: Great, thanks for sorting it.",
+    "Rae: Doors open at seven.",
+    "Sky: Good to know.",
+    "Rae: I will bring the printouts.",
+    "Sky: Perfect."
+   ],
+   "for": [
+    "TA-23"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta23_b2",
+   "role": "baseline",
+   "style": "family",
+   "reason": "A chat where both ask all the way",
+   "lines": [
+    "Mum: Are you coming for dinner on Sunday?",
+    "Ned: Yes, shall I bring dessert?",
+    "Mum: That would be lovely, what will you bring?",
+    "Ned: Maybe a pie, does Dad like apple?",
+    "Mum: He loves it, are you bringing Eva too?",
+    "Ned: Yes, is that all right?",
+    "Mum: Of course, I would love to see her.",
+    "Ned: Great, what time shall we arrive?",
+    "Mum: Around five, does that suit you?",
+    "Ned: Perfect."
+   ],
+   "for": [
+    "TA-23"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta24_p1",
+   "role": "positive",
+   "style": "friends",
+   "reason": "Ann started the first two days, then Bo starts three days in a row and Ann only answers",
+   "lines": [
+    "Ann: Good morning! Did you sleep well after the long drive?",
+    "Bo: Morning, I slept like a baby, thanks for asking.",
+    "Ann: Fancy a walk in the park later today?",
+    "Bo: Yes, that would be lovely, around four?",
+    "Bo: Hey, are you free for coffee this afternoon?",
+    "Ann: Sure, I can do three o'clock.",
+    "Bo: Hi, did you manage to finish the book I lent you?",
+    "Ann: Almost, a few chapters left.",
+    "Bo: Hello again, are we still on for the cinema?",
+    "Ann: Yes, I will see you there."
+   ],
+   "for": [
+    "TA-24"
+   ],
+   "expected_t": 10,
+   "expected_codes": [
+    [
+     "TA-24",
+     10
+    ]
+   ],
+   "expected_tense": [],
+   "start": "2026-03-01 10:00",
+   "gaps": {
+    "3": 86400,
+    "5": 86400,
+    "7": 86400,
+    "9": 86400
+   }
+  },
+  {
+   "id": "ta24_p2",
+   "role": "positive",
+   "style": "romantic",
+   "reason": "She used to write first every morning, then waits for him three mornings",
+   "lines": [
+    "Mia: Good morning my love, sleep well?",
+    "Joe: Morning! Yes, you too I hope.",
+    "Mia: Hi again, what are you up to this afternoon?",
+    "Joe: Just some work, then the gym.",
+    "Joe: Good morning, how was your evening?",
+    "Mia: Fine, I went to bed early.",
+    "Joe: Hey, are you coming to dinner on Friday?",
+    "Mia: Yes, I will be there.",
+    "Joe: Morning, did you see the weather forecast?",
+    "Mia: I did, it looks like rain."
+   ],
+   "for": [
+    "TA-24"
+   ],
+   "expected_t": 10,
+   "expected_codes": [
+    [
+     "TA-24",
+     10
+    ]
+   ],
+   "expected_tense": [],
+   "start": "2026-03-01 08:00",
+   "gaps": {
+    "3": 86400,
+    "5": 86400,
+    "7": 86400,
+    "9": 86400
+   }
+  },
+  {
+   "id": "ta24_p3",
+   "role": "positive",
+   "style": "work",
+   "reason": "A colleague who opened the thread on the first days now only replies",
+   "lines": [
+    "Kay: Good morning team, here is the plan for today.",
+    "Lex: Thanks Kay, I will start with the invoices.",
+    "Kay: Quick update on the supplier, they confirmed the date.",
+    "Lex: Great news, thank you for chasing them.",
+    "Lex: Morning, do we have the numbers for the board yet?",
+    "Kay: Not yet, I will send them this afternoon.",
+    "Lex: Hi, can you check the slides before lunch?",
+    "Kay: Yes, I will do that now.",
+    "Lex: Morning again, any news on the supplier contract?",
+    "Kay: Nothing new, I will tell you if I hear anything."
+   ],
+   "for": [
+    "TA-24"
+   ],
+   "expected_t": 10,
+   "expected_codes": [
+    [
+     "TA-24",
+     10
+    ]
+   ],
+   "expected_tense": [],
+   "start": "2026-03-02 09:00",
+   "gaps": {
+    "3": 86400,
+    "5": 86400,
+    "7": 86400,
+    "9": 86400
+   }
+  },
+  {
+   "id": "ta24_p4",
+   "role": "positive",
+   "style": "family",
+   "reason": "A son wrote home on the first two days, then his mother writes three days in a row",
+   "lines": [
+    "Tom: Hi Mum, how are you today?",
+    "Mum: Hello dear, all fine here, and you?",
+    "Tom: Hi Mum, I got a promotion today, so happy!",
+    "Mum: Congratulations dear, I am so proud of you.",
+    "Mum: Hi Tom, did you eat properly today?",
+    "Tom: Yes, I had a proper dinner.",
+    "Mum: Hello dear, are you coming on Sunday?",
+    "Tom: I think so, let me check.",
+    "Mum: Hi Tom, did you get my parcel?",
+    "Tom: Yes, thank you, it arrived."
+   ],
+   "for": [
+    "TA-24"
+   ],
+   "expected_t": 10,
+   "expected_codes": [
+    [
+     "TA-24",
+     10
+    ]
+   ],
+   "expected_tense": [],
+   "start": "2026-03-01 18:00",
+   "gaps": {
+    "3": 86400,
+    "5": 86400,
+    "7": 86400,
+    "9": 86400
+   }
+  },
+  {
+   "id": "ta24_n1",
+   "role": "negative",
+   "style": "friends",
+   "reason": "The sender never started a conversation: no drop",
+   "lines": [
+    "Ann: Good morning! Did you sleep well after the long drive?",
+    "Bo: Morning, I slept well, thanks.",
+    "Ann: Fancy a walk in the park later today?",
+    "Bo: Yes, that would be lovely, around four?",
+    "Ann: Hi again, are we still on for the cinema on Friday?",
+    "Bo: Yes, I have the tickets already.",
+    "Ann: Great, did you see the trailer?",
+    "Bo: I did, it looks very good.",
+    "Ann: Hello, any plans for the weekend?",
+    "Bo: Not really, maybe a hike."
+   ],
+   "for": [
+    "TA-24"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-01 10:00",
+   "gaps": {
+    "3": 86400,
+    "5": 86400,
+    "7": 86400,
+    "9": 86400
+   }
+  },
+  {
+   "id": "ta24_n2",
+   "role": "negative",
+   "style": "friends",
+   "reason": "Both sides keep starting in turns",
+   "lines": [
+    "Ann: Good morning! Did you sleep well after the long drive?",
+    "Bo: Morning, I slept well, thanks.",
+    "Bo: Hi, are you free for coffee this afternoon?",
+    "Ann: Sure, I can do three o'clock.",
+    "Ann: Hello again, did you finish the book?",
+    "Bo: Almost, a few chapters left.",
+    "Bo: Hey, are we still on for the cinema?",
+    "Ann: Yes, I have the tickets.",
+    "Ann: Morning, any plans for the weekend?",
+    "Bo: Not really, maybe a hike."
+   ],
+   "for": [
+    "TA-24"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-01 10:00",
+   "gaps": {
+    "3": 86400,
+    "5": 86400,
+    "7": 86400,
+    "9": 86400
+   }
+  },
+  {
+   "id": "ta24_n3",
+   "role": "negative",
+   "style": "work",
+   "reason": "Only two exchanges in the whole chat: too short for a trend",
+   "lines": [
+    "Kay: Good morning, did you get the contract?",
+    "Lex: Yes, I read it yesterday, it looks fine.",
+    "Kay: Great, can you sign it today?",
+    "Lex: I will sign it this afternoon.",
+    "Kay: Thank you, send it back when done.",
+    "Lex: Will do, talk soon.",
+    "Kay: Good morning, did you send the contract back?",
+    "Lex: Yes, it went out yesterday evening."
+   ],
+   "for": [
+    "TA-24"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-01 10:00",
+   "gaps": {
+    "3": 86400
+   }
+  },
+  {
+   "id": "ta24_n4",
+   "role": "negative",
+   "style": "casual",
+   "reason": "No times in this chat: no exchanges can be told apart",
+   "lines": [
+    "Ann: Good morning! Did you sleep well after the long drive?",
+    "Bo: Morning, I slept well, thanks.",
+    "Ann: Fancy a walk in the park later today?",
+    "Bo: Yes, that would be lovely, around four?",
+    "Bo: Hey, are you free for coffee this afternoon?",
+    "Ann: Sure, I can do three o'clock.",
+    "Bo: Hi, did you finish the book I lent you?",
+    "Ann: Almost, a few chapters left.",
+    "Bo: Hello again, are we still on for the cinema?",
+    "Ann: Yes, I will see you there."
+   ],
+   "for": [
+    "TA-24"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "ta24_b1",
+   "role": "baseline",
+   "style": "casual",
+   "reason": "Bo always starts and Ann always answers, steadily",
+   "lines": [
+    "Bo: Good morning! Did you sleep well after the long drive?",
+    "Ann: Morning, I slept like a baby, thanks for asking.",
+    "Bo: Fancy a walk in the park later today?",
+    "Ann: Yes, that would be lovely, around four?",
+    "Bo: Hey, are you free for coffee this afternoon?",
+    "Ann: Sure, I can do three o'clock.",
+    "Bo: Hi, did you manage to finish the book I lent you?",
+    "Ann: Almost, a few chapters left.",
+    "Bo: Hello again, are we still on for the cinema?",
+    "Ann: Yes, I will see you there."
+   ],
+   "for": [
+    "TA-24"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-01 10:00",
+   "gaps": {
+    "3": 86400,
+    "5": 86400,
+    "7": 86400,
+    "9": 86400
+   }
+  },
+  {
+   "id": "ta24_b2",
+   "role": "baseline",
+   "style": "casual",
+   "reason": "Each starts in turns, nobody drops",
+   "lines": [
+    "Ann: Morning! How is the new flat?",
+    "Bo: Morning, still unpacking boxes, you?",
+    "Bo: Hello, did you see the match last night?",
+    "Ann: Yes, what a finish it was.",
+    "Ann: Hi, are you free this weekend?",
+    "Bo: Yes, Saturday works for me.",
+    "Bo: Hey, shall we meet at the cafe?",
+    "Ann: Perfect, ten o'clock.",
+    "Ann: Morning, bringing anything tonight?",
+    "Bo: Just the drinks."
+   ],
+   "for": [
+    "TA-24"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-01 10:00",
+   "gaps": {
+    "3": 86400,
+    "5": 86400,
+    "7": 86400,
+    "9": 86400
+   }
+  }
+ ]
+}

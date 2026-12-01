@@ -1,8 +1,16 @@
 #!/usr/bin/env bash
-# Starts Pre-Toxic Behaviour (PTB) on http://127.0.0.1:8795 . Optional .env next to this file may set ANTHROPIC_API_KEY, OLLAMA_URL, PTB_CLAUDE_BIN (testing-only cloud engines; see README), PTB_PORT and PTB_HOST.
+# Starts Pre-Toxic Behaviour (PTB) on http://127.0.0.1:8795 ; with --phone a phone on the same Wi-Fi can open it too (access code). Optional .env next to this file may set ANTHROPIC_API_KEY, OLLAMA_URL, PTB_CLAUDE_BIN (testing-only cloud engines; see README), PTB_PORT and PTB_HOST.
 set -euo pipefail
 cd "$(dirname "$0")"
 if [ -f .env ]; then set -a; . ./.env; set +a; fi
+PHONE=0          # ./run.sh --phone (or PTB_PHONE=1): a phone on the same Wi-Fi can open the app too, with an access code
+for a in "$@"; do
+  case "$a" in
+    --phone) PHONE=1 ;;
+    *) echo "Unknown option \"$a\". The only one is --phone (to open the app on a phone on the same Wi-Fi)." >&2; exit 1 ;;
+  esac
+done
+[ "${PTB_PHONE:-}" != "1" ] || PHONE=1
 HOST="${PTB_HOST:-127.0.0.1}"
 PORT="${PTB_PORT:-8795}"
 # The port is a whole number from 1024 up (below that a program needs more rights) to 65535. Said here, before anything else, in one line.
@@ -57,9 +65,35 @@ export PYTHONDONTWRITEBYTECODE=1
 if [ -z "${PTB_DATA_DIR:-}" ]; then
   if [ "$(uname)" = "Darwin" ]; then export PTB_DATA_DIR="$HOME/Library/Application Support/PTB"; else export PTB_DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/ptb"; fi
 fi
-if "$PY" -c 'import socket, sys; s = socket.socket(); s.settimeout(1); sys.exit(0 if s.connect_ex((sys.argv[1], int(sys.argv[2]))) == 0 else 1)' "$HOST" "$PORT" 2>/dev/null; then
+CHECKHOST="$HOST"
+if [ "$PHONE" = "1" ]; then
+  # Phone mode: listen on the Wi-Fi, lock the app with an access code (access.py). The code is made once and kept (owner only) so the phone stays signed in after a restart.
+  HOST="0.0.0.0"; CHECKHOST="127.0.0.1"
+  LAN="$("$PY" -c 'import socket; s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.connect(("10.255.255.255", 1)); print(s.getsockname()[0])' 2>/dev/null || true)"
+  [ -n "$LAN" ] || LAN="$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || hostname -I 2>/dev/null | awk '{print $1}' || true)"
+  if [ -z "$LAN" ]; then echo "No Wi-Fi address was found. Connect this computer to the Wi-Fi and run ./run.sh --phone again." >&2; exit 1; fi
+  CODEFILE="$PTB_DATA_DIR/phone-code"
+  if [ -z "${PTB_ACCESS_CODE:-}" ]; then
+    if [ -s "$CODEFILE" ]; then PTB_ACCESS_CODE="$(cat "$CODEFILE")"
+    else
+      mkdir -p "$PTB_DATA_DIR"
+      PTB_ACCESS_CODE="$("$PY" -c 'import secrets, string; a = string.ascii_letters + string.digits; print("".join(secrets.choice(a) for _ in range(14)))')"
+      ( umask 077; printf '%s' "$PTB_ACCESS_CODE" > "$CODEFILE" )
+    fi
+  fi
+  export PTB_ACCESS_CODE
+  export PTB_ALLOWED_HOSTS="${PTB_ALLOWED_HOSTS:+$PTB_ALLOWED_HOSTS,}$LAN,$(hostname),$(hostname -s).local"
+fi
+if "$PY" -c 'import socket, sys; s = socket.socket(); s.settimeout(1); sys.exit(0 if s.connect_ex((sys.argv[1], int(sys.argv[2]))) == 0 else 1)' "$CHECKHOST" "$PORT" 2>/dev/null; then
   echo "Port $PORT is already in use. Stop the other program, or start PTB on another port: PTB_PORT=8796 ./run.sh" >&2
   exit 1
 fi
-echo "Pre-Toxic Behaviour (PTB) -> http://${HOST}:${PORT}"          # said last, just before the server takes over this process (exec): everything that can be known beforehand has been checked
+if [ "$PHONE" = "1" ]; then
+  echo "Pre-Toxic Behaviour (PTB) -> http://127.0.0.1:${PORT}"
+  echo "On your phone (same Wi-Fi), open this link once: http://${LAN}:${PORT}/login.html#${PTB_ACCESS_CODE}"
+  echo "Or open http://${LAN}:${PORT} and type the access code: ${PTB_ACCESS_CODE}"
+  echo "Anyone on this Wi-Fi who has the link or the code can use Hermit while it runs. Stop it with Ctrl+C. The code is kept in ${CODEFILE} (delete that file to make a new one)."
+else
+  echo "Pre-Toxic Behaviour (PTB) -> http://${HOST}:${PORT}"          # said last, just before the server takes over this process (exec): everything that can be known beforehand has been checked
+fi
 exec "$PY" -m uvicorn ptb_app.main:app --app-dir server --host "$HOST" --port "$PORT" --no-server-header

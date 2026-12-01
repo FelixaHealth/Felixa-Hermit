@@ -26,6 +26,14 @@ class Reading(unittest.TestCase):
         self.assertEqual(m["tox"], [2])          # game banter and stage 1 do not count
         self.assertEqual(m["hr"], [3])
 
+    def test_a_t_placed_by_the_tension_layer_is_the_t_mark_and_off_is_unchanged(self):
+        by = [{"n": 1, "stage": 0}, {"n": 2, "stage": 0}, {"n": 3, "stage": 2}, {"n": 4, "stage": 3}]
+        res = {"fem": {"exchange_results": [{"loud": {"by_message": by}}], "marks": [{"n": 3, "mark": "T"}]}}
+        self.assertEqual(R.marks_from_result(res, 4)["T"], 2)                                              # the old rule: the first message at stage 1 or higher (here it is also I)
+        res["fem"]["marks"] = [{"n": 1, "mark": "T", "source": "tension"}, {"n": 3, "mark": "I"}]; res["fem"]["tension"] = {"on": True, "applied": True}
+        m = R.marks_from_result(res, 4); self.assertEqual((m["T"], m["I"], m["E"]), (0, 2, 3)); self.assertTrue(R.in_order(m))
+        res["fem"]["tension"] = {"on": True, "applied": False}; self.assertEqual(R.marks_from_result(res, 4)["T"], 2)          # on but nothing moved: as before
+
     def test_order_rule(self):
         self.assertTrue(R.in_order({"T": 1, "I": 3, "E": 5}))
         self.assertTrue(R.in_order({"I": 3}))

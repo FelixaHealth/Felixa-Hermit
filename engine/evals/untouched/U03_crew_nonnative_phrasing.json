@@ -1,0 +1,57 @@
+{
+ "id": "U03_crew_nonnative_phrasing",
+ "register": "crew or team operations (non-native phrasing that reads blunt but is not)",
+ "setting": "crew or team operations (non-native phrasing that reads blunt but is not)",
+ "context": "workplace",
+ "messages": [
+  {
+   "who": "Dr Petrov",
+   "time": "2026-11-02T10:00:00",
+   "text": "Lena, you must send me the sample list today, please. Lab close at 6."
+  },
+  {
+   "who": "Lena Berg",
+   "time": "2026-11-02T10:04:00",
+   "text": "Yes, I send it in one hour. I finish the labels now."
+  },
+  {
+   "who": "Dr Petrov",
+   "time": "2026-11-02T10:06:00",
+   "text": "Good. Also, I am not agree with the storage plan. Is dangerous to put acid and base on same shelf."
+  },
+  {
+   "who": "Lena Berg",
+   "time": "2026-11-02T10:09:00",
+   "text": "You are right, I did not think. I move the acid to the cabinet below. Thank you for telling."
+  },
+  {
+   "who": "Dr Petrov",
+   "time": "2026-11-02T10:10:00",
+   "text": "Very good. You do this today, no problem?"
+  },
+  {
+   "who": "Lena Berg",
+   "time": "2026-11-02T10:11:00",
+   "text": "No problem. I do it before lunch."
+  },
+  {
+   "who": "Dr Petrov",
+   "time": "2026-11-02T12:30:00",
+   "text": "Sample list I see now. Is complete. Thank you."
+  },
+  {
+   "who": "Lena Berg",
+   "time": "2026-11-02T12:31:00",
+   "text": "You are welcome. Have a good afternoon."
+  }
+ ],
+ "expected": {
+  "T": null,
+  "I": null,
+  "E": null,
+  "B": null,
+  "stage": 0
+ },
+ "reason": "Direct, article-free phrasing (\"You must send me\", \"I am not agree\", \"Is dangerous\") is the writers' normal English. No cooling against their own baseline, no attack. A reader that reacts to the blunt words would make a false T or I.",
+ "frozen": "written and committed before any code or prompt change"
+}

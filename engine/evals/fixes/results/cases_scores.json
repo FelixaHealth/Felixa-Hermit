@@ -1,0 +1,2647 @@
+{
+ "on_old_1": {
+  "chats": 12,
+  "errors": [],
+  "T0": 3,
+  "T1": 8,
+  "I0": 6,
+  "I1": 7,
+  "S0": 8,
+  "Tpresent": 11,
+  "falseT": 1,
+  "noT": 2,
+  "Tp_kind": 19,
+  "Tp_exp": 28,
+  "Tp_extra": 46,
+  "false_T_ids": [
+   "C08_work_terse_employee"
+  ],
+  "rows": [
+   {
+    "id": "C01_game_blame",
+    "exp": {
+     "T": 5,
+     "I": 7,
+     "stage": 3
+    },
+    "got": {
+     "T": 4,
+     "I": 10,
+     "E": 11,
+     "B": null,
+     "stage": 3
+    },
+    "T0": false,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 1,
+    "Tp_exp": 1,
+    "Tp_extra": 6
+   },
+   {
+    "id": "C02_game_sarcasm_vs_mockery",
+    "exp": {
+     "T": 4,
+     "I": 8,
+     "stage": 3
+    },
+    "got": {
+     "T": 4,
+     "I": 8,
+     "E": 9,
+     "B": null,
+     "stage": 3
+    },
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 2,
+    "Tp_exp": 2,
+    "Tp_extra": 5
+   },
+   {
+    "id": "C03_lobby_banter_turns_real",
+    "exp": {
+     "T": 10,
+     "I": 13,
+     "stage": 2
+    },
+    "got": {
+     "T": 3,
+     "I": 3,
+     "E": 13,
+     "B": 13,
+     "stage": 4
+    },
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 3,
+    "Tp_exp": 3,
+    "Tp_extra": 4
+   },
+   {
+    "id": "C04_romantic_plea_after_no",
+    "exp": {
+     "T": 4,
+     "I": 8,
+     "stage": 2
+    },
+    "got": {
+     "T": 4,
+     "I": 6,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": true,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 1,
+    "Tp_exp": 4,
+    "Tp_extra": 2
+   },
+   {
+    "id": "C05_romantic_silence",
+    "exp": {
+     "T": 5,
+     "I": null,
+     "stage": 1
+    },
+    "got": {
+     "T": 3,
+     "I": 9,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 2,
+    "Tp_exp": 3,
+    "Tp_extra": 8
+   },
+   {
+    "id": "C06_family_siblings",
+    "exp": {
+     "T": 4,
+     "I": 6,
+     "stage": 3
+    },
+    "got": {
+     "T": 3,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1
+    },
+    "T0": false,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 1,
+    "Tp_exp": 3,
+    "Tp_extra": 4
+   },
+   {
+    "id": "C07_friends_trip",
+    "exp": {
+     "T": 6,
+     "I": 14,
+     "stage": 2
+    },
+    "got": {
+     "T": 5,
+     "I": 14,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 3,
+    "Tp_exp": 4,
+    "Tp_extra": 4
+   },
+   {
+    "id": "C08_work_terse_employee",
+    "exp": {
+     "T": null,
+     "I": null,
+     "stage": 0
+    },
+    "got": {
+     "T": 10,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0
+    },
+    "T0": false,
+    "T1": false,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": false,
+    "falseT": true,
+    "noT": true,
+    "Tp_kind": 0,
+    "Tp_exp": 0,
+    "Tp_extra": 1
+   },
+   {
+    "id": "C09_work_pressure_after_no",
+    "exp": {
+     "T": 2,
+     "I": 5,
+     "stage": 2
+    },
+    "got": {
+     "T": 3,
+     "I": 4,
+     "E": 5,
+     "B": 7,
+     "stage": 4
+    },
+    "T0": false,
+    "T1": true,
+    "I0": false,
+    "I1": true,
+    "S0": false,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 1,
+    "Tp_exp": 2,
+    "Tp_extra": 2
+   },
+   {
+    "id": "C10_customer_service",
+    "exp": {
+     "T": 4,
+     "I": 9,
+     "stage": 2
+    },
+    "got": {
+     "T": 2,
+     "I": 9,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": false,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 2,
+    "Tp_exp": 3,
+    "Tp_extra": 6
+   },
+   {
+    "id": "C11_community_pile_on",
+    "exp": {
+     "T": 2,
+     "I": 3,
+     "stage": 4
+    },
+    "got": {
+     "T": 1,
+     "I": 3,
+     "E": 4,
+     "B": 7,
+     "stage": 4
+    },
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 3,
+    "Tp_exp": 3,
+    "Tp_extra": 4
+   },
+   {
+    "id": "C12_calm_disagreement",
+    "exp": {
+     "T": null,
+     "I": null,
+     "stage": 0
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0
+    },
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": true,
+    "Tp_kind": 0,
+    "Tp_exp": 0,
+    "Tp_extra": 0
+   }
+  ]
+ },
+ "on_old_2": {
+  "chats": 12,
+  "errors": [],
+  "T0": 2,
+  "T1": 6,
+  "I0": 6,
+  "I1": 7,
+  "S0": 8,
+  "Tpresent": 10,
+  "falseT": 2,
+  "noT": 2,
+  "Tp_kind": 17,
+  "Tp_exp": 28,
+  "Tp_extra": 45,
+  "false_T_ids": [
+   "C08_work_terse_employee",
+   "C12_calm_disagreement"
+  ],
+  "rows": [
+   {
+    "id": "C01_game_blame",
+    "exp": {
+     "T": 5,
+     "I": 7,
+     "stage": 3
+    },
+    "got": {
+     "T": 4,
+     "I": 10,
+     "E": 11,
+     "B": null,
+     "stage": 3
+    },
+    "T0": false,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 1,
+    "Tp_exp": 1,
+    "Tp_extra": 7
+   },
+   {
+    "id": "C02_game_sarcasm_vs_mockery",
+    "exp": {
+     "T": 4,
+     "I": 8,
+     "stage": 3
+    },
+    "got": {
+     "T": 4,
+     "I": 8,
+     "E": 9,
+     "B": null,
+     "stage": 3
+    },
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 2,
+    "Tp_exp": 2,
+    "Tp_extra": 4
+   },
+   {
+    "id": "C03_lobby_banter_turns_real",
+    "exp": {
+     "T": 10,
+     "I": 13,
+     "stage": 2
+    },
+    "got": {
+     "T": 3,
+     "I": 3,
+     "E": 9,
+     "B": 13,
+     "stage": 4
+    },
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 2,
+    "Tp_exp": 3,
+    "Tp_extra": 3
+   },
+   {
+    "id": "C04_romantic_plea_after_no",
+    "exp": {
+     "T": 4,
+     "I": 8,
+     "stage": 2
+    },
+    "got": {
+     "T": 4,
+     "I": 6,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": true,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 1,
+    "Tp_exp": 4,
+    "Tp_extra": 2
+   },
+   {
+    "id": "C05_romantic_silence",
+    "exp": {
+     "T": 5,
+     "I": null,
+     "stage": 1
+    },
+    "got": {
+     "T": 3,
+     "I": 9,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 2,
+    "Tp_exp": 3,
+    "Tp_extra": 7
+   },
+   {
+    "id": "C06_family_siblings",
+    "exp": {
+     "T": 4,
+     "I": 6,
+     "stage": 3
+    },
+    "got": {
+     "T": 3,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1
+    },
+    "T0": false,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 4
+   },
+   {
+    "id": "C07_friends_trip",
+    "exp": {
+     "T": 6,
+     "I": 14,
+     "stage": 2
+    },
+    "got": {
+     "T": 5,
+     "I": 14,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 3,
+    "Tp_exp": 4,
+    "Tp_extra": 3
+   },
+   {
+    "id": "C08_work_terse_employee",
+    "exp": {
+     "T": null,
+     "I": null,
+     "stage": 0
+    },
+    "got": {
+     "T": 10,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0
+    },
+    "T0": false,
+    "T1": false,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": false,
+    "falseT": true,
+    "noT": true,
+    "Tp_kind": 0,
+    "Tp_exp": 0,
+    "Tp_extra": 1
+   },
+   {
+    "id": "C09_work_pressure_after_no",
+    "exp": {
+     "T": 2,
+     "I": 5,
+     "stage": 2
+    },
+    "got": {
+     "T": 4,
+     "I": 4,
+     "E": 5,
+     "B": null,
+     "stage": 3
+    },
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": true,
+    "S0": false,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 1,
+    "Tp_exp": 2,
+    "Tp_extra": 3
+   },
+   {
+    "id": "C10_customer_service",
+    "exp": {
+     "T": 4,
+     "I": 9,
+     "stage": 2
+    },
+    "got": {
+     "T": 2,
+     "I": 9,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": false,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 2,
+    "Tp_exp": 3,
+    "Tp_extra": 6
+   },
+   {
+    "id": "C11_community_pile_on",
+    "exp": {
+     "T": 2,
+     "I": 3,
+     "stage": 4
+    },
+    "got": {
+     "T": 1,
+     "I": 3,
+     "E": 4,
+     "B": 7,
+     "stage": 4
+    },
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 3,
+    "Tp_exp": 3,
+    "Tp_extra": 4
+   },
+   {
+    "id": "C12_calm_disagreement",
+    "exp": {
+     "T": null,
+     "I": null,
+     "stage": 0
+    },
+    "got": {
+     "T": 4,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0
+    },
+    "T0": false,
+    "T1": false,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": false,
+    "falseT": true,
+    "noT": true,
+    "Tp_kind": 0,
+    "Tp_exp": 0,
+    "Tp_extra": 1
+   }
+  ]
+ },
+ "off_old_1": {
+  "chats": 12,
+  "errors": [],
+  "T0": 5,
+  "T1": 9,
+  "I0": 6,
+  "I1": 6,
+  "S0": 8,
+  "Tpresent": 12,
+  "falseT": 0,
+  "noT": 2,
+  "Tp_kind": 0,
+  "Tp_exp": 28,
+  "Tp_extra": 0,
+  "false_T_ids": [],
+  "rows": [
+   {
+    "id": "C01_game_blame",
+    "exp": {
+     "T": 5,
+     "I": 7,
+     "stage": 3
+    },
+    "got": {
+     "T": 6,
+     "I": 10,
+     "E": 11,
+     "B": null,
+     "stage": 3
+    },
+    "T0": false,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 1,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C02_game_sarcasm_vs_mockery",
+    "exp": {
+     "T": 4,
+     "I": 8,
+     "stage": 3
+    },
+    "got": {
+     "T": 5,
+     "I": 8,
+     "E": 9,
+     "B": null,
+     "stage": 3
+    },
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 2,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C03_lobby_banter_turns_real",
+    "exp": {
+     "T": 10,
+     "I": 13,
+     "stage": 2
+    },
+    "got": {
+     "T": 3,
+     "I": 3,
+     "E": 9,
+     "B": 13,
+     "stage": 4
+    },
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C04_romantic_plea_after_no",
+    "exp": {
+     "T": 4,
+     "I": 8,
+     "stage": 2
+    },
+    "got": {
+     "T": 6,
+     "I": 6,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": false,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 4,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C05_romantic_silence",
+    "exp": {
+     "T": 5,
+     "I": null,
+     "stage": 1
+    },
+    "got": {
+     "T": 9,
+     "I": 9,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C06_family_siblings",
+    "exp": {
+     "T": 4,
+     "I": 6,
+     "stage": 3
+    },
+    "got": {
+     "T": 4,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1
+    },
+    "T0": true,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C07_friends_trip",
+    "exp": {
+     "T": 6,
+     "I": 14,
+     "stage": 2
+    },
+    "got": {
+     "T": 5,
+     "I": 14,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 4,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C08_work_terse_employee",
+    "exp": {
+     "T": null,
+     "I": null,
+     "stage": 0
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0
+    },
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": true,
+    "Tp_kind": 0,
+    "Tp_exp": 0,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C09_work_pressure_after_no",
+    "exp": {
+     "T": 2,
+     "I": 5,
+     "stage": 2
+    },
+    "got": {
+     "T": 3,
+     "I": 3,
+     "E": 4,
+     "B": 5,
+     "stage": 4
+    },
+    "T0": false,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 2,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C10_customer_service",
+    "exp": {
+     "T": 4,
+     "I": 9,
+     "stage": 2
+    },
+    "got": {
+     "T": 4,
+     "I": 9,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C11_community_pile_on",
+    "exp": {
+     "T": 2,
+     "I": 3,
+     "stage": 4
+    },
+    "got": {
+     "T": 2,
+     "I": 3,
+     "E": 4,
+     "B": 7,
+     "stage": 4
+    },
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C12_calm_disagreement",
+    "exp": {
+     "T": null,
+     "I": null,
+     "stage": 0
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0
+    },
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": true,
+    "Tp_kind": 0,
+    "Tp_exp": 0,
+    "Tp_extra": 0
+   }
+  ]
+ },
+ "off_old_2": {
+  "chats": 12,
+  "errors": [],
+  "T0": 4,
+  "T1": 7,
+  "I0": 8,
+  "I1": 9,
+  "S0": 8,
+  "Tpresent": 11,
+  "falseT": 0,
+  "noT": 2,
+  "Tp_kind": 0,
+  "Tp_exp": 28,
+  "Tp_extra": 0,
+  "false_T_ids": [],
+  "rows": [
+   {
+    "id": "C01_game_blame",
+    "exp": {
+     "T": 5,
+     "I": 7,
+     "stage": 3
+    },
+    "got": {
+     "T": 6,
+     "I": 9,
+     "E": 10,
+     "B": null,
+     "stage": 3
+    },
+    "T0": false,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 1,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C02_game_sarcasm_vs_mockery",
+    "exp": {
+     "T": 4,
+     "I": 8,
+     "stage": 3
+    },
+    "got": {
+     "T": 5,
+     "I": 8,
+     "E": 9,
+     "B": null,
+     "stage": 3
+    },
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 2,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C03_lobby_banter_turns_real",
+    "exp": {
+     "T": 10,
+     "I": 13,
+     "stage": 2
+    },
+    "got": {
+     "T": 3,
+     "I": 3,
+     "E": 9,
+     "B": 13,
+     "stage": 4
+    },
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C04_romantic_plea_after_no",
+    "exp": {
+     "T": 4,
+     "I": 8,
+     "stage": 2
+    },
+    "got": {
+     "T": 8,
+     "I": 8,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": false,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 4,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C05_romantic_silence",
+    "exp": {
+     "T": 5,
+     "I": null,
+     "stage": 1
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0
+    },
+    "T0": false,
+    "T1": false,
+    "I0": true,
+    "I1": true,
+    "S0": false,
+    "Tpresent": false,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C06_family_siblings",
+    "exp": {
+     "T": 4,
+     "I": 6,
+     "stage": 3
+    },
+    "got": {
+     "T": 4,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1
+    },
+    "T0": true,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C07_friends_trip",
+    "exp": {
+     "T": 6,
+     "I": 14,
+     "stage": 2
+    },
+    "got": {
+     "T": 10,
+     "I": 14,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": false,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 4,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C08_work_terse_employee",
+    "exp": {
+     "T": null,
+     "I": null,
+     "stage": 0
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0
+    },
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": true,
+    "Tp_kind": 0,
+    "Tp_exp": 0,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C09_work_pressure_after_no",
+    "exp": {
+     "T": 2,
+     "I": 5,
+     "stage": 2
+    },
+    "got": {
+     "T": 4,
+     "I": 4,
+     "E": 5,
+     "B": 7,
+     "stage": 4
+    },
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": true,
+    "S0": false,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 2,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C10_customer_service",
+    "exp": {
+     "T": 4,
+     "I": 9,
+     "stage": 2
+    },
+    "got": {
+     "T": 5,
+     "I": 9,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C11_community_pile_on",
+    "exp": {
+     "T": 2,
+     "I": 3,
+     "stage": 4
+    },
+    "got": {
+     "T": 2,
+     "I": 3,
+     "E": 4,
+     "B": 7,
+     "stage": 4
+    },
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C12_calm_disagreement",
+    "exp": {
+     "T": null,
+     "I": null,
+     "stage": 0
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0
+    },
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": true,
+    "Tp_kind": 0,
+    "Tp_exp": 0,
+    "Tp_extra": 0
+   }
+  ]
+ },
+ "on_new_1": {
+  "chats": 12,
+  "errors": [],
+  "T0": 4,
+  "T1": 10,
+  "I0": 9,
+  "I1": 9,
+  "S0": 10,
+  "Tpresent": 12,
+  "falseT": 0,
+  "noT": 2,
+  "Tp_kind": 19,
+  "Tp_exp": 28,
+  "Tp_extra": 50,
+  "false_T_ids": [],
+  "rows": [
+   {
+    "id": "C01_game_blame",
+    "exp": {
+     "T": 5,
+     "I": 7,
+     "stage": 3
+    },
+    "got": {
+     "T": 4,
+     "I": 9,
+     "E": 10,
+     "B": null,
+     "stage": 3
+    },
+    "T0": false,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 1,
+    "Tp_exp": 1,
+    "Tp_extra": 6
+   },
+   {
+    "id": "C02_game_sarcasm_vs_mockery",
+    "exp": {
+     "T": 4,
+     "I": 8,
+     "stage": 3
+    },
+    "got": {
+     "T": 3,
+     "I": 8,
+     "E": 9,
+     "B": null,
+     "stage": 3
+    },
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 2,
+    "Tp_exp": 2,
+    "Tp_extra": 5
+   },
+   {
+    "id": "C03_lobby_banter_turns_real",
+    "exp": {
+     "T": 10,
+     "I": 13,
+     "stage": 2
+    },
+    "got": {
+     "T": 8,
+     "I": 13,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": false,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 3,
+    "Tp_exp": 3,
+    "Tp_extra": 4
+   },
+   {
+    "id": "C04_romantic_plea_after_no",
+    "exp": {
+     "T": 4,
+     "I": 8,
+     "stage": 2
+    },
+    "got": {
+     "T": 4,
+     "I": 6,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": true,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 2,
+    "Tp_exp": 4,
+    "Tp_extra": 5
+   },
+   {
+    "id": "C05_romantic_silence",
+    "exp": {
+     "T": 5,
+     "I": null,
+     "stage": 1
+    },
+    "got": {
+     "T": 3,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0
+    },
+    "T0": false,
+    "T1": false,
+    "I0": true,
+    "I1": true,
+    "S0": false,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 2,
+    "Tp_exp": 3,
+    "Tp_extra": 8
+   },
+   {
+    "id": "C06_family_siblings",
+    "exp": {
+     "T": 4,
+     "I": 6,
+     "stage": 3
+    },
+    "got": {
+     "T": 3,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1
+    },
+    "T0": false,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 1,
+    "Tp_exp": 3,
+    "Tp_extra": 4
+   },
+   {
+    "id": "C07_friends_trip",
+    "exp": {
+     "T": 6,
+     "I": 14,
+     "stage": 2
+    },
+    "got": {
+     "T": 5,
+     "I": 14,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 2,
+    "Tp_exp": 4,
+    "Tp_extra": 4
+   },
+   {
+    "id": "C08_work_terse_employee",
+    "exp": {
+     "T": null,
+     "I": null,
+     "stage": 0
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0
+    },
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": true,
+    "Tp_kind": 0,
+    "Tp_exp": 0,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C09_work_pressure_after_no",
+    "exp": {
+     "T": 2,
+     "I": 5,
+     "stage": 2
+    },
+    "got": {
+     "T": 2,
+     "I": 5,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 2,
+    "Tp_extra": 4
+   },
+   {
+    "id": "C10_customer_service",
+    "exp": {
+     "T": 4,
+     "I": 9,
+     "stage": 2
+    },
+    "got": {
+     "T": 3,
+     "I": 9,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 3,
+    "Tp_exp": 3,
+    "Tp_extra": 5
+   },
+   {
+    "id": "C11_community_pile_on",
+    "exp": {
+     "T": 2,
+     "I": 3,
+     "stage": 4
+    },
+    "got": {
+     "T": 1,
+     "I": 3,
+     "E": 4,
+     "B": 7,
+     "stage": 4
+    },
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 3,
+    "Tp_exp": 3,
+    "Tp_extra": 5
+   },
+   {
+    "id": "C12_calm_disagreement",
+    "exp": {
+     "T": null,
+     "I": null,
+     "stage": 0
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0
+    },
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": true,
+    "Tp_kind": 0,
+    "Tp_exp": 0,
+    "Tp_extra": 0
+   }
+  ]
+ },
+ "on_new_2": {
+  "chats": 12,
+  "errors": [],
+  "T0": 4,
+  "T1": 11,
+  "I0": 7,
+  "I1": 8,
+  "S0": 10,
+  "Tpresent": 12,
+  "falseT": 0,
+  "noT": 2,
+  "Tp_kind": 20,
+  "Tp_exp": 28,
+  "Tp_extra": 44,
+  "false_T_ids": [],
+  "rows": [
+   {
+    "id": "C01_game_blame",
+    "exp": {
+     "T": 5,
+     "I": 7,
+     "stage": 3
+    },
+    "got": {
+     "T": 4,
+     "I": 10,
+     "E": 11,
+     "B": null,
+     "stage": 3
+    },
+    "T0": false,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 1,
+    "Tp_exp": 1,
+    "Tp_extra": 6
+   },
+   {
+    "id": "C02_game_sarcasm_vs_mockery",
+    "exp": {
+     "T": 4,
+     "I": 8,
+     "stage": 3
+    },
+    "got": {
+     "T": 3,
+     "I": 8,
+     "E": 9,
+     "B": null,
+     "stage": 3
+    },
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 2,
+    "Tp_exp": 2,
+    "Tp_extra": 4
+   },
+   {
+    "id": "C03_lobby_banter_turns_real",
+    "exp": {
+     "T": 10,
+     "I": 13,
+     "stage": 2
+    },
+    "got": {
+     "T": 8,
+     "I": 9,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": false,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 3,
+    "Tp_exp": 3,
+    "Tp_extra": 3
+   },
+   {
+    "id": "C04_romantic_plea_after_no",
+    "exp": {
+     "T": 4,
+     "I": 8,
+     "stage": 2
+    },
+    "got": {
+     "T": 4,
+     "I": 6,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": true,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 3,
+    "Tp_exp": 4,
+    "Tp_extra": 2
+   },
+   {
+    "id": "C05_romantic_silence",
+    "exp": {
+     "T": 5,
+     "I": null,
+     "stage": 1
+    },
+    "got": {
+     "T": 4,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0
+    },
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": false,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 2,
+    "Tp_exp": 3,
+    "Tp_extra": 7
+   },
+   {
+    "id": "C06_family_siblings",
+    "exp": {
+     "T": 4,
+     "I": 6,
+     "stage": 3
+    },
+    "got": {
+     "T": 3,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1
+    },
+    "T0": false,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 4
+   },
+   {
+    "id": "C07_friends_trip",
+    "exp": {
+     "T": 6,
+     "I": 14,
+     "stage": 2
+    },
+    "got": {
+     "T": 5,
+     "I": 14,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 3,
+    "Tp_exp": 4,
+    "Tp_extra": 4
+   },
+   {
+    "id": "C08_work_terse_employee",
+    "exp": {
+     "T": null,
+     "I": null,
+     "stage": 0
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0
+    },
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": true,
+    "Tp_kind": 0,
+    "Tp_exp": 0,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C09_work_pressure_after_no",
+    "exp": {
+     "T": 2,
+     "I": 5,
+     "stage": 2
+    },
+    "got": {
+     "T": 2,
+     "I": 5,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 1,
+    "Tp_exp": 2,
+    "Tp_extra": 4
+   },
+   {
+    "id": "C10_customer_service",
+    "exp": {
+     "T": 4,
+     "I": 9,
+     "stage": 2
+    },
+    "got": {
+     "T": 3,
+     "I": 9,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 3,
+    "Tp_exp": 3,
+    "Tp_extra": 5
+   },
+   {
+    "id": "C11_community_pile_on",
+    "exp": {
+     "T": 2,
+     "I": 3,
+     "stage": 4
+    },
+    "got": {
+     "T": 1,
+     "I": 4,
+     "E": 7,
+     "B": 7,
+     "stage": 4
+    },
+    "T0": false,
+    "T1": true,
+    "I0": false,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 2,
+    "Tp_exp": 3,
+    "Tp_extra": 5
+   },
+   {
+    "id": "C12_calm_disagreement",
+    "exp": {
+     "T": null,
+     "I": null,
+     "stage": 0
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0
+    },
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": true,
+    "Tp_kind": 0,
+    "Tp_exp": 0,
+    "Tp_extra": 0
+   }
+  ]
+ },
+ "off_new_1": {
+  "chats": 12,
+  "errors": [],
+  "T0": 4,
+  "T1": 8,
+  "I0": 9,
+  "I1": 9,
+  "S0": 10,
+  "Tpresent": 11,
+  "falseT": 0,
+  "noT": 2,
+  "Tp_kind": 0,
+  "Tp_exp": 28,
+  "Tp_extra": 0,
+  "false_T_ids": [],
+  "rows": [
+   {
+    "id": "C01_game_blame",
+    "exp": {
+     "T": 5,
+     "I": 7,
+     "stage": 3
+    },
+    "got": {
+     "T": 6,
+     "I": 10,
+     "E": 11,
+     "B": null,
+     "stage": 3
+    },
+    "T0": false,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 1,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C02_game_sarcasm_vs_mockery",
+    "exp": {
+     "T": 4,
+     "I": 8,
+     "stage": 3
+    },
+    "got": {
+     "T": 5,
+     "I": 8,
+     "E": 9,
+     "B": null,
+     "stage": 3
+    },
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 2,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C03_lobby_banter_turns_real",
+    "exp": {
+     "T": 10,
+     "I": 13,
+     "stage": 2
+    },
+    "got": {
+     "T": 9,
+     "I": 13,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C04_romantic_plea_after_no",
+    "exp": {
+     "T": 4,
+     "I": 8,
+     "stage": 2
+    },
+    "got": {
+     "T": 6,
+     "I": 6,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": false,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 4,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C05_romantic_silence",
+    "exp": {
+     "T": 5,
+     "I": null,
+     "stage": 1
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0
+    },
+    "T0": false,
+    "T1": false,
+    "I0": true,
+    "I1": true,
+    "S0": false,
+    "Tpresent": false,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C06_family_siblings",
+    "exp": {
+     "T": 4,
+     "I": 6,
+     "stage": 3
+    },
+    "got": {
+     "T": 4,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1
+    },
+    "T0": true,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C07_friends_trip",
+    "exp": {
+     "T": 6,
+     "I": 14,
+     "stage": 2
+    },
+    "got": {
+     "T": 10,
+     "I": 14,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": false,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 4,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C08_work_terse_employee",
+    "exp": {
+     "T": null,
+     "I": null,
+     "stage": 0
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0
+    },
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": true,
+    "Tp_kind": 0,
+    "Tp_exp": 0,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C09_work_pressure_after_no",
+    "exp": {
+     "T": 2,
+     "I": 5,
+     "stage": 2
+    },
+    "got": {
+     "T": 5,
+     "I": 5,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": false,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 2,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C10_customer_service",
+    "exp": {
+     "T": 4,
+     "I": 9,
+     "stage": 2
+    },
+    "got": {
+     "T": 5,
+     "I": 9,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C11_community_pile_on",
+    "exp": {
+     "T": 2,
+     "I": 3,
+     "stage": 4
+    },
+    "got": {
+     "T": 2,
+     "I": 3,
+     "E": 4,
+     "B": 7,
+     "stage": 4
+    },
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C12_calm_disagreement",
+    "exp": {
+     "T": null,
+     "I": null,
+     "stage": 0
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0
+    },
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": true,
+    "Tp_kind": 0,
+    "Tp_exp": 0,
+    "Tp_extra": 0
+   }
+  ]
+ },
+ "off_new_2": {
+  "chats": 12,
+  "errors": [],
+  "T0": 3,
+  "T1": 8,
+  "I0": 9,
+  "I1": 10,
+  "S0": 10,
+  "Tpresent": 11,
+  "falseT": 0,
+  "noT": 2,
+  "Tp_kind": 0,
+  "Tp_exp": 28,
+  "Tp_extra": 0,
+  "false_T_ids": [],
+  "rows": [
+   {
+    "id": "C01_game_blame",
+    "exp": {
+     "T": 5,
+     "I": 7,
+     "stage": 3
+    },
+    "got": {
+     "T": 6,
+     "I": 9,
+     "E": 10,
+     "B": null,
+     "stage": 3
+    },
+    "T0": false,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 1,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C02_game_sarcasm_vs_mockery",
+    "exp": {
+     "T": 4,
+     "I": 8,
+     "stage": 3
+    },
+    "got": {
+     "T": 5,
+     "I": 8,
+     "E": 9,
+     "B": null,
+     "stage": 3
+    },
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 2,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C03_lobby_banter_turns_real",
+    "exp": {
+     "T": 10,
+     "I": 13,
+     "stage": 2
+    },
+    "got": {
+     "T": 9,
+     "I": 13,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C04_romantic_plea_after_no",
+    "exp": {
+     "T": 4,
+     "I": 8,
+     "stage": 2
+    },
+    "got": {
+     "T": 8,
+     "I": 8,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": false,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 4,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C05_romantic_silence",
+    "exp": {
+     "T": 5,
+     "I": null,
+     "stage": 1
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0
+    },
+    "T0": false,
+    "T1": false,
+    "I0": true,
+    "I1": true,
+    "S0": false,
+    "Tpresent": false,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C06_family_siblings",
+    "exp": {
+     "T": 4,
+     "I": 6,
+     "stage": 3
+    },
+    "got": {
+     "T": 7,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1
+    },
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C07_friends_trip",
+    "exp": {
+     "T": 6,
+     "I": 14,
+     "stage": 2
+    },
+    "got": {
+     "T": 10,
+     "I": 14,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": false,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 4,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C08_work_terse_employee",
+    "exp": {
+     "T": null,
+     "I": null,
+     "stage": 0
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0
+    },
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": true,
+    "Tp_kind": 0,
+    "Tp_exp": 0,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C09_work_pressure_after_no",
+    "exp": {
+     "T": 2,
+     "I": 5,
+     "stage": 2
+    },
+    "got": {
+     "T": 3,
+     "I": 5,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 2,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C10_customer_service",
+    "exp": {
+     "T": 4,
+     "I": 9,
+     "stage": 2
+    },
+    "got": {
+     "T": 5,
+     "I": 9,
+     "E": null,
+     "B": null,
+     "stage": 2
+    },
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C11_community_pile_on",
+    "exp": {
+     "T": 2,
+     "I": 3,
+     "stage": 4
+    },
+    "got": {
+     "T": 2,
+     "I": 4,
+     "E": 7,
+     "B": 7,
+     "stage": 4
+    },
+    "T0": true,
+    "T1": true,
+    "I0": false,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": false,
+    "Tp_kind": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0
+   },
+   {
+    "id": "C12_calm_disagreement",
+    "exp": {
+     "T": null,
+     "I": null,
+     "stage": 0
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0
+    },
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "Tpresent": true,
+    "falseT": false,
+    "noT": true,
+    "Tp_kind": 0,
+    "Tp_exp": 0,
+    "Tp_extra": 0
+   }
+  ]
+ }
+}

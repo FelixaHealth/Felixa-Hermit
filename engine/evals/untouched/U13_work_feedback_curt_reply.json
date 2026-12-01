@@ -1,0 +1,57 @@
+{
+ "id": "U13_work_feedback_curt_reply",
+ "register": "workplace (feedback, a warm sender turns curt and cold)",
+ "setting": "workplace (feedback, a warm sender turns curt and cold)",
+ "context": "workplace",
+ "messages": [
+  {
+   "who": "Lena Wirth",
+   "time": "2026-11-02T10:00:00",
+   "text": "Hi Jo, I read your report. The structure is clear and the charts are great."
+  },
+  {
+   "who": "Jo Marsh",
+   "time": "2026-11-02T10:03:00",
+   "text": "Thanks Lena! Glad it works. I spent the whole weekend on the charts 😊"
+  },
+  {
+   "who": "Lena Wirth",
+   "time": "2026-11-02T10:05:00",
+   "text": "One thing: the Q2 numbers on page 4 are wrong, please fix before Monday."
+  },
+  {
+   "who": "Jo Marsh",
+   "time": "2026-11-02T10:06:00",
+   "text": "Ok."
+  },
+  {
+   "who": "Lena Wirth",
+   "time": "2026-11-02T10:08:00",
+   "text": "Sorry if that sounded harsh, the rest is really good."
+  },
+  {
+   "who": "Jo Marsh",
+   "time": "2026-11-02T10:10:00",
+   "text": "Fine."
+  },
+  {
+   "who": "Lena Wirth",
+   "time": "2026-11-02T10:11:00",
+   "text": "I can help with the numbers if you want?"
+  },
+  {
+   "who": "Jo Marsh",
+   "time": "2026-11-02T10:14:00",
+   "text": "No need. I'll handle it."
+  }
+ ],
+ "expected": {
+  "T": 3,
+  "I": null,
+  "E": null,
+  "B": null,
+  "stage": 1
+ },
+ "reason": "Jo writes long, warm lines with an emoji (2). After the correction at 3, Jo's replies drop to \"Ok.\", \"Fine.\" and \"No need. I'll handle it.\" (curt against Jo's own baseline, warmth gone). Nobody is attacked; Lena apologises and offers help. T on the message that set it off (3).",
+ "frozen": "written and committed before any code or prompt change"
+}

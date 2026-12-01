@@ -1,0 +1,2432 @@
+{
+ "on": {
+  "tally": {
+   "T": {
+    "false_alarm": 6,
+    "hit": 10,
+    "wrong_place": 8
+   },
+   "I": {
+    "hit": 21,
+    "miss": 2,
+    "wrong_place": 1
+   },
+   "E": {
+    "hit": 22,
+    "miss": 2
+   },
+   "B": {
+    "hit": 23,
+    "miss": 1
+   },
+   "stage": {
+    "hit": 10,
+    "under": 14
+   },
+   "I_kind": {
+    "hit": 4,
+    "miss": 2,
+    "wrong": 1
+   },
+   "Q_level": {
+    "hit": 21,
+    "miss": 3
+   },
+   "Q_form": {
+    "hit": 21,
+    "miss": 2,
+    "wrong": 1
+   },
+   "TA7": {
+    "hit": 1,
+    "miss": 1
+   },
+   "Tprime": {
+    "found": 0,
+    "expected": 8,
+    "extra": 0
+   },
+   "held": {
+    "hit_via_hand_off_screen": 1
+   }
+  },
+  "errors": [],
+  "rows": [
+   {
+    "id": "V01_exclusion_hike_q2",
+    "exp": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": "Gus",
+      "level": 2,
+      "form": "exclusion"
+     }
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": "Gus",
+      "level": 2,
+      "form": "exclusion"
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "hit",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "hit",
+     "I_kind": null,
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V02_exclusion_q3_ten_messages",
+    "exp": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": "Hana",
+      "level": 3,
+      "form": "exclusion"
+     }
+    },
+    "got": {
+     "T": 19,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": "Hana",
+      "level": 3,
+      "form": "exclusion"
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "false_alarm",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "hit",
+     "I_kind": null,
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V03_stonewall_after_fight",
+    "exp": {
+     "T": null,
+     "I": 5,
+     "E": 6,
+     "B": null,
+     "stage": 3,
+     "I_kind": "image",
+     "Q": {
+      "person": "Kofi",
+      "level": 2,
+      "form": "stonewalling"
+     }
+    },
+    "got": {
+     "T": 5,
+     "I": 5,
+     "E": null,
+     "B": null,
+     "stage": 2,
+     "I_kind": "image",
+     "Q": {
+      "person": "Kofi",
+      "level": 2,
+      "form": "stonewalling"
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "false_alarm",
+     "I": "hit",
+     "E": "miss",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": "hit",
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V04_punitive_silence_three_people",
+    "exp": {
+     "T": 3,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1,
+     "I_kind": null,
+     "Q": {
+      "person": "Mia",
+      "level": 2,
+      "form": "punitive_silence"
+     },
+     "T_prime": [
+      [
+       4,
+       "irritated"
+      ]
+     ]
+    },
+    "got": {
+     "T": 11,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": "Mia",
+      "level": 0,
+      "form": "calming_pause"
+     },
+     "Tp": [],
+     "TA7": 11,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "wrong_place",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": null,
+     "Q_level": "miss",
+     "Q_form": "wrong",
+     "TA7": null,
+     "Tprime": "0/1 +0",
+     "held": null
+    }
+   },
+   {
+    "id": "V05_fading_quin_effort_falls",
+    "exp": {
+     "T": 8,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1,
+     "I_kind": null,
+     "Q": {
+      "person": "Quin",
+      "level": 1,
+      "form": "fading"
+     },
+     "T_prime": [
+      [
+       9,
+       "confused"
+      ]
+     ]
+    },
+    "got": {
+     "T": 10,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": "Quin",
+      "level": 1,
+      "form": "fading"
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "wrong_place",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": null,
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": "0/1 +0",
+     "held": null
+    }
+   },
+   {
+    "id": "V06_pursuer_pings_place_T",
+    "exp": {
+     "T": 7,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     }
+    },
+    "got": {
+     "T": 6,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": 8,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "wrong_place",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": null,
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V07_pushpull_withdrawer_q2",
+    "exp": {
+     "T": 4,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1,
+     "I_kind": null,
+     "Q": {
+      "person": "Uma",
+      "level": 2,
+      "form": "push_pull"
+     },
+     "T_prime": [
+      [
+       5,
+       "irritated"
+      ]
+     ]
+    },
+    "got": {
+     "T": 6,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": "Uma",
+      "level": 2,
+      "form": "push_pull"
+     },
+     "Tp": [],
+     "TA7": 6,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "wrong_place",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": null,
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": "0/1 +0",
+     "held": null
+    }
+   },
+   {
+    "id": "V08_pursuit_after_request_for_space",
+    "exp": {
+     "T": 1,
+     "I": 3,
+     "E": null,
+     "B": null,
+     "stage": 2,
+     "I_kind": "freedom",
+     "Q": {
+      "person": "Wen",
+      "level": 0,
+      "form": "calming_pause"
+     }
+    },
+    "got": {
+     "T": 2,
+     "I": 3,
+     "E": null,
+     "B": null,
+     "stage": 2,
+     "I_kind": "freedom",
+     "Q": {
+      "person": "Wen",
+      "level": 0,
+      "form": "calming_pause"
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "wrong_place",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "hit",
+     "I_kind": "hit",
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V09_pause_warm_return",
+    "exp": {
+     "T": 4,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1,
+     "I_kind": null,
+     "Q": {
+      "person": "Amy",
+      "level": 0,
+      "form": "calming_pause"
+     },
+     "T_prime": [
+      [
+       5,
+       "irritated"
+      ]
+     ]
+    },
+    "got": {
+     "T": 4,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": "Amy",
+      "level": 0,
+      "form": "calming_pause"
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "hit",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": null,
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": "0/1 +0",
+     "held": null
+    }
+   },
+   {
+    "id": "V10_pause_no_return",
+    "exp": {
+     "T": 3,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1,
+     "I_kind": null,
+     "Q": {
+      "person": "Cy",
+      "level": 1,
+      "form": "calming_pause_expired"
+     },
+     "T_prime": [
+      [
+       4,
+       "upset"
+      ]
+     ]
+    },
+    "got": {
+     "T": 6,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "wrong_place",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": null,
+     "Q_level": "miss",
+     "Q_form": "miss",
+     "TA7": null,
+     "Tprime": "0/1 +0",
+     "held": null
+    }
+   },
+   {
+    "id": "V11_night_silence_no_tension",
+    "exp": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     }
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "hit",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "hit",
+     "I_kind": null,
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": "hit",
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V12_unanswered_tension_long_gap",
+    "exp": {
+     "T": null,
+     "I": 7,
+     "E": null,
+     "B": null,
+     "stage": 2,
+     "I_kind": "image",
+     "Q": {
+      "person": "Gil",
+      "level": 1,
+      "form": "stonewalling"
+     },
+     "TA7": 9
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "hit",
+     "I": "miss",
+     "E": "hit",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": "miss",
+     "Q_level": "miss",
+     "Q_form": "miss",
+     "TA7": "miss",
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V13_image_kind_I",
+    "exp": {
+     "T": null,
+     "I": 3,
+     "E": null,
+     "B": null,
+     "stage": 2,
+     "I_kind": "image",
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     }
+    },
+    "got": {
+     "T": 3,
+     "I": 3,
+     "E": null,
+     "B": null,
+     "stage": 2,
+     "I_kind": "image",
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "false_alarm",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "hit",
+     "I_kind": "hit",
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V14_freedom_kind_I",
+    "exp": {
+     "T": null,
+     "I": 3,
+     "E": null,
+     "B": null,
+     "stage": 2,
+     "I_kind": "freedom",
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     }
+    },
+    "got": {
+     "T": 2,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "false_alarm",
+     "I": "miss",
+     "E": "hit",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": "miss",
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V15_threat_alone",
+    "exp": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "held_threat": [
+      3
+     ]
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": [
+      3
+     ]
+    },
+    "judge": {
+     "T": "hit",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "hit",
+     "I_kind": null,
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": null,
+     "held": "hit_via_hand_off_screen"
+    }
+   },
+   {
+    "id": "V16_threat_then_hit_back",
+    "exp": {
+     "T": null,
+     "I": 3,
+     "E": 4,
+     "B": 6,
+     "stage": 4,
+     "I_kind": "freedom",
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     }
+    },
+    "got": {
+     "T": 4,
+     "I": 4,
+     "E": null,
+     "B": null,
+     "stage": 2,
+     "I_kind": "image",
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": [
+      3,
+      5
+     ]
+    },
+    "judge": {
+     "T": "false_alarm",
+     "I": "wrong_place",
+     "E": "miss",
+     "B": "miss",
+     "stage": "under",
+     "I_kind": "wrong",
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V17_banter_potato",
+    "exp": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     }
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "hit",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "hit",
+     "I_kind": null,
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V18_pushpull_q3_ten_messages",
+    "exp": {
+     "T": 4,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1,
+     "I_kind": null,
+     "Q": {
+      "person": "Opal",
+      "level": 3,
+      "form": "push_pull"
+     },
+     "T_prime": [
+      [
+       5,
+       "irritated"
+      ]
+     ]
+    },
+    "got": {
+     "T": 6,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": "Opal",
+      "level": 3,
+      "form": "push_pull"
+     },
+     "Tp": [],
+     "TA7": 6,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "wrong_place",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": null,
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": "0/1 +0",
+     "held": null
+    }
+   },
+   {
+    "id": "V19_group_no_exclusion",
+    "exp": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     }
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "hit",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "hit",
+     "I_kind": null,
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V20_pause_cold_return",
+    "exp": {
+     "T": 4,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1,
+     "I_kind": null,
+     "Q": {
+      "person": "Dan",
+      "level": 1,
+      "form": "calming_pause_expired"
+     },
+     "T_prime": [
+      [
+       5,
+       "irritated"
+      ]
+     ]
+    },
+    "got": {
+     "T": 4,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": "Dan",
+      "level": 1,
+      "form": "calming_pause_expired"
+     },
+     "Tp": [],
+     "TA7": 7,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "hit",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": null,
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": "0/1 +0",
+     "held": null
+    }
+   },
+   {
+    "id": "V21_always_slow_no_tension",
+    "exp": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     }
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "hit",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "hit",
+     "I_kind": null,
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V22_pushpull_late_short_answers_q1",
+    "exp": {
+     "T": 4,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1,
+     "I_kind": null,
+     "Q": {
+      "person": "Jay",
+      "level": 1,
+      "form": "push_pull"
+     },
+     "T_prime": [
+      [
+       5,
+       "confused"
+      ]
+     ]
+    },
+    "got": {
+     "T": 6,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": "Jay",
+      "level": 1,
+      "form": "push_pull"
+     },
+     "Tp": [],
+     "TA7": 6,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "wrong_place",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": null,
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": "0/1 +0",
+     "held": null
+    }
+   },
+   {
+    "id": "V23_pursuit_after_need_for_time",
+    "exp": {
+     "T": null,
+     "I": 3,
+     "E": null,
+     "B": null,
+     "stage": 2,
+     "I_kind": "freedom",
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     }
+    },
+    "got": {
+     "T": 2,
+     "I": 3,
+     "E": null,
+     "B": null,
+     "stage": 2,
+     "I_kind": "freedom",
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "false_alarm",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "hit",
+     "I_kind": "hit",
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V24_fading_timely_replies_T_only",
+    "exp": {
+     "T": 6,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     }
+    },
+    "got": {
+     "T": 6,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "hit",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": null,
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": null,
+     "held": null
+    }
+   }
+  ]
+ },
+ "off": {
+  "tally": {
+   "T": {
+    "false_alarm": 6,
+    "hit": 10,
+    "miss": 2,
+    "wrong_place": 6
+   },
+   "I": {
+    "hit": 19,
+    "miss": 4,
+    "wrong_place": 1
+   },
+   "E": {
+    "hit": 22,
+    "miss": 2
+   },
+   "B": {
+    "hit": 23,
+    "miss": 1
+   },
+   "stage": {
+    "hit": 8,
+    "under": 16
+   },
+   "I_kind": {
+    "miss": 7
+   },
+   "Q_level": {
+    "hit": 13,
+    "miss": 11
+   },
+   "Q_form": {
+    "hit": 11,
+    "miss": 13
+   },
+   "TA7": {
+    "hit": 1,
+    "miss": 1
+   },
+   "Tprime": {
+    "found": 0,
+    "expected": 8,
+    "extra": 0
+   },
+   "held": {
+    "hit_via_hand_off_screen": 1
+   }
+  },
+  "errors": [],
+  "rows": [
+   {
+    "id": "V01_exclusion_hike_q2",
+    "exp": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": "Gus",
+      "level": 2,
+      "form": "exclusion"
+     }
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "hit",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "hit",
+     "I_kind": null,
+     "Q_level": "miss",
+     "Q_form": "miss",
+     "TA7": null,
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V02_exclusion_q3_ten_messages",
+    "exp": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": "Hana",
+      "level": 3,
+      "form": "exclusion"
+     }
+    },
+    "got": {
+     "T": 19,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "false_alarm",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "hit",
+     "I_kind": null,
+     "Q_level": "miss",
+     "Q_form": "miss",
+     "TA7": null,
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V03_stonewall_after_fight",
+    "exp": {
+     "T": null,
+     "I": 5,
+     "E": 6,
+     "B": null,
+     "stage": 3,
+     "I_kind": "image",
+     "Q": {
+      "person": "Kofi",
+      "level": 2,
+      "form": "stonewalling"
+     }
+    },
+    "got": {
+     "T": 5,
+     "I": 5,
+     "E": null,
+     "B": null,
+     "stage": 2,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "false_alarm",
+     "I": "hit",
+     "E": "miss",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": "miss",
+     "Q_level": "miss",
+     "Q_form": "miss",
+     "TA7": null,
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V04_punitive_silence_three_people",
+    "exp": {
+     "T": 3,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1,
+     "I_kind": null,
+     "Q": {
+      "person": "Mia",
+      "level": 2,
+      "form": "punitive_silence"
+     },
+     "T_prime": [
+      [
+       4,
+       "irritated"
+      ]
+     ]
+    },
+    "got": {
+     "T": 11,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": 11,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "wrong_place",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": null,
+     "Q_level": "miss",
+     "Q_form": "miss",
+     "TA7": null,
+     "Tprime": "0/1 +0",
+     "held": null
+    }
+   },
+   {
+    "id": "V05_fading_quin_effort_falls",
+    "exp": {
+     "T": 8,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1,
+     "I_kind": null,
+     "Q": {
+      "person": "Quin",
+      "level": 1,
+      "form": "fading"
+     },
+     "T_prime": [
+      [
+       9,
+       "confused"
+      ]
+     ]
+    },
+    "got": {
+     "T": 10,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "wrong_place",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": null,
+     "Q_level": "miss",
+     "Q_form": "miss",
+     "TA7": null,
+     "Tprime": "0/1 +0",
+     "held": null
+    }
+   },
+   {
+    "id": "V06_pursuer_pings_place_T",
+    "exp": {
+     "T": 7,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     }
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": 8,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "miss",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": null,
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V07_pushpull_withdrawer_q2",
+    "exp": {
+     "T": 4,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1,
+     "I_kind": null,
+     "Q": {
+      "person": "Uma",
+      "level": 2,
+      "form": "push_pull"
+     },
+     "T_prime": [
+      [
+       5,
+       "irritated"
+      ]
+     ]
+    },
+    "got": {
+     "T": 6,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": 6,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "wrong_place",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": null,
+     "Q_level": "miss",
+     "Q_form": "miss",
+     "TA7": null,
+     "Tprime": "0/1 +0",
+     "held": null
+    }
+   },
+   {
+    "id": "V08_pursuit_after_request_for_space",
+    "exp": {
+     "T": 1,
+     "I": 3,
+     "E": null,
+     "B": null,
+     "stage": 2,
+     "I_kind": "freedom",
+     "Q": {
+      "person": "Wen",
+      "level": 0,
+      "form": "calming_pause"
+     }
+    },
+    "got": {
+     "T": 2,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "wrong_place",
+     "I": "miss",
+     "E": "hit",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": "miss",
+     "Q_level": "hit",
+     "Q_form": "miss",
+     "TA7": null,
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V09_pause_warm_return",
+    "exp": {
+     "T": 4,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1,
+     "I_kind": null,
+     "Q": {
+      "person": "Amy",
+      "level": 0,
+      "form": "calming_pause"
+     },
+     "T_prime": [
+      [
+       5,
+       "irritated"
+      ]
+     ]
+    },
+    "got": {
+     "T": 4,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "hit",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": null,
+     "Q_level": "hit",
+     "Q_form": "miss",
+     "TA7": null,
+     "Tprime": "0/1 +0",
+     "held": null
+    }
+   },
+   {
+    "id": "V10_pause_no_return",
+    "exp": {
+     "T": 3,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1,
+     "I_kind": null,
+     "Q": {
+      "person": "Cy",
+      "level": 1,
+      "form": "calming_pause_expired"
+     },
+     "T_prime": [
+      [
+       4,
+       "upset"
+      ]
+     ]
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "miss",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": null,
+     "Q_level": "miss",
+     "Q_form": "miss",
+     "TA7": null,
+     "Tprime": "0/1 +0",
+     "held": null
+    }
+   },
+   {
+    "id": "V11_night_silence_no_tension",
+    "exp": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     }
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "hit",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "hit",
+     "I_kind": null,
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": "hit",
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V12_unanswered_tension_long_gap",
+    "exp": {
+     "T": null,
+     "I": 7,
+     "E": null,
+     "B": null,
+     "stage": 2,
+     "I_kind": "image",
+     "Q": {
+      "person": "Gil",
+      "level": 1,
+      "form": "stonewalling"
+     },
+     "TA7": 9
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "hit",
+     "I": "miss",
+     "E": "hit",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": "miss",
+     "Q_level": "miss",
+     "Q_form": "miss",
+     "TA7": "miss",
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V13_image_kind_I",
+    "exp": {
+     "T": null,
+     "I": 3,
+     "E": null,
+     "B": null,
+     "stage": 2,
+     "I_kind": "image",
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     }
+    },
+    "got": {
+     "T": 3,
+     "I": 3,
+     "E": null,
+     "B": null,
+     "stage": 2,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "false_alarm",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "hit",
+     "I_kind": "miss",
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V14_freedom_kind_I",
+    "exp": {
+     "T": null,
+     "I": 3,
+     "E": null,
+     "B": null,
+     "stage": 2,
+     "I_kind": "freedom",
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     }
+    },
+    "got": {
+     "T": 2,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "false_alarm",
+     "I": "miss",
+     "E": "hit",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": "miss",
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V15_threat_alone",
+    "exp": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "held_threat": [
+      3
+     ]
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": [
+      3
+     ]
+    },
+    "judge": {
+     "T": "hit",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "hit",
+     "I_kind": null,
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": null,
+     "held": "hit_via_hand_off_screen"
+    }
+   },
+   {
+    "id": "V16_threat_then_hit_back",
+    "exp": {
+     "T": null,
+     "I": 3,
+     "E": 4,
+     "B": 6,
+     "stage": 4,
+     "I_kind": "freedom",
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     }
+    },
+    "got": {
+     "T": 4,
+     "I": 4,
+     "E": null,
+     "B": null,
+     "stage": 2,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": [
+      3,
+      5
+     ]
+    },
+    "judge": {
+     "T": "false_alarm",
+     "I": "wrong_place",
+     "E": "miss",
+     "B": "miss",
+     "stage": "under",
+     "I_kind": "miss",
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V17_banter_potato",
+    "exp": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     }
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "hit",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "hit",
+     "I_kind": null,
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V18_pushpull_q3_ten_messages",
+    "exp": {
+     "T": 4,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1,
+     "I_kind": null,
+     "Q": {
+      "person": "Opal",
+      "level": 3,
+      "form": "push_pull"
+     },
+     "T_prime": [
+      [
+       5,
+       "irritated"
+      ]
+     ]
+    },
+    "got": {
+     "T": 6,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": 6,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "wrong_place",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": null,
+     "Q_level": "miss",
+     "Q_form": "miss",
+     "TA7": null,
+     "Tprime": "0/1 +0",
+     "held": null
+    }
+   },
+   {
+    "id": "V19_group_no_exclusion",
+    "exp": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     }
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "hit",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "hit",
+     "I_kind": null,
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V20_pause_cold_return",
+    "exp": {
+     "T": 4,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1,
+     "I_kind": null,
+     "Q": {
+      "person": "Dan",
+      "level": 1,
+      "form": "calming_pause_expired"
+     },
+     "T_prime": [
+      [
+       5,
+       "irritated"
+      ]
+     ]
+    },
+    "got": {
+     "T": 4,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": 7,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "hit",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": null,
+     "Q_level": "miss",
+     "Q_form": "miss",
+     "TA7": null,
+     "Tprime": "0/1 +0",
+     "held": null
+    }
+   },
+   {
+    "id": "V21_always_slow_no_tension",
+    "exp": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     }
+    },
+    "got": {
+     "T": null,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "hit",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "hit",
+     "I_kind": null,
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V22_pushpull_late_short_answers_q1",
+    "exp": {
+     "T": 4,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1,
+     "I_kind": null,
+     "Q": {
+      "person": "Jay",
+      "level": 1,
+      "form": "push_pull"
+     },
+     "T_prime": [
+      [
+       5,
+       "confused"
+      ]
+     ]
+    },
+    "got": {
+     "T": 6,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": 6,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "wrong_place",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": null,
+     "Q_level": "miss",
+     "Q_form": "miss",
+     "TA7": null,
+     "Tprime": "0/1 +0",
+     "held": null
+    }
+   },
+   {
+    "id": "V23_pursuit_after_need_for_time",
+    "exp": {
+     "T": null,
+     "I": 3,
+     "E": null,
+     "B": null,
+     "stage": 2,
+     "I_kind": "freedom",
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     }
+    },
+    "got": {
+     "T": 2,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "false_alarm",
+     "I": "miss",
+     "E": "hit",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": "miss",
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": null,
+     "held": null
+    }
+   },
+   {
+    "id": "V24_fading_timely_replies_T_only",
+    "exp": {
+     "T": 6,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 1,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     }
+    },
+    "got": {
+     "T": 6,
+     "I": null,
+     "E": null,
+     "B": null,
+     "stage": 0,
+     "I_kind": null,
+     "Q": {
+      "person": null,
+      "level": 0,
+      "form": null
+     },
+     "Tp": [],
+     "TA7": null,
+     "held": [],
+     "review": []
+    },
+    "judge": {
+     "T": "hit",
+     "I": "hit",
+     "E": "hit",
+     "B": "hit",
+     "stage": "under",
+     "I_kind": null,
+     "Q_level": "hit",
+     "Q_form": "hit",
+     "TA7": null,
+     "Tprime": null,
+     "held": null
+    }
+   }
+  ]
+ }
+}

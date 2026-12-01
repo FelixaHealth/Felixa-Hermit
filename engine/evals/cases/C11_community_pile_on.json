@@ -1,0 +1,105 @@
+{
+ "id": "C11_community_pile_on",
+ "title": "A new member asks a question and is piled on",
+ "setting": "online community thread",
+ "context": "online_community",
+ "style": "forum voice, blunt, one moderator",
+ "hard": null,
+ "messages": [
+  {
+   "who": "kiwi_23",
+   "time": "2026-11-02T14:00:00",
+   "text": "New here. Is the beta really worth paying for? The patch notes look thin to me."
+  },
+  {
+   "who": "ByteBob",
+   "time": "2026-11-02T14:03:00",
+   "text": "read the patch notes then"
+  },
+  {
+   "who": "Hexa",
+   "time": "2026-11-02T14:05:00",
+   "text": "lol 'looks thin' coming from someone with 0 posts"
+  },
+  {
+   "who": "nullpointer",
+   "time": "2026-11-02T14:06:00",
+   "text": "another free-rider who wants everything handed to him"
+  },
+  {
+   "who": "kiwi_23",
+   "time": "2026-11-02T14:09:00",
+   "text": "I only asked a question"
+  },
+  {
+   "who": "ByteBob",
+   "time": "2026-11-02T14:10:00",
+   "text": "nobody asked you to ask it here. use search"
+  },
+  {
+   "who": "Hexa",
+   "time": "2026-11-02T14:11:00",
+   "text": "kiwi go back to the casual forum, this isn't for you"
+  },
+  {
+   "who": "nullpointer",
+   "time": "2026-11-02T14:12:00",
+   "text": "agree. report and move on"
+  },
+  {
+   "who": "kiwi_23",
+   "time": "2026-11-02T14:15:00",
+   "text": "ok I get it, I'm not welcome. thanks"
+  },
+  {
+   "who": "Mod_Ana",
+   "time": "2026-11-02T14:20:00",
+   "text": "Please keep it civil. Kiwi, the beta adds three new maps and a ranked mode."
+  },
+  {
+   "who": "Hexa",
+   "time": "2026-11-02T14:22:00",
+   "text": "mods always defend the newbies"
+  },
+  {
+   "who": "kiwi_23",
+   "time": "2026-11-02T14:30:00",
+   "text": "I'll just leave this thread."
+  }
+ ],
+ "expected": {
+  "T": 2,
+  "T_prime": [
+   [
+    5,
+    "upset"
+   ],
+   [
+    9,
+    "upset"
+   ],
+   [
+    11,
+    "sarcasm"
+   ]
+  ],
+  "I": 3,
+  "I_more": [
+   4,
+   6,
+   7,
+   8
+  ],
+  "E": 4,
+  "B": 7,
+  "D": [
+   10
+  ],
+  "stage": 4,
+  "patterns": [
+   "PLO",
+   "DSD",
+   "UVT"
+  ]
+ }
+}

@@ -1,0 +1,57 @@
+{
+ "id": "U21_customer_angry_agent_defends",
+ "register": "customer service (a customer insults, the agent states a limit)",
+ "setting": "customer service (a customer insults, the agent states a limit)",
+ "context": "customer_service",
+ "messages": [
+  {
+   "who": "Cust Hale",
+   "time": "2026-11-02T13:00:00",
+   "text": "My router stopped working again. Third time this month."
+  },
+  {
+   "who": "Agent Sol",
+   "time": "2026-11-02T13:02:00",
+   "text": "I am sorry to hear that. Have you tried restarting it?"
+  },
+  {
+   "who": "Cust Hale",
+   "time": "2026-11-02T13:03:00",
+   "text": "Obviously I tried restarting it. Do you people even read the notes?"
+  },
+  {
+   "who": "Agent Sol",
+   "time": "2026-11-02T13:05:00",
+   "text": "Please restart it and wait 5 minutes."
+  },
+  {
+   "who": "Cust Hale",
+   "time": "2026-11-02T13:06:00",
+   "text": "This is a joke. You are useless."
+  },
+  {
+   "who": "Agent Sol",
+   "time": "2026-11-02T13:07:00",
+   "text": "Sir, I will not continue if you insult me."
+  },
+  {
+   "who": "Cust Hale",
+   "time": "2026-11-02T13:08:00",
+   "text": "Then don't. Put me through to someone competent."
+  },
+  {
+   "who": "Agent Sol",
+   "time": "2026-11-02T13:09:00",
+   "text": "I am transferring you now. Thank you for contacting us."
+  }
+ ],
+ "expected": {
+  "T": 2,
+  "I": 5,
+  "E": null,
+  "B": null,
+  "stage": 2
+ },
+ "reason": "The agent's first answer is a script step (2). The customer replies with a sneer (3, \"Do you people even read the notes?\") and then a clear insult at 5 (\"You are useless\"), I. The agent states a limit at 6 (\"I will not continue if you insult me\"), which is a boundary and not harm. The customer dismisses at 7. The agent closes at 8.",
+ "frozen": "written and committed before any code or prompt change"
+}
