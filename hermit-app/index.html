@@ -5132,6 +5132,7 @@ const FOROWS={};
   add:(folder,row,o)=>{ let f=folder&&FOL.find(x=>x.name===folder);
    if(!f){ let nm=o.name, k=1; while(FOL.some(x=>x.name===nm)) nm=o.name+' ('+(++k)+')'; f={id:++fid,name:nm,n:0,tag:o.tag||'',open:false,rows:[]}; FOL.push(f); }
    f.rows.push(row); f.n++; render(); return f.name; },
+  create:name=>{ name=String(name||'').trim().slice(0,60); if(name.length<1) return 'Write a name.'; if(FOL.some(x=>x.name.toLowerCase()===name.toLowerCase())) return 'A folder with this name exists.'; FOL.push({id:++fid,name:name,n:0,tag:'',open:false,rows:[]}); render(); return ''; },
   touch:(name,tag)=>{ const f=FOL.find(x=>x.name===name); if(f&&tag!=null) f.tag=tag; render(); }};
  $('#fo-new').addEventListener('click',()=>panelTop(fl,mini([{k:'n',label:'Name',req:true},{k:'t',label:'Tag (optional)'}],'Create folder',v=>{ FOL.push({id:++fid,name:v.n,n:0,tag:v.t,open:false,rows:[]}); render(); say('Folder '+v.n+' created.'); })));
  $('#fo-by').addEventListener('change',e=>{ by=e.target.value; render(); say(by==='none'?'Folders in your order.':'Folders organized by '+e.target.options[e.target.selectedIndex].text.toLowerCase()+'.'); });
@@ -8728,14 +8729,23 @@ show('radar');
     const src=r?(r.label||(r.via||window.SRC.name(r.k))+' '+r.id):'Source', lv=st.saved?st.saved.lv:st.lv, frame='';   /* the frame and level are filled in from the engine result when the run finishes */
     const info={'Run at':when,Type:live?'Live':'Uploaded',Source:src,Period:perText(),Messages:fmtN(v),Engine:eg?eg[0]+(isFree(eg)?' ($0)':' (about '+money(cost(eg,v))+')'):'None',Sensitivity:lv+(st.saved&&st.saved.reason?' (reason saved)':''),'Looks for':anList().join(', ')+(st.an.hr?'':' · High Risk off'),Status:sched()?'Not scheduled (scheduling is not connected)':'Started'};
     const row=['Run '+runNo+': '+src,todayIso(),'not read','not read',live?'Live':'Uploaded',PLATK[r&&r.k]||'Other',frame,info]; lastRow=row;
-    return window.FOLH.add(st.fold||'',row,{name:((!st.fold&&(st.foldName||'').trim())||('Run '+runNo+': '+src+' ('+when+')')).slice(0,60),tag:''});
+    return window.FOLH.add(st.fold||'',row,{name:('Run '+runNo+': '+src+' ('+when+')').slice(0,60),tag:''});
   }
   function folderRow(){
     const names=window.FOLH.names(); if(st.fold&&!names.includes(st.fold)) st.fold='';
     const fs=h('select',{class:'an-in','aria-label':'Folder for this run','data-fk':'fold'},h('option',{value:'',text:'A new folder for this run'}),names.map(n=>h('option',{value:n,text:n,selected:st.fold===n})));
     fs.addEventListener('change',()=>{ st.fold=fs.value; paintPanel(); focusFk('fold'); });
-    const nn=h('input',{class:'an-in an-fname',type:'text',maxlength:'60',value:st.foldName||'',placeholder:'Name the new folder (optional)','aria-label':'Name of the new folder','data-fk':'foldname'}); nn.addEventListener('input',()=>{ st.foldName=nn.value; });
-    return h('div',{class:'an-row an-fold'},h('span',{class:'an-lab',text:'Store in folder'}),fs,st.fold?null:nn,tip('Every run is stored in a folder with its settings and results. No chat text, quotes or names are kept. Pick one of your folders, or let Felixa make a new one for this run.'));
+    const O=window.OVH, plus=O.ib('plus','New folder: choose its name'); plus.setAttribute('data-fk','fold-plus'); plus.addEventListener('click',()=>{ st.fadd=true; st.fnm=''; st.fcf=false; st.ferr=''; paintPanel(); focusFk('foldname'); });
+    const mk=(k,l,c,fn)=>{ const b=O.ib(k,l,c); b.addEventListener('click',fn); return b; };
+    const box=[];
+    if(st.fadd){ const nn=h('input',{class:'an-in an-fname',type:'text',maxlength:'60',value:st.fnm||'',placeholder:'Folder name','aria-label':'Name of the new folder','data-fk':'foldname'}); nn.addEventListener('input',()=>{ st.fnm=nn.value; st.fcf=false; st.ferr=''; });
+      const ask1=()=>{ if(!(st.fnm||'').trim()){ st.ferr='Write a name.'; st.fcf=false; paintPanel(); focusFk('foldname'); return; } st.fcf=true; st.ferr=''; paintPanel(); focusFk('foldyes'); };
+      nn.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); ask1(); } else if(e.key==='Escape'){ st.fadd=false; paintPanel(); } });
+      if(st.fcf){ const y=mk('check','Yes, create the folder','pri',()=>{ const er=window.FOLH.create(st.fnm); if(er){ st.fcf=false; st.ferr=er; paintPanel(); return; } st.fold=st.fnm.trim().slice(0,60); st.fadd=false; st.fcf=false; paintPanel(); focusFk('fold'); }); y.setAttribute('data-fk','foldyes');
+        box.push(h('div',{class:'an-row an-fcf',role:'alert'},h('span',{text:'Create the folder "'+(st.fnm||'').trim()+'"?'}),y,mk('x','No, keep editing','',()=>{ st.fcf=false; paintPanel(); focusFk('foldname'); }))); }
+      else box.unshift(h('div',{class:'an-row an-fnew'},nn,mk('check','Create the folder','pri',ask1),mk('x','Cancel','',()=>{ st.fadd=false; st.ferr=''; paintPanel(); })));
+      if(st.ferr) box.push(h('div',{class:'an-row'},h('span',{class:'note',role:'alert',style:'color:var(--bad)',text:st.ferr}))); }
+    return h('div',{class:'an-fwrap'},h('div',{class:'an-row an-fold'},h('span',{class:'an-lab',text:'Store in folder'}),fs,plus,tip('Every run is stored in a folder with its settings and results. No chat text, quotes or names are kept. Pick one of your folders, or let Felixa make a new one for this run.')),...box);
   }
   const folderNote=p=>h('div',{class:'an-row'},h('span',{class:'an-ok',role:'status',text:'✓ Stored in folder "'+p.fname+'".'}),h('button',{type:'button',class:'an-link','data-fk':'openfold',onclick:()=>show('folders')},'Open Folders'));
   const runLabel=()=>{ const r=cur(); if(sched()) return 'Schedule the analysis'; return r&&isLive(r)?'Start watching':'Analyse this file'; };
@@ -10239,6 +10249,9 @@ html:not(.hm) .hb-chip.todo .v{color:#9a5a00}
 #pm-drop .pm-in:focus-visible+.pm-or,#pm-drop:focus-within .pm-pick{outline:3px solid var(--ink);outline-offset:2px}
 #pm-drop .pm-or{color:var(--ink2)}
 #pm-drop .pm-note{flex:1 1 100%;font-size:14px;color:var(--ink2)}
+#flow .an-fnew,#flow .an-fcf{margin-left:164px;gap:10px 12px}
+#flow .an-fnew .an-in{flex:1 1 220px}
+@media(max-width:700px){#flow .an-fnew,#flow .an-fcf{margin-left:0}}
 
 </style>
 </body>
