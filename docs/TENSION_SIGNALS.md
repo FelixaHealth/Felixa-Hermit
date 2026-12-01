@@ -19,6 +19,9 @@ A message that shows one of the six tense signals after T is marked T′ with it
 ## Both sides, action and reaction (2026-12-01)
 The six tense attributes can show on the action message (the one marked T) and on the reaction message (marked T′). The action side also has seven cooling indicators measured against the sender's own baseline (TA-1 to TA-7). The exact indicator tables are in `docs/MARKS_DEFINITIONS_v2_DRAFT.md`, section T. The thresholds there are starting values, not tested.
 
+## The tense attributes are indicators of T on both sides
+Owner-confirmed 2026-12-01: the tense attributes, passive-aggressive tone or attempt included, are indicators of T on the action side (TA-8) and, in a reply, of T′. Exact signs for the passive-aggressive kind are in `docs/T_PROMPT_SPEC.md`, section 4a.
+
 ## The rule
 1. A message carries a tense signal when its wording shows one of the six above. The AI proposes the signal; a fixed rule decides T.
 2. **T is the first message that carries a tense signal, or the message that set it off.** If the signal sits in a reply to another person, and that reply comes within 3 messages of the earlier message, T goes on the earlier message (the trigger), not on the reply.

@@ -31,7 +31,7 @@ Use this text as the source for the AI reader prompt, the code rules and the rat
 | TA-5 | Flat or negative evaluation | "it's fine", "not my problem", a dig that names no person |
 | TA-6 | A limit or a no after a warm stretch | "not now", "I can't", "please stop asking" (a refusal is not an attack) |
 | TA-7 | A late reply | at least 3 times the sender's usual gap, only when the chat has times |
-| TA-8 | A tense attribute on the sender | the sender's own message carries Sarcasm, Agitated, Ignorant, Ego-centric or Neurotic wording (section 4) without attacking a person |
+| TA-8 | A tense attribute on the sender (owner-confirmed: the tense attributes are indicators of T on the action side, as well as the reaction side) | the sender's own message carries any of the six tense attributes of section 4 (upset, irritated, passive-aggressive or sarcastic, dismissive, self-centred, confused) without attacking a person. A passive-aggressive tone or attempt counts on its own, with the exact signs in section 4a |
 Code can read TA-1, TA-3 (phrase lists), TA-6 and TA-7 with fixed rules. TA-2, TA-4, TA-5 and TA-8 need the AI.
 
 ## 3b. Proposed additional action indicators (NOT yet confirmed by the owner; thresholds UNTUNED)
@@ -68,6 +68,21 @@ Five come from the original Felixa attribute list (13 attributes in `felixa_clas
 | TS-05 | self_centred | Ego-centric | turns it to oneself, "what about me", claims the spotlight, derails to own problem |
 | TS-06 | confused | new | "what do you mean?", "why are you saying that?", "are you mad?", "did I do something?" |
 Behaviour signs that support any kind: a shorter or flatter reply than the person's baseline, a defensive explanation, a question about tone, a long silence. One kind per message: if two show, mark the clearer one.
+
+### 4a. Passive-aggressive tone or attempt (TS-03, exact signs)
+These signs come from the engine's behaviour family D (passive aggression and covert resistance). Any one on a message, with no attack on a person, is TS-03 and an action indicator (TA-8), and on a reply it is a T′ of kind sarcasm.
+1. Agreement wording with a negative tone: "sure, whatever you say", "fine, great", "of course, you know best". (D01)
+2. Minimal compliance, announced: "I'll do exactly what you asked and nothing more". (D02)
+3. A martyr reminder: a guilt-laden offer to carry the burden alone, "don't worry, I'll just do it all myself". (D03)
+4. Indirect blame through a hypothetical: "if someone had told me earlier...". (D04)
+5. Strategic ambiguity after a direct question: a vague answer to a clear question. (D05)
+6. A hint of payback in the wording: "we'll see how that goes for you". (D06)
+7. Praise that carries a warning of withdrawal: "you're great, I'd hate to stop helping". (D07)
+8. Humour used to push past a no: a joke that ignores a boundary. (D08)
+9. Passive resistance after a decision: agrees in the thread, then does not follow or disputes later. (D09)
+10. Selective non-cooperation: helps others but not this person. (D10)
+11. Weaponised incompetence: claims inability to avoid a task, repeatedly. (D11)
+Plus sulky agreement and veiled digs ("wow, thanks for volunteering for the third week running"). A passive-aggressive message that names and attacks a person is I, not T.
 
 ## 5. Guards
 1. **Baseline.** A person who is always terse is not cooling by being terse. The drop is always against their own last 5 messages.
