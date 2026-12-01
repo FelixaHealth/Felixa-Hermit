@@ -11,7 +11,7 @@ For any chat that works on the Hermit, the Teach lab, the engine, the article or
 ## The model in short
 1. Escalation is a change over time between people. One step can be followed by a stronger one. Write "can be followed by".
 2. T: an action cools the mood or sets the next person off (S1). T′: the tense reaction, one of six kinds (S1, repeats). I: a person becomes the target (S2). E: hit back, raise, or others join (S3). B: the exchange stops working (S4). D: any calming step.
-3. T never shares a message with I or E. T does not always need T′. T′ comes strictly after T.
+3. T′ carries exactly one kind per message (upset, irritated, sarcasm, dismissive, self-centred, confused). One T′ message with one kind is enough, and T′ is optional. T never shares a message with I or E. T does not always need T′. T′ comes strictly after T.
 4. Sarcasm border: covert sarcasm naming no one is T′. Mockery aimed at a named or addressed person is I. Pressure after a refusal marks the one who asks again. A refusal is a boundary.
 5. Silence: with no tension, a sleeping-hours gap means nothing. Once tension is present, an unanswered message keeps building the tension at any hour.
 6. Quiet track forms: exclusion, withdrawal (stonewalling, punitive silence, fading), push and pull in close pairs, calming pause (D, not Q).
