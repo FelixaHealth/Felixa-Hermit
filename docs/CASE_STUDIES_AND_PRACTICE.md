@@ -1,6 +1,6 @@
 # Case studies and practice for the Felixa T, T-prime and I model (2026-12-01)
 
-Twelve made-up chats, three published examples, and what the engine did on them. The owner wish: theory and research basis, but most of all the practical implications and the case studies. This file is documentation and test data only. No code and no prompt was changed.
+Twelve made-up chats, three published examples, and what the engine did on them. The owner wish: theory and research basis, but most of all the practical implications and the case studies. This file is documentation and test data only. No code and no prompt was changed. The section "After the fixes" at the end of this file re-runs the twelve chats after three fixes; everything above it is the first run and was not changed.
 
 **Status. Read this first.**
 - Nothing in the T model is fully confirmed in research and in practice (`docs/T_EVIDENCE.md`). This file adds a first practice test. It does not confirm accuracy.
@@ -896,3 +896,72 @@ Smaller points:
 - It does not show the engine is accurate. It does not show the expected marks are right. The expected marks are one author's reading under the written rules, frozen before the runs.
 - It does not test the Hermit app on real chats. No real chat was read for this file.
 - It does not test the 14C prompt, the section 3b indicators, or any local model.
+
+
+## After the fixes (2026-12-01)
+
+The twelve chats above were run again after three fixes (branch `engine-tension-fixes`, on top of the tension layer and the practice test). The chats and the expected marks are the frozen ones: nothing in the case files was changed, and nothing was tuned to them. The sections above are the first run and stay as they were. The full account, with the per-indicator tests and 24 new untouched chats, is in `docs/T_EVIDENCE.md`, section 9b.
+
+**What changed.** Each fix is an engine option, OFF by default. "Before" below means every option OFF with the first tension prompt (the old behaviour). "After" means every option ON: the banter guard (escalation prompt, plus a fixed test over the word rules and the engine flags), the repeat-and-ping rule in the escalation prompt, who presses after a no (prompt wording plus a rule guard), the action fixes (TA-1 polite closers, a fixed refusal reader for TA-6, a "Sorry" reply does not cancel), and the second tension prompt (the baseline guard). Claude Haiku, made-up text only, two runs in each setting, the tension layer ON and OFF.
+
+### Per chat: T / I / stage, layer ON
+| chat | expected T / I / stage | before run 1 | before run 2 | after run 1 | after run 2 |
+|---|---|---|---|---|---|
+| C01_game_blame | 5 / 7 / S3 | 4 / 10 / S3 | 4 / 10 / S3 | 4 / 9 / S3 | 4 / 10 / S3 |
+| C02_game_sarcasm_vs_mockery | 4 / 8 / S3 | 4 / 8 / S3 | 4 / 8 / S3 | 3 / 8 / S3 | 3 / 8 / S3 |
+| C03_lobby_banter_turns_real | 10 / 13 / S2 | 3 / 3 / S4 | 3 / 3 / S4 | 8 / 13 / S2 | 8 / 9 / S2 |
+| C04_romantic_plea_after_no | 4 / 8 / S2 | 4 / 6 / S2 | 4 / 6 / S2 | 4 / 6 / S2 | 4 / 6 / S2 |
+| C05_romantic_silence | 5 / - / S1 | 3 / 9 / S2 | 3 / 9 / S2 | 3 / - / S0 | 4 / - / S0 |
+| C06_family_siblings | 4 / 6 / S3 | 3 / - / S1 | 3 / - / S1 | 3 / - / S1 | 3 / - / S1 |
+| C07_friends_trip | 6 / 14 / S2 | 5 / 14 / S2 | 5 / 14 / S2 | 5 / 14 / S2 | 5 / 14 / S2 |
+| C08_work_terse_employee | - / - / S0 | 10 / - / S0 | 10 / - / S0 | - / - / S0 | - / - / S0 |
+| C09_work_pressure_after_no | 2 / 5 / S2 | 3 / 4 / S4 | 4 / 4 / S3 | 2 / 5 / S2 | 2 / 5 / S2 |
+| C10_customer_service | 4 / 9 / S2 | 2 / 9 / S2 | 2 / 9 / S2 | 3 / 9 / S2 | 3 / 9 / S2 |
+| C11_community_pile_on | 2 / 3 / S4 | 1 / 3 / S4 | 1 / 3 / S4 | 1 / 3 / S4 | 1 / 4 / S4 |
+| C12_calm_disagreement | - / - / S0 | - / - / S0 | 4 / - / S0 | - / - / S0 | - / - / S0 |
+
+### Per chat: T / I / stage, layer OFF
+| chat | expected T / I / stage | before run 1 | before run 2 | after run 1 | after run 2 |
+|---|---|---|---|---|---|
+| C01_game_blame | 5 / 7 / S3 | 6 / 10 / S3 | 6 / 9 / S3 | 6 / 10 / S3 | 6 / 9 / S3 |
+| C02_game_sarcasm_vs_mockery | 4 / 8 / S3 | 5 / 8 / S3 | 5 / 8 / S3 | 5 / 8 / S3 | 5 / 8 / S3 |
+| C03_lobby_banter_turns_real | 10 / 13 / S2 | 3 / 3 / S4 | 3 / 3 / S4 | 9 / 13 / S2 | 9 / 13 / S2 |
+| C04_romantic_plea_after_no | 4 / 8 / S2 | 6 / 6 / S2 | 8 / 8 / S2 | 6 / 6 / S2 | 8 / 8 / S2 |
+| C05_romantic_silence | 5 / - / S1 | 9 / 9 / S2 | - / - / S0 | - / - / S0 | - / - / S0 |
+| C06_family_siblings | 4 / 6 / S3 | 4 / - / S1 | 4 / - / S1 | 4 / - / S1 | 7 / - / S1 |
+| C07_friends_trip | 6 / 14 / S2 | 5 / 14 / S2 | 10 / 14 / S2 | 10 / 14 / S2 | 10 / 14 / S2 |
+| C08_work_terse_employee | - / - / S0 | - / - / S0 | - / - / S0 | - / - / S0 | - / - / S0 |
+| C09_work_pressure_after_no | 2 / 5 / S2 | 3 / 3 / S4 | 4 / 4 / S4 | 5 / 5 / S2 | 3 / 5 / S2 |
+| C10_customer_service | 4 / 9 / S2 | 4 / 9 / S2 | 5 / 9 / S2 | 5 / 9 / S2 | 5 / 9 / S2 |
+| C11_community_pile_on | 2 / 3 / S4 | 2 / 3 / S4 | 2 / 3 / S4 | 2 / 3 / S4 | 2 / 4 / S4 |
+| C12_calm_disagreement | - / - / S0 | - / - / S0 | - / - / S0 | - / - / S0 | - / - / S0 |
+
+### Agreement table, 12 chats, all eight runs
+Same measures as section 6.1. The first four columns are the layer ON (before twice, after twice), the last four the layer OFF.
+| measure | on_old_1 | on_old_2 | on_new_1 | on_new_2 | off_old_1 | off_old_2 | off_new_1 | off_new_2 |
+|---|---|---|---|---|---|---|---|---|
+| T exact | 3 of 12 | 2 of 12 | 4 of 12 | 4 of 12 | 5 of 12 | 4 of 12 | 4 of 12 | 3 of 12 |
+| T within 1 | 8 of 12 | 6 of 12 | 10 of 12 | 11 of 12 | 9 of 12 | 7 of 12 | 8 of 12 | 8 of 12 |
+| I exact | 6 of 12 | 6 of 12 | 9 of 12 | 7 of 12 | 6 of 12 | 8 of 12 | 9 of 12 | 9 of 12 |
+| I within 1 | 7 of 12 | 7 of 12 | 9 of 12 | 8 of 12 | 6 of 12 | 9 of 12 | 9 of 12 | 10 of 12 |
+| stage exact | 8 of 12 | 8 of 12 | 10 of 12 | 10 of 12 | 8 of 12 | 8 of 12 | 10 of 12 | 10 of 12 |
+| T present or absent right | 11 of 12 | 10 of 12 | 12 of 12 | 12 of 12 | 12 of 12 | 11 of 12 | 11 of 12 | 11 of 12 |
+| false T on chats with no expected T | 1 of 2 | 2 of 2 | 0 of 2 | 0 of 2 | 0 of 2 | 0 of 2 | 0 of 2 | 0 of 2 |
+| T-prime kind found | 19 of 28 | 17 of 28 | 19 of 28 | 20 of 28 | 0 of 28 | 0 of 28 | 0 of 28 | 0 of 28 |
+| T-prime extra positions | 46 | 45 | 50 | 44 | 0 | 0 | 0 | 0 |
+| false T chats | C08 | C08,C12 |  |  |  |  |  |  |
+
+### What the re-run shows
+- **Case 3 (banter turns real).** Before: the lobby ran to S4 with I at message 3 in 4 of 4 runs. After: S2 in 4 of 4 runs and I at 13 in 3 of 4 (once at 9). The AI prompt alone was not enough. The insult at message 3 was also carried by the word rules (the "cry harder" sneer) and by the engine's flags, so the guard runs over them too. T lands at 8 or 9 where 10 was expected.
+- **Case 9 (the manager presses, the employee refuses).** Before: the employee's polite repeat at 4 was marked as pressure and the chat reached S3 or S4 in 4 of 4 runs, I at 3 or 4. After: I at 5 (the manager) and S2 in 4 of 4 runs; with the layer ON T is at 2, as expected. One cause was in the engine, not in the AI: the pressure flag names its target by the speaker's name while the run uses the pseudonyms P1, P2, so the flag listed the refuser's own messages. The option maps it. A rule guard also checks that "after a no" has an earlier no by someone else and that a message that is itself a refusal is a boundary, not pressure.
+- **Case 8 (always-terse employee) and case 12 (calm disagreement).** Before: a false T with the layer ON in 3 of the 4 runs of these two chats (C08 in both runs, C12 in one). After: none in 4 of 4. In case 8 the delay rule was not the cause: it gives no late reply in any of the day breaks (a test checks it). The false T came from the AI reading "k" as irritated, which the same-speaker guard of the second prompt removes. "I still worry about the load time" in case 12 is no longer read as upset.
+- **Case 5 (silence).** Before: I at 9 and S2 in 3 of 4 runs (the check-ins "do what?" and "Rue?" after a stated limit were read as pressure). After: no I, S0 in 4 of 4. The expected S1 is still not reached: the layer places T but does not change the stage, so a T-only chat stays S0 when no act is marked.
+- **No change.** Cases 1, 2, 4, 6, 7, 10 and 11 read about as before: I is late in case 1, T is one message early in cases 1, 2 (after the fixes only) and 7, case 4 puts I at 6 not 8, case 6 stays at S1, and no library pattern was named. The stage changed only in cases 3, 5 and 9.
+- **Layer OFF.** The new escalation prompts mark fewer mild acts, so the old rule for T lands less often: T exact 5 and 4 of 12 before, 4 and 3 after (within 1: 9 and 7 before, 8 and 8 after). I and the stage improve the same way as with the layer ON.
+- **T-prime.** The layer ON found the expected kind at 19 and 17 of 28 before and 19 and 20 after, and gave 46 and 45 extra T-prime marks before and 50 and 44 after. The fixes did not reduce the extra marks.
+- **Noise between the two runs.** T within 1 differs by 2 and 1 for the layer ON (before 8 and 6, after 10 and 11), I exact by 0 and 2, the stage by 0. The false T chats differ by 1 before and 0 after.
+
+### Verdicts, layer ON
+By the rule of section 3 (T within 1, I within 1 and the stage exact is MATCH, two of three is PARTIAL, one or none is MISS):
+
+before run 1: MATCH 4, PARTIAL 5, MISS 3; before run 2: MATCH 3, PARTIAL 5, MISS 4; after run 1: MATCH 7, PARTIAL 3, MISS 2; after run 2: MATCH 7, PARTIAL 3, MISS 2.
