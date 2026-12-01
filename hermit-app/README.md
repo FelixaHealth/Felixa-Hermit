@@ -80,6 +80,14 @@ When the page is opened inside Claude (as an artifact) there is no Python engine
 
 While the engine or Claude works, a small animated Hermit shows in the place where the work happens (under the upload box, above the run status, under the Pattern Map status line, or beside the control that started it). It is part of the page, with no box, so it never covers other parts or text. It names the current step and shows progress in percent. The percent is real when the engine reports its stage and counts, or when the built-in reader works through windows, screenshots or text parts. When nothing reports progress (for example while a file is added) it is an estimate that rises slowly and never reaches 100% by itself; it jumps to 100% when the work is done.
 
+## Members and invitations
+
+Adding a member asks for a name, an email, a role and the environments they can open. The page then writes the invitation (the workplace, the role, a login and a generated six-digit code, and the link to Felixa Hermit) and opens the owner's own email app with it ready to send, or copies it. The page cannot send email itself, and **nothing in the app checks the login or the code yet**: there is no sign-in service behind the Members list. Members are kept in the page only.
+
+## The Romantic frame
+
+Step 1 of an environment offers Romantic next to Gaming, Business, Workplace, Research, Learning and Community, and the Frame step lists it with its kinds of relationship (dating, partners, married or engaged, ex-partners, long distance). It adds one sensitivity step. The Rules step then shows a Relationship context form (how long and how they met, where the relationship is now, important history, shared life, agreed boundaries, hopes for these conversations). "Research with AI" reads that text as a source ("Relationship context") and summarises it in the profile rows. Only the parts that are filled in are used.
+
 ## Hosting on GitHub Pages (installable app)
 
 `.github/workflows/hermit-pages.yml` publishes the app to GitHub Pages whenever the app files on `main` change (or when it is started by hand under Actions > hermit-app-pages > Run workflow). It publishes only what the app needs, assembled by `hermit-app/make_site.sh`: `index.html`, `manifest.webmanifest`, `sw.js` and the three icons. Nothing else from the repository is published (no scripts, demo chat, figures or engine).
