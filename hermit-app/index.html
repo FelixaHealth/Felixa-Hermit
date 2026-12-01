@@ -4066,7 +4066,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
   <div class="pm-bar" id="pm-bar"></div>
   <div class="pm-live" id="pm-live">
     <div class="pm-drop" id="pm-drop">
-      <b class="pm-t">Analyse a chat</b>
+      <b class="pm-t">Analyse a chat</b><button type="button" class="pm-i" id="pm-i" aria-expanded="false" aria-controls="pm-src" aria-label="About this result" title="About this result">i</button>
       <label class="pm-pick" for="pm-file"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg><span>Choose a chat</span></label>
       <input type="file" id="pm-file" class="pm-in" multiple aria-label="Choose a chat file or screenshots to analyse">
       <span class="pm-or">or drop a file here</span>
@@ -4074,7 +4074,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
       <label class="small">Show <select id="pm-sens"><option value="careful">Clear patterns only</option><option value="balanced">Clear and likely</option><option value="sensitive">Possible ones too</option><option value="very_sensitive" selected>Everything the rules find</option></select></label>
       <button type="button" class="obtn" id="pm-snap" hidden>Show the demo snapshot again</button>
     </div>
-    <p class="small muted" id="pm-src" role="status" aria-live="polite"></p>
+    <p class="small muted pm-srcbox" id="pm-src" role="status" aria-live="polite" hidden></p>
   </div>
 </section>
 
@@ -8862,7 +8862,12 @@ show('radar');
   if(cl) cl.addEventListener('click',function(){ if(wide()) fold(true); else closeDrawer(); });
   if(un) un.addEventListener('click',function(){ fold(false); });
   /* choosing a page in the menu closes it, so the page gets the whole window; the menu button brings it back */
-  sb.addEventListener('click',function(e){ var b=e.target&&e.target.closest&&e.target.closest('.nv[data-s],.nv.envs,#env-add'); if(b&&wide()) fold(true); });
+  /* choosing a page in the menu closes it: the page changes, or an item that opens something was pressed */
+  function pageNow(){ var x=document.querySelector('main > section:not(.hide)'); return x?x.id:''; }
+  var before='';
+  sb.addEventListener('click',function(){ before=pageNow(); },true);
+  sb.addEventListener('click',function(e){ var b=e.target&&e.target.closest&&e.target.closest('.nv[data-s],.nv.envs,#env-add,.nvplus'); var was=before, grp=e.target&&e.target.closest&&e.target.closest('.grpbtn,.nvfold,.envi');
+    setTimeout(function(){ if(b||(!grp&&pageNow()!==was)){ if(wide()) fold(true); else closeDrawer(); } },0); });
   if(scrim){ ['click','touchend'].forEach(function(t){ scrim.addEventListener(t,function(e){ e.preventDefault(); closeDrawer(); }); }); }
   document.addEventListener('keydown',function(e){ if(e.key==='Escape' && sb.classList.contains('open')) closeDrawer(); });
   var x0=null,y0=null;
@@ -10352,6 +10357,10 @@ html:not(.hm) .hb-chip.todo .v{color:#9a5a00}
 #flow .an-fnew .an-in{flex:1 1 220px}
 @media(max-width:700px){#flow .an-fnew,#flow .an-fcf{margin-left:0}}
 
+#pm-drop .pm-i,.pm-i{display:inline-grid;place-items:center;width:32px;height:32px;margin-left:8px;border-radius:50%;border:1.5px solid var(--ink2);background:transparent;color:var(--ink);font:italic 700 16px/1 Georgia,serif;cursor:pointer}
+.pm-i[aria-expanded=true]{background:var(--ink);color:var(--card)}
+.pm-srcbox{margin:8px 0 0;padding:12px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--s1);color:var(--ink);font-size:15px;line-height:1.55}
 </style>
+<script>(function(){ var i=document.getElementById('pm-i'), t=document.getElementById('pm-src'); if(!i||!t) return; i.addEventListener('click',function(){ var open=t.hidden; t.hidden=!open; i.setAttribute('aria-expanded',String(open)); }); })();</script>
 </body>
 </html>
