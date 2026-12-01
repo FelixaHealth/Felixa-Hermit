@@ -19,6 +19,7 @@ def system_prompt() -> str:
             "Name what in these messages is most likely to matter next for four things: escalation, conflict, empathy, healthy (calm, respectful talk). "
             "Give at most 3 short reasons for each, each with a text of at most 24 words and the numbers of the messages it is about (only numbers you were shown). "
             "Describe messages and wording, never people, and never give a percentage, a promise, advice or a verdict. If there is nothing to say for a thing, say nothing for it. "
+            "If the messages show no hostile wording, no tension and no pressure, give no reasons for escalation or conflict: a calm chat has nothing to explain, and a low forecast is not a reason to find one. "
             'Answer with JSON only: {"reasons":[{"card":"escalation","text":"...","messages":[12,14]}]}.')
 
 
