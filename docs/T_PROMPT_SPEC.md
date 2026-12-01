@@ -59,7 +59,7 @@ Behaviour signs that support any kind: a shorter or flatter reply than the perso
 1. `1 Ann: did you read my draft? 2 Bob: yes. 3 Ann: and? 4 Bob: it's fine. 5 Ann: fine?? ok. 6 Bob: sorry, I'm just tired. 7 Ann: whatever. 8 Ann: you never really read it.` T = 4 (TA-1, TA-5). T′ = 5 (confused, irritated; choose irritated), T′ = 7 (irritated). D = 6. I = 8.
 2. `1 Sam: can you send the files today? 2 Alex: sure 3 Sam: great, thanks 4 Alex: I told you I'm busy. 5 Sam: it's the third time I'm asking.` T = 4 (TA-6, a limit). T′ = 5 (irritated).
 3. `1 Kai: love the new layout! 2 Lou: thanks 3 Kai: want to grab lunch? 4 Lou: sure, if you say so. 5 Kai: what do you mean?` T = 4 (TA-8 sarcasm on the sender). T′ = 5 (confused).
-4. A neutral-looking action: `1 Mia: I'll take the early shift again. 2 Jo: sure thing. 3 Mia: ok. 4 Jo: wow, thanks for volunteering for the third week running.` T = 3 (the reply 4 is a sarcasm tag; trigger = message 3 only if it is not an attack and by a different person; here the trigger is 3). T′ = 4 (sarcasm).
+4. A neutral-looking action: `1 Mia: I'll take the early shift again. 2 Jo: sure thing. 3 Mia: ok. 4 Jo: wow, thanks for volunteering for the third week running.` T = 3. Message 3 is a curt "ok" (TA-1) and is not an attack. Message 4, by a different person, shows sarcasm (TS-03), so the trigger of that reaction is message 3. T′ = 4 (sarcasm).
 ## 7. Worked examples (no T)
 - Always terse: `ok / ok / sure / k / yep` from a person whose messages are always one word. No TA-1.
 - Banter: `1 A: you absolute legend lol 2 B: don't flatter me, noob 3 A: noob yourself haha 4 B: gg` both sides stay warm. No T.
