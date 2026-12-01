@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 from starlette.concurrency import run_in_threadpool
@@ -253,6 +253,30 @@ class EstimateIn(Strict):
 class TurnIn(Strict):
     role: Literal["user", "assistant"]
     text: str = Field(max_length=config.CHAT_MAX_TURN)
+
+
+LOGIN_HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080b10"><title>Felixa Hermit: sign in</title>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse 80% 55% at 50% 36%,#2a1a08 0,#10100f 38%,#06080c 100%);color:#f3f6fb;font:16px/1.45 -apple-system,system-ui,sans-serif}
+main{width:min(380px,100%);text-align:center}h1{font-size:24px;margin:0 0 6px}p{margin:0 0 18px;color:#b3a995}
+input{width:100%;height:48px;border-radius:12px;border:1px solid rgba(236,198,128,.5);background:#100e0b;color:#f5efe4;padding:0 14px;font:inherit;font-size:17px;text-align:center;letter-spacing:.06em}
+button{margin-top:12px;width:100%;height:48px;border:0;border-radius:12px;background:linear-gradient(180deg,#ffb347,#e08a1e);color:#1a1203;font:inherit;font-weight:700;font-size:17px}
+#m{min-height:24px;margin-top:12px;color:#f0a09a}</style></head><body><main><h1>Felixa Hermit</h1><p>Type the access code from the Terminal on the computer that runs Hermit.</p>
+<form id="f" autocomplete="off"><input id="c" type="password" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Access code" placeholder="Access code"><button type="submit">Open Hermit</button></form><div id="m" role="status"></div></main>
+<script>(function(){var f=document.getElementById('f'),c=document.getElementById('c'),m=document.getElementById('m');
+function go(code){m.textContent='';return fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code})}).then(function(r){return r.json().then(function(j){return{r:r,j:j}})}).then(function(o){if(o.r.ok){location.replace('/');return true}m.textContent=o.j&&o.j.message||'That did not work.';return false}).catch(function(){m.textContent='Hermit could not be reached.';return false})}
+f.addEventListener('submit',function(e){e.preventDefault();if(c.value)go(c.value)});
+var h=decodeURIComponent((location.hash||'').replace(/^#/,''));if(h){history.replaceState(null,'','/login.html');go(h).then(function(ok){if(!ok)c.focus()})}else c.focus()})();</script></body></html>"""
+
+
+class AiReadIn(Strict):
+    prompt: str = Field(min_length=1, max_length=60000)          # the instructions and the pasted text of an Environment research step (hermit-app); never a chat
+    engine: Optional[EngineIn] = None                            # none = the default AI: Claude (testing only), else Ollama
+
+    @field_validator("prompt")
+    @classmethod
+    def _text(cls, v):
+        if not v.strip(): raise ValueError("prompt")
+        return v
 
 
 class ChatIn(Strict):
@@ -1174,6 +1198,30 @@ def create_app() -> FastAPI:
         note = (why + " I am using ready-made answers." if why else chat.NO_AI_NOTE) if body.ai else "Ready-made answers are on."
         return chat_reply(reply, sugg, stage, settings=chat.clean_settings(sett, up, avail), limited=True, note=note)
 
+    AI_READ_SYSTEM = ("You help build a short profile of an online place (a game, a channel, a community or a team) for a chat-safety tool. Follow the instructions in the message. "
+                      "Use only the text you are given. Never describe or judge an individual person.")
+    AI_READ_TICK = "I agree that the text I pasted (pages, reviews, comments or policies) is sent to {provider}{login} to be read. No chat is sent."
+
+    @app.post("/api/ai/read")
+    async def ai_read(body: AiReadIn):
+        """One AI answer for the Environment research of the Hermit app (the app asks claude.use('sample') in claude.ai; served by this engine it asks here). Same engine choice and the same cloud tick as the chat.
+        Nothing is stored and the text is not logged. The word rules cannot answer: the reply says that no AI is set up."""
+        if not limiter.hit(): return err(429, "rate_limited", "That is a lot of requests at once. Please wait a moment and try again.")
+        eng, consent, bad, why = pick_chat_engine(body.engine)
+        if bad is not None: return bad
+        if consent is not None:
+            consent = dict(consent); consent["text"] = AI_READ_TICK.format(provider="Anthropic", login=" through my Claude login" if consent.get("engine") == "claude_cli" else "")
+            return {"text": None, "consent_needed": consent, "used": None}
+        if eng is None: return err(409, "no_ai", why or "No AI is set up on this computer. Sign in to Claude (type claude in a terminal) or install Ollama.")
+        caller = callers.make_caller(eng["key"], chat=True)
+        try: text, _meta = await asyncio.wait_for(caller(AI_READ_SYSTEM, body.prompt, eng["model"] or "", None), 100.0)
+        except callers.LlmError as e: return err(502, "ai_failed", callers.plain(e.code))
+        except (asyncio.TimeoutError, Exception) as e:
+            if isinstance(e, asyncio.CancelledError): raise
+            if hasattr(caller, "cancel"): caller.cancel()
+            return err(504, "ai_timeout", "The AI could not answer just now. Try again.")
+        return {"text": text, "consent_needed": None, "used": {"engine": eng["key"], "model": eng["model"]}}
+
     from . import review_routes
     app.include_router(ingest.router)                                         # Live Source: a chat program pushes messages (ingest.py); the text stays in memory
     app.include_router(review_routes.router)                                  # Review and teaching: its own module and routes (README, "Review and teaching"); before the static mount
@@ -1187,6 +1235,12 @@ def create_app() -> FastAPI:
     if (WEB_DIR / "assets" / "favicon.png").is_file():
         @app.get("/favicon.ico", include_in_schema=False)
         def favicon(): return FileResponse(str(WEB_DIR / "assets" / "favicon.png"), media_type="image/png")
+    if serve_hermit_app:
+        @app.get("/login.html")
+        def login_page():
+            """The sign-in page of the access code (access.py), for a phone or another computer that opens the Hermit app from outside this computer (`run.sh --phone`). The link of the Terminal carries the code after a #,
+            which a browser never sends to the server: the page reads it, signs in and goes on. Without it, the person types the code."""
+            return HTMLResponse(LOGIN_HTML, headers={"Cache-Control": "no-store"})
     if not serve_hermit_app:
         if WEB_DIR.is_dir(): app.mount("/", PageFiles(directory=str(WEB_DIR), html=True), name="web")
         else:
