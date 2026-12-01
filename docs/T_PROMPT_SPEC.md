@@ -34,6 +34,29 @@ Use this text as the source for the AI reader prompt, the code rules and the rat
 | TA-8 | A tense attribute on the sender | the sender's own message carries Sarcasm, Agitated, Ignorant, Ego-centric or Neurotic wording (section 4) without attacking a person |
 Code can read TA-1, TA-3 (phrase lists), TA-6 and TA-7 with fixed rules. TA-2, TA-4, TA-5 and TA-8 need the AI.
 
+## 3b. Proposed additional action indicators (NOT yet confirmed by the owner; thresholds UNTUNED)
+Same rules as section 3: each is measured against the sender's own baseline and the 3-message reaction window, and none applies to an attack (an attack is I). "Code" means a fixed rule can read it; "AI" means the reader must judge it. Spam-like behaviour that follows a clear no is **pressure after a refusal** (an incident, I), not T.
+| Code | Indicator | Exact test | Read by | Caution |
+|---|---|---|---|---|
+| TA-9 | Flooding | 3 or more messages in a row by the same sender within 10 minutes, with no reply between | code | normal when telling a story; stronger when the previous message got no reply |
+| TA-10 | Repetition (spam) | the same or near-identical text sent 2 or more times with no new content (3 or more is strong) | code | in games this is chat spam; after a clear no it is I |
+| TA-11 | Check-in pings | "??", "hello?", "you there?", "answer me", "did you see my message" after an unanswered message | code (reuse `warmth.checkin`) | one polite nudge is not T |
+| TA-12 | Mass mention or broadcast | @everyone, @here, or tagging many people to pull attention in a one-to-one problem | code | in games: ping spam |
+| TA-13 | Link or forward dump | a link, meme, image or forward with no comment, in answer to a personal question | AI | sharing is normal when it was asked for |
+| TA-14 | Template or boilerplate reply | a stock phrase or copy-paste in place of engaging: "noted", "thanks for your message", an auto-reply | AI | office chat uses templates |
+| TA-15 | Punctuation or capitalisation shift | adds full stops or ellipses where the sender did not ("Fine.", "k.", "ok..."); switches from lower case to formal sentences, or the reverse | code | against the sender's own style only |
+| TA-16 | Emoji or sticker substitution | a thumbs-up, 🙂, 😐, 🙄, 😒 or a sticker or GIF replaces words, or is the only reply to a long or personal message | code (emoji-only) / AI | some people always reply with emoji |
+| TA-17 | Laughter mismatch | "lol" or "haha" in answer to a complaint or a worry | AI | friendly banter is excluded |
+| TA-18 | Address shift | "we/us" becomes "you/I"; the name or pet name stops; impersonal wording ("per", "as stated") | AI | |
+| TA-19 | Channel shift to avoid | "let's talk by phone", "I'll tell you later", "email me" in answer to a text issue | AI | often legitimate; needs the cooling cues around it |
+| TA-20 | Withdrawal signs | read without reply (when read receipts exist); leaves or mutes the chat; deletes or unsends a message; silence of at least 3 times the usual gap within the same exchange | code | not a sleeping gap (see the baseline note below) |
+| TA-21 | Third-party pull | tags or forwards to a manager, friend or moderator; "I'll ask X" | AI | may be I or E when it targets a person |
+| TA-22 | Unilateral closing | "anyway", "moving on", "do what you want", "decide yourself", announcing a decision without asking | AI | |
+| TA-23 | Reduced reciprocity | for 3 or more exchanges in a row the sender stops asking questions or returning updates | code | a trend over messages, not one message |
+| TA-24 | Initiative drop | the sender stops starting conversations that they used to start | code | a trend across the chat |
+**Baseline note for delays (TA-7 and TA-20).** Measure a gap against the sender's usual gap inside the same exchange, never across a night or a long break. Ignore gaps that cross the sender's usual sleeping hours (for example 23:00 to 07:00 in the chat's own time) and gaps longer than the chat's exchange break (for example 3 hours). In a first real chat that spans years, a reply 7 hours later after midnight was wrongly flagged as a "late reply".
+**How the new indicators join the decision procedure.** They are action indicators like TA-1 to TA-8: any one, on its own, is enough for T only when the next reply by someone else is not warm, or when a tense reaction follows. Two or more together in the same message raise the strength, not the number of Ts. They never create a T on the first message of a chat except TA-9, TA-10 and TA-12 (those need no baseline).
+
 ## 4. Tense attributes (the six kinds). The same kinds appear on the action side (TA-8) and the reaction side (T′)
 Five come from the original Felixa attribute list (13 attributes in `felixa_classifier_v41.py`: Polite, Funny, Empathetic, Encouraging; Ignorant, Ego-centric, Neurotic; Sarcasm, Agitated; Aggressive, Judgmental, Disrespectful, Rude). The positive four never make T. The high four (Aggressive, Judgmental, Disrespectful, Rude) are attacks and belong to I and E. One kind is new.
 | Code | Kind (T′ value) | Original attribute | Exact signs |
