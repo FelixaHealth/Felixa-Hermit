@@ -9294,9 +9294,9 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
 html.hm #hm-busy{--hba:#dc9a4a}
 #hm-busy[hidden]{display:none}
 #hm-busy.hb-on{opacity:1}
-#hm-busy .hb-mark{position:relative;flex:0 0 auto;width:60px;height:60px;border-radius:50%;background:#0b0a09;box-shadow:0 0 0 1px rgba(236,198,128,.28),0 3px 10px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;animation:hbGlow 2.4s ease-in-out infinite}
+#hm-busy .hb-mark{position:relative;flex:0 0 auto;width:54px;height:54px;border-radius:50%;background:#0b0a09;box-shadow:0 0 0 1px rgba(236,198,128,.28),0 3px 10px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;animation:hbGlow 2.4s ease-in-out infinite}
 #hm-busy .hb-ring{position:absolute;left:-4px;top:-4px;right:-4px;bottom:-4px;border-radius:50%;border:1.5px solid transparent;border-top-color:var(--hba);border-right-color:rgba(220,154,74,.35);animation:hbSpin 1.5s linear infinite}
-#hm-busy .hb-crab{position:relative;width:52px;height:52px}
+#hm-busy .hb-logo{width:44px;height:44px;border-radius:50%;object-fit:cover;transform-origin:50% 60%;animation:hbBob 2.4s ease-in-out infinite}
 #hm-busy .hb-txt{min-width:0;flex:1}
 #hm-busy .hb-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 #hm-busy .hb-line{min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:15px;line-height:1.4;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink,#1f1e1d)}
@@ -9318,67 +9318,16 @@ html.hm #hm-busy .hb-log b{color:#6fcf97}
 @keyframes hbGlow{0%,100%{box-shadow:0 0 0 1px rgba(236,198,128,.28),0 3px 10px rgba(0,0,0,.28)}50%{box-shadow:0 0 0 1px rgba(236,198,128,.6),0 0 14px rgba(220,154,74,.5)}}
 @keyframes hbBlink{to{visibility:hidden}}
 @keyframes hbIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#hm-busy{transition:none}#hm-busy .hb-bar i{transition:none}#hm-busy .hb-mark,#hm-busy .hb-ring,#hm-busy .hb-crab *,#hm-busy .hb-line .cur,#hm-busy .hb-log div{animation:none!important}}
-#hm-busy .hb-crab{display:block;overflow:visible}
-#hm-busy .hb-crab .cb-all{transform-origin:32px 58px;animation:cbBob .56s ease-in-out infinite}
-#hm-busy .hb-crab .cb-leg{transform-origin:0 0;animation:cbStep .56s linear infinite}
-#hm-busy .hb-crab .cb-leg.l2{animation-delay:-.14s}#hm-busy .hb-crab .cb-leg.l3{animation-delay:-.28s}#hm-busy .hb-crab .cb-leg.l4{animation-delay:-.42s}
-#hm-busy .hb-crab .cb-cl{transform-origin:0 0;animation:cbTap .8s ease-in-out infinite}
-#hm-busy .hb-crab .cb-cl.c2{animation-delay:-.4s}
-#hm-busy .hb-crab .jw{transform-origin:0 0;animation:cbSnap .8s ease-in-out infinite}
-#hm-busy .hb-crab .cb-cl.c2 .jw{animation-delay:-.4s}
-#hm-busy .hb-crab .cb-eye{animation:cbEye 1.9s ease-in-out infinite}
-#hm-busy .hb-crab .cb-eye.e2{animation-delay:-.7s}
-#hm-busy .hb-crab .cb-eye .pp{animation:cbLook 2.6s ease-in-out infinite}
-#hm-busy .hb-crab .tb-l{transform-origin:0 0;transform-box:fill-box;animation:cbType 1.8s steps(7,end) infinite}
-#hm-busy .hb-crab .tb-l.t2{animation-delay:.3s}#hm-busy .hb-crab .tb-l.t3{animation-delay:.6s}
-#hm-busy .hb-crab .cb-bit{opacity:0;animation:cbBit 1.5s ease-out infinite}
-#hm-busy .hb-crab .cb-bit.b2{animation-delay:.5s}#hm-busy .hb-crab .cb-bit.b3{animation-delay:1s}
-@keyframes cbBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-.9px)}}
-@keyframes cbStep{0%{transform:rotate(-20deg)}25%{transform:rotate(0deg) translateY(-1.8px)}50%{transform:rotate(20deg)}100%{transform:rotate(-20deg)}}
-@keyframes cbTap{0%,100%{transform:rotate(-14deg)}45%{transform:rotate(16deg)}55%{transform:rotate(16deg)}}
-@keyframes cbSnap{0%,100%{transform:rotate(0)}50%{transform:rotate(-16deg)}}
-@keyframes cbEye{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
-@keyframes cbLook{0%,35%{transform:translateX(0)}45%,85%{transform:translateX(-1.5px)}95%,100%{transform:translateX(0)}}
-@keyframes cbType{0%{transform:scaleX(0)}70%,100%{transform:scaleX(1)}}
-@keyframes cbBit{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
-@media (prefers-reduced-motion:reduce){#hm-busy .hb-crab *{animation:none!important}}
-
+@media (prefers-reduced-motion:reduce){#hm-busy{transition:none}#hm-busy .hb-bar i{transition:none}#hm-busy .hb-mark,#hm-busy .hb-ring,#hm-busy .hb-logo,#hm-busy .hb-line .cur,#hm-busy .hb-log div{animation:none}}
+#hm-busy .hb-scan{position:absolute;left:5px;top:5px;right:5px;bottom:5px;border-radius:50%;overflow:hidden;pointer-events:none}
+#hm-busy .hb-scan::after{content:"";position:absolute;left:-10%;right:-10%;height:34%;top:-40%;background:linear-gradient(180deg,rgba(255,190,90,0),rgba(255,190,90,.55),rgba(255,190,90,0));animation:hbScan 1.7s ease-in-out infinite}
+#hm-busy .hb-gl{position:absolute;font:700 9px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--hba);text-shadow:0 0 6px rgba(220,154,74,.8);pointer-events:none;opacity:.9}
+#hm-busy .hb-gl.g1{left:6px;top:-11px}#hm-busy .hb-gl.g2{left:30px;top:-11px}#hm-busy .hb-gl.g3{left:6px;bottom:-11px}#hm-busy .hb-gl.g4{left:30px;bottom:-11px}
+@keyframes hbScan{0%{top:-40%}60%,100%{top:110%}}
+@media (prefers-reduced-motion:reduce){#hm-busy .hb-scan::after{animation:none;opacity:0}}
 </style>
 <div id="hm-busy" hidden>
-  <div class="hb-mark" aria-hidden="true"><span class="hb-ring"></span><svg class="hb-crab" id="hb-logo" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id="hbSh0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#ffb23e"/><stop offset="1" stop-color="#e8541a"/></linearGradient>
-    <linearGradient id="hbBd0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f3902d"/></linearGradient>
-  </defs>
-  <g transform="translate(32 33.5) scale(.82) translate(-32 -32)"><g class="cb-all">
-    <g fill="none" stroke="#f0a037" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-      <g transform="translate(35 45)"><g class="cb-leg l1"><path d="M0 0 L-5 6 L-8 12"/></g></g>
-      <g transform="translate(40 47)"><g class="cb-leg l2"><path d="M0 0 L-2 7 L-2 12"/></g></g>
-      <g transform="translate(46 47)"><g class="cb-leg l3"><path d="M0 0 L2 7 L5 12"/></g></g>
-      <g transform="translate(51 45)"><g class="cb-leg l4"><path d="M0 0 L4 6 L8 11"/></g></g>
-    </g>
-    <g class="cb-shell">
-      <path d="M6 38 C2 25 9 11 24 8 C38 5 49 14 47 28 C45 38 37 44 27 43 C18 43 9 43 6 38 Z" fill="url(#hbSh0)"/>
-      <path d="M24 14 C16 15 12 23 16 29 C19 34 26 34 28 28 C30 24 26 20 22 22" fill="none" stroke="#b6420f" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>
-      <path d="M11 34 C9 27 13 18 21 13" fill="none" stroke="#fff6cf" stroke-width="2" stroke-linecap="round" opacity=".8"/>
-    </g>
-    <path d="M29 45 C29 37 37 34 46 36 C54 38 58 44 54 48 C50 51 40 51 34 50 C31 49 29 47 29 45 Z" fill="url(#hbBd0)"/>
-    <g class="cb-eyes">
-      <g transform="translate(45 37)"><g class="cb-eye e1"><path d="M0 0 L-1 -9" stroke="#f0a037" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="-1" cy="-10.5" r="3.2" fill="#fff6e0"/><circle class="pp" cx="-.4" cy="-10.3" r="1.5" fill="#2a1408"/></g></g>
-      <g transform="translate(51 39)"><g class="cb-eye e2"><path d="M0 0 L2 -9" stroke="#f0a037" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="2.3" cy="-10.5" r="3.2" fill="#fff6e0"/><circle class="pp" cx="2.9" cy="-10.3" r="1.5" fill="#2a1408"/></g></g>
-    </g>
-    <g class="cb-tab"><rect x="4.5" y="49.5" width="20" height="9.5" rx="2.2" fill="#15110d" stroke="#e8b25a" stroke-width="1"/>
-      <path class="tb-l t1" d="M7.5 52.6H21" stroke="#ffcf7a" stroke-width="1.3" stroke-linecap="round"/><path class="tb-l t2" d="M7.5 55.1H17.5" stroke="#ffcf7a" stroke-width="1.3" stroke-linecap="round"/><path class="tb-l t3" d="M7.5 57.4H13" stroke="#ffcf7a" stroke-width="1.3" stroke-linecap="round"/></g>
-    <g transform="translate(33 46)"><g class="cb-cl c1">
-      <path d="M0 0 L-7 4 L-12 3" stroke="#f08a2b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-      <g transform="translate(-12 3)"><path d="M0 0 C-3 -3 -8 -2 -9 1 C-9 3 -6 4 -3 3 Z" fill="#ffb347"/><g class="jw"><path d="M0 0 C-3 4 -8 6 -9 3 C-9 1 -6 1 -3 1 Z" fill="#f08a2b"/></g></g></g></g>
-    <g transform="translate(36 49)"><g class="cb-cl c2">
-      <path d="M0 0 L-6 5 L-10 7" stroke="#f08a2b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-      <g transform="translate(-10 7)"><path d="M0 0 C-3 -3 -8 -2 -9 1 C-9 3 -6 4 -3 3 Z" fill="#ffb347"/><g class="jw"><path d="M0 0 C-3 4 -8 6 -9 3 C-9 1 -6 1 -3 1 Z" fill="#f08a2b"/></g></g></g></g>
-    <g fill="#ffd98a"><rect class="cb-bit b1" x="8" y="46" width="2.2" height="2.2" rx=".5"/><rect class="cb-bit b2" x="15" y="46" width="2.2" height="2.2" rx=".5"/><rect class="cb-bit b3" x="21" y="46" width="2.2" height="2.2" rx=".5"/></g>
-  </g>
-</g></svg></div>
+  <div class="hb-mark" aria-hidden="true"><span class="hb-ring"></span><img class="hb-logo" id="hb-logo" alt=""><span class="hb-scan"></span><span class="hb-gl g1" id="hb-g1"></span><span class="hb-gl g2" id="hb-g2"></span><span class="hb-gl g3" id="hb-g3"></span><span class="hb-gl g4" id="hb-g4"></span></div>
   <div class="hb-txt"><div class="hb-top"><div class="hb-line" id="hb-line" aria-hidden="true"></div><span class="hb-pct" id="hb-pct" aria-hidden="true">0%</span></div><div class="hb-bar" aria-hidden="true"><i id="hb-fill"></i></div><div class="hb-log" id="hb-log" aria-hidden="true"></div><div class="hb-code" id="hb-code" aria-hidden="true"></div></div>
   <span class="hb-sr" id="hb-sr" role="status" aria-live="polite"></span>
 </div>
@@ -9387,7 +9336,7 @@ html.hm #hm-busy .hb-log b{color:#6fcf97}
   var box=document.getElementById('hm-busy'); if(!box) return;
   var logEl=document.getElementById('hb-log'), line=document.getElementById('hb-line'), code=document.getElementById('hb-code'), sr=document.getElementById('hb-sr'), logo=document.getElementById('hb-logo'), pctEl=document.getElementById('hb-pct'), fill=document.getElementById('hb-fill');
   var reduce=false; try{ reduce=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
-  var GL='01<>/\\|[]{}#$%&*+=?~ΛΣΔΩ', n=0, shown=false, shownAt=0, tShow=0, tHide=0, tDraw=0, tStep=0, tPct=0, tSite=0, pct=0, realPct=-1, realAtP=0, realSpan=3, jobT0=0, kindNow='work', lastClick=null;
+  var GL='01<>/\\|[]{}#$%&*+=?~ΛΣΔΩ', gEls=[1,2,3,4].map(function(i){ return document.getElementById('hb-g'+i); }), n=0, shown=false, shownAt=0, tShow=0, tHide=0, tDraw=0, tStep=0, tPct=0, tSite=0, pct=0, realPct=-1, realAtP=0, realSpan=3, jobT0=0, kindNow='work', lastClick=null;
   /* what the app is doing, in plain steps. The engine reports its own steps while it analyses; the other waits go through a short list of steps. */
   var LISTS={
     add:['Adding your chat','Reading the messages','Finding who is speaking','Putting messages in order','Still working'],
@@ -9405,7 +9354,7 @@ html.hm #hm-busy .hb-log b{color:#6fcf97}
   function rnd(){ return GL.charAt(Math.floor(Math.random()*GL.length)); }
   function esc(c){ return c==='<'?'&lt;':c==='>'?'&gt;':c==='&'?'&amp;':c; }
   function paintLog(){ logEl.textContent=''; for(var i=Math.max(0,done.length-2);i<done.length;i++){ var d=document.createElement('div'), t=document.createElement('b'); t.textContent='✓'; d.appendChild(t); d.appendChild(document.createTextNode(done[i])); logEl.appendChild(d); } }
-  function paintCode(){ if(detail){ code.textContent=detail; return; } var s='',i; for(i=0;i<32;i++) s+=rnd(); code.textContent=s; }
+  function paintCode(){ gEls.forEach(function(g){ if(g) g.textContent=rnd(); }); if(detail){ code.textContent=detail; return; } var s='',i; for(i=0;i<32;i++) s+=rnd(); code.textContent=s; }
   function draw(){
     if(!cur) return; var now=Date.now()-t0, html='<span class="ar">›</span>', all=true, i, c, glitch=false;
     if(all&&now>1800&&now-lastGlitch>2600){ lastGlitch=now; glitch=true; }
@@ -9441,7 +9390,7 @@ html.hm #hm-busy .hb-log b{color:#6fcf97}
     if(first===true){ try{ var r=box.getBoundingClientRect(); if(r.bottom<0||r.top>(window.innerHeight||800)) box.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'}); }catch(e){} } }
   try{ document.addEventListener('click',function(e){ var t=e.target&&e.target.closest?e.target.closest('button,[role=button],input,label,a,select'):null; if(t&&!box.contains(t)) lastClick=t; },true); document.addEventListener('change',function(e){ if(e.target&&e.target.closest&&!box.contains(e.target)) lastClick=e.target; },true); }catch(e){}
   function show(){ tShow=0; if(shown||n<=0) return;
-    /* the mark is drawn in SVG: the legs, claws and eyes move in CSS */
+    try{ var src=document.querySelector('.mbar-logo'); if(src&&src.src&&logo.src!==src.src) logo.src=src.src; }catch(e){}
     shown=true; shownAt=Date.now(); box.hidden=false; paintPct(); place(true); paintLog(); sr.textContent='Hermit is working: '+(cur||'getting ready')+'.'; startDraw();
     if(!tStep) tStep=setInterval(nextTimed,2000); if(!tPct) tPct=setInterval(tickPct,250); if(!tSite) tSite=setInterval(place,200); setTimeout(function(){ if(shown) box.classList.add('hb-on'); },20); }
   function reset(){ cur=''; done=[]; detail=''; li=0; kind='work'; realAt=0; pinned=false; pct=0; realPct=-1; paintPct(); logEl.innerHTML=''; line.innerHTML=''; code.textContent=''; }

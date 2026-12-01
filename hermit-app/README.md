@@ -99,7 +99,7 @@ Step 1 of an environment offers Romantic next to Gaming, Business, Workplace, Re
 - Buttons are icons with a tooltip and an accessible name: Back, Next, Save, Cancel, Open, Edit, Remove, Add, and the tick and cross that answer a question. About and Install moved into the Settings menu.
 - Every Save and every removal asks first: the wizard (Save, Confirm, Cancel after a change), profile rows, rules, pasted sources, draft rows, policies. Only an edited policy and the wizard asked nothing before.
 - The Environment profile shows its groups only when there are rows, written by AI or by the person (kind Y, "written by you"). Each row has a pencil and a minus. Without rows it shows one card with two icons: research with AI, or write a row yourself.
-- The working Hermit is an SVG whose legs step, claws tap a tablet and eyes look around. It stands still when the system asks for reduced motion.
+- The working Hermit is the logo in its black circle (as before), now deciphering: a scan line sweeps over it and code characters scramble above and below it. It stands still when the system asks for reduced motion. (A legged SVG crab was tried and dropped.)
 - In the analysis flow the period (step 2) now limits the messages the in-app reader reads (the whole chat, last 7 days, last 24 hours, or dates), the new folder for a run can be named, and step 5 (Run) is aligned.
 
 ## Tension signals (off by default)
