@@ -7824,6 +7824,7 @@ show('radar');
   function cap(){ const r=cur(); return r&&!isLive(r)&&num(r.msgs)>0?num(r.msgs):MAX_VOL; }
   function est(){
     const r=cur(); if(!r) return 0;
+    if(r.local&&r.local.messages&&st.win!=='event'){ const f=periodFilter(r.local.messages); if(f.err) return 0; return Math.min(f.msgs.length,cap()); }
     const live=isLive(r), tot=num(r.msgs); let rate=live?LIVE_PER_DAY:(r.days?tot/r.days:tot);   /* an upload's own date span; a live source's rate is an assumption (LIVE_PER_DAY) until you type a number */
     if(r.k==='discord'&&CH.length) rate=rate*Math.max(st.ch.length,0)/CH.length;
     let n;
