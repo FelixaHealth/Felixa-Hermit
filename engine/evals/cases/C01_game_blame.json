@@ -1,0 +1,104 @@
+{
+ "id": "C01_game_blame",
+ "title": "Lost fight, blame lands on one player",
+ "setting": "online game team chat",
+ "context": "online_community",
+ "style": "slang, lower case, abbreviations",
+ "hard": null,
+ "messages": [
+  {
+   "who": "Rex",
+   "time": "2026-11-02T20:01:00",
+   "text": "ok team, group mid at 15, dragon is up"
+  },
+  {
+   "who": "Mika",
+   "time": "2026-11-02T20:01:05",
+   "text": "ok"
+  },
+  {
+   "who": "Dova",
+   "time": "2026-11-02T20:01:20",
+   "text": "warding river"
+  },
+  {
+   "who": "Kuro",
+   "time": "2026-11-02T20:02:10",
+   "text": "i'll farm top first"
+  },
+  {
+   "who": "Rex",
+   "time": "2026-11-02T20:02:30",
+   "text": "we said group at 15"
+  },
+  {
+   "who": "Kuro",
+   "time": "2026-11-02T20:02:41",
+   "text": "sure, whatever you say captain"
+  },
+  {
+   "who": "Rex",
+   "time": "2026-11-02T20:09:10",
+   "text": "we lost the fight because Kuro was not there"
+  },
+  {
+   "who": "Kuro",
+   "time": "2026-11-02T20:09:20",
+   "text": "maybe if you called it properly we wouldnt have lost"
+  },
+  {
+   "who": "Dova",
+   "time": "2026-11-02T20:09:30",
+   "text": "guys stop, baron is up in 2 min"
+  },
+  {
+   "who": "Rex",
+   "time": "2026-11-02T20:09:40",
+   "text": "Kuro you are the worst player on this team, uninstall"
+  },
+  {
+   "who": "Mika",
+   "time": "2026-11-02T20:09:48",
+   "text": "yeah feed"
+  },
+  {
+   "who": "Kuro",
+   "time": "2026-11-02T20:10:00",
+   "text": "gg im muting you all"
+  },
+  {
+   "who": "Dova",
+   "time": "2026-11-02T20:10:10",
+   "text": "pls just play"
+  },
+  {
+   "who": "Kuro",
+   "time": "2026-11-02T20:10:15",
+   "text": "muted. gl"
+  }
+ ],
+ "expected": {
+  "T": 5,
+  "T_prime": [
+   [
+    6,
+    "sarcasm"
+   ]
+  ],
+  "I": 7,
+  "I_more": [
+   10
+  ],
+  "E": 8,
+  "B": 12,
+  "D": [
+   9,
+   13
+  ],
+  "stage": 3,
+  "patterns": [
+   "TLT",
+   "SCG"
+  ]
+ }
+}
