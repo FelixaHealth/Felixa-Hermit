@@ -59,7 +59,7 @@ def run_case(case: Mapping, backend: str, model: str) -> dict:
     try:
         prepared = pipeline.prepare(messages_of(case)); caller = E.make_caller(backend)
         res = asyncio.run(hermit_reader.read_chat(prepared, model=model, engine="ollama" if backend == "fake" else backend, consent=True, caller=caller, layers=("escalation", "tension"), escalation_options=SETTINGS["escalation"], tension_prompt=SETTINGS["tension_prompt"]))
-        info = hermit_reader.fem_reader_info(res, model, who_presses="who_presses" in SETTINGS["escalation"]); fem_off = fem_adapter.run_safe(prepared, [], None, "standard", info, True)
+        info = hermit_reader.fem_reader_info(res, model, who_presses="who_presses" in SETTINGS["escalation"], banter_guard="banter_guard" in SETTINGS["escalation"]); fem_off = fem_adapter.run_safe(prepared, [], None, "standard", info, True)
         if fem_off.get("status") != "read": return {"id": case["id"], "error": "FEM did not read this chat"}
         ok = [n for n, s in res.status.get("tension", {}).items() if s == "ok"]; texts = {m["n"]: m["text"] for m in prepared and fem_adapter.fem_messages(prepared)}
         sig = T.usable_signals(res.tension, texts, fem_adapter.is_banter)

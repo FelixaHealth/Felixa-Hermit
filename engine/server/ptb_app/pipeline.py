@@ -1270,7 +1270,7 @@ def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], No
         codes = Counter(); [codes.update(c.get("reasons", {})) for c in res.coverage.values()]
         err = res.info.get("refused") or getattr(caller, "last_error", None) or (codes.most_common(1)[0][0] if codes else "call_failed")
         raise AnalysisError(err, plain(err))
-    st = {**st, "req": {**st["req"], "hermit_fem": hermit_reader.fem_reader_info(res, model, who_presses="who_presses" in esc_opts)}, "mode": "screening"}      # FEM reads the escalation candidates Hermit proposed (the checker still checks each one); the second look below is one read, so the run says Screening
+    st = {**st, "req": {**st["req"], "hermit_fem": hermit_reader.fem_reader_info(res, model, who_presses="who_presses" in esc_opts, banter_guard="banter_guard" in esc_opts)}, "mode": "screening"}      # FEM reads the escalation candidates Hermit proposed (the checker still checks each one); the second look below is one read, so the run says Screening
     ai, look = hermit_second_look(st, res, reading, caller, say, tell); checks = check_plan = None
     cand = candidates(st, "final", ai, reading)
     checks, check_plan, look = hermit_checks(st, cand, ai, checks, check_plan, look, caller, say, tell)
