@@ -9031,9 +9031,9 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
 html.hm #hm-busy{--hba:#dc9a4a}
 #hm-busy[hidden]{display:none}
 #hm-busy.hb-on{opacity:1}
-#hm-busy .hb-mark{position:relative;flex:0 0 auto;width:52px;height:52px;display:flex;align-items:center;justify-content:center}
-#hm-busy .hb-ring{position:absolute;left:-3px;top:-3px;right:-3px;bottom:-3px;border-radius:50%;border:1.5px solid transparent;border-top-color:var(--hba);border-right-color:rgba(220,154,74,.35);animation:hbSpin 1.5s linear infinite}
-#hm-busy .hb-logo{width:46px;height:46px;border-radius:50%;object-fit:cover;animation:hbPulse 2.2s ease-in-out infinite}
+#hm-busy .hb-mark{position:relative;flex:0 0 auto;width:54px;height:54px;border-radius:50%;background:#0b0a09;box-shadow:0 0 0 1px rgba(236,198,128,.28),0 3px 10px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;animation:hbGlow 2.4s ease-in-out infinite}
+#hm-busy .hb-ring{position:absolute;left:-4px;top:-4px;right:-4px;bottom:-4px;border-radius:50%;border:1.5px solid transparent;border-top-color:var(--hba);border-right-color:rgba(220,154,74,.35);animation:hbSpin 1.5s linear infinite}
+#hm-busy .hb-logo{width:44px;height:44px;border-radius:50%;object-fit:cover;transform-origin:50% 60%;animation:hbBob 2.4s ease-in-out infinite}
 #hm-busy .hb-txt{min-width:0;flex:1}
 #hm-busy .hb-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 #hm-busy .hb-line{min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:13.5px;line-height:1.4;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink,#1f1e1d)}
@@ -9051,9 +9051,11 @@ html.hm #hm-busy .hb-log b{color:#6fcf97}
 #hm-busy .hb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @keyframes hbSpin{to{transform:rotate(360deg)}}
 @keyframes hbPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes hbBob{0%,100%{transform:translateY(0) rotate(-3.5deg) scale(1)}50%{transform:translateY(-1.5px) rotate(3.5deg) scale(1.06)}}
+@keyframes hbGlow{0%,100%{box-shadow:0 0 0 1px rgba(236,198,128,.28),0 3px 10px rgba(0,0,0,.28)}50%{box-shadow:0 0 0 1px rgba(236,198,128,.6),0 0 14px rgba(220,154,74,.5)}}
 @keyframes hbBlink{to{visibility:hidden}}
 @keyframes hbIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#hm-busy{transition:none}#hm-busy .hb-bar i{transition:none}#hm-busy .hb-ring,#hm-busy .hb-logo,#hm-busy .hb-line .cur,#hm-busy .hb-log div{animation:none}}
+@media (prefers-reduced-motion:reduce){#hm-busy{transition:none}#hm-busy .hb-bar i{transition:none}#hm-busy .hb-mark,#hm-busy .hb-ring,#hm-busy .hb-logo,#hm-busy .hb-line .cur,#hm-busy .hb-log div{animation:none}}
 </style>
 <div id="hm-busy" hidden>
   <div class="hb-mark" aria-hidden="true"><span class="hb-ring"></span><img class="hb-logo" id="hb-logo" alt=""></div>
