@@ -63,7 +63,7 @@ Five come from the original Felixa attribute list (13 attributes in `felixa_clas
 |---|---|---|---|
 | TS-01 | upset | Neurotic | hurt, worry, spiralling or self-blaming wording, over-apologising, "I always mess up", "never mind, forget it" |
 | TS-02 | irritated | Agitated | sharp short reply, capitals words, runs of ! or ?, "whatever", "seriously?", "again?" |
-| TS-03 | sarcasm | Sarcasm | veiled dig, sulky agreement, "sure, if you say so", "great, thanks a lot", agreement wording with a negative tone, passive-aggressive attempt |
+| TS-03 | sarcasm (owner-confirmed as a T indicator; covert sarcasm that names no one is tension, sarcasm that mocks a named or addressed person is contempt, I) | Sarcasm | veiled dig, sulky agreement, "sure, if you say so", "great, thanks a lot", agreement wording with a negative tone, passive-aggressive attempt |
 | TS-04 | dismissive | Ignorant | off-topic answer, ignores the question, shrugs it off, "nobody asked" with no insult |
 | TS-05 | self_centred | Ego-centric | turns it to oneself, "what about me", claims the spotlight, derails to own problem |
 | TS-06 | confused | new | "what do you mean?", "why are you saying that?", "are you mad?", "did I do something?" |

@@ -38,6 +38,8 @@ Status codes: R = research verified (section 1), P = practice shown, none = not 
 | Reaction kinds (12 families) | frameworks named from memory (GoEmotions, Plutchik, Ekman, Rusbult, fight-flight-freeze-fawn): not fetched or verified here | none | not in the prompt |
 | Banter guard | R (esports and banter studies) | one made-up banter chat set: no new false T | hold |
 
+**Owner decisions recorded against the research (2026-12-01).** Sarcasm stays a T indicator although Gottman files mocking sarcasm under contempt; the border is: covert sarcasm that names no one is T, sarcasm aimed at a named or addressed person is I. Research: partial and mixed. Practice: pending. It enters the prompt only when the practice test of this border passes.
+
 ## 3. What confirmation requires (the plan)
 1. **Research.** For every indicator marked "none" or "partial", find sources that support or contradict it. A source counts only when its claim is quoted and the link is kept here. When nothing is found, say so and keep the indicator out of the prompt.
 2. **Practice, per indicator.** Build chats whose expected result is known by construction: for each indicator, positive cases (the indicator present, with its reaction), negative cases (a look-alike that must not fire), and a baseline case (an always-terse sender, banter, a night gap). Run the engine, count hits and false alarms per indicator, and report them next to the research.
