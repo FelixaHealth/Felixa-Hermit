@@ -288,3 +288,18 @@ def test_hate_wording_a_threat_a_call_to_exclude_and_an_unanswered_jab_are_never
 def test_the_banter_guard_never_raises_and_keeps_everything_else():
     assert BG.guard_banter([cand(9, ["ESC-02"], 2, "P2")], [{"n": 1, "speaker": "A", "text": "x"}]) == [cand(9, ["ESC-02"], 2, "P2")] and BG.guard_banter("x", None) == []
     assert BG.guard_banter([cand(1, ["BND"], 0, "P2"), cand(2, ["ESC-14"], 0, "P1")], [{"n": 1, "speaker": "A", "text": "lol"}, {"n": 2, "speaker": "B", "text": "haha"}]) == [cand(1, ["BND"], 0, "P2"), cand(2, ["ESC-14"], 0, "P1")]
+
+
+# ---- the request ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+def test_the_new_engine_options_parse_and_work_with_the_hermit_reader_only(client):
+    from pydantic import ValidationError
+    from ptb_app.main import EngineIn
+    ok = EngineIn(key="claude_cli", reader="hermit", banter_guard=True, spam_not_attack=True, who_presses=True, action_fixes=True, tension_prompt="v1")
+    assert (ok.banter_guard, ok.spam_not_attack, ok.who_presses, ok.action_fixes, ok.tension_prompt) == (True, True, True, True, "v1")
+    left_out = EngineIn(key="claude_cli", reader="hermit"); assert (left_out.banter_guard, left_out.spam_not_attack, left_out.who_presses, left_out.action_fixes, left_out.tension_prompt) == (None,) * 5
+    with pytest.raises(ValidationError): EngineIn(key="claude_cli", reader="hermit", tension_prompt="v3")
+    up = client.post("/api/demo?chat=gaming").json()
+    for opt in ("banter_guard", "spam_not_attack", "who_presses", "action_fixes"):
+        r = client.post("/api/analyse", json={"upload_id": up["upload_id"], "timeframe": {"mode": "all"}, "volume": {"mode": "all"}, "sensitivity": "very_sensitive", "engine": {"key": "claude_cli", "consent_cloud": True, opt: True}, "context": {"key": "workplace", "areas": []}, "tracks": []})
+        assert r.status_code == 400 and "options_need_hermit" in r.text, opt

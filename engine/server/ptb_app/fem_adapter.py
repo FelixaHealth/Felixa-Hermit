@@ -130,8 +130,8 @@ def guard_ai(extra: Sequence[Mapping], msgs: Sequence[Mapping]) -> list[dict]:
 
 
 def _pressure_flags_by_label(flags: Sequence[Mapping], prepared: Sequence[Mapping]) -> list[Mapping]:
-    """The engine's pressure flags (ESC-04: F02, F03, F04, K01) name their target by the speaker's own name, and the candidates are made with the run's labels (P1, P2 ...), so the target was lost and the flag listed the target's own
-    messages as pressure (case 9: the person who refused was marked). With the option `who_presses` the target is given as its label, so flag_candidates leaves the target's own messages out."""
+    """The engine's pressure flags (ESC-04: F02, F03, F04, K01) name their target by the speaker's own name, and the candidates are made with the run's pseudonyms (P1, P2 ...), so the target was lost and the flag listed the target's own
+    messages as pressure (case 9: the person who refused was marked). With the option `who_presses` the target is given as its pseudonym, so flag_candidates leaves the target's own messages out."""
     names = {m.get("speaker"): m["label"] for m in prepared if m.get("speaker")}; labels = set(names.values()); out: list[Mapping] = []
     for f in flags:
         t = f.get("target")
