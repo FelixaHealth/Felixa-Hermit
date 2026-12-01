@@ -6,7 +6,7 @@
 
 ## 1. How to use the list
 1. A reaction counts as T′ only after a T and only when its signs appear in a reply, in a later message, or in the sender's own message as an action indicator (TA-8). A visible sign is required. Do not guess hidden feelings.
-2. **Kind and fine label.** Each message gets one **kind** (the 12 families below) and, when clear, one fine label (the reaction name). The kind is what training and scoring use. The fine label is optional and helps raters and the engine.
+2. **Kind and fine label.** Each message gets one **kind** (the 12 families below) and, when clear, one fine label (the reaction name). The kind is what training and scoring use. The fine label is optional and helps the engine.
 3. **Strength 1 to 3.** 1: one weak cue or hedged. 2: clear. 3: strong (capitals, repetition, several cues, or very explicit wording).
 4. **One kind per message.** If two show, mark the clearer one and note the other as a second label.
 5. **Reaction or attack.** If the reply blames, belittles or threatens a person, it is an incident (I). T′ stays for reactions that do not attack. Angry, indignant and counter-blaming replies cross the line when they name and attack the person.

@@ -20,8 +20,8 @@ Most tools look for toxic words, so they react after the damage. T and I show up
 
 ## What is solid and what is not
 
-Measured on made-up chats, the local model finds the first toxic message within one message of Claude's answer about 70 to 80 percent of the time. It almost never finds the escalation point E: Claude agrees with itself on 3 test chats, and no local reader got one exactly right. Only 12 of the 39 patterns have a step for each of T, I and E, so some patterns never reach an escalation point. Everything above rests on made-up chats and Claude's labels. No human has confirmed where E falls.
+Measured on made-up chats, the local model finds the first toxic message within one message of Claude's answer about 70 to 80 percent of the time. It almost never finds the escalation point E: Claude agrees with itself on 3 test chats, and no local reader got one exactly right. Only 12 of the 39 patterns have a step for each of T, I and E, so some patterns never reach an escalation point. Everything above rests on made-up chats and Claude's own reading. Where E falls is not yet confirmed by research or tested in practice.
 
 ## Is the plan right?
 
-Yes, with one addition. Defining escalation first gives the model something to learn and something to measure. The definition also has to survive people: three raters mark T, I, E and B on the same chats, and we check that they agree with each other and with the AI. If people disagree about where E falls, the definition needs fixing before any retraining helps. This is the research step in `docs/STUDY_PROTOCOL.md`.
+Yes, with one addition. Defining escalation first gives the model something to learn and something to measure. The definition also has to hold up twice: each indicator needs research evidence behind it, and each needs a test in practice, where the engine reads chats whose expected result is known by construction and then real chats. An indicator that fails either test stays out of the algorithm until it is fixed.
