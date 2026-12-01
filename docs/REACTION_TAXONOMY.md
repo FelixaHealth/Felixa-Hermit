@@ -2,7 +2,7 @@
 
 **Purpose.** A reaction is what the next person shows when a message cools the mood or sets them off. It is marked T′ with a kind. This list is meant to cover **any occasion**: games, romantic relationships, family, friends, work, customer service, online communities. Context filters (game, romantic, work) come after this list is confirmed.
 
-**How it was built.** I wrote it from well-known frameworks, from memory, not fetched this session: the GoEmotions taxonomy (27 emotions such as annoyance, confusion, disappointment, embarrassment, nervousness, remorse, sadness, surprise), Plutchik's emotion wheel and Ekman's basic emotions (anger, fear, sadness, disgust, surprise, joy), the Gottman four horsemen (criticism, contempt, defensiveness, stonewalling), Rusbult's exit-voice-loyalty-neglect, the fight, flight, freeze and fawn responses, and the original Felixa attributes. The grouping into 12 families and the exact text signs are mine. Nothing here is validated on real chats.
+**How it was built.** I wrote it from well-known frameworks: the GoEmotions taxonomy (27 emotions plus neutral: admiration, amusement, anger, annoyance, approval, caring, confusion, curiosity, desire, disappointment, disapproval, disgust, embarrassment, excitement, fear, gratitude, grief, joy, love, nervousness, optimism, pride, realization, relief, remorse, sadness, surprise), Plutchik's eight primary emotions (joy, trust, fear, surprise, sadness, disgust, anger, anticipation), Ekman's basic emotions (anger, surprise, disgust, enjoyment, fear, sadness, plus contempt), the Gottman four horsemen (criticism, contempt, defensiveness, stonewalling), Rusbult's exit-voice-loyalty-neglect, the fight, flight, freeze and fawn responses, and the original Felixa attributes. The framework lists were checked in the research pass (`docs/T_EVIDENCE.md`, section 5). Of the 57 fine reactions, 22 have an exact or near counterpart in a published framework and 35 are this project's own. The grouping into 12 families and the exact text signs are the project's own, with no framework behind the grouping. Nothing here is validated on real chats.
 
 ## 1. How to use the list
 1. A reaction counts as T′ only after a T and only when its signs appear in a reply, in a later message, or in the sender's own message as an action indicator (TA-8). A visible sign is required. Do not guess hidden feelings.
@@ -157,14 +157,14 @@ Doubts honesty or loyalty.
 | Fight (counter-attack) | blame, insult, threat | I, then E if it raises or hits back |
 | Flight (withdraw) | curt, leaving, silent, stonewalling | T′ `withdrawn`; B if the exchange stops working after a fight |
 | Freeze (go blank, shut down) | numb, flat, one-word | T′ `withdrawn` or `sad_resigned` |
-| Fawn (appease) | placating, pleading, over-explaining | T′ `appeasing`; pleading after a no is pressure (I) from the pursuer |
-| Flood (burst) | many messages in a row, repetition | action indicator TA-9 or TA-10 |
-| Gottman: criticism / contempt | blame of a person, mockery | I and E |
+| Fawn (appease) | placating, pleading, over-explaining | T′ `appeasing`; pleading after a no is pressure (I) from the pursuer. Fawn is a clinical label with a thin evidence base; no original source was found |
+| Message burst (not one of the four fight, flight, freeze and fawn responses; Gottman's flooding is physiological overwhelm, not a burst of messages) | many messages in a row, repetition | action indicator TA-9 or TA-10 (no supporting research found for either) |
+| Gottman: criticism / contempt | blame of a person, mockery. Gottman also files mocking sarcasm and eye-rolling under contempt | I and E; the split of F8 (sarcastic, passive-aggressive) from contempt is this project's own line |
 | Gottman: defensiveness | defensive family F7 | T′ `defensive` |
 | Gottman: stonewalling | F10 | T′ `withdrawn` |
-| Rusbult: exit | leaving, ending | B |
-| Rusbult: voice | states the problem | usually the action, not a reaction |
-| Rusbult: loyalty | waits, hopes, says "it will be fine" | T′ `sad_resigned` or `appeasing` |
+| Rusbult: exit | leaving, ending, and also abusing or screaming at the partner | B for leaving; I for the abuse |
+| Rusbult: voice | states the problem; it is a response to dissatisfaction | the action, or a reaction when it answers something |
+| Rusbult: loyalty | waits, hopes, says "it will be fine" | hard to see in text, so a weak mapping to T′ `sad_resigned` or `appeasing` |
 | Rusbult: neglect | lets it decay, ignores | T′ `withdrawn`, TA-20, TA-23 |
 
 ## 5. How the 12 kinds relate to the original six
