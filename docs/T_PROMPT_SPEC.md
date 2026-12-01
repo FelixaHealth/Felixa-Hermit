@@ -147,7 +147,14 @@ Rule for the reader: when a pattern's T step appears, and the next person shows 
 Only the closed codes. Message numbers must exist. A message not read is "not read", never calm. T′ only after T.
 
 ## 10. Limits and what is not proven
-- No human has rated T or T′ yet. The numbers in section 3 are UNTUNED starting values. The six kinds are not validated on game chat.
+- No human has rated T or T′ yet. The numbers in sections 3 and 3b are UNTUNED starting values. The six kinds are not validated on game chat.
 - On 23 made-up chats the tension layer raised exact T from 7 or 8 to 12 or 14 of 23, with no new false T on banter (made-up chats, one writer, Haiku). Claude's own scores are consistency, not accuracy.
+- **First read of a real chat (800 messages over four years, 2026-12-01, unfinished snapshot of the layer):** the engine placed a T in 75 of 145 exchanges and 146 T′ tags (upset 63, irritated 35, sarcasm 28, dismissive 10, confused 9, self-centred 1). That looks like over-calling. The first T was a false one: a reply 7.5 hours later across a night fired TA-7 (late reply). Lessons now in the spec: measure delays inside one exchange and skip sleeping hours; judge T on the strength of the indicator, not on its presence; a curt "Kk" is TA-1, not sarcasm.
 - Reading emotions is inference. Only visible wording and replies count.
 - When a veiled dig is itself the sting, the rule places T one message earlier on the message before. The owner has not decided whether that is right.
+- The additional indicators in section 3b are proposals, not confirmed.
+
+## 11. Status of the build (2026-12-01)
+- Engine: the tension layer, the code rules for TA-1, TA-3, TA-6, TA-7 and the T rule are in a draft pull request, OFF by default. TA-2, TA-4, TA-5 and the section 3b indicators are not built yet. The sleeping-gap rule is not built yet.
+- Teach module: the T′ mark with its six kinds, and the new T help text, are in a draft pull request. Raters mark T and T′ by hand; the same marks feed training.
+- Training prompt: SYSTEM_V2 carries the action-reaction wording and a T′ paragraph. The old prompt stays the default so earlier models and baselines remain comparable.
