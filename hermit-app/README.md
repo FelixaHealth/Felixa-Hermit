@@ -92,6 +92,16 @@ Adding a member asks for a name, an email, a role and the environments they can 
 
 Step 1 of an environment offers Romantic next to Gaming, Business, Workplace, Research, Learning and Community, and the Frame step lists it with its kinds of relationship (dating, partners, married or engaged, ex-partners, long distance). It adds one sensitivity step. The Rules step then shows a Relationship context form (how long and how they met, where the relationship is now, important history, shared life, agreed boundaries, hopes for these conversations). "Research with AI" reads that text as a source ("Relationship context") and summarises it in the profile rows. Only the parts that are filled in are used.
 
+## Easier to read, icons, and a question before every save or removal
+
+- Choosing a page in the side menu closes the menu on a computer (the menu button brings it back) and on a phone.
+- Text is 1 to 3 px bigger everywhere, rows are taller (they were 28 px) and buttons are at least 40 px.
+- Buttons are icons with a tooltip and an accessible name: Back, Next, Save, Cancel, Open, Edit, Remove, Add, and the tick and cross that answer a question. About and Install moved into the Settings menu.
+- Every Save and every removal asks first: the wizard (Save, Confirm, Cancel after a change), profile rows, rules, pasted sources, draft rows, policies. Only an edited policy and the wizard asked nothing before.
+- The Environment profile shows its groups only when there are rows, written by AI or by the person (kind Y, "written by you"). Each row has a pencil and a minus. Without rows it shows one card with two icons: research with AI, or write a row yourself.
+- The working Hermit is an SVG whose legs step, claws tap a tablet and eyes look around. It stands still when the system asks for reduced motion.
+- In the analysis flow the period (step 2) now limits the messages the in-app reader reads (the whole chat, last 7 days, last 24 hours, or dates), the new folder for a run can be named, and step 5 (Run) is aligned.
+
 ## Hosting on GitHub Pages (installable app)
 
 `.github/workflows/hermit-pages.yml` publishes the app to GitHub Pages whenever the app files on `main` change (or when it is started by hand under Actions > hermit-app-pages > Run workflow). It publishes only what the app needs, assembled by `hermit-app/make_site.sh`: `index.html`, `manifest.webmanifest`, `sw.js` and the three icons. Nothing else from the repository is published (no scripts, demo chat, figures or engine).
