@@ -39,4 +39,4 @@ A pattern is a typical route through the marks (pressure after a refusal, blame 
 - Any accuracy figure for escalation points.
 
 ## What closes the gap
-Each indicator is confirmed in two ways: research evidence (a source that supports it, listed in `docs/T_EVIDENCE.md`) and a test in practice (the engine run on chats where the expected result is known by construction, then on real chats). An indicator that fails either stays out of the prompt.
+Each indicator enters the algorithm when either of two kinds of support exists (both is stronger): research evidence (a source that supports it, listed in `docs/T_EVIDENCE.md`) and a test in practice (the engine run on chats where the expected result is known by construction, then on real chats). An indicator that fails either stays out of the prompt.

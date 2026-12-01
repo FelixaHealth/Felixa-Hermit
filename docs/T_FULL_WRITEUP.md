@@ -8,7 +8,7 @@ Tension is the first moment a conversation turns cold, or turns tense for the ne
 Two cases follow. A clear cooling action with no reaction yet stands as T on its own. A reply that shows a reaction to a message that looks neutral on the surface puts T on that earlier message, because that message set it off. The sender's intent does not matter: a message can trigger someone without meaning to.
 
 ## 2. What the mood cools means (the action side)
-A message is colder than the exchange before it, in a way a reader can point to, measured against the sender's own last 5 messages in this chat. The numbers are starting values. They are not confirmed: each needs research support and a test in practice (`docs/T_EVIDENCE.md`).
+A message is colder than the exchange before it, in a way a reader can point to, measured against the sender's own last 5 messages in this chat. The numbers are starting values. Each enters the algorithm when research and/or a practice test supports it (`docs/T_EVIDENCE.md`).
 
 | Code | Indicator | Exact signs |
 |---|---|---|

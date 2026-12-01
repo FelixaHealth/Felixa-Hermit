@@ -2,7 +2,7 @@
 
 One document with everything about T: the definition, the decision procedure, the indicators, the tense attributes and the passive-aggressive signs, the reactions, the link to the 39 patterns, the evidence status, the build status, and the exact prompts. It joins `docs/T_PROMPT_SPEC.md`, `docs/T_EVIDENCE.md`, `docs/REACTION_TAXONOMY.md` and `docs/TENSION_SIGNALS.md` as they stood when this file was written. When they change, this file is rebuilt from them.
 
-**Status. Read this first.** Under the owner's rule, an indicator goes into the algorithm prompt only when it is confirmed in research and in practice. **Nothing is fully confirmed yet.** Section 12 lists the research verified so far and the practice results. Sections 3b and 13 are proposals. The thresholds are untuned starting values. The prompts in section 14 are given as they are in the code and as a proposal; the proposal is untested.
+**Status. Read this first.** Under the owner's rule (revised 2026-12-01), an indicator goes into the algorithm prompt when practice and/or research supports it; support from either is enough, both is stronger, and contradicting evidence blocks it. **Seven of the T indicators have research support today (TA-1, 3, 4, 6, 11, 15, 20), so they qualify; practice results per indicator are still pending.** Section 12 lists the research verified so far and the practice results. Sections 3b and 13 are proposals. The thresholds are untuned starting values. The prompts in section 14 are given as they are in the code and as a proposal; the proposal is untested.
 
 ## 0. Escalation and its stages
 
@@ -219,7 +219,7 @@ Rule for the reader: when a pattern's T step appears, and the next person shows 
 Only the closed codes. Message numbers must exist. A message not read is "not read", never calm. T′ only after T.
 
 ## 10. Limits and what is not proven
-- **Status: nothing in this spec is fully confirmed yet.** Each indicator needs support from research and a test in practice. `docs/T_EVIDENCE.md` lists what is confirmed and what is not. The numbers in sections 3 and 3b are UNTUNED starting values. The six kinds are not tested on game chat.
+- **Status:** an indicator enters the prompt when practice and/or research supports it. Seven T indicators have research support today (TA-1, 3, 4, 6, 11, 15, 20); the rest wait for practice results or further research. `docs/T_EVIDENCE.md` lists what is confirmed and what is not. The numbers in sections 3 and 3b are UNTUNED starting values. The six kinds are not tested on game chat.
 - On 23 made-up chats the tension layer raised exact T from 7 or 8 to 12 or 14 of 23, with no new false T on banter (made-up chats, one writer, Haiku). Claude's own scores are consistency, not accuracy.
 - **First read of a real chat (800 messages over four years, 2026-12-01, unfinished snapshot of the layer):** the engine placed a T in 75 of 145 exchanges and 146 T′ tags (upset 63, irritated 35, sarcasm 28, dismissive 10, confused 9, self-centred 1). That looks like over-calling. The first T was a false one: a reply 7.5 hours later across a night fired TA-7 (late reply). Lessons now in the spec: measure delays inside one exchange and skip sleeping hours only while no tension is present; judge T on the strength of the indicator, not on its presence; a curt "Kk" is TA-1, not sarcasm.
 - Reading emotions is inference. Only visible wording and replies count.
@@ -357,6 +357,6 @@ Example answer: {"seen":0,"r":[{"n":-3,"t":[]},{"n":-2,"t":[{"c":"TS-02","k":1}]
 
 ## 16. How to apply this to the algorithm
 1. Keep the tension layer OFF until the practice test of each indicator passes and research supports it.
-2. Put into the prompt only the indicators that pass both. Everything else stays in this document as a proposal.
+2. Put into the prompt the indicators that research and/or practice supports and that nothing contradicts. Everything else stays in this document as a proposal.
 3. Delays are code rules, not prompt text: measure inside one exchange, skip sleeping hours only while no tension is present.
 4. Re-measure on made-up chats with a known expected result, then look at a real chat, after every change to a prompt or a threshold.
