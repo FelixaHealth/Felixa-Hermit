@@ -21,6 +21,17 @@
 - **Does not count:** a polite disagreement; one "ok" in a fast chat when the next reply stays warm; an attack (that is I); the first message of the chat (no past to compare with).
 - **Example (continued):** `1 Sam: can you send the files today? 2 Alex: sure 3 Sam: great, thanks 4 Alex: I told you I'm busy. 5 Sam: it's the third time I'm asking.` T is message 4 (a limit, nobody attacked yet). A second example: `1 Ann: did you read my draft? 2 Bob: yes. 3 Ann: and? 4 Bob: it's fine. 5 Ann: fine?? ok.` T is message 4: it lands badly with Ann and message 5 shows it.
 
+## T′ (T-prime): the tense reaction after T (owner addition, 2026-12-01)
+- **What it is:** a message that shows a tense signal after T. It is the visible reaction, or the tension continuing. It is marked with its kind: T′(upset), T′(irritated), T′(sarcasm), T′(dismissive), T′(self-centred), T′(confused). The kinds are the six tense signals in `docs/TENSION_SIGNALS.md` (from the original Felixa attributes Neurotic, Agitated, Sarcasm, Ignorant, Ego-centric, plus confused).
+- **Test:** does this message show a tense signal in reaction to the trigger, or while the tension is still there?
+- **Rules:**
+  1. T′ comes strictly after T. The first T′ is normally the reply that proves T, within 3 messages of the trigger. Without a T there is no T′: the first message that shows a tense signal becomes T itself.
+  2. T′ repeats. Later T′ marks show the tension continuing, also after a calming step (D) when the person is still triggered ("fine, sorry, whatever").
+  3. One kind per T′. If a message shows two signals, mark the clearer one.
+  4. A message can carry T′ together with I, E or D: a sarcastic dig is I and T′(sarcasm); "ok, sorry, whatever" is D and T′(irritated). T′ never sits on the T message.
+  5. T′ does not change the stage or the level by itself. It is evidence that T was real.
+- **Example (continued from T):** `1 Ann: did you read my draft? 2 Bob: yes. 3 Ann: and? 4 Bob: it's fine. 5 Ann: fine?? ok. 6 Bob: sorry, I'm just tired. 7 Ann: whatever. 8 Ann: you never really read it.` T is message 4. T′(confused) or T′(irritated) is message 5. D is message 6. T′(irritated) is message 7. I is message 8.
+
 ## I: incident (a person becomes the target)
 - **Test:** is a person now blamed, belittled, pressured against a clear no, or threatened?
 - **Counts:** an insult or blame aimed at a person; criticism of the person and not the task; asking again right after a clear no; going past a stated limit; a threat or an if-then demand.

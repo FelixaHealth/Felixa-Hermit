@@ -8,6 +8,7 @@ Two phrases from an earlier wording went too far: "each step makes the next more
 
 ## The five marks
 - **T, tension:** the mood cools and nobody is attacked (a no, a flat reply, a deflection, an unanswered question). Owner addition: T is also the moment the next person may feel triggered, shown by a visible tense signal in their reply: upset or anxious, irritated, passive-aggressive or sarcastic, dismissive or off-topic, self-centred, or confused. Five of these come from the original Felixa attribute list (Neurotic, Agitated, Sarcasm, Ignorant, Ego-centric); confusion is new. The trigger message is the one marked, whatever the sender meant. Details: `docs/TENSION_SIGNALS.md`.
+- **T′ (T-prime), the tense reaction:** a later message that shows a tense signal after T, marked with its kind (upset, irritated, sarcasm, dismissive, self-centred, confused). It repeats, also after a calming step when the person is still triggered, and it can share a message with I, E or D.
 - **I, incident:** a person is blamed, belittled, threatened, or pressed against a clear no.
 - **E, escalation point:** the other side hits back, the attacker raises it, or others join.
 - **B, breakdown:** the exchange stops working (leaving, open abuse, going silent after a fight).
