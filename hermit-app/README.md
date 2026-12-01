@@ -75,6 +75,10 @@ When the page is opened inside Claude (as an artifact) there is no Python engine
 - **With the engine running** (`engine/run.sh`) the page uses the engine as before; the built-in reader stays off.
 - **Code:** the `HermitReader` script at the end of `index.html`.
 
+## The "Hermit at work" indicator
+
+While the engine or Claude works, a small animated Hermit shows in the place where the work happens (under the upload box, above the run status, under the Pattern Map status line, or beside the control that started it). It is part of the page, with no box, so it never covers other parts or text. It names the current step and shows progress in percent. The percent is real when the engine reports its stage and counts, or when the built-in reader works through windows, screenshots or text parts. When nothing reports progress (for example while a file is added) it is an estimate that rises slowly and never reaches 100% by itself; it jumps to 100% when the work is done.
+
 ## Hosting on GitHub Pages (installable app)
 
 `.github/workflows/hermit-pages.yml` publishes the app to GitHub Pages whenever the app files on `main` change (or when it is started by hand under Actions > hermit-app-pages > Run workflow). It publishes only what the app needs, assembled by `hermit-app/make_site.sh`: `index.html`, `manifest.webmanifest`, `sw.js` and the three icons. Nothing else from the repository is published (no scripts, demo chat, figures or engine).

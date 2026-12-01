@@ -9027,40 +9027,45 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
 </script>
 <!-- Hermit at work: while the engine or the AI is busy, a small card shows Hermit deciphering code, with the step it is on. It only watches for work; it changes nothing the app does. -->
 <style id="hm-busy-css">
-#hm-busy{position:fixed;left:50%;bottom:24px;z-index:4000;width:min(400px,calc(100vw - 24px));box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:12px 16px 12px 12px;border-radius:16px;border:1px solid rgba(236,198,128,.42);background:rgba(16,16,15,.95);box-shadow:0 10px 36px rgba(0,0,0,.55),0 0 28px rgba(220,154,74,.16);color:#f3f6fb;pointer-events:none;opacity:0;transform:translate(-50%,14px);transition:opacity .35s ease,transform .35s ease}
+#hm-busy{--hba:#b9741f;position:relative;z-index:1;display:flex;align-items:center;gap:14px;width:100%;max-width:560px;box-sizing:border-box;margin:12px 0;padding:0;border:0;background:none;box-shadow:none;color:var(--ink,#1f1e1d);text-align:left;pointer-events:none;opacity:0;transition:opacity .3s ease}
+html.hm #hm-busy{--hba:#dc9a4a}
 #hm-busy[hidden]{display:none}
-#hm-busy.hb-on{opacity:1;transform:translate(-50%,0)}
-#hm-busy .hb-mark{position:relative;flex:0 0 auto;width:64px;height:64px;display:flex;align-items:center;justify-content:center}
-#hm-busy .hb-ring{position:absolute;left:-3px;top:-3px;right:-3px;bottom:-3px;border-radius:50%;border:1.5px solid transparent;border-top-color:#ecc680;border-right-color:rgba(220,154,74,.45);animation:hbSpin 1.5s linear infinite}
-#hm-busy .hb-logo{width:56px;height:56px;border-radius:50%;object-fit:cover;filter:drop-shadow(0 0 8px rgba(220,154,74,.5));animation:hbPulse 2.2s ease-in-out infinite}
-#hm-busy .hb-txt{min-width:0;flex:1;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
-#hm-busy .hb-log{font-size:11.5px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:rgba(236,198,128,.5)}
+#hm-busy.hb-on{opacity:1}
+#hm-busy .hb-mark{position:relative;flex:0 0 auto;width:52px;height:52px;display:flex;align-items:center;justify-content:center}
+#hm-busy .hb-ring{position:absolute;left:-3px;top:-3px;right:-3px;bottom:-3px;border-radius:50%;border:1.5px solid transparent;border-top-color:var(--hba);border-right-color:rgba(220,154,74,.35);animation:hbSpin 1.5s linear infinite}
+#hm-busy .hb-logo{width:46px;height:46px;border-radius:50%;object-fit:cover;animation:hbPulse 2.2s ease-in-out infinite}
+#hm-busy .hb-txt{min-width:0;flex:1}
+#hm-busy .hb-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+#hm-busy .hb-line{min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:13.5px;line-height:1.4;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink,#1f1e1d)}
+#hm-busy .hb-line .ar{color:var(--hba);margin-right:6px}
+#hm-busy .hb-line i{font-style:normal;color:var(--hba)}
+#hm-busy .hb-line .cur{display:inline-block;width:.5em;height:1em;margin-left:2px;vertical-align:-2px;background:var(--hba);animation:hbBlink 1s steps(2,end) infinite}
+#hm-busy .hb-pct{flex:0 0 auto;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink,#1f1e1d)}
+#hm-busy .hb-bar{height:4px;margin:7px 0 6px;border-radius:2px;background:var(--line2,rgba(120,120,120,.28));overflow:hidden}
+#hm-busy .hb-bar i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,var(--hba),#ecc680);transition:width .35s ease}
+#hm-busy .hb-log{font-size:12px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2,#5b5a56)}
 #hm-busy .hb-log div{overflow:hidden;text-overflow:ellipsis;animation:hbIn .4s ease both}
-#hm-busy .hb-log b{font-weight:400;color:#6fcf97;margin-right:6px}
-#hm-busy .hb-line{font-size:14.5px;line-height:1.4;letter-spacing:.02em;white-space:nowrap;overflow:hidden;color:#f6efe2}
-#hm-busy .hb-line .ar{color:#dc9a4a;margin-right:6px}
-#hm-busy .hb-line i{font-style:normal;color:#dc9a4a}
-#hm-busy .hb-line .cur{display:inline-block;width:.55em;height:1em;margin-left:2px;vertical-align:-2px;background:#dc9a4a;animation:hbBlink 1s steps(2,end) infinite}
-#hm-busy .hb-code{margin-top:5px;font-size:11px;line-height:1.2;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:rgba(220,154,74,.62)}
+#hm-busy .hb-log b{font-weight:400;color:#2f9e63;margin-right:6px}
+html.hm #hm-busy .hb-log b{color:#6fcf97}
+#hm-busy .hb-code{margin-top:2px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:10.5px;line-height:1.2;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2,#5b5a56);opacity:.65}
 #hm-busy .hb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @keyframes hbSpin{to{transform:rotate(360deg)}}
 @keyframes hbPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
 @keyframes hbBlink{to{visibility:hidden}}
 @keyframes hbIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-@media (max-width:700px){#hm-busy{bottom:84px}}
-@media (prefers-reduced-motion:reduce){#hm-busy,#hm-busy.hb-on{transition:none}#hm-busy .hb-ring,#hm-busy .hb-logo,#hm-busy .hb-line .cur,#hm-busy .hb-log div{animation:none}}
+@media (prefers-reduced-motion:reduce){#hm-busy{transition:none}#hm-busy .hb-bar i{transition:none}#hm-busy .hb-ring,#hm-busy .hb-logo,#hm-busy .hb-line .cur,#hm-busy .hb-log div{animation:none}}
 </style>
 <div id="hm-busy" hidden>
   <div class="hb-mark" aria-hidden="true"><span class="hb-ring"></span><img class="hb-logo" id="hb-logo" alt=""></div>
-  <div class="hb-txt"><div class="hb-log" id="hb-log" aria-hidden="true"></div><div class="hb-line" id="hb-line" aria-hidden="true"></div><div class="hb-code" id="hb-code" aria-hidden="true"></div></div>
+  <div class="hb-txt"><div class="hb-top"><div class="hb-line" id="hb-line" aria-hidden="true"></div><span class="hb-pct" id="hb-pct" aria-hidden="true">0%</span></div><div class="hb-bar" aria-hidden="true"><i id="hb-fill"></i></div><div class="hb-log" id="hb-log" aria-hidden="true"></div><div class="hb-code" id="hb-code" aria-hidden="true"></div></div>
   <span class="hb-sr" id="hb-sr" role="status" aria-live="polite"></span>
 </div>
 <script>/* Hermit at work: the card above shows while the engine reads or the AI thinks, with the step it is on. It has its own script, so it can never stop the app from working. */
 (function(){
   var box=document.getElementById('hm-busy'); if(!box) return;
-  var logEl=document.getElementById('hb-log'), line=document.getElementById('hb-line'), code=document.getElementById('hb-code'), sr=document.getElementById('hb-sr'), logo=document.getElementById('hb-logo');
+  var logEl=document.getElementById('hb-log'), line=document.getElementById('hb-line'), code=document.getElementById('hb-code'), sr=document.getElementById('hb-sr'), logo=document.getElementById('hb-logo'), pctEl=document.getElementById('hb-pct'), fill=document.getElementById('hb-fill');
   var reduce=false; try{ reduce=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
-  var GL='01<>/\\|[]{}#$%&*+=?~ΛΣΔΩ', n=0, shown=false, shownAt=0, tShow=0, tHide=0, tDraw=0, tStep=0;
+  var GL='01<>/\\|[]{}#$%&*+=?~ΛΣΔΩ', n=0, shown=false, shownAt=0, tShow=0, tHide=0, tDraw=0, tStep=0, tPct=0, tSite=0, pct=0, realPct=-1, realAtP=0, realSpan=3, jobT0=0, kindNow='work', lastClick=null;
   /* what the app is doing, in plain steps. The engine reports its own steps while it analyses; the other waits go through a short list of steps. */
   var LISTS={
     add:['Adding your chat','Reading the messages','Finding who is speaking','Putting messages in order','Still working'],
@@ -9074,7 +9079,7 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
   };
   var MAPO={reading:'Reading your screenshots',preparing:'Getting the text reader ready',arranging:'Working out who said what'};
   var MAP={'Waiting to start':'Getting ready','Choosing the messages':'Choosing the messages','Checking for words about danger':'Analyzing conversations','Looking for named patterns':'Analyzing patterns','Looking for patterns':'Analyzing patterns','Reading with Hermit':'Analyzing escalation points','Writing the big picture':'Weighing the big picture','Writing the result':'Saving the result','Finding out how the chat is written':'Recognizing the chat format','Putting the messages in order':'Putting messages in order'};
-  var active=[], kind='work', li=0, cur='', done=[], detail='', realAt=0, t0=0, hold=0, pending='', lastGlitch=0;
+  var active=[], kind='work', li=0, cur='', done=[], detail='', realAt=0, t0=0, hold=0, pending='', lastGlitch=0, pinned=false;
   function rnd(){ return GL.charAt(Math.floor(Math.random()*GL.length)); }
   function esc(c){ return c==='<'?'&lt;':c==='>'?'&gt;':c==='&'?'&amp;':c; }
   function paintLog(){ logEl.textContent=''; for(var i=Math.max(0,done.length-2);i<done.length;i++){ var d=document.createElement('div'), t=document.createElement('b'); t.textContent='✓'; d.appendChild(t); d.appendChild(document.createTextNode(done[i])); logEl.appendChild(d); } }
@@ -9089,21 +9094,42 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
   function startDraw(){ if(reduce){ line.innerHTML='<span class="ar">›</span>'+esc(cur); paintCode(); return; } if(!tDraw) tDraw=setInterval(draw,70); draw(); }
   function stopDraw(){ if(tDraw){ clearInterval(tDraw); tDraw=0; } }
   function setStep(label){ if(!label||label===cur) return; if(cur&&done[done.length-1]!==cur) done.push(cur); if(done.length>8) done.shift(); cur=label; t0=Date.now(); lastGlitch=0; paintLog(); if(shown) startDraw(); }
-  function nextTimed(){ if(Date.now()-realAt<2600) return; var L=LISTS[kind]||LISTS.work; if(li<L.length-1){ li++; setStep(L[li]); } }
-  function setKind(k){ if(k===kind&&cur) return; kind=k; li=0; detail=''; if(Date.now()-realAt>=2600||!cur) setStep((LISTS[k]||LISTS.work)[0]); }
+  function nextTimed(){ if(pinned||Date.now()-realAt<2600) return; var L=LISTS[kind]||LISTS.work; if(li<L.length-1){ li++; setStep(L[li]); } }
+  function setKind(k){ if(k===kind&&cur) return; kind=k; li=0; if(!pinned) detail=''; if(!pinned&&(Date.now()-realAt>=2600||!cur)) setStep((LISTS[k]||LISTS.work)[0]); }
   function feed(j){ try{ var pr=j&&j.progress; if(!pr||!pr.stage||/^done$/i.test(pr.stage)) return; var st=String(pr.stage), head=st.split(/[:.]/)[0].trim(), rest=st.slice(head.length).replace(/^[:.\s]+|[.\s]+$/g,'');
-      realAt=Date.now(); detail=(pr.total>1&&pr.done>=0)?(Number(pr.done).toLocaleString('en-US')+' of '+Number(pr.total).toLocaleString('en-US')):rest; setStep(MAPO[head]||MAP[head]||head); }catch(e){} }
+      realAt=Date.now(); stageReal(head,pr); detail=(pr.total>1&&pr.done>=0)?(Number(pr.done).toLocaleString('en-US')+' of '+Number(pr.total).toLocaleString('en-US')):rest; setStep(MAPO[head]||MAP[head]||head); }catch(e){} }
+  /* ---- progress in percent: real when the engine or the reader reports it; otherwise an estimate that never reaches the end by itself ---- */
+  var TAU={add:3500,scrape:16000,ai:24000,ocr:18000,analyse:45000,save:1200,result:3000,work:12000};
+  var RNG={'Waiting to start':[0,3],'Finding out how the chat is written':[3,8],'Putting the messages in order':[8,12],'Choosing the messages':[12,18],'Checking for words about danger':[18,45],'Looking for named patterns':[45,70],'Looking for patterns':[45,70],'Reading with Hermit':[70,88],'Writing the big picture':[88,95],'Writing the result':[95,99],preparing:[0,5],reading:[5,85],arranging:[85,98]};
+  function setReal(p,span){ p=Math.max(0,Math.min(99,p)); if(p>=realPct){ realPct=p; realAtP=Date.now(); realSpan=span==null?3:Math.max(0,span); } }
+  function stageReal(head,pr){ var r=RNG[head]; if(!r) return; var has=pr&&pr.total>0&&pr.done>=0, f=has?Math.min(1,pr.done/pr.total):0; setReal(r[0]+(r[1]-r[0])*f,(r[1]-r[0])*(has?1/pr.total:0.5)); }
+  function progress(f,label,span,step){ try{ if(typeof f!=='number'||isNaN(f)) return; setReal(f*100,span==null?null:span*100); if(label) detail=String(label).slice(0,60); if(step){ pinned=true; setStep(String(step).slice(0,60)); } }catch(e){} }
+  function paintPct(){ var v=Math.round(pct); if(pctEl) pctEl.textContent=v+'%'; if(fill) fill.style.width=v+'%'; box.setAttribute('data-pct',v); }
+  function tickPct(){ if(pct>=100) return; var t=Date.now(), tgt; if(realPct>=0) tgt=realPct+realSpan*(1-Math.exp(-(t-realAtP)/20000)); else tgt=92*(1-Math.exp(-(t-jobT0)/(TAU[kindNow]||12000))); if(tgt>pct) pct=Math.min(tgt,99.4); paintPct(); }
+  /* ---- where it sits: in the place where the work is happening, never over the page ---- */
+  function vis(e){ return !!(e&&e.isConnected&&e.getClientRects().length); }
+  function slot(){ var e=document.getElementById('fz'); if(vis(e)) return [e,'afterend'];
+    e=document.getElementById('fl-rt'); if(vis(e)) return [e.closest('.an-done')||e,'beforebegin'];
+    e=document.getElementById('pm-src'); if(vis(e)) return [e,'afterend'];
+    e=lastClick; if(vis(e)){ var a=e, i, p, d; for(i=0;i<8&&a.parentElement;i++){ p=a.parentElement; d=getComputedStyle(p).display; if((d==='block'||d==='flow-root')&&p!==document.body&&p!==document.documentElement&&p.tagName!=='MAIN'&&p.id!=='hm-busy') return [a,'afterend']; a=p; } }
+    var s=[].slice.call(document.querySelectorAll('main > section')).filter(vis)[0]; return s?[s,'afterbegin']:null; }
+  function place(first){ if(!shown&&first!==true) return; var s=slot(); if(!s) return; var ref=s[0], pos=s[1];
+    var ok=box.isConnected&&((pos==='afterend'&&box.previousElementSibling===ref)||(pos==='beforebegin'&&box.nextElementSibling===ref)||(pos==='afterbegin'&&box.parentElement===ref&&ref.firstElementChild===box));
+    if(!ok){ try{ ref.insertAdjacentElement(pos,box); }catch(e){ return; } }
+    if(first===true){ try{ var r=box.getBoundingClientRect(); if(r.bottom<0||r.top>(window.innerHeight||800)) box.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'}); }catch(e){} } }
+  try{ document.addEventListener('click',function(e){ var t=e.target&&e.target.closest?e.target.closest('button,[role=button],input,label,a,select'):null; if(t&&!box.contains(t)) lastClick=t; },true); document.addEventListener('change',function(e){ if(e.target&&e.target.closest&&!box.contains(e.target)) lastClick=e.target; },true); }catch(e){}
   function show(){ tShow=0; if(shown||n<=0) return;
     try{ var src=document.querySelector('.mbar-logo'); if(src&&src.src&&logo.src!==src.src) logo.src=src.src; }catch(e){}
-    shown=true; shownAt=Date.now(); box.hidden=false; paintLog(); sr.textContent='Hermit is working: '+(cur||'getting ready')+'.'; startDraw();
-    if(!tStep) tStep=setInterval(nextTimed,2000); setTimeout(function(){ if(shown) box.classList.add('hb-on'); },20); }
-  function reset(){ cur=''; done=[]; detail=''; li=0; kind='work'; realAt=0; logEl.innerHTML=''; line.innerHTML=''; code.textContent=''; }
+    shown=true; shownAt=Date.now(); box.hidden=false; paintPct(); place(true); paintLog(); sr.textContent='Hermit is working: '+(cur||'getting ready')+'.'; startDraw();
+    if(!tStep) tStep=setInterval(nextTimed,2000); if(!tPct) tPct=setInterval(tickPct,250); if(!tSite) tSite=setInterval(place,500); setTimeout(function(){ if(shown) box.classList.add('hb-on'); },20); }
+  function reset(){ cur=''; done=[]; detail=''; li=0; kind='work'; realAt=0; pinned=false; pct=0; realPct=-1; paintPct(); logEl.innerHTML=''; line.innerHTML=''; code.textContent=''; }
   function hide(){ tHide=0; if(!shown||n>0) return; var wait=shownAt+1600-Date.now(); if(wait>0){ tHide=setTimeout(hide,wait); return; }
+    if(pct<100){ pct=100; realPct=100; paintPct(); tHide=setTimeout(hide,550); return; }
     shown=false; box.classList.remove('hb-on'); sr.textContent='';
-    setTimeout(function(){ if(!shown){ box.hidden=true; stopDraw(); if(tStep){ clearInterval(tStep); tStep=0; } reset(); } },380); }
-  function begin(k){ k=k||'work'; n++; active.push(k); if(tHide){ clearTimeout(tHide); tHide=0; } setKind(k); if(!shown&&!tShow) tShow=setTimeout(show,350); }
+    setTimeout(function(){ if(!shown){ box.hidden=true; stopDraw(); if(tStep){ clearInterval(tStep); tStep=0; } if(tPct){ clearInterval(tPct); tPct=0; } if(tSite){ clearInterval(tSite); tSite=0; } try{ document.body.appendChild(box); }catch(e){} reset(); } },380); }
+  function begin(k){ k=k||'work'; n++; active.push(k); kindNow=k; if(n===1&&!shown){ jobT0=Date.now(); pct=0; realPct=-1; } else if(pct>=100){ pct=0; realPct=-1; jobT0=Date.now(); } if(tHide){ clearTimeout(tHide); tHide=0; } setKind(k); if(!shown&&!tShow) tShow=setTimeout(show,350); }
   function end(k){ k=k||'work'; n=Math.max(0,n-1); var i=active.lastIndexOf(k); if(i>=0) active.splice(i,1); if(n===0){ if(tShow){ clearTimeout(tShow); tShow=0; if(!shown) reset(); } if(shown&&!tHide) tHide=setTimeout(hide,1200); } }
-  window.HermitBusy={begin:begin,end:end};
+  window.HermitBusy={begin:begin,end:end,progress:progress};
   /* the engine's slow calls: adding a file, starting an analysis, waiting for its result, reading a link, saving */
   function kindOf(u,m){ try{ if(/\/api\/upload(?:[?#]|$)/.test(u)||/\/api\/sources\/upload(?:[?#]|$)/.test(u)) return 'add';
       if(/\/api\/sources\/scrape(?:[?#]|$)/.test(u)) return 'scrape';
@@ -9137,6 +9163,7 @@ html.hm #flow #source .so-inl .so-drop span{color:var(--ink2)}
 (function(){
   var PL=null, ST={fn:null};
   function lib(){ if(!PL){ try{ PL=JSON.parse(document.getElementById('plib-src').textContent); }catch(e){ PL=[]; } } return PL; }
+  function prog(f,l,s,t){ try{ if(window.HermitBusy&&window.HermitBusy.progress) window.HermitBusy.progress(f,l,s,t); }catch(e){} }
   function wait(ms){ return new Promise(function(k){ setTimeout(k,ms); }); }
   function fail(m){ var e=new Error(m); e.hermit=true; return e; }
   function why(e){ var c=e&&e.code; if(c==='not_granted'||c==='sampling_disabled'||c==='capability_disabled') return 'Claude is not allowed here. Allow it when Claude asks, or open Hermit from claude.ai.'; if(c==='rate_limited') return 'Claude is busy or your usage limit is reached. Try again in a while.'; if(c==='cancelled') return 'Stopped.'; if(c==='images_unavailable') return 'This view cannot send pictures to Claude.'; if(c==='image_rejected') return 'A picture could not be used. Try a different screenshot.'; if(c==='prompt_too_large') return 'The chat is too long for one reading. Try fewer messages.'; return (e&&e.hermit&&e.message)||'Claude could not read this just now. Try again.'; }
@@ -9182,7 +9209,7 @@ html.hm #flow #source .so-inl .so-drop span{color:var(--ink2)}
   function screens(files,say,signal){
     files=[].slice.call(files); var per=4, groups=[], i; for(i=0;i<files.length;i+=per) groups.push(files.slice(i,i+per));
     var all=[], p=Promise.resolve();
-    groups.forEach(function(g,gi){ p=p.then(function(){ if(say) say('Claude is reading '+(files.length>1?'screenshots '+(gi*per+1)+' to '+Math.min(files.length,gi*per+g.length)+' of '+files.length:'the screenshot')+' ...');
+    groups.forEach(function(g,gi){ p=p.then(function(){ prog(gi/groups.length,'screenshots '+(gi*per+1)+' to '+Math.min(files.length,gi*per+g.length),0.9/groups.length,'Reading the screenshot'+(groups.length>1?'s ('+(gi+1)+' of '+groups.length+')':'')); if(say) say('Claude is reading '+(files.length>1?'screenshots '+(gi*per+1)+' to '+Math.min(files.length,gi*per+g.length)+' of '+files.length:'the screenshot')+' ...');
       var prompt='These are screenshots of ONE chat conversation, in order from the oldest to the newest'+(gi?' (this is part '+(gi+1)+' of '+groups.length+', it goes on from the earlier part)':'')+'. Write down every chat message you can see, in order. Skip the phone status bar, the chat header, the typing box and anything that is not a message. A date divider is not a message, but copy the date from the divider above a message into the "date" field of that message. Copy the words as they are, in the language they are written. Do not invent or guess words.\nReply with only JSON: {"messages":[{"side":"left" or "right","who":"the name shown for the sender, or null","text":"the message","time":"time shown with it, or null","date":"the date from the divider above it as written, or null"}]}. In most chats the left side is the other person and the right side is the person who took the screenshot.';
       return ask(prompt,{images:g,modelTier:'default',cache:false,signal:signal}).then(function(t){ var j=json(t); if(!j||!Array.isArray(j.messages)) throw fail('Claude could not read these screenshots. Try clearer or larger ones.'); j.messages.forEach(function(m){ if(m&&m.text&&String(m.text).trim()) all.push(m); }); }); }); });
     return p.then(function(){
@@ -9219,7 +9246,7 @@ html.hm #flow #source .so-inl .so-drop span{color:var(--ink2)}
   function analyse(msgs,meta,say,signal){
     var total=msgs.length, cut=msgs.length>1600, use=cut?msgs.slice(msgs.length-1600):msgs, wins=windows(use), by=ids(use), pats=[], flags=[], big=null, failed=0, p=Promise.resolve(), people=[];
     use.forEach(function(m){ if(people.indexOf(m.who)<0) people.push(m.who); });
-    wins.forEach(function(w,wi){ p=p.then(function(){ if(say) say('Claude is reading messages '+w[0].n+' to '+w[w.length-1].n+' of '+use[use.length-1].n+(wins.length>1?' (part '+(wi+1)+' of '+wins.length+')':'')+' ...');
+    wins.forEach(function(w,wi){ p=p.then(function(){ prog(wi/wins.length,'messages '+w[0].n+' to '+w[w.length-1].n,0.9/wins.length,'Analyzing the conversation'+(wins.length>1?' ('+(wi+1)+' of '+wins.length+')':'')); if(say) say('Claude is reading messages '+w[0].n+' to '+w[w.length-1].n+' of '+use[use.length-1].n+(wins.length>1?' (part '+(wi+1)+' of '+wins.length+')':'')+' ...');
       return ask(prompt(w),{modelTier:'default',cache:false,signal:signal}).then(function(t){ var j=json(t); if(!j) throw fail('bad'); return j; }).catch(function(e){ if(e&&e.code==='cancelled') throw e; if(e&&e.code&&e.code!=='upstream_error'&&e.code!=='empty_completion') throw e; failed++; return null; }).then(function(j){ if(!j) return; (j.patterns||[]).forEach(function(x){ var v=validPattern(x||{},by); if(v&&!pats.some(function(o){ return o.key===v.key&&Math.abs(o.span.from_n-v.span.from_n)<4; })) pats.push(v); }); (j.flags||[]).forEach(function(x){ var v=validFlag(x||{},by,flags.length); if(v&&!flags.some(function(o){ return o.behaviour.name===v.behaviour.name&&o.actor===v.actor&&Math.abs(o.first_n-v.first_n)<3; })) flags.push(v); }); if(j.big_picture&&!big) big=j.big_picture; }); }); });
     return p.then(function(){
       if(failed===wins.length) throw fail('Claude could not read this chat just now. Try again.');
@@ -9330,7 +9357,7 @@ html.hm #flow #source .so-inl .so-drop span{color:var(--ink2)}
     var CH=24000, MAX=120000, src=String(text), cut=src.length>MAX; if(cut) src=src.slice(0,MAX);
     var lines=src.split('\n'), chunks=[], cur=''; lines.forEach(function(l){ if(cur.length+l.length>CH&&cur){ chunks.push(cur); cur=''; } cur+=(cur?'\n':'')+l; }); if(cur) chunks.push(cur);
     var got=[], p=Promise.resolve();
-    chunks.forEach(function(c,ci){ p=p.then(function(){ if(say) say('Claude is preparing the text '+(chunks.length>1?'(part '+(ci+1)+' of '+chunks.length+') ':'')+'...');
+    chunks.forEach(function(c,ci){ p=p.then(function(){ prog(ci/chunks.length,'part '+(ci+1)+' of '+chunks.length,0.9/chunks.length,'Preparing the text'+(chunks.length>1?' ('+(ci+1)+' of '+chunks.length+')':'')); if(say) say('Claude is preparing the text '+(chunks.length>1?'(part '+(ci+1)+' of '+chunks.length+') ':'')+'...');
       var prompt='The text below comes from a file called "'+String(name).replace(/["\n]/g,' ').slice(0,80)+'". It may be a chat export, a table, an interview or meeting transcript, a list of comments, or notes. Turn it into the list of messages in it, in order. For each message give: "who" (the speaker as named in the text; if the text names nobody, use "Speaker 1", "Speaker 2" when the voice changes, or "Speaker 1" for everything), "time" (the date and time exactly as written, or "" when there is none) and "text" (the words, copied exactly, nothing summarised, nothing added). Leave out headings, page numbers, menus, signatures and other file noise. Reply with only JSON: {"messages":[{"who":"","time":"","text":""}]}'+(ci?'\n(This is part '+(ci+1)+' of '+chunks.length+', it goes on from the earlier part.)':'')+'\n\nTEXT:\n'+c;
       return ask(prompt,{modelTier:'default',cache:false,signal:signal}).then(function(t){ var j=json(t); if(!j||!Array.isArray(j.messages)) throw fail('Claude could not prepare this file. Try again, or paste the chat as "Name: message" lines.'); var hay=squash(c); j.messages.forEach(function(m){ var tx=m&&String(m.text==null?'':m.text).trim(); if(!tx) return; var probe=squash(tx).slice(0,60); if(probe.length>=3&&hay.indexOf(probe)<0) return; got.push({who:String(m.who||'').trim().slice(0,40)||'Speaker 1',text:tx,at:isoAny(m.time)}); }); }); }); });
     return p.then(function(){ if(!got.length) throw fail('I could not find messages in this file. Paste the chat as "Name: message" lines, or add screenshots.'); return {list:got,format:'prepared',cut:cut}; }); }
