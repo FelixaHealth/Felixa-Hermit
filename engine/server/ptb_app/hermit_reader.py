@@ -345,12 +345,12 @@ def tension_pass(res: HermitRead) -> dict:
     return {"read": sorted(n for n, s in st.items() if s == "ok"), "candidates": [dict(c) for c in res.tension]}
 
 
-def fem_reader_info(res: HermitRead, model: str, who_presses: bool = False) -> dict:
+def fem_reader_info(res: HermitRead, model: str, who_presses: bool = False, banter_guard: bool = False) -> dict:
     """The escalation layer as FEM's AI reader hands it over (what fem_reader.read returns): the same keys, so fem_adapter.run_safe takes the candidates as they are and says "the AI reader did not work" when no window worked.
     felixa_fem's checker still checks every candidate against the message; a message the AI did not read is not in `messages_read`."""
     cov = res.coverage.get("escalation", {}); st = res.status.get("escalation", {})
     return {"model": model, "windows": cov.get("windows_ok", 0) + cov.get("windows_failed", 0), "failed_windows": cov.get("windows_failed", 0), "reasons": sorted(cov.get("reasons", {})), "messages_total": len(st),
-            "messages_read": sum(1 for s in st.values() if s == "ok"), "candidates": list(res.escalation), "reader": "hermit", **({"who_presses": True} if who_presses else {})}
+            "messages_read": sum(1 for s in st.values() if s == "ok"), "candidates": list(res.escalation), "reader": "hermit", **({"who_presses": True} if who_presses else {}), **({"banter_guard": True} if banter_guard else {})}
 
 
 def reading_parts(res: HermitRead, prepared: Sequence[Mapping]) -> tuple[dict[int, tuple], set[int]]:

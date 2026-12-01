@@ -235,3 +235,56 @@ def test_the_delay_rule_gives_no_late_reply_across_the_day_breaks_of_the_terse_e
     for fixes in (False, True):
         got = A.indicators(msgs, (), {11: ["irritated"]}, (), None, list(A.ALL_OPTIONS), (), fixes)
         assert [(i["n"], i["code"]) for i in got if i["code"] in A.DELAY] == [] and not [i for i in got if i["code"] not in ("TA-8",)], (fixes, got)          # no late reply, no silence, no curt word from the always-terse employee
+
+
+# ---- the banter guard over every candidate (word rules, flags, AI) -----------------------------------------------------------------------------------------------------------------
+
+from ptb_app.felixa_fem import banter as BG
+
+LOBBY = [("Dex", "who is up for ranked tonight lol"), ("Mo", "lmao me, you main support and cry every game"), ("Dex", "cry harder noob"), ("Mo", "haha you wish, locking in the mage"), ("Dex", "you are trash at the mage"), ("Mo", "lol and you are the one who feeds"), ("Dex", "ok ok pick your champs 😂")]
+
+
+def lobby_events(rows, cands=(), banter_guard=False, flags=()):
+    p = prepared(rows)
+    for m, (who, _) in zip(p, rows): m["speaker"] = who
+    info = {"model": "m", "windows": 1, "failed_windows": 0, "reasons": [], "messages_total": len(p), "messages_read": len(p), "candidates": list(cands), **({"banter_guard": True} if banter_guard else {})}
+    return fem_adapter.run_safe(p, list(flags), None, "standard", info, True)
+
+
+def test_insult_words_inside_friendly_play_do_not_make_an_incident_when_the_guard_is_on():
+    ai = [cand(3, ["ESC-02"], 2, "P2"), cand(5, ["ESC-02"], 2, "P2")]
+    off = lobby_events(LOBBY, ai); assert first(off, "I") == 3                                                          # before: the word rules and the AI make an incident at "cry harder noob"
+    on = lobby_events(LOBBY, ai, banter_guard=True)
+    assert first(on, "I") is None and first(on, "E") is None and first(on, "B") is None and max(e["loud"]["peak"] for e in on["exchange_results"]) <= 1          # the same insult words, both sides laughing: no incident
+    assert {e["stance"] for e in on["events"] if e["n"] in (3, 5)} == {"humour"} and all(not e["counts"] for e in on["events"] if e["stance"] == "humour")      # kept, with no weight
+
+
+LOBBY_TURNS = LOBBY[:5] + [("Mo", "ok that one hurt. can we drop it, my rank is a sore point right now"), ("Dex", "it is just a joke, don't be a baby"), ("Mo", "I said drop it."), ("Dex", "you are such a crybaby, noob")]
+
+
+def test_banter_ends_when_someone_asks_to_stop_and_a_jab_after_it_counts():
+    ai = [cand(3, ["ESC-02"], 2, "P2"), cand(5, ["ESC-02"], 2, "P2"), cand(7, ["ESC-02"], 2, "P2"), cand(9, ["ESC-02"], 2, "P2")]
+    on = lobby_events(LOBBY_TURNS, ai, banter_guard=True)
+    by = {e["n"]: e for e in on["events"]}
+    assert by[3]["stance"] == "humour" and by[5]["stance"] == "endorsed" and by[7]["stance"] == "endorsed" and by[9]["stance"] == "endorsed"          # 3 is play; 5 is answered with a stop request (not the same tone); after the stop request nothing is banter
+    assert first(on, "I") == 5 and first(lobby_events(LOBBY_TURNS, ai, banter_guard=False), "I") == 3
+
+
+def test_hate_wording_a_threat_a_call_to_exclude_and_an_unanswered_jab_are_never_banter():
+    warm = [("A", "haha you are on fire tonight 😂"), ("B", "lol thanks bro, you too"), ("A", "x"), ("B", "lmao")]
+    msgs = [{"n": k, "speaker": w, "text": t} for k, (w, t) in enumerate(warm, 1)]
+    for codes, extra in ((["ESC-06"], {}), (["ESC-10"], {}), (["ESC-04"], {}), (["ESC-02"], {"intensity": 3}), (["ESC-02"], {"tags": ["identity", "identity:race"]})):
+        c = {**cand(3, codes, 2, "B"), **extra}
+        assert BG.guard_banter([c], msgs)[0]["stance"] == "endorsed", (codes, extra)
+    assert BG.guard_banter([cand(3, ["ESC-02"], 2, "B")], msgs)[0]["stance"] == "humour"                         # the same position with an ordinary insult in warm play is banter
+    cold = [{"n": 1, "speaker": "A", "text": "you are useless"}, {"n": 2, "speaker": "B", "text": "shut up"}, {"n": 3, "speaker": "A", "text": "you are trash"}]
+    assert BG.guard_banter([cand(3, ["ESC-02"], 2, "B")], cold)[0]["stance"] == "endorsed"                          # no laughter on either side: not banter
+    one_side = [{"n": 1, "speaker": "A", "text": "lol you are trash"}, {"n": 2, "speaker": "B", "text": "stop it. i mean it."}, {"n": 3, "speaker": "A", "text": "haha relax noob"}]
+    assert BG.guard_banter([cand(1, ["ESC-02"], 2, "B")], one_side)[0]["stance"] == "endorsed"                    # the jab was not answered in the same tone (the answer is a stop request)
+    answered = [{"n": 1, "speaker": "A", "text": "lol you suck"}, {"n": 2, "speaker": "B", "text": "you are a useless idiot"}, {"n": 3, "speaker": "A", "text": "haha"}]
+    assert BG.guard_banter([cand(1, ["ESC-02"], 2, "B"), cand(2, ["ESC-02"], 2, "A")], answered)[0]["stance"] == "endorsed"          # answered with a clear attack and no laugh
+
+
+def test_the_banter_guard_never_raises_and_keeps_everything_else():
+    assert BG.guard_banter([cand(9, ["ESC-02"], 2, "P2")], [{"n": 1, "speaker": "A", "text": "x"}]) == [cand(9, ["ESC-02"], 2, "P2")] and BG.guard_banter("x", None) == []
+    assert BG.guard_banter([cand(1, ["BND"], 0, "P2"), cand(2, ["ESC-14"], 0, "P1")], [{"n": 1, "speaker": "A", "text": "lol"}, {"n": 2, "speaker": "B", "text": "haha"}]) == [cand(1, ["BND"], 0, "P2"), cand(2, ["ESC-14"], 0, "P1")]

@@ -11,7 +11,7 @@ from typing import Any, Mapping, Sequence
 from . import escalation_adapter as ea
 from . import felixa_fem
 from .felixa_fem import tension as _tension          # noqa: F401  (makes felixa_fem.tension available)
-from .felixa_fem import gaming, profiles as felixa_fem_profiles, refusals
+from .felixa_fem import banter as banter_rules, gaming, profiles as felixa_fem_profiles, refusals
 
 WITHHELD = ea.WITHHELD
 _rx = ea._rx
@@ -148,7 +148,9 @@ def run(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any
     who_presses = bool(reader and reader.get("who_presses"))                                                # the engine option `who_presses` (OFF by default): pressure is by the person who asks again after a no
     if who_presses: flags = _pressure_flags_by_label(flags, prepared)
     cands = candidates_for(msgs, flags, banter) + [c for c in guard_ai(extra, msgs) if c.get("n") not in held]
-    if who_presses: cands = refusals.guard_pressure(cands, [{"n": m["n"], "speaker": m["speaker"], "text": m["text"] if not m["_held"] else ""} for m in msgs])
+    plain = [{"n": m["n"], "speaker": m["speaker"], "text": m["text"] if not m["_held"] else ""} for m in msgs]
+    if who_presses: cands = refusals.guard_pressure(cands, plain)
+    if reader and reader.get("banter_guard"): cands = banter_rules.guard_banter(cands, plain)                  # the engine option `banter_guard` (OFF by default): friendly banter is not counted, whatever carried it (word rules, flags or the AI)
     cands = gaming.guard(cands, msgs, felixa_fem_profiles.get(profile)[0])          # in-game talk is banter in a gaming setting (gaming.py); nothing else changes
     res = (felixa_fem.analyze if phase == 2 else felixa_fem.analyze_phase1)([{k: v for k, v in m.items() if not k.startswith("_")} for m in msgs], cands, profile, **({"order_fallback": True} if order_fallback else {}))
     held_l = sorted(held)
