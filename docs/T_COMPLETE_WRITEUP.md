@@ -72,7 +72,7 @@ A chat can be S0 and Q2 at once. The track reports a pattern ("consistent with b
 | Shares a message with | never I or E | I, E or D | T′ and E, never T |
 | Example | "I told you I'm busy." | "ugh, again?" | "you never listen, you're useless" |
 
-**The rule at the border.** A veiled dig that names or addresses no one stays T′ (sarcasm, passive-aggressive). Mockery aimed at a named or addressed person is I. An angry or indignant reply that attacks the person is I. A plea that follows a clear no counts as pressure (I) from the person asking. Gottman files mocking sarcasm and eye-rolling under contempt (an attack), so this border is the part most open to challenge.
+**The rule at the border.** A veiled dig that names or addresses no one stays T′ (sarcasm, passive-aggressive). Mockery aimed at a named or addressed person is I. An angry or indignant reply that attacks the person is I. A plea that follows a clear no counts as pressure (I) from the person asking. **Owner decision, 2026-12-01: sarcasm stays a T indicator, even though Gottman files mocking sarcasm and eye-rolling under contempt (an attack).** The two readings are kept apart by the border above: covert, deniable sarcasm that names or addresses no one is tension (TS-03, T′ or TA-8); sarcasm that mocks a named or addressed person is contempt and is I. Research status: partial and mixed. Practice status: not yet tested for this border. Sarcasm enters the algorithm prompt only when the practice test of this border passes.
 
 ## 1. Definitions
 - **T (tension)** is the first action-reaction pair where the mood cools and nobody is attacked yet.
