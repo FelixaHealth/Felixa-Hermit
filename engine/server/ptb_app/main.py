@@ -118,6 +118,7 @@ class EngineIn(Strict):
     incognito: Optional[bool] = None                       # accepted and IGNORED since 2026-11-18: names and other personal details inside the messages are always replaced before any text goes to an AI (incognito.py). Old pages may still send it
     mode: Optional[Literal["screening", "in_depth", "quick", "thorough"]] = None            # how deep an AI engine works: Screening (the default) or In-depth. The old names quick and thorough are accepted as screening and in_depth. Ignored by the word rules.
     reader: Optional[Literal["hermit"]] = None              # "hermit": the Hermit AI reader reads every message (hermit_reader.py) instead of the old AI reading. Only with the Claude login or the local Ollama. Left out: the old reading.
+    tension_layer: Optional[bool] = None                    # the tension layer (tension_ai.py, felixa_fem/tension.py): the AI also reads six tense signals and a fixed rule places T by the owner's new definition. OFF by default (None and False are the same); needs reader "hermit". Left out: config.tension_layer() (PTB_TENSION_LAYER)
     tracks_model: Optional[str] = Field(None, max_length=120, pattern=r"^[A-Za-z0-9._:/\-]+$")      # the model the person chose to read the Tracks (tracks_models.py). Left out, the suggested one reads them. Ignored by the word rules.
 
 
@@ -169,6 +170,7 @@ class HermitReadIn(Strict):
     model: Optional[str] = None                             # None: the default of the engine
     engine: Literal["ollama", "claude_cli"] = "claude_cli"  # the Claude login is the default reader (owner, 2026-11-19); the tick (consent) is still needed
     consent: bool = False
+    tension: Optional[bool] = None                          # also read the six tense signals (tension_ai.py). OFF by default (None = config.tension_layer())
     teach: bool = False                                     # keep the masked prompts and answers in memory so the person can save them as teaching examples (a separate step; nothing is written until then)
 
 
@@ -520,6 +522,8 @@ def create_app() -> FastAPI:
         if e.reader == "hermit":
             if e.key not in hermit_reader.ENGINES: return None, err(400, "reader_not_allowed", "The Hermit reader works with the Claude login or the local Ollama only.")
             eng["reader"] = "hermit"
+            if e.tension_layer is not None: eng["tension_layer"] = e.tension_layer
+        elif e.tension_layer: return None, err(400, "tension_needs_hermit", "The tension layer works with the Hermit reader only.")
         if e.key == "ollama":
             models = callers.ollama_models()
             if models is None: return None, err(400, "ollama_unavailable", callers.plain("ollama_unreachable") + " Start Ollama, or choose Word rules.")
@@ -609,7 +613,7 @@ def create_app() -> FastAPI:
         if body.engine.tracks_model and body.engine.key != "rules":                                   # a model that is not on the list for the tracks is not priced as another one
             installed = callers.ollama_models() if body.engine.key == "ollama" else None
             if (body.engine.key != "ollama" or installed is not None) and not tracks_models.allowed(body.engine.key, body.engine.tracks_model, installed): return err(400, "model_not_found", "That model is not on the list for the Tracks.")
-        return estimate.for_chat(len(scoped), body.engine.key, model, pipeline.substantive_estimate(scoped), len(body.tracks), body.engine.tracks_model if body.engine.key != "rules" else None, "empathy" in body.tracks)
+        return estimate.for_chat(len(scoped), body.engine.key, model, pipeline.substantive_estimate(scoped), len(body.tracks), body.engine.tracks_model if body.engine.key != "rules" else None, "empathy" in body.tracks, tension=body.engine.reader == "hermit" and config.tension_layer(body.engine.tension_layer))
 
     @app.post("/api/route")
     def route(body: RouteIn):
@@ -778,7 +782,7 @@ def create_app() -> FastAPI:
         if body.teach_keep and caller is not None and req["tracks"] and eng["key"] != "rules" and RS.enabled(): caller.teach = {}              # the slot is filled by pipeline.run and moved beside the job when it is done (_work)
         if eng["key"] != "rules":                                                                 # about how many seconds the run will take (the page shows it before the AI has timed any call)
             scoped = pipeline.scope(up["messages"], req["timeframe"], req["volume"])[0]
-            store.set_estimate(jid, int(round(estimate.seconds(len(scoped), eng["key"], eng["model"], eng["mode"], pipeline.substantive_estimate(scoped), len(req["tracks"]), categories=not (req["focus"] or {}).get("none"), tracks_model=eng.get("tracks_model"), empathy="empathy" in req["tracks"]))))
+            store.set_estimate(jid, int(round(estimate.seconds(len(scoped), eng["key"], eng["model"], eng["mode"], pipeline.substantive_estimate(scoped), len(req["tracks"]), categories=not (req["focus"] or {}).get("none"), tracks_model=eng.get("tracks_model"), empathy="empathy" in req["tracks"], tension=eng.get("reader") == "hermit" and config.tension_layer(eng.get("tension_layer"))))))
         threading.Thread(target=_work, args=(jid, up["messages"], req, caller), daemon=True, name="ptb-job").start()
         return {"job_id": jid}
 
@@ -1010,7 +1014,7 @@ def create_app() -> FastAPI:
                     prepared = pipeline.start(up["messages"], req, lambda *a: None)["prepared"]
                 caller = callers.make_caller(body.engine) if cloud else callers.OllamaCaller(num_ctx=8192, num_predict=900); state["caller"] = caller
                 def tick(done, total): state["done"], state["total"] = done, total
-                res = asyncio.run(hermit_reader.read_chat(prepared, model=model, engine=body.engine, consent=body.consent, caller=caller, progress=tick, teacher=state["teach"]))
+                res = asyncio.run(hermit_reader.read_chat(prepared, model=model, engine=body.engine, consent=body.consent, caller=caller, progress=tick, teacher=state["teach"], **({"layers": (*hermit_reader.LAYERS, "tension")} if config.tension_layer(body.tension) else {})))
                 if state["state"] == "running":
                     state["state"] = "done"; state["result"] = hermit_reader.to_json(res, prepared, model)
             except Exception as e:

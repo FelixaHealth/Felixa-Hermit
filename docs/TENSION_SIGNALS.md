@@ -30,7 +30,11 @@ The six tense attributes can show on the action message (the one marked T) and o
 ## Where this lives
 - Definitions: `docs/MARKS_DEFINITIONS_v2_DRAFT.md`, section T.
 - Training Lab: the T question in Play mode and the help text on the rating screen.
-- Engine: a tension layer in the Hermit reader, behind a setting that stays OFF until it is measured on the 41 app chats and the 40 test chats.
+- Engine (built, OFF by default; it stays OFF until it is measured on the 41 app chats and the 40 test chats):
+  - The AI tension layer (`engine/server/ptb_app/tension_ai.py`): for every message, either side, a code TS-01 to TS-06 and a strength 1 to 3. Its tags are also the machine side of T-prime: `result["hermit"]["tension"]["T_react"]` is a list of `{n, kind}` (kind: upset, irritated, sarcasm, dismissive, self_centred, confused), only for messages after the T that was placed, empty when there is no T.
+  - Word rules for the action indicators (`engine/server/ptb_app/felixa_fem/actions.py`, no model): TA-1 (less effort against the sender's own last 5 messages, or a curt word), TA-3 (distancing wording), TA-6 (a limit or a no, from FEM's refusal reading), TA-7 (a late reply, only with times), and TA-8 (a tense tag on a message that is not an attack). TA-2, TA-4 and TA-5 are not read. TA-1, TA-6 and TA-7 stand alone only when the next reply by someone else is not warm. All thresholds are untuned starting values. Result: `result["hermit"]["tension"]["actions"]`, a list of `{n, code, stands}`.
+  - The rule (`engine/server/ptb_app/felixa_fem/tension.py`, no model): T is the earlier of the first action indicator that stands and the trigger of the first reaction (a tense tag in a message by person B puts T on the latest earlier message by a different person within 3 messages that is not an attack; with none, on B's own message). T never shares a message with I or E, stays before the first I, and the old T (first message at stage 1) stays when it is earlier or the order would break. No tag and no indicator, no new T. High Risk, Toxic, TEM and stages are not touched.
+  - Setting: `engine.tension_layer` in the request, or `PTB_TENSION_LAYER=1` (`config.tension_layer`). Made-up test set and numbers: `engine/evals/tension/chats.json`, `engine/tests/eval_tension.py`.
 
 ## What is not proven
 Everything here is the owner's definition plus supporting research (negative reciprocity, perception of ambiguous text, hostile attribution). No human has rated where T falls yet, and the six signals are not validated on game chat.

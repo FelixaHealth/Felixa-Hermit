@@ -81,6 +81,13 @@ def escalation_engine() -> str:
     return "core" if (os.getenv("PTB_ESCALATION_ENGINE") or "fem").strip().lower() == "core" else "fem"
 
 
+def tension_layer(chosen: bool | None = None) -> bool:
+    """The tension layer (tension_ai.py and felixa_fem/tension.py: the owner's new definition of T, 2026-12-01). OFF by default. `chosen` is the setting of the request (engine.tension_layer): True or False wins; None asks the environment
+    (PTB_TENSION_LAYER=1, true, yes or on). OFF changes nothing: no extra call, no extra note, no other T."""
+    if isinstance(chosen, bool): return chosen
+    return (os.getenv("PTB_TENSION_LAYER") or "").strip().lower() in ("1", "true", "yes", "on")
+
+
 def env_key() -> str:
     return (os.getenv("ANTHROPIC_API_KEY") or "").strip()
 

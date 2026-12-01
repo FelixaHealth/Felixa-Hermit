@@ -1174,6 +1174,8 @@ def compare_stages(first: Mapping, final: Mapping) -> dict:
 
 
 HERMIT_NOTE = "The Hermit AI reader read every message. TEM was fed by the AI only (no word lists)."
+TENSION_NOTE = "The AI also read tense signals (upset, irritated, sarcastic, dismissive, self-centred, confused) and used them to place T."
+ACTION_NOTE = "Word rules also looked for cooling actions against each person's own usual messages (less effort, more distance, a limit or a no, a late reply) and used them to place T. Less warmth, withheld engagement and flat evaluation were not read."
 HERMIT_LOOK_NONE = "The Hermit reader marked nothing for a second look, so the AI hints and the AI pattern pass did not run."
 
 
@@ -1259,7 +1261,8 @@ def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], No
 
     def tick(done: int, total: int) -> None:
         say("Reading with Hermit", done, max(total, 1)); tell(5 + int(85 * done / max(total, 1)), None)
-    res = asyncio.run(hermit_reader.read_chat(prepared, model=model, engine=engine_key, consent=bool(eng.get("consent")), caller=caller, progress=tick))
+    tension_on = config.tension_layer(eng.get("tension_layer"))                                           # OFF by default: the layers, the calls and the result are then exactly as before
+    res = asyncio.run(hermit_reader.read_chat(prepared, model=model, engine=engine_key, consent=bool(eng.get("consent")), caller=caller, progress=tick, **({"layers": (*hermit_reader.LAYERS, "tension")} if tension_on else {})))
     hits, ok = hermit_reader.reading_parts(res, prepared); reading.hits, reading.read_ok = hits, ok
     cues = res.coverage.get("cues", {}); reading.batches = cues.get("windows_ok", 0) + cues.get("windows_failed", 0); reading.failed = cues.get("windows_failed", 0)
     if not any("ok" in st_.values() for st_ in res.status.values()):                                    # nothing was read by any layer: the AI was asked and nothing came back
@@ -1274,9 +1277,14 @@ def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], No
     out = assemble(st, "final", ai=ai, reading=reading, changes_from=first, cand=cand, checks=checks, check_plan=check_plan)
     drop = ("Screening: the AI checked",)                                                                              # only the patterns the AI named are checked in this mode, not every flag: the note below says what was done
     out["summary"]["notes"] = [*[n.replace("Felixa set them aside.", "The Hermit reader read them too, like every message.") for n in out["summary"].get("notes", []) if not n.startswith(drop)], HERMIT_NOTE, *hermit_look_notes(look), *hermit_check_notes(look), *([res.notice] if res.notice else [])]
+    if tension_on:                                                                                      # the owner's new T: a fixed rule over the tense signals the AI proposed (felixa_fem/tension.py); only the T mark moves
+        if isinstance(out.get("fem"), dict):
+            fem_adapter.apply_tension(out["fem"], prepared, res.tension, [n for n, s_ in res.status.get("tension", {}).items() if s_ == "ok"])
+            out["summary"]["notes"] = [*out["summary"].get("notes", []), TENSION_NOTE, ACTION_NOTE]
     out["hermit"] = {"reader_version": hermit_reader.READER_VERSION, "escalation": {**{k: sorted(v) if isinstance(v, set) else v for k, v in hermit_reader.escalation_pass(res).items()}},
                      "high_risk": hermit_reader.high_risk_result(res, prepared, model), "not_read": {l: list(v) for l, v in res.not_read.items()}, "status_counts": {l: {k: v for k, v in c.items() if k in ("ok", "missing", "unparsable", "skipped", "unavailable")} for l, c in res.coverage.items()},
-                     "notice": res.notice, "second_look": look, **{k: v for k, v in hermit_tem.read(res, prepared, model, (req.get("context") or {}).get("game_setting")).items()}}
+                     "notice": res.notice, "second_look": look, **{k: v for k, v in hermit_tem.read(res, prepared, model, (req.get("context") or {}).get("game_setting")).items()},
+                     **({"tension": {**hermit_reader.tension_pass(res), "layer": True, "applied": bool((out.get("fem") or {}).get("tension", {}).get("applied")), "t": (out.get("fem") or {}).get("tension", {}).get("t"), "actions": list((out.get("fem") or {}).get("tension", {}).get("actions") or []), "T_react": list((out.get("fem") or {}).get("tension", {}).get("t_react") or [])}} if tension_on else {})}
     merged = hermit_tem.merge_into_safety(out.get("safety"), out["hermit"]["high_risk"], out["hermit"])                  # the AI's High Risk and Toxic matches join the Safety list; TEM there is the AI-fed one
     if merged is not None: out["safety"] = merged
     if merged is not None: _add_tiers(out)                                                                              # the AI's High Risk and Toxic matches may add to the tiers

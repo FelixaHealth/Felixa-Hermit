@@ -10,6 +10,7 @@ from typing import Any, Mapping, Sequence
 
 from . import escalation_adapter as ea
 from . import felixa_fem
+from .felixa_fem import tension as _tension          # noqa: F401  (makes felixa_fem.tension available)
 from .felixa_fem import gaming, profiles as felixa_fem_profiles
 
 WITHHELD = ea.WITHHELD
@@ -165,6 +166,16 @@ class Live:
         clean = {k: v for k, v in m.items() if not k.startswith("_")}
         self.reader.messages.append(clean); self.reader.candidates = self.word + self.flag
         snap = self.reader.snapshot(); snap["held_for_review"] = sorted(x["n"] for x in self.msgs if x["_held"]); return snap
+
+
+def is_banter(text: str) -> bool:
+    """The checker's stance rule for an AI's harm proposals (guard_ai): laughter or a fond word in the message makes a sneer friendly banter. The tension rule uses it to drop a sarcasm signal (TS-03) on banter."""
+    return ea._stance(text, (0, len(text)), humour=True, fond=True) == "humour"
+
+
+def apply_tension(fem: dict, prepared: Sequence[Mapping], proposals: Sequence[Mapping], read: Sequence[int] | None = None, use_actions: bool = True) -> dict:
+    """The tension layer's T rule (felixa_fem/tension.py) over a FEM result of this run, in place: the tense tags the AI proposed and (use_actions) the action indicators the word rules read (felixa_fem/actions.py). Only the T mark moves; `fem["tension"]` says what was done."""
+    return felixa_fem.tension.apply(fem, fem_messages(prepared), proposals, read, is_banter, use_actions)
 
 
 def parse_reader_output(text: str) -> list[dict] | None:
