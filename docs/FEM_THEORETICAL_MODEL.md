@@ -6,7 +6,7 @@ Basis for a white paper. Scope: the concepts, the definitions, the measurement r
 
 Written conversations between people change over time. Warmth drops, someone reacts, a person becomes the target, the other side hits back, others join, and the exchange stops working. The Felixa Escalation Model (FEM) describes this change as a chain of five observable moments and gives each one a definition, a set of indicators and a rule that separates it from the neighbouring moments. Tension **T** is an action that cools the mood. The tense reaction **T′** shows that the action landed. The incident **I** is the first message that turns a person into the target. The escalation point **E** is the first message where the exchange goes two ways or widens. The breakdown **B** is the moment the exchange stops working. A calming step **D** can lower the temperature at any point. The five stages S0 to S4 sit on top of these moments, and a second track (Q0 to Q3) covers people who are ignored or shut out without any hostile word.
 
-Every concept in the model rests on at least one body of research: conflict-escalation stage models (Glasl; Pruitt and Rubin), the Gottman cascade of criticism, contempt, defensiveness and stonewalling, negative reciprocity, hostile attribution, face-threat theory, coercive cycles, incivility spirals, online toxicity contagion and early-warning studies of conversations. The sources support the parts of the model unevenly. Some parts are well supported (a person-directed attack is a turning point; pressure after a refusal is a recognised harmful act; banter between friends differs from hostility). Some parts are reasoned extensions with no direct test in chat (the exact ordering of acts; the early, mild stage). Section 10 lists what remains open.
+Every concept in the model rests on at least one body of research: conflict-escalation stage models (Glasl; Pruitt and Rubin), the Gottman cascade of criticism, contempt, defensiveness and stonewalling, negative reciprocity, hostile attribution, face-threat theory, coercive cycles, incivility spirals, online toxicity contagion and early-warning studies of conversations. The sources support the parts of the model unevenly. Some parts are well supported (a person-directed attack is a turning point; pressure after a refusal is a recognised harmful act; banter between friends differs from hostility). Some parts are reasoned extensions with no direct test in chat (the exact ordering of acts; the early, mild stage). Section 10 states the scope and the assumptions.
 
 ---
 
@@ -75,16 +75,41 @@ Strength runs from 0 (none) to 3 (severe). Repair (an apology, "I'll stop", real
 
 ### 3.2 The quiet track: Q0 to Q3
 
-Some harm carries no hostile word. A person can be left out of the conversation without anyone insulting them. The quiet track follows this pattern independently of the loud track.
+Some harm carries no hostile word. A person can be left out, or can pull back, through the absence of replies alone. The quiet track reads reply behaviour instead of wording: how long a message waits for an answer compared with the usual pace, whether it is answered at all, who answers, how much each person writes, and whether a person joins, stops or leaves. It runs next to the loud track, so a chat can sit at S0 and Q2 at once.
 
-| Stage | Name | Rule |
+**The levels.** Four levels apply to every form of quiet harm. The usual pace comes from the group (or, in a pair, from the pair's own rhythm), and the reference multiple k is set by setting.
+
+| Level | Name | Rule |
 |---|---|---|
 | Q0 | Nothing | no pattern |
-| Q1 | Ignored | no answer within a multiple of the group's normal reply time, while later messages from others get answers |
-| Q2 | Frozen out | Q1 repeats three times or more, and the others keep talking to each other |
-| Q3 | Shut out | after Q2 the person writes nothing for ten group messages, or leaves |
+| Q1 | Ignored | a message waits longer than k times the usual reply time while later messages from others are answered |
+| Q2 | Repeated | Q1 recurs three times or more, while the others keep talking to each other (in a group) or the unanswered messages keep arriving (in a pair) |
+| Q3 | Shut out | after Q2 the person receives no reply through ten messages from the group, or leaves, mutes or blocks |
 
-A chat can sit at S0 and Q2 at once. The quiet track reports a pattern ("consistent with being frozen out") and cannot tell whether the others are ignoring the person or are busy.
+**Four forms of quiet harm.** The levels look the same in all four forms. What differs is who goes quiet, why, and what the text shows around the silence. The forms need different readings, and the model keeps them apart.
+
+| Form | Who goes quiet | Typical setting | What the text shows | Reading |
+|---|---|---|---|---|
+| **Exclusion** (ignored, frozen out, shut out) | the group stops answering one person | group chats, teams, game lobbies | the person's messages go unanswered while the others answer each other; topics move on without them | Q1 to Q3 on the person who is left out. Source: ostracism research |
+| **Withdrawal** | one person pulls back | any setting, usually after tension | later replies, shorter replies, no questions back, no new topics, then silence or leaving | Q on the person who withdraws. Three kinds below |
+| **Push and pull** (demand and withdraw) | one person pursues, the other pulls back, and each move feeds the other | romantic and close two-person chats | the pursuer sends more messages, check-ins and repeated questions; the other answers late, short, or changes the subject | two readings: Q on the one who withdraws, and a pressure reading on the one who pursues (see below) |
+| **Calming pause** | one person stops on purpose to lower the temperature | any setting | an announcement ("I need a minute", "let's talk tonight"), a short and bounded silence, a calm or warm return | D, never Q. The pause turns into Q when the stated time passes with no return |
+
+**Three kinds of withdrawal.**
+- **Stonewalling.** The person stops answering in the middle of a fight, usually after contempt, while the other side keeps writing. The silence comes after I or E. If it ends the exchange it is B.
+- **Punitive silence** (the silent treatment). The person stays active elsewhere in the chat, or answers other people, and skips one person. The other person keeps trying. Silence works here as a message. Attempts to reconnect count as pressure (I) only when they continue after a clear request for space.
+- **Fading.** Effort, warmth and initiative fall step by step with no fight. This is T at most (less effort, less warmth, withheld engagement) until unanswered messages begin to build, and then it reads as Q1.
+
+**Push and pull.** In a close pair the two behaviours move together. The more one person pursues, the more the other withdraws, and the withdrawal makes the pursuit stronger. The model marks both sides without naming a villain. The withdrawing side receives Q levels, measured against the pair's own reply rhythm. The pursuing side receives T when the check-ins show the mood cooling (repeated pings, "are you there?", a question asked again), and I (pressure) when the pursuit continues after a clear no, a request for space or a stated need for time. The roles are read from who initiates and who answers, and each person can hold either role in a different phase of the chat. In a pair there are no others who keep talking, so Q2 means the unanswered messages keep arriving, and Q3 means the silence lasts through ten messages from the other person or the person blocks or leaves.
+
+**How the forms are told apart.** Five questions, asked in this order.
+1. **Was tension present before the silence?** If none was, the silence is rest, work or sleep and carries no mark.
+2. **Did the person announce the silence, with a reason or a time?** If so it is a calming pause (D), until the stated time passes.
+3. **Who is silent toward whom?** The group toward one person is exclusion. One person toward one other is withdrawal or push and pull.
+4. **Is the silent person active elsewhere in the chat?** If so, and one person is skipped, the silence is punitive. If the other side keeps writing and the silent person answers rarely and briefly, it is push and pull or stonewalling.
+5. **How does the silence end?** A warm or neutral return, or a repair, shows that the silence was a pause. A cold return, a return with no mention of the earlier tension, or no return, shows withdrawal. A pause is therefore read in hindsight: the silence stays at Q1 until a return or an announcement changes the reading.
+
+**Relation to the loud track.** A silence after T, T′ or I counts as part of the build-up (section 5, point 4). A silence after a fight can be B. The quiet track reports a pattern ("consistent with being frozen out", "consistent with withdrawal") and never a motive. From text alone it cannot tell a person who is busy from a person who is ignoring, which is why the five questions above carry the reading.
 
 ### 3.3 Separate scales
 
@@ -124,7 +149,7 @@ Three further measures stay outside the stages so they do not mix.
 | TA-7 | A late reply | a gap at least three times the sender's usual gap, measured inside one exchange. Once tension is present, an unanswered message counts at any hour |
 | TA-8 | A tense attribute on the sender | the sender's own message carries one of the six tense kinds (see 4.2) without attacking a person |
 
-Further candidate indicators (message flooding, repetition, a switch of channel, a shift from first name to formal address, third-party pull, unilateral closing, a drop in reciprocity or initiative) widen the list. They stay candidates until the research on each one is complete.
+Further candidate indicators (message flooding, repetition, a switch of channel, a shift from first name to formal address, third-party pull, unilateral closing, a drop in reciprocity or initiative) widen the list in settings where these behaviours occur, such as platforms with several channels or threaded workplace chat.
 
 **Not T:** an attack on a person (that is I); a polite disagreement; one "ok" in a fast chat when the reply stays warm; logistics ("on my way", "5 min"); a polite close ("talk later"); friendly banter; a person who always writes this tersely (the baseline absorbs it).
 
@@ -231,7 +256,7 @@ Apply these questions in order to a message.
 | I or E? | The first push is I. The first hit-back or raise is E. |
 | E or B? | E is a fight that continues. B is the moment it can no longer work. |
 | Banter or I? | Both sides warm and joking: no mark. Someone signals discomfort or stops joining in: T or I on the next message. |
-| Silence | Silence after a fight can be B. Silence with no fight before it is T at most. |
+| Silence | Silence after a fight can be B. Silence after tension that nobody answers builds the tension (Q). A silence announced as a pause is D. Silence with no tension before it carries no mark. See 3.2. |
 | Quoted speech | Mark the message that quotes, not the quoted words. |
 
 ## 5. Measurement principles
@@ -282,7 +307,7 @@ The model compiles several lines of research into one measurable chain. This sec
 
 **Glasl: nine stages.** Friedrich Glasl describes conflict in nine stages, grouped into three levels. Stages 1 to 3 are win-win (tension, debate, actions instead of words). Stages 4 to 6 are win-lose (images and coalitions, loss of face, threat strategies). Stages 7 to 9 are lose-lose (limited destruction, fragmentation, destruction together). Each stage has a threshold into the next. The threshold into stage 4 is veiled attacks on the other's reputation and position. Ultimatums and strategic threats mark stage 6. Glasl describes escalation as a descent to more primitive forms of conflict.
 *Mapping.* S1 and T match Glasl stage 1, the occasional clash of opinions that the parties do not yet see as a conflict. Calls to exclude a person (S4) fit stages 4 to 5.
-*Fit.* Good as a scale. The order of some acts differs: Glasl places ultimatums and threats after contempt and open put-downs, and places veiled attacks at the threshold of stage 4. The model places veiled digs before targeted contempt and treats pressure as an S2 act (see 10). Practitioner sources note that real conflicts do not always pass through the stages in order.
+*Fit.* Good as a scale. The order of some acts differs: Glasl places ultimatums and threats after contempt and open put-downs, and places veiled attacks at the threshold of stage 4. The model places veiled digs before targeted contempt and treats pressure as an S2 act (section 10). Practitioner sources note that real conflicts do not always pass through the stages in order.
 
 **Pruitt and Rubin: escalation and structural change.** Escalation means heavier contentious tactics. Five changes occur together: light tactics become heavy, small becomes large, specific issues become general, few people become many, and goals move from doing well, to winning, to hurting the other side. Two processes drive it: a conflict spiral (blow and counterblow) and structural change (hostile attitudes that persist and keep the conflict going). Pruitt describes the sequence "demands in place of requests, angry statements in place of demands, threats in place of angry statements". Most escalation sequences are bilateral, and escalation can also be unilateral.
 *Mapping.* This is the closest match to the model. Light to heavy is the stage rise. Specific to general is the sign "the issue spreads". Few to many is "more join in". Blow and counterblow is "hit back". A unilateral phase before a bilateral phase fits I before E.
@@ -377,7 +402,7 @@ Each transition between stages is a testable claim. This section gives the reaso
 
 **Any stage to a lower stage (D).** *Claim:* an apology, a pause or a fair offer can lower the stage. *Reason:* repair in Gottman's work; a short enforced break reduced aggression in a 2024 study; repair lowers risk in the model. *Evidence:* good for repair attempts, with the limit that a pause can also be read as withdrawal.
 
-**The quiet track.** *Claim:* being ignored, frozen out and shut out is a harm that develops separately from hostile wording. *Reason:* ostracism and the silent treatment threaten belonging, self-esteem and control, and ostracised people respond with more provoking behaviour. *Evidence:* good. The limit is that silence may mean the person is busy or offline.
+**The quiet track.** *Claim:* being ignored, withdrawing, pursuing and pulling away, and pausing on purpose are separate patterns that develop apart from hostile wording, and the same silence means different things in each. *Reason:* ostracism and the silent treatment threaten belonging, self-esteem and control, and ostracised people respond with more provoking behaviour. The demand-withdraw pattern in close relationships links pursuit and withdrawal as a cycle, where each feeds the other. Stonewalling follows contempt in the Gottman cascade. A short deliberate break lowered aggression in a 2024 study and counts in the model as a calming step. *Evidence:* good for each pattern on its own. Silence is ambiguous in text, so the model reads it through five questions (section 3.2): earlier tension, an announcement, who is silent toward whom, activity elsewhere, and how the silence ends.
 
 ## 9. Practical basis and implications
 
@@ -421,27 +446,33 @@ The thresholds for the indicators need to change by setting. A one-word reply is
 - Early marks are leads. A tool that flags too much teaches people to ignore it, so the cost of a false alarm belongs in any deployment decision.
 - Sarcasm, in-group teasing, quoted speech, and cultural differences all change the reading. The model should be tested in each language and platform before anyone relies on it there.
 
-## 10. Limits and open questions
+## 10. Scope and assumptions
 
-1. **The order of acts.** Glasl and Pruitt place threats and ultimatums after contempt. The model puts pressure and ultimatums in S2 with contempt. The order is the model's choice and invites a direct test.
-2. **Threats.** A threat is an I indicator (IA-5), while the stage rules do not raise the stage on a threat alone. A threat of harm to a person is a safety matter that sits outside the stages.
-3. **One mark or two for I.** Face-threat theory separates attacks on a person's image from pressure on freedom to act. Both kinds currently share one mark.
-4. **"Can be followed by".** Reciprocity is well supported, but several studies find retaliation without further escalation, and some find spirals relatively uncommon. The model asserts a tendency and treats each transition as a prediction to test.
-5. **The cooling stage.** Research supports the action-reaction pair for negative acts. A cooling that carries no attack (T) is the least tested part. No source tests the rule "no visible reaction, no T".
-6. **Sarcasm.** Gottman files mocking sarcasm under contempt. The model keeps covert sarcasm that names no one in T′ and moves mockery aimed at a person into I. Sarcasm studies are mixed (it can mute or sharpen, and cultures read it differently).
-7. **Silence and sleeping hours.** Two rules rest on assumption. A sleeping-hours gap carries no meaning while no tension is present, and an unanswered tension keeps building. The second follows the withdrawal and ostracism findings (7.2), and no study tests either rule in chat. A silence after tension can also be a calming pause, which the model cannot tell from withdrawal by the text alone.
-8. **Numerical thresholds** (half the usual length, four words, three times the usual gap, a window of five messages, three messages for the reaction) are starting values with no source. They need calibration for each setting.
-9. **Unit and generality.** Most evidence comes from couples, children, workplaces and game chat. Studies of group chat in general are few. The model does not claim to hold in every language, culture or platform.
-10. **No accuracy claim.** The model describes what to look for and why. It reports no accuracy, and any figure needs a frozen test on a set the designers have not seen.
+**Order of acts and the place of threats.** Glasl and Pruitt place threats and ultimatums late, after contempt and open put-downs. The model keeps pressure after a refusal and contempt together at S2, because both make a person the target while the exchange is still between two people. A threat of consequence (IA-5) also makes a person the target, so it counts as an I indicator. A threat does not raise the stage on its own. It raises the stage when it appears with the signs of the later groups: a hit-back, a widening, or threats from both sides. A threat of harm to a person is a safety matter and sits outside the stages.
 
-### Predictions that test the model
+**Two kinds of I.** Face-threat theory separates attacks on a person's image (aims at the person, contempt, blame) from pressure on a person's freedom to act (pressure, threat of consequence). I is one mark that carries one of these two kinds, so a report can say which one a message shows.
 
-1. In chats that start civil, the first I comes before E in most escalating exchanges.
+**A tendency.** Reciprocity is well documented, and several studies find retaliation without further escalation, and spirals that are relatively uncommon. The model states a tendency. One step can be followed by a stronger one, and each transition between stages describes the usual path, with skipped steps and early repair as normal variants.
+
+**The cooling stage.** The action-reaction pair at T extends negative reciprocity from hostile acts to cooling acts. T needs a visible indicator in the text or a visible reaction in the next reply. A message that might sting and changes nothing in the next reply carries no mark.
+
+**Sarcasm.** Gottman files mocking sarcasm under contempt. The model follows him where the sarcasm mocks a named or addressed person (I). Covert, deniable sarcasm that names no one belongs to T′ and is one of the tense kinds. Sarcasm reads differently across people and cultures, so it is marked only where the text carries a visible sign.
+
+**Silence.** Silence carries no mark while no tension is present, so a night's sleep or a busy afternoon is ordinary. Once tension is present, the model assumes the tension keeps building while nobody answers (section 5, point 4). Text alone cannot separate withdrawal from a calming pause. The announcement and the return message separate them (section 3.2).
+
+**Thresholds.** The numerical values (half the usual length, four words, three times the usual gap, a window of five messages, three messages for the reaction, ten messages for Q3) are starting values. A setting profile adjusts them: a one-word reply is normal in a fast game and a cooling signal between two people who usually write in paragraphs.
+
+**Scope.** Most of the underlying research comes from couples, children, workplaces and game chat. The model applies to written, turn-based conversation among two or more people. Language, culture and platform each change what a sign means, so a profile is set for each of them.
+
+### 10.1 Propositions the model makes
+
+1. In exchanges that start civil, the first I comes before E in most escalating exchanges.
 2. Exchanges with a T and a visible T′ reach I more often than comparable exchanges with no T.
 3. Pressure after a refusal reads as an incident to bystanders more often than a polite repeat that adds information.
-4. Covert sarcasm that names no one and mockery aimed at a named person are read differently by bystanders, and the second reads as more hostile.
+4. Covert sarcasm that names no one and mockery aimed at a named person read differently to bystanders, and the second reads as more hostile.
 5. Within a person, a fall in effort relative to that person's own baseline predicts a tense reply better than a fixed length cutoff.
-6. A banter guard with all three conditions removes false marks on reciprocal teasing between friends without removing marks on one-sided mockery.
+6. A banter guard with all three conditions removes false marks on reciprocal teasing between friends and keeps the marks on one-sided mockery.
+7. A silence after tension that is announced and followed by a warm return lowers the later stage, and an unannounced silence after tension raises it.
 
 ## References
 
