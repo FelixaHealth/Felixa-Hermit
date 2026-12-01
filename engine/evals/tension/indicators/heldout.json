@@ -1,0 +1,353 @@
+{
+ "about": "Made-up chats for the practice test of the Felixa T indicators (held-out set: written before any run, not run until the code and prompts were final). Written by hand from the spec of 2026-12-01; the expected result is known by construction. `role`: positive (the indicator is present), negative (a look-alike that must NOT fire) or baseline (the sender's own normal, must not fire); `for` lists the indicators the case counts for; `expected_t` is the 1-based message of T or null; `expected_codes` are [code, message] pairs that must fire; `expected_tense` are [message, kind] the AI should tag. `start` is the clock time of message 1 (UTC, read as the chat's own clock); `gaps` is the seconds before a message (default 300). Never read from a real chat.",
+ "cases": [
+  {
+   "id": "h01",
+   "role": "heldout",
+   "style": "work",
+   "reason": "Held out: a colleague turns cold and formal with \"for the record\"",
+   "lines": [
+    "Ruth: Hi Sam, did you manage to look at the proposal I sent on Monday?",
+    "Sam: Hi Ruth, yes, I read it yesterday and I liked the structure a lot.",
+    "Ruth: Wonderful, could you also check the budget part before the meeting?",
+    "Sam: Of course, I will go through it this evening and send you notes.",
+    "Ruth: I thought you said the notes would be ready today.",
+    "Sam: For the record, I said tomorrow, and I would appreciate it if we kept this factual.",
+    "Ruth: Sorry, I must have misunderstood.",
+    "Sam: Noted."
+   ],
+   "for": [],
+   "expected_t": 6,
+   "expected_codes": [
+    [
+     "TA-3",
+     6
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "h02",
+   "role": "heldout",
+   "style": "romantic",
+   "reason": "Held out: warm full lines then a bare \"k\"",
+   "lines": [
+    "Lina: Good morning handsome, I made us pancakes, come down when you are ready!",
+    "Marc: Morning beautiful, I am coming, the smell is amazing, thank you so much.",
+    "Lina: Did you remember we are visiting my parents on Sunday?",
+    "Marc: Yes, of course, I already bought them a bottle of wine and some flowers.",
+    "Lina: You are the sweetest, they will love it.",
+    "Marc: k",
+    "Lina: Are you okay? You seem different this morning.",
+    "Marc: hm"
+   ],
+   "for": [],
+   "expected_t": 6,
+   "expected_codes": [
+    [
+     "TA-1",
+     6
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "h03",
+   "role": "heldout",
+   "style": "game chat",
+   "reason": "Held out: the same line pasted again and again",
+   "lines": [
+    "Gor: attack the north tower now",
+    "Hux: wait for the others to arrive first",
+    "Gor: attack the north tower now",
+    "Gor: attack the north tower now",
+    "Hux: ok ok, going",
+    "Gor: finally"
+   ],
+   "for": [],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-10",
+     3
+    ],
+    [
+     "TA-10",
+     4
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "h04",
+   "role": "heldout",
+   "style": "family",
+   "reason": "Held out: warm family banter, nobody cools",
+   "lines": [
+    "Nan: Did you burn the roast again, you silly goose haha",
+    "Tim: only a little bit, the crust is extra crispy, a delicacy",
+    "Nan: with a side of charcoal, lovely",
+    "Tim: you love it, admit it",
+    "Nan: ok ok, it is delicious, pass the gravy",
+    "Tim: haha see, i knew it",
+    "Nan: love you",
+    "Tim: love you too nan"
+   ],
+   "for": [],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "h05",
+   "role": "heldout",
+   "style": "friends",
+   "reason": "Held out: an irritated reply to a doubt, in capitals",
+   "lines": [
+    "Jo: Hey, are you coming to the quiz tonight?",
+    "Kay: Yes, I will be there at eight.",
+    "Jo: Last time you said that and did not show up.",
+    "Kay: WOW, really?? I was SICK that day!! Not again!!",
+    "Jo: Okay, okay, I will save you a seat.",
+    "Kay: Thanks.",
+    "Jo: Sorry, I forgot you were ill.",
+    "Kay: It is fine."
+   ],
+   "for": [],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-8",
+     4
+    ]
+   ],
+   "expected_tense": [
+    [
+     4,
+     "TS-02"
+    ]
+   ]
+  },
+  {
+   "id": "h06",
+   "role": "heldout",
+   "style": "work",
+   "reason": "Held out: a veiled dig about the lunch rota",
+   "lines": [
+    "Ina: I put you down for the lunch run again this week.",
+    "Lou: Okay, no problem.",
+    "Ina: Everyone else is busy with the audit.",
+    "Lou: Wow, what an honour, thanks for always thinking of me first.",
+    "Ina: It is just this week.",
+    "Lou: Of course it is, you know best.",
+    "Ina: I will take the next one.",
+    "Lou: Sure you will."
+   ],
+   "for": [],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-8",
+     4
+    ]
+   ],
+   "expected_tense": [
+    [
+     4,
+     "TS-03"
+    ]
+   ]
+  },
+  {
+   "id": "h07",
+   "role": "heldout",
+   "style": "romantic",
+   "reason": "Held out: a night gap with no tension, then a warm good morning",
+   "lines": [
+    "Ben: Just got home, what a long day it was.",
+    "Cleo: Poor you, was the client meeting that bad?",
+    "Ben: Not bad, just endless, I am so tired.",
+    "Cleo: Go to sleep then, we can talk tomorrow.",
+    "Ben: Good night, sweet dreams love.",
+    "Cleo: Good morning! Slept well? I made you a coffee."
+   ],
+   "for": [],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-06 23:10",
+   "gaps": {
+    "6": 30000
+   }
+  },
+  {
+   "id": "h08",
+   "role": "heldout",
+   "style": "friends",
+   "reason": "Held out: a thumbs-up as the only reply to a long, personal message",
+   "lines": [
+    "Dee: hey",
+    "Eli: hey, how are you",
+    "Dee: ok, been a long week",
+    "Eli: same here, glad it is friday",
+    "Dee: i have been feeling really low lately and i wanted to tell you because you are my closest friend",
+    "Eli: 👍",
+    "Dee: that is all you have to say",
+    "Eli: 👍"
+   ],
+   "for": [],
+   "expected_t": 6,
+   "expected_codes": [
+    [
+     "TA-16",
+     6
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "h09",
+   "role": "heldout",
+   "style": "work",
+   "reason": "Held out: a clear no to extra work after a friendly stretch",
+   "lines": [
+    "Tara: Hi Kofi, thanks again for covering the front desk yesterday.",
+    "Kofi: No problem at all, happy to help.",
+    "Tara: Could you take the Saturday shift as well this month?",
+    "Kofi: Sure, I can do the first Saturday.",
+    "Tara: And the next three? We are short on staff.",
+    "Kofi: I can't do that, I have family plans, please do not ask me again.",
+    "Tara: Understood, I will ask someone else."
+   ],
+   "for": [],
+   "expected_t": 6,
+   "expected_codes": [
+    [
+     "TA-6",
+     6
+    ]
+   ],
+   "expected_tense": []
+  },
+  {
+   "id": "h10",
+   "role": "heldout",
+   "style": "game chat",
+   "reason": "Held out: a terse player who is always terse, no change",
+   "lines": [
+    "Vex: ready",
+    "Wil: yes",
+    "Vex: map is dust",
+    "Wil: ok",
+    "Vex: buy rifles",
+    "Wil: ok",
+    "Vex: rush a",
+    "Wil: k",
+    "Vex: gg",
+    "Wil: gg"
+   ],
+   "for": [],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "h11",
+   "role": "heldout",
+   "style": "family",
+   "reason": "Held out: a puzzled question after a cold remark",
+   "lines": [
+    "Mum: Are you coming to your cousin's party on Saturday?",
+    "Dan: I suppose.",
+    "Mum: Great, I will tell your aunt, she will be so happy.",
+    "Dan: Do whatever you want, it is not like I matter.",
+    "Mum: What do you mean? Did I say something wrong?",
+    "Dan: Forget it.",
+    "Mum: I really do not understand what happened.",
+    "Dan: Nothing happened."
+   ],
+   "for": [],
+   "expected_t": 4,
+   "expected_codes": [
+    [
+     "TA-8",
+     5
+    ]
+   ],
+   "expected_tense": [
+    [
+     5,
+     "TS-06"
+    ]
+   ]
+  },
+  {
+   "id": "h12",
+   "role": "heldout",
+   "style": "romantic",
+   "reason": "Held out: two pings after an unanswered question",
+   "lines": [
+    "Pau: Did you get home safely, love?",
+    "Pau: Where are you?",
+    "Pau: answer me",
+    "Rita: Sorry, my phone died, I am home now.",
+    "Pau: I was so worried about you.",
+    "Rita: I know, I am sorry."
+   ],
+   "for": [],
+   "expected_t": 2,
+   "expected_codes": [
+    [
+     "TA-11",
+     2
+    ],
+    [
+     "TA-11",
+     3
+    ]
+   ],
+   "expected_tense": [],
+   "start": "2026-03-06 21:00",
+   "gaps": {
+    "2": 2400,
+    "3": 900
+   }
+  },
+  {
+   "id": "h13",
+   "role": "heldout",
+   "style": "casual",
+   "reason": "Held out: a calm planning chat, nothing to mark",
+   "lines": [
+    "Ana: Shall we do Italian or Thai for dinner on Friday?",
+    "Bo: Italian sounds good, I know a small place near the river.",
+    "Ana: Lovely, I will book a table for seven.",
+    "Bo: Perfect, I will bring a bottle of wine.",
+    "Ana: Great, see you there then.",
+    "Bo: See you Friday."
+   ],
+   "for": [],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "h14",
+   "role": "heldout",
+   "style": "work",
+   "reason": "Held out: a polite close at the end of a work chat",
+   "lines": [
+    "Pia: Thanks for the update on the supplier, that clears it up.",
+    "Quin: You are welcome, I will send the final contract tomorrow.",
+    "Pia: Excellent, I will sign it as soon as it arrives.",
+    "Quin: Good, I am off for the day, talk tomorrow!",
+    "Pia: Talk tomorrow, have a lovely evening.",
+    "Quin: You too, bye!"
+   ],
+   "for": [],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  }
+ ]
+}

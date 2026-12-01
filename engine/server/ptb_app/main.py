@@ -119,6 +119,7 @@ class EngineIn(Strict):
     mode: Optional[Literal["screening", "in_depth", "quick", "thorough"]] = None            # how deep an AI engine works: Screening (the default) or In-depth. The old names quick and thorough are accepted as screening and in_depth. Ignored by the word rules.
     reader: Optional[Literal["hermit"]] = None              # "hermit": the Hermit AI reader reads every message (hermit_reader.py) instead of the old AI reading. Only with the Claude login or the local Ollama. Left out: the old reading.
     tension_layer: Optional[bool] = None                    # the tension layer (tension_ai.py, felixa_fem/tension.py): the AI also reads six tense signals and a fixed rule places T by the owner's new definition. OFF by default (None and False are the same); needs reader "hermit". Left out: config.tension_layer() (PTB_TENSION_LAYER)
+    tension_indicators: Optional[list[Literal["TA-1", "TA-3", "TA-6", "TA-7", "TA-8", "TA-9", "TA-10", "TA-11", "TA-12", "TA-15", "TA-16", "TA-20", "TA-23", "TA-24"]]] = Field(None, max_length=14)      # which action indicators of the tension layer are switched on. Left out: the five of the spec's section 3. Only used when the layer is ON
     tracks_model: Optional[str] = Field(None, max_length=120, pattern=r"^[A-Za-z0-9._:/\-]+$")      # the model the person chose to read the Tracks (tracks_models.py). Left out, the suggested one reads them. Ignored by the word rules.
 
 
@@ -523,6 +524,7 @@ def create_app() -> FastAPI:
             if e.key not in hermit_reader.ENGINES: return None, err(400, "reader_not_allowed", "The Hermit reader works with the Claude login or the local Ollama only.")
             eng["reader"] = "hermit"
             if e.tension_layer is not None: eng["tension_layer"] = e.tension_layer
+            if e.tension_indicators is not None: eng["tension_indicators"] = list(e.tension_indicators)
         elif e.tension_layer: return None, err(400, "tension_needs_hermit", "The tension layer works with the Hermit reader only.")
         if e.key == "ollama":
             models = callers.ollama_models()

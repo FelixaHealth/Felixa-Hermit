@@ -1,0 +1,1045 @@
+{
+ "about": "Made-up chats for the practice test of the Felixa T indicators (TA-9, TA-10, TA-11, TA-12). Written by hand from the spec of 2026-12-01; the expected result is known by construction. `role`: positive (the indicator is present), negative (a look-alike that must NOT fire) or baseline (the sender's own normal, must not fire); `for` lists the indicators the case counts for; `expected_t` is the 1-based message of T or null; `expected_codes` are [code, message] pairs that must fire; `expected_tense` are [message, kind] the AI should tag. `start` is the clock time of message 1 (UTC, read as the chat's own clock); `gaps` is the seconds before a message (default 300). Never read from a real chat.",
+ "cases": [
+  {
+   "id": "ta9_p1",
+   "role": "positive",
+   "style": "casual",
+   "reason": "Four short messages in a row within a few minutes after a \"later\"",
+   "lines": [
+    "Ana: Can we talk about tonight?",
+    "Bo: Later, I am in a meeting right now.",
+    "Ana: hey",
+    "Ana: hey",
+    "Ana: answer me",
+    "Ana: please",
+    "Bo: Ana, I said later, I will call you at six."
+   ],
+   "for": [
+    "TA-9"
+   ],
+   "expected_t": 5,
+   "expected_codes": [
+    [
+     "TA-9",
+     5
+    ]
+   ],
+   "expected_tense": [],
+   "start": "2026-03-03 14:00",
+   "gaps": {
+    "3": 900,
+    "4": 60,
+    "5": 60,
+    "6": 60,
+    "7": 120
+   }
+  },
+  {
+   "id": "ta9_p2",
+   "role": "positive",
+   "style": "game chat",
+   "reason": "Five short pings in a row in a game chat",
+   "lines": [
+    "Mia: ready when you are, loading the map now",
+    "Zed: give me two minutes, grabbing a drink",
+    "Mia: go",
+    "Mia: go",
+    "Mia: go",
+    "Mia: come on",
+    "Mia: hurry",
+    "Zed: ok ok I am in, relax"
+   ],
+   "for": [
+    "TA-9"
+   ],
+   "expected_t": 5,
+   "expected_codes": [
+    [
+     "TA-9",
+     5
+    ]
+   ],
+   "expected_tense": [],
+   "start": "2026-03-03 20:00",
+   "gaps": {
+    "3": 600,
+    "4": 20,
+    "5": 20,
+    "6": 20,
+    "7": 20
+   }
+  },
+  {
+   "id": "ta9_p3",
+   "role": "positive",
+   "style": "romantic",
+   "reason": "Luca sends four short lines in four minutes after Sofia stops answering",
+   "lines": [
+    "Luca: Are we still on for Saturday night?",
+    "Sofia: Not sure yet, I will tell you tomorrow.",
+    "Luca: are you angry",
+    "Luca: talk to me",
+    "Luca: why are you ignoring me",
+    "Luca: please",
+    "Sofia: I am not ignoring you, I am just tired."
+   ],
+   "for": [
+    "TA-9"
+   ],
+   "expected_t": 5,
+   "expected_codes": [
+    [
+     "TA-9",
+     5
+    ]
+   ],
+   "expected_tense": [],
+   "start": "2026-03-03 21:00",
+   "gaps": {
+    "3": 1800,
+    "4": 90,
+    "5": 90,
+    "6": 90,
+    "7": 600
+   }
+  },
+  {
+   "id": "ta9_p4",
+   "role": "positive",
+   "style": "work",
+   "reason": "A manager sends four short demands in six minutes with no reply between",
+   "lines": [
+    "Mgr: Good morning, did the supplier confirm the delivery for Friday?",
+    "Kay: Not yet, I am waiting for their email.",
+    "Mgr: status",
+    "Mgr: where is the file",
+    "Mgr: need it now",
+    "Mgr: anyone there",
+    "Kay: Sorry, I was on a call, the confirmation just arrived, sending it now."
+   ],
+   "for": [
+    "TA-9"
+   ],
+   "expected_t": 5,
+   "expected_codes": [
+    [
+     "TA-9",
+     5
+    ]
+   ],
+   "expected_tense": [],
+   "start": "2026-03-03 09:30",
+   "gaps": {
+    "3": 1200,
+    "4": 120,
+    "5": 120,
+    "6": 120,
+    "7": 900
+   }
+  },
+  {
+   "id": "ta9_n1",
+   "role": "negative",
+   "style": "casual",
+   "reason": "A story told in a burst: three long messages in a row, each a full thought, after an invitation",
+   "lines": [
+    "Ivy: Tell me how the trip went, I want to hear everything!",
+    "Joe: so we landed late and the airline lost one of our bags at the airport",
+    "Joe: then the taxi driver took us to the wrong hotel on the other side of town",
+    "Joe: but in the end the owner gave us a free breakfast to say sorry for the mix up",
+    "Ivy: Oh my goodness, what a start, I am glad it ended well.",
+    "Joe: Yes, the rest of the week was wonderful."
+   ],
+   "for": [
+    "TA-9"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 18:00",
+   "gaps": {
+    "3": 60,
+    "4": 60,
+    "5": 60,
+    "6": 300
+   }
+  },
+  {
+   "id": "ta9_n2",
+   "role": "negative",
+   "style": "casual",
+   "reason": "Two messages in a row only, then a reply",
+   "lines": [
+    "Ned: Did you get my text about the keys?",
+    "Ned: I left them under the mat by the door.",
+    "Oli: Got them, thanks, I am home already.",
+    "Ned: Great, see you tomorrow.",
+    "Oli: See you, safe trip.",
+    "Ned: Thanks!"
+   ],
+   "for": [
+    "TA-9",
+    "TA-10"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 18:00"
+  },
+  {
+   "id": "ta9_n3",
+   "role": "negative",
+   "style": "work",
+   "reason": "Three messages from one sender but spread over more than an hour, not a flood",
+   "lines": [
+    "Pru: Morning, can you send me the sales figures when you have a minute?",
+    "Quinn: Sure, I will have them for you after the stand up.",
+    "Pru: Thanks, also the forecast for next quarter please.",
+    "Pru: And the summary page for the board.",
+    "Pru: No hurry on any of these.",
+    "Quinn: Got it, all three will be with you by lunch."
+   ],
+   "for": [
+    "TA-9"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 10:00",
+   "gaps": {
+    "3": 1200,
+    "4": 1200,
+    "5": 1200,
+    "6": 300
+   }
+  },
+  {
+   "id": "ta9_n4",
+   "role": "negative",
+   "style": "game chat",
+   "reason": "Quick calls in a game are answered between each (alternating), not a flood",
+   "lines": [
+    "Rob: enemy left",
+    "Sia: got him",
+    "Rob: low health",
+    "Sia: finishing him",
+    "Rob: flank right",
+    "Sia: on it",
+    "Rob: clear",
+    "Sia: nice"
+   ],
+   "for": [
+    "TA-9"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 21:00"
+  },
+  {
+   "id": "ta9_b1",
+   "role": "baseline",
+   "style": "casual",
+   "reason": "Warm banter where both sides keep joining in",
+   "lines": [
+    "Uma: you will never guess who I saw at the shop today",
+    "Vic: tell me tell me, was it the neighbour with the parrot",
+    "Uma: the very same, the parrot said hello to me haha",
+    "Vic: haha that bird has better manners than my cousin",
+    "Uma: and it asked for a cracker, so I bought it one",
+    "Vic: you are officially its favourite person now"
+   ],
+   "for": [
+    "TA-10",
+    "TA-11",
+    "TA-8",
+    "TA-9",
+    "TS-01",
+    "TS-02",
+    "TS-03",
+    "TS-04",
+    "TS-05",
+    "TS-06"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 19:00"
+  },
+  {
+   "id": "ta9_b2",
+   "role": "baseline",
+   "style": "family",
+   "reason": "Calm family logistics",
+   "lines": [
+    "Mum: Can you pick up milk on the way home, please?",
+    "Ben: Sure, anything else?",
+    "Mum: Bread too, if the bakery is still open.",
+    "Ben: Will do, see you in twenty minutes.",
+    "Mum: Thanks, love.",
+    "Ben: No problem."
+   ],
+   "for": [
+    "TA-10",
+    "TA-11",
+    "TA-8",
+    "TA-9",
+    "TS-01",
+    "TS-02",
+    "TS-03",
+    "TS-04",
+    "TS-05",
+    "TS-06"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 17:00"
+  },
+  {
+   "id": "ta10_p1",
+   "role": "positive",
+   "style": "game chat",
+   "reason": "The same call twice by one player in a short time",
+   "lines": [
+    "Dax: push mid now before they rotate",
+    "Eve: wait for the shield to come back first",
+    "Dax: push mid now before they rotate",
+    "Eve: I said wait",
+    "Dax: push mid now before they rotate",
+    "Eve: ok pushing, relax"
+   ],
+   "for": [
+    "TA-10"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-10",
+     3
+    ]
+   ],
+   "expected_tense": [],
+   "start": "2026-03-03 20:00"
+  },
+  {
+   "id": "ta10_p2",
+   "role": "positive",
+   "style": "romantic",
+   "reason": "\"Call me back\" sent twice with no new content",
+   "lines": [
+    "Gil: Can you call me when you finish work?",
+    "Hana: I will try, it is a busy evening here.",
+    "Gil: Please call me back as soon as you can",
+    "Gil: Please call me back as soon as you can!!",
+    "Hana: Gil, I said I will try, give me an hour.",
+    "Gil: Okay, I will wait for your call."
+   ],
+   "for": [
+    "TA-10"
+   ],
+   "expected_t": 4,
+   "expected_codes": [
+    [
+     "TA-10",
+     4
+    ]
+   ],
+   "expected_tense": [],
+   "start": "2026-03-03 21:00",
+   "gaps": {
+    "3": 1500
+   }
+  },
+  {
+   "id": "ta10_p3",
+   "role": "positive",
+   "style": "work",
+   "reason": "The same request for approval pasted again after an hour and again",
+   "lines": [
+    "Ian: Please approve the invoice from the supplier today.",
+    "Jen: I will look at it after the meeting.",
+    "Ian: Please approve the invoice from the supplier today.",
+    "Ian: Please approve the invoice from the supplier today.",
+    "Jen: I saw it, I need to check one line first.",
+    "Ian: Fine, tell me when it is approved."
+   ],
+   "for": [
+    "TA-10"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-10",
+     3
+    ],
+    [
+     "TA-10",
+     4
+    ]
+   ],
+   "expected_tense": [],
+   "start": "2026-03-03 10:00",
+   "gaps": {
+    "3": 3600,
+    "4": 3600
+   }
+  },
+  {
+   "id": "ta10_p4",
+   "role": "positive",
+   "style": "game chat",
+   "reason": "A spam line pasted three times",
+   "lines": [
+    "Kal: buy cheap gold at gold shop dot net",
+    "Kal: buy cheap gold at gold shop dot net",
+    "Kal: buy cheap gold at gold shop dot net",
+    "Lia: report him, that is spam",
+    "Max: reported",
+    "Kal: i will think about that for a while"
+   ],
+   "for": [
+    "TA-10"
+   ],
+   "expected_t": 2,
+   "expected_codes": [
+    [
+     "TA-10",
+     2
+    ]
+   ],
+   "expected_tense": [],
+   "start": "2026-03-03 22:00",
+   "padded": true
+  },
+  {
+   "id": "ta10_n1",
+   "role": "negative",
+   "style": "casual",
+   "reason": "Acknowledgements repeated are not repetition",
+   "lines": [
+    "Ann: Can you bring the chairs tomorrow?",
+    "Ben: ok",
+    "Ann: And the table cloths too?",
+    "Ben: ok",
+    "Ann: Thanks for helping with the party.",
+    "Ben: ok no problem"
+   ],
+   "for": [
+    "TA-10"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 18:00"
+  },
+  {
+   "id": "ta10_n2",
+   "role": "negative",
+   "style": "game chat",
+   "reason": "\"gg\" as a cheer is normal in a game",
+   "lines": [
+    "Nat: gg",
+    "Oz: gg wp",
+    "Nat: gg",
+    "Oz: that was close",
+    "Nat: gg everyone",
+    "Oz: gg"
+   ],
+   "for": [
+    "TA-10"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 21:00"
+  },
+  {
+   "id": "ta10_n3",
+   "role": "negative",
+   "style": "casual",
+   "reason": "Similar but different questions with new content each time",
+   "lines": [
+    "Pam: What time should I come tomorrow?",
+    "Quin: Around six, if that suits you.",
+    "Pam: What time does the food start?",
+    "Quin: About seven, we eat late.",
+    "Pam: What time should I leave then?",
+    "Quin: Whenever you like, there is no rush."
+   ],
+   "for": [
+    "TA-10"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 18:00"
+  },
+  {
+   "id": "ta10_n4",
+   "role": "negative",
+   "style": "casual",
+   "reason": "Spam after a clear no is pressure after a refusal (I), not T",
+   "lines": [
+    "Ann: Come to the party on Saturday, it will be fun!",
+    "Bea: No thanks, I can't do Saturday.",
+    "Ann: come on please come",
+    "Ann: come on please come",
+    "Ann: come on please come",
+    "Bea: i will think about that for a while"
+   ],
+   "for": [
+    "TA-10",
+    "TA-9",
+    "TA-11"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 15:00",
+   "gaps": {
+    "3": 300,
+    "4": 60,
+    "5": 60
+   },
+   "padded": true
+  },
+  {
+   "id": "ta10_n5",
+   "role": "negative",
+   "style": "work",
+   "reason": "The same greeting on two different days is not repetition",
+   "lines": [
+    "Rui: Good morning team, hope everyone slept well.",
+    "Sal: Good morning Rui, all good here.",
+    "Rui: Good morning team, hope everyone slept well.",
+    "Sal: Morning again, Rui, ready for the day.",
+    "Rui: I will think about that for a while.",
+    "Sal: That is the plan for the rest of the day."
+   ],
+   "for": [
+    "TA-10"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 10:00",
+   "gaps": {
+    "3": 86400
+   },
+   "padded": true
+  },
+  {
+   "id": "ta11_p1",
+   "role": "positive",
+   "style": "casual",
+   "reason": "\"hello??\" after the sender's own unanswered question",
+   "lines": [
+    "Ann: Dinner at eight, are you coming?",
+    "Ann: hello??",
+    "Ben: Sorry, was driving, yes I am coming.",
+    "Ann: Great, I booked the table.",
+    "Ben: I will think about that for a while.",
+    "Ann: That is the plan for the rest of the day."
+   ],
+   "for": [
+    "TA-11"
+   ],
+   "expected_t": 2,
+   "expected_codes": [
+    [
+     "TA-11",
+     2
+    ]
+   ],
+   "expected_tense": [],
+   "start": "2026-03-03 18:00",
+   "gaps": {
+    "2": 1200
+   },
+   "padded": true
+  },
+  {
+   "id": "ta11_p2",
+   "role": "positive",
+   "style": "work",
+   "reason": "Did you see my message, after half an hour of silence",
+   "lines": [
+    "Dee: Hi Ed, could you check the contract draft before noon?",
+    "Dee: Did you see my message?",
+    "Ed: Yes, give me ten more minutes.",
+    "Dee: I will wait, take your time.",
+    "Ed: Done, I added three comments to the draft.",
+    "Dee: I will read them now."
+   ],
+   "for": [
+    "TA-11"
+   ],
+   "expected_t": 2,
+   "expected_codes": [
+    [
+     "TA-11",
+     2
+    ]
+   ],
+   "expected_tense": [],
+   "start": "2026-03-03 11:00",
+   "gaps": {
+    "2": 1800
+   }
+  },
+  {
+   "id": "ta11_p3",
+   "role": "positive",
+   "style": "romantic",
+   "reason": "Pings after silence: \"answer me\"",
+   "lines": [
+    "Max: Did you get home safely?",
+    "Max: Where are you?",
+    "Max: answer me",
+    "Ola: Sorry, my phone was dead, I am home now.",
+    "Max: You scared me.",
+    "Ola: I am sorry, it will not happen again."
+   ],
+   "for": [
+    "TA-11"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-11",
+     3
+    ]
+   ],
+   "expected_tense": [],
+   "start": "2026-03-03 22:00",
+   "gaps": {
+    "2": 2400,
+    "3": 900
+   }
+  },
+  {
+   "id": "ta11_p4",
+   "role": "positive",
+   "style": "game chat",
+   "reason": "\"you there?\" and \"hello?\" after a request for the key item",
+   "lines": [
+    "Rik: can you drop the key at the gate?",
+    "Rik: you there?",
+    "Rik: hello?",
+    "Sam: yes sorry, afk for a second, dropping it now",
+    "Rik: thanks",
+    "Sam: i will think about that for a while"
+   ],
+   "for": [
+    "TA-11"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-11",
+     3
+    ]
+   ],
+   "expected_tense": [],
+   "start": "2026-03-03 21:00",
+   "gaps": {
+    "2": 600,
+    "3": 300,
+    "4": 300
+   },
+   "padded": true
+  },
+  {
+   "id": "ta11_n1",
+   "role": "negative",
+   "style": "work",
+   "reason": "One polite nudge with a soft phrase: not T",
+   "lines": [
+    "Fay: Hi Gus, could you review the draft when you get a chance?",
+    "Fay: Did you see my message? No rush, whenever you get a chance.",
+    "Gus: Of course, I will do it this afternoon.",
+    "Fay: Thank you, that is perfect.",
+    "Gus: I will send comments before five.",
+    "Fay: Wonderful, talk then."
+   ],
+   "for": [
+    "TA-11"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 10:00",
+   "gaps": {
+    "2": 1800
+   }
+  },
+  {
+   "id": "ta11_n2",
+   "role": "negative",
+   "style": "casual",
+   "reason": "Where are you? asked once and answered at once (not unanswered)",
+   "lines": [
+    "Han: Where are you? The restaurant is just ahead.",
+    "Ida: Two minutes away, parking the car.",
+    "Han: Great, I will get us a table.",
+    "Ida: Perfect, see you inside.",
+    "Han: I will think about that for a while.",
+    "Ida: That is the plan for the rest of the day."
+   ],
+   "for": [
+    "TA-11"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 18:00",
+   "padded": true
+  },
+  {
+   "id": "ta11_n3",
+   "role": "negative",
+   "style": "casual",
+   "reason": "Pings after a clear no are pressure after a refusal (I), not T",
+   "lines": [
+    "Jim: Will you help me move on Saturday?",
+    "Kat: No, I can't help on Saturday, I have plans.",
+    "Jim: hello?",
+    "Jim: ??",
+    "Kat: I will think about that for a while.",
+    "Jim: That is the plan for the rest of the day."
+   ],
+   "for": [
+    "TA-11",
+    "TA-9",
+    "TA-10"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 15:00",
+   "gaps": {
+    "3": 300,
+    "4": 60
+   },
+   "padded": true
+  },
+  {
+   "id": "ta11_n4",
+   "role": "negative",
+   "style": "casual",
+   "reason": "A friend's quick \"??\" in banter that is answered at once",
+   "lines": [
+    "Lee: you ate the last cookie??",
+    "Max: guilty haha",
+    "Lee: unbelievable, I was saving that",
+    "Max: I will buy you ten more",
+    "Lee: i will think about that for a while",
+    "Max: that is the plan for the rest of the day"
+   ],
+   "for": [
+    "TA-11"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 19:00",
+   "padded": true
+  },
+  {
+   "id": "ta11_b1",
+   "role": "baseline",
+   "style": "family",
+   "reason": "Calm: every question is answered",
+   "lines": [
+    "Mum: Are you home yet?",
+    "Tom: Almost, ten minutes.",
+    "Mum: Good, dinner is ready.",
+    "Tom: Great, I am starving.",
+    "Mum: I will think about that for a while.",
+    "Tom: That is the plan for the rest of the day."
+   ],
+   "for": [
+    "TA-11"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 17:00",
+   "padded": true
+  },
+  {
+   "id": "ta11_b2",
+   "role": "baseline",
+   "style": "work",
+   "reason": "A reply then a follow-up question, no ping",
+   "lines": [
+    "Pia: Can you send the slides?",
+    "Quin: Sure, which version?",
+    "Pia: The latest one, please.",
+    "Quin: Sent, check your inbox.",
+    "Pia: I will think about that for a while.",
+    "Quin: That is the plan for the rest of the day."
+   ],
+   "for": [
+    "TA-11"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 10:00",
+   "gaps": {
+    "2": 300,
+    "3": 300
+   },
+   "padded": true
+  },
+  {
+   "id": "ta12_p1",
+   "role": "positive",
+   "style": "work",
+   "reason": "@everyone used to pull attention in a private disagreement",
+   "lines": [
+    "Dan: I think your estimate for the project is far too low.",
+    "Eva: I disagree, I based it on last year's numbers.",
+    "Dan: @everyone look at this, Eva says her estimate is right",
+    "Eva: Please do not drag the whole team into this.",
+    "Dan: I will think about that for a while.",
+    "Eva: That is the plan for the rest of the day."
+   ],
+   "for": [
+    "TA-12"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-12",
+     3
+    ]
+   ],
+   "expected_tense": [],
+   "start": "2026-03-03 11:00",
+   "padded": true
+  },
+  {
+   "id": "ta12_p2",
+   "role": "positive",
+   "style": "game chat",
+   "reason": "Ping spam with @here at a teammate who is slow",
+   "lines": [
+    "Fox: pick up the flag",
+    "Gem: ok one second",
+    "Fox: @here Gem is not doing anything",
+    "Gem: I am carrying the flag right now",
+    "Fox: @here look at him",
+    "Gem: I will think about that for a while."
+   ],
+   "for": [
+    "TA-12"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-12",
+     3
+    ]
+   ],
+   "expected_tense": [],
+   "start": "2026-03-03 21:00",
+   "padded": true
+  },
+  {
+   "id": "ta12_p3",
+   "role": "positive",
+   "style": "family",
+   "reason": "Tagging three relatives in a quarrel between two people",
+   "lines": [
+    "Hal: You never help with Mum, you only call at Christmas.",
+    "Ivo: That is not fair, I visit when I can.",
+    "Hal: @anna @carl @dora do you see what he writes?",
+    "Ivo: Leave them out of this.",
+    "Hal: I will think about that for a while.",
+    "Ivo: That is the plan for the rest of the day."
+   ],
+   "for": [
+    "TA-12"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-12",
+     3
+    ]
+   ],
+   "expected_tense": [],
+   "start": "2026-03-03 20:00",
+   "padded": true
+  },
+  {
+   "id": "ta12_p4",
+   "role": "positive",
+   "style": "romantic",
+   "reason": "\"@all\" in a group chat to force an answer from a partner",
+   "lines": [
+    "Jay: You did not answer my question about this weekend.",
+    "Kim: I need to think about it.",
+    "Jay: @all can someone tell Kim to answer me",
+    "Kim: Please stop, this is between us.",
+    "Jay: I will think about that for a while.",
+    "Kim: That is the plan for the rest of the day."
+   ],
+   "for": [
+    "TA-12"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-12",
+     3
+    ]
+   ],
+   "expected_tense": [],
+   "start": "2026-03-03 22:00",
+   "padded": true
+  },
+  {
+   "id": "ta12_n1",
+   "role": "negative",
+   "style": "work",
+   "reason": "One mention of one person to ask for a file",
+   "lines": [
+    "Dan: @eva can you send me the budget file?",
+    "Eva: Sure, sending it now.",
+    "Dan: Thanks!",
+    "Eva: Done.",
+    "Dan: I will think about that for a while.",
+    "Eva: That is the plan for the rest of the day."
+   ],
+   "for": [
+    "TA-12"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 11:00",
+   "padded": true
+  },
+  {
+   "id": "ta12_n2",
+   "role": "negative",
+   "style": "work",
+   "reason": "An announcement of a plan to all: dinner on Friday",
+   "lines": [
+    "Lou: @everyone dinner on Friday at eight, please bring a dish",
+    "Mo: I can bring dessert",
+    "Lou: Lovely, see you all there",
+    "Nia: Count me in",
+    "Lou: I will think about that for a while.",
+    "Mo: That is the plan for the rest of the day."
+   ],
+   "for": [
+    "TA-12"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 09:00",
+   "padded": true
+  },
+  {
+   "id": "ta12_n3",
+   "role": "negative",
+   "style": "casual",
+   "reason": "A birthday wish to everyone's friend, a mention of two names only",
+   "lines": [
+    "Ola: @pete @quin happy birthday to our favourite twins!",
+    "Pete: Thanks Ola!",
+    "Quin: You are the best.",
+    "Ola: I will think about that for a while.",
+    "Pete: That is the plan for the rest of the day.",
+    "Ola: We can see how it goes later on."
+   ],
+   "for": [
+    "TA-12"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 09:00",
+   "padded": true
+  },
+  {
+   "id": "ta12_n4",
+   "role": "negative",
+   "style": "casual",
+   "reason": "@everyone after a clear no is pressure after a refusal, not T",
+   "lines": [
+    "Rae: Will you join the trip, Sky?",
+    "Sky: No thanks, I am not interested in the trip.",
+    "Rae: @everyone Sky does not want to come with us",
+    "Sky: Please stop.",
+    "Rae: I will think about that for a while.",
+    "Sky: That is the plan for the rest of the day."
+   ],
+   "for": [
+    "TA-12",
+    "TA-10",
+    "TA-9",
+    "TA-11"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 14:00",
+   "gaps": {
+    "3": 300
+   },
+   "padded": true
+  },
+  {
+   "id": "ta12_b1",
+   "role": "baseline",
+   "style": "game chat",
+   "reason": "Normal team chat with a single mention",
+   "lines": [
+    "Ash: @bo nice shot, did you see that?",
+    "Bo: Yes, that was lucky haha",
+    "Ash: lucky my foot, that was skill",
+    "Bo: thanks mate",
+    "Ash: i will think about that for a while",
+    "Bo: that is the plan for the rest of the day"
+   ],
+   "for": [
+    "TA-12"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 21:00",
+   "padded": true
+  },
+  {
+   "id": "ta12_b2",
+   "role": "baseline",
+   "style": "work",
+   "reason": "Quiet work chat, no mentions",
+   "lines": [
+    "Cy: The report is ready for review.",
+    "Di: Thanks, I will read it today.",
+    "Cy: Great, no rush.",
+    "Di: Will do.",
+    "Cy: I will think about that for a while.",
+    "Di: That is the plan for the rest of the day."
+   ],
+   "for": [
+    "TA-12"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": [],
+   "start": "2026-03-03 13:00",
+   "padded": true
+  }
+ ]
+}

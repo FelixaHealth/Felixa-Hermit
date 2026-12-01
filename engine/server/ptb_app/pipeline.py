@@ -1279,7 +1279,7 @@ def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], No
     out["summary"]["notes"] = [*[n.replace("Felixa set them aside.", "The Hermit reader read them too, like every message.") for n in out["summary"].get("notes", []) if not n.startswith(drop)], HERMIT_NOTE, *hermit_look_notes(look), *hermit_check_notes(look), *([res.notice] if res.notice else [])]
     if tension_on:                                                                                      # the owner's new T: a fixed rule over the tense signals the AI proposed (felixa_fem/tension.py); only the T mark moves
         if isinstance(out.get("fem"), dict):
-            fem_adapter.apply_tension(out["fem"], prepared, res.tension, [n for n, s_ in res.status.get("tension", {}).items() if s_ == "ok"])
+            fem_adapter.apply_tension(out["fem"], prepared, res.tension, [n for n, s_ in res.status.get("tension", {}).items() if s_ == "ok"], indicators=config.tension_indicators(eng.get("tension_indicators")))
             out["summary"]["notes"] = [*out["summary"].get("notes", []), TENSION_NOTE, ACTION_NOTE]
     out["hermit"] = {"reader_version": hermit_reader.READER_VERSION, "escalation": {**{k: sorted(v) if isinstance(v, set) else v for k, v in hermit_reader.escalation_pass(res).items()}},
                      "high_risk": hermit_reader.high_risk_result(res, prepared, model), "not_read": {l: list(v) for l, v in res.not_read.items()}, "status_counts": {l: {k: v for k, v in c.items() if k in ("ok", "missing", "unparsable", "skipped", "unavailable")} for l, c in res.coverage.items()},

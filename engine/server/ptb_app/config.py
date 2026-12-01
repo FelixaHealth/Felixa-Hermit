@@ -88,6 +88,14 @@ def tension_layer(chosen: bool | None = None) -> bool:
     return (os.getenv("PTB_TENSION_LAYER") or "").strip().lower() in ("1", "true", "yes", "on")
 
 
+def tension_indicators(chosen: list | tuple | None = None) -> list | None:
+    """The action indicators of the tension layer that are switched on (engine.tension_indicators: a list of codes such as ["TA-1", "TA-9"]). None: the five of the spec's section 3 (felixa_fem/actions.DEFAULT_OPTIONS). A list wins; left out, PTB_TENSION_INDICATORS
+    (comma separated codes) is asked. Only read when the tension layer is ON: with the layer OFF nothing here is used."""
+    if isinstance(chosen, (list, tuple)): return [str(x) for x in chosen]
+    env = (os.getenv("PTB_TENSION_INDICATORS") or "").strip()
+    return [x.strip() for x in env.split(",") if x.strip()] if env else None
+
+
 def env_key() -> str:
     return (os.getenv("ANTHROPIC_API_KEY") or "").strip()
 
