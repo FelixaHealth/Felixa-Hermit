@@ -1,6 +1,6 @@
 # T (Tension): prompt-ready specification (owner-confirmed 2026-12-01)
 
-Use this text as the source for the AI reader prompt, the code rules and the rater help. It is one self-contained spec. Everything marked UNTUNED is a starting value to adjust on human labels. Companion files: `docs/MARKS_DEFINITIONS_v2_DRAFT.md`, `docs/TENSION_SIGNALS.md`, `docs/T_FULL_WRITEUP.md`, `docs/PATTERNS_TIEB.md`.
+Use this text as the source for the AI reader prompt, and the code rules. It is one self-contained spec. Everything marked UNTUNED is a starting value. Nothing here counts as confirmed until it is supported by research and tested in practice: `docs/T_EVIDENCE.md` lists, for every indicator, what is confirmed and what is not. Companion files: `docs/MARKS_DEFINITIONS_v2_DRAFT.md`, `docs/TENSION_SIGNALS.md`, `docs/T_FULL_WRITEUP.md`, `docs/PATTERNS_TIEB.md`.
 
 ## 1. Definitions
 - **T (tension)** is the first action-reaction pair where the mood cools and nobody is attacked yet.
@@ -30,7 +30,7 @@ Use this text as the source for the AI reader prompt, the code rules and the rat
 | TA-4 | Withheld engagement | a direct question goes unanswered, the subject changes, no question comes back, or the answer is vague or non-committal: maybe, we'll see, not sure yet |
 | TA-5 | Flat or negative evaluation | "it's fine", "not my problem", a dig that names no person |
 | TA-6 | A limit or a no after a warm stretch | "not now", "I can't", "please stop asking" (a refusal is not an attack) |
-| TA-7 | A late reply | at least 3 times the sender's usual gap, only when the chat has times |
+| TA-7 | A late reply | at least 3 times the sender's usual gap, only when the chat has times; measured inside one exchange. A gap that crosses the sender's usual sleeping hours is ignored when no tension is present in the exchange. When tension is already present (an earlier T, tense attribute or reaction in this exchange), a long gap counts as withdrawal, whatever the hour |
 | TA-8 | A tense attribute on the sender (owner-confirmed: the tense attributes are indicators of T on the action side, as well as the reaction side) | the sender's own message carries any of the six tense attributes of section 4 (upset, irritated, passive-aggressive or sarcastic, dismissive, self-centred, confused) without attacking a person. A passive-aggressive tone or attempt counts on its own, with the exact signs in section 4a |
 Code can read TA-1, TA-3 (phrase lists), TA-6 and TA-7 with fixed rules. TA-2, TA-4, TA-5 and TA-8 need the AI.
 
@@ -49,12 +49,12 @@ Same rules as section 3: each is measured against the sender's own baseline and 
 | TA-17 | Laughter mismatch | "lol" or "haha" in answer to a complaint or a worry | AI | friendly banter is excluded |
 | TA-18 | Address shift | "we/us" becomes "you/I"; the name or pet name stops; impersonal wording ("per", "as stated") | AI | |
 | TA-19 | Channel shift to avoid | "let's talk by phone", "I'll tell you later", "email me" in answer to a text issue | AI | often legitimate; needs the cooling cues around it |
-| TA-20 | Withdrawal signs | read without reply (when read receipts exist); leaves or mutes the chat; deletes or unsends a message; silence of at least 3 times the usual gap within the same exchange | code | not a sleeping gap (see the baseline note below) |
+| TA-20 | Withdrawal signs | read without reply (when read receipts exist); leaves or mutes the chat; deletes or unsends a message; silence of at least 3 times the usual gap within the same exchange | code | a sleeping gap counts only when no tension is already present (see the baseline note below) |
 | TA-21 | Third-party pull | tags or forwards to a manager, friend or moderator; "I'll ask X" | AI | may be I or E when it targets a person |
 | TA-22 | Unilateral closing | "anyway", "moving on", "do what you want", "decide yourself", announcing a decision without asking | AI | |
 | TA-23 | Reduced reciprocity | for 3 or more exchanges in a row the sender stops asking questions or returning updates | code | a trend over messages, not one message |
 | TA-24 | Initiative drop | the sender stops starting conversations that they used to start | code | a trend across the chat |
-**Baseline note for delays (TA-7 and TA-20).** Measure a gap against the sender's usual gap inside the same exchange, never across a night or a long break. Ignore gaps that cross the sender's usual sleeping hours (for example 23:00 to 07:00 in the chat's own time) and gaps longer than the chat's exchange break (for example 3 hours). In a first real chat that spans years, a reply 7 hours later after midnight was wrongly flagged as a "late reply".
+**Baseline note for delays (TA-7 and TA-20).** Measure a gap against the sender's usual gap inside the same exchange, never across a long break (for example more than 3 hours between exchanges). While no tension is present, ignore gaps that cross the sender's usual sleeping hours (for example 23:00 to 07:00 in the chat's own time): in a first real chat that spans years, a reply 7 hours later after midnight was wrongly flagged as a late reply. When tension is already present in the exchange (an earlier T, a tense attribute or a reaction), do not apply the sleeping-hours exception: a long silence after tension is withdrawal and counts, whatever the hour.
 **How the new indicators join the decision procedure.** They are action indicators like TA-1 to TA-8: any one, on its own, is enough for T only when the next reply by someone else is not warm, or when a tense reaction follows. Two or more together in the same message raise the strength, not the number of Ts. They never create a T on the first message of a chat except TA-9, TA-10 and TA-12 (those need no baseline).
 
 ## 4. Tense attributes (the six kinds). The same kinds appear on the action side (TA-8) and the reaction side (T′)
@@ -147,14 +147,14 @@ Rule for the reader: when a pattern's T step appears, and the next person shows 
 Only the closed codes. Message numbers must exist. A message not read is "not read", never calm. T′ only after T.
 
 ## 10. Limits and what is not proven
-- No human has rated T or T′ yet. The numbers in sections 3 and 3b are UNTUNED starting values. The six kinds are not validated on game chat.
+- **Status: nothing in this spec is fully confirmed yet.** Each indicator needs support from research and a test in practice. `docs/T_EVIDENCE.md` lists what is confirmed and what is not. The numbers in sections 3 and 3b are UNTUNED starting values. The six kinds are not tested on game chat.
 - On 23 made-up chats the tension layer raised exact T from 7 or 8 to 12 or 14 of 23, with no new false T on banter (made-up chats, one writer, Haiku). Claude's own scores are consistency, not accuracy.
-- **First read of a real chat (800 messages over four years, 2026-12-01, unfinished snapshot of the layer):** the engine placed a T in 75 of 145 exchanges and 146 T′ tags (upset 63, irritated 35, sarcasm 28, dismissive 10, confused 9, self-centred 1). That looks like over-calling. The first T was a false one: a reply 7.5 hours later across a night fired TA-7 (late reply). Lessons now in the spec: measure delays inside one exchange and skip sleeping hours; judge T on the strength of the indicator, not on its presence; a curt "Kk" is TA-1, not sarcasm.
+- **First read of a real chat (800 messages over four years, 2026-12-01, unfinished snapshot of the layer):** the engine placed a T in 75 of 145 exchanges and 146 T′ tags (upset 63, irritated 35, sarcasm 28, dismissive 10, confused 9, self-centred 1). That looks like over-calling. The first T was a false one: a reply 7.5 hours later across a night fired TA-7 (late reply). Lessons now in the spec: measure delays inside one exchange and skip sleeping hours only while no tension is present; judge T on the strength of the indicator, not on its presence; a curt "Kk" is TA-1, not sarcasm.
 - Reading emotions is inference. Only visible wording and replies count.
 - When a veiled dig is itself the sting, the rule places T one message earlier on the message before. The owner has not decided whether that is right.
 - The additional indicators in section 3b are proposals, not confirmed.
 
 ## 11. Status of the build (2026-12-01)
-- Engine: the tension layer, the code rules for TA-1, TA-3, TA-6, TA-7 and the T rule are in a draft pull request, OFF by default. TA-2, TA-4, TA-5 and the section 3b indicators are not built yet. The sleeping-gap rule is not built yet.
-- Teach module: the T′ mark with its six kinds, and the new T help text, are in a draft pull request. Raters mark T and T′ by hand; the same marks feed training.
+- Engine: the tension layer, the code rules for TA-1, TA-3, TA-6, TA-7 and the T rule are in a draft pull request, OFF by default. TA-2, TA-4, TA-5 and the section 3b indicators are not built yet. The delay rule with the tension exception is not built yet.
+- Teach module: the T′ mark with its six kinds, and the new T help text, are in a draft pull request.
 - Training prompt: SYSTEM_V2 carries the action-reaction wording and a T′ paragraph. The old prompt stays the default so earlier models and baselines remain comparable.

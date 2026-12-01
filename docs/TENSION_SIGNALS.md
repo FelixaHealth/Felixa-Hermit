@@ -32,8 +32,8 @@ Owner-confirmed 2026-12-01: the tense attributes, passive-aggressive tone or att
 
 ## Where this lives
 - Definitions: `docs/MARKS_DEFINITIONS_v2_DRAFT.md`, section T.
-- Training Lab: the T question in Play mode and the help text on the rating screen.
+- Training Lab: the T question in Play mode and the help text in the Teach screens.
 - Engine: a tension layer in the Hermit reader, behind a setting that stays OFF until it is measured on the 41 app chats and the 40 test chats.
 
 ## What is not proven
-Everything here is the owner's definition plus supporting research (negative reciprocity, perception of ambiguous text, hostile attribution). No human has rated where T falls yet, and the six signals are not validated on game chat.
+Everything here is the owner's definition plus supporting research (negative reciprocity, perception of ambiguous text, hostile attribution). It is not fully confirmed: each indicator needs research support and a test in practice, tracked in `docs/T_EVIDENCE.md`. The six signals are not tested on game chat.

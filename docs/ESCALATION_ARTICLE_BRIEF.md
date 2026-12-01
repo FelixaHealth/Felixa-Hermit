@@ -20,7 +20,7 @@ Negative behaviour raises the chance the other person returns it (negative recip
 
 ## Evidence behind the choices (excerpts, not full papers; mostly couples and coercion research)
 - Asking again after a clear no counts as pressure: post-refusal persistence research (Struckman-Johnson et al. 2003) and interview work on "neutral verbal pressure" (Livingston et al. 2004).
-- Chats can start hostile: Conversations Gone Awry (Zhang et al. 2018) only studied chats that start civil, and its early warning signs were weak (humans 72%, model 65%). Toxic replies on Twitter come more often from users with no link to the poster.
+- Chats can start hostile: Conversations Gone Awry (Zhang et al. 2018) only studied chats that start civil, and its early warning signs were weak (model 65%). Toxic replies on Twitter come more often from users with no link to the poster.
 - Silence counts as breakdown after hostility. Stonewalling follows contempt (Gottman) and withdrawal in conflict predicts falling satisfaction. Withdrawal can protect in disadvantaged couples, so silence alone is ambiguous.
 - Friendly banter needs reciprocity, rapport, and jabs at play, not at a person's identity. Players who rationalise toxicity see less of it.
 
@@ -30,8 +30,8 @@ A pattern is a typical route through the marks (pressure after a refusal, blame 
 ## How well the system measures it today
 - Patterns and early signs: usable as a signal with a person deciding (correct patterns shown: 93% for Claude and for the local 14B model on 41 made-up chats; flags 98% and 83%).
 - Escalation marks are the weak part: the local model finds the first toxic message within one message of Claude's answer 79% of the time, and almost never finds E. Only 3 of 40 test chats contain an E.
-- Claude's own scores come from Claude agreeing with its own labels, so quote them as consistency, never as accuracy.
-- High Risk has no test chats. All data is made up or public chat. No human has rated where E falls.
+- Claude's own scores come from Claude agreeing with its own reading, so quote them as consistency, never as accuracy.
+- High Risk has no test chats. All data is made up or public chat. The escalation point E is not yet confirmed by research or tested in practice.
 
 ## What the article should not claim
 - That the system finds the moment a chat turns toxic.
@@ -39,4 +39,4 @@ A pattern is a typical route through the marks (pressure after a refusal, blame 
 - Any accuracy figure for escalation points.
 
 ## What closes the gap
-Three raters mark T, I, E and B on about 60 chats using only the definitions page. If they agree with each other and with the AI, escalation is measurable. If they disagree, the definitions need fixing first.
+Each indicator is confirmed in two ways: research evidence (a source that supports it, listed in `docs/T_EVIDENCE.md`) and a test in practice (the engine run on chats where the expected result is known by construction, then on real chats). An indicator that fails either stays out of the prompt.
