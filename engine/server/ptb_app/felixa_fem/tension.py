@@ -93,10 +93,10 @@ def place(speech: Sequence[Mapping], signals: Sequence[Mapping], old_t: int | No
     return {**base, "t": n, "changed": True, "source": "tension", "via": via, "why": why}
 
 
-def apply(fem: dict, messages: Sequence[Mapping], proposals: Sequence[Mapping], read: Sequence[int] | None = None, is_banter: Callable[[str], bool] | None = None, use_actions: bool = True, options: Sequence[str] | None = None) -> dict:
+def apply(fem: dict, messages: Sequence[Mapping], proposals: Sequence[Mapping], read: Sequence[int] | None = None, is_banter: Callable[[str], bool] | None = None, use_actions: bool = True, options: Sequence[str] | None = None, fixes: bool = False) -> dict:
     """Puts T where the rule says in a FEM result (felixa_fem.analyze output), in place, and writes `fem["tension"]` (what was done, in plain fields: `placed` for each exchange, `signals`, `actions` (the indicators found: {"n", "code", "kind"?, "stands"}), `t`, `t_react`).
     `messages`: the run's messages as FEM takes them (each {"n", "speaker", "text", "t"}), `proposals`: the tension layer's candidates, `read`: the numbers of the messages the layer read (a message not in it was not read, never calm), `is_banter`: see usable_signals.
-    `use_actions` False: the reaction rule only (the first version). `options`: the action indicators switched on (actions.normalise_options; None: the five of spec section 3). Never raises; a FEM result that was not read is left alone."""
+    `use_actions` False: the reaction rule only (the first version). `options`: the action indicators switched on (actions.normalise_options; None: the five of spec section 3). `fixes`: the engine option `action_fixes` (OFF by default; see actions.indicators). Never raises; a FEM result that was not read is left alone."""
     info: dict = {"on": True, "applied": False, "placed": [], "signals": 0, "read": len(read) if read is not None else None, "t": None, "t_react": [], "actions": [], "actions_not_read": list(actions_mod.NOT_READ), "indicators_on": list(actions_mod.normalise_options(options)), "pressure_after_refusal": []}
     try:
         fem["tension"] = info
@@ -111,9 +111,9 @@ def apply(fem: dict, messages: Sequence[Mapping], proposals: Sequence[Mapping], 
         for sg in sig: tags.setdefault(sg["n"], []).append(KIND[sg["code"]])
         bnd = [e["n"] for e in fem.get("events") or [] if e.get("kind") == "boundary" and e.get("counts", True)]
         old_ts = [m["n"] for m in fem.get("marks", []) if m.get("mark") == "T" and m.get("track") == "loud"]                  # the T the old rule placed counts as tension present for the delay rule
-        found = actions_mod.indicators(list(messages), bnd, tags, attack_ns, is_banter, options, old_ts) if use_actions else []
+        found = actions_mod.indicators(list(messages), bnd, tags, attack_ns, is_banter, options, old_ts, fixes) if use_actions else []
         if use_actions: info["pressure_after_refusal"] = actions_mod.pressure_after_refusal(list(messages), bnd, attack_ns, is_banter) if set(actions_mod.normalise_options(options)) & {"TA-9", "TA-10", "TA-11", "TA-12"} else []
-        stand = [a for a in found if a["code"] != "TA-8" and actions_mod.stands(a, list(messages), None, is_banter)]
+        stand = [a for a in found if a["code"] != "TA-8" and actions_mod.stands(a, list(messages), None, is_banter, fixes)]
         stand_ids = {(a["n"], a["code"]) for a in stand}
         info["actions"] = [{"n": a["n"], "code": a["code"], "stands": a["code"] == "TA-8" or (a["n"], a["code"]) in stand_ids, **({"kind": tags[a["n"]][0]} if a["code"] == "TA-8" else {})} for a in found]
         for ex in fem["exchange_results"]:

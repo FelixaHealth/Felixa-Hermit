@@ -96,6 +96,39 @@ def tension_indicators(chosen: list | tuple | None = None) -> list | None:
     return [x.strip() for x in env.split(",") if x.strip()] if env else None
 
 
+def _switch(chosen: bool | None, name: str) -> bool:
+    if isinstance(chosen, bool): return chosen
+    return (os.getenv(name) or "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def banter_guard(chosen: bool | None = None) -> bool:
+    """The escalation prompt with the banter guard (escalation_ai.system_prompt(banter_guard=True)). OFF by default: the default prompt is not changed. `chosen` is engine.banter_guard; left out, PTB_BANTER_GUARD=1 asks. Needs the Hermit reader."""
+    return _switch(chosen, "PTB_BANTER_GUARD")
+
+
+def spam_not_attack(chosen: bool | None = None) -> bool:
+    """The escalation prompt that says repetition and pings with no insult, blame or threat are not an attack. OFF by default (engine.spam_not_attack, PTB_SPAM_NOT_ATTACK). Needs the Hermit reader."""
+    return _switch(chosen, "PTB_SPAM_NOT_ATTACK")
+
+
+def who_presses(chosen: bool | None = None) -> bool:
+    """Pressure is by the person who asks again after a no (the wording of ESC-04 and BND in the escalation prompt, and the guard felixa_fem/refusals.guard_pressure over the candidates). OFF by default (engine.who_presses, PTB_WHO_PRESSES). Needs the Hermit reader."""
+    return _switch(chosen, "PTB_WHO_PRESSES")
+
+
+def action_fixes(chosen: bool | None = None) -> bool:
+    """The fixes of the action indicators: TA-1 leaves out polite closers and thanks and needs a bid for a curt word, TA-6 has a fixed refusal reader, an apology does not cancel a weak indicator. OFF by default (engine.action_fixes, PTB_ACTION_FIXES). Only used when the tension layer is ON."""
+    return _switch(chosen, "PTB_ACTION_FIXES")
+
+
+def tension_prompt(chosen: str | None = None) -> str:
+    """Which instructions the tension layer reads with: "v1" (the first prompt, docs/T_COMPLETE_WRITEUP.md 14B) or "v2" (14C: the baseline guard and exact signs). When the layer is ON and nothing is chosen the answer is "v2"; the layer OFF never reads it.
+    `chosen` is engine.tension_prompt; left out, PTB_TENSION_PROMPT is asked."""
+    for v in (chosen, (os.getenv("PTB_TENSION_PROMPT") or "").strip().lower()):
+        if v in ("v1", "v2"): return v
+    return "v2"
+
+
 def env_key() -> str:
     return (os.getenv("ANTHROPIC_API_KEY") or "").strip()
 

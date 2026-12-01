@@ -30,6 +30,8 @@ import eval_tension as E                                                        
 
 DIR = REPO / "evals" / "tension" / "indicators"
 DEFAULT_START = "2026-03-03 14:00"
+SETTINGS: dict = {"escalation": (), "tension_prompt": "v2", "fixes": False}          # the engine options of the fixes (--options, --tension-prompt); the defaults are the old behaviour of the escalation prompt and the new default of the layer (v2 when the layer is ON)
+OPTION_NAMES = ("banter_guard", "spam_not_attack", "who_presses", "action_fixes")
 TS = ("TS-01", "TS-02", "TS-03", "TS-04", "TS-05", "TS-06")
 INDICATORS = A.ALL_OPTIONS + TS
 AI_ONLY = ("TA-6", "TA-7", "TA-8") + TS               # these need the AI layers (the escalation layer reads the refusal; the tense tags give TA-8 and the exception of the delay rule)
@@ -56,8 +58,8 @@ def run_case(case: Mapping, backend: str, model: str) -> dict:
     t0 = time.monotonic()
     try:
         prepared = pipeline.prepare(messages_of(case)); caller = E.make_caller(backend)
-        res = asyncio.run(hermit_reader.read_chat(prepared, model=model, engine="ollama" if backend == "fake" else backend, consent=True, caller=caller, layers=("escalation", "tension")))
-        info = hermit_reader.fem_reader_info(res, model); fem_off = fem_adapter.run_safe(prepared, [], None, "standard", info, True)
+        res = asyncio.run(hermit_reader.read_chat(prepared, model=model, engine="ollama" if backend == "fake" else backend, consent=True, caller=caller, layers=("escalation", "tension"), escalation_options=SETTINGS["escalation"], tension_prompt=SETTINGS["tension_prompt"]))
+        info = hermit_reader.fem_reader_info(res, model, who_presses="who_presses" in SETTINGS["escalation"]); fem_off = fem_adapter.run_safe(prepared, [], None, "standard", info, True)
         if fem_off.get("status") != "read": return {"id": case["id"], "error": "FEM did not read this chat"}
         ok = [n for n, s in res.status.get("tension", {}).items() if s == "ok"]; texts = {m["n"]: m["text"] for m in prepared and fem_adapter.fem_messages(prepared)}
         sig = T.usable_signals(res.tension, texts, fem_adapter.is_banter)
@@ -66,7 +68,7 @@ def run_case(case: Mapping, backend: str, model: str) -> dict:
         for x in A.NEW_OPTIONS:
             if x in case.get("for", []) or any(e[0] == x for e in case.get("expected_codes", [])): wanted[f"plus:{x}"] = [*A.DEFAULT_OPTIONS, x]
         for name, opts in wanted.items():
-            f = copy.deepcopy(fem_off); fem_adapter.apply_tension(f, prepared, res.tension, ok, indicators=opts)
+            f = copy.deepcopy(fem_off); fem_adapter.apply_tension(f, prepared, res.tension, ok, indicators=opts, fixes=SETTINGS["fixes"])
             variants[name or "default"] = {"t": t_of(f), "actions": [{"n": a["n"], "code": a["code"], "stands": bool(a["stands"])} for a in f["tension"]["actions"]], "pressure": f["tension"].get("pressure_after_refusal", [])}
         return {"id": case["id"], "off": t_of(fem_off), "signals": sig, "variants": variants, "not_read": sum(1 for s in res.status.get("tension", {}).values() if s != "ok"), "seconds": round(time.monotonic() - t0, 1)}
     except Exception as e:                                                                                  # noqa: BLE001
@@ -193,14 +195,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--backend", choices=("claude_cli", "ollama", "fake"), default="fake"); ap.add_argument("--model", default=None); ap.add_argument("--runs", type=int, default=1); ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--set", choices=("main", "heldout", "all"), default="main"); ap.add_argument("--only", default=""); ap.add_argument("--out", default="", help="prefix of the result files: <prefix>_<backend>_<run>.json (numbers only, no chat text)")
     ap.add_argument("--report", nargs="*", default=None, help="score result files written earlier")
-    a = ap.parse_args(argv); cases = load(a.set, [x for x in a.only.split(",") if x] or None)
+    ap.add_argument("--options", default="", help="comma list of the fix options to switch ON: " + ", ".join(OPTION_NAMES) + " (default: none, the old behaviour)"); ap.add_argument("--tension-prompt", choices=("v1", "v2"), default="v2", help="the tension layer's instructions (v2 is the default when the layer is ON)")
+    a = ap.parse_args(argv); on = [x for x in a.options.split(",") if x]
+    if any(x not in OPTION_NAMES for x in on): print("unknown option in --options"); return 2
+    SETTINGS.update({"escalation": tuple(x for x in on if x != "action_fixes"), "tension_prompt": a.tension_prompt, "fixes": "action_fixes" in on}); cases = load(a.set, [x for x in a.only.split(",") if x] or None)
     if a.report is not None: print(report(a.report, cases)); return 0
     model = a.model or ("haiku" if a.backend == "claude_cli" else ("qwen2.5:14b" if a.backend == "ollama" else "fake"))
     if a.backend == "claude_cli" and not callers.claude_cli_available(): print("The `claude` command is not available."); return 2
     files = []
     for k in range(1, a.runs + 1):
         runs = run_all(cases, a.backend, model, a.workers); path = f"{a.out or '/tmp/ind'}_{a.backend}_{k}.json"
-        Path(path).write_text(json.dumps({"backend": a.backend, "model": model, "set": a.set, "runs": runs}, indent=1, default=list), encoding="utf-8"); files.append(path); print("wrote", path, f"({sum(1 for r in runs.values() if r.get('error'))} errors)", flush=True)
+        Path(path).write_text(json.dumps({"backend": a.backend, "model": model, "set": a.set, "options": on, "tension_prompt": a.tension_prompt, "runs": runs}, indent=1, default=list), encoding="utf-8"); files.append(path); print("wrote", path, f"({sum(1 for r in runs.values() if r.get('error'))} errors)", flush=True)
     print(report(files, cases)); return 0
 
 

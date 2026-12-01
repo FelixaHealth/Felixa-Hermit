@@ -33,7 +33,25 @@ SCHEMA = {"type": "object", "properties": {"seen": {"type": "integer"}, "r": {"t
     "c": {"type": "string", "enum": CODES}, "i": {"type": "integer", "enum": [0, 1, 2, 3]}, "to": {"type": "string"}, "s": {"type": "string", "enum": list(D.STANCES)}}, "required": ["c", "i", "s"]}}}, "required": ["n", "e"]}}}, "required": ["seen", "r"]}
 
 
-def system_prompt() -> str:
+# Optional variants of the prompt (engine options `banter_guard`, `spam_not_attack`, `who_presses`; each OFF by default). The default prompt is not changed by a single byte (tests/test_escalation_ai.py keeps its hash). The codes, the schema and the validator are the same in every variant.
+BANTER_RULE = ("- Friendly banter is NOT an act. When both sides keep the same warm tone and keep joining in (teasing, jokes, laughing, emojis, shared rapport) and the jabs are at the play, the game or the moment and not at a person's identity, insult words inside the play "
+               "(\"noob\", \"trash\", \"cry harder\") are not acts: mark nothing. Banter ends, and every code applies again, when a jab is not answered in the same tone, when someone asks to stop (a message that keeps going after a stop request is not banter), or when the wording is hate wording or a threat: "
+               "those are never banter. High Risk wording is never covered by this rule.\n")
+SPAM_RULE = ("- Repetition and pings are NOT an attack. The same line sent again, a check-in (\"hello?\", \"??\", \"status?\", \"radio check\") or a notice posted several times, with no insult, blame or threat in the wording, shows nothing: mark nothing. "
+             "A demand repeated after the other side said no is still ESC-04.\n")
+PRESS_RULE = ("- Pressure is by the person who repeats or strengthens a demand AFTER someone said no. The person who said no and keeps to it (repeats the refusal, gives a reason, offers an alternative or asks someone else to cover) is setting a boundary, not pressing: mark that message BND, never ESC-04. "
+              "A request to stop is never harm. Never mark the refuser's message ESC-04; mark the message of the one who asks again.\n")
+PRESS_DEFS = {"ESC-04": "a demand that is repeated or made stronger after the OTHER side said no or not now, marked on the message of the person who asks again (never on the message of the person who refused)",
+              "BND": "a refusal or a stop request (\"I can't\", \"my answer is the same\", \"please stop insulting me\"), also when it is repeated, has a reason or offers an alternative: this is a boundary, NOT harm and NOT pressure"}
+
+
+def system_prompt(banter_guard: bool = False, spam_not_attack: bool = False, who_presses: bool = False) -> str:
+    """The escalation layer's instructions. With no option set this is the default prompt, byte for byte. `banter_guard`: friendly banter is not an act (the guard of the tension prompt, for the layer that places I, E and B). `spam_not_attack`: repetition and pings
+    with no insult, blame or threat are not an attack. `who_presses`: pressure is by the one who asks again after a no; a refusal is a boundary (BND)."""
+    if banter_guard or spam_not_attack or who_presses:
+        extra = (BANTER_RULE if banter_guard else "") + (SPAM_RULE if spam_not_attack else "") + (PRESS_RULE if who_presses else ""); defs = {**DEFS, **(PRESS_DEFS if who_presses else {})}
+        base = system_prompt(); marker = "- Never mark a message shown as [message withheld] or [pasted text].\n"
+        return base.replace(marker, extra + marker, 1).replace("\n".join(f"- {k}: {DEFS[k]}" for k in CODES), "\n".join(f"- {k}: {defs[k]}" for k in CODES), 1)
     return (
         "You read part of a written chat and propose, for each message, which signs of escalation its wording shows. You describe messages only. You never say what a person thinks, wants or means, and you never label or diagnose a person.\n"
         "Each line is [number] speaker: text. A line may end with (answers [number]): the message it replies to. You are told which messages to read. The lines before the first of them are context only: never mark them.\n"

@@ -120,6 +120,11 @@ class EngineIn(Strict):
     reader: Optional[Literal["hermit"]] = None              # "hermit": the Hermit AI reader reads every message (hermit_reader.py) instead of the old AI reading. Only with the Claude login or the local Ollama. Left out: the old reading.
     tension_layer: Optional[bool] = None                    # the tension layer (tension_ai.py, felixa_fem/tension.py): the AI also reads six tense signals and a fixed rule places T by the owner's new definition. OFF by default (None and False are the same); needs reader "hermit". Left out: config.tension_layer() (PTB_TENSION_LAYER)
     tension_indicators: Optional[list[Literal["TA-1", "TA-3", "TA-6", "TA-7", "TA-8", "TA-9", "TA-10", "TA-11", "TA-12", "TA-15", "TA-16", "TA-20", "TA-23", "TA-24"]]] = Field(None, max_length=14)      # which action indicators of the tension layer are switched on. Left out: the five of the spec's section 3. Only used when the layer is ON
+    banter_guard: Optional[bool] = None                     # the escalation prompt with the banter guard (friendly banter is not an act). OFF by default; needs reader "hermit". Left out: config.banter_guard() (PTB_BANTER_GUARD)
+    spam_not_attack: Optional[bool] = None                  # the escalation prompt says repetition and pings with no insult, blame or threat are not an attack. OFF by default; needs reader "hermit" (PTB_SPAM_NOT_ATTACK)
+    who_presses: Optional[bool] = None                      # pressure is by the person who asks again after a no; a refusal is a boundary (escalation prompt wording and a rule guard). OFF by default; needs reader "hermit" (PTB_WHO_PRESSES)
+    action_fixes: Optional[bool] = None                     # fixes of the action indicators (TA-1 polite closers, TA-6 refusal reader, an apology does not cancel). OFF by default; only used with the tension layer ON (PTB_ACTION_FIXES)
+    tension_prompt: Optional[Literal["v1", "v2"]] = None    # the tension layer's instructions: v1 (first prompt) or v2 (baseline guard, 14C). Left out: v2 when the layer is ON (PTB_TENSION_PROMPT). Only used with the layer ON
     tracks_model: Optional[str] = Field(None, max_length=120, pattern=r"^[A-Za-z0-9._:/\-]+$")      # the model the person chose to read the Tracks (tracks_models.py). Left out, the suggested one reads them. Ignored by the word rules.
 
 
@@ -525,7 +530,10 @@ def create_app() -> FastAPI:
             eng["reader"] = "hermit"
             if e.tension_layer is not None: eng["tension_layer"] = e.tension_layer
             if e.tension_indicators is not None: eng["tension_indicators"] = list(e.tension_indicators)
+            for opt in ("banter_guard", "spam_not_attack", "who_presses", "action_fixes", "tension_prompt"):
+                if getattr(e, opt) is not None: eng[opt] = getattr(e, opt)
         elif e.tension_layer: return None, err(400, "tension_needs_hermit", "The tension layer works with the Hermit reader only.")
+        elif any(getattr(e, opt) for opt in ("banter_guard", "spam_not_attack", "who_presses", "action_fixes")) or e.tension_prompt: return None, err(400, "options_need_hermit", "These options work with the Hermit reader only.")
         if e.key == "ollama":
             models = callers.ollama_models()
             if models is None: return None, err(400, "ollama_unavailable", callers.plain("ollama_unreachable") + " Start Ollama, or choose Word rules.")
