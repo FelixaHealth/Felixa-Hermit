@@ -36,6 +36,7 @@ A policy says which kinds of behaviour a community treats as a breach. The engin
 ## Open it
 
 - Served by the engine (live analysis works): start `engine/run.sh` and open **http://127.0.0.1:8795/** (port from `PTB_PORT`; the Mac start script uses 8796). The engine serves `hermit-app/` at `/`, the same address as `/api`. `HERMIT_APP_DIR=/other/folder` serves another folder; if `engine/web/index.html` exists it is served instead. Only the app's own files are served (no `.py`, no `.md`, no dot files).
+- On a phone (same Wi-Fi): start `engine/run.sh --phone` and open the link it prints, once. The files you choose on the phone (Files or Photo Library, several at once) are read by the engine on the computer. **Screenshots** of a chat are transcribed on its own, with no check by a person: the engine reads the words in the pictures (`POST /api/ocr`, Apple's text reader, so a Mac), the page turns the draft into a table (who said what, in order; a message with no side takes the side of the one before; names from the pictures, else P A and P B) and adds it like any chat file, on the Source step and on the Pattern Map. Two or more screenshots chosen together are one chat. The draft is dropped from the engine at once. The words may be wrong in places; the source says it has no dates. The copy inside the Claude app has no engine: it shows the demo, says so on the Source step and in a help dialog (`#eng-d`), and does not add made-up files.
 - From disk (snapshot only): open `index.html`. The Pattern Map shows the embedded snapshot and says that live analysis needs the engine.
 
 ## Stage model: how the stage charts get their data
@@ -59,6 +60,18 @@ A policy says which kinds of behaviour a community treats as a breach. The engin
 4. "Analyse a chat" (Pattern Map page): when the page is served by the engine, the file goes to `/api/upload`, `/api/analyse` runs, the job is polled and the map is drawn from the live result. The uploaded chat is deleted afterwards. Otherwise the page says live analysis needs the engine and keeps the snapshot.
 
 `embed_pattern_library.py` copies the engine's Pattern Library into the Behaviour Patterns > Escalation tab (`plib-src`); run it when the library changes.
+
+## Built-in reader (no engine: Claude through your Claude login)
+
+When the page is opened inside Claude (as an artifact) there is no Python engine, so Hermit reads chats itself. Nothing to install, no Mac, no server.
+
+- **What it reads:** WhatsApp exports, `Name: message` text (also pasted), CSV and JSON, and screenshots of a chat (Claude looks at the picture and writes down who said what). Several files or pictures at once become one chat.
+- **How it runs:** `window.claude.use('sample')` (the platform's own call, declared in the artifact's capabilities). The first call asks the viewer to allow it. The chat text, or the pictures, go to Anthropic through the viewer's login; they are not stored by Hermit.
+- **What it fills:** Results overview, Pattern Map, Flags, Insights and the big picture. Every pattern Claude names must exist in the pattern library, its steps must point at real messages, and the wording shown comes from the library and the real chat, never from Claude. Anything else is dropped.
+- **What it leaves empty (and says so):** the stage charts (FEM/TEM/DEM), Radar and the forecast. They need the engine; there is no made-up forecast.
+- **Limits:** the latest 1,600 messages are read, in windows of 200. It is an estimate by a language model, so it can miss or over-call a pattern. The shim that makes `window.claude.use('sample')` work against the engine (`POST /api/ai/read`) is marked `__hermitShim` and is ignored by this reader.
+- **With the engine running** (`engine/run.sh`) the page uses the engine as before; the built-in reader stays off.
+- **Code:** the `HermitReader` script at the end of `index.html`.
 
 ## Hosting on GitHub Pages (installable app)
 
