@@ -21,5 +21,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 HERMIT_DATA=/data PTB_DATA_DIR=/data/engine HERMIT
 ENV HERMIT_CONTRIBUTE=1 HERMIT_CONTRIB_WORKER=pull HERMIT_PUBLIC_URL=https://hermit.felixahealth.com HERMIT_MASTER_EMAIL=play@felixagaming.com HERMIT_CONTRIB_ORIGINS=https://hermit.felixahealth.com,https://felixa-hermit-production.up.railway.app,https://felixahealth.github.io,http://127.0.0.1:8797,http://localhost:8797
 # Sign-in lasts 90 days on each device (2160 hours). Changing the password or choosing Sign out in the side menu ends it earlier. Override with HERMIT_SESSION_HOURS in Railway's Variables.
 ENV HERMIT_SESSION_HOURS=2160
+# No authenticator app: sign in with a password, or with Face ID / a passkey.
+ENV HERMIT_NO_2FA=1
 # start.sh runs as root only to make the mounted volume writable, then drops to the "hermit" user
 CMD ["/app/start.sh"]

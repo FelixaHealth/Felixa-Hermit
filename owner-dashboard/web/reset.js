@@ -17,6 +17,6 @@ $('f1').addEventListener('submit', async e => {
   e.preventDefault(); $('err').hidden = true; e.submitter.disabled = true;
   try {
     const d = await post('/api/reset', {token, password: $('pw').value});
-    $('f1').hidden = true; $('done').hidden = false; $('title').textContent = 'Sign-in reset'; $('key').value = d.secret; $('uri').href = d.uri;
+    $('f1').hidden = true; $('done').hidden = false; $('title').textContent = 'Sign-in reset'; if (d.secret) { $('key').value = d.secret; $('uri').href = d.uri; $('keyblock').hidden = false; $('plain').hidden = true; }
   } catch (er) { fail(er.message); e.submitter.disabled = false; }
 });

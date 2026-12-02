@@ -99,3 +99,25 @@ class CodeOptional(unittest.TestCase):
         self.assertEqual(store.get_owner("opt@x.dev")["totp_off"], 0)                    # asked by default
         store.set_totp_off("opt@x.dev", True); self.assertEqual(store.get_owner("opt@x.dev")["totp_off"], 1)
         store.set_totp_off("opt@x.dev", False); self.assertEqual(store.get_owner("opt@x.dev")["totp_off"], 0)
+
+
+class ForgotPassword(unittest.TestCase):
+    def test_the_reset_mail_holds_the_link_and_needs_mail_to_be_on(self):
+        import mailer
+        from unittest import mock
+        sent = []
+        env = {"HERMIT_SMTP_HOST": "smtp.example.com", "HERMIT_MAIL_FROM": "Felixa <no-reply@example.com>", "HERMIT_PUBLIC_URL": "https://master.example.com"}
+        with mock.patch.dict(os.environ, env), mock.patch.object(mailer, "_send", side_effect=sent.append):
+            self.assertTrue(mailer.reset_password("a@b.co", "/reset.html?token=abc123"))
+        self.assertIn("https://master.example.com/reset.html?token=abc123", sent[0].get_content()); self.assertEqual(sent[0]["To"], "a@b.co")
+        with mock.patch.dict(os.environ, {"HERMIT_SMTP_HOST": "", "HERMIT_MAIL_FROM": "", "HERMIT_PUBLIC_URL": ""}):
+            self.assertFalse(mailer.reset_password("a@b.co", "/reset.html?token=abc123"))      # no mail set up: nothing is sent
+
+    def test_a_reset_link_works_once(self):
+        import auth
+        store.put_owner("lost@x.dev", auth.hash_password("Old-password-1"), None, is_owner=False)
+        tok = auth.new_token(); store.create_reset("lost@x.dev", auth.token_hash(tok), hours=2)
+        self.assertEqual(store.read_reset(auth.token_hash(tok)), "lost@x.dev")
+        self.assertEqual(store.complete_reset(auth.token_hash(tok), auth.hash_password("New-password-2"), None), "lost@x.dev")
+        self.assertIsNone(store.read_reset(auth.token_hash(tok)))
+        self.assertTrue(auth.check_password("New-password-2", store.get_owner("lost@x.dev")["pw_hash"]))

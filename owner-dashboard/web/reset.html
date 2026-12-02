@@ -9,9 +9,12 @@
  <button class="primary" type="submit">Save and continue</button>
 </form>
 <section id="done" hidden>
- <p>Replace Felixa Hermit in your authenticator app with this new key, then sign in.</p>
- <label for="key">Setup key</label><input id="key" readonly>
- <p><a id="uri" href="#">Open in authenticator app</a></p>
+ <p id="plain">Your password is saved. Sign in with it.</p>
+ <div id="keyblock" hidden>
+  <p>Add Felixa to your authenticator app, then sign in.</p>
+  <label for="key">Setup key</label><input id="key" readonly>
+  <p><a id="uri" href="#">Open in authenticator app</a></p>
+ </div>
  <a class="primary btn" href="/login.html">Go to sign in</a>
 </section>
 <p id="err" class="error" role="alert" hidden></p>

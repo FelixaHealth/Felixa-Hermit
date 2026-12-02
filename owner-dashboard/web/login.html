@@ -10,6 +10,12 @@
     <label for="email">Work email</label><input id="email" name="username" type="email" autocomplete="username webauthn" autocapitalize="none" required>
     <label for="pw">Password</label><input id="pw" name="password" type="password" autocomplete="current-password" required>
     <button class="go" type="submit">Continue</button>
+    <button type="button" class="lnk" id="forgot">Forgot password?</button>
+  </form>
+  <form id="f3" hidden autocomplete="on" novalidate>
+    <label for="femail">Your e-mail</label><input id="femail" name="username" type="email" autocomplete="username" autocapitalize="none" required>
+    <button class="go" type="submit">Send me a reset link</button>
+    <button type="button" class="lnk" id="back">Back to sign in</button>
   </form>
   <form id="f2" hidden autocomplete="off" novalidate>
     <label for="code">6-digit code from your authenticator app</label>
@@ -17,4 +23,4 @@
     <button class="go" type="submit">Verify</button>
   </form>
   <p id="err" class="error" role="alert" hidden></p>
-</main><script src="login.js?v=4"></script><script src="/master-pwa.js"></script></body></html>
+</main><script src="login.js?v=5"></script><script src="/master-pwa.js"></script></body></html>

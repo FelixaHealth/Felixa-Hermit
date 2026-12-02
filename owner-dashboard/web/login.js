@@ -6,13 +6,20 @@ async function post(url, body) {
   if (!r.ok) throw new Error(d.error || 'Something went wrong');
   return d;
 }
-function fail(m) { $('err').textContent = m; $('err').hidden = false; }
+function fail(m) { $('err').className = 'error'; $('err').textContent = m; $('err').hidden = false; }
 async function run(btn, fn) { document.querySelector('.ttl').classList.add('busy'); btn.disabled = true; $('err').hidden = true; try { await fn(); } catch (e) { fail(e.message); } finally { btn.disabled = false; document.querySelector('.ttl').classList.remove('busy'); } }
 $('f1').addEventListener('submit', e => { e.preventDefault(); run(e.submitter, async () => {
   typed = {email: $('email').value.trim(), password: $('pw').value};
   const d = await post('/api/login', typed);
   if (d.step === 'code') { ticket = d.ticket; $('f1').hidden = true; $('f2').hidden = false; decode($('mh'), 'Check it is you'); $('code').focus(); }
   else { await remember(); location.href = '/'; }
+}); });
+$('forgot').addEventListener('click', () => { $('f1').hidden = true; $('f3').hidden = false; $('femail').value = $('email').value; $('err').hidden = true; decode($('mh'), 'Forgot password', 700); $('femail').focus(); });
+$('back').addEventListener('click', () => { $('f3').hidden = true; $('f1').hidden = false; $('err').hidden = true; decode($('mh'), 'Sign in', 600); });
+$('f3').addEventListener('submit', e => { e.preventDefault(); run(e.submitter, async () => {
+  const d = await post('/api/forgot', {email: $('femail').value.trim()});
+  $('f3').hidden = true; $('f1').hidden = false; decode($('mh'), 'Sign in', 600);
+  $('err').className = 'note'; $('err').textContent = d.mail ? 'If that address has an account, a reset link is on its way. It works once, for 2 hours.' : 'E-mail is not set up yet, so no link can be sent. Sign in with Face ID, or ask Felixa to send you a reset link.'; $('err').hidden = false;
 }); });
 $('f2').addEventListener('submit', e => { e.preventDefault(); run(e.submitter, async () => {
   await post('/api/login/code', {ticket, code: $('code').value.trim()}); await remember(); location.href = '/';

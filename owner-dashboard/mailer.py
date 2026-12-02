@@ -43,7 +43,13 @@ def invite(to, org_name, link_path, role="admin"):
     url = _cfg()["url"] + link_path
     who = "an admin" if role == "admin" else "a viewer"
     return _mail(to, f"You are invited to {_clean(org_name)} on Felixa Hermit",
-                 f"You have been invited to {_clean(org_name)} on Felixa Hermit as {who}.\n\nOpen this link to set your password and your authenticator code. It works once and expires in 3 days:\n{url}\n\nIf you did not expect this, ignore this message.\n")
+                 f"You have been invited to {_clean(org_name)} on Felixa Hermit as {who}.\n\nOpen this link to set your password. It works once and expires in 3 days:\n{url}\n\nIf you did not expect this, ignore this message.\n")
+
+def reset_password(to, link_path):
+    """The forgot-password mail: one link that works once and expires in 2 hours."""
+    url = _cfg()["url"] + link_path
+    return _mail(to, "Reset your Felixa password",
+                 f"Someone asked to reset the password for this address on Felixa.\n\nOpen this link to choose a new password. It works once and expires in 2 hours:\n{url}\n\nIf it was not you, ignore this message: nothing changes.")
 
 def reminder(to, org_name, next_step, done, total):
     """A short nudge to an admin: what is done and the one next step."""

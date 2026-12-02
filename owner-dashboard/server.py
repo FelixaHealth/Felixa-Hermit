@@ -259,6 +259,7 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/ollama/fix": return self._ollama_fix()
             m = re.fullmatch(r"/api/reader/([a-z0-9_]+_login)/(reconnect|code)", p)
             if m: return self._reader_login(m.group(1), m.group(2))
+            if p == "/api/forgot": return self._forgot()
             if p.startswith("/api/passkey/"): return self._passkey(p)
             if p == "/api/account/code": return self._code_setting()
             if p == "/api/login": return self._login()
@@ -536,9 +537,10 @@ class H(BaseHTTPRequestHandler):
     def _reset_done(self):
         b = self._body(); tok = str(b.get("token", "")); pw = str(b.get("password", ""))
         if len(pw) < config.MIN_PASSWORD or len(pw) > 200: return self._err(400, f"Use a password of at least {config.MIN_PASSWORD} characters")
-        secret = auth.new_totp_secret(); email = store.complete_reset(auth.token_hash(tok), auth.hash_password(pw), secret)
+        secret = None if config.NO_2FA else auth.new_totp_secret(); email = store.complete_reset(auth.token_hash(tok), auth.hash_password(pw), secret)
         if not email: return self._err(404, "This link is not valid any more")
         store.audit(email, "reset_done")
+        if not secret: return self._json(200, {"email": email})                            # no authenticator app: the password is all that is set
         return self._json(200, {"email": email, "secret": secret, "uri": f"otpauth://totp/Felixa%20Hermit:{email}?secret={secret}&issuer=Felixa%20Hermit"})
 
     def _password(self):
@@ -556,9 +558,10 @@ class H(BaseHTTPRequestHandler):
         b = self._body(); tok = str(b.get("token", "")); pw = str(b.get("password", ""))
         if len(pw) < config.MIN_PASSWORD or len(pw) > 200: return self._err(400, f"Use a password of at least {config.MIN_PASSWORD} characters")
         if not store.read_invite(auth.token_hash(tok)): return self._err(404, "This invitation is not valid any more")
-        secret = auth.new_totp_secret()
+        secret = None if config.NO_2FA else auth.new_totp_secret()
         email = store.accept_invite(auth.token_hash(tok), auth.hash_password(pw), secret)
         if not email: return self._err(404, "This invitation is not valid any more")
+        if not secret: return self._json(200, {"email": email})
         return self._json(200, {"email": email, "secret": secret, "uri": f"otpauth://totp/Felixa%20Hermit:{email}?secret={secret}&issuer=Felixa%20Hermit"})
 
     def _chat(self, org, wid):
@@ -665,6 +668,18 @@ class H(BaseHTTPRequestHandler):
         auth.clear(key); on = bool(b.get("on")); store.set_totp_off(email, not on); store.audit(email, "code.on" if on else "code.off")
         return self._json(200, {"code_at_sign_in": on})
 
+    def _forgot(self):
+        """Forgot password: a one-time link goes to the account's e-mail. The answer is the same whether the account exists or not, so nobody can look up who has one."""
+        import mailer
+        b = self._body(); email = str(b.get("email", "")).strip().lower()[:200]; key = "forgot|" + self._ip()
+        if auth.blocked(key): return self._err(429, "Too many tries. Wait 15 minutes.")
+        auth.fail(key)                                                                      # counts every ask: five an address per 15 minutes
+        sent = False
+        if mailer.enabled() and re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,200}", email) and store.get_owner(email):          # no mail set up: no link is made (a link nobody receives would only cancel the one an admin sent)
+            tok = auth.new_token(); store.create_reset(email, auth.token_hash(tok), hours=2); store.audit(email, "forgot_password")
+            sent = mailer.reset_password(email, f"/reset.html?token={tok}")
+        return self._json(200, {"ok": True, "mail": mailer.enabled(), "sent": bool(sent) if mailer.enabled() else False})
+
     def _login_code(self):
         b = self._body(); email = auth.read_ticket(str(b.get("ticket", "")))
         if not email: return self._err(401, "Sign in again")
@@ -677,6 +692,14 @@ class H(BaseHTTPRequestHandler):
 
     def log_message(self, fmt, *a):
         log.info("%s %s", self.address_string(), fmt % a)
+
+def bootstrap_reset():
+    """No e-mail yet? Put an address in the variable HERMIT_RESET_USER and restart: a one-time reset link (2 hours) is written to the log. Delete the variable afterwards."""
+    email = os.environ.get("HERMIT_RESET_USER", "").strip().lower()
+    if not email or not store.get_owner(email): return False
+    tok = auth.new_token(); store.create_reset(email, auth.token_hash(tok), hours=2); store.audit("startup", "reset_link", None, email)
+    log.warning("Reset link for %s (works once, 2 hours): %s/reset.html?token=%s . Now delete HERMIT_RESET_USER from the variables.", email, (os.environ.get("HERMIT_PUBLIC_URL") or "").rstrip("/"), tok)
+    return True
 
 def bootstrap_owner():
     """First start on a host with no terminal (Railway): HERMIT_OWNER_EMAIL and HERMIT_OWNER_PASSWORD create the owner once. The authenticator link is written to the log once; delete the password variable afterwards."""
@@ -696,7 +719,7 @@ def main():
     if config.DEMO:
         import demo; demo.seed(); demo.seed_teach()
     store.conn().close()
-    bootstrap_owner()
+    bootstrap_owner(); bootstrap_reset()
     import engine_connector; engine_connector.start_login_watch(); engine_connector.start_watchdog()              # keeps Ollama running so the reader that learns from the Teach answers always works
     # --- pull worker (HERMIT_CONTRIB_WORKER): checks the worker settings, then resume() as before. One line here; the rest is in contribute.py
     if config.CONTRIBUTE: contribute.startup()
