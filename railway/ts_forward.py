@@ -1,6 +1,9 @@
 """Hands a local port to a machine on the owner's Tailscale network, through Tailscale's SOCKS5 door (tailscaled runs without a network device inside the container).
 The engine and Hermit Master talk to http://127.0.0.1:11434 as if Ollama ran here; every byte goes to the Mac. Usage: ts_forward.py LISTEN_PORT TARGET_HOST TARGET_PORT [SOCKS_PORT]"""
-import asyncio, ipaddress, struct, sys
+import asyncio, ipaddress, struct, sys, time
+_last = [0.0]
+def note(msg):
+    if time.time() - _last[0] > 20: _last[0] = time.time(); print('ts_forward: ' + msg, file=sys.stderr, flush=True)
 
 async def socks_connect(host, port, socks_port):
     r, w = await asyncio.open_connection("127.0.0.1", socks_port)
@@ -30,9 +33,9 @@ async def pipe(r, w):
 async def main(listen, host, port, socks):
     async def handle(cr, cw):
         try: ur, uw = await socks_connect(host, port, socks)
-        except Exception: cw.close(); return
+        except Exception as e: note(f'could not reach {host}:{port} through Tailscale: {e!r}'); cw.close(); return
         await asyncio.gather(pipe(cr, uw), pipe(ur, cw))
-    srv = await asyncio.start_server(handle, "127.0.0.1", listen)
+    srv = await asyncio.start_server(handle, "127.0.0.1", listen); note(f'listening on 127.0.0.1:{listen} for {host}:{port}')
     async with srv: await srv.serve_forever()
 
 if __name__ == "__main__":

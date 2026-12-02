@@ -131,18 +131,24 @@ def ollama_model(registry_first=True):
     """The model Hermit asks Ollama for, read on every call: the live model the Mac reported (it passed its gate), else HERMIT_OLLAMA_MODEL, else the default."""
     return (models_registry.active_model() if registry_first else None) or os.environ.get("HERMIT_OLLAMA_MODEL") or "qwen2.5:14b"
 
+_logged = {}
+def _log_once(msg, every=60):
+    now = time.time()
+    if now - _logged.get(msg[:40], 0) > every: _logged[msg[:40]] = now; print(msg, flush=True)
+
 def ollama_status(timeout=3):
     """{reachable, model, model_ready, models, url, advice}: plain words for the owner on what to do when Ollama is not ready."""
     url, model = ollama_url(), ollama_model()
     try:
         with urllib.request.urlopen(url + "/api/tags", timeout=timeout) as r: names = [str(m.get("name", "")) for m in json.loads(r.read()).get("models", [])]
-    except Exception:
+    except Exception as e:
+        why = f"{type(e).__name__}: {e}"[:140]; _log_once("ollama check failed at " + url + ": " + why)
         host = urllib.parse.urlsplit(url).hostname or ""
         if host not in ("127.0.0.1", "localhost", "::1"):         # Ollama runs on another machine (the owner's Mac): starting it here would not help
             return {"reachable": False, "model": model, "model_ready": False, "models": [], "url": url,
                     "advice": f"Ollama at {host} does not answer. Check that the machine is awake, online and on the same private network (Tailscale), and that Ollama is running there."}
         if os.environ.get("TS_OLLAMA_HOST"):                        # linked to the Mac through Tailscale (railway/start.sh)
-            return {"reachable": False, "model": model, "model_ready": False, "models": [], "url": url, "advice": f"Linked to the Mac ({os.environ['TS_OLLAMA_HOST']}) but Ollama does not answer. Check that the Mac is awake, Tailscale is on, and Ollama is open."}
+            return {"reachable": False, "model": model, "model_ready": False, "models": [], "url": url, "advice": f"Linked to the Mac ({os.environ['TS_OLLAMA_HOST']}) but Ollama does not answer. Check that the Mac is awake, Tailscale is on, and Ollama is open. (" + why + ")", "detail": why}
         if not shutil.which("ollama"):
             return {"reachable": False, "model": model, "model_ready": False, "models": [], "url": url, "advice": "Not connected. The Hermit engine runs on the owner's Mac (ollama serve) and is not linked to this server yet."}
         return {"reachable": False, "model": model, "model_ready": False, "models": [], "url": url, "advice": "Ollama does not answer. Press Reconnect to start it."}
