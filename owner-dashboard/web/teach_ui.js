@@ -31,7 +31,7 @@ const UI = (() => {
   /* The progress ring. from and to are two counts: the ring is drawn at "to", or at "from" first when they differ so TeachPlay.animate() can fill it. */
   function ring(n, goal, size, o = {}) {
     const r = 18, c = 2 * Math.PI * r, f = (x) => (Math.min(1, Math.max(0, x / goal)) * c).toFixed(1), from = o.from === undefined ? n : o.from;
-    const label = o.label || `${n} of ${goal} chats today`;
+    const label = o.label || (n > goal ? `${n} chats today, goal done` : `${n} of ${goal} chats today`);
     const done = n >= goal;
     return `<svg class="ring${done ? " full" : ""}" width="${size}" height="${size}" viewBox="0 0 44 44" role="img" aria-label="${esc(label)}"><circle cx="22" cy="22" r="${r}" fill="none" class="rt" stroke-width="5"/><circle cx="22" cy="22" r="${r}" fill="none" class="rf" stroke-width="5" stroke-linecap="round" stroke-dasharray="${f(from)} ${c.toFixed(1)}" data-to="${f(n)}" data-c="${c.toFixed(1)}" transform="rotate(-90 22 22)"/><text x="22" y="26.5" text-anchor="middle" class="rn">${n}</text></svg>`;
   }
@@ -69,5 +69,6 @@ const UI = (() => {
     if (!rings.length) return;
     requestAnimationFrame(() => requestAnimationFrame(() => rings.forEach((c) => c.setAttribute("stroke-dasharray", c.dataset.to + " " + c.dataset.c))));
   }
-  return { icon, ring, flame, badge, xpBar, mascot, confetti, head, themeBtn, animateRings, reduced, levelName };
+  const goalText = (st) => (st.today > st.goal ? `${st.today} chats today` : `${st.today} of ${st.goal} chats today`);
+  return { goalText, icon, ring, flame, badge, xpBar, mascot, confetti, head, themeBtn, animateRings, reduced, levelName };
 })();

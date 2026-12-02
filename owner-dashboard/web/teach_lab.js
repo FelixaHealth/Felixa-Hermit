@@ -67,7 +67,7 @@ const TeachLab = (() => {
     const done = left === 0;
     return `<section class="hero" aria-labelledby="hero-h"><div class="hero-main">${UI.mascot(84, "hop")}<div class="hero-text"><p class="eyebrow">${eyebrow}</p><h2 id="hero-h">${title}</h2><p>${lead}</p></div></div>
       <ul class="hero-stats" aria-label="Your progress">
-        <li class="hs-ring">${UI.ring(st.today, st.goal, 64)}<span class="hs-t"><b>${st.today} of ${st.goal}</b>chats today</span></li>
+        <li class="hs-ring">${UI.ring(st.today, st.goal, 64)}<span class="hs-t"><b>${st.today > st.goal ? st.today : st.today + " of " + st.goal}</b>chats today</span></li>
         <li class="hs-flame">${UI.flame(st.streak, st.today > 0, 40)}<span class="hs-t"><b>${st.streak}</b>${st.streak === 1 ? "day streak" : "day streak"}</span></li>
         <li class="hs-xp">${UI.badge(st.level, 40)}<span class="hs-t"><b>${st.xp} XP</b>Level ${st.level}, ${esc(st.levelName)}</span></li>
       </ul>

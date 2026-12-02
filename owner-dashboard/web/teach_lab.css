@@ -177,3 +177,4 @@ ul.key{display:flex;gap:16px;list-style:none;padding:0;margin:4px 0 10px;font-si
   .lab-ttl p{font-size:15px}
 }
 @media (max-width:420px){.stops li:nth-child(n+4){display:none}.stops li+li::before{width:20px}}
+@media (max-width:560px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.nums b{font-size:26px}}

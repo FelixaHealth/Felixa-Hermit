@@ -192,3 +192,5 @@ progress.pl-prog::-webkit-progress-value{background:var(--gold)}progress.pl-prog
 @media (max-width:300px),(max-height:420px){.pl-help,.pl-why{display:none}.pl-top .pl-mid{display:none}.pl-top{flex-wrap:nowrap;justify-content:space-between;padding-bottom:4px}.pl-q{max-height:22dvh;padding:6px 10px}.pl-q h2{font-size:17px}.pl-bar{padding:6px 8px;gap:6px}.pl-btn{min-height:48px;font-size:16px}.pl-btn.main{min-height:48px}.pl-row2{flex-direction:column;gap:6px}}
 @media (max-height:700px){.pl-why{display:none}}
 @media (min-width:700px){.pl-q{border-radius:20px}.pl-app.round{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+.pl-app.home .lab-head{padding-left:16px;padding-right:16px}
+@media (max-width:800px){body.hasmenu .pl-app.home .lab-head{padding-left:60px}}

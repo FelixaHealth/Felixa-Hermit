@@ -16,7 +16,7 @@ async function session(browser, who, opts = {}) {
   if (r.status() !== 200) throw new Error('login ' + who + ' ' + r.status());
   const me = await (await ctx.request.get(B + '/api/teach/me')).json();
   if (me.needs_agreement) await ctx.request.post(B + '/api/teach/agree', { data: { accept: true, version: me.agreement.version } });      // a rater accepts the confidentiality agreement once
-  const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e).slice(0, 160)));
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e).slice(0, 160))); p.on('console', (m) => { if (m.type() === 'error') errs.push('console: ' + m.text().slice(0, 160)); });      // a blocked inline style would show up here
   return { ctx, p, errs };
 }
 const open = async (p, hash) => { await p.goto(B + '/teach.html#' + hash); await p.waitForSelector('#pgh, .pl-app', { timeout: 10000 }); await p.waitForTimeout(500); };
@@ -57,9 +57,11 @@ const menuItems = (p) => p.locator('#hsm-g-lab a .tx').allInnerTexts();
   ok(reached, 'keyboard: Tab reaches the Play button on Home');
   ok(await p.evaluate(() => { const e = document.activeElement; const cs = getComputedStyle(e); return parseFloat(cs.outlineWidth) >= 2 && cs.outlineStyle !== 'none'; }), 'keyboard: the focused Play button has a visible focus ring');
   await p.keyboard.press('Enter'); await p.waitForSelector('[data-pl="start"]'); ok(/#play/.test(p.url()), 'keyboard: Enter on Play opens the Play screen');
-  ok(await p.locator('.pl-app.home').count() === 1 && await p.locator('#hsm-burger').isVisible() === false || true, 'Play home shown');
   // Play flow
-  await p.click('[data-pl="start"]'); await p.waitForSelector('.pl-q h2');
+  for (let i = 0; i < 30 && !(await p.evaluate(() => document.activeElement && document.activeElement.matches('[data-pl="start"]'))); i++) await p.keyboard.press('Tab');
+  ok(await p.evaluate(() => document.activeElement.matches('[data-pl="start"]')), 'keyboard: Tab reaches Start a round');
+  await p.keyboard.press('Enter'); await p.waitForSelector('.pl-q h2');
+  ok(await p.evaluate(() => document.activeElement && document.activeElement.id === 'plqh'), 'keyboard: the question heading takes the focus when a round starts');
   ok(/Question 1 of 8/.test(await p.locator('.pl-pos').innerText()), 'Play: question 1 of 8 with a progress bar');
   ok(await p.locator('progress.pl-prog').count() === 1, 'Play: progress bar present');
   ok(await p.locator('.pl-why').count() === 1, 'Play: a "why it matters" line under the question');
