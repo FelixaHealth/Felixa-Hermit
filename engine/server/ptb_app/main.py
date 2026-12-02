@@ -118,6 +118,15 @@ class EngineIn(Strict):
     incognito: Optional[bool] = None                       # accepted and IGNORED since 2026-11-18: names and other personal details inside the messages are always replaced before any text goes to an AI (incognito.py). Old pages may still send it
     mode: Optional[Literal["screening", "in_depth", "quick", "thorough"]] = None            # how deep an AI engine works: Screening (the default) or In-depth. The old names quick and thorough are accepted as screening and in_depth. Ignored by the word rules.
     reader: Optional[Literal["hermit"]] = None              # "hermit": the Hermit AI reader reads every message (hermit_reader.py) instead of the old AI reading. Only with the Claude login or the local Ollama. Left out: the old reading.
+    tension_layer: Optional[bool] = None                    # the tension layer (tension_ai.py, felixa_fem/tension.py): the AI also reads six tense signals and a fixed rule places T by the owner's new definition. OFF by default (None and False are the same); needs reader "hermit". Left out: config.tension_layer() (PTB_TENSION_LAYER)
+    tension_indicators: Optional[list[Literal["TA-1", "TA-3", "TA-6", "TA-7", "TA-8", "TA-9", "TA-10", "TA-11", "TA-12", "TA-15", "TA-16", "TA-20", "TA-23", "TA-24"]]] = Field(None, max_length=14)      # which action indicators of the tension layer are switched on. Left out: the five of the spec's section 3. Only used when the layer is ON
+    banter_guard: Optional[bool] = None                     # the escalation prompt with the banter guard (friendly banter is not an act). OFF by default; needs reader "hermit". Left out: config.banter_guard() (PTB_BANTER_GUARD)
+    spam_not_attack: Optional[bool] = None                  # the escalation prompt says repetition and pings with no insult, blame or threat are not an attack. OFF by default; needs reader "hermit" (PTB_SPAM_NOT_ATTACK)
+    who_presses: Optional[bool] = None                      # pressure is by the person who asks again after a no; a refusal is a boundary (escalation prompt wording and a rule guard). OFF by default; needs reader "hermit" (PTB_WHO_PRESSES)
+    action_fixes: Optional[bool] = None                     # fixes of the action indicators (TA-1 polite closers, TA-6 refusal reader, an apology does not cancel). OFF by default; only used with the tension layer ON (PTB_ACTION_FIXES)
+    model_v2: Optional[bool] = None                         # the finalised model text (docs/FEM_THEORETICAL_MODEL.md): prompt wording, kind of I, threat alone, pursuit, delay rule and the four forms of the quiet track. OFF by default; needs reader "hermit" (PTB_MODEL_V2)
+    model_v2_parts: Optional[list[Literal["prompt", "threat", "pursuit", "delay", "quiet"]]] = Field(None, max_length=5)      # which parts of model_v2 are on; left out, all five. Only used with model_v2 ON (PTB_MODEL_V2_PARTS)
+    tension_prompt: Optional[Literal["v1", "v2"]] = None    # the tension layer's instructions: v1 (first prompt) or v2 (baseline guard, 14C). Left out: v2 when the layer is ON (PTB_TENSION_PROMPT). Only used with the layer ON
     tracks_model: Optional[str] = Field(None, max_length=120, pattern=r"^[A-Za-z0-9._:/\-]+$")      # the model the person chose to read the Tracks (tracks_models.py). Left out, the suggested one reads them. Ignored by the word rules.
 
 
@@ -169,6 +178,7 @@ class HermitReadIn(Strict):
     model: Optional[str] = None                             # None: the default of the engine
     engine: Literal["ollama", "claude_cli"] = "claude_cli"  # the Claude login is the default reader (owner, 2026-11-19); the tick (consent) is still needed
     consent: bool = False
+    tension: Optional[bool] = None                          # also read the six tense signals (tension_ai.py). OFF by default (None = config.tension_layer())
     teach: bool = False                                     # keep the masked prompts and answers in memory so the person can save them as teaching examples (a separate step; nothing is written until then)
 
 
@@ -520,6 +530,13 @@ def create_app() -> FastAPI:
         if e.reader == "hermit":
             if e.key not in hermit_reader.ENGINES: return None, err(400, "reader_not_allowed", "The Hermit reader works with the Claude login or the local Ollama only.")
             eng["reader"] = "hermit"
+            if e.tension_layer is not None: eng["tension_layer"] = e.tension_layer
+            if e.tension_indicators is not None: eng["tension_indicators"] = list(e.tension_indicators)
+            for opt in ("banter_guard", "spam_not_attack", "who_presses", "action_fixes", "model_v2", "tension_prompt"):
+                if getattr(e, opt) is not None: eng[opt] = getattr(e, opt)
+            if e.model_v2_parts is not None: eng["model_v2_parts"] = list(e.model_v2_parts)
+        elif e.tension_layer: return None, err(400, "tension_needs_hermit", "The tension layer works with the Hermit reader only.")
+        elif any(getattr(e, opt) for opt in ("banter_guard", "spam_not_attack", "who_presses", "action_fixes", "model_v2")) or e.tension_prompt: return None, err(400, "options_need_hermit", "These options work with the Hermit reader only.")
         if e.key == "ollama":
             models = callers.ollama_models()
             if models is None: return None, err(400, "ollama_unavailable", callers.plain("ollama_unreachable") + " Start Ollama, or choose Word rules.")
@@ -609,7 +626,7 @@ def create_app() -> FastAPI:
         if body.engine.tracks_model and body.engine.key != "rules":                                   # a model that is not on the list for the tracks is not priced as another one
             installed = callers.ollama_models() if body.engine.key == "ollama" else None
             if (body.engine.key != "ollama" or installed is not None) and not tracks_models.allowed(body.engine.key, body.engine.tracks_model, installed): return err(400, "model_not_found", "That model is not on the list for the Tracks.")
-        return estimate.for_chat(len(scoped), body.engine.key, model, pipeline.substantive_estimate(scoped), len(body.tracks), body.engine.tracks_model if body.engine.key != "rules" else None, "empathy" in body.tracks)
+        return estimate.for_chat(len(scoped), body.engine.key, model, pipeline.substantive_estimate(scoped), len(body.tracks), body.engine.tracks_model if body.engine.key != "rules" else None, "empathy" in body.tracks, tension=body.engine.reader == "hermit" and config.tension_layer(body.engine.tension_layer))
 
     @app.post("/api/route")
     def route(body: RouteIn):
@@ -778,7 +795,7 @@ def create_app() -> FastAPI:
         if body.teach_keep and caller is not None and req["tracks"] and eng["key"] != "rules" and RS.enabled(): caller.teach = {}              # the slot is filled by pipeline.run and moved beside the job when it is done (_work)
         if eng["key"] != "rules":                                                                 # about how many seconds the run will take (the page shows it before the AI has timed any call)
             scoped = pipeline.scope(up["messages"], req["timeframe"], req["volume"])[0]
-            store.set_estimate(jid, int(round(estimate.seconds(len(scoped), eng["key"], eng["model"], eng["mode"], pipeline.substantive_estimate(scoped), len(req["tracks"]), categories=not (req["focus"] or {}).get("none"), tracks_model=eng.get("tracks_model"), empathy="empathy" in req["tracks"]))))
+            store.set_estimate(jid, int(round(estimate.seconds(len(scoped), eng["key"], eng["model"], eng["mode"], pipeline.substantive_estimate(scoped), len(req["tracks"]), categories=not (req["focus"] or {}).get("none"), tracks_model=eng.get("tracks_model"), empathy="empathy" in req["tracks"], tension=eng.get("reader") == "hermit" and config.tension_layer(eng.get("tension_layer"))))))
         threading.Thread(target=_work, args=(jid, up["messages"], req, caller), daemon=True, name="ptb-job").start()
         return {"job_id": jid}
 
@@ -1010,7 +1027,7 @@ def create_app() -> FastAPI:
                     prepared = pipeline.start(up["messages"], req, lambda *a: None)["prepared"]
                 caller = callers.make_caller(body.engine) if cloud else callers.OllamaCaller(num_ctx=8192, num_predict=900); state["caller"] = caller
                 def tick(done, total): state["done"], state["total"] = done, total
-                res = asyncio.run(hermit_reader.read_chat(prepared, model=model, engine=body.engine, consent=body.consent, caller=caller, progress=tick, teacher=state["teach"]))
+                res = asyncio.run(hermit_reader.read_chat(prepared, model=model, engine=body.engine, consent=body.consent, caller=caller, progress=tick, teacher=state["teach"], **({"layers": (*hermit_reader.LAYERS, "tension")} if config.tension_layer(body.tension) else {})))
                 if state["state"] == "running":
                     state["state"] = "done"; state["result"] = hermit_reader.to_json(res, prepared, model)
             except Exception as e:

@@ -110,6 +110,8 @@ def items_from_rows(rows: list) -> dict:
             for k in ("I_more", "E_more"):
                 if t.get(k):
                     it["gold"][k] = sorted(t[k])
+            if t.get("T_react"):
+                it["gold"]["T_react"] = sorted(({"n": r["n"], "kind": r["kind"]} for r in t["T_react"]), key=lambda r: r["n"])
         else:
             it["has_th"] = True
             for k in LISTS:

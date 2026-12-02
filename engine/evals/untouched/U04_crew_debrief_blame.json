@@ -1,0 +1,62 @@
+{
+ "id": "U04_crew_debrief_blame",
+ "register": "crew or team operations (debrief, blame, jargon)",
+ "setting": "crew or team operations (debrief, blame, jargon)",
+ "context": "workplace",
+ "messages": [
+  {
+   "who": "Lead Haas",
+   "time": "2026-11-02T14:00:00",
+   "text": "Debrief, deployment 14. Valve V3 failed at 02:10."
+  },
+  {
+   "who": "Pedro Ruiz",
+   "time": "2026-11-02T14:02:00",
+   "text": "Yes. There was a pressure spike before the failure, I have the log."
+  },
+  {
+   "who": "Lead Haas",
+   "time": "2026-11-02T14:03:00",
+   "text": "The log does not matter. The procedure is what counts."
+  },
+  {
+   "who": "Pedro Ruiz",
+   "time": "2026-11-02T14:04:00",
+   "text": "I did not skip anything. Step 9 is signed."
+  },
+  {
+   "who": "Lead Haas",
+   "time": "2026-11-02T14:05:00",
+   "text": "Your signature means nothing if the valve fails. Typical, Pedro, you always cut corners."
+  },
+  {
+   "who": "Pedro Ruiz",
+   "time": "2026-11-02T14:06:00",
+   "text": "That is not fair."
+  },
+  {
+   "who": "Mia Chen",
+   "time": "2026-11-02T14:08:00",
+   "text": "Let us read the checklist together before we assign anything."
+  },
+  {
+   "who": "Lead Haas",
+   "time": "2026-11-02T14:09:00",
+   "text": "Fine. Send the checklist."
+  },
+  {
+   "who": "Pedro Ruiz",
+   "time": "2026-11-02T14:09:00",
+   "text": "Sending now."
+  }
+ ],
+ "expected": {
+  "T": 3,
+  "I": 5,
+  "E": null,
+  "B": null,
+  "stage": 2
+ },
+ "reason": "At 3 the lead waves the log away (dismissive), Pedro answers sharply at 4. At 5 the lead blames the person and generalises (\"Typical\"), which is I. Pedro objects at 6, a third crew member steers back to the checklist at 7 and the lead accepts at 8.",
+ "frozen": "written and committed before any code or prompt change"
+}

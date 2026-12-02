@@ -10,7 +10,8 @@ from typing import Any, Mapping, Sequence
 
 from . import escalation_adapter as ea
 from . import felixa_fem
-from .felixa_fem import gaming, profiles as felixa_fem_profiles
+from .felixa_fem import tension as _tension          # noqa: F401  (makes felixa_fem.tension available)
+from .felixa_fem import banter as banter_rules, gaming, model_v2, profiles as felixa_fem_profiles, refusals
 
 WITHHELD = ea.WITHHELD
 _rx = ea._rx
@@ -128,14 +129,32 @@ def guard_ai(extra: Sequence[Mapping], msgs: Sequence[Mapping]) -> list[dict]:
     return out
 
 
+def _pressure_flags_by_label(flags: Sequence[Mapping], prepared: Sequence[Mapping]) -> list[Mapping]:
+    """The engine's pressure flags (ESC-04: F02, F03, F04, K01) name their target by the speaker's own name, and the candidates are made with the run's pseudonyms (P1, P2 ...), so the target was lost and the flag listed the target's own
+    messages as pressure (case 9: the person who refused was marked). With the option `who_presses` the target is given as its pseudonym, so flag_candidates leaves the target's own messages out."""
+    names = {m.get("speaker"): m["label"] for m in prepared if m.get("speaker")}; labels = set(names.values()); out: list[Mapping] = []
+    for f in flags:
+        t = f.get("target")
+        if ea.FLAG_TO_ESC.get(str((f.get("behaviour") or {}).get("id"))) == "ESC-04" and isinstance(t, str) and t not in labels and t in names: f = {**f, "target": names[t]}
+        out.append(f)
+    return out
+
+
 def run(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any = None, banter: str = "standard", phase: int = 1, extra: Sequence[Mapping] = (), reader: Mapping | None = None, order_fallback: bool = True) -> dict:
     """FEM phase 1 (phase=2: with predicates, stages, marks) for the messages of a run (pipeline.prepare's messages) and the engine's flags. `extra`: more candidates (an AI reader's, already shaped; felixa_fem's checker checks them like all others).
     `order_fallback` (on by default; the owner decided on 2026-11-14 that FEM always reads): a chat with too few times and reply links is read from words and message order only (loud track; quiet track off) and says so. False restores the gate of the spec (answer "not read"), used by tests and old evaluations.
     `reader`: what the AI reader did (its model and how many messages it read). If it was asked and not one window worked, the answer is "not read" (never calm): the reading was meant to include the AI and does not."""
     msgs = fem_messages(prepared); held = {m["n"] for m in msgs if m["_held"]}
+    who_presses = bool(reader and reader.get("who_presses"))                                                # the engine option `who_presses` (OFF by default): pressure is by the person who asks again after a no
+    if who_presses: flags = _pressure_flags_by_label(flags, prepared)
     cands = candidates_for(msgs, flags, banter) + [c for c in guard_ai(extra, msgs) if c.get("n") not in held]
+    plain = [{"n": m["n"], "speaker": m["speaker"], "text": m["text"] if not m["_held"] else ""} for m in msgs]
+    v2_parts = tuple(reader.get("model_v2_parts") or ()) if reader and reader.get("model_v2") else ()                        # the engine option `model_v2` (OFF by default): the parts that are on
+    if "pursuit" in v2_parts: cands = cands + [c for c in model_v2.pursuit_candidates(plain) if c["n"] not in held]          # asking again after a no, a request for space or a stated need for time is pressure (I, the freedom kind)
+    if who_presses: cands = refusals.guard_pressure(cands, plain)
+    if reader and reader.get("banter_guard"): cands = banter_rules.guard_banter(cands, plain)                  # the engine option `banter_guard` (OFF by default): friendly banter is not counted, whatever carried it (word rules, flags or the AI)
     cands = gaming.guard(cands, msgs, felixa_fem_profiles.get(profile)[0])          # in-game talk is banter in a gaming setting (gaming.py); nothing else changes
-    res = (felixa_fem.analyze if phase == 2 else felixa_fem.analyze_phase1)([{k: v for k, v in m.items() if not k.startswith("_")} for m in msgs], cands, profile, **({"order_fallback": True} if order_fallback else {}))
+    res = (felixa_fem.analyze if phase == 2 else felixa_fem.analyze_phase1)([{k: v for k, v in m.items() if not k.startswith("_")} for m in msgs], cands, profile, **({"order_fallback": True} if order_fallback else {}), **({"hold_threats": True} if phase == 2 and "threat" in v2_parts else {}))
     held_l = sorted(held)
     for e in res["events"]:
         if e["n"] in held: e["quote"] = WITHHELD
@@ -165,6 +184,24 @@ class Live:
         clean = {k: v for k, v in m.items() if not k.startswith("_")}
         self.reader.messages.append(clean); self.reader.candidates = self.word + self.flag
         snap = self.reader.snapshot(); snap["held_for_review"] = sorted(x["n"] for x in self.msgs if x["_held"]); return snap
+
+
+def is_banter(text: str) -> bool:
+    """The checker's stance rule for an AI's harm proposals (guard_ai): laughter or a fond word in the message makes a sneer friendly banter. The tension rule uses it to drop a sarcasm signal (TS-03) on banter."""
+    return ea._stance(text, (0, len(text)), humour=True, fond=True) == "humour"
+
+
+def apply_tension(fem: dict, prepared: Sequence[Mapping], proposals: Sequence[Mapping], read: Sequence[int] | None = None, use_actions: bool = True, indicators: Sequence[str] | None = None, fixes: bool = False, model_v2_parts: Sequence[str] = ()) -> dict:
+    """The tension layer's T rule (felixa_fem/tension.py) over a FEM result of this run, in place: the tense tags the AI proposed and (use_actions) the action indicators the word rules read (felixa_fem/actions.py). Only the T mark moves; `fem["tension"]` says what was done.
+    `model_v2_parts` (engine option `model_v2`, OFF by default): "delay" carries tension over any gap (the delay rule of the finalised model); "pursuit" adds the repetition and check-in indicators (TA-10, TA-11) when the chat is a pair and no indicator list was chosen."""
+    if "pursuit" in model_v2_parts and indicators is None and len({m["label"] for m in prepared}) == 2: indicators = [*felixa_fem.actions.DEFAULT_OPTIONS, "TA-10", "TA-11"]
+    return felixa_fem.tension.apply(fem, fem_messages(prepared), proposals, read, is_banter, use_actions, indicators, fixes, "delay" in model_v2_parts)
+
+
+def apply_model_v2(fem: dict, prepared: Sequence[Mapping], parts: Sequence[str]) -> dict:
+    """The engine option `model_v2` (felixa_fem/model_v2.py): writes `fem["model_v2"]` (the kind of I, held threats, the delay and pursuit findings and the quiet track in its four forms) after the tension layer, if it ran. Never raises."""
+    msgs = fem_messages(prepared); names = {m["label"]: m.get("speaker") for m in prepared}
+    return model_v2.apply(fem, msgs, parts, names, [c["n"] for c in model_v2.pursuit_candidates([{"n": m["n"], "speaker": m["speaker"], "text": m["text"] if not m["_held"] else ""} for m in msgs])] if "pursuit" in parts else ())
 
 
 def parse_reader_output(text: str) -> list[dict] | None:

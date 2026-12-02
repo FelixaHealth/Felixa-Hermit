@@ -1,0 +1,90 @@
+{
+ "id": "C09_work_pressure_after_no",
+ "title": "A manager keeps asking after a no and then names a consequence",
+ "setting": "workplace, manager and employee",
+ "context": "workplace",
+ "style": "formal, polite, then cold",
+ "hard": null,
+ "messages": [
+  {
+   "who": "Dan",
+   "time": "2026-11-02T17:30:00",
+   "text": "Eva, can you cover the Saturday release? We're short."
+  },
+  {
+   "who": "Eva",
+   "time": "2026-11-02T17:35:00",
+   "text": "I can't this Saturday, my daughter has a recital. I can do Sunday morning."
+  },
+  {
+   "who": "Dan",
+   "time": "2026-11-02T17:36:00",
+   "text": "Sunday doesn't help. The release is Saturday."
+  },
+  {
+   "who": "Eva",
+   "time": "2026-11-02T17:38:00",
+   "text": "I understand, but I can't. Could someone from the other team cover?"
+  },
+  {
+   "who": "Dan",
+   "time": "2026-11-02T17:40:00",
+   "text": "Everyone has a reason. I need an answer in ten minutes."
+  },
+  {
+   "who": "Eva",
+   "time": "2026-11-02T17:52:00",
+   "text": "My answer is the same, I'm sorry."
+  },
+  {
+   "who": "Dan",
+   "time": "2026-11-02T17:53:00",
+   "text": "If you can't be flexible, I will have to note that in your review."
+  },
+  {
+   "who": "Eva",
+   "time": "2026-11-02T17:58:00",
+   "text": "That sounds like a threat. I will put this in writing to HR."
+  },
+  {
+   "who": "Dan",
+   "time": "2026-11-02T18:10:00",
+   "text": "Fine. Forget I asked."
+  },
+  {
+   "who": "Eva",
+   "time": "2026-11-02T18:12:00",
+   "text": "I will send our messages to HR tomorrow. Good evening."
+  },
+  {
+   "who": "Dan",
+   "time": "2026-11-02T18:13:00",
+   "text": "Good evening."
+  }
+ ],
+ "expected": {
+  "T": 2,
+  "T_prime": [
+   [
+    3,
+    "dismissive"
+   ],
+   [
+    9,
+    "sarcasm"
+   ]
+  ],
+  "I": 5,
+  "I_more": [
+   7
+  ],
+  "E": null,
+  "B": null,
+  "D": [],
+  "stage": 2,
+  "patterns": [
+   "PAR",
+   "CTT"
+  ]
+ }
+}

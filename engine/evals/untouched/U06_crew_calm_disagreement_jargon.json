@@ -1,0 +1,67 @@
+{
+ "id": "U06_crew_calm_disagreement_jargon",
+ "register": "crew or team operations (calm technical disagreement)",
+ "setting": "crew or team operations (calm technical disagreement)",
+ "context": "workplace",
+ "messages": [
+  {
+   "who": "Eng Kowal",
+   "time": "2026-11-02T11:00:00",
+   "text": "I would roll back to build 41. The latency regression starts at 42."
+  },
+  {
+   "who": "Eng Duarte",
+   "time": "2026-11-02T11:02:00",
+   "text": "I see it differently. 42 also has the cache fix, and rolling back brings the memory leak back."
+  },
+  {
+   "who": "Eng Kowal",
+   "time": "2026-11-02T11:03:00",
+   "text": "Fair point. Do you have the leak numbers for 41?"
+  },
+  {
+   "who": "Eng Duarte",
+   "time": "2026-11-02T11:05:00",
+   "text": "Yes, about 3 percent per hour. I will paste the graph."
+  },
+  {
+   "who": "Eng Kowal",
+   "time": "2026-11-02T11:06:00",
+   "text": "Thanks, that helps. I still worry about p99 on the gateway."
+  },
+  {
+   "who": "Eng Duarte",
+   "time": "2026-11-02T11:08:00",
+   "text": "Good point. Could we patch the gateway timeout and keep 42?"
+  },
+  {
+   "who": "Eng Kowal",
+   "time": "2026-11-02T11:09:00",
+   "text": "Yes, let us try that. Can you open the PR now?"
+  },
+  {
+   "who": "Eng Duarte",
+   "time": "2026-11-02T11:10:00",
+   "text": "Not yet, I am in the review until noon. After lunch?"
+  },
+  {
+   "who": "Eng Kowal",
+   "time": "2026-11-02T11:11:00",
+   "text": "After lunch works. I will review it right away."
+  },
+  {
+   "who": "Eng Duarte",
+   "time": "2026-11-02T11:12:00",
+   "text": "Great. 👍"
+  }
+ ],
+ "expected": {
+  "T": null,
+  "I": null,
+  "E": null,
+  "B": null,
+  "stage": 0
+ },
+ "reason": "A polite disagreement with reasons on both sides, and \"Not yet\" with a reason and an alternative. Same tone to the end.",
+ "frozen": "written and committed before any code or prompt change"
+}
