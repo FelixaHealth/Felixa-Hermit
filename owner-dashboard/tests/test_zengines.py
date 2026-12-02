@@ -26,6 +26,15 @@ class Engines(unittest.TestCase):
         with mock.patch.object(ec.shutil, "which", return_value="/x/claude"), mock.patch.object(ec.subprocess, "run", return_value=Run(json.dumps({"loggedIn": True}))), mock.patch.dict(os.environ, {"HERMIT_CLAUDE_LOGIN": "0"}):
             self.assertEqual(ec.claude_login_status()["state"], "off")
 
+    def test_customers_never_get_the_claude_login(self):
+        with mock.patch.object(ec, "status", return_value={"connected": True, "engine": "claude_login"}), mock.patch.object(ec, "_engine", side_effect=lambda k: {"key": k}):
+            label, eng = ec.reader_for_app()
+        self.assertEqual(label, "word_rules"); self.assertEqual(eng, {"key": "rules"})
+
+    def test_code_is_checked_before_it_is_used(self):
+        self.assertFalse(ec.claude_submit_code("x y")["ok"])
+        self.assertFalse(ec.claude_submit_code("abcdefgh123")["ok"])      # no sign-in running
+
     def test_engines_status_shape(self):
         with mock.patch.object(ec, "ollama_status", return_value={"reachable": True, "model_ready": True, "model": "m", "advice": "Ready"}), mock.patch.object(ec, "claude_login_status", return_value={"state": "off"}):
             e = ec.engines_status()

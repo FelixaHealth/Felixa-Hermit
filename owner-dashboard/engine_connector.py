@@ -1,7 +1,7 @@
 """The Hermit engine runs behind Felixa Hermit. A chat file goes to the engine; only the NUMBERS are kept, the text is dropped.
 Readers, in order: Ollama (the Hermit engine's AI reader), then the Claude login ONLY when the owner switches it on (HERMIT_CLAUDE_LOGIN=1, for testing, made-up chats), then the word rules (backup).
 HERMIT_READER=auto (default) | ollama | claude_login | rules forces one reader. The Claude login sends the chat text to Anthropic: the owner's switch is the consent, and it is never on by default."""
-import json, os, shutil, subprocess, threading, time, urllib.parse, urllib.request, uuid
+import json, os, re, shutil, subprocess, threading, time, urllib.parse, urllib.request, uuid
 import store, models_registry
 
 BASE = os.environ.get("HERMIT_ENGINE_URL", "http://127.0.0.1:8795").rstrip("/")
@@ -88,6 +88,7 @@ def record_numbers(org_id, workplace, engine_label, nums, extra):
 def reader_for_app():
     """(label, engine object) the gateway puts into every analysis a customer starts: the reader the owner chose (Ollama, else word rules), never the customer's own pick. (None, None) when no reader is available."""
     st = status()
+    if st["engine"] == "claude_login": st = {"engine": "word_rules"}        # the Claude login is for the owner's tests only: customers' chats never go to Anthropic
     if not st["engine"]: return None, None
     return st["engine"], _engine(KEYS[st["engine"]])
 
@@ -173,7 +174,6 @@ def start_watchdog(interval=60):
     t = threading.Thread(target=loop, daemon=True, name="ollama-watchdog"); t.start(); return t
 
 # ---- The two AI readers at a glance for Hermit Master: Hermit engine (Ollama) and the Claude login (testing). Green means it works now.
-_reconnect_at = [0.0]
 
 def claude_login_status(timeout=6):
     """{state, installed, logged_in, switched_on, advice}. state: 'on' (green: the command is here, signed in, and the owner switched the login on), 'off' (orange: reconnect or switch on)."""
@@ -191,29 +191,46 @@ def claude_login_status(timeout=6):
     advice = "Claude login works." if ok else ("Claude is signed out. Press Reconnect Claude and sign in." if not logged else "Signed in, but the Claude login is switched off. Set HERMIT_CLAUDE_LOGIN=1 and restart.")
     return {"state": "on" if ok else "off", "installed": True, "logged_in": logged, "switched_on": on, "advice": advice}
 
-def claude_reconnect(cooldown=20):
-    """Starts `claude auth login` on this machine (it opens the browser on a Mac). Returns {started, url, note}. At most once per `cooldown` seconds."""
+_login = {"proc": None}
+
+def claude_reconnect():
+    """Starts `claude auth login` on this machine. It prints a sign-in link; after the owner signs in, Claude shows a code that goes to claude_submit_code. Returns {started, url, note}."""
     exe = shutil.which("claude")
     if not exe: return {"started": False, "url": None, "note": claude_login_status()["advice"]}
-    if time.time() - _reconnect_at[0] < cooldown: return {"started": False, "url": None, "note": "A sign-in was started a moment ago. Finish it in the browser window."}
-    _reconnect_at[0] = time.time()
+    old = _login["proc"]
+    if old and old.poll() is None: old.kill()
     try:
-        p = subprocess.Popen([exe, "auth", "login", "--claudeai"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True)
-    except Exception as e:
+        p = subprocess.Popen([exe, "auth", "login", "--claudeai"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True)
+    except Exception:
         return {"started": False, "url": None, "note": "Could not start the Claude sign-in."}
-    url, out = None, []
+    _login["proc"] = p
+    out = []
     def read():
         try:
             for line in p.stdout: out.append(line)
         except Exception: pass
-    t = threading.Thread(target=read, daemon=True); t.start()
-    for _ in range(40):                                        # up to 4 seconds for the sign-in link
+    threading.Thread(target=read, daemon=True).start()
+    url = None
+    for _ in range(80):                                        # up to 8 seconds for the sign-in link
         time.sleep(0.1)
-        import re
         m = re.search(r"https://\S+", "".join(out))
         if m: url = m.group(0); break
-    tm = threading.Timer(300, lambda: p.poll() is None and p.kill()); tm.daemon = True; tm.start()      # a sign-in nobody finishes is stopped after 5 minutes
-    return {"started": True, "url": url, "note": "Sign in in the browser window, then press Check again."}
+    tm = threading.Timer(600, lambda: p.poll() is None and p.kill()); tm.daemon = True; tm.start()      # a sign-in nobody finishes is stopped after 10 minutes
+    return {"started": True, "url": url, "note": "Sign in to Claude, then paste the code it shows."}
+
+def claude_submit_code(code):
+    """Gives Claude the code from the browser. Returns the login status after up to 25 seconds."""
+    code = (code or "").strip()
+    p = _login["proc"]
+    if not re.fullmatch(r"[\w\-#.~%]{6,400}", code): return {"ok": False, "note": "That does not look like the code. Copy all of it."}
+    if not p or p.poll() is not None: return {"ok": False, "note": "The sign-in ended. Press Reconnect Claude to start again."}
+    try: p.stdin.write(code + "\n"); p.stdin.flush()
+    except Exception: return {"ok": False, "note": "The sign-in ended. Press Reconnect Claude to start again."}
+    for _ in range(50):
+        time.sleep(0.5)
+        if p.poll() is not None: break
+    st = claude_login_status()
+    return {"ok": st["logged_in"], "state": st["state"], "note": "Claude is connected." if st["logged_in"] else "Claude did not accept the code. Press Reconnect Claude and try again."}
 
 def engines_status():
     o = ollama_status(2); ok = o["reachable"] and o["model_ready"]

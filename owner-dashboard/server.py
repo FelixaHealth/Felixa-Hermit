@@ -233,6 +233,7 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/environment/lookup": return self._env_lookup()
             if p == "/api/ollama/fix": return self._ollama_fix()
             if p == "/api/claude/reconnect": return self._claude_reconnect()
+            if p == "/api/claude/code": return self._claude_code()
             if p == "/api/login": return self._login()
             if p == "/api/login/code": return self._login_code()
             if p == "/api/accept": return self._accept()
@@ -309,6 +310,13 @@ class H(BaseHTTPRequestHandler):
         if not who or not who[1]: return self._err(404, "Not found")
         import engine_connector
         res = engine_connector.claude_reconnect(); store.audit(who[0], "claude.reconnect", None, "started" if res["started"] else "not started")
+        self._json(200, res)
+
+    def _claude_code(self):
+        who = self._who()
+        if not who or not who[1]: return self._err(404, "Not found")
+        import engine_connector
+        res = engine_connector.claude_submit_code(str(self._body().get("code") or "")); store.audit(who[0], "claude.code", None, "connected" if res.get("ok") else "failed")
         self._json(200, res)
 
     def _ollama_fix(self):

@@ -58,22 +58,33 @@
   }
   const SPARK = () => { const n = 'http://www.w3.org/2000/svg', v = document.createElementNS(n, 'svg'); v.setAttribute('viewBox', '0 0 24 24'); v.setAttribute('width', '14'); v.setAttribute('height', '14'); v.setAttribute('aria-hidden', 'true');
     for (let i = 0; i < 6; i++) { const l = document.createElementNS(n, 'path'); l.setAttribute('d', 'M12 3v18'); l.setAttribute('stroke', 'currentColor'); l.setAttribute('stroke-width', '2.6'); l.setAttribute('stroke-linecap', 'round'); l.setAttribute('transform', 'rotate(' + i * 30 + ' 12 12)'); v.append(l); } return v; };
+  function signin(r) {                                   // the sign-in steps appear under the Claude row, no pop-up
+    const box = clear($('csign')); box.hidden = false;
+    if (!r.started) { box.append(h('span', {}, r.note)); return; }
+    const inp = h('input', {type: 'text', placeholder: 'Paste the code from Claude', autocomplete: 'off', 'aria-label': 'Claude code'}), msg = h('span', {class: 'note'});
+    box.append(r.url ? h('a', {class: 'ibtn claude', href: r.url, target: '_blank', rel: 'noopener'}, '1. Open Claude sign-in') : h('span', {}, 'Claude is starting. Press Reconnect again.'), inp,
+      h('button', {class: 'ibtn pri', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; msg.textContent = 'Checking…';
+        try { const d = await post('/api/claude/code', {code: inp.value}); msg.textContent = d.note; if (d.ok) setTimeout(ollama, 800); } catch (x) { msg.textContent = 'Could not check the code.'; }
+        b.disabled = false; }}, '2. Connect'), msg);
+  }
   async function ollama() {
     const box = clear($('ollama'));
     try {
       const e = await api('/api/engines'), he = e.hermit_engine, cl = e.claude_login;
-      const row = (st, name, text, btn) => h('div', {class: 'erow'}, h('span', {class: 'dot ' + (st === 'on' ? 'ok' : 'warn')}), h('span', {}, h('b', {}, name + ' '), text), btn || h('span', {}));
+      const row = (st, name, text, btn, ic) => h('div', {class: 'erow ' + (st === 'on' ? 'on' : 'off')}, h('span', {class: 'eic'}, ic), h('span', {}, h('b', {}, name + ' '), text), btn || h('span', {}));
+      const crab = () => h('img', {src: 'hermit-emblem.png', alt: '', width: 22, height: 22});
       box.append(
         row(he.state, 'Hermit engine', he.state === 'on' ? 'on, ' + he.model : he.advice,
-          he.state === 'on' || !he.can_fix ? null : h('button', {class: 'ibtn', onclick: async () => { try { await post('/api/ollama/fix', {}); } catch (x) {} setTimeout(ollama, 1500); }}, 'Fix engine')),
+          he.state === 'on' || !he.can_fix ? null : h('button', {class: 'ibtn', onclick: async () => { try { await post('/api/ollama/fix', {}); } catch (x) {} setTimeout(ollama, 1500); }}, 'Fix engine'), crab()),
         row(cl.state, 'Claude login', cl.state === 'on' ? 'on (testing only)' : cl.advice,
-          cl.state === 'on' ? null : h('button', {class: 'ibtn claude', title: 'Sign in to Claude again', onclick: async ev => {
+          cl.state === 'on' || !cl.installed ? null : h('button', {class: 'ibtn claude', title: 'Sign in to Claude again', onclick: async ev => {
             const b = ev.currentTarget; b.disabled = true;
-            try { const r = await post('/api/claude/reconnect', {}); if (r.url) window.open(r.url, '_blank', 'noopener'); alert(r.note); } catch (x) {}
-            b.disabled = false; setTimeout(ollama, 4000); }}, SPARK(), ' Reconnect Claude')));
+            try { const r = await post('/api/claude/reconnect', {}); signin(r); } catch (x) {}
+            b.disabled = false; }}, SPARK(), ' Reconnect Claude'), SPARK()),
+        h('div', {class: 'erow2', id: 'csign', hidden: true}));
     } catch (e) { if (e.message !== 'signed out') box.append(h('span', {class: 'dot bad'}), h('span', {}, 'Could not check the engines.')); }
   }
-  setInterval(() => { if (!document.hidden && $('ollama')) ollama(); }, 30000);
+  setInterval(() => { if (!document.hidden && $('ollama') && !($('csign') && !$('csign').hidden)) ollama(); }, 30000);
   async function fleet() {
     const f = await api('/api/fleet'), box = clear($('fleet')), max = Math.max(1, ...f.versions.map(v => v.workplaces));
     const bar = (list, kind) => list.map(v => {
