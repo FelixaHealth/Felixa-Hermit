@@ -215,3 +215,9 @@ kbd.k{background:var(--card);border:1px solid var(--line);border-radius:6px;padd
   .pickact{flex-direction:column-reverse}
 }
 @media (hover:none){.keys,.read kbd,.ch kbd,.btn kbd,.qb kbd,.keyhint{display:none}}
+@media (max-width:700px){
+  .read kbd,.ch kbd,.btn kbd,.qb kbd,.keyhint{display:none}
+  .stp span:not(.vh){white-space:normal;line-height:1.15;overflow:visible}
+  .read{padding:12px}
+}
+@media (max-width:420px){.stp+.stp::before{display:none}.stp{gap:4px}.stp i{width:26px;height:26px}.stp span:not(.vh){font-size:13px}}

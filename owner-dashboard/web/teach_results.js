@@ -100,7 +100,7 @@ const TeachResults = (() => {
   function wire() {
     document.querySelectorAll("[data-flex]").forEach((e) => e.style.setProperty("flex", e.dataset.flex + " 1 0"));
     if (S.tab === "dashboard") TeachDash.wire();
-    const cur = document.querySelector(".tabbar a.on"); if (cur && cur.scrollIntoView && window.innerWidth < 700) cur.scrollIntoView({ inline: "center", block: "nearest" });
+    const bar = document.querySelector(".tabbar"), cur = bar && bar.querySelector("a.on"); if (cur) bar.scrollLeft = Math.max(0, cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2);      // centre the open tab inside the strip without moving the page
   }
   async function open() {
     S.view = "results"; render();

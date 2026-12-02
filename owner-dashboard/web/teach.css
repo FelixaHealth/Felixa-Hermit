@@ -208,3 +208,4 @@ tr.hl{background:var(--accent-soft)}
 @media (max-width:420px){.lab-head{gap:8px}.icon-btn{width:44px;height:44px}}
 @media print{.hsm,.hsm-burger,.lab-tools,.toast{display:none}}
 .ring .rf[stroke-dasharray^="0.0 "]{opacity:0}
+.labmain p,.labmain li,.labmain summary,.labmain h2,.labmain h3{overflow-wrap:anywhere}
