@@ -59,12 +59,12 @@ class Testers(unittest.TestCase):
 
 class PerApp(unittest.TestCase):
     def test_counts_are_kept_per_app(self):
-        h0, c0, a0 = store.activity(30, "hermit"), store.activity(30, "community"), store.activity(30)      # other tests may have left numbers: compare changes
+        h0, c0, a0 = store.activity(30, "hermit"), store.activity(30, "phantom"), store.activity(30)      # other tests may have left numbers: compare changes
         oid = store.create_org("Apps Co"); store.add_workplace(oid, "Main", 5)
         store.record_stats(oid, "Main", 10, 1, 1, 0, 0)                          # an older caller: no app means the Hermit app
-        store.record_stats(oid, "Main", 20, 2, 2, 1, 0, app="community")
-        store.record_event("install", "aaaa1111bbbb2222", "web", "", None, None, app="community")
-        h, c, a = store.activity(30, "hermit"), store.activity(30, "community"), store.activity(30)
+        store.record_stats(oid, "Main", 20, 2, 2, 1, 0, app="phantom")
+        store.record_event("install", "aaaa1111bbbb2222", "web", "", None, None, app="phantom")
+        h, c, a = store.activity(30, "hermit"), store.activity(30, "phantom"), store.activity(30)
         self.assertEqual(c["runs"] - c0["runs"], 1); self.assertEqual(c["flags"] - c0["flags"], 5); self.assertEqual(c["installs"] - c0["installs"], 1)
         self.assertEqual(h["runs"] - h0["runs"], 1); self.assertEqual(h["installs"] - h0["installs"], 0)
         self.assertEqual(a["runs"] - a0["runs"], 2)
@@ -73,3 +73,8 @@ class PerApp(unittest.TestCase):
         oid = store.create_org("Apps Two"); store.add_workplace(oid, "Main", 1)
         with self.assertRaises(ValueError): store.record_stats(oid, "Main", 1, 0, 0, 0, 0, app="other")
         with self.assertRaises(ValueError): store.activity(30, "other")
+
+    def test_the_old_name_still_counts_as_phantom(self):
+        oid = store.create_org("Alias Co"); store.add_workplace(oid, "Main", 1)
+        c0 = store.activity(30, "phantom"); store.record_stats(oid, "Main", 3, 0, 0, 0, 0, app="community")
+        self.assertEqual(store.activity(30, "phantom")["runs"] - c0["runs"], 1)
