@@ -505,9 +505,11 @@ def create_app() -> FastAPI:
         if request.url.path.startswith("/api"): resp.headers["Cache-Control"] = "no-store"
         else: resp.headers.setdefault("Cache-Control", "no-cache")           # the page files are checked again each time, so an update shows at once
         resp.headers.setdefault("X-Content-Type-Options", "nosniff"); resp.headers.setdefault("Referrer-Policy", "no-referrer"); resp.headers.setdefault("X-Frame-Options", "DENY")
+        master = config.master_url()                                          # PTB_MASTER_URL unset: connect-src stays 'self' and the headers are exactly as before; set: that one origin is added (contributing chats, docs/CONTRIBUTE_API.md)
+        connect = "connect-src 'self'" + (" " + master if master else "")
         if serve_hermit_app and not request.url.path.startswith("/api"):                              # the Hermit app is one file with its own inline scripts and styles (hermit-app/index.html); it talks to /api only
-            resp.headers.setdefault("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self' data: blob:; frame-ancestors 'none'")
-        resp.headers.setdefault("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'")
+            resp.headers.setdefault("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; " + connect + "; frame-src 'self' data: blob:; frame-ancestors 'none'")
+        resp.headers.setdefault("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; " + connect + "; frame-ancestors 'none'")
         return resp
 
     @app.exception_handler(RequestValidationError)
@@ -572,6 +574,13 @@ def create_app() -> FastAPI:
         return felixa_safety.library()
 
     # ---- options
+    @app.get("/api/contribute/config")
+    def contribute_config():
+        """Where the Hermit master is (PTB_MASTER_URL), for the app's "share a chat to improve Hermit" feature. Not set: 404, as if the route did not exist."""
+        master = config.master_url()
+        if not master: return err(404, "not_found", "Not found.")
+        return {"master_url": master}
+
     @app.get("/api/options")
     def options():
         models = callers.ollama_models()
