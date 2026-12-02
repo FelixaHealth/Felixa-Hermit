@@ -37,7 +37,10 @@ Service, Settings, Networking, Generate Domain. Railway gives an address like `s
 ## E2. Your own names (hermit. and app.)
 You do not need to buy a domain. Keep `felixahealth.com` where it is (Squarespace, your website) and add two subdomains to it. Nothing about your website changes.
 1. Railway: service, Settings, Networking, Custom Domain, add `hermit.felixahealth.com`. Railway shows a **CNAME** value and a **TXT** value. It needs both.
-2. Squarespace: Domains, `felixahealth.com`, DNS settings, Add record. Add the CNAME (host `hermit`, value as shown) and the TXT (host and value exactly as Railway shows; if Squarespace adds `.felixahealth.com` itself, type the name without it).
+2. Find where your DNS is kept. The domain was bought at GoDaddy, but its records live wherever its nameservers point. On your Mac run `nslookup -type=NS felixahealth.com`. Names ending in `domaincontrol.com` mean GoDaddy; names that mention Squarespace mean Squarespace.
+   - **GoDaddy:** My Products, the domain, DNS, Add New Record. CNAME: Name `hermit`, Value as Railway shows. TXT: Name and Value exactly as Railway shows, leaving off the `.felixahealth.com` part (GoDaddy adds it).
+   - **Squarespace:** Domains, `felixahealth.com`, DNS settings, Add record. Same two records.
+   - Never change or delete the existing `@` and `www` records: they keep your Squarespace website working. If a record named `hermit` or `app` already exists, stop and check it first.
 3. Wait. Railway's status changes to a green check and HTTPS appears by itself. DNS can take minutes to a few hours.
 4. Repeat 1 to 3 for `app.felixahealth.com`.
 5. Add the variables `HERMIT_APP_HOST=app.felixahealth.com` and `HERMIT_APP_URL=https://app.felixahealth.com`. Railway redeploys.
