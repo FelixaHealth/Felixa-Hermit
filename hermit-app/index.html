@@ -3636,7 +3636,6 @@ section#ov-chart,section#ov-chart *{--ink:var(--fx3);--ink2:var(--fx2);--ink3:va
 html.wl-on,html.wl-on body{overflow:hidden}
 #welcome::before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background-image:radial-gradient(1.4px 1.4px at 12% 22%,rgba(255,200,130,.7),transparent),radial-gradient(1.2px 1.2px at 82% 18%,rgba(255,200,130,.55),transparent),radial-gradient(1.6px 1.6px at 70% 74%,rgba(255,190,110,.5),transparent),radial-gradient(1.2px 1.2px at 24% 80%,rgba(255,200,130,.6),transparent),radial-gradient(1px 1px at 48% 10%,rgba(255,230,190,.6),transparent),radial-gradient(1.4px 1.4px at 90% 52%,rgba(255,200,130,.5),transparent),radial-gradient(1px 1px at 6% 56%,rgba(255,230,190,.5),transparent);animation:wlTw 5s ease-in-out infinite alternate;pointer-events:none}
 .wl-stage{position:relative;width:min(72vw,40vh,330px);height:min(72vw,40vh,330px);flex:none}
-.wl-glow{position:absolute;top:8%;left:8%;right:8%;bottom:8%;border-radius:50%;background:radial-gradient(circle,rgba(255,154,60,.5),rgba(255,154,60,.12) 48%,rgba(255,154,60,0) 70%);animation:wlPulse 3.4s ease-in-out infinite}
 .wl-ring{position:absolute;top:0;left:0;width:100%;height:100%}
 .wl-r1{animation:wlSpin 16s linear infinite}
 .wl-r2{animation:wlSpin 26s linear infinite reverse}
@@ -3645,7 +3644,7 @@ html.wl-on,html.wl-on body{overflow:hidden}
 .wl-disc{position:absolute;top:9%;left:9%;right:9%;bottom:9%;border-radius:50%;overflow:hidden}
 .wl-scan{position:absolute;left:0;right:0;top:-6%;height:3px;background:linear-gradient(90deg,transparent,rgba(255,214,150,.95),transparent);box-shadow:0 0 16px 4px rgba(255,170,70,.45);animation:wlScan 3.8s ease-in-out infinite}
 .wl-logowrap{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
-.wl-logo{width:88%;height:auto;opacity:0;transform:scale(.8);filter:drop-shadow(0 0 16px rgba(255,150,50,.55))}
+.wl-logo{width:88%;height:auto;opacity:0;transform:scale(.8)}
 #welcome.wl-ready .wl-logo{animation:wlIn .9s cubic-bezier(.2,.8,.2,1) both,wlFloat 4.6s ease-in-out .9s infinite}
 .wl-start{opacity:0}
 #welcome.wl-done .wl-start{animation:wlFade .6s ease both,wlBtn 2.8s ease-in-out .8s infinite}
@@ -3659,7 +3658,6 @@ html.wl-on,html.wl-on body{overflow:hidden}
 .wl-start:active{transform:scale(.97)}
 .wl-start:focus-visible{outline:3px solid #fff;outline-offset:4px}
 @keyframes wlSpin{to{transform:rotate(360deg)}}
-@keyframes wlPulse{0%,100%{transform:scale(.94);opacity:.75}50%{transform:scale(1.06);opacity:1}}
 @keyframes wlScan{0%{top:-6%;opacity:0}12%{opacity:1}88%{opacity:1}100%{top:104%;opacity:0}}
 @keyframes wlIn{from{opacity:0;transform:scale(.78)}to{opacity:1;transform:scale(1)}}
 @keyframes wlFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
@@ -3794,7 +3792,6 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
 <body>
 <div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wl-h" hidden>
   <div class="wl-stage" aria-hidden="true">
-    <div class="wl-glow"></div>
     <svg class="wl-ring wl-r1" viewBox="0 0 200 200" focusable="false"><circle cx="100" cy="100" r="96" fill="none" stroke="rgba(255,154,60,.55)" stroke-width="1.6" stroke-dasharray="70 36 18 36" stroke-linecap="round"/></svg>
     <svg class="wl-ring wl-r2" viewBox="0 0 200 200" focusable="false"><circle cx="100" cy="100" r="84" fill="none" stroke="rgba(255,214,150,.4)" stroke-width="1" stroke-dasharray="3 9" stroke-linecap="round"/></svg>
     <div class="wl-orbit"><i></i></div>
