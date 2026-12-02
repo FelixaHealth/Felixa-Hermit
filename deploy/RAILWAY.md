@@ -31,8 +31,18 @@ Railway sets `PORT` itself. Optional later: the e-mail variables (`HERMIT_SMTP_H
 ## D. Deploy
 Railway builds and starts it. The service is healthy when `/healthz` answers (Railway checks it).
 
-## E. Domains
-Service, Settings, Networking, Custom Domain. Add `hermit.felixahealth.com` and `app.felixahealth.com`. Railway shows a CNAME value for each. In Squarespace (Domains, DNS settings) add two CNAME records: host `hermit` and host `app`, each with its value. The padlock (HTTPS) appears by itself after DNS updates. The Hobby plan allows 2 custom domains per service, which is exactly these two.
+## E. Test first on Railway's own free address (no DNS yet)
+Service, Settings, Networking, Generate Domain. Railway gives an address like `something.up.railway.app`. Leave `HERMIT_APP_HOST` and `HERMIT_APP_URL` out of the variables for this test. Open the address: Hermit Master answers. Do steps F and G on it. The customers' app needs its own second name, so it comes in the next step.
+
+## E2. Your own names (hermit. and app.)
+You do not need to buy a domain. Keep `felixahealth.com` where it is (Squarespace, your website) and add two subdomains to it. Nothing about your website changes.
+1. Railway: service, Settings, Networking, Custom Domain, add `hermit.felixahealth.com`. Railway shows a **CNAME** value and a **TXT** value. It needs both.
+2. Squarespace: Domains, `felixahealth.com`, DNS settings, Add record. Add the CNAME (host `hermit`, value as shown) and the TXT (host and value exactly as Railway shows; if Squarespace adds `.felixahealth.com` itself, type the name without it).
+3. Wait. Railway's status changes to a green check and HTTPS appears by itself. DNS can take minutes to a few hours.
+4. Repeat 1 to 3 for `app.felixahealth.com`.
+5. Add the variables `HERMIT_APP_HOST=app.felixahealth.com` and `HERMIT_APP_URL=https://app.felixahealth.com`. Railway redeploys.
+6. Do not remove and re-add a domain without need: Railway can change the value it asks for, and the record must match the newest one.
+The Hobby plan allows 2 custom domains per service, which is exactly these two.
 
 ## F. First sign-in
 Open `https://hermit.felixahealth.com`. In Railway open Deployments, View logs, and find the line "Owner ... created". It holds `secret=` followed by letters. In your authenticator app choose "enter a setup key", use your e-mail as the name and those letters as the key. Sign in with your e-mail, password and the six-digit code. Then delete `HERMIT_OWNER_PASSWORD` from the variables.
