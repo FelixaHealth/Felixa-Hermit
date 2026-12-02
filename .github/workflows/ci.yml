@@ -8,7 +8,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: Dashboard tests
-        run: pip install pytest && cd owner-dashboard && python -m pytest -q tests
+        run: pip install pytest cryptography && cd owner-dashboard && python -m pytest -q tests
       - name: Engine tests (DEM, Hermit reader, TEM, safety, FEM)
         run: |
           pip install -r engine/requirements.txt pytest
