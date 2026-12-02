@@ -4,7 +4,7 @@ Standard library only. Passwords and message bodies are never logged."""
 from __future__ import annotations
 import email.utils, json, logging, os, secrets, smtplib, ssl, threading, time
 from email.message import EmailMessage
-import config
+import config, resend_api
 
 log = logging.getLogger("hermit")
 OUTBOX = os.path.join(config.DATA, "outbox")
@@ -38,6 +38,8 @@ def _smtp_send(to: str, subject: str, body: str) -> None:
     m["Date"] = email.utils.formatdate(localtime=False)
     m["Message-ID"] = email.utils.make_msgid(domain=(email.utils.parseaddr(config.MASTER_MAIL_FROM)[1].rsplit("@", 1)[-1] or "localhost"))     # "Name <a@b>" gives b
     m.set_content(body)
+    if resend_api.applies(config.SMTP_HOST):
+        resend_api.send(config.SMTP_PASS, config.MASTER_MAIL_FROM, to, subject, body); return
     tls = config.SMTP_TLS
     if tls == "ssl":
         s = smtplib.SMTP_SSL(config.SMTP_HOST, config.SMTP_PORT, timeout=TIMEOUT, context=ssl.create_default_context())

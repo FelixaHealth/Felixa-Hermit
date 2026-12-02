@@ -56,6 +56,33 @@ class T(unittest.TestCase):
         self.assertTrue(mailer.test("owner@example.com")); m = self.sent[0]
         self.assertEqual((m["To"], m["From"]), ("owner@example.com", "Hermit <hermit@felixa.example>")); self.assertRegex(m["Message-ID"], r"^<[^<>@]+@felixa\.example>$"); self.assertTrue(m["Date"])
 
+    def test_resend_host_goes_through_the_https_api_with_the_password_as_key(self):
+        import resend_api, mailout, urllib.request
+        calls = []
+        class R:
+            status = 200
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+        def fake(req, timeout=None): calls.append((req.full_url, dict(req.header_items()), json.loads(req.data), timeout)); return R()
+        old = urllib.request.urlopen; urllib.request.urlopen = fake; mailer._send = self._old
+        keep = {k: getattr(config, k) for k in ("SMTP_HOST", "SMTP_PASS", "MASTER_MAIL_FROM")}
+        try:
+            self.on(); os.environ.update({"HERMIT_SMTP_HOST": "smtp.resend.com", "HERMIT_SMTP_PASSWORD": "re_test_key", "HERMIT_MAIL_FROM": "Hermit <hermit@felixa.example>"})
+            self.assertTrue(mailer.test("owner@example.com"))
+            url, h, body, t = calls[0]
+            self.assertEqual(url, "https://api.resend.com/emails"); self.assertEqual(h["Authorization"], "Bearer re_test_key"); self.assertEqual(t, 15)
+            self.assertEqual((body["from"], body["to"], body["subject"]), ("Hermit <hermit@felixa.example>", ["owner@example.com"], "Test e-mail from Felixa Hermit")); self.assertIn("test e-mail", body["text"])
+            config.SMTP_HOST, config.SMTP_PASS, config.MASTER_MAIL_FROM = "smtp.resend.com", "re_test_key", "Hermit Master <master@felixa.example>"
+            self.assertEqual(mailout.send("rater@example.com", "Hello", "Body.", "test"), "sent")
+            self.assertEqual((calls[1][2]["from"], calls[1][2]["to"], calls[1][2]["text"]), ("Hermit Master <master@felixa.example>", ["rater@example.com"], "Body."))
+            def boom(req, timeout=None): raise OSError("down")
+            urllib.request.urlopen = boom
+            self.assertFalse(mailer.test("owner@example.com")); self.assertEqual(mailout.send("rater@example.com", "Hello", "Body.", "test"), "failed")
+        finally:
+            urllib.request.urlopen = old; os.environ.pop("HERMIT_SMTP_PASSWORD", None)
+            for k, v in keep.items(): setattr(config, k, v)
+            mailout.clear_outbox()
+
     def test_header_injection_is_not_possible(self):
         self.on(); oid = store.create_org("Evil\r\nBcc: x@y.z Co", "US")
         mailer.invite("a@example.com", "Evil\r\nBcc: x@y.z Co", "/accept.html?token=t"); m = self.sent[0]
