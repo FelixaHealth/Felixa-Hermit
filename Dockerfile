@@ -19,5 +19,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 HERMIT_DATA=/data PTB_DATA_DIR=/data/engine HERMIT
 # Contributions from the Hermit app (docs/CONTRIBUTE_API.md). The values below are not secret. The pull worker key is made by the server in /data/worker.key and shown to the owner in Teach.
 # Any of these can be overridden in Railway's Variables. SMTP settings are never set here: until HERMIT_SMTP_HOST is set, mails wait in the outbox in Teach.
 ENV HERMIT_CONTRIBUTE=1 HERMIT_CONTRIB_WORKER=pull HERMIT_PUBLIC_URL=https://hermit.felixahealth.com HERMIT_MASTER_EMAIL=play@felixagaming.com HERMIT_CONTRIB_ORIGINS=https://hermit.felixahealth.com,https://felixa-hermit-production.up.railway.app,https://felixahealth.github.io,http://127.0.0.1:8797,http://localhost:8797
+# Sign-in lasts 90 days on each device (2160 hours). Changing the password or choosing Sign out in the side menu ends it earlier. Override with HERMIT_SESSION_HOURS in Railway's Variables.
+ENV HERMIT_SESSION_HOURS=2160
 # start.sh runs as root only to make the mounted volume writable, then drops to the "hermit" user
 CMD ["/app/start.sh"]
