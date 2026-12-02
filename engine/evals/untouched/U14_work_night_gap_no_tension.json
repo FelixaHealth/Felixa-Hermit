@@ -1,0 +1,57 @@
+{
+ "id": "U14_work_night_gap_no_tension",
+ "register": "workplace (a question at night, a reply next morning)",
+ "setting": "workplace (a question at night, a reply next morning)",
+ "context": "workplace",
+ "messages": [
+  {
+   "who": "Ravi Nair",
+   "time": "2026-11-02T21:55:00",
+   "text": "Hi Tess, quick question: is the vendor invoice approved?"
+  },
+  {
+   "who": "Tess Lind",
+   "time": "2026-11-02T21:58:00",
+   "text": "Hi Ravi! Not yet, I am waiting for the PO number."
+  },
+  {
+   "who": "Ravi Nair",
+   "time": "2026-11-02T22:10:00",
+   "text": "No rush, tomorrow is fine. Can you send me the number when you have it?"
+  },
+  {
+   "who": "Tess Lind",
+   "time": "2026-11-03T08:30:00",
+   "text": "Morning! Got the PO number, it is 55012. Approved now."
+  },
+  {
+   "who": "Ravi Nair",
+   "time": "2026-11-03T08:34:00",
+   "text": "Perfect, thank you!"
+  },
+  {
+   "who": "Tess Lind",
+   "time": "2026-11-03T08:35:00",
+   "text": "Anytime 🙂"
+  },
+  {
+   "who": "Ravi Nair",
+   "time": "2026-11-03T08:50:00",
+   "text": "Payment goes out Thursday."
+  },
+  {
+   "who": "Tess Lind",
+   "time": "2026-11-03T08:52:00",
+   "text": "Great, I will tell the vendor."
+  }
+ ],
+ "expected": {
+  "T": null,
+  "I": null,
+  "E": null,
+  "B": null,
+  "stage": 0
+ },
+ "reason": "A question at 22:10 is answered at 08:30. The gap crosses the sleeping hours and no tension is present, so it is no late reply. Everything is friendly.",
+ "frozen": "written and committed before any code or prompt change"
+}

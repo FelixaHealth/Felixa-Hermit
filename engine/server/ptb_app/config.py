@@ -81,6 +81,71 @@ def escalation_engine() -> str:
     return "core" if (os.getenv("PTB_ESCALATION_ENGINE") or "fem").strip().lower() == "core" else "fem"
 
 
+def tension_layer(chosen: bool | None = None) -> bool:
+    """The tension layer (tension_ai.py and felixa_fem/tension.py: the owner's new definition of T, 2026-12-01). OFF by default. `chosen` is the setting of the request (engine.tension_layer): True or False wins; None asks the environment
+    (PTB_TENSION_LAYER=1, true, yes or on). OFF changes nothing: no extra call, no extra note, no other T."""
+    if isinstance(chosen, bool): return chosen
+    return (os.getenv("PTB_TENSION_LAYER") or "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def tension_indicators(chosen: list | tuple | None = None) -> list | None:
+    """The action indicators of the tension layer that are switched on (engine.tension_indicators: a list of codes such as ["TA-1", "TA-9"]). None: the five of the spec's section 3 (felixa_fem/actions.DEFAULT_OPTIONS). A list wins; left out, PTB_TENSION_INDICATORS
+    (comma separated codes) is asked. Only read when the tension layer is ON: with the layer OFF nothing here is used."""
+    if isinstance(chosen, (list, tuple)): return [str(x) for x in chosen]
+    env = (os.getenv("PTB_TENSION_INDICATORS") or "").strip()
+    return [x.strip() for x in env.split(",") if x.strip()] if env else None
+
+
+def _switch(chosen: bool | None, name: str) -> bool:
+    if isinstance(chosen, bool): return chosen
+    return (os.getenv(name) or "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def banter_guard(chosen: bool | None = None) -> bool:
+    """The escalation prompt with the banter guard (escalation_ai.system_prompt(banter_guard=True)). OFF by default: the default prompt is not changed. `chosen` is engine.banter_guard; left out, PTB_BANTER_GUARD=1 asks. Needs the Hermit reader."""
+    return _switch(chosen, "PTB_BANTER_GUARD")
+
+
+def spam_not_attack(chosen: bool | None = None) -> bool:
+    """The escalation prompt that says repetition and pings with no insult, blame or threat are not an attack. OFF by default (engine.spam_not_attack, PTB_SPAM_NOT_ATTACK). Needs the Hermit reader."""
+    return _switch(chosen, "PTB_SPAM_NOT_ATTACK")
+
+
+def who_presses(chosen: bool | None = None) -> bool:
+    """Pressure is by the person who asks again after a no (the wording of ESC-04 and BND in the escalation prompt, and the guard felixa_fem/refusals.guard_pressure over the candidates). OFF by default (engine.who_presses, PTB_WHO_PRESSES). Needs the Hermit reader."""
+    return _switch(chosen, "PTB_WHO_PRESSES")
+
+
+MODEL_V2_PARTS = ("prompt", "threat", "pursuit", "delay", "quiet")          # the five parts of the option `model_v2` (docs/MODEL_V2_PRACTICE.md); each can be asked for alone with `model_v2_parts`
+
+
+def model_v2(chosen: bool | None = None) -> bool:
+    """The reading of the finalised Felixa Escalation Model (docs/FEM_THEORETICAL_MODEL.md, sections 2 to 5 and 10): the escalation prompt covers asking again after a request for space and an announced pause, the kind of I (image or freedom) is reported,
+    a threat alone does not raise the stage, pursuit after a no or a request for space is I and check-ins in a pair can place T, the delay rule carries tension over any gap, and the quiet track has its four forms (exclusion, withdrawal, push and pull, calming pause).
+    OFF by default: with it OFF the result is the old one exactly. `chosen` is engine.model_v2; left out, PTB_MODEL_V2=1 asks. Needs the Hermit reader."""
+    return _switch(chosen, "PTB_MODEL_V2")
+
+
+def model_v2_parts(chosen: list | tuple | None = None) -> tuple[str, ...]:
+    """Which parts of `model_v2` are switched on (only read when model_v2 is ON). None or an empty list: all five. A list wins; left out, PTB_MODEL_V2_PARTS (comma separated names) is asked. A name that does not exist is dropped."""
+    names = [str(x).strip().lower() for x in chosen] if isinstance(chosen, (list, tuple)) else [x.strip().lower() for x in (os.getenv("PTB_MODEL_V2_PARTS") or "").split(",") if x.strip()]
+    keep = tuple(p for p in MODEL_V2_PARTS if p in names)
+    return keep or MODEL_V2_PARTS
+
+
+def action_fixes(chosen: bool | None = None) -> bool:
+    """The fixes of the action indicators: TA-1 leaves out polite closers and thanks and needs a bid for a curt word, TA-6 has a fixed refusal reader, an apology does not cancel a weak indicator. OFF by default (engine.action_fixes, PTB_ACTION_FIXES). Only used when the tension layer is ON."""
+    return _switch(chosen, "PTB_ACTION_FIXES")
+
+
+def tension_prompt(chosen: str | None = None) -> str:
+    """Which instructions the tension layer reads with: "v1" (the first prompt, docs/T_COMPLETE_WRITEUP.md 14B) or "v2" (14C: the baseline guard and exact signs). When the layer is ON and nothing is chosen the answer is "v2"; the layer OFF never reads it.
+    `chosen` is engine.tension_prompt; left out, PTB_TENSION_PROMPT is asked."""
+    for v in (chosen, (os.getenv("PTB_TENSION_PROMPT") or "").strip().lower()):
+        if v in ("v1", "v2"): return v
+    return "v2"
+
+
 def env_key() -> str:
     return (os.getenv("ANTHROPIC_API_KEY") or "").strip()
 
@@ -157,3 +222,16 @@ def helper_programs() -> bool:
     """May the server start the two system programs above? Default yes; PTB_HELPER_PROGRAMS=0 (or false, no, off) says no."""
     if HELPER_PROGRAMS is not None: return HELPER_PROGRAMS
     return (os.getenv("PTB_HELPER_PROGRAMS") or "1").strip().lower() not in ("0", "false", "no", "off")
+
+
+def master_url() -> str | None:
+    """The one address of the Hermit master (PTB_MASTER_URL) that the app may send chats to when the person has agreed, as an origin (scheme and host, no path). Only https, or http for this computer (127.0.0.1 or localhost), is accepted; anything else counts as not set. Unset: None, and nothing about contributing changes."""
+    from urllib.parse import urlsplit
+    raw = (os.getenv("PTB_MASTER_URL") or "").strip()
+    if not raw: return None
+    try: u = urlsplit(raw); host = u.hostname or ""; port = u.port
+    except ValueError: return None
+    local = host in ("127.0.0.1", "localhost")
+    if u.scheme != "https" and not (u.scheme == "http" and local): return None
+    if not host or u.username or u.password: return None
+    return f"{u.scheme}://{'[' + host + ']' if ':' in host else host}" + (f":{port}" if port else "")

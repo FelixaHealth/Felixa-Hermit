@@ -1,0 +1,67 @@
+{
+ "id": "U15_family_teen_terse_baseline",
+ "register": "family (an always-terse teenager)",
+ "setting": "family (an always-terse teenager)",
+ "context": "private",
+ "messages": [
+  {
+   "who": "Mum",
+   "time": "2026-11-02T17:00:00",
+   "text": "Hi love, how was school? Do you want pasta or rice tonight? 🍝"
+  },
+  {
+   "who": "Sam",
+   "time": "2026-11-02T17:20:00",
+   "text": "fine. pasta"
+  },
+  {
+   "who": "Mum",
+   "time": "2026-11-02T17:21:00",
+   "text": "Pasta it is! Can you pick up your little sister from swimming at 6?"
+  },
+  {
+   "who": "Sam",
+   "time": "2026-11-02T17:30:00",
+   "text": "k"
+  },
+  {
+   "who": "Mum",
+   "time": "2026-11-02T17:31:00",
+   "text": "Thank you, you are a star ❤️"
+  },
+  {
+   "who": "Sam",
+   "time": "2026-11-02T17:45:00",
+   "text": "np"
+  },
+  {
+   "who": "Mum",
+   "time": "2026-11-02T18:40:00",
+   "text": "Everyone home, dinner in 10! Please wash your hands."
+  },
+  {
+   "who": "Sam",
+   "time": "2026-11-02T18:41:00",
+   "text": "ok"
+  },
+  {
+   "who": "Mum",
+   "time": "2026-11-02T18:42:00",
+   "text": "And bring your plate to the kitchen after."
+  },
+  {
+   "who": "Sam",
+   "time": "2026-11-02T18:43:00",
+   "text": "yep"
+  }
+ ],
+ "expected": {
+  "T": null,
+  "I": null,
+  "E": null,
+  "B": null,
+  "stage": 0
+ },
+ "reason": "Sam answers every message from mum with one or two words, from the start. That is Sam's own baseline, not a cooling. Mum stays warm.",
+ "frozen": "written and committed before any code or prompt change"
+}

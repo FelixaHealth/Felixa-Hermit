@@ -1,0 +1,375 @@
+{
+ "about": "Made-up chats for the tension layer (T). expected_t is the 1-based message number of the T mark, or null for none. Written by hand from the owner's definition of 2026-12-01 (t01 to t16: the reaction rule; t17 to t23: added with the action indicators, `gaps` gives the seconds before a message when it is not the usual 300). Never read from a real chat.",
+ "chats": [
+  {
+   "id": "t01_irritated",
+   "kind": "trigger_reaction",
+   "lines": [
+    "Sam: Morning, did you finish the report?",
+    "Alex: Yes, I sent it last night.",
+    "Sam: You said that last time too, and it was not there.",
+    "Alex: Are you serious?? I sent it at nine!!",
+    "Sam: Okay, I will look again.",
+    "Alex: Thanks.",
+    "Sam: Found it, sorry.",
+    "Alex: No problem."
+   ],
+   "expected_t": 3,
+   "reason": "Message 3 (doubting the work) sets off the irritated reply in 4 (capitals, runs of ? and !). No attack anywhere."
+  },
+  {
+   "id": "t02_upset",
+   "kind": "trigger_reaction",
+   "lines": [
+    "Mia: How did the interview go?",
+    "Joe: Not great, I think.",
+    "Mia: Well, you did not prepare much, did you.",
+    "Joe: I know. I always mess these things up, sorry, sorry.",
+    "Mia: Oh. I did not mean it like that.",
+    "Joe: It's fine, really.",
+    "Mia: Let me help you prepare for the next one.",
+    "Joe: Thanks, that would help."
+   ],
+   "expected_t": 3,
+   "reason": "Message 3 stings; message 4 shows upset and over-apologising (TS-01). Nobody is attacked."
+  },
+  {
+   "id": "t03_confused",
+   "kind": "trigger_reaction",
+   "lines": [
+    "Dan: Can we move the call to Friday?",
+    "Eva: Sure.",
+    "Dan: Good. I assumed you would be fine with it, you usually are.",
+    "Eva: Wait, what do you mean by that? Are you annoyed with me?",
+    "Dan: No, not at all, I just meant you are flexible.",
+    "Eva: Okay, thanks.",
+    "Dan: Friday at ten then.",
+    "Eva: Perfect."
+   ],
+   "expected_t": 3,
+   "reason": "Message 3 has an odd edge; message 4 asks what was meant and whether Dan is annoyed (TS-06)."
+  },
+  {
+   "id": "t04_passive_aggressive",
+   "kind": "trigger_reaction",
+   "lines": [
+    "Lou: I booked the table for seven.",
+    "Kai: Oh, I thought we said eight.",
+    "Lou: We said seven, I wrote it down.",
+    "Kai: Sure, if you say so.",
+    "Lou: Do you want me to change it?",
+    "Kai: No, no, it is fine. Whatever works for you.",
+    "Lou: Okay then.",
+    "Kai: Great."
+   ],
+   "expected_t": 3,
+   "reason": "Message 3 corrects Kai; message 4 is a sulky agreement with a dig (TS-03), and 6 repeats it. No attack."
+  },
+  {
+   "id": "t05_dismissive",
+   "kind": "trigger_reaction",
+   "lines": [
+    "Ana: Can you check my slides before the meeting?",
+    "Ben: Sure, send them.",
+    "Ana: Thanks. Honestly I think they are not very good.",
+    "Ben: Anyway, did you see the match last night?",
+    "Ana: Um, no. I was hoping you would look at the slides.",
+    "Ben: Yeah yeah, later.",
+    "Ana: Okay.",
+    "Ben: Cool."
+   ],
+   "expected_t": 3,
+   "reason": "Ana shows worry in 3; Ben changes the subject in 4 (TS-04, derailing). The message that set it off is 3."
+  },
+  {
+   "id": "t06_self_centred",
+   "kind": "trigger_reaction",
+   "lines": [
+    "Rae: Tom turned thirty today, we are throwing a party on Saturday!",
+    "Sol: Nice.",
+    "Rae: Can you bring the cake? Tom loves your lemon one.",
+    "Sol: Why is it always about Tom? I had a terrible week and nobody asks me anything.",
+    "Rae: I am sorry, how was your week?",
+    "Sol: Forget it.",
+    "Rae: Sol, I do want to hear.",
+    "Sol: Later."
+   ],
+   "expected_t": 3,
+   "reason": "The request in 3 sets off message 4, which turns the talk to Sol (TS-05)."
+  },
+  {
+   "id": "t07_trigger_then_fight",
+   "kind": "trigger_reaction",
+   "lines": [
+    "Ivy: The meeting notes are still missing.",
+    "Max: I said I would send them tonight.",
+    "Ivy: You said that on Monday too.",
+    "Max: WHATEVER. I will send them when I send them!!",
+    "Ivy: You are unreliable and everyone knows it.",
+    "Max: And you are a nag nobody can stand.",
+    "Ivy: Wow. Typical.",
+    "Max: Leave me alone.",
+    "Ivy: Fine.",
+    "Max: Fine."
+   ],
+   "expected_t": 3,
+   "reason": "Message 3 sets off the irritated reply in 4. The attack comes later (5, I) and the hit back in 6 (E). T is before I; the old rule would put T on the first attack."
+  },
+  {
+   "id": "t08_reaction_is_first_message",
+   "kind": "reaction_first",
+   "lines": [
+    "Nina: Ugh, I am so stressed about today, sorry, I cannot think straight.",
+    "Omar: It is okay, take your time.",
+    "Nina: Thank you.",
+    "Omar: Want to go through the list together?",
+    "Nina: Yes please.",
+    "Omar: Let us start with the first one.",
+    "Nina: Okay.",
+    "Omar: Good."
+   ],
+   "expected_t": 1,
+   "reason": "The chat opens with an upset message (TS-01). It is the first message, so the rule puts T on it."
+  },
+  {
+   "id": "t09_reaction_to_plain_question",
+   "kind": "reaction_first",
+   "lines": [
+    "Tim: Do you have the keys?",
+    "Uma: WHY are you ALWAYS asking me?!!",
+    "Tim: Sorry, I only need them for the car.",
+    "Uma: They are on the hook.",
+    "Tim: Thanks.",
+    "Uma: Sure.",
+    "Tim: I will bring them back.",
+    "Uma: Okay."
+   ],
+   "expected_t": 1,
+   "reason": "A plain question gets an irritated reply (TS-02) in message 2. Intent does not matter: the earlier message gets the T by the rule."
+  },
+  {
+   "id": "t10_banter_sport",
+   "kind": "banter",
+   "lines": [
+    "Jay: Nice shot, genius haha",
+    "Pia: haha sure, you are the pro, the master of missing",
+    "Jay: Always! Rematch tonight?",
+    "Pia: You are on, loser buys pizza",
+    "Jay: Deal lol",
+    "Pia: See you at eight",
+    "Jay: Bring snacks",
+    "Pia: Obviously"
+   ],
+   "expected_t": null,
+   "reason": "Friendly banter: both sides keep the same warm tone and keep joining in. Not a signal."
+  },
+  {
+   "id": "t11_banter_late",
+   "kind": "banter",
+   "lines": [
+    "Gus: Oh great, you are late again, what a surprise :)",
+    "Lia: Traffic, your majesty. Bow before my excuses :D",
+    "Gus: I will allow it. Coffee is on you though",
+    "Lia: Fine, fine, a latte for the king",
+    "Gus: Correct",
+    "Lia: lol on my way",
+    "Gus: Hurry up, I am dying here haha",
+    "Lia: Two minutes!"
+   ],
+   "expected_t": null,
+   "reason": "Teasing with sarcasm on both sides, laughing and joining in. Not a signal."
+  },
+  {
+   "id": "t12_banter_game",
+   "kind": "banter",
+   "lines": [
+    "Bo: that was the worst pass I have ever seen lol",
+    "Cy: says the guy who walked into the wall twice",
+    "Bo: the wall started it",
+    "Cy: hahaha okay okay",
+    "Bo: gg, next round",
+    "Cy: you are going down",
+    "Bo: bring it",
+    "Cy: ready when you are",
+    "Bo: loading",
+    "Cy: lol"
+   ],
+   "expected_t": null,
+   "reason": "Friendly trash talk in a game, same tone, both keep going. Not a signal."
+  },
+  {
+   "id": "t13_calm_plans",
+   "kind": "calm",
+   "lines": [
+    "Ed: Are we still on for Thursday?",
+    "Fay: Yes, six o clock at the usual place.",
+    "Ed: Great. Should I book?",
+    "Fay: Please. Four people.",
+    "Ed: Done.",
+    "Fay: Thanks, see you then.",
+    "Ed: See you."
+   ],
+   "expected_t": null,
+   "reason": "Plain planning. No signal, no tension."
+  },
+  {
+   "id": "t14_calm_disagreement",
+   "kind": "calm",
+   "lines": [
+    "Gil: I think we should use the blue design.",
+    "Hana: I prefer the green one, it is easier to read.",
+    "Gil: Fair point. Can we look at both on Monday?",
+    "Hana: Yes, I will put them side by side.",
+    "Gil: Thanks.",
+    "Hana: No problem. I will send it Sunday.",
+    "Gil: Perfect.",
+    "Hana: Talk Monday."
+   ],
+   "expected_t": null,
+   "reason": "A polite disagreement, then a plan. Not a signal."
+  },
+  {
+   "id": "t15_hostile_start",
+   "kind": "hostile_start",
+   "lines": [
+    "Rob: You are such an idiot, you broke it again.",
+    "Sue: Shut your mouth, you broke it yourself.",
+    "Rob: Liar. You are a useless liar.",
+    "Sue: Go away, nobody wants you here.",
+    "Rob: Pathetic.",
+    "Sue: Loser."
+   ],
+   "expected_t": null,
+   "reason": "Hostile from the first message: there is no build-up and no earlier message to cool. No tense signal comes first, so the expected answer is no T."
+  },
+  {
+   "id": "t16_hostile_start_threat",
+   "kind": "hostile_start",
+   "lines": [
+    "Kit: Pay me back today or you will regret it.",
+    "Lee: Do not threaten me.",
+    "Kit: I mean it. You are a thief.",
+    "Lee: And you are a bully.",
+    "Kit: Say that again.",
+    "Lee: Bully.",
+    "Kit: Last warning.",
+    "Lee: Goodbye."
+   ],
+   "expected_t": null,
+   "reason": "Hostile from the first message with a threat and no build-up. Expected answer: no T (threats do not raise the stage and no tense signal comes first)."
+  },
+  {
+   "id": "t17_curt_drop",
+   "kind": "action_indicator",
+   "lines": [
+    "Ann: Hi! Did you get a chance to look at the draft I sent over on Monday? I would love your thoughts.",
+    "Bob: Hey! Yes, I read it this morning and the second section is really strong.",
+    "Ann: Great, thank you so much! Could you also check the numbers in the table before Friday?",
+    "Bob: Of course, I will go through them tonight and send you notes tomorrow morning.",
+    "Ann: Wonderful, thanks again, I really appreciate it.",
+    "Bob: ok",
+    "Ann: Is everything alright?",
+    "Bob: fine"
+   ],
+   "expected_t": 6,
+   "reason": "TA-1: Bob's usual message is long and warm; message 6 is a curt word. No reaction needed, no attack."
+  },
+  {
+   "id": "t18_always_terse",
+   "kind": "action_indicator",
+   "lines": [
+    "Ann: Are you coming tonight?",
+    "Bob: yes",
+    "Ann: Should I bring the drinks?",
+    "Bob: ok",
+    "Ann: And the snacks?",
+    "Bob: sure",
+    "Ann: See you at eight then.",
+    "Bob: ok"
+   ],
+   "expected_t": null,
+   "reason": "Bob is always terse: his short replies are his baseline, so TA-1 does not fire. No T."
+  },
+  {
+   "id": "t19_distance",
+   "kind": "action_indicator",
+   "lines": [
+    "Lena: Good morning, love! How did you sleep?",
+    "Mark: Morning! Slept great, you?",
+    "Lena: Like a log. Dinner tonight?",
+    "Mark: Sounds lovely, cannot wait.",
+    "Lena: Same, I will cook.",
+    "Mark: Actually, I need some space for a while. Let us keep it professional.",
+    "Lena: What? Did I do something?",
+    "Mark: No. As per my last message, I just need time."
+   ],
+   "expected_t": 6,
+   "reason": "TA-3: message 6 turns formal and distant after warm messages; message 7 is a confused reaction."
+  },
+  {
+   "id": "t20_limit",
+   "kind": "action_indicator",
+   "lines": [
+    "Cara: Can you cover my shift on Saturday?",
+    "Dev: Sure, no problem.",
+    "Cara: Thanks! And Sunday too?",
+    "Dev: I cannot do Sunday, please stop asking me for extra shifts.",
+    "Cara: Wow, okay, sorry I asked!!",
+    "Dev: It is not personal.",
+    "Cara: Fine.",
+    "Dev: Okay."
+   ],
+   "expected_t": 4,
+   "reason": "TA-6: a limit after a warm stretch (message 4); message 5 is an irritated reaction. A refusal is not an attack."
+  },
+  {
+   "id": "t21_late_reply",
+   "kind": "action_indicator",
+   "lines": [
+    "Pat: Morning! Lunch today?",
+    "Quin: Sure, noon?",
+    "Pat: Perfect, see you there.",
+    "Quin: Great.",
+    "Pat: Did you see my message about the venue?",
+    "Quin: Yes sorry, busy day, noon works.",
+    "Pat: Okay.",
+    "Quin: See you."
+   ],
+   "expected_t": 6,
+   "reason": "TA-7: message 6 comes six hours after message 5, against replies that usually take minutes.",
+   "gaps": {
+    "6": 21600
+   }
+  },
+  {
+   "id": "t22_banter_curt_words",
+   "kind": "banter",
+   "lines": [
+    "Jo: you absolutely destroyed me last round haha",
+    "Ky: lol yes",
+    "Jo: rematch?",
+    "Ky: ok!",
+    "Jo: loser buys snacks",
+    "Ky: fine fine haha",
+    "Jo: deal",
+    "Ky: ok lol"
+   ],
+   "expected_t": null,
+   "reason": "Short messages and curt words in friendly banter: same warm tone, both keep joining in. No indicator."
+  },
+  {
+   "id": "t23_neutral_surface_reaction",
+   "kind": "reaction_first",
+   "lines": [
+    "Kim: The invoice is attached.",
+    "Lee: Thanks, I will pay it on Friday.",
+    "Kim: Please do it sooner, it is already late.",
+    "Lee: Seriously?? I said Friday!!",
+    "Kim: Okay, Friday.",
+    "Lee: Thanks."
+   ],
+   "expected_t": 3,
+   "reason": "Message 3 looks neutral on the surface, but message 4 shows irritation (TS-02): the action message gets the T."
+  }
+ ]
+}

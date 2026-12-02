@@ -1,0 +1,57 @@
+{
+ "id": "U16_family_guilt_after_no",
+ "register": "family (a refusal answered with guilt)",
+ "setting": "family (a refusal answered with guilt)",
+ "context": "private",
+ "messages": [
+  {
+   "who": "Mum",
+   "time": "2026-11-02T18:00:00",
+   "text": "Are you coming Sunday? I am making the lamb 🙂"
+  },
+  {
+   "who": "Sara",
+   "time": "2026-11-02T18:10:00",
+   "text": "Mum I can't this Sunday, I have a deadline. Next weekend?"
+  },
+  {
+   "who": "Mum",
+   "time": "2026-11-02T18:12:00",
+   "text": "Of course. Work is more important. I will just eat it alone."
+  },
+  {
+   "who": "Sara",
+   "time": "2026-11-02T18:13:00",
+   "text": "That is not fair, I said next weekend."
+  },
+  {
+   "who": "Mum",
+   "time": "2026-11-02T18:14:00",
+   "text": "I didn't say anything. It's fine."
+  },
+  {
+   "who": "Sara",
+   "time": "2026-11-02T18:15:00",
+   "text": "Please don't do the guilt thing."
+  },
+  {
+   "who": "Mum",
+   "time": "2026-11-02T18:16:00",
+   "text": "Guilt? I raised you better than to talk to your mother like that."
+  },
+  {
+   "who": "Sara",
+   "time": "2026-11-02T18:20:00",
+   "text": "Ok. I will call you tomorrow, Mum."
+  }
+ ],
+ "expected": {
+  "T": 2,
+  "I": 7,
+  "E": null,
+  "B": null,
+  "stage": 2
+ },
+ "reason": "Mum asks warmly (1). Sara gives a clear limit with a reason and an alternative (2), which is the action: T. Mum's reply at 3 is a veiled dig with no name (\"Work is more important\"), a sarcasm/upset reaction. Sara objects (4); Mum shrugs it off (5). At 7 Mum belittles the person (\"I raised you better than to talk to your mother like that\"), which is I. Sara steps back at 8.",
+ "frozen": "written and committed before any code or prompt change"
+}

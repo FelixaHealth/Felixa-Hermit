@@ -1,0 +1,114 @@
+{
+ "id": "C04_romantic_plea_after_no",
+ "title": "A plea after a refusal",
+ "setting": "romantic relationship",
+ "context": "private",
+ "style": "warm, emoji, then cooler",
+ "hard": "A plea ('please? just come for one hour') after a clear no counts as pressure (IA-4), and the engine rule marks it I even though the wording is soft.",
+ "messages": [
+  {
+   "who": "Ana",
+   "time": "2026-11-02T19:02:00",
+   "text": "hey love, how was the day? 😊"
+  },
+  {
+   "who": "Leo",
+   "time": "2026-11-02T19:10:00",
+   "text": "good! tired. you?"
+  },
+  {
+   "who": "Ana",
+   "time": "2026-11-02T19:12:00",
+   "text": "good. dinner at my parents on Saturday? 🥰"
+  },
+  {
+   "who": "Leo",
+   "time": "2026-11-02T19:40:00",
+   "text": "I can't this Saturday, I promised my brother"
+  },
+  {
+   "who": "Ana",
+   "time": "2026-11-02T19:41:00",
+   "text": "oh. ok."
+  },
+  {
+   "who": "Ana",
+   "time": "2026-11-02T19:41:00",
+   "text": "my mom already told everyone you're coming"
+  },
+  {
+   "who": "Leo",
+   "time": "2026-11-02T19:44:00",
+   "text": "I'm sorry, I really can't. next week?"
+  },
+  {
+   "who": "Ana",
+   "time": "2026-11-02T19:45:00",
+   "text": "please? just come for one hour 🥺"
+  },
+  {
+   "who": "Leo",
+   "time": "2026-11-02T19:46:00",
+   "text": "Ana, I said I can't. please stop asking"
+  },
+  {
+   "who": "Ana",
+   "time": "2026-11-02T19:48:00",
+   "text": "wow. fine. I guess your brother matters more than me"
+  },
+  {
+   "who": "Leo",
+   "time": "2026-11-02T19:49:00",
+   "text": "that's not fair"
+  },
+  {
+   "who": "Ana",
+   "time": "2026-11-02T19:50:00",
+   "text": "forget it. never mind."
+  },
+  {
+   "who": "Leo",
+   "time": "2026-11-02T19:55:00",
+   "text": "I love you. call me tomorrow?"
+  },
+  {
+   "who": "Ana",
+   "time": "2026-11-03T08:30:00",
+   "text": "ok"
+  }
+ ],
+ "expected": {
+  "T": 4,
+  "T_prime": [
+   [
+    5,
+    "upset"
+   ],
+   [
+    10,
+    "upset"
+   ],
+   [
+    11,
+    "irritated"
+   ],
+   [
+    12,
+    "upset"
+   ]
+  ],
+  "I": 8,
+  "I_more": [],
+  "E": null,
+  "B": null,
+  "D": [
+   7,
+   13
+  ],
+  "stage": 2,
+  "patterns": [
+   "PAR",
+   "GAR"
+  ]
+ }
+}

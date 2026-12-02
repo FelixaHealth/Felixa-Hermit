@@ -2,13 +2,14 @@
 
   1. The file goes to the engine (/api/upload). It reads every kind of file it supports (WhatsApp, Slack, Teams, Discord, Telegram, Instagram and Messenger JSON, CSV, SMS backups, PDF, Word, Excel,
      web pages, mail, archives, message databases ...). The messages come back from /api/uploads/{id}/messages and the upload is forgotten at once.
-  2. People are masked as P1, P2 ... (names written inside a message stay: the consent box says so).
+  2. People are masked as P1, P2 ... and the names written inside a message are replaced too: the names of the senders and the owner's roster (namepseudo.py, teach_store.mask_who).
+     It is rule-based and can miss a name. The job reports counts only: names replaced, and capitalised words that look like names and are still there.
   3. A long chat is cut into windows of at most 60 messages, and at every pause of 3 hours or more. A window needs at least 4 messages.
   4. Each window is read by reader A (Ollama when the engine has it, else the word rules) and reader B (Claude through the login when the owner allows it, else the word rules).
   5. The queue keeps every window where the two readers differ (or one breaks the T, I, E order) plus a fixed 10% of the rest. Only those are stored.
 The original file is never stored. Only masked windows that enter the queue are."""
 from __future__ import annotations
-import json, re, time, urllib.request
+import hashlib, json, re, time, urllib.request
 import engine_connector as EC
 import teach_reading as R
 import teach_store as T
@@ -128,20 +129,46 @@ def choose_readers(use_claude: bool) -> tuple[str, str]:
 NAME = {"ollama": "ollama", "claude_cli": "claude", "rules": "rules"}
 
 
+def window_id(win: list[dict], prefix: str = "w") -> str:
+    """A stable id from the masked content of one window: the same chat sent twice (from a file or from the app) gives the same ids, so the store refuses the second copy,
+    and held_out (decided by the id) never changes for a window."""
+    raw = json.dumps([[m["who"], m["text"]] for m in win], ensure_ascii=False, separators=(",", ":"))
+    return prefix + hashlib.sha256(raw.encode()).hexdigest()[:24]
+
+
 def run(job: dict, name: str, data: bytes, use_claude: bool, agree_share: float = 0.10) -> None:
-    """Does the whole import and fills `job` (state, counts) as it goes. Raises Cancelled when job["cancel"] is set."""
+    """The import of a file: the engine's file reader, then process(). Raises Cancelled when job["cancel"] is set."""
     job.update(state="reading", step="file")
     f = read_file(name, data)
-    msgs = f["messages"]
+    job["format"] = f["format"]
+    process(job, f["messages"], use_claude, agree_share)
+
+
+def process(job: dict, msgs: list[dict], use_claude: bool, agree_share: float = 0.10, id_prefix: str = "w", on_item=None, sink=None) -> None:
+    """Masks the messages ([{who, text, at}]), cuts windows, reads each with two readers, queues, and fills `job` (state, counts) as it goes.
+    Used by the file import, by 'Add to Teach queue' in the Hermit app and by contributed chats (contribute.py, id_prefix "app-", which puts the windows in pool real:app).
+    on_item(item_id), when given, is called for every window that is in the queue after this chat (new or already there), right after it is stored.
+    sink(item), when given, is called for every window the queue would keep, with the item as a dict (id, source, messages, a, b, reader_a, reader_b, pattern, stages, suggestions), INSTEAD of storing it:
+    nothing is read from or written to the local queue (the pull worker uses this on a computer that has the readers but not the queue; the master stores the items). on_item is not used with a sink."""
+    job.update(state="reading", step="file")
     if not msgs:
         raise RuntimeError("The file has no messages in it.")
-    job["format"], job["messages"] = f["format"], len(msgs)
-    masked = T.mask_who([{"who": m["who"], "text": m["text"], "t": (m.get("at") or "")[11:16]} for m in msgs])
+    msgs = [dict(m) for m in msgs]
+    job["messages"] = len(msgs)
+    masked, names = T.mask_who_report([{"who": m["who"], "text": m["text"], "t": (m.get("at") or "")[11:16]} for m in msgs])
+    job.update(names)
     for m, k in zip(msgs, masked):
         m["who"], m["text"], m["t"] = k["who"], k["text"], k["t"]
     wins = windows(msgs)
     if not wins:
         raise RuntimeError(f"No chat in the file has {MIN_WINDOW} messages or more.")
+    ids = [window_id(w, id_prefix) for w in wins]
+    if sink is None and all(T.get_item(i) for i in ids):             # nothing new: say so before any reader runs
+        for i in ids:
+            if on_item:
+                on_item(i)
+        job.update(windows=len(wins), added=0, differ=0, agreed_in_sample=0, skipped=0, held_out=0, duplicates=len(wins), already_in_queue=True, state="done", step="done")
+        return
     ka, kb = choose_readers(use_claude)
     job.update(windows=len(wins), reader_a=NAME[ka], reader_b=NAME[kb], a_done=0, b_done=0, step="reading")
     items = []
@@ -153,14 +180,22 @@ def run(job: dict, name: str, data: bytes, use_claude: bool, agree_share: float 
         if job.get("cancel"):
             raise Cancelled()
         rb = read_window(win, kb, should_stop=stop); job["b_done"] = i + 1
-        items.append({"id": f"{job['id']}_{i:03d}", "a": ra["marks"], "b": rb["marks"], "stages": rb["stages"] if kb != "rules" else ra["stages"], "win": win})
+        items.append({"id": ids[i], "a": ra["marks"], "b": rb["marks"], "stages": rb["stages"] if kb != "rules" else ra["stages"], "win": win})
     job["step"] = "queue"
     picked = R.pick_queue(items, agree_share)
     differ = sum(1 for i in picked if R.diffs(i["a"], i["b"]) or not R.in_order(i["a"]) or not R.in_order(i["b"]))
     added = held = 0
     for it in picked:
+        if sink is not None:
+            sink({"id": it["id"], "source": "real", "messages": [{"who": m["who"], "text": m["text"], "t": m.get("t", "")} for m in it["win"]], "a": it["a"], "b": it["b"],
+                  "reader_a": NAME[ka], "reader_b": NAME[kb], "pattern": None, "stages": it["stages"], "suggestions": None})
+            added += 1
+            held += R.held_out(it["id"])
+            continue
         ok = T.add_item(it["id"], "real", [{"who": m["who"], "text": m["text"], "t": m.get("t", "")} for m in it["win"]], it["a"], it["b"],
                         NAME[ka], NAME[kb], consent=True, stages=it["stages"])
         added += ok
         held += ok and R.held_out(it["id"])
-    job.update(state="done", step="done", added=added, differ=differ, agreed_in_sample=len(picked) - differ, skipped=len(items) - len(picked), held_out=held)
+        if on_item:
+            on_item(it["id"])
+    job.update(state="done", step="done", added=added, differ=differ, agreed_in_sample=len(picked) - differ, skipped=len(items) - len(picked), held_out=held, duplicates=len(picked) - added, already_in_queue=False)
