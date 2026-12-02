@@ -1,6 +1,10 @@
 'use strict';
 const $ = id => document.getElementById(id);
-let ORGS = [], CUR = null, SELF = true;
+let ORGS = [], CUR = null, SELF = true, DEFF = {};
+const FEATS = [['analysis', 'New analysis'], ['upload', 'Upload chats and screenshots'], ['live', 'Live (Radar, live sources)'], ['stage', 'Stage chart and Profiles'], ['escalation', 'Escalation (FEM)'],
+  ['toxic', 'Toxic (TEM)'], ['deescalation', 'De-escalation (DEM)'], ['patternmap', 'Pattern Map'], ['results', 'Results and Insights'], ['predictive', 'Predictive forecast'],
+  ['tension', 'Tension layer'], ['decipher', 'Deciphier'], ['chat', 'Felixa Chat'], ['teach', 'Sharing chats for training']];
+const FLABEL = Object.fromEntries(FEATS);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const day = s => s ? new Date(s * 1000).toISOString().slice(0, 10) : '';
 const endOfDay = v => v ? Math.floor(Date.parse(v + 'T23:59:59Z') / 1000) : null;
@@ -22,6 +26,18 @@ function left(o) {
   const d = Math.max(0, Math.ceil((t - now) / 86400));
   return { text: d + ' day' + (d === 1 ? '' : 's'), cls: d <= 3 ? 'soon' : '' };
 }
+function drawFeats(boxId, values) {
+  const box = $(boxId); box.textContent = '';
+  for (const [k, label] of FEATS) {
+    const l = el('label', 'chk'), i = document.createElement('input'); i.type = 'checkbox'; i.dataset.k = k; i.checked = values[k] !== false;
+    l.append(i, document.createTextNode(' ' + label)); box.append(l);
+  }
+}
+const readFeats = boxId => Object.fromEntries([...$(boxId).querySelectorAll('input')].map(i => [i.dataset.k, i.checked]));
+const offList = f => FEATS.filter(([k]) => f[k] === false).map(([, l]) => l);
+function featChanges(was, now) { const on = [], off = []; for (const [k, l] of FEATS) { if (was[k] !== false && now[k] === false) off.push(l); else if (was[k] === false && now[k] !== false) on.push(l); } return { on, off }; }
+function featOrgText(f) { const o = offList(f); return o.length ? 'off: ' + o.join(', ') : 'all on'; }
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('button.fall'); if (!b) return; for (const i of $(b.dataset.for).querySelectorAll('input')) i.checked = b.dataset.v === '1'; });
 function renderOrgs() {
   const tb = $('orgrows'); tb.textContent = '';
   for (const o of ORGS) {
@@ -31,6 +47,7 @@ function renderOrgs() {
     tr.append(el('td', l.cls, l.text));
     const cap = k => (o.limits[k] == null ? '∞' : o.limits[k]);
     tr.append(el('td', '', ['week', 'month', 'year'].map(k => o.used[k] + '/' + cap(k)).join('  ')));
+    tr.append(el('td', offList(o.features).length ? 'off' : 'allon', featOrgText(o.features)));
     tr.append(el('td', o.balance_cents > 0 ? 'due' : '', money(o.balance_cents, o.currency)));
     tr.append(el('td', o.next_charge && o.next_charge < Date.now() / 1000 && o.balance_cents > 0 ? 'due' : '', o.next_charge ? day(o.next_charge) : ''));
     tr.append(el('td', '', String(o.installs)));
@@ -44,7 +61,7 @@ async function openOrg(id) {
   $('f-trial').value = day(o.trial_ends); $('f-paid').value = day(o.paid_until);
   $('f-lw').value = o.limits.week ?? ''; $('f-lm').value = o.limits.month ?? ''; $('f-ly').value = o.limits.year ?? '';
   $('f-price').value = o.price_cents ? (o.price_cents / 100).toFixed(2) : ''; $('f-period').value = o.price_period || ''; $('f-cur').value = o.currency;
-  $('f-next').value = day(o.next_charge); $('f-note').value = o.pay_note; $('f-susp').checked = o.suspended; $('codeout').hidden = true;
+  $('f-next').value = day(o.next_charge); $('f-note').value = o.pay_note; $('f-susp').checked = o.suspended; $('codeout').hidden = true; drawFeats('feats', o.features);
   try {
     const [l, d] = await Promise.all([api('/api/license/admin/ledger?org_id=' + encodeURIComponent(id)), api('/api/license/admin/installs?org_id=' + encodeURIComponent(id))]);
     const lb = $('ledgerrows'); lb.textContent = '';
@@ -66,6 +83,24 @@ $('editform').addEventListener('submit', ev => {
     price_period: $('f-period').value || null, currency: $('f-cur').value || 'USD', next_charge: endOfDay($('f-next').value), pay_note: $('f-note').value };
   if (!confirm('Save these changes for ' + o.org_name + '?' + (body.suspended && !o.suspended ? '\n\nThis locks the licence now.' : ''))) return;
   act(() => api('/api/license/admin/set', body), 'Saved.');
+});
+$('featform').addEventListener('submit', ev => {
+  ev.preventDefault(); const o = ORGS.find(x => x.org_id === CUR); if (!o) return;
+  const now = readFeats('feats'), ch = featChanges(o.features, now);
+  if (!ch.on.length && !ch.off.length) { say('No option changed.'); return; }
+  const lines = [];
+  if (ch.off.length) lines.push('Switched off: ' + ch.off.join(', ') + '.\nPeople of ' + o.org_name + ' lose these at their next licence check, also while the app is open.');
+  if (ch.on.length) lines.push('Switched on: ' + ch.on.join(', ') + '.');
+  if (!confirm('Save the options for ' + o.org_name + '?\n\n' + lines.join('\n\n'))) return;
+  const body = {}; for (const [k] of FEATS) if (now[k] !== (o.features[k] !== false)) body[k] = now[k];
+  act(() => api('/api/license/admin/set', { org_id: CUR, features: body }), 'Options saved.');
+});
+$('deffeatform').addEventListener('submit', ev => {
+  ev.preventDefault(); const now = readFeats('deffeats'), ch = featChanges(DEFF, now);
+  if (!ch.on.length && !ch.off.length) { say('No option changed.'); return; }
+  if (!confirm('Save the default for new organisations?\n\n' + (ch.off.length ? 'Off: ' + ch.off.join(', ') + '.\n' : '') + (ch.on.length ? 'On: ' + ch.on.join(', ') + '.\n' : '') + '\nOrganisations that already exist are not changed.')) return;
+  const body = {}; for (const [k] of FEATS) if (now[k] !== (DEFF[k] !== false)) body[k] = now[k];
+  act(() => api('/api/license/admin/settings', { default_features: body }), 'Default saved.');
 });
 $('plus7').addEventListener('click', () => { const o = ORGS.find(x => x.org_id === CUR); if (o && confirm('Extend the trial of ' + o.org_name + ' by 7 days?')) act(() => api('/api/license/admin/set', { org_id: CUR, extend_trial_days: 7 }), 'Trial extended.'); });
 $('closedet').addEventListener('click', () => { $('detail').hidden = true; CUR = null; });
@@ -112,7 +147,7 @@ function renderEvents(d) {
 $('readall').addEventListener('click', () => act(() => api('/api/license/admin/events/read', {})));
 async function loadAll() {
   const [o, r, e] = await Promise.all([api('/api/license/admin/overview'), api('/api/license/admin/requests'), api('/api/license/admin/events')]);
-  ORGS = o.orgs; SELF = o.self_signup; $('selfsignup').checked = SELF; renderOrgs(); renderRequests(r.requests); renderEvents(e);
+  ORGS = o.orgs; SELF = o.self_signup; $('selfsignup').checked = SELF; DEFF = o.default_features || {}; drawFeats('deffeats', DEFF); renderOrgs(); renderRequests(r.requests); renderEvents(e);
   if (CUR && ORGS.some(x => x.org_id === CUR) && !$('detail').hidden) { const keep = CUR; await openOrg(keep); }
 }
 loadAll().catch(e => say(e.message, true));

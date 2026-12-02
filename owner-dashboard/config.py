@@ -76,5 +76,17 @@ def _limits(raw: str) -> tuple:
 
 
 DEFAULT_LIMITS = _limits(os.environ.get("HERMIT_DEFAULT_LIMITS", "10,30,200"))
+FEATURE_KEYS = ("analysis", "upload", "live", "stage", "escalation", "toxic", "deescalation", "patternmap", "results", "predictive", "tension", "decipher", "chat", "teach")
+
+
+def _features(raw: str) -> dict:
+    """'analysis,upload' -> those keys on, the others off. Empty or unset: every key on. Unknown words are ignored."""
+    want = {p.strip().lower() for p in (raw or "").split(",") if p.strip()}
+    if not want:
+        return {k: True for k in FEATURE_KEYS}
+    return {k: k in want for k in FEATURE_KEYS}
+
+
+DEFAULT_FEATURES = _features(os.environ.get("HERMIT_DEFAULT_FEATURES", ""))        # options a new organisation starts with (the owner can save another default in the dashboard)
 APP_FILE = os.environ.get("HERMIT_APP_FILE", os.path.join(ROOT, "web", "hermit-app.html"))   # the built app file served to approved people (route 8)
 STATUS_TTL = max(60, int(os.environ.get("HERMIT_STATUS_TTL", "3600") or 3600))

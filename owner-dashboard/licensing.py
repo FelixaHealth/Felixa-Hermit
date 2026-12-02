@@ -28,7 +28,7 @@ DDL = """
 CREATE TABLE IF NOT EXISTS licenses(org_id TEXT PRIMARY KEY REFERENCES orgs(id) ON DELETE CASCADE, created INTEGER NOT NULL, trial_ends INTEGER, paid_until INTEGER,
     suspended INTEGER NOT NULL DEFAULT 0, limit_week INTEGER, limit_month INTEGER, limit_year INTEGER, price_cents INTEGER NOT NULL DEFAULT 0, price_period TEXT,
     currency TEXT NOT NULL DEFAULT 'USD', next_charge INTEGER, pay_note TEXT NOT NULL DEFAULT '', contact_email TEXT NOT NULL DEFAULT '', contact_name TEXT NOT NULL DEFAULT '',
-    last_state TEXT);
+    last_state TEXT, features TEXT);
 CREATE TABLE IF NOT EXISTS lic_installs(token_hash TEXT PRIMARY KEY, org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE, label TEXT NOT NULL DEFAULT '',
     created INTEGER NOT NULL, revoked_at INTEGER, last_seen INTEGER);
 CREATE TABLE IF NOT EXISTS lic_use(id INTEGER PRIMARY KEY, org_id TEXT NOT NULL, ts INTEGER NOT NULL, n INTEGER NOT NULL, ref TEXT, UNIQUE(org_id, ref));
@@ -55,7 +55,10 @@ def _db(immediate: bool = False):
         if config.DB_PATH not in _READY:
             with _INIT_LOCK:
                 if config.DB_PATH not in _READY:
-                    c.executescript(DDL); _READY.add(config.DB_PATH)
+                    c.executescript(DDL)
+                    if "features" not in {r["name"] for r in c.execute("PRAGMA table_info(licenses)").fetchall()}:
+                        c.execute("ALTER TABLE licenses ADD COLUMN features TEXT")      # a database made before the options existed: NULL means every option on
+                    c.commit(); _READY.add(config.DB_PATH)
         if immediate:
             c.commit()                       # store.conn() leaves a small transaction open; end it, then take the write lock
             c.execute("BEGIN IMMEDIATE")
@@ -75,6 +78,33 @@ def self_signup(c=None) -> bool:
         return read(c)
     with _db() as cc:
         return read(cc)
+
+
+def default_features(c=None) -> dict:
+    """The options a new organisation starts with: the master default saved in the dashboard, else HERMIT_DEFAULT_FEATURES (all on when unset)."""
+    def read(cc):
+        r = cc.execute("SELECT value FROM lic_settings WHERE key='default_features'").fetchone()
+        if r is None:
+            return dict(config.DEFAULT_FEATURES)
+        try:
+            d = json.loads(r["value"])
+        except ValueError:
+            d = {}
+        return {k: bool(d.get(k, True)) for k in config.FEATURE_KEYS}
+    if c is not None:
+        return read(c)
+    with _db() as cc:
+        return read(cc)
+
+
+def features_of(lic) -> dict:
+    """All keys, true or false, for one licence row. A row from before the options existed (NULL) has every option on; a key missing from the stored object counts as on."""
+    raw = lic["features"]
+    try:
+        d = json.loads(raw) if raw else {}
+    except ValueError:
+        d = {}
+    return {k: bool(d.get(k, True)) for k in config.FEATURE_KEYS}
 
 
 def _mail(to: str, subject: str, body: str, kind: str) -> None:
@@ -104,8 +134,8 @@ def ensure_license(org_id: str, c=None, trial_days: int | None = None, contact_e
             return
         w, m, y = config.DEFAULT_LIMITS
         now = _now()
-        cc.execute("INSERT INTO licenses(org_id, created, trial_ends, limit_week, limit_month, limit_year, contact_email, contact_name) VALUES(?,?,?,?,?,?,?,?)",
-                   (org_id, now, now + (trial_days or config.TRIAL_DAYS) * DAY, w, m, y, contact_email, contact_name))
+        cc.execute("INSERT INTO licenses(org_id, created, trial_ends, limit_week, limit_month, limit_year, contact_email, contact_name, features) VALUES(?,?,?,?,?,?,?,?,?)",
+                   (org_id, now, now + (trial_days or config.TRIAL_DAYS) * DAY, w, m, y, contact_email, contact_name, json.dumps(default_features(cc))))
     if c is not None:
         return go(c)
     with _db() as cc:
@@ -175,7 +205,7 @@ def status_of(c, org_id: str, now: int | None = None) -> dict:
     used, limits = _used(c, org_id, now), _limits_of(lic)
     out = {"org_id": org_id, "org_name": org["name"] if org else org_id, "state": state, "reason": reason, "trial_ends": lic["trial_ends"], "paid_until": lic["paid_until"],
            "limits": limits, "used": used, "remaining": {k: (None if limits[k] is None else max(0, limits[k] - used[k])) for k, _ in WINDOWS},
-           "message": _message(state, reason, lic, now), "pay_note": lic["pay_note"], "server_time": now, "check_again_s": config.STATUS_TTL}
+           "features": features_of(lic), "message": _message(state, reason, lic, now), "pay_note": lic["pay_note"], "server_time": now, "check_again_s": config.STATUS_TTL}
     v = app_version()
     if v:
         out["app_version"] = v
@@ -364,7 +394,7 @@ def signup(h) -> None:
         store_audit(c, contact, "lic.signup", org_id, email)
         _event(c, "signup", org_id, f"New workspace set up in the app: {org_name} ({region}), contact {contact} <{email}>.", f"New Hermit workspace: {org_name}")
     log.info("license signup %s", org_id)
-    return _reply(h, 201, {"org_id": org_id, "token": token, "state": st["state"], "trial_ends": st["trial_ends"]})
+    return _reply(h, 201, {"org_id": org_id, "token": token, "state": st["state"], "trial_ends": st["trial_ends"], "features": st["features"]})
 
 
 def store_audit(c, actor: str, action: str, org_id, target) -> None:
@@ -494,7 +524,7 @@ def _org_row(c, org_id: str, now: int | None = None) -> dict | None:
     return {"org_id": org_id, "org_name": o["name"], "region": o["region"], "state": state, "reason": reason, "trial_ends": lic["trial_ends"], "paid_until": lic["paid_until"],
             "suspended": bool(lic["suspended"]), "limits": _limits_of(lic), "used": _used(c, org_id, now), "price_cents": lic["price_cents"], "price_period": lic["price_period"],
             "currency": lic["currency"], "next_charge": lic["next_charge"], "balance_cents": bal, "installs": inst[0], "last_seen": inst[1], "pay_note": lic["pay_note"],
-            "contact_email": lic["contact_email"], "contact_name": lic["contact_name"]}
+            "contact_email": lic["contact_email"], "contact_name": lic["contact_name"], "features": features_of(lic)}
 
 
 def admin_get(h, p: str) -> None:
@@ -506,7 +536,7 @@ def admin_get(h, p: str) -> None:
         if p == "/api/license/admin/overview":
             orgs = [_org_row(c, r["id"]) for r in c.execute("SELECT id FROM orgs ORDER BY name").fetchall()]
             unread = c.execute("SELECT COUNT(*) FROM lic_events WHERE read=0").fetchone()[0]
-            return h._json(200, {"orgs": orgs, "self_signup": self_signup(c), "events_unread": unread})
+            return h._json(200, {"orgs": orgs, "self_signup": self_signup(c), "events_unread": unread, "default_features": default_features(c), "feature_keys": list(config.FEATURE_KEYS)})
         if p == "/api/license/admin/ledger":
             org = _org_row(c, q.get("org_id", ""))
             if not org:
@@ -564,11 +594,19 @@ def admin_post(h, p: str) -> None:
             if p == "/api/license/admin/events/read":
                 c.execute("UPDATE lic_events SET read=1"); return h._json(200, {"ok": True})
             if p == "/api/license/admin/settings":
-                if not isinstance(b.get("self_signup"), bool):
+                if "self_signup" not in b and "default_features" not in b:
+                    return h._err(400, "Nothing to change")
+                if "self_signup" in b and not isinstance(b["self_signup"], bool):
                     return h._err(400, "self_signup must be true or false")
-                c.execute("INSERT INTO lic_settings(key, value) VALUES('self_signup', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", ("1" if b["self_signup"] else "0",))
-                store_audit(c, me, "lic.self_signup", None, "on" if b["self_signup"] else "off")
-                return h._json(200, {"self_signup": b["self_signup"]})
+                feats = _feature_changes(b["default_features"]) if "default_features" in b else None
+                if "self_signup" in b:
+                    c.execute("INSERT INTO lic_settings(key, value) VALUES('self_signup', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", ("1" if b["self_signup"] else "0",))
+                    store_audit(c, me, "lic.self_signup", None, "on" if b["self_signup"] else "off")
+                if feats is not None:
+                    new = {**default_features(c), **feats}
+                    c.execute("INSERT INTO lic_settings(key, value) VALUES('default_features', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (json.dumps(new),))
+                    store_audit(c, me, "lic.default_features", None, _feature_text(feats))
+                return h._json(200, {"self_signup": self_signup(c), "default_features": default_features(c)})
             if p == "/api/license/admin/revoke-install":
                 org_id, pre = str(b.get("org_id") or ""), str(b.get("token_prefix") or "")
                 if not re.fullmatch(r"[0-9a-f]{6,64}", pre):
@@ -584,6 +622,22 @@ def admin_post(h, p: str) -> None:
     except (ValueError, TypeError, AttributeError) as e:
         return h._err(400, str(e) if isinstance(e, ValueError) and str(e) and not str(e).startswith("bad request") else "Bad request")
     return h._err(404, "Not found")
+
+
+def _feature_changes(v) -> dict:
+    """The `features` object of a request: only known keys, only true or false."""
+    if not isinstance(v, dict) or not v:
+        raise ValueError("features must be an object of option keys with true or false")
+    bad = [k for k in v if k not in config.FEATURE_KEYS]
+    if bad:
+        raise ValueError("unknown option: " + ", ".join(sorted(str(k)[:30] for k in bad)))
+    if any(not isinstance(x, bool) for x in v.values()):
+        raise ValueError("every option must be true or false")
+    return dict(v)
+
+
+def _feature_text(ch: dict) -> str:
+    return ", ".join(f"{k} {'on' if v else 'off'}" for k, v in sorted(ch.items())) or "no change"
 
 
 def _admin_set(h, c, me: str, b: dict) -> None:
@@ -614,6 +668,12 @@ def _admin_set(h, c, me: str, b: dict) -> None:
         for k, _ in WINDOWS:
             if k in lm:
                 upd["limit_" + k] = _int_or_none(lm[k], f"limits.{k} must be a whole number or null")
+    changed_features = None
+    if "features" in b:
+        changed_features = _feature_changes(b["features"])
+        have = features_of(lic)
+        changed_features = {k: v for k, v in changed_features.items() if have[k] != v}      # only what really changes is written and audited
+        upd["features"] = json.dumps({**have, **changed_features})
     if "price_cents" in b:
         v = _int_or_none(b["price_cents"], "price_cents must be a whole number of cents")
         upd["price_cents"] = v or 0
@@ -636,8 +696,9 @@ def _admin_set(h, c, me: str, b: dict) -> None:
     c.execute("UPDATE licenses SET " + ", ".join(f"{k}=?" for k in upd) + " WHERE org_id=?", (*upd.values(), org_id))
     row = _org_row(c, org_id)
     _sync_org_status(c, org_id, row["state"])
-    store_audit(c, me, "lic.set", org_id, ",".join(sorted(upd)))
-    _event(c, "set", org_id, f"{row['org_name']}: {', '.join(sorted(upd))} changed by the owner.", None)
+    names = sorted(k for k in upd if k != "features") + (["features (" + _feature_text(changed_features) + ")"] if changed_features is not None else [])
+    store_audit(c, me, "lic.set", org_id, ",".join(names))
+    _event(c, "set", org_id, f"{row['org_name']}: {', '.join(names)} changed by the owner.", None)
     return h._json(200, row)
 
 

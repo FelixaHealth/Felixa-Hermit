@@ -10,6 +10,13 @@
 <section class="card" aria-labelledby="h-set">
  <h2 id="h-set">Setup</h2>
  <label class="chk"><input type="checkbox" id="selfsignup"> Customers may set up an organisation from the app (you get a notice each time)</label>
+ <form id="deffeatform" novalidate>
+  <fieldset class="feat"><legend>Options a new organisation starts with</legend>
+   <p class="muted">Organisations that already exist keep their own options.</p>
+   <div class="feats" id="deffeats"></div>
+   <div class="btns"><button type="button" class="fall" data-for="deffeats" data-v="1">All on</button> <button type="button" class="fall" data-for="deffeats" data-v="0">All off</button> <button class="primary" type="submit">Save the default</button></div>
+  </fieldset>
+ </form>
 </section>
 
 <section class="card" aria-labelledby="h-req">
@@ -20,7 +27,7 @@
 
 <section class="card" aria-labelledby="h-org">
  <h2 id="h-org">Organisations</h2>
- <div class="tablewrap"><table id="orgs"><thead><tr><th>Organisation</th><th>State</th><th>Time left</th><th>Used (7 / 30 / 365 days)</th><th>Balance</th><th>Next charge</th><th>Devices</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="orgrows"></tbody></table></div>
+ <div class="tablewrap"><table id="orgs"><thead><tr><th>Organisation</th><th>State</th><th>Time left</th><th>Used (7 / 30 / 365 days)</th><th>Options</th><th>Balance</th><th>Next charge</th><th>Devices</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="orgrows"></tbody></table></div>
 </section>
 
 <section class="card" id="detail" aria-labelledby="h-det" hidden>
@@ -40,6 +47,14 @@
   <label>How to pay (shown to the customer on the locked screen)<textarea id="f-note" rows="3" maxlength="500"></textarea></label>
   <label class="chk"><input type="checkbox" id="f-susp"> Suspended (locks the licence now)</label>
   <div class="btns"><button class="primary" type="submit" id="save">Save changes</button> <button type="button" id="plus7">Extend trial by 7 days</button> <button type="button" id="closedet">Close</button></div>
+ </form>
+
+ <form id="featform" novalidate>
+  <fieldset class="feat"><legend>Options this organisation may use</legend>
+   <p class="muted">An option that is off is hidden in the app and cannot be opened. The app learns of a change at its next licence check (within an hour, sooner when the app is opened) and the change reaches every device of the organisation. Nothing is deleted.</p>
+   <div class="feats" id="feats"></div>
+   <div class="btns"><button type="button" class="fall" data-for="feats" data-v="1">All on</button> <button type="button" class="fall" data-for="feats" data-v="0">All off</button> <button class="primary" type="submit" id="savefeat">Save options</button></div>
+  </fieldset>
  </form>
 
  <h3>Record money</h3>
