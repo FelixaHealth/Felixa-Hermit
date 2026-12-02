@@ -1,13 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Account · Felixa Hermit</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"></head>
-<body class="auth"><main class="authcard">
-<div class="brand big">Felixa Hermit</div><h1>Change password</h1>
+<meta name="theme-color" content="#06080c"><meta name="robots" content="noindex">
+<title>Account · Felixa Master</title><link rel="icon" type="image/png" href="/icons/master-v2-tab-64.png"><link rel="apple-touch-icon" href="/icons/master-v2-apple-180.png"><link rel="stylesheet" href="login.css?v=3"></head>
+<body class="mlogin"><main class="frame">
+<img class="logo" src="master-logo.png" alt="Felixa Master" width="190" height="190">
+<div class="ttl"><h1>Change password</h1></div>
 <form id="f" autocomplete="off" novalidate>
- <label for="cur">Current password</label><input id="cur" type="password" autocomplete="current-password" required>
- <label for="new">New password (any length)</label><input id="new" type="password" autocomplete="new-password" required>
- <button class="primary" type="submit">Change password</button>
+ <input id="cur" type="password" placeholder="Current password" aria-label="Current password" autocomplete="current-password" required>
+ <input id="new" type="password" placeholder="New password" aria-label="New password" autocomplete="new-password" required>
+ <button class="go" type="submit">Change password</button>
 </form>
-<p id="ok" class="muted" role="status" hidden>Password changed. Your other devices are signed out.</p>
+<p id="ok" class="who" role="status" hidden>Password changed. Your other devices are signed out.</p>
 <p id="err" class="error" role="alert" hidden></p>
-<p><a href="/">Back to the dashboard</a></p>
+<p><a class="lnk" href="/">Back to the dashboard</a></p>
 </main><script src="account.js"></script></body></html>

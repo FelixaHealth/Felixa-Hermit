@@ -19,7 +19,7 @@
   function spark(a) {
     const mx = Math.max(...a, 1), n = a.length, W = 120, H = 22;
     const d = a.map((v, i) => `${i ? 'L' : 'M'}${(i * W / (n - 1)).toFixed(1)},${(H - 2 - (H - 5) * v / mx).toFixed(1)}`).join('');
-    return h('svg', {viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', 'aria-hidden': 'true'}, h('path', {d, fill: 'none', stroke: '#ffc21a', 'stroke-width': 1.6, 'vector-effect': 'non-scaling-stroke'}));
+    return h('svg', {viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', 'aria-hidden': 'true'}, h('path', {d, class: 'sp', fill: 'none', stroke: '#ffc21a', 'stroke-width': 1.6, 'vector-effect': 'non-scaling-stroke'}));
   }
 
   /* ---- tabs ---- */
@@ -27,7 +27,7 @@
   async function appView(v) {                                              // each app has its own dashboard: the same numbers, filtered to that app
     const [name, key] = APPS[v];
     for (const k in VIEWS) { $(VIEWS[k]).hidden = true; $(TABS[k]).setAttribute('aria-selected', 'false'); }
-    $('v-app').hidden = false; $('app-name').textContent = name; { const lg = $('app-logo'); lg.src = key === 'phantom' ? 'phantom-logo.png' : 'hermit-logo.png'; lg.width = key === 'phantom' ? 112 : 96; lg.height = key === 'phantom' ? 101 : 96; lg.hidden = false; }
+    $('v-app').hidden = false; $('v-app').dataset.app = key; $('app-name').textContent = name; { const lg = $('app-logo'); lg.src = key === 'phantom' ? 'phantom-logo.png' : 'hermit-logo.png'; lg.width = key === 'phantom' ? 112 : 96; lg.height = key === 'phantom' ? 101 : 96; lg.hidden = false; }
     $('app-open').hidden = key !== 'hermit'; $('app-note').textContent = key === 'hermit' ? 'Numbers from the Hermit app and its gateway.' : '';
     const box = clear($('app-kpis')), feedBox = clear($('app-feed'));
     try {

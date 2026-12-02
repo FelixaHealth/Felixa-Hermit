@@ -1,21 +1,22 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Reset sign-in · Felixa Hermit</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"></head>
-<body class="auth"><main class="authcard">
-<div class="brand big">Felixa Hermit</div>
-<h1 id="title">Reset your sign-in</h1>
-<p id="who" class="muted"></p>
+<meta name="theme-color" content="#06080c"><meta name="robots" content="noindex">
+<title>Reset sign-in · Felixa Master</title><link rel="icon" type="image/png" href="/icons/master-v2-tab-64.png"><link rel="apple-touch-icon" href="/icons/master-v2-apple-180.png"><link rel="stylesheet" href="login.css?v=3"></head>
+<body class="mlogin"><main class="frame">
+<img class="logo" src="master-logo.png" alt="Felixa Master" width="190" height="190">
+<div class="ttl"><h1 id="title">Reset your password</h1></div>
+<p id="who" class="who"></p>
 <form id="f1" novalidate hidden>
- <label for="pw">Choose a new password (any length)</label><input id="pw" type="password" autocomplete="new-password" required>
- <button class="primary" type="submit">Save and continue</button>
+ <input id="pw" type="password" placeholder="New password" aria-label="New password" autocomplete="new-password" required>
+ <button class="go" type="submit">Save and continue</button>
 </form>
 <section id="done" hidden>
- <p id="plain">Your password is saved. Sign in with it.</p>
+ <p id="plain" class="who">Your password is saved. Sign in with it.</p>
  <div id="keyblock" hidden>
-  <p>Add Felixa to your authenticator app, then sign in.</p>
-  <label for="key">Setup key</label><input id="key" readonly>
-  <p><a id="uri" href="#">Open in authenticator app</a></p>
+  <p class="who">Add Felixa to your authenticator app, then sign in.</p>
+  <input id="key" readonly aria-label="Setup key">
+  <p><a id="uri" class="lnk" href="#">Open in authenticator app</a></p>
  </div>
- <a class="primary btn" href="/login.html">Go to sign in</a>
+ <a class="go" href="/login.html">Go to sign in</a>
 </section>
 <p id="err" class="error" role="alert" hidden></p>
 </main><script src="reset.js"></script></body></html>
