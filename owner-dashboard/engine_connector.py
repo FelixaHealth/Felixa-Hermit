@@ -171,3 +171,51 @@ def start_watchdog(interval=60):
             except Exception: pass
             time.sleep(interval)
     t = threading.Thread(target=loop, daemon=True, name="ollama-watchdog"); t.start(); return t
+
+# ---- The two AI readers at a glance for Hermit Master: Hermit engine (Ollama) and the Claude login (testing). Green means it works now.
+_reconnect_at = [0.0]
+
+def claude_login_status(timeout=6):
+    """{state, installed, logged_in, switched_on, advice}. state: 'on' (green: the command is here, signed in, and the owner switched the login on), 'off' (orange: reconnect or switch on)."""
+    exe = shutil.which("claude")
+    if not exe:
+        return {"state": "off", "installed": False, "logged_in": False, "switched_on": _claude_login_on(),
+                "advice": "The Claude command is not on this machine. The Claude login runs on the owner's Mac, where Claude is installed. Use Hermit Master there."}
+    logged = False
+    try:
+        r = subprocess.run([exe, "auth", "status"], capture_output=True, text=True, timeout=timeout)
+        logged = bool(json.loads(r.stdout or "{}").get("loggedIn"))
+    except Exception: logged = False
+    on = _claude_login_on()
+    ok = logged and on
+    advice = "Claude login works." if ok else ("Claude is signed out. Press Reconnect Claude and sign in." if not logged else "Signed in, but the Claude login is switched off. Set HERMIT_CLAUDE_LOGIN=1 and restart.")
+    return {"state": "on" if ok else "off", "installed": True, "logged_in": logged, "switched_on": on, "advice": advice}
+
+def claude_reconnect(cooldown=20):
+    """Starts `claude auth login` on this machine (it opens the browser on a Mac). Returns {started, url, note}. At most once per `cooldown` seconds."""
+    exe = shutil.which("claude")
+    if not exe: return {"started": False, "url": None, "note": claude_login_status()["advice"]}
+    if time.time() - _reconnect_at[0] < cooldown: return {"started": False, "url": None, "note": "A sign-in was started a moment ago. Finish it in the browser window."}
+    _reconnect_at[0] = time.time()
+    try:
+        p = subprocess.Popen([exe, "auth", "login", "--claudeai"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True)
+    except Exception as e:
+        return {"started": False, "url": None, "note": "Could not start the Claude sign-in."}
+    url, out = None, []
+    def read():
+        try:
+            for line in p.stdout: out.append(line)
+        except Exception: pass
+    t = threading.Thread(target=read, daemon=True); t.start()
+    for _ in range(40):                                        # up to 4 seconds for the sign-in link
+        time.sleep(0.1)
+        import re
+        m = re.search(r"https://\S+", "".join(out))
+        if m: url = m.group(0); break
+    tm = threading.Timer(300, lambda: p.poll() is None and p.kill()); tm.daemon = True; tm.start()      # a sign-in nobody finishes is stopped after 5 minutes
+    return {"started": True, "url": url, "note": "Sign in in the browser window, then press Check again."}
+
+def engines_status():
+    o = ollama_status(2); ok = o["reachable"] and o["model_ready"]
+    return {"hermit_engine": {"state": "on" if ok else "off", "label": "Hermit engine", "model": o["model"], "advice": o["advice"], "can_fix": o["reachable"] or bool(shutil.which("ollama"))},
+            "claude_login": {**claude_login_status(), "label": "Claude login"}}

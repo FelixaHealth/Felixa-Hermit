@@ -154,7 +154,7 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/keys":
                 if not is_owner: return self._err(404, "Not found")
                 return self._json(200, {"keys": store.list_keys()})
-            if p in ("/api/activity", "/api/fleet", "/api/audit", "/api/price", "/api/ollama", "/api/addons", "/api/models"):          # Hermit Master: the owner only
+            if p in ("/api/activity", "/api/fleet", "/api/audit", "/api/price", "/api/ollama", "/api/engines", "/api/addons", "/api/models"):          # Hermit Master: the owner only
                 if not is_owner: return self._err(404, "Not found")
                 try: days = int((q.get("days") or ["30"])[0])
                 except ValueError: days = 30
@@ -162,6 +162,8 @@ class H(BaseHTTPRequestHandler):
                 if p == "/api/fleet": return self._json(200, store.fleet_summary())
                 if p == "/api/ollama":
                     import engine_connector; return self._json(200, engine_connector.ollama_status())
+                if p == "/api/engines":
+                    import engine_connector; return self._json(200, engine_connector.engines_status())
                 if p == "/api/models":
                     import models_registry; return self._json(200, models_registry.list_models())
                 if p == "/api/addons": return self._json(200, {"addons": store.list_addons()})
@@ -230,6 +232,7 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/addoncheck": return self._addoncheck()
             if p == "/api/environment/lookup": return self._env_lookup()
             if p == "/api/ollama/fix": return self._ollama_fix()
+            if p == "/api/claude/reconnect": return self._claude_reconnect()
             if p == "/api/login": return self._login()
             if p == "/api/login/code": return self._login_code()
             if p == "/api/accept": return self._accept()
@@ -300,6 +303,13 @@ class H(BaseHTTPRequestHandler):
         self.send_response(204)
         for k, v in (("Access-Control-Allow-Origin", "*"), ("Access-Control-Allow-Methods", "POST, OPTIONS"), ("Access-Control-Allow-Headers", "Content-Type"), ("Access-Control-Max-Age", "86400"), ("Content-Length", "0")): self.send_header(k, v)
         self.end_headers()
+
+    def _claude_reconnect(self):
+        who = self._who()
+        if not who or not who[1]: return self._err(404, "Not found")
+        import engine_connector
+        res = engine_connector.claude_reconnect(); store.audit(who[0], "claude.reconnect", None, "started" if res["started"] else "not started")
+        self._json(200, res)
 
     def _ollama_fix(self):
         who = self._who()

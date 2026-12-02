@@ -56,14 +56,24 @@
     const rows = ACT.feed.filter(e => filt === 'all' || e.kind === filt);
     clear($('feed')).append(...(rows.length ? rows.map(e => h('li', {}, h('span', {class: 't'}, ago(e.ts)), icon(e.kind), h('span', {class: 'e'}, h('b', {}, e.organization || (e.kind === 'login' || e.kind === 'change' ? 'Owner' : 'Anonymous')), ' · ' + e.text))) : [h('li', {}, h('span', {class: 'note'}, 'Nothing yet.'))]));
   }
+  const SPARK = () => { const n = 'http://www.w3.org/2000/svg', v = document.createElementNS(n, 'svg'); v.setAttribute('viewBox', '0 0 24 24'); v.setAttribute('width', '14'); v.setAttribute('height', '14'); v.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 6; i++) { const l = document.createElementNS(n, 'path'); l.setAttribute('d', 'M12 3v18'); l.setAttribute('stroke', 'currentColor'); l.setAttribute('stroke-width', '2.6'); l.setAttribute('stroke-linecap', 'round'); l.setAttribute('transform', 'rotate(' + i * 30 + ' 12 12)'); v.append(l); } return v; };
   async function ollama() {
     const box = clear($('ollama'));
     try {
-      const o = await api('/api/ollama'), ok = o.reachable && o.model_ready;
-      box.append(h('span', {class: 'dot ' + (ok ? 'ok' : o.reachable ? 'warn' : 'bad')}), h('span', {}, ok ? [h('b', {}, 'Ollama '), 'ready, ' + o.model] : o.advice),
-        ok ? h('span', {}) : h('button', {class: 'ibtn', onclick: async () => { try { await post('/api/ollama/fix', {}); } catch (e) {} setTimeout(ollama, 1500); }}, 'Fix Ollama'));
-    } catch (e) { if (e.message !== 'signed out') box.append(h('span', {class: 'dot bad'}), h('span', {}, 'Could not check Ollama.')); }
+      const e = await api('/api/engines'), he = e.hermit_engine, cl = e.claude_login;
+      const row = (st, name, text, btn) => h('div', {class: 'erow'}, h('span', {class: 'dot ' + (st === 'on' ? 'ok' : 'warn')}), h('span', {}, h('b', {}, name + ' '), text), btn || h('span', {}));
+      box.append(
+        row(he.state, 'Hermit engine', he.state === 'on' ? 'on, ' + he.model : he.advice,
+          he.state === 'on' || !he.can_fix ? null : h('button', {class: 'ibtn', onclick: async () => { try { await post('/api/ollama/fix', {}); } catch (x) {} setTimeout(ollama, 1500); }}, 'Fix engine')),
+        row(cl.state, 'Claude login', cl.state === 'on' ? 'on (testing only)' : cl.advice,
+          cl.state === 'on' ? null : h('button', {class: 'ibtn claude', title: 'Sign in to Claude again', onclick: async ev => {
+            const b = ev.currentTarget; b.disabled = true;
+            try { const r = await post('/api/claude/reconnect', {}); if (r.url) window.open(r.url, '_blank', 'noopener'); alert(r.note); } catch (x) {}
+            b.disabled = false; setTimeout(ollama, 4000); }}, SPARK(), ' Reconnect Claude')));
+    } catch (e) { if (e.message !== 'signed out') box.append(h('span', {class: 'dot bad'}), h('span', {}, 'Could not check the engines.')); }
   }
+  setInterval(() => { if (!document.hidden && $('ollama')) ollama(); }, 30000);
   async function fleet() {
     const f = await api('/api/fleet'), box = clear($('fleet')), max = Math.max(1, ...f.versions.map(v => v.workplaces));
     const bar = (list, kind) => list.map(v => {
