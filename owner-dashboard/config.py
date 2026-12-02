@@ -57,6 +57,8 @@ if CONTRIB_WORKER not in ("local", "pull"):
     raise RuntimeError("HERMIT_CONTRIB_WORKER must be local or pull")
 # The narrow key of the pull worker (X-Hermit-Worker-Key). It opens the three /api/contribute/inbox/ routes and nothing else. Unset: those routes answer 404.
 WORKER_KEY = os.environ.get("HERMIT_WORKER_KEY", "").strip()
+if not WORKER_KEY and CONTRIBUTE and CONTRIB_WORKER == "pull":                 # nothing to set by hand: the server makes its own key once, in the data folder (mode 0600, like ingest.key); the owner reads it in Teach
+    WORKER_KEY = _secret("HERMIT_WORKER_KEY", "worker.key")
 WORKER_KEY_MIN = 24
 # Behind a proxy every connection comes from the proxy. Name the header that carries the visitor's address (for example X-Real-IP) and the counters of the worker routes and of register use it. Empty: the connecting address.
 CLIENT_IP_HEADER = os.environ.get("HERMIT_CLIENT_IP_HEADER", "").strip()
