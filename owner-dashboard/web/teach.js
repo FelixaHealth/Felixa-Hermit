@@ -562,11 +562,15 @@ function poolBoxes(pools, have, attr, idp) {
 const INVITE_NOTE = { sent: "Invite e-mailed", outbox: "Invite is in the outbox, not sent", failed: "E-mail failed, the invite is in the outbox" };
 const inviteNote = (r) => (r.invite_mail && INVITE_NOTE[r.invite_mail] ? ` · <span class="mnote ${esc(r.invite_mail)}">${INVITE_NOTE[r.invite_mail]}</span>` : "");
 const day = (t) => (t ? new Date(t * 1000).toISOString().slice(0, 10) : "");
+function inboxLine(i) {
+  if (!i) return "";
+  return `<span class="sub inbox">Inbox: ${i.waiting} waiting, ${i.reading} being read, ${i.failed} failed. Chats are read ${i.mode === "pull" ? "by the pull worker on your own computer: if &ldquo;waiting&rdquo; stays above zero, check that it is running" : "by this program"}.</span> `;
+}
 function contribHTML(d) {
   if (!S.me || !S.me.contribute || !d.contrib) return "";
   const rows = d.contrib.installs.map((i) => `<tr${i.revoked_at ? ' class="revoked"' : ""}><th scope="row" class="mono">${esc(i.install_id)}</th><td>${day(i.consented_at)}</td><td>${esc(i.terms_version)}</td><td class="n">${i.chats}</td><td class="n">${i.windows}</td><td>${i.revoked_at ? "Revoked " + day(i.revoked_at) : "No"}</td></tr>`).join("");
   return `<div class="trow"><b>Contributors</b><span>${rows ? `<div class="tblw ctable"><table><caption class="vh">People who share chats from the app</caption><thead><tr><th scope="col">Install</th><th scope="col">Consented</th><th scope="col">Terms</th><th scope="col" class="n">Chats</th><th scope="col" class="n">Windows</th><th scope="col">Revoked</th></tr></thead><tbody>${rows}</tbody></table></div>` : "<span>Nobody has shared a chat yet.</span>"}
-    <span class="sub">Chats shared from the app wait in an inbox, are read by the local reader and land in the pool &ldquo;Chats shared from the Hermit app by contributors&rdquo;. Tick that pool for a rater to let them see these chats. A revoked install has nothing left in the queue.</span></span></div>`;
+    ${inboxLine(d.contrib.inbox)}<span class="sub">Chats shared from the app wait in an inbox, are read by the local reader and land in the pool &ldquo;Chats shared from the Hermit app by contributors&rdquo;. Tick that pool for a rater to let them see these chats. A revoked install has nothing left in the queue.</span></span></div>`;
 }
 function outboxHTML(d) {
   if (!S.me || !S.me.contribute || !d.contrib) return "";

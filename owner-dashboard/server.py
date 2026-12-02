@@ -335,7 +335,9 @@ def main():
     if config.DEMO:
         import demo; demo.seed(); demo.seed_teach()
     store.conn().close()
-    if config.CONTRIBUTE: contribute.resume()
+    # --- pull worker (HERMIT_CONTRIB_WORKER): checks the worker settings, then resume() as before. One line here; the rest is in contribute.py
+    if config.CONTRIBUTE: contribute.startup()
+    # --- end pull worker
     log.info("Felixa Hermit on http://%s:%s%s", config.HOST, config.PORT, " (demo data)" if config.DEMO else "")
     ThreadingHTTPServer((config.HOST, config.PORT), H).serve_forever()
 
