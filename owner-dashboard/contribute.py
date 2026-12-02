@@ -3,12 +3,16 @@
 A contributor registers once (consent is logged, append only) and gets a token (only its hash is kept). A shared chat is masked on receipt (contact details, then the names inside the text,
 speakers as P1, P2: teach_store.mask_who_report) and waits in an inbox. One background worker reads inbox chats one at a time through teach_ingest.process into the pool real:app,
 with the Claude box OFF (local Ollama only), and keeps the id of every queued window in contrib_items so a revoke can remove exactly that person's material.
+With HERMIT_CONTRIB_WORKER=pull no thread starts here: the pull worker (pull_worker.py, on the computer that has Ollama) leases chats over three routes (X-Hermit-Worker-Key), reads them locally and sends the
+windows back, which are stored exactly as the thread would store them.
 No message text is written to a log. The IP address is used for a counter in memory only."""
 from __future__ import annotations
 import contextlib, hashlib, hmac, json, logging, os, re, secrets, threading, time
+from urllib.parse import parse_qs, urlsplit
 import config, store
 import mailer
 import teach_ingest as I
+import teach_patterns as P
 import teach_store as T
 
 log = logging.getLogger("hermit")
@@ -25,7 +29,21 @@ SYNC_MAIL = False              # tests set True: notices are sent before the ans
 RETRY_MAX = 3                  # a chat the engine could not read is tried again later, this many times in all
 RETRY_DELAY = 600              # seconds between tries
 BUSY_WAIT = 5                  # seconds the worker waits while an import is running
+LEASE_SECONDS = 30 * 60        # pull mode: how long a worker may hold a chat before it is offered again
+PULL_MAX = 5                   # most chats one pending call may lease
+COMPLETE_MAX_BODY = 6 * 1024 * 1024
+COMPLETE_MAX_ITEMS = 2000
+WORKER_PER_MINUTE = 120        # calls on the worker routes per address
+WORKER_BAD_KEYS = 20           # wrong or missing keys per address in WORKER_BAD_WINDOW seconds, then 429
+WORKER_BAD_WINDOW = 600
+PERMANENT_REASONS = ("no_windows",)      # a fail reason that ends the chat at once (the chat has no window of 4 messages), as the in-process worker does
+WORKER_PATHS = ("/api/contribute/inbox/pending", "/api/contribute/inbox/complete", "/api/contribute/inbox/fail")
 
+INBOX_DDL = """
+CREATE TABLE IF NOT EXISTS contrib_inbox(chat_id TEXT PRIMARY KEY, install_id TEXT NOT NULL, content_hash TEXT NOT NULL, messages TEXT NOT NULL, size INTEGER NOT NULL, created INTEGER NOT NULL,
+    state TEXT NOT NULL DEFAULT 'pending' CHECK(state IN ('pending','working','leased','done','failed')), attempts INTEGER NOT NULL DEFAULT 0, not_before INTEGER NOT NULL DEFAULT 0,
+    lease_until INTEGER NOT NULL DEFAULT 0, UNIQUE(install_id, content_hash));
+"""
 DDL = """
 CREATE TABLE IF NOT EXISTS contrib_installs(install_id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, created INTEGER NOT NULL, terms_version TEXT NOT NULL, terms_hash TEXT NOT NULL,
     revoked_at INTEGER, day_count INTEGER NOT NULL DEFAULT 0, day TEXT NOT NULL DEFAULT '');
@@ -33,12 +51,20 @@ CREATE TABLE IF NOT EXISTS contrib_consents(id INTEGER PRIMARY KEY, ts INTEGER N
     action TEXT NOT NULL CHECK(action IN ('give','revoke')));
 CREATE TRIGGER IF NOT EXISTS contrib_consents_no_update BEFORE UPDATE ON contrib_consents BEGIN SELECT RAISE(ABORT, 'the consent log is append only'); END;
 CREATE TRIGGER IF NOT EXISTS contrib_consents_no_delete BEFORE DELETE ON contrib_consents BEGIN SELECT RAISE(ABORT, 'the consent log is append only'); END;
-CREATE TABLE IF NOT EXISTS contrib_inbox(chat_id TEXT PRIMARY KEY, install_id TEXT NOT NULL, content_hash TEXT NOT NULL, messages TEXT NOT NULL, size INTEGER NOT NULL, created INTEGER NOT NULL,
-    state TEXT NOT NULL DEFAULT 'pending' CHECK(state IN ('pending','working','done','failed')), attempts INTEGER NOT NULL DEFAULT 0, not_before INTEGER NOT NULL DEFAULT 0,
-    UNIQUE(install_id, content_hash));
 CREATE TABLE IF NOT EXISTS contrib_items(install_id TEXT NOT NULL, item_id TEXT NOT NULL, PRIMARY KEY(install_id, item_id));
 """
 _READY: set = set()
+_INIT_LOCK = threading.Lock()
+
+
+def _setup(c) -> None:
+    """Creates the tables. An inbox made before pull mode has no 'leased' state and no lease column; SQLite cannot change a CHECK, so that table is rebuilt once with its rows kept."""
+    c.executescript(DDL + INBOX_DDL)
+    row = c.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='contrib_inbox'").fetchone()
+    if row and "'leased'" not in row[0]:
+        c.executescript("ALTER TABLE contrib_inbox RENAME TO contrib_inbox_old;" + INBOX_DDL +
+                        "INSERT INTO contrib_inbox(chat_id, install_id, content_hash, messages, size, created, state, attempts, not_before) "
+                        "SELECT chat_id, install_id, content_hash, messages, size, created, state, attempts, not_before FROM contrib_inbox_old; DROP TABLE contrib_inbox_old;")
 
 
 @contextlib.contextmanager
@@ -46,7 +72,9 @@ def _db(immediate: bool = False):
     """The teach database with the contribution tables. immediate: take the write lock at once (read, decide, write without another writer in between)."""
     with T.db() as c:
         if T.PATH not in _READY:
-            c.executescript(DDL); _READY.add(T.PATH)
+            with _INIT_LOCK:
+                if T.PATH not in _READY:
+                    _setup(c); _READY.add(T.PATH)
         if immediate:
             c.execute("BEGIN IMMEDIATE")
         yield c
@@ -127,9 +155,18 @@ _HITS: dict = {}
 _HITS_LOCK = threading.Lock()
 
 
+def client_ip(h) -> str:
+    """The visitor's address for a counter. With HERMIT_CLIENT_IP_HEADER set (a proxy in front, such as Railway: X-Real-IP) that header, last entry when it is a list; the connecting address when the header is missing."""
+    if config.CLIENT_IP_HEADER:
+        v = (h.headers.get(config.CLIENT_IP_HEADER) or "").split(",")[-1].strip()[:64]
+        if v:
+            return v
+    return h.client_address[0]
+
+
 def _client_key(h) -> str:
-    ip = h.client_address[0]
-    if ip in ("127.0.0.1", "::1") and h.headers.get("CF-Connecting-IP"):         # behind the tunnel the connection comes from this machine; the tunnel sets this header
+    ip = client_ip(h)
+    if not config.CLIENT_IP_HEADER and ip in ("127.0.0.1", "::1") and h.headers.get("CF-Connecting-IP"):         # behind the tunnel the connection comes from this machine; the tunnel sets this header
         ip = h.headers.get("CF-Connecting-IP").strip()[:64]
     return hashlib.sha256(_SALT + ip.encode()).hexdigest()
 
@@ -220,13 +257,17 @@ def _json_body(h, limit: int) -> dict:
 
 # ---- routes
 def options(h, p: str) -> None:
-    """The preflight. 204 with the CORS headers for an allowed origin, 403 for any other origin."""
+    """The preflight. 204 with the CORS headers for an allowed origin, 403 for any other origin. The worker routes are not for browsers: 404."""
+    if p in WORKER_PATHS:
+        return _fail(h, 404, "Not found")
     if not _origin_ok(h):
         return _fail(h, 403, "This address is not allowed")
     h._send(204, b"", headers=_cors(h))
 
 
 def get(h, p: str) -> None:
+    if p in WORKER_PATHS:
+        return worker_get(h, p)
     if not _origin_ok(h):
         return _fail(h, 403, "This address is not allowed")
     if p == "/api/contribute/terms":
@@ -245,6 +286,8 @@ def get(h, p: str) -> None:
 
 
 def post(h, p: str) -> None:
+    if p in WORKER_PATHS:
+        return worker_post(h, p)
     if not _origin_ok(h):
         return _fail(h, 403, "This address is not allowed")
     try:
@@ -330,7 +373,7 @@ def chat(h) -> None:
             return _fail(h, 429, f"At most {DAILY_CAP} chats a day. Try again tomorrow.")
         c.execute("UPDATE contrib_installs SET day=?, day_count=? WHERE install_id=?", (day, (r["day_count"] + 1) if r["day"] == day else 1, inst["install_id"]))
         c.execute("INSERT INTO contrib_inbox(chat_id, install_id, content_hash, messages, size, created) VALUES(?,?,?,?,?,?)", (cid, inst["install_id"], chash, body, len(body), _now()))
-        pos = c.execute("SELECT COUNT(*) FROM contrib_inbox WHERE state IN ('pending','working')").fetchone()[0]
+        pos = c.execute("SELECT COUNT(*) FROM contrib_inbox WHERE state IN ('pending','working','leased')").fetchone()[0]
     log.info("contribute chat accepted %s messages=%d", inst["install_id"], len(masked))
     start_worker()
     _reply(h, 202, {"accepted": True, "chat_id": cid, "position": pos})
@@ -382,8 +425,10 @@ _WORKER = None
 
 
 def start_worker() -> None:
-    """Starts the worker thread if none is running. Called when a chat is accepted and at boot."""
+    """Starts the worker thread if none is running. Called when a chat is accepted and at boot. In pull mode nothing starts: the chat waits for the pull worker."""
     global _WORKER
+    if config.CONTRIB_WORKER != "local":
+        return
     with _WLOCK:
         if _WORKER is not None and _WORKER.is_alive():
             return
@@ -392,12 +437,26 @@ def start_worker() -> None:
 
 
 def resume() -> None:
-    """At boot: a chat that was being read when the program stopped goes back to waiting; the worker starts if anything is waiting."""
+    """At boot: a chat that was being read when the program stopped goes back to waiting; the worker starts if anything is waiting.
+    Pull mode: nothing starts, and a lease stays as it is (the pull worker may still be reading; an expired lease is released by the next pending call)."""
+    if config.CONTRIB_WORKER != "local":
+        return
     with _db() as c:
-        c.execute("UPDATE contrib_inbox SET state='pending' WHERE state='working'")
+        c.execute("UPDATE contrib_inbox SET state='pending' WHERE state IN ('working','leased')")
         n = c.execute("SELECT COUNT(*) FROM contrib_inbox WHERE state='pending'").fetchone()[0]
     if n:
         start_worker()
+
+
+def startup() -> None:
+    """Called by server.main() when contributions are on: checks the pull worker's settings, then resume()."""
+    if config.WORKER_KEY and (len(config.WORKER_KEY) < config.WORKER_KEY_MIN or config.WORKER_KEY == config.INGEST_KEY):
+        raise SystemExit(f"HERMIT_WORKER_KEY must be at least {config.WORKER_KEY_MIN} characters and must not be the ingest key.")
+    if config.CONTRIB_WORKER == "pull":
+        if not config.WORKER_KEY:
+            log.warning("HERMIT_CONTRIB_WORKER=pull but HERMIT_WORKER_KEY is not set: shared chats will wait unread, the pull routes answer 404")
+        log.info("contributions on, chats are read by the pull worker (no reader thread here)")
+    resume()
 
 
 def _link(install_id: str, item_id: str) -> None:
@@ -475,15 +534,204 @@ def _loop() -> None:
             time.sleep(2)
 
 
+# ---- pull mode: the routes of the pull worker (X-Hermit-Worker-Key). The key opens these three routes and nothing else; no other key opens them.
+_WHITS: dict = {}
+_WBAD: dict = {}
+
+
+def _recent(d: dict, key: str, window: float, now: float) -> list:
+    if len(d) > 5000:
+        for k in [k for k, v in d.items() if not v or v[-1] < now - window]:
+            del d[k]
+    return [t for t in d.get(key, []) if t > now - window]
+
+
+def _worker_gate(h) -> bool:
+    """True when this call may use a worker route. Otherwise the answer has been sent: 404 with no worker key set, 403 from a browser (an Origin header), 429 over the limits, 401 for a wrong or missing key.
+    The comparison is constant time; the ingest key never opens these routes, even if the two keys were set to the same text."""
+    if not config.WORKER_KEY:
+        _fail(h, 404, "Not found"); return False
+    if h.headers.get("Origin") is not None:
+        h._json(403, {"error": "This address is not allowed"}); return False
+    k, now = _client_key(h), time.time()
+    with _HITS_LOCK:
+        calls, bad = _recent(_WHITS, k, 60, now), _recent(_WBAD, k, WORKER_BAD_WINDOW, now)
+        over = len(calls) >= WORKER_PER_MINUTE or len(bad) >= WORKER_BAD_KEYS
+        if not over:
+            calls.append(now)
+        _WHITS[k] = calls
+    if over:
+        h._json(429, {"error": "Too many calls. Try again later."}); return False
+    given = (h.headers.get("X-Hermit-Worker-Key") or "").encode("utf-8", "replace")
+    ok = hmac.compare_digest(given, config.WORKER_KEY.encode()) and not hmac.compare_digest(given, config.INGEST_KEY.encode())
+    if not ok:
+        with _HITS_LOCK:
+            _WBAD[k] = _recent(_WBAD, k, WORKER_BAD_WINDOW, now) + [now]
+        h._json(401, {"error": "Not allowed"}); return False
+    return True
+
+
+def _expire_leases(c, now: int) -> None:
+    """A lease that ran out ends: the chat is offered again, and the try counts. The third failed try marks it failed and drops its text."""
+    for r in c.execute("SELECT chat_id, attempts FROM contrib_inbox WHERE state='leased' AND lease_until<=?", (now,)).fetchall():
+        n = r["attempts"] + 1
+        if n >= RETRY_MAX:
+            c.execute("UPDATE contrib_inbox SET state='failed', attempts=?, lease_until=0, messages='[]' WHERE chat_id=?", (n, r["chat_id"]))
+        else:
+            c.execute("UPDATE contrib_inbox SET state='pending', attempts=?, lease_until=0, not_before=? WHERE chat_id=?", (n, now, r["chat_id"]))
+
+
+def lease(limit: int, now: int | None = None) -> list[dict]:
+    """Leases up to `limit` waiting chats for LEASE_SECONDS, oldest first. Returns [{"chat_id", "messages": [{who, text, at}]}] (the masked text; never the install id)."""
+    now = _now() if now is None else now
+    out = []
+    with _db(immediate=True) as c:
+        _expire_leases(c, now)
+        for r in c.execute("SELECT chat_id, messages FROM contrib_inbox WHERE state='pending' AND not_before<=? ORDER BY created, chat_id LIMIT ?", (now, limit)).fetchall():
+            c.execute("UPDATE contrib_inbox SET state='leased', lease_until=? WHERE chat_id=?", (now + LEASE_SECONDS, r["chat_id"]))
+            out.append({"chat_id": r["chat_id"], "messages": [{"who": m["who"], "text": m["text"], "at": m.get("at")} for m in json.loads(r["messages"])]})
+    return out
+
+
+def worker_get(h, p: str) -> None:
+    if p != WORKER_PATHS[0]:
+        return _fail(h, 404, "Not found")
+    if not _worker_gate(h):
+        return
+    q = parse_qs(urlsplit(h.path).query).get("limit", ["1"])[0]
+    if not q.isdigit() or not 1 <= int(q) <= PULL_MAX:
+        return h._json(400, {"error": f"limit is a number from 1 to {PULL_MAX}"})
+    chats = lease(int(q))
+    if chats:
+        log.info("contribute lease chats=%d", len(chats))
+    h._json(200, {"chats": chats})
+
+
+_REASON = re.compile(r"[a-z0-9_.-]{1,40}")
+_ITEM_ID = re.compile(r"app-[0-9a-f]{24}")
+
+
+def _check_item(it) -> dict:
+    """One item of a complete call, checked like load_items checks one (T.add_item does the rest when it is stored). Raises ValueError. Returns the arguments for T.add_item."""
+    if not isinstance(it, dict):
+        raise ValueError("an item is an object")
+    iid = it.get("id")
+    if not isinstance(iid, str) or not _ITEM_ID.fullmatch(iid):
+        raise ValueError("an item id starts with app- and has 24 hex characters")
+    if it.get("source") not in ("real", "real:app"):
+        raise ValueError("source must be real:app")
+    msgs = it.get("messages")
+    if not isinstance(msgs, list) or not 2 <= len(msgs) <= T.MAX_MSG:
+        raise ValueError(f"a window has 2 to {T.MAX_MSG} messages")
+    clean = []
+    for m in msgs:
+        if not isinstance(m, dict) or not isinstance(m.get("who"), str) or not isinstance(m.get("text"), str) or len(m["who"]) > 200 or len(m["text"]) > MAX_TEXT:
+            raise ValueError("a message has who and text")
+        clean.append({"who": m["who"], "text": m["text"], "t": str(m.get("t") or "")[:8]})
+    a, b = it.get("a") or {}, it.get("b") or {}
+    if not isinstance(a, dict) or not isinstance(b, dict):
+        raise ValueError("a and b are objects")
+    T._clean_marks(a, len(clean)); T._clean_marks(b, len(clean))               # marks inside the window, as add_item will check again
+    ra, rb = it.get("reader_a") or "ollama", it.get("reader_b") or "rules"
+    if ra not in ("ollama", "rules") or rb not in ("ollama", "rules"):
+        raise ValueError("readers are ollama or rules (the Claude reader is off for shared chats)")
+    stages = it.get("stages")
+    if stages is not None and not isinstance(stages, list):
+        raise ValueError("stages is a list")
+    pattern = it.get("pattern")
+    if pattern is not None and (not isinstance(pattern, str) or (pattern != P.NONE and pattern not in P.KEYS)):
+        raise ValueError("pattern is a key of the pattern library or none")
+    if stages and (len(stages) != len(clean) or any((not isinstance(x, int)) or isinstance(x, bool) or not 0 <= x <= 4 for x in stages)):
+        raise ValueError("stages are one number from 0 to 4 per message")
+    return {"item_id": iid, "source": "real", "messages": clean, "a": a, "b": b, "reader_a": ra, "reader_b": rb, "consent": True, "pattern": pattern, "stages": stages,
+            "suggestions": it.get("suggestions")}
+
+
+def _gone(h):
+    h._json(410, {"error": "This chat is not waiting any more"})
+
+
+def complete(h) -> None:
+    b = _json_body(h, COMPLETE_MAX_BODY)
+    cid = b.get("chat_id")
+    items = b.get("items")
+    stats = b.get("stats") or {}
+    if not isinstance(cid, str) or not 1 <= len(cid) <= 64 or not isinstance(items, list) or len(items) > COMPLETE_MAX_ITEMS or not isinstance(stats, dict):
+        return h._json(400, {"error": "Bad request"})
+    args = [_check_item(it) for it in items]                                    # all checked before any is stored
+    with _db(immediate=True) as c:
+        _expire_leases(c, _now())
+        row = c.execute("SELECT install_id, state FROM contrib_inbox WHERE chat_id=?", (cid,)).fetchone()
+        live = row and c.execute("SELECT 1 FROM contrib_installs WHERE install_id=? AND revoked_at IS NULL", (row["install_id"],)).fetchone()
+    if not row or not live:
+        return _gone(h)                                                         # revoked while the chat was being read: nothing is stored
+    if row["state"] == "done":
+        return h._json(200, {"ok": True, "already_done": True, "added": 0, "skipped": 0})
+    if row["state"] not in ("leased", "pending"):
+        return h._json(409, {"error": "This chat is not waiting for the pull worker"})
+    added = skipped = 0
+    for a in args:                                                              # T.add_item is the one writer, as in the in-process worker; _link then records it, or removes it again if the install was revoked meanwhile
+        ok = T.add_item(**a)
+        added += ok; skipped += (not ok)
+        _link(row["install_id"], a["item_id"])
+    with _db(immediate=True) as c:
+        if not c.execute("SELECT 1 FROM contrib_installs WHERE install_id=? AND revoked_at IS NULL", (row["install_id"],)).fetchone() or \
+                not c.execute("SELECT 1 FROM contrib_inbox WHERE chat_id=?", (cid,)).fetchone():
+            return _gone(h)
+        c.execute("UPDATE contrib_inbox SET state='done', attempts=attempts+1, lease_until=0, messages='[]' WHERE chat_id=?", (cid,))
+    n = {str(k)[:40]: v for k, v in stats.items() if isinstance(v, int) and not isinstance(v, bool)}
+    log.info("contribute chat read by the pull worker added=%d skipped=%d %s", added, skipped, " ".join(f"{k}={v}" for k, v in sorted(n.items())[:20]))
+    h._json(200, {"ok": True, "added": added, "skipped": skipped})
+
+
+def fail(h) -> None:
+    b = _json_body(h, 4096)
+    cid, reason = b.get("chat_id"), b.get("reason")
+    if not isinstance(cid, str) or not 1 <= len(cid) <= 64 or not isinstance(reason, str) or not _REASON.fullmatch(reason):
+        return h._json(400, {"error": "Bad request"})
+    now = _now()
+    with _db(immediate=True) as c:
+        _expire_leases(c, now)
+        row = c.execute("SELECT state, attempts FROM contrib_inbox WHERE chat_id=?", (cid,)).fetchone()
+        if not row:
+            return _gone(h)
+        if row["state"] != "leased":                                            # already released (the lease ran out and was counted) or finished: nothing more to count
+            return h._json(200, {"ok": True, "released": False})
+        n = row["attempts"] + 1
+        if reason in PERMANENT_REASONS or n >= RETRY_MAX:
+            c.execute("UPDATE contrib_inbox SET state='failed', attempts=?, lease_until=0, messages='[]' WHERE chat_id=?", (n, cid))
+            state = "failed"
+        else:
+            c.execute("UPDATE contrib_inbox SET state='pending', attempts=?, lease_until=0, not_before=? WHERE chat_id=?", (n, now + RETRY_DELAY, cid))
+            state = "pending"
+    log.warning("contribute chat could not be read by the pull worker: %s (try %d, now %s)", reason, n, state)
+    h._json(200, {"ok": True, "released": True, "state": state})
+
+
+def worker_post(h, p: str) -> None:
+    if p not in WORKER_PATHS[1:]:
+        return _fail(h, 404, "Not found")
+    if not _worker_gate(h):
+        return
+    try:
+        complete(h) if p == WORKER_PATHS[1] else fail(h)
+    except _TooBig:
+        h._json(413, {"error": "That is too much to send at once"})
+    except (ValueError, TypeError, AttributeError, KeyError):
+        h._json(400, {"error": "Bad request"})
+
+
 # ---- the owner's view and the invites
 def contributors() -> dict:
     with _db() as c:
         rows = c.execute("""SELECT i.install_id, i.created, i.terms_version, i.revoked_at,
               (SELECT COUNT(*) FROM contrib_inbox x WHERE x.install_id=i.install_id) chats,
-              (SELECT COUNT(*) FROM contrib_inbox x WHERE x.install_id=i.install_id AND x.state IN ('pending','working')) pending,
+              (SELECT COUNT(*) FROM contrib_inbox x WHERE x.install_id=i.install_id AND x.state IN ('pending','working','leased')) pending,
               (SELECT COUNT(*) FROM contrib_items y WHERE y.install_id=i.install_id) windows
               FROM contrib_installs i ORDER BY i.created DESC, i.install_id""").fetchall()
-    return {"installs": [{"install_id": r["install_id"], "consented_at": r["created"], "terms_version": r["terms_version"], "chats": r["chats"], "pending": r["pending"],
+        states = {r[0]: r[1] for r in c.execute("SELECT state, COUNT(*) FROM contrib_inbox GROUP BY state")}
+    inbox = {"waiting": states.get("pending", 0), "reading": states.get("working", 0) + states.get("leased", 0), "failed": states.get("failed", 0), "done": states.get("done", 0), "mode": config.CONTRIB_WORKER}
+    return {"inbox": inbox, "installs": [{"install_id": r["install_id"], "consented_at": r["created"], "terms_version": r["terms_version"], "chats": r["chats"], "pending": r["pending"],
                           "windows": r["windows"], "revoked_at": r["revoked_at"]} for r in rows], "outbox": len(mailer.list_outbox())}
 
 
