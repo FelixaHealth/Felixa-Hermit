@@ -1,6 +1,6 @@
 """Hands a local port to a machine on the owner's Tailscale network, through Tailscale's SOCKS5 door (tailscaled runs without a network device inside the container).
 The engine and Hermit Master talk to http://127.0.0.1:11434 as if Ollama ran here; every byte goes to the Mac. Usage: ts_forward.py LISTEN_PORT TARGET_HOST TARGET_PORT [SOCKS_PORT]"""
-import asyncio, ipaddress, struct, sys, time
+import asyncio, ipaddress, os, struct, sys, time
 _last = [0.0]
 def note(msg, force=False):
     if force or time.time() - _last[0] > 20: _last[0] = time.time(); print('ts_forward: ' + msg, file=sys.stderr, flush=True)
@@ -72,6 +72,15 @@ async def probe(host, port, socks, sock, mode):
         return None
 _err = {}
 
+async def banner(host, port, socks, sock, mode):
+    """Connects to a plain test listener on the Mac (it sends one line when you connect) and returns the line, or None. Used only when TS_TEST_PORT is set."""
+    try:
+        r, w = await asyncio.wait_for(connect(host, port, socks, sock, mode), 8)
+        line = await asyncio.wait_for(r.readline(), 8); w.close()
+        return line.decode("utf-8", "replace").strip()[:60] or "(empty line)"
+    except Exception as e:
+        return None if not isinstance(e, Exception) else "ERR " + repr(e)[:80]
+
 async def keep_best(host, port, socks, sock):
     """At start and every minute: test both ways across, use the one that works, and say so in the log."""
     while True:
@@ -80,6 +89,10 @@ async def keep_best(host, port, socks, sock):
             ms = await probe(host, port, socks, sock, m)
             note(f"link test via {m}: " + (f"ok, {ms} ms" if ms is not None else f"failed ({_err.get(m, 'no answer')})"), force=True)
             if ms is not None: MODE[0] = m; break
+        tp = int(os.environ.get("TS_TEST_PORT", "0") or 0)
+        if tp:                                                          # the harmless test listener on the Mac: can any connection reach it at all?
+            for m in ("socks", "nc"):
+                note(f"test listener {host}:{tp} via {m}: {await banner(host, tp, socks, sock, m)}", force=True)
         await asyncio.sleep(60)
 
 async def main(listen, host, port, socks, sock="/tmp/tailscaled.sock"):
