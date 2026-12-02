@@ -226,7 +226,7 @@ const TeachPlay = (() => {
   const flame = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg>';
   const star = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
   const themeBtn = () => `<button type="button" class="pl-ib" data-pl="theme" aria-label="Switch between the light and the dark theme" aria-pressed="${TeachLab.isDark()}">${TeachLab.isDark() ? "Dark" : "Light"}</button>`;
-  const head = (mid, extra = "") => `<header class="pl-top"><a class="pl-ib home" href="#play" data-pl="home" aria-label="Play home">&lsaquo; Home</a><div class="pl-mid">${mid}</div>${extra}${themeBtn()}</header>`;
+  const head = (mid, extra = "") => `<header class="pl-top"><a class="pl-ib home" href="#play" data-pl="home" aria-label="Play home">&lsaquo; Home</a>${document.documentElement.dataset.owner === "1" ? `<a class="pl-ib" href="/" aria-label="Back to Hermit Master">Master</a>` : ""}<div class="pl-mid">${mid}</div>${extra}${themeBtn()}</header>`;
 
   /* ---------- screens ---------- */
   function teachingHTML(compact) {
