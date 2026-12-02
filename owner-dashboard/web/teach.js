@@ -566,11 +566,15 @@ function inboxLine(i) {
   if (!i) return "";
   return `<span class="sub inbox">Inbox: ${i.waiting} waiting, ${i.reading} being read, ${i.failed} failed. Chats are read ${i.mode === "pull" ? "by the pull worker on your own computer: if &ldquo;waiting&rdquo; stays above zero, check that it is running" : "by this program"}.</span> `;
 }
+function workerKeyHTML(i) {
+  if (!i || i.mode !== "pull") return "";
+  return `<span class="sub">Key for the pull worker on your computer: <button class="b" id="wkshow" type="button">Show key</button> <code id="wkval" class="mono" aria-live="polite"></code> <button class="b" id="wkcopy" type="button" hidden>Copy</button> Keep it private. Anyone with it can read the chats waiting here.</span>`;
+}
 function contribHTML(d) {
   if (!S.me || !S.me.contribute || !d.contrib) return "";
   const rows = d.contrib.installs.map((i) => `<tr${i.revoked_at ? ' class="revoked"' : ""}><th scope="row" class="mono">${esc(i.install_id)}</th><td>${day(i.consented_at)}</td><td>${esc(i.terms_version)}</td><td class="n">${i.chats}</td><td class="n">${i.windows}</td><td>${i.revoked_at ? "Revoked " + day(i.revoked_at) : "No"}</td></tr>`).join("");
   return `<div class="trow"><b>Contributors</b><span>${rows ? `<div class="tblw ctable"><table><caption class="vh">People who share chats from the app</caption><thead><tr><th scope="col">Install</th><th scope="col">Consented</th><th scope="col">Terms</th><th scope="col" class="n">Chats</th><th scope="col" class="n">Windows</th><th scope="col">Revoked</th></tr></thead><tbody>${rows}</tbody></table></div>` : "<span>Nobody has shared a chat yet.</span>"}
-    ${inboxLine(d.contrib.inbox)}<span class="sub">Chats shared from the app wait in an inbox, are read by the local reader and land in the pool &ldquo;Chats shared from the Hermit app by contributors&rdquo;. Tick that pool for a rater to let them see these chats. A revoked install has nothing left in the queue.</span></span></div>`;
+    ${inboxLine(d.contrib.inbox)}${workerKeyHTML(d.contrib.inbox)}<span class="sub">Chats shared from the app wait in an inbox, are read by the local reader and land in the pool &ldquo;Chats shared from the Hermit app by contributors&rdquo;. Tick that pool for a rater to let them see these chats. A revoked install has nothing left in the queue.</span></span></div>`;
 }
 function outboxHTML(d) {
   if (!S.me || !S.me.contribute || !d.contrib) return "";
@@ -584,6 +588,11 @@ function outboxHTML(d) {
     <span class="sub">With no mail server set (HERMIT_SMTP_HOST), nothing is sent: each mail waits here so you can copy it. Invite mails hold a sign-in link, so clear them once you have sent them.</span></span></div>`;
 }
 function wireOutbox() {
+  if ($("#wkshow")) $("#wkshow").onclick = async () => {
+    try { const d = await api("/api/teach/worker-key"); $("#wkval").textContent = d.key; $("#wkcopy").hidden = false; $("#wkshow").hidden = true;
+      $("#wkcopy").onclick = async () => { try { await navigator.clipboard.writeText(d.key); $("#wkcopy").textContent = "Copied"; } catch (e) { $("#wkcopy").textContent = "Select the key and copy it"; } }; }
+    catch (e) { $("#wkval").textContent = "The key is not available."; }
+  };
   const box = (S.tdata && S.tdata.outbox) || [];
   document.querySelectorAll("[data-mcopy]").forEach((x) => (x.onclick = async () => {
     const [n, f] = x.dataset.mcopy.split(":"), text = (box[+n] || {})[f] || "";

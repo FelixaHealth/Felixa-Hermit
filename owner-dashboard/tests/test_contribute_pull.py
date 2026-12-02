@@ -427,3 +427,15 @@ class Config(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WorkerKeyScreen(Pull):
+    def test_only_the_owner_reads_the_key(self):
+        s, d, _ = self.call("GET", "/api/teach/worker-key", headers=self.owner()); self.assertEqual((s, d["key"]), (200, WKEY))
+        self.assertEqual(self.call("GET", "/api/teach/worker-key", headers=self.rater())[0], 404)
+        self.assertEqual(self.call("GET", "/api/teach/worker-key")[0], 401)
+
+    def test_no_key_screen_in_local_mode_or_with_no_key(self):
+        config.CONTRIB_WORKER = "local"; self.assertEqual(self.call("GET", "/api/teach/worker-key", headers=self.owner())[0], 404)
+        config.CONTRIB_WORKER = "pull"; config.WORKER_KEY = ""; self.assertEqual(self.call("GET", "/api/teach/worker-key", headers=self.owner())[0], 404)
+
