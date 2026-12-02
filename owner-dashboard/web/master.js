@@ -63,37 +63,39 @@
     openai_login: () => { const n = 'http://www.w3.org/2000/svg', v = document.createElementNS(n, 'svg'); v.setAttribute('viewBox', '0 0 24 24'); v.setAttribute('width', '14'); v.setAttribute('height', '14'); v.setAttribute('aria-hidden', 'true');
       const p = document.createElementNS(n, 'path'); p.setAttribute('d', 'M12 2.8l7.6 4.4v9.6L12 21.2l-7.6-4.4V7.2zM12 2.8v18.4M4.4 7.2l15.2 9.6M19.6 7.2L4.4 16.8'); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '1.8'); p.setAttribute('stroke-linejoin', 'round'); v.append(p); return v; }};
   const aiIcon = (key, name) => ICONS[key] || (() => h('b', {}, name.charAt(0)));        // an AI added later gets its first letter until it has its own icon
-  function signin(key, r) {                              // the sign-in steps appear under the row, no pop-up
-    const box = clear($('csign-' + key)); box.hidden = false;
-    if (!r.started) { box.append(h('span', {}, r.note)); return; }
-    const link = r.url ? h('a', {class: 'ibtn claude', href: r.url, target: '_blank', rel: 'noopener'}, '1. Open sign-in') : h('span', {}, 'Starting. Press Reconnect again.');
-    if (!r.paste) { box.append(link, r.code ? h('span', {}, 'Then type this code: ', h('b', {class: 'ecode'}, r.code)) : h('span', {}, r.note), h('button', {class: 'ibtn', onclick: () => ollama(true)}, 'Done')); return; }
-    const inp = h('input', {type: 'text', placeholder: 'Paste the code', autocomplete: 'off', 'aria-label': 'Sign-in code'}), msg = h('span', {class: 'note'});
-    box.append(link, inp, h('button', {class: 'ibtn pri', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; msg.textContent = 'Checking…';
-      try { const d = await post('/api/reader/' + key + '/code', {code: inp.value}); msg.textContent = d.note; if (d.ok) setTimeout(() => ollama(true), 800); } catch (x) { msg.textContent = 'Could not check the code.'; }
-      b.disabled = false; }}, '2. Connect'), msg);
+  const crab = () => h('img', {src: 'hermit-emblem.png', alt: '', width: 34, height: 34});
+  function signin(key, name, r) {                         // the sign-in steps open in one strip under the tiles, no pop-up
+    const box = clear($('aisign')); box.hidden = false;
+    const close = h('button', {class: 'ibtn', title: 'Close', onclick: () => { box.hidden = true; ollama(); }}, 'Close');
+    if (!r.started) { box.append(h('b', {}, name), h('span', {class: 'grow'}, r.note), close); return; }
+    const link = r.url ? h('a', {class: 'ibtn claude', href: r.url, target: '_blank', rel: 'noopener'}, '1  Open sign-in') : h('span', {}, 'Starting. Press Reconnect again.');
+    if (!r.paste) { box.append(h('b', {}, name), link, r.code ? h('span', {}, '2  Type this code there: ', h('b', {class: 'ecode'}, r.code)) : h('span', {}, r.note), h('span', {class: 'grow'}), h('button', {class: 'ibtn pri', onclick: () => { box.hidden = true; ollama(); }}, 'Done')); return; }
+    const inp = h('input', {type: 'text', placeholder: 'Paste the code from the page', autocomplete: 'off', 'aria-label': 'Sign-in code'}), msg = h('span', {class: 'note'});
+    box.append(h('b', {}, name), link, h('span', {}, '2'), inp, h('button', {class: 'ibtn pri', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; msg.textContent = 'Checking…';
+      try { const d = await post('/api/reader/' + key + '/code', {code: inp.value}); msg.textContent = d.note; if (d.ok) setTimeout(() => { box.hidden = true; ollama(); }, 900); } catch (x) { msg.textContent = 'Could not check the code.'; }
+      b.disabled = false; }}, 'Connect'), msg, h('span', {class: 'grow'}), close);
   }
   let engSeq = 0;
-  async function ollama(force) {
-    const my = ++engSeq, items = [];                        // the rows are built first and swapped in at once, so two overlapping refreshes can never show the rows twice
+  async function ollama() {
+    const my = ++engSeq;                                   // the tiles are built first and swapped in at once, so overlapping refreshes never double them
     try {
       const e = await api('/api/engines');
       if (my !== engSeq) return;
-      const row = (st, name, text, btn, ic) => h('div', {class: 'erow ' + (st === 'on' ? 'on' : 'off')}, h('span', {class: 'eic'}, ic), h('span', {}, h('b', {}, name + ' '), text), btn || h('span', {}));
-      const crab = () => h('img', {src: 'hermit-emblem.png', alt: '', width: 22, height: 22});
+      const tile = (key, name, on, hint, full, icon, btn) => h('div', {class: 'tile ' + (on ? 'on' : 'off'), title: full || ''},
+        h('span', {class: 'eic big'}, icon), h('div', {class: 'tt'}, h('b', {}, name), h('span', {class: 'tstat'}, on ? 'Connected' : 'Not connected')), h('p', {class: 'th'}, hint), btn || h('span', {}));
+      const items = [];
       const he = e.hermit_engine;
-      items.push(row(he.state, 'Hermit engine', he.state === 'on' ? 'on, ' + he.model : he.advice,
-        he.state === 'on' ? null : h('button', {class: 'ibtn claude', title: 'Start the Hermit engine again', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; try { await post('/api/ollama/fix', {}); } catch (x) {} setTimeout(() => ollama(true), 1500); }}, crab(), ' Reconnect'), crab()));
+      items.push(tile('hermit', 'Hermit engine', he.state === 'on', he.state === 'on' ? he.model : 'Runs on your Mac. Not linked to this server yet.', he.advice, crab(),
+        he.state === 'on' ? null : h('button', {class: 'ibtn claude', title: 'Start the Hermit engine again', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; try { await post('/api/ollama/fix', {}); } catch (x) {} setTimeout(ollama, 1500); }}, 'Reconnect')));
       for (const c of e.list.filter(x => x.kind === 'login')) {
-        const key = c.key, name = c.label;
-        items.push(row(c.state, name, c.state === 'on' ? 'on (testing only)' : c.advice,
-          c.state === 'on' || !c.installed ? null : h('button', {class: 'ibtn claude', title: 'Sign in again', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; try { signin(key, await post('/api/reader/' + key + '/reconnect', {})); } catch (x) {} b.disabled = false; }}, aiIcon(key, name)(), ' Reconnect'), aiIcon(key, name)()),
-          h('div', {class: 'erow2', id: 'csign-' + key, hidden: true}));
+        const on = c.state === 'on';
+        items.push(tile(c.key, c.label, on, on ? 'Testing only' : !c.installed ? 'The command is missing on this server.' : !c.logged_in ? 'Signed out. Press Reconnect.' : 'Switched off.', c.advice, aiIcon(c.key, c.label)(),
+          on || !c.installed ? null : h('button', {class: 'ibtn claude', title: 'Sign in again', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; try { signin(c.key, c.label, await post('/api/reader/' + c.key + '/reconnect', {})); } catch (x) {} b.disabled = false; }}, 'Reconnect')));
       }
       clear($('ollama')).append(...items);
-    } catch (e) { if (e.message !== 'signed out' && my === engSeq) clear($('ollama')).append(h('span', {class: 'dot bad'}), h('span', {}, 'Could not check the engines.')); }
+    } catch (e) { if (e.message !== 'signed out' && my === engSeq) clear($('ollama')).append(h('span', {class: 'note'}, 'Could not check the AI connections.')); }
   }
-  setInterval(() => { if (!document.hidden && $('ollama') && !document.querySelector('.erow2:not([hidden])')) ollama(); }, 30000);
+  setInterval(() => { if (!document.hidden && $('ollama')) ollama(); }, 30000);
   async function fleet() {
     const f = await api('/api/fleet'), box = clear($('fleet')), max = Math.max(1, ...f.versions.map(v => v.workplaces));
     const bar = (list, kind) => list.map(v => {

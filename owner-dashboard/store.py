@@ -107,6 +107,17 @@ def list_users(org_id):
         return [dict(r) for r in c.execute("SELECT email, role FROM memberships WHERE org_id=? ORDER BY email", (org_id,))]
 
 # ---- people management (members, roles, sign-in reset, audit)
+_AI_NAMES = {"claude": "Claude login", "openai": "OpenAI login"}
+_AI_DOES = {"reconnect": "sign-in started", "code": "code sent", "connected": "connected", "signed_out": "signed out"}
+
+def plain_action(action):
+    """A few audit actions in plain words for the activity list; any other action is shown as it is."""
+    a = str(action or "")
+    if a == "ollama.fix": return "Hermit engine restart tried"
+    m = re.fullmatch(r"(\w+?)_login\.(\w+)", a)
+    if m and m.group(2) in _AI_DOES: return f"{_AI_NAMES.get(m.group(1), m.group(1).capitalize() + ' login')} {_AI_DOES[m.group(2)]}"
+    return a
+
 def audit(actor, action, org_id=None, target=None):
     with db() as c:
         c.execute("INSERT INTO audit(ts,actor,action,org_id,target) VALUES(?,?,?,?,?)", (int(time.time()), actor, action, org_id, target))
@@ -497,7 +508,7 @@ def activity(days=30):
         for r in c.execute("SELECT a.ts, a.actor, a.action, o.name org FROM audit a LEFT JOIN orgs o ON o.id=a.org_id ORDER BY a.ts DESC LIMIT 40"):
             app = r["action"] == "app.login"
             feed.append({"ts": r["ts"], "kind": "login" if r["action"] in ("login", "app.login") else "change", "organization": r["org"],
-                         "text": ("Someone signed in to the app with the access code" if app else f"{r['actor']} signed in" if r["action"] == "login" else f"{r['actor']}: {r['action']}")})
+                         "text": ("Someone signed in to the app with the access code" if app else f"{r['actor']} signed in" if r["action"] == "login" else f"{r['actor']}: {plain_action(r['action'])}")})
     feed.sort(key=lambda x: -x["ts"])
     wkn = lambda a: len([t for t in a if t >= wk])
     return {"days": days, "installs": len(ins), "first_opens": len(fo), "downloads": len(dls), "installs_week": wkn(ins), "downloads_week": wkn(dls),
