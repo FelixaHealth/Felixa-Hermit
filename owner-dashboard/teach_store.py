@@ -66,6 +66,7 @@ def conn():
     CREATE TABLE IF NOT EXISTS raters(email TEXT PRIMARY KEY, rid TEXT NOT NULL UNIQUE, created INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS pattern_answers(item_id TEXT NOT NULL REFERENCES items(id) ON DELETE CASCADE, teacher TEXT NOT NULL, patterns TEXT NOT NULL,
         ms INTEGER NOT NULL DEFAULT 0, ts INTEGER NOT NULL, PRIMARY KEY(item_id, teacher));
+    CREATE TABLE IF NOT EXISTS rater_agreements(email TEXT NOT NULL, ts INTEGER NOT NULL, version TEXT NOT NULL, PRIMARY KEY(email, version));
     """)
     for col, ddl in (("stages", "TEXT NOT NULL DEFAULT '[]'"), ("lang", "TEXT NOT NULL DEFAULT ''"),
                      ("gold", "TEXT"),                                          # the owner's known answer (calibration items); never sent to raters
@@ -663,8 +664,22 @@ def pool_of(item_id: str, source: str) -> str:
     if source == "real":                       # the owner's chats win even if the id looks public
         if re.fullmatch(r"w[0-9a-f]{24}", item_id):          # a content-hash id (teach_ingest.window_id): one pool for every chat added this way
             return "real:imports"
+        if re.fullmatch(r"app-[0-9a-f]{24}", item_id):       # a chat shared from the Hermit app by a contributor (contribute.py)
+            return "real:app"
         return "real:" + (item_id.rsplit("_", 1)[0] if re.search(r"_\d+$", item_id) else item_id)
     return "public" if item_id.startswith("weak_") else "sample"
+
+
+def delete_item(item_id: str, c=None) -> bool:
+    """Removes one item and every answer, skip and pattern answer given to it, in one transaction. Pass the caller's connection `c` to join its transaction. Returns False when there was no such item."""
+    def go(c):
+        for t in ("answers", "skips", "pattern_answers"):
+            c.execute(f"DELETE FROM {t} WHERE item_id=?", (item_id,))
+        return c.execute("DELETE FROM items WHERE id=?", (item_id,)).rowcount > 0
+    if c is not None:
+        return go(c)
+    with db() as c2:
+        return go(c2)
 
 
 def _migrate_pools(c):
@@ -706,6 +721,8 @@ def pool_catalog() -> list[dict]:
     with db() as c:
         rows = c.execute("SELECT id, source, created FROM items").fetchall()
     seen: dict = {"sample": {"n": 0, "ts": 0}, "public": {"n": 0, "ts": 0}}
+    if config.CONTRIBUTE:
+        seen["real:app"] = {"n": 0, "ts": 0}                  # always listed while contributions are on, so the owner can grant it before the first chat arrives
     for r in rows:
         k = pool_of(r["id"], r["source"])
         d = seen.setdefault(k, {"n": 0, "ts": r["created"]})
@@ -715,6 +732,7 @@ def pool_catalog() -> list[dict]:
         if k == "sample": name = "Practice chats"
         elif k == "public": name = "Public chats"
         elif k == "real:imports": name = "My chats added from files or the app"
+        elif k == "real:app": name = "Chats shared from the Hermit app by contributors"
         else: name = f"My chat: {time.strftime('%Y-%m-%d', time.gmtime(d['ts']))} {k[5:]}"
         out.append({"pool": k, "name": name, "chats": d["n"]})
     out.sort(key=lambda x: (x["pool"] not in ("sample", "public"), x["pool"] != "sample", x["pool"]))

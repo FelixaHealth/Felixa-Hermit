@@ -545,6 +545,7 @@ function toolsHTML() {
   const pct = (k) => Math.round(100 * (sh[k] || 0)) + "%";
   return `<section class="panel tools" aria-labelledby="sethead"><h2 id="sethead">Set-up</h2>
    ${ratersHTML(d)}
+   ${contribHTML(d)}${outboxHTML(d)}
    <div class="trow"><b>Language</b><span>${st.english_only ? `English only: ${st.english} chats to teach, ${st.other_languages} in other languages are waiting. <button class="b chg" id="langall">Also teach other languages</button>` : `All languages, English first (${st.english} English, ${st.other_languages} other). <button class="b chg" id="langen">English only</button>`}</span></div>
    <div class="trow"><b>Order</b><span>${st.real_first ? `Your own chats (added from files) come first. <button class="b chg" id="rfoff">Sample chats first again</button>` : `Sample chats come first. <button class="b chg" id="rfon">Show my own chats first</button>`}</span></div>
    <div class="trow"><b>Queue</b><span>${st.items} chats (${st.sample} sample, ${st.real} real) · ${st.disagreements} where the readers differ · ${st.held_out} held out · ${st.left_for_others || 0} left for someone else</span></div>
@@ -557,13 +558,43 @@ function poolLabel(p) { return p.pool.startsWith("real:") ? `${p.name} (${p.chat
 function poolBoxes(pools, have, attr, idp) {
   return pools.map((p, i) => `<label class="chk pbox" for="${idp}${i}"><input type="checkbox" id="${idp}${i}" ${attr}="${esc(p.pool)}" ${have.includes(p.pool) ? "checked" : ""}><span>${esc(poolLabel(p))}</span></label>`).join("");
 }
+/* ---------- contributors and the outbox (owner only; the server answers only while HERMIT_CONTRIBUTE=1) ---------- */
+const INVITE_NOTE = { sent: "Invite e-mailed", outbox: "Invite is in the outbox, not sent", failed: "E-mail failed, the invite is in the outbox" };
+const inviteNote = (r) => (r.invite_mail && INVITE_NOTE[r.invite_mail] ? ` · <span class="mnote ${esc(r.invite_mail)}">${INVITE_NOTE[r.invite_mail]}</span>` : "");
+const day = (t) => (t ? new Date(t * 1000).toISOString().slice(0, 10) : "");
+function contribHTML(d) {
+  if (!S.me || !S.me.contribute || !d.contrib) return "";
+  const rows = d.contrib.installs.map((i) => `<tr${i.revoked_at ? ' class="revoked"' : ""}><th scope="row" class="mono">${esc(i.install_id)}</th><td>${day(i.consented_at)}</td><td>${esc(i.terms_version)}</td><td class="n">${i.chats}</td><td class="n">${i.windows}</td><td>${i.revoked_at ? "Revoked " + day(i.revoked_at) : "No"}</td></tr>`).join("");
+  return `<div class="trow"><b>Contributors</b><span>${rows ? `<div class="tblw ctable"><table><caption class="vh">People who share chats from the app</caption><thead><tr><th scope="col">Install</th><th scope="col">Consented</th><th scope="col">Terms</th><th scope="col" class="n">Chats</th><th scope="col" class="n">Windows</th><th scope="col">Revoked</th></tr></thead><tbody>${rows}</tbody></table></div>` : "<span>Nobody has shared a chat yet.</span>"}
+    <span class="sub">Chats shared from the app wait in an inbox, are read by the local reader and land in the pool &ldquo;Chats shared from the Hermit app by contributors&rdquo;. Tick that pool for a rater to let them see these chats. A revoked install has nothing left in the queue.</span></span></div>`;
+}
+function outboxHTML(d) {
+  if (!S.me || !S.me.contribute || !d.contrib) return "";
+  const box = d.outbox || [];
+  const ST = { outbox: "Not sent", failed: "Sending failed" };
+  const items = box.map((m, n) => `<li class="mbox"><div class="mtop"><b>${esc(m.subject)}</b> <span class="rstat ${m.status === "failed" ? "removed" : "invited"}">${ST[m.status] || esc(m.status)}</span></div>
+      <div class="rsub">To ${esc(m.to)} · ${esc(m.kind)} · ${day(m.created)}</div>
+      <details><summary>Show the message</summary><pre class="mbody" tabindex="0">${esc(m.body)}</pre></details>
+      <div class="racts"><button class="b chg" data-mcopy="${n}:body" aria-label="Copy the message &ldquo;${esc(m.subject)}&rdquo;">Copy message</button><button class="b chg" data-mcopy="${n}:to" aria-label="Copy the address ${esc(m.to)}">Copy address</button><button class="b chg" data-mcopy="${n}:subject" aria-label="Copy the subject">Copy subject</button></div></li>`).join("");
+  return `<div class="trow"><b>Outbox</b><span>${box.length ? `<ul class="raterlist" aria-label="Mails waiting in the outbox">${items}</ul><button class="b chg" id="outclear">Clear the outbox</button>` : "<span>The outbox is empty.</span>"}
+    <span class="sub">With no mail server set (HERMIT_SMTP_HOST), nothing is sent: each mail waits here so you can copy it. Invite mails hold a sign-in link, so clear them once you have sent them.</span></span></div>`;
+}
+function wireOutbox() {
+  const box = (S.tdata && S.tdata.outbox) || [];
+  document.querySelectorAll("[data-mcopy]").forEach((x) => (x.onclick = async () => {
+    const [n, f] = x.dataset.mcopy.split(":"), text = (box[+n] || {})[f] || "";
+    try { await navigator.clipboard.writeText(text); S.msg = "Copied."; } catch (e) { S.msg = "Could not copy. Open the message and select the text."; }
+    const t = document.querySelector(".toast"); if (t) t.textContent = S.msg;
+  }));
+  if ($("#outclear")) $("#outclear").onclick = async () => { if (!confirm("Clear the outbox? Mails that were not sent are deleted.")) return; try { const d = await api("/api/teach/outbox/clear", {}); S.msg = "Cleared " + d.cleared + (d.cleared === 1 ? " mail." : " mails."); await loadTools(); } catch (e) { S.msg = e.message; render(); } };
+}
 function ratersHTML(d) {
   const pools = d.pools || [], inv = S.inv || (S.inv = { email: "", pools: ["sample"] });
   const SL = { invited: "Invited, not yet signed in", active: "Active", removed: "Removed, answers kept" };
   const rows = (d.raters || []).filter((r) => r.rater_id !== d.owner_rater_id).map((r, n) => {
     const who = esc(r.email), live = r.status !== "removed";
     return `<li class="rcard" aria-label="Rater ${esc(r.rater_id)}"><div class="rtop"><b class="rid2">${esc(r.rater_id)}</b> <span class="remail">${who}</span> <span class="rstat ${esc(r.status)}">${SL[r.status] || ""}</span></div>
-      <div class="rsub">${r.answered} ${r.answered === 1 ? "chat" : "chats"} answered</div>
+      <div class="rsub">${r.answered} ${r.answered === 1 ? "chat" : "chats"} answered${inviteNote(r)}</div>
       ${live ? `<fieldset class="rpools"><legend>Chats ${who} can see</legend>${poolBoxes(pools, r.pools || [], "data-pool", "rp" + n + "_")}</fieldset>
       <div class="racts"><button class="b chg" data-link="${who}" aria-label="New invite link for ${who}. This also resets their password and authenticator." title="Replaces the old link and resets their password and authenticator">New invite link</button><button class="b chg rm" data-rm="${who}" aria-label="Remove ${who}">Remove</button></div>` : ""}</li>`;
   }).join("");
@@ -576,11 +607,18 @@ function ratersHTML(d) {
      <button class="b chg" id="invbtn" type="submit">Create invite</button>
      <span class="sub">No password is made for the person and none is put in the link. The link lets them choose their own.</span></form>${link}</span></div>`;
 }
-async function loadTools() { const [stats, t] = await Promise.all([api("/api/teach/stats"), api("/api/teach/raters")]); S.tdata = { stats, teachers: t.teachers, raters: t.raters, pools: t.pools || [], owner_rater_id: t.owner_rater_id }; render(); }
+async function loadTools() {
+  const [stats, t] = await Promise.all([api("/api/teach/stats"), api("/api/teach/raters")]);
+  S.tdata = { stats, teachers: t.teachers, raters: t.raters, pools: t.pools || [], owner_rater_id: t.owner_rater_id };
+  if (S.me && S.me.contribute) {                       // only when the master has contributions on
+    try { const [c, o] = await Promise.all([api("/api/teach/contributors"), api("/api/teach/outbox")]); S.tdata.contrib = c; S.tdata.outbox = o.messages || []; } catch (e) { S.tdata.contrib = null; S.tdata.outbox = []; }
+  }
+  render();
+}
 function wireTools() {
-  wireAdd();
+  wireAdd(); wireOutbox();
   document.querySelectorAll("[data-rm]").forEach((x) => (x.onclick = async () => { if (!confirm("Remove " + x.dataset.rm + "? Their answers are kept.")) return; try { await api("/api/teach/raters/remove", { email: x.dataset.rm }); S.msg = "Removed."; await loadTools(); } catch (e) { S.msg = e.message; render(); } }));
-  document.querySelectorAll("[data-link]").forEach((x) => (x.onclick = async () => { try { const d = await api("/api/teach/raters/link", { email: x.dataset.link }); S.invite = d.link || ""; S.msg = "New link made for " + x.dataset.link + ". It replaces the old one."; await loadTools(); const b = $("#invlink"); if (b) b.focus(); } catch (e) { S.msg = e.message; render(); } }));
+  document.querySelectorAll("[data-link]").forEach((x) => (x.onclick = async () => { try { const d = await api("/api/teach/raters/link", { email: x.dataset.link }); S.invite = d.link || ""; S.msg = "New link made for " + x.dataset.link + ". It replaces the old one." + (d.emailed === "sent" ? " It was e-mailed." : d.emailed ? " The mail is in the outbox." : ""); await loadTools(); const b = $("#invlink"); if (b) b.focus(); } catch (e) { S.msg = e.message; render(); } }));
   document.querySelectorAll("[data-pool]").forEach((x) => (x.onchange = async () => {
     const li = x.closest("li"), email = li.querySelector("[data-rm]").dataset.rm, pools = [...li.querySelectorAll("[data-pool]")].filter((c) => c.checked).map((c) => c.dataset.pool);
     try { await api("/api/teach/raters/pools", { email, pools }); S.msg = "Saved. " + email + " can now see " + (pools.length || "no") + (pools.length === 1 ? " group of chats." : " groups of chats."); await loadTools(); } catch (e) { S.msg = e.message; await loadTools(); }
@@ -594,7 +632,7 @@ function wireTools() {
     ev.preventDefault();
     try {
       const d = await api("/api/teach/raters", { email: $("#inv").value.trim(), pools: S.inv.pools });
-      S.invite = d.link || ""; S.msg = d.added ? "Added. That person already has an account and signs in as usual. Use New invite link if they need a link." : "Invite created. Copy the link below.";
+      S.invite = d.link || ""; S.msg = d.added ? "Added. That person already has an account and signs in as usual. Use New invite link if they need a link." : "Invite created. " + (d.emailed === "sent" ? "The invite was e-mailed. The link is below too." : d.emailed === "outbox" ? "No mail server is set, so the invite is in the outbox below. Copy the link or the mail." : d.emailed === "failed" ? "The e-mail could not be sent. It is in the outbox below." : "Copy the link below.");
       S.inv = { email: "", pools: ["sample"] }; await loadTools(); const b = $("#invlink"); if (b) b.focus();
     } catch (e) { S.msg = e.message; render(); }
   };
@@ -807,9 +845,31 @@ async function go() {
 }
 window.addEventListener("hashchange", go);
 
+/* ---------- the raters' confidentiality agreement: once, before any chat is shown ---------- */
+function agreementGate() {
+  return new Promise((resolve) => {
+    const a = S.me.agreement || { text: "", version: "" };
+    const paras = esc(a.text).split(/\n{2,}/).map((x) => /^\s*#\s/.test(x) ? `<h2 id="agt">${x.replace(/^\s*#\s*/, "")}</h2>` : /^\s*1\./.test(x) ? `<ol class="agl">${x.split(/\n/).map((l) => `<li>${l.replace(/^\s*\d+\.\s*/, "")}</li>`).join("")}</ol>` : `<p>${x}</p>`).join("");
+    $("#app").innerHTML = `<div class="agwrap"><div class="agmodal" role="dialog" aria-modal="true" aria-labelledby="agt" aria-describedby="agbody"><div id="agbody" class="agtext">${paras.includes('id="agt"') ? paras : `<h2 id="agt">Confidentiality agreement</h2>${paras}`}</div>
+      <label class="chk agchk" for="agok"><input type="checkbox" id="agok"><span>I have read this and I agree to keep every chat confidential.</span></label>
+      <div class="ageerr" id="agerr" role="alert"></div>
+      <button class="b agbtn" id="agbtn" type="button" disabled>I agree and continue</button></div></div>`;
+    const ok = $("#agok"), btn = $("#agbtn");
+    ok.onchange = () => { btn.disabled = !ok.checked; };
+    btn.onclick = async () => {
+      btn.disabled = true;
+      try { await api("/api/teach/agree", { accept: true, version: a.version }); S.me.needs_agreement = false; delete S.me.agreement; resolve(); }
+      catch (e) { $("#agerr").textContent = e.message; btn.disabled = !ok.checked; }
+    };
+    const first = document.querySelector(".agmodal h2"); if (first) { first.setAttribute("tabindex", "-1"); first.focus(); }
+  });
+}
+
 (async () => {
   try {
-    S.me = await api("/api/teach/me"); await ensureLib();
+    S.me = await api("/api/teach/me");
+    if (S.me.needs_agreement) await agreementGate();            // nothing is loaded or shown before this: Play and the rating screen start after it
+    await ensureLib();
     const [v, tab] = viewFromHash(); S.view = v; if (tab) S.tab = tab;
     if (v === "round") await TeachPlay.open(); else await load();
     if (v === "lab") await TeachLab.open(); else if (v === "dash") await TeachDash.open();

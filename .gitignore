@@ -17,3 +17,10 @@ __pycache__/
 # the owner's name roster (real names): never commit
 name_roster.json
 **/name_roster.json
+
+# the master's local settings and its mail outbox: never commit
+owner-dashboard/master.env
+owner-dashboard/*.env
+!owner-dashboard/master.env.example
+**/data/outbox/
+data/outbox/

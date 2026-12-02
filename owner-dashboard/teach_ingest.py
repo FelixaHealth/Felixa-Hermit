@@ -129,11 +129,11 @@ def choose_readers(use_claude: bool) -> tuple[str, str]:
 NAME = {"ollama": "ollama", "claude_cli": "claude", "rules": "rules"}
 
 
-def window_id(win: list[dict]) -> str:
+def window_id(win: list[dict], prefix: str = "w") -> str:
     """A stable id from the masked content of one window: the same chat sent twice (from a file or from the app) gives the same ids, so the store refuses the second copy,
     and held_out (decided by the id) never changes for a window."""
     raw = json.dumps([[m["who"], m["text"]] for m in win], ensure_ascii=False, separators=(",", ":"))
-    return "w" + hashlib.sha256(raw.encode()).hexdigest()[:24]
+    return prefix + hashlib.sha256(raw.encode()).hexdigest()[:24]
 
 
 def run(job: dict, name: str, data: bytes, use_claude: bool, agree_share: float = 0.10) -> None:
@@ -144,9 +144,10 @@ def run(job: dict, name: str, data: bytes, use_claude: bool, agree_share: float 
     process(job, f["messages"], use_claude, agree_share)
 
 
-def process(job: dict, msgs: list[dict], use_claude: bool, agree_share: float = 0.10) -> None:
+def process(job: dict, msgs: list[dict], use_claude: bool, agree_share: float = 0.10, id_prefix: str = "w", on_item=None) -> None:
     """Masks the messages ([{who, text, at}]), cuts windows, reads each with two readers, queues, and fills `job` (state, counts) as it goes.
-    Used by the file import and by 'Add to Teach queue' in the Hermit app."""
+    Used by the file import, by 'Add to Teach queue' in the Hermit app and by contributed chats (contribute.py, id_prefix "app-", which puts the windows in pool real:app).
+    on_item(item_id), when given, is called for every window that is in the queue after this chat (new or already there), right after it is stored."""
     job.update(state="reading", step="file")
     if not msgs:
         raise RuntimeError("The file has no messages in it.")
@@ -159,8 +160,11 @@ def process(job: dict, msgs: list[dict], use_claude: bool, agree_share: float = 
     wins = windows(msgs)
     if not wins:
         raise RuntimeError(f"No chat in the file has {MIN_WINDOW} messages or more.")
-    ids = [window_id(w) for w in wins]
+    ids = [window_id(w, id_prefix) for w in wins]
     if all(T.get_item(i) for i in ids):                              # nothing new: say so before any reader runs
+        for i in ids:
+            if on_item:
+                on_item(i)
         job.update(windows=len(wins), added=0, differ=0, agreed_in_sample=0, skipped=0, held_out=0, duplicates=len(wins), already_in_queue=True, state="done", step="done")
         return
     ka, kb = choose_readers(use_claude)
@@ -184,4 +188,6 @@ def process(job: dict, msgs: list[dict], use_claude: bool, agree_share: float = 
                         NAME[ka], NAME[kb], consent=True, stages=it["stages"])
         added += ok
         held += ok and R.held_out(it["id"])
+        if on_item:
+            on_item(it["id"])
     job.update(state="done", step="done", added=added, differ=differ, agreed_in_sample=len(picked) - differ, skipped=len(items) - len(picked), held_out=held, duplicates=len(picked) - added, already_in_queue=False)
