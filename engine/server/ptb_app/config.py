@@ -222,3 +222,16 @@ def helper_programs() -> bool:
     """May the server start the two system programs above? Default yes; PTB_HELPER_PROGRAMS=0 (or false, no, off) says no."""
     if HELPER_PROGRAMS is not None: return HELPER_PROGRAMS
     return (os.getenv("PTB_HELPER_PROGRAMS") or "1").strip().lower() not in ("0", "false", "no", "off")
+
+
+def master_url() -> str | None:
+    """The one address of the Hermit master (PTB_MASTER_URL) that the app may send chats to when the person has agreed, as an origin (scheme and host, no path). Only https, or http for this computer (127.0.0.1 or localhost), is accepted; anything else counts as not set. Unset: None, and nothing about contributing changes."""
+    from urllib.parse import urlsplit
+    raw = (os.getenv("PTB_MASTER_URL") or "").strip()
+    if not raw: return None
+    try: u = urlsplit(raw); host = u.hostname or ""; port = u.port
+    except ValueError: return None
+    local = host in ("127.0.0.1", "localhost")
+    if u.scheme != "https" and not (u.scheme == "http" and local): return None
+    if not host or u.username or u.password: return None
+    return f"{u.scheme}://{'[' + host + ']' if ':' in host else host}" + (f":{port}" if port else "")
