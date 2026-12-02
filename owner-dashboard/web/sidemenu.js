@@ -22,6 +22,7 @@
     gear: "M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.4-2.3 1a7.6 7.6 0 0 0-2.6-1.5L14 2.6h-4l-.5 2.5A7.6 7.6 0 0 0 6.9 6.6l-2.3-1-2 3.4 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.4 2.3-1a7.6 7.6 0 0 0 2.6 1.5l.5 2.5h4l.5-2.5a7.6 7.6 0 0 0 2.6-1.5l2.3 1 2-3.4z",
     key: "M14.5 9.5a4.5 4.5 0 1 1-1.3-3.2L21 14.1V17h-2.9v-1.7h-1.7V13.6h-1.7L11 11.9",
     out: "M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9",
+    apps: "M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5",
     chev: "M9 6l6 6-6 6",
     fold: "M15 6l-6 6 6 6",
     burger: "M4 7h16M4 12h16M4 17h16",
@@ -36,6 +37,7 @@
     const groups = [];
     if (owner) groups.push({ k: "master", label: "Hermit Master", icon: ICON.master, href: "/", items: [["master", "Master", "/#master"], ["price", "Price", "/#price"], ["models", "Models", "/#models"], ["distribution", "Distribution", "/#distribution"]] });
     else groups.push({ k: "master", label: "Dashboard", icon: ICON.master, href: "/", items: [] });
+    if (owner) groups.push({ k: "apps", label: "Apps", icon: ICON.apps, items: [["hermit", "Hermit app", "/#app-hermit"], ["community", "Community Health", "/#app-community"]] });      // the customer apps: Hermit opens as an organization, Community Health is not online yet
     if (owner) groups.push({ k: "lab", label: "Training Lab", icon: ICON.lab, href: "/teach.html", items: [["overview", "Home", "/teach.html#overview"], ["play", "Play", "/teach.html#play"], ["rate", "Rate chats", "/teach.html#rate"], ["data", "Chats and raters", "/teach.html#data"], ["dashboard", "Results", "/teach.html#dashboard"]] });
     else if (teacher) groups.push({ k: "lab", label: "Training Lab", icon: ICON.lab, href: "/teach.html", items: [["overview", "Home", "/teach.html#overview"], ["play", "Play", "/teach.html#play"], ["rate", "Rate chats", "/teach.html#rate"]] });
     if (!owner && !(me && me.orgs && me.orgs.length) && teacher) groups.shift();      // a rater who has no organization sees only the Training Lab
@@ -69,7 +71,7 @@
     menu.querySelectorAll("[aria-current]").forEach((n) => n.removeAttribute("aria-current"));
     menu.querySelectorAll(".here").forEach((n) => n.classList.remove("here"));
     const RESULTS = ["dashboard", "accuracy", "marks", "models", "study"];
-    const want = h.page === "lab" ? (RESULTS.includes(h.hash) ? "lab:dashboard" : h.hash === "play" ? "lab:play" : h.hash === "rate" ? "lab:rate" : h.hash === "data" ? "lab:data" : "lab:overview")
+    const want = h.page === "master" && h.hash.startsWith("app-") ? "apps:" + h.hash.slice(4) : h.page === "lab" ? (RESULTS.includes(h.hash) ? "lab:dashboard" : h.hash === "play" ? "lab:play" : h.hash === "rate" ? "lab:rate" : h.hash === "data" ? "lab:data" : "lab:overview")
       : h.page === "master" ? "master:" + (["price", "models", "distribution"].includes(h.hash) ? h.hash : "master") : "";
     let a = want && menu.querySelector(`a[data-k="${want}"]`);
     if (!a && h.page === "lab") a = menu.querySelector('a[data-k="lab:overview"]');                // a rater has no Results or Chats and raters: those routes open Home
@@ -125,6 +127,30 @@
     });
     d.showModal(); cur.focus();
   }
+  async function openAsDialog() {                          // "Open as...": pick an organization; the Hermit app opens in a new tab signed in as it (an owner preview, counted for that organization)
+    let d = document.getElementById("hsm-open"); if (d) d.remove();
+    const msg = el("p", { class: "msg", role: "status", "aria-live": "polite" }, "Loading organizations…"), list = el("div", { class: "hsm-opts" });
+    const close = el("button", { type: "button" }, "Close");
+    d = el("dialog", { class: "hsm-dlg", id: "hsm-open", "aria-labelledby": "hsm-open-h" }, el("h2", { id: "hsm-open-h" }, "Open the Hermit app as…"), list, msg, el("div", { class: "row" }, close));
+    document.body.append(d); close.onclick = () => d.close(); d.addEventListener("close", () => d.remove()); d.showModal();
+    try {
+      const r = await fetch("/api/overview", { credentials: "same-origin" }); if (!r.ok) throw new Error("Could not load organizations."); const orgs = (await r.json()).organizations || [];
+      msg.textContent = orgs.length ? "Your use counts for that organization." : "No organizations yet. Create one in Hermit Master first.";
+      for (const o of orgs) {
+        const b = el("button", { type: "button", class: "opt" }, o.name);
+        b.onclick = async () => {
+          b.disabled = true; msg.className = "msg"; msg.textContent = "";
+          try {
+            const x = await fetch("/api/orgs/" + encodeURIComponent(o.id) + "/open", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: "{}" });
+            const j = await x.json().catch(() => ({})); if (!x.ok) throw new Error(j.error || "Something went wrong");
+            window.open(j.url, "_blank", "noopener"); d.close();
+          } catch (er) { msg.className = "msg err"; msg.textContent = er.message; b.disabled = false; }
+        };
+        list.append(b);
+      }
+    } catch (er) { msg.className = "msg err"; msg.textContent = er.message; }
+  }
+  window.hermitOpenAs = openAsDialog;                       // the Hermit app's dashboard has an Open the app as... button
   async function signOut() {
     try { await fetch("/api/logout", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: "{}" }); } catch (e) { /* the sign-in page follows anyway */ }
     location.href = "/login.html";

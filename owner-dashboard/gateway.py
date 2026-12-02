@@ -45,6 +45,21 @@ def make_cookie(org, gen):
     return f"{org}.{gen}.{exp}.{_sig(org, gen, exp)}"
 
 
+def open_token(org):
+    """A link that signs the owner in to the app as this organization. Valid for 2 minutes; made only by the owner in Hermit Master."""
+    gen = store.app_code_generation(org); exp = int(time.time()) + 120
+    return f"{org}.{gen}.{exp}.{_sig('open|' + org, gen, exp)}"
+
+
+def _open(h, query):
+    try:
+        org, gen, exp, sig = (urllib.parse.parse_qs(query).get("t") or [""])[0].split(".")
+        ok = int(exp) >= time.time() and hmac.compare_digest(sig, _sig("open|" + org, int(gen), int(exp))) and store.app_code_generation(org) == int(gen)
+    except (ValueError, TypeError): ok = False
+    if not ok: return h._send(302, b"", "text/plain", headers=[("Location", "/login.html")])
+    h._send(302, b"", "text/plain", headers=[("Location", "/"), _cookie_header(make_cookie(org, int(gen)), LIFE)])
+
+
 def session(h):
     """The organization of a valid cookie, or None. A new code (new generation) ends every old session."""
     for part in (h.headers.get("Cookie") or "").split(";"):
@@ -205,6 +220,7 @@ def _file(h, name, ctype):
 # ---- the routes a customer may use
 def handle(h):
     method = h.command; parts = urllib.parse.urlsplit(h.path); p = urllib.parse.unquote(parts.path); target = parts.path + (("?" + parts.query) if parts.query else "")
+    if method == "GET" and p == "/__open": return _open(h, parts.query)
     if method == "POST" and p == "/api/gate/login": return _login(h)
     if method == "POST" and p == "/api/gate/logout": return h._json(200, {"ok": True}, headers=[_cookie_header("", 0)])
     if method in ("GET", "HEAD") and p in GATE_FILES: return _file(h, *GATE_FILES[p])
@@ -270,8 +286,11 @@ def _analyse(h, org, target):
     except Exception: return _msg(h, 400, "bad_request", "That request could not be read.")
     if not isinstance(req, dict) or not _owns(org, str(req.get("upload_id", ""))): return _msg(h, 404, "not_found", "There is no such upload.")
     label, engine = engine_connector.reader_for_app()
+    if store.test_readers(org):                                      # a testing organization: its people may pick the Claude login (the owner switched it on), the Hermit engine or the word rules
+        pick = engine_connector.tester_reader((req.get("engine") or {}).get("key") if isinstance(req.get("engine"), dict) else None)
+        if pick: label, engine = pick
     if not engine: return _msg(h, 503, "engine_down", "Reading is not available right now. Try again in a minute.")
-    req["engine"] = engine                                           # the owner's reader, whatever the page asked for
+    req["engine"] = engine                                           # the owner's reader (or a tester's pick), whatever the page asked for
     def started(st, d):
         if st < 300 and isinstance(d, dict):
             _add(org, d)

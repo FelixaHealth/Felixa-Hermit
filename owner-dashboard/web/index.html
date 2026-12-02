@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hermit Master</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="master.css"><link rel="stylesheet" href="sidemenu.css?v=2"><script src="sidemenu.js?v=2" defer></script></head><body class="master">
+<title>Hermit Master</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="master.css"><link rel="stylesheet" href="sidemenu.css?v=3"><script src="sidemenu.js?v=4" defer></script></head><body class="master">
 <header>
  <div class="brandm"><img src="hermit-emblem.png" alt="" width="40" height="40"><div><span>Felixa</span><b>Hermit Master</b></div></div>
  <nav class="mtabs" id="mtabs" role="tablist" aria-label="Views" hidden>
@@ -41,6 +41,11 @@
   <div class="actions"><h4>Remember a key</h4><div class="row"><select id="kkind" aria-label="Kind"><option value="radar_source">Radar source</option><option value="discord_bot">Discord bot</option><option value="youtube">YouTube</option><option value="reddit">Reddit</option><option value="other">Other</option></select><input type="text" id="klabel" maxlength="80" placeholder="Label, for example Radar bot, main office"><input type="password" id="ksecret" autocomplete="off" placeholder="The key" aria-label="The key"><button class="ibtn" id="kadd">Remember</button></div><p class="muted" id="kmsg" role="status"></p></div></section>
 </div>
 
+<div id="v-app" role="tabpanel" aria-labelledby="app-name" hidden>
+ <div class="mbar"><h1 id="app-name" style="margin:0;font-size:20px">App</h1><button type="button" class="ibtn pri" id="app-open" hidden>Open the app as&hellip;</button><span class="note" id="app-note"></span></div>
+ <div class="kpis" id="app-kpis" aria-live="polite"></div>
+ <section class="card"><div class="ch"><h2>Activity</h2></div><ul class="feed" id="app-feed" aria-live="polite"></ul></section>
+</div>
 <div id="v-price" role="tabpanel" aria-labelledby="tab-price" hidden>
  <div class="g2 price-top">
   <section class="card"><div class="ch"><h2>What we charge for</h2></div>

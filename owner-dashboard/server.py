@@ -161,7 +161,10 @@ class H(BaseHTTPRequestHandler):
                 if not is_owner: return self._err(404, "Not found")
                 try: days = int((q.get("days") or ["30"])[0])
                 except ValueError: days = 30
-                if p == "/api/activity": return self._json(200, store.activity(days))
+                if p == "/api/activity":
+                    ap = (q.get("app") or [""])[0]
+                    if ap and ap not in store.APPS: return self._err(400, "Unknown app")
+                    return self._json(200, store.activity(days, ap or None))
                 if p == "/api/fleet": return self._json(200, store.fleet_summary())
                 if p == "/api/ollama":
                     import engine_connector; return self._json(200, engine_connector.ollama_status())
@@ -223,13 +226,20 @@ class H(BaseHTTPRequestHandler):
             if p in ("/api/price", "/api/purchases", "/api/addons"): return self._price_owner(p)
             if p in ("/api/models", "/api/models/active"): return self._models_machine(p)
             if p == "/api/orgs": return self._org_new()
+            m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/open", p)
+            if m: return self._org_open(m.group(1))
             m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/limits", p)
             if m: return self._org_limits(m.group(1))
             m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/appaccess", p)
             if m:
                 who = self._who(); role = self._role(who, m.group(1)) if who else None
                 if role not in ("owner", "admin"): return self._err(404 if not role else 403, "Not found" if not role else "Only an admin can do this")
-                if self._body().get("action") != "new": return self._err(400, "Nothing to change")
+                b = self._body()
+                if b.get("action") == "testing":                                  # the platform owner marks a testing organization
+                    if not who[1]: return self._err(403, "Only the platform owner can do this")
+                    store.set_test_readers(m.group(1), bool(b.get("on"))); store.audit(who[0], "testing.on" if b.get("on") else "testing.off", m.group(1), None)
+                    return self._json(200, {"testing": store.test_readers(m.group(1))})
+                if b.get("action") != "new": return self._err(400, "Nothing to change")
                 new = store.regenerate_app_code(m.group(1)); store.audit(who[0], "appaccess.new", m.group(1), None)
                 return self._json(200, {**self._appaccess(who[0], m.group(1), quiet=True), "code": new["code"]})
             m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/remind", p)
@@ -270,9 +280,9 @@ class H(BaseHTTPRequestHandler):
         if why: return self._err(403, why)
         try:
             if p == "/api/usage":
-                store.record_usage(b.get("org_id"), b.get("workplace"), b.get("service"), b.get("calls", 1), b.get("tokens_in", 0), b.get("tokens_out", 0), b.get("model", ""), mode=b.get("mode", "report"))
+                store.record_usage(b.get("org_id"), b.get("workplace"), b.get("service"), b.get("calls", 1), b.get("tokens_in", 0), b.get("tokens_out", 0), b.get("model", ""), app=b.get("app"), mode=b.get("mode", "report"))
             else:
-                store.record_stats(b.get("org_id"), b.get("workplace"), b.get("chats"), b.get("low", 0), b.get("medium", 0), b.get("high", 0), b.get("held", 0), b.get("people"), conflict=b.get("conflict", 0), disagreement=b.get("disagreement", 0), peak_stage=b.get("peak_stage", 0), resolved=b.get("resolved", 0), mode=b.get("mode", "report"))
+                store.record_stats(b.get("org_id"), b.get("workplace"), b.get("chats"), b.get("low", 0), b.get("medium", 0), b.get("high", 0), b.get("held", 0), b.get("people"), conflict=b.get("conflict", 0), disagreement=b.get("disagreement", 0), peak_stage=b.get("peak_stage", 0), resolved=b.get("resolved", 0), app=b.get("app"), mode=b.get("mode", "report"))
             if any(b.get(k) for k in ("app_version", "engine_version", "reader")):
                 store.touch_fleet(b.get("org_id"), b.get("workplace"), b.get("app_version", ""), b.get("engine_version", ""), b.get("reader", ""))
         except ValueError as e:
@@ -288,7 +298,7 @@ class H(BaseHTTPRequestHandler):
             if not 0 < n <= 1024: raise ValueError("size")
             b = json.loads(self.rfile.read(n))
             if not isinstance(b, dict): raise ValueError("shape")
-            stored = store.record_event(str(b.get("kind", "")), b.get("install", ""), str(b.get("channel", "unknown")), b.get("app_version", ""), None, None)
+            stored = store.record_event(str(b.get("kind", "")), b.get("install", ""), str(b.get("channel", "unknown")), b.get("app_version", ""), None, None, app=b.get("app"))
         except (ValueError, TypeError): return self._json(400, {"error": "Bad request"}, headers=cors)
         self._json(200, {"ok": True, "stored": stored}, headers=cors)
 
@@ -372,7 +382,17 @@ class H(BaseHTTPRequestHandler):
         made = store.app_code(org, create=False) is None
         code = store.app_code(org, create=True)
         if made and not quiet: store.audit(actor, "appaccess.create", org, None)
-        return {"enabled": gateway.enabled(), "url": os.environ.get("HERMIT_APP_URL", ""), "code": code}
+        return {"enabled": gateway.enabled(), "url": os.environ.get("HERMIT_APP_URL", ""), "code": code, "testing": store.test_readers(org)}
+
+    def _org_open(self, org):
+        """Owner only: a 2-minute link that opens the Hermit app signed in as this organization (an owner preview; the organization's counts include it)."""
+        who = self._who()
+        if not who or not who[1]: return self._err(404, "Not found")
+        if not gateway.enabled() or not os.environ.get("HERMIT_APP_URL"): return self._err(400, "The Hermit app address is not set up")
+        if store.app_code_generation(org) is None: return self._err(404, "Not found")
+        store.app_code(org, create=True)                                   # an organization that never had a code gets one, so it has a generation
+        store.audit(who[0], "app.preview", org, None)
+        self._json(200, {"url": os.environ["HERMIT_APP_URL"].rstrip("/") + "/__open?t=" + gateway.open_token(org)})
 
     def _org_remind(self, org):
         """Owner only: e-mail the organization's admins what the next onboarding step is. At most one reminder a day for an organization."""

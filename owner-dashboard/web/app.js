@@ -167,7 +167,8 @@ function appAccessSection(id, post, msg) {
       const d = await api(`/api/orgs/${id}/appaccess`);
       const code = h('input', {type: 'text', readonly: true, value: d.code, 'aria-label': 'App access code'});
       const link = d.url ? h('a', {href: d.url, target: '_blank', rel: 'noopener'}, d.url.replace(/^https:\/\//, '')) : h('span', {class: 'muted'}, 'Set HERMIT_APP_URL to show the address here');
-      clear(box).append(h('h4', {}, 'App access' + (d.enabled ? '' : ' (not set up on this server)')),
+      const test = ME.is_owner ? h('div', {class: 'row'}, h('span', {class: 'note'}, 'Testing'), h('label', {class: 'note'}, h('input', {type: 'checkbox', checked: !!d.testing, onchange: async ev => { try { await post(`/api/orgs/${id}/appaccess`, {action: 'testing', on: ev.target.checked}); msg.textContent = ev.target.checked ? 'Testing on: this organization can pick the Claude login in the app.' : 'Testing off.'; } catch (e) { msg.textContent = e.message; ev.target.checked = !ev.target.checked; } }}), ' Testers may pick the Claude login in the app')) : null;
+      clear(box).append(h('h4', {}, 'App access' + (d.enabled ? '' : ' (not set up on this server)')), ...(test ? [test] : []),
         h('div', {class: 'row'}, h('span', {class: 'note'}, 'Address'), link),
         h('div', {class: 'row'}, h('span', {class: 'note'}, 'Code'), code,
           h('button', {class: 'ibtn', onclick: async () => { try { await navigator.clipboard.writeText(d.code); msg.textContent = 'Code copied.'; } catch (e) { code.select(); msg.textContent = 'Press Copy on your keyboard.'; } }}, 'Copy'),
