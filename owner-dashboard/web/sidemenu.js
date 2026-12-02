@@ -171,6 +171,7 @@
         catch (e) { throw new Error("Face ID was cancelled or is not set up on this device."); }
         const r = cred.response, ua = navigator.userAgent, label = /iPhone|iPad/.test(ua) ? "iPhone or iPad" : /Android/.test(ua) ? "Android phone" : /Mac/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows PC" : "This device";
         const j = await api("/api/passkey/register", { ticket: o.ticket, id: cred.id, clientDataJSON: B64.enc(r.clientDataJSON), attestationObject: B64.enc(r.attestationObject), label });
+        try { localStorage.setItem("hermit.face", "1"); } catch (e) {}
         show(j.keys); msg.className = "msg ok"; msg.textContent = "Done. Next time press Sign in with Face ID.";
       } catch (e) { msg.className = "msg err"; msg.textContent = e.message; }
       add.disabled = false;
