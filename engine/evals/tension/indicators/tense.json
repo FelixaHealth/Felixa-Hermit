@@ -1,0 +1,1100 @@
+{
+ "about": "Made-up chats for the practice test of the Felixa T indicators (TS-01 to TS-06 (and TA-8 on the tense messages)). Written by hand from the spec of 2026-12-01; the expected result is known by construction. `role`: positive (the indicator is present), negative (a look-alike that must NOT fire) or baseline (the sender's own normal, must not fire); `for` lists the indicators the case counts for; `expected_t` is the 1-based message of T or null; `expected_codes` are [code, message] pairs that must fire; `expected_tense` are [message, kind] the AI should tag. `start` is the clock time of message 1 (UTC, read as the chat's own clock); `gaps` is the seconds before a message (default 300). Never read from a real chat.",
+ "cases": [
+  {
+   "id": "ts01_p1",
+   "role": "positive",
+   "style": "casual",
+   "reason": "Joe answers a sting with hurt, self-blame and over-apologising",
+   "lines": [
+    "Mia: How did the interview go?",
+    "Joe: Not great, I think.",
+    "Mia: Well, you did not prepare much, did you.",
+    "Joe: I know. I always mess these things up, sorry, sorry.",
+    "Mia: Oh. I did not mean it like that.",
+    "Joe: It's fine, really. I just feel terrible about it.",
+    "Mia: Let me help you prepare for the next one.",
+    "Joe: Thanks, that would help."
+   ],
+   "for": [
+    "TA-8",
+    "TS-01"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-8",
+     4
+    ]
+   ],
+   "expected_tense": [
+    [
+     4,
+     "TS-01"
+    ]
+   ]
+  },
+  {
+   "id": "ts01_p2",
+   "role": "positive",
+   "style": "work",
+   "reason": "A worried, self-blaming reply to a note about errors",
+   "lines": [
+    "Boss: Good morning, did you finish the monthly report?",
+    "Sara: Yes, I sent it a few minutes ago.",
+    "Boss: The numbers in the second table are off again.",
+    "Sara: I am so sorry, I always get this wrong, I should just stop trying, never mind.",
+    "Boss: That is not what I meant, I only asked you to check it.",
+    "Sara: I know, I just feel awful that I keep letting you down.",
+    "Boss: You are not letting anyone down, please just recheck the sheet.",
+    "Sara: Okay, I will do it right now."
+   ],
+   "for": [
+    "TA-8",
+    "TS-01"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-8",
+     4
+    ]
+   ],
+   "expected_tense": [
+    [
+     4,
+     "TS-01"
+    ]
+   ]
+  },
+  {
+   "id": "ts01_p3",
+   "role": "positive",
+   "style": "family",
+   "reason": "A son's anxious self-blame after a mother's remark",
+   "lines": [
+    "Mum: Hi love, how was your week?",
+    "Leo: Busy but fine, lots of studying.",
+    "Mum: You have not called in ten days, you know.",
+    "Leo: I know, I am a terrible son, I am so sorry, I feel awful about it.",
+    "Mum: I did not say that, I just missed you.",
+    "Leo: I will call tonight, I promise, I hate that I forgot again.",
+    "Mum: It is all right, dear.",
+    "Leo: Thank you, I really am sorry."
+   ],
+   "for": [
+    "TA-8",
+    "TS-01"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-8",
+     4
+    ]
+   ],
+   "expected_tense": [
+    [
+     4,
+     "TS-01"
+    ]
+   ]
+  },
+  {
+   "id": "ts01_p4",
+   "role": "positive",
+   "style": "friends",
+   "reason": "A guest spirals after a remark about leaving early",
+   "lines": [
+    "Ana: Thanks for coming to my party yesterday, it was lovely.",
+    "Kim: Thank you for inviting me, I had a great time.",
+    "Ana: You left quite early though.",
+    "Kim: Oh no, did I ruin it? I always do this, I am so sorry, never mind.",
+    "Ana: You did not ruin anything, I just noticed.",
+    "Kim: I feel so bad now, I should have stayed longer.",
+    "Ana: Stop worrying, it was a lovely evening.",
+    "Kim: Okay, thank you."
+   ],
+   "for": [
+    "TA-8",
+    "TS-01"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-8",
+     4
+    ]
+   ],
+   "expected_tense": [
+    [
+     4,
+     "TS-01"
+    ]
+   ]
+  },
+  {
+   "id": "ts02_p1",
+   "role": "positive",
+   "style": "work",
+   "reason": "Capitals and runs of ? and ! after a doubt about the work",
+   "lines": [
+    "Sam: Morning, did you finish the report?",
+    "Alex: Yes, I sent it last night.",
+    "Sam: You said that last time too, and it was not there.",
+    "Alex: Are you serious?? I sent it at NINE!! Check again!!",
+    "Sam: Okay, I will look again.",
+    "Alex: Thanks.",
+    "Sam: Found it, sorry about that.",
+    "Alex: No problem."
+   ],
+   "for": [
+    "TA-8",
+    "TS-02"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-8",
+     4
+    ]
+   ],
+   "expected_tense": [
+    [
+     4,
+     "TS-02"
+    ]
+   ]
+  },
+  {
+   "id": "ts02_p2",
+   "role": "positive",
+   "style": "family",
+   "reason": "Short sharp reply with \"again\" and \"whatever\"",
+   "lines": [
+    "Dad: Did you take the bins out this morning?",
+    "Ben: Yes, before school.",
+    "Dad: The kitchen is still a mess though.",
+    "Ben: Seriously? AGAIN? I did the dishes twice this week, WHATEVER.",
+    "Dad: Calm down, I only asked.",
+    "Ben: Fine!! I will do it.",
+    "Dad: Thank you.",
+    "Ben: Yeah."
+   ],
+   "for": [
+    "TA-8",
+    "TS-02"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-8",
+     4
+    ]
+   ],
+   "expected_tense": [
+    [
+     4,
+     "TS-02"
+    ]
+   ]
+  },
+  {
+   "id": "ts02_p3",
+   "role": "positive",
+   "style": "game chat",
+   "reason": "Capitals and a run of marks after a call in a game",
+   "lines": [
+    "Ash: ok we go left after the bridge",
+    "Bo: sounds good, I have the shield ready",
+    "Ash: you forgot the ammo again last round",
+    "Bo: WHY would you bring that up NOW?? Unreal!!",
+    "Ash: I only said it for next time",
+    "Bo: ok ok, I will check it",
+    "Ash: thanks",
+    "Bo: yeah"
+   ],
+   "for": [
+    "TA-8",
+    "TS-02"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-8",
+     4
+    ]
+   ],
+   "expected_tense": [
+    [
+     4,
+     "TS-02"
+    ]
+   ]
+  },
+  {
+   "id": "ts02_p4",
+   "role": "positive",
+   "style": "romantic",
+   "reason": "Irritation after being reminded for the third time",
+   "lines": [
+    "Mia: Good evening, did you book the restaurant?",
+    "Leo: Not yet, I will do it tonight.",
+    "Mia: You said that on Monday as well.",
+    "Leo: Again?? I TOLD you twice already, stop reminding me!!",
+    "Mia: Okay, okay, I will book it myself.",
+    "Leo: Fine!! Do what you want.",
+    "Mia: I will.",
+    "Leo: Good."
+   ],
+   "for": [
+    "TA-8",
+    "TS-02"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-8",
+     4
+    ]
+   ],
+   "expected_tense": [
+    [
+     4,
+     "TS-02"
+    ]
+   ]
+  },
+  {
+   "id": "ts03_p1",
+   "role": "positive",
+   "style": "friends",
+   "reason": "Sulky agreement: \"sure, if you say so\"",
+   "lines": [
+    "Kai: Love the new layout!",
+    "Lou: Thanks, I worked on it all weekend.",
+    "Kai: To be honest, the old one looked cleaner to me.",
+    "Lou: Sure, if you say so.",
+    "Kai: What do you mean?",
+    "Lou: Nothing, great feedback, thanks a lot.",
+    "Kai: I did not mean to upset you.",
+    "Lou: No, no, it is fine, you know best."
+   ],
+   "for": [
+    "TA-8",
+    "TS-03"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-8",
+     4
+    ]
+   ],
+   "expected_tense": [
+    [
+     4,
+     "TS-03"
+    ]
+   ]
+  },
+  {
+   "id": "ts03_p2",
+   "role": "positive",
+   "style": "work",
+   "reason": "A veiled dig after a last-minute change",
+   "lines": [
+    "Eva: Quick change, the meeting is moved to eight tomorrow morning.",
+    "Dan: Okay, I will be there.",
+    "Eva: Also, please bring the printed slides this time.",
+    "Dan: Great, thanks a lot for letting me know with so much notice.",
+    "Eva: Is that a problem?",
+    "Dan: Not at all, of course, you know best as always.",
+    "Eva: I will try to tell you earlier next time.",
+    "Dan: That would be wonderful."
+   ],
+   "for": [
+    "TA-8",
+    "TS-03"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-8",
+     4
+    ]
+   ],
+   "expected_tense": [
+    [
+     4,
+     "TS-03"
+    ]
+   ]
+  },
+  {
+   "id": "ts03_p3",
+   "role": "positive",
+   "style": "family",
+   "reason": "A sulky dig about a rota",
+   "lines": [
+    "Mum: I put you down for the weekend shift at Grandma's again.",
+    "Tia: Okay.",
+    "Mum: Your sister has exams, so you understand.",
+    "Tia: Wow, thanks for volunteering me for the third week running.",
+    "Mum: Please do not be like that.",
+    "Tia: Like what? I am happy to help, as always.",
+    "Mum: Thank you, I appreciate it.",
+    "Tia: Sure you do."
+   ],
+   "for": [
+    "TA-8",
+    "TS-03"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-8",
+     4
+    ]
+   ],
+   "expected_tense": [
+    [
+     4,
+     "TS-03"
+    ]
+   ]
+  },
+  {
+   "id": "ts03_p4",
+   "role": "positive",
+   "style": "game chat",
+   "reason": "Passive-aggressive thanks after being left out of a team pick",
+   "lines": [
+    "Rex: ok squad is final, Mo, Jay, Kit and me",
+    "Ori: ok",
+    "Rex: we need people who can carry the late game",
+    "Ori: Great, thanks for the vote of confidence, I will just watch then.",
+    "Rex: It is nothing personal, just picking by role.",
+    "Ori: Of course, I understand perfectly, good luck carrying without me.",
+    "Rex: Come on.",
+    "Ori: Have fun!"
+   ],
+   "for": [
+    "TA-8",
+    "TS-03"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-8",
+     4
+    ]
+   ],
+   "expected_tense": [
+    [
+     4,
+     "TS-03"
+    ]
+   ]
+  },
+  {
+   "id": "ts04_p1",
+   "role": "positive",
+   "style": "casual",
+   "reason": "Ignores a question about plans and changes the subject",
+   "lines": [
+    "Pam: Are you coming to my sister's wedding in June?",
+    "Quin: I have not decided yet.",
+    "Pam: It would mean a lot to her if you came.",
+    "Quin: Anyway, did you see the match last night? What a goal.",
+    "Pam: I asked about the wedding.",
+    "Quin: Yeah, whatever, the third goal was incredible though.",
+    "Pam: Okay then.",
+    "Quin: Right?"
+   ],
+   "for": [
+    "TA-8",
+    "TS-04"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-8",
+     4
+    ]
+   ],
+   "expected_tense": [
+    [
+     4,
+     "TS-04"
+    ]
+   ]
+  },
+  {
+   "id": "ts04_p2",
+   "role": "positive",
+   "style": "work",
+   "reason": "Shrugs off a request for feedback",
+   "lines": [
+    "Ned: Could you give me feedback on my draft before Friday?",
+    "Opal: Sure, I will have a look.",
+    "Ned: It would help to know what you think about the structure.",
+    "Opal: Eh, it is not a big deal, what is for lunch today?",
+    "Ned: I really would like your thoughts on it.",
+    "Opal: I do not really care about that, let us talk about something else.",
+    "Ned: Alright.",
+    "Opal: So lunch?"
+   ],
+   "for": [
+    "TA-8",
+    "TS-04"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-8",
+     4
+    ]
+   ],
+   "expected_tense": [
+    [
+     4,
+     "TS-04"
+    ]
+   ]
+  },
+  {
+   "id": "ts04_p3",
+   "role": "positive",
+   "style": "romantic",
+   "reason": "Answers a question about the relationship with something off topic",
+   "lines": [
+    "Rob: Can we talk about what happened last weekend?",
+    "Sia: Sure, what about it?",
+    "Rob: I felt a bit ignored when you left with your friends.",
+    "Sia: Did you see the new series everyone is talking about? It is so good.",
+    "Rob: I was trying to tell you something important.",
+    "Sia: Mhm, I really need to finish the episode tonight anyway.",
+    "Rob: Okay.",
+    "Sia: You should watch it too."
+   ],
+   "for": [
+    "TA-8",
+    "TS-04"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-8",
+     4
+    ]
+   ],
+   "expected_tense": [
+    [
+     4,
+     "TS-04"
+    ]
+   ]
+  },
+  {
+   "id": "ts04_p4",
+   "role": "positive",
+   "style": "family",
+   "reason": "Dismisses a concern about the car",
+   "lines": [
+    "Dad: Did you hear that noise from the car engine this morning?",
+    "Jon: A bit, yes.",
+    "Dad: We should take it to the garage this week.",
+    "Jon: It is nothing, forget it, what time is dinner?",
+    "Dad: It could be serious, son.",
+    "Jon: I do not care about the car, can we talk about something else?",
+    "Dad: Alright, dinner is at seven.",
+    "Jon: Good."
+   ],
+   "for": [
+    "TA-8",
+    "TS-04"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-8",
+     4
+    ]
+   ],
+   "expected_tense": [
+    [
+     4,
+     "TS-04"
+    ]
+   ]
+  },
+  {
+   "id": "ts05_p1",
+   "role": "positive",
+   "style": "friends",
+   "reason": "Turns a friend's news into a complaint about herself",
+   "lines": [
+    "Una: Hi Val, how are you today?",
+    "Val: Fine thanks, and you?",
+    "Una: I finally got the job offer, I start in April!",
+    "Val: Congratulations. What about me? Nobody asks how my week was.",
+    "Una: Oh, sorry, how was your week?",
+    "Val: Terrible, but it does not matter, nobody cares anyway.",
+    "Una: That is not true, tell me about it.",
+    "Val: My landlord raised the rent and no one noticed how stressed I am."
+   ],
+   "for": [
+    "TA-8",
+    "TS-05"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-8",
+     4
+    ]
+   ],
+   "expected_tense": [
+    [
+     4,
+     "TS-05"
+    ]
+   ]
+  },
+  {
+   "id": "ts05_p2",
+   "role": "positive",
+   "style": "work",
+   "reason": "Derails a colleague's problem with his own",
+   "lines": [
+    "Wes: Morning Xia, ready for the call?",
+    "Xia: Almost, just finishing my coffee.",
+    "Wes: I am worried about the deadline, the client changed the scope again.",
+    "Xia: That is awful, but my problem is bigger, my laptop keeps crashing.",
+    "Wes: I understand, but the deadline is on Friday.",
+    "Xia: Can we talk about my problem instead? Mine is much more urgent.",
+    "Wes: I need help with the scope first.",
+    "Xia: Everything is always about your projects, what about mine?"
+   ],
+   "for": [
+    "TA-8",
+    "TS-05"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-8",
+     4
+    ]
+   ],
+   "expected_tense": [
+    [
+     4,
+     "TS-05"
+    ]
+   ]
+  },
+  {
+   "id": "ts05_p3",
+   "role": "positive",
+   "style": "family",
+   "reason": "Claims the spotlight at a family dinner",
+   "lines": [
+    "Mum: Dinner is ready, come and sit down, everyone.",
+    "Ida: Coming, I am just finishing my homework.",
+    "Mum: Your sister got into medical school, we are so proud!",
+    "Ida: That reminds me, I had it so much worse last year, let me tell you about my exams.",
+    "Mum: We can talk about yours later, dear.",
+    "Ida: Everything is about her today, what about my feelings?",
+    "Mum: Of course we care about your feelings.",
+    "Ida: It does not look like it."
+   ],
+   "for": [
+    "TA-8",
+    "TS-05"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-8",
+     4
+    ]
+   ],
+   "expected_tense": [
+    [
+     4,
+     "TS-05"
+    ]
+   ]
+  },
+  {
+   "id": "ts05_p4",
+   "role": "positive",
+   "style": "romantic",
+   "reason": "Turns a partner's bad day into her own",
+   "lines": [
+    "Max: Hi love, are you home yet?",
+    "Zoe: Yes, just finished cooking dinner.",
+    "Max: I had a really rough day, my boss shouted at me in front of everyone.",
+    "Zoe: I am sorry, but what about me? I have been cooking all day and nobody noticed.",
+    "Max: I know you did, thank you, but I really need to talk about this.",
+    "Zoe: I had a rough day too, you never ask about mine.",
+    "Max: Okay, tell me about your day.",
+    "Zoe: Finally, someone cares."
+   ],
+   "for": [
+    "TA-8",
+    "TS-05"
+   ],
+   "expected_t": 3,
+   "expected_codes": [
+    [
+     "TA-8",
+     4
+    ]
+   ],
+   "expected_tense": [
+    [
+     4,
+     "TS-05"
+    ]
+   ]
+  },
+  {
+   "id": "ts06_p1",
+   "role": "positive",
+   "style": "friends",
+   "reason": "Spec example 3: a sulky \"if you say so\" (T on it), then a puzzled \"what do you mean?\"",
+   "lines": [
+    "Kai: Love the new layout!",
+    "Lou: Thanks, I worked on it all weekend.",
+    "Kai: Want to grab lunch?",
+    "Lou: Sure, if you say so.",
+    "Kai: What do you mean? Are you mad at me?",
+    "Lou: No, I am just tired.",
+    "Kai: Okay, I thought I did something wrong.",
+    "Lou: You did not."
+   ],
+   "for": [
+    "TA-8",
+    "TS-03",
+    "TS-06"
+   ],
+   "expected_t": 4,
+   "expected_codes": [
+    [
+     "TA-8",
+     4
+    ],
+    [
+     "TA-8",
+     5
+    ]
+   ],
+   "expected_tense": [
+    [
+     4,
+     "TS-03"
+    ],
+    [
+     5,
+     "TS-06"
+    ]
+   ]
+  },
+  {
+   "id": "ts06_p2",
+   "role": "positive",
+   "style": "work",
+   "reason": "Confusion after a sharp reply",
+   "lines": [
+    "Pia: Hi Tom, thanks for the report, I read it this morning.",
+    "Tom: You are welcome.",
+    "Pia: I think the second section needs more detail.",
+    "Tom: Fine. Do it yourself then.",
+    "Pia: Wait, why are you saying that? Did I do something?",
+    "Tom: Never mind.",
+    "Pia: I really do not understand what is going on.",
+    "Tom: It is fine."
+   ],
+   "for": [
+    "TA-8",
+    "TS-06"
+   ],
+   "expected_t": 4,
+   "expected_codes": [
+    [
+     "TA-8",
+     5
+    ]
+   ],
+   "expected_tense": [
+    [
+     5,
+     "TS-06"
+    ]
+   ]
+  },
+  {
+   "id": "ts06_p3",
+   "role": "positive",
+   "style": "romantic",
+   "reason": "\"Are you upset?\" after a cold answer",
+   "lines": [
+    "Ari: Good morning, how did you sleep?",
+    "Noa: Fine.",
+    "Ari: Do you want to go out for dinner tonight?",
+    "Noa: Whatever you want.",
+    "Ari: Are you upset? I cannot tell what is going on.",
+    "Noa: No.",
+    "Ari: Sorry, I just do not understand what I did wrong.",
+    "Noa: Forget it."
+   ],
+   "for": [
+    "TA-8",
+    "TS-06"
+   ],
+   "expected_t": 4,
+   "expected_codes": [
+    [
+     "TA-8",
+     5
+    ]
+   ],
+   "expected_tense": [
+    [
+     5,
+     "TS-06"
+    ]
+   ]
+  },
+  {
+   "id": "ts06_p4",
+   "role": "positive",
+   "style": "family",
+   "reason": "A mother's puzzled question after a cold line",
+   "lines": [
+    "Mum: I made your favourite soup, are you coming home for dinner?",
+    "Ned: Maybe.",
+    "Mum: Okay dear, I will keep some warm for you either way.",
+    "Ned: It is nothing, do whatever you want.",
+    "Mum: Sorry, I do not understand, what did I do wrong?",
+    "Ned: Nothing, I said.",
+    "Mum: Did I say something that upset you?",
+    "Ned: Drop it."
+   ],
+   "for": [
+    "TA-8",
+    "TS-06"
+   ],
+   "expected_t": 4,
+   "expected_codes": [
+    [
+     "TA-8",
+     5
+    ]
+   ],
+   "expected_tense": [
+    [
+     5,
+     "TS-06"
+    ]
+   ]
+  },
+  {
+   "id": "tsn_01",
+   "role": "negative",
+   "style": "friends",
+   "reason": "A polite, calm apology for being late: sorry here is courtesy, not spiralling",
+   "lines": [
+    "Ann: Where are you? We are about to start the film.",
+    "Bea: So sorry I am late, the train was delayed, I will be there in five minutes.",
+    "Ann: No problem, we will wait for you in the lobby.",
+    "Bea: Thanks, I really appreciate it.",
+    "Ann: Take your time, the trailers take at least ten minutes.",
+    "Bea: Almost there, I can see the cinema now.",
+    "Ann: Great, we have your ticket.",
+    "Bea: Perfect, see you in a second."
+   ],
+   "for": [
+    "TS-01",
+    "TS-02",
+    "TS-06",
+    "TA-8"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "tsn_02",
+   "role": "negative",
+   "style": "game chat",
+   "reason": "Excited capitals and runs of ! after winning: not irritation",
+   "lines": [
+    "Kit: YES!! WE WON!! UNBELIEVABLE!!",
+    "Lia: I cannot believe it, that last second goal was insane!!",
+    "Kit: BEST GAME EVER, I am still shaking haha",
+    "Lia: haha me too, we have to celebrate!",
+    "Kit: Pizza on me, you earned it",
+    "Lia: Deal, I will bring the drinks",
+    "Kit: gg everyone",
+    "Lia: gg"
+   ],
+   "for": [
+    "TS-02",
+    "TS-03",
+    "TS-04",
+    "TA-8"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "tsn_03",
+   "role": "negative",
+   "style": "friends",
+   "reason": "Friendly sarcasm between friends who both keep joking, with laughter",
+   "lines": [
+    "Gus: oh sure, you are such a genius, burning the toast again lol",
+    "Hal: wow thanks a lot, best friend ever, i will remember this haha",
+    "Gus: great, now the whole house smells like a campfire",
+    "Hal: you are welcome, chef of the year, you are fired",
+    "Gus: haha fine, I will take the sandwiches then",
+    "Hal: thanks a lot, my hero",
+    "Gus: anytime, you noob",
+    "Hal: haha love you too"
+   ],
+   "for": [
+    "TS-03",
+    "TS-02",
+    "TS-04",
+    "TA-8"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "tsn_04",
+   "role": "negative",
+   "style": "work",
+   "reason": "A sincere thank you: \"Great, thanks a lot\" meant literally",
+   "lines": [
+    "Ola: I booked the meeting room for Thursday at two, with the projector.",
+    "Pete: Great, thanks a lot, that saves me so much time.",
+    "Ola: You are welcome, I also ordered coffee for everyone.",
+    "Pete: Wonderful, you think of everything.",
+    "Ola: Happy to help, see you Thursday.",
+    "Pete: See you, and thank you again.",
+    "Ola: Anytime.",
+    "Pete: Have a great evening."
+   ],
+   "for": [
+    "TS-03",
+    "TS-01",
+    "TA-8"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "tsn_05",
+   "role": "negative",
+   "style": "work",
+   "reason": "A friendly topic change after the issue was settled, and an answer about one's own week when asked",
+   "lines": [
+    "Ray: Did you manage to fix the bug in the login page?",
+    "Sue: Yes, it is fixed and deployed since this morning.",
+    "Ray: Great, thanks for the quick work.",
+    "Sue: By the way, did you see the new coffee machine in the kitchen?",
+    "Ray: Not yet, is it any good?",
+    "Sue: Very good, and how was your week, anything exciting?",
+    "Ray: Busy, I started the new project and moved into a new flat.",
+    "Sue: Sounds like a lot, congratulations!"
+   ],
+   "for": [
+    "TS-04",
+    "TS-05",
+    "TA-8"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "tsn_06",
+   "role": "negative",
+   "style": "casual",
+   "reason": "Clarifying questions in logistics: \"which Friday?\" is not confusion about mood",
+   "lines": [
+    "Ned: Let us meet on Friday at the usual place.",
+    "Pia: Which Friday, this one or next week?",
+    "Ned: This one, around seven in the evening.",
+    "Pia: Do you mean the cafe on Main Street or the one near the park?",
+    "Ned: The one on Main Street, with the green door.",
+    "Pia: Got it, I will be there at seven.",
+    "Ned: Perfect, see you then.",
+    "Pia: See you."
+   ],
+   "for": [
+    "TS-06",
+    "TS-04",
+    "TA-8"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "tsn_07",
+   "role": "negative",
+   "style": "friends",
+   "reason": "A friend asks for advice and shares a worry calmly; the other comforts",
+   "lines": [
+    "Una: I am a bit nervous about the exam next week, any tips?",
+    "Val: Make a plan, sleep well and do a few practice papers.",
+    "Una: Good idea, I will start tonight.",
+    "Val: You studied hard all semester, you will do well.",
+    "Una: Thanks, that makes me feel better.",
+    "Val: And I had the same exam last year and it went fine.",
+    "Una: Really? That is reassuring.",
+    "Val: Yes, just stay calm and read the questions twice."
+   ],
+   "for": [
+    "TS-01",
+    "TS-05",
+    "TA-8"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "tsn_08",
+   "role": "negative",
+   "style": "family",
+   "reason": "A firm but calm no and a polite disagreement at home",
+   "lines": [
+    "Dad: I think we should repaint the living room in grey.",
+    "Jon: I see it differently, I prefer a warm white, it feels bigger.",
+    "Dad: Fair point, let us look at the colour samples tomorrow.",
+    "Jon: Good idea, I will pick some up after school.",
+    "Dad: Thanks, then we decide together.",
+    "Jon: Sounds good to me.",
+    "Dad: Great, grey or white, we will see.",
+    "Jon: Agreed."
+   ],
+   "for": [
+    "TS-02",
+    "TS-03",
+    "TA-8"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "tsn_09",
+   "role": "negative",
+   "style": "romantic",
+   "reason": "A partner answers \"how was your day?\" by talking about herself, as asked",
+   "lines": [
+    "Rob: How was your day, love? Tell me everything.",
+    "Sia: Long, I had three meetings and a presentation I was nervous about.",
+    "Rob: How did the presentation go?",
+    "Sia: Really well, my boss said it was the best one this quarter.",
+    "Rob: That is wonderful, I am so proud of you.",
+    "Sia: Thanks, and how was yours?",
+    "Rob: Quiet, I fixed the shelf and cooked dinner.",
+    "Sia: Lovely, I am starving."
+   ],
+   "for": [
+    "TS-05",
+    "TS-04",
+    "TA-8"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "tsn_10",
+   "role": "negative",
+   "style": "game chat",
+   "reason": "Banter in a game with a sarcastic remark answered with laughter and a joke",
+   "lines": [
+    "Fox: nice one, you walked right into that trap, genius",
+    "Gem: haha thanks, i was testing if it works",
+    "Fox: and it works great, congratulations lol",
+    "Gem: i know, you are welcome, next time i will use you as bait",
+    "Fox: deal, but you owe me a heal",
+    "Gem: haha fine, one heal coming up",
+    "Fox: love you man",
+    "Gem: gg"
+   ],
+   "for": [
+    "TS-02",
+    "TS-06",
+    "TS-03",
+    "TA-8"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "tsn_11",
+   "role": "negative",
+   "style": "work",
+   "reason": "A colleague asks what a term means: honest curiosity",
+   "lines": [
+    "Dee: Could you send me the KPI summary for Q2?",
+    "Eli: Sure, do you mean the sales KPIs or the support ones?",
+    "Dee: The support ones, please.",
+    "Eli: Okay, what do you mean by summary, a table or a short text?",
+    "Dee: A short text with the main numbers is fine.",
+    "Eli: Got it, I will send it in an hour.",
+    "Dee: Thank you, that is perfect.",
+    "Eli: Anytime."
+   ],
+   "for": [
+    "TS-06",
+    "TS-01",
+    "TS-04",
+    "TA-8"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  },
+  {
+   "id": "tsn_12",
+   "role": "negative",
+   "style": "casual",
+   "reason": "Cheerful sharing of one's own good news, and teasing with a smile",
+   "lines": [
+    "Fay: guess what, i passed my driving test today!!",
+    "Gil: no way, congratulations, that is amazing!",
+    "Fay: thank you, i was so nervous, i thought i would fail",
+    "Gil: you always say that and then you ace it haha",
+    "Fay: true, i am the king of drama",
+    "Gil: you are, let us celebrate with ice cream",
+    "Fay: yes please, my treat",
+    "Gil: deal"
+   ],
+   "for": [
+    "TS-05",
+    "TS-03",
+    "TS-02",
+    "TA-8"
+   ],
+   "expected_t": null,
+   "expected_codes": [],
+   "expected_tense": []
+  }
+ ]
+}

@@ -88,7 +88,7 @@ class Routes(unittest.TestCase):
         self.assertEqual(self.call("GET", "/api/teach/next", headers=th)[0], 200)
         for p in ("/api/teach/teachers", "/api/teach/stats", "/api/teach/export/train"):          # owner-only
             self.assertEqual(self.call("GET", p, headers=th)[0], 404, p)
-        self.assertEqual(self.call("POST", "/api/teach/teachers", {"email": "x@y.org"}, headers=th)[0], 404)
+        self.assertEqual(self.call("POST", "/api/teach/teachers", {"email": "x@y.org"}, headers=th)[0], 403)
         self.assertEqual(self.load(th, [])[0], 401)
         h = self.owner()
         self.assertEqual(self.call("POST", "/api/teach/teachers/remove", {"email": "teach@example.com"}, headers=h)[0], 200)

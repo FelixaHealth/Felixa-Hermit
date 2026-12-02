@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 from starlette.concurrency import run_in_threadpool
@@ -118,6 +118,15 @@ class EngineIn(Strict):
     incognito: Optional[bool] = None                       # accepted and IGNORED since 2026-11-18: names and other personal details inside the messages are always replaced before any text goes to an AI (incognito.py). Old pages may still send it
     mode: Optional[Literal["screening", "in_depth", "quick", "thorough"]] = None            # how deep an AI engine works: Screening (the default) or In-depth. The old names quick and thorough are accepted as screening and in_depth. Ignored by the word rules.
     reader: Optional[Literal["hermit"]] = None              # "hermit": the Hermit AI reader reads every message (hermit_reader.py) instead of the old AI reading. Only with the Claude login or the local Ollama. Left out: the old reading.
+    tension_layer: Optional[bool] = None                    # the tension layer (tension_ai.py, felixa_fem/tension.py): the AI also reads six tense signals and a fixed rule places T by the owner's new definition. OFF by default (None and False are the same); needs reader "hermit". Left out: config.tension_layer() (PTB_TENSION_LAYER)
+    tension_indicators: Optional[list[Literal["TA-1", "TA-3", "TA-6", "TA-7", "TA-8", "TA-9", "TA-10", "TA-11", "TA-12", "TA-15", "TA-16", "TA-20", "TA-23", "TA-24"]]] = Field(None, max_length=14)      # which action indicators of the tension layer are switched on. Left out: the five of the spec's section 3. Only used when the layer is ON
+    banter_guard: Optional[bool] = None                     # the escalation prompt with the banter guard (friendly banter is not an act). OFF by default; needs reader "hermit". Left out: config.banter_guard() (PTB_BANTER_GUARD)
+    spam_not_attack: Optional[bool] = None                  # the escalation prompt says repetition and pings with no insult, blame or threat are not an attack. OFF by default; needs reader "hermit" (PTB_SPAM_NOT_ATTACK)
+    who_presses: Optional[bool] = None                      # pressure is by the person who asks again after a no; a refusal is a boundary (escalation prompt wording and a rule guard). OFF by default; needs reader "hermit" (PTB_WHO_PRESSES)
+    action_fixes: Optional[bool] = None                     # fixes of the action indicators (TA-1 polite closers, TA-6 refusal reader, an apology does not cancel). OFF by default; only used with the tension layer ON (PTB_ACTION_FIXES)
+    model_v2: Optional[bool] = None                         # the finalised model text (docs/FEM_THEORETICAL_MODEL.md): prompt wording, kind of I, threat alone, pursuit, delay rule and the four forms of the quiet track. OFF by default; needs reader "hermit" (PTB_MODEL_V2)
+    model_v2_parts: Optional[list[Literal["prompt", "threat", "pursuit", "delay", "quiet"]]] = Field(None, max_length=5)      # which parts of model_v2 are on; left out, all five. Only used with model_v2 ON (PTB_MODEL_V2_PARTS)
+    tension_prompt: Optional[Literal["v1", "v2"]] = None    # the tension layer's instructions: v1 (first prompt) or v2 (baseline guard, 14C). Left out: v2 when the layer is ON (PTB_TENSION_PROMPT). Only used with the layer ON
     tracks_model: Optional[str] = Field(None, max_length=120, pattern=r"^[A-Za-z0-9._:/\-]+$")      # the model the person chose to read the Tracks (tracks_models.py). Left out, the suggested one reads them. Ignored by the word rules.
 
 
@@ -169,6 +178,7 @@ class HermitReadIn(Strict):
     model: Optional[str] = None                             # None: the default of the engine
     engine: Literal["ollama", "claude_cli"] = "claude_cli"  # the Claude login is the default reader (owner, 2026-11-19); the tick (consent) is still needed
     consent: bool = False
+    tension: Optional[bool] = None                          # also read the six tense signals (tension_ai.py). OFF by default (None = config.tension_layer())
     teach: bool = False                                     # keep the masked prompts and answers in memory so the person can save them as teaching examples (a separate step; nothing is written until then)
 
 
@@ -253,6 +263,30 @@ class EstimateIn(Strict):
 class TurnIn(Strict):
     role: Literal["user", "assistant"]
     text: str = Field(max_length=config.CHAT_MAX_TURN)
+
+
+LOGIN_HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080b10"><title>Felixa Hermit: sign in</title>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse 80% 55% at 50% 36%,#2a1a08 0,#10100f 38%,#06080c 100%);color:#f3f6fb;font:16px/1.45 -apple-system,system-ui,sans-serif}
+main{width:min(380px,100%);text-align:center}h1{font-size:24px;margin:0 0 6px}p{margin:0 0 18px;color:#b3a995}
+input{width:100%;height:48px;border-radius:12px;border:1px solid rgba(236,198,128,.5);background:#100e0b;color:#f5efe4;padding:0 14px;font:inherit;font-size:17px;text-align:center;letter-spacing:.06em}
+button{margin-top:12px;width:100%;height:48px;border:0;border-radius:12px;background:linear-gradient(180deg,#ffb347,#e08a1e);color:#1a1203;font:inherit;font-weight:700;font-size:17px}
+#m{min-height:24px;margin-top:12px;color:#f0a09a}</style></head><body><main><h1>Felixa Hermit</h1><p>Type the access code from the Terminal on the computer that runs Hermit.</p>
+<form id="f" autocomplete="off"><input id="c" type="password" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Access code" placeholder="Access code"><button type="submit">Open Hermit</button></form><div id="m" role="status"></div></main>
+<script>(function(){var f=document.getElementById('f'),c=document.getElementById('c'),m=document.getElementById('m');
+function go(code){m.textContent='';return fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code})}).then(function(r){return r.json().then(function(j){return{r:r,j:j}})}).then(function(o){if(o.r.ok){location.replace('/');return true}m.textContent=o.j&&o.j.message||'That did not work.';return false}).catch(function(){m.textContent='Hermit could not be reached.';return false})}
+f.addEventListener('submit',function(e){e.preventDefault();if(c.value)go(c.value)});
+var h=decodeURIComponent((location.hash||'').replace(/^#/,''));if(h){history.replaceState(null,'','/login.html');go(h).then(function(ok){if(!ok)c.focus()})}else c.focus()})();</script></body></html>"""
+
+
+class AiReadIn(Strict):
+    prompt: str = Field(min_length=1, max_length=60000)          # the instructions and the pasted text of an Environment research step (hermit-app); never a chat
+    engine: Optional[EngineIn] = None                            # none = the default AI: Claude (testing only), else Ollama
+
+    @field_validator("prompt")
+    @classmethod
+    def _text(cls, v):
+        if not v.strip(): raise ValueError("prompt")
+        return v
 
 
 class ChatIn(Strict):
@@ -471,9 +505,11 @@ def create_app() -> FastAPI:
         if request.url.path.startswith("/api"): resp.headers["Cache-Control"] = "no-store"
         else: resp.headers.setdefault("Cache-Control", "no-cache")           # the page files are checked again each time, so an update shows at once
         resp.headers.setdefault("X-Content-Type-Options", "nosniff"); resp.headers.setdefault("Referrer-Policy", "no-referrer"); resp.headers.setdefault("X-Frame-Options", "DENY")
+        master = config.master_url()                                          # PTB_MASTER_URL unset: connect-src stays 'self' and the headers are exactly as before; set: that one origin is added (contributing chats, docs/CONTRIBUTE_API.md)
+        connect = "connect-src 'self'" + (" " + master if master else "")
         if serve_hermit_app and not request.url.path.startswith("/api"):                              # the Hermit app is one file with its own inline scripts and styles (hermit-app/index.html); it talks to /api only
-            resp.headers.setdefault("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self' data: blob:; frame-ancestors 'none'")
-        resp.headers.setdefault("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'")
+            resp.headers.setdefault("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; " + connect + "; frame-src 'self' data: blob:; frame-ancestors 'none'")
+        resp.headers.setdefault("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; " + connect + "; frame-ancestors 'none'")
         return resp
 
     @app.exception_handler(RequestValidationError)
@@ -496,6 +532,13 @@ def create_app() -> FastAPI:
         if e.reader == "hermit":
             if e.key not in hermit_reader.ENGINES: return None, err(400, "reader_not_allowed", "The Hermit reader works with the Claude login or the local Ollama only.")
             eng["reader"] = "hermit"
+            if e.tension_layer is not None: eng["tension_layer"] = e.tension_layer
+            if e.tension_indicators is not None: eng["tension_indicators"] = list(e.tension_indicators)
+            for opt in ("banter_guard", "spam_not_attack", "who_presses", "action_fixes", "model_v2", "tension_prompt"):
+                if getattr(e, opt) is not None: eng[opt] = getattr(e, opt)
+            if e.model_v2_parts is not None: eng["model_v2_parts"] = list(e.model_v2_parts)
+        elif e.tension_layer: return None, err(400, "tension_needs_hermit", "The tension layer works with the Hermit reader only.")
+        elif any(getattr(e, opt) for opt in ("banter_guard", "spam_not_attack", "who_presses", "action_fixes", "model_v2")) or e.tension_prompt: return None, err(400, "options_need_hermit", "These options work with the Hermit reader only.")
         if e.key == "ollama":
             models = callers.ollama_models()
             if models is None: return None, err(400, "ollama_unavailable", callers.plain("ollama_unreachable") + " Start Ollama, or choose Word rules.")
@@ -531,6 +574,13 @@ def create_app() -> FastAPI:
         return felixa_safety.library()
 
     # ---- options
+    @app.get("/api/contribute/config")
+    def contribute_config():
+        """Where the Hermit master is (PTB_MASTER_URL), for the app's "share a chat to improve Hermit" feature. Not set: 404, as if the route did not exist."""
+        master = config.master_url()
+        if not master: return err(404, "not_found", "Not found.")
+        return {"master_url": master}
+
     @app.get("/api/options")
     def options():
         models = callers.ollama_models()
@@ -585,7 +635,7 @@ def create_app() -> FastAPI:
         if body.engine.tracks_model and body.engine.key != "rules":                                   # a model that is not on the list for the tracks is not priced as another one
             installed = callers.ollama_models() if body.engine.key == "ollama" else None
             if (body.engine.key != "ollama" or installed is not None) and not tracks_models.allowed(body.engine.key, body.engine.tracks_model, installed): return err(400, "model_not_found", "That model is not on the list for the Tracks.")
-        return estimate.for_chat(len(scoped), body.engine.key, model, pipeline.substantive_estimate(scoped), len(body.tracks), body.engine.tracks_model if body.engine.key != "rules" else None, "empathy" in body.tracks)
+        return estimate.for_chat(len(scoped), body.engine.key, model, pipeline.substantive_estimate(scoped), len(body.tracks), body.engine.tracks_model if body.engine.key != "rules" else None, "empathy" in body.tracks, tension=body.engine.reader == "hermit" and config.tension_layer(body.engine.tension_layer))
 
     @app.post("/api/route")
     def route(body: RouteIn):
@@ -754,7 +804,7 @@ def create_app() -> FastAPI:
         if body.teach_keep and caller is not None and req["tracks"] and eng["key"] != "rules" and RS.enabled(): caller.teach = {}              # the slot is filled by pipeline.run and moved beside the job when it is done (_work)
         if eng["key"] != "rules":                                                                 # about how many seconds the run will take (the page shows it before the AI has timed any call)
             scoped = pipeline.scope(up["messages"], req["timeframe"], req["volume"])[0]
-            store.set_estimate(jid, int(round(estimate.seconds(len(scoped), eng["key"], eng["model"], eng["mode"], pipeline.substantive_estimate(scoped), len(req["tracks"]), categories=not (req["focus"] or {}).get("none"), tracks_model=eng.get("tracks_model"), empathy="empathy" in req["tracks"]))))
+            store.set_estimate(jid, int(round(estimate.seconds(len(scoped), eng["key"], eng["model"], eng["mode"], pipeline.substantive_estimate(scoped), len(req["tracks"]), categories=not (req["focus"] or {}).get("none"), tracks_model=eng.get("tracks_model"), empathy="empathy" in req["tracks"], tension=eng.get("reader") == "hermit" and config.tension_layer(eng.get("tension_layer"))))))
         threading.Thread(target=_work, args=(jid, up["messages"], req, caller), daemon=True, name="ptb-job").start()
         return {"job_id": jid}
 
@@ -986,7 +1036,7 @@ def create_app() -> FastAPI:
                     prepared = pipeline.start(up["messages"], req, lambda *a: None)["prepared"]
                 caller = callers.make_caller(body.engine) if cloud else callers.OllamaCaller(num_ctx=8192, num_predict=900); state["caller"] = caller
                 def tick(done, total): state["done"], state["total"] = done, total
-                res = asyncio.run(hermit_reader.read_chat(prepared, model=model, engine=body.engine, consent=body.consent, caller=caller, progress=tick, teacher=state["teach"]))
+                res = asyncio.run(hermit_reader.read_chat(prepared, model=model, engine=body.engine, consent=body.consent, caller=caller, progress=tick, teacher=state["teach"], **({"layers": (*hermit_reader.LAYERS, "tension")} if config.tension_layer(body.tension) else {})))
                 if state["state"] == "running":
                     state["state"] = "done"; state["result"] = hermit_reader.to_json(res, prepared, model)
             except Exception as e:
@@ -1174,6 +1224,30 @@ def create_app() -> FastAPI:
         note = (why + " I am using ready-made answers." if why else chat.NO_AI_NOTE) if body.ai else "Ready-made answers are on."
         return chat_reply(reply, sugg, stage, settings=chat.clean_settings(sett, up, avail), limited=True, note=note)
 
+    AI_READ_SYSTEM = ("You help build a short profile of an online place (a game, a channel, a community or a team) for a chat-safety tool. Follow the instructions in the message. "
+                      "Use only the text you are given. Never describe or judge an individual person.")
+    AI_READ_TICK = "I agree that the text I pasted (pages, reviews, comments or policies) is sent to {provider}{login} to be read. No chat is sent."
+
+    @app.post("/api/ai/read")
+    async def ai_read(body: AiReadIn):
+        """One AI answer for the Environment research of the Hermit app (the app asks claude.use('sample') in claude.ai; served by this engine it asks here). Same engine choice and the same cloud tick as the chat.
+        Nothing is stored and the text is not logged. The word rules cannot answer: the reply says that no AI is set up."""
+        if not limiter.hit(): return err(429, "rate_limited", "That is a lot of requests at once. Please wait a moment and try again.")
+        eng, consent, bad, why = pick_chat_engine(body.engine)
+        if bad is not None: return bad
+        if consent is not None:
+            consent = dict(consent); consent["text"] = AI_READ_TICK.format(provider="Anthropic", login=" through my Claude login" if consent.get("engine") == "claude_cli" else "")
+            return {"text": None, "consent_needed": consent, "used": None}
+        if eng is None: return err(409, "no_ai", why or "No AI is set up on this computer. Sign in to Claude (type claude in a terminal) or install Ollama.")
+        caller = callers.make_caller(eng["key"], chat=True)
+        try: text, _meta = await asyncio.wait_for(caller(AI_READ_SYSTEM, body.prompt, eng["model"] or "", None), 100.0)
+        except callers.LlmError as e: return err(502, "ai_failed", callers.plain(e.code))
+        except (asyncio.TimeoutError, Exception) as e:
+            if isinstance(e, asyncio.CancelledError): raise
+            if hasattr(caller, "cancel"): caller.cancel()
+            return err(504, "ai_timeout", "The AI could not answer just now. Try again.")
+        return {"text": text, "consent_needed": None, "used": {"engine": eng["key"], "model": eng["model"]}}
+
     from . import review_routes
     app.include_router(ingest.router)                                         # Live Source: a chat program pushes messages (ingest.py); the text stays in memory
     app.include_router(review_routes.router)                                  # Review and teaching: its own module and routes (README, "Review and teaching"); before the static mount
@@ -1187,6 +1261,12 @@ def create_app() -> FastAPI:
     if (WEB_DIR / "assets" / "favicon.png").is_file():
         @app.get("/favicon.ico", include_in_schema=False)
         def favicon(): return FileResponse(str(WEB_DIR / "assets" / "favicon.png"), media_type="image/png")
+    if serve_hermit_app:
+        @app.get("/login.html")
+        def login_page():
+            """The sign-in page of the access code (access.py), for a phone or another computer that opens the Hermit app from outside this computer (`run.sh --phone`). The link of the Terminal carries the code after a #,
+            which a browser never sends to the server: the page reads it, signs in and goes on. Without it, the person types the code."""
+            return HTMLResponse(LOGIN_HTML, headers={"Cache-Control": "no-store"})
     if not serve_hermit_app:
         if WEB_DIR.is_dir(): app.mount("/", PageFiles(directory=str(WEB_DIR), html=True), name="web")
         else:

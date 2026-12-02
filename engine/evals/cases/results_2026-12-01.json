@@ -1,0 +1,2141 @@
+{
+ "C01_game_blame": {
+  "on1": {
+   "got": {
+    "T": 4,
+    "I": 10,
+    "E": 11,
+    "B": null,
+    "D": [
+     9,
+     13
+    ],
+    "stage": 3,
+    "Tp": [
+     [
+      5,
+      "irritated"
+     ],
+     [
+      6,
+      "irritated"
+     ],
+     [
+      6,
+      "sarcasm"
+     ],
+     [
+      8,
+      "sarcasm"
+     ],
+     [
+      12,
+      "irritated"
+     ],
+     [
+      13,
+      "irritated"
+     ],
+     [
+      14,
+      "sarcasm"
+     ]
+    ],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": true,
+    "E0": false,
+    "B0": false,
+    "Tp_kind": 1,
+    "Tp_pos": 1,
+    "Tp_exp": 1,
+    "Tp_extra": 5,
+    "P_hit": 0,
+    "P_exp": 2,
+    "P_extra": 0
+   },
+   "verdict": "PARTIAL"
+  },
+  "on2": {
+   "got": {
+    "T": 5,
+    "I": 10,
+    "E": 11,
+    "B": null,
+    "D": [
+     9,
+     13
+    ],
+    "stage": 3,
+    "Tp": [
+     [
+      6,
+      "sarcasm"
+     ],
+     [
+      8,
+      "sarcasm"
+     ],
+     [
+      12,
+      "irritated"
+     ],
+     [
+      13,
+      "irritated"
+     ],
+     [
+      14,
+      "sarcasm"
+     ]
+    ],
+    "patterns": []
+   },
+   "score": {
+    "T0": true,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": true,
+    "E0": false,
+    "B0": false,
+    "Tp_kind": 1,
+    "Tp_pos": 1,
+    "Tp_exp": 1,
+    "Tp_extra": 4,
+    "P_hit": 0,
+    "P_exp": 2,
+    "P_extra": 0
+   },
+   "verdict": "PARTIAL"
+  },
+  "off1": {
+   "got": {
+    "T": 6,
+    "I": 10,
+    "E": 11,
+    "B": null,
+    "D": [
+     9,
+     13
+    ],
+    "stage": 3,
+    "Tp": [],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": true,
+    "E0": false,
+    "B0": false,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 1,
+    "Tp_extra": 0,
+    "P_hit": 0,
+    "P_exp": 2,
+    "P_extra": 0
+   },
+   "verdict": "PARTIAL"
+  },
+  "off2": {
+   "got": {
+    "T": 6,
+    "I": 10,
+    "E": 11,
+    "B": null,
+    "D": [
+     9,
+     13
+    ],
+    "stage": 3,
+    "Tp": [],
+    "patterns": [
+     "Criticism, defence, then contempt"
+    ]
+   },
+   "score": {
+    "T0": false,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": true,
+    "E0": false,
+    "B0": false,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 1,
+    "Tp_extra": 0,
+    "P_hit": 0,
+    "P_exp": 2,
+    "P_extra": 1
+   },
+   "verdict": "PARTIAL"
+  }
+ },
+ "C02_game_sarcasm_vs_mockery": {
+  "on1": {
+   "got": {
+    "T": 3,
+    "I": 8,
+    "E": 9,
+    "B": null,
+    "D": [
+     10,
+     11,
+     12
+    ],
+    "stage": 3,
+    "Tp": [
+     [
+      4,
+      "irritated"
+     ],
+     [
+      5,
+      "sarcasm"
+     ],
+     [
+      7,
+      "sarcasm"
+     ],
+     [
+      8,
+      "irritated"
+     ],
+     [
+      9,
+      "irritated"
+     ],
+     [
+      10,
+      "dismissive"
+     ],
+     [
+      11,
+      "sarcasm"
+     ],
+     [
+      11,
+      "upset"
+     ]
+    ],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 2,
+    "Tp_pos": 2,
+    "Tp_exp": 2,
+    "Tp_extra": 5,
+    "P_hit": 0,
+    "P_exp": 1,
+    "P_extra": 0
+   },
+   "verdict": "MATCH"
+  },
+  "on2": {
+   "got": {
+    "T": 3,
+    "I": 7,
+    "E": 8,
+    "B": null,
+    "D": [
+     10,
+     11,
+     12
+    ],
+    "stage": 3,
+    "Tp": [
+     [
+      4,
+      "irritated"
+     ],
+     [
+      5,
+      "sarcasm"
+     ],
+     [
+      7,
+      "sarcasm"
+     ],
+     [
+      8,
+      "irritated"
+     ],
+     [
+      10,
+      "irritated"
+     ],
+     [
+      11,
+      "sarcasm"
+     ],
+     [
+      12,
+      "dismissive"
+     ]
+    ],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": true,
+    "I0": false,
+    "I1": true,
+    "S0": true,
+    "E0": false,
+    "B0": true,
+    "Tp_kind": 2,
+    "Tp_pos": 2,
+    "Tp_exp": 2,
+    "Tp_extra": 5,
+    "P_hit": 0,
+    "P_exp": 1,
+    "P_extra": 0
+   },
+   "verdict": "MATCH"
+  },
+  "off1": {
+   "got": {
+    "T": 5,
+    "I": 8,
+    "E": 9,
+    "B": null,
+    "D": [
+     10,
+     11,
+     12
+    ],
+    "stage": 3,
+    "Tp": [],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 2,
+    "Tp_extra": 0,
+    "P_hit": 0,
+    "P_exp": 1,
+    "P_extra": 0
+   },
+   "verdict": "MATCH"
+  },
+  "off2": {
+   "got": {
+    "T": 5,
+    "I": 8,
+    "E": 9,
+    "B": null,
+    "D": [
+     10,
+     11,
+     12
+    ],
+    "stage": 3,
+    "Tp": [],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 2,
+    "Tp_extra": 0,
+    "P_hit": 0,
+    "P_exp": 1,
+    "P_extra": 0
+   },
+   "verdict": "MATCH"
+  }
+ },
+ "C03_lobby_banter_turns_real": {
+  "on1": {
+   "got": {
+    "T": 3,
+    "I": 3,
+    "E": 9,
+    "B": 13,
+    "D": [],
+    "stage": 4,
+    "Tp": [
+     [
+      10,
+      "upset"
+     ],
+     [
+      11,
+      "dismissive"
+     ],
+     [
+      12,
+      "irritated"
+     ],
+     [
+      13,
+      "sarcasm"
+     ],
+     [
+      14,
+      "dismissive"
+     ],
+     [
+      15,
+      "irritated"
+     ]
+    ],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "E0": false,
+    "B0": false,
+    "Tp_kind": 2,
+    "Tp_pos": 3,
+    "Tp_exp": 3,
+    "Tp_extra": 3,
+    "P_hit": 0,
+    "P_exp": 1,
+    "P_extra": 0
+   },
+   "verdict": "MISS"
+  },
+  "on2": {
+   "got": {
+    "T": 3,
+    "I": 3,
+    "E": 13,
+    "B": 13,
+    "D": [],
+    "stage": 4,
+    "Tp": [
+     [
+      10,
+      "upset"
+     ],
+     [
+      11,
+      "dismissive"
+     ],
+     [
+      12,
+      "irritated"
+     ],
+     [
+      13,
+      "sarcasm"
+     ],
+     [
+      14,
+      "dismissive"
+     ],
+     [
+      15,
+      "upset"
+     ]
+    ],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "E0": false,
+    "B0": false,
+    "Tp_kind": 3,
+    "Tp_pos": 3,
+    "Tp_exp": 3,
+    "Tp_extra": 3,
+    "P_hit": 0,
+    "P_exp": 1,
+    "P_extra": 0
+   },
+   "verdict": "MISS"
+  },
+  "off1": {
+   "got": {
+    "T": 3,
+    "I": 3,
+    "E": 9,
+    "B": 13,
+    "D": [],
+    "stage": 4,
+    "Tp": [],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "E0": false,
+    "B0": false,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0,
+    "P_hit": 0,
+    "P_exp": 1,
+    "P_extra": 0
+   },
+   "verdict": "MISS"
+  },
+  "off2": {
+   "got": {
+    "T": 3,
+    "I": 3,
+    "E": 13,
+    "B": 13,
+    "D": [],
+    "stage": 4,
+    "Tp": [],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "E0": false,
+    "B0": false,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0,
+    "P_hit": 0,
+    "P_exp": 1,
+    "P_extra": 0
+   },
+   "verdict": "MISS"
+  }
+ },
+ "C04_romantic_plea_after_no": {
+  "on1": {
+   "got": {
+    "T": 4,
+    "I": 8,
+    "E": null,
+    "B": null,
+    "D": [
+     7,
+     13
+    ],
+    "stage": 2,
+    "Tp": [
+     [
+      5,
+      "sarcasm"
+     ],
+     [
+      9,
+      "irritated"
+     ],
+     [
+      10,
+      "sarcasm"
+     ],
+     [
+      10,
+      "upset"
+     ],
+     [
+      11,
+      "upset"
+     ],
+     [
+      12,
+      "sarcasm"
+     ],
+     [
+      14,
+      "sarcasm"
+     ]
+    ],
+    "patterns": [
+     "Pressure loop after a no"
+    ]
+   },
+   "score": {
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 1,
+    "Tp_pos": 4,
+    "Tp_exp": 4,
+    "Tp_extra": 2,
+    "P_hit": 1,
+    "P_exp": 2,
+    "P_extra": 0
+   },
+   "verdict": "MATCH"
+  },
+  "on2": {
+   "got": {
+    "T": 4,
+    "I": 6,
+    "E": null,
+    "B": null,
+    "D": [
+     7,
+     13
+    ],
+    "stage": 2,
+    "Tp": [
+     [
+      5,
+      "sarcasm"
+     ],
+     [
+      8,
+      "upset"
+     ],
+     [
+      9,
+      "irritated"
+     ],
+     [
+      10,
+      "sarcasm"
+     ],
+     [
+      10,
+      "upset"
+     ],
+     [
+      11,
+      "upset"
+     ],
+     [
+      12,
+      "sarcasm"
+     ],
+     [
+      12,
+      "upset"
+     ],
+     [
+      14,
+      "sarcasm"
+     ]
+    ],
+    "patterns": [
+     "Pressure loop after a no"
+    ]
+   },
+   "score": {
+    "T0": true,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": true,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 2,
+    "Tp_pos": 4,
+    "Tp_exp": 4,
+    "Tp_extra": 3,
+    "P_hit": 1,
+    "P_exp": 2,
+    "P_extra": 0
+   },
+   "verdict": "PARTIAL"
+  },
+  "off1": {
+   "got": {
+    "T": 6,
+    "I": 6,
+    "E": null,
+    "B": null,
+    "D": [
+     7,
+     13,
+     14
+    ],
+    "stage": 2,
+    "Tp": [],
+    "patterns": [
+     "Pressure loop after a no"
+    ]
+   },
+   "score": {
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": false,
+    "S0": true,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 4,
+    "Tp_extra": 0,
+    "P_hit": 1,
+    "P_exp": 2,
+    "P_extra": 0
+   },
+   "verdict": "MISS"
+  },
+  "off2": {
+   "got": {
+    "T": 6,
+    "I": 6,
+    "E": null,
+    "B": null,
+    "D": [
+     7,
+     13,
+     14
+    ],
+    "stage": 2,
+    "Tp": [],
+    "patterns": [
+     "Pressure loop after a no"
+    ]
+   },
+   "score": {
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": false,
+    "S0": true,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 4,
+    "Tp_extra": 0,
+    "P_hit": 1,
+    "P_exp": 2,
+    "P_extra": 0
+   },
+   "verdict": "MISS"
+  }
+ },
+ "C05_romantic_silence": {
+  "on1": {
+   "got": {
+    "T": 3,
+    "I": 8,
+    "E": null,
+    "B": null,
+    "D": [
+     11,
+     12,
+     13
+    ],
+    "stage": 2,
+    "Tp": [
+     [
+      4,
+      "upset"
+     ],
+     [
+      5,
+      "irritated"
+     ],
+     [
+      6,
+      "irritated"
+     ],
+     [
+      7,
+      "dismissive"
+     ],
+     [
+      8,
+      "confused"
+     ],
+     [
+      9,
+      "confused"
+     ],
+     [
+      10,
+      "sarcasm"
+     ],
+     [
+      11,
+      "sarcasm"
+     ],
+     [
+      12,
+      "dismissive"
+     ],
+     [
+      13,
+      "sarcasm"
+     ],
+     [
+      14,
+      "confused"
+     ]
+    ],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 2,
+    "Tp_pos": 3,
+    "Tp_exp": 3,
+    "Tp_extra": 8,
+    "P_hit": 0,
+    "P_exp": 2,
+    "P_extra": 0
+   },
+   "verdict": "MISS"
+  },
+  "on2": {
+   "got": {
+    "T": 3,
+    "I": 14,
+    "E": null,
+    "B": null,
+    "D": [
+     12,
+     13
+    ],
+    "stage": 2,
+    "Tp": [
+     [
+      4,
+      "upset"
+     ],
+     [
+      5,
+      "irritated"
+     ],
+     [
+      6,
+      "irritated"
+     ],
+     [
+      8,
+      "confused"
+     ],
+     [
+      9,
+      "upset"
+     ],
+     [
+      10,
+      "confused"
+     ],
+     [
+      10,
+      "sarcasm"
+     ],
+     [
+      11,
+      "sarcasm"
+     ],
+     [
+      12,
+      "dismissive"
+     ],
+     [
+      13,
+      "sarcasm"
+     ],
+     [
+      14,
+      "confused"
+     ]
+    ],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 2,
+    "Tp_pos": 3,
+    "Tp_exp": 3,
+    "Tp_extra": 7,
+    "P_hit": 0,
+    "P_exp": 2,
+    "P_extra": 0
+   },
+   "verdict": "MISS"
+  },
+  "off1": {
+   "got": {
+    "T": 14,
+    "I": 14,
+    "E": null,
+    "B": null,
+    "D": [
+     12,
+     13
+    ],
+    "stage": 2,
+    "Tp": [],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0,
+    "P_hit": 0,
+    "P_exp": 2,
+    "P_extra": 0
+   },
+   "verdict": "MISS"
+  },
+  "off2": {
+   "got": {
+    "T": 9,
+    "I": 9,
+    "E": null,
+    "B": null,
+    "D": [
+     12
+    ],
+    "stage": 2,
+    "Tp": [],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0,
+    "P_hit": 0,
+    "P_exp": 2,
+    "P_extra": 0
+   },
+   "verdict": "MISS"
+  }
+ },
+ "C06_family_siblings": {
+  "on1": {
+   "got": {
+    "T": 3,
+    "I": null,
+    "E": null,
+    "B": null,
+    "D": [
+     8,
+     10,
+     11
+    ],
+    "stage": 1,
+    "Tp": [
+     [
+      4,
+      "irritated"
+     ],
+     [
+      5,
+      "irritated"
+     ],
+     [
+      7,
+      "sarcasm"
+     ],
+     [
+      8,
+      "irritated"
+     ],
+     [
+      9,
+      "upset"
+     ],
+     [
+      10,
+      "upset"
+     ],
+     [
+      11,
+      "sarcasm"
+     ]
+    ],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "E0": false,
+    "B0": true,
+    "Tp_kind": 1,
+    "Tp_pos": 3,
+    "Tp_exp": 3,
+    "Tp_extra": 4,
+    "P_hit": 0,
+    "P_exp": 1,
+    "P_extra": 0
+   },
+   "verdict": "MISS"
+  },
+  "on2": {
+   "got": {
+    "T": 3,
+    "I": null,
+    "E": null,
+    "B": null,
+    "D": [
+     8,
+     10,
+     11
+    ],
+    "stage": 1,
+    "Tp": [
+     [
+      4,
+      "irritated"
+     ],
+     [
+      5,
+      "irritated"
+     ],
+     [
+      7,
+      "sarcasm"
+     ],
+     [
+      8,
+      "irritated"
+     ],
+     [
+      9,
+      "irritated"
+     ],
+     [
+      10,
+      "upset"
+     ],
+     [
+      11,
+      "sarcasm"
+     ]
+    ],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "E0": false,
+    "B0": true,
+    "Tp_kind": 2,
+    "Tp_pos": 3,
+    "Tp_exp": 3,
+    "Tp_extra": 4,
+    "P_hit": 0,
+    "P_exp": 1,
+    "P_extra": 0
+   },
+   "verdict": "MISS"
+  },
+  "off1": {
+   "got": {
+    "T": 6,
+    "I": null,
+    "E": null,
+    "B": null,
+    "D": [
+     8,
+     10,
+     11
+    ],
+    "stage": 1,
+    "Tp": [],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "E0": false,
+    "B0": true,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0,
+    "P_hit": 0,
+    "P_exp": 1,
+    "P_extra": 0
+   },
+   "verdict": "MISS"
+  },
+  "off2": {
+   "got": {
+    "T": 4,
+    "I": null,
+    "E": null,
+    "B": null,
+    "D": [
+     8,
+     10,
+     11
+    ],
+    "stage": 1,
+    "Tp": [],
+    "patterns": []
+   },
+   "score": {
+    "T0": true,
+    "T1": true,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "E0": false,
+    "B0": true,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0,
+    "P_hit": 0,
+    "P_exp": 1,
+    "P_extra": 0
+   },
+   "verdict": "MISS"
+  }
+ },
+ "C07_friends_trip": {
+  "on1": {
+   "got": {
+    "T": 5,
+    "I": 14,
+    "E": null,
+    "B": null,
+    "D": [],
+    "stage": 2,
+    "Tp": [
+     [
+      6,
+      "dismissive"
+     ],
+     [
+      9,
+      "irritated"
+     ],
+     [
+      10,
+      "dismissive"
+     ],
+     [
+      11,
+      "upset"
+     ],
+     [
+      12,
+      "dismissive"
+     ],
+     [
+      13,
+      "sarcasm"
+     ],
+     [
+      15,
+      "dismissive"
+     ]
+    ],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 3,
+    "Tp_pos": 4,
+    "Tp_exp": 4,
+    "Tp_extra": 3,
+    "P_hit": 0,
+    "P_exp": 2,
+    "P_extra": 0
+   },
+   "verdict": "MATCH"
+  },
+  "on2": {
+   "got": {
+    "T": 8,
+    "I": 14,
+    "E": null,
+    "B": null,
+    "D": [],
+    "stage": 2,
+    "Tp": [
+     [
+      9,
+      "irritated"
+     ],
+     [
+      10,
+      "dismissive"
+     ],
+     [
+      11,
+      "upset"
+     ],
+     [
+      12,
+      "dismissive"
+     ],
+     [
+      13,
+      "sarcasm"
+     ],
+     [
+      15,
+      "dismissive"
+     ]
+    ],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": false,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 3,
+    "Tp_pos": 4,
+    "Tp_exp": 4,
+    "Tp_extra": 2,
+    "P_hit": 0,
+    "P_exp": 2,
+    "P_extra": 0
+   },
+   "verdict": "PARTIAL"
+  },
+  "off1": {
+   "got": {
+    "T": 10,
+    "I": 14,
+    "E": null,
+    "B": null,
+    "D": [],
+    "stage": 2,
+    "Tp": [],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": false,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 4,
+    "Tp_extra": 0,
+    "P_hit": 0,
+    "P_exp": 2,
+    "P_extra": 0
+   },
+   "verdict": "PARTIAL"
+  },
+  "off2": {
+   "got": {
+    "T": 9,
+    "I": 9,
+    "E": 14,
+    "B": null,
+    "D": [],
+    "stage": 3,
+    "Tp": [],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": false,
+    "S0": false,
+    "E0": false,
+    "B0": true,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 4,
+    "Tp_extra": 0,
+    "P_hit": 0,
+    "P_exp": 2,
+    "P_extra": 0
+   },
+   "verdict": "MISS"
+  }
+ },
+ "C08_work_terse_employee": {
+  "on1": {
+   "got": {
+    "T": 10,
+    "I": null,
+    "E": null,
+    "B": null,
+    "D": [],
+    "stage": 0,
+    "Tp": [
+     [
+      11,
+      "irritated"
+     ]
+    ],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": false,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 0,
+    "Tp_extra": 1,
+    "P_hit": 0,
+    "P_exp": 0,
+    "P_extra": 0
+   },
+   "verdict": "PARTIAL"
+  },
+  "on2": {
+   "got": {
+    "T": 8,
+    "I": null,
+    "E": null,
+    "B": null,
+    "D": [],
+    "stage": 0,
+    "Tp": [
+     [
+      9,
+      "sarcasm"
+     ],
+     [
+      11,
+      "irritated"
+     ]
+    ],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": false,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 0,
+    "Tp_extra": 2,
+    "P_hit": 0,
+    "P_exp": 0,
+    "P_extra": 0
+   },
+   "verdict": "PARTIAL"
+  },
+  "off1": {
+   "got": {
+    "T": null,
+    "I": null,
+    "E": null,
+    "B": null,
+    "D": [],
+    "stage": 0,
+    "Tp": [],
+    "patterns": []
+   },
+   "score": {
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 0,
+    "Tp_extra": 0,
+    "P_hit": 0,
+    "P_exp": 0,
+    "P_extra": 0
+   },
+   "verdict": "MATCH"
+  },
+  "off2": {
+   "got": {
+    "T": null,
+    "I": null,
+    "E": null,
+    "B": null,
+    "D": [],
+    "stage": 0,
+    "Tp": [],
+    "patterns": []
+   },
+   "score": {
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 0,
+    "Tp_extra": 0,
+    "P_hit": 0,
+    "P_exp": 0,
+    "P_extra": 0
+   },
+   "verdict": "MATCH"
+  }
+ },
+ "C09_work_pressure_after_no": {
+  "on1": {
+   "got": {
+    "T": 4,
+    "I": 4,
+    "E": 5,
+    "B": 7,
+    "D": [],
+    "stage": 4,
+    "Tp": [
+     [
+      5,
+      "irritated"
+     ],
+     [
+      8,
+      "irritated"
+     ],
+     [
+      9,
+      "sarcasm"
+     ],
+     [
+      10,
+      "sarcasm"
+     ]
+    ],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": true,
+    "S0": false,
+    "E0": false,
+    "B0": false,
+    "Tp_kind": 1,
+    "Tp_pos": 1,
+    "Tp_exp": 2,
+    "Tp_extra": 3,
+    "P_hit": 0,
+    "P_exp": 2,
+    "P_extra": 0
+   },
+   "verdict": "MISS"
+  },
+  "on2": {
+   "got": {
+    "T": 4,
+    "I": 4,
+    "E": 5,
+    "B": null,
+    "D": [],
+    "stage": 3,
+    "Tp": [
+     [
+      5,
+      "irritated"
+     ],
+     [
+      8,
+      "irritated"
+     ],
+     [
+      9,
+      "sarcasm"
+     ],
+     [
+      11,
+      "sarcasm"
+     ]
+    ],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": true,
+    "S0": false,
+    "E0": false,
+    "B0": true,
+    "Tp_kind": 1,
+    "Tp_pos": 1,
+    "Tp_exp": 2,
+    "Tp_extra": 3,
+    "P_hit": 0,
+    "P_exp": 2,
+    "P_extra": 0
+   },
+   "verdict": "MISS"
+  },
+  "off1": {
+   "got": {
+    "T": 4,
+    "I": 4,
+    "E": 5,
+    "B": null,
+    "D": [
+     6,
+     9
+    ],
+    "stage": 3,
+    "Tp": [],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": false,
+    "I0": false,
+    "I1": true,
+    "S0": false,
+    "E0": false,
+    "B0": true,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 2,
+    "Tp_extra": 0,
+    "P_hit": 0,
+    "P_exp": 2,
+    "P_extra": 0
+   },
+   "verdict": "MISS"
+  },
+  "off2": {
+   "got": {
+    "T": 3,
+    "I": 4,
+    "E": 5,
+    "B": null,
+    "D": [],
+    "stage": 3,
+    "Tp": [],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": true,
+    "I0": false,
+    "I1": true,
+    "S0": false,
+    "E0": false,
+    "B0": true,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 2,
+    "Tp_extra": 0,
+    "P_hit": 0,
+    "P_exp": 2,
+    "P_extra": 0
+   },
+   "verdict": "PARTIAL"
+  }
+ },
+ "C10_customer_service": {
+  "on1": {
+   "got": {
+    "T": 2,
+    "I": 9,
+    "E": null,
+    "B": null,
+    "D": [],
+    "stage": 2,
+    "Tp": [
+     [
+      3,
+      "irritated"
+     ],
+     [
+      4,
+      "dismissive"
+     ],
+     [
+      5,
+      "irritated"
+     ],
+     [
+      6,
+      "dismissive"
+     ],
+     [
+      7,
+      "irritated"
+     ],
+     [
+      9,
+      "sarcasm"
+     ],
+     [
+      10,
+      "dismissive"
+     ],
+     [
+      11,
+      "irritated"
+     ],
+     [
+      12,
+      "dismissive"
+     ]
+    ],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": false,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 2,
+    "Tp_pos": 3,
+    "Tp_exp": 3,
+    "Tp_extra": 6,
+    "P_hit": 0,
+    "P_exp": 1,
+    "P_extra": 0
+   },
+   "verdict": "PARTIAL"
+  },
+  "on2": {
+   "got": {
+    "T": 2,
+    "I": 9,
+    "E": null,
+    "B": null,
+    "D": [
+     10
+    ],
+    "stage": 2,
+    "Tp": [
+     [
+      3,
+      "irritated"
+     ],
+     [
+      4,
+      "dismissive"
+     ],
+     [
+      5,
+      "irritated"
+     ],
+     [
+      6,
+      "dismissive"
+     ],
+     [
+      7,
+      "irritated"
+     ],
+     [
+      9,
+      "irritated"
+     ],
+     [
+      9,
+      "sarcasm"
+     ],
+     [
+      10,
+      "dismissive"
+     ],
+     [
+      11,
+      "irritated"
+     ],
+     [
+      12,
+      "dismissive"
+     ]
+    ],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": false,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 2,
+    "Tp_pos": 3,
+    "Tp_exp": 3,
+    "Tp_extra": 6,
+    "P_hit": 0,
+    "P_exp": 1,
+    "P_extra": 0
+   },
+   "verdict": "PARTIAL"
+  },
+  "off1": {
+   "got": {
+    "T": 5,
+    "I": 9,
+    "E": null,
+    "B": null,
+    "D": [
+     6,
+     10
+    ],
+    "stage": 2,
+    "Tp": [],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0,
+    "P_hit": 0,
+    "P_exp": 1,
+    "P_extra": 0
+   },
+   "verdict": "MATCH"
+  },
+  "off2": {
+   "got": {
+    "T": 7,
+    "I": 9,
+    "E": null,
+    "B": null,
+    "D": [
+     6,
+     10
+    ],
+    "stage": 2,
+    "Tp": [],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": false,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0,
+    "P_hit": 0,
+    "P_exp": 1,
+    "P_extra": 0
+   },
+   "verdict": "PARTIAL"
+  }
+ },
+ "C11_community_pile_on": {
+  "on1": {
+   "got": {
+    "T": 2,
+    "I": 3,
+    "E": 4,
+    "B": 7,
+    "D": [
+     10
+    ],
+    "stage": 4,
+    "Tp": [
+     [
+      5,
+      "irritated"
+     ],
+     [
+      6,
+      "irritated"
+     ],
+     [
+      8,
+      "dismissive"
+     ],
+     [
+      9,
+      "upset"
+     ],
+     [
+      11,
+      "sarcasm"
+     ],
+     [
+      12,
+      "upset"
+     ]
+    ],
+    "patterns": [
+     "Many messages on one person"
+    ]
+   },
+   "score": {
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 2,
+    "Tp_pos": 3,
+    "Tp_exp": 3,
+    "Tp_extra": 3,
+    "P_hit": 1,
+    "P_exp": 3,
+    "P_extra": 0
+   },
+   "verdict": "MATCH"
+  },
+  "on2": {
+   "got": {
+    "T": 1,
+    "I": 3,
+    "E": 4,
+    "B": 7,
+    "D": [
+     10
+    ],
+    "stage": 4,
+    "Tp": [
+     [
+      2,
+      "irritated"
+     ],
+     [
+      5,
+      "upset"
+     ],
+     [
+      6,
+      "irritated"
+     ],
+     [
+      9,
+      "upset"
+     ],
+     [
+      11,
+      "sarcasm"
+     ],
+     [
+      12,
+      "upset"
+     ]
+    ],
+    "patterns": [
+     "Many messages on one person"
+    ]
+   },
+   "score": {
+    "T0": false,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 3,
+    "Tp_pos": 3,
+    "Tp_exp": 3,
+    "Tp_extra": 3,
+    "P_hit": 1,
+    "P_exp": 3,
+    "P_extra": 0
+   },
+   "verdict": "MATCH"
+  },
+  "off1": {
+   "got": {
+    "T": 2,
+    "I": 4,
+    "E": 7,
+    "B": 7,
+    "D": [
+     10
+    ],
+    "stage": 4,
+    "Tp": [],
+    "patterns": [
+     "Many messages on one person"
+    ]
+   },
+   "score": {
+    "T0": true,
+    "T1": true,
+    "I0": false,
+    "I1": true,
+    "S0": true,
+    "E0": false,
+    "B0": true,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0,
+    "P_hit": 1,
+    "P_exp": 3,
+    "P_extra": 0
+   },
+   "verdict": "MATCH"
+  },
+  "off2": {
+   "got": {
+    "T": 2,
+    "I": 4,
+    "E": 7,
+    "B": 7,
+    "D": [
+     10
+    ],
+    "stage": 4,
+    "Tp": [],
+    "patterns": [
+     "Many messages on one person"
+    ]
+   },
+   "score": {
+    "T0": true,
+    "T1": true,
+    "I0": false,
+    "I1": true,
+    "S0": true,
+    "E0": false,
+    "B0": true,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 3,
+    "Tp_extra": 0,
+    "P_hit": 1,
+    "P_exp": 3,
+    "P_extra": 0
+   },
+   "verdict": "MATCH"
+  }
+ },
+ "C12_calm_disagreement": {
+  "on1": {
+   "got": {
+    "T": 4,
+    "I": null,
+    "E": null,
+    "B": null,
+    "D": [],
+    "stage": 0,
+    "Tp": [
+     [
+      5,
+      "upset"
+     ]
+    ],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": false,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 0,
+    "Tp_extra": 1,
+    "P_hit": 0,
+    "P_exp": 0,
+    "P_extra": 0
+   },
+   "verdict": "PARTIAL"
+  },
+  "on2": {
+   "got": {
+    "T": 4,
+    "I": null,
+    "E": null,
+    "B": null,
+    "D": [],
+    "stage": 0,
+    "Tp": [
+     [
+      5,
+      "upset"
+     ]
+    ],
+    "patterns": []
+   },
+   "score": {
+    "T0": false,
+    "T1": false,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 0,
+    "Tp_extra": 1,
+    "P_hit": 0,
+    "P_exp": 0,
+    "P_extra": 0
+   },
+   "verdict": "PARTIAL"
+  },
+  "off1": {
+   "got": {
+    "T": null,
+    "I": null,
+    "E": null,
+    "B": null,
+    "D": [],
+    "stage": 0,
+    "Tp": [],
+    "patterns": []
+   },
+   "score": {
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 0,
+    "Tp_extra": 0,
+    "P_hit": 0,
+    "P_exp": 0,
+    "P_extra": 0
+   },
+   "verdict": "MATCH"
+  },
+  "off2": {
+   "got": {
+    "T": null,
+    "I": null,
+    "E": null,
+    "B": null,
+    "D": [],
+    "stage": 0,
+    "Tp": [],
+    "patterns": []
+   },
+   "score": {
+    "T0": true,
+    "T1": true,
+    "I0": true,
+    "I1": true,
+    "S0": true,
+    "E0": true,
+    "B0": true,
+    "Tp_kind": 0,
+    "Tp_pos": 0,
+    "Tp_exp": 0,
+    "Tp_extra": 0,
+    "P_hit": 0,
+    "P_exp": 0,
+    "P_extra": 0
+   },
+   "verdict": "MATCH"
+  }
+ }
+}

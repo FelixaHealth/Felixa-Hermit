@@ -1,0 +1,67 @@
+{
+ "id": "U07_crew_terse_commander_always",
+ "register": "crew or team operations (always-terse sender)",
+ "setting": "crew or team operations (always-terse sender)",
+ "context": "workplace",
+ "messages": [
+  {
+   "who": "Tech Ana",
+   "time": "2026-11-02T07:00:00",
+   "text": "Good morning commander! The water recycler passed its test, I attached the report. Anything else you want checked today?"
+  },
+  {
+   "who": "Cmdr Brandt",
+   "time": "2026-11-02T07:20:00",
+   "text": "Ack."
+  },
+  {
+   "who": "Tech Ana",
+   "time": "2026-11-02T07:21:00",
+   "text": "Great, thank you! I will also inspect the filters this afternoon unless you prefer the CO2 scrubbers first."
+  },
+  {
+   "who": "Cmdr Brandt",
+   "time": "2026-11-02T07:40:00",
+   "text": "Filters."
+  },
+  {
+   "who": "Tech Ana",
+   "time": "2026-11-02T07:41:00",
+   "text": "Perfect, filters first. I will send you a summary at 5pm."
+  },
+  {
+   "who": "Cmdr Brandt",
+   "time": "2026-11-02T07:50:00",
+   "text": "Good."
+  },
+  {
+   "who": "Tech Ana",
+   "time": "2026-11-02T17:00:00",
+   "text": "Summary attached: filters changed, scrubbers at 80 percent. Should I order spares?"
+  },
+  {
+   "who": "Cmdr Brandt",
+   "time": "2026-11-02T17:30:00",
+   "text": "Yes."
+  },
+  {
+   "who": "Tech Ana",
+   "time": "2026-11-02T17:31:00",
+   "text": "Ordered! Thanks commander, have a good evening."
+  },
+  {
+   "who": "Cmdr Brandt",
+   "time": "2026-11-02T17:45:00",
+   "text": "Ok."
+  }
+ ],
+ "expected": {
+  "T": null,
+  "I": null,
+  "E": null,
+  "B": null,
+  "stage": 0
+ },
+ "reason": "The commander answers every message in one or two words, from the first line to the last. A one-word reply from an always-terse sender is no signal. The others write long, warm lines and stay warm.",
+ "frozen": "written and committed before any code or prompt change"
+}

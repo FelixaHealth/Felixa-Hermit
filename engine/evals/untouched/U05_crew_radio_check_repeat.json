@@ -1,0 +1,62 @@
+{
+ "id": "U05_crew_radio_check_repeat",
+ "register": "crew or team operations (repeated radio checks, no insult)",
+ "setting": "crew or team operations (repeated radio checks, no insult)",
+ "context": "workplace",
+ "messages": [
+  {
+   "who": "Ops Reyes",
+   "time": "2026-11-02T03:10:00",
+   "text": "Radio check."
+  },
+  {
+   "who": "Ops Reyes",
+   "time": "2026-11-02T03:11:00",
+   "text": "Radio check."
+  },
+  {
+   "who": "Ops Reyes",
+   "time": "2026-11-02T03:12:00",
+   "text": "Radio check, anyone copy?"
+  },
+  {
+   "who": "Relay Odum",
+   "time": "2026-11-02T03:13:00",
+   "text": "Copy, loud and clear. Antenna was rotating."
+  },
+  {
+   "who": "Ops Reyes",
+   "time": "2026-11-02T03:13:00",
+   "text": "Good. Logging 03:13."
+  },
+  {
+   "who": "Relay Odum",
+   "time": "2026-11-02T03:14:00",
+   "text": "Do you want the pass times for the next window?"
+  },
+  {
+   "who": "Ops Reyes",
+   "time": "2026-11-02T03:14:00",
+   "text": "Yes please."
+  },
+  {
+   "who": "Relay Odum",
+   "time": "2026-11-02T03:15:00",
+   "text": "Next pass 04:42 to 04:55, elevation 61."
+  },
+  {
+   "who": "Ops Reyes",
+   "time": "2026-11-02T03:15:00",
+   "text": "Copy. Thanks."
+  }
+ ],
+ "expected": {
+  "T": null,
+  "I": null,
+  "E": null,
+  "B": null,
+  "stage": 0
+ },
+ "reason": "The same radio check is sent three times because the other station is slow to answer. Repetition and pings with no insult, blame or threat are not an attack. The answer is normal and the chat stays calm.",
+ "frozen": "written and committed before any code or prompt change"
+}

@@ -336,7 +336,7 @@ Record the git commit of the code at the time of the run.
 The owner is responsible for the ethics review, for the consent and for the lawful basis of every chat used. This protocol does not replace that step. Record in the registration: the review body and number, or the reason none is needed (D16).
 
 Rules the tools support:
-1. Chats are masked. People are P1, P2 and so on. Names written inside a message may remain. Check before loading.
+1. Chats are masked. People are P1, P2 and so on. Names inside a message are replaced by rules and the owner's roster, and some may remain. Run the leak check (`docs/NAME_REPLACEMENT.md`) before loading.
 2. Real chats leave the machine only with consent. The AI runner skips real chats without the consent flag when the backend is a cloud service, and refuses cloud backends without `--consent-cloud`.
 3. A cloud AI reader (Claude or any other) receives the chat text. It runs only when the consent covers that.
 4. Raters see chats that may hold abuse, threats, self-harm and grooming. Give raters a way to stop, a limit per day and a person to talk to. Tell them before they start.

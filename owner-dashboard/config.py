@@ -35,3 +35,17 @@ INGEST_KEY = _secret("HERMIT_INGEST_KEY", "ingest.key")     # the key Felixa app
 VERSION = os.environ.get("HERMIT_VERSION", "0.1.0")                 # this dashboard
 LATEST_VERSION = os.environ.get("HERMIT_LATEST_VERSION", "0.1.0")   # the newest app release; workplaces on another version show as "behind"
 EVENT_LIMIT = int(os.environ.get("HERMIT_EVENT_LIMIT", "60"))       # anonymous pings accepted per minute per address
+# Pages (the Hermit app, served by the engine) whose 'Add to Teach queue' chat the Teach page accepts (postMessage, checked by origin). Comma separated origins.
+APP_ORIGINS = {o.strip().rstrip("/") for o in os.environ.get("HERMIT_APP_ORIGINS", "http://127.0.0.1:8795,http://localhost:8795,http://127.0.0.1:8796,http://localhost:8796").split(",") if o.strip()}
+
+# ---- contributions from the Hermit app (docs/CONTRIBUTE_API.md). Everything here is off until HERMIT_CONTRIBUTE=1.
+CONTRIBUTE = os.environ.get("HERMIT_CONTRIBUTE", "0") == "1"
+PUBLIC_URL = os.environ.get("HERMIT_PUBLIC_URL", "http://127.0.0.1:8821").strip().rstrip("/")       # where people reach this dashboard (the tunnel); used in e-mail links
+CONTRIB_ORIGINS = {o.strip().rstrip("/") for o in os.environ.get("HERMIT_CONTRIB_ORIGINS", ",".join(sorted(APP_ORIGINS | {"http://127.0.0.1:8797", "http://localhost:8797"}))).split(",") if o.strip()}
+MASTER_EMAIL = os.environ.get("HERMIT_MASTER_EMAIL", "play@felixagaming.com").strip()
+MAIL_FROM = os.environ.get("HERMIT_MAIL_FROM", "").strip() or MASTER_EMAIL
+SMTP_HOST = os.environ.get("HERMIT_SMTP_HOST", "").strip()                    # empty: outbox mode (nothing is sent; mails are kept in data/outbox for the owner)
+SMTP_PORT = int(os.environ.get("HERMIT_SMTP_PORT", "587") or 587)
+SMTP_USER = os.environ.get("HERMIT_SMTP_USER", "")
+SMTP_PASS = os.environ.get("HERMIT_SMTP_PASS") or os.environ.get("HERMIT_SMTP_PASSWORD", "")                            # never logged, never written to a file by this program
+SMTP_TLS = os.environ.get("HERMIT_SMTP_TLS", "starttls").strip().lower()      # starttls, ssl or none

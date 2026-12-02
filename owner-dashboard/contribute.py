@@ -1,0 +1,499 @@
+"""Chats contributed from the Hermit app, and the confidentiality agreement of raters (docs/CONTRIBUTE_API.md). Off until HERMIT_CONTRIBUTE=1.
+
+A contributor registers once (consent is logged, append only) and gets a token (only its hash is kept). A shared chat is masked on receipt (contact details, then the names inside the text,
+speakers as P1, P2: teach_store.mask_who_report) and waits in an inbox. One background worker reads inbox chats one at a time through teach_ingest.process into the pool real:app,
+with the Claude box OFF (local Ollama only), and keeps the id of every queued window in contrib_items so a revoke can remove exactly that person's material.
+No message text is written to a log. The IP address is used for a counter in memory only."""
+from __future__ import annotations
+import contextlib, hashlib, hmac, json, logging, os, re, secrets, threading, time
+import config, store
+import mailout
+import teach_ingest as I
+import teach_store as T
+
+log = logging.getLogger("hermit")
+HERE = os.path.dirname(os.path.abspath(__file__))
+TERMS_PATH = os.path.join(HERE, "contribute_terms.md")
+AGREEMENT_PATH = os.path.join(HERE, "rater_agreement.md")
+
+MAX_BODY = 5 * 1024 * 1024
+MIN_MESSAGES, MAX_MESSAGES = 4, 20000
+MAX_TEXT = 4000
+DAILY_CAP = 20
+REGISTER_PER_HOUR = 10
+SYNC_MAIL = False              # tests set True: notices are sent before the answer instead of in a short background thread
+RETRY_MAX = 3                  # a chat the engine could not read is tried again later, this many times in all
+RETRY_DELAY = 600              # seconds between tries
+BUSY_WAIT = 5                  # seconds the worker waits while an import is running
+
+DDL = """
+CREATE TABLE IF NOT EXISTS contrib_installs(install_id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, created INTEGER NOT NULL, terms_version TEXT NOT NULL, terms_hash TEXT NOT NULL,
+    revoked_at INTEGER, day_count INTEGER NOT NULL DEFAULT 0, day TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS contrib_consents(id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, install_id TEXT NOT NULL, version TEXT NOT NULL, hash TEXT NOT NULL,
+    action TEXT NOT NULL CHECK(action IN ('give','revoke')));
+CREATE TRIGGER IF NOT EXISTS contrib_consents_no_update BEFORE UPDATE ON contrib_consents BEGIN SELECT RAISE(ABORT, 'the consent log is append only'); END;
+CREATE TRIGGER IF NOT EXISTS contrib_consents_no_delete BEFORE DELETE ON contrib_consents BEGIN SELECT RAISE(ABORT, 'the consent log is append only'); END;
+CREATE TABLE IF NOT EXISTS contrib_inbox(chat_id TEXT PRIMARY KEY, install_id TEXT NOT NULL, content_hash TEXT NOT NULL, messages TEXT NOT NULL, size INTEGER NOT NULL, created INTEGER NOT NULL,
+    state TEXT NOT NULL DEFAULT 'pending' CHECK(state IN ('pending','working','done','failed')), attempts INTEGER NOT NULL DEFAULT 0, not_before INTEGER NOT NULL DEFAULT 0,
+    UNIQUE(install_id, content_hash));
+CREATE TABLE IF NOT EXISTS contrib_items(install_id TEXT NOT NULL, item_id TEXT NOT NULL, PRIMARY KEY(install_id, item_id));
+"""
+_READY: set = set()
+
+
+@contextlib.contextmanager
+def _db(immediate: bool = False):
+    """The teach database with the contribution tables. immediate: take the write lock at once (read, decide, write without another writer in between)."""
+    with T.db() as c:
+        if T.PATH not in _READY:
+            c.executescript(DDL); _READY.add(T.PATH)
+        if immediate:
+            c.execute("BEGIN IMMEDIATE")
+        yield c
+
+
+def _now() -> int:
+    return int(time.time())
+
+
+# ---- the terms (served and hashed without the DRAFT comment) and the raters' agreement
+def _read_text(path: str) -> dict:
+    with open(path, encoding="utf-8") as f:
+        raw = f.read()
+    raw = re.sub(r"<!--.*?-->", "", raw, flags=re.S).replace("\r\n", "\n").strip()
+    first, _, rest = raw.partition("\n")
+    m = re.fullmatch(r"version:\s*(\S+)", first.strip())
+    if not m:
+        raise RuntimeError("the first line of " + os.path.basename(path) + " must be 'version: ...'")
+    return {"version": m.group(1), "text": rest.strip()}
+
+
+def terms() -> dict:
+    """{"version", "text", "hash"}. hash = sha256 of version + newline + text. Read from the file each time, so a changed text and version are served at once."""
+    t = _read_text(TERMS_PATH)
+    return {**t, "hash": hashlib.sha256((t["version"] + "\n" + t["text"]).encode("utf-8")).hexdigest()}
+
+
+def agreement() -> dict:
+    return _read_text(AGREEMENT_PATH)
+
+
+def needs_agreement(email: str) -> bool:
+    """A rater (not the owner) who has not accepted the current agreement. False while contributions are off."""
+    if not config.CONTRIBUTE:
+        return False
+    v = agreement()["version"]
+    with T.db() as c:
+        return not c.execute("SELECT 1 FROM rater_agreements WHERE email=? AND version=?", (email.lower(), v)).fetchone()
+
+
+def agree(email: str) -> str:
+    v = agreement()["version"]
+    with T.db() as c:
+        c.execute("INSERT OR IGNORE INTO rater_agreements(email, ts, version) VALUES(?,?,?)", (email.lower(), _now(), v))
+    return v
+
+
+# ---- masking on receipt
+_EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+_URL = re.compile(r"(?:https?://|www\.)\S+", re.I)
+_HANDLE = re.compile(r"(?<![\w@])@\w{2,}")
+_PHONE = re.compile(r"(?<![\w.])\+?\(?\d[\d\s().-]{5,}\d(?![\w])")
+_DATE = re.compile(r"\d{1,4}[-./]\d{1,2}[-./]\d{1,4}")
+
+
+def mask_contacts(text: str) -> str:
+    """E-mail addresses, links, @handles and phone numbers become [email], [link], [handle], [phone]. Dates and times are left alone."""
+    text = _EMAIL.sub("[email]", text)
+    text = _URL.sub("[link]", text)
+    text = _HANDLE.sub("[handle]", text)
+
+    def phone(m):
+        s = m.group(0)
+        return s if _DATE.fullmatch(s.strip()) or not 7 <= len(re.sub(r"\D", "", s)) <= 15 else "[phone]"
+    return _PHONE.sub(phone, text)
+
+
+def mask_chat(messages: list[dict]) -> list[dict]:
+    """[{who, text, at}] -> the same with speakers as P1, P2 ..., names inside the text replaced and contact details masked. `at` is kept for cutting windows."""
+    pre = [{"who": m["who"], "text": mask_contacts(m["text"]), "t": ""} for m in messages]
+    out, _ = T.mask_who_report(pre)
+    return [{"who": o["who"], "text": o["text"], "at": m["at"]} for o, m in zip(out, messages)]
+
+
+# ---- the counter for register (memory only; the address itself is never kept)
+_SALT = secrets.token_bytes(16)
+_HITS: dict = {}
+_HITS_LOCK = threading.Lock()
+
+
+def _client_key(h) -> str:
+    ip = h.client_address[0]
+    if ip in ("127.0.0.1", "::1") and h.headers.get("CF-Connecting-IP"):         # behind the tunnel the connection comes from this machine; the tunnel sets this header
+        ip = h.headers.get("CF-Connecting-IP").strip()[:64]
+    return hashlib.sha256(_SALT + ip.encode()).hexdigest()
+
+
+def _too_many(key: str) -> bool:
+    """Counts this try; True when the key already had REGISTER_PER_HOUR tries in the last hour."""
+    now = time.time()
+    with _HITS_LOCK:
+        if len(_HITS) > 5000:
+            for k in [k for k, v in _HITS.items() if not v or v[-1] < now - 3600]:
+                del _HITS[k]
+        v = [t for t in _HITS.get(key, []) if t > now - 3600]
+        over = len(v) >= REGISTER_PER_HOUR
+        if not over:
+            v.append(now)
+        _HITS[key] = v
+        return over
+
+
+# ---- mail notices for the master (no personal data)
+def _notify(subject: str, body: str, kind: str) -> None:
+    def go():
+        mailout.send(config.MASTER_EMAIL, subject, body, kind)
+    if SYNC_MAIL:
+        go()
+    else:
+        threading.Thread(target=go, daemon=True).start()
+
+
+def _stamp() -> str:
+    return time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())
+
+
+# ---- http helpers
+def _cors(h) -> list:
+    """CORS for the allowed origins only: the origin is echoed back (never *), Vary: Origin always. No cookies are involved; the token is in the Authorization header."""
+    hdr = [("Vary", "Origin")]
+    o = (h.headers.get("Origin") or "").rstrip("/")
+    if o and o in config.CONTRIB_ORIGINS:
+        hdr += [("Access-Control-Allow-Origin", o), ("Access-Control-Allow-Methods", "GET, POST, OPTIONS"), ("Access-Control-Allow-Headers", "Authorization, Content-Type"), ("Access-Control-Max-Age", "600")]
+    return hdr
+
+
+def _origin_ok(h) -> bool:
+    o = h.headers.get("Origin")
+    return o is None or o.rstrip("/") in config.CONTRIB_ORIGINS
+
+
+def _reply(h, code: int, obj: dict) -> None:
+    h._json(code, obj, headers=_cors(h))
+
+
+def _fail(h, code: int, msg: str) -> None:
+    _reply(h, code, {"error": msg})
+
+
+def _auth(h):
+    """The install row for a valid, not revoked Bearer token, or None. Only a hash of the token is stored; compared in constant time."""
+    a = h.headers.get("Authorization") or ""
+    if not a.startswith("Bearer ") or not 20 <= len(a) <= 200:
+        return None
+    th = hashlib.sha256(a[7:].strip().encode()).hexdigest()
+    with _db() as c:
+        r = c.execute("SELECT * FROM contrib_installs WHERE token_hash=? AND revoked_at IS NULL", (th,)).fetchone()
+    return r if r and hmac.compare_digest(r["token_hash"], th) else None
+
+
+class _TooBig(Exception):
+    pass
+
+
+def _json_body(h, limit: int) -> dict:
+    n = int(h.headers.get("Content-Length") or 0)
+    if n > limit:
+        left = min(n, 16 * 1024 * 1024)                                  # read and drop what was sent (up to 16 MB), so the sender can still read the answer
+        while left > 0:
+            got = h.rfile.read(min(left, 65536))
+            if not got: break
+            left -= len(got)
+        raise _TooBig()
+    if "application/json" not in (h.headers.get("Content-Type") or ""):
+        raise ValueError("bad request")
+    b = json.loads(h.rfile.read(n) or b"{}")
+    if not isinstance(b, dict):
+        raise ValueError("bad request")
+    return b
+
+
+# ---- routes
+def options(h, p: str) -> None:
+    """The preflight. 204 with the CORS headers for an allowed origin, 403 for any other origin."""
+    if not _origin_ok(h):
+        return _fail(h, 403, "This address is not allowed")
+    h._send(204, b"", headers=_cors(h))
+
+
+def get(h, p: str) -> None:
+    if not _origin_ok(h):
+        return _fail(h, 403, "This address is not allowed")
+    if p == "/api/contribute/terms":
+        return _reply(h, 200, terms())
+    if p == "/api/contribute/status":
+        r = _auth(h)
+        if not r:
+            return _fail(h, 401, "Not allowed")
+        with _db() as c:
+            chats = c.execute("SELECT COUNT(*) FROM contrib_inbox WHERE install_id=?", (r["install_id"],)).fetchone()[0]
+            wins = c.execute("SELECT COUNT(*) FROM contrib_items WHERE install_id=?", (r["install_id"],)).fetchone()[0]
+        cur = terms()
+        return _reply(h, 200, {"install_id": r["install_id"], "consented": True, "revoked": False, "shared_chats": chats, "shared_windows": wins,
+                               "terms_version": r["terms_version"], "needs_reconsent": r["terms_version"] != cur["version"] or r["terms_hash"] != cur["hash"]})
+    return _fail(h, 404, "Not found")
+
+
+def post(h, p: str) -> None:
+    if not _origin_ok(h):
+        return _fail(h, 403, "This address is not allowed")
+    try:
+        if p == "/api/contribute/register":
+            return register(h)
+        if p == "/api/contribute/chat":
+            return chat(h)
+        if p == "/api/contribute/revoke":
+            return revoke(h)
+    except _TooBig:
+        return _fail(h, 413, "That is too much to send at once")
+    except (ValueError, TypeError, AttributeError):
+        return _fail(h, 400, "Bad request")
+    return _fail(h, 404, "Not found")
+
+
+def _install_id(c) -> str:
+    for _ in range(20):
+        i = "INS-" + "".join(secrets.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(6))
+        if not c.execute("SELECT 1 FROM contrib_installs WHERE install_id=?", (i,)).fetchone():
+            return i
+    raise RuntimeError("could not make an install id")
+
+
+def register(h) -> None:
+    if _too_many(_client_key(h)):
+        return _fail(h, 429, "Too many tries. Try again later.")
+    b = _json_body(h, 4096)
+    if b.get("consent") is not True:
+        return _fail(h, 400, "Consent must be true")
+    cur = terms()
+    if b.get("terms_version") != cur["version"] or b.get("terms_hash") != cur["hash"]:
+        return _fail(h, 409, "The terms have changed. Fetch them again.")
+    token = secrets.token_urlsafe(32)
+    with _db(immediate=True) as c:
+        iid = _install_id(c)
+        c.execute("INSERT INTO contrib_installs(install_id, token_hash, created, terms_version, terms_hash) VALUES(?,?,?,?,?)", (iid, hashlib.sha256(token.encode()).hexdigest(), _now(), cur["version"], cur["hash"]))
+        c.execute("INSERT INTO contrib_consents(ts, install_id, version, hash, action) VALUES(?,?,?,?,'give')", (_now(), iid, cur["version"], cur["hash"]))
+        total = c.execute("SELECT COUNT(*), SUM(revoked_at IS NULL) FROM contrib_installs").fetchone()
+    log.info("contribute register %s terms=%s", iid, cur["version"])
+    _notify(f"Hermit: a person agreed to share chats ({iid})",
+            f"Time: {_stamp()}\nInstall: {iid}\nTerms version: {cur['version']}\nInstalls so far: {total[0]} ({total[1] or 0} not revoked)\n\nThis notice holds no personal data.\n", "contribute.register")
+    _reply(h, 200, {"install_id": iid, "token": token})
+
+
+def _valid_messages(raw) -> list[dict] | None:
+    if not isinstance(raw, list) or not MIN_MESSAGES <= len(raw) <= MAX_MESSAGES:
+        return None
+    out = []
+    for m in raw:
+        if not isinstance(m, dict) or not isinstance(m.get("who"), str) or not isinstance(m.get("text"), str) or len(m["who"]) > 200:
+            return None
+        at = m.get("at")
+        if at is not None and (not isinstance(at, str) or len(at) > 40):
+            return None
+        if len(m["text"]) > MAX_TEXT:
+            return None
+        out.append({"who": m["who"], "text": m["text"], "at": at})
+    return out
+
+
+def chat(h) -> None:
+    inst = _auth(h)
+    if not inst:
+        return _fail(h, 401, "Not allowed")
+    b = _json_body(h, MAX_BODY)
+    if b.get("rights") is not True:
+        return _fail(h, 400, "Confirm that you have the right to share this chat")
+    msgs = _valid_messages(b.get("messages"))
+    if msgs is None:
+        return _fail(h, 400, f"A chat has {MIN_MESSAGES} to {MAX_MESSAGES} messages, each with who and text of at most {MAX_TEXT} characters")
+    masked = mask_chat(msgs)
+    chash = hashlib.sha256(json.dumps([[m["who"], m["text"]] for m in masked], ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+    body = json.dumps(masked, ensure_ascii=False)
+    cid, day = secrets.token_hex(8), time.strftime("%Y-%m-%d", time.gmtime())
+    with _db(immediate=True) as c:
+        r = c.execute("SELECT revoked_at, day, day_count FROM contrib_installs WHERE install_id=?", (inst["install_id"],)).fetchone()
+        if not r or r["revoked_at"] is not None:
+            return _fail(h, 401, "Not allowed")
+        if c.execute("SELECT 1 FROM contrib_inbox WHERE install_id=? AND content_hash=?", (inst["install_id"], chash)).fetchone():
+            return _reply(h, 200, {"accepted": True, "duplicate": True})
+        if r["day"] == day and r["day_count"] >= DAILY_CAP:
+            return _fail(h, 429, f"At most {DAILY_CAP} chats a day. Try again tomorrow.")
+        c.execute("UPDATE contrib_installs SET day=?, day_count=? WHERE install_id=?", (day, (r["day_count"] + 1) if r["day"] == day else 1, inst["install_id"]))
+        c.execute("INSERT INTO contrib_inbox(chat_id, install_id, content_hash, messages, size, created) VALUES(?,?,?,?,?,?)", (cid, inst["install_id"], chash, body, len(body), _now()))
+        pos = c.execute("SELECT COUNT(*) FROM contrib_inbox WHERE state IN ('pending','working')").fetchone()[0]
+    log.info("contribute chat accepted %s messages=%d", inst["install_id"], len(masked))
+    start_worker()
+    _reply(h, 202, {"accepted": True, "chat_id": cid, "position": pos})
+
+
+_CANCELLED: set = set()                    # installs revoked while a chat of theirs was being read
+
+
+def revoke(h) -> None:
+    inst = _auth(h)
+    if not inst:
+        return _fail(h, 401, "Not allowed")
+    iid = inst["install_id"]
+    _CANCELLED.add(iid)
+    with _db(immediate=True) as c:
+        if not c.execute("UPDATE contrib_installs SET revoked_at=? WHERE install_id=? AND revoked_at IS NULL", (_now(), iid)).rowcount:
+            return _fail(h, 401, "Not allowed")
+        waiting = c.execute("SELECT COUNT(*) FROM contrib_inbox WHERE install_id=? AND state!='done'", (iid,)).fetchone()[0]
+        c.execute("DELETE FROM contrib_inbox WHERE install_id=?", (iid,))
+        mine = [r[0] for r in c.execute("SELECT item_id FROM contrib_items WHERE install_id=?", (iid,))]
+        c.execute("DELETE FROM contrib_items WHERE install_id=?", (iid,))
+        gone = 0
+        for item in mine:
+            if not c.execute("SELECT 1 FROM contrib_items WHERE item_id=?", (item,)).fetchone():       # an item another install also sent stays until that install revokes too
+                gone += T.delete_item(item, c)
+        c.execute("INSERT INTO contrib_consents(ts, install_id, version, hash, action) VALUES(?,?,?,?,'revoke')", (_now(), iid, inst["terms_version"], inst["terms_hash"]))
+    store.audit("contributor:" + iid, "contribute.revoke", None, f"{gone} windows")
+    log.info("contribute revoke %s inbox=%d items=%d", iid, waiting, gone)
+    _notify(f"Hermit: a person stopped sharing ({iid})",
+            f"Time: {_stamp()}\nInstall: {iid}\nTerms version: {inst['terms_version']}\nChats removed from the waiting list: {waiting}\nWindows removed from the queue: {gone}\n\nThis notice holds no personal data.\n", "contribute.revoke")
+    _reply(h, 200, {"revoked": True, "inbox_deleted": waiting, "items_deleted": gone})
+
+
+# ---- the worker: one thread, one chat at a time
+class _Job(dict):
+    """The job dict teach_ingest.process fills. It reads as cancelled as soon as the install is revoked."""
+    def __init__(self, install_id: str):
+        super().__init__(state="queued", step="file", error=None, cancel=False, claude=False, source="contribute")
+        self.install_id = install_id
+
+    def get(self, k, d=None):
+        if k == "cancel":
+            return bool(super().get("cancel")) or self.install_id in _CANCELLED
+        return super().get(k, d)
+
+
+_WLOCK = threading.Lock()
+_WORKER = None
+
+
+def start_worker() -> None:
+    """Starts the worker thread if none is running. Called when a chat is accepted and at boot."""
+    global _WORKER
+    with _WLOCK:
+        if _WORKER is not None and _WORKER.is_alive():
+            return
+        _WORKER = threading.Thread(target=_loop, daemon=True, name="contribute-worker")
+        _WORKER.start()
+
+
+def resume() -> None:
+    """At boot: a chat that was being read when the program stopped goes back to waiting; the worker starts if anything is waiting."""
+    with _db() as c:
+        c.execute("UPDATE contrib_inbox SET state='pending' WHERE state='working'")
+        n = c.execute("SELECT COUNT(*) FROM contrib_inbox WHERE state='pending'").fetchone()[0]
+    if n:
+        start_worker()
+
+
+def _link(install_id: str, item_id: str) -> None:
+    """Records that this install's chat is in the queue as item_id. If the install was revoked in the meantime the window is removed again at once (unless another install also sent it)."""
+    with _db(immediate=True) as c:
+        live = c.execute("SELECT 1 FROM contrib_installs WHERE install_id=? AND revoked_at IS NULL", (install_id,)).fetchone()
+        if live:
+            c.execute("INSERT OR IGNORE INTO contrib_items(install_id, item_id) VALUES(?,?)", (install_id, item_id))
+        elif not c.execute("SELECT 1 FROM contrib_items WHERE item_id=?", (item_id,)).fetchone():
+            T.delete_item(item_id, c)
+
+
+def _next():
+    now = _now()
+    with _db(immediate=True) as c:
+        r = c.execute("SELECT chat_id, install_id, messages, attempts FROM contrib_inbox WHERE state='pending' AND not_before<=? ORDER BY created LIMIT 1", (now,)).fetchone()
+        if not r:
+            return None, c.execute("SELECT MIN(not_before) FROM contrib_inbox WHERE state='pending'").fetchone()[0]
+        c.execute("UPDATE contrib_inbox SET state='working' WHERE chat_id=?", (r["chat_id"],))
+        return dict(r), None
+
+
+def _finish(chat_id: str, state: str, attempts: int, delay: int = 0) -> None:
+    """done and failed rows drop their text (the queue holds the windows that were chosen); a row that will be tried again keeps it."""
+    with _db(immediate=True) as c:
+        if state == "retry":
+            c.execute("UPDATE contrib_inbox SET state='pending', attempts=?, not_before=? WHERE chat_id=?", (attempts, _now() + delay, chat_id))
+        else:
+            c.execute("UPDATE contrib_inbox SET state=?, attempts=?, messages='[]' WHERE chat_id=?", (state, attempts, chat_id))
+
+
+def _run_one(row: dict) -> None:
+    import teach_routes as TR
+    job = _Job(row["install_id"])
+    jid = "c" + secrets.token_hex(5)
+    while True:                                                           # never at the same time as an import the owner started
+        with TR._JOBS_LOCK:
+            if not any(j["state"] in ("queued", "reading") for j in TR._JOBS.values()):
+                TR._JOBS[jid] = job; job.update(state="reading", id=jid)
+                break
+        time.sleep(BUSY_WAIT)
+    try:
+        msgs = json.loads(row["messages"])
+        I.process(job, msgs, False, id_prefix="app-", on_item=lambda item: _link(row["install_id"], item))
+        _finish(row["chat_id"], "done", row["attempts"] + 1)
+    except I.Cancelled:
+        pass                                                              # revoked: the row is already gone
+    except Exception as e:
+        log.warning("contribute chat could not be read: %s", type(e).__name__)
+        n = row["attempts"] + 1
+        permanent = str(e).startswith("No chat in the file has")
+        _finish(row["chat_id"], "failed" if permanent or n >= RETRY_MAX else "retry", n, RETRY_DELAY)
+    finally:
+        with TR._JOBS_LOCK:
+            TR._JOBS.pop(jid, None)
+
+
+def _loop() -> None:
+    global _WORKER
+    while True:
+        try:
+            row, later = _next()
+            if row is None:
+                with _WLOCK:                                              # re-check while holding the lock: a chat may have arrived while this thread was deciding to stop
+                    with _db() as c:
+                        waiting = c.execute("SELECT COUNT(*) FROM contrib_inbox WHERE state='pending'").fetchone()[0]
+                    if not waiting:
+                        _WORKER = None
+                        return
+                time.sleep(min(30, max(1, (later or 0) - _now())) if later else 1)
+                continue
+            _run_one(row)
+        except Exception as e:                                            # the worker must not die
+            log.warning("contribute worker: %s", type(e).__name__)
+            time.sleep(2)
+
+
+# ---- the owner's view and the invites
+def contributors() -> dict:
+    with _db() as c:
+        rows = c.execute("""SELECT i.install_id, i.created, i.terms_version, i.revoked_at,
+              (SELECT COUNT(*) FROM contrib_inbox x WHERE x.install_id=i.install_id) chats,
+              (SELECT COUNT(*) FROM contrib_inbox x WHERE x.install_id=i.install_id AND x.state IN ('pending','working')) pending,
+              (SELECT COUNT(*) FROM contrib_items y WHERE y.install_id=i.install_id) windows
+              FROM contrib_installs i ORDER BY i.created DESC, i.install_id""").fetchall()
+    return {"installs": [{"install_id": r["install_id"], "consented_at": r["created"], "terms_version": r["terms_version"], "chats": r["chats"], "pending": r["pending"],
+                          "windows": r["windows"], "revoked_at": r["revoked_at"]} for r in rows], "outbox": len(mailout.list_outbox())}
+
+
+def send_invite(email: str, rater_id: str, link: str) -> str:
+    """The invite mail for a rater: ID, link (72 hours), what the work is, the confidentiality line, who to ask. No password is made or sent. Returns the mailer's answer."""
+    url = config.PUBLIC_URL + link
+    body = (f"Hello,\n\nYou have been invited to help rate chats for Felixa Hermit. Your rater ID is {rater_id}. It is the only name your answers carry.\n\n"
+            f"Use this link to choose your own password and set up your authenticator. It works for 72 hours:\n{url}\n\n"
+            "The work: you read short chats in which the speakers are shown as P1, P2 and so on, and you mark where the mood turns tense, where it escalates and where someone tries to calm it. "
+            "It takes a few minutes per chat and you can stop any time.\n\n"
+            "Please keep every chat you see confidential. Do not copy, share or discuss them. You will be asked to agree to this in writing the first time you sign in.\n\n"
+            f"Questions: write to {config.MASTER_EMAIL}.\n")
+    return mailout.send(email, "Your invitation to rate chats for Felixa Hermit", body, "invite")

@@ -1,0 +1,107 @@
+{
+ "id": "C06_family_siblings",
+ "title": "Mum, two siblings, a missed birthday lunch",
+ "setting": "family chat",
+ "context": "private",
+ "style": "typos, lower case, no apostrophes, emoji at the end",
+ "hard": null,
+ "messages": [
+  {
+   "who": "Mum",
+   "time": "2026-11-02T10:00:00",
+   "text": "dont forget gran's birthday sunday, we all go for lunch"
+  },
+  {
+   "who": "Dani",
+   "time": "2026-11-02T10:03:00",
+   "text": "yep ill be there"
+  },
+  {
+   "who": "Jo",
+   "time": "2026-11-02T10:10:00",
+   "text": "cant, have a shift"
+  },
+  {
+   "who": "Mum",
+   "time": "2026-11-02T10:11:00",
+   "text": "again?? you missed christmas to"
+  },
+  {
+   "who": "Jo",
+   "time": "2026-11-02T10:12:00",
+   "text": "its work mum, i dont choose"
+  },
+  {
+   "who": "Dani",
+   "time": "2026-11-02T10:14:00",
+   "text": "she always has a shift when it counts lol"
+  },
+  {
+   "who": "Jo",
+   "time": "2026-11-02T10:15:00",
+   "text": "wow thanks dani. so supportive"
+  },
+  {
+   "who": "Mum",
+   "time": "2026-11-02T10:16:00",
+   "text": "stop it both of you, gran is 90"
+  },
+  {
+   "who": "Jo",
+   "time": "2026-11-02T10:17:00",
+   "text": "im not doing anything"
+  },
+  {
+   "who": "Dani",
+   "time": "2026-11-02T10:20:00",
+   "text": "ok sorry jo. i didnt mean it like that"
+  },
+  {
+   "who": "Jo",
+   "time": "2026-11-02T10:25:00",
+   "text": "its fine"
+  },
+  {
+   "who": "Mum",
+   "time": "2026-11-02T10:26:00",
+   "text": "Ill save you a plate jo ❤️"
+  },
+  {
+   "who": "Jo",
+   "time": "2026-11-02T10:30:00",
+   "text": "thanks mum. love you"
+  }
+ ],
+ "expected": {
+  "T": 4,
+  "T_prime": [
+   [
+    5,
+    "irritated"
+   ],
+   [
+    9,
+    "irritated"
+   ],
+   [
+    11,
+    "upset"
+   ]
+  ],
+  "I": 6,
+  "I_more": [
+   7
+  ],
+  "E": 7,
+  "B": null,
+  "D": [
+   8,
+   10,
+   12
+  ],
+  "stage": 3,
+  "patterns": [
+   "TFT"
+  ]
+ }
+}

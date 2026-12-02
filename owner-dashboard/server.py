@@ -5,9 +5,10 @@ from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlsplit, parse_qs
 import auth, config, gateway, store, teach_routes
+import contribute
 
 WEB = os.path.join(config.ROOT, "web")
-PUBLIC = {"reset.html", "reset.js", "account.html", "account.js", "login.html", "login.js", "login.css", "app.js", "style.css", "favicon.svg", "accept.html", "accept.js", "teach.js", "teach.css", "teach_dash.js", "master.js", "master.css", "hermit-emblem.png"}
+PUBLIC = {"accept.html", "accept.js", "account.html", "account.js", "app.js", "favicon.svg", "hermit-emblem.png", "login.css", "login.html", "login.js", "master.css", "master.js", "reset.html", "reset.js", "style.css", "teach.css", "teach.js", "teach_dash.js", "teach_from_app.js", "teach_lab.css", "teach_lab.js", "teach_play.css", "teach_play.js"}
 TYPES = {"html": "text/html", "css": "text/css", "js": "text/javascript", "svg": "image/svg+xml", "png": "image/png"}
 CSP = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 log = logging.getLogger("hermit")
@@ -123,6 +124,8 @@ class H(BaseHTTPRequestHandler):
         if p.startswith("/api/reset/"):
             em = store.read_reset(auth.token_hash(p.rsplit("/", 1)[-1]))
             return self._json(200, {"email": em}) if em else self._err(404, "This link is not valid any more")
+        if p.startswith("/api/contribute/"):                            # the Hermit app's contribution routes (token in the header, no cookie); 404 unless HERMIT_CONTRIBUTE=1
+            return contribute.get(self, p) if config.CONTRIBUTE else self._err(404, "Not found")
         if p.startswith("/api/"):
             who = self._who()
             if not who: return self._err(401, "Not signed in")
@@ -209,6 +212,8 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/events": return self._event()
             if p in ("/api/keycheck", "/api/keyreg"): return self._key_machine(p)
             if p == "/api/teach/items": return teach_routes.load_items(self, self._who())
+            if p.startswith("/api/contribute/"):                        # from the Hermit app, another origin on purpose: CORS and the token decide, not the same-origin rule
+                return contribute.post(self, p) if config.CONTRIBUTE else self._err(404, "Not found")
             if not self._same_origin(): return self._err(403, "Not allowed")
             if p.startswith("/api/teach/"):
                 who = self._who()
@@ -300,7 +305,10 @@ class H(BaseHTTPRequestHandler):
         self._err(405, "Not allowed")
 
     def do_OPTIONS(self):
-        if self.path.split("?")[0] != "/api/events": return self._send(404, b"Not found", "text/plain")
+        p = self.path.split("?")[0]
+        if p.startswith("/api/contribute/"):                            # the Hermit app's contribution routes: CORS by the allowed origins; 404 unless HERMIT_CONTRIBUTE=1
+            return contribute.options(self, p) if config.CONTRIBUTE else self._err(404, "Not found")
+        if p != "/api/events": return self._send(404, b"Not found", "text/plain")
         self.send_response(204)
         for k, v in (("Access-Control-Allow-Origin", "*"), ("Access-Control-Allow-Methods", "POST, OPTIONS"), ("Access-Control-Allow-Headers", "Content-Type"), ("Access-Control-Max-Age", "86400"), ("Content-Length", "0")): self.send_header(k, v)
         self.end_headers()
@@ -596,6 +604,7 @@ def main():
     store.conn().close()
     bootstrap_owner()
     import engine_connector; engine_connector.start_login_watch(); engine_connector.start_watchdog()              # keeps Ollama running so the reader that learns from the Teach answers always works
+    if config.CONTRIBUTE: contribute.resume()
     log.info("Felixa Hermit on http://%s:%s%s", config.HOST, config.PORT, " (demo data)" if config.DEMO else "")
     ThreadingHTTPServer((config.HOST, config.PORT), H).serve_forever()
 

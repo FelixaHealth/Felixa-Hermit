@@ -158,7 +158,7 @@ Hostile chats can include slurs, threats and self-harm. Read in short sessions a
 
 ## A10. Privacy rules for annotators
 
-- Real chats show people as P1 and P2. Names written inside a message stay visible. Treat them as private.
+- Real chats show people as P1 and P2. Names inside messages are replaced by rules and the owner's roster, which can miss a name (see `docs/NAME_REPLACEMENT.md`). Treat the text as private.
 - Keep every chat on the Teach page. Copy nothing into other apps, notes or chats.
 - Use your own login. Sharing a login breaks the record of who answered what.
 - "Held out" on a chat means it is part of the exam. Answer it exactly like any other.
@@ -324,7 +324,7 @@ The frozen Pattern Library and published results stay untouched without explicit
 
 | Question | Answer |
 |---|---|
-| Where does chat text live? | `teach.db` on the dashboard host, masked (P1, P2). Names inside messages stay visible. |
+| Where does chat text live? | `teach.db` on the dashboard host, masked (P1, P2). Names inside messages are replaced by rules and a roster (can miss some). |
 | Does the engine keep uploads? | No. It forgets the file once the messages are read. |
 | Where do usage numbers live? | `hermit.db`, a separate file with numbers only. |
 | Does real chat text leave the host? | Only through the export, and only with the consent flag. |
@@ -332,7 +332,7 @@ The frozen Pattern Library and published results stay untouched without explicit
 | Who answered what? | Each answer stores the teacher and the decision time. |
 | What stops an exam leak? | Held-out status comes from a hash of the item id. The dataset builder refuses held-out rows. |
 
-Known limits: names inside messages are not masked, a chat left with "not sure" has no timeout or reminder, no teacher-agreement measure exists yet, and the number of answers Ollama needs is unmeasured.
+Known limits: names inside messages are replaced by rules and a roster and some can stay, a chat left with "not sure" has no timeout or reminder, no teacher-agreement measure exists yet, and the number of answers Ollama needs is unmeasured.
 
 ---
 
