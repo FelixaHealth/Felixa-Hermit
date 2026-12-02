@@ -211,6 +211,37 @@ def _login(h):
     h._json(200, {"ok": True, "organization": name}, headers=[_cookie_header(make_cookie(org, gen, None if keep else 12 * 3600), LIFE if keep else None)])
 
 
+def finish_member(h, email, remember=True):
+    """A person with an account signs in to the Hermit page: they enter their organization (the first open one they belong to)."""
+    orgs = store.memberships_of(email)
+    if not orgs:
+        u = store.get_owner(email)
+        why = "Platform owners open the app from Master (menu, Hermit app)." if u and u["is_owner"] else "This account has no open organization. Ask your admin."
+        return _msg(h, 403, "no_org", why)
+    org = sorted(orgs)[0]
+    store.app_code(org, create=True)                                   # an organization that never had a code gets one, so it has a generation
+    gen = store.app_code_generation(org)
+    store.audit(email, "app.login", org, None)
+    try: store.record_event("open", "gate-" + org, "web", "", org_id=org)
+    except Exception: pass
+    name = (store.org_names([org]) or {}).get(org, org)
+    h._json(200, {"ok": True, "organization": name}, headers=[_cookie_header(make_cookie(org, gen, None if remember else 12 * 3600), LIFE if remember else None)])
+
+
+def _signin(h):
+    ip = _ip(h); key = f"gatepw|{ip}"
+    if auth.blocked(key) or _all_blocked(): return _msg(h, 429, "slow_down", "Too many tries. Wait a few minutes and try again.")
+    try: b = json.loads(_body(h) or b"{}")
+    except Exception: b = {}
+    b = b if isinstance(b, dict) else {}
+    email = str(b.get("email", "")).strip().lower()[:200]; u = store.get_owner(email) if email else None
+    ok = auth.check_password(str(b.get("password", ""))[:200], u["pw_hash"] if u else "scrypt$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=") and bool(u)
+    if not ok:
+        auth.fail(key); _all_fail(); return _msg(h, 401, "bad_login", "Email or password is not right.")
+    auth.clear(key)
+    return finish_member(h, email, b.get("remember") is not False)
+
+
 def _file(h, name, ctype):
     try:
         with open(os.path.join(config.ROOT, "web", name), "rb") as f: body = f.read()
@@ -223,6 +254,11 @@ def handle(h):
     method = h.command; parts = urllib.parse.urlsplit(h.path); p = urllib.parse.unquote(parts.path); target = parts.path + (("?" + parts.query) if parts.query else "")
     if method == "GET" and p == "/__open": return _open(h, parts.query)
     if method == "POST" and p == "/api/gate/login": return _login(h)
+    if method == "POST" and p == "/api/gate/signin": return _signin(h)
+    if method == "POST" and p == "/api/gate/forgot": return h._forgot()
+    if method == "GET" and p == "/api/gate/passkey/available": return h._json(200, {"enabled": __import__("passkey").OK})
+    if method == "POST" and p in ("/api/gate/passkey/options", "/api/gate/passkey"):
+        return h._passkey("/api/passkey/login/options" if p.endswith("options") else "/api/passkey/login", gate=True)
     if method == "POST" and p == "/api/gate/logout": return h._json(200, {"ok": True}, headers=[_cookie_header("", 0)])
     if method in ("GET", "HEAD") and p in GATE_FILES: return _file(h, *GATE_FILES[p])
     org = session(h)

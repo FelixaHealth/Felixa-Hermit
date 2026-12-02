@@ -793,10 +793,23 @@ def regenerate_app_code(org_id):
         gen = c.execute("SELECT app_code_gen g FROM orgs WHERE id=?", (org_id,)).fetchone()["g"]
     return {"code": code, "generation": gen}
 
+def set_app_code(org_id, code):
+    """The owner picks the organization's code (4 to 60 characters). Everyone let in with the old code is signed out."""
+    code = normalize_app_code(code)
+    if not 4 <= len(code) <= 60: raise ValueError("A code needs 4 to 60 characters")
+    with db() as c:
+        if not c.execute("SELECT 1 FROM orgs WHERE id=?", (org_id,)).fetchone(): raise ValueError("unknown organization")
+        c.execute("UPDATE orgs SET app_code_hash=?, app_code_enc=?, app_code_gen=app_code_gen+1 WHERE id=?", (_code_hash(code), vault.seal(code), org_id))
+
+def find_org(name_or_id):
+    with db() as c:
+        r = c.execute("SELECT id FROM orgs WHERE id=? OR lower(name)=lower(?)", (str(name_or_id), str(name_or_id))).fetchone()
+    return r["id"] if r else None
+
 def org_for_app_code(code):
     """(org_id, generation) for a code someone typed, or None."""
     code = normalize_app_code(code)
-    if len(code) < 8: return None
+    if len(code) < 4: return None
     with db() as c:
         o = c.execute("SELECT id, app_code_gen g FROM orgs WHERE app_code_hash=?", (_code_hash(code),)).fetchone()
     return (o["id"], o["g"]) if o else None

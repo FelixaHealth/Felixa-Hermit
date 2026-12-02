@@ -12,6 +12,11 @@ except Exception:                                        # no library: no passke
 
 class Bad(Exception): pass
 
+def rp_for(host, domain=""):
+    """The passkey's address. With a shared parent domain (felixahealth.com) one passkey works on Master and on the Hermit page; without it, the page's own host."""
+    host = (host or "").split(":")[0].lower(); domain = (domain or "").strip().lower().lstrip(".")
+    return domain if domain and (host == domain or host.endswith("." + domain)) else host
+
 def b64u(b): return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
 def unb64u(s):
     try: return base64.urlsafe_b64decode(str(s) + "=" * (-len(str(s)) % 4))

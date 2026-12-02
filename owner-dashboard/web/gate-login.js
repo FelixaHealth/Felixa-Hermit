@@ -1,15 +1,61 @@
 (function () {
-  var f = document.getElementById('f'), c = document.getElementById('code'), b = document.getElementById('go'), m = document.getElementById('msg');
-  f.addEventListener('submit', function (e) {
+  var $ = function (id) { return document.getElementById(id); }, msg = $('msg');
+  function say(t, ok) { msg.className = ok ? 'ok' : ''; msg.textContent = t || ''; }
+  function post(url, body) {
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return [r, j]; }); });
+  }
+  function show(which) { ['f', 'fa', 'fo'].forEach(function (k) { $(k).hidden = k !== which; }); say(''); $('lead').textContent = which === 'fo' ? 'Forgot password' : 'Welcome'; }
+  function run(btn, fn) { btn.disabled = true; say(''); fn().catch(function () { say('Could not reach the server. Try again.'); }).then(function () { btn.disabled = false; }); }
+  function done(a) { if (a[0].ok) { location.replace('/'); return true; } say(a[1].message || a[1].error || 'That did not work. Try again.'); return false; }
+
+  $('toAccount').onclick = function () { show('fa'); $('email').focus(); };
+  $('toCode').onclick = function () { show('f'); $('code').focus(); };
+  $('forgot').onclick = function () { show('fo'); $('femail').value = $('email').value; $('femail').focus(); };
+  $('back').onclick = function () { show('fa'); };
+
+  // 1. the access code
+  $('f').addEventListener('submit', function (e) {
     e.preventDefault();
-    if (!c.value.trim()) { m.textContent = 'Type the code first.'; return; }
-    b.disabled = true; m.textContent = '';
-    fetch('/api/gate/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: c.value, remember: document.getElementById('keep').checked }), credentials: 'same-origin' })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return [r, j]; }); })
-      .then(function (a) {
-        if (a[0].ok) { location.replace('/'); return; }
-        m.textContent = a[1].message || 'That did not work. Try again.'; b.disabled = false; c.select();
-      })
-      .catch(function () { m.textContent = 'Could not reach the server. Try again.'; b.disabled = false; });
+    if (!$('code').value.trim()) { say('Type the code first.'); return; }
+    run($('go'), function () { return post('/api/gate/login', { code: $('code').value, remember: $('keep').checked }).then(function (a) { if (!done(a)) $('code').select(); }); });
   });
+  // 2. an account: e-mail and password
+  $('fa').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!$('email').value.trim() || !$('pw').value) { say('Type your e-mail and password.'); return; }
+    run($('goa'), function () { return post('/api/gate/signin', { email: $('email').value.trim(), password: $('pw').value, remember: $('keep2').checked }).then(done); });
+  });
+  // 3. a link to choose a new password
+  $('fo').addEventListener('submit', function (e) {
+    e.preventDefault();
+    run(e.submitter, function () {
+      return post('/api/gate/forgot', { email: $('femail').value.trim() }).then(function (a) {
+        show('fa'); say(a[1].mail ? 'If that address has an account, a reset link is on its way. It works once, for 2 hours.' : 'E-mail is not set up yet, so no link can be sent. Ask your admin for a reset link.', true);
+      });
+    });
+  });
+  // 4. a passkey (Face ID, Touch ID, Windows Hello): the same one as in Master
+  var enc = function (b) { return btoa(String.fromCharCode.apply(null, new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  var dec = function (s) { return Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); }); };
+  var cond = null;
+  function passkey(conditional) {
+    return post('/api/gate/passkey/options', {}).then(function (a) {
+      var o = a[1]; if (!a[0].ok) throw new Error(o.error || 'Passkeys are not available.');
+      var opts = { publicKey: { challenge: dec(o.challenge), rpId: o.rpId, userVerification: 'required', timeout: o.timeout } };
+      if (conditional) { opts.mediation = 'conditional'; cond = new AbortController(); opts.signal = cond.signal; }
+      return navigator.credentials.get(opts).then(function (cred) {
+        if (!cred) return false; var r = cred.response;
+        return post('/api/gate/passkey', { ticket: o.ticket, id: cred.id, clientDataJSON: enc(r.clientDataJSON), authenticatorData: enc(r.authenticatorData), signature: enc(r.signature), remember: $('keep2').checked }).then(done);
+      }, function () { if (!conditional) say('No passkey was used. If this device has none yet, sign in with your e-mail and password first.'); return false; });
+    });
+  }
+  if (window.PublicKeyCredential) {
+    fetch('/api/gate/passkey/available').then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.enabled) return;
+      $('face').hidden = false;
+      $('face').onclick = function () { if (cond) cond.abort(); run($('face'), function () { return passkey(false); }); };
+      if (PublicKeyCredential.isConditionalMediationAvailable) PublicKeyCredential.isConditionalMediationAvailable().then(function (y) { if (y) passkey(true).catch(function () {}); });
+    }).catch(function () {});
+  }
 })();

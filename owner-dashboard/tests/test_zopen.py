@@ -121,3 +121,21 @@ class ForgotPassword(unittest.TestCase):
         self.assertEqual(store.complete_reset(auth.token_hash(tok), auth.hash_password("New-password-2"), None), "lost@x.dev")
         self.assertIsNone(store.read_reset(auth.token_hash(tok)))
         self.assertTrue(auth.check_password("New-password-2", store.get_owner("lost@x.dev")["pw_hash"]))
+
+
+class ChosenCode(unittest.TestCase):
+    def test_a_chosen_short_code_opens_its_organization_only(self):
+        a = store.create_org("Code Co A"); b = store.create_org("Code Co B")
+        store.set_app_code(a, " 1111 "); g0 = store.app_code_generation(a)
+        self.assertEqual(store.org_for_app_code("1111"), (a, g0)); self.assertEqual(store.app_code(a), "1111")
+        self.assertIsNone(store.org_for_app_code("2222")); self.assertIsNone(store.org_for_app_code("111"))     # under 4 characters never matches
+        store.set_app_code(b, "1111-b"); self.assertEqual(store.org_for_app_code("1111")[0], a)
+        store.regenerate_app_code(a); self.assertIsNone(store.org_for_app_code("1111"))                          # a new code ends the old one
+        with self.assertRaises(ValueError): store.set_app_code(a, "123")
+
+    def test_one_passkey_for_master_and_the_hermit_page(self):
+        import passkey
+        self.assertEqual(passkey.rp_for("hermit.felixahealth.com:443", "felixahealth.com"), "felixahealth.com")
+        self.assertEqual(passkey.rp_for("app.felixahealth.com", "felixahealth.com"), "felixahealth.com")
+        self.assertEqual(passkey.rp_for("evil-felixahealth.com", "felixahealth.com"), "evil-felixahealth.com")   # another domain keeps its own
+        self.assertEqual(passkey.rp_for("localhost:8831", ""), "localhost")

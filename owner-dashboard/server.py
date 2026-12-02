@@ -607,18 +607,18 @@ class H(BaseHTTPRequestHandler):
         if o["totp_secret"] and not config.NO_2FA and not o["totp_off"]: return self._json(200, {"step": "code", "ticket": auth.make_ticket(email)})
         auth.clear(key); self._finish(email, b.get("remember") is not False)
 
-    def _rp(self):
-        """(rp id, origin) of this page: the host the browser used. A passkey made on one address only works on that address."""
+    def _rp(self, gate=False):
+        """(rp id, origin) of this page. A passkey made on Master also works on the Hermit page when HERMIT_PASSKEY_DOMAIN names their shared parent domain."""
         host = (self.headers.get("Host") or "").strip().lower()
-        if not re.fullmatch(r"[a-z0-9.-]{1,200}(:\d{1,5})?", host) or gateway.is_app_host(self): raise passkey.Bad("Open Master at its own address.")
-        return host.split(":")[0], ("https://" if config.SECURE_COOKIE else "http://") + host
+        if not re.fullmatch(r"[a-z0-9.-]{1,200}(:\d{1,5})?", host) or (gateway.is_app_host(self) and not gate): raise passkey.Bad("Open Master at its own address.")
+        return passkey.rp_for(host, os.environ.get("HERMIT_PASSKEY_DOMAIN", "")), ("https://" if config.SECURE_COOKIE else "http://") + host
 
-    def _passkey(self, p):
+    def _passkey(self, p, gate=False):
         """Face ID / Touch ID / Windows Hello: register a key (signed in) and sign in with it (not signed in)."""
         if not passkey.OK: return self._err(501, "Passkeys are not available on this server.")
         b = self._body(16384)
         try:
-            rp_id, origin = self._rp()
+            rp_id, origin = self._rp(gate)
             if p == "/api/passkey/login/options":
                 t, ch = passkey.new_challenge("login")
                 return self._json(200, {"ticket": t, "challenge": passkey.b64u(ch), "rpId": rp_id, "userVerification": "required", "timeout": 60000})
@@ -633,6 +633,7 @@ class H(BaseHTTPRequestHandler):
                 except passkey.Bad as e:
                     auth.fail(key); return self._err(401, str(e))
                 store.touch_passkey(k["id"], n); auth.clear(key); store.audit(k["email"], "login.passkey")
+                if gate: return gateway.finish_member(self, k["email"], b.get("remember") is not False)
                 return self._finish(k["email"], b.get("remember") is not False)
             who = self._who()
             if not who: return self._err(401, "Not signed in")
@@ -694,6 +695,19 @@ class H(BaseHTTPRequestHandler):
     def log_message(self, fmt, *a):
         log.info("%s %s", self.address_string(), fmt % a)
 
+def bootstrap_app_code():
+    """HERMIT_APP_CODE="Master=1111": the organization with that name (made if it does not exist) gets that access code at every start. Delete the variable to stop; press New code in Master to change it."""
+    spec = os.environ.get("HERMIT_APP_CODE", "").strip()
+    if "=" not in spec: return False
+    name, code = [x.strip() for x in spec.split("=", 1)]
+    try:
+        oid = store.find_org(name) or store.create_org(name, "US", "Team", "Active")
+        store.set_app_code(oid, code); store.audit("startup", "appcode.set", oid, None)
+        log.warning("The access code of %s is set from HERMIT_APP_CODE. It is easy to guess: delete the variable when the testing is done.", name)
+        return True
+    except ValueError as e:
+        log.error("HERMIT_APP_CODE: %s", e); return False
+
 def bootstrap_reset():
     """No e-mail yet? Put an address in the variable HERMIT_RESET_USER and restart: a one-time reset link (2 hours) is written to the log. Delete the variable afterwards."""
     email = os.environ.get("HERMIT_RESET_USER", "").strip().lower()
@@ -720,7 +734,7 @@ def main():
     if config.DEMO:
         import demo; demo.seed(); demo.seed_teach()
     store.conn().close()
-    bootstrap_owner(); bootstrap_reset()
+    bootstrap_owner(); bootstrap_reset(); bootstrap_app_code()
     import engine_connector; engine_connector.start_login_watch(); engine_connector.start_watchdog()              # keeps Ollama running so the reader that learns from the Teach answers always works
     # --- pull worker (HERMIT_CONTRIB_WORKER): checks the worker settings, then resume() as before. One line here; the rest is in contribute.py
     if config.CONTRIBUTE: contribute.startup()
