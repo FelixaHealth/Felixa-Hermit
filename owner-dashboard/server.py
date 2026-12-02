@@ -7,7 +7,7 @@ from urllib.parse import unquote, urlsplit, parse_qs
 import auth, config, gateway, store, teach_routes
 
 WEB = os.path.join(config.ROOT, "web")
-PUBLIC = {"reset.html", "reset.js", "account.html", "account.js", "login.html", "login.js", "app.js", "style.css", "favicon.svg", "accept.html", "accept.js", "teach.js", "teach.css", "teach_dash.js", "master.js", "master.css", "hermit-emblem.png"}
+PUBLIC = {"reset.html", "reset.js", "account.html", "account.js", "login.html", "login.js", "login.css", "app.js", "style.css", "favicon.svg", "accept.html", "accept.js", "teach.js", "teach.css", "teach_dash.js", "master.js", "master.css", "hermit-emblem.png"}
 TYPES = {"html": "text/html", "css": "text/css", "js": "text/javascript", "svg": "image/svg+xml", "png": "image/png"}
 CSP = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 log = logging.getLogger("hermit")
