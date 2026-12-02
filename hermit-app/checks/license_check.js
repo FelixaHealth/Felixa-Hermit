@@ -18,8 +18,9 @@ fs.mkdirSync(SHOTS, { recursive: true });
 const M = {};
 const DAY = 86400;
 function resetMaster() {
-  Object.assign(M, { log: [], enabled: true, selfSignup: true, trialDays: 14, orgs: {}, tokens: {}, codes: {}, reqs: {}, emails: {}, n: 0, forced: [], down: false, skew: 0, payNote: 'Pay the invoice by bank transfer.\nUse the organisation name as the reference.', checkAgain: 3600, appFile: '<!doctype html><html><head><title>Fake Hermit app</title></head><body><h1 id="fake">Fake Hermit app, version 1</h1></body></html>', appVersion: 'v1', limits: { week: 10, month: 30, year: 200 } });
+  Object.assign(M, { noFeatures: false, terms: false, log: [], enabled: true, selfSignup: true, trialDays: 14, orgs: {}, tokens: {}, codes: {}, reqs: {}, emails: {}, n: 0, forced: [], down: false, skew: 0, payNote: 'Pay the invoice by bank transfer.\nUse the organisation name as the reference.', checkAgain: 3600, appFile: '<!doctype html><html><head><title>Fake Hermit app</title></head><body><h1 id="fake">Fake Hermit app, version 1</h1></body></html>', appVersion: 'v1', limits: { week: 10, month: 30, year: 200 } });
 }
+const FEATS_ALL = Object.fromEntries(['analysis', 'upload', 'live', 'stage', 'escalation', 'toxic', 'deescalation', 'patternmap', 'results', 'predictive', 'tension', 'decipher', 'chat', 'teach'].map(k => [k, true]));
 const nowS = () => Math.floor(Date.now() / 1000) + M.skew;
 const usedIn = (o, days) => o.uses.filter(u => u.ts > nowS() - days * DAY).reduce((a, u) => a + u.n, 0);
 function stateOf(o) {
@@ -33,7 +34,7 @@ function statusOf(o) {
   const s = stateOf(o), used = { week: usedIn(o, 7), month: usedIn(o, 30), year: usedIn(o, 365) }, rem = {};
   for (const k of ['week', 'month', 'year']) rem[k] = o.limits[k] == null ? null : Math.max(0, o.limits[k] - used[k]);
   return { org_id: o.id, org_name: o.name, state: s.state, reason: s.reason, trial_ends: o.trial_ends, paid_until: o.paid_until || null, limits: o.limits, used, remaining: rem,
-    message: s.state === 'locked' ? 'Hermit is locked: ' + s.reason.replace('_', ' ') + '.' : s.state === 'trial' ? 'Free trial.' : 'Active.', pay_note: M.payNote, server_time: nowS(), check_again_s: M.checkAgain, app_version: M.appVersion };
+    message: s.state === 'locked' ? 'Hermit is locked: ' + s.reason.replace('_', ' ') + '.' : s.state === 'trial' ? 'Free trial.' : 'Active.', pay_note: M.payNote, server_time: nowS(), check_again_s: M.checkAgain, app_version: M.appVersion, ...(M.noFeatures ? {} : { features: Object.assign({}, FEATS_ALL, o.features || {}) }) };
 }
 function newOrg(name, extra) {
   const o = Object.assign({ id: 'org-' + (++M.n), name, trial_ends: nowS() + M.trialDays * DAY, paid_until: 0, suspended: false, limits: Object.assign({}, M.limits), uses: [] }, extra || {});
@@ -54,6 +55,7 @@ const master = http.createServer((req, res) => {
     const auth = (req.headers.authorization || '').replace(/^Bearer /, '');
     M.log.push({ method: req.method, path: u.pathname, search: u.search, auth, body, origin, raw });
     const send = (code, obj, type) => { res.writeHead(code, { ...cors, 'Content-Type': type || 'application/json' }); res.end(type ? obj : JSON.stringify(obj)); };
+    if (M.terms && u.pathname === '/api/contribute/terms') return send(200, { version: '1', text: 'Made-up terms for the check.', hash: crypto.createHash('sha256').update('1\nMade-up terms for the check.').digest('hex') });
     if (!u.pathname.startsWith('/api/license/')) return send(404, { error: 'nope' });
     const route = u.pathname.slice('/api/license/'.length);
     const f = M.forced.find(x => x.route === route); if (f) { M.forced.splice(M.forced.indexOf(f), 1); return send(f.status, f.body || {}); }
@@ -421,6 +423,101 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
     resetMaster(); const o = newOrg('Night Owls', { limits: { week: 1, month: 30, year: 200 } }); const p = await open(); await withToken(p, o); await gom(p); await waitIdle(p, 800);
     M.down = true; await pmAnalyse(p); await p.waitForFunction(() => /Live result for/.test(document.getElementById('pm-src').textContent), null, { timeout: 15000 });
     await p.evaluate(() => { document.getElementById('pm-src').textContent = ''; }); await pmAnalyse(p); await open1(p, 'lc-note').waitFor({ timeout: 6000 }); ok(/for this week/.test(await p.locator('dialog#lc-note').textContent())); M.down = false; await p.ctx.close();
+  });
+
+
+  /* ===== options (features) the master approves ===== */
+  const MSG = 'This option is not part of your plan. Ask the Hermit master.';
+  const OPT = {      // key -> nav items that must go, pages that must be refused, controls that must be hidden (computed display), selectors that must be in the generated hide rule
+    analysis: { nav: ['flow'], pages: ['flow', 'source'] },
+    upload: { hidden: ['#pm-drop'], css: ['#fz', '.so-tab[data-t="up"]'], note: true },
+    live: { nav: ['radar'], pages: ['radar', 'moderation'], gone: ['#lv-fold', '#lv-items'], css: ['.so-tab[data-t="live"]'] },
+    stage: { nav: ['hermit', 'profiles', 'man-chart'], pages: ['hermit', 'profiles', 'man-chart'], gone: ['#hm-fold', '#hm-items'] },
+    escalation: { nav: ['fem', 'traction', 'man-fem'], pages: ['fem', 'traction', 'man-fem'], gone: ['#rf-fold', '#rf-items'], css: ['.an-chip[data-fk="an-fem"]'] },
+    toxic: { nav: ['tem', 'temtrac', 'man-tem', 'man-hr'], pages: ['tem', 'temtrac', 'hr', 'man-tem', 'man-hr'], gone: ['#rm-fold', '#rm-items'], css: ['.an-chip[data-fk="an-tem"]', '.an-chip[data-fk="an-hr"]'] },
+    deescalation: { nav: ['dem', 'demtrac', 'man-dem'], pages: ['dem', 'demtrac', 'man-dem'], gone: ['#rd-fold', '#rd-items'], css: ['.an-chip[data-fk="an-dem"]'] },
+    patternmap: { nav: ['pmap', 'man-map'], pages: ['pmap', 'man-map'] },
+    results: { nav: ['results', 'insights'], pages: ['results', 'insights', 'flags'] },
+    predictive: { gone: ['#h-pred'], css: ['.an-chip[data-fk="an-pred"]'] },
+    tension: { css: ['.an-chip[data-fk="an-tension"]'] },
+    decipher: { nav: ['deciphier'], pages: ['deciphier'] },
+    chat: { nav: ['man-chat'], pages: ['man-chat'], hidden: ['#fc-open'] },
+    teach: { hidden: ['#pm-share', '#pm-teach'] }
+  };
+  async function withFeatures(features, extra) { resetMaster(); const o = newOrg('Night Owls', Object.assign({ features }, extra || {})); const p = await open(); await withToken(p, o); await gom(p); await waitIdle(p, 900); return { p, o }; }
+  const navOff = (p, id) => p.evaluate(i => { const b = document.querySelector('#sbar .nv[data-s="' + i + '"]'); return !!b && b.classList.contains('lc-off'); }, id);
+  const shown = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== 'none' && !e.closest('.lc-off'); }, sel);
+  const sectionNow = p => p.evaluate(() => { const s = document.querySelector('main > section:not(.hide)'); return s && s.id; });
+
+  await step('every option on, and an old answer with no features at all: nothing is hidden, no page is refused', async () => {
+    for (const noF of [false, true]) {
+      resetMaster(); M.noFeatures = noF; const o = newOrg('Night Owls'); const p = await open(); await withToken(p, o); await gom(p); await waitIdle(p, 900);
+      eq(await p.evaluate(() => document.querySelectorAll('.lc-off').length), 0, 'something is hidden (noFeatures=' + noF + ')'); eq(await p.evaluate(() => (document.getElementById('lc-feat-css') || { textContent: '' }).textContent), '');
+      for (const id of ['radar', 'hermit', 'fem', 'tem', 'dem', 'pmap', 'results', 'deciphier', 'man-chat', 'flow']) { await p.evaluate(i => show(i), id); await p.waitForTimeout(150); ok(await p.evaluate(() => !document.getElementById('lc-toast') || !document.getElementById('lc-toast').classList.contains('on')), 'a toast for ' + id); }
+      eq(await p.evaluate(() => Object.values(window.HermitLicense.features()).every(Boolean)), true); eq(p.errors, [], 'page errors'); await p.ctx.close();
+    }
+  });
+
+  for (const k of Object.keys(OPT)) {
+    await step('option "' + k + '" off: ' + [OPT[k].nav ? 'menu items gone' : '', OPT[k].pages ? 'pages refused' : '', OPT[k].gone || OPT[k].hidden || OPT[k].css ? 'controls hidden' : ''].filter(Boolean).join(', '), async () => {
+      const { p, o } = await withFeatures({ [k]: false }), c = OPT[k];
+      eq(await p.evaluate(x => window.HermitLicense.feat(x), k), false); eq(await p.evaluate(() => window.HermitLicense.feat('analysis') && window.HermitLicense.feat('results')), k === 'analysis' || k === 'results' ? false : true);
+      for (const id of c.nav || []) ok(await navOff(p, id), 'menu item ' + id + ' still offered');
+      for (const sel of c.gone || []) ok(await p.evaluate(s => { const e = document.querySelector(s); return !!e && (e.classList.contains('lc-off') || !!e.closest('.lc-off') || getComputedStyle(e).display === 'none'); }, sel), sel + ' still there');
+      for (const sel of c.hidden || []) ok(!(await shown(p, sel)), sel + ' still shown');
+      const css = await p.evaluate(() => (document.getElementById('lc-feat-css') || { textContent: '' }).textContent); for (const sel of c.css || []) ok(css.includes(sel), 'rule missing for ' + sel);
+      if (c.note) ok(await p.evaluate(t => { const n = document.getElementById('lc-pm-off'); return !!n && n.textContent === t; }, MSG), 'no note where the upload box was');
+      await p.evaluate(() => show('overview')); await p.waitForTimeout(200);
+      for (const id of c.pages || []) { await p.evaluate(() => { const t = document.getElementById('lc-toast'); if (t) t.classList.remove('on'); }); await p.evaluate(i => show(i), id); await p.waitForTimeout(150);
+        eq(await sectionNow(p), 'overview', 'page ' + id + ' opened'); eq(await p.evaluate(() => (document.getElementById('lc-toast') || { textContent: '' }).textContent), MSG, 'no message for ' + id); }
+      for (const other of ['pmap', 'radar', 'hermit']) { const kk = { pmap: 'patternmap', radar: 'live', hermit: 'stage' }[other]; if (kk === k) continue; await p.evaluate(i => show(i), other); await p.waitForTimeout(150); ok((await sectionNow(p)) !== 'overview', other + ' refused although on'); }
+      eq(p.errors, [], 'page errors'); await p.ctx.close();
+    });
+  }
+
+  await step('teach off: the first-run "Help improve Hermit?" window is not opened; with teach on it is (same master address)', async () => {
+    for (const on of [true, false]) {
+      resetMaster(); M.terms = true; const o = newOrg('Night Owls', { features: { teach: on } }); const p = await open(); await withToken(p, o); await gom(p); await p.waitForTimeout(9000);
+      eq(await p.evaluate(() => !!document.querySelector('dialog#cb-consent')), on, 'the agreement window with teach=' + on); await p.ctx.close();
+    }
+  });
+
+  await step('upload off: choosing or dropping a file starts nothing, asks the master for no use, shows the message', async () => {
+    const { p, o } = await withFeatures({ upload: false }); await p.evaluate(() => show('pmap')); await p.waitForTimeout(300); await p.setInputFiles('#pm-file', [SAMPLE]); await p.waitForTimeout(1500);
+    eq(callsOf('use').length, 0, 'the master was asked for a use'); ok(!/Live result for/.test(await p.evaluate(() => document.getElementById('pm-src').textContent)), 'an analysis ran'); eq(await p.evaluate(() => (document.getElementById('lc-toast') || { textContent: '' }).textContent), MSG);
+    eq(await p.evaluate(() => document.getElementById('pm-file').value), '', 'the chosen file was kept'); await p.ctx.close();
+  });
+
+  await step('live change while open: the master switches live off, the open Radar page is left for the first page, the item goes; switching on brings it back', async () => {
+    resetMaster(); M.checkAgain = 60; const o = newOrg('Night Owls'); const p = await open(); await withToken(p, o); await gom(p); await waitIdle(p, 900);
+    await p.evaluate(() => show('radar')); await p.waitForTimeout(250); eq(await sectionNow(p), 'radar'); ok(!(await navOff(p, 'radar')));
+    o.features = { live: false }; await p.evaluate(() => window.HermitLicense.check()); await p.waitForTimeout(700);
+    eq(await sectionNow(p), 'overview', 'still on the Radar'); ok(await navOff(p, 'radar')); ok(await p.evaluate(() => document.getElementById('lv-fold').classList.contains('lc-off')), 'empty group still shown');
+    eq(await p.evaluate(() => document.getElementById('lc-toast').textContent), MSG); await p.evaluate(() => show('radar')); await p.waitForTimeout(200); eq(await sectionNow(p), 'overview');
+    o.features = { live: true }; await p.evaluate(() => window.HermitLicense.check()); await p.waitForTimeout(600); ok(!(await navOff(p, 'radar'))); ok(!(await p.evaluate(() => document.getElementById('lv-fold').classList.contains('lc-off'))));
+    await p.evaluate(() => show('radar')); await p.waitForTimeout(250); eq(await sectionNow(p), 'radar'); eq(p.errors, [], 'page errors'); await p.ctx.close();
+  });
+
+  await step('a group goes when every item in it is off (Reports) and the page you were on is left', async () => {
+    const { p } = await withFeatures({ results: false, patternmap: false, escalation: false, toxic: false, deescalation: false });
+    ok(await p.evaluate(() => document.getElementById('rp-fold').classList.contains('lc-off') && document.getElementById('rp-items').classList.contains('lc-off')), 'the Reports group is still shown');
+    ok(!(await p.evaluate(() => document.getElementById('hm-fold').classList.contains('lc-off'))), 'Hermit group hidden although on'); await p.ctx.close();
+  });
+
+  await step('offline: the last answer\'s options still apply after a reload while the master cannot be reached', async () => {
+    const { p } = await withFeatures({ chat: false, predictive: false }); ok(!(await shown(p, '#fc-open'))); M.down = true; await gom(p); await waitIdle(p, 900);
+    ok(!(await shown(p, '#fc-open')), 'Felixa Chat came back offline'); eq(await p.evaluate(() => [window.HermitLicense.feat('chat'), window.HermitLicense.feat('predictive'), window.HermitLicense.feat('live')]), [false, false, true]); await p.ctx.close();
+  });
+
+  await step('Settings > Licence lists what the plan includes, and what it does not (greyed, not included)', async () => {
+    const { p } = await withFeatures({ predictive: false, chat: false }); await openSettings(p);
+    const items = await p.locator('dialog#lc-set .lc-feat li').evaluateAll(l => l.map(x => ({ t: x.textContent, off: x.classList.contains('off') }))); eq(items.length, 14); eq(items.filter(x => x.off).map(x => x.t).sort(), ['–Felixa Chat (not included)', '–Predictive forecast (not included)']);
+    ok(items.filter(x => !x.off).every(x => /^✓/.test(x.t)), 'a mark is missing'); eq(await p.locator('dialog#lc-set .lc-feat h3').textContent(), 'Included in your plan'); await shot(p, 'settings-options'); await p.ctx.close();
+  });
+
+  await step('the layer off: no option is hidden or refused, show() is not wrapped', async () => {
+    resetMaster(); const p = await open(); await go(p, '/'); await waitIdle(p, 800);
+    eq(await p.evaluate(() => [document.querySelectorAll('.lc-off').length, !!document.getElementById('lc-feat-css'), !!window.show.__lc, window.HermitLicense.feat('chat'), window.HermitLicense.on()]), [0, false, false, true, false]); eq(M.log.length, 0); await p.ctx.close();
   });
 
   /* ===== quiet and safe ===== */

@@ -99,6 +99,17 @@ Where the contract left room, the app and the loader read it this way. If the ma
 - **Install icons and cache.** The loader's cache is `hermit-loader-v1`; the full-app service worker (`sw.js`) is unchanged.
 - **Checks.** `node hermit-app/checks/license_check.js` (41 steps, the loader included) against a fake master that follows this file; `hermit-app/checks/mock_claude.js` stands in for the built-in reader.
 
+**Options (features), app side**
+- Enforcement is a class `lc-off` (display none) on menu items, on a group when every item in it is off, and on a few controls; the controls that appear later (wizard chips, the source tabs and cards, the Pattern Map drop box) are hidden by one generated style rule, so they stay hidden when the wizard redraws. Controls are hidden, not disabled with a tooltip, except the Pattern Map upload box, which is replaced by a note with the plan message.
+- Page keys: `flow`/`source` = analysis; `radar`/`moderation` = live; `hermit`, `profiles`, `man-chart` = stage; `fem`, `traction`, `patterns`, `man-fem`, `escmodel` = escalation; `tem`, `temtrac`, `hr`, `man-tem`, `man-hr` = toxic (High Risk lives with Toxic); `dem`, `demtrac`, `man-dem` = deescalation; `pmap`, `man-map` = patternmap; `results`, `flags`, `insights` = results (the Flags tab belongs to Results); `deciphier` = decipher; `man-chat` = chat. `man-run`, `bpt` (Behaviour Patterns) and the Environment pages are not gated.
+- `show()` is wrapped once the layer is on: a refused page does not open and a short alert (`This option is not part of your plan. Ask the Hermit master.`) shows for six seconds. When the open page becomes off (status change), the app goes to `overview`, the first page of the menu.
+- Wizard analysis chips follow the keys: Escalation chip = escalation, Toxic chip and the High Risk switch = toxic, De-escalation chip = deescalation, Predictive chip = predictive, the tension switch = tension. The predictive forecast block on the results page = predictive. Felixa Chat button and panel = chat.
+- Upload off: the Pattern Map drop box, the wizard file zone, the Upload tab and its text and voice cards are hidden, and a chosen or dropped file is refused at the first listener (`change` on a file input inside the wizard or the Pattern Map, any `drop` that carries files), so no analysis starts and the master is not asked for a use. The pmGo entry also checks it.
+- Live off: the Live tab and the API, Discord and Twitch live cards in the wizard, the Radar and the Live group; when the Live tab was the open one, the first remaining tab is opened.
+- Teach off: the first-run "Help improve Hermit?" window is not opened and the share card and the Teach panel stay hidden (two small guards in the contribute script).
+- Features come from the stored status and apply offline for as long as the status is stored (not only 72 hours): the stricter reading, so a customer cannot get an option back by going offline. A key missing from an answer, or an answer with no `features`, counts as on.
+- Not verified: the options in the strict loader (it opens the same app file, which applies them after its own status check).
+
 ## Options (features) the Master approves
 The Master decides, per organisation, which parts of the app a customer may use. Off by default for nothing: a new organisation gets the master default (`HERMIT_DEFAULT_FEATURES`, comma list of keys, default = all keys on). Keys (fixed list, lower case):
 
