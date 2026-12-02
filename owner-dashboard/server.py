@@ -595,7 +595,7 @@ def main():
         import demo; demo.seed(); demo.seed_teach()
     store.conn().close()
     bootstrap_owner()
-    import engine_connector; engine_connector.start_watchdog()              # keeps Ollama running so the reader that learns from the Teach answers always works
+    import engine_connector; engine_connector.start_login_watch(); engine_connector.start_watchdog()              # keeps Ollama running so the reader that learns from the Teach answers always works
     log.info("Felixa Hermit on http://%s:%s%s", config.HOST, config.PORT, " (demo data)" if config.DEMO else "")
     ThreadingHTTPServer((config.HOST, config.PORT), H).serve_forever()
 

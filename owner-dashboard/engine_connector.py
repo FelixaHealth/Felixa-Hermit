@@ -244,6 +244,22 @@ def claude_login_status(timeout=6): return login_status("claude_login", timeout)
 def claude_reconnect(): return login_reconnect("claude_login")
 def claude_submit_code(code): return login_submit_code("claude_login", code)
 
+_last = {}
+
+def start_login_watch(interval=600):
+    """Every 10 minutes: checks each testing login (which also uses it, so it stays fresh) and writes a line to the audit log when one drops out or comes back, so the owner can see it in Hermit Master. Off with HERMIT_LOGIN_WATCH=0."""
+    if os.environ.get("HERMIT_LOGIN_WATCH", "1") == "0": return None
+    def loop():
+        while True:
+            for k in LOGINS:
+                try:
+                    st = login_status(k)["state"]
+                    if k in _last and _last[k] != st: store.audit("system", f"{k}.{'connected' if st == 'on' else 'signed_out'}")
+                    _last[k] = st
+                except Exception: pass
+            time.sleep(interval)
+    t = threading.Thread(target=loop, daemon=True, name="login-watch"); t.start(); return t
+
 def engines_status():
     """Every AI Hermit Master can connect, in one list. To add another AI that has a sign-in command, add one line to LOGINS: the screen, the routes and the status checks pick it up by themselves."""
     o = ollama_status(2); ok = o["reachable"] and o["model_ready"]
