@@ -129,13 +129,13 @@
   }
   async function openAsDialog() {                          // "Open as...": pick an organization; the Hermit app opens in a new tab signed in as it (an owner preview, counted for that organization)
     let d = document.getElementById("hsm-open"); if (d) d.remove();
-    const msg = el("p", { class: "msg", role: "status", "aria-live": "polite" }, "Loading organizations…"), list = el("div", { class: "hsm-opts" });
+    const msg = el("p", { class: "msg hk-busy", role: "status", "aria-live": "polite" }, "Loading organizations…"), list = el("div", { class: "hsm-opts" });
     const close = el("button", { type: "button" }, "Close");
     d = el("dialog", { class: "hsm-dlg", id: "hsm-open", "aria-labelledby": "hsm-open-h" }, el("h2", { id: "hsm-open-h" }, "Open the Hermit app as…"), list, msg, el("div", { class: "row" }, close));
     document.body.append(d); close.onclick = () => d.close(); d.addEventListener("close", () => d.remove()); d.showModal();
     try {
       const r = await fetch("/api/overview", { credentials: "same-origin" }); if (!r.ok) throw new Error("Could not load organizations."); const orgs = (await r.json()).organizations || [];
-      msg.textContent = orgs.length ? "Your use counts for that organization." : "No organizations yet. Create one in Hermit Master first.";
+      msg.className = "msg"; msg.textContent = orgs.length ? "Your use counts for that organization." : "No organizations yet. Create one in Hermit Master first.";
       for (const o of orgs) {
         const b = el("button", { type: "button", class: "opt" }, o.name);
         b.onclick = async () => {

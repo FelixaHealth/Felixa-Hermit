@@ -91,7 +91,7 @@
     const link = r.url ? h('a', {class: 'ibtn claude', href: r.url, target: '_blank', rel: 'noopener'}, '1  Open sign-in') : h('span', {}, 'Starting. Press Reconnect again.');
     if (!r.paste) { box.append(h('b', {}, name), link, r.code ? h('span', {}, '2  Type this code there: ', h('b', {class: 'ecode'}, r.code)) : h('span', {}, r.note), h('span', {class: 'grow'}), h('button', {class: 'ibtn pri', onclick: () => { box.hidden = true; ollama(); }}, 'Done')); return; }
     const inp = h('input', {type: 'text', placeholder: 'Paste the code from the page', autocomplete: 'off', 'aria-label': 'Sign-in code'}), msg = h('span', {class: 'note'});
-    box.append(h('b', {}, name), link, h('span', {}, '2'), inp, h('button', {class: 'ibtn pri', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; msg.textContent = 'Checking…';
+    box.append(h('b', {}, name), link, h('span', {}, '2'), inp, h('button', {class: 'ibtn pri', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; msg.className = 'note hk-busy'; msg.textContent = 'Checking…';
       try { const d = await post('/api/reader/' + key + '/code', {code: inp.value}); msg.textContent = d.note; if (d.ok) setTimeout(() => { box.hidden = true; ollama(); }, 900); } catch (x) { msg.textContent = 'Could not check the code.'; }
       b.disabled = false; }}, 'Connect'), msg, h('span', {class: 'grow'}), fresh, close);
   }
