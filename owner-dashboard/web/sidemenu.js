@@ -164,7 +164,7 @@
     const burger = el("button", { class: "hsm-burger", id: "hsm-burger", type: "button", "aria-label": "Open the menu", "aria-expanded": "false", "aria-controls": "hsm" }, svg(ICON.burger));
     const back = el("div", { class: "hsm-back" }); back.addEventListener("click", () => openDrawer(false));
     burger.addEventListener("click", () => openDrawer(true));
-    document.body.append(back, burger, menu);
+    const skip = document.querySelector("a.skip"); if (skip) skip.after(back, burger, menu); else document.body.prepend(back, burger, menu);      // the menu comes first in the tab order, after the skip link
     const f = root.classList.contains("hsm-folded"); const fb = menu.querySelector(".hsm-fold"); fb.setAttribute("aria-expanded", String(!f)); if (f) { fb.setAttribute("aria-label", "Unfold the menu"); fb.title = "Unfold the menu"; }
     wire(); mark();
   }

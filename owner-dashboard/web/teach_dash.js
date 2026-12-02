@@ -4,7 +4,7 @@ const TeachDash = (() => {
   const pct = (v) => (v === null || v === undefined ? "–" : v + "%");
   const tone = (v) => (v === null || v === undefined ? "na" : v >= 80 ? "good" : v >= 60 ? "mid" : "low");
   const bar = (v) => `<svg class="mbar" width="64" height="8" viewBox="0 0 64 8" aria-hidden="true"><rect width="64" height="8" rx="4" class="mb0"/><rect width="${v === null || v === undefined ? 0 : Math.round(0.64 * v)}" height="8" rx="4" class="mb1 t-${tone(v)}"/></svg>`;
-  const lown = (p) => (p.low_n ? ' <span class="lown" title="Fewer than 30 shared chats. Do not read much into this number.">low n</span>' : "");
+  const lown = (p) => (p.low_n ? ' <span class="lown" title="Fewer than 30 shared chats. Do not read much into this number.">few answers</span>' : "");
   const cellPair = (p) => `<td class="num ${tone(p.pct)}"><b>${pct(p.pct)}</b>${bar(p.pct)}<small>${p.agree} of ${p.shared} chats${lown(p)}</small></td>`;
   const BLOCK = { tie: "Turning points", th: "Danger" };
 
@@ -42,20 +42,20 @@ const TeachDash = (() => {
   }
   function ratersHTML(d) {
     if (!d.raters.length) return '<p class="empty2">No answers yet. The numbers appear after raters answer chats.</p>';
-    return `<div class="tscroll"><table class="grid" aria-label="Raters"><thead><tr><th>Rater</th><th>Answers</th><th>Chats</th><th>Agreed with reader A</th><th>Reader B</th><th>Own marks</th><th>None</th><th>Average time</th><th>Agrees with the other raters</th><th>Known answers (only you see this)</th></tr></thead><tbody>
-      ${d.raters.map((r) => `<tr><th scope="row">${esc(r.rater_id)}${r.flag ? `<span class="flag" title="${esc(r.flag)}">Check</span>` : ""}</th><td class="num">${r.answers}</td><td class="num">${r.chats}</td>${["a", "b", "n", "z"].map((k) => `<td class="num">${r.answers ? Math.round(100 * r.share[k]) + "%" : "–"}</td>`).join("")}<td class="num">${r.avg_seconds === null ? "–" : r.avg_seconds + " s"}</td><td class="num ${tone(r.agree_pct)}"><b>${pct(r.agree_pct)}</b>${bar(r.agree_pct)}<small>${r.agree_shared ? r.agree_shared + " shared answers" : "no shared chats yet"}${r.agree_shared && r.agree_shared < d.low_n ? ' <span class="lown">low n</span>' : ""}</small></td><td>${goldText(r.gold)}</td></tr>${r.flag ? `<tr class="flagrow"><td colspan="10"><b>${esc(r.rater_id)}:</b> ${esc(r.flag)}</td></tr>` : ""}`).join("")}</tbody></table></div>
-      <p class="sub">Reader A and reader B are the two readers of each chat (usually Ollama and Claude). "Agreed with" counts how often the rater picked that reader's marks.</p>`;
+    return `<div class="tscroll"><table class="grid" aria-label="Raters"><thead><tr><th>Rater</th><th>Answers</th><th>Chats</th><th>Picked reader A</th><th>Picked reader B</th><th>Own marks</th><th>No marks</th><th>Average time</th><th>Agrees with the other raters</th><th>Known answers (only you see this)</th></tr></thead><tbody>
+      ${d.raters.map((r) => `<tr><th scope="row">${esc(r.rater_id)}${r.flag ? `<span class="flag" title="${esc(r.flag)}">Check</span>` : ""}</th><td class="num">${r.answers}</td><td class="num">${r.chats}</td>${["a", "b", "n", "z"].map((k) => `<td class="num">${r.answers ? Math.round(100 * r.share[k]) + "%" : "–"}</td>`).join("")}<td class="num">${r.avg_seconds === null ? "–" : r.avg_seconds + " s"}</td><td class="num ${tone(r.agree_pct)}"><b>${pct(r.agree_pct)}</b>${bar(r.agree_pct)}<small>${r.agree_shared ? r.agree_shared + " shared answers" : "no shared chats yet"}${r.agree_shared && r.agree_shared < d.low_n ? ' <span class="lown">few answers</span>' : ""}</small></td><td>${goldText(r.gold)}</td></tr>${r.flag ? `<tr class="flagrow"><td colspan="10"><b>${esc(r.rater_id)}:</b> ${esc(r.flag)}</td></tr>` : ""}`).join("")}</tbody></table></div>
+      <p class="sub">Reader A and reader B are the two readers of each chat, usually Ollama and Claude. The "Picked" columns show how often the rater chose that reader's marks.</p>`;
   }
   function pairsHTML(d) {
     if (!d.pairs.length) return '<p class="empty2">No two raters have answered the same chat yet.</p>';
     return `<div class="tscroll"><table class="grid" aria-label="Agreement between raters"><thead><tr><th>Raters</th><th>Turning points: T, I and E on exactly the same messages</th><th>Danger: both say Toxic or High Risk is there, or both say not</th></tr></thead><tbody>${d.pairs.map((p) => `<tr><th scope="row">${esc(p.a)} and ${esc(p.b)}</th>${cellPair(p.tie)}${cellPair(p.danger)}</tr>`).join("")}</tbody></table></div>
-      <p class="sub">Only chats both raters answered count. A chat a rater left for someone else does not count. "Low n" means fewer than ${d.low_n} shared chats.</p>`;
+      <p class="sub">Only chats both raters answered count. A chat a rater left for someone else does not count. "Few answers" means fewer than ${d.low_n} shared chats, so the percentage can swing a lot.</p>`;
   }
   function disHTML(d) {
     if (!d.disagreement_count) return '<p class="empty2">No disagreements. Every shared answer matches.</p>';
     const rows = d.disagreements.slice(0, 40);
     return `<p class="sub">${d.disagreement_count} ${d.disagreement_count === 1 ? "answer where" : "answers where"} raters differ. Open one, then answer it yourself. Your answer is the newest, so it is the one the training file uses.</p>
-      <ul class="dislist">${rows.map((x) => `<li><div><b>${esc(x.item)}</b> <span class="blk2">${BLOCK[x.block]}</span>${x.gold ? ' <span class="badge gold">Known answer</span>' : ""}<ul>${x.picks.map((p) => `<li><b>${esc(p.rater_id)}</b> ${esc(p.says)}</li>`).join("")}</ul></div><button class="b chg" data-adj="${esc(x.item)}">Open this chat</button></li>`).join("")}</ul>${d.disagreement_count > rows.length ? `<p class="sub">Showing the first ${rows.length}.</p>` : ""}`;
+      <ul class="dislist">${rows.map((x) => `<li><div><b>${esc(x.item)}</b> <span class="blk2">${BLOCK[x.block]}</span>${x.gold ? ' <span class="badge gold">Known answer</span>' : ""}<ul>${x.picks.map((p) => `<li><b>${esc(p.rater_id)}</b> ${esc(p.says)}</li>`).join("")}</ul></div><button class="btn small" type="button" data-adj="${esc(x.item)}">Open this chat</button></li>`).join("")}</ul>${d.disagreement_count > rows.length ? `<p class="sub">Showing the first ${rows.length}.</p>` : ""}`;
   }
 
   /* The body of the Teaching dashboard tab on the Results page. D is the answer of /api/teach/dashboard. */

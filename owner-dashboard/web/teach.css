@@ -4,14 +4,14 @@
    The rating screen is in teach_rate.css, Home, Results and Chats and raters in teach_lab.css, Play in teach_play.css. */
 :root{
   --bg:#fbf6ea; --bg2:#f3ead6; --card:#fffdf8; --ink:#231f17; --muted:#625b4d; --line:#e4d9c0; --track:#eadfc6;
-  --accent:#0a7782; --accent-hi:#085f68; --accent-ink:#ffffff; --accent-soft:#dcf0f1;
+  --accent:#08707a; --accent-hi:#065a62; --accent-ink:#ffffff; --accent-soft:#dcf0f1;
   --gold:#f4b400; --gold-ink:#2f2200; --gold-soft:#fff0c4; --gold-deep:#8a5a00;
   --flame1:#ff7a1a; --flame2:#ffd23f;
   --good:#1b7647; --good-soft:#dff3e6; --warn:#945700; --warn-soft:#fdebc8; --bad:#b3261e; --bad-soft:#fbe2df; --info-soft:#efe7d3;
   --yes:var(--good); --no:var(--bad); --hr:var(--bad);
-  --a-reader:#2b6aa3; --b-reader:#c4562f;
+  --a-reader:#2b6aa3; --b-reader:#b94f29;
   --m-T:#8a5a00; --m-I:#b8470d; --m-E:#c02828; --m-B:#7a1414; --m-tox:#8f5400; --m-hr:#c02828; --m-de:#1b7647;
-  --hero1:#0b7b86; --hero2:#07505a;
+  --hero1:#0a7480; --hero2:#07505a;
   --shadow:0 1px 2px rgba(70,45,0,.07),0 8px 22px rgba(70,45,0,.09); --shadow-s:0 1px 2px rgba(70,45,0,.08);
   --r:20px; --r-s:14px;
   --display:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,-apple-system,sans-serif; --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -209,3 +209,11 @@ tr.hl{background:var(--accent-soft)}
 @media print{.hsm,.hsm-burger,.lab-tools,.toast{display:none}}
 .ring .rf[stroke-dasharray^="0.0 "]{opacity:0}
 .labmain p,.labmain li,.labmain summary,.labmain h2,.labmain h3{overflow-wrap:anywhere}
+@media (max-width:560px){
+  .lab-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px}
+  .lab-ttl{display:contents}
+  .lab-ttl h1{grid-column:1;min-width:0}
+  .lab-tools{grid-column:2;grid-row:1}
+  .lab-ttl p{grid-column:1/-1;margin-top:0}
+  body.hasmenu .lab-ttl p{margin-left:-44px}
+}

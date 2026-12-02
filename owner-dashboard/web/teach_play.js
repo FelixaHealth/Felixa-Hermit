@@ -409,6 +409,7 @@ const TeachPlay = (() => {
 
   function render() {
     const A = $("#app"), keep = $("#plchat") ? $("#plchat").scrollTop : 0, wasFresh = P.fresh; P.fresh = false;
+    A.classList.add("pl-on");
     A.innerHTML = P.stage === "round" && P.it ? roundHTML() : P.stage === "pattern" && P.it && P.pc ? patternHTML() : P.stage === "reveal" && P.it ? revealHTML() : P.stage === "empty" ? emptyHTML("empty") : P.stage === "skipped" ? emptyHTML("skipped") : P.stage === "home" ? homeHTML() : `<div class="pl-app home"><main class="pl-main"><p class="pl-big">${esc(P.msg || "Loading…")}</p></main></div>`;
     document.body.classList.toggle("pl-lock", P.stage === "round");
     document.documentElement.classList.toggle("hsm-noburger", P.stage !== "home" && P.stage !== "loading");      // a round has its own close button; Play home keeps the menu

@@ -174,10 +174,10 @@ function questionHTML(step, label) {
       <div class="qbtns col">${q.opts.map((o, i) => `<button class="qb opt${Q.ans[Q.i] === String(i) ? " chosen" : ""}" data-q="${i}"><span class="lg">${who(o.by)}</span><span class="ot">Message <b>${o.n + 1}</b> ${msg(o.n)}</span><kbd>${i ? "&rarr;" : "&larr;"}</kbd></button>`).join("")}
       <button class="qb none${Q.ans[Q.i] === "none" ? " chosen" : ""}" data-q="none"><span class="lg">${ZERO(22)}</span><span class="ot">Neither. No ${name} in this chat.</span><kbd>&darr;</kbd></button></div>`;
   }
-  const nav = `<div class="qnav"><button class="b chg" data-qgo="prev">&lsaquo; Previous</button><span class="qdots">${Q.items.map((x, j) => `<button class="qdot${j === Q.i ? " cur" : ""}${Q.ans[j] !== undefined ? " done" : ""}" data-qgo="${j}" aria-label="Question ${j + 1}"></button>`).join("")}</span><button class="b chg" data-qgo="next">Next &rsaquo;</button></div>`;
+  const nav = `<div class="qnav"><button class="btn small" type="button" data-qgo="prev">&lsaquo; Previous</button><span class="qdots">${Q.items.map((x, j) => `<button class="qdot${j === Q.i ? " cur" : ""}${Q.ans[j] !== undefined ? " done" : ""}" data-qgo="${j}" aria-label="Question ${j + 1}"></button>`).join("")}</span><button class="btn small" type="button" data-qgo="next">Next &rsaquo;</button></div>`;
   return `<div class="blk cur qmode"><div class="blkt">${label}<span class="keyhint">question ${Q.i + 1} of ${Q.items.length}</span></div>${nav}
     <div class="agreebar">${LAB(18)} agree on: ${agreed}</div>${body}
-    <div class="qfoot"><button class="b chg" data-mine="${step}">I'll mark it myself <kbd class="k">M</kbd></button><button class="b chg" data-skip="1" title="Not sure: leave this chat for another rater">Not sure: skip <kbd class="k">S</kbd></button></div></div>`;
+    <div class="qfoot"><button class="btn small" type="button" data-mine="${step}">I'll mark it myself <kbd class="k">M</kbd></button><button class="btn small" type="button" data-skip="1" title="Not sure: leave this chat for another rater">Not sure: skip <kbd class="k">S</kbd></button></div></div>`;
 }
 function nextBarHTML(label, step) {
   const n = buildQuestions(step).length;
@@ -310,7 +310,7 @@ function render() {
   }
   const it = S.it, kind = diffs(it.a, it.b).length ? "dis" : "agr";
   const qa = qActive(), qset = qa ? (qa.q.type === "yn" ? [qa.q.n] : qa.q.opts.map((o) => o.n)) : [];
-  const sh = [shownMarks(0), shownMarks(1)], ns = nowStep(), show = patActive() || ns < 0 ? [] : STEPKINDS[ns];
+  const sh = [shownMarks(0), shownMarks(1)], ns = nowStep(), show = patActive() || ns < 0 || (qa && S.pick === false) ? [] : STEPKINDS[ns];      // one question at a time: the questions do the asking, so there are no buttons under the messages
   const speakers = []; it.messages.forEach((m) => { if (!speakers.includes(m.who)) speakers.push(m.who); });
   const ctx = { qset, sh, show, speakers };
   const chat = it.messages.map((m, n) => messageRow(m, n, ctx)).join("");
@@ -421,13 +421,13 @@ function patternHTML() {
   return `<div class="blk pat" role="group" aria-labelledby="pathead"><div class="blkt" id="pathead">3 &middot; Pattern<span class="keyhint">Which patterns does this chat show? Your marks: T ${at("T")} &rsaquo; I ${at("I")} &rsaquo; E ${at("E")}</span></div>
     <div class="sugs">${sug}</div>
     <div class="patgrid"><div class="patleft"><input id="patq" type="search" placeholder="Search by name or what it does" aria-label="Search the patterns" value="${esc(S.pat.q)}" autocomplete="off"><div class="patlist" id="patlist" role="listbox" aria-multiselectable="true" aria-label="Patterns">${patListHTML()}</div></div><div class="patdetail" id="patdetail" aria-live="polite">${patDetailHTML()}</div></div>
-    <div class="patact"><span class="patsel">${S.pat.sel.length ? "Chosen: " + esc(patName(S.pat.sel)) : "Choose one or more patterns, or say that none fits."}</span><span class="sp"></span><button class="b chg" id="patskip" title="Not sure about the pattern: go on without it">Skip</button><button class="b chg" id="patnone">None of these fits</button><button class="b save" id="patsave" ${S.pat.sel.length ? "" : "disabled"}>Save pattern</button></div></div>`;
+    <div class="patact"><span class="patsel">${S.pat.sel.length ? "Chosen: " + esc(patName(S.pat.sel)) : "Choose one or more patterns, or say that none fits."}</span><span class="sp"></span><button class="btn small" type="button" id="patskip" title="Not sure about the pattern: go on without it">Skip</button><button class="btn small" type="button" id="patnone">None of these fits</button><button class="btn primary" type="button" id="patsave" ${S.pat.sel.length ? "" : "disabled"}>Save pattern</button></div></div>`;
 }
 function patBar() {
   if (!S.cur.tie || !S.cur.th) return `<div class="foldbar nxt"><span class="fl">${ic("none", 18)}<b>3 &middot; Pattern</b></span><span class="fa">comes after the marks, and only when the chat has a T, an I and an E</span></div>`;
   if (!patOk()) return `<div class="foldbar nxt"><span class="fl">${ic("none", 18)}<b>3 &middot; Pattern</b></span><span class="fa">not asked: a pattern needs a T, an I and an E. One message is a mark, not a pattern.</span></div>`;
-  if (patSet()) return `<div class="donebar">${ic("none", 20)}<b>3 &middot; Pattern:</b> you chose ${esc(patName(S.it.my_pattern))}.<span class="sp"></span><button class="b chg" data-patchg="1">Change</button></div>`;
-  return `<div class="foldbar nxt"><span class="fl">${ic("none", 18)}<b>3 &middot; Pattern</b></span><span class="fa">skipped</span><span class="sp"></span><button class="b chg" data-patchg="1">Choose a pattern</button></div>`;
+  if (patSet()) return `<div class="donebar">${ic("none", 20)}<b>3 &middot; Pattern:</b> you chose ${esc(patName(S.it.my_pattern))}.<span class="sp"></span><button class="btn small" type="button" data-patchg="1">Change</button></div>`;
+  return `<div class="foldbar nxt"><span class="fl">${ic("none", 18)}<b>3 &middot; Pattern</b></span><span class="fa">skipped</span><span class="sp"></span><button class="btn small" type="button" data-patchg="1">Choose a pattern</button></div>`;
 }
 async function ensureLib() { if (!S.lib) { try { S.lib = (await api("/api/teach/patterns")).patterns; } catch (e) { S.lib = []; } } }
 function wirePattern() {
@@ -466,7 +466,7 @@ async function savePattern(v) {
 /* ---------- the owner can make a chat a known-answer chat from their own answers ---------- */
 function goldBtn() {
   if (!S.cur.tie || !S.cur.th) return "";
-  return S.it.is_gold ? '<button class="b chg" data-gold="clear" title="Raters never see this mark">Stop using as a known-answer chat</button>' : '<button class="b chg" data-gold="set" title="Your answers become the known answer. Raters never see this. It checks how well each rater does.">Use my answers as the known answer</button>';
+  return S.it.is_gold ? '<button class="btn small" type="button" data-gold="clear" title="Raters never see this mark">Stop using as a known-answer chat</button>' : '<button class="btn small" type="button" data-gold="set" title="Your answers become the known answer. Raters never see this. It checks how well each rater does.">Use my answers as the known answer</button>';
 }
 function wireGold() {
   document.querySelectorAll("[data-gold]").forEach((b) => (b.onclick = async () => {
@@ -686,6 +686,11 @@ async function go() {
   const h1 = $("#pgh"); if (h1 && before !== v) h1.focus({ preventScroll: true });
 }
 window.addEventListener("hashchange", go);
+/* "Skip to the page" moves the focus to the main part of the page. It must not change the hash: the hash is the route. */
+document.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest("a.skip"); if (!a) return;
+  e.preventDefault(); const t = $("#labmain") || $("#plmain") || $("#plchat"); if (t) { if (!t.hasAttribute("tabindex")) t.setAttribute("tabindex", "-1"); t.focus(); }
+});
 
 /* ---------- the raters' confidentiality agreement: once, before any chat is shown ---------- */
 function agreementGate() {

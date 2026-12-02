@@ -158,7 +158,7 @@ kbd.k{background:var(--card);border:1px solid var(--line);border-radius:6px;padd
 .qnav{display:flex;gap:10px;align-items:center;justify-content:space-between}
 .qdots{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .qdot{width:16px;height:16px;border-radius:50%;border:2px solid var(--muted);background:var(--card);padding:0;cursor:pointer}.qdot.done{background:var(--good);border-color:var(--good)}.qdot.cur{outline:3px solid var(--accent);outline-offset:2px}
-.agreebar{display:flex;gap:8px;align-items:center}
+.agreebar{display:flex;gap:6px 16px;align-items:flex-start;flex-wrap:wrap;background:var(--bg2);border-radius:12px;padding:8px 12px;font-size:14.5px}
 .qt.agr .sub{font-size:16px;font-weight:600}
 
 /* the pattern step */

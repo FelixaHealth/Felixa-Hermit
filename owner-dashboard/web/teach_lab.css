@@ -5,7 +5,7 @@
 .hero::after{content:"";position:absolute;right:-60px;bottom:-80px;width:260px;height:260px;border-radius:50%;border:30px solid rgba(255,194,26,.12);pointer-events:none}
 .hero-main{display:flex;align-items:center;gap:20px}
 .hero-text{min-width:0}
-.hero .eyebrow{font:700 14px var(--display);letter-spacing:.08em;text-transform:uppercase;color:#ffd666}
+.hero .eyebrow{font:700 14px var(--display);letter-spacing:.08em;text-transform:uppercase;color:#fff6d6}
 .hero h2{font-size:34px;letter-spacing:-.01em;margin:2px 0 6px}
 .hero-text p:last-child{color:rgba(255,255,255,.92);max-width:52ch}
 .hero-stats{display:flex;flex-wrap:wrap;gap:12px 30px;list-style:none;margin:0;padding:14px 16px;background:rgba(255,255,255,.12);border-radius:20px;position:relative;z-index:1}

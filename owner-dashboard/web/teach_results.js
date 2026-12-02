@@ -90,7 +90,7 @@ const TeachResults = (() => {
   /* ---- shell ---- */
   const tabnav = () => `<nav class="tabbar" aria-label="Results sections">${TABS.map(([k, t]) => `<a href="#${k}"${S.tab === k ? ' aria-current="page" class="on"' : ""}>${t}</a>`).join("")}</nav>`;
   function html() {
-    const head = UI.head("Results", "How Ollama is learning and how the raters answer. Live numbers say so; notes from the test runs sit in fold-outs marked Example.");
+    const head = UI.head("Results", "How Ollama is learning and how the raters answer.");
     const L = S.lab;
     if (!L) return `${head}${tabnav()}<main class="labmain" id="labmain" tabindex="-1"><p class="loading">Loading…</p></main>`;
     const n = labNumbers(L.stats, L.dash, S.progress, S.list);
