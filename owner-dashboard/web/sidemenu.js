@@ -71,7 +71,7 @@
       li.append(b, sub); ul.append(li);
     };
     for (const g of groups) mkGroup(g.k, g.label, g.icon, g.items, g.href);
-    mkGroup("settings", "Settings", ICON.gear, [{ act: "face", icon: ICON.key, label: "Face ID login" }, { act: "pw", icon: ICON.key, label: "Change password" }, { act: "out", icon: ICON.out, label: "Sign out" }]);
+    mkGroup("settings", "Settings", ICON.gear, [{ act: "face", icon: ICON.key, label: "Face ID login" }, { act: "code", icon: ICON.key, label: "Authenticator code" }, { act: "pw", icon: ICON.key, label: "Change password" }, { act: "out", icon: ICON.out, label: "Sign out" }]);
     aside.append(nav);
     if (me && me.email) aside.append(el("div", { class: "hsm-who", title: me.email }, me.email));
     return aside;
@@ -188,6 +188,25 @@
       add.disabled = false;
     };
   }
+  async function codeDialog() {                              // the authenticator code at sign-in: optional, switched on or off with the password
+    let d = document.getElementById("hsm-code"); if (d) d.remove();
+    const msg = el("p", { class: "msg", role: "status", "aria-live": "polite" }), close = el("button", { type: "button" }, "Close");
+    const box = el("input", { id: "hsm-code-on", type: "checkbox" }), pw = el("input", { id: "hsm-code-pw", type: "password", autocomplete: "current-password" }), save = el("button", { class: "go", type: "button" }, "Save");
+    d = el("dialog", { class: "hsm-dlg", id: "hsm-code", "aria-labelledby": "hsm-code-h" }, el("h2", { id: "hsm-code-h" }, "Authenticator code"),
+      el("p", {}, "Ask for the 6-digit code from your authenticator app when you sign in with your password. Face ID and passkeys do not need it."),
+      el("label", { for: "hsm-code-on" }, box, " Ask for the code"), el("label", { for: "hsm-code-pw" }, "Your password, to confirm"), pw, msg, el("div", { class: "row" }, close, save));
+    document.body.append(d); close.onclick = () => d.close(); d.addEventListener("close", () => d.remove()); d.showModal();
+    try { const me = await (await fetch("/api/me", { credentials: "same-origin" })).json(); box.checked = me.code_at_sign_in !== false; } catch (e) { box.checked = true; }
+    save.onclick = async () => {
+      save.disabled = true; msg.className = "msg"; msg.textContent = "";
+      try {
+        const r = await fetch("/api/account/code", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ on: box.checked, password: pw.value }) });
+        const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Something went wrong");
+        msg.className = "msg ok"; msg.textContent = j.code_at_sign_in ? "The code is asked at sign-in." : "No code is asked at sign-in. Your password and Face ID still protect Master."; pw.value = "";
+      } catch (e) { msg.className = "msg err"; msg.textContent = e.message; }
+      save.disabled = false;
+    };
+  }
   async function signOut() {
     try { await fetch("/api/logout", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: "{}" }); } catch (e) { /* the sign-in page follows anyway */ }
     location.href = "/login.html";
@@ -198,6 +217,7 @@
       const b = e.target.closest("button,a"); if (!b || !menu.contains(b)) return;
       if (b.classList.contains("hsm-fold")) { setFolded(!root.classList.contains("hsm-folded")); return; }
       if (b.dataset.act === "pw") { if (mobile()) openDrawer(false); passwordDialog(); return; }
+      if (b.dataset.act === "code") { if (mobile()) openDrawer(false); codeDialog(); return; }
       if (b.dataset.act === "face") { if (mobile()) openDrawer(false); faceDialog(); return; }
       if (b.dataset.act === "out") { signOut(); return; }
       if (b.matches("button.hsm-i[aria-controls]")) {

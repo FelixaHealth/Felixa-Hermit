@@ -90,3 +90,12 @@ class Renew(unittest.TestCase):
         self.assertGreater(left, 29 * 24 * 3600)
         self.assertFalse(store.refresh_session("tok_renew", 24 * 30))                    # used again at once: nothing to renew
         self.assertFalse(store.refresh_session("no_such_token", 24))                     # an unknown token stays unknown
+
+
+class CodeOptional(unittest.TestCase):
+    def test_the_code_switch_is_kept_per_account(self):
+        import auth
+        store.put_owner("opt@x.dev", auth.hash_password("A-long-password-1"), auth.new_totp_secret(), is_owner=False)
+        self.assertEqual(store.get_owner("opt@x.dev")["totp_off"], 0)                    # asked by default
+        store.set_totp_off("opt@x.dev", True); self.assertEqual(store.get_owner("opt@x.dev")["totp_off"], 1)
+        store.set_totp_off("opt@x.dev", False); self.assertEqual(store.get_owner("opt@x.dev")["totp_off"], 0)

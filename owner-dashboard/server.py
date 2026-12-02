@@ -144,7 +144,7 @@ class H(BaseHTTPRequestHandler):
                 return self._json(200, {"keys": store.list_passkeys(email)})
             if p == "/api/me":
                 names = store.org_names(set(orgs))
-                return self._json(200, {"email": email, "is_owner": is_owner, "teacher": teach_routes.can_teach(who), "demo": config.DEMO,
+                return self._json(200, {"email": email, "is_owner": is_owner, "teacher": teach_routes.can_teach(who), "demo": config.DEMO, "code_at_sign_in": not (store.get_owner(email) or {"totp_off": 0})["totp_off"],
                                         "orgs": [{"id": i, "name": names.get(i, i), "role": r} for i, r in orgs.items()]})
             if p == "/api/engine":
                 if not is_owner: return self._err(404, "Not found")
@@ -260,6 +260,7 @@ class H(BaseHTTPRequestHandler):
             m = re.fullmatch(r"/api/reader/([a-z0-9_]+_login)/(reconnect|code)", p)
             if m: return self._reader_login(m.group(1), m.group(2))
             if p.startswith("/api/passkey/"): return self._passkey(p)
+            if p == "/api/account/code": return self._code_setting()
             if p == "/api/login": return self._login()
             if p == "/api/login/code": return self._login_code()
             if p == "/api/accept": return self._accept()
@@ -599,7 +600,7 @@ class H(BaseHTTPRequestHandler):
         if not (o and auth.check_password(pw, o["pw_hash"])):
             if not o: auth.check_password(pw, "scrypt$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")   # same work either way
             auth.fail(key); auth.fail(self._ip()); return self._err(401, "Email or password is not right")
-        if o["totp_secret"] and not config.NO_2FA: return self._json(200, {"step": "code", "ticket": auth.make_ticket(email)})
+        if o["totp_secret"] and not config.NO_2FA and not o["totp_off"]: return self._json(200, {"step": "code", "ticket": auth.make_ticket(email)})
         auth.clear(key); self._finish(email)
 
     def _rp(self):
@@ -652,6 +653,17 @@ class H(BaseHTTPRequestHandler):
                 return self._json(200, {"keys": store.list_passkeys(email)})
         except passkey.Bad as e: return self._err(400, str(e))
         return self._err(404, "Not found")
+
+    def _code_setting(self):
+        """The authenticator code at sign-in is optional: a signed-in person switches it off or on for their own account, after typing their password."""
+        who = self._who()
+        if not who: return self._err(401, "Not signed in")
+        b = self._body(); email = who[0]; key = f"{self._ip()}|{email}"
+        if auth.blocked(key): return self._err(429, "Too many attempts. Try again in 15 minutes.")
+        u = store.get_owner(email)
+        if not auth.check_password(str(b.get("password", ""))[:200], u["pw_hash"]): auth.fail(key); return self._err(401, "Your password is not right")
+        auth.clear(key); on = bool(b.get("on")); store.set_totp_off(email, not on); store.audit(email, "code.on" if on else "code.off")
+        return self._json(200, {"code_at_sign_in": on})
 
     def _login_code(self):
         b = self._body(); email = auth.read_ticket(str(b.get("ticket", "")))

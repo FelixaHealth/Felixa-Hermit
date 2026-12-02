@@ -57,6 +57,7 @@ def conn():
     if "trial_end" not in ocols: c.execute("ALTER TABLE orgs ADD COLUMN trial_end INTEGER")
     if "cap_cents" not in ocols: c.execute("ALTER TABLE orgs ADD COLUMN cap_cents INTEGER NOT NULL DEFAULT 0")
     if "share_teaching" not in ocols: c.execute("ALTER TABLE orgs ADD COLUMN share_teaching INTEGER NOT NULL DEFAULT 0")
+    if "totp_off" not in {r[1] for r in c.execute("PRAGMA table_info(users)")}: c.execute("ALTER TABLE users ADD COLUMN totp_off INTEGER NOT NULL DEFAULT 0")      # 1: this person chose to sign in without the authenticator code
     c.execute("CREATE TABLE IF NOT EXISTS passkeys(id TEXT PRIMARY KEY, email TEXT NOT NULL, pub TEXT NOT NULL, sign_count INTEGER NOT NULL DEFAULT 0, label TEXT NOT NULL DEFAULT '', created INTEGER NOT NULL, last_used INTEGER)")
     for tbl in ("events", "stats", "usage"):                                  # which app a count belongs to: hermit (all earlier counts) or phantom
         if "app" not in {r[1] for r in c.execute(f"PRAGMA table_info({tbl})")}: c.execute(f"ALTER TABLE {tbl} ADD COLUMN app TEXT NOT NULL DEFAULT 'hermit'")
@@ -86,6 +87,9 @@ def pricing():
 def get_owner(email):
     with db() as c:
         return c.execute("SELECT * FROM users WHERE email=?", (email.lower(),)).fetchone()
+
+def set_totp_off(email, off):
+    with db() as c: c.execute("UPDATE users SET totp_off=? WHERE email=?", (1 if off else 0, email.lower()))
 
 def put_owner(email, pw_hash, totp_secret, is_owner=True):
     with db() as c:

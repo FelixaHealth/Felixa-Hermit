@@ -82,3 +82,5 @@ html.hsm-folded .hsm-i{justify-content:center;padding:8px 0}
 
 /* logos in the menu: the Felixa F, the hermit, the frog, the gold hermit */
 .hsm-i img.ic{width:22px;height:22px;object-fit:contain;border-radius:6px;flex:none}.hsm-sub .hsm-i img.ic{width:20px;height:20px;border-radius:5px}
+/* logos blend into the menu: their black background disappears instead of showing as a square */
+.hsm-logo,.hsm-i img.ic{mix-blend-mode:screen}.hsm-logo[src*="teach-"],.hsm-i img.ic[src*="teach-"]{mix-blend-mode:normal}
