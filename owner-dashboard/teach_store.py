@@ -7,6 +7,7 @@ Real chats are stored with people masked as P1, P2 and only with the consent fla
 from __future__ import annotations
 import contextlib, json, os, re, sqlite3, time
 import config
+import namepseudo as NP
 import teach_patterns as P
 import teach_reading as R
 
@@ -166,15 +167,42 @@ def rid_map() -> dict:
 
 
 # ---- items
+def roster() -> dict:
+    """The owner's name roster (names, nicknames, call signs, roles -> labels), kept in a local file that is never committed: HERMIT_NAME_ROSTER, else data/name_roster.json. Empty when there is none.
+    A file that is named but unreadable is an error: the names must not slip through because of a typo."""
+    named = os.environ.get(NP.ROSTER_ENV)
+    path = named or os.path.join(config.DATA, "name_roster.json")
+    if not named and not os.path.exists(path):
+        return {}
+    return NP.load_roster(path)
+
+
+def mask_who_report(messages: list[dict]) -> tuple[list[dict], dict]:
+    """People become P1, P2 ... in order of first appearance (or the label the roster gives them), and the names inside the text are replaced (namepseudo.py): the sender names, and the roster.
+    Returns (messages, {"replacements": n, "candidates": ..., counts only}). The replacement is made on the whole text, then the text is cut to MAX_TEXT."""
+    out, rep = NP.mask_messages([{"who": str(m.get("who", "")), "text": str(m.get("text", "")), "t": m.get("t", "")} for m in messages], roster())
+    for m in out:
+        m["text"] = m["text"][:MAX_TEXT]; m["t"] = str(m.get("t", ""))[:8]
+    return out, NP.summary(rep["replacements"], NP.residual_counts(m["text"] for m in out))
+
+
 def mask_who(messages: list[dict]) -> list[dict]:
-    """People become P1, P2 ... in order of first appearance."""
-    names: dict[str, str] = {}
-    out = []
-    for m in messages:
-        w = str(m.get("who", ""))
-        names.setdefault(w, f"P{len(names) + 1}")
-        out.append({"who": names[w], "text": str(m.get("text", ""))[:MAX_TEXT], "t": str(m.get("t", ""))[:8]})
-    return out
+    return mask_who_report(messages)[0]
+
+
+_SCRUBBERS: dict = {}
+
+
+def scrub(messages: list[dict]) -> list[dict]:
+    """What is shown or exported: the roster applied once more to a stored chat, so a name added to the roster later is also gone from chats stored earlier. Nothing is written back."""
+    r = roster()
+    if not r:
+        return messages
+    key = json.dumps(r, sort_keys=True)
+    if key not in _SCRUBBERS:
+        _SCRUBBERS.clear(); _SCRUBBERS[key] = NP.build([], r)
+    rep = _SCRUBBERS[key]
+    return [{**m, "text": rep.replace(m["text"])} if isinstance(m.get("text"), str) else m for m in messages]
 
 
 def _clean_marks(m: dict, n: int) -> dict:
@@ -199,9 +227,9 @@ def _clean_marks(m: dict, n: int) -> dict:
 
 def add_item(item_id: str, source: str, messages: list[dict], a: dict, b: dict, reader_a: str = "ollama", reader_b: str = "claude",
              consent: bool = False, pattern: str | None = None, rank: int | None = None, stages: list | None = None,
-             suggestions: list | None = None, gold: dict | None = None) -> bool:
+             suggestions: list | None = None, gold: dict | None = None, report: dict | None = None) -> bool:
     """Returns False when the item is already there. Real chats need consent and are masked here, whatever the caller did.
-    suggestions: what a reader said about the pattern, [{reader, pattern, why}]. gold: the owner's known answer for a calibration item (see clean_gold)."""
+    report: when a dict, it gets the counts of names replaced and names left (namepseudo.summary). suggestions: what a reader said about the pattern, [{reader, pattern, why}]. gold: the owner's known answer for a calibration item (see clean_gold)."""
     if source not in SOURCES:
         raise ValueError("source must be sample or real")
     if source == "real" and not consent:
@@ -210,7 +238,12 @@ def add_item(item_id: str, source: str, messages: list[dict], a: dict, b: dict, 
         raise ValueError("bad item id")
     if not 2 <= len(messages) <= MAX_MSG:
         raise ValueError(f"a chat has 2 to {MAX_MSG} messages")
-    msgs = mask_who(messages) if source == "real" else [{"who": str(m.get("who", ""))[:12], "text": str(m.get("text", ""))[:MAX_TEXT], "t": str(m.get("t", ""))[:8]} for m in messages]
+    if source == "real":
+        msgs, counts = mask_who_report(messages)
+        if report is not None:
+            report.update(counts)
+    else:
+        msgs = [{"who": str(m.get("who", ""))[:12], "text": str(m.get("text", ""))[:MAX_TEXT], "t": str(m.get("t", ""))[:8]} for m in messages]
     n = len(msgs)
     a, b = _clean_marks(a, n), _clean_marks(b, n)
     stages = stages or []
@@ -308,6 +341,8 @@ def _row(r) -> dict:
     d = dict(r)
     for k in ("messages", "a", "b", "blocks", "stages"):
         d[k] = json.loads(d[k])
+    if d.get("source") == "real":
+        d["messages"] = scrub(d["messages"])
     d["suggestions"] = json.loads(d.get("suggestions") or "[]")
     d["gold"] = json.loads(d["gold"]) if d.get("gold") else None
     d["held_out"] = bool(d["held_out"])

@@ -14,3 +14,6 @@ venv/
 __pycache__/
 *.pyc
 .pytest_cache/
+# the owner's name roster (real names): never commit
+name_roster.json
+**/name_roster.json

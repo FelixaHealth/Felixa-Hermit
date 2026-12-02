@@ -221,7 +221,8 @@ def post(h, p: str, who):
 
 
 def load_items(h, who):
-    """Loads items. The owner (signed in) or a script holding the ingest key may do this. Real chats are masked here whatever the sender did."""
+    """Loads items. The owner (signed in) or a script holding the ingest key may do this (this is also the route the apps use to send a chat to Teach). Real chats are masked here whatever the sender did:
+    the people as P1, P2 and the names inside the text replaced (teach_store.mask_who_report). The answer carries counts only: names_replaced, names_candidates."""
     machine = hmac.compare_digest(h.headers.get("X-Hermit-Key", ""), config.INGEST_KEY) if h.headers.get("X-Hermit-Key") else False
     if not machine and not (who and who[1]):
         h._err(401, "Not allowed"); return
@@ -230,17 +231,20 @@ def load_items(h, who):
     b = h._body(limit=MAX_ITEMS_BODY)
     added = skipped = 0
     errors = []
+    names = {"names_replaced": 0, "names_candidates": 0}                  # counts only, added up over the items
     for it in (b.get("items") or [])[:2000]:
+        rep: dict = {}
         try:
             ok = T.add_item(str(it.get("id", "")), str(it.get("source", "")), it.get("messages") or [], it.get("a") or {}, it.get("b") or {},
                             str(it.get("reader_a") or "ollama"), str(it.get("reader_b") or "claude"), bool(it.get("consent")), it.get("pattern"), stages=it.get("stages"),
-                            suggestions=it.get("suggestions"), gold=it.get("gold"))
+                            suggestions=it.get("suggestions"), gold=it.get("gold"), report=rep)
             added += ok; skipped += (not ok)
+            names["names_replaced"] += rep.get("names_replaced", 0) * ok; names["names_candidates"] += rep.get("names_candidates", 0) * ok
         except (ValueError, TypeError, AttributeError) as e:
             errors.append({"id": str(it.get("id", ""))[:40] if isinstance(it, dict) else "", "error": str(e)[:80]})
     if who:
         store.audit(who[0], "teach.load", None, f"{added} added")
-    h._json(200, {"added": added, "skipped": skipped, "errors": errors[:20]})
+    h._json(200, {"added": added, "skipped": skipped, "errors": errors[:20], **names})
 
 
 def _start(who, use_claude: bool, nbytes: int, how: str, target, *args):

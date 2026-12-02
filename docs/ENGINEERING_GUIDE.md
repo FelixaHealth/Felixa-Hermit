@@ -100,7 +100,7 @@ The reader is the part that changes most from model to model. That is why the pr
 
 - `hermit.db` stores numbers only: no chat text, no names of people. It holds accounts, organizations, workplaces and counts.
 - `teach.db` stores chat text, because teaching needs it. It is a separate file with its own backup.
-- Real chats enter the queue only with the consent box ticked. The server masks the people as P1, P2, whatever the sender did. Names written inside a message stay visible, and the consent text says so.
+- Real chats enter the queue only with the consent box ticked. The server masks the people as P1, P2, whatever the sender did. The names inside the message text are replaced too (the sender names and the owner's roster; see `docs/NAME_REPLACEMENT.md`). The rules can miss a name, and the consent text says so.
 - Claude reads text through the owner's Claude login. That sends the masked text to Anthropic. It is a separate box on the upload and it is the owner's choice. Ollama never leaves the owner's computer.
 - An uploaded file is read, then forgotten. The engine deletes each upload as soon as its messages are read. Only masked windows that enter the queue are stored.
 - Only the owner uploads chats and exports data. A teacher sees the Teach page and nothing else.
