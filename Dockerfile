@@ -2,8 +2,8 @@
 # Build context: the repository root. Railway finds this file by itself. The docker compose setup in deploy/ keeps using engine/Dockerfile and owner-dashboard/Dockerfile.
 FROM python:3.12-slim
 WORKDIR /app
-# The Claude command, for the owner's testing login in Hermit Master. If this step fails the build goes on without it (the Claude light then stays orange).
-RUN (apt-get update && apt-get install -y --no-install-recommends nodejs npm ca-certificates && npm install -g @anthropic-ai/claude-code && rm -rf /var/lib/apt/lists/*) || echo "Claude command not installed"
+# The Claude and Codex (OpenAI) commands, for the owner's testing logins in Hermit Master. If this step fails the build goes on without it (the Claude light then stays orange).
+RUN (apt-get update && apt-get install -y --no-install-recommends nodejs npm ca-certificates && npm install -g @anthropic-ai/claude-code @openai/codex && rm -rf /var/lib/apt/lists/*) || echo "Claude command not installed"
 COPY engine/requirements.txt /app/engine-requirements.txt
 RUN pip install --no-cache-dir -r engine-requirements.txt
 COPY engine/server /app/engine/server

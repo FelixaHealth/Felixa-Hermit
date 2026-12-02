@@ -175,64 +175,76 @@ def start_watchdog(interval=60):
 
 # ---- The two AI readers at a glance for Hermit Master: Hermit engine (Ollama) and the Claude login (testing). Green means it works now.
 
-def claude_login_status(timeout=6):
-    """{state, installed, logged_in, switched_on, advice}. state: 'on' (green: the command is here, signed in, and the owner switched the login on), 'off' (orange: reconnect or switch on)."""
-    exe = shutil.which("claude")
+# Testing logins on the machine Hermit Master runs on. Claude: paste a code. OpenAI (the Codex command): open a link and type the code shown here.
+LOGINS = {
+    "claude_login": {"label": "Claude login", "exe": "claude", "status": ["auth", "status"], "login": ["auth", "login", "--claudeai"], "paste": True, "switch": "HERMIT_CLAUDE_LOGIN", "home": "The Claude login runs on the owner's Mac, where Claude is installed."},
+    "openai_login": {"label": "OpenAI login", "exe": "codex", "status": ["login", "status"], "login": ["login", "--device-auth"], "paste": False, "switch": None, "home": "The OpenAI login runs on a machine where the Codex command is installed."},
+}
+_procs = {}
+
+def login_status(key, timeout=8):
+    """{state, installed, logged_in, switched_on, advice}. 'on' (green) = the command is here, signed in, and switched on. Otherwise 'off' (orange) with the way back."""
+    L = LOGINS[key]; exe = shutil.which(L["exe"]); label = L["label"]
+    on = True if not L["switch"] else os.environ.get(L["switch"], "0") == "1"
     if not exe:
-        return {"state": "off", "installed": False, "logged_in": False, "switched_on": _claude_login_on(),
-                "advice": "The Claude command is not on this machine. The Claude login runs on the owner's Mac, where Claude is installed. Use Hermit Master there."}
+        return {"state": "off", "installed": False, "logged_in": False, "switched_on": on, "advice": f"The {L['exe'].capitalize()} command is not on this machine. {L['home']}"}
     logged = False
     try:
-        r = subprocess.run([exe, "auth", "status"], capture_output=True, text=True, timeout=timeout)
-        logged = bool(json.loads(r.stdout or "{}").get("loggedIn"))
+        r = subprocess.run([exe] + L["status"], capture_output=True, text=True, timeout=timeout)
+        logged = bool(json.loads(r.stdout or "{}").get("loggedIn")) if key == "claude_login" else r.returncode == 0
     except Exception: logged = False
-    on = _claude_login_on()
     ok = logged and on
-    advice = "Claude login works." if ok else ("Claude is signed out. Press Reconnect Claude and sign in." if not logged else "Signed in, but the Claude login is switched off. Set HERMIT_CLAUDE_LOGIN=1 and restart.")
+    advice = f"{label} works." if ok else (f"{label} is signed out. Press Reconnect and sign in." if not logged else f"Signed in, but the {label} is switched off. Set {L['switch']}=1 and restart.")
     return {"state": "on" if ok else "off", "installed": True, "logged_in": logged, "switched_on": on, "advice": advice}
 
-_login = {"proc": None}
-
-def claude_reconnect():
-    """Starts `claude auth login` on this machine. It prints a sign-in link; after the owner signs in, Claude shows a code that goes to claude_submit_code. Returns {started, url, note}."""
-    exe = shutil.which("claude")
-    if not exe: return {"started": False, "url": None, "note": claude_login_status()["advice"]}
-    old = _login["proc"]
+def login_reconnect(key):
+    """Starts the sign-in command. Returns {started, url, code, paste, note}: the link to open, and (OpenAI) the code to type there."""
+    L = LOGINS[key]; exe = shutil.which(L["exe"])
+    if not exe: return {"started": False, "url": None, "code": None, "paste": L["paste"], "note": login_status(key)["advice"]}
+    old = _procs.get(key)
     if old and old.poll() is None: old.kill()
     try:
-        p = subprocess.Popen([exe, "auth", "login", "--claudeai"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True)
+        p = subprocess.Popen([exe] + L["login"], stdin=subprocess.PIPE if L["paste"] else subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True)
     except Exception:
-        return {"started": False, "url": None, "note": "Could not start the Claude sign-in."}
-    _login["proc"] = p
-    out = []
+        return {"started": False, "url": None, "code": None, "paste": L["paste"], "note": f"Could not start the {L['label']} sign-in."}
+    _procs[key] = p; out = []
     def read():
         try:
             for line in p.stdout: out.append(line)
         except Exception: pass
     threading.Thread(target=read, daemon=True).start()
-    url = None
-    for _ in range(80):                                        # up to 8 seconds for the sign-in link
+    url = code = None
+    for _ in range(100):                                       # up to 10 seconds for the link (and the code)
         time.sleep(0.1)
-        m = re.search(r"https://\S+", "".join(out))
-        if m: url = m.group(0); break
-    tm = threading.Timer(600, lambda: p.poll() is None and p.kill()); tm.daemon = True; tm.start()      # a sign-in nobody finishes is stopped after 10 minutes
-    return {"started": True, "url": url, "note": "Sign in to Claude, then paste the code it shows."}
+        txt = re.sub(r"\x1b\[[0-9;]*m", "", "".join(out))
+        m = re.search(r"https://\S+", txt); url = m.group(0) if m else None
+        c = re.search(r"\b[A-Z0-9]{4}-[A-Z0-9]{4,6}\b", txt); code = c.group(0) if c else None
+        if url and (L["paste"] or code): break
+    tm = threading.Timer(900, lambda: p.poll() is None and p.kill()); tm.daemon = True; tm.start()
+    return {"started": True, "url": url, "code": code, "paste": L["paste"],
+            "note": "Sign in to Claude, then paste the code it shows." if L["paste"] else "Open the link and type the code. This page turns green when it is done."}
 
-def claude_submit_code(code):
-    """Gives Claude the code from the browser. Returns the login status after up to 25 seconds."""
-    code = (code or "").strip()
-    p = _login["proc"]
+def login_submit_code(key, code):
+    """Claude only: gives the code from the browser to the waiting command. Returns the status after up to 25 seconds."""
+    code = (code or "").strip(); p = _procs.get(key)
+    if not LOGINS[key]["paste"]: return {"ok": False, "note": "This login needs no code here."}
     if not re.fullmatch(r"[\w\-#.~%]{6,400}", code): return {"ok": False, "note": "That does not look like the code. Copy all of it."}
-    if not p or p.poll() is not None: return {"ok": False, "note": "The sign-in ended. Press Reconnect Claude to start again."}
+    gone = {"ok": False, "note": "The sign-in ended. Press Reconnect to start again."}
+    if not p or p.poll() is not None: return gone
     try: p.stdin.write(code + "\n"); p.stdin.flush()
-    except Exception: return {"ok": False, "note": "The sign-in ended. Press Reconnect Claude to start again."}
+    except Exception: return gone
     for _ in range(50):
         time.sleep(0.5)
         if p.poll() is not None: break
-    st = claude_login_status()
-    return {"ok": st["logged_in"], "state": st["state"], "note": "Claude is connected." if st["logged_in"] else "Claude did not accept the code. Press Reconnect Claude and try again."}
+    st = login_status(key)
+    return {"ok": st["logged_in"], "state": st["state"], "note": "Connected." if st["logged_in"] else "The code was not accepted. Press Reconnect and try again."}
+
+def claude_login_status(timeout=6): return login_status("claude_login", timeout)
+def claude_reconnect(): return login_reconnect("claude_login")
+def claude_submit_code(code): return login_submit_code("claude_login", code)
 
 def engines_status():
     o = ollama_status(2); ok = o["reachable"] and o["model_ready"]
-    return {"hermit_engine": {"state": "on" if ok else "off", "label": "Hermit engine", "model": o["model"], "advice": o["advice"], "can_fix": o["reachable"] or bool(shutil.which("ollama"))},
-            "claude_login": {**claude_login_status(), "label": "Claude login"}}
+    return {"hermit_engine": {"state": "on" if ok else "off", "label": "Hermit engine", "model": o["model"], "advice": o["advice"]},
+            "claude_login": {**login_status("claude_login"), "label": "Claude login"},
+            "openai_login": {**login_status("openai_login"), "label": "OpenAI login"}}

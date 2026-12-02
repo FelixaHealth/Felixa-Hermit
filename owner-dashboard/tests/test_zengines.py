@@ -35,6 +35,18 @@ class Engines(unittest.TestCase):
         self.assertFalse(ec.claude_submit_code("x y")["ok"])
         self.assertFalse(ec.claude_submit_code("abcdefgh123")["ok"])      # no sign-in running
 
+    def test_openai_login_needs_no_switch_and_follows_the_command(self):
+        class R:
+            def __init__(s, rc): s.returncode = rc; s.stdout = ""
+        with mock.patch.object(ec.shutil, "which", return_value="/x/codex"), mock.patch.object(ec.subprocess, "run", return_value=R(0)):
+            self.assertEqual(ec.login_status("openai_login")["state"], "on")
+        with mock.patch.object(ec.shutil, "which", return_value="/x/codex"), mock.patch.object(ec.subprocess, "run", return_value=R(1)):
+            s = ec.login_status("openai_login")
+        self.assertEqual(s["state"], "off"); self.assertIn("Reconnect", s["advice"])
+        with mock.patch.object(ec.shutil, "which", return_value=None):
+            self.assertEqual(ec.login_status("openai_login")["state"], "off")
+            self.assertFalse(ec.login_reconnect("openai_login")["started"])
+
     def test_engines_status_shape(self):
         with mock.patch.object(ec, "ollama_status", return_value={"reachable": True, "model_ready": True, "model": "m", "advice": "Ready"}), mock.patch.object(ec, "claude_login_status", return_value={"state": "off"}):
             e = ec.engines_status()

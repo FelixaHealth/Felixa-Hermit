@@ -83,7 +83,7 @@ body.master .tag.have{color:var(--ok);background:transparent;border:1px solid rg
 body.master .row input[type=number]{width:84px;text-align:right}
 
 .fgrid3{display:grid;grid-template-columns:1fr 130px 130px;gap:8px 12px;align-items:center;margin-bottom:10px}.colh{color:var(--gold);font-size:11px;text-transform:uppercase;letter-spacing:.06em;text-align:right}
-.ollama{min-height:84px;border-bottom:1px solid var(--line);margin-bottom:4px}.erow{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;min-height:38px}.eic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;overflow:hidden;border:2px solid var(--warn);color:var(--warn)}.eic img{border-radius:50%;display:block}.erow.on .eic{border-color:var(--ok);color:var(--ok);box-shadow:0 0 0 3px rgba(60,200,120,.18),0 0 12px rgba(60,200,120,.55)}.erow.off .eic{box-shadow:0 0 0 3px rgba(255,138,31,.15)}.erow.off .eic img{filter:grayscale(.6) brightness(.8)}
+.ollama{min-height:120px;border-bottom:1px solid var(--line);margin-bottom:4px}.erow{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;min-height:38px}.eic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;overflow:hidden;border:2px solid var(--warn);color:var(--warn)}.eic img{border-radius:50%;display:block}.erow.on .eic{border-color:var(--ok);color:var(--ok);box-shadow:0 0 0 3px rgba(60,200,120,.18),0 0 12px rgba(60,200,120,.55)}.erow.off .eic{box-shadow:0 0 0 3px rgba(255,138,31,.15)}.erow.off .eic img{filter:grayscale(.6) brightness(.8)}
 body.master .ibtn.claude{background:#e8742a;border-color:#e8742a;color:#1a0d02;font-weight:600;display:inline-flex;align-items:center;gap:6px}body.master .ibtn.claude:hover{background:#f08a45;border-color:#f08a45}
 
 .envrow{display:grid;grid-template-columns:1fr 1fr 64px;gap:8px;align-items:center;min-height:34px;border-bottom:1px solid rgba(255,194,26,.08)}
@@ -91,3 +91,4 @@ body.master .st.Expired{color:var(--bad);border-color:rgba(255,90,77,.45)}
 body.master .person .dot{width:9px;height:9px;flex:none;margin-right:6px}
 
 .erow2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 0 8px 20px}.erow2[hidden]{display:none}.erow2 input{height:28px;min-width:200px;flex:1;border:1px solid var(--line2);background:var(--p2);color:var(--ink);border-radius:8px;padding:0 10px;font:inherit}.erow2 a.ibtn{display:inline-flex;align-items:center;text-decoration:none}
+.ecode{font-family:ui-monospace,Menlo,monospace;font-size:16px;letter-spacing:.12em;color:var(--gold);user-select:all}

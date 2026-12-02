@@ -58,33 +58,38 @@
   }
   const SPARK = () => { const n = 'http://www.w3.org/2000/svg', v = document.createElementNS(n, 'svg'); v.setAttribute('viewBox', '0 0 24 24'); v.setAttribute('width', '14'); v.setAttribute('height', '14'); v.setAttribute('aria-hidden', 'true');
     for (let i = 0; i < 6; i++) { const l = document.createElementNS(n, 'path'); l.setAttribute('d', 'M12 3v18'); l.setAttribute('stroke', 'currentColor'); l.setAttribute('stroke-width', '2.6'); l.setAttribute('stroke-linecap', 'round'); l.setAttribute('transform', 'rotate(' + i * 30 + ' 12 12)'); v.append(l); } return v; };
-  function signin(r) {                                   // the sign-in steps appear under the Claude row, no pop-up
-    const box = clear($('csign')); box.hidden = false;
+  const ICONS = {
+    claude_login: () => SPARK(),
+    openai_login: () => { const n = 'http://www.w3.org/2000/svg', v = document.createElementNS(n, 'svg'); v.setAttribute('viewBox', '0 0 24 24'); v.setAttribute('width', '14'); v.setAttribute('height', '14'); v.setAttribute('aria-hidden', 'true');
+      const p = document.createElementNS(n, 'path'); p.setAttribute('d', 'M12 2.8l7.6 4.4v9.6L12 21.2l-7.6-4.4V7.2zM12 2.8v18.4M4.4 7.2l15.2 9.6M19.6 7.2L4.4 16.8'); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '1.8'); p.setAttribute('stroke-linejoin', 'round'); v.append(p); return v; }};
+  function signin(key, r) {                              // the sign-in steps appear under the row, no pop-up
+    const box = clear($('csign-' + key)); box.hidden = false;
     if (!r.started) { box.append(h('span', {}, r.note)); return; }
-    const inp = h('input', {type: 'text', placeholder: 'Paste the code from Claude', autocomplete: 'off', 'aria-label': 'Claude code'}), msg = h('span', {class: 'note'});
-    box.append(r.url ? h('a', {class: 'ibtn claude', href: r.url, target: '_blank', rel: 'noopener'}, '1. Open Claude sign-in') : h('span', {}, 'Claude is starting. Press Reconnect again.'), inp,
-      h('button', {class: 'ibtn pri', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; msg.textContent = 'Checking…';
-        try { const d = await post('/api/claude/code', {code: inp.value}); msg.textContent = d.note; if (d.ok) setTimeout(ollama, 800); } catch (x) { msg.textContent = 'Could not check the code.'; }
-        b.disabled = false; }}, '2. Connect'), msg);
+    const link = r.url ? h('a', {class: 'ibtn claude', href: r.url, target: '_blank', rel: 'noopener'}, '1. Open sign-in') : h('span', {}, 'Starting. Press Reconnect again.');
+    if (!r.paste) { box.append(link, r.code ? h('span', {}, 'Then type this code: ', h('b', {class: 'ecode'}, r.code)) : h('span', {}, r.note), h('button', {class: 'ibtn', onclick: () => ollama(true)}, 'Done')); return; }
+    const inp = h('input', {type: 'text', placeholder: 'Paste the code', autocomplete: 'off', 'aria-label': 'Sign-in code'}), msg = h('span', {class: 'note'});
+    box.append(link, inp, h('button', {class: 'ibtn pri', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; msg.textContent = 'Checking…';
+      try { const d = await post('/api/reader/' + key + '/code', {code: inp.value}); msg.textContent = d.note; if (d.ok) setTimeout(() => ollama(true), 800); } catch (x) { msg.textContent = 'Could not check the code.'; }
+      b.disabled = false; }}, '2. Connect'), msg);
   }
-  async function ollama() {
+  async function ollama(force) {
     const box = clear($('ollama'));
     try {
-      const e = await api('/api/engines'), he = e.hermit_engine, cl = e.claude_login;
+      const e = await api('/api/engines');
       const row = (st, name, text, btn, ic) => h('div', {class: 'erow ' + (st === 'on' ? 'on' : 'off')}, h('span', {class: 'eic'}, ic), h('span', {}, h('b', {}, name + ' '), text), btn || h('span', {}));
       const crab = () => h('img', {src: 'hermit-emblem.png', alt: '', width: 22, height: 22});
-      box.append(
-        row(he.state, 'Hermit engine', he.state === 'on' ? 'on, ' + he.model : he.advice,
-          he.state === 'on' || !he.can_fix ? null : h('button', {class: 'ibtn', onclick: async () => { try { await post('/api/ollama/fix', {}); } catch (x) {} setTimeout(ollama, 1500); }}, 'Fix engine'), crab()),
-        row(cl.state, 'Claude login', cl.state === 'on' ? 'on (testing only)' : cl.advice,
-          cl.state === 'on' || !cl.installed ? null : h('button', {class: 'ibtn claude', title: 'Sign in to Claude again', onclick: async ev => {
-            const b = ev.currentTarget; b.disabled = true;
-            try { const r = await post('/api/claude/reconnect', {}); signin(r); } catch (x) {}
-            b.disabled = false; }}, SPARK(), ' Reconnect Claude'), SPARK()),
-        h('div', {class: 'erow2', id: 'csign', hidden: true}));
+      const he = e.hermit_engine;
+      box.append(row(he.state, 'Hermit engine', he.state === 'on' ? 'on, ' + he.model : he.advice,
+        he.state === 'on' ? null : h('button', {class: 'ibtn claude', title: 'Start the Hermit engine again', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; try { await post('/api/ollama/fix', {}); } catch (x) {} setTimeout(() => ollama(true), 1500); }}, crab(), ' Reconnect'), crab()));
+      for (const key of ['claude_login', 'openai_login']) {
+        const c = e[key], name = key === 'claude_login' ? 'Claude login' : 'OpenAI login';
+        box.append(row(c.state, name, c.state === 'on' ? 'on (testing only)' : c.advice,
+          c.state === 'on' || !c.installed ? null : h('button', {class: 'ibtn claude', title: 'Sign in again', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; try { signin(key, await post('/api/reader/' + key + '/reconnect', {})); } catch (x) {} b.disabled = false; }}, ICONS[key](), ' Reconnect'), ICONS[key]()),
+          h('div', {class: 'erow2', id: 'csign-' + key, hidden: true}));
+      }
     } catch (e) { if (e.message !== 'signed out') box.append(h('span', {class: 'dot bad'}), h('span', {}, 'Could not check the engines.')); }
   }
-  setInterval(() => { if (!document.hidden && $('ollama') && !($('csign') && !$('csign').hidden)) ollama(); }, 30000);
+  setInterval(() => { if (!document.hidden && $('ollama') && !document.querySelector('.erow2:not([hidden])')) ollama(); }, 30000);
   async function fleet() {
     const f = await api('/api/fleet'), box = clear($('fleet')), max = Math.max(1, ...f.versions.map(v => v.workplaces));
     const bar = (list, kind) => list.map(v => {

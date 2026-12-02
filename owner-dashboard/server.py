@@ -232,8 +232,8 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/addoncheck": return self._addoncheck()
             if p == "/api/environment/lookup": return self._env_lookup()
             if p == "/api/ollama/fix": return self._ollama_fix()
-            if p == "/api/claude/reconnect": return self._claude_reconnect()
-            if p == "/api/claude/code": return self._claude_code()
+            m = re.fullmatch(r"/api/reader/(claude_login|openai_login)/(reconnect|code)", p)
+            if m: return self._reader_login(m.group(1), m.group(2))
             if p == "/api/login": return self._login()
             if p == "/api/login/code": return self._login_code()
             if p == "/api/accept": return self._accept()
@@ -305,18 +305,12 @@ class H(BaseHTTPRequestHandler):
         for k, v in (("Access-Control-Allow-Origin", "*"), ("Access-Control-Allow-Methods", "POST, OPTIONS"), ("Access-Control-Allow-Headers", "Content-Type"), ("Access-Control-Max-Age", "86400"), ("Content-Length", "0")): self.send_header(k, v)
         self.end_headers()
 
-    def _claude_reconnect(self):
+    def _reader_login(self, key, what):
         who = self._who()
         if not who or not who[1]: return self._err(404, "Not found")
         import engine_connector
-        res = engine_connector.claude_reconnect(); store.audit(who[0], "claude.reconnect", None, "started" if res["started"] else "not started")
-        self._json(200, res)
-
-    def _claude_code(self):
-        who = self._who()
-        if not who or not who[1]: return self._err(404, "Not found")
-        import engine_connector
-        res = engine_connector.claude_submit_code(str(self._body().get("code") or "")); store.audit(who[0], "claude.code", None, "connected" if res.get("ok") else "failed")
+        if what == "reconnect": res = engine_connector.login_reconnect(key); store.audit(who[0], key + ".reconnect", None, "started" if res["started"] else "not started")
+        else: res = engine_connector.login_submit_code(key, str(self._body().get("code") or "")); store.audit(who[0], key + ".code", None, "connected" if res.get("ok") else "failed")
         self._json(200, res)
 
     def _ollama_fix(self):
