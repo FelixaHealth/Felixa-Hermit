@@ -1,0 +1,17 @@
+{
+  "name": "Hermit Master",
+  "short_name": "Master",
+  "description": "The owner's control room for Felixa Hermit.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "lang": "en",
+  "background_color": "#070605",
+  "theme_color": "#070605",
+  "icons": [
+    { "src": "/icons/master-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/master-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/master-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
