@@ -73,13 +73,18 @@ async def probe(host, port, socks, sock, mode):
 _err = {}
 
 async def banner(host, port, socks, sock, mode):
-    """Connects to a plain test listener on the Mac (it sends one line when you connect) and returns the line, or None. Used only when TS_TEST_PORT is set."""
+    """The harmless test listener on the Mac says hello, then answers 'SIZE n' with n bytes. Returns a short report: which sizes came back. Used only when TS_TEST_PORT is set."""
+    out = []
     try:
         r, w = await asyncio.wait_for(connect(host, port, socks, sock, mode), 8)
-        line = await asyncio.wait_for(r.readline(), 8); w.close()
-        return line.decode("utf-8", "replace").strip()[:60] or "(empty line)"
-    except Exception as e:
-        return None if not isinstance(e, Exception) else "ERR " + repr(e)[:80]
+        line = await asyncio.wait_for(r.readline(), 8); out.append("hello" if line.startswith(b"HELLO") else "?")
+        for n in (200, 1200, 3000, 20000):
+            w.write(f"SIZE {n}\n".encode()); await w.drain()
+            try: got = await asyncio.wait_for(r.readexactly(n), 8); out.append(f"{n}:ok")
+            except Exception as e: out.append(f"{n}:FAIL({type(e).__name__})"); break
+        w.close()
+    except Exception as e: out.append("ERR " + repr(e)[:60])
+    return " ".join(out)
 
 async def keep_best(host, port, socks, sock):
     """At start and every minute: test both ways across, use the one that works, and say so in the log."""
