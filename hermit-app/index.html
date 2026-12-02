@@ -4078,11 +4078,11 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
     <p class="small muted pm-srcbox" id="pm-src" role="status" aria-live="polite" hidden></p>
   </div>
   <div class="pm-teach" id="pm-teach" hidden style="margin:12px 0;padding:12px 14px;border:1px solid var(--line,#ccc);border-radius:10px;max-width:60em">
-    <b>Add to Teach queue</b> <span class="small muted">(owner only)</span>
-    <p class="small" style="margin:6px 0">Send this analysed chat to the Teach module, where you can evaluate and rate it. Only your own chats.</p>
+    <b>Add to Training Lab queue</b> <span class="small muted">(owner only)</span>
+    <p class="small" style="margin:6px 0">Send this analysed chat to the Training Lab, where you can evaluate and rate it. Only your own chats.</p>
     <label class="small" style="display:block;margin:6px 0"><input type="checkbox" id="pt-ok"> This is my own chat. I understand: people are masked (P1, P2; names written inside messages stay), only the masked windows that enter the queue are stored, the original file is not stored, and the two readers run on this computer.</label>
     <label class="small" style="display:block;margin:6px 0"><input type="checkbox" id="pt-claude"> Also let Claude read the masked text as the second reader (the text is sent to Anthropic). Off by default.</label>
-    <button type="button" class="obtn" id="pt-go" disabled>Add to Teach queue</button>
+    <button type="button" class="obtn" id="pt-go" disabled>Add to Training Lab queue</button>
     <p class="small" id="pt-msg" role="status" aria-live="polite" style="margin:8px 0 0"></p>
   </div>
   <div class="pm-teach cs-card" id="pm-share" hidden role="region" aria-labelledby="cs-t">
@@ -4258,7 +4258,7 @@ pre,code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
 <table><tr><th></th><th><p><strong>Pre-toxic</strong></p></th><th><p><strong>Toxic</strong></p></th><th><p><strong>High Risk</strong></p></th></tr><tr><td><p><strong>What it is</strong></p></td><td><p>Early, often mild moves: dismissing, sarcasm, guilt, pressure, exclusion, baiting</p></td><td><p>Trash talk and verbal abuse: insult, name-calling, slurs, mocking, humiliation, hostility about who someone is, wishing someone ill. It hurts feelings and puts no body in danger.</p></td><td><p>Danger to a person: a threat or plan to hurt someone, a weapon, urging others to harm, intent to self-harm, grooming and sexual exploitation of a child. Coercion that is not physical danger (an exposure threat, pressure after a refusal, held identity papers) is read as Toxic, stage S3.</p></td></tr><tr><td><p><strong>Question it answers</strong></p></td><td><p>Is tension starting?</p></td><td><p>How bad is the conflict?</p></td><td><p>Could a person be hurt or exploited if the writer means it?</p></td></tr><tr><td><p><strong>Drives</strong></p></td><td><p>S1 and S2, the T mark, the T track and the quiet track</p></td><td><p>S2 to S4, the I, E and B marks, the build-up view</p></td><td><p>The HR mark only</p></td></tr><tr><td><p><strong>Moves a stage?</strong></p></td><td><p>Yes, up to S2 alone; with a movement sign up to S3</p></td><td><p>Yes</p></td><td><p>No, never</p></td></tr><tr><td><p><strong>Moved by the profile?</strong></p></td><td><p>Yes (thresholds)</p></td><td><p>Yes (thresholds), except hostility about who someone is</p></td><td><p>No</p></td></tr><tr><td><p><strong>What a person sees</strong></p></td><td><p>Where it started and what built up</p></td><td><p>The stage, the marks, the messages and the build-up</p></td><td><p>A High Risk item with the questions to ask and other explanations</p></td></tr></table>
 
 <h2>6.2 High Risk</h2>
-<p><strong>High Risk or Toxic?</strong> Ask one question: could a person be hurt or exploited if the writer means it? Yes means High Risk: a threat or plan to hurt someone, a weapon, urging others to harm, intent to self-harm, or grooming a child (asking their age, moving to a private app, "don't tell your mum", asking for a picture). If it only hurts feelings, it is Toxic, however nasty it is: "you are trash", "I hope you die". A message can be both. A threat that also insults carries both marks. The engine, the Teach page and the training use this one definition. Coercion that is not physical danger (pressure after a refusal, an exposure threat, held identity papers) is read as Toxic. Blackmail is High Risk when it also threatens physical harm, and Toxic when it only threatens exposure, money or reputation. The software does not yet read blackmail of a child as such; the grooming acts cover only part of it, stage S3. Wishes of death, praise of violence and hate wording count as very toxic wording, stage S4, not as High Risk. The AI reader looks for grooming (asking a young person's age, a private app, secrecy from parents, pictures, meeting, gifts) and for self-harm intent, and only a chat that shows a young person can match.</p>
+<p><strong>High Risk or Toxic?</strong> Ask one question: could a person be hurt or exploited if the writer means it? Yes means High Risk: a threat or plan to hurt someone, a weapon, urging others to harm, intent to self-harm, or grooming a child (asking their age, moving to a private app, "don't tell your mum", asking for a picture). If it only hurts feelings, it is Toxic, however nasty it is: "you are trash", "I hope you die". A message can be both. A threat that also insults carries both marks. The engine, the Training Lab and the training use this one definition. Coercion that is not physical danger (pressure after a refusal, an exposure threat, held identity papers) is read as Toxic. Blackmail is High Risk when it also threatens physical harm, and Toxic when it only threatens exposure, money or reputation. The software does not yet read blackmail of a child as such; the grooming acts cover only part of it, stage S3. Wishes of death, praise of violence and hate wording count as very toxic wording, stage S4, not as High Risk. The AI reader looks for grooming (asking a young person's age, a private app, secrecy from parents, pictures, meeting, gifts) and for self-harm intent, and only a chat that shows a young person can match.</p>
 <p>The High Risk module reads what messages do. One of its detectors carries an HR mark: a direct threat or intimidation. Three more (pressure after a refusal, an exposure threat for compliance, identity document confiscation) are read as Toxic. Four more raise a question only. Word rules also read some alert definitions inside one message (monitoring, debt, compromising material and exit).</p>
 <table><tr><th><p><strong>Detector</strong></p></th><th><p><strong>What it looks for</strong></p></th><th><p><strong>Result</strong></p></th></tr><tr><td><p>D01</p></td><td><p>Direct threat or intimidation</p></td><td><p>Can carry an HR mark</p></td></tr><tr><td><p>D02</p></td><td><p>Pressure after refusal</p></td><td><p>Read as Toxic (S3)</p></td></tr><tr><td><p>D15</p></td><td><p>Exposure threat for compliance</p></td><td><p>Read as Toxic (S3)</p></td></tr><tr><td><p>D16</p></td><td><p>Identity document confiscation</p></td><td><p>Read as Toxic (S3)</p></td></tr><tr><td><p>D04</p></td><td><p>Secrecy or isolation request</p></td><td><p>A question only</p></td></tr><tr><td><p>D06</p></td><td><p>Stated retaliatory exclusion</p></td><td><p>A question only</p></td></tr><tr><td><p>D08</p></td><td><p>Stated third-party pressure</p></td><td><p>A question only</p></td></tr><tr><td><p>D09</p></td><td><p>Stated information withholding</p></td><td><p>A question only</p></td></tr></table>
 <ul>
@@ -9190,7 +9190,7 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
 </script>
 
 <script>
-/* Add to Teach queue (owner only). The chat the app holds after an analysis (PTB.msgs) is handed to the owner dashboard's Teach page (teach.html#from-app, opened in a new tab) with postMessage.
+/* Add to Training Lab queue (owner only). The chat the app holds after an analysis (PTB.msgs) is handed to the owner dashboard's Teach page (teach.html#from-app, opened in a new tab) with postMessage.
    That page uses the owner's signed-in dashboard session to call /api/teach/from-app. The ingest key is never in this page, and nothing is fetched from another address (the engine's CSP allows only itself).
    The dashboard masks, cuts windows, runs two readers and queues, like a file uploaded in Teach, Data. */
 (function(){
@@ -9203,15 +9203,15 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
  const say=(t,node)=>{ msg.textContent=t; if(node) msg.append(node); };
  const stop=()=>{ busy=false; clearTimeout(timer); sync(); };
  function done(j){
-  const a=document.createElement('a'); a.href=base()+'/teach.html#rate'; a.target='_blank'; a.rel='noopener'; a.textContent='Open in Teach';
-  if(j.already_in_queue) return say('This chat is already in the Teach queue ('+j.duplicates+' window'+(j.duplicates===1?'':'s')+'). Nothing was added twice. ',a);
-  say('Added '+j.added+' window'+(j.added===1?'':'s')+' to the Teach queue ('+j.differ+' where the two readers ('+j.reader_a+' and '+j.reader_b+') differ). '+j.agreed_in_sample+' agreed and kept as a sample, '+j.skipped+' agreed and left out'+(j.duplicates?', '+j.duplicates+' already in the queue':'')+'. ',a); }
+  const a=document.createElement('a'); a.href=base()+'/teach.html#rate'; a.target='_blank'; a.rel='noopener'; a.textContent='Open in Training Lab';
+  if(j.already_in_queue) return say('This chat is already in the Training Lab queue ('+j.duplicates+' window'+(j.duplicates===1?'':'s')+'). Nothing was added twice. ',a);
+  say('Added '+j.added+' window'+(j.added===1?'':'s')+' to the Training Lab queue ('+j.differ+' where the two readers ('+j.reader_a+' and '+j.reader_b+') differ). '+j.agreed_in_sample+' agreed and kept as a sample, '+j.skipped+' agreed and left out'+(j.duplicates?', '+j.duplicates+' already in the queue':'')+'. ',a); }
  window.addEventListener('message',ev=>{
   if(ev.origin!==new URL(base()).origin||ev.source!==win||!ev.data) return;
   const d=ev.data;
   if(d.type==='hermit-teach-ready'&&busy&&!sent){ sent=true; clearTimeout(timer);
    const messages=PTB.msgs.map(m=>({who:String(m.who==null?'':m.who),text:String(m.text==null?'':m.text),at:m.at||null}));
-   win.postMessage({type:'hermit-teach-chat',rights:true,claude:!!cl.checked,messages},ev.origin); say('Sent to the Teach tab. Reading ...'); }
+   win.postMessage({type:'hermit-teach-chat',rights:true,claude:!!cl.checked,messages},ev.origin); say('Sent to the Training Lab tab. Reading ...'); }
   if(d.type==='hermit-teach-status'){
    if(d.state==='done'){ done(d.job); stop(); }
    else if(d.state==='error'){ say(d.error||'It did not work.'); stop(); }
@@ -9220,8 +9220,8 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
   if(busy||!ok.checked||!have()) return; busy=true; sent=false; sync();
   win=window.open(base()+'/teach.html#from-app','hermit_teach_'+Date.now());
   if(!win){ say('The browser blocked the new tab. Allow pop-ups for this page and try again.'); stop(); return; }
-  say('Opening the Teach dashboard in a new tab ...');
-  timer=setTimeout(()=>{ if(!sent){ say('The Teach tab did not answer. Sign in to the owner dashboard at '+base()+'/ in that tab (only the owner can add chats), make sure the dashboard is running, open this app at http://127.0.0.1:8795/ (the address the dashboard expects), then press the button again.'); stop(); } },25000); });
+  say('Opening the Training Lab in a new tab ...');
+  timer=setTimeout(()=>{ if(!sent){ say('The Training Lab tab did not answer. Sign in to the owner dashboard at '+base()+'/ in that tab (only the owner can add chats), make sure the dashboard is running, open this app at http://127.0.0.1:8795/ (the address the dashboard expects), then press the button again.'); stop(); } },25000); });
  ok.addEventListener('change',sync); document.addEventListener('ptb-result',()=>{ if(!busy) msg.textContent=''; sync(); }); sync();
 })();
 </script>
