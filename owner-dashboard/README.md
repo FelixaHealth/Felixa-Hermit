@@ -47,3 +47,34 @@ Before a real chat is stored, exported or sent to a reader, the names written in
 - **Blind first:** Ollama's and Claude's marks are drawn only in the reveal after the last question. Answers go through `POST /api/teach/answer` with the same `blockChoice()` / `answerBody()` the desktop screen uses (choice a, b or n), so the stored row is identical (`tests/test_teach_play.py`, `SameRow`).
 - Fun that cannot bias labels: XP per finished chat, a daily goal (`PLAY_GOAL`, a plain constant), day streak, levels, a short celebration (none for real chats or High Risk, none with reduced motion). No reward or timer for speed, none for agreeing with a reader, no leaderboard, no sign of known-answer chats. The "Spot on" bonus for matching a known answer was dropped: it would show over time which chats are known-answer chats.
 - `GET /api/teach/play` (read only) returns the rater's own finish times (streak and XP are worked out in the browser) and real counts for the Teaching Ollama panel; "not measured yet" where nothing exists. The owner also gets the training file link and the last `models.json` result. There is no button that starts training.
+
+## Contributions from the Hermit app (the master)
+The dashboard doubles as the **master**: people who use the Hermit app can agree, once, to share chats they choose, and the master reads them with the local reader and puts them in the Teach queue. The contract with the app is `../docs/CONTRIBUTE_API.md`. Everything here is **off** until `HERMIT_CONTRIBUTE=1`; with it off the new routes answer 404 and every other route behaves as before.
+
+**Turn it on.** `./run_master.sh` does it with the right settings from a small `master.env` file (copy `master.env.example`; the file is git-ignored). Or set the variables yourself:
+
+| Variable | Meaning | Default |
+|---|---|---|
+| `HERMIT_CONTRIBUTE` | `1` turns the routes on | off |
+| `HERMIT_PUBLIC_URL` | the address people reach the master at (the tunnel), used in e-mail links | `http://127.0.0.1:8821` |
+| `HERMIT_CONTRIB_ORIGINS` | comma separated pages allowed to call the master (CORS) | the engine origins and `http://127.0.0.1:8797`, `http://localhost:8797` |
+| `HERMIT_MASTER_EMAIL` | where master notices go | `play@felixagaming.com` |
+| `HERMIT_MAIL_FROM` | sender | the master e-mail |
+| `HERMIT_SMTP_HOST`, `_PORT` (587), `_USER`, `_PASS`, `_TLS` (`starttls`, `ssl` or `none`) | real mail; unset means outbox mode | unset |
+
+**Mail.** Plain-text mails, short. Three kinds: a notice to you when someone agrees or stops sharing (time, install ID, terms version and counts, no personal data), and the invite mail for a rater (rater ID, the 72-hour link, one paragraph on the work, the confidentiality line). With no `HERMIT_SMTP_HOST` the mailer is in **outbox mode**: each mail is written as a file under `data/outbox/` (folder mode 0700) and listed in Teach, Data, Outbox, with Copy buttons and a Clear button. Nothing is lost and nothing is sent. To send for real, set the SMTP variables, with no code change:
+- Gmail: `HERMIT_SMTP_HOST=smtp.gmail.com`, port 587, `HERMIT_SMTP_TLS=starttls`, user is the Gmail address, password is an **app password** (Google account, Security, 2-step verification on, App passwords). Not the normal password.
+- A transactional mail service (any that offers SMTP): use the host, port and the SMTP user and key it gives you. Port 465 goes with `HERMIT_SMTP_TLS=ssl`.
+A send that fails (wrong password, server down) is kept in the outbox marked "Sending failed", so the invite link is never lost. Passwords and mail bodies are never written to the log.
+
+**The tunnel.** The app reaches the master from outside through a tunnel. `./run_master.sh` starts one when `cloudflared` is installed (`cloudflared tunnel --url http://127.0.0.1:8821`), then prints the tunnel address and the exact link to open the app with, `<app address>?master=<tunnel address>`. Not installed: it prints `brew install cloudflared` for macOS. A quick tunnel gets a new address each time you start it; for a stable address make a named tunnel on a domain you control and set `HERMIT_PUBLIC_URL` to it.
+
+**What the master does with a shared chat.** It checks the token and the limits (4 to 20000 messages, 4000 characters each, 5 MB, 20 chats a day per install, register 10 an hour per address, the address is counted in memory and never stored), masks e-mail addresses, links, @handles and phone numbers, replaces the names inside the text with the shared function (`namepseudo.py`, see `../docs/NAME_REPLACEMENT.md`), shows speakers as P1, P2, and keeps the result in an inbox. One background worker reads inbox chats one at a time with the local reader (Ollama, the Claude box is off) into the pool `real:app` ("Chats shared from the Hermit app by contributors" in the rater pool list). It waits while an import you started is running. After reading, the inbox row drops its text; the queue keeps only the windows it selected. A chat the engine could not read is tried again later, three times in all.
+
+**Terms.** `contribute_terms.md` is the agreement text and its version (first line `version: ...`). It is served by `GET /api/contribute/terms`; its hash covers the version and the text and not the DRAFT comment line at the top of the file, which is stripped. The text is a draft: have a lawyer check it before launch (North America). Change the text and you must change the version; the app then asks again. Every give and every revoke is kept in an append-only log (time, install ID, version, hash; no chat text).
+
+**Retention and revoking, honestly.** Shared material stays until the person revokes or you delete it. "Stop sharing and delete what I shared" in the app cancels the token, deletes the chats waiting in the inbox, deletes that install's windows from the queue together with every answer, skip and pattern answer given to them, logs the revoke and mails you a notice. It cannot reach what has already left the queue: a training file you exported earlier, and a model trained on it. **Trained weights cannot be un-trained.** The terms say so. If a window was sent by two installs, it stays until both have revoked.
+
+**Raters.** When you invite a rater (Teach, Data, Raters) the master e-mails the invite (or puts it in the outbox) and says so in the answer (`"emailed": "sent" | "outbox" | "failed"`) and next to the rater. A rater must accept a short confidentiality agreement (`rater_agreement.md`, versioned, one tick) the first time they open Teach. Until then no chat is shown and no answer is taken (403). You, the owner, are exempt. Only you see Contributors (install ID, date, terms version, chats, windows, revoked) and the Outbox.
+
+**Tests.** `python3 -m pytest tests -q`; the contribution tests are in `tests/test_contribute.py`.

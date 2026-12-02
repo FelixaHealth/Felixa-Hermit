@@ -5,6 +5,7 @@ from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote
 import auth, config, store, teach_routes
+import contribute
 
 WEB = os.path.join(config.ROOT, "web")
 PUBLIC = {"reset.html", "reset.js", "account.html", "account.js", "login.html", "login.js", "app.js", "style.css", "favicon.svg", "accept.html", "accept.js", "teach.js", "teach_from_app.js", "teach.css", "teach_dash.js", "teach_lab.js", "teach_lab.css", "teach_play.js", "teach_play.css"}
@@ -85,6 +86,8 @@ class H(BaseHTTPRequestHandler):
         if p.startswith("/api/reset/"):
             em = store.read_reset(auth.token_hash(p.rsplit("/", 1)[-1]))
             return self._json(200, {"email": em}) if em else self._err(404, "This link is not valid any more")
+        if p.startswith("/api/contribute/"):                            # the Hermit app's contribution routes (token in the header, no cookie); 404 unless HERMIT_CONTRIBUTE=1
+            return contribute.get(self, p) if config.CONTRIBUTE else self._err(404, "Not found")
         if p.startswith("/api/"):
             who = self._who()
             if not who: return self._err(401, "Not signed in")
@@ -137,6 +140,8 @@ class H(BaseHTTPRequestHandler):
             if p in ("/api/usage", "/api/stats"): return self._ingest(p)
             if p in ("/api/keycheck", "/api/keyreg"): return self._key_machine(p)
             if p == "/api/teach/items": return teach_routes.load_items(self, self._who())
+            if p.startswith("/api/contribute/"):                        # from the Hermit app, another origin on purpose: CORS and the token decide, not the same-origin rule
+                return contribute.post(self, p) if config.CONTRIBUTE else self._err(404, "Not found")
             if not self._same_origin(): return self._err(403, "Not allowed")
             if p.startswith("/api/teach/"):
                 who = self._who()
@@ -163,6 +168,12 @@ class H(BaseHTTPRequestHandler):
             return self._err(400, "Bad request")
         except Exception:
             log.exception("error on %s", p); return self._err(500, "Something went wrong")
+
+    def do_OPTIONS(self):
+        p = self.path.split("?")[0]
+        if p.startswith("/api/contribute/"):
+            return contribute.options(self, p) if config.CONTRIBUTE else self._err(404, "Not found")
+        self.send_error(501, "Unsupported method ('OPTIONS')")        # as before: no other route answers OPTIONS
 
     def _ingest(self, p):
         import hmac
@@ -324,6 +335,7 @@ def main():
     if config.DEMO:
         import demo; demo.seed(); demo.seed_teach()
     store.conn().close()
+    if config.CONTRIBUTE: contribute.resume()
     log.info("Felixa Hermit on http://%s:%s%s", config.HOST, config.PORT, " (demo data)" if config.DEMO else "")
     ThreadingHTTPServer((config.HOST, config.PORT), H).serve_forever()
 

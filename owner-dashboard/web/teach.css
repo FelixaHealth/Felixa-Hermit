@@ -378,3 +378,23 @@ code{background:#f0ede5;border-radius:4px;padding:0 4px;font-size:12px}
 .rk small{font-weight:500;opacity:.8}
 .rk.on{border-width:2px;border-color:#8A5A00;background:#fdf4d6}
 .rk.clr{border-style:dashed}
+
+/* contributors, outbox and the raters' agreement (only shown while the master has contributions on) */
+.mono{font-family:ui-monospace,Menlo,monospace}
+.mnote{font-size:13px}.mnote.sent{color:var(--good,#1f6b3a)}.mnote.outbox{color:var(--warn,#8a5a00)}.mnote.failed{color:var(--bad,#b42323)}
+.ctable table{min-width:480px}.ctable tr.revoked td,.ctable tr.revoked th{color:var(--muted)}
+.mbox{display:block!important;list-style:none;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+.mtop{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.mtop b{word-break:break-word}
+.mbody{white-space:pre-wrap;word-break:break-word;font:13px/1.45 ui-monospace,Menlo,monospace;background:var(--info-soft,#eceff4);border-radius:8px;padding:10px;margin:6px 0;max-height:260px;overflow:auto}
+.mbox summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.mbox .racts .b,#outclear{min-height:40px}
+.agwrap{display:flex;justify-content:center;padding:8px 0 40px}
+.agmodal{width:min(640px,100%);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px}
+.agtext h2{margin:0 0 8px;font-size:20px}.agtext h2:focus{outline:none}.agtext p{margin:0 0 10px}.agtext .agl{margin:0 0 10px;padding-left:22px}.agtext .agl li{margin:0 0 8px}
+.agmodal .b.agbtn{height:auto;min-height:48px;padding:10px 16px;background:var(--accent,#0f6e7a);color:var(--accent-ink,#fff);font-size:16px}
+.agmodal .b.agbtn:disabled{opacity:.45;cursor:not-allowed}
+.agmodal .b.agbtn:focus-visible,.agchk input:focus-visible{outline:3px solid var(--accent,#0f6e7a);outline-offset:2px}
+.ageerr{color:var(--bad,#b42323);font-weight:600;min-height:0}
+@media (max-width:480px){.agmodal{padding:14px 12px}.mbox .racts{flex-direction:column}.mbox .racts .b{width:100%}}
+.tools .trow>span{min-width:0;max-width:100%}.ctable{display:block;margin:0 0 8px}
+.ctable th.mono{white-space:nowrap}#outclear{margin:0 0 8px}

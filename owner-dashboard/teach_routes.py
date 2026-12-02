@@ -10,6 +10,8 @@ import teach_reading as R
 import teach_store as T
 import teach_ingest as I
 import teach_play as PL
+import contribute as C
+import mailer
 
 log = logging.getLogger("hermit")
 MAX_UPLOAD = 25 * 1024 * 1024
@@ -35,9 +37,23 @@ def _public(item: dict, owner: bool) -> dict:
     return out
 
 
+def gated(who) -> bool:
+    """A rater who has not yet accepted the confidentiality agreement (only while contributions are on; the owner is exempt)."""
+    return bool(config.CONTRIBUTE) and can_teach(who) and not who[1] and C.needs_agreement(who[0])
+
+
+AGREE_MSG = "Please read and accept the confidentiality agreement first."
+
+
 def me(who) -> dict:
-    return {"email": who[0], "rater_id": T.rater_id(who[0]) if can_teach(who) else None, "owner": who[1], "teacher": can_teach(who), "app_origins": sorted(config.APP_ORIGINS) if who[1] else [],
-            "progress": T.progress(who[0], T.pools_for(who)) if can_teach(who) else None}
+    d = {"email": who[0], "rater_id": T.rater_id(who[0]) if can_teach(who) else None, "owner": who[1], "teacher": can_teach(who), "app_origins": sorted(config.APP_ORIGINS) if who[1] else [],
+         "progress": T.progress(who[0], T.pools_for(who)) if can_teach(who) else None}
+    if config.CONTRIBUTE:                                   # nothing new in the answer while contributions are off
+        d["contribute"] = bool(who[1])
+        d["needs_agreement"] = gated(who)
+        if d["needs_agreement"]:
+            d["agreement"] = C.agreement()
+    return d
 
 
 def get(h, p: str, who):
@@ -48,6 +64,8 @@ def get(h, p: str, who):
         h._json(200, me(who)); return True
     if not can_teach(who):
         h._err(404, "Not found"); return True
+    if gated(who) and (p in ("/api/teach/next", "/api/teach/list", "/api/teach/play") or p.startswith("/api/teach/item/")):
+        h._err(403, AGREE_MSG); return True                                  # no chat text before the agreement
     if p == "/api/teach/next":
         q = T.queue_for(who[0], 1, pools)
         h._json(200, {"item": _public(q[0], owner) if q else None, "progress": T.progress(who[0], pools)}); return True
@@ -67,6 +85,10 @@ def get(h, p: str, who):
         h._err(404, "Not found"); return True
     if p in ("/api/teach/teachers", "/api/teach/raters"):
         h._json(200, {"teachers": T.teachers(), "raters": rater_screen(), "pools": T.pool_catalog(), "owner_rater_id": T.rater_id(who[0])}); return True
+    if p == "/api/teach/contributors" and config.CONTRIBUTE:
+        h._json(200, C.contributors()); return True
+    if p == "/api/teach/outbox" and config.CONTRIBUTE:
+        h._json(200, {"messages": mailer.list_outbox()}); return True
     if p == "/api/teach/stats":
         h._json(200, stats()); return True
     if p == "/api/teach/dashboard":
@@ -112,6 +134,8 @@ def rater_screen() -> list[dict]:
     for r in T.rater_table():
         u = store.get_owner(r["email"])
         r["status"] = "removed" if not r["invited"] else ("active" if u and u["totp_secret"] else "invited")
+        if config.CONTRIBUTE:
+            r["invite_mail"] = T.get_setting("invite_mail:" + r["email"]) or None          # sent, outbox or failed: what happened to the last invite mail
         out.append(r)
     return out
 
@@ -126,6 +150,17 @@ def post(h, p: str, who):
     pools = T.pools_for(who) if can_teach(who) else None
     if p in OWNER_ONLY_POST and not owner:                                # only an owner account invites, removes, makes links or changes pools
         h._err(403, "Only the owner can do this"); return True
+    if p == "/api/teach/agree" and config.CONTRIBUTE:                      # a rater accepts the confidentiality agreement once (the owner needs no agreement)
+        if not can_teach(who):
+            h._err(404, "Not found"); return True
+        b = h._body()
+        if b.get("accept") is not True or (b.get("version") is not None and b.get("version") != C.agreement()["version"]):
+            h._err(400, "Tick the box to accept the agreement"); return True
+        if not owner:
+            C.agree(who[0]); store.audit(who[0], "teach.agree", None, C.agreement()["version"])
+        h._json(200, {"ok": True}); return True
+    if p in ("/api/teach/answer", "/api/teach/undo", "/api/teach/skip", "/api/teach/unskip", "/api/teach/pattern", "/api/teach/pattern/undo") and gated(who):
+        h._err(403, AGREE_MSG); return True
     if p in ("/api/teach/answer", "/api/teach/undo", "/api/teach/skip", "/api/teach/unskip"):
         if not can_teach(who):
             h._err(404, "Not found"); return True
@@ -171,6 +206,8 @@ def post(h, p: str, who):
             h._err(400, str(e) if isinstance(e, ValueError) else "Bad request"); return True
         store.audit(who[0], "teach.gold", None, "set" if (b.get("gold") or b.get("mine")) else "cleared")
         h._json(200, {"ok": True, "gold_items": D.gold_count()}); return True
+    if p == "/api/teach/outbox/clear" and config.CONTRIBUTE:
+        n = mailer.clear_outbox(); store.audit(who[0], "teach.outbox.clear", None, str(n)); h._json(200, {"cleared": n}); return True
     if p == "/api/teach/settings":
         b = h._body()
         if "real_first" in b: T.set_setting("real_first", "1" if b.get("real_first") else "0")
@@ -207,7 +244,8 @@ def post(h, p: str, who):
             if not T.is_teacher(email) or not u or u["is_owner"]:
                 h._err(404, "Not found"); return True
             store.audit(who[0], "teach.link", None, email)
-            h._json(200, {"link": new_link(email)}); return True
+            link = new_link(email)
+            h._json(200, {"link": link, **_invite_mail(email, link)}); return True
         existed = bool(store.get_owner(email))
         if not existed:                                                     # a person without an account gets one with no usable password; the link sets it
             store.put_owner(email, auth.hash_password(auth.new_token()), None, is_owner=False)
@@ -216,8 +254,18 @@ def post(h, p: str, who):
             store.audit(who[0], "teach.pools", None, f"{email}: {', '.join(sorted(want)) or 'none'}")
         if existed:
             h._json(200, {"added": True}); return True
-        h._json(200, {"link": new_link(email)}); return True
+        link = new_link(email)
+        h._json(200, {"link": link, **_invite_mail(email, link)}); return True
     return False
+
+
+def _invite_mail(email: str, link: str) -> dict:
+    """E-mails the invite when contributions are on: {"emailed": "sent" | "outbox" | "failed"}; {} while they are off, so the answer stays as it was."""
+    if not config.CONTRIBUTE:
+        return {}
+    status = C.send_invite(email, T.rater_id(email), link)
+    T.set_setting("invite_mail:" + email, status)
+    return {"emailed": status}
 
 
 def load_items(h, who):
