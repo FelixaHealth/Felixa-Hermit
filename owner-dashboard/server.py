@@ -223,6 +223,8 @@ class H(BaseHTTPRequestHandler):
             if p in ("/api/price", "/api/purchases", "/api/addons"): return self._price_owner(p)
             if p in ("/api/models", "/api/models/active"): return self._models_machine(p)
             if p == "/api/orgs": return self._org_new()
+            m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/open", p)
+            if m: return self._org_open(m.group(1))
             m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/limits", p)
             if m: return self._org_limits(m.group(1))
             m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/appaccess", p)
@@ -373,6 +375,16 @@ class H(BaseHTTPRequestHandler):
         code = store.app_code(org, create=True)
         if made and not quiet: store.audit(actor, "appaccess.create", org, None)
         return {"enabled": gateway.enabled(), "url": os.environ.get("HERMIT_APP_URL", ""), "code": code}
+
+    def _org_open(self, org):
+        """Owner only: a 2-minute link that opens the Hermit app signed in as this organization (an owner preview; the organization's counts include it)."""
+        who = self._who()
+        if not who or not who[1]: return self._err(404, "Not found")
+        if not gateway.enabled() or not os.environ.get("HERMIT_APP_URL"): return self._err(400, "The Hermit app address is not set up")
+        if store.app_code_generation(org) is None: return self._err(404, "Not found")
+        store.app_code(org, create=True)                                   # an organization that never had a code gets one, so it has a generation
+        store.audit(who[0], "app.preview", org, None)
+        self._json(200, {"url": os.environ["HERMIT_APP_URL"].rstrip("/") + "/__open?t=" + gateway.open_token(org)})
 
     def _org_remind(self, org):
         """Owner only: e-mail the organization's admins what the next onboarding step is. At most one reminder a day for an organization."""

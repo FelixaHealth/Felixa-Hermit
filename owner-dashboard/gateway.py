@@ -45,6 +45,21 @@ def make_cookie(org, gen):
     return f"{org}.{gen}.{exp}.{_sig(org, gen, exp)}"
 
 
+def open_token(org):
+    """A link that signs the owner in to the app as this organization. Valid for 2 minutes; made only by the owner in Hermit Master."""
+    gen = store.app_code_generation(org); exp = int(time.time()) + 120
+    return f"{org}.{gen}.{exp}.{_sig('open|' + org, gen, exp)}"
+
+
+def _open(h, query):
+    try:
+        org, gen, exp, sig = (urllib.parse.parse_qs(query).get("t") or [""])[0].split(".")
+        ok = int(exp) >= time.time() and hmac.compare_digest(sig, _sig("open|" + org, int(gen), int(exp))) and store.app_code_generation(org) == int(gen)
+    except (ValueError, TypeError): ok = False
+    if not ok: return h._send(302, b"", "text/plain", headers=[("Location", "/login.html")])
+    h._send(302, b"", "text/plain", headers=[("Location", "/"), _cookie_header(make_cookie(org, int(gen)), LIFE)])
+
+
 def session(h):
     """The organization of a valid cookie, or None. A new code (new generation) ends every old session."""
     for part in (h.headers.get("Cookie") or "").split(";"):
@@ -205,6 +220,7 @@ def _file(h, name, ctype):
 # ---- the routes a customer may use
 def handle(h):
     method = h.command; parts = urllib.parse.urlsplit(h.path); p = urllib.parse.unquote(parts.path); target = parts.path + (("?" + parts.query) if parts.query else "")
+    if method == "GET" and p == "/__open": return _open(h, parts.query)
     if method == "POST" and p == "/api/gate/login": return _login(h)
     if method == "POST" and p == "/api/gate/logout": return h._json(200, {"ok": True}, headers=[_cookie_header("", 0)])
     if method in ("GET", "HEAD") and p in GATE_FILES: return _file(h, *GATE_FILES[p])

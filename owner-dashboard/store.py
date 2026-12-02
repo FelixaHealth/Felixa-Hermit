@@ -114,6 +114,7 @@ def plain_action(action):
     """A few audit actions in plain words for the activity list; any other action is shown as it is."""
     a = str(action or "")
     if a == "ollama.fix": return "Hermit engine restart tried"
+    if a == "app.preview": return "Opened the Hermit app as the organization"
     m = re.fullmatch(r"(\w+?)_login\.(\w+)", a)
     if m and m.group(2) in _AI_DOES: return f"{_AI_NAMES.get(m.group(1), m.group(1).capitalize() + ' login')} {_AI_DOES[m.group(2)]}"
     return a
