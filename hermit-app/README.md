@@ -133,3 +133,15 @@ One-time setup, as a repository admin: **Settings > Pages > Build and deployment
 Be aware: a Pages site is public on GitHub Free, Pro and Team, even when the repository is private. Only GitHub Enterprise Cloud can limit a Pages site to people with access to the repository. The page contains the app code, the Pattern Library and the made-up demo chat. It has no engine behind it, so "Analyse a chat" falls back to the built-in demo and nothing a visitor loads leaves their browser.
 
 Check the site locally before it goes up: `bash hermit-app/make_site.sh _site`, then serve `_site` under a sub-path.
+
+## Installing only after the Master approves (free)
+
+The installable app is public by default. To let only approved people open and install it, put it behind Cloudflare Access (free for up to 50 people):
+
+1. Host the `make_site.sh` output on Cloudflare Pages (free): Workers & Pages, Create, Pages, upload the folder.
+2. In the Pages project, Settings, turn on the Access policy. Cloudflare Zero Trust creates an application for the address.
+3. In Zero Trust, Access, Applications, open that application and set one policy: Action Allow, Include: Emails, then the list of approved emails. Login method: One-time PIN (a code sent to the person's email).
+4. The Master approves a person by adding their email to that list, and removes them by deleting it.
+5. Set the session length to a month or more so people are not asked to log in every day.
+
+The manifest link carries `crossorigin="use-credentials"` so the browser can fetch it behind the login. Nothing else in the app changes.
