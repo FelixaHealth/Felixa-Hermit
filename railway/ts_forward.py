@@ -43,10 +43,12 @@ class _NcWriter:
 
 async def nc_connect(host, port, sock):
     """The other way across: the official `tailscale nc HOST PORT`, which talks to tailscaled itself (no SOCKS)."""
-    p = await asyncio.create_subprocess_exec("tailscale", "--socket=" + sock, "nc", host, str(port), stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
-    return p.stdout, _NcWriter(p)
+    p = await asyncio.create_subprocess_exec("tailscale", "--socket=" + sock, "nc", host, str(port), stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+    w = _NcWriter(p); _last_nc[0] = p
+    return p.stdout, w
 
 MODE = ["socks"]
+_last_nc = [None]
 
 async def connect(host, port, socks, sock, mode=None):
     return await (nc_connect(host, port, sock) if (mode or MODE[0]) == "nc" else socks_connect(host, port, socks))
@@ -60,7 +62,14 @@ async def probe(host, port, socks, sock, mode):
         line = await asyncio.wait_for(r.readline(), 6); w.close()
         return round((time.time() - t0) * 1000) if line.startswith(b"HTTP/") else None
     except Exception as e:
-        _err[mode] = repr(e)[:100]; return None
+        _err[mode] = repr(e)[:100]
+        p = _last_nc[0]
+        if mode == "nc" and p is not None:                                # what `tailscale nc` itself said, if anything
+            try: _err[mode] += " | tailscale nc: " + ((await asyncio.wait_for(p.stderr.read(300), 1)).decode("utf-8", "replace").strip() or "(no message)")
+            except Exception: _err[mode] += " | tailscale nc: (no message)"
+            try: p.kill()
+            except Exception: pass
+        return None
 _err = {}
 
 async def keep_best(host, port, socks, sock):

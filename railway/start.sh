@@ -17,6 +17,8 @@ if { [ -n "$TS_AUTHKEY" ] || [ -n "$TS_OLLAMA_HOST" ]; } && command -v tailscale
   # With TS_AUTHKEY it joins by itself. Without it, the sign-in link is written to the log ("To authenticate, visit: ..."): open it once and approve; the login is kept on the volume.
   ( sleep 5; if [ -n "$TS_AUTHKEY" ]; then tailscale --socket=/tmp/tailscaled.sock up --authkey="$TS_AUTHKEY" --hostname="${TS_HOSTNAME:-hermit-railway}" --accept-dns=false 2>&1; else tailscale --socket=/tmp/tailscaled.sock up --hostname="${TS_HOSTNAME:-hermit-railway}" --accept-dns=false 2>&1; fi | while IFS= read -r l; do echo "tailscale: $l"; done ) &
   ( sleep 45; tailscale --socket=/tmp/tailscaled.sock status 2>&1 | while IFS= read -r l; do echo "tailscale status: $l"; done ) &
+  # what the Tailscale client sees, once, a minute after start: a ping to the Mac, then the last lines of its own log
+  ( sleep 70; [ -n "$TS_OLLAMA_HOST" ] && { timeout 20 tailscale --socket=/tmp/tailscaled.sock ping --c 2 --timeout 5s "$TS_OLLAMA_HOST" 2>&1 | while IFS= read -r l; do echo "tailscale ping: $l"; done; tail -25 /tmp/tailscaled.log 2>/dev/null | while IFS= read -r l; do echo "tailscaled log: $l"; done; } ) &
   if [ -n "$TS_OLLAMA_HOST" ]; then
     ( while true; do python3 "$APP_ROOT/railway/ts_forward.py" 11434 "$TS_OLLAMA_HOST" "${TS_OLLAMA_PORT:-11434}" 1055; sleep 3; done ) &
   fi
