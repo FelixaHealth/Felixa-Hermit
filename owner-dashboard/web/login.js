@@ -36,3 +36,20 @@ function decode(el, text, ms = 800) {
     if (!left) clearInterval(timer); }, 45);
 }
 decode($('mh'), 'Master', 900); decode($('title'), 'Sign in', 700);
+
+/* Face ID, Touch ID or Windows Hello: the device checks your face or finger and signs a one-time challenge. */
+const b64 = {enc: b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), dec: s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))};
+(async () => {
+  if (!window.PublicKeyCredential) return;
+  try { const r = await fetch('/api/passkey/available'); if (!(await r.json()).enabled) return; } catch (e) { return; }
+  $('face').hidden = false;
+  $('face').addEventListener('click', () => run($('face'), async () => {
+    const o = await post('/api/passkey/login/options', {});
+    let cred;
+    try { cred = await navigator.credentials.get({publicKey: {challenge: b64.dec(o.challenge), rpId: o.rpId, userVerification: 'required', timeout: o.timeout}}); }
+    catch (e) { throw new Error('Face ID was cancelled or is not set up on this device.'); }
+    const r = cred.response;
+    await post('/api/passkey/login', {ticket: o.ticket, id: cred.id, clientDataJSON: b64.enc(r.clientDataJSON), authenticatorData: b64.enc(r.authenticatorData), signature: b64.enc(r.signature)});
+    location.href = '/';
+  }));
+})();
