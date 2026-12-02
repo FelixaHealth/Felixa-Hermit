@@ -57,8 +57,10 @@ def conn():
     if "trial_end" not in ocols: c.execute("ALTER TABLE orgs ADD COLUMN trial_end INTEGER")
     if "cap_cents" not in ocols: c.execute("ALTER TABLE orgs ADD COLUMN cap_cents INTEGER NOT NULL DEFAULT 0")
     if "share_teaching" not in ocols: c.execute("ALTER TABLE orgs ADD COLUMN share_teaching INTEGER NOT NULL DEFAULT 0")
-    for tbl in ("events", "stats", "usage"):                                  # which app a count belongs to: hermit (all earlier counts) or community
+    c.execute("CREATE TABLE IF NOT EXISTS passkeys(id TEXT PRIMARY KEY, email TEXT NOT NULL, pub TEXT NOT NULL, sign_count INTEGER NOT NULL DEFAULT 0, label TEXT NOT NULL DEFAULT '', created INTEGER NOT NULL, last_used INTEGER)")
+    for tbl in ("events", "stats", "usage"):                                  # which app a count belongs to: hermit (all earlier counts) or phantom
         if "app" not in {r[1] for r in c.execute(f"PRAGMA table_info({tbl})")}: c.execute(f"ALTER TABLE {tbl} ADD COLUMN app TEXT NOT NULL DEFAULT 'hermit'")
+        c.execute(f"UPDATE {tbl} SET app='phantom' WHERE app='community'")
     if "test_readers" not in ocols: c.execute("ALTER TABLE orgs ADD COLUMN test_readers INTEGER NOT NULL DEFAULT 0")      # a testing organization: its people may pick the Claude login in the app
     for col, ddl in (("app_code_hash", "TEXT"), ("app_code_enc", "TEXT"), ("app_code_gen", "INTEGER NOT NULL DEFAULT 0")):      # the access code of the Hermit app, one per organization
         if col not in ocols: c.execute(f"ALTER TABLE orgs ADD COLUMN {col} {ddl}")
@@ -261,9 +263,10 @@ def _mode(m):
     if m not in MODES: raise ValueError("mode must be live or report")
     return m
 
-APPS = ("hermit", "community")
+APPS = ("hermit", "phantom")
 def _app(a):
     a = "hermit" if a in (None, "") else str(a)
+    if a == "community": a = "phantom"                    # Felixa Community Health is now Felixa Phantom; the old name still works for a sender that has not changed
     if a not in APPS: raise ValueError("unknown app")
     return a
 
@@ -518,7 +521,7 @@ def activity(days=30, app=None):
                          "text": EVENT_TEXT[r["kind"]] + (f" ({r['channel']})" if r["channel"] not in ("", "unknown") else "")})
         for r in c.execute("SELECT s.ts, s.mode, o.name org, s.high, s.low+s.medium+s.high+s.held fl FROM stats s JOIN workplaces w ON w.id=s.workplace_id JOIN orgs o ON o.id=w.org_id" + (" WHERE s.app=?" if app else "") + " ORDER BY s.ts DESC LIMIT 40", P):
             feed.append({"ts": r["ts"], "kind": "run", "organization": r["org"], "text": ("Live read" if r["mode"] == "live" else "Report finished") + f", {r['fl']} flag{'' if r['fl'] == 1 else 's'}" + (f", {r['high']} High Risk" if r["high"] else "")})
-        for r in ([] if app == "community" else c.execute("SELECT a.ts, a.actor, a.action, o.name org FROM audit a LEFT JOIN orgs o ON o.id=a.org_id ORDER BY a.ts DESC LIMIT 40")):
+        for r in ([] if app == "phantom" else c.execute("SELECT a.ts, a.actor, a.action, o.name org FROM audit a LEFT JOIN orgs o ON o.id=a.org_id ORDER BY a.ts DESC LIMIT 40")):
             app = r["action"] == "app.login"
             feed.append({"ts": r["ts"], "kind": "login" if r["action"] in ("login", "app.login") else "change", "organization": r["org"],
                          "text": ("Someone signed in to the app with the access code" if app else f"{r['actor']} signed in" if r["action"] == "login" else f"{r['actor']}: {plain_action(r['action'])}")})
@@ -801,3 +804,21 @@ def app_code_generation(org_id):
     with db() as c:
         o = c.execute("SELECT app_code_gen g FROM orgs WHERE id=?", (org_id,)).fetchone()
     return o["g"] if o else None
+
+
+# ---- passkeys (Face ID, Touch ID, Windows Hello): only the public key is kept
+def add_passkey(email, cred_id, pub, count=0, label=""):
+    with db() as c: c.execute("INSERT INTO passkeys(id,email,pub,sign_count,label,created) VALUES(?,?,?,?,?,?)", (cred_id, email.lower(), json.dumps(pub), int(count), str(label)[:60], int(time.time())))
+
+def get_passkey(cred_id):
+    with db() as c: r = c.execute("SELECT id,email,pub,sign_count FROM passkeys WHERE id=?", (str(cred_id),)).fetchone()
+    return {"id": r["id"], "email": r["email"], "pub": json.loads(r["pub"]), "sign_count": r["sign_count"]} if r else None
+
+def list_passkeys(email):
+    with db() as c: return [dict(r) for r in c.execute("SELECT id,label,created,last_used FROM passkeys WHERE email=? ORDER BY created", (email.lower(),))]
+
+def touch_passkey(cred_id, count):
+    with db() as c: c.execute("UPDATE passkeys SET sign_count=?, last_used=? WHERE id=?", (int(count), int(time.time()), cred_id))
+
+def remove_passkey(email, cred_id):
+    with db() as c: c.execute("DELETE FROM passkeys WHERE id=? AND email=?", (cred_id, email.lower()))

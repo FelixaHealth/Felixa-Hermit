@@ -37,7 +37,7 @@
     const groups = [];
     if (owner) groups.push({ k: "master", label: "Master", icon: ICON.master, href: "/", items: [["master", "Master", "/#master"], ["price", "Price", "/#price"], ["models", "Models", "/#models"], ["distribution", "Distribution", "/#distribution"]] });
     else groups.push({ k: "master", label: "Dashboard", icon: ICON.master, href: "/", items: [] });
-    if (owner) groups.push({ k: "apps", label: "Apps", icon: ICON.apps, items: [["hermit", "Hermit app", "/#app-hermit"], ["community", "Community Health", "/#app-community"]] });      // the customer apps: Hermit opens as an organization, Community Health is not online yet
+    if (owner) groups.push({ k: "apps", label: "Apps", icon: ICON.apps, items: [["hermit", "Hermit app", "/#app-hermit"], ["phantom", "Felixa Phantom", "/#app-phantom"]] });      // the customer apps: Hermit opens as an organization, Felixa Phantom is not online yet
     if (owner) groups.push({ k: "lab", label: "Training Lab", icon: ICON.lab, href: "/teach.html", items: [["overview", "Home", "/teach.html#overview"], ["play", "Play", "/teach.html#play"], ["rate", "Rate chats", "/teach.html#rate"], ["data", "Chats and raters", "/teach.html#data"], ["dashboard", "Results", "/teach.html#dashboard"]] });
     else if (teacher) groups.push({ k: "lab", label: "Training Lab", icon: ICON.lab, href: "/teach.html", items: [["overview", "Home", "/teach.html#overview"], ["play", "Play", "/teach.html#play"], ["rate", "Rate chats", "/teach.html#rate"]] });
     if (!owner && !(me && me.orgs && me.orgs.length) && teacher) groups.shift();      // a rater who has no organization sees only the Training Lab
@@ -60,7 +60,7 @@
       li.append(b, sub); ul.append(li);
     };
     for (const g of groups) mkGroup(g.k, g.label, g.icon, g.items, g.href);
-    mkGroup("settings", "Settings", ICON.gear, [{ act: "pw", icon: ICON.key, label: "Change password" }, { act: "out", icon: ICON.out, label: "Sign out" }]);
+    mkGroup("settings", "Settings", ICON.gear, [{ act: "face", icon: ICON.key, label: "Face ID login" }, { act: "pw", icon: ICON.key, label: "Change password" }, { act: "out", icon: ICON.out, label: "Sign out" }]);
     aside.append(nav);
     if (me && me.email) aside.append(el("div", { class: "hsm-who", title: me.email }, me.email));
     return aside;
@@ -151,6 +151,31 @@
     } catch (er) { msg.className = "msg err"; msg.textContent = er.message; }
   }
   window.hermitOpenAs = openAsDialog;                       // the Hermit app's dashboard has an Open the app as... button
+  const B64 = { enc: (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), dec: (t) => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)) };
+  async function faceDialog() {                              // Face ID, Touch ID or Windows Hello: add this device, see the devices, remove one
+    let d = document.getElementById("hsm-face"); if (d) d.remove();
+    const msg = el("p", { class: "msg", role: "status", "aria-live": "polite" }), list = el("div", { class: "hsm-opts" }), close = el("button", { type: "button" }, "Close");
+    const add = el("button", { class: "go", type: "button" }, "Add this device");
+    d = el("dialog", { class: "hsm-dlg", id: "hsm-face", "aria-labelledby": "hsm-face-h" }, el("h2", { id: "hsm-face-h" }, "Face ID login"), el("p", {}, "Sign in with your face or fingerprint. The device checks you; Master keeps only a public key, never a picture."), list, msg, el("div", { class: "row" }, close, add));
+    document.body.append(d); close.onclick = () => d.close(); d.addEventListener("close", () => d.remove()); d.showModal();
+    const api = async (u, body) => { const r = await fetch(u, { method: body ? "POST" : "GET", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Something went wrong"); return j; };
+    const show = (keys) => { list.replaceChildren(...(keys.length ? keys.map((k) => { const b = el("button", { type: "button", class: "opt", title: "Remove this device" }, k.label + "  ·  remove"); b.onclick = async () => { try { show((await api("/api/passkey/remove", { id: k.id })).keys); msg.textContent = "Removed."; } catch (e) { msg.className = "msg err"; msg.textContent = e.message; } }; return b; }) : [el("span", {}, "No device added yet.")])); };
+    try { show((await api("/api/passkey/list")).keys); } catch (e) { msg.className = "msg err"; msg.textContent = e.message; }
+    if (!window.PublicKeyCredential) { add.disabled = true; msg.textContent = "This browser cannot use Face ID or passkeys."; }
+    add.onclick = async () => {
+      add.disabled = true; msg.className = "msg"; msg.textContent = "";
+      try {
+        const o = await api("/api/passkey/register/options", {});
+        let cred;
+        try { cred = await navigator.credentials.create({ publicKey: { challenge: B64.dec(o.challenge), rp: o.rp, user: { id: B64.dec(o.user.id), name: o.user.name, displayName: o.user.displayName }, pubKeyCredParams: o.pubKeyCredParams, timeout: o.timeout, attestation: "none", authenticatorSelection: o.authenticatorSelection, excludeCredentials: o.excludeCredentials.map((c) => ({ type: "public-key", id: B64.dec(c.id) })) } }); }
+        catch (e) { throw new Error("Face ID was cancelled or is not set up on this device."); }
+        const r = cred.response, ua = navigator.userAgent, label = /iPhone|iPad/.test(ua) ? "iPhone or iPad" : /Android/.test(ua) ? "Android phone" : /Mac/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows PC" : "This device";
+        const j = await api("/api/passkey/register", { ticket: o.ticket, id: cred.id, clientDataJSON: B64.enc(r.clientDataJSON), attestationObject: B64.enc(r.attestationObject), label });
+        show(j.keys); msg.className = "msg ok"; msg.textContent = "Done. Next time press Sign in with Face ID.";
+      } catch (e) { msg.className = "msg err"; msg.textContent = e.message; }
+      add.disabled = false;
+    };
+  }
   async function signOut() {
     try { await fetch("/api/logout", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: "{}" }); } catch (e) { /* the sign-in page follows anyway */ }
     location.href = "/login.html";
@@ -161,6 +186,7 @@
       const b = e.target.closest("button,a"); if (!b || !menu.contains(b)) return;
       if (b.classList.contains("hsm-fold")) { setFolded(!root.classList.contains("hsm-folded")); return; }
       if (b.dataset.act === "pw") { if (mobile()) openDrawer(false); passwordDialog(); return; }
+      if (b.dataset.act === "face") { if (mobile()) openDrawer(false); faceDialog(); return; }
       if (b.dataset.act === "out") { signOut(); return; }
       if (b.matches("button.hsm-i[aria-controls]")) {
         if (root.classList.contains("hsm-folded") && !mobile()) { setFolded(false); setGroup(b, true); saveGroups(); return; }

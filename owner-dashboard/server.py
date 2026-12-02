@@ -4,11 +4,12 @@ import json, logging, os, re, threading, time
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlsplit, parse_qs
-import auth, config, gateway, store, teach_routes
+import hashlib
+import auth, config, gateway, passkey, store, teach_routes
 import contribute
 
 WEB = os.path.join(config.ROOT, "web")
-PUBLIC = {"key.svg", "hkey.css", "hkey.js", "felixa-f-hd.png", "teach.webmanifest", "felixa-f.png", "icons/teach-192.png", "icons/teach-512.png", "icons/teach-512-maskable.png", "icons/teach-apple-180.png", "icons/teach-favicon-64.png", "master.webmanifest", "master-sw.js", "master-pwa.js", "icons/master-192.png", "icons/master-512.png", "icons/master-512-maskable.png", "icons/master-apple-180.png", "icons/master-favicon-64.png", "accept.html", "accept.js", "account.html", "account.js", "app.js", "favicon.svg", "hermit-emblem.png", "login.css", "login.html", "login.js", "master.css", "master.js", "sidemenu.js", "sidemenu.css", "reset.html", "reset.js", "style.css", "teach.css", "teach.js", "teach_dash.js", "teach_data.js", "teach_from_app.js", "teach_lab.css", "teach_lab.js", "teach_play.css", "teach_play.js", "teach_rate.css", "teach_results.js", "teach_ui.js"}
+PUBLIC = {"phantom-logo.png", "phantom-icon.png", "key.svg", "hkey.css", "hkey.js", "felixa-f-hd.png", "teach.webmanifest", "felixa-f.png", "icons/teach-192.png", "icons/teach-512.png", "icons/teach-512-maskable.png", "icons/teach-apple-180.png", "icons/teach-favicon-64.png", "master.webmanifest", "master-sw.js", "master-pwa.js", "icons/master-192.png", "icons/master-512.png", "icons/master-512-maskable.png", "icons/master-apple-180.png", "icons/master-favicon-64.png", "accept.html", "accept.js", "account.html", "account.js", "app.js", "favicon.svg", "hermit-emblem.png", "login.css", "login.html", "login.js", "master.css", "master.js", "sidemenu.js", "sidemenu.css", "reset.html", "reset.js", "style.css", "teach.css", "teach.js", "teach_dash.js", "teach_data.js", "teach_from_app.js", "teach_lab.css", "teach_lab.js", "teach_play.css", "teach_play.js", "teach_rate.css", "teach_results.js", "teach_ui.js"}
 TYPES = {"webmanifest": "application/manifest+json", "html": "text/html", "css": "text/css", "js": "text/javascript", "svg": "image/svg+xml", "png": "image/png"}
 CSP = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 log = logging.getLogger("hermit")
@@ -118,6 +119,7 @@ class H(BaseHTTPRequestHandler):
         if self._gate(): return
         p = self.path.split("?")[0]; q = parse_qs(urlsplit(self.path).query)
         if p == "/healthz": return self._json(200, {"ok": True})
+        if p == "/api/passkey/available": return self._json(200, {"enabled": passkey.OK})
         if p.startswith("/api/invite/"):                                # public: the invitation page (the person is not signed in yet)
             inv = store.read_invite(auth.token_hash(p.rsplit("/", 1)[-1]))
             return self._json(200, {"email": inv["email"], "organization": inv["org_name"]}) if inv else self._err(404, "This invitation is not valid any more")
@@ -133,6 +135,9 @@ class H(BaseHTTPRequestHandler):
             if p.startswith("/api/teach/"):
                 return None if teach_routes.get(self, p, who) else self._err(404, "Not found")
             m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/workplaces(?:/(\d+)/results)?", p)
+            if p == "/api/passkey/list":
+                if not email: return self._err(401, "Not signed in")
+                return self._json(200, {"keys": store.list_passkeys(email)})
             if p == "/api/me":
                 names = store.org_names(set(orgs))
                 return self._json(200, {"email": email, "is_owner": is_owner, "teacher": teach_routes.can_teach(who), "demo": config.DEMO,
@@ -163,6 +168,7 @@ class H(BaseHTTPRequestHandler):
                 except ValueError: days = 30
                 if p == "/api/activity":
                     ap = (q.get("app") or [""])[0]
+                    if ap == "community": ap = "phantom"
                     if ap and ap not in store.APPS: return self._err(400, "Unknown app")
                     return self._json(200, store.activity(days, ap or None))
                 if p == "/api/fleet": return self._json(200, store.fleet_summary())
@@ -249,6 +255,7 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/ollama/fix": return self._ollama_fix()
             m = re.fullmatch(r"/api/reader/([a-z0-9_]+_login)/(reconnect|code)", p)
             if m: return self._reader_login(m.group(1), m.group(2))
+            if p.startswith("/api/passkey/"): return self._passkey(p)
             if p == "/api/login": return self._login()
             if p == "/api/login/code": return self._login_code()
             if p == "/api/accept": return self._accept()
@@ -590,6 +597,57 @@ class H(BaseHTTPRequestHandler):
             auth.fail(key); auth.fail(self._ip()); return self._err(401, "Email or password is not right")
         if o["totp_secret"] and not config.NO_2FA: return self._json(200, {"step": "code", "ticket": auth.make_ticket(email)})
         auth.clear(key); self._finish(email)
+
+    def _rp(self):
+        """(rp id, origin) of this page: the host the browser used. A passkey made on one address only works on that address."""
+        host = (self.headers.get("Host") or "").strip().lower()
+        if not re.fullmatch(r"[a-z0-9.-]{1,200}(:\d{1,5})?", host) or gateway.is_app_host(self): raise passkey.Bad("Open Master at its own address.")
+        return host.split(":")[0], ("https://" if config.SECURE_COOKIE else "http://") + host
+
+    def _passkey(self, p):
+        """Face ID / Touch ID / Windows Hello: register a key (signed in) and sign in with it (not signed in)."""
+        if not passkey.OK: return self._err(501, "Passkeys are not available on this server.")
+        b = self._body(16384)
+        try:
+            rp_id, origin = self._rp()
+            if p == "/api/passkey/login/options":
+                t, ch = passkey.new_challenge("login")
+                return self._json(200, {"ticket": t, "challenge": passkey.b64u(ch), "rpId": rp_id, "userVerification": "required", "timeout": 60000})
+            if p == "/api/passkey/login":
+                key = "pk|" + self._ip()
+                if auth.blocked(key): return self._err(429, "Too many attempts. Try again in 15 minutes.")
+                try:
+                    ch, _ = passkey.take_challenge(b.get("ticket"), "login")
+                    k = store.get_passkey(str(b.get("id", "")))
+                    if not k: raise passkey.Bad("This device is not registered. Sign in with your password.")
+                    n = passkey.verify_assertion(rp_id, origin, ch, k["pub"], k["sign_count"], passkey.unb64u(b.get("clientDataJSON")), passkey.unb64u(b.get("authenticatorData")), passkey.unb64u(b.get("signature")))
+                except passkey.Bad as e:
+                    auth.fail(key); return self._err(401, str(e))
+                store.touch_passkey(k["id"], n); auth.clear(key); store.audit(k["email"], "login.passkey")
+                return self._finish(k["email"])
+            who = self._who()
+            if not who: return self._err(401, "Not signed in")
+            email = who[0]
+            if p == "/api/passkey/register/options":
+                t, ch = passkey.new_challenge("register", email)
+                return self._json(200, {"ticket": t, "challenge": passkey.b64u(ch), "rp": {"id": rp_id, "name": "Felixa Master"}, "user": {"id": passkey.b64u(hashlib.sha256(email.encode()).digest()), "name": email, "displayName": email},
+                                        "pubKeyCredParams": [{"type": "public-key", "alg": -7}, {"type": "public-key", "alg": -257}], "timeout": 60000, "attestation": "none",
+                                        "authenticatorSelection": {"residentKey": "required", "requireResidentKey": True, "userVerification": "required"},
+                                        "excludeCredentials": [{"type": "public-key", "id": k["id"]} for k in store.list_passkeys(email)]})
+            if p == "/api/passkey/register":
+                try:
+                    ch, who_email = passkey.take_challenge(b.get("ticket"), "register")
+                    if who_email != email: raise passkey.Bad("The sign-in took too long. Try again.")
+                    cid, pub, n = passkey.verify_registration(rp_id, origin, ch, passkey.unb64u(b.get("clientDataJSON")), passkey.unb64u(b.get("attestationObject")))
+                    if passkey.b64u(cid) != str(b.get("id", "")): raise passkey.Bad("bad key id")
+                except passkey.Bad as e: return self._err(400, str(e))
+                store.add_passkey(email, passkey.b64u(cid), pub, n, str(b.get("label") or "This device")); store.audit(email, "passkey.add")
+                return self._json(200, {"ok": True, "keys": store.list_passkeys(email)})
+            if p == "/api/passkey/remove":
+                store.remove_passkey(email, str(b.get("id", ""))); store.audit(email, "passkey.remove")
+                return self._json(200, {"keys": store.list_passkeys(email)})
+        except passkey.Bad as e: return self._err(400, str(e))
+        return self._err(404, "Not found")
 
     def _login_code(self):
         b = self._body(); email = auth.read_ticket(str(b.get("ticket", "")))

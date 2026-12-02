@@ -23,16 +23,16 @@
   }
 
   /* ---- tabs ---- */
-  const APPS = {'app-hermit': ['Hermit app', 'hermit'], 'app-community': ['Community Health', 'community']};
+  const APPS = {'app-hermit': ['Hermit app', 'hermit'], 'app-phantom': ['Felixa Phantom', 'phantom'], 'app-community': ['Felixa Phantom', 'phantom']};
   async function appView(v) {                                              // each app has its own dashboard: the same numbers, filtered to that app
     const [name, key] = APPS[v];
     for (const k in VIEWS) { $(VIEWS[k]).hidden = true; $(TABS[k]).setAttribute('aria-selected', 'false'); }
-    $('v-app').hidden = false; $('app-name').textContent = name;
+    $('v-app').hidden = false; $('app-name').textContent = name; $('app-logo').hidden = key !== 'phantom';
     $('app-open').hidden = key !== 'hermit'; $('app-note').textContent = key === 'hermit' ? 'Numbers from the Hermit app and its gateway.' : '';
     const box = clear($('app-kpis')), feedBox = clear($('app-feed'));
     try {
       const a = await api('/api/activity?days=' + days + '&app=' + key);
-      if (key === 'community' && !a.installs && !a.runs && !a.downloads && !a.feed.length) { $('app-note').textContent = 'Community Health is not connected yet. When it runs online and reports here, its numbers appear on this page.'; }
+      if (key === 'phantom' && !a.installs && !a.runs && !a.downloads && !a.feed.length) { $('app-note').textContent = 'Felixa Phantom is not connected yet. When it runs online and reports here, its numbers appear on this page.'; }
       const wk = a.days === 7 ? 'this period' : 'this week';
       const items = [['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Active workplaces', `${a.active_workplaces} of ${a.workplaces}`, a.quiet_workplaces ? `${a.quiet_workplaces} quiet` : 'all active', a.quiet_workplaces ? 'w' : '', null],
         ['Runs', fmt(a.runs), `${a.runs_live} live · ${a.runs_report} reports`, '', a.series.runs], ['Flags', fmt(a.flags), `${a.high} High Risk`, a.high ? 'w' : '', a.series.flags], ['AI cost', usd(a.cost), 'provider price', '', null]];
