@@ -23,7 +23,26 @@
   }
 
   /* ---- tabs ---- */
+  const APPS = {'app-hermit': ['Hermit app', 'hermit'], 'app-community': ['Community Health', 'community']};
+  async function appView(v) {                                              // each app has its own dashboard: the same numbers, filtered to that app
+    const [name, key] = APPS[v];
+    for (const k in VIEWS) { $(VIEWS[k]).hidden = true; $(TABS[k]).setAttribute('aria-selected', 'false'); }
+    $('v-app').hidden = false; $('app-name').textContent = name;
+    $('app-open').hidden = key !== 'hermit'; $('app-note').textContent = key === 'hermit' ? 'Numbers from the Hermit app and its gateway.' : '';
+    const box = clear($('app-kpis')), feedBox = clear($('app-feed'));
+    try {
+      const a = await api('/api/activity?days=' + days + '&app=' + key);
+      if (key === 'community' && !a.installs && !a.runs && !a.downloads && !a.feed.length) { $('app-note').textContent = 'Community Health is not connected yet. When it runs online and reports here, its numbers appear on this page.'; }
+      const wk = a.days === 7 ? 'this period' : 'this week';
+      const items = [['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Active workplaces', `${a.active_workplaces} of ${a.workplaces}`, a.quiet_workplaces ? `${a.quiet_workplaces} quiet` : 'all active', a.quiet_workplaces ? 'w' : '', null],
+        ['Runs', fmt(a.runs), `${a.runs_live} live · ${a.runs_report} reports`, '', a.series.runs], ['Flags', fmt(a.flags), `${a.high} High Risk`, a.high ? 'w' : '', a.series.flags], ['AI cost', usd(a.cost), 'provider price', '', null]];
+      box.append(...items.map(([l, x, d, c, s]) => h('div', {class: 'card kpi'}, h('div', {class: 'l'}, l), h('div', {class: 'v'}, x), h('div', {class: 'd ' + c}, d), s ? spark(s) : null)));
+      feedBox.append(...(a.feed.length ? a.feed.slice(0, 20).map(e => h('li', {}, h('span', {class: 't'}, ago(e.ts)), icon(e.kind), h('span', {class: 'e'}, h('b', {}, e.organization || (e.kind === 'login' || e.kind === 'change' ? 'Owner' : 'Anonymous')), ' · ' + e.text))) : [h('li', {}, h('span', {class: 'note'}, 'Nothing yet.'))]));
+    } catch (e) { if (e.message !== 'signed out') fail(box, 'Could not load this app. Reload the page.'); }
+  }
   function view(v) {
+    if (APPS[v]) { appView(v); return; }
+    $('v-app').hidden = true;
     if (!VIEWS[v]) v = 'master';
     for (const k in VIEWS) { $(VIEWS[k]).hidden = k !== v; $(TABS[k]).setAttribute('aria-selected', String(k === v)); }
     if (v === 'price') price();
@@ -161,6 +180,7 @@
 
   window.masterInit = function () {
     if (!ME || !ME.is_owner) return;
+    $('app-open').addEventListener('click', () => window.hermitOpenAs && window.hermitOpenAs());
     $('mtabs').hidden = false; $('mm').hidden = false; $('audit').hidden = false; $('newo').hidden = false; $('totals').hidden = true; $('h1').textContent = 'Organizations';
     qa('.mtab').forEach(t => t.addEventListener('click', () => { history.replaceState(null, '', '#' + t.dataset.v); view(t.dataset.v); }));
     addEventListener('hashchange', route);

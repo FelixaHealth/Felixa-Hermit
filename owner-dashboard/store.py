@@ -57,6 +57,8 @@ def conn():
     if "trial_end" not in ocols: c.execute("ALTER TABLE orgs ADD COLUMN trial_end INTEGER")
     if "cap_cents" not in ocols: c.execute("ALTER TABLE orgs ADD COLUMN cap_cents INTEGER NOT NULL DEFAULT 0")
     if "share_teaching" not in ocols: c.execute("ALTER TABLE orgs ADD COLUMN share_teaching INTEGER NOT NULL DEFAULT 0")
+    for tbl in ("events", "stats", "usage"):                                  # which app a count belongs to: hermit (all earlier counts) or community
+        if "app" not in {r[1] for r in c.execute(f"PRAGMA table_info({tbl})")}: c.execute(f"ALTER TABLE {tbl} ADD COLUMN app TEXT NOT NULL DEFAULT 'hermit'")
     if "test_readers" not in ocols: c.execute("ALTER TABLE orgs ADD COLUMN test_readers INTEGER NOT NULL DEFAULT 0")      # a testing organization: its people may pick the Claude login in the app
     for col, ddl in (("app_code_hash", "TEXT"), ("app_code_enc", "TEXT"), ("app_code_gen", "INTEGER NOT NULL DEFAULT 0")):      # the access code of the Hermit app, one per organization
         if col not in ocols: c.execute(f"ALTER TABLE orgs ADD COLUMN {col} {ddl}")
@@ -259,8 +261,14 @@ def _mode(m):
     if m not in MODES: raise ValueError("mode must be live or report")
     return m
 
-def record_usage(org_id, workplace, service, calls, tokens_in, tokens_out, model="", ts=None, mode="report"):
-    mode = _mode(mode)
+APPS = ("hermit", "community")
+def _app(a):
+    a = "hermit" if a in (None, "") else str(a)
+    if a not in APPS: raise ValueError("unknown app")
+    return a
+
+def record_usage(org_id, workplace, service, calls, tokens_in, tokens_out, model="", ts=None, mode="report", app="hermit"):
+    mode = _mode(mode); app = _app(app)
     spec = SERVICES.get(service)
     if not spec: raise ValueError("unknown service")
     wid = find_workplace(org_id, workplace)
@@ -271,18 +279,18 @@ def record_usage(org_id, workplace, service, calls, tokens_in, tokens_out, model
     else:
         model, tokens_in, tokens_out = "", 0, 0
     with db() as c:
-        c.execute("INSERT INTO usage(ts,workplace_id,service,model,calls,tokens_in,tokens_out,mode) VALUES(?,?,?,?,?,?,?,?)",
-                  (ts or int(time.time()), wid, service, model, calls, tokens_in, tokens_out, mode))
+        c.execute("INSERT INTO usage(ts,workplace_id,service,model,calls,tokens_in,tokens_out,mode,app) VALUES(?,?,?,?,?,?,?,?,?)",
+                  (ts or int(time.time()), wid, service, model, calls, tokens_in, tokens_out, mode, app))
 
-def record_stats(org_id, workplace, chats, low, medium, high, held, people=None, ts=None, conflict=0, disagreement=0, peak_stage=0, resolved=0, mode="report"):
-    mode = _mode(mode)
+def record_stats(org_id, workplace, chats, low, medium, high, held, people=None, ts=None, conflict=0, disagreement=0, peak_stage=0, resolved=0, mode="report", app="hermit"):
+    mode = _mode(mode); app = _app(app)
     wid = find_workplace(org_id, workplace)
     if wid is None: raise ValueError("unknown workplace")
     vals = [_n(v, n) for v, n in ((chats, "chats"), (low, "low"), (medium, "medium"), (high, "high"), (held, "held"))]
     ex = [_n(v, n) for v, n in ((conflict, "conflict"), (disagreement, "disagreement"), (peak_stage, "peak_stage"), (resolved, "resolved"))]
     if ex[2] > 4: raise ValueError("peak_stage must be 0 to 4")
     with db() as c:
-        c.execute("INSERT INTO stats(ts,workplace_id,chats,low,medium,high,held,conflict,disagreement,peak_stage,resolved,mode) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)", (ts or int(time.time()), wid, *vals, *ex, mode))
+        c.execute("INSERT INTO stats(ts,workplace_id,chats,low,medium,high,held,conflict,disagreement,peak_stage,resolved,mode,app) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)", (ts or int(time.time()), wid, *vals, *ex, mode, app))
         if people is not None:
             c.execute("UPDATE workplaces SET people=? WHERE id=?", (_n(people, "people"), wid))
 
@@ -451,10 +459,11 @@ def _ver(v, what):
     if v and not _VER.fullmatch(v): raise ValueError(f"{what} is not a version number")
     return v
 
-def record_event(kind, install="", channel="unknown", app_version="", org_id=None, workplace=None, ts=None):
+def record_event(kind, install="", channel="unknown", app_version="", org_id=None, workplace=None, ts=None, app="hermit"):
     """An anonymous ping from an app: a random install id (only a short hash of it is kept), the kind, the channel and the app version. No names, no text.
     Returns True when it was stored. An install and a first open count once per install id; an open counts once an hour."""
     if kind not in EVENT_KINDS: raise ValueError("unknown event")
+    app = _app(app)
     install = "" if install in (None, "") else str(install)
     if install and not _ID.fullmatch(install): raise ValueError("bad install id")
     ih = hashlib.sha256(install.encode()).hexdigest()[:16] if install else ""
@@ -464,7 +473,7 @@ def record_event(kind, install="", channel="unknown", app_version="", org_id=Non
     with db() as c:
         if kind in ("install", "first_open") and ih and c.execute("SELECT 1 FROM events WHERE kind=? AND install=?", (kind, ih)).fetchone(): return False
         if kind == "open" and ih and c.execute("SELECT 1 FROM events WHERE kind='open' AND install=? AND ts>?", (ih, now - 3600)).fetchone(): return False
-        c.execute("INSERT INTO events(ts,kind,install,channel,app_version,org_id,workplace_id) VALUES(?,?,?,?,?,?,?)", (now, kind, ih, channel, ver, org_id if wid else None, wid))
+        c.execute("INSERT INTO events(ts,kind,install,channel,app_version,org_id,workplace_id,app) VALUES(?,?,?,?,?,?,?,?)", (now, kind, ih, channel, ver, org_id if wid else None, wid, app))
     return True
 
 def touch_fleet(org_id, workplace, app_version="", engine_version="", reader="", ts=None):
@@ -487,27 +496,29 @@ def _bins(stamps, since, now, n=12):
 
 EVENT_TEXT = {"install": "App installed", "first_open": "First open", "deciphier_download": "Deciphier downloaded", "open": "App opened"}
 
-def activity(days=30):
+def activity(days=30, app=None):
     """Owner view: installs, downloads, who is active, runs and flags, with a short trend and a feed of what just happened."""
     days = max(1, min(int(days), 365)); now = int(time.time()); since = now - days * DAY; wk = now - 7 * DAY
+    app = _app(app) if app else None
+    A, P = (" AND app=?", (app,)) if app else ("", ())
     with db() as c:
-        ev = lambda k, a: [r[0] for r in c.execute("SELECT ts FROM events WHERE kind=? AND ts>=?", (k, a))]
+        ev = lambda k, a: [r[0] for r in c.execute("SELECT ts FROM events WHERE kind=? AND ts>=?" + A, (k, a, *P))]
         ins, dls, fo = ev("install", since), ev("deciphier_download", since), ev("first_open", since)
-        runs = [r[0] for r in c.execute("SELECT ts FROM stats WHERE ts>=?", (since,))]
-        live_runs = c.execute("SELECT COUNT(*) FROM stats WHERE ts>=? AND mode='live'", (since,)).fetchone()[0]
-        flags = c.execute("SELECT COALESCE(SUM(low+medium+high+held),0) f, COALESCE(SUM(high),0) h FROM stats WHERE ts>=?", (since,)).fetchone()
-        flag_ts = [r[0] for r in c.execute("SELECT ts FROM stats WHERE ts>=? AND low+medium+high+held>0", (since,))]
-        total = c.execute("SELECT COUNT(*) FROM workplaces").fetchone()[0]
-        act = c.execute("SELECT COUNT(*) FROM (SELECT workplace_id FROM stats WHERE ts>=? UNION SELECT workplace_id FROM usage WHERE ts>=? UNION "
-                        "SELECT workplace_id FROM events WHERE ts>=? AND workplace_id IS NOT NULL UNION SELECT workplace_id FROM fleet WHERE ts>=?)", (wk,) * 4).fetchone()[0]
-        cost = _usage_rows(c, "", [], days)["cost"]
+        runs = [r[0] for r in c.execute("SELECT ts FROM stats WHERE ts>=?" + A, (since, *P))]
+        live_runs = c.execute("SELECT COUNT(*) FROM stats WHERE ts>=? AND mode='live'" + A, (since, *P)).fetchone()[0]
+        flags = c.execute("SELECT COALESCE(SUM(low+medium+high+held),0) f, COALESCE(SUM(high),0) h FROM stats WHERE ts>=?" + A, (since, *P)).fetchone()
+        flag_ts = [r[0] for r in c.execute("SELECT ts FROM stats WHERE ts>=? AND low+medium+high+held>0" + A, (since, *P))]
+        total = c.execute("SELECT COUNT(*) FROM workplaces").fetchone()[0] if not app else c.execute("SELECT COUNT(*) FROM (SELECT workplace_id FROM stats WHERE app=? UNION SELECT workplace_id FROM usage WHERE app=? UNION SELECT workplace_id FROM events WHERE app=? AND workplace_id IS NOT NULL)", (app,) * 3).fetchone()[0]
+        act = c.execute("SELECT COUNT(*) FROM (SELECT workplace_id FROM stats WHERE ts>=?" + A + " UNION SELECT workplace_id FROM usage WHERE ts>=?" + A + " UNION "
+                        "SELECT workplace_id FROM events WHERE ts>=? AND workplace_id IS NOT NULL" + A + (" UNION SELECT workplace_id FROM fleet WHERE ts>=?)" if not app else ")"), (wk, *P, wk, *P, wk, *P, *((wk,) if not app else ()))).fetchone()[0]
+        cost = _usage_rows(c, "AND u.app=?" if app else "", [app] if app else [], days)["cost"]
         feed = []
-        for r in c.execute("SELECT e.ts, e.kind, e.channel, o.name org FROM events e LEFT JOIN orgs o ON o.id=e.org_id ORDER BY e.ts DESC LIMIT 40"):
+        for r in c.execute("SELECT e.ts, e.kind, e.channel, o.name org FROM events e LEFT JOIN orgs o ON o.id=e.org_id" + (" WHERE e.app=?" if app else "") + " ORDER BY e.ts DESC LIMIT 40", P):
             feed.append({"ts": r["ts"], "kind": {"install": "install", "first_open": "install", "deciphier_download": "download", "open": "open"}[r["kind"]], "organization": r["org"],
                          "text": EVENT_TEXT[r["kind"]] + (f" ({r['channel']})" if r["channel"] not in ("", "unknown") else "")})
-        for r in c.execute("SELECT s.ts, s.mode, o.name org, s.high, s.low+s.medium+s.high+s.held fl FROM stats s JOIN workplaces w ON w.id=s.workplace_id JOIN orgs o ON o.id=w.org_id ORDER BY s.ts DESC LIMIT 40"):
+        for r in c.execute("SELECT s.ts, s.mode, o.name org, s.high, s.low+s.medium+s.high+s.held fl FROM stats s JOIN workplaces w ON w.id=s.workplace_id JOIN orgs o ON o.id=w.org_id" + (" WHERE s.app=?" if app else "") + " ORDER BY s.ts DESC LIMIT 40", P):
             feed.append({"ts": r["ts"], "kind": "run", "organization": r["org"], "text": ("Live read" if r["mode"] == "live" else "Report finished") + f", {r['fl']} flag{'' if r['fl'] == 1 else 's'}" + (f", {r['high']} High Risk" if r["high"] else "")})
-        for r in c.execute("SELECT a.ts, a.actor, a.action, o.name org FROM audit a LEFT JOIN orgs o ON o.id=a.org_id ORDER BY a.ts DESC LIMIT 40"):
+        for r in ([] if app == "community" else c.execute("SELECT a.ts, a.actor, a.action, o.name org FROM audit a LEFT JOIN orgs o ON o.id=a.org_id ORDER BY a.ts DESC LIMIT 40")):
             app = r["action"] == "app.login"
             feed.append({"ts": r["ts"], "kind": "login" if r["action"] in ("login", "app.login") else "change", "organization": r["org"],
                          "text": ("Someone signed in to the app with the access code" if app else f"{r['actor']} signed in" if r["action"] == "login" else f"{r['actor']}: {plain_action(r['action'])}")})

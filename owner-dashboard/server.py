@@ -161,7 +161,10 @@ class H(BaseHTTPRequestHandler):
                 if not is_owner: return self._err(404, "Not found")
                 try: days = int((q.get("days") or ["30"])[0])
                 except ValueError: days = 30
-                if p == "/api/activity": return self._json(200, store.activity(days))
+                if p == "/api/activity":
+                    ap = (q.get("app") or [""])[0]
+                    if ap and ap not in store.APPS: return self._err(400, "Unknown app")
+                    return self._json(200, store.activity(days, ap or None))
                 if p == "/api/fleet": return self._json(200, store.fleet_summary())
                 if p == "/api/ollama":
                     import engine_connector; return self._json(200, engine_connector.ollama_status())
@@ -277,9 +280,9 @@ class H(BaseHTTPRequestHandler):
         if why: return self._err(403, why)
         try:
             if p == "/api/usage":
-                store.record_usage(b.get("org_id"), b.get("workplace"), b.get("service"), b.get("calls", 1), b.get("tokens_in", 0), b.get("tokens_out", 0), b.get("model", ""), mode=b.get("mode", "report"))
+                store.record_usage(b.get("org_id"), b.get("workplace"), b.get("service"), b.get("calls", 1), b.get("tokens_in", 0), b.get("tokens_out", 0), b.get("model", ""), app=b.get("app"), mode=b.get("mode", "report"))
             else:
-                store.record_stats(b.get("org_id"), b.get("workplace"), b.get("chats"), b.get("low", 0), b.get("medium", 0), b.get("high", 0), b.get("held", 0), b.get("people"), conflict=b.get("conflict", 0), disagreement=b.get("disagreement", 0), peak_stage=b.get("peak_stage", 0), resolved=b.get("resolved", 0), mode=b.get("mode", "report"))
+                store.record_stats(b.get("org_id"), b.get("workplace"), b.get("chats"), b.get("low", 0), b.get("medium", 0), b.get("high", 0), b.get("held", 0), b.get("people"), conflict=b.get("conflict", 0), disagreement=b.get("disagreement", 0), peak_stage=b.get("peak_stage", 0), resolved=b.get("resolved", 0), app=b.get("app"), mode=b.get("mode", "report"))
             if any(b.get(k) for k in ("app_version", "engine_version", "reader")):
                 store.touch_fleet(b.get("org_id"), b.get("workplace"), b.get("app_version", ""), b.get("engine_version", ""), b.get("reader", ""))
         except ValueError as e:
@@ -295,7 +298,7 @@ class H(BaseHTTPRequestHandler):
             if not 0 < n <= 1024: raise ValueError("size")
             b = json.loads(self.rfile.read(n))
             if not isinstance(b, dict): raise ValueError("shape")
-            stored = store.record_event(str(b.get("kind", "")), b.get("install", ""), str(b.get("channel", "unknown")), b.get("app_version", ""), None, None)
+            stored = store.record_event(str(b.get("kind", "")), b.get("install", ""), str(b.get("channel", "unknown")), b.get("app_version", ""), None, None, app=b.get("app"))
         except (ValueError, TypeError): return self._json(400, {"error": "Bad request"}, headers=cors)
         self._json(200, {"ok": True, "stored": stored}, headers=cors)
 

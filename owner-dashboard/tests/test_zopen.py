@@ -55,3 +55,21 @@ class Testers(unittest.TestCase):
             self.assertIsNone(ec.tester_reader("claude_cli"))                    # signed out: no pick, the owner's reader stays
         with mock.patch.object(ec, "_get", return_value=eng), mock.patch.object(ec, "login_status", return_value={"logged_in": True}), mock.patch.dict(os.environ, {"HERMIT_CLAUDE_LOGIN": "0"}):
             self.assertIsNone(ec.tester_reader("claude_cli"))                    # switched off by the owner
+
+
+class PerApp(unittest.TestCase):
+    def test_counts_are_kept_per_app(self):
+        h0, c0, a0 = store.activity(30, "hermit"), store.activity(30, "community"), store.activity(30)      # other tests may have left numbers: compare changes
+        oid = store.create_org("Apps Co"); store.add_workplace(oid, "Main", 5)
+        store.record_stats(oid, "Main", 10, 1, 1, 0, 0)                          # an older caller: no app means the Hermit app
+        store.record_stats(oid, "Main", 20, 2, 2, 1, 0, app="community")
+        store.record_event("install", "aaaa1111bbbb2222", "web", "", None, None, app="community")
+        h, c, a = store.activity(30, "hermit"), store.activity(30, "community"), store.activity(30)
+        self.assertEqual(c["runs"] - c0["runs"], 1); self.assertEqual(c["flags"] - c0["flags"], 5); self.assertEqual(c["installs"] - c0["installs"], 1)
+        self.assertEqual(h["runs"] - h0["runs"], 1); self.assertEqual(h["installs"] - h0["installs"], 0)
+        self.assertEqual(a["runs"] - a0["runs"], 2)
+
+    def test_an_unknown_app_is_refused(self):
+        oid = store.create_org("Apps Two"); store.add_workplace(oid, "Main", 1)
+        with self.assertRaises(ValueError): store.record_stats(oid, "Main", 1, 0, 0, 0, 0, app="other")
+        with self.assertRaises(ValueError): store.activity(30, "other")
