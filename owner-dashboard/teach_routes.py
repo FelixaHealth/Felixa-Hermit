@@ -208,6 +208,11 @@ def post(h, p: str, who):
             h._err(400, str(e) if isinstance(e, ValueError) else "Bad request"); return True
         store.audit(who[0], "teach.gold", None, "set" if (b.get("gold") or b.get("mine")) else "cleared")
         h._json(200, {"ok": True, "gold_items": D.gold_count()}); return True
+    if p == "/api/teach/mail/test":        # owner only (checked above): one test mail from each sender, to the owner
+        import mailer
+        hermit = ("sent" if mailer.test(who[0]) else "failed") if mailer.enabled() else "off"
+        master = mailout.send(who[0], "Test e-mail from Hermit Master", f"This is a test e-mail from Hermit Master, sent from {config.MASTER_MAIL_FROM}.\n\nIf it reached you, rater invites and notices can be sent.\n", "test")
+        store.audit(who[0], "teach.mail.test", None, f"hermit={hermit} master={master}"); h._json(200, {"to": who[0], "hermit": hermit, "master": master}); return True
     if p == "/api/teach/outbox/clear" and config.CONTRIBUTE:
         n = mailout.clear_outbox(); store.audit(who[0], "teach.outbox.clear", None, str(n)); h._json(200, {"cleared": n}); return True
     if p == "/api/teach/settings":

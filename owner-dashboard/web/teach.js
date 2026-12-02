@@ -585,6 +585,7 @@ function outboxHTML(d) {
       <details><summary>Show the message</summary><pre class="mbody" tabindex="0">${esc(m.body)}</pre></details>
       <div class="racts"><button class="b chg" data-mcopy="${n}:body" aria-label="Copy the message &ldquo;${esc(m.subject)}&rdquo;">Copy message</button><button class="b chg" data-mcopy="${n}:to" aria-label="Copy the address ${esc(m.to)}">Copy address</button><button class="b chg" data-mcopy="${n}:subject" aria-label="Copy the subject">Copy subject</button></div></li>`).join("");
   return `<div class="trow"><b>Outbox</b><span>${box.length ? `<ul class="raterlist" aria-label="Mails waiting in the outbox">${items}</ul><button class="b chg" id="outclear">Clear the outbox</button>` : "<span>The outbox is empty.</span>"}
+    <button class="b chg" id="mailtest">Send me a test e-mail</button>
     <span class="sub">With no mail server set (HERMIT_SMTP_HOST), nothing is sent: each mail waits here so you can copy it. Invite mails hold a sign-in link, so clear them once you have sent them.</span></span></div>`;
 }
 function wireOutbox() {
@@ -599,6 +600,10 @@ function wireOutbox() {
     try { await navigator.clipboard.writeText(text); S.msg = "Copied."; } catch (e) { S.msg = "Could not copy. Open the message and select the text."; }
     const t = document.querySelector(".toast"); if (t) t.textContent = S.msg;
   }));
+  if ($("#mailtest")) $("#mailtest").onclick = async () => {
+    const W = { sent: "sent", failed: "failed", off: "off (HERMIT_SMTP_HOST, HERMIT_MAIL_FROM or HERMIT_PUBLIC_URL missing)", outbox: "kept in the outbox (no mail server set)" };
+    try { const d = await api("/api/teach/mail/test", {}); S.msg = "Test e-mails to " + d.to + ". Hermit: " + (W[d.hermit] || d.hermit) + ". Hermit Master: " + (W[d.master] || d.master) + "."; await loadTools(); } catch (e) { S.msg = e.message; render(); }
+  };
   if ($("#outclear")) $("#outclear").onclick = async () => { if (!confirm("Clear the outbox? Mails that were not sent are deleted.")) return; try { const d = await api("/api/teach/outbox/clear", {}); S.msg = "Cleared " + d.cleared + (d.cleared === 1 ? " mail." : " mails."); await loadTools(); } catch (e) { S.msg = e.message; render(); } };
 }
 function ratersHTML(d) {
