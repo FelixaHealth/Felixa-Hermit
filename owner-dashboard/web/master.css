@@ -2,7 +2,7 @@
 body.master{--bg:#070605;--p1:#100e0b;--p2:#17140f;--line:rgba(255,194,26,.16);--line2:rgba(255,194,26,.34);--ink:#f5efe4;--muted:#b3a995;--ink3:#7d7464;--gold:#ffc21a;--org:#ff8a1f;--navy:#ffc21a;--ok:#3ddc84;--bad:#ff5a4d;--warn:#ffb020;
  --grad:linear-gradient(180deg,#fff0a0 0%,#ffc21a 45%,#ff7a1f 100%);background:radial-gradient(900px 260px at 50% -80px,rgba(255,138,31,.16),transparent 70%),var(--bg);color:var(--ink);font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
 body.master header{background:rgba(10,8,6,.88);border-bottom:1px solid var(--line);padding:8px 18px;gap:12px;position:sticky;top:0;z-index:20}
-.brandm{display:flex;align-items:center;gap:10px}.brandm img{width:40px;height:40px;border-radius:50%;display:block;box-shadow:0 0 18px rgba(255,170,30,.35)}
+.brandm{display:flex;align-items:center;gap:10px}.brandm img{width:auto;height:38px;display:block;filter:drop-shadow(0 0 10px rgba(255,170,30,.4))}
 .brandm span{display:block;font-size:10.5px;letter-spacing:.3em;color:var(--gold);text-transform:uppercase;margin-bottom:2px}
 .brandm b{display:block;font:800 19px/1 "Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .mtabs{display:flex;gap:4px;margin-left:16px}
@@ -108,3 +108,13 @@ body.master .person .dot{width:9px;height:9px;flex:none;margin-right:6px}
 .aisign{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,138,31,.5);background:#17110a}
 .aisign[hidden]{display:none}.aisign input{height:28px;min-width:220px;flex:1;max-width:360px;border:1px solid var(--line2);background:var(--p2);color:var(--ink);border-radius:8px;padding:0 10px;font:inherit}
 .aisign a.ibtn{display:inline-flex;align-items:center;text-decoration:none}.aisign .grow{flex:1}
+
+/* The side menu already carries the signed-in address and Sign out (Settings), so the header drops them: no sideways scroll beside the menu at tablet width. */
+body.hasmenu.master header{flex-wrap:wrap}
+body.hasmenu.master header .who,body.hasmenu.master header #out{display:none}
+/* The view tabs scroll inside their own row instead of pushing the page sideways on a small phone. */
+.mtabs{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.mtabs::-webkit-scrollbar{display:none}
+/* the Apps view heading (was an inline style, which the page's content policy blocks) */
+#app-name{margin:0;font-size:20px}
+@media(max-width:420px){.fgrid3{grid-template-columns:minmax(0,1fr) 76px 76px;gap:8px}.colh{font-size:10px}}

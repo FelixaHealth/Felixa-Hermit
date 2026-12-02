@@ -16,6 +16,7 @@ if { [ -n "$TS_AUTHKEY" ] || [ -n "$TS_OLLAMA_HOST" ]; } && command -v tailscale
   ( while true; do tailscaled --tun=userspace-networking --socks5-server=127.0.0.1:1055 --state="$HERMIT_DATA/tailscale/state" --socket=/tmp/tailscaled.sock >/tmp/tailscaled.log 2>&1; sleep 3; done ) &
   # With TS_AUTHKEY it joins by itself. Without it, the sign-in link is written to the log ("To authenticate, visit: ..."): open it once and approve; the login is kept on the volume.
   ( sleep 5; if [ -n "$TS_AUTHKEY" ]; then tailscale --socket=/tmp/tailscaled.sock up --authkey="$TS_AUTHKEY" --hostname="${TS_HOSTNAME:-hermit-railway}" --accept-dns=false 2>&1; else tailscale --socket=/tmp/tailscaled.sock up --hostname="${TS_HOSTNAME:-hermit-railway}" --accept-dns=false 2>&1; fi | while IFS= read -r l; do echo "tailscale: $l"; done ) &
+  ( sleep 45; tailscale --socket=/tmp/tailscaled.sock status 2>&1 | while IFS= read -r l; do echo "tailscale status: $l"; done ) &
   if [ -n "$TS_OLLAMA_HOST" ]; then
     ( while true; do python3 "$APP_ROOT/railway/ts_forward.py" 11434 "$TS_OLLAMA_HOST" "${TS_OLLAMA_PORT:-11434}" 1055; sleep 3; done ) &
   fi

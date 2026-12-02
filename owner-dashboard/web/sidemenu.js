@@ -1,4 +1,4 @@
-/* The side menu of the owner screens: Hermit Master, Training Lab, Settings (Change password, Sign out).
+/* The side menu of the owner screens: Hermit Master, Training Lab (Home, Play, Rate chats, and for the owner Chats and raters and Results), Settings (Change password, Sign out).
    One script for both pages. It folds to icons (the choice is kept in this browser) and on a phone it is a drawer behind a Menu button.
    What it shows comes from /api/me: the owner sees Hermit Master and the Training Lab, a rater sees only the Training Lab, anyone else sees the dashboard.
    Nothing here changes what a person is allowed to do: the server still decides every request. */
@@ -26,6 +26,16 @@
     chev: "M9 6l6 6-6 6",
     fold: "M15 6l-6 6 6 6",
     burger: "M4 7h16M4 12h16M4 17h16",
+    home: "M4 11l8-7 8 7M6 9.5V20h4v-6h4v6h4V9.5",
+    play: "M8 5v14l11-7z",
+    rate: "M5 4h14v16H5zM8.5 9.5l1.5 1.5 3-3M8.5 16h7",
+    people: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .6 3.200 2.400 3.500 5.200",
+    bars: "M5 20v-7M12 20V5M19 20v-10M3 20h18",
+    price: "M3 12V4h8l10 10-8 8zM7.5 8.5h.01",
+    chip: "M7 7h10v10H7zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4",
+    down: "M12 3v12M7 10l5 5 5-5M4 20h16",
+    window: "M4 5h16v14H4zM4 9.5h16",
+    ghost: "M5 21V11a7 7 0 0 1 14 0v10l-3-2-2 2-2-2-2 2-2-2zM9.5 11h.01M14.5 11h.01",
   };
   const here = () => { const p = location.pathname.replace(/\/index\.html$/, "/"); return { page: p === "/teach.html" ? "lab" : p === "/" ? "master" : "", hash: location.hash.slice(1) }; };
 
@@ -35,16 +45,16 @@
   function build() {
     const owner = !!(me && (me.is_owner || me.owner)), teacher = !!(me && me.teacher);
     const groups = [];
-    if (owner) groups.push({ k: "master", label: "Hermit Master", icon: ICON.master, href: "/", items: [["master", "Master", "/#master"], ["price", "Price", "/#price"], ["models", "Models", "/#models"], ["distribution", "Distribution", "/#distribution"]] });
+    if (owner) groups.push({ k: "master", label: "Master", icon: ICON.master, href: "/", items: [["master", "Master", "/#master", ICON.master], ["price", "Price", "/#price", ICON.price], ["models", "Models", "/#models", ICON.chip], ["distribution", "Distribution", "/#distribution", ICON.down]] });
     else groups.push({ k: "master", label: "Dashboard", icon: ICON.master, href: "/", items: [] });
-    if (owner) groups.push({ k: "apps", label: "Apps", icon: ICON.apps, items: [{ act: "hermitapp", icon: ICON.apps, label: "Hermit app" }, { act: "comm", icon: ICON.apps, label: "Community Health (soon)" }] });      // the customer apps: Hermit opens as an organization, Community Health is not online yet
-    if (owner) groups.push({ k: "lab", label: "Training Lab", icon: ICON.lab, href: "/teach.html", items: [["overview", "Overview", "/teach.html#overview"], ["rate", "Rate chats", "/teach.html#rate"], ["play", "Play", "/teach.html#play"], ["dashboard", "Teaching dashboard", "/teach.html#dashboard"]] });
-    else if (teacher) groups.push({ k: "lab", label: "Training Lab", icon: ICON.lab, href: "/teach.html", items: [["rate", "Rate chats", "/teach.html#rate"], ["play", "Play", "/teach.html#play"]] });
+    if (owner) groups.push({ k: "apps", label: "Apps", icon: ICON.apps, items: [["hermit", "Hermit app", "/#app-hermit", ICON.window], ["phantom", "Felixa Phantom", "/#app-phantom", ICON.ghost]] });      // the customer apps: Hermit opens as an organization, Felixa Phantom is not online yet
+    if (owner) groups.push({ k: "lab", label: "Training Lab", icon: ICON.lab, href: "/teach.html", items: [["overview", "Home", "/teach.html#overview", ICON.home], ["play", "Play", "/teach.html#play", ICON.play], ["rate", "Rate chats", "/teach.html#rate", ICON.rate], ["data", "Chats and raters", "/teach.html#data", ICON.people], ["dashboard", "Results", "/teach.html#dashboard", ICON.bars]] });
+    else if (teacher) groups.push({ k: "lab", label: "Training Lab", icon: ICON.lab, href: "/teach.html", items: [["overview", "Home", "/teach.html#overview", ICON.home], ["play", "Play", "/teach.html#play", ICON.play], ["rate", "Rate chats", "/teach.html#rate", ICON.rate]] });
     if (!owner && !(me && me.orgs && me.orgs.length) && teacher) groups.shift();      // a rater who has no organization sees only the Training Lab
 
     const aside = el("aside", { class: "hsm", id: "hsm", "aria-label": "Side menu" });
     const fold = el("button", { class: "hsm-fold", type: "button", "aria-expanded": "true", "aria-controls": "hsm-nav", "aria-label": "Fold the menu", title: "Fold the menu" }, svg(ICON.fold));
-    aside.append(el("div", { class: "hsm-top" }, el("img", { src: "/hermit-emblem.png", alt: "", width: "32", height: "32" }), el("span", { class: "hsm-brand" }, el("small", {}, "Felixa"), el("b", {}, "Hermit")), fold));
+    aside.append(el("div", { class: "hsm-top" }, (here().page === "lab" ? el("img", { src: "/icons/teach-192.png", alt: "", width: "38", height: "38", class: "hsm-logo round" }) : el("img", { src: "/felixa-f.png", alt: "", width: "26", height: "32", class: "hsm-logo" })), el("span", { class: "hsm-brand" }, el("small", {}, "Felixa"), el("b", {}, here().page === "lab" ? "Training Lab" : "Master")), fold));
 
     const ul = el("ul", {}), nav = el("nav", { class: "hsm-nav", id: "hsm-nav", "aria-label": "Main" }, ul);
     const mkGroup = (id, label, icon, items, href) => {
@@ -55,12 +65,12 @@
       const sub = el("ul", { class: "hsm-sub", id: sid }); if (!open) sub.hidden = true;
       for (const it of items) {
         if (it.act) sub.append(el("li", {}, el("button", { class: "hsm-i", type: "button", "data-act": it.act }, svg(it.icon, "ic"), el("span", { class: "tx" }, it.label))));
-        else sub.append(el("li", {}, el("a", { class: "hsm-i", href: it[2], "data-k": id + ":" + it[0] }, el("span", { class: "tx" }, it[1]))));
+        else sub.append(el("li", {}, el("a", { class: "hsm-i", href: it[2], "data-k": id + ":" + it[0] }, it[3] ? svg(it[3], "ic") : "", el("span", { class: "tx" }, it[1]))));
       }
       li.append(b, sub); ul.append(li);
     };
     for (const g of groups) mkGroup(g.k, g.label, g.icon, g.items, g.href);
-    mkGroup("settings", "Settings", ICON.gear, [{ act: "pw", icon: ICON.key, label: "Change password" }, { act: "out", icon: ICON.out, label: "Sign out" }]);
+    mkGroup("settings", "Settings", ICON.gear, [{ act: "face", icon: ICON.key, label: "Face ID login" }, { act: "pw", icon: ICON.key, label: "Change password" }, { act: "out", icon: ICON.out, label: "Sign out" }]);
     aside.append(nav);
     if (me && me.email) aside.append(el("div", { class: "hsm-who", title: me.email }, me.email));
     return aside;
@@ -70,13 +80,14 @@
     const h = here();
     menu.querySelectorAll("[aria-current]").forEach((n) => n.removeAttribute("aria-current"));
     menu.querySelectorAll(".here").forEach((n) => n.classList.remove("here"));
-    const want = h.page === "lab" ? (h.hash === "dashboard" ? "lab:dashboard" : h.hash === "play" || h.hash === "round" ? "lab:play" : h.hash === "rate" ? "lab:rate" : "lab:overview")
+    const RESULTS = ["dashboard", "accuracy", "marks", "models", "study"];
+    const want = h.page === "master" && h.hash.startsWith("app-") ? "apps:" + h.hash.slice(4) : h.page === "lab" ? (RESULTS.includes(h.hash) ? "lab:dashboard" : h.hash === "play" ? "lab:play" : h.hash === "rate" ? "lab:rate" : h.hash === "data" ? "lab:data" : "lab:overview")
       : h.page === "master" ? "master:" + (["price", "models", "distribution"].includes(h.hash) ? h.hash : "master") : "";
     let a = want && menu.querySelector(`a[data-k="${want}"]`);
-    if (!a && h.page === "lab") a = menu.querySelector('a[data-k="lab:rate"]');                  // a rater has no Overview
+    if (!a && h.page === "lab") a = menu.querySelector('a[data-k="lab:overview"]');                // a rater has no Results or Chats and raters: those routes open Home
     if (!a && h.page) a = menu.querySelector(`a[data-k="${h.page}"]`);
     if (a) { a.setAttribute("aria-current", "page"); const g = a.closest("li[data-g]"); const gb = g && g.parentElement.closest("li[data-g]"); const grp = gb || g; if (grp) { const b = grp.querySelector(":scope > button.hsm-i"); if (b) b.classList.add("here"); if (b && !(b.getAttribute("aria-expanded") === "true") && groupsOpen[b.dataset.g] === undefined) setGroup(b, true); } }
-    root.classList.toggle("hsm-noburger", h.page === "lab" && (h.hash === "play" || h.hash === "round"));      // the Play screens have their own controls on a phone
+    // the Menu button is hidden by the Training Lab itself while a round is on (html.hsm-noburger): the round has its own close button
   }
 
   function setGroup(btn, open) {
@@ -128,13 +139,13 @@
   }
   async function openAsDialog() {                          // "Open as...": pick an organization; the Hermit app opens in a new tab signed in as it (an owner preview, counted for that organization)
     let d = document.getElementById("hsm-open"); if (d) d.remove();
-    const msg = el("p", { class: "msg", role: "status", "aria-live": "polite" }, "Loading organizations…"), list = el("div", { class: "hsm-opts" });
+    const msg = el("p", { class: "msg hk-busy", role: "status", "aria-live": "polite" }, "Loading organizations…"), list = el("div", { class: "hsm-opts" });
     const close = el("button", { type: "button" }, "Close");
     d = el("dialog", { class: "hsm-dlg", id: "hsm-open", "aria-labelledby": "hsm-open-h" }, el("h2", { id: "hsm-open-h" }, "Open the Hermit app as…"), list, msg, el("div", { class: "row" }, close));
     document.body.append(d); close.onclick = () => d.close(); d.addEventListener("close", () => d.remove()); d.showModal();
     try {
       const r = await fetch("/api/overview", { credentials: "same-origin" }); if (!r.ok) throw new Error("Could not load organizations."); const orgs = (await r.json()).organizations || [];
-      msg.textContent = orgs.length ? "Your use counts for that organization." : "No organizations yet. Create one in Hermit Master first.";
+      msg.className = "msg"; msg.textContent = orgs.length ? "Your use counts for that organization." : "No organizations yet. Create one in Hermit Master first.";
       for (const o of orgs) {
         const b = el("button", { type: "button", class: "opt" }, o.name);
         b.onclick = async () => {
@@ -149,6 +160,33 @@
       }
     } catch (er) { msg.className = "msg err"; msg.textContent = er.message; }
   }
+  window.hermitOpenAs = openAsDialog;                       // the Hermit app's dashboard has an Open the app as... button
+  const B64 = { enc: (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), dec: (t) => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)) };
+  async function faceDialog() {                              // Face ID, Touch ID or Windows Hello: add this device, see the devices, remove one
+    let d = document.getElementById("hsm-face"); if (d) d.remove();
+    const msg = el("p", { class: "msg", role: "status", "aria-live": "polite" }), list = el("div", { class: "hsm-opts" }), close = el("button", { type: "button" }, "Close");
+    const add = el("button", { class: "go", type: "button" }, "Add this device");
+    d = el("dialog", { class: "hsm-dlg", id: "hsm-face", "aria-labelledby": "hsm-face-h" }, el("h2", { id: "hsm-face-h" }, "Face ID login"), el("p", {}, "Sign in with your face or fingerprint. The device checks you; Master keeps only a public key, never a picture."), list, msg, el("div", { class: "row" }, close, add));
+    document.body.append(d); close.onclick = () => d.close(); d.addEventListener("close", () => d.remove()); d.showModal();
+    const api = async (u, body) => { const r = await fetch(u, { method: body ? "POST" : "GET", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Something went wrong"); return j; };
+    const show = (keys) => { list.replaceChildren(...(keys.length ? keys.map((k) => { const b = el("button", { type: "button", class: "opt", title: "Remove this device" }, k.label + "  ·  remove"); b.onclick = async () => { try { show((await api("/api/passkey/remove", { id: k.id })).keys); msg.textContent = "Removed."; } catch (e) { msg.className = "msg err"; msg.textContent = e.message; } }; return b; }) : [el("span", {}, "No device added yet.")])); };
+    try { show((await api("/api/passkey/list")).keys); } catch (e) { msg.className = "msg err"; msg.textContent = e.message; }
+    if (!window.PublicKeyCredential) { add.disabled = true; msg.textContent = "This browser cannot use Face ID or passkeys."; }
+    add.onclick = async () => {
+      add.disabled = true; msg.className = "msg"; msg.textContent = "";
+      try {
+        const o = await api("/api/passkey/register/options", {});
+        let cred;
+        try { cred = await navigator.credentials.create({ publicKey: { challenge: B64.dec(o.challenge), rp: o.rp, user: { id: B64.dec(o.user.id), name: o.user.name, displayName: o.user.displayName }, pubKeyCredParams: o.pubKeyCredParams, timeout: o.timeout, attestation: "none", authenticatorSelection: o.authenticatorSelection, excludeCredentials: o.excludeCredentials.map((c) => ({ type: "public-key", id: B64.dec(c.id) })) } }); }
+        catch (e) { throw new Error("Face ID was cancelled or is not set up on this device."); }
+        const r = cred.response, ua = navigator.userAgent, label = /iPhone|iPad/.test(ua) ? "iPhone or iPad" : /Android/.test(ua) ? "Android phone" : /Mac/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows PC" : "This device";
+        const j = await api("/api/passkey/register", { ticket: o.ticket, id: cred.id, clientDataJSON: B64.enc(r.clientDataJSON), attestationObject: B64.enc(r.attestationObject), label });
+        try { localStorage.setItem("hermit.face", "1"); } catch (e) {}
+        show(j.keys); msg.className = "msg ok"; msg.textContent = "Done. Next time press Sign in with Face ID.";
+      } catch (e) { msg.className = "msg err"; msg.textContent = e.message; }
+      add.disabled = false;
+    };
+  }
   async function signOut() {
     try { await fetch("/api/logout", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: "{}" }); } catch (e) { /* the sign-in page follows anyway */ }
     location.href = "/login.html";
@@ -159,9 +197,8 @@
       const b = e.target.closest("button,a"); if (!b || !menu.contains(b)) return;
       if (b.classList.contains("hsm-fold")) { setFolded(!root.classList.contains("hsm-folded")); return; }
       if (b.dataset.act === "pw") { if (mobile()) openDrawer(false); passwordDialog(); return; }
+      if (b.dataset.act === "face") { if (mobile()) openDrawer(false); faceDialog(); return; }
       if (b.dataset.act === "out") { signOut(); return; }
-      if (b.dataset.act === "hermitapp") { if (mobile()) openDrawer(false); openAsDialog(); return; }
-      if (b.dataset.act === "comm") return;
       if (b.matches("button.hsm-i[aria-controls]")) {
         if (root.classList.contains("hsm-folded") && !mobile()) { setFolded(false); setGroup(b, true); saveGroups(); return; }
         setGroup(b, b.getAttribute("aria-expanded") !== "true"); saveGroups(); return;
@@ -177,7 +214,7 @@
         if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
       }
     });
-    window.addEventListener("hashchange", mark);
+    window.addEventListener("hashchange", mark); window.addEventListener("hermit:route", mark);
     window.matchMedia("(max-width: 800px)").addEventListener("change", () => openDrawer(false));
   }
 
@@ -190,7 +227,7 @@
     const burger = el("button", { class: "hsm-burger", id: "hsm-burger", type: "button", "aria-label": "Open the menu", "aria-expanded": "false", "aria-controls": "hsm" }, svg(ICON.burger));
     const back = el("div", { class: "hsm-back" }); back.addEventListener("click", () => openDrawer(false));
     burger.addEventListener("click", () => openDrawer(true));
-    document.body.append(back, burger, menu);
+    const skip = document.querySelector("a.skip"); if (skip) skip.after(back, burger, menu); else document.body.prepend(back, burger, menu);      // the menu comes first in the tab order, after the skip link
     const f = root.classList.contains("hsm-folded"); const fb = menu.querySelector(".hsm-fold"); fb.setAttribute("aria-expanded", String(!f)); if (f) { fb.setAttribute("aria-label", "Unfold the menu"); fb.title = "Unfold the menu"; }
     wire(); mark();
   }
