@@ -31,3 +31,27 @@ class Open(unittest.TestCase):
         h = Stub(); gateway._open(h, "t=" + t); self.assertEqual(h.sent[1], "/login.html")
 
 if __name__ == "__main__": unittest.main()
+
+
+class Testers(unittest.TestCase):
+    def setUp(self):
+        self.org = store.create_org("Tester Co")
+
+    def test_the_switch_is_off_by_default_and_remembered(self):
+        self.assertFalse(store.test_readers(self.org))
+        store.set_test_readers(self.org, True); self.assertTrue(store.test_readers(self.org))
+        store.set_test_readers(self.org, False); self.assertFalse(store.test_readers(self.org))
+
+    def test_testers_get_only_the_three_readers(self):
+        import engine_connector as ec
+        from unittest import mock
+        eng = {"engines": [{"key": "claude_cli", "available": True}, {"key": "ollama", "available": True}, {"key": "rules", "available": True}, {"key": "openai", "available": True}]}
+        with mock.patch.object(ec, "_get", return_value=eng), mock.patch.object(ec, "_engine", side_effect=lambda k: {"key": k}), \
+             mock.patch.object(ec, "login_status", return_value={"logged_in": True}), mock.patch.dict(os.environ, {"HERMIT_CLAUDE_LOGIN": "1"}):
+            self.assertEqual(ec.tester_reader("claude_cli"), ("claude_login", {"key": "claude_cli"}))
+            self.assertEqual(ec.tester_reader("ollama")[0], "hermit_engine"); self.assertEqual(ec.tester_reader("rules")[0], "word_rules")
+            self.assertIsNone(ec.tester_reader("openai")); self.assertIsNone(ec.tester_reader("anthropic")); self.assertIsNone(ec.tester_reader(None))
+        with mock.patch.object(ec, "_get", return_value=eng), mock.patch.object(ec, "login_status", return_value={"logged_in": False}), mock.patch.dict(os.environ, {"HERMIT_CLAUDE_LOGIN": "1"}):
+            self.assertIsNone(ec.tester_reader("claude_cli"))                    # signed out: no pick, the owner's reader stays
+        with mock.patch.object(ec, "_get", return_value=eng), mock.patch.object(ec, "login_status", return_value={"logged_in": True}), mock.patch.dict(os.environ, {"HERMIT_CLAUDE_LOGIN": "0"}):
+            self.assertIsNone(ec.tester_reader("claude_cli"))                    # switched off by the owner

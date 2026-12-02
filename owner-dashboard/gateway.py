@@ -286,8 +286,11 @@ def _analyse(h, org, target):
     except Exception: return _msg(h, 400, "bad_request", "That request could not be read.")
     if not isinstance(req, dict) or not _owns(org, str(req.get("upload_id", ""))): return _msg(h, 404, "not_found", "There is no such upload.")
     label, engine = engine_connector.reader_for_app()
+    if store.test_readers(org):                                      # a testing organization: its people may pick the Claude login (the owner switched it on), the Hermit engine or the word rules
+        pick = engine_connector.tester_reader((req.get("engine") or {}).get("key") if isinstance(req.get("engine"), dict) else None)
+        if pick: label, engine = pick
     if not engine: return _msg(h, 503, "engine_down", "Reading is not available right now. Try again in a minute.")
-    req["engine"] = engine                                           # the owner's reader, whatever the page asked for
+    req["engine"] = engine                                           # the owner's reader (or a tester's pick), whatever the page asked for
     def started(st, d):
         if st < 300 and isinstance(d, dict):
             _add(org, d)

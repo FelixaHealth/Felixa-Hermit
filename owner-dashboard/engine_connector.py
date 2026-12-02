@@ -92,6 +92,16 @@ def reader_for_app():
     if not st["engine"]: return None, None
     return st["engine"], _engine(KEYS[st["engine"]])
 
+def tester_reader(key):
+    """(label, engine object) for a testing organization's pick, or None. Only the Claude login (when the owner switched it on and it is signed in), the Hermit engine and the word rules; never a key-based API."""
+    want = {"claude_cli": "claude_login", "ollama": "hermit_engine", "rules": "word_rules"}.get(key)
+    if not want: return None
+    try: engines = {e["key"]: e for e in _get("/api/options", 3)["engines"]}
+    except Exception: return None
+    ok = {"claude_login": _claude_login_on() and bool(engines.get("claude_cli", {}).get("available")) and login_status("claude_login")["logged_in"],
+          "hermit_engine": bool(engines.get("ollama", {}).get("available")), "word_rules": True}[want]
+    return (want, _engine(KEYS[want])) if ok else None
+
 def analyse(org_id, workplace, filename, data, days=None, timeout=1800):
     """Runs one chat through the engine and records numbers for the workplace. Returns the numbers. The chat text is never stored."""
     st = status()

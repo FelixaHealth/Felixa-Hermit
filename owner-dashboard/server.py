@@ -231,7 +231,12 @@ class H(BaseHTTPRequestHandler):
             if m:
                 who = self._who(); role = self._role(who, m.group(1)) if who else None
                 if role not in ("owner", "admin"): return self._err(404 if not role else 403, "Not found" if not role else "Only an admin can do this")
-                if self._body().get("action") != "new": return self._err(400, "Nothing to change")
+                b = self._body()
+                if b.get("action") == "testing":                                  # the platform owner marks a testing organization
+                    if not who[1]: return self._err(403, "Only the platform owner can do this")
+                    store.set_test_readers(m.group(1), bool(b.get("on"))); store.audit(who[0], "testing.on" if b.get("on") else "testing.off", m.group(1), None)
+                    return self._json(200, {"testing": store.test_readers(m.group(1))})
+                if b.get("action") != "new": return self._err(400, "Nothing to change")
                 new = store.regenerate_app_code(m.group(1)); store.audit(who[0], "appaccess.new", m.group(1), None)
                 return self._json(200, {**self._appaccess(who[0], m.group(1), quiet=True), "code": new["code"]})
             m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/remind", p)
@@ -374,7 +379,7 @@ class H(BaseHTTPRequestHandler):
         made = store.app_code(org, create=False) is None
         code = store.app_code(org, create=True)
         if made and not quiet: store.audit(actor, "appaccess.create", org, None)
-        return {"enabled": gateway.enabled(), "url": os.environ.get("HERMIT_APP_URL", ""), "code": code}
+        return {"enabled": gateway.enabled(), "url": os.environ.get("HERMIT_APP_URL", ""), "code": code, "testing": store.test_readers(org)}
 
     def _org_open(self, org):
         """Owner only: a 2-minute link that opens the Hermit app signed in as this organization (an owner preview; the organization's counts include it)."""

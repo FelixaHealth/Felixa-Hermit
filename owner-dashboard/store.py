@@ -57,6 +57,7 @@ def conn():
     if "trial_end" not in ocols: c.execute("ALTER TABLE orgs ADD COLUMN trial_end INTEGER")
     if "cap_cents" not in ocols: c.execute("ALTER TABLE orgs ADD COLUMN cap_cents INTEGER NOT NULL DEFAULT 0")
     if "share_teaching" not in ocols: c.execute("ALTER TABLE orgs ADD COLUMN share_teaching INTEGER NOT NULL DEFAULT 0")
+    if "test_readers" not in ocols: c.execute("ALTER TABLE orgs ADD COLUMN test_readers INTEGER NOT NULL DEFAULT 0")      # a testing organization: its people may pick the Claude login in the app
     for col, ddl in (("app_code_hash", "TEXT"), ("app_code_enc", "TEXT"), ("app_code_gen", "INTEGER NOT NULL DEFAULT 0")):      # the access code of the Hermit app, one per organization
         if col not in ocols: c.execute(f"ALTER TABLE orgs ADD COLUMN {col} {ddl}")
     for tbl, pk in (("keys", "id"), ("org_sources", "rowid")):              # keys saved before encryption existed are encrypted now
@@ -776,6 +777,14 @@ def org_for_app_code(code):
     with db() as c:
         o = c.execute("SELECT id, app_code_gen g FROM orgs WHERE app_code_hash=?", (_code_hash(code),)).fetchone()
     return (o["id"], o["g"]) if o else None
+
+def test_readers(org_id):
+    with db() as c:
+        o = c.execute("SELECT test_readers t FROM orgs WHERE id=?", (str(org_id or ""),)).fetchone()
+    return bool(o and o["t"])
+
+def set_test_readers(org_id, on):
+    with db() as c: c.execute("UPDATE orgs SET test_readers=? WHERE id=?", (1 if on else 0, org_id))
 
 def app_code_generation(org_id):
     with db() as c:
