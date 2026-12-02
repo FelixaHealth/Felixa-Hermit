@@ -26,6 +26,16 @@
     chev: "M9 6l6 6-6 6",
     fold: "M15 6l-6 6 6 6",
     burger: "M4 7h16M4 12h16M4 17h16",
+    home: "M4 11l8-7 8 7M6 9.5V20h4v-6h4v6h4V9.5",
+    play: "M8 5v14l11-7z",
+    rate: "M5 4h14v16H5zM8.5 9.5l1.5 1.5 3-3M8.5 16h7",
+    people: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .6 3.200 2.400 3.500 5.200",
+    bars: "M5 20v-7M12 20V5M19 20v-10M3 20h18",
+    price: "M3 12V4h8l10 10-8 8zM7.5 8.5h.01",
+    chip: "M7 7h10v10H7zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4",
+    down: "M12 3v12M7 10l5 5 5-5M4 20h16",
+    window: "M4 5h16v14H4zM4 9.5h16",
+    ghost: "M5 21V11a7 7 0 0 1 14 0v10l-3-2-2 2-2-2-2 2-2-2zM9.5 11h.01M14.5 11h.01",
   };
   const here = () => { const p = location.pathname.replace(/\/index\.html$/, "/"); return { page: p === "/teach.html" ? "lab" : p === "/" ? "master" : "", hash: location.hash.slice(1) }; };
 
@@ -35,16 +45,16 @@
   function build() {
     const owner = !!(me && (me.is_owner || me.owner)), teacher = !!(me && me.teacher);
     const groups = [];
-    if (owner) groups.push({ k: "master", label: "Master", icon: ICON.master, href: "/", items: [["master", "Master", "/#master"], ["price", "Price", "/#price"], ["models", "Models", "/#models"], ["distribution", "Distribution", "/#distribution"]] });
+    if (owner) groups.push({ k: "master", label: "Master", icon: ICON.master, href: "/", items: [["master", "Master", "/#master", ICON.master], ["price", "Price", "/#price", ICON.price], ["models", "Models", "/#models", ICON.chip], ["distribution", "Distribution", "/#distribution", ICON.down]] });
     else groups.push({ k: "master", label: "Dashboard", icon: ICON.master, href: "/", items: [] });
-    if (owner) groups.push({ k: "apps", label: "Apps", icon: ICON.apps, items: [["hermit", "Hermit app", "/#app-hermit"], ["phantom", "Felixa Phantom", "/#app-phantom"]] });      // the customer apps: Hermit opens as an organization, Felixa Phantom is not online yet
-    if (owner) groups.push({ k: "lab", label: "Training Lab", icon: ICON.lab, href: "/teach.html", items: [["overview", "Home", "/teach.html#overview"], ["play", "Play", "/teach.html#play"], ["rate", "Rate chats", "/teach.html#rate"], ["data", "Chats and raters", "/teach.html#data"], ["dashboard", "Results", "/teach.html#dashboard"]] });
-    else if (teacher) groups.push({ k: "lab", label: "Training Lab", icon: ICON.lab, href: "/teach.html", items: [["overview", "Home", "/teach.html#overview"], ["play", "Play", "/teach.html#play"], ["rate", "Rate chats", "/teach.html#rate"]] });
+    if (owner) groups.push({ k: "apps", label: "Apps", icon: ICON.apps, items: [["hermit", "Hermit app", "/#app-hermit", ICON.window], ["phantom", "Felixa Phantom", "/#app-phantom", ICON.ghost]] });      // the customer apps: Hermit opens as an organization, Felixa Phantom is not online yet
+    if (owner) groups.push({ k: "lab", label: "Training Lab", icon: ICON.lab, href: "/teach.html", items: [["overview", "Home", "/teach.html#overview", ICON.home], ["play", "Play", "/teach.html#play", ICON.play], ["rate", "Rate chats", "/teach.html#rate", ICON.rate], ["data", "Chats and raters", "/teach.html#data", ICON.people], ["dashboard", "Results", "/teach.html#dashboard", ICON.bars]] });
+    else if (teacher) groups.push({ k: "lab", label: "Training Lab", icon: ICON.lab, href: "/teach.html", items: [["overview", "Home", "/teach.html#overview", ICON.home], ["play", "Play", "/teach.html#play", ICON.play], ["rate", "Rate chats", "/teach.html#rate", ICON.rate]] });
     if (!owner && !(me && me.orgs && me.orgs.length) && teacher) groups.shift();      // a rater who has no organization sees only the Training Lab
 
     const aside = el("aside", { class: "hsm", id: "hsm", "aria-label": "Side menu" });
     const fold = el("button", { class: "hsm-fold", type: "button", "aria-expanded": "true", "aria-controls": "hsm-nav", "aria-label": "Fold the menu", title: "Fold the menu" }, svg(ICON.fold));
-    aside.append(el("div", { class: "hsm-top" }, (here().page === "lab" ? el("img", { src: "/icons/teach-192.png", alt: "", width: "32", height: "32", class: "hsm-logo round" }) : el("img", { src: "/felixa-f.png", alt: "", width: "26", height: "32", class: "hsm-logo" })), el("span", { class: "hsm-brand" }, el("small", {}, "Felixa"), el("b", {}, here().page === "lab" ? "Training Lab" : "Master")), fold));
+    aside.append(el("div", { class: "hsm-top" }, (here().page === "lab" ? el("img", { src: "/icons/teach-192.png", alt: "", width: "38", height: "38", class: "hsm-logo round" }) : el("img", { src: "/felixa-f.png", alt: "", width: "26", height: "32", class: "hsm-logo" })), el("span", { class: "hsm-brand" }, el("small", {}, "Felixa"), el("b", {}, here().page === "lab" ? "Training Lab" : "Master")), fold));
 
     const ul = el("ul", {}), nav = el("nav", { class: "hsm-nav", id: "hsm-nav", "aria-label": "Main" }, ul);
     const mkGroup = (id, label, icon, items, href) => {
@@ -55,7 +65,7 @@
       const sub = el("ul", { class: "hsm-sub", id: sid }); if (!open) sub.hidden = true;
       for (const it of items) {
         if (it.act) sub.append(el("li", {}, el("button", { class: "hsm-i", type: "button", "data-act": it.act }, svg(it.icon, "ic"), el("span", { class: "tx" }, it.label))));
-        else sub.append(el("li", {}, el("a", { class: "hsm-i", href: it[2], "data-k": id + ":" + it[0] }, el("span", { class: "tx" }, it[1]))));
+        else sub.append(el("li", {}, el("a", { class: "hsm-i", href: it[2], "data-k": id + ":" + it[0] }, it[3] ? svg(it[3], "ic") : "", el("span", { class: "tx" }, it[1]))));
       }
       li.append(b, sub); ul.append(li);
     };

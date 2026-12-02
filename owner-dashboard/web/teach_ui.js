@@ -1,5 +1,5 @@
 /* Training Lab: the small drawing helpers every page shares. Icons, the progress ring, the streak flame, the level badge, the page header, the mascot and the confetti.
-   Everything is inline SVG or plain markup: no images beyond /hermit-emblem.png, no fonts, no inline style attributes (the page security policy blocks them).
+   Everything is inline SVG or plain markup: no images beyond the logo (/icons/teach-512.png), no fonts, no inline style attributes (the page security policy blocks them).
    Loaded first. It uses esc, S and TeachLab at the moment a function is called, never while this file loads. */
 const UI = (() => {
   if (typeof document === "undefined") return {};
@@ -48,7 +48,7 @@ const UI = (() => {
   /* The XP bar of the level. */
   const xpBar = (st) => `<div class="xp"><progress max="100" value="${st.pct}" aria-label="${st.next === null ? "Top level" : st.toNext + " XP to the next level"}"></progress><span>${st.next === null ? "Top level reached" : st.toNext + " XP to the next level"}</span></div>`;
   /* The hermit emblem in a soft halo. mood "hop" lets it bounce once; sparkles twinkle around it. */
-  const mascot = (size = 72, cls = "") => `<span class="mascot ${cls}" aria-hidden="true"><img src="/hermit-emblem.png" alt="" width="${size}" height="${size}">${["a", "b", "c"].map((k) => `<svg class="spk spk-${k}" width="14" height="14" viewBox="0 0 24 24"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></svg>`).join("")}</span>`;
+  const mascot = (size = 72, cls = "") => `<span class="mascot ${cls}" aria-hidden="true"><img src="/icons/teach-512.png" alt="" width="${size}" height="${size}">${["a", "b", "c"].map((k) => `<svg class="spk spk-${k}" width="14" height="14" viewBox="0 0 24 24"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></svg>`).join("")}</span>`;
   /* Confetti: spans placed and coloured by CSS (nth-child). Drawn only when motion is allowed; the CSS also hides it for people who asked for less motion. */
   const reduced = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const confetti = (n = 24) => (reduced() ? "" : `<div class="confetti" aria-hidden="true">${"<span></span>".repeat(n)}</div>`);

@@ -136,7 +136,7 @@ progress.prog{width:160px}
 .xp progress::-webkit-progress-value{background:var(--gold)}.xp progress::-moz-progress-bar{background:var(--gold)}
 .xp span{font-size:14px;color:var(--muted)}
 .mascot{position:relative;display:inline-grid;place-items:center;flex:none}
-.mascot img{display:block;border-radius:50%;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+.mascot img{display:block;border-radius:22%;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
 .mascot .spk{position:absolute;fill:var(--gold);opacity:.9}
 .mascot .spk-a{top:-2px;right:2px}.mascot .spk-b{bottom:6px;left:-6px;width:10px;height:10px}.mascot .spk-c{top:14px;left:-8px;width:8px;height:8px}
 @media (prefers-reduced-motion:no-preference){
