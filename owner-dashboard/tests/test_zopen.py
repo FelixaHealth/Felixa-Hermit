@@ -78,3 +78,15 @@ class PerApp(unittest.TestCase):
         oid = store.create_org("Alias Co"); store.add_workplace(oid, "Main", 1)
         c0 = store.activity(30, "phantom"); store.record_stats(oid, "Main", 3, 0, 0, 0, 0, app="community")
         self.assertEqual(store.activity(30, "phantom")["runs"] - c0["runs"], 1)
+
+
+class Renew(unittest.TestCase):
+    def test_a_session_in_use_renews_itself(self):
+        import time as _t
+        store.add_session("tok_renew", "renew@x.dev", 24 * 30)                           # 30 days
+        with store.db() as c: c.execute("UPDATE sessions SET expires=? WHERE token_hash='tok_renew'", (int(_t.time()) + 3 * 24 * 3600,))   # three days left
+        self.assertTrue(store.refresh_session("tok_renew", 24 * 30))
+        with store.db() as c: left = c.execute("SELECT expires FROM sessions WHERE token_hash='tok_renew'").fetchone()[0] - int(_t.time())
+        self.assertGreater(left, 29 * 24 * 3600)
+        self.assertFalse(store.refresh_session("tok_renew", 24 * 30))                    # used again at once: nothing to renew
+        self.assertFalse(store.refresh_session("no_such_token", 24))                     # an unknown token stays unknown

@@ -44,6 +44,7 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "no-referrer")
         if config.SECURE_COOKIE: self.send_header("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
         for k, v in headers: self.send_header(k, v)
+        if getattr(self, "_renew", None) and not any(k == "Set-Cookie" for k, _ in headers): self.send_header(*self._cookie(self._renew, min(config.SESSION_HOURS * 3600, 34560000)))      # the session was extended: the browser's cookie is renewed too (browsers keep a cookie 400 days at most)
         self.end_headers(); self.wfile.write(body)
 
     def _json(self, code, obj, headers=()):
@@ -57,7 +58,10 @@ class H(BaseHTTPRequestHandler):
 
     def _owner(self):
         t = self._token()
-        return store.session_email(auth.token_hash(t)) if t else None
+        if not t: return None
+        em = store.session_email(auth.token_hash(t))
+        if em and store.refresh_session(auth.token_hash(t), config.SESSION_HOURS): self._renew = t
+        return em
 
     def _who(self):
         """(email, is_owner, {org_id: role}) of the signed-in person, or None."""
@@ -585,7 +589,7 @@ class H(BaseHTTPRequestHandler):
         store.audit(email, "login")
         t = auth.new_token()
         store.add_session(auth.token_hash(t), email, config.SESSION_HOURS)
-        self._json(200, {"ok": True}, headers=[self._cookie(t, config.SESSION_HOURS * 3600)])
+        self._json(200, {"ok": True}, headers=[self._cookie(t, min(config.SESSION_HOURS * 3600, 34560000))])
 
     def _login(self):
         b = self._body(); email = str(b.get("email", "")).lower()[:200]; pw = str(b.get("password", ""))[:200]
