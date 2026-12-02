@@ -11,7 +11,7 @@ async function run(btn, fn) { document.querySelector('.ttl').classList.add('busy
 $('f1').addEventListener('submit', e => { e.preventDefault(); run(e.submitter, async () => {
   typed = {email: $('email').value.trim(), password: $('pw').value};
   const d = await post('/api/login', typed);
-  if (d.step === 'code') { ticket = d.ticket; $('f1').hidden = true; $('f2').hidden = false; decode($('title'), 'Check it is you'); $('code').focus(); }
+  if (d.step === 'code') { ticket = d.ticket; $('f1').hidden = true; $('f2').hidden = false; decode($('mh'), 'Check it is you'); $('code').focus(); }
   else { await remember(); location.href = '/'; }
 }); });
 $('f2').addEventListener('submit', e => { e.preventDefault(); run(e.submitter, async () => {
@@ -36,7 +36,7 @@ function decode(el, text, ms = 800) {
     slots.forEach(s => { if (s.done) return; if (Date.now() >= s.at) { s.done = true; s.c.textContent = s.ch; s.c.className = 'wch'; } else { left++; if (Math.random() < .55) s.c.textContent = rnd(); } });
     if (!left) clearInterval(timer); }, 45);
 }
-decode($('mh'), 'Master', 900); decode($('title'), 'Sign in', 700);
+decode($('mh'), 'Sign in', 800);
 
 /* Face ID, Touch ID or Windows Hello: the device checks your face or finger and signs a one-time challenge.
    The Face ID button shows only on a device where a passkey was added. The email box also offers the passkey by itself where the browser can. */
