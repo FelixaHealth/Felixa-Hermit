@@ -35,7 +35,7 @@
   function build() {
     const owner = !!(me && (me.is_owner || me.owner)), teacher = !!(me && me.teacher);
     const groups = [];
-    if (owner) groups.push({ k: "master", label: "Hermit Master", icon: ICON.master, href: "/", items: [["master", "Master", "/#master"], ["price", "Price", "/#price"], ["models", "Models", "/#models"], ["distribution", "Distribution", "/#distribution"]] });
+    if (owner) groups.push({ k: "master", label: "Master", icon: ICON.master, href: "/", items: [["master", "Master", "/#master"], ["price", "Price", "/#price"], ["models", "Models", "/#models"], ["distribution", "Distribution", "/#distribution"]] });
     else groups.push({ k: "master", label: "Dashboard", icon: ICON.master, href: "/", items: [] });
     if (owner) groups.push({ k: "apps", label: "Apps", icon: ICON.apps, items: [["hermit", "Hermit app", "/#app-hermit"], ["community", "Community Health", "/#app-community"]] });      // the customer apps: Hermit opens as an organization, Community Health is not online yet
     if (owner) groups.push({ k: "lab", label: "Training Lab", icon: ICON.lab, href: "/teach.html", items: [["overview", "Home", "/teach.html#overview"], ["play", "Play", "/teach.html#play"], ["rate", "Rate chats", "/teach.html#rate"], ["data", "Chats and raters", "/teach.html#data"], ["dashboard", "Results", "/teach.html#dashboard"]] });
@@ -44,7 +44,7 @@
 
     const aside = el("aside", { class: "hsm", id: "hsm", "aria-label": "Side menu" });
     const fold = el("button", { class: "hsm-fold", type: "button", "aria-expanded": "true", "aria-controls": "hsm-nav", "aria-label": "Fold the menu", title: "Fold the menu" }, svg(ICON.fold));
-    aside.append(el("div", { class: "hsm-top" }, el("img", { src: "/hermit-emblem.png", alt: "", width: "32", height: "32" }), el("span", { class: "hsm-brand" }, el("small", {}, "Felixa"), el("b", {}, "Hermit")), fold));
+    aside.append(el("div", { class: "hsm-top" }, (here().page === "lab" ? el("img", { src: "/icons/teach-192.png", alt: "", width: "32", height: "32", class: "hsm-logo round" }) : el("img", { src: "/felixa-f.png", alt: "", width: "26", height: "32", class: "hsm-logo" })), el("span", { class: "hsm-brand" }, el("small", {}, "Felixa"), el("b", {}, here().page === "lab" ? "Training Lab" : "Master")), fold));
 
     const ul = el("ul", {}), nav = el("nav", { class: "hsm-nav", id: "hsm-nav", "aria-label": "Main" }, ul);
     const mkGroup = (id, label, icon, items, href) => {

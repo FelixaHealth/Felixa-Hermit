@@ -75,3 +75,5 @@ html.hsm-folded .hsm-i{justify-content:center;padding:8px 0}
 
 .hsm-opts{display:flex;flex-direction:column;gap:6px;margin:10px 0}.hsm-opts .opt{height:34px;text-align:left;padding:0 12px;border-radius:9px;border:1px solid var(--line2,rgba(255,194,26,.34));background:transparent;color:inherit;cursor:pointer;font:inherit}.hsm-opts .opt:hover:not([disabled]){border-color:#ffc21a}
 .hsm-nav button[data-act="comm"]{opacity:.55;cursor:default}
+
+.hsm-logo{object-fit:contain}.hsm-logo.round{border-radius:8px}
