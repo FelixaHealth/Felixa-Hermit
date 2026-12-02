@@ -66,3 +66,13 @@ In the Mac pipeline config set `publish.url` to `https://hermit.felixahealth.com
 
 ## Updating
 Push to the branch. Railway rebuilds and swaps in the new version.
+
+## Link Ollama on your Mac to Railway (Tailscale)
+Railway has no Ollama. Tailscale gives it a private road to the Ollama on your Mac, so the Hermit engine is on and the models you train on the Mac are the ones that read.
+
+1. **Mac:** install Tailscale (tailscale.com/download), sign in, keep it running. Then in Terminal: `tailscale serve --bg --tcp 11434 tcp://localhost:11434` (it shares Ollama on the private network only, not on your home Wi-Fi). Note the Mac's Tailscale address: `tailscale ip -4`.
+2. **Tailscale admin page > Settings > Keys:** make an auth key (Reusable on, Ephemeral on, 90 days). 
+3. **Railway > service > Variables:** add `TS_AUTHKEY` (the key) and `TS_OLLAMA_HOST` (the Mac's address, like 100.x.y.z). Redeploy.
+4. Hermit Master shows the Hermit engine tile green when the Mac is awake, Tailscale is on and Ollama is open. Keep the Mac awake (System Settings > Battery > Options > Prevent automatic sleeping on power adapter). When the key expires (90 days) make a new one.
+
+How it works: `railway/start.sh` starts `tailscaled` without a network device and `railway/ts_forward.py`, which makes 127.0.0.1:11434 inside the container lead to the Mac. The engine and Hermit Master need no other setting.

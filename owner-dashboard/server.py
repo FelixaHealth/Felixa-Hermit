@@ -310,7 +310,7 @@ class H(BaseHTTPRequestHandler):
         if not who or not who[1]: return self._err(404, "Not found")
         import engine_connector
         if key not in engine_connector.LOGINS: return self._err(404, "Not found")
-        if what == "reconnect": res = engine_connector.login_reconnect(key); store.audit(who[0], key + ".reconnect", None, "started" if res["started"] else "not started")
+        if what == "reconnect": res = engine_connector.login_reconnect(key, fresh=bool(self._body().get("fresh"))); store.audit(who[0], key + ".reconnect", None, "started" if res["started"] else "not started")
         else: res = engine_connector.login_submit_code(key, str(self._body().get("code") or "")); store.audit(who[0], key + ".code", None, "connected" if res.get("ok") else "failed")
         self._json(200, res)
 

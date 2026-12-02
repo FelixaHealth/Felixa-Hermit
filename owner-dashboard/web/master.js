@@ -66,6 +66,7 @@
   const crab = () => h('img', {src: 'hermit-emblem.png', alt: '', width: 34, height: 34});
   function signin(key, name, r) {                         // the sign-in steps open in one strip under the tiles, no pop-up
     const box = clear($('aisign')); box.hidden = false;
+    const fresh = h('button', {class: 'ibtn', title: 'Start a new sign-in with a new link and code', onclick: async ev => { ev.currentTarget.disabled = true; try { signin(key, name, await post('/api/reader/' + key + '/reconnect', {fresh: true})); } catch (x) {} }}, 'New link');
     const close = h('button', {class: 'ibtn', title: 'Close', onclick: () => { box.hidden = true; ollama(); }}, 'Close');
     if (!r.started) { box.append(h('b', {}, name), h('span', {class: 'grow'}, r.note), close); return; }
     const link = r.url ? h('a', {class: 'ibtn claude', href: r.url, target: '_blank', rel: 'noopener'}, '1  Open sign-in') : h('span', {}, 'Starting. Press Reconnect again.');
@@ -73,7 +74,7 @@
     const inp = h('input', {type: 'text', placeholder: 'Paste the code from the page', autocomplete: 'off', 'aria-label': 'Sign-in code'}), msg = h('span', {class: 'note'});
     box.append(h('b', {}, name), link, h('span', {}, '2'), inp, h('button', {class: 'ibtn pri', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; msg.textContent = 'Checking…';
       try { const d = await post('/api/reader/' + key + '/code', {code: inp.value}); msg.textContent = d.note; if (d.ok) setTimeout(() => { box.hidden = true; ollama(); }, 900); } catch (x) { msg.textContent = 'Could not check the code.'; }
-      b.disabled = false; }}, 'Connect'), msg, h('span', {class: 'grow'}), close);
+      b.disabled = false; }}, 'Connect'), msg, h('span', {class: 'grow'}), fresh, close);
   }
   let engSeq = 0;
   async function ollama() {
@@ -85,7 +86,7 @@
         h('span', {class: 'eic big'}, icon), h('div', {class: 'tt'}, h('b', {}, name), h('span', {class: 'tstat'}, on ? 'Connected' : 'Not connected')), h('p', {class: 'th'}, hint), btn || h('span', {}));
       const items = [];
       const he = e.hermit_engine;
-      items.push(tile('hermit', 'Hermit engine', he.state === 'on', he.state === 'on' ? he.model : 'Runs on your Mac. Not linked to this server yet.', he.advice, crab(),
+      items.push(tile('hermit', 'Hermit engine', he.state === 'on', he.state === 'on' ? he.model : 'Runs on your Mac. Waiting for the link.', he.advice, crab(),
         he.state === 'on' ? null : h('button', {class: 'ibtn claude', title: 'Start the Hermit engine again', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; try { await post('/api/ollama/fix', {}); } catch (x) {} setTimeout(ollama, 1500); }}, 'Reconnect')));
       for (const c of e.list.filter(x => x.kind === 'login')) {
         const on = c.state === 'on';

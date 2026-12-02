@@ -5,12 +5,15 @@ WORKDIR /app
 # The Claude and Codex (OpenAI) commands, for the owner's testing logins in Hermit Master. If this step fails the build goes on without it (the Claude light then stays orange).
 ENV PATH="/opt/node/bin:${PATH}"
 RUN (apt-get update && apt-get install -y --no-install-recommends ca-certificates curl xz-utils && A=$(dpkg --print-architecture | sed 's/amd64/x64/') && curl -fsSL "https://nodejs.org/dist/v22.12.0/node-v22.12.0-linux-$A.tar.xz" | tar -xJ -C /opt && ln -s "/opt/node-v22.12.0-linux-$A" /opt/node && /opt/node/bin/npm install -g @anthropic-ai/claude-code @openai/codex && rm -rf /var/lib/apt/lists/*) || echo "Claude and Codex commands not installed"
+# Tailscale, to reach Ollama on the owner's Mac (used only when TS_AUTHKEY is set). If this step fails the build goes on without it.
+RUN (apt-get update && apt-get install -y --no-install-recommends ca-certificates curl && A=$(dpkg --print-architecture) && curl -fsSL "https://pkgs.tailscale.com/stable/tailscale_1.80.2_$A.tgz" | tar -xz -C /tmp && cp /tmp/tailscale_1.80.2_$A/tailscale /tmp/tailscale_1.80.2_$A/tailscaled /usr/local/bin/ && rm -rf /tmp/tailscale_* /var/lib/apt/lists/*) || echo "Tailscale not installed"
 COPY engine/requirements.txt /app/engine-requirements.txt
 RUN pip install --no-cache-dir -r engine-requirements.txt
 COPY engine/server /app/engine/server
 COPY hermit-app /app/hermit-app
 COPY owner-dashboard /app/owner-dashboard
 COPY railway/start.sh /app/start.sh
+COPY railway/ts_forward.py /app/railway/ts_forward.py
 RUN useradd -r -u 10001 hermit && mkdir -p /data && chown hermit /data && chmod +x /app/start.sh
 ENV PYTHONDONTWRITEBYTECODE=1 HERMIT_DATA=/data PTB_DATA_DIR=/data/engine HERMIT_APP_DIR=/app/hermit-app HERMIT_ENGINE_URL=http://127.0.0.1:8795 HERMIT_SECURE=1 HERMIT_TRUST_PROXY=1 HERMIT_OLLAMA_WATCHDOG=0 HERMIT_READER=auto
 # start.sh runs as root only to make the mounted volume writable, then drops to the "hermit" user

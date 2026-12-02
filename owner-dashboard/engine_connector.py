@@ -131,6 +131,8 @@ def ollama_status(timeout=3):
         if host not in ("127.0.0.1", "localhost", "::1"):         # Ollama runs on another machine (the owner's Mac): starting it here would not help
             return {"reachable": False, "model": model, "model_ready": False, "models": [], "url": url,
                     "advice": f"Ollama at {host} does not answer. Check that the machine is awake, online and on the same private network (Tailscale), and that Ollama is running there."}
+        if os.environ.get("TS_OLLAMA_HOST"):                        # linked to the Mac through Tailscale (railway/start.sh)
+            return {"reachable": False, "model": model, "model_ready": False, "models": [], "url": url, "advice": f"Linked to the Mac ({os.environ['TS_OLLAMA_HOST']}) but Ollama does not answer. Check that the Mac is awake, Tailscale is on, and Ollama is open."}
         if not shutil.which("ollama"):
             return {"reachable": False, "model": model, "model_ready": False, "models": [], "url": url, "advice": "Not connected. The Hermit engine runs on the owner's Mac (ollama serve) and is not linked to this server yet."}
         return {"reachable": False, "model": model, "model_ready": False, "models": [], "url": url, "advice": "Ollama does not answer. Press Reconnect to start it."}
@@ -198,39 +200,48 @@ def login_status(key, timeout=8):
     advice = f"{label} works." if ok else (f"{label} is signed out. Press Reconnect and sign in." if not logged else f"Signed in, but the {label} is switched off. Set {L['switch']}=1 and restart.")
     return {"state": "on" if ok else "off", "installed": True, "logged_in": logged, "switched_on": on, "advice": advice}
 
-def login_reconnect(key):
-    """Starts the sign-in command. Returns {started, url, code, paste, note}: the link to open, and (OpenAI) the code to type there."""
+def login_reconnect(key, fresh=False):
+    """Starts the sign-in command. Returns {started, url, code, paste, note}: the link to open, and (OpenAI) the code to type there.
+    A sign-in that is still waiting is kept (the same link comes back), because a code only fits the link of its own attempt; `fresh` starts a new one."""
     L = LOGINS[key]; exe = shutil.which(L["exe"])
     if not exe: return {"started": False, "url": None, "code": None, "paste": L["paste"], "note": login_status(key)["advice"]}
-    old = _procs.get(key)
-    if old and old.poll() is None: old.kill()
+    cur = _procs.get(key)
+    if cur and cur["p"].poll() is None:
+        if not fresh and time.time() - cur["t0"] < 480:
+            return {"started": True, "url": cur["url"], "code": cur["code"], "paste": L["paste"], "kept": True, "note": "This sign-in is still waiting. Use the link above, or press New link."}
+        cur["p"].kill()
     try:
         p = subprocess.Popen([exe] + L["login"], stdin=subprocess.PIPE if L["paste"] else subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True)
     except Exception:
         return {"started": False, "url": None, "code": None, "paste": L["paste"], "note": f"Could not start the {L['label']} sign-in."}
-    _procs[key] = p; out = []
+    out = []; cur = _procs[key] = {"p": p, "out": out, "t0": time.time(), "url": None, "code": None}
     def read():
         try:
             for line in p.stdout: out.append(line)
         except Exception: pass
     threading.Thread(target=read, daemon=True).start()
-    url = code = None
     for _ in range(100):                                       # up to 10 seconds for the link (and the code)
         time.sleep(0.1)
         txt = re.sub(r"\x1b\[[0-9;]*m", "", "".join(out))
-        m = re.search(r"https://\S+", txt); url = m.group(0) if m else None
-        c = re.search(r"\b[A-Z0-9]{4}-[A-Z0-9]{4,6}\b", txt); code = c.group(0) if c else None
-        if url and (L["paste"] or code): break
+        m = re.search(r"https://\S+", txt); cur["url"] = m.group(0) if m else None
+        c = re.search(r"\b[A-Z0-9]{4}-[A-Z0-9]{4,6}\b", txt); cur["code"] = c.group(0) if c else None
+        if cur["url"] and (L["paste"] or cur["code"]): break
     tm = threading.Timer(900, lambda: p.poll() is None and p.kill()); tm.daemon = True; tm.start()
-    return {"started": True, "url": url, "code": code, "paste": L["paste"],
+    return {"started": True, "url": cur["url"], "code": cur["code"], "paste": L["paste"],
             "note": "Sign in to Claude, then paste the code it shows." if L["paste"] else "Open the link and type the code. This page turns green when it is done."}
+
+def _why(out):
+    """The command's own reason for a refusal, from its last words (no link and no code in it)."""
+    t = re.sub(r"\x1b\[[0-9;]*m", "", "".join(out)); t = re.sub(r"https://\S+", "", t)
+    m = re.findall(r"(?:Couldn't|Could not|Failed|Error)[^\n]{0,200}", t)
+    return m[-1].strip() if m else ""
 
 def login_submit_code(key, code):
     """Claude only: gives the code from the browser to the waiting command. Returns the status after up to 25 seconds."""
-    code = (code or "").strip(); p = _procs.get(key)
+    code = (code or "").strip(); cur = _procs.get(key); p = cur and cur["p"]
     if not LOGINS[key]["paste"]: return {"ok": False, "note": "This login needs no code here."}
-    if not re.fullmatch(r"[\w\-#.~%]{6,400}", code): return {"ok": False, "note": "That does not look like the code. Copy all of it."}
-    gone = {"ok": False, "note": "The sign-in ended. Press Reconnect to start again."}
+    if not re.fullmatch(r"[\w\-#.~%]{6,400}", code): return {"ok": False, "note": "That does not look like the code. Copy all of it, including the part after #."}
+    gone = {"ok": False, "note": "That sign-in ended. Press New link and use the new link and code."}
     if not p or p.poll() is not None: return gone
     try: p.stdin.write(code + "\n"); p.stdin.flush()
     except Exception: return gone
@@ -238,7 +249,9 @@ def login_submit_code(key, code):
         time.sleep(0.5)
         if p.poll() is not None: break
     st = login_status(key)
-    return {"ok": st["logged_in"], "state": st["state"], "note": "Connected." if st["logged_in"] else "The code was not accepted. Press Reconnect and try again."}
+    if st["logged_in"]: return {"ok": True, "state": st["state"], "note": "Connected."}
+    why = _why(cur["out"])
+    return {"ok": False, "note": (why + " " if why else "The code was not accepted. ") + "Press New link, open the new link, and paste the new code."}
 
 def claude_login_status(timeout=6): return login_status("claude_login", timeout)
 def claude_reconnect(): return login_reconnect("claude_login")
