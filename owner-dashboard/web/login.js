@@ -35,4 +35,4 @@ function decode(el, text, ms = 800) {
     slots.forEach(s => { if (s.done) return; if (Date.now() >= s.at) { s.done = true; s.c.textContent = s.ch; s.c.className = 'wch'; } else { left++; if (Math.random() < .55) s.c.textContent = rnd(); } });
     if (!left) clearInterval(timer); }, 45);
 }
-decode($('mh'), 'Hermit Master', 900); decode($('title'), 'Sign in', 700);
+decode($('mh'), 'Master', 900); decode($('title'), 'Sign in', 700);
