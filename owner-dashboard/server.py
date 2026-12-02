@@ -87,9 +87,15 @@ class H(BaseHTTPRequestHandler):
     def client_ip(self):
         """The visitor's address. Behind Caddy on the same machine every request comes from 127.0.0.1, so the address Caddy puts in X-Forwarded-For is used then (and only then)."""
         peer = self.client_address[0]
-        if peer in ("127.0.0.1", "::1"):
+        ok = lambda v: bool(re.fullmatch(r"[0-9a-fA-F:.]{3,45}", v or ""))
+        if os.environ.get("HERMIT_TRUST_PROXY") == "1":                    # a hosting platform's proxy (Railway) sits in front: its own header names the visitor
+            real = (self.headers.get("X-Real-Ip") or "").strip()
+            if ok(real): return real
+            last = (self.headers.get("X-Forwarded-For") or "").split(",")[-1].strip()        # the right-most entry is the one the trusted proxy added
+            if ok(last): return last
+        elif peer in ("127.0.0.1", "::1"):
             first = (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
-            if re.fullmatch(r"[0-9a-fA-F:.]{3,45}", first or ""): return first
+            if ok(first): return first
         return peer
 
     def _ip(self): return self.client_ip()
@@ -557,11 +563,25 @@ class H(BaseHTTPRequestHandler):
     def log_message(self, fmt, *a):
         log.info("%s %s", self.address_string(), fmt % a)
 
+def bootstrap_owner():
+    """First start on a host with no terminal (Railway): HERMIT_OWNER_EMAIL and HERMIT_OWNER_PASSWORD create the owner once. The authenticator link is written to the log once; delete the password variable afterwards."""
+    email = os.environ.get("HERMIT_OWNER_EMAIL", "").strip().lower(); pw = os.environ.get("HERMIT_OWNER_PASSWORD", "")
+    if not email or not pw or store.get_owner(email): return False
+    if not re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,200}", email): log.error("HERMIT_OWNER_EMAIL is not an e-mail address"); return False
+    if len(pw) < config.MIN_PASSWORD: log.error("HERMIT_OWNER_PASSWORD needs %s or more characters", config.MIN_PASSWORD); return False
+    secret = None if config.NO_2FA else auth.new_totp_secret()
+    store.put_owner(email, auth.hash_password(pw), secret); store.audit("startup", "owner.create", None, email)
+    if secret: log.warning("Owner %s created. Add this link to your authenticator app (shown once): otpauth://totp/Felixa%%20Hermit:%s?secret=%s&issuer=Felixa%%20Hermit . Now delete HERMIT_OWNER_PASSWORD from the variables.", email, email, secret)
+    else: log.warning("Owner %s created. Now delete HERMIT_OWNER_PASSWORD from the variables.", email)
+    return True
+
+
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     if config.DEMO:
         import demo; demo.seed(); demo.seed_teach()
     store.conn().close()
+    bootstrap_owner()
     import engine_connector; engine_connector.start_watchdog()              # keeps Ollama running so the reader that learns from the Teach answers always works
     log.info("Felixa Hermit on http://%s:%s%s", config.HOST, config.PORT, " (demo data)" if config.DEMO else "")
     ThreadingHTTPServer((config.HOST, config.PORT), H).serve_forever()

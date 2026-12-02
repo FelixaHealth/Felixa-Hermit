@@ -1,0 +1,55 @@
+# Deploy on Railway
+
+One Railway service runs Hermit Master (with the training lab screens: Teach and Models), the engine, and the Hermit app behind its gateway. Nothing else is needed for the first deploy. The root `Dockerfile` builds it; Railway finds it by itself.
+
+## The order
+1. **Hermit Master with the training lab and the Hermit app.** One service, this repository. Steps A to H below. The Teach page (labelling) and the Models page live in Master. The training itself runs on your Mac (it needs Apple silicon) and reports to Master over the internet.
+2. **The app address.** A second domain on the same service (step E). Customers use this one.
+3. **Felixa Community Check.** A separate service in the same Railway project, from its own repository, with its own domain (for example `check.felixahealth.com`). Do it after 1 and 2 work. Send me the repository name and its type (Node, Python, Dockerfile) and I write its steps.
+
+## A. Create the service
+Railway, New Project, Deploy from GitHub repo, choose `FelixaHealth/Felixa-Hermit` (allow Railway to see this private repo). Open the service, Settings, Source, and set the branch to `hermit-master` (use `main` after the pull request is merged). Every push to that branch redeploys.
+
+## B. Add a volume
+Service, add a Volume, mount path `/data`. This holds the database. Do not skip it: without it every deploy starts empty.
+
+## C. Variables
+Service, Variables. Make the long random values with `openssl rand -hex 32` on your Mac (one command, one value each).
+
+| Variable | Value |
+|---|---|
+| `HERMIT_SECRET` | long random |
+| `HERMIT_INGEST_KEY` | long random. The Mac needs this one later. |
+| `HERMIT_VAULT_KEY` | long random. Keep a copy somewhere else: it unlocks the stored keys. |
+| `HERMIT_OWNER_EMAIL` | your e-mail |
+| `HERMIT_OWNER_PASSWORD` | 12 or more characters. Delete this variable after the first sign-in. |
+| `HERMIT_APP_HOST` | `app.felixahealth.com` |
+| `HERMIT_APP_URL` | `https://app.felixahealth.com` |
+
+Railway sets `PORT` itself. Optional later: the e-mail variables (`HERMIT_SMTP_HOST`, `HERMIT_SMTP_USER`, `HERMIT_SMTP_PASSWORD`, `HERMIT_MAIL_FROM`, `HERMIT_PUBLIC_URL`) and `HERMIT_BRAVE_KEY`.
+
+## D. Deploy
+Railway builds and starts it. The service is healthy when `/healthz` answers (Railway checks it).
+
+## E. Domains
+Service, Settings, Networking, Custom Domain. Add `hermit.felixahealth.com` and `app.felixahealth.com`. Railway shows a CNAME value for each. In Squarespace (Domains, DNS settings) add two CNAME records: host `hermit` and host `app`, each with its value. The padlock (HTTPS) appears by itself after DNS updates. The Hobby plan allows 2 custom domains per service, which is exactly these two.
+
+## F. First sign-in
+Open `https://hermit.felixahealth.com`. In Railway open Deployments, View logs, and find the line "Owner ... created". It holds `secret=` followed by letters. In your authenticator app choose "enter a setup key", use your e-mail as the name and those letters as the key. Sign in with your e-mail, password and the six-digit code. Then delete `HERMIT_OWNER_PASSWORD` from the variables.
+
+## G. First customer
+Master, New organization (Trial). Open it, App access shows the address and the code. Fill `deploy/customer/MESSAGE_TO_CUSTOMER.md`, attach `Hermit_Customer_Guide.pdf`, send.
+
+## H. Connect the training lab on your Mac
+In the Mac pipeline config set `publish.url` to `https://hermit.felixahealth.com` and keep the value of `HERMIT_INGEST_KEY` in the Mac's environment variable `HERMIT_KEY`. Each training run then appears on the Models tab.
+
+## Know before customers use it
+- **The reader.** There is no Ollama on Railway, so reads use the word rules, which are far weaker on escalation points (`docs/STATUS_TEACH_AND_ACCURACY_2026-11-30.md`). This is fine to look around and test. For customers, reach Ollama on your Mac first (a Tailscale link from the service, a step I can build) or tell customers it is a preview. With `HERMIT_READER=ollama` reads are refused instead of falling back.
+- **One copy only.** Do not scale the service to more than one replica: the database is a single file and the gateway keeps some state in memory.
+- **Backups.** Nothing backs up the volume yet. Check the volume's backup option in Railway (not verified for your plan) and keep a copy of the vault key.
+- **Visitor addresses.** `HERMIT_TRUST_PROXY=1` makes Master read each visitor's address from Railway's proxy. After the first deploy, sign in wrongly twice from your phone and then from your laptop: if the second device is also locked, tell me.
+- **Cost.** The Hobby plan is $5 a month and includes $5 of usage. One small always-on service often fits inside it (my estimate; watch Usage in the first week).
+- **Not tested here:** the Railway build itself and the platform's domains. The container's start script, the engine, the dashboard, the gateway and the first-owner step were run together on a copy laid out like the image.
+
+## Updating
+Push to the branch. Railway rebuilds and swaps in the new version.

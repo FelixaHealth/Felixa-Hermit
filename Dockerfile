@@ -1,0 +1,14 @@
+# One container for Railway (and any host that runs one Dockerfile): Hermit Master with the training lab (Teach, Models), the engine, and the Hermit app behind the gateway.
+# Build context: the repository root. Railway finds this file by itself. The docker compose setup in deploy/ keeps using engine/Dockerfile and owner-dashboard/Dockerfile.
+FROM python:3.12-slim
+WORKDIR /app
+COPY engine/requirements.txt /app/engine-requirements.txt
+RUN pip install --no-cache-dir -r engine-requirements.txt
+COPY engine/server /app/engine/server
+COPY hermit-app /app/hermit-app
+COPY owner-dashboard /app/owner-dashboard
+COPY railway/start.sh /app/start.sh
+RUN useradd -r -u 10001 hermit && mkdir -p /data && chown hermit /data && chmod +x /app/start.sh
+ENV PYTHONDONTWRITEBYTECODE=1 HERMIT_DATA=/data PTB_DATA_DIR=/data/engine HERMIT_APP_DIR=/app/hermit-app HERMIT_ENGINE_URL=http://127.0.0.1:8795 HERMIT_SECURE=1 HERMIT_TRUST_PROXY=1 HERMIT_OLLAMA_WATCHDOG=0 HERMIT_READER=auto
+# start.sh runs as root only to make the mounted volume writable, then drops to the "hermit" user
+CMD ["/app/start.sh"]

@@ -35,6 +35,8 @@ Read `HANDOFF_ACCURACY_AND_ENGINE.md` first for the engine and accuracy work. Th
 
 - **App gateway:** BUILT (`owner-dashboard/gateway.py`): the Hermit app on its own address, an access code per organization (App access in the organization panel), Pause, trial end and cap enforced, the owner's reader, only the pilot's routes, every read counted per organization. See `deploy/README.md`.
 
+- **Railway:** root `Dockerfile`, `railway/start.sh`, `railway.json`, `deploy/RAILWAY.md` (one service: engine + dashboard + app gateway, volume at /data). Order: Master with the training lab and the app first, Felixa Community Check later as its own service.
+
 ## Not built
 App connection to `/api/environment/lookup` (the app's Research with AI is a sample that works on pasted text); alert e-mails; update notice; payment collection; the fine-tuning step itself; the deployed dashboard address (pings and Environment need it).
 

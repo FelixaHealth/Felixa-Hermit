@@ -1,0 +1,15 @@
+.git
+.github
+accuracy
+docs
+deploy
+engine/tests
+engine/docs
+owner-dashboard/tests
+owner-dashboard/data
+**/__pycache__
+**/*.pyc
+**/*.db
+**/*.key
+.env
+*.zip
