@@ -78,3 +78,14 @@ A send that fails (wrong password, server down) is kept in the outbox marked "Se
 **Raters.** When you invite a rater (Teach, Data, Raters) the master e-mails the invite (or puts it in the outbox) and says so in the answer (`"emailed": "sent" | "outbox" | "failed"`) and next to the rater. A rater must accept a short confidentiality agreement (`rater_agreement.md`, versioned, one tick) the first time they open Teach. Until then no chat is shown and no answer is taken (403). You, the owner, are exempt. Only you see Contributors (install ID, date, terms version, chats, windows, revoked) and the Outbox.
 
 **Tests.** `python3 -m pytest tests -q`; the contribution tests are in `tests/test_contribute.py`.
+
+## Licences (trial, caps, charging, locking)
+The master decides who may use the Hermit app, how much, and until when. Contract and routes: `docs/LICENSE_API.md`. Everything is off until `HERMIT_LICENSE=1`; with it off every route, page and test behaves as before.
+- **Settings:** `HERMIT_LICENSE=1`, `HERMIT_TRIAL_DAYS` (14), `HERMIT_SELF_SIGNUP` (1), `HERMIT_DEFAULT_LIMITS` (`10,30,200` analyses per 7, 30 and 365 days; an empty part is unlimited), `HERMIT_APP_FILE`, `HERMIT_STATUS_TTL` (3600).
+- **States:** `trial` (before the trial end), `active` (before the paid-until date), `locked` (suspended, trial ended or payment period ended). A locked licence stops new analysis in the app; nothing is deleted. Recording a payment or extending the trial opens it again at the app's next check.
+- **The page** `/licences.html` (owner only; link in the dashboard header): organisations with state, time left, use against the caps, balance and next charge; edit dates, caps, price and pay note; suspend; record a charge, a fee or a payment (a payment can extend the paid time); make an activation code; approve or deny access requests; revoke a device; the events list (sign-ups, requests, locks, payments); the self sign-up switch. Every money or destructive action asks first.
+- **Money is manual.** The ledger is append only (database triggers). A mistake is corrected by a new opposite entry. There is no payment provider.
+- **Notices:** a sign-up from the app, an access request and a lock send a mail to `HERMIT_MASTER_EMAIL` (the outbox in Teach when no SMTP host is set) and add a row to the events list.
+- **New organisations** (`manage.py add-org`) start with a default trial licence. `python3 manage.py license-code ORG_ID [USES]` prints an activation code.
+- **Strict install:** `bash publish_app.sh` copies `hermit-app/index.html` to `HERMIT_APP_FILE`; `GET /api/license/app` serves it only to a device with a valid, not locked licence.
+- **Tests:** `python3 -m unittest tests.test_license`.
