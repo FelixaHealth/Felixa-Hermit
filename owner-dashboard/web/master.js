@@ -72,22 +72,25 @@
       try { const d = await post('/api/reader/' + key + '/code', {code: inp.value}); msg.textContent = d.note; if (d.ok) setTimeout(() => ollama(true), 800); } catch (x) { msg.textContent = 'Could not check the code.'; }
       b.disabled = false; }}, '2. Connect'), msg);
   }
+  let engSeq = 0;
   async function ollama(force) {
-    const box = clear($('ollama'));
+    const my = ++engSeq, items = [];                        // the rows are built first and swapped in at once, so two overlapping refreshes can never show the rows twice
     try {
       const e = await api('/api/engines');
+      if (my !== engSeq) return;
       const row = (st, name, text, btn, ic) => h('div', {class: 'erow ' + (st === 'on' ? 'on' : 'off')}, h('span', {class: 'eic'}, ic), h('span', {}, h('b', {}, name + ' '), text), btn || h('span', {}));
       const crab = () => h('img', {src: 'hermit-emblem.png', alt: '', width: 22, height: 22});
       const he = e.hermit_engine;
-      box.append(row(he.state, 'Hermit engine', he.state === 'on' ? 'on, ' + he.model : he.advice,
+      items.push(row(he.state, 'Hermit engine', he.state === 'on' ? 'on, ' + he.model : he.advice,
         he.state === 'on' ? null : h('button', {class: 'ibtn claude', title: 'Start the Hermit engine again', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; try { await post('/api/ollama/fix', {}); } catch (x) {} setTimeout(() => ollama(true), 1500); }}, crab(), ' Reconnect'), crab()));
       for (const key of ['claude_login', 'openai_login']) {
         const c = e[key], name = key === 'claude_login' ? 'Claude login' : 'OpenAI login';
-        box.append(row(c.state, name, c.state === 'on' ? 'on (testing only)' : c.advice,
+        items.push(row(c.state, name, c.state === 'on' ? 'on (testing only)' : c.advice,
           c.state === 'on' || !c.installed ? null : h('button', {class: 'ibtn claude', title: 'Sign in again', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; try { signin(key, await post('/api/reader/' + key + '/reconnect', {})); } catch (x) {} b.disabled = false; }}, ICONS[key](), ' Reconnect'), ICONS[key]()),
           h('div', {class: 'erow2', id: 'csign-' + key, hidden: true}));
       }
-    } catch (e) { if (e.message !== 'signed out') box.append(h('span', {class: 'dot bad'}), h('span', {}, 'Could not check the engines.')); }
+      clear($('ollama')).append(...items);
+    } catch (e) { if (e.message !== 'signed out' && my === engSeq) clear($('ollama')).append(h('span', {class: 'dot bad'}), h('span', {}, 'Could not check the engines.')); }
   }
   setInterval(() => { if (!document.hidden && $('ollama') && !document.querySelector('.erow2:not([hidden])')) ollama(); }, 30000);
   async function fleet() {

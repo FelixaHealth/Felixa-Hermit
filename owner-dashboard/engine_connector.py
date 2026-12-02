@@ -131,8 +131,9 @@ def ollama_status(timeout=3):
         if host not in ("127.0.0.1", "localhost", "::1"):         # Ollama runs on another machine (the owner's Mac): starting it here would not help
             return {"reachable": False, "model": model, "model_ready": False, "models": [], "url": url,
                     "advice": f"Ollama at {host} does not answer. Check that the machine is awake, online and on the same private network (Tailscale), and that Ollama is running there."}
-        how = " Fix Ollama can start it on this machine." if shutil.which("ollama") else " It is not installed on this machine: install it from ollama.com."
-        return {"reachable": False, "model": model, "model_ready": False, "models": [], "url": url, "advice": "Ollama does not answer. Start it with: ollama serve." + how}
+        if not shutil.which("ollama"):
+            return {"reachable": False, "model": model, "model_ready": False, "models": [], "url": url, "advice": "Not connected. The Hermit engine runs on the owner's Mac (ollama serve) and is not linked to this server yet."}
+        return {"reachable": False, "model": model, "model_ready": False, "models": [], "url": url, "advice": "Ollama does not answer. Press Reconnect to start it."}
     ready = any(n == model or n == model + ":latest" for n in names)
     return {"reachable": True, "model": model, "model_ready": ready, "models": names[:20], "url": url,
             "advice": f"Ready: {model}." if ready else f"Ollama runs but does not have {model}. Get it with: ollama pull {model}"}
