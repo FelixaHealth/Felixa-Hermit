@@ -831,6 +831,7 @@ function viewFromHash() {
   const h = (location.hash || "").replace(/^#/, ""), owner = !!(S.me && S.me.owner);
   if (h === "play") return ["round"];                                   // the phone Play mode (teach_play.js)
   if (!owner) return h !== "rate" && narrow() ? ["round"] : ["play"];  // raters on a narrow screen land on Play; #rate is the desktop rating screen
+  if (!h) return ["round"];                                              // the owner opens Teach on the game (Play); the Training Lab is one tab away
   if (h === "rate") return ["play"];
   if (h === "dashboard") return ["dash"];
   return ["lab", LAB_TABS.includes(h) ? h : "overview"];
