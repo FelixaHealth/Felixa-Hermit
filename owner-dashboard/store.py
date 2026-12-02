@@ -228,9 +228,9 @@ def add_session(th, email, hours):
         c.execute("INSERT INTO sessions VALUES(?,?,?)", (th, email, int(time.time()) + hours * 3600))
 
 def refresh_session(th, hours):
-    """A session in use renews itself: when more than a day has passed since it was last extended, it is extended to `hours` from now. True when it was."""
+    """A session in use renews itself (a short one, from "Keep me signed in" off, does not): when more than a day has passed since it was last extended, it is extended to `hours` from now. True when it was."""
     now = int(time.time()); new = now + hours * 3600
-    with db() as c: return c.execute("UPDATE sessions SET expires=? WHERE token_hash=? AND expires>? AND expires<?", (new, th, now, new - 86400)).rowcount > 0
+    with db() as c: return c.execute("UPDATE sessions SET expires=? WHERE token_hash=? AND expires>? AND expires>? AND expires<?", (new, th, now, now + 2 * 86400, new - 86400)).rowcount > 0
 
 def session_email(th):
     with db() as c:

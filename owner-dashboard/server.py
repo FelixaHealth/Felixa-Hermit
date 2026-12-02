@@ -9,7 +9,7 @@ import auth, config, gateway, passkey, store, teach_routes
 import contribute
 
 WEB = os.path.join(config.ROOT, "web")
-PUBLIC = {"hermit-logo.png", "phantom-logo.png", "phantom-icon.png", "key.svg", "hkey.css", "hkey.js", "master-logo.png", "master-dial.png", "teach.webmanifest", "icons/teach-192.png", "icons/teach-512.png", "icons/teach-512-maskable.png", "icons/teach-apple-180.png", "icons/teach-favicon-64.png", "master.webmanifest", "master-sw.js", "master-pwa.js", "icons/master-icon-192.png", "icons/master-icon-512.png", "icons/master-icon-maskable-512.png", "icons/master-icon-apple-180.png", "icons/master-icon-tab-64.png", "accept.html", "accept.js", "account.html", "account.js", "app.js", "favicon.svg", "hermit-emblem.png", "login.css", "login.html", "login.js", "master.css", "master.js", "sidemenu.js", "sidemenu.css", "reset.html", "reset.js", "style.css", "teach.css", "teach.js", "teach_dash.js", "teach_data.js", "teach_from_app.js", "teach_lab.css", "teach_lab.js", "teach_play.css", "teach_play.js", "teach_rate.css", "teach_results.js", "teach_ui.js"}
+PUBLIC = {"hermit-logo.png", "phantom-logo.png", "phantom-icon.png", "key.svg", "hkey.css", "hkey.js", "master-logo.png", "master-dial.png", "teach.webmanifest", "icons/teach-192.png", "icons/teach-512.png", "icons/teach-512-maskable.png", "icons/teach-apple-180.png", "icons/teach-favicon-64.png", "master.webmanifest", "master-sw.js", "master-pwa.js", "icons/master-v2-192.png", "icons/master-v2-512.png", "icons/master-v2-maskable-512.png", "icons/master-v2-apple-180.png", "icons/master-v2-tab-64.png", "accept.html", "accept.js", "account.html", "account.js", "app.js", "favicon.svg", "hermit-emblem.png", "login.css", "login.html", "login.js", "master.css", "master.js", "sidemenu.js", "sidemenu.css", "reset.html", "reset.js", "style.css", "teach.css", "teach.js", "teach_dash.js", "teach_data.js", "teach_from_app.js", "teach_lab.css", "teach_lab.js", "teach_play.css", "teach_play.js", "teach_rate.css", "teach_results.js", "teach_ui.js"}
 TYPES = {"webmanifest": "application/manifest+json", "html": "text/html", "css": "text/css", "js": "text/javascript", "svg": "image/svg+xml", "png": "image/png"}
 CSP = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 log = logging.getLogger("hermit")
@@ -77,7 +77,7 @@ class H(BaseHTTPRequestHandler):
         return who[2].get(org_id)
 
     def _cookie(self, value, max_age):
-        return ("Set-Cookie", f"hermit_session={value}; Path=/; HttpOnly; SameSite=Strict; Max-Age={max_age}" + ("; Secure" if config.SECURE_COOKIE else ""))
+        return ("Set-Cookie", f"hermit_session={value}; Path=/; HttpOnly; SameSite=Strict" + (f"; Max-Age={max_age}" if max_age is not None else "") + ("; Secure" if config.SECURE_COOKIE else ""))
 
     def _body(self, limit=4096):
         n = int(self.headers.get("Content-Length") or 0)
@@ -586,14 +586,15 @@ class H(BaseHTTPRequestHandler):
         threading.Thread(target=work, daemon=True).start()
         self._json(200, {"job": jid})
 
-    def _finish(self, email):
+    def _finish(self, email, remember=True):
         u = store.get_owner(email)
         if u and not u["is_owner"] and store.all_memberships(email) and not store.memberships_of(email):
             store.audit(email, "login.blocked"); return self._err(403, "Your organization is paused or its trial has ended. Contact Felixa.")
         store.audit(email, "login")
         t = auth.new_token()
-        store.add_session(auth.token_hash(t), email, config.SESSION_HOURS)
-        self._json(200, {"ok": True}, headers=[self._cookie(t, min(config.SESSION_HOURS * 3600, 34560000))])
+        hours = config.SESSION_HOURS if remember else 12                               # "Keep me signed in" off: 12 hours, and a cookie that goes when the browser closes
+        store.add_session(auth.token_hash(t), email, hours)
+        self._json(200, {"ok": True}, headers=[self._cookie(t, min(hours * 3600, 34560000) if remember else None)])
 
     def _login(self):
         b = self._body(); email = str(b.get("email", "")).lower()[:200]; pw = str(b.get("password", ""))[:200]
@@ -604,7 +605,7 @@ class H(BaseHTTPRequestHandler):
             if not o: auth.check_password(pw, "scrypt$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")   # same work either way
             auth.fail(key); auth.fail(self._ip()); return self._err(401, "Email or password is not right")
         if o["totp_secret"] and not config.NO_2FA and not o["totp_off"]: return self._json(200, {"step": "code", "ticket": auth.make_ticket(email)})
-        auth.clear(key); self._finish(email)
+        auth.clear(key); self._finish(email, b.get("remember") is not False)
 
     def _rp(self):
         """(rp id, origin) of this page: the host the browser used. A passkey made on one address only works on that address."""
@@ -632,7 +633,7 @@ class H(BaseHTTPRequestHandler):
                 except passkey.Bad as e:
                     auth.fail(key); return self._err(401, str(e))
                 store.touch_passkey(k["id"], n); auth.clear(key); store.audit(k["email"], "login.passkey")
-                return self._finish(k["email"])
+                return self._finish(k["email"], b.get("remember") is not False)
             who = self._who()
             if not who: return self._err(401, "Not signed in")
             email = who[0]
@@ -688,7 +689,7 @@ class H(BaseHTTPRequestHandler):
         o = store.get_owner(email)
         c = auth.check_totp(o["totp_secret"], str(b.get("code", "")), o["totp_last"]) if o else None
         if c is None: auth.fail(key); return self._err(401, "That code is not right")
-        store.set_totp_last(email, c); auth.clear(key); self._finish(email)
+        store.set_totp_last(email, c); auth.clear(key); self._finish(email, b.get("remember") is not False)
 
     def log_message(self, fmt, *a):
         log.info("%s %s", self.address_string(), fmt % a)

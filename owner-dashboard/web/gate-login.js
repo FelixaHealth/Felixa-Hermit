@@ -4,7 +4,7 @@
     e.preventDefault();
     if (!c.value.trim()) { m.textContent = 'Type the code first.'; return; }
     b.disabled = true; m.textContent = '';
-    fetch('/api/gate/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: c.value }), credentials: 'same-origin' })
+    fetch('/api/gate/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: c.value, remember: document.getElementById('keep').checked }), credentials: 'same-origin' })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return [r, j]; }); })
       .then(function (a) {
         if (a[0].ok) { location.replace('/'); return; }

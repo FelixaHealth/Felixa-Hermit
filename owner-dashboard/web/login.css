@@ -34,7 +34,6 @@ input:focus{outline:2px solid #ffc21a;outline-offset:1px}
 h1{margin:0;min-height:30px;font:800 26px/1 "Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(180deg,#fff0a0 0%,#ffc21a 45%,#ff7a1f 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .wx{-webkit-text-fill-color:#ffc21a;text-shadow:none}
 .face{width:100%;height:40px;margin:0 0 4px;border-radius:999px;border:1px solid rgba(255,194,26,.6);background:rgba(255,194,26,.08);color:#ffd75e;font:600 15px system-ui;cursor:pointer}.face:hover{background:rgba(255,194,26,.16)}.face[hidden]{display:none}.face[disabled]{opacity:.6;cursor:default}
-.logo{mix-blend-mode:screen}
 
 /* no frame: the logo, the title and the form on the page itself */
 .frame{background:none;border:0;box-shadow:none;min-height:0;padding:10px 24px}
@@ -43,3 +42,11 @@ h1{margin:0;min-height:30px;font:800 26px/1 "Arial Rounded MT Bold","Trebuchet M
 
 .lnk{background:none;border:0;color:#ffc21a;font:600 13px system-ui;cursor:pointer;margin:6px auto 0;padding:6px 8px;text-decoration:underline;text-underline-offset:3px}.lnk:hover{color:#ffd75e}
 .note{margin:12px 0 0;min-height:20px;color:#c9bda5;font-size:14px;text-align:center}
+
+/* the layout of the reference: fields with hints, the keep-signed-in row, a gold Sign in, a passkey button */
+form{gap:10px}
+.opts{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:2px 0 4px}
+.keep{display:flex;align-items:center;gap:8px;color:#d6ccb8;font-size:14px;cursor:pointer}.keep input{width:17px;height:17px;accent-color:#ffc21a;margin:0}
+.opts .lnk{margin:0;padding:0;font-size:13px}
+.face{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;margin:12px 0 0;border-radius:12px;border:1px solid rgba(255,194,26,.4);background:rgba(255,194,26,.06);color:#f5efe4;font:600 15px system-ui;cursor:pointer}.face:hover{background:rgba(255,194,26,.14)}.face[hidden]{display:none}
+.go{height:46px;margin-top:4px}

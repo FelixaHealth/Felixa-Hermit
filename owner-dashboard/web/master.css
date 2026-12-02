@@ -118,5 +118,3 @@ body.hasmenu.master header .who,body.hasmenu.master header #out{display:none}
 /* the Apps view heading (was an inline style, which the page's content policy blocks) */
 #app-name{margin:0;font-size:20px}
 @media(max-width:420px){.fgrid3{grid-template-columns:minmax(0,1fr) 76px 76px;gap:8px}.colh{font-size:10px}}
-.brandm img{mix-blend-mode:screen;border-radius:50%}
-.eic img,#app-logo{mix-blend-mode:screen}

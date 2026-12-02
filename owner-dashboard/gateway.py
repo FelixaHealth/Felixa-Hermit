@@ -12,7 +12,7 @@ import auth, config, engine_connector, store
 COOKIE = "hg_session"
 LIFE = 30 * 86400
 MAX_BODY = 100 * 1024 * 1024
-GATE_FILES = {"/login.html": ("gate-login.html", "text/html"), "/gate-login.js": ("gate-login.js", "text/javascript"), "/gate-login.css": ("gate-login.css", "text/css")}
+GATE_FILES = {"/hermit-logo.png": ("hermit-logo.png", "image/png"), "/login.html": ("gate-login.html", "text/html"), "/gate-login.js": ("gate-login.js", "text/javascript"), "/gate-login.css": ("gate-login.css", "text/css")}
 OPEN_PUBLIC = frozenset({"/manifest.webmanifest", "/sw.js", "/favicon.ico"})        # a browser asks for these without the cookie when it installs the app; they hold nothing private
 HOP = {"connection", "keep-alive", "transfer-encoding", "te", "trailer", "upgrade", "proxy-authenticate", "proxy-authorization", "content-length", "content-encoding", "set-cookie", "server", "date"}
 ID = r"[A-Za-z0-9_-]{4,64}"
@@ -40,8 +40,8 @@ def _sig(org, gen, exp):
     return hmac.new(config.SECRET.encode(), f"gate|{org}|{gen}|{exp}".encode(), hashlib.sha256).hexdigest()
 
 
-def make_cookie(org, gen):
-    exp = int(time.time()) + LIFE
+def make_cookie(org, gen, life=None):
+    exp = int(time.time()) + (life or LIFE)
     return f"{org}.{gen}.{exp}.{_sig(org, gen, exp)}"
 
 
@@ -74,7 +74,7 @@ def session(h):
 
 
 def _cookie_header(value, max_age):
-    return ("Set-Cookie", f"{COOKIE}={value}; Path=/; HttpOnly; SameSite=Lax; Max-Age={max_age}" + ("; Secure" if config.SECURE_COOKIE else ""))
+    return ("Set-Cookie", f"{COOKIE}={value}; Path=/; HttpOnly; SameSite=Lax" + (f"; Max-Age={max_age}" if max_age is not None else "") + ("; Secure" if config.SECURE_COOKIE else ""))
 
 
 # ---- small helpers
@@ -207,7 +207,8 @@ def _login(h):
     try: store.record_event("open", "gate-" + org, "web", "", org_id=org)
     except Exception: pass
     name = (store.org_names([org]) or {}).get(org, org)
-    h._json(200, {"ok": True, "organization": name}, headers=[_cookie_header(make_cookie(org, gen), LIFE)])
+    keep = not (isinstance(b, dict) and b.get("remember") is False)                    # "Keep me signed in" off: 12 hours and a cookie that goes when the browser closes
+    h._json(200, {"ok": True, "organization": name}, headers=[_cookie_header(make_cookie(org, gen, None if keep else 12 * 3600), LIFE if keep else None)])
 
 
 def _file(h, name, ctype):

@@ -4,17 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#070605">
+<meta name="theme-color" content="#0b0614">
 <title>Felixa Hermit</title>
 <link rel="stylesheet" href="/gate-login.css">
 </head>
 <body>
 <main>
-  <h1>Felixa Hermit</h1>
-  <p id="lead">Enter your access code.</p>
+  <img class="logo" src="/hermit-logo.png" alt="Felixa Hermit" width="220" height="220">
+  <h1 id="lead">Welcome</h1>
   <form id="f" autocomplete="off">
-    <input id="code" type="text" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" aria-label="Access code" placeholder="lake-river-ember-4821" autofocus>
-    <button id="go" type="submit">Open</button>
+    <input id="code" type="text" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" aria-label="Access code" placeholder="Access code" autofocus>
+    <div class="opts"><label class="keep"><input type="checkbox" id="keep" checked> Keep me signed in</label><span class="hint">Ask your admin for the code</span></div>
+    <button id="go" type="submit">Sign in</button>
   </form>
   <div id="msg" role="status" aria-live="polite"></div>
 </main>
