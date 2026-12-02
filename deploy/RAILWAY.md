@@ -26,7 +26,7 @@ Service, Variables. Make the long random values with `openssl rand -hex 32` on y
 | `HERMIT_APP_HOST` | `app.felixahealth.com` |
 | `HERMIT_APP_URL` | `https://app.felixahealth.com` |
 
-Railway sets `PORT` itself. Optional later: the e-mail variables (`HERMIT_SMTP_HOST`, `HERMIT_SMTP_PORT`, `HERMIT_SMTP_USER`, `HERMIT_SMTP_PASSWORD`, `HERMIT_MAIL_FROM` for Hermit's mails to customers, `HERMIT_MASTER_MAIL_FROM` for Hermit Master's own mails, `HERMIT_PUBLIC_URL`; port 465 uses SSL by itself; Teach, Outbox, "Send me a test e-mail" checks both senders) and `HERMIT_BRAVE_KEY`.
+Railway sets `PORT` itself. Optional later: the e-mail variables (`HERMIT_SMTP_HOST`, `HERMIT_SMTP_PORT`, `HERMIT_SMTP_USER`, `HERMIT_SMTP_PASSWORD`, `HERMIT_MAIL_FROM` for Hermit's mails to customers, `HERMIT_MASTER_MAIL_FROM` for Hermit Master's own mails, `HERMIT_PUBLIC_URL`; port 465 uses SSL by itself; with `HERMIT_SMTP_HOST=smtp.resend.com` mail goes through Resend's HTTPS API instead, with the password as the API key, because Railway blocks SMTP ports below the Pro plan; Teach, Outbox, "Send me a test e-mail" checks both senders) and `HERMIT_BRAVE_KEY`.
 
 ## D. Deploy
 Railway builds and starts it. The service is healthy when `/healthz` answers (Railway checks it).

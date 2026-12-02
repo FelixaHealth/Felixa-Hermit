@@ -2,6 +2,7 @@
 Settings (environment): HERMIT_SMTP_HOST, HERMIT_SMTP_PORT (587; 465 uses SSL), HERMIT_SMTP_USER, HERMIT_SMTP_PASSWORD, HERMIT_MAIL_FROM, HERMIT_PUBLIC_URL (the address customers open, for the links).
 Mails hold the organization name, a link and a plain sentence. No chat text, no numbers about people."""
 import email.utils, os, re, smtplib, ssl
+import resend_api
 from email.message import EmailMessage
 
 def _cfg():
@@ -14,6 +15,8 @@ def enabled():
 def _send(msg):
     """The one place that talks to the mail server. Tests replace it."""
     c = _cfg(); ctx = ssl.create_default_context()
+    if resend_api.applies(c["host"]):
+        resend_api.send(c["password"], str(msg["From"]), str(msg["To"]), str(msg["Subject"]), msg.get_content()); return
     if c["port"] == 465:
         with smtplib.SMTP_SSL(c["host"], c["port"], context=ctx, timeout=15) as s:
             if c["user"]: s.login(c["user"], c["password"])
