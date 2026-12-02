@@ -96,3 +96,38 @@ Where the contract left room, the app and the loader read it this way. If the ma
 - **Loader.** `make_site.sh --strict` builds `index.html` (loader), `sw.js`, `manifest.webmanifest`, icons; `HERMIT_MASTER_URL` (an https address, or http for this computer) fills the loader's `hermit-master` meta tag. The loader keeps the app in Cache Storage `hermit-app-v1` under `app.html` and stores the master address in `localStorage["hermit.master.url"]` before it opens `app.html`, so the app finds the master and the same `hermit.license` token (same origin). `sw.js` answers `app.html` only from that cache (404 text when empty; never the network). The loader needs `app_version` in route 4 to know when to fetch again; if the master leaves it out, the loader keeps the copy it has until the cache is cleared.
 - **Install icons and cache.** The loader's cache is `hermit-loader-v1`; the full-app service worker (`sw.js`) is unchanged.
 - **Checks.** `node hermit-app/checks/license_check.js` (41 steps, the loader included) against a fake master that follows this file; `hermit-app/checks/mock_claude.js` stands in for the built-in reader.
+
+## Options (features) the Master approves
+The Master decides, per organisation, which parts of the app a customer may use. Off by default for nothing: a new organisation gets the master default (`HERMIT_DEFAULT_FEATURES`, comma list of keys, default = all keys on). Keys (fixed list, lower case):
+
+| key | what it covers in the app |
+|---|---|
+| `analysis` | the New analysis wizard (Analysis group) |
+| `upload` | choosing or dropping chat files, screenshots and pasted text, in the wizard and in the Pattern Map |
+| `live` | the Live group (Radar) and live sources (in-page chats, an engine) |
+| `stage` | the Hermit stage chart and Profiles |
+| `escalation` | Escalation (FEM): stage chart, traction, the Escalation model page and its manual |
+| `toxic` | Toxic (TEM): stage chart, traction and its manual |
+| `deescalation` | De-escalation (DEM): stage chart, traction and its manual |
+| `patternmap` | the Pattern Map and its flags |
+| `results` | Results overview and Insights |
+| `predictive` | the predictive forecast (the Bayesian forecast and anything that shows a predicted risk) |
+| `tension` | the tension layer switch and its signals |
+| `decipher` | the Deciphier page and its manual |
+| `chat` | Felixa Chat |
+| `teach` | sharing a chat for training (the contribute layer) and the Teach panel |
+
+Master:
+- Status (route 4), and every route that returns status fields, gains `"features": {"<key>": true|false, ... all keys ...}`. A key missing from an old answer counts as true in the app (so an old master changes nothing).
+- `POST /api/license/admin/set` accepts `"features": {"<key>": bool, ...}` (only the keys given change; unknown keys are 400). The org row of route 9 carries `"features"` (all keys). Audited, with the keys changed in the audit text. Locked organisations keep their stored features.
+- New environment setting `HERMIT_DEFAULT_FEATURES` (keys, comma separated; empty or unset = all). A master-wide default can also be saved from the dashboard (`POST /api/license/admin/settings` body `{"default_features": {...}}`, stored in `lic_settings`; the environment is only the first default).
+- The owner page shows a column of switches per organisation (a compact list of the 14 keys with a short label, "all on / all off" shortcuts, a confirm before saving, a notice when a switched-off option is one the customer uses).
+
+App:
+- When the licence layer is on, an option that is off is **not offered**: its menu item and its group header entry are hidden, and the page cannot be opened by `show()`, a link or the keyboard (the person sees a short plain message "This option is not part of your plan. Ask the Hermit master." with no way to pass). Controls inside other pages that belong to an off option (the upload drop box for `upload`, the predictive forecast for `predictive`, the tension switch for `tension`, the share card for `teach`, Felixa Chat) are hidden or disabled with that message as their tooltip. A group with every item hidden is hidden too.
+- Features are read with the status (same polling) and applied at once, also when the status changes while the app is open. Offline, the last answer's features apply (72 hours, as the status does).
+- The Settings "Licence" block lists what the plan includes (a short list of the options that are on and, greyed, those that are off).
+- With the layer off, or an answer without `features`, everything is available exactly as today.
+- Honest limit, to be written in the docs: this is enforced in the app on the device. It keeps honest customers inside their plan and makes the Master's decision visible; it is not a lock against someone who edits the app code on their own device.
+
+Tests: master tests for the new fields and the default; the app check gains steps for every key group (item hidden, page refused, control hidden), live change while open, offline reuse, and old answer without `features`; the real end-to-end run gains: Master switches `predictive` and `upload` off, the open app loses them within the next status check.
