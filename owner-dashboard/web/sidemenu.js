@@ -1,4 +1,4 @@
-/* The side menu of the owner screens: Hermit Master, Training Lab, Settings (Change password, Sign out).
+/* The side menu of the owner screens: Hermit Master, Training Lab (Home, Play, Rate chats, and for the owner Chats and raters and Results), Settings (Change password, Sign out).
    One script for both pages. It folds to icons (the choice is kept in this browser) and on a phone it is a drawer behind a Menu button.
    What it shows comes from /api/me: the owner sees Hermit Master and the Training Lab, a rater sees only the Training Lab, anyone else sees the dashboard.
    Nothing here changes what a person is allowed to do: the server still decides every request. */
@@ -38,8 +38,8 @@
     if (owner) groups.push({ k: "master", label: "Hermit Master", icon: ICON.master, href: "/", items: [["master", "Master", "/#master"], ["price", "Price", "/#price"], ["models", "Models", "/#models"], ["distribution", "Distribution", "/#distribution"]] });
     else groups.push({ k: "master", label: "Dashboard", icon: ICON.master, href: "/", items: [] });
     if (owner) groups.push({ k: "apps", label: "Apps", icon: ICON.apps, items: [["hermit", "Hermit app", "/#app-hermit"], ["community", "Community Health", "/#app-community"]] });      // the customer apps: Hermit opens as an organization, Community Health is not online yet
-    if (owner) groups.push({ k: "lab", label: "Training Lab", icon: ICON.lab, href: "/teach.html", items: [["overview", "Overview", "/teach.html#overview"], ["rate", "Rate chats", "/teach.html#rate"], ["play", "Play", "/teach.html#play"], ["dashboard", "Teaching dashboard", "/teach.html#dashboard"]] });
-    else if (teacher) groups.push({ k: "lab", label: "Training Lab", icon: ICON.lab, href: "/teach.html", items: [["rate", "Rate chats", "/teach.html#rate"], ["play", "Play", "/teach.html#play"]] });
+    if (owner) groups.push({ k: "lab", label: "Training Lab", icon: ICON.lab, href: "/teach.html", items: [["overview", "Home", "/teach.html#overview"], ["play", "Play", "/teach.html#play"], ["rate", "Rate chats", "/teach.html#rate"], ["data", "Chats and raters", "/teach.html#data"], ["dashboard", "Results", "/teach.html#dashboard"]] });
+    else if (teacher) groups.push({ k: "lab", label: "Training Lab", icon: ICON.lab, href: "/teach.html", items: [["overview", "Home", "/teach.html#overview"], ["play", "Play", "/teach.html#play"], ["rate", "Rate chats", "/teach.html#rate"]] });
     if (!owner && !(me && me.orgs && me.orgs.length) && teacher) groups.shift();      // a rater who has no organization sees only the Training Lab
 
     const aside = el("aside", { class: "hsm", id: "hsm", "aria-label": "Side menu" });
@@ -70,13 +70,14 @@
     const h = here();
     menu.querySelectorAll("[aria-current]").forEach((n) => n.removeAttribute("aria-current"));
     menu.querySelectorAll(".here").forEach((n) => n.classList.remove("here"));
-    const want = h.page === "master" && h.hash.startsWith("app-") ? "apps:" + h.hash.slice(4) : h.page === "lab" ? (h.hash === "dashboard" ? "lab:dashboard" : h.hash === "play" || h.hash === "round" ? "lab:play" : h.hash === "rate" ? "lab:rate" : "lab:overview")
+    const RESULTS = ["dashboard", "accuracy", "marks", "models", "study"];
+    const want = h.page === "master" && h.hash.startsWith("app-") ? "apps:" + h.hash.slice(4) : h.page === "lab" ? (RESULTS.includes(h.hash) ? "lab:dashboard" : h.hash === "play" ? "lab:play" : h.hash === "rate" ? "lab:rate" : h.hash === "data" ? "lab:data" : "lab:overview")
       : h.page === "master" ? "master:" + (["price", "models", "distribution"].includes(h.hash) ? h.hash : "master") : "";
     let a = want && menu.querySelector(`a[data-k="${want}"]`);
-    if (!a && h.page === "lab") a = menu.querySelector('a[data-k="lab:rate"]');                  // a rater has no Overview
+    if (!a && h.page === "lab") a = menu.querySelector('a[data-k="lab:overview"]');                // a rater has no Results or Chats and raters: those routes open Home
     if (!a && h.page) a = menu.querySelector(`a[data-k="${h.page}"]`);
     if (a) { a.setAttribute("aria-current", "page"); const g = a.closest("li[data-g]"); const gb = g && g.parentElement.closest("li[data-g]"); const grp = gb || g; if (grp) { const b = grp.querySelector(":scope > button.hsm-i"); if (b) b.classList.add("here"); if (b && !(b.getAttribute("aria-expanded") === "true") && groupsOpen[b.dataset.g] === undefined) setGroup(b, true); } }
-    root.classList.toggle("hsm-noburger", h.page === "lab" && (h.hash === "play" || h.hash === "round"));      // the Play screens have their own controls on a phone
+    // the Menu button is hidden by the Training Lab itself while a round is on (html.hsm-noburger): the round has its own close button
   }
 
   function setGroup(btn, open) {
@@ -176,7 +177,7 @@
         if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
       }
     });
-    window.addEventListener("hashchange", mark);
+    window.addEventListener("hashchange", mark); window.addEventListener("hermit:route", mark);
     window.matchMedia("(max-width: 800px)").addEventListener("change", () => openDrawer(false));
   }
 
@@ -189,7 +190,7 @@
     const burger = el("button", { class: "hsm-burger", id: "hsm-burger", type: "button", "aria-label": "Open the menu", "aria-expanded": "false", "aria-controls": "hsm" }, svg(ICON.burger));
     const back = el("div", { class: "hsm-back" }); back.addEventListener("click", () => openDrawer(false));
     burger.addEventListener("click", () => openDrawer(true));
-    document.body.append(back, burger, menu);
+    const skip = document.querySelector("a.skip"); if (skip) skip.after(back, burger, menu); else document.body.prepend(back, burger, menu);      // the menu comes first in the tab order, after the skip link
     const f = root.classList.contains("hsm-folded"); const fb = menu.querySelector(".hsm-fold"); fb.setAttribute("aria-expanded", String(!f)); if (f) { fb.setAttribute("aria-label", "Unfold the menu"); fb.title = "Unfold the menu"; }
     wire(); mark();
   }

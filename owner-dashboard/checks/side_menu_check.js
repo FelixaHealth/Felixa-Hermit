@@ -44,8 +44,10 @@ const res=[]; const ok=(c,m)=>{ res.push((c?'PASS ':'FAIL ')+m); };
  ok(await p.locator('#hsm').isVisible(),'Training Lab: menu visible'); ok(/Training Lab/.test(await p.title()),'tab title "'+await p.title()+'"');
  await p.screenshot({path:'lab_open.png'});
  const overlap=await p.evaluate(()=>{ const m=document.getElementById('hsm').getBoundingClientRect().right; const a=document.getElementById('app').getBoundingClientRect().left; return [Math.round(m),Math.round(a)]; }); ok(overlap[1]>=overlap[0],'Training Lab content starts right of the menu '+overlap);
- ok(await p.locator('a[data-k="lab:overview"]').getAttribute('aria-current')==='page','Overview marked as current');
- await p.goto(B+'/teach.html#dashboard'); await p.waitForTimeout(800); ok(await p.locator('a[data-k="lab:dashboard"]').getAttribute('aria-current')==='page','hash route marks Teaching dashboard');
+ ok(await p.locator('a[data-k="lab:overview"]').getAttribute('aria-current')==='page','Home marked as current');
+ const labItems=(await p.locator('#hsm-g-lab .tx').allInnerTexts()).join('|'); ok(labItems==='Home|Play|Rate chats|Chats and raters|Results','Training Lab group reads '+labItems);
+ await p.goto(B+'/teach.html#dashboard'); await p.waitForTimeout(800); ok(await p.locator('a[data-k="lab:dashboard"]').getAttribute('aria-current')==='page','hash route marks Results');
+ for(const h of ['accuracy','marks','models','study']){ await p.goto(B+'/teach.html#'+h); await p.waitForTimeout(600); ok(await p.locator('a[data-k="lab:dashboard"]').getAttribute('aria-current')==='page','old route #'+h+' marks Results'); }
  ok(errs.length===0,'no page errors '+JSON.stringify(errs));
  await ctx.close();
  // phone
@@ -59,8 +61,8 @@ const res=[]; const ok=(c,m)=>{ res.push((c?'PASS ':'FAIL ')+m); };
  await p.click('#hsm-burger'); await p.waitForTimeout(350); ok(await p.evaluate(()=>document.documentElement.classList.contains('hsm-open')),'phone: drawer opens');
  await p.screenshot({path:'phone_open.png'});
  await p.keyboard.press('Escape'); await p.waitForTimeout(300); ok(await p.evaluate(()=>!document.documentElement.classList.contains('hsm-open')),'phone: Escape closes the drawer');
- await p.goto(B+'/teach.html#play'); await p.waitForTimeout(1200); ok(!(await p.locator('#hsm-burger').isVisible()),'phone: Menu button hidden on the Play screen');
- await p.goto(B+'/teach.html#overview'); await p.waitForTimeout(1200); ok(await p.locator('#hsm-burger').isVisible(),'phone: Menu button back on the Training Lab overview');
+ await p.goto(B+'/teach.html#play'); await p.waitForTimeout(1200); ok(await p.locator('#hsm-burger').isVisible(),'phone: Menu button shown on Play home'); await p.click('[data-pl=start]'); await p.waitForTimeout(600); ok(!(await p.locator('#hsm-burger').isVisible()),'phone: Menu button hidden during a round (the round has its own close button)');
+ await p.goto(B+'/teach.html#overview'); await p.waitForTimeout(1200); ok(await p.locator('#hsm-burger').isVisible(),'phone: Menu button back on Training Lab Home');
  await p.screenshot({path:'phone_lab.png'});
  ok(e2.length===0,'phone: no page errors '+JSON.stringify(e2));
  await b.close(); console.log(res.join('\n'));

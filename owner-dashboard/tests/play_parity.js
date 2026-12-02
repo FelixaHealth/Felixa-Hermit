@@ -6,10 +6,11 @@ const scenarios = JSON.parse(fs.readFileSync(scen, "utf8"));
 const posts = [];
 const app = { addEventListener() {}, removeAttribute() {}, setAttribute() {}, getAttribute() {}, scrollTop: 0, scrollIntoView() {}, focus() {}, classList: { toggle() {}, remove() {} }, style: { setProperty() {} }, innerHTML: "" };
 const sandbox = {
-  document: { addEventListener() {}, querySelector: () => app, querySelectorAll: () => [], getElementById: () => null, documentElement: { setAttribute() {}, removeAttribute() {} }, body: { classList: { toggle() {}, remove() {} } } },
+  document: { addEventListener() {}, querySelector: () => app, querySelectorAll: () => [], getElementById: () => null, documentElement: { setAttribute() {}, removeAttribute() {}, classList: { toggle() {}, remove() {} } }, body: { classList: { toggle() {}, remove() {} } } },
   window: { matchMedia: () => ({ matches: false }), scrollTo() {}, addEventListener() {}, scrollY: 0 }, localStorage: { getItem: () => null, setItem() {} }, location: { hash: "#rate" }, history: { replaceState() {} },
   navigator: {}, console, confirm: () => true, setInterval() {}, clearInterval() {},
-  TeachLab: { isDark: () => false, toggleTheme() {}, open: async () => {} }, TeachDash: { open: async () => {}, html: () => "", wire() {} },
+  TeachLab: { isDark: () => false, toggleTheme() {}, open: async () => {}, html: () => "", wire() {} }, TeachDash: { body: () => "", wire() {} }, TeachResults: { html: () => "", wire() {}, open: async () => {} }, TeachData: { html: () => "", wire() {}, open: async () => {} },
+  UI: new Proxy({}, { get: () => () => "" }),
   fetch: (path, opt) => {
     if (!opt) return path.includes("/me") ? new Promise(() => {}) : Promise.resolve({ ok: true, status: 200, json: async () => (path.includes("/next") ? { item: null, progress: {} } : { items: [], patterns: [], progress: {} }) });
     posts.push({ path, body: JSON.parse(opt.body) });
@@ -27,7 +28,7 @@ vm.runInContext(fs.readFileSync(playJs, "utf8"), ctx);
     // desktop: the rater's final marks are reached through the buttons: reader a is right, reader b is right, or "mark it myself" then Save
     posts.length = 0;
     await vm.runInContext(`(async () => {
-      S.it = item; S.classic = false; S.busy = false; S.review = true; S.cur = {}; S.touched = {}; S.pick = false; S.t0 = Date.now();
+      S.view = "play"; S.it = item; S.classic = false; S.busy = false; S.review = true; S.cur = {}; S.touched = {}; S.pick = false; S.t0 = Date.now();
       const own = playOwn(marks);
       for (const step of [0, 1]) {
         S.cur = {}; S.pick = false; S.own = fresh();
