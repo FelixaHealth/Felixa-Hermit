@@ -13,7 +13,8 @@ export HOME="$HERMIT_DATA/home"       # the Claude login lives here, on the volu
 # The owner's Mac over Tailscale: the engine and Hermit Master find Ollama at 127.0.0.1:11434 as if it ran here. Only when TS_AUTHKEY and TS_OLLAMA_HOST are set.
 if { [ -n "$TS_AUTHKEY" ] || [ -n "$TS_OLLAMA_HOST" ]; } && command -v tailscaled >/dev/null 2>&1; then
   mkdir -p "$HERMIT_DATA/tailscale"
-  ( while true; do tailscaled --tun=userspace-networking --socks5-server=127.0.0.1:1055 --state="$HERMIT_DATA/tailscale/state" --socket=/tmp/tailscaled.sock >/tmp/tailscaled.log 2>&1; sleep 3; done ) &
+  ( while true; do TS_DEBUG_MTU="${TS_MTU:-1000}" tailscaled --tun=userspace-networking --socks5-server=127.0.0.1:1055 --state="$HERMIT_DATA/tailscale/state" --socket=/tmp/tailscaled.sock >/tmp/tailscaled.log 2>&1; sleep 3; done ) &
+  # Packet size: TS_MTU (default 1000) because larger Tailscale packets are lost on Railway's network.
   # With TS_AUTHKEY it joins by itself. Without it, the sign-in link is written to the log ("To authenticate, visit: ..."): open it once and approve; the login is kept on the volume.
   ( sleep 5; if [ -n "$TS_AUTHKEY" ]; then tailscale --socket=/tmp/tailscaled.sock up --authkey="$TS_AUTHKEY" --hostname="${TS_HOSTNAME:-hermit-railway}" --accept-dns=false 2>&1; else tailscale --socket=/tmp/tailscaled.sock up --hostname="${TS_HOSTNAME:-hermit-railway}" --accept-dns=false 2>&1; fi | while IFS= read -r l; do echo "tailscale: $l"; done ) &
   ( sleep 45; tailscale --socket=/tmp/tailscaled.sock status 2>&1 | while IFS= read -r l; do echo "tailscale status: $l"; done ) &
