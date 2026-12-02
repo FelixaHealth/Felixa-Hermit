@@ -76,10 +76,10 @@ class Base(unittest.TestCase):
     def tearDownClass(cls): cls.httpd.shutdown(); cls.fake.shutdown()
 
     def setUp(self):
-        self.keep = {k: getattr(config, k) for k in ("CONTRIBUTE", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "SMTP_TLS", "CONTRIB_ORIGINS", "PUBLIC_URL", "MASTER_EMAIL", "MAIL_FROM")}
+        self.keep = {k: getattr(config, k) for k in ("CONTRIBUTE", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "SMTP_TLS", "CONTRIB_ORIGINS", "PUBLIC_URL", "MASTER_EMAIL", "MAIL_FROM", "MASTER_MAIL_FROM")}
         self.keep_c = {k: getattr(C, k) for k in ("SYNC_MAIL", "RETRY_DELAY", "BUSY_WAIT", "DAILY_CAP", "AGREEMENT_PATH")}
         config.CONTRIBUTE = True; config.SMTP_HOST = ""; config.CONTRIB_ORIGINS = {ORIGIN, "http://localhost:8797"}; config.PUBLIC_URL = "https://hermit.example.org"
-        config.MASTER_EMAIL = "master@example.com"; config.MAIL_FROM = "master@example.com"
+        config.MASTER_EMAIL = "master@example.com"; config.MAIL_FROM = "master@example.com"; config.MASTER_MAIL_FROM = "master@example.com"
         C.SYNC_MAIL = True; C.RETRY_DELAY = 0; C.BUSY_WAIT = 0.05
         self.old_outbox = mailout.OUTBOX; mailout.OUTBOX = os.path.join(tempfile.mkdtemp(), "outbox")
         TS.PATH = os.path.join(tempfile.mkdtemp(), "t.db"); TS.add_teacher("rater@example.com", "t")
@@ -532,6 +532,21 @@ class Mail(Base):
         self.assertEqual(mailout.list_outbox(), [])
         self.assertNotIn("s3cret-pass", "\n".join(self.logs.lines)); self.assertNotIn("The body.", "\n".join(self.logs.lines))
 
+    def test_a_sender_with_a_name_gives_a_clean_message_id(self):
+        f = self.smtp(); config.MASTER_MAIL_FROM = "Hermit Master <master@felixa.example>"
+        self.assertEqual(mailout.send("to@example.com", "S", "B", "test"), "sent")
+        m = f.mails[0]; self.assertIn("From: Hermit Master <master@felixa.example>", m)
+        mid = [l for l in m.splitlines() if l.startswith("Message-ID:")][0]; self.assertRegex(mid, r"^Message-ID: <[^<>@]+@felixa\.example>$")
+
+    def test_the_owner_sends_a_test_mail_from_each_sender(self):
+        import mailer
+        f = self.smtp(); config.MASTER_MAIL_FROM = "Hermit Master <master@felixa.example>"; o = self.owner()
+        old = mailer.enabled; mailer.enabled = lambda: False
+        try: s, d, _ = self.call("POST", "/api/teach/mail/test", {}, headers=o)
+        finally: mailer.enabled = old
+        self.assertEqual((s, d["hermit"], d["master"]), (200, "off", "sent")); self.assertEqual(d["to"], "owner@example.com")
+        self.assertIn("To: owner@example.com", f.mails[0]); self.assertIn("Test e-mail from Hermit Master", f.mails[0])
+
     def test_a_failed_login_is_failed_and_lands_in_the_outbox_without_the_password(self):
         self.smtp(); config.SMTP_PASS = "wrong-pass-123"
         self.assertEqual(mailout.send("to@example.com", "S", "Body text here", "invite"), "failed")
@@ -550,7 +565,7 @@ class Mail(Base):
 
     def test_the_settings_come_from_the_environment_names_in_the_contract(self):
         src = open(os.path.join(os.path.dirname(config.__file__), "config.py")).read()
-        for name in ("HERMIT_CONTRIBUTE", "HERMIT_PUBLIC_URL", "HERMIT_CONTRIB_ORIGINS", "HERMIT_MASTER_EMAIL", "HERMIT_MAIL_FROM", "HERMIT_SMTP_HOST", "HERMIT_SMTP_PORT", "HERMIT_SMTP_USER", "HERMIT_SMTP_PASS", "HERMIT_SMTP_TLS"):
+        for name in ("HERMIT_CONTRIBUTE", "HERMIT_PUBLIC_URL", "HERMIT_CONTRIB_ORIGINS", "HERMIT_MASTER_EMAIL", "HERMIT_MAIL_FROM", "HERMIT_MASTER_MAIL_FROM", "HERMIT_SMTP_HOST", "HERMIT_SMTP_PORT", "HERMIT_SMTP_USER", "HERMIT_SMTP_PASS", "HERMIT_SMTP_TLS"):
             self.assertIn(name, src)
 
 

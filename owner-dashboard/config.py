@@ -44,11 +44,12 @@ PUBLIC_URL = os.environ.get("HERMIT_PUBLIC_URL", "http://127.0.0.1:8821").strip(
 CONTRIB_ORIGINS = {o.strip().rstrip("/") for o in os.environ.get("HERMIT_CONTRIB_ORIGINS", ",".join(sorted(APP_ORIGINS | {"http://127.0.0.1:8797", "http://localhost:8797"}))).split(",") if o.strip()}
 MASTER_EMAIL = os.environ.get("HERMIT_MASTER_EMAIL", "play@felixagaming.com").strip()
 MAIL_FROM = os.environ.get("HERMIT_MAIL_FROM", "").strip() or MASTER_EMAIL
+MASTER_MAIL_FROM = os.environ.get("HERMIT_MASTER_MAIL_FROM", "").strip() or MAIL_FROM     # sender of Hermit Master's own mails (rater invites, owner notices); Hermit's customer mails use HERMIT_MAIL_FROM
 SMTP_HOST = os.environ.get("HERMIT_SMTP_HOST", "").strip()                    # empty: outbox mode (nothing is sent; mails are kept in data/outbox for the owner)
 SMTP_PORT = int(os.environ.get("HERMIT_SMTP_PORT", "587") or 587)
 SMTP_USER = os.environ.get("HERMIT_SMTP_USER", "")
 SMTP_PASS = os.environ.get("HERMIT_SMTP_PASS") or os.environ.get("HERMIT_SMTP_PASSWORD", "")                            # never logged, never written to a file by this program
-SMTP_TLS = os.environ.get("HERMIT_SMTP_TLS", "starttls").strip().lower()      # starttls, ssl or none
+SMTP_TLS = (os.environ.get("HERMIT_SMTP_TLS", "").strip().lower() or ("ssl" if SMTP_PORT == 465 else "starttls"))      # starttls, ssl or none; port 465 means ssl unless set
 
 # Where the contributed chats are read. "local" (default): a thread inside this program calls the engine at HERMIT_ENGINE_URL. "pull": no thread starts, chats wait in the inbox until
 # the pull worker (pull_worker.py, run on the computer that has Ollama and the engine) leases them over the worker routes and sends the results back.

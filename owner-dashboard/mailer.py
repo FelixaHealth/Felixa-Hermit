@@ -1,7 +1,7 @@
 """E-mail from Hermit: the invitation to a new admin and a reminder when an organization is stuck. Off until SMTP is set. Standard library only.
 Settings (environment): HERMIT_SMTP_HOST, HERMIT_SMTP_PORT (587; 465 uses SSL), HERMIT_SMTP_USER, HERMIT_SMTP_PASSWORD, HERMIT_MAIL_FROM, HERMIT_PUBLIC_URL (the address customers open, for the links).
 Mails hold the organization name, a link and a plain sentence. No chat text, no numbers about people."""
-import os, re, smtplib, ssl
+import email.utils, os, re, smtplib, ssl
 from email.message import EmailMessage
 
 def _cfg():
@@ -30,6 +30,8 @@ def _mail(to, subject, body):
     if not enabled(): return False
     if not re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,200}", to or ""): return False
     m = EmailMessage(); m["From"] = _cfg()["from"]; m["To"] = to; m["Subject"] = _clean(subject); m.set_content(body)
+    m["Date"] = email.utils.formatdate(localtime=False)
+    m["Message-ID"] = email.utils.make_msgid(domain=(email.utils.parseaddr(_cfg()["from"])[1].rsplit("@", 1)[-1] or "localhost"))
     try: _send(m); return True
     except Exception: return False
 
@@ -44,3 +46,7 @@ def reminder(to, org_name, next_step, done, total):
     """A short nudge to an admin: what is done and the one next step."""
     return _mail(to, f"Next step for {_clean(org_name)} on Felixa Hermit",
                  f"{_clean(org_name)} is {done} of {total} steps into setting up Felixa Hermit.\n\nNext step: {_clean(next_step)}\n\nSign in at {_cfg()['url']}/ to continue. Reply to this message if you need help.\n")
+
+def test(to):
+    """One short test mail from the Hermit sender, so the owner can see that sending works."""
+    return _mail(to, "Test e-mail from Felixa Hermit", f"This is a test e-mail from Felixa Hermit, sent from {_cfg()['from']}.\n\nIf it reached you, invitations and reminders to customers can be sent.\n")

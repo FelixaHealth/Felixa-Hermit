@@ -34,9 +34,9 @@ def _to_outbox(to: str, subject: str, body: str, kind: str, status: str) -> None
 
 def _smtp_send(to: str, subject: str, body: str) -> None:
     m = EmailMessage()
-    m["From"], m["To"], m["Subject"] = config.MAIL_FROM, to, subject
+    m["From"], m["To"], m["Subject"] = config.MASTER_MAIL_FROM, to, subject
     m["Date"] = email.utils.formatdate(localtime=False)
-    m["Message-ID"] = email.utils.make_msgid(domain=(config.MAIL_FROM.rsplit("@", 1)[-1] or "localhost"))
+    m["Message-ID"] = email.utils.make_msgid(domain=(email.utils.parseaddr(config.MASTER_MAIL_FROM)[1].rsplit("@", 1)[-1] or "localhost"))     # "Name <a@b>" gives b
     m.set_content(body)
     tls = config.SMTP_TLS
     if tls == "ssl":

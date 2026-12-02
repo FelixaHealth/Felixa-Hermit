@@ -130,7 +130,8 @@ function outboxHTML(d) {
       <div class="racts"><button class="btn" type="button" data-mcopy="${n}:body" aria-label="Copy the message &ldquo;${esc(m.subject)}&rdquo;">Copy message</button><button class="btn" type="button" data-mcopy="${n}:to" aria-label="Copy the address ${esc(m.to)}">Copy address</button><button class="btn" type="button" data-mcopy="${n}:subject" aria-label="Copy the subject">Copy subject</button></div></li>`).join("");
   return `<section class="dcard" aria-labelledby="d-outbox"><h2 id="d-outbox">${UI.icon("mail")} Outbox</h2>
     <p class="lead">With no mail server set (HERMIT_SMTP_HOST), nothing is sent. Each mail waits here so you can copy it. Invite mails hold a sign-in link, so clear them once you have sent them.</p>
-    ${box.length ? `<ul class="raterlist" aria-label="Mails waiting in the outbox">${items}</ul><button class="btn danger" type="button" id="outclear">Clear the outbox</button>` : '<p class="empty3">The outbox is empty.</p>'}</section>`;
+    ${box.length ? `<ul class="raterlist" aria-label="Mails waiting in the outbox">${items}</ul><button class="btn danger" type="button" id="outclear">Clear the outbox</button>` : '<p class="empty3">The outbox is empty.</p>'}
+    <p><button class="btn" type="button" id="mailtest">Send me a test e-mail</button></p></section>`;
 }
 function wireOutbox() {
   if ($("#wkshow")) $("#wkshow").onclick = async () => {
@@ -144,6 +145,10 @@ function wireOutbox() {
     try { await navigator.clipboard.writeText(text); S.msg = "Copied."; } catch (e) { S.msg = "Could not copy. Open the message and select the text."; }
     const t = document.querySelector(".toast"); if (t) t.textContent = S.msg;
   }));
+  if ($("#mailtest")) $("#mailtest").onclick = async () => {
+    const W = { sent: "sent", failed: "failed", off: "off (HERMIT_SMTP_HOST, HERMIT_MAIL_FROM or HERMIT_PUBLIC_URL missing)", outbox: "kept in the outbox (no mail server set)" };
+    try { const d = await api("/api/teach/mail/test", {}); S.msg = "Test e-mails to " + d.to + ". Hermit: " + (W[d.hermit] || d.hermit) + ". Hermit Master: " + (W[d.master] || d.master) + "."; await loadTools(); } catch (e) { S.msg = e.message; render(); }
+  };
   if ($("#outclear")) $("#outclear").onclick = async () => { if (!confirm("Clear the outbox? Mails that were not sent are deleted.")) return; try { const d = await api("/api/teach/outbox/clear", {}); S.msg = "Cleared " + d.cleared + (d.cleared === 1 ? " mail." : " mails."); await loadTools(); } catch (e) { S.msg = e.message; render(); } };
 }
 

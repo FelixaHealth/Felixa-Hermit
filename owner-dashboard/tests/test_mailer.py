@@ -51,6 +51,11 @@ class T(unittest.TestCase):
         for k in ENV: os.environ.pop(k, None); self.sent.clear()
         s, d = self.call("POST", f"/api/orgs/{oid}/invites", {"email": "other@example.com", "role": "viewer"}, self.owner); self.assertEqual((s, d["emailed"]), (200, False)); self.assertEqual(self.sent, [])
 
+    def test_a_test_mail_comes_from_the_hermit_sender_with_a_clean_message_id(self):
+        self.on(); os.environ["HERMIT_MAIL_FROM"] = "Hermit <hermit@felixa.example>"
+        self.assertTrue(mailer.test("owner@example.com")); m = self.sent[0]
+        self.assertEqual((m["To"], m["From"]), ("owner@example.com", "Hermit <hermit@felixa.example>")); self.assertRegex(m["Message-ID"], r"^<[^<>@]+@felixa\.example>$"); self.assertTrue(m["Date"])
+
     def test_header_injection_is_not_possible(self):
         self.on(); oid = store.create_org("Evil\r\nBcc: x@y.z Co", "US")
         mailer.invite("a@example.com", "Evil\r\nBcc: x@y.z Co", "/accept.html?token=t"); m = self.sent[0]
