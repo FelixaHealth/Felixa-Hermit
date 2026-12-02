@@ -15,8 +15,8 @@
   async function call(path, body) {
     const r = await fetch(path, body === undefined ? { credentials: "same-origin" } : { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
-    if (r.status === 401) throw new Error("You are not signed in. Sign in to the owner dashboard in this tab, then press Add to Teach queue in the app again.");
-    if (r.status === 404) throw new Error("Only the owner can add to the Teach queue.");
+    if (r.status === 401) throw new Error("You are not signed in. Sign in to the owner dashboard in this tab, then press Add to Training Lab queue in the app again.");
+    if (r.status === 404) throw new Error("Only the owner can add to the Training Lab queue.");
     if (!r.ok) throw new Error(d.error || "The dashboard answered " + r.status + ".");
     return d;
   }
@@ -27,7 +27,7 @@
       say("Reading the chat ...");
       for (let i = 0; i < 7200; i++) {
         const j = await call("/api/teach/upload/" + s.job);
-        if (j.state === "done") { say("Done. Added " + j.added + " window" + (j.added === 1 ? "" : "s") + ". You can close this tab or "); const a = document.createElement("a"); a.href = "#rate"; a.textContent = "open Teach"; box.appendChild(a); back(ev, { state: "done", job: j }); return; }
+        if (j.state === "done") { say("Done. Added " + j.added + " window" + (j.added === 1 ? "" : "s") + ". You can close this tab or "); const a = document.createElement("a"); a.href = "#rate"; a.textContent = "open the Training Lab"; box.appendChild(a); back(ev, { state: "done", job: j }); return; }
         if (j.state === "failed") throw new Error(j.error || "The readers could not finish.");
         if (j.state === "cancelled") throw new Error("The import was cancelled.");
         say("Reading windows: " + (j.a_done || 0) + " of " + (j.windows || "?") + " by reader A, " + (j.b_done || 0) + " by reader B ...");
@@ -44,7 +44,7 @@
   (async () => {
     try {
       const me = await call("/api/teach/me");
-      if (!me.owner) throw new Error("Only the owner can add to the Teach queue.");
+      if (!me.owner) throw new Error("Only the owner can add to the Training Lab queue.");
       origins = me.app_origins || [];
       for (const o of origins) { try { window.opener.postMessage({ type: "hermit-teach-ready" }, o); } catch (e) { /* not that origin */ } }
     } catch (e) { say(e.message); }

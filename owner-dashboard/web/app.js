@@ -36,7 +36,7 @@ async function load() {
     if (me0.teacher && !me0.is_owner && !(me0.orgs || []).length) { location.href = '/teach.html'; return; }   // a teacher without customer access goes straight to Teach
     const [me, d] = await Promise.all([Promise.resolve(me0), api('/api/overview')]); ME = me;
     $('who').textContent = me.email + (me.is_owner ? ' · Platform owner' : ''); $('demo').hidden = !d.demo;
-    $('teachlink').hidden = !me.teacher;
+    if ($('teachlink')) $('teachlink').hidden = !me.teacher;
     $('h1').textContent = me.is_owner ? 'All organizations' : 'Your organization';
     $('thSetup').hidden = !me.is_owner; $('thTok').hidden = $('thCost').hidden = $('thRdr').hidden = $('thApp').hidden = !me.is_owner;
     const t = d.totals;

@@ -65,7 +65,7 @@ const TeachLab = (() => {
     return `<section aria-labelledby="t-ov"><h2 id="t-ov">Where we stand</h2>
       <p>Hermit shows patterns and early signs well enough to help a person decide. Finding the exact turning point of a chat is the weak part, and the numbers below say how much people have confirmed so far.</p>
       ${cta}
-      <h3 class="sec">Live from the Teach queue</h3>
+      <h3 class="sec">Live from the Training Lab queue</h3>
       <div class="grid g4">
         ${tile(n.queue, "Chats in the queue", `${n.sample} sample, ${n.real} real, ${n.heldOut} held out`)}
         ${tile(`${n.done} <small>of ${n.total}</small>`, "Answered by you", `${n.left} left to rate`)}
@@ -158,7 +158,7 @@ const TeachLab = (() => {
   /* ---- shell ---- */
   const tabnav = () => `<nav class="labnav" aria-label="Training Lab sections">${TABS.map(([k, t]) => `<a href="#${k}"${S.tab === k ? ' aria-current="page" class="on"' : ""}>${t}</a>`).join("")}</nav>`;
   function html() {
-    const head = `<div class="labhead"><p class="sub">Where Hermit learns, where we test it, and what has to happen before the local model can be trusted. Live numbers are read from the Teach queue; anything marked Example is static text.</p></div>${tabnav()}`;
+    const head = `<div class="labhead"><p class="sub">Where Hermit learns, where we test it, and what has to happen before the local model can be trusted. Live numbers are read from the Training Lab queue; anything marked Example is static text.</p></div>${tabnav()}`;
     const L = S.lab;
     if (!L) return `${head}<main class="labmain"><p>Loading…</p></main><div class="toast" role="status" aria-live="polite">${esc(S.msg)}</div>`;
     const n = labNumbers(L.stats, L.dash, S.progress, S.list);

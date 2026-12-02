@@ -1,0 +1,74 @@
+/* The side menu of the owner screens (Hermit Master and the Training Lab). A dark rail that folds to icons; on a phone it is a drawer behind a Menu button.
+   Colours are fixed on purpose so the menu looks the same on the dark Master screen and on the light or dark Training Lab. */
+:root{--hsm-w:236px;--hsm-bg:#100e0b;--hsm-p:#17140f;--hsm-line:rgba(255,194,26,.22);--hsm-ink:#f5efe4;--hsm-muted:#b3a995;--hsm-gold:#ffc21a}
+html.hsm-folded{--hsm-w:60px}
+body.hasmenu{padding-left:var(--hsm-w);transition:padding-left .18s ease}
+.hsm{position:fixed;inset:0 auto 0 0;width:var(--hsm-w);background:var(--hsm-bg);color:var(--hsm-ink);border-right:1px solid var(--hsm-line);display:flex;flex-direction:column;z-index:60;font:500 14px/1.3 system-ui,-apple-system,sans-serif;transition:width .18s ease,transform .18s ease;overflow:hidden}
+.hsm *{box-sizing:border-box}
+.hsm-top{display:flex;align-items:center;gap:10px;height:56px;padding:0 10px 0 12px;border-bottom:1px solid var(--hsm-line);flex:none}
+.hsm-top img{width:32px;height:32px;flex:none}
+.hsm-brand{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+.hsm-brand small{display:block;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--hsm-gold)}
+.hsm-brand b{font-size:15px}
+.hsm-fold{margin-left:auto;flex:none;width:32px;height:32px;border:1px solid var(--hsm-line);border-radius:8px;background:transparent;color:var(--hsm-ink);cursor:pointer;display:grid;place-items:center;padding:0}
+.hsm-fold svg{width:16px;height:16px;transition:transform .18s ease}
+html.hsm-folded .hsm-fold svg{transform:rotate(180deg)}
+.hsm-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:10px 8px}
+.hsm ul{list-style:none;margin:0;padding:0}
+.hsm-nav>ul>li+li{margin-top:2px}
+.hsm-i{display:flex;align-items:center;gap:12px;width:100%;min-height:40px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:var(--hsm-ink);text-decoration:none;font:inherit;text-align:left;cursor:pointer}
+.hsm-i:hover{background:var(--hsm-p)}
+.hsm-i .ic{width:20px;height:20px;flex:none;color:var(--hsm-gold)}
+.hsm-i .tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hsm-i .chev{width:14px;height:14px;flex:none;color:var(--hsm-muted);transition:transform .15s ease}
+.hsm-i[aria-expanded=true] .chev{transform:rotate(90deg)}
+.hsm-i[aria-current=page],.hsm-i.here{background:rgba(255,194,26,.14);color:var(--hsm-gold)}
+.hsm-sub{margin:2px 0 6px 20px;padding-left:10px;border-left:1px solid var(--hsm-line)}
+.hsm-sub[hidden]{display:none}
+.hsm-sub .hsm-i{min-height:34px;padding:6px 10px;color:var(--hsm-muted);font-weight:500}
+.hsm-sub .hsm-i:hover{color:var(--hsm-ink)}
+.hsm-sub .hsm-i[aria-current=page]{color:var(--hsm-gold);background:rgba(255,194,26,.14)}
+.hsm-who{flex:none;border-top:1px solid var(--hsm-line);padding:10px 14px;color:var(--hsm-muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hsm :focus-visible,.hsm-burger:focus-visible{outline:2px solid var(--hsm-gold);outline-offset:2px}
+/* folded: icons only */
+html.hsm-folded .hsm-brand,html.hsm-folded .hsm-i .tx,html.hsm-folded .hsm-i .chev,html.hsm-folded .hsm-sub,html.hsm-folded .hsm-who{display:none}
+html.hsm-folded .hsm-top{padding:0 12px;justify-content:center}
+html.hsm-folded .hsm-top img{display:none}
+html.hsm-folded .hsm-fold{margin:0}
+html.hsm-folded .hsm-i{justify-content:center;padding:8px 0}
+/* the Menu button and the drawer on a phone */
+.hsm-burger{display:none;position:fixed;top:8px;left:8px;z-index:55;width:44px;height:44px;border-radius:10px;border:1px solid var(--hsm-line);background:var(--hsm-bg);color:var(--hsm-gold);cursor:pointer;padding:0;place-items:center}
+.hsm-burger svg{width:22px;height:22px}
+.hsm-back{display:none}
+@media (max-width:800px){
+  :root,html.hsm-folded{--hsm-w:0px}
+  body.hasmenu{padding-left:0;padding-top:0}
+  .hsm{width:min(300px,86vw);transform:translateX(-102%);box-shadow:none}
+  html.hsm-open .hsm{transform:none;box-shadow:0 0 40px rgba(0,0,0,.6)}
+  html.hsm-folded .hsm-brand,html.hsm-folded .hsm-i .tx,html.hsm-folded .hsm-i .chev,html.hsm-folded .hsm-who{display:revert}
+  html.hsm-folded .hsm-sub{display:revert}
+  html.hsm-folded .hsm-sub[hidden]{display:none}
+  html.hsm-folded .hsm-top{justify-content:flex-start;padding:0 10px 0 12px}
+  html.hsm-folded .hsm-top img{display:revert}
+  html.hsm-folded .hsm-i{justify-content:flex-start;padding:8px 10px}
+  .hsm-fold{display:none}
+  .hsm-burger{display:grid}
+  html.hsm-open .hsm-burger{display:none}
+  html.hsm-open .hsm-back{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:59}
+  html.hsm-noburger .hsm-burger{display:none}
+  body.hasmenu header{padding-left:60px}
+}
+@media (prefers-reduced-motion:reduce){.hsm,body.hasmenu,.hsm-fold svg,.hsm-i .chev{transition:none}}
+/* the password window */
+.hsm-dlg{border:1px solid var(--hsm-line);border-radius:12px;background:var(--hsm-bg);color:var(--hsm-ink);padding:18px 20px;width:min(380px,92vw);font:500 14px/1.4 system-ui,-apple-system,sans-serif}
+.hsm-dlg::backdrop{background:rgba(0,0,0,.6)}
+.hsm-dlg h2{margin:0 0 10px;font-size:17px;color:var(--hsm-gold)}
+.hsm-dlg label{display:block;margin:10px 0 4px;color:var(--hsm-muted);font-size:13px}
+.hsm-dlg input{width:100%;height:40px;padding:0 10px;border-radius:8px;border:1px solid var(--hsm-line);background:var(--hsm-p);color:var(--hsm-ink);font:inherit}
+.hsm-dlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.hsm-dlg button{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--hsm-line);background:var(--hsm-p);color:var(--hsm-ink);font:inherit;cursor:pointer}
+.hsm-dlg button.go{background:var(--hsm-gold);border-color:var(--hsm-gold);color:#17140f;font-weight:600}
+.hsm-dlg button[disabled]{opacity:.6;cursor:default}
+.hsm-dlg .msg{min-height:20px;margin:10px 0 0;font-size:13px}
+.hsm-dlg .msg.err{color:#ff8a7a}.hsm-dlg .msg.ok{color:#7fe3a8}
+.hsm-dlg :focus-visible{outline:2px solid var(--hsm-gold);outline-offset:2px}
