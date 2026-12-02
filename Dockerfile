@@ -3,8 +3,8 @@
 FROM python:3.12-slim
 WORKDIR /app
 # The Claude and Codex (OpenAI) commands, for the owner's testing logins in Hermit Master. If this step fails the build goes on without it (the Claude light then stays orange).
-RUN (apt-get update && apt-get install -y --no-install-recommends ca-certificates curl xz-utils && A=$(dpkg --print-architecture | sed 's/amd64/x64/') && curl -fsSL "https://nodejs.org/dist/v22.12.0/node-v22.12.0-linux-$A.tar.xz" | tar -xJ -C /opt && ln -s "/opt/node-v22.12.0-linux-$A" /opt/node && /opt/node/bin/npm install -g @anthropic-ai/claude-code @openai/codex && rm -rf /var/lib/apt/lists/*) || echo "Claude and Codex commands not installed"
 ENV PATH="/opt/node/bin:${PATH}"
+RUN (apt-get update && apt-get install -y --no-install-recommends ca-certificates curl xz-utils && A=$(dpkg --print-architecture | sed 's/amd64/x64/') && curl -fsSL "https://nodejs.org/dist/v22.12.0/node-v22.12.0-linux-$A.tar.xz" | tar -xJ -C /opt && ln -s "/opt/node-v22.12.0-linux-$A" /opt/node && /opt/node/bin/npm install -g @anthropic-ai/claude-code @openai/codex && rm -rf /var/lib/apt/lists/*) || echo "Claude and Codex commands not installed"
 COPY engine/requirements.txt /app/engine-requirements.txt
 RUN pip install --no-cache-dir -r engine-requirements.txt
 COPY engine/server /app/engine/server
