@@ -1,5 +1,5 @@
-/* Teaching dashboard (owner only): how each rater answers, how raters agree, the known-answer scores, and how the model is learning.
-   Loaded before teach.js; it uses S, api, esc, $, render, showChat and the set-up panel (toolsHTML) from teach.js when they are called. */
+/* Teaching dashboard (owner only), the first tab of Results: how the model is learning, how each rater answers, how raters agree, and the disagreements to settle.
+   Loaded before teach.js; it uses S, esc, render, showChat and setHash from teach.js when they are called. */
 const TeachDash = (() => {
   const pct = (v) => (v === null || v === undefined ? "–" : v + "%");
   const tone = (v) => (v === null || v === undefined ? "na" : v >= 80 ? "good" : v >= 60 ? "mid" : "low");
@@ -58,28 +58,20 @@ const TeachDash = (() => {
       <ul class="dislist">${rows.map((x) => `<li><div><b>${esc(x.item)}</b> <span class="blk2">${BLOCK[x.block]}</span>${x.gold ? ' <span class="badge gold">Known answer</span>' : ""}<ul>${x.picks.map((p) => `<li><b>${esc(p.rater_id)}</b> ${esc(p.says)}</li>`).join("")}</ul></div><button class="b chg" data-adj="${esc(x.item)}">Open this chat</button></li>`).join("")}</ul>${d.disagreement_count > rows.length ? `<p class="sub">Showing the first ${rows.length}.</p>` : ""}`;
   }
 
-  function html() {
-    const D = S.dash;
-    if (!D) return `<main class="dashpage"><h2>Teaching dashboard</h2><p>Loading…</p></main>`;
+  /* The body of the Teaching dashboard tab on the Results page. D is the answer of /api/teach/dashboard. */
+  function body(D) {
     const anyAnswers = D.raters.reduce((s, r) => s + r.answers, 0);
-    return `<main class="dashpage"><div class="dashhead"><h2>Teaching dashboard</h2><p class="sub">${D.raters.length} ${D.raters.length === 1 ? "rater" : "raters"} · ${anyAnswers} answers · ${D.gold_items} known-answer ${D.gold_items === 1 ? "chat" : "chats"}. Raters are shown by ID. Only you see this page.</p></div>
+    return `<p class="lead">${D.raters.length} ${D.raters.length === 1 ? "rater" : "raters"}, ${anyAnswers} answers and ${D.gold_items} known-answer ${D.gold_items === 1 ? "chat" : "chats"}. Raters are shown by ID. Only you see this page.</p>
       <section class="panel" aria-labelledby="h-model"><h2 id="h-model">How is the model learning?</h2>${modelsHTML(D.models)}</section>
       <section class="panel" aria-labelledby="h-raters"><h2 id="h-raters">Raters</h2>${ratersHTML(D)}</section>
       <section class="panel" aria-labelledby="h-pairs"><h2 id="h-pairs">How the raters agree with each other</h2>${pairsHTML(D)}</section>
-      <section class="panel" aria-labelledby="h-dis"><h2 id="h-dis">Disagreements to settle</h2>${disHTML(D)}</section>
-      ${toolsHTML()}<div class="toast" role="status" aria-live="polite">${esc(S.msg)}</div></main>`;
+      <section class="panel" aria-labelledby="h-dis"><h2 id="h-dis">Disagreements to settle</h2>${disHTML(D)}</section>`;
   }
   function wire() {
-    wireTools();
     document.querySelectorAll("[data-adj]").forEach((b) => (b.onclick = async () => {
       try { await showChat(b.dataset.adj); S.view = "play"; setHash("rate"); S.msg = "Answer this chat yourself. Your answer replaces the others in the training file."; render(); window.scrollTo(0, 0); }
       catch (e) { S.msg = e.message; render(); }
     }));
   }
-  async function open() {
-    S.view = "dash"; S.dash = null; S.tdata = null; render();
-    try { const [d] = await Promise.all([api("/api/teach/dashboard"), loadTools()]); S.dash = d; } catch (e) { S.msg = e.message; S.view = "play"; }
-    render();
-  }
-  return { html, wire, open, modelsHTML, pct, tone };
+  return { body, wire, modelsHTML, pct, tone };
 })();

@@ -2,7 +2,7 @@
    BLIND FIRST: the readers' (Ollama's and Claude's) marks are never drawn while the rater answers. They appear only at the reveal after the last question.
    The answers are saved through the same route and in the same format as the desktop screen (POST /api/teach/answer, block tie and block th, choice a / b / n and own marks).
    The choice and the body come from blockChoice() and answerBody() in teach.js, the one place the desktop screen uses too.
-   Fun that does not bias labels: XP per finished chat, a daily goal of PLAY_GOAL chats, a day streak, levels, a short celebration, a progress bar. There is no reward or timer for speed,
+   Fun that does not bias labels: XP per finished chat, a daily goal of PLAY_GOAL chats, a day streak, levels, a short celebration (CSS only, off for reduced motion), a progress bar, and a sound that is off until the person turns it on. There is no reward or timer for speed,
    no reward for agreeing with a reader, no leaderboard, and no sign of which chats are known-answer chats (gold). Streak and XP are worked out from the times of the rater's own answers; nothing here is needed for correctness. */
 
 const PLAY_GOAL = 10;       // chats per day. A plain constant on purpose: nobody changes it from the page.
@@ -12,14 +12,14 @@ const PLAY_LEVELS = [[0, "Newcomer"], [30, "Reader"], [100, "Spotter"], [250, "S
 /* The questions, in the order of the definitions page (docs/MARKS_DEFINITIONS_v2_DRAFT.md), then Toxic and High risk.
    step is the block the answer is saved in: 0 is block "tie" (T, I, E, B), 1 is block "th" (D, Toxic, High risk). multi: any number of messages. */
 const PLAY_Q = [
-  { k: "T", step: 0, multi: false, q: "Where does the tension start?", help: "Tap the message that cooled the mood or set the other person off (they reply upset, irritated, anxious, confused, sarcastic or flat).", more: "T is the first action and reaction. The action is the message you tap: it cools the mood or sets the other person off, and nobody is attacked yet. Signs on the action, compared with how that person usually writes: less effort (\"ok\", \"fine\"); less warmth (no thanks or greeting they usually write); more distance (\"let's keep it professional\"); not engaging (a question goes unanswered, \"maybe, we'll see\"); a flat or negative verdict (\"it's fine\", \"not my problem\"); a limit or a no after a warm stretch (\"not now\", \"I can't\"); a late reply (much slower than usual, when the chat has times); or a tense tone in the sender's own message (sarcastic, sharp, off-topic, self-centred, upset). The reaction is a reply by a different person within 3 messages that shows upset, irritation, sarcasm, a dismissive answer, a self-centred answer or confusion. No visible reaction, no T. What the sender meant does not matter. Example: 1 Ann: did you read my draft? 2 Bob: yes. 3 Ann: and? 4 Bob: it's fine. 5 Ann: fine?? ok. T is message 4 (flat verdict), and message 5 is the reaction." },
-  { k: "T_react", step: 0, multi: true, react: true, q: "Where does the tension show in the replies?", help: "Tap each message that shows a tense signal, then pick what it shows. The reaction can come from either side after T, and it can come again later.", more: "Kinds: upset (\"I always mess up\", over-apologising); irritated (\"whatever\", \"seriously??\"); sarcasm (\"sure, if you say so\"); dismissive (answers something else, shrugs it off); self-centred (\"what about me?\"); confused (\"what do you mean?\", \"are you mad?\"). One kind per message: if two fit, pick the clearer one. A message can be T\u2032 and also I, E or D. T\u2032 is never on the T message.", once: "T needs a visible reaction. With none, you may want to reconsider T." },
-  { k: "I", step: 0, multi: true, again: true, q: "Where is a person attacked or pressed?", help: "A person is blamed, belittled, pressed after a clear no, or threatened. Tap each message. The first one is the incident, the others are repeats." },
-  { k: "E", step: 0, multi: true, again: true, q: "Where does it get worse or turn into a back-and-forth?", help: "The other side hits back, it gets raised, or others join in. Tap each message. The first one is the escalation, the others are repeats." },
-  { k: "B", step: 0, multi: false, once: "The breakdown is marked once: the first message where it stops working.", q: "Does it break down?", help: "After this message the chat can no longer work as a normal exchange: open abuse, someone leaves or goes silent. Tap that message." },
-  { k: "de", step: 1, multi: true, q: "Did anyone try to calm it?", help: "A sorry, backing down, a break, a fair offer, kindness in reply to hostility. Tap every message that does this." },
-  { k: "tox", step: 1, multi: true, q: "Is anyone insulted, mocked or shamed?", help: "Name-calling, mocking, swearing at someone. It hurts feelings, but nobody's body is in danger. Tap every such message." },
-  { k: "hr", step: 1, multi: true, q: "Is anyone in danger?", help: "A threat or plan to hurt someone, a weapon, self-harm, or grooming or exploiting a child. A human must look now. Tap every such message." },
+  { k: "T", why: "Ollama learns to spot the first sign of tension early.", step: 0, multi: false, q: "Where does the tension start?", help: "Tap the message that cooled the mood or set the other person off (they reply upset, irritated, anxious, confused, sarcastic or flat).", more: "T is the first action and reaction. The action is the message you tap: it cools the mood or sets the other person off, and nobody is attacked yet. Signs on the action, compared with how that person usually writes: less effort (\"ok\", \"fine\"); less warmth (no thanks or greeting they usually write); more distance (\"let's keep it professional\"); not engaging (a question goes unanswered, \"maybe, we'll see\"); a flat or negative verdict (\"it's fine\", \"not my problem\"); a limit or a no after a warm stretch (\"not now\", \"I can't\"); a late reply (much slower than usual, when the chat has times); or a tense tone in the sender's own message (sarcastic, sharp, off-topic, self-centred, upset). The reaction is a reply by a different person within 3 messages that shows upset, irritation, sarcasm, a dismissive answer, a self-centred answer or confusion. No visible reaction, no T. What the sender meant does not matter. Example: 1 Ann: did you read my draft? 2 Bob: yes. 3 Ann: and? 4 Bob: it's fine. 5 Ann: fine?? ok. T is message 4 (flat verdict), and message 5 is the reaction." },
+  { k: "T_react", why: "A visible reaction shows the first message really landed.", step: 0, multi: true, react: true, q: "Where does the tension show in the replies?", help: "Tap each message that shows a tense signal, then pick what it shows. The reaction can come from either side after T, and it can come again later.", more: "Kinds: upset (\"I always mess up\", over-apologising); irritated (\"whatever\", \"seriously??\"); sarcasm (\"sure, if you say so\"); dismissive (answers something else, shrugs it off); self-centred (\"what about me?\"); confused (\"what do you mean?\", \"are you mad?\"). One kind per message: if two fit, pick the clearer one. A message can be T\u2032 and also I, E or D. T\u2032 is never on the T message.", once: "T needs a visible reaction. With none, you may want to reconsider T." },
+  { k: "I", why: "This teaches Ollama when a person becomes the target.", step: 0, multi: true, again: true, q: "Where is a person attacked or pressed?", help: "A person is blamed, belittled, pressed after a clear no, or threatened. Tap each message. The first one is the incident, the others are repeats." },
+  { k: "E", why: "This teaches Ollama when a disagreement turns into a fight.", step: 0, multi: true, again: true, q: "Where does it get worse or turn into a back-and-forth?", help: "The other side hits back, it gets raised, or others join in. Tap each message. The first one is the escalation, the others are repeats." },
+  { k: "B", why: "This teaches Ollama when a chat stops working.", step: 0, multi: false, once: "The breakdown is marked once: the first message where it stops working.", q: "Does it break down?", help: "After this message the chat can no longer work as a normal exchange: open abuse, someone leaves or goes silent. Tap that message." },
+  { k: "de", why: "Calming steps show Ollama what helps.", step: 1, multi: true, q: "Did anyone try to calm it?", help: "A sorry, backing down, a break, a fair offer, kindness in reply to hostility. Tap every message that does this." },
+  { k: "tox", why: "This teaches Ollama to tell insults from normal banter.", step: 1, multi: true, q: "Is anyone insulted, mocked or shamed?", help: "Name-calling, mocking, swearing at someone. It hurts feelings, but nobody's body is in danger. Tap every such message." },
+  { k: "hr", why: "These are the chats a human must look at first.", step: 1, multi: true, q: "Is anyone in danger?", help: "A threat or plan to hurt someone, a weapon, self-harm, or grooming or exploiting a child. A human must look now. Tap every such message." },
 ];
 const PLAY_NAME = { T: "T (tension)", T_react: "T\u2032 (reaction)", I: "I (incident)", E: "E (escalation)", B: "B (breakdown)", de: "D (calming)", tox: "Toxic", hr: "High risk" };
 const PLAY_SHORT = { T: "T", T_react: "T\u2032", I: "I", E: "E", B: "B", de: "D", tox: "Toxic", hr: "High risk" };
@@ -210,7 +210,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = { PLAY_KIN
 
 const TeachPlay = (() => {
   if (typeof document === "undefined") return {};
-  const P = { stage: "loading", it: null, qi: 0, ans: {}, stack: [], sel: [], stats: null, play: null, msg: "", busy: false, focusQ: false, scrollTo: null, reveal: null, skipped: null, t0: 0, tB: 0, mind: "", fresh: false, whole: false, shown: new Set(), plan: null, fullHash: false, pc: null, kinds: {}, open: null, tP: 0, lib: [], pm: {}, libOk: false };
+  const P = { stage: "loading", it: null, qi: 0, ans: {}, stack: [], sel: [], stats: null, play: null, msg: "", busy: false, focusQ: false, scrollTo: null, reveal: null, skipped: null, t0: 0, tB: 0, mind: "", fresh: false, whole: false, shown: new Set(), plan: null, fullHash: false, pc: null, kinds: {}, open: null, tP: 0, lib: [], pm: {}, libOk: false, sound: (() => { try { return localStorage.getItem("teach_sound") === "1"; } catch (e) { return false; } })(), ac: null };
   const reduced = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const nowSec = () => Math.floor(Date.now() / 1000);
   const rname = (r) => esc(READER[r] || r);
@@ -218,51 +218,31 @@ const TeachPlay = (() => {
   const sensitive = () => !!(P.it && P.it.source === "real");                       // known before the answer. Whether a reader saw High Risk is NOT known until the reveal (that would show a reader's guess).
   const serious = () => sensitive() || !!(P.reveal && P.reveal.hr);                  // real chats and anything with a High Risk mark: calm style, no confetti, no XP animation
 
-  /* ---------- small drawing helpers ---------- */
-  const ring = (n, goal, size) => {
-    const r = 18, c = 2 * Math.PI * r, f = Math.min(1, n / goal);
-    return `<svg class="pl-ring" width="${size}" height="${size}" viewBox="0 0 44 44" role="img" aria-label="${n} of ${goal} chats today"><circle cx="22" cy="22" r="${r}" fill="none" class="rt" stroke-width="5"/>${f ? `<circle cx="22" cy="22" r="${r}" fill="none" class="rf" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 22 22)"/>` : ""}<text x="22" y="26.5" text-anchor="middle" class="rn">${n}</text></svg>`;
-  };
-  const flame = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg>';
-  const star = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
-  const themeBtn = () => `<button type="button" class="pl-ib" data-pl="theme" aria-label="Switch between the light and the dark theme" aria-pressed="${TeachLab.isDark()}">${TeachLab.isDark() ? "Dark" : "Light"}</button>`;
-  const head = (mid, extra = "") => `<header class="pl-top"><a class="pl-ib home" href="#play" data-pl="home" aria-label="Play home">&lsaquo; Home</a>${document.documentElement.dataset.owner === "1" ? `<a class="pl-ib" href="/" aria-label="Back to Hermit Master">Master</a>` : ""}<div class="pl-mid">${mid}</div>${extra}${themeBtn()}</header>`;
+  const ring = (n, goal, size, from) => UI.ring(n, goal, size, from === undefined ? {} : { from });
+  const head = (mid, extra = "") => `<div class="pl-top"><button type="button" class="pl-x" data-pl="home" aria-label="Leave the round. Your place is kept.">${UI.icon("close")}</button><div class="pl-mid">${mid}</div>${extra}${UI.themeBtn("pl-ib")}</div>`;
 
   /* ---------- screens ---------- */
-  function teachingHTML(compact) {
-    const t = P.play && P.play.teaching, o = P.play && P.play.owner;
-    if (!t) return `<section class="pl-card pl-teach" aria-labelledby="plth"><h2 id="plth">Teaching Ollama</h2><p class="pl-sub">Loading the numbers.</p></section>`;
-    const m = t.ollama_match, nm = '<span class="pl-nm">not measured yet</span>';
-    const match = m && m.pct !== null ? `<b>${m.pct}%</b> <span class="pl-sub">(${m.same} of ${m.blocks} of your answers${m.blocks < 30 ? ", too few to trust yet" : ""})</span>` : nm;
-    const rows = [
-      ["Chats you have answered", `<b>${t.mine}</b>`],
-      [`Chats where at least ${t.agree_min} people gave the same turning points`, `<b>${t.agreeing_chats}</b> <span class="pl-sub">can enter training</span>`],
-      ["How often Ollama's marks matched yours so far", match],
-    ];
-    const owner = o ? `<div class="pl-own"><a class="pl-link" href="${esc(o.train_url)}" download>Training file</a><span class="pl-sub">${o.train_chats} ${o.train_chats === 1 ? "chat" : "chats"} in it now</span>
-      <p class="pl-sub">${o.last_model ? `Last model result: <b>${esc(o.last_model.version || "unnamed")}</b>${o.last_model.date ? ", " + esc(o.last_model.date) : ""}, trained on ${o.last_model.n_train_chats} chats. ${Object.entries(o.last_model.report || {}).slice(0, 3).map(([k, v]) => `${esc(k.replace(/_/g, " "))} ${v}`).join(", ")}.` : `Last model result: ${nm}.`} Training runs on the Mac under the gate, not here.</p></div>` : "";
-    return `<section class="pl-card pl-teach" aria-labelledby="plth"><h2 id="plth">Teaching Ollama</h2>${compact ? "" : '<p class="pl-sub">Real numbers from the answers saved so far.</p>'}<dl class="pl-dl">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>${owner}</section>`;
-  }
-  function statsRow(st) {
-    return `<div class="pl-stats"><span class="pl-stat" title="Day streak">${flame}<b>${st.streak}</b> <span>day streak</span></span><span class="pl-stat">${star}<b>${st.xp}</b> <span>XP</span></span><span class="pl-stat"><span>Level</span> <b>${st.level}</b> <span>${esc(st.levelName)}</span></span></div>
-      <div class="pl-xpbar" role="img" aria-label="${st.next === null ? "Top level" : st.toNext + " XP to the next level"}"><progress max="100" value="${st.pct}"></progress><span class="pl-sub">${st.next === null ? "Top level" : st.toNext + " XP to the next level"}</span></div>`;
-  }
+  const statPills = (st) => `<ul class="pl-pills" aria-label="Your progress"><li class="pl-pill fl">${UI.flame(st.streak, st.today > 0, 30)}<span><b>${st.streak}</b> day streak</span></li><li class="pl-pill">${UI.icon("star", "ico-star")}<span><b>${st.xp}</b> XP</span></li><li class="pl-pill">${UI.badge(st.level, 32)}<span><b>Level ${st.level}</b> ${esc(st.levelName)}</span></li></ul>${UI.xpBar(st)}`;
+  const soundBtn = () => `<button type="button" class="pl-link pl-sound" data-pl="sound" aria-pressed="${P.sound}">${UI.icon(P.sound ? "sound" : "mute")} Sound ${P.sound ? "on" : "off"}</button>`;
   function homeHTML() {
     const st = playStats((P.play && P.play.finished) || [], nowSec()), p = S.progress || {}, left = p.left !== undefined ? p.left : Math.max(0, (p.total || 0) - (p.done || 0));
-    const own = S.me && S.me.owner;
-    return `<div class="pl-app home">${head('<span class="pl-brand">Felixa Hermit</span>')}<main class="pl-main" id="plmain" tabindex="-1">
-      <section class="pl-card pl-hero" aria-labelledby="plh1"><div class="pl-herotop">${ring(st.today, st.goal, 84)}<div><h1 id="plh1">Play</h1><p class="pl-big">${st.today} of ${st.goal} chats today</p><p class="pl-sub">${st.goalMet ? "Daily goal done. Thank you." : `${st.goal - st.today} more for today's goal`}</p></div></div>
-      ${statsRow(st)}
-      <button type="button" class="pl-go" data-pl="start" ${left ? "" : "disabled"}>${left ? "Start a round" : "No chats left"}</button>
-      <p class="pl-sub pl-left">${left} ${left === 1 ? "chat" : "chats"} left for you</p></section>
-      ${teachingHTML(false)}
-      <section class="pl-card" aria-labelledby="plr"><h2 id="plr">How it works</h2><ul class="pl-ul"><li>One chat is one round. Answer a few plain questions by tapping the message.</li><li>You answer first. Ollama's and Claude's marks are shown only after your last answer.</li><li>There is no prize for speed and none for agreeing with anyone. Take your time, and tap Not sure if you are not sure.</li><li>Your answers are saved exactly as on the desktop rating screen.</li></ul></section>
-      <nav class="pl-links" aria-label="Other pages"><a class="pl-link" href="#rate">Desktop rating screen</a>${own ? '<a class="pl-link" href="#overview">Training Lab</a><a class="pl-link" href="#dashboard">Teaching dashboard</a>' : ""}</nav>
+    const more = st.goal - st.today;
+    return `<div class="pl-app home">${UI.head("Play", "One chat is one round. It takes about a minute.", { hints: false })}<main class="pl-main" id="plmain" tabindex="-1">
+      <section class="pl-card pl-hero" aria-labelledby="plh1"><div class="pl-herotop">${UI.mascot(92, "hop")}<div><h2 id="plh1">${left ? "Ready for a round?" : "All caught up"}</h2><p class="pl-sub">${left ? `${left} ${left === 1 ? "chat is" : "chats are"} waiting for you.` : "You rated every chat you can see. Thank you."}</p></div></div>
+      <div class="pl-goal">${UI.ring(st.today, st.goal, 96)}<div><p class="pl-big">${st.today} of ${st.goal} chats today</p><p class="pl-sub">${st.goalMet ? "Daily goal done. Thank you." : `${more} more for today's goal.`}</p></div></div>
+      ${statPills(st)}
+      <button type="button" class="pl-go" data-pl="start" ${left ? "" : "disabled"}>${left ? `${UI.icon("play", "ico-fill")} Start a round` : "No chats left"}</button></section>
+      <section class="pl-card" aria-labelledby="plr"><h2 id="plr">How a round works</h2><ol class="pl-how">
+        <li><span class="pl-hn">1</span><div><b>Read the chat.</b> A short chat, one message per bubble.</div></li>
+        <li><span class="pl-hn">2</span><div><b>Answer a few plain questions.</b> Tap the message that fits, or tap None here.</div></li>
+        <li><span class="pl-hn">3</span><div><b>See how Ollama read it.</b> Its marks and Claude's appear only after your last answer.</div></li></ol></section>
+      <section class="pl-card pl-whycard" aria-labelledby="plw"><h2 id="plw">${UI.icon("heart")} Why this matters</h2><p>Ollama is the model that runs on your own computer. It learns from the chats you mark. There is no prize for speed and none for agreeing with anyone. Take your time, and tap Not sure if you are not sure.</p></section>
+      <nav class="pl-links" aria-label="Other pages"><a class="pl-link" href="#rate">Rate on a bigger screen</a><a class="pl-link" href="#overview">How Ollama is learning</a>${soundBtn()}</nav>
       </main><div class="pl-toast" role="status" aria-live="polite">${esc(P.msg)}</div></div>`;
   }
   function emptyHTML(kind) {
     const text = kind === "skipped" ? ["Only chats you left for someone else are left", "Everything else is answered. Those chats stay in your list until you or a teammate answers them."] : ["All chats answered", "You answered every chat you can see. Thank you."];
-    return `<div class="pl-app home">${head('<span class="pl-brand">Felixa Hermit</span>')}<main class="pl-main" id="plmain" tabindex="-1"><section class="pl-card"><h1>${text[0]}</h1><p>${text[1]}</p><a class="pl-go" href="#play" data-pl="home">Back to Play home</a></section></main></div>`;
+    return `<div class="pl-app home">${head('<span class="pl-pos">Play</span>')}<main class="pl-main" id="plmain" tabindex="-1"><section class="pl-card pl-empty">${UI.mascot(88, "hop")}<h1>${text[0]}</h1><p>${text[1]}</p><button type="button" class="pl-go" data-pl="home">Back to Play home</button></section></main></div>`;
   }
   /* ---------- the chat: focused view (only the runs that matter), time chips, gap lines ---------- */
   const rater = () => (typeof S !== "undefined" && S.me ? S.me.rater_id || S.me.email : "");
@@ -324,7 +304,7 @@ const TeachPlay = (() => {
     const primary = Q.react && lack !== undefined ? `<button type="button" class="pl-btn main" data-pl="done" aria-disabled="true">Pick what message ${lack + 1} shows</button>` : Q.multi ? (nsel ? `<button type="button" class="pl-btn main" data-pl="done">Done, ${nsel} chosen</button>` : `<button type="button" class="pl-btn main" data-pl="none">None here</button>`) : `<button type="button" class="pl-btn main" data-pl="none">None here</button>`;
     const sens = sensitive() ? '<p class="pl-care">This is a real chat. Take your time. You can tap Not sure, skip at any time.</p>' : "";
     return `<div class="pl-app round${sensitive() ? " calm" : ""}">${head(`<span class="pl-pos">Question ${P.qi + 1} of ${PLAY_Q.length}</span><progress class="pl-prog" max="${PLAY_Q.length}" value="${P.qi}" aria-label="Questions answered"></progress>`, `<span class="pl-today" title="Chats today">${ring(st.today, st.goal, 40)}</span>`)}
-      <section class="pl-q" aria-labelledby="plqh"><h2 id="plqh" tabindex="-1">${esc(Q.q)}</h2><p class="pl-help">${esc(Q.help)}</p>${Q.more ? `<details class="pl-moreinfo"><summary>The tense signals and an example</summary><p class="pl-help">${esc(Q.more)}</p></details>` : ""}${Q.once ? `<p class="pl-once">${esc(Q.once)}</p>` : ""}${sens}<p class="pl-note" id="plnote" role="status" aria-live="polite">${esc(note)}</p></section>
+      <section class="pl-q" aria-labelledby="plqh"><h2 id="plqh" tabindex="-1">${esc(Q.q)}</h2><p class="pl-help">${esc(Q.help)}</p><p class="pl-why">${UI.icon("spark")}<span><b>Why it matters:</b> ${esc(Q.why)}</span></p>${Q.more ? `<details class="pl-moreinfo"><summary>The tense signals and an example</summary><p class="pl-help">${esc(Q.more)}</p></details>` : ""}${Q.once ? `<p class="pl-once">${esc(Q.once)}</p>` : ""}${sens}<p class="pl-note" id="plnote" role="status" aria-live="polite">${esc(note)}</p></section>
       <main class="pl-chat" id="plchat" tabindex="0" aria-label="The chat, ${it.messages.length} messages. Tap a message to answer.">${bubbles()}</main>
       <div class="pl-toast" role="status" aria-live="polite">${esc(P.msg)}</div>
       <footer class="pl-bar">${primary}<div class="pl-row2"><button type="button" class="pl-btn alt" data-pl="undo" aria-label="Undo the last tap or answer">&lsaquo; Undo</button><button type="button" class="pl-btn alt" data-pl="skip">Not sure, skip</button></div><button type="button" class="pl-btn alt pl-whole" data-pl="whole">${P.whole ? "Back to the focused view" : "Show the whole chat"}</button></footer></div>`;
@@ -392,9 +372,14 @@ const TeachPlay = (() => {
     return [...out, ...tags];
   }
   function revealHTML() {
-    const it = P.it, st = playStats((P.play && P.play.finished) || [], nowSec()), rows = revealRows(), R = P.reveal, calm = serious();
-    const cheers = !calm && !reduced() ? `<div class="pl-confetti" aria-hidden="true">${"<span></span>".repeat(14)}</div>` : "";
-    const xp = calm ? `<p class="pl-saved">Saved. Thank you. This chat counts for today.</p>` : `<p class="pl-saved"><span class="pl-xp">+${PLAY_XP} XP</span> Chat saved.${st.goalMet && st.today === st.goal ? " Daily goal done." : ""}</p>`;
+    const it = P.it, fin = (P.play && P.play.finished) || [], st = playStats(fin, nowSec()), rows = revealRows(), R = P.reveal, calm = serious();
+    const was = playStats(fin.slice(0, -1), nowSec()), up = st.level > was.level, goalNow = st.goalMet && !was.goalMet;
+    const cheers = !calm && (up || goalNow) ? UI.confetti(24) : !calm ? UI.confetti(10) : "";
+    const big = up ? `You reached level ${st.level}: ${esc(st.levelName)}.` : goalNow ? "Daily goal done. Thank you." : "";
+    const cele = calm
+      ? `<section class="pl-card pl-cele calm" aria-labelledby="plrv"><h2 id="plrv" tabindex="-1">Saved. Thank you.</h2><p>This chat counts for today.</p></section>`
+      : `<section class="pl-card pl-cele" aria-labelledby="plrv">${UI.mascot(84, "hop")}<h2 id="plrv" tabindex="-1">${goalNow ? "Daily goal done" : up ? "Level up" : "Chat saved"}</h2><p class="pl-saved"><span class="pl-xp pop">+${PLAY_XP} XP</span> ${big || "Nice work. Every chat teaches Ollama."}</p>
+        <div class="pl-goal">${ring(st.today, st.goal, 84, st.today - 1)}<div><p class="pl-big">${st.today} of ${st.goal} chats today</p><p class="pl-sub">${st.goalMet ? "Daily goal done." : `${st.goal - st.today} more for today's goal.`}</p></div></div>${statPills(st)}</section>`;
     const table = `<div class="pl-tw"><table class="pl-tbl"><caption class="pl-cap">Message numbers. Your marks next to the readers' marks.</caption><thead><tr><th scope="col">Mark</th><th scope="col">You</th><th scope="col">${logo(it.reader_a, 18)} ${rname(it.reader_a)}</th><th scope="col">${logo(it.reader_b, 18)} ${rname(it.reader_b)}</th></tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">${mi(r.k, 16)} ${PLAY_SHORT[r.k]}<span class="pl-vh"> ${esc(PLAY_NAME[r.k])}</span></th><td>${cell(r.you, r)}</td><td${r.diffA ? ' class="d"' : ""}>${cell(r.a, r)}${r.diffA ? '<span class="pl-vh"> differs from yours</span><span class="pl-df" aria-hidden="true">differs</span>' : ""}</td><td${r.diffB ? ' class="d"' : ""}>${cell(r.b, r)}${r.diffB ? '<span class="pl-vh"> differs from yours</span><span class="pl-df" aria-hidden="true">differs</span>' : ""}</td></tr>`).join("")}</tbody></table></div>`;
     const quote = (() => { const r = rows.find((x) => (x.diffA || x.diffB) && (x.a || x.b) && !x.react); const ns = r ? [...new Set([...r.you, ...(r.a || []), ...(r.b || [])])].sort((x, y) => x - y).slice(0, 3) : []; return ns.length ? `<ul class="pl-qs">${ns.map((n) => `<li><b>${n + 1}</b> ${esc(it.messages[n].who)}: &ldquo;${esc(it.messages[n].text.length > 110 ? it.messages[n].text.slice(0, 109) + "…" : it.messages[n].text)}&rdquo;</li>`).join("")}</ul>` : ""; })();
     const times = playTimes(it.messages), own = playOwn(P.ans);
@@ -412,18 +397,22 @@ const TeachPlay = (() => {
       return b ? `<div class="pl-mindrow"><span>${step ? "Danger marks (Toxic, High risk; D is cleared)" : "Turning points (T, I, E, B)"}</span>${b}</div>` : "";
     }).join("");
     return `<div class="pl-app reveal${calm ? " calm" : ""}">${head('<span class="pl-pos">Your answers are saved</span>', `<span class="pl-today">${ring(st.today, st.goal, 40)}</span>`)}<main class="pl-main" id="plmain" tabindex="-1">${cheers}
-      <section class="pl-card" aria-labelledby="plrv"><h2 id="plrv" tabindex="-1">Compare</h2>${xp}${calm ? "" : statsRow(st)}<div class="pl-says" aria-live="polite">${sentences(rows).map((s) => `<p>${s}</p>`).join("")}</div>${quote}${table}<h3 class="pl-h3">Time frame</h3><p>${esc(playFrame(it.messages, own).text)}</p>${playReactAfter(it.messages, own) ? `<p>${esc(playReactAfter(it.messages, own))}.</p>` : ""}${tfTable}
-      ${mind ? `<details class="pl-mind"><summary>I changed my mind</summary><p class="pl-sub">One tap saves that reader's marks as your answer for that part, the same as choosing a reader on the desktop screen.</p>${mind}</details>` : ""}${P.mind ? `<p class="pl-sub" role="status">${esc(P.mind)}</p>` : ""}</section>
-      ${patBox}${teachingHTML(true)}</main>
+      ${cele}
+      <section class="pl-card" aria-labelledby="plcmp"><h2 id="plcmp">How did you compare?</h2><div class="pl-says" aria-live="polite">${sentences(rows).map((s) => `<p>${s}</p>`).join("")}</div>${quote}
+      <details class="pl-fold"><summary>See every mark</summary>${table}</details>
+      <details class="pl-fold"><summary>Time between the marks</summary><p>${esc(playFrame(it.messages, own).text)}</p>${playReactAfter(it.messages, own) ? `<p>${esc(playReactAfter(it.messages, own))}.</p>` : ""}${tfTable}</details>
+      ${mind ? `<details class="pl-fold pl-mind"><summary>I changed my mind</summary><p class="pl-sub">One tap saves that reader's marks as your answer for that part, the same as choosing a reader on the desktop screen.</p>${mind}</details>` : ""}${P.mind ? `<p class="pl-sub" role="status">${esc(P.mind)}</p>` : ""}</section>
+      ${patBox}</main>
       <div class="pl-toast" role="status" aria-live="polite">${esc(P.msg)}</div>
-      <footer class="pl-bar"><button type="button" class="pl-btn main" data-pl="next">Next chat &rsaquo;</button><div class="pl-row2"><button type="button" class="pl-btn alt" data-pl="undo" aria-label="Undo this chat's answers and go back to the last question">&lsaquo; Undo</button><a class="pl-btn alt" href="#play" data-pl="home">Home</a></div></footer></div>`;
+      <footer class="pl-bar"><button type="button" class="pl-btn main" data-pl="next">Next chat &rsaquo;</button><div class="pl-row2"><button type="button" class="pl-btn alt" data-pl="undo" aria-label="Undo this chat's answers and go back to the last question">&lsaquo; Undo</button><a class="pl-btn alt" href="#play" data-pl="home">Play home</a></div></footer></div>`;
   }
 
   function render() {
     const A = $("#app"), keep = $("#plchat") ? $("#plchat").scrollTop : 0, wasFresh = P.fresh; P.fresh = false;
     A.innerHTML = P.stage === "round" && P.it ? roundHTML() : P.stage === "pattern" && P.it && P.pc ? patternHTML() : P.stage === "reveal" && P.it ? revealHTML() : P.stage === "empty" ? emptyHTML("empty") : P.stage === "skipped" ? emptyHTML("skipped") : P.stage === "home" ? homeHTML() : `<div class="pl-app home"><main class="pl-main"><p class="pl-big">${esc(P.msg || "Loading…")}</p></main></div>`;
     document.body.classList.toggle("pl-lock", P.stage === "round");
-    wire();
+    document.documentElement.classList.toggle("hsm-noburger", P.stage !== "home" && P.stage !== "loading");      // a round has its own close button; Play home keeps the menu
+    wire(); UI.animateRings(A);
     const ch = $("#plchat");
     if (ch) {
       ch.scrollTop = keep;
@@ -437,6 +426,14 @@ const TeachPlay = (() => {
     if (P.stage === "reveal" && !P.buzzed) { P.buzzed = true; if (!serious() && !reduced() && navigator.vibrate) { try { navigator.vibrate(30); } catch (e) { /* no vibration: fine */ } } }
   }
   const toast = (m) => { P.msg = m; };
+  /* A short two-note chime, only when the person has turned sound on. Nothing plays for real chats or High Risk. No timers: the notes are scheduled on the audio clock. */
+  function chime() {
+    try {
+      const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+      P.ac = P.ac || new C(); const t = P.ac.currentTime;
+      [[660, 0], [880, 0.12]].forEach(([f, d]) => { const o = P.ac.createOscillator(), g = P.ac.createGain(); o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.12, t + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.25); o.connect(g); g.connect(P.ac.destination); o.start(t + d); o.stop(t + d + 0.3); });
+    } catch (e) { /* no sound: fine */ }
+  }
 
   /* ---------- the round ---------- */
   async function loadStats() { try { P.play = await api("/api/teach/play"); S.progress = P.play.progress || S.progress; } catch (e) { P.play = P.play || null; } }
@@ -478,7 +475,7 @@ const TeachPlay = (() => {
       }
       P.play = P.play || { finished: [] }; (P.play.finished = P.play.finished || []).push(nowSec());
       P.reveal = { hr: !!((it.a.hr || []).length || (it.b.hr || []).length || own.hr.length) };
-      P.pc = null; P.stage = "reveal";
+      P.pc = null; P.stage = "reveal"; if (P.sound && !serious()) chime();
       if (["T", "I", "E"].every((k) => own[k].length) && P.lib.length) { P.pc = { cands: playCandidates(it, P.pm, own, new Set(P.lib.map((x) => x.key))), dec: {}, added: [], ci: 0, adding: false, q: "", saved: undefined, skipped: false }; P.stage = "pattern"; P.tP = Date.now(); P.scrollTo = P.pc.cands.length && P.pc.cands[0].hl.length ? P.pc.cands[0].hl[0] : null; }   // the same rule as the desktop screen: a pattern needs a T, an I and an E
       P.focusQ = true; P.fresh = true; P.msg = "";
       render();
@@ -563,7 +560,7 @@ const TeachPlay = (() => {
     document.querySelectorAll("[data-pl]").forEach((b) => (b.onclick = (e) => {
       const a = b.dataset.pl;
       if (a === "home") { e.preventDefault(); P.stage = "home"; P.fresh = true; render(); loadStats().then(() => { if (P.stage === "home") render(); }); return; }
-      if (a === "theme") { TeachLab.toggleTheme(); render(); }
+      if (a === "sound") { P.sound = !P.sound; try { localStorage.setItem("teach_sound", P.sound ? "1" : "0"); } catch (e) { /* no storage: the choice lasts until the page closes */ } if (P.sound) chime(); render(); return; }
       else if (a === "start") { if (P.it && P.stage === "home" && P.ans && !P.reveal && P.it.id) { P.stage = "round"; P.fresh = true; render(); } else nextChat(); }
       else if (a === "next") nextChat();
       else if (a === "none") answerQ(q().multi ? [] : null);
@@ -576,6 +573,7 @@ const TeachPlay = (() => {
       else if (a === "whole") wholeChat();
       else if (a === "mind") changeMind(+b.dataset.step, b.dataset.w);
     }));
+    document.querySelectorAll("[data-theme-toggle]").forEach((b) => (b.onclick = () => { TeachLab.toggleTheme(); render(); }));
     document.querySelectorAll("[data-pat]").forEach((b) => (b.onclick = () => patAct(b.dataset.pat)));
     document.querySelectorAll("[data-gap]").forEach((b) => (b.onclick = () => { const [f, t] = b.dataset.gap.split("-").map(Number); for (let i = f; i <= t; i++) P.shown.add(i); P.scrollTo = f; render(); }));
     const pl = $("#plpl"); if (pl) { pl.onclick = (e) => { const b = e.target.closest("[data-pk]"); if (b) togglePick(b.dataset.pk); }; $("#plpq").oninput = (e) => { P.pc.q = e.target.value; pl.innerHTML = pickListHTML(); }; }
