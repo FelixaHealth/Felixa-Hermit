@@ -245,7 +245,10 @@ def claude_reconnect(): return login_reconnect("claude_login")
 def claude_submit_code(code): return login_submit_code("claude_login", code)
 
 def engines_status():
+    """Every AI Hermit Master can connect, in one list. To add another AI that has a sign-in command, add one line to LOGINS: the screen, the routes and the status checks pick it up by themselves."""
     o = ollama_status(2); ok = o["reachable"] and o["model_ready"]
-    return {"hermit_engine": {"state": "on" if ok else "off", "label": "Hermit engine", "model": o["model"], "advice": o["advice"]},
-            "claude_login": {**login_status("claude_login"), "label": "Claude login"},
-            "openai_login": {**login_status("openai_login"), "label": "OpenAI login"}}
+    he = {"key": "hermit_engine", "kind": "engine", "state": "on" if ok else "off", "label": "Hermit engine", "model": o["model"], "advice": o["advice"], "installed": True}
+    logins = [{"key": k, "kind": "login", "label": L["label"], "paste": L["paste"], **login_status(k)} for k, L in LOGINS.items()]
+    out = {"list": [he] + logins, "hermit_engine": he}
+    out.update({x["key"]: x for x in logins})
+    return out

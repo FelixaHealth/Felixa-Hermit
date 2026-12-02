@@ -62,6 +62,7 @@
     claude_login: () => SPARK(),
     openai_login: () => { const n = 'http://www.w3.org/2000/svg', v = document.createElementNS(n, 'svg'); v.setAttribute('viewBox', '0 0 24 24'); v.setAttribute('width', '14'); v.setAttribute('height', '14'); v.setAttribute('aria-hidden', 'true');
       const p = document.createElementNS(n, 'path'); p.setAttribute('d', 'M12 2.8l7.6 4.4v9.6L12 21.2l-7.6-4.4V7.2zM12 2.8v18.4M4.4 7.2l15.2 9.6M19.6 7.2L4.4 16.8'); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '1.8'); p.setAttribute('stroke-linejoin', 'round'); v.append(p); return v; }};
+  const aiIcon = (key, name) => ICONS[key] || (() => h('b', {}, name.charAt(0)));        // an AI added later gets its first letter until it has its own icon
   function signin(key, r) {                              // the sign-in steps appear under the row, no pop-up
     const box = clear($('csign-' + key)); box.hidden = false;
     if (!r.started) { box.append(h('span', {}, r.note)); return; }
@@ -83,10 +84,10 @@
       const he = e.hermit_engine;
       items.push(row(he.state, 'Hermit engine', he.state === 'on' ? 'on, ' + he.model : he.advice,
         he.state === 'on' ? null : h('button', {class: 'ibtn claude', title: 'Start the Hermit engine again', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; try { await post('/api/ollama/fix', {}); } catch (x) {} setTimeout(() => ollama(true), 1500); }}, crab(), ' Reconnect'), crab()));
-      for (const key of ['claude_login', 'openai_login']) {
-        const c = e[key], name = key === 'claude_login' ? 'Claude login' : 'OpenAI login';
+      for (const c of e.list.filter(x => x.kind === 'login')) {
+        const key = c.key, name = c.label;
         items.push(row(c.state, name, c.state === 'on' ? 'on (testing only)' : c.advice,
-          c.state === 'on' || !c.installed ? null : h('button', {class: 'ibtn claude', title: 'Sign in again', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; try { signin(key, await post('/api/reader/' + key + '/reconnect', {})); } catch (x) {} b.disabled = false; }}, ICONS[key](), ' Reconnect'), ICONS[key]()),
+          c.state === 'on' || !c.installed ? null : h('button', {class: 'ibtn claude', title: 'Sign in again', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; try { signin(key, await post('/api/reader/' + key + '/reconnect', {})); } catch (x) {} b.disabled = false; }}, aiIcon(key, name)(), ' Reconnect'), aiIcon(key, name)()),
           h('div', {class: 'erow2', id: 'csign-' + key, hidden: true}));
       }
       clear($('ollama')).append(...items);

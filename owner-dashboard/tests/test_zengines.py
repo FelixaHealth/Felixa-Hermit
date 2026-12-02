@@ -48,8 +48,9 @@ class Engines(unittest.TestCase):
             self.assertFalse(ec.login_reconnect("openai_login")["started"])
 
     def test_engines_status_shape(self):
-        with mock.patch.object(ec, "ollama_status", return_value={"reachable": True, "model_ready": True, "model": "m", "advice": "Ready"}), mock.patch.object(ec, "claude_login_status", return_value={"state": "off"}):
+        with mock.patch.object(ec, "ollama_status", return_value={"reachable": True, "model_ready": True, "model": "m", "advice": "Ready"}), mock.patch.object(ec, "login_status", return_value={"state": "off"}):
             e = ec.engines_status()
         self.assertEqual(e["hermit_engine"]["state"], "on"); self.assertEqual(e["claude_login"]["label"], "Claude login")
+        self.assertEqual([x["key"] for x in e["list"]], ["hermit_engine"] + list(ec.LOGINS))          # a new AI in LOGINS shows up in the list by itself
 
 if __name__ == "__main__": unittest.main()

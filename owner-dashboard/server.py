@@ -232,7 +232,7 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/addoncheck": return self._addoncheck()
             if p == "/api/environment/lookup": return self._env_lookup()
             if p == "/api/ollama/fix": return self._ollama_fix()
-            m = re.fullmatch(r"/api/reader/(claude_login|openai_login)/(reconnect|code)", p)
+            m = re.fullmatch(r"/api/reader/([a-z0-9_]+_login)/(reconnect|code)", p)
             if m: return self._reader_login(m.group(1), m.group(2))
             if p == "/api/login": return self._login()
             if p == "/api/login/code": return self._login_code()
@@ -309,6 +309,7 @@ class H(BaseHTTPRequestHandler):
         who = self._who()
         if not who or not who[1]: return self._err(404, "Not found")
         import engine_connector
+        if key not in engine_connector.LOGINS: return self._err(404, "Not found")
         if what == "reconnect": res = engine_connector.login_reconnect(key); store.audit(who[0], key + ".reconnect", None, "started" if res["started"] else "not started")
         else: res = engine_connector.login_submit_code(key, str(self._body().get("code") or "")); store.audit(who[0], key + ".code", None, "connected" if res.get("ok") else "failed")
         self._json(200, res)
