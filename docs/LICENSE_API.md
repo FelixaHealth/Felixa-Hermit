@@ -1,0 +1,68 @@
+# Licences: the contract between the Hermit app and the Hermit master
+
+The Hermit **master** is the owner dashboard (`owner-dashboard/`). It decides who may use the app, how much, and until when. The app asks the master; it never decides by itself.
+Both sides are built from this file. Change it only together. Style and mechanics follow `docs/CONTRIBUTE_API.md` (bearer tokens, CORS for allowed origins, per-address counters in memory, no message text anywhere).
+
+## Rules that hold everywhere
+- Everything is OFF until `HERMIT_LICENSE=1` (master) and a master address is set (app, same sources as contributions: meta `hermit-master`, `localStorage["hermit.master.url"]`, `?master=`). With it OFF every existing route, page and test behaves exactly as today.
+- No chat text is ever sent to the licence routes. Only counts (analyses) and account details (organisation name, contact e-mail).
+- Money is manual: the master records charges, fees and payments by hand. No payment provider.
+- A licence that has ended **locks** the app: no new analysis, a clear screen says why and how to pay. Data is kept: nothing on the device is deleted, and the master keeps the organisation, the ledger and the audit trail. The app opens again as soon as a payment is recorded or the master extends the trial (the next status check).
+- Every state change by the master and every sign-up from the app is written to the audit table; the master also gets a notice (e-mail through `mailer.py`, outbox mode when no SMTP) and a row in the dashboard list of events.
+
+## Master settings (environment)
+| Variable | Meaning | Default |
+|---|---|---|
+| `HERMIT_LICENSE` | `1` turns the licence routes on | off |
+| `HERMIT_TRIAL_DAYS` | length of a new trial | 14 |
+| `HERMIT_SELF_SIGNUP` | `1`: a customer may set up an organisation from the app (the master is notified). `0`: only the master creates organisations; the app can only activate with a code or request access | 1 |
+| `HERMIT_DEFAULT_LIMITS` | default caps for a new organisation, `week,month,year` analyses, empty = unlimited | `10,30,200` |
+| `HERMIT_APP_FILE` | path of the built app file the master serves to approved people (route 9) | `web/hermit-app.html` next to the server |
+| `HERMIT_STATUS_TTL` | seconds the app may trust one answer without asking again | 3600 |
+
+## Words
+- **Organisation** = the existing `orgs` row (id, name, region, plan, status). **Licence** = one row per organisation with the dates, limits and price. **Install token** = what one device holds (43 chars, only its hash is stored); many devices can belong to one organisation.
+- **State** (computed, never stored, returned by status):
+  - `trial`: not suspended, no paid period, `now <= trial_ends`.
+  - `active`: not suspended and `now <= paid_until`.
+  - `locked`: suspended by the master, or the trial and the paid period are both over. `reason` is `suspended`, `trial_ended` or `payment_overdue`.
+- **Use** = analyses (one chat read). Caps are rolling windows: 7 days, 30 days, 365 days. A cap of `null` is unlimited. A request that would pass a cap is refused with `reason` `limit_week`, `limit_month` or `limit_year`, and the state stays `trial` or `active`.
+
+## Routes on the master (JSON; CORS for allowed origins; `OPTIONS` answered). `Authorization: Bearer <install token>` unless said.
+1. `GET /api/license/config` (no auth) -> `{"enabled":true,"self_signup":bool,"trial_days":n,"terms_note":"..."}`. 404 when the licence is off. The app shows its licence screens only when this answers.
+2. `POST /api/license/signup` (no auth; only when self sign-up is on, else 403 `{"error":"self_signup_off"}`) body `{"org_name","contact_email","contact_name","region":"EU"|"US","workplace":"..." (optional)}` -> `201 {"org_id","token","state":"trial","trial_ends"}`. Creates the organisation, one workplace, the licence (trial, default limits) and the first install token. Notices the master. Rate limit 5 per hour per address. 400 for a bad e-mail or empty name; 409 if the same e-mail already owns an organisation (the app then offers "I have a code").
+3. `POST /api/license/activate` (no auth) body `{"code"}` -> `200 {"org_id","token","state",...}`. A code is made by the master for one organisation (route 12), 12 characters from an unambiguous alphabet, valid 14 days, usable up to 5 times (`max_uses`). 404 for an unknown or used-up code (same answer for both). Rate limit 10 per hour per address; after 10 wrong codes in an hour from one address, 429.
+4. `GET /api/license/status` -> `{"org_id","org_name","state","reason":null|"...","trial_ends":ts|null,"paid_until":ts|null,"limits":{"week":n|null,"month":n|null,"year":n|null},"used":{"week":n,"month":n,"year":n},"remaining":{"week":n|null,"month":n|null,"year":n|null},"message":"short plain text the app may show","pay_note":"how to pay (set by the master, plain text)","server_time":ts,"check_again_s":3600}`. 401 for an unknown or revoked token.
+5. `POST /api/license/use` body `{"n":1..50,"ref":"<up to 40 chars, optional, makes the call idempotent>"}` -> `200 {"allowed":true, ...status fields}` after writing the use, or `402 {"allowed":false,"reason":"trial_ended"|"payment_overdue"|"suspended"|"limit_week"|"limit_month"|"limit_year", ...status fields}` writing nothing. The app calls this before it starts an analysis and does not start one on a 402.
+6. `POST /api/license/request` (no auth) body `{"name","email","org_name","note":"optional, 300 chars"}` -> `201 {"request_id","poll_secret"}`. A person asks the master for access to install the app. Rate limit 5 per hour per address. Notices the master.
+7. `GET /api/license/request/<request_id>?secret=<poll_secret>` (no auth) -> `{"status":"pending"|"approved"|"denied"}`; when approved, also `"code"` (an activation code, route 3). 404 for a wrong id or secret.
+8. `GET /api/license/app` -> the app file (`text/html`) when the state is `trial` or `active`; `402` JSON like route 5 when locked; 404 when `HERMIT_APP_FILE` is missing. Sent with `Cache-Control: no-store`. This is how the strict install works (see "Strict install").
+Owner only (signed-in owner session, the same check as `/api/teach/*`; CSRF rules as there). All answer `403` for others.
+9. `GET /api/license/admin/overview` -> `{"orgs":[{"org_id","org_name","region","state","reason","trial_ends","paid_until","suspended":bool,"limits":{...},"used":{...},"price_cents","price_period":"month"|"year"|"once"|null,"currency","next_charge":ts|null,"balance_cents","installs":n,"last_seen":ts|null,"pay_note"}],"self_signup":bool,"events_unread":n}`.
+10. `POST /api/license/admin/set` body `{"org_id", and any of: "trial_ends":ts|null, "extend_trial_days":n, "paid_until":ts|null, "suspended":bool, "limits":{"week","month","year"}, "price_cents", "price_period", "currency", "next_charge", "pay_note"}` -> the org row of route 9. Audited. A new organisation made by the master (`manage.py add-org`, the dashboard) gets a licence with the default trial and limits.
+11. `POST /api/license/admin/ledger` body `{"org_id","kind":"charge"|"fee"|"payment","amount_cents":int>0,"label","extend_paid_days":n (payments only, optional),"set_next_charge":ts (optional)}` -> `{"entry_id","balance_cents","paid_until"}`. Balance = charges + fees - payments. A payment with `extend_paid_days` moves `paid_until` to `max(now, paid_until) + days`. The ledger is append only (DB triggers, like the consent log); a mistake is corrected by a new opposite entry. `GET /api/license/admin/ledger?org_id=` lists it.
+12. `POST /api/license/admin/code` body `{"org_id","max_uses":1..20 (default 5)}` -> `{"code","expires"}`. `GET /api/license/admin/requests` -> pending and decided access requests. `POST /api/license/admin/requests/decide` body `{"request_id","decision":"approve"|"deny","org_id":"existing org (optional)","org_name":"new org (optional)"}`: approve with no org creates one from the request (trial, default limits); the master then sees the code in the answer and the requester gets it from route 7 (and by e-mail through the mailer).
+13. `GET /api/license/admin/events` -> `{"events":[{"id","ts","kind":"signup"|"request"|"activate"|"locked"|"unlocked"|"payment"|"set","org_id","text"}],"unread":n}`; `POST /api/license/admin/events/read`. `POST /api/license/admin/settings` body `{"self_signup":bool}` (a switch saved in the database; the environment value is only the default).
+14. `POST /api/license/admin/revoke-install` body `{"org_id","token_prefix"}` revokes one device. Revoked tokens get 401.
+
+The dashboard page `licences.html` (owner only) uses routes 9 to 14: a table of organisations with state, days left, use against the caps, balance and a colour for due or overdue; per-organisation edit (dates, caps, price, pay note, suspend), record charge, fee or payment, make a code, the access requests with Approve and Deny, the events list, and the self sign-up switch. Every destructive or money action asks first.
+
+## The app (`hermit-app/index.html`)
+- The licence layer is OFF unless the master answers route 1. Then:
+  - **No token yet** -> a setup window (cannot be dismissed into the app) with three ways in: "Start a free trial" (route 2: organisation name, your name, e-mail, region; the workspace name already typed in the setup wizard is used as the default), "I have a code" (route 3), "Ask for access" (route 6, then it waits and polls route 7 and fills the code in when approved).
+  - **Token** -> status is read at start and every `check_again_s` seconds (route 4) and kept in `localStorage["hermit.license"]` `{master, org_id, token, status, checked}`. If the master cannot be reached, the last answer is trusted for 72 hours, after that the app shows "Cannot check the licence" with a Retry button and blocks new analysis (existing results stay readable until then, see Locked).
+  - **Before every analysis** (local run, engine run, Pattern Map, the setup wizard run) the app calls route 5; on 402 it does not start and shows the reason in plain words.
+  - **Locked** (state `locked`) -> a full-window screen: why (trial ended, payment overdue or suspended), the master's `pay_note`, "I have paid, check again" and "Use a different code". Nothing is deleted. The rest of the app is not reachable while locked.
+  - **Settings** -> "Licence": organisation, state, days left, three bars (week, month, year: used of cap), "Check now", "Leave this organisation" (forgets the token on this device, confirm first).
+  - **Self sign-up from the setup wizard**: when the licence layer is on and there is no token, finishing "Set up your workspace" runs route 2 with the workspace name (the person confirms the e-mail first). The master is notified by route 2 itself.
+- Plain language, phone width, keyboard use, no new external addresses except the master. The deciphering animations are unchanged. Every Save, Remove or Leave asks first.
+
+## Strict install (only approved people get the app code)
+- `make_site.sh --strict` builds a **loader site**: `index.html` (small loader page with the Hermit logo, the same request/code screens as above), `sw.js`, `manifest.webmanifest`, icons. It does NOT contain the app. The full app file is served only by route 8.
+- Loader flow: no token -> setup choices (route 6 request / route 3 code / route 2 trial). With a token and a licence that is `trial` or `active` -> fetch route 8, store the bytes in Cache Storage under `app.html`, then go to `app.html`. The service worker answers `app.html` from that cache only (never from the network, never from the host). Next starts use the cache; the loader checks route 4 in the background and shows the locked screen instead of the app when locked. Updates: when status carries a new `app_version` (the app file's sha256, added to route 4 when `HERMIT_APP_FILE` exists) the loader fetches route 8 again.
+- The loader is installable as a normal app (manifest, icons, service worker). Before approval a browser can install only the loader, which holds no app code.
+- `owner-dashboard/publish_app.sh` copies `hermit-app/index.html` to `HERMIT_APP_FILE`.
+
+## Tests
+- Master: `owner-dashboard/tests/test_license.py` (unittest, same style as `test_contribute.py`): every route above including the 401/402/403/404/409/429 answers, state computation at the boundaries (trial last second, paid last second), caps for the three windows, idempotent `ref`, append-only ledger, balance, code use counts, request/approve/deny, owner-only, CORS, audit rows, notice mails, and that with `HERMIT_LICENSE` unset every route answers 404 and `python3 -m unittest discover tests` still passes.
+- App: a node/Playwright check that serves a fake master implementing the routes (state machine), and shows: no layer when route 1 is 404, setup window, trial sign-up, code activation, request then approval, locked screen, limit message, offline trust for 72 h, Settings bars, and that nothing changes when the layer is off.
