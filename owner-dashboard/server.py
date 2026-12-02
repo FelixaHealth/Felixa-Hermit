@@ -604,7 +604,9 @@ def main():
     store.conn().close()
     bootstrap_owner()
     import engine_connector; engine_connector.start_login_watch(); engine_connector.start_watchdog()              # keeps Ollama running so the reader that learns from the Teach answers always works
-    if config.CONTRIBUTE: contribute.resume()
+    # --- pull worker (HERMIT_CONTRIB_WORKER): checks the worker settings, then resume() as before. One line here; the rest is in contribute.py
+    if config.CONTRIBUTE: contribute.startup()
+    # --- end pull worker
     log.info("Felixa Hermit on http://%s:%s%s", config.HOST, config.PORT, " (demo data)" if config.DEMO else "")
     ThreadingHTTPServer((config.HOST, config.PORT), H).serve_forever()
 

@@ -49,3 +49,14 @@ SMTP_PORT = int(os.environ.get("HERMIT_SMTP_PORT", "587") or 587)
 SMTP_USER = os.environ.get("HERMIT_SMTP_USER", "")
 SMTP_PASS = os.environ.get("HERMIT_SMTP_PASS") or os.environ.get("HERMIT_SMTP_PASSWORD", "")                            # never logged, never written to a file by this program
 SMTP_TLS = os.environ.get("HERMIT_SMTP_TLS", "starttls").strip().lower()      # starttls, ssl or none
+
+# Where the contributed chats are read. "local" (default): a thread inside this program calls the engine at HERMIT_ENGINE_URL. "pull": no thread starts, chats wait in the inbox until
+# the pull worker (pull_worker.py, run on the computer that has Ollama and the engine) leases them over the worker routes and sends the results back.
+CONTRIB_WORKER = os.environ.get("HERMIT_CONTRIB_WORKER", "local").strip().lower() or "local"
+if CONTRIB_WORKER not in ("local", "pull"):
+    raise RuntimeError("HERMIT_CONTRIB_WORKER must be local or pull")
+# The narrow key of the pull worker (X-Hermit-Worker-Key). It opens the three /api/contribute/inbox/ routes and nothing else. Unset: those routes answer 404.
+WORKER_KEY = os.environ.get("HERMIT_WORKER_KEY", "").strip()
+WORKER_KEY_MIN = 24
+# Behind a proxy every connection comes from the proxy. Name the header that carries the visitor's address (for example X-Real-IP) and the counters of the worker routes and of register use it. Empty: the connecting address.
+CLIENT_IP_HEADER = os.environ.get("HERMIT_CLIENT_IP_HEADER", "").strip()

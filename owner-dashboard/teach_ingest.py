@@ -144,10 +144,12 @@ def run(job: dict, name: str, data: bytes, use_claude: bool, agree_share: float 
     process(job, f["messages"], use_claude, agree_share)
 
 
-def process(job: dict, msgs: list[dict], use_claude: bool, agree_share: float = 0.10, id_prefix: str = "w", on_item=None) -> None:
+def process(job: dict, msgs: list[dict], use_claude: bool, agree_share: float = 0.10, id_prefix: str = "w", on_item=None, sink=None) -> None:
     """Masks the messages ([{who, text, at}]), cuts windows, reads each with two readers, queues, and fills `job` (state, counts) as it goes.
     Used by the file import, by 'Add to Teach queue' in the Hermit app and by contributed chats (contribute.py, id_prefix "app-", which puts the windows in pool real:app).
-    on_item(item_id), when given, is called for every window that is in the queue after this chat (new or already there), right after it is stored."""
+    on_item(item_id), when given, is called for every window that is in the queue after this chat (new or already there), right after it is stored.
+    sink(item), when given, is called for every window the queue would keep, with the item as a dict (id, source, messages, a, b, reader_a, reader_b, pattern, stages, suggestions), INSTEAD of storing it:
+    nothing is read from or written to the local queue (the pull worker uses this on a computer that has the readers but not the queue; the master stores the items). on_item is not used with a sink."""
     job.update(state="reading", step="file")
     if not msgs:
         raise RuntimeError("The file has no messages in it.")
@@ -161,7 +163,7 @@ def process(job: dict, msgs: list[dict], use_claude: bool, agree_share: float = 
     if not wins:
         raise RuntimeError(f"No chat in the file has {MIN_WINDOW} messages or more.")
     ids = [window_id(w, id_prefix) for w in wins]
-    if all(T.get_item(i) for i in ids):                              # nothing new: say so before any reader runs
+    if sink is None and all(T.get_item(i) for i in ids):             # nothing new: say so before any reader runs
         for i in ids:
             if on_item:
                 on_item(i)
@@ -184,6 +186,12 @@ def process(job: dict, msgs: list[dict], use_claude: bool, agree_share: float = 
     differ = sum(1 for i in picked if R.diffs(i["a"], i["b"]) or not R.in_order(i["a"]) or not R.in_order(i["b"]))
     added = held = 0
     for it in picked:
+        if sink is not None:
+            sink({"id": it["id"], "source": "real", "messages": [{"who": m["who"], "text": m["text"], "t": m.get("t", "")} for m in it["win"]], "a": it["a"], "b": it["b"],
+                  "reader_a": NAME[ka], "reader_b": NAME[kb], "pattern": None, "stages": it["stages"], "suggestions": None})
+            added += 1
+            held += R.held_out(it["id"])
+            continue
         ok = T.add_item(it["id"], "real", [{"who": m["who"], "text": m["text"], "t": m.get("t", "")} for m in it["win"]], it["a"], it["b"],
                         NAME[ka], NAME[kb], consent=True, stages=it["stages"])
         added += ok
