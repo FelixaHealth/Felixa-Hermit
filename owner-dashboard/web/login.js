@@ -7,7 +7,7 @@ async function post(url, body) {
   return d;
 }
 function fail(m) { $('err').textContent = m; $('err').hidden = false; }
-async function run(btn, fn) { btn.disabled = true; $('err').hidden = true; try { await fn(); } catch (e) { fail(e.message); } finally { btn.disabled = false; } }
+async function run(btn, fn) { document.querySelector('.ttl').classList.add('busy'); btn.disabled = true; $('err').hidden = true; try { await fn(); } catch (e) { fail(e.message); } finally { btn.disabled = false; document.querySelector('.ttl').classList.remove('busy'); } }
 $('f1').addEventListener('submit', e => { e.preventDefault(); run(e.submitter, async () => {
   const d = await post('/api/login', {email: $('email').value.trim(), password: $('pw').value});
   if (d.step === 'code') { ticket = d.ticket; $('f1').hidden = true; $('f2').hidden = false; decode($('title'), 'Check it is you'); $('code').focus(); }
