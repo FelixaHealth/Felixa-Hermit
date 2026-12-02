@@ -29,3 +29,25 @@ class Forward(unittest.TestCase):
         self.assertEqual(data, b"pong:hello"); self.assertEqual(seen["to"], ("macbook.tailnet.ts.net", 11434)); self.assertEqual(seen["atyp"], 3)
 
 if __name__ == "__main__": unittest.main()
+
+
+class NcWay(unittest.TestCase):
+    def test_the_nc_way_works_and_is_chosen_when_socks_fails(self):
+        import stat, tempfile
+        async def run():
+            async def ollama(r, w):
+                await r.readuntil(b"\r\n\r\n"); w.write(b"HTTP/1.0 200 OK\r\n\r\n{\"models\":[]}"); await w.drain(); w.close()
+            srv = await asyncio.start_server(ollama, "127.0.0.1", 0); port = srv.sockets[0].getsockname()[1]
+            d = tempfile.mkdtemp(); exe = os.path.join(d, "tailscale")
+            open(exe, "w").write('#!/usr/bin/env python3\nimport socket,sys,threading\ns=socket.create_connection(("127.0.0.1",%d))\nthreading.Thread(target=lambda:[s.sendall(b) for b in iter(lambda:sys.stdin.buffer.read1(65536),b"")],daemon=True).start()\nfor b in iter(lambda:s.recv(65536),b""): sys.stdout.buffer.write(b); sys.stdout.buffer.flush()\n' % port)
+            os.chmod(exe, os.stat(exe).st_mode | stat.S_IEXEC)
+            old = os.environ["PATH"]; os.environ["PATH"] = d + os.pathsep + old
+            try:
+                ms = await ts_forward.probe("100.1.2.3", 11434, 1, "/tmp/none.sock", "nc")                 # socks port 1 is closed on purpose
+                bad = await ts_forward.probe("100.1.2.3", 11434, 1, "/tmp/none.sock", "socks")
+                ts_forward.MODE[0] = "socks"
+                task = asyncio.ensure_future(ts_forward.keep_best("100.1.2.3", 11434, 1, "/tmp/none.sock")); await asyncio.sleep(2.5); task.cancel()
+                return ms, bad, ts_forward.MODE[0]
+            finally: os.environ["PATH"] = old; srv.close()
+        ms, bad, chosen = asyncio.run(run())
+        self.assertIsNotNone(ms); self.assertIsNone(bad); self.assertEqual(chosen, "nc")

@@ -2,8 +2,8 @@
 The engine and Hermit Master talk to http://127.0.0.1:11434 as if Ollama ran here; every byte goes to the Mac. Usage: ts_forward.py LISTEN_PORT TARGET_HOST TARGET_PORT [SOCKS_PORT]"""
 import asyncio, ipaddress, struct, sys, time
 _last = [0.0]
-def note(msg):
-    if time.time() - _last[0] > 20: _last[0] = time.time(); print('ts_forward: ' + msg, file=sys.stderr, flush=True)
+def note(msg, force=False):
+    if force or time.time() - _last[0] > 20: _last[0] = time.time(); print('ts_forward: ' + msg, file=sys.stderr, flush=True)
 
 async def socks_connect(host, port, socks_port):
     r, w = await asyncio.open_connection("127.0.0.1", socks_port)
@@ -30,12 +30,56 @@ async def pipe(r, w):
         try: w.close()
         except Exception: pass
 
-async def main(listen, host, port, socks):
+class _NcWriter:
+    """The write side of a `tailscale nc` child: bytes go to its stdin."""
+    def __init__(self, proc): self.p = proc
+    def write(self, b): self.p.stdin.write(b)
+    async def drain(self): await self.p.stdin.drain()
+    def close(self):
+        try: self.p.stdin.close()
+        except Exception: pass
+        try: self.p.kill()
+        except Exception: pass
+
+async def nc_connect(host, port, sock):
+    """The other way across: the official `tailscale nc HOST PORT`, which talks to tailscaled itself (no SOCKS)."""
+    p = await asyncio.create_subprocess_exec("tailscale", "--socket=" + sock, "nc", host, str(port), stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
+    return p.stdout, _NcWriter(p)
+
+MODE = ["socks"]
+
+async def connect(host, port, socks, sock, mode=None):
+    return await (nc_connect(host, port, sock) if (mode or MODE[0]) == "nc" else socks_connect(host, port, socks))
+
+async def probe(host, port, socks, sock, mode):
+    """Asks Ollama for its model list across the link. Returns milliseconds, or None."""
+    t0 = time.time()
+    try:
+        r, w = await asyncio.wait_for(connect(host, port, socks, sock, mode), 6)
+        w.write(b"GET /api/tags HTTP/1.0\r\nHost: 127.0.0.1:11434\r\n\r\n"); await w.drain()
+        line = await asyncio.wait_for(r.readline(), 6); w.close()
+        return round((time.time() - t0) * 1000) if line.startswith(b"HTTP/") else None
+    except Exception as e:
+        _err[mode] = repr(e)[:100]; return None
+_err = {}
+
+async def keep_best(host, port, socks, sock):
+    """At start and every minute: test both ways across, use the one that works, and say so in the log."""
+    while True:
+        order = [MODE[0], "nc" if MODE[0] == "socks" else "socks"]
+        for m in order:
+            ms = await probe(host, port, socks, sock, m)
+            note(f"link test via {m}: " + (f"ok, {ms} ms" if ms is not None else f"failed ({_err.get(m, 'no answer')})"), force=True)
+            if ms is not None: MODE[0] = m; break
+        await asyncio.sleep(60)
+
+async def main(listen, host, port, socks, sock="/tmp/tailscaled.sock"):
     async def handle(cr, cw):
-        try: ur, uw = await socks_connect(host, port, socks)
-        except Exception as e: note(f'could not reach {host}:{port} through Tailscale: {e!r}'); cw.close(); return
+        try: ur, uw = await asyncio.wait_for(connect(host, port, socks, sock), 8)
+        except Exception as e: note(f'could not reach {host}:{port} through Tailscale ({MODE[0]}): {e!r}'); cw.close(); return
         await asyncio.gather(pipe(cr, uw), pipe(ur, cw))
-    srv = await asyncio.start_server(handle, "127.0.0.1", listen); note(f'listening on 127.0.0.1:{listen} for {host}:{port}')
+    srv = await asyncio.start_server(handle, "127.0.0.1", listen); note(f'listening on 127.0.0.1:{listen} for {host}:{port}', force=True)
+    asyncio.ensure_future(keep_best(host, port, socks, sock))
     async with srv: await srv.serve_forever()
 
 if __name__ == "__main__":
