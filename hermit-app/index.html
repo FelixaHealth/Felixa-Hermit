@@ -8810,7 +8810,13 @@ show('radar');
     }catch(e){ if(st.prog!==p) return; p.err=R.why(e); p.done=false; }
     paintPanel(); const b=$('fl-res'); if(b) b.focus();
   }
-  function run(){
+  let licRun=false;
+  function run(){       /* the master is asked first (docs/LICENSE_API.md route 5) when the licence layer is on; scheduling an event reads nothing, so it is not counted */
+    const L=window.HermitLicense;
+    if(L&&L.gate()&&!sched()){ if(licRun) return; licRun=true; L.use().then(r=>{ licRun=false; if(r.ok) run1(); else paintPanel(); }); return; }
+    run1();
+  }
+  function run1(){
     if(sched()){ st.prog={scheduled:true,ev:evById(st.ev),items:[],w:[],ok:[],done:true,fname:storeRun()}; paintPanel(); focusId('an-sch'); return; }
     const items=anList(), rr=cur();
     st.prog={items,w:[],ok:[],done:false,live:false,fname:null,err:null,note:'The engine reads this source with the word rules at the balanced level and shows its result in the Results overview. The period, engine, sensitivity and what-to-look-for choices of the earlier steps are not sent to the engine yet.'};
@@ -8962,6 +8968,7 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
     menu.append(item('Environment',I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'),()=>{ sb.classList.remove('open'); show('setup'); window.scrollTo(0,0); }),
       item('About',I('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'),()=>about.click()),
       ...((window.HermitContrib&&window.HermitContrib.on())?[item('Sharing for training',I('<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/>'),()=>window.HermitContrib.openSettings())]:[]),
+      ...((window.HermitLicense&&window.HermitLicense.on())?[item('Licence',I('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>'),()=>window.HermitLicense.openSettings())]:[]),
       item(canInst?'Install':'Install (not offered by this browser)',I('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),()=>{ if(inst) inst.click(); },!canInst));
     foot.parentNode.insertBefore(menu,foot); set.setAttribute('aria-expanded','true'); const f=menu.querySelector('button'); if(f) f.focus(); });
   document.addEventListener('click',e=>{ if(menu&&!menu.contains(e.target)) close(); });
@@ -9176,7 +9183,7 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
    setPatternResult(res,res.meta,msgs); refresh();
   }catch(e){ say('The analysis did not work: '+(e&&e.message?e.message:'unknown error')+' The previous result stays on screen.'); }
   finally{ if(up&&up.upload_id){ try{ await fetch('/api/uploads/'+up.upload_id,{method:'DELETE'}); }catch(e){} } file.value=''; } }
- async function pmGo(fs){ if(!fs.length) return; if(fs.length>1&&window.__isPic&&fs.every(window.__isPic)){ try{ const g=await window.__screens(fs,say); run(g); }catch(e){ say('The analysis did not work: '+((e&&e.message)||'the screenshots could not be read.')); } } else run(fs[0]); }
+ async function pmGo(fs){ if(!fs.length) return; if(window.HermitLicense&&window.HermitLicense.feat&&!window.HermitLicense.feat('upload')){ window.HermitLicense.refuseOption(); return; } const L=window.HermitLicense; if(L&&L.gate()){ const lr=await L.use(); if(!lr.ok){ say('Not started: '+L.reasonText(lr.reason)); file.value=''; return; } } if(fs.length>1&&window.__isPic&&fs.every(window.__isPic)){ try{ const g=await window.__screens(fs,say); run(g); }catch(e){ say('The analysis did not work: '+((e&&e.message)||'the screenshots could not be read.')); } } else run(fs[0]); }
  file.addEventListener('change',()=>{ pmGo([...file.files]); });
  ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{ e.preventDefault(); drop.classList.add('over'); }));
  ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{ e.preventDefault(); drop.classList.remove('over'); }));
@@ -10476,7 +10483,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
 
   /* ---- first run, and "Change my answer": the consent window ---- */
   var asking=false;
-  function askConsent(opts){ opts=opts||{}; if(asking||!master) return Promise.resolve(); asking=true;
+  function askConsent(opts){ opts=opts||{}; if(asking||!master||(window.HermitLicense&&window.HermitLicense.feat&&!window.HermitLicense.feat('teach'))) return Promise.resolve(); asking=true;
     return getTerms().then(function(terms){ if(!terms){ asking=false; if(opts.fromSettings){ settingsNote('The agreement could not be loaded right now. Nothing was changed. Try again in a moment.',true); } return; } consentWindow(terms,opts); },function(){ asking=false; }); }
   function consentWindow(terms,opts){
     asking=true;
@@ -10512,7 +10519,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   var C={mode:'idle',kind:'',msgs:null,n:null};
   function haveChat(){ return typeof PTB!=='undefined'&&!!PTB&&!!PTB.meta&&PTB.meta.source==='live'&&Array.isArray(PTB.msgs)&&PTB.msgs.length>=4; }
   function cardSync(){
-    var box=$('pm-share'); if(!box) return; var on=!!master&&haveChat()&&(isYes(st())||(C.mode==='error'&&C.kind==='revoked'&&C.msgs===PTB.msgs)); box.hidden=!on; if(!on) return;
+    var box=$('pm-share'); if(!box) return; var on=!!master&&!(window.HermitLicense&&window.HermitLicense.feat&&!window.HermitLicense.feat('teach'))&&haveChat()&&(isYes(st())||(C.mode==='error'&&C.kind==='revoked'&&C.msgs===PTB.msgs)); box.hidden=!on; if(!on) return;
     if(PTB.msgs!==C.msgs){ C.msgs=PTB.msgs; C.mode='idle'; C.kind=''; C.n=null; $('cs-ok').checked=false; }
     var ok=$('cs-ok'), go=$('cs-go'), rt=$('cs-retry'), msg=$('cs-msg'), lab=$('cs-ckl'), m=C.mode;
     lab.hidden=(m==='queued'||m==='dup'); go.hidden=(m==='queued'||m==='dup'||m==='error'); rt.hidden=(m!=='error'||C.kind==='revoked'||C.kind==='big');
@@ -10600,6 +10607,302 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     return fetch('/api/contribute/config',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ return (j&&okUrl(j.master_url))||null; },function(){ return null; });
   }
   function go(){ resolve().then(function(a){ master=a; if(!master) return; init(); start(); }).catch(function(e){ console.warn('contribute',e); }); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
+})();
+</script>
+<style>/* Licence (docs/LICENSE_API.md). Only used when the Hermit master answers GET /api/license/config. */
+.lc-big{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 16px;border-radius:14px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.05);color:#fff;font:inherit;text-align:left;cursor:pointer}
+.lc-big:hover:not(:disabled),.lc-big:focus-visible{border-color:#ff9a3c;background:rgba(255,154,60,.12);outline:none}
+.lc-big:disabled{opacity:.5;cursor:not-allowed}
+.lc-off{display:none!important}
+#lc-toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,12px);max-width:min(520px,calc(100vw - 32px));padding:12px 16px;border-radius:12px;background:#1a1307;color:#ffe9b8;border:1px solid #ff9a3c;font-size:16px;line-height:1.35;z-index:99999;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#lc-toast.on{opacity:1;transform:translate(-50%,0)}
+.lc-note{margin:10px 0;padding:10px 12px;border:1px dashed #b08a4a;border-radius:10px;color:inherit;font-size:16px}
+.lc-feat{margin:12px 0 4px}.lc-feat h3{margin:0 0 6px;font-size:17px}.lc-feat ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+.lc-feat li{font-size:16px;line-height:1.35}.lc-feat li.off{opacity:.55}.lc-feat li b{display:inline-block;width:1.2em;font-weight:700}
+@media(max-width:560px){.lc-feat ul{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#lc-toast{transition:none}}
+.lc-big svg{flex:none}
+.lc-big b{display:block;font-size:18px;line-height:1.3}
+.lc-big small{display:block;font-size:14.5px;color:#a7b0be;line-height:1.35}
+.lc-lab{display:block;margin:6px 0 4px;font-size:15px;font-weight:700;color:#cfd5df}
+.lc-f{width:100%;box-sizing:border-box;min-height:46px;padding:8px 12px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:16px}
+.lc-f:focus-visible{outline:2px solid #ffd21f;outline-offset:2px}
+.lc-code{letter-spacing:.12em;font-weight:700;text-transform:none}
+.lc-bar{height:12px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+.lc-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff9a3c,#ffd21f)}
+.lc-bar.hot i{background:#ff8a7a}
+.lc-use{display:flex;justify-content:space-between;gap:10px;font-size:15.5px;color:#e2e6ee;margin:8px 0 4px}
+.lc-pay{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid rgba(255,154,60,.4);border-radius:10px;padding:10px 12px;background:rgba(255,255,255,.04);color:#e2e6ee;font-size:15.5px;line-height:1.5}
+.lc-ask{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1.5px solid #ffd21f;border-radius:12px;background:rgba(255,210,31,.08);color:#fff2c8;font-size:16px}
+.lc-lock{width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:100dvh;margin:0;border-radius:0;border:0;align-items:center;justify-content:center}
+.lc-lock[open]{display:flex}
+.lc-lock .cb-in{width:min(560px,calc(100vw - 24px));margin:auto}
+</style>
+<div id="lc-live" class="cb-sr" role="status" aria-live="polite"></div>
+<script>/* Licence (the contract is docs/LICENSE_API.md). OFF unless a Hermit master address is known (meta "hermit-master", ?master=, localStorage "hermit.master.url", or the engine's GET /api/contribute/config) AND that master answers GET /api/license/config with enabled:true.
+   With it off nothing is shown and nothing changes. With it on: no token -> a set-up window that cannot be dismissed; before every analysis the master is asked (route 5); a locked licence covers the whole window; Settings has a Licence block.
+   Kept in this browser: localStorage "hermit.license" = {master, org_id, token, status, checked, skew, pending, req}. No chat text is ever sent here, only a count. Server text is only put on the page with textContent.
+   Own script: it can never stop the app from working. */
+(function(){
+  'use strict';
+  var KEY='hermit.license', KEYM='hermit.master.url', TRUST_MS=72*3600*1000, MIN_S=60, MAX_S=86400, RETRY_MS=5*60*1000;
+  var master=null, cfg=null, decided=false, enabled=false, mem=null, memUsed=false, lastFocus=null, tmr=null, poll=null, dlg=null, dlgKind='', lockD=null, readyRes=null, busyCheck=false;
+  var ready=new Promise(function(r){ readyRes=r; });
+  function $(id){ return document.getElementById(id); }
+  function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+  function say(t){ var l=$('lc-live'); if(l){ l.textContent=''; setTimeout(function(){ l.textContent=t; },30); } }
+  function okUrl(v){ try{ var u=new URL(String(v==null?'':v).trim()); if(u.username||u.password) return null; var h=u.hostname; if(u.protocol==='https:'||(u.protocol==='http:'&&(h==='127.0.0.1'||h==='localhost'))) return u.origin; }catch(e){} return null; }
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k,v){ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,v); return true; }catch(e){ return false; } }
+  function load(){ if(memUsed) return mem||{}; var raw=lsGet(KEY); if(!raw) return {}; try{ var o=JSON.parse(raw); return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}; }catch(e){ return {}; } }
+  function save(o){ mem=o; if(!lsSet(KEY,o?JSON.stringify(o):null)&&o) memUsed=true; }
+  function st(){ var s=load(); return (s.master&&s.master!==master)?{}:s; }
+  function put(p){ var o=Object.assign({},st(),p,{master:master}); Object.keys(o).forEach(function(k){ if(o[k]==null||(Array.isArray(o[k])&&!o[k].length)) delete o[k]; }); save(o); }
+  function forget(){ save(null); try{ featApply(); }catch(e){} }
+
+  var WHY={trial_ended:'Your free trial has ended.',payment_overdue:'Your payment is overdue.',suspended:'Hermit has paused this organisation.',limit_week:'This organisation has used every analysis for this week.',limit_month:'This organisation has used every analysis for this month.',limit_year:'This organisation has used every analysis for this year.',unreachable:'Hermit cannot reach the licence server, so it cannot check your licence.',no_licence:'Set up Hermit first.',locked:'This licence is locked.'};
+  var HEAD={trial_ended:'Your trial has ended',payment_overdue:'Payment is overdue',suspended:'This organisation is paused',locked:'Hermit is locked'};
+  function why(r){ return WHY[r]||WHY.locked; }
+  function secs(t){ t=+t; if(!isFinite(t)||t<=0) return null; return t>1e12?Math.round(t/1000):Math.round(t); }
+  function dstr(t){ var s=secs(t); if(s==null) return ''; try{ return new Date(s*1000).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}); }catch(e){ return ''; } }
+  function nowSec(){ var s=st(); return Math.floor((Date.now()+(+s.skew||0))/1000); }
+  function leftText(s){ var j=s.status||{}, end=j.state==='active'?secs(j.paid_until):secs(j.trial_ends); if(end==null) return ''; var d=Math.ceil((end-nowSec())/86400); return d<=0?'ends today':d===1?'1 day left':d+' days left'; }
+
+  /* ---- the master ---- */
+  function api(method,path,body,token,ms){
+    var ctl=typeof AbortController==='function'?new AbortController():null, t=ctl?setTimeout(function(){ ctl.abort(); },ms||20000):0, h={Accept:'application/json'};
+    if(body!=null) h['Content-Type']='application/json'; if(token) h.Authorization='Bearer '+token;
+    var done=function(x){ clearTimeout(t); return x; };
+    return fetch(master+'/api/license/'+path,{method:method,headers:h,body:body==null?undefined:JSON.stringify(body),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:ctl?ctl.signal:undefined})
+      .then(function(r){ return r.text().then(function(tx){ var j=null; try{ j=tx?JSON.parse(tx):null; }catch(e){} return done({status:r.status,ok:r.ok,json:j}); }); },function(){ return done({status:0,ok:false,json:null}); });
+  }
+  function newRef(){ return ('a'+Date.now().toString(36)+Math.random().toString(36).slice(2,9)).slice(0,40); }
+
+  /* ---- windows: a native <dialog> with a focus trap; set-up and locked windows cannot be dismissed ---- */
+  function mk(id,cls,dismiss){ var d=$(id); if(d){ try{ d.close(); }catch(e){} d.remove(); } d=el('dialog','abt cb-d'+(cls?' '+cls:'')); d.id=id; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-labelledby',id+'-t'); document.body.appendChild(d);
+    d.addEventListener('keydown',function(e){ if(e.key!=='Tab') return; var f=[].filter.call(d.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])'),function(x){ return !x.disabled&&!x.hidden&&x.offsetParent!==null; }); if(!f.length) return; var a=f[0], z=f[f.length-1];
+      if(e.shiftKey&&(document.activeElement===a||!d.contains(document.activeElement))){ e.preventDefault(); z.focus(); } else if(!e.shiftKey&&document.activeElement===z){ e.preventDefault(); a.focus(); } });
+    if(!dismiss) d.addEventListener('cancel',function(e){ e.preventDefault(); });
+    return d; }
+  function openD(d,focus){ if(!lastFocus) lastFocus=document.activeElement; try{ if(d.showModal) d.showModal(); else d.setAttribute('open',''); }catch(e){ d.setAttribute('open',''); } setTimeout(function(){ if(focus&&document.contains(focus)) focus.focus(); },40); }
+  function closeD(d){ if(!d) return; try{ if(d.close) d.close(); else d.removeAttribute('open'); }catch(e){ d.removeAttribute('open'); } d.remove(); if(d===dlg){ dlg=null; dlgKind=''; stopPoll(); } if(d===lockD) lockD=null; var b=lastFocus; lastFocus=null; if(b&&document.contains(b)&&typeof b.focus==='function'){ try{ b.focus(); }catch(e){} } }
+  function btn(label,cls,fn,title){ var b=el('button','cb-btn'+(cls?' '+cls:''),label); b.type='button'; if(title) b.title=title; b.addEventListener('click',fn); return b; }
+  var ICON={trial:'<path d="M12 3l2.5 5.5L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.5-.8z"/>',code:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',ask:'<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>'};
+  function big(kind,title,sub,fn){ var b=el('button','lc-big'); b.type='button'; b.title=title; b.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+ICON[kind]+'</svg>'; var t=el('span'); t.appendChild(el('b','',title)); if(sub) t.appendChild(el('small','',sub)); b.appendChild(t); b.addEventListener('click',fn); return b; }
+  function frame(d,title){ var inn=el('div','cb-in'), h=el('h2','',title); h.id=d.id+'-t'; h.tabIndex=-1; inn.appendChild(h); d.appendChild(inn); return {inn:inn,h:h}; }
+  var fid=0;
+  function field(inn,label,type,val,opts){ opts=opts||{}; var id='lc-f'+(++fid), l=el('label','lc-lab',label), i=opts.tag==='select'?el('select','lc-f'):el('input','lc-f'); l.setAttribute('for',id); i.id=id; if(opts.tag==='select'){ opts.options.forEach(function(o){ var op=el('option','',o[1]); op.value=o[0]; i.appendChild(op); }); } else { i.type=type||'text'; if(opts.max) i.maxLength=opts.max; if(opts.auto) i.setAttribute('autocomplete',opts.auto); if(opts.ph) i.placeholder=opts.ph; if(opts.cls) i.className+=' '+opts.cls; i.setAttribute('autocapitalize','off'); i.setAttribute('spellcheck','false'); }
+    if(val!=null) i.value=val; inn.appendChild(l); inn.appendChild(i); return i; }
+  function msgBox(inn){ var m=el('div','cb-msg'); m.setAttribute('role','alert'); inn.appendChild(m); return function(t,bad){ m.textContent=t||''; m.className='cb-msg'+(bad?' bad':''); }; }
+  function wsName(){ var w=$('wp-name'); return w?(w.textContent||'').trim().slice(0,80):''; }
+  function mailOk(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
+  function noCal(fn){ /* the Welcome window is shown first; the licence windows wait until it is gone */ var w=$('welcome'); if(!w||w.hidden||getComputedStyle(w).display==='none'){ fn(); return; } var n=0, iv=setInterval(function(){ var x=$('welcome'); if(!x||x.hidden||getComputedStyle(x).display==='none'||++n>1200){ clearInterval(iv); fn(); } },300); }
+
+  /* ---- keeping the answer ---- */
+  function schedule(j){ clearTimeout(tmr); var s=Math.round(+(j&&j.check_again_s)); if(!isFinite(s)||s<=0) s=3600; s=Math.max(MIN_S,Math.min(MAX_S,s)); tmr=setTimeout(function(){ fetchStatus(); },s*1000); }
+  function apply(j){ if(!j||typeof j!=='object'||typeof j.state!=='string') return; var st0=st(), ss=secs(j.server_time); put({org_id:j.org_id||st0.org_id,status:j,checked:Date.now(),skew:ss?(ss*1000-Date.now()):(st0.skew||0)}); schedule(j); render(); featApply(); try{ document.dispatchEvent(new CustomEvent('hermit-license',{detail:j})); }catch(e){} }
+  function render(){ var s=st(), j=s.status; if(!enabled||!s.token||!j) return; if(j.state==='locked') showLocked(j); else if(lockD){ closeD(lockD); say('Your licence is active again.'); } if(dlgKind==='settings') drawSettings(); }
+  function trusted(){ var s=st(); return !!(s.status&&s.checked&&Date.now()-s.checked<TRUST_MS); }
+  function flush(){ var s=st(), p=(s.pending||[]).slice(); if(!s.token||!p.length) return Promise.resolve(); var chain=Promise.resolve();
+    p.forEach(function(ref){ chain=chain.then(function(){ return api('POST','use',{n:1,ref:ref},s.token).then(function(r){ if(r.status===0||r.status>=500) return; var c=st(); put({pending:(c.pending||[]).filter(function(x){ return x!==ref; })}); }); }); }); return chain; }
+  function fetchStatus(){ var s=st(); if(!s.token) return Promise.resolve({none:true}); busyCheck=true;
+    return flush().then(function(){ return api('GET','status',null,s.token); }).then(function(r){ busyCheck=false;
+      if(r.ok&&r.json&&typeof r.json.state==='string'){ apply(r.json); return {ok:true,status:r.json}; }
+      if(r.status===401){ forget(); clearTimeout(tmr); noCal(function(){ openSetup('choose',{note:'This device is no longer connected to an organisation. Set up again.'}); }); return {revoked:true}; }
+      clearTimeout(tmr); tmr=setTimeout(function(){ fetchStatus(); },RETRY_MS);
+      if(!trusted()) noCal(showUnreachable);
+      return {offline:true}; }); }
+
+  /* ---- asking before an analysis (route 5): the answer to every analysis path ---- */
+  function use(ref){ return ready.then(function(){ if(!enabled) return {ok:true}; var s=st();
+    if(!s.token){ noCal(function(){ openSetup('choose'); }); return {ok:false,reason:'no_licence'}; }
+    ref=ref||newRef();
+    return flush().then(function(){ return api('POST','use',{n:1,ref:ref},s.token); }).then(function(r){
+      if(r.status===200&&r.json&&r.json.allowed!==false){ apply(r.json); return {ok:true}; }
+      if(r.status===402){ var j=r.json||{}, reason=typeof j.reason==='string'?j.reason:'locked'; if(typeof j.state==='string') apply(j); var res={ok:false,reason:reason}; refuse(res,j); return res; }
+      if(r.status===401){ forget(); noCal(function(){ openSetup('choose',{note:'This device is no longer connected to an organisation. Set up again.'}); }); return {ok:false,reason:'no_licence'}; }
+      return offlineUse(ref); }); }); }
+  function offlineUse(ref){ var s=st(); if(!trusted()){ noCal(showUnreachable); return {ok:false,reason:'unreachable'}; }
+    var j=s.status||{}, pend=(s.pending||[]).length;
+    if(j.state==='locked'){ var r0={ok:false,reason:j.reason||'locked'}; refuse(r0,j); return r0; }
+    var rem=j.remaining||{}, over=null; ['week','month','year'].forEach(function(k){ if(over==null&&rem[k]!=null&&rem[k]-pend<=0) over='limit_'+k; });
+    if(over){ var r1={ok:false,reason:over}; refuse(r1,j); return r1; }
+    put({pending:(s.pending||[]).concat([ref]).slice(-50)}); return {ok:true,offline:true}; }
+  function refuse(res,j){ var r=res.reason;
+    if(r==='trial_ended'||r==='payment_overdue'||r==='suspended'||r==='locked'){ var s=st(); showLocked(Object.assign({},(s.status||{}),j||{},{state:'locked',reason:r==='locked'?((j&&j.reason)||'trial_ended'):r})); return; }
+    noCal(function(){ openNote(r==='unreachable'?'Cannot check the licence':'Limit reached',why(r),r); }); }
+
+  /* ---- the windows ---- */
+  function showUnreachable(){ if(dlgKind==='unreachable'||dlgKind==='setup'||lockD) return; openNote('Cannot check the licence',WHY.unreachable+' Your results stay readable. New analyses wait until the check works.','unreachable'); }
+  function openNote(title,text,kind){ if(dlg&&dlgKind==='setup') return; if(dlg) closeD(dlg); var d=mk('lc-note','',true), f=frame(d,title); dlg=d; dlgKind=kind==='unreachable'?'unreachable':'note';
+    f.inn.appendChild(el('p','',text)); var m=msgBox(f.inn), row=el('div','cb-row');
+    var chk=btn('Check again','pri',function(){ chk.disabled=true; m('Checking ...'); fetchStatus().then(function(r){ chk.disabled=false; if(r.ok&&!(r.status&&r.status.state==='locked')){ var j=r.status, rem=j.remaining||{}, left=true; ['week','month','year'].forEach(function(k){ if(rem[k]!=null&&rem[k]<=0) left=false; }); if(left){ closeD(d); say('The licence is fine. You can start the analysis again.'); return; } m('Still over the limit.',true); } else if(r.offline) m('Still cannot reach the licence server.',true); }); },'Ask the master again');
+    row.appendChild(chk); row.appendChild(btn('Close','',function(){ closeD(d); })); f.inn.appendChild(row); openD(d,chk); }
+
+  function adopt(j){ put({org_id:j.org_id,token:j.token,status:null,checked:0,req:null,pending:null}); if(dlg&&dlgKind==='setup') closeD(dlg); if(lockD) closeD(lockD); return fetchStatus().then(function(r){ say('Hermit is ready.'); return r; }); }
+  function stopPoll(){ if(poll){ clearInterval(poll); poll=null; } }
+  function openSetup(mode,o){ o=o||{}; if(lockD&&!o.fromLock) return; if(dlg) closeD(dlg); var d=mk('lc-setup','',false); dlg=d; dlgKind='setup'; var f=frame(d,'Set up Hermit'), inn=f.inn, s=st();
+    function back(){ openSetup('choose',o.fromLock?{fromLock:true}:{}); }
+    function end(focus){ openD(d,focus||f.h); }
+    if(mode==='choose'&&s.req&&!o.fromLock) mode='wait';
+    if(mode==='choose'){
+      inn.appendChild(el('p','',o.fromLock?'Use a different code to join another organisation, or ask for access.':'Hermit is licensed per organisation. Choose how you want to start.'));
+      if(o.note){ var n=el('p','cb-small',o.note); n.setAttribute('role','alert'); inn.appendChild(n); }
+      var days=cfg&&+cfg.trial_days>0?+cfg.trial_days:0, signup=!(cfg&&cfg.self_signup===false), first=null;
+      if(signup){ first=big('trial','Start a free trial',(days?days+' days free. ':'')+'Set up your organisation now.',function(){ openSetup('trial',o); }); inn.appendChild(first); }
+      else inn.appendChild(el('p','cb-small','Your administrator creates organisations, so a trial cannot be started here.'));
+      var cb=big('code','I have a code','Your administrator gave you a code.',function(){ openSetup('code',o); }); inn.appendChild(cb);
+      inn.appendChild(big('ask','Ask for access','The master reviews your request and sends you a code.',function(){ openSetup('ask',o); }));
+      if(o.fromLock) inn.appendChild(btn('Back','',function(){ closeD(d); if(st().status) render(); }));
+      end(first||cb); return; }
+    if(mode==='trial'){
+      inn.appendChild(el('p','',cfg&&+cfg.trial_days>0?'Start a '+(+cfg.trial_days)+'-day free trial. You can add people later.':'Start a free trial. You can add people later.'));
+      var nm=field(inn,'Organisation name','text',o.org||wsName(),{max:80,auto:'organization'}), cn=field(inn,'Your name','text',o.name||'',{max:80,auto:'name'}), ce=field(inn,'Your e-mail','email',o.email||'',{max:120,auto:'email'}), rg=field(inn,'Region','',o.region||'EU',{tag:'select',options:[['EU','Europe (EU)'],['US','United States (US)']]}), wp=field(inn,'First workplace (optional)','text',o.wp||'',{max:80});
+      var m=msgBox(inn), row=el('div','cb-row'), ask=null;
+      var go=btn('Continue','pri',function(){ var v={org_name:nm.value.trim(),contact_name:cn.value.trim(),contact_email:ce.value.trim(),region:rg.value,workplace:wp.value.trim()};
+        if(!v.org_name){ m('Write the organisation name.',true); nm.focus(); return; } if(!v.contact_name){ m('Write your name.',true); cn.focus(); return; } if(!mailOk(v.contact_email)){ m('Write a valid e-mail.',true); ce.focus(); return; }
+        m(''); confirmTrial(v); },'Check the details');
+      row.appendChild(go); row.appendChild(btn('Back','',back)); inn.appendChild(row);
+      function confirmTrial(v){ if(ask) ask.remove(); ask=el('div','lc-ask'); ask.setAttribute('role','alert'); ask.appendChild(el('span','','Create the organisation "'+v.org_name+'" with contact '+v.contact_email+' and start the trial?'));
+        var r2=el('div','cb-row'), yes=btn('Yes, create it','pri',function(){ yes.disabled=true; no.disabled=true; m('Setting up ...'); var body={org_name:v.org_name,contact_email:v.contact_email,contact_name:v.contact_name,region:v.region}; if(v.workplace) body.workplace=v.workplace;
+          api('POST','signup',body).then(function(r){ if(r.status===201&&r.json&&r.json.token){ adopt(r.json); return; } yes.disabled=false; no.disabled=false; ask.remove(); ask=null;
+            m(r.status===409?'That e-mail already has an organisation. Choose Back, then "I have a code".':r.status===403?'Your administrator switched off self set-up. Ask for access instead.':r.status===429?'Too many tries. Wait a little and try again.':r.status===400?'The master did not accept these details. Check them.':r.status===0?'Cannot reach the master. Check the connection.':'That did not work (error '+r.status+').',true); }); },'Create the organisation'), no=btn('No, go back','',function(){ ask.remove(); ask=null; go.focus(); });
+        r2.appendChild(yes); r2.appendChild(no); ask.appendChild(r2); inn.insertBefore(ask,m.parentNode?row:null); yes.focus(); }
+      end(nm.value?cn:nm); return; }
+    if(mode==='code'){
+      inn.appendChild(el('p','',o.msg||'Write the code your administrator gave you.'));
+      var ci=field(inn,'Code','text',o.code||'',{max:40,cls:'lc-code'}), m3=msgBox(inn), row3=el('div','cb-row');
+      var act=btn('Activate','pri',function(){ var code=ci.value.replace(/\s+/g,''); if(!code){ m3('Write the code.',true); ci.focus(); return; } act.disabled=true; m3('Checking ...');
+        api('POST','activate',{code:code}).then(function(r){ if(r.ok&&r.json&&r.json.token){ adopt(r.json); return; } act.disabled=false; m3(r.status===404?'That code is not valid, or it is used up.':r.status===429?'Too many tries. Wait an hour, then try again.':r.status===0?'Cannot reach the master. Check the connection.':'That did not work (error '+r.status+').',true); }); },'Join the organisation');
+      row3.appendChild(act); row3.appendChild(btn('Back','',back)); inn.appendChild(row3); end(o.code?act:ci); return; }
+    if(mode==='ask'){
+      inn.appendChild(el('p','',o.fromLock?'Ask the master for access to another organisation.':'Tell the master who you are. You get a code once they approve.'));
+      var an=field(inn,'Your name','text',o.name||'',{max:80,auto:'name'}), ae=field(inn,'Your e-mail','email',o.email||'',{max:120,auto:'email'}), ao=field(inn,'Organisation','text',o.org||'',{max:80}), at=field(inn,'Note (optional)','text',o.note2||'',{max:300});
+      var m4=msgBox(inn), row4=el('div','cb-row'), ask4=null;
+      var go4=btn('Continue','pri',function(){ var v={name:an.value.trim(),email:ae.value.trim(),org_name:ao.value.trim(),note:at.value.trim()};
+        if(!v.name){ m4('Write your name.',true); an.focus(); return; } if(!mailOk(v.email)){ m4('Write a valid e-mail.',true); ae.focus(); return; } if(!v.org_name){ m4('Write the organisation.',true); ao.focus(); return; }
+        m4(''); if(ask4) ask4.remove(); ask4=el('div','lc-ask'); ask4.setAttribute('role','alert'); ask4.appendChild(el('span','','Send your request for "'+v.org_name+'" to the master?'));
+        var r4=el('div','cb-row'), y=btn('Yes, send it','pri',function(){ y.disabled=true; n2.disabled=true; m4('Sending ...'); var body={name:v.name,email:v.email,org_name:v.org_name}; if(v.note) body.note=v.note;
+          api('POST','request',body).then(function(r){ if(r.status===201&&r.json&&r.json.request_id){ put({req:{id:r.json.request_id,secret:r.json.poll_secret,email:v.email}}); openSetup('wait',o); return; } y.disabled=false; n2.disabled=false; ask4.remove(); ask4=null; m4(r.status===429?'Too many requests. Wait a little and try again.':r.status===400?'The master did not accept these details.':r.status===0?'Cannot reach the master. Check the connection.':'That did not work (error '+r.status+').',true); }); },'Send the request'), n2=btn('No, go back','',function(){ ask4.remove(); ask4=null; go4.focus(); });
+        r4.appendChild(y); r4.appendChild(n2); ask4.appendChild(r4); inn.insertBefore(ask4,row4); y.focus(); },'Check the details');
+      row4.appendChild(go4); row4.appendChild(btn('Back','',back)); inn.appendChild(row4); end(an); return; }
+    if(mode==='wait'){ var rq=s.req||{};
+      inn.appendChild(el('p','','Your request was sent'+(rq.email?' for '+rq.email:'')+'. Waiting for the master to approve it. You can leave this window open or come back later.'));
+      var m5=msgBox(inn), row5=el('div','cb-row'), chk=btn('Check now','pri',function(){ check(true); },'Ask the master now');
+      row5.appendChild(chk); row5.appendChild(btn('Cancel the request','danger',function(){ var q=el('div','lc-ask'); q.setAttribute('role','alert'); q.appendChild(el('span','','Cancel your request? You can send a new one later.')); var r6=el('div','cb-row'); var yy=btn('Yes, cancel it','danger',function(){ put({req:null}); stopPoll(); openSetup('choose',o); }), nn=btn('No, keep waiting','',function(){ q.remove(); chk.focus(); }); r6.appendChild(yy); r6.appendChild(nn); q.appendChild(r6); inn.insertBefore(q,row5); nn.focus(); },'Withdraw the request'));
+      inn.appendChild(row5);
+      function check(manual){ var q=st().req; if(!q) return; if(manual) m5('Checking ...'); api('GET','request/'+encodeURIComponent(q.id)+'?secret='+encodeURIComponent(q.secret||'')).then(function(r){ if(dlg!==d) return; var j=r.json||{};
+        if(r.ok&&j.status==='approved'&&j.code){ stopPoll(); put({req:null}); openSetup('code',Object.assign({},o,{code:String(j.code),msg:'Approved. Your code is filled in. Press Activate to join.'})); say('Your request was approved.'); }
+        else if(r.ok&&j.status==='denied'){ stopPoll(); put({req:null}); openSetup('choose',Object.assign({},o,{note:'The master did not approve this request.'})); }
+        else if(r.status===404){ stopPoll(); put({req:null}); openSetup('choose',Object.assign({},o,{note:'That request is no longer known. You can send a new one.'})); }
+        else m5(manual?(r.status===0?'Cannot reach the master. Check the connection.':'Still waiting for the master.'):'',false); }); }
+      stopPoll(); poll=setInterval(function(){ if(!document.hidden) check(false); },8000); end(chk); setTimeout(function(){ check(false); },400); return; }
+    end(); }
+
+  function showLocked(j){ if(!enabled) return;
+    var reason=(j&&j.reason)||'trial_ended'; if(lockD&&lockD.getAttribute('data-r')===reason&&lockD.getAttribute('data-m')===String((j&&j.message)||'')+'|'+String((j&&j.pay_note)||'')) return;
+    if(dlg&&dlgKind!=='setup'){ closeD(dlg); }
+    if(dlg&&dlgKind==='setup') return;                 /* a set-up window is open: the lock waits until the person has a licence */
+    if(lockD){ try{ lockD.close(); }catch(e){} lockD.remove(); lockD=null; }
+    var d=mk('lc-lock','lc-lock',false), f=frame(d,HEAD[reason]||HEAD.locked); lockD=d; d.setAttribute('data-r',reason); d.setAttribute('data-m',String((j&&j.message)||'')+'|'+String((j&&j.pay_note)||''));
+    f.inn.appendChild(el('p','',(j&&j.message)||why(reason)));
+    f.inn.appendChild(el('p','cb-small','Nothing was deleted. Your data stays safe, and Hermit opens again as soon as the licence is active.'));
+    if(j&&j.pay_note){ var pn=el('div','lc-pay',String(j.pay_note)); pn.setAttribute('tabindex','0'); pn.setAttribute('role','region'); pn.setAttribute('aria-label','How to pay'); f.inn.appendChild(pn); }
+    var m=msgBox(f.inn), row=el('div','cb-row');
+    var chk=btn('I have paid, check again','pri',function(){ chk.disabled=true; m('Checking ...'); fetchStatus().then(function(r){ chk.disabled=false; if(r.ok&&r.status.state!=='locked') return; m(r.offline?'Cannot reach the licence server. Check the connection.':'Still locked. The master has not recorded a change yet.',true); }); },'Ask the master again');
+    row.appendChild(chk); row.appendChild(btn('Use a different code','',function(){ openSetup('code',{fromLock:true}); },'Join another organisation')); f.inn.appendChild(row);
+    var lf=lastFocus; lastFocus=null; openD(d,chk); lastFocus=lf; say(HEAD[reason]||HEAD.locked); }
+
+  /* ---- Settings: Licence ---- */
+  function openSettings(){ if(!enabled) return; if(dlg) closeD(dlg); var d=mk('lc-set','',true); dlg=d; dlgKind='settings'; drawSettings(); if(!lastFocus) lastFocus=$('sbf-set')||document.activeElement; openD(d,d.querySelector('h2')); fetchStatus(); }
+  function bar(inn,label,used,cap){ var row=el('div','lc-use'); row.appendChild(el('span','',label)); row.appendChild(el('span','',cap==null?used+' used, no limit':used+' of '+cap)); inn.appendChild(row);
+    var b=el('div','lc-bar'), i=el('i'); b.appendChild(i); b.setAttribute('role','progressbar'); b.setAttribute('aria-label',label); b.setAttribute('aria-valuemin','0'); if(cap!=null){ b.setAttribute('aria-valuemax',String(cap)); b.setAttribute('aria-valuenow',String(Math.min(used,cap))); } else b.setAttribute('aria-valuenow','0');
+    var pct=cap==null?0:(cap<=0?100:Math.min(100,Math.round(used/cap*100))); i.style.width=pct+'%'; if(cap!=null&&pct>=90) b.className+=' hot'; inn.appendChild(b); }
+  function drawSettings(){ var d=dlg; if(!d||dlgKind!=='settings') return; var ae=document.activeElement, keep=(ae&&d.contains(ae)&&ae.tagName==='BUTTON')?ae.textContent:''; d.textContent=''; var s=st(), j=s.status||{}, f=frame(d,'Licence'), inn=f.inn;
+    if(!s.token){ inn.appendChild(el('p','','This device is not connected to an organisation yet.')); var r0=el('div','cb-row'); r0.appendChild(btn('Set up','pri',function(){ closeD(d); openSetup('choose'); })); r0.appendChild(btn('Close','',function(){ closeD(d); })); inn.appendChild(r0); return; }
+    var kv=el('dl','cb-kv'); function row(k,v){ if(v==null||v==='') return; kv.appendChild(el('dt','',k)); kv.appendChild(el('dd','',v)); }
+    var stateT=j.state==='trial'?'Free trial':j.state==='active'?'Active':j.state==='locked'?'Locked ('+((j.reason||'').replace(/_/g,' ')||'locked')+')':'Not checked yet';
+    row('Organisation',j.org_name||s.org_id); row('State',stateT); if(j.state==='trial') row('Trial ends',dstr(j.trial_ends)+(leftText(s)?' ('+leftText(s)+')':'')); if(j.state==='active'||j.paid_until) row('Paid until',dstr(j.paid_until)+(j.state==='active'&&leftText(s)?' ('+leftText(s)+')':''));
+    row('Last checked',s.checked?new Date(s.checked).toLocaleString():'never'); inn.appendChild(kv);
+    var u=j.used||{}, l=j.limits||{}; bar(inn,'This week (7 days)',+u.week||0,l.week==null?null:+l.week); bar(inn,'This month (30 days)',+u.month||0,l.month==null?null:+l.month); bar(inn,'This year (365 days)',+u.year||0,l.year==null?null:+l.year);
+    featList(inn); if(j.message) inn.appendChild(el('p','cb-small',String(j.message)));
+    var m=msgBox(inn), rw=el('div','cb-row'), ck=btn('Check now','pri',function(){ ck.disabled=true; m('Checking ...'); fetchStatus().then(function(r){ if(dlgKind!=='settings') return; if(r.offline){ ck.disabled=false; m('Cannot reach the licence server.',true); } else { m(''); } }); },'Ask the master now');
+    rw.appendChild(ck);
+    rw.appendChild(btn('Leave this organisation','danger',function(){ if(inn.querySelector('.lc-ask')) return; var q=el('div','lc-ask'); q.setAttribute('role','alert'); q.appendChild(el('span','','Leave "'+(j.org_name||s.org_id)+'" on this device? Hermit asks you to set up again. Nothing is deleted from the organisation.')); var r2=el('div','cb-row'), y=btn('Yes, leave','danger',function(){ var wasD=d; forget(); clearTimeout(tmr); if(lockD) closeD(lockD); closeD(wasD); say('You left the organisation on this device.'); openSetup('choose'); },'Leave the organisation'), n=btn('No, stay','',function(){ q.remove(); ck.focus(); }); r2.appendChild(y); r2.appendChild(n); q.appendChild(r2); inn.insertBefore(q,rw); n.focus(); },'Forget this organisation on this device'));
+    rw.appendChild(btn('Close','',function(){ closeD(d); })); inn.appendChild(rw);
+    if(keep){ var bs=d.querySelectorAll('button'); for(var i=0;i<bs.length;i++){ if(bs[i].textContent===keep){ bs[i].focus(); break; } } } }
+
+  /* ---- options the master approves (docs/LICENSE_API.md, "Options (features)"): an option that is off is not offered ---- */
+  var FKEYS=['analysis','upload','live','stage','escalation','toxic','deescalation','patternmap','results','predictive','tension','decipher','chat','teach'];
+  var FLAB={analysis:'New analysis',upload:'Upload chats and screenshots',live:'Live (Radar and live sources)',stage:'Hermit stage chart and Profiles',escalation:'Escalation (FEM)',toxic:'Toxic (TEM) and High Risk',deescalation:'De-escalation (DEM)',patternmap:'Pattern Map',results:'Results overview and Insights',predictive:'Predictive forecast',tension:'Tension signals',decipher:'Deciphier',chat:'Felixa Chat',teach:'Sharing for training'};
+  var FMSG='This option is not part of your plan. Ask the Hermit master.';
+  var FPAGE={flow:'analysis',source:'analysis',radar:'live',moderation:'live',hermit:'stage',profiles:'stage','man-chart':'stage',fem:'escalation',traction:'escalation',patterns:'escalation','man-fem':'escalation',escmodel:'escalation',tem:'toxic',temtrac:'toxic',hr:'toxic','man-tem':'toxic','man-hr':'toxic',dem:'deescalation',demtrac:'deescalation','man-dem':'deescalation',pmap:'patternmap','man-map':'patternmap',results:'results',flags:'results',insights:'results',deciphier:'decipher','man-chat':'chat'};
+  var FCSS={upload:['#pm-drop','#fz','.so-tab[data-t="up"]','.so-opt[data-k="text"]','.so-opt[data-k="voice"]'],live:['.so-tab[data-t="live"]','.so-opt[data-k="api"]','.so-opt[data-k="discord"]','.so-opt[data-k="twl"]'],escalation:['.an-chip[data-fk="an-fem"]'],toxic:['.an-chip[data-fk="an-tem"]','.an-chip[data-fk="an-hr"]'],deescalation:['.an-chip[data-fk="an-dem"]'],predictive:['.an-chip[data-fk="an-pred"]'],tension:['.an-chip[data-fk="an-tension"]'],chat:['#fc-open','#fchat'],teach:['#pm-teach','#pm-share']};
+  var featStyle=null, featObs=null, featRaf=0, featDone=false, cur=null;
+  function featOn(k){ if(!enabled) return true; var s=st(); if(!s.token) return true; var f=s.status&&s.status.features; return !(f&&typeof f==='object'&&f[k]===false); }
+  function featAll(){ var o={}; FKEYS.forEach(function(k){ o[k]=featOn(k); }); return o; }
+  function pageOn(id){ var k=FPAGE[id]; return !k||featOn(k); }
+  function mark(e,off){ if(e) e.classList.toggle('lc-off',!!off); }
+  function allOff(box){ var n=box.querySelectorAll('.nv[data-s]'); if(!n.length) return false; for(var i=0;i<n.length;i++){ if(!n[i].classList.contains('lc-off')) return false; } return true; }
+  function sweepNav(){
+    var nv=document.querySelectorAll('#sbar .nv[data-s]'), i; for(i=0;i<nv.length;i++) mark(nv[i],!pageOn(nv[i].getAttribute('data-s')));
+    [['rf-fold','rf-items'],['rm-fold','rm-items'],['rd-fold','rd-items'],['mn-fold','mn-items'],['lv-fold','lv-items'],['hm-fold','hm-items'],['rp-fold','rp-items'],['ap-fold','ap-items']].forEach(function(p){ var h=$(p[0]), c=$(p[1]); if(!h||!c) return; var off=allOff(c); mark(h,off); mark(c,off); }); }
+  function sweepControls(){
+    var hp=$('h-pred'); if(hp) mark(hp.closest('.res-block'),!featOn('predictive'));
+    var al=$('an-live'); if(al) mark(al.closest('.so-sec'),!featOn('live'));
+    var pl=$('pm-live'), note=$('lc-pm-off'), up=featOn('upload');
+    if(pl&&!up&&!note){ note=el('div','lc-note',FMSG); note.id='lc-pm-off'; note.setAttribute('role','note'); var dr=$('pm-drop'); if(dr&&dr.parentNode) dr.parentNode.insertBefore(note,dr); else pl.appendChild(note); }
+    if(up&&note) note.remove();
+    var on=document.querySelector('#so-tabs .so-tab.on');
+    if(on&&getComputedStyle(on).display==='none'){ var all=document.querySelectorAll('#so-tabs .so-tab'), t=null; for(var i=0;i<all.length;i++){ if(getComputedStyle(all[i]).display!=='none'){ t=all[i]; break; } } if(t) t.click(); } }
+  function visId(){ var s=document.querySelector('main > section:not(.hide)'); return s?s.id:null; }
+  function guardCurrent(){ var ids=[cur,visId()]; for(var i=0;i<ids.length;i++){ if(ids[i]&&!pageOn(ids[i])){ cur=null; toast(FMSG); if(typeof window.show==='function') window.show('overview'); return; } } }
+  function featCss(){ var sel=[]; FKEYS.forEach(function(k){ if(!featOn(k)) (FCSS[k]||[]).forEach(function(x){ sel.push(x); }); }); return sel.length?sel.join(',')+'{display:none!important}':''; }
+  function featApply(){ try{
+    if(!featStyle){ featStyle=document.createElement('style'); featStyle.id='lc-feat-css'; document.head.appendChild(featStyle); }
+    var css=featCss(); if(featStyle.textContent!==css) featStyle.textContent=css;
+    sweepNav(); sweepControls(); if(enabled) guardCurrent(); }catch(e){ console.warn('licence options',e); } }
+  function featSoon(){ if(featRaf) return; featRaf=requestAnimationFrame(function(){ featRaf=0; featApply(); }); }
+  function toast(t){ var e=$('lc-toast'); if(!e){ e=el('div','lc-toast'); e.id='lc-toast'; e.setAttribute('role','alert'); document.body.appendChild(e); } e.textContent=t; e.classList.add('on'); clearTimeout(e._t); e._t=setTimeout(function(){ e.classList.remove('on'); },6000); say(t); }
+  function guardUpload(e){ if(!enabled||featOn('upload')) return; var t=e.target;
+    if(e.type==='change'){ if(!(t&&t.type==='file'&&t.closest&&t.closest('#flow,#pm-live'))) return; try{ t.value=''; }catch(x){} }
+    else if(!(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length)) return;
+    e.preventDefault(); e.stopImmediatePropagation(); toast(FMSG); }
+  function featInstall(){ if(featDone) return; featDone=true;
+    var o=window.show; if(typeof o==='function'&&!o.__lc){ var w=function(id){ if(enabled&&id!=null&&!pageOn(String(id))){ toast(FMSG); return; } if(id!=null) cur=String(id); return o.apply(this,arguments); }; w.__lc=1; window.show=w; }
+    ['change','drop'].forEach(function(n){ document.addEventListener(n,guardUpload,true); });
+    document.addEventListener('dragover',function(e){ if(enabled&&!featOn('upload')&&e.dataTransfer&&e.dataTransfer.types&&[].indexOf.call(e.dataTransfer.types,'Files')>=0) e.preventDefault(); },true);
+    var m=document.querySelector('main'); if(m&&typeof MutationObserver==='function'){ featObs=new MutationObserver(featSoon); featObs.observe(m,{childList:true,subtree:true}); }
+    featApply(); }
+  function featList(inn){ var all=featAll(), box=el('div','lc-feat'), ul=el('ul'); box.appendChild(el('h3','','Included in your plan'));
+    FKEYS.forEach(function(k){ var li=el('li',all[k]?'':'off'), b=el('b','',all[k]?'✓':'–'); b.setAttribute('aria-hidden','true'); li.appendChild(b); li.appendChild(document.createTextNode(FLAB[k]+(all[k]?'':' (not included)'))); ul.appendChild(li); });
+    box.appendChild(ul); inn.appendChild(box); }
+
+  /* ---- finishing the Set up your workspace wizard: when there is no licence yet, the sign-up form opens with the workspace name ---- */
+  function wizardHook(){ document.addEventListener('click',function(e){ if(!enabled) return; var b=e.target&&e.target.closest&&e.target.closest('#nx'); if(!b||!/^confirm/i.test((b.textContent||'').trim())) return; if(st().token||dlg||lockD) return; noCal(function(){ openSetup('trial',{org:wsName()}); }); },true); }
+
+  /* ---- start ---- */
+  function start(){ var s=st();
+    if(!s.token){ noCal(function(){ openSetup('choose'); }); return; }
+    if(s.status&&s.status.state==='locked') noCal(function(){ render(); });
+    fetchStatus();
+    document.addEventListener('visibilitychange',function(){ if(document.hidden||!enabled||busyCheck) return; var c=st(); if(c.token&&(!c.checked||Date.now()-c.checked>MIN_S*1000)) fetchStatus(); });
+    window.addEventListener('online',function(){ if(enabled&&st().token) fetchStatus(); }); }
+  function resolve(){
+    try{ var p=new URL(location.href).searchParams.get('master'); if(p!==null){ var ok=okUrl(p); return Promise.resolve(ok); } }catch(e){}
+    var m=document.querySelector('meta[name="hermit-master"]'), a=m&&okUrl(m.getAttribute('content')); if(a) return Promise.resolve(a);
+    a=okUrl(lsGet(KEYM)); if(a) return Promise.resolve(a);
+    if(!/^https?:$/.test(location.protocol)) return Promise.resolve(null);
+    return fetch('/api/contribute/config',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ return (j&&okUrl(j.master_url))||null; },function(){ return null; });
+  }
+  function decide(on){ decided=true; enabled=!!on; readyRes(); }
+  function go(){ resolve().then(function(a){ master=a; if(!master){ decide(false); return; }
+      return api('GET','config',null,null,8000).then(function(r){ if(r.ok&&r.json&&r.json.enabled===true){ cfg=r.json; decide(true); wizardHook(); featInstall(); start(); }
+        else if((r.status===0||r.status>=500)&&st().token){ cfg={}; decide(true); wizardHook(); featInstall(); start(); }      /* the master cannot be reached, but this device holds a licence: it stays under the licence (the last answer is trusted for 72 hours) */
+        else decide(false); }); }).catch(function(e){ console.warn('licence',e); decide(false); }); }
+  window.HermitLicense={on:function(){ return decided&&enabled; },feat:featOn,features:featAll,refuseOption:function(){ toast(FMSG); },gate:function(){ return !decided||enabled; },use:use,reasonText:why,openSettings:openSettings,status:function(){ var s=st(); return s.status||null; },check:fetchStatus};
+  if(!/^https?:$/.test(location.protocol)&&!lsGet(KEYM)&&!document.querySelector('meta[name="hermit-master"][content]:not([content=""])')){ var q0=null; try{ q0=new URL(location.href).searchParams.get('master'); }catch(e){} if(q0===null) decide(false); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
 })();
 </script>

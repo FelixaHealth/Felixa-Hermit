@@ -133,3 +133,16 @@ One-time setup, as a repository admin: **Settings > Pages > Build and deployment
 Be aware: a Pages site is public on GitHub Free, Pro and Team, even when the repository is private. Only GitHub Enterprise Cloud can limit a Pages site to people with access to the repository. The page contains the app code, the Pattern Library and the made-up demo chat. It has no engine behind it, so "Analyse a chat" falls back to the built-in demo and nothing a visitor loads leaves their browser.
 
 Check the site locally before it goes up: `bash hermit-app/make_site.sh _site`, then serve `_site` under a sub-path.
+
+## Licence layer and the strict loader (off unless the master turns it on)
+
+The app can ask the Hermit master for a licence (contract: `docs/LICENSE_API.md`). It stays off unless the master answers `GET /api/license/config`. When it is on:
+
+- No token yet: a set-up window that cannot be closed with three ways in: start a free trial, enter a code, or ask for access.
+- Before every analysis (the Run step and the Pattern Map) the app asks the master. A cap that is reached stops the analysis with a plain message. An ended trial, an overdue payment or a pause locks the whole window; nothing is deleted, and the app opens again when the master records a payment or an extension.
+- Settings, Licence: the organisation, its state, days left, three bars (week, month, year), Check now, and Leave this organisation (it asks first).
+- If the master cannot be reached the last answer is trusted for 72 hours.
+
+Strict install: `bash hermit-app/make_site.sh --strict _site` builds a loader site with **no app inside** (set `HERMIT_MASTER_URL=https://your-master` to put the master's address into the loader page). An approved person downloads the app from the master, the loader keeps it on the device, and the service worker opens it from there. The master serves the app file from `HERMIT_APP_FILE` (see `owner-dashboard/`). Without `--strict` the build is the plain app, as before.
+
+Checks: `node hermit-app/checks/license_check.js` (41 steps, loader included).
