@@ -44,6 +44,7 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "no-referrer")
         if config.SECURE_COOKIE: self.send_header("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
         for k, v in headers: self.send_header(k, v)
+        if getattr(self, "_gate_renew", None) and not any(k == "Set-Cookie" for k, _ in headers): self.send_header(*self._gate_renew)
         if getattr(self, "_renew", None) and not any(k == "Set-Cookie" for k, _ in headers): self.send_header(*self._cookie(self._renew, min(config.SESSION_HOURS * 3600, 34560000)))      # the session was extended: the browser's cookie is renewed too (browsers keep a cookie 400 days at most)
         self.end_headers(); self.wfile.write(body)
 
@@ -702,7 +703,8 @@ def bootstrap_app_code():
     name, code = [x.strip() for x in spec.split("=", 1)]
     try:
         oid = store.find_org(name) or store.create_org(name, "US", "Team", "Active")
-        store.set_app_code(oid, code); store.audit("startup", "appcode.set", oid, None)
+        if store.app_code(oid, create=False) != store.normalize_app_code(code):         # only when it differs: setting it again would sign everybody out at every restart
+            store.set_app_code(oid, code); store.audit("startup", "appcode.set", oid, None)
         log.warning("The access code of %s is set from HERMIT_APP_CODE. It is easy to guess: delete the variable when the testing is done.", name)
         return True
     except ValueError as e:

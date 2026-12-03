@@ -10,7 +10,7 @@ import hashlib, hmac, http.client, json, os, re, threading, time, urllib.parse
 import auth, config, engine_connector, store
 
 COOKIE = "hg_session"
-LIFE = 30 * 86400
+LIFE = max(30 * 86400, min(config.SESSION_HOURS * 3600, 400 * 86400))        # the same length as Master's sign-in (HERMIT_SESSION_HOURS), 30 days at least
 MAX_BODY = 100 * 1024 * 1024
 GATE_FILES = {"/hermit-logo.png": ("hermit-logo.png", "image/png"), "/login.html": ("gate-login.html", "text/html"), "/gate-login.js": ("gate-login.js", "text/javascript"), "/gate-login.css": ("gate-login.css", "text/css")}
 OPEN_PUBLIC = frozenset({"/manifest.webmanifest", "/sw.js", "/favicon.ico"})        # a browser asks for these without the cookie when it installs the app; they hold nothing private
@@ -68,7 +68,10 @@ def session(h):
         try:
             org, gen, exp, sig = v.split(".")
             if int(exp) < time.time() or not hmac.compare_digest(sig, _sig(org, int(gen), int(exp))): return None
-            return org if store.app_code_generation(org) == int(gen) else None
+            if store.app_code_generation(org) != int(gen): return None
+            left = int(exp) - time.time()
+            if 2 * 86400 < left < LIFE - 86400: h._gate_renew = _cookie_header(make_cookie(org, int(gen)), LIFE)      # used again after a day: the cookie starts over (a short "keep me signed in" off session is left alone)
+            return org
         except (ValueError, TypeError): return None
     return None
 
@@ -141,6 +144,7 @@ def _upstream(h, method, target, body=None, timeout=120):
 
 def _common(h):
     h.send_header("X-Content-Type-Options", "nosniff"); h.send_header("Referrer-Policy", "no-referrer")
+    if getattr(h, "_gate_renew", None): h.send_header(*h._gate_renew)
     if config.SECURE_COOKIE: h.send_header("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
 
 

@@ -139,3 +139,24 @@ class ChosenCode(unittest.TestCase):
         self.assertEqual(passkey.rp_for("app.felixahealth.com", "felixahealth.com"), "felixahealth.com")
         self.assertEqual(passkey.rp_for("evil-felixahealth.com", "felixahealth.com"), "evil-felixahealth.com")   # another domain keeps its own
         self.assertEqual(passkey.rp_for("localhost:8831", ""), "localhost")
+
+
+class StaySignedIn(unittest.TestCase):
+    def test_the_test_code_does_not_sign_people_out_at_every_restart(self):
+        import server
+        from unittest import mock
+        with mock.patch.dict(os.environ, {"HERMIT_APP_CODE": "Restart Co=4321"}):
+            self.assertTrue(server.bootstrap_app_code())
+            oid = store.find_org("Restart Co"); g1 = store.app_code_generation(oid)
+            server.bootstrap_app_code(); server.bootstrap_app_code()                    # two more restarts
+            self.assertEqual(store.app_code_generation(oid), g1)                       # the generation, and so everyone's session, is unchanged
+        with mock.patch.dict(os.environ, {"HERMIT_APP_CODE": "Restart Co=8765"}):
+            server.bootstrap_app_code(); self.assertEqual(store.app_code_generation(oid), g1 + 1)       # a different code does end the old sessions
+
+    def test_the_hermit_page_cookie_lasts_like_masters_and_renews_in_use(self):
+        org = store.create_org("Renew Co"); store.app_code(org); gen = store.app_code_generation(org)
+        self.assertGreaterEqual(gateway.LIFE, 30 * 86400)
+        old = Stub("hg_session=" + gateway.make_cookie(org, gen, gateway.LIFE - 3 * 86400))     # three days used
+        self.assertEqual(gateway.session(old), org); self.assertIn("hg_session=", getattr(old, "_gate_renew", ("", ""))[1])
+        fresh = Stub("hg_session=" + gateway.make_cookie(org, gen)); gateway.session(fresh); self.assertFalse(getattr(fresh, "_gate_renew", None))
+        short = Stub("hg_session=" + gateway.make_cookie(org, gen, 12 * 3600)); gateway.session(short); self.assertFalse(getattr(short, "_gate_renew", None))
