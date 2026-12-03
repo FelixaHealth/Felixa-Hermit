@@ -1,7 +1,13 @@
 name: hermit-app-pages
-# Publishes the Hermit app (hermit-app/) to GitHub Pages so it can be opened on its own web address and installed.
-# Only what the app needs is published: index.html, manifest.webmanifest, sw.js and the icons (see hermit-app/make_site.sh).
-# One-time setup, as a repository admin: Settings > Pages > Build and deployment > Source: GitHub Actions.
+# Publishes the Hermit website to GitHub Pages at https://www.felixahealth.com:
+#   /hermit      the page that describes Hermit (site/hermit/index.html)
+#   /hermit/app  the strict loader: people install and open the app from here; the app itself comes from the Hermit master
+#   /            sends visitors on to /hermit/
+# Built by site/build_site.sh, so every merge to main that touches the site or the app republishes it.
+# One-time setup, as a repository admin:
+#   Settings > Pages > Build and deployment > Source: GitHub Actions; Custom domain: www.felixahealth.com; Enforce HTTPS.
+#   Settings > Secrets and variables > Actions > Variables: HERMIT_MASTER_URL = the master's https address.
+#   GoDaddy DNS: CNAME  www -> felixahealth.github.io
 on:
   push:
     branches: [main]
@@ -11,6 +17,8 @@ on:
       - "hermit-app/sw.js"
       - "hermit-app/icons/**"
       - "hermit-app/make_site.sh"
+      - "hermit-app/loader/**"
+      - "site/**"
       - ".github/workflows/hermit-pages.yml"
   workflow_dispatch:
 
@@ -28,8 +36,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Assemble the site (and check it is complete)
-        run: bash hermit-app/make_site.sh _site
+      - name: Assemble the website (and check it is complete)
+        env:
+          HERMIT_MASTER_URL: ${{ vars.HERMIT_MASTER_URL }}
+        run: |
+          if [ -n "$HERMIT_MASTER_URL" ]; then bash site/build_site.sh --master "$HERMIT_MASTER_URL" _site; else bash site/build_site.sh _site; fi
+          echo "www.felixahealth.com" > _site/CNAME
+          printf '%s\n' '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Hermit</title><meta http-equiv="refresh" content="0; url=/hermit/"><link rel="canonical" href="/hermit/"></head><body><a href="/hermit/">Hermit</a></body></html>' > _site/index.html
+          test -f _site/hermit/index.html && test -f _site/hermit/app/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
