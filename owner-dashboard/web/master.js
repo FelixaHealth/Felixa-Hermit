@@ -27,7 +27,7 @@
   async function appView(v) {                                              // each app has its own dashboard: the same numbers, filtered to that app
     const [name, key] = APPS[v];
     for (const k in VIEWS) { $(VIEWS[k]).hidden = true; $(TABS[k]).setAttribute('aria-selected', 'false'); }
-    $('v-app').hidden = false; $('v-app').dataset.app = key; $('app-name').textContent = name; { const lg = $('app-logo'); lg.src = key === 'phantom' ? 'phantom-logo.png' : 'hermit-logo.png'; lg.width = key === 'phantom' ? 112 : 96; lg.height = key === 'phantom' ? 101 : 96; lg.hidden = false; }
+    $('v-app').hidden = false; $('v-app').dataset.app = key; $('app-name').textContent = name; { const lg = $('app-logo'); lg.src = key === 'phantom' ? 'phantom-logo.png' : 'hermit-logo.png'; lg.width = 112; lg.height = 112; lg.hidden = false; }
     $('app-open').hidden = key !== 'hermit'; $('app-note').textContent = key === 'hermit' ? 'Numbers from the Hermit app and its gateway.' : '';
     const box = clear($('app-kpis')), feedBox = clear($('app-feed'));
     try {
