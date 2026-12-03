@@ -34,27 +34,27 @@ Railway builds and starts it. The service is healthy when `/healthz` answers (Ra
 ## E. Test first on Railway's own free address (no DNS yet)
 Service, Settings, Networking, Generate Domain. Railway gives an address like `something.up.railway.app`. Leave `HERMIT_APP_HOST` and `HERMIT_APP_URL` out of the variables for this test. Open the address: Hermit Master answers. Do steps F and G on it. The customers' app needs its own second name, so it comes in the next step.
 
-## E2. Your own names (hermit. and app.)
-You do not need to buy a domain. Keep `felixahealth.com` where it is (Squarespace, your website) and add two subdomains to it. Nothing about your website changes.
-1. Railway: service, Settings, Networking, Custom Domain, add `hermit.felixahealth.com`. Railway shows a **CNAME** value and a **TXT** value. It needs both.
+## E2. Your own names (master. and app.)
+You do not need to buy a domain. Keep `felixahealth.com` where it is (Squarespace, your website) and add two subdomains: master (the owner place that approves access and payments) and app (the Hermit app) to it. Nothing about your website changes.
+1. Railway: service, Settings, Networking, Custom Domain, add `master.felixahealth.com`. Railway shows a **CNAME** value and a **TXT** value. It needs both.
 2. Find where your DNS is kept. The domain was bought at GoDaddy, but its records live wherever its nameservers point. On your Mac run `nslookup -type=NS felixahealth.com`. Names ending in `domaincontrol.com` mean GoDaddy; names that mention Squarespace mean Squarespace.
-   - **GoDaddy:** My Products, the domain, DNS, Add New Record. CNAME: Name `hermit`, Value as Railway shows. TXT: Name and Value exactly as Railway shows, leaving off the `.felixahealth.com` part (GoDaddy adds it).
+   - **GoDaddy:** My Products, the domain, DNS, Add New Record. CNAME: Name `master`, Value as Railway shows. TXT: Name and Value exactly as Railway shows, leaving off the `.felixahealth.com` part (GoDaddy adds it).
    - **Squarespace:** Domains, `felixahealth.com`, DNS settings, Add record. Same two records.
-   - Never change or delete the existing `@` and `www` records: they keep your Squarespace website working. If a record named `hermit` or `app` already exists, stop and check it first.
+   - Never change or delete the existing `@` and `www` records: they keep your Squarespace website working. If a record named `master` or `app` already exists, stop and check it first.
 3. Wait. Railway's status changes to a green check and HTTPS appears by itself. DNS can take minutes to a few hours.
 4. Repeat 1 to 3 for `app.felixahealth.com`.
 5. Add the variables `HERMIT_APP_HOST=app.felixahealth.com` and `HERMIT_APP_URL=https://app.felixahealth.com`. Railway redeploys.
 6. Do not remove and re-add a domain without need: Railway can change the value it asks for, and the record must match the newest one.
-The Hobby plan allows 2 custom domains per service, which is exactly these two.
+The Hobby plan allows 2 custom domains per service, which is exactly these two. Master moved from hermit. to master.: remove the old hermit. domain in Railway first (it frees the slot), then add master.
 
 ## F. First sign-in
-Open `https://hermit.felixahealth.com`. In Railway open Deployments, View logs, and find the line "Owner ... created". It holds `secret=` followed by letters. In your authenticator app choose "enter a setup key", use your e-mail as the name and those letters as the key. Sign in with your e-mail, password and the six-digit code. Then delete `HERMIT_OWNER_PASSWORD` from the variables.
+Open `https://master.felixahealth.com`. In Railway open Deployments, View logs, and find the line "Owner ... created". It holds `secret=` followed by letters. In your authenticator app choose "enter a setup key", use your e-mail as the name and those letters as the key. Sign in with your e-mail, password and the six-digit code. Then delete `HERMIT_OWNER_PASSWORD` from the variables.
 
 ## G. First customer
 Master, New organization (Trial). Open it, App access shows the address and the code. Fill `deploy/customer/MESSAGE_TO_CUSTOMER.md`, attach `Hermit_Customer_Guide.pdf`, send.
 
 ## H. Connect the training lab on your Mac
-In the Mac pipeline config set `publish.url` to `https://hermit.felixahealth.com` and keep the value of `HERMIT_INGEST_KEY` in the Mac's environment variable `HERMIT_KEY`. Each training run then appears on the Models tab.
+In the Mac pipeline config set `publish.url` to `https://master.felixahealth.com` and keep the value of `HERMIT_INGEST_KEY` in the Mac's environment variable `HERMIT_KEY`. Each training run then appears on the Models tab.
 
 ## Know before customers use it
 - **The reader.** There is no Ollama on Railway, so reads use the word rules, which are far weaker on escalation points (`docs/STATUS_TEACH_AND_ACCURACY_2026-11-30.md`). This is fine to look around and test. For customers, reach Ollama on your Mac first (a Tailscale link from the service, a step I can build) or tell customers it is a preview. With `HERMIT_READER=ollama` reads are refused instead of falling back.
