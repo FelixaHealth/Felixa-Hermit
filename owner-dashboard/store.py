@@ -245,6 +245,8 @@ def drop_session(th):
 def add_org(org_id, name, region, plan="Team", status="Active"):
     with db() as c:
         c.execute("INSERT INTO orgs(id,name,region,plan,status,created) VALUES(?,?,?,?,?,?)", (org_id, name, region, plan, status, int(time.time())))
+    if config.LICENSE:                                       # a new organisation starts with a default trial licence (docs/LICENSE_API.md)
+        import licensing; licensing.ensure_license(org_id)
 
 def add_workplace(org_id, name, people=0, status="Active"):
     with db() as c:

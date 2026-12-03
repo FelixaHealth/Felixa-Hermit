@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run once to set up. Commands: create-owner EMAIL | add-org ID NAME REGION [PLAN] | add-workplace ORG_ID NAME | show-ingest-key | seed-demo | analyse ORG_ID WORKPLACE FILE [DAYS] | invite EMAIL ORG_ID [admin|viewer] | reset-user EMAIL | remind"""
+"""Run once to set up. Commands: create-owner EMAIL | add-org ID NAME REGION [PLAN] | add-workplace ORG_ID NAME | show-ingest-key | seed-demo | license-code ORG_ID [USES] | analyse ORG_ID WORKPLACE FILE [DAYS] | invite EMAIL ORG_ID [admin|viewer] | reset-user EMAIL | remind"""
 import getpass, sys
 import auth, config, store
 
@@ -16,6 +16,12 @@ def main(a):
         store.add_org(a[1], a[2], a[3].upper(), *(a[4:5] or ["Team"])); print("Added.")
     elif cmd == "add-workplace" and len(a) == 3:
         store.add_workplace(a[1], a[2]); print("Added.")
+    elif cmd == "license-code" and len(a) in (2, 3) and config.LICENSE:        # an activation code for an organisation (HERMIT_LICENSE=1)
+        import licensing
+        with licensing._db(immediate=True) as c:
+            if not c.execute("SELECT 1 FROM orgs WHERE id=?", (a[1],)).fetchone(): sys.exit("No such organization.")
+            licensing.ensure_license(a[1], c); code, exp = licensing._make_code(c, a[1], int(a[2]) if len(a) == 3 else 5)
+        print(f"Code {code} (valid 14 days).")
     elif cmd == "show-ingest-key":
         print(config.INGEST_KEY)
     elif cmd in ("analyse",) and len(a) in (4, 5):
