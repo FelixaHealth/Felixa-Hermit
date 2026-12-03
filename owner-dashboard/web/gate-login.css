@@ -21,3 +21,4 @@ form>button.lnk{margin:6px auto 0}
 .face{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;margin-top:2px;border-radius:12px;border:1px solid rgba(167,139,250,.5);background:rgba(139,92,246,.1);color:#f3eefb;font:600 15px system-ui;cursor:pointer}.face:hover{background:rgba(139,92,246,.2)}.face[hidden]{display:none}
 #msg.ok{color:#b8f0c8}
 [hidden]{display:none!important}
+#inst{margin-top:16px}#inst p{margin:6px 0 0;color:#a496c4;font-size:13px}

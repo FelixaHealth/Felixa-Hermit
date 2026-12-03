@@ -58,4 +58,15 @@
       if (PublicKeyCredential.isConditionalMediationAvailable) PublicKeyCredential.isConditionalMediationAvailable().then(function (y) { if (y) passkey(true).catch(function () {}); });
     }).catch(function () {});
   }
+
+  // Install: the app can be put on the home screen before anyone has a code. Opened later, it asks for the code (or an account) first.
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
+  if (!standalone) {
+    var later = null;
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); later = e; $('inst').hidden = false; $('install').hidden = false; });
+    $('install').onclick = function () { if (!later) return; later.prompt(); later.userChoice.then(function () { later = null; $('inst').hidden = true; }); };
+    window.addEventListener('appinstalled', function () { $('inst').hidden = true; });
+    if (/iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream) { $('inst').hidden = false; $('install').hidden = true; $('iosHint').hidden = false; }
+  }
 })();

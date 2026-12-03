@@ -42,3 +42,10 @@ App connection to `/api/environment/lookup` (the app's Research with AI is a sam
 
 ## How to run
 `cd owner-dashboard && python3 server.py`; demo data with `HERMIT_DEMO=1`. Tests: `python -m pytest -q tests`. Engine and deploy steps: `HANDOFF_ACCURACY_AND_ENGINE.md`, `deploy/README.md`, `owner-dashboard/README.md`.
+
+
+## Payments (decided 2026-12-03, not built yet)
+- The **organization** pays, one monthly invoice per organization (not per person). Every new organization starts as a **Trial** (28 days, free); the owner changes it to **Active** when it becomes a customer.
+- Set up payments **after everything else is done**. Master already counts the use and works out the monthly fee (`store.billing`, the Price tab); what is missing is collecting the money (a provider such as Stripe) and invoices.
+- Plan when it is built: at month end Master makes one invoice per Active organization; a paid invoice keeps it Active; an unpaid one past a grace period sets it to Paused (the Hermit page then asks for a new code). The owner approves charges at first.
+- The Hermit app installs from its welcome page before anyone has a code; opened later it asks for a code or an account (individual accounts come from Master's invitations).

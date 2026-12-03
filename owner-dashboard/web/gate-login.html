@@ -6,7 +6,12 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b0614">
 <title>Felixa Hermit</title>
-<link rel="stylesheet" href="/gate-login.css?v=3">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Felixa Hermit">
+<link rel="stylesheet" href="/gate-login.css?v=4">
 </head>
 <body>
 <main>
@@ -31,7 +36,8 @@
     <button type="button" class="lnk" id="back">Back to sign in</button>
   </form>
   <div id="msg" role="status" aria-live="polite"></div>
+  <div id="inst" hidden><button type="button" class="lnk" id="install">Install the app on this device</button><p id="iosHint" hidden>To install: tap the Share button, then Add to Home Screen. It opens here and asks for your code.</p></div>
 </main>
-<script src="/gate-login.js?v=2"></script>
+<script src="/gate-login.js?v=3"></script>
 </body>
 </html>
