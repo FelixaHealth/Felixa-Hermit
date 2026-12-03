@@ -5,10 +5,10 @@ from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote
 import auth, config, store, teach_routes
-import contribute
+import contribute, licensing
 
 WEB = os.path.join(config.ROOT, "web")
-PUBLIC = {"reset.html", "reset.js", "account.html", "account.js", "login.html", "login.js", "app.js", "style.css", "favicon.svg", "accept.html", "accept.js", "teach.js", "teach_from_app.js", "teach.css", "teach_dash.js", "teach_lab.js", "teach_lab.css", "teach_play.js", "teach_play.css"}
+PUBLIC = {"licences.js", "licences.css", "reset.html", "reset.js", "account.html", "account.js", "login.html", "login.js", "app.js", "style.css", "favicon.svg", "accept.html", "accept.js", "teach.js", "teach_from_app.js", "teach.css", "teach_dash.js", "teach_lab.js", "teach_lab.css", "teach_play.js", "teach_play.css"}
 TYPES = {"html": "text/html", "css": "text/css", "js": "text/javascript", "svg": "image/svg+xml"}
 CSP = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 log = logging.getLogger("hermit")
@@ -88,16 +88,20 @@ class H(BaseHTTPRequestHandler):
             return self._json(200, {"email": em}) if em else self._err(404, "This link is not valid any more")
         if p.startswith("/api/contribute/"):                            # the Hermit app's contribution routes (token in the header, no cookie); 404 unless HERMIT_CONTRIBUTE=1
             return contribute.get(self, p) if config.CONTRIBUTE else self._err(404, "Not found")
+        if p.startswith("/api/license/") and not p.startswith("/api/license/admin/"):   # the Hermit app's licence routes (token in the header, no cookie); 404 unless HERMIT_LICENSE=1
+            return licensing.get(self, p) if config.LICENSE else self._err(404, "Not found")
         if p.startswith("/api/"):
             who = self._who()
             if not who: return self._err(401, "Not signed in")
             email, is_owner, orgs = who
+            if p.startswith("/api/license/admin/"):                      # owner only; 404 unless HERMIT_LICENSE=1
+                return licensing.admin_get(self, p) if config.LICENSE else self._err(404, "Not found")
             if p.startswith("/api/teach/"):
                 return None if teach_routes.get(self, p, who) else self._err(404, "Not found")
             m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/workplaces(?:/(\d+)/results)?", p)
             if p == "/api/me":
                 names = store.org_names(set(orgs))
-                return self._json(200, {"email": email, "is_owner": is_owner, "teacher": teach_routes.can_teach(who), "demo": config.DEMO,
+                return self._json(200, {"email": email, "is_owner": is_owner, "teacher": teach_routes.can_teach(who), "demo": config.DEMO, "license": bool(config.LICENSE and is_owner),
                                         "orgs": [{"id": i, "name": names.get(i, i), "role": r} for i, r in orgs.items()]})
             if p == "/api/engine":
                 if not is_owner: return self._err(404, "Not found")
@@ -127,6 +131,11 @@ class H(BaseHTTPRequestHandler):
             who = self._who()
             if not who: return self._send(302, headers=[("Location", "/login.html")])
             if not teach_routes.can_teach(who): return self._send(404, b"Not found", "text/plain")
+        elif f == "licences.html":                                        # the owner's licence page; 404 for everyone else and while the licence layer is off
+            who = self._who()
+            if not config.LICENSE: return self._send(404, b"Not found", "text/plain")
+            if not who: return self._send(302, headers=[("Location", "/login.html")])
+            if not who[1]: return self._send(404, b"Not found", "text/plain")
         elif f not in PUBLIC and f != "index.html": return self._send(404, b"Not found", "text/plain")
         full = os.path.join(WEB, f)
         if not os.path.isfile(full): return self._send(404, b"Not found", "text/plain")
@@ -142,7 +151,11 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/teach/items": return teach_routes.load_items(self, self._who())
             if p.startswith("/api/contribute/"):                        # from the Hermit app, another origin on purpose: CORS and the token decide, not the same-origin rule
                 return contribute.post(self, p) if config.CONTRIBUTE else self._err(404, "Not found")
+            if p.startswith("/api/license/") and not p.startswith("/api/license/admin/"):   # from the Hermit app, another origin on purpose: CORS and the token decide
+                return licensing.post(self, p) if config.LICENSE else self._err(404, "Not found")
             if not self._same_origin(): return self._err(403, "Not allowed")
+            if p.startswith("/api/license/admin/"):
+                return licensing.admin_post(self, p) if config.LICENSE else self._err(404, "Not found")
             if p.startswith("/api/teach/"):
                 who = self._who()
                 if not who: return self._err(401, "Not signed in")
@@ -173,6 +186,8 @@ class H(BaseHTTPRequestHandler):
         p = self.path.split("?")[0]
         if p.startswith("/api/contribute/"):
             return contribute.options(self, p) if config.CONTRIBUTE else self._err(404, "Not found")
+        if p.startswith("/api/license/") and not p.startswith("/api/license/admin/"):
+            return licensing.options(self, p) if config.LICENSE else self._err(404, "Not found")
         self.send_error(501, "Unsupported method ('OPTIONS')")        # as before: no other route answers OPTIONS
 
     def _ingest(self, p):

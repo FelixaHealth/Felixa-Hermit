@@ -4,3 +4,4 @@ __pycache__/
 *.key
 *.db
 .pytest_cache/
+web/hermit-app.html
