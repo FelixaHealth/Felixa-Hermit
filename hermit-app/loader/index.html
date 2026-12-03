@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="hermit-loader" content="1">
+<meta name="hermit-master" content="">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Felixa Hermit</title>
+<style>
+/* The strict loader (docs/LICENSE_API.md, "Strict install"): a small public page. It holds no app code. After the master approves a person it downloads the app from the master
+   (route 8), keeps it on this device, and opens it. Plain language, big buttons, phone width. */
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#000;color:#e7ebf2;font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;min-height:100dvh;padding:max(20px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
+.logo{width:min(56vw,30vh,240px);height:auto;display:block}
+main{width:min(560px,100%);display:flex;flex-direction:column;gap:12px;margin-top:8px}
+h1{margin:6px 0 0;font-size:22px;line-height:1.25;color:#fff2c8;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+h1:focus{outline:none}
+p{margin:0;font-size:16.5px;color:#cfd5df}
+.small{font-size:14.5px;color:#a7b0be}
+.big{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 16px;border-radius:14px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.05);color:#fff;font:inherit;text-align:left;cursor:pointer}
+.big:hover:not(:disabled),.big:focus-visible{border-color:#ff9a3c;background:rgba(255,154,60,.12);outline:none}
+.big svg{flex:none}.big b{display:block;font-size:18px;line-height:1.3}.big small{display:block;font-size:14.5px;color:#a7b0be}
+label{display:block;margin:6px 0 4px;font-size:15px;font-weight:700;color:#cfd5df}
+input,select{width:100%;min-height:46px;padding:8px 12px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:16px}
+input:focus-visible,select:focus-visible{outline:2px solid #ffd21f;outline-offset:2px}
+.code{letter-spacing:.12em;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{flex:1 1 150px;min-height:46px;padding:8px 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.btn.pri{border-color:#ff9a3c;background:linear-gradient(180deg,rgba(255,154,60,.4),rgba(255,154,60,.14))}
+.btn.danger{border-color:#ff8a7a;background:rgba(255,120,100,.16)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.msg{min-height:1.4em;font-size:15px;color:#cfd5df}.msg.bad{color:#ffb3a8}
+.ask{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1.5px solid #ffd21f;border-radius:12px;background:rgba(255,210,31,.08);color:#fff2c8}
+.pay{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid rgba(255,154,60,.4);border-radius:10px;padding:10px 12px;background:rgba(255,255,255,.04);color:#e2e6ee;font-size:15.5px}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9a3c,#ffd21f);transition:width .2s}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0}
+</style>
+</head>
+<body>
+<img class="logo" src="icons/icon-512.png" alt="Felixa Hermit" width="240" height="240">
+<main id="box" aria-live="polite"></main>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+<noscript><p>Felixa Hermit needs JavaScript.</p></noscript>
+<script>
+(function(){
+  'use strict';
+  var KEY='hermit.license', KEYM='hermit.master.url', APP='app.html', CACHE='hermit-app-v1', TRUST_MS=72*3600*1000;
+  var box=document.getElementById('box'), master=null, cfg=null, poll=null;
+  function $(id){ return document.getElementById(id); }
+  function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+  function say(t){ var l=$('live'); l.textContent=''; setTimeout(function(){ l.textContent=t; },30); }
+  function okUrl(v){ try{ var u=new URL(String(v==null?'':v).trim()); if(u.username||u.password) return null; var h=u.hostname; if(u.protocol==='https:'||(u.protocol==='http:'&&(h==='127.0.0.1'||h==='localhost'))) return u.origin; }catch(e){} return null; }
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k,v){ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,v); return true; }catch(e){ return false; } }
+  var mem=null;
+  function load(){ if(mem) return mem; var raw=lsGet(KEY); if(!raw) return {}; try{ var o=JSON.parse(raw); return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}; }catch(e){ return {}; } }
+  function save(o){ mem=o; lsSet(KEY,o?JSON.stringify(o):null); }
+  function st(){ var s=load(); return (s.master&&s.master!==master)?{}:s; }
+  function put(p){ var o=Object.assign({},st(),p,{master:master}); Object.keys(o).forEach(function(k){ if(o[k]==null) delete o[k]; }); save(o); }
+  function secs(t){ t=+t; if(!isFinite(t)||t<=0) return null; return t>1e12?Math.round(t/1000):Math.round(t); }
+  function api(method,path,body,token,ms){
+    var ctl=typeof AbortController==='function'?new AbortController():null, t=ctl?setTimeout(function(){ ctl.abort(); },ms||20000):0, h={Accept:'application/json'};
+    if(body!=null) h['Content-Type']='application/json'; if(token) h.Authorization='Bearer '+token;
+    var done=function(x){ clearTimeout(t); return x; };
+    return fetch(master+'/api/license/'+path,{method:method,headers:h,body:body==null?undefined:JSON.stringify(body),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:ctl?ctl.signal:undefined})
+      .then(function(r){ return r.text().then(function(tx){ var j=null; try{ j=tx?JSON.parse(tx):null; }catch(e){} return done({status:r.status,ok:r.ok,json:j,text:tx}); }); },function(){ return done({status:0,ok:false,json:null,text:''}); });
+  }
+  var ICON={trial:'<path d="M12 3l2.5 5.5L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.5-.8z"/>',code:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',ask:'<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>'};
+  function big(kind,title,sub,fn){ var b=el('button','big'); b.type='button'; b.title=title; b.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+ICON[kind]+'</svg>'; var t=el('span'); t.appendChild(el('b','',title)); if(sub) t.appendChild(el('small','',sub)); b.appendChild(t); b.addEventListener('click',fn); return b; }
+  function btn(label,cls,fn,title){ var b=el('button','btn'+(cls?' '+cls:''),label); b.type='button'; if(title) b.title=title; b.addEventListener('click',fn); return b; }
+  var fid=0;
+  function field(label,type,val,opts){ opts=opts||{}; var id='f'+(++fid), l=el('label','',label), i=opts.options?el('select'):el('input'); l.setAttribute('for',id); i.id=id; if(opts.options){ opts.options.forEach(function(o){ var op=el('option','',o[1]); op.value=o[0]; i.appendChild(op); }); } else { i.type=type||'text'; if(opts.max) i.maxLength=opts.max; if(opts.auto) i.setAttribute('autocomplete',opts.auto); if(opts.cls) i.className=opts.cls; i.setAttribute('autocapitalize','off'); i.setAttribute('spellcheck','false'); }
+    if(val!=null) i.value=val; box.appendChild(l); box.appendChild(i); return i; }
+  function msgEl(){ var m=el('div','msg'); m.setAttribute('role','alert'); box.appendChild(m); return function(t,bad){ m.textContent=t||''; m.className='msg'+(bad?' bad':''); }; }
+  function mailOk(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
+  function title(t){ box.textContent=''; stopPoll(); var h=el('h1','',t); h.tabIndex=-1; box.appendChild(h); return h; }
+  function stopPoll(){ if(poll){ clearInterval(poll); poll=null; } }
+  var WHY={trial_ended:'Your trial has ended',payment_overdue:'Payment is overdue',suspended:'This organisation is paused'};
+
+  /* ---- keeping the app on this device: Cache Storage under app.html, answered by sw.js only from there ---- */
+  function appKey(){ return new Request(new URL(APP,location.href).href); }
+  function cachedApp(){ return caches.open(CACHE).then(function(c){ return c.match(appKey()); }); }
+  function storeApp(text,version){ return caches.open(CACHE).then(function(c){ return c.put(appKey(),new Response(text,{status:200,headers:{'Content-Type':'text/html; charset=utf-8'}})); }).then(function(){ put({app_version:version||null}); }); }
+  function swReady(){ if(!('serviceWorker' in navigator)||!window.caches) return Promise.reject(new Error('nosw'));
+    return navigator.serviceWorker.register('sw.js').then(function(){ return navigator.serviceWorker.ready; }).then(function(reg){ if(navigator.serviceWorker.controller) return reg; return new Promise(function(res){ var n=0, iv=setInterval(function(){ if(navigator.serviceWorker.controller||++n>40){ clearInterval(iv); res(reg); } },100); }); }); }
+
+  /* ---- screens ---- */
+  function loading(text){ title('Felixa Hermit'); box.appendChild(el('p','',text)); var b=el('div','bar'), i=el('i'); b.appendChild(i); box.appendChild(b); i.style.width='30%'; return i; }
+  function fail(text,again){ title('Felixa Hermit'); box.appendChild(el('p','',text)); var m=msgEl(); var row=el('div','row'); row.appendChild(btn('Try again','pri',again||run)); box.appendChild(row); m(''); }
+  function choose(note,o){ o=o||{}; var h=title('Set up Hermit'); box.appendChild(el('p','',o.fromLock?'Use a different code to join another organisation, or ask for access.':'Hermit is licensed per organisation. Choose how you want to start.'));
+    if(note){ var n=el('p','small',note); n.setAttribute('role','alert'); box.appendChild(n); }
+    var days=cfg&&+cfg.trial_days>0?+cfg.trial_days:0, signup=!(cfg&&cfg.self_signup===false);
+    if(signup) box.appendChild(big('trial','Start a free trial',(days?days+' days free. ':'')+'Set up your organisation now.',function(){ trialForm(o); })); else box.appendChild(el('p','small','Your administrator creates organisations, so a trial cannot be started here.'));
+    box.appendChild(big('code','I have a code','Your administrator gave you a code.',function(){ codeForm(o); }));
+    box.appendChild(big('ask','Ask for access','The master reviews your request and sends you a code.',function(){ askForm(o); }));
+    if(o.fromLock) box.appendChild(btn('Back','',function(){ run(); }));
+    h.focus(); }
+  function adopt(j){ put({org_id:j.org_id,token:j.token,status:null,checked:0,req:null,pending:null}); run(); }
+  function trialForm(o){ var h=title('Set up Hermit'); box.appendChild(el('p','',cfg&&+cfg.trial_days>0?'Start a '+(+cfg.trial_days)+'-day free trial. You can add people later.':'Start a free trial. You can add people later.'));
+    var nm=field('Organisation name','text','',{max:80,auto:'organization'}), cn=field('Your name','text','',{max:80,auto:'name'}), ce=field('Your e-mail','email','',{max:120,auto:'email'}), rg=field('Region','',  'EU',{options:[['EU','Europe (EU)'],['US','United States (US)']]}), wp=field('First workplace (optional)','text','',{max:80});
+    var m=msgEl(), row=el('div','row'), ask=null;
+    var go=btn('Continue','pri',function(){ var v={org_name:nm.value.trim(),contact_name:cn.value.trim(),contact_email:ce.value.trim(),region:rg.value,workplace:wp.value.trim()};
+      if(!v.org_name){ m('Write the organisation name.',true); nm.focus(); return; } if(!v.contact_name){ m('Write your name.',true); cn.focus(); return; } if(!mailOk(v.contact_email)){ m('Write a valid e-mail.',true); ce.focus(); return; }
+      m(''); if(ask) ask.remove(); ask=el('div','ask'); ask.setAttribute('role','alert'); ask.appendChild(el('span','','Create the organisation "'+v.org_name+'" with contact '+v.contact_email+' and start the trial?'));
+      var r2=el('div','row'), yes=btn('Yes, create it','pri',function(){ yes.disabled=true; no.disabled=true; m('Setting up ...'); var body={org_name:v.org_name,contact_email:v.contact_email,contact_name:v.contact_name,region:v.region}; if(v.workplace) body.workplace=v.workplace;
+        api('POST','signup',body).then(function(r){ if(r.status===201&&r.json&&r.json.token){ adopt(r.json); return; } yes.disabled=false; no.disabled=false; ask.remove(); ask=null;
+          m(r.status===409?'That e-mail already has an organisation. Choose Back, then "I have a code".':r.status===403?'Your administrator switched off self set-up. Ask for access instead.':r.status===429?'Too many tries. Wait a little and try again.':r.status===400?'The master did not accept these details. Check them.':r.status===0?'Cannot reach the master. Check the connection.':'That did not work (error '+r.status+').',true); }); }), no=btn('No, go back','',function(){ ask.remove(); ask=null; go.focus(); });
+      r2.appendChild(yes); r2.appendChild(no); ask.appendChild(r2); box.insertBefore(ask,row); yes.focus(); });
+    row.appendChild(go); row.appendChild(btn('Back','',function(){ choose(null,o); })); box.appendChild(row); nm.focus(); }
+  function codeForm(o){ title('Set up Hermit'); box.appendChild(el('p','',o.msg||'Write the code your administrator gave you.')); var ci=field('Code','text',o.code||'',{max:40,cls:'code'}), m=msgEl(), row=el('div','row');
+    var act=btn('Activate','pri',function(){ var code=ci.value.replace(/\s+/g,''); if(!code){ m('Write the code.',true); ci.focus(); return; } act.disabled=true; m('Checking ...');
+      api('POST','activate',{code:code}).then(function(r){ if(r.ok&&r.json&&r.json.token){ adopt(r.json); return; } act.disabled=false; m(r.status===404?'That code is not valid, or it is used up.':r.status===429?'Too many tries. Wait an hour, then try again.':r.status===0?'Cannot reach the master. Check the connection.':'That did not work (error '+r.status+').',true); }); });
+    row.appendChild(act); row.appendChild(btn('Back','',function(){ choose(null,o); })); box.appendChild(row); (o.code?act:ci).focus(); }
+  function askForm(o){ title('Set up Hermit'); box.appendChild(el('p','','Tell the master who you are. You get a code once they approve.'));
+    var an=field('Your name','text','',{max:80,auto:'name'}), ae=field('Your e-mail','email','',{max:120,auto:'email'}), ao=field('Organisation','text','',{max:80}), at=field('Note (optional)','text','',{max:300}), m=msgEl(), row=el('div','row'), ask=null;
+    var go=btn('Continue','pri',function(){ var v={name:an.value.trim(),email:ae.value.trim(),org_name:ao.value.trim(),note:at.value.trim()};
+      if(!v.name){ m('Write your name.',true); an.focus(); return; } if(!mailOk(v.email)){ m('Write a valid e-mail.',true); ae.focus(); return; } if(!v.org_name){ m('Write the organisation.',true); ao.focus(); return; }
+      m(''); if(ask) ask.remove(); ask=el('div','ask'); ask.setAttribute('role','alert'); ask.appendChild(el('span','','Send your request for "'+v.org_name+'" to the master?'));
+      var r2=el('div','row'), y=btn('Yes, send it','pri',function(){ y.disabled=true; n2.disabled=true; m('Sending ...'); var body={name:v.name,email:v.email,org_name:v.org_name}; if(v.note) body.note=v.note;
+        api('POST','request',body).then(function(r){ if(r.status===201&&r.json&&r.json.request_id){ put({req:{id:r.json.request_id,secret:r.json.poll_secret,email:v.email}}); waitForm(o); return; } y.disabled=false; n2.disabled=false; ask.remove(); ask=null; m(r.status===429?'Too many requests. Wait a little and try again.':r.status===400?'The master did not accept these details.':r.status===0?'Cannot reach the master. Check the connection.':'That did not work (error '+r.status+').',true); }); }), n2=btn('No, go back','',function(){ ask.remove(); ask=null; go.focus(); });
+      r2.appendChild(y); r2.appendChild(n2); ask.appendChild(r2); box.insertBefore(ask,row); y.focus(); });
+    row.appendChild(go); row.appendChild(btn('Back','',function(){ choose(null,o); })); box.appendChild(row); an.focus(); }
+  function waitForm(o){ var rq=st().req||{}; title('Set up Hermit'); box.appendChild(el('p','','Your request was sent'+(rq.email?' for '+rq.email:'')+'. Waiting for the master to approve it. You can leave this page open or come back later.'));
+    var m=msgEl(), row=el('div','row'), chk=btn('Check now','pri',function(){ check(true); });
+    row.appendChild(chk); row.appendChild(btn('Cancel the request','danger',function(){ var q=el('div','ask'); q.setAttribute('role','alert'); q.appendChild(el('span','','Cancel your request? You can send a new one later.')); var r6=el('div','row'), yy=btn('Yes, cancel it','danger',function(){ put({req:null}); choose(null,o); }), nn=btn('No, keep waiting','',function(){ q.remove(); chk.focus(); }); r6.appendChild(yy); r6.appendChild(nn); q.appendChild(r6); box.insertBefore(q,row); nn.focus(); })); box.appendChild(row);
+    function check(manual){ var q=st().req; if(!q) return; if(manual) m('Checking ...'); api('GET','request/'+encodeURIComponent(q.id)+'?secret='+encodeURIComponent(q.secret||'')).then(function(r){ var j=r.json||{};
+      if(r.ok&&j.status==='approved'&&j.code){ stopPoll(); put({req:null}); codeForm({code:String(j.code),msg:'Approved. Your code is filled in. Press Activate to join.'}); say('Your request was approved.'); }
+      else if(r.ok&&j.status==='denied'){ stopPoll(); put({req:null}); choose('The master did not approve this request.',o); }
+      else if(r.status===404){ stopPoll(); put({req:null}); choose('That request is no longer known. You can send a new one.',o); }
+      else m(manual?(r.status===0?'Cannot reach the master. Check the connection.':'Still waiting for the master.'):'',false); }); }
+    poll=setInterval(function(){ if(!document.hidden) check(false); },8000); chk.focus(); setTimeout(function(){ check(false); },400); }
+  function locked(j,note){ var reason=j.reason||'trial_ended', h=title(WHY[reason]||'Hermit is locked'); box.appendChild(el('p','',j.message||'This licence is locked.')); box.appendChild(el('p','small','Nothing was deleted. Hermit opens again as soon as the licence is active.'));
+    if(j.pay_note){ var pn=el('div','pay',String(j.pay_note)); pn.tabIndex=0; pn.setAttribute('role','region'); pn.setAttribute('aria-label','How to pay'); box.appendChild(pn); }
+    var m=msgEl(), row=el('div','row'), chk=btn('I have paid, check again','pri',function(){ chk.disabled=true; m('Checking ...'); run(true); }); if(note) m(note,true);
+    row.appendChild(chk); row.appendChild(btn('Use a different code','',function(){ codeForm({fromLock:true}); })); box.appendChild(row); h.focus(); chk.focus(); }
+
+  /* ---- the flow ---- */
+  function open(){ lsSet(KEYM,master); location.replace(APP); }
+  function haveAppFresh(ver){ return cachedApp().then(function(r){ if(!r) return false; var s=st(); return !(ver&&s.app_version&&s.app_version!==ver); }); }
+  function fetchApp(token,ver){ var bar=loading('Downloading Hermit ...');
+    return api('GET','app',null,token,120000).then(function(r){ if(r.status===200&&r.text&&r.text.length>20){ bar.style.width='85%'; return storeApp(r.text,ver).then(function(){ bar.style.width='100%'; return {ok:true}; }); }
+      if(r.status===402){ return {locked:true,json:r.json||{}}; } if(r.status===401) return {gone:true}; if(r.status===404) return {missing:true}; return {offline:true}; }); }
+  function run(manual){ var s=st();
+    if(!master){ title('Felixa Hermit'); box.appendChild(el('p','','This copy has no master address, so it cannot download Hermit. Ask your administrator for the right link.')); return Promise.resolve({}); }
+    if(!s.token){ if(s.req) waitForm({}); else choose(null,{}); return Promise.resolve({}); }
+    loading('Checking your licence ...');
+    return api('GET','status',null,s.token).then(function(r){
+      if(r.status===401){ save(null); choose('This device is no longer connected to an organisation. Set up again.',{}); return {}; }
+      if(r.ok&&r.json&&typeof r.json.state==='string'){ var j=r.json, ss=secs(j.server_time); put({org_id:j.org_id,status:j,checked:Date.now(),skew:ss?(ss*1000-Date.now()):0});
+        if(j.state==='locked'){ locked(j,manual?'Still locked. The master has not recorded a change yet.':''); return {stillLocked:true}; }
+        return haveAppFresh(j.app_version).then(function(fresh){ if(fresh){ open(); return {}; } return fetchApp(s.token,j.app_version).then(function(f){ if(f.ok){ open(); return {}; } if(f.locked){ locked(Object.assign({},j,f.json)); return {stillLocked:true}; } if(f.gone){ save(null); choose('This device is no longer connected to an organisation. Set up again.',{}); return {}; } fail(f.missing?'The master has no app file to give out yet. Tell your administrator.':'Cannot reach the master. Check the connection and try again.'); return {offline:true}; }); }); }
+      /* the master cannot be reached: a copy already kept here opens if the last answer is not older than 72 hours */
+      return cachedApp().then(function(have){ if(have&&s.checked&&Date.now()-s.checked<TRUST_MS){ open(); return {}; } fail(have?'Cannot check your licence. Check the connection and try again.':'Cannot reach the master. Check the connection and try again.'); return {offline:true}; }); }); }
+  function resolve(){
+    try{ var p=new URL(location.href).searchParams.get('master'); if(p!==null){ var u=new URL(location.href); u.searchParams.delete('master'); var ok=okUrl(p); if(ok) lsSet(KEYM,ok); else if(!p.trim()||p.trim().toLowerCase()==='off') lsSet(KEYM,null); try{ history.replaceState(history.state,'',u.pathname+u.search+u.hash); }catch(e){} } }catch(e){}
+    var m=document.querySelector('meta[name="hermit-master"]'), a=m&&okUrl(m.getAttribute('content')); if(a) return a;
+    return okUrl(lsGet(KEYM));
+  }
+  function start(){ master=resolve();
+    if(!master){ run(); return; }
+    swReady().then(function(){ return api('GET','config',null,null,10000); }).then(function(r){ cfg=(r.ok&&r.json&&r.json.enabled===true)?r.json:{}; return run(); },
+      function(){ title('Felixa Hermit'); box.appendChild(el('p','','This browser cannot keep Hermit on your device (it needs service workers and storage). Use a current Chrome, Edge, Safari or Firefox, and open this page over https.')); }); }
+  start();
+})();
+</script>
+</body>
+</html>

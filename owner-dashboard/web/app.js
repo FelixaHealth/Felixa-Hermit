@@ -36,6 +36,7 @@ async function load() {
     const [me, d] = await Promise.all([Promise.resolve(me0), api('/api/overview')]); ME = me;
     $('who').textContent = me.email + (me.is_owner ? ' · Platform owner' : ''); $('demo').hidden = !d.demo;
     $('teachlink').hidden = !me.teacher;
+    $('licenceslink').hidden = !me.license;
     $('h1').textContent = me.is_owner ? 'All organizations' : 'Your organization';
     $('thTok').hidden = $('thCost').hidden = !me.is_owner;
     const t = d.totals;

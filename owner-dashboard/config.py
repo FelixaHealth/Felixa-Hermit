@@ -57,3 +57,36 @@ if not WORKER_KEY and CONTRIBUTE and CONTRIB_WORKER == "pull":                 #
 WORKER_KEY_MIN = 24
 # Behind a proxy every connection comes from the proxy. Name the header that carries the visitor's address (for example X-Real-IP) and the counters of the worker routes and of register use it. Empty: the connecting address.
 CLIENT_IP_HEADER = os.environ.get("HERMIT_CLIENT_IP_HEADER", "").strip()
+
+# ---- licences (docs/LICENSE_API.md). Everything here is off until HERMIT_LICENSE=1.
+LICENSE = os.environ.get("HERMIT_LICENSE", "0") == "1"
+TRIAL_DAYS = max(1, int(os.environ.get("HERMIT_TRIAL_DAYS", "14") or 14))
+SELF_SIGNUP = os.environ.get("HERMIT_SELF_SIGNUP", "1") != "0"                 # the default; the owner can switch it in the dashboard (saved in the database)
+
+
+def _limits(raw: str) -> tuple:
+    """'10,30,200' -> (10, 30, 200). An empty part is unlimited (None); an empty or bad setting means no caps at all."""
+    parts = [p.strip() for p in (raw or "").split(",")]
+    if len(parts) != 3:
+        return (None, None, None)
+    try:
+        return tuple(int(p) if p else None for p in parts)
+    except ValueError:
+        return (None, None, None)
+
+
+DEFAULT_LIMITS = _limits(os.environ.get("HERMIT_DEFAULT_LIMITS", "10,30,200"))
+FEATURE_KEYS = ("analysis", "upload", "live", "stage", "escalation", "toxic", "deescalation", "patternmap", "results", "predictive", "tension", "decipher", "chat", "teach")
+
+
+def _features(raw: str) -> dict:
+    """'analysis,upload' -> those keys on, the others off. Empty or unset: every key on. Unknown words are ignored."""
+    want = {p.strip().lower() for p in (raw or "").split(",") if p.strip()}
+    if not want:
+        return {k: True for k in FEATURE_KEYS}
+    return {k: k in want for k in FEATURE_KEYS}
+
+
+DEFAULT_FEATURES = _features(os.environ.get("HERMIT_DEFAULT_FEATURES", ""))        # options a new organisation starts with (the owner can save another default in the dashboard)
+APP_FILE = os.environ.get("HERMIT_APP_FILE", os.path.join(ROOT, "web", "hermit-app.html"))   # the built app file served to approved people (route 8)
+STATUS_TTL = max(60, int(os.environ.get("HERMIT_STATUS_TTL", "3600") or 3600))

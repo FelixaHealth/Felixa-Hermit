@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Licences · Felixa Hermit</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="licences.css"></head>
+<body>
+<header><div class="brand">Felixa Hermit</div><span class="who" id="who">Licences</span><a class="link" href="/">Back to the dashboard</a></header>
+<main>
+<h1>Licences</h1>
+<p class="muted">Who may use the app, how much, and until when. Money is recorded by hand: charges, fees and payments. A locked licence stops new analysis; nothing is deleted.</p>
+<p id="msg" class="notice" role="status" hidden></p>
+
+<section class="card" aria-labelledby="h-set">
+ <h2 id="h-set">Setup</h2>
+ <label class="chk"><input type="checkbox" id="selfsignup"> Customers may set up an organisation from the app (you get a notice each time)</label>
+ <form id="deffeatform" novalidate>
+  <fieldset class="feat"><legend>Options a new organisation starts with</legend>
+   <p class="muted">Organisations that already exist keep their own options.</p>
+   <div class="feats" id="deffeats"></div>
+   <div class="btns"><button type="button" class="fall" data-for="deffeats" data-v="1">All on</button> <button type="button" class="fall" data-for="deffeats" data-v="0">All off</button> <button class="primary" type="submit">Save the default</button></div>
+  </fieldset>
+ </form>
+</section>
+
+<section class="card" aria-labelledby="h-req">
+ <h2 id="h-req">Access requests <span class="count" id="reqcount"></span></h2>
+ <p class="muted">People who asked to install the app. Approving makes a code that is sent to them by e-mail.</p>
+ <div id="reqlist" class="rows"></div>
+</section>
+
+<section class="card" aria-labelledby="h-org">
+ <h2 id="h-org">Organisations</h2>
+ <div class="tablewrap"><table id="orgs"><thead><tr><th>Organisation</th><th>State</th><th>Time left</th><th>Used (7 / 30 / 365 days)</th><th>Options</th><th>Balance</th><th>Next charge</th><th>Devices</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="orgrows"></tbody></table></div>
+</section>
+
+<section class="card" id="detail" aria-labelledby="h-det" hidden>
+ <h2 id="h-det">Organisation</h2>
+ <form id="editform" novalidate>
+  <div class="grid">
+   <label>Trial ends<input type="date" id="f-trial"></label>
+   <label>Paid until<input type="date" id="f-paid"></label>
+   <label>Analyses per 7 days<input type="number" min="0" id="f-lw" placeholder="no cap"></label>
+   <label>Analyses per 30 days<input type="number" min="0" id="f-lm" placeholder="no cap"></label>
+   <label>Analyses per 365 days<input type="number" min="0" id="f-ly" placeholder="no cap"></label>
+   <label>Price<input type="number" min="0" step="0.01" id="f-price"></label>
+   <label>Per<select id="f-period"><option value="">not set</option><option value="month">month</option><option value="year">year</option><option value="once">once</option></select></label>
+   <label>Currency<input id="f-cur" maxlength="3" size="4"></label>
+   <label>Next charge<input type="date" id="f-next"></label>
+  </div>
+  <label>How to pay (shown to the customer on the locked screen)<textarea id="f-note" rows="3" maxlength="500"></textarea></label>
+  <label class="chk"><input type="checkbox" id="f-susp"> Suspended (locks the licence now)</label>
+  <div class="btns"><button class="primary" type="submit" id="save">Save changes</button> <button type="button" id="plus7">Extend trial by 7 days</button> <button type="button" id="closedet">Close</button></div>
+ </form>
+
+ <form id="featform" novalidate>
+  <fieldset class="feat"><legend>Options this organisation may use</legend>
+   <p class="muted">An option that is off is hidden in the app and cannot be opened. The app learns of a change at its next licence check (within an hour, sooner when the app is opened) and the change reaches every device of the organisation. Nothing is deleted.</p>
+   <div class="feats" id="feats"></div>
+   <div class="btns"><button type="button" class="fall" data-for="feats" data-v="1">All on</button> <button type="button" class="fall" data-for="feats" data-v="0">All off</button> <button class="primary" type="submit" id="savefeat">Save options</button></div>
+  </fieldset>
+ </form>
+
+ <h3>Record money</h3>
+ <form id="ledgerform" novalidate>
+  <div class="grid">
+   <label>Kind<select id="l-kind"><option value="charge">Charge (invoice)</option><option value="fee">Extra fee</option><option value="payment">Payment received</option></select></label>
+   <label>Amount<input type="number" min="0.01" step="0.01" id="l-amt" required></label>
+   <label>Label<input id="l-label" maxlength="120" required></label>
+   <label>Extend paid time by (days, payments only)<input type="number" min="1" id="l-days"></label>
+   <label>Set next charge<input type="date" id="l-next"></label>
+  </div>
+  <div class="btns"><button class="primary" type="submit">Record</button></div>
+ </form>
+ <div class="tablewrap"><table><thead><tr><th>Date</th><th>Kind</th><th>Amount</th><th>Label</th><th>By</th></tr></thead><tbody id="ledgerrows"></tbody></table></div>
+ <p class="muted">The ledger cannot be edited. A mistake is corrected by a new opposite entry.</p>
+
+ <h3>Devices and codes</h3>
+ <div class="btns"><button type="button" id="mkcode">Make an activation code</button></div>
+ <p id="codeout" class="codeout" hidden></p>
+ <div id="devrows" class="rows"></div>
+</section>
+
+<section class="card" aria-labelledby="h-ev">
+ <h2 id="h-ev">Events <span class="count" id="evcount"></span></h2>
+ <div class="btns"><button type="button" id="readall">Mark all as read</button></div>
+ <div id="evrows" class="rows"></div>
+</section>
+</main>
+<script src="licences.js"></script></body></html>
