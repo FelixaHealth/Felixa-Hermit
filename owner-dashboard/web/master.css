@@ -119,9 +119,9 @@ body.hasmenu.master header .who,body.hasmenu.master header #out{display:none}
 #app-name{margin:0;font-size:20px}
 @media(max-width:420px){.fgrid3{grid-template-columns:minmax(0,1fr) 76px 76px;gap:8px}.colh{font-size:10px}}
 
-/* each app has its own colours: Master black and orange, Hermit purple, Phantom green */
+/* each app has its own colours: Master black and orange, Hermit gold shell and chrome (from the gold-shell logo), Phantom green */
 svg path.sp{stroke:var(--gold,#ffc21a)}
-#v-app[data-app="hermit"]{--gold:#b79cff;--org:#8b5cf6;--line:rgba(167,139,250,.2);--line2:rgba(167,139,250,.42);--p1:#120a22;--p2:#1a1030;--grad:linear-gradient(180deg,#e0d4ff,#a78bfa 55%,#7c3aed);--ink3:#8f82ad}
+#v-app[data-app="hermit"]{--gold:#FBD509;--org:#E8930C;--line:rgba(251,194,7,.2);--line2:rgba(251,194,7,.42);--p1:#1E180F;--p2:#2A2115;--grad:linear-gradient(180deg,#FBE717 0%,#FBD509 24%,#FAC207 48%,#FCA203 74%,#E8930C 100%);--ink3:#A69A84}
 #v-app[data-app="phantom"]{--gold:#6ee7a0;--org:#22c55e;--line:rgba(110,231,160,.2);--line2:rgba(110,231,160,.42);--p1:#0a1a12;--p2:#10261a;--grad:linear-gradient(180deg,#d4ffe6,#6ee7a0 55%,#16a34a);--ink3:#7ba08b}
-#v-app[data-app="hermit"] .ibtn.pri,#v-app[data-app="phantom"] .ibtn.pri{color:#0b0614}
+#v-app[data-app="hermit"] .ibtn.pri,#v-app[data-app="phantom"] .ibtn.pri{color:#2A1600}
 #v-app[data-app="phantom"] .ibtn.pri{color:#04140a}
