@@ -149,14 +149,14 @@ async function showResults(org, wid) {
     const max = Math.max(1, ...r.weeks.map(w => w.chats)), lmax = Math.max(1, ...r.levels.map(l => l.count));
     const W = 280, bw = W / r.weeks.length;
     const bars = h('svg', {viewBox: `0 0 ${W} 100`, class: 'chart', role: 'img', 'aria-label': 'Chats per week'},
-      ...r.weeks.map((w, i) => h('g', {}, h('rect', {x: i * bw + 3, y: 80 - 76 * w.chats / max, width: bw - 6, height: Math.max(1, 76 * w.chats / max), rx: 3, fill: '#13294B'}, h('title', {}, `${w.label}: ${fmt(w.chats)} chats, ${w.flags} flags`)),
+      ...r.weeks.map((w, i) => h('g', {}, h('rect', {x: i * bw + 3, y: 80 - 76 * w.chats / max, width: bw - 6, height: Math.max(1, 76 * w.chats / max), rx: 3, fill: '#E8930C'}, h('title', {}, `${w.label}: ${fmt(w.chats)} chats, ${w.flags} flags`)),
         h('text', {x: i * bw + bw / 2, y: 95, 'text-anchor': 'middle', 'font-size': 9, fill: '#667'}, w.label))));
     box.append(h('p', {class: 'crumb'}, r.organization),
       h('div', {class: 'rgrid'},
         h('div', {}, miniGrid([[fmt(r.people), 'people'], [fmt(r.chats_week), 'chats / week'], [fmt(r.flags_week), 'flags / week'], [r.flag_rate + '%', 'flag rate']]),
           h('h4', {}, 'Chats per week'), bars,
           h('h4', {}, 'Flags by level, 30 days'), ...r.levels.map(l => h('div', {class: 'lv'}, h('span', {}, l.level),
-            h('svg', {viewBox: '0 0 100 10', preserveAspectRatio: 'none', class: 'lvbar', 'aria-hidden': 'true'}, h('rect', {width: 100 * l.count / lmax, height: 10, rx: 3, fill: '#F0B429'})), h('em', {}, l.count)))),
+            h('svg', {viewBox: '0 0 100 10', preserveAspectRatio: 'none', class: 'lvbar', 'aria-hidden': 'true'}, h('rect', {width: 100 * l.count / lmax, height: 10, rx: 3, fill: '#FBC207'})), h('em', {}, l.count)))),
         h('div', {},
           h('h4', {}, 'Conflict and disagreement, 30 days'), miniGrid((r.behaviour || []).map(b => [fmt(b.count), b.label])),
           h('h4', {}, 'Usage, last 30 days'),
@@ -182,7 +182,7 @@ function usageView(u) {
   wrap.append(h('div', {class: 'seg'}, bt, bc), view); set(key); return wrap;
 }
 
-const COLORS = ['#13294B', '#F0B429', '#3C7DD9', '#2E9E6B', '#C2553B', '#8A6FC9', '#888'];
+const COLORS = ['#C66B04', '#FBD509', '#3C7DD9', '#2E9E6B', '#C2553B', '#8A6FC9', '#888'];
 function pie(rows, key) {
   const items = rows.filter(x => x[key] > 0), tot = items.reduce((a, x) => a + x[key], 0);
   if (!tot) return h('p', {class: 'empty'}, 'No usage yet.');
@@ -194,7 +194,7 @@ function pie(rows, key) {
     const s = f >= .9999 ? h('circle', {cx: 60, cy: 60, r: 56, fill: c}, h('title', {}, name(x))) : h('path', {d: `M60 60 L${P(a0, 56)} A56 56 0 ${f > .5 ? 1 : 0} 1 ${P(a1, 56)} Z`, fill: c}, h('title', {}, `${name(x)}: ${fmt(x[key])}`));
     a0 = a1; return s;
   });
-  return h('div', {class: 'piewrap'}, h('svg', {viewBox: '0 0 120 120', width: 120, height: 120, role: 'img', 'aria-label': 'Share by service'}, ...slices, h('circle', {cx: 60, cy: 60, r: 26, fill: '#fff'})),
+  return h('div', {class: 'piewrap'}, h('svg', {viewBox: '0 0 120 120', width: 120, height: 120, role: 'img', 'aria-label': 'Share by service'}, ...slices, h('circle', {cx: 60, cy: 60, r: 26, class: 'piehole', fill: '#fff'})),
     h('div', {}, ...items.map((x, i) => h('div', {class: 'lg'}, h('svg', {viewBox: '0 0 10 10', width: 10, height: 10}, h('rect', {width: 10, height: 10, rx: 2, fill: COLORS[i % COLORS.length]})), h('span', {}, name(x)), h('em', {}, (100 * x[key] / tot).toFixed(1) + '%')))));
 }
 
