@@ -2,9 +2,9 @@
    Loaded after teach.css. The rating screen keeps its markup; this file re-lays it out and re-colours it with tokens, light and dark.
    Fonts: Bricolage Grotesque and Manrope when the device has them, else the system fonts. (The page security policy does not allow Google Fonts.) */
 :root{
-  --bg:#f3f5f7; --card:#ffffff; --ink:#14202b; --muted:#5b6b78; --line:#dde3e8;
-  --accent:#0f6e7a; --accent-ink:#ffffff; --accent-soft:#dff0f2;
-  --good:#1f7a4d; --good-soft:#dff3e7; --warn:#a15c00; --warn-soft:#fbecd2; --bad:#b3261e; --bad-soft:#f9dedc; --info-soft:#e8edf2;
+  --bg:#F3F1EC; --card:#ffffff; --ink:#1E170C; --muted:#695E4C; --line:#E2DDD2;
+  --accent:#8A4A00; --accent-ink:#ffffff; --accent-soft:#FFF4D6;
+  --good:#1f7a4d; --good-soft:#dff3e7; --warn:#a15c00; --warn-soft:#fbecd2; --bad:#b3261e; --bad-soft:#f9dedc; --info-soft:#F1EEE7;
   --yes:#1f7a4d; --no:#b3261e; --hr:#b3261e;
   --a-reader:#2b6aa3; --b-reader:#c4562f;
   --m-T:#8a5a00; --m-I:#b8470d; --m-E:#c92d2d; --m-B:#7a1414; --m-tox:#9a5a00; --m-hr:#c92d2d; --m-de:#1f7a4d;
@@ -12,15 +12,15 @@
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0e161d; --card:#16212a; --ink:#e6edf2; --muted:#93a4b1; --line:#27343f;
-  --accent:#4fc0cc; --accent-ink:#06242a; --accent-soft:#12383d;
-  --good:#58c88b; --good-soft:#143826; --warn:#e9b055; --warn-soft:#3b2b0f; --bad:#f08a82; --bad-soft:#40201d; --info-soft:#1d2b36;
+  --bg:#15110A; --card:#2A2115; --ink:#F6F1E6; --muted:#A69A84; --line:#443622;
+  --accent:#FFC24A; --accent-ink:#2A1600; --accent-soft:#3B2A12;
+  --good:#58c88b; --good-soft:#143826; --warn:#e9b055; --warn-soft:#3b2b0f; --bad:#f08a82; --bad-soft:#40201d; --info-soft:#30271A;
   --yes:#58c88b; --no:#f08a82; --hr:#f08a82; --a-reader:#6aa9e0; --b-reader:#f09070;
   --m-T:#e9b055; --m-I:#f0a06b; --m-E:#f08a82; --m-B:#e8a0a0; --m-tox:#f2b24a; --m-hr:#f08a82; --m-de:#58c88b; color-scheme:dark;}}
 :root[data-theme="dark"]{
-  --bg:#0e161d; --card:#16212a; --ink:#e6edf2; --muted:#93a4b1; --line:#27343f;
-  --accent:#4fc0cc; --accent-ink:#06242a; --accent-soft:#12383d;
-  --good:#58c88b; --good-soft:#143826; --warn:#e9b055; --warn-soft:#3b2b0f; --bad:#f08a82; --bad-soft:#40201d; --info-soft:#1d2b36;
+  --bg:#15110A; --card:#2A2115; --ink:#F6F1E6; --muted:#A69A84; --line:#443622;
+  --accent:#FFC24A; --accent-ink:#2A1600; --accent-soft:#3B2A12;
+  --good:#58c88b; --good-soft:#143826; --warn:#e9b055; --warn-soft:#3b2b0f; --bad:#f08a82; --bad-soft:#40201d; --info-soft:#30271A;
   --yes:#58c88b; --no:#f08a82; --hr:#f08a82; --a-reader:#6aa9e0; --b-reader:#f09070;
   --m-T:#e9b055; --m-I:#f0a06b; --m-E:#f08a82; --m-B:#e8a0a0; --m-tox:#f2b24a; --m-hr:#f08a82; --m-de:#58c88b; color-scheme:dark;}
 
