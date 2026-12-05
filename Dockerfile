@@ -11,6 +11,7 @@ COPY engine/requirements.txt /app/engine-requirements.txt
 RUN pip install --no-cache-dir -r engine-requirements.txt
 COPY engine/server /app/engine/server
 COPY hermit-app /app/hermit-app
+COPY site /app/site
 COPY owner-dashboard /app/owner-dashboard
 COPY railway/start.sh /app/start.sh
 COPY railway/ts_forward.py /app/railway/ts_forward.py

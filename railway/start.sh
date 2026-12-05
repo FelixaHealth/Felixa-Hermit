@@ -3,6 +3,12 @@
 # As that user: start the engine on 127.0.0.1 (restarted if it stops), then the dashboard on the port the host gives us.
 set -e
 APP_ROOT="${APP_ROOT:-/app}"; RUN_AS="${RUN_AS:-hermit}"
+# The public Hermit website (www.felixahealth.com) is this same image started with HERMIT_ROLE=website: no engine, no Tailscale, no dashboard.
+if [ "${HERMIT_ROLE:-}" = "website" ]; then
+  OUT="${SITE_OUT:-/tmp/www}"
+  bash "$APP_ROOT/site/build_site.sh" --master "${HERMIT_MASTER_ADDRESS:-https://master.felixahealth.com}" "$OUT" >/dev/null
+  exec python3 "$APP_ROOT/site/web/serve.py" "$OUT"
+fi
 if [ "$(id -u)" = "0" ] && [ -z "$HERMIT_DROPPED" ]; then
   mkdir -p "$HERMIT_DATA" "$PTB_DATA_DIR" "$HERMIT_DATA/home"
   chown -R "$RUN_AS" "$HERMIT_DATA" 2>/dev/null || true
