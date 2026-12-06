@@ -19,37 +19,23 @@
 
 
 <section id="fem"><div class="wrap">
-  <div class="sec-h rv"><span class="eyebrow">Model 1 &middot; FEM</span><h2>Escalation: how an exchange heats up.</h2>
-  <p class="lead">FEM is the default stage engine. It follows the movement of the conversation, message by message, and gives each message a stage from S0 to S4.</p></div>
-  <div class="grid g2">
-    <div class="card rv"><h3>What FEM reads</h3><p>The wording, the timing between messages, who answers whom and who gets ignored. A single angry word moves the stage a little. A reply that matches the anger moves it a lot, because that is how escalation grows.</p></div>
-    <div class="card rv d1"><h3>The marks on the chart</h3><p><b style="color:var(--gold)">T, I, E, B</b> show where Tension, Incident, Escalation and Breakdown first appear. <b style="color:var(--gold)">Q</b> marks the quiet track: one person nobody answers. A third unanswered message shows as frozen out. <b>HR</b>, in black, marks High Risk. Colour shows intensity, from pale tension to red breakdown.</p></div>
-    <div class="card rv"><h3>Level and frame</h3><p>Sensitivity sets how early Hermit raises a flag. A stricter level flags sooner. The frame names the kind of place, for example gaming, so the same words read differently in a guild chat and in a school channel.</p></div>
-    <div class="card rv d1"><h3>Traction</h3><p>Traction counts the same exchanges over the whole chat. Each bar covers five messages, and its height and colour show the highest stage inside. You see at a glance which stretch of the chat went wrong, and which way the chat moved.</p></div>
-  </div>
+  <div class="sec-h rv"><h2>Escalation: how an exchange heats up.</h2><p class="lead">FEM is the default stage engine. It gives every message a stage from S0 to S4.</p></div>
+  <div class="mgrid"><p class="lead mp rv">FEM is the model that follows a chat as it heats up. It reads the wording, the timing between messages and who gets answered or ignored, then marks where tension, a first hostile message and a breakdown appear on the chart. For a community manager it shows the exact minute a quiet room turned into an argument, so you step in while a nudge still works.</p><div class="rdwrap rv"><svg class="rdsvg" viewBox="-110 -110 220 220" aria-hidden="true"><defs><radialGradient id="rdg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".22"/><stop offset="1" stop-color="#FFC83A" stop-opacity=".02"/></radialGradient><linearGradient id="rdw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF1B8" stop-opacity="0"/><stop offset="1" stop-color="#FFF1B8" stop-opacity=".6"/></linearGradient></defs>
+<circle r="100" fill="url(#rdg)" stroke="#FFD25A" stroke-width="2.4"/><g fill="none" stroke="#FFE9A8" stroke-opacity=".4"><circle r="20"/><circle r="40"/><circle r="60"/><circle r="80"/></g><g stroke="#FFE9A8" stroke-opacity=".18"><path d="M-100 0H100M0-100V100M-71-71L71 71M71-71L-71 71"/></g>
+<g font-size="6" fill="#FFE9A8" fill-opacity=".8"><text x="22" y="-2">S0</text><text x="42" y="-2">S1</text><text x="62" y="-2">S2</text><text x="82" y="-2">S3</text><text x="94" y="-10">S4</text></g>
+<g class="rdsweep"><path d="M0 0L100 0A100 100 0 0 0 87-50z" fill="url(#rdw)"/><path d="M0 0L100 0" stroke="#FFF1B8" stroke-width="1.6"/></g>
+<g class="rddots"><g class="dt d1"><circle r="7" fill="#FFD25A" stroke="#FFFBEA" stroke-width="1.5"/><circle r="2.2" cy="-1.5" fill="#1b1204"/></g><g class="dt d2"><circle r="7" fill="#F2C7A5" stroke="#FFFBEA" stroke-width="1.5"/><circle r="2.2" cy="-1.5" fill="#1b1204"/></g><g class="dt d3"><circle r="7" fill="#E7B58E" stroke="#FFFBEA" stroke-width="1.5"/><circle r="2.2" cy="-1.5" fill="#1b1204"/></g></g></svg>
+<div class="rdcap"><span class="c1"><b>Group now: S0, steady.</b> Nobody is under pressure.</span><span class="c2"><b>Group now: S2, rising.</b> Most pressure sits on one person.</span><span class="c3"><b>Group now: S1, easing.</b> The mood is cooling.</span></div></div></div>
 </div></section>
 
 <section id="tem"><div class="wrap">
-  <div class="sec-h rv"><span class="eyebrow">Model 2 &middot; TEM</span><h2>Toxic: what the wording itself says.</h2>
-  <p class="lead">TEM continues the line that FEM starts. It reads the wording of messages with named rules, starts at S3 and also shows mild S2 matches. Every match carries a type tag.</p></div>
-  <div class="grid g2">
-    <div class="card rv"><span class="tag">Toxic behaviour</span><h3>Fifteen-plus named types</h3><p>Insult or character attack, name-calling, profanity aimed at a person, ridicule, skill-shaming, exclusion, pressure after a no, harassment, trolling, blaming a teammate, griefing, spam and chat flooding, false or mass reporting, scams, and hate speech in its forms.</p></div>
-    <div class="card rv d1"><span class="tag" style="background:rgba(255,122,122,.14);color:#FF9B9B">High Risk</span><h3>Danger to a person</h3><p>Threat of violence, encouraging self-harm, doxxing, swatting, stalking, grooming and extremist content. These sit apart from insults and trash talk, and they get the black HR mark.</p></div>
-  </div>
-  <div class="panel-box rv" style="margin-top:18px"><h3>How the stage moves</h3>
-    <ul><li><b>Up at once</b>, to the highest stage found in the last 10 messages.</li><li><b>Down slowly</b>, one stage after 10 messages with nothing at or above it, and to none after 20.</li><li><b>Repeated</b>: two matches of the same stage, by the same person at the same person, within 10 messages. A repeated mild wording counts as S3.</li><li><b>Sustained</b>: the third S3 match at the same person within 20 messages counts as S4.</li></ul>
-    <p>Game banter earns special care. When the engine marks a match as banter, Hermit leaves it out of the count and keeps it on the chart as a faded triangle with a note. Gaming chats run hot, and Hermit keeps your attention for what matters.</p></div>
+  <div class="sec-h rv"><h2>Toxic: what the wording itself says.</h2><p class="lead">TEM reads the wording of messages with named rules and tags every match with a type.</p></div>
+  <p class="lead mp rv">TEM is the model that reads what people actually write. It matches messages against named types of toxic behaviour, from insults and ridicule to harassment, scams and threats against a person, and it leaves game banter on the chart as banter. For a community manager it turns a thousand lines into the few messages worth reading, with a clear label for why each one was flagged, so moderation stays fast and fair.</p>
 </div></section>
 
 <section id="dem"><div class="wrap">
-  <div class="sec-h rv"><span class="eyebrow">Model 3 &middot; DEM</span><h2>De-escalation: what brought the chat back.</h2>
-  <p class="lead">DEM adds no stage of its own. It marks the behaviours that came before a fall, whether the person they were aimed at accepted them, and whether the calm held.</p></div>
-  <div class="grid g2">
-    <div class="card rv"><h3>The five rungs</h3><ol style="color:var(--ink2);padding-left:1.2em;margin:0"><li><b>Listening</b></li><li><b>Empathy</b>, an empathic message</li><li><b>Calming</b>, a repair message</li><li><b>Influence</b>, a pause or a next step</li><li><b>Behaviour change</b>, the other side stops or agrees</li></ol><p style="margin-top:12px">A third person who calms the exchange gets marked too.</p></div>
-    <div class="card rv d1"><h3>The five levels</h3><ol start="0" style="color:var(--ink2);padding-left:1.4em;margin:0"><li><b>D0 None.</b> The chat never rose or never fell.</li><li><b>D1 Attempt.</b> A calming behaviour appears, and the stage has not fallen yet.</li><li><b>D2 Easing.</b> The stage fell by one.</li><li><b>D3 Calmed.</b> The stage fell by two or more.</li><li><b>D4 Resolved.</b> Calmed, accepted by the other side, and it held.</li></ol></div>
-    <div class="card rv"><h3>What the marks mean</h3><p><b>Accepted</b>: the person it was aimed at answered with no sign of hitting back. <b>Rejected</b>: the answer hits back. <b>Unanswered</b>: nobody answered. <b>Relapse</b>: the harm returned after a repair. <b>Solution before listening</b>: a next step with no listening first, the most common reason a calm-down attempt fails.</p></div>
-    <div class="card rv d1"><h3>Why it matters</h3><p>Knowing that a chat cooled tells you little. Knowing which message cooled it tells you what works in your group, and who your natural peacemakers are.</p><p style="margin-top:10px;font-size:15px;color:var(--ink3)">DEM is a preview. Its thresholds are starting values, and Hermit says so on the page.</p></div>
-  </div>
+  <div class="sec-h rv"><h2>De-escalation: what brought the chat back.</h2><p class="lead">DEM marks the behaviours that came before a fall in the stage.</p></div>
+  <p class="lead mp rv">DEM is the model that watches for repair. It marks the listening, the empathy and the pause that came before a chat cooled down, and it checks whether the other side accepted it and whether the calm held. For a community manager it shows what works in your group and who your natural peacemakers are, so you can back them up and copy what they do.</p>
 </div></section>
 
 <section id="hr"><div class="wrap">
