@@ -8813,6 +8813,7 @@ show('radar');
   let licRun=false;
   function run(){       /* the master is asked first (docs/LICENSE_API.md route 5) when the licence layer is on; scheduling an event reads nothing, so it is not counted */
     const L=window.HermitLicense;
+    if(L&&window.__planMsg&&window.__planMsg()&&!sched()){ const r0=cur(); if(!r0||!r0.real){ run1(); return; } }          /* the plan reads with the engine and this copy has none: the message is shown, no use is counted */
     if(L&&L.gate()&&!sched()){ if(licRun) return; licRun=true; L.use().then(r=>{ licRun=false; if(r.ok) run1(); else paintPanel(); }); return; }
     run1();
   }
@@ -8821,7 +8822,7 @@ show('radar');
     const items=anList(), rr=cur();
     st.prog={items,w:[],ok:[],done:false,live:false,fname:null,err:null,note:'The engine reads this source with the word rules at the balanced level and shows its result in the Results overview. The period, engine, sensitivity and what-to-look-for choices of the earlier steps are not sent to the engine yet.'};
     if(rr&&rr.local&&window.__builtinOk&&window.HermitReader){ st.prog.items=['Patterns and flags','The big picture','Stages (FEM, TEM, DEM)']; st.prog.note='Claude reads this chat through your Claude login and fills the Results overview, the Pattern Map, the Flags, the Insights and the stage charts (FEM, TEM, DEM). Claude names the signs and the engine rules decide the stages. The chat text goes to Anthropic. High Risk, the quiet track and the Radar are filled by the engine, not by this reader.'; st.prog.fname=storeRun(); const row=lastRow; paintPanel(); localRun(rr,st.prog.fname,row); return; }
-    if(!rr||!rr.real){ st.prog.err='Hermit cannot read this chat here. This copy of the app has no engine, and the engine is the part that reads a chat. Open Hermit from your Mac or your phone with its engine, add your chat under Source, and run the analysis there.'; st.prog.help=true; paintPanel(); return; }
+    if(!rr||!rr.real){ st.prog.err=(window.__planMsg&&window.__planMsg())||'Hermit cannot read this chat here. This copy of the app has no engine, and the engine is the part that reads a chat. Open Hermit from your Mac or your phone with its engine, add your chat under Source, and run the analysis there.'; st.prog.help=true; paintPanel(); return; }
     st.prog.fname=storeRun(); const row=lastRow; paintPanel(); realRun(rr,st.prog.fname,row);
   }
 
@@ -9169,6 +9170,7 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
  async function run(f){
   if(engine===null||engine===false) await probe();
   if(!engine&&window.__builtinOk&&window.HermitReader) return runBuiltin(f);
+  if(!engine&&window.__planMsg&&window.__planMsg()){ say(window.__planMsg()+' The demo snapshot stays on screen.'); file.value=''; if(window.__engineHelp) window.__engineHelp(); return; }
   if(!engine){ say('Live analysis needs the Hermit engine, and this page is not served by it. Open Hermit in claude.ai to read a chat with your Claude login. The demo snapshot stays on screen.'); return; }
   const level=sens.value; let up=null;
   try{
@@ -9185,7 +9187,7 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
    setPatternResult(res,res.meta,msgs); refresh();
   }catch(e){ say('The analysis did not work: '+(e&&e.message?e.message:'unknown error')+' The previous result stays on screen.'); }
   finally{ if(up&&up.upload_id){ try{ await fetch('/api/uploads/'+up.upload_id,{method:'DELETE'}); }catch(e){} } file.value=''; } }
- async function pmGo(fs){ if(!fs.length) return; if(window.HermitLicense&&window.HermitLicense.feat&&!window.HermitLicense.feat('upload')){ window.HermitLicense.refuseOption(); return; } const L=window.HermitLicense; if(L&&L.gate()){ const lr=await L.use(); if(!lr.ok){ say('Not started: '+L.reasonText(lr.reason)); file.value=''; return; } } if(fs.length>1&&window.__isPic&&fs.every(window.__isPic)){ try{ const g=await window.__screens(fs,say); run(g); }catch(e){ say('The analysis did not work: '+((e&&e.message)||'the screenshots could not be read.')); } } else run(fs[0]); }
+ async function pmGo(fs){ if(!fs.length) return; if(window.HermitLicense&&window.HermitLicense.feat&&!window.HermitLicense.feat('upload')){ window.HermitLicense.refuseOption(); return; } const L=window.HermitLicense; if(window.__planMsg&&window.__planMsg()){ if(!engine) await probe(); if(!engine){ say(window.__planMsg()+' The demo snapshot stays on screen.'); file.value=''; if(window.__engineHelp) window.__engineHelp(); return; } } if(L&&L.gate()){ const lr=await L.use(); if(!lr.ok){ say('Not started: '+L.reasonText(lr.reason)); file.value=''; return; } } if(fs.length>1&&window.__isPic&&fs.every(window.__isPic)){ try{ const g=await window.__screens(fs,say); run(g); }catch(e){ say('The analysis did not work: '+((e&&e.message)||'the screenshots could not be read.')); } } else run(fs[0]); }
  file.addEventListener('change',()=>{ pmGo([...file.files]); });
  ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{ e.preventDefault(); drop.classList.add('over'); }));
  ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{ e.preventDefault(); drop.classList.remove('over'); }));
@@ -9940,7 +9942,9 @@ html.hm .prd .pr-tone{background:rgba(183,156,255,.14);color:var(--ink)}
 </script>
 <script>/* Hermit reader, built in: when the app runs inside claude.ai there is no engine, so Claude reads the chat through the viewer's own Claude login (claude.use('sample')) and the page turns the answer into the same result the engine makes, for the main pages (Results overview, Pattern Map, Flags, Insights). Screenshots are read by Claude too (images). The chat text goes to Anthropic. Own script: it can never stop the app from working. */
 (function(){
-  var PL=null, ST={fn:null};
+  var PL=null, ST={fn:null,ok:false};
+  /* window.__builtinOk: true when this page can read chats through the viewer's Claude login AND the plan allows it (the licence layer's reader `engine` switches it off, docs/SETUP_GATE_API.md) */
+  try{ Object.defineProperty(window,'__builtinOk',{configurable:true,get:function(){ var L=window.HermitLicense; return ST.ok===true&&!(L&&L.claudeBlocked&&L.claudeBlocked()); },set:function(v){ ST.ok=(v===true); }}); }catch(e){}
   function lib(){ if(!PL){ try{ PL=JSON.parse(document.getElementById('plib-src').textContent); }catch(e){ PL=[]; } } return PL; }
   function prog(f,l,s,t){ try{ if(window.HermitBusy&&window.HermitBusy.progress) window.HermitBusy.progress(f,l,s,t); }catch(e){} }
   function wait(ms){ return new Promise(function(k){ setTimeout(k,ms); }); }
@@ -10826,6 +10830,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     var kv=el('dl','cb-kv'); function row(k,v){ if(v==null||v==='') return; kv.appendChild(el('dt','',k)); kv.appendChild(el('dd','',v)); }
     var stateT=j.state==='trial'?'Free trial':j.state==='active'?'Active':j.state==='locked'?'Locked ('+((j.reason||'').replace(/_/g,' ')||'locked')+')':'Not checked yet';
     row('Organisation',j.org_name||s.org_id); row('State',stateT); if(j.state==='trial') row('Trial ends',dstr(j.trial_ends)+(leftText(s)?' ('+leftText(s)+')':'')); if(j.state==='active'||j.paid_until) row('Paid until',dstr(j.paid_until)+(j.state==='active'&&leftText(s)?' ('+leftText(s)+')':''));
+    if(RLAB[j.engine]) row('Reader',RLAB[j.engine]);
     row('Last checked',s.checked?new Date(s.checked).toLocaleString():'never'); inn.appendChild(kv);
     var u=j.used||{}, l=j.limits||{}; bar(inn,'This week (7 days)',+u.week||0,l.week==null?null:+l.week); bar(inn,'This month (30 days)',+u.month||0,l.month==null?null:+l.month); bar(inn,'This year (365 days)',+u.year||0,l.year==null?null:+l.year);
     featList(inn); if(j.message) inn.appendChild(el('p','cb-small',String(j.message)));
@@ -10839,6 +10844,20 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   var FKEYS=['analysis','upload','live','stage','escalation','toxic','deescalation','patternmap','results','predictive','tension','decipher','chat','teach'];
   var FLAB={analysis:'New analysis',upload:'Upload chats and screenshots',live:'Live (Radar and live sources)',stage:'Hermit stage chart and Profiles',escalation:'Escalation (FEM)',toxic:'Toxic (TEM) and High Risk',deescalation:'De-escalation (DEM)',patternmap:'Pattern Map',results:'Results overview and Insights',predictive:'Predictive forecast',tension:'Tension signals',decipher:'Deciphier',chat:'Felixa Chat',teach:'Sharing for training'};
   var FMSG='This option is not part of your plan. Ask the Hermit master.';
+  /* ---- the reader the master assigned (docs/SETUP_GATE_API.md): claude_login | engine | engine_claude. A missing or unknown key = no limit, as before. ---- */
+  var RLAB={claude_login:'Claude login',engine:'Hermit engine',engine_claude:'Hermit engine and Claude login'}, ENGMSG='Your plan reads chats with the Hermit engine. Open Hermit with its engine.';
+  function readerKey(){ if(!enabled) return ''; var s=st(); if(!s.token) return ''; var e=s.status&&s.status.engine; return (typeof e==='string'&&Object.prototype.hasOwnProperty.call(RLAB,e))?e:''; }
+  function claudeBlocked(){ return readerKey()==='engine'; }
+  var engOrig=null;
+  function engineScreen(){ var d=document.getElementById('eng-d'); if(!d) return; var f=d.querySelector('form'); if(!f) return; var t=document.getElementById('eng-t'), sub=t&&t.parentNode&&t.parentNode.querySelector('span'), plan=document.getElementById('eng-plan'), blocked=claudeBlocked(), kids=[].slice.call(f.children), i, a=-1, z=-1;
+    for(i=0;i<kids.length;i++){ if(kids[i].id==='eng-plan') continue; if(kids[i].tagName==='P'&&a<0&&!kids[i].classList.contains('eng-s')&&!kids[i].classList.contains('abt-m')) a=i; if(kids[i].classList.contains('abt-m')&&z<0&&a>=0){ z=i; } }
+    if(!engOrig&&t) engOrig={t:t.textContent,s:sub?sub.textContent:''};
+    if(blocked){ if(t) t.textContent='Open Hermit with its engine to read your chats'; if(sub) sub.textContent='your plan uses the Hermit engine';
+      if(!plan){ plan=document.createElement('p'); plan.id='eng-plan'; plan.className='eng-plan'; plan.setAttribute('role','note'); plan.textContent=ENGMSG; if(a>=0) f.insertBefore(plan,kids[a]); else f.appendChild(plan); }
+      for(i=a;i>=0&&i<=z;i++){ if(kids[i].id!=='eng-plan') kids[i].hidden=true; } }
+    else { if(plan) plan.remove(); if(engOrig&&t){ t.textContent=engOrig.t; if(sub) sub.textContent=engOrig.s; } for(i=0;i<kids.length;i++){ if(kids[i].hidden&&kids[i].id!=='eng-plan') kids[i].hidden=false; } } }
+  function engineHelpWrap(){ var h=window.__engineHelp; if(typeof h!=='function'||h.__lc) return; var w=function(){ try{ engineScreen(); }catch(e){} return h.apply(this,arguments); }; w.__lc=1; window.__engineHelp=w; }
+  window.__planMsg=function(){ return enabled&&claudeBlocked()?ENGMSG:''; };
   var FPAGE={flow:'analysis',source:'analysis',radar:'live',moderation:'live',hermit:'stage',profiles:'stage','man-chart':'stage',fem:'escalation',traction:'escalation',patterns:'escalation','man-fem':'escalation',escmodel:'escalation',tem:'toxic',temtrac:'toxic',hr:'toxic','man-tem':'toxic','man-hr':'toxic',dem:'deescalation',demtrac:'deescalation','man-dem':'deescalation',pmap:'patternmap','man-map':'patternmap',results:'results',flags:'results',insights:'results',deciphier:'decipher','man-chat':'chat'};
   var FCSS={upload:['#pm-drop','#fz','.so-tab[data-t="up"]','.so-opt[data-k="text"]','.so-opt[data-k="voice"]'],live:['.so-tab[data-t="live"]','.so-opt[data-k="api"]','.so-opt[data-k="discord"]','.so-opt[data-k="twl"]'],escalation:['.an-chip[data-fk="an-fem"]'],toxic:['.an-chip[data-fk="an-tem"]','.an-chip[data-fk="an-hr"]'],deescalation:['.an-chip[data-fk="an-dem"]'],predictive:['.an-chip[data-fk="an-pred"]'],tension:['.an-chip[data-fk="an-tension"]'],chat:['#fc-open','#fchat'],teach:['#pm-teach','#pm-share']};
   var featStyle=null, featObs=null, featRaf=0, featDone=false, cur=null;
@@ -10860,7 +10879,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     if(on&&getComputedStyle(on).display==='none'){ var all=document.querySelectorAll('#so-tabs .so-tab'), t=null; for(var i=0;i<all.length;i++){ if(getComputedStyle(all[i]).display!=='none'){ t=all[i]; break; } } if(t) t.click(); } }
   function visId(){ var s=document.querySelector('main > section:not(.hide)'); return s?s.id:null; }
   function guardCurrent(){ var ids=[cur,visId()]; for(var i=0;i<ids.length;i++){ if(ids[i]&&!pageOn(ids[i])){ cur=null; toast(FMSG); if(typeof window.show==='function') window.show('overview'); return; } } }
-  function featCss(){ var sel=[]; FKEYS.forEach(function(k){ if(!featOn(k)) (FCSS[k]||[]).forEach(function(x){ sel.push(x); }); }); return sel.length?sel.join(',')+'{display:none!important}':''; }
+  function featCss(){ var sel=[]; FKEYS.forEach(function(k){ if(!featOn(k)) (FCSS[k]||[]).forEach(function(x){ sel.push(x); }); }); if(claudeBlocked()) sel.push('#pt-app-w'); return sel.length?sel.join(',')+'{display:none!important}':''; }
   function featApply(){ try{
     if(!featStyle){ featStyle=document.createElement('style'); featStyle.id='lc-feat-css'; document.head.appendChild(featStyle); }
     var css=featCss(); if(featStyle.textContent!==css) featStyle.textContent=css;
@@ -10876,7 +10895,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     ['change','drop'].forEach(function(n){ document.addEventListener(n,guardUpload,true); });
     document.addEventListener('dragover',function(e){ if(enabled&&!featOn('upload')&&e.dataTransfer&&e.dataTransfer.types&&[].indexOf.call(e.dataTransfer.types,'Files')>=0) e.preventDefault(); },true);
     var m=document.querySelector('main'); if(m&&typeof MutationObserver==='function'){ featObs=new MutationObserver(featSoon); featObs.observe(m,{childList:true,subtree:true}); }
-    featApply(); }
+    engineHelpWrap(); featApply(); }
   function featList(inn){ var all=featAll(), box=el('div','lc-feat'), ul=el('ul'); box.appendChild(el('h3','','Included in your plan'));
     FKEYS.forEach(function(k){ var li=el('li',all[k]?'':'off'), b=el('b','',all[k]?'✓':'–'); b.setAttribute('aria-hidden','true'); li.appendChild(b); li.appendChild(document.createTextNode(FLAB[k]+(all[k]?'':' (not included)'))); ul.appendChild(li); });
     box.appendChild(ul); inn.appendChild(box); }
@@ -10903,7 +10922,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
       return api('GET','config',null,null,8000).then(function(r){ if(r.ok&&r.json&&r.json.enabled===true){ cfg=r.json; decide(true); wizardHook(); featInstall(); start(); }
         else if((r.status===0||r.status>=500)&&st().token){ cfg={}; decide(true); wizardHook(); featInstall(); start(); }      /* the master cannot be reached, but this device holds a licence: it stays under the licence (the last answer is trusted for 72 hours) */
         else decide(false); }); }).catch(function(e){ console.warn('licence',e); decide(false); }); }
-  window.HermitLicense={on:function(){ return decided&&enabled; },feat:featOn,features:featAll,refuseOption:function(){ toast(FMSG); },gate:function(){ return !decided||enabled; },use:use,reasonText:why,openSettings:openSettings,status:function(){ var s=st(); return s.status||null; },check:fetchStatus};
+  window.HermitLicense={on:function(){ return decided&&enabled; },reader:readerKey,claudeBlocked:claudeBlocked,feat:featOn,features:featAll,refuseOption:function(){ toast(FMSG); },gate:function(){ return !decided||enabled; },use:use,reasonText:why,openSettings:openSettings,status:function(){ var s=st(); return s.status||null; },check:fetchStatus};
   if(!/^https?:$/.test(location.protocol)&&!lsGet(KEYM)&&!document.querySelector('meta[name="hermit-master"][content]:not([content=""])')){ var q0=null; try{ q0=new URL(location.href).searchParams.get('master'); }catch(e){} if(q0===null) decide(false); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
 })();
