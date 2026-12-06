@@ -32,16 +32,17 @@ def _to_outbox(to: str, subject: str, body: str, kind: str, status: str) -> None
         json.dump({"to": to, "subject": subject, "body": body, "created": int(time.time()), "kind": kind, "status": status}, f, ensure_ascii=False)
 
 
-def _smtp_send(to: str, subject: str, body: str, html: str | None = None) -> None:
+def _smtp_send(to: str, subject: str, body: str, html: str | None = None, sender: str | None = None) -> None:
+    sender = sender or config.MASTER_MAIL_FROM
     m = EmailMessage()
-    m["From"], m["To"], m["Subject"] = config.MASTER_MAIL_FROM, to, subject
+    m["From"], m["To"], m["Subject"] = sender, to, subject
     m["Date"] = email.utils.formatdate(localtime=False)
-    m["Message-ID"] = email.utils.make_msgid(domain=(email.utils.parseaddr(config.MASTER_MAIL_FROM)[1].rsplit("@", 1)[-1] or "localhost"))     # "Name <a@b>" gives b
+    m["Message-ID"] = email.utils.make_msgid(domain=(email.utils.parseaddr(sender)[1].rsplit("@", 1)[-1] or "localhost"))     # "Name <a@b>" gives b
     m.set_content(body)
     if html:
         m.add_alternative(html, subtype="html")
     if resend_api.applies(config.SMTP_HOST):
-        resend_api.send(config.SMTP_PASS, config.MASTER_MAIL_FROM, to, subject, body, html); return
+        resend_api.send(config.SMTP_PASS, sender, to, subject, body, html); return
     tls = config.SMTP_TLS
     if tls == "ssl":
         s = smtplib.SMTP_SSL(config.SMTP_HOST, config.SMTP_PORT, timeout=TIMEOUT, context=ssl.create_default_context())
@@ -60,7 +61,7 @@ def _smtp_send(to: str, subject: str, body: str, html: str | None = None) -> Non
             pass
 
 
-def send(to: str, subject: str, body: str, kind: str = "notice", html: str | None = None) -> str:
+def send(to: str, subject: str, body: str, kind: str = "notice", html: str | None = None, sender: str | None = None) -> str:
     """Returns "sent", "outbox" (no SMTP host set: kept for the owner) or "failed" (the real send did not work: kept in the outbox, marked failed). Never raises."""
     to, subject, kind = _clean(to), _clean(subject), _clean(kind, 40) or "notice"
     body = str(body)
@@ -70,7 +71,7 @@ def send(to: str, subject: str, body: str, kind: str = "notice", html: str | Non
             log.info("mail kind=%s kept in the outbox", kind)
             return "outbox"
         try:
-            _smtp_send(to, subject, body, html)
+            _smtp_send(to, subject, body, html, _clean(sender) if sender else None)
             log.info("mail kind=%s sent", kind)
             return "sent"
         except Exception as e:                                    # the error class only: the text of an SMTP error can echo the address or the login

@@ -59,6 +59,9 @@ def _db(immediate: bool = False):
                     c.executescript(DDL)
                     if "features" not in {r["name"] for r in c.execute("PRAGMA table_info(licenses)").fetchall()}:
                         c.execute("ALTER TABLE licenses ADD COLUMN features TEXT")      # a database made before the options existed: NULL means every option on
+                    for tbl in ("licenses", "lic_requests"):                            # which app the organisation or request came from: its mails carry that app's look
+                        if "app" not in {r["name"] for r in c.execute(f"PRAGMA table_info({tbl})").fetchall()}:
+                            c.execute(f"ALTER TABLE {tbl} ADD COLUMN app TEXT NOT NULL DEFAULT 'hermit'")
                     c.commit(); _READY.add(config.DB_PATH)
         if immediate:
             c.commit()                       # store.conn() leaves a small transaction open; end it, then take the write lock
@@ -108,9 +111,11 @@ def features_of(lic) -> dict:
     return {k: bool(d.get(k, True)) for k in config.FEATURE_KEYS}
 
 
-def _mail(to: str, subject: str, body: str, kind: str, html: str | None = None) -> None:
+def _mail(to: str, subject: str, body: str, kind: str, html: str | None = None, sender: str | None = None) -> None:
     def go():
-        if html:
+        if sender:
+            mailer.send(to, subject, body, kind, html=html, sender=sender)
+        elif html:
             mailer.send(to, subject, body, kind, html=html)
         else:
             mailer.send(to, subject, body, kind)
@@ -232,8 +237,10 @@ def _observe(c, lic, org_id: str, org_name: str, state: str, reason) -> None:
         return                                                  # the first time we look: nothing changed yet
     if state == "locked":
         _event(c, "locked", org_id, f"{org_name} is locked ({reason}).")
-        _notify_form("locked", f"Hermit licence locked: {org_name}", "hermit", "Licence locked",
-                     f"{org_name} can no longer use Felixa Hermit. Open it in Master to extend the trial, record a payment or lift the suspension.",
+        app = mail_html.app_of(lic["app"] if "app" in lic.keys() else "")
+        short = mail_html.APPS[app][0].split()[-1]
+        _notify_form("locked", f"{short} licence locked: {org_name}", app, "Licence locked",
+                     f"{org_name} can no longer use {mail_html.APPS[app][0]}. Open it in Master to extend the trial, record a payment or lift the suspension.",
                      [("Organisation", org_name), ("Reason", str(reason or "")), ("Organisation ID", org_id)], "Open in Master", f"{config.PUBLIC_URL}/licences.html?org={org_id}", "Locked at")
     elif prev == "locked":
         _event(c, "unlocked", org_id, f"{org_name} is unlocked ({state}).", None)
@@ -434,6 +441,7 @@ def signup(h) -> None:
         if c.execute("SELECT 1 FROM licenses WHERE lower(contact_email)=?", (email,)).fetchone():
             return _fail(h, 409, "This e-mail address already has an organisation. Use a code instead.")
         org_id = _new_org(c, org_name, region, wp, email, contact)
+        c.execute("UPDATE licenses SET app=? WHERE org_id=?", (mail_html.app_of(b.get("app")), org_id))
         token = _new_token(c, org_id, "signup")
         st = status_of(c, org_id)
         store_audit(c, contact, "lic.signup", org_id, email)
@@ -508,7 +516,7 @@ def request_access(h) -> None:
     secret = secrets.token_urlsafe(16)
     with _db(immediate=True) as c:
         rid = "REQ-" + "".join(secrets.choice(CODE_ALPHABET) for _ in range(6))
-        c.execute("INSERT INTO lic_requests(id, ts, name, email, org_name, note, secret_hash) VALUES(?,?,?,?,?,?,?)", (rid, _now(), name, email, org_name, note, _thash(secret)))
+        c.execute("INSERT INTO lic_requests(id, ts, name, email, org_name, note, secret_hash, app) VALUES(?,?,?,?,?,?,?,?)", (rid, _now(), name, email, org_name, note, _thash(secret), mail_html.app_of(b.get("app"))))
         store_audit(c, name, "lic.request", None, rid)
         _event(c, "request", None, f"{name} <{email}> asks for access for {org_name}. Request {rid}." + (f" Note: {note}" if note else ""))
         app = mail_html.app_of(b.get("app"))
@@ -602,7 +610,7 @@ def admin_get(h, p: str) -> None:
             rows = c.execute("SELECT id, ts, kind, amount_cents, label, actor FROM lic_ledger WHERE org_id=? ORDER BY id DESC", (org["org_id"],)).fetchall()
             return h._json(200, {"org_id": org["org_id"], "balance_cents": org["balance_cents"], "currency": org["currency"], "entries": [dict(r) for r in rows]})
         if p == "/api/license/admin/requests":
-            rows = c.execute("SELECT id, ts, name, email, org_name, note, status, decided_ts, org_id, code FROM lic_requests ORDER BY ts DESC").fetchall()
+            rows = c.execute("SELECT id, ts, name, email, org_name, note, status, decided_ts, org_id, code, app FROM lic_requests ORDER BY ts DESC").fetchall()
             out = []
             for r in rows:
                 d = dict(r)
@@ -813,13 +821,17 @@ def _admin_decide(h, c, me: str, b: dict) -> None:
         if not name:
             raise ValueError("org_name must be 1 to 80 characters")
         org_id = _new_org(c, name, "EU", "Main", r["email"].lower(), r["name"])
+        c.execute("UPDATE licenses SET app=? WHERE org_id=?", (mail_html.app_of(r["app"]), org_id))
     code, exp = _make_code(c, org_id, 5)
     c.execute("UPDATE lic_requests SET status='approved', decided_ts=?, org_id=?, code=? WHERE id=?", (now, org_id, code, rid))
     store_audit(c, me, "lic.request_approve", org_id, rid)
     org_name = c.execute("SELECT name FROM orgs WHERE id=?", (org_id,)).fetchone()["name"]
-    body = (f"Hello {r['name']},\n\nYour access to Felixa Hermit for {org_name} is approved.\nYour code: {code}\nIt is valid for {CODE_DAYS} days.\n"
+    app = mail_html.app_of(r["app"]); full = mail_html.APPS[app][0]
+    body = (f"Hello {r['name']},\n\nYour access to {full} for {org_name} is approved.\nYour code: {code}\nIt is valid for {CODE_DAYS} days.\n"
             "Open the app, choose \"I have a code\" and enter it.\n")
-    _mail(r["email"], "Your Felixa Hermit access is approved", body, "license_code",
-          mail_html.to_customer("Your access is approved", f"Hello {r['name']}, your access to Felixa Hermit for {org_name} is approved. Open the app, choose \u201cI have a code\u201d and enter the code below.",
-                                [("Your code", code), ("Valid for", f"{CODE_DAYS} days")], "Open Felixa Hermit", os.environ.get("HERMIT_APP_URL", "https://app.felixahealth.com").rstrip("/")))
+    link = config.PHANTOM_URL if app == "phantom" else os.environ.get("HERMIT_APP_URL", "https://app.felixahealth.com").rstrip("/")
+    _mail(r["email"], f"Your {full} access is approved", body, "license_code",
+          mail_html.to_customer("Your access is approved", f"Hello {r['name']}, your access to {full} for {org_name} is approved. Open the app, choose \u201cI have a code\u201d and enter the code below.",
+                                [("Your code", code), ("Valid for", f"{CODE_DAYS} days")], f"Open {full}", link, app),
+          config.PHANTOM_MAIL_FROM if app == "phantom" else None)
     return h._json(200, {"request_id": rid, "status": "approved", "org_id": org_id, "code": code, "expires": exp})

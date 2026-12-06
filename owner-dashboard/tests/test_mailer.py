@@ -78,6 +78,8 @@ class T(unittest.TestCase):
             self.assertNotIn("html", calls[1][2])
             self.assertEqual(mailout.send("rater@example.com", "Hello", "Body.", "test", html="<p>Hi</p>"), "sent")
             self.assertEqual((calls[2][2]["text"], calls[2][2]["html"]), ("Body.", "<p>Hi</p>"))
+            self.assertEqual(mailout.send("rater@example.com", "Hello", "Body.", "test", html="<p>Hi</p>", sender="Felixa Phantom <phantom@felixa.example>"), "sent")
+            self.assertEqual(calls[3][2]["from"], "Felixa Phantom <phantom@felixa.example>")
             def boom(req, timeout=None): raise OSError("down")
             urllib.request.urlopen = boom
             self.assertFalse(mailer.test("owner@example.com")); self.assertEqual(mailout.send("rater@example.com", "Hello", "Body.", "test"), "failed")
