@@ -4,11 +4,11 @@
     <span class="eyebrow">Conversation intelligence for groups</span>
     <span class="eyebrow" data-keep>Conversation intelligence for people who care</span>
     <h1>See the pattern <span class="grad">before</span> the conflict.</h1>
-    <p class="lead">Every fight in a group chat has a shape. Tension comes first, then a sharp message, then a second person hits back. Hermit reads that shape message by message, so you step in while the mood is still calm.</p>
-    <div class="cta"><a class="btn pri" href="#access" data-request>Request access</a><a class="btn ghost" href="#demo">Watch it read a chat &darr;</a></div>
+    <p class="lead">Hermit reads every message and shows when a chat starts to heat up, so you step in while it is still calm.</p>
+    <div class="cta"><a class="btn pri" href="#access" data-request>Request access</a><a class="btn ghost" href="#story">Watch it read a chat &darr;</a></div>
     <div class="badges"><span class="badge"><i></i>Access by approval</span><span class="badge">14 days free</span><span class="badge">Phone, tablet and desktop</span></div>
   </div>
-  <div class="crab rv d2"><img src="/assets/hermit-logo.webp?v=20261206a" alt="Felixa Hermit" width="460" height="460"><img class="hglobe" src="/assets/master-dial.png" alt="" width="150" height="150"></div>
+  <div class="crab rv d2"><img src="/assets/hermit-logo.webp?v=20261206a" alt="Felixa Hermit" width="460" height="460"></div>
 </div></section>
 
 <section style="padding:30px 0 60px"><div class="wrap"><div class="stats">
@@ -27,12 +27,13 @@
       <div class="scan" aria-hidden="true"></div></div>
     <div class="read">
       <div class="hsay"><img src="/assets/hermit-crab.webp?v=20261206b" alt="" width="72" height="72"><div class="bub" aria-live="polite">Press play and I will read along.</div></div>
-      <div class="gauges">
-        <div class="g"><label>Alex pushes</label><div class="bar"><i id="g-push"></i></div></div>
-        <div class="g"><label>Sam pulls back</label><div class="bar b2"><i id="g-pull"></i></div></div>
-        <div class="g"><label>Reply time</label><div class="bar b3"><i id="g-rt"></i></div><span class="val" id="v-rt">&ndash;</span></div>
-      </div>
-      <div class="chips"><div class="stage-pill s0" id="st-pill">S0</div><div class="pat" id="pat">Warm start</div><div class="quiet" id="quiet">Quiet mode</div></div>
+      <div class="mini"><div class="mh"><b>Stage chart</b><span>How heated the chat is, message by message.</span></div><svg class="spark2" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="spf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE08A" stop-opacity=".55"/><stop offset="1" stop-color="#FFE08A" stop-opacity="0"/></linearGradient></defs><path id="sp-area" fill="url(#spf)" d=""/><path id="sp-line" fill="none" stroke="#FFD25A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" d=""/></svg><div class="chips"><div class="stage-pill s0" id="st-pill">S0</div><div class="pat" id="pat">Warm start</div></div></div>
+      <div class="mini rdw"><div class="mh"><b>Radar</b><span>The shape of the conversation right now.</span></div>
+        <svg class="radar" viewBox="-130 -125 260 250" aria-label="Radar of the conversation"><defs><linearGradient id="rgf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFBEA"/><stop offset=".5" stop-color="#FFE9A8"/><stop offset="1" stop-color="#F2C66B"/></linearGradient><filter id="rglow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><radialGradient id="rgs"><stop offset="0" stop-color="#FFF6D0" stop-opacity=".55"/><stop offset="1" stop-color="#FFF6D0" stop-opacity="0"/></radialGradient></defs>
+          <g class="rgrid" fill="none" stroke="#FFE9A8" stroke-opacity=".28"><polygon id="rg1" points=""/><polygon id="rg2" points=""/><polygon id="rg3" points=""/></g><g id="raxes" stroke="#FFE9A8" stroke-opacity=".2"></g><g class="rsweep"><path d="M0 0L0-100A100 100 0 0 1 60-80z" fill="url(#rgs)"/></g>
+          <polygon id="rd-poly" points="0,0 0,0 0,0 0,0 0,0" fill="url(#rgf)" fill-opacity=".62" stroke="#FFF6D0" stroke-width="2.4" stroke-linejoin="round" filter="url(#rglow)"/><g id="rd-dots" fill="#FFFBEA"></g><g id="rlab" fill="#FFE9A8" font-size="11" font-weight="700" text-anchor="middle"></g></svg></div>
+      <div class="mini"><div class="mh"><b>Timing and quiet</b><span>Who reaches out, who steps back, how fast they reply, and when someone goes silent.</span></div>
+        <div class="gauges"><div class="g"><label>Alex pushes</label><div class="bar"><i id="g-push"></i></div></div><div class="g"><label>Sam pulls back</label><div class="bar b2"><i id="g-pull"></i></div></div><div class="g"><label>Reply time</label><div class="bar b3"><i id="g-rt"></i></div><span class="val" id="v-rt">&ndash;</span></div></div><div class="chips"><div class="quiet" id="quiet">Quiet mode</div></div></div>
       <div class="cta" style="margin-top:6px"><button class="btn sm play" type="button" id="st-play">&#9654; Play</button><button class="btn ghost sm" type="button" id="st-calm">Try a calmer ending</button></div>
     </div>
   </div>
@@ -48,23 +49,6 @@
     <div class="csend"><span class="btn pri sm" id="c-send">Send</span></div>
   </div>
   <div class="cta rv" style="justify-content:center"><a class="btn pri" href="#access" data-request="Tell me when proactive behaviour change is ready.">Tell me when it is ready</a></div>
-</div></section>
-
-<section id="demo"><div class="wrap">
-  <div class="sec-h rv"><span class="eyebrow">Try it now</span><h2>Watch a chat heat up, <span class="grad">and cool down.</span></h2>
-  <p class="lead">A raid night in a gaming guild. Press play, or drag the slider. Click any message to jump to it. Hermit gives every message a stage from S0 to S4.</p></div>
-  <div class="demo rv" data-demo>
-    <div><div class="chat" aria-label="Sample chat"></div></div>
-    <div class="meter">
-      <div class="stage-now"><div class="stage-pill s0">S0</div><div><div class="stage-name">Quiet</div><div class="hint">The stage after this message</div></div></div>
-      <svg class="spark" role="img" aria-label="Stage of the chat over time"></svg>
-      <input class="range" type="range" min="0" max="12" value="0" aria-label="Move through the chat">
-      <div class="stage-note" aria-live="polite"></div>
-      <div class="ladder" aria-hidden="true"></div>
-      <div class="cta" style="margin-top:0"><button class="btn sm play" type="button">&#9654; Play</button><a class="btn pri sm" href="#access" data-request>Run this on my chat</a></div>
-      <div class="hint">An illustration with made-up messages. In the app, the stage comes from your own chat.</div>
-    </div>
-  </div>
 </div></section>
 
 <section><div class="wrap">
@@ -160,10 +144,20 @@
    {w:'a',x:'No stress. Tell me when you are free \ud83d\ude42',gap:'1 hour later',n:'One message, no pressure, then room. The push drops.',push:25,pat:'Giving room',st:0,ma:'happy'},
    {w:'s',x:'Thursday works! Sorry for the slow replies',gap:'20 min later',n:'Sam answers faster and warmer. The pull eases and the chat is balanced again.',rt:25,rtv:'20 min',pull:10,pat:'Balanced',st:0,ms:'happy',end:true}
   ];
+
+  var AX=['Push','Pull-back','Slow replies','Tension','Quiet'], R=100, cur5=[0,0,0,0,0], tgt5=[0,0,0,0,0], hist=[0], ns='http://www.w3.org/2000/svg';
+  function pt(i,v){ var a=-Math.PI/2+i*2*Math.PI/5; return [Math.cos(a)*R*v, Math.sin(a)*R*v]; }
+  function pts(arr){ return arr.map(function(v,i){ var q=pt(i,v); return q[0].toFixed(1)+','+q[1].toFixed(1); }).join(' '); }
+  (function(){ ['rg1','rg2','rg3'].forEach(function(id,k){ var v=(k+1)/3; $(id).setAttribute('points',pts([v,v,v,v,v])); });
+    var ax=$('raxes'), lab=$('rlab'); AX.forEach(function(n,i){ var q=pt(i,1), l=document.createElementNS(ns,'line'); l.setAttribute('x1',0); l.setAttribute('y1',0); l.setAttribute('x2',q[0]); l.setAttribute('y2',q[1]); ax.appendChild(l); var tx=document.createElementNS(ns,'text'), p2=pt(i,1.2); tx.setAttribute('x',p2[0]); tx.setAttribute('y',p2[1]+4); tx.textContent=n; lab.appendChild(tx); }); })();
+  function drawRadar(){ var moving=false; for(var i=0;i<5;i++){ var d=tgt5[i]-cur5[i]; if(Math.abs(d)>.002){ cur5[i]+=d*.12; moving=true; } else cur5[i]=tgt5[i]; }
+    $('rd-poly').setAttribute('points',pts(cur5)); var dots=$('rd-dots'); dots.textContent=''; cur5.forEach(function(v,i){ var q=pt(i,v), c=document.createElementNS(ns,'circle'); c.setAttribute('cx',q[0]); c.setAttribute('cy',q[1]); c.setAttribute('r',3.2); dots.appendChild(c); }); if(moving) requestAnimationFrame(drawRadar); }
+  function drawSpark(){ var n=Math.max(hist.length,2), pts2=hist.map(function(s,i){ return [(i/(n-1))*300, 62-(s/4)*54]; }); if(pts2.length<2) pts2=[[0,62],[300,62]]; var d='M'+pts2.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1)}).join(' L'); $('sp-line').setAttribute('d',d); $('sp-area').setAttribute('d',d+' L300 70 L0 70 Z'); }
+  function viz(push,pull,rt,st){ tgt5=[push/100,pull/100,rt/100,st/4,quiet.classList.contains('on')?1:0]; requestAnimationFrame(drawRadar); hist.push(st); drawSpark(); }
   function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
   function mood(){ mouthA.setAttribute('d',M.happy); mouthS.setAttribute('d',M.happy); }
-  function reset(){ box.innerHTML=''; set(0,0,0,'\u2013','Warm start',0); quiet.classList.remove('on'); bub.textContent='Press play and I will read along.'; mood(); }
-  function set(push,pull,rt,rtv,p,st){ pushE.style.width=push+'%'; pullE.style.width=pull+'%'; rtE.style.width=rt+'%'; rtV.textContent=rtv; if(p) pat.textContent=p; pill.className='stage-pill s'+st; pill.textContent='S'+st; }
+  function reset(){ hist=[0]; tgt5=[0,0,0,0,0]; drawSpark(); requestAnimationFrame(drawRadar); box.innerHTML=''; set(0,0,0,'\u2013','Warm start',0); quiet.classList.remove('on'); bub.textContent='Press play and I will read along.'; mood(); }
+  function set(push,pull,rt,rtv,p,st){ viz(push,pull,rt,st); pushE.style.width=push+'%'; pullE.style.width=pull+'%'; rtE.style.width=rt+'%'; rtV.textContent=rtv; if(p) pat.textContent=p; pill.className='stage-pill s'+st; pill.textContent='S'+st; }
   var cur={push:0,pull:0,rt:0,rtv:'\u2013',pat:'Warm start',st:0};
   function apply(e){ if(e.push!=null)cur.push=e.push; if(e.pull!=null)cur.pull=e.pull; if(e.rt!=null){cur.rt=e.rt;cur.rtv=e.rtv} if(e.pat)cur.pat=e.pat; if(e.st!=null)cur.st=e.st; set(cur.push,cur.pull,cur.rt,cur.rtv,cur.pat,cur.st); if(e.ma)mouthA.setAttribute('d',M[e.ma]); if(e.ms)mouthS.setAttribute('d',M[e.ms]); }
   function typing(w){ var d=document.createElement('div'); d.className='b '+w+' typ'; d.innerHTML='<i></i><i></i><i></i>'; box.appendChild(d); box.scrollTop=box.scrollHeight; return d; }
@@ -172,7 +166,7 @@
     var btn=$('st-play'); btn.disabled=true; btn.textContent='Playing\u2026';
     for(var i=0;i<list.length;i++){
       var e=list[i]; if(my!==tok) return;
-      if(e.q){ var t=typing('s'); await sleep(1500); if(my!==tok)return; t.remove(); var g=document.createElement('div'); g.className='gap q'; g.textContent='Seen \u00b7 no reply'; box.appendChild(g); quiet.classList.add('on'); }
+      if(e.q){ var t=typing('s'); await sleep(1500); if(my!==tok)return; t.remove(); var g=document.createElement('div'); g.className='gap q'; g.textContent='Seen \u00b7 no reply'; box.appendChild(g); quiet.classList.add('on'); tgt5[4]=1; requestAnimationFrame(drawRadar); }
       else{
         if(e.gap){ var g2=document.createElement('div'); g2.className='gap'; g2.textContent=e.gap; box.appendChild(g2); }
         var t2=typing(e.w); await sleep(e.w==='s'?1300:800); if(my!==tok)return; t2.remove();

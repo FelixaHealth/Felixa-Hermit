@@ -30,7 +30,7 @@ MODAL = """<div id="rqm" role="dialog" aria-modal="true" aria-labelledby="rq-h">
 <div class="perks"><span>No card needed</span><span>Nothing deleted when the trial ends</span><span>Up to five devices</span></div></div></div>"""
 
 
-DECO = '<div class="deco" aria-hidden="true"><img class="dg" src="/assets/master-dial.png" alt="" width="150" height="150"><img class="dc" src="/assets/hermit-crab.webp" alt="" width="120" height="120"></div>'
+DECO = '<div class="deco" aria-hidden="true"><img class="dc" src="/assets/hermit-crab.webp" alt="" width="120" height="120"></div>'
 
 
 def layout(slug, title, desc, nav, body):
@@ -95,6 +95,7 @@ def lighten(body):
     body = re.sub(r'(</ul>)\s*<p>(?:(?!</p>|<a ).)*</p>', r'\1', body, flags=re.S)
     body = re.sub(r'<ul>(.*?)</ul>', lambda m: '<ul>' + ''.join(re.findall(r'<li>.*?</li>', m.group(1), re.S)[:3]) + '</ul>', body, flags=re.S)
     body = re.sub(r'(<div class="panel"[^>]*>(?:(?!</div>).)*?<p>)([^<]*)(</p>)', lambda m: m.group(1) + (re.split(r'(?<=[a-z0-9\)\u201d;])\.\s+(?=[A-Z&])', m.group(2), maxsplit=1)[0] if '<' not in m.group(2) else m.group(2)) + m.group(3), body, flags=re.S)
+    body = re.sub(r'<(ul|ol)>.*?</\1>', '', body, flags=re.S)
     def first(m):
         pre, txt, post = m.group(1), m.group(2), m.group(3)
         if "<" in txt: return m.group(0)
@@ -104,6 +105,7 @@ def lighten(body):
     body = re.sub(r'(<div class="(?:card|step)[^"]*"[^>]*>(?:(?!</div>).)*?<p>)([^<]*)(</p>)', first, body, flags=re.S)
     body = re.sub(r'(<article class="card[^>]*>(?:(?!</article>).)*?<p>)([^<]*)(</p>)', first, body, flags=re.S)
     body = re.sub(r'(<a class="card[^>]*>(?:(?!</a>).)*?<p>)([^<]*)(</p>)', first, body, flags=re.S)
+    body = re.sub(r'(<p>)([^<]*)(</p>)', first, body)
     return body
 
 
