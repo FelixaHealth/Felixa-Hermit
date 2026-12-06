@@ -1,27 +1,25 @@
-/* The Felixa Master logo, alive: the galaxy inside the glass globe turns all the way round, slowly, so its golden lines flow across the sphere,
-   while the golden glass rim and the FELIXA MASTER lettering stay still. Around the big logo, stars shimmer on the black.
+/* The Felixa Master logo, alive: the whole globe, golden rim and lines included, turns all the way round as one ball, slowly,
+   while the FELIXA MASTER lettering stays still. Around the big logo, stars shimmer on the black.
    Works on every <img> that shows master-logo.png or master-dial.png (also ones added later, such as the side menu icon).
-   master-globe-map.webp is the inside unwrapped all the way round; master-globe-rim.webp is the still glass rim. No animation when the device asks for reduced motion. */
+   master-globe-map.webp is the globe unwrapped all the way round (the far side is the picture turned upside down). No animation when the device asks for reduced motion. */
 (function () {
   "use strict";
   if (!window.HTMLCanvasElement || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
   // where the globe sits inside each picture (centre and radius, as fractions of the picture's width); stars only around the big logo
   const GEO = { "master-logo.png": { cx: 0.4990, cy: 0.3893, r: 0.3315, stars: true }, "master-dial.png": { cx: 0.5, cy: 0.5, r: 0.5, stars: false } };
-  const IN = { cx: 0.0, cy: -0.06, r: 0.74 };   // the turning inside, as fractions of the globe's radius (matches the rim picture)
+  const IN = { cx: 0, cy: 0, r: 1 };            // the turning ball fills the whole globe
   const TURN_MS = 36000;          // one full turn
   const FRAME_MS = 1000 / 30;     // at most 30 frames a second
-  const items = [];
-  let tex = null, texW = 0, texH = 0, rim = null, running = false, last = 0, loaded = 0;
+  const items = [], T0 = performance.now();
+  let tex = null, texW = 0, texH = 0, running = false, last = 0;
 
-  const mapImg = new Image(), rimImg = new Image();
-  const done = () => {
-    if (++loaded < 2) return;
+  const mapImg = new Image();
+  mapImg.onload = () => {
     const c = document.createElement("canvas"); texW = c.width = mapImg.naturalWidth; texH = c.height = mapImg.naturalHeight;
-    const g = c.getContext("2d"); g.drawImage(mapImg, 0, 0); tex = g.getImageData(0, 0, texW, texH).data; rim = rimImg;
+    const g = c.getContext("2d"); g.drawImage(mapImg, 0, 0); tex = g.getImageData(0, 0, texW, texH).data;
     scan(document); start();
   };
-  mapImg.onload = rimImg.onload = done;
-  mapImg.src = "master-globe-map.webp"; rimImg.src = "master-globe-rim.webp";
+  mapImg.src = "master-globe-map.webp";
 
   function kind(img) { const s = (img.getAttribute("src") || "").split("?")[0]; const f = s.slice(s.lastIndexOf("/") + 1); return GEO[f] ? f : null; }
 
@@ -68,7 +66,7 @@
         const z = Math.sqrt(1 - q);
         lon[i] = Math.atan2(u, z) / (2 * Math.PI) + 0.5;                   // 0..1 round the sphere
         ty[i] = Math.min(texH - 1, ((Math.asin(v) / Math.PI + 0.5) * texH) | 0);
-        shade[i] = 0.5 + 0.5 * Math.pow(z, 0.6);                           // the edge falls into shadow: it reads as a ball
+        shade[i] = 0.62 + 0.38 * Math.pow(z, 0.5);                           // the edge falls into shadow: it reads as a ball
         alpha[i] = Math.round(255 * Math.min(1, (1 - Math.sqrt(q)) / 0.04));
       }
       const cv = document.createElement("canvas"); cv.width = W; cv.height = H; cv.className = "mglobe";
@@ -103,7 +101,7 @@
   }
 
   function draw(it, now) {
-    const turn = (now % TURN_MS) / TURN_MS;
+    const turn = ((now - T0) % TURN_MS + TURN_MS) % TURN_MS / TURN_MS;   // starts facing you, as in the picture
     const { D, lon, ty, shade, alpha, out } = it, px = out.data;
     for (let i = 0, n = D * D; i < n; i++) {
       const o = i * 4;
@@ -119,7 +117,11 @@
     g.drawImage(it.base, 0, 0);
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
     g.drawImage(it.sph, it.icx - it.ri, it.icy - it.ri, it.ri * 2, it.ri * 2);
-    g.drawImage(rim, it.cx - it.r, it.cy - it.r, it.r * 2, it.r * 2);
+    // still glass light on the turning ball: a soft shine top left and a thin warm edge
+    const gl = g.createRadialGradient(it.cx - it.r * 0.38, it.cy - it.r * 0.42, 0, it.cx - it.r * 0.38, it.cy - it.r * 0.42, it.r * 0.62);
+    gl.addColorStop(0, "rgba(255,240,210,0.22)"); gl.addColorStop(1, "rgba(255,240,210,0)");
+    g.save(); g.beginPath(); g.arc(it.cx, it.cy, it.r, 0, 6.2832); g.clip(); g.fillStyle = gl; g.fillRect(it.cx - it.r, it.cy - it.r, it.r * 2, it.r * 2);
+    g.lineWidth = Math.max(1, it.r * 0.018); g.strokeStyle = "rgba(255,190,90,0.35)"; g.beginPath(); g.arc(it.cx, it.cy, it.r - g.lineWidth / 2, 0, 6.2832); g.stroke(); g.restore();
   }
 
   // follow the picture if the page moves it (menus folding, window resizing)
