@@ -254,7 +254,7 @@ def _save_catalog(c, me: str, b: dict) -> dict:
 
 
 def _money(cents: int, cur: str) -> str:
-    return f"{cents / 100:.2f} {cur}"
+    return f"${cents / 100:.2f}" if cur == "USD" else f"{cents / 100:.2f} {cur}"      # USD reads $15.00; another currency reads 15.00 EUR
 
 
 def _price_hint(c, keys, product: str = "hermit") -> dict:

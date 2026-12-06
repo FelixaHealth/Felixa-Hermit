@@ -89,7 +89,7 @@
       if(typeof i.description==='string'&&i.description){ var sm=document.createElement('small'); sm.textContent=i.description.slice(0,160); t.appendChild(sm); }
       var pr=document.createElement('span'); pr.className='op';
       if(i.key==='analysis'){ cb.checked=true; cb.disabled=true; pr.textContent='Part of every plan'; }
-      else pr.textContent=pc?((pc/100).toFixed(2)+' '+cur+(PER[i.period]?' '+PER[i.period]:'')):'Included';
+      else pr.textContent=pc?((cur==='USD'?'$'+(pc/100).toFixed(2):(pc/100).toFixed(2)+' '+cur)+(PER[i.period]?' '+PER[i.period]:'')):'Included';
       lab.appendChild(cb); lab.appendChild(t); lab.appendChild(pr); fs.appendChild(lab); boxes.push({cb:cb,key:i.key,label:i.label}); n++;
     });
     if(!n) return;

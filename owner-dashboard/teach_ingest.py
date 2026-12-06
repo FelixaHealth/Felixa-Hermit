@@ -97,9 +97,9 @@ def read_window(win: list[dict], engine_key: str, timeout: int = 900, should_sto
             if j["state"] == "done":
                 break
             if j["state"] in ("failed", "error", "cancelled"):
-                raise RuntimeError("the engine could not read a window")
+                raise RuntimeError("Hermit could not read a window")
             if time.time() > end:
-                raise RuntimeError("the engine took too long")
+                raise RuntimeError("Hermit took too long")
             time.sleep(1)
         res = j["result"]
         if not res.get("fem"):
@@ -115,6 +115,9 @@ def read_window(win: list[dict], engine_key: str, timeout: int = 900, should_sto
         _forget(uid)
 
 
+NO_READER = "No reader is available right now. Try again later."      # what a person sees; nothing here names a reader (docs/REQUEST_OPTIONS_API.md rule 1)
+
+
 def choose_readers(use_claude: bool) -> tuple[str, str]:
     """(engine key of reader A, of reader B). Ollama and Claude only when the engine has them; the word rules stand in otherwise. Two word-rule readers teach nothing, so that is an error."""
     engines = {e["key"]: e for e in EC._get("/api/options", 5)["engines"]}
@@ -122,7 +125,7 @@ def choose_readers(use_claude: bool) -> tuple[str, str]:
     a = "ollama" if ok("ollama") else "rules"
     b = "claude_cli" if (use_claude and ok("claude_cli")) else "rules"
     if a == "rules" and b == "rules":
-        raise RuntimeError("No AI reader is available. Start Ollama, or allow Claude, and try again.")
+        raise RuntimeError(NO_READER)
     return a, b
 
 
@@ -232,9 +235,9 @@ def prepare_app_read(msgs: list[dict]) -> dict:
         try:
             ka, _ = choose_readers(False)
         except RuntimeError:
-            raise NoReader("No AI reader is available. Start Ollama and try again.")
+            raise NoReader(NO_READER)
         if ka != "ollama":
-            raise NoReader("No AI reader is available. Start Ollama and try again.")
+            raise NoReader(NO_READER)
     return st
 
 
@@ -300,7 +303,7 @@ def app_read_worker(job: dict, st: dict, agree_share: float = 0.10) -> None:
 
     def timed_out() -> bool:
         if not st["evt"].is_set() and time.time() > deadline:
-            job.update(state="cancelled", error="Claude did not answer in time")
+            job.update(state="cancelled", error="The reading did not finish in time.")
             return True
         return False
     try:

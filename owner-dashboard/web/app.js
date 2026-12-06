@@ -37,6 +37,7 @@ async function load() {
     $('who').textContent = me.email + (me.is_owner ? ' · Platform owner' : ''); $('demo').hidden = !d.demo;
     $('teachlink').hidden = !me.teacher;
     $('licenceslink').hidden = !me.license;
+    $('docslink').hidden = !me.is_owner;
     $('h1').textContent = me.is_owner ? 'All organizations' : 'Your organization';
     $('thTok').hidden = $('thCost').hidden = !me.is_owner;
     const t = d.totals;

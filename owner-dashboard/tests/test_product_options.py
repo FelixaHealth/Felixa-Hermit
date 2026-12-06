@@ -149,7 +149,7 @@ class Mail(Product):
             t = m["body"].lower()
             for w in ("reader", "claude", "anthropic", "ollama", "engine", "invoiced", "what was set up", "slow payer", "internal"): self.assertNotIn(w, t, (prod, w))
             self.assertTrue(m["body"].endswith("If anything does not work, reply to this e-mail.\n\nBest regards,\nThe Felixa Health team\n"))
-            self.assertIn("Price: 29.00 USD per month.", m["body"]) if prod == "phantom" else self.assertIn("Price: 49.00 USD per month.", m["body"])
+            self.assertIn("Price: $29.00 per month.", m["body"]) if prod == "phantom" else self.assertIn("Price: $49.00 per month.", m["body"])
 
     def test_the_link_settings_only_accept_a_single_http_or_https_address(self):
         for bad in ("javascript:alert(1)", "www.example.com", "https://a b", "https://a\nBcc: x@y"): self.assertEqual(config._link(bad), "")

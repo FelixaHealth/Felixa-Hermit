@@ -97,7 +97,7 @@ input:focus-visible,select:focus-visible{outline:2px solid #ffd21f;outline-offse
   function optsGroup(){ var fs=el('fieldset','opts'), boxes=[]; fs.hidden=true; box.appendChild(fs);
     loadOpts().then(function(list){ if(!list||!fs.isConnected) return; fs.appendChild(el('legend','','What would you like to use?'));
       list.forEach(function(o){ var lab=el('label','opt'), cb=el('input'), t=el('span','ot'), pr=el('span','op'); cb.type='checkbox'; t.appendChild(el('b','',o.label)); if(o.desc) t.appendChild(el('small','',o.desc));
-        if(o.key==='analysis'){ cb.checked=true; cb.disabled=true; pr.textContent='Part of every plan'; } else pr.textContent=o.price?((o.price/100).toFixed(2)+' '+o.cur+(o.per?' '+o.per:'')):'Included';
+        if(o.key==='analysis'){ cb.checked=true; cb.disabled=true; pr.textContent='Part of every plan'; } else pr.textContent=o.price?((o.cur==='USD'?'$'+(o.price/100).toFixed(2):(o.price/100).toFixed(2)+' '+o.cur)+(o.per?' '+o.per:'')):'Included';
         lab.appendChild(cb); lab.appendChild(t); lab.appendChild(pr); fs.appendChild(lab); boxes.push({cb:cb,key:o.key,label:o.label}); });
       fs.appendChild(el('p','small','The price shown is for the option on its own. We confirm everything before you pay.')); fs.hidden=false; });
     return {sel:function(){ return boxes.filter(function(b){ return b.cb.checked&&!b.cb.disabled; }); }}; }

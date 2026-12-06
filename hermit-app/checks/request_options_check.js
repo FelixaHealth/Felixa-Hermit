@@ -113,7 +113,7 @@ const texts = (p, f) => p.evaluate(([fs, row, price, title]) => [...document.que
     await step(name + ': the list shows every item with the owner\'s price, "Included" for no price or zero, analysis ticked and fixed, nothing else ticked', async () => {
       M.options = 'ok'; const p = await open(); await f.go(p);
       const r = await texts(p, f); eq(r.map(x => x.t), ITEMS.map(i => i.label), name + ' rows');
-      eq(r.map(x => x.p), ['Part of every plan', 'Included', '15.00 USD per month', '9.00 USD per year', 'Included', '2.50 USD one time', '49.00 USD per month'], 'prices');
+      eq(r.map(x => x.p), ['Part of every plan', 'Included', '$15.00 per month', '$9.00 per year', 'Included', '$2.50 one time', '$49.00 per month'], 'prices');
       eq(r.map(x => x.checked), [true, false, false, false, false, false, false], 'ticked'); eq(r.map(x => x.disabled), [true, false, false, false, false, false, false], 'disabled');
       ok(await p.locator(f.fs + ' legend').textContent() === 'What would you like to use?', 'legend'); ok(/The price shown is for the option on its own\. We confirm everything before you pay\./.test(await p.locator(f.fs).textContent()), 'note');
       eq(await p.evaluate(() => window.__xss), undefined, 'markup in a label ran'); ok((await p.locator(f.fs).textContent()).includes('<img src=x onerror='), 'label markup is not shown as text');
@@ -122,7 +122,7 @@ const texts = (p, f) => p.evaluate(([fs, row, price, title]) => [...document.que
 
     await step(name + ': the list\'s own currency is shown (EUR), and with no currency in the answer the page shows USD', async () => {
       M.currency = 'EUR'; let p = await open(); await f.go(p); eq((await texts(p, f)).map(x => x.p).slice(2, 4), ['15.00 EUR per month', '9.00 EUR per year']); await p.ctx.close();
-      M.currency = null; p = await open(); await f.go(p); eq((await texts(p, f)).map(x => x.p).slice(2, 4), ['15.00 USD per month', '9.00 USD per year']); await p.ctx.close(); M.currency = 'USD';
+      M.currency = null; p = await open(); await f.go(p); eq((await texts(p, f)).map(x => x.p).slice(2, 4), ['$15.00 per month', '$9.00 per year']); await p.ctx.close(); M.currency = 'USD';
     });
 
     await step(name + ': a choice goes in `options` (no analysis), and the confirm names it', async () => {

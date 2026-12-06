@@ -12,6 +12,12 @@ python3 server.py
 ```
 Production: serve behind HTTPS, set `HERMIT_SECURE=1`, `HERMIT_HOST`, `HERMIT_PORT`, `HERMIT_DATA` (database + keys, mode 0600), optional `HERMIT_SECRET`, `HERMIT_INGEST_KEY`. `GET /healthz` for monitoring. Demo data: `HERMIT_DEMO=1`.
 
+## App documentation (owner only)
+`/appdocs.html` shows four pages of the Hermit app's own manual that licensed customers do not see, because they describe how the app reads a chat: Running an analysis, Escalation (FEM), Toxic (TEM) and Pattern Map and Flags. They are shown the way the app shows them to the owner, with the original wording. Only a signed-in owner gets the page (a person who is not signed in is sent to the login page, anyone else gets 404). It works with or without `HERMIT_LICENSE=1`, since it is documentation. A link "App documentation" is in the owner header. The page is static: no script, no inline style, no outside address.
+
+The page and `web/appdocs.css` are generated from the app, so they follow it:
+`NODE_PATH=$(npm root -g) node hermit-app/tools/export_manual_pages.js` writes both files, and `... --check` exits 1 when the files on disk differ from what the app renders now. Run it again whenever `man-run`, `man-fem`, `man-tem` or `man-map` change in `hermit-app/index.html`.
+
 ## Felixa apps send numbers (header `X-Hermit-Key`)
 - `POST /api/usage` `{org_id, workplace, service, calls, tokens_in, tokens_out, model}`; services: hermit_engine (primary), claude_login (testing), word_rules (backup), anthropic_api, openai_api, transcription, file_uploads. `claude_login` is the testing-only Claude login reader (switch `HERMIT_CLAUDE_LOGIN=1`; made-up chats only).
 - `POST /api/stats` `{org_id, workplace, chats, low, medium, high, held, people}`

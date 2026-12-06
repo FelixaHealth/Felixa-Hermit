@@ -59,7 +59,7 @@ const ok = (c, m) => { if (!c) throw new Error(m || 'not true'); };
     eq(M.log.filter(r => r.path === '/api/license/options').map(r => r.product), ['phantom']);
     const rows = await page.$$eval('#opts .opt', ls => ls.map(l => ({ t: l.querySelector('.ot b').textContent, p: l.querySelector('.op').textContent, d: l.querySelector('input').disabled })));
     eq(rows.map(r => r.t), ['New analysis', 'Upload chats', 'Track graphs', 'High Risk', 'PDF reports']);
-    eq(rows.map(r => r.p), ['Part of every plan', 'Included', 'Included', '19.00 USD per month', '9.00 USD per year']); eq(rows.map(r => r.d), [true, false, false, false, false]);
+    eq(rows.map(r => r.p), ['Part of every plan', 'Included', 'Included', '$19.00 per month', '$9.00 per year']); eq(rows.map(r => r.d), [true, false, false, false, false]);
     ok(!/Felixa Phantom/.test(await page.locator('#opts').innerText()), 'the Hermit product row must not be on the Phantom page'); eq(errs, []); await ctx.close();
   });
   await step('a request carries product phantom and the chosen options, and the note under the list names the choice', async () => {
