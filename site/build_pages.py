@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 V = "20261206b"
 NAV = [("escalation", "Escalation model"), ("features", "Features"), ("research", "Research"), ("privacy", "Privacy"), ("library", "Library"), ("blog", "Blog"), ("buy", "Buy")]
 
-GLOBE = """<button id="globe" type="button" aria-label="Request access to Felixa Hermit"><span class="lab">Request access</span><span class="orb"><img src="/assets/master-dial.png" alt="" width="76" height="76"></span></button>"""
+GLOBE = """<button id="globe" type="button" aria-label="Request access to Felixa Hermit"><span class="lab">Request access</span><span class="orb"><img src="/assets/master-globe.webp" alt="" width="76" height="76"></span></button>"""
 
 MODAL = """<div id="rqm" role="dialog" aria-modal="true" aria-labelledby="rq-h"><div class="box"><button class="x" type="button" aria-label="Close">&times;</button>
 <h2 id="rq-h">Request access</h2>
@@ -60,7 +60,7 @@ def layout(slug, title, desc, nav, body):
 <main>
 {body}
 </main>
-<section class="final"><div class="wrap rv"><img class="gl" src="/assets/master-dial.png" alt="" width="120" height="120"><h2>Catch the next conflict <span class="grad">while it is still a mood.</span></h2>
+<section class="final"><div class="wrap rv"><img class="gl" src="/assets/master-globe.webp" alt="" width="120" height="120"><h2>Catch the next conflict <span class="grad">while it is still a mood.</span></h2>
 <p>Request access, bring one real chat, and watch the stages appear message by message. The trial lasts 14 days. Nothing gets deleted when it ends.</p>
 <div class="cta"><a class="btn pri" href="#access" data-request>Request access</a><a class="btn ghost" href="/hermit/buy/">See pricing</a></div></div></section>
 <footer class="foot"><div class="wrap"><div class="cols">
@@ -71,7 +71,6 @@ def layout(slug, title, desc, nav, body):
 </div><p style="margin-top:30px;font-size:14px">&copy; Felixa Health. A stage reads messages. It never judges a person.</p></div></footer>
 {GLOBE}
 {MODAL}
-<script src="/assets/master-globe.js?v={V}" defer></script>
 <script src="/assets/hermit.js?v={V}" defer></script>
 </body>
 </html>
