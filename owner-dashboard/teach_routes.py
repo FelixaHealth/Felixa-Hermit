@@ -395,7 +395,7 @@ def from_app_claude(h, who):
         h._err(400, "The readings are not in the shape the app sends"); return
     with st["lock"]:
         if st["results"] is not None or j.get("state") != "reading" or j.get("step") != "waiting_claude":
-            h._err(409, "This job is not waiting for Claude's readings"); return
+            h._err(409, "This job is not waiting for readings"); return
         sizes = {st["ids"][i]: len(st["wins"][i]) for i in st["new"]}
         parsed = {}
         for r in results:

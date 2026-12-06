@@ -85,8 +85,8 @@ def analyse(org_id, workplace, filename, data, days=None, timeout=1800):
     while True:
         j = _get(f"/api/jobs/{jid}", 10)
         if j["state"] == "done": break
-        if j["state"] in ("failed", "error", "cancelled"): raise RuntimeError("The engine could not read this chat")
-        if time.time() > end: raise RuntimeError("The engine took too long")
+        if j["state"] in ("failed", "error", "cancelled"): raise RuntimeError("Hermit could not read this chat")
+        if time.time() > end: raise RuntimeError("Hermit took too long")
         time.sleep(2)
     r = j["result"]; s = r["summary"]
     lv = {x["level"]: x["count"] for x in r["levels"]}

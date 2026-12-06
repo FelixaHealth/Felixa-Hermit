@@ -86,7 +86,7 @@ class TeachClaude(_Upload):
 
     def test_no_ollama_is_a_clear_409_before_anything_is_sent(self):
         owner = self.sign_in("owner@example.com", self.secret); FakeEngine.state.update(ollama=False)
-        s, d, _ = self.begin(owner); self.assertEqual(s, 409); self.assertIn("No AI reader", d["error"]); self.assertEqual(TR._JOBS, {})
+        s, d, _ = self.begin(owner); self.assertEqual(s, 409); self.assertIn("No reader is available", d["error"]); self.assertEqual(TR._JOBS, {})
 
     def test_too_many_windows_is_refused_with_a_plain_message(self):
         owner = self.sign_in("owner@example.com", self.secret)
@@ -167,7 +167,7 @@ class TeachClaude(_Upload):
     def test_a_job_that_waits_too_long_is_cancelled_with_a_reason(self):
         owner = self.sign_in("owner@example.com", self.secret); I.CLAUDE_WAIT = 0.4
         s, d, _ = self.begin(owner); j = self.wait(d["job_id"], owner)
-        self.assertEqual((j["state"], j["error"]), ("cancelled", "Claude did not answer in time")); self.assertEqual(self.items(), [])
+        self.assertEqual((j["state"], j["error"]), ("cancelled", "The reading did not finish in time.")); self.assertEqual(self.items(), [])
         self.assertEqual(self.claude(owner, d["job_id"], self.read_all(d["windows"]))[0], 409)
 
     def test_cancel_works_while_the_app_is_reading(self):

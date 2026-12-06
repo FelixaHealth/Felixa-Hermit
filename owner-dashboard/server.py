@@ -8,7 +8,7 @@ import auth, config, store, teach_routes
 import contribute, licensing
 
 WEB = os.path.join(config.ROOT, "web")
-PUBLIC = {"licences.js", "licences.css", "reset.html", "reset.js", "account.html", "account.js", "login.html", "login.js", "app.js", "style.css", "favicon.svg", "accept.html", "accept.js", "teach.js", "teach_from_app.js", "teach.css", "teach_dash.js", "teach_lab.js", "teach_lab.css", "teach_play.js", "teach_play.css", "hermit-crab.png", "hermit-logo.png"}
+PUBLIC = {"licences.js", "licences.css", "appdocs.css", "reset.html", "reset.js", "account.html", "account.js", "login.html", "login.js", "app.js", "style.css", "favicon.svg", "accept.html", "accept.js", "teach.js", "teach_from_app.js", "teach.css", "teach_dash.js", "teach_lab.js", "teach_lab.css", "teach_play.js", "teach_play.css", "hermit-crab.png", "hermit-logo.png"}
 TYPES = {"html": "text/html", "css": "text/css", "js": "text/javascript", "svg": "image/svg+xml", "png": "image/png"}
 CSP = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 log = logging.getLogger("hermit")
@@ -131,6 +131,10 @@ class H(BaseHTTPRequestHandler):
             who = self._who()
             if not who: return self._send(302, headers=[("Location", "/login.html")])
             if not teach_routes.can_teach(who): return self._send(404, b"Not found", "text/plain")
+        elif f == "appdocs.html":                                         # the app's own manual pages that licensed customers do not see: owner only, works with or without the licence layer
+            who = self._who()
+            if not who: return self._send(302, headers=[("Location", "/login.html")])
+            if not who[1]: return self._send(404, b"Not found", "text/plain")
         elif f == "licences.html":                                        # the owner's licence page; 404 for everyone else and while the licence layer is off
             who = self._who()
             if not config.LICENSE: return self._send(404, b"Not found", "text/plain")

@@ -11,7 +11,7 @@
 <meta name="hermit-master" content="">
 <meta name="phantom-app" content="">
 <link rel="icon" type="image/png" href="../assets/phantom-favicon.png?v=20261205b">
-<link rel="stylesheet" href="../assets/site.css?v=20261205b">
+<link rel="stylesheet" href="../assets/site.css?v=20261206a">
 </head>
 <body>
 <div class="wrap">
@@ -49,6 +49,7 @@
       <div><label for="f-mail">Your e-mail</label><input id="f-mail" type="email" autocomplete="email" required></div>
       <div class="full"><label for="f-org">Organisation or team</label><input id="f-org" autocomplete="organization" required></div>
       <div class="full"><label for="f-note">What would you use Phantom for? (optional)</label><textarea id="f-note" maxlength="300"></textarea></div>
+      <fieldset class="full opts" id="opts" hidden></fieldset>
       <div class="hp" aria-hidden="true"><label for="f-web">Leave this empty</label><input id="f-web" tabindex="-1" autocomplete="off"></div>
       <div class="full"><button class="btn pri" id="f-go" type="submit">Send my request</button></div>
     </form>
@@ -75,6 +76,29 @@
       return r.json().catch(function(){return {};}).then(function(j){ return {status:r.status,json:j}; });
     });
   }
+  /* the options list (docs/REQUEST_OPTIONS_API.md): read from the master and shown with the owner's prices. The form works without it. */
+  var PER={month:'per month',year:'per year',once:'one time'}, boxes=[], fs=document.getElementById('opts');
+  function showOptions(j){
+    if(!j||!Array.isArray(j.items)) return; var cur=/^[A-Z]{3}$/.test(String(j.currency||''))?j.currency:'USD', n=0; boxes=[]; fs.textContent='';
+    var lg=document.createElement('legend'); lg.textContent='What would you like to use?'; fs.appendChild(lg);
+    j.items.slice(0,20).forEach(function(i){
+      if(!i||typeof i.key!=='string'||!/^[a-z]{2,20}$/.test(i.key)||typeof i.label!=='string'||!i.label) return;
+      var pc=(typeof i.price_cents==='number'&&isFinite(i.price_cents)&&i.price_cents>0)?Math.round(i.price_cents):0;
+      var lab=document.createElement('label'); lab.className='opt'; var cb=document.createElement('input'); cb.type='checkbox';
+      var t=document.createElement('span'); t.className='ot'; var b=document.createElement('b'); b.textContent=i.label.slice(0,80); t.appendChild(b);
+      if(typeof i.description==='string'&&i.description){ var sm=document.createElement('small'); sm.textContent=i.description.slice(0,160); t.appendChild(sm); }
+      var pr=document.createElement('span'); pr.className='op';
+      if(i.key==='analysis'){ cb.checked=true; cb.disabled=true; pr.textContent='Part of every plan'; }
+      else pr.textContent=pc?((cur==='USD'?'$'+(pc/100).toFixed(2):(pc/100).toFixed(2)+' '+cur)+(PER[i.period]?' '+PER[i.period]:'')):'Included';
+      lab.appendChild(cb); lab.appendChild(t); lab.appendChild(pr); fs.appendChild(lab); boxes.push({cb:cb,key:i.key,label:i.label}); n++;
+    });
+    if(!n) return;
+    var p=document.createElement('p'); p.className='optnote'; p.id='opt-note'; p.textContent='The price shown is for the option on its own. We confirm everything before you pay.'; fs.appendChild(p);
+    var sum=document.createElement('p'); sum.className='optnote'; sum.id='opt-sum'; fs.appendChild(sum);
+    fs.addEventListener('change',function(){ var c=chosen(); sum.textContent=c.length?'You chose: '+c.map(function(x){ return x.label; }).join(', ')+'.':''; });
+    fs.hidden=false;
+  }
+  function chosen(){ return boxes.filter(function(b){ return b.cb.checked&&!b.cb.disabled; }); }
   function approved(code){
     var box=document.createElement('div');
     var c=document.createElement('div'); c.className='code'; c.textContent=code; box.appendChild(c);
@@ -98,7 +122,7 @@
   if(!M){
     go.disabled=true; say('bad','Requests are not open yet','Please come back soon, or write to the Felixa team.');
   }else{
-    api('GET','/api/license/config').then(function(x){ if(x.status!==200||!x.json.enabled){ go.disabled=true; say('bad','Requests are not open yet','Please come back soon, or write to the Felixa team.'); } }).catch(function(){});
+    api('GET','/api/license/config').then(function(x){ if(x.status!==200||!x.json.enabled){ go.disabled=true; say('bad','Requests are not open yet','Please come back soon, or write to the Felixa team.'); } else api('GET','/api/license/options?product=phantom').then(function(o){ if(o.status===200) showOptions(o.json); }).catch(function(){}); }).catch(function(){});
     try{ var old=JSON.parse(localStorage.getItem(KEY)||'null'); if(old&&old.id&&old.secret){ go.disabled=true; poll(old); } }catch(e){}
   }
   f.addEventListener('submit',function(e){
@@ -107,7 +131,8 @@
     var name=document.getElementById('f-name').value.trim(), mail=document.getElementById('f-mail').value.trim(), org=document.getElementById('f-org').value.trim(), note=document.getElementById('f-note').value.trim();
     if(!name||!org||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){ say('bad','Please check the form','Your name, a valid e-mail and your organisation are needed.'); return; }
     go.disabled=true; say('','Sending your request','');
-    api('POST','/api/license/request',{name:name,email:mail,org_name:org,note:note,product:'phantom'}).then(function(x){
+    var body={name:name,email:mail,org_name:org,note:note,product:'phantom'}, ch=chosen(); if(ch.length) body.options=ch.map(function(b){ return b.key; });
+    api('POST','/api/license/request',body).then(function(x){
       if(x.status===201&&x.json.request_id){ var r={id:x.json.request_id,secret:x.json.poll_secret}; try{localStorage.setItem(KEY,JSON.stringify(r));}catch(e){} poll(r); }
       else if(x.status===429){ say('bad','Too many requests','Please wait an hour and try again.'); go.disabled=false; }
       else { say('bad','Your request was not sent',(x.json&&x.json.error)||'Please check the form and try again.'); go.disabled=false; }

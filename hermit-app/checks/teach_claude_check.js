@@ -47,7 +47,7 @@ const master = http.createServer((req, res) => {
     M.log.push({ path: u.pathname, body: b });
     if (u.pathname === '/api/teach/from-app') return okj(res, 200, { added: 3, differ: 1, reader_a: 'ollama', reader_b: 'claude', agreed_in_sample: 1, skipped: 1, duplicates: 0 });
     if (u.pathname === '/api/teach/from-app/begin') {
-      if (M.beginStatus !== 202) return bad(res, M.beginStatus, 'No AI reader is available. Start Ollama, or allow Claude, and try again.');
+      if (M.beginStatus !== 202) return bad(res, M.beginStatus, 'No reader is available right now. Try again later.');
       if (b.rights !== true || !Array.isArray(b.messages) || b.messages.length < 4) return bad(res, 400, 'rights and messages needed');
       const ms = b.messages.map(m => ({ who: WHO[m.who] || 'P9', text: String(m.text).replace(/sorry/gi, 'MASKED'), t: String(m.at || '').slice(11, 16) })), wins = [];
       for (let i = 0; i + 4 <= ms.length; i += M.windowSize) wins.push(ms.slice(i, Math.min(ms.length, i + M.windowSize)));
@@ -151,19 +151,19 @@ const waitDone = (page, re) => page.waitForFunction(r => new RegExp(r).test(docu
     resetMaster({ failSecond: true }); const p = await open(); await analysed(p);
     await runApp(p); await waitDone(p, 'Added \\d+ window'); const t = await msgText(p), claude = M.log.find(l => l.path.endsWith('/claude'));
     eq(claude.body.results.map(r => r.id), ['w-0', 'w-2', 'w-3', 'w-4', 'w-5'], 'the second window is left out');
-    ok(/Added 5 windows/.test(t) && /Claude could not read 1 window, so it was left out/.test(t), t); await p.ctx.close();
+    ok(/Added 5 windows/.test(t) && /Hermit could not read 1 window, so it was left out/.test(t), t); await p.ctx.close();
   });
 
   await step('a rate limit stops the run, sends what was read, and says why in plain words', async () => {
     resetMaster({ rateThird: true }); const p = await open(); await analysed(p);
     await runApp(p); await waitDone(p, 'Added \\d+ window'); const t = await msgText(p), claude = M.log.find(l => l.path.endsWith('/claude'));
     eq(claude.body.results.map(r => r.id), ['w-0', 'w-1'], 'only the windows before the limit are sent');
-    ok(/Claude is busy or your usage limit is reached/.test(t) && /The run stopped there/.test(t) && /Added 2 windows/.test(t), t); await p.ctx.close();
+    ok(/Hermit is busy or your usage limit is reached/.test(t) && /The run stopped there/.test(t) && /Added 2 windows/.test(t), t); await p.ctx.close();
   });
 
   await step('the master refusing at the start (no Ollama) is shown and nothing is sent to Claude', async () => {
     resetMaster({ beginStatus: 409 }); const p = await open(); await analysed(p);
-    await runApp(p); await waitDone(p, 'No AI reader is available'); eq((await p.evaluate(() => window.__prompts)).length, 0, 'Claude was asked');
+    await runApp(p); await waitDone(p, 'No reader is available'); eq((await p.evaluate(() => window.__prompts)).length, 0, 'Claude was asked');
     ok(!M.log.some(l => l.path.endsWith('/claude')), 'results sent'); ok(!(await p.locator('#pt-go').isDisabled()), 'button stuck'); await p.ctx.close();
   });
 

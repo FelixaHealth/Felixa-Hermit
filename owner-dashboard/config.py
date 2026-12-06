@@ -37,6 +37,11 @@ APP_ORIGINS = {o.strip().rstrip("/") for o in os.environ.get("HERMIT_APP_ORIGINS
 CONTRIBUTE = os.environ.get("HERMIT_CONTRIBUTE", "0") == "1"
 PUBLIC_URL = os.environ.get("HERMIT_PUBLIC_URL", "http://127.0.0.1:8821").strip().rstrip("/")       # where people reach this dashboard (the tunnel); used in e-mail links
 CONTRIB_ORIGINS = {o.strip().rstrip("/") for o in os.environ.get("HERMIT_CONTRIB_ORIGINS", ",".join(sorted(APP_ORIGINS | {"http://127.0.0.1:8797", "http://localhost:8797"}))).split(",") if o.strip()}
+def _link(v: str) -> str:
+    v = (v or "").strip()
+    return v if v.startswith(("https://", "http://")) and " " not in v and "\n" not in v else ""
+PHANTOM_APP_LINK = _link(os.environ.get("HERMIT_PHANTOM_APP_LINK", ""))   # where a customer opens Felixa Phantom; goes into the approval mail of a Phantom organisation. Empty: the mail has no link line
+APP_LINK = _link(os.environ.get("HERMIT_APP_LINK", ""))      # the address a customer opens the app at; goes into the approval mail. Empty: the mail has no link line
 MASTER_EMAIL = os.environ.get("HERMIT_MASTER_EMAIL", "play@felixagaming.com").strip()
 MAIL_FROM = os.environ.get("HERMIT_MAIL_FROM", "").strip() or MASTER_EMAIL
 SMTP_HOST = os.environ.get("HERMIT_SMTP_HOST", "").strip()                    # empty: outbox mode (nothing is sent; mails are kept in data/outbox for the owner)

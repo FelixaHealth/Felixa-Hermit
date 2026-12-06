@@ -39,6 +39,14 @@ input:focus-visible,select:focus-visible{outline:2px solid #ffd21f;outline-offse
 .ask{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1.5px solid #ffd21f;border-radius:12px;background:rgba(255,210,31,.08);color:#fff2c8}
 .pay{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid rgba(255,154,60,.4);border-radius:10px;padding:10px 12px;background:rgba(255,255,255,.04);color:#e2e6ee;font-size:15.5px}
 .bar{height:10px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9a3c,#ffd21f);transition:width .2s}
+.opts{border:0;margin:6px 0 0;padding:0;min-width:0}
+.opts legend{padding:0;margin:0 0 4px;font-size:15px;font-weight:700;color:#cfd5df}
+.opt{display:grid;grid-template-columns:22px minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:start;min-height:46px;padding:8px 10px;margin:0 0 6px;border:1.5px solid rgba(255,255,255,.22);border-radius:10px;background:rgba(255,255,255,.04);cursor:pointer;font-weight:400;font-size:16px;color:#e7ebf2}
+.opt:focus-within{outline:2px solid #ffd21f;outline-offset:2px}
+.opt input{grid-column:1;grid-row:1;width:22px;height:22px;min-height:0;margin:2px 0 0;accent-color:#ff9a3c}
+.opt .ot{grid-column:2;grid-row:1;min-width:0;overflow-wrap:anywhere}.opt .ot b{display:block;font-size:16px;line-height:1.3;color:#fff}.opt .ot small{display:block;font-size:14px;color:#a7b0be;line-height:1.35}
+.opt .op{grid-column:3;grid-row:1;max-width:11em;text-align:right;font-size:14.5px;color:#fff2c8;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+@media(max-width:520px){.opt{grid-template-columns:22px minmax(0,1fr)}.opt .op{grid-column:2;grid-row:2;max-width:none;text-align:left}}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0}
 </style>
 </head>
@@ -78,6 +86,21 @@ input:focus-visible,select:focus-visible{outline:2px solid #ffd21f;outline-offse
   function field(label,type,val,opts){ opts=opts||{}; var id='f'+(++fid), l=el('label','',label), i=opts.options?el('select'):el('input'); l.setAttribute('for',id); i.id=id; if(opts.options){ opts.options.forEach(function(o){ var op=el('option','',o[1]); op.value=o[0]; i.appendChild(op); }); } else { i.type=type||'text'; if(opts.max) i.maxLength=opts.max; if(opts.auto) i.setAttribute('autocomplete',opts.auto); if(opts.cls) i.className=opts.cls; i.setAttribute('autocapitalize','off'); i.setAttribute('spellcheck','false'); }
     if(val!=null) i.value=val; box.appendChild(l); box.appendChild(i); return i; }
   function msgEl(){ var m=el('div','msg'); m.setAttribute('role','alert'); box.appendChild(m); return function(t,bad){ m.textContent=t||''; m.className='msg'+(bad?' bad':''); }; }
+  /* the options list of the request form (docs/REQUEST_OPTIONS_API.md): read from the master and shown with the owner's prices. The form works without it. */
+  var OPTS=null, PER={month:'per month',year:'per year',once:'one time'};
+  function cleanOpts(j){ if(!j||!Array.isArray(j.items)) return null; var cur=/^[A-Z]{3}$/.test(String(j.currency||''))?j.currency:'USD', out=[];
+    j.items.slice(0,20).forEach(function(i){ if(!i||typeof i.key!=='string'||!/^[a-z]{2,20}$/.test(i.key)||typeof i.label!=='string'||!i.label) return;
+      var pc=(typeof i.price_cents==='number'&&isFinite(i.price_cents)&&i.price_cents>0)?Math.round(i.price_cents):0;
+      out.push({key:i.key,label:i.label.slice(0,80),desc:typeof i.description==='string'?i.description.slice(0,160):'',price:pc,per:PER[i.period]?PER[i.period]:'',cur:cur}); });
+    return out.length?out:null; }
+  function loadOpts(){ if(OPTS) return Promise.resolve(OPTS); return api('GET','options').then(function(r){ if(r.ok&&r.json) OPTS=cleanOpts(r.json); return OPTS; }); }
+  function optsGroup(){ var fs=el('fieldset','opts'), boxes=[]; fs.hidden=true; box.appendChild(fs);
+    loadOpts().then(function(list){ if(!list||!fs.isConnected) return; fs.appendChild(el('legend','','What would you like to use?'));
+      list.forEach(function(o){ var lab=el('label','opt'), cb=el('input'), t=el('span','ot'), pr=el('span','op'); cb.type='checkbox'; t.appendChild(el('b','',o.label)); if(o.desc) t.appendChild(el('small','',o.desc));
+        if(o.key==='analysis'){ cb.checked=true; cb.disabled=true; pr.textContent='Part of every plan'; } else pr.textContent=o.price?((o.cur==='USD'?'$'+(o.price/100).toFixed(2):(o.price/100).toFixed(2)+' '+o.cur)+(o.per?' '+o.per:'')):'Included';
+        lab.appendChild(cb); lab.appendChild(t); lab.appendChild(pr); fs.appendChild(lab); boxes.push({cb:cb,key:o.key,label:o.label}); });
+      fs.appendChild(el('p','small','The price shown is for the option on its own. We confirm everything before you pay.')); fs.hidden=false; });
+    return {sel:function(){ return boxes.filter(function(b){ return b.cb.checked&&!b.cb.disabled; }); }}; }
   function mailOk(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
   function title(t){ box.textContent=''; stopPoll(); var h=el('h1','',t); h.tabIndex=-1; box.appendChild(h); return h; }
   function stopPoll(){ if(poll){ clearInterval(poll); poll=null; } }
@@ -118,11 +141,11 @@ input:focus-visible,select:focus-visible{outline:2px solid #ffd21f;outline-offse
       api('POST','activate',{code:code}).then(function(r){ if(r.ok&&r.json&&r.json.token){ adopt(r.json); return; } act.disabled=false; m(r.status===404?'That code is not valid, or it is used up.':r.status===429?'Too many tries. Wait an hour, then try again.':r.status===0?'Cannot reach the master. Check the connection.':'That did not work (error '+r.status+').',true); }); });
     row.appendChild(act); row.appendChild(btn('Back','',function(){ choose(null,o); })); box.appendChild(row); (o.code?act:ci).focus(); }
   function askForm(o){ title('Set up Hermit'); box.appendChild(el('p','','Tell the master who you are. You get a code once they approve.'));
-    var an=field('Your name','text','',{max:80,auto:'name'}), ae=field('Your e-mail','email','',{max:120,auto:'email'}), ao=field('Organisation','text','',{max:80}), at=field('Note (optional)','text','',{max:300}), m=msgEl(), row=el('div','row'), ask=null;
-    var go=btn('Continue','pri',function(){ var v={name:an.value.trim(),email:ae.value.trim(),org_name:ao.value.trim(),note:at.value.trim()};
+    var an=field('Your name','text','',{max:80,auto:'name'}), ae=field('Your e-mail','email','',{max:120,auto:'email'}), ao=field('Organisation','text','',{max:80}), at=field('Note (optional)','text','',{max:300}), og=optsGroup(), m=msgEl(), row=el('div','row'), ask=null;
+    var go=btn('Continue','pri',function(){ var v={name:an.value.trim(),email:ae.value.trim(),org_name:ao.value.trim(),note:at.value.trim(),opts:og.sel()};
       if(!v.name){ m('Write your name.',true); an.focus(); return; } if(!mailOk(v.email)){ m('Write a valid e-mail.',true); ae.focus(); return; } if(!v.org_name){ m('Write the organisation.',true); ao.focus(); return; }
-      m(''); if(ask) ask.remove(); ask=el('div','ask'); ask.setAttribute('role','alert'); ask.appendChild(el('span','','Send your request for "'+v.org_name+'" to the master?'));
-      var r2=el('div','row'), y=btn('Yes, send it','pri',function(){ y.disabled=true; n2.disabled=true; m('Sending ...'); var body={name:v.name,email:v.email,org_name:v.org_name}; if(v.note) body.note=v.note;
+      m(''); if(ask) ask.remove(); ask=el('div','ask'); ask.setAttribute('role','alert'); ask.appendChild(el('span','','Send your request for "'+v.org_name+'" to the master?'+(v.opts.length?' You chose: '+v.opts.map(function(b){ return b.label; }).join(', ')+'.':'')));
+      var r2=el('div','row'), y=btn('Yes, send it','pri',function(){ y.disabled=true; n2.disabled=true; m('Sending ...'); var body={name:v.name,email:v.email,org_name:v.org_name}; if(v.note) body.note=v.note; if(v.opts.length) body.options=v.opts.map(function(b){ return b.key; });
         api('POST','request',body).then(function(r){ if(r.status===201&&r.json&&r.json.request_id){ put({req:{id:r.json.request_id,secret:r.json.poll_secret,email:v.email}}); waitForm(o); return; } y.disabled=false; n2.disabled=false; ask.remove(); ask=null; m(r.status===429?'Too many requests. Wait a little and try again.':r.status===400?'The master did not accept these details.':r.status===0?'Cannot reach the master. Check the connection.':'That did not work (error '+r.status+').',true); }); }), n2=btn('No, go back','',function(){ ask.remove(); ask=null; go.focus(); });
       r2.appendChild(y); r2.appendChild(n2); ask.appendChild(r2); box.insertBefore(ask,row); y.focus(); });
     row.appendChild(go); row.appendChild(btn('Back','',function(){ choose(null,o); })); box.appendChild(row); an.focus(); }
