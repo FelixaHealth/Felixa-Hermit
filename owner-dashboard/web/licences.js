@@ -185,6 +185,7 @@ $('setupform').addEventListener('submit', ev => {
 });
 function renderRequests(list) {
   const box = $('reqlist'); box.textContent = ''; $('reqcount').textContent = list.filter(r => r.status === 'pending').length || '';
+  list = list.filter(r => r.status !== 'reviewing');   // held requests live in "Waiting for setup" below, not twice
   if (!list.length) box.append(el('p', 'muted', 'No requests yet.'));
   for (const r of list) {
     const row = el('div'), t = el('div', 't');
@@ -210,7 +211,13 @@ function renderWaiting(reqs) {
     const req = reqs.find(r => r.org_id === o.org_id && r.status === 'reviewing'), to = req ? req.email : o.contact_email;
     const row = el('div'), t = el('div', 't'); t.append(el('strong', '', o.org_name), el('div', 'muted', (to || 'no e-mail address') + (req ? ' · asked ' + day(req.ts) : '')));
     const b = el('button', 'primary', 'Set up'); b.type = 'button'; b.addEventListener('click', () => openSetup('org', { ...o, request_email: req ? req.email : '' }));
-    row.append(t, b); box.append(row);
+    const acts = el('div', 'btns'); acts.append(b);
+    if (req) {
+      const no = el('button', 'danger', 'Deny'); no.type = 'button';
+      no.addEventListener('click', () => { if (confirm('Deny the request of ' + req.name + '?\n\nThe organisation waiting for setup is removed.\n\nNothing is e-mailed.')) act(() => api('/api/license/admin/requests/decide', { request_id: req.id, decision: 'deny' }), 'Denied.'); });
+      acts.append(no);
+    }
+    row.append(t, acts); box.append(row);
   }
 }
 function renderEvents(d) {
