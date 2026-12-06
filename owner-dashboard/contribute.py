@@ -498,6 +498,13 @@ def _finish(chat_id: str, state: str, attempts: int, delay: int = 0) -> None:
             c.execute("UPDATE contrib_inbox SET state=?, attempts=?, messages='[]' WHERE chat_id=?", (state, attempts, chat_id))
 
 
+def _prefix_for(install_id: str) -> str:
+    """Chats shared from Phantom go to the Phantom engine's pool (ids phn-), those from Hermit to real:app (ids app-)."""
+    with _db() as c:
+        r = c.execute("SELECT product FROM contrib_installs WHERE install_id=?", (install_id,)).fetchone()
+    return "phn-" if r and r["product"] == "phantom" else "app-"
+
+
 def _run_one(row: dict) -> None:
     import teach_routes as TR
     job = _Job(row["install_id"])
@@ -510,7 +517,7 @@ def _run_one(row: dict) -> None:
         time.sleep(BUSY_WAIT)
     try:
         msgs = json.loads(row["messages"])
-        I.process(job, msgs, False, id_prefix="app-", on_item=lambda item: _link(row["install_id"], item))
+        I.process(job, msgs, False, id_prefix=_prefix_for(row["install_id"]), on_item=lambda item: _link(row["install_id"], item))
         _finish(row["chat_id"], "done", row["attempts"] + 1)
     except I.Cancelled:
         pass                                                              # revoked: the row is already gone
@@ -680,6 +687,9 @@ def complete(h) -> None:
     if row["state"] not in ("leased", "pending"):
         return h._json(409, {"error": "This chat is not waiting for the pull worker"})
     added = skipped = 0
+    if _prefix_for(row["install_id"]) == "phn-":                                # a chat shared from Phantom belongs to the Phantom engine's pool
+        for a in args:
+            a["item_id"] = "phn-" + a["item_id"][4:]
     for a in args:                                                              # T.add_item is the one writer, as in the in-process worker; _link then records it, or removes it again if the install was revoked meanwhile
         ok = T.add_item(**a)
         added += ok; skipped += (not ok)

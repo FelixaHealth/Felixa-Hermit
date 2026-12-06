@@ -139,12 +139,12 @@ def window_id(win: list[dict], prefix: str = "w") -> str:
     return prefix + hashlib.sha256(raw.encode()).hexdigest()[:24]
 
 
-def run(job: dict, name: str, data: bytes, use_claude: bool, agree_share: float = 0.10) -> None:
+def run(job: dict, name: str, data: bytes, use_claude: bool, agree_share: float = 0.10, id_prefix: str = "w") -> None:
     """The import of a file: the engine's file reader, then process(). Raises Cancelled when job["cancel"] is set."""
     job.update(state="reading", step="file")
     f = read_file(name, data)
     job["format"] = f["format"]
-    process(job, f["messages"], use_claude, agree_share)
+    process(job, f["messages"], use_claude, agree_share, id_prefix=id_prefix)
 
 
 def process(job: dict, msgs: list[dict], use_claude: bool, agree_share: float = 0.10, id_prefix: str = "w", on_item=None, sink=None) -> None:

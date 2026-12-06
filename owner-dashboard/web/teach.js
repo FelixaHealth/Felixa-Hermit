@@ -69,6 +69,8 @@ function logo(name, s = 22) {
 const SZ = (() => { try { return Object.assign({ fs: 100, is: 100, open: false }, JSON.parse(localStorage.getItem("teach_size") || "{}"), { open: false }); } catch { return { fs: 100, is: 100, open: false }; } })();
 const S = { size: SZ, list: [], review: false, touched: {}, q: null, classic: localStorage.getItem("teach_classic") !== "0", it: null, progress: null, cur: {}, pick: false, own: { tox: [], hr: [] }, sel: "T", err: "", legend: false, unfold: {}, hist: [], t0: Date.now(), msg: "", me: null, busy: false, tools: true, tdata: null, view: "play", tab: "overview", lab: null, hints: localStorage.getItem("teach_hints") !== "0", lib: null, pat: { q: "", sel: [], focus: null, skipped: {} }, invite: '', add: { open: false, file: null, rights: false, claude: true, job: null, st: null, err: '', timer: null } };
 const KINDS = [MK, EX], KEYS = ["tie", "th"];
+/* Which engine the person is training: Hermit (the crab) or Phantom (the frog). Kept in this browser; the queue, the numbers and an uploaded training set follow it. */
+S.engine = (() => { try { return localStorage.getItem("teach_engine") === "phantom" ? "phantom" : "hermit"; } catch (e) { return "hermit"; } })();
 const LA = (s) => logo(S.it.reader_a, s), LB = (s) => logo(S.it.reader_b, s), LAB = (s) => LA(s) + LB(s);
 const fresh = () => ({ T: [], I: [], E: [], B: [], tox: [], hr: [], de: [], T_react: [] });
 /* Every one of T, I, E and B can repeat while the chat goes back and forth. A reader gives one of each; a teacher can give several. */
@@ -180,7 +182,9 @@ function nextBarHTML(label, step) {
   return `<div class="foldbar nxt"><span class="fl">${ic("none", 20)}<b>${label}</b></span><span class="fa">${n ? n + (n === 1 ? " question" : " questions") + " next" : LAB(18) + " agree"}</span></div>`;
 }
 
+const ENGINE_PATHS = /^\/api\/teach\/(next|list|answer|undo|skip|unskip|pattern|tracks)/;
 async function api(path, body) {
+  if (ENGINE_PATHS.test(path) && !/[?&]engine=/.test(path)) path += (path.includes("?") ? "&" : "?") + "engine=" + S.engine;
   const r = await fetch(path, body === undefined ? { credentials: "same-origin" } : { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (r.status === 401) { location.href = "/login.html"; throw new Error("signed out"); }
   const d = await r.json().catch(() => ({}));
@@ -350,11 +354,19 @@ ${S.size.open ? `<div class="sizep"><span>Text <button class="b chg" data-size="
 }
 
 /* ---------- top bar: the pages (owner), who you are, the theme and Hints switches; then the step rail ---------- */
+function engineStripHTML() {
+  const e = S.engine, card = (k, img, name, sub) => `<button type="button" class="eng${e === k ? " on" : ""}" data-engine="${k}" aria-pressed="${e === k}"><img src="/${img}" alt="" width="44" height="44"><span><b>${name}</b><small>${sub}</small></span></button>`;
+  return `<section class="engine" aria-label="Which engine are you training?"><h2>Which engine are you training?</h2><div class="engrow">${card("hermit", "hermit-crab.png", "Hermit", "Escalation, tension, High Risk")}${card("phantom", "phantom-frog.png", "Phantom", "Tones, Track, High Risk")}</div>
+    <p class="engnote">${e === "phantom" ? "Chats shared by Phantom clients who agreed, and training sets you add, wait here." : "Hermit's own chats and training sets wait here."} What you mark in Empathy, Conflict, Passive-aggressive, Escalation and High Risk teaches both engines.</p></section>`;
+}
+function wireEngine() {
+  document.querySelectorAll("[data-engine]").forEach((b) => (b.onclick = () => { const k = b.dataset.engine; if (k === S.engine) return; try { localStorage.setItem("teach_engine", k); } catch (e) { /* this visit only */ } location.reload(); }));
+}
 function topbar() {
   const m = S.me || {}, cur = (v) => (S.view === v ? ' aria-current="page"' : ""), on = (v) => (S.view === v ? " on" : "");
   const tabs = m.owner ? `<nav class="tabs" aria-label="Teach pages"><a class="tab${on("lab")}" href="#overview"${cur("lab")}>Training Lab</a><a class="tab${on("play")}" href="#rate"${cur("play")}>Rate chats</a><a class="tab${on("dash")}" href="#dashboard"${cur("dash")}>Teaching dashboard</a><a class="tab" href="#play">Play</a></nav>` : `<nav class="tabs" aria-label="Teach pages"><a class="tab on" href="#rate" aria-current="page">Rate chats</a><a class="tab" href="#play">Play</a></nav>`;
   const dark = TeachLab.isDark();
-  return `<div class="topbar"><div class="brand"><span class="dot"></span>Felixa Hermit</div><h1>${S.view === "lab" ? "Training Lab" : S.view === "dash" ? "Teaching dashboard" : "Rate chats"}</h1>${tabs}<span class="sp"></span>${m.rater_id ? `<span class="rid" title="Your rater ID. Your answers are saved under this ID. Your e-mail address stays private.">Rater <b>${esc(m.rater_id)}</b></span>` : ""}<button class="themesw" data-theme-toggle="1" aria-pressed="${dark}" title="Switch between the light and the dark theme">${dark ? "Dark" : "Light"} theme</button><button class="hintsw" role="switch" aria-checked="${S.hints}" data-hints="1" title="Show or hide the pop-up explanations when you point at an icon"><span class="knob"></span><span>${S.hints ? "Hints on" : "Hints off"}</span></button></div>`;
+  return `<div class="topbar"><div class="brand"><span class="dot"></span>Felixa Hermit</div><h1>${S.view === "lab" ? "Training Lab" : S.view === "dash" ? "Teaching dashboard" : "Rate chats"}</h1>${tabs}<span class="sp"></span>${m.rater_id ? `<span class="rid" title="Your rater ID. Your answers are saved under this ID. Your e-mail address stays private.">Rater <b>${esc(m.rater_id)}</b></span>` : ""}<button class="themesw" data-theme-toggle="1" aria-pressed="${dark}" title="Switch between the light and the dark theme">${dark ? "Dark" : "Light"} theme</button><button class="hintsw" role="switch" aria-checked="${S.hints}" data-hints="1" title="Show or hide the pop-up explanations when you point at an icon"><span class="knob"></span><span>${S.hints ? "Hints on" : "Hints off"}</span></button></div>` + engineStripHTML() + (S.me && S.me.owner && S.view !== "dash" ? `<section class="panel addbar">${addHTML()}</section>` : "");
 }
 function stepsHTML() {
   const t = !!S.cur.tie, d = !!S.cur.th, ok = patOk(), set = S.it.my_pattern !== null && S.it.my_pattern !== undefined, sk = !!S.pat.skipped[S.it.id];
@@ -387,7 +399,7 @@ function applyHints(root = document) {
   root.querySelectorAll("[title]:not(.wd)").forEach((e) => { if (!e.getAttribute("aria-label") && !(e.textContent || "").trim()) e.setAttribute("aria-label", e.getAttribute("title")); e.removeAttribute("title"); });
   root.querySelectorAll("svg > title").forEach((e) => e.remove());
 }
-function afterRender() { wireTop(); applyHints($("#app")); }
+function afterRender() { wireTop(); wireEngine(); if (S.me && S.me.owner && S.view !== "dash") wireAdd(); applyHints($("#app")); }
 
 /* ---------- pattern step: which of the engine's patterns does the chat show? Only when the chat has a T, an I and an E. ---------- */
 const tieMarks = () => { const r = S.cur.tie; if (!r) return null; return r.v === "a" ? S.it.a : r.v === "b" ? S.it.b : r.v === "n" ? r.own || {} : {}; };
@@ -525,7 +537,7 @@ function wireAdd() {
   if ($$("#addgo")) $$("#addgo").onclick = async () => {
     A.err = "";
     try {
-      const r = await fetch(`/api/teach/upload?rights=1&claude=${A.claude ? 1 : 0}`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/octet-stream", "X-Filename": A.file.name.slice(0, 120) }, body: A.file });
+      const r = await fetch(`/api/teach/upload?rights=1&claude=${A.claude ? 1 : 0}&engine=${S.engine}`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/octet-stream", "X-Filename": A.file.name.slice(0, 120) }, body: A.file });
       if (r.status === 401) { location.href = "/login.html"; return; }
       const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "The file was not accepted");
       A.job = d.job; A.st = { state: "queued" }; stopPoll(); A.timer = setInterval(poll, 1500); render();

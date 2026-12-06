@@ -193,3 +193,11 @@ progress.pl-prog::-moz-progress-bar,.pl-xpbar progress::-moz-progress-bar{backgr
 .pl-btn[aria-disabled="true"]{opacity:.6}
 @media (max-width:340px){.pl-kinds{grid-template-columns:1fr;margin-left:0;max-width:100%}}
 @media (max-width:420px){.pl-kinds{margin-left:0;max-width:100%}}
+
+/* the engine choice on the Play home, and the shared judgements */
+.pl-eng{margin:10px 0}.pl-eng h2{font-size:14px;margin:0 0 6px}
+.pl-engrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pl-engb{display:flex;align-items:center;gap:8px;text-align:left;border:2px solid rgba(128,128,128,.35);border-radius:14px;background:transparent;padding:8px 10px;cursor:pointer;font:inherit;color:inherit}
+.pl-engb img{width:36px;height:36px;object-fit:contain;flex:none}.pl-engb b{display:block}.pl-engb small{display:block;opacity:.7;font-size:11px}
+.pl-engb.on{border-color:#d4890f}
+.pl-chip.c-empathy{color:#2e9e5b}.pl-chip.c-conflict{color:#d03b3b}.pl-chip.c-passive{color:#b9770e}

@@ -8,7 +8,7 @@ import auth, config, store, teach_routes
 import contribute, licensing
 
 WEB = os.path.join(config.ROOT, "web")
-PUBLIC = {"licences.js", "licences.css", "appdocs.css", "reset.html", "reset.js", "account.html", "account.js", "login.html", "login.js", "app.js", "style.css", "favicon.svg", "accept.html", "accept.js", "teach.js", "teach_from_app.js", "teach.css", "teach_dash.js", "teach_lab.js", "teach_lab.css", "teach_play.js", "teach_play.css", "hermit-crab.png", "hermit-logo.png"}
+PUBLIC = {"licences.js", "licences.css", "appdocs.css", "reset.html", "reset.js", "account.html", "account.js", "login.html", "login.js", "app.js", "style.css", "favicon.svg", "accept.html", "accept.js", "teach.js", "teach_from_app.js", "teach.css", "teach_dash.js", "teach_lab.js", "teach_lab.css", "teach_play.js", "teach_play.css", "hermit-crab.png", "hermit-logo.png", "phantom-frog.png"}
 TYPES = {"html": "text/html", "css": "text/css", "js": "text/javascript", "svg": "image/svg+xml", "png": "image/png"}
 CSP = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 log = logging.getLogger("hermit")
