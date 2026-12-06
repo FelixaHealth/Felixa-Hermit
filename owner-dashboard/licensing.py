@@ -421,6 +421,8 @@ def post(h, p: str) -> None:
             return use(h)
         if p == "/api/license/request":
             return request_access(h)
+        if p == "/api/license/reissue":
+            return reissue(h)
     except C._TooBig:
         return _fail(h, 413, "That is too much to send at once")
     except (ValueError, TypeError, AttributeError):
@@ -529,6 +531,36 @@ def request_access(h) -> None:
         store_audit(c, name, "lic.request", None, rid)
         _event(c, "request", None, f"{name} <{email}> asks for access to {pname(product)} for {org_name}. Request {rid}." + (f" Note: {note}" if note else ""), f"{pshort(product)} access request: {org_name}")
     return _reply(h, 201, {"request_id": rid, "poll_secret": secret})
+
+
+REISSUE_PER_HOUR = 5
+REISSUE_PER_ORG_HOUR = 3
+
+
+def reissue(h) -> None:
+    """A lost code: the person gives the e-mail address they asked with and, when an organisation of that product has it as its contact, a fresh code is mailed there. The answer is the same
+    whether or not there is one, so nobody can use this to find out who is a customer. Nothing is sent for an organisation that still waits for setup."""
+    if _too_many(h, "reissue", REISSUE_PER_HOUR):
+        return _fail(h, 429, "Too many tries. Try again later.")
+    b = _body(h)
+    email = (b.get("email") or "").strip().lower() if isinstance(b.get("email"), str) else ""
+    product = b.get("product", "hermit")
+    if product not in config.PRODUCTS or not EMAIL.fullmatch(email):
+        return _fail(h, 400, "Give a valid e-mail address")
+    with _db(immediate=True) as c:
+        for lic in c.execute("SELECT * FROM licenses WHERE lower(contact_email)=? AND product=? AND setup='ready'", (email, product)).fetchall():
+            recent = c.execute("SELECT COUNT(*) FROM lic_codes WHERE org_id=? AND created>?", (lic["org_id"], _now() - 3600)).fetchone()[0]
+            if recent >= REISSUE_PER_ORG_HOUR:
+                continue                                           # a code mailed three times in the last hour is enough: this keeps the address from being flooded
+            org_name = c.execute("SELECT name FROM orgs WHERE id=?", (lic["org_id"],)).fetchone()["name"]
+            code, _ = _make_code(c, lic["org_id"], 5)
+            who = lic["contact_name"] or "there"
+            body = (f"Hello {who},\n\nYou asked for a new code for {pname(lic)} for {org_name}.\nYour code: {code}\nIt is valid for {CODE_DAYS} days.\n"
+                    "Open the app, choose \"I have a code\" and enter it.\n\nIf you did not ask for this, you can ignore this e-mail.\n")
+            _mail(email, f"Your new {pname(lic)} code", body, "license_code")
+            store_audit(c, "app", "lic.reissue", lic["org_id"], None)
+            _event(c, "activate", lic["org_id"], f"A new code was mailed to the contact of {org_name}.", None)
+    return _reply(h, 200, {"ok": True})
 
 
 def poll_request(h, rid: str) -> None:
