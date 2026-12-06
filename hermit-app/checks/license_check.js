@@ -452,7 +452,7 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
   await step('every option on, and an old answer with no features at all: nothing is hidden, no page is refused', async () => {
     for (const noF of [false, true]) {
       resetMaster(); M.noFeatures = noF; const o = newOrg('Night Owls'); const p = await open(); await withToken(p, o); await gom(p); await waitIdle(p, 900);
-      eq(await p.evaluate(() => document.querySelectorAll('.lc-off').length), 0, 'something is hidden (noFeatures=' + noF + ')'); eq(await p.evaluate(() => (document.getElementById('lc-feat-css') || { textContent: '' }).textContent), '');
+      eq(await p.evaluate(() => document.querySelectorAll('.lc-off').length), 0, 'something is hidden (noFeatures=' + noF + ')'); eq(await p.evaluate(() => (document.getElementById('lc-feat-css') || { textContent: '' }).textContent.replace('#usage .grid.g2{display:none!important}', '')), '');   // the only rule under a licence with every option on: the model and price cards of the Usage page are hidden (docs/REQUEST_OPTIONS_API.md rule 1)
       for (const id of ['radar', 'hermit', 'fem', 'tem', 'dem', 'pmap', 'results', 'deciphier', 'man-chat', 'flow']) { await p.evaluate(i => show(i), id); await p.waitForTimeout(150); ok(await p.evaluate(() => !document.getElementById('lc-toast') || !document.getElementById('lc-toast').classList.contains('on')), 'a toast for ' + id); }
       eq(await p.evaluate(() => Object.values(window.HermitLicense.features()).every(Boolean)), true); eq(p.errors, [], 'page errors'); await p.ctx.close();
     }

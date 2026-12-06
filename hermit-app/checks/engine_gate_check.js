@@ -11,7 +11,8 @@ const MOCK = fs.readFileSync(path.join(__dirname, 'mock_claude.js'), 'utf8');
 const SAMPLE = path.join(ROOT, 'demo', 'sample_chat.txt');
 const SHOTS = process.env.ENGINE_GATE_SHOTS || path.join(os.tmpdir(), 'hermit-engine-gate-shots');
 fs.mkdirSync(SHOTS, { recursive: true });
-const MSG = 'Your plan reads chats with the Hermit engine. Open Hermit with its engine.';
+const MSG = 'Reading chats is not available in this copy of Hermit. Open Hermit from the link in your approval e-mail, or contact us if you need help.';   // names no reader (docs/REQUEST_OPTIONS_API.md rule 1)
+const READER_WORDS = /claude|engine|ollama|anthropic|reader/i;
 
 /* ---------- the fake master ---------- */
 const DAY = 86400, M = { orgs: {}, tokens: {}, log: [], down: false, n: 0 };
@@ -84,9 +85,10 @@ const pmSrc = p => p.evaluate(() => document.getElementById('pm-src').textConten
 async function pmAnalyse(p) { await p.evaluate(() => show('pmap')); await p.waitForTimeout(300); await p.setInputFiles('#pm-file', [SAMPLE]); }
 const claudeCalls = p => p.evaluate(() => (window.__calls || []).length);
 const engOpen = p => p.evaluate(() => { const d = document.getElementById('eng-d'); return !!d && d.open; });
-const engText = p => p.evaluate(() => { const d = document.getElementById('eng-d'); return { title: document.getElementById('eng-t').textContent, plan: (document.getElementById('eng-plan') || {}).textContent || null, visible: [...d.querySelectorAll('form > *')].filter(e => !e.hidden).map(e => e.textContent).join(' | ') }; });
+const engText = p => p.evaluate(() => { const d = document.getElementById('eng-d'); return { title: document.getElementById('eng-t').textContent, plan: (document.getElementById('eng-msg') || {}).textContent || null, visible: [...d.querySelectorAll('form > *')].filter(e => !e.hidden).map(e => e.textContent).join(' | ') }; });
 async function openSettings(p) { await p.click('#sbf-set'); await p.getByRole('menuitem', { name: 'Licence' }).click(); await p.locator('dialog#lc-set[open]').waitFor(); }
 const readerRow = p => p.evaluate(() => { const dts = [...document.querySelectorAll('dialog#lc-set dt')], i = dts.findIndex(x => x.textContent === 'Reader'); return i < 0 ? null : dts[i].nextElementSibling.textContent; });
+const settingsText = p => p.evaluate(() => document.querySelector('dialog#lc-set').innerText);
 const addTeachBox = p => p.evaluate(() => { const w = document.createElement('div'); w.id = 'pt-app-w'; w.innerHTML = '<label><input type="checkbox" id="pt-app"> Read with my Claude login</label>'; document.getElementById('pm-teach').parentNode.appendChild(w); });
 const teachShown = p => p.evaluate(() => getComputedStyle(document.getElementById('pt-app-w')).display !== 'none');
 
@@ -94,14 +96,14 @@ const teachShown = p => p.evaluate(() => getComputedStyle(document.getElementByI
   MASTER = 'http://127.0.0.1:' + await listen(master); APP = 'http://127.0.0.1:' + await listen(appServer);
   browser = await chromium.launch();
 
-  await step('claude_login: the built-in reader works as today, no message, Settings says Reader: Claude login', async () => {
+  await step('claude_login: the built-in reader works as today, no message, Settings names no reader', async () => {
     const p = await open('claude_login'); await gom(p);
     eq(await p.evaluate(() => [window.HermitLicense.reader(), window.HermitLicense.claudeBlocked()]), ['claude_login', false]); ok(await builtin(p), 'built-in reader off');
     eq(await p.evaluate(() => window.__planMsg()), '');
     await pmAnalyse(p); await p.waitForFunction(() => /Live result for/.test(document.getElementById('pm-src').textContent), null, { timeout: 15000 });
     ok(!(await engOpen(p)), 'the engine screen opened'); ok(M.log.some(r => r.path === '/api/license/use'), 'the master was not asked for the use');
     await addTeachBox(p); ok(await teachShown(p), 'Claude-login Teach choice hidden');
-    await openSettings(p); eq(await readerRow(p), 'Claude login'); eq(p.errors, [], 'page errors'); await p.ctx.close();
+    await openSettings(p); eq(await readerRow(p), null); ok(!READER_WORDS.test(await settingsText(p)), 'Settings names a reader: ' + await settingsText(p)); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
 
   await step('engine: the built-in reader is off, the chosen chat shows the plain message and opens the engine screen, nothing is read by Claude, no use is counted', async () => {
@@ -110,7 +112,7 @@ const teachShown = p => p.evaluate(() => getComputedStyle(document.getElementByI
     eq(await p.evaluate(() => window.__planMsg()), MSG);
     const uses0 = M.orgs[p.org.id].uses; await pmAnalyse(p); await p.waitForFunction(() => document.getElementById('eng-d').open, null, { timeout: 8000 });
     ok((await pmSrc(p)).includes(MSG), 'message missing: ' + await pmSrc(p)); eq(await claudeCalls(p), 0, 'Claude was called'); eq(M.orgs[p.org.id].uses, uses0, 'a use was counted');
-    const t = await engText(p); eq(t.plan, MSG); ok(/Open Hermit with its engine/.test(t.title), t.title); ok(!/claude\.ai/i.test(t.visible), 'the screen still sends the person to claude.ai: ' + t.visible); ok(/engine folder|run\.sh/.test(t.visible), 'engine steps missing');
+    const t = await engText(p); eq(t.plan, MSG); ok(t.title === 'Reading chats is not available here', t.title); ok(!READER_WORDS.test(t.visible) && !/run\.sh|claude\.ai/i.test(t.visible), 'the screen names a reader or lists steps: ' + t.visible); ok(/Close/.test(t.visible), 'the Close button is hidden');
     await shot(p, 'engine-screen'); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
 
@@ -121,7 +123,7 @@ const teachShown = p => p.evaluate(() => getComputedStyle(document.getElementByI
     await p.locator('.so-opt').first().click(); await p.waitForTimeout(800);
     eq(await p.locator('#fz-in').count(), 0, 'the Claude upload zone is offered');
     await p.locator('#nf-go').click(); await p.waitForFunction(() => document.getElementById('eng-d').open, null, { timeout: 5000 });
-    const t = await engText(p); eq(t.plan, MSG); ok(!/claude\.ai/i.test(t.visible), 'sends to claude.ai');
+    const t = await engText(p); eq(t.plan, MSG); ok(!READER_WORDS.test(t.visible), 'names a reader: ' + t.visible);
     eq(await claudeCalls(p), 0, 'Claude was called'); eq(p.errors, [], 'page errors'); await p.ctx.close();
     // a chat that is already in the page (added before the plan changed) cannot be read by Claude either: the run step shows the message and counts nothing
     const p2 = await open('claude_login'); await gom(p2);
@@ -135,15 +137,15 @@ const teachShown = p => p.evaluate(() => getComputedStyle(document.getElementByI
     eq(p2.org.uses, uses, 'a use was counted'); eq(await claudeCalls(p2), 0, 'Claude was called by the run step'); await p2.ctx.close();
   });
 
-  await step('engine: Settings says Reader: Hermit engine; the Claude-login Teach choice is hidden', async () => {
+  await step('engine: Settings names no reader; the Claude-login Teach choice is hidden', async () => {
     const p = await open('engine'); await gom(p); await addTeachBox(p); await p.waitForTimeout(400);
-    ok(!(await teachShown(p)), 'Claude-login Teach choice shown'); await openSettings(p); eq(await readerRow(p), 'Hermit engine'); eq(p.errors, [], 'page errors'); await p.ctx.close();
+    ok(!(await teachShown(p)), 'Claude-login Teach choice shown'); await openSettings(p); eq(await readerRow(p), null); ok(!READER_WORDS.test(await settingsText(p)), 'Settings names a reader'); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
 
-  await step('engine_claude: both readers work, Claude login is offered, Settings says both', async () => {
+  await step('engine_claude: both readers work, Claude login is offered, Settings names no reader', async () => {
     const p = await open('engine_claude'); await gom(p); ok(await builtin(p), 'built-in reader off'); eq(await p.evaluate(() => window.__planMsg()), '');
     await pmAnalyse(p); await p.waitForFunction(() => /Live result for/.test(document.getElementById('pm-src').textContent), null, { timeout: 15000 }); ok(!(await engOpen(p)));
-    await addTeachBox(p); ok(await teachShown(p)); await openSettings(p); eq(await readerRow(p), 'Hermit engine and Claude login'); eq(p.errors, [], 'page errors'); await p.ctx.close();
+    await addTeachBox(p); ok(await teachShown(p)); await openSettings(p); eq(await readerRow(p), null); ok(!READER_WORDS.test(await settingsText(p)), 'Settings names a reader'); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
 
   await step('no `engine` in the answer (an old master) and an unknown key: no limit, as today, no Reader line', async () => {
@@ -169,7 +171,7 @@ const teachShown = p => p.evaluate(() => getComputedStyle(document.getElementByI
     const p = await open('engine'); await gom(p); ok(!(await builtin(p)));
     await p.evaluate(() => window.__engineHelp()); eq((await engText(p)).plan, MSG); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
     p.org.engine = 'claude_login'; await p.evaluate(() => window.HermitLicense.check()); await p.waitForTimeout(700); ok(await builtin(p), 'built-in reader not back');
-    await p.evaluate(() => window.__engineHelp()); { const t = await engText(p); eq(t.plan, null); ok(/Open Hermit in claude\.ai to read your chats/.test(t.title), t.title); ok(/claude\.ai/i.test(t.visible), 'claude.ai wording missing'); } await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+    await p.evaluate(() => window.__engineHelp()); { const t = await engText(p); eq(t.plan, MSG, 'the help dialog is one neutral text for every reader'); ok(!READER_WORDS.test(t.visible + ' ' + t.title), 'a reader is named: ' + t.visible); } await p.keyboard.press('Escape'); await p.waitForTimeout(200);
     p.org.engine = 'engine'; await p.evaluate(() => window.HermitLicense.check()); await p.waitForTimeout(700); ok(!(await builtin(p)), 'built-in reader still on');
     await p.evaluate(() => window.__engineHelp()); eq((await engText(p)).plan, MSG); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });

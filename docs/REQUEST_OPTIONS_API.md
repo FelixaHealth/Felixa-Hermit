@@ -57,11 +57,14 @@ Website `site/hermit/index.html`, the app loader `hermit-app/loader/index.html` 
 - The confirm step ("Send your request ...?") lists the chosen options.
 - The selection goes in `options`. Keyboard and screen reader friendly (fieldset + legend, real checkboxes, 44 px targets at 375 px), no sideways scroll at 375 px, ES2018 only.
 
-## 7. The app shows no reader
-- Settings -> Licence: delete the "Reader: ..." row.
-- `window.__planMsg()` (reader `engine`): the text becomes "Reading chats is not available in this copy of Hermit. Open Hermit from the link in your approval e-mail." The engine help dialog under a plan that forces the engine shows that message and no step list, title or subtitle that names the engine or Claude.
-- The ordinary "no engine" help dialog the owner wrote earlier (no plan involved) stays as it is; the owner decides about it separately.
-- Nothing else in `hermit-app/` or `site/` may print the reader key or its name. The owner pages (`owner-dashboard/web`) keep showing the reader: they are the owner's.
+## 7. No screen names or implies the reader (owner decision, widened)
+Customers never choose the reader (the Master always assigns it) and nothing a customer can see may say or imply which one is used: no Claude, claude.ai as the place to read, "Claude login", Anthropic, Ollama, the engine as a reader, "reads on your Mac", "second reader", "word rules, no AI", terminal steps, run.sh, --phone.
+- **One neutral text everywhere a copy cannot read a chat** (the plan message `window.__planMsg()`, the help dialog `#eng-d`, the run-step error, the demo-page notice, the web-search and AI-step "not available" errors): "Reading chats is not available in this copy of Hermit. Open Hermit from the link in your approval e-mail, or contact us if you need help." The dialog has the title "Reading chats is not available here", this text and a Close button. No numbered steps, no subtitle.
+- Settings -> Licence has no "Reader" row.
+- Progress lines, errors, notes, provenance lines and the Teach panel say "Hermit" where they said Claude, and "a service provider" where they said where the text goes ("The chat text is sent to a service provider to be read."): the data-flow notice stays, the name goes. (Owner to confirm this wording is enough for the consent notice.)
+- Under a licence (`window.__readerHidden()`: layer on and the device has a token) the result source lines print "read by Hermit", the per-analysis usage table prints "Hermit", and the Usage page's "Engines and prices" and "About these prices" cards are hidden. The owner's own unlicensed copy keeps the detail.
+- Owner pages (`owner-dashboard/web`) keep showing the reader: they are the owner's.
+- Test: `hermit-app/checks/neutral_wording_check.js` walks Settings, the help dialog, the plan message, the Teach panel, the Usage page, the analysis messages, the source lines, the locked screen and every set-up window with reader keys `claude_login`, `engine`, `engine_claude` and none, and fails on claude, anthropic, ollama, engine, login, word rules, second reader, Mac, run.sh or terminal.
 
 ## 8. The approval mail
 After this change the mail reads (link line only when `HERMIT_APP_LINK` is set):
@@ -109,3 +112,31 @@ No heading, no reader line, no "invoiced by hand".
 - **Mail:** `licensing.READER_NAMES` is deleted (the reader is never printed to a customer). The `Functions:` line never lists `teach`. A one-time price reads "one time".
 - **Existing test edits (mail text changed by contract):** in `tests/test_setup_gate.py` two assertions `assertIn("Hermit engine", mail)` became `assertNotIn`, and the sign-off test looks for `Functions:` instead of the removed heading. No other test changed.
 - **Unverified:** SMTP delivery (outbox mode only); the three client forms (the other builder); a phone (only Chromium at 390 px).
+
+### Notes from the build (clients)
+**Files:** `site/hermit/index.html`, `site/assets/site.css`, `hermit-app/loader/index.html`, `hermit-app/index.html`, `hermit-app/checks/request_options_check.js` (new, 28 steps), `hermit-app/checks/neutral_wording_check.js` (new, 7 steps), `engine_gate_check.js`, `license_check.js`, `teach_claude_check.js` (wording updated). Built copies stay in sync: `site/build_site.sh` and `hermit-app/make_site.sh [--strict]` run clean and the built page, loader and css equal the sources.
+
+**Deviations**
+- The website form has no confirm step, so there the choice shows as a live line "You chose: ..." under the list (`#opt-sum`, not a live region, so a screen reader is not interrupted on every tick). The loader and the in-app dialog list it in their confirm step as written.
+- Row layout (bug fix): a grid. At 521 px and wider: box | title and description | price right-aligned. At 520 px and narrower: box | title and description, the price on its own line under the description, aligned with the text. Identical for every row. A check at 375, 390 and 430 px asserts box top within 6 px of the title top, box left of the text, price under and aligned with the text, for all seven rows of all three forms.
+- Currency fallback is USD (owner decision); the list's own currency is shown as given (tested with EUR).
+- `options` is left out of the request when only `analysis` (always on) is shown, so a request without a choice is byte-for-byte what it was.
+- An item label or description is only ever put on the page as text (a label with markup is shown as text and does nothing; tested).
+- Engine help dialog: the licence layer no longer rewrites it; `engineScreen()` and the `RLAB` label table are gone, `engineHelpWrap` is an empty function kept for its caller.
+- "Deciphier" is kept as the product spelling (also in the catalogue fixture).
+
+**Changed to neutral wording (hermit-app/index.html)**: `#eng-d` (title, subtitle, steps, claude.ai / Mac / `run.sh` / `--phone` text, "sent to Anthropic"); the plan message; the "cannot read this chat here" run-step error; the demo-page notice; "The engine is reading ..."; "Your Claude login is not available here" (4 places); web-search "not connected / reconnect / allow" errors and the "Web off" note (they named claude.ai and Settings, Connectors); progress lines "... with your Claude login..." (4); the research and places notes; the file-picker hint "using your Claude login where needed"; the Run-step note and "Claude read N messages"; the built-in reader's errors, progress and notes ("Claude is reading ...", "is busy", "is not allowed here", "cannot send pictures to Claude", "could not read/prepare ...", "Read by Claude through your Claude login", `built_by`); "Claude writes one" (summary hint); the forecast notice for a chat Claude read; the live-result source line; the Teach panel (both checkboxes, "the two readers run on this computer"); the Teach progress lines; the install tip "the Claude app"; the Deciphier page "needs no Claude login" and "open in claude.ai"; the demo source line "the engine run on". Settings: the "Reader" row is gone. Under a licence: source lines print "read by Hermit", the usage table prints "Hermit", the Usage page price cards are hidden (`#usage .grid.g2`), and the source lines are drawn again once the licence is known.
+
+**Still naming a reader, reachable by a customer: NOT changed, needs the owner's decision**
+1. **Texts sent by the Master** (owner-dashboard, shown in the app's Teach panel): "(N where the two readers (ollama and claude) differ)" in the "Added N windows to the Teach queue" line, and "No AI reader is available. Start Ollama, or allow Claude, and try again."
+2. **The analysis wizard's "Engine" step** (`TABS` ... 'Engine', the radio group `ENG` with Claude Opus/Sonnet/Haiku, Anthropic, Ollama (local) and prices, "Pick one engine", "Choose an engine"). A customer can see and *choose* a reader there, which also conflicts with "customers never choose the reader". Removing it means the step must be pre-satisfied and hidden under a licence: a design change, not a wording change, so I did not make it.
+3. **Documentation pages inside the app** (long prose, about 230 lines across pages such as Escalation model, Toxic (TEM) manual, Deciphier, Pattern Map, Results manual, "How results are generated"): they explain the method and say "the engine", "word rules", "AI reader", "Claude", "Ollama", "Anthropic". They are reachable from the navigation by every user. Rewriting them is a content job; hiding them under a licence is the other option.
+4. Short UI strings that use "engine" for Hermit's own analysis component: "No engine result yet", "The engine did not start reading this source", "The engine did not finish.", "The engine answered N.", "Run an analysis through the engine", "not read: needs the engine", the "Engine" tab label in the wizard, "How the engine words each step".
+5. `APP_LINK` fallback `https://claude.ai/artifact/...` (a link, used when the page is not served over http(s)).
+- Not visible, left alone: code comments, the prompts sent to the AI, the `engine_used` / `meta.engine` data fields.
+
+**What gates the text that stays**: the Teach panel `#pm-teach` is shown when a live analysed chat of 4 or more messages exists and the `teach` option is on; its action needs the owner's signed-in dashboard session at the Teach address (`hermit.teach.url`, default the local dashboard), so a customer can see the panel but cannot complete it. `#pt-app-w` is hidden unless the built-in reader is available and the plan is not `engine`. The Usage page carries an "Admin only" badge but has no gate: any app user can open it. The wizard "Engine" step and the documentation pages have no gate.
+
+**Checks**: `neutral_wording_check.js` is a walk over the surfaces above for each reader key; it walks what a script can reach, it is not a proof about every string in the file (items 2 to 4 are outside it). Its wizard Run-step part is weak: it asserts the text it can reach and does not prove the step was reached.
+
+**Unverified**: real claude.ai (`window.claude`) and a real engine (a mock reader and a stand-in engine page are used), real phones and Safari (Chromium only), screen readers (roles, labels and keyboard are checked, a screen reader was not run), the loader's service worker with the options call on a real host.

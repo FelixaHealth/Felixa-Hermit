@@ -151,14 +151,14 @@ const waitDone = (page, re) => page.waitForFunction(r => new RegExp(r).test(docu
     resetMaster({ failSecond: true }); const p = await open(); await analysed(p);
     await runApp(p); await waitDone(p, 'Added \\d+ window'); const t = await msgText(p), claude = M.log.find(l => l.path.endsWith('/claude'));
     eq(claude.body.results.map(r => r.id), ['w-0', 'w-2', 'w-3', 'w-4', 'w-5'], 'the second window is left out');
-    ok(/Added 5 windows/.test(t) && /Claude could not read 1 window, so it was left out/.test(t), t); await p.ctx.close();
+    ok(/Added 5 windows/.test(t) && /Hermit could not read 1 window, so it was left out/.test(t), t); await p.ctx.close();
   });
 
   await step('a rate limit stops the run, sends what was read, and says why in plain words', async () => {
     resetMaster({ rateThird: true }); const p = await open(); await analysed(p);
     await runApp(p); await waitDone(p, 'Added \\d+ window'); const t = await msgText(p), claude = M.log.find(l => l.path.endsWith('/claude'));
     eq(claude.body.results.map(r => r.id), ['w-0', 'w-1'], 'only the windows before the limit are sent');
-    ok(/Claude is busy or your usage limit is reached/.test(t) && /The run stopped there/.test(t) && /Added 2 windows/.test(t), t); await p.ctx.close();
+    ok(/Hermit is busy or your usage limit is reached/.test(t) && /The run stopped there/.test(t) && /Added 2 windows/.test(t), t); await p.ctx.close();
   });
 
   await step('the master refusing at the start (no Ollama) is shown and nothing is sent to Claude', async () => {
