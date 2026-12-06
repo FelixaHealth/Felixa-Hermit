@@ -10,6 +10,7 @@ from urllib.parse import parse_qs, urlsplit
 import config, store
 import contribute as C
 import mailout as mailer
+import mail_html
 
 log = logging.getLogger("hermit")
 DAY = 86400
@@ -107,17 +108,27 @@ def features_of(lic) -> dict:
     return {k: bool(d.get(k, True)) for k in config.FEATURE_KEYS}
 
 
-def _mail(to: str, subject: str, body: str, kind: str) -> None:
+def _mail(to: str, subject: str, body: str, kind: str, html: str | None = None) -> None:
     def go():
-        mailer.send(to, subject, body, kind)
+        if html:
+            mailer.send(to, subject, body, kind, html=html)
+        else:
+            mailer.send(to, subject, body, kind)
     if SYNC_MAIL:
         go()
     else:
         threading.Thread(target=go, daemon=True).start()
 
 
-def _notify(subject: str, body: str, kind: str) -> None:
-    _mail(config.MASTER_EMAIL, subject, body, kind)
+def _notify(subject: str, body: str, kind: str, html: str | None = None) -> None:
+    _mail(config.MASTER_EMAIL, subject, body, kind, html)
+
+
+def _notify_form(kind: str, subject: str, app: str, heading: str, intro: str, fields: list, button: str, url: str) -> None:
+    """The branded notice to the master for a new form (a workspace set up in the app, or an access request): every field, and a button into Master."""
+    stamp = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())
+    fields = fields + [("Received", stamp)]
+    _notify(subject, mail_html.text(heading, intro, fields, button, url), "license_" + kind, mail_html.render(app, heading, intro, fields, button, url))
 
 
 def _event(c, kind: str, org_id, text: str, notify: str | None = None) -> None:
@@ -423,7 +434,14 @@ def signup(h) -> None:
         token = _new_token(c, org_id, "signup")
         st = status_of(c, org_id)
         store_audit(c, contact, "lic.signup", org_id, email)
-        _event(c, "signup", org_id, f"New workspace set up in the app: {org_name} ({region}), contact {contact} <{email}>.", f"New Hermit workspace: {org_name}")
+        _event(c, "signup", org_id, f"New workspace set up in the app: {org_name} ({region}), contact {contact} <{email}>.")
+        app = mail_html.app_of(b.get("app"))
+        name = mail_html.APPS[app][0]
+        _notify_form("signup", f"New {name.split()[-1]} workspace: {org_name}", app, f"New {name.split()[-1]} workspace",
+                     f"Someone set up a new workspace in {name}. It is on a trial now. Open it in Master to set the account up, approve it and set the price.",
+                     [("Organisation name", org_name), ("Name", contact), ("E-mail", email), ("Region", region), ("First workplace", wp),
+                      ("Organisation ID", org_id), ("Trial ends", time.strftime("%Y-%m-%d", time.gmtime(st["trial_ends"])) if st.get("trial_ends") else "")],
+                     "Open in Master", f"{config.PUBLIC_URL}/licences.html?org={org_id}")
     log.info("license signup %s", org_id)
     return _reply(h, 201, {"org_id": org_id, "token": token, "state": st["state"], "trial_ends": st["trial_ends"], "features": st["features"]})
 
@@ -489,7 +507,13 @@ def request_access(h) -> None:
         rid = "REQ-" + "".join(secrets.choice(CODE_ALPHABET) for _ in range(6))
         c.execute("INSERT INTO lic_requests(id, ts, name, email, org_name, note, secret_hash) VALUES(?,?,?,?,?,?,?)", (rid, _now(), name, email, org_name, note, _thash(secret)))
         store_audit(c, name, "lic.request", None, rid)
-        _event(c, "request", None, f"{name} <{email}> asks for access for {org_name}. Request {rid}." + (f" Note: {note}" if note else ""), f"Hermit access request: {org_name}")
+        _event(c, "request", None, f"{name} <{email}> asks for access for {org_name}. Request {rid}." + (f" Note: {note}" if note else ""))
+        app = mail_html.app_of(b.get("app"))
+        short = mail_html.APPS[app][0].split()[-1]
+        _notify_form("request", f"{short} access request: {org_name}", app, f"New {short} access request",
+                     f"Someone asked for access to {mail_html.APPS[app][0]}. Review it in Master: approve it to create the organisation and send the code, or deny it.",
+                     [("Organisation name", org_name), ("Name", name), ("E-mail", email), ("Note", note), ("Request ID", rid)],
+                     "Review in Master", f"{config.PUBLIC_URL}/licences.html?req={rid}")
     return _reply(h, 201, {"request_id": rid, "poll_secret": secret})
 
 
