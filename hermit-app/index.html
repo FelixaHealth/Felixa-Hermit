@@ -2706,6 +2706,8 @@ div[style*='70px 64px 1fr auto']>span:nth-child(3){white-space:nowrap;overflow:h
 #flow .an-kc[aria-checked=true] .an-kt b::after{content:"\00a0\2713"}
 #flow .an-kn{margin:0 0 6px;font-size:14px}
 #flow .an-kindbox[hidden]{display:none}
+#connect #source[data-kind=live] #so-tabs,#connect #source[data-kind=live] #so-info{display:none}#connect #source[data-kind=live] #so-lists>.so-sec:last-child{display:none}#connect .an-radio{display:none}
+@media(max-width:700px){#connect #source .so-home .so-opt{flex-wrap:wrap}#connect #source .so-home .so-opt>span:nth-child(2){flex:1 1 calc(100% - 90px)!important;min-width:0}#connect #source .so-home .so-tag{margin:0 0 0 auto}#connect #source .so-home .so-opt{padding:14px}}
 #flow #source[data-kind=none] .so-home,#flow #source[data-kind=none] #so-lists{display:none}
 #flow #source[data-kind=live] #so-tabs,#flow #source[data-kind=live] #so-info{display:none}
 #flow #source[data-kind=live] #so-lists>.so-sec:last-child{display:none}
@@ -3881,6 +3883,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
   <button class="nv nvplus" data-s="flow" data-title="New analysis" type="button" aria-label="New analysis" title="New analysis"><svg class="wpic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-6M11 20V6M17 20v-9M3 21h18"/></svg>Analysis<span class="plus" aria-hidden="true">+</span></button>
   <button class="grp grpbtn g-live" id="lv-fold" type="button" aria-expanded="true" aria-controls="lv-items"><svg class="wpic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/></svg>Live<span class="chev" aria-hidden="true">&#9656;</span></button>
   <div id="lv-items">
+  <button class="nv" data-s="connect" data-title="Connect"><i class="dot d-s1"></i>Connect</button>
   <button class="nv" data-s="radar"><svg class="nic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg><i class="dot d-s1"></i>Radar</button>
   
   </div>
@@ -4035,6 +4038,12 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
 
 <!-- FEM -->
 <!-- SOURCE -->
+<!-- CONNECT: live chats -->
+<section id="connect" class="hide" aria-label="Connect a live chat">
+  <div class="top"><h1>Connect</h1></div>
+  <p class="muted" style="margin:0 0 10px">Connect a chat that is happening now: your app through the API, or a Twitch channel. Connected chats show in Radar.</p>
+  <div class="card" id="cn-host" style="padding:10px"></div>
+</section>
 <!-- ANALYTICS WORKFLOW -->
 <section id="flow" class="hide" aria-label="Analytics window">
   <div id="source" class="an-srcwrap" hidden>
@@ -4718,6 +4727,7 @@ function manUp(id){
  upb.onclick=()=>inp.click(); inp.onchange=()=>{ take(inp.files[0]); inp.value=''; }; rst.onclick=()=>{ window.OVH.ask(rst,'after','Restore the built-in manual? The file you uploaded is removed from this page.','Restore',()=>{ manDel(id); REFON[id]=false; paint('Built-in manual restored.'); },{tag:'div',no:'Keep',focus:rst}); };
  sec.ondragover=e=>{ e.preventDefault(); sec.classList.add('man-drag'); }; sec.ondragleave=e=>{ if(e.target===sec) sec.classList.remove('man-drag'); }; sec.ondrop=e=>{ e.preventDefault(); sec.classList.remove('man-drag'); take(e.dataTransfer.files[0]); };
  paint(); }
+const _showC=show; show=function(id){ _showC(id); if(id==='connect'&&window.CONNECT) window.CONNECT(document.getElementById('cn-host')); else if(window.ANBACK) window.ANBACK(); };
 const _dman=drawManual; drawManual=function(id){ const bar=document.querySelector('#manual .man-up'); if(bar) bar.remove(); const sc=document.getElementById('manual'); sc.ondragover=sc.ondragleave=sc.ondrop=null; document.getElementById('man-b').classList.remove('man-wide'); _dman(id); if(UPM.has(id)) manUp(id); };
 
 function show(id){ if(id==='moderation'){ show('radar'); return; } if(id==='hr'){ show('temtrac'); const c=document.getElementById('hr-card'); if(c) c.scrollIntoView(); return; } if(id==='source'){ show('flow'); if(window.ANOPEN) window.ANOPEN(0); return; } if(MOVED[id]){ show('overview'); const t=document.getElementById(id); if(t){ ovfSet(t.closest('.ovf'),true); t.scrollIntoView(); } return; } const real=RES[id]?'results':(MANS[id]?'manual':id); if(id==='patterns') setTimeout(()=>{ try{OLD.drawPending(); window.dispatchEvent(new Event('resize'));}catch(e){} },30); $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==real)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===(id==='setup'?'overview':id))); if(WP.includes(id)) wpFold(true); if(['profiles','hermit'].includes(id)) hmFold(true); if(['reports','results','insights','fem','traction','patterns','flags','tem','temtrac','hr','dem','demtrac'].includes(id)) rpFold(true); if(['fem','traction'].includes(id)) rfFold(true); if(['tem','temtrac','hr'].includes(id)) rmFold(true); if(['dem','demtrac'].includes(id)) rdFold(true); if(id==='bpt'||id==='deciphier'||MANS[id]) apFold(true); if(MANS[id]) mnFold(true); if(id==='radar'||id==='moderation') lvFold(true);
@@ -7801,7 +7811,7 @@ show('radar');
   const LIVEK=['api','discord','twl'];
   let st, idx=0, timers=[], tablist, panel, dyn, foot, kindBox;
 
-  const fresh=()=>({fold:'',src:null,kind:null,calc:false,sensOpen:false,more:false,win:'all',from:'',to:'',pop:false,ch:CH.slice(),vol:0,volTouched:false,eng:cheapestPaid(),age:START.age,env:START.env,lv:'Normal',lvManual:false,reason:'',saved:null,confirm:false,ev:null,evf:null,evOpen:{},seen:{},an:{fem:1,tem:1,dem:1,pred:1,hr:1},prog:null,live:null});
+  const fresh=()=>({fold:'',src:null,kind:'up',calc:false,sensOpen:false,more:false,win:'all',from:'',to:'',pop:false,ch:CH.slice(),vol:0,volTouched:false,eng:cheapestPaid(),age:START.age,env:START.env,lv:'Normal',lvManual:false,reason:'',saved:null,confirm:false,ev:null,evf:null,evOpen:{},seen:{},an:{fem:1,tem:1,dem:1,pred:1,hr:1},prog:null,live:null});
   const getSrc=()=>window.SRC?window.SRC.all():[];
   const cur=()=>getSrc().find(r=>r.id===st.src);
   const connOf=r=>r.conn||(r.st==='Live'?'connected':r.st==='Waiting'?'connecting':'disconnected');
@@ -8381,12 +8391,12 @@ show('radar');
     document.addEventListener('dragleave',e=>{ if(!e.relatedTarget) clr(); }); document.addEventListener('drop',clr); })();
   function paintKind(){
     kindBox.textContent='';
-    const g=h('div',{class:'an-kind',role:'radiogroup','aria-label':'Where the chat comes from'});
-    KINDS.forEach(k=>{ const ic=h('span',{class:'an-ki an-ki-'+k[0],'aria-hidden':'true'}); ic.innerHTML=window.SRC.ic(k[0]);
-      g.append(h('button',{type:'button',class:'an-kc',role:'radio','aria-checked':st.kind===k[0],'data-fk':'kind-'+k[0],onclick:()=>setKind(k[0])},ic,h('span',{class:'an-kt'},h('b',{text:k[1]}),h('span',{text:k[2]}),h('span',{class:'an-ks',text:k[3]})))); });
-    group(g,'.an-kc',true);
-    kindBox.append(g,h('p',{class:'note an-kn',text:!st.kind?'Choose one to see your sources.':st.kind==='live'?'Pick the live chat to read, or connect one. Add more chats one at a time. One chat per analysis.':'Pick the file to read, or add one. Add more files one at a time. One file per analysis.'}));
+    kindBox.append(h('p',{class:'note an-kn',text:'Pick the file to read, or add one. Add more files one at a time. One file per analysis. Live chats are connected under Live, Connect.'}));
   }
+  /* the source list is one element: the analysis window and the Connect page take turns holding it */
+  function attachSrc(){ const body=kindBox.parentNode; if(SRCEL.parentNode!==body) body.append(SRCEL); if(SRCEL.dataset.kind!=='up') window.SRC.home('up'); }
+  window.ANBACK=()=>{ if(tablist&&SRCEL.parentNode!==kindBox.parentNode){ paintPanel(); window.SRC.refresh(); } };
+  window.CONNECT=host=>{ if(!host) return; host.append(SRCEL); SRCEL.hidden=false; SRCEL.dataset.kind='live'; window.SRC.home('live'); window.SRC.refresh(); renderLive(); };
 
   /* ---- keyboard: arrows move, Enter or Space activate (native for buttons) ---- */
   function rove(list,i,e,select){
@@ -8432,7 +8442,7 @@ show('radar');
   window.ANOPEN=i=>{ if(!tablist) return; go(i); };
   function paintPanel(){
     const fk=document.activeElement&&panel&&panel.contains(document.activeElement)?document.activeElement.dataset.fk:null;
-    st.live=null; syncLv();
+    st.live=null; syncLv(); attachSrc();
     panel.className='an-panel an-c-'+TABS[idx][1]; panel.setAttribute('aria-labelledby','an-t'+idx);
     dyn.textContent=''; SRCEL.hidden=idx!==0; SRCEL.dataset.kind=st.kind||'none'; dyn.hidden=idx===0; kindBox.hidden=idx!==0; if(idx===0) paintKind();
     if(idx>0) dyn.append.apply(dyn,[null,panelTime,panelEngine,panelSens,panelRun][idx]());
