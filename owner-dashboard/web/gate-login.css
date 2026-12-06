@@ -1,4 +1,6 @@
 html,body{height:100%;margin:0}
+html{background:#0E0B06}
+body{min-height:100vh;min-height:100dvh;box-sizing:border-box}
 body{display:grid;place-items:center;overflow:auto;padding:20px 0;color:#F6F1E6;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(700px 420px at 50% 8%,rgba(252,162,3,.26),transparent 70%),radial-gradient(500px 300px at 50% 100%,rgba(255,194,26,.07),transparent 70%),linear-gradient(180deg,#241A0D,#0E0B06 70%)}
 main{width:min(370px,calc(100vw - 32px));text-align:center}
 .logo{display:block;width:220px;height:auto;margin:0 auto 4px}
