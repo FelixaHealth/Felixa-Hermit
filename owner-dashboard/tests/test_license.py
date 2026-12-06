@@ -621,6 +621,26 @@ class Notices(Base):
         lock = next(m for m in sent if m[1] == "Hermit licence locked: Lock Co")
         self.assertIn(f"/licences.html?org={o['org_id']}", lock[2]); self.assertIn("Locked at", lock[2])
 
+    def test_phantom_forms_get_phantom_mails_in_green_from_the_phantom_sender(self):
+        sent, real, keep = [], mailer.send, (config.PHANTOM_MAIL_FROM, config.PHANTOM_URL)
+        mailer.send = lambda to, subject, body, kind="notice", html=None, sender=None: sent.append((to, subject, html, sender)) or "ok"
+        config.PHANTOM_MAIL_FROM, config.PHANTOM_URL = "Felixa Phantom <phantom@felixa.example>", "https://phantom.example"
+        try:
+            s, r, _ = self.call("POST", "/api/license/request", {"name": "Pip", "email": "pip@example.com", "org_name": "Pip Guild", "app": "phantom"})
+            reqs = self.call("GET", "/api/license/admin/requests", headers=self.owner())[1]["requests"]
+            self.assertEqual(next(x for x in reqs if x["id"] == r["request_id"])["app"], "phantom")
+            s, d, _ = self.call("POST", "/api/license/admin/requests/decide", {"request_id": r["request_id"], "decision": "approve"}, headers=self.owner()); self.assertEqual(s, 200, d)
+            o = self.signup(name="Frog Co", app="phantom"); self.status(o["token"]); self.admin_set(o["org_id"], suspended=True); self.status(o["token"])
+            h = self.signup(name="Shell Co"); self.status(h["token"]); self.admin_set(h["org_id"], suspended=True); self.status(h["token"])
+        finally:
+            mailer.send = real; config.PHANTOM_MAIL_FROM, config.PHANTOM_URL = keep
+        code = next(m for m in sent if m[0] == "pip@example.com")
+        self.assertEqual((code[1], code[3]), ("Your Felixa Phantom access is approved", "Felixa Phantom <phantom@felixa.example>"))
+        for v in ("phantom-logo.png", "#6ee7a0", "https://phantom.example", "Open Felixa Phantom", d["code"]): self.assertIn(v, code[2])
+        self.assertNotIn("#FFC83A", code[2])
+        lock = next(m for m in sent if m[1] == "Phantom licence locked: Frog Co"); self.assertIn("phantom-logo.png", lock[2]); self.assertIsNone(lock[3])
+        lock = next(m for m in sent if m[1] == "Hermit licence locked: Shell Co"); self.assertIn("#FFC83A", lock[2]); self.assertNotIn("#6ee7a0", lock[2])
+
     def test_no_text_of_a_chat_can_be_sent(self):
         d = self.signup(); s, r, _ = self.use(d["token"], 1, ref="r", messages=[{"who": "A", "text": "secret words"}])
         with L._db() as c: dump = json.dumps([[tuple(x) for x in c.execute("SELECT * FROM " + t)] for t in ("lic_use", "lic_events", "lic_requests", "lic_installs", "licenses")])
