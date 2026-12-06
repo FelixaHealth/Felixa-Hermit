@@ -2,28 +2,27 @@
   "name": "Felixa Master",
   "short_name": "Felixa Master",
   "description": "Felixa Master: the owner's control room.",
-  "id": "/",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "lang": "en",
   "background_color": "#070605",
   "theme_color": "#070605",
   "icons": [
     {
-      "src": "/icons/master-v2-192.png",
+      "src": "icons/master-v2-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/master-v2-512.png",
+      "src": "icons/master-v2-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/master-v2-maskable-512.png",
+      "src": "icons/master-v2-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

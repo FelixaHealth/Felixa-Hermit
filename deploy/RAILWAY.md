@@ -47,6 +47,19 @@ You do not need to buy a domain. Keep `felixahealth.com` where it is (Squarespac
 6. Do not remove and re-add a domain without need: Railway can change the value it asks for, and the record must match the newest one.
 The Hobby plan allows 2 custom domains per service, which is exactly these two. Master moved from hermit. to master.: remove the old hermit. domain in Railway first (it frees the slot), then add master.
 
+## E3. Master at www.felixahealth.com/master
+
+The website service passes everything under `/master` to Hermit Master, so the owner opens Master at `https://www.felixahealth.com/master`. Master's API stays at `https://master.felixahealth.com`: installed Hermit apps (licence, sharing) and the Mac pipeline keep using that address unchanged.
+
+1. Make one long random secret (for example `openssl rand -hex 32`).
+2. Hermit Master service, Variables: `HERMIT_PROXY_SECRET` = the secret, `HERMIT_PUBLIC_URL` = `https://www.felixahealth.com/master`, `HERMIT_PASSKEY_DOMAIN` = `felixahealth.com`.
+3. Website service (Felixa-Hermit), Variables: `HERMIT_PROXY_SECRET` = the same secret, `HERMIT_MASTER_UPSTREAM` = `https://master.felixahealth.com`. Keep `HERMIT_MASTER_ADDRESS` as it is.
+4. Open `https://www.felixahealth.com/master`, sign in, add Face ID again under Settings if your passkey was made before `HERMIT_PASSKEY_DOMAIN` was set.
+5. Only then, Hermit Master service: `HERMIT_CANONICAL_URL` = `https://www.felixahealth.com/master`. Page visits to master.felixahealth.com now go to the new address (308); `/api/...` is never redirected.
+
+Undo: remove `HERMIT_CANONICAL_URL` and master.felixahealth.com works as before.
+
+
 ## F. First sign-in
 Open `https://master.felixahealth.com`. In Railway open Deployments, View logs, and find the line "Owner ... created". It holds `secret=` followed by letters. In your authenticator app choose "enter a setup key", use your e-mail as the name and those letters as the key. Sign in with your e-mail, password and the six-digit code. Then delete `HERMIT_OWNER_PASSWORD` from the variables.
 

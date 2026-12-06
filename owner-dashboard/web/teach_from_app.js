@@ -23,10 +23,10 @@
   async function start(ev, m) {
     if (busy) return; busy = true;
     try {
-      const s = await call("/api/teach/from-app", { rights: m.rights === true, claude: m.claude === true, messages: m.messages });
+      const s = await call("api/teach/from-app", { rights: m.rights === true, claude: m.claude === true, messages: m.messages });
       say("Reading the chat ...");
       for (let i = 0; i < 7200; i++) {
-        const j = await call("/api/teach/upload/" + s.job);
+        const j = await call("api/teach/upload/" + s.job);
         if (j.state === "done") { say("Done. Added " + j.added + " window" + (j.added === 1 ? "" : "s") + ". You can close this tab or "); const a = document.createElement("a"); a.href = "#rate"; a.textContent = "open the Training Lab"; box.appendChild(a); back(ev, { state: "done", job: j }); return; }
         if (j.state === "failed") throw new Error(j.error || "The readers could not finish.");
         if (j.state === "cancelled") throw new Error("The import was cancelled.");
@@ -43,7 +43,7 @@
   });
   (async () => {
     try {
-      const me = await call("/api/teach/me");
+      const me = await call("api/teach/me");
       if (!me.owner) throw new Error("Only the owner can add to the Training Lab queue.");
       origins = me.app_origins || [];
       for (const o of origins) { try { window.opener.postMessage({ type: "hermit-teach-ready" }, o); } catch (e) { /* not that origin */ } }
