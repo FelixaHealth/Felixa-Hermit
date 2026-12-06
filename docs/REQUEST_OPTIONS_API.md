@@ -23,11 +23,11 @@ Items, in this order, with the plain label shown to the customer and a one-line 
 | `results` | Results and Insights | Summaries of what a chat showed. |
 | `predictive` | Predictive forecast | A forecast of the next stretch of a chat. |
 | `tension` | Tension layer | A view of where tension builds. |
-| `decipher` | Decipher | Plain-language reading of what a message means. |
+| `decipher` | Deciphier | Plain-language reading of what a message means. |
 | `chat` | Felixa Chat | Talk through a chat with Felixa. |
 | `phantom` | Felixa Phantom | The second Felixa app. |
 
-`teach` ("Sharing chats for training") is not an option a customer picks: it stays in the owner's switches and is not in the catalogue. `analysis` is always included and not selectable. The label `Deciphier` in `licensing.FEATURE_LABELS` is a typo for `Decipher` and is corrected where customers can read it (the mail), if the app's own label says Decipher.
+`teach` ("Sharing chats for training") is not an option a customer picks: it stays in the owner's switches and is not in the catalogue. `analysis` is always included and not selectable. "Deciphier" is the product's own spelling (the app uses it): keep it everywhere.
 
 Each item has, set by the owner:
 - `offered` (bool, default true): shown on the request form.
