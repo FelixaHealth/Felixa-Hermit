@@ -7342,9 +7342,10 @@ show('radar');
     if(!url){ msg.style.color='var(--bad)'; msg.textContent='Paste a link first.'; return; }
     btn.disabled=true; msg.style.color=''; msg.textContent='Reading the comments… this can take a minute.';
     try{
+      if(REAL&&(pick==='yt'||pick==='rd')){ await loadKeys(); if(!KEYSTATE[pick==='yt'?'youtube':'reddit']) await pullKey(pick); }
       const r=await fetch('/api/sources/scrape',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,site:{yt:'youtube',rd:'reddit',tw:'twitch'}[pick]})});
       let j=null; try{ j=await r.json(); }catch(e){}
-      if(!r.ok||!j||!j.id){ msg.style.color='var(--bad)'; msg.textContent=(j&&j.message)||'That did not work. Try again.'; if(r.status===503){ const b=document.createElement('button'); b.className='so-btn sm'; b.style.marginLeft='8px'; b.textContent='Open Keys'; b.onclick=openKeys; msg.appendChild(b); } btn.disabled=false; return; }
+      if(!r.ok||!j||!j.id){ msg.style.color='var(--bad)'; msg.textContent=(j&&j.message)||'That did not work. Try again.'; if(r.status===503){ const b=document.createElement('button'); b.className='so-btn sm'; b.style.marginLeft='8px'; b.textContent='Keys'; b.onclick=openKeys; msg.appendChild(b); } btn.disabled=false; return; }
       if(rep&&rep.real){ try{ await fetch('/api/sources/'+rep.real,{method:'DELETE'}); }catch(e){} S=S.filter(x=>x!==rep); }
       S.push(fromServer(j)); flt='All'; list(); closeAll();
     }catch(e){ msg.style.color='var(--bad)'; msg.textContent='Felixa Hermit could not be reached.'; btn.disabled=false; }
@@ -7688,8 +7689,8 @@ show('radar');
       if(pick==='voice') h=REAL?fileZone('Drop a voice recording here or choose it','Turned into text on this computer. The sound is not saved.',pick,rep):drop('Drop a voice recording here or choose it','Turned into text on this computer. The sound is not saved.');
       if(pick==='dl') h=steps(['Open <b>Terminal</b>: press <kbd>&#8984;</kbd> <kbd>Space</kbd>, type <b>Terminal</b>, press <kbd>Return</kbd>.','Press <b>Copy</b> below. Click in Terminal, press <kbd>&#8984;</kbd> <kbd>V</kbd>, then <kbd>Return</kbd>.','Drag <b>chat.db</b> from your Desktop into the box.'])+'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0"><span class="so-code" id="dl-cmd">cp ~/Library/Messages/chat.db ~/Desktop/</span><button class="so-btn sm" id="dl-copy">Copy</button></div>'+fileZone('Drop chat.db here','Or a Decipher Lab export (JSON or CSV)',pick,rep)+'<details class="so-fix"><summary>Terminal says &ldquo;Operation not permitted&rdquo;?</summary><ol><li>Open <b>System Settings</b> &rsaquo; <b>Privacy &amp; Security</b> &rsaquo; <b>Full Disk Access</b>.</li><li>Turn on <b>Terminal</b>.</li><li>Quit Terminal (<kbd>&#8984;</kbd> <kbd>Q</kbd>) and open it again.</li><li>Paste the line again and press <kbd>Return</kbd>.</li></ol></details>';
       if(pick==='twl') h=`<label class="k" for="tw-ch" style="display:block;font-size:15px;margin:0 0 4px">Channel</label><input class="so-in" id="tw-ch" placeholder="channel name" autocomplete="off" aria-label="Twitch channel"><div class="so-hint" id="lv-miss" style="margin:4px 2px 0">Enter the channel name to connect.</div>`;
-      if(pick==='yt') h=link('Paste a YouTube video link','Public comments only.');
-      if(pick==='rd') h=link('Paste a Reddit thread link','Public threads only.');
+      if(pick==='yt') h=link('Paste a YouTube video link','Public comments only.')+'<div class="so-hint" id="mk-st" style="margin:6px 2px 0"></div>';
+      if(pick==='rd') h=link('Paste a Reddit thread link','Public threads only.')+'<div class="so-hint" id="mk-st" style="margin:6px 2px 0"></div>';
       if(pick==='tw') h=link('Paste a Twitch video link','Public chat of a past broadcast only.');
       const lbl=rep?'Replace':['api','discord','twl'].includes(pick)?'Connect':['yt','rd','tw'].includes(pick)?'Start':'Add';
       const fileKind=(REAL&&['text','voice','dl'].includes(pick))||pick==='dl'||pick==='text';
@@ -7699,6 +7700,7 @@ show('radar');
       if($('tx-ta')){ const ta=$('tx-ta'), btn=$('tx-add'); ta.oninput=()=>{ btn.disabled=!ta.value.trim(); };
         btn.onclick=()=>{ if(REAL||window.__builtinOk) uploadFile(new File([ta.value],'Pasted text.txt',{type:'text/plain'}),'text',S.find(x=>x.id===rep),$('tx-body')); else if($('nf-go')){ lastPaste=true; $('nf-go').click(); } }; }
       bindZone(pick,S.find(x=>x.id===rep));
+      if($('mk-st')) keyNote(pick);
       if(!$('nf-go')) return;
       if(pick==='twl'&&$('tw-ch')){ $('nf-go').disabled=true; $('tw-ch').oninput=()=>{ const ok=!!$('tw-ch').value.trim(); $('nf-go').disabled=!ok; $('lv-miss').textContent=ok?'':'Enter the channel name to connect.'; }; }
       if(pick==='discord'&&$('lv-key')){ $('nf-go').disabled=true; $('lv-key').oninput=()=>{ const ok=!!$('lv-key').value.trim(); $('nf-go').disabled=!ok; $('lv-miss').textContent=ok?'':'Enter the key to connect.'; }; }
@@ -7725,7 +7727,47 @@ show('radar');
   /* Keys: YouTube and Reddit need the owner's own keys; they are kept in memory only (never saved, never shown again) */
   let KEYSTATE={youtube:false,reddit:false};
   async function loadKeys(){ if(!REAL) return; try{ const r=await fetch('/api/sources/keys'); if(r.ok) KEYSTATE=await r.json(); }catch(e){} }
+  /* Keys live in Felixa Master, once per organisation. The app asks Master; nobody pastes a key here. */
+  const MK={
+    call:async(method,path,body)=>{
+      const L=window.HermitLicense;
+      if(L&&L.on&&L.on()&&L.keys) return L.keys(method,path,body);
+      try{ const r=await fetch('/api/gate/keys'+path,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,credentials:'same-origin'}); let j=null; try{ j=await r.json(); }catch(e){} return {status:r.status,ok:r.ok&&!!j&&typeof j==='object',json:j}; }catch(e){ return {status:0,ok:false,json:null}; }
+    }
+  };
+  /* the key from Master goes to the engine for this session only (memory), so the read can start */
+  async function pullKey(site){
+    const g=await MK.call('GET','/'+(site==='yt'?'youtube':site==='rd'?'reddit':site));
+    if(!g.ok||!g.json||!g.json.key) return false;
+    const name=site==='yt'||site==='youtube'?'youtube':'reddit', k=String(g.json.key);
+    if(!REAL){ KEYSTATE[name]=true; return true; }
+    const body=name==='youtube'?{key:k}:{id:k.split(':')[0],secret:k.slice(k.indexOf(':')+1)};
+    try{ const r=await fetch('/api/sources/keys/'+name,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); if(r.ok){ KEYSTATE=await r.json(); return true; } }catch(e){}
+    return false;
+  }
+  const KSTATE={ready:['Ready','ok','Everyone in your organisation can use it. Nothing to paste.'],approved:['Approved','','Approved. Felixa is adding the key. You can use it as soon as it is in.'],requested:['Requested','','Felixa has the request and will answer by e-mail.'],denied:['Not approved','','This was not approved. Ask your admin.'],none:['Not requested','','']};
+  /* under the link box of YouTube and Reddit: is the key in Master? If not, ask for it there (Master gets an e-mail) */
+  async function keyNote(pick){
+    const name=pick==='yt'?'youtube':'reddit', label=pick==='yt'?'YouTube':'Reddit', box=$('mk-st'); if(!box) return;
+    const m=await MK.call('GET',''); if(!box.isConnected) return;
+    if(!m.ok||!m.json||!m.json.services){ box.remove(); return; }      /* no Master here: the old way stays */
+    const st=m.json.services[name]||'none', go=$('nf-go');
+    if(st==='ready'){ box.textContent='The '+label+' key is in place. Nothing to paste.'; return; }
+    if(go) go.disabled=true;
+    box.textContent=st==='none'||st==='denied'?label+' needs a key. Felixa keeps it for your whole organisation.':KSTATE[st][2];
+    if(st==='none'||st==='denied'){ const b=document.createElement('button'); b.type='button'; b.className='so-btn pri sm'; b.style.display='block'; b.style.marginTop='8px'; b.textContent='Ask Felixa for the key';
+      b.onclick=async()=>{ b.disabled=true; const r=await MK.call('POST','/request',{source:name,note:'Wants to read '+label}); if(r.ok){ box.textContent=KSTATE.requested[2]; } else { box.textContent=(r.json&&(r.json.error||r.json.message))||'That did not work. Try again.'; b.disabled=false; box.appendChild(b); } };
+      box.appendChild(b); }
+  }
   async function openKeys(){
+    const m=await MK.call('GET','');
+    if(!m.ok||!m.json||!m.json.services) return openKeysLocal();
+    push({title:'Keys',html:()=>{
+      const row=(k,label)=>{ const st=m.json.services[k]||'none', t=KSTATE[st]; return `<div class="so-pan" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b>${label}</b><span class="so-st ${t[1]}"><i></i>${t[0]}</span></div><div class="so-hint" style="margin:6px 0 0">${t[2]||'Needs a key from Felixa. Ask once, and everyone in your organisation can use it.'}</div>${st==='none'||st==='denied'?`<div class="so-act" style="margin:8px 0 0"><button class="so-btn pri sm" data-ask="${k}">Ask Felixa for the key</button></div>`:''}</div>`; };
+      return row('youtube','YouTube')+row('reddit','Reddit')+`<div class="so-pan"><div style="display:flex;justify-content:space-between;align-items:center"><b>Twitch</b><span class="so-st ok"><i></i>No key needed</span></div></div><div class="so-hint" id="k-msg" style="margin:10px 2px 0">Keys are kept by Felixa for your organisation. They are never shown here.</div>`;},
+    bind:()=>{ document.querySelectorAll('[data-ask]').forEach(b=>b.onclick=async()=>{ b.disabled=true; const r=await MK.call('POST','/request',{source:b.dataset.ask}); const msg=$('k-msg'); if(r.ok){ stack.pop(); openKeys(); } else { msg.style.color='var(--bad)'; msg.textContent=(r.json&&(r.json.error||r.json.message))||'That did not work. Try again.'; b.disabled=false; } }); }});
+  }
+  async function openKeysLocal(){
     await loadKeys();
     push({title:'Keys',html:()=>{
       const st=on=>`<span class="so-st ${on?'ok':''}"><i></i>${on?'Set':'Not set'}</span>`;
@@ -7753,8 +7795,8 @@ show('radar');
     text:['Text','Reads a chat file you already have: WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail or zip.',['Export the chat from its app.','Click the card and drop the file.','Done. It shows in Files.']],
     voice:['Voice','Turns a recording into text on this computer. The sound is not saved.',['Click the card and drop the recording.','Wait while it is turned into text.','Mark who spoke.']],
     dl:['Decipher Lab','Reads one Apple Messages chat from your Mac. A copy of the Messages file goes to your Desktop, and Felixa Hermit reads only the one chat you pick. People become P1, P2, P3.',['<b>Open Terminal</b>: press <b>&#8984; + Space</b>, type <b>Terminal</b>, press <b>Return</b>.','Press <b>Copy it</b>, click in Terminal, press <b>&#8984; + V</b>, then <b>Return</b>.','Drag <b>chat.db</b> from your Desktop into the box. Pick the chat.'],'Want one double-click next time? Press <b>Get Deciphier</b> at the bottom of the card. If Terminal says &ldquo;Operation not permitted&rdquo;: System Settings &rsaquo; Privacy &amp; Security &rsaquo; Full Disk Access &rsaquo; turn on Terminal, quit and reopen it, then try again.'],
-    yt:['YouTube','Reads the public comments of one YouTube video. Needs a YouTube key, once.',['Click the card and paste the video link.','Press <b>Start</b>.','If it asks for a key, press <b>Open Keys</b> and paste it.']],
-    rd:['Reddit','Reads the public comments of one Reddit thread. Needs a Reddit key, once.',['Click the card and paste the thread link.','Press <b>Start</b>.','If it asks for a key, press <b>Open Keys</b> and paste it.']],
+    yt:['YouTube','Reads the public comments of one YouTube video. Needs a YouTube key. Felixa keeps it for your organisation.',['Click the card and paste the video link.','Press <b>Start</b>.','If it asks for a key, press <b>Keys</b> and ask Felixa once. When it is approved, everyone in your organisation can use it.']],
+    rd:['Reddit','Reads the public comments of one Reddit thread. Needs a Reddit key. Felixa keeps it for your organisation.',['Click the card and paste the thread link.','Press <b>Start</b>.','If it asks for a key, press <b>Keys</b> and ask Felixa once. When it is approved, everyone in your organisation can use it.']],
     tw:['Twitch','Reads the public chat of a past Twitch broadcast. No key needed.',['Click the card and paste the video link.','Press <b>Start</b>.','Done. It shows in Files.']],
     twl:['Twitch live','Reads the public chat of a Twitch channel while it is live. No key needed.',['Click the card and type the channel name.','Press <b>Connect</b>.','Done. It shows in Connected environments.']]
   };
@@ -10914,7 +10956,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
       return api('GET','config',null,null,8000).then(function(r){ if(r.ok&&r.json&&r.json.enabled===true){ cfg=r.json; decide(true); wizardHook(); featInstall(); start(); }
         else if((r.status===0||r.status>=500)&&st().token){ cfg={}; decide(true); wizardHook(); featInstall(); start(); }      /* the master cannot be reached, but this device holds a licence: it stays under the licence (the last answer is trusted for 72 hours) */
         else decide(false); }); }).catch(function(e){ console.warn('licence',e); decide(false); }); }
-  window.HermitLicense={on:function(){ return decided&&enabled; },feat:featOn,features:featAll,refuseOption:function(){ toast(FMSG); },gate:function(){ return !decided||enabled; },use:use,reasonText:why,openSettings:openSettings,status:function(){ var s=st(); return s.status||null; },check:fetchStatus};
+  window.HermitLicense={on:function(){ return decided&&enabled; },feat:featOn,features:featAll,refuseOption:function(){ toast(FMSG); },gate:function(){ return !decided||enabled; },use:use,reasonText:why,openSettings:openSettings,status:function(){ var s=st(); return s.status||null; },check:fetchStatus,keys:function(method,path,body){ var s=st(); return s.token?api(method,'keys'+path,body,s.token):Promise.resolve({status:401,ok:false,json:null}); }};
   if(!/^https?:$/.test(location.protocol)&&!lsGet(KEYM)&&!document.querySelector('meta[name="hermit-master"][content]:not([content=""])')){ var q0=null; try{ q0=new URL(location.href).searchParams.get('master'); }catch(e){} if(q0===null) decide(false); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
 })();

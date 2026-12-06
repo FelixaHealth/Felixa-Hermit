@@ -343,6 +343,35 @@ def get(h, p: str) -> None:
     m = re.fullmatch(r"/api/license/request/([A-Za-z0-9-]{4,40})", p)
     if m:
         return poll_request(h, m.group(1))
+    if p == "/api/license/keys" or p.startswith("/api/license/keys/"):
+        return _keys(h, "GET", p)
+    return _fail(h, 404, "Not found")
+
+
+def _keys(h, method: str, p: str) -> None:
+    """Keys kept in Master (keys.py), for an install with a licence token: the state of each, a request for one, or the key itself."""
+    import keys
+    with _db() as c:
+        r = _install(h, c)
+        org, label = (r["org_id"], r["label"]) if r else (None, "")
+        st = status_of(c, org)["state"] if org else ""
+    if not org:
+        return _fail(h, 401, "Not allowed")
+    if st == "locked":
+        return _fail(h, 403, "This licence is locked")
+    try:
+        if method == "GET" and p == "/api/license/keys":
+            return _reply(h, 200, keys.status(org))
+        if method == "POST" and p == "/api/license/keys/request":
+            b = _body(h)
+            who = b.get("who") if isinstance(b.get("who"), str) and b.get("who").strip() else label
+            return _reply(h, 201, keys.request(org, who, str(b.get("source") or ""), str(b.get("note") or "")))
+        m = re.fullmatch(r"/api/license/keys/([a-z]{3,12})", p)
+        if method == "GET" and m:
+            k = keys.reveal(org, m.group(1))
+            return _reply(h, 200, {"key": k}) if k else _fail(h, 404, "No key yet")
+    except ValueError as e:
+        return _fail(h, 400, str(e))
     return _fail(h, 404, "Not found")
 
 
@@ -358,6 +387,8 @@ def post(h, p: str) -> None:
             return use(h)
         if p == "/api/license/request":
             return request_access(h)
+        if p == "/api/license/keys/request":
+            return _keys(h, "POST", p)
     except C._TooBig:
         return _fail(h, 413, "That is too much to send at once")
     except (ValueError, TypeError, AttributeError):
