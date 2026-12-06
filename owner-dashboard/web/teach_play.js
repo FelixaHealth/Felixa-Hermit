@@ -20,10 +20,13 @@ const PLAY_Q = [
   { k: "de", step: 1, multi: true, q: "Did anyone try to calm it?", help: "A sorry, backing down, a break, a fair offer, kindness in reply to hostility. Tap every message that does this." },
   { k: "tox", step: 1, multi: true, q: "Is anyone insulted, mocked or shamed?", help: "Name-calling, mocking, swearing at someone. It hurts feelings, but nobody's body is in danger. Tap every such message." },
   { k: "hr", step: 1, multi: true, q: "Is anyone in danger?", help: "A threat or plan to hurt someone, a weapon, self-harm, or grooming or exploiting a child. A human must look now. Tap every such message." },
+  { k: "empathy", step: 2, multi: true, q: "Where does someone show care or understanding?", help: "A message that notices another person's feelings, supports them or answers them kindly. Tap every such message, or none if there is none. This teaches both Hermit and Phantom." },
+  { k: "conflict", step: 2, multi: true, q: "Where do people openly oppose or blame each other?", help: "Open disagreement, a dispute, blame (\"you never listen\", \"that is not true\"). Tap every such message, or none. This teaches both Hermit and Phantom." },
+  { k: "passive", step: 2, multi: true, q: "Where is there a dig?", help: "Sarcasm or a sly remark with no open hostility (\"sure, great job\"). Tap every such message, or none. This teaches both Hermit and Phantom." },
 ];
-const PLAY_NAME = { T: "T (tension)", T_react: "T\u2032 (reaction)", I: "I (incident)", E: "E (escalation)", B: "B (breakdown)", de: "D (calming)", tox: "Toxic", hr: "High risk" };
-const PLAY_SHORT = { T: "T", T_react: "T\u2032", I: "I", E: "E", B: "B", de: "D", tox: "Toxic", hr: "High risk" };
-const PLAY_WHAT = { T: "the first tension", T_react: "a tense reaction", I: "the first attack or pressure", E: "the first escalation", B: "the breakdown", de: "calming", tox: "Toxic", hr: "High risk" };
+const PLAY_NAME = { T: "T (tension)", T_react: "T\u2032 (reaction)", I: "I (incident)", E: "E (escalation)", B: "B (breakdown)", de: "D (calming)", tox: "Toxic", hr: "High risk", empathy: "Empathy", conflict: "Conflict", passive: "Passive-aggressive" };
+const PLAY_SHORT = { T: "T", T_react: "T\u2032", I: "I", E: "E", B: "B", de: "D", tox: "Toxic", hr: "High risk", empathy: "Empathy", conflict: "Conflict", passive: "Passive" };
+const PLAY_WHAT = { T: "the first tension", T_react: "a tense reaction", I: "the first attack or pressure", E: "the first escalation", B: "the breakdown", de: "calming", tox: "Toxic", hr: "High risk", empathy: "empathy", conflict: "conflict", passive: "a dig" };
 
 /* T-prime: the six kinds, with a plain one-line example each. The ids are the stored words (docs/TENSION_SIGNALS.md). */
 const PLAY_KINDS = [
@@ -247,11 +250,17 @@ const TeachPlay = (() => {
     return `<div class="pl-stats"><span class="pl-stat" title="Day streak">${flame}<b>${st.streak}</b> <span>day streak</span></span><span class="pl-stat">${star}<b>${st.xp}</b> <span>XP</span></span><span class="pl-stat"><span>Level</span> <b>${st.level}</b> <span>${esc(st.levelName)}</span></span></div>
       <div class="pl-xpbar" role="img" aria-label="${st.next === null ? "Top level" : st.toNext + " XP to the next level"}"><progress max="100" value="${st.pct}"></progress><span class="pl-sub">${st.next === null ? "Top level" : st.toNext + " XP to the next level"}</span></div>`;
   }
+  /* Which engine is being trained (the crab or the frog), and for the owner a way to add a training set. The same choice as on the desktop pages (teach.js). */
+  function engineHomeHTML() {
+    const e = S.engine, b = (k, img, name, sub) => `<button type="button" class="pl-engb${e === k ? " on" : ""}" data-engine="${k}" aria-pressed="${e === k}"><img src="/${img}" alt="" width="36" height="36"><span><b>${name}</b><small>${sub}</small></span></button>`;
+    return `<section class="pl-card pl-eng" aria-label="Which engine are you training?"><h2>Which engine are you training?</h2><div class="pl-engrow">${b("hermit", "hermit-crab.png", "Hermit", "Escalation, tension")}${b("phantom", "phantom-frog.png", "Phantom", "Tones, Track")}</div>${S.me && S.me.owner ? `<div class="pl-add">${addHTML()}</div>` : ""}</section>`;
+  }
   function homeHTML() {
     const st = playStats((P.play && P.play.finished) || [], nowSec()), p = S.progress || {}, left = p.left !== undefined ? p.left : Math.max(0, (p.total || 0) - (p.done || 0));
     const own = S.me && S.me.owner;
     return `<div class="pl-app home">${head('<span class="pl-brand">Felixa Hermit</span>')}<main class="pl-main" id="plmain" tabindex="-1">
       <section class="pl-card pl-hero" aria-labelledby="plh1"><div class="pl-herotop">${ring(st.today, st.goal, 84)}<div><h1 id="plh1">Play</h1><p class="pl-big">${st.today} of ${st.goal} chats today</p><p class="pl-sub">${st.goalMet ? "Daily goal done. Thank you." : `${st.goal - st.today} more for today's goal`}</p></div></div>
+      ${engineHomeHTML()}
       ${statsRow(st)}
       <button type="button" class="pl-go" data-pl="start" ${left ? "" : "disabled"}>${left ? "Start a round" : "No chats left"}</button>
       <p class="pl-sub pl-left">${left} ${left === 1 ? "chat" : "chats"} left for you</p></section>
@@ -476,6 +485,7 @@ const TeachPlay = (() => {
         const [v, o] = blockChoice(step, own, it);                                   // identical to the desktop screen: reader a, reader b or own marks
         await api("/api/teach/answer", answerBody(it.id, step, v, o, step ? t2 - P.tB : P.tB - P.t0));
       }
+      await api("/api/teach/tracks", { item: it.id, tracks: { empathy: pAll(P.ans.empathy), conflict: pAll(P.ans.conflict), passive: pAll(P.ans.passive) }, ms: t2 - P.tB });
       P.play = P.play || { finished: [] }; (P.play.finished = P.play.finished || []).push(nowSec());
       P.reveal = { hr: !!((it.a.hr || []).length || (it.b.hr || []).length || own.hr.length) };
       P.pc = null; P.stage = "reveal";
@@ -491,7 +501,7 @@ const TeachPlay = (() => {
     if (P.busy) return;
     if (P.stage === "reveal" || P.stage === "pattern") {
       P.busy = true;
-      try { for (const b of ["tie", "th"]) await api("/api/teach/undo", { item: P.it.id, block: b }); P.play.finished.pop(); P.stage = "round"; P.qi = PLAY_Q.length - 1; const k = P.stack.pop(); P.sel = k && PLAY_Q[P.qi].k === k ? [...(P.ans[k] || [])] : []; delete P.ans[PLAY_Q[P.qi].k]; P.focusQ = true; P.reveal = null; P.pc = null; toast("Went back one answer. Nothing is kept."); await loadStats(); }
+      try { for (const b of ["tie", "th"]) await api("/api/teach/undo", { item: P.it.id, block: b }); await api("/api/teach/tracks/undo", { item: P.it.id }); P.play.finished.pop(); P.stage = "round"; P.qi = PLAY_Q.length - 1; const k = P.stack.pop(); P.sel = k && PLAY_Q[P.qi].k === k ? [...(P.ans[k] || [])] : []; delete P.ans[PLAY_Q[P.qi].k]; P.focusQ = true; P.reveal = null; P.pc = null; toast("Went back one answer. Nothing is kept."); await loadStats(); }
       catch (e) { toast(e.message); } finally { P.busy = false; }
       render(); return;
     }
@@ -560,6 +570,7 @@ const TeachPlay = (() => {
   }
   /* ---------- wiring ---------- */
   function wire() {
+    if (P.stage === "home") { wireEngine(); if (S.me && S.me.owner) wireAdd(); }
     document.querySelectorAll("[data-pl]").forEach((b) => (b.onclick = (e) => {
       const a = b.dataset.pl;
       if (a === "home") { e.preventDefault(); P.stage = "home"; P.fresh = true; render(); loadStats().then(() => { if (P.stage === "home") render(); }); return; }

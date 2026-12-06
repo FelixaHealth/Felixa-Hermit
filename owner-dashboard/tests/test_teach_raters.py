@@ -84,7 +84,7 @@ class Export(Base):
         self.assertEqual(len(rows), 4)
         for r in rows:
             self.assertEqual(list(r)[:11], LEGACY_KEYS)
-            self.assertEqual(list(r)[11:], ["rater_ids", "patterns", "teacher_answers"])
+            self.assertEqual(list(r)[11:], ["rater_ids", "patterns", "teacher_answers", "product", "trains", "tracks"])
             self.assertEqual(len(r["rater_ids"]), r["answers"])                                   # aligned with answers
             self.assertIsInstance(r["answers"], int)
         r = rows[0]
