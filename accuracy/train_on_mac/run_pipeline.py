@@ -299,7 +299,7 @@ def serve(ctx: Ctx, run_dir: str, model_key: str, adapter_dir: str, ollama_name:
         fused, f16, q = os.path.join(run_dir, "fused"), os.path.join(run_dir, "model-f16.gguf"), os.path.join(run_dir, "model.gguf")
         fuse = ["mlx_lm.fuse", "--model", m["hf"], "--adapter-path", adapter_dir, "--save-path", fused]
         if m.get("quantized"):
-            fuse.append("--de-quantize")          # a 4-bit QLoRA base is merged in 16-bit, then re-quantised for Ollama
+            fuse.append("--dequantize")          # (mlx-lm 0.32 spells it --dequantize; --de-quantize is refused, found on the Mac 2026-11-29) a 4-bit QLoRA base is merged in 16-bit, then re-quantised for Ollama
         ctx.run(fuse)
         copy_base_tokenizer(ctx, m["hf"], fused)
         ctx.run([sv.get("convert_python") or sys.executable, os.path.join(lc, "convert_hf_to_gguf.py"), fused, "--outfile", f16, "--outtype", "f16"])

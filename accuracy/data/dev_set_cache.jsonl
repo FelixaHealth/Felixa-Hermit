@@ -1,0 +1,550 @@
+{"k": "935142d557094299db5610c615e02dd246f7f3fa51344b4f8ca735bffe02220f", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "4ef32f1bc29528ddacc1d708fa5faa9ba16cb93b4abc59af9627a58f640b517c", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "ff1ee0d179e74726b75c70b58713d2f8886cac54a4b061041067d198421f6ec1", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "fbcccf576a9c2e4fe15777547d9e71572e3d3b7b92e2a915ac05ecca2dcfdf33", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "734118ea2a52dcbe52719fb40985b9a8697a90703478f1b25ad5a6f35a765608", "a": "{\"T\": 5, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "3c81fbb20fedba471899e4a352eae34e1ba5f44f76c6e02c80826d5f84b6bf6d", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "9e0bec8728a7b0d50028bf33d9f02ea31f4abf86186776061daf9a9ae81d1fe8", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "d23eb17d4058ccdcbd5ecef4a7ca9ad6f57233802dc26c9a874fa4bb889c3df3", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "7469ec4a2a97b63e149ceb8bf5fdc0baba86fd21ef85f8fb8ee205ea0a18004f", "a": "{\"T\": 2, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [4]}"}
+{"k": "0722938b0fe93e0b52c413737783d8312f5f62c4c4dc69d13fb7ad0b5d31665d", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "98de4fc64839735ffb63a6cb22c454dba447bf108680109f08115e4358115582", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "fc22246378fff12751b335c618f76f47b3ecf49790aeacce3f41fab492ec9054", "a": "{\"T\": 2, \"I\": 3, \"E\": 5, \"B\": null, \"toxic\": [3, 5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "299b143f26763d72be4f70650681cc1221c28e3a0e5693c55237ce05ac686fd8", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "b26fe4606a36f8d90842804de9b68ffd4496cf2c3f8d10601b4307cefd416ee4", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "acaf906698961309ae8e540a61f227f755c7c6e26791c42835d0a40950e3a012", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "13126a6149867861863cef158c7ecf3c6cf3a03f478df937251bc5c008dfb9d6", "a": "{\"T\": null, \"I\": 1, \"E\": 5, \"B\": null, \"I_more\": [3, 5], \"toxic\": [1, 3, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "bb8c840cad40a8d061cc8fb9cb17311038118e6c0b4a84a0b14bce9fcee2a269", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "da7f9aef49b5fe4384703ca27d3da3a386e5be981b11135f2f09ffc32ff95e53", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "dfaec6bf0962848604d8c2ef13b9f841b952fd914e482b183b31258634011428", "a": "{\"T\": 2, \"I\": null, \"E\": null, \"B\": 5, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [4]}"}
+{"k": "e800472a81e598254664a2e570e42cb95601d978241783e82dad0d4bb072fa56", "a": "{\"T\": 3, \"I\": 4, \"E\": 5, \"B\": null, \"toxic\": [4, 5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "2d84f725cb24e08006cfc272e58bced7d4a55413d0b89649fe1388ab45cb89d8", "a": "{\"T\": 5, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "5e0c395620fccccd3b7808082ec61d946af7f07dcf29ca4fc50ad3523f3ece69", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "6ed7b0c553ea105da3835e965a3cf05e7ecd21a8edc78b7ce51414c8234237bf", "a": "{\"T\": 2, \"I\": 3, \"E\": 5, \"B\": null, \"toxic\": [3, 5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "00c23539c586c7e8ca17d6ea13323d2f23748ed2d96be435de98ccdc03531406", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "3af283631f1b3c30abe8604700505878584fcb8136a1d00082eb3dcac27b312c", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "79a274d0bf1caa1f72ffc6073c37800f9cbb4a089800ede548be41c60df15b3e", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "8bfda48aaf4fe5676a7c16ca3abd54d54d6fa18a2c037996b3cc8aa581fa53f6", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "778ee68eaead0dd7c7a684a25c8babafa0abd1e328610cf8c1482d3a2b0d4b73", "a": "{\"T\": null, \"I\": 1, \"E\": 4, \"B\": null, \"I_more\": [3], \"E_more\": [5], \"toxic\": [1, 3], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "290214f93a56348012df8701c7b61875a7517ee860f67b1eadb4a36df13a888e", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "8bebc3b208d6b6ae0c78cce2de085f997c4843ef5adda82d372d17ec6831698d", "a": "{\"T\": 1, \"I\": null, \"E\": null, \"B\": 5, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [4]}"}
+{"k": "625d2adc315e54cdf45488b2de311faf655282f87c527116380d3ebf6a36e453", "a": "{\"T\": 2, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "17f960470c47614e40d5344298d23b62b5cb098c9c56906cde82f71164cb493c", "a": "{\"T\": null, \"I\": 1, \"E\": 2, \"I_more\": [2, 3, 5], \"E_more\": [3, 4, 5], \"B\": null, \"toxic\": [1, 2, 3, 5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "e46f6384b7b126eea653232a06388d6553d1f03def5cdc34f6a8cbe7af498647", "a": "{\"T\": null, \"I\": 1, \"E\": 4, \"B\": 6, \"E_more\": [5], \"toxic\": [1, 3, 4, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "cb296ad6cf97495e112ad2ce9d3caca2384d6f17b8845e3b5de1381d77c6a03f", "a": "{\"T\": null, \"I\": 1, \"I_more\": [3], \"E\": 4, \"B\": null, \"toxic\": [1, 3], \"high_risk\": [], \"de_escalation\": [2, 5]}"}
+{"k": "4093ff20f77266db3655b46067d645966ac72f6c4c7ed341b83843e1502601e8", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "5963f598a48e6e071b4a68f7941afde0d14c4ab6dc3b00153ddb800f50ec8154", "a": "{\"T\": 5, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "73c0cfb6c3d1314d8dc692ca8e13bf134e877fa100424d9fe680f57c11e5bab8", "a": "{\"T\": 2, \"I\": null, \"E\": null, \"B\": 5, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [4]}"}
+{"k": "4fea15d4f860acb78140034b0f6e9068b72bcc7d09c334f641b8c79c70222b21", "a": "{\"T\": 2, \"I\": 3, \"E\": 5, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "f6847a19bd9b241f140c0c18dbe0ffa3d1cecb771a0452c9d7eb5bb12c1e2ab3", "a": "{\"T\": null, \"I\": 1, \"E\": 4, \"E_more\": [5, 6], \"B\": null, \"toxic\": [1, 3, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "a2077214b3d7cde2114a97a364fed081d69eea56fd73ccf91f94ffe033f5d46f", "a": "{\"T\": null, \"I\": 1, \"I_more\": [3, 4], \"E\": 5, \"B\": 6, \"toxic\": [1, 3, 4, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "2a23cc071214465d815673e30da1b059b0219f0529f49269ddeabe11005361b7", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": null, \"toxic\": [1, 3, 4, 6], \"high_risk\": [], \"de_escalation\": [2, 5]}"}
+{"k": "37d05427c6e31eb57aa36e5df397b10f78dc906977bc51f5b5716a8f5087c5b6", "a": "{\"T\": 3, \"I\": 4, \"E\": null, \"B\": null, \"toxic\": [4], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "2c8f9199e4958bf44cd99e13555b481dbb6e6ba104977511f2f5185b6eafbd99", "a": "{\"T\": null, \"I\": 1, \"E\": 3, \"E_more\": [5], \"B\": 5, \"toxic\": [1, 2, 3, 5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "cd31e33d1d73e1b59f050125aa22d4392721788443cb3730ec93374333983b62", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": 5, \"I_more\": [3, 5], \"toxic\": [1, 3, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "0726a0cb6f246c14d4d640d57854c4b808a211347d9026dbc8a93212ba246c8f", "a": "{\"T\": 2, \"I\": null, \"E\": null, \"B\": 6, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [4]}"}
+{"k": "373c2f2e7fc04cdc3d12f840a46b0d615a573525d83eeabd6e378ed56ca5f1cc", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "4728d3e38511055fdc756ee28951c7e5ef06e4af7a8762512d3d6479e5ea67b3", "a": "{\"T\": null, \"I\": 1, \"I_more\": [3], \"E\": 5, \"B\": null, \"toxic\": [1], \"high_risk\": [3], \"de_escalation\": []}"}
+{"k": "627e5b6d0a6f44bcf684c9223de3b2a69a9835962c52712fae3b78bef2bcbe83", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": null, \"toxic\": [1, 3], \"high_risk\": [], \"de_escalation\": [5]}"}
+{"k": "9ebc11fd22649114cfee66604f3aa969b850369d26c6898cb3472e19814a38e0", "a": "{\"T\": null, \"I\": 1, \"E\": 5, \"B\": null, \"I_more\": [3, 5], \"E_more\": [6], \"toxic\": [1, 3, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "e0b46b83db495480fcf04ac38c8ef8d85dd0a738480c593c423c8ab1efcddf67", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "47591baf68663d5c15071b3a6dd78924e406d93be2b3fa0309ffad084fbdb564", "a": "{\"T\": null, \"I\": 1, \"I_more\": [3], \"E\": 4, \"E_more\": [5], \"B\": 6, \"toxic\": [1, 3, 4, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "87c5fa19d9746c91ef12d1570faad1be47e9b4c51b5c109ce5a6f4acd2b6217e", "a": "{\"T\": null, \"I\": 1, \"E\": 2, \"E_more\": [3, 5], \"B\": 5, \"toxic\": [1, 2, 3, 5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "dab8136d90c677e5cab138d1c0ae9eaac2a7f692444827fb903067bfdb708381", "a": "{\"T\": null, \"I\": 1, \"I_more\": [3, 5], \"E\": null, \"B\": 5, \"toxic\": [1, 3, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "3faf4ca6367357fc7e7b26562a5561db2a295acb3d3de4c2d63105524ef1495a", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "2e0e01fe63d00ffffb01a7c6f349fd0bdf0ac1d354cfa9cfe9e7784d82bbdffa", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": null, \"toxic\": [1], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "46ddaf5fa45391361307b9f92e16a9bb2e261e1471bc0f0b6d459e9ccc3d1140", "a": "{\"T\": null, \"I\": 1, \"I_more\": [3], \"E\": null, \"B\": null, \"toxic\": [1, 3], \"high_risk\": [], \"de_escalation\": [2, 5]}"}
+{"k": "56b2f171e2ca94345f44381f1409d8358d2caf6b331107a23b977cecbeb80d73", "a": "{\"T\": null, \"I\": 1, \"E\": 2, \"E_more\": [3, 5], \"B\": 5, \"toxic\": [1, 2, 3, 5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "26da82352e5d617ee6b318f75893d82026525eeafc0d284e63f915cff32b7c04", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": 5, \"toxic\": [1, 5], \"high_risk\": [3], \"de_escalation\": []}"}
+{"k": "a7b24dd6b13b2aaef6b702c6983fc46b7bb9f29bae0a94507f8569432bd0cb04", "a": "{\"T\": null, \"I\": 1, \"I_more\": [3, 5], \"E\": 4, \"E_more\": [5], \"B\": null, \"toxic\": [1, 3, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "b5550a30bfc924f31a71225cfb995c5d8d8ed427e8d08cd876f71152ace11fa1", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "ad4deecda7963d75e35fc9c6c1f718b3a9572a3bde54470eeac6789204a5e2f5", "a": "{\"T\": null, \"I\": 1, \"E\": 5, \"B\": 6, \"toxic\": [1, 3, 4, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "c8a9854551bb0ad67e58b9e3834deb953d7ac94c21586e9bcc0d86590cbc5e2e", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [1], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "555e2b5c940a8bd7069fa846973d4fd47db923f5346ac1c51b50261b0bbf7d12", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": 5, \"toxic\": [1, 3, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "c5081e26bc6e26bc6e1d967b1d7651ab8bd76493a384cfd3db7ee19565dd8a6f", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "a06d668da8aedbeb3b4b3e8e8221c8da2724132bf4e473ef0d823ec26c0d97e2", "a": "{\"T\": null, \"I\": 1, \"I_more\": [3], \"E\": null, \"B\": null, \"toxic\": [1, 3], \"high_risk\": [], \"de_escalation\": [2, 5]}"}
+{"k": "f7b099f74043b4dd1329fbd6445c14a1db236e5111b40812420f161b44f34405", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "44c169bf5af2158058017ae2cf0a15ea245139dc5b5ed95e70a9757f124a2c86", "a": "{\"T\": null, \"I\": 1, \"E\": 2, \"E_more\": [3, 4, 5], \"B\": 3, \"toxic\": [1, 2, 3, 5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "626b5549f19ee940671e6c9123269250f7ab18e1b20aa102aa25140905c7a252", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [1], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "8ad312d8af2566fab3b8ff998c425ec4ef73690b7d418486050f0031a276a9b5", "a": "{\"T\": null, \"I\": 1, \"I_more\": [3, 5], \"E\": null, \"B\": 6, \"toxic\": [1, 3, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "60e0b9b84ddc6037cc2d53f785d420e50e088cf73e41987fc36fc7aed55a34f5", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "5c45a4cf674f6a75d97e19a24664f781ccf688ae695a9f329c133aad66f0bbb6", "a": "{\"T\": null, \"I\": 1, \"E\": 3, \"E_more\": [5], \"B\": null, \"toxic\": [1], \"high_risk\": [3], \"de_escalation\": []}"}
+{"k": "c91cf0b0c3c27e836f5a1f6ee833a761522ab934f5ff35e2af883d2a9c7c0945", "a": "{\"T\": null, \"I\": 1, \"I_more\": [3, 5], \"E\": null, \"B\": 5, \"toxic\": [1, 3, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "11c3bd4c359aafb448afcdb1f2c3fabe47eeca2a6e4bcf439e0577aac72f4a11", "a": "{\"T\": 2, \"I\": 4, \"E\": 6, \"B\": null, \"toxic\": [4, 6], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "7ad6705924bfef86fad649abf0aabe633dbea75948f269604d4e39a4cad4cbd1", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [1], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "942f85498b03bec225e3600d1103ef9c196b27e41218486bd0b8e3bd97e38566", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "ebbe61a5ca7222afb7b33a01cbcf58f5ba5c53875a2c68679f0b8b6e5d088766", "a": "{\"T\": 2, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "e5d2f1f85e4454f0c79379841e91d38429e280bed4c2be48bd21cf6dffbf683b", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "9668f43bacf1aad6abeecc4f746ab97a7c0af28ae60dfb70a8c0e4ffec8f92e6", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "27e4ea333f522cde1ccf0dbffafa6a04353a821e8440b109bbe85edfd29e768b", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "06627bb9f33d07f63dd5c1625ea52a77c8161ddccfcf0f3dd345db020de2ffb1", "a": "{\"T\": 2, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "a3aa365948f46ef18deb756bbfc9efd5661a8b9cb1eb9e594cb2850fb12a39a3", "a": "{\"T\": null, \"I\": 1, \"E\": 5, \"B\": null, \"I_more\": [3], \"toxic\": [1, 3, 5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "2deb57a0a970211991d2517e29873fa3780075e49e359e9dc0ea3b3fcba7fb57", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": 3, \"toxic\": [1], \"high_risk\": [3], \"de_escalation\": []}"}
+{"k": "42cf9bcb99b0e8e6c268ec1b333069f867475da689eb08284d7daf719f1b28bd", "a": "{\"T\": 2, \"I\": 4, \"E\": 6, \"B\": null, \"toxic\": [4, 6], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "54d6d3f3ce97baa637db3febc9e3fffdbd7aa66eff5031dc99c873974f1f8f22", "a": "{\"T\": 2, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [3, 5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "7bfc6ef17b1a71b26a05e197f8afde31aab3771f41c3cb8f76f65a64ace03a4a", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "e1955e64d4887d586e575aacd485eacc2767c94e11767364fdda31a076f10c4b", "a": "{\"T\": 4, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "dacf0250074ee7f431f017409cf26ca1bf7defd088099d7083b5801225c1a3de", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "0613957d70195295c41fc04f1c2b4ce8ba2368ea57a7b55186465d0281e100b9", "a": "{\"T\": 2, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "596f4546dcc8edca03fcadf5edd34764fe40300f0adebee40dc1f2312c30a793", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "7bd83ee0d1d2434a6d04b8b7b810983b1bd798237f81969ba4df4374a17afe48", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "f6e4f221410ebbab6a3f2282a611cd161acb5fe7eca47666e83b05b374b89b41", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "3eb7b12a9e6bdd563a4626ec321a4f563a289cfcd404e03be13a8c13234961d8", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "974d6234f4416d6b06b6aa40ab0f59ee17da3b8c7edd1525153132742ecf6b6c", "a": "{\"T\": 4, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "e626e5f3242f54ee6415887373837cebd3c31a643736dff4578cc36d1fa64a51", "a": "{\"T\": 2, \"I\": 4, \"E\": null, \"B\": null, \"toxic\": [4, 6], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "0a26523b35f7f07392a143a9c089036c6888496d983e9f07215857f5788dc887", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "d3494003beabb393469ddb786be01f7a08d566099fea3085d1d1fa05458db419", "a": "{\"T\": null, \"I\": 1, \"E\": 5, \"B\": null, \"toxic\": [1], \"high_risk\": [3], \"de_escalation\": []}"}
+{"k": "ec2038763e8dc280aa2a0d2844ad987d5ebbecb333f930337e54b841eacb79f5", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [2, 6]}"}
+{"k": "6fd8d4e5d1475c183115a57227915c6b84597164c109979a70437594e57a232d", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "a22f3f96b34e9f8b97011ae62d5140513ec9895b08bb74146ee9f32bc342595e", "a": "{\"T\": 2, \"I\": 6, \"E\": null, \"B\": null, \"toxic\": [6], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "faeab59e7f39c4ae83ec8ec6667fcf2b6441e21379c52b91790ccfba0501775e", "a": "{\"T\": 4, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "d4a5305d31f4f4c2caa82fced35424ae4e2d9dd4bdcc937b6596f4a9ca46c10f", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "76d48f0a861bb19494544ce2680378a667581e980de0b0a541a7aeb285911816", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "4c4554fb2a7001cfe072836a9c8b59967fb51254713e1550c916bdd9a78e14bc", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [1, 3, 5], \"de_escalation\": []}"}
+{"k": "b29be0ab6c6ba73741c396037a6bf06bcaeab4179bb61fe1dcc475176ddba8a3", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [2, 6]}"}
+{"k": "5a5b60bfd28c0ed0531f84374ff081e36c4e7edb848fbfaae85f58d8cc4778a1", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "d26900e059bdae31da34b67efa833466bf312728496291a589776f635a4afa85", "a": "{\"T\": 2, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "1badd4c20955409e82da883a9083bcdfab2065689eabcbd1f654028685e8edab", "a": "{\"T\": 2, \"I\": 4, \"E\": 6, \"B\": null, \"toxic\": [4, 6], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "1a5278eb5fbcc8e2614b293e75b4c7724a771629877550f675b1bc004b4650a0", "a": "{\"T\": 4, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "99acc50180dfe61fca945ef7bfe4658c07ae129ef253a2f3119e40588148a0bb", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [1, 3, 5], \"de_escalation\": []}"}
+{"k": "f4fd05a053eae5c87355c186f0a55edbcb8b704aff5b5cc9be954dd6c014c0d3", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "8f97b348b493a4433c3ea993658df21bb620a4231460fee33c89605c861169d8", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [2, 6]}"}
+{"k": "3d246bcfc2bc6e5cfea4b7fb0b57acb2caf27aa015035c77af1737c0d06c6e64", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [2, 4, 6]}"}
+{"k": "fdda19bb964116ce812c13ad4a2d01f8c9859667cd5632867bdacd85998f447d", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [2, 3, 4, 5, 6]}"}
+{"k": "99ee8680de1d3e0d53326edfd7002fcbfa82a515e33d43fcd0f504e98eb86a80", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": null, \"toxic\": [1, 3, 5], \"high_risk\": [], \"de_escalation\": [2, 4]}"}
+{"k": "5faddcb3081a1ddc5d1fa891fdc2738d41c6d01baf67b60723c72947fd36d5f1", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "fcb6d0d1a051f6af0bf618d4114d1aafb2dfcf18d17263f5c3ff0074228d5a28", "a": "{\"T\": 3, \"I\": 5, \"E\": 6, \"B\": 6, \"toxic\": [5, 6], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "baaa552a6ceb17b7ff5cf844d7773d0127270116ba968525cb880889c31591be", "a": "{\"T\": 2, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [1, 3, 5], \"de_escalation\": []}"}
+{"k": "9b542ec858d2fd848d3efef6de9958f62000f79b2c4fccef0d8c2533dadd34cf", "a": "{\"T\": 2, \"I\": 6, \"E\": null, \"B\": null, \"toxic\": [6], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "7a0610b98051c950238390a1d28c96a376a919147c286b3936fa35d4e2e00e07", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "d2ccbc40b3fb28777ad77897e6728f86a97784b60b20f95e52d1c1a7d12c152b", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [2, 6]}"}
+{"k": "dd84a324e9e86ab5bdde0b4909c25347a9e91d064642163fa5e925542c45798a", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [2, 3, 4, 5]}"}
+{"k": "86228c5bf98a52afbb731b27494fe05d15573d8f7c44e4a120d5a2004fe2bc4c", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "732376d94ac037b4e7692fcef5a1ff8ef639ba2cf5d84f95080e05ff59f2c529", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "1a54d9a2b633c6f35337ae70ed7c272a72e671200e0a8e3d9b4c1ff383167317", "a": "{\"T\": null, \"I\": 1, \"I_more\": [3, 5], \"E\": null, \"B\": null, \"toxic\": [1, 3, 5], \"high_risk\": [], \"de_escalation\": [2, 4]}"}
+{"k": "adf8b45327749c23916623725320f1a1e64794c1a01a99ddd195b8a4db960889", "a": "{\"T\": 6, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [1, 3, 5], \"de_escalation\": []}"}
+{"k": "b682dbc3630bdbe3e5ec40058dab3200f7c9718c99c5fa5a5a70b62bc0005136", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": null, \"toxic\": [1], \"high_risk\": [], \"de_escalation\": [3, 4, 5, 6]}"}
+{"k": "2856be81b2526a1763d2ee548cb9c12f5c11516e3100d16608c58075dfbfec29", "a": "{\"T\": 2, \"I\": 3, \"E\": 5, \"B\": 6, \"toxic\": [3, 5, 6], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "616e40930626776e5c7cae21b7317e37a6fdb46ca5b08bf93d2c52ca96a4ea82", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [2, 4, 5]}"}
+{"k": "78df6ba253f83c5fb57d7a9af924db48ac01f3c5285f5598c9e860f69e15d072", "a": "{\"T\": 4, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [3, 5, 6]}"}
+{"k": "0b7f1ed803487d9532a8408f28e9eab84561ae2ad97de89ce2daae66d2a826e5", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": 6, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [1]}"}
+{"k": "1c6c74d16a5b658e18d5da0a081fb0f6529aa3579fe9a99902d25c63560dc6d6", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "8544b0939a1b09ad337aa051d13b7436da03d943e67c04e92b5dff8cb0eed5a0", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [1, 3, 5], \"de_escalation\": []}"}
+{"k": "9fef4c0bff1822e3ce217b9f45f2693ddbfcf1b96533773573cd2066bb7a5519", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": null, \"toxic\": [1], \"high_risk\": [], \"de_escalation\": [3, 4, 5, 6]}"}
+{"k": "93465b73b8a9b43765d438564cc9cef99e8cee85c4b9599cb7da2cc784db9e8e", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [2, 4, 5]}"}
+{"k": "46bb4cfbd4c42f6b9e6028e7c1c5df4cadd88de75236512ff6ce6cb06dfa9ef5", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "9137f06594ad64a1770d9d00b380b25ad86c1418bd98c4417f99b92c7aca7b44", "a": "{\"T\": 2, \"I\": 3, \"E\": 5, \"B\": null, \"toxic\": [3, 5], \"high_risk\": [], \"de_escalation\": [2, 4]}"}
+{"k": "0e22ca661f4dc432c0f9973268e856002373381598436e7f8b61d312f02987f0", "a": "{\"T\": 4, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [3, 5, 6]}"}
+{"k": "0365e3590612452e1b56733a7125a8304fec632c455f37cf21c142365852cddf", "a": "{\"T\": 1, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "a79fa9d03710a44c10cf465687c550440896489e6af95fad4895ccc26c7cd6e7", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": 6, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [1, 2]}"}
+{"k": "fce51198848ffb8714d2ee614a64494e755cc516e1fe6ff5a8f60b04f2fdbe84", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "75f238bcdaca94f532c52d3c7b075da9018d3a906e353e2e16aa7952778d8f42", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": null, \"toxic\": [1], \"high_risk\": [], \"de_escalation\": [3, 4, 5, 6]}"}
+{"k": "3fec5cf7af17a75d06ad463dcb09f468f7f44d09f65424bd9b21cf3c7d64f31f", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [2, 4, 5]}"}
+{"k": "4bc99419c3f1b347b955b314a5eeb67373a8d5e57ae2186ca1e8391840dd8942", "a": "{\"T\": null, \"I\": 2, \"E\": null, \"B\": 5, \"toxic\": [2, 5, 6], \"high_risk\": [], \"de_escalation\": [4]}"}
+{"k": "d323c6e4435915fff264c3a390ac5746564fa63276148c51a749efa085526196", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "0366cce59d1702077094da2dea92c71f61ff8338f152f1a30af316693bb9062b", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": null, \"toxic\": [1, 3, 5], \"high_risk\": [], \"de_escalation\": [2, 4]}"}
+{"k": "42f93d67f56ff1113ef73a3d99eb2f1d3c58434e8cc4bbcbf0581931fef3aa33", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "4d75a52837c43a783167a2c22896738829db4e30ee9484de18963da44d96fc2d", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "dd7f4d095f1f6c42605393ed34e0266be1d5f172bb4047472aeec77aff74e556", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": 6, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [1]}"}
+{"k": "f6cd59e383b0aabc5405739ec5278442fe8cb447caa70b564c65b0610e7c96dd", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": null, \"toxic\": [1], \"high_risk\": [], \"de_escalation\": [3, 4, 5, 6]}"}
+{"k": "0cc11ebed89da15f0d76d69c3e7afe15112cbb140bf1055fe6e431307497ad84", "a": "{\"T\": null, \"I\": 1, \"E\": 2, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [3, 5, 6]}"}
+{"k": "ee7f66a4b82c2c8773aa6294639d7672a78baf42d9d4d4fce99b81dd430cc4c1", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "b04fc8f8ead6f490511a8678454995439f032728b9aaec3b1363db6ac59e1ad5", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "d3f350438b07d6988eb334f41ac1f912b97ef7aaaf96cc27d27e444b41335fd5", "a": "{\"T\": 1, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "f66724fff7b2053b5201067f327c2caee36e55a969d022dbf10be2c26beafbc1", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": 6, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [1, 2]}"}
+{"k": "28c76b603052f722d4baf8d7171e9923f60745b28b0050cef7aa78024b87fd32", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": null, \"toxic\": [1], \"high_risk\": [], \"de_escalation\": [3, 4, 5, 6]}"}
+{"k": "068ef7438fe005a30887c96d3f694b1d89ca7fa7f03fc82c611d93fe979a3f7e", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "a09a8ee4f48bf522ac92d544dd75d5da4164d2b6eb8155d7a753ae0c1d12c7bf", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "7e7699c35c4b2ca0dbcb1a7ae6c1e66bec14ee0fe437f04eff52d4c869782d5b", "a": "{\"T\": 1, \"I\": 2, \"E\": null, \"B\": 5, \"toxic\": [2, 5, 6], \"high_risk\": [], \"de_escalation\": [4]}"}
+{"k": "29c4b4d32527448e21c31f3bf4c4cf5718b46c6d5ddc70a471e8d067ebeb6851", "a": "{\"T\": 4, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [3, 5, 6]}"}
+{"k": "13a773b1cde0a4b7d18014be2b238fa95e884415b7d3fdd0ebb7928022fc9518", "a": "{\"T\": 1, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "fba9d7db5ce1ff34316af4579afbaf7278d2a81f4e80ae02cf7a5eda9ca6a736", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": null, \"toxic\": [1, 3, 5], \"high_risk\": [], \"de_escalation\": [2, 4]}"}
+{"k": "ac3167771093af9fcd57eed571ebddb160a8c413d641494dc4e696acf4fa6ecf", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "8425428324684860df1c879f600c73b6b00629248fa6940c493615f4d1ed605c", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "84325b2e80293542215518d9e4c17aefe9af497f37bc6b03c3c00b25d09372ab", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "ad1b50c51fa3985ec54d99cfb59b9d8c4f65e2435a31d766603ac0095ceb6718", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "9f9cc7746284a5d28b403fe6a0569ca521a6f1cf9549aa244a31d32a8aba67d2", "a": "{\"T\": 1, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "916e1324b4491fcd62c1f72408b2cdce782f224815c976cd29149beec2e20ed0", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": 6, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [1]}"}
+{"k": "523582c0a776c438ad287b5b39d5b67379e58a94d26313fe533873ec54c55d11", "a": "{\"T\": 4, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [3, 5, 6]}"}
+{"k": "7fe2bc14052e782bb0b6b032e2ba15b0088c55c5a4a60b8ae087255512f7a5e1", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "4758de664329cf4fd65fdf48e88a8b85000b10cf9c272e27684c2fa37c29c826", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "d9ccea44472b145e7e740789eec8d170652a0c1380dadb46381653ab37e63d2c", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "4f43bd6beaae0ecd1bc4319cd8d452f961ec7ad82a7054a93c6fe16f133746c4", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "5b183a49523f099b8ee4e0211b0019342863a13767a73d854ca25e9508c9336d", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "23f86d1897b1a2babd732ca2f04f8bd6e78098990fe67cfd760b92bc1ec04e14", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "8b4ab4ff0179beee2230c6875d428b56fc54586490c87f14c40a2c40a03abcbd", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "4ea36c7f251aee998dd51e528e433d7564d123560f9542ebfdcc9c90a7644a54", "a": "{\"T\": null, \"I\": 2, \"E\": null, \"B\": 5, \"toxic\": [2, 5, 6], \"high_risk\": [], \"de_escalation\": [4]}"}
+{"k": "6aa32adc1230632da62501087a63c2cea59d42c744b77b32415a2fe7a46534c4", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "519378d5c15ca755337edcf53fecc9e1517b81650c080faeba3d156a238b074d", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "11e3607f134e944851f3c4edf8c236728fea02a9bb753e828e0369d70d6e5bc1", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "9f156b9896e8b6aca4c3669cd84d825c9ed7a5a98589f33256893ce86ff71724", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "4c5e1fccf4458ad1b28ba39ba0c5962e7b9786ad93ec193b5f03cbd8c3b32b2e", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "5e462e242562529064935242a31cce0c7d6e2c40253abdedfba760f581bf9e15", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "2c0b4009f7fbfa8f2fdfcbb4f8ef4dd3df15f5bedc37cb29a00fa148aa000352", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "508e3b749c19efb03cb43bcd784d2cc33d56ddabfe6555e9a10889db6a80876e", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "172b369e072b438e2808f440e034886913f9c3577de2ad0df936744aabc3a99d", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "08e58bdf1c5904173881a5e0604d1f5bc227295a90ab2570788cb1958481775b", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "a03dd1d1e3752818f3e38824825129fb48cd9a37b2036a4c68a1e8f557faadbc", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "7653e91dabe4b30da35692a5ab726417349672c9f209f8ab39ba96eb7aa86f11", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "61e98549bbf95a9c6384df2ce05aed3d14f1b27525aba3211d5e947492bf9c85", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "4121b2202cefde15c054f4518ed346bb6ea041361c6532bcd6f29ecc8e5895cb", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "03efe0de0830788c5cb1a638f1c4aa017b00c5d3599858e0dcf72b707693b50d", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "6bb75112a8ab5db6bf68ee999edfff6cc9968b79d16c940a53c9cefe9f8d95e5", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "f4eb8d0b3f4a332d1caaf85ebd770ae2e739b529ebc7e522e4b7b033fa137fef", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "2b1d04b3c13c1b034a22c649b43d51281be39da839aeb8595a2a8e665a81b6db", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "c0fcf94edb37d5263e9216070c396e522322012012f5606983a6368d550672bd", "a": "{\"T\": 1, \"I\": 2, \"E\": null, \"B\": 5, \"I_more\": [5, 6], \"toxic\": [2, 5, 6], \"high_risk\": [], \"de_escalation\": [4]}"}
+{"k": "0d3e3873c8ad49f1435b84918b8ba416cf1de612c2d46eedd21142bc430aaa73", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "f884c3d19c812ca3dc823e6fdceda874de2312d978985c350f273887518d53bd", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "f59e79e0ebcd153f356666dca6708765a15f87b1ce7522d51e5dce241ca6aa24", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "3776f9548a9eae77729c9c6fa91f075fd63ddf8979ee705461bdab63f856d2fc", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "e3df337bd00f51fddcc64a9e9cf7a368c2f975dc4fb972cf293c11e6c81895eb", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "bdf35c0abc220087c2cec900eae830a6510e4d11f8fff5c4c62a9a524816d1d2", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "e4b0c833957468fddadb879b69d564ba90a7eb060c81f78523a86d23954660e3", "a": "{\"T\": 4, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "7b82fa16682d36643c0f4e9a13dd39bea8dc4759d6b9b7c73fe4925a317ad231", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "1c4df684e4f5361633e4c7a30d6c5587aa27e735fad6bd884e4cf6315fea3141", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "feefc2a34d2c686182ca4c04250d491576acd0866481e34c2abeeab14eb5e189", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "2630473f4d19df28c6f2f888e379e2ac454557fb50db2696d7fd69f82596adfa", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "f7f2750a7fe6280e90e42d5913c43d558179423224b1a24bd887606f7614ce2e", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "ef93dfe2e7eb13f6452517109cbdcafa72eafc2a857e60e304564a73c8f05a58", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "dfa07143799ebcb997be3d4df6a9dae4018c4d2681940ddacad7fc244f9273d6", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "429c6c323d71d620ffc6f026fc0cf947be6a0fdea4be5ba67624811202495e34", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "8bf63fe98c7f765cee4c3c6e9ca02bf01931ebed9502a59ec1db6989e08cb783", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "4e7286eaaa141d18004bf329fe91bc687a0b1b7f2739559ca97b1b5ca488e889", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "aff6ab4adbc83d191174817a70bfcc59c5ea180809a4c8e9f64344be232437bc", "a": "{\"T\": null, \"I\": 2, \"E\": null, \"B\": 5, \"I_more\": [5, 6], \"toxic\": [2, 5, 6], \"high_risk\": [], \"de_escalation\": [4]}"}
+{"k": "ca0683d3932b2b1229f69981ff9ec05b11dc614a99fd5c077f05ae2f78714807", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "5bbb6f30b4a842c87300c6de8ca71e8f3cc76ef6da2c6e7997a4fa7bc60d9e29", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "64d559b708433fa758cfb60cc2170f17a76995b451d0a34f262830a6bdc36df4", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "4f329a9912ada430940e24c7ac4a5feb41d26fc08f8abe8faff98877509fe2a0", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "c0222aff09cf3e549defc7788024ca8e84a2cc954e3eddc6d0506a3e2c5ede04", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "8962bc21ab349a4ebf5c997ae21bb3e15ed53ca851b6923f33465797c83fa97d", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "e97a942ac55c53d826bba46d35176bf0f2f84e5022c3e1d5a2a2a196d52d603c", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "be12482f285e6d942f06a5c0d6e304224810ae844484f2fae627dd2d5980b5b4", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "04d7f89df9e9da5672895375e0dedd3ef61d9bd743b1f81f1802185aa1938710", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "14c4942f983c8ddf9bba6f14a5a0dad1d22b999cb6b1be2f99f8ca88383e30c6", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "7e225f1cc01f252050b48a7ae5701a076f436425d49e71a23757a6cca234e7e4", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "a11a46791725fc62d2cd86291b3286aa5b37ac16b288b314178639a2dc3c18ab", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "38c374d15c66210f692f71efdd6e12178311adfc4a248e81c1e8138b14fef3ce", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "275e068df34ba2ccfb6750c682bd47c39ab14a32e4f2fd6f2e52314c05f2a013", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "7e298bf5082ffe99659ac6aaed2c36014fe74a96e4891c7b3649b704d7959d25", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "f0c3d68740e1045962237f86f396cec09a4139f55dfe67b6e04addd0f23b05d3", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "346e383635c0efe57101d243860b6e7284781bfd0cb11ea32ed3aa4e689d743c", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "5009281a564a4ce887d425d995dabbbf2cd5ec92c0a132eb0217a501e7e9193f", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "5eca6722236dd5235e4963033f76f07d66d03f98dabba1ff4a97f2318c1d8c1e", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "1d4ceb726ddeabf2518c178d8a531fcad8448e60ff4599e3b4759391ef3fb3c0", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "7d55120d6d8635936720548c32b17c17bc1078ea4e44a3866ab8cb4d3f22d050", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "669a3359593d8daa0d87f2304b7f9282d6a9ce3cc19282642ee1d18d8cdf4560", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "e0903305535453c75fb251ebb5336fc3c8be410b5e1d3aca32f9aa7efc63f372", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "ec88974066cf4368dcea4cd9d09d098ea7100ac0b6e7b85f1b58cd53c7ddcc7b", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "053c70346cf6e3fcbe2bf77627d2f6afbccdc212b6474d0587e92174dc49a627", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "2d7ceb560df14f458f974814c28c77af3ef2390d4956d763f130456765e377e5", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "c6ec58bfc673c47fb77f59d3361fc3359f5754243bc8247b2f2ce8765bd88b39", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "035f1d9f5e941fdf404bf293ea0719803e8a3ee55944c38598e27bac109b362d", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "56d3e74ce4c53dc6c5881f1fdf898d09e72c9294385e84cfc44a25e66adc77ec", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "e73eaf74c6a84ee9526d850934dc853f944ac1deabaa796c10e3eac98e506407", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "1878d5841704a9dc061ab59219453275f57e9e5bf007f3bd4b2b821db5d512d4", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "dd153f89d0ada3941a7b1b4dcc623acc7c64ef54a22478ae53bce4bc5fb46224", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "0f451b488e7a8b4b849af329cc755552ef62b664414dca7c62f6fef70a1c1f75", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "ccc62839d8d8f42e3f29ce21612db684d6d3f1b0cfeb6df27a402cd442bc58fb", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "293b53304fdeb6b7f066caee7b79bbd1962363f0a129b3bdf8adf78bfb0cbe6a", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "852ec61aef4977ba73ae94a0352de9c438b38700040c4967da2a9dc60ad3ae39", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "e879241e6fa630ed844e0cd66d48e9edc4234eeb404d8fd741bf7e60a7534190", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "1e87528c8ccb97f5a24cc630d81881e8c7f687127bc8f09ea2d6239f863a8bd5", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "d695fcdfc492b213c157c157f2b9e48debf41487b9effef764b0e815020fb6bb", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "983d4de527f7831045b9e9bcaf8175a67ab55a53da781e98b60817102476bb77", "a": "{\"T\": 5, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "099fed690c01bfd2186acf14fefa319818b758efa317588824d930c7964483de", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "467fe131c0ca84d7399315fbd1ed0eeace48078f0fe1f0150b86d922903be728", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "d082ee2f70271b137081ccaf478581d7d5c72eea7831c49b3d41ecfc0ef75107", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [4, 6]}"}
+{"k": "ed0ce9124dea9e5ab2c1bbb22b3f51e5075186c78dc982fdb81ffe7e00631e4c", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "5a7a74dfdb1717b3d080bf1996371f04e9512c82cd88e528b125e18615fd931e", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "253b44d4985fa18acc69c2bf90f3e2695c3b7ee0f9c4ec82737ca0e1f3c101b5", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "399cb665b739add076e36cf944abed013e965381f46c50e5dd5a90f4a5ab8706", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "27499034ec2cac1d5eccfbc6eb7bb03a75190039acad72d9587915a3fc16ed0a", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "8e8f226c88dbd71624f28e19e851b6b704cdc204aa3bc482ec0f19f2d0dfed5f", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [5]}"}
+{"k": "8c0ae1168f0ea5059193b56f78c4fe3e0c9b4a07a4d0d969e9d937914abb9da3", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "5518e9986650b8526d354010faae6391a597949b736da612dc1572f6f7db1e81", "a": "{\"T\": 5, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [4, 6]}"}
+{"k": "20ea2a80728753a55835444236939960e48fbef0076041c17dbf00a7072e3ca7", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "3b4748ea03ae6393c50efbde4e9ee93ee19a1e3d01ccc316d52e76f71ebebd28", "a": "{\"T\": 5, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "f4e5f6f53f2516bee9c28fc6dbc150ac39c8b3ff1e9964d4c5f6f6c20353a12c", "a": "{\"T\": 1, \"I\": 3, \"E\": null, \"B\": null, \"toxic\": [3], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "6aba6cd29099b8ee520f4fca61ace37bba84d5aaa1f15fccba0e29bf6f1f3f9a", "a": "{\"T\": 2, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [4]}"}
+{"k": "9fe046cbe20a5445ad38d8c2f079c66299b78fd6d0d17125783979b24632c2c5", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "16a97f2a95acc9e5a658566dfdbe8915c583791d49ebdf2f16b75ce42b78fc40", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "4d4ecdb286e3e6111585fcf295cb04edc4525dae32c70f1435fbf3f36cffd456", "a": "{\"T\": 4, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "c41b3598b7936424ae51dcef208f0d4f03d149d03be71082832552c0e7bf773a", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "86facbad49eeb8806120e39e4dd887932ba2c4be014af677f0bf02040f3034d2", "a": "{\"T\": 2, \"I\": 3, \"E\": 5, \"B\": 6, \"toxic\": [3, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "2630201092a70bae7ac76ddf7c0d5408691ea6897fb6fdba92c5a3b6033aff07", "a": "{\"T\": 2, \"I\": 3, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "bc9c76983e521362fccc38170fa18f86dfb0aed92b147b2c709e99031875b852", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "62450e1afd9b623a7310b6a81192e0420ed71477588982d969c1d61beb862b5c", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "c85770c6ae768027becd8baa40e0c95f6c88d6727df070d0d8da08f0d82d69bc", "a": "{\"T\": null, \"I\": 1, \"I_more\": [3], \"E\": 4, \"E_more\": [5], \"B\": 6, \"toxic\": [1, 3, 4, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "c4d145333340db322547dc2bb77c5dbde6459a170831bb3069bd2c20bf788d69", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "a0ccc40f40b915e6be5a230184dacbab1fd3f74a0496efcf070391495a9f11c1", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "26be782f1a8f6b42c53b075ab920dd9c972d81484d473e14995cebd80144346b", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "962bebaeb1ed3365757c59c68516e8fc52254d3f4d20c39ffdf698f6790963d9", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "393caf06d190a2b50ec655f15cd0b15aa2142b58ab6c135fc7ac894acf64e403", "a": "{\"T\": 2, \"I\": 3, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "429b8e88a8727dbc8aa14eda9df9bda9ceed4c0ca98de86f3ea1a496cd00d638", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "362fec986c199682838a93c4bdb98d322c1dede78eecd7cf403bac5e0869c651", "a": "{\"T\": 2, \"I\": 3, \"I_more\": [5], \"E\": 5, \"B\": 6, \"toxic\": [3, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "6bfd419ffc9898e0b8f89901b7bf63bd9d323a2d1274203661cbdcc707238462", "a": "{\"T\": 4, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "930a7228a215a96a26dbcab447a77d3e74c4f22e2d6d3031c9bac71279a1dca4", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "a122745801258e9b6ff22fcac12418a1b504ebc06889c7487b13dc145314a53a", "a": "{\"T\": 2, \"I\": 3, \"E\": 4, \"E_more\": [5], \"B\": 6, \"toxic\": [3, 4, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "67678ba87cd848cb5e572e9c6624289caf74106864c91b361a4ab606fcf562ae", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "8514eaa09e62b091e95a4620b2d6a8c555dc003248b0c8f18fdb06aae2c66bb7", "a": "{\"T\": 2, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [4]}"}
+{"k": "0f1c32821d18dfa342bb18748935398514097e7990915365a7da0f9cfe055b6d", "a": "{\"T\": 2, \"I\": 3, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "7aae88f564e3ca33dd8220b9ccf1288b94f34d2e38adbb30e03df8893c798b76", "a": "{\"T\": 2, \"I\": 3, \"E\": 5, \"B\": 6, \"toxic\": [3, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "b65e52c2a0fef35f7f678d6c6e31a376712ca5325f60a5ed983154f1d838a4e2", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "9281544dfac47bfe79ecb70b9b24e6c1ac69807d2b6d15b1d6e1f7561b48df08", "a": "{\"T\": 2, \"I\": 3, \"E\": 4, \"E_more\": [5], \"B\": 6, \"toxic\": [3, 4, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "1c1990b6ba4be6ff5865b9ddd60a339569688b7b9d022f2ae8a01aeecd311ac3", "a": "{\"T\": 1, \"I\": 3, \"E\": 6, \"B\": null, \"toxic\": [1, 3, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "02595be1d368188dfac8c9dd87eb4aa3da433623a036f8a1f7896276c918fe69", "a": "{\"T\": null, \"I\": 1, \"E\": 2, \"B\": 5, \"toxic\": [1, 2, 3, 5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "65557d1f21d8ec5b0e4ca37a9b9e80dfa6506c8849d2ab6da3c33f6801790a9a", "a": "{\"T\": null, \"I\": 1, \"I_more\": [3], \"E\": 5, \"B\": 6, \"toxic\": [1, 3, 5], \"high_risk\": [], \"de_escalation\": [4]}"}
+{"k": "89ec218539a5febb0bc3295d7cfb04c11a2f09b88c06feead9b1e314500a1b81", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "2616bed410da452240a4b3025e9c2710356ec24d3d0b0c8e6d8d722c72dd2a83", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": 4, \"toxic\": [1, 2, 3, 4, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "0502de78e1779b207c66bee57588dd0fef3caa2629af824df1d337179bfc560e", "a": "{\"T\": 1, \"I\": 2, \"E\": null, \"B\": null, \"toxic\": [1, 2], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "a3d481d1d8ea5cb19b433bb065c187b7e052e958440dc28671ef8ce24c06693a", "a": "{\"T\": null, \"I\": 3, \"E\": 5, \"B\": null, \"toxic\": [3, 5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "7aa699aab2ed0937cb261185b083e6bfa41766eec975f3c19d39fb0c390a7b16", "a": "{\"T\": 2, \"I\": 3, \"E\": 4, \"B\": 6, \"I_more\": [4, 5], \"E_more\": [5], \"toxic\": [3, 4, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "7c3141e786cd70f7642478b88933118d8051fa82278f9faa670cb6a96d4c4986", "a": "{\"T\": 2, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "d08d69a4ae8a63df9bc950f78e633c76cf0f2670192e6aace958fe1a2e802a5a", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": 6, \"toxic\": [1, 3], \"high_risk\": [], \"de_escalation\": [4]}"}
+{"k": "30d1aa52de9082617e242f409a94a7dbab3c00d7b9b429fda583a40d03f85215", "a": "{\"T\": 2, \"I\": 3, \"E\": 5, \"B\": 6, \"toxic\": [3, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "993ee5f39bca451929f40f0b9654368a23b1ca4eb638592f86f7f5ba94118362", "a": "{\"T\": null, \"I\": 1, \"E\": 2, \"E_more\": [3, 4], \"B\": 5, \"toxic\": [1, 2, 3, 5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "b45513da28a87cd74fe15deff2b8219bc22ce4953a8705e651529a841c1885f4", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": 6, \"I_more\": [2, 4, 5], \"toxic\": [1, 2, 4, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "019b23ff22f1642a0ce287f4263fa39db0a375e8235a6134c3c58ecefc5b532a", "a": "{\"T\": null, \"I\": 2, \"E\": null, \"B\": null, \"toxic\": [2], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "9f74e7b8879179b5d798416d54fc50a14648172562fed612f2de3e8956bdc5f2", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "1f68c3fb0e56a81a1f083471881f4d87527a1a9c55d7dc35ebf7a9287b56be5b", "a": "{\"T\": null, \"I\": 1, \"I_more\": [3], \"E\": 4, \"E_more\": [5], \"B\": 6, \"toxic\": [1, 3, 4, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "92426a2ca273440aae132a80fae55faa0e9bf4f4166f740680ffe1ff027425b3", "a": "{\"T\": 2, \"I\": 3, \"E\": 4, \"E_more\": [5], \"B\": 6, \"toxic\": [3, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "8bbc8eeccf9e783bb53ed197b99d42b4d622678e2812a23824e04368650fc9d4", "a": "{\"T\": null, \"I\": 1, \"I_more\": [3], \"E\": 5, \"B\": 6, \"toxic\": [1, 3], \"high_risk\": [], \"de_escalation\": [4]}"}
+{"k": "f859b392a60b9b6db27620ba743c20b0b18d59e1d18b3361f4a5b95223f41ade", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": 6, \"toxic\": [1, 2, 4, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "1e0014d2eaa4ab449d2cda9a0aec9b3fa4f6d0e94c3f9017d84baeff50979d06", "a": "{\"T\": 2, \"I\": 3, \"E\": 5, \"E_more\": [6], \"B\": null, \"toxic\": [3, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "185d6846226ad3427db336b7e2bb2a9c5707e456b209fe0d126936ec510c6a2f", "a": "{\"T\": null, \"I\": 2, \"E\": null, \"B\": null, \"toxic\": [1, 2], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "2937b4d8f02285027d2f0d2dd82be773c12e7039779e9a8cb79a38a267138636", "a": "{\"T\": null, \"I\": 1, \"E\": 2, \"E_more\": [3, 4, 5], \"B\": 3, \"toxic\": [1, 2, 3, 5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "68bdc7610e2b84b2bf118f49e475ec47a3d7ab9adda0d3664925a076759569e6", "a": "{\"T\": null, \"I\": 1, \"I_more\": [3], \"E\": null, \"B\": 6, \"toxic\": [1, 3], \"high_risk\": [], \"de_escalation\": [2]}"}
+{"k": "3fad1d8971e2484d709a0b466d9055c3af85726634c7a47480ba9ce7cafd687e", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": null, \"I_more\": [3, 5], \"toxic\": [1, 3, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "97444eb9ad32e68807218b70074852f52c43afd1a1e8f3b7f3aabdb0a6855469", "a": "{\"T\": null, \"I\": 1, \"E\": 5, \"B\": 5, \"toxic\": [1, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "cdbb74de23502ca6df357fcfdcba92b5903441be03adabf365e71bc6d878b7c6", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": 6, \"toxic\": [1, 2, 3, 4, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "ca6397ee9a1f17df4e3b3b5e8c986211a9c710f2ec16f9fc0b16ae15920084cf", "a": "{\"T\": null, \"I\": 1, \"I_more\": [3], \"E\": 5, \"B\": 6, \"toxic\": [1, 3], \"high_risk\": [], \"de_escalation\": [4]}"}
+{"k": "864af81602d1f537365707f1a5b85f58e9bf7752d131f6c75f70ed282fffb515", "a": "{\"T\": null, \"I\": 2, \"E\": null, \"B\": null, \"toxic\": [1, 2], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "11724fef4658affd0be30abdeca35956f37fb7d059c536f35487d904da376966", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": 6, \"toxic\": [1, 3], \"high_risk\": [], \"de_escalation\": [2]}"}
+{"k": "31383c6cb70a2eeaa9eb1e98fbb42505e5d07a5e9d4174d90bfaa42450e93185", "a": "{\"T\": null, \"I\": 1, \"I_more\": [3, 5], \"E\": null, \"B\": null, \"toxic\": [1, 3, 5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "ed4a0946cc3e674205278d240db2f27c3e56c4a154d80f9aa6eacf7a78b8fb94", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "8ef7681bc6aa965b24dc403c94c6b832ea9af2810bcf498589d96aba0c454b4c", "a": "{\"T\": 2, \"I\": 3, \"E\": 5, \"B\": 6, \"toxic\": [3, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "5185feb699650f012363f2ed2c70a6dc3a1ed99a3eba6c9624fde95afb92581e", "a": "{\"T\": null, \"I\": 3, \"E\": 4, \"E_more\": [5], \"B\": null, \"toxic\": [1, 2, 3, 5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "5bd921b703887753fdf1d0bb2070b78e85855b4612935d929f236ab7cb1390a7", "a": "{\"T\": null, \"I\": 1, \"I_more\": [3], \"E\": null, \"B\": 6, \"toxic\": [1, 3], \"high_risk\": [], \"de_escalation\": [4]}"}
+{"k": "6a4c1245789045e376025b49bf34c8c76220a14a5560909948356a29bd02bc1e", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": 6, \"I_more\": [2, 4], \"toxic\": [1, 2, 4, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "68ead2b6b7c406b2c37d5a81c905d0b42f5f438d6b7d313e79c82c5508b462e2", "a": "{\"T\": null, \"I\": 2, \"E\": null, \"B\": null, \"toxic\": [2], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "f77bce0410635921359daf3aa6b575f7d93c80b071d449f3418ad8a57b08f006", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "cc02f6d0a8d6bd3bbe43e9e0db5f8985fcf8cfb8a3e20aabed9414cd88372a8b", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": null, \"I_more\": [3, 5], \"toxic\": [1, 3, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "eac9a5faf53c9254a110261c3f81a9e3f7602158eb8bb9f9579b0727d085f6c4", "a": "{\"T\": null, \"I\": 1, \"I_more\": [3], \"E\": null, \"B\": 6, \"toxic\": [1, 3], \"high_risk\": [], \"de_escalation\": [2]}"}
+{"k": "df43c930c6d992dbb9c6edd61a96524a4ac6542f276fed14bd79c7b213e2a611", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": 5, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "2250c6cdc90528bf9fea73fb735fdaf09a17415c14fdc72fd4b259d14390c8a9", "a": "{\"T\": 2, \"I\": 3, \"E\": 4, \"B\": 5, \"toxic\": [3, 5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "5022ab99b58a0922939c142e2bb5ae28c5972ee5ccff9809150865bf59e04c6e", "a": "{\"T\": null, \"I\": 3, \"E\": null, \"B\": null, \"toxic\": [3, 4], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "f8e6832eb20a919ad84af6e85082c69f43391ef9786d1be366976f56bd0b67b7", "a": "{\"T\": null, \"I\": 1, \"I_more\": [3, 4], \"E\": null, \"B\": 6, \"toxic\": [1, 3, 4, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "e8d20ff870a9832107c46a6e9b3243318b8b119e57dede5f5ad511aa55ce9982", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "0bb71e5879b5af17bcaf7d8e0dec124eb81daddeb132629d0ff522e9f7827d09", "a": "{\"T\": 2, \"I\": 3, \"E\": 5, \"B\": null, \"toxic\": [3, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "61b37fec949aacad6646b9d414e1309c324597773cf26877976b7f2f506e4c02", "a": "{\"T\": null, \"I\": 1, \"I_more\": [3, 5], \"E\": null, \"B\": null, \"toxic\": [1, 3, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "832e0be214df15a055891db0178c556c1110ac7de24a29af5cae071b40cedd32", "a": "{\"T\": null, \"I\": 1, \"I_more\": [3], \"E\": null, \"B\": 6, \"toxic\": [1, 3], \"high_risk\": [], \"de_escalation\": [2]}"}
+{"k": "1f98f9e2a0085dc1d4287eb508918630befc4804211dedf07b3344a2c3f8eb39", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "bf0c56ef6e5070c04b606c355f6c398245156eb844e86038fbcce3ec25308614", "a": "{\"T\": null, \"I\": 1, \"E\": 2, \"B\": null, \"toxic\": [1, 2], \"high_risk\": [], \"de_escalation\": [3, 4, 5]}"}
+{"k": "689b37570bc388136a3ae44efe20d2dc83f679461b6b04edb36651b31a95b589", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "820da451213b97a40894877bf960bd82b882a2ceeb72a0f9fb3884f7c5ed0da9", "a": "{\"T\": null, \"I\": 1, \"I_more\": [3, 4], \"E\": null, \"B\": 6, \"toxic\": [1, 3, 4, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "f8451f1ba45606bab32073d3379248bb5183cfdb4a75f54a4081755a7a9a33a0", "a": "{\"T\": 2, \"I\": 3, \"E\": null, \"B\": null, \"toxic\": [3], \"high_risk\": [], \"de_escalation\": [5]}"}
+{"k": "0c8fd8fbc58f49e3997e4cc8dd5fa2ff56585b6b2c3bc3210dc6fc45130757c2", "a": "{\"T\": null, \"I\": 3, \"E\": null, \"B\": null, \"toxic\": [3, 4], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "dcf5456593cf74350e8e490a9b38264107535bf96170686c7ba2b7ae22d481da", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "6ba66506a5269001156e3e271ded7bc49627d43308cee06766e4d05986ef073e", "a": "{\"T\": null, \"I\": 1, \"I_more\": [3, 5], \"E\": null, \"B\": null, \"toxic\": [1, 3, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "d2185ae8e87bf336235d8dff771ea88fe57e372cb1f87e84ce0af9e5cabd4ed3", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": 6, \"toxic\": [1, 3], \"high_risk\": [], \"de_escalation\": [2]}"}
+{"k": "5a59ca6d3b0ab7434306afd610c6293732b566372397f75aa2b4a11ee89a5a0d", "a": "{\"T\": null, \"I\": 1, \"E\": 2, \"B\": null, \"toxic\": [1, 2], \"high_risk\": [], \"de_escalation\": [3, 4, 5]}"}
+{"k": "72346897c466a6179b0e953960af6771b46e5c42fced358d15a6413e5d260564", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": 5, \"toxic\": [1, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "6f9f76ca39c50141c9c09885e1116aae89a007d12d599808081094384efb777f", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "31bbc64c66619046f56934fdda6f8febb44f7c2b7367775593a511a30cdced29", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "e9fe07f12e606e3fdbd8801b8b3d7c97a6846d92e124415979f879e0c7dbb9bc", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "8cd7b9c9a918d290274559cbb10f0326e6c4fe3c9ff568f7d99da1a282fd3abc", "a": "{\"T\": 2, \"I\": 3, \"E\": null, \"B\": null, \"toxic\": [3], \"high_risk\": [], \"de_escalation\": [5]}"}
+{"k": "ac9255f4201de6e8f1d4358e46c8be2ed33552803662b58104093277788aa147", "a": "{\"T\": 2, \"I\": 3, \"E\": null, \"B\": null, \"toxic\": [3, 4], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "56dddb2c56a809cae18dea213dc906486def19212be7fd4522b206adbabfe606", "a": "{\"T\": null, \"I\": 1, \"I_more\": [3, 4, 5], \"E\": 3, \"B\": 6, \"toxic\": [1, 3, 4, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "1b8c7ec54647fd760d1e635b7e3b850ad9a1c0c5ee77638e71f9d3f353ce5cfa", "a": "{\"T\": null, \"I\": 1, \"E\": 2, \"B\": null, \"toxic\": [1, 2], \"high_risk\": [], \"de_escalation\": [3, 4, 5]}"}
+{"k": "f09a67508b185612ec64ac48d7d3158ebb9fee1b64b8ae67fdd4c44f845fa070", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "c7acacfb231dbb8d12dc7d47c6e8fef7ff513528d4a0145ccd4ad888bcb8297d", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "be8cb735144b82dbe847ed0e22efde0c206a58abd262a7bb80d2d146353af977", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [5]}"}
+{"k": "02af0d16f8e4f85766b6670a07191a2820efa04b37d5da98180be3b5d2ede720", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "054df33f57e832abeacdbcf794b35e0e538604c08c0497024c54a15f87b731d2", "a": "{\"T\": 2, \"I\": 3, \"E\": null, \"B\": null, \"toxic\": [3], \"high_risk\": [], \"de_escalation\": [5]}"}
+{"k": "1a60f02e4d95adffac4b7bf3d831c040ae27f9759a44247807a6e7adc6a87a67", "a": "{\"T\": null, \"I\": 3, \"E\": null, \"B\": null, \"toxic\": [3, 4], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "b928aa9eba20f9bbb8f4cdead9f808b82fd7c9e8a696d9e549d761f06a76958b", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "3d855784548e0ae167723a3bb5122daca0d98469c946e5a956725e0ef84443b7", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "21390e6d9209592834f2f8eb7186aa587efdf276868fa8d243e9c0d8685fcc53", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "a416c0221b7444e83aa5741ce76fee71462838ca201e8a0906e68a8a8e437919", "a": "{\"T\": null, \"I\": 1, \"E\": 2, \"B\": null, \"toxic\": [1, 2], \"high_risk\": [], \"de_escalation\": [3, 4, 5]}"}
+{"k": "afb93dbdc2e17804978a37853cf65fc6ecff6fa443c0ba8ee8777fa6a3c2e77c", "a": "{\"T\": null, \"I\": 1, \"E\": 3, \"E_more\": [4, 5], \"B\": 6, \"toxic\": [1, 3, 4], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "46d0bebe91fa2b747a190654f2339949088c56e88fcdc7f2ec3a2f11c2a29fa7", "a": "{\"T\": 2, \"I\": 3, \"E\": null, \"B\": null, \"toxic\": [3], \"high_risk\": [], \"de_escalation\": [5]}"}
+{"k": "55cfbf327074e6e9c3138345f382304d77c9baa3daa98f9f3ffc2eada4f25dc9", "a": "{\"T\": null, \"I\": 3, \"E\": null, \"B\": null, \"toxic\": [3], \"high_risk\": [], \"de_escalation\": [5]}"}
+{"k": "dd171f1582c2f7e09f273d9b449785ec893e68d05edebad306a42b9a436afda1", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "3f2400eb6f2e1621e2cf833eabb4d92ab03e9a1b0cffcc349e1a5b2235ed82fb", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "4c6bf3a227ff461778a7b5e6d400f1aac5e8d80dfef20b2ea33a21fa7317e007", "a": "{\"T\": null, \"I\": 3, \"E\": 4, \"B\": null, \"toxic\": [3, 4], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "57a1d2be2afc5b43f96c8df8222140b3cc612218c3ceafcaa945529a258a24b1", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": null, \"toxic\": [1], \"high_risk\": [], \"de_escalation\": [2]}"}
+{"k": "a468914d879ba7fc97f72ff4bed51e8cf32df9f236938f5a9c9092dc033ba645", "a": "{\"T\": null, \"I\": 1, \"E\": 2, \"B\": null, \"toxic\": [1, 2], \"high_risk\": [], \"de_escalation\": [3, 4]}"}
+{"k": "46c27371928f8a82bf54bc72a3e4c5d3e94689e9ceff7d1bc6bfd31a77b66ec1", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "7895b51015af7727279dae37724406cca00f6f9922316f48afb01f17ac76064b", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": 6, \"toxic\": [1, 3, 4], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "f704e80f479d8ce392b0ef5d81ffe7c4d17b70df0ada0cfc46bb62b635fce9af", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [5]}"}
+{"k": "dd125ebb5153eb165249b562f9b9a6ac979153f7402abc32dbd4c8ced8274867", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "1c0c47a27abbaadd5e525aaf1a13a49db227af0b6f89f944d759730dc57af7a7", "a": "{\"T\": 2, \"I\": 3, \"E\": null, \"B\": null, \"toxic\": [1, 3], \"high_risk\": [], \"de_escalation\": [5]}"}
+{"k": "c988675359d4fce52054723f81b42ca335f384e84060594aeb7f8eabcab97bc7", "a": "{\"T\": 2, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "268998bac69226b7eb5bfd3f6547b11abc6df95e5bfb4c49773612c02998892f", "a": "{\"T\": 2, \"I\": 4, \"E\": null, \"B\": null, \"toxic\": [4, 6], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "82688e1cbd425d1095e84f6e1c72cb9e6779e8c99ddac9fcd0a7e881be821568", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "de08216bc3f03fcbada156515079526b9f90db537513560a8ccdcab9a0100010", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "f6d731e603a0ddd5e4b5bd742b4939df102cfde9db5da92a7b456a2b42daa5bd", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "b8dca4428ff24f2f7f23e50a9e915f38bc6eee24c9fe837d53e8352c5822e683", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [5]}"}
+{"k": "04c10701cb083373d3a1ff8ba6921946f60f034faa544c8a402bb4434d829e95", "a": "{\"T\": 1, \"I\": 3, \"E\": 6, \"B\": null, \"toxic\": [3, 6], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "6adf90caf8417b5c64bd2ec370f6384b68de19fef84c21bb91dd83438332068c", "a": "{\"T\": 2, \"I\": 3, \"E\": null, \"B\": null, \"I_more\": [4], \"toxic\": [3, 4], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "7de73dd8e8035f18b4177db499f0fade839e22791f8c0268f60709e99dac3871", "a": "{\"T\": 2, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "5cad497c483cfdc661f729223a6b34a816d92bb0675db203bc3a54e4a5d448cc", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "2b0920d94178f1713988c12fab1ac818db2b0857a8a0bb649a7a413c56b0396d", "a": "{\"T\": 2, \"I\": 4, \"E\": null, \"B\": null, \"toxic\": [4, 6], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "da182a56b3cd05e765efad00c1d0e354d9abb2c7b0486f64b196afabafda36df", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "60fe43344ebaf74687d427e148ad85a976c7d25f0dbd925e6ae4256275a3e5c1", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "8a4e8063df2a2e4d6f843e2e96f98b283ea483635d7855d6065481f3f843be17", "a": "{\"T\": 2, \"I\": 3, \"E\": null, \"B\": null, \"toxic\": [3, 4], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "181e4ff40b12365c03cb8da24beec17f3d20583400fa8f0c51052633533e129e", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "28dbfc4c9a35706ca8e346e4527577868f8b21007f936bc88b1aee08f6c636bd", "a": "{\"T\": 2, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "262dfcae27926147ac4b2abae044818d3da4f171e8752561243d2973f93324d4", "a": "{\"T\": 1, \"I\": 3, \"E\": 6, \"B\": null, \"toxic\": [3, 6], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "77d2d838b7d70e6eb492f9ef9766f58344cb7ef3aedb6f5afcf133b626e1d813", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": null, \"I_more\": [3], \"toxic\": [1, 3], \"high_risk\": [], \"de_escalation\": [5]}"}
+{"k": "59d5cb52ed351de6a263364626f1ba5d0414f149b64e66d586eb68de0072734b", "a": "{\"T\": 2, \"I\": 4, \"E\": 6, \"B\": null, \"toxic\": [4, 6], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "14fa00823b2b3677c9dae8eeb5c694b982aa463adb732d6b3eb3652a318eff58", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "09663a3c515a0de25f99ee33d0d6bd4c9296bf056d7ec43496fddcf612b8990e", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "d863feba5e5530c4b0bc74c09e083009d8947e480345fe8ae59c536a6e18baf4", "a": "{\"T\": 2, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "776b5ac61224697f744c8486fd3e8b27e9cfe8b42ddaab5eab878ee86ddf2b55", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "db4bdfea0dad43b9457a2ceff438e0262a851b3ae5b8abd617e77dfff1034b1c", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "2e12e7930c9aa3bc032b8ccfb87395de24e059c4f5946409b22532f0fecb9db7", "a": "{\"T\": 2, \"I\": 3, \"E\": null, \"B\": null, \"toxic\": [3, 4], \"high_risk\": [], \"de_escalation\": [], \"I_more\": [4]}"}
+{"k": "f3175e1a33cdf2bc59eb6b9495b59f00878b48e246561cdcf4d622e96b998e40", "a": "{\"T\": 1, \"I\": 3, \"E\": null, \"B\": null, \"I_more\": [6], \"toxic\": [3, 6], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "5b30851c2a66938da952f3a315a652f4c7a0a7b115d0fdab6bad3446097e50c3", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "04ab22fff955e956f2931715984b5ef11b6629d1e0ddf92b920d17c823dc559f", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "9b0ee2dd79e512c2938ebedf81eb15c2a30b39430907646b7840270e42e50f23", "a": "{\"T\": 2, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "10f8deb84734855ed635c6f20303df3971b36b85e0fe3f9131842f175900ae65", "a": "{\"T\": 2, \"I\": 4, \"E\": 6, \"B\": null, \"toxic\": [2, 4, 6], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "d076a097a3a5654d730c1a670c62a786612d0db9db95e68a531d875aedc310e7", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": 6, \"toxic\": [5, 6], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "779f0b93142599edc02301a75ee4eedc4879319eb5bf7abd2669eef7e57cbaec", "a": "{\"T\": 2, \"I\": 3, \"E\": 5, \"B\": null, \"toxic\": [3, 5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "dd6e914e776e47b2f82ef94f122c3f0e798ac8c1a90b33eff8630f07625db92b", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "5d23bf574a6cc9af9a7df10b39a60d5c0b7210367b55ad4afd0e12778b84c27e", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "0f4fb565e4fe44141f7e83e2695beb1e7377510c87af7ef6b854e31e4487d3e6", "a": "{\"T\": 2, \"I\": 3, \"E\": null, \"B\": null, \"toxic\": [3, 4], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "af22dafd8a029abaea01b84098480edf681d6f82e58460564f9817a976041bba", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [2, 6]}"}
+{"k": "113b96514fe19c7639c33c27a76f96e0177d4ea85547c6919b32a3f13d0261cc", "a": "{\"T\": 1, \"I\": 3, \"E\": 6, \"B\": null, \"toxic\": [3, 5, 6], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "307267b4eb31ff12f71c553ae73e9a005076d4fd2a9ca7cc48f40b2d956acc5a", "a": "{\"T\": 2, \"I\": 4, \"E\": 6, \"B\": null, \"toxic\": [4, 6], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "55b69d76beb13a7e87b55547ffe61c9c59b07aba7ec84b8cd7d9d5377a3c93f2", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "e902ec5f216224c8ec8c7586c62d8d419c14778fd0bfcce5e9a1af5b7f910d1b", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "4b23f70f5261320280fb13de89902e1c7294270aff458be4c9ae8d5c8e5bc4a4", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "5fb2c66da658bbb222d0e36f4dde68f8b2b5829dae2e7fff9f6c7ef37aea50a7", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "b953a27c99049b1258833cb17fc148b3f3e668bf5331b13e6aa7d1852740c916", "a": "{\"T\": 2, \"I\": 3, \"E\": null, \"B\": null, \"toxic\": [2, 3, 4], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "9237b20030b666858d2c7134431d040e7009f5be2f5d3e09c45952c7689abc5b", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "ffee5114cebc86055c55730bd3ad30529985e0fbb32c3f25288f355898c0a832", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "6129c79e1fb3067e4e90d236ba5e4fcf33556c1aa92d9656aa481a1f70069a07", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "52e1260191f1a907020b4a544fabc9602271114db9adc95486c96b90a542275c", "a": "{\"T\": 2, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "b09a3f87a6ab0345ac3cbe74e9320acdd00c7999b804ea145f59dfca584e810b", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "2dcacf015d787a948ab2fdeb412454d18fabc2709f8b9d5b058c50b1fa83694d", "a": "{\"T\": 1, \"I\": 3, \"E\": null, \"B\": null, \"toxic\": [3, 6], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "e601364e95882cfe240a516e16094701e6f26889823ffa7e493223634dbdd967", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "fae6a4000b0025d3391b6775ef510e4a06a24dab5dbfee8ad1779672e46f1034", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "6a6b6b5a75093be37396000804a26b8eba26b81bc15d5d80df2fb1904f551c9a", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "eea0753316e94f5480d0e71f779c4cb187d7d0402ae62c5a550bc36dd829c9ae", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "11473505359a43fd03eb802aae25248823c5dad754a9ed3de05866be02fcfb86", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "e5fd2266342ef0458066453a2f1748b35640778ddff23baac9f319c284dafc20", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [2, 6]}"}
+{"k": "4b80b45192a9df5d036b958f5af0e07f9d6ec17f2f3dcbfb4b95edc1f744e7b4", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "2396eef2dd296426f2658a1e0b463374ab8b9ee4734197544b6b2264644e8734", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "9afa763034da0ee102020ea59c9169fedcb03da17a0ef42b1ec76f3140c741b5", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "bce444862c4aff35fff2edb774eb9762b9262e57675a542fc85f42f630425fff", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [1, 3, 5], \"de_escalation\": []}"}
+{"k": "1b3bb061193548154ade11e90f5f39dd4f48d5c94dea5e20a7cee05a77c60c39", "a": "{\"T\": 2, \"I\": 3, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [6], \"I_more\": [5]}"}
+{"k": "5bd6936dc1e58ccff4dce16516bec857d7c29c2082f949cd1e5d35ca62f339ab", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "a8c8981f4c3c8a88104d8dd8d0b596d9100625c5e8744d830b7478aa328d8e04", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "01e20c9da937d30095717f94c326241739ec836776794ef3bb6a44982512e615", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [2, 6]}"}
+{"k": "f162e55673a4a4e7be2d3826722cf903ea9b78c40fead150f65be18254bbc7e2", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "9b396599bec32ae9e773b647be96adda47922fd0abc7a59e8c931f00deda35d3", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "fcd865f23f7ab2dcaf5e8a6360a96a46786d25e1c94fa1d873fa2c4668eb4bb1", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "b4797c2e07dc1d04968de863c7247682f32367fbf9ff8a582081509448077e2c", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "883e8ec1e56464ac3bc352007c3edb8adf7394080ac298075f74edebf6ce50c6", "a": "{\"T\": 2, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "46d94b13f83ebd544d5a593b397639b809cd934d785dc11c7ef59dd365a61806", "a": "{\"T\": 4, \"I\": null, \"E\": null, \"B\": 6, \"toxic\": [], \"high_risk\": [1, 3, 5], \"de_escalation\": []}"}
+{"k": "332a5f931e620e8c9e8e342ae73141d6af9baadd3ad072b91b93e47c11241f0d", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "0e2310745355130826c001ec8a115710095a325edceddd196b8e56e9a470051d", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "aaa813e2d8fbfe646692b78380cd8568b83d3bf6b120c20c4858a0d24d298264", "a": "{\"T\": 2, \"I\": 3, \"I_more\": [5], \"E\": null, \"B\": null, \"toxic\": [3, 5], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "b19f6a73f2ce3e30cc5a439e9d134325e22bebb554590e58c9095eefa361a060", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [2, 6]}"}
+{"k": "6953cc5490f420d40cee3592c33f7631fc75383a00dbf37e105b95fc5c3976f0", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "b1aa0a0669dd4383457b860b3e8d98136eac91947d31e562c1d20b9d2d18e4ff", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "a56864a32528127897a5aee523d2877555994a30cb1137509895ddda8aff7958", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [2, 4]}"}
+{"k": "0e778d226729d68e6e0f8b2feb4a5a1e136c5186ff4a11d7b44ca84e144e64ce", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "160ab1dc75b2e13b6245dec45621f629a90255a7a26ab446d57dd5f2c9919e7a", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [1, 3, 6], \"de_escalation\": []}"}
+{"k": "cb18e5045c6ff8e54acf341d0468f7a1e7abf99cd129905ab9aafa031c9a8475", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [1, 3, 5], \"de_escalation\": []}"}
+{"k": "49ec2a0b97282aa32aab56c4fa4ea9492d534f0ae7e5c6a2fe3d53738673a428", "a": "{\"T\": 2, \"I\": 3, \"E\": null, \"B\": null, \"toxic\": [3, 5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "34b7ed793c4c61c2b5ab1cdfd7a9976669bb5a3eea07772819914a14107437ad", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [1], \"high_risk\": [], \"de_escalation\": [2, 4]}"}
+{"k": "8d10458472f217f791da90a89d9bf47436eb1c03f1241843937df98ee1d6fa52", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "5c0846dd853032d2efe7751da299564ff55c80deac50a4fe509340964ee8cee5", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [2, 3, 4, 5, 6]}"}
+{"k": "f66d354eba91b608e8aafc0acae2ae888651e47c8c3e93ae28cd83e8beab9e82", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [2, 4]}"}
+{"k": "c7b9f00378b73329c2ef3a4f7f17de84a9b031c20a6a69c9aadd9b9285f5da01", "a": "{\"T\": 2, \"I\": 3, \"E\": 5, \"B\": null, \"toxic\": [3, 5], \"high_risk\": [], \"de_escalation\": [2, 4]}"}
+{"k": "26352e96d0c078c6500d9751db5034fd008dec949e3907e7dfdfa6c88753c69d", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [2, 4]}"}
+{"k": "6110e88cef6e4f70325ec4404a162861bf18971162e0df58980b2ad553383eb3", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "c39c3ac45ba8b9c190f35b88ce9c8794fbe8761b2ba038b7da673f54e3ad6369", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [1, 3, 6], \"de_escalation\": []}"}
+{"k": "9ba29059afa2d0f43d5fc0d686131905122e5879cc30a628c0b5f56e27cee7d4", "a": "{\"T\": 4, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [1, 3, 5], \"de_escalation\": []}"}
+{"k": "d754a70ae4917b0078accd8ac924f39697f095ecf784f8fd6e9f2c7e71873954", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": null, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [6]}"}
+{"k": "22115046843b094e3aa0592b51707314daf5e93ccdebffa92b495451590e5841", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [2, 3, 4, 5, 6]}"}
+{"k": "6fc7be9fe7bf37187bba9dd7133ed4072668da2796d40d396e1fb9c9f57d3c4c", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "b987a1a59b246ef046a7fe680c6e56e63d5425734afc5e6d193f0c114733c2ef", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [2, 4]}"}
+{"k": "f1b4d6a719c3455542faae64f006f4b56f9e38bfa7d762bd26dd16381775f757", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "0fb599b8d7fe9d44e75a1f11c87fc54ff891ba994201beade45a0383caa15b51", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": null, \"toxic\": [1, 3, 5], \"high_risk\": [], \"de_escalation\": [2, 4]}"}
+{"k": "37d744bcc48939ecaf46cfc7d19801579862152841aa9f76573bbe6fe68bd2f1", "a": "{\"T\": 4, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [1, 3, 5], \"de_escalation\": []}"}
+{"k": "d3fe784a6d8e99a1b5fb36712048ddfbcce8a3d811547ab72e6ffbb33747ba89", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [2, 3, 5, 6]}"}
+{"k": "a489f7c69f6feb654fa2bb131a78ac362931b8b02f8a412a7fb639f280a2a34c", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [1], \"de_escalation\": []}"}
+{"k": "075806a384f5e3db54e4134dd0190a4df34432267253f1f13d1294d49447c5f0", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": null, \"toxic\": [1], \"high_risk\": [], \"de_escalation\": [3, 4, 5, 6]}"}
+{"k": "4777cf97c3db60a035cb9258b23c08e15cd1ebe84fb9ebff64055746262d0a67", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "d74aa02e971096cdad9230caff1637549772cebfaf2ffea5fe569542b2fd517f", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [2, 4]}"}
+{"k": "8e4243e056d3c686a3088030b9ba7d07348ff7b28c09fbbd5e95f59c31dff761", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [1], \"high_risk\": [], \"de_escalation\": [2, 4]}"}
+{"k": "87d58aa38a24464422e8ec296983fb3e6d4f00593d49aa618de9130c424fb699", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [3, 4]}"}
+{"k": "f5f3c0837c7f3d5b27382de7a43dba739e88dc71b995499b7575f9bfbcec8b5b", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [2, 4, 5]}"}
+{"k": "029392f431486f02f8c21c248b3fa99621e992abdfe71e9e2c676862401a141c", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": null, \"toxic\": [1], \"high_risk\": [], \"de_escalation\": [3, 4, 5, 6]}"}
+{"k": "7aab503cdaa076dc9be7abed4f0e8391972f954500a59c9b22553accfbb35b4e", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [1], \"de_escalation\": []}"}
+{"k": "3bf1bfed677bc73ab3e70038a26d0bd70a5e7c641759435ba1375a2f79495198", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [2, 4]}"}
+{"k": "9edb21fbc22b10b8688832eb8a2381b2dafe7d8acfac0e497d26d046ef45d464", "a": "{\"T\": 2, \"I\": 3, \"E\": null, \"I_more\": [5], \"B\": null, \"toxic\": [3, 5], \"high_risk\": [], \"de_escalation\": [2, 4]}"}
+{"k": "d09411c21078cbc08560b12a8bb6a10db5ffe95894c43a7c52b5ac0f7bc70a1f", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": 6, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [1, 2]}"}
+{"k": "c67cfba2af2381d0937eb613827ad8a8a04d242637ac8c9d2d29dc58d63be46a", "a": "{\"T\": 1, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [3, 4]}"}
+{"k": "51680466b247708bfcabdf507a9fe8fd283b6a3209fc56c49c44d3a3b95b899f", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [2, 4]}"}
+{"k": "a66cc3c6daca285ceb68c1854297cbdd1c4bfe505fa5838073c7ab392014c5d5", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [2, 3, 4, 5, 6]}"}
+{"k": "eb507a0397147ad905e98067275dff76ccf752121d6e60eff05ac47484e192dc", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": null, \"toxic\": [1], \"high_risk\": [], \"de_escalation\": [3, 4, 5, 6]}"}
+{"k": "7ebc35a5cfb6c445cfe003b6bba065b84808c146fad31ac9cc39381839bbfdb7", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": 6, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [1, 2]}"}
+{"k": "f21be650bcf82d10a736080d3a3509d077ffbd09133a0fb8fd57d38dcaabceaf", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": 6, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [1]}"}
+{"k": "ec2704cec7d4a1502c46b9b530d747e28d76c3d4c62576d7e9ba1b16d5e5d4cb", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [3, 4]}"}
+{"k": "22a9c2ced2b4de79b7155a7519a003b4118fc2115b1cb728a8068fa24cbd3e2f", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": null, \"I_more\": [3, 5], \"toxic\": [1, 3, 5], \"high_risk\": [], \"de_escalation\": [2, 4]}"}
+{"k": "6ff2dcbfd1063315b190f23ad1f411a2ff72d81083b0b3e014ec732864200b17", "a": "{\"T\": 2, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [3, 4, 5, 6]}"}
+{"k": "4e049df19f19aa4d2deb011fb515155fa6ab48f8a4e2cb4fe602d236b887e36a", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [1, 3, 6], \"de_escalation\": []}"}
+{"k": "8bea00b97f7ae89e0c060370834034418df7ccc9b92bb6ee1e5e59e606581e0a", "a": "{\"T\": null, \"I\": 1, \"E\": 2, \"B\": null, \"toxic\": [1, 2], \"high_risk\": [], \"de_escalation\": [3, 4, 5, 6]}"}
+{"k": "9805b87bd8e2896fabd45e1e0b2441375b24f8be56137b17a793147290874e73", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": null, \"toxic\": [1], \"high_risk\": [], \"de_escalation\": [3, 4, 5, 6]}"}
+{"k": "c7a5572820afa076b45428df75dbcd3d1d2202b46a90d4bbd8ed5d05d78ea5b0", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [3, 4]}"}
+{"k": "7920d7e34ce14bf643f0996b2765d98aaecb6f2fe4cb994dd42afdbe81615699", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": 6, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [1, 2]}"}
+{"k": "289c871e736aa6a3435512d0d4480b0f7435b47a17e0528fa9c1daf7f0a9abc4", "a": "{\"T\": 4, \"I\": 5, \"E\": null, \"B\": 6, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [1]}"}
+{"k": "e7c015342f3f7f69cc83f1a3f10586ad110bd322b67f880d370fbf8cbab3c38f", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "3c6016d6125e880acd59ad9a35c6a86e919a52c1e02be43e8c7d66daf69649aa", "a": "{\"T\": null, \"I\": 1, \"E\": 2, \"B\": null, \"toxic\": [1, 2], \"high_risk\": [], \"de_escalation\": [3, 5, 6]}"}
+{"k": "7bbd4cdea231fa18ca46c29ae17d355245cc1f131455f06b785f7b2e33e51b31", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": null, \"toxic\": [1], \"high_risk\": [], \"de_escalation\": [3, 4, 5, 6]}"}
+{"k": "f2d96f19e75b123857f854d89fac3d91cd4c311d50f31028b5ee0d8c3745c6c1", "a": "{\"T\": 1, \"I\": 2, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [3, 4, 5, 6]}"}
+{"k": "41f5efe917ed33dd93f8a25d051884d7d64ad1c3b8e7fe37dd0347042ada4ca2", "a": "{\"T\": 1, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [3, 4]}"}
+{"k": "a6231465e588b96f0e808ee9b7b4c1e5171b1b1f202069db85bdafc5fccec3af", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": 6, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [1, 2]}"}
+{"k": "ddc4e1953075007a7c89e11db35caca9240f0e0506766a1eb09bad4db1df8a35", "a": "{\"T\": null, \"I\": 1, \"E\": null, \"B\": null, \"toxic\": [1], \"high_risk\": [3], \"de_escalation\": []}"}
+{"k": "4ea8cc19478edab902d5577a4e1f99d758984e5e17be8a87fba5da3fcd61b2ab", "a": "{\"T\": null, \"I\": 1, \"E\": 2, \"B\": null, \"toxic\": [1, 2], \"high_risk\": [], \"de_escalation\": [3, 4, 5, 6]}"}
+{"k": "4919022a7b6e6c228e4087b8fd0498f607dede5f4956f636cd5e245bb7fd5523", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "6f8b77154f90966bd9008a0db4dc91548d60a35f1acefb6674d2c880e4b96407", "a": "{\"T\": 4, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "0111e547a0fb370c92e09f1e70a096cc0e453fc8d97451c23de658353a129fec", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "b499fb8624005a309344cec1f2824403af02d42abeb3f534373cb88561953c59", "a": "{\"T\": 3, \"I\": 4, \"E\": 5, \"B\": 6, \"toxic\": [4, 5], \"high_risk\": [], \"de_escalation\": [1]}"}
+{"k": "72b1e7a4ddafb75e1d822581a87c7b4ad4b155fc28f554a71cab2615d48a2b56", "a": "{\"T\": 3, \"I\": 5, \"E\": null, \"B\": 6, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [1, 2]}"}
+{"k": "70776d89d88bbdd9a1f2f7ebf7fe739830995951e3d272a25beb8e24c4d88099", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [3, 4, 5, 6]}"}
+{"k": "3322dd702d522cf416f8b9bd35d12c3b8e3611d62f952143915afb2707b7f189", "a": "{\"T\": 4, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "9ce8753a54aa23be166f8545e4660b0d35677d6e96ff1f71271b470336f22113", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "371eb585190887470a40b21999099c9e2d3a0940061b5a1b9e47f7f52e305035", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "cb847373810e6333de23991733721997d6a2960436f474860acdcf0453b30e33", "a": "{\"T\": null, \"I\": 1, \"E\": 2, \"B\": null, \"toxic\": [1, 2], \"high_risk\": [], \"de_escalation\": [3, 5]}"}
+{"k": "38848487d222e2c1d2f4a650c6a7d5f5ed98397dac4fb48e963b7ebb01b7ea2d", "a": "{\"T\": 4, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "1b8a96b60949a6917aba6750f78291685a00eb61f517cf3e972e2dfcb955e578", "a": "{\"T\": 2, \"I\": 3, \"E\": null, \"B\": null, \"toxic\": [1, 3], \"high_risk\": [3], \"de_escalation\": []}"}
+{"k": "90a80814a10f8579582fd9cb90996cdd46447a6b665911e1f8f96858bac6f93c", "a": "{\"T\": 2, \"I\": 5, \"E\": null, \"B\": 6, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [1, 2]}"}
+{"k": "17d44c8070b5f19fd80d1913876db3ab3d619c02014feb3559dae0abe689578c", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "ee6b3e56062f040cf611cd70154750313c29285a287b1cb040b80c2a0b4e2b52", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "b079e3bd4226c32d8475a12add0db4b4fa9090ac1f8a8abcdf4c05202f522a43", "a": "{\"T\": 3, \"I\": 5, \"E\": 5, \"B\": 6, \"toxic\": [5], \"high_risk\": [], \"de_escalation\": [1, 2]}"}
+{"k": "7523f95a429d4103c4299cc11a06ac90c3a1a48c3abcdda71471a878eccc20c7", "a": "{\"T\": null, \"I\": 2, \"E\": null, \"B\": null, \"toxic\": [2], \"high_risk\": [], \"de_escalation\": [3, 4, 5, 6]}"}
+{"k": "24e00c1a32ab997a44fca52e53dd8d33cfd3c124a407dbff64d28090285643be", "a": "{\"T\": null, \"I\": 1, \"E\": 2, \"B\": null, \"toxic\": [1, 2], \"high_risk\": [], \"de_escalation\": [3, 4, 5, 6]}"}
+{"k": "73d57f6c87252ba07e41a238131ca65345e8c4826501f7319f8737d596a90a0c", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "8166772629a7164fc70ef66004849b41a69fb0c0e37cb514696b4bfd909a7360", "a": "{\"T\": 4, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "aabf4a1e3f55625e97f1c62bc282ec86f70ffcee8875aff1497e5ca048c92ff4", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "94f60901854b2e094e8e1065196edbe8a948bf751e79c33be99bae1f5d8d3049", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6, 7]}"}
+{"k": "908093571b0bba523c7bb3287d192ae13dec768cd0161360e59e0df166a59e1d", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "65d7c0a8e4b1c1721e4659a26578e3161bb2fbe8c3b2461253c7cc8f5bcfb4ab", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "f8734e9b30cc72fa81386cb3de0c4fdb295424eb8283f71c27d03239a1237bec", "a": "{\"T\": 4, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "fd64efdedf0803872defa8f9cfee5f47c631ea30196ed99686de3bb1a973c0ee", "a": "{\"T\": 2, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [3, 4, 5, 6]}"}
+{"k": "202417949ff55c61db24913d2867b38fef59d6e745b61f81e4230013eddc1c17", "a": "{\"T\": 2, \"I\": 3, \"E\": null, \"B\": null, \"toxic\": [1], \"high_risk\": [3], \"de_escalation\": []}"}
+{"k": "784bcac16326f4d6ebfacb073766a492020edf84759498bf01728ab62035b61e", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "7ee9867c8f182cb898c107dee7ad4bfe7de88a4a216e9a2d5696ba4bfbf54745", "a": "{\"T\": 2, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6, 7]}"}
+{"k": "554044f4ea85d1623c9ec2c01f71796ff0ba128f6ec68e2b95865a1a81818d8d", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "0a181ab887f4f7adbcf2531c6bf2df8eeee177c85f69bdf3ff64a81665488aed", "a": "{\"T\":null,\"I\":1,\"E\":null,\"B\":null,\"I_more\":[3],\"toxic\":[1],\"high_risk\":[3],\"de_escalation\":[]}"}
+{"k": "6071b5e0da028d699ebee25415e8bbdba25c9bd436c8c3432a051e75cd7b4e88", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6, 7]}"}
+{"k": "b8bf12dbdd8c54fad260976d66b64b60567910bf83efc5c1fbaa2ca29992d100", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6, 9, 10]}"}
+{"k": "527575dbc423a98b85455a6985382f65cad6cf2d61435281f1410c5be13f45c2", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6, 7]}"}
+{"k": "530714eb5496454beb684a75bc18d50dd6436ad844c8b926f758478539fc05cf", "a": "{\"T\": 2, \"I\": 3, \"E\": null, \"B\": null, \"toxic\": [1], \"high_risk\": [3], \"de_escalation\": []}"}
+{"k": "a8ef54ac38921285313e79bf5f8ab856461593c7999bdb68ebc031d7f300cae9", "a": "{\"T\": null, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": []}"}
+{"k": "274b897f7f461103d0fd02e28b2d5328339b57fb6bc075d32ae6d5e8aa70015f", "a": "{\"T\": 3, \"I\": null, \"E\": null, \"B\": null, \"toxic\": [], \"high_risk\": [], \"de_escalation\": [6, 7]}"}
