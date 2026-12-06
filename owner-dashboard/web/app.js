@@ -20,7 +20,7 @@ const clear = el => { while (el.firstChild) el.removeChild(el.firstChild); retur
 
 async function api(url) {
   const r = await fetch(url, {credentials: 'same-origin'});
-  if (r.status === 401) { location.href = '/login.html'; throw new Error('signed out'); }
+  if (r.status === 401) { location.href = 'login.html'; throw new Error('signed out'); }
   if (!r.ok) throw new Error('Could not load');
   return r.json();
 }
@@ -32,9 +32,9 @@ const canEdit = org => ['owner', 'admin'].includes(roleOf(org));
 
 async function load() {
   try {
-    const me0 = await api('/api/me');
-    if (me0.teacher && !me0.is_owner && !(me0.orgs || []).length) { location.href = '/teach.html'; return; }   // a teacher without customer access goes straight to Teach
-    const [me, d] = await Promise.all([Promise.resolve(me0), api('/api/overview')]); ME = me;
+    const me0 = await api('api/me');
+    if (me0.teacher && !me0.is_owner && !(me0.orgs || []).length) { location.href = 'teach.html'; return; }   // a teacher without customer access goes straight to Teach
+    const [me, d] = await Promise.all([Promise.resolve(me0), api('api/overview')]); ME = me;
     $('who').textContent = me.email + (me.is_owner ? ' · Platform owner' : ''); $('demo').hidden = !d.demo;
     if ($('teachlink')) $('teachlink').hidden = !me.teacher;
     if ($('licenceslink')) $('licenceslink').hidden = !me.license;
@@ -74,7 +74,7 @@ async function showOrg(row, id) {
   curRow = row; curOrg = id;
   document.querySelectorAll('#orgs tr').forEach(r => r.classList.remove('sel')); row.classList.add('sel');
   try {
-    const d = await api(`/api/orgs/${id}/workplaces`);
+    const d = await api(`api/orgs/${id}/workplaces`);
     openPanel(d.organization, false);
     clear($('pbody')).append(
       ...d.workplaces.map(w => {
@@ -92,8 +92,8 @@ function peopleSection(id, post, msg) {
   const box = h('div', {class: 'people'});
   const reload = async () => {
     try {
-      const d = await api(`/api/orgs/${id}/members`);
-      const act = async (path, body, okText) => { try { const r = await post(`/api/orgs/${id}/${path}`, body); if (r.link) { msg.textContent = 'Send this link to the person. It works once and expires in 24 hours: ' + location.origin + r.link; } else if (okText) msg.textContent = okText; reload(); } catch (e) { msg.textContent = e.message; } };
+      const d = await api(`api/orgs/${id}/members`);
+      const act = async (path, body, okText) => { try { const r = await post(`api/orgs/${id}/${path}`, body); if (r.link) { msg.textContent = 'Send this link to the person. It works once and expires in 24 hours: ' + new URL('.' + r.link, location.href).href; } else if (okText) msg.textContent = okText; reload(); } catch (e) { msg.textContent = e.message; } };
       clear(box).append(h('h4', {}, 'People'),
         ...d.members.map(m => {
           const me = m.email === ME.email, sel = h('select', {'aria-label': 'Role of ' + m.email}, h('option', {value: 'viewer'}, 'Viewer'), h('option', {value: 'admin'}, 'Admin'));
@@ -113,10 +113,10 @@ function sourcesSection(id, post, msg) {
   const box = h('div', {class: 'people'});
   const reload = async () => {
     try {
-      const d = await api(`/api/orgs/${id}/sources`);
+      const d = await api(`api/orgs/${id}/sources`);
       clear(box).append(h('h4', {}, 'Sources for Environment Setup' + (d.enabled ? '' : ' (not turned on)')), ...d.sources.map(x => {
         const inp = h('input', {type: 'password', autocomplete: 'off', placeholder: SRC[x.source][1], 'aria-label': SRC[x.source][0] + ' key', maxlength: 300});
-        const go = async body => { try { await post(`/api/orgs/${id}/sources`, body); msg.textContent = body.remove ? 'Removed.' : 'Connected.'; reload(); } catch (e) { msg.textContent = e.message; } };
+        const go = async body => { try { await post(`api/orgs/${id}/sources`, body); msg.textContent = body.remove ? 'Removed.' : 'Connected.'; reload(); } catch (e) { msg.textContent = e.message; } };
         return h('div', {class: 'person'}, h('span', {class: 'em'}, SRC[x.source][0] + (x.connected ? ' · connected' : ' · not connected')), inp,
           h('button', {class: 'ibtn', onclick: () => { if (!inp.value.trim()) { msg.textContent = 'Paste the key first.'; return; } go({source: x.source, secret: inp.value.trim()}); }}, x.connected ? 'Replace' : 'Connect'),
           ...(x.connected ? [h('button', {class: 'ibtn', onclick: () => { if (confirm('Remove the ' + SRC[x.source][0] + ' connection?')) go({source: x.source, remove: true}); }}, 'Remove')] : []));
@@ -131,7 +131,7 @@ function limitsSection(id, post, msg) {
   const box = h('div', {class: 'people'});
   const load = async () => {
     try {
-      const d = await api('/api/overview'), o = d.organizations.find(x => x.id === id); if (!o) return;
+      const d = await api('api/overview'), o = d.organizations.find(x => x.id === id); if (!o) return;
       const st = h('select', {'aria-label': 'Status'}, ...['Trial', 'Active', 'Paused'].map(x => h('option', {value: x}, x))); st.value = o.status;
       const te = h('input', {type: 'date', 'aria-label': 'Trial ends', value: iso(o.trial_end)});
       const cap = h('input', {type: 'number', min: 0, step: 1, 'aria-label': 'Monthly cost cap in dollars, 0 for none', value: Math.round((o.cap_cents || 0) / 100)});
@@ -142,7 +142,7 @@ function limitsSection(id, post, msg) {
           h('button', {class: 'ibtn pri', onclick: async () => {
             if (!confirm('Save the plan and limits for ' + o.name + '? Paused takes effect on the next request.')) return;
             const body = {status: st.value, trial_end: te.value ? Math.floor(new Date(te.value + 'T23:59:59Z').getTime() / 1000) : null, cap_cents: Math.round((parseFloat(cap.value) || 0) * 100), share_teaching: sh.checked};
-            try { await post(`/api/orgs/${id}/limits`, body); msg.textContent = 'Saved.'; load(); } catch (e) { msg.textContent = e.message; } }}, 'Save')));
+            try { await post(`api/orgs/${id}/limits`, body); msg.textContent = 'Saved.'; load(); } catch (e) { msg.textContent = e.message; } }}, 'Save')));
     } catch (e) { clear(box).append(h('p', {class: 'error'}, 'Could not load the limits.')); }
   };
   load(); return box;
@@ -151,12 +151,12 @@ function limitsSection(id, post, msg) {
 function onboardingSection(id) {
   const box = h('div', {class: 'people'});
   (async () => { try {
-    const d = await api(`/api/orgs/${id}/onboarding`);
+    const d = await api(`api/orgs/${id}/onboarding`);
     clear(box).append(h('h4', {}, `Getting started, ${d.done} of ${d.total}`), ...d.steps.map(x => h('div', {class: 'person'},
       h('span', {class: 'dot ' + (x.done ? 'ok' : x.next ? 'warn' : '')}), h('span', {class: 'em'}, x.label), h('span', {class: 'note'}, x.done ? 'Done' : x.next ? x.hint : ''))),
       ...(ME.is_owner && d.mail && d.next ? [h('div', {class: 'row'}, h('button', {class: 'ibtn', onclick: async () => {
         if (!confirm('E-mail the admins of this organization the next step?')) return; const out = box.querySelector('.rem');
-        try { const r = await fetch(`/api/orgs/${id}/remind`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}', credentials: 'same-origin'}); const j = await r.json().catch(() => ({})); out.textContent = r.ok ? `Sent to ${j.sent} of ${j.of} admins.` : (j.error || 'Could not send.'); } catch (e) { out.textContent = 'Could not send.'; } }}, 'Send reminder'), h('span', {class: 'muted rem', role: 'status'}, ''))] : []));
+        try { const r = await fetch(`api/orgs/${id}/remind`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}', credentials: 'same-origin'}); const j = await r.json().catch(() => ({})); out.textContent = r.ok ? `Sent to ${j.sent} of ${j.of} admins.` : (j.error || 'Could not send.'); } catch (e) { out.textContent = 'Could not send.'; } }}, 'Send reminder'), h('span', {class: 'muted rem', role: 'status'}, ''))] : []));
   } catch (e) { clear(box).append(h('p', {class: 'error'}, 'Could not load the checklist.')); } })();
   return box;
 }
@@ -165,16 +165,16 @@ function appAccessSection(id, post, msg) {
   const box = h('div', {class: 'people'});
   const load = async () => {
     try {
-      const d = await api(`/api/orgs/${id}/appaccess`);
+      const d = await api(`api/orgs/${id}/appaccess`);
       const code = h('input', {type: 'text', readonly: true, value: d.code, 'aria-label': 'App access code'});
       const link = d.url ? h('a', {href: d.url, target: '_blank', rel: 'noopener'}, d.url.replace(/^https:\/\//, '')) : h('span', {class: 'muted'}, 'Set HERMIT_APP_URL to show the address here');
-      const test = ME.is_owner ? h('div', {class: 'row'}, h('span', {class: 'note'}, 'Testing'), h('label', {class: 'note'}, h('input', {type: 'checkbox', checked: !!d.testing, onchange: async ev => { try { await post(`/api/orgs/${id}/appaccess`, {action: 'testing', on: ev.target.checked}); msg.textContent = ev.target.checked ? 'Testing on: this organization can pick the Claude login in the app.' : 'Testing off.'; } catch (e) { msg.textContent = e.message; ev.target.checked = !ev.target.checked; } }}), ' Testers may pick the Claude login in the app')) : null;
+      const test = ME.is_owner ? h('div', {class: 'row'}, h('span', {class: 'note'}, 'Testing'), h('label', {class: 'note'}, h('input', {type: 'checkbox', checked: !!d.testing, onchange: async ev => { try { await post(`api/orgs/${id}/appaccess`, {action: 'testing', on: ev.target.checked}); msg.textContent = ev.target.checked ? 'Testing on: this organization can pick the Claude login in the app.' : 'Testing off.'; } catch (e) { msg.textContent = e.message; ev.target.checked = !ev.target.checked; } }}), ' Testers may pick the Claude login in the app')) : null;
       clear(box).append(h('h4', {}, 'App access' + (d.enabled ? '' : ' (not set up on this server)')), ...(test ? [test] : []),
         h('div', {class: 'row'}, h('span', {class: 'note'}, 'Address'), link),
         h('div', {class: 'row'}, h('span', {class: 'note'}, 'Code'), code,
           h('button', {class: 'ibtn', onclick: async () => { try { await navigator.clipboard.writeText(d.code); msg.textContent = 'Code copied.'; } catch (e) { code.select(); msg.textContent = 'Press Copy on your keyboard.'; } }}, 'Copy'),
           h('button', {class: 'ibtn', onclick: async () => { if (!confirm('Make a new code? Everyone using the old code is signed out of the app.')) return;
-            try { await post(`/api/orgs/${id}/appaccess`, {action: 'new'}); msg.textContent = 'New code made.'; load(); } catch (e) { msg.textContent = e.message; } }}, 'New code')));
+            try { await post(`api/orgs/${id}/appaccess`, {action: 'new'}); msg.textContent = 'New code made.'; load(); } catch (e) { msg.textContent = e.message; } }}, 'New code')));
     } catch (e) { clear(box).append(h('p', {class: 'error'}, 'Could not load the app access.')); }
   };
   load(); return box;
@@ -189,10 +189,10 @@ function orgActions(id) {
   const post = async (path, body) => { const r = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body), credentials: 'same-origin'}); const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'Something went wrong'); return d; };
   const people = peopleSection(id, post, msg);
   return [h('div', {class: 'actions'}, h('h4', {}, 'Add a workplace'),
-      h('div', {class: 'row'}, wn, h('button', {class: 'ibtn', onclick: async () => { try { await post(`/api/orgs/${id}/workplaces`, {name: wn.value}); showOrg(curRow, id); } catch (e) { msg.textContent = e.message; } }}, 'Add')),
+      h('div', {class: 'row'}, wn, h('button', {class: 'ibtn', onclick: async () => { try { await post(`api/orgs/${id}/workplaces`, {name: wn.value}); showOrg(curRow, id); } catch (e) { msg.textContent = e.message; } }}, 'Add')),
     h('h4', {}, 'Invite a person'),
-      h('div', {class: 'row'}, em, rl, h('button', {class: 'ibtn', onclick: async () => { try { const d = await post(`/api/orgs/${id}/invites`, {email: em.value, role: rl.value});
-        if (d.added) { msg.textContent = 'That person already has an account and now has access.'; link.hidden = true; } else { link.value = location.origin + d.link; link.hidden = false; link.select(); msg.textContent = d.emailed ? 'Invitation e-mailed. The link below also works once and expires in 3 days.' : 'Send this link to the person. It works once and expires in 3 days.'; people.reload(); } } catch (e) { msg.textContent = e.message; } }}, 'Invite')),
+      h('div', {class: 'row'}, em, rl, h('button', {class: 'ibtn', onclick: async () => { try { const d = await post(`api/orgs/${id}/invites`, {email: em.value, role: rl.value});
+        if (d.added) { msg.textContent = 'That person already has an account and now has access.'; link.hidden = true; } else { link.value = new URL('.' + d.link, location.href).href; link.hidden = false; link.select(); msg.textContent = d.emailed ? 'Invitation e-mailed. The link below also works once and expires in 3 days.' : 'Send this link to the person. It works once and expires in 3 days.'; people.reload(); } } catch (e) { msg.textContent = e.message; } }}, 'Invite')),
       link, msg, onboardingSection(id), appAccessSection(id, post, msg), ...(ME.is_owner ? [limitsSection(id, post, msg)] : []), people, sourcesSection(id, post, msg))];
 }
 
@@ -202,11 +202,11 @@ function chatForm(org, wid) {
     const f = file.files[0]; if (!f) { msg.textContent = 'Choose a chat file first.'; return; }
     btn.disabled = true; msg.textContent = 'Reading… this can take a minute.';
     try {
-      const r = await fetch(`/api/orgs/${org}/workplaces/${wid}/chats`, {method: 'POST', headers: {'Content-Type': 'application/octet-stream', 'X-Filename': f.name}, body: f, credentials: 'same-origin'});
+      const r = await fetch(`api/orgs/${org}/workplaces/${wid}/chats`, {method: 'POST', headers: {'Content-Type': 'application/octet-stream', 'X-Filename': f.name}, body: f, credentials: 'same-origin'});
       const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'Something went wrong');
       for (;;) {
         await new Promise(res => setTimeout(res, 2000));
-        const j = await api('/api/chats/' + d.job);
+        const j = await api('api/chats/' + d.job);
         if (j.state === 'done') { showResults(org, wid); return; }
         if (j.state === 'failed') throw new Error(j.error);
       }
@@ -218,7 +218,7 @@ function chatForm(org, wid) {
 async function showResults(org, wid) {
   const box = clear($('pbody'));
   try {
-    const r = await api(`/api/orgs/${org}/workplaces/${wid}/results`), u = r.usage;
+    const r = await api(`api/orgs/${org}/workplaces/${wid}/results`), u = r.usage;
     openPanel(r.workplace, true);
     const max = Math.max(1, ...r.weeks.map(w => w.chats)), lmax = Math.max(1, ...r.levels.map(l => l.count));
     const W = 280, bw = W / r.weeks.length;
@@ -285,11 +285,11 @@ function priceTable(u) {
       h('tbody', {}, ...Object.entries(u.prices).map(([m, p]) => h('tr', {}, h('td', {}, m), h('td', {class: 'n'}, usd(p.in)), h('td', {class: 'n'}, usd(p.out))))))];
 }
 
-$('out').addEventListener('click', async () => { await fetch('/api/logout', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}', credentials: 'same-origin'}); location.href = '/login.html'; });
+$('out').addEventListener('click', async () => { await fetch('api/logout', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}', credentials: 'same-origin'}); location.href = 'login.html'; });
 async function engine() {
   if (!ME || !ME.is_owner) return;
   try {
-    const e = await api('/api/engine'), el = $('eng'); el.hidden = false;
+    const e = await api('api/engine'), el = $('eng'); el.hidden = false;
     el.className = 'eng ' + (e.engine === 'hermit_engine' ? 'ok' : e.connected ? 'warn' : 'down');
     el.textContent = e.engine === 'hermit_engine' ? 'Hermit engine connected (Ollama)' : e.engine === 'claude_login' ? 'Testing: Claude login' : e.engine === 'word_rules' ? 'Backup: word rules' : 'Engine not reachable';
   } catch (e) {}
@@ -303,27 +303,27 @@ async function kpost(path, body) {
 async function keys() {
   if (!ME || !ME.is_owner) return; $('keys').hidden = false;
   try {
-    const [kd, ov] = await Promise.all([api('/api/keys'), api('/api/overview')]);
-    const orgs = await Promise.all(ov.organizations.map(async o => ({id: o.id, name: o.name, wps: (await api(`/api/orgs/${o.id}/workplaces`)).workplaces})));
+    const [kd, ov] = await Promise.all([api('api/keys'), api('api/overview')]);
+    const orgs = await Promise.all(ov.organizations.map(async o => ({id: o.id, name: o.name, wps: (await api(`api/orgs/${o.id}/workplaces`)).workplaces})));
     const msg = $('kmsg'), box = clear($('keylist'));
     if (!kd.keys.length) box.append(h('p', {class: 'empty'}, 'No keys yet. Radar tells Hermit about each new key, or remember one below.'));
     kd.keys.forEach(k => {
       const has = (o, w) => k.grants.some(g => g.org_id === o && g.workplace_id === w);
       const tick = (o, w, text) => { const cb = h('input', {type: 'checkbox', 'aria-label': text}); cb.checked = has(o, w);
-        cb.addEventListener('change', async () => { try { await kpost('/api/keys/grant', {id: k.id, org_id: o, workplace_id: w, allowed: cb.checked}); msg.textContent = 'Saved.'; keys(); } catch (e) { msg.textContent = e.message; cb.checked = !cb.checked; } });
+        cb.addEventListener('change', async () => { try { await kpost('api/keys/grant', {id: k.id, org_id: o, workplace_id: w, allowed: cb.checked}); msg.textContent = 'Saved.'; keys(); } catch (e) { msg.textContent = e.message; cb.checked = !cb.checked; } });
         return h('label', {class: 'tick'}, cb, ' ' + text); };
       const secret = h('code', {class: 'sec', hidden: true});
       box.append(h('div', {class: 'wp', style: 'cursor:default'},
         h('b', {}, k.label), h('small', {}, `${KIND[k.kind] || k.kind} · fingerprint ${k.fingerprint} · ${k.revoked ? 'Revoked' : k.grants.length ? 'Allowed for ' + k.grants.length : 'Not allowed anywhere yet'} · last used ${k.last_used ? new Date(k.last_used * 1000).toLocaleString() : 'never'}`),
-        h('div', {class: 'row'}, h('button', {class: 'ibtn', onclick: async () => { try { const d = await kpost('/api/keys/reveal', {id: k.id}); secret.textContent = d.secret; secret.hidden = false; } catch (e) { msg.textContent = e.message; } }}, 'Show key'),
-          h('button', {class: 'ibtn', onclick: async () => { try { await kpost('/api/keys/revoke', {id: k.id, revoked: !k.revoked}); keys(); } catch (e) { msg.textContent = e.message; } }}, k.revoked ? 'Restore' : 'Revoke')),
+        h('div', {class: 'row'}, h('button', {class: 'ibtn', onclick: async () => { try { const d = await kpost('api/keys/reveal', {id: k.id}); secret.textContent = d.secret; secret.hidden = false; } catch (e) { msg.textContent = e.message; } }}, 'Show key'),
+          h('button', {class: 'ibtn', onclick: async () => { try { await kpost('api/keys/revoke', {id: k.id, revoked: !k.revoked}); keys(); } catch (e) { msg.textContent = e.message; } }}, k.revoked ? 'Restore' : 'Revoke')),
         secret,
         ...orgs.map(o => h('div', {class: 'kg'}, h('b', {}, o.name), tick(o.id, 0, 'Whole organization'), ...o.wps.map(w => tick(o.id, w.id, w.name))))));
     });
   } catch (e) { if (e.message !== 'signed out') fail($('keylist'), 'Could not load the keys.'); }
 }
 $('kadd').addEventListener('click', async () => {
-  try { await kpost('/api/keys/add', {kind: $('kkind').value, label: $('klabel').value, secret: $('ksecret').value}); $('ksecret').value = ''; $('klabel').value = ''; $('kmsg').textContent = 'Remembered. Now allow it below.'; keys(); }
+  try { await kpost('api/keys/add', {kind: $('kkind').value, label: $('klabel').value, secret: $('ksecret').value}); $('ksecret').value = ''; $('klabel').value = ''; $('kmsg').textContent = 'Remembered. Now allow it below.'; keys(); }
   catch (e) { $('kmsg').textContent = e.message; }
 });
 load().then(() => { engine(); keys(); if (window.masterInit) masterInit(); }); setInterval(engine, 30000);

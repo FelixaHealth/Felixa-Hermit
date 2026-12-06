@@ -18,7 +18,7 @@
     const g = c.getContext("2d"); g.drawImage(texImg, 0, 0); tex = g.getImageData(0, 0, texW, texH).data;
     scan(document); start();
   };
-  texImg.src = "/master-globe.png";
+  texImg.src = "master-globe.png";
 
   function kind(img) { const s = (img.getAttribute("src") || "").split("?")[0]; const f = s.slice(s.lastIndexOf("/") + 1); return GEO[f] ? f : null; }
 

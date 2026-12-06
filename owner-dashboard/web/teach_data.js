@@ -40,8 +40,8 @@ function addHTML() {
 function stopPoll() { if (S.add.timer) { clearInterval(S.add.timer); S.add.timer = null; } }
 async function poll() {
   const A = S.add; if (!A.job) return;
-  try { A.st = await api("/api/teach/upload/" + A.job); } catch (e) { A.err = e.message; stopPoll(); }
-  if (A.st && !["queued", "reading"].includes(A.st.state)) { stopPoll(); if (A.st.state === "done") { try { S.progress = (await api("/api/teach/next")).progress; } catch (e) { /* the page still works */ } } }
+  try { A.st = await api("api/teach/upload/" + A.job); } catch (e) { A.err = e.message; stopPoll(); }
+  if (A.st && !["queued", "reading"].includes(A.st.state)) { stopPoll(); if (A.st.state === "done") { try { S.progress = (await api("api/teach/next")).progress; } catch (e) { /* the page still works */ } } }
   render();
 }
 function wireAdd() {
@@ -61,13 +61,13 @@ function wireAdd() {
   if ($$("#addgo")) $$("#addgo").onclick = async () => {
     A.err = "";
     try {
-      const r = await fetch(`/api/teach/upload?rights=1&claude=${A.claude ? 1 : 0}`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/octet-stream", "X-Filename": A.file.name.slice(0, 120) }, body: A.file });
-      if (r.status === 401) { location.href = "/login.html"; return; }
+      const r = await fetch(`api/teach/upload?rights=1&claude=${A.claude ? 1 : 0}`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/octet-stream", "X-Filename": A.file.name.slice(0, 120) }, body: A.file });
+      if (r.status === 401) { location.href = "login.html"; return; }
       const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "The file was not accepted");
       A.job = d.job; A.st = { state: "queued" }; stopPoll(); A.timer = setInterval(poll, 1500); render();
     } catch (e) { A.err = e.message; render(); }
   };
-  if ($$("#canceljob")) $$("#canceljob").onclick = async () => { try { await api("/api/teach/upload/" + A.job + "/cancel", {}); } catch (e) { A.err = e.message; } };
+  if ($$("#canceljob")) $$("#canceljob").onclick = async () => { try { await api("api/teach/upload/" + A.job + "/cancel", {}); } catch (e) { A.err = e.message; } };
   if ($$("#addagain")) $$("#addagain").onclick = () => { Object.assign(A, { file: null, job: null, st: null, err: "" }); render(); };
   if ($$("#startteach")) $$("#startteach").onclick = async () => { A.open = false; S.view = "play"; setHash("rate"); Object.assign(A, { file: null, job: null, st: null }); await load(); };
 }
@@ -90,7 +90,7 @@ function ratersHTML(d) {
       ${live ? `<fieldset class="rpools"><legend>Chats ${who} can see</legend>${poolBoxes(pools, r.pools || [], "data-pool", "rp" + n + "_")}</fieldset>
       <div class="racts"><button class="btn" type="button" data-link="${who}" aria-label="New invite link for ${who}. This also resets their password and authenticator." title="Replaces the old link and resets their password and authenticator">New invite link</button><button class="btn danger" type="button" data-rm="${who}" aria-label="Remove ${who}">Remove</button></div>` : ""}</li>`;
   }).join("");
-  const link = S.invite ? `<div class="linkbox" role="status"><label for="invlink">Invite link</label><div class="linkrow"><input id="invlink" class="mono" readonly value="${esc(location.origin + S.invite)}"><button class="btn" type="button" id="copylink">Copy</button></div>
+  const link = S.invite ? `<div class="linkbox" role="status"><label for="invlink">Invite link</label><div class="linkrow"><input id="invlink" class="mono" readonly value="${esc(new URL('.' + S.invite, location.href).href)}"><button class="btn" type="button" id="copylink">Copy</button></div>
       <p class="hint">Send this link to the person. It lets them set their own password and expires in 72 hours.</p></div>` : "";
   const agree = S.me && S.me.contribute ? " Each rater reads and accepts a confidentiality agreement the first time they sign in." : "";
   return `<section class="dcard" aria-labelledby="d-raters"><h2 id="d-raters">${UI.icon("users")} Raters</h2>
@@ -135,7 +135,7 @@ function outboxHTML(d) {
 }
 function wireOutbox() {
   if ($("#wkshow")) $("#wkshow").onclick = async () => {
-    try { const d = await api("/api/teach/worker-key"); $("#wkval").textContent = d.key; $("#wkcopy").hidden = false; $("#wkshow").hidden = true;
+    try { const d = await api("api/teach/worker-key"); $("#wkval").textContent = d.key; $("#wkcopy").hidden = false; $("#wkshow").hidden = true;
       $("#wkcopy").onclick = async () => { try { await navigator.clipboard.writeText(d.key); $("#wkcopy").textContent = "Copied"; } catch (e) { $("#wkcopy").textContent = "Select the key and copy it"; } }; }
     catch (e) { $("#wkval").textContent = "The key is not available."; }
   };
@@ -147,9 +147,9 @@ function wireOutbox() {
   }));
   if ($("#mailtest")) $("#mailtest").onclick = async () => {
     const W = { sent: "sent", failed: "failed", off: "off (HERMIT_SMTP_HOST, HERMIT_MAIL_FROM or HERMIT_PUBLIC_URL missing)", outbox: "kept in the outbox (no mail server set)" };
-    try { const d = await api("/api/teach/mail/test", {}); S.msg = "Test e-mails to " + d.to + ". Hermit: " + (W[d.hermit] || d.hermit) + ". Hermit Master: " + (W[d.master] || d.master) + "."; await loadTools(); } catch (e) { S.msg = e.message; render(); }
+    try { const d = await api("api/teach/mail/test", {}); S.msg = "Test e-mails to " + d.to + ". Hermit: " + (W[d.hermit] || d.hermit) + ". Hermit Master: " + (W[d.master] || d.master) + "."; await loadTools(); } catch (e) { S.msg = e.message; render(); }
   };
-  if ($("#outclear")) $("#outclear").onclick = async () => { if (!confirm("Clear the outbox? Mails that were not sent are deleted.")) return; try { const d = await api("/api/teach/outbox/clear", {}); S.msg = "Cleared " + d.cleared + (d.cleared === 1 ? " mail." : " mails."); await loadTools(); } catch (e) { S.msg = e.message; render(); } };
+  if ($("#outclear")) $("#outclear").onclick = async () => { if (!confirm("Clear the outbox? Mails that were not sent are deleted.")) return; try { const d = await api("api/teach/outbox/clear", {}); S.msg = "Cleared " + d.cleared + (d.cleared === 1 ? " mail." : " mails."); await loadTools(); } catch (e) { S.msg = e.message; render(); } };
 }
 
 /* ---------- the page ---------- */
@@ -168,7 +168,7 @@ function filesHTML(d) {
   const st = d.stats, sh = st.share || {}, pct = (k) => Math.round(100 * (sh[k] || 0)) + "%";
   return `<section class="dcard" aria-labelledby="d-files"><h2 id="d-files">${UI.icon("file")} Files for the Mac</h2>
     <p class="lead">The training file holds the chats where raters agree. The held-out file is for the check and is never trained on.</p>
-    <div class="racts"><a class="btn primary" href="/api/teach/export/train" download>Training file</a><a class="btn" href="/api/teach/export/heldout" download>Held-out file</a></div>
+    <div class="racts"><a class="btn primary" href="api/teach/export/train" download>Training file</a><a class="btn" href="api/teach/export/heldout" download>Held-out file</a></div>
     <p class="sub">How raters answer so far: reader A ${pct("a")}, reader B ${pct("b")}, own marks ${pct("n")}, none ${pct("z")}.</p></section>`;
 }
 function planHTML() {
@@ -184,30 +184,30 @@ function dataHTML() {
   return `${head}<main class="labmain data" id="labmain" tabindex="-1">${chatsHTML(d)}${ratersHTML(d)}${filesHTML(d)}${contribHTML(d)}${outboxHTML(d)}${planHTML()}</main><div class="toast" role="status" aria-live="polite">${esc(S.msg)}</div>`;
 }
 async function loadTools() {
-  const [stats, t] = await Promise.all([api("/api/teach/stats"), api("/api/teach/raters")]);
+  const [stats, t] = await Promise.all([api("api/teach/stats"), api("api/teach/raters")]);
   S.tdata = { stats, teachers: t.teachers, raters: t.raters, pools: t.pools || [], owner_rater_id: t.owner_rater_id };
   if (S.me && S.me.contribute) {                       // only when the master has contributions on
-    try { const [c, o] = await Promise.all([api("/api/teach/contributors"), api("/api/teach/outbox")]); S.tdata.contrib = c; S.tdata.outbox = o.messages || []; } catch (e) { S.tdata.contrib = null; S.tdata.outbox = []; }
+    try { const [c, o] = await Promise.all([api("api/teach/contributors"), api("api/teach/outbox")]); S.tdata.contrib = c; S.tdata.outbox = o.messages || []; } catch (e) { S.tdata.contrib = null; S.tdata.outbox = []; }
   }
   render();
 }
 function wireTools() {
   wireAdd(); wireOutbox();
-  document.querySelectorAll("[data-rm]").forEach((x) => (x.onclick = async () => { if (!confirm("Remove " + x.dataset.rm + "? Their answers are kept.")) return; try { await api("/api/teach/raters/remove", { email: x.dataset.rm }); S.msg = "Removed."; await loadTools(); } catch (e) { S.msg = e.message; render(); } }));
-  document.querySelectorAll("[data-link]").forEach((x) => (x.onclick = async () => { try { const d = await api("/api/teach/raters/link", { email: x.dataset.link }); S.invite = d.link || ""; S.msg = "New link made for " + x.dataset.link + ". It replaces the old one." + (d.emailed === "sent" ? " It was e-mailed." : d.emailed ? " The mail is in the outbox." : ""); await loadTools(); const b = $("#invlink"); if (b) b.focus(); } catch (e) { S.msg = e.message; render(); } }));
+  document.querySelectorAll("[data-rm]").forEach((x) => (x.onclick = async () => { if (!confirm("Remove " + x.dataset.rm + "? Their answers are kept.")) return; try { await api("api/teach/raters/remove", { email: x.dataset.rm }); S.msg = "Removed."; await loadTools(); } catch (e) { S.msg = e.message; render(); } }));
+  document.querySelectorAll("[data-link]").forEach((x) => (x.onclick = async () => { try { const d = await api("api/teach/raters/link", { email: x.dataset.link }); S.invite = d.link || ""; S.msg = "New link made for " + x.dataset.link + ". It replaces the old one." + (d.emailed === "sent" ? " It was e-mailed." : d.emailed ? " The mail is in the outbox." : ""); await loadTools(); const b = $("#invlink"); if (b) b.focus(); } catch (e) { S.msg = e.message; render(); } }));
   document.querySelectorAll("[data-pool]").forEach((x) => (x.onchange = async () => {
     const li = x.closest("li"), email = li.querySelector("[data-rm]").dataset.rm, pools = [...li.querySelectorAll("[data-pool]")].filter((c) => c.checked).map((c) => c.dataset.pool);
-    try { await api("/api/teach/raters/pools", { email, pools }); S.msg = "Saved. " + email + " can now see " + (pools.length || "no") + (pools.length === 1 ? " group of chats." : " groups of chats."); await loadTools(); } catch (e) { S.msg = e.message; await loadTools(); }
+    try { await api("api/teach/raters/pools", { email, pools }); S.msg = "Saved. " + email + " can now see " + (pools.length || "no") + (pools.length === 1 ? " group of chats." : " groups of chats."); await loadTools(); } catch (e) { S.msg = e.message; await loadTools(); }
   }));
   document.querySelectorAll("[data-invpool]").forEach((x) => (x.onchange = () => { S.inv.pools = [...document.querySelectorAll("[data-invpool]")].filter((c) => c.checked).map((c) => c.dataset.invpool); }));
   if ($("#inv")) $("#inv").oninput = () => { S.inv.email = $("#inv").value; };
   if ($("#copylink")) $("#copylink").onclick = async () => { const f = $("#invlink"); f.select(); try { await navigator.clipboard.writeText(f.value); S.msg = "Link copied."; } catch (e) { document.execCommand && document.execCommand("copy"); S.msg = "Link selected. Copy it now."; } const t = document.querySelector(".toast"); if (t) t.textContent = S.msg; };
-  ["rfon", "rfoff"].forEach((id) => { if ($("#" + id)) $("#" + id).onclick = async () => { try { await api("/api/teach/settings", { real_first: id === "rfon" }); await loadTools(); S.msg = id === "rfon" ? "Your own chats come first." : "Sample chats come first."; render(); } catch (e) { S.msg = e.message; render(); } }; });
-  ["langall", "langen"].forEach((id) => { if ($("#" + id)) $("#" + id).onclick = async () => { try { await api("/api/teach/settings", { english_only: id === "langen" }); await loadTools(); S.msg = id === "langen" ? "English only." : "Other languages are in the queue after the English chats."; render(); } catch (e) { S.msg = e.message; render(); } }; });
+  ["rfon", "rfoff"].forEach((id) => { if ($("#" + id)) $("#" + id).onclick = async () => { try { await api("api/teach/settings", { real_first: id === "rfon" }); await loadTools(); S.msg = id === "rfon" ? "Your own chats come first." : "Sample chats come first."; render(); } catch (e) { S.msg = e.message; render(); } }; });
+  ["langall", "langen"].forEach((id) => { if ($("#" + id)) $("#" + id).onclick = async () => { try { await api("api/teach/settings", { english_only: id === "langen" }); await loadTools(); S.msg = id === "langen" ? "English only." : "Other languages are in the queue after the English chats."; render(); } catch (e) { S.msg = e.message; render(); } }; });
   if ($("#invform")) $("#invform").onsubmit = async (ev) => {
     ev.preventDefault();
     try {
-      const d = await api("/api/teach/raters", { email: $("#inv").value.trim(), pools: S.inv.pools });
+      const d = await api("api/teach/raters", { email: $("#inv").value.trim(), pools: S.inv.pools });
       S.invite = d.link || ""; S.msg = d.added ? "Added. That person already has an account and signs in as usual. Use New invite link if they need a link." : "Invite created. " + (d.emailed === "sent" ? "The invite was e-mailed. The link is below too." : d.emailed === "outbox" ? "No mail server is set, so the invite is in the outbox below. Copy the link or the mail." : d.emailed === "failed" ? "The e-mail could not be sent. It is in the outbox below." : "Copy the link below.");
       S.inv = { email: "", pools: ["sample"] }; await loadTools(); const b = $("#invlink"); if (b) b.focus();
     } catch (e) { S.msg = e.message; render(); }

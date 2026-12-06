@@ -437,8 +437,8 @@ const TeachPlay = (() => {
   }
 
   /* ---------- the round ---------- */
-  async function loadStats() { try { P.play = await api("/api/teach/play"); S.progress = P.play.progress || S.progress; } catch (e) { P.play = P.play || null; } }
-  async function loadLib() { if (P.libOk) return; try { const d = await api("/api/teach/patterns"); P.lib = d.patterns || []; P.pm = d.marks || {}; P.libOk = true; } catch (e) { /* the pattern step is then left out for this chat */ } }
+  async function loadStats() { try { P.play = await api("api/teach/play"); S.progress = P.play.progress || S.progress; } catch (e) { P.play = P.play || null; } }
+  async function loadLib() { if (P.libOk) return; try { const d = await api("api/teach/patterns"); P.lib = d.patterns || []; P.pm = d.marks || {}; P.libOk = true; } catch (e) { /* the pattern step is then left out for this chat */ } }
   async function open() {
     S.view = "round"; setHash("play"); P.stage = "loading"; P.msg = ""; render();
     try { await loadStats(); } catch (e) { /* the page still works */ }
@@ -447,7 +447,7 @@ const TeachPlay = (() => {
   async function nextChat() {
     if (P.busy) return; P.busy = true;
     try {
-      const d = await api("/api/teach/next"); S.progress = d.progress;
+      const d = await api("api/teach/next"); S.progress = d.progress;
       if (!d.item) { P.it = null; P.stage = "empty"; }
       else if (d.item.skipped_by_me) { P.it = null; P.stage = "skipped"; }
       else { await loadLib(); P.whole = false; P.shown = new Set(); P.pc = null; P.fullHash = playFullView(d.item.id, rater()); P.plan = playFocusPlan(d.item, P.pm); P.it = d.item; P.qi = 0; P.ans = {}; P.stack = []; P.sel = []; P.kinds = {}; P.open = null; P.reveal = null; P.t0 = P.tB = Date.now(); P.stage = "round"; P.focusQ = true; P.buzzed = false; P.mind = ""; P.fresh = true; P.msg = ""; P.scrollTo = null; }
@@ -472,7 +472,7 @@ const TeachPlay = (() => {
       if (!okOrder(own)) throw new Error("These marks break the T, I, E order. Tap Undo and fix them.");
       for (const step of [0, 1]) {
         const [v, o] = blockChoice(step, own, it);                                   // identical to the desktop screen: reader a, reader b or own marks
-        await api("/api/teach/answer", answerBody(it.id, step, v, o, step ? t2 - P.tB : P.tB - P.t0));
+        await api("api/teach/answer", answerBody(it.id, step, v, o, step ? t2 - P.tB : P.tB - P.t0));
       }
       P.play = P.play || { finished: [] }; (P.play.finished = P.play.finished || []).push(nowSec());
       P.reveal = { hr: !!((it.a.hr || []).length || (it.b.hr || []).length || own.hr.length) };
@@ -489,13 +489,13 @@ const TeachPlay = (() => {
     if (P.busy) return;
     if (P.stage === "reveal" || P.stage === "pattern") {
       P.busy = true;
-      try { for (const b of ["tie", "th"]) await api("/api/teach/undo", { item: P.it.id, block: b }); P.play.finished.pop(); P.stage = "round"; P.qi = PLAY_Q.length - 1; const k = P.stack.pop(); P.sel = k && PLAY_Q[P.qi].k === k ? [...(P.ans[k] || [])] : []; delete P.ans[PLAY_Q[P.qi].k]; P.focusQ = true; P.reveal = null; P.pc = null; toast("Went back one answer. Nothing is kept."); await loadStats(); }
+      try { for (const b of ["tie", "th"]) await api("api/teach/undo", { item: P.it.id, block: b }); P.play.finished.pop(); P.stage = "round"; P.qi = PLAY_Q.length - 1; const k = P.stack.pop(); P.sel = k && PLAY_Q[P.qi].k === k ? [...(P.ans[k] || [])] : []; delete P.ans[PLAY_Q[P.qi].k]; P.focusQ = true; P.reveal = null; P.pc = null; toast("Went back one answer. Nothing is kept."); await loadStats(); }
       catch (e) { toast(e.message); } finally { P.busy = false; }
       render(); return;
     }
     if (P.sel.length) { const last = P.sel.pop(); delete P.kinds[last]; if (P.open === last) P.open = null; toast(`Removed your last tap (message ${last + 1}).`); render(); return; }
     if (!P.stack.length) {
-      if (P.skipped) { const id = P.skipped; P.skipped = null; P.busy = true; try { await api("/api/teach/unskip", { item: id }); toast("Brought the chat back."); } catch (e) { toast(e.message); } finally { P.busy = false; } await nextChat(); return; }
+      if (P.skipped) { const id = P.skipped; P.skipped = null; P.busy = true; try { await api("api/teach/unskip", { item: id }); toast("Brought the chat back."); } catch (e) { toast(e.message); } finally { P.busy = false; } await nextChat(); return; }
       toast("Nothing to undo yet."); render(); return;
     }
     const k = P.stack.pop(); P.qi = PLAY_Q.findIndex((x) => x.k === k);
@@ -507,14 +507,14 @@ const TeachPlay = (() => {
   }
   async function skip() {
     if (P.busy || !P.it) return; P.busy = true;
-    try { const id = P.it.id; await api("/api/teach/skip", { item: id }); P.skipped = id; P.busy = false; await nextChat(); toast("Left for someone else. Tap Undo to bring it back."); render(); return; }
+    try { const id = P.it.id; await api("api/teach/skip", { item: id }); P.skipped = id; P.busy = false; await nextChat(); toast("Left for someone else. Tap Undo to bring it back."); render(); return; }
     catch (e) { toast(e.message); } finally { P.busy = false; }
     render();
   }
   async function changeMind(step, w) {
     if (P.busy) return; P.busy = true; const it = P.it, m = it[w];
     try {
-      await api("/api/teach/answer", answerBody(it.id, step, w, null, 0));             // choice a or b, as on the desktop screen
+      await api("api/teach/answer", answerBody(it.id, step, w, null, 0));             // choice a or b, as on the desktop screen
       if (!step) P.ans.T_react = pReact(m.T_react);          // a reader's marks carry T-prime only when its reading has it
       (step ? ["tox", "hr"] : ["T", "I", "E", "B"]).forEach((k) => { P.ans[k] = step ? [...(m[k] || [])] : (pHas(m[k]) ? m[k] : null); });
       if (step) P.ans.de = [];
@@ -536,7 +536,7 @@ const TeachPlay = (() => {
   async function savePlayPattern() {
     if (P.busy || !P.pc) return; P.busy = true;
     const v = playPatternValue(patYes());                                         // "none" or the library keys: the same value and the same body as the desktop pattern step
-    try { await api("/api/teach/pattern", patternBody(P.it.id, v, Date.now() - P.tP)); P.pc.saved = v; P.stage = "reveal"; P.focusQ = true; P.fresh = true; P.msg = ""; }
+    try { await api("api/teach/pattern", patternBody(P.it.id, v, Date.now() - P.tP)); P.pc.saved = v; P.stage = "reveal"; P.focusQ = true; P.fresh = true; P.msg = ""; }
     catch (e) { toast("Not saved: " + e.message); } finally { P.busy = false; }
     render();
   }

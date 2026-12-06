@@ -15,7 +15,7 @@
     for (const c of kids) n.append(c && c.nodeType ? c : document.createTextNode(c == null ? "" : c));
     return n;
   };
-  const ico = (spec, cls) => { if (typeof spec === "string" && spec.startsWith("/")) { const i = document.createElement("img"); i.src = spec; i.alt = ""; i.setAttribute("aria-hidden", "true"); i.className = (cls || "") + " logo"; return i; } return svg(spec, cls); };   // a path to a picture is a logo; anything else is a drawn icon
+  const ico = (spec, cls) => { if (typeof spec === "string" && /\.(png|svg|webp)(\?|$)/.test(spec)) { const i = document.createElement("img"); i.src = spec; i.alt = ""; i.setAttribute("aria-hidden", "true"); i.className = (cls || "") + " logo"; return i; } return svg(spec, cls); };   // a path to a picture is a logo; anything else is a drawn icon
   const svg = (d, cls) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "1.8"); s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round"); s.setAttribute("aria-hidden", "true"); s.setAttribute("focusable", "false"); if (cls) s.setAttribute("class", cls); const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", d); s.append(p); return s; };
   const ICON = {
     key: "M15 7a4 4 0 1 1-3.4 6.1L4 20.7V17h3v-2h2v-2h2.1A4 4 0 0 1 15 7zM16 9.5h.01",
@@ -39,7 +39,7 @@
     window: "M4 5h16v14H4zM4 9.5h16",
     ghost: "M5 21V11a7 7 0 0 1 14 0v10l-3-2-2 2-2-2-2 2-2-2zM9.5 11h.01M14.5 11h.01",
   };
-  const here = () => { const p = location.pathname.replace(/\/index\.html$/, "/"); return { page: p === "/teach.html" ? "lab" : p === "/" ? "master" : "", hash: location.hash.slice(1) }; };
+  const here = () => { const p = location.pathname.replace(/^.*\//, "").replace(/^index\.html$/, ""); return { page: p === "teach.html" ? "lab" : p === "" ? "master" : "", hash: location.hash.slice(1) }; };
 
   let me = null, menu, groupsOpen = {};
   try { groupsOpen = JSON.parse(store.get(GKEY) || "{}") || {}; } catch (e) { groupsOpen = {}; }
@@ -47,18 +47,18 @@
   function build() {
     const owner = !!(me && (me.is_owner || me.owner)), teacher = !!(me && me.teacher);
     const groups = [];
-    if (owner) groups.push({ k: "master", label: "Master", icon: "/master-dial.png", href: "/", items: [["master", "Master", "/#master", ICON.master], ["price", "Price", "/#price", ICON.price], ["models", "Models", "/#models", ICON.chip], ["distribution", "Distribution", "/#distribution", ICON.down]] });
-    else groups.push({ k: "master", label: "Dashboard", icon: ICON.master, href: "/", items: [] });
-    if (owner) groups.push({ k: "hermit", label: "Hermit", icon: "/hermit-emblem.png", href: "/#app-hermit", items: [] }, { k: "phantom", label: "Felixa Phantom", icon: "/phantom-icon.png", href: "/#app-phantom", items: [] });      // each customer app sits at the same level as the Training Lab; Hermit opens as an organization, Felixa Phantom is not online yet
-    if (owner) groups.push({ k: "keys", label: "Keys", icon: ICON.key, href: "/keys.html", items: [] });
-    if (owner && me && me.license) groups.push({ k: "licences", label: "Licences", icon: ICON.people, href: "/licences.html", items: [] });
-    if (owner) groups.push({ k: "lab", label: "Training Lab", icon: "/icons/teach-192.png", href: "/teach.html", items: [["overview", "Home", "/teach.html#overview", ICON.home], ["play", "Play", "/teach.html#play", ICON.play], ["rate", "Rate chats", "/teach.html#rate", ICON.rate], ["data", "Chats and raters", "/teach.html#data", ICON.people], ["dashboard", "Results", "/teach.html#dashboard", ICON.bars]] });
-    else if (teacher) groups.push({ k: "lab", label: "Training Lab", icon: "/icons/teach-192.png", href: "/teach.html", items: [["overview", "Home", "/teach.html#overview", ICON.home], ["play", "Play", "/teach.html#play", ICON.play], ["rate", "Rate chats", "/teach.html#rate", ICON.rate]] });
+    if (owner) groups.push({ k: "master", label: "Master", icon: "master-dial.png", href: "./", items: [["master", "Master", "./#master", ICON.master], ["price", "Price", "./#price", ICON.price], ["models", "Models", "./#models", ICON.chip], ["distribution", "Distribution", "./#distribution", ICON.down]] });
+    else groups.push({ k: "master", label: "Dashboard", icon: ICON.master, href: "./", items: [] });
+    if (owner) groups.push({ k: "hermit", label: "Hermit", icon: "hermit-emblem.png", href: "./#app-hermit", items: [] }, { k: "phantom", label: "Felixa Phantom", icon: "phantom-icon.png", href: "./#app-phantom", items: [] });      // each customer app sits at the same level as the Training Lab; Hermit opens as an organization, Felixa Phantom is not online yet
+    if (owner) groups.push({ k: "keys", label: "Keys", icon: ICON.key, href: "keys.html", items: [] });
+    if (owner && me && me.license) groups.push({ k: "licences", label: "Licences", icon: ICON.people, href: "licences.html", items: [] });
+    if (owner) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: "teach.html", items: [["overview", "Home", "teach.html#overview", ICON.home], ["play", "Play", "teach.html#play", ICON.play], ["rate", "Rate chats", "teach.html#rate", ICON.rate], ["data", "Chats and raters", "teach.html#data", ICON.people], ["dashboard", "Results", "teach.html#dashboard", ICON.bars]] });
+    else if (teacher) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: "teach.html", items: [["overview", "Home", "teach.html#overview", ICON.home], ["play", "Play", "teach.html#play", ICON.play], ["rate", "Rate chats", "teach.html#rate", ICON.rate]] });
     if (!owner && !(me && me.orgs && me.orgs.length) && teacher) groups.shift();      // a rater who has no organization sees only the Training Lab
 
     const aside = el("aside", { class: "hsm", id: "hsm", "aria-label": "Side menu" });
     const fold = el("button", { class: "hsm-fold", type: "button", "aria-expanded": "true", "aria-controls": "hsm-nav", "aria-label": "Fold the menu", title: "Fold the menu" }, svg(ICON.fold));
-    aside.append(el("div", { class: "hsm-top" }, (here().page === "lab" ? el("img", { src: "/icons/teach-192.png", alt: "", width: "38", height: "38", class: "hsm-logo round" }) : el("img", { src: "/master-dial.png", alt: "", width: "38", height: "38", class: "hsm-logo round" })), el("span", { class: "hsm-brand" }, el("small", {}, "Felixa"), el("b", {}, here().page === "lab" ? "Training Lab" : "Master")), fold));
+    aside.append(el("div", { class: "hsm-top" }, (here().page === "lab" ? el("img", { src: "icons/teach-192.png", alt: "", width: "38", height: "38", class: "hsm-logo round" }) : el("img", { src: "master-dial.png", alt: "", width: "38", height: "38", class: "hsm-logo round" })), el("span", { class: "hsm-brand" }, el("small", {}, "Felixa"), el("b", {}, here().page === "lab" ? "Training Lab" : "Master")), fold));
 
     const ul = el("ul", {}), nav = el("nav", { class: "hsm-nav", id: "hsm-nav", "aria-label": "Main" }, ul);
     const mkGroup = (id, label, icon, items, href) => {
@@ -131,9 +131,9 @@
     form.addEventListener("submit", async (e) => {
       e.preventDefault(); msg.className = "msg"; msg.textContent = ""; go.disabled = true;
       try {
-        const r = await fetch("/api/password", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ current: cur.value, new: nw.value }) });
+        const r = await fetch("api/password", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ current: cur.value, new: nw.value }) });
         const j = await r.json().catch(() => ({}));
-        if (r.status === 401) { location.href = "/login.html"; return; }
+        if (r.status === 401) { location.href = "login.html"; return; }
         if (!r.ok) throw new Error(j.error || "Something went wrong");
         msg.className = "msg ok"; msg.textContent = "Password changed. Your other devices are signed out."; form.reset(); cancel.textContent = "Done";
       } catch (er) { msg.className = "msg err"; msg.textContent = er.message; }
@@ -148,14 +148,14 @@
     d = el("dialog", { class: "hsm-dlg", id: "hsm-open", "aria-labelledby": "hsm-open-h" }, el("h2", { id: "hsm-open-h" }, "Open the Hermit app as…"), list, msg, el("div", { class: "row" }, close));
     document.body.append(d); close.onclick = () => d.close(); d.addEventListener("close", () => d.remove()); d.showModal();
     try {
-      const r = await fetch("/api/overview", { credentials: "same-origin" }); if (!r.ok) throw new Error("Could not load organizations."); const orgs = (await r.json()).organizations || [];
+      const r = await fetch("api/overview", { credentials: "same-origin" }); if (!r.ok) throw new Error("Could not load organizations."); const orgs = (await r.json()).organizations || [];
       msg.className = "msg"; msg.textContent = orgs.length ? "Your use counts for that organization." : "No organizations yet. Create one in Hermit Master first.";
       for (const o of orgs) {
         const b = el("button", { type: "button", class: "opt" }, o.name);
         b.onclick = async () => {
           b.disabled = true; msg.className = "msg"; msg.textContent = "";
           try {
-            const x = await fetch("/api/orgs/" + encodeURIComponent(o.id) + "/open", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: "{}" });
+            const x = await fetch("api/orgs/" + encodeURIComponent(o.id) + "/open", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: "{}" });
             const j = await x.json().catch(() => ({})); if (!x.ok) throw new Error(j.error || "Something went wrong");
             window.open(j.url, "_blank", "noopener"); d.close();
           } catch (er) { msg.className = "msg err"; msg.textContent = er.message; b.disabled = false; }
@@ -173,18 +173,18 @@
     d = el("dialog", { class: "hsm-dlg", id: "hsm-face", "aria-labelledby": "hsm-face-h" }, el("h2", { id: "hsm-face-h" }, "Face ID login"), el("p", {}, "Sign in with your face or fingerprint. The device checks you; Master keeps only a public key, never a picture."), list, msg, el("div", { class: "row" }, close, add));
     document.body.append(d); close.onclick = () => d.close(); d.addEventListener("close", () => d.remove()); d.showModal();
     const api = async (u, body) => { const r = await fetch(u, { method: body ? "POST" : "GET", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Something went wrong"); return j; };
-    const show = (keys) => { list.replaceChildren(...(keys.length ? keys.map((k) => { const b = el("button", { type: "button", class: "opt", title: "Remove this device" }, k.label + "  ·  remove"); b.onclick = async () => { try { show((await api("/api/passkey/remove", { id: k.id })).keys); msg.textContent = "Removed."; } catch (e) { msg.className = "msg err"; msg.textContent = e.message; } }; return b; }) : [el("span", {}, "No device added yet.")])); };
-    try { show((await api("/api/passkey/list")).keys); } catch (e) { msg.className = "msg err"; msg.textContent = e.message; }
+    const show = (keys) => { list.replaceChildren(...(keys.length ? keys.map((k) => { const b = el("button", { type: "button", class: "opt", title: "Remove this device" }, k.label + "  ·  remove"); b.onclick = async () => { try { show((await api("api/passkey/remove", { id: k.id })).keys); msg.textContent = "Removed."; } catch (e) { msg.className = "msg err"; msg.textContent = e.message; } }; return b; }) : [el("span", {}, "No device added yet.")])); };
+    try { show((await api("api/passkey/list")).keys); } catch (e) { msg.className = "msg err"; msg.textContent = e.message; }
     if (!window.PublicKeyCredential) { add.disabled = true; msg.textContent = "This browser cannot use Face ID or passkeys."; }
     add.onclick = async () => {
       add.disabled = true; msg.className = "msg"; msg.textContent = "";
       try {
-        const o = await api("/api/passkey/register/options", {});
+        const o = await api("api/passkey/register/options", {});
         let cred;
         try { cred = await navigator.credentials.create({ publicKey: { challenge: B64.dec(o.challenge), rp: o.rp, user: { id: B64.dec(o.user.id), name: o.user.name, displayName: o.user.displayName }, pubKeyCredParams: o.pubKeyCredParams, timeout: o.timeout, attestation: "none", authenticatorSelection: o.authenticatorSelection, excludeCredentials: o.excludeCredentials.map((c) => ({ type: "public-key", id: B64.dec(c.id) })) } }); }
         catch (e) { throw new Error("Face ID was cancelled or is not set up on this device."); }
         const r = cred.response, ua = navigator.userAgent, label = /iPhone|iPad/.test(ua) ? "iPhone or iPad" : /Android/.test(ua) ? "Android phone" : /Mac/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows PC" : "This device";
-        const j = await api("/api/passkey/register", { ticket: o.ticket, id: cred.id, clientDataJSON: B64.enc(r.clientDataJSON), attestationObject: B64.enc(r.attestationObject), label });
+        const j = await api("api/passkey/register", { ticket: o.ticket, id: cred.id, clientDataJSON: B64.enc(r.clientDataJSON), attestationObject: B64.enc(r.attestationObject), label });
         try { localStorage.setItem("hermit.face", "1"); } catch (e) {}
         show(j.keys); msg.className = "msg ok"; msg.textContent = "Done. Next time press Sign in with Face ID.";
       } catch (e) { msg.className = "msg err"; msg.textContent = e.message; }
@@ -196,7 +196,7 @@
       if (!window.PublicKeyCredential || localStorage.getItem("hermit.face") === "1") return;
       const until = Number(localStorage.getItem("hermit.face.later") || 0); if (Date.now() < until) return;
     } catch (e) { return; }
-    fetch("/api/passkey/available", { credentials: "same-origin" }).then((r) => r.json()).then((j) => {
+    fetch("api/passkey/available", { credentials: "same-origin" }).then((r) => r.json()).then((j) => {
       if (!j.enabled) return;
       const box = el("div", { class: "hsm-suggest", role: "status" }, el("b", {}, "Sign in with your face or fingerprint"), el("span", {}, "No password next time."),
         el("div", { class: "row" }, el("button", { type: "button", class: "later" }, "Not now"), el("button", { type: "button", class: "go" }, "Set up")));
@@ -206,8 +206,8 @@
     }).catch(() => {});
   }
   async function signOut() {
-    try { await fetch("/api/logout", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: "{}" }); } catch (e) { /* the sign-in page follows anyway */ }
-    location.href = "/login.html";
+    try { await fetch("api/logout", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: "{}" }); } catch (e) { /* the sign-in page follows anyway */ }
+    location.href = "login.html";
   }
 
   function wire() {
@@ -238,7 +238,7 @@
 
   async function start() {
     if (document.body.classList.contains("auth") || document.getElementById("hsm")) return;
-    try { const r = await fetch("/api/me", { credentials: "same-origin" }); if (!r.ok) return; me = await r.json(); } catch (e) { return; }                    // not signed in: no menu
+    try { const r = await fetch("api/me", { credentials: "same-origin" }); if (!r.ok) return; me = await r.json(); } catch (e) { return; }                    // not signed in: no menu
     document.body.classList.add("hasmenu");
     if (store.get(KEY) === "folded") root.classList.add("hsm-folded");
     menu = build();

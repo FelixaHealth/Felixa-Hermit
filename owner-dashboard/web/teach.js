@@ -186,7 +186,7 @@ function nextBarHTML(label, step) {
 
 async function api(path, body) {
   const r = await fetch(path, body === undefined ? { credentials: "same-origin" } : { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  if (r.status === 401) { location.href = "/login.html"; throw new Error("signed out"); }
+  if (r.status === 401) { location.href = "login.html"; throw new Error("signed out"); }
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || "Something went wrong");
   return d;
@@ -429,13 +429,13 @@ function patBar() {
   if (patSet()) return `<div class="donebar">${ic("none", 20)}<b>3 &middot; Pattern:</b> you chose ${esc(patName(S.it.my_pattern))}.<span class="sp"></span><button class="btn small" type="button" data-patchg="1">Change</button></div>`;
   return `<div class="foldbar nxt"><span class="fl">${ic("none", 18)}<b>3 &middot; Pattern</b></span><span class="fa">skipped</span><span class="sp"></span><button class="btn small" type="button" data-patchg="1">Choose a pattern</button></div>`;
 }
-async function ensureLib() { if (!S.lib) { try { S.lib = (await api("/api/teach/patterns")).patterns; } catch (e) { S.lib = []; } } }
+async function ensureLib() { if (!S.lib) { try { S.lib = (await api("api/teach/patterns")).patterns; } catch (e) { S.lib = []; } } }
 function wirePattern() {
   const it = S.it, list = $("#patlist");
   document.querySelectorAll("[data-use]").forEach((b) => (b.onclick = () => { S.pat.sel = [b.dataset.use]; S.pat.focus = b.dataset.use; render(); }));
   document.querySelectorAll("[data-patchg]").forEach((b) => (b.onclick = async () => {
     if (S.busy) return; S.busy = true;
-    try { if (patSet()) { await api("/api/teach/pattern/undo", { item: it.id }); it.my_pattern = null; S.hist = S.hist.filter((h) => !(h[0] === it.id && h[1] === "pattern")); } delete S.pat.skipped[it.id]; S.pat.sel = []; S.msg = "Choose a pattern again."; render(); }
+    try { if (patSet()) { await api("api/teach/pattern/undo", { item: it.id }); it.my_pattern = null; S.hist = S.hist.filter((h) => !(h[0] === it.id && h[1] === "pattern")); } delete S.pat.skipped[it.id]; S.pat.sel = []; S.msg = "Choose a pattern again."; render(); }
     catch (e) { S.msg = e.message; render(); } finally { S.busy = false; }
   }));
   if (!list) return;
@@ -457,7 +457,7 @@ const patternBody = (item, v, ms) => ({ item, patterns: v, ms });
 async function savePattern(v) {
   if (S.busy) return; S.busy = true;
   try {
-    const d = await api("/api/teach/pattern", patternBody(S.it.id, v, Date.now() - S.t0));
+    const d = await api("api/teach/pattern", patternBody(S.it.id, v, Date.now() - S.t0));
     S.progress = d.progress; S.it.my_pattern = v; S.hist.push([S.it.id, "pattern"]); S.pat.sel = []; S.pat.focus = null; S.pat.q = ""; S.msg = "Saved. Press B to go back.";
     if (!S.review) await load(); else { await loadList(); render(); }
   } catch (e) { S.msg = e.message; render(); } finally { S.busy = false; }
@@ -470,7 +470,7 @@ function goldBtn() {
 }
 function wireGold() {
   document.querySelectorAll("[data-gold]").forEach((b) => (b.onclick = async () => {
-    try { const set = b.dataset.gold === "set"; await api("/api/teach/gold", set ? { item: S.it.id, mine: true } : { item: S.it.id, gold: null }); S.it.is_gold = set; S.msg = set ? "This chat is now a known-answer chat. Raters do not see that." : "This chat is an ordinary chat again."; render(); }
+    try { const set = b.dataset.gold === "set"; await api("api/teach/gold", set ? { item: S.it.id, mine: true } : { item: S.it.id, gold: null }); S.it.is_gold = set; S.msg = set ? "This chat is now a known-answer chat. Raters do not see that." : "This chat is an ordinary chat again."; render(); }
     catch (e) { S.msg = e.message; render(); }
   }));
 }
@@ -531,9 +531,9 @@ function setOwn(n) {
 /* ---------- answers, saved on the server one by one ---------- */
 /* Moving between chats without deleting anything. The list comes from the server in the order the queue serves the chats. */
 const chatPos = () => (S.it ? S.list.findIndex((x) => x.id === S.it.id) : -1);
-async function loadList() { try { const d = await api("/api/teach/list"); S.list = d.items; } catch (e) { /* the page still works without the list */ } }
+async function loadList() { try { const d = await api("api/teach/list"); S.list = d.items; } catch (e) { /* the page still works without the list */ } }
 async function showChat(id) {
-  const d = await api("/api/teach/item/" + encodeURIComponent(id));
+  const d = await api("api/teach/item/" + encodeURIComponent(id));
   S.progress = d.progress; S.it = d.item; S.fresh = true; S.q = null; S.touched = {}; S.cur = {}; S.pick = false; S.own = fresh(); S.err = ""; S.t0 = Date.now(); S.review = true; S.pat.sel = []; S.pat.q = ""; S.pat.focus = null;
   for (const [b, a] of Object.entries(d.item.answered || {})) S.cur[b] = { v: a.choice, own: a.own };
 }
@@ -544,7 +544,7 @@ async function stepChat(d) {
   try { await showChat(S.list[k].id); S.msg = ""; render(); } catch (e) { S.msg = e.message; render(); } finally { S.busy = false; }
 }
 async function load() {
-  const d = await api("/api/teach/next");
+  const d = await api("api/teach/next");
   S.progress = d.progress; S.it = d.item; S.fresh = true; S.q = null; S.touched = {}; S.cur = {}; S.pick = false; S.reactOpen = null; S.own = fresh(); S.err = ""; S.t0 = Date.now(); S.review = false; S.pat.sel = []; S.pat.q = ""; S.pat.focus = null;
   if (d.item) for (const [b, a] of Object.entries(d.item.answered || {})) S.cur[b] = { v: a.choice, own: a.own };
   await loadList();
@@ -581,7 +581,7 @@ async function commit(step, v, own) {
   const block = KEYS[step], id = S.it.id;
   S.busy = true;
   try {
-    const d = await api("/api/teach/answer", answerBody(id, step, v, own, Date.now() - S.t0));
+    const d = await api("api/teach/answer", answerBody(id, step, v, own, Date.now() - S.t0));
     const other = 1 - step, carry = S.touched && S.touched[other] ? KINDS[other].reduce((o, x) => ((o[x] = S.own[x]), o), {}) : null;
     if (carry && other === 0) carry.T_react = S.own.T_react;
     S.progress = d.progress; S.cur[block] = { v, own }; S.hist.push([id, block]); S.pick = false; S.reactOpen = null; S.own = fresh(); S.touched = {}; S.t0 = Date.now(); S.msg = "Saved. Press B to go back.";
@@ -593,14 +593,14 @@ async function commit(step, v, own) {
 }
 async function change(step) {
   const block = KEYS[step];
-  try { await api("/api/teach/undo", { item: S.it.id, block }); delete S.cur[block]; if (step === 0) { S.it.my_pattern = null; delete S.pat.skipped[S.it.id]; } S.hist = S.hist.filter((h) => !(h[0] === S.it.id && h[1] === block)); S.pick = false; S.msg = "Answer removed. Answer again."; render(); }
+  try { await api("api/teach/undo", { item: S.it.id, block }); delete S.cur[block]; if (step === 0) { S.it.my_pattern = null; delete S.pat.skipped[S.it.id]; } S.hist = S.hist.filter((h) => !(h[0] === S.it.id && h[1] === block)); S.pick = false; S.msg = "Answer removed. Answer again."; render(); }
   catch (e) { S.msg = e.message; render(); }
 }
 async function skipItem() {
   if (S.busy || !S.it) return;
   S.busy = true;
   try {
-    const id = S.it.id; await api("/api/teach/skip", { item: id });
+    const id = S.it.id; await api("api/teach/skip", { item: id });
     S.hist.push([id, "skip"]); await load(); S.msg = "Left for someone else. Press B to bring it back."; render();
   } catch (e) { S.msg = e.message; render(); } finally { S.busy = false; }
 }
@@ -610,10 +610,10 @@ async function undo() {
   const h = S.hist.pop(); if (!h) return;
   S.busy = true;
   try {
-    if (h[1] === "skip") { await api("/api/teach/unskip", { item: h[0] }); await load(); S.msg = "Brought it back."; render(); return; }
-    if (h[1] === "pattern") { await api("/api/teach/pattern/undo", { item: h[0] }); delete S.pat.skipped[h[0]]; await showChat(h[0]); S.msg = "Went back to the pattern."; render(); return; }
-    await api("/api/teach/undo", { item: h[0], block: h[1] });
-    if (S.it && h[0] === S.it.id) { delete S.cur[h[1]]; S.progress = (await api("/api/teach/next")).progress; S.msg = "Went back one decision."; render(); }
+    if (h[1] === "skip") { await api("api/teach/unskip", { item: h[0] }); await load(); S.msg = "Brought it back."; render(); return; }
+    if (h[1] === "pattern") { await api("api/teach/pattern/undo", { item: h[0] }); delete S.pat.skipped[h[0]]; await showChat(h[0]); S.msg = "Went back to the pattern."; render(); return; }
+    await api("api/teach/undo", { item: h[0], block: h[1] });
+    if (S.it && h[0] === S.it.id) { delete S.cur[h[1]]; S.progress = (await api("api/teach/next")).progress; S.msg = "Went back one decision."; render(); }
     else { await load(); S.msg = "Went back one decision."; render(); }
   } catch (e) { S.msg = e.message; render(); } finally { S.busy = false; }
 }
@@ -705,7 +705,7 @@ function agreementGate() {
     ok.onchange = () => { btn.disabled = !ok.checked; };
     btn.onclick = async () => {
       btn.disabled = true;
-      try { await api("/api/teach/agree", { accept: true, version: a.version }); S.me.needs_agreement = false; delete S.me.agreement; resolve(); }
+      try { await api("api/teach/agree", { accept: true, version: a.version }); S.me.needs_agreement = false; delete S.me.agreement; resolve(); }
       catch (e) { $("#agerr").textContent = e.message; btn.disabled = !ok.checked; }
     };
     const first = document.querySelector(".agmodal h2"); if (first) { first.setAttribute("tabindex", "-1"); first.focus(); }
@@ -714,7 +714,7 @@ function agreementGate() {
 
 (async () => {
   try {
-    S.me = await api("/api/teach/me");
+    S.me = await api("api/teach/me");
     S.progress = S.me.progress || S.progress;
     if (S.me.needs_agreement) await agreementGate();            // nothing is loaded or shown before this: Home, Play and the rating screen start after it
     await ensureLib();

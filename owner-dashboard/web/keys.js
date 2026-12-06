@@ -6,7 +6,7 @@ function say(text, bad) { const m = $('msg'); m.textContent = text; m.className 
 async function api(path, body) {
   const r = await fetch(path, body === undefined ? { credentials: 'same-origin' } : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const d = await r.json().catch(() => ({}));
-  if (r.status === 401) { location.href = '/login.html'; throw new Error('signed out'); }
+  if (r.status === 401) { location.href = 'login.html'; throw new Error('signed out'); }
   if (!r.ok) throw new Error(d.error || ('Error ' + r.status));
   return d;
 }
@@ -18,7 +18,7 @@ function keyForm(orgId, source, label, after) {
   const i = el('input'); i.type = 'password'; i.autocomplete = 'off'; i.placeholder = label + ' key (' + fmt(source) + ')'; i.setAttribute('aria-label', label + ' key');
   const b = el('button', 'primary', 'Save key'); b.type = 'submit';
   f.append(i, b);
-  f.addEventListener('submit', ev => { ev.preventDefault(); const v = i.value.trim(); if (!v) { say('Paste the key first.', true); return; } act(() => api('/api/keys/admin/set', { org_id: orgId, source, secret: v }).then(() => { i.value = ''; }), label + ' key saved. Everyone in that organisation can use it now.'); });
+  f.addEventListener('submit', ev => { ev.preventDefault(); const v = i.value.trim(); if (!v) { say('Paste the key first.', true); return; } act(() => api('api/keys/admin/set', { org_id: orgId, source, secret: v }).then(() => { i.value = ''; }), label + ' key saved. Everyone in that organisation can use it now.'); });
   return f;
 }
 function drawRequests() {
@@ -31,7 +31,7 @@ function drawRequests() {
     t.append(el('b', '', r.label + ' for ' + r.org_name), el('div', 'muted', r.who + ' · ' + when(r.ts) + (r.note ? ' · ' + r.note : '')));
     const st = el('span', 'st ' + (r.status === 'done' ? 'active' : r.status === 'denied' ? 'locked' : 'trial'), { pending: 'new', approved: 'approved: add the key', denied: 'denied', done: 'key added' }[r.status]);
     const a = el('div', 'btns');
-    if (r.status === 'pending') { const ok = el('button', 'primary', 'Approve'), no = el('button', '', 'Deny'); ok.type = no.type = 'button'; ok.onclick = () => act(() => api('/api/keys/admin/decide', { id: r.id, action: 'approve' }), 'Approved. Add the key when you have it.'); no.onclick = () => act(() => api('/api/keys/admin/decide', { id: r.id, action: 'deny' }), 'Denied.'); a.append(ok, no); }
+    if (r.status === 'pending') { const ok = el('button', 'primary', 'Approve'), no = el('button', '', 'Deny'); ok.type = no.type = 'button'; ok.onclick = () => act(() => api('api/keys/admin/decide', { id: r.id, action: 'approve' }), 'Approved. Add the key when you have it.'); no.onclick = () => act(() => api('api/keys/admin/decide', { id: r.id, action: 'deny' }), 'Denied.'); a.append(ok, no); }
     row.append(t, st, a);
     if (r.status === 'approved') row.append(keyForm(r.org_id, r.source, r.label));
     box.append(row);
@@ -45,12 +45,12 @@ function drawOrgs() {
     for (const x of o.sources) {
       const label = (DATA.sources.find(y => y.source === x.source) || {}).label || x.source, row = el('div', 'krow');
       row.append(el('b', '', label), el('span', 'st ' + (x.connected ? 'active' : 'trial'), x.connected ? 'key in place' : 'no key'));
-      if (x.connected) { const rm = el('button', '', 'Remove'); rm.type = 'button'; rm.onclick = () => { if (confirm('Remove the ' + label + ' key of ' + o.org_name + '? People there lose ' + label + ' until a new key is added.')) act(() => api('/api/keys/admin/set', { org_id: o.org_id, source: x.source, remove: true }), 'Key removed.'); }; row.append(rm); }
+      if (x.connected) { const rm = el('button', '', 'Remove'); rm.type = 'button'; rm.onclick = () => { if (confirm('Remove the ' + label + ' key of ' + o.org_name + '? People there lose ' + label + ' until a new key is added.')) act(() => api('api/keys/admin/set', { org_id: o.org_id, source: x.source, remove: true }), 'Key removed.'); }; row.append(rm); }
       row.append(keyForm(o.org_id, x.source, label));
       d.append(row);
     }
     box.append(d);
   }
 }
-async function load() { DATA = await api('/api/keys/admin'); drawRequests(); drawOrgs(); }
+async function load() { DATA = await api('api/keys/admin'); drawRequests(); drawOrgs(); }
 load().catch(e => say(e.message, true));

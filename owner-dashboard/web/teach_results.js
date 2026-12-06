@@ -104,7 +104,7 @@ const TeachResults = (() => {
   }
   async function open() {
     S.view = "results"; render();
-    try { const [stats, dash] = await Promise.all([api("/api/teach/stats"), api("/api/teach/dashboard")]); S.lab = { stats, dash }; S.dash = dash; await loadList(); } catch (e) { S.msg = e.message; }
+    try { const [stats, dash] = await Promise.all([api("api/teach/stats"), api("api/teach/dashboard")]); S.lab = { stats, dash }; S.dash = dash; await loadList(); } catch (e) { S.msg = e.message; }
     render();
   }
   return { html, wire, open, TABS };
