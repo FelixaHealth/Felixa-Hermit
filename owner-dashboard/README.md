@@ -98,3 +98,14 @@ Contract: `docs/SETUP_GATE_API.md`. A website request gets nothing until you hav
 - **Old databases** gain `engine` (`claude_login`) and `setup` (`ready`) on first use; nothing else changes. The in-app sign-up is unchanged (master defaults at once, you get a notice).
 - **API note:** `requests/decide` with `approve` and no `setup` holds the request; send `"setup": {}` to release with the master defaults. Approving into an existing, already set-up organisation without `setup` still releases a code as before.
 - **Tests:** `python3 -m unittest tests.test_setup_gate`.
+
+### Request form options, price list, and what a customer never reads
+Contract: `docs/REQUEST_OPTIONS_API.md`.
+- **Price list** (owner page, "Price list" card): the 13 options a person can ask for (every function except the owner's own "sharing chats" switch) plus Felixa Phantom, each with Offered on the form, a price and a period (per month, per year, one time). **No price is built in: a fresh master has none and every option reads "Included".** New analysis is part of every plan and has no price. One currency for the list (`EUR` until you change it). Saving asks first and says the list is public. API: `GET`/`POST /api/license/admin/options` (owner only, audited as `lic.options`).
+- **Public list for the forms:** `GET /api/license/options` (no sign-in, CORS and a per-address limit like the request route): only the offered options with label, one-line description, `included` and the price. Nothing in it names a reader, a model or an internal note.
+- **A request carries the choice:** `POST /api/license/request` takes an optional `options` list of option keys (no duplicates, only offered keys, `analysis` ignored, otherwise 400). The owner list shows what was asked and the price-list total. The "Hermit access request" notice to you lists it too.
+- **Approve** opens the setup dialog with the functions the person chose ticked (plus New analysis); the price is not filled in, the total is a hint next to it. Felixa Phantom is never a switch: the dialog says it is handled in the Phantom Master.
+- **What a customer reads:** the approval mail has the code, the link (`HERMIT_APP_LINK`), the functions, the caps, the trial and the price, then a reply line and a sign-off. It never names the reader, never says how charges are made, and has no internal heading. `GET /api/license/config` has no internal sentence either.
+- **Old databases** gain `lic_requests.options` (`[]`) on first use.
+- **Tests:** `python3 -m unittest tests.test_request_options`.
+

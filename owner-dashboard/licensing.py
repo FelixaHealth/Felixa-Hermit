@@ -17,16 +17,34 @@ WINDOWS = (("week", 7), ("month", 30), ("year", 365))
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 CODE_DAYS = 14
 SIGNUP_PER_HOUR, REQUEST_PER_HOUR, ACTIVATE_PER_HOUR = 5, 5, 10
+OPTIONS_PER_HOUR = 120
 MAX_BODY = 8192
 SYNC_MAIL = False              # tests set True: notices are sent before the answer instead of in a short background thread
 EMAIL = re.compile(r"[^@\s]{1,64}@[^@\s]{1,200}")
 PERIODS = ("month", "year", "once")
 KINDS = ("charge", "fee", "payment")
 EVENT_KINDS = ("signup", "request", "activate", "locked", "unlocked", "payment", "set", "setup")
-READER_NAMES = {"claude_login": "your Claude login (inside claude.ai)", "engine": "the Hermit engine", "engine_claude": "the Hermit engine and your Claude login"}
 FEATURE_LABELS = {"analysis": "New analysis", "upload": "Upload chats and screenshots", "live": "Live (Radar, live sources)", "stage": "Stage chart and Profiles", "escalation": "Escalation (FEM)",
                   "toxic": "Toxic (TEM)", "deescalation": "De-escalation (DEM)", "patternmap": "Pattern Map", "results": "Results and Insights", "predictive": "Predictive forecast",
                   "tension": "Tension layer", "decipher": "Deciphier", "chat": "Felixa Chat", "teach": "Sharing chats for training"}
+# The options a person can ask for on the request form (docs/REQUEST_OPTIONS_API.md). `teach` is not here: it is the owner's own switch, not something a customer picks.
+CATALOG = (("analysis", "New analysis", "Read a chat and see how it moves. Part of every plan.", "function"),
+           ("upload", "Upload chats and screenshots", "Bring your own chats into Hermit.", "function"),
+           ("live", "Live (Radar, live sources)", "Watch a conversation while it happens.", "function"),
+           ("stage", "Stage chart and Profiles", "See each person's stage over time.", "function"),
+           ("escalation", "Escalation (FEM)", "Follow how a conversation heats up.", "function"),
+           ("toxic", "Toxic (TEM)", "Mark toxic moments and High Risk messages.", "function"),
+           ("deescalation", "De-escalation (DEM)", "See what calms a conversation down.", "function"),
+           ("patternmap", "Pattern Map", "A map of the patterns across chats.", "function"),
+           ("results", "Results and Insights", "Summaries of what a chat showed.", "function"),
+           ("predictive", "Predictive forecast", "A forecast of the next stretch of a chat.", "function"),
+           ("tension", "Tension layer", "A view of where tension builds.", "function"),
+           ("decipher", "Deciphier", "Plain-language reading of what a message means.", "function"),
+           ("chat", "Felixa Chat", "Talk through a chat with Felixa.", "function"),
+           ("phantom", "Felixa Phantom", "The second Felixa app.", "product"))
+CATALOG_KEYS = tuple(k for k, _, _, _ in CATALOG)
+PERIOD_WORDS = {"month": "per month", "year": "per year", "once": "one time"}
+MAX_PRICE = 10**8
 SETUP_FIELDS = ("engine", "features", "limits", "trial_days", "price_cents", "price_period", "currency", "pay_note")
 
 DDL = """
@@ -45,7 +63,8 @@ CREATE TRIGGER IF NOT EXISTS lic_ledger_no_delete BEFORE DELETE ON lic_ledger BE
 CREATE TABLE IF NOT EXISTS lic_codes(code_hash TEXT PRIMARY KEY, org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE, created INTEGER NOT NULL, expires INTEGER NOT NULL,
     max_uses INTEGER NOT NULL, uses INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS lic_requests(id TEXT PRIMARY KEY, ts INTEGER NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL, org_name TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
-    secret_hash TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','denied')), decided_ts INTEGER, org_id TEXT, code TEXT);
+    secret_hash TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','denied')), decided_ts INTEGER, org_id TEXT, code TEXT,
+    options TEXT NOT NULL DEFAULT '[]');
 CREATE TABLE IF NOT EXISTS lic_events(id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, kind TEXT NOT NULL, org_id TEXT, text TEXT NOT NULL, read INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS lic_settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
 """
@@ -68,6 +87,8 @@ def _db(immediate: bool = False):
                         c.execute("ALTER TABLE licenses ADD COLUMN engine TEXT NOT NULL DEFAULT 'claude_login'")      # a database made before the setup gate: every old organisation keeps the Claude login reader
                     if "setup" not in have:
                         c.execute("ALTER TABLE licenses ADD COLUMN setup TEXT NOT NULL DEFAULT 'ready'")             # and counts as set up
+                    if "options" not in {r["name"] for r in c.execute("PRAGMA table_info(lic_requests)").fetchall()}:
+                        c.execute("ALTER TABLE lic_requests ADD COLUMN options TEXT NOT NULL DEFAULT '[]'")           # a database made before the request options: no options asked for
                     c.commit(); _READY.add(config.DB_PATH)
         if immediate:
             c.commit()                       # store.conn() leaves a small transaction open; end it, then take the write lock
@@ -116,6 +137,110 @@ def default_engine(c=None) -> str:
         return read(c)
     with _db() as cc:
         return read(cc)
+
+
+# ---- the options catalogue and the price list (docs/REQUEST_OPTIONS_API.md). The owner sets the prices; a fresh master has none and every option reads "Included".
+def catalog(c) -> dict:
+    """{"currency", "items": [{key,label,description,kind,offered,price_cents,period}, ...]} for every catalogue item. price_cents is None (and period None) when the option is included."""
+    r = c.execute("SELECT value FROM lic_settings WHERE key='options_catalog'").fetchone()
+    try:
+        d = json.loads(r["value"]) if r else {}
+    except ValueError:
+        d = {}
+    d = d if isinstance(d, dict) else {}
+    raw = d.get("items") if isinstance(d.get("items"), dict) else {}
+    cur = d.get("currency") if isinstance(d.get("currency"), str) and re.fullmatch(r"[A-Z]{3}", d["currency"]) else "EUR"
+    items = []
+    for key, label, desc, kind in CATALOG:
+        it = raw.get(key) if isinstance(raw.get(key), dict) else {}
+        price, period = it.get("price_cents"), it.get("period")
+        if key == "analysis" or isinstance(price, bool) or not isinstance(price, int) or price <= 0 or period not in PERIODS:
+            price, period = None, None
+        items.append({"key": key, "label": label, "description": desc, "kind": kind, "offered": key == "analysis" or it.get("offered", True) is not False, "price_cents": price, "period": period})
+    return {"currency": cur, "items": items}
+
+
+def _save_catalog(c, me: str, b: dict) -> dict:
+    """The body of POST /api/license/admin/options. Items left out keep their value; price_cents null clears a price. Nothing is saved when anything is wrong."""
+    if not isinstance(b, dict) or any(k not in ("currency", "items") for k in b):
+        raise ValueError("Give currency and items")
+    state = catalog(c)
+    cur = state["currency"]
+    if "currency" in b:
+        if not isinstance(b["currency"], str) or not re.fullmatch(r"[A-Za-z]{3}", b["currency"]):
+            raise ValueError("currency must be 3 letters")
+        cur = b["currency"].upper()
+    items = b.get("items", {})
+    if not isinstance(items, dict):
+        raise ValueError("items must be an object")
+    have = {it["key"]: {"offered": it["offered"], "price_cents": it["price_cents"], "period": it["period"]} for it in state["items"]}
+    for key, v in items.items():
+        if key not in have:
+            raise ValueError("unknown option: " + str(key)[:30])
+        if not isinstance(v, dict) or any(k not in ("offered", "price_cents", "period") for k in v):
+            raise ValueError(f"{key}: give offered, price_cents and period")
+        it = have[key]
+        if "offered" in v:
+            if not isinstance(v["offered"], bool):
+                raise ValueError(f"{key}: offered must be true or false")
+            it["offered"] = v["offered"]
+        if "price_cents" in v:
+            pc = v["price_cents"]
+            if pc is not None and (isinstance(pc, bool) or not isinstance(pc, int) or not 0 <= pc <= MAX_PRICE):
+                raise ValueError(f"{key}: price_cents must be a whole number from 0 up, or null")
+            it["price_cents"] = pc or None
+        if "period" in v:
+            if v["period"] is not None and v["period"] not in PERIODS:
+                raise ValueError(f"{key}: period must be month, year or once")
+            it["period"] = v["period"]
+        if it["price_cents"] is None:
+            it["period"] = None
+        elif it["period"] not in PERIODS:
+            raise ValueError(f"{key}: give a period (month, year or once) with a price")
+        if key == "analysis" and (it["price_cents"] is not None or not it["offered"]):
+            raise ValueError("New analysis is part of every plan: it has no price and is always offered")
+    c.execute("INSERT INTO lic_settings(key, value) VALUES('options_catalog', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (json.dumps({"currency": cur, "items": have}),))
+    priced = sorted(k for k, it in have.items() if it["price_cents"])
+    store_audit(c, me, "lic.options", None, f"{cur}; priced: {', '.join(priced) or 'none'}; hidden: {', '.join(sorted(k for k, it in have.items() if not it['offered'])) or 'none'}")
+    return catalog(c)
+
+
+def _money(cents: int, cur: str) -> str:
+    return f"{cents / 100:.2f} {cur}"
+
+
+def _price_hint(c, keys) -> dict:
+    """The price-list total of the options a request asked for: only the priced ones count. cents is None when none of them has a price."""
+    cat = catalog(c)
+    priced = [it for it in cat["items"] if it["key"] in keys and it["price_cents"]]
+    periods = sorted({it["period"] for it in priced})
+    out = {"price_hint_cents": sum(it["price_cents"] for it in priced) if priced else None, "price_hint_currency": cat["currency"] if priced else None,
+           "price_hint_period": periods[0] if len(periods) == 1 else None}
+    if len(periods) > 1:
+        out["price_hint_note"] = "mixed periods"
+    return out
+
+
+def _asked_for(c, keys) -> str:
+    """The options a request chose, as the owner reads them: labels, with the price-list total when something has a price."""
+    labels = {k: lab for k, lab, _, _ in CATALOG}
+    txt = ", ".join(labels[k] for k in keys if k in labels)
+    h = _price_hint(c, keys)
+    if txt and h["price_hint_cents"] is not None:
+        txt += f" (price list total {_money(h['price_hint_cents'], h['price_hint_currency'])}" + (f" {PERIOD_WORDS[h['price_hint_period']]}" if h["price_hint_period"] else ", mixed periods") + ")"
+    return txt
+
+
+def _request_options(v, cat: dict) -> list | None:
+    """The `options` of a request: a list of offered catalogue keys. None when it is wrong. `analysis` is part of every plan and is dropped."""
+    if v is None:
+        return []
+    if not isinstance(v, list) or len(v) > 20 or any(not isinstance(k, str) for k in v) or len(set(v)) != len(v):
+        return None
+    offered = {it["key"] for it in cat["items"] if it["offered"]}
+    if any(k not in offered for k in v):
+        return None
+    return [k for k in v if k != "analysis"]
 
 
 def features_of(lic) -> dict:
@@ -357,7 +482,7 @@ def get(h, p: str) -> None:
         return _fail(h, 403, "This address is not allowed")
     if p == "/api/license/config":
         return _reply(h, 200, {"enabled": True, "self_signup": self_signup(), "trial_days": config.TRIAL_DAYS,
-                               "terms_note": "Trial and paid use are set by Felixa. Charges are invoiced by hand."})
+                               "terms_note": "Trial and paid use are set by Felixa."})
     if p == "/api/license/status":
         with _db(immediate=True) as c:
             r = _install(h, c)
@@ -368,6 +493,13 @@ def get(h, p: str) -> None:
         return _reply(h, 200, st)
     if p == "/api/license/app":
         return serve_app(h)
+    if p == "/api/license/options":
+        if _too_many(h, "options", OPTIONS_PER_HOUR):
+            return _fail(h, 429, "Too many tries. Try again later.")
+        with _db() as c:
+            cat = catalog(c)
+        return _reply(h, 200, {"currency": cat["currency"], "items": [{"key": it["key"], "label": it["label"], "description": it["description"], "kind": it["kind"],
+                                                                         "included": it["price_cents"] is None, "price_cents": it["price_cents"], "period": it["period"]} for it in cat["items"] if it["offered"]]})
     m = re.fullmatch(r"/api/license/request/([A-Za-z0-9-]{4,40})", p)
     if m:
         return poll_request(h, m.group(1))
@@ -483,10 +615,14 @@ def request_access(h) -> None:
         return _fail(h, 400, "Give your name, the organisation name and a valid e-mail address")
     secret = secrets.token_urlsafe(16)
     with _db(immediate=True) as c:
+        opts = _request_options(b.get("options"), catalog(c))
+        if opts is None:
+            return _fail(h, 400, "options must be a list of up to 20 different options from the request form")
         rid = "REQ-" + "".join(secrets.choice(CODE_ALPHABET) for _ in range(6))
-        c.execute("INSERT INTO lic_requests(id, ts, name, email, org_name, note, secret_hash) VALUES(?,?,?,?,?,?,?)", (rid, _now(), name, email, org_name, note, _thash(secret)))
+        c.execute("INSERT INTO lic_requests(id, ts, name, email, org_name, note, secret_hash, options) VALUES(?,?,?,?,?,?,?,?)", (rid, _now(), name, email, org_name, note, _thash(secret), json.dumps(opts)))
         store_audit(c, name, "lic.request", None, rid)
-        _event(c, "request", None, f"{name} <{email}> asks for access for {org_name}. Request {rid}." + (f" Note: {note}" if note else ""), f"Hermit access request: {org_name}")
+        asked = _asked_for(c, opts)
+        _event(c, "request", None, f"{name} <{email}> asks for access for {org_name}. Request {rid}." + (f" Asked for: {asked}." if asked else "") + (f" Note: {note}" if note else ""), f"Hermit access request: {org_name}")
     return _reply(h, 201, {"request_id": rid, "poll_secret": secret})
 
 
@@ -573,10 +709,15 @@ def admin_get(h, p: str) -> None:
             rows = c.execute("SELECT id, ts, kind, amount_cents, label, actor FROM lic_ledger WHERE org_id=? ORDER BY id DESC", (org["org_id"],)).fetchall()
             return h._json(200, {"org_id": org["org_id"], "balance_cents": org["balance_cents"], "currency": org["currency"], "entries": [dict(r) for r in rows]})
         if p == "/api/license/admin/requests":
-            rows = c.execute("SELECT id, ts, name, email, org_name, note, status, decided_ts, org_id, code FROM lic_requests ORDER BY ts DESC").fetchall()
+            rows = c.execute("SELECT id, ts, name, email, org_name, note, status, decided_ts, org_id, code, options FROM lic_requests ORDER BY ts DESC").fetchall()
             out = []
             for r in rows:
                 d = dict(r)
+                try:
+                    d["options"] = [k for k in json.loads(d["options"] or "[]") if k in CATALOG_KEYS]
+                except ValueError:
+                    d["options"] = []
+                d.update(_price_hint(c, d["options"]))
                 if d["status"] == "pending" and d["org_id"]:
                     d["status"] = "reviewing"                      # approved without a setup: the organisation waits for the master's setup (route 7 still answers pending)
                 if d["code"]:
@@ -585,6 +726,8 @@ def admin_get(h, p: str) -> None:
                         d["code"] = None
                 out.append(d)
             return h._json(200, {"requests": out})
+        if p == "/api/license/admin/options":
+            return h._json(200, catalog(c))
         if p == "/api/license/admin/events":
             rows = c.execute("SELECT id, ts, kind, org_id, text, read FROM lic_events ORDER BY id DESC LIMIT 200").fetchall()
             unread = c.execute("SELECT COUNT(*) FROM lic_events WHERE read=0").fetchone()[0]
@@ -626,6 +769,8 @@ def admin_post(h, p: str) -> None:
                 return _admin_decide(h, c, me, b)
             if p == "/api/license/admin/setup/confirm":
                 return _admin_setup_confirm(h, c, me, b)
+            if p == "/api/license/admin/options":
+                return h._json(200, _save_catalog(c, me, b))
             if p == "/api/license/admin/events/read":
                 c.execute("UPDATE lic_events SET read=1"); return h._json(200, {"ok": True})
             if p == "/api/license/admin/settings":
@@ -820,17 +965,16 @@ def _apply_setup(c, org_id: str, v: dict, now: int) -> None:
 
 
 def _setup_text(lic, now: int) -> str:
-    """What was set up, in plain lines for the customer's mail."""
+    """The plain lines for the customer's mail: what they may use, the caps, the trial and the price. Never the reader and never an internal note."""
     f = features_of(lic)
-    off = [FEATURE_LABELS[k] for k in config.FEATURE_KEYS if not f[k]]
+    off = [FEATURE_LABELS[k] for k in config.FEATURE_KEYS if not f[k] and k != "teach"]      # `teach` is the owner's own switch, not a function the customer chose
     caps = " / ".join("no cap" if lic["limit_" + k] is None else str(lic["limit_" + k]) for k, _ in WINDOWS)
-    lines = [f"Reader: {READER_NAMES.get(lic['engine'], lic['engine'])}.",
-             "Functions: all." if not off else "Functions: all except " + ", ".join(off) + ".",
+    lines = ["Functions: all." if not off else "Functions: all except " + ", ".join(off) + ".",
              f"Analyses per 7 / 30 / 365 days: {caps}."]
     if lic["trial_ends"]:
         lines.append(f"Trial until {time.strftime('%Y-%m-%d', time.gmtime(lic['trial_ends']))}.")
     if lic["price_cents"]:
-        lines.append(f"Price: {lic['price_cents'] / 100:.2f} {lic['currency']}" + (f" per {lic['price_period']}" if lic["price_period"] else "") + ". Charges are invoiced by hand.")
+        lines.append(f"Price: {_money(lic['price_cents'], lic['currency'])}" + (f" {PERIOD_WORDS.get(lic['price_period'], '')}" if lic["price_period"] else "") + ".")
     return "\n".join(lines)
 
 
@@ -842,7 +986,7 @@ def _release(c, me: str, org_id: str, to: str, who: str, now: int) -> tuple[str,
     how = (f"Open the app: {config.APP_LINK}\nThen choose \"I have a code\" and enter it.\n" if config.APP_LINK
            else "Open the app, choose \"I have a code\" and enter it.\n")
     body = (f"Hello {who},\n\nYour access to Felixa Hermit for {org_name} is approved.\nYour code: {code}\nIt is valid for {CODE_DAYS} days.\n"
-            + how + "\nWhat was set up for you:\n" + _setup_text(lic, now) + "\n\n"
+            + how + "\n" + _setup_text(lic, now) + "\n\n"
             "If anything does not work, reply to this e-mail.\n\nBest regards,\nThe Felixa Health team\n")
     if to:
         _mail(to, "Your Felixa Hermit access is approved", body, "license_code")

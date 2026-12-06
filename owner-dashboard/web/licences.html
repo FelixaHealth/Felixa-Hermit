@@ -23,6 +23,16 @@
  </form>
 </section>
 
+<section class="card" aria-labelledby="h-price">
+ <h2 id="h-price">Price list</h2>
+ <p class="muted">Shown to everyone on the request form. An option with no price reads "Included". New analysis is part of every plan. You set every price: nothing is filled in for you.</p>
+ <form id="priceform" novalidate>
+  <label class="inl">Currency <input id="pl-cur" maxlength="3" size="4" aria-label="Currency"></label>
+  <div class="tablewrap"><table id="pricetable"><thead><tr><th>Option</th><th>Offered on the form</th><th>Price</th><th>Per</th></tr></thead><tbody id="pricerows"></tbody></table></div>
+  <div class="btns"><button class="primary" type="submit">Save the price list</button></div>
+ </form>
+</section>
+
 <section class="card" aria-labelledby="h-req">
  <h2 id="h-req">Access requests <span class="count" id="reqcount"></span></h2>
  <p class="muted">People who asked to install the app. Before the code is made you choose the reader, the functions, the caps and the fees. The code is e-mailed to them only when you confirm.</p>
@@ -109,7 +119,10 @@
    <label>Per<select id="sd-period"><option value="">not set</option><option value="month">month</option><option value="year">year</option><option value="once">once</option></select></label>
    <label>Currency<input id="sd-cur" maxlength="3" size="4"></label>
   </div>
+  <p class="muted" id="sd-hint" hidden></p>
   <fieldset class="feat"><legend>Functions this organisation may use</legend>
+   <p class="muted" id="sd-asked" hidden></p>
+   <p class="muted" id="sd-phantom" hidden>Also asked for Felixa Phantom: handled in the Phantom Master.</p>
    <div class="feats" id="sd-feats"></div>
    <div class="btns"><button type="button" class="fall" data-for="sd-feats" data-v="1">All on</button> <button type="button" class="fall" data-for="sd-feats" data-v="0">All off</button></div>
   </fieldset>

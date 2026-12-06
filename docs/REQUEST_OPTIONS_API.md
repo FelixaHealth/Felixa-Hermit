@@ -94,3 +94,17 @@ No heading, no reader line, no "invoiced by hand".
 
 ## Notes from the build
 (each builder adds here)
+
+### Notes from the build (Master)
+- **Route handler name:** `licensing.options` is already the HTTP OPTIONS (CORS) handler, so the catalogue code is `catalog()` / `_save_catalog()` and the public route is handled inside `get()`.
+- **Additive row fields:** besides `options`, `price_hint_cents` and `price_hint_note`, each owner request row also has `price_hint_currency` and `price_hint_period` (the common period, or null when periods differ), because the dialog and list need them to print the total. `price_hint_*` is null when none of the chosen options has a price; `price_hint_note` ("mixed periods") exists only when periods differ and the total is still the sum.
+- **Rate limit:** `GET /api/license/options` allows 120 reads per address per hour (`OPTIONS_PER_HOUR`); route 6 keeps its 5 requests per hour. The first is a read of a short list that every page load makes, so 5 would be too small.
+- **Zero price:** `price_cents: 0` is stored as "Included" (price and period cleared).
+- **A price needs a period:** a price above 0 without a period (new or already stored) is 400, so the form never prints a price with no period.
+- **`analysis`:** `POST /admin/options` is 400 when it asks for a price on, or hiding of, New analysis.
+- **Dialog pre-tick:** applies when the request chose at least one function; a request that chose only Felixa Phantom (no function) opens the dialog with the master defaults, and says so through the Phantom line. `sharing chats for training` (`teach`) is not a customer choice, so it keeps the master default instead of being switched off. The same pre-tick is used when the dialog is opened from "Waiting for setup" (the request is found through the organisation).
+- **Currency in the dialog:** a new setup starts with the price-list currency (EUR) instead of the old fixed USD, so the form price, the dialog and the mail agree. The owner can still change it.
+- **Public config:** `GET /api/license/config` `terms_note` read "... Charges are invoiced by hand."; the sentence is gone (`"Trial and paid use are set by Felixa."`). The key stays.
+- **Mail:** `licensing.READER_NAMES` is deleted (the reader is never printed to a customer). The `Functions:` line never lists `teach`. A one-time price reads "one time".
+- **Existing test edits (mail text changed by contract):** in `tests/test_setup_gate.py` two assertions `assertIn("Hermit engine", mail)` became `assertNotIn`, and the sign-off test looks for `Functions:` instead of the removed heading. No other test changed.
+- **Unverified:** SMTP delivery (outbox mode only); the three client forms (the other builder); a phone (only Chromium at 390 px).

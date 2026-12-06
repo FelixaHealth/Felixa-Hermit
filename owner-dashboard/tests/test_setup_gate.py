@@ -34,7 +34,7 @@ class Approve(Gate):
         self.assertEqual((o["price_cents"], o["price_period"], o["currency"], o["pay_note"]), (4900, "month", "EUR", "Invoice by e-mail"))
         self.assertFalse(o["features"]["live"]); self.assertFalse(o["features"]["predictive"]); self.assertTrue(o["features"]["analysis"])
         m = self.mails(body["email"]); self.assertEqual(len(m), 1); self.assertIn(a["code"], m[0]["body"])
-        self.assertIn("Hermit engine", m[0]["body"]); self.assertIn("all except Live", m[0]["body"]); self.assertIn("Predictive forecast", m[0]["body"]); self.assertIn("Trial until", m[0]["body"]); self.assertIn("49.00 EUR per month", m[0]["body"])
+        self.assertNotIn("Hermit engine", m[0]["body"]); self.assertIn("all except Live", m[0]["body"]); self.assertIn("Predictive forecast", m[0]["body"]); self.assertIn("Trial until", m[0]["body"]); self.assertIn("49.00 EUR per month", m[0]["body"])
         p = self.poll(d); self.assertEqual((p["status"], p["code"]), ("approved", a["code"]))
         act = self.call("POST", "/api/license/activate", {"code": a["code"]})[1]
         self.assertEqual((act["engine"], act["state"]), ("engine", "trial")); self.assertFalse(act["features"]["live"]); self.assertEqual(act["limits"]["week"], 5)
@@ -100,7 +100,7 @@ class Confirm(Gate):
         o = self.overview()[a["org_id"]]
         self.assertEqual((o["state"], o["setup"], o["engine"]), ("trial", "ready", "engine")); self.assertEqual(o["trial_ends"], t2 + 21 * DAY); self.assertEqual(o["limits"]["month"], 20)
         self.assertFalse(o["features"]["live"])
-        m = self.mails(body["email"]); self.assertEqual(len(m), 1); self.assertIn("Hermit engine", m[0]["body"]); self.assertIn("Your code: ", m[0]["body"]); self.assertEqual(m[0]["subject"], "Your Felixa Hermit access is approved")
+        m = self.mails(body["email"]); self.assertEqual(len(m), 1); self.assertNotIn("Hermit engine", m[0]["body"]); self.assertIn("Your code: ", m[0]["body"]); self.assertEqual(m[0]["subject"], "Your Felixa Hermit access is approved")
         p = self.poll(d); self.assertEqual(p["status"], "approved"); code = p["code"]; self.assertIn(code, m[0]["body"])
         self.assertEqual(self.reqrow(d["request_id"])["status"], "approved")
         act = self.call("POST", "/api/license/activate", {"code": code}); self.assertEqual(act[0], 200); self.assertEqual(act[1]["engine"], "engine")
@@ -232,7 +232,7 @@ class CustomerMail(Gate):
     def test_mail_ends_with_a_reply_line_and_a_sign_off(self):
         text, _ = self.approved_mail()
         self.assertTrue(text.endswith("If anything does not work, reply to this e-mail.\n\nBest regards,\nThe Felixa Health team\n"), text[-160:])
-        self.assertLess(text.index("What was set up for you"), text.index("Best regards"))
+        self.assertLess(text.index("Functions:"), text.index("Best regards")); self.assertNotIn("What was set up for you", text)
 
     def test_the_link_setting_only_accepts_an_http_or_https_address_in_one_piece(self):
         for bad in ("javascript:alert(1)", "www.example.com", "https://a b", "https://a\nBcc: x@y"): self.assertEqual(config._link(bad), "")
