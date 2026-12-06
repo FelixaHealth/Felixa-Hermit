@@ -40,6 +40,7 @@ CONTRIB_ORIGINS = {o.strip().rstrip("/") for o in os.environ.get("HERMIT_CONTRIB
 def _link(v: str) -> str:
     v = (v or "").strip()
     return v if v.startswith(("https://", "http://")) and " " not in v and "\n" not in v else ""
+PHANTOM_LINK = _link(os.environ.get("HERMIT_PHANTOM_LINK", ""))   # where a customer opens Felixa Phantom; the approval mail names it when Phantom is on for the organisation. Empty: the mail only says Phantom is part of the plan
 APP_LINK = _link(os.environ.get("HERMIT_APP_LINK", ""))      # the address a customer opens the app at; goes into the approval mail. Empty: the mail has no link line
 MASTER_EMAIL = os.environ.get("HERMIT_MASTER_EMAIL", "play@felixagaming.com").strip()
 MAIL_FROM = os.environ.get("HERMIT_MAIL_FROM", "").strip() or MASTER_EMAIL
@@ -80,14 +81,15 @@ def _limits(raw: str) -> tuple:
 
 
 DEFAULT_LIMITS = _limits(os.environ.get("HERMIT_DEFAULT_LIMITS", "10,30,200"))
-FEATURE_KEYS = ("analysis", "upload", "live", "stage", "escalation", "toxic", "deescalation", "patternmap", "results", "predictive", "tension", "decipher", "chat", "teach")
+FEATURE_KEYS = ("analysis", "upload", "live", "stage", "escalation", "toxic", "deescalation", "patternmap", "results", "predictive", "tension", "decipher", "chat", "phantom", "teach")
+OFF_BY_DEFAULT = ("phantom",)        # switches that are off unless the owner turns them on (docs/PHANTOM_LICENSING.md): a missing key, an old row and a fresh default all mean off. Every other key defaults to on.
 
 
 def _features(raw: str) -> dict:
     """'analysis,upload' -> those keys on, the others off. Empty or unset: every key on. Unknown words are ignored."""
     want = {p.strip().lower() for p in (raw or "").split(",") if p.strip()}
     if not want:
-        return {k: True for k in FEATURE_KEYS}
+        return {k: k not in OFF_BY_DEFAULT for k in FEATURE_KEYS}
     return {k: k in want for k in FEATURE_KEYS}
 
 

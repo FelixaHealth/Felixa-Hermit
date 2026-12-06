@@ -42,3 +42,13 @@ Copy and adapt, do not rewrite: the licence layer in `hermit-app/index.html` (se
 
 ## Notes from the build
 (each builder adds here)
+
+### Notes from the build (Master, Phantom)
+- **Built as written.** `phantom` is in `config.FEATURE_KEYS` (between `chat` and `teach`, so the owner grid shows 15 switches). `config.OFF_BY_DEFAULT = ("phantom",)` is the one place that says which switches default off; `HERMIT_DEFAULT_FEATURES` with an explicit list turns Phantom on only if it is listed, and an empty value keeps everything on except Phantom.
+- **Old data.** A licence row with NULL features, a stored object without the key, damaged JSON and an old saved master default all read as Phantom off and every other switch on. Nothing is migrated or rewritten: the rule is applied when features are read.
+- **Status.** `features.phantom` is in route 4, activate, signup and the overview rows. Routes 1 to 14 are otherwise unchanged. The Hermit app ignores the key.
+- **Mail.** The Functions line never lists Phantom as off. Phantom on adds one line right after it: `Felixa Phantom: <HERMIT_PHANTOM_LINK>`, or `Felixa Phantom is part of your plan.` when the link is not set. `HERMIT_PHANTOM_LINK` takes the same validation as `HERMIT_APP_LINK` (one http or https address in one piece, else treated as not set).
+- **Owner page.** The organisation panel, the setup dialog and the master default show a Felixa Phantom switch (off unless ticked); the Options column reads "all on · Phantom on" or "off: ... · Phantom on". The "Switched on/off" confirmations name Felixa Phantom like any other switch. The old "handled in the Phantom Master" note in the setup dialog is removed. A request that ticks Phantom opens the dialog with it ticked.
+- **Deviation from the request-options notes.** A request that chose only Phantom used to open the dialog with the master defaults; now it opens with New analysis and Felixa Phantom ticked and the rest off, because Phantom is one of the choices.
+- **Existing tests adapted.** `tests/test_license.py` (the 15-key list, the "every option on" checks now ignore Phantom through one `ON()` helper, the `_features("")` expectation, and the two `set` assertions that now list `phantom` among the off keys). No other file changed. New: `tests/test_phantom_switch.py` (18 tests).
+- **Not built:** per-product caps, a Phantom page on the website, anything in the Phantom repo.

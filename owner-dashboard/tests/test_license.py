@@ -11,6 +11,11 @@ EVIL = "https://evil.example.org"
 DAY = 86400
 
 
+def ON(f):
+    """Every option on, ignoring Felixa Phantom, which is off by default (docs/PHANTOM_LICENSING.md)."""
+    return all(v for k, v in f.items() if k != "phantom")
+
+
 class Base(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -597,7 +602,7 @@ class Notices(Base):
 
 
 class Features(Base):
-    KEYS = ["analysis", "upload", "live", "stage", "escalation", "toxic", "deescalation", "patternmap", "results", "predictive", "tension", "decipher", "chat", "teach"]
+    KEYS = ["analysis", "upload", "live", "stage", "escalation", "toxic", "deescalation", "patternmap", "results", "predictive", "tension", "decipher", "chat", "phantom", "teach"]
 
     def overview(self): return self.call("GET", "/api/license/admin/overview", headers=self.owner())[1]
     def row(self, org): return next(o for o in self.overview()["orgs"] if o["org_id"] == org)
@@ -608,16 +613,16 @@ class Features(Base):
 
     def test_a_new_organisation_has_every_option_on_by_default(self):
         d = self.signup(); st = self.status(d["token"])
-        self.assertEqual(list(st["features"]), self.KEYS); self.assertTrue(all(st["features"].values()))
-        self.assertEqual(self.row(d["org_id"])["features"], st["features"]); self.assertTrue(all(self.overview()["default_features"].values()))
+        self.assertEqual(list(st["features"]), self.KEYS); self.assertTrue(ON(st["features"]))
+        self.assertEqual(self.row(d["org_id"])["features"], st["features"]); self.assertTrue(ON(self.overview()["default_features"]))
 
     def test_the_environment_default_applies_to_a_new_organisation_only(self):
         old = self.signup()
         config.DEFAULT_FEATURES = config._features("analysis, upload ,live,bogus")
         d = self.signup(); on = {k for k, v in self.status(d["token"])["features"].items() if v}
-        self.assertEqual(on, {"analysis", "upload", "live"}); self.assertTrue(all(self.status(old["token"])["features"].values()))
+        self.assertEqual(on, {"analysis", "upload", "live"}); self.assertTrue(ON(self.status(old["token"])["features"]))
         self.assertEqual({k for k, v in self.overview()["default_features"].items() if v}, {"analysis", "upload", "live"})
-        self.assertEqual(config._features(""), {k: True for k in self.KEYS}); self.assertEqual(config._features(" , "), {k: True for k in self.KEYS})
+        self.assertEqual(config._features(""), {k: k != "phantom" for k in self.KEYS}); self.assertEqual(config._features(" , "), {k: k != "phantom" for k in self.KEYS})
 
     def test_the_saved_master_default_wins_over_the_environment_and_reaches_new_organisations(self):
         config.DEFAULT_FEATURES = config._features("analysis")
@@ -633,7 +638,7 @@ class Features(Base):
     def test_settings_checks_its_input_and_the_self_signup_switch_still_works_alone(self):
         for bad in ({}, {"default_features": {}}, {"default_features": {"nope": True}}, {"default_features": {"chat": "yes"}}, {"default_features": ["chat"]}, {"self_signup": "yes"}):
             self.assertEqual(self.settings(**bad)[0], 400, bad)
-        s, d, _ = self.settings(self_signup=False); self.assertEqual(s, 200); self.assertFalse(d["self_signup"]); self.assertTrue(all(d["default_features"].values()))
+        s, d, _ = self.settings(self_signup=False); self.assertEqual(s, 200); self.assertFalse(d["self_signup"]); self.assertTrue(ON(d["default_features"]))
         self.settings(self_signup=True)
         s, d, _ = self.settings(self_signup=False, default_features={"chat": False}); self.assertEqual(s, 200); self.assertFalse(d["self_signup"] or d["default_features"]["chat"])
         self.settings(self_signup=True)
@@ -641,16 +646,16 @@ class Features(Base):
     def test_set_changes_only_the_keys_given_and_returns_the_row(self):
         d = self.signup(); org = d["org_id"]
         r = self.admin_set(org, features={"predictive": False, "upload": False})
-        self.assertEqual({k for k, v in r["features"].items() if not v}, {"predictive", "upload"}); self.assertEqual(list(r["features"]), self.KEYS)
+        self.assertEqual({k for k, v in r["features"].items() if not v}, {"predictive", "upload", "phantom"}); self.assertEqual(list(r["features"]), self.KEYS)
         r2 = self.admin_set(org, features={"upload": True})
-        self.assertEqual({k for k, v in r2["features"].items() if not v}, {"predictive"})
+        self.assertEqual({k for k, v in r2["features"].items() if not v}, {"predictive", "phantom"})
         self.assertEqual(self.status(d["token"])["features"], r2["features"])
 
     def test_set_refuses_unknown_keys_and_non_booleans_and_changes_nothing(self):
         d = self.signup(); org = d["org_id"]; h = self.owner()
         for bad in ({"nope": False}, {"chat": 1}, {"chat": None}, {}, [], "all", {"chat": False, "nope": True}):
             s, r, _ = self.call("POST", "/api/license/admin/set", {"org_id": org, "features": bad}, headers=h); self.assertEqual(s, 400, bad)
-        self.assertTrue(all(self.status(d["token"])["features"].values()))
+        self.assertTrue(ON(self.status(d["token"])["features"]))
         s, r, _ = self.call("POST", "/api/license/admin/set", {"org_id": org, "features": {"nope": False}}, headers=h); self.assertIn("nope", r["error"])
 
     def test_the_audit_text_and_the_event_name_the_keys_that_changed(self):
@@ -682,15 +687,15 @@ class Features(Base):
     def test_a_row_made_before_the_options_existed_has_every_option_on(self):
         d = self.signup(); org = d["org_id"]
         with L._db() as c: c.execute("UPDATE licenses SET features=NULL WHERE org_id=?", (org,))
-        self.assertTrue(all(self.status(d["token"])["features"].values())); self.assertTrue(all(self.row(org)["features"].values()))
+        self.assertTrue(ON(self.status(d["token"])["features"])); self.assertTrue(ON(self.row(org)["features"]))
         self.admin_set(org, features={"chat": False}); st = self.status(d["token"])["features"]; self.assertFalse(st["chat"]); self.assertTrue(st["live"])
 
     def test_a_missing_or_damaged_stored_value_counts_as_on(self):
         d = self.signup(); org = d["org_id"]
         with L._db() as c: c.execute("UPDATE licenses SET features=? WHERE org_id=?", ('{"chat": false}', org))
-        st = self.status(d["token"])["features"]; self.assertFalse(st["chat"]); self.assertTrue(all(v for k, v in st.items() if k != "chat"))
+        st = self.status(d["token"])["features"]; self.assertFalse(st["chat"]); self.assertTrue(all(v for k, v in st.items() if k not in ("chat", "phantom")))
         with L._db() as c: c.execute("UPDATE licenses SET features=? WHERE org_id=?", ("not json", org))
-        self.assertTrue(all(self.status(d["token"])["features"].values()))
+        self.assertTrue(ON(self.status(d["token"])["features"]))
 
     def test_a_database_without_the_column_is_migrated_and_its_organisations_get_everything(self):
         old_path = config.DB_PATH; path = os.path.join(tempfile.mkdtemp(), "old.db")
@@ -706,9 +711,9 @@ class Features(Base):
             with L._db() as c:
                 self.assertIn("features", {r["name"] for r in c.execute("PRAGMA table_info(licenses)")})
                 self.assertIsNone(c.execute("SELECT features FROM licenses WHERE org_id='old-co'").fetchone()[0])
-                st = L.status_of(c, "old-co"); self.assertEqual(list(st["features"]), self.KEYS); self.assertTrue(all(st["features"].values()))
+                st = L.status_of(c, "old-co"); self.assertEqual(list(st["features"]), self.KEYS); self.assertTrue(ON(st["features"]))
             L._READY.discard(path)
-            with L._db() as c: self.assertTrue(all(L.status_of(c, "old-co")["features"].values()))        # a second start finds the column and leaves the data alone
+            with L._db() as c: self.assertTrue(ON(L.status_of(c, "old-co")["features"]))        # a second start finds the column and leaves the data alone
         finally:
             config.DB_PATH = old_path; L._READY.discard(path)
 
@@ -723,7 +728,7 @@ class Features(Base):
         self.assertEqual(self.call("POST", "/api/license/admin/set", {"org_id": d["org_id"], "features": {"chat": False}}, headers=v)[0], 403)
         self.assertEqual(self.call("POST", "/api/license/admin/settings", {"default_features": {"chat": False}}, headers=v)[0], 403)
         self.assertEqual(self.call("POST", "/api/license/admin/settings", {"default_features": {"chat": False}})[0], 401)
-        self.assertTrue(all(self.status(d["token"])["features"].values()))
+        self.assertTrue(ON(self.status(d["token"])["features"]))
 
     def test_while_the_layer_is_off_the_new_settings_answer_404(self):
         config.LICENSE = False; h = self.owner()

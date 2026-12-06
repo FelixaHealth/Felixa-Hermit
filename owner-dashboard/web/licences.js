@@ -7,7 +7,8 @@ const ENAME = Object.fromEntries(ENGINES);
 function fillEngines(id) { const s = $(id); if (s.options.length) return; for (const [k, l] of ENGINES) s.add(new Option(l, k)); }
 const FEATS = [['analysis', 'New analysis'], ['upload', 'Upload chats and screenshots'], ['live', 'Live (Radar, live sources)'], ['stage', 'Stage chart and Profiles'], ['escalation', 'Escalation (FEM)'],
   ['toxic', 'Toxic (TEM)'], ['deescalation', 'De-escalation (DEM)'], ['patternmap', 'Pattern Map'], ['results', 'Results and Insights'], ['predictive', 'Predictive forecast'],
-  ['tension', 'Tension layer'], ['decipher', 'Deciphier'], ['chat', 'Felixa Chat'], ['teach', 'Sharing chats for training']];
+  ['tension', 'Tension layer'], ['decipher', 'Deciphier'], ['chat', 'Felixa Chat'], ['phantom', 'Felixa Phantom'], ['teach', 'Sharing chats for training']];
+const isOn = (f, k) => k === 'phantom' ? f[k] === true : f[k] !== false;      // Felixa Phantom is off unless the owner turns it on; every other switch is on unless it says false
 const FLABEL = Object.fromEntries(FEATS);
 const PERWORD = { month: 'per month', year: 'per year', once: 'one time' };
 const optLabel = k => (PRICES.items.find(i => i.key === k) || {}).label || FLABEL[k] || k;
@@ -36,14 +37,14 @@ function left(o) {
 function drawFeats(boxId, values) {
   const box = $(boxId); box.textContent = '';
   for (const [k, label] of FEATS) {
-    const l = el('label', 'chk'), i = document.createElement('input'); i.type = 'checkbox'; i.dataset.k = k; i.checked = values[k] !== false;
+    const l = el('label', 'chk'), i = document.createElement('input'); i.type = 'checkbox'; i.dataset.k = k; i.checked = isOn(values, k);
     l.append(i, document.createTextNode(' ' + label)); box.append(l);
   }
 }
 const readFeats = boxId => Object.fromEntries([...$(boxId).querySelectorAll('input')].map(i => [i.dataset.k, i.checked]));
-const offList = f => FEATS.filter(([k]) => f[k] === false).map(([, l]) => l);
-function featChanges(was, now) { const on = [], off = []; for (const [k, l] of FEATS) { if (was[k] !== false && now[k] === false) off.push(l); else if (was[k] === false && now[k] !== false) on.push(l); } return { on, off }; }
-function featOrgText(f) { const o = offList(f); return o.length ? 'off: ' + o.join(', ') : 'all on'; }
+const offList = f => FEATS.filter(([k]) => !isOn(f, k) && k !== 'phantom').map(([, l]) => l);
+function featChanges(was, now) { const on = [], off = []; for (const [k, l] of FEATS) { if (isOn(was, k) && !isOn(now, k)) off.push(l); else if (!isOn(was, k) && isOn(now, k)) on.push(l); } return { on, off }; }
+function featOrgText(f) { const o = offList(f); return (o.length ? 'off: ' + o.join(', ') : 'all on') + (f.phantom === true ? ' · Phantom on' : ''); }
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('button.fall'); if (!b) return; for (const i of $(b.dataset.for).querySelectorAll('input')) i.checked = b.dataset.v === '1'; });
 function renderOrgs() {
   const tb = $('orgrows'); tb.textContent = '';
@@ -186,12 +187,11 @@ function openSetup(mode, ref) {
   $('sd-price').value = org && org.price_cents ? (org.price_cents / 100).toFixed(2) : ''; $('sd-period').value = org ? (org.price_period || '') : ''; $('sd-cur').value = org ? org.currency : 'USD';
   $('sd-note').value = org ? org.pay_note : '';
   // what the person asked for on the request form: those functions start ticked (plus New analysis); the owner stays the authority and can tick anything
-  const req = mode === 'request' ? ref : (ref.request || null), asked = (req && req.options) || [], fn = asked.filter(k => k !== 'phantom' && FLABEL[k]);
+  const req = mode === 'request' ? ref : (ref.request || null), asked = (req && req.options) || [], fn = asked.filter(k => FLABEL[k]);
   let feats = org ? org.features : DEFF;
   if (fn.length) feats = Object.fromEntries(FEATS.map(([k]) => [k, k === 'analysis' || fn.includes(k) || (k === 'teach' && DEFF.teach !== false)]));
   drawFeats('sd-feats', feats);
   $('sd-asked').hidden = !fn.length; $('sd-asked').textContent = fn.length ? 'Asked for: ' + fn.map(optLabel).join(', ') + '. Ticked below; change anything you like.' : '';
-  $('sd-phantom').hidden = !asked.includes('phantom');
   const hint = $('sd-hint'), hh = !!(req && req.price_hint_cents != null); hint.hidden = !hh; hint.textContent = hh ? 'Price list total for what was asked: ' + hintTotal(req) + '. Not filled in: you set the price.' : '';
   if (!$('sd-price').value) $('sd-cur').value = PRICES.currency || 'USD';
   $('sd-later').hidden = mode !== 'request';

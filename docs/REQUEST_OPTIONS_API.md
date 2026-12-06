@@ -42,7 +42,7 @@ A single `currency` (3 letters, default `USD`) applies to the list. Stored in `l
 
 ## 4. The owner sees it and decides
 - Owner request list (`GET /api/license/admin/requests`) rows gain `options` (list of keys) and `price_hint_cents` (sum of the chosen items that have a price, in the list currency, null when none is priced) with `price_hint_note` when periods differ ("mixed periods").
-- The setup dialog ("Approve") opens with the functions the person chose ticked (plus `analysis`), everything else off, when the request has `options`; with no `options` it opens as today (defaults). A line above the switches reads "Asked for: ..." (labels). A request that includes `phantom` shows "Also asked for Felixa Phantom: handled in the Phantom Master." (Phantom has its own licence, outside this Master.) `phantom` is never a feature switch. The dialog also shows the price-list total as a hint next to the price field; it does **not** fill the price.
+- The setup dialog ("Approve") opens with the functions the person chose ticked (plus `analysis`), everything else off, when the request has `options`; with no `options` it opens as today (defaults). A line above the switches reads "Asked for: ..." (labels). `phantom` is a normal switch now (off by default, see docs/PHANTOM_LICENSING.md): a request that includes it opens the dialog with it ticked, like any other choice, and there is no separate Phantom note. The dialog also shows the price-list total as a hint next to the price field; it does **not** fill the price.
 - The owner mail "Hermit access request" lists the chosen options and the hint.
 - Approval and confirm work exactly as in docs/SETUP_GATE_API.md; the owner stays the authority and can tick anything.
 
@@ -76,6 +76,7 @@ Open the app: {link}
 Then choose "I have a code" and enter it.
 
 Functions: all except A, B.        (or "Functions: all.")
+Felixa Phantom: {phantom link}     (only when Phantom is on for the organisation: this line when HERMIT_PHANTOM_LINK is set, else "Felixa Phantom is part of your plan."; never counted in "all except")
 Analyses per 7 / 30 / 365 days: a / b / c.
 Trial until {date}.
 Price: 49.00 EUR per month.        (only when a price is set; never the word "invoiced")
@@ -102,7 +103,7 @@ No heading, no reader line, no "invoiced by hand".
 - **Zero price:** `price_cents: 0` is stored as "Included" (price and period cleared).
 - **A price needs a period:** a price above 0 without a period (new or already stored) is 400, so the form never prints a price with no period.
 - **`analysis`:** `POST /admin/options` is 400 when it asks for a price on, or hiding of, New analysis.
-- **Dialog pre-tick:** applies when the request chose at least one function; a request that chose only Felixa Phantom (no function) opens the dialog with the master defaults, and says so through the Phantom line. `sharing chats for training` (`teach`) is not a customer choice, so it keeps the master default instead of being switched off. The same pre-tick is used when the dialog is opened from "Waiting for setup" (the request is found through the organisation).
+- **Dialog pre-tick:** applies when the request chose at least one function; Felixa Phantom now counts as one of the choices, so a request that chose only Felixa Phantom opens the dialog with New analysis and Felixa Phantom ticked (the other switches off, `teach` at the master default). The old "handled in the Phantom Master" line is gone. `sharing chats for training` (`teach`) is not a customer choice, so it keeps the master default instead of being switched off. The same pre-tick is used when the dialog is opened from "Waiting for setup" (the request is found through the organisation).
 - **Currency in the dialog:** a new setup starts with the price-list currency (USD by default), so the form price, the dialog and the mail agree. The owner can still change it.
 - **Public config:** `GET /api/license/config` `terms_note` read "... Charges are invoiced by hand."; the sentence is gone (`"Trial and paid use are set by Felixa."`). The key stays.
 - **Mail:** `licensing.READER_NAMES` is deleted (the reader is never printed to a customer). The `Functions:` line never lists `teach`. A one-time price reads "one time".

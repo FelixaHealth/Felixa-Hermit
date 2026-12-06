@@ -26,7 +26,7 @@ KINDS = ("charge", "fee", "payment")
 EVENT_KINDS = ("signup", "request", "activate", "locked", "unlocked", "payment", "set", "setup")
 FEATURE_LABELS = {"analysis": "New analysis", "upload": "Upload chats and screenshots", "live": "Live (Radar, live sources)", "stage": "Stage chart and Profiles", "escalation": "Escalation (FEM)",
                   "toxic": "Toxic (TEM)", "deescalation": "De-escalation (DEM)", "patternmap": "Pattern Map", "results": "Results and Insights", "predictive": "Predictive forecast",
-                  "tension": "Tension layer", "decipher": "Deciphier", "chat": "Felixa Chat", "teach": "Sharing chats for training"}
+                  "tension": "Tension layer", "decipher": "Deciphier", "chat": "Felixa Chat", "phantom": "Felixa Phantom", "teach": "Sharing chats for training"}
 # The options a person can ask for on the request form (docs/REQUEST_OPTIONS_API.md). `teach` is not here: it is the owner's own switch, not something a customer picks.
 CATALOG = (("analysis", "New analysis", "Read a chat and see how it moves. Part of every plan.", "function"),
            ("upload", "Upload chats and screenshots", "Bring your own chats into Hermit.", "function"),
@@ -121,7 +121,7 @@ def default_features(c=None) -> dict:
             d = json.loads(r["value"])
         except ValueError:
             d = {}
-        return {k: bool(d.get(k, True)) for k in config.FEATURE_KEYS}
+        return {k: bool(d.get(k, k not in config.OFF_BY_DEFAULT)) for k in config.FEATURE_KEYS}
     if c is not None:
         return read(c)
     with _db() as cc:
@@ -244,13 +244,13 @@ def _request_options(v, cat: dict) -> list | None:
 
 
 def features_of(lic) -> dict:
-    """All keys, true or false, for one licence row. A row from before the options existed (NULL) has every option on; a key missing from the stored object counts as on."""
+    """All keys, true or false, for one licence row. A row from before the options existed (NULL) has every option on except the off-by-default ones (Phantom); a key missing from the stored object counts as on, or as off for those."""
     raw = lic["features"]
     try:
         d = json.loads(raw) if raw else {}
     except ValueError:
         d = {}
-    return {k: bool(d.get(k, True)) for k in config.FEATURE_KEYS}
+    return {k: bool(d.get(k, k not in config.OFF_BY_DEFAULT)) for k in config.FEATURE_KEYS}
 
 
 def _mail(to: str, subject: str, body: str, kind: str) -> None:
@@ -967,10 +967,12 @@ def _apply_setup(c, org_id: str, v: dict, now: int) -> None:
 def _setup_text(lic, now: int) -> str:
     """The plain lines for the customer's mail: what they may use, the caps, the trial and the price. Never the reader and never an internal note."""
     f = features_of(lic)
-    off = [FEATURE_LABELS[k] for k in config.FEATURE_KEYS if not f[k] and k != "teach"]      # `teach` is the owner's own switch, not a function the customer chose
+    off = [FEATURE_LABELS[k] for k in config.FEATURE_KEYS if not f[k] and k != "teach" and k not in config.OFF_BY_DEFAULT]   # `teach` is the owner's own switch, not a function the customer chose; Phantom is a separate app with its own line, never counted as off
     caps = " / ".join("no cap" if lic["limit_" + k] is None else str(lic["limit_" + k]) for k, _ in WINDOWS)
-    lines = ["Functions: all." if not off else "Functions: all except " + ", ".join(off) + ".",
-             f"Analyses per 7 / 30 / 365 days: {caps}."]
+    lines = ["Functions: all." if not off else "Functions: all except " + ", ".join(off) + "."]
+    if f["phantom"]:
+        lines.append(f"Felixa Phantom: {config.PHANTOM_LINK}" if config.PHANTOM_LINK else "Felixa Phantom is part of your plan.")
+    lines.append(f"Analyses per 7 / 30 / 365 days: {caps}.")
     if lic["trial_ends"]:
         lines.append(f"Trial until {time.strftime('%Y-%m-%d', time.gmtime(lic['trial_ends']))}.")
     if lic["price_cents"]:
