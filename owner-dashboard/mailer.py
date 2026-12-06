@@ -2,7 +2,7 @@
 Settings (environment): HERMIT_SMTP_HOST, HERMIT_SMTP_PORT (587; 465 uses SSL), HERMIT_SMTP_USER, HERMIT_SMTP_PASSWORD, HERMIT_MAIL_FROM, HERMIT_PUBLIC_URL (the address customers open, for the links).
 Mails hold the organization name, a link and a plain sentence. No chat text, no numbers about people."""
 import email.utils, os, re, smtplib, ssl
-import resend_api
+import resend_api, mail_html
 from email.message import EmailMessage
 
 def _cfg():
@@ -16,7 +16,8 @@ def _send(msg):
     """The one place that talks to the mail server. Tests replace it."""
     c = _cfg(); ctx = ssl.create_default_context()
     if resend_api.applies(c["host"]):
-        resend_api.send(c["password"], str(msg["From"]), str(msg["To"]), str(msg["Subject"]), msg.get_content()); return
+        h = msg.get_body(("html",))
+        resend_api.send(c["password"], str(msg["From"]), str(msg["To"]), str(msg["Subject"]), msg.get_body(("plain",)).get_content(), h.get_content() if h else None); return
     if c["port"] == 465:
         with smtplib.SMTP_SSL(c["host"], c["port"], context=ctx, timeout=15) as s:
             if c["user"]: s.login(c["user"], c["password"])
@@ -29,10 +30,11 @@ def _send(msg):
 
 def _clean(t): return re.sub(r"[\r\n]+", " ", str(t or "")).strip()[:120]
 
-def _mail(to, subject, body):
+def _mail(to, subject, body, html=None):
     if not enabled(): return False
     if not re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,200}", to or ""): return False
     m = EmailMessage(); m["From"] = _cfg()["from"]; m["To"] = to; m["Subject"] = _clean(subject); m.set_content(body)
+    if html: m.add_alternative(html, subtype="html")
     m["Date"] = email.utils.formatdate(localtime=False)
     m["Message-ID"] = email.utils.make_msgid(domain=(email.utils.parseaddr(_cfg()["from"])[1].rsplit("@", 1)[-1] or "localhost"))
     try: _send(m); return True
@@ -43,19 +45,27 @@ def invite(to, org_name, link_path, role="admin"):
     url = _cfg()["url"] + link_path
     who = "an admin" if role == "admin" else "a viewer"
     return _mail(to, f"You are invited to {_clean(org_name)} on Felixa Hermit",
-                 f"You have been invited to {_clean(org_name)} on Felixa Hermit as {who}.\n\nOpen this link to set your password. It works once and expires in 3 days:\n{url}\n\nIf you did not expect this, ignore this message.\n")
+                 f"You have been invited to {_clean(org_name)} on Felixa Hermit as {who}.\n\nOpen this link to set your password. It works once and expires in 3 days:\n{url}\n\nIf you did not expect this, ignore this message.\n",
+                 mail_html.to_customer("You are invited", f"You have been invited to {_clean(org_name)} on Felixa Hermit as {who}. Set your password to get started. The link works once and expires in 3 days. If you did not expect this, ignore this message.",
+                                       [("Organisation", _clean(org_name)), ("Role", "Admin" if role == "admin" else "Viewer")], "Set your password", url))
 
 def reset_password(to, link_path):
     """The forgot-password mail: one link that works once and expires in 2 hours."""
     url = _cfg()["url"] + link_path
     return _mail(to, "Reset your Felixa password",
-                 f"Someone asked to reset the password for this address on Felixa.\n\nOpen this link to choose a new password. It works once and expires in 2 hours:\n{url}\n\nIf it was not you, ignore this message: nothing changes.")
+                 f"Someone asked to reset the password for this address on Felixa.\n\nOpen this link to choose a new password. It works once and expires in 2 hours:\n{url}\n\nIf it was not you, ignore this message: nothing changes.",
+                 mail_html.to_customer("Reset your password", "Someone asked to reset the password for this address on Felixa. The link works once and expires in 2 hours. If it was not you, ignore this message: nothing changes.",
+                                       [], "Choose a new password", url))
 
 def reminder(to, org_name, next_step, done, total):
     """A short nudge to an admin: what is done and the one next step."""
     return _mail(to, f"Next step for {_clean(org_name)} on Felixa Hermit",
-                 f"{_clean(org_name)} is {done} of {total} steps into setting up Felixa Hermit.\n\nNext step: {_clean(next_step)}\n\nSign in at {_cfg()['url']}/ to continue. Reply to this message if you need help.\n")
+                 f"{_clean(org_name)} is {done} of {total} steps into setting up Felixa Hermit.\n\nNext step: {_clean(next_step)}\n\nSign in at {_cfg()['url']}/ to continue. Reply to this message if you need help.\n",
+                 mail_html.to_customer("Your next step", f"{_clean(org_name)} is part way through setting up Felixa Hermit. Reply to this message if you need help.",
+                                       [("Done", f"{done} of {total} steps"), ("Next step", _clean(next_step))], "Continue setting up", _cfg()["url"] + "/"))
 
 def test(to):
     """One short test mail from the Hermit sender, so the owner can see that sending works."""
-    return _mail(to, "Test e-mail from Felixa Hermit", f"This is a test e-mail from Felixa Hermit, sent from {_cfg()['from']}.\n\nIf it reached you, invitations and reminders to customers can be sent.\n")
+    return _mail(to, "Test e-mail from Felixa Hermit", f"This is a test e-mail from Felixa Hermit, sent from {_cfg()['from']}.\n\nIf it reached you, invitations and reminders to customers can be sent.\n",
+                 mail_html.to_customer("Test e-mail", "This is a test e-mail from Felixa Hermit. If it reached you, invitations and reminders to customers can be sent.",
+                                       [("Sent from", _cfg()["from"])], "Open Master", _cfg()["url"] + "/"))

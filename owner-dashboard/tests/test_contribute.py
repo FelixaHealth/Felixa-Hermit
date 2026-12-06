@@ -171,6 +171,17 @@ class Terms(Base):
 
 
 class Register(Base):
+    def test_the_sharing_notices_to_master_are_branded(self):
+        sent, real = [], mailout.send
+        mailout.send = lambda to, subject, body, kind="notice", html=None: sent.append((subject, html)) or "ok"
+        try:
+            reg = self.register(); self.call("POST", "/api/contribute/revoke", {}, headers=self.bearer(reg))
+        finally:
+            mailout.send = real
+        (s1, h1), (s2, h2) = sent[-2:]
+        self.assertIn("agreed to share", s1); self.assertIn("stopped sharing", s2)
+        for h in (h1, h2): self.assertIn(reg["install_id"], h); self.assertIn("/teach.html", h); self.assertIn("no personal data", h)
+
     def test_register_gives_an_id_and_a_token_and_keeps_only_the_hash(self):
         d = self.register()
         self.assertRegex(d["install_id"], r"^INS-[A-Z0-9]{6}$"); self.assertEqual(len(d["token"]), 43)
