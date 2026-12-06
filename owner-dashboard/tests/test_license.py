@@ -434,7 +434,7 @@ class Requests(Base):
 
     def poll(self, d, secret=None): return self.call("GET", f"/api/license/request/{d['request_id']}?secret={secret or d['poll_secret']}")
 
-    def decide(self, rid, decision, **kw): return self.call("POST", "/api/license/admin/requests/decide", {"request_id": rid, "decision": decision, **kw}, headers=self.owner())
+    def decide(self, rid, decision, **kw): return self.call("POST", "/api/license/admin/requests/decide", {"request_id": rid, "decision": decision, **({"setup": {}} if decision == "approve" and "setup" not in kw and "org_id" not in kw else {}), **kw}, headers=self.owner())
 
     def test_request_poll_approve_code_activate(self):
         body, d = self.ask(note="please"); self.assertRegex(d["request_id"], r"^REQ-[A-Z0-9]{6}$")

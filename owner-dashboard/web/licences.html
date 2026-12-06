@@ -10,6 +10,10 @@
 <section class="card" aria-labelledby="h-set">
  <h2 id="h-set">Setup</h2>
  <label class="chk"><input type="checkbox" id="selfsignup"> Customers may set up an organisation from the app (you get a notice each time)</label>
+ <form id="defengform" novalidate>
+  <label class="inl">Reader a new organisation starts with <select id="deng"></select></label> <button class="primary" type="submit">Save the reader</button>
+  <p class="muted">Which reader the app uses to read chats. Claude login is the default while Hermit is in testing. Organisations that already exist keep their own reader.</p>
+ </form>
  <form id="deffeatform" novalidate>
   <fieldset class="feat"><legend>Options a new organisation starts with</legend>
    <p class="muted">Organisations that already exist keep their own options.</p>
@@ -21,13 +25,19 @@
 
 <section class="card" aria-labelledby="h-req">
  <h2 id="h-req">Access requests <span class="count" id="reqcount"></span></h2>
- <p class="muted">People who asked to install the app. Approving makes a code that is sent to them by e-mail.</p>
+ <p class="muted">People who asked to install the app. Before the code is made you choose the reader, the functions, the caps and the fees. The code is e-mailed to them only when you confirm.</p>
  <div id="reqlist" class="rows"></div>
+</section>
+
+<section class="card" id="waitcard" aria-labelledby="h-wait" hidden>
+ <h2 id="h-wait">Waiting for setup <span class="count" id="waitcount"></span></h2>
+ <p class="muted">Approved, but nothing is released yet: no trial and no code until you set them up.</p>
+ <div id="waitlist" class="rows"></div>
 </section>
 
 <section class="card" aria-labelledby="h-org">
  <h2 id="h-org">Organisations</h2>
- <div class="tablewrap"><table id="orgs"><thead><tr><th>Organisation</th><th>State</th><th>Time left</th><th>Used (7 / 30 / 365 days)</th><th>Options</th><th>Balance</th><th>Next charge</th><th>Devices</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="orgrows"></tbody></table></div>
+ <div class="tablewrap"><table id="orgs"><thead><tr><th>Organisation</th><th>State</th><th>Time left</th><th>Used (7 / 30 / 365 days)</th><th>Options</th><th>Reader</th><th>Balance</th><th>Next charge</th><th>Devices</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="orgrows"></tbody></table></div>
 </section>
 
 <section class="card" id="detail" aria-labelledby="h-det" hidden>
@@ -43,6 +53,7 @@
    <label>Per<select id="f-period"><option value="">not set</option><option value="month">month</option><option value="year">year</option><option value="once">once</option></select></label>
    <label>Currency<input id="f-cur" maxlength="3" size="4"></label>
    <label>Next charge<input type="date" id="f-next"></label>
+   <label>Reader<select id="f-engine"></select></label>
   </div>
   <label>How to pay (shown to the customer on the locked screen)<textarea id="f-note" rows="3" maxlength="500"></textarea></label>
   <label class="chk"><input type="checkbox" id="f-susp"> Suspended (locks the licence now)</label>
@@ -83,4 +94,31 @@
  <div id="evrows" class="rows"></div>
 </section>
 </main>
+
+<dialog id="setupdlg" aria-labelledby="sd-h">
+ <form id="setupform" novalidate>
+  <h2 id="sd-h">Set up access</h2>
+  <p class="muted" id="sd-who"></p>
+  <div class="grid">
+   <label>Reader<select id="sd-engine"></select></label>
+   <label>Trial days<input type="number" min="1" max="3650" id="sd-trial"></label>
+   <label>Analyses per 7 days<input type="number" min="0" id="sd-lw" placeholder="no cap"></label>
+   <label>Analyses per 30 days<input type="number" min="0" id="sd-lm" placeholder="no cap"></label>
+   <label>Analyses per 365 days<input type="number" min="0" id="sd-ly" placeholder="no cap"></label>
+   <label>Price<input type="number" min="0" step="0.01" id="sd-price"></label>
+   <label>Per<select id="sd-period"><option value="">not set</option><option value="month">month</option><option value="year">year</option><option value="once">once</option></select></label>
+   <label>Currency<input id="sd-cur" maxlength="3" size="4"></label>
+  </div>
+  <fieldset class="feat"><legend>Functions this organisation may use</legend>
+   <div class="feats" id="sd-feats"></div>
+   <div class="btns"><button type="button" class="fall" data-for="sd-feats" data-v="1">All on</button> <button type="button" class="fall" data-for="sd-feats" data-v="0">All off</button></div>
+  </fieldset>
+  <label>How to pay (shown to the customer on the locked screen)<textarea id="sd-note" rows="2" maxlength="500"></textarea></label>
+  <div class="btns">
+   <button class="primary" type="submit" value="send" id="sd-send">Approve and send the code</button>
+   <button type="submit" value="later" id="sd-later">Approve, set up later</button>
+   <button type="button" id="sd-cancel">Cancel</button>
+  </div>
+ </form>
+</dialog>
 <script src="licences.js"></script></body></html>

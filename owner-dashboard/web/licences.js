@@ -1,6 +1,9 @@
 'use strict';
 const $ = id => document.getElementById(id);
-let ORGS = [], CUR = null, SELF = true, DEFF = {};
+let ORGS = [], CUR = null, SELF = true, DEFF = {}, DENG = 'claude_login', DLIM = [null, null, null], DTRIAL = 14, SETUP = null;
+const ENGINES = [['claude_login', 'Claude login (inside claude.ai)'], ['engine', 'Hermit engine'], ['engine_claude', 'Hermit engine and Claude login']];
+const ENAME = Object.fromEntries(ENGINES);
+function fillEngines(id) { const s = $(id); if (s.options.length) return; for (const [k, l] of ENGINES) s.add(new Option(l, k)); }
 const FEATS = [['analysis', 'New analysis'], ['upload', 'Upload chats and screenshots'], ['live', 'Live (Radar, live sources)'], ['stage', 'Stage chart and Profiles'], ['escalation', 'Escalation (FEM)'],
   ['toxic', 'Toxic (TEM)'], ['deescalation', 'De-escalation (DEM)'], ['patternmap', 'Pattern Map'], ['results', 'Results and Insights'], ['predictive', 'Predictive forecast'],
   ['tension', 'Tension layer'], ['decipher', 'Deciphier'], ['chat', 'Felixa Chat'], ['teach', 'Sharing chats for training']];
@@ -22,6 +25,7 @@ async function api(path, body) {
 async function act(fn, ok) { try { await fn(); if (ok) say(ok); await loadAll(); } catch (e) { say(e.message, true); } }
 function left(o) {
   const now = Date.now() / 1000, t = o.state === 'active' ? o.paid_until : o.trial_ends;
+  if (o.state === 'setup') return { text: 'waiting', cls: 'soon' };
   if (o.state === 'locked') return { text: o.reason === 'suspended' ? 'paused' : 'ended', cls: 'due' };
   const d = Math.max(0, Math.ceil((t - now) / 86400));
   return { text: d + ' day' + (d === 1 ? '' : 's'), cls: d <= 3 ? 'soon' : '' };
@@ -48,6 +52,7 @@ function renderOrgs() {
     const cap = k => (o.limits[k] == null ? '∞' : o.limits[k]);
     tr.append(el('td', '', ['week', 'month', 'year'].map(k => o.used[k] + '/' + cap(k)).join('  ')));
     tr.append(el('td', offList(o.features).length ? 'off' : 'allon', featOrgText(o.features)));
+    tr.append(el('td', '', ENAME[o.engine] || o.engine || ''));
     tr.append(el('td', o.balance_cents > 0 ? 'due' : '', money(o.balance_cents, o.currency)));
     tr.append(el('td', o.next_charge && o.next_charge < Date.now() / 1000 && o.balance_cents > 0 ? 'due' : '', o.next_charge ? day(o.next_charge) : ''));
     tr.append(el('td', '', String(o.installs)));
@@ -61,7 +66,7 @@ async function openOrg(id) {
   $('f-trial').value = day(o.trial_ends); $('f-paid').value = day(o.paid_until);
   $('f-lw').value = o.limits.week ?? ''; $('f-lm').value = o.limits.month ?? ''; $('f-ly').value = o.limits.year ?? '';
   $('f-price').value = o.price_cents ? (o.price_cents / 100).toFixed(2) : ''; $('f-period').value = o.price_period || ''; $('f-cur').value = o.currency;
-  $('f-next').value = day(o.next_charge); $('f-note').value = o.pay_note; $('f-susp').checked = o.suspended; $('codeout').hidden = true; drawFeats('feats', o.features);
+  $('f-next').value = day(o.next_charge); $('f-note').value = o.pay_note; $('f-susp').checked = o.suspended; fillEngines('f-engine'); $('f-engine').value = o.engine || 'claude_login'; $('codeout').hidden = true; drawFeats('feats', o.features);
   try {
     const [l, d] = await Promise.all([api('/api/license/admin/ledger?org_id=' + encodeURIComponent(id)), api('/api/license/admin/installs?org_id=' + encodeURIComponent(id))]);
     const lb = $('ledgerrows'); lb.textContent = '';
@@ -80,8 +85,8 @@ $('editform').addEventListener('submit', ev => {
   ev.preventDefault(); const o = ORGS.find(x => x.org_id === CUR); if (!o) return;
   const body = { org_id: CUR, trial_ends: endOfDay($('f-trial').value), paid_until: endOfDay($('f-paid').value), suspended: $('f-susp').checked,
     limits: { week: num($('f-lw').value), month: num($('f-lm').value), year: num($('f-ly').value) }, price_cents: cents($('f-price').value) || 0,
-    price_period: $('f-period').value || null, currency: $('f-cur').value || 'USD', next_charge: endOfDay($('f-next').value), pay_note: $('f-note').value };
-  if (!confirm('Save these changes for ' + o.org_name + '?' + (body.suspended && !o.suspended ? '\n\nThis locks the licence now.' : ''))) return;
+    price_period: $('f-period').value || null, engine: $('f-engine').value, currency: $('f-cur').value || 'USD', next_charge: endOfDay($('f-next').value), pay_note: $('f-note').value };
+  if (!confirm('Save these changes for ' + o.org_name + '?' + (body.engine !== o.engine ? '\n\nReader: ' + (ENAME[body.engine] || body.engine) + '. The app follows it at its next licence check.' : '') + (body.suspended && !o.suspended ? '\n\nThis locks the licence now.' : ''))) return;
   act(() => api('/api/license/admin/set', body), 'Saved.');
 });
 $('featform').addEventListener('submit', ev => {
@@ -101,6 +106,12 @@ $('deffeatform').addEventListener('submit', ev => {
   if (!confirm('Save the default for new organisations?\n\n' + (ch.off.length ? 'Off: ' + ch.off.join(', ') + '.\n' : '') + (ch.on.length ? 'On: ' + ch.on.join(', ') + '.\n' : '') + '\nOrganisations that already exist are not changed.')) return;
   const body = {}; for (const [k] of FEATS) if (now[k] !== (DEFF[k] !== false)) body[k] = now[k];
   act(() => api('/api/license/admin/settings', { default_features: body }), 'Default saved.');
+});
+$('defengform').addEventListener('submit', ev => {
+  ev.preventDefault(); const v = $('deng').value;
+  if (v === DENG) { say('The reader is unchanged.'); return; }
+  if (!confirm('New organisations will start with the reader "' + (ENAME[v] || v) + '".\n\nOrganisations that already exist are not changed.')) return;
+  act(() => api('/api/license/admin/settings', { default_engine: v }), 'Reader saved.');
 });
 $('plus7').addEventListener('click', () => { const o = ORGS.find(x => x.org_id === CUR); if (o && confirm('Extend the trial of ' + o.org_name + ' by 7 days?')) act(() => api('/api/license/admin/set', { org_id: CUR, extend_trial_days: 7 }), 'Trial extended.'); });
 $('closedet').addEventListener('click', () => { $('detail').hidden = true; CUR = null; });
@@ -123,20 +134,83 @@ $('selfsignup').addEventListener('change', ev => {
   if (!confirm(on ? 'Let customers set up organisations from the app?' : 'Stop customers setting up organisations from the app? Only you can then create them.')) { ev.target.checked = !on; return; }
   act(() => api('/api/license/admin/settings', { self_signup: on }), 'Saved.');
 });
+// ---- the setup dialog: reader, functions, caps and fees, chosen before any code is released
+function openSetup(mode, ref) {
+  // mode 'request': ref is a request row (the organisation is made on approval); mode 'org': ref is an organisation row waiting for setup
+  const dlg = $('setupdlg'); fillEngines('sd-engine');
+  const org = mode === 'org' ? ref : null;
+  SETUP = { mode, ref };
+  $('sd-h').textContent = 'Set up access';
+  $('sd-who').textContent = mode === 'request' ? ref.name + ' · ' + ref.org_name + ' · the code goes to ' + ref.email : org.org_name + ' · the code goes to ' + (ref.request_email || org.contact_email || 'nobody (no address on file)');
+  $('sd-engine').value = org ? org.engine : DENG;
+  $('sd-trial').value = DTRIAL;
+  const lim = org ? org.limits : { week: DLIM[0], month: DLIM[1], year: DLIM[2] };
+  $('sd-lw').value = lim.week ?? ''; $('sd-lm').value = lim.month ?? ''; $('sd-ly').value = lim.year ?? '';
+  $('sd-price').value = org && org.price_cents ? (org.price_cents / 100).toFixed(2) : ''; $('sd-period').value = org ? (org.price_period || '') : ''; $('sd-cur').value = org ? org.currency : 'USD';
+  $('sd-note').value = org ? org.pay_note : ''; drawFeats('sd-feats', org ? org.features : DEFF);
+  $('sd-later').hidden = mode !== 'request';
+  if (!dlg.open) dlg.showModal();
+}
+function readSetup() {
+  return { engine: $('sd-engine').value, features: readFeats('sd-feats'), limits: { week: num($('sd-lw').value), month: num($('sd-lm').value), year: num($('sd-ly').value) },
+    trial_days: num($('sd-trial').value) || DTRIAL, price_cents: cents($('sd-price').value) || 0, price_period: $('sd-period').value || null, currency: $('sd-cur').value || 'USD', pay_note: $('sd-note').value };
+}
+function setupSummary(s) {
+  const off = offList(s.features), cap = v => (v == null ? 'no cap' : v);
+  return 'Reader: ' + (ENAME[s.engine] || s.engine) + '\nFunctions: ' + (off.length ? 'all except ' + off.join(', ') : 'all') + '\nAnalyses per 7 / 30 / 365 days: ' + cap(s.limits.week) + ' / ' + cap(s.limits.month) + ' / ' + cap(s.limits.year)
+    + '\nTrial: ' + s.trial_days + ' days from now' + (s.price_cents ? '\nPrice: ' + money(s.price_cents, s.currency) + (s.price_period ? ' per ' + s.price_period : '') : '');
+}
+$('sd-cancel').addEventListener('click', () => $('setupdlg').close());
+$('setupform').addEventListener('submit', ev => {
+  ev.preventDefault(); if (!SETUP) return;
+  const later = ev.submitter && ev.submitter.value === 'later', { mode, ref } = SETUP, s = readSetup();
+  if (!Number.isInteger(s.trial_days) || s.trial_days < 1 || s.trial_days > 3650) { say('Trial days must be a whole number from 1 to 3650.', true); return; }
+  if (mode === 'request') {
+    const who = ref.name + ' <' + ref.email + '>';
+    if (later) {
+      if (!confirm('Approve ' + ref.name + ' for ' + ref.org_name + ' and set it up later?\n\nThe organisation is made, but no trial starts, no code is made and nothing is e-mailed until you finish the setup.')) return;
+      $('setupdlg').close();
+      act(() => api('/api/license/admin/requests/decide', { request_id: ref.id, decision: 'approve', hold: true }), 'Approved. Waiting for setup: nothing was sent.');
+    } else {
+      if (!confirm('Send the code to ' + who + ' now?\n\n' + setupSummary(s))) return;
+      $('setupdlg').close();
+      act(async () => { const d = await api('/api/license/admin/requests/decide', { request_id: ref.id, decision: 'approve', setup: s }); say('Approved. The code was e-mailed to ' + ref.email + '. Code: ' + d.code); });
+    }
+  } else {
+    const to = ref.request_email || ref.contact_email;
+    if (!confirm((to ? 'Send the code to ' + to + ' now?' : 'There is no e-mail address for this organisation. The code is shown to you instead.\n\nRelease the access now?') + '\n\n' + setupSummary(s))) return;
+    $('setupdlg').close();
+    act(async () => { const d = await api('/api/license/admin/setup/confirm', { org_id: ref.org_id, setup: s }); say(d.code_sent ? 'Set up. The code was e-mailed to ' + to + '.' : 'Set up. No address on file: give this code to the customer: ' + d.code); });
+  }
+});
 function renderRequests(list) {
   const box = $('reqlist'); box.textContent = ''; $('reqcount').textContent = list.filter(r => r.status === 'pending').length || '';
   if (!list.length) box.append(el('p', 'muted', 'No requests yet.'));
   for (const r of list) {
     const row = el('div'), t = el('div', 't');
-    t.append(el('strong', '', r.name + ' · ' + r.org_name), el('div', 'muted', r.email + ' · ' + day(r.ts) + ' · ' + r.status + (r.note ? ' · ' + r.note : '') + (r.code ? ' · code ' + r.code : '')));
+    const shown = r.status === 'reviewing' ? 'waiting for setup' : r.status;
+    t.append(el('strong', '', r.name + ' · ' + r.org_name), el('div', 'muted', r.email + ' · ' + day(r.ts) + ' · ' + shown + (r.note ? ' · ' + r.note : '') + (r.code ? ' · code ' + r.code : '')));
     row.append(t);
-    if (r.status === 'pending') {
-      const ok = el('button', 'primary', 'Approve'), no = el('button', 'danger', 'Deny'); ok.type = no.type = 'button';
-      ok.addEventListener('click', () => { if (confirm('Approve ' + r.name + ' for ' + r.org_name + '? A new organisation with a trial is made and the code is e-mailed to ' + r.email + '.')) act(async () => { const d = await api('/api/license/admin/requests/decide', { request_id: r.id, decision: 'approve' }); say('Approved. Code: ' + d.code); }); });
-      no.addEventListener('click', () => { if (confirm('Deny the request of ' + r.name + '?')) act(() => api('/api/license/admin/requests/decide', { request_id: r.id, decision: 'deny' }), 'Denied.'); });
-      row.append(ok, no);
+    if (r.status === 'pending' || r.status === 'reviewing') {
+      const no = el('button', 'danger', 'Deny'); no.type = 'button';
+      if (r.status === 'pending') {
+        const ok = el('button', 'primary', 'Approve'); ok.type = 'button'; ok.addEventListener('click', () => openSetup('request', r)); row.append(ok);
+      } else {
+        const go = el('button', 'primary', 'Set up'); go.type = 'button'; go.addEventListener('click', () => { const o = ORGS.find(x => x.org_id === r.org_id); if (o) openSetup('org', { ...o, request_email: r.email }); }); row.append(go);
+      }
+      no.addEventListener('click', () => { if (confirm('Deny the request of ' + r.name + '?' + (r.status === 'reviewing' ? '\n\nThe organisation waiting for setup is removed.' : '') + '\n\nNothing is e-mailed.')) act(() => api('/api/license/admin/requests/decide', { request_id: r.id, decision: 'deny' }), 'Denied.'); });
+      row.append(no);
     }
     box.append(row);
+  }
+}
+function renderWaiting(reqs) {
+  const wait = ORGS.filter(o => o.setup === 'pending'), box = $('waitlist'); box.textContent = ''; $('waitcard').hidden = !wait.length; $('waitcount').textContent = wait.length || '';
+  for (const o of wait) {
+    const req = reqs.find(r => r.org_id === o.org_id && r.status === 'reviewing'), to = req ? req.email : o.contact_email;
+    const row = el('div'), t = el('div', 't'); t.append(el('strong', '', o.org_name), el('div', 'muted', (to || 'no e-mail address') + (req ? ' · asked ' + day(req.ts) : '')));
+    const b = el('button', 'primary', 'Set up'); b.type = 'button'; b.addEventListener('click', () => openSetup('org', { ...o, request_email: req ? req.email : '' }));
+    row.append(t, b); box.append(row);
   }
 }
 function renderEvents(d) {
@@ -147,7 +221,9 @@ function renderEvents(d) {
 $('readall').addEventListener('click', () => act(() => api('/api/license/admin/events/read', {})));
 async function loadAll() {
   const [o, r, e] = await Promise.all([api('/api/license/admin/overview'), api('/api/license/admin/requests'), api('/api/license/admin/events')]);
-  ORGS = o.orgs; SELF = o.self_signup; $('selfsignup').checked = SELF; DEFF = o.default_features || {}; drawFeats('deffeats', DEFF); renderOrgs(); renderRequests(r.requests); renderEvents(e);
+  ORGS = o.orgs; SELF = o.self_signup; $('selfsignup').checked = SELF; DEFF = o.default_features || {}; drawFeats('deffeats', DEFF);
+  DENG = o.default_engine || 'claude_login'; DLIM = o.default_limits || [null, null, null]; DTRIAL = o.trial_days || 14; fillEngines('deng'); $('deng').value = DENG; fillEngines('f-engine'); fillEngines('sd-engine');
+  renderOrgs(); renderRequests(r.requests); renderWaiting(r.requests); renderEvents(e);
   if (CUR && ORGS.some(x => x.org_id === CUR) && !$('detail').hidden) { const keep = CUR; await openOrg(keep); }
 }
 loadAll().catch(e => say(e.message, true));
