@@ -4075,10 +4075,12 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
     <p class="small muted pm-srcbox" id="pm-src" role="status" aria-live="polite" hidden></p>
   </div>
   <div class="pm-teach" id="pm-teach" hidden style="margin:12px 0;padding:12px 14px;border:1px solid var(--line,#ccc);border-radius:10px;max-width:60em">
+    <style>@media(max-width:700px){#pm-teach #pt-go{min-height:44px;padding:0 18px}#pm-teach input[type=checkbox]{width:20px;height:20px;margin-right:6px;vertical-align:middle}}</style>
     <b>Add to Teach queue</b> <span class="small muted">(owner only)</span>
     <p class="small" style="margin:6px 0">Send this analysed chat to the Teach module, where you can evaluate and rate it. Only your own chats.</p>
     <label class="small" style="display:block;margin:6px 0"><input type="checkbox" id="pt-ok"> This is my own chat. I understand: people are masked (P1, P2; names written inside messages stay), only the masked windows that enter the queue are stored, the original file is not stored, and the two readers run on this computer.</label>
     <label class="small" style="display:block;margin:6px 0"><input type="checkbox" id="pt-claude"> Also let Claude read the masked text as the second reader (the text is sent to Anthropic). Off by default.</label>
+    <div id="pt-app-w" hidden><label class="small" style="display:block;margin:6px 0"><input type="checkbox" id="pt-app"> Read with my Claude login (this chat goes to Anthropic). Claude reads the masked windows in this window, and the dashboard stores that reading as the second reader, so Ollama can learn where it differs from Claude. Off by default.</label></div>
     <button type="button" class="obtn" id="pt-go" disabled>Add to Teach queue</button>
     <p class="small" id="pt-msg" role="status" aria-live="polite" style="margin:8px 0 0"></p>
   </div>
@@ -9198,32 +9200,79 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
    That page uses the owner's signed-in dashboard session to call /api/teach/from-app. The ingest key is never in this page, and nothing is fetched from another address (the engine's CSP allows only itself).
    The dashboard masks, cuts windows, runs two readers and queues, like a file uploaded in Teach, Data. */
 (function(){
- const $=id=>document.getElementById(id), box=$('pm-teach'), ok=$('pt-ok'), cl=$('pt-claude'), go=$('pt-go'), msg=$('pt-msg');
+ const $=id=>document.getElementById(id), box=$('pm-teach'), ok=$('pt-ok'), cl=$('pt-claude'), go=$('pt-go'), msg=$('pt-msg'), app=$('pt-app'), appw=$('pt-app-w');
  if(!box) return;
  const base=()=>((function(){ try{ return localStorage.getItem('hermit.teach.url'); }catch(e){ return null; } })()||'http://127.0.0.1:8821').replace(/\/+$/,'');
  const have=()=>!!(PTB.meta&&PTB.meta.source==='live'&&Array.isArray(PTB.msgs)&&PTB.msgs.length>=4);
- let busy=false, timer=null, win=null, sent=false;
- const sync=()=>{ box.hidden=!have(); go.disabled=busy||!ok.checked; };
+ let busy=false, timer=null, win=null, sent=false, appMode=false, reading=false, note='', ctl=null, localUnread=0;
+ /* the owner's own Claude login is there only inside claude.ai with Claude allowed (the built-in reader, window.HermitReader) */
+ const canApp=()=>!!(window.__builtinOk&&window.HermitReader);
+ const sync=()=>{ box.hidden=!have(); if(appw){ appw.hidden=!canApp(); if(!canApp()&&app) app.checked=false; } go.disabled=busy||!ok.checked; };
  const say=(t,node)=>{ msg.textContent=t; if(node) msg.append(node); };
- const stop=()=>{ busy=false; clearTimeout(timer); sync(); };
+ const stop=()=>{ busy=false; reading=false; appMode=false; note=''; localUnread=0; clearTimeout(timer); if(ctl){ try{ ctl.abort(); }catch(e){} ctl=null; } sync(); };
  function done(j){
   const a=document.createElement('a'); a.href=base()+'/teach.html#rate'; a.target='_blank'; a.rel='noopener'; a.textContent='Open in Teach';
   if(j.already_in_queue) return say('This chat is already in the Teach queue ('+j.duplicates+' window'+(j.duplicates===1?'':'s')+'). Nothing was added twice. ',a);
-  say('Added '+j.added+' window'+(j.added===1?'':'s')+' to the Teach queue ('+j.differ+' where the two readers ('+j.reader_a+' and '+j.reader_b+') differ). '+j.agreed_in_sample+' agreed and kept as a sample, '+j.skipped+' agreed and left out'+(j.duplicates?', '+j.duplicates+' already in the queue':'')+'. ',a); }
+  const un=(typeof j.skipped_unread==='number'?j.skipped_unread:localUnread);
+  say('Added '+j.added+' window'+(j.added===1?'':'s')+' to the Teach queue ('+j.differ+' where the two readers ('+j.reader_a+' and '+j.reader_b+') differ). '+j.agreed_in_sample+' agreed and kept as a sample, '+j.skipped+' agreed and left out'+(j.duplicates?', '+j.duplicates+' already in the queue':'')+'. '+(un?'Claude could not read '+un+' window'+(un===1?'':'s')+', so '+(un===1?'it was':'they were')+' left out. ':'')+(note?note+' ':''),a); }
+ /* Claude's own reading of one window, in the engine's shape: the stage of every message (FEM) and the toxic and High Risk marks (TEM). Only what the Master reads is sent. */
+ function compact(r){
+  const fem=r&&r.fem, ex=fem&&Array.isArray(fem.exchange_results)?fem.exchange_results:null; if(!ex||!ex.length) return null;
+  const er=ex.map(e=>({loud:{by_message:((e&&e.loud&&e.loud.by_message)||[]).map(b=>({n:+b.n,stage:+b.stage}))}}));
+  if(!er.some(e=>e.loud.by_message.length)) return null;
+  const tem=r.safety&&r.safety.tem, ms=(tem&&Array.isArray(tem.matches)?tem.matches:[]).map(m=>({n:+m.n,stage:(m.stage==null?0:+m.stage),hr:!!m.hr,counted:m.counted!==false,game_banter:!!m.game_banter}));
+  return {fem:{exchange_results:er},safety:{tem:{matches:ms}}}; }
+ const fatal=c=>c==='not_granted'||c==='sampling_disabled'||c==='capability_disabled'||c==='rate_limited'||c==='cancelled'||c==='images_unavailable';
+ /* the windows came back masked from the Master; Claude reads them one at a time, and what was read goes back to the Master */
+ async function readWindows(d,origin){
+  const R=window.HermitReader, ws=Array.isArray(d.windows)?d.windows:[], results=[], B=window.HermitBusy; let unread=0, why='';
+  reading=true; ctl=new AbortController(); const mine=ctl;
+  const step=(i)=>{ const t='Claude is reading window '+(i+1)+' of '+ws.length; say(t+' ...'); try{ if(B&&B.progress) B.progress(i/Math.max(1,ws.length),null,null,t); }catch(e){} };
+  try{ if(B&&B.begin) B.begin('work'); }catch(e){}
+  try{
+   for(let i=0;i<ws.length;i++){
+    if(ctl!==mine) return; step(i);
+    try{
+     const msgs=(Array.isArray(ws[i].messages)?ws[i].messages:[]).map((m,k)=>({n:k+1,who:String(m.who==null?'':m.who),text:String(m.text==null?'':m.text),at:String(m.t||m.at||'')}));
+     const a=await R.analyse(msgs,{file:'Teach window'},null,mine.signal), c=compact(a&&a.result);
+     if(c) results.push({id:String(ws[i].id),result:c}); else unread++;
+    }catch(e){ if(fatal(e&&e.code)){ why=R.why(e); break; } unread++; }
+   }
+  } finally{ try{ if(B&&B.end) B.end('work'); }catch(e){} }
+  if(ctl!==mine) return;
+  note=why?why+' The run stopped there; the windows read so far were sent.':''; localUnread=unread;
+  say('Sending Claude\'s reading of '+results.length+' of '+ws.length+' window'+(ws.length===1?'':'s')+' to the Teach tab ...');
+  try{ win.postMessage({type:'hermit-teach-claude',job_id:d.job_id,results},origin); }catch(e){ say('The Teach tab could not be reached. Try again.'); stop(); }
+ }
  window.addEventListener('message',ev=>{
   if(ev.origin!==new URL(base()).origin||ev.source!==win||!ev.data) return;
   const d=ev.data;
   if(d.type==='hermit-teach-ready'&&busy&&!sent){ sent=true; clearTimeout(timer);
    const messages=PTB.msgs.map(m=>({who:String(m.who==null?'':m.who),text:String(m.text==null?'':m.text),at:m.at||null}));
-   win.postMessage({type:'hermit-teach-chat',rights:true,claude:!!cl.checked,messages},ev.origin); say('Sent to the Teach tab. Reading ...'); }
+   win.postMessage({type:'hermit-teach-chat',rights:true,claude:appMode?'app':!!cl.checked,messages},ev.origin); say(appMode?'Sent to the Teach tab. Cutting the chat into windows ...':'Sent to the Teach tab. Reading ...'); }
+  if(d.type==='hermit-teach-windows'&&busy&&appMode&&!reading){ readWindows(d,ev.origin); }
+  if(d.type==='hermit-teach-progress'&&busy&&typeof d.text==='string'){ say(d.text.slice(0,300)); }
+  if(d.type==='hermit-teach-done'&&busy){ done(d.job||d); stop(); }
+  if(d.type==='hermit-teach-error'&&busy){ const t=String(d.message||'It did not work.').slice(0,400); say(t+(note?' '+note:'')); stop(); }
   if(d.type==='hermit-teach-status'){
    if(d.state==='done'){ done(d.job); stop(); }
    else if(d.state==='error'){ say(d.error||'It did not work.'); stop(); }
-   else if(d.job) say('Reading windows: '+(d.job.a_done||0)+' of '+(d.job.windows||'?')+' by reader A, '+(d.job.b_done||0)+' by reader B ...'); } });
- go.addEventListener('click',()=>{
-  if(busy||!ok.checked||!have()) return; busy=true; sent=false; sync();
-  win=window.open(base()+'/teach.html#from-app','hermit_teach_'+Date.now());
-  if(!win){ say('The browser blocked the new tab. Allow pop-ups for this page and try again.'); stop(); return; }
+   else if(d.job&&!appMode) say('Reading windows: '+(d.job.a_done||0)+' of '+(d.job.windows||'?')+' by reader A, '+(d.job.b_done||0)+' by reader B ...'); } });
+ if(cl&&app){ cl.addEventListener('change',()=>{ if(cl.checked) app.checked=false; }); app.addEventListener('change',()=>{ if(app.checked) cl.checked=false; }); }
+ document.addEventListener('hermit-builtin',sync);
+ go.addEventListener('click',async()=>{
+  if(busy||!ok.checked||!have()) return; busy=true; sent=false; reading=false; note=''; appMode=!!(app&&app.checked&&canApp()); sync();
+  if(appMode){
+   /* the tab is opened first, inside the click, so the browser lets it open; it is closed again if the licence says no */
+   win=window.open('about:blank','hermit_teach_'+Date.now());
+   if(!win){ say('The browser blocked the new tab. Allow pop-ups for this page and try again.'); stop(); return; }
+   const L=window.HermitLicense;
+   if(L&&L.gate()){ let lr; try{ lr=await L.use(); }catch(e){ lr={ok:false,reason:'locked'}; } if(!lr.ok){ try{ win.close(); }catch(e){} say('Not started: '+L.reasonText(lr.reason)); stop(); return; } }
+   try{ win.location.href=base()+'/teach.html#from-app'; }catch(e){ say('The Teach tab could not be opened. Try again.'); stop(); return; }
+  } else {
+   win=window.open(base()+'/teach.html#from-app','hermit_teach_'+Date.now());
+   if(!win){ say('The browser blocked the new tab. Allow pop-ups for this page and try again.'); stop(); return; }
+  }
   say('Opening the Teach dashboard in a new tab ...');
   timer=setTimeout(()=>{ if(!sent){ say('The Teach tab did not answer. Sign in to the owner dashboard at '+base()+'/ in that tab (only the owner can add chats), make sure the dashboard is running, open this app at http://127.0.0.1:8795/ (the address the dashboard expects), then press the button again.'); stop(); } },25000); });
  ok.addEventListener('change',sync); document.addEventListener('ptb-result',()=>{ if(!busy) msg.textContent=''; sync(); }); sync();
