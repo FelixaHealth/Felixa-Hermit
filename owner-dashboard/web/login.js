@@ -11,14 +11,14 @@ async function run(btn, fn) { document.querySelector('.ttl').classList.add('busy
 $('f1').addEventListener('submit', e => { e.preventDefault(); run(e.submitter, async () => {
   typed = {email: $('email').value.trim(), password: $('pw').value};
   const d = await post('api/login', {...typed, remember: $('keep').checked});
-  if (d.step === 'code') { ticket = d.ticket; $('f1').hidden = true; $('f2').hidden = false; decode($('mh'), 'Check it is you'); $('code').focus(); }
+  if (d.step === 'code') { ticket = d.ticket; $('f1').hidden = true; $('f2').hidden = false; title('Check it is you'); $('code').focus(); }
   else { await remember(); location.href = './'; }
 }); });
-$('forgot').addEventListener('click', () => { $('f1').hidden = true; $('f3').hidden = false; $('femail').value = $('email').value; $('err').hidden = true; decode($('mh'), 'Forgot password', 700); $('femail').focus(); });
-$('back').addEventListener('click', () => { $('f3').hidden = true; $('f1').hidden = false; $('err').hidden = true; decode($('mh'), 'Sign in', 600); });
+$('forgot').addEventListener('click', () => { $('f1').hidden = true; $('f3').hidden = false; $('femail').value = $('email').value; $('err').hidden = true; title('Forgot password', 700); $('femail').focus(); });
+$('back').addEventListener('click', () => { $('f3').hidden = true; $('f1').hidden = false; $('err').hidden = true; title('Sign in', 600); });
 $('f3').addEventListener('submit', e => { e.preventDefault(); run(e.submitter, async () => {
   const d = await post('api/forgot', {email: $('femail').value.trim()});
-  $('f3').hidden = true; $('f1').hidden = false; decode($('mh'), 'Sign in', 600);
+  $('f3').hidden = true; $('f1').hidden = false; title('Sign in', 600);
   $('err').className = 'note'; $('err').textContent = d.mail ? 'If that address has an account, a reset link is on its way. It works once, for 2 hours.' : 'E-mail is not set up yet, so no link can be sent. Sign in with Face ID, or ask Felixa to send you a reset link.'; $('err').hidden = false;
 }); });
 $('f2').addEventListener('submit', e => { e.preventDefault(); run(e.submitter, async () => {
@@ -43,7 +43,9 @@ function decode(el, text, ms = 800) {
     slots.forEach(s => { if (s.done) return; if (Date.now() >= s.at) { s.done = true; s.c.textContent = s.ch; s.c.className = 'wch'; } else { left++; if (Math.random() < .55) s.c.textContent = rnd(); } });
     if (!left) clearInterval(timer); }, 45);
 }
-decode($('mh'), 'Sign in', 800);
+/* the sign-in step shows no heading (it is still there for screen readers); the other steps name themselves */
+function title(t, ms) { const h = $('mh'), plain = t === 'Sign in'; h.classList.toggle('sr', plain); if (plain) h.textContent = t; else decode(h, t, ms); }
+title('Sign in');
 
 /* Face ID, Touch ID or Windows Hello: the device checks your face or finger and signs a one-time challenge.
    The Face ID button shows only on a device where a passkey was added. The email box also offers the passkey by itself where the browser can. */

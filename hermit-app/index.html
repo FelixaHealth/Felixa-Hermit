@@ -10810,6 +10810,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
       var cb=big('code','I have a code','Your administrator gave you a code.',function(){ openSetup('code',o); }); inn.appendChild(cb);
       inn.appendChild(big('ask','Ask for access','The master reviews your request and sends you a code.',function(){ openSetup('ask',o); }));
       if(o.fromLock) inn.appendChild(btn('Back','',function(){ closeD(d); if(st().status) render(); }));
+      else { var wb=el('a','cb-small','\u2190 Back to the Hermit website'); wb.href='https://www.felixahealth.com/hermit/'; wb.style.cssText='display:inline-block;margin-top:14px;color:inherit;text-decoration:underline;opacity:.85'; inn.appendChild(wb); }
       end(first||cb); return; }
     if(mode==='trial'){
       inn.appendChild(el('p','',cfg&&+cfg.trial_days>0?'Start a '+(+cfg.trial_days)+'-day free trial. You can add people later.':'Start a free trial. You can add people later.'));

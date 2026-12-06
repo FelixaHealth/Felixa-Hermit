@@ -1,0 +1,76 @@
+[
+ {
+  "kind": "research",
+  "title": "Human–AI Agreement in Online Emotional Tone Assessment",
+  "summary": "Our calibration study: four trained raters and an AI system scored 209 comments on 13 attributes. Strong agreement (r = .93), plus an honest list of where humans must stay in the loop.",
+  "meta": "Research paper, PDF",
+  "status": "ready",
+  "file": "/assets/library/Human-AI-Agreement-in-Online-Emotional-Tone-Assessment.pdf"
+ },
+ {
+  "kind": "whitepaper",
+  "title": "The Escalation Model: reading the shape of a conflict",
+  "summary": "The five stages, how FEM, TEM and DEM share one scale, and how Hermit decides when a stage rises or falls.",
+  "meta": "In preparation",
+  "status": "soon"
+ },
+ {
+  "kind": "whitepaper",
+  "title": "Game banter and harm: telling them apart in a live chat",
+  "summary": "Why gaming chats run hot, how Hermit keeps banter on the chart without counting it, and where banter turns into targeting.",
+  "meta": "In preparation",
+  "status": "soon"
+ },
+ {
+  "kind": "whitepaper",
+  "title": "How Hermit measures itself: validation, agreement and honest limits",
+  "summary": "What the checks against AI and crowd labels show, what they leave open, and how every new pattern earns its place.",
+  "meta": "In preparation",
+  "status": "soon"
+ },
+ {
+  "kind": "guide",
+  "title": "Your first analysis in ten minutes",
+  "summary": "From a chat file to a stage chart: the five steps, the right engine and the sensitivity level that fits your place.",
+  "meta": "Step-by-step guide",
+  "status": "soon"
+ },
+ {
+  "kind": "guide",
+  "title": "A moderator's guide to the 12 questions",
+  "summary": "Which pattern answers which question, and what to check next when a flag appears.",
+  "meta": "Guide for moderators",
+  "status": "soon"
+ },
+ {
+  "kind": "research",
+  "title": "The quiet member: what happens when nobody answers",
+  "summary": "How Hermit tracks the member who writes and gets no reply, and why the quiet track often shows up before the leave.",
+  "meta": "Research note",
+  "status": "soon"
+ },
+ {
+  "kind": "article",
+  "title": "Conflict has a shape before it has a name",
+  "summary": "The case for reading the path of a conversation instead of waiting for the first insult.",
+  "meta": "Read on the blog",
+  "status": "ready",
+  "file": "/hermit/blog/conflict-has-a-shape/"
+ },
+ {
+  "kind": "article",
+  "title": "Why game banter is not toxicity",
+  "summary": "Banter and harm share a vocabulary. They differ in who laughs.",
+  "meta": "Read on the blog",
+  "status": "ready",
+  "file": "/hermit/blog/game-banter-is-not-toxicity/"
+ },
+ {
+  "kind": "article",
+  "title": "The member nobody answers",
+  "summary": "Silence in a group chat tells a story. Here is how to read it.",
+  "meta": "Read on the blog",
+  "status": "ready",
+  "file": "/hermit/blog/the-member-nobody-answers/"
+ }
+]
