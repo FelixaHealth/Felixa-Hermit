@@ -58,7 +58,7 @@ const listen = s => new Promise(r => s.listen(0, '127.0.0.1', () => r(s.address(
 
 
 const MSG = 'Reading chats is not available in this copy of Hermit. Open Hermit from the link in your approval e-mail, or contact us if you need help.';
-const READER_WORDS = /claude|anthropic|ollama|\bengine\b|\blogin\b|word rules|second reader|\bmac\b|run\.sh|terminal|\bopus\b|\bsonnet\b|\bhaiku\b|\bgpt\b|openai|gemini|mistral|deepseek|\bgrok\b|\bAI reader\b|\bno AI\b|\bthe AI\b/i;
+const READER_WORDS = /\bthe (hermit )?master\b|claude|anthropic|ollama|\bengine\b|\blogin\b|word rules|second reader|\bmac\b|run\.sh|terminal|\bopus\b|\bsonnet\b|\bhaiku\b|\bgpt\b|openai|gemini|mistral|deepseek|\bgrok\b|\bAI reader\b|\bno AI\b|\bthe AI\b/i;
 /* ---------- helpers ---------- */
 const results = [];
 async function step(name, fn) {

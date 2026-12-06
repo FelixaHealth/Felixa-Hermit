@@ -1,6 +1,6 @@
-# Hermit numbers report and import (DRAFT, not built)
+# Hermit numbers report and import
 
-Status: a proposal. The owner has not confirmed it to the Hermit chat, so nothing here is built. It follows the shape the Phantom chat built (draft PR #10 in Felixa-Phantom) so both apps behave the same, and keeps Hermit's own record fields.
+Status: built in `hermit-app/index.html` (draft PR; the owner asked for the recommended answers to be applied to the in-repo items). The forecast from history (below) is NOT built. It follows the shape the Phantom chat built (draft PR #10 in Felixa-Phantom) so both apps behave the same, and keeps Hermit's own record fields.
 
 ## Why
 Hermit keeps no history: a chat and its results live in page memory and are gone on reload; the engine drops results after one hour. A downloadable report with the numbers of each check inside it, which the customer can add back later, is the only way a customer gets trends and a forecast across checks, and Felixa stores nothing.
@@ -53,3 +53,18 @@ Hermit keeps no chat on disk or in localStorage. The only customer text it keeps
 
 ## Tests to write when built
 Envelope round trip, checksum mismatch refused, wrong product refused, allow-list drops text-like fields, duplicate `created_at` skipped, future date refused, size limits, no file name or speaker name anywhere in a generated file (a scan with a chat that has known names), 375 px layout of the two buttons.
+
+## Notes from the build (numbers report and 30-day expiry)
+Where: `hermit-app/index.html` (the block after `drawReports`, window.NR for tests), check `hermit-app/checks/numbers_report_check.js` (19 steps).
+- **What works:** `Download report` and `Add an earlier report` side by side at the top of the Reports page (hidden when the plan's `results` option is off; the licence layer's hide rule and a guard in the handlers). The file is one HTML page with the sealed `<script type="application/json" id="hermit-numbers">` block; checksum over the canonical records (checked equal to the platform's SHA-256 and to Python's `json.dumps(sort_keys=True, separators=(',',':'), ensure_ascii=True)` form); SHA-256 uses `crypto.subtle` and a pure-JS fallback (the check runs with `subtle` removed). Import rules 1 to 7 as written; every record goes through one allow-list (`nrClean`) on the way in, so a sealed file cannot carry text; the next report is built from cleaned records only.
+- **Export content:** the checks added from a report plus the live checks of this visit, one per `created_at`, oldest first, at most 400. The demo snapshot is never exported. A `derived` block (outside the checksum) carries the forecast chances and ranges of the latest check when the forecast is on screen; the report page shows them as "a chance with a range, not a promise".
+- **Reports page:** bars are named "Check N, date" (and "(added from a report)"), never by the chat's file name; the demo snapshot is "Demo snapshot". Added checks are drawn as earlier bars (FEM, TEM, DEM); pattern names and the High Risk line still come from the latest check of this visit only.
+- **Deviations from the spec text:**
+  1. The record has no `src` field. Its values ("engine", "app") named the reading route, which no customer-visible file may do.
+  2. `tpk`, `hr` and `dem` are `null` when that part was not read (the spec said 0 to 4). `days` is the number of distinct calendar days with a message (else the span in days).
+  3. `id` is the first 8 hex digits of the SHA-256 of the record's canonical text without `id`.
+  4. The refusal for another kind of file reads "That is not a Felixa Hermit report." (the spec said "progress report"); a record dated more than 2 days ahead is skipped and counted, not the whole file refused.
+  5. Imported checks are page memory only (a reload forgets them, as the Reports note says); nothing is written to localStorage, the Master or the engine.
+- **Forecast from history: not built.** `renderPred` is tied to one chat's windows (axes, the slider, the detail windows, the in-chat test); prepending earlier checks needs a new design for all of them, so it stays a later step. The in-chat accuracy line is unchanged (no NaN, no new claim).
+- **30-day expiry:** `felixa.man.<id>` (the uploaded manual pages) now carries a saved-at time; at load and when a manual page opens, an upload older than 30 days is removed and one note is shown ("Your uploaded manual was removed after 30 days."). An entry saved before this change has no time and counts from the first time the page sees it. The manual page says "Uploads are kept on this device for 30 days." The licence token, settings and look are exempt. The policies list `hermit.policies.v1` is left alone on purpose: it holds only policy codes, category codes and on/off flags (ids must match a short code pattern), never text a person wrote.
+- **Unverified:** a real phone and Safari; the pure-JS hash fallback inside the claude.ai artifact frame (it is tested with `crypto.subtle` removed, not inside that frame); saving through `window.claude` downloads (the same call the Deciphier download uses, not exercised); a report from a very long real chat (the size limits are tested with made-up records).

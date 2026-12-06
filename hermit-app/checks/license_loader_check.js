@@ -59,7 +59,7 @@ module.exports = async function (X) {
   await step('loader: the next start opens the kept copy after one status check, and fetches again only when app_version changes', async () => {
     resetMaster(); M.appFile = fakeApp; M.appVersion = 'v1'; const p = await lpage(); await goL(p); await p.waitForSelector('button.big');
     await p.getByRole('button', { name: /Ask for access/ }).click(); await p.getByLabel('Your name').fill('Ben Sample'); await p.getByLabel('Your e-mail').fill('ben@example.org'); await p.getByLabel('Organisation').fill('Night Owls'); await p.getByRole('button', { name: 'Continue' }).click(); await p.getByRole('button', { name: 'Yes, send it' }).click();
-    await p.waitForSelector('text=Waiting for the master'); const o = newOrg('Night Owls'); const r = Object.values(M.reqs)[0]; r.status = 'approved'; r.code = newCode(o); await p.getByRole('button', { name: 'Check now' }).click(); await p.waitForFunction(() => document.querySelector('input.code'));
+    await p.waitForSelector('text=Waiting for the Felixa team'); const o = newOrg('Night Owls'); const r = Object.values(M.reqs)[0]; r.status = 'approved'; r.code = newCode(o); await p.getByRole('button', { name: 'Check now' }).click(); await p.waitForFunction(() => document.querySelector('input.code'));
     eq(await p.getByLabel('Code').inputValue(), r.code); await p.getByRole('button', { name: 'Activate' }).click(); await p.waitForURL('**/app.html', { timeout: 20000 }); await p.waitForSelector('#fake'); eq(callsOf('app').length, 1);
     await goL(p); await p.waitForURL('**/app.html', { timeout: 20000 }); await p.waitForSelector('#fake'); eq(callsOf('app').length, 1, 'fetched again with the same app_version'); ok(callsOf('status').length >= 2, 'no status check at the next start');
     M.appVersion = 'v2'; M.appFile = fakeApp.replace('version 1', 'version 2'); await goL(p); await p.waitForURL('**/app.html', { timeout: 20000 }); await p.waitForFunction(() => /version 2/.test(document.getElementById('fake').textContent)); eq(callsOf('app').length, 2, 'not fetched after the version changed'); await p.ctx.close();
@@ -89,7 +89,7 @@ module.exports = async function (X) {
     await goL(p); await p.waitForSelector('text=Cannot check your licence', { timeout: 30000 }); ok(!/app\.html/.test(p.url()), 'opened after 72 hours'); M.down = false; await p.getByRole('button', { name: 'Try again' }).click(); await p.waitForURL('**/app.html', { timeout: 20000 }); await p.waitForSelector('#fake');
     await p.evaluate(async () => { await caches.delete('hermit-app-v1'); localStorage.removeItem('hermit.license'); }); await p.ctx.close();
     const p2 = await lpage(); M.down = true; await p2.addInitScript(([m, tk, id]) => { try { localStorage.setItem('hermit.license', JSON.stringify({ master: m, org_id: id, token: tk, checked: Date.now() })); } catch (e) { /* none */ } }, [MASTER, token, o.id]);
-    await goL(p2); await p2.waitForSelector('text=Cannot reach the master', { timeout: 30000 }); M.down = false; await p2.ctx.close();
+    await goL(p2); await p2.waitForSelector('text=Cannot reach Felixa', { timeout: 30000 }); M.down = false; await p2.ctx.close();
   });
 
   await step('loader: a token the master no longer knows sends the person back to the set-up choices', async () => {

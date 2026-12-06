@@ -25,7 +25,7 @@ Items, in this order, with the plain label shown to the customer and a one-line 
 | `tension` | Tension layer | A view of where tension builds. |
 | `decipher` | Deciphier | Plain-language reading of what a message means. |
 | `chat` | Felixa Chat | Talk through a chat with Felixa. |
-| `phantom` | Felixa Phantom | The second Felixa app. |
+| `phantom` | Felixa Phantom | Reads a group chat and follows how it moves: who gets targeted, where the tone turns and what tends to come next, so a team can step in early. |
 
 **Per product.** The table is the catalogue of the Hermit product. Felixa Phantom has its own catalogue (`analysis`, `upload`, `tracks`, `highrisk`, `pdf`, with plain labels such as Track graphs, High Risk and PDF reports). Each product's catalogue is its feature keys (`config.PRODUCTS`) without `teach`. The `phantom` row of the Hermit catalogue is a **product row** (`kind` "product"): it is NOT a feature switch of a Hermit organisation (there is no `features.phantom`); Felixa Phantom is its own product with its own request page and licence.
 

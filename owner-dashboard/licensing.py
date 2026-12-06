@@ -44,7 +44,7 @@ CATALOGS = {
                ("tension", "Tension layer", "A view of where tension builds.", "function"),
                ("decipher", "Deciphier", "Plain-language reading of what a message means.", "function"),
                ("chat", "Felixa Chat", "Talk through a chat with Felixa.", "function"),
-               ("phantom", "Felixa Phantom", "The second Felixa app. It has its own request page and licence.", "product")),
+               ("phantom", "Felixa Phantom", "Reads a group chat and follows how it moves: who gets targeted, where the tone turns and what tends to come next, so a team can step in early.", "product")),
     "phantom": (("analysis", "New analysis", "Read a chat and see how it moves. Part of every plan.", "function"),
                 ("upload", "Upload chats", "Bring your own chat files into Phantom.", "function"),
                 ("tracks", "Track graphs", "Graphs that follow how a conversation moves, by message or by incident.", "function"),
