@@ -195,6 +195,8 @@ h2{font-size:16px;margin:0 0 8px;font-weight:600}
 .chip{padding:4px 11px;border-radius:var(--r);border:1px solid var(--line2);background:transparent;cursor:pointer;font-size:15px}
 .chip.on{background:var(--ink);color:var(--card);border-color:var(--ink);font-weight:500}
 .btn{padding:6px 14px;border-radius:var(--r);border:1px solid var(--line2);background:transparent;cursor:pointer;font-size:15px}
+.rp-tools{margin:2px 0 12px}.rp-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:460px}.rp-btns .btn{min-height:44px;line-height:1.25;white-space:normal}.rp-tools .note{margin:8px 0 0}
+.ex-note{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;max-width:min(92vw,520px);padding:10px 14px;border-radius:12px;background:#1d1530;color:#f1eef8;border:1px solid #6b5aa8;font-size:14px;z-index:60}
 .btn.pri{background:var(--ink);color:var(--card);border-color:var(--ink)}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th{font-weight:500;color:var(--ink2);text-align:left;font-size:14px}
@@ -4013,16 +4015,21 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
 <!-- REPORTS -->
 <section id="reports" class="hide">
   <div class="top"><h1>Reports</h1><span class="sp badge" id="rep-badge">Sensitivity: not read</span></div>
+  <div class="rp-tools" id="rp-tools">
+    <div class="rp-btns"><button type="button" class="btn" id="rp-dl">Download report</button><button type="button" class="btn" id="rp-add">Add an earlier report</button></div>
+    <input type="file" id="rp-file" accept=".html,.htm,.json,text/html,application/json" hidden aria-label="Choose an earlier report">
+    <p class="note" id="rp-msg" role="status" aria-live="polite">A report holds only numbers: no messages, no file names and no names of people. Felixa keeps no copy. Add it back later to carry on from it.</p>
+  </div>
   <div class="grid g2">
-    <div class="card"><h2>Escalation points by run</h2><svg id="rep1" viewBox="0 0 400 200" width="100%" role="img" aria-label="Highest stage of each run, FEM and TEM"></svg>
+    <div class="card"><h2>Escalation points by check</h2><svg id="rep1" viewBox="0 0 400 200" width="100%" role="img" aria-label="Highest stage of each check, FEM and TEM"></svg>
       <div class="legend"><span><i style="background:var(--ink)"></i>FEM</span><span><i style="background:#EF9F27"></i>TEM</span></div></div>
-    <div class="card"><h2>De-escalation (DEM), highest level by run</h2><svg id="rep4" viewBox="0 0 400 200" width="100%" role="img" aria-label="Highest de-escalation level reached in each run, D0 none to D4 resolved"></svg>
+    <div class="card"><h2>De-escalation (DEM), highest level by check</h2><svg id="rep4" viewBox="0 0 400 200" width="100%" role="img" aria-label="Highest de-escalation level reached in each check, D0 none to D4 resolved"></svg>
       <div class="legend"><span><i style="background:#5DAA8A"></i>DEM level</span><span class="muted">D0 none, D1 attempt, D2 easing, D3 calmed, D4 resolved</span></div></div>
     <div class="card"><h2>Behavioural patterns</h2><ul class="prl" id="rep2" aria-label="Behavioural patterns found, by count"></ul></div>
-    <div class="card"><h2>Stage reached, share of runs</h2><svg id="rep3" viewBox="0 0 400 90" width="100%" role="img" aria-label="Share of runs by highest stage"></svg></div>
-    <div class="card"><h2>High Risk</h2><div class="chips" id="rep-hr"></div><div class="note" style="margin-top:8px">The count is read from the latest run. Offence records and review decisions are not kept in this app.</div></div>
+    <div class="card"><h2>Stage reached, share of checks</h2><svg id="rep3" viewBox="0 0 400 90" width="100%" role="img" aria-label="Share of checks by highest stage"></svg></div>
+    <div class="card"><h2>High Risk</h2><div class="chips" id="rep-hr"></div><div class="note" style="margin-top:8px">The count is read from the latest check. Offence records and review decisions are not kept in this app.</div></div>
   </div>
-  <div class="note" style="margin-top:10px">Runs are the analyses made in this visit. The app stores no run history, so the bars start again when the page is reloaded.</div>
+  <div class="note" style="margin-top:10px">Checks are the analyses made in this visit, plus any earlier report you add. The app keeps no history, so the bars start again when the page is reloaded. Download a report to keep the numbers.</div>
 </section>
 
 <!-- TRACTION -->
@@ -4675,8 +4682,18 @@ function drawManual(id){
 /* Appendix: upload the FEM, TEM and DEM manuals. HTML shows as it is, in a sandboxed frame. Word (.docx) is read in the page: headings, text, bold, italic, lists and tables. */
 const UPM=new Set(['man-fem','man-tem','man-dem']), MANUP={};
 const manLoad=id=>{ if(MANUP[id]) return MANUP[id]; try{ const v=JSON.parse(localStorage.getItem('felixa.man.'+id)||'null'); if(v&&v.kind&&v.body) return (MANUP[id]=v); }catch(e){} return null; };
-const manSave=(id,v)=>{ MANUP[id]=v; try{ localStorage.setItem('felixa.man.'+id,JSON.stringify(v)); return true; }catch(e){ return false; } };
+const manSave=(id,v)=>{ v.at=Date.now(); MANUP[id]=v; try{ localStorage.setItem('felixa.man.'+id,JSON.stringify(v)); return true; }catch(e){ return false; } };
 const manDel=id=>{ delete MANUP[id]; try{ localStorage.removeItem('felixa.man.'+id); }catch(e){} };
+/* What a person uploads on the manual pages is their own text and is kept on this device for 30 days. An older entry with no saved-at time counts from the first time this page sees it. The licence, the settings and the look are never touched here. */
+const MAN_MS=30*86400000;
+function exNote(t){ let e=document.getElementById('ex-note'); if(!e){ e=document.createElement('div'); e.id='ex-note'; e.className='ex-note'; e.setAttribute('role','status'); document.body.appendChild(e); } e.textContent=t; e.hidden=false; clearTimeout(e._t); e._t=setTimeout(()=>{ e.hidden=true; },8000); }
+function manExpire(){ const now=Date.now(); let gone=0;
+ UPM.forEach(id=>{ let raw=null; try{ raw=localStorage.getItem('felixa.man.'+id); }catch(e){} if(!raw){ delete MANUP[id]; return; }
+  let v=null; try{ v=JSON.parse(raw); }catch(e){} if(!v||typeof v!=='object') return;
+  if(typeof v.at!=='number'||!isFinite(v.at)){ v.at=now; MANUP[id]&&(MANUP[id].at=now); try{ localStorage.setItem('felixa.man.'+id,JSON.stringify(v)); }catch(e){} return; }
+  if(now-v.at>MAN_MS){ manDel(id); gone++; } });
+ if(gone) exNote(gone===1?'Your uploaded manual was removed after 30 days.':'Your uploaded manuals were removed after 30 days.'); return gone; }
+try{ manExpire(); }catch(e){}
 async function docxToHtml(buf){
  const u8=new Uint8Array(buf), dv=new DataView(buf), TD=new TextDecoder(); let e=u8.length-22; while(e>=0&&dv.getUint32(e,true)!==0x06054b50) e--; if(e<0) throw new Error('zip');
  const n=dv.getUint16(e+10,true); let p=dv.getUint32(e+16,true); const files={};
@@ -4697,6 +4714,7 @@ async function docxToHtml(buf){
 const REFS={'man-fem':['ref-fem','FEM manual'],'man-tem':['ref-tem','TEM manual'],'man-dem':['ref-dem','DEM manual']}, REFON={};
 const refDoc=id=>({kind:'html',body:document.getElementById(REFS[id][0]).textContent,name:REFS[id][1],date:'updated 21 Nov 2026'});
 function manUp(id){
+ try{ manExpire(); }catch(e){}
  const h1=document.getElementById('man-h'), top=h1.parentElement, b=document.getElementById('man-b'), sec=document.getElementById('manual'); const old=top.querySelector('.man-up'); if(old) old.remove();
  const ic=(d)=>'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
  const bar=document.createElement('div'); bar.className='man-up', inp=document.createElement('input'); inp.type='file'; inp.accept='.html,.htm,.docx'; inp.hidden=true; inp.setAttribute('aria-label','Choose the manual file');
@@ -4707,7 +4725,7 @@ function manUp(id){
  const goEl=()=>b.querySelector('.man-go');
  function paint(note){ const v=manLoad(id)||(REFON[id]?refDoc(id):null); refb.hidden=!!v; b.querySelectorAll('.man-upl').forEach(x=>x.remove()); [...b.children].forEach(c=>{ if(c!==goEl()) c.hidden=!!v; }); b.classList.toggle('man-wide',!!v&&v.kind==='html'); rst.hidden=!v;
   if(v){ const host=document.createElement('div'); host.className='man-upl'; if(v.kind==='html'){ const f=document.createElement('iframe'); f.className='man-f'; f.setAttribute('sandbox','allow-same-origin'); f.setAttribute('title',v.name); f.style.height='70vh'; const fit=()=>{ try{ f.style.height=Math.max(300,f.contentDocument.documentElement.scrollHeight+8)+'px'; }catch(e){} }; f.onload=()=>{ fit(); setTimeout(fit,300); }; f.srcdoc=v.body; host.append(f); } else host.innerHTML=v.body; b.insertBefore(host,goEl()); }
-  msg.textContent=note||(v?v.name+' · '+v.date:''); }
+  msg.textContent=note||(v?v.name+' · '+v.date+' · kept on this device for 30 days':'Uploads are kept on this device for 30 days.'); }
  async function take(file){ if(!file) return; const ext=(file.name.split('.').pop()||'').toLowerCase(); try{
    if(file.size>8*1024*1024) throw new Error('big'); let v;
    if(ext==='html'||ext==='htm'){ const t=await file.text(); if(!/<\w+/.test(t)) throw new Error('doc'); v={kind:'html',body:t}; }
@@ -5025,33 +5043,137 @@ function drawProfiles(){
 }
 document.addEventListener('ptb-runs',()=>{ const ps=document.getElementById('profiles'); if(ps&&!ps.classList.contains('hide')) drawProfiles(); });
 /* Reports: one bar per analysis made in this page (the demo snapshot, then each chat you analyse). Every number is read from that run's engine result; the app keeps no history between visits. */
-const RUNS=[];
+const RUNS=[], IMPORTED=[];
 function recordRun(){ const r=PTB.res; if(!r||!STM) return; if(RUNS.length&&RUNS[RUNS.length-1].res===r) return;
- const m=PTB.meta||{}, live=m.source==='live', file=String(m.file||(r.meta&&r.meta.file)||'chat').replace(/\.[a-z0-9]+$/i,'');
+ const m=PTB.meta||{}, live=m.source==='live';
  const tv=temCur(), pk=tv&&tv.peak?+tv.peak.stage||0:null, pats={}; (Array.isArray(r.patterns)?r.patterns:[]).forEach(p=>{ const k=p.key||p.id; if(k){ pats[k]=pats[k]||{key:k,name:p.name||k,n:0}; pats[k].n++; } });
  const dm=demOn()?Math.max(0,...EXS.map((x,i)=>{ const d=demRead(i); return d?d.lvl:0; })):null;
  const hr=tv?tv.items.filter(t=>t.hr).length:null;
- RUNS.push({res:r,label:live?(file.length>9?file.slice(0,8)+'\u2026':file):'Sample',title:(live?'Your analysis of ':'Demo snapshot: ')+file,fem:Math.max(0,...EXS.map(x=>x.peak)),tem:pk==null?null:Math.min(4,pk),hr,dem:dm,pats:Object.values(pats)}); try{ document.dispatchEvent(new CustomEvent('ptb-runs')); }catch(e){} }
+ let rec=null; if(live){ try{ rec=nrBuild(r); }catch(e){ console.warn('numbers record',e); } }
+ RUNS.push({res:r,live,at:rec?rec.created_at:new Date().toISOString(),rec,fem:Math.max(0,...EXS.map(x=>x.peak)),tem:pk==null?null:Math.min(4,pk),hr,dem:dm,pats:Object.values(pats)}); try{ document.dispatchEvent(new CustomEvent('ptb-runs')); }catch(e){} }
+/* The checks the Reports page draws: the demo snapshot, then the checks added from an earlier report (oldest first), then the analyses made in this visit. A check has a number only when it is a real analysis; none carries a file name. */
+function nrChecks(){
+ const imp=IMPORTED.slice().sort((a,b)=>a.created_at<b.created_at?-1:a.created_at>b.created_at?1:0).map(r=>({imported:true,live:true,at:r.created_at,rec:r,fem:r.pk,tem:r.tpk,hr:r.hr,dem:r.dem,pats:[]}));
+ const all=RUNS.filter(r=>!r.live).concat(imp,RUNS.filter(r=>r.live)); let k=0; all.forEach(r=>{ r.no=r.live?++k:0; }); return all; }
 function drawReports(){
-  const runs=RUNS, n=runs.length, bw=Math.max(8,Math.min(16,Math.floor(340/Math.max(1,n)/2.4))), step=Math.min(45,Math.floor(350/Math.max(1,n)));
+  const runs=nrChecks(), n=runs.length, bw=Math.max(8,Math.min(16,Math.floor(340/Math.max(1,n)/2.4))), step=Math.min(45,Math.floor(350/Math.max(1,n)));
   const sb=document.getElementById('rep-badge'); if(sb){ const s=(PTB.res&&PTB.res.summary)||{}; sb.textContent=s.sensitivity&&s.sensitivity.label?'Sensitivity: '+s.sensitivity.label:'Sensitivity: not read'; }
   if(!n){ ['rep1','rep4','rep2','rep3'].forEach(id=>{ $('#'+id).innerHTML=''; }); $('#rep2').innerHTML='<li class="hm-sub">No engine result yet.</li>'; return; }
   const bar=(x,v,w,fill,st,t)=>v==null?`<text x="${x+w/2}" y="${166}" font-size="9" text-anchor="middle" style="fill:var(--ink2)"><title>${t}</title>not read</text>`:`<rect x="${x}" y="${170-v*34}" width="${w}" height="${v*34}" rx="3" ${st||''} fill="${fill}"><title>${t}</title></rect>`;
   let o=''; for(let s=0;s<=4;s++){ const y=170-s*34; o+=`<line x1="34" x2="396" y1="${y}" y2="${y}" stroke="currentColor" stroke-opacity=".12"/><text x="6" y="${y+4}" font-size="11">${SL[s]}</text>`; }
-  runs.forEach((r,i)=>{ const x=48+i*step; o+=bar(x,r.fem,bw,'var(--ink)','',`${escH(r.title)}, FEM: S${r.fem}`)+bar(x+bw+2,r.tem,bw,'#EF9F27','',`${escH(r.title)}, TEM: ${r.tem==null?'not read':'S'+r.tem}`)+`<text x="${x+bw}" y="188" font-size="10" text-anchor="middle" style="fill:var(--ink2)">${escH(r.label)}</text>`; });
+  runs.forEach((r,i)=>{ const x=48+i*step; o+=bar(x,r.fem,bw,'var(--ink)','',`${escH(nrTitle(r))}, FEM: S${r.fem}`)+bar(x+bw+2,r.tem,bw,'#EF9F27','',`${escH(nrTitle(r))}, TEM: ${r.tem==null?'not read':'S'+r.tem}`)+`<text x="${x+bw}" y="188" font-size="10" text-anchor="middle" style="fill:var(--ink2)">${escH(nrLabel(r))}</text>`; });
   $('#rep1').innerHTML=o;
   let d=''; for(let s=0;s<=4;s++){ const y=170-s*34; d+=`<line x1="34" x2="396" y1="${y}" y2="${y}" stroke="currentColor" stroke-opacity=".12"/><text x="6" y="${y+4}" font-size="11">D${s}</text>`; }
-  runs.forEach((r,i)=>{ const x=48+i*step; d+=bar(x+bw/2,r.dem,bw*1.4,'#9BC45A','stroke="#6A9A2B"',`${escH(r.title)}, DEM: ${r.dem==null?'not read':DEM_LVL[r.dem]}`)+`<text x="${x+bw}" y="188" font-size="10" text-anchor="middle" style="fill:var(--ink2)">${escH(r.label)}</text>`; });
+  runs.forEach((r,i)=>{ const x=48+i*step; d+=bar(x+bw/2,r.dem,bw*1.4,'#9BC45A','stroke="#6A9A2B"',`${escH(nrTitle(r))}, DEM: ${r.dem==null?'not read':DEM_LVL[r.dem]}`)+`<text x="${x+bw}" y="188" font-size="10" text-anchor="middle" style="fill:var(--ink2)">${escH(nrLabel(r))}</text>`; });
   $('#rep4').innerHTML=d;
   const cur=runs[n-1], pat=cur.pats.slice().sort((a,b)=>b.n-a.n||(a.name<b.name?-1:1)), mx=Math.max(1,...pat.map(p=>p.n));
   const code=k=>{ const c=(typeof ptbCode==='function')&&ptbCode(k); return c&&c[0]?c[0]:'-'; };
   $('#rep2').innerHTML=pat.length?pat.map(r=>{ const cd=code(r.key); return `<li class="prr"><span>${cd==='-'?'':ptag(cd)}</span><span class="prm"><span class="prn">${escH(r.name)}</span><span class="prb"><i style="width:${r.n/mx*100}%"></i></span></span><b class="prc">${r.n}</b>${cd==='-'?'':ibtn(cd,escH(r.name))}</li>`; }).join(''):'<li class="hm-sub">No pattern was found in the latest run.</li>';
   const sh=[0,0,0,0,0], cols=['#d3d1c7','#FAC775','#F0997B','#E24B4A','#791F1F']; runs.forEach(r=>{ sh[Math.max(r.fem,r.tem||0)]++; }); let q='',x=6; const tot=n;
-  sh.forEach((c,s)=>{ const w=c/tot*388; if(w){ q+=`<rect x="${x}" y="16" width="${w}" height="30" fill="${cols[s]}"><title>${SL[s]}: ${c} of ${tot} runs</title></rect><text x="${x+w/2}" y="36" font-size="12" text-anchor="middle" style="fill:${s>=3?'#fff':'#1f1e1d'}">${SL[s]}</text>`; x+=w; } });
-  q+=`<text x="6" y="72" font-size="11" style="fill:var(--ink2)">${n} run${n===1?'':'s'} in this visit. Each bar shows how many reached that highest stage.</text>`; $('#rep3').innerHTML=q;
-  const hrEl=document.getElementById('rep-hr'); if(hrEl) hrEl.innerHTML=cur.hr==null?'<span class="pill">High Risk not read (toxic wording was not read)</span>':`<span class="pill ${cur.hr?'p-hr':''}">${cur.hr} High Risk message${cur.hr===1?'':'s'} in the latest run</span>`;
+  sh.forEach((c,s)=>{ const w=c/tot*388; if(w){ q+=`<rect x="${x}" y="16" width="${w}" height="30" fill="${cols[s]}"><title>${SL[s]}: ${c} of ${tot} checks</title></rect><text x="${x+w/2}" y="36" font-size="12" text-anchor="middle" style="fill:${s>=3?'#fff':'#1f1e1d'}">${SL[s]}</text>`; x+=w; } });
+  q+=`<text x="6" y="72" font-size="11" style="fill:var(--ink2)">${n} check${n===1?'':'s'} shown. Each bar shows how many reached that highest stage.</text>`; $('#rep3').innerHTML=q;
+  const hrEl=document.getElementById('rep-hr'); if(hrEl) hrEl.innerHTML=cur.hr==null?'<span class="pill">High Risk not read (toxic wording was not read)</span>':`<span class="pill ${cur.hr?'p-hr':''}">${cur.hr} High Risk message${cur.hr===1?'':'s'} in the latest check</span>`;
 }
 document.addEventListener('ptb-runs',()=>{ const rs=document.getElementById('reports'); if(rs&&!rs.classList.contains('hide')) drawReports(); });
+/* ---------- The numbers report (docs/NUMBERS_REPORT_SPEC.md). A file the person downloads and adds back later. Numbers only: no message text, no file name, no name of a person.
+   The app stores nothing and sends nothing: checks added from a report live in this page until it is closed. ---------- */
+const NR_FORMAT='felixa-hermit-numbers', NR_MAX_BYTES=1500000, NR_MAX_CHECKS=400, NR_FC={escalation:'Escalation',conflict:'Conflict',empathy:'Empathy',healthy:'Healthy talk'};
+const nrTitle=r=>r.no?('Check '+r.no+(r.at?', '+String(r.at).slice(0,10):'')+(r.imported?' (added from a report)':'')):'Demo snapshot';
+const nrLabel=r=>r.no?('#'+r.no):'Sample';
+function nrSha256(str){
+ const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+ const h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19], bytes=new TextEncoder().encode(str), len=bytes.length, total=((len+9+63)>>6)<<6, buf=new Uint8Array(total);
+ buf.set(bytes); buf[len]=0x80; const dv=new DataView(buf.buffer); dv.setUint32(total-8,Math.floor(len/0x20000000)); dv.setUint32(total-4,(len<<3)>>>0);
+ const w=new Uint32Array(64), rr=(x,n)=>(x>>>n)|(x<<(32-n));
+ for(let o=0;o<total;o+=64){ for(let i=0;i<16;i++) w[i]=dv.getUint32(o+i*4);
+  for(let i=16;i<64;i++){ const a=w[i-15], b=w[i-2]; w[i]=(w[i-16]+(rr(a,7)^rr(a,18)^(a>>>3))+w[i-7]+(rr(b,17)^rr(b,19)^(b>>>10)))|0; }
+  let a=h[0],b=h[1],c=h[2],d=h[3],e=h[4],f=h[5],g=h[6],k=h[7];
+  for(let i=0;i<64;i++){ const t1=(k+(rr(e,6)^rr(e,11)^rr(e,25))+((e&f)^(~e&g))+K[i]+w[i])|0, t2=((rr(a,2)^rr(a,13)^rr(a,22))+((a&b)^(a&c)^(b&c)))|0; k=g; g=f; f=e; e=(d+t1)|0; d=c; c=b; b=a; a=(t1+t2)|0; }
+  h[0]=(h[0]+a)|0; h[1]=(h[1]+b)|0; h[2]=(h[2]+c)|0; h[3]=(h[3]+d)|0; h[4]=(h[4]+e)|0; h[5]=(h[5]+f)|0; h[6]=(h[6]+g)|0; h[7]=(h[7]+k)|0; }
+ return h.map(x=>(x>>>0).toString(16).padStart(8,'0')).join(''); }
+async function nrHash(str){ try{ const sb=window.crypto&&window.crypto.subtle; if(sb&&sb.digest){ const d=await sb.digest('SHA-256',new TextEncoder().encode(str)); return Array.from(new Uint8Array(d)).map(x=>x.toString(16).padStart(2,'0')).join(''); } }catch(e){ /* no subtle here: the page's own function answers */ } return nrSha256(str); }
+/* the checksum form: keys sorted, no spaces, every character above ASCII written as \\uXXXX (the same text Python's json.dumps(sort_keys=True, separators=(',',':'), ensure_ascii=True) makes) */
+function nrCanon(v){ if(v===null||v===undefined) return 'null'; if(typeof v==='number') return isFinite(v)?String(v):'null'; if(typeof v==='boolean') return v?'true':'false';
+ if(typeof v==='string') return JSON.stringify(v).replace(/[\u007f-￿]/g,c=>'\\u'+('0000'+c.charCodeAt(0).toString(16)).slice(-4));
+ if(Array.isArray(v)) return '['+v.map(nrCanon).join(',')+']'; return '{'+Object.keys(v).sort().map(k=>nrCanon(k)+':'+nrCanon(v[k])).join(',')+'}'; }
+/* the windows the forecast uses (the same cut as renderPred): the level of each window and its empathy count, so a forecast can be rebuilt from history */
+function nrWindows(){ const WIN=Math.max(5,Math.ceil(NMSG/60)), nW=Math.floor(NMSG/WIN), stage=new Array(NMSG+WIN+2).fill(0), emp=new Array(NMSG+WIN+2).fill(0);
+ EXS.forEach(x=>{ x.pts.forEach((v,j)=>{ const n=x.ns[j]; stage[n]=Math.max(stage[n],v); }); (x.emp||[]).forEach(j=>{ emp[x.ns[j-1]]=1; }); });
+ let wl='', we=''; for(let w=0;w<nW&&w<64;w++){ let mx=0,e=0; for(let n=w*WIN+1;n<=(w+1)*WIN;n++){ mx=Math.max(mx,stage[n]||0); e+=emp[n]||0; } wl+=Math.min(3,mx); we+=Math.min(9,e); }
+ return {win:WIN,wl,we}; }
+const NR_INT=(v,lo,hi)=>typeof v==='number'&&isFinite(v)&&Math.floor(v)===v&&v>=lo&&v<=hi;
+const NR_ISO=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
+/* The one place a record is made safe: only these fields, only these types and ranges. A record from a file goes through it too, so anything else in a file (text, names, extra fields) is dropped even when the file is sealed. */
+function nrClean(r){
+ if(!r||typeof r!=='object'||Array.isArray(r)||r.v!==1) return null;
+ if(typeof r.created_at!=='string'||!NR_ISO.test(r.created_at)||isNaN(Date.parse(r.created_at))) return null;
+ if(!NR_INT(r.n,0,10000000)) return null;
+ const iv=(v,lo,hi,d)=>NR_INT(v,lo,hi)?v:d, arr=(v,len,hi)=>Array.isArray(v)&&v.length===len&&v.every(x=>NR_INT(x,0,hi))?v.slice():new Array(len).fill(0);
+ const o={v:1,created_at:r.created_at,n:r.n,nr:iv(r.nr,0,10000000,0),sp:iv(r.sp,0,100000,0),span_s:iv(r.span_s,0,3000000000,0),days:iv(r.days,0,40000,0),ex:iv(r.ex,0,1000000,0),
+  stg:arr(r.stg,5,10000000),pk:iv(r.pk,0,4,0),tpk:r.tpk==null?null:iv(r.tpk,0,4,null),tox:arr(r.tox,4,10000000),hr:r.hr==null?null:iv(r.hr,0,10000000,null),
+  emp:iv(r.emp,0,10000000,0),cal:iv(r.cal,0,10000000,0),res:iv(r.res,0,10000000,0),dem:r.dem==null?null:iv(r.dem,0,4,null),pat:iv(r.pat,0,100000,0),patc:iv(r.patc,0,9,0),win:iv(r.win,1,1000000,5)};
+ const okw=typeof r.wl==='string'&&typeof r.we==='string'&&/^[0-3]{0,64}$/.test(r.wl)&&/^[0-9]{0,64}$/.test(r.we)&&r.wl.length===r.we.length; o.wl=okw?r.wl:''; o.we=okw?r.we:'';
+ o.id=typeof r.id==='string'&&/^[0-9a-f]{8}$/.test(r.id)?r.id:nrSha256(nrCanon(o)).slice(0,8); return o; }
+/* one record from the engine result of the check that was just made: counts and levels only */
+function nrBuild(r){
+ const s=(r&&r.summary)||{}, dp=((r.fem||{}).analytics||{}).data_present||{}, tv=temCur(), msgs=[]; STM.msgs.forEach(m=>msgs.push(m));
+ let span=NR_INT(dp.time_span_seconds,0,3000000000)?dp.time_span_seconds:0; if(!span&&s.period&&s.period.from&&s.period.to){ const d=(Date.parse(s.period.to)-Date.parse(s.period.from))/1000; if(isFinite(d)&&d>0) span=Math.floor(d); }
+ const day=new Set(); msgs.forEach(m=>{ if(m&&typeof m.at==='string'&&m.at.length>=10) day.add(m.at.slice(0,10)); });
+ const stg=[0,0,0,0,0]; EXS.forEach(x=>x.pts.forEach(v=>{ stg[Math.max(0,Math.min(4,v|0))]++; }));
+ const tox=[0,0,0,0]; if(tv) tv.items.forEach(t=>{ if(t.counted!==false&&t.stage>=1&&t.stage<=4) tox[t.stage-1]++; });
+ let emp=0,cal=0,res=0; EXS.forEach(x=>{ emp+=(x.emp||[]).length; (x.marks||[]).forEach(mk=>{ if(mk[0]==='G') cal++; else if(mk[0]==='R') res++; }); });
+ const pats=Array.isArray(r.patterns)?r.patterns:[], w=nrWindows();
+ const o={v:1,created_at:new Date().toISOString(),n:NMSG,nr:NREAD,sp:Array.isArray(s.participants)?s.participants.length:(NR_INT(+s.participants,0,100000)?+s.participants:0),span_s:span,days:day.size||Math.ceil(span/86400),ex:EXS.length,
+  stg,pk:Math.max(0,...EXS.map(x=>x.peak)),tpk:tv?(tv.peak?Math.min(4,+tv.peak.stage||0):0):null,tox,hr:tv?tv.items.filter(t=>t.hr).length:null,emp,cal,res,dem:demOn()?Math.max(0,...EXS.map((x,i)=>{ const d=demRead(i); return d?d.lvl:0; })):null,
+  pat:pats.length,patc:Math.max(0,...pats.map(p=>Math.min(9,Math.max(0,Math.floor(+p.strength||0))))),win:w.win,wl:w.wl,we:w.we};
+ return nrClean(o); }
+/* every record this page holds: the ones added from a report and the live checks of this visit, one per time, oldest first, at most 400 */
+function nrAll(){ const by=new Map(); IMPORTED.forEach(r=>by.set(r.created_at,r)); RUNS.forEach(r=>{ if(r.live&&r.rec) by.set(r.rec.created_at,r.rec); }); return Array.from(by.values()).sort((a,b)=>a.created_at<b.created_at?-1:a.created_at>b.created_at?1:0).slice(-NR_MAX_CHECKS); }
+function nrDerived(){ const last=RUNS.length?RUNS[RUNS.length-1]:null; if(!PRD||!last||!last.live||!last.rec||last.res!==PTB.res) return null; const fc={};
+ PRD.META.forEach(m=>{ const f=PRD.F[m[0]]&&PRD.F[m[0]][PRD.nW]; if(f&&NR_FC[m[0]]) fc[m[0]]={chance:Math.round(f.p*100),low:Math.round(f.lo*100),high:Math.round(f.hi*100)}; });
+ return Object.keys(fc).length?{check:last.rec.id,horizon_messages:PRD.HOR*PRD.WIN,forecast:fc}:null; }
+async function nrEnvelope(checks){ const records={checks}; return {format:NR_FORMAT,v:1,product:'hermit',exported:new Date().toISOString(),records,sha256:await nrHash(nrCanon(records))}; }
+function nrReportHtml(env){
+ const rows=env.records.checks, d=env.derived, sv=v=>v==null?'not read':v;
+ const tr=rows.map((r,i)=>'<tr><th scope="row">'+(i+1)+'</th><td>'+escH(r.created_at.slice(0,10))+'</td><td>'+r.n+'</td><td>'+r.sp+'</td><td>S'+r.pk+'</td><td>'+(r.tpk==null?'not read':'S'+r.tpk)+'</td><td>'+sv(r.hr)+'</td><td>'+(r.dem==null?'not read':'D'+r.dem)+'</td><td>'+r.pat+'</td></tr>').join('');
+ const fc=d?'<h2>Forecast from the latest check</h2><p>For the next '+d.horizon_messages+' messages. Each one is a chance with a range, not a promise.</p><ul>'+Object.keys(d.forecast).map(k=>'<li><b>'+escH(NR_FC[k])+'</b>: '+d.forecast[k].chance+'% (range '+d.forecast[k].low+' to '+d.forecast[k].high+'%)</li>').join('')+'</ul>':'';
+ const json=JSON.stringify(env).replace(/<\//g,'<\\/').replace(new RegExp('<!'+'--','g'),'<\\u0021--');
+ return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hermit report</title>'+
+ '<style>:root{color-scheme:light dark}body{font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;margin:0;padding:16px;max-width:860px;margin-inline:auto;background:#f6f5fa;color:#1d1530}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:22px 0 6px}.n{color:#5b5470;font-size:14px}.w{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid #d9d5e6;padding:6px 8px;text-align:left;white-space:nowrap}thead th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#5b5470}@media (prefers-color-scheme:dark){body{background:#120c22;color:#f1eef8}.n,thead th{color:#b7b0cc}th,td{border-color:#3a2f5c}}</style></head><body>'+
+ '<h1>Hermit report</h1><p class="n">Made on '+escH(env.exported.slice(0,10))+'. It holds the numbers of '+rows.length+' check'+(rows.length===1?'':'s')+'. It holds no messages, no file names and no names of people.</p>'+
+ '<div class="w"><table><thead><tr><th>Check</th><th>Date</th><th>Messages</th><th>Writers</th><th>Highest stage</th><th>Toxic</th><th>High Risk</th><th>De-escalation</th><th>Patterns</th></tr></thead><tbody>'+tr+'</tbody></table></div>'+fc+
+ '<h2>Use this file again</h2><p>Open Hermit, go to Reports and choose Add an earlier report. Hermit then shows these checks next to the new ones. Felixa keeps no copy of this file, so keep it somewhere safe.</p>'+
+ '<scr'+'ipt type="application/json" id="hermit-numbers">'+json+'</scr'+'ipt></body></html>'; }
+function nrMsg(t){ const e=document.getElementById('rp-msg'); if(e) e.textContent=t; }
+async function nrSave(name,text){ const data=new TextEncoder().encode(text); let done=false;
+ try{ const d=window.claude&&window.claude.use?await window.claude.use('downloads'):null; if(d){ await d.save({filename:name,data}); done=true; } }catch(e){ nrMsg('The report could not be saved. Press Download report to try again.'); return false; }
+ if(!done){ const u=URL.createObjectURL(new Blob([data],{type:'text/html'})), a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); } return true; }
+async function nrDownload(){
+ if(window.HermitLicense&&window.HermitLicense.feat&&!window.HermitLicense.feat('results')) return;
+ const checks=nrAll(); if(!checks.length){ nrMsg('Run an analysis first, then download its report.'); return; }
+ const env=await nrEnvelope(checks), d=nrDerived(); if(d) env.derived=d;
+ const ok=await nrSave('hermit-report-'+new Date().toISOString().slice(0,10)+'.html',nrReportHtml(env)); if(ok) nrMsg('Report saved: '+checks.length+' check'+(checks.length===1?'':'s')+'. Felixa keeps no copy.'); }
+function nrParse(text){ const t=String(text).trim(); let js=null; if(t.charAt(0)==='{') js=t; else{ const m=new RegExp('<scr'+'ipt\\b[^>]*\\bid=["\']hermit-numbers["\'][^>]*>([\\s\\S]*?)<\\/scr'+'ipt>','i').exec(t); if(m) js=m[1]; }
+ if(!js) return null; try{ const o=JSON.parse(js); return o&&typeof o==='object'&&!Array.isArray(o)?o:null; }catch(e){ return null; } }
+/* adds the checks of a file to this page; returns {ok,msg,added,...}. It never touches the licence, the settings or a chat and sends nothing anywhere. */
+async function nrImport(text,bytes){
+ if(bytes>NR_MAX_BYTES) return {ok:false,msg:'This file is too large to be a Hermit report.',added:0};
+ const env=nrParse(text); if(!env||env.format!==NR_FORMAT||env.product!=='hermit'||!env.records||typeof env.records!=='object'||!Array.isArray(env.records.checks)) return {ok:false,msg:'That is not a Felixa Hermit report.',added:0};
+ if(env.v!==1) return {ok:false,msg:'This report was made by another version of Hermit and cannot be added here.',added:0};
+ if(env.records.checks.length>NR_MAX_CHECKS) return {ok:false,msg:'This report holds more than '+NR_MAX_CHECKS+' checks and cannot be added.',added:0};
+ const sha=typeof env.sha256==='string'?env.sha256.toLowerCase():''; if(!/^[0-9a-f]{64}$/.test(sha)||sha!==await nrHash(nrCanon(env.records))) return {ok:false,msg:'This file was changed or damaged after it was made. It was not added.',added:0};
+ const have=new Set(nrAll().map(r=>r.created_at)), limit=Date.now()+2*86400000; let added=0,dup=0,bad=0,future=0;
+ env.records.checks.forEach(raw=>{ const r=nrClean(raw); if(!r){ bad++; return; } if(Date.parse(r.created_at)>limit){ future++; return; } if(have.has(r.created_at)){ dup++; return; } have.add(r.created_at); IMPORTED.push(r); added++; });
+ const parts=[]; if(dup) parts.push(dup+' already here'); if(future) parts.push(future+' dated in the future'); if(bad) parts.push(bad+' not readable');
+ const msg=added?('Added '+added+' earlier check'+(added===1?'':'s')+(parts.length?' ('+parts.join(', ')+' left out)':'')+'.'):('No check was added'+(parts.length?': '+parts.join(', ')+'.':'.'));
+ if(added){ try{ document.dispatchEvent(new CustomEvent('ptb-runs')); }catch(e){} } return {ok:added>0,msg,added,dup,future,bad}; }
+(function(){ const dl=document.getElementById('rp-dl'), add=document.getElementById('rp-add'), inp=document.getElementById('rp-file'); if(!dl||!add||!inp) return;
+ dl.onclick=()=>{ nrDownload().catch(()=>nrMsg('The report could not be made. Try again.')); };
+ add.onclick=()=>{ if(window.HermitLicense&&window.HermitLicense.feat&&!window.HermitLicense.feat('results')) return; inp.click(); };
+ inp.onchange=async()=>{ const f=inp.files&&inp.files[0]; inp.value=''; if(!f) return; if(f.size>NR_MAX_BYTES){ nrMsg('This file is too large to be a Hermit report.'); return; }
+  try{ const r=await nrImport(await f.text(),f.size); nrMsg(r.msg); }catch(e){ nrMsg('This file could not be read.'); } };
+})();
+window.NR={build:nrBuild,clean:nrClean,canon:nrCanon,sha256:nrSha256,hash:nrHash,envelope:nrEnvelope,html:nrReportHtml,imp:nrImport,all:nrAll,imported:IMPORTED};
 /* confirm */
 document.querySelectorAll('.vsw button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 
@@ -10908,7 +11030,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   window.__planMsg=function(){ return enabled&&claudeBlocked()?ENGMSG:''; };
   window.__readerHidden=function(){ return !!(enabled&&st().token); };      /* under a licence no screen names the reader or the model that read a chat (docs/REQUEST_OPTIONS_API.md rule 1) */
   var FPAGE={flow:'analysis',source:'analysis',radar:'live',moderation:'live',hermit:'stage',profiles:'stage','man-chart':'stage',fem:'escalation',traction:'escalation',patterns:'escalation','man-fem':'escalation',escmodel:'escalation',tem:'toxic',temtrac:'toxic',hr:'toxic','man-tem':'toxic','man-hr':'toxic',dem:'deescalation',demtrac:'deescalation','man-dem':'deescalation',pmap:'patternmap','man-map':'patternmap',results:'results',flags:'results',insights:'results',deciphier:'decipher','man-chat':'chat'};
-  var FCSS={upload:['#pm-drop','#fz','.so-tab[data-t="up"]','.so-opt[data-k="text"]','.so-opt[data-k="voice"]'],live:['.so-tab[data-t="live"]','.so-opt[data-k="api"]','.so-opt[data-k="discord"]','.so-opt[data-k="twl"]'],escalation:['.an-chip[data-fk="an-fem"]'],toxic:['.an-chip[data-fk="an-tem"]','.an-chip[data-fk="an-hr"]'],deescalation:['.an-chip[data-fk="an-dem"]'],predictive:['.an-chip[data-fk="an-pred"]'],tension:['.an-chip[data-fk="an-tension"]'],chat:['#fc-open','#fchat'],teach:['#pm-teach','#pm-share']};
+  var FCSS={upload:['#pm-drop','#fz','.so-tab[data-t="up"]','.so-opt[data-k="text"]','.so-opt[data-k="voice"]'],live:['.so-tab[data-t="live"]','.so-opt[data-k="api"]','.so-opt[data-k="discord"]','.so-opt[data-k="twl"]'],escalation:['.an-chip[data-fk="an-fem"]'],toxic:['.an-chip[data-fk="an-tem"]','.an-chip[data-fk="an-hr"]'],deescalation:['.an-chip[data-fk="an-dem"]'],results:['#rp-tools'],predictive:['.an-chip[data-fk="an-pred"]'],tension:['.an-chip[data-fk="an-tension"]'],chat:['#fc-open','#fchat'],teach:['#pm-teach','#pm-share']};
   var featStyle=null, featObs=null, featRaf=0, featDone=false, cur=null;
   function featOn(k){ if(!enabled) return true; var s=st(); if(!s.token) return true; var f=s.status&&s.status.features; return !(f&&typeof f==='object'&&f[k]===false); }
   function featAll(){ var o={}; FKEYS.forEach(function(k){ o[k]=featOn(k); }); return o; }

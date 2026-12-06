@@ -437,7 +437,7 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
     toxic: { nav: ['tem', 'temtrac', 'man-tem', 'man-hr'], pages: ['tem', 'temtrac', 'hr', 'man-tem', 'man-hr'], gone: ['#rm-fold', '#rm-items'], css: ['.an-chip[data-fk="an-tem"]', '.an-chip[data-fk="an-hr"]'] },
     deescalation: { nav: ['dem', 'demtrac', 'man-dem'], pages: ['dem', 'demtrac', 'man-dem'], gone: ['#rd-fold', '#rd-items'], css: ['.an-chip[data-fk="an-dem"]'] },
     patternmap: { nav: ['pmap', 'man-map'], pages: ['pmap', 'man-map'] },
-    results: { nav: ['results', 'insights'], pages: ['results', 'insights', 'flags'] },
+    results: { nav: ['results', 'insights'], pages: ['results', 'insights', 'flags'], hidden: ['#rp-tools'], css: ['#rp-tools'] },
     predictive: { gone: ['#h-pred'], css: ['.an-chip[data-fk="an-pred"]'] },
     tension: { css: ['.an-chip[data-fk="an-tension"]'] },
     decipher: { nav: ['deciphier'], pages: ['deciphier'] },
