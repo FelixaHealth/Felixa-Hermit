@@ -1,12 +1,12 @@
-/* The Felixa Master logo, alive: the whole globe, golden rim and lines included, turns all the way round as one ball, slowly,
-   while the FELIXA MASTER lettering stays still. Around the big logo, stars shimmer on the black.
+/* The Felixa Master logo, alive: the whole globe turns all the way round as one ball, slowly: galaxies and stars under thin golden lines,
+   while the FELIXA MASTER lettering stays still. On the sign-in pages stars shimmer across all the black space.
    Works on every <img> that shows master-logo.png or master-dial.png (also ones added later, such as the side menu icon).
-   master-globe-map.webp is the globe unwrapped all the way round (the far side is the picture turned upside down). No animation when the device asks for reduced motion. */
+   master-globe-map.webp is the galaxy inside the globe unwrapped all the way round (the far side is the picture turned upside down). No animation when the device asks for reduced motion. */
 (function () {
   "use strict";
   if (!window.HTMLCanvasElement || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
   // where the globe sits inside each picture (centre and radius, as fractions of the picture's width); stars only around the big logo
-  const GEO = { "master-logo.png": { cx: 0.4990, cy: 0.3893, r: 0.3315, stars: true }, "master-dial.png": { cx: 0.5, cy: 0.5, r: 0.5, stars: false } };
+  const GEO = { "master-logo.png": { cx: 0.4990, cy: 0.3893, r: 0.3315, stars: false }, "master-dial.png": { cx: 0.5, cy: 0.5, r: 0.5, stars: false } };
   const IN = { cx: 0, cy: 0, r: 1 };            // the turning ball fills the whole globe
   const TURN_MS = 36000;          // one full turn
   const FRAME_MS = 1000 / 30;     // at most 30 frames a second
@@ -131,14 +131,47 @@
     if (shown && (st.left !== L || st.top !== T)) { st.left = L; st.top = T; }
   }
 
+  // the sign-in pages: stars shimmer across all the black space, behind everything
+  const sky = { cv: null, g: null, stars: [], w: 0, h: 0, dpr: 1 };
+  function skyStart() {
+    if (!document.body || !document.body.classList.contains("mlogin") || sky.cv) return;
+    const cv = document.createElement("canvas"); cv.className = "mstars mglobe"; cv.setAttribute("aria-hidden", "true");
+    document.body.prepend(cv); sky.cv = cv; sky.g = cv.getContext("2d"); skySize(); addEventListener("resize", skySize); start();
+  }
+  function skySize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight;
+    sky.cv.width = Math.round(w * dpr); sky.cv.height = Math.round(h * dpr); sky.w = w; sky.h = h; sky.dpr = dpr;
+    const n = Math.round(w * h / 1500); sky.stars = [];
+    for (let k = 0; k < n; k++) {
+      const big = Math.random() < 0.07;
+      sky.stars.push({ x: Math.random() * w * dpr, y: Math.random() * h * dpr, s: (big ? 1.2 + Math.random() * 0.9 : 0.35 + Math.random() * 0.75) * dpr, p: Math.random() * 6.283,
+        f: 0.5 + Math.random() * 1.9, big, c: Math.random() < 0.33 ? [255, 214, 140] : [255, 248, 235], b: 0.35 + Math.random() * 0.65 });
+    }
+  }
+  function skyDraw(now) {
+    const g = sky.g, t = now / 1000; g.clearRect(0, 0, sky.cv.width, sky.cv.height);
+    for (const s of sky.stars) {
+      const tw = 0.5 + 0.5 * Math.sin(t * s.f + s.p), a = s.b * (0.2 + 0.8 * tw * tw), [cr, cg, cb] = s.c;
+      g.fillStyle = "rgba(" + cr + "," + cg + "," + cb + "," + a.toFixed(3) + ")";
+      g.beginPath(); g.arc(s.x, s.y, s.s * (0.75 + 0.35 * tw), 0, 6.283); g.fill();
+      if (s.big && tw > 0.6) {
+        const len = s.s * 5 * (tw - 0.5), k = (tw - 0.6) / 0.4;
+        g.strokeStyle = "rgba(" + cr + "," + cg + "," + cb + "," + (0.7 * k * s.b).toFixed(3) + ")"; g.lineWidth = Math.max(0.6, s.s * 0.45);
+        g.beginPath(); g.moveTo(s.x - len, s.y); g.lineTo(s.x + len, s.y); g.moveTo(s.x, s.y - len); g.lineTo(s.x, s.y + len); g.stroke();
+      }
+    }
+  }
+
   function frame(now) {
-    if (!items.length) { running = false; return; }
+    if (!items.length && !sky.cv) { running = false; return; }
     requestAnimationFrame(frame);
     if (document.hidden || now - last < FRAME_MS) return; last = now;
+    if (sky.cv) skyDraw(now);
     for (const it of items) if (it.seen && it.cv.isConnected) draw(it, now);
   }
   function start() { if (!running) { running = true; requestAnimationFrame(frame); } }
 
+  if (document.body) skyStart(); else document.addEventListener("DOMContentLoaded", skyStart);
   new MutationObserver((ms) => { for (const m of ms) for (const nd of m.addedNodes) if (nd.nodeType === 1 && !nd.classList.contains("mglobe")) { if (nd.tagName === "IMG" && !nd.dataset.globe && kind(nd) && tex) attach(nd); else scan(nd); } start(); })
     .observe(document.documentElement, { childList: true, subtree: true });
 })();
