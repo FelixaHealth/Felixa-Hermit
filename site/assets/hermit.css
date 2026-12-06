@@ -407,3 +407,7 @@ details.faq div{padding:0 24px 20px;color:var(--ink2)}
 .crab img{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
 @media(max-width:860px){.v3{transform:none!important}.v3 .viz{transform:none}}
 @media(prefers-reduced-motion:reduce){.viz *{animation:none!important}}
+@keyframes galaxy{to{rotate:360deg}}
+#globe .orb img,.final .gl{animation:galaxy 50s linear infinite;border-radius:50%;filter:drop-shadow(0 0 16px rgba(255,154,31,.6))}
+.final .gl{animation:galaxy 60s linear infinite,float 6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){#globe .orb img,.final .gl{animation:none}}
