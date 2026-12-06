@@ -245,7 +245,7 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
     M.forced.push({ route: 'signup', status: 403, body: { error: 'self_signup_off' } }); ok(/switched off self set-up/.test(await attempt()), '403');
     M.forced.push({ route: 'signup', status: 429 }); ok(/Too many tries/.test(await attempt()), '429');
     M.forced.push({ route: 'signup', status: 400 }); ok(/did not accept/.test(await attempt()), '400');
-    M.down = true; ok(/Cannot reach the master/.test(await attempt()), 'unreachable'); M.down = false;
+    M.down = true; ok(/Cannot reach Felixa/.test(await attempt()), 'unreachable'); M.down = false;
     ok(await p.locator('dialog#lc-setup').isVisible(), 'window gone'); eq((await stored(p)), null, 'something stored after refusals'); await p.ctx.close();
   });
 
@@ -278,10 +278,10 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
     await p.getByRole('button', { name: /Ask for access/ }).click(); await p.getByLabel('Your name').fill('Ben Sample'); await p.getByLabel('Your e-mail').fill('ben@example.org'); await p.getByLabel('Organisation').fill('Night Owls'); await p.getByLabel('Note (optional)').fill('I coach the Tuesday group.');
     await p.getByRole('button', { name: 'Continue' }).click(); ok(/Send your request/.test(await d.locator('.lc-ask').textContent())); eq(callsOf('request', 'POST').length, 0, 'sent before the question');
     await p.getByRole('button', { name: 'No, go back' }).click(); eq(callsOf('request', 'POST').length, 0);
-    await p.getByRole('button', { name: 'Continue' }).click(); await p.getByRole('button', { name: 'Yes, send it' }).click(); await p.waitForSelector('text=Waiting for the master');
+    await p.getByRole('button', { name: 'Continue' }).click(); await p.getByRole('button', { name: 'Yes, send it' }).click(); await p.waitForSelector('text=Waiting for the Felixa team');
     const rq = callsOf('request', 'POST')[0]; eq(rq.body, { name: 'Ben Sample', email: 'ben@example.org', org_name: 'Night Owls', note: 'I coach the Tuesday group.' });
     ok((await stored(p)).req && (await stored(p)).req.id, 'the request was not kept');
-    await p.reload(); await p.waitForTimeout(900); await p.waitForSelector('text=Waiting for the master'); ok(/ben@example\.org/.test(await p.locator('dialog#lc-setup').textContent()), 'the waiting window forgot the request');
+    await p.reload(); await p.waitForTimeout(900); await p.waitForSelector('text=Waiting for the Felixa team'); ok(/ben@example\.org/.test(await p.locator('dialog#lc-setup').textContent()), 'the waiting window forgot the request');
     await p.getByRole('button', { name: 'Check now' }).click(); await p.waitForTimeout(400); ok(/Still waiting/.test(await p.locator('dialog#lc-setup .cb-msg').textContent()));
     const r = Object.values(M.reqs)[0]; r.status = 'approved'; r.code = newCode(o, 3);
     await p.getByRole('button', { name: 'Check now' }).click(); await p.waitForFunction(() => document.querySelector('#lc-setup input.lc-code'));
@@ -291,7 +291,7 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
 
   await step('ask for access: a denial is said, the request can be cancelled after a question, an unknown request is dropped', async () => {
     resetMaster(); newOrg('Night Owls'); const p = await open(); await gom(p); await open1(p, 'lc-setup').waitFor({ timeout: 6000 });
-    const ask = async () => { await p.getByRole('button', { name: /Ask for access/ }).click(); await p.getByLabel('Your name').fill('Ben'); await p.getByLabel('Your e-mail').fill('ben@example.org'); await p.getByLabel('Organisation').fill('Night Owls'); await p.getByRole('button', { name: 'Continue' }).click(); await p.getByRole('button', { name: 'Yes, send it' }).click(); await p.waitForSelector('text=Waiting for the master'); };
+    const ask = async () => { await p.getByRole('button', { name: /Ask for access/ }).click(); await p.getByLabel('Your name').fill('Ben'); await p.getByLabel('Your e-mail').fill('ben@example.org'); await p.getByLabel('Organisation').fill('Night Owls'); await p.getByRole('button', { name: 'Continue' }).click(); await p.getByRole('button', { name: 'Yes, send it' }).click(); await p.waitForSelector('text=Waiting for the Felixa team'); };
     await ask(); Object.values(M.reqs)[0].status = 'denied'; await p.getByRole('button', { name: 'Check now' }).click(); await p.waitForSelector('text=did not approve'); ok(!(await stored(p)) || !(await stored(p)).req, 'denied request kept');
     await ask(); await p.getByRole('button', { name: 'Cancel the request' }).click(); ok(/Cancel your request\?/.test(await p.locator('dialog#lc-setup .lc-ask').textContent()), 'no question before cancelling');
     await p.getByRole('button', { name: 'No, keep waiting' }).click(); ok((await stored(p)).req, 'kept request lost after "No"'); await p.getByRole('button', { name: 'Cancel the request' }).click(); await p.getByRole('button', { name: 'Yes, cancel it' }).click();
@@ -427,7 +427,7 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
 
 
   /* ===== options (features) the master approves ===== */
-  const MSG = 'This option is not part of your plan. Ask the Hermit master.';
+  const MSG = 'This option is not part of your plan. Ask the Felixa team.';
   const OPT = {      // key -> nav items that must go, pages that must be refused, controls that must be hidden (computed display), selectors that must be in the generated hide rule
     analysis: { nav: ['flow'], pages: ['flow', 'source'] },
     upload: { hidden: ['#pm-drop'], css: ['#fz', '.so-tab[data-t="up"]'], note: true },

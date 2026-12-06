@@ -10800,7 +10800,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   function showUnreachable(){ if(dlgKind==='unreachable'||dlgKind==='setup'||lockD) return; openNote('Cannot check the licence',WHY.unreachable+' Your results stay readable. New analyses wait until the check works.','unreachable'); }
   function openNote(title,text,kind){ if(dlg&&dlgKind==='setup') return; if(dlg) closeD(dlg); var d=mk('lc-note','',true), f=frame(d,title); dlg=d; dlgKind=kind==='unreachable'?'unreachable':'note';
     f.inn.appendChild(el('p','',text)); var m=msgBox(f.inn), row=el('div','cb-row');
-    var chk=btn('Check again','pri',function(){ chk.disabled=true; m('Checking ...'); fetchStatus().then(function(r){ chk.disabled=false; if(r.ok&&!(r.status&&r.status.state==='locked')){ var j=r.status, rem=j.remaining||{}, left=true; ['week','month','year'].forEach(function(k){ if(rem[k]!=null&&rem[k]<=0) left=false; }); if(left){ closeD(d); say('The licence is fine. You can start the analysis again.'); return; } m('Still over the limit.',true); } else if(r.offline) m('Still cannot reach the licence server.',true); }); },'Ask the master again');
+    var chk=btn('Check again','pri',function(){ chk.disabled=true; m('Checking ...'); fetchStatus().then(function(r){ chk.disabled=false; if(r.ok&&!(r.status&&r.status.state==='locked')){ var j=r.status, rem=j.remaining||{}, left=true; ['week','month','year'].forEach(function(k){ if(rem[k]!=null&&rem[k]<=0) left=false; }); if(left){ closeD(d); say('The licence is fine. You can start the analysis again.'); return; } m('Still over the limit.',true); } else if(r.offline) m('Still cannot reach the licence server.',true); }); },'Ask the Felixa team again');
     row.appendChild(chk); row.appendChild(btn('Close','',function(){ closeD(d); })); f.inn.appendChild(row); openD(d,chk); }
 
   function adopt(j){ put({org_id:j.org_id,token:j.token,status:null,checked:0,req:null,pending:null}); if(dlg&&dlgKind==='setup') closeD(dlg); if(lockD) closeD(lockD); return fetchStatus().then(function(r){ say('Hermit is ready.'); return r; }); }
@@ -10816,7 +10816,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
       if(signup){ first=big('trial','Start a free trial',(days?days+' days free. ':'')+'Set up your organisation now.',function(){ openSetup('trial',o); }); inn.appendChild(first); }
       else inn.appendChild(el('p','cb-small','Your administrator creates organisations, so a trial cannot be started here.'));
       var cb=big('code','I have a code','Your administrator gave you a code.',function(){ openSetup('code',o); }); inn.appendChild(cb);
-      inn.appendChild(big('ask','Ask for access','The master reviews your request and sends you a code.',function(){ openSetup('ask',o); }));
+      inn.appendChild(big('ask','Ask for access','The Felixa team reviews your request and sends you a code.',function(){ openSetup('ask',o); }));
       if(o.fromLock) inn.appendChild(btn('Back','',function(){ closeD(d); if(st().status) render(); }));
       end(first||cb); return; }
     if(mode==='trial'){
@@ -10830,36 +10830,36 @@ html.hm .cs-msg.bad{color:#ffb3a8}
       function confirmTrial(v){ if(ask) ask.remove(); ask=el('div','lc-ask'); ask.setAttribute('role','alert'); ask.appendChild(el('span','','Create the organisation "'+v.org_name+'" with contact '+v.contact_email+' and start the trial?'));
         var r2=el('div','cb-row'), yes=btn('Yes, create it','pri',function(){ yes.disabled=true; no.disabled=true; m('Setting up ...'); var body={org_name:v.org_name,contact_email:v.contact_email,contact_name:v.contact_name,region:v.region}; if(v.workplace) body.workplace=v.workplace;
           api('POST','signup',body).then(function(r){ if(r.status===201&&r.json&&r.json.token){ adopt(r.json); return; } yes.disabled=false; no.disabled=false; ask.remove(); ask=null;
-            m(r.status===409?'That e-mail already has an organisation. Choose Back, then "I have a code".':r.status===403?'Your administrator switched off self set-up. Ask for access instead.':r.status===429?'Too many tries. Wait a little and try again.':r.status===400?'The master did not accept these details. Check them.':r.status===0?'Cannot reach the master. Check the connection.':'That did not work (error '+r.status+').',true); }); },'Create the organisation'), no=btn('No, go back','',function(){ ask.remove(); ask=null; go.focus(); });
+            m(r.status===409?'That e-mail already has an organisation. Choose Back, then "I have a code".':r.status===403?'Your administrator switched off self set-up. Ask for access instead.':r.status===429?'Too many tries. Wait a little and try again.':r.status===400?'The Felixa team did not accept these details. Check them.':r.status===0?'Cannot reach Felixa. Check the connection.':'That did not work (error '+r.status+').',true); }); },'Create the organisation'), no=btn('No, go back','',function(){ ask.remove(); ask=null; go.focus(); });
         r2.appendChild(yes); r2.appendChild(no); ask.appendChild(r2); inn.insertBefore(ask,m.parentNode?row:null); yes.focus(); }
       end(nm.value?cn:nm); return; }
     if(mode==='code'){
       inn.appendChild(el('p','',o.msg||'Write the code your administrator gave you.'));
       var ci=field(inn,'Code','text',o.code||'',{max:40,cls:'lc-code'}), m3=msgBox(inn), row3=el('div','cb-row');
       var act=btn('Activate','pri',function(){ var code=ci.value.replace(/\s+/g,''); if(!code){ m3('Write the code.',true); ci.focus(); return; } act.disabled=true; m3('Checking ...');
-        api('POST','activate',{code:code}).then(function(r){ if(r.ok&&r.json&&r.json.token){ adopt(r.json); return; } act.disabled=false; m3(r.status===404?'That code is not valid, or it is used up.':r.status===429?'Too many tries. Wait an hour, then try again.':r.status===0?'Cannot reach the master. Check the connection.':'That did not work (error '+r.status+').',true); }); },'Join the organisation');
+        api('POST','activate',{code:code}).then(function(r){ if(r.ok&&r.json&&r.json.token){ adopt(r.json); return; } act.disabled=false; m3(r.status===404?'That code is not valid, or it is used up.':r.status===429?'Too many tries. Wait an hour, then try again.':r.status===0?'Cannot reach Felixa. Check the connection.':'That did not work (error '+r.status+').',true); }); },'Join the organisation');
       row3.appendChild(act); row3.appendChild(btn('Back','',back)); inn.appendChild(row3); end(o.code?act:ci); return; }
     if(mode==='ask'){
-      inn.appendChild(el('p','',o.fromLock?'Ask the master for access to another organisation.':'Tell the master who you are. You get a code once they approve.'));
+      inn.appendChild(el('p','',o.fromLock?'Ask the Felixa team for access to another organisation.':'Tell the Felixa team who you are. You get a code once they approve.'));
       var an=field(inn,'Your name','text',o.name||'',{max:80,auto:'name'}), ae=field(inn,'Your e-mail','email',o.email||'',{max:120,auto:'email'}), ao=field(inn,'Organisation','text',o.org||'',{max:80}), at=field(inn,'Note (optional)','text',o.note2||'',{max:300});
       var og=optsGroup(inn), m4=msgBox(inn), row4=el('div','cb-row'), ask4=null;
       var go4=btn('Continue','pri',function(){ var v={name:an.value.trim(),email:ae.value.trim(),org_name:ao.value.trim(),note:at.value.trim(),opts:og.sel()};
         if(!v.name){ m4('Write your name.',true); an.focus(); return; } if(!mailOk(v.email)){ m4('Write a valid e-mail.',true); ae.focus(); return; } if(!v.org_name){ m4('Write the organisation.',true); ao.focus(); return; }
-        m4(''); if(ask4) ask4.remove(); ask4=el('div','lc-ask'); ask4.setAttribute('role','alert'); ask4.appendChild(el('span','','Send your request for "'+v.org_name+'" to the master?'+(v.opts.length?' You chose: '+v.opts.map(function(b){ return b.label; }).join(', ')+'.':'')));
+        m4(''); if(ask4) ask4.remove(); ask4=el('div','lc-ask'); ask4.setAttribute('role','alert'); ask4.appendChild(el('span','','Send your request for "'+v.org_name+'" to the Felixa team?'+(v.opts.length?' You chose: '+v.opts.map(function(b){ return b.label; }).join(', ')+'.':'')));
         var r4=el('div','cb-row'), y=btn('Yes, send it','pri',function(){ y.disabled=true; n2.disabled=true; m4('Sending ...'); var body={name:v.name,email:v.email,org_name:v.org_name}; if(v.note) body.note=v.note; if(v.opts.length) body.options=v.opts.map(function(b){ return b.key; });
-          api('POST','request',body).then(function(r){ if(r.status===201&&r.json&&r.json.request_id){ put({req:{id:r.json.request_id,secret:r.json.poll_secret,email:v.email}}); openSetup('wait',o); return; } y.disabled=false; n2.disabled=false; ask4.remove(); ask4=null; m4(r.status===429?'Too many requests. Wait a little and try again.':r.status===400?'The master did not accept these details.':r.status===0?'Cannot reach the master. Check the connection.':'That did not work (error '+r.status+').',true); }); },'Send the request'), n2=btn('No, go back','',function(){ ask4.remove(); ask4=null; go4.focus(); });
+          api('POST','request',body).then(function(r){ if(r.status===201&&r.json&&r.json.request_id){ put({req:{id:r.json.request_id,secret:r.json.poll_secret,email:v.email}}); openSetup('wait',o); return; } y.disabled=false; n2.disabled=false; ask4.remove(); ask4=null; m4(r.status===429?'Too many requests. Wait a little and try again.':r.status===400?'The Felixa team did not accept these details.':r.status===0?'Cannot reach Felixa. Check the connection.':'That did not work (error '+r.status+').',true); }); },'Send the request'), n2=btn('No, go back','',function(){ ask4.remove(); ask4=null; go4.focus(); });
         r4.appendChild(y); r4.appendChild(n2); ask4.appendChild(r4); inn.insertBefore(ask4,row4); y.focus(); },'Check the details');
       row4.appendChild(go4); row4.appendChild(btn('Back','',back)); inn.appendChild(row4); end(an); return; }
     if(mode==='wait'){ var rq=s.req||{};
-      inn.appendChild(el('p','','Your request was sent'+(rq.email?' for '+rq.email:'')+'. Waiting for the master to approve it. You can leave this window open or come back later.'));
-      var m5=msgBox(inn), row5=el('div','cb-row'), chk=btn('Check now','pri',function(){ check(true); },'Ask the master now');
+      inn.appendChild(el('p','','Your request was sent'+(rq.email?' for '+rq.email:'')+'. Waiting for the Felixa team to approve it. You can leave this window open or come back later.'));
+      var m5=msgBox(inn), row5=el('div','cb-row'), chk=btn('Check now','pri',function(){ check(true); },'Ask the Felixa team now');
       row5.appendChild(chk); row5.appendChild(btn('Cancel the request','danger',function(){ var q=el('div','lc-ask'); q.setAttribute('role','alert'); q.appendChild(el('span','','Cancel your request? You can send a new one later.')); var r6=el('div','cb-row'); var yy=btn('Yes, cancel it','danger',function(){ put({req:null}); stopPoll(); openSetup('choose',o); }), nn=btn('No, keep waiting','',function(){ q.remove(); chk.focus(); }); r6.appendChild(yy); r6.appendChild(nn); q.appendChild(r6); inn.insertBefore(q,row5); nn.focus(); },'Withdraw the request'));
       inn.appendChild(row5);
       function check(manual){ var q=st().req; if(!q) return; if(manual) m5('Checking ...'); api('GET','request/'+encodeURIComponent(q.id)+'?secret='+encodeURIComponent(q.secret||'')).then(function(r){ if(dlg!==d) return; var j=r.json||{};
         if(r.ok&&j.status==='approved'&&j.code){ stopPoll(); put({req:null}); openSetup('code',Object.assign({},o,{code:String(j.code),msg:'Approved. Your code is filled in. Press Activate to join.'})); say('Your request was approved.'); }
-        else if(r.ok&&j.status==='denied'){ stopPoll(); put({req:null}); openSetup('choose',Object.assign({},o,{note:'The master did not approve this request.'})); }
+        else if(r.ok&&j.status==='denied'){ stopPoll(); put({req:null}); openSetup('choose',Object.assign({},o,{note:'The Felixa team did not approve this request.'})); }
         else if(r.status===404){ stopPoll(); put({req:null}); openSetup('choose',Object.assign({},o,{note:'That request is no longer known. You can send a new one.'})); }
-        else m5(manual?(r.status===0?'Cannot reach the master. Check the connection.':'Still waiting for the master.'):'',false); }); }
+        else m5(manual?(r.status===0?'Cannot reach Felixa. Check the connection.':'Still waiting for the Felixa team.'):'',false); }); }
       stopPoll(); poll=setInterval(function(){ if(!document.hidden) check(false); },8000); end(chk); setTimeout(function(){ check(false); },400); return; }
     end(); }
 
@@ -10873,7 +10873,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     f.inn.appendChild(el('p','cb-small','Nothing was deleted. Your data stays safe, and Hermit opens again as soon as the licence is active.'));
     if(j&&j.pay_note){ var pn=el('div','lc-pay',String(j.pay_note)); pn.setAttribute('tabindex','0'); pn.setAttribute('role','region'); pn.setAttribute('aria-label','How to pay'); f.inn.appendChild(pn); }
     var m=msgBox(f.inn), row=el('div','cb-row');
-    var chk=btn('I have paid, check again','pri',function(){ chk.disabled=true; m('Checking ...'); fetchStatus().then(function(r){ chk.disabled=false; if(r.ok&&r.status.state!=='locked') return; m(r.offline?'Cannot reach the licence server. Check the connection.':'Still locked. The master has not recorded a change yet.',true); }); },'Ask the master again');
+    var chk=btn('I have paid, check again','pri',function(){ chk.disabled=true; m('Checking ...'); fetchStatus().then(function(r){ chk.disabled=false; if(r.ok&&r.status.state!=='locked') return; m(r.offline?'Cannot reach the licence server. Check the connection.':'Still locked. The Felixa team has not recorded a change yet.',true); }); },'Ask the Felixa team again');
     row.appendChild(chk); row.appendChild(btn('Use a different code','',function(){ openSetup('code',{fromLock:true}); },'Join another organisation')); f.inn.appendChild(row);
     var lf=lastFocus; lastFocus=null; openD(d,chk); lastFocus=lf; say(HEAD[reason]||HEAD.locked); }
 
@@ -10890,7 +10890,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     row('Last checked',s.checked?new Date(s.checked).toLocaleString():'never'); inn.appendChild(kv);
     var u=j.used||{}, l=j.limits||{}; bar(inn,'This week (7 days)',+u.week||0,l.week==null?null:+l.week); bar(inn,'This month (30 days)',+u.month||0,l.month==null?null:+l.month); bar(inn,'This year (365 days)',+u.year||0,l.year==null?null:+l.year);
     featList(inn); if(j.message) inn.appendChild(el('p','cb-small',String(j.message)));
-    var m=msgBox(inn), rw=el('div','cb-row'), ck=btn('Check now','pri',function(){ ck.disabled=true; m('Checking ...'); fetchStatus().then(function(r){ if(dlgKind!=='settings') return; if(r.offline){ ck.disabled=false; m('Cannot reach the licence server.',true); } else { m(''); } }); },'Ask the master now');
+    var m=msgBox(inn), rw=el('div','cb-row'), ck=btn('Check now','pri',function(){ ck.disabled=true; m('Checking ...'); fetchStatus().then(function(r){ if(dlgKind!=='settings') return; if(r.offline){ ck.disabled=false; m('Cannot reach the licence server.',true); } else { m(''); } }); },'Ask the Felixa team now');
     rw.appendChild(ck);
     rw.appendChild(btn('Leave this organisation','danger',function(){ if(inn.querySelector('.lc-ask')) return; var q=el('div','lc-ask'); q.setAttribute('role','alert'); q.appendChild(el('span','','Leave "'+(j.org_name||s.org_id)+'" on this device? Hermit asks you to set up again. Nothing is deleted from the organisation.')); var r2=el('div','cb-row'), y=btn('Yes, leave','danger',function(){ var wasD=d; forget(); clearTimeout(tmr); if(lockD) closeD(lockD); closeD(wasD); say('You left the organisation on this device.'); openSetup('choose'); },'Leave the organisation'), n=btn('No, stay','',function(){ q.remove(); ck.focus(); }); r2.appendChild(y); r2.appendChild(n); q.appendChild(r2); inn.insertBefore(q,rw); n.focus(); },'Forget this organisation on this device'));
     rw.appendChild(btn('Close','',function(){ closeD(d); })); inn.appendChild(rw);
@@ -10899,7 +10899,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   /* ---- options the master approves (docs/LICENSE_API.md, "Options (features)"): an option that is off is not offered ---- */
   var FKEYS=['analysis','upload','live','stage','escalation','toxic','deescalation','patternmap','results','predictive','tension','decipher','chat','teach'];
   var FLAB={analysis:'New analysis',upload:'Upload chats and screenshots',live:'Live (Radar and live sources)',stage:'Hermit stage chart and Profiles',escalation:'Escalation (FEM)',toxic:'Toxic (TEM) and High Risk',deescalation:'De-escalation (DEM)',patternmap:'Pattern Map',results:'Results overview and Insights',predictive:'Predictive forecast',tension:'Tension signals',decipher:'Deciphier',chat:'Felixa Chat',teach:'Sharing for training'};
-  var FMSG='This option is not part of your plan. Ask the Hermit master.';
+  var FMSG='This option is not part of your plan. Ask the Felixa team.';
   /* ---- the reader the master assigned (docs/SETUP_GATE_API.md): claude_login | engine | engine_claude. A missing or unknown key = no limit, as before. ---- */
   var RKEYS={claude_login:1,engine:1,engine_claude:1}, ENGMSG='Reading chats is not available in this copy of Hermit. Open Hermit from the link in your approval e-mail, or contact us if you need help.';   /* no screen prints the reader (docs/REQUEST_OPTIONS_API.md rule 1) */
   function readerKey(){ if(!enabled) return ''; var s=st(); if(!s.token) return ''; var e=s.status&&s.status.engine; return (typeof e==='string'&&Object.prototype.hasOwnProperty.call(RKEYS,e))?e:''; }

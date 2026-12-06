@@ -17,7 +17,7 @@ const ITEMS = [
   { key: 'predictive', label: 'Predictive forecast', description: 'A forecast of the next stretch of a chat.', included: false, price_cents: 900, period: 'year' },
   { key: 'tension', label: '<img src=x onerror="window.__xss=1">Tension layer', description: 'A view of where tension builds.', included: true, price_cents: 0, period: 'once' },
   { key: 'decipher', label: 'Deciphier', description: 'Plain-language reading of what a message means.', included: false, price_cents: 250, period: 'once' },
-  { key: 'phantom', label: 'Felixa Phantom', description: 'The second Felixa app.', included: false, price_cents: 4900, period: 'month' },
+  { key: 'phantom', label: 'Felixa Phantom', description: 'Reads a group chat and follows how it moves: who gets targeted, where the tone turns and what tends to come next, so a team can step in early.', included: false, price_cents: 4900, period: 'month' },
 ];
 
 /* ---------- the fake master ---------- */
