@@ -1,17 +1,20 @@
 'use strict';
 const $ = id => document.getElementById(id);
-let PRICES = { currency: 'USD', items: [] };
-let ORGS = [], CUR = null, SELF = true, DEFF = {}, DENG = 'claude_login', DLIM = [null, null, null], DTRIAL = 14, SETUP = null;
-const ENGINES = [['claude_login', 'Claude login (inside claude.ai)'], ['engine', 'Hermit engine'], ['engine_claude', 'Hermit engine and Claude login']];
+let PRICES = {}, PRODUCTS = { hermit: { name: 'Felixa Hermit', feature_keys: [], engine_keys: [], default_features: {}, default_engine: 'claude_login' } };
+let ORGS = [], CUR = null, SELF = true, DLIM = [null, null, null], DTRIAL = 14, SETUP = null;
+const ENGINES = [['claude_login', 'Claude login (inside claude.ai)'], ['engine', 'Hermit engine'], ['engine_claude', 'Hermit engine and Claude login'], ['claude', 'Claude key (cloud reader)'], ['local', 'Reader on the Phantom server']];
 const ENAME = Object.fromEntries(ENGINES);
-function fillEngines(id) { const s = $(id); if (s.options.length) return; for (const [k, l] of ENGINES) s.add(new Option(l, k)); }
-const FEATS = [['analysis', 'New analysis'], ['upload', 'Upload chats and screenshots'], ['live', 'Live (Radar, live sources)'], ['stage', 'Stage chart and Profiles'], ['escalation', 'Escalation (FEM)'],
-  ['toxic', 'Toxic (TEM)'], ['deescalation', 'De-escalation (DEM)'], ['patternmap', 'Pattern Map'], ['results', 'Results and Insights'], ['predictive', 'Predictive forecast'],
-  ['tension', 'Tension layer'], ['decipher', 'Deciphier'], ['chat', 'Felixa Chat'], ['phantom', 'Felixa Phantom'], ['teach', 'Sharing chats for training']];
-const isOn = (f, k) => k === 'phantom' ? f[k] === true : f[k] !== false;      // Felixa Phantom is off unless the owner turns it on; every other switch is on unless it says false
-const FLABEL = Object.fromEntries(FEATS);
+const pk = p => PRODUCTS[p] || PRODUCTS.hermit;                       // one product's keys and defaults, as the master sends them
+const pname = p => pk(p).name, pshort = p => pname(p).replace('Felixa ', '');
+function fillEngines(id, product) { const s = $(id); s.textContent = ''; for (const k of pk(product).engine_keys) s.add(new Option(ENAME[k] || k, k)); }
+const FLABEL = { analysis: 'New analysis', upload: 'Upload chats and screenshots', live: 'Live (Radar, live sources)', stage: 'Stage chart and Profiles', escalation: 'Escalation (FEM)', toxic: 'Toxic (TEM)',
+  deescalation: 'De-escalation (DEM)', patternmap: 'Pattern Map', results: 'Results and Insights', predictive: 'Predictive forecast', tension: 'Tension layer', decipher: 'Deciphier', chat: 'Felixa Chat',
+  teach: 'Sharing chats for training', tracks: 'Track graphs', highrisk: 'High Risk', pdf: 'PDF reports' };
+const feats = p => pk(p).feature_keys.map(k => [k, FLABEL[k] || k]);      // the switches of one product
+const isOn = (f, k) => f[k] !== false;                                // every switch is on unless it says false
+const priceOf = p => PRICES[p] || { currency: 'USD', items: [] };
 const PERWORD = { month: 'per month', year: 'per year', once: 'one time' };
-const optLabel = k => (PRICES.items.find(i => i.key === k) || {}).label || FLABEL[k] || k;
+const optLabel = (k, p) => (priceOf(p).items.find(i => i.key === k) || {}).label || FLABEL[k] || k;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const day = s => s ? new Date(s * 1000).toISOString().slice(0, 10) : '';
 const endOfDay = v => v ? Math.floor(Date.parse(v + 'T23:59:59Z') / 1000) : null;
@@ -34,28 +37,28 @@ function left(o) {
   const d = Math.max(0, Math.ceil((t - now) / 86400));
   return { text: d + ' day' + (d === 1 ? '' : 's'), cls: d <= 3 ? 'soon' : '' };
 }
-function drawFeats(boxId, values) {
+function drawFeats(boxId, values, product) {
   const box = $(boxId); box.textContent = '';
-  for (const [k, label] of FEATS) {
+  for (const [k, label] of feats(product)) {
     const l = el('label', 'chk'), i = document.createElement('input'); i.type = 'checkbox'; i.dataset.k = k; i.checked = isOn(values, k);
     l.append(i, document.createTextNode(' ' + label)); box.append(l);
   }
 }
 const readFeats = boxId => Object.fromEntries([...$(boxId).querySelectorAll('input')].map(i => [i.dataset.k, i.checked]));
-const offList = f => FEATS.filter(([k]) => !isOn(f, k) && k !== 'phantom').map(([, l]) => l);
-function featChanges(was, now) { const on = [], off = []; for (const [k, l] of FEATS) { if (isOn(was, k) && !isOn(now, k)) off.push(l); else if (!isOn(was, k) && isOn(now, k)) on.push(l); } return { on, off }; }
-function featOrgText(f) { const o = offList(f); return (o.length ? 'off: ' + o.join(', ') : 'all on') + (f.phantom === true ? ' · Phantom on' : ''); }
+const offList = (f, p) => feats(p).filter(([k]) => !isOn(f, k)).map(([, l]) => l);
+function featChanges(was, now, p) { const on = [], off = []; for (const [k, l] of feats(p)) { if (isOn(was, k) && !isOn(now, k)) off.push(l); else if (!isOn(was, k) && isOn(now, k)) on.push(l); } return { on, off }; }
+function featOrgText(f, p) { const o = offList(f, p); return o.length ? 'off: ' + o.join(', ') : 'all on'; }
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('button.fall'); if (!b) return; for (const i of $(b.dataset.for).querySelectorAll('input')) i.checked = b.dataset.v === '1'; });
 function renderOrgs() {
   const tb = $('orgrows'); tb.textContent = '';
   for (const o of ORGS) {
     const tr = el('tr'), l = left(o);
-    tr.append(el('td', '', o.org_name + ' (' + o.region + ')'));
+    tr.append(el('td', '', o.org_name + ' (' + o.region + ')'), el('td', 'prod', pshort(o.product)));
     const st = el('td'); st.append(el('span', 'st ' + o.state, o.state + (o.reason ? ': ' + o.reason.replace('_', ' ') : ''))); tr.append(st);
     tr.append(el('td', l.cls, l.text));
     const cap = k => (o.limits[k] == null ? '∞' : o.limits[k]);
     tr.append(el('td', '', ['week', 'month', 'year'].map(k => o.used[k] + '/' + cap(k)).join('  ')));
-    tr.append(el('td', offList(o.features).length ? 'off' : 'allon', featOrgText(o.features)));
+    tr.append(el('td', offList(o.features, o.product).length ? 'off' : 'allon', featOrgText(o.features, o.product)));
     tr.append(el('td', '', ENAME[o.engine] || o.engine || ''));
     tr.append(el('td', o.balance_cents > 0 ? 'due' : '', money(o.balance_cents, o.currency)));
     tr.append(el('td', o.next_charge && o.next_charge < Date.now() / 1000 && o.balance_cents > 0 ? 'due' : '', o.next_charge ? day(o.next_charge) : ''));
@@ -66,11 +69,11 @@ function renderOrgs() {
 }
 async function openOrg(id) {
   CUR = id; const o = ORGS.find(x => x.org_id === id); if (!o) return;
-  $('detail').hidden = false; $('h-det').textContent = o.org_name + (o.contact_email ? ' · ' + o.contact_email : '');
+  $('detail').hidden = false; $('h-det').textContent = o.org_name + ' · ' + pname(o.product) + (o.contact_email ? ' · ' + o.contact_email : '');
   $('f-trial').value = day(o.trial_ends); $('f-paid').value = day(o.paid_until);
   $('f-lw').value = o.limits.week ?? ''; $('f-lm').value = o.limits.month ?? ''; $('f-ly').value = o.limits.year ?? '';
   $('f-price').value = o.price_cents ? (o.price_cents / 100).toFixed(2) : ''; $('f-period').value = o.price_period || ''; $('f-cur').value = o.currency;
-  $('f-next').value = day(o.next_charge); $('f-note').value = o.pay_note; $('f-susp').checked = o.suspended; fillEngines('f-engine'); $('f-engine').value = o.engine || 'claude_login'; $('codeout').hidden = true; drawFeats('feats', o.features);
+  $('f-next').value = day(o.next_charge); $('f-note').value = o.pay_note; $('f-susp').checked = o.suspended; fillEngines('f-engine', o.product); $('f-engine').value = o.engine || pk(o.product).default_engine; $('codeout').hidden = true; drawFeats('feats', o.features, o.product);
   try {
     const [l, d] = await Promise.all([api('/api/license/admin/ledger?org_id=' + encodeURIComponent(id)), api('/api/license/admin/installs?org_id=' + encodeURIComponent(id))]);
     const lb = $('ledgerrows'); lb.textContent = '';
@@ -95,27 +98,27 @@ $('editform').addEventListener('submit', ev => {
 });
 $('featform').addEventListener('submit', ev => {
   ev.preventDefault(); const o = ORGS.find(x => x.org_id === CUR); if (!o) return;
-  const now = readFeats('feats'), ch = featChanges(o.features, now);
+  const now = readFeats('feats'), ch = featChanges(o.features, now, o.product);
   if (!ch.on.length && !ch.off.length) { say('No option changed.'); return; }
   const lines = [];
   if (ch.off.length) lines.push('Switched off: ' + ch.off.join(', ') + '.\nPeople of ' + o.org_name + ' lose these at their next licence check, also while the app is open.');
   if (ch.on.length) lines.push('Switched on: ' + ch.on.join(', ') + '.');
   if (!confirm('Save the options for ' + o.org_name + '?\n\n' + lines.join('\n\n'))) return;
-  const body = {}; for (const [k] of FEATS) if (now[k] !== (o.features[k] !== false)) body[k] = now[k];
+  const body = {}; for (const [k] of feats(o.product)) if (now[k] !== (o.features[k] !== false)) body[k] = now[k];
   act(() => api('/api/license/admin/set', { org_id: CUR, features: body }), 'Options saved.');
 });
 $('deffeatform').addEventListener('submit', ev => {
-  ev.preventDefault(); const now = readFeats('deffeats'), ch = featChanges(DEFF, now);
+  ev.preventDefault(); const prod = $('prod-def').value, DEFF = pk(prod).default_features || {}, now = readFeats('deffeats'), ch = featChanges(DEFF, now, prod);
   if (!ch.on.length && !ch.off.length) { say('No option changed.'); return; }
-  if (!confirm('Save the default for new organisations?\n\n' + (ch.off.length ? 'Off: ' + ch.off.join(', ') + '.\n' : '') + (ch.on.length ? 'On: ' + ch.on.join(', ') + '.\n' : '') + '\nOrganisations that already exist are not changed.')) return;
-  const body = {}; for (const [k] of FEATS) if (now[k] !== (DEFF[k] !== false)) body[k] = now[k];
-  act(() => api('/api/license/admin/settings', { default_features: body }), 'Default saved.');
+  if (!confirm('Save the default for new ' + pname(prod) + ' organisations?\n\n' + (ch.off.length ? 'Off: ' + ch.off.join(', ') + '.\n' : '') + (ch.on.length ? 'On: ' + ch.on.join(', ') + '.\n' : '') + '\nOrganisations that already exist are not changed.')) return;
+  const body = {}; for (const [k] of feats(prod)) if (now[k] !== (DEFF[k] !== false)) body[k] = now[k];
+  act(() => api('/api/license/admin/settings', { product: prod, default_features: body }), 'Default saved.');
 });
 $('defengform').addEventListener('submit', ev => {
-  ev.preventDefault(); const v = $('deng').value;
-  if (v === DENG) { say('The reader is unchanged.'); return; }
-  if (!confirm('New organisations will start with the reader "' + (ENAME[v] || v) + '".\n\nOrganisations that already exist are not changed.')) return;
-  act(() => api('/api/license/admin/settings', { default_engine: v }), 'Reader saved.');
+  ev.preventDefault(); const prod = $('prod-def').value, v = $('deng').value;
+  if (v === pk(prod).default_engine) { say('The reader is unchanged.'); return; }
+  if (!confirm('New ' + pname(prod) + ' organisations will start with the reader "' + (ENAME[v] || v) + '".\n\nOrganisations that already exist are not changed.')) return;
+  act(() => api('/api/license/admin/settings', { product: prod, default_engine: v }), 'Reader saved.');
 });
 $('plus7').addEventListener('click', () => { const o = ORGS.find(x => x.org_id === CUR); if (o && confirm('Extend the trial of ' + o.org_name + ' by 7 days?')) act(() => api('/api/license/admin/set', { org_id: CUR, extend_trial_days: 7 }), 'Trial extended.'); });
 $('closedet').addEventListener('click', () => { $('detail').hidden = true; CUR = null; });
@@ -142,8 +145,9 @@ function hintTotal(r) { return money(r.price_hint_cents, r.price_hint_currency) 
 function hintText(r) { return r.price_hint_cents == null ? '' : ' (price list total ' + hintTotal(r) + ')'; }
 // ---- the price list: shown to everyone on the request form, every price set here
 function renderPriceList() {
-  $('pl-cur').value = PRICES.currency; const tb = $('pricerows'); tb.textContent = '';
-  for (const it of PRICES.items) {
+  const prod = $('pl-prod').value || 'hermit', pl = priceOf(prod);
+  $('pl-cur').value = pl.currency; const tb = $('pricerows'); tb.textContent = '';
+  for (const it of pl.items) {
     const tr = el('tr'), opt = el('td', 'opt'), off = el('td'), pr = el('td'), per = el('td'), fixed = it.key === 'analysis';
     opt.append(el('strong', '', it.label), el('div', 'muted', it.description)); tr.dataset.k = it.key;
     const ck = document.createElement('input'); ck.type = 'checkbox'; ck.checked = it.offered; ck.disabled = fixed; ck.setAttribute('aria-label', it.label + ': offered on the form'); ck.className = 'pl-off'; off.append(ck);
@@ -159,41 +163,45 @@ function renderPriceList() {
 }
 $('priceform').addEventListener('submit', ev => {
   ev.preventDefault();
-  const cur = $('pl-cur').value.trim().toUpperCase(), items = {}, priced = [], hidden = [];
+  const prod = $('pl-prod').value || 'hermit', cur = $('pl-cur').value.trim().toUpperCase(), items = {}, priced = [], hidden = [];
   if (!/^[A-Z]{3}$/.test(cur)) { say('The currency is 3 letters, for example USD.', true); return; }
   for (const tr of $('pricerows').querySelectorAll('tr')) {
-    const k = tr.dataset.k, label = optLabel(k); if (k === 'analysis') continue;
+    const k = tr.dataset.k, label = optLabel(k, prod); if (k === 'analysis') continue;
     const offered = tr.querySelector('.pl-off').checked, c = cents(tr.querySelector('.pl-price').value), period = tr.querySelector('.pl-per').value || null;
     if (c != null && (!Number.isInteger(c) || c < 0)) { say(label + ': the price must be 0 or more.', true); return; }
     if (c && !period) { say(label + ': choose per month, per year or one time for the price.', true); return; }
     items[k] = { offered, price_cents: c || null, period: c ? period : null };
     if (c) priced.push(label + ' ' + money(c, cur) + ' ' + PERWORD[period]); if (!offered) hidden.push(label);
   }
-  if (!confirm('Publish this price list?\n\nIt is shown to everyone on the request form.\n\nPriced: ' + (priced.join('; ') || 'nothing (every option reads Included)') + (hidden.length ? '\nNot offered: ' + hidden.join(', ') : ''))) return;
-  act(() => api('/api/license/admin/options', { currency: cur, items }), 'Price list saved.');
+  if (!confirm('Publish the ' + pname(prod) + ' price list?\n\nIt is shown to everyone on its request form.\n\nPriced: ' + (priced.join('; ') || 'nothing (every option reads Included)') + (hidden.length ? '\nNot offered: ' + hidden.join(', ') : ''))) return;
+  act(() => api('/api/license/admin/options', { product: prod, currency: cur, items }), 'Price list saved.');
 });
 // ---- the setup dialog: reader, functions, caps and fees, chosen before any code is released
 function openSetup(mode, ref) {
   // mode 'request': ref is a request row (the organisation is made on approval); mode 'org': ref is an organisation row waiting for setup
-  const dlg = $('setupdlg'); fillEngines('sd-engine');
-  const org = mode === 'org' ? ref : null;
-  SETUP = { mode, ref };
-  $('sd-h').textContent = 'Set up access';
+  const org = mode === 'org' ? ref : null, product = (mode === 'request' ? ref.product : org.product) || 'hermit', dlg = $('setupdlg'), DEFF = pk(product).default_features || {};
+  fillEngines('sd-engine', product);
+  SETUP = { mode, ref, product };
+  $('sd-h').textContent = 'Set up access · ' + pname(product);
   $('sd-who').textContent = mode === 'request' ? ref.name + ' · ' + ref.org_name + ' · the code goes to ' + ref.email : org.org_name + ' · the code goes to ' + (ref.request_email || org.contact_email || 'nobody (no address on file)');
-  $('sd-engine').value = org ? org.engine : DENG;
+  $('sd-engine').value = org ? org.engine : pk(product).default_engine;
   $('sd-trial').value = DTRIAL;
   const lim = org ? org.limits : { week: DLIM[0], month: DLIM[1], year: DLIM[2] };
   $('sd-lw').value = lim.week ?? ''; $('sd-lm').value = lim.month ?? ''; $('sd-ly').value = lim.year ?? '';
-  $('sd-price').value = org && org.price_cents ? (org.price_cents / 100).toFixed(2) : ''; $('sd-period').value = org ? (org.price_period || '') : ''; $('sd-cur').value = org ? org.currency : 'USD';
+  $('sd-price').value = org && org.price_cents ? (org.price_cents / 100).toFixed(2) : ''; $('sd-period').value = org ? (org.price_period || '') : ''; $('sd-cur').value = org ? org.currency : (priceOf(product).currency || 'USD');
   $('sd-note').value = org ? org.pay_note : '';
   // what the person asked for on the request form: those functions start ticked (plus New analysis); the owner stays the authority and can tick anything
-  const req = mode === 'request' ? ref : (ref.request || null), asked = (req && req.options) || [], fn = asked.filter(k => FLABEL[k]);
-  let feats = org ? org.features : DEFF;
-  if (fn.length) feats = Object.fromEntries(FEATS.map(([k]) => [k, k === 'analysis' || fn.includes(k) || (k === 'teach' && DEFF.teach !== false)]));
-  drawFeats('sd-feats', feats);
-  $('sd-asked').hidden = !fn.length; $('sd-asked').textContent = fn.length ? 'Asked for: ' + fn.map(optLabel).join(', ') + '. Ticked below; change anything you like.' : '';
+  // a product row on the form (Felixa Phantom on the Hermit form) is not a switch: it has its own request page and licence
+  const req = mode === 'request' ? ref : (ref.request || null), asked = (req && req.options) || [], fn = asked.filter(k => pk(product).feature_keys.includes(k)), prodRow = asked.filter(k => !pk(product).feature_keys.includes(k));
+  let fv = org ? org.features : DEFF;
+  if (fn.length) fv = Object.fromEntries(feats(product).map(([k]) => [k, k === 'analysis' || fn.includes(k) || (k === 'teach' && DEFF.teach !== false)]));
+  drawFeats('sd-feats', fv, product);
+  const note = [];
+  if (fn.length) note.push('Asked for: ' + fn.map(k => optLabel(k, product)).join(', ') + '. Ticked below; change anything you like.');
+  for (const k of prodRow) note.push('Also asked for ' + optLabel(k, product) + ': it has its own request page and licence.');
+  $('sd-asked').hidden = !note.length; $('sd-asked').textContent = note.join(' ');
   const hint = $('sd-hint'), hh = !!(req && req.price_hint_cents != null); hint.hidden = !hh; hint.textContent = hh ? 'Price list total for what was asked: ' + hintTotal(req) + '. Not filled in: you set the price.' : '';
-  if (!$('sd-price').value) $('sd-cur').value = PRICES.currency || 'USD';
+  if (!$('sd-price').value) $('sd-cur').value = priceOf(product).currency || 'USD';
   $('sd-later').hidden = mode !== 'request';
   if (!dlg.open) dlg.showModal();
 }
@@ -201,15 +209,15 @@ function readSetup() {
   return { engine: $('sd-engine').value, features: readFeats('sd-feats'), limits: { week: num($('sd-lw').value), month: num($('sd-lm').value), year: num($('sd-ly').value) },
     trial_days: num($('sd-trial').value) || DTRIAL, price_cents: cents($('sd-price').value) || 0, price_period: $('sd-period').value || null, currency: $('sd-cur').value || 'USD', pay_note: $('sd-note').value };
 }
-function setupSummary(s) {
-  const off = offList(s.features), cap = v => (v == null ? 'no cap' : v);
+function setupSummary(s, product) {
+  const off = offList(s.features, product), cap = v => (v == null ? 'no cap' : v);
   return 'Reader: ' + (ENAME[s.engine] || s.engine) + '\nFunctions: ' + (off.length ? 'all except ' + off.join(', ') : 'all') + '\nAnalyses per 7 / 30 / 365 days: ' + cap(s.limits.week) + ' / ' + cap(s.limits.month) + ' / ' + cap(s.limits.year)
     + '\nTrial: ' + s.trial_days + ' days from now' + (s.price_cents ? '\nPrice: ' + money(s.price_cents, s.currency) + (s.price_period ? ' per ' + s.price_period : '') : '');
 }
 $('sd-cancel').addEventListener('click', () => $('setupdlg').close());
 $('setupform').addEventListener('submit', ev => {
   ev.preventDefault(); if (!SETUP) return;
-  const later = ev.submitter && ev.submitter.value === 'later', { mode, ref } = SETUP, s = readSetup();
+  const later = ev.submitter && ev.submitter.value === 'later', { mode, ref, product } = SETUP, s = readSetup();
   if (!Number.isInteger(s.trial_days) || s.trial_days < 1 || s.trial_days > 3650) { say('Trial days must be a whole number from 1 to 3650.', true); return; }
   if (mode === 'request') {
     const who = ref.name + ' <' + ref.email + '>';
@@ -218,13 +226,13 @@ $('setupform').addEventListener('submit', ev => {
       $('setupdlg').close();
       act(() => api('/api/license/admin/requests/decide', { request_id: ref.id, decision: 'approve', hold: true }), 'Approved. Waiting for setup: nothing was sent.');
     } else {
-      if (!confirm('Send the code to ' + who + ' now?\n\n' + setupSummary(s))) return;
+      if (!confirm('Send the code to ' + who + ' now?\n\n' + setupSummary(s, product))) return;
       $('setupdlg').close();
       act(async () => { const d = await api('/api/license/admin/requests/decide', { request_id: ref.id, decision: 'approve', setup: s }); say('Approved. The code was e-mailed to ' + ref.email + '. Code: ' + d.code); });
     }
   } else {
     const to = ref.request_email || ref.contact_email;
-    if (!confirm((to ? 'Send the code to ' + to + ' now?' : 'There is no e-mail address for this organisation. The code is shown to you instead.\n\nRelease the access now?') + '\n\n' + setupSummary(s))) return;
+    if (!confirm((to ? 'Send the code to ' + to + ' now?' : 'There is no e-mail address for this organisation. The code is shown to you instead.\n\nRelease the access now?') + '\n\n' + setupSummary(s, product))) return;
     $('setupdlg').close();
     act(async () => { const d = await api('/api/license/admin/setup/confirm', { org_id: ref.org_id, setup: s }); say(d.code_sent ? 'Set up. The code was e-mailed to ' + to + '.' : 'Set up. No address on file: give this code to the customer: ' + d.code); });
   }
@@ -236,8 +244,8 @@ function renderRequests(list) {
   for (const r of list) {
     const row = el('div'), t = el('div', 't');
     const shown = r.status === 'reviewing' ? 'waiting for setup' : r.status;
-    t.append(el('strong', '', r.name + ' · ' + r.org_name), el('div', 'muted', r.email + ' · ' + day(r.ts) + ' · ' + shown + (r.note ? ' · ' + r.note : '') + (r.code ? ' · code ' + r.code : '')));
-    if (r.options && r.options.length) t.append(el('div', 'muted', 'Asked for: ' + r.options.map(optLabel).join(', ') + hintText(r)));
+    t.append(el('strong', '', r.name + ' · ' + r.org_name), el('div', 'muted', pname(r.product) + ' · ' + r.email + ' · ' + day(r.ts) + ' · ' + shown + (r.note ? ' · ' + r.note : '') + (r.code ? ' · code ' + r.code : '')));
+    if (r.options && r.options.length) t.append(el('div', 'muted', 'Asked for: ' + r.options.map(k => optLabel(k, r.product)).join(', ') + hintText(r)));
     row.append(t);
     if (r.status === 'pending' || r.status === 'reviewing') {
       const no = el('button', 'danger', 'Deny'); no.type = 'button';
@@ -256,8 +264,8 @@ function renderWaiting(reqs) {
   const wait = ORGS.filter(o => o.setup === 'pending'), box = $('waitlist'); box.textContent = ''; $('waitcard').hidden = !wait.length; $('waitcount').textContent = wait.length || '';
   for (const o of wait) {
     const req = reqs.find(r => r.org_id === o.org_id && r.status === 'reviewing'), to = req ? req.email : o.contact_email;
-    const row = el('div'), t = el('div', 't'); t.append(el('strong', '', o.org_name), el('div', 'muted', (to || 'no e-mail address') + (req ? ' · asked ' + day(req.ts) : '')));
-    if (req && req.options && req.options.length) t.append(el('div', 'muted', 'Asked for: ' + req.options.map(optLabel).join(', ') + hintText(req)));
+    const row = el('div'), t = el('div', 't'); t.append(el('strong', '', o.org_name), el('div', 'muted', pname(o.product) + ' · ' + (to || 'no e-mail address') + (req ? ' · asked ' + day(req.ts) : '')));
+    if (req && req.options && req.options.length) t.append(el('div', 'muted', 'Asked for: ' + req.options.map(k => optLabel(k, req.product)).join(', ') + hintText(req)));
     const b = el('button', 'primary', 'Set up'); b.type = 'button'; b.addEventListener('click', () => openSetup('org', { ...o, request_email: req ? req.email : '', request: req || null }));
     const acts = el('div', 'btns'); acts.append(b);
     if (req) {
@@ -274,11 +282,18 @@ function renderEvents(d) {
   for (const e of d.events.slice(0, 50)) { const row = el('div'); row.append(el('div', 't' + (e.read ? '' : ' unread'), day(e.ts) + ' · ' + e.kind + ' · ' + e.text)); box.append(row); }
 }
 $('readall').addEventListener('click', () => act(() => api('/api/license/admin/events/read', {})));
+function fillProducts(id) { const s = $(id), keep = s.value; s.textContent = ''; for (const k of Object.keys(PRODUCTS)) s.add(new Option(pname(k), k)); if (keep && PRODUCTS[keep]) s.value = keep; }
+function drawDefaults() { const prod = $('prod-def').value || 'hermit', P = pk(prod); drawFeats('deffeats', P.default_features || {}, prod); fillEngines('deng', prod); $('deng').value = P.default_engine; }
+$('prod-def').addEventListener('change', drawDefaults);
+$('pl-prod').addEventListener('change', renderPriceList);
 async function loadAll() {
-  const [o, r, e, pr] = await Promise.all([api('/api/license/admin/overview'), api('/api/license/admin/requests'), api('/api/license/admin/events'), api('/api/license/admin/options')]);
-  PRICES = pr; renderPriceList();
-  ORGS = o.orgs; SELF = o.self_signup; $('selfsignup').checked = SELF; DEFF = o.default_features || {}; drawFeats('deffeats', DEFF);
-  DENG = o.default_engine || 'claude_login'; DLIM = o.default_limits || [null, null, null]; DTRIAL = o.trial_days || 14; fillEngines('deng'); $('deng').value = DENG; fillEngines('f-engine'); fillEngines('sd-engine');
+  const [o, r, e] = await Promise.all([api('/api/license/admin/overview'), api('/api/license/admin/requests'), api('/api/license/admin/events')]);
+  PRODUCTS = o.products || PRODUCTS;
+  const keys = Object.keys(PRODUCTS), lists = await Promise.all(keys.map(k => api('/api/license/admin/options?product=' + encodeURIComponent(k))));
+  PRICES = Object.fromEntries(keys.map((k, i) => [k, lists[i]]));
+  fillProducts('prod-def'); fillProducts('pl-prod'); renderPriceList();
+  ORGS = o.orgs; SELF = o.self_signup; $('selfsignup').checked = SELF;
+  DLIM = o.default_limits || [null, null, null]; DTRIAL = o.trial_days || 14; drawDefaults();
   renderOrgs(); renderRequests(r.requests); renderWaiting(r.requests); renderEvents(e);
   if (CUR && ORGS.some(x => x.org_id === CUR) && !$('detail').hidden) { const keep = CUR; await openOrg(keep); }
 }

@@ -10,6 +10,7 @@
 <section class="card" aria-labelledby="h-set">
  <h2 id="h-set">Setup</h2>
  <label class="chk"><input type="checkbox" id="selfsignup"> Customers may set up an organisation from the app (you get a notice each time)</label>
+ <label class="inl">Defaults for <select id="prod-def" aria-label="Product"></select></label>
  <form id="defengform" novalidate>
   <label class="inl">Reader a new organisation starts with <select id="deng"></select></label> <button class="primary" type="submit">Save the reader</button>
   <p class="muted">Which reader the app uses to read chats. Claude login is the default while Hermit is in testing. Organisations that already exist keep their own reader.</p>
@@ -27,7 +28,7 @@
  <h2 id="h-price">Price list</h2>
  <p class="muted">Shown to everyone on the request form. An option with no price reads "Included". New analysis is part of every plan. You set every price: nothing is filled in for you.</p>
  <form id="priceform" novalidate>
-  <label class="inl">Currency <input id="pl-cur" maxlength="3" size="4" aria-label="Currency"></label>
+  <label class="inl">Product <select id="pl-prod" aria-label="Product"></select></label> <label class="inl">Currency <input id="pl-cur" maxlength="3" size="4" aria-label="Currency"></label>
   <div class="tablewrap"><table id="pricetable"><thead><tr><th>Option</th><th>Offered on the form</th><th>Price</th><th>Per</th></tr></thead><tbody id="pricerows"></tbody></table></div>
   <div class="btns"><button class="primary" type="submit">Save the price list</button></div>
  </form>
@@ -47,7 +48,7 @@
 
 <section class="card" aria-labelledby="h-org">
  <h2 id="h-org">Organisations</h2>
- <div class="tablewrap"><table id="orgs"><thead><tr><th>Organisation</th><th>State</th><th>Time left</th><th>Used (7 / 30 / 365 days)</th><th>Options</th><th>Reader</th><th>Balance</th><th>Next charge</th><th>Devices</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="orgrows"></tbody></table></div>
+ <div class="tablewrap"><table id="orgs"><thead><tr><th>Organisation</th><th>Product</th><th>State</th><th>Time left</th><th>Used (7 / 30 / 365 days)</th><th>Options</th><th>Reader</th><th>Balance</th><th>Next charge</th><th>Devices</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="orgrows"></tbody></table></div>
 </section>
 
 <section class="card" id="detail" aria-labelledby="h-det" hidden>

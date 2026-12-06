@@ -40,7 +40,7 @@ CONTRIB_ORIGINS = {o.strip().rstrip("/") for o in os.environ.get("HERMIT_CONTRIB
 def _link(v: str) -> str:
     v = (v or "").strip()
     return v if v.startswith(("https://", "http://")) and " " not in v and "\n" not in v else ""
-PHANTOM_LINK = _link(os.environ.get("HERMIT_PHANTOM_LINK", ""))   # where a customer opens Felixa Phantom; the approval mail names it when Phantom is on for the organisation. Empty: the mail only says Phantom is part of the plan
+PHANTOM_APP_LINK = _link(os.environ.get("HERMIT_PHANTOM_APP_LINK", ""))   # where a customer opens Felixa Phantom; goes into the approval mail of a Phantom organisation. Empty: the mail has no link line
 APP_LINK = _link(os.environ.get("HERMIT_APP_LINK", ""))      # the address a customer opens the app at; goes into the approval mail. Empty: the mail has no link line
 MASTER_EMAIL = os.environ.get("HERMIT_MASTER_EMAIL", "play@felixagaming.com").strip()
 MAIL_FROM = os.environ.get("HERMIT_MAIL_FROM", "").strip() or MASTER_EMAIL
@@ -81,15 +81,14 @@ def _limits(raw: str) -> tuple:
 
 
 DEFAULT_LIMITS = _limits(os.environ.get("HERMIT_DEFAULT_LIMITS", "10,30,200"))
-FEATURE_KEYS = ("analysis", "upload", "live", "stage", "escalation", "toxic", "deescalation", "patternmap", "results", "predictive", "tension", "decipher", "chat", "phantom", "teach")
-OFF_BY_DEFAULT = ("phantom",)        # switches that are off unless the owner turns them on (docs/PHANTOM_LICENSING.md): a missing key, an old row and a fresh default all mean off. Every other key defaults to on.
+FEATURE_KEYS = ("analysis", "upload", "live", "stage", "escalation", "toxic", "deescalation", "patternmap", "results", "predictive", "tension", "decipher", "chat", "teach")
 
 
 def _features(raw: str) -> dict:
     """'analysis,upload' -> those keys on, the others off. Empty or unset: every key on. Unknown words are ignored."""
     want = {p.strip().lower() for p in (raw or "").split(",") if p.strip()}
     if not want:
-        return {k: k not in OFF_BY_DEFAULT for k in FEATURE_KEYS}
+        return {k: True for k in FEATURE_KEYS}
     return {k: k in want for k in FEATURE_KEYS}
 
 
@@ -99,4 +98,9 @@ ENGINE_KEYS = ("claude_login", "engine", "engine_claude")                       
 DEFAULT_ENGINE = os.environ.get("HERMIT_DEFAULT_ENGINE", "claude_login").strip().lower()
 if DEFAULT_ENGINE not in ENGINE_KEYS:
     DEFAULT_ENGINE = "claude_login"                                                    # an unknown word falls back to the testing default
+# The products the master serves. Hermit is the original; Phantom has its own readers and options but the same request, setup, code, cap and payment flow.
+PRODUCTS = {
+    "hermit": {"name": "Felixa Hermit", "features": FEATURE_KEYS, "engines": ENGINE_KEYS, "engine": DEFAULT_ENGINE},
+    "phantom": {"name": "Felixa Phantom", "features": ("analysis", "upload", "tracks", "highrisk", "pdf", "teach"), "engines": ("claude", "local"), "engine": "claude"},
+}
 STATUS_TTL = max(60, int(os.environ.get("HERMIT_STATUS_TTL", "3600") or 3600))

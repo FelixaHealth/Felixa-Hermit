@@ -26,22 +26,32 @@ KINDS = ("charge", "fee", "payment")
 EVENT_KINDS = ("signup", "request", "activate", "locked", "unlocked", "payment", "set", "setup")
 FEATURE_LABELS = {"analysis": "New analysis", "upload": "Upload chats and screenshots", "live": "Live (Radar, live sources)", "stage": "Stage chart and Profiles", "escalation": "Escalation (FEM)",
                   "toxic": "Toxic (TEM)", "deescalation": "De-escalation (DEM)", "patternmap": "Pattern Map", "results": "Results and Insights", "predictive": "Predictive forecast",
-                  "tension": "Tension layer", "decipher": "Deciphier", "chat": "Felixa Chat", "phantom": "Felixa Phantom", "teach": "Sharing chats for training"}
-# The options a person can ask for on the request form (docs/REQUEST_OPTIONS_API.md). `teach` is not here: it is the owner's own switch, not something a customer picks.
-CATALOG = (("analysis", "New analysis", "Read a chat and see how it moves. Part of every plan.", "function"),
-           ("upload", "Upload chats and screenshots", "Bring your own chats into Hermit.", "function"),
-           ("live", "Live (Radar, live sources)", "Watch a conversation while it happens.", "function"),
-           ("stage", "Stage chart and Profiles", "See each person's stage over time.", "function"),
-           ("escalation", "Escalation (FEM)", "Follow how a conversation heats up.", "function"),
-           ("toxic", "Toxic (TEM)", "Mark toxic moments and High Risk messages.", "function"),
-           ("deescalation", "De-escalation (DEM)", "See what calms a conversation down.", "function"),
-           ("patternmap", "Pattern Map", "A map of the patterns across chats.", "function"),
-           ("results", "Results and Insights", "Summaries of what a chat showed.", "function"),
-           ("predictive", "Predictive forecast", "A forecast of the next stretch of a chat.", "function"),
-           ("tension", "Tension layer", "A view of where tension builds.", "function"),
-           ("decipher", "Deciphier", "Plain-language reading of what a message means.", "function"),
-           ("chat", "Felixa Chat", "Talk through a chat with Felixa.", "function"),
-           ("phantom", "Felixa Phantom", "The second Felixa app.", "product"))
+                  "tension": "Tension layer", "decipher": "Deciphier", "chat": "Felixa Chat", "teach": "Sharing chats for training",
+                  "tracks": "Track graphs", "highrisk": "High Risk", "pdf": "PDF reports"}
+# The options a person can ask for on a request form, per product (docs/REQUEST_OPTIONS_API.md). `teach` is never here: it is the owner's own switch, not something a customer picks.
+# kind "product" is a row that is not a switch: on the Hermit form Felixa Phantom is a product with its own request page and licence.
+CATALOGS = {
+    "hermit": (("analysis", "New analysis", "Read a chat and see how it moves. Part of every plan.", "function"),
+               ("upload", "Upload chats and screenshots", "Bring your own chats into Hermit.", "function"),
+               ("live", "Live (Radar, live sources)", "Watch a conversation while it happens.", "function"),
+               ("stage", "Stage chart and Profiles", "See each person's stage over time.", "function"),
+               ("escalation", "Escalation (FEM)", "Follow how a conversation heats up.", "function"),
+               ("toxic", "Toxic (TEM)", "Mark toxic moments and High Risk messages.", "function"),
+               ("deescalation", "De-escalation (DEM)", "See what calms a conversation down.", "function"),
+               ("patternmap", "Pattern Map", "A map of the patterns across chats.", "function"),
+               ("results", "Results and Insights", "Summaries of what a chat showed.", "function"),
+               ("predictive", "Predictive forecast", "A forecast of the next stretch of a chat.", "function"),
+               ("tension", "Tension layer", "A view of where tension builds.", "function"),
+               ("decipher", "Deciphier", "Plain-language reading of what a message means.", "function"),
+               ("chat", "Felixa Chat", "Talk through a chat with Felixa.", "function"),
+               ("phantom", "Felixa Phantom", "The second Felixa app. It has its own request page and licence.", "product")),
+    "phantom": (("analysis", "New analysis", "Read a chat and see how it moves. Part of every plan.", "function"),
+                ("upload", "Upload chats", "Bring your own chat files into Phantom.", "function"),
+                ("tracks", "Track graphs", "Graphs that follow how a conversation moves, by message or by incident.", "function"),
+                ("highrisk", "High Risk", "Points to the most serious moments for a person to look at.", "function"),
+                ("pdf", "PDF reports", "Save the findings of a check as a PDF.", "function")),
+}
+CATALOG = CATALOGS["hermit"]                                    # kept for the Hermit callers and tests
 CATALOG_KEYS = tuple(k for k, _, _, _ in CATALOG)
 PERIOD_WORDS = {"month": "per month", "year": "per year", "once": "one time"}
 MAX_PRICE = 10**8
@@ -51,7 +61,7 @@ DDL = """
 CREATE TABLE IF NOT EXISTS licenses(org_id TEXT PRIMARY KEY REFERENCES orgs(id) ON DELETE CASCADE, created INTEGER NOT NULL, trial_ends INTEGER, paid_until INTEGER,
     suspended INTEGER NOT NULL DEFAULT 0, limit_week INTEGER, limit_month INTEGER, limit_year INTEGER, price_cents INTEGER NOT NULL DEFAULT 0, price_period TEXT,
     currency TEXT NOT NULL DEFAULT 'USD', next_charge INTEGER, pay_note TEXT NOT NULL DEFAULT '', contact_email TEXT NOT NULL DEFAULT '', contact_name TEXT NOT NULL DEFAULT '',
-    last_state TEXT, features TEXT, engine TEXT NOT NULL DEFAULT 'claude_login', setup TEXT NOT NULL DEFAULT 'ready');
+    last_state TEXT, features TEXT, engine TEXT NOT NULL DEFAULT 'claude_login', setup TEXT NOT NULL DEFAULT 'ready', product TEXT NOT NULL DEFAULT 'hermit');
 CREATE TABLE IF NOT EXISTS lic_installs(token_hash TEXT PRIMARY KEY, org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE, label TEXT NOT NULL DEFAULT '',
     created INTEGER NOT NULL, revoked_at INTEGER, last_seen INTEGER);
 CREATE TABLE IF NOT EXISTS lic_use(id INTEGER PRIMARY KEY, org_id TEXT NOT NULL, ts INTEGER NOT NULL, n INTEGER NOT NULL, ref TEXT, UNIQUE(org_id, ref));
@@ -63,7 +73,7 @@ CREATE TRIGGER IF NOT EXISTS lic_ledger_no_delete BEFORE DELETE ON lic_ledger BE
 CREATE TABLE IF NOT EXISTS lic_codes(code_hash TEXT PRIMARY KEY, org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE, created INTEGER NOT NULL, expires INTEGER NOT NULL,
     max_uses INTEGER NOT NULL, uses INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS lic_requests(id TEXT PRIMARY KEY, ts INTEGER NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL, org_name TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
-    secret_hash TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','denied')), decided_ts INTEGER, org_id TEXT, code TEXT,
+    secret_hash TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','denied')), decided_ts INTEGER, org_id TEXT, code TEXT, product TEXT NOT NULL DEFAULT 'hermit',
     options TEXT NOT NULL DEFAULT '[]');
 CREATE TABLE IF NOT EXISTS lic_events(id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, kind TEXT NOT NULL, org_id TEXT, text TEXT NOT NULL, read INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS lic_settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -87,6 +97,10 @@ def _db(immediate: bool = False):
                         c.execute("ALTER TABLE licenses ADD COLUMN engine TEXT NOT NULL DEFAULT 'claude_login'")      # a database made before the setup gate: every old organisation keeps the Claude login reader
                     if "setup" not in have:
                         c.execute("ALTER TABLE licenses ADD COLUMN setup TEXT NOT NULL DEFAULT 'ready'")             # and counts as set up
+                    if "product" not in have:
+                        c.execute("ALTER TABLE licenses ADD COLUMN product TEXT NOT NULL DEFAULT 'hermit'")          # every old organisation is a Hermit one
+                    if "product" not in {r["name"] for r in c.execute("PRAGMA table_info(lic_requests)").fetchall()}:
+                        c.execute("ALTER TABLE lic_requests ADD COLUMN product TEXT NOT NULL DEFAULT 'hermit'")
                     if "options" not in {r["name"] for r in c.execute("PRAGMA table_info(lic_requests)").fetchall()}:
                         c.execute("ALTER TABLE lic_requests ADD COLUMN options TEXT NOT NULL DEFAULT '[]'")           # a database made before the request options: no options asked for
                     c.commit(); _READY.add(config.DB_PATH)
@@ -111,28 +125,58 @@ def self_signup(c=None) -> bool:
         return read(cc)
 
 
-def default_features(c=None) -> dict:
+def product_of(x) -> str:
+    """The product of a licence row (or a plain word). Anything unknown counts as hermit."""
+    try:
+        v = x if isinstance(x, str) else x["product"]
+    except (KeyError, IndexError, TypeError):
+        v = "hermit"
+    return v if v in config.PRODUCTS else "hermit"
+
+
+def fkeys(product: str) -> tuple:
+    return config.PRODUCTS[product_of(product)]["features"]
+
+
+def ekeys(product: str) -> tuple:
+    return config.PRODUCTS[product_of(product)]["engines"]
+
+
+def pname(product) -> str:
+    return config.PRODUCTS[product_of(product)]["name"]
+
+
+def pshort(product) -> str:
+    """Hermit or Phantom: the word the notices to the master use in their subject."""
+    return pname(product).replace("Felixa ", "")
+
+
+def _skey(base: str, product: str) -> str:
+    return base if product_of(product) == "hermit" else f"{base}:{product_of(product)}"
+
+
+def default_features(c=None, product: str = "hermit") -> dict:
     """The options a new organisation starts with: the master default saved in the dashboard, else HERMIT_DEFAULT_FEATURES (all on when unset)."""
     def read(cc):
-        r = cc.execute("SELECT value FROM lic_settings WHERE key='default_features'").fetchone()
+        r = cc.execute("SELECT value FROM lic_settings WHERE key=?", (_skey("default_features", product),)).fetchone()
         if r is None:
-            return dict(config.DEFAULT_FEATURES)
+            return dict(config.DEFAULT_FEATURES) if product_of(product) == "hermit" else {k: True for k in fkeys(product)}
         try:
             d = json.loads(r["value"])
         except ValueError:
             d = {}
-        return {k: bool(d.get(k, k not in config.OFF_BY_DEFAULT)) for k in config.FEATURE_KEYS}
+        return {k: bool(d.get(k, True)) for k in fkeys(product)}
     if c is not None:
         return read(c)
     with _db() as cc:
         return read(cc)
 
 
-def default_engine(c=None) -> str:
+def default_engine(c=None, product: str = "hermit") -> str:
     """The reader a new organisation starts with: the master default saved in the dashboard, else HERMIT_DEFAULT_ENGINE (claude_login when unset)."""
     def read(cc):
-        r = cc.execute("SELECT value FROM lic_settings WHERE key='default_engine'").fetchone()
-        return r["value"] if r is not None and r["value"] in config.ENGINE_KEYS else config.DEFAULT_ENGINE
+        r = cc.execute("SELECT value FROM lic_settings WHERE key=?", (_skey("default_engine", product),)).fetchone()
+        return r["value"] if r is not None and r["value"] in ekeys(product) else (config.DEFAULT_ENGINE if product_of(product) == "hermit" else config.PRODUCTS[product_of(product)]["engine"])
     if c is not None:
         return read(c)
     with _db() as cc:
@@ -140,9 +184,10 @@ def default_engine(c=None) -> str:
 
 
 # ---- the options catalogue and the price list (docs/REQUEST_OPTIONS_API.md). The owner sets the prices; a fresh master has none and every option reads "Included".
-def catalog(c) -> dict:
-    """{"currency", "items": [{key,label,description,kind,offered,price_cents,period}, ...]} for every catalogue item. price_cents is None (and period None) when the option is included."""
-    r = c.execute("SELECT value FROM lic_settings WHERE key='options_catalog'").fetchone()
+def catalog(c, product: str = "hermit") -> dict:
+    """{"currency", "items": [{key,label,description,kind,offered,price_cents,period}, ...]} for every catalogue item of one product. price_cents is None (and period None) when the option is included."""
+    product = product_of(product)
+    r = c.execute("SELECT value FROM lic_settings WHERE key=?", (_skey("options_catalog", product),)).fetchone()
     try:
         d = json.loads(r["value"]) if r else {}
     except ValueError:
@@ -151,7 +196,7 @@ def catalog(c) -> dict:
     raw = d.get("items") if isinstance(d.get("items"), dict) else {}
     cur = d.get("currency") if isinstance(d.get("currency"), str) and re.fullmatch(r"[A-Z]{3}", d["currency"]) else "USD"
     items = []
-    for key, label, desc, kind in CATALOG:
+    for key, label, desc, kind in CATALOGS[product]:
         it = raw.get(key) if isinstance(raw.get(key), dict) else {}
         price, period = it.get("price_cents"), it.get("period")
         if key == "analysis" or isinstance(price, bool) or not isinstance(price, int) or price <= 0 or period not in PERIODS:
@@ -161,10 +206,13 @@ def catalog(c) -> dict:
 
 
 def _save_catalog(c, me: str, b: dict) -> dict:
-    """The body of POST /api/license/admin/options. Items left out keep their value; price_cents null clears a price. Nothing is saved when anything is wrong."""
-    if not isinstance(b, dict) or any(k not in ("currency", "items") for k in b):
+    """The body of POST /api/license/admin/options. Items left out keep their value; price_cents null clears a price. Nothing is saved when anything is wrong. `product` picks the price list (hermit when left out)."""
+    if not isinstance(b, dict) or any(k not in ("currency", "items", "product") for k in b):
         raise ValueError("Give currency and items")
-    state = catalog(c)
+    product = b.get("product", "hermit")
+    if product not in config.PRODUCTS:
+        raise ValueError("Unknown product")
+    state = catalog(c, product)
     cur = state["currency"]
     if "currency" in b:
         if not isinstance(b["currency"], str) or not re.fullmatch(r"[A-Za-z]{3}", b["currency"]):
@@ -199,19 +247,19 @@ def _save_catalog(c, me: str, b: dict) -> dict:
             raise ValueError(f"{key}: give a period (month, year or once) with a price")
         if key == "analysis" and (it["price_cents"] is not None or not it["offered"]):
             raise ValueError("New analysis is part of every plan: it has no price and is always offered")
-    c.execute("INSERT INTO lic_settings(key, value) VALUES('options_catalog', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (json.dumps({"currency": cur, "items": have}),))
+    c.execute("INSERT INTO lic_settings(key, value) VALUES(?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (_skey("options_catalog", product), json.dumps({"currency": cur, "items": have})))
     priced = sorted(k for k, it in have.items() if it["price_cents"])
-    store_audit(c, me, "lic.options", None, f"{cur}; priced: {', '.join(priced) or 'none'}; hidden: {', '.join(sorted(k for k, it in have.items() if not it['offered'])) or 'none'}")
-    return catalog(c)
+    store_audit(c, me, "lic.options", None, f"{product}; {cur}; priced: {', '.join(priced) or 'none'}; hidden: {', '.join(sorted(k for k, it in have.items() if not it['offered'])) or 'none'}")
+    return {"product": product, **catalog(c, product)}
 
 
 def _money(cents: int, cur: str) -> str:
     return f"{cents / 100:.2f} {cur}"
 
 
-def _price_hint(c, keys) -> dict:
+def _price_hint(c, keys, product: str = "hermit") -> dict:
     """The price-list total of the options a request asked for: only the priced ones count. cents is None when none of them has a price."""
-    cat = catalog(c)
+    cat = catalog(c, product)
     priced = [it for it in cat["items"] if it["key"] in keys and it["price_cents"]]
     periods = sorted({it["period"] for it in priced})
     out = {"price_hint_cents": sum(it["price_cents"] for it in priced) if priced else None, "price_hint_currency": cat["currency"] if priced else None,
@@ -221,11 +269,11 @@ def _price_hint(c, keys) -> dict:
     return out
 
 
-def _asked_for(c, keys) -> str:
+def _asked_for(c, keys, product: str = "hermit") -> str:
     """The options a request chose, as the owner reads them: labels, with the price-list total when something has a price."""
-    labels = {k: lab for k, lab, _, _ in CATALOG}
+    labels = {k: lab for k, lab, _, _ in CATALOGS[product_of(product)]}
     txt = ", ".join(labels[k] for k in keys if k in labels)
-    h = _price_hint(c, keys)
+    h = _price_hint(c, keys, product)
     if txt and h["price_hint_cents"] is not None:
         txt += f" (price list total {_money(h['price_hint_cents'], h['price_hint_currency'])}" + (f" {PERIOD_WORDS[h['price_hint_period']]}" if h["price_hint_period"] else ", mixed periods") + ")"
     return txt
@@ -250,7 +298,7 @@ def features_of(lic) -> dict:
         d = json.loads(raw) if raw else {}
     except ValueError:
         d = {}
-    return {k: bool(d.get(k, k not in config.OFF_BY_DEFAULT)) for k in config.FEATURE_KEYS}
+    return {k: bool(d.get(k, True)) for k in fkeys(product_of(lic))}
 
 
 def _mail(to: str, subject: str, body: str, kind: str) -> None:
@@ -273,7 +321,7 @@ def _event(c, kind: str, org_id, text: str, notify: str | None = None) -> None:
         _notify(notify, text + "\n\n" + time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "license_" + kind)
 
 
-def ensure_license(org_id: str, c=None, trial_days: int | None = None, contact_email: str = "", contact_name: str = "", hold: bool = False) -> None:
+def ensure_license(org_id: str, c=None, trial_days: int | None = None, contact_email: str = "", contact_name: str = "", hold: bool = False, product: str = "hermit") -> None:
     """Gives the organisation a default licence (a new trial with the default caps) when it has none. Safe to call again. Called for every new organisation (store.add_org).
     hold: the organisation waits for the master's setup (no trial dates, setup 'pending'; docs/SETUP_GATE_API.md)."""
     def go(cc):
@@ -281,8 +329,8 @@ def ensure_license(org_id: str, c=None, trial_days: int | None = None, contact_e
             return
         w, m, y = config.DEFAULT_LIMITS
         now = _now()
-        cc.execute("INSERT INTO licenses(org_id, created, trial_ends, limit_week, limit_month, limit_year, contact_email, contact_name, features, engine, setup) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
-                   (org_id, now, None if hold else now + (trial_days or config.TRIAL_DAYS) * DAY, w, m, y, contact_email, contact_name, json.dumps(default_features(cc)), default_engine(cc), "pending" if hold else "ready"))
+        cc.execute("INSERT INTO licenses(org_id, created, trial_ends, limit_week, limit_month, limit_year, contact_email, contact_name, features, engine, setup, product) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+                   (org_id, now, None if hold else now + (trial_days or config.TRIAL_DAYS) * DAY, w, m, y, contact_email, contact_name, json.dumps(default_features(cc, product)), default_engine(cc, product), "pending" if hold else "ready", product_of(product)))
     if c is not None:
         return go(c)
     with _db() as cc:
@@ -341,7 +389,7 @@ def _message(state: str, reason, lic, now: int) -> str:
     if state == "active":
         n = _days_left(lic["paid_until"], now)
         return f"Paid. {n} day{'s' if n != 1 else ''} left in this period."
-    return {"suspended": "This account is paused by the Hermit master.", "trial_ended": "Your trial has ended.",
+    return {"suspended": "This account is paused by the Felixa team.", "trial_ended": "Your trial has ended.",
             "payment_overdue": "Your paid period has ended."}.get(reason, "This licence is locked.")
 
 
@@ -356,7 +404,7 @@ def status_of(c, org_id: str, now: int | None = None) -> dict:
     used, limits = _used(c, org_id, now), _limits_of(lic)
     out = {"org_id": org_id, "org_name": org["name"] if org else org_id, "state": state, "reason": reason, "trial_ends": lic["trial_ends"], "paid_until": lic["paid_until"],
            "limits": limits, "used": used, "remaining": {k: (None if limits[k] is None else max(0, limits[k] - used[k])) for k, _ in WINDOWS},
-           "features": features_of(lic), "engine": lic["engine"], "message": _message(state, reason, lic, now), "pay_note": lic["pay_note"], "server_time": now, "check_again_s": config.STATUS_TTL}
+           "features": features_of(lic), "engine": lic["engine"], "product": product_of(lic), "message": _message(state, reason, lic, now), "pay_note": lic["pay_note"], "server_time": now, "check_again_s": config.STATUS_TTL}
     v = app_version()
     if v:
         out["app_version"] = v
@@ -371,7 +419,7 @@ def _observe(c, lic, org_id: str, org_name: str, state: str, reason) -> None:
     if prev is None or state == "setup":
         return                                                  # the first time we look, or waiting for setup: nothing changed yet
     if state == "locked":
-        _event(c, "locked", org_id, f"{org_name} is locked ({reason}).", f"Hermit licence locked: {org_name}")
+        _event(c, "locked", org_id, f"{org_name} is locked ({reason}).", f"{pshort(lic)} licence locked: {org_name}")
     elif prev == "locked":
         _event(c, "unlocked", org_id, f"{org_name} is unlocked ({state}).", None)
     _sync_org_status(c, org_id, state)
@@ -440,7 +488,7 @@ def _slug(name: str) -> str:
     return s
 
 
-def _new_org(c, name: str, region: str, workplace: str, email: str, contact_name: str, plan: str = "Trial", hold: bool = False) -> str:
+def _new_org(c, name: str, region: str, workplace: str, email: str, contact_name: str, plan: str = "Trial", hold: bool = False, product: str = "hermit") -> str:
     base, i = _slug(name), 0
     while True:
         org_id = base if i == 0 else f"{base}-{i + 1}"
@@ -449,7 +497,7 @@ def _new_org(c, name: str, region: str, workplace: str, email: str, contact_name
         i += 1
     c.execute("INSERT INTO orgs VALUES(?,?,?,?,?,?)", (org_id, name, region, plan, "Trial", _now()))
     c.execute("INSERT INTO workplaces(org_id, name, people, status) VALUES(?,?,?,?)", (org_id, workplace or "Main", 0, "Active"))
-    ensure_license(org_id, c, contact_email=email, contact_name=contact_name, hold=hold)
+    ensure_license(org_id, c, contact_email=email, contact_name=contact_name, hold=hold, product=product)
     return org_id
 
 
@@ -496,8 +544,11 @@ def get(h, p: str) -> None:
     if p == "/api/license/options":
         if _too_many(h, "options", OPTIONS_PER_HOUR):
             return _fail(h, 429, "Too many tries. Try again later.")
+        prod = (_query(h).get("product") or "hermit")
+        if prod not in config.PRODUCTS:
+            return _fail(h, 400, "Unknown product")
         with _db() as c:
-            cat = catalog(c)
+            cat = catalog(c, prod)
         return _reply(h, 200, {"currency": cat["currency"], "items": [{"key": it["key"], "label": it["label"], "description": it["description"], "kind": it["kind"],
                                                                          "included": it["price_cents"] is None, "price_cents": it["price_cents"], "period": it["period"]} for it in cat["items"] if it["offered"]]})
     m = re.fullmatch(r"/api/license/request/([A-Za-z0-9-]{4,40})", p)
@@ -552,7 +603,7 @@ def signup(h) -> None:
         token = _new_token(c, org_id, "signup")
         st = status_of(c, org_id)
         store_audit(c, contact, "lic.signup", org_id, email)
-        _event(c, "signup", org_id, f"New workspace set up in the app: {org_name} ({region}), contact {contact} <{email}>.", f"New Hermit workspace: {org_name}")
+        _event(c, "signup", org_id, f"New workspace set up in the app: {org_name} ({region}), contact {contact} <{email}>.", f"New {pshort(c.execute('SELECT product FROM licenses WHERE org_id=?', (org_id,)).fetchone()['product'])} workspace: {org_name}")
     log.info("license signup %s", org_id)
     return _reply(h, 201, {"org_id": org_id, "token": token, "state": st["state"], "trial_ends": st["trial_ends"], "features": st["features"], "engine": st["engine"]})
 
@@ -571,6 +622,9 @@ def activate(h) -> None:
         r = c.execute("SELECT * FROM lic_codes WHERE code_hash=?", (_thash(code),)).fetchone() if len(code) == 12 else None
         if not r or r["uses"] >= r["max_uses"] or r["expires"] < _now():
             return _fail(h, 404, "This code is not valid")
+        want = b.get("product")
+        if want is not None and (want not in config.PRODUCTS or c.execute("SELECT product FROM licenses WHERE org_id=?", (r["org_id"],)).fetchone()["product"] != want):
+            return _fail(h, 404, "This code is not valid")                      # a Hermit code does not open Phantom and the other way round
         c.execute("UPDATE lic_codes SET uses=uses+1 WHERE code_hash=?", (r["code_hash"],))
         token = _new_token(c, r["org_id"], "code")
         st = status_of(c, r["org_id"])
@@ -613,16 +667,19 @@ def request_access(h) -> None:
     note = _text(b, "note", 0, 300) if b.get("note") else ""
     if not name or not org_name or not EMAIL.fullmatch(email) or note is None:
         return _fail(h, 400, "Give your name, the organisation name and a valid e-mail address")
+    product = b.get("product", "hermit")
+    if product not in config.PRODUCTS:
+        return _fail(h, 400, "Unknown product")
     secret = secrets.token_urlsafe(16)
     with _db(immediate=True) as c:
-        opts = _request_options(b.get("options"), catalog(c))
+        opts = _request_options(b.get("options"), catalog(c, product))
         if opts is None:
             return _fail(h, 400, "options must be a list of up to 20 different options from the request form")
         rid = "REQ-" + "".join(secrets.choice(CODE_ALPHABET) for _ in range(6))
-        c.execute("INSERT INTO lic_requests(id, ts, name, email, org_name, note, secret_hash, options) VALUES(?,?,?,?,?,?,?,?)", (rid, _now(), name, email, org_name, note, _thash(secret), json.dumps(opts)))
+        c.execute("INSERT INTO lic_requests(id, ts, name, email, org_name, note, secret_hash, product, options) VALUES(?,?,?,?,?,?,?,?,?)", (rid, _now(), name, email, org_name, note, _thash(secret), product, json.dumps(opts)))
         store_audit(c, name, "lic.request", None, rid)
-        asked = _asked_for(c, opts)
-        _event(c, "request", None, f"{name} <{email}> asks for access for {org_name}. Request {rid}." + (f" Asked for: {asked}." if asked else "") + (f" Note: {note}" if note else ""), f"Hermit access request: {org_name}")
+        asked = _asked_for(c, opts, product)
+        _event(c, "request", None, f"{name} <{email}> asks for access to {pname(product)} for {org_name}. Request {rid}." + (f" Asked for: {asked}." if asked else "") + (f" Note: {note}" if note else ""), f"{pshort(product)} access request: {org_name}")
     return _reply(h, 201, {"request_id": rid, "poll_secret": secret})
 
 
@@ -688,7 +745,7 @@ def _org_row(c, org_id: str, now: int | None = None) -> dict | None:
     return {"org_id": org_id, "org_name": o["name"], "region": o["region"], "state": state, "reason": reason, "trial_ends": lic["trial_ends"], "paid_until": lic["paid_until"],
             "suspended": bool(lic["suspended"]), "limits": _limits_of(lic), "used": _used(c, org_id, now), "price_cents": lic["price_cents"], "price_period": lic["price_period"],
             "currency": lic["currency"], "next_charge": lic["next_charge"], "balance_cents": bal, "installs": inst[0], "last_seen": inst[1], "pay_note": lic["pay_note"],
-            "contact_email": lic["contact_email"], "contact_name": lic["contact_name"], "features": features_of(lic), "engine": lic["engine"], "setup": lic["setup"]}
+            "contact_email": lic["contact_email"], "contact_name": lic["contact_name"], "features": features_of(lic), "engine": lic["engine"], "setup": lic["setup"], "product": product_of(lic)}
 
 
 def admin_get(h, p: str) -> None:
@@ -701,7 +758,8 @@ def admin_get(h, p: str) -> None:
             orgs = [_org_row(c, r["id"]) for r in c.execute("SELECT id FROM orgs ORDER BY name").fetchall()]
             unread = c.execute("SELECT COUNT(*) FROM lic_events WHERE read=0").fetchone()[0]
             return h._json(200, {"orgs": orgs, "self_signup": self_signup(c), "events_unread": unread, "default_features": default_features(c), "feature_keys": list(config.FEATURE_KEYS),
-                               "default_engine": default_engine(c), "engine_keys": list(config.ENGINE_KEYS), "default_limits": list(config.DEFAULT_LIMITS), "trial_days": config.TRIAL_DAYS})
+                               "default_engine": default_engine(c), "engine_keys": list(config.ENGINE_KEYS),
+                               "products": {k: {"name": v["name"], "feature_keys": list(v["features"]), "engine_keys": list(v["engines"]), "default_features": default_features(c, k), "default_engine": default_engine(c, k)} for k, v in config.PRODUCTS.items()}, "default_limits": list(config.DEFAULT_LIMITS), "trial_days": config.TRIAL_DAYS})
         if p == "/api/license/admin/ledger":
             org = _org_row(c, q.get("org_id", ""))
             if not org:
@@ -709,15 +767,17 @@ def admin_get(h, p: str) -> None:
             rows = c.execute("SELECT id, ts, kind, amount_cents, label, actor FROM lic_ledger WHERE org_id=? ORDER BY id DESC", (org["org_id"],)).fetchall()
             return h._json(200, {"org_id": org["org_id"], "balance_cents": org["balance_cents"], "currency": org["currency"], "entries": [dict(r) for r in rows]})
         if p == "/api/license/admin/requests":
-            rows = c.execute("SELECT id, ts, name, email, org_name, note, status, decided_ts, org_id, code, options FROM lic_requests ORDER BY ts DESC").fetchall()
+            rows = c.execute("SELECT id, ts, name, email, org_name, note, status, decided_ts, org_id, code, product, options FROM lic_requests ORDER BY ts DESC").fetchall()
             out = []
             for r in rows:
                 d = dict(r)
+                d["product"] = product_of(d["product"])
+                ck = {k for k, _, _, _ in CATALOGS[d["product"]]}
                 try:
-                    d["options"] = [k for k in json.loads(d["options"] or "[]") if k in CATALOG_KEYS]
+                    d["options"] = [k for k in json.loads(d["options"] or "[]") if k in ck]
                 except ValueError:
                     d["options"] = []
-                d.update(_price_hint(c, d["options"]))
+                d.update(_price_hint(c, d["options"], d["product"]))
                 if d["status"] == "pending" and d["org_id"]:
                     d["status"] = "reviewing"                      # approved without a setup: the organisation waits for the master's setup (route 7 still answers pending)
                 if d["code"]:
@@ -727,7 +787,10 @@ def admin_get(h, p: str) -> None:
                 out.append(d)
             return h._json(200, {"requests": out})
         if p == "/api/license/admin/options":
-            return h._json(200, catalog(c))
+            prod = q.get("product") or "hermit"
+            if prod not in config.PRODUCTS:
+                return h._err(400, "Unknown product")
+            return h._json(200, {"product": prod, **catalog(c, prod)})
         if p == "/api/license/admin/events":
             rows = c.execute("SELECT id, ts, kind, org_id, text, read FROM lic_events ORDER BY id DESC LIMIT 200").fetchall()
             unread = c.execute("SELECT COUNT(*) FROM lic_events WHERE read=0").fetchone()[0]
@@ -776,22 +839,25 @@ def admin_post(h, p: str) -> None:
             if p == "/api/license/admin/settings":
                 if "self_signup" not in b and "default_features" not in b and "default_engine" not in b:
                     return h._err(400, "Nothing to change")
-                if "default_engine" in b and b["default_engine"] not in config.ENGINE_KEYS:
-                    return h._err(400, "default_engine must be one of: " + ", ".join(config.ENGINE_KEYS))
+                prod = b.get("product", "hermit")
+                if prod not in config.PRODUCTS:
+                    return h._err(400, "Unknown product")
+                if "default_engine" in b and b["default_engine"] not in ekeys(prod):
+                    return h._err(400, "default_engine must be one of: " + ", ".join(ekeys(prod)))
                 if "self_signup" in b and not isinstance(b["self_signup"], bool):
                     return h._err(400, "self_signup must be true or false")
-                feats = _feature_changes(b["default_features"]) if "default_features" in b else None
+                feats = _feature_changes(b["default_features"], prod) if "default_features" in b else None
                 if "self_signup" in b:
                     c.execute("INSERT INTO lic_settings(key, value) VALUES('self_signup', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", ("1" if b["self_signup"] else "0",))
                     store_audit(c, me, "lic.self_signup", None, "on" if b["self_signup"] else "off")
                 if feats is not None:
-                    new = {**default_features(c), **feats}
-                    c.execute("INSERT INTO lic_settings(key, value) VALUES('default_features', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (json.dumps(new),))
+                    new = {**default_features(c, prod), **feats}
+                    c.execute("INSERT INTO lic_settings(key, value) VALUES(?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (_skey("default_features", prod), json.dumps(new)))
                     store_audit(c, me, "lic.default_features", None, _feature_text(feats))
                 if "default_engine" in b:
-                    c.execute("INSERT INTO lic_settings(key, value) VALUES('default_engine', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (b["default_engine"],))
+                    c.execute("INSERT INTO lic_settings(key, value) VALUES(?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (_skey("default_engine", prod), b["default_engine"]))
                     store_audit(c, me, "lic.default_engine", None, b["default_engine"])
-                return h._json(200, {"self_signup": self_signup(c), "default_features": default_features(c), "default_engine": default_engine(c)})
+                return h._json(200, {"self_signup": self_signup(c), "default_features": default_features(c, prod), "default_engine": default_engine(c, prod)})
             if p == "/api/license/admin/revoke-install":
                 org_id, pre = str(b.get("org_id") or ""), str(b.get("token_prefix") or "")
                 if not re.fullmatch(r"[0-9a-f]{6,64}", pre):
@@ -809,11 +875,11 @@ def admin_post(h, p: str) -> None:
     return h._err(404, "Not found")
 
 
-def _feature_changes(v) -> dict:
+def _feature_changes(v, product: str = "hermit") -> dict:
     """The `features` object of a request: only known keys, only true or false."""
     if not isinstance(v, dict) or not v:
         raise ValueError("features must be an object of option keys with true or false")
-    bad = [k for k in v if k not in config.FEATURE_KEYS]
+    bad = [k for k in v if k not in fkeys(product)]
     if bad:
         raise ValueError("unknown option: " + ", ".join(sorted(str(k)[:30] for k in bad)))
     if any(not isinstance(x, bool) for x in v.values()):
@@ -855,13 +921,13 @@ def _admin_set(h, c, me: str, b: dict) -> None:
                 upd["limit_" + k] = _int_or_none(lm[k], f"limits.{k} must be a whole number or null")
     changed_features = None
     if "features" in b:
-        changed_features = _feature_changes(b["features"])
+        changed_features = _feature_changes(b["features"], lic)
         have = features_of(lic)
         changed_features = {k: v for k, v in changed_features.items() if have[k] != v}      # only what really changes is written and audited
         upd["features"] = json.dumps({**have, **changed_features})
     if "engine" in b:
-        if b["engine"] not in config.ENGINE_KEYS:
-            raise ValueError("engine must be one of: " + ", ".join(config.ENGINE_KEYS))
+        if b["engine"] not in ekeys(lic):
+            raise ValueError("engine must be one of: " + ", ".join(ekeys(lic)))
         if b["engine"] != lic["engine"]:
             upd["engine"] = b["engine"]
     if "price_cents" in b:
@@ -929,12 +995,12 @@ def _parse_setup(lic, sp) -> dict:
     if bad:
         raise ValueError("unknown setup field: " + ", ".join(sorted(str(k)[:30] for k in bad)))
     engine = sp.get("engine", lic["engine"])
-    if engine not in config.ENGINE_KEYS:
-        raise ValueError("engine must be one of: " + ", ".join(config.ENGINE_KEYS))
+    if engine not in ekeys(lic):
+        raise ValueError("engine must be one of: " + ", ".join(ekeys(lic)))
     feats = features_of(lic)
     if "features" in sp:
         if sp["features"] != {}:
-            feats = {**feats, **_feature_changes(sp["features"])}
+            feats = {**feats, **_feature_changes(sp["features"], lic)}
     limits = _limits_of(lic)
     if "limits" in sp:
         if not isinstance(sp["limits"], dict) or any(k not in dict(WINDOWS) for k in sp["limits"]):
@@ -967,12 +1033,12 @@ def _apply_setup(c, org_id: str, v: dict, now: int) -> None:
 def _setup_text(lic, now: int) -> str:
     """The plain lines for the customer's mail: what they may use, the caps, the trial and the price. Never the reader and never an internal note."""
     f = features_of(lic)
-    off = [FEATURE_LABELS[k] for k in config.FEATURE_KEYS if not f[k] and k != "teach" and k not in config.OFF_BY_DEFAULT]   # `teach` is the owner's own switch, not a function the customer chose; Phantom is a separate app with its own line, never counted as off
+    keys = [k for k in fkeys(lic) if k != "teach"]            # `teach` is the owner's own switch, not a function the customer chose
+    lab = {**FEATURE_LABELS, **{k: l for k, l, _, _ in CATALOGS[product_of(lic)]}}      # the names the customer saw on the request form
+    off = [lab[k] for k in keys if not f[k]]
     caps = " / ".join("no cap" if lic["limit_" + k] is None else str(lic["limit_" + k]) for k, _ in WINDOWS)
-    on = [FEATURE_LABELS[k] for k in config.FEATURE_KEYS if f[k] and k != "teach" and k not in config.OFF_BY_DEFAULT]
+    on = [lab[k] for k in keys if f[k]]
     lines = ["Functions: all." if not off else ("Functions: all except " + ", ".join(off) + ".") if len(off) <= len(on) else ("Functions: " + ", ".join(on) + ".")]   # the shorter list reads better
-    if f["phantom"]:
-        lines.append(f"Felixa Phantom: {config.PHANTOM_LINK}" if config.PHANTOM_LINK else "Felixa Phantom is part of your plan.")
     lines.append(f"Analyses per 7 / 30 / 365 days: {caps}.")
     if lic["trial_ends"]:
         lines.append(f"Trial until {time.strftime('%Y-%m-%d', time.gmtime(lic['trial_ends']))}.")
@@ -986,13 +1052,13 @@ def _release(c, me: str, org_id: str, to: str, who: str, now: int) -> tuple[str,
     code, exp = _make_code(c, org_id, 5)
     org_name = c.execute("SELECT name FROM orgs WHERE id=?", (org_id,)).fetchone()["name"]
     lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
-    how = (f"Open the app: {config.APP_LINK}\nThen choose \"I have a code\" and enter it.\n" if config.APP_LINK
-           else "Open the app, choose \"I have a code\" and enter it.\n")
-    body = (f"Hello {who},\n\nYour access to Felixa Hermit for {org_name} is approved.\nYour code: {code}\nIt is valid for {CODE_DAYS} days.\n"
+    link = config.PHANTOM_APP_LINK if product_of(lic) == "phantom" else config.APP_LINK
+    how = (f"Open the app: {link}\nThen choose \"I have a code\" and enter it.\n" if link else "Open the app, choose \"I have a code\" and enter it.\n")
+    body = (f"Hello {who},\n\nYour access to {pname(lic)} for {org_name} is approved.\nYour code: {code}\nIt is valid for {CODE_DAYS} days.\n"
             + how + "\n" + _setup_text(lic, now) + "\n\n"
             "If anything does not work, reply to this e-mail.\n\nBest regards,\nThe Felixa Health team\n")
     if to:
-        _mail(to, "Your Felixa Hermit access is approved", body, "license_code")
+        _mail(to, f"Your {pname(lic)} access is approved", body, "license_code")
     return code, exp
 
 
@@ -1036,12 +1102,12 @@ def _admin_decide(h, c, me: str, b: dict) -> None:
         if not name:
             raise ValueError("org_name must be 1 to 80 characters")
         if "setup" not in b:
-            org_id = _new_org(c, name, "EU", "Main", r["email"].lower(), r["name"], hold=True)
+            org_id = _new_org(c, name, "EU", "Main", r["email"].lower(), r["name"], hold=True, product=r["product"])
             c.execute("UPDATE lic_requests SET org_id=? WHERE id=?", (org_id, rid))        # the request stays 'pending' for the person asking; the owner list shows it as reviewing
             store_audit(c, me, "lic.request_hold", org_id, rid)
             _event(c, "setup", org_id, f"{name} waits for setup (reader, functions, caps and fees). Request {rid}.", None)
             return h._json(200, {"request_id": rid, "status": "reviewing", "org_id": org_id, "released": False})
-        org_id = _new_org(c, name, "EU", "Main", r["email"].lower(), r["name"])
+        org_id = _new_org(c, name, "EU", "Main", r["email"].lower(), r["name"], product=r["product"])
         lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
         sp = _parse_setup(lic, b["setup"])
     if sp is not None:

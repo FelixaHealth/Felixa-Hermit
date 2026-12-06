@@ -61,7 +61,7 @@ The dashboard doubles as the **master**: people who use the Hermit app can agree
 | `HERMIT_MASTER_EMAIL` | where master notices go | `play@felixagaming.com` |
 | `HERMIT_MAIL_FROM` | sender | the master e-mail |
 | `HERMIT_APP_LINK` | the address a customer opens the app at (https, or http on this computer); it goes into the approval mail. Include `?master=<master address>` if the app needs it. Empty: the mail has no link line | empty |
-| `HERMIT_PHANTOM_LINK` | the address a customer opens Felixa Phantom at (same rules as `HERMIT_APP_LINK`). The approval mail names it when Phantom is on for the organisation. Empty: the mail says "Felixa Phantom is part of your plan." and nothing more | empty |
+| `HERMIT_PHANTOM_APP_LINK` | the address a customer opens Felixa Phantom at (same rules as `HERMIT_APP_LINK`); it goes into the approval mail of a Phantom organisation. Empty: the mail has no link line | empty |
 | `HERMIT_SMTP_HOST`, `_PORT` (587), `_USER`, `_PASS`, `_TLS` (`starttls`, `ssl` or `none`) | real mail; unset means outbox mode | unset |
 
 **Mail.** Plain-text mails, short. Three kinds: a notice to you when someone agrees or stops sharing (time, install ID, terms version and counts, no personal data), and the invite mail for a rater (rater ID, the 72-hour link, one paragraph on the work, the confidentiality line). With no `HERMIT_SMTP_HOST` the mailer is in **outbox mode**: each mail is written as a file under `data/outbox/` (folder mode 0700) and listed in Teach, Data, Outbox, with Copy buttons and a Clear button. Nothing is lost and nothing is sent. To send for real, set the SMTP variables, with no code change:
@@ -102,18 +102,20 @@ Contract: `docs/SETUP_GATE_API.md`. A website request gets nothing until you hav
 
 ### Request form options, price list, and what a customer never reads
 Contract: `docs/REQUEST_OPTIONS_API.md`.
-- **Price list** (owner page, "Price list" card): the 13 options a person can ask for (every function except the owner's own "sharing chats" switch) plus Felixa Phantom, each with Offered on the form, a price and a period (per month, per year, one time). **No price is built in: a fresh master has none and every option reads "Included".** New analysis is part of every plan and has no price. One currency for the list (`EUR` until you change it). Saving asks first and says the list is public. API: `GET`/`POST /api/license/admin/options` (owner only, audited as `lic.options`).
+- **Price list** (owner page, "Price list" card): the options a person can ask for (every function of the product except the owner's own "sharing chats" switch; on the Hermit list also the Felixa Phantom product row), one list per product, each with Offered on the form, a price and a period (per month, per year, one time). **No price is built in: a fresh master has none and every option reads "Included".** New analysis is part of every plan and has no price. One currency for the list (`EUR` until you change it). Saving asks first and says the list is public. API: `GET`/`POST /api/license/admin/options` (owner only, audited as `lic.options`).
 - **Public list for the forms:** `GET /api/license/options` (no sign-in, CORS and a per-address limit like the request route): only the offered options with label, one-line description, `included` and the price. Nothing in it names a reader, a model or an internal note.
 - **A request carries the choice:** `POST /api/license/request` takes an optional `options` list of option keys (no duplicates, only offered keys, `analysis` ignored, otherwise 400). The owner list shows what was asked and the price-list total. The "Hermit access request" notice to you lists it too.
-- **Approve** opens the setup dialog with the functions the person chose ticked (plus New analysis); the price is not filled in, the total is a hint next to it. Felixa Phantom is a normal switch now (see below), so a request that ticks it opens the dialog with it ticked.
+- **Approve** opens the setup dialog with the functions the person chose ticked (plus New analysis); the price is not filled in, the total is a hint next to it. A request that ticks the Felixa Phantom row shows a note in the dialog, not a switch.
 - **What a customer reads:** the approval mail has the code, the link (`HERMIT_APP_LINK`), the functions, the caps, the trial and the price, then a reply line and a sign-off. It never names the reader, never says how charges are made, and has no internal heading. `GET /api/license/config` has no internal sentence either.
 - **Old databases** gain `lic_requests.options` (`[]`) on first use.
 - **Tests:** `python3 -m unittest tests.test_request_options`.
 
-### Felixa Phantom on this Master
-Contract: `docs/PHANTOM_LICENSING.md`. Phantom is a second client of this Master: same routes, same code, same organisation.
-- **`phantom` is a switch that is off by default** for every organisation, new and old: a fresh default, an old database row (NULL features) and a stored object that lacks the key all mean off. Every other switch still defaults to on. The owner turns it on in the setup dialog, the organisation panel, or the master default; the Options column then adds "Phantom on".
-- **Status and routes:** `features.phantom` (true or false) is in the status of route 4 and in every answer that carries status fields. Routes 1 to 14 are otherwise unchanged. The Hermit app ignores the key.
-- **The approval mail** never counts Phantom as a function that is off. When Phantom is on it adds one line: `Felixa Phantom: <HERMIT_PHANTOM_LINK>`, or "Felixa Phantom is part of your plan." when the link is not set.
-- **Tests:** `python3 -m unittest tests.test_phantom_switch`.
+### Felixa Phantom on this Master (product dimension)
+Contracts: `docs/PHANTOM_LICENSING.md`, `docs/REQUEST_OPTIONS_API.md`. Every organisation and every request belongs to a product, `hermit` or `phantom` (`config.PRODUCTS`); a code opens only its own product. Phantom is **not** a switch of a Hermit organisation.
+- **Options and price list are per product.** Each product has its own catalogue (its feature keys without `teach`) and its own price list, saved under `options_catalog` (Hermit) and `options_catalog:phantom`. `GET /api/license/options?product=phantom` (default hermit, unknown 400) is the public list; `GET` and `POST /api/license/admin/options` take `product`. On the Hermit list Felixa Phantom is a **product row**: it has a price like any option, but ticking it is only a note for you (it has its own request page and licence).
+- **A request's `options` are checked against the catalogue of that request's product.** The owner list, the owner notice and the price hint use that product's list.
+- **Owner page:** request, waiting and organisation rows show the product; the setup dialog, the organisation panel and the default editor use that product's switches and readers; the default editor and the Price list card have a product selector.
+- **The approval mail** says "Your access to Felixa Phantom for ..." for Phantom. The link line comes from `HERMIT_APP_LINK` (Hermit) or `HERMIT_PHANTOM_APP_LINK` (Phantom); with none set there is no link line. No reader, no internal note.
+- **Tests:** `python3 -m unittest tests.test_request_options tests.test_phantom_product tests.test_product_options`.
+
 

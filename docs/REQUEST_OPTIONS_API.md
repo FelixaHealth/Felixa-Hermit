@@ -27,27 +27,29 @@ Items, in this order, with the plain label shown to the customer and a one-line 
 | `chat` | Felixa Chat | Talk through a chat with Felixa. |
 | `phantom` | Felixa Phantom | The second Felixa app. |
 
+**Per product.** The table is the catalogue of the Hermit product. Felixa Phantom has its own catalogue (`analysis`, `upload`, `tracks`, `highrisk`, `pdf`, with plain labels such as Track graphs, High Risk and PDF reports). Each product's catalogue is its feature keys (`config.PRODUCTS`) without `teach`. The `phantom` row of the Hermit catalogue is a **product row** (`kind` "product"): it is NOT a feature switch of a Hermit organisation (there is no `features.phantom`); Felixa Phantom is its own product with its own request page and licence.
+
 `teach` ("Sharing chats for training") is not an option a customer picks: it stays in the owner's switches and is not in the catalogue. `analysis` is always included and not selectable. "Deciphier" is the product's own spelling (the app uses it): keep it everywhere.
 
 Each item has, set by the owner:
 - `offered` (bool, default true): shown on the request form.
 - `price_cents` (int >= 0, or null = "Included"), `period` (`month` | `year` | `once`, null when `price_cents` is null).
-A single `currency` (3 letters, default `USD`) applies to the list. Stored in `lic_settings` as JSON under `options_catalog`; missing = all offered, all included.
+A single `currency` (3 letters, default `USD`) applies to the list. Stored in `lic_settings` as JSON under `options_catalog` (Hermit) and `options_catalog:phantom` (Phantom), the same `_skey` rule as the other per-product settings; missing = all offered, all included. A price list is per product.
 
 ## 2. Public read (no sign-in, same rate limit and CORS as route 6)
-`GET /api/license/options` -> 200 `{"currency":"USD","items":[{"key","label","description","kind":"function"|"product","included":bool,"price_cents":int|null,"period":str|null}, ...]}`. Only `offered` items. `included` is true when `price_cents` is null or 0 (zero shows as "Included" too). 404 while the licence layer is off, like the other routes.
+`GET /api/license/options[?product=hermit|phantom]` (default hermit, unknown product 400) -> 200 `{"currency":"USD","items":[{"key","label","description","kind":"function"|"product","included":bool,"price_cents":int|null,"period":str|null}, ...]}`. Only `offered` items. `included` is true when `price_cents` is null or 0 (zero shows as "Included" too). 404 while the licence layer is off, like the other routes.
 
 ## 3. The request carries the choice
-`POST /api/license/request` body gains optional `"options": ["live","predictive","phantom"]`: a list of catalogue keys, no duplicates, at most 20, `analysis` ignored, unknown or not-offered key -> 400 `{"error": ...}`, nothing stored. Stored on the request (`lic_requests.options`, JSON text, lazy migration, old rows = `[]`). Without `options` nothing changes. The note and everything else stay as they are.
+`POST /api/license/request` body gains optional `"options": ["live","predictive","phantom"]`: a list of catalogue keys, no duplicates, at most 20, `analysis` ignored, unknown or not-offered key **of that request's product** (the `product` of the same body, default hermit) -> 400 `{"error": ...}`, nothing stored. Stored on the request (`lic_requests.options`, JSON text, lazy migration, old rows = `[]`). Without `options` nothing changes. The note and everything else stay as they are.
 
 ## 4. The owner sees it and decides
 - Owner request list (`GET /api/license/admin/requests`) rows gain `options` (list of keys) and `price_hint_cents` (sum of the chosen items that have a price, in the list currency, null when none is priced) with `price_hint_note` when periods differ ("mixed periods").
-- The setup dialog ("Approve") opens with the functions the person chose ticked (plus `analysis`), everything else off, when the request has `options`; with no `options` it opens as today (defaults). A line above the switches reads "Asked for: ..." (labels). `phantom` is a normal switch now (off by default, see docs/PHANTOM_LICENSING.md): a request that includes it opens the dialog with it ticked, like any other choice, and there is no separate Phantom note. The dialog also shows the price-list total as a hint next to the price field; it does **not** fill the price.
+- The setup dialog ("Approve") opens with the functions the person chose ticked (plus `analysis`), everything else off, when the request has `options`; with no `options` it opens as today (defaults). A line above the switches reads "Asked for: ..." (labels). Product rows are not switches: a request that includes the Hermit catalogue's `phantom` row shows "Also asked for Felixa Phantom: it has its own request page and licence." and ticks nothing for it, and the price hint still counts it. The dialog, the organisation panel and the default editor use the request's or organisation's product (its own functions and its own readers), and rows show the product. like any other choice, and there is no separate Phantom note. The dialog also shows the price-list total as a hint next to the price field; it does **not** fill the price.
 - The owner mail "Hermit access request" lists the chosen options and the hint.
 - Approval and confirm work exactly as in docs/SETUP_GATE_API.md; the owner stays the authority and can tick anything.
 
 ## 5. Price list editor (owner only)
-`GET /api/license/admin/options` -> `{"currency","items":[{"key","label","description","offered","price_cents","period"}]}` (every catalogue item, offered or not). `POST /api/license/admin/options` body `{"currency":"EUR","items":{"live":{"offered":true,"price_cents":1500,"period":"month"}, ...}}` (items left out keep their value; `price_cents:null` clears the price; bad key, price, period or currency -> 400, nothing saved; owner only, CSRF like the other admin routes; audited as `lic.options`; the confirm names that the list is public). Owner page: a "Price list" card on `licences.html` with one row per item (Offered checkbox, price in major units, period select), the currency, and Save; it states "Shown to everyone on the request form."
+`GET /api/license/admin/options[?product=...]` -> `{"product","currency","items":[{"key","label","description","offered","price_cents","period"}]}` (every catalogue item, offered or not). `POST /api/license/admin/options` body `{"product":"hermit","currency":"USD","items":{"live":{"offered":true,"price_cents":1500,"period":"month"}, ...}}` (items left out keep their value; `price_cents:null` clears the price; bad key, price, period or currency -> 400, nothing saved; owner only, CSRF like the other admin routes; audited as `lic.options`; the confirm names that the list is public). Owner page: a "Price list" card on `licences.html` with one row per item (Offered checkbox, price in major units, period select), the currency, and Save; it states "Shown to everyone on the request form."
 
 ## 6. The forms (all three show the same list)
 Website `site/hermit/index.html`, the app loader `hermit-app/loader/index.html` and the in-app request dialog in `hermit-app/index.html` (the "ask for access" step, not the self sign-up trial):
@@ -72,17 +74,16 @@ After this change the mail reads (link line only when `HERMIT_APP_LINK` is set):
 ```
 Hello {who},
 
-Your access to Felixa Hermit for {org} is approved.
+Your access to {Felixa Hermit|Felixa Phantom} for {org} is approved.
 Your code: {code}
 It is valid for {days} days.
-Open the app: {link}
+Open the app: {link}                 ({link} is HERMIT_APP_LINK for a Hermit organisation and HERMIT_PHANTOM_APP_LINK for a Phantom one; with none set the two lines read "Open the app, choose \"I have a code\" and enter it.")
 Then choose "I have a code" and enter it.
 
 Functions: all except A, B.        (or "Functions: all.")
-Felixa Phantom: {phantom link}     (only when Phantom is on for the organisation: this line when HERMIT_PHANTOM_LINK is set, else "Felixa Phantom is part of your plan."; never counted in "all except")
 Analyses per 7 / 30 / 365 days: a / b / c.
 Trial until {date}.
-Price: 49.00 EUR per month.        (only when a price is set; never the word "invoiced")
+Price: 49.00 USD per month.        (only when a price is set; never the word "invoiced")
 
 If anything does not work, reply to this e-mail.
 
@@ -140,3 +141,14 @@ No heading, no reader line, no "invoiced by hand".
 **Checks**: `neutral_wording_check.js` is a walk over the surfaces above for each reader key; it walks what a script can reach, it is not a proof about every string in the file (items 2 to 4 are outside it). Its wizard Run-step part is weak: it asserts the text it can reach and does not prove the step was reached.
 
 **Unverified**: real claude.ai (`window.claude`) and a real engine (a mock reader and a stand-in engine page are used), real phones and Safari (Chromium only), screen readers (roles, labels and keyboard are checked, a screen reader was not run), the loader's service worker with the options call on a real host.
+
+### Notes from the build (reconciliation)
+Merged `origin/main` (PR #99, the product dimension) into this branch and made everything here product-aware. The owner accepted the product design, so it replaces the earlier `phantom` feature switch (section 1, 4 and 8 above are updated to say so).
+- **Removed:** `phantom` from `config.FEATURE_KEYS`, `OFF_BY_DEFAULT`, `HERMIT_PHANTOM_LINK`, the 15th owner switch, the "Felixa Phantom: link" mail line and `tests/test_phantom_switch.py`. `tests/test_license.py` is back to what main has (its `ON()` helper and the 15-key lists were only for the switch).
+- **Per product:** `CATALOGS` (`licensing.py`), `catalog(c, product)`, `_save_catalog` (body key `product`), `_price_hint`/`_asked_for` take the product, `GET /api/license/options?product=` and the admin pair take `product`, request `options` are checked against the request's own product, owner list rows carry `product`. Saving answers `{"product", "currency", "items"}`.
+- **Phantom catalogue** (labels and descriptions written here, no reader word): New analysis, Upload chats, Track graphs, High Risk, PDF reports.
+- **Hermit's `phantom` product row** stays on the Hermit forms as a checkbox row with a price; ticking it only stores a note in `options`. Nothing creates a Phantom licence from a Hermit request: the person asks on the Phantom page (`site/phantom`), which now has the same options list with the Phantom prices and sends `product:'phantom'`.
+- **Mail per product:** subject and first line name the product; the link comes from `HERMIT_APP_LINK` or the new `HERMIT_PHANTOM_APP_LINK`; no link line when unset.
+- **Owner page:** product column, product text in request and waiting rows, per-product switches and readers in the dialog, the organisation panel and the default editor, product selectors on the default editor and the Price list card, "Also asked for Felixa Phantom" note.
+- **Changed in #99's code:** `READER_NAMES` (deleted: it only fed the customer mail), the `_setup_text`/`_release` mail text, `request_access` (adds `options` next to `product`), `admin_get` requests (selects `options` too) and the `site/phantom` page (options list) and `site/assets/site.css` (a header rule so the Phantom page does not scroll sideways at 375 px; the version of the link in both pages is bumped to `20261206a`).
+- **Tests:** `owner-dashboard/tests/test_product_options.py` (17); `site/phantom_page_check.js` (8) is a Playwright check of the Phantom page and of the Hermit page against a fake master.
