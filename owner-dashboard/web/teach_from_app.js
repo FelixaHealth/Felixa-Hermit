@@ -30,15 +30,15 @@
         if (app) { const { id, cancel, ...counts } = j; try { ev.source.postMessage({ type: "hermit-teach-done", ...counts }, ev.origin); } catch (e) { /* the app tab was closed */ } }
         return;
       }
-      if (j.state === "failed") throw new Error(j.error || "The readers could not finish.");
+      if (j.state === "failed") throw new Error(j.error || "Hermit could not finish.");
       if (j.state === "cancelled") throw new Error(j.error || "The import was cancelled.");
-      const text = app ? "Waiting for Claude's readings (reader A: " + (j.a_done || 0) + " of " + (j.windows || "?") + " windows, reader B: " + (j.b_done || 0) + ") ..." : "Reading windows: " + (j.a_done || 0) + " of " + (j.windows || "?") + " by reader A, " + (j.b_done || 0) + " by reader B ...";
+      const text = app ? "Hermit is reading: " + (j.a_done || 0) + " of " + (j.windows || "?") + " windows ..." : "Reading windows: " + (j.a_done || 0) + " of " + (j.windows || "?") + " by reader A, " + (j.b_done || 0) + " by reader B ...";
       say(text);
       back(ev, { state: "reading", job: j });
       if (app && j.step !== "waiting_claude") { try { ev.source.postMessage({ type: "hermit-teach-progress", text }, ev.origin); } catch (e) { /* closed */ } }
       await new Promise((k) => setTimeout(k, 1000));
     }
-    throw new Error("The readers took too long.");
+    throw new Error("This took too long.");
   }
   async function start(ev, m) {
     if (busy) return; busy = true;
@@ -69,7 +69,7 @@
           await new Promise((k) => setTimeout(k, 5000));
           if (!waitingFor) return;
           const j = await call("/api/teach/upload/" + b.job_id);
-          if (j.state === "failed" || j.state === "cancelled") { const w = waitingFor; waitingFor = null; w.reject(new Error(j.error || (j.state === "cancelled" ? "The import was cancelled." : "The readers could not finish."))); return; }
+          if (j.state === "failed" || j.state === "cancelled") { const w = waitingFor; waitingFor = null; w.reject(new Error(j.error || (j.state === "cancelled" ? "The import was cancelled." : "Hermit could not finish."))); return; }
         }
       })();
       watch.catch(() => {});

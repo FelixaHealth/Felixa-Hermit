@@ -75,7 +75,7 @@ class FromApp(U.Upload):
     def test_errors_say_what_is_wrong(self):
         owner = self.sign_in("owner@example.com", self.secret)
         FakeEngine.state.update(ollama=False)
-        j = self.go(owner, claude=False); self.assertEqual(j["state"], "failed"); self.assertIn("No AI reader", j["error"])
+        j = self.go(owner, claude=False); self.assertEqual(j["state"], "failed"); self.assertIn("No reader is available", j["error"])
         s, d, _ = self.post_app(owner, {"rights": True, "messages": [{"who": "A", "text": "hi", "at": None}] * 2})
         self.assertEqual(self.wait(d["job"], owner)["error"], "No chat in the file has 4 messages or more.")
 

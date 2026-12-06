@@ -125,7 +125,7 @@ def reason_of(e: BaseException) -> str:
     m = str(e)
     if isinstance(e, RuntimeError):
         if m.startswith("No chat in the file has") or m.startswith("The file has no messages"): return "no_windows"
-        if m.startswith("No AI reader"): return "no_reader"
+        if m.startswith("No reader is available"): return "no_reader"
         if "took too long" in m: return "engine_timeout"
         if "could not read a window" in m: return "engine_failed"
     return "error"

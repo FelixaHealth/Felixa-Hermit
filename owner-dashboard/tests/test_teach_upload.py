@@ -204,7 +204,7 @@ class Upload(unittest.TestCase):
     def test_no_ai_reader_is_an_error_in_plain_words(self):
         FakeEngine.state["ollama"] = False; FakeEngine.state["claude"] = False; owner = self.sign_in("owner@example.com", self.secret)
         j = self.wait(self.up(chat_file([(1, HOT)]), owner)[1]["job"], owner)
-        self.assertEqual(j["state"], "failed"); self.assertIn("No AI reader", j["error"]); self.assertEqual(TS.progress("x")["total"], 0)
+        self.assertEqual(j["state"], "failed"); self.assertIn("No reader is available", j["error"]); self.assertEqual(TS.progress("x")["total"], 0)
 
     def test_empty_or_unreadable_file_fails_cleanly(self):
         owner = self.sign_in("owner@example.com", self.secret)

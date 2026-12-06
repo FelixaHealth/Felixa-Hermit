@@ -47,7 +47,7 @@ const master = http.createServer((req, res) => {
     M.log.push({ path: u.pathname, body: b });
     if (u.pathname === '/api/teach/from-app') return okj(res, 200, { added: 3, differ: 1, reader_a: 'ollama', reader_b: 'claude', agreed_in_sample: 1, skipped: 1, duplicates: 0 });
     if (u.pathname === '/api/teach/from-app/begin') {
-      if (M.beginStatus !== 202) return bad(res, M.beginStatus, 'No AI reader is available. Start Ollama, or allow Claude, and try again.');
+      if (M.beginStatus !== 202) return bad(res, M.beginStatus, 'No reader is available right now. Try again later.');
       if (b.rights !== true || !Array.isArray(b.messages) || b.messages.length < 4) return bad(res, 400, 'rights and messages needed');
       const ms = b.messages.map(m => ({ who: WHO[m.who] || 'P9', text: String(m.text).replace(/sorry/gi, 'MASKED'), t: String(m.at || '').slice(11, 16) })), wins = [];
       for (let i = 0; i + 4 <= ms.length; i += M.windowSize) wins.push(ms.slice(i, Math.min(ms.length, i + M.windowSize)));
@@ -163,7 +163,7 @@ const waitDone = (page, re) => page.waitForFunction(r => new RegExp(r).test(docu
 
   await step('the master refusing at the start (no Ollama) is shown and nothing is sent to Claude', async () => {
     resetMaster({ beginStatus: 409 }); const p = await open(); await analysed(p);
-    await runApp(p); await waitDone(p, 'No AI reader is available'); eq((await p.evaluate(() => window.__prompts)).length, 0, 'Claude was asked');
+    await runApp(p); await waitDone(p, 'No reader is available'); eq((await p.evaluate(() => window.__prompts)).length, 0, 'Claude was asked');
     ok(!M.log.some(l => l.path.endsWith('/claude')), 'results sent'); ok(!(await p.locator('#pt-go').isDisabled()), 'button stuck'); await p.ctx.close();
   });
 

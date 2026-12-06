@@ -58,7 +58,7 @@ const listen = s => new Promise(r => s.listen(0, '127.0.0.1', () => r(s.address(
 
 
 const MSG = 'Reading chats is not available in this copy of Hermit. Open Hermit from the link in your approval e-mail, or contact us if you need help.';
-const READER_WORDS = /claude|anthropic|ollama|\bengine\b|\blogin\b|word rules|second reader|\bmac\b|run\.sh|terminal/i;
+const READER_WORDS = /claude|anthropic|ollama|\bengine\b|\blogin\b|word rules|second reader|\bmac\b|run\.sh|terminal|\bopus\b|\bsonnet\b|\bhaiku\b|\bgpt\b|openai|gemini|mistral|deepseek|\bgrok\b|\bAI reader\b|\bno AI\b|\bthe AI\b/i;
 /* ---------- helpers ---------- */
 const results = [];
 async function step(name, fn) {
@@ -84,7 +84,8 @@ async function open(engine, opts = {}) {            // a device that already bel
 const gom = async (p, withMaster = true) => { await p.goto(APP + (withMaster ? '/?master=' + encodeURIComponent(MASTER) : '/')); await p.waitForTimeout(1500); };
 const SAMPLE_TXT = SAMPLE;
 const seen = [];                                           // every piece of visible text that was checked, for the summary
-function clean(where, text) { const t = String(text || '').replace(/\s+/g, ' '); seen.push(where); const m = t.match(READER_WORDS); ok(!m, where + ' names or implies a reader ("' + (m && m[0]) + '"): ' + t.slice(Math.max(0, (m ? m.index : 0) - 60), (m ? m.index : 0) + 80)); }
+const DOC_WORDS = /claude|anthropic|ollama|\bengine\b|word rules|second reader|\bopus\b|\bsonnet\b|\bhaiku\b|\bgpt\b|openai|gemini|mistral|deepseek|\bgrok\b|\bAI reader\b|\bno AI\b|\bthe AI\b|\bAI was\b|\bAI read\b|by the AI|from the AI/i;   // the pages: a Mac helper page may say Mac and Terminal, they are about copying a file, not about the reader
+function clean(where, text, re = READER_WORDS) { const t = String(text || '').replace(/\s+/g, ' '); seen.push(where); const m = t.match(re); if (m && process.env.COLLECT) { const g = new RegExp(re.source, 'gi'); let x; while ((x = g.exec(t))) console.log('HIT  ' + where + ': ...' + t.slice(Math.max(0, x.index - 70), x.index + 90) + '...'); return; } ok(!m, where + ' names or implies a reader ("' + (m && m[0]) + '"): ' + t.slice(Math.max(0, (m ? m.index : 0) - 60), (m ? m.index : 0) + 80)); }
 async function visibleDialogs(p) { return p.evaluate(() => [...document.querySelectorAll('dialog[open]')].map(d => ({ id: d.id, text: d.innerText }))); }
 async function openSettings(p) { await p.click('#sbf-set'); await p.getByRole('menuitem', { name: 'Licence' }).click(); await p.locator('dialog#lc-set[open]').waitFor(); }
 async function analyse(p) { await p.evaluate(() => show('pmap')); await p.waitForTimeout(300); await p.setInputFiles('#pm-file', [SAMPLE_TXT]); await p.waitForTimeout(3500); }
@@ -134,6 +135,73 @@ async function analyse(p) { await p.evaluate(() => show('pmap')); await p.waitFo
     const t = await p.evaluate(() => document.body.innerText); const dlg = (await visibleDialogs(p)).map(d => d.text).join(' ');
     clean('wizard Run step', t.includes('Reading chats is not available') ? (dlg + ' ' + t.slice(t.indexOf('Reading chats is not available'), t.indexOf('Reading chats is not available') + 200)) : dlg); await p.ctx.close();
   });
+
+
+  /* ---------- the analysis wizard and the documentation pages, for a licensed customer (docs/REQUEST_OPTIONS_API.md, reader hidden) ---------- */
+  const HIDDEN_PAGES = ['man-run', 'man-fem', 'man-tem', 'man-map'];
+  async function wizardTo(p) {                       // opens the wizard on an uploaded sample chat; returns once the Source step is done
+    await p.evaluate(() => document.querySelector('#sbar .nvplus').click()); await p.waitForTimeout(700);
+    await p.locator('button:visible', { hasText: 'Uploaded' }).first().click(); await p.waitForTimeout(1200);
+    const upTab = p.locator('.so-tab[data-t="up"]'); if (await upTab.count()) { await upTab.first().click().catch(() => {}); await p.waitForTimeout(300); }
+    await p.locator('.so-opt', { hasText: 'Any chat file' }).first().click(); await p.waitForTimeout(800);
+    if (!(await p.locator('#fz-in').count())) return false;            // a copy that cannot read files shows the neutral text instead of a file input
+    await p.setInputFiles('#fz-in', [SAMPLE_TXT]); await p.waitForTimeout(1500); return true;
+  }
+  const tabsOf = p => p.evaluate(() => [...document.querySelectorAll('#flow .an-tab')].filter(b => getComputedStyle(b).display !== 'none').map(b => ({ label: b.getAttribute('aria-label'), n: (b.querySelector('.an-n') || {}).textContent, sel: b.getAttribute('aria-selected') === 'true' })));
+  const selTab = async p => (await tabsOf(p)).find(t => t.sel);
+  for (const key of ['claude_login', 'engine', 'engine_claude']) {
+    await step('wizard, reader ' + key + ': no Engine step, Next and Back skip it, the steps are numbered 1 to 4, nothing names a reader or a model, and a run starts', async () => {
+      site.eng = key === 'engine';
+      const p = await open(key); await gom(p); const loaded = await wizardTo(p);
+      let t = await tabsOf(p); eq(t.map(x => x.label), ['Source', 'Timeframe and volume', 'Sensitivity', 'Run'], 'the steps'); eq(t.map(x => x.n), ['1', '2', '3', '4'], 'the numbering');
+      const src = await p.evaluate(() => document.getElementById('flow').innerText); clean('wizard Source step', src);
+      if (!loaded) {                                      // the stand-in engine of this check is not a real one, so a file cannot be read here: only the neutral text and the tabs are checked
+        ok(src.includes('Reading chats is not available in this copy of Hermit.'), 'the Source step does not carry the neutral text: ' + src.slice(0, 300));
+        for (const name of ['Timeframe and volume', 'Sensitivity', 'Run']) { await p.getByRole('tab', { name }).click(); await p.waitForTimeout(300); clean('wizard step ' + name, await p.evaluate(() => document.getElementById('flow').innerText)); }
+        eq(p.errors, [], 'page errors'); await p.ctx.close(); site.eng = false; return;
+      }
+      await p.getByRole('tab', { name: 'Timeframe and volume' }).click(); await p.waitForTimeout(400);
+      clean('wizard Timeframe step', await p.evaluate(() => document.getElementById('flow').innerText));
+      await p.locator('#fl-nx').click(); await p.waitForTimeout(500); eq((await selTab(p)).label, 'Sensitivity', 'Next from Timeframe');
+      clean('wizard Sensitivity step', await p.evaluate(() => document.getElementById('flow').innerText));
+      await p.locator('#fl-bk').click(); await p.waitForTimeout(400); eq((await selTab(p)).label, 'Timeframe and volume', 'Back from Sensitivity');
+      await p.getByRole('tab', { name: 'Run' }).click(); await p.waitForTimeout(500);
+      const run = await p.evaluate(() => document.getElementById('flow').innerText); clean('wizard Run step', run); ok(!/Engine/i.test(run), 'the Run summary still lists an Engine row: ' + run.slice(0, 300));
+      await p.locator('#fl-nx').click(); await p.waitForTimeout(key === 'engine' ? 2500 : 5000);
+      const after = await p.evaluate(() => document.getElementById('flow').innerText); clean('wizard after the run started', after);
+      ok(/Running|Done|Did not finish/.test(after) && !/not available in this copy/.test(after), 'the run did not start: ' + after.slice(0, 300));
+      if (key !== 'engine') ok(/Done/.test(after), 'the run did not finish with the built-in reader: ' + after.slice(0, 300));
+      for (const d of await visibleDialogs(p)) clean('dialog ' + d.id, d.text);
+      eq(p.errors, [], 'page errors'); await p.ctx.close(); site.eng = false;
+    });
+  }
+  await step('the owner\'s own copy (no licence layer): the wizard keeps its Engine step and the manual pages are all there', async () => {
+    const p = await open(null, { mock: false }); await gom(p, false); await wizardTo(p);
+    eq((await tabsOf(p)).map(x => x.label), ['Source', 'Timeframe and volume', 'Engine', 'Sensitivity', 'Run'], 'the steps of an unlicensed copy');
+    for (const id of HIDDEN_PAGES) { await p.evaluate(i => show(i), id); await p.waitForTimeout(200); ok(await p.evaluate(() => document.querySelector('main > section:not(.hide)').id) !== 'overview', 'the page ' + id + ' is hidden for the owner'); }
+    eq(p.errors, [], 'page errors'); await p.ctx.close();
+  });
+  for (const key of ['claude_login', 'engine', 'engine_claude', undefined]) {
+    await step('documentation pages, reader ' + (key === undefined ? '(none sent)' : key) + ': the pages that explain the reading are hidden and refused, every page that stays names no reader', async () => {
+      const p = await open(key); await gom(p);
+      const ids = await p.evaluate(() => [...new Set([...document.querySelectorAll('#sbar .nv[data-s]')].map(b => b.dataset.s))]);
+      for (const id of HIDDEN_PAGES) {
+        ok(ids.includes(id), 'the page ' + id + ' is not in the menu');
+        eq(await p.evaluate(i => getComputedStyle(document.querySelector('#sbar .nv[data-s="' + i + '"]')).display, id), 'none', 'the menu entry of ' + id);
+        await p.evaluate(i => show(i), id); await p.waitForTimeout(250); eq(await p.evaluate(() => document.querySelector('main > section:not(.hide)').id), 'overview', 'show(' + id + ') goes to the start page');
+      }
+      let kept = 0;
+      for (const phase of (key === 'engine' ? ['demo'] : ['demo', 'after an analysis'])) {
+      if (phase !== 'demo') { await analyse(p); }
+      for (const id of ids.filter(i => !HIDDEN_PAGES.includes(i))) {
+        await p.evaluate(i => { try { show(i); } catch (e) { /* a page that is not in this plan is refused */ } }, id); await p.waitForTimeout(250);
+        const r = await p.evaluate(() => { const s = document.querySelector('main > section:not(.hide)'); if (!s) return null; const at = [...s.querySelectorAll('[title],[aria-label],[placeholder]')].filter(e => e.getClientRects().length).map(e => [e.getAttribute('title'), e.getAttribute('aria-label'), e.getAttribute('placeholder')].filter(Boolean).join(' ')).join(' | '); return { id: s.id, text: s.innerText, at }; });
+        if (!r) continue; kept++; clean('page ' + r.id + ' (' + phase + ')', r.text, DOC_WORDS); clean('page ' + r.id + ' (titles and labels, ' + phase + ')', r.at, DOC_WORDS);
+      }
+      }
+      ok(kept > 10, 'too few pages were walked: ' + kept); eq(p.errors, [], 'page errors'); await p.ctx.close();
+    });
+  }
 
   await browser.close(); master.close(); appServer.close();
   const failed = results.filter(r => !r.ok);
