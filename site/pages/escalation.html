@@ -1,0 +1,86 @@
+<!--slug: escalation--><!--title: The escalation model: FEM, TEM and DEM | Felixa Hermit--><!--desc: How Felixa Hermit reads a conversation. Five stages from quiet to breakdown, and three models: FEM for escalation, TEM for toxic wording, DEM for de-escalation. Plus High Risk, Traction and the marks on every chart.--><!--nav: escalation-->
+<section class="phero"><div class="wrap rv"><span class="eyebrow">The escalation model</span><h1>How a conversation <span class="grad">turns</span>, one message at a time.</h1>
+<p class="lead">Hermit rests on one idea. Conflict follows a path, and the path leaves marks in the messages before anyone loses their temper. Three models read those marks from three sides, and they share one scale.</p>
+<div class="cta"><a class="btn pri" href="#access" data-request>Request access</a><a class="btn ghost" href="#stages">Start with the five stages &darr;</a></div></div></section>
+
+<section id="stages" style="padding-top:40px"><div class="wrap">
+  <div class="sec-h rv"><span class="eyebrow">The scale</span><h2>Five stages, from quiet to breakdown.</h2>
+  <p class="lead">Every message gets a stage from S0 to S4. A stage reads the messages. It never gives a verdict on a person.</p></div>
+  <div class="grid" style="grid-template-columns:repeat(5,1fr);gap:12px" id="stagecards">
+    <div class="card rv" style="border-top:5px solid #8E8A7A"><div class="tag" style="background:#8E8A7A33;color:#CFC8B6">S0</div><h3>Quiet</h3><p>The baseline. Nothing to read yet.</p></div>
+    <div class="card rv d1" style="border-top:5px solid #FFE08A"><div class="tag">S1</div><h3>Tension</h3><p>The first sign of strain. A sharp question, a clipped answer, a mood that cools.</p></div>
+    <div class="card rv d2" style="border-top:5px solid #FFB347"><div class="tag" style="background:#FFB34722;color:#FFB347">S2</div><h3>Incident</h3><p>A hostile message. The first one marks I, the moment the chat gets a target.</p></div>
+    <div class="card rv d3" style="border-top:5px solid #FF7A3D"><div class="tag" style="background:#FF7A3D22;color:#FF7A3D">S3</div><h3>Escalation</h3><p>The hostility feeds itself. Replies hit back, and old grievances return.</p></div>
+    <div class="card rv d4" style="border-top:5px solid #F2402F"><div class="tag" style="background:#F2402F22;color:#FF8B80">S4</div><h3>Breakdown</h3><p>The exchange has broken down. The group stops talking to each other and starts talking about each other.</p></div>
+  </div>
+  <style>@media(max-width:960px){#stagecards{grid-template-columns:repeat(2,1fr)!important}}@media(max-width:560px){#stagecards{grid-template-columns:1fr!important}}</style>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sec-h rv"><span class="eyebrow">See it move</span><h2>Slide through a real-feeling exchange.</h2>
+  <p class="lead">Move the slider and watch the stage rise with the first hostile message, peak in a breakdown and fall again once someone repairs the damage.</p></div>
+  <div class="demo rv" data-demo>
+    <div><div class="chat" aria-label="Sample chat"></div></div>
+    <div class="meter">
+      <div class="stage-now"><div class="stage-pill s0">S0</div><div><div class="stage-name">Quiet</div><div class="hint">The stage after this message</div></div></div>
+      <svg class="spark" role="img" aria-label="Stage of the chat over time"></svg>
+      <input class="range" type="range" min="0" max="12" value="0" aria-label="Move through the chat">
+      <div class="stage-note" aria-live="polite"></div><div class="ladder" aria-hidden="true"></div>
+      <div class="cta" style="margin-top:0"><button class="btn sm play" type="button">&#9654; Play</button></div>
+      <div class="hint">An illustration with made-up messages.</div>
+    </div>
+  </div>
+</div></section>
+
+<section id="fem"><div class="wrap">
+  <div class="sec-h rv"><span class="eyebrow">Model 1 &middot; FEM</span><h2>Escalation: how an exchange heats up.</h2>
+  <p class="lead">FEM is the default stage engine. It follows the movement of the conversation, message by message, and gives each message a stage from S0 to S4.</p></div>
+  <div class="grid g2">
+    <div class="card rv"><h3>What FEM reads</h3><p>The wording, the timing between messages, who answers whom and who gets ignored. A single angry word moves the stage a little. A reply that matches the anger moves it a lot, because that is how escalation grows.</p></div>
+    <div class="card rv d1"><h3>The marks on the chart</h3><p><b style="color:var(--gold)">T, I, E, B</b> show where Tension, Incident, Escalation and Breakdown first appear. <b style="color:var(--gold)">Q</b> marks the quiet track: one person nobody answers. A third unanswered message shows as frozen out. <b>HR</b>, in black, marks High Risk. Colour shows intensity, from pale tension to red breakdown.</p></div>
+    <div class="card rv"><h3>Level and frame</h3><p>Sensitivity sets how early Hermit raises a flag. A stricter level flags sooner. The frame names the kind of place, for example gaming, so the same words read differently in a guild chat and in a school channel.</p></div>
+    <div class="card rv d1"><h3>Traction</h3><p>Traction counts the same exchanges over the whole chat. Each bar covers five messages, and its height and colour show the highest stage inside. You see at a glance which stretch of the chat went wrong, and which way the chat moved.</p></div>
+  </div>
+</div></section>
+
+<section id="tem"><div class="wrap">
+  <div class="sec-h rv"><span class="eyebrow">Model 2 &middot; TEM</span><h2>Toxic: what the wording itself says.</h2>
+  <p class="lead">TEM continues the line that FEM starts. It reads the wording of messages with named rules, starts at S3 and also shows mild S2 matches. Every match carries a type tag.</p></div>
+  <div class="grid g2">
+    <div class="card rv"><span class="tag">Toxic behaviour</span><h3>Fifteen-plus named types</h3><p>Insult or character attack, name-calling, profanity aimed at a person, ridicule, skill-shaming, exclusion, pressure after a no, harassment, trolling, blaming a teammate, griefing, spam and chat flooding, false or mass reporting, scams, and hate speech in its forms.</p></div>
+    <div class="card rv d1"><span class="tag" style="background:rgba(255,122,122,.14);color:#FF9B9B">High Risk</span><h3>Danger to a person</h3><p>Threat of violence, encouraging self-harm, doxxing, swatting, stalking, grooming and extremist content. These sit apart from insults and trash talk, and they get the black HR mark.</p></div>
+  </div>
+  <div class="panel-box rv" style="margin-top:18px"><h3>How the stage moves</h3>
+    <ul><li><b>Up at once</b>, to the highest stage found in the last 10 messages.</li><li><b>Down slowly</b>, one stage after 10 messages with nothing at or above it, and to none after 20.</li><li><b>Repeated</b>: two matches of the same stage, by the same person at the same person, within 10 messages. A repeated mild wording counts as S3.</li><li><b>Sustained</b>: the third S3 match at the same person within 20 messages counts as S4.</li></ul>
+    <p>Game banter earns special care. When the engine marks a match as banter, Hermit leaves it out of the count and keeps it on the chart as a faded triangle with a note. Gaming chats run hot, and Hermit keeps your attention for what matters.</p></div>
+</div></section>
+
+<section id="dem"><div class="wrap">
+  <div class="sec-h rv"><span class="eyebrow">Model 3 &middot; DEM</span><h2>De-escalation: what brought the chat back.</h2>
+  <p class="lead">DEM adds no stage of its own. It marks the behaviours that came before a fall, whether the person they were aimed at accepted them, and whether the calm held.</p></div>
+  <div class="grid g2">
+    <div class="card rv"><h3>The five rungs</h3><ol style="color:var(--ink2);padding-left:1.2em;margin:0"><li><b>Listening</b></li><li><b>Empathy</b>, an empathic message</li><li><b>Calming</b>, a repair message</li><li><b>Influence</b>, a pause or a next step</li><li><b>Behaviour change</b>, the other side stops or agrees</li></ol><p style="margin-top:12px">A third person who calms the exchange gets marked too.</p></div>
+    <div class="card rv d1"><h3>The five levels</h3><ol start="0" style="color:var(--ink2);padding-left:1.4em;margin:0"><li><b>D0 None.</b> The chat never rose or never fell.</li><li><b>D1 Attempt.</b> A calming behaviour appears, and the stage has not fallen yet.</li><li><b>D2 Easing.</b> The stage fell by one.</li><li><b>D3 Calmed.</b> The stage fell by two or more.</li><li><b>D4 Resolved.</b> Calmed, accepted by the other side, and it held.</li></ol></div>
+    <div class="card rv"><h3>What the marks mean</h3><p><b>Accepted</b>: the person it was aimed at answered with no sign of hitting back. <b>Rejected</b>: the answer hits back. <b>Unanswered</b>: nobody answered. <b>Relapse</b>: the harm returned after a repair. <b>Solution before listening</b>: a next step with no listening first, the most common reason a calm-down attempt fails.</p></div>
+    <div class="card rv d1"><h3>Why it matters</h3><p>Knowing that a chat cooled tells you little. Knowing which message cooled it tells you what works in your group, and who your natural peacemakers are.</p><p style="margin-top:10px;font-size:15px;color:var(--ink3)">DEM is a preview. Its thresholds are starting values, and Hermit says so on the page.</p></div>
+  </div>
+</div></section>
+
+<section id="hr"><div class="wrap">
+  <div class="panel-box rv" style="display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;border-color:#5a3b3b" id="hrbox">
+    <div style="width:92px;height:92px;border-radius:24px;background:#000;border:2px solid #FF7A7A;display:grid;place-items:center;font-weight:800;font-size:30px;color:#FF7A7A">HR</div>
+    <div><span class="eyebrow" style="color:#FF9B9B">High Risk</span><h2 style="font-size:32px">Some messages never fade.</h2>
+    <p style="margin-bottom:.6em">A message that puts a person in danger, such as a threat, a plan, self-harm intent or grooming, gets a black HR mark. No sensitivity level lowers it, not even Relaxed, and it never drops by itself. Held messages sit at the bottom of Traction with their number, their writer and the time, so you can read the message and act.</p></div>
+  </div>
+  <style>@media(max-width:700px){#hrbox{grid-template-columns:1fr!important}}</style>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sec-h rv"><span class="eyebrow">Beyond the stages</span><h2>Patterns, flags and honest limits.</h2></div>
+  <div class="grid g3">
+    <div class="card rv"><h3>39 behaviour patterns</h3><p>Each pattern needs three or four steps in order, such as <i>criticism, defence, then contempt</i> or <i>a member nobody answers</i>. One message alone is a mark. A pattern describes messages, never people.</p></div>
+    <div class="card rv d1"><h3>Flags with a strength from 1 to 5</h3><p>A flag says what Hermit noticed, what it looks like and a question to think about. How sure Hermit is that it is real appears separately, and never changes the strength.</p></div>
+    <div class="card rv d2"><h3>Confidence you can see</h3><p>Each finding says Clear, Likely or Possible. New patterns carry a visible &ldquo;not validated&rdquo; badge until real chats confirm them.</p></div>
+  </div>
+  <div class="cta" style="justify-content:center;margin-top:34px"><a class="btn pri" href="#access" data-request>Request access and try it</a><a class="btn ghost" href="/hermit/features/">Explore every feature</a></div>
+</div></section>
