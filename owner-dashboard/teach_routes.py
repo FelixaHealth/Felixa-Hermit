@@ -29,6 +29,7 @@ def can_teach(who) -> bool:
 
 def _public(item: dict, owner: bool) -> dict:
     out = {k: item[k] for k in ("id", "source", "messages", "a", "b", "reader_a", "reader_b", "pattern", "blocks", "stages", "answered", "lang")}
+    out["product"] = T.product_of(item["id"]); out["my_tracks"] = item.get("my_tracks")
     out["left_by_other"] = bool(item.get("left_by_other")); out["skipped_by_me"] = bool(item.get("skipped_by_me"))
     out["suggestions"] = item.get("suggestions") or []          # what a reader said about the pattern (never the owner's known answer: gold stays on the server)
     out["my_pattern"] = item.get("my_pattern")
@@ -57,9 +58,16 @@ def me(who) -> dict:
     return d
 
 
+def _engine(h):
+    """The engine the page is teaching: 'hermit', 'phantom' or None (everything). From ?engine= on the request."""
+    e = parse_qs(urlsplit(h.path).query).get("engine", [""])[0]
+    return e if e in ("hermit", "phantom") else None
+
+
 def get(h, p: str, who):
     """Returns True when the path was handled."""
     owner = who[1]
+    engine = _engine(h)
     pools = T.pools_for(who) if can_teach(who) else None                 # None: every pool (owner accounts). A rater sees only the pools the owner granted.
     if p == "/api/teach/me":
         h._json(200, me(who)); return True
@@ -68,10 +76,10 @@ def get(h, p: str, who):
     if gated(who) and (p in ("/api/teach/next", "/api/teach/list", "/api/teach/play") or p.startswith("/api/teach/item/")):
         h._err(403, AGREE_MSG); return True                                  # no chat text before the agreement
     if p == "/api/teach/next":
-        q = T.queue_for(who[0], 1, pools)
-        h._json(200, {"item": _public(q[0], owner) if q else None, "progress": T.progress(who[0], pools)}); return True
+        q = T.queue_for(who[0], 1, pools, engine)
+        h._json(200, {"item": _public(q[0], owner) if q else None, "progress": T.progress(who[0], pools, engine)}); return True
     if p == "/api/teach/list":
-        h._json(200, {"items": T.list_for(who[0], pools), "progress": T.progress(who[0], pools)}); return True
+        h._json(200, {"items": T.list_for(who[0], pools, engine), "progress": T.progress(who[0], pools, engine)}); return True
     if p == "/api/teach/play":                                             # numbers for the phone Play mode (read only)
         h._json(200, PL.state(who, pools)); return True
     if p == "/api/teach/patterns":
@@ -150,6 +158,7 @@ def new_link(email: str) -> str:
 
 def post(h, p: str, who):
     owner = who[1]
+    engine = _engine(h)
     pools = T.pools_for(who) if can_teach(who) else None
     if p in OWNER_ONLY_POST and not owner:                                # only an owner account invites, removes, makes links or changes pools
         h._err(403, "Only the owner can do this"); return True
@@ -162,7 +171,7 @@ def post(h, p: str, who):
         if not owner:
             C.agree(who[0]); store.audit(who[0], "teach.agree", None, C.agreement()["version"])
         h._json(200, {"ok": True}); return True
-    if p in ("/api/teach/answer", "/api/teach/undo", "/api/teach/skip", "/api/teach/unskip", "/api/teach/pattern", "/api/teach/pattern/undo") and gated(who):
+    if p in ("/api/teach/answer", "/api/teach/undo", "/api/teach/skip", "/api/teach/unskip", "/api/teach/pattern", "/api/teach/pattern/undo", "/api/teach/tracks", "/api/teach/tracks/undo") and gated(who):
         h._err(403, AGREE_MSG); return True
     if p in ("/api/teach/answer", "/api/teach/undo", "/api/teach/skip", "/api/teach/unskip"):
         if not can_teach(who):
@@ -183,6 +192,20 @@ def post(h, p: str, who):
         except (ValueError, TypeError) as e:
             h._err(400, str(e) if isinstance(e, ValueError) else "Bad request"); return True
         h._json(200, {"ok": True, "progress": T.progress(who[0], pools)}); return True
+    if p in ("/api/teach/tracks", "/api/teach/tracks/undo"):
+        if not can_teach(who):
+            h._err(404, "Not found"); return True
+        b = h._body(); item = str(b.get("item", ""))
+        try:
+            if p.endswith("undo"):
+                T.undo_tracks(item, who[0], pools)
+            else:
+                T.save_tracks(item, who[0], b.get("tracks"), int(b.get("ms") or 0), pools)
+        except LookupError:
+            h._err(404, "Not found"); return True
+        except (ValueError, TypeError) as e:
+            h._err(400, str(e) if isinstance(e, ValueError) else "Bad request"); return True
+        h._json(200, {"ok": True, "progress": T.progress(who[0], pools, engine)}); return True
     if p in ("/api/teach/pattern", "/api/teach/pattern/undo"):
         if not can_teach(who):
             h._err(404, "Not found"); return True
@@ -431,11 +454,12 @@ def upload(h, who):
         job = {"id": jid, "state": "queued", "step": "file", "error": None, "cancel": False, "claude": use_claude}
         _JOBS[jid] = job
     name = (h.headers.get("X-Filename") or "chat.txt")[:120]
-    store.audit(who[0], "teach.upload", None, f"{len(data)} bytes, claude={int(use_claude)}")
+    prefix = "phu-" if q.get("engine", [""])[0] == "phantom" else "w"          # a training set for the Phantom engine goes to its own pool
+    store.audit(who[0], "teach.upload", None, f"{len(data)} bytes, claude={int(use_claude)}, engine={'phantom' if prefix == 'phu-' else 'hermit'}")
 
     def work():
         try:
-            I.run(job, name, data, use_claude)
+            I.run(job, name, data, use_claude, id_prefix=prefix)
         except I.Cancelled:
             job.update(state="cancelled", error=None)
         except Exception as e:

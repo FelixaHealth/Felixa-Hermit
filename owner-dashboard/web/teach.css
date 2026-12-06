@@ -398,3 +398,13 @@ code{background:#f0ede5;border-radius:4px;padding:0 4px;font-size:12px}
 @media (max-width:480px){.agmodal{padding:14px 12px}.mbox .racts{flex-direction:column}.mbox .racts .b{width:100%}}
 .tools .trow>span{min-width:0;max-width:100%}.ctable{display:block;margin:0 0 8px}
 .ctable th.mono{white-space:nowrap}#outclear{margin:0 0 8px}
+
+/* which engine is being trained (the crab or the frog), and the add-chats bar */
+.engine{margin:10px 0}.engine h2{font-size:14px;margin:0 0 6px}
+.engrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.eng{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid var(--line,#d9e0da);border-radius:14px;background:var(--card,#fff);padding:8px 12px;cursor:pointer;font:inherit;color:inherit}
+.eng img{width:44px;height:44px;flex:none;object-fit:contain}.eng b{display:block}.eng small{display:block;opacity:.7;font-size:12px}
+.eng.on{border-color:#d4890f;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.eng:focus-visible{outline:3px solid #d4890f;outline-offset:2px}
+.engnote{margin:6px 0 0;font-size:12px;opacity:.75}
+.addbar{margin:8px 0}
