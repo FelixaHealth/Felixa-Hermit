@@ -30,7 +30,7 @@ class H(SimpleHTTPRequestHandler):
         up = urlsplit(UPSTREAM)
         hdr = {k: v for k, v in self.headers.items() if k.lower() not in HOP and not k.lower().startswith(("x-hermit-", "x-forwarded-", "x-real-ip", "forwarded"))}
         ip = (self.headers.get("X-Real-Ip") or "").strip() or (self.headers.get("X-Forwarded-For") or "").split(",")[-1].strip() or self.client_address[0]
-        hdr.update({"Host": up.netloc, "X-Hermit-Proxy": SECRET, "X-Forwarded-Host": self.headers.get("Host") or "", "X-Forwarded-Prefix": PREFIX, "X-Forwarded-Proto": "https"})
+        hdr.update({"Host": up.netloc, "X-Hermit-Proxy": SECRET, "X-Hermit-Host": self.headers.get("Host") or "", "X-Hermit-Prefix": PREFIX, "X-Forwarded-Proto": "https"})
         if _ip_ok(ip): hdr["X-Hermit-Client-Ip"] = ip
         if body is not None: hdr["Content-Length"] = str(len(body))
         conn = (http.client.HTTPSConnection if up.scheme == "https" else http.client.HTTPConnection)(up.netloc, timeout=120)

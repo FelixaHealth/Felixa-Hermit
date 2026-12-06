@@ -85,14 +85,14 @@ class H(BaseHTTPRequestHandler):
     def _host(self):
         """The address the visitor typed: the website's, when the request came through its pass-through."""
         if self._via_proxy():
-            h = (self.headers.get("X-Forwarded-Host") or "").strip()
+            h = (self.headers.get("X-Hermit-Host") or "").strip()
             if re.fullmatch(r"[A-Za-z0-9.-]{1,200}(:\d{1,5})?", h): return h
         return self.headers.get("Host")
 
     def _prefix(self):
         """The path Master lives under on the visitor's address ("/master" through the website, "" on its own address)."""
         if not self._via_proxy(): return ""
-        v = (self.headers.get("X-Forwarded-Prefix") or "").strip()
+        v = (self.headers.get("X-Hermit-Prefix") or "").strip()
         return v if re.fullmatch(r"(/[A-Za-z0-9_-]{1,40}){1,3}", v) else ""
 
     def _canonical(self):
