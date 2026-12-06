@@ -75,6 +75,9 @@ class T(unittest.TestCase):
             config.SMTP_HOST, config.SMTP_PASS, config.MASTER_MAIL_FROM = "smtp.resend.com", "re_test_key", "Hermit Master <master@felixa.example>"
             self.assertEqual(mailout.send("rater@example.com", "Hello", "Body.", "test"), "sent")
             self.assertEqual((calls[1][2]["from"], calls[1][2]["to"], calls[1][2]["text"]), ("Hermit Master <master@felixa.example>", ["rater@example.com"], "Body."))
+            self.assertNotIn("html", calls[1][2])
+            self.assertEqual(mailout.send("rater@example.com", "Hello", "Body.", "test", html="<p>Hi</p>"), "sent")
+            self.assertEqual((calls[2][2]["text"], calls[2][2]["html"]), ("Body.", "<p>Hi</p>"))
             def boom(req, timeout=None): raise OSError("down")
             urllib.request.urlopen = boom
             self.assertFalse(mailer.test("owner@example.com")); self.assertEqual(mailout.send("rater@example.com", "Hello", "Body.", "test"), "failed")
