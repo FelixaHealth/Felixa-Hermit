@@ -19,6 +19,7 @@ _JOBS: dict = {}
 _JOBS_LOCK = threading.Lock()
 
 MAX_ITEMS_BODY = 6 * 1024 * 1024
+MAX_CLAUDE_BODY = 16 * 1024 * 1024        # the app's readings of the windows of one chat (each reading is capped at 200 KB in teach_ingest)
 EMAIL = re.compile(r"[^@\s]{1,64}@[^@\s]{1,200}")
 
 
@@ -219,6 +220,10 @@ def post(h, p: str, who):
         upload(h, who); return True
     if p == "/api/teach/from-app":
         from_app(h, who); return True
+    if p == "/api/teach/from-app/begin":
+        from_app_begin(h, who); return True
+    if p == "/api/teach/from-app/claude":
+        from_app_claude(h, who); return True
     m = re.fullmatch(r"/api/teach/upload/([A-Za-z0-9_-]{6,40})/cancel", p)
     if m:
         j = _JOBS.get(m.group(1))
@@ -338,6 +343,74 @@ def from_app(h, who):
     if err:
         h._err(409, err); return
     h._json(200, {"job": jid})
+
+
+def _app_chat(h):
+    """The chat the app sends, checked the way `from_app` checks it. Returns the messages, or None after answering 400."""
+    b = h._body(limit=MAX_ITEMS_BODY)
+    if b.get("rights") is not True:
+        h._err(400, "Tick the box to confirm this is your own chat and you want it in the Teach queue"); return None, None
+    raw = b.get("messages")
+    if not isinstance(raw, list) or not raw or len(raw) > 100000:
+        h._err(400, "There is no analysed chat to send. Analyse a chat in the app first."); return None, None
+    msgs = []
+    for m in raw:
+        if not isinstance(m, dict) or not isinstance(m.get("who"), str) or not isinstance(m.get("text"), str):
+            h._err(400, "The chat is not in the shape the app sends (who, text, at)"); return None, None
+        msgs.append({"who": m["who"], "text": m["text"], "at": m["at"] if isinstance(m.get("at"), str) else None})
+    return msgs, len(json.dumps(raw))
+
+
+def from_app_begin(h, who):
+    """Step 1 of 'read with my Claude login' (docs/TEACH_CLAUDE_API.md): the chat is masked and cut here, the masked windows go back to the app, and reader A (Ollama) starts reading them.
+    Owner only, same session and origin rules as from_app. No reader has run when this answers, and nothing is sent to Claude by the Master."""
+    msgs, nbytes = _app_chat(h)
+    if msgs is None:
+        return
+    try:
+        st = I.prepare_app_read(msgs)
+    except I.NoReader as e:
+        h._err(409, str(e)); return
+    except ValueError as e:
+        h._err(400, str(e)); return
+    if not st["new"]:                                                    # every window is in the queue already: nothing to read
+        h._json(200, {"already_in_queue": True, "duplicates": len(st["wins"])}); return
+    jid, err = _start(who, True, nbytes, "from_app_claude", I.app_read_worker, st)
+    if err:
+        h._err(409, err); return
+    I.APP_STATE[jid] = st
+    _JOBS[jid].update(I.app_job_fields(st)); st["go"].set()           # the job says it is waiting before the app can answer, then the worker starts
+    h._json(202, {"job_id": jid, "reader_a": "ollama", "windows": [{"id": st["ids"][i], "messages": [{"who": m["who"], "text": m["text"], "t": m.get("t", "")} for m in st["wins"][i]]} for i in st["new"]]})
+
+
+def from_app_claude(h, who):
+    """Step 2: the app's readings of the windows (Claude, through the owner's login) become reader B. Checked as a whole first: one bad reading and nothing is stored."""
+    b = h._body(limit=MAX_CLAUDE_BODY)
+    jid, results = b.get("job_id"), b.get("results")
+    j = _JOBS.get(jid) if isinstance(jid, str) else None
+    st = I.APP_STATE.get(jid) if j else None
+    if not j or not st:
+        h._err(404, "Not found"); return
+    if not isinstance(results, list) or len(results) > len(st["ids"]):
+        h._err(400, "The readings are not in the shape the app sends"); return
+    with st["lock"]:
+        if st["results"] is not None or j.get("state") != "reading" or j.get("step") != "waiting_claude":
+            h._err(409, "This job is not waiting for Claude's readings"); return
+        sizes = {st["ids"][i]: len(st["wins"][i]) for i in st["new"]}
+        parsed = {}
+        for r in results:
+            wid = r.get("id") if isinstance(r, dict) else None
+            if not isinstance(wid, str) or wid not in sizes or wid in parsed:
+                h._err(400, "A reading is for a window that is not in this job"); return
+            try:
+                parsed[wid] = I.reading_from_app(r.get("result"), sizes[wid])
+            except (ValueError, TypeError, AttributeError, KeyError):
+                h._err(400, "A reading is not in the shape the app sends"); return
+        st["results"] = parsed
+        j.update(b_done=len(parsed), step="reading")
+        st["evt"].set()
+    store.audit(who[0], "teach.from_app_claude.readings", None, f"{len(parsed)} of {len(sizes)} windows")
+    h._json(202, {"job_id": jid})
 
 
 def upload(h, who):
