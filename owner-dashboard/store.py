@@ -808,6 +808,12 @@ def find_org(name_or_id):
         r = c.execute("SELECT id FROM orgs WHERE id=? OR lower(name)=lower(?)", (str(name_or_id), str(name_or_id))).fetchone()
     return r["id"] if r else None
 
+def owner_home_org():
+    """The organization a platform owner enters at the Hermit page: the one named Master if there is one, otherwise the first by name."""
+    with db() as c:
+        r = c.execute("SELECT id FROM orgs WHERE lower(name)='master' OR lower(id)='master' ORDER BY name LIMIT 1").fetchone() or c.execute("SELECT id FROM orgs ORDER BY name LIMIT 1").fetchone()
+    return r["id"] if r else None
+
 def org_for_app_code(code):
     """(org_id, generation) for a code someone typed, or None."""
     code = normalize_app_code(code)
