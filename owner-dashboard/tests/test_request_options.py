@@ -168,6 +168,13 @@ class CustomerMail(Opt):
                                                                               "trial_days": 14, "price_cents": 4900, "price_period": "month", "currency": "eur", "pay_note": "Pay by transfer, ref 123", **setup})
         self.assertEqual(s, 200, a); m = [x for x in self.outbox() if x["to"] == body["email"]]; self.assertEqual(len(m), 1); return m[0]["body"], a["code"]
 
+    def test_a_short_list_of_functions_is_named_and_a_long_one_is_summed_up(self):
+        few = {"features": {k: False for k in config.FEATURE_KEYS if k not in ("analysis", "stage", "teach", "phantom")}}
+        text, _ = self.approved_mail(**few)
+        self.assertIn("Functions: New analysis, Stage chart and Profiles.", text); self.assertNotIn("all except", text)
+        text, _ = self.approved_mail(features={"live": False})
+        self.assertIn("Functions: all except Live (Radar, live sources).", text)
+
     def test_the_mail_reads_exactly_like_the_contract_with_a_link(self):
         old = config.APP_LINK; config.APP_LINK = "https://www.example.com/hermit/"
         try: text, code = self.approved_mail()

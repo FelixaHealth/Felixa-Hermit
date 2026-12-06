@@ -969,7 +969,8 @@ def _setup_text(lic, now: int) -> str:
     f = features_of(lic)
     off = [FEATURE_LABELS[k] for k in config.FEATURE_KEYS if not f[k] and k != "teach" and k not in config.OFF_BY_DEFAULT]   # `teach` is the owner's own switch, not a function the customer chose; Phantom is a separate app with its own line, never counted as off
     caps = " / ".join("no cap" if lic["limit_" + k] is None else str(lic["limit_" + k]) for k, _ in WINDOWS)
-    lines = ["Functions: all." if not off else "Functions: all except " + ", ".join(off) + "."]
+    on = [FEATURE_LABELS[k] for k in config.FEATURE_KEYS if f[k] and k != "teach" and k not in config.OFF_BY_DEFAULT]
+    lines = ["Functions: all." if not off else ("Functions: all except " + ", ".join(off) + ".") if len(off) <= len(on) else ("Functions: " + ", ".join(on) + ".")]   # the shorter list reads better
     if f["phantom"]:
         lines.append(f"Felixa Phantom: {config.PHANTOM_LINK}" if config.PHANTOM_LINK else "Felixa Phantom is part of your plan.")
     lines.append(f"Analyses per 7 / 30 / 365 days: {caps}.")
