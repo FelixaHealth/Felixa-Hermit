@@ -394,6 +394,77 @@ class Worker(Base):
         self.assertEqual(self.call("POST", "/api/contribute/revoke", {}, headers=self.bearer(b))[1]["items_deleted"], n); self.assertEqual(self.items(), [])
 
 
+class PhantomShare(Base):
+    """The Training Lab is shared by both apps: a chat shared from Phantom lands in the Phantom queue (ids phn-), one from Hermit in the Hermit queue (ids app-), and the
+    judgements a rater adds in Play for a Phantom chat are kept for both engines."""
+    def setUp(self):
+        super().setUp(); C.RETRY_MAX = 3
+
+    def register_as(self, product):
+        t = C.terms(product)
+        s, d, _ = self.call("POST", "/api/contribute/register", {"consent": True, "terms_version": t["version"], "terms_hash": t["hash"], "product": product})
+        self.assertEqual(s, 200, d); return d
+
+    def ids(self, prefix):
+        with TS.db() as c: return [r["id"] for r in c.execute("SELECT id FROM items WHERE id LIKE ?", (prefix + "%",))]
+
+    def rater_with_pools(self, pools):
+        o, r = self.owner(), self.rater(); self.call("POST", "/api/teach/agree", {"accept": True}, headers=r)
+        s, d, _ = self.call("POST", "/api/teach/raters/pools", {"email": "rater@example.com", "pools": pools}, headers=o); self.assertEqual(s, 200, d)
+        return o, r
+
+    def test_the_phantom_pool_is_listed_with_contributions_on_and_not_before(self):
+        self.assertIn("real:phantom", [p["pool"] for p in TS.pool_catalog()])
+        config.CONTRIBUTE = False
+        self.assertNotIn("real:phantom", [p["pool"] for p in TS.pool_catalog()]); self.assertFalse(TS.valid_pool("real:phantom"))
+
+    def test_a_chat_shared_from_phantom_is_a_phantom_item_in_the_phantom_pool(self):
+        reg = self.register_as("phantom"); self.assertEqual(self.share(reg)[0], 202); self.wait_state()
+        ph = self.ids("phn-"); self.assertGreaterEqual(len(ph), 1); self.assertEqual(self.ids("app-"), [])
+        self.assertTrue(all(re.fullmatch(r"phn-[0-9a-f]{24}", i) for i in ph))
+        self.assertEqual({TS.pool_of(i, "real") for i in ph}, {"real:phantom"}); self.assertEqual({TS.product_of(i) for i in ph}, {"phantom"})
+        with C._db() as c: self.assertEqual({r[0] for r in c.execute("SELECT item_id FROM contrib_items WHERE install_id=?", (reg["install_id"],))}, set(ph))
+
+    def test_a_chat_shared_from_hermit_stays_in_the_hermit_pool(self):
+        reg = self.register(); self.share(reg); self.wait_state()
+        self.assertEqual(self.ids("phn-"), []); self.assertGreaterEqual(len(self.ids("app-")), 1)
+
+    def test_each_engine_queue_shows_only_its_own_chats(self):
+        self.share(self.register_as("phantom")); self.wait_state()
+        o, r = self.rater_with_pools(["sample", "real:app", "real:phantom"])
+        ph = self.call("GET", "/api/teach/next?engine=phantom", headers=r)[1]["item"]
+        self.assertTrue(ph["id"].startswith("phn-")); self.assertEqual(ph["product"], "phantom")
+        self.assertIsNone(self.call("GET", "/api/teach/next?engine=hermit", headers=r)[1]["item"])
+        self.assertGreater(len(self.call("GET", "/api/teach/list?engine=phantom", headers=r)[1]["items"]), 0)
+        self.assertEqual(self.call("GET", "/api/teach/list?engine=hermit", headers=r)[1]["items"], [])
+
+    def test_a_rater_without_the_phantom_pool_does_not_see_the_phantom_chat(self):
+        self.share(self.register_as("phantom")); self.wait_state()
+        o, r = self.rater_with_pools(["sample", "real:app"])
+        self.assertIsNone(self.call("GET", "/api/teach/next?engine=phantom", headers=r)[1]["item"])
+
+    def test_the_three_shared_judgements_are_saved_and_can_be_undone(self):
+        self.share(self.register_as("phantom")); self.wait_state()
+        o, r = self.rater_with_pools(["sample", "real:phantom"])
+        it = self.call("GET", "/api/teach/next?engine=phantom", headers=r)[1]["item"]
+        tracks = {"empathy": [1], "conflict": [], "passive": [2]}
+        s, d, _ = self.call("POST", "/api/teach/tracks?engine=phantom", {"item": it["id"], "tracks": tracks, "ms": 5}, headers=r); self.assertEqual(s, 200, d)
+        with TS.db() as c: rows = c.execute("SELECT * FROM track_answers WHERE item_id=?", (it["id"],)).fetchall()
+        self.assertEqual(len(rows), 1)                                                                                                       # one row for the rater: the three judgements together
+        self.assertEqual(set(json.loads(rows[0][2])), {"empathy", "conflict", "passive"})
+        s, d, _ = self.call("POST", "/api/teach/tracks/undo?engine=phantom", {"item": it["id"]}, headers=r); self.assertEqual(s, 200, d)
+        with TS.db() as c: self.assertEqual(c.execute("SELECT COUNT(*) FROM track_answers WHERE item_id=?", (it["id"],)).fetchone()[0], 0)
+
+    def test_revoking_deletes_a_phantom_chat_and_its_judgements_as_for_hermit(self):
+        reg = self.register_as("phantom"); self.share(reg); self.wait_state()
+        o, r = self.rater_with_pools(["sample", "real:phantom"])
+        it = self.call("GET", "/api/teach/next?engine=phantom", headers=r)[1]["item"]
+        self.call("POST", "/api/teach/tracks?engine=phantom", {"item": it["id"], "tracks": {"empathy": [1], "conflict": [], "passive": []}, "ms": 5}, headers=r)
+        self.assertEqual(self.call("POST", "/api/contribute/revoke", {}, headers=self.bearer(reg))[0], 200)
+        self.assertEqual(self.ids("phn-"), [])
+        with TS.db() as c: self.assertEqual(c.execute("SELECT COUNT(*) FROM track_answers WHERE item_id=?", (it["id"],)).fetchone()[0], 0)
+
+
 class Revoke(Base):
     def test_revoke_deletes_waiting_chats_windows_and_the_answers_given_to_them(self):
         reg = self.register(); self.share(reg); self.wait_state(); its = self.items(); self.assertGreaterEqual(len(its), 1)
