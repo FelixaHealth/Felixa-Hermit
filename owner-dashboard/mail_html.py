@@ -1,18 +1,17 @@
-"""The look of the e-mails: black page, the app's logo, its own heading colour, dark fields and one bordered button, like the Set up Hermit screen. Hermit is gold, Phantom green.
+"""The look of the e-mails: a light page and a white card, the app's logo, a serif heading, quiet field rows and one pill button, signed Felixa with the turning Master globe. Hermit is gold, Phantom green.
 Table layout and inline styles only, so it shows the same in Gmail, Outlook and Apple Mail. Every value is escaped. The plain-text part is always sent too."""
 from __future__ import annotations
 from html import escape
 import config
 
 APPS = {"hermit": ("Felixa Hermit", "hermit-logo.png"), "phantom": ("Felixa Phantom", "phantom-logo.png")}
-# Each app keeps its own look: Hermit the gold shell, Phantom the green frog (the same greens as Phantom's view in Master).
+# Each app keeps its own accent on a light, calm page: Hermit amber gold, Phantom green. Every mail is signed Felixa, with the turning Master globe.
 THEMES = {
-    "hermit": {"accent": "#FFC83A", "head": "#FFE7A6", "intro": "#dddddd", "label": "#cfd5df", "field": "#111111", "line": "#3a3a3a",
-               "btn": "#3a2410", "grad": "linear-gradient(180deg,#5a3a18,#2a1a0a)", "muted": "#8a8a8a", "foot": "#666666"},
-    "phantom": {"accent": "#6ee7a0", "head": "#d4ffe6", "intro": "#d6e6dc", "label": "#b9d8c6", "field": "#0a1a12", "line": "#1f4a32",
-                "btn": "#0f2e1d", "grad": "linear-gradient(180deg,#1a4d30,#0a2614)", "muted": "#7ba08b", "foot": "#5d7a69"},
+    "hermit": {"accent": "#B7791F", "rule": "#E9CF9A", "head": "#2B2116", "btn1": "#F4BE3A", "btn2": "#D9901A", "btn_text": "#2A1600", "btn_line": "#C98A12", "tint": "#FBF5E8"},
+    "phantom": {"accent": "#15803D", "rule": "#A7DDBC", "head": "#14241B", "btn1": "#22A55A", "btn2": "#127A3A", "btn_text": "#FFFFFF", "btn_line": "#0F6B32", "tint": "#EEF8F1"},
 }
-TEXT = "#ffffff"
+PAGE, CARD, INK, SOFT, HAIR = "#F5F1EA", "#FFFFFF", "#2A2622", "#6F675E", "#ECE5DA"
+SERIF = "Georgia,'Times New Roman',serif"
 FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
 
 
@@ -22,27 +21,42 @@ def app_of(v) -> str:
 
 
 def render(app: str, heading: str, intro: str, fields: list, button_label: str, button_url: str, footer: str | None = None) -> str:
+    """footer: a short line under the Felixa signature (who the mail is for); None names the app."""
     name, logo = APPS[app_of(app)]
     t = THEMES[app_of(app)]
-    footer = footer if footer is not None else f"{name} · sent by Hermit Master"
+    base = escape(config.PUBLIC_URL, quote=True)
+    footer = footer if footer is not None else f"{name} · a notice for Hermit Master"
     rows = "".join(
-        f'<tr><td style="padding:14px 0 6px;font:700 15px {FONT};color:{t["label"]}">{escape(str(k))}</td></tr>'
-        f'<tr><td style="padding:12px 14px;background:{t["field"]};border:1px solid {t["line"]};border-radius:10px;font:16px {FONT};color:{TEXT};word-break:break-word">{escape(str(v)) if str(v).strip() else "&mdash;"}</td></tr>'
+        f'<tr><td style="padding:14px 0 13px;border-top:1px solid {HAIR}">'
+        f'<div style="font:600 11px/1.4 {FONT};letter-spacing:1.2px;text-transform:uppercase;color:{SOFT}">{escape(str(k))}</div>'
+        f'<div style="padding-top:4px;font:16px/1.45 {FONT};color:{INK};word-break:break-word">{escape(str(v)) if str(v).strip() else "&mdash;"}</div></td></tr>'
         for k, v in fields)
+    table = f'<tr><td style="padding:22px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid {HAIR}">{rows}</table></td></tr>' if fields else ""
     url = escape(button_url, quote=True)
-    return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>{escape(heading)}</title></head>
-<body style="margin:0;padding:0;background:#000000">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#000000"><tr><td align="center" style="padding:32px 16px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
-<tr><td align="center" style="padding-bottom:20px"><img src="{escape(config.PUBLIC_URL, quote=True)}/{logo}" width="240" alt="{escape(name)}" style="display:block;width:240px;max-width:70%;height:auto;border:0"></td></tr>
-<tr><td style="font:800 24px {FONT};letter-spacing:.5px;text-transform:uppercase;color:{t["head"]}">{escape(heading)}</td></tr>
-<tr><td style="padding:10px 0 4px;font:16px/1.5 {FONT};color:{t["intro"]}">{escape(intro)}</td></tr>
-<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0">{rows}</table></td></tr>
-<tr><td style="padding:28px 0 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="border-radius:999px;border:1.5px solid {t["accent"]};background:{t["btn"]};background-image:{t["grad"]}">
-<a href="{url}" style="display:block;padding:14px 24px;font:700 17px {FONT};color:#ffffff;text-decoration:none;border-radius:999px">{escape(button_label)}</a></td></tr></table></td></tr>
-<tr><td style="padding:8px 0 0;font:13px/1.5 {FONT};color:{t["muted"]}">If the button does not open, copy this address: <a href="{url}" style="color:{t["accent"]}">{escape(button_url)}</a></td></tr>
-<tr><td style="padding:24px 0 0;font:12px {FONT};color:{t["foot"]}">{escape(footer)}</td></tr>
-</table></td></tr></table></body></html>"""
+    return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>{escape(heading)}</title></head>
+<body style="margin:0;padding:0;background:{PAGE}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{PAGE}"><tr><td align="center" style="padding:36px 14px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:{CARD};border:1px solid {HAIR};border-top:3px solid {t["rule"]};border-radius:20px">
+<tr><td style="padding:34px 40px 40px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<tr><td align="center" style="padding-bottom:22px"><img src="{base}/{logo}" width="168" alt="{escape(name)}" style="display:block;width:168px;max-width:60%;height:auto;border:0"></td></tr>
+<tr><td align="center" style="padding-bottom:8px;font:600 11px/1.4 {FONT};letter-spacing:2.4px;text-transform:uppercase;color:{t["accent"]}">{escape(name)}</td></tr>
+<tr><td align="center" style="font:400 28px/1.2 {SERIF};color:{t["head"]}">{escape(heading)}</td></tr>
+<tr><td align="center" style="padding:14px 0 0"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="width:48px;height:1px;line-height:1px;font-size:0;background:{t["rule"]}">&nbsp;</td></tr></table></td></tr>
+<tr><td style="padding:18px 0 0;font:16px/1.6 {FONT};color:{INK}">{escape(intro)}</td></tr>
+{table}
+<tr><td align="center" style="padding:30px 0 6px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" style="border-radius:999px;border:1px solid {t["btn_line"]};background:{t["btn2"]};background-image:linear-gradient(180deg,{t["btn1"]},{t["btn2"]})">
+<a href="{url}" style="display:inline-block;padding:14px 34px;font:600 16px {FONT};color:{t["btn_text"]};text-decoration:none;border-radius:999px">{escape(button_label)}</a></td></tr></table></td></tr>
+<tr><td align="center" style="padding:10px 0 0;font:12px/1.5 {FONT};color:{SOFT}">Or open <a href="{url}" style="color:{t["accent"]};word-break:break-all">{escape(button_url)}</a></td></tr>
+</table></td></tr>
+<tr><td style="padding:0 40px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="border-top:1px solid {HAIR};height:1px;line-height:1px;font-size:0">&nbsp;</td></tr></table></td></tr>
+<tr><td style="padding:24px 40px 30px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
+<td valign="middle" width="56" style="width:56px;min-width:56px;padding-right:14px"><img src="{base}/felixa-globe.gif" width="56" height="56" alt="" style="display:block;width:56px;height:56px;border:0;border-radius:50%"></td>
+<td valign="middle"><div style="font:400 22px/1.1 {SERIF};color:{INK}">Felixa</div><div style="padding-top:3px;font:12px/1.4 {FONT};color:{SOFT}">{escape(footer)}</div></td>
+</tr></table></td></tr>
+</table>
+<div style="padding:16px 0 0;font:11px/1.5 {FONT};color:#9B9288">felixahealth.com</div>
+</td></tr></table></body></html>"""
 
 
 def text(heading: str, intro: str, fields: list, button_label: str, button_url: str) -> str:
@@ -51,5 +65,5 @@ def text(heading: str, intro: str, fields: list, button_label: str, button_url: 
 
 
 def to_customer(heading: str, intro: str, fields: list, button_label: str, button_url: str, app: str = "hermit") -> str:
-    """The same look for a mail to a customer: the footer names the app only."""
-    return render(app, heading, intro, fields, button_label, button_url, footer=f"{APPS[app_of(app)][0]} · felixahealth.com")
+    """The same look for a mail to a customer: the line under the signature names the app."""
+    return render(app, heading, intro, fields, button_label, button_url, footer=f"The {APPS[app_of(app)][0]} team")
