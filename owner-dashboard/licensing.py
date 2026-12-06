@@ -839,8 +839,11 @@ def _release(c, me: str, org_id: str, to: str, who: str, now: int) -> tuple[str,
     code, exp = _make_code(c, org_id, 5)
     org_name = c.execute("SELECT name FROM orgs WHERE id=?", (org_id,)).fetchone()["name"]
     lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
+    how = (f"Open the app: {config.APP_LINK}\nThen choose \"I have a code\" and enter it.\n" if config.APP_LINK
+           else "Open the app, choose \"I have a code\" and enter it.\n")
     body = (f"Hello {who},\n\nYour access to Felixa Hermit for {org_name} is approved.\nYour code: {code}\nIt is valid for {CODE_DAYS} days.\n"
-            "Open the app, choose \"I have a code\" and enter it.\n\nWhat was set up for you:\n" + _setup_text(lic, now) + "\n")
+            + how + "\nWhat was set up for you:\n" + _setup_text(lic, now) + "\n\n"
+            "If anything does not work, reply to this e-mail.\n\nBest regards,\nThe Felixa Health team\n")
     if to:
         _mail(to, "Your Felixa Hermit access is approved", body, "license_code")
     return code, exp

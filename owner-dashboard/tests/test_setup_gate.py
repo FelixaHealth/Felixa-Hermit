@@ -211,5 +211,33 @@ class Auth(Gate):
         config.LICENSE = False; self.assertEqual(self.call("POST", "/api/license/admin/setup/confirm", {"org_id": "x", "setup": {}}, headers=self.owner())[0], 404)
 
 
+class CustomerMail(Gate):
+    def approved_mail(self):
+        body, d = self.ask(); s, a, _ = self.decide(d["request_id"], setup=SETUP); self.assertEqual(s, 200, a)
+        m = self.mails(body["email"]); self.assertEqual(len(m), 1); return m[0]["body"], a["code"]
+
+    def test_mail_has_the_app_link_when_one_is_set(self):
+        old = config.APP_LINK; config.APP_LINK = "https://www.example.com/hermit/?master=https://master.example.com"
+        try: text, code = self.approved_mail()
+        finally: config.APP_LINK = old
+        self.assertIn("Open the app: https://www.example.com/hermit/?master=https://master.example.com\nThen choose \"I have a code\"", text)
+        self.assertLess(text.index(code), text.index("Open the app:"))
+
+    def test_mail_has_no_link_line_when_none_is_set_and_never_a_local_address(self):
+        old = config.APP_LINK; config.APP_LINK = ""
+        try: text, _ = self.approved_mail()
+        finally: config.APP_LINK = old
+        self.assertIn("Open the app, choose \"I have a code\" and enter it.", text); self.assertNotIn("http", text); self.assertNotIn("127.0.0.1", text)
+
+    def test_mail_ends_with_a_reply_line_and_a_sign_off(self):
+        text, _ = self.approved_mail()
+        self.assertTrue(text.endswith("If anything does not work, reply to this e-mail.\n\nBest regards,\nThe Felixa Health team\n"), text[-160:])
+        self.assertLess(text.index("What was set up for you"), text.index("Best regards"))
+
+    def test_the_link_setting_only_accepts_an_http_or_https_address_in_one_piece(self):
+        for bad in ("javascript:alert(1)", "www.example.com", "https://a b", "https://a\nBcc: x@y"): self.assertEqual(config._link(bad), "")
+        self.assertEqual(config._link(" https://www.example.com/hermit/ "), "https://www.example.com/hermit/")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -60,6 +60,7 @@ The dashboard doubles as the **master**: people who use the Hermit app can agree
 | `HERMIT_CONTRIB_ORIGINS` | comma separated pages allowed to call the master (CORS) | the engine origins and `http://127.0.0.1:8797`, `http://localhost:8797` |
 | `HERMIT_MASTER_EMAIL` | where master notices go | `play@felixagaming.com` |
 | `HERMIT_MAIL_FROM` | sender | the master e-mail |
+| `HERMIT_APP_LINK` | the address a customer opens the app at (https, or http on this computer); it goes into the approval mail. Include `?master=<master address>` if the app needs it. Empty: the mail has no link line | empty |
 | `HERMIT_SMTP_HOST`, `_PORT` (587), `_USER`, `_PASS`, `_TLS` (`starttls`, `ssl` or `none`) | real mail; unset means outbox mode | unset |
 
 **Mail.** Plain-text mails, short. Three kinds: a notice to you when someone agrees or stops sharing (time, install ID, terms version and counts, no personal data), and the invite mail for a rater (rater ID, the 72-hour link, one paragraph on the work, the confidentiality line). With no `HERMIT_SMTP_HOST` the mailer is in **outbox mode**: each mail is written as a file under `data/outbox/` (folder mode 0700) and listed in Teach, Data, Outbox, with Copy buttons and a Clear button. Nothing is lost and nothing is sent. To send for real, set the SMTP variables, with no code change:
