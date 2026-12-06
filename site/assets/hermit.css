@@ -21,7 +21,8 @@ p{margin:0 0 1em;color:var(--ink2)}
 .grad{background:var(--metal);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--amber)}
 .eyebrow{display:inline-block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--gold);margin-bottom:14px}
 .lead{font-size:clamp(19px,2.2vw,23px);color:var(--ink2);max-width:36em}
-section{padding:84px 0;position:relative}
+section{padding:56px 0;position:relative}
+@media(max-width:760px){section{padding:36px 0}}
 .sec-h{max-width:720px;margin-bottom:40px}
 .center{text-align:center;margin-left:auto;margin-right:auto}
 #bgfx{position:fixed;inset:0;z-index:-1;pointer-events:none}
@@ -144,7 +145,7 @@ details.faq[open] summary::after{transform:rotate(45deg)}
 details.faq div{padding:0 24px 20px;color:var(--ink2)}
 
 /* page hero (inner pages) */
-.phero{padding:70px 0 30px}.phero h1{font-size:clamp(36px,5.4vw,60px)}
+.phero{padding:56px 0 14px}.phero h1{font-size:clamp(36px,5.4vw,60px)}
 
 /* pricing */
 .price{position:relative;display:flex;flex-direction:column}
