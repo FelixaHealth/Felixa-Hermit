@@ -21,14 +21,13 @@ def app_of(v) -> str:
 
 
 def render(app: str, heading: str, intro: str, fields: list, button_label: str, button_url: str, footer: str | None = None) -> str:
-    """footer: a short line under the Felixa signature (who the mail is for); None names the app."""
+    """Signed Felixa Health Inc. with www.felixahealth.com. footer is kept for callers and no longer shown."""
     name, logo = APPS[app_of(app)]
     t = THEMES[app_of(app)]
     base = escape(config.PUBLIC_URL, quote=True)
-    footer = footer if footer is not None else f"{name} · a notice for Hermit Master"
     rows = "".join(
         f'<tr><td style="padding:14px 0 13px;border-top:1px solid {HAIR}">'
-        f'<div style="font:600 11px/1.4 {FONT};letter-spacing:1.2px;text-transform:uppercase;color:{SOFT}">{escape(str(k))}</div>'
+        f'<div style="font:700 12px/1.4 {FONT};letter-spacing:2px;text-transform:uppercase;color:{t["accent"]}">{escape(str(k))}</div>'
         f'<div style="padding-top:4px;font:16px/1.45 {FONT};color:{INK};word-break:break-word">{escape(str(v)) if str(v).strip() else "&mdash;"}</div></td></tr>'
         for k, v in fields)
     table = f'<tr><td style="padding:22px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid {HAIR}">{rows}</table></td></tr>' if fields else ""
@@ -52,10 +51,9 @@ def render(app: str, heading: str, intro: str, fields: list, button_label: str, 
 <tr><td style="padding:0 40px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="border-top:1px solid {HAIR};height:1px;line-height:1px;font-size:0">&nbsp;</td></tr></table></td></tr>
 <tr><td style="padding:24px 40px 30px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
 <td valign="middle" width="56" style="width:56px;min-width:56px;padding-right:14px"><img src="{base}/felixa-globe.gif" width="56" height="56" alt="" style="display:block;width:56px;height:56px;border:0;border-radius:50%"></td>
-<td valign="middle"><div style="font:400 22px/1.1 {SERIF};color:{INK}">Felixa</div><div style="padding-top:3px;font:12px/1.4 {FONT};color:{SOFT}">{escape(footer)}</div></td>
+<td valign="middle"><div style="font:400 22px/1.1 {SERIF};color:{INK}">Felixa Health Inc.</div><div style="padding-top:4px;font:13px/1.4 {FONT}"><a href="https://www.felixahealth.com" style="color:{t["accent"]};text-decoration:none">www.felixahealth.com</a></div></td>
 </tr></table></td></tr>
 </table>
-<div style="padding:16px 0 0;font:11px/1.5 {FONT};color:#9B9288">felixahealth.com</div>
 </td></tr></table></body></html>"""
 
 

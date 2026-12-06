@@ -617,7 +617,7 @@ class Notices(Base):
         finally:
             mailer.send = real
         code = next(m for m in sent if m[0] == "bo@example.com")
-        self.assertIn(d["code"], code[2]); self.assertIn("The Felixa Hermit team", code[2])
+        self.assertIn(d["code"], code[2]); self.assertIn("Felixa Health Inc.", code[2])
         lock = next(m for m in sent if m[1] == "Hermit licence locked: Lock Co")
         self.assertIn(f"/licences.html?org={o['org_id']}", lock[2]); self.assertIn("Locked at", lock[2])
 
