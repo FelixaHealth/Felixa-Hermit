@@ -17,7 +17,7 @@ if [ -n "$master" ]; then
 import sys
 from urllib.parse import urlsplit
 p,u=sys.argv[1],sys.argv[2].strip().rstrip("/"); s=urlsplit(u)
-assert s.scheme in("https","http") and s.netloc and not s.path.strip("/"), "the master address must look like https://master.example.com"
+assert s.scheme in("https","http") and s.netloc and not s.query and not s.fragment, "the master address must look like https://master.example.com or https://www.example.com/master"
 h=open(p,encoding="utf-8").read(); n=h.replace('<meta name="hermit-master" content="">','<meta name="hermit-master" content="'+u+'">'); assert n!=h
 a=sys.argv[3].strip().rstrip("/")
 if a and 'name="phantom-app"' in n:
