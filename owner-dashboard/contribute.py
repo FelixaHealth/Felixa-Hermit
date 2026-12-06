@@ -10,7 +10,7 @@ from __future__ import annotations
 import contextlib, hashlib, hmac, json, logging, os, re, secrets, threading, time
 from urllib.parse import parse_qs, urlsplit
 import config, store
-import mailout
+import mailout, mail_html
 import teach_ingest as I
 import teach_patterns as P
 import teach_store as T
@@ -187,9 +187,12 @@ def _too_many(key: str) -> bool:
 
 
 # ---- mail notices for the master (no personal data)
-def _notify(subject: str, body: str, kind: str) -> None:
+def _notify(subject: str, body: str, kind: str, html: str | None = None) -> None:
     def go():
-        mailout.send(config.MASTER_EMAIL, subject, body, kind)
+        if html:
+            mailout.send(config.MASTER_EMAIL, subject, body, kind, html=html)
+        else:
+            mailout.send(config.MASTER_EMAIL, subject, body, kind)
     if SYNC_MAIL:
         go()
     else:
@@ -329,7 +332,9 @@ def register(h) -> None:
         total = c.execute("SELECT COUNT(*), SUM(revoked_at IS NULL) FROM contrib_installs").fetchone()
     log.info("contribute register %s terms=%s", iid, cur["version"])
     _notify(f"Hermit: a person agreed to share chats ({iid})",
-            f"Time: {_stamp()}\nInstall: {iid}\nTerms version: {cur['version']}\nInstalls so far: {total[0]} ({total[1] or 0} not revoked)\n\nThis notice holds no personal data.\n", "contribute.register")
+            f"Time: {_stamp()}\nInstall: {iid}\nTerms version: {cur['version']}\nInstalls so far: {total[0]} ({total[1] or 0} not revoked)\n\nThis notice holds no personal data.\n", "contribute.register",
+            mail_html.render("hermit", "New chat sharer", "A person agreed to share chats to help teach Hermit. This notice holds no personal data.",
+                             [("Install", iid), ("Terms version", cur["version"]), ("Installs so far", f"{total[0]} ({total[1] or 0} still sharing)"), ("Time", _stamp())], "Open Teach in Master", f"{config.PUBLIC_URL}/teach.html"))
     _reply(h, 200, {"install_id": iid, "token": token})
 
 
@@ -403,7 +408,9 @@ def revoke(h) -> None:
     store.audit("contributor:" + iid, "contribute.revoke", None, f"{gone} windows")
     log.info("contribute revoke %s inbox=%d items=%d", iid, waiting, gone)
     _notify(f"Hermit: a person stopped sharing ({iid})",
-            f"Time: {_stamp()}\nInstall: {iid}\nTerms version: {inst['terms_version']}\nChats removed from the waiting list: {waiting}\nWindows removed from the queue: {gone}\n\nThis notice holds no personal data.\n", "contribute.revoke")
+            f"Time: {_stamp()}\nInstall: {iid}\nTerms version: {inst['terms_version']}\nChats removed from the waiting list: {waiting}\nWindows removed from the queue: {gone}\n\nThis notice holds no personal data.\n", "contribute.revoke",
+            mail_html.render("hermit", "A sharer stopped sharing", "A person withdrew consent to share chats. Their waiting chats and queued windows were deleted. This notice holds no personal data.",
+                             [("Install", iid), ("Terms version", inst["terms_version"]), ("Chats removed from the waiting list", waiting), ("Windows removed from the queue", gone), ("Time", _stamp())], "Open Teach in Master", f"{config.PUBLIC_URL}/teach.html"))
     _reply(h, 200, {"revoked": True, "inbox_deleted": waiting, "items_deleted": gone})
 
 

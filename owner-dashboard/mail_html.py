@@ -1,5 +1,6 @@
 """The look of Hermit's notice e-mails to the owner: black page, the app's logo, a gold heading, dark fields and one gold button, like the Set up Hermit screen.
 Table layout and inline styles only, so it shows the same in Gmail, Outlook and Apple Mail. Every value is escaped. The plain-text part is always sent too."""
+from __future__ import annotations
 from html import escape
 import config
 
@@ -13,8 +14,9 @@ def app_of(v) -> str:
     return "phantom" if v in ("phantom", "community") else "hermit"
 
 
-def render(app: str, heading: str, intro: str, fields: list, button_label: str, button_url: str) -> str:
+def render(app: str, heading: str, intro: str, fields: list, button_label: str, button_url: str, footer: str | None = None) -> str:
     name, logo = APPS[app_of(app)]
+    footer = footer if footer is not None else f"{name} · sent by Hermit Master"
     rows = "".join(
         f'<tr><td style="padding:14px 0 6px;font:700 15px {FONT};color:{LABEL}">{escape(str(k))}</td></tr>'
         f'<tr><td style="padding:12px 14px;background:{FIELD};border:1px solid {LINE};border-radius:10px;font:16px {FONT};color:{TEXT};word-break:break-word">{escape(str(v)) if str(v).strip() else "&mdash;"}</td></tr>'
@@ -31,10 +33,15 @@ def render(app: str, heading: str, intro: str, fields: list, button_label: str, 
 <tr><td style="padding:28px 0 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="border-radius:999px;border:1.5px solid {GOLD};background:#3a2410;background-image:linear-gradient(180deg,#5a3a18,#2a1a0a)">
 <a href="{url}" style="display:block;padding:14px 24px;font:700 17px {FONT};color:#ffffff;text-decoration:none;border-radius:999px">{escape(button_label)}</a></td></tr></table></td></tr>
 <tr><td style="padding:8px 0 0;font:13px/1.5 {FONT};color:#8a8a8a">If the button does not open, copy this address: <a href="{url}" style="color:{GOLD}">{escape(button_url)}</a></td></tr>
-<tr><td style="padding:24px 0 0;font:12px {FONT};color:#666666">{escape(name)} · sent by Hermit Master</td></tr>
+<tr><td style="padding:24px 0 0;font:12px {FONT};color:#666666">{escape(footer)}</td></tr>
 </table></td></tr></table></body></html>"""
 
 
 def text(heading: str, intro: str, fields: list, button_label: str, button_url: str) -> str:
     lines = [heading, "", intro, ""] + [f"{k}: {v if str(v).strip() else '-'}" for k, v in fields] + ["", f"{button_label}: {button_url}", ""]
     return "\n".join(lines)
+
+
+def to_customer(heading: str, intro: str, fields: list, button_label: str, button_url: str, app: str = "hermit") -> str:
+    """The same look for a mail to a customer: the footer names the app only."""
+    return render(app, heading, intro, fields, button_label, button_url, footer=f"{APPS[app_of(app)][0]} · felixahealth.com")

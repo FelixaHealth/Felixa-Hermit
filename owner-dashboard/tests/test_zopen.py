@@ -109,7 +109,7 @@ class ForgotPassword(unittest.TestCase):
         env = {"HERMIT_SMTP_HOST": "smtp.example.com", "HERMIT_MAIL_FROM": "Felixa <no-reply@example.com>", "HERMIT_PUBLIC_URL": "https://master.example.com"}
         with mock.patch.dict(os.environ, env), mock.patch.object(mailer, "_send", side_effect=sent.append):
             self.assertTrue(mailer.reset_password("a@b.co", "/reset.html?token=abc123"))
-        self.assertIn("https://master.example.com/reset.html?token=abc123", sent[0].get_content()); self.assertEqual(sent[0]["To"], "a@b.co")
+        self.assertIn("https://master.example.com/reset.html?token=abc123", sent[0].get_body(("plain",)).get_content()); self.assertEqual(sent[0]["To"], "a@b.co")
         with mock.patch.dict(os.environ, {"HERMIT_SMTP_HOST": "", "HERMIT_MAIL_FROM": "", "HERMIT_PUBLIC_URL": ""}):
             self.assertFalse(mailer.reset_password("a@b.co", "/reset.html?token=abc123"))      # no mail set up: nothing is sent
 
