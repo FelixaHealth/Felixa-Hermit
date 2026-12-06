@@ -26,4 +26,17 @@ PY
 fi
 HERMIT_MASTER_URL="$master" bash "$root/hermit-app/make_site.sh" --strict "$out/hermit/app" >/dev/null
 test ! -e "$out/hermit/app/app.html" || { echo "the app file must not be in the site"; exit 1; }
+# Interactive Pattern Map demo: the real app with its sample chat, opened on the Pattern Map only (same origin, so the home page can frame it).
+mkdir -p "$out/hermit/demo/patterns"
+python3 - "$root/hermit-app/index.html" "$out/hermit/demo/patterns/index.html" <<'PY'
+import sys,re
+h=open(sys.argv[1],encoding="utf-8").read()
+inj="""<style>body.pm-only #pm-live,body.pm-only #sbar,body.pm-only .sb,body.pm-only .topbar,body.pm-only #mbar,body.pm-only #sbunfold,body.pm-only #sbscrim,body.pm-only .fc-launch,body.pm-only #fchat,body.pm-only [aria-label*="enu"],body.pm-only #sbopen,body.pm-only #welcome.pm-off{display:none!important}body.pm-only .app{display:block!important}body.pm-only main{margin:0!important;padding:10px!important;max-width:none!important;width:100%!important}</style>
+<script>(function(){document.documentElement.classList.add('pm-only');function go(){document.body.classList.add('pm-only');var n=0,t=setInterval(function(){var w=document.getElementById('welcome');if(w)w.hidden=true;var s=document.getElementById('patterns');if(typeof window.show==='function'&&s&&s.classList.contains('hide'))window.show('patterns');if(++n>40)clearInterval(t);},300);}
+if(document.readyState==='complete')go();else window.addEventListener('load',go);})();</script>"""
+h=h.replace("<head>","<head><script>try{sessionStorage.setItem('hermit-welcomed','1')}catch(e){}</script>",1)
+h=re.sub(r"navigator\.serviceWorker\.register\([^)]*\)","Promise.resolve()",h)
+i=h.rindex("</body>"); h=h[:i]+inj+h[i:]
+open(sys.argv[2],"w",encoding="utf-8").write(h)
+PY
 echo "site ok:"; (cd "$out" && find . -type f | sort)

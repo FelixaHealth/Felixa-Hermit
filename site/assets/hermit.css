@@ -453,3 +453,9 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
 @keyframes shotpan{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.12) translate(-3%,-3%)}}
 @media(max-width:640px){.v3 .viz.shot{height:150px}}
 @media(prefers-reduced-motion:reduce){.v3 .viz.shot img{animation:none}}
+
+.pmframe{position:relative;height:640px;border-radius:22px;overflow:hidden;border:1px solid rgba(255,200,58,.3);background:#07070a;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.pmframe img{width:100%;height:100%;object-fit:cover;object-position:top left;filter:brightness(.55)}
+.pmframe .btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.pmframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#07070a}
+@media(max-width:640px){.pmframe{height:560px}}
