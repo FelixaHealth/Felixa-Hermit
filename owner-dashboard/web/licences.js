@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-let PRICES = { currency: 'EUR', items: [] };
+let PRICES = { currency: 'USD', items: [] };
 let ORGS = [], CUR = null, SELF = true, DEFF = {}, DENG = 'claude_login', DLIM = [null, null, null], DTRIAL = 14, SETUP = null;
 const ENGINES = [['claude_login', 'Claude login (inside claude.ai)'], ['engine', 'Hermit engine'], ['engine_claude', 'Hermit engine and Claude login']];
 const ENAME = Object.fromEntries(ENGINES);
@@ -159,7 +159,7 @@ function renderPriceList() {
 $('priceform').addEventListener('submit', ev => {
   ev.preventDefault();
   const cur = $('pl-cur').value.trim().toUpperCase(), items = {}, priced = [], hidden = [];
-  if (!/^[A-Z]{3}$/.test(cur)) { say('The currency is 3 letters, for example EUR.', true); return; }
+  if (!/^[A-Z]{3}$/.test(cur)) { say('The currency is 3 letters, for example USD.', true); return; }
   for (const tr of $('pricerows').querySelectorAll('tr')) {
     const k = tr.dataset.k, label = optLabel(k); if (k === 'analysis') continue;
     const offered = tr.querySelector('.pl-off').checked, c = cents(tr.querySelector('.pl-price').value), period = tr.querySelector('.pl-per').value || null;
@@ -193,7 +193,7 @@ function openSetup(mode, ref) {
   $('sd-asked').hidden = !fn.length; $('sd-asked').textContent = fn.length ? 'Asked for: ' + fn.map(optLabel).join(', ') + '. Ticked below; change anything you like.' : '';
   $('sd-phantom').hidden = !asked.includes('phantom');
   const hint = $('sd-hint'), hh = !!(req && req.price_hint_cents != null); hint.hidden = !hh; hint.textContent = hh ? 'Price list total for what was asked: ' + hintTotal(req) + '. Not filled in: you set the price.' : '';
-  if (!$('sd-price').value) $('sd-cur').value = PRICES.currency || 'EUR';
+  if (!$('sd-price').value) $('sd-cur').value = PRICES.currency || 'USD';
   $('sd-later').hidden = mode !== 'request';
   if (!dlg.open) dlg.showModal();
 }

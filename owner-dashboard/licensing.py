@@ -149,7 +149,7 @@ def catalog(c) -> dict:
         d = {}
     d = d if isinstance(d, dict) else {}
     raw = d.get("items") if isinstance(d.get("items"), dict) else {}
-    cur = d.get("currency") if isinstance(d.get("currency"), str) and re.fullmatch(r"[A-Z]{3}", d["currency"]) else "EUR"
+    cur = d.get("currency") if isinstance(d.get("currency"), str) and re.fullmatch(r"[A-Z]{3}", d["currency"]) else "USD"
     items = []
     for key, label, desc, kind in CATALOG:
         it = raw.get(key) if isinstance(raw.get(key), dict) else {}

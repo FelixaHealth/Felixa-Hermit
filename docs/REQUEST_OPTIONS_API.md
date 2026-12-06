@@ -32,10 +32,10 @@ Items, in this order, with the plain label shown to the customer and a one-line 
 Each item has, set by the owner:
 - `offered` (bool, default true): shown on the request form.
 - `price_cents` (int >= 0, or null = "Included"), `period` (`month` | `year` | `once`, null when `price_cents` is null).
-A single `currency` (3 letters, default `EUR`) applies to the list. Stored in `lic_settings` as JSON under `options_catalog`; missing = all offered, all included.
+A single `currency` (3 letters, default `USD`) applies to the list. Stored in `lic_settings` as JSON under `options_catalog`; missing = all offered, all included.
 
 ## 2. Public read (no sign-in, same rate limit and CORS as route 6)
-`GET /api/license/options` -> 200 `{"currency":"EUR","items":[{"key","label","description","kind":"function"|"product","included":bool,"price_cents":int|null,"period":str|null}, ...]}`. Only `offered` items. `included` is true when `price_cents` is null or 0 (zero shows as "Included" too). 404 while the licence layer is off, like the other routes.
+`GET /api/license/options` -> 200 `{"currency":"USD","items":[{"key","label","description","kind":"function"|"product","included":bool,"price_cents":int|null,"period":str|null}, ...]}`. Only `offered` items. `included` is true when `price_cents` is null or 0 (zero shows as "Included" too). 404 while the licence layer is off, like the other routes.
 
 ## 3. The request carries the choice
 `POST /api/license/request` body gains optional `"options": ["live","predictive","phantom"]`: a list of catalogue keys, no duplicates, at most 20, `analysis` ignored, unknown or not-offered key -> 400 `{"error": ...}`, nothing stored. Stored on the request (`lic_requests.options`, JSON text, lazy migration, old rows = `[]`). Without `options` nothing changes. The note and everything else stay as they are.
@@ -103,7 +103,7 @@ No heading, no reader line, no "invoiced by hand".
 - **A price needs a period:** a price above 0 without a period (new or already stored) is 400, so the form never prints a price with no period.
 - **`analysis`:** `POST /admin/options` is 400 when it asks for a price on, or hiding of, New analysis.
 - **Dialog pre-tick:** applies when the request chose at least one function; a request that chose only Felixa Phantom (no function) opens the dialog with the master defaults, and says so through the Phantom line. `sharing chats for training` (`teach`) is not a customer choice, so it keeps the master default instead of being switched off. The same pre-tick is used when the dialog is opened from "Waiting for setup" (the request is found through the organisation).
-- **Currency in the dialog:** a new setup starts with the price-list currency (EUR) instead of the old fixed USD, so the form price, the dialog and the mail agree. The owner can still change it.
+- **Currency in the dialog:** a new setup starts with the price-list currency (USD by default), so the form price, the dialog and the mail agree. The owner can still change it.
 - **Public config:** `GET /api/license/config` `terms_note` read "... Charges are invoiced by hand."; the sentence is gone (`"Trial and paid use are set by Felixa."`). The key stays.
 - **Mail:** `licensing.READER_NAMES` is deleted (the reader is never printed to a customer). The `Functions:` line never lists `teach`. A one-time price reads "one time".
 - **Existing test edits (mail text changed by contract):** in `tests/test_setup_gate.py` two assertions `assertIn("Hermit engine", mail)` became `assertNotIn`, and the sign-off test looks for `Functions:` instead of the removed heading. No other test changed.
