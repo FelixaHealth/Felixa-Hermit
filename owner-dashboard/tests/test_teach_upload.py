@@ -135,6 +135,16 @@ class Upload(unittest.TestCase):
         t = I.window_text([{"who": "P1", "text": "two\nlines  here", "at": "2026-11-01T10:00:00+00:00"}, {"who": "P2", "text": "", "at": None}]).decode().splitlines()
         self.assertEqual(t[0], "2026-11-01 10:00:00 | P1: two lines here"); self.assertTrue(t[1].endswith("| P2: ."))
 
+    def test_an_upload_made_with_the_frog_selected_gives_phantom_items_and_the_crab_gives_the_usual_ones(self):
+        owner = self.sign_in("owner@example.com", self.secret)
+        for engine, prefix in (("phantom", "phu-"), ("hermit", "w")):
+            s, d, _ = self.call("POST", f"/api/teach/upload?rights=1&claude=1&engine={engine}", headers={**owner, "Content-Type": "application/octet-stream", "X-Filename": "export.txt"}, raw=chat_file([(1, HOT)]))
+            self.assertEqual(s, 200, d); self.assertEqual(self.wait(d["job"], owner)["state"], "done")
+            with TS.db() as c: ids = [r["id"] for r in c.execute("SELECT id FROM items")]
+            self.assertTrue(any(i.startswith(prefix) for i in ids), (engine, ids))
+        with TS.db() as c: phantom = [r["id"] for r in c.execute("SELECT id FROM items WHERE id LIKE 'phu-%'")]
+        self.assertTrue(all(TS.product_of(i) == "phantom" for i in phantom)); self.assertEqual({TS.pool_of(i, "real") for i in phantom}, {"real:phantom"})
+
     # ---- access
     def test_only_the_owner_uploads_and_the_rights_box_is_required(self):
         owner, teacher = self.sign_in("owner@example.com", self.secret), self.sign_in("teacher@example.com", self.tsec)
