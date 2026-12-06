@@ -159,3 +159,15 @@
 
 /* card spotlight */
 (function(){document.addEventListener('pointermove',function(e){var c=e.target.closest&&e.target.closest('.card');if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px');},{passive:true});})();
+
+/* 3D tilt for the feature cards and the crab */
+(function(){
+  if(window.matchMedia&&matchMedia('(pointer:coarse)').matches) return;
+  document.addEventListener('pointermove',function(e){
+    var c=e.target.closest&&e.target.closest('.v3'); if(!c) return;
+    var r=c.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+    c.style.setProperty('--ry',(x*14).toFixed(1)+'deg'); c.style.setProperty('--rx',(-y*12).toFixed(1)+'deg');
+  },{passive:true});
+  document.addEventListener('pointerout',function(e){ var c=e.target.closest&&e.target.closest('.v3'); if(c&&!c.contains(e.relatedTarget)){ c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); } });
+  var cr=document.querySelector('.crab'); if(cr){ document.addEventListener('pointermove',function(e){ var x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5; cr.style.setProperty('--ry',(x*16).toFixed(1)+'deg'); cr.style.setProperty('--rx',(-y*12).toFixed(1)+'deg'); },{passive:true}); }
+})();
