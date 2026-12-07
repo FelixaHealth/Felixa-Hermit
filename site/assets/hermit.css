@@ -1219,3 +1219,5 @@ dialog.gd::backdrop{background:rgba(0,0,0,.72)}
 .gd-n{display:flex;gap:10px;justify-content:space-between;margin-top:22px}.gd-n .btn{flex:0 1 auto;min-width:130px}
 @media(max-width:700px){.gd-g{grid-template-columns:1fr}.gd-l{border-right:0;border-bottom:1px solid var(--line);flex-direction:row;overflow-x:auto}.gd-l button span{display:none}.gd-l button.on span{display:inline}}
 .gd-b ol.o{padding-left:22px}.gd-b p.g{margin:10px 0}
+
+.foot .fb{justify-content:flex-start;gap:20px}.foot .fb .pwr{margin-top:0}.foot .pwr img{height:64px}.fph img{width:80px;height:80px}.sp-pt{line-height:1.55}.sp-pt b{color:#E2B65A;font-weight:700}
