@@ -23,7 +23,7 @@ SYNC_MAIL = False              # tests set True: notices are sent before the ans
 EMAIL = re.compile(r"[^@\s]{1,64}@[^@\s]{1,200}")
 PERIODS = ("month", "year", "once")
 KINDS = ("charge", "fee", "payment")
-EVENT_KINDS = ("signup", "request", "activate", "locked", "unlocked", "payment", "set", "setup")
+EVENT_KINDS = ("signup", "request", "activate", "locked", "unlocked", "payment", "set", "setup", "removal")
 FEATURE_LABELS = {"analysis": "New analysis", "upload": "Upload chats and screenshots", "live": "Live (Radar, live sources)", "stage": "Stage chart and Profiles", "escalation": "Escalation (FEM)",
                   "toxic": "Toxic (TEM)", "deescalation": "De-escalation (DEM)", "patternmap": "Pattern Map", "results": "Results and Insights", "predictive": "Predictive forecast",
                   "tension": "Tension layer", "decipher": "Deciphier", "chat": "Felixa Chat", "teach": "Sharing chats for training",
@@ -61,7 +61,8 @@ DDL = """
 CREATE TABLE IF NOT EXISTS licenses(org_id TEXT PRIMARY KEY REFERENCES orgs(id) ON DELETE CASCADE, created INTEGER NOT NULL, trial_ends INTEGER, paid_until INTEGER,
     suspended INTEGER NOT NULL DEFAULT 0, limit_week INTEGER, limit_month INTEGER, limit_year INTEGER, price_cents INTEGER NOT NULL DEFAULT 0, price_period TEXT,
     currency TEXT NOT NULL DEFAULT 'USD', next_charge INTEGER, pay_note TEXT NOT NULL DEFAULT '', contact_email TEXT NOT NULL DEFAULT '', contact_name TEXT NOT NULL DEFAULT '',
-    last_state TEXT, features TEXT, engine TEXT NOT NULL DEFAULT 'claude_login', setup TEXT NOT NULL DEFAULT 'ready', product TEXT NOT NULL DEFAULT 'hermit');
+    last_state TEXT, features TEXT, engine TEXT NOT NULL DEFAULT 'claude_login', setup TEXT NOT NULL DEFAULT 'ready', product TEXT NOT NULL DEFAULT 'hermit',
+    removal_requested INTEGER, removal_note TEXT NOT NULL DEFAULT '', removed INTEGER);
 CREATE TABLE IF NOT EXISTS lic_installs(token_hash TEXT PRIMARY KEY, org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE, label TEXT NOT NULL DEFAULT '',
     created INTEGER NOT NULL, revoked_at INTEGER, last_seen INTEGER);
 CREATE TABLE IF NOT EXISTS lic_use(id INTEGER PRIMARY KEY, org_id TEXT NOT NULL, ts INTEGER NOT NULL, n INTEGER NOT NULL, ref TEXT, UNIQUE(org_id, ref));
@@ -99,6 +100,9 @@ def _db(immediate: bool = False):
                         c.execute("ALTER TABLE licenses ADD COLUMN setup TEXT NOT NULL DEFAULT 'ready'")             # and counts as set up
                     if "product" not in have:
                         c.execute("ALTER TABLE licenses ADD COLUMN product TEXT NOT NULL DEFAULT 'hermit'")          # every old organisation is a Hermit one
+                    for col, ddl in (("removal_requested", "INTEGER"), ("removal_note", "TEXT NOT NULL DEFAULT ''"), ("removed", "INTEGER")):
+                        if col not in have:
+                            c.execute(f"ALTER TABLE licenses ADD COLUMN {col} {ddl}")                                 # a database made before the removal request: nothing asked, nothing removed
                     if "product" not in {r["name"] for r in c.execute("PRAGMA table_info(lic_requests)").fetchall()}:
                         c.execute("ALTER TABLE lic_requests ADD COLUMN product TEXT NOT NULL DEFAULT 'hermit'")
                     if "options" not in {r["name"] for r in c.execute("PRAGMA table_info(lic_requests)").fetchall()}:
@@ -341,6 +345,8 @@ def ensure_license(org_id: str, c=None, trial_days: int | None = None, contact_e
 def compute(lic, now: int | None = None) -> tuple[str, str | None]:
     """(state, reason). trial / active / locked. Paid time wins over the trial. Boundaries are inclusive: the last second of a trial or paid period still counts."""
     now = _now() if now is None else now
+    if lic["removed"]:
+        return "locked", "removed"                                # removed by the owner: locked for good, whatever the dates say (docs/OWNER_ENGINE_AND_DANGER_API.md)
     if lic["setup"] == "pending":
         return "setup", "awaiting_setup"                          # the master has not chosen the reader, functions and fees yet: no trial, no code
     if lic["suspended"]:
@@ -389,7 +395,7 @@ def _message(state: str, reason, lic, now: int) -> str:
     if state == "active":
         n = _days_left(lic["paid_until"], now)
         return f"Paid. {n} day{'s' if n != 1 else ''} left in this period."
-    return {"suspended": "This account is paused by the Felixa team.", "trial_ended": "Your trial has ended.",
+    return {"removed": "This organisation was removed.", "suspended": "This account is paused by the Felixa team.", "trial_ended": "Your trial has ended.",
             "payment_overdue": "Your paid period has ended."}.get(reason, "This licence is locked.")
 
 
@@ -404,7 +410,7 @@ def status_of(c, org_id: str, now: int | None = None) -> dict:
     used, limits = _used(c, org_id, now), _limits_of(lic)
     out = {"org_id": org_id, "org_name": org["name"] if org else org_id, "state": state, "reason": reason, "trial_ends": lic["trial_ends"], "paid_until": lic["paid_until"],
            "limits": limits, "used": used, "remaining": {k: (None if limits[k] is None else max(0, limits[k] - used[k])) for k, _ in WINDOWS},
-           "features": features_of(lic), "engine": lic["engine"], "product": product_of(lic), "message": _message(state, reason, lic, now), "pay_note": lic["pay_note"], "server_time": now, "check_again_s": config.STATUS_TTL}
+           "features": features_of(lic), "engine": lic["engine"], "product": product_of(lic), "removal_requested": lic["removal_requested"], "message": _message(state, reason, lic, now), "pay_note": lic["pay_note"], "server_time": now, "check_again_s": config.STATUS_TTL}
     v = app_version()
     if v:
         out["app_version"] = v
@@ -571,6 +577,8 @@ def post(h, p: str) -> None:
             return request_access(h)
         if p == "/api/license/reissue":
             return reissue(h)
+        if p == "/api/license/removal-request":
+            return removal_request(h)
     except C._TooBig:
         return _fail(h, 413, "That is too much to send at once")
     except (ValueError, TypeError, AttributeError):
@@ -599,7 +607,7 @@ def signup(h) -> None:
         wp = _text(b, "workplace", 1, 80) if b.get("workplace") else "Main"
         if not org_name or not contact or not EMAIL.fullmatch(email) or region not in ("EU", "US") or not wp:
             return _fail(h, 400, "Give the organisation name, your name, a valid e-mail address and the region (EU or US)")
-        if c.execute("SELECT 1 FROM licenses WHERE lower(contact_email)=?", (email,)).fetchone():
+        if c.execute("SELECT 1 FROM licenses WHERE lower(contact_email)=? AND removed IS NULL", (email,)).fetchone():
             return _fail(h, 409, "This e-mail address already has an organisation. Use a code instead.")
         org_id = _new_org(c, org_name, region, wp, email, contact)
         token = _new_token(c, org_id, "signup")
@@ -608,6 +616,50 @@ def signup(h) -> None:
         _event(c, "signup", org_id, f"New workspace set up in the app: {org_name} ({region}), contact {contact} <{email}>.", f"New {pshort(c.execute('SELECT product FROM licenses WHERE org_id=?', (org_id,)).fetchone()['product'])} workspace: {org_name}")
     log.info("license signup %s", org_id)
     return _reply(h, 201, {"org_id": org_id, "token": token, "state": st["state"], "trial_ends": st["trial_ends"], "features": st["features"], "engine": st["engine"]})
+
+
+REMOVAL_PER_DAY = 3
+_ORG_HITS: dict = {}
+
+
+def _org_too_many(org_id: str, limit: int, window: int = DAY) -> bool:
+    """Counts this try for one organisation (memory only); True when it already had `limit` in the window."""
+    now = time.time()
+    with _HITS_LOCK:
+        v = [t for t in _ORG_HITS.get(org_id, []) if t > now - window]
+        over = len(v) >= limit
+        if not over:
+            v.append(now)
+        _ORG_HITS[org_id] = v
+        return over
+
+
+def removal_request(h) -> None:
+    """A device asks the Felixa team to remove its organisation. Only the owner can remove one (admin/remove-org). Idempotent: the first time stays."""
+    b = _body(h)
+    note = b.get("note", "")
+    if note is None:
+        note = ""
+    if not isinstance(note, str):
+        return _fail(h, 400, "The note must be text of at most 300 characters")
+    note = " ".join(note.split())
+    if len(note) > 300:
+        return _fail(h, 400, "The note must be text of at most 300 characters")
+    with _db(immediate=True) as c:
+        r = _install(h, c)
+        if not r:
+            return _fail(h, 401, "Not allowed")
+        org_id, now = r["org_id"], _now()
+        if _org_too_many(org_id, REMOVAL_PER_DAY):
+            return _fail(h, 429, "Too many tries. Try again later.")
+        lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
+        if lic["removal_requested"]:
+            return _reply(h, 200, {"requested": lic["removal_requested"]})      # the same call again: the first time and note stay
+        name = c.execute("SELECT name FROM orgs WHERE id=?", (org_id,)).fetchone()["name"]
+        c.execute("UPDATE licenses SET removal_requested=?, removal_note=? WHERE org_id=?", (now, note, org_id))
+        store_audit(c, "app", "lic.removal_request", org_id, None)
+        _event(c, "removal", org_id, f"{name} asks to be removed." + (f" Note: {note}" if note else ""), f"Removal requested: {name}")
+    return _reply(h, 200, {"requested": now})
 
 
 def store_audit(c, actor: str, action: str, org_id, target) -> None:
@@ -777,7 +829,8 @@ def _org_row(c, org_id: str, now: int | None = None) -> dict | None:
     return {"org_id": org_id, "org_name": o["name"], "region": o["region"], "state": state, "reason": reason, "trial_ends": lic["trial_ends"], "paid_until": lic["paid_until"],
             "suspended": bool(lic["suspended"]), "limits": _limits_of(lic), "used": _used(c, org_id, now), "price_cents": lic["price_cents"], "price_period": lic["price_period"],
             "currency": lic["currency"], "next_charge": lic["next_charge"], "balance_cents": bal, "installs": inst[0], "last_seen": inst[1], "pay_note": lic["pay_note"],
-            "contact_email": lic["contact_email"], "contact_name": lic["contact_name"], "features": features_of(lic), "engine": lic["engine"], "setup": lic["setup"], "product": product_of(lic)}
+            "contact_email": lic["contact_email"], "contact_name": lic["contact_name"], "features": features_of(lic), "engine": lic["engine"], "setup": lic["setup"], "product": product_of(lic),
+            "removal_requested": lic["removal_requested"], "removal_note": lic["removal_note"], "removed": lic["removed"]}
 
 
 def admin_get(h, p: str) -> None:
@@ -855,6 +908,8 @@ def admin_post(h, p: str) -> None:
                 if not c.execute("SELECT 1 FROM orgs WHERE id=?", (org_id,)).fetchone():
                     return h._err(404, "Not found")
                 ensure_license(org_id, c)
+                if c.execute("SELECT removed FROM licenses WHERE org_id=?", (org_id,)).fetchone()["removed"]:
+                    return h._err(409, "This organisation was removed.")
                 if c.execute("SELECT setup FROM licenses WHERE org_id=?", (org_id,)).fetchone()["setup"] == "pending":
                     return h._err(409, "This organisation is waiting for setup. Set it up first.")
                 code, exp = _make_code(c, org_id, mu)
@@ -864,6 +919,8 @@ def admin_post(h, p: str) -> None:
                 return _admin_decide(h, c, me, b)
             if p == "/api/license/admin/setup/confirm":
                 return _admin_setup_confirm(h, c, me, b)
+            if p == "/api/license/admin/remove-org":
+                return _admin_remove_org(h, c, me, b)
             if p == "/api/license/admin/options":
                 return h._json(200, _save_catalog(c, me, b))
             if p == "/api/license/admin/events/read":
@@ -929,6 +986,8 @@ def _admin_set(h, c, me: str, b: dict) -> None:
         return h._err(404, "Not found")
     ensure_license(org_id, c)
     lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
+    if lic["removed"]:
+        return h._err(409, "This organisation was removed. Nothing about it can be changed.")
     upd: dict = {}
     now = _now()
     if "trial_ends" in b:
@@ -1123,6 +1182,8 @@ def _admin_decide(h, c, me: str, b: dict) -> None:
             return h._err(404, "Not found")
         ensure_license(org_id, c)
         lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
+        if lic["removed"]:
+            return h._err(409, "This organisation was removed.")
         if hold:
             raise ValueError("An organisation that exists cannot be held for setup")
         if "setup" not in b and lic["setup"] == "ready":
@@ -1152,12 +1213,37 @@ def _admin_decide(h, c, me: str, b: dict) -> None:
     return h._json(200, {"request_id": rid, "status": "approved", "org_id": org_id, "code": code, "expires": exp, "released": True})
 
 
+def _admin_remove_org(h, c, me: str, b: dict) -> None:
+    """The only way an organisation is removed. A SOFT removal (docs/OWNER_ENGINE_AND_DANGER_API.md): the licence is marked removed (locked for good, reason 'removed'), the activation codes go,
+    every device answers 'locked, removed'. Nothing is deleted from the database: the ledger, the audit log and the usage counts stay. The owner must type the organisation's name."""
+    org_id = str(b.get("org_id") or "")
+    o = c.execute("SELECT * FROM orgs WHERE id=?", (org_id,)).fetchone()
+    if not o:
+        return h._err(404, "Not found")
+    confirm = b.get("confirm_name")
+    if not isinstance(confirm, str) or confirm.strip() != o["name"]:
+        return h._err(400, "Type the name of the organisation exactly to remove it")
+    ensure_license(org_id, c)
+    lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
+    if lic["removed"]:
+        return h._err(409, "This organisation was removed already")
+    now = _now()
+    codes = c.execute("DELETE FROM lic_codes WHERE org_id=?", (org_id,)).rowcount
+    c.execute("UPDATE licenses SET removed=?, last_state='locked' WHERE org_id=?", (now, org_id))      # last_state 'locked': no 'licence locked' notice for this
+    c.execute("UPDATE orgs SET status='Paused' WHERE id=?", (org_id,))
+    store_audit(c, me, "lic.remove", org_id, f"codes deleted: {codes}")
+    _event(c, "removal", org_id, f"{o['name']} was removed by the owner.", None)
+    return h._json(200, {"org_id": org_id, "removed": now, "codes_deleted": codes})
+
+
 def _admin_setup_confirm(h, c, me: str, b: dict) -> None:
     org_id = str(b.get("org_id") or "")
     if not c.execute("SELECT 1 FROM orgs WHERE id=?", (org_id,)).fetchone():
         return h._err(404, "Not found")
     ensure_license(org_id, c)
     lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
+    if lic["removed"]:
+        return h._err(409, "This organisation was removed.")
     if lic["setup"] != "pending":
         return h._err(409, "This organisation is already set up")
     sp = _parse_setup(lic, b.get("setup") if "setup" in b else None)

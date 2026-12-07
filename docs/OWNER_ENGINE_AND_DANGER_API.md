@@ -44,3 +44,24 @@ The proof is a short-lived token the signed-in owner hands to the app, the same 
 
 ## Notes from the build
 (each builder adds here)
+
+### Notes from the build (Master)
+Where: `owner-dashboard/owner_unlock.py`, `web/unlock.html` + `unlock.js`, `licensing.py` (removal), `web/licences.{html,js,css}`, `server.py` (wiring). Tests: `tests/test_owner_unlock.py` (13), `tests/test_removal.py` (16); the whole Master suite passes file by file (`master-fail=0`); a live Chromium run against a real Master and a fake app window passed 21 of 21 steps.
+
+**Owner unlock (exact formats the app needs)**
+- The app opens `<master>/unlock.html#from-app` with `window.open`. The page posts `{type:"hermit-owner-unlock-ready"}` to its opener. The app then answers `{type:"hermit-owner-unlock-request"}` (the page checks `event.origin` against the allowed list and `event.source === window.opener`). The page replies, to that origin only, with `{type:"hermit-owner-unlock", token, expires}` after Allow, or `{type:"hermit-owner-unlock", cancelled:true}` after Cancel.
+- `GET <master>/api/owner/verify` with `Authorization: Bearer <token>` -> `200 {"owner":true,"expires":<unix seconds>}`. Every refusal is `401 {"error":"Not allowed"}` (bad, expired, tampered, other scope, other origin, person no longer an owner). A request from an address that is not in the allow-list is `403`; more than 240 calls an hour per address is `429`. CORS is sent only for allowed origins (`GET, OPTIONS`, header `Authorization`); the OPTIONS preflight is answered.
+- The token is `base64url(json).hmac-sha256-hex`, valid 30 minutes, scope `engine`, tied to the origin it was made for: a verify that carries another `Origin` is refused. Nothing is stored on the Master. The app must keep it in memory only.
+- The Master address list is the union of `HERMIT_APP_ORIGINS` and `HERMIT_CONTRIB_ORIGINS`, so the app's real address must be in one of them or the unlock page refuses to answer it.
+
+**Deviations from the contract text**
+1. Added `GET /api/owner/unlock` (owner session): returns `{"app_origins":[...],"lifetime_s":1800}` so the unlock page can name and check the asking window. Not in the contract.
+2. `Cache-Control: no-store` is set by the Master's standard response helper on these routes; it is covered by a test.
+3. The unlock page is served only to a signed-in owner (302 to the sign-in page when signed out, 404 for a non-owner) and works whether or not the licence layer is on, because the engine choice is useful to the owner's own copy.
+4. Two extra messages in the handshake (`ready`, `request`) so the app need not guess when the page has loaded.
+5. Removal request: `POST /api/license/removal-request` answers `200 {"requested":ts}`; a second call keeps the first time and note. Limit 3 a day per organisation (the contract says the same); a note over 300 characters (after white space is tidied) is refused with 400. A removed organisation has no live install token, so it gets the usual 401.
+6. Remove organisation is soft, as written: tokens revoked, codes deleted, state `locked` with reason `removed` and message "This organisation was removed.", nothing deleted from the ledger, audit log or usage counts. The signup e-mail of a removed organisation can be used again for a new one (the uniqueness check skips removed rows); the removed organisation itself can never be activated again.
+7. The owner page also gets a "Removed organisations" card (collapsed, count badge) and a "Removal requested <date>" badge on the organisation row and in Events. Every owner edit route (limits, features, ledger, new code, setup confirm, request approval for an existing organisation) answers 409 for a removed organisation.
+8. Status fields: `removal_requested` is `ts|null` in every status answer; a removed organisation also shows `state:"locked"`, `reason:"removed"`. The app should hide the pay line for `reason:"removed"`.
+
+**Unverified:** a real phone and Safari for the unlock page (popup blockers: the app must open the window from a click); the real app origin on the real Master address (the live run used 127.0.0.1 ports); mail delivery of the owner message (outbox mode only); a second owner whose rights are taken away while a token is still alive (unit-tested, not tried live).
