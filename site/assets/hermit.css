@@ -612,3 +612,21 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
 .tvbar span{padding:13px 28px;border-radius:999px;border:1.5px solid #E2B65A;box-shadow:0 0 24px rgba(226,182,90,.25);letter-spacing:.18em;text-transform:uppercase;font-weight:700;font-size:16px;white-space:nowrap}.tvbar em{font-style:normal;color:#E2B65A;margin:0 8px}
 @media(max-width:860px){.tvrow{grid-template-columns:1fr;gap:14px}.tvrow>div+div{border-left:0}.tvrow>div{padding:0}.tvbar i{display:none}.tvbar{justify-content:center}.tvbar span{white-space:normal;text-align:center;letter-spacing:.1em;font-size:14px;padding:12px 18px}}
 @media(max-width:640px){.tv{padding:28px 18px}.tvpills span{font-size:16px;padding:10px 16px}}
+
+/* privacy panel */
+.pv{background:#050505;border:1px solid rgba(226,182,90,.18);border-radius:22px;padding:34px 38px 30px}
+.pv-top{display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap}
+.pv-h{display:flex;align-items:center;gap:22px}
+.pv-sh{width:58px;height:68px;flex:none}
+.pv h2{margin:0;color:#fff;font-size:clamp(26px,3.6vw,40px);line-height:1.12}
+.pv h2 em{font-style:normal;color:#E2B65A}
+.pv-f{display:flex;gap:0}
+.pv-f>div{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 22px;border-left:1px solid rgba(226,182,90,.3);text-align:center;color:#fff;font-size:15px;line-height:1.25}
+.pv-f svg{width:40px;height:40px}
+.pv-flow{display:flex;align-items:flex-start;justify-content:center;margin-top:34px}
+.pv-flow>i{flex:1 1 40px;max-width:150px;height:2px;margin-top:40px;background:linear-gradient(90deg,transparent,#E2B65A,transparent);opacity:.7}
+.pv-s{display:flex;flex-direction:column;align-items:center;gap:12px;color:#fff;text-align:center;font-size:16px;font-weight:600;line-height:1.25;width:120px}
+.pv-i{width:80px;height:80px;border-radius:20px;border:1px solid rgba(226,182,90,.4);background:linear-gradient(160deg,#17130a,#0b0905);display:grid;place-items:center;transition:box-shadow .6s,border-color .6s}
+.pv-i svg{width:40px;height:40px}
+.pv-s.on .pv-i{border-color:#E2B65A;box-shadow:0 0 28px rgba(226,182,90,.55)}
+@media(max-width:640px){.pv{padding:24px 18px}.pv-f>div{padding:0 10px;font-size:13px}.pv-s{width:76px;font-size:13px}.pv-i{width:60px;height:60px;border-radius:15px}.pv-i svg{width:30px;height:30px}.pv-flow>i{margin-top:30px}.pv-sh{width:44px;height:52px}}
