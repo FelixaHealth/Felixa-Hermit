@@ -8,6 +8,46 @@
   "file": "/assets/library/Human-AI-Agreement-in-Online-Emotional-Tone-Assessment.pdf"
  },
  {
+  "kind": "research",
+  "title": "Online Toxicity as a Behavioral System",
+  "summary": "Toxic behaviour reaches 12–20% of adolescents and about 40% of adults. This paper presents the Felixa framework, which turns emotional and behavioural signals into timely, supportive feedback that moves people from reactive to regulated responses.",
+  "meta": "Research paper, PDF",
+  "status": "ready",
+  "file": "/assets/library/Online-Toxicity-as-a-Behavioral-System.pdf"
+ },
+ {
+  "kind": "research",
+  "title": "From Moderation to Behavior Change",
+  "summary": "Reporting and banning rarely prevent escalation. This paper proposes community health monitoring, early risk signals and real-time supportive intervention, grounded in behavioural science. Under peer review at ACM Games: Research and Practice.",
+  "meta": "Manuscript under peer review, PDF",
+  "status": "ready",
+  "file": "/assets/library/From-Moderation-to-Behaviour-Change.pdf"
+ },
+ {
+  "kind": "research",
+  "title": "The Psychology and Technology Behind Safer Gaming Spaces",
+  "summary": "A review of the historical, psychological and social roots of gaming toxicity, why reactive moderation falls short, and what proactive, behaviour-based approaches can add.",
+  "meta": "Research paper, PDF",
+  "status": "ready",
+  "file": "/assets/library/The-Psychology-and-Technology-Behind-Safer-Gaming-Spaces.pdf"
+ },
+ {
+  "kind": "research",
+  "title": "Proactive Moderation of Toxicity in Online Gaming: A Narrative Review",
+  "summary": "A review of academic and industry literature. Current proactive moderation strategies fall into four categories, guided by four connected themes. Co-authored with researchers at Tampere University and the University of Agder.",
+  "meta": "Research paper, PDF",
+  "status": "ready",
+  "file": "/assets/library/Proactive-Moderation-of-Toxicity-in-Online-Gaming.pdf"
+ },
+ {
+  "kind": "research",
+  "title": "Human–AI Agreement in Online Emotional Tone Assessment (presentation)",
+  "summary": "The slide deck for our calibration study, presented at iCYPSY: the method, the 13 attributes, and where human raters and the AI agree.",
+  "meta": "Presentation, PPTX",
+  "status": "ready",
+  "file": "/assets/library/Human-AI-Agreement-presentation.pptx"
+ },
+ {
   "kind": "whitepaper",
   "title": "The Escalation Model: reading the shape of a conflict",
   "summary": "The five stages, how FEM, TEM and DEM share one scale, and how Hermit decides when a stage rises or falls.",
