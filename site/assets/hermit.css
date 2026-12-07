@@ -1240,3 +1240,7 @@ dialog.gd::backdrop{background:rgba(0,0,0,.72)}
 .price .amt.amt-s{font-size:clamp(28px,2.6vw,36px);line-height:1.15}
 .price .amt.amt-s+.per{font-weight:700;color:var(--ink);font-size:18px}
 .price .amt.amt-s{font-size:clamp(24px,2vw,30px)!important;white-space:nowrap}
+
+.dl-g{align-items:stretch}.card.dl{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.card.dl img{height:130px;width:auto;max-width:100%;object-fit:contain}.card.dl h3{margin:0;font-size:24px}
+.card.dl span{color:var(--ink2);line-height:1.55;flex:1}.card.dl .btn{margin-top:6px}

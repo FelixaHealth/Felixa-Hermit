@@ -44,7 +44,7 @@ DECO = '<div class="deco" aria-hidden="true"><img class="dc" src="/assets/hermit
 
 
 def layout(slug, title, desc, nav, body):
-    if slug != "deciphier":
+    if slug not in ("deciphier", "downloads"):
         body = body.replace('<section class="phero">', '<section class="phero">' + DECO, 1)
     links = "".join(f'<a class="l{" on" if nav == k else ""}" href="/hermit/{k}/">{t}</a>' for k, t in NAV)
     canon = "/hermit/" if slug == "home" else f"/hermit/{slug}/"
@@ -67,7 +67,7 @@ def layout(slug, title, desc, nav, body):
 <canvas id="bgfx" aria-hidden="true"></canvas><div class="progress" aria-hidden="true"></div>
 <header class="nav"><div class="wrap"><a class="brand" href="/hermit/" aria-label="Felixa Hermit, home"><img class="bcr" src="/assets/hermit-crab.webp?v={V}" alt="" width="64" height="64"><img class="bwi" src="/assets/hermit-wordmark.webp?v={V}" alt="Felixa Hermit" width="485" height="130"></a>
 <button class="burger" type="button" aria-label="Menu" aria-expanded="false">&#9776;</button>
-<nav class="links" aria-label="Main">{links}<a class="l" href="/hermit/app/?install=1">Download the app</a><a class="l open" href="/hermit/app/">Open the app</a></nav></div></header>
+<nav class="links" aria-label="Main">{links}<a class="l" href="/hermit/downloads/">Downloads</a><a class="l open" href="/hermit/app/">Open the app</a></nav></div></header>
 <main>
 {body}
 </main>
@@ -75,10 +75,10 @@ def layout(slug, title, desc, nav, body):
 <p>Try Hermit free for 14 days, with no card. Request access, bring one real chat, and watch the stages appear message by message.</p>
 <div class="cta"><a class="btn pri" href="#access" data-request>Request access</a><a class="btn ghost" href="/hermit/buy/">See pricing</a></div></div></section>
 <footer class="foot"><div class="wrap"><div class="cols">
-<div><h4>Product</h4><a href="/hermit/buy/">Pricing</a><a href="/hermit/app/?install=1">Download the app</a><a href="/hermit/app/">Open the app</a></div>
+<div><h4>Product</h4><a href="/hermit/buy/">Pricing</a><a href="/hermit/downloads/">Downloads</a><a href="/hermit/app/">Open the app</a></div>
 <div><h4>Learn</h4><a href="/hermit/library/">Library</a><a href="/hermit/privacy/">Privacy</a></div>
 <div><h4>Felixa</h4><a href="#access" data-request>Request access</a><a href="/hermit/buy/">Talk to us</a><a href="https://www.drewabio.com/" target="_blank" rel="noopener">About the CEO</a></div>
-</div><div class="fdl"><a class="fd" href="/hermit/app/?install=1"><img src="/assets/hermit-lockup.webp?v={V}" alt="Felixa Hermit" width="72" height="76" loading="lazy"><span><b>Hermit app</b><i>Free download for Mac and PC</i></span></a><a class="fd" href="/hermit/deciphier/"><img src="/assets/deciphier-logo.png?v={V}" alt="Felixa Deciphier" width="72" height="68" loading="lazy"><span><b>Deciphier</b><i>Separate app. $8.99 USD per month, unlimited usage</i></span></a><a class="fd" href="https://felixahealth.com/phantom" target="_blank" rel="noopener"><img src="/assets/phantom-logo.png?v={V}" alt="Felixa Phantom" width="72" height="62" loading="lazy"><span><b>Phantom app</b><i>Download from the Phantom website</i></span></a></div><div class="fb"><a class="pwr" href="https://www.felixagaming.com/" target="_blank" rel="noopener"><img src="/assets/felixa-logo.webp?v={V}" alt="Felixa" width="44" height="66"></a><a class="fph" href="https://felixahealth.com/phantom" aria-label="Felixa Phantom"><img src="/assets/phantom-logo.png?v={V}" alt="Felixa Phantom" width="104" height="104" loading="lazy"></a></div>
+</div><div class="fdl"><a class="fd" href="/hermit/app/?install=1"><img src="/assets/hermit-lockup.webp?v={V}" alt="Felixa Hermit" width="72" height="76" loading="lazy"><span><b>Hermit app</b><i>Free download for Mac and PC</i></span></a><a class="fd" href="/hermit/deciphier/"><img src="/assets/deciphier-logo.png?v={V}" alt="Felixa Deciphier" width="72" height="68" loading="lazy"><span><b>Deciphier</b><i>Separate app. $8.99 USD per month, unlimited usage</i></span></a><a class="fd" href="https://felixahealth.com/phantom" target="_blank" rel="noopener"><img src="/assets/phantom-logo.png?v={V}" alt="Felixa Phantom" width="72" height="62" loading="lazy"><span><b>Phantom app</b><i>Keep your community safe</i></span></a></div><div class="fb"><a class="pwr" href="https://www.felixagaming.com/" target="_blank" rel="noopener"><img src="/assets/felixa-logo.webp?v={V}" alt="Felixa" width="44" height="66"></a><a class="fph" href="https://felixahealth.com/phantom" aria-label="Felixa Phantom"><img src="/assets/phantom-logo.png?v={V}" alt="Felixa Phantom" width="104" height="104" loading="lazy"></a></div>
 <p style="margin-top:30px;font-size:14px">&copy; Felixa Health. Hermit reads the conversation and leaves every judgement about people to you.</p></div></footer>
 {GLOBE}
 {MODAL}
