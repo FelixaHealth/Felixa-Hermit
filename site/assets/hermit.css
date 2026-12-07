@@ -718,3 +718,28 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
 .hm-m{height:9px;border-radius:5px;background:#2a2630;overflow:hidden}.hm-m i{display:block;height:100%;width:var(--pm,0%);background:linear-gradient(90deg,#FFE55C,#FF9A1F);border-radius:5px;transition:width 1.4s ease}
 .hm-bars{margin-top:12px}
 @media(prefers-reduced-motion:reduce){.hm-sw{animation:none}.hm-bl,.hm-m i{transition:none}}
+
+/* hero: match the design (larger, glow, swooshes) */
+.hero{position:relative;padding:70px 0 90px;background:radial-gradient(60% 70% at 72% 48%,rgba(255,150,30,.16),transparent 70%),radial-gradient(40% 40% at 55% 100%,rgba(255,150,30,.1),transparent 70%)}
+.hero>.wrap{position:relative;z-index:1}
+.hero-fx{position:absolute;left:0;right:0;bottom:0;height:46%;pointer-events:none;z-index:0}.hero-fx svg{width:100%;height:100%;filter:drop-shadow(0 0 8px rgba(255,170,40,.65))}
+.nav{border-bottom:0;box-shadow:0 1px 0 rgba(226,182,90,.55),0 2px 18px -4px rgba(255,170,40,.35)}
+@media(min-width:861px){
+ .hero .wrap{max-width:1560px;padding:0 5vw;grid-template-columns:.9fr 1.1fr;gap:3vw}
+ .hero h1{font-size:clamp(56px,6.1vw,100px);line-height:1.04}
+ .hero p.lead{font-size:clamp(20px,1.65vw,28px);line-height:1.55;max-width:34ch}
+ .hero .cta .btn{font-size:clamp(18px,1.5vw,24px);padding:.8em 2em}
+ .hm{padding:0}
+ .hm-sc{width:500px;transform:scale(var(--s,1));transform-origin:0 0;perspective:1500px}
+ .hm-win{transform:rotateY(-10deg) rotateX(4deg) rotateZ(-2.5deg)}
+ .hm-crab{width:20vw;max-width:310px;left:-3vw;bottom:-2vw}
+ .hm-floor{position:absolute;left:-6vw;bottom:-3vw;width:36vw;height:6vw;background:radial-gradient(closest-side,rgba(255,150,30,.5),transparent);filter:blur(10px);pointer-events:none}
+}
+@media(max-width:860px){.hm-floor{display:none}}
+@media(min-width:861px){
+ .hero .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:2.5vw}
+ .hero h1{font-size:clamp(52px,5.5vw,92px)}
+ .hm-chat{min-height:300px}
+ .hm-crab{width:15vw;max-width:250px;left:-2vw;bottom:-1vw}
+}
+@media(min-width:861px){.nav>.wrap{max-width:1560px;padding-left:5vw;padding-right:5vw}.hm-crab{left:-5vw;bottom:-3.2vw}}
