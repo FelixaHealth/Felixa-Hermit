@@ -13,7 +13,7 @@ class Fake:
     for n in ("_via_proxy", "_host", "_prefix", "_canonical", "_cookie", "_same_origin", "client_ip"): locals()[n] = getattr(server.H, n)
 
 
-PROXY = {"X-Hermit-Proxy": SECRET, "X-Forwarded-Host": "www.felixahealth.com", "X-Forwarded-Prefix": "/master", "Host": "master.felixahealth.com"}
+PROXY = {"X-Hermit-Proxy": SECRET, "X-Hermit-Host": "www.felixahealth.com", "X-Hermit-Prefix": "/master", "Host": "master.felixahealth.com"}
 
 
 class T(unittest.TestCase):
