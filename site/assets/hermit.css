@@ -828,3 +828,14 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
  .hero p.lead{max-width:21.4em}
 }
 @media(min-width:861px){.hm-crab{width:21vw;left:-3vw}}
+
+@media(min-width:861px){
+ .hm-sc{transform-origin:0 0;perspective:none;width:700px;position:absolute;left:0;top:0}
+ .hm-win{transform:none;box-shadow:0 0 0 1px rgba(226,182,90,.18),0 0 90px -10px rgba(255,150,30,.4)}
+ .hm{position:relative}
+ .hm-crab{position:absolute;max-width:none;-webkit-box-reflect:below -6px linear-gradient(transparent 62%,rgba(255,255,255,.22))}
+ .hm-floor{display:none}
+ .hero-fx svg{filter:drop-shadow(0 0 5px rgba(255,170,40,.6))}
+ .hm-chat{min-height:400px}
+}
+@media(min-width:861px){.hero{align-items:flex-start;padding-top:5.4vw}}

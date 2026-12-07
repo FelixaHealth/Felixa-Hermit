@@ -1,5 +1,5 @@
 <!--slug: home--><!--title: Felixa Hermit | See the pattern before the conflict--><!--desc: Felixa Hermit reads a group chat message by message and shows the stage of the conversation, from quiet to breakdown, so a team can step in while the mood is still calm. Free for 14 days.--><!--nav: -->
-<section class="hero"><div class="hero-fx" aria-hidden="true"><svg viewBox="0 0 1536 400" preserveAspectRatio="none"><defs><linearGradient id="hw1" x1="0" x2="1"><stop offset="0" stop-color="#FFB020" stop-opacity="0"/><stop offset=".35" stop-color="#FFC15A" stop-opacity=".9"/><stop offset=".7" stop-color="#FF9A1F" stop-opacity=".55"/><stop offset="1" stop-color="#FF9A1F" stop-opacity="0"/></linearGradient></defs><path d="M0 330C260 270 520 250 820 300S1300 360 1536 190" fill="none" stroke="url(#hw1)" stroke-width="3.6"/><path d="M0 350C300 300 560 290 860 330S1320 380 1536 230" fill="none" stroke="url(#hw1)" stroke-width="1.4" opacity=".55"/><path d="M880 400C1180 392 1400 330 1536 150" fill="none" stroke="url(#hw1)" stroke-width="3"/></svg></div>
+<section class="hero"><div class="hero-fx" aria-hidden="true"><svg viewBox="0 0 1536 400" preserveAspectRatio="none"><defs><linearGradient id="hw1" x1="0" x2="1"><stop offset="0" stop-color="#FFB020" stop-opacity="0"/><stop offset=".3" stop-color="#FFC15A" stop-opacity=".95"/><stop offset=".75" stop-color="#FF9A1F" stop-opacity=".8"/><stop offset="1" stop-color="#FFC15A" stop-opacity=".9"/></linearGradient></defs><path d="M0 300C300 250 560 262 820 312S1300 330 1536 140" fill="none" stroke="url(#hw1)" stroke-width="1.6"/></svg></div>
 <div class="wrap">
   <div class="rv">
     <h1>See the pattern <span class="grad">before</span> the conflict.</h1>
@@ -132,6 +132,12 @@ if(i===0)lvl(1,'Calm');if(i===2)lvl(2,'Tension building');if(i===3){lvl(3,'Tensi
 await sl(i===3?1500:1900)}
 for(var c=0;c<PT.length;c++){if(my!==tk)return;pt.textContent=PT.slice(0,c+1);await sl(55)}
 await sl(5200)}}
-function fit(){var sc=el.querySelector('.hm-sc');if(innerWidth<=860){el.style.removeProperty('--s');el.style.height='';return}var k=el.clientWidth/700;el.style.setProperty('--s',k);var cr=el.querySelector('.hm-crab');el.style.height=(sc.offsetHeight*k+(cr?cr.offsetHeight*.42:0)+8)+'px'}fit();addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(el);
+function solve(A,b){var n=b.length,i,j,k,m;for(i=0;i<n;i++){m=i;for(j=i+1;j<n;j++)if(Math.abs(A[j][i])>Math.abs(A[m][i]))m=j;var t=A[i];A[i]=A[m];A[m]=t;t=b[i];b[i]=b[m];b[m]=t;for(j=i+1;j<n;j++){var f=A[j][i]/A[i][i];for(k=i;k<n;k++)A[j][k]-=f*A[i][k];b[j]-=f*b[i]}}var x=[];for(i=n-1;i>=0;i--){var v=b[i];for(j=i+1;j<n;j++)v-=A[i][j]*x[j];x[i]=v/A[i][i]}return x}
+function quad(w,h,q){var A=[],b=[],i,x,y,X,Y;for(i=0;i<4;i++){x=[0,w,w,0][i];y=[0,0,h,h][i];X=q[i][0];Y=q[i][1];A.push([x,y,1,0,0,0,-x*X,-y*X]);b.push(X);A.push([0,0,0,x,y,1,-x*Y,-y*Y]);b.push(Y)}var c=solve(A,b);return 'matrix3d('+[c[0],c[3],0,c[6],c[1],c[4],0,c[7],0,0,1,0,c[2],c[5],0,1].join(',')+')'}
+function fit(){var sc=el.querySelector('.hm-sc'),cr=el.querySelector('.hm-crab');if(innerWidth<=860){sc.style.transform='';el.style.height='';if(cr){cr.style.cssText=''}return}
+var f=el.clientWidth/776,w=700,h=sc.offsetHeight,Q=[[23,56],[756,0],[755,553],[0,515]].map(function(p){return[p[0]*f+8*f,p[1]*f]});sc.style.transform=quad(w,h,Q);
+if(cr){cr.style.left=(-17*f+8*f)+'px';cr.style.top=(412*f)+'px';cr.style.width=(280*f)+'px';cr.style.bottom='auto'}
+el.style.height=(675*f)+'px'}
+fit();addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(el);
 if(reduce||!('IntersectionObserver' in window)){fin()}else{reset();new IntersectionObserver(function(e,o){if(e[0].isIntersecting){o.disconnect();loop()}},{threshold:.25}).observe(el)}
 })();</script>
