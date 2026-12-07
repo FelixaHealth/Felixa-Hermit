@@ -22,7 +22,7 @@ def _version():
 
 
 V = _version()
-NAV = [("privacy", "Privacy"), ("library", "Library"), ("blog", "Blog"), ("buy", "Buy")]
+NAV = [("privacy", "Privacy"), ("library", "Library"), ("buy", "Buy")]
 
 GLOBE = """<button id="globe" type="button" aria-label="Request access to Felixa Hermit"><span class="lab">Request access</span><span class="orb"><canvas class="g3d" width="152" height="152" aria-hidden="true"><img src="/assets/master-globe.webp" alt="" width="76" height="76"></canvas></span></button>"""
 
@@ -75,7 +75,7 @@ def layout(slug, title, desc, nav, body):
 <div class="cta"><a class="btn pri" href="#access" data-request>Request access</a><a class="btn ghost" href="/hermit/buy/">See pricing</a></div></div></section>
 <footer class="foot"><div class="wrap"><div class="cols">
 <div><h4>Product</h4><a href="/hermit/buy/">Pricing</a><a href="/hermit/app/">Open the app</a></div>
-<div><h4>Learn</h4><a href="/hermit/library/">Library</a><a href="/hermit/blog/">Blog</a><a href="/hermit/privacy/">Privacy</a></div>
+<div><h4>Learn</h4><a href="/hermit/library/">Library</a><a href="/hermit/privacy/">Privacy</a></div>
 <div><h4>Felixa</h4><a href="#access" data-request>Request access</a><a href="/hermit/buy/">Talk to us</a><a href="https://www.drewabio.com/" target="_blank" rel="noopener">About the CEO</a></div>
 </div><a class="pwr" href="https://www.felixagaming.com/" target="_blank" rel="noopener"><img src="/assets/felixa-logo.webp?v={V}" alt="Felixa" width="44" height="66"><span>Powered by Felixa</span></a>
 <p style="margin-top:30px;font-size:14px">&copy; Felixa Health. Hermit reads the conversation and leaves every judgement about people to you.</p></div></footer>
@@ -141,6 +141,8 @@ def library_html():
 
 def blog_posts():
     d = os.path.join(HERE, "content", "blog"); posts = []
+    if not os.path.isdir(d):
+        return posts
     for fn in sorted(os.listdir(d)):
         if not fn.endswith(".html"):
             continue

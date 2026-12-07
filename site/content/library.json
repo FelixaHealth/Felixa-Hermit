@@ -100,32 +100,5 @@
   "meta": "Research note",
   "status": "soon",
   "cat": "research"
- },
- {
-  "kind": "article",
-  "title": "Conflict has a shape before it has a name",
-  "summary": "The case for reading the path of a conversation instead of waiting for the first insult.",
-  "meta": "Read on the blog",
-  "status": "ready",
-  "file": "/hermit/blog/conflict-has-a-shape/",
-  "cat": "learning"
- },
- {
-  "kind": "article",
-  "title": "Why game banter is not toxicity",
-  "summary": "Banter and harm share a vocabulary. They differ in who laughs.",
-  "meta": "Read on the blog",
-  "status": "ready",
-  "file": "/hermit/blog/game-banter-is-not-toxicity/",
-  "cat": "learning"
- },
- {
-  "kind": "article",
-  "title": "The member nobody answers",
-  "summary": "Silence in a group chat tells a story. Here is how to read it.",
-  "meta": "Read on the blog",
-  "status": "ready",
-  "file": "/hermit/blog/the-member-nobody-answers/",
-  "cat": "learning"
  }
 ]
