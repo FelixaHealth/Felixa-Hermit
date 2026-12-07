@@ -670,3 +670,4 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
 @media(max-width:640px){.v3 .viz.shot{height:190px}}
 @media(max-width:640px){.grid.g3:has(.srccard){grid-template-columns:1fr}}
 @media(max-width:640px){.grid.inapp{grid-template-columns:1fr}}
+@media(max-width:640px){.grid.g3.inapp{grid-template-columns:1fr}}
