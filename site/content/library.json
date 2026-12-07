@@ -5,7 +5,8 @@
   "summary": "Our calibration study: four trained raters and an AI system scored 209 comments on 13 attributes. Strong agreement (r = .93), plus an honest list of where humans must stay in the loop.",
   "meta": "Research paper, PDF",
   "status": "ready",
-  "file": "/assets/library/Human-AI-Agreement-in-Online-Emotional-Tone-Assessment.pdf"
+  "file": "/assets/library/Human-AI-Agreement-in-Online-Emotional-Tone-Assessment.pdf",
+  "cat": "research"
  },
  {
   "kind": "research",
@@ -13,7 +14,8 @@
   "summary": "Toxic behaviour reaches 12–20% of adolescents and about 40% of adults. This paper presents the Felixa framework, which turns emotional and behavioural signals into timely, supportive feedback that moves people from reactive to regulated responses.",
   "meta": "Research paper, PDF",
   "status": "ready",
-  "file": "/assets/library/Online-Toxicity-as-a-Behavioral-System.pdf"
+  "file": "/assets/library/Online-Toxicity-as-a-Behavioral-System.pdf",
+  "cat": "research"
  },
  {
   "kind": "research",
@@ -21,7 +23,8 @@
   "summary": "Reporting and banning rarely prevent escalation. This paper proposes community health monitoring, early risk signals and real-time supportive intervention, grounded in behavioural science. Under peer review at ACM Games: Research and Practice.",
   "meta": "Manuscript under peer review, PDF",
   "status": "ready",
-  "file": "/assets/library/From-Moderation-to-Behaviour-Change.pdf"
+  "file": "/assets/library/From-Moderation-to-Behaviour-Change.pdf",
+  "cat": "research"
  },
  {
   "kind": "research",
@@ -29,7 +32,8 @@
   "summary": "A review of the historical, psychological and social roots of gaming toxicity, why reactive moderation falls short, and what proactive, behaviour-based approaches can add.",
   "meta": "Research paper, PDF",
   "status": "ready",
-  "file": "/assets/library/The-Psychology-and-Technology-Behind-Safer-Gaming-Spaces.pdf"
+  "file": "/assets/library/The-Psychology-and-Technology-Behind-Safer-Gaming-Spaces.pdf",
+  "cat": "research"
  },
  {
   "kind": "research",
@@ -37,7 +41,8 @@
   "summary": "A review of academic and industry literature. Current proactive moderation strategies fall into four categories, guided by four connected themes. Co-authored with researchers at Tampere University and the University of Agder.",
   "meta": "Research paper, PDF",
   "status": "ready",
-  "file": "/assets/library/Proactive-Moderation-of-Toxicity-in-Online-Gaming.pdf"
+  "file": "/assets/library/Proactive-Moderation-of-Toxicity-in-Online-Gaming.pdf",
+  "cat": "research"
  },
  {
   "kind": "research",
@@ -45,49 +50,56 @@
   "summary": "The slide deck for our calibration study, presented at iCYPSY: the method, the 13 attributes, and where human raters and the AI agree.",
   "meta": "Presentation, PPTX",
   "status": "ready",
-  "file": "/assets/library/Human-AI-Agreement-presentation.pptx"
+  "file": "/assets/library/Human-AI-Agreement-presentation.pptx",
+  "cat": "research"
  },
  {
   "kind": "whitepaper",
   "title": "The Escalation Model: reading the shape of a conflict",
   "summary": "The five stages, how FEM, TEM and DEM share one scale, and how Hermit decides when a stage rises or falls.",
   "meta": "In preparation",
-  "status": "soon"
+  "status": "soon",
+  "cat": "models"
  },
  {
   "kind": "whitepaper",
   "title": "Game banter and harm: telling them apart in a live chat",
   "summary": "Why gaming chats run hot, how Hermit keeps banter on the chart without counting it, and where banter turns into targeting.",
   "meta": "In preparation",
-  "status": "soon"
+  "status": "soon",
+  "cat": "research"
  },
  {
   "kind": "whitepaper",
   "title": "How Hermit measures itself: validation, agreement and honest limits",
   "summary": "What the checks against AI and crowd labels show, what they leave open, and how every new pattern earns its place.",
   "meta": "In preparation",
-  "status": "soon"
+  "status": "soon",
+  "cat": "research"
  },
  {
   "kind": "guide",
   "title": "Your first analysis in ten minutes",
   "summary": "From a chat file to a stage chart: the five steps, the right engine and the sensitivity level that fits your place.",
   "meta": "Step-by-step guide",
-  "status": "soon"
+  "status": "soon",
+  "cat": "guides"
  },
  {
   "kind": "guide",
   "title": "A moderator's guide to the 12 questions",
   "summary": "Which pattern answers which question, and what to check next when a flag appears.",
   "meta": "Guide for moderators",
-  "status": "soon"
+  "status": "soon",
+  "cat": "guides"
  },
  {
   "kind": "research",
   "title": "The quiet member: what happens when nobody answers",
   "summary": "How Hermit tracks the member who writes and gets no reply, and why the quiet track often shows up before the leave.",
   "meta": "Research note",
-  "status": "soon"
+  "status": "soon",
+  "cat": "research"
  },
  {
   "kind": "article",
@@ -95,7 +107,8 @@
   "summary": "The case for reading the path of a conversation instead of waiting for the first insult.",
   "meta": "Read on the blog",
   "status": "ready",
-  "file": "/hermit/blog/conflict-has-a-shape/"
+  "file": "/hermit/blog/conflict-has-a-shape/",
+  "cat": "learning"
  },
  {
   "kind": "article",
@@ -103,7 +116,8 @@
   "summary": "Banter and harm share a vocabulary. They differ in who laughs.",
   "meta": "Read on the blog",
   "status": "ready",
-  "file": "/hermit/blog/game-banter-is-not-toxicity/"
+  "file": "/hermit/blog/game-banter-is-not-toxicity/",
+  "cat": "learning"
  },
  {
   "kind": "article",
@@ -111,6 +125,7 @@
   "summary": "Silence in a group chat tells a story. Here is how to read it.",
   "meta": "Read on the blog",
   "status": "ready",
-  "file": "/hermit/blog/the-member-nobody-answers/"
+  "file": "/hermit/blog/the-member-nobody-answers/",
+  "cat": "learning"
  }
 ]

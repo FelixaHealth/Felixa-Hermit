@@ -126,9 +126,7 @@ def write(out, rel, content):
 
 def library_html():
     items = json.load(open(os.path.join(HERE, "content", "library.json"), encoding="utf-8"))
-    kinds = sorted({i["kind"] for i in items})
     names = {"whitepaper": "White papers", "article": "Articles", "guide": "Guides", "research": "Research"}
-    tabs = '<button class="tab" aria-selected="true" data-k="all">All</button>' + "".join(f'<button class="tab" aria-selected="false" data-k="{k}">{names.get(k, k.title())}</button>' for k in kinds)
     cards = []
     for i in items:
         soon = i.get("status", "soon") != "ready"
@@ -136,8 +134,8 @@ def library_html():
             act = f'<a class="btn ghost sm" href="#access" data-request="Tell me when &ldquo;{html.escape(i["title"], quote=True)}&rdquo; is out.">Notify me</a>'
         else:
             act = f'<a class="btn pri sm" href="{html.escape(i["file"], quote=True)}">Read</a>'
-        cards.append(f'<article class="card item rv" data-k="{i["kind"]}"><span class="tag{" soon" if soon else ""}">{"Coming soon" if soon else names.get(i["kind"], i["kind"]).rstrip("s")}</span><h3>{html.escape(i["title"])}</h3><p>{html.escape(i["summary"])}</p><div class="meta">{html.escape(names.get(i["kind"], i["kind"]))} &middot; {html.escape(i.get("meta", ""))}</div><div style="margin-top:14px">{act}</div></article>')
-    return f'<div data-filter=".item"><div class="tabs filters" role="tablist" aria-label="Filter the library">{tabs}</div></div><div class="grid g3">{"".join(cards)}</div>'
+        cards.append(f'<article class="card item rv" data-k="{i.get("cat","research")}" data-t="{html.escape((i["title"]+" "+i["summary"]+" "+i.get("meta","")).lower(), quote=True)}"><span class="tag{" soon" if soon else ""}">{"Coming soon" if soon else names.get(i["kind"], i["kind"]).rstrip("s")}</span><h3>{html.escape(i["title"])}</h3><p>{html.escape(i["summary"])}</p><div class="meta">{html.escape(names.get(i["kind"], i["kind"]))} &middot; {html.escape(i.get("meta", ""))}</div><div style="margin-top:14px">{act}</div></article>')
+    return f'<div class="grid g3" id="libgrid">{"".join(cards)}</div>'
 
 
 def blog_posts():
