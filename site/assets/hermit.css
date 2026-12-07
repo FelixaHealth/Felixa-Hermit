@@ -780,3 +780,15 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
  .hm-floor{left:-2vw;bottom:-2vw}
 }
 @media(min-width:861px){.hm-crab{bottom:-3vw;left:3vw}}
+
+@media(min-width:861px){
+ .hero{padding:34px 0 70px;background:radial-gradient(55% 75% at 72% 45%,rgba(255,150,30,.26),transparent 72%),radial-gradient(45% 40% at 60% 100%,rgba(255,150,30,.18),transparent 70%)}
+ .hero-fx svg{filter:drop-shadow(0 0 12px rgba(255,170,40,.9))}
+ .hm-sc{width:580px}
+ .hm-chat{min-height:0}
+ .hm-win{box-shadow:0 30px 80px -20px rgba(0,0,0,.9),0 0 0 1px rgba(226,182,90,.18),0 0 110px -10px rgba(255,150,30,.5)}
+ .hm-rr{margin-top:8px}.hm-rd{width:72px;height:72px}.hm-rr{grid-template-columns:72px 1fr}
+ .hm-bars{margin:8px 2px 8px}.hm-pt{min-height:0}
+ .hm-crab{width:17vw;max-width:290px}
+ .hm-floor{width:40vw;height:8vw;background:radial-gradient(closest-side,rgba(255,160,40,.7),transparent);filter:blur(14px)}
+}
