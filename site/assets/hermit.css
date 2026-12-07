@@ -839,3 +839,13 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
  .hm-chat{min-height:400px}
 }
 @media(min-width:861px){.hero{align-items:flex-start;padding-top:5.4vw}}
+
+/* header as designed: crab + serif wordmark, gold button */
+.brand{gap:14px;text-transform:none;letter-spacing:0}
+.brand img{width:56px;height:56px;filter:drop-shadow(0 0 10px rgba(255,140,30,.45))}
+.brand .bw{font-family:Optima,"Trajan Pro",Cinzel,"Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-weight:500;font-size:clamp(22px,2.3vw,34px);letter-spacing:.07em;text-transform:uppercase;color:#F6F1E6;white-space:nowrap}
+.brand .bw b{font-weight:500;color:#E2B65A}
+.nav a.l.open{background:linear-gradient(180deg,#F2CE7B,#D8A94B);color:#1a1100;font-weight:700;border:0;border-radius:12px;padding:.6em 1.5em;box-shadow:0 0 0 1px rgba(255,220,140,.4),0 6px 18px -6px rgba(255,170,40,.6)}
+.nav a.l.open:hover{background:linear-gradient(180deg,#F8D88A,#E0B254);color:#1a1100}
+@media(max-width:860px){.nav a.l.open{border-radius:10px;padding:14px 10px;background:none;box-shadow:none;color:var(--gold)}.brand img{width:44px;height:44px}.brand .bw{font-size:19px}}
+@media(min-width:861px){.brand img{width:72px;height:72px}.brand .bw{font-size:clamp(24px,2.45vw,38px)}.nav a.l{color:#F6F1E6}.nav a.l:hover{color:var(--gold)}.nav a.l.open,.nav a.l.open:hover{color:#1a1100}}

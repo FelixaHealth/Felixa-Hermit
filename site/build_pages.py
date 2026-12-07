@@ -45,7 +45,7 @@ DECO = '<div class="deco" aria-hidden="true"><img class="dc" src="/assets/hermit
 
 def layout(slug, title, desc, nav, body):
     body = body.replace('<section class="phero">', '<section class="phero">' + DECO, 1)
-    links = f'<a class="l{" on" if slug == "home" else ""}" href="/hermit/">Home</a>' + "".join(f'<a class="l{" on" if nav == k else ""}" href="/hermit/{k}/">{t}</a>' for k, t in NAV)
+    links = "".join(f'<a class="l{" on" if nav == k else ""}" href="/hermit/{k}/">{t}</a>' for k, t in NAV)
     canon = "/hermit/" if slug == "home" else f"/hermit/{slug}/"
     return f"""<!doctype html>
 <html lang="en">
@@ -64,7 +64,7 @@ def layout(slug, title, desc, nav, body):
 </head>
 <body>
 <canvas id="bgfx" aria-hidden="true"></canvas><div class="progress" aria-hidden="true"></div>
-<header class="nav"><div class="wrap"><span class="brand-sp"></span>
+<header class="nav"><div class="wrap"><a class="brand" href="/hermit/" aria-label="Felixa Hermit, home"><img src="/assets/hermit-crab.webp?v={V}" alt="" width="64" height="64"><span class="bw">Felixa <b>Hermit</b></span></a>
 <button class="burger" type="button" aria-label="Menu" aria-expanded="false">&#9776;</button>
 <nav class="links" aria-label="Main">{links}<a class="l open" href="/hermit/app/">Open the app</a></nav></div></header>
 <main>
