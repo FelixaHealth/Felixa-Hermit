@@ -77,7 +77,7 @@ def layout(slug, title, desc, nav, body):
 <div><h4>Product</h4><a href="/hermit/buy/">Pricing</a><a href="/hermit/app/?install=1">Download the app</a><a href="/hermit/app/">Open the app</a></div>
 <div><h4>Learn</h4><a href="/hermit/library/">Library</a><a href="/hermit/privacy/">Privacy</a></div>
 <div><h4>Felixa</h4><a href="#access" data-request>Request access</a><a href="/hermit/buy/">Talk to us</a><a href="https://www.drewabio.com/" target="_blank" rel="noopener">About the CEO</a></div>
-</div><a class="pwr" href="https://www.felixagaming.com/" target="_blank" rel="noopener"><img src="/assets/felixa-logo.webp?v={V}" alt="Felixa" width="44" height="66"><span>Powered by Felixa</span></a>
+</div><div class="fb"><a class="pwr" href="https://www.felixagaming.com/" target="_blank" rel="noopener"><img src="/assets/felixa-logo.webp?v={V}" alt="Felixa" width="44" height="66"><span>Powered by Felixa</span></a><a class="fph" href="https://felixahealth.com/phantom" aria-label="Felixa Phantom"><img src="/assets/phantom-logo.png?v={V}" alt="Felixa Phantom" width="104" height="104" loading="lazy"><span>Meet Felixa Phantom</span></a></div>
 <p style="margin-top:30px;font-size:14px">&copy; Felixa Health. Hermit reads the conversation and leaves every judgement about people to you.</p></div></footer>
 {GLOBE}
 {MODAL}
