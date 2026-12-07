@@ -1221,3 +1221,5 @@ dialog.gd::backdrop{background:rgba(0,0,0,.72)}
 .gd-b ol.o{padding-left:22px}.gd-b p.g{margin:10px 0}
 
 .foot .fb{justify-content:flex-start;gap:20px}.foot .fb .pwr{margin-top:0}.foot .pwr img{height:64px}.fph img{width:80px;height:80px}.sp-pt{line-height:1.55}.sp-pt b{color:#E2B65A;font-weight:700}
+
+.gd-b p.gp{margin:10px 0;max-width:none;width:auto}.gd-b .btn{white-space:nowrap;width:auto}.gd-b{min-width:0}
