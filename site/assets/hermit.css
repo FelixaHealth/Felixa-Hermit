@@ -989,3 +989,4 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
  .hm-crab-rf{opacity:.22}
  .hero-fx svg{opacity:.9}
 }
+@media(min-width:861px){.hm-win{transform:perspective(1000px) rotateX(5deg) rotateY(-22deg) rotateZ(1.5deg)!important}}
