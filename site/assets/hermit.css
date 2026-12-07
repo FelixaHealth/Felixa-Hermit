@@ -865,3 +865,8 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
 @media(prefers-reduced-motion:reduce){.hm-sg{transition:none}}
 @media(min-width:861px){.hero h1{font-size:4.7vw;line-height:1.1;max-width:13.5em}}
 @media(min-width:861px){.hero h1{font-size:4.4vw}}
+
+.hero-fx{height:auto;aspect-ratio:1502/207;bottom:0}
+.hero-fx svg{filter:drop-shadow(0 0 6px rgba(255,170,40,.7))}
+.hero-fx rect,.hero-fx ellipse{filter:blur(5px)}
+.hero-fx,.hero-fx svg{overflow:visible}
