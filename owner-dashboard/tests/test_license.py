@@ -617,7 +617,7 @@ class Notices(Base):
         finally:
             mailer.send = real
         code = next(m for m in sent if m[0] == "bo@example.com")
-        self.assertIn(d["code"], code[2]); self.assertIn("Felixa Hermit · felixahealth.com", code[2])
+        self.assertIn(d["code"], code[2]); self.assertIn("Felixa Health Inc.", code[2])
         lock = next(m for m in sent if m[1] == "Hermit licence locked: Lock Co")
         self.assertIn(f"/licences.html?org={o['org_id']}", lock[2]); self.assertIn("Locked at", lock[2])
 
@@ -636,10 +636,10 @@ class Notices(Base):
             mailer.send = real; config.PHANTOM_MAIL_FROM, config.PHANTOM_URL = keep
         code = next(m for m in sent if m[0] == "pip@example.com")
         self.assertEqual((code[1], code[3]), ("Your Felixa Phantom access is approved", "Felixa Phantom <phantom@felixa.example>"))
-        for v in ("phantom-logo.png", "#6ee7a0", "https://phantom.example", "Open Felixa Phantom", d["code"]): self.assertIn(v, code[2])
-        self.assertNotIn("#FFC83A", code[2])
+        for v in ("phantom-logo.png", "#15803D", "https://phantom.example", "Open Felixa Phantom", d["code"]): self.assertIn(v, code[2])
+        self.assertNotIn("#B7791F", code[2])
         lock = next(m for m in sent if m[1] == "Phantom licence locked: Frog Co"); self.assertIn("phantom-logo.png", lock[2]); self.assertIsNone(lock[3])
-        lock = next(m for m in sent if m[1] == "Hermit licence locked: Shell Co"); self.assertIn("#FFC83A", lock[2]); self.assertNotIn("#6ee7a0", lock[2])
+        lock = next(m for m in sent if m[1] == "Hermit licence locked: Shell Co"); self.assertIn("#B7791F", lock[2]); self.assertNotIn("#15803D", lock[2])
 
     def test_no_text_of_a_chat_can_be_sent(self):
         d = self.signup(); s, r, _ = self.use(d["token"], 1, ref="r", messages=[{"who": "A", "text": "secret words"}])
