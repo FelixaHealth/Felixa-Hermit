@@ -45,11 +45,31 @@
 <section><div class="wrap">
   <div class="sec-h rv"><span class="eyebrow">Why it matters</span><h2>What if you <span class="grad">stop conflict before it escalates?</span></h2>
   <p class="lead">A moderator joins when the shouting starts. By then the group has already chosen sides. The earlier signals sit in the first few messages, and nobody has time to read them all.</p></div>
-  <div class="grid g3">
-    <div class="card rv v3"><div class="viz viz-shape"><svg viewBox="0 0 90 70"><path class="dl" d="M6 56L26 36 40 46 58 14 84 34" fill="none" stroke="#FFC83A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Conflict has a shape</h3><p>Groups follow a recognisable path: tension, a first hostile message, hitting back, then a breakdown. Hermit marks where each step lands.</p></div>
-    <div class="card rv d1 v3"><div class="viz viz-clock"><svg viewBox="0 0 90 70"><circle cx="45" cy="35" r="26" fill="none" stroke="#FFE9A8" stroke-width="4"/><path class="hand" d="M45 35V16" stroke="#FFC83A" stroke-width="5" stroke-linecap="round"/><circle cx="45" cy="35" r="3" fill="#FFC83A"/></svg></div><h3>Timing carries the signal</h3><p>One sharp message means little. Three in a row from the same person to the same target means a lot. Hermit counts both.</p></div>
-    <div class="card rv d2 v3"><div class="viz viz-shield"><svg viewBox="0 0 90 70"><path class="sh" d="M45 6l26 10v18c0 14-11 24-26 30-15-6-26-16-26-30V16z" fill="rgba(255,200,58,.15)" stroke="#FFC83A" stroke-width="4" stroke-linejoin="round"/><path d="M34 34l8 8 14-16" fill="none" stroke="#7BE0AD" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Banter differs from harm</h3><p>Gaming chats run hot. Hermit flags game banter as banter, keeps it on the chart, and saves your attention for the messages that matter.</p></div>
+  <div class="wx rv" id="wx" data-ph="0">
+    <div class="wchat" id="wchat" aria-label="Animated example of a conversation escalating and calming down">
+      <div class="wm l"><b>Mia</b>Are you joining tonight?</div>
+      <div class="wm r"><b>Jo</b>Maybe. Busy.</div>
+      <div class="wm l"><b>Mia</b>You said yes yesterday.</div>
+      <div class="wm r"><b>Jo</b>Why are you always on my case?</div>
+      <div class="wm l"><b>Mia</b>Because you never keep your word.</div>
+      <div class="wm r"><b>Jo</b>You are impossible.</div>
+      <div class="wm l"><b>Mia</b>Wait. Sorry, that came out harsh.</div>
+      <div class="wm r"><b>Jo</b>Thanks. Let&rsquo;s talk after the raid.</div>
+    </div>
+    <div class="wside">
+      <div class="wcrab"><img src="/assets/hermit-crab.webp" alt="" width="120" height="120"></div>
+      <div class="wlight"><i></i><span class="wlab">Hermit is watching</span></div>
+      <div class="wstage" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div>
+      <div class="wsub"><span>S0</span><span>S1</span><span>S2</span><span>S3</span><span>S4</span></div>
+    </div>
   </div>
+  <script>(function(){var w=document.getElementById('wx');if(!w)return;var M=[].slice.call(w.querySelectorAll('.wm')),lab=w.querySelector('.wlab'),st=w.querySelectorAll('.wstage b'),tk=0,reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function sl(ms){return new Promise(function(r){setTimeout(r,ms)})}
+var T={0:['Hermit is watching',0,0],1:['Tension building',1,1],2:['Incident',2,2],3:['Escalation',3,3],4:['De-escalation',4,1]};
+function set(k){var d=T[k];w.dataset.ph=k;lab.textContent=d[0];for(var i=0;i<5;i++)st[i].classList.toggle('on',i<=d[2]&&k>0)}
+var plan=[[0,0],[1,0],[2,1],[3,2],[4,2],[5,3],[6,3],[7,4]];
+async function loop(){var my=++tk;while(my===tk){M.forEach(function(m){m.classList.remove('in')});set(0);await sl(1500);for(var i=0;i<M.length;i++){if(my!==tk)return;M[i].classList.add('in');var ph=[0,0,1,2,2,3,3,4][i];await sl(1100);set(ph);await sl(i===3||i===5||i===7?3600:2200)}await sl(5000)}}
+if(reduce||!('IntersectionObserver' in window)){M.forEach(function(m){m.classList.add('in')});set(4)}else new IntersectionObserver(function(e,o){if(e[0].isIntersecting){o.disconnect();loop()}},{threshold:.35}).observe(w);})();</script>
 </div></section>
 
 <section><div class="wrap">
