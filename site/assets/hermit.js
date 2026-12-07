@@ -156,3 +156,6 @@
   }
   if(location.hash==='#access') openM();
 })();
+
+/* card spotlight */
+(function(){document.addEventListener('pointermove',function(e){var c=e.target.closest&&e.target.closest('.card');if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px');},{passive:true});})();

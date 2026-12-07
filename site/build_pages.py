@@ -23,7 +23,7 @@ GLOBE = """<button id="globe" type="button" aria-label="Request access to Felixa
 <g class="sat"><circle cx="50" cy="3" r="4.2" fill="#fff"/><circle cx="50" cy="3" r="7" fill="#fff" fill-opacity=".25"/></g></svg></span></button>"""
 
 MODAL = """<div id="rqm" role="dialog" aria-modal="true" aria-labelledby="rq-h"><div class="box"><button class="x" type="button" aria-label="Close">&times;</button>
-<span class="eyebrow">Free for 14 days</span><h2 id="rq-h">Request access</h2>
+<h2 id="rq-h">Request access</h2>
 <p>Tell us who you are. The Felixa team reads every request and answers on this page with an access code.</p>
 <form id="rq" novalidate>
 <div><label for="f-name">Your name</label><input id="f-name" autocomplete="name" required></div>
@@ -62,7 +62,7 @@ def layout(slug, title, desc, nav, body):
 <main>
 {body}
 </main>
-<section class="final"><div class="wrap rv"><span class="eyebrow">Your first read takes minutes</span><h2>Catch the next conflict <span class="grad">while it is still a mood.</span></h2>
+<section class="final"><div class="wrap rv"><h2>Catch the next conflict <span class="grad">while it is still a mood.</span></h2>
 <p>Request access, bring one real chat, and watch the stages appear message by message. The trial lasts 14 days. Nothing gets deleted when it ends.</p>
 <div class="cta"><a class="btn pri" href="#access" data-request>Request access</a><a class="btn ghost" href="/hermit/buy/">See pricing</a></div></div></section>
 <footer class="foot"><div class="wrap"><div class="cols">
@@ -86,6 +86,22 @@ def meta(text, key, default=""):
 
 def strip_meta(text):
     return re.sub(r"<!--\s*(slug|title|desc|nav|date|tag|read):.*?-->\s*", "", text, flags=re.S)
+
+
+def lighten(body):
+    """Less text: no small eyebrow titles; cards, steps and lead lines keep their first sentence."""
+    body = re.sub(r'<span class="eyebrow">.*?</span>\s*', '', body, flags=re.S)
+    body = re.sub(r'<span class="tag"[^>]*>.*?</span>\s*', '', body, flags=re.S)
+    def first(m):
+        pre, txt, post = m.group(1), m.group(2), m.group(3)
+        if "<" in txt: return m.group(0)
+        s = re.split(r'(?<=[a-z0-9\)\u201d;])\.\s+(?=[A-Z&])', txt, maxsplit=1)[0]
+        if not s.endswith((".", "?", "!", ";", "&rdquo;")): s += "."
+        return pre + s + post
+    body = re.sub(r'(<div class="(?:card|step)[^"]*"[^>]*>(?:(?!</div>).)*?<p>)([^<]*)(</p>)', first, body, flags=re.S)
+    body = re.sub(r'(<article class="card[^>]*>(?:(?!</article>).)*?<p>)([^<]*)(</p>)', first, body, flags=re.S)
+    body = re.sub(r'(<a class="card[^>]*>(?:(?!</a>).)*?<p>)([^<]*)(</p>)', first, body, flags=re.S)
+    return body
 
 
 def write(out, rel, content):
@@ -136,7 +152,7 @@ def main(out):
             continue
         t = open(os.path.join(pages, fn), encoding="utf-8").read()
         slug, title, desc, nav = meta(t, "slug"), meta(t, "title"), meta(t, "desc"), meta(t, "nav")
-        body = strip_meta(t)
+        body = lighten(strip_meta(t))
         if "{{LIBRARY}}" in body:
             body = body.replace("{{LIBRARY}}", library_html())
         if "{{BLOG}}" in body:
