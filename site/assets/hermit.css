@@ -1183,7 +1183,7 @@ section{padding:44px 0}
  .pv-r{width:400px}
 }
 .pcard .pc-ic{width:44px;height:44px}
-@media(min-width:861px){.grid.inapp{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:861px){.grid.inapp{grid-template-columns:repeat(3,1fr)}}
 
 /* footer brands: Felixa and Phantom */
 .foot .fb{display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;margin-top:30px}
@@ -1195,3 +1195,4 @@ section{padding:44px 0}
 .foot a.fph{display:flex;padding:0;color:var(--ink2)}
 .foot a.fph:hover{color:#9be15d}
 .fph img{filter:drop-shadow(0 0 12px rgba(110,200,60,.22))}
+#srcpanel.sp{margin-top:40px}

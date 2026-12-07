@@ -42,9 +42,8 @@
     <div class="card rv v3"><div class="viz shot"><img src="/assets/app-radar.webp" alt="" loading="lazy"></div><h3>Radar</h3><p>Follow a live chat and watch the group stage move in real time, with each person's own stage underneath.</p></div>
     <div class="card rv d2 v3"><div class="viz shot"><img src="/assets/app-stage.webp" alt="" loading="lazy"></div><h3>Stage charts and Traction</h3><p>See one exchange message by message, then the whole chat in stretches of five.</p></div>
     <div class="card rv v3"><div class="viz shot"><img src="/assets/app-profiles.webp" alt="" loading="lazy"></div><h3>Individual Profiles</h3><p>One card per person: their stage, their role, and the patterns they use in conflict dynamics.</p></div>
-    <div class="card rv d2 v3 srccard"><div class="viz src2"><div class="s-up"><button type="button" class="s-btn" id="srcbtn" aria-expanded="false" aria-controls="srcpanel"><b>Upload <i>today</i></b><span class="s-cv" aria-hidden="true"></span><span class="s-hint">See all formats</span></button><div class="chips"><span>WhatsApp</span><span>Telegram</span><span>Discord</span><span>Slack</span><span>Teams</span><span>SMS</span><span>CSV</span><span>JSON</span><span>PDF</span><span>Word</span><span>Mail</span><span>Zip</span><span>Screenshots</span><span>Voice</span><span>Pasted text</span><span>Apple Messages</span></div></div></div><h3>Upload</h3><p>Bring a chat as a file, a screenshot or pasted text. Click Upload to see every supported format.</p></div>
   </div>
-  <div id="srcpanel" class="sp" role="region" aria-labelledby="sp-h" hidden></div>
+  <div id="srcpanel" class="sp" role="region" aria-labelledby="sp-h"></div>
 </div></section>
 
 <section id="try-patterns"><div class="wrap">
@@ -100,7 +99,7 @@ fit();addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver
 if(reduce||!('IntersectionObserver' in window)){fin()}else{reset();new IntersectionObserver(function(e,o){if(e[0].isIntersecting){o.disconnect();loop()}},{threshold:.25}).observe(el)}
 })();</script>
 
-<script>(function(){var btn=document.getElementById('srcbtn'),pan=document.getElementById('srcpanel');if(!btn||!pan)return;
+<script>(function(){var pan=document.getElementById('srcpanel');if(!pan)return;
 var I=function(d){return '<svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="#E2B65A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'};
 var CARDS=[
 {i:'<path d="M4 6h15a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7l-4 4v-4H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M24 12h2a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-1v4l-4-4h-6a2 2 0 0 1-2-2v-1"/>',t:'Messaging & Chat',d:'Import conversations and chat histories from your messaging platforms.',l:'Supported sources',s:['WhatsApp','Telegram','Instagram','Messenger','SMS','IRC']},
@@ -119,7 +118,5 @@ function spec(g){return '<div class="sp-g"><h4>'+g.t+'</h4><div class="sp-li">'+
 var built=false;function build(){if(built)return;built=true;
 pan.innerHTML='<div class="sp-in"><h2 id="sp-h">Your conversations. <em>Any format.</em></h2><span class="sp-sub">Import conversations from your messaging platforms, documents, screenshots or voice recordings.</span><span class="sp-note">Felixa reads exported files and pasted text. Live connections to messaging platforms are not available yet.</span><div class="sp-grid">'+CARDS.map(card).join('')+'</div><div class="sp-acc"><button type="button" id="spab" aria-expanded="false" aria-controls="spar"><span>View all supported formats</span><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></button><div id="spar" role="region" aria-labelledby="spab" hidden><div class="sp-sg">'+SPEC.map(spec).join('')+'</div></div></div><div class="sp-pv"><svg viewBox="0 0 24 28" width="22" height="26" fill="none" stroke="#E2B65A" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L3 5.5v7c0 6 4 10 9 13 5-3 9-7 9-13v-7z"/></svg><span>Privacy and security are our priority.</span></div></div>';
 var ab=document.getElementById('spab'),ar=document.getElementById('spar');ab.addEventListener('click',function(){var o=ab.getAttribute('aria-expanded')==='true';ab.setAttribute('aria-expanded',String(!o));ar.hidden=o})}
-function tog(){var o=btn.getAttribute('aria-expanded')==='true';if(!o)build();btn.setAttribute('aria-expanded',String(!o));pan.hidden=o;if(!o){var r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;pan.scrollIntoView({behavior:r?'auto':'smooth',block:'start'})}}
-btn.addEventListener('click',function(e){e.stopPropagation();tog()});
-btn.closest('.s-up').addEventListener('click',function(e){if(e.target.closest('#srcbtn'))return;tog()});
+build();
 })();</script>
