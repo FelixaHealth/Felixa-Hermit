@@ -7,8 +7,16 @@ import store
 BASE = os.environ.get("HERMIT_ENGINE_URL", "http://127.0.0.1:8795").rstrip("/")
 KEYS = {"hermit_engine": "ollama", "claude_login": "claude_cli", "codex_login": "codex_cli", "word_rules": "rules"}      # Hermit's name of a reader -> the engine's key
 
-def _claude_login_on(): return os.environ.get("HERMIT_CLAUDE_LOGIN", "0") == "1"
-def _codex_login_on(): return os.environ.get("HERMIT_CODEX_LOGIN", "0") == "1"
+def _switch(name, env):
+    """The owner's switch on the dashboard ('on' / 'off') when it was ever touched, else the environment variable (off unless it is 1). Either one is the owner's consent."""
+    try: v = store.get_setting("switch_" + name)
+    except Exception: v = ""
+    return v == "on" if v in ("on", "off") else os.environ.get(env, "0") == "1"
+def _claude_login_on(): return _switch("claude_login", "HERMIT_CLAUDE_LOGIN")
+def _codex_login_on(): return _switch("codex_login", "HERMIT_CODEX_LOGIN")
+def switches(): return {"claude_login": _claude_login_on(), "codex_login": _codex_login_on()}
+def set_switches(claude_login, codex_login):
+    store.set_setting("switch_claude_login", "on" if claude_login else "off"); store.set_setting("switch_codex_login", "on" if codex_login else "off")
 def _forced(): return (os.environ.get("HERMIT_READER") or "auto").strip().lower()
 
 def _get(path, timeout=5):

@@ -219,8 +219,14 @@ async function engine() {
     const e = await api('/api/engine'), el = $('eng'); el.hidden = false;
     el.className = 'eng ' + (e.engine === 'hermit_engine' ? 'ok' : e.connected ? 'warn' : 'down');
     el.textContent = e.engine === 'hermit_engine' ? 'Hermit engine connected (Ollama)' : e.engine === 'claude_login' ? 'Testing: Claude login' : e.engine === 'codex_login' ? 'Testing: OpenAI login' : e.engine === 'word_rules' ? 'Backup: word rules' : 'Engine not reachable';
+    $('readers').hidden = false; $('swClaude').checked = !!(e.switches && e.switches.claude_login); $('swCodex').checked = !!(e.switches && e.switches.codex_login);
   } catch (e) {}
 }
+$('swSave').addEventListener('click', async () => {
+  const m = $('swMsg'); m.textContent = '';
+  try { const r = await fetch('/api/engine/switches', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({claude_login: $('swClaude').checked, codex_login: $('swCodex').checked}), credentials: 'same-origin'}); if (!r.ok) throw new Error('save'); m.textContent = 'Saved.'; engine(); }
+  catch (e) { m.textContent = 'Could not save.'; }
+});
 /* ---- keys (owner only): remembered keys, allowed per organization or workplace ---- */
 const KIND = {radar_source: 'Radar source', discord_bot: 'Discord bot', youtube: 'YouTube', reddit: 'Reddit', other: 'Other'};
 async function kpost(path, body) {

@@ -42,6 +42,7 @@ class T(unittest.TestCase):
     def setUp(self):
         STATE["seen"].clear(); STATE["consent"].clear()
         for k in ("HERMIT_CLAUDE_LOGIN", "HERMIT_CODEX_LOGIN", "HERMIT_READER"): os.environ.pop(k, None)
+        with store.db() as c: c.execute("DELETE FROM settings WHERE key LIKE 'switch_%'")             # no dashboard switch: the environment variables decide
 
     def test_ollama_used_when_available(self):
         STATE["engines"] = {"ollama": True, "rules": True}
