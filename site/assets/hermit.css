@@ -1006,3 +1006,28 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
 }
 @media(min-width:861px){.hero h1{max-width:8.9em}}
 @media(min-width:861px){.hm-win{transform:none!important}}
+
+/* site-wide consistency: one type system, one rhythm, no stray glow or gaps */
+.pv-h .pv-sh{position:static!important;width:58px!important;height:68px!important;margin:0!important;filter:none!important;top:auto;left:auto}
+.pv-hero h1,#journey .sec-h h2,.pn-box .panel h2,.pn-box .panel h2 .grad{font-family:inherit!important;letter-spacing:inherit!important;font-weight:750!important}
+h1{letter-spacing:-.02em}
+h2,#journey .sec-h h2{font-size:clamp(28px,3.4vw,44px);line-height:1.12;letter-spacing:-.015em}
+.pn-box .panel h2{font-size:clamp(24px,2.6vw,36px)}
+.sec-h{margin-bottom:28px}
+section{padding:56px 0}
+.wrap.narrow{max-width:1120px}
+.final{background:var(--bg2)!important;padding:56px 0}
+.final .gl{filter:none!important}
+.phero{padding:48px 0 8px}
+@media(min-width:861px){
+ .hero{min-height:0!important;padding-bottom:3vw!important}
+ .hm{margin-bottom:1vw}
+ .hero::after{display:none}
+ .hero-fx{bottom:0}
+}
+.pv-hero{padding-bottom:24px}
+.pv-hero .wrap::after{margin-top:32px}
+@media(min-width:861px){.pv-r{min-height:320px}}
+details.faq{max-width:none}
+.sec-h{max-width:none}
+.pv-hero h1{font-size:clamp(32px,3.8vw,54px)!important}
