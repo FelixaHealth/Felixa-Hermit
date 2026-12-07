@@ -39,4 +39,8 @@ h=re.sub(r"navigator\.serviceWorker\.register\([^)]*\)","Promise.resolve()",h)
 i=h.rindex("</body>"); h=h[:i]+inj+h[i:]
 open(sys.argv[2],"w",encoding="utf-8").write(h)
 PY
+# Standalone Pattern Map window with the Pattern Game (own page, back button to the website).
+mkdir -p "$out/hermit/patterns"
+V="$(cat "$out"/assets/hermit.css "$out"/assets/hermit.js | sha1sum | cut -c1-10)"
+sed "s/@V@/$V/" "$here/standalone/patterns.html" > "$out/hermit/patterns/index.html"
 echo "site ok:"; (cd "$out" && find . -type f | sort)

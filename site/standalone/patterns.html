@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pattern Map and Pattern Game | Felixa Hermit</title><meta name="description" content="Explore the Hermit Pattern Map on a sample chat, then play a short game: spot the behaviour pattern.">
+<link rel="icon" type="image/png" href="/assets/hermit-favicon.png"><link rel="stylesheet" href="/assets/hermit.css?v=@V@">
+<style>
+html,body{height:100%}body{display:flex;flex-direction:column;overflow:hidden}
+.pbar{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));background:rgba(11,10,14,.92);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pbar .back{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid var(--line2);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;background:var(--card)}
+.pbar .back:hover{border-color:var(--gold);text-decoration:none}
+.pbar .ttl{font-weight:800;font-size:17px;margin-right:auto}
+.ptabs{display:flex;gap:6px}.ptabs button{font:700 15px Inter,sans-serif;padding:9px 18px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--ink2);cursor:pointer}
+.ptabs button[aria-selected=true]{background:var(--metal);color:#1b0f02;border-color:transparent}
+.pmain{flex:1 1 auto;min-height:0;position:relative}
+.pmain iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#07070a}
+#play{position:absolute;inset:0;overflow:auto;padding:22px 16px 40px}
+.gw{max-width:640px;margin:0 auto}
+.gh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:var(--ink2);font-weight:700}
+.gbar{height:6px;border-radius:6px;background:var(--card2);overflow:hidden;margin-bottom:18px}.gbar i{display:block;height:100%;width:0;background:var(--metal);transition:width .4s}
+.gq{font-size:24px;font-weight:800;margin:0 0 14px}
+.chat{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:9px;min-height:200px}
+.msg{max-width:82%;padding:10px 14px;border-radius:18px;font-size:16px;line-height:1.4;opacity:0;transform:translateY(8px);animation:mi .35s forwards}
+.msg b{display:block;font-size:12px;opacity:.7;margin-bottom:2px}
+.msg.l{align-self:flex-start;background:#2A2633;border-bottom-left-radius:6px}.msg.r{align-self:flex-end;background:#4a3410;border-bottom-right-radius:6px}
+.msg.gap{align-self:center;background:transparent;color:var(--ink3);font-style:italic;font-size:14px;padding:2px}
+@keyframes mi{to{opacity:1;transform:none}}
+.opts{display:grid;gap:10px;margin:16px 0}.opts button{font:700 17px Inter,sans-serif;text-align:left;padding:14px 18px;border-radius:16px;border:1px solid var(--line2);background:var(--card2);color:var(--ink);cursor:pointer;transition:transform .15s,border-color .15s}
+.opts button:hover:not(:disabled){border-color:var(--gold);transform:translateY(-2px)}
+.opts button.ok{background:rgba(95,211,154,.15);border-color:var(--ok)}.opts button.no{background:rgba(255,122,122,.13);border-color:var(--bad)}
+.fb{border-radius:18px;border:1px solid var(--line2);padding:16px 18px;background:var(--card);animation:mi .3s forwards;opacity:0}
+.fb h3{margin:0 0 6px;font-size:20px}.fb p{margin:0 0 8px;color:var(--ink2);font-size:16px}.fb .tip{color:var(--ink)}
+.gbtn{margin-top:12px;font:800 17px Inter,sans-serif;padding:13px 26px;border-radius:999px;border:0;background:var(--metal);color:#1b0f02;cursor:pointer}
+.score{font-size:64px;font-weight:800;text-align:center;margin:10px 0}
+.hide{display:none!important}
+@media(max-width:560px){.pbar .ttl{display:none}.gq{font-size:21px}}
+</style></head><body>
+<div class="pbar"><a class="back" href="/hermit/">&larr; Back to Felixa Hermit</a><span class="ttl">Pattern Map</span>
+<div class="ptabs" role="tablist"><button role="tab" id="t-ex" aria-selected="true">Explore</button><button role="tab" id="t-pl" aria-selected="false">Play the game</button></div></div>
+<div class="pmain"><iframe id="ex" title="Pattern Map" src="/hermit/demo/patterns/"></iframe>
+<div id="play" class="hide"><div class="gw" id="gw"></div></div></div>
+<script>
+var R=[
+{c:[["Sam","l","Want to play tonight?"],["Rae","r","maybe"],["Sam","l","Or tomorrow? Any time works for me!"],["Rae","r","busy"],["Sam","l","Weekend then? Just say when."],["Rae","r","we'll see"]],
+ a:"Pursue and withdraw",o:["Hitting back, round after round","A member nobody answers"],d:"One side reaches out again and again while the other side holds back.",t:"Ask each person what they need. The one reaching may want clarity, and the one holding back may want room."},
+{c:[["Lee","l","Can you cover my raid slot on Friday?"],["Ana","r","Sorry, no. I have an exam."],["Lee","l","Wow. So I just let the whole team down then."],["Lee","l","I really thought you would be there for me."],["Lee","l","So can you cover it or not?"]],
+ a:"Guilt cycle",o:["Moving the goalposts","Intensity surge"],d:"After a no, the asking side shows hurt or loss, and then asks again.",t:"Thank the person who said no, and keep the request separate from the feelings around it."},
+{c:[["Kai","l","Just hit my first 100 wins! Screenshot below"],["gap","g","(nobody answers)"],["Dee","r","gg last round everyone"],["Max","r","lol that boss fight"],["Kai","l","ok"]],
+ a:"A member nobody answers",o:["A tone that spreads","Many messages on one person"],d:"A member posts, nobody replies, the talk moves on, and the member goes quiet or leaves.",t:"Reply to the person who got no answer. A small welcome keeps a member who is about to drift off."},
+{c:[["Tom","l","Pip's aim is trash"],["Vic","r","always last on the board"],["Zoe","l","uninstall"],["Pip","r","I'm trying, relax"],["Ned","l","lol trying"]],
+ a:"Many messages on one person",o:["Mistake, blame, blame back, quit","Us against them"],d:"One member criticises a target, others join on the same target, the target defends, and more members join.",t:"Step in early. Move the talk to the game and ask the group what they want from the match."},
+{c:[["Jo","l","Remember I carried you through the whole season?"],["Ry","r","I know, thanks. I just can't join tonight."],["Jo","l","After everything I did for you."],["Ry","r","That's not fair."],["Jo","l","You're selfish. You always were."]],
+ a:"Debt, then attack",o:["Pressure by silence or coldness","Bargaining and incentives"],d:"Help given in the past is put forward as a debt. When the other side pushes back, the words turn to their character.",t:"Name the pattern calmly: past help does not turn a no into a yes."},
+{c:[["Ali","l","Should we really give mods this much power?"],["Bo","r","lol here we go"],["Cy","l","nobody asked"],["Ali","r","...fine, forget it"],["Dan","l","Good. We all agree."]],
+ a:"A doubt that gets shut down",o:["A calm-down attempt that fails","Hints about other people"],d:"A member voices a doubt, it is dismissed or mocked, the member goes quiet, and the group agrees.",t:"Ask the quiet member to say more. Hidden doubt usually returns later as something bigger."},
+{c:[["Nia","l","You are honestly the best part of my week!!"],["Nia","l","Come online, I miss you!"],["gap","g","(two days later)"],["Nia","l","been busy. talk later."],["Nia","l","Miss you!! Where are you??"]],
+ a:"Push and pull",o:["Pursue and withdraw","Intensity surge"],d:"One side moves close with warm words, then moves away, then close again.",t:"Look for the rhythm. Warm and cold from the same person, over and over, leaves the other side guessing."},
+{c:[["Mo","l","Why did you push alone??"],["Zed","r","You left the base open!"],["Mo","l","Me? You never rotated."],["Zed","r","whatever. muting you all."]],
+ a:"Mistake, blame, blame back, quit",o:["Criticism, defence, then contempt","A request for help with no answer"],d:"In a game, a mistake is called out, blame is passed around, blame comes back, and someone mutes or leaves.",t:"Reset the round. Ask for one thing each person will do differently next match."}];
+var gw=document.getElementById('gw'),i=0,sc=0;
+function sh(a){return a.map(function(x){return[Math.random(),x]}).sort(function(p,q){return p[0]-q[0]}).map(function(p){return p[1]})}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function round(){var r=R[i];var h='<div class="gh"><span>Round '+(i+1)+' of '+R.length+'</span><span>Score '+sc+'</span></div><div class="gbar"><i style="width:'+(i/R.length*100)+'%"></i></div><h2 class="gq">Which pattern is this?</h2><div class="chat">';
+ r.c.forEach(function(m,k){h+=m[1]==='g'?'<div class="msg gap" style="animation-delay:'+k*.45+'s">'+esc(m[2])+'</div>':'<div class="msg '+m[1]+'" style="animation-delay:'+k*.45+'s"><b>'+m[0]+'</b>'+esc(m[2])+'</div>'});
+ h+='</div><div class="opts" id="op"></div><div id="fb"></div>';gw.innerHTML=h;var op=document.getElementById('op');
+ sh([r.a].concat(r.o)).forEach(function(n){var b=document.createElement('button');b.textContent=n;b.onclick=function(){pick(b,n)};op.appendChild(b)})}
+function pick(b,n){var r=R[i],ok=n===r.a;if(ok)sc++;[].forEach.call(document.querySelectorAll('#op button'),function(x){x.disabled=true;if(x.textContent===r.a)x.classList.add('ok')});if(!ok)b.classList.add('no');
+ document.getElementById('fb').innerHTML='<div class="fb"><h3>'+(ok?'Yes, ':'Not quite. It is ')+esc(r.a)+'.</h3><p>'+esc(r.d)+'</p><p class="tip"><b>For a community manager:</b> '+esc(r.t)+'</p><button class="gbtn" id="nx">'+(i<R.length-1?'Next':'See my score')+'</button></div>';
+ document.getElementById('nx').onclick=function(){i++;i<R.length?round():end()};document.getElementById('fb').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function end(){var m=sc>=7?'You read patterns like a pro.':sc>=5?'A sharp eye. Hermit would back you up.':'Patterns hide in plain sight. Try once more.';
+ gw.innerHTML='<div class="gbar"><i style="width:100%"></i></div><h2 class="gq" style="text-align:center">Your score</h2><div class="score">'+sc+' / '+R.length+'</div><p style="text-align:center;font-size:19px;color:var(--ink2)">'+m+' A pattern describes messages, never people.</p><div style="text-align:center"><button class="gbtn" id="again">Play again</button> <button class="gbtn" id="goex" style="background:var(--card2);color:var(--ink);border:1px solid var(--line2)">Explore the Pattern Map</button></div>';
+ document.getElementById('again').onclick=start;document.getElementById('goex').onclick=function(){tab('ex')}}
+function start(){i=0;sc=0;R=sh(R);round()}
+var played=false;function tab(w){var ex=w==='ex';document.getElementById('ex').classList.toggle('hide',!ex);document.getElementById('play').classList.toggle('hide',ex);document.getElementById('t-ex').setAttribute('aria-selected',ex);document.getElementById('t-pl').setAttribute('aria-selected',!ex);if(!ex&&!played){played=true;start()}history.replaceState(null,'',ex?'#explore':'#play')}
+document.getElementById('t-ex').onclick=function(){tab('ex')};document.getElementById('t-pl').onclick=function(){tab('pl')};if(location.hash==='#play')tab('pl');
+</script></body></html>
