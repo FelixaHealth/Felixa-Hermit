@@ -34,6 +34,7 @@ def render(app: str, heading: str, intro: str, fields: list, button_label: str, 
 <body style="margin:0;padding:0;background:#000000">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#000000"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
+<tr><td align="center" style="padding-bottom:6px"><img src="{escape(config.PUBLIC_URL, quote=True)}/galaxy-globe.png" width="84" alt="" style="display:block;width:84px;height:auto;border:0;margin:0 auto"></td></tr>
 <tr><td align="center" style="padding-bottom:20px"><img src="{escape(config.PUBLIC_URL, quote=True)}/{logo}" width="240" alt="{escape(name)}" style="display:block;width:240px;max-width:70%;height:auto;border:0"></td></tr>
 <tr><td style="font:800 24px {FONT};letter-spacing:.5px;text-transform:uppercase;color:{t["head"]}">{escape(heading)}</td></tr>
 <tr><td style="padding:10px 0 4px;font:16px/1.5 {FONT};color:{t["intro"]}">{escape(intro)}</td></tr>

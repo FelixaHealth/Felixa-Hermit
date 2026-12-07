@@ -8,7 +8,7 @@ body.hasmenu{padding-left:var(--hsm-w);transition:padding-left .18s ease}
 .hsm-top{display:flex;align-items:center;gap:10px;height:56px;padding:0 10px 0 12px;border-bottom:1px solid var(--hsm-line);flex:none}
 .hsm-top img{width:32px;height:32px;flex:none}
 .hsm-brand{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
-.hsm-brand small{display:block;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--hsm-gold)}
+.hsm-brand small{display:none;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--hsm-gold)}
 .hsm-brand b{font-size:15px}
 .hsm-fold{margin-left:auto;flex:none;width:32px;height:32px;border:1px solid var(--hsm-line);border-radius:8px;background:transparent;color:var(--hsm-ink);cursor:pointer;display:grid;place-items:center;padding:0}
 .hsm-fold svg{width:16px;height:16px;transition:transform .18s ease}
