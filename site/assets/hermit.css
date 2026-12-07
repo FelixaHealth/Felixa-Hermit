@@ -1080,3 +1080,4 @@ h2,#journey .sec-h h2{font-size:clamp(24px,2.5vw,34px)}
 section{padding:44px 0}
 .hero{padding-bottom:1vw!important}
 @media(max-width:760px){section{padding:30px 0}}
+.hero{padding-bottom:3vw!important}

@@ -26,8 +26,8 @@
         </div>
       </div>
     </div></div>
-    <span class="hm-floor"></span><span class="hm-shadow"></span>
-    <img class="hm-crab hm-crab-rf" src="/assets/hermit-crab.webp" alt="" width="170" height="170"><img class="hm-crab" src="/assets/hermit-crab.webp" alt="" width="170" height="170">
+    
+    
   </div>
 </div></section>
 <section><div class="wrap">
@@ -101,7 +101,7 @@ function quad(w,h,q){var A=[],b=[],i,x,y,X,Y;for(i=0;i<4;i++){x=[0,w,w,0][i];y=[
 function fit(){var sc=el.querySelector('.hm-sc'),cr=el.querySelector('.hm-crab');if(innerWidth<=860){sc.style.transform='';el.style.height='';el.querySelectorAll('.hm-crab,.hm-shadow,.hm-floor').forEach(function(c){c.style.cssText=''});return}
 var W=el.clientWidth,f=W/700,h=sc.offsetHeight,H=h*f;sc.style.transform='scale('+f+')';
 var cf=el.querySelector('.hm-crab:not(.hm-crab-rf)'),sh=el.querySelector('.hm-shadow'),fl=el.querySelector('.hm-floor');if(cf){var cw=.27*W,cx=-.075*W,cy=H+.035*W-.75*cw;cf.style.left=cx+'px';cf.style.width=cw+'px';cf.style.bottom='auto';cf.style.top=cy+'px';sh.style.cssText='left:'+(cx+cw*.12)+'px;top:'+(cy+cw*.72)+'px;width:'+(cw*.76)+'px;height:'+(cw*.07)+'px';fl.style.cssText='left:'+(cx-cw*.02)+'px;top:'+(cy+cw*.62)+'px;width:'+(cw*1.04)+'px;height:'+(cw*.26)+'px'}
-el.style.height=(H+.1*W)+"px"}
+el.style.height=H+"px"}
 fit();addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(el);
 if(reduce||!('IntersectionObserver' in window)){fin()}else{reset();new IntersectionObserver(function(e,o){if(e[0].isIntersecting){o.disconnect();loop()}},{threshold:.25}).observe(el)}
 })();</script>
