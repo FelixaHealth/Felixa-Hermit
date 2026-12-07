@@ -590,3 +590,13 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
 @keyframes chipin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(max-width:640px){.v3 .viz.src2{min-height:150px;padding:10px}.src2 .chips span{font-size:11px;padding:2px 7px}}
 .src2 .soon-b{white-space:nowrap}@media(max-width:640px){.src2 .soon-b{font-size:11px;padding:3px 9px}}
+
+/* audiences */
+.auds{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.aud{display:flex;align-items:center;gap:18px;padding:22px 20px;border-radius:22px;background:#08070b;border:1px solid rgba(226,182,90,.45);box-shadow:inset 0 0 30px rgba(226,182,90,.04);transition:transform .25s,border-color .25s}
+.aud:hover{transform:translateY(-3px);border-color:#E2B65A}
+.aud .ai{flex:none;width:68px;padding-right:18px;border-right:1px solid rgba(226,182,90,.55);display:grid;place-items:center;align-self:stretch}
+.aud .ai svg{width:52px;height:52px}
+.aud h3{margin:0 0 6px;font-size:22px}.aud .ad{display:block;color:var(--ink2);font-size:16px;line-height:1.45}
+@media(max-width:980px){.auds{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.auds{grid-template-columns:1fr;gap:12px}.aud{padding:16px 14px;gap:14px}.aud .ai{width:56px;padding-right:14px}.aud .ai svg{width:42px;height:42px}.aud h3{font-size:19px}.aud .ad{font-size:15px}}
