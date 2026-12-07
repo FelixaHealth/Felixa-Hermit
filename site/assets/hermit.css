@@ -977,3 +977,4 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
  .hero-fx rect,.hero-fx ellipse{filter:none}
  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9vw;background:linear-gradient(180deg,transparent,rgba(255,255,255,.035) 60%,rgba(255,255,255,.015));pointer-events:none}
 }
+[data-tabs]>.tabs{display:none!important}
