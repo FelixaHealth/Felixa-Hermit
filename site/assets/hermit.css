@@ -1145,3 +1145,22 @@ section{padding:44px 0}
 .tv .tvtx{max-width:46em;margin:0 auto 28px;font-size:clamp(16px,1.35vw,20px);line-height:1.55;color:var(--ink)}
 .tv .tvbar{margin:0 0 28px}
 .tv .cta{justify-content:center!important;margin-top:0!important;gap:14px;flex-wrap:wrap;display:flex}
+
+/* industry cards: one accent colour each, drawn from Hermit's stage palette */
+.auds .aud{--c:#E2B65A;position:relative;overflow:hidden;border-color:color-mix(in srgb,var(--c) 45%,transparent)!important;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 14%,#0b0a08) 0%,#070605 55%)!important;transition:box-shadow .3s,border-color .3s,transform .3s}
+.auds .aud::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--c),transparent);opacity:.9}
+.auds .aud:hover{border-color:var(--c)!important;box-shadow:0 0 28px -8px var(--c)}
+.auds .aud .ai{position:relative}
+.auds .aud .ai::before{content:"";position:absolute;inset:-6px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 38%,transparent),transparent 75%);z-index:0}
+.auds .aud .ai>svg{position:relative;z-index:1}
+.auds .aud h3{color:#fff}
+.auds .aud h3::after{content:"";display:block;width:26px;height:3px;border-radius:3px;margin-top:6px;background:var(--c)}
+.auds .aud:nth-child(1){--c:#E2B65A}
+.auds .aud:nth-child(2){--c:#7FD3A0}
+.auds .aud:nth-child(3){--c:#FFB347}
+.auds .aud:nth-child(4){--c:#A58BE8}
+.auds .aud:nth-child(5){--c:#F08BB0}
+.auds .aud:nth-child(6){--c:#FF8A3D}
+.auds .aud:nth-child(7){--c:#5FC5C0}
+.auds .aud:nth-child(8){--c:#6FA8E8}
+.auds .aud:nth-child(9){--c:#E8766A}
