@@ -884,3 +884,4 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
  .hm-sc{perspective:none}
  .hm-win{transform:perspective(1700px) rotateY(-12deg) rotateZ(-1.6deg);transform-origin:50% 50%;backface-visibility:hidden}
 }
+@media(min-width:861px){.hm-win{transform:perspective(1800px) rotateX(7deg) rotateY(-6deg) rotateZ(-1deg)}}
