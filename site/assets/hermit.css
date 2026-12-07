@@ -370,3 +370,40 @@ details.faq div{padding:0 24px 20px;color:var(--ink2)}
 .cwin .left .csend{margin-top:auto}
 .cwin{height:590px}.scene{margin-bottom:48px}
 @media(max-width:860px){.cwin{height:auto}.cwin .left{height:430px}.cwin .right{height:560px}}
+
+/* feature visuals: 3D tilt and a looping animation for each */
+.v3{transform-style:preserve-3d;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s ease-out,border-color .3s;overflow:visible!important}
+.v3::after{border-radius:inherit}
+.v3 .viz{transform:translateZ(46px);display:grid;place-items:center;height:120px;margin:0 0 14px;border-radius:18px;background:radial-gradient(circle at 50% 40%,rgba(255,200,58,.16),rgba(255,200,58,.02) 70%);border:1px solid rgba(255,200,58,.18);filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))}
+.v3 .viz svg{width:auto;height:100px;max-width:90%;overflow:visible}
+.v3 h3{transform:translateZ(24px)}
+.v3 p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.v3.step{padding-top:34px}
+.panel.v3 .viz{height:96px;max-width:260px;margin-bottom:16px}
+.card.v3 .viz{transform:translateZ(46px)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:.5;transform:scale(.94)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes grow{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+@keyframes hop{0%,100%{transform:translateY(4px)}50%{transform:translateY(-6px)}}
+@keyframes drawl{0%{stroke-dashoffset:200}60%,100%{stroke-dashoffset:0}}
+@keyframes slidein{0%,15%{opacity:0;transform:translateY(8px)}30%,85%{opacity:1;transform:none}100%{opacity:0}}
+.viz .sw{animation:spin 4s linear infinite;transform-origin:0 0}
+.viz .pl{animation:pulse 3s ease-in-out infinite;transform-origin:0 0}
+.viz .nd{animation:pulse 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.viz .n2{animation-delay:.4s}.viz .n3{animation-delay:.8s}.viz .n4{animation-delay:1.2s}.viz .n5{animation-delay:1.6s}
+.viz .br{transform-box:fill-box;transform-origin:bottom;animation:grow 3s ease-in-out infinite}
+.viz .b2{animation-delay:.25s}.viz .b3{animation-delay:.5s}.viz .b4{animation-delay:.75s}
+.viz .av{animation:hop 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.viz .a2{animation-delay:.3s}.viz .a3{animation-delay:.6s}
+.viz .rg{stroke-dasharray:140;animation:drawl 3s ease-in-out infinite}.viz .r2{animation-delay:.3s}.viz .r3{animation-delay:.6s}
+.viz .bb1,.viz .bb2,.viz .bb3{animation:slidein 4.5s ease-in-out infinite}.viz .bb2{animation-delay:.9s}.viz .bb3{animation-delay:1.8s}
+.viz .orb{animation:spin 6s linear infinite;transform-origin:0 0}
+.viz .upa{animation:hop 1.8s ease-in-out infinite}
+.viz .wv{stroke-dasharray:200;animation:drawl 3s ease-in-out infinite}
+.viz .dl{stroke-dasharray:200;animation:drawl 3s ease-in-out infinite}
+.viz .hand{animation:spin 4s linear infinite;transform-origin:45px 35px}
+.viz .sh{animation:pulse 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.viz .tw{animation:pulse 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.viz .t2{animation-delay:.6s}.viz .t3{animation-delay:1.2s}
+.viz .hrb{animation:pulse 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.crab img{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+@media(max-width:860px){.v3{transform:none!important}.v3 .viz{transform:none}}
+@media(prefers-reduced-motion:reduce){.viz *{animation:none!important}}

@@ -60,7 +60,7 @@ class H(SimpleHTTPRequestHandler):
         if self._master(): return
         if self.path.split("?")[0] == "/healthz":
             self.send_response(200); self.send_header("Content-Type", "text/plain"); self.send_header("Content-Length", "2"); self.end_headers(); self.wfile.write(b"ok"); return
-        if self.path.split("?")[0] == "/": self.send_response(302); self.send_header("Location", "/hermit/"); self.send_header("Content-Length", "0"); self.end_headers(); return
+        if self.path.split("?")[0] == "/": self.path = "/hermit/"       # the home page opens at the root, no redirect to remember
         super().do_GET()
     def end_headers(self):
         if self._raw: return super().end_headers()           # Master's own answer: its headers as they came
