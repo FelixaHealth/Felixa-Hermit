@@ -590,6 +590,23 @@ class Notices(Base):
         subjects = [m["subject"] for m in self.outbox() if m["to"] == "master@example.com"]
         for s in ("New Hermit workspace: Mail Co", "Hermit access request: Zed Co", "Hermit licence locked: Mail Co"): self.assertEqual(subjects.count(s), 1, subjects)
 
+    def test_the_master_notice_of_a_form_is_branded_html_with_every_field_and_a_button_into_master(self):
+        sent, real = [], mailer.send
+        mailer.send = lambda to, subject, body, kind="notice", html=None: sent.append((to, subject, body, html)) or "ok"
+        try:
+            d = self.signup(name="Html <Co>", workplace="North Ward")
+            self.call("POST", "/api/license/request", {"name": "Zed & Co", "email": "zed@example.com", "org_name": "Zed Co", "note": "50 staff", "app": "phantom"})
+        finally:
+            mailer.send = real
+        (to, subj, body, html), (_, subj2, body2, html2) = [m for m in sent if m[0] == "master@example.com"]
+        self.assertEqual(subj, "New Hermit workspace: Html <Co>")
+        for v in ("Html &lt;Co&gt;", "Ada Test", "EU", "North Ward", d["org_id"], "hermit-logo.png", f"/licences.html?org={d['org_id']}", "Open in Master"): self.assertIn(v, html)
+        self.assertNotIn("Html <Co>", html)
+        for v in ("Html <Co>", "North Ward", f"/licences.html?org={d['org_id']}"): self.assertIn(v, body)
+        self.assertEqual(subj2, "Phantom access request: Zed Co")
+        rid = next(e["text"] for e in self.events() if e["kind"] == "request").split("Request ")[1][:10]
+        for v in ("Zed &amp; Co", "zed@example.com", "50 staff", rid, "phantom-logo.png", f"/licences.html?req={rid}", "Review in Master"): self.assertIn(v, html2)
+
     def test_no_text_of_a_chat_can_be_sent(self):
         d = self.signup(); s, r, _ = self.use(d["token"], 1, ref="r", messages=[{"who": "A", "text": "secret words"}])
         with L._db() as c: dump = json.dumps([[tuple(x) for x in c.execute("SELECT * FROM " + t)] for t in ("lic_use", "lic_events", "lic_requests", "lic_installs", "licenses")])

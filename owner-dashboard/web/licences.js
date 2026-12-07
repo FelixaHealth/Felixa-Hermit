@@ -127,7 +127,7 @@ function renderRequests(list) {
   const box = $('reqlist'); box.textContent = ''; $('reqcount').textContent = list.filter(r => r.status === 'pending').length || '';
   if (!list.length) box.append(el('p', 'muted', 'No requests yet.'));
   for (const r of list) {
-    const row = el('div'), t = el('div', 't');
+    const row = el('div'), t = el('div', 't'); row.id = 'req-' + r.id;
     t.append(el('strong', '', r.name + ' · ' + r.org_name), el('div', 'muted', r.email + ' · ' + day(r.ts) + ' · ' + r.status + (r.note ? ' · ' + r.note : '') + (r.code ? ' · code ' + r.code : '')));
     row.append(t);
     if (r.status === 'pending') {
@@ -150,4 +150,12 @@ async function loadAll() {
   ORGS = o.orgs; SELF = o.self_signup; $('selfsignup').checked = SELF; DEFF = o.default_features || {}; drawFeats('deffeats', DEFF); renderOrgs(); renderRequests(r.requests); renderEvents(e);
   if (CUR && ORGS.some(x => x.org_id === CUR) && !$('detail').hidden) { const keep = CUR; await openOrg(keep); }
 }
-loadAll().catch(e => say(e.message, true));
+function openFromLink() {
+  // A button in a notice e-mail opens this page at ?org=ID (the organisation's detail) or ?req=ID (the access request).
+  const q = new URLSearchParams(location.search), org = q.get('org'), req = q.get('req');
+  if (org && ORGS.some(x => x.org_id === org)) { openOrg(org).then(() => $('detail').scrollIntoView({ behavior: 'smooth' })); }
+  else if (org) say('This organisation is no longer on the list.', true);
+  if (req) { const row = document.getElementById('req-' + req); if (row) { row.classList.add('hl'); row.scrollIntoView({ behavior: 'smooth', block: 'center' }); } else say('This request is no longer on the list.', true); }
+  if (org || req) history.replaceState(null, '', location.pathname);
+}
+loadAll().then(openFromLink).catch(e => say(e.message, true));

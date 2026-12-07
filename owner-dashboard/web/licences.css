@@ -12,3 +12,4 @@ fieldset.feat{border:1px solid var(--line);border-radius:10px;padding:10px 14px;
 .feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:2px 16px}.feats label.chk{margin:4px 0;min-height:32px}.off{color:#9b1c1c}.allon{color:#17653a}
 @media(max-width:700px){main{padding:14px}#orgs th:nth-child(7),#orgs th:nth-child(8),#orgs td:nth-child(7),#orgs td:nth-child(8){display:none}.feats{grid-template-columns:1fr}.feats label.chk{min-height:44px}}
 .keyform{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1 1 280px}.keyform input{flex:1 1 180px;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font:inherit}.krow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.krow b{min-width:80px}details>summary{cursor:pointer;padding:8px 0;font-weight:600}
+#reqlist > div.hl { outline: 2px solid #FFC83A; outline-offset: 2px; border-radius: 8px; }
