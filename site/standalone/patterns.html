@@ -7,7 +7,7 @@ html,body{height:100%}body{display:flex;flex-direction:column;overflow:hidden}
 .pbar .back{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid var(--line2);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;background:var(--card)}
 .pbar .back:hover{border-color:var(--gold);text-decoration:none}
 .pbar .ttl{font-weight:800;font-size:17px;margin-right:auto}
-.ptabs{display:flex;gap:6px}.ptabs button{font:700 15px Inter,sans-serif;padding:9px 18px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--ink2);cursor:pointer}
+.ptabs{display:flex;gap:6px;flex-wrap:wrap}.ptabs button{font:700 15px Inter,sans-serif;padding:9px 18px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--ink2);cursor:pointer}
 .ptabs button[aria-selected=true]{background:var(--metal);color:#1b0f02;border-color:transparent}
 .pmain{flex:1 1 auto;min-height:0;position:relative}
 .pmain iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#07070a}
@@ -33,8 +33,9 @@ html,body{height:100%}body{display:flex;flex-direction:column;overflow:hidden}
 @media(max-width:560px){.pbar .ttl{display:none}.gq{font-size:21px}}
 </style></head><body>
 <div class="pbar"><a class="back" href="/hermit/">&larr; Back to Felixa Hermit</a><span class="ttl">Pattern Map</span>
-<div class="ptabs" role="tablist"><button role="tab" id="t-ex" aria-selected="true">Explore</button><button role="tab" id="t-pl" aria-selected="false">Play the game</button></div></div>
+<div class="ptabs" role="tablist"><button role="tab" id="t-ex" aria-selected="true">Explore</button><button role="tab" id="t-bp" aria-selected="false">Behaviour Patterns</button><button role="tab" id="t-pl" aria-selected="false">Play the game</button></div></div>
 <div class="pmain"><iframe id="ex" title="Pattern Map" src="/hermit/demo/patterns/"></iframe>
+<iframe id="bp" class="hide" title="Behaviour Patterns"></iframe>
 <div id="play" class="hide"><div class="gw" id="gw"></div></div></div>
 <script>
 var R=[
@@ -68,6 +69,9 @@ function end(){var m=sc>=7?'You read patterns like a pro.':sc>=5?'A sharp eye. H
  gw.innerHTML='<div class="gbar"><i style="width:100%"></i></div><h2 class="gq" style="text-align:center">Your score</h2><div class="score">'+sc+' / '+R.length+'</div><p style="text-align:center;font-size:19px;color:var(--ink2)">'+m+' A pattern describes messages, never people.</p><div style="text-align:center"><button class="gbtn" id="again">Play again</button> <button class="gbtn" id="goex" style="background:var(--card2);color:var(--ink);border:1px solid var(--line2)">Explore the Pattern Map</button></div>';
  document.getElementById('again').onclick=start;document.getElementById('goex').onclick=function(){tab('ex')}}
 function start(){i=0;sc=0;R=sh(R);round()}
-var played=false;function tab(w){var ex=w==='ex';document.getElementById('ex').classList.toggle('hide',!ex);document.getElementById('play').classList.toggle('hide',ex);document.getElementById('t-ex').setAttribute('aria-selected',ex);document.getElementById('t-pl').setAttribute('aria-selected',!ex);if(!ex&&!played){played=true;start()}history.replaceState(null,'',ex?'#explore':'#play')}
-document.getElementById('t-ex').onclick=function(){tab('ex')};document.getElementById('t-pl').onclick=function(){tab('pl')};if(location.hash==='#play')tab('pl');
+var played=false;function tab(w){['ex','bp','pl'].forEach(function(k){var on=k===w,el=document.getElementById(k==='pl'?'play':k);el.classList.toggle('hide',!on);document.getElementById('t-'+k).setAttribute('aria-selected',on)});
+if(w==='bp'){var f=document.getElementById('bp');if(!f.src)f.src='/hermit/demo/behaviour/'}
+if(w==='pl'&&!played){played=true;start()}history.replaceState(null,'','#'+({ex:'explore',bp:'behaviour',pl:'play'})[w])}
+['ex','bp','pl'].forEach(function(k){document.getElementById('t-'+k).onclick=function(){tab(k)}});
+if(location.hash==='#play')tab('pl');else if(location.hash==='#behaviour')tab('bp');
 </script></body></html>

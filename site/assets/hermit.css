@@ -477,3 +477,7 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
 @media(max-width:820px){.mgrid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.rdsweep,.rddots .dt,.rdcap span{animation:none!important}.rdcap .c1{opacity:1}}
 .pmframe{height:420px}.pmbtns{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:0 14px}.pmframe .btn{position:static;transform:none}
+
+.pmframe{height:360px;max-width:860px;margin-left:auto;margin-right:auto}
+.pmlinks{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:12px;font-weight:700}
+@media(max-width:640px){.pmframe{height:420px}.pmbtns .btn{flex:1 1 40%;padding-left:10px;padding-right:10px}}
