@@ -78,7 +78,7 @@ def layout(slug, title, desc, nav, body):
 <div><h4>Product</h4><a href="/hermit/buy/">Pricing</a><a href="/hermit/app/">Open the app</a></div>
 <div><h4>Learn</h4><a href="/hermit/library/">Library</a><a href="/hermit/blog/">Blog</a><a href="/hermit/privacy/">Privacy</a></div>
 <div><h4>Felixa</h4><a href="#access" data-request>Request access</a><a href="/hermit/buy/">Talk to us</a></div>
-</div><p style="margin-top:30px;font-size:14px">&copy; Felixa Health. A stage reads messages. It never judges a person.</p></div></footer>
+</div><p style="margin-top:30px;font-size:14px">&copy; Felixa Health. Hermit reads the conversation and leaves every judgement about people to you.</p></div></footer>
 {GLOBE}
 {MODAL}
 <script src="/assets/globe3d.js?v={V}" defer></script>
