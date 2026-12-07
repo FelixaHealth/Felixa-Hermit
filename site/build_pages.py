@@ -44,8 +44,6 @@ DECO = '<div class="deco" aria-hidden="true"><img class="dc" src="/assets/hermit
 
 
 def layout(slug, title, desc, nav, body):
-    if slug not in ("deciphier", "downloads"):
-        body = body.replace('<section class="phero">', '<section class="phero">' + DECO, 1)
     links = "".join(f'<a class="l{" on" if nav == k else ""}" href="/hermit/{k}/">{t}</a>' for k, t in NAV)
     canon = "/hermit/" if slug == "home" else f"/hermit/{slug}/"
     return f"""<!doctype html>
