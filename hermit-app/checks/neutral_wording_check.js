@@ -88,6 +88,16 @@ const DOC_WORDS = /claude|anthropic|ollama|\bengine\b|word rules|second reader|\
 function clean(where, text, re = READER_WORDS) { const t = String(text || '').replace(/\s+/g, ' '); seen.push(where); const m = t.match(re); if (m && process.env.COLLECT) { const g = new RegExp(re.source, 'gi'); let x; while ((x = g.exec(t))) console.log('HIT  ' + where + ': ...' + t.slice(Math.max(0, x.index - 70), x.index + 90) + '...'); return; } ok(!m, where + ' names or implies a reader ("' + (m && m[0]) + '"): ' + t.slice(Math.max(0, (m ? m.index : 0) - 60), (m ? m.index : 0) + 80)); }
 async function visibleDialogs(p) { return p.evaluate(() => [...document.querySelectorAll('dialog[open]')].map(d => ({ id: d.id, text: d.innerText }))); }
 async function openSettings(p) { await p.click('#sbf-set'); await p.getByRole('menuitem', { name: 'Licence' }).click(); await p.locator('dialog#lc-set[open]').waitFor(); }
+async function settingsEverywhere(p, key) {          // the Settings menu, the Danger zone and the removal request of a licensed customer: no engine item, no reader word
+  await p.click('#sbf-set'); const items = await p.evaluate(() => [...document.querySelectorAll('.sbm .sbm-i')].map(b => b.textContent.trim()));
+  ok(!items.some(t => /engine/i.test(t)), 'the Settings menu has an Engine item for a licensed customer: ' + items.join(' | ')); ok(items.includes('Danger zone'), 'no Danger zone item: ' + items.join(' | ')); clean('Settings menu', items.join(' | '));
+  await p.getByRole('menuitem', { name: 'Danger zone' }).click(); await p.locator('dialog#lc-dz[open]').waitFor(); await p.waitForTimeout(300); clean('Danger zone', await p.locator('dialog#lc-dz').innerText());
+  await p.getByRole('button', { name: 'Delete workplace' }).click(); await p.waitForTimeout(250); clean('Danger zone, delete', await p.locator('dialog#lc-dz').innerText());
+  await p.getByRole('button', { name: 'Cancel' }).first().click(); await p.waitForTimeout(200);
+  await p.getByRole('button', { name: 'Request removal' }).click(); await p.waitForTimeout(250); clean('Danger zone, removal request', await p.locator('dialog#lc-dz').innerText());
+  await p.keyboard.press('Escape'); await p.waitForTimeout(250);
+  ok(!(await p.evaluate(() => !!document.getElementById('oe-d'))) || !(await p.evaluate(() => document.getElementById('oe-d').open)), 'the Engine dialog is open for a customer');
+}
 async function analyse(p) { await p.evaluate(() => show('pmap')); await p.waitForTimeout(300); await p.setInputFiles('#pm-file', [SAMPLE_TXT]); await p.waitForTimeout(3500); }
 
 (async () => {
@@ -98,6 +108,7 @@ async function analyse(p) { await p.evaluate(() => show('pmap')); await p.waitFo
     await step('reader ' + (key === undefined ? '(none sent)' : key) + ': Settings, the help dialog, the plan message, the Teach panel, the Usage page, the analysis messages and the result source line name no reader', async () => {
       const p = await open(key); await gom(p);
       await openSettings(p); clean('Settings', await p.locator('dialog#lc-set').innerText()); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+      await settingsEverywhere(p, key);
       await p.evaluate(() => window.__engineHelp()); await p.waitForTimeout(200);
       const eng = (await visibleDialogs(p)).find(d => d.id === 'eng-d'); ok(eng, 'the help dialog did not open'); clean('help dialog', eng.text); ok(eng.text.includes(MSG), 'the help dialog does not carry the one neutral text: ' + eng.text);
       ok(/Close/.test(eng.text), 'no Close button'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
@@ -175,9 +186,9 @@ async function analyse(p) { await p.evaluate(() => show('pmap')); await p.waitFo
       eq(p.errors, [], 'page errors'); await p.ctx.close(); site.eng = false;
     });
   }
-  await step('the owner\'s own copy (no licence layer): the wizard keeps its Engine step and the manual pages are all there', async () => {
+  await step('the owner\'s own copy (no licence layer): the wizard has no Engine step (it is in Settings) and the manual pages are all there', async () => {
     const p = await open(null, { mock: false }); await gom(p, false); await wizardTo(p);
-    eq((await tabsOf(p)).map(x => x.label), ['Source', 'Timeframe and volume', 'Engine', 'Sensitivity', 'Run'], 'the steps of an unlicensed copy');
+    eq((await tabsOf(p)).map(x => x.label), ['Source', 'Timeframe and volume', 'Sensitivity', 'Run'], 'the steps of an unlicensed copy: the Engine step moved to Settings');
     for (const id of HIDDEN_PAGES) { await p.evaluate(i => show(i), id); await p.waitForTimeout(200); ok(await p.evaluate(() => document.querySelector('main > section:not(.hide)').id) !== 'overview', 'the page ' + id + ' is hidden for the owner'); }
     eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
