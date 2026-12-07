@@ -509,3 +509,20 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
 @keyframes upready{0%,74%{opacity:0;transform:translateY(4px)}80%,92%{opacity:1;transform:none}98%,100%{opacity:0}}
 @keyframes uphalo{from{transform:scale(1);opacity:.9}to{transform:scale(3);opacity:0}}
 @media(prefers-reduced-motion:reduce){.viz-up2 *{animation:none!important}.viz-up2 .u-ready{opacity:1}.viz-up2 .u-text path{stroke-dashoffset:0}}
+
+/* step 3: radar, pattern map, stage chart in turn (18 s loop) */
+.viz-tour svg{height:104px!important;width:auto}
+.viz-tour .s1,.viz-tour .s2,.viz-tour .s3{opacity:0}
+.viz-tour .s1{animation:tour1 18s ease-in-out infinite}.viz-tour .s2{animation:tour2 18s ease-in-out infinite}.viz-tour .s3{animation:tour3 18s ease-in-out infinite}
+.viz-tour .tsw{animation:rdspin 7s linear infinite;transform-origin:80px 46px}
+.viz-tour .tdots{animation:tdots 18s ease-in-out infinite}
+.viz-tour .pb{stroke-dasharray:70;animation:tpb 18s ease-in-out infinite;stroke-dashoffset:70}
+.viz-tour .p2{animation-delay:.4s}.viz-tour .p3{animation-delay:.8s}.viz-tour .p4{animation-delay:1.2s}.viz-tour .p5{animation-delay:1.6s}
+.viz-tour .sl{stroke-dasharray:190;animation:tsl 18s ease-in-out infinite;stroke-dashoffset:190}
+@keyframes tour1{0%{opacity:0}4%,28%{opacity:1}34%,100%{opacity:0}}
+@keyframes tour2{0%,32%{opacity:0}38%,61%{opacity:1}67%,100%{opacity:0}}
+@keyframes tour3{0%,65%{opacity:0}71%,94%{opacity:1}100%{opacity:0}}
+@keyframes tdots{0%,6%{transform:translate(0,0)}22%,32%{transform:translate(14px,-12px)}100%{transform:translate(0,0)}}
+@keyframes tpb{0%,36%{stroke-dashoffset:70}50%,62%{stroke-dashoffset:0}66%,100%{stroke-dashoffset:70}}
+@keyframes tsl{0%,68%{stroke-dashoffset:190}86%,94%{stroke-dashoffset:0}98%,100%{stroke-dashoffset:190}}
+@media(prefers-reduced-motion:reduce){.viz-tour *{animation:none!important}.viz-tour .s1{opacity:1}}
