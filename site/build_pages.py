@@ -71,7 +71,8 @@ def layout(slug, title, desc, nav, body):
 {body}
 </main>
 <section class="final"><div class="wrap rv"><canvas class="g3d gl" width="240" height="240" aria-hidden="true"><img src="/assets/master-globe.webp" alt="" width="120" height="120"></canvas><h2>Catch the next conflict <span class="grad">while it is still a mood.</span></h2>
-<p>Request access, bring one real chat, and watch the stages appear message by message. The trial lasts 14 days. Nothing gets deleted when it ends.</p>
+<p>Try Hermit free for 14 days, with no card. Request access, bring one real chat, and watch the stages appear message by message.</p>
+<p class="priv-l"><svg viewBox="0 0 24 28" width="18" height="21" fill="none" stroke="#E2B65A" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L3 5.5v7c0 6 4 10 9 13 5-3 9-7 9-13v-7z"/></svg><span><b>Your privacy comes first.</b> Hermit deletes your upload after reading it, Felixa receives message counts and no chat text, and your results stay yours when the trial ends.</span></p>
 <div class="cta"><a class="btn pri" href="#access" data-request>Request access</a><a class="btn ghost" href="/hermit/buy/">See pricing</a></div></div></section>
 <footer class="foot"><div class="wrap"><div class="cols">
 <div><h4>Product</h4><a href="/hermit/buy/">Pricing</a><a href="/hermit/app/">Open the app</a></div>

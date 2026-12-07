@@ -673,3 +673,5 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
 @media(max-width:640px){.grid.g3.inapp{grid-template-columns:1fr}}
 
 .csoon.lead{font-size:clamp(18px,2.4vw,24px);font-weight:600;max-width:none;color:var(--ink)}.csoon.lead b{font-weight:700}
+
+.final .priv-l{display:flex;align-items:flex-start;justify-content:center;gap:10px;max-width:640px;margin:14px auto 0;font-size:16px;line-height:1.55;color:var(--ink2);text-align:left}.final .priv-l svg{flex:none;margin-top:3px}.final .priv-l b{color:#E2B65A;font-weight:600}
