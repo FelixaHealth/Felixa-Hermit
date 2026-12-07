@@ -99,9 +99,9 @@ await sl(5200)}}
 function solve(A,b){var n=b.length,i,j,k,m;for(i=0;i<n;i++){m=i;for(j=i+1;j<n;j++)if(Math.abs(A[j][i])>Math.abs(A[m][i]))m=j;var t=A[i];A[i]=A[m];A[m]=t;t=b[i];b[i]=b[m];b[m]=t;for(j=i+1;j<n;j++){var f=A[j][i]/A[i][i];for(k=i;k<n;k++)A[j][k]-=f*A[i][k];b[j]-=f*b[i]}}var x=[];for(i=n-1;i>=0;i--){var v=b[i];for(j=i+1;j<n;j++)v-=A[i][j]*x[j];x[i]=v/A[i][i]}return x}
 function quad(w,h,q){var A=[],b=[],i,x,y,X,Y;for(i=0;i<4;i++){x=[0,w,w,0][i];y=[0,0,h,h][i];X=q[i][0];Y=q[i][1];A.push([x,y,1,0,0,0,-x*X,-y*X]);b.push(X);A.push([0,0,0,x,y,1,-x*Y,-y*Y]);b.push(Y)}var c=solve(A,b);return 'matrix3d('+[c[0],c[3],0,c[6],c[1],c[4],0,c[7],0,0,1,0,c[2],c[5],0,1].join(',')+')'}
 function fit(){var sc=el.querySelector('.hm-sc'),cr=el.querySelector('.hm-crab');if(innerWidth<=860){sc.style.transform='';el.style.height='';if(cr){cr.style.cssText=''}return}
-var f=el.clientWidth/776,w=700,h=sc.offsetHeight,Q=[[23,56],[756,0],[755,553],[0,515]].map(function(p){return[p[0]*f+8*f,p[1]*f]});sc.style.transform=quad(w,h,Q);
-if(cr){cr.style.left=(-17*f+8*f)+'px';cr.style.top=(412*f)+'px';cr.style.width=(280*f)+'px';cr.style.bottom='auto'}
-el.style.height=(675*f)+'px'}
+var f=el.clientWidth/776,w=700,h=sc.offsetHeight,Q=[[23,56],[756,0],[755,553],[0,515]].map(function(p){return[p[0]*f+8*f,p[1]*f]});sc.style.transform='translate('+(30*f)+'px,'+(40*f)+'px) scale('+(f*1.04)+')';
+if(cr){cr.style.left=(-17*f+8*f)+'px';cr.style.top=(530*f)+'px';cr.style.width=(280*f)+'px';cr.style.bottom='auto'}
+el.style.height=(770*f)+'px'}
 fit();addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(el);
 if(reduce||!('IntersectionObserver' in window)){fin()}else{reset();new IntersectionObserver(function(e,o){if(e[0].isIntersecting){o.disconnect();loop()}},{threshold:.25}).observe(el)}
 })();</script>

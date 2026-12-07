@@ -879,3 +879,8 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
 .pwr:hover{text-decoration:none;color:var(--gold)}.pwr img{height:54px;width:auto}
 .foot .pwr{display:flex;align-items:center;gap:16px;margin-top:34px}.foot .pwr img{height:64px;width:auto;flex:none}.foot .pwr span{margin-left:4px}
 @media(min-width:861px){.brand .bwi{height:62px}}
+
+@media(min-width:861px){
+ .hm-sc{perspective:none}
+ .hm-win{transform:perspective(1700px) rotateY(-12deg) rotateZ(-1.6deg);transform-origin:50% 50%;backface-visibility:hidden}
+}
