@@ -7,15 +7,21 @@ master=""; if [ "${1:-}" = "--master" ]; then master="${2:?--master needs an add
 out="${1:-_www}"
 rm -rf "$out"; mkdir -p "$out/assets" "$out/hermit"
 cp "$here"/assets/* "$out/assets/"
-cp "$here/hermit/index.html" "$out/hermit/index.html"
+python3 "$here/build_pages.py" "$out"
 if [ -n "$master" ]; then
-  python3 - "$out/hermit/index.html" "$master" <<'PY'
-import sys
+  python3 - "$out/hermit" "$master" <<'PY'
+import os, sys
 from urllib.parse import urlsplit
-p,u=sys.argv[1],sys.argv[2].strip().rstrip("/"); s=urlsplit(u)
+root,u=sys.argv[1],sys.argv[2].strip().rstrip("/"); s=urlsplit(u)
 assert s.scheme in("https","http") and s.netloc and not s.path.strip("/"), "the master address must look like https://master.example.com"
-h=open(p,encoding="utf-8").read(); n=h.replace('<meta name="hermit-master" content="">','<meta name="hermit-master" content="'+u+'">'); assert n!=h
-open(p,"w",encoding="utf-8").write(n)
+n=0
+for d,_,fs in os.walk(root):
+    if os.path.relpath(d,root).startswith("app"): continue
+    for f in fs:
+        if f!="index.html": continue
+        p=os.path.join(d,f); h=open(p,encoding="utf-8").read(); k=h.replace('<meta name="hermit-master" content="">','<meta name="hermit-master" content="'+u+'">')
+        if k!=h: open(p,"w",encoding="utf-8").write(k); n+=1
+assert n, "no page had the master meta tag"
 PY
 fi
 HERMIT_MASTER_URL="$master" bash "$root/hermit-app/make_site.sh" --strict "$out/hermit/app" >/dev/null
