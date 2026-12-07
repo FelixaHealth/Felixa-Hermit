@@ -68,45 +68,6 @@
 </div></section>
 <script>(function(){var b=document.getElementById('pmgo'),f=document.getElementById('pmf');if(!b)return;b.addEventListener('click',function(){var i=document.createElement('iframe');i.src='/hermit/demo/patterns/';i.title='Pattern Map demo';f.innerHTML='';f.appendChild(i);f.classList.add('live');var bar=document.createElement('div');bar.className='pmlinks';bar.innerHTML='<a href="/hermit/patterns/">Full window</a><a href="/hermit/patterns/#behaviour">Behaviour Patterns</a><a href="/hermit/patterns/#play">Play the game</a>';f.parentNode.appendChild(bar);});})();</script>
 
-<section><div class="wrap">
-  <div class="sec-h rv"><span class="eyebrow">Why it matters</span><h2>What if you could <span class="grad">stop conflict before it escalates?</span></h2><p class="lead">Recognize early signs of tension in real time, intervene before harm occurs and prevent unnecessary conflict. Protect relationships, reduce emotional distress and create safer, healthier interactions.</p></div>
-  <p class="lead csoon rv"><b>Coming soon:</b> <span class="grad">Real-time escalation detection and prevention.</span></p>
-  <div class="wx rv" id="wx" data-ph="0">
-    <div class="wchat" id="wchat" aria-label="Animated example of a conversation escalating and calming down">
-      <div class="wm l"><b>Mia</b>Are you joining tonight?</div>
-      <div class="wm r"><b>Jo</b>Maybe. Busy.</div>
-      <div class="wm l"><b>Mia</b>You said yes yesterday.</div>
-      <div class="wm r"><b>Jo</b>Why are you always on my case?</div>
-      <div class="wm l"><b>Mia</b>Because you never keep your word.</div>
-      <div class="wm r"><b>Jo</b>You are impossible.</div>
-      <div class="wm l"><b>Mia</b>Wait. Sorry, that came out harsh.</div>
-      <div class="wm r"><b>Jo</b>Thanks. Let&rsquo;s talk after the raid.</div>
-    </div>
-    <div class="wside">
-      <div class="wcrab"><img src="/assets/hermit-crab.webp" alt="" width="120" height="120"></div>
-      <div class="wlight"><i></i><span class="wlab">Hermit is watching</span></div>
-      <div class="wstage" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div>
-      <div class="wsub"><span>S0</span><span>S1</span><span>S2</span><span>S3</span><span>S4</span></div>
-    </div>
-  </div>
-  <script>(function(){var w=document.getElementById('wx');if(!w)return;var M=[].slice.call(w.querySelectorAll('.wm')),lab=w.querySelector('.wlab'),st=w.querySelectorAll('.wstage b'),tk=0,reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-function sl(ms){return new Promise(function(r){setTimeout(r,ms)})}
-var T={0:['Hermit is watching',0,0],1:['Tension building',1,1],2:['Incident',2,2],3:['Escalation',3,3],4:['De-escalation',4,1]};
-function set(k){var d=T[k];w.dataset.ph=k;lab.textContent=d[0];for(var i=0;i<5;i++)st[i].classList.toggle('on',i<=d[2]&&k>0)}
-var plan=[[0,0],[1,0],[2,1],[3,2],[4,2],[5,3],[6,3],[7,4]];
-async function loop(){var my=++tk;while(my===tk){M.forEach(function(m){m.classList.remove('in')});set(0);await sl(800);for(var i=0;i<M.length;i++){if(my!==tk)return;M[i].classList.add('in');var ph=[0,0,1,2,2,3,3,4][i];await sl(450);set(ph);await sl(i===3||i===5||i===7?2300:1300)}await sl(3500)}}
-if(reduce||!('IntersectionObserver' in window)){M.forEach(function(m){m.classList.add('in')});set(4)}else new IntersectionObserver(function(e,o){if(e[0].isIntersecting){o.disconnect();loop()}},{threshold:.35}).observe(w);})();</script>
-</div></section>
-
-<script>(function(){var el=document.getElementById('dec');if(!el)return;var L=[].slice.call(el.querySelectorAll('.dc-l')),G='01ABCDEF23456789#$%&*+=<>/?!@;:~^',reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-function sl(ms){return new Promise(function(r){setTimeout(r,ms)})}
-function rnd(n){var o='';for(var i=0;i<n;i++)o+=G.charAt(Math.floor(Math.random()*G.length));return o}
-async function run(l,final,my){var n=final.length,lock=0;while(lock<=n){if(my!==tk)return;var t=final.slice(0,lock),r='';for(var i=lock;i<n;i++)r+=final.charAt(i)===' '?' ':G.charAt(Math.floor(Math.random()*G.length));l.textContent=t+r;l.classList.toggle('ok',lock>=n);lock+=1;await sl(lock<=n?95:0)}}
-var tk=0;function reset(fin){tk++;L.forEach(function(l){l.textContent=fin?l.dataset.t:rnd(l.dataset.t.length).replace(/./g,function(c,i){return l.dataset.t.charAt(i)===' '?' ':c});l.classList.toggle('ok',!!fin)});el.classList.remove('dscan');el.classList.toggle('done',!!fin)}
-async function play(){var my=++tk;reset(false);tk=my;el.classList.add('dscan');await sl(1200);for(var i=0;i<L.length;i++){await run(L[i],L[i].dataset.t,my);if(my!==tk)return;await sl(400)}el.classList.remove('dscan');el.classList.add('done')}
-var step=el.closest('.step');
-if(reduce||!('MutationObserver' in window)){reset(true)}else{reset(true);new MutationObserver(function(){if(step.classList.contains('act'))play();else reset(true)}).observe(step,{attributes:true,attributeFilter:['class']})}
-})();</script>
 <section id="validated"><div class="wrap">
   <div class="tv rv">
     <h2>Trusted and <span class="grad">Validated.</span></h2>
