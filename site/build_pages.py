@@ -11,7 +11,17 @@ Usage: python3 build_pages.py OUT_FOLDER   (OUT_FOLDER/hermit/... is written)
 import html, json, os, re, sys, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-V = "20261206b"
+def _version():
+    """A short fingerprint of the shared files: a change in any of them gives phones a new address, so nobody keeps the old style or script."""
+    import hashlib
+    h = hashlib.sha1()
+    for n in sorted(os.listdir(os.path.join(HERE, "assets"))):
+        p = os.path.join(HERE, "assets", n)
+        if os.path.isfile(p) and n.endswith((".css", ".js")): h.update(open(p, "rb").read())
+    return h.hexdigest()[:10]
+
+
+V = _version()
 NAV = [("escalation", "Escalation model"), ("features", "Features"), ("research", "Research"), ("privacy", "Privacy"), ("library", "Library"), ("blog", "Blog"), ("buy", "Buy")]
 
 GLOBE = """<button id="globe" type="button" aria-label="Request access to Felixa Hermit"><span class="lab">Request access</span><span class="orb"><canvas class="g3d" width="152" height="152" aria-hidden="true"><img src="/assets/master-globe.webp" alt="" width="76" height="76"></canvas></span></button>"""

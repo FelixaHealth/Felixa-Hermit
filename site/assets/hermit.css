@@ -417,3 +417,32 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
 @media(max-width:560px){#globe .orb canvas{width:64px;height:64px}}
 .final canvas.gl{width:130px;height:130px;margin:0 auto 14px;animation:float 6s ease-in-out infinite}
 .final .gl{animation:float 6s ease-in-out infinite}
+
+/* phone: compact boxes and buttons, readable text, no empty gaps */
+@media(max-width:640px){
+  body{font-size:17px}
+  section{padding:26px 0}.phero{padding:34px 0 8px}.hero{padding-top:18px}
+  .btn{padding:12px 20px;font-size:16px}.btn.sm{padding:9px 16px;font-size:15px}
+  .cta{gap:10px;margin-top:16px}.cta .btn{flex:1 1 auto;justify-content:center;text-align:center}
+  .hero .wrap{gap:10px}.crab img{width:min(58%,210px)}
+  .badges{gap:8px;margin-top:14px}.badge,.hint{font-size:15px}.badge{padding:6px 12px}
+  .sec-h{margin-bottom:18px}.sec-h h2{font-size:26px}.lead{font-size:18px}
+  .grid.g3,.grid.g2{grid-template-columns:1fr 1fr;gap:12px}
+  .card{padding:14px}.card h3{font-size:17px;line-height:1.2}.card p{font-size:15px;line-height:1.35}
+  .v3 .viz{height:84px;margin-bottom:10px;border-radius:14px}.v3 .viz svg{height:70px}
+  .step{padding:26px 14px 14px}.steps{gap:22px 12px;grid-template-columns:1fr 1fr}
+  .panel-box{padding:16px}
+  .final{padding:34px 0}.final .gl,.final canvas.gl{width:96px;height:96px}
+  #globe{right:10px;bottom:10px}#globe .lab{display:none}#globe .orb,#globe canvas{width:54px;height:54px}
+  .foot .cols{gap:18px}
+  /* the coming-soon window */
+  .cwin{height:auto;gap:12px}.cwin .col{padding:14px;gap:8px}.cwin .left{height:auto;min-height:0}.cwin .right{height:auto}
+  .cwin .sugbox{min-height:150px;flex:none}.cwin .cbody{min-height:52px;font-size:18px}
+  .cwin .an{padding:8px 0}.cwin .an label,.cwin .an em,.pc,.rtt span{font-size:15px}
+  .cwin .sug b{font-size:16px}.cwin .sug span{font-size:15px}.cwin .alt{font-size:15px}
+}
+@media(max-width:640px){
+  .grid.g3>.card:last-child:nth-child(odd),.grid.g2>.card:last-child:nth-child(odd),.steps>.step:last-child:nth-child(odd){grid-column:1/-1}
+  .v3 p{-webkit-line-clamp:3}
+  .cwin .sugbox{min-height:120px}
+}
