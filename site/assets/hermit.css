@@ -1138,3 +1138,10 @@ section{padding:44px 0}
 @media(min-width:861px){.hm-win{height:640px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}
 .hm-win>.hm-body{flex:1 1 auto;min-height:0}
 .hm-chat{min-height:0!important}}
+
+/* Trusted and Validated: heading, statement, bar, two links */
+.tv{display:block!important;padding:40px 44px;text-align:center}
+.tv h2{margin:0 0 14px}
+.tv .tvtx{max-width:46em;margin:0 auto 28px;font-size:clamp(16px,1.35vw,20px);line-height:1.55;color:var(--ink)}
+.tv .tvbar{margin:0 0 28px}
+.tv .cta{justify-content:center!important;margin-top:0!important;gap:14px;flex-wrap:wrap;display:flex}
