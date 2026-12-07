@@ -2,6 +2,7 @@
 <section class="hero"><div class="wrap">
   <div class="rv">
     <span class="eyebrow">Conversation intelligence for groups</span>
+    <span class="eyebrow" data-keep>Conversation intelligence for people who care</span>
     <h1>See the pattern <span class="grad">before</span> the conflict.</h1>
     <p class="lead">Every fight in a group chat has a shape. Tension comes first, then a sharp message, then a second person hits back. Hermit reads that shape message by message, so you step in while the mood is still calm.</p>
     <div class="cta"><a class="btn pri" href="#access" data-request>Request access</a><a class="btn ghost" href="#demo">Watch it read a chat &darr;</a></div>
@@ -16,6 +17,38 @@
   <div class="stat rv d2"><b data-to="12">0</b><span>questions Hermit helps answer</span></div>
   <div class="stat rv d3"><b data-to="14" data-suf=" days">0</b><span>free trial, no card needed</span></div>
 </div></div></section>
+
+<section id="story"><div class="wrap">
+  <div class="sec-h rv"><span class="eyebrow" data-keep>Push, pull and quiet</span><h2>Two people text. <span class="grad">Hermit reads between the messages.</span></h2>
+  <p class="lead">Meet Alex and Sam, a week after a great first date. Watch what Hermit notices.</p></div>
+  <div class="story rv" id="stage-story" data-story>
+    <div class="phone"><div class="ph-top"><div class="who a"><svg class="av" viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="#FFD9A8"/><path d="M6 28C6 10 22 4 32 6c14 2 22 10 22 22-6-8-14-12-26-12S10 20 6 28z" fill="#5A2B00"/><circle cx="21" cy="31" r="2.6" fill="#2A1400"/><circle cx="39" cy="31" r="2.6" fill="#2A1400"/><path class="mouth" d="M20 41q10 9 20 0" fill="none" stroke="#2A1400" stroke-width="2.6" stroke-linecap="round"/></svg><b>Alex</b></div><div class="who s"><b>Sam</b><svg class="av" viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="#F2C7A5"/><path d="M4 34C2 14 16 4 30 4s28 10 26 30c-2-10-6-16-12-18-8 4-20 4-28 0-6 4-10 10-12 18z" fill="#1E1B26"/><circle cx="21" cy="32" r="2.6" fill="#2A1400"/><circle cx="39" cy="32" r="2.6" fill="#2A1400"/><path class="mouth" d="M20 42q10 8 20 0" fill="none" stroke="#2A1400" stroke-width="2.6" stroke-linecap="round"/></svg></div></div>
+      <div class="msgs" aria-live="polite"></div>
+      <div class="scan" aria-hidden="true"></div></div>
+    <div class="read">
+      <div class="hsay"><img src="/assets/hermit-crab.webp?v=20261206b" alt="" width="72" height="72"><div class="bub" aria-live="polite">Press play and I will read along.</div></div>
+      <div class="gauges">
+        <div class="g"><label>Alex pushes</label><div class="bar"><i id="g-push"></i></div></div>
+        <div class="g"><label>Sam pulls back</label><div class="bar b2"><i id="g-pull"></i></div></div>
+        <div class="g"><label>Reply time</label><div class="bar b3"><i id="g-rt"></i></div><span class="val" id="v-rt">&ndash;</span></div>
+      </div>
+      <div class="chips"><div class="stage-pill s0" id="st-pill">S0</div><div class="pat" id="pat">Warm start</div><div class="quiet" id="quiet">Quiet mode</div></div>
+      <div class="cta" style="margin-top:6px"><button class="btn sm play" type="button" id="st-play">&#9654; Play</button><button class="btn ghost sm" type="button" id="st-calm">Try a calmer ending</button></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="soon"><div class="wrap">
+  <div class="sec-h rv"><span class="eyebrow" data-keep>Coming soon</span><h2>Proactive behaviour change. <span class="grad">Grammarly, but for conversations.</span></h2>
+  <p class="lead">Hermit will catch the tense message before you send it and offer a calmer way to say it.</p></div>
+  <div class="comp rv" id="comp" aria-label="Animated example of a suggestion before sending">
+    <div class="cbar"><span>New message to Sam</span><b class="ctag">Hermit is watching</b></div>
+    <div class="cbody"><span class="draft" id="c-draft"></span><span class="caret"></span></div>
+    <div class="sug" id="c-sug"><img src="/assets/hermit-crab.webp?v=20261206b" alt="" width="44" height="44"><div><b>This could read as pressure.</b><span>Third message with no reply. Try a calmer line.</span><div class="alt" id="c-alt"></div><div class="acts"><span class="btn pri sm">Use this</span><span class="btn ghost sm">Keep mine</span></div></div></div>
+    <div class="csend"><span class="btn pri sm" id="c-send">Send</span></div>
+  </div>
+  <div class="cta rv" style="justify-content:center"><a class="btn pri" href="#access" data-request="Tell me when proactive behaviour change is ready.">Tell me when it is ready</a></div>
+</div></section>
 
 <section id="demo"><div class="wrap">
   <div class="sec-h rv"><span class="eyebrow">Try it now</span><h2>Watch a chat heat up, <span class="grad">and cool down.</span></h2>
@@ -100,3 +133,74 @@
   </div>
 </div></section>
 <style>@media(max-width:820px){#trust{grid-template-columns:1fr!important}}</style>
+
+<script>
+(function(){
+  var root=document.getElementById('stage-story'); if(!root) return;
+  var box=root.querySelector('.msgs'), bub=root.querySelector('.bub'), scan=root.querySelector('.scan'), phone=root.querySelector('.phone');
+  var $=function(i){return document.getElementById(i)}, pushE=$('g-push'), pullE=$('g-pull'), rtE=$('g-rt'), rtV=$('v-rt'), pill=$('st-pill'), pat=$('pat'), quiet=$('quiet');
+  var mouthA=root.querySelector('.who.a .mouth'), mouthS=root.querySelector('.who.s .mouth');
+  var M={happy:'M20 41q10 9 20 0',flat:'M21 44h18',worried:'M20 46q10 -8 20 0'};
+  var tok=0;
+  var HEAD=[
+   {w:'a',x:'Hey you! Loved the bookstore yesterday \ud83d\ude0a',n:'A warm opening. Nothing to flag yet.',push:10,pull:0,pat:'Warm start',st:0,ma:'happy',ms:'happy'},
+   {w:'s',x:'Haha me too',gap:'40 min later',n:'A short reply, 40 minutes later. I note Sam\u2019s usual pace.',rt:30,rtv:'40 min',push:10,pull:15,st:0,ms:'happy'},
+   {w:'a',x:'Want to grab dinner Friday?',n:'An invitation. A push.',push:35,pat:'Reaching out',ma:'happy'},
+   {w:'a',x:'Or Saturday?',gap:'2 min later',n:'A second message before any answer. The push grows.',push:55,pat:'Push begins',st:1}
+  ];
+  var TENSE=[
+   {w:'s',x:'Busy this week sorry',gap:'3 hours later',n:'The reply takes 3 hours and gets shorter. Sam steps back.',rt:75,rtv:'3 h',pull:55,pat:'Push and pull',st:1,ms:'flat',ma:'flat'},
+   {w:'a',x:'No worries!! Next week then? \ud83d\ude05',gap:'1 min later',n:'Alex answers in one minute. Alex speeds up while Sam slows down.',push:75,pat:'Push and pull',st:2,ma:'worried'},
+   {w:'a',x:'Everything ok?',gap:'20 min later',n:'Another message with no reply. This is the early shape of pursue and withdraw.',push:90,pat:'Pursue and withdraw',st:2},
+   {q:true,n:'Quiet mode: Sam has read it and stays silent. Silence is data too. I track it as its own signal.',pull:85,rt:100,rtv:'12 h +',ms:'worried',pat:'Sam goes quiet',st:2},
+   {w:'a',x:'Hello??',gap:'next morning',n:'The fourth message in a row. Hermit would flag this for a gentle check-in, with one calm message and then room.',push:100,pat:'Pursue and withdraw',st:2,ma:'worried',end:true}
+  ];
+  var CALM=[
+   {w:'s',x:'Busy this week sorry',gap:'3 hours later',n:'The reply takes 3 hours and gets shorter. Sam steps back.',rt:75,rtv:'3 h',pull:40,pat:'A little distance',st:1,ms:'flat'},
+   {w:'a',x:'No stress. Tell me when you are free \ud83d\ude42',gap:'1 hour later',n:'One message, no pressure, then room. The push drops.',push:25,pat:'Giving room',st:0,ma:'happy'},
+   {w:'s',x:'Thursday works! Sorry for the slow replies',gap:'20 min later',n:'Sam answers faster and warmer. The pull eases and the chat is balanced again.',rt:25,rtv:'20 min',pull:10,pat:'Balanced',st:0,ms:'happy',end:true}
+  ];
+  function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+  function mood(){ mouthA.setAttribute('d',M.happy); mouthS.setAttribute('d',M.happy); }
+  function reset(){ box.innerHTML=''; set(0,0,0,'\u2013','Warm start',0); quiet.classList.remove('on'); bub.textContent='Press play and I will read along.'; mood(); }
+  function set(push,pull,rt,rtv,p,st){ pushE.style.width=push+'%'; pullE.style.width=pull+'%'; rtE.style.width=rt+'%'; rtV.textContent=rtv; if(p) pat.textContent=p; pill.className='stage-pill s'+st; pill.textContent='S'+st; }
+  var cur={push:0,pull:0,rt:0,rtv:'\u2013',pat:'Warm start',st:0};
+  function apply(e){ if(e.push!=null)cur.push=e.push; if(e.pull!=null)cur.pull=e.pull; if(e.rt!=null){cur.rt=e.rt;cur.rtv=e.rtv} if(e.pat)cur.pat=e.pat; if(e.st!=null)cur.st=e.st; set(cur.push,cur.pull,cur.rt,cur.rtv,cur.pat,cur.st); if(e.ma)mouthA.setAttribute('d',M[e.ma]); if(e.ms)mouthS.setAttribute('d',M[e.ms]); }
+  function typing(w){ var d=document.createElement('div'); d.className='b '+w+' typ'; d.innerHTML='<i></i><i></i><i></i>'; box.appendChild(d); box.scrollTop=box.scrollHeight; return d; }
+  async function play(list){
+    var my=++tok; cur={push:0,pull:0,rt:0,rtv:'\u2013',pat:'Warm start',st:0}; reset();
+    var btn=$('st-play'); btn.disabled=true; btn.textContent='Playing\u2026';
+    for(var i=0;i<list.length;i++){
+      var e=list[i]; if(my!==tok) return;
+      if(e.q){ var t=typing('s'); await sleep(1500); if(my!==tok)return; t.remove(); var g=document.createElement('div'); g.className='gap q'; g.textContent='Seen \u00b7 no reply'; box.appendChild(g); quiet.classList.add('on'); }
+      else{
+        if(e.gap){ var g2=document.createElement('div'); g2.className='gap'; g2.textContent=e.gap; box.appendChild(g2); }
+        var t2=typing(e.w); await sleep(e.w==='s'?1300:800); if(my!==tok)return; t2.remove();
+        var b=document.createElement('div'); b.className='b '+e.w+' in'; b.textContent=e.x; box.appendChild(b);
+      }
+      box.scrollTop=box.scrollHeight; scan.classList.remove('go'); void scan.offsetWidth; scan.classList.add('go');
+      await sleep(500); if(my!==tok)return;
+      bub.textContent=e.n; apply(e);
+      await sleep(e.q?3000:2400);
+    }
+    btn.disabled=false; btn.innerHTML='&#8635; Replay'; 
+  }
+  var full=HEAD.concat(TENSE), calm=HEAD.concat(CALM);
+  $('st-play').addEventListener('click',function(){ play(full); });
+  $('st-calm').addEventListener('click',function(){ play(calm); });
+  reset();
+  var started=false, reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if('IntersectionObserver' in window&&!reduce){ new IntersectionObserver(function(en,ob){ if(en[0].isIntersecting&&!started){ started=true; ob.disconnect(); play(full); } },{threshold:.45}).observe(root); }
+})();
+</script>
+<script>
+(function(){
+  var el=document.getElementById('comp'); if(!el) return;
+  var d=document.getElementById('c-draft'), s=document.getElementById('c-sug'), a=document.getElementById('c-alt');
+  var A='Hello?? Why are you ignoring me?', B='No rush. I am here when you feel like talking.', tk=0;
+  function sl(ms){return new Promise(function(r){setTimeout(r,ms)})}
+  async function type(node,txt,sp,my){ node.textContent=''; for(var i=0;i<txt.length;i++){ if(my!==tk)return false; node.textContent+=txt[i]; await sl(sp);} return true; }
+  async function loop(){ var my=++tk; while(my===tk){ d.className='draft'; s.className='sug'; a.textContent=''; if(!await type(d,A,45,my))return; await sl(500); d.className='draft flag'; await sl(600); s.className='sug on'; if(!await type(a,B,28,my))return; await sl(2600); d.className='draft fix'; d.textContent=B; s.className='sug done'; await sl(2600); } }
+  var go=false; if('IntersectionObserver' in window&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)) new IntersectionObserver(function(e,o){ if(e[0].isIntersecting&&!go){go=true;o.disconnect();loop();} },{threshold:.5}).observe(el); else{ d.textContent=B; s.className='sug done'; a.textContent=B; }
+})();
+</script>
