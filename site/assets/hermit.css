@@ -1070,3 +1070,13 @@ h2,#journey .sec-h h2{font-size:clamp(24px,2.5vw,34px)}
  .hero h1{font-size:clamp(34px,3.9vw,64px)}
 }
 @media(min-width:1200px){.wrap,.nav>.wrap,.hero>.wrap,.pv-hero .wrap,.wrap.narrow,.foot .wrap{max-width:1360px}}
+
+/* hero: no bottom curve or empty band; hero flows into the next section */
+.hero-fx{display:none!important}
+@media(min-width:861px){
+ .hero{padding-bottom:0!important;border-bottom:0}
+ .hm{margin-bottom:0}
+}
+section{padding:44px 0}
+.hero{padding-bottom:1vw!important}
+@media(max-width:760px){section{padding:30px 0}}
