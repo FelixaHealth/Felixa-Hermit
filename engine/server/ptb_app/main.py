@@ -599,10 +599,6 @@ def create_app() -> FastAPI:
              "cloud": True, "testing_only": True, "requires_consent": True, "consent_text": CONSENT_TEXT["claude_cli"], "chat_consent_text": CHAT_CONSENT_TEXT["claude_cli"],
              "note": ("Uses the Claude command on this computer and your own Claude login. No key needed. Your chat text is sent to Anthropic." if cli else
                       "The Claude command was not found on this computer.")},
-            {"key": "codex_cli", "label": "OpenAI login", "available": codex, "models": [{"id": i, "label": l} for i, l in config.CODEX_CLI_MODELS], "default_model": config.CODEX_CLI_DEFAULT_MODEL,
-             "cloud": True, "testing_only": True, "requires_consent": True, "consent_text": CONSENT_TEXT["codex_cli"], "chat_consent_text": CHAT_CONSENT_TEXT["codex_cli"],
-             "note": ("Uses the Codex command on this computer and your own ChatGPT login. No key needed. Your chat text is sent to OpenAI." if codex else
-                      "The Codex command was not found on this computer.")},
             {"key": "ollama", "label": "Felixa PTB engine", "available": models is not None, "models": models or [], "default_model": callers.default_ollama_model(models or []),
              "note": "Runs on this computer. Free. It also reads hints, but it is slower. Your text stays on this computer." if models is not None else
                      "Ollama was not found on this computer. Start Ollama to use a local AI."},
@@ -612,10 +608,14 @@ def create_app() -> FastAPI:
             {"key": "openai", "label": "OpenAI API", "available": secrets_mem.has_key("openai"), "hidden": False, "models": [{"id": i, "label": l} for i, l in config.OPENAI_MODELS], "default_model": config.OPENAI_DEFAULT_MODEL,
              "cloud": True, "testing_only": False, "requires_consent": True, "consent_text": CONSENT_TEXT["openai"], "chat_consent_text": CHAT_CONSENT_TEXT["openai"],
              "note": "Sends your text to OpenAI. Needs your own API key. It is not free."},
+            {"key": "codex_cli", "label": "OpenAI login", "available": codex, "models": [{"id": i, "label": l} for i, l in config.CODEX_CLI_MODELS], "default_model": config.CODEX_CLI_DEFAULT_MODEL,
+             "cloud": True, "testing_only": True, "requires_consent": True, "consent_text": CONSENT_TEXT["codex_cli"], "chat_consent_text": CHAT_CONSENT_TEXT["codex_cli"],
+             "note": ("Uses the Codex command on this computer and your own ChatGPT login. No key needed. Your chat text is sent to OpenAI." if codex else
+                      "The Codex command was not found on this computer.")},
         ]
         default = "claude_cli" if cli else "rules"
         for e in engines:
-            e["default"] = e["key"] == default; e["modes"] = estimate.mode_options(e["key"], e.get("default_model"))
+            e["default"] = e["key"] == default; e["modes"] = estimate.mode_options("claude_cli" if e["key"] == "codex_cli" else e["key"], e.get("default_model"))          # codex_cli: no timing was measured; the Claude login figures are shown as the guess
             if e["key"] != "rules": e["tracks_model"] = callers.tracks_model(e["key"], e.get("default_model"), models or [])          # the model that reads the Tracks on this engine: the stronger one (the local engine: the strongest installed)
             if e["key"] == "ollama": e["tracks_models"] = {m["id"]: callers.tracks_model("ollama", m["id"], models or []) for m in (models or [])}          # the same for each model the person may choose (a bigger model than the strongest qwen2.5 stays)
             if e["key"] != "rules": e["tracks_options"] = tracks_models.options(e["key"], models or [])          # the models the person may pick for the Tracks, the suggested one first, with what was measured (tracks_models.py)

@@ -179,7 +179,7 @@ def claude_cli_path() -> str | None:
 
 # The AI reads the chat window by window. All windows of a run (reading, second look, patterns) are queued together and run side by side, up to this many calls at once for one run. The local Ollama is
 # asked one call at a time unless PTB_OLLAMA_PARALLEL=2 says its server can take two. CLI_GLOBAL_SLOTS is the most `claude` processes alive at once in the whole server, whatever the number of runs.
-AI_PARALLEL = {"codex_cli": 2, "claude_cli": 3, "anthropic": 3, "openai": 3, "ollama": 1}
+AI_PARALLEL = {"codex_cli": 3, "claude_cli": 3, "anthropic": 3, "openai": 3, "ollama": 1}
 CLI_GLOBAL_SLOTS = 3
 STOP_LOOK_SECONDS = 0.2              # a call that waits (for one of those places, or for an answer over the network) looks up this often to see whether its run was stopped
 AI_BATCH_TURNS = 14                  # messages in one reading window: one call each (they used to be 4 windows per batch, one after the other)
