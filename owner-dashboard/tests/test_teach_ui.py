@@ -50,8 +50,8 @@ class Served(unittest.TestCase):
         s, t, body = self.get("/teach.html", self.cookie()); self.assertEqual(s, 200)
         html = body.decode()
         for name in ("teach.css", "teach_rate.css", "teach_lab.css", "teach_ui.js", "teach_dash.js", "teach_lab.js", "teach_results.js", "teach_data.js", "teach.js"):
-            self.assertRegex(html, r'(src|href)="/%s\?v=\d+"' % re.escape(name))
-        for name in re.findall(r'(?:src|href)="/([a-z_]+\.(?:js|css))\?v=', html):
+            self.assertRegex(html, r'(src|href)="%s\?v=\d+"' % re.escape(name))
+        for name in re.findall(r'(?:src|href)="([a-z_]+\.(?:js|css))\?v=', html):
             self.assertEqual(self.get("/" + name)[0], 200, name)
 
     def test_hash_routes_are_plain_ascii_and_all_present(self):

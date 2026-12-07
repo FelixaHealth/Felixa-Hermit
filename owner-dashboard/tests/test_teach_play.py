@@ -54,7 +54,7 @@ class Served(unittest.TestCase):
     def test_files_are_served_and_versioned(self):
         r, body = self.req("GET", "/teach.html", headers=self.login("play-owner@example.com", self.so)); html = body.decode()
         for n in ("teach_play.js", "teach_play.css", "teach.js", "teach_lab.js", "teach_lab.css"):
-            self.assertRegex(html, r'(src|href)="/%s\?v=\d+"' % re.escape(n))
+            self.assertRegex(html, r'(src|href)="%s\?v=\d+"' % re.escape(n))
             self.assertEqual(self.req("GET", "/" + n)[0].status, 200, n)
         self.assertIn("viewport-fit=cover", html)
 

@@ -2,28 +2,27 @@
   "name": "Training Lab",
   "short_name": "Training Lab",
   "description": "Felixa Hermit Training Lab: where Hermit learns.",
-  "id": "/teach.html",
-  "start_url": "/teach.html",
-  "scope": "/teach.html",
+  "start_url": "teach.html",
+  "scope": "teach.html",
   "display": "standalone",
   "lang": "en",
   "background_color": "#070605",
   "theme_color": "#070605",
   "icons": [
     {
-      "src": "/icons/teach-192.png",
+      "src": "icons/teach-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/teach-512.png",
+      "src": "icons/teach-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/teach-512-maskable.png",
+      "src": "icons/teach-512-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

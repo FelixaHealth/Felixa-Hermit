@@ -44,7 +44,7 @@ class T(unittest.TestCase):
 
     def test_requires_sign_in(self):
         for p in ("/api/overview", "/api/me", "/api/orgs/northwind/workplaces"): self.assertEqual(self.call("GET", p)[0], 401)
-        s, _, r = self.call("GET", "/"); self.assertEqual((s, r.getheader("Location")), (302, "/login.html"))
+        s, _, r = self.call("GET", "/"); self.assertEqual((s, r.getheader("Location")), (302, "login.html"))
 
     def test_wrong_password_and_rate_limit(self):
         auth._fails.clear()

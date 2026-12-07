@@ -4,7 +4,7 @@ import json, logging, os, re, threading, time
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlsplit, parse_qs
-import hashlib
+import hashlib, hmac
 import auth, config, gateway, passkey, store, teach_routes
 import contribute, keys, licensing
 
@@ -77,8 +77,34 @@ class H(BaseHTTPRequestHandler):
         if who[1]: return "owner"
         return who[2].get(org_id)
 
+    def _via_proxy(self):
+        """True when the website's pass-through sent this request (www.felixahealth.com/master): it proves itself with the shared HERMIT_PROXY_SECRET."""
+        sec = os.environ.get("HERMIT_PROXY_SECRET", "")
+        return len(sec) >= 16 and hmac.compare_digest((self.headers.get("X-Hermit-Proxy") or "").encode(), sec.encode())
+
+    def _host(self):
+        """The address the visitor typed: the website's, when the request came through its pass-through."""
+        if self._via_proxy():
+            h = (self.headers.get("X-Forwarded-Host") or "").strip()
+            if re.fullmatch(r"[A-Za-z0-9.-]{1,200}(:\d{1,5})?", h): return h
+        return self.headers.get("Host")
+
+    def _prefix(self):
+        """The path Master lives under on the visitor's address ("/master" through the website, "" on its own address)."""
+        if not self._via_proxy(): return ""
+        v = (self.headers.get("X-Forwarded-Prefix") or "").strip()
+        return v if re.fullmatch(r"(/[A-Za-z0-9_-]{1,40}){1,3}", v) else ""
+
+    def _canonical(self):
+        """A page visit to Master's old address goes to HERMIT_CANONICAL_URL (308). The API stays where it is, so installed apps and the publishing pipeline keep working."""
+        url = os.environ.get("HERMIT_CANONICAL_URL", "").strip().rstrip("/")
+        if not url or len(os.environ.get("HERMIT_PROXY_SECRET", "")) < 16 or self._via_proxy(): return False
+        p = self.path.split("?")[0]
+        if p.startswith("/api/") or p == "/healthz": return False
+        self._send(308, b"", "text/plain", headers=[("Location", url + (self.path if self.path.startswith("/") else "/"))]); return True
+
     def _cookie(self, value, max_age):
-        return ("Set-Cookie", f"hermit_session={value}; Path=/; HttpOnly; SameSite=Strict" + (f"; Max-Age={max_age}" if max_age is not None else "") + ("; Secure" if config.SECURE_COOKIE else ""))
+        return ("Set-Cookie", f"hermit_session={value}; Path={self._prefix() or '/'}; HttpOnly; SameSite=Strict" + (f"; Max-Age={max_age}" if max_age is not None else "") + ("; Secure" if config.SECURE_COOKIE else ""))
 
     def _body(self, limit=4096):
         n = int(self.headers.get("Content-Length") or 0)
@@ -89,12 +115,15 @@ class H(BaseHTTPRequestHandler):
 
     def _same_origin(self):
         o = self.headers.get("Origin")
-        return o is None or o.split("://", 1)[-1] == self.headers.get("Host")
+        return o is None or o.split("://", 1)[-1] == self._host()
 
     def client_ip(self):
         """The visitor's address. Behind Caddy on the same machine every request comes from 127.0.0.1, so the address Caddy puts in X-Forwarded-For is used then (and only then)."""
         peer = self.client_address[0]
         ok = lambda v: bool(re.fullmatch(r"[0-9a-fA-F:.]{3,45}", v or ""))
+        if H._via_proxy(self):                                            # the website's pass-through names the visitor it saw
+            v = (self.headers.get("X-Hermit-Client-Ip") or "").strip()
+            if ok(v): return v
         if os.environ.get("HERMIT_TRUST_PROXY") == "1":                    # a hosting platform's proxy (Railway) sits in front: its own header names the visitor
             real = (self.headers.get("X-Real-Ip") or "").strip()
             if ok(real): return real
@@ -121,7 +150,7 @@ class H(BaseHTTPRequestHandler):
         return False
 
     def do_GET(self):
-        if self._gate(): return
+        if self._gate() or self._canonical(): return
         p = self.path.split("?")[0]; q = parse_qs(urlsplit(self.path).query)
         if p == "/healthz": return self._json(200, {"ok": True})
         if p == "/api/passkey/available": return self._json(200, {"enabled": passkey.OK})
@@ -213,19 +242,19 @@ class H(BaseHTTPRequestHandler):
             return self._err(404, "Not found")
         f = "index.html" if p == "/" else unquote(p).lstrip("/")
         if f == "index.html" and not self._owner():
-            return self._send(302, headers=[("Location", "/login.html")])
+            return self._send(302, headers=[("Location", "login.html")])
         if f == "teach.html":
             who = self._who()
-            if not who: return self._send(302, headers=[("Location", "/login.html")])
+            if not who: return self._send(302, headers=[("Location", "login.html")])
             if not teach_routes.can_teach(who): return self._send(404, b"Not found", "text/plain")
         elif f == "keys.html":                                            # the owner's keys page; 404 for everyone else
             who = self._who()
-            if not who: return self._send(302, headers=[("Location", "/login.html")])
+            if not who: return self._send(302, headers=[("Location", "login.html")])
             if not who[1]: return self._send(404, b"Not found", "text/plain")
         elif f == "licences.html":                                        # the owner's licence page; 404 for everyone else and while the licence layer is off
             who = self._who()
             if not config.LICENSE: return self._send(404, b"Not found", "text/plain")
-            if not who: return self._send(302, headers=[("Location", "/login.html")])
+            if not who: return self._send(302, headers=[("Location", "login.html")])
             if not who[1]: return self._send(404, b"Not found", "text/plain")
         elif f not in PUBLIC and f != "index.html": return self._send(404, b"Not found", "text/plain")
         full = os.path.join(WEB, f)
@@ -648,7 +677,7 @@ class H(BaseHTTPRequestHandler):
 
     def _rp(self, gate=False):
         """(rp id, origin) of this page. A passkey made on Master also works on the Hermit page when HERMIT_PASSKEY_DOMAIN names their shared parent domain."""
-        host = (self.headers.get("Host") or "").strip().lower()
+        host = (self._host() or "").strip().lower()
         if not re.fullmatch(r"[a-z0-9.-]{1,200}(:\d{1,5})?", host) or (gateway.is_app_host(self) and not gate): raise passkey.Bad("Open Master at its own address.")
         return passkey.rp_for(host, os.environ.get("HERMIT_PASSKEY_DOMAIN", "")), ("https://" if config.SECURE_COOKIE else "http://") + host
 

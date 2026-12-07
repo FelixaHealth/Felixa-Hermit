@@ -103,7 +103,7 @@ const TeachLab = (() => {
   function wire() { UI.animateRings(); }
   async function open() {
     S.view = "lab"; render();
-    try { S.home = await api("/api/teach/play"); if (S.home.progress) S.progress = S.home.progress; } catch (e) { S.msg = e.message; S.home = S.home || { finished: [], teaching: null, progress: S.progress }; }
+    try { S.home = await api("api/teach/play"); if (S.home.progress) S.progress = S.home.progress; } catch (e) { S.msg = e.message; S.home = S.home || { finished: [], teaching: null, progress: S.progress }; }
     render();
   }
   return { html, wire, open, isDark, toggleTheme };

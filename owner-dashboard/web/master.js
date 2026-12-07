@@ -31,7 +31,7 @@
     $('app-open').hidden = key !== 'hermit'; $('app-note').textContent = key === 'hermit' ? 'Numbers from the Hermit app and its gateway.' : '';
     const box = clear($('app-kpis')), feedBox = clear($('app-feed'));
     try {
-      const a = await api('/api/activity?days=' + days + '&app=' + key);
+      const a = await api('api/activity?days=' + days + '&app=' + key);
       if (key === 'phantom' && !a.installs && !a.runs && !a.downloads && !a.feed.length) { $('app-note').textContent = 'Felixa Phantom is not connected yet. When it runs online and reports here, its numbers appear on this page.'; }
       const wk = a.days === 7 ? 'this period' : 'this week';
       const items = [['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Active workplaces', `${a.active_workplaces} of ${a.workplaces}`, a.quiet_workplaces ? `${a.quiet_workplaces} quiet` : 'all active', a.quiet_workplaces ? 'w' : '', null],
@@ -51,7 +51,7 @@
   const pct = v => v === null || v === undefined ? '–' : (v * 100).toFixed(1) + '%';
   async function models() {
     try {
-      const d = await api('/api/models'), tb = q('#mtbl tbody'); clear(tb);
+      const d = await api('api/models'), tb = q('#mtbl tbody'); clear(tb);
       clear($('mlive')).append(h('div', {class: 'ollama'}, h('span', {class: 'dot ' + (d.active ? 'ok' : '')}),
         h('span', {}, d.active ? `Live: ${d.active.version} (${d.active.ollama_model}), since ${d.active.date}` : 'No fine-tuned model is live. Hermit uses the model set in HERMIT_OLLAMA_MODEL.'), h('span', {})));
       d.models.forEach(m => { const r = m.report || {}; tb.append(h('tr', {title: m.gate_reason || ''}, h('td', {}, m.version + (m.live ? ' · live' : '')), h('td', {}, m.date),
@@ -85,39 +85,39 @@
   const crab = () => h('img', {src: 'hermit-emblem.png', alt: '', width: 34, height: 34});
   function signin(key, name, r) {                         // the sign-in steps open in one strip under the tiles, no pop-up
     const box = clear($('aisign')); box.hidden = false;
-    const fresh = h('button', {class: 'ibtn', title: 'Start a new sign-in with a new link and code', onclick: async ev => { ev.currentTarget.disabled = true; try { signin(key, name, await post('/api/reader/' + key + '/reconnect', {fresh: true})); } catch (x) {} }}, 'New link');
+    const fresh = h('button', {class: 'ibtn', title: 'Start a new sign-in with a new link and code', onclick: async ev => { ev.currentTarget.disabled = true; try { signin(key, name, await post('api/reader/' + key + '/reconnect', {fresh: true})); } catch (x) {} }}, 'New link');
     const close = h('button', {class: 'ibtn', title: 'Close', onclick: () => { box.hidden = true; ollama(); }}, 'Close');
     if (!r.started) { box.append(h('b', {}, name), h('span', {class: 'grow'}, r.note), close); return; }
     const link = r.url ? h('a', {class: 'ibtn claude', href: r.url, target: '_blank', rel: 'noopener'}, '1  Open sign-in') : h('span', {}, 'Starting. Press Reconnect again.');
     if (!r.paste) { box.append(h('b', {}, name), link, r.code ? h('span', {}, '2  Type this code there: ', h('b', {class: 'ecode'}, r.code)) : h('span', {}, r.note), h('span', {class: 'grow'}), h('button', {class: 'ibtn pri', onclick: () => { box.hidden = true; ollama(); }}, 'Done')); return; }
     const inp = h('input', {type: 'text', placeholder: 'Paste the code from the page', autocomplete: 'off', 'aria-label': 'Sign-in code'}), msg = h('span', {class: 'note'});
     box.append(h('b', {}, name), link, h('span', {}, '2'), inp, h('button', {class: 'ibtn pri', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; msg.className = 'note hk-busy'; msg.textContent = 'Checking…';
-      try { const d = await post('/api/reader/' + key + '/code', {code: inp.value}); msg.textContent = d.note; if (d.ok) setTimeout(() => { box.hidden = true; ollama(); }, 900); } catch (x) { msg.textContent = 'Could not check the code.'; }
+      try { const d = await post('api/reader/' + key + '/code', {code: inp.value}); msg.textContent = d.note; if (d.ok) setTimeout(() => { box.hidden = true; ollama(); }, 900); } catch (x) { msg.textContent = 'Could not check the code.'; }
       b.disabled = false; }}, 'Connect'), msg, h('span', {class: 'grow'}), fresh, close);
   }
   let engSeq = 0;
   async function ollama() {
     const my = ++engSeq;                                   // the tiles are built first and swapped in at once, so overlapping refreshes never double them
     try {
-      const e = await api('/api/engines');
+      const e = await api('api/engines');
       if (my !== engSeq) return;
       const tile = (key, name, on, hint, full, icon, btn) => h('div', {class: 'tile ' + (on ? 'on' : 'off'), title: full || ''},
         h('span', {class: 'eic big'}, icon), h('div', {class: 'tt'}, h('b', {}, name), h('span', {class: 'tstat'}, on ? 'Connected' : 'Not connected')), h('p', {class: 'th'}, hint), btn || h('span', {}));
       const items = [];
       const he = e.hermit_engine;
       items.push(tile('hermit', 'Hermit engine', he.state === 'on', he.state === 'on' ? he.model : 'Runs on your Mac. Waiting for the link.', he.advice, crab(),
-        he.state === 'on' ? null : h('button', {class: 'ibtn claude', title: 'Start the Hermit engine again', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; try { await post('/api/ollama/fix', {}); } catch (x) {} setTimeout(ollama, 1500); }}, 'Reconnect')));
+        he.state === 'on' ? null : h('button', {class: 'ibtn claude', title: 'Start the Hermit engine again', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; try { await post('api/ollama/fix', {}); } catch (x) {} setTimeout(ollama, 1500); }}, 'Reconnect')));
       for (const c of e.list.filter(x => x.kind === 'login')) {
         const on = c.state === 'on';
         items.push(tile(c.key, c.label, on, on ? 'Testing only' : !c.installed ? 'The command is missing on this server.' : !c.logged_in ? 'Signed out. Press Reconnect.' : 'Switched off.', c.advice, aiIcon(c.key, c.label)(),
-          on || !c.installed ? null : h('button', {class: 'ibtn claude', title: 'Sign in again', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; try { signin(c.key, c.label, await post('/api/reader/' + c.key + '/reconnect', {})); } catch (x) {} b.disabled = false; }}, 'Reconnect')));
+          on || !c.installed ? null : h('button', {class: 'ibtn claude', title: 'Sign in again', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; try { signin(c.key, c.label, await post('api/reader/' + c.key + '/reconnect', {})); } catch (x) {} b.disabled = false; }}, 'Reconnect')));
       }
       clear($('ollama')).append(...items);
     } catch (e) { if (e.message !== 'signed out' && my === engSeq) clear($('ollama')).append(h('span', {class: 'note'}, 'Could not check the AI connections.')); }
   }
   setInterval(() => { if (!document.hidden && $('ollama')) ollama(); }, 30000);
   async function fleet() {
-    const f = await api('/api/fleet'), box = clear($('fleet')), max = Math.max(1, ...f.versions.map(v => v.workplaces));
+    const f = await api('api/fleet'), box = clear($('fleet')), max = Math.max(1, ...f.versions.map(v => v.workplaces));
     const bar = (list, kind) => list.map(v => {
       const el = h('div', {class: 'frow'}, h('span', {}, v.name === 'unknown' ? 'Not reported' : kind === 'rd' ? (READERS[v.name] || v.name) : 'v' + v.name), h('span', {}), h('em', {}, v.workplaces));
       const b = h('i', {class: 'bar' + (kind === 'ver' && v.name !== f.latest ? ' old' : '')}); b.setAttribute('data-w', Math.round(100 * v.workplaces / max)); el.children[1].append(b); el.children[1].setAttribute('role', 'img'); el.children[1].setAttribute('aria-label', v.workplaces + ' workplaces');
@@ -129,13 +129,13 @@
     qa('#fleet .bar').forEach(b => b.classList.add('w' + (Math.round(b.getAttribute('data-w') / 5) * 5)));
   }
   async function audit() {
-    const d = await api('/api/audit'), box = clear($('auditlist'));
+    const d = await api('api/audit'), box = clear($('auditlist'));
     if (!d.log.length) { box.append(h('p', {class: 'empty'}, 'Nothing yet.')); return; }
     box.append(h('div', {class: 'scroll'}, h('table', {class: 'tbl'}, h('thead', {}, h('tr', {}, ['When', 'Who', 'What', 'Organization', 'Target'].map(t => h('th', {}, t)))),
       h('tbody', {}, ...d.log.slice(0, 25).map(x => h('tr', {}, h('td', {}, when(x.ts)), h('td', {}, x.actor), h('td', {}, x.action === 'login' ? 'Signed in' : x.action), h('td', {}, x.organization || '–'), h('td', {}, x.target || '–')))))));
   }
   async function loadMaster() {
-    try { ACT = await api('/api/activity?days=' + days); kpis(); feed(); await Promise.all([fleet(), audit(), ollama()]); }
+    try { ACT = await api('api/activity?days=' + days); kpis(); feed(); await Promise.all([fleet(), audit(), ollama()]); }
     catch (e) { if (e.message !== 'signed out') fail($('kpis'), 'Could not load the activity. Reload the page.'); }
   }
 
@@ -143,7 +143,7 @@
   const feeCell = (o, k) => o.note === 'Trial, not billed' ? 'Trial' : money(o[k].usage_cents);
   async function price() {
     try {
-      PR = await api('/api/price?days=' + bdays); const s = PR.settings;
+      PR = await api('api/price?days=' + bdays); const s = PR.settings;
       $('p-rm').value = s.report_markup_pct; $('p-lm').value = s.live_markup_pct; $('p-r1k').value = (s.report_per_1k_cents / 100).toFixed(2); $('p-l1k').value = (s.live_per_1k_cents / 100).toFixed(2);
       $('p-min').value = Math.round(s.min_monthly_cents / 100); $('p-dec').value = (s.deciphier_cents / 100).toFixed(2); $('p-env').value = (s.environment_per_use_cents / 100).toFixed(2);
       const tb = q('#bill tbody'), tf = q('#bill tfoot'), b = PR.billing; clear(tb); clear(tf);
@@ -165,7 +165,7 @@
         return h('div', {class: 'envrow'}, h('span', {}, o.name), h('span', {class: 'muted'}, `${fmt(o.environment.searches)} searches · ${money(o.environment.cents)}`),
           h('button', {class: 'ibtn' + (on ? ' pri' : ''), 'aria-pressed': String(on), onclick: async () => {
             if (!confirm(`${on ? 'Turn off' : 'Turn on'} Environment Setup for ${o.name}?`)) return;
-            try { await post('/api/addons', {org_id: o.id, addon: 'environment', enabled: !on}); price(); } catch (e) { fail($('envs'), e.message); } }}, on ? 'On' : 'Off')); }));
+            try { await post('api/addons', {org_id: o.id, addon: 'environment', enabled: !on}); price(); } catch (e) { fail($('envs'), e.message); } }}, on ? 'On' : 'Off')); }));
       const pc = clear($('purch'));
       pc.append(PR.purchases.length ? h('table', {class: 'tbl'}, h('thead', {}, h('tr', {}, ['When', 'Organization', 'How many', 'Amount'].map(x => h('th', {}, x)))),
         h('tbody', {}, ...PR.purchases.map(p => h('tr', {}, h('td', {}, when(p.ts)), h('td', {}, p.organization), h('td', {class: 'n'}, p.qty), h('td', {class: 'n'}, money(p.amount_cents)))))) : h('p', {class: 'empty'}, 'No Deciphier purchases recorded yet.'));
@@ -193,13 +193,13 @@
       const body = {report_markup_pct: whole('p-rm'), live_markup_pct: whole('p-lm'), report_per_1k_cents: cents('p-r1k'), live_per_1k_cents: cents('p-l1k'), min_monthly_cents: cents('p-min'), deciphier_cents: cents('p-dec'), environment_per_use_cents: cents('p-env')};
       if (Object.values(body).some(Number.isNaN)) { msg.textContent = 'Fill in every price.'; return; }
       if (!confirm('Change the prices for every organization?')) return;
-      try { await post('/api/price', body); msg.textContent = 'Saved.'; price(); } catch (e) { msg.textContent = e.message; }
+      try { await post('api/price', body); msg.textContent = 'Saved.'; price(); } catch (e) { msg.textContent = e.message; }
     });
     $('no-add').addEventListener('click', async () => {
-      const msg = $('no-msg'); try { const r = await post('/api/orgs', {name: $('no-name').value, region: $('no-region').value, status: $('no-status').value}); msg.textContent = 'Created: ' + r.id + '. Invite its admin from the organization panel.'; $('no-name').value = ''; location.reload(); } catch (e) { msg.textContent = e.message; }
+      const msg = $('no-msg'); try { const r = await post('api/orgs', {name: $('no-name').value, region: $('no-region').value, status: $('no-status').value}); msg.textContent = 'Created: ' + r.id + '. Invite its admin from the organization panel.'; $('no-name').value = ''; location.reload(); } catch (e) { msg.textContent = e.message; }
     });
     $('d-add').addEventListener('click', async () => {
-      const msg = $('d-msg'); try { await post('/api/purchases', {org_id: $('d-org').value, qty: parseInt($('d-qty').value, 10) || 1}); msg.textContent = 'Recorded.'; price(); } catch (e) { msg.textContent = e.message; }
+      const msg = $('d-msg'); try { await post('api/purchases', {org_id: $('d-org').value, qty: parseInt($('d-qty').value, 10) || 1}); msg.textContent = 'Recorded.'; price(); } catch (e) { msg.textContent = e.message; }
     });
     loadMaster(); route(); setInterval(() => { if (!$('v-master').hidden) loadMaster(); }, 60000);
   };
