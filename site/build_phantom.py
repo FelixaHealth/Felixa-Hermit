@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Builds the Felixa Phantom website at OUT/phantom/ (standard library only). Same look as the Hermit site, in Phantom green.
+  site/phantom_pages/*.html   <!--slug: home|privacy|downloads--><!--title: ...--><!--desc: ...--><!--nav: ...-->
+Usage: python3 build_phantom.py OUT_FOLDER"""
+import html, os, re, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import build_pages as bp
+V = bp.V
+NAV = [("privacy", "Privacy"), ("downloads", "Downloads")]
+GREEN = [("#FFE55C", "#C6F58A"), ("#FFC83A", "#8FE85A"), ("#FF9A1F", "#4DBB2B"), ("#F2700F", "#2A7D18"), ("#F2540F", "#2F8F1B"),
+         ("#E2B65A", "#7BDC4A"), ("#443B2A", "#2A4426"), ("#F2CE7B", "#A9EE7E"), ("#FFE9A8", "#D5F9B5"), ("#FFD25A", "#9BEA68"), ("#FFB347", "#6FD444"), ("#302B23", "#26332A"), ("#120F08", "#0C130E"), ("#2A1400", "#0B1F08"), ("#2A1600", "#0B1F08"), ("#1A1100", "#0A1A06"), ("rgba(226,182,90", "rgba(123,220,74"), ("rgba(255,154,31", "rgba(77,187,43"),
+         ("rgba(255,200,58", "rgba(143,232,90"), ("rgba(255,229,92", "rgba(198,245,138")]
+
+def theme(out):
+    css = open(os.path.join(HERE, "assets", "hermit.css"), encoding="utf-8").read()
+    for a, b in GREEN:
+        css = css.replace(a, b).replace(a.lower(), b)
+    css += open(os.path.join(HERE, "assets", "phantom-extra.css"), encoding="utf-8").read()
+    open(os.path.join(out, "assets", "phantom.css"), "w", encoding="utf-8").write(css)
+
+def layout(slug, title, desc, nav, body):
+    links = "".join(f'<a class="l{" on" if nav == k else ""}" href="/phantom/{k}/">{t}</a>' for k, t in NAV)
+    canon = "/phantom/" if slug == "home" else f"/phantom/{slug}/"
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc, quote=True)}"><meta name="theme-color" content="#0A0E0B">
+<meta property="og:title" content="{html.escape(title, quote=True)}"><meta property="og:description" content="{html.escape(desc, quote=True)}"><meta property="og:type" content="website"><meta property="og:image" content="/assets/phantom-logo.png">
+<link rel="canonical" href="{canon}"><link rel="icon" type="image/png" href="/assets/phantom-favicon.png?v={V}"><link rel="stylesheet" href="/assets/phantom.css?v={V}"></head>
+<body class="phantom"><div class="progress" aria-hidden="true"></div>
+<header class="nav"><div class="wrap"><a class="brand" href="/phantom/" aria-label="Felixa Phantom, home"><img class="pbr" src="/assets/phantom-logo.png?v={V}" alt="Felixa Phantom" width="320" height="273"></a>
+<button class="burger" type="button" aria-label="Menu" aria-expanded="false">&#9776;</button>
+<nav class="links" aria-label="Main"><a class="l hm" href="/phantom/" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></a>{links}<a class="l" href="/hermit/">Hermit</a><a class="l open" href="/phantom/downloads/">Try for free</a></nav></div></header>
+<main>
+{body}
+</main>
+<footer class="foot"><div class="wrap"><div class="cols">
+<div><h4>Phantom</h4><a href="/phantom/downloads/">Downloads</a><a href="/phantom/privacy/">Privacy</a></div>
+<div><h4>Felixa</h4><a href="/hermit/">Felixa Hermit</a><a href="/hermit/downloads/">All downloads</a></div>
+</div><div class="fb"><a class="pwr" href="https://www.felixagaming.com/" target="_blank" rel="noopener"><img src="/assets/felixa-logo.webp?v={V}" alt="Felixa" width="44" height="66"></a><a class="fph" href="/hermit/"><img src="/assets/hermit-lockup.webp?v={V}" alt="Felixa Hermit" width="80" height="80" loading="lazy"></a></div>
+<p style="margin-top:30px;font-size:14px">&copy; Felixa Health. Phantom measures how people talk and leaves every judgement about people to you.</p></div></footer>
+<script src="/assets/hermit.js?v={V}" defer></script><script src="/assets/guide.js?v={V}" defer></script></body></html>
+"""
+
+def main(out):
+    theme(out)
+    d = os.path.join(HERE, "phantom_pages")
+    for fn in sorted(os.listdir(d)):
+        if not fn.endswith(".html"): continue
+        t = open(os.path.join(d, fn), encoding="utf-8").read()
+        slug, title, desc, nav = (bp.meta(t, k) for k in ("slug", "title", "desc", "nav"))
+        page = layout(slug, title, desc, nav, bp.strip_meta(t))
+        p = os.path.join(out, "phantom", "" if slug == "home" else slug, "index.html")
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        open(p, "w", encoding="utf-8").write(page)
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "_www")

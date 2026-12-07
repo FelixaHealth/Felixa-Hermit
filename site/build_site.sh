@@ -8,6 +8,7 @@ out="${1:-_www}"
 rm -rf "$out"; mkdir -p "$out/assets" "$out/hermit"
 cp -r "$here"/assets/* "$out/assets/"
 python3 "$here/build_pages.py" "$out"
+python3 "$here/build_phantom.py" "$out"
 if [ -n "$master" ]; then
   python3 - "$out/hermit" "$master" <<'PY'
 import os, sys
