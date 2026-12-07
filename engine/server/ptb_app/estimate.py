@@ -25,6 +25,7 @@ CALL_SECONDS: dict[tuple[str, str], tuple[float, float, float, float]] = {
     ("claude_cli", "haiku"): (1.95, 0.116, 2.3, 1.4), ("claude_cli", "sonnet"): (2.8, 0.19, 3.0, 2.2),
     ("anthropic", "claude-haiku-5-5"): (1.95, 0.116, 2.3, 1.4), ("anthropic", "claude-sonnet-5-5"): (2.8, 0.19, 3.0, 2.2),
     ("openai", "gpt-5-mini"): (2.8, 0.19, 3.0, 2.2), ("openai", "gpt-5"): (4.0, 0.26, 4.0, 3.0),          # NOT measured: OpenAI was never run for this table; these are Sonnet-like guesses, and the page says "about"
+    ("codex_cli", "default"): (6.0, 0.35, 6.0, 5.0),          # NOT measured: the Codex login was never run for this table; the command starts afresh for each call, so these are slow guesses
     ("ollama", "default"): (3.8, 0.18, 3.0, 1.1),          # measured with qwen2.5:7b on the owner's Mac: Screening 3.1 s a window, 0.19 s a message, check 0.9 s; In-depth 4.3 s, 0.17 s, check 1.3 s (a guess of 6, 1.5, 20 and 12 before)
 }
 MESSAGES_PER_WINDOW = {"screening": 13.9, "in_depth": 13.9}         # messages in one reading window of the first read (measured 13.8 to 14.0; the reader never uses more than a window and a half of turns, so sparse picks fill a window less)
@@ -53,7 +54,7 @@ def normalise_mode(mode: str | None) -> str:
 
 
 def known_model(engine_key: str, model: str | None) -> str:
-    if engine_key == "ollama": return "default"
+    if engine_key in ("ollama", "codex_cli"): return "default"
     if engine_key == "claude_cli": return model if model in ("haiku", "sonnet") else "haiku"
     if engine_key == "openai": return model if (engine_key, model) in CALL_SECONDS else "gpt-5-mini"
     return model if (engine_key, model) in CALL_SECONDS else "claude-haiku-5-5"
@@ -101,7 +102,7 @@ def words(sec: float) -> str:
 # engine is what the 32B model of the owner's Mac took (30.8 s a call, one at a time; a 7B model is faster).
 TRACK_MESSAGES = 30.0
 TRACK_SECONDS: dict[tuple[str, str], float] = {("claude_cli", "haiku"): 4.2, ("claude_cli", "sonnet"): 4.5, ("anthropic", "claude-haiku-5-5"): 4.2, ("anthropic", "claude-sonnet-5-5"): 4.5,
-                                               ("openai", "gpt-5-mini"): 5.5, ("openai", "gpt-5"): 7.0, ("ollama", "default"): 31.0}
+                                               ("openai", "gpt-5-mini"): 5.5, ("openai", "gpt-5"): 7.0, ("ollama", "default"): 31.0, ("codex_cli", "default"): 10.0}          # codex_cli: a guess, not measured
 TRACK_CHARS_BASE = 2700                 # the instructions of a call with no track (2,200) and the fixed words around the chat (480): measured on 26 windows of made-up chats
 TRACK_CHARS_PER_TRACK = 500             # what each ticked track adds to them (382 to 705, 493 on average)
 TRACK_CHARS_PER_MESSAGE = 90            # one message and the lines shown around it: "[12] P1: " and the text (55 on average in the made-up chats, so more for longer ones), and a message is shown about 1.1 times (LEAD lines of context for each window of 30)

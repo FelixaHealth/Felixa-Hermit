@@ -42,11 +42,16 @@ CLAUDE_CLI_MODELS = (("haiku", "Haiku (fast, default)"), ("sonnet", "Sonnet"))
 CLAUDE_CLI_DEFAULT_MODEL = "haiku"
 CLAUDE_CLI_TIMEOUT = 120.0           # seconds for one call
 
+# OpenAI login (testing only): the local `codex` command (OpenAI Codex), signed in with the person's own ChatGPT account. No key. "default" leaves the model to Codex (PTB_CODEX_MODEL names one), so no model name can go out of date.
+CODEX_CLI_MODELS = (("default", "ChatGPT default model"),)
+CODEX_CLI_DEFAULT_MODEL = "default"
+CODEX_CLI_TIMEOUT = 150.0            # seconds for one call: the command starts afresh each time
+
 # The model that reads the Tracks: the stronger model of the engine, whatever model the person chose for the rest of the run. The owner said yes to this on 2026-11-02 (HANDOFF, section 8, item 12): Sonnet reads the tracks better
 # than Haiku (F1 0.80 against 0.76 on the final set, 0.82 against 0.73 on the development chats; README, "Tracks"). The table maps the weaker model of an engine to its stronger one. A model that is not in it (the stronger one itself, or
 # an id typed on the Anthropic route) stays as chosen: the Tracks never read with a weaker model than the run. The local engine has no fixed name: callers.tracks_model picks from what is installed.
 TRACKS_MODEL = {"claude_cli": {"haiku": "sonnet"}, "anthropic": {"claude-haiku-5-5": "claude-sonnet-5-5"}, "openai": {"gpt-5-mini": "gpt-5"}}
-DEFAULT_MODELS = {"claude_cli": CLAUDE_CLI_DEFAULT_MODEL, "anthropic": ANTHROPIC_DEFAULT_MODEL, "openai": OPENAI_DEFAULT_MODEL, "ollama": OLLAMA_DEFAULT_MODEL}
+DEFAULT_MODELS = {"codex_cli": CODEX_CLI_DEFAULT_MODEL, "claude_cli": CLAUDE_CLI_DEFAULT_MODEL, "anthropic": ANTHROPIC_DEFAULT_MODEL, "openai": OPENAI_DEFAULT_MODEL, "ollama": OLLAMA_DEFAULT_MODEL}
 
 
 def tracks_model(engine_key: str, model: str | None) -> str | None:
@@ -59,7 +64,7 @@ def tracks_model(engine_key: str, model: str | None) -> str | None:
 
 def model_label(engine_key: str, model: str | None) -> str:
     """The short name of a model for a sentence: "Sonnet", "Haiku", "Sonnet 5.5", "GPT-5", and the id itself for a local model ("qwen2.5:32b")."""
-    table = {"claude_cli": CLAUDE_CLI_MODELS, "anthropic": ANTHROPIC_MODELS, "openai": OPENAI_MODELS}.get(engine_key, ())
+    table = {"codex_cli": CODEX_CLI_MODELS, "claude_cli": CLAUDE_CLI_MODELS, "anthropic": ANTHROPIC_MODELS, "openai": OPENAI_MODELS}.get(engine_key, ())
     for key, label in table:
         if key == model: return label.split(" (")[0]
     return str(model or "")
@@ -160,6 +165,12 @@ def ai_parallel(engine_key: str) -> int:
     return AI_PARALLEL.get(engine_key, 1)
 
 
+def codex_cli_path() -> str | None:
+    """The `codex` command on PATH (PTB_CODEX_BIN may name another), or None."""
+    import shutil
+    return shutil.which((os.getenv("PTB_CODEX_BIN") or "codex").strip() or "codex")
+
+
 def claude_cli_path() -> str | None:
     """The `claude` command on PATH (PTB_CLAUDE_BIN may name another), or None."""
     import shutil
@@ -168,12 +179,12 @@ def claude_cli_path() -> str | None:
 
 # The AI reads the chat window by window. All windows of a run (reading, second look, patterns) are queued together and run side by side, up to this many calls at once for one run. The local Ollama is
 # asked one call at a time unless PTB_OLLAMA_PARALLEL=2 says its server can take two. CLI_GLOBAL_SLOTS is the most `claude` processes alive at once in the whole server, whatever the number of runs.
-AI_PARALLEL = {"claude_cli": 3, "anthropic": 3, "openai": 3, "ollama": 1}
+AI_PARALLEL = {"codex_cli": 2, "claude_cli": 3, "anthropic": 3, "openai": 3, "ollama": 1}
 CLI_GLOBAL_SLOTS = 3
 STOP_LOOK_SECONDS = 0.2              # a call that waits (for one of those places, or for an answer over the network) looks up this often to see whether its run was stopped
 AI_BATCH_TURNS = 14                  # messages in one reading window: one call each (they used to be 4 windows per batch, one after the other)
 CONTEXT_BEFORE = 2                   # messages shown before each chosen one, as context only
-SECOND_LOOK_CHARS = {"claude_cli": 14000, "anthropic": 14000, "openai": 14000, "ollama": 9000}      # most characters of chat in one window of the second look and the pattern pass
+SECOND_LOOK_CHARS = {"codex_cli": 14000, "claude_cli": 14000, "anthropic": 14000, "openai": 14000, "ollama": 9000}      # most characters of chat in one window of the second look and the pattern pass
 
 # Hints (the AI second look)
 HINT_WINDOW = 60                     # messages in one window of the second look
