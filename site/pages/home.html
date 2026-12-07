@@ -132,6 +132,6 @@ if(i===0)lvl(1,'Calm');if(i===2)lvl(2,'Tension building');if(i===3){lvl(3,'Tensi
 await sl(i===3?1500:1900)}
 for(var c=0;c<PT.length;c++){if(my!==tk)return;pt.textContent=PT.slice(0,c+1);await sl(55)}
 await sl(5200)}}
-function fit(){var sc=el.querySelector('.hm-sc');if(innerWidth<=860){el.style.removeProperty('--s');el.style.height='';return}var k=el.clientWidth/580;el.style.setProperty('--s',k);var cr=el.querySelector('.hm-crab');el.style.height=(sc.offsetHeight*k+(cr?cr.offsetHeight*.86:0)+8)+'px'}fit();addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(el);
+function fit(){var sc=el.querySelector('.hm-sc');if(innerWidth<=860){el.style.removeProperty('--s');el.style.height='';return}var k=el.clientWidth/700;el.style.setProperty('--s',k);var cr=el.querySelector('.hm-crab');el.style.height=(sc.offsetHeight*k+(cr?cr.offsetHeight*.42:0)+8)+'px'}fit();addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(el);
 if(reduce||!('IntersectionObserver' in window)){fin()}else{reset();new IntersectionObserver(function(e,o){if(e[0].isIntersecting){o.disconnect();loop()}},{threshold:.25}).observe(el)}
 })();</script>
