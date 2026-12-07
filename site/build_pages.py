@@ -89,7 +89,7 @@ def strip_meta(text):
 
 def lighten(body):
     """Less text: no small eyebrow titles; cards, steps and lead lines keep their first sentence."""
-    body = re.sub(r'<span class="eyebrow">.*?</span>\s*', '', body, flags=re.S)
+    body = re.sub(r'<span class="eyebrow"[^>]*>.*?</span>\s*', '', body, flags=re.S)
     body = re.sub(r'<span class="tag"[^>]*>.*?</span>\s*', '', body, flags=re.S)
     body = re.sub(r'<p><b>Use it when</b>.*?</p>\s*', '', body, flags=re.S)
     body = re.sub(r'(</ul>)\s*<p>(?:(?!</p>|<a ).)*</p>', r'\1', body, flags=re.S)
