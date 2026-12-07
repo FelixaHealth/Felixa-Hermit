@@ -1229,3 +1229,8 @@ dialog.gd::backdrop{background:rgba(0,0,0,.72)}
 .foot a.fd:hover{border-color:#E2B65A;background:rgba(226,182,90,.1)}
 .fd img{width:72px;height:auto;max-height:76px;object-fit:contain;flex:none}
 .fd span{display:flex;flex-direction:column;gap:3px}.fd b{font-size:18px}.fd i{font-style:normal;color:var(--ink2);font-size:15px;max-width:26ch}
+.dc-h{display:flex;gap:36px;align-items:center}.dc-mk{width:132px;height:132px;flex:none}
+.dc-buy{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:20px 0 10px}.dc-pr{font-size:34px;font-weight:800;color:#E2B65A}.dc-pr small{font-size:16px;font-weight:600;color:var(--ink2)}
+.dc-buy .btn[disabled]{opacity:.55;cursor:not-allowed}.dc-n{display:block;color:var(--ink2);font-size:15px}
+.grid.g4.dc-st{grid-template-columns:repeat(4,1fr)}.dc-st .card span{display:block;color:var(--ink2);line-height:1.55}
+@media(max-width:860px){.dc-h{flex-direction:column;align-items:flex-start}.grid.g4.dc-st{grid-template-columns:1fr}}
