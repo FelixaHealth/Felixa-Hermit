@@ -5506,6 +5506,13 @@ const FOROWS={};
   document.addEventListener('click',e=>{ if(box&&!(e.target.closest&&e.target.closest('.rd-i'))) hide(); }); document.addEventListener('keydown',e=>{ if(e.key==='Escape') hide(); }); }
 })();
 
+/* Claude and OpenAI switches (Settings > Claude and OpenAI), the same three as Felixa Phantom's Settings: Claude login, OpenAI login, OpenAI API key.
+   A switch that is off removes those engines from every list (Engine step, Engines and prices). Kept on this device only. */
+const AISW=(function(){ const K='hermit.ai-switches', D={claude:true,codex:true,openai:true}; let s=Object.assign({},D);
+  try{ const v=JSON.parse(localStorage.getItem(K)||'{}'); Object.keys(D).forEach(k=>{ if(typeof v[k]==='boolean') s[k]=v[k]; }); }catch(e){}
+  return {get:()=>Object.assign({},s), on:k=>!!s[k], set:(k,v)=>{ if(!(k in D)) return; s[k]=!!v; try{ localStorage.setItem(K,JSON.stringify(s)); }catch(e){} try{ document.dispatchEvent(new Event('hermit-ai-switch')); }catch(e){} }}; })();
+window.HermitAI=AISW;
+function engOn(i){ const e=ENG[i]; if(!e) return false; if(e[7]==='claude_login') return AISW.on('claude'); if(e[7]==='codex_login') return AISW.on('codex'); if(e[4]==='OpenAI') return AISW.on('openai'); return true; }
 /* Usage */
 const ENG=[
 ['Claude Opus 5.5','#5B52C7',4,20,'Anthropic',5,0],
@@ -5522,9 +5529,11 @@ const ENG=[
 ['DeepSeek V4 Pro','#0E7C86',1.32,3.96,'DeepSeek',3,0],
 ['Grok 4.7','#444441',2,6,'xAI',3,0],
 ['Ollama (local)','#888780',0,0,'Your own server',2,1],
-['Word rules','#BA7517',0,0,'Built in',1,1]];
+['Word rules','#BA7517',0,0,'Built in',1,1],
+['Your Claude login','#D97757',0,0,'Anthropic · your own Claude plan',5,1,'claude_login'],
+['Your OpenAI login','#10A37F',0,0,'OpenAI · your own ChatGPT plan',5,1,'codex_login']];
 /* picks: least expensive paid, best quality, balanced = cheapest rated 4 or higher. ties go to the higher rating, then the cheaper, then list order */
-function engPick(){ const c=e=>e[2]*60+e[3]*8, paid=ENG.map((e,i)=>i).filter(i=>ENG[i][2]||ENG[i][3]);
+function engPick(){ const c=e=>e[2]*60+e[3]*8, paid=ENG.map((e,i)=>i).filter(i=>(ENG[i][2]||ENG[i][3])&&engOn(i));
   const by=(ids,f)=>ids.reduce((b,i)=>b<0||f(i,b)<0?i:b,-1);
   return {cheap:by(paid,(i,b)=>c(ENG[i])-c(ENG[b])||ENG[b][5]-ENG[i][5]),
     best:by(paid,(i,b)=>ENG[b][5]-ENG[i][5]||c(ENG[i])-c(ENG[b])),
@@ -5538,10 +5547,11 @@ function usDraw(){
  $('#us-note').textContent=R.length?'Read from each run\u2019s engine result. The engine reports no token counts, so tokens and cost are not read for runs that used an AI model. The app keeps no usage history between visits.':'No engine result yet.';
  const rows=R.slice().reverse().map(r=>{ const s=(r.res&&r.res.summary)||{}, e=s.engine_used||{}, sp=s.speed||{}; return `<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${escH(r.title)}</td><td>${s.messages_read==null?'not read':s.messages_read+' of '+(s.messages_total==null?'?':s.messages_total)}</td><td>${escH(e.key?((window.__readerHidden&&window.__readerHidden())?'Hermit':((typeof ENGINE_NAMES!=='undefined'&&ENGINE_NAMES[e.key])||e.key)+(e.model?', '+e.model:'')):'not read')}</td><td>${sp.ai_calls==null?'not read':sp.ai_calls}</td><td>${sp.seconds==null?'not read':(+sp.seconds).toFixed(2)+' s'}</td></tr>`; });
  $('#us-tab').innerHTML='<tr class="k"><td>Run</td><td>Messages read</td><td>Engine</td><td>AI calls</td><td>Time</td></tr>'+rows.join('');
- $('#us-eng').innerHTML='<tr class="k"><td>Engine</td><td>In / 1M</td><td>Out / 1M</td><td>Typical analysis</td></tr>'+ENG.map((e,ei)=>`<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${e[0]}${engTags(ei).map(t=>` <span class="pill" style="font-size:12.5px;padding:0 6px;height:auto;line-height:18px;white-space:nowrap;display:inline-block">${t}</span>`).join('')}</td><td>${(e[2]||e[3])?`<input class="pr-in" type="number" min="0" step="0.01" data-e="${ei}" data-f="2" value="${e[2]}" aria-label="${e[0]} input price per 1M tokens">`:'$0'}</td><td>${(e[2]||e[3])?`<input class="pr-in" type="number" min="0" step="0.01" data-e="${ei}" data-f="3" value="${e[3]}" aria-label="${e[0]} output price per 1M tokens">`:'$0'}</td><td>${e[2]||e[3]?'$'+((11000*e[2]+1300*e[3])/1e6).toFixed(3):'$0.000'}</td></tr>`).join('');
+ $('#us-eng').innerHTML='<tr class="k"><td>Engine</td><td>In / 1M</td><td>Out / 1M</td><td>Typical analysis</td></tr>'+ENG.map((e,ei)=>!engOn(ei)?'':`<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${e[0]}${engTags(ei).map(t=>` <span class="pill" style="font-size:12.5px;padding:0 6px;height:auto;line-height:18px;white-space:nowrap;display:inline-block">${t}</span>`).join('')}</td><td>${(e[2]||e[3])?`<input class="pr-in" type="number" min="0" step="0.01" data-e="${ei}" data-f="2" value="${e[2]}" aria-label="${e[0]} input price per 1M tokens">`:'$0'}</td><td>${(e[2]||e[3])?`<input class="pr-in" type="number" min="0" step="0.01" data-e="${ei}" data-f="3" value="${e[3]}" aria-label="${e[0]} output price per 1M tokens">`:'$0'}</td><td>${e[2]||e[3]?'$'+((11000*e[2]+1300*e[3])/1e6).toFixed(3):'$0.000'}</td></tr>`).join('');
  $$('#us-eng .pr-in').forEach(i=>i.onchange=()=>{ const v=parseFloat(i.value); if(!(v>=0)){ i.value=ENG[+i.dataset.e][+i.dataset.f]; return; } ENG[+i.dataset.e][+i.dataset.f]=v; ENGREPICK(); usDraw(); });
   }
 document.addEventListener('ptb-runs',()=>{ try{ usDraw(); }catch(e){} });
+document.addEventListener('hermit-ai-switch',()=>{ ENGREPICK(); try{ usDraw(); }catch(e){} });
 /* ---- price check: reads each provider's pricing page through the viewer's Parallel Search connector, the viewer's Claude login pulls out the numbers, every number must appear in the page text, the admin confirms before anything changes ---- */
 let PRICE_DATE='2026-11-20';
 const PRICEPAGES=[['Anthropic','https://platform.claude.com/docs/en/about-claude/pricing'],['OpenAI','https://developers.openai.com/api/docs/pricing'],['Google','https://ai.google.dev/gemini-api/docs/pricing'],['Mistral','https://docs.mistral.ai/inference/pricing'],['DeepSeek','https://api-docs.deepseek.com/quick_start/pricing'],['xAI','https://docs.x.ai/developers/pricing']];
@@ -8556,6 +8566,7 @@ show('radar');
     idx=i; paintPanel(); if(focusPanel) panel.focus();
   }
   window.ANOPEN=i=>{ if(!tablist) return; go(i); };
+  document.addEventListener('hermit-ai-switch',()=>{ if(tablist&&idx===2) paintPanel(); });
   function paintPanel(){
     if(RH()&&idx===2) idx=3;
     const fk=document.activeElement&&panel&&panel.contains(document.activeElement)?document.activeElement.dataset.fk:null;
@@ -8741,6 +8752,7 @@ show('radar');
   /* ---- 3. Engine ---- */
   function panelEngine(){
     const out=[];
+    if(st.eng!=null&&!engOn(st.eng)) st.eng=ENGPICK.bal;      /* its switch was turned off in Settings */
     const inp=volInput('an-vol2');
     const tk=h('span',{class:'note'});
     out.push(h('div',{class:'an-row an-eh'},h('label',{class:'an-lab',for:'an-vol2'},'Messages to read'),inp,tk,
@@ -8753,16 +8765,19 @@ show('radar');
     out.push(pk);
     out.push(h('div',{class:'an-eth','aria-hidden':'true'},h('span',{class:'c-r'}),h('span',{class:'c-n',text:'Engine'}),h('span',{class:'c-p',text:'Price per 1M tokens'}),h('span',{class:'c-c',text:'Per run'}),h('span',{class:'c-k',text:'Per 1,000 messages'})));
     const grp=h('div',{role:'radiogroup','aria-label':'Engine'}), rows=[];
-    ENG.forEach((e,i)=>{
+    ENG.map((e,i)=>i).filter(engOn).sort((a,b)=>(ENG[b][7]?1:0)-(ENG[a][7]?1:0)).forEach(i=>{ const e=ENG[i];
       const free=isFree(e), run=h('strong'), per=h('span');
       const b=h('button',{type:'button',class:'an-eng',role:'radio','aria-checked':st.eng===i,'data-fk':'eng-'+i,onclick:()=>{ st.eng=i; paintPanel(); }},
         h('span',{class:'c-r fl-mark','aria-hidden':'true'}),
-        h('span',{class:'c-n'},h('b',{text:e[0]}),h('span',{class:'an-prov',text:e[4]+' · '+e[5]+'/5'}),...engTags(i).map(t=>h('span',{class:'an-best',text:t}))),
+        h('span',{class:'c-n'},h('b',{text:e[0]}),h('span',{class:'an-prov',text:e[7]?e[4]:e[4]+' · '+e[5]+'/5'}),...engTags(i).map(t=>h('span',{class:'an-best',text:t}))),
         h('span',{class:'c-p',text:free?'$0':'Input $'+e[2].toFixed(2)+' · Output $'+e[3].toFixed(2)}),
         h('span',{class:'c-c'},run),h('span',{class:'c-k'},per));
       grp.append(b); rows.push([e,run,per]);
     });
     out.push(grp);
+    { const sw=AISW.get(), on=[sw.claude&&'your Claude login',sw.codex&&'your OpenAI login'].filter(Boolean);
+      out.push(h('p',{class:'note an-swn'},on.length?'Your Claude login and your OpenAI login use the programs signed in on this computer and count against your own plan. ':'Your Claude login and your OpenAI login are switched off. ',
+        h('button',{type:'button',class:'an-link','data-fk':'aisw',onclick:()=>{ if(window.HermitAIOpen) window.HermitAIOpen(); }},'Claude and OpenAI switches'))); }
     st.live=()=>{
       const v=vol();
       tk.textContent=v?fmtN(v)+' messages ≈ '+fmtN(v*TOK.inn)+' tokens in, '+fmtN(v*TOK.out)+' out.':'Enter a number of messages to see the cost.';
@@ -9093,14 +9108,32 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
     menu=document.createElement('div'); menu.className='sbm'; menu.setAttribute('role','menu'); menu.setAttribute('aria-label','Settings');
     const canInst=inst&&!inst.classList.contains('hide');
     menu.append(item('Environment',I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'),()=>{ sb.classList.remove('open'); show('setup'); window.scrollTo(0,0); }),
+      ...((window.__readerHidden&&window.__readerHidden())?[]:[item('Claude and OpenAI',I('<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>'),()=>{ sb.classList.remove('open'); if(window.HermitAIOpen) window.HermitAIOpen(); })]),
       item('About',I('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'),()=>about.click()),
       ...((window.HermitContrib&&window.HermitContrib.on())?[item('Sharing for training',I('<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/>'),()=>window.HermitContrib.openSettings())]:[]),
       ...((window.HermitLicense&&window.HermitLicense.on())?[item('Licence',I('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>'),()=>window.HermitLicense.openSettings())]:[]),
       item(canInst?'Install':'Install (not offered by this browser)',I('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),()=>{ if(inst) inst.click(); },!canInst));
-    foot.parentNode.insertBefore(menu,foot); set.setAttribute('aria-expanded','true'); const f=menu.querySelector('button'); if(f) f.focus(); });
+    foot.parentNode.insertBefore(menu,foot); set.setAttribute('aria-expanded','true'); const f=menu.querySelector('button'); if(f) f.focus({preventScroll:true}); const sbx=set.closest('.sb'); if(sbx){ const mr=menu.getBoundingClientRect(), fr=foot.getBoundingClientRect(); if(mr.bottom>fr.top) sbx.scrollTop+=mr.bottom-fr.top+8; } });
   document.addEventListener('click',e=>{ if(menu&&!menu.contains(e.target)) close(); });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&menu){ close(); set.focus(); } });
 })();
+})();</script>
+<dialog id="aisw-d" class="abt aisw" aria-labelledby="aisw-t"><form method="dialog"><div class="abt-h"><div><b id="aisw-t">Claude and OpenAI</b><span>Switches</span></div></div>
+<p>Switch each one on or off. A switch that is off removes those engines from every list. Messages only go to them when you choose one and tick the box.</p>
+<label class="aisw-r"><input type="checkbox" role="switch" data-k="claude" aria-labelledby="aisw-claude-l" aria-describedby="aisw-claude-d"><span><strong id="aisw-claude-l">Claude login</strong><small id="aisw-claude-d">Uses the Claude Code program signed in on this computer. It counts against your own Claude usage.</small></span></label>
+<label class="aisw-r"><input type="checkbox" role="switch" data-k="codex" aria-labelledby="aisw-codex-l" aria-describedby="aisw-codex-d"><span><strong id="aisw-codex-l">OpenAI login</strong><small id="aisw-codex-d">Uses the Codex program signed in with your ChatGPT account on this computer. It counts against your own ChatGPT usage. Not installed yet? Install Codex and run <code>codex login</code>.</small></span></label>
+<label class="aisw-r"><input type="checkbox" role="switch" data-k="openai" aria-labelledby="aisw-openai-l" aria-describedby="aisw-openai-d"><span><strong id="aisw-openai-l">OpenAI API key</strong><small id="aisw-openai-d">The GPT engines that run on an OpenAI API key, which pays per use.</small></span></label>
+<p class="abt-m" id="aisw-m" role="status" aria-live="polite"></p>
+<button class="abt-x" type="submit">Done</button></form></dialog>
+<script>(function(){ const d=document.getElementById('aisw-d'), A=window.HermitAI; if(!d||!A) return;
+ const boxes=[...d.querySelectorAll('input[data-k]')], m=document.getElementById('aisw-m'), c=document.getElementById('aisw-claude-d');
+ const said=()=>{ const s=A.get(); m.textContent='Claude login '+(s.claude?'on':'off')+', OpenAI login '+(s.codex?'on':'off')+', OpenAI API key '+(s.openai?'on':'off')+'. Saved on this device.'; };
+ boxes.forEach(b=>b.addEventListener('change',()=>{ A.set(b.dataset.k,b.checked); said(); }));
+ window.HermitAIOpen=function(){ const s=A.get(); boxes.forEach(b=>{ b.checked=!!s[b.dataset.k]; });
+   /* inside claude.ai the Claude login is the viewer's own: say so */
+   if(c) c.textContent=(window.claude&&!window.claude.__hermitShim)?'Uses the Claude login of the person viewing Hermit inside claude.ai. It counts against their own Claude usage.':'Uses the Claude Code program signed in on this computer. It counts against your own Claude usage.';
+   said(); if(d.showModal) d.showModal(); else d.setAttribute('open',''); setTimeout(()=>{ if(boxes[0]) boxes[0].focus(); },30); };
+ d.addEventListener('click',e=>{ if(e.target===d) d.close(); });
 })();</script>
 <script>(function(){ const d=document.getElementById('login-d'); if(!d) return;
  document.getElementById('sbf-login').addEventListener('click',()=>{ document.getElementById('lg-m').classList.remove('bad'); if(d.showModal) d.showModal(); else d.setAttribute('open',''); setTimeout(()=>document.getElementById('lg-e').focus(),30); });
@@ -11167,6 +11200,27 @@ html.hm{--page:#0B0A0E;--card:#15131A;--s1:#1F1B24}
 html.hm body{background:radial-gradient(900px 300px at 12% -100px,rgba(255,154,31,.30),transparent 70%),radial-gradient(700px 260px at 100% 0,rgba(226,182,73,.12),transparent 70%),#0B0A0E}
 html.hm a{color:#FFC83A}
 html.hm :focus-visible{outline-color:#FFC83A}
+/* light look: an open Analysis bar keeps its own colour (white text on a cream fill disappeared) */
+html:not(.hm) .sb .nv.nvplus.on{background:color-mix(in srgb,var(--gc) 30%,#100E13)}
+/* the Settings menu: light in the light look (the menu itself now scrolls into view above the footer) */
+html:not(.hm) .sbm{background:#fff;border-color:#D9D8E2;box-shadow:0 10px 28px -14px rgba(29,21,48,.35)}
+html:not(.hm) .sbm-i{color:#1F1B14}
+html:not(.hm) .sbm-i:hover:not(:disabled),html:not(.hm) .sbm-i:focus-visible{background:#FBF1D6}
+/* phones: the page can scroll past the Felixa Chat button */
+@media(max-width:760px){main{padding-bottom:max(96px,calc(84px + env(safe-area-inset-bottom)))}}
+/* Claude and OpenAI switches */
+.aisw{max-width:min(440px,calc(100vw - 32px))}
+.aisw-r{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid rgba(255,200,58,.18);cursor:pointer}
+.aisw-r span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.aisw-r strong{font-size:16px;color:#F6F1E6}
+.aisw-r small{font-size:14px;line-height:1.45;color:#C9C2AE}
+.aisw-r input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:46px;height:26px;margin:1px 0 0;border-radius:999px;background:#3a3440;border:1px solid rgba(255,255,255,.2);cursor:pointer;transition:background .15s}
+.aisw-r input::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.aisw-r input:checked{background:linear-gradient(135deg,#FFC83A,#FF9A1F);border-color:#B8861E}
+.aisw-r input:checked::after{transform:translateX(20px)}
+.aisw-r input:focus-visible{outline:2px solid #FFC83A;outline-offset:2px}
+.aisw #aisw-m{margin-top:8px}
+.an-swn{margin-top:10px}
 </style>
 </body>
 </html>
