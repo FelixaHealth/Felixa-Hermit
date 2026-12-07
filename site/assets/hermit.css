@@ -663,3 +663,9 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
 @media(max-width:1023px){.sp-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){.sp{padding:48px 20px}.sp-grid{grid-template-columns:1fr}.sp-sg{grid-template-columns:1fr}.sp-acc>button{padding:16px 18px}.sp-sg{padding:6px 18px 22px}}
 @media(prefers-reduced-motion:reduce){.sp-c,.sp-acc>button svg,.src2 .s-cv{transition:none}}
+
+/* whole screenshots, no cropping */
+.v3 .viz.shot{height:210px;display:flex;align-items:center;justify-content:center;padding:6px}
+.v3 .viz.shot img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;animation:none;border-radius:6px}
+@media(max-width:640px){.v3 .viz.shot{height:190px}}
+@media(max-width:640px){.grid.g3:has(.srccard){grid-template-columns:1fr}}
