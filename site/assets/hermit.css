@@ -602,3 +602,13 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
 @media(max-width:640px){.auds{grid-template-columns:1fr;gap:12px}.aud{padding:16px 14px;gap:14px}.aud .ai{width:56px;padding-right:14px}.aud .ai svg{width:42px;height:42px}.aud h3{font-size:19px}.aud .ad{font-size:15px}}
 .pmbtns button.btn{font:inherit;font-weight:700}
 .foot .cols{grid-template-columns:repeat(3,1fr)}@media(max-width:760px){.foot .cols{grid-template-columns:1fr 1fr}}
+
+/* trusted and validated */
+.tv{background:#000;border:1px solid rgba(226,182,90,.35);border-radius:28px;padding:44px 36px;text-align:left}
+.tv h2{font-size:clamp(38px,6vw,64px);margin:0 0 6px}.tvsub{font-size:clamp(20px,3vw,30px);color:var(--ink);margin:0 0 26px;font-weight:500}
+.tvpills{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:34px}.tvpills span{display:inline-flex;align-items:center;gap:12px;padding:12px 24px;border-radius:999px;border:1.5px solid #E2B65A;font-weight:700;font-size:18px}.tvpills svg{width:30px;height:30px;flex:none}
+.tvrow{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-bottom:36px}.tvrow>div{display:flex;align-items:center;gap:18px;padding:6px 24px;font-size:22px;line-height:1.2}.tvrow>div+div{border-left:1px solid rgba(226,182,90,.55)}.tvrow>div:first-child{padding-left:0}.tvrow svg{width:54px;height:54px;flex:none}
+.tvbar{display:flex;align-items:center;gap:18px}.tvbar i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#E2B65A)}.tvbar i:last-child{background:linear-gradient(90deg,#E2B65A,transparent)}
+.tvbar span{padding:13px 28px;border-radius:999px;border:1.5px solid #E2B65A;box-shadow:0 0 24px rgba(226,182,90,.25);letter-spacing:.18em;text-transform:uppercase;font-weight:700;font-size:16px;white-space:nowrap}.tvbar em{font-style:normal;color:#E2B65A;margin:0 8px}
+@media(max-width:860px){.tvrow{grid-template-columns:1fr;gap:14px}.tvrow>div+div{border-left:0}.tvrow>div{padding:0}.tvbar i{display:none}.tvbar{justify-content:center}.tvbar span{white-space:normal;text-align:center;letter-spacing:.1em;font-size:14px;padding:12px 18px}}
+@media(max-width:640px){.tv{padding:28px 18px}.tvpills span{font-size:16px;padding:10px 16px}}
