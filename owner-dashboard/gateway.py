@@ -218,11 +218,13 @@ def _login(h):
 def finish_member(h, email, remember=True):
     """A person with an account signs in to the Hermit page: they enter their organization (the first open one they belong to)."""
     orgs = store.memberships_of(email)
-    if not orgs:
-        u = store.get_owner(email)
-        why = "Platform owners open the app from Master (menu, Hermit app)." if u and u["is_owner"] else "This account has no open organization. Ask your admin."
-        return _msg(h, 403, "no_org", why)
-    org = sorted(orgs)[0]
+    u = store.get_owner(email)
+    if orgs: org = sorted(orgs)[0]
+    elif u and u["is_owner"]:                                           # a platform owner always gets in with their own account: into the Master organization (or the first one)
+        org = store.owner_home_org()
+        if not org: return _msg(h, 403, "no_org", "There is no organization yet. Make one in Master first.")
+    else:
+        return _msg(h, 403, "no_org", "This account has no open organization. Ask your admin.")
     store.app_code(org, create=True)                                   # an organization that never had a code gets one, so it has a generation
     gen = store.app_code_generation(org)
     store.audit(email, "app.login", org, None)
