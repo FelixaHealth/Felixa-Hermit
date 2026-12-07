@@ -7,6 +7,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build_pages as bp
 V = bp.V
+GLOBE = bp.GLOBE.replace('Felixa Hermit', 'Felixa Phantom')
+MODAL = bp.MODAL.replace('What would you use Hermit for?', 'What would you use Phantom for?')
 NAV = [("privacy", "Privacy"), ("library", "Library"), ("buy", "Buy"), ("downloads", "Downloads")]
 GREEN = [("#FFE55C", "#C6F58A"), ("#FFC83A", "#8FE85A"), ("#FF9A1F", "#4DBB2B"), ("#F2700F", "#2A7D18"), ("#F2540F", "#2F8F1B"),
          ("#E2B65A", "#7BDC4A"), ("#443B2A", "#2A4426"), ("#F2CE7B", "#A9EE7E"), ("#FFE9A8", "#D5F9B5"), ("#FFD25A", "#9BEA68"), ("#FFB347", "#6FD444"), ("#302B23", "#26332A"), ("#120F08", "#0C130E"), ("#2A1400", "#0B1F08"), ("#2A1600", "#0B1F08"), ("#1A1100", "#0A1A06"), ("rgba(226,182,90", "rgba(123,220,74"), ("rgba(255,154,31", "rgba(77,187,43"),
@@ -26,7 +28,7 @@ def layout(slug, title, desc, nav, body):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc, quote=True)}"><meta name="theme-color" content="#0A0E0B">
 <meta property="og:title" content="{html.escape(title, quote=True)}"><meta property="og:description" content="{html.escape(desc, quote=True)}"><meta property="og:type" content="website"><meta property="og:image" content="/assets/phantom-logo.png">
-<link rel="canonical" href="{canon}"><link rel="icon" type="image/png" href="/assets/phantom-favicon.png?v={V}"><link rel="stylesheet" href="/assets/phantom.css?v={V}"></head>
+<link rel="canonical" href="{canon}"><meta name="hermit-master" content=""><link rel="icon" type="image/png" href="/assets/phantom-favicon.png?v={V}"><link rel="stylesheet" href="/assets/phantom.css?v={V}"></head>
 <body class="phantom"><canvas id="bgfx" aria-hidden="true"></canvas><div class="progress" aria-hidden="true"></div>
 <header class="nav"><div class="wrap"><a class="brand" href="/phantom/" aria-label="Felixa Phantom, home"><img class="bcr" src="/assets/phantom-frog.webp?v={V}" alt="" width="72" height="56"><img class="bwi" src="/assets/phantom-wordmark.webp?v={V}" alt="Felixa Phantom" width="220" height="56"></a>
 <button class="burger" type="button" aria-label="Menu" aria-expanded="false">&#9776;</button>
@@ -35,11 +37,15 @@ def layout(slug, title, desc, nav, body):
 {body}
 </main>
 <footer class="foot"><div class="wrap"><div class="cols">
-<div><h4>Phantom</h4><a href="/phantom/downloads/">Downloads</a><a href="/phantom/buy/">Buy</a><a href="/phantom/library/">Library</a><a href="/phantom/privacy/">Privacy</a></div>
-<div><h4>Felixa</h4><a href="/hermit/">Felixa Hermit</a><a href="/hermit/downloads/">All downloads</a></div>
-</div><div class="fb"><a class="pwr" href="https://www.felixagaming.com/" target="_blank" rel="noopener"><img src="/assets/felixa-logo.webp?v={V}" alt="Felixa" width="44" height="66"></a><a class="fph" href="/hermit/"><img src="/assets/hermit-lockup.webp?v={V}" alt="Felixa Hermit" width="80" height="80" loading="lazy"></a></div>
+<div><h4>Product</h4><a href="/phantom/buy/">Pricing</a><a href="/phantom/downloads/">Downloads</a><a href="/phantom/downloads/">Try for free</a></div>
+<div><h4>Learn</h4><a href="/phantom/library/">Library</a><a href="/phantom/privacy/">Privacy</a></div>
+<div><h4>Felixa</h4><a href="#access" data-request>Request access</a><a href="/phantom/buy/">Talk to us</a><a href="https://www.drewabio.com/" target="_blank" rel="noopener">About the CEO</a></div>
+</div><div class="fdl"><a class="fd" href="/hermit/downloads/"><img src="/assets/hermit-lockup.webp?v={V}" alt="Felixa Hermit" width="72" height="76" loading="lazy"><span><b>Hermit app</b><i>Free download for Mac and PC</i></span></a><a class="fd" href="/hermit/deciphier/"><img src="/assets/deciphier-logo.png?v={V}" alt="Felixa Deciphier" width="72" height="68" loading="lazy"><span><b>Deciphier</b><i>Separate app. $8.99 USD per month, unlimited usage</i></span></a><a class="fd" href="/phantom/downloads/"><img src="/assets/phantom-logo.png?v={V}" alt="Felixa Phantom" width="72" height="62" loading="lazy"><span><b>Phantom app</b><i>Keep your community safe</i></span></a></div>
+<div class="fb"><a class="pwr" href="https://www.felixagaming.com/" target="_blank" rel="noopener"><img src="/assets/felixa-logo.webp?v={V}" alt="Felixa" width="44" height="66"></a><a class="fph" href="/phantom/" aria-label="Felixa Phantom"><img src="/assets/phantom-logo.png?v={V}" alt="Felixa Phantom" width="104" height="104" loading="lazy"></a></div>
 <p style="margin-top:30px;font-size:14px">&copy; Felixa Health. Phantom measures how people talk and leaves every judgement about people to you.</p></div></footer>
-<script src="/assets/hermit.js?v={V}" defer></script><script src="/assets/guide.js?v={V}" defer></script></body></html>
+{GLOBE}
+{MODAL}
+<script src="/assets/globe3d.js?v={V}" defer></script><script src="/assets/hermit.js?v={V}" defer></script><script src="/assets/guide.js?v={V}" defer></script></body></html>
 """
 
 def library():

@@ -10,7 +10,9 @@ cp -r "$here"/assets/* "$out/assets/"
 python3 "$here/build_pages.py" "$out"
 python3 "$here/build_phantom.py" "$out"
 if [ -n "$master" ]; then
-  python3 - "$out/hermit" "$master" <<'PY'
+  for web in hermit phantom; do
+[ -d "$out/$web" ] || continue
+python3 - "$out/$web" "$master" <<'PY'
 import os, sys
 from urllib.parse import urlsplit
 root,u=sys.argv[1],sys.argv[2].strip().rstrip("/"); s=urlsplit(u)
@@ -24,6 +26,7 @@ for d,_,fs in os.walk(root):
         if k!=h: open(p,"w",encoding="utf-8").write(k); n+=1
 assert n, "no page had the master meta tag"
 PY
+done
 fi
 HERMIT_MASTER_URL="$master" bash "$root/hermit-app/make_site.sh" --strict "$out/hermit/app" >/dev/null
 test ! -e "$out/hermit/app/app.html" || { echo "the app file must not be in the site"; exit 1; }

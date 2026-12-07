@@ -120,7 +120,7 @@
   if(globe&&!reduce){ setTimeout(function(){ globe.classList.add('hi'); setTimeout(function(){ globe.classList.remove('hi'); },4200); },3500); }
   function approved(code){
     var box=document.createElement('div'), c=document.createElement('div'); c.className='code'; c.textContent=code; box.appendChild(c);
-    var a=document.createElement('a'); a.className='btn pri'; a.href='/hermit/app/'; a.textContent='Open the app and enter this code'; box.appendChild(a);
+    var a=document.createElement('a'); a.className='btn pri'; var ph=document.body.classList.contains('phantom'); a.href=ph?'https://phantom.felixahealth.com/':'/hermit/app/'; a.textContent='Open the app and enter this code'; box.appendChild(a);
     say('ok','Approved','Keep this code. It works for up to five devices in your organisation, for 14 days.',box); try{ localStorage.removeItem(KEY); }catch(e){}
   }
   function poll(r){
@@ -147,7 +147,7 @@
       var name=$('#f-name').value.trim(), mail=$('#f-mail').value.trim(), org=$('#f-org').value.trim(), note=$('#f-note').value.trim();
       if(!name||!org||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){ say('bad','Please check the form','Your name, a valid e-mail and your organisation are needed.'); return; }
       go2.disabled=true; say('','Sending your request','');
-      api('POST','/api/license/request',{name:name,email:mail,org_name:org,note:note}).then(function(x){
+      api('POST','/api/license/request',{name:name,email:mail,org_name:org,note:note,app:document.body.classList.contains('phantom')?'phantom':'hermit'}).then(function(x){
         if(x.status===201&&x.json.request_id){ var r={id:x.json.request_id,secret:x.json.poll_secret}; try{localStorage.setItem(KEY,JSON.stringify(r));}catch(e){} poll(r); }
         else if(x.status===429){ say('bad','Too many requests','Please wait an hour and try again.'); go2.disabled=false; }
         else{ say('bad','Your request was not sent',(x.json&&x.json.error)||'Please check the form and try again.'); go2.disabled=false; }
