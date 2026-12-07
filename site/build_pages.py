@@ -22,7 +22,7 @@ def _version():
 
 
 V = _version()
-NAV = [("escalation", "Escalation model"), ("features", "Features"), ("research", "Research"), ("privacy", "Privacy"), ("library", "Library"), ("blog", "Blog"), ("buy", "Buy")]
+NAV = [("features", "Features"), ("research", "Research"), ("privacy", "Privacy"), ("library", "Library"), ("blog", "Blog"), ("buy", "Buy")]
 
 GLOBE = """<button id="globe" type="button" aria-label="Request access to Felixa Hermit"><span class="lab">Request access</span><span class="orb"><canvas class="g3d" width="152" height="152" aria-hidden="true"><img src="/assets/master-globe.webp" alt="" width="76" height="76"></canvas></span></button>"""
 
@@ -74,7 +74,7 @@ def layout(slug, title, desc, nav, body):
 <p>Request access, bring one real chat, and watch the stages appear message by message. The trial lasts 14 days. Nothing gets deleted when it ends.</p>
 <div class="cta"><a class="btn pri" href="#access" data-request>Request access</a><a class="btn ghost" href="/hermit/buy/">See pricing</a></div></div></section>
 <footer class="foot"><div class="wrap"><div class="cols">
-<div><h4>Product</h4><a href="/hermit/escalation/">Escalation model</a><a href="/hermit/features/">Features</a><a href="/hermit/buy/">Pricing</a><a href="/hermit/app/">Open the app</a></div>
+<div><h4>Product</h4><a href="/hermit/features/">Features</a><a href="/hermit/buy/">Pricing</a><a href="/hermit/app/">Open the app</a></div>
 <div><h4>Learn</h4><a href="/hermit/library/">Library</a><a href="/hermit/blog/">Blog</a><a href="/hermit/research/">Research</a><a href="/hermit/privacy/">Privacy</a><a href="/hermit/features/#faq">FAQ</a></div>
 <div><h4>Felixa</h4><a href="#access" data-request>Request access</a><a href="/hermit/buy/">Talk to us</a></div>
 </div><p style="margin-top:30px;font-size:14px">&copy; Felixa Health. A stage reads messages. It never judges a person.</p></div></footer>
@@ -174,7 +174,7 @@ def main(out):
             body = body.replace("{{BLOG}}", f'<div class="grid g3">{cards}</div>')
         write(out, "" if slug == "home" else slug, layout(slug, title, desc, nav, body))
     for p in posts:
-        body = f'<section class="phero"><div class="wrap narrow rv"><div class="crumbs"><a href="/hermit/blog/">Blog</a> &rsaquo; {html.escape(p["tag"])}</div><h1>{html.escape(p["title"])}</h1><p class="lead">{html.escape(p["desc"])}</p><div class="hint">{fmt_date(p["date"])} &middot; {html.escape(p["read"])} read &middot; Felixa Health</div></div></section><section style="padding-top:20px"><div class="wrap narrow post">{p["body"]}<div class="card" style="margin-top:44px"><h3>See it on your own chat</h3><p>Hermit reads a real conversation and shows the stage after every message. The trial lasts 14 days.</p><div class="cta"><a class="btn pri" href="#access" data-request>Request access</a><a class="btn ghost" href="/hermit/escalation/">Read the escalation model</a></div></div></div></section>'
+        body = f'<section class="phero"><div class="wrap narrow rv"><div class="crumbs"><a href="/hermit/blog/">Blog</a> &rsaquo; {html.escape(p["tag"])}</div><h1>{html.escape(p["title"])}</h1><p class="lead">{html.escape(p["desc"])}</p><div class="hint">{fmt_date(p["date"])} &middot; {html.escape(p["read"])} read &middot; Felixa Health</div></div></section><section style="padding-top:20px"><div class="wrap narrow post">{p["body"]}<div class="card" style="margin-top:44px"><h3>See it on your own chat</h3><p>Hermit reads a real conversation and shows the stage after every message. The trial lasts 14 days.</p><div class="cta"><a class="btn pri" href="#access" data-request>Request access</a></div></div></div></section>'
         write(out, f"blog/{p['slug']}", layout("blog/" + p["slug"], p["title"] + " | Felixa Hermit", p["desc"], "blog", body))
 
 
