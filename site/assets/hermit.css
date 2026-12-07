@@ -1133,3 +1133,8 @@ section{padding:44px 0}
  .pv-r .pv-sh{width:220px!important;right:90px}
  .pv-r img{width:320px;top:130px;right:40px}
 }
+
+/* monitor: fixed size, never resizes while the animation runs */
+@media(min-width:861px){.hm-win{height:640px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}
+.hm-win>.hm-body{flex:1 1 auto;min-height:0}
+.hm-chat{min-height:0!important}}

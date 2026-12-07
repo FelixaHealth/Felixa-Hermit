@@ -83,9 +83,9 @@ reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches
 function sl(ms){return new Promise(function(r){setTimeout(r,ms)})}
 var PC=[0,18,45,85],pc=document.getElementById('hm-pc');function lvl(n,t){st.dataset.l=n;el.dataset.l=n;pc.textContent=PC[n]+'%';el.style.setProperty('--pm',PC[n]+'%');sp.textContent=t;bars.forEach(function(u,k){u.classList.toggle('on',k<n)})}
 var R=[].slice.call(el.querySelectorAll('.hm-chip,.hm-f,.hm-sg'));function rv(n){R.forEach(function(x){x.classList.toggle('in',+x.dataset.i<=n)})}
-function reset(){rv(-1);B.forEach(function(b){b.classList.remove('in')});pt.textContent='';el.classList.remove('hot');lvl(0,'Reading\u2026')}
+var SEED=2;function reset(){rv(SEED);B.forEach(function(b,k){b.classList.toggle('in',k<=SEED)});pt.textContent='';el.classList.remove('hot');lvl(2,'Tension building')}
 function fin(){rv(9);B.forEach(function(b){b.classList.add('in')});lvl(3,'Tension rising');pt.textContent=PT;el.classList.add('hot')}
-async function loop(){var my=++tk;while(my===tk){reset();await sl(900);for(var i=0;i<B.length;i++){if(my!==tk)return;B[i].classList.add('in');rv(i);
+async function loop(){var my=++tk;while(my===tk){reset();await sl(900);for(var i=SEED+1;i<B.length;i++){if(my!==tk)return;B[i].classList.add('in');rv(i);
 if(i===0)lvl(1,'Calm');if(i===2)lvl(2,'Tension building');if(i===3){lvl(3,'Tension rising');el.classList.add('hot')}
 await sl(i===3?1500:1900)}
 for(var c=0;c<PT.length;c++){if(my!==tk)return;pt.textContent=PT.slice(0,c+1);await sl(55)}
