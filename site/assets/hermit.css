@@ -495,12 +495,12 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
 
 /* Bring a chat: upload text, upload voice, transcribe, green Ready (16 s loop) */
 .viz-up2 svg{height:104px!important;width:auto}
-.viz-up2 .u-doc{animation:updoc 16s ease-in-out infinite}
-.viz-up2 .u-wav{animation:upwav 16s ease-in-out infinite}
-.viz-up2 .u-text path{stroke-dasharray:44;animation:uptxt 16s ease-in-out infinite;stroke-dashoffset:44}
+.viz-up2 .u-doc{animation:updoc 12s ease-in-out infinite}
+.viz-up2 .u-wav{animation:upwav 12s ease-in-out infinite}
+.viz-up2 .u-text path{stroke-dasharray:44;animation:uptxt 12s ease-in-out infinite;stroke-dashoffset:44}
 .viz-up2 .u-text .l2{animation-delay:.5s}.viz-up2 .u-text .l3{animation-delay:1s}.viz-up2 .u-text .l4{animation-delay:1.5s}
-.viz-up2 .u-tr{animation:uptr 16s ease-in-out infinite}
-.viz-up2 .u-ready{animation:upready 16s ease-in-out infinite;opacity:0}
+.viz-up2 .u-tr{animation:uptr 12s ease-in-out infinite}
+.viz-up2 .u-ready{animation:upready 12s ease-in-out infinite;opacity:0}
 .viz-up2 .u-ready .halo{animation:uphalo 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes updoc{0%{transform:translate(0,4px);opacity:0}6%{transform:translate(0,4px);opacity:1}22%{transform:translate(0,40px);opacity:1}28%,100%{transform:translate(0,46px);opacity:0}}
 @keyframes upwav{0%,26%{transform:translate(0,4px);opacity:0}32%{transform:translate(0,4px);opacity:1}48%{transform:translate(0,40px);opacity:1}54%,100%{transform:translate(0,46px);opacity:0}}
@@ -513,12 +513,12 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
 /* step 3: radar, pattern map, stage chart in turn (18 s loop) */
 .viz-tour svg{height:104px!important;width:auto}
 .viz-tour .s1,.viz-tour .s2,.viz-tour .s3{opacity:0}
-.viz-tour .s1{animation:tour1 18s ease-in-out infinite}.viz-tour .s2{animation:tour2 18s ease-in-out infinite}.viz-tour .s3{animation:tour3 18s ease-in-out infinite}
+.viz-tour .s1{animation:tour1 12s ease-in-out infinite}.viz-tour .s2{animation:tour2 12s ease-in-out infinite}.viz-tour .s3{animation:tour3 12s ease-in-out infinite}
 .viz-tour .tsw{animation:rdspin 7s linear infinite;transform-origin:80px 46px}
-.viz-tour .tdots{animation:tdots 18s ease-in-out infinite}
-.viz-tour .pb{stroke-dasharray:70;animation:tpb 18s ease-in-out infinite;stroke-dashoffset:70}
+.viz-tour .tdots{animation:tdots 12s ease-in-out infinite}
+.viz-tour .pb{stroke-dasharray:70;animation:tpb 12s ease-in-out infinite;stroke-dashoffset:70}
 .viz-tour .p2{animation-delay:.4s}.viz-tour .p3{animation-delay:.8s}.viz-tour .p4{animation-delay:1.2s}.viz-tour .p5{animation-delay:1.6s}
-.viz-tour .sl{stroke-dasharray:190;animation:tsl 18s ease-in-out infinite;stroke-dashoffset:190}
+.viz-tour .sl{stroke-dasharray:190;animation:tsl 12s ease-in-out infinite;stroke-dashoffset:190}
 @keyframes tour1{0%{opacity:0}4%,28%{opacity:1}34%,100%{opacity:0}}
 @keyframes tour2{0%,32%{opacity:0}38%,61%{opacity:1}67%,100%{opacity:0}}
 @keyframes tour3{0%,65%{opacity:0}71%,94%{opacity:1}100%{opacity:0}}
@@ -561,3 +561,11 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
 .wsub{display:flex;justify-content:space-between;width:100%;max-width:300px;margin-top:-10px;font-size:12px;color:var(--ink3)}
 @media(max-width:860px){.wx{grid-template-columns:1fr}.wchat{min-height:0}.wside{padding:18px}}
 @media(prefers-reduced-motion:reduce){.wcrab img,.wlight i{animation:none!important}}
+
+/* steps run one after another */
+.steps.seq .step{opacity:.5;transition:opacity .9s,border-color .9s,box-shadow .9s}
+.steps.seq .step.act{opacity:1;border-color:rgba(255,200,58,.55);box-shadow:0 0 40px -12px rgba(255,200,58,.4)}
+.steps .step:not(.act) .viz-up2 *,.steps .step:not(.act) .viz-tour *,.steps .step:not(.act) .dc-crab{animation:none!important}
+.steps .step:not(.act) .viz-up2 .u-ready{opacity:1}.steps .step:not(.act) .viz-up2 .u-text path{stroke-dashoffset:0}.steps .step:not(.act) .viz-up2 .u-doc,.steps .step:not(.act) .viz-up2 .u-wav{opacity:0}
+.steps .step:not(.act) .viz-tour .s1{opacity:1}
+.steps .step:not(.act) .viz-up2 .u-tr{opacity:0}
