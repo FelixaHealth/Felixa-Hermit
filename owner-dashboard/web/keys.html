@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keys · Felixa Master</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="licences.css"></head>
+<body>
+<header><div class="brand">Felixa Master</div><span class="who">Keys</span><a class="link" href="/">Back to the dashboard</a></header>
+<main>
+<h1>Keys</h1>
+<p class="muted">The keys for YouTube, Reddit and Twitch live here, once per organisation. When someone in the app wants to use one of them, you get an e-mail and the request shows below. Approve it, and add the key when you have it. From then on everyone in that organisation can use it, and nobody pastes a key anywhere. Keys are stored encrypted and are never shown again.</p>
+<p id="msg" class="notice" role="status" hidden></p>
+
+<section class="card" aria-labelledby="h-req">
+ <h2 id="h-req">Requests <span class="count" id="reqcount"></span></h2>
+ <div id="reqlist" class="rows"></div>
+</section>
+
+<section class="card" aria-labelledby="h-org">
+ <h2 id="h-org">Keys by organisation</h2>
+ <div id="orglist"></div>
+</section>
+</main>
+<script src="keys.js"></script></body></html>

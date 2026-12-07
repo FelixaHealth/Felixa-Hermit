@@ -6,10 +6,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlsplit, parse_qs
 import hashlib
 import auth, config, gateway, passkey, store, teach_routes
-import contribute, licensing
+import contribute, keys, licensing
 
 WEB = os.path.join(config.ROOT, "web")
-PUBLIC = {"licences.js", "licences.css", "licences.html", "hermit-logo.png", "phantom-logo.png", "phantom-icon.png", "key.svg", "hkey.css", "hkey.js", "master-logo.png", "master-dial.png", "teach.webmanifest", "icons/teach-192.png", "icons/teach-512.png", "icons/teach-512-maskable.png", "icons/teach-apple-180.png", "icons/teach-favicon-64.png", "master.webmanifest", "master-sw.js", "master-pwa.js", "icons/master-v2-192.png", "icons/master-v2-512.png", "icons/master-v2-maskable-512.png", "icons/master-v2-apple-180.png", "icons/master-v2-tab-64.png", "accept.html", "accept.js", "account.html", "account.js", "app.js", "favicon.svg", "hermit-emblem.png", "login.css", "login.html", "login.js", "master.css", "master.js", "sidemenu.js", "sidemenu.css", "reset.html", "reset.js", "style.css", "teach.css", "teach.js", "teach_dash.js", "teach_data.js", "teach_from_app.js", "teach_lab.css", "teach_lab.js", "teach_play.css", "teach_play.js", "teach_rate.css", "teach_results.js", "teach_ui.js"}
+PUBLIC = {"keys.js", "licences.js", "licences.css", "licences.html", "hermit-logo.png", "phantom-logo.png", "phantom-icon.png", "key.svg", "hkey.css", "hkey.js", "master-logo.png", "master-dial.png", "teach.webmanifest", "icons/teach-192.png", "icons/teach-512.png", "icons/teach-512-maskable.png", "icons/teach-apple-180.png", "icons/teach-favicon-64.png", "master.webmanifest", "master-sw.js", "master-pwa.js", "icons/master-v2-192.png", "icons/master-v2-512.png", "icons/master-v2-maskable-512.png", "icons/master-v2-apple-180.png", "icons/master-v2-tab-64.png", "accept.html", "accept.js", "account.html", "account.js", "app.js", "favicon.svg", "hermit-emblem.png", "login.css", "login.html", "login.js", "master.css", "master.js", "sidemenu.js", "sidemenu.css", "reset.html", "reset.js", "style.css", "teach.css", "teach.js", "teach_dash.js", "teach_data.js", "teach_from_app.js", "teach_lab.css", "teach_lab.js", "teach_play.css", "teach_play.js", "teach_rate.css", "teach_results.js", "teach_ui.js"}
 TYPES = {"webmanifest": "application/manifest+json", "html": "text/html", "css": "text/css", "js": "text/javascript", "svg": "image/svg+xml", "png": "image/png"}
 CSP = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 log = logging.getLogger("hermit")
@@ -141,6 +141,9 @@ class H(BaseHTTPRequestHandler):
             email, is_owner, orgs = who
             if p.startswith("/api/license/admin/"):                      # owner only; 404 unless HERMIT_LICENSE=1
                 return licensing.admin_get(self, p) if config.LICENSE else self._err(404, "Not found")
+            if p == "/api/keys/admin":                                  # the keys kept in Master: requests and what is stored (owner only; no secret)
+                if not is_owner: return self._err(403, "Only the owner can do this")
+                return self._json(200, keys.admin_view())
             if p.startswith("/api/teach/"):
                 return None if teach_routes.get(self, p, who) else self._err(404, "Not found")
             m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/workplaces(?:/(\d+)/results)?", p)
@@ -215,6 +218,10 @@ class H(BaseHTTPRequestHandler):
             who = self._who()
             if not who: return self._send(302, headers=[("Location", "/login.html")])
             if not teach_routes.can_teach(who): return self._send(404, b"Not found", "text/plain")
+        elif f == "keys.html":                                            # the owner's keys page; 404 for everyone else
+            who = self._who()
+            if not who: return self._send(302, headers=[("Location", "/login.html")])
+            if not who[1]: return self._send(404, b"Not found", "text/plain")
         elif f == "licences.html":                                        # the owner's licence page; 404 for everyone else and while the licence layer is off
             who = self._who()
             if not config.LICENSE: return self._send(404, b"Not found", "text/plain")
@@ -242,6 +249,16 @@ class H(BaseHTTPRequestHandler):
             if not self._same_origin(): return self._err(403, "Not allowed")
             if p.startswith("/api/license/admin/"):
                 return licensing.admin_post(self, p) if config.LICENSE else self._err(404, "Not found")
+            if p in ("/api/keys/admin/decide", "/api/keys/admin/set"):
+                who = self._who()
+                if not who: return self._err(401, "Not signed in")
+                if not who[1]: return self._err(403, "Only the owner can do this")
+                b = self._body()
+                try:
+                    if p.endswith("decide"): keys.decide(who[0], str(b.get("id") or ""), str(b.get("action") or ""))
+                    else: keys.set_key(who[0], str(b.get("org_id") or ""), str(b.get("source") or ""), b.get("secret"), bool(b.get("remove")))
+                except ValueError as e: return self._err(400, str(e))
+                return self._json(200, {"ok": True})
             if p.startswith("/api/teach/"):
                 who = self._who()
                 if not who: return self._err(401, "Not signed in")

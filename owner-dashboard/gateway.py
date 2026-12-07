@@ -277,6 +277,20 @@ def handle(h):
         if why:
             if p.startswith("/api/"): return _msg(h, 403, "not_allowed", why + ". Please contact Felixa.")
             return h._send(302, b"", "text/plain", headers=[("Location", "/login.html"), _cookie_header("", 0)])
+    # --- keys that live in Master: ask for one, see what is ready, fetch one (everyone of the organization gets the same key)
+    if p == "/api/gate/keys" or p.startswith("/api/gate/keys/"):
+        import keys
+        try:
+            if method == "GET" and p == "/api/gate/keys": return h._json(200, keys.status(org))
+            if method == "POST" and p == "/api/gate/keys/request":
+                b = _body(h); b = json.loads(b or b"{}") if isinstance(b, (bytes, bytearray)) else (b or {})
+                return h._json(201, keys.request(org, str(b.get("who") or "") or org, str(b.get("source") or ""), str(b.get("note") or "")))
+            m = re.fullmatch(r"/api/gate/keys/([a-z]{3,12})", p)
+            if method == "GET" and m:
+                k = keys.reveal(org, m.group(1))
+                return h._json(200, {"key": k}) if k else _msg(h, 404, "no_key", "No key yet.")
+        except ValueError as e: return _msg(h, 400, "bad", str(e))
+        return _msg(h, 404, "not_found", "Not found.")
     # --- the parts of the engine the pilot needs
     if method == "GET" and p == "/api/options": return _proxy(h, "GET", target)
     if method == "POST" and p in ("/api/upload", "/api/sources/upload"):

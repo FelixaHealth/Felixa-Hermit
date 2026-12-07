@@ -144,3 +144,16 @@ App:
 - Honest limit, to be written in the docs: this is enforced in the app on the device. It keeps honest customers inside their plan and makes the Master's decision visible; it is not a lock against someone who edits the app code on their own device.
 
 Tests: master tests for the new fields and the default; the app check gains steps for every key group (item hidden, page refused, control hidden), live change while open, offline reuse, and old answer without `features`; the real end-to-end run gains: Master switches `predictive` and `upload` off, the open app loses them within the next status check.
+
+## Keys kept in Master
+
+YouTube, Reddit and Twitch keys live in Master, once per organisation (table `org_sources`, encrypted). The app never asks a person to paste one.
+
+| Call | Who | Answer |
+|---|---|---|
+| `GET /api/license/keys` (or `/api/gate/keys` on the Hermit page) | install token / signed-in member | `{services: {youtube: "ready"\|"approved"\|"requested"\|"denied"\|"none", ...}}` |
+| `POST .../keys/request` `{source, note?}` | same | Master e-mails the owner; `{state: "requested"}`. A second ask for the same key sends no second mail. |
+| `GET .../keys/<source>` | same | `{key}` when the key is in place and the organisation may use the app, else 404. |
+| `GET /api/keys/admin`, `POST /api/keys/admin/decide` `{id, action: approve\|deny}`, `POST /api/keys/admin/set` `{org_id, source, secret \| remove}` | owner (Master, Keys page) | Adding a key closes the open requests and e-mails the people who asked. |
+
+The app passes a fetched key to the engine for that session only (memory), then reads.
