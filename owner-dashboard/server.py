@@ -105,7 +105,7 @@ class H(BaseHTTPRequestHandler):
                                         "orgs": [{"id": i, "name": names.get(i, i), "role": r} for i, r in orgs.items()]})
             if p == "/api/engine":
                 if not is_owner: return self._err(404, "Not found")
-                import engine_connector; return self._json(200, engine_connector.status())
+                import engine_connector; return self._json(200, {**engine_connector.status(), "switches": engine_connector.switches()})
             if p == "/api/overview": return self._json(200, store.overview(None if is_owner else set(orgs), is_owner))
             if p == "/api/keys":
                 if not is_owner: return self._err(404, "Not found")
@@ -165,6 +165,14 @@ class H(BaseHTTPRequestHandler):
                 if not who: return self._err(401, "Not signed in")
                 return None if teach_routes.post(self, p, who) else self._err(404, "Not found")
             if p.startswith("/api/keys/"): return self._keys_owner(p)
+            if p == "/api/engine/switches":
+                who = self._who()
+                if not who or not who[1]: return self._err(404, "Not found")
+                b = self._body()
+                if not all(isinstance(b.get(k), bool) for k in ("claude_login", "codex_login")): raise ValueError("bad request")
+                import engine_connector; engine_connector.set_switches(b["claude_login"], b["codex_login"])
+                store.audit(who[0], "engine.switches", None, f"claude={'on' if b['claude_login'] else 'off'},openai={'on' if b['codex_login'] else 'off'}")
+                return self._json(200, {"switches": engine_connector.switches(), **engine_connector.status()})
             if p == "/api/login": return self._login()
             if p == "/api/login/code": return self._login_code()
             if p == "/api/accept": return self._accept()

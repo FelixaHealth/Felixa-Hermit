@@ -1,13 +1,22 @@
 """The Hermit engine runs behind Felixa Hermit. A chat file goes to the engine; only the NUMBERS are kept, the text is dropped.
-Readers, in order: Ollama (the Hermit engine's AI reader), then the Claude login ONLY when the owner switches it on (HERMIT_CLAUDE_LOGIN=1, for testing, made-up chats), then the word rules (backup).
-HERMIT_READER=auto (default) | ollama | claude_login | rules forces one reader. The Claude login sends the chat text to Anthropic: the owner's switch is the consent, and it is never on by default."""
+Readers, in order: Ollama (the Hermit engine's AI reader), then the Claude login ONLY when the owner switches it on (HERMIT_CLAUDE_LOGIN=1, for testing, made-up chats), then the OpenAI login (Codex, signed in with ChatGPT) ONLY when the owner switches it on (HERMIT_CODEX_LOGIN=1, same rules), then the word rules (backup).
+HERMIT_READER=auto (default) | ollama | claude_login | codex_login | rules forces one reader. The Claude login sends the chat text to Anthropic and the OpenAI login to OpenAI: the owner's switch is the consent, and neither is on by default."""
 import json, os, time, urllib.request, uuid
 import store
 
 BASE = os.environ.get("HERMIT_ENGINE_URL", "http://127.0.0.1:8795").rstrip("/")
-KEYS = {"hermit_engine": "ollama", "claude_login": "claude_cli", "word_rules": "rules"}      # Hermit's name of a reader -> the engine's key
+KEYS = {"hermit_engine": "ollama", "claude_login": "claude_cli", "codex_login": "codex_cli", "word_rules": "rules"}      # Hermit's name of a reader -> the engine's key
 
-def _claude_login_on(): return os.environ.get("HERMIT_CLAUDE_LOGIN", "0") == "1"
+def _switch(name, env):
+    """The owner's switch on the dashboard ('on' / 'off') when it was ever touched, else the environment variable (off unless it is 1). Either one is the owner's consent."""
+    try: v = store.get_setting("switch_" + name)
+    except Exception: v = ""
+    return v == "on" if v in ("on", "off") else os.environ.get(env, "0") == "1"
+def _claude_login_on(): return _switch("claude_login", "HERMIT_CLAUDE_LOGIN")
+def _codex_login_on(): return _switch("codex_login", "HERMIT_CODEX_LOGIN")
+def switches(): return {"claude_login": _claude_login_on(), "codex_login": _codex_login_on()}
+def set_switches(claude_login, codex_login):
+    store.set_setting("switch_claude_login", "on" if claude_login else "off"); store.set_setting("switch_codex_login", "on" if codex_login else "off")
 def _forced(): return (os.environ.get("HERMIT_READER") or "auto").strip().lower()
 
 def _get(path, timeout=5):
@@ -27,18 +36,19 @@ def _upload(filename, data):
         return json.loads(r.read())
 
 def status():
-    """{connected, engine}: engine is 'hermit_engine' (Ollama), 'claude_login' (testing, switched on by the owner), 'word_rules' or None."""
+    """{connected, engine}: engine is 'hermit_engine' (Ollama), 'claude_login' or 'codex_login' (testing, switched on by the owner), 'word_rules' or None."""
     try:
         engines = {e["key"]: e for e in _get("/api/options", 3)["engines"]}
     except Exception:
         return {"connected": False, "engine": None}
     have = {"hermit_engine": bool(engines.get("ollama", {}).get("available")),
             "claude_login": _claude_login_on() and bool(engines.get("claude_cli", {}).get("available")),
+            "codex_login": _codex_login_on() and bool(engines.get("codex_cli", {}).get("available")),
             "word_rules": bool(engines.get("rules", {}).get("available"))}
-    want = {"ollama": "hermit_engine", "claude_login": "claude_login", "rules": "word_rules"}.get(_forced())
+    want = {"ollama": "hermit_engine", "claude_login": "claude_login", "codex_login": "codex_login", "rules": "word_rules"}.get(_forced())
     if want:                                                   # forced reader: it is used or nothing is (no silent fallback)
         return {"connected": True, "engine": want if have[want] else None}
-    for k in ("hermit_engine", "claude_login", "word_rules"):
+    for k in ("hermit_engine", "claude_login", "codex_login", "word_rules"):
         if have[k]: return {"connected": True, "engine": k}
     return {"connected": True, "engine": None}
 
@@ -47,7 +57,7 @@ def _engine(key):
     The Claude login needs the engine's consent tick: it is sent only because the owner switched the login on. HERMIT_OLLAMA_MODEL picks the Ollama model (else the engine's default)."""
     if key == "rules": return {"key": "rules"}
     e = {"key": key, "reader": "hermit"}
-    if key == "claude_cli": e["consent_cloud"] = True
+    if key in ("claude_cli", "codex_cli"): e["consent_cloud"] = True
     elif os.environ.get("HERMIT_OLLAMA_MODEL"): e["model"] = os.environ["HERMIT_OLLAMA_MODEL"]
     return e
 
