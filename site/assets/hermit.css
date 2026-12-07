@@ -870,3 +870,12 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
 .hero-fx svg{filter:drop-shadow(0 0 6px rgba(255,170,40,.7))}
 .hero-fx rect,.hero-fx ellipse{filter:blur(5px)}
 .hero-fx,.hero-fx svg{overflow:visible}
+
+.brand .bcr{width:56px;height:56px}
+.brand .bwi{height:44px;width:auto;margin-left:2px}
+@media(min-width:861px){.brand .bcr{width:72px;height:72px}.brand .bwi{height:56px}}
+@media(max-width:860px){.brand .bcr{width:40px;height:40px}.brand .bwi{height:34px}}
+.pwr{display:inline-flex;align-items:center;gap:14px;margin-top:30px;color:var(--ink2);font-size:17px;font-weight:600}
+.pwr:hover{text-decoration:none;color:var(--gold)}.pwr img{height:54px;width:auto}
+.foot .pwr{display:flex;align-items:center;gap:16px;margin-top:34px}.foot .pwr img{height:64px;width:auto;flex:none}.foot .pwr span{margin-left:4px}
+@media(min-width:861px){.brand .bwi{height:62px}}

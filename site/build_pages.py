@@ -64,7 +64,7 @@ def layout(slug, title, desc, nav, body):
 </head>
 <body>
 <canvas id="bgfx" aria-hidden="true"></canvas><div class="progress" aria-hidden="true"></div>
-<header class="nav"><div class="wrap"><a class="brand" href="/hermit/" aria-label="Felixa Hermit, home"><img src="/assets/hermit-crab.webp?v={V}" alt="" width="64" height="64"><span class="bw">Felixa <b>Hermit</b></span></a>
+<header class="nav"><div class="wrap"><a class="brand" href="/hermit/" aria-label="Felixa Hermit, home"><img class="bcr" src="/assets/hermit-crab.webp?v={V}" alt="" width="64" height="64"><img class="bwi" src="/assets/hermit-wordmark.webp?v={V}" alt="Felixa Hermit" width="485" height="130"></a>
 <button class="burger" type="button" aria-label="Menu" aria-expanded="false">&#9776;</button>
 <nav class="links" aria-label="Main">{links}<a class="l open" href="/hermit/app/">Open the app</a></nav></div></header>
 <main>
@@ -77,7 +77,8 @@ def layout(slug, title, desc, nav, body):
 <div><h4>Product</h4><a href="/hermit/buy/">Pricing</a><a href="/hermit/app/">Open the app</a></div>
 <div><h4>Learn</h4><a href="/hermit/library/">Library</a><a href="/hermit/blog/">Blog</a><a href="/hermit/privacy/">Privacy</a></div>
 <div><h4>Felixa</h4><a href="#access" data-request>Request access</a><a href="/hermit/buy/">Talk to us</a><a href="https://www.drewabio.com/" target="_blank" rel="noopener">About the CEO</a></div>
-</div><p style="margin-top:30px;font-size:14px">&copy; Felixa Health. Hermit reads the conversation and leaves every judgement about people to you.</p></div></footer>
+</div><a class="pwr" href="https://www.felixagaming.com/" target="_blank" rel="noopener"><img src="/assets/felixa-logo.webp?v={V}" alt="Felixa" width="44" height="66"><span>Powered by Felixa</span></a>
+<p style="margin-top:30px;font-size:14px">&copy; Felixa Health. Hermit reads the conversation and leaves every judgement about people to you.</p></div></footer>
 {GLOBE}
 {MODAL}
 <script src="/assets/globe3d.js?v={V}" defer></script>
