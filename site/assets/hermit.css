@@ -1164,3 +1164,22 @@ section{padding:44px 0}
 .auds .aud:nth-child(7){--c:#5FC5C0}
 .auds .aud:nth-child(8){--c:#6FA8E8}
 .auds .aud:nth-child(9){--c:#E8766A}
+
+/* privacy: Hermit on card 2, shimmering gold shield, tighter hero gap */
+.pcard .pc-ic{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 0 10px rgba(255,140,30,.45))}
+.pv-r .pv-sh{filter:drop-shadow(0 0 14px rgba(255,200,80,.55)) drop-shadow(0 0 34px rgba(255,170,40,.3))!important;animation:shGlow 3.6s ease-in-out infinite}
+@keyframes shGlow{50%{filter:drop-shadow(0 0 20px rgba(255,220,110,.8)) drop-shadow(0 0 44px rgba(255,180,50,.45))}}
+@media(prefers-reduced-motion:reduce){.pv-r .pv-sh{animation:none}}
+@media(min-width:901px){
+ .pv-hero .wrap{grid-template-columns:minmax(0,620px) minmax(0,1fr);gap:20px}
+ .pv-r{width:400px;margin-left:0}
+ .pv-r .pv-sh{right:auto;left:90px}
+ .pv-r img{right:auto;left:40px}
+}
+@media(min-width:901px){
+ .pv-hero .wrap{grid-template-columns:minmax(0,1fr) 400px;gap:24px}
+ .pv-hero h1{font-size:clamp(36px,4.8vw,68px)!important}
+ .pv-hero .lead{max-width:44em;font-size:clamp(16px,1.4vw,20px)}
+ .pv-r{width:400px}
+}
+.pcard .pc-ic{width:44px;height:44px}
