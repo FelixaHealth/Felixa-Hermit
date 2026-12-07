@@ -74,7 +74,6 @@ def layout(slug, title, desc, nav, body):
 <p>Request access, bring one real chat, and watch the stages appear message by message. The trial lasts 14 days. Nothing gets deleted when it ends.</p>
 <div class="cta"><a class="btn pri" href="#access" data-request>Request access</a><a class="btn ghost" href="/hermit/buy/">See pricing</a></div></div></section>
 <footer class="foot"><div class="wrap"><div class="cols">
-<div><a class="brand" href="/hermit/" style="padding:0"><img src="/assets/hermit-crab.webp?v={V}" alt="" width="40" height="40"><span>Felixa Hermit</span></a><p style="margin-top:14px;max-width:26em">Hermit reads the movement of a conversation and shows the patterns that come before conflict. People decide what to do with what it shows.</p></div>
 <div><h4>Product</h4><a href="/hermit/escalation/">Escalation model</a><a href="/hermit/features/">Features</a><a href="/hermit/buy/">Pricing</a><a href="/hermit/app/">Open the app</a></div>
 <div><h4>Learn</h4><a href="/hermit/library/">Library</a><a href="/hermit/blog/">Blog</a><a href="/hermit/research/">Research</a><a href="/hermit/privacy/">Privacy</a><a href="/hermit/features/#faq">FAQ</a></div>
 <div><h4>Felixa</h4><a href="#access" data-request>Request access</a><a href="/hermit/buy/">Talk to us</a></div>
