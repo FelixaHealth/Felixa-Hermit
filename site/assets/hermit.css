@@ -978,3 +978,14 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9vw;background:linear-gradient(180deg,transparent,rgba(255,255,255,.035) 60%,rgba(255,255,255,.015));pointer-events:none}
 }
 [data-tabs]>.tabs{display:none!important}
+
+/* hero v3: smaller angled monitor, quieter light, cleaner composition */
+@media(min-width:861px){
+ .hero .wrap{gap:7vw}
+ .hm-win{transform:perspective(1000px) rotateX(5deg) rotateY(22deg) rotateZ(-1.5deg)!important;
+  box-shadow:0 50px 60px -35px #000,0 0 0 1px rgba(255,225,150,.08),0 0 22px -8px rgba(255,190,70,.3),inset 0 1px 0 rgba(255,244,210,.85)}
+ .hm-floor{opacity:.55;filter:blur(18px)}
+ .hm-crab{filter:drop-shadow(0 0 10px rgba(255,140,30,.18))!important}
+ .hm-crab-rf{opacity:.22}
+ .hero-fx svg{opacity:.9}
+}
