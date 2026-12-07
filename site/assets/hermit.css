@@ -569,3 +569,9 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
 .steps .step:not(.act) .viz-up2 .u-ready{opacity:1}.steps .step:not(.act) .viz-up2 .u-text path{stroke-dashoffset:0}.steps .step:not(.act) .viz-up2 .u-doc,.steps .step:not(.act) .viz-up2 .u-wav{opacity:0}
 .steps .step:not(.act) .viz-tour .s1{opacity:1}
 .steps .step:not(.act) .viz-up2 .u-tr{opacity:0}
+
+/* smaller windows, no tilt */
+.scene{perspective:none}.tilt{transform:none!important;transform-style:flat!important;transition:none}
+.cwin{animation:none!important;transform-style:flat}
+@media(min-width:641px){.scene,.wx{zoom:.82}}
+.wchat{min-height:380px}
