@@ -14,13 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 V = "20261206b"
 NAV = [("escalation", "Escalation model"), ("features", "Features"), ("research", "Research"), ("privacy", "Privacy"), ("library", "Library"), ("blog", "Blog"), ("buy", "Buy")]
 
-GLOBE = """<button id="globe" type="button" aria-label="Request access to Felixa Hermit"><span class="lab">Request access</span><span class="orb"><svg viewBox="0 0 100 100" aria-hidden="true">
-<defs><radialGradient id="gb" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#FFF1A6"/><stop offset=".45" stop-color="#FFC83A"/><stop offset="1" stop-color="#C85A08"/></radialGradient><clipPath id="gc"><circle cx="50" cy="50" r="40"/></clipPath></defs>
-<circle cx="50" cy="50" r="42" fill="url(#gb)" stroke="#FFE08A" stroke-width="1.5"/>
-<g clip-path="url(#gc)" fill="none" stroke="#5A2B00" stroke-opacity=".55" stroke-width="1.6"><ellipse class="meri" cx="50" cy="50" rx="40" ry="40"/><ellipse class="meri b" cx="50" cy="50" rx="40" ry="40"/><ellipse class="meri c" cx="50" cy="50" rx="40" ry="40"/>
-<path d="M10 50h80M16 30h68M16 70h68"/><circle cx="50" cy="50" r="40" stroke-opacity=".3"/></g>
-<ellipse cx="38" cy="30" rx="17" ry="9" fill="#fff" fill-opacity=".38" transform="rotate(-24 38 30)"/>
-<g class="sat"><circle cx="50" cy="3" r="4.2" fill="#fff"/><circle cx="50" cy="3" r="7" fill="#fff" fill-opacity=".25"/></g></svg></span></button>"""
+GLOBE = """<button id="globe" type="button" aria-label="Request access to Felixa Hermit"><span class="lab">Request access</span><span class="orb"><img src="/assets/master-dial.png" alt="" width="76" height="76"></span></button>"""
 
 MODAL = """<div id="rqm" role="dialog" aria-modal="true" aria-labelledby="rq-h"><div class="box"><button class="x" type="button" aria-label="Close">&times;</button>
 <h2 id="rq-h">Request access</h2>
@@ -36,7 +30,11 @@ MODAL = """<div id="rqm" role="dialog" aria-modal="true" aria-labelledby="rq-h">
 <div class="perks"><span>No card needed</span><span>Nothing deleted when the trial ends</span><span>Up to five devices</span></div></div></div>"""
 
 
+DECO = '<div class="deco" aria-hidden="true"><img class="dg" src="/assets/master-dial.png" alt="" width="150" height="150"><img class="dc" src="/assets/hermit-crab.webp" alt="" width="120" height="120"></div>'
+
+
 def layout(slug, title, desc, nav, body):
+    body = body.replace('<section class="phero">', '<section class="phero">' + DECO, 1)
     links = "".join(f'<a class="l{" on" if nav == k else ""}" href="/hermit/{k}/">{t}</a>' for k, t in NAV)
     canon = "/hermit/" if slug == "home" else f"/hermit/{slug}/"
     return f"""<!doctype html>
@@ -62,7 +60,7 @@ def layout(slug, title, desc, nav, body):
 <main>
 {body}
 </main>
-<section class="final"><div class="wrap rv"><h2>Catch the next conflict <span class="grad">while it is still a mood.</span></h2>
+<section class="final"><div class="wrap rv"><img class="gl" src="/assets/master-dial.png" alt="" width="120" height="120"><h2>Catch the next conflict <span class="grad">while it is still a mood.</span></h2>
 <p>Request access, bring one real chat, and watch the stages appear message by message. The trial lasts 14 days. Nothing gets deleted when it ends.</p>
 <div class="cta"><a class="btn pri" href="#access" data-request>Request access</a><a class="btn ghost" href="/hermit/buy/">See pricing</a></div></div></section>
 <footer class="foot"><div class="wrap"><div class="cols">
@@ -73,6 +71,7 @@ def layout(slug, title, desc, nav, body):
 </div><p style="margin-top:30px;font-size:14px">&copy; Felixa Health. A stage reads messages. It never judges a person.</p></div></footer>
 {GLOBE}
 {MODAL}
+<script src="/assets/master-globe.js?v={V}" defer></script>
 <script src="/assets/hermit.js?v={V}" defer></script>
 </body>
 </html>
@@ -92,6 +91,10 @@ def lighten(body):
     """Less text: no small eyebrow titles; cards, steps and lead lines keep their first sentence."""
     body = re.sub(r'<span class="eyebrow">.*?</span>\s*', '', body, flags=re.S)
     body = re.sub(r'<span class="tag"[^>]*>.*?</span>\s*', '', body, flags=re.S)
+    body = re.sub(r'<p><b>Use it when</b>.*?</p>\s*', '', body, flags=re.S)
+    body = re.sub(r'(</ul>)\s*<p>(?:(?!</p>|<a ).)*</p>', r'\1', body, flags=re.S)
+    body = re.sub(r'<ul>(.*?)</ul>', lambda m: '<ul>' + ''.join(re.findall(r'<li>.*?</li>', m.group(1), re.S)[:3]) + '</ul>', body, flags=re.S)
+    body = re.sub(r'(<div class="panel"[^>]*>(?:(?!</div>).)*?<p>)([^<]*)(</p>)', lambda m: m.group(1) + (re.split(r'(?<=[a-z0-9\)\u201d;])\.\s+(?=[A-Z&])', m.group(2), maxsplit=1)[0] if '<' not in m.group(2) else m.group(2)) + m.group(3), body, flags=re.S)
     def first(m):
         pre, txt, post = m.group(1), m.group(2), m.group(3)
         if "<" in txt: return m.group(0)
