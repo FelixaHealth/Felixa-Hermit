@@ -124,10 +124,10 @@ def _notify(subject: str, body: str, kind: str, html: str | None = None) -> None
     _mail(config.MASTER_EMAIL, subject, body, kind, html)
 
 
-def _notify_form(kind: str, subject: str, app: str, heading: str, intro: str, fields: list, button: str, url: str) -> None:
+def _notify_form(kind: str, subject: str, app: str, heading: str, intro: str, fields: list, button: str, url: str, stamp_label: str = "Received") -> None:
     """The branded notice to the master for a new form (a workspace set up in the app, or an access request): every field, and a button into Master."""
     stamp = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())
-    fields = fields + [("Received", stamp)]
+    fields = fields + [(stamp_label, stamp)]
     _notify(subject, mail_html.text(heading, intro, fields, button, url), "license_" + kind, mail_html.render(app, heading, intro, fields, button, url))
 
 
@@ -231,7 +231,10 @@ def _observe(c, lic, org_id: str, org_name: str, state: str, reason) -> None:
     if prev is None:
         return                                                  # the first time we look: nothing changed yet
     if state == "locked":
-        _event(c, "locked", org_id, f"{org_name} is locked ({reason}).", f"Hermit licence locked: {org_name}")
+        _event(c, "locked", org_id, f"{org_name} is locked ({reason}).")
+        _notify_form("locked", f"Hermit licence locked: {org_name}", "hermit", "Licence locked",
+                     f"{org_name} can no longer use Felixa Hermit. Open it in Master to extend the trial, record a payment or lift the suspension.",
+                     [("Organisation", org_name), ("Reason", str(reason or "")), ("Organisation ID", org_id)], "Open in Master", f"{config.PUBLIC_URL}/licences.html?org={org_id}", "Locked at")
     elif prev == "locked":
         _event(c, "unlocked", org_id, f"{org_name} is unlocked ({state}).", None)
     _sync_org_status(c, org_id, state)
@@ -816,5 +819,7 @@ def _admin_decide(h, c, me: str, b: dict) -> None:
     org_name = c.execute("SELECT name FROM orgs WHERE id=?", (org_id,)).fetchone()["name"]
     body = (f"Hello {r['name']},\n\nYour access to Felixa Hermit for {org_name} is approved.\nYour code: {code}\nIt is valid for {CODE_DAYS} days.\n"
             "Open the app, choose \"I have a code\" and enter it.\n")
-    _mail(r["email"], "Your Felixa Hermit access is approved", body, "license_code")
+    _mail(r["email"], "Your Felixa Hermit access is approved", body, "license_code",
+          mail_html.to_customer("Your access is approved", f"Hello {r['name']}, your access to Felixa Hermit for {org_name} is approved. Open the app, choose \u201cI have a code\u201d and enter the code below.",
+                                [("Your code", code), ("Valid for", f"{CODE_DAYS} days")], "Open Felixa Hermit", os.environ.get("HERMIT_APP_URL", "https://app.felixahealth.com").rstrip("/")))
     return h._json(200, {"request_id": rid, "status": "approved", "org_id": org_id, "code": code, "expires": exp})

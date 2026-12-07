@@ -6,7 +6,8 @@ import keys, store, mailout
 class KeysInMaster(unittest.TestCase):
     def setUp(self):
         self.sent = []
-        keys._mail = lambda to, sub, body, kind: self.sent.append((to, sub, kind))
+        self.htmls = []
+        keys._mail = lambda to, sub, body, kind, html=None: (self.sent.append((to, sub, kind)), self.htmls.append(html))
         self.org = store.create_org("Key Co " + os.urandom(3).hex(), status="Active")
 
     def test_ask_approve_add_then_everyone_gets_the_key(self):
@@ -24,6 +25,7 @@ class KeysInMaster(unittest.TestCase):
         self.assertEqual(keys.status(self.org)["services"]["youtube"], "ready")
         self.assertEqual(keys.reveal(self.org, "youtube"), "AIzaSyExampleKey1234567890")
         self.assertIn("key_ready", [s[2] for s in self.sent])               # the person who asked is told
+        self.assertTrue(all(h and "Felixa Hermit" in h for h in self.htmls)); self.assertIn("/keys.html", self.htmls[0]); self.assertIn("ana@example.com", self.htmls[0])
         self.assertEqual(keys.request(self.org, "cy@example.com", "youtube")["state"], "ready")
 
     def test_unknown_source_and_paused_organization(self):

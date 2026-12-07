@@ -47,7 +47,7 @@ class T(unittest.TestCase):
         s, d = self.call("POST", f"/api/orgs/{oid}/invites", {"email": "new-admin@example.com", "role": "admin"}, self.owner)
         self.assertEqual((s, d["emailed"]), (200, True)); self.assertTrue(d["link"].startswith("/accept.html?token="))
         m = self.sent[0]; self.assertEqual(m["To"], "new-admin@example.com"); self.assertIn("Mail Invite Co", m["Subject"])
-        self.assertIn("https://hermit.example.com" + d["link"], m.get_content()); self.assertTrue(any(a["action"] == "mail.invite" for a in store.audit_log(50)))
+        self.assertIn("https://hermit.example.com" + d["link"], m.get_body(("plain",)).get_content()); self.assertTrue(any(a["action"] == "mail.invite" for a in store.audit_log(50)))
         for k in ENV: os.environ.pop(k, None); self.sent.clear()
         s, d = self.call("POST", f"/api/orgs/{oid}/invites", {"email": "other@example.com", "role": "viewer"}, self.owner); self.assertEqual((s, d["emailed"]), (200, False)); self.assertEqual(self.sent, [])
 
@@ -86,6 +86,15 @@ class T(unittest.TestCase):
             for k, v in keep.items(): setattr(config, k, v)
             mailout.clear_outbox()
 
+    def test_customer_mails_carry_the_branded_html_with_their_button(self):
+        self.on()
+        mailer.invite("a@example.com", "Html <Co>", "/accept.html?token=t", "viewer"); mailer.reset_password("a@example.com", "/reset.html?token=r")
+        mailer.reminder("a@example.com", "Html Co", "Invite a moderator", 2, 7)
+        for m, want in zip(self.sent, ("/accept.html?token=t", "/reset.html?token=r", "Invite a moderator")):
+            h = m.get_body(("html",)).get_content()
+            self.assertIn(want, h); self.assertIn("Felixa Hermit · felixahealth.com", h); self.assertIn(want, m.get_body(("plain",)).get_content())
+        self.assertIn("Html &lt;Co&gt;", self.sent[0].get_body(("html",)).get_content()); self.assertIn("Viewer", self.sent[0].get_body(("html",)).get_content())
+
     def test_header_injection_is_not_possible(self):
         self.on(); oid = store.create_org("Evil\r\nBcc: x@y.z Co", "US")
         mailer.invite("a@example.com", "Evil\r\nBcc: x@y.z Co", "/accept.html?token=t"); m = self.sent[0]
@@ -97,7 +106,7 @@ class T(unittest.TestCase):
         store.put_owner("remind-admin@example.com", auth.hash_password(PW), None, is_owner=False)
         with store.db() as c: c.execute("INSERT OR REPLACE INTO memberships VALUES(?,?,?)", ("remind-admin@example.com", oid, "admin"))
         s, d = self.call("POST", f"/api/orgs/{oid}/remind", {}, self.owner); self.assertEqual((s, d["sent"], d["of"]), (200, 1, 1)); self.assertEqual(d["next"], "Admin signed in")
-        m = self.sent[0]; self.assertEqual(m["To"], "remind-admin@example.com"); self.assertIn("Admin signed in", m.get_content()); self.assertIn("2 of 7", m.get_content())
+        m = self.sent[0]; self.assertEqual(m["To"], "remind-admin@example.com"); self.assertIn("Admin signed in", m.get_body(("plain",)).get_content()); self.assertIn("2 of 7", m.get_body(("plain",)).get_content())
         s, d = self.call("POST", f"/api/orgs/{oid}/remind", {}, self.owner); self.assertEqual(s, 429)                      # once a day
         s, _ = self.call("POST", f"/api/orgs/{oid}/remind", {}); self.assertIn(s, (401, 403, 404))                          # owner only
         for k in ENV: os.environ.pop(k, None)

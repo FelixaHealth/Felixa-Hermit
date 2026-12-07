@@ -607,6 +607,20 @@ class Notices(Base):
         rid = next(e["text"] for e in self.events() if e["kind"] == "request").split("Request ")[1][:10]
         for v in ("Zed &amp; Co", "zed@example.com", "50 staff", rid, "phantom-logo.png", f"/licences.html?req={rid}", "Review in Master"): self.assertIn(v, html2)
 
+    def test_the_code_mail_and_the_lock_notice_are_branded_too(self):
+        sent, real = [], mailer.send
+        mailer.send = lambda to, subject, body, kind="notice", html=None: sent.append((to, subject, html)) or "ok"
+        try:
+            s, r, _ = self.call("POST", "/api/license/request", {"name": "Bo", "email": "bo@example.com", "org_name": "Bo Co"})
+            s, d, _ = self.call("POST", "/api/license/admin/requests/decide", {"request_id": r["request_id"], "decision": "approve"}, headers=self.owner()); self.assertEqual(s, 200, d)
+            o = self.signup(name="Lock Co"); self.status(o["token"]); self.admin_set(o["org_id"], suspended=True); self.status(o["token"])
+        finally:
+            mailer.send = real
+        code = next(m for m in sent if m[0] == "bo@example.com")
+        self.assertIn(d["code"], code[2]); self.assertIn("Felixa Hermit · felixahealth.com", code[2])
+        lock = next(m for m in sent if m[1] == "Hermit licence locked: Lock Co")
+        self.assertIn(f"/licences.html?org={o['org_id']}", lock[2]); self.assertIn("Locked at", lock[2])
+
     def test_no_text_of_a_chat_can_be_sent(self):
         d = self.signup(); s, r, _ = self.use(d["token"], 1, ref="r", messages=[{"who": "A", "text": "secret words"}])
         with L._db() as c: dump = json.dumps([[tuple(x) for x in c.execute("SELECT * FROM " + t)] for t in ("lic_use", "lic_events", "lic_requests", "lic_installs", "licenses")])
