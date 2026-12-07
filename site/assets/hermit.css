@@ -921,3 +921,4 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
 .pv-sh{width:250px!important;height:292px;top:0;left:50%;margin-left:-125px}
 .pv-r{min-height:360px}.pv-r img{margin-top:120px;width:min(70%,300px)}
 @media(max-width:560px){.pv-sh{width:190px!important;height:222px;margin-left:-95px}.pv-r{min-height:290px}.pv-r img{margin-top:90px;width:60%}}
+.pcard{cursor:default}.pcard:hover{box-shadow:none;border-color:rgba(226,182,90,.5)}
