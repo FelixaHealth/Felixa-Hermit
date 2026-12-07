@@ -1223,3 +1223,9 @@ dialog.gd::backdrop{background:rgba(0,0,0,.72)}
 .foot .fb{justify-content:flex-start;gap:20px}.foot .fb .pwr{margin-top:0}.foot .pwr img{height:64px}.fph img{width:80px;height:80px}.sp-pt{line-height:1.55}.sp-pt b{color:#E2B65A;font-weight:700}
 
 .gd-b p.gp{margin:10px 0;max-width:none;width:auto}.gd-b .btn{white-space:nowrap;width:auto}.gd-b{min-width:0}
+
+.foot .fdl{display:flex;gap:16px;flex-wrap:wrap;margin-top:30px}
+.foot a.fd{display:flex;align-items:center;gap:16px;padding:12px 20px 12px 14px;border:1px solid rgba(226,182,90,.35);border-radius:16px;background:rgba(226,182,90,.05);color:var(--ink);text-decoration:none}
+.foot a.fd:hover{border-color:#E2B65A;background:rgba(226,182,90,.1)}
+.fd img{width:72px;height:auto;max-height:76px;object-fit:contain;flex:none}
+.fd span{display:flex;flex-direction:column;gap:3px}.fd b{font-size:18px}.fd i{font-style:normal;color:var(--ink2);font-size:15px;max-width:26ch}
