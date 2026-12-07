@@ -863,3 +863,5 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
 .hm-sg{display:flex;gap:10px;align-items:flex-start;margin-top:6px;padding:10px 12px;border-radius:12px;border:1px solid rgba(226,182,90,.4);background:rgba(226,182,90,.09);opacity:0;transform:translateY(6px);transition:opacity .6s,transform .6s}
 .hm-sg.in{opacity:1;transform:none}.hm-sg img{border-radius:50%;flex:none}.hm-sg b{display:block;font-size:13px;color:#F2CE7B;margin-bottom:2px}.hm-sg span{font-size:12.5px;line-height:1.4;color:var(--ink2)}
 @media(prefers-reduced-motion:reduce){.hm-sg{transition:none}}
+@media(min-width:861px){.hero h1{font-size:4.7vw;line-height:1.1;max-width:13.5em}}
+@media(min-width:861px){.hero h1{font-size:4.4vw}}
