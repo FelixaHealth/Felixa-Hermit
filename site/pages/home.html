@@ -49,7 +49,7 @@
   <div class="sec-h rv"><span class="eyebrow">Inside the app</span><h2>Everything a team needs to read a conversation.</h2></div>
   <div class="grid g3">
     <a class="card rv v3" href="/hermit/features/#radar"><div class="viz shot"><img src="/assets/app-radar.webp" alt="" loading="lazy"></div><h3>Radar</h3><p>Follow a live chat and watch the group stage move in real time, with each person's own stage underneath.</p></a>
-    <a class="card rv d1 v3" href="/hermit/features/#patterns"><div class="viz shot"><img src="/assets/app-patterns.webp" alt="" loading="lazy"></div><h3>Pattern Map</h3><p>39 named behaviour patterns, each with a step-by-step diagram, a plain explanation and a question to ask.</p></a>
+    <a class="card rv d1 v3" href="#try-patterns"><div class="viz shot"><img src="/assets/app-patterns.webp" alt="" loading="lazy"></div><h3>Pattern Map</h3><p>39 named behaviour patterns, each with a step-by-step diagram, a plain explanation and a question to ask.</p></a>
     <a class="card rv d2 v3" href="/hermit/features/#stage"><div class="viz shot"><img src="/assets/app-stage.webp" alt="" loading="lazy"></div><h3>Stage charts and Traction</h3><p>See one exchange message by message, then the whole chat in stretches of five.</p></a>
     <a class="card rv v3" href="/hermit/features/#profiles"><div class="viz shot"><img src="/assets/app-profiles.webp" alt="" loading="lazy"></div><h3>Profiles</h3><p>One card per person: their stage, the wording they used and the roles they play in each pattern.</p></a>
     <a class="card rv d1 v3" href="/hermit/features/#chat"><div class="viz shot"><img src="/assets/app-chat.webp" alt="" loading="lazy"></div><h3>Felixa Chat</h3><p>Ask questions about your results in plain words, and get answers that point you to what to check.</p></a>
@@ -57,6 +57,12 @@
   </div>
   <div class="cta" style="justify-content:center;margin-top:34px"><a class="btn ghost" href="/hermit/features/">Explore every feature</a></div>
 </div></section>
+
+<section id="try-patterns"><div class="wrap">
+  <div class="sec-h rv"><h2>Try the Pattern Map.</h2><p class="lead">Click any pattern to see who played which role, and where.</p></div>
+  <div class="pmframe rv" id="pmf"><img src="/assets/app-patterns.webp" alt="" loading="lazy"><button class="btn" id="pmgo" type="button">Open the live Pattern Map</button></div>
+</div></section>
+<script>(function(){var b=document.getElementById('pmgo'),f=document.getElementById('pmf');if(!b)return;function open(){var i=document.createElement('iframe');i.src='/hermit/demo/patterns/';i.title='Pattern Map demo';i.setAttribute('loading','lazy');f.innerHTML='';f.appendChild(i);f.classList.add('live');}b.addEventListener('click',open);if(location.hash==='#try-patterns')setTimeout(open,600);document.querySelectorAll('a[href="#try-patterns"]').forEach(function(a){a.addEventListener('click',function(){setTimeout(open,500)})});})();</script>
 
 <section><div class="wrap">
   <div class="sec-h rv"><span class="eyebrow">The escalation model</span><h2>Three models. <span class="grad">One shared scale.</span></h2>
