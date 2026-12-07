@@ -82,6 +82,7 @@ def layout(slug, title, desc, nav, body):
 {MODAL}
 <script src="/assets/globe3d.js?v={V}" defer></script>
 <script src="/assets/hermit.js?v={V}" defer></script>
+<script src="/assets/guide.js?v={V}" defer></script>
 </body>
 </html>
 """

@@ -1248,3 +1248,6 @@ dialog.gd::backdrop{background:rgba(0,0,0,.72)}
 .nav .links a.hm{display:inline-flex;align-items:center;padding:8px 10px}.nav .links a.hm:hover{color:#E2B65A}
 .nav .links a.hm{margin-left:auto}.nav .links a.hm+a{margin-left:0}@media(max-width:860px){.nav .links a.hm{margin-left:0}}
 .nav .links a.hm{width:auto;flex:none;margin-left:auto}.nav .links a.hm svg{width:22px;height:22px;flex:none;display:block}
+.gd-box{border:1px solid rgba(226,182,90,.45);border-radius:20px;background:#0b0a0e;overflow:hidden}
+.gd-box .gd-n .btn[disabled]{opacity:.45;cursor:not-allowed}
+.gd-b kbd{border:1px solid var(--line2);border-radius:6px;padding:1px 6px;font-size:.9em}
