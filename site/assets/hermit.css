@@ -990,3 +990,19 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
  .hero-fx svg{opacity:.9}
 }
 @media(min-width:861px){.hm-win{transform:perspective(1000px) rotateX(5deg) rotateY(-22deg) rotateZ(1.5deg)!important}}
+
+/* hero v4: readability first. Monitor fills its half; no overlays on the screen */
+.hm-win::before{display:none!important;content:none!important}
+.hm-crab-rf,.hm-shadow{display:none!important}
+@media(min-width:861px){
+ .hero .wrap{grid-template-columns:1fr 1fr;gap:2vw;padding-right:2vw}
+ .hm{margin-left:0;width:100%}
+ .hm-sc{width:700px;transform-origin:0 0;filter:none;opacity:1}
+ .hm-win{transform:perspective(1800px) rotateY(-4deg) rotateX(0deg) rotateZ(-2deg)!important;transform-origin:center;opacity:1;filter:none;
+  box-shadow:0 40px 50px -34px #000,0 0 22px -8px rgba(255,190,70,.3),inset 0 1px 0 rgba(255,244,210,.8)}
+ .hm-win *{filter:none;mix-blend-mode:normal}
+ .hm-shadow{display:block!important}
+ .hm-floor{opacity:.6;filter:blur(16px)}
+}
+@media(min-width:861px){.hero h1{max-width:8.9em}}
+@media(min-width:861px){.hm-win{transform:none!important}}

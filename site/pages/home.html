@@ -4,7 +4,7 @@
   <div class="rv">
     <h1>See the early signs of conflict to <span class="grad">keep the peace.</span></h1>
     <p class="lead">Hermit reads conversations, identifies early signs of tension, and helps people intervene before escalation.</p>
-    <div class="cta"><a class="btn pri" href="#access" data-request>Waiting List</a></div>
+    <div class="cta"><a class="btn pri" href="#access" data-request>Free Trial</a></div>
   </div>
   <div class="hm rv d2" id="hm" aria-hidden="true">
     <div class="hm-sc"><div class="hm-win">
@@ -99,9 +99,9 @@ await sl(5200)}}
 function solve(A,b){var n=b.length,i,j,k,m;for(i=0;i<n;i++){m=i;for(j=i+1;j<n;j++)if(Math.abs(A[j][i])>Math.abs(A[m][i]))m=j;var t=A[i];A[i]=A[m];A[m]=t;t=b[i];b[i]=b[m];b[m]=t;for(j=i+1;j<n;j++){var f=A[j][i]/A[i][i];for(k=i;k<n;k++)A[j][k]-=f*A[i][k];b[j]-=f*b[i]}}var x=[];for(i=n-1;i>=0;i--){var v=b[i];for(j=i+1;j<n;j++)v-=A[i][j]*x[j];x[i]=v/A[i][i]}return x}
 function quad(w,h,q){var A=[],b=[],i,x,y,X,Y;for(i=0;i<4;i++){x=[0,w,w,0][i];y=[0,0,h,h][i];X=q[i][0];Y=q[i][1];A.push([x,y,1,0,0,0,-x*X,-y*X]);b.push(X);A.push([0,0,0,x,y,1,-x*Y,-y*Y]);b.push(Y)}var c=solve(A,b);return 'matrix3d('+[c[0],c[3],0,c[6],c[1],c[4],0,c[7],0,0,1,0,c[2],c[5],0,1].join(',')+')'}
 function fit(){var sc=el.querySelector('.hm-sc'),cr=el.querySelector('.hm-crab');if(innerWidth<=860){sc.style.transform='';el.style.height='';el.querySelectorAll('.hm-crab,.hm-shadow,.hm-floor').forEach(function(c){c.style.cssText=''});return}
-var f=el.clientWidth/776,w=700,h=sc.offsetHeight,Q=[[23,56],[756,0],[755,553],[0,515]].map(function(p){return[p[0]*f+8*f,p[1]*f]});sc.style.transform='translate('+(120*f)+'px,'+(50*f)+'px) scale('+(f*.84)+')';
-var cf=el.querySelector('.hm-crab:not(.hm-crab-rf)'),rf=el.querySelector('.hm-crab-rf'),sh=el.querySelector('.hm-shadow'),fl=el.querySelector('.hm-floor');if(cf){var cx=(18*f),cy=(520*f),cw=215*f;[cf,rf].forEach(function(c){c.style.left=cx+'px';c.style.width=cw+'px';c.style.bottom='auto'});cf.style.top=cy+'px';rf.style.top=(cy+cw*.36)+'px';sh.style.cssText='left:'+(cx+cw*.1)+'px;top:'+(cy+cw*.72)+'px;width:'+(cw*.8)+'px;height:'+(cw*.08)+'px';fl.style.cssText='left:'+(cx-cw*.05)+'px;top:'+(cy+cw*.6)+'px;width:'+(cw*1.1)+'px;height:'+(cw*.3)+'px'}
-el.style.height=(800*f)+'px'}
+var W=el.clientWidth,f=W/700,h=sc.offsetHeight,H=h*f;sc.style.transform='scale('+f+')';
+var cf=el.querySelector('.hm-crab:not(.hm-crab-rf)'),sh=el.querySelector('.hm-shadow'),fl=el.querySelector('.hm-floor');if(cf){var cw=.27*W,cx=-.075*W,cy=H+.035*W-.75*cw;cf.style.left=cx+'px';cf.style.width=cw+'px';cf.style.bottom='auto';cf.style.top=cy+'px';sh.style.cssText='left:'+(cx+cw*.12)+'px;top:'+(cy+cw*.72)+'px;width:'+(cw*.76)+'px;height:'+(cw*.07)+'px';fl.style.cssText='left:'+(cx-cw*.02)+'px;top:'+(cy+cw*.62)+'px;width:'+(cw*1.04)+'px;height:'+(cw*.26)+'px'}
+el.style.height=(H+.12*W)+'px'}
 fit();addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(el);
 if(reduce||!('IntersectionObserver' in window)){fin()}else{reset();new IntersectionObserver(function(e,o){if(e[0].isIntersecting){o.disconnect();loop()}},{threshold:.25}).observe(el)}
 })();</script>
