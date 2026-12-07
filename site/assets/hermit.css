@@ -408,11 +408,11 @@ details.faq div{padding:0 24px 20px;color:var(--ink2)}
 @media(max-width:860px){.v3{transform:none!important}.v3 .viz{transform:none}}
 @media(prefers-reduced-motion:reduce){.viz *{animation:none!important}}
 @keyframes galaxy{to{rotate:360deg}}
-#globe .orb img,.final .gl{animation:galaxy 50s linear infinite;border-radius:50%;filter:drop-shadow(0 0 16px rgba(255,154,31,.6))}
+#globe .orb img,.final .gl{animation:galaxy 50s linear infinite;border-radius:50%;filter:drop-shadow(0 0 10px rgba(255,154,31,.35))}
 .final .gl{animation:galaxy 60s linear infinite,float 6s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){#globe .orb img,.final .gl{animation:none}}
 /* the turning galaxy globe */
-canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 16px rgba(255,154,31,.6))}
+canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba(255,154,31,.35))}
 #globe .orb canvas{width:76px;height:76px}
 @media(max-width:560px){#globe .orb canvas{width:64px;height:64px}}
 .final canvas.gl{width:130px;height:130px;margin:0 auto 14px;animation:float 6s ease-in-out infinite}
