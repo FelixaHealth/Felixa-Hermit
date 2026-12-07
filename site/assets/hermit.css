@@ -1081,3 +1081,24 @@ section{padding:44px 0}
 .hero{padding-bottom:1vw!important}
 @media(max-width:760px){section{padding:30px 0}}
 .hero{padding-bottom:3vw!important}
+
+/* privacy hero redesign: compact, aligned, two balanced columns */
+@media(min-width:901px){
+ .pv-hero{padding:36px 0 8px}
+ .pv-hero .wrap{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:center;padding-left:22px;padding-right:22px}
+ .pv-hero h1{font-size:clamp(34px,3.6vw,52px)!important;line-height:1.1}
+ .pv-bar{margin:18px 0 20px}
+ .pv-hero .lead{max-width:30em;margin:0}
+ .pv-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px;max-width:640px}
+ .pv-pills span{padding:12px 14px;gap:10px;height:100%}
+ .pv-pills em{font-size:14px}
+ .pv-r{min-height:0;height:340px;display:block}
+ .pv-r .pv-sh{width:230px!important;height:auto;left:50%;margin-left:-115px!important;top:0}
+ .pv-r img{position:absolute;left:50%;top:120px;margin:0 0 0 -150px;width:300px}
+ .pv-hero .wrap::after{display:none}
+}
+@media(min-width:901px){
+ .pv-hero{padding-top:56px;padding-bottom:20px}
+ .pv-r .pv-sh{left:auto;right:35px;margin-left:0!important}
+ .pv-r img{left:auto;right:0;margin:0}
+}
