@@ -66,7 +66,7 @@ def layout(slug, title, desc, nav, body):
 <canvas id="bgfx" aria-hidden="true"></canvas><div class="progress" aria-hidden="true"></div>
 <header class="nav"><div class="wrap"><a class="brand" href="/hermit/" aria-label="Felixa Hermit, home"><img src="/assets/hermit-crab.webp?v={V}" alt="" width="40" height="40"></a>
 <button class="burger" type="button" aria-label="Menu" aria-expanded="false">&#9776;</button>
-<nav class="links" aria-label="Main">{links}<a class="l" href="/hermit/app/">Open the app</a></nav></div></header>
+<nav class="links" aria-label="Main">{links}<a class="l open" href="/hermit/app/">Open the app</a></nav></div></header>
 <main>
 {body}
 </main>
