@@ -66,7 +66,7 @@ def layout(slug, title, desc, nav, body):
 <canvas id="bgfx" aria-hidden="true"></canvas><div class="progress" aria-hidden="true"></div>
 <header class="nav"><div class="wrap"><a class="brand" href="/hermit/" aria-label="Felixa Hermit, home"><img class="bcr" src="/assets/hermit-crab.webp?v={V}" alt="" width="64" height="64"><img class="bwi" src="/assets/hermit-wordmark.webp?v={V}" alt="Felixa Hermit" width="485" height="130"></a>
 <button class="burger" type="button" aria-label="Menu" aria-expanded="false">&#9776;</button>
-<nav class="links" aria-label="Main">{links}<a class="l open" href="/hermit/app/">Open the app</a></nav></div></header>
+<nav class="links" aria-label="Main">{links}<a class="l" href="/hermit/app/?install=1">Download the app</a><a class="l open" href="/hermit/app/">Open the app</a></nav></div></header>
 <main>
 {body}
 </main>
@@ -74,7 +74,7 @@ def layout(slug, title, desc, nav, body):
 <p>Try Hermit free for 14 days, with no card. Request access, bring one real chat, and watch the stages appear message by message.</p>
 <div class="cta"><a class="btn pri" href="#access" data-request>Request access</a><a class="btn ghost" href="/hermit/buy/">See pricing</a></div></div></section>
 <footer class="foot"><div class="wrap"><div class="cols">
-<div><h4>Product</h4><a href="/hermit/buy/">Pricing</a><a href="/hermit/app/">Open the app</a></div>
+<div><h4>Product</h4><a href="/hermit/buy/">Pricing</a><a href="/hermit/app/?install=1">Download the app</a><a href="/hermit/app/">Open the app</a></div>
 <div><h4>Learn</h4><a href="/hermit/library/">Library</a><a href="/hermit/privacy/">Privacy</a></div>
 <div><h4>Felixa</h4><a href="#access" data-request>Request access</a><a href="/hermit/buy/">Talk to us</a><a href="https://www.drewabio.com/" target="_blank" rel="noopener">About the CEO</a></div>
 </div><a class="pwr" href="https://www.felixagaming.com/" target="_blank" rel="noopener"><img src="/assets/felixa-logo.webp?v={V}" alt="Felixa" width="44" height="66"><span>Powered by Felixa</span></a>
