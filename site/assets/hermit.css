@@ -492,3 +492,20 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
 .cwin[data-ph=fix] .mrd2{transform:translate(0,0)}
 @media(prefers-reduced-motion:reduce){.mrs{animation:none}}
 @media(max-width:640px){.cwin .rdrow{grid-template-columns:84px 1fr}.mrd{width:84px;height:84px}}
+
+/* Bring a chat: upload text, upload voice, transcribe, green Ready (16 s loop) */
+.viz-up2 svg{height:104px!important;width:auto}
+.viz-up2 .u-doc{animation:updoc 16s ease-in-out infinite}
+.viz-up2 .u-wav{animation:upwav 16s ease-in-out infinite}
+.viz-up2 .u-text path{stroke-dasharray:44;animation:uptxt 16s ease-in-out infinite;stroke-dashoffset:44}
+.viz-up2 .u-text .l2{animation-delay:.5s}.viz-up2 .u-text .l3{animation-delay:1s}.viz-up2 .u-text .l4{animation-delay:1.5s}
+.viz-up2 .u-tr{animation:uptr 16s ease-in-out infinite}
+.viz-up2 .u-ready{animation:upready 16s ease-in-out infinite;opacity:0}
+.viz-up2 .u-ready .halo{animation:uphalo 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes updoc{0%{transform:translate(0,4px);opacity:0}6%{transform:translate(0,4px);opacity:1}22%{transform:translate(0,40px);opacity:1}28%,100%{transform:translate(0,46px);opacity:0}}
+@keyframes upwav{0%,26%{transform:translate(0,4px);opacity:0}32%{transform:translate(0,4px);opacity:1}48%{transform:translate(0,40px);opacity:1}54%,100%{transform:translate(0,46px);opacity:0}}
+@keyframes uptxt{0%,52%{stroke-dashoffset:44;opacity:1}72%,90%{stroke-dashoffset:0;opacity:1}96%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes uptr{0%,52%{opacity:0}56%,72%{opacity:1}76%,100%{opacity:0}}
+@keyframes upready{0%,74%{opacity:0;transform:translateY(4px)}80%,92%{opacity:1;transform:none}98%,100%{opacity:0}}
+@keyframes uphalo{from{transform:scale(1);opacity:.9}to{transform:scale(3);opacity:0}}
+@media(prefers-reduced-motion:reduce){.viz-up2 *{animation:none!important}.viz-up2 .u-ready{opacity:1}.viz-up2 .u-text path{stroke-dashoffset:0}}
