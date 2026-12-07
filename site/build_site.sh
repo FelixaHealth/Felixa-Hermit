@@ -6,7 +6,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; root="$(dirname "$here")"
 master=""; if [ "${1:-}" = "--master" ]; then master="${2:?--master needs an address}"; shift 2; fi
 out="${1:-_www}"
 rm -rf "$out"; mkdir -p "$out/assets" "$out/hermit"
-cp "$here"/assets/* "$out/assets/"
+cp -r "$here"/assets/* "$out/assets/"
 python3 "$here/build_pages.py" "$out"
 if [ -n "$master" ]; then
   python3 - "$out/hermit" "$master" <<'PY'

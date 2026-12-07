@@ -11,8 +11,8 @@ Usage: python3 build_pages.py OUT_FOLDER   (OUT_FOLDER/hermit/... is written)
 import html, json, os, re, sys, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-V = "20261206a"
-NAV = [("escalation", "Escalation model"), ("features", "Features"), ("library", "Library"), ("blog", "Blog"), ("buy", "Buy")]
+V = "20261206b"
+NAV = [("escalation", "Escalation model"), ("features", "Features"), ("research", "Research"), ("privacy", "Privacy"), ("library", "Library"), ("blog", "Blog"), ("buy", "Buy")]
 
 GLOBE = """<button id="globe" type="button" aria-label="Request access to Felixa Hermit"><span class="lab">Request access</span><span class="orb"><svg viewBox="0 0 100 100" aria-hidden="true">
 <defs><radialGradient id="gb" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#FFF1A6"/><stop offset=".45" stop-color="#FFC83A"/><stop offset="1" stop-color="#C85A08"/></radialGradient><clipPath id="gc"><circle cx="50" cy="50" r="40"/></clipPath></defs>
@@ -68,7 +68,7 @@ def layout(slug, title, desc, nav, body):
 <footer class="foot"><div class="wrap"><div class="cols">
 <div><a class="brand" href="/hermit/" style="padding:0"><img src="/assets/hermit-crab.webp?v={V}" alt="" width="40" height="40"><span>Felixa Hermit</span></a><p style="margin-top:14px;max-width:26em">Hermit reads the movement of a conversation and shows the patterns that come before conflict. People decide what to do with what it shows.</p></div>
 <div><h4>Product</h4><a href="/hermit/escalation/">Escalation model</a><a href="/hermit/features/">Features</a><a href="/hermit/buy/">Pricing</a><a href="/hermit/app/">Open the app</a></div>
-<div><h4>Learn</h4><a href="/hermit/library/">Library</a><a href="/hermit/blog/">Blog</a><a href="/hermit/features/#faq">FAQ</a></div>
+<div><h4>Learn</h4><a href="/hermit/library/">Library</a><a href="/hermit/blog/">Blog</a><a href="/hermit/research/">Research</a><a href="/hermit/privacy/">Privacy</a><a href="/hermit/features/#faq">FAQ</a></div>
 <div><h4>Felixa</h4><a href="#access" data-request>Request access</a><a href="/hermit/buy/">Talk to us</a></div>
 </div><p style="margin-top:30px;font-size:14px">&copy; Felixa Health. A stage reads messages. It never judges a person.</p></div></footer>
 {GLOBE}

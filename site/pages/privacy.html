@@ -1,0 +1,63 @@
+<!--slug: privacy--><!--title: Privacy and confidentiality: what happens to your chat | Felixa Hermit--><!--desc: Follow one chat through Hermit from upload to deletion. What Hermit reads, what it keeps, what Felixa receives, what leaves for the AI reader, and how sharing for training stays your choice.--><!--nav: privacy-->
+<section class="phero"><div class="wrap rv"><span class="eyebrow">Privacy and confidentiality</span><h1>Your chat is read once. <span class="grad">The words are not kept.</span></h1>
+<p class="lead">People share their most heated conversations with Hermit, so privacy has to be a design rule and not a promise on a page. Follow one chat from upload to deletion and see exactly what happens at each step.</p>
+<div class="badges"><span class="badge">Upload deleted after reading</span><span class="badge">Felixa receives counts, never chat text</span><span class="badge">Sharing for training is your choice</span></div></div></section>
+
+<section style="padding-top:34px"><div class="wrap">
+  <div class="sec-h rv"><span class="eyebrow">The journey of one chat</span><h2>Four moments. One answer at each.</h2></div>
+  <div data-tabs class="rv">
+    <div class="tabs" role="tablist" aria-label="Journey of a chat">
+      <button class="tab" role="tab" data-k="p1" aria-selected="true">1 &middot; You upload</button><button class="tab" role="tab" data-k="p2" aria-selected="false">2 &middot; Hermit reads</button><button class="tab" role="tab" data-k="p3" aria-selected="false">3 &middot; Result and deletion</button><button class="tab" role="tab" data-k="p4" aria-selected="false">4 &middot; What Felixa sees</button>
+    </div>
+    <div class="panel-box">
+      <div class="panel" id="p1"><span class="tag">You decide</span><h2 style="font-size:30px">Hermit reads only what you hand it.</h2>
+      <p>Hermit works on a chat file you choose, such as a WhatsApp or Discord export, or on a live chat you connect yourself. It has no way to browse your accounts, your contacts or your other chats. If you never give it a chat, it never sees one.</p>
+      <ul><li>One chat at a time, chosen by you.</li><li>No access to contacts, files or other conversations.</li><li>Sign-in uses an access code or passkey, so strangers cannot open your organisation's Hermit.</li></ul></div>
+      <div class="panel" id="p2"><span class="tag">Reading</span><h2 style="font-size:30px">The analysis runs on the message text, then stops.</h2>
+      <p>The engine measures how the conversation moves: who answers whom, where pressure builds, which patterns appear. Your organisation picks the engine. The rule-based engine runs on Felixa's own server. The AI reader sends message text to an AI provider so it can read tone, and Hermit replaces the names written inside the messages before that text leaves.</p>
+      <ul><li>Hermit swaps sender labels and names inside message text for stand-ins such as P1 and P2.</li><li>The replacement follows fixed rules plus a name list, so a rare nickname can slip through. We call this pseudonymisation and we never call it anonymisation.</li><li>Pick the rule-based engine when a chat must never leave Felixa's server.</li></ul></div>
+      <div class="panel" id="p3"><span class="tag">Result</span><h2 style="font-size:30px">You get the result. The upload is deleted.</h2>
+      <p>Hermit shows the stage chart, the patterns found and the flags, then deletes your uploaded file. What stays is what you need to look at the result again: the findings of the run, kept in your organisation's space, and a count of messages read.</p>
+      <ul><li>The original upload is deleted after reading.</li><li>Your results stay in your organisation's workspace until you remove them.</li><li>Every flag links back to the wording behind it, so you can check Hermit's reasoning.</li></ul></div>
+      <div class="panel" id="p4"><span class="tag">Felixa</span><h2 style="font-size:30px">Felixa sees numbers, not conversations.</h2>
+      <p>Felixa's dashboard receives usage counts to run licences and limits: how many messages were read, which service ran, and when. Chat text is never part of that report. Access requests, approvals and keys are handled in the same dashboard, with an audit log of who approved what.</p>
+      <ul><li>Counts only: messages read, runs, devices.</li><li>Keys for sources such as YouTube are kept encrypted in Master and are never shown to users.</li><li>Every approval and key change is logged.</li></ul></div>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sec-h rv"><span class="eyebrow">At a glance</span><h2>What stays, what goes, what is yours to choose.</h2></div>
+  <div class="grid g3">
+    <div class="card rv"><span class="tag" style="background:rgba(95,211,154,.12);color:var(--ok)">Deleted</span><h3>Your uploaded chat file</h3><p>Removed after Hermit reads it. The words of your chat are not stored as a record.</p></div>
+    <div class="card rv d1"><span class="tag">Kept for you</span><h3>Your results and settings</h3><p>Stage charts, patterns and flags stay in your organisation's workspace so you can reopen them. Nothing is deleted when a trial ends.</p></div>
+    <div class="card rv d2"><span class="tag">Felixa receives</span><h3>Usage counts</h3><p>Messages read, runs and devices, so licences and limits work. Never the text.</p></div>
+    <div class="card rv"><span class="tag">Leaves with your choice</span><h3>Text for the AI reader</h3><p>Only when your organisation picks the AI reader. Names inside messages are replaced first. Pick the rule-based engine to keep everything on Felixa's server.</p></div>
+    <div class="card rv d1"><span class="tag">Optional</span><h3>Sharing a chat for training</h3><p>Off until you switch it on, and only for chats you tick one by one. See the section below.</p></div>
+    <div class="card rv d2"><span class="tag">Always</span><h3>A person makes the call</h3><p>Hermit points to where to look. It never delivers a verdict on a person and never bans anyone.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="panel-box rv" style="display:grid;grid-template-columns:1fr 1fr;gap:34px" id="share">
+    <div><span class="eyebrow">Helping Hermit learn</span><h2 style="font-size:32px">Sharing is optional, specific and reversible.</h2>
+    <p>Hermit works the same when you say no. If you want to help it improve, you can share chats you choose, one at a time, each time you tick a box and press Share. Nothing is sent before that.</p>
+    <p>Before a shared chat is stored, Hermit replaces speaker labels and names in the text, and masks e-mail addresses, phone numbers, links and @handles. Only a small group of invited raters, who agreed in writing to confidentiality, and the master of the system can see it. It is not sold, not published and not sent to advertising or analytics services.</p></div>
+    <div><ul style="list-style:none;padding:0;margin:0">
+      <li style="padding:10px 0;border-bottom:1px solid var(--line)"><b style="color:var(--ink)">You can take it back.</b><br><span style="color:var(--ink2)">&ldquo;Stop sharing and delete what I shared&rdquo; in Settings removes the stored chats, the selected pieces and the ratings.</span></li>
+      <li style="padding:10px 0;border-bottom:1px solid var(--line)"><b style="color:var(--ink)">One honest limit.</b><br><span style="color:var(--ink2)">If a model was already trained with your material, it cannot be un-trained. Deleting removes the stored text and not what a trained model may have learned.</span></li>
+      <li style="padding:10px 0;border-bottom:1px solid var(--line)"><b style="color:var(--ink)">Not anonymous.</b><br><span style="color:var(--ink2)">Someone who knows the people in a chat could recognise them from a place, an event or a job. Do not share a chat where that would hurt.</span></li>
+      <li style="padding:10px 0"><b style="color:var(--ink)">Please do not share.</b><br><span style="color:var(--ink2)">Chats that involve children, or chats you have no right to share. The app asks you to confirm this every time.</span></li></ul></div>
+  </div>
+  <style>@media(max-width:820px){#share{grid-template-columns:1fr!important}}</style>
+</div></section>
+
+<section><div class="wrap narrow">
+  <div class="sec-h rv"><span class="eyebrow">Straight answers</span><h2>The questions people ask first.</h2></div>
+  <details class="faq rv"><summary>Does Hermit store my chat?</summary><div>Hermit deletes the uploaded file after reading it and keeps the results of the run for you. Felixa keeps counts of what was read, never the words.</div></details>
+  <details class="faq rv"><summary>Can Felixa staff read my conversations?</summary><div>The usage report that reaches Felixa holds counts and no chat text. Chats reach Felixa's storage only when you choose to share one for training.</div></details>
+  <details class="faq rv"><summary>Does my chat go to an outside AI?</summary><div>Only when your organisation selects the AI reader. Then Hermit replaces names in the message text before it leaves. The rule-based engine runs on Felixa's own server.</div></details>
+  <details class="faq rv"><summary>Is the replacement of names perfect?</summary><div>No. Rules and a name list catch most names. A nickname that does not look like a name can slip through, which is why we call it pseudonymisation and give you the choice of engine.</div></details>
+  <details class="faq rv"><summary>Who can open my organisation's Hermit?</summary><div>People with your organisation's access code or passkey, after the Felixa team approved the request. The code is for your team only.</div></details>
+  <p class="hint" style="margin-top:18px">This page describes how Hermit works today. A legal privacy notice and terms for your region come with your plan.</p>
+</div></section>

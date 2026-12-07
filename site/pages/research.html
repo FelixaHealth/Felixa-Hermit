@@ -1,0 +1,83 @@
+<!--slug: research--><!--title: Research: how Hermit was measured against trained human raters | Felixa Hermit--><!--desc: Our peer-reviewed-style calibration study compared an AI detection system with four trained human raters on 209 comments and 13 behavioural attributes. Strong agreement (r = .93, ICC = .92), and an honest map of where humans must stay in the loop.--><!--nav: research-->
+<section class="phero"><div class="wrap rv"><span class="eyebrow">Research</span><h1>Built on research. <span class="grad">Measured against people.</span></h1>
+<p class="lead">Hermit began as a research question: can an AI read the emotional tone of a conversation the way trained humans do, and where does it fall short? We tested it, published the answer, and designed Hermit around what we found.</p>
+<div class="badges"><span class="badge">Presented at international conferences</span><span class="badge">Poster awarded by the Ontario Psychological Association</span></div>
+<div class="cta"><a class="btn pri" href="/assets/library/Human-AI-Agreement-in-Online-Emotional-Tone-Assessment.pdf">Read the paper (PDF)</a><a class="btn ghost" href="#numbers">See the numbers &darr;</a></div></div></section>
+
+<section id="numbers" style="padding-top:34px"><div class="wrap">
+  <div class="sec-h rv"><span class="eyebrow">The study</span><h2>Human&ndash;AI Agreement in Online Emotional Tone Assessment</h2>
+  <p class="lead">A preliminary calibration study. Four trained raters and an AI detection system built on GPT-4o scored the same 209 YouTube comments, independently, on 13 emotional and behavioural attributes grouped into Friendly, Tense and Toxic.</p></div>
+  <div class="stats">
+    <div class="stat rv"><b data-to="209">0</b><span>comments scored, from two contrasting videos</span></div>
+    <div class="stat rv d1"><b data-to="13">0</b><span>attributes across Friendly, Tense and Toxic</span></div>
+    <div class="stat rv d2"><b>r&nbsp;=&nbsp;.93</b><span>overall agreement, humans and AI (ICC&nbsp;=&nbsp;.92)</span></div>
+    <div class="stat rv d3"><b data-to="4">0</b><span>trained, independent human raters</span></div>
+  </div>
+  <p class="hint rv" style="margin-top:14px">Agreement means the AI and the human raters found the same behaviours at similar rates. It measures how closely they match, and it does not claim the AI is always right.</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sec-h rv"><span class="eyebrow">Explore the results</span><h2>Where humans and AI agree, <span class="grad">and where they part.</span></h2>
+  <p class="lead">Each pair of bars shows how often human raters (gold) and the AI (white) marked an attribute as present. Switch between the two videos: a heavy, conflict-driven one and a light-hearted one.</p></div>
+  <div class="panel-box rv" id="bars">
+    <div class="tabs" role="tablist" aria-label="Video"><button class="tab" role="tab" aria-selected="true" data-v="0">Video 1 &middot; heavy, conflict-oriented</button><button class="tab" role="tab" aria-selected="false" data-v="1">Video 2 &middot; light-hearted, high-energy</button></div>
+    <div class="legend"><span><i style="background:var(--gold)"></i>Human raters</span><span><i style="background:#fff"></i>AI system</span><span class="hint" id="bars-r"></span></div>
+    <div id="bars-body" aria-live="polite"></div>
+  </div>
+  <div class="grid g3" style="margin-top:20px">
+    <div class="card rv"><h3>Strong overall agreement</h3><p>Correlation between human and AI profiles reached r = .85 in the heavy video and r = .97 in the light one. Absolute agreement (ICC) reached .83 and .96. There was no significant overall bias in either direction.</p></div>
+    <div class="card rv d1"><h3>Reliable on surface hostility</h3><p>Where the signal sits in the wording, as with Rude, Disrespectful and Judgmental, the AI tracked the humans closely. This is the first-pass work an AI does well.</p></div>
+    <div class="card rv d2"><h3>Honest about its limits</h3><p>The AI marked aggression at more than twice the human rate, and under-read empathy, egocentrism and encouragement. These need context and a human eye.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sec-h rv"><span class="eyebrow">What we did with it</span><h2>The findings shaped the product.</h2></div>
+  <div class="grid g2">
+    <div class="card rv"><span class="tag">Finding</span><h3>AI flags hostile-sounding words that people read as banter.</h3><p>In the study, the AI marked surface aggression regardless of context, including irony and performative aggression that humans saw as normal for the community.</p><span class="tag" style="margin-top:14px;background:rgba(95,211,154,.12);color:var(--ok)">In Hermit</span><p style="margin-top:6px">Game banter stays on the chart as banter and does not count toward toxic stages. Repeats, targets and who answers decide whether a message counts.</p></div>
+    <div class="card rv d1"><span class="tag">Finding</span><h3>Empathy and calming need human judgement.</h3><p>The AI under-read empathy and encouragement. Those attributes depend on social knowledge, which a model reads less well than lexical signs.</p><span class="tag" style="margin-top:14px;background:rgba(95,211,154,.12);color:var(--ok)">In Hermit</span><p style="margin-top:6px">DEM is labelled a preview. Every finding shows how sure Hermit is (Clear, Likely or Possible) and what else could explain it, and a person always makes the call.</p></div>
+    <div class="card rv"><span class="tag">Finding</span><h3>Harm unfolds as a process, not as one event.</h3><p>The study used a multi-attribute framework because harmful interaction builds from co-occurring signals, and the Tense cluster acts as an early indicator of escalation risk.</p><span class="tag" style="margin-top:14px;background:rgba(95,211,154,.12);color:var(--ok)">In Hermit</span><p style="margin-top:6px">The stage scale from quiet to breakdown follows the path before the first insult, and 39 patterns name the sequences behind it.</p></div>
+    <div class="card rv d1"><span class="tag">Finding</span><h3>AI works best as a first pass, with people in the loop.</h3><p>The paper concludes that AI can serve as a reliable first-pass tool for lexically transparent signs, with human oversight for the rest.</p><span class="tag" style="margin-top:14px;background:rgba(95,211,154,.12);color:var(--ok)">In Hermit</span><p style="margin-top:6px">Hermit points to where to look and shows the messages behind every finding. It never delivers a verdict on a person.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="panel-box rv" style="display:grid;grid-template-columns:1fr 1fr;gap:34px" id="limits">
+    <div><span class="eyebrow">Scientific honesty</span><h2 style="font-size:34px">What this study does and does not show.</h2>
+    <p>We name the limits ourselves, because a tool that reads conversations owes people a clear picture of what it can claim.</p>
+    <p>The study is a preliminary calibration. It used two videos and 209 comments, one rater per block of comments, and one AI system. The authors call for replication across platforms, languages and content types, and for multiple videos per condition.</p></div>
+    <div><ul style="list-style:none;padding:0;margin:0">
+      <li style="padding:10px 0;border-bottom:1px solid var(--line)"><b style="color:var(--ink)">Hypotheses set before data collection.</b><br><span style="color:var(--ink2)">Three directional hypotheses were written down before anyone scored a comment.</span></li>
+      <li style="padding:10px 0;border-bottom:1px solid var(--line)"><b style="color:var(--ink)">Independent scoring.</b><br><span style="color:var(--ink2)">Raters worked alone, without the videos, the profiles or each other's scores. The AI ran at temperature 0, so its output stayed fixed.</span></li>
+      <li style="padding:10px 0;border-bottom:1px solid var(--line)"><b style="color:var(--ink)">Public data only.</b><br><span style="color:var(--ink2)">Every comment was public, and no personal information was recorded.</span></li>
+      <li style="padding:10px 0"><b style="color:var(--ink)">Next steps.</b><br><span style="color:var(--ink2)">Full rater overlap, several platforms and languages, and a preregistered design with enough power to test context effects.</span></li></ul></div>
+  </div>
+  <style>@media(max-width:820px){#limits{grid-template-columns:1fr!important}}</style>
+</div></section>
+
+<section><div class="wrap narrow">
+  <div class="sec-h rv"><span class="eyebrow">Cite it</span><h2>The paper</h2></div>
+  <div class="card rv"><p style="color:var(--ink)"><b>Human&ndash;AI Agreement in Online Emotional Tone Assessment: A Preliminary Calibration Study.</b></p>
+  <p>Ewa J. Antczak, Mikolaj Antczak, Yaqi Huang, Isabella Stasiuk, Joseph Macey and Anna-Leena Macey. University of Toronto, University of Guelph, Tampere University and the University of Agder.</p>
+  <div class="cta" style="margin-top:6px"><a class="btn pri sm" href="/assets/library/Human-AI-Agreement-in-Online-Emotional-Tone-Assessment.pdf">Download the PDF</a><a class="btn ghost sm" href="#access" data-request="Send me future research from Felixa.">Get future research</a></div></div>
+</div></section>
+
+<script>
+(function(){
+  var D=[ ['Polite',1.8,2.8,14,16],['Funny',21.1,22.9,56,66],['Empathetic',9.2,.9,15,6],['Encouraging',4.6,.9,43,33],['Ignorant',26.6,20.2,8,8],['Egocentric',23.9,8.3,0,0],['Neurotic',20.2,11.9,1,0],['Sarcastic',30.3,26.6,7,5],['Agitated',37.6,33.9,2,0],['Aggressive',17.4,37.6,0,0],['Rude',27.5,25.7,3,2],['Disrespectful',33.9,41.3,4,2],['Judgmental',49.5,54.1,4,0] ];
+  var CL={Polite:'Friendly',Funny:'Friendly',Empathetic:'Friendly',Encouraging:'Friendly',Ignorant:'Tense',Egocentric:'Tense',Neurotic:'Tense',Sarcastic:'Tense',Agitated:'Tense',Aggressive:'Toxic',Rude:'Toxic',Disrespectful:'Toxic',Judgmental:'Toxic'};
+  var R=['r = .853, ICC = .832, N = 109 comments','r = .968, ICC = .964, N = 100 comments'];
+  var body=document.getElementById('bars-body'), box=document.getElementById('bars'), tabs=[].slice.call(box.querySelectorAll('.tab')), cap=document.getElementById('bars-r');
+  function draw(v){
+    body.textContent=''; cap.textContent=R[v];
+    D.forEach(function(r){
+      var h=r[1+v*2], a=r[2+v*2], d=Math.abs(h-a), row=document.createElement('div'); row.className='brow'+(d>=8?' big':'');
+      row.innerHTML='<div class="bn"><b>'+r[0]+'</b><small>'+CL[r[0]]+'</small></div><div class="bb"><div class="bh" style="width:0"></div><div class="ba" style="width:0"></div></div><div class="bv">'+h.toFixed(1)+'% / '+a.toFixed(1)+'%'+(d>=8?'<em>gap '+d.toFixed(1)+' pp</em>':'')+'</div>';
+      body.appendChild(row);
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ row.querySelector('.bh').style.width=Math.min(100,h/0.7*1)+'%'; row.querySelector('.ba').style.width=Math.min(100,a/0.7*1)+'%'; }); });
+    });
+  }
+  tabs.forEach(function(t,i){ t.addEventListener('click',function(){ tabs.forEach(function(x){ x.setAttribute('aria-selected',x===t); }); draw(i); }); });
+  draw(0);
+})();
+</script>
