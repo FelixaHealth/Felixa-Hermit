@@ -772,3 +772,11 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
 @media(max-width:860px){.lh-bar{flex-wrap:wrap}.lh-sep{display:none}.lh-s{flex-basis:100%}}
 @media(max-width:560px){.lh-top{flex-direction:column-reverse;align-items:flex-start;gap:12px}.lh-cards{grid-template-columns:1fr}.lh-c{min-height:0}}
 .lhero+section .wrap{max-width:1360px}
+
+.brand-sp{flex:0 0 1px}
+@media(min-width:861px){
+ .hm-win{transform:rotateY(10deg) rotateX(2deg) rotateZ(-2.5deg)}
+ .hm-crab{left:2vw;bottom:0;width:14vw;max-width:240px}
+ .hm-floor{left:-2vw;bottom:-2vw}
+}
+@media(min-width:861px){.hm-crab{bottom:-3vw;left:3vw}}
