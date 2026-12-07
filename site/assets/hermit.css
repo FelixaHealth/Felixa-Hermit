@@ -481,3 +481,14 @@ canvas.g3d{display:block;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba
 .pmframe{height:360px;max-width:860px;margin-left:auto;margin-right:auto}
 .pmlinks{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:12px;font-weight:700}
 @media(max-width:640px){.pmframe{height:420px}.pmbtns .btn{flex:1 1 40%;padding-left:10px;padding-right:10px}}
+
+.cwin .rdrow{grid-template-columns:104px 1fr;align-items:center;gap:14px}
+.cwin .pcol{display:grid;gap:6px}.cwin .pcol label{font-size:13px;color:var(--ink3)}
+.mrd{width:104px;height:104px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5)) drop-shadow(0 0 12px rgba(255,200,58,.2))}
+.mrs{animation:rdspin 5s linear infinite}
+.mrd2{transform:translate(8px,-6px);transition:transform 1.2s ease}
+.cwin[data-ph=type] .mrd2{transform:translate(8px,-6px)}
+.cwin[data-ph=flag] .mrd2,.cwin[data-ph=sug] .mrd2{transform:translate(26px,-22px)}
+.cwin[data-ph=fix] .mrd2{transform:translate(0,0)}
+@media(prefers-reduced-motion:reduce){.mrs{animation:none}}
+@media(max-width:640px){.cwin .rdrow{grid-template-columns:84px 1fr}.mrd{width:84px;height:84px}}
