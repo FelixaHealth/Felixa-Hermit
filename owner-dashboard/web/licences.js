@@ -128,7 +128,7 @@ function renderRequests(list) {
   if (!list.length) box.append(el('p', 'muted', 'No requests yet.'));
   for (const r of list) {
     const row = el('div'), t = el('div', 't'); row.id = 'req-' + r.id;
-    t.append(el('strong', '', r.name + ' · ' + r.org_name), el('div', 'muted', r.email + ' · ' + day(r.ts) + ' · ' + r.status + (r.note ? ' · ' + r.note : '') + (r.code ? ' · code ' + r.code : '')));
+    t.append(el('strong', '', r.name + ' · ' + r.org_name + (r.app === 'phantom' ? ' · Phantom' : '')), el('div', 'muted', r.email + ' · ' + day(r.ts) + ' · ' + r.status + (r.note ? ' · ' + r.note : '') + (r.code ? ' · code ' + r.code : '')));
     row.append(t);
     if (r.status === 'pending') {
       const ok = el('button', 'primary', 'Approve'), no = el('button', 'danger', 'Deny'); ok.type = no.type = 'button';
