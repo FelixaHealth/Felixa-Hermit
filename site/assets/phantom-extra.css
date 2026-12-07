@@ -16,3 +16,4 @@ body.phantom{background:#0A0E0B}
 .grid.g4.ph-4{grid-template-columns:repeat(4,1fr)}.grid.g2.ph-2{grid-template-columns:repeat(2,1fr)}
 @media(max-width:980px){.ph-hero{flex-direction:column-reverse;align-items:flex-start;padding-top:34px}.ph-hero .ph-art{flex:none;width:200px}.grid.g4.ph-4,.grid.g2.ph-2{grid-template-columns:1fr}}
 .card.dl img{height:130px}
+.btn.pri,.btn.pri:hover{border-color:#3C9A22!important}

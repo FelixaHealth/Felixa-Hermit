@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build_pages as bp
 V = bp.V
-NAV = [("privacy", "Privacy"), ("downloads", "Downloads")]
+NAV = [("privacy", "Privacy"), ("library", "Library"), ("buy", "Buy"), ("downloads", "Downloads")]
 GREEN = [("#FFE55C", "#C6F58A"), ("#FFC83A", "#8FE85A"), ("#FF9A1F", "#4DBB2B"), ("#F2700F", "#2A7D18"), ("#F2540F", "#2F8F1B"),
          ("#E2B65A", "#7BDC4A"), ("#443B2A", "#2A4426"), ("#F2CE7B", "#A9EE7E"), ("#FFE9A8", "#D5F9B5"), ("#FFD25A", "#9BEA68"), ("#FFB347", "#6FD444"), ("#302B23", "#26332A"), ("#120F08", "#0C130E"), ("#2A1400", "#0B1F08"), ("#2A1600", "#0B1F08"), ("#1A1100", "#0A1A06"), ("rgba(226,182,90", "rgba(123,220,74"), ("rgba(255,154,31", "rgba(77,187,43"),
          ("rgba(255,200,58", "rgba(143,232,90"), ("rgba(255,229,92", "rgba(198,245,138")]
@@ -35,12 +35,21 @@ def layout(slug, title, desc, nav, body):
 {body}
 </main>
 <footer class="foot"><div class="wrap"><div class="cols">
-<div><h4>Phantom</h4><a href="/phantom/downloads/">Downloads</a><a href="/phantom/privacy/">Privacy</a></div>
+<div><h4>Phantom</h4><a href="/phantom/downloads/">Downloads</a><a href="/phantom/buy/">Buy</a><a href="/phantom/library/">Library</a><a href="/phantom/privacy/">Privacy</a></div>
 <div><h4>Felixa</h4><a href="/hermit/">Felixa Hermit</a><a href="/hermit/downloads/">All downloads</a></div>
 </div><div class="fb"><a class="pwr" href="https://www.felixagaming.com/" target="_blank" rel="noopener"><img src="/assets/felixa-logo.webp?v={V}" alt="Felixa" width="44" height="66"></a><a class="fph" href="/hermit/"><img src="/assets/hermit-lockup.webp?v={V}" alt="Felixa Hermit" width="80" height="80" loading="lazy"></a></div>
 <p style="margin-top:30px;font-size:14px">&copy; Felixa Health. Phantom measures how people talk and leaves every judgement about people to you.</p></div></footer>
 <script src="/assets/hermit.js?v={V}" defer></script><script src="/assets/guide.js?v={V}" defer></script></body></html>
 """
+
+def library():
+    import json
+    items = [i for i in json.load(open(os.path.join(HERE, "content", "library.json"), encoding="utf-8")) if i.get("status") == "ready"]
+    cards = []
+    for i in items:
+        cards.append(f'<article class="card item rv" data-k="research" data-t="{html.escape((i["title"]+" "+i["summary"]+" "+i.get("meta","")).lower(), quote=True)}"><span class="tag">Research</span><h3>{html.escape(i["title"])}</h3><p>{html.escape(i["summary"])}</p><a class="btn pri sm" href="{html.escape(i["file"], quote=True)}">Read</a></article>')
+    return f'<div class="grid g3" id="libgrid">{"".join(cards)}</div>'
+
 
 def main(out):
     theme(out)
@@ -49,7 +58,10 @@ def main(out):
         if not fn.endswith(".html"): continue
         t = open(os.path.join(d, fn), encoding="utf-8").read()
         slug, title, desc, nav = (bp.meta(t, k) for k in ("slug", "title", "desc", "nav"))
-        page = layout(slug, title, desc, nav, bp.strip_meta(t))
+        body = bp.strip_meta(t)
+        if "{{LIBRARY}}" in body:
+            body = body.replace("{{LIBRARY}}", library())
+        page = layout(slug, title, desc, nav, body)
         p = os.path.join(out, "phantom", "" if slug == "home" else slug, "index.html")
         os.makedirs(os.path.dirname(p), exist_ok=True)
         open(p, "w", encoding="utf-8").write(page)
