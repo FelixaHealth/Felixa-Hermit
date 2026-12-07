@@ -1183,3 +1183,4 @@ section{padding:44px 0}
  .pv-r{width:400px}
 }
 .pcard .pc-ic{width:44px;height:44px}
+@media(min-width:861px){.grid.inapp{grid-template-columns:repeat(2,1fr)}}
