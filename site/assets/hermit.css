@@ -1196,3 +1196,26 @@ section{padding:44px 0}
 .foot a.fph:hover{color:#9be15d}
 .fph img{filter:drop-shadow(0 0 12px rgba(110,200,60,.22))}
 #srcpanel.sp{margin-top:40px}
+
+/* Decipher Lab: clickable step-by-step install guide */
+.sp-go{all:unset;box-sizing:border-box;margin-top:auto;padding-top:14px;color:#E2B65A;font-weight:700;font-size:15px;cursor:pointer}
+.sp-go:hover{text-decoration:underline}.sp-go:focus-visible{outline:2px solid #E2B65A;outline-offset:3px;border-radius:6px}
+.sp-dl{border-color:rgba(226,182,90,.55)}
+dialog.gd{width:min(880px,94vw);max-height:90vh;padding:0;border:1px solid rgba(226,182,90,.55);border-radius:20px;background:#0b0a0e;color:var(--ink);overflow:auto}
+dialog.gd::backdrop{background:rgba(0,0,0,.72)}
+.gd-h{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}
+.gd-h b{font-size:20px}.gd-x{all:unset;cursor:pointer;font-size:28px;line-height:1;padding:0 8px;color:var(--ink2)}.gd-x:hover{color:#E2B65A}
+.gd-g{display:grid;grid-template-columns:260px 1fr;gap:0}
+.gd-l{list-style:none;margin:0;padding:14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.gd-l button{all:unset;box-sizing:border-box;width:100%;display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;border:1px solid transparent;cursor:pointer;color:var(--ink2);font-size:15px;line-height:1.3}
+.gd-l button i{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid rgba(226,182,90,.6);display:grid;place-items:center;font-style:normal;font-weight:700;color:#E2B65A;font-size:14px}
+.gd-l button.on{border-color:#E2B65A;background:rgba(226,182,90,.1);color:#fff}.gd-l button.on i{background:#E2B65A;color:#1a1306}
+.gd-l button.ok i{background:rgba(226,182,90,.2)}
+.gd-l button:focus-visible{outline:2px solid #E2B65A;outline-offset:2px}
+.gd-b{padding:22px 26px}.gd-b h3{margin:0 0 12px;font-size:21px}
+.gd-b ol{padding-left:22px;line-height:1.6}.gd-b li{margin:6px 0}.gd-b p{margin:10px 0}
+.gd-s{color:var(--ink2);font-size:15px}
+.gd-code{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}.gd-code code{background:#15130f;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font-size:15px;overflow-wrap:anywhere}
+.gd-n{display:flex;gap:10px;justify-content:space-between;margin-top:22px}.gd-n .btn{flex:0 1 auto;min-width:130px}
+@media(max-width:700px){.gd-g{grid-template-columns:1fr}.gd-l{border-right:0;border-bottom:1px solid var(--line);flex-direction:row;overflow-x:auto}.gd-l button span{display:none}.gd-l button.on span{display:inline}}
+.gd-b ol.o{padding-left:22px}.gd-b p.g{margin:10px 0}
