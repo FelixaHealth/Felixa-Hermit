@@ -1,12 +1,22 @@
 name: ci
-on: [push, pull_request]
+on:
+  pull_request:
+    paths-ignore: ["**.md", "docs/**", "engine/docs/**"]
+  push:
+    branches: [hermit-master]
+    paths-ignore: ["**.md", "docs/**", "engine/docs/**"]
+# One run per branch: a newer push cancels the older run that is still going (saves GitHub Actions minutes).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: engine/requirements.txt }
       - name: Dashboard tests
         run: pip install pytest cryptography && cd owner-dashboard && python -m pytest -q tests
       - name: Engine tests (DEM, Hermit reader, TEM, safety, FEM)
