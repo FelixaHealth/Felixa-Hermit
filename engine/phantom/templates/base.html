@@ -1,0 +1,67 @@
+{% from "_icons.html" import icon %}<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{{ product }}{% endblock %}</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0f4a2e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="/static/theme.js"></script>
+<link rel="stylesheet" href="/static/style.css?v={{ asset_v }}">
+</head><body class="app">
+<a class="skip" href="#main">Skip to content</a>
+{% set path = request.url.path %}
+<div class="menu-scrim no-print" data-menu-close></div>
+<aside class="sidebar no-print" id="side" aria-label="Main">
+<a class="side-logo" href="/"><img src="/static/logo_side.png" alt="Felixa Phantom" width="200" height="170"></a>
+<nav class="side-nav" aria-label="Site">
+{% if cur %}<div class="side-wp"><a class="side-link{% if cur and (path.endswith('/workspace') or '/step/' in path) %} on{% endif %}" href="/analysis/{{ cur.id }}/workspace">{{ icon('building') }}<span>{{ cur.name or 'Workplace' }}</span></a><a class="side-add" href="/new" title="Add a workplace" aria-label="Add a workplace">{{ icon('plus') }}</a></div>{% else %}<div class="side-wp"><a class="side-link{% if path == '/new' %} on{% endif %}" href="/new">{{ icon('building') }}<span>Create a workplace</span></a></div>{% endif %}
+<a class="side-link{% if path == '/' and not request.query_params.get('w') %} on{% endif %}" href="/"{% if path == '/' and not request.query_params.get('w') %} aria-current="page"{% endif %}>{{ icon('home') }}<span>Overview</span></a>
+{% if cur %}<a class="side-link{% if '/check/' in path or path.endswith('/analytics') %} on{% endif %}" href="/analysis/{{ cur.id }}/analytics">{{ icon('plussq') }}<span>Analysis</span><b class="side-plus" aria-hidden="true">+</b></a>
+<p class="side-head">Results</p>
+<a class="side-link sub{% if path.endswith('/results') %} on{% endif %}" href="/analysis/{{ cur.id }}/results"><span>All results</span></a>
+<a class="side-link sub{% if '/results/vibe' in path %} on{% endif %}" href="/analysis/{{ cur.id }}/results/vibe"><span>Vibe Check</span></a>
+<a class="side-link sub{% if '/results/sentiment' in path or '/results/passive' in path %} on{% endif %}" href="/analysis/{{ cur.id }}/results/sentiment"><span>Sentiment</span></a>
+<a class="side-link sub{% if '/results/alerts' in path %} on{% endif %}" href="/analysis/{{ cur.id }}/results/alerts"><span>Badges &amp; Alerts</span></a>
+{% if safety_on %}<a class="side-link sub{% if '/safety' in path or '/incident/' in path %} on{% endif %}" href="/analysis/{{ cur.id }}/safety"><span>High Risk</span></a>{% endif %}
+<p class="side-head">Track</p>
+{% for k, label in [('trends','Trends'),('escalation','Heated language'),('conflict','Conflict'),('empathy','Empathy'),('deescalation','De-escalation')] %}<a class="side-link sub{% if '/track/' + k in path %} on{% endif %}" href="/analysis/{{ cur.id }}/track/{{ k }}"><span>{{ label }}</span></a>
+{% endfor %}<p class="side-head">Reports</p>
+<a class="side-link sub{% if path.endswith('/report') %} on{% endif %}" href="/analysis/{{ cur.id }}/report"><span>Full report</span></a>{% endif %}
+</nav>
+<div class="side-foot"><button class="side-link small" type="button" data-install hidden>{{ icon('plus') }}<span>Install app</span></button>{% if update_ready %}<a class="side-update" href="/settings#updates">{{ icon('spark') }}<span>Update ready</span></a>{% endif %}<a class="side-link small{% if path.startswith('/settings') %} on{% endif %}" href="/settings"{% if path.startswith('/settings') %} aria-current="page"{% endif %}>{{ icon('gear') }}<span>Settings</span></a>
+<button class="side-link small" type="button" data-help-open>{{ icon('help') }}<span>Help</span></button></div>
+</aside>
+<div class="main-col">
+<header class="appbar no-print">
+<button class="menu-btn mob-only" type="button" data-menu aria-label="Open the menu" aria-expanded="false" aria-controls="side">{{ icon('menu') }}</button>
+{% if top_workplaces %}<form class="wp-pick" method="get" action="/go"><label>{{ icon('building') }}<span class="sr-only">Workplace</span><select name="to" id="wp-pick" data-nav>
+{% if not cur %}<option value="" disabled selected>Choose a workplace…</option>{% endif %}
+<option value="compare"{% if request.url.path == '/dashboard' or (request.url.path == '/' and not request.query_params.get('w')) %} selected{% endif %}>All workplaces</option>
+{% for w in top_workplaces %}<option value="{{ w.id }}"{% if cur and cur.id == w.id and request.url.path != '/dashboard' and (request.url.path != '/' or request.query_params.get('w')) %} selected{% endif %}>{{ w.name }}</option>{% endfor %}</select></label><noscript><button class="navlink" type="submit">Go</button></noscript></form>
+<a class="icon-pill add-wp" href="/new" title="Add a workplace" aria-label="Add a workplace">{{ icon('plus') }}</a>{% else %}<a class="navlink add-wp text" href="/new">{{ icon('plus') }}<span>Create a workplace</span></a>{% endif %}
+<form class="search" method="get" action="/search" role="search"><label>{{ icon('search') }}<span class="sr-only">Search</span><input type="search" name="q" placeholder="Search analyses, messages or reports…" autocomplete="off" value="{{ search_q or '' }}"></label></form>
+<a class="icon-pill bell" href="{{ ('/analysis/%d/results/alerts'|format(cur.id)) if cur and cur.has_results else '/' }}" title="Badges and alerts" aria-label="Badges and alerts">{{ icon('bell') }}{% if alert_count %}<i class="dot" aria-hidden="true"></i>{% endif %}</a>
+{% if top_workplaces %}<a class="dash-link" href="/dashboard"{% if request.url.path == '/dashboard' %} aria-current="page"{% endif %}>{{ icon('chart') }}<span>Results dashboard</span></a>{% endif %}
+</header>
+<main class="page" id="main">
+{% if msg %}<div class="flash" id="flash" role="alert" tabindex="-1">{{ msg }}</div>{% endif %}
+{% block content %}{% endblock %}
+</main>
+</div>
+<button class="to-top no-print" type="button" data-to-top aria-label="Back to the top" hidden>{{ icon('arrowup') }}</button>
+<a class="help-fab ask-fab no-print" href="/ask" aria-label="Ask Felixa">{{ icon('chat') }}<span>Ask Felixa</span></a>
+<dialog class="help-dialog no-print" id="help-dialog" aria-labelledby="help-title">
+<div class="help-head"><h2 id="help-title">How to read this</h2><button class="icon-btn" type="button" data-help-close aria-label="Close">{{ icon('close') }}</button></div>
+<div class="help-body">
+<h3>What it does</h3>
+<p>Felixa Phantom reads how people in a community or team talk to each other and shows how healthy the conversation feels. You describe your workplace once, then run a new check whenever you have new messages.</p>
+<h3>What you see</h3>
+<p>Each message is scored from 0 to 3 for 13 tones, such as polite, encouraging, sarcastic or rude. Vibe Check adds an overall friendliness score out of 10, quotes the messages that need attention, and shows whether the mood is rising or falling over time. It also follows four measures through the conversation (escalation, conflict, empathy and passive-aggressive wording), lists alerts with a kind next step, and shows badges when the messages clearly show something good, such as courtesy or care.</p>
+<h3>Where your messages go</h3>
+<p>A model on this computer reads them and they stay in this app's database until you delete them. Only if you choose a Claude engine and tick the box do they go to Anthropic, and only to be read. Turn on Incognito first to take names out. When you delete the messages, the numbers of earlier checks (scores and counts, never messages, names or file names) are kept, so the next check can show what moved.</p>
+<h3>How much to trust it</h3>
+<p>A language model makes the judgement calls. Use the results to start a conversation, never to judge a person.</p>
+</div></dialog>
+{% include "_welcome.html" %}
+<script src="/static/welcome.js?v={{ asset_v }}" defer></script>
+<script src="/static/app.js?v={{ asset_v }}" defer></script>
+{% if vault_on() %}<script src="/static/vault.js?v={{ asset_v }}" defer></script>{% endif %}
+{% if contrib_master() %}<meta name="phantom-master" content="{{ contrib_master() }}"><script src="/static/share.js?v={{ asset_v }}" defer></script>{% endif %}
+</body></html>
