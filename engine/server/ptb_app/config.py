@@ -126,6 +126,12 @@ def model_v2(chosen: bool | None = None) -> bool:
     return _switch(chosen, "PTB_MODEL_V2")
 
 
+def phantom_enabled(chosen: bool | None = None) -> bool:
+    """The Phantom engine (engine.family "phantom" or "both": the sealed copy of the Phantom app in engine/phantom/, run by engine/phantom_bridge/). OFF by default: a request for it is then refused and nothing else changes.
+    `chosen` is a test's own choice; left out, HERMIT_PHANTOM=1 (true, yes or on) switches it on."""
+    return _switch(chosen, "HERMIT_PHANTOM")
+
+
 def model_v2_parts(chosen: list | tuple | None = None) -> tuple[str, ...]:
     """Which parts of `model_v2` are switched on (only read when model_v2 is ON). None or an empty list: all five. A list wins; left out, PTB_MODEL_V2_PARTS (comma separated names) is asked. A name that does not exist is dropped."""
     names = [str(x).strip().lower() for x in chosen] if isinstance(chosen, (list, tuple)) else [x.strip().lower() for x in (os.getenv("PTB_MODEL_V2_PARTS") or "").split(",") if x.strip()]

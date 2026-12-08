@@ -127,6 +127,7 @@ class EngineIn(Strict):
     model_v2: Optional[bool] = None                         # the finalised model text (docs/FEM_THEORETICAL_MODEL.md): prompt wording, kind of I, threat alone, pursuit, delay rule and the four forms of the quiet track. OFF by default; needs reader "hermit" (PTB_MODEL_V2)
     model_v2_parts: Optional[list[Literal["prompt", "threat", "pursuit", "delay", "quiet"]]] = Field(None, max_length=5)      # which parts of model_v2 are on; left out, all five. Only used with model_v2 ON (PTB_MODEL_V2_PARTS)
     tension_prompt: Optional[Literal["v1", "v2"]] = None    # the tension layer's instructions: v1 (first prompt) or v2 (baseline guard, 14C). Left out: v2 when the layer is ON (PTB_TENSION_PROMPT). Only used with the layer ON
+    family: Optional[Literal["hermit", "phantom", "both"]] = None            # which engine reads: Hermit (the default, escalation tracking), Phantom (community health, the 13 signals, badges, alerts, Vibe Check) or both. Phantom needs HERMIT_PHANTOM=1 (config.phantom_enabled)
     tracks_model: Optional[str] = Field(None, max_length=120, pattern=r"^[A-Za-z0-9._:/\-]+$")      # the model the person chose to read the Tracks (tracks_models.py). Left out, the suggested one reads them. Ignored by the word rules.
 
 
@@ -529,6 +530,9 @@ def create_app() -> FastAPI:
     def resolve_engine(e: EngineIn):
         """(engine dict with the model filled in, None) or (None, an error response). The same checks for an analysis and for the chat."""
         eng = {"key": e.key, "model": e.model, "mode": estimate.normalise_mode(e.mode) if e.key != "rules" else None}
+        if e.family and e.family != "hermit":
+            if not config.phantom_enabled(): return None, err(400, "phantom_off", "The Phantom engine is not switched on here.")
+            eng["family"] = e.family
         if e.reader == "hermit":
             if e.key not in hermit_reader.ENGINES: return None, err(400, "reader_not_allowed", "The Hermit reader works with the Claude login or the local Ollama only.")
             eng["reader"] = "hermit"
