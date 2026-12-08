@@ -33,7 +33,7 @@ async function act(fn, ok) { try { await fn(); if (ok) say(ok); await loadAll();
 function left(o) {
   const now = Date.now() / 1000, t = o.state === 'active' ? o.paid_until : o.trial_ends;
   if (o.state === 'setup') return { text: 'waiting', cls: 'soon' };
-  if (o.state === 'locked') return { text: o.reason === 'suspended' ? 'paused' : 'ended', cls: 'due' };
+  if (o.state === 'locked') return { text: o.reason === 'removed' ? 'removed' : o.reason === 'suspended' ? 'paused' : 'ended', cls: 'due' };
   const d = Math.max(0, Math.ceil((t - now) / 86400));
   return { text: d + ' day' + (d === 1 ? '' : 's'), cls: d <= 3 ? 'soon' : '' };
 }
@@ -49,12 +49,22 @@ const offList = (f, p) => feats(p).filter(([k]) => !isOn(f, k)).map(([, l]) => l
 function featChanges(was, now, p) { const on = [], off = []; for (const [k, l] of feats(p)) { if (isOn(was, k) && !isOn(now, k)) off.push(l); else if (!isOn(was, k) && isOn(now, k)) on.push(l); } return { on, off }; }
 function featOrgText(f, p) { const o = offList(f, p); return o.length ? 'off: ' + o.join(', ') : 'all on'; }
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('button.fall'); if (!b) return; for (const i of $(b.dataset.for).querySelectorAll('input')) i.checked = b.dataset.v === '1'; });
+function renderRemoved() {
+  const gone = ORGS.filter(o => o.removed), box = $('remlist'); box.textContent = ''; $('removedcard').hidden = !gone.length; $('remcount').textContent = gone.length || '';
+  for (const o of gone) {
+    const row = el('div'), t = el('div', 't'), b = el('button', '', 'Open'); b.type = 'button'; b.addEventListener('click', () => openOrg(o.org_id));
+    t.append(el('strong', '', o.org_name), el('div', 'muted', pshort(o.product) + ' · removed ' + day(o.removed) + (o.contact_email ? ' · ' + o.contact_email : '')));
+    row.append(t, b); box.append(row);
+  }
+}
 function renderOrgs() {
-  const tb = $('orgrows'); tb.textContent = '';
-  for (const o of ORGS) {
+  const tb = $('orgrows'); tb.textContent = ''; renderRemoved();
+  for (const o of ORGS.filter(x => !x.removed)) {
     const tr = el('tr'), l = left(o);
     tr.append(el('td', '', o.org_name + ' (' + o.region + ')'), el('td', 'prod', pshort(o.product)));
-    const st = el('td'); st.append(el('span', 'st ' + o.state, o.state + (o.reason ? ': ' + o.reason.replace('_', ' ') : ''))); tr.append(st);
+    const st = el('td'); st.append(el('span', 'st ' + o.state, o.state + (o.reason ? ': ' + o.reason.replace('_', ' ') : '')));
+    if (o.removal_requested) st.append(el('span', 'st asked', 'Removal requested ' + day(o.removal_requested)));
+    tr.append(st);
     tr.append(el('td', l.cls, l.text));
     const cap = k => (o.limits[k] == null ? '∞' : o.limits[k]);
     tr.append(el('td', '', ['week', 'month', 'year'].map(k => o.used[k] + '/' + cap(k)).join('  ')));
@@ -73,6 +83,10 @@ async function openOrg(id) {
   $('f-trial').value = day(o.trial_ends); $('f-paid').value = day(o.paid_until);
   $('f-lw').value = o.limits.week ?? ''; $('f-lm').value = o.limits.month ?? ''; $('f-ly').value = o.limits.year ?? '';
   $('f-price').value = o.price_cents ? (o.price_cents / 100).toFixed(2) : ''; $('f-period').value = o.price_period || ''; $('f-cur').value = o.currency;
+  const rem = !!o.removed;                                                          // a removed organisation can be looked at, not changed
+  for (const id of ['editform', 'featform', 'ledgerform', 'mkcode', 'rmzone']) $(id).hidden = rem;
+  $('rm-info').textContent = o.removal_requested ? 'The organisation asked for removal on ' + day(o.removal_requested) + (o.removal_note ? ': "' + o.removal_note + '"' : '.') + ' Only you can remove it. It locks for good: every device shows "This organisation was removed.", the activation codes are deleted and it moves to Removed organisations. The ledger, the audit log and the usage counts are kept.'
+    : 'Only you can remove an organisation. It locks for good: every device shows "This organisation was removed.", the activation codes are deleted and it moves to Removed organisations. The ledger, the audit log and the usage counts are kept.';
   $('f-next').value = day(o.next_charge); $('f-note').value = o.pay_note; $('f-susp').checked = o.suspended; fillEngines('f-engine', o.product); $('f-engine').value = o.engine || pk(o.product).default_engine; $('codeout').hidden = true; drawFeats('feats', o.features, o.product);
   try {
     const [l, d] = await Promise.all([api('/api/license/admin/ledger?org_id=' + encodeURIComponent(id)), api('/api/license/admin/installs?org_id=' + encodeURIComponent(id))]);
@@ -121,6 +135,13 @@ $('defengform').addEventListener('submit', ev => {
   act(() => api('/api/license/admin/settings', { product: prod, default_engine: v }), 'Reader saved.');
 });
 $('plus7').addEventListener('click', () => { const o = ORGS.find(x => x.org_id === CUR); if (o && confirm('Extend the trial of ' + o.org_name + ' by 7 days?')) act(() => api('/api/license/admin/set', { org_id: CUR, extend_trial_days: 7 }), 'Trial extended.'); });
+$('rmorg').addEventListener('click', () => {
+  const o = ORGS.find(x => x.org_id === CUR); if (!o || o.removed) return;
+  const typed = prompt('Remove ' + o.org_name + '?\n\nIt locks for good: every device of the organisation shows "This organisation was removed.", the activation codes are deleted and it moves to Removed organisations. The ledger, the audit log and the usage counts are kept. Nothing is deleted from the database.\n\nType the organisation name to confirm:\n' + o.org_name);
+  if (typed == null) return;
+  if (typed.trim() !== o.org_name) { say('The name did not match. Nothing was removed.', true); return; }
+  act(async () => { await api('/api/license/admin/remove-org', { org_id: o.org_id, confirm_name: typed.trim() }); $('detail').hidden = true; CUR = null; }, o.org_name + ' was removed.');
+});
 $('closedet').addEventListener('click', () => { $('detail').hidden = true; CUR = null; });
 $('ledgerform').addEventListener('submit', ev => {
   ev.preventDefault(); const o = ORGS.find(x => x.org_id === CUR); if (!o) return;
@@ -279,7 +300,11 @@ function renderWaiting(reqs) {
 function renderEvents(d) {
   const box = $('evrows'); box.textContent = ''; $('evcount').textContent = d.unread || '';
   if (!d.events.length) box.append(el('p', 'muted', 'Nothing yet.'));
-  for (const e of d.events.slice(0, 50)) { const row = el('div'); row.append(el('div', 't' + (e.read ? '' : ' unread'), day(e.ts) + ' · ' + e.kind + ' · ' + e.text)); box.append(row); }
+  for (const e of d.events.slice(0, 50)) {
+    const row = el('div'), t = el('div', 't' + (e.read ? '' : ' unread'), day(e.ts) + ' · ' + e.kind + ' · ' + e.text);
+    if (e.kind === 'removal' && /asks to be removed/.test(e.text)) t.append(el('span', 'st asked', 'Removal requested'));
+    row.append(t); box.append(row);
+  }
 }
 $('readall').addEventListener('click', () => act(() => api('/api/license/admin/events/read', {})));
 function fillProducts(id) { const s = $(id), keep = s.value; s.textContent = ''; for (const k of Object.keys(PRODUCTS)) s.add(new Option(pname(k), k)); if (keep && PRODUCTS[keep]) s.value = keep; }

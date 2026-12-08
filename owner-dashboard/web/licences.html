@@ -51,6 +51,12 @@
  <div class="tablewrap"><table id="orgs"><thead><tr><th>Organisation</th><th>Product</th><th>State</th><th>Time left</th><th>Used (7 / 30 / 365 days)</th><th>Options</th><th>Reader</th><th>Balance</th><th>Next charge</th><th>Devices</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="orgrows"></tbody></table></div>
 </section>
 
+<details class="card removed" id="removedcard" hidden>
+ <summary>Removed organisations <span class="count" id="remcount"></span></summary>
+ <p class="muted">Removed by you. They are locked for good and every device says so. The ledger, the audit log and the usage counts are kept.</p>
+ <div id="remlist" class="rows"></div>
+</details>
+
 <section class="card" id="detail" aria-labelledby="h-det" hidden>
  <h2 id="h-det">Organisation</h2>
  <form id="editform" novalidate>
@@ -97,6 +103,12 @@
  <div class="btns"><button type="button" id="mkcode">Make an activation code</button></div>
  <p id="codeout" class="codeout" hidden></p>
  <div id="devrows" class="rows"></div>
+
+ <div class="dangerzone" id="rmzone">
+  <h3>Remove organisation</h3>
+  <p class="muted" id="rm-info">Only you can remove an organisation. It locks for good: every device shows "This organisation was removed.", the activation codes are deleted and it moves to Removed organisations. The ledger, the audit log and the usage counts are kept.</p>
+  <div class="btns"><button type="button" class="danger" id="rmorg">Remove organisation</button></div>
+ </div>
 </section>
 
 <section class="card" aria-labelledby="h-ev">

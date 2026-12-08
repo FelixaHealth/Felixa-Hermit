@@ -5,10 +5,10 @@ from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote
 import auth, config, store, teach_routes
-import contribute, licensing
+import contribute, licensing, owner_unlock
 
 WEB = os.path.join(config.ROOT, "web")
-PUBLIC = {"licences.js", "licences.css", "appdocs.css", "reset.html", "reset.js", "account.html", "account.js", "login.html", "login.js", "app.js", "style.css", "favicon.svg", "accept.html", "accept.js", "teach.js", "teach_from_app.js", "teach.css", "teach_dash.js", "teach_lab.js", "teach_lab.css", "teach_play.js", "teach_play.css", "hermit-crab.png", "hermit-logo.png", "phantom-frog.png"}
+PUBLIC = {"licences.js", "licences.css", "appdocs.css", "reset.html", "reset.js", "account.html", "account.js", "login.html", "login.js", "app.js", "style.css", "favicon.svg", "accept.html", "accept.js", "teach.js", "teach_from_app.js", "teach.css", "teach_dash.js", "teach_lab.js", "teach_lab.css", "teach_play.js", "teach_play.css", "hermit-crab.png", "hermit-logo.png", "phantom-frog.png", "unlock.js"}
 TYPES = {"html": "text/html", "css": "text/css", "js": "text/javascript", "svg": "image/svg+xml", "png": "image/png"}
 CSP = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 log = logging.getLogger("hermit")
@@ -88,6 +88,10 @@ class H(BaseHTTPRequestHandler):
             return self._json(200, {"email": em}) if em else self._err(404, "This link is not valid any more")
         if p.startswith("/api/contribute/"):                            # the Hermit app's contribution routes (token in the header, no cookie); 404 unless HERMIT_CONTRIBUTE=1
             return contribute.get(self, p) if config.CONTRIBUTE else self._err(404, "Not found")
+        if p == "/api/owner/verify":                                    # the Hermit app asks whether an owner token is good (token in the header, no cookie; CORS for the app addresses)
+            return owner_unlock.verify(self)
+        if p == "/api/owner/unlock":                                    # the owner's unlock page asks which app addresses it may answer (owner session)
+            return owner_unlock.unlock_info(self)
         if p.startswith("/api/license/") and not p.startswith("/api/license/admin/"):   # the Hermit app's licence routes (token in the header, no cookie); 404 unless HERMIT_LICENSE=1
             return licensing.get(self, p) if config.LICENSE else self._err(404, "Not found")
         if p.startswith("/api/"):
@@ -135,6 +139,10 @@ class H(BaseHTTPRequestHandler):
             who = self._who()
             if not who: return self._send(302, headers=[("Location", "/login.html")])
             if not who[1]: return self._send(404, b"Not found", "text/plain")
+        elif f == "unlock.html":                                          # the page the Hermit app opens so the owner can allow the Engine settings: owner only, works with or without the licence layer
+            who = self._who()
+            if not who: return self._send(302, headers=[("Location", "/login.html")])
+            if not who[1]: return self._send(404, b"Not found", "text/plain")
         elif f == "licences.html":                                        # the owner's licence page; 404 for everyone else and while the licence layer is off
             who = self._who()
             if not config.LICENSE: return self._send(404, b"Not found", "text/plain")
@@ -158,6 +166,7 @@ class H(BaseHTTPRequestHandler):
             if p.startswith("/api/license/") and not p.startswith("/api/license/admin/"):   # from the Hermit app, another origin on purpose: CORS and the token decide
                 return licensing.post(self, p) if config.LICENSE else self._err(404, "Not found")
             if not self._same_origin(): return self._err(403, "Not allowed")
+            if p == "/api/owner/unlock": return owner_unlock.unlock(self)
             if p.startswith("/api/license/admin/"):
                 return licensing.admin_post(self, p) if config.LICENSE else self._err(404, "Not found")
             if p.startswith("/api/teach/"):
@@ -200,6 +209,8 @@ class H(BaseHTTPRequestHandler):
             return contribute.options(self, p) if config.CONTRIBUTE else self._err(404, "Not found")
         if p.startswith("/api/license/") and not p.startswith("/api/license/admin/"):
             return licensing.options(self, p) if config.LICENSE else self._err(404, "Not found")
+        if p == "/api/owner/verify":
+            return owner_unlock.options(self)
         self.send_error(501, "Unsupported method ('OPTIONS')")        # as before: no other route answers OPTIONS
 
     def _ingest(self, p):
