@@ -49,8 +49,8 @@ def _engine(key):
     e = {"key": key, "reader": "hermit"}
     if key == "claude_cli": e["consent_cloud"] = True
     else:
-        m = ollama_model(registry_first=True)             # the live fine-tuned model when the Mac reported one, else the owner's setting, else the engine's default
-        if m and (models_registry.active_model() or os.environ.get("HERMIT_OLLAMA_MODEL")): e["model"] = m
+        m = ollama_model(registry_first=True)             # the model the owner approved for Master's per-message reader (task hermit_reader), else the owner's setting, else the engine's default
+        if m and (models_registry.active_model("master", "hermit_reader") or os.environ.get("HERMIT_OLLAMA_MODEL")): e["model"] = m
     return e
 
 def _extra(jid, result):
@@ -128,8 +128,9 @@ def analyse(org_id, workplace, filename, data, days=None, timeout=1800):
 # ---- Ollama must work: it is the reader that learns from the Teach answers. These check it, and on the machine the dashboard runs on, start it and pull its model.
 def ollama_url(): return (os.environ.get("HERMIT_OLLAMA_URL") or os.environ.get("OLLAMA_URL") or "http://127.0.0.1:11434").rstrip("/")
 def ollama_model(registry_first=True):
-    """The model Hermit asks Ollama for, read on every call: the live model the Mac reported (it passed its gate), else HERMIT_OLLAMA_MODEL, else the default."""
-    return (models_registry.active_model() if registry_first else None) or os.environ.get("HERMIT_OLLAMA_MODEL") or "qwen2.5:14b"
+    """The model Hermit asks Ollama for, read on every call: the model the owner approved for product master and task hermit_reader (never a marks-task model),
+    else HERMIT_OLLAMA_MODEL, else the default."""
+    return (models_registry.active_model("master", "hermit_reader") if registry_first else None) or os.environ.get("HERMIT_OLLAMA_MODEL") or "qwen2.5:14b"
 
 _logged = {}
 def _log_once(msg, every=60):

@@ -44,6 +44,10 @@ def build_entry(rec: dict, report: dict | None, gate: dict | None, train_counts:
              "gate": rec.get("gate"), "gate_reason": (gate or {}).get("reason"), "gate_rows": rows, "gate_n_shared": (gate or {}).get("n_shared"),
              "report": rep, "ceiling_normalised": (report or {}).get("ceiling_normalised"),
              "heldout_sha256": meta.get("heldout_sha256"), "data_manifest_sha256": rec.get("data_manifest_sha256"), "prompt_sha256": meta.get("prompt_sha256")}
+    for k in ("task", "data_rights", "compat", "taxonomy_version", "artifact_sha256", "train_config"):      # phase 0 (2026-12-08): what the registry needs to judge eligibility
+        if rec.get(k) is not None:
+            entry[k] = rec[k]
+    entry.setdefault("task", "marks"); entry.setdefault("data_rights", "unverified"); entry.setdefault("compat", "untested")
     entry["content_sha256"] = C.canon_hash({k: v for k, v in entry.items() if k != "content_sha256"})
     return entry
 

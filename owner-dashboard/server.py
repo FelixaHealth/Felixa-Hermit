@@ -295,6 +295,7 @@ class H(BaseHTTPRequestHandler):
             if p.startswith("/api/keys/"): return self._keys_owner(p)
             if p in ("/api/price", "/api/purchases", "/api/addons"): return self._price_owner(p)
             if p in ("/api/models", "/api/models/active"): return self._models_machine(p)
+            if p in ("/api/models/approve", "/api/models/rollback"): return self._models_owner(p)
             if p == "/api/orgs": return self._org_new()
             m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/open", p)
             if m: return self._org_open(m.group(1))
@@ -446,9 +447,22 @@ class H(BaseHTTPRequestHandler):
                 res = models_registry.record(b.get("entry"))
                 if res != "same": store.audit("mac", "model." + res, None, str(b["entry"].get("version")))
                 return self._json(200, {"result": res})
-            models_registry.set_active(b.get("version"), b.get("ollama_model"), b.get("date"))
-            store.audit("mac", "model.live", None, str(b.get("version"))); return self._json(200, {"result": "active"})
+            models_registry.propose(b.get("version"), b.get("ollama_model"), b.get("date"), str(b.get("product") or "hermit"))      # a proposal only: the owner approves in the Training Lab
+            store.audit("mac", "model.proposed", None, str(b.get("version"))); return self._json(200, {"result": "proposed"})
         except ValueError as e: return self._err(400, str(e))
+
+    def _models_owner(self, p):
+        """The owner approves a model for one product and task, or rolls that slot back. Signed-in owner only; the Mac's key never opens these."""
+        import models_registry
+        who = self._who()
+        if not who or not who[1]: return self._err(404, "Not found")
+        b = self._body()
+        product, task = str(b.get("product") or ""), str(b.get("task") or "")
+        try:
+            res = models_registry.rollback(product, task, who[0]) if p.endswith("rollback") else models_registry.approve(str(b.get("version") or ""), product, task, who[0])
+        except ValueError as e: return self._err(400, str(e))
+        store.audit(who[0], "model." + ("rollback" if p.endswith("rollback") else "approve"), None, f"{product}/{task} {res.get('version')}")
+        return self._json(200, res)
 
     def _org_new(self):
         who = self._who()

@@ -17,11 +17,12 @@ iterations from epochs, early stopping on GOLD validation loss, seed. mlx_lm.lor
 early_stopping.eval_every iterations, reads the last "Val loss" line of each chunk, keeps the best adapter and stops after `patience` chunks without a gain."""
 import argparse, copy, datetime, json, math, os, re, shutil, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import common as C, aggregate as A, build_curriculum as BC, eval_report as ER, gate as G, publish_model as PM
+import common as C, aggregate as A, build_curriculum as BC, eval_report as ER, gate as G, publish_model as PM, rights as RT
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULTS = {
     "base": "7b",
+    "purpose": "research",            # research: any data, the model is research_only. commercial: only rows whose rights code is commercial (data_rights.json)
     "models": {"7b": {"hf": "Qwen/Qwen2.5-7B-Instruct", "ollama": "qwen2.5:7b", "quantized": False},
                "14b": {"hf": "mlx-community/Qwen2.5-14B-Instruct-4bit", "ollama": "qwen2.5:14b", "quantized": True}},
     "paths": {"workdir": "runs", "train_export": "teach_train.jsonl", "heldout_export": "teach_heldout.jsonl", "weak": [], "models_json": "models.json"},
@@ -116,6 +117,15 @@ def copy_base_tokenizer(ctx, hf: str, fused: str):
 
 def _publisher(ctx) -> "PM.Publisher":
     return PM.Publisher(ctx.cfg.get("publish"), ctx.p(ctx.cfg["paths"]["workdir"], "publish_outbox"), http=getattr(ctx, "http", None), env=getattr(ctx, "env", None))
+
+
+def taxonomy_version() -> str | None:
+    """The version of the behavioural taxonomy this repository holds (owner-dashboard/taxonomy/felixa_taxonomy.json), recorded on every run."""
+    p = os.path.join(HERE, "..", "..", "owner-dashboard", "taxonomy", "felixa_taxonomy.json")
+    try:
+        return json.load(open(p, encoding="utf-8")).get("version")
+    except (OSError, ValueError):
+        return None
 
 
 # ---- registry (models.json)
@@ -299,7 +309,7 @@ def serve(ctx: Ctx, run_dir: str, model_key: str, adapter_dir: str, ollama_name:
         fused, f16, q = os.path.join(run_dir, "fused"), os.path.join(run_dir, "model-f16.gguf"), os.path.join(run_dir, "model.gguf")
         fuse = ["mlx_lm.fuse", "--model", m["hf"], "--adapter-path", adapter_dir, "--save-path", fused]
         if m.get("quantized"):
-            fuse.append("--de-quantize")          # a 4-bit QLoRA base is merged in 16-bit, then re-quantised for Ollama
+            fuse.append("--dequantize")          # (mlx-lm 0.32 spells it --dequantize; --de-quantize is refused, found on the Mac 2026-11-29) a 4-bit QLoRA base is merged in 16-bit, then re-quantised for Ollama
         ctx.run(fuse)
         copy_base_tokenizer(ctx, m["hf"], fused)
         ctx.run([sv.get("convert_python") or sys.executable, os.path.join(lc, "convert_hf_to_gguf.py"), fused, "--outfile", f16, "--outtype", "f16"])
@@ -383,7 +393,17 @@ def run_pipeline(ctx: Ctx, model_key: str | None = None) -> dict:
     cu = cfg["curriculum"]
     cons_path = os.path.join(agg_dir, "train", "consensus_gold.jsonl")
     if have and not ctx.dry:
+        policy, purpose = RT.load(), cfg.get("purpose", "research")
+        if purpose == "commercial" and any(RT.quarantined(w, policy) for w in pa["weak"]):
+            raise PipelineError("A quarantined file (Claude-derived data) is listed for a commercial run: " + ", ".join(w for w in pa["weak"] if RT.quarantined(w, policy)))
         weak_rows = [r for w in pa["weak"] for r in C.read_jsonl(ctx.p(w))]
+        train_rows, drop_gold = RT.filter_rows(train_rows, purpose, policy)
+        weak_rows, drop_weak = RT.filter_rows(weak_rows, purpose, policy)
+        rights_info = {"purpose": purpose, "data_rights": RT.run_rights(train_rows + weak_rows, purpose, policy), "dropped": dict(drop_gold + drop_weak),
+                       "summary": RT.summary(train_rows + weak_rows, policy)["by_code"]}
+        ctx.say(f"  rights: purpose {purpose}, run data_rights {rights_info['data_rights']}, dropped {rights_info['dropped'] or 'none'}")
+        if not train_rows:
+            raise PipelineError("No training rows are left after the rights filter. Check data_rights.json or run with purpose research.")
         man = BC.build(train_rows, weak_rows, held_rows, data_dir, cu["weak_max_share"], cu["gold_repeat"], cfg["lora"]["seed"], cu["valid_share"],
                        cu.get("heldout_share", C.HELD_OUT_SHARE), cu["calm_share"], consensus_rows=C.read_jsonl(cons_path) if cu["use_consensus"] else None,
                        consensus_only=cu["consensus_only"], inputs={tr_path: C.sha256_file(tr_path), he_path: held_sha}, max_seq_tokens=cfg["lora"]["max_seq_length"] - 396)
@@ -393,6 +413,7 @@ def run_pipeline(ctx: Ctx, model_key: str | None = None) -> dict:
     else:
         ctx.say(f"  $ python3 build_curriculum.py {pa['train_export']} --heldout {pa['heldout_export']} --weak {' '.join(pa['weak'])} --out {data_dir}")
         n0, n1, manifest_sha = 100, 100, "0" * 64
+        rights_info = {"purpose": cfg.get("purpose", "research"), "data_rights": "research_only", "dropped": {}, "summary": {}}
 
     ctx.say("== 4. baseline eval")
     base_dir = baseline_report(ctx, held_rows, held_sha, model_key, ceiling)
@@ -421,7 +442,17 @@ def run_pipeline(ctx: Ctx, model_key: str | None = None) -> dict:
 
     ctx.say("== 8. record")
     passed = verdict["verdict"] == "pass"
-    rec = {"version": version, "date": ctx.now(), "base": m["hf"], "base_key": model_key, "ollama_model": cand, "path": sv["path"], "data_manifest_sha256": manifest_sha,
+    compat = "untested"
+    if not ctx.dry and os.path.exists(os.path.join(rep_dir, "report.json")):
+        mets = (json.load(open(os.path.join(rep_dir, "report.json"))).get("columns") or {}).get("model", {}).get("metrics", {})
+        inv, order = (mets.get("invalid_json_rate") or {}).get("value"), (mets.get("order_violation_rate") or {}).get("value")
+        compat = "pass" if inv == 0 and order == 0 else ("fail" if inv is not None else "untested")      # structured output: valid JSON in the marks format, T, I, E order kept
+    gguf = os.path.join(run_dir, "model.gguf")
+    rec_extra = {"task": "marks", "purpose": rights_info["purpose"], "data_rights": rights_info["data_rights"], "rights_dropped": rights_info["dropped"],
+                 "rights_summary": rights_info["summary"], "compat": compat, "taxonomy_version": taxonomy_version(),
+                 "artifact_sha256": C.sha256_file(gguf) if (not ctx.dry and os.path.exists(gguf)) else None,
+                 "train_config": {k: cfg["lora"][k] for k in ("rank", "alpha", "lr", "batch_size", "max_seq_length", "num_layers") if k in cfg["lora"]}}
+    rec = {**rec_extra, "version": version, "date": ctx.now(), "base": m["hf"], "base_key": model_key, "ollama_model": cand, "path": sv["path"], "data_manifest_sha256": manifest_sha,
            "report": os.path.join(rep_dir, "report.json"), "baseline_report": os.path.join(base_dir, "report.json"), "gate": verdict["verdict"],
            "training": {"stage0": s0, "stage1": s1}, "lora": cfg["lora"]}
     if ctx.dry:

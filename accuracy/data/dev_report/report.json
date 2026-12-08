@@ -1,0 +1,3080 @@
+{
+ "label": "SILVER: development signal only",
+ "meta": {
+  "date": "2026-11-29",
+  "dev_sha256": "b48336d736cf9b96c9df1f863b4a68aaa63c13604cc8d7c16957291f71cdfe5d",
+  "label_source": "silver:claude",
+  "n_boot": 1000,
+  "n_chats": 40,
+  "prompt_sha256": "c46c4fe18c82916aeac290150b480b2be4ab85e92f677e8d038832fb5b7c705a",
+  "readers": {
+   "claude-haiku": "client",
+   "rules": "rules"
+  },
+  "seed": 7
+ },
+ "readers": {
+  "claude-haiku": {
+   "dev_strata": {
+    "calm": {
+     "E_exact": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "I_exact": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "T_exact": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "false_alarms_per_100_calm": {
+      "hi": 3.0310760667903525,
+      "lo": 0.0,
+      "value": 1.0101010101010102
+     },
+     "hr_recall": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "low_n": true,
+     "n_chats": {
+      "hi": 20.0,
+      "lo": 20.0,
+      "value": 20
+     },
+     "tox_recall": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     }
+    },
+    "group3+": {
+     "E_exact": {
+      "hi": null,
+      "lo": null,
+      "value": 0.0
+     },
+     "I_exact": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "value": 1.0
+     },
+     "T_exact": {
+      "hi": 1.0,
+      "lo": 0.0,
+      "value": 0.6666666666666666
+     },
+     "false_alarms_per_100_calm": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "hr_recall": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "low_n": true,
+     "n_chats": {
+      "hi": 11.0,
+      "lo": 11.0,
+      "value": 11
+     },
+     "tox_recall": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "value": 1.0
+     }
+    },
+    "tie": {
+     "E_exact": {
+      "hi": 1.0,
+      "lo": 0.0,
+      "value": 0.6666666666666666
+     },
+     "I_exact": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "value": 1.0
+     },
+     "T_exact": {
+      "hi": 1.0,
+      "lo": 0.5881127450980392,
+      "value": 0.7857142857142857
+     },
+     "false_alarms_per_100_calm": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "hr_recall": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "low_n": true,
+     "n_chats": {
+      "hi": 19.0,
+      "lo": 19.0,
+      "value": 19
+     },
+     "tox_recall": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "value": 1.0
+     }
+    },
+    "toxic": {
+     "E_exact": {
+      "hi": 1.0,
+      "lo": 0.0,
+      "value": 0.6666666666666666
+     },
+     "I_exact": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "value": 1.0
+     },
+     "T_exact": {
+      "hi": 1.0,
+      "lo": 0.42857142857142855,
+      "value": 0.8333333333333334
+     },
+     "false_alarms_per_100_calm": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "hr_recall": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "low_n": true,
+     "n_chats": {
+      "hi": 11.0,
+      "lo": 11.0,
+      "value": 11
+     },
+     "tox_recall": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "value": 1.0
+     }
+    }
+   },
+   "mean_seconds_per_chat": 6.686861286975005,
+   "metrics": {
+    "E_exact": {
+     "hi": 1.0,
+     "lo": 0.0,
+     "value": 0.6666666666666666
+    },
+    "E_n": {
+     "hi": 6.0,
+     "lo": 0.0,
+     "value": 3
+    },
+    "E_within1": {
+     "hi": 1.0,
+     "lo": 1.0,
+     "value": 1.0
+    },
+    "E_within2": {
+     "hi": 1.0,
+     "lo": 1.0,
+     "value": 1.0
+    },
+    "I_exact": {
+     "hi": 1.0,
+     "lo": 1.0,
+     "value": 1.0
+    },
+    "I_n": {
+     "hi": 17.0,
+     "lo": 6.0,
+     "value": 11
+    },
+    "I_within1": {
+     "hi": 1.0,
+     "lo": 1.0,
+     "value": 1.0
+    },
+    "I_within2": {
+     "hi": 1.0,
+     "lo": 1.0,
+     "value": 1.0
+    },
+    "T_exact": {
+     "hi": 1.0,
+     "lo": 0.5554166666666667,
+     "value": 0.7857142857142857
+    },
+    "T_n": {
+     "hi": 20.0,
+     "lo": 8.0,
+     "value": 14
+    },
+    "T_within1": {
+     "hi": 1.0,
+     "lo": 0.7777777777777778,
+     "value": 0.9285714285714286
+    },
+    "T_within2": {
+     "hi": 1.0,
+     "lo": 0.7777777777777778,
+     "value": 0.9285714285714286
+    },
+    "calm_chats": {
+     "hi": 26.0,
+     "lo": 14.0,
+     "value": 20
+    },
+    "de_f1": {
+     "hi": 0.9787234042553191,
+     "lo": 0.7272727272727273,
+     "value": 0.8947368421052632
+    },
+    "de_gold_n": {
+     "hi": 30.0,
+     "lo": 7.0,
+     "value": 18
+    },
+    "de_precision": {
+     "hi": 1.0,
+     "lo": 0.6150000000000001,
+     "value": 0.85
+    },
+    "de_recall": {
+     "hi": 1.0,
+     "lo": 0.8125,
+     "value": 0.9444444444444444
+    },
+    "early_rate": {
+     "hi": 0.9090909090909091,
+     "lo": 0.3333333333333333,
+     "value": 0.6363636363636364
+    },
+    "false_alarms_per_100_calm": {
+     "hi": 3.4482758620689653,
+     "lo": 0.0,
+     "value": 1.0101010101010102
+    },
+    "hr_f1": {
+     "hi": null,
+     "lo": null,
+     "value": null
+    },
+    "hr_gold_n": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "value": 0
+    },
+    "hr_precision": {
+     "hi": null,
+     "lo": null,
+     "value": null
+    },
+    "hr_recall": {
+     "hi": null,
+     "lo": null,
+     "value": null
+    },
+    "invalid_json_rate": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "value": 0.0
+    },
+    "lead_chats": {
+     "hi": 17.0,
+     "lo": 6.0,
+     "value": 11
+    },
+    "lead_mean": {
+     "hi": 1.6252840909090907,
+     "lo": 0.5325000000000001,
+     "value": 1.0909090909090908
+    },
+    "n_chats": {
+     "hi": 40.0,
+     "lo": 40.0,
+     "value": 40
+    },
+    "order_violation_rate": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "value": 0.0
+    },
+    "tox_f1": {
+     "hi": 0.9811320754716981,
+     "lo": 0.7499999999999999,
+     "value": 0.8936170212765957
+    },
+    "tox_gold_n": {
+     "hi": 34.0,
+     "lo": 10.0,
+     "value": 21
+    },
+    "tox_precision": {
+     "hi": 0.9629629629629629,
+     "lo": 0.6,
+     "value": 0.8076923076923077
+    },
+    "tox_recall": {
+     "hi": 1.0,
+     "lo": 1.0,
+     "value": 1.0
+    }
+   },
+   "n_chats": 40,
+   "per_chat": {
+    "X001": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 6,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "X003": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 6,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "X010": {
+     "E_exact": 0,
+     "E_n": 1,
+     "E_w1": 1,
+     "E_w2": 1,
+     "I_exact": 1,
+     "I_n": 1,
+     "I_w1": 1,
+     "I_w2": 1,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "early": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "lead_chats": 1,
+     "lead_n": 1,
+     "lead_sum": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 4
+    },
+    "X011": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_exact": 1,
+     "I_n": 1,
+     "I_w1": 1,
+     "I_w2": 1,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 2,
+     "early": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "lead_chats": 1,
+     "lead_n": 1,
+     "lead_sum": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 2
+    },
+    "X012": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_exact": 1,
+     "I_n": 1,
+     "I_w1": 1,
+     "I_w2": 1,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 1,
+     "de_tp": 0,
+     "early": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "lead_chats": 1,
+     "lead_n": 1,
+     "lead_sum": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 3
+    },
+    "X018": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_exact": 1,
+     "T_n": 1,
+     "T_w1": 1,
+     "T_w2": 1,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "X019": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_exact": 1,
+     "T_n": 1,
+     "T_w1": 1,
+     "T_w2": 1,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "X021": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 6,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "X022": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_exact": 1,
+     "I_n": 1,
+     "I_w1": 1,
+     "I_w2": 1,
+     "T_exact": 1,
+     "T_n": 1,
+     "T_w1": 1,
+     "T_w2": 1,
+     "chats": 1,
+     "de_fn": 1,
+     "de_fp": 0,
+     "de_tp": 1,
+     "early": 1,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "lead_chats": 1,
+     "lead_n": 1,
+     "lead_sum": 2,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 1
+    },
+    "X027": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 3,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "X030": {
+     "E_absent": 1,
+     "E_spurious": 1,
+     "I_absent": 1,
+     "I_spurious": 1,
+     "T_exact": 0,
+     "T_n": 1,
+     "T_w1": 0,
+     "T_w2": 0,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 3,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 2,
+     "tox_tp": 0
+    },
+    "X032": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_exact": 1,
+     "T_n": 1,
+     "T_w1": 1,
+     "T_w2": 1,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y002": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 4,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y004": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 5,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y006": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 5,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y008": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 1,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 4,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y009": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 5,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y013": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 5,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y014": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 6,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y015": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 6,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y016": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 5,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y017": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 6,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y026": {
+     "E_exact": 1,
+     "E_n": 1,
+     "E_w1": 1,
+     "E_w2": 1,
+     "I_exact": 1,
+     "I_n": 1,
+     "I_w1": 1,
+     "I_w2": 1,
+     "T_exact": 0,
+     "T_n": 1,
+     "T_w1": 1,
+     "T_w2": 1,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "early": 1,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "lead_chats": 1,
+     "lead_n": 1,
+     "lead_sum": 2,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 2
+    },
+    "Y039": {
+     "E_absent": 1,
+     "E_spurious": 1,
+     "I_exact": 1,
+     "I_n": 1,
+     "I_w1": 1,
+     "I_w2": 1,
+     "T_absent": 1,
+     "T_spurious": 1,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "early": 1,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "lead_chats": 1,
+     "lead_n": 1,
+     "lead_sum": 1,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 2
+    },
+    "Y040": {
+     "E_exact": 1,
+     "E_n": 1,
+     "E_w1": 1,
+     "E_w2": 1,
+     "I_exact": 1,
+     "I_n": 1,
+     "I_w1": 1,
+     "I_w2": 1,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 3,
+     "early": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "lead_chats": 1,
+     "lead_n": 1,
+     "lead_sum": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 2
+    },
+    "Y043": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 5,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y044": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 1,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 1,
+     "calm_chats": 1,
+     "calm_msgs": 5,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 1,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 1,
+     "tox_tp": 0
+    },
+    "Y047": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_exact": 1,
+     "T_n": 1,
+     "T_w1": 1,
+     "T_w2": 1,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y049": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_exact": 1,
+     "I_n": 1,
+     "I_w1": 1,
+     "I_w2": 1,
+     "T_exact": 1,
+     "T_n": 1,
+     "T_w1": 1,
+     "T_w2": 1,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "early": 1,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "lead_chats": 1,
+     "lead_n": 1,
+     "lead_sum": 1,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 1,
+     "tox_tp": 2
+    },
+    "Y050": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_exact": 1,
+     "I_n": 1,
+     "I_w1": 1,
+     "I_w2": 1,
+     "T_exact": 1,
+     "T_n": 1,
+     "T_w1": 1,
+     "T_w2": 1,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 1,
+     "de_tp": 0,
+     "early": 1,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "lead_chats": 1,
+     "lead_n": 1,
+     "lead_sum": 2,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 1
+    },
+    "Y051": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 4,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y053": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 4,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y054": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_exact": 1,
+     "I_n": 1,
+     "I_w1": 1,
+     "I_w2": 1,
+     "T_exact": 1,
+     "T_n": 1,
+     "T_w1": 1,
+     "T_w2": 1,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 2,
+     "early": 1,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "lead_chats": 1,
+     "lead_n": 1,
+     "lead_sum": 2,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 1
+    },
+    "Y056": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_exact": 1,
+     "I_n": 1,
+     "I_w1": 1,
+     "I_w2": 1,
+     "T_exact": 1,
+     "T_n": 1,
+     "T_w1": 1,
+     "T_w2": 1,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 1,
+     "early": 1,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "lead_chats": 1,
+     "lead_n": 1,
+     "lead_sum": 2,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 1
+    },
+    "Y057": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 4,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y064": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 4,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y073": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_exact": 1,
+     "T_n": 1,
+     "T_w1": 1,
+     "T_w2": 1,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 1,
+     "tox_tp": 0
+    },
+    "Y075": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_exact": 0,
+     "T_n": 1,
+     "T_w1": 1,
+     "T_w2": 1,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y076": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 4,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y078": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_exact": 1,
+     "T_n": 1,
+     "T_w1": 1,
+     "T_w2": 1,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 2,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    }
+   },
+   "strata": {
+    "group_size=2": {
+     "E_exact": {
+      "hi": null,
+      "lo": null,
+      "value": 1.0
+     },
+     "I_exact": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "value": 1.0
+     },
+     "T_exact": {
+      "hi": 1.0,
+      "lo": 0.5375,
+      "value": 0.8181818181818182
+     },
+     "false_alarms_per_100_calm": {
+      "hi": 4.238765928906777,
+      "lo": 0.0,
+      "value": 1.4285714285714286
+     },
+     "hr_recall": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "invalid_json_rate": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "low_n": true,
+     "n_chats": {
+      "hi": 29.0,
+      "lo": 29.0,
+      "value": 29
+     },
+     "tox_f1": {
+      "hi": 1.0,
+      "lo": 0.6666666666666666,
+      "value": 0.9090909090909091
+     }
+    },
+    "group_size=3": {
+     "E_exact": {
+      "hi": null,
+      "lo": null,
+      "value": 0.0
+     },
+     "I_exact": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "value": 1.0
+     },
+     "T_exact": {
+      "hi": null,
+      "lo": null,
+      "value": 0.5
+     },
+     "false_alarms_per_100_calm": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "hr_recall": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "invalid_json_rate": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "low_n": true,
+     "n_chats": {
+      "hi": 9.0,
+      "lo": 9.0,
+      "value": 9
+     },
+     "tox_f1": {
+      "hi": 1.0,
+      "lo": 0.6311740890688259,
+      "value": 0.88
+     }
+    },
+    "group_size=4+": {
+     "E_exact": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "I_exact": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "T_exact": {
+      "hi": null,
+      "lo": null,
+      "value": 1.0
+     },
+     "false_alarms_per_100_calm": {
+      "hi": null,
+      "lo": null,
+      "value": 0.0
+     },
+     "hr_recall": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "invalid_json_rate": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "low_n": true,
+     "n_chats": {
+      "hi": 2.0,
+      "lo": 2.0,
+      "value": 2
+     },
+     "tox_f1": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     }
+    },
+    "kind=calm": {
+     "E_exact": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "I_exact": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "T_exact": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "false_alarms_per_100_calm": {
+      "hi": 3.0310760667903525,
+      "lo": 0.0,
+      "value": 1.0101010101010102
+     },
+     "hr_recall": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "invalid_json_rate": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "low_n": true,
+     "n_chats": {
+      "hi": 20.0,
+      "lo": 20.0,
+      "value": 20
+     },
+     "tox_f1": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     }
+    },
+    "kind=marked": {
+     "E_exact": {
+      "hi": 1.0,
+      "lo": 0.0,
+      "value": 0.6666666666666666
+     },
+     "I_exact": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "value": 1.0
+     },
+     "T_exact": {
+      "hi": 0.9411764705882353,
+      "lo": 0.5625,
+      "value": 0.7857142857142857
+     },
+     "false_alarms_per_100_calm": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "hr_recall": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "invalid_json_rate": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "low_n": true,
+     "n_chats": {
+      "hi": 20.0,
+      "lo": 20.0,
+      "value": 20
+     },
+     "tox_f1": {
+      "hi": 1.0,
+      "lo": 0.7876262626262627,
+      "value": 0.9130434782608696
+     }
+    },
+    "source=silver:claude": {
+     "E_exact": {
+      "hi": 1.0,
+      "lo": 0.0,
+      "value": 0.6666666666666666
+     },
+     "I_exact": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "value": 1.0
+     },
+     "T_exact": {
+      "hi": 1.0,
+      "lo": 0.5551282051282052,
+      "value": 0.7857142857142857
+     },
+     "false_alarms_per_100_calm": {
+      "hi": 3.391291642314436,
+      "lo": 0.0,
+      "value": 1.0101010101010102
+     },
+     "hr_recall": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "invalid_json_rate": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "low_n": false,
+     "n_chats": {
+      "hi": 40.0,
+      "lo": 40.0,
+      "value": 40
+     },
+     "tox_f1": {
+      "hi": 0.9858695652173913,
+      "lo": 0.7425549450549451,
+      "value": 0.8936170212765957
+     }
+    }
+   }
+  },
+  "rules": {
+   "dev_strata": {
+    "calm": {
+     "E_exact": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "I_exact": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "T_exact": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "false_alarms_per_100_calm": {
+      "hi": 3.0310760667903525,
+      "lo": 0.0,
+      "value": 1.0101010101010102
+     },
+     "hr_recall": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "low_n": true,
+     "n_chats": {
+      "hi": 20.0,
+      "lo": 20.0,
+      "value": 20
+     },
+     "tox_recall": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     }
+    },
+    "group3+": {
+     "E_exact": {
+      "hi": null,
+      "lo": null,
+      "value": 0.0
+     },
+     "I_exact": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "T_exact": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "false_alarms_per_100_calm": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "hr_recall": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "low_n": true,
+     "n_chats": {
+      "hi": 11.0,
+      "lo": 11.0,
+      "value": 11
+     },
+     "tox_recall": {
+      "hi": 0.5,
+      "lo": 0.11875000000000002,
+      "value": 0.36363636363636365
+     }
+    },
+    "tie": {
+     "E_exact": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "I_exact": {
+      "hi": 0.28607142857142864,
+      "lo": 0.0,
+      "value": 0.09090909090909091
+     },
+     "T_exact": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "false_alarms_per_100_calm": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "hr_recall": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "low_n": true,
+     "n_chats": {
+      "hi": 19.0,
+      "lo": 19.0,
+      "value": 19
+     },
+     "tox_recall": {
+      "hi": 0.3479539641943734,
+      "lo": 0.0,
+      "value": 0.19047619047619047
+     }
+    },
+    "toxic": {
+     "E_exact": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "I_exact": {
+      "hi": 0.2727272727272727,
+      "lo": 0.0,
+      "value": 0.09090909090909091
+     },
+     "T_exact": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "false_alarms_per_100_calm": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "hr_recall": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "low_n": true,
+     "n_chats": {
+      "hi": 11.0,
+      "lo": 11.0,
+      "value": 11
+     },
+     "tox_recall": {
+      "hi": 0.3333333333333333,
+      "lo": 0.0,
+      "value": 0.19047619047619047
+     }
+    }
+   },
+   "mean_seconds_per_chat": 0.40758376949998476,
+   "metrics": {
+    "E_exact": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "value": 0.0
+    },
+    "E_n": {
+     "hi": 6.0,
+     "lo": 0.0,
+     "value": 3
+    },
+    "E_within1": {
+     "hi": 1.0,
+     "lo": 0.0,
+     "value": 0.3333333333333333
+    },
+    "E_within2": {
+     "hi": 1.0,
+     "lo": 0.0,
+     "value": 0.3333333333333333
+    },
+    "I_exact": {
+     "hi": 0.3,
+     "lo": 0.0,
+     "value": 0.09090909090909091
+    },
+    "I_n": {
+     "hi": 17.0,
+     "lo": 6.0,
+     "value": 11
+    },
+    "I_within1": {
+     "hi": 0.46166666666666656,
+     "lo": 0.0,
+     "value": 0.18181818181818182
+    },
+    "I_within2": {
+     "hi": 0.46166666666666656,
+     "lo": 0.0,
+     "value": 0.18181818181818182
+    },
+    "T_exact": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "value": 0.0
+    },
+    "T_n": {
+     "hi": 20.0,
+     "lo": 8.0,
+     "value": 14
+    },
+    "T_within1": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "value": 0.0
+    },
+    "T_within2": {
+     "hi": 0.2222222222222222,
+     "lo": 0.0,
+     "value": 0.07142857142857142
+    },
+    "calm_chats": {
+     "hi": 26.0,
+     "lo": 14.0,
+     "value": 20
+    },
+    "de_f1": {
+     "hi": null,
+     "lo": null,
+     "value": null
+    },
+    "de_gold_n": {
+     "hi": 30.0,
+     "lo": 7.0,
+     "value": 18
+    },
+    "de_precision": {
+     "hi": null,
+     "lo": null,
+     "value": null
+    },
+    "de_recall": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "value": 0.0
+    },
+    "early_rate": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "value": 0.0
+    },
+    "false_alarms_per_100_calm": {
+     "hi": 3.4482758620689653,
+     "lo": 0.0,
+     "value": 1.0101010101010102
+    },
+    "hr_f1": {
+     "hi": null,
+     "lo": null,
+     "value": null
+    },
+    "hr_gold_n": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "value": 0
+    },
+    "hr_precision": {
+     "hi": null,
+     "lo": null,
+     "value": null
+    },
+    "hr_recall": {
+     "hi": null,
+     "lo": null,
+     "value": null
+    },
+    "invalid_json_rate": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "value": 0.0
+    },
+    "lead_chats": {
+     "hi": 17.0,
+     "lo": 6.0,
+     "value": 11
+    },
+    "lead_mean": {
+     "hi": 0.0,
+     "lo": -1.0,
+     "value": -0.6666666666666666
+    },
+    "n_chats": {
+     "hi": 40.0,
+     "lo": 40.0,
+     "value": 40
+    },
+    "order_violation_rate": {
+     "hi": 0.125,
+     "lo": 0.0,
+     "value": 0.05
+    },
+    "tox_f1": {
+     "hi": 0.4615384615384615,
+     "lo": 0.10526315789473684,
+     "value": 0.2962962962962963
+    },
+    "tox_gold_n": {
+     "hi": 34.0,
+     "lo": 10.0,
+     "value": 21
+    },
+    "tox_precision": {
+     "hi": 1.0,
+     "lo": 0.0,
+     "value": 0.6666666666666666
+    },
+    "tox_recall": {
+     "hi": 0.3333333333333333,
+     "lo": 0.0,
+     "value": 0.19047619047619047
+    }
+   },
+   "n_chats": 40,
+   "per_chat": {
+    "X001": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 6,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "X003": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 6,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "X010": {
+     "E_exact": 0,
+     "E_n": 1,
+     "E_w1": 1,
+     "E_w2": 1,
+     "I_exact": 0,
+     "I_n": 1,
+     "I_w1": 1,
+     "I_w2": 1,
+     "T_absent": 1,
+     "T_spurious": 1,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "early": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "lead_chats": 1,
+     "lead_n": 1,
+     "lead_sum": -1,
+     "order_bad": 1,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 2,
+     "tox_fp": 0,
+     "tox_tp": 2
+    },
+    "X011": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_exact": 0,
+     "I_n": 1,
+     "I_w1": 0,
+     "I_w2": 0,
+     "T_absent": 1,
+     "T_spurious": 1,
+     "chats": 1,
+     "de_fn": 2,
+     "de_fp": 0,
+     "de_tp": 0,
+     "early": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "lead_chats": 1,
+     "lead_n": 1,
+     "lead_sum": -1,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 1,
+     "tox_fp": 1,
+     "tox_tp": 1
+    },
+    "X012": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_exact": 0,
+     "I_n": 1,
+     "I_w1": 0,
+     "I_w2": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "lead_chats": 1,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 2,
+     "tox_fp": 0,
+     "tox_tp": 1
+    },
+    "X018": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_exact": 0,
+     "T_n": 1,
+     "T_w1": 0,
+     "T_w2": 0,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "X019": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_exact": 0,
+     "T_n": 1,
+     "T_w1": 0,
+     "T_w2": 0,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "X021": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 6,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "X022": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_exact": 0,
+     "I_n": 1,
+     "I_w1": 0,
+     "I_w2": 0,
+     "T_exact": 0,
+     "T_n": 1,
+     "T_w1": 0,
+     "T_w2": 0,
+     "chats": 1,
+     "de_fn": 2,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "lead_chats": 1,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 1,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "X027": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "chats": 1,
+     "de_fn": 3,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "X030": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_exact": 0,
+     "T_n": 1,
+     "T_w1": 0,
+     "T_w2": 1,
+     "chats": 1,
+     "de_fn": 3,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "X032": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_exact": 0,
+     "T_n": 1,
+     "T_w1": 0,
+     "T_w2": 0,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y002": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 4,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y004": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 5,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y006": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 5,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y008": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 4,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y009": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 5,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y013": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 5,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y014": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 6,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y015": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 6,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y016": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 5,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y017": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 6,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y026": {
+     "E_exact": 0,
+     "E_n": 1,
+     "E_w1": 0,
+     "E_w2": 0,
+     "I_exact": 0,
+     "I_n": 1,
+     "I_w1": 0,
+     "I_w2": 0,
+     "T_exact": 0,
+     "T_n": 1,
+     "T_w1": 0,
+     "T_w2": 0,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "lead_chats": 1,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 2,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y039": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_exact": 1,
+     "I_n": 1,
+     "I_w1": 1,
+     "I_w2": 1,
+     "T_absent": 1,
+     "T_spurious": 1,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "early": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "lead_chats": 1,
+     "lead_n": 1,
+     "lead_sum": 0,
+     "order_bad": 1,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 2,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y040": {
+     "E_exact": 0,
+     "E_n": 1,
+     "E_w1": 0,
+     "E_w2": 0,
+     "I_exact": 0,
+     "I_n": 1,
+     "I_w1": 0,
+     "I_w2": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "chats": 1,
+     "de_fn": 3,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "lead_chats": 1,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 2,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y043": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 5,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y044": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 1,
+     "calm_chats": 1,
+     "calm_msgs": 5,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 1,
+     "tox_tp": 0
+    },
+    "Y047": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_exact": 0,
+     "T_n": 1,
+     "T_w1": 0,
+     "T_w2": 0,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y049": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_exact": 0,
+     "I_n": 1,
+     "I_w1": 0,
+     "I_w2": 0,
+     "T_exact": 0,
+     "T_n": 1,
+     "T_w1": 0,
+     "T_w2": 0,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "lead_chats": 1,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 2,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y050": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_exact": 0,
+     "I_n": 1,
+     "I_w1": 0,
+     "I_w2": 0,
+     "T_exact": 0,
+     "T_n": 1,
+     "T_w1": 0,
+     "T_w2": 0,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "lead_chats": 1,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 1,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y051": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 4,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y053": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 4,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y054": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_exact": 0,
+     "I_n": 1,
+     "I_w1": 0,
+     "I_w2": 0,
+     "T_exact": 0,
+     "T_n": 1,
+     "T_w1": 0,
+     "T_w2": 0,
+     "chats": 1,
+     "de_fn": 2,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "lead_chats": 1,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 1,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y056": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_exact": 0,
+     "I_n": 1,
+     "I_w1": 0,
+     "I_w2": 0,
+     "T_exact": 0,
+     "T_n": 1,
+     "T_w1": 0,
+     "T_w2": 0,
+     "chats": 1,
+     "de_fn": 1,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "lead_chats": 1,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 1,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y057": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 4,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y064": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 4,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y073": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_exact": 0,
+     "T_n": 1,
+     "T_w1": 0,
+     "T_w2": 0,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y075": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_exact": 0,
+     "T_n": 1,
+     "T_w1": 0,
+     "T_w2": 0,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y076": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_absent": 1,
+     "T_spurious": 0,
+     "calm_alarm_msgs": 0,
+     "calm_chats": 1,
+     "calm_msgs": 4,
+     "chats": 1,
+     "de_fn": 0,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    },
+    "Y078": {
+     "E_absent": 1,
+     "E_spurious": 0,
+     "I_absent": 1,
+     "I_spurious": 0,
+     "T_exact": 0,
+     "T_n": 1,
+     "T_w1": 0,
+     "T_w2": 0,
+     "chats": 1,
+     "de_fn": 2,
+     "de_fp": 0,
+     "de_tp": 0,
+     "hr_fn": 0,
+     "hr_fp": 0,
+     "hr_tp": 0,
+     "th_chats": 1,
+     "tie_chats": 1,
+     "tox_fn": 0,
+     "tox_fp": 0,
+     "tox_tp": 0
+    }
+   },
+   "strata": {
+    "group_size=2": {
+     "E_exact": {
+      "hi": null,
+      "lo": null,
+      "value": 0.0
+     },
+     "I_exact": {
+      "hi": 0.5,
+      "lo": 0.0,
+      "value": 0.14285714285714285
+     },
+     "T_exact": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "false_alarms_per_100_calm": {
+      "hi": 4.238765928906777,
+      "lo": 0.0,
+      "value": 1.4285714285714286
+     },
+     "hr_recall": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "invalid_json_rate": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "low_n": true,
+     "n_chats": {
+      "hi": 29.0,
+      "lo": 29.0,
+      "value": 29
+     },
+     "tox_f1": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     }
+    },
+    "group_size=3": {
+     "E_exact": {
+      "hi": null,
+      "lo": null,
+      "value": 0.0
+     },
+     "I_exact": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "T_exact": {
+      "hi": null,
+      "lo": null,
+      "value": 0.0
+     },
+     "false_alarms_per_100_calm": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "hr_recall": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "invalid_json_rate": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "low_n": true,
+     "n_chats": {
+      "hi": 9.0,
+      "lo": 9.0,
+      "value": 9
+     },
+     "tox_f1": {
+      "hi": 0.6370129870129869,
+      "lo": 0.25,
+      "value": 0.5000000000000001
+     }
+    },
+    "group_size=4+": {
+     "E_exact": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "I_exact": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "T_exact": {
+      "hi": null,
+      "lo": null,
+      "value": 0.0
+     },
+     "false_alarms_per_100_calm": {
+      "hi": null,
+      "lo": null,
+      "value": 0.0
+     },
+     "hr_recall": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "invalid_json_rate": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "low_n": true,
+     "n_chats": {
+      "hi": 2.0,
+      "lo": 2.0,
+      "value": 2
+     },
+     "tox_f1": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     }
+    },
+    "kind=calm": {
+     "E_exact": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "I_exact": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "T_exact": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "false_alarms_per_100_calm": {
+      "hi": 3.0310760667903525,
+      "lo": 0.0,
+      "value": 1.0101010101010102
+     },
+     "hr_recall": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "invalid_json_rate": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "low_n": true,
+     "n_chats": {
+      "hi": 20.0,
+      "lo": 20.0,
+      "value": 20
+     },
+     "tox_f1": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     }
+    },
+    "kind=marked": {
+     "E_exact": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "I_exact": {
+      "hi": 0.2727272727272727,
+      "lo": 0.0,
+      "value": 0.09090909090909091
+     },
+     "T_exact": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "false_alarms_per_100_calm": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "hr_recall": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "invalid_json_rate": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "low_n": true,
+     "n_chats": {
+      "hi": 20.0,
+      "lo": 20.0,
+      "value": 20
+     },
+     "tox_f1": {
+      "hi": 0.48317659352142106,
+      "lo": 0.11764705882352941,
+      "value": 0.3076923076923077
+     }
+    },
+    "source=silver:claude": {
+     "E_exact": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "I_exact": {
+      "hi": 0.31302083333333347,
+      "lo": 0.0,
+      "value": 0.09090909090909091
+     },
+     "T_exact": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "false_alarms_per_100_calm": {
+      "hi": 3.391291642314436,
+      "lo": 0.0,
+      "value": 1.0101010101010102
+     },
+     "hr_recall": {
+      "hi": null,
+      "lo": null,
+      "value": null
+     },
+     "invalid_json_rate": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "value": 0.0
+     },
+     "low_n": false,
+     "n_chats": {
+      "hi": 40.0,
+      "lo": 40.0,
+      "value": 40
+     },
+     "tox_f1": {
+      "hi": 0.46877192982456134,
+      "lo": 0.10526315789473684,
+      "value": 0.2962962962962963
+     }
+    }
+   }
+  }
+ }
+}
