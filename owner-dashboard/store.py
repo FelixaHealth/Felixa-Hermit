@@ -17,6 +17,7 @@ def conn():
     CREATE TABLE IF NOT EXISTS invites(token_hash TEXT PRIMARY KEY, email TEXT NOT NULL, org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE,
         role TEXT NOT NULL CHECK(role IN ('admin','viewer')), expires INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS resets(token_hash TEXT PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, expires INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL, org_id TEXT, target TEXT);
     CREATE TABLE IF NOT EXISTS sessions(token_hash TEXT PRIMARY KEY, email TEXT NOT NULL, expires INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS orgs(id TEXT PRIMARY KEY, name TEXT NOT NULL, region TEXT NOT NULL CHECK(region IN ('EU','US')),
@@ -82,6 +83,15 @@ def list_users(org_id):
         return [dict(r) for r in c.execute("SELECT email, role FROM memberships WHERE org_id=? ORDER BY email", (org_id,))]
 
 # ---- people management (members, roles, sign-in reset, audit)
+def get_setting(key, default=""):
+    with db() as c:
+        r = c.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
+    return r["value"] if r else default
+
+def set_setting(key, value):
+    with db() as c:
+        c.execute("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (key, value))
+
 def audit(actor, action, org_id=None, target=None):
     with db() as c:
         c.execute("INSERT INTO audit(ts,actor,action,org_id,target) VALUES(?,?,?,?,?)", (int(time.time()), actor, action, org_id, target))
