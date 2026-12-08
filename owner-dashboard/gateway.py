@@ -342,12 +342,16 @@ def _analyse(h, org, target):
     try: req = json.loads(_body(h) or b"{}")
     except Exception: return _msg(h, 400, "bad_request", "That request could not be read.")
     if not isinstance(req, dict) or not _owns(org, str(req.get("upload_id", ""))): return _msg(h, 404, "not_found", "There is no such upload.")
+    asked = (req.get("engine") or {}).get("family") if isinstance(req.get("engine"), dict) else None
+    family = asked if asked in ("hermit", "phantom", "both") else "hermit"                  # which engine reads: the visitor may ask, Master decides (an organization without the product is refused)
+    no = store.family_refused(org, family)
+    if no: return _msg(h, 403, "not_entitled", no + ". Please contact Felixa.")
     label, engine = engine_connector.reader_for_app()
     if store.test_readers(org):                                      # a testing organization: its people may pick the Claude login (the owner switched it on), the Hermit engine or the word rules
         pick = engine_connector.tester_reader((req.get("engine") or {}).get("key") if isinstance(req.get("engine"), dict) else None)
         if pick: label, engine = pick
     if not engine: return _msg(h, 503, "engine_down", "Reading is not available right now. Try again in a minute.")
-    req["engine"] = engine                                           # the owner's reader (or a tester's pick), whatever the page asked for
+    req["engine"] = {**engine, "family": family} if family != "hermit" else engine      # the owner's reader (or a tester's pick), whatever the page asked for; the family is the one Master approved
     def started(st, d):
         if st < 300 and isinstance(d, dict):
             _add(org, d)

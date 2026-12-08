@@ -646,7 +646,10 @@ def list_purchases(limit=50):
 
 
 # ---- optional add-ons: off for every organization until the owner turns them on. Environment research is billed per use: every lookup counts, whether a free or a paid source answered.
-ADDONS = ("environment",)
+ADDONS = ("environment", "hermit", "phantom")      # hermit and phantom are the products an organization may use (see product_on)
+PRODUCT_DEFAULT = {"hermit": True, "phantom": False}     # with no switch saved: Hermit stays on (no existing customer loses it), Phantom needs a switch or a purchase
+PRODUCT_NAME = {"hermit": "Hermit", "phantom": "Phantom"}
+FAMILY_NEEDS = {"hermit": ("hermit",), "phantom": ("phantom",), "both": ("hermit", "phantom")}
 
 def set_addon(org_id, addon, enabled):
     if addon not in ADDONS: raise ValueError("unknown add-on")
@@ -661,10 +664,25 @@ def addon_on(org_id, addon):
         r = c.execute("SELECT enabled FROM addons WHERE org_id=? AND addon=?", (org_id, addon)).fetchone()
     return bool(r and r["enabled"])
 
+def product_on(org_id, product):
+    """Whether an organization may use a product ("hermit" or "phantom"). During a trial that has not ended every product is open. After it, the organization has what the owner switched on, or what a purchase switched on;
+    with no switch saved, Hermit counts as on and Phantom as off (PRODUCT_DEFAULT)."""
+    if product not in PRODUCT_DEFAULT: raise ValueError("unknown product")
+    with db() as c:
+        o = c.execute("SELECT status, trial_end FROM orgs WHERE id=?", (str(org_id or ""),)).fetchone()
+        r = c.execute("SELECT enabled FROM addons WHERE org_id=? AND addon=?", (str(org_id or ""), product)).fetchone()
+    if o and org_state(o) == "Trial": return True
+    return bool(r["enabled"]) if r is not None else PRODUCT_DEFAULT[product]
+
+def family_refused(org_id, family):
+    """None when the organization may use the engine family the app asked for ("hermit", "phantom" or "both"), else the plain reason. An unknown family is Hermit."""
+    missing = [p for p in FAMILY_NEEDS.get(family, FAMILY_NEEDS["hermit"]) if not product_on(org_id, p)]
+    return None if not missing else "Your organization does not have " + " and ".join(PRODUCT_NAME[p] for p in missing) + " yet"
+
 def list_addons():
     with db() as c:
-        return [{"org_id": r["id"], "organization": r["name"], "environment": bool(r["e"])} for r in c.execute(
-            "SELECT o.id, o.name, (SELECT enabled FROM addons a WHERE a.org_id=o.id AND a.addon='environment') e FROM orgs o ORDER BY o.name")]
+        rows = c.execute("SELECT o.id, o.name, (SELECT enabled FROM addons a WHERE a.org_id=o.id AND a.addon='environment') e FROM orgs o ORDER BY o.name").fetchall()
+    return [{"org_id": r["id"], "organization": r["name"], "environment": bool(r["e"]), "hermit": product_on(r["id"], "hermit"), "phantom": product_on(r["id"], "phantom")} for r in rows]
 
 
 # ---- sources an organization connects for Environment Setup. The secret is stored here and never returned: lists show only that a source is connected.
@@ -692,7 +710,7 @@ def org_source_secrets(org_id):
 
 
 # ---- pilot controls: Pause really stops access, a trial can end, and a monthly cap stops new reads. The owner sets them; nothing here touches the numbers already recorded.
-TRIAL_DAYS = 28
+TRIAL_DAYS = config.TRIAL_DAYS          # 14 days: one length for every new organization (config.py)
 
 def org_state(o):
     """Active, Trial, Paused or Expired (a Trial whose end date has passed)."""
