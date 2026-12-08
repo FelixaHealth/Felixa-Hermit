@@ -37,7 +37,8 @@ WORKER_PER_MINUTE = 120        # calls on the worker routes per address
 WORKER_BAD_KEYS = 20           # wrong or missing keys per address in WORKER_BAD_WINDOW seconds, then 429
 WORKER_BAD_WINDOW = 600
 PERMANENT_REASONS = ("no_windows",)      # a fail reason that ends the chat at once (the chat has no window of 4 messages), as the in-process worker does
-WORKER_PATHS = ("/api/contribute/inbox/pending", "/api/contribute/inbox/complete", "/api/contribute/inbox/fail")
+WORKER_PATHS = ("/api/contribute/inbox/pending", "/api/contribute/inbox/complete", "/api/contribute/inbox/fail",
+                "/api/contribute/worker/export/train", "/api/contribute/worker/export/heldout")     # the last two: the Mac training agent fetches the Teach exports with the same worker key
 
 INBOX_DDL = """
 CREATE TABLE IF NOT EXISTS contrib_inbox(chat_id TEXT PRIMARY KEY, install_id TEXT NOT NULL, content_hash TEXT NOT NULL, messages TEXT NOT NULL, size INTEGER NOT NULL, created INTEGER NOT NULL,
@@ -601,10 +602,16 @@ def lease(limit: int, now: int | None = None) -> list[dict]:
 
 
 def worker_get(h, p: str) -> None:
-    if p != WORKER_PATHS[0]:
+    if p not in (WORKER_PATHS[0], WORKER_PATHS[3], WORKER_PATHS[4]):
         return _fail(h, 404, "Not found")
     if not _worker_gate(h):
         return
+    if p in (WORKER_PATHS[3], WORKER_PATHS[4]):                     # Teach answers for training on the owner's Mac: the same rows as the owner's export (masked, consent only, no gold)
+        held = p.endswith("heldout")
+        rows = T.export_rows(held)
+        store.audit("mac", "teach.export." + ("heldout" if held else "train"), None, f"{len(rows)} rows, worker key")
+        body = ("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + ("\n" if rows else "")).encode()
+        return h._send(200, body, "application/x-ndjson")
     q = parse_qs(urlsplit(h.path).query).get("limit", ["1"])[0]
     if not q.isdigit() or not 1 <= int(q) <= PULL_MAX:
         return h._json(400, {"error": f"limit is a number from 1 to {PULL_MAX}"})
@@ -716,7 +723,7 @@ def fail(h) -> None:
 
 
 def worker_post(h, p: str) -> None:
-    if p not in WORKER_PATHS[1:]:
+    if p not in WORKER_PATHS[1:3]:
         return _fail(h, 404, "Not found")
     if not _worker_gate(h):
         return

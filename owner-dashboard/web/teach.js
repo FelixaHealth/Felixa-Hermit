@@ -569,7 +569,7 @@ function blockChoice(step, own, it) {
   if (sameBlock(own, it.b, step)) return ["b", null];
   return ["n", own];
 }
-const answerBody = (item, step, v, own, ms) => ({ item, block: KEYS[step], choice: v, own: v === "n" ? wireOwn(own, step) : null, ms });
+const answerBody = (item, step, v, own, ms, mode) => ({ item, block: KEYS[step], choice: v, own: v === "n" ? wireOwn(own, step) : null, ms, mode: mode || "desk_ai_shown" });          // mode: how the rater saw the chat (teach_store.MODES); the desktop screen shows both readings first
 function wireOwn(own, step) {      // the server takes the first of each of T, I, E, B; I and E can have later ones (I_more, E_more)
   const o = { ...own };
   const rl = reactList(own.T_react); delete o.T_react; if (rl.length && step !== 1) o.T_react = rl;          // T-prime goes with the first block only, and only when there is one

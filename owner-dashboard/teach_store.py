@@ -16,6 +16,11 @@ BLOCKS = ("tie", "th")
 KINDS = {"tie": R.MARKS, "th": R.EXTRA}
 CHOICES = ("a", "b", "n", "z")
 SOURCES = ("sample", "real")
+# How an answer was given (recorded in answer_history and exported). play_blind: Teach Play, the readers' marks hidden until the reveal.
+# play_after_reveal: a Play rater switched to a reader's answer after the reveal (seen the AI, so not blind).
+# desk_ai_shown: the desktop rating screen, which shows both readings before the rater answers. unknown: an older client that sent no mode.
+MODES = ("play_blind", "play_after_reveal", "desk_ai_shown", "unknown")
+HISTORY_ACTIONS = ("answer", "undo", "freeze", "drop")
 MAX_MSG = 60
 MAX_TEXT = 600
 
@@ -67,6 +72,10 @@ def conn():
     CREATE TABLE IF NOT EXISTS pattern_answers(item_id TEXT NOT NULL REFERENCES items(id) ON DELETE CASCADE, teacher TEXT NOT NULL, patterns TEXT NOT NULL,
         ms INTEGER NOT NULL DEFAULT 0, ts INTEGER NOT NULL, PRIMARY KEY(item_id, teacher));
     CREATE TABLE IF NOT EXISTS rater_agreements(email TEXT NOT NULL, ts INTEGER NOT NULL, version TEXT NOT NULL, PRIMARY KEY(email, version));
+    CREATE TABLE IF NOT EXISTS answer_history(id INTEGER PRIMARY KEY AUTOINCREMENT, item_id TEXT NOT NULL, block TEXT NOT NULL, teacher TEXT NOT NULL,
+        action TEXT NOT NULL CHECK(action IN ('answer','undo','freeze','drop')), choice TEXT, own TEXT, target TEXT, ms INTEGER NOT NULL DEFAULT 0, ts INTEGER NOT NULL,
+        mode TEXT NOT NULL DEFAULT 'unknown', taxonomy_version TEXT);
+    CREATE INDEX IF NOT EXISTS ix_history_item ON answer_history(item_id, block, teacher);
     """)
     for col, ddl in (("stages", "TEXT NOT NULL DEFAULT '[]'"), ("lang", "TEXT NOT NULL DEFAULT ''"),
                      ("gold", "TEXT"),                                          # the owner's known answer (calibration items); never sent to raters
@@ -315,9 +324,11 @@ def freeze_answers(item_id: str) -> int:
                 own = clean_own(truth(it, r["block"], r["choice"], None), n, r["block"])
             except ValueError:      # the chosen reading broke the T, I, E order: it was never a usable answer, so it goes back to the teacher
                 c.execute("DELETE FROM answers WHERE item_id=? AND block=? AND teacher=?", (item_id, r["block"], r["teacher"]))
+                _history(c, item_id, r["block"], r["teacher"], "drop", r["choice"], None, None)
                 dropped += 1
                 continue
             c.execute("UPDATE answers SET choice='n', own=? WHERE item_id=? AND block=? AND teacher=?", (json.dumps(own), item_id, r["block"], r["teacher"]))
+            _history(c, item_id, r["block"], r["teacher"], "freeze", "n", own, own)
             done += 1
     return done, dropped
 
@@ -573,12 +584,50 @@ def undo_pattern(item_id: str, teacher: str, pools=None) -> bool:
         return c.execute("DELETE FROM pattern_answers WHERE item_id=? AND teacher=?", (item_id, teacher.lower())).rowcount > 0
 
 
-def save_answer(item_id: str, block: str, teacher: str, choice: str, own=None, ms: int = 0, pools=None):
+def _last_mode(c, item_id: str, block: str, teacher: str):
+    """(mode, taxonomy_version) of the newest answer row in the history for this rater and block; ('unknown', None) when there is none."""
+    r = c.execute("SELECT mode, taxonomy_version FROM answer_history WHERE item_id=? AND block=? AND teacher=? AND action='answer' ORDER BY id DESC LIMIT 1",
+                  (item_id, block, teacher.lower())).fetchone()
+    return (r["mode"], r["taxonomy_version"]) if r else ("unknown", None)
+
+
+def _history(c, item_id: str, block: str, teacher: str, action: str, choice, own, target, ms: int = 0, mode: str | None = None, taxonomy_version: str | None = None):
+    """Appends one row to answer_history. Rows are never changed or deleted: a changed answer is a new row, an undo is an 'undo' row.
+    target is the marks the answer stands for at that moment (for choice a or b: the reader's marks then), so the history reads the same after the readings change."""
+    if action not in HISTORY_ACTIONS:
+        raise ValueError("unknown history action")
+    if mode is None:
+        mode, tv = _last_mode(c, item_id, block, teacher)
+        taxonomy_version = taxonomy_version or tv
+    c.execute("INSERT INTO answer_history(item_id,block,teacher,action,choice,own,target,ms,ts,mode,taxonomy_version) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+              (item_id, block, teacher.lower(), action, choice, json.dumps(own) if own is not None else None, json.dumps(target) if target is not None else None,
+               max(0, min(int(ms or 0), 3_600_000)), int(time.time()), mode, taxonomy_version))
+
+
+def answer_history(item_id: str | None = None) -> list[dict]:
+    """Every history row (oldest first), optionally for one item. For the owner and for tests; raters never see other raters' rows."""
+    with db() as c:
+        q = "SELECT * FROM answer_history" + (" WHERE item_id=?" if item_id else "") + " ORDER BY id"
+        rows = c.execute(q, (item_id,) if item_id else ()).fetchall()
+    out = []
+    for r in rows:
+        d = dict(r)
+        for k in ("own", "target"):
+            d[k] = json.loads(d[k]) if d[k] else None
+        out.append(d)
+    return out
+
+
+def save_answer(item_id: str, block: str, teacher: str, choice: str, own=None, ms: int = 0, pools=None, mode: str = "unknown", taxonomy_version: str | None = None):
     _gate(item_id, pools)
     if block not in BLOCKS:
         raise ValueError("unknown block")
     if choice not in CHOICES:
         raise ValueError("unknown choice")
+    if mode not in MODES:
+        raise ValueError("unknown mode")
+    if taxonomy_version is not None and not re.fullmatch(r"[A-Za-z0-9._-]{1,40}", str(taxonomy_version)):
+        raise ValueError("taxonomy_version is not valid")
     it = get_item(item_id)
     if not it:
         raise LookupError("no such item")
@@ -591,6 +640,8 @@ def save_answer(item_id: str, block: str, teacher: str, choice: str, own=None, m
     with db() as c:
         _rid(c, teacher)
         c.execute("INSERT OR REPLACE INTO answers VALUES(?,?,?,?,?,?,?)", (item_id, block, teacher.lower(), choice, stored, max(0, min(int(ms or 0), 3_600_000)), int(time.time())))
+        _history(c, item_id, block, teacher, "answer", choice, json.loads(stored) if stored else None,
+                 truth(it, block, choice, json.loads(stored) if stored else None), ms, mode, taxonomy_version)
         c.execute("DELETE FROM skips WHERE item_id=? AND teacher=?", (item_id, teacher.lower()))      # answering it for real ends the "not sure"
         if block == "tie" and not _pattern_ok(c, it, teacher):                                      # the marks changed: a pattern needs a T, an I and an E
             c.execute("DELETE FROM pattern_answers WHERE item_id=? AND teacher=?", (item_id, teacher.lower()))
@@ -600,6 +651,8 @@ def undo_answer(item_id: str, block: str, teacher: str, pools=None) -> bool:
     _gate(item_id, pools)
     with db() as c:
         gone = c.execute("DELETE FROM answers WHERE item_id=? AND block=? AND teacher=?", (item_id, block, teacher.lower())).rowcount > 0
+        if gone:
+            _history(c, item_id, block, teacher, "undo", None, None, None)
         if block == "tie":
             c.execute("DELETE FROM pattern_answers WHERE item_id=? AND teacher=?", (item_id, teacher.lower()))
         return gone
@@ -649,7 +702,9 @@ def export_rows(held_out: bool) -> list[dict]:
                              "reader_marks": [{k: it["a"].get(k) for k in KINDS[block]}, {k: it["b"].get(k) for k in KINDS[block]}],
                              "answers": len(a), "decision_ms": last["ms"],
                              "rater_ids": [rid.get(x["teacher"], "") for x in a], "patterns": pats,
-                             "teacher_answers": [{"rater": rid.get(x["teacher"], ""), "target": truth(it, block, x["choice"], json.loads(x["own"]) if x["own"] else None)} for x in a]})
+                             "teacher_answers": [{"rater": rid.get(x["teacher"], ""), "target": truth(it, block, x["choice"], json.loads(x["own"]) if x["own"] else None),
+                                                  **dict(zip(("mode", "taxonomy_version"), _last_mode(c, it["id"], block, x["teacher"])))} for x in a],
+                             "consent": bool(it.get("consent")), "label_source": "human"})
     return rows
 
 

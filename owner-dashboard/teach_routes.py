@@ -75,6 +75,10 @@ def get(h, p: str, who):
         h._json(200, PL.state(who, pools)); return True
     if p == "/api/teach/patterns":
         h._json(200, {"patterns": P.LIBRARY, "marks": P.MARKS}); return True
+    if p == "/api/teach/taxonomy":                                         # the current behavioural taxonomy (raters read definitions too); the owner also gets every version
+        import taxonomy as TX
+        cur = TX.current()
+        h._json(200, {"taxonomy": cur, "version": cur["version"], **({"versions": TX.versions()} if owner else {})}); return True
     m = re.fullmatch(r"/api/teach/item/([A-Za-z0-9_.-]{1,64})", p)
     if m:
         it = T.item_for(who[0], m.group(1), pools)
@@ -127,7 +131,17 @@ def stats() -> dict:
             "left_for_others": left, "english_only": T.english_only(), "real_first": T.real_first(), "english": langs.get("en", 0), "other_languages": sum(v for k, v in langs.items() if k != "en"), "teachers": by, "choices": ch, "share": {k: round(v / total, 3) for k, v in ch.items()}}
 
 
-OWNER_ONLY_POST = ("/api/teach/teachers", "/api/teach/teachers/remove", "/api/teach/raters", "/api/teach/raters/remove", "/api/teach/raters/link", "/api/teach/raters/pools")
+def _taxonomy_version():
+    """The taxonomy version in force when an answer is saved (the server decides it, not the browser)."""
+    try:
+        import taxonomy as TX
+        return TX.current_version()
+    except Exception:
+        return None
+
+
+OWNER_ONLY_POST = ("/api/teach/teachers", "/api/teach/teachers/remove", "/api/teach/raters", "/api/teach/raters/remove", "/api/teach/raters/link", "/api/teach/raters/pools",
+                   "/api/teach/taxonomy", "/api/teach/taxonomy/approve")
 
 
 def rater_screen() -> list[dict]:
@@ -161,6 +175,17 @@ def post(h, p: str, who):
         if not owner:
             C.agree(who[0]); store.audit(who[0], "teach.agree", None, C.agreement()["version"])
         h._json(200, {"ok": True}); return True
+    if p in ("/api/teach/taxonomy", "/api/teach/taxonomy/approve"):          # owner only (checked above): save a draft version, or approve one
+        import taxonomy as TX
+        b = h._body(limit=262144)
+        try:
+            res = TX.approve(str(b.get("version", "")), who[0]) if p.endswith("approve") else TX.propose(b.get("taxonomy"), who[0], str(b.get("note") or ""))
+        except LookupError:
+            h._err(404, "Not found"); return True
+        except ValueError as e:
+            h._err(400, str(e)); return True
+        store.audit(who[0], "teach.taxonomy." + ("approve" if p.endswith("approve") else "draft"), None, res["version"])
+        h._json(200, res); return True
     if p in ("/api/teach/answer", "/api/teach/undo", "/api/teach/skip", "/api/teach/unskip", "/api/teach/pattern", "/api/teach/pattern/undo") and gated(who):
         h._err(403, AGREE_MSG); return True
     if p in ("/api/teach/answer", "/api/teach/undo", "/api/teach/skip", "/api/teach/unskip"):
@@ -176,7 +201,8 @@ def post(h, p: str, who):
             elif p.endswith("undo"):
                 T.undo_answer(item, block, who[0], pools)
             else:
-                T.save_answer(item, block, who[0], str(b.get("choice", "")), b.get("own"), int(b.get("ms") or 0), pools)
+                T.save_answer(item, block, who[0], str(b.get("choice", "")), b.get("own"), int(b.get("ms") or 0), pools,
+                              mode=str(b.get("mode") or "unknown"), taxonomy_version=_taxonomy_version())
         except LookupError:
             h._err(404, "Not found"); return True
         except (ValueError, TypeError) as e:
