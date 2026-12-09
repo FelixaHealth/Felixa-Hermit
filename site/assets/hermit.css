@@ -151,6 +151,8 @@ details.faq div{padding:0 24px 20px;color:var(--ink2)}
 .price{position:relative;display:flex;flex-direction:column}
 .price.best{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 30px 70px -30px rgba(255,154,31,.5)}
 .price.best::before{content:"Start here";position:absolute;top:-14px;left:24px;background:var(--metal);color:#2A1600;font-weight:750;font-size:13px;padding:4px 14px;border-radius:999px}
+/* "Start here" badge: it sits above the card edge and cards clip their edges, so let this card show it (Hermit pages only) */
+body:not(.phantom) .price.best{overflow:visible}body:not(.phantom) .price.best::after{border-radius:inherit}
 .price .amt{font-size:46px;font-weight:800;margin:6px 0 2px;background:var(--metal);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .price .per{color:var(--ink3);font-size:15px;margin-bottom:18px}
 .price ul{list-style:none;padding:0;margin:0 0 22px;flex:1}
