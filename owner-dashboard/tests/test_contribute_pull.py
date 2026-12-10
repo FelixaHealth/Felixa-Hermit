@@ -439,3 +439,21 @@ class WorkerKeyScreen(Pull):
         config.CONTRIB_WORKER = "local"; self.assertEqual(self.call("GET", "/api/teach/worker-key", headers=self.owner())[0], 404)
         config.CONTRIB_WORKER = "pull"; config.WORKER_KEY = ""; self.assertEqual(self.call("GET", "/api/teach/worker-key", headers=self.owner())[0], 404)
 
+
+
+class TrainingExport(Pull):
+    """The Mac training agent fetches the Teach exports with the worker key: same rows as the owner's export, nothing for a wrong key or a browser."""
+
+    def test_the_agent_gets_the_train_and_heldout_rows_with_the_worker_key_only(self):
+        TS.add_item("tx1", "sample", [{"who": "P1", "text": "hi"}, {"who": "P2", "text": "fine"}, {"who": "P1", "text": "you are useless"}, {"who": "P2", "text": "stop"}],
+                    {"T": 1, "I": 2, "E": None, "tox": [2], "hr": []}, {"T": 1, "I": 2, "E": 3, "tox": [2], "hr": []})
+        TS.save_answer("tx1", "tie", "rater@x.y", "a", None, 400, mode="play_blind")
+        held = TS.R.held_out("tx1")
+        mine, other = ("/api/contribute/worker/export/" + ("heldout" if held else "train"), "/api/contribute/worker/export/" + ("train" if held else "heldout"))
+        s, d, r = self.call("GET", mine, headers=WH); self.assertEqual(s, 200)
+        rows = [json.loads(x) for x in (d if isinstance(d, str) else json.dumps(d)).splitlines() if x.strip()] if not isinstance(d, dict) else [d]
+        self.assertTrue(any(x["id"] == "tx1" and x["teacher_answers"][0]["mode"] == "play_blind" for x in rows))
+        s, d, _ = self.call("GET", other, headers=WH); self.assertEqual(s, 200)
+        for bad in ({}, {"X-Hermit-Worker-Key": "wrong" * 8}, {**WH, "Origin": ORIGIN}):
+            s, _, _ = self.call("GET", mine, headers=bad); self.assertIn(s, (401, 403))
+        s, _, _ = self.call("POST", mine, {}, headers=WH); self.assertEqual(s, 404)                        # nothing to post there

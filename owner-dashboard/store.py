@@ -17,6 +17,7 @@ def conn():
     CREATE TABLE IF NOT EXISTS invites(token_hash TEXT PRIMARY KEY, email TEXT NOT NULL, org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE,
         role TEXT NOT NULL CHECK(role IN ('admin','viewer')), expires INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS resets(token_hash TEXT PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, expires INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS kv_settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL, org_id TEXT, target TEXT);
     CREATE TABLE IF NOT EXISTS sessions(token_hash TEXT PRIMARY KEY, email TEXT NOT NULL, expires INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS orgs(id TEXT PRIMARY KEY, name TEXT NOT NULL, region TEXT NOT NULL CHECK(region IN ('EU','US')),
@@ -53,6 +54,10 @@ def conn():
         c.execute("INSERT OR IGNORE INTO users(email,pw_hash,totp_secret,totp_last,is_owner,created) SELECT email,pw_hash,totp_secret,totp_last,1,created FROM owners")
         c.execute("DROP TABLE owners"); c.commit()
     c.execute("UPDATE usage SET service='hermit_engine' WHERE service='felixa_engine'")
+    if "key" in {r[1] for r in c.execute("PRAGMA table_info(settings)")}:       # a database made before the two lines were joined: the plain key/value settings (switches, Teach options) move to kv_settings, and `settings` is the price table
+        c.execute("INSERT OR IGNORE INTO kv_settings(key,value) SELECT key, value FROM settings")
+        c.execute("DROP TABLE settings")
+        c.execute("CREATE TABLE settings(k TEXT PRIMARY KEY, v TEXT NOT NULL)")
     ocols = {r[1] for r in c.execute("PRAGMA table_info(orgs)")}               # pilot controls: when a trial ends, a monthly cost cap, whether teaching data may be kept
     if "trial_end" not in ocols: c.execute("ALTER TABLE orgs ADD COLUMN trial_end INTEGER")
     if "cap_cents" not in ocols: c.execute("ALTER TABLE orgs ADD COLUMN cap_cents INTEGER NOT NULL DEFAULT 0")
@@ -127,6 +132,15 @@ def plain_action(action):
     m = re.fullmatch(r"(\w+?)_login\.(\w+)", a)
     if m and m.group(2) in _AI_DOES: return f"{_AI_NAMES.get(m.group(1), m.group(1).capitalize() + ' login')} {_AI_DOES[m.group(2)]}"
     return a
+
+def get_setting(key, default=""):
+    with db() as c:
+        r = c.execute("SELECT value FROM kv_settings WHERE key=?", (key,)).fetchone()
+    return r["value"] if r else default
+
+def set_setting(key, value):
+    with db() as c:
+        c.execute("INSERT INTO kv_settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (key, value))
 
 def audit(actor, action, org_id=None, target=None):
     with db() as c:

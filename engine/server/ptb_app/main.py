@@ -47,13 +47,15 @@ TICK_ANTHROPIC = ("My chat text and any question I type go to Anthropic. People 
                   "Common emails, phone numbers, links and addresses are hidden, not every kind.")
 TICK_OPENAI = ("My chat text and any question I type go to OpenAI. People are shown as P1 and P2, and names written inside a message are replaced where they can be found, not every name. "
                "Common emails, phone numbers, links and addresses are hidden, not every kind.")
+TICK_CODEX = ("My chat text and any question I type go to OpenAI through my ChatGPT login. People are shown as P1 and P2, and names written inside a message are replaced where they can be found, not every name. "
+              "Common emails, phone numbers, links and addresses are hidden, not every kind.")
 CLAUDE_SECONDS = 1.2          # a guess for the time of one message read through the Claude login (the local models were measured)
-CONSENT_TEXT = {"claude_cli": TICK_CLAUDE, "anthropic": TICK_ANTHROPIC, "openai": TICK_OPENAI}
+CONSENT_TEXT = {"codex_cli": TICK_CODEX, "claude_cli": TICK_CLAUDE, "anthropic": TICK_ANTHROPIC, "openai": TICK_OPENAI}
 # What the tick of Ask Felixa says: what the chat prompt holds (chat.build_prompt). The server is the only place that writes it: the page gets it from /api/options (`chat_consent_text` of the engine) and POST /api/chat gives
 # the same words as `consent_needed.text` when the tick is missing, so the two can never differ.
 CHAT_TICK = ("My questions in this chat, and a summary of my file and results, are sent to {provider}{login}, with the people shown as P1 and P2 (a nickname or another spelling goes as I type it). "
              "Short quotes are sent only if I ask for them.")
-CHAT_CONSENT_TEXT = {"claude_cli": CHAT_TICK.format(provider="Anthropic", login=" through my Claude login"), "anthropic": CHAT_TICK.format(provider="Anthropic", login=""), "openai": CHAT_TICK.format(provider="OpenAI", login="")}
+CHAT_CONSENT_TEXT = {"codex_cli": CHAT_TICK.format(provider="OpenAI", login=" through my ChatGPT login"), "claude_cli": CHAT_TICK.format(provider="Anthropic", login=" through my Claude login"), "anthropic": CHAT_TICK.format(provider="Anthropic", login=""), "openai": CHAT_TICK.format(provider="OpenAI", login="")}
 _hermit_reads: dict[str, dict] = {}                          # the Hermit AI readings that were started (state, progress, answer), in memory, dropped with the job
 _safety_reads: dict[str, dict] = {}                          # the AI readings of Safety that were started (state, progress, answer), in memory, dropped with the job
 _requests: dict[str, dict] = {}                              # the choices that made each job (the same time frame, volume and context), in memory, for "read it as well" (job_tracks); dropped with the job
@@ -112,7 +114,7 @@ class VolumeIn(Strict):
 
 
 class EngineIn(Strict):
-    key: Literal["rules", "ollama", "anthropic", "openai", "claude_cli"]
+    key: Literal["rules", "ollama", "anthropic", "openai", "claude_cli", "codex_cli"]
     model: Optional[str] = Field(None, max_length=120, pattern=r"^[A-Za-z0-9._:/\-]+$")
     consent_cloud: Optional[bool] = None
     incognito: Optional[bool] = None                       # accepted and IGNORED since 2026-11-18: names and other personal details inside the messages are always replaced before any text goes to an AI (incognito.py). Old pages may still send it
@@ -562,6 +564,11 @@ def create_app() -> FastAPI:
             if not callers.claude_cli_available(): return None, err(400, "claude_cli_unavailable", callers.plain("claude_cli_missing"))
             eng["model"] = eng["model"] or config.CLAUDE_CLI_DEFAULT_MODEL; eng["consent"] = True                  # the tick was checked just above; the Hermit reader asks for it again
             if eng["model"] not in [m for m, _ in config.CLAUDE_CLI_MODELS]: return None, err(400, "model_not_found", "That model is not on the list for Claude.")
+        elif e.key == "codex_cli":
+            if e.consent_cloud is not True: return None, err(400, "consent_required", "To use OpenAI through your login, tick the box that says your text is sent to OpenAI.")
+            if not callers.codex_cli_available(): return None, err(400, "codex_cli_unavailable", callers.plain("codex_cli_missing"))
+            eng["model"] = eng["model"] or config.CODEX_CLI_DEFAULT_MODEL; eng["consent"] = True
+            if eng["model"] not in [m for m, _ in config.CODEX_CLI_MODELS]: return None, err(400, "model_not_found", "That model is not on the list for OpenAI.")
         else: eng["model"] = None
         if e.tracks_model and eng["key"] != "rules":                                                       # the person chose the model that reads the Tracks: one the engine offers for them
             if not tracks_models.allowed(eng["key"], e.tracks_model, models if eng["key"] == "ollama" else None): return None, err(400, "model_not_found", "That model is not on the list for the Tracks.")
@@ -589,7 +596,7 @@ def create_app() -> FastAPI:
     def options():
         models = callers.ollama_models()
         anth = [{"id": i, "label": l} for i, l in config.ANTHROPIC_MODELS]
-        cli = callers.claude_cli_available()
+        cli = callers.claude_cli_available(); codex = callers.codex_cli_available()
         engines = [
             {"key": "rules", "label": "Word rules (no AI)", "available": True, "models": [], "note": "Runs on this computer. No AI. It finds words that say it directly. It can miss hints."},
             {"key": "claude_cli", "label": "Claude", "available": cli, "models": [{"id": i, "label": l} for i, l in config.CLAUDE_CLI_MODELS], "default_model": config.CLAUDE_CLI_DEFAULT_MODEL,
@@ -605,10 +612,14 @@ def create_app() -> FastAPI:
             {"key": "openai", "label": "OpenAI API", "available": secrets_mem.has_key("openai"), "hidden": False, "models": [{"id": i, "label": l} for i, l in config.OPENAI_MODELS], "default_model": config.OPENAI_DEFAULT_MODEL,
              "cloud": True, "testing_only": False, "requires_consent": True, "consent_text": CONSENT_TEXT["openai"], "chat_consent_text": CHAT_CONSENT_TEXT["openai"],
              "note": "Sends your text to OpenAI. Needs your own API key. It is not free."},
+            {"key": "codex_cli", "label": "OpenAI login", "available": codex, "models": [{"id": i, "label": l} for i, l in config.CODEX_CLI_MODELS], "default_model": config.CODEX_CLI_DEFAULT_MODEL,
+             "cloud": True, "testing_only": True, "requires_consent": True, "consent_text": CONSENT_TEXT["codex_cli"], "chat_consent_text": CHAT_CONSENT_TEXT["codex_cli"],
+             "note": ("Uses the Codex command on this computer and your own ChatGPT login. No key needed. Your chat text is sent to OpenAI." if codex else
+                      "The Codex command was not found on this computer.")},
         ]
         default = "claude_cli" if cli else "rules"
         for e in engines:
-            e["default"] = e["key"] == default; e["modes"] = estimate.mode_options(e["key"], e.get("default_model"))
+            e["default"] = e["key"] == default; e["modes"] = estimate.mode_options("claude_cli" if e["key"] == "codex_cli" else e["key"], e.get("default_model"))          # codex_cli: no timing was measured; the Claude login figures are shown as the guess
             if e["key"] != "rules": e["tracks_model"] = callers.tracks_model(e["key"], e.get("default_model"), models or [])          # the model that reads the Tracks on this engine: the stronger one (the local engine: the strongest installed)
             if e["key"] == "ollama": e["tracks_models"] = {m["id"]: callers.tracks_model("ollama", m["id"], models or []) for m in (models or [])}          # the same for each model the person may choose (a bigger model than the strongest qwen2.5 stays)
             if e["key"] != "rules": e["tracks_options"] = tracks_models.options(e["key"], models or [])          # the models the person may pick for the Tracks, the suggested one first, with what was measured (tracks_models.py)
@@ -635,7 +646,7 @@ def create_app() -> FastAPI:
         up = store.upload(body.upload_id)
         if up is None: return err(404, "upload_not_found", "That file is gone. Please upload your chat again.")
         scoped, _notes = pipeline.scope(up["messages"], body.timeframe.plain(), body.volume.model_dump())
-        model = body.engine.model if body.engine.key in ("claude_cli", "anthropic", "openai") else None
+        model = body.engine.model if body.engine.key in ("claude_cli", "codex_cli", "anthropic", "openai") else None
         if body.engine.tracks_model and body.engine.key != "rules":                                   # a model that is not on the list for the tracks is not priced as another one
             installed = callers.ollama_models() if body.engine.key == "ollama" else None
             if (body.engine.key != "ollama" or installed is not None) and not tracks_models.allowed(body.engine.key, body.engine.tracks_model, installed): return err(400, "model_not_found", "That model is not on the list for the Tracks.")
@@ -1150,6 +1161,7 @@ def create_app() -> FastAPI:
     def available_engines() -> list[str]:
         out = ["rules"]
         if callers.claude_cli_available(): out.append("claude_cli")
+        if callers.codex_cli_available(): out.append("codex_cli")
         if callers.ollama_models(): out.append("ollama")
         if secrets_mem.has_key(): out.append("anthropic")
         if secrets_mem.has_key("openai"): out.append("openai")
@@ -1165,13 +1177,14 @@ def create_app() -> FastAPI:
         if e is not None and e.key != "rules":
             if e.key == "anthropic" and not secrets_mem.has_key(): return None, None, err(400, "no_key", "Add your Anthropic API key first."), None
             if e.key == "openai" and not secrets_mem.has_key("openai"): return None, None, err(400, "no_key", "Add your OpenAI API key first."), None
-            if e.key in ("claude_cli", "anthropic", "openai") and e.consent_cloud is not True:
+            if e.key in ("claude_cli", "codex_cli", "anthropic", "openai") and e.consent_cloud is not True:
                 if e.key == "claude_cli" and not callers.claude_cli_available(): return None, None, None, callers.plain("claude_cli_missing")
+                if e.key == "codex_cli" and not callers.codex_cli_available(): return None, None, None, callers.plain("codex_cli_missing")
                 return None, _consent(e.key, e.model), None, None
             eng, bad = resolve_engine(e)
             if bad is None: return eng, None, None, None
             body = json.loads(bad.body)
-            if body["code"] not in ("ollama_unavailable", "claude_cli_unavailable", "model_not_found"): return None, None, bad, None
+            if body["code"] not in ("ollama_unavailable", "claude_cli_unavailable", "codex_cli_unavailable", "model_not_found"): return None, None, bad, None
             return None, None, None, body["message"]
         if callers.claude_cli_available(): return None, _consent("claude_cli", None), None, None
         models = callers.ollama_models()
@@ -1181,7 +1194,7 @@ def create_app() -> FastAPI:
         return None, None, None, None
 
     def _consent(key: str, model):
-        model = model or (config.CLAUDE_CLI_DEFAULT_MODEL if key == "claude_cli" else (config.OPENAI_DEFAULT_MODEL if key == "openai" else config.ANTHROPIC_DEFAULT_MODEL))
+        model = model or (config.CODEX_CLI_DEFAULT_MODEL if key == "codex_cli" else config.CLAUDE_CLI_DEFAULT_MODEL if key == "claude_cli" else (config.OPENAI_DEFAULT_MODEL if key == "openai" else config.ANTHROPIC_DEFAULT_MODEL))
         models = callers.ollama_models(); alt = callers.default_ollama_model(models) if models else None
         text = CHAT_CONSENT_TEXT.get(key) or CHAT_CONSENT_TEXT["anthropic"]                       # what the chat prompt holds (chat.build_prompt); the page shows this same text (options -> chat_consent_text)
         return {"engine": key, "model": model, "text": text, "alternative": {"engine": "ollama", "model": alt} if alt else None}

@@ -1,0 +1,30 @@
+{
+ "schema": 1,
+ "note": "Rights of every training source. Only 'commercial' rows may enter a training run whose purpose is commercial; every other code keeps a run research_only. The owner changes a code here (after checking the licence or the terms) without touching any script. Codes: commercial, research_only, unverified, restricted.",
+ "updated": "2026-12-08",
+ "sources": {
+  "weak:civil_comments": {"code": "commercial", "licence": "CC0-1.0", "attribution": null, "checked": "repository record only"},
+  "weak:cad": {"code": "commercial", "licence": "CC BY 4.0", "attribution": "Vidgen et al., Introducing CAD: the Contextual Abuse Dataset, NAACL 2021", "checked": "repository record only"},
+  "weak:prosocial": {"code": "commercial", "licence": "CC BY 4.0", "attribution": "Kim et al., ProsocialDialog, EMNLP 2022", "checked": "repository record only"},
+  "weak:conda": {"code": "unverified", "licence": "not stated by the authors; an unofficial mirror says AFL-3.0", "attribution": null, "checked": "no"},
+  "weak:cga_wiki": {"code": "unverified", "licence": "not stated on ConvoKit; Wikipedia text terms apply", "attribution": null, "checked": "no"},
+  "weak:cga_cmv": {"code": "unverified", "licence": "not stated on ConvoKit; Reddit terms apply", "attribution": null, "checked": "no"},
+  "silver:teacher": {"code": "restricted", "licence": "Claude output under Anthropic Consumer or Commercial Terms (training competing models restricted)", "attribution": null, "checked": "terms read 2026-12-08"},
+  "silver:claude": {"code": "restricted", "licence": "Claude output, as silver:teacher", "attribution": null, "checked": "terms read 2026-12-08"},
+  "silver:distill": {"code": "research_only", "licence": "inherits the teacher's rights; set per run", "attribution": null, "checked": "no"},
+  "sample": {"code": "unverified", "licence": "made-up chats; authorship (person or AI tool) not recorded", "attribution": null, "checked": "owner decision needed"},
+  "real": {"code": "unverified", "licence": "contributor consent (contribute_terms.md) covers a model on the master's own computer; distribution to customers not covered", "attribution": null, "checked": "owner and legal decision needed"}
+ },
+ "labels": {
+  "human": {"code": "unverified", "note": "rater agreement (rater_agreement.md) covers confidentiality only; no assignment of rights in annotations yet"},
+  "teacher:claude": {"code": "restricted"},
+  "teacher:local_apache": {"code": "commercial", "note": "Apache 2.0 local teachers (Qwen2.5/Qwen3, Mistral Small 3.2, gpt-oss within its usage policy)"},
+  "rules": {"code": "commercial", "note": "labels derived by Felixa's own mapping rules"}
+ },
+ "quarantine": {
+  "note": "Claude-derived files and every model trained on them. Never used in a commercial build; kept for research. Models listed by folder on the owner's Mac.",
+  "files": ["teacher/silver_teacher.jsonl", "teacher/teacher_cache.jsonl", "accuracy/data/silver_train.jsonl", "accuracy/data/silver_agreed.jsonl", "accuracy/data/dev_silver.jsonl", "accuracy/data/dev_set_cache.jsonl", "accuracy/data/labels_claude.csv"],
+  "models": [{"folder": "runs-14b", "gguf_sha256": "f8c13e245c2272b6715abf4eb1344a7658264f1b991b4dda7399d9f1f2860446", "why": "trained on 921 Claude silver labels (and CONDA, unverified)"},
+             {"folder": "runs-s0", "gguf_sha256": "eadc3475811c48670fe6ca458f524c64ab19d8c8d981d87ffcacc9950f5efcc9", "why": "weak labels include CONDA (unverified)"}]
+ }
+}

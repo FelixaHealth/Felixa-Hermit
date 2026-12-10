@@ -23,7 +23,10 @@ class T(unittest.TestCase):
         store.put_owner("models-owner@example.com", auth.hash_password("correct horse battery"), auth.new_totp_secret())
         t = auth.new_token(); store.add_session(auth.token_hash(t), "models-owner@example.com", 1); cls.owner = {"Cookie": "hermit_session=" + t}
     @classmethod
-    def tearDownClass(cls): cls.httpd.shutdown()
+    def tearDownClass(cls):
+        cls.httpd.shutdown()
+        with store.db() as c:                     # other test modules share this data folder: leave the registry as it was found
+            for t in ("models", "model_live", "model_live_history", "model_proposals"): c.execute(f"DELETE FROM {t}")
 
     def call(self, method, path, body=None, headers=None):
         c = http.client.HTTPConnection("127.0.0.1", self.port)
@@ -41,17 +44,37 @@ class T(unittest.TestCase):
                     {**entry("v2"), "chat_text": "hello"}, entry("v2", gate_reason="line one\nline two"), entry("v2", gate_reason="x" * 400), entry("v2", n_heldout_chats=-1)):
             with self.assertRaises(ValueError): models_registry.record(bad)
 
-    def test_only_a_passing_version_can_be_live_and_the_engine_follows_without_restart(self):
+    def test_a_proposal_changes_nothing_and_a_marks_model_never_reaches_the_engine_reader(self):
         models_registry.record(entry("v3", gate="pass", sha="d" * 64)); models_registry.record(entry("v4", gate="fail", sha="e" * 64)); models_registry.record(entry("v5", gate="inconclusive", sha="f" * 64))
         for v in ("v4", "v5", "v9"):
-            with self.assertRaises(ValueError): models_registry.set_active(v, "hermit-marks", "2026-11-27")
+            with self.assertRaises(ValueError): models_registry.propose(v, "hermit-marks", "2026-11-27")
         os.environ["HERMIT_OLLAMA_MODEL"] = "qwen2.5:14b"
-        self.assertEqual(engine_connector.ollama_model(), "qwen2.5:14b" if not models_registry.active_model() else models_registry.active_model())
-        models_registry.set_active("v3", "hermit-marks", "2026-11-27")
-        self.assertEqual(engine_connector.ollama_model(), "hermit-marks"); self.assertEqual(engine_connector._engine("ollama")["model"], "hermit-marks")     # no restart
-        self.assertEqual(engine_connector.ollama_status.__name__, "ollama_status")
-        models_registry.record(entry("v6", gate="pass", sha="1" * 64)); models_registry.set_active("v6", "hermit-marks", "2026-11-28")      # a rollback is the same call with another version
-        self.assertEqual(models_registry.active()["version"], "v6"); os.environ.pop("HERMIT_OLLAMA_MODEL", None)
+        try:
+            self.assertEqual(models_registry.set_active("v3", "hermit-marks", "2026-11-27"), "proposed")          # old Mac clients: now only a proposal
+            self.assertEqual(engine_connector.ollama_model(), "qwen2.5:14b")                                       # nothing live changed
+            with self.assertRaises(ValueError) as cm: models_registry.approve("v3", "master", "hermit_reader", "owner@example.com")
+            self.assertIn("task marks", str(cm.exception))                                                         # a marks model never serves the per-message reader
+            with self.assertRaises(ValueError) as cm: models_registry.approve("v3", "hermit", "marks", "owner@example.com")
+            self.assertIn("commercial", str(cm.exception))                                                         # unverified data rights: not for production
+            self.assertEqual(models_registry.approve("v3", "lab", "marks", "owner@example.com")["version"], "v3")     # staging accepts it
+            self.assertEqual(engine_connector.ollama_model(), "qwen2.5:14b")                                       # staging never changes Master's reader
+        finally:
+            os.environ.pop("HERMIT_OLLAMA_MODEL", None)
+
+    def test_an_approved_reader_model_is_used_without_restart_and_rollback_restores(self):
+        ok = dict(task="hermit_reader", data_rights="commercial", compat="pass")
+        models_registry.record(entry("r1", gate="pass", sha="3" * 64, ollama_model="felixa-reader-r1", **ok))
+        models_registry.record(entry("r2", gate="pass", sha="4" * 64, ollama_model="felixa-reader-r2", **ok))
+        models_registry.record(entry("r3", gate="pass", sha="5" * 64, ollama_model="felixa-reader-r3", task="hermit_reader", data_rights="commercial", compat="fail"))
+        with self.assertRaises(ValueError): models_registry.approve("r3", "master", "hermit_reader", "o@x.y")              # structured-output check failed
+        models_registry.approve("r1", "master", "hermit_reader", "o@x.y")
+        self.assertEqual(engine_connector.ollama_model(), "felixa-reader-r1"); self.assertEqual(engine_connector._engine("ollama")["model"], "felixa-reader-r1")
+        models_registry.approve("r2", "master", "hermit_reader", "o@x.y"); self.assertEqual(engine_connector.ollama_model(), "felixa-reader-r2")
+        self.assertEqual(models_registry.rollback("master", "hermit_reader", "o@x.y")["version"], "r1"); self.assertEqual(engine_connector.ollama_model(), "felixa-reader-r1")
+        self.assertEqual(models_registry.rollback("master", "hermit_reader", "o@x.y")["version"], "r2")                     # history holds both; back again
+        actions = [h["action"] for h in models_registry.list_models()["history"]]
+        self.assertEqual(actions[:4], ["rollback", "rollback", "approve", "approve"])
+        with store.db() as c: c.execute("DELETE FROM model_live")                                                          # leave no live slot for the other tests
 
     def test_remote_ollama_advice_names_the_machine_and_not_a_local_install(self):
         old = os.environ.get("OLLAMA_URL"), os.environ.get("HERMIT_OLLAMA_URL")
@@ -65,10 +88,11 @@ class T(unittest.TestCase):
                 else: os.environ[k] = v
 
     def test_the_live_version_cannot_be_overwritten_by_a_failed_gate(self):
-        models_registry.record(entry("v20", gate="pass", sha="7" * 64)); models_registry.set_active("v20", "hermit-marks", "2026-11-27")
+        models_registry.record(entry("v20", gate="pass", sha="7" * 64)); models_registry.approve("v20", "lab", "marks", "o@x.y")
         with self.assertRaises(ValueError): models_registry.record(entry("v20", gate="fail", status="rejected", sha="8" * 64))
         self.assertEqual(models_registry.record(entry("v20", gate="pass", status="rolled_back", sha="9" * 64)), "updated")          # leaving the live slot after a rollback is fine
         self.assertEqual([m["gate"] for m in models_registry.list_models()["models"] if m["version"] == "v20"], ["pass"])
+        with store.db() as c: c.execute("DELETE FROM model_live")
 
     def test_routes_need_the_key_and_the_owner(self):
         s, _ = self.call("POST", "/api/models", {"entry": entry("v7", sha="2" * 64)}); self.assertEqual(s, 401)
@@ -76,12 +100,18 @@ class T(unittest.TestCase):
         s, d = self.call("POST", "/api/models", {"entry": entry("v7", sha="2" * 64)}, H()); self.assertEqual((s, d["result"]), (200, "stored"))
         s, d = self.call("POST", "/api/models", {"entry": entry("v7", sha="2" * 64)}, H()); self.assertEqual(d["result"], "same")
         s, _ = self.call("POST", "/api/models", {"entry": {**entry("v8"), "email": "a@b.c"}}, H()); self.assertEqual(s, 400)               # stays in the Mac's outbox
-        s, _ = self.call("POST", "/api/models/active", {"version": "v7", "ollama_model": "hermit-marks", "date": "2026-11-27"}, H()); self.assertEqual(s, 200)
+        s, d = self.call("POST", "/api/models/active", {"version": "v7", "ollama_model": "hermit-marks", "date": "2026-11-27"}, H()); self.assertEqual((s, d["result"]), (200, "proposed"))
         s, _ = self.call("POST", "/api/models/active", {"version": "nope", "ollama_model": "hermit-marks", "date": "2026-11-27"}, H()); self.assertEqual(s, 400)
         s, _ = self.call("GET", "/api/models"); self.assertIn(s, (401, 403, 404))
         s, d = self.call("GET", "/api/models", None, self.owner); self.assertEqual(s, 200)
-        self.assertTrue(any(m["version"] == "v7" and m["live"] for m in d["models"])); self.assertEqual(d["active"]["version"], "v7")
-        self.assertTrue(any(a["action"] == "model.live" for a in store.audit_log(50)))
+        self.assertTrue(any(m["version"] == "v7" and not m["live"] for m in d["models"])); self.assertIsNone(d["active"])      # proposed, not live
+        self.assertTrue(any(p["version"] == "v7" for p in d["proposals"])); self.assertTrue(any(a["action"] == "model.proposed" for a in store.audit_log(50)))
+        s, _ = self.call("POST", "/api/models/approve", {"version": "v7", "product": "lab", "task": "marks"}, H()); self.assertIn(s, (401, 403, 404))   # the Mac key cannot approve
+        s, d = self.call("POST", "/api/models/approve", {"version": "v7", "product": "master", "task": "hermit_reader"}, self.owner); self.assertEqual(s, 400)
+        self.assertIn("not eligible", d["error"] if isinstance(d, dict) else str(d))
+        s, d = self.call("POST", "/api/models/approve", {"version": "v7", "product": "lab", "task": "marks"}, self.owner); self.assertEqual((s, d["version"]), (200, "v7"))
+        s, d = self.call("POST", "/api/models/rollback", {"product": "lab", "task": "marks"}, self.owner); self.assertEqual(s, 200)
+        self.assertTrue(any(a["action"] == "model.approve" for a in store.audit_log(50)))
 
 
 if __name__ == "__main__": unittest.main()

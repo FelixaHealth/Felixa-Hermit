@@ -166,6 +166,24 @@ class Customers(T):
         self.assertEqual(self.call("GET", f"/api/orgs/harbor/workplaces/{hid}/results", headers=h)[0], 404)
         self.assertEqual(self.call("GET", "/api/engine", headers=h)[0], 404)
 
+    def test_reader_switches_belong_to_the_owner_and_beat_the_environment(self):
+        import engine_connector as ec
+        for k in ("HERMIT_CLAUDE_LOGIN", "HERMIT_CODEX_LOGIN"): os.environ.pop(k, None)
+        owner = self.login()
+        self.assertEqual(self.call("GET", "/api/engine", headers=owner)[1]["switches"], {"claude_login": False, "codex_login": False})   # off until the owner says so
+        self.assertEqual(self.call("POST", "/api/engine/switches", {"claude_login": True, "codex_login": True})[0], 404)               # not signed in
+        _, sec, pw = self.make_customer("lakeview", "sw@lv.test", "admin"); cust = self.sign_in("sw@lv.test", sec, pw)
+        self.assertEqual(self.call("POST", "/api/engine/switches", {"claude_login": True, "codex_login": True}, cust)[0], 404)         # a customer cannot
+        self.assertEqual(self.call("POST", "/api/engine/switches", {"claude_login": "yes", "codex_login": True}, owner)[0], 400)      # real booleans only
+        st, d, _ = self.call("POST", "/api/engine/switches", {"claude_login": False, "codex_login": True}, owner)
+        self.assertEqual((st, d["switches"]), (200, {"claude_login": False, "codex_login": True}))
+        self.assertEqual((ec._claude_login_on(), ec._codex_login_on()), (False, True))
+        os.environ["HERMIT_CLAUDE_LOGIN"] = "1"; os.environ["HERMIT_CODEX_LOGIN"] = "0"
+        try: self.assertEqual((ec._claude_login_on(), ec._codex_login_on()), (False, True))                                           # the switch beats the variable
+        finally: os.environ.pop("HERMIT_CLAUDE_LOGIN"); os.environ.pop("HERMIT_CODEX_LOGIN")
+        with store.db() as c: self.assertTrue(c.execute("SELECT 1 FROM audit WHERE action='engine.switches'").fetchone())
+        with store.db() as c: c.execute("DELETE FROM kv_settings WHERE key LIKE 'switch_%'")                                            # leave the shared test database as it was
+
     def test_viewer_cannot_change_things(self):
         _, sec, pw = self.make_customer("lakeview", "view@lv.test", "viewer"); h = self.sign_in("view@lv.test", sec, pw)
         self.assertEqual(self.call("POST", "/api/orgs/lakeview/workplaces", {"name": "X"}, h)[0], 403)

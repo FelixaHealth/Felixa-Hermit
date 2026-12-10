@@ -202,6 +202,7 @@ python3 teach_queue.py --chats data/sample_unlabelled.json --a readings_a.json -
 | `HERMIT_ENGINE_URL` | Where the engine is (default `http://127.0.0.1:8795`). |
 | `HERMIT_READER` | `auto`, `ollama`, `claude_login` or `rules`. |
 | `HERMIT_CLAUDE_LOGIN=1` | Lets the numbers pipeline use Claude as a fallback (testing only). |
+| `HERMIT_CODEX_LOGIN=1` | The same for the OpenAI login: the Codex command on this computer, signed in with ChatGPT (`codex login`). Testing only, made-up chats only. Order: Ollama, Claude login, OpenAI login, word rules; `HERMIT_READER=codex_login` forces it. `PTB_CODEX_BIN` and `PTB_CODEX_MODEL` (engine) name the command and a model. Written from the command's documented options; not yet run against the real command. |
 | `HERMIT_OLLAMA_MODEL` | Which Ollama model the readers use. |
 | `HERMIT_INGEST_KEY` | The key scripts send to load items or numbers. |
 | `PTB_HOME`, `PTB_PORT`, `OLLAMA_URL` | The engine's data folder, port and Ollama address. |

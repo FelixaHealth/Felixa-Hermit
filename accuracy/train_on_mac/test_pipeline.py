@@ -170,7 +170,7 @@ class Orchestration(unittest.TestCase):
             mac = FakeMac()
             P.run_pipeline(ctx_for(d, mac, held, lambda i, m: m), "14b")
             fuse = next(c for c in mac.cmds if c[0] == "mlx_lm.fuse")
-            self.assertIn("--de-quantize", fuse); self.assertIn("mlx-community/Qwen2.5-14B-Instruct-4bit", fuse)
+            self.assertIn("--dequantize", fuse); self.assertIn("mlx-community/Qwen2.5-14B-Instruct-4bit", fuse)
 
     def test_dry_run_prints_every_command_and_runs_nothing(self):
         with tempfile.TemporaryDirectory() as d:

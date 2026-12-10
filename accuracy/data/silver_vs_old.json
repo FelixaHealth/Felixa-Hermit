@@ -1,0 +1,30 @@
+{
+ "agreed_by_new_rule": 21,
+ "all_fields_agree": 0.47619047619047616,
+ "disagree_ids": [
+  "X007",
+  "X008",
+  "X010",
+  "X011",
+  "X012",
+  "X025",
+  "X027",
+  "X028",
+  "X029",
+  "X030",
+  "X032"
+ ],
+ "fields": {
+  "B_within1": 0.7619047619047619,
+  "E_within1": 0.8571428571428571,
+  "I_within1": 0.8571428571428571,
+  "T_within1": 0.5714285714285714,
+  "hr_first_exact": 1.0,
+  "tox_first_exact": 0.8571428571428571
+ },
+ "n_all_fields_agree": 10,
+ "n_compared": 21,
+ "n_old": 32,
+ "note": "labels_claude.csv holds stages per message, not marks: T, I, E, B come from the stage rule, High Risk from the black flag, Toxic from first_toxic_n. A mismatch is not an error of either side.",
+ "rule": "4 of 5 fresh samples"
+}

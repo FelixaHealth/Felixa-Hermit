@@ -34,6 +34,7 @@ MODAL = """<div id="rqm" role="dialog" aria-modal="true" aria-labelledby="rq-h">
 <div><label for="f-mail">Your e-mail</label><input id="f-mail" type="email" autocomplete="email" required></div>
 <div><label for="f-org">Organisation or team</label><input id="f-org" autocomplete="organization" required></div>
 <div><label for="f-note">What would you use Hermit for? (optional)</label><textarea id="f-note" maxlength="300"></textarea></div>
+<fieldset class="opts" id="opts" hidden></fieldset>
 <div class="hp" aria-hidden="true"><label for="f-web">Leave this empty</label><input id="f-web" tabindex="-1" autocomplete="off"></div>
 <button class="btn pri" id="f-go" type="submit">Send my request</button></form>
 <div id="rq-out" class="msgbox" role="status" aria-live="polite"></div>
@@ -76,7 +77,8 @@ def layout(slug, title, desc, nav, body):
 <div><h4>Product</h4><a href="/hermit/buy/">Pricing</a><a href="/hermit/downloads/">Downloads</a><a href="/hermit/app/">Try for free</a></div>
 <div><h4>Learn</h4><a href="/hermit/library/">Library</a><a href="/hermit/privacy/">Privacy</a></div>
 <div><h4>Felixa</h4><a href="#access" data-request>Request access</a><a href="/hermit/buy/">Talk to us</a><a href="https://www.drewabio.com/" target="_blank" rel="noopener">About the CEO</a></div>
-</div><div class="fdl"><a class="fd" href="/hermit/app/?install=1"><img src="/assets/hermit-lockup.webp?v={V}" alt="Felixa Hermit" width="72" height="76" loading="lazy"><span><b>Hermit app</b><i>Free download for Mac and PC</i></span></a><a class="fd" href="/hermit/deciphier/"><img src="/assets/deciphier-logo.png?v={V}" alt="Felixa Deciphier" width="72" height="68" loading="lazy"><span><b>Deciphier</b><i>Separate app. $8.99 USD per month, unlimited usage</i></span></a><a class="fd" href="/phantom/"><img src="/assets/phantom-logo.png?v={V}" alt="Felixa Phantom" width="72" height="62" loading="lazy"><span><b>Phantom app</b><i>Keep your community safe</i></span></a></div><div class="fb"><a class="pwr" href="https://www.felixagaming.com/" target="_blank" rel="noopener"><img src="/assets/felixa-logo.webp?v={V}" alt="Felixa" width="44" height="66"></a><a class="fph" href="/phantom/" aria-label="Felixa Phantom"><img src="/assets/phantom-logo.png?v={V}" alt="Felixa Phantom" width="104" height="104" loading="lazy"></a></div>
+</div><div class="fdl"><a class="fd" href="/hermit/app/?install=1"><img src="/assets/hermit-lockup.webp?v={V}" alt="Felixa Hermit" width="72" height="76" loading="lazy"><span><b>Hermit app</b><i>Free download for Mac and PC</i></span></a><a class="fd" href="/phantom/"><img src="/assets/phantom-logo.png?v={V}" alt="Felixa Phantom" width="72" height="62" loading="lazy"><span><b>Phantom app</b><i>Keep your community safe</i></span></a><a class="fd" href="/hermit/deciphier/"><img src="/assets/deciphier-logo.png?v={V}" alt="Felixa Decipher" width="72" height="68" loading="lazy"><span><b>Decipher</b><i>Separate app. 14 days free, then $8.99 USD per month</i></span></a>
+<a class="fd" href="https://www.vibecheckbot.com/" target="_blank" rel="noopener"><img src="/assets/vibecheck-icon.webp?v={V}" alt="Felixa Vibe Check" width="72" height="43" loading="lazy"><span><b>Vibe Check</b><i>Discord bot for your community</i></span></a></div>
 <p style="margin-top:30px;font-size:14px">&copy; Felixa Health. Hermit reads the conversation and leaves every judgement about people to you.</p></div></footer>
 {GLOBE}
 {MODAL}

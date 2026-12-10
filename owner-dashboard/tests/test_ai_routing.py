@@ -41,7 +41,8 @@ class T(unittest.TestCase):
         cls.srv.shutdown()
     def setUp(self):
         STATE["seen"].clear(); STATE["consent"].clear()
-        for k in ("HERMIT_CLAUDE_LOGIN", "HERMIT_READER"): os.environ.pop(k, None)
+        for k in ("HERMIT_CLAUDE_LOGIN", "HERMIT_CODEX_LOGIN", "HERMIT_READER"): os.environ.pop(k, None)
+        with store.db() as c: c.execute("DELETE FROM kv_settings WHERE key LIKE 'switch_%'")             # no dashboard switch: the environment variables decide
 
     def test_ollama_used_when_available(self):
         STATE["engines"] = {"ollama": True, "rules": True}
@@ -89,6 +90,19 @@ class T(unittest.TestCase):
         r = ec.analyse("t", "Main", "c.txt", b"x")
         self.assertEqual((r["engine"], STATE["seen"], STATE["consent"]), ("claude_login", ["claude_cli"], [True]))
         self.assertEqual(self.rec[-1][3], "claude_login")                       # recorded as its own service
+    def test_codex_login_used_only_when_switched_on_and_after_the_claude_login(self):
+        STATE["engines"] = {"ollama": False, "rules": True, "codex_cli": True}
+        self.assertEqual(ec.status()["engine"], "word_rules")                  # switch off: backup, not OpenAI
+        os.environ["HERMIT_CODEX_LOGIN"] = "1"
+        self.assertEqual(ec.status()["engine"], "codex_login")
+        r = ec.analyse("t", "Main", "c.txt", b"x")
+        self.assertEqual((r["engine"], STATE["seen"], STATE["consent"]), ("codex_login", ["codex_cli"], [True]))
+        self.assertEqual(self.rec[-1][3], "codex_login")                        # recorded as its own service
+        STATE["engines"] = {"ollama": False, "rules": True, "codex_cli": True, "claude_cli": True}; os.environ["HERMIT_CLAUDE_LOGIN"] = "1"
+        self.assertEqual(ec.status()["engine"], "claude_login")                 # Claude first when both are on
+        os.environ["HERMIT_READER"] = "codex_login"; self.assertEqual(ec.status()["engine"], "codex_login")
+        os.environ.pop("HERMIT_CODEX_LOGIN"); self.assertEqual(ec.status()["engine"], None)       # forced, but the owner switch is off: no silent fallback
+        self.assertIn("codex_login", services.SERVICES); self.assertFalse(services.SERVICES["codex_login"]["ai"])
     def test_ai_readers_use_the_hermit_reader_and_rules_do_not(self):
         STATE["eng"] = []
         STATE["engines"] = {"ollama": True, "rules": True}; os.environ["HERMIT_OLLAMA_MODEL"] = "qwen2.5:14b"
