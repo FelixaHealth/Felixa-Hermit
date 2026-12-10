@@ -140,7 +140,7 @@ class Outcome:
 
 
 def reading_options(engine_key: str, second: bool = False) -> ptb_reader.ReaderOpts:
-    rt = 120.0 if engine_key in ("ollama", "claude_cli") else 60.0
+    rt = 120.0 if engine_key in ("ollama", "claude_cli", "codex_cli") else 60.0
     return ptb_reader.ReaderOpts(read_timeout=rt, window=config.SECOND_READ_WINDOW, context=config.SECOND_READ_CONTEXT) if second else ptb_reader.ReaderOpts(read_timeout=rt)
 
 

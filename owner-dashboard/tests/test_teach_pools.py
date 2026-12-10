@@ -188,3 +188,43 @@ class Routes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PhantomEngine(unittest.TestCase):
+    """Chats for the Phantom engine have their own pool and their own queue; the shared judgements (Empathy, Conflict, Passive-aggressive) are saved for any chat."""
+    PH = "phn-" + "a" * 24
+    PU = "phu-" + "b" * 24
+
+    def setUp(self):
+        self.old = TS.PATH; TS.PATH = os.path.join(tempfile.mkdtemp(), "teach.db")
+        TS.add_item(SAM, "sample", MSGS, A, B, rank=1)
+        TS.add_item(self.PH, "real", MSGS, A, B, consent=True, rank=2)
+        TS.add_item(self.PU, "real", MSGS, A, B, consent=True, rank=3)
+
+    def tearDown(self): TS.PATH = self.old
+
+    def test_the_product_and_the_pool_come_from_the_id(self):
+        self.assertEqual(TS.product_of(self.PH), "phantom"); self.assertEqual(TS.product_of(self.PU), "phantom")
+        self.assertEqual(TS.product_of(SAM), "hermit"); self.assertEqual(TS.product_of("app-" + "c" * 24), "hermit")
+        self.assertEqual(TS.pool_of(self.PH, "real"), "real:phantom"); self.assertEqual(TS.pool_of(self.PU, "real"), "real:phantom")
+
+    def test_each_engine_has_its_own_queue_and_numbers(self):
+        ph = {x["id"] for x in TS.list_for("r@x.org", None, "phantom")}
+        he = {x["id"] for x in TS.list_for("r@x.org", None, "hermit")}
+        self.assertEqual(ph, {self.PH, self.PU}); self.assertEqual(he, {SAM})
+        self.assertEqual(TS.progress("r@x.org", None, "phantom")["total"], 2); self.assertEqual(TS.progress("r@x.org", None, "hermit")["total"], 1)
+        self.assertEqual(TS.queue_for("r@x.org", 5, None, "phantom")[0]["id"], self.PH)
+        self.assertEqual(len(TS.list_for("r@x.org", None)), 3)                              # no engine named: everything, as before
+        self.assertEqual(TS.list_for("r@x.org", {"sample"}, "phantom"), [])                    # a rater without the Phantom pool sees none
+
+    def test_tracks_are_saved_checked_and_leave_with_the_export(self):
+        TS.save_tracks(self.PH, "r@x.org", {"empathy": [1], "conflict": [2, 3], "passive": []}, 900)
+        self.assertEqual(TS.item_for("r@x.org", self.PH)["my_tracks"], {"empathy": [1], "conflict": [2, 3], "passive": []})
+        for bad in ({"empathy": [99], "conflict": [], "passive": []}, {"empathy": [], "conflict": []}, "x", {"empathy": [True], "conflict": [], "passive": []}):
+            with self.assertRaises(ValueError): TS.save_tracks(self.PH, "r@x.org", bad)
+        TS.save_answer(self.PH, "tie", "r@x.org", "a"); TS.save_answer(self.PH, "th", "r@x.org", "a")
+        rows = [r for r in TS.export_rows(False) + TS.export_rows(True) if r["id"] == self.PH]
+        self.assertTrue(rows and all(r["product"] == "phantom" and r["trains"] == ["hermit", "phantom"] for r in rows))
+        self.assertEqual(rows[0]["tracks"][0]["tracks"]["conflict"], [2, 3])
+        self.assertTrue(TS.undo_tracks(self.PH, "r@x.org")); self.assertIsNone(TS.item_for("r@x.org", self.PH)["my_tracks"])
+        with self.assertRaises(LookupError): TS.save_tracks(self.PH, "r@x.org", {"empathy": [], "conflict": [], "passive": []}, 0, {"sample"})

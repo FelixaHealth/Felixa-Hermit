@@ -7,7 +7,7 @@ from ptb_app import chat, chat_topics, main, patterns, pipeline
 
 JARGON = re.compile(r"\b(cues?|specs?|specifications?|hand-?off|candidates?|tiers?|in context|shadow|bands?)\b", re.I)
 MAX_WORDS = 30
-LONG_OK = {re.split(r"(?<=[.!?])\s+", main.CHAT_TICK.format(provider=prov, login=login))[0] for prov, login in (("Anthropic", ""), ("Anthropic", " through my Claude login"), ("OpenAI", ""))}          # the first sentence of the tick of Ask Felixa is one exact sentence of 35 and 39 words (audit 4, MC-01). Audit 5 DR2P-05: split it in two sentences in main.py AND web/js/wording.js together (the lead); then this set can be empty
+LONG_OK = {re.split(r"(?<=[.!?])\s+", main.CHAT_TICK.format(provider=prov, login=login))[0] for prov, login in (("Anthropic", ""), ("Anthropic", " through my Claude login"), ("OpenAI", ""), ("OpenAI", " through my ChatGPT login"))}          # the first sentence of the tick of Ask Felixa is one exact sentence of 35 and 39 words (audit 4, MC-01). Audit 5 DR2P-05: split it in two sentences in main.py AND web/js/wording.js together (the lead); then this set can be empty
 
 
 def strings(o, path=""):

@@ -472,7 +472,7 @@ const TeachPlay = (() => {
       if (!okOrder(own)) throw new Error("These marks break the T, I, E order. Tap Undo and fix them.");
       for (const step of [0, 1]) {
         const [v, o] = blockChoice(step, own, it);                                   // identical to the desktop screen: reader a, reader b or own marks
-        await api("api/teach/answer", answerBody(it.id, step, v, o, step ? t2 - P.tB : P.tB - P.t0));
+        await api("api/teach/answer", answerBody(it.id, step, v, o, step ? t2 - P.tB : P.tB - P.t0, "play_blind"));          // blind: no reader mark was shown
       }
       P.play = P.play || { finished: [] }; (P.play.finished = P.play.finished || []).push(nowSec());
       P.reveal = { hr: !!((it.a.hr || []).length || (it.b.hr || []).length || own.hr.length) };
@@ -514,7 +514,7 @@ const TeachPlay = (() => {
   async function changeMind(step, w) {
     if (P.busy) return; P.busy = true; const it = P.it, m = it[w];
     try {
-      await api("api/teach/answer", answerBody(it.id, step, w, null, 0));             // choice a or b, as on the desktop screen
+      await api("api/teach/answer", answerBody(it.id, step, w, null, 0, "play_after_reveal"));             // choice a or b after the reveal: the rater has seen the readers, so it is not a blind judgement
       if (!step) P.ans.T_react = pReact(m.T_react);          // a reader's marks carry T-prime only when its reading has it
       (step ? ["tox", "hr"] : ["T", "I", "E", "B"]).forEach((k) => { P.ans[k] = step ? [...(m[k] || [])] : (pHas(m[k]) ? m[k] : null); });
       if (step) P.ans.de = [];

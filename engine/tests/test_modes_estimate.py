@@ -14,7 +14,7 @@ def test_options_describe_the_modes_and_the_numbers_behind_the_estimates(client)
     assert m["default"] == "screening" and m["api_default"] == "screening" and [x["key"] for x in m["options"]] == ["screening", "in_depth"] and m["aliases"] == {"quick": "screening", "thorough": "in_depth"}
     assert [x["label"] for x in m["options"]] == ["Screening", "In-depth"] and m["max_ai_messages"] == 2000
     assert m["options"][0]["use_when"] == "A precise first look at the whole chat." and m["options"][1]["use_when"] == "A slower second look for decisions that matter."
-    assert [[x["key"] for x in e["modes"]] for e in o["engines"]] == [[], ["screening", "in_depth"], ["screening", "in_depth"], ["screening", "in_depth"], ["screening", "in_depth"]]                # rules, claude_cli, ollama, anthropic, openai
+    assert [[x["key"] for x in e["modes"]] for e in o["engines"]] == [[], ["screening", "in_depth"], ["screening", "in_depth"], ["screening", "in_depth"], ["screening", "in_depth"], ["screening", "in_depth"]]                # rules, claude_cli, ollama, anthropic, openai
     for e in o["engines"][1:]:
         s, d = e["modes"]; assert set(s) == {"key", "label", "description", "use_when", "reads_up_to", "max_messages", "estimate_per_100_messages_seconds", "by_model", "examples", "free", "cost_points"} and (s["label"], d["label"]) == ("Screening", "In-depth")
         assert s["reads_up_to"] == d["reads_up_to"] == 2000 and s["max_messages"] == d["max_messages"] == -(-2000 // 0.95) and 0 < s["estimate_per_100_messages_seconds"] < d["estimate_per_100_messages_seconds"] and s["by_model"]

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Felixa Phantom</title>
+<meta name="description" content="Felixa Phantom reads a group chat and shows how it turns, who gets targeted and where it may escalate. Available by approval.">
+<meta name="theme-color" content="#F3F1EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15110A" media="(prefers-color-scheme: dark)">
+<!-- The address of the Felixa master and of the Phantom app. build_site.sh --master https://... --phantom-app https://... writes them here. Empty master: the request form says access is not open yet. -->
+<meta name="hermit-master" content="">
+<meta name="phantom-app" content="">
+<link rel="icon" type="image/png" href="../assets/phantom-favicon.png?v=20261205b">
+<link rel="stylesheet" href="../assets/site.css?v=20261206a">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img src="../assets/phantom-mark.webp?v=20261205b" alt="" width="46" height="46">
+    <b>Felixa Phantom</b>
+    <span class="sp"></span>
+    <a class="link" href="#access">Request access</a>
+    <a class="link app-link" href="#access">Open the app</a>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>See the turn <em>before</em> it happens.</h1>
+      <p>Felixa Phantom reads a group chat and follows how it moves: who gets targeted, where the tone turns and what tends to come next. A team can step in while the mood is still calm.</p>
+      <div class="cta">
+        <a class="btn pri" href="#access">Request access</a>
+        <a class="btn app-link" href="#access">I have approval, open the app</a>
+      </div>
+    </div>
+    <div class="art"><img src="../assets/phantom-logo.webp?v=20261205b" alt="Felixa Phantom" width="380" height="380"></div>
+  </section>
+
+  <section class="cards" aria-label="What Phantom does">
+    <div class="card"><span class="n">1</span><h2>Read a chat</h2><p>Bring a chat file. Phantom reads the messages, who they are aimed at and the timing between them.</p></div>
+    <div class="card"><span class="n">2</span><h2>Follow the tracks</h2><p>Track graphs show how a conversation moves over time, by messages or by incident, and High Risk points to the moments that need a person.</p></div>
+    <div class="card"><span class="n">3</span><h2>Approved access</h2><p>The Felixa team approves each organisation. Every organisation starts with a free trial and has its own limits and options. Your chats stay on your own device.</p></div>
+  </section>
+
+  <section class="access" id="access" aria-labelledby="acc-h">
+    <h2 id="acc-h">Request access</h2>
+    <p class="sub">Tell us who you are. The Felixa team reviews every request and replies on this page with an access code.</p>
+    <form id="rq" novalidate>
+      <div><label for="f-name">Your name</label><input id="f-name" autocomplete="name" required></div>
+      <div><label for="f-mail">Your e-mail</label><input id="f-mail" type="email" autocomplete="email" required></div>
+      <div class="full"><label for="f-org">Organisation or team</label><input id="f-org" autocomplete="organization" required></div>
+      <div class="full"><label for="f-note">What would you use Phantom for? (optional)</label><textarea id="f-note" maxlength="300"></textarea></div>
+      <fieldset class="full opts" id="opts" hidden></fieldset>
+      <div class="hp" aria-hidden="true"><label for="f-web">Leave this empty</label><input id="f-web" tabindex="-1" autocomplete="off"></div>
+      <div class="full"><button class="btn pri" id="f-go" type="submit">Send my request</button></div>
+    </form>
+    <div id="out" role="status" aria-live="polite"></div>
+  </section>
+
+  <footer class="foot">Felixa Health. Phantom reads patterns in conversation. It does not replace a person's judgement.</footer>
+</div>
+
+<script>
+(function(){
+  var meta=document.querySelector('meta[name="hermit-master"]'), M=(meta&&meta.content||'').replace(/\/+$/,'');
+  var am=document.querySelector('meta[name="phantom-app"]'), APP=(am&&am.content||'').replace(/\/+$/,'');
+  Array.prototype.forEach.call(document.querySelectorAll('.app-link'),function(a){ if(APP) a.href=APP; });
+  var f=document.getElementById('rq'), out=document.getElementById('out'), go=document.getElementById('f-go'), KEY='phantom.site.request', timer=null;
+  function say(kind,title,text,extra){
+    out.innerHTML=''; var d=document.createElement('div'); d.className='msg'+(kind?' '+kind:'');
+    var b=document.createElement('b'); b.textContent=title; d.appendChild(b);
+    if(text){ var p=document.createElement('span'); p.textContent=text; d.appendChild(p); }
+    if(extra) d.appendChild(extra); out.appendChild(d);
+  }
+  function api(method,path,body){
+    return fetch(M+path,{method:method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined}).then(function(r){
+      return r.json().catch(function(){return {};}).then(function(j){ return {status:r.status,json:j}; });
+    });
+  }
+  /* the options list (docs/REQUEST_OPTIONS_API.md): read from the master and shown with the owner's prices. The form works without it. */
+  var PER={month:'per month',year:'per year',once:'one time'}, boxes=[], fs=document.getElementById('opts');
+  function showOptions(j){
+    if(!j||!Array.isArray(j.items)) return; var cur=/^[A-Z]{3}$/.test(String(j.currency||''))?j.currency:'USD', n=0; boxes=[]; fs.textContent='';
+    var lg=document.createElement('legend'); lg.textContent='What would you like to use?'; fs.appendChild(lg);
+    j.items.slice(0,20).forEach(function(i){
+      if(!i||typeof i.key!=='string'||!/^[a-z]{2,20}$/.test(i.key)||typeof i.label!=='string'||!i.label) return;
+      var pc=(typeof i.price_cents==='number'&&isFinite(i.price_cents)&&i.price_cents>0)?Math.round(i.price_cents):0;
+      var lab=document.createElement('label'); lab.className='opt'; var cb=document.createElement('input'); cb.type='checkbox';
+      var t=document.createElement('span'); t.className='ot'; var b=document.createElement('b'); b.textContent=i.label.slice(0,80); t.appendChild(b);
+      if(typeof i.description==='string'&&i.description){ var sm=document.createElement('small'); sm.textContent=i.description.slice(0,160); t.appendChild(sm); }
+      var pr=document.createElement('span'); pr.className='op';
+      if(i.key==='analysis'){ cb.checked=true; cb.disabled=true; pr.textContent='Part of every plan'; }
+      else pr.textContent=pc?((cur==='USD'?'$'+(pc/100).toFixed(2):(pc/100).toFixed(2)+' '+cur)+(PER[i.period]?' '+PER[i.period]:'')):'Included';
+      lab.appendChild(cb); lab.appendChild(t); lab.appendChild(pr); fs.appendChild(lab); boxes.push({cb:cb,key:i.key,label:i.label}); n++;
+    });
+    if(!n) return;
+    var p=document.createElement('p'); p.className='optnote'; p.id='opt-note'; p.textContent='The price shown is for the option on its own. We confirm everything before you pay.'; fs.appendChild(p);
+    var sum=document.createElement('p'); sum.className='optnote'; sum.id='opt-sum'; fs.appendChild(sum);
+    fs.addEventListener('change',function(){ var c=chosen(); sum.textContent=c.length?'You chose: '+c.map(function(x){ return x.label; }).join(', ')+'.':''; });
+    fs.hidden=false;
+  }
+  function chosen(){ return boxes.filter(function(b){ return b.cb.checked&&!b.cb.disabled; }); }
+  function approved(code){
+    var box=document.createElement('div');
+    var c=document.createElement('div'); c.className='code'; c.textContent=code; box.appendChild(c);
+    var a=document.createElement('a'); a.className='btn pri'; a.href=APP||'#access'; a.textContent='Open the app and enter this code'; box.appendChild(a);
+    say('ok','Approved','Keep this code. It works for up to five devices in your organisation, for 14 days.',box);
+    try{ localStorage.removeItem(KEY); }catch(e){}
+  }
+  function poll(r){
+    if(timer) clearInterval(timer);
+    function once(){
+      api('GET','/api/license/request/'+encodeURIComponent(r.id)+'?secret='+encodeURIComponent(r.secret)).then(function(x){
+        if(x.status===404){ clearInterval(timer); try{localStorage.removeItem(KEY);}catch(e){} say('bad','Request not found','This request is no longer known. You can send a new one.'); go.disabled=false; return; }
+        var s=x.json&&x.json.status;
+        if(s==='approved'&&x.json.code){ clearInterval(timer); approved(x.json.code); }
+        else if(s==='denied'){ clearInterval(timer); try{localStorage.removeItem(KEY);}catch(e){} say('bad','Not approved','The Felixa team did not approve this request. Write to us if you think this is a mistake.'); go.disabled=false; }
+        else say('', 'Waiting for the Felixa team','Your request is with us. You can keep this page open or come back later in this browser; the answer appears here.');
+      }).catch(function(){ say('bad','Cannot reach the Felixa team','Check your connection. This page will try again.'); });
+    }
+    once(); timer=setInterval(once,15000);
+  }
+  if(!M){
+    go.disabled=true; say('bad','Requests are not open yet','Please come back soon, or write to the Felixa team.');
+  }else{
+    api('GET','/api/license/config').then(function(x){ if(x.status!==200||!x.json.enabled){ go.disabled=true; say('bad','Requests are not open yet','Please come back soon, or write to the Felixa team.'); } else api('GET','/api/license/options?product=phantom').then(function(o){ if(o.status===200) showOptions(o.json); }).catch(function(){}); }).catch(function(){});
+    try{ var old=JSON.parse(localStorage.getItem(KEY)||'null'); if(old&&old.id&&old.secret){ go.disabled=true; poll(old); } }catch(e){}
+  }
+  f.addEventListener('submit',function(e){
+    e.preventDefault(); if(!M||go.disabled) return;
+    if(document.getElementById('f-web').value) return;      /* a hidden field only a program fills in */
+    var name=document.getElementById('f-name').value.trim(), mail=document.getElementById('f-mail').value.trim(), org=document.getElementById('f-org').value.trim(), note=document.getElementById('f-note').value.trim();
+    if(!name||!org||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){ say('bad','Please check the form','Your name, a valid e-mail and your organisation are needed.'); return; }
+    go.disabled=true; say('','Sending your request','');
+    var body={name:name,email:mail,org_name:org,note:note,product:'phantom'}, ch=chosen(); if(ch.length) body.options=ch.map(function(b){ return b.key; });
+    api('POST','/api/license/request',body).then(function(x){
+      if(x.status===201&&x.json.request_id){ var r={id:x.json.request_id,secret:x.json.poll_secret}; try{localStorage.setItem(KEY,JSON.stringify(r));}catch(e){} poll(r); }
+      else if(x.status===429){ say('bad','Too many requests','Please wait an hour and try again.'); go.disabled=false; }
+      else { say('bad','Your request was not sent',(x.json&&x.json.error)||'Please check the form and try again.'); go.disabled=false; }
+    }).catch(function(){ say('bad','Cannot reach the Felixa team','Check your connection and try again.'); go.disabled=false; });
+  });
+})();
+</script>
+</body>
+</html>
