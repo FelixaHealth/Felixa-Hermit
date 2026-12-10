@@ -110,6 +110,25 @@ class T(unittest.TestCase):
             s, d, _ = self.call(m, p, headers=ck, body={} if m == "POST" else None); self.assertEqual((s, d["code"]), (403, "not_in_pilot"), (m, p))
         self.assertFalse([x for x in SEEN if x[1] in ("/api/secret", "/api/sources/scrape", "/api/sources/keys", "/api/ingest")])            # the engine never saw them
 
+    # ---- the Hermit app draws its Hermit and Phantom tabs from Master; a client without Phantom can ask for it once
+    def test_the_client_sees_its_products_and_asks_for_phantom_once(self):
+        import mailout, product_requests
+        sent = []; real = mailout.send; mailout.send = lambda *a, **k: sent.append(a)
+        try:
+            oid, code = self.org("Ask Co", status="Active"); ck = self.signin(code)
+            s, d, _ = self.call("GET", "/api/gate/products", headers=ck)
+            self.assertEqual((s, d["hermit"], d["phantom"], d["requested"]["phantom"]), (200, True, False, False))
+            s, d, _ = self.call("POST", "/api/gate/products/request", {"product": "phantom"}, ck); self.assertEqual((s, d["state"]), (201, "requested"))
+            s, d, _ = self.call("POST", "/api/gate/products/request", {"product": "phantom"}, ck); self.assertEqual(d["state"], "requested")
+            time.sleep(0.3); self.assertEqual(len(sent), 1)                                                   # one mail to the owner, however often the button is pressed
+            self.assertTrue(self.call("GET", "/api/gate/products", headers=ck)[1]["requested"]["phantom"])
+            self.assertEqual(self.call("POST", "/api/gate/products/request", {"product": "nonsense"}, ck)[0], 400)
+            store.set_addon(oid, "phantom", True)                                                             # the owner switches it on: nothing left to ask
+            d = self.call("GET", "/api/gate/products", headers=ck)[1]; self.assertEqual((d["phantom"], d["requested"]["phantom"]), (True, False))
+            self.assertEqual(self.call("POST", "/api/gate/products/request", {"product": "phantom"}, ck)[1]["state"], "ready")
+            self.assertEqual(self.call("GET", "/api/gate/products")[0], 401)                                  # signed out: locked
+        finally: mailout.send = real
+
     # ---- Master assigns the engines (the client never chooses): everything the organization owns, where the engine computer can run it
     def start(self, code, ask=None):
         ck = self.signin(code); self.call("POST", "/api/upload", headers=ck, raw=b"--b\r\nfile\r\n--b--")

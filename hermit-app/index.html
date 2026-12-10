@@ -6194,9 +6194,9 @@ function ptbName(key){ const l=plib(key); return l?l.name:key; }
 (function(){
   const MENU=[['Results',[['All results','results'],['Vibe Check','results/vibe'],['Sentiment','results/sentiment'],['Badges & Alerts','results/alerts'],['High Risk','safety']]],['Track',[['Trends','track/trends'],['Heated language','track/escalation'],['Conflict','track/conflict'],['Empathy','track/empathy'],['De-escalation','track/deescalation']]],['Reports',[['Full report','report']]]];
   const HERMIT_GROUPS=['lv-fold','hm-fold','rp-fold','ap-fold'];
-  let P=null, bar=null, sec=null, frame=null, menu=null, tabH=null, tabP=null, active='hermit', lastHermit='overview', key='results', built=false;
+  let P=null, PROD=null, lastRes=null, gate=null, bar=null, sec=null, frame=null, menu=null, tabH=null, tabP=null, active='hermit', lastHermit='overview', key='results', built=false;
   const el=(tag,cls,text)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null&&text!=='') e.textContent=String(text); return e; };
-  const st=document.createElement('style'); st.textContent='.ph-off{display:none!important}#ph-tabs{position:sticky;top:0;z-index:30;display:flex;gap:10px;align-items:center;padding:10px 24px;background:var(--page,#0b0a0e);border-bottom:1px solid var(--line,rgba(255,255,255,.14))}#ph-tabs button{display:flex;gap:10px;align-items:center;padding:6px 18px 6px 8px;border-radius:999px;border:1.5px solid var(--line2,rgba(255,255,255,.18));background:var(--card,#15131a);color:var(--ink,#e9e6df);font:700 15px system-ui;cursor:pointer}#ph-tabs button[aria-selected=true]{border-color:#ffb800;background:rgba(255,184,0,.12)}#ph-tabs .ph-logo{width:38px;height:38px;border-radius:50%;display:block;overflow:hidden;position:relative;background:#fff}#ph-tabs .ph-logo img{position:absolute;width:62px;height:62px;left:-12px;top:-8px}#ph-tabs .ph-logo.crab{display:grid;place-items:center;background:#0b0a0e}#ph-tabs .ph-logo.crab img{position:static;width:auto;height:34px}#ph-tabs .ph-note{margin-left:auto;color:var(--ink3,#9a9486);font:13px system-ui}#ph-menu .ph-head{margin:12px 12px 4px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3,#9a9486)}#ph-frame{width:100%;border:0;display:block;min-height:480px;background:transparent}'; document.head.appendChild(st);
+  const st=document.createElement('style'); st.textContent='.ph-off{display:none!important}#ph-tabs{position:sticky;top:0;z-index:30;display:flex;gap:10px;align-items:center;padding:10px 24px;background:var(--page,#0b0a0e);border-bottom:1px solid var(--line,rgba(255,255,255,.14))}#ph-tabs button{display:flex;gap:10px;align-items:center;padding:6px 18px 6px 8px;border-radius:999px;border:1.5px solid var(--line2,rgba(255,255,255,.18));background:var(--card,#15131a);color:var(--ink,#e9e6df);font:700 15px system-ui;cursor:pointer}#ph-tabs button[aria-selected=true]{border-color:#ffb800;background:rgba(255,184,0,.12)}#ph-tabs .ph-logo{width:38px;height:38px;border-radius:50%;display:block;overflow:hidden;position:relative;background:#fff}#ph-tabs .ph-logo img{position:absolute;width:62px;height:62px;left:-12px;top:-8px}#ph-tabs .ph-logo.crab{display:grid;place-items:center;background:#0b0a0e}#ph-tabs .ph-logo.crab img{position:static;width:auto;height:34px}#ph-tabs .ph-note{margin-left:auto;color:var(--ink3,#9a9486);font:13px system-ui}#ph-menu .ph-head{margin:12px 12px 4px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3,#9a9486)}#ph-tabs button.ph-pale{opacity:.45}#ph-tabs button.ph-pale:hover{opacity:.7}#ph-gate{max-width:560px;margin:72px auto;padding:0 24px;text-align:center;color:var(--ink,#e9e6df);font:16px/1.5 system-ui}#ph-gate .ph-logo{width:84px;height:84px;border-radius:50%;overflow:hidden;position:relative;display:block;background:#fff;opacity:.55;margin:0 auto 18px}#ph-gate .ph-logo img{position:absolute;width:137px;height:137px;left:-26px;top:-18px}#ph-gate .ph-title{margin:0 0 8px;font:700 22px system-ui;text-transform:none;letter-spacing:0;color:inherit}#ph-gate p{margin:0 0 18px;color:var(--ink3,#9a9486)}#ph-gate button{padding:10px 26px;border-radius:999px;border:1.5px solid #ffb800;background:rgba(255,184,0,.12);color:inherit;font:700 15px system-ui;cursor:pointer}#ph-gate button[disabled]{opacity:.6;cursor:default}#ph-frame{width:100%;border:0;display:block;min-height:480px;background:transparent}'; document.head.appendChild(st);
   function build(){
     if(built) return true;
     const main=document.querySelector('main'), anchor=document.getElementById('lv-fold'); if(!main||!anchor) return false;
@@ -6207,7 +6207,7 @@ function ptbName(key){ const l=plib(key); return l?l.name:key; }
     const frogLogo=el('span','ph-logo'); { const i=document.createElement('img'); i.src='/phantom-static/icon-192.png'; i.alt=''; frogLogo.append(i); }
     tabH=mk('Hermit',crabLogo); tabP=mk('Phantom',frogLogo); bar.append(tabH,tabP,el('span','ph-note','Same chat, same analysis'));
     main.prepend(bar);
-    sec=el('section'); sec.id='phantom'; sec.className='hide'; frame=document.createElement('iframe'); frame.id='ph-frame'; frame.title='Phantom'; sec.append(frame); main.append(sec);
+    sec=el('section'); sec.id='phantom'; sec.className='hide'; frame=document.createElement('iframe'); frame.id='ph-frame'; frame.title='Phantom'; gate=el('div'); gate.id='ph-gate'; gate.classList.add('ph-off'); sec.append(gate,frame); main.append(sec);
     menu=el('div'); menu.id='ph-menu'; menu.className='ph-off';
     MENU.forEach(([head,items])=>{ menu.append(el('p','ph-head',head)); items.forEach(([label,k])=>{ const b=el('button','nv'); b.type='button'; b.dataset.pk=k; b.append(el('i','dot d-s1'),document.createTextNode(label)); b.onclick=()=>go(k); menu.append(b); }); });
     anchor.parentNode.insertBefore(menu,anchor);
@@ -6219,23 +6219,38 @@ function ptbName(key){ const l=plib(key); return l?l.name:key; }
   function mark(){ menu.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',b.dataset.pk===key)); }
   function setState(which){
     active=which; const ph=which==='phantom';
-    tabH.setAttribute('aria-selected',String(!ph)); tabP.setAttribute('aria-selected',String(ph)); menu.classList.toggle('ph-off',!ph);
+    tabH.setAttribute('aria-selected',String(!ph)); tabP.setAttribute('aria-selected',String(ph)); menu.classList.toggle('ph-off',!(ph&&P));
     HERMIT_GROUPS.forEach(id=>{ const f=document.getElementById(id), c=f&&document.getElementById(f.getAttribute('aria-controls')); if(f) f.classList.toggle('ph-off',ph); if(c) c.classList.toggle('ph-off',ph); });
   }
+  function panel(){
+    const showFrame=!!P; frame.classList.toggle('ph-off',!showFrame); gate.classList.toggle('ph-off',showFrame); menu.classList.toggle('ph-off',!(active==='phantom'&&P));
+    tabP.classList.toggle('ph-pale',!!PROD&&!PROD.phantom&&!P);
+    if(showFrame) return;
+    gate.textContent=''; const lg=el('span','ph-logo'), i=document.createElement('img'); i.src='/phantom-static/icon-192.png'; i.alt=''; lg.append(i); gate.append(lg);
+    if(PROD&&!PROD.phantom){
+      gate.append(el('div','ph-title','Phantom is not switched on for your organization'),el('p',null,'Phantom reads the health of your community: the 13 signals, badges, alerts and the Vibe Check. It uses the same chats as Hermit.'));
+      const b=el('button',null,PROD.requested&&PROD.requested.phantom?'Access requested':'Request access'); b.type='button'; b.disabled=!!(PROD.requested&&PROD.requested.phantom);
+      b.onclick=async()=>{ b.disabled=true; b.textContent='Requesting...'; try{ const r=await fetch('/api/gate/products/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product:'phantom'})}); if(!r.ok) throw 0; PROD.requested=PROD.requested||{}; PROD.requested.phantom=true; b.textContent='Access requested'; }catch(e){ b.disabled=false; b.textContent='Request access'; gate.append(el('p',null,'That did not go through. Try again in a minute.')); } };
+      gate.append(b);
+    } else gate.append(el('div','ph-title','No Phantom results yet'),el('p',null,'Run an analysis. Phantom reads the same chat as Hermit and shows its results here.'));
+  }
+  async function products(){ try{ const r=await fetch('/api/gate/products',{cache:'no-store',credentials:'same-origin'}); if(!r.ok) return; const j=await r.json(); if(j&&typeof j.phantom==='boolean'){ PROD=j; update(lastRes); } }catch(e){} }
   function go(k){ key=k; if(P&&frame) frame.src=P.pages_base+k; mark(); }
   function activate(which){
-    if(which==='phantom'){ const cur=document.querySelector('.nv.on[data-s]'); if(cur&&cur.dataset.s!=='phantom') lastHermit=cur.dataset.s; setState('phantom'); show('phantom'); if(P&&(!frame.getAttribute('src')||frame.dataset.base!==P.pages_base)){ frame.dataset.base=P.pages_base; go(key); } else mark(); }
+    if(which==='phantom'){ const cur=document.querySelector('.nv.on[data-s]'); if(cur&&cur.dataset.s!=='phantom') lastHermit=cur.dataset.s; setState('phantom'); show('phantom'); if(P&&(!frame.getAttribute('src')||frame.dataset.base!==P.pages_base)){ frame.dataset.base=P.pages_base; go(key); } else mark(); panel(); }
     else { setState('hermit'); show(lastHermit||'overview'); }
   }
   function update(res){
-    const p=res&&res.phantom&&res.phantom.pages_base?res.phantom:null;
+    lastRes=res; const p=res&&res.phantom&&res.phantom.pages_base?res.phantom:null;
+    if(!p&&PROD){ P=null; if(!build()) return; bar.classList.remove('ph-off'); tabH.classList.remove('ph-off'); frame.removeAttribute('src'); delete frame.dataset.base; setState(active); panel(); return; }
     if(!p){ P=null; if(built){ bar.classList.add('ph-off'); if(active==='phantom'){ setState('hermit'); show('overview'); } setState('hermit'); frame.removeAttribute('src'); delete frame.dataset.base; } return; }
     if(!build()) return;
     P=p; bar.classList.remove('ph-off'); const only=res.family==='phantom'; tabH.classList.toggle('ph-off',only);
     const have=Array.isArray(p.page_keys)?new Set(p.page_keys):null; menu.querySelectorAll('.nv').forEach(b=>{ b.classList.toggle('ph-off',!!have&&!have.has(b.dataset.pk)); });
     if(active==='phantom'||only){ frame.dataset.base=''; activate('phantom'); } else setState('hermit');
+    panel();
   }
-  const prev=window.setPatternResult;
+  const prev=window.setPatternResult; products();
   if(typeof prev==='function') window.setPatternResult=function(res){ const r=prev.apply(this,arguments); try{ update(res); }catch(e){ console.warn('phantom pages',e); } return r; };
 })();
 try{ setPatternResult(JSON.parse(document.getElementById('demo-result').textContent),{source:'snapshot'},JSON.parse((document.getElementById('demo-chat')||{textContent:'[]'}).textContent)); }catch(e){ console.warn('no demo snapshot in this page'); }
