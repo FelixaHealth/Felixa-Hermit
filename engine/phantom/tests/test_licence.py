@@ -1,0 +1,229 @@
+"""Access through the Felixa master (licence.py): code entry, status on each visit, options, the reader, the count of one analysis. Run with:
+
+    python3 -m unittest tests.test_licence -v
+"""
+import time
+import unittest
+from unittest import mock
+
+from starlette.testclient import TestClient
+
+from tests.test_vault import VaultCase
+
+STATUS = {'org_name': 'Acme Care', 'state': 'trial', 'reason': None, 'product': 'phantom', 'engine': 'claude', 'message': 'Trial: 14 days left.', 'check_again_s': 3600,
+          'features': {'analysis': True, 'upload': True, 'tracks': True, 'highrisk': True, 'pdf': True, 'teach': True}, 'limits': {'week': 7, 'month': 25, 'year': 150},
+          'used': {'week': 0, 'month': 0, 'year': 0}, 'remaining': {'week': 7, 'month': 25, 'year': 150}}
+
+
+class FakeMaster:
+    def __init__(self):
+        self.status = dict(STATUS)
+        self.reach = True
+        self.calls = []
+        self.use_code = 200
+
+    def __call__(self, method, path, body=None, token=''):
+        self.calls.append((method, path, body, token))
+        if not self.reach:
+            return 0, {}
+        if path == '/api/license/activate':
+            return (200, {'token': 'T' * 30, **self.status}) if body['code'] == 'GOODCODE1234' and body['product'] == 'phantom' else (404, {'error': 'This code is not valid'})
+        if token != 'T' * 30:
+            return 401, {'error': 'Not allowed'}
+        if path == '/api/license/status':
+            return 200, dict(self.status)
+        if path == '/api/license/use':
+            return self.use_code, {**self.status, 'allowed': self.use_code == 200}
+        return 404, {}
+
+
+class Licence(VaultCase):
+    def setUp(self):
+        self.master = FakeMaster()
+        self.patches = [mock.patch.dict('os.environ', {'FELIXA_MASTER_URL': 'https://master.test'}), mock.patch('licence._call', self.master)]
+        for p in self.patches:
+            p.start()
+
+    def tearDown(self):
+        for p in self.patches:
+            p.stop()
+
+    def browser(self):
+        return TestClient(self.app.app, follow_redirects=False, base_url='https://testserver')
+
+    def open(self, client, token='T' * 30):
+        return client.post('/vault/open', content=b'', headers={'x-phantom-licence': token} if token else {})
+
+    def signed_in(self):
+        client = self.browser()
+        self.assertEqual(self.open(client).status_code, 200)
+        return client
+
+    def test_a_visit_needs_a_code_and_the_page_asks_for_one(self):
+        client = self.browser()
+        r = self.open(client, token='')
+        self.assertEqual((r.status_code, r.json()['error']), (401, 'code_needed'))
+        page = client.get('/vault/open').text
+        self.assertIn('lic-input', page)
+        self.assertIn('data-licence', page)
+
+    def test_the_sign_in_page_has_the_lost_code_form_the_passkey_lock_and_the_master_address(self):
+        page = self.browser().get('/vault/open').text
+        for key in ('lic-lost-open', 'lic-mail', 'lic-lost-go', 'lic-lock', 'lic-unlock', 'data-master="https://master.test"'):
+            self.assertIn(key, page)
+        self.assertIn("connect-src 'self' https://master.test", self.browser().get('/vault/open').headers['content-security-policy'])
+
+    def test_settings_offer_the_passkey_lock_and_signing_out_of_the_device(self):
+        client = self.signed_in()
+        self.assertIn('data-passkey', client.get('/settings').text)
+        js = client.get('/static/vault.js').text
+        self.assertIn('userVerification', js)
+        self.assertIn('/api/license/reissue', js)
+
+    def test_the_code_is_checked_by_the_master_and_the_token_goes_to_the_browser(self):
+        client = self.browser()
+        self.assertEqual(client.post('/vault/activate', json={'code': 'WRONG'}).status_code, 400)
+        self.assertEqual(client.post('/vault/activate', json={'code': ''}).status_code, 400)
+        r = client.post('/vault/activate', json={'code': 'GOODCODE1234'})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()['token'], 'T' * 30)
+        self.assertNotIn('token', r.json()['status'])
+        self.assertEqual(self.master.calls[-1][2]['product'], 'phantom')           # a Hermit code does not open Phantom
+
+    def test_open_with_a_good_device_works_and_a_revoked_one_is_asked_for_a_code(self):
+        client = self.signed_in()
+        self.assertEqual(client.get('/', headers={'accept': 'text/html'}).status_code, 200)
+        r = self.open(self.browser(), token='X' * 30)
+        self.assertEqual((r.status_code, r.json()['error']), (401, 'code_needed'))
+
+    def test_an_unreachable_master_is_said_plainly_and_a_paused_organisation_is_not_let_in(self):
+        self.master.reach = False
+        self.assertEqual(self.open(self.browser()).status_code, 503)
+        self.master.reach = True
+        self.master.status = {**STATUS, 'state': 'locked', 'reason': 'trial_ended', 'message': 'Your trial has ended.'}
+        r = self.open(self.browser())
+        self.assertEqual(r.status_code, 402)
+        self.assertEqual(r.json()['status']['message'], 'Your trial has ended.')
+
+    def test_a_pause_during_a_visit_stops_the_pages_but_keeps_the_backup(self):
+        client = self.signed_in()
+        self.master.status = {**STATUS, 'state': 'locked', 'reason': 'suspended', 'message': 'This account is paused by the Felixa team.'}
+        for visit in self.vault._VISITS.values():
+            visit.gate.checked = float("-inf")         # long ago, whatever the machine's uptime (the app times this with time.monotonic())
+        r = client.get('/', headers={'accept': 'text/html'})
+        self.assertEqual((r.status_code, r.headers['location']), (303, '/vault/open?paused=1'))
+        self.assertIn('paused by the Felixa team', client.get('/vault/open?paused=1').text)
+        self.assertEqual(client.get('/vault/export?download=1').status_code, 200)
+
+    def test_an_option_that_is_off_is_refused(self):
+        self.master.status = {**STATUS, 'features': {**STATUS['features'], 'tracks': False, 'pdf': False}}
+        client = self.signed_in()
+        aid = self.make_workplace(client, 'x')
+        for path in (f'/analysis/{aid}/track/trends', f'/analysis/{aid}/report.pdf'):
+            r = client.get(path)
+            self.assertEqual(r.status_code, 403, path)
+            self.assertIn('Not included', r.text)
+        self.assertNotEqual(client.get(f'/analysis/{aid}/workspace').status_code, 403)
+
+    def test_the_reader_the_master_assigned_decides_which_engine_may_run(self):
+        client = self.signed_in()                                                  # the master says claude; this check uses the local model
+        aid = self.make_workplace(client, 'x')
+        client.post(f'/analysis/{aid}/upload', files=[('files', ('chat.txt', b'Alice: hi\nBob: hello\nAlice: ok', 'text/plain'))])
+        r = client.post(f'/analysis/{aid}/run-vibe')
+        self.assertEqual(r.status_code, 303)
+        self.assertIn('Claude%20reader', r.headers.get('set-cookie', ''))
+        self.assertFalse([c for c in self.master.calls if c[1] == '/api/license/use'])
+
+    def test_one_analysis_is_counted_with_a_number_only_and_the_cap_stops_it(self):
+        self.master.status = {**STATUS, 'engine': 'local'}
+        client = self.signed_in()
+        aid = self.make_workplace(client, 'x')
+        client.post(f'/analysis/{aid}/upload', files=[('files', ('chat.txt', b'Alice: hi\nBob: hello\nAlice: ok', 'text/plain'))])
+        self.master.use_code = 402
+        r = client.post(f'/analysis/{aid}/run-vibe')
+        self.assertEqual(r.status_code, 303)
+        uses = [c for c in self.master.calls if c[1] == '/api/license/use']
+        self.assertTrue(uses)
+        self.assertEqual(set(uses[-1][2]), {'n', 'ref'})                             # nothing but a count and a reference
+        self.assertIsNone(client.get(f'/analysis/{aid}/job').json().get('status'))   # no job was made
+
+    def test_sharing_is_offered_only_when_the_setup_allows_it_and_hands_over_only_the_messages(self):
+        client = self.signed_in()
+        aid = self.make_workplace(client, 'x')
+        client.post(f'/analysis/{aid}/upload', files=[('files', ('chat.txt', b'Alice: hi\nBob: hello\nAlice: ok', 'text/plain'))])
+        page = client.get('/settings').text
+        self.assertIn('data-share-settings', page)
+        self.assertIn('<meta name="phantom-master" content="https://master.test">', page)
+        self.assertIn('connect-src \'self\' https://master.test', client.get('/settings').headers['content-security-policy'])
+        data = client.get(f'/analysis/{aid}/share.json').json()
+        self.assertEqual(len(data['messages']), 3)
+        self.assertEqual(set(data['messages'][0]), {'who', 'text', 'at'})
+
+    def test_sharing_is_hidden_and_refused_when_the_option_is_off(self):
+        self.master.status = {**STATUS, 'features': {**STATUS['features'], 'teach': False}}
+        client = self.signed_in()
+        aid = self.make_workplace(client, 'x')
+        page = client.get('/settings').text
+        self.assertNotIn('data-share-settings', page)
+        self.assertNotIn('phantom-master', page)
+        self.assertEqual(client.get(f'/analysis/{aid}/share.json').status_code, 403)
+
+    def test_no_shared_password_is_needed_with_the_master(self):
+        with mock.patch.dict('os.environ', {'FELIXA_REQUIRE_AUTH': '1'}):
+            client = self.browser()
+            self.assertEqual(client.get('/vault/open').status_code, 200)
+
+    def test_without_a_master_nothing_changes(self):
+        with mock.patch.dict('os.environ', {'FELIXA_MASTER_URL': ''}):
+            client = self.browser()
+            self.assertEqual(self.open(client, token='').status_code, 200)
+            self.assertNotIn('lic-input', client.get('/vault/open').text)
+
+
+if __name__ == '__main__':
+    unittest.main()
+
+
+class SideMenu(unittest.TestCase):
+    def test_menu_groups_each_page_once(self):
+        html = open('templates/base.html').read()
+        for label in ('Overview', 'Analysis', 'Vibe Check', 'Sentiment', 'Badges &amp; Alerts', 'Full report'):
+            self.assertEqual(html.count('<span>' + label + '</span>'), 1, label)
+        for head in ('Results', 'Track', 'Reports'):
+            self.assertIn('<p class="side-head">' + head + '</p>', html)
+        for k in ('Trends', 'Heated language', 'Conflict', 'Empathy', 'De-escalation'):
+            self.assertEqual(html.count("'" + k + "'"), 1, k)
+
+
+class Launcher(unittest.TestCase):
+    def run_launcher(self, env):
+        import subprocess, sys, os
+        base = {'PATH': os.environ['PATH'], 'FELIXA_NO_LOCAL_MODEL': '1'}
+        r = subprocess.run([sys.executable, 'start_online.py'], env={**base, **env}, capture_output=True, text=True, timeout=20)
+        return r.stderr + r.stdout
+
+    def test_the_master_and_the_vault_need_no_shared_password_or_volume(self):
+        self.assertIn('FELIXA_PASSWORD is required', self.run_launcher({}))
+        out = self.run_launcher({'FELIXA_VAULT': '1', 'FELIXA_MASTER_URL': 'https://master.example.com', 'RAILWAY_ENVIRONMENT_ID': 'x'})
+        self.assertNotIn('FELIXA_PASSWORD', out)
+        self.assertNotIn('volume', out)
+        self.assertIn('FELIXA_ANTHROPIC_API_KEY', out)          # the next thing it asks for
+
+
+class MasterUnderAPath(unittest.TestCase):
+    def test_the_page_rule_names_the_site_when_the_master_lives_under_a_path(self):
+        import os
+        from unittest import mock
+        with mock.patch.dict(os.environ, {'FELIXA_MASTER_URL': 'https://www.example.com/master/'}):
+            import app
+            self.assertIn("connect-src 'self' https://www.example.com;", app.csp())
+            import licence
+            self.assertEqual(licence.master() + '/api/license/config', 'https://www.example.com/master/api/license/config')
+
+
+class RemoteEngine(unittest.TestCase):
+    def test_a_remote_ollama_means_this_container_starts_no_model_server(self):
+        src = open('start_online.py').read()
+        self.assertIn('remote_model', src)
+        self.assertIn('ollama = None if no_model_server', src)
+        self.assertIn('if not no_model_server:\n        threading.Thread', src)

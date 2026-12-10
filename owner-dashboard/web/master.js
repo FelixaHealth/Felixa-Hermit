@@ -1,8 +1,7 @@
 /* Hermit Master: tabs, activity, versions and readers, audit log, price. For the platform owner. Customers keep the plain dashboard.
    Uses h, api, clear, fmt, usd, short and ME from app.js. */
 (function () {
-  const VIEWS = {master: 'v-master', price: 'v-price', distribution: 'v-dist', models: 'v-models'};
-  const TABS = {master: 'tab-master', price: 'tab-price', distribution: 'tab-dist', models: 'tab-models'};
+  const VIEWS = {master: 'v-master', price: 'v-price', models: 'v-models'};         // the side menu opens them; there is no tab bar
   const money = c => '$' + (c / 100).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const ago = ts => { const s = Math.max(0, Math.floor(Date.now() / 1000) - ts); return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : Math.floor(s / 86400) + ' d ago'; };
   const when = ts => new Date(ts * 1000).toLocaleString(undefined, {dateStyle: 'short', timeStyle: 'short'});
@@ -26,7 +25,7 @@
   const APPS = {'app-hermit': ['Hermit app', 'hermit'], 'app-phantom': ['Felixa Phantom', 'phantom'], 'app-community': ['Felixa Phantom', 'phantom']};
   async function appView(v) {                                              // each app has its own dashboard: the same numbers, filtered to that app
     const [name, key] = APPS[v];
-    for (const k in VIEWS) { $(VIEWS[k]).hidden = true; $(TABS[k]).setAttribute('aria-selected', 'false'); }
+    for (const k in VIEWS) $(VIEWS[k]).hidden = true;
     $('v-app').hidden = false; $('v-app').dataset.app = key; $('app-name').textContent = name; { const lg = $('app-logo'); lg.src = key === 'phantom' ? 'phantom-logo.png' : 'hermit-logo.png'; lg.width = 112; lg.height = 112; lg.hidden = false; }
     $('app-open').hidden = key !== 'hermit'; $('app-note').textContent = key === 'hermit' ? 'Numbers from the Hermit app and its gateway.' : '';
     const box = clear($('app-kpis')), feedBox = clear($('app-feed'));
@@ -44,7 +43,7 @@
     if (APPS[v]) { appView(v); return; }
     $('v-app').hidden = true;
     if (!VIEWS[v]) v = 'master';
-    for (const k in VIEWS) { $(VIEWS[k]).hidden = k !== v; $(TABS[k]).setAttribute('aria-selected', String(k === v)); }
+    for (const k in VIEWS) $(VIEWS[k]).hidden = k !== v;
     if (v === 'price') price();
     if (v === 'models') models();
   }
@@ -181,8 +180,7 @@
   window.masterInit = function () {
     if (!ME || !ME.is_owner) return;
     $('app-open').addEventListener('click', () => window.hermitOpenAs && window.hermitOpenAs());
-    $('mtabs').hidden = false; $('mm').hidden = false; $('audit').hidden = false; $('newo').hidden = false; $('totals').hidden = true; $('h1').textContent = 'Organizations';
-    qa('.mtab').forEach(t => t.addEventListener('click', () => { history.replaceState(null, '', '#' + t.dataset.v); view(t.dataset.v); }));
+    $('mm').hidden = false; $('audit').hidden = false; $('newo').hidden = false; $('totals').hidden = true; $('h1').textContent = 'Organizations';
     addEventListener('hashchange', route);
     qa('.rng').forEach(b => b.addEventListener('click', () => { days = +b.dataset.r; qa('.rng').forEach(x => x.setAttribute('aria-pressed', String(x === b))); loadMaster(); }));
     qa('.evf').forEach(b => b.addEventListener('click', () => { filt = b.dataset.e; qa('.evf').forEach(x => x.setAttribute('aria-pressed', String(x === b))); if (ACT) feed(); }));

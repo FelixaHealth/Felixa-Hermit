@@ -86,3 +86,4 @@ html.hsm-folded .hsm-i{justify-content:center;padding:8px 0}
 .hsm-suggest{position:fixed;right:18px;bottom:18px;z-index:60;width:min(300px,calc(100vw - 36px));padding:14px 16px;border-radius:14px;border:1px solid rgba(255,194,26,.55);background:#17110a;color:#f5efe4;box-shadow:0 14px 40px rgba(0,0,0,.55);display:grid;gap:4px;font:14px/1.35 system-ui}
 .hsm-suggest span{color:#b3a995}.hsm-suggest .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 .hsm-suggest button{height:30px;padding:0 14px;border-radius:8px;border:1px solid rgba(255,194,26,.4);background:transparent;color:#f5efe4;font:inherit;cursor:pointer}.hsm-suggest .go{background:linear-gradient(180deg,#fff0a0,#ffc21a 50%,#ff9a1f);color:#1a1203;border:0;font-weight:700}
+.hsm-i .chev{margin:-8px;padding:8px;box-sizing:content-box}

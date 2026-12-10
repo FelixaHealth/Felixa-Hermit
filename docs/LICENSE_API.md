@@ -14,7 +14,6 @@ Both sides are built from this file. Change it only together. Style and mechanic
 | Variable | Meaning | Default |
 |---|---|---|
 | `HERMIT_LICENSE` | `1` turns the licence routes on | off |
-| `HERMIT_TRIAL_DAYS` | length of a new trial | 14 |
 | `HERMIT_SELF_SIGNUP` | `1`: a customer may set up an organisation from the app (the master is notified). `0`: only the master creates organisations; the app can only activate with a code or request access | 1 |
 | `HERMIT_DEFAULT_LIMITS` | default caps for a new organisation, `week,month,year` analyses, empty = unlimited | `10,30,200` |
 | `HERMIT_APP_FILE` | path of the built app file the master serves to approved people (route 9) | `web/hermit-app.html` next to the server |
