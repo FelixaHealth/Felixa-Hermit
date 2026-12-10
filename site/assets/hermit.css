@@ -1272,3 +1272,24 @@ dialog.gd::backdrop{background:rgba(0,0,0,.72)}
 .card.dl.vc .vc-t{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
 @media(max-width:700px){.card.dl.vc{flex-direction:column;align-items:flex-start}.card.dl.vc img{max-width:100%;width:240px}}
 .dc-code .dc-ask{flex:1 0 100%;margin:0;font-size:14px;color:#cfc7b2}.dc-code .dc-ask a{color:#FFC83A;text-decoration:underline}
+
+/* Decipher set-up dialog (same steps and look as the Hermit app) */
+.dcm{position:fixed;inset:0;z-index:99990;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.72);overflow:auto}
+.dcm-in{width:min(560px,100%);box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:22px 20px 18px;border-radius:18px;border:1px solid rgba(255,200,58,.4);background:#050505;color:#fff;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+.dcm-in h2{margin:0 0 4px;font-size:22px;letter-spacing:.03em;text-transform:uppercase;color:#FFE9B0;outline:none}
+.dcm-in p{margin:0;color:#d7d9df;font-size:16.5px;line-height:1.5}.dcm-small{font-size:14.5px!important;color:#C9C2AE!important}
+.dcm-btn{display:flex;align-items:center;justify-content:center;min-height:50px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:700 16.5px/1 inherit;cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s}
+.dcm-btn:hover,.dcm-btn:focus-visible{border-color:#FFC83A;background:rgba(255,200,58,.1);outline:none;text-decoration:none}
+.dcm-btn.pri{border-color:#C66B04;background:linear-gradient(180deg,#6b4520,#3a2410)}.dcm-btn.pri:hover{background:linear-gradient(180deg,#80532a,#47290f)}
+.dcm-btn.danger{border-color:#c0503f;color:#ffb3a8}.dcm-btn[disabled]{opacity:.5;cursor:not-allowed}
+.dcm-big{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 16px;border-radius:14px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.05);color:#fff;font:inherit;text-align:left;cursor:pointer}
+.dcm-big:hover,.dcm-big:focus-visible{border-color:#FFC83A;background:rgba(255,200,58,.12);outline:none}
+.dcm-big b{display:block;font-size:18px;line-height:1.3}.dcm-big small{display:block;font-size:14.5px;color:#C9C2AE;line-height:1.35}.dcm-big svg{flex:none}
+.dcm-lab{display:block;margin:6px 0 2px;font-size:15px;font-weight:700;color:#cfd5df}
+.dcm-f{width:100%;box-sizing:border-box;min-height:46px;padding:8px 12px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:16px}
+.dcm-f:focus-visible{outline:2px solid #ffd21f;outline-offset:2px}.dcm-code{letter-spacing:.12em;font-weight:700}
+.dcm-row{display:flex;flex-wrap:wrap;gap:8px}.dcm-row .dcm-btn{flex:1 1 140px}
+.dcm-msg{min-height:1.4em;font-size:15px;color:#cfd5df}.dcm-msg.bad{color:#ffb3a8}
+.dcm-ask{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1.5px solid #ffd21f;border-radius:12px;background:rgba(255,210,31,.08);color:#fff2c8;font-size:16px}
+.dcm-link{align-self:flex-start;margin-top:6px;padding:6px 0;border:0;background:none;color:#e7dfc8;font:inherit;font-size:15px;text-decoration:underline;cursor:pointer;opacity:.9}
+@media(prefers-reduced-motion:reduce){.dcm-btn{transition:none}}
