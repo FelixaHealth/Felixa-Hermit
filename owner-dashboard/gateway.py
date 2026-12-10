@@ -4,15 +4,19 @@ only the parts of the engine the pilot needs are reachable, and every finished r
 
 What a visitor can do:  open the app, upload a chat, read it, see the result, delete the upload, and read an uploaded source with the word rules.
 What a visitor cannot do: scrape sites, store keys, push live messages, ask the engine's other routes, or see another organization's uploads, sources or jobs.
-The lock is one access code per organization (made and shown by Hermit Master). It is a pilot lock, not a system of accounts: anyone who knows the code is let in."""
-import hashlib, hmac, http.client, json, os, re, threading, time, urllib.parse
+The lock is one access code per organization (made and shown by Hermit Master). It is a pilot lock: anyone who knows the code is let in.
+People an admin adds on the Members page have an account of their own: they accept an invitation, then sign in with e-mail, password and the passcode of their authenticator app, and the gateway knows who is asking."""
+import base64, hashlib, hmac, http.client, json, os, re, sqlite3, threading, time, urllib.parse
 
 import auth, config, engine_connector, store
 
 COOKIE = "hg_session"
+MCOOKIE = "hg_member"          # a person who signed in with an account instead of the access code: e-mail, organization, code generation, expiry, signature
+MAX_MEMBERS = 200
 LIFE = max(30 * 86400, min(config.SESSION_HOURS * 3600, 400 * 86400))        # the same length as Master's sign-in (HERMIT_SESSION_HOURS), 30 days at least
 MAX_BODY = 100 * 1024 * 1024
-GATE_FILES = {"/hermit-logo.png": ("hermit-logo.png", "image/png"), "/login.html": ("gate-login.html", "text/html"), "/gate-login.js": ("gate-login.js", "text/javascript"), "/gate-login.css": ("gate-login.css", "text/css")}
+GATE_FILES = {"/hermit-logo.png": ("hermit-logo.png", "image/png"), "/login.html": ("gate-login.html", "text/html"), "/gate-login.js": ("gate-login.js", "text/javascript"), "/gate-login.css": ("gate-login.css", "text/css"),
+              "/join.html": ("gate-join.html", "text/html"), "/gate-join.js": ("gate-join.js", "text/javascript")}
 OPEN_PUBLIC = frozenset({"/manifest.webmanifest", "/sw.js", "/favicon.ico"})        # a browser asks for these without the cookie when it installs the app; they hold nothing private
 HOP = {"connection", "keep-alive", "transfer-encoding", "te", "trailer", "upgrade", "proxy-authenticate", "proxy-authorization", "content-length", "content-encoding", "set-cookie", "server", "date"}
 ID = r"[A-Za-z0-9_-]{4,64}"
@@ -60,24 +64,72 @@ def _open(h, query):
     h._send(302, b"", "text/plain", headers=[("Location", "/"), _cookie_header(make_cookie(org, int(gen)), LIFE)])
 
 
-def session(h):
-    """The organization of a valid cookie, or None. A new code (new generation) ends every old session."""
+def _b64(t):
+    return base64.urlsafe_b64encode(t.encode()).decode().rstrip("=")
+
+
+def _unb64(t):
+    return base64.urlsafe_b64decode(t + "=" * (-len(t) % 4)).decode()
+
+
+def _msig(email, org, gen, exp):
+    return hmac.new(config.SECRET.encode(), f"member|{email}|{org}|{gen}|{exp}".encode(), hashlib.sha256).hexdigest()
+
+
+def make_member_cookie(email, org, gen, life=None):
+    exp = int(time.time()) + (life or LIFE)
+    return f"{_b64(email)}.{org}.{gen}.{exp}.{_msig(email, org, gen, exp)}"
+
+
+def _org_session(h, v):
+    """The organization of a valid access-code cookie value, or None. A new code (new generation) ends every old session."""
+    try:
+        org, gen, exp, sig = v.split(".")
+        if int(exp) < time.time() or not hmac.compare_digest(sig, _sig(org, int(gen), int(exp))): return None
+        if store.app_code_generation(org) != int(gen): return None
+        left = int(exp) - time.time()
+        if 2 * 86400 < left < LIFE - 86400: h._gate_renew = _cookie_header(make_cookie(org, int(gen)), LIFE)      # used again after a day: the cookie starts over (a short "keep me signed in" off session is left alone)
+        return org
+    except (ValueError, TypeError): return None
+
+
+def _member_session(h, v):
+    """(organization, e-mail) of a valid member cookie value, or None: the signature holds, the code has not been renewed and the organization still has this person."""
+    try:
+        e64, rest = v.split(".", 1); org, gen, exp, sig = rest.rsplit(".", 3)
+        email = _unb64(e64)
+        if int(exp) < time.time() or not hmac.compare_digest(sig, _msig(email, org, int(gen), int(exp))): return None
+        if store.app_code_generation(org) != int(gen) or not store.is_member(org, email): return None
+        left = int(exp) - time.time()
+        if 2 * 86400 < left < LIFE - 86400: h._gate_renew = _cookie_header(make_member_cookie(email, org, int(gen)), LIFE, MCOOKIE)
+        return org, email
+    except (ValueError, TypeError): return None
+
+
+def who(h):
+    """(organization, e-mail or None) of this request, or None when nobody is signed in. A person who signed in with an account is named, and counts only while the organization still has them.
+    Somebody who typed the organization's access code is the organization itself (no e-mail), as before."""
+    jar = {}
     for part in (h.headers.get("Cookie") or "").split(";"):
         k, _, v = part.strip().partition("=")
-        if k != COOKIE: continue
-        try:
-            org, gen, exp, sig = v.split(".")
-            if int(exp) < time.time() or not hmac.compare_digest(sig, _sig(org, int(gen), int(exp))): return None
-            if store.app_code_generation(org) != int(gen): return None
-            left = int(exp) - time.time()
-            if 2 * 86400 < left < LIFE - 86400: h._gate_renew = _cookie_header(make_cookie(org, int(gen)), LIFE)      # used again after a day: the cookie starts over (a short "keep me signed in" off session is left alone)
-            return org
-        except (ValueError, TypeError): return None
+        if k in (COOKIE, MCOOKIE) and k not in jar: jar[k] = v
+    if MCOOKIE in jar:
+        got = _member_session(h, jar[MCOOKIE])
+        if got: return got
+    if COOKIE in jar:
+        org = _org_session(h, jar[COOKIE])
+        if org: return org, None
     return None
 
 
-def _cookie_header(value, max_age):
-    return ("Set-Cookie", f"{COOKIE}={value}; Path=/; HttpOnly; SameSite=Lax" + (f"; Max-Age={max_age}" if max_age is not None else "") + ("; Secure" if config.SECURE_COOKIE else ""))
+def session(h):
+    """The organization of this request, or None. A new code (new generation) ends every old session."""
+    got = who(h)
+    return got[0] if got else None
+
+
+def _cookie_header(value, max_age, name=COOKIE):
+    return ("Set-Cookie", f"{name}={value}; Path=/; HttpOnly; SameSite=Lax" + (f"; Max-Age={max_age}" if max_age is not None else "") + ("; Secure" if config.SECURE_COOKIE else ""))
 
 
 # ---- small helpers
@@ -212,11 +264,12 @@ def _login(h):
     except Exception: pass
     name = (store.org_names([org]) or {}).get(org, org)
     keep = not (isinstance(b, dict) and b.get("remember") is False)                    # "Keep me signed in" off: 12 hours and a cookie that goes when the browser closes
-    h._json(200, {"ok": True, "organization": name}, headers=[_cookie_header(make_cookie(org, gen, None if keep else 12 * 3600), LIFE if keep else None)])
+    h._json(200, {"ok": True, "organization": name}, headers=[_cookie_header("", 0, MCOOKIE), _cookie_header(make_cookie(org, gen, None if keep else 12 * 3600), LIFE if keep else None)])
 
 
 def finish_member(h, email, remember=True):
-    """A person with an account signs in to the Hermit page: they enter their organization (the first open one they belong to)."""
+    """A person with an account signs in to the Hermit page: they enter their organization (the first open one they belong to). A member is named in the cookie, so removing them ends their access at once
+    and the Members page knows who is asking; a platform owner enters the Master organization as the organization itself."""
     orgs = store.memberships_of(email)
     u = store.get_owner(email)
     if orgs: org = sorted(orgs)[0]
@@ -228,10 +281,14 @@ def finish_member(h, email, remember=True):
     store.app_code(org, create=True)                                   # an organization that never had a code gets one, so it has a generation
     gen = store.app_code_generation(org)
     store.audit(email, "app.login", org, None)
+    if orgs: store.app_member_seen(org, email)
     try: store.record_event("open", "gate-" + org, "web", "", org_id=org)
     except Exception: pass
     name = (store.org_names([org]) or {}).get(org, org)
-    h._json(200, {"ok": True, "organization": name}, headers=[_cookie_header(make_cookie(org, gen, None if remember else 12 * 3600), LIFE if remember else None)])
+    age, life = (None, LIFE) if remember else (12 * 3600, None)         # "Keep me signed in" off: 12 hours and a cookie that goes when the browser closes
+    if orgs: heads = [_cookie_header("", 0), _cookie_header(make_member_cookie(email, org, gen, age), life, MCOOKIE)]
+    else: heads = [_cookie_header("", 0, MCOOKIE), _cookie_header(make_cookie(org, gen, age), life)]
+    h._json(200, {"ok": True, "organization": name}, headers=heads)
 
 
 def _signin(h):
@@ -244,8 +301,147 @@ def _signin(h):
     ok = auth.check_password(str(b.get("password", ""))[:200], u["pw_hash"] if u else "scrypt$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=") and bool(u)
     if not ok:
         auth.fail(key); _all_fail(); return _msg(h, 401, "bad_login", "Email or password is not right.")
+    if u["totp_secret"] and not config.NO_2FA and not u["totp_off"]:   # the same rule as at Master's own sign-in: the passcode of the authenticator app comes next
+        return h._json(200, {"step": "code", "ticket": auth.make_ticket(email)})
     auth.clear(key)
     return finish_member(h, email, b.get("remember") is not False)
+
+
+def _signin_code(h):
+    """The second step: the 6-digit passcode of the person's authenticator app, with the ticket the password step gave."""
+    ip = _ip(h)
+    try: b = _small(h)
+    except ValueError: b = {}
+    email = auth.read_ticket(str(b.get("ticket", "")))
+    if not email: return _msg(h, 401, "again", "Sign in again.")
+    key = f"gatecode|{ip}|{email}"
+    if auth.blocked(key) or _all_blocked(): return _msg(h, 429, "slow_down", "Too many tries. Wait a few minutes and try again.")
+    u = store.get_owner(email)
+    c = auth.check_totp(u["totp_secret"], str(b.get("code", "")), u["totp_last"]) if u and u["totp_secret"] else None
+    if c is None:
+        auth.fail(key); _all_fail(); return _msg(h, 401, "bad_passcode", "That passcode is not right.")
+    store.set_totp_last(email, c); auth.clear(key); auth.clear(f"gatepw|{ip}")
+    return finish_member(h, email, b.get("remember") is not False)
+
+
+# ---- an invitation from the Members page: the person opens the link, chooses a password and adds the app to their authenticator
+def _invite_info(h, p):
+    key = f"join|{_ip(h)}"
+    if auth.blocked(key): return _msg(h, 429, "slow_down", "Too many tries. Wait a few minutes and try again.")
+    inv = store.read_invite(auth.token_hash(p.rsplit("/", 1)[-1]))
+    if not inv: auth.fail(key); return _msg(h, 404, "gone", "This invitation is not valid any more.")
+    h._json(200, {"email": inv["email"], "organization": inv["org_name"], "min_password": config.MIN_PASSWORD})
+
+
+def _accept(h):
+    key = f"join|{_ip(h)}"
+    if auth.blocked(key): return _msg(h, 429, "slow_down", "Too many tries. Wait a few minutes and try again.")
+    try: b = _small(h)
+    except ValueError: b = {}
+    tok = str(b.get("token", "")); pw = str(b.get("password", "")); th = auth.token_hash(tok)
+    if len(pw) < config.MIN_PASSWORD or len(pw) > 200: return _msg(h, 400, "short_password", f"Use a password of at least {config.MIN_PASSWORD} characters.")
+    inv = store.read_invite(th)
+    if not inv: auth.fail(key); return _msg(h, 404, "gone", "This invitation is not valid any more.")
+    secret = None if config.NO_2FA else auth.new_totp_secret()
+    try: email = store.accept_invite(th, auth.hash_password(pw), secret)
+    except sqlite3.IntegrityError: return _msg(h, 409, "has_account", "That e-mail address already has an account. Sign in with it.")
+    if not email: return _msg(h, 404, "gone", "This invitation is not valid any more.")
+    store.audit(email, "member.accept", inv["org_id"], None)
+    out = {"ok": True, "email": email, "organization": inv["org_name"]}
+    if secret: out.update(secret=secret, uri=f"otpauth://totp/Felixa%20Hermit:{email}?secret={secret}&issuer=Felixa%20Hermit")
+    h._json(200, out)
+
+
+# ---- the Members page of the app
+EMAIL = re.compile(r"[^@\s]{1,64}@[^@\s]{1,200}")                       # the same rule as Master's invitation route
+ENV_ID = re.compile(r"[A-Za-z0-9_.:-]{1,64}")
+ADMINS_ONLY = "Only an admin can add or change an admin."
+
+
+def _small(h, limit=20000):
+    n = int(h.headers.get("Content-Length") or 0)
+    if n > limit: raise ValueError("too large")
+    try: b = json.loads(h.rfile.read(n)) if n else {}
+    except Exception: b = {}
+    return b if isinstance(b, dict) else {}
+
+
+def _envs(v, role):
+    """'all' for an Admin (and when asked for), else the list of environment ids; None when there is no usable list."""
+    if role == "Admin" or v == "all": return "all"
+    if isinstance(v, list) and 1 <= len(v) <= 50 and all(isinstance(x, str) and ENV_ID.fullmatch(x) for x in v): return list(dict.fromkeys(v))
+    return None
+
+
+def _person(org, email):
+    return next((m for m in store.app_members(org) if m["email"] == email), None)
+
+
+def _members(h, method, p, org, actor):
+    """Everybody signed in may read the list. Changing it is for somebody who typed the organization's access code and for a member who is an admin (the Master role decides, never the page).
+    The access code is a shared pilot lock, so it never makes an admin: only an admin gives, changes or removes the Admin role, and only an admin adds a person who already has an account (of another organization, say)."""
+    boss = actor is not None and store.member_role(org, actor) == "admin"
+    admin = actor is None or boss
+    if method == "GET" and p == "/api/gate/members":
+        return h._json(200, {"members": store.app_members(org), "can_manage": admin, "can_admin": boss, "you": actor, "passcode": not config.NO_2FA})
+    if method != "POST" or p not in ("/api/gate/members", "/api/gate/members/update", "/api/gate/members/remove", "/api/gate/members/invite"):
+        return _msg(h, 404, "not_found", "Not found.")
+    if not admin: return _msg(h, 403, "admins_only", "Only an admin can change the members.")
+    try: b = _small(h)
+    except ValueError: return _msg(h, 413, "too_large", "That is too large.")
+    by = actor or "app:" + org
+    email = str(b.get("email", "")).strip().lower()
+    if not EMAIL.fullmatch(email): return _msg(h, 400, "bad_email", "Enter their email, so the invitation can be sent.")
+    mine = {"hours": 72, "passcode": not config.NO_2FA}
+    if p == "/api/gate/members":
+        name = " ".join(str(b.get("name", "")).split())[:80]
+        if len(name) < 2: return _msg(h, 400, "bad_name", "Enter a name.")
+        role = str(b.get("role", ""))
+        if role not in store.APP_ROLES: return _msg(h, 400, "bad_role", "Pick a role.")
+        if role == "Admin" and not boss: return _msg(h, 403, "admins_only", ADMINS_ONLY)
+        envs = _envs(b.get("envs"), role)
+        if envs is None: return _msg(h, 400, "bad_envs", "Pick at least one environment.")
+        if store.is_member(org, email): return _msg(h, 409, "already", "That person is already a member.")
+        if not boss and store.get_owner(email): return _msg(h, 409, "has_account", "That e-mail address already has an account. An admin has to add them.")
+        if len(store.app_members(org)) >= MAX_MEMBERS: return _msg(h, 400, "full", "That is as many people as one workplace can hold for now.")
+        try: store.revoke_invite(org, email)                           # an older invitation to the same address stops working: only the newest link does
+        except LookupError: pass
+        tok = auth.new_token()
+        try: res = store.create_invite(email, org, "admin" if role == "Admin" else "viewer", auth.token_hash(tok))
+        except ValueError as e: return _msg(h, 400, "bad", str(e))
+        store.app_member_put(org, email, name, role, envs); store.audit(by, "member.add", org, email)
+        return h._json(200, {**mine, "member": _person(org, email), "existing": res == "existing", "link": None if res == "existing" else "/join.html?token=" + tok})
+    cur = _person(org, email)
+    if not cur: return _msg(h, 404, "not_found", "There is no such member.")
+    if cur["role"] == "Admin" and not boss: return _msg(h, 403, "admins_only", ADMINS_ONLY)
+    if p == "/api/gate/members/remove":
+        try: store.app_member_remove(org, email)
+        except LookupError: return _msg(h, 404, "not_found", "There is no such member.")
+        except ValueError as e: return _msg(h, 400, "bad", str(e))
+        store.audit(by, "member.remove", org, email)
+        return h._json(200, {"ok": True})
+    if p == "/api/gate/members/invite":                                # a new link for somebody who has not accepted: the old one stops working
+        if cur["status"] != "invited": return _msg(h, 409, "joined", "They have already joined.")
+        try: store.revoke_invite(org, email)
+        except LookupError: pass
+        tok = auth.new_token()
+        try: res = store.create_invite(email, org, "admin" if cur["role"] == "Admin" else "viewer", auth.token_hash(tok))
+        except ValueError as e: return _msg(h, 400, "bad", str(e))
+        store.audit(by, "member.invite", org, email)
+        return h._json(200, {**mine, "member": _person(org, email), "existing": res == "existing", "link": None if res == "existing" else "/join.html?token=" + tok})
+    role = b.get("role"); role = None if role is None else str(role)         # update: a new role and/or new environments
+    if role is not None and role not in store.APP_ROLES: return _msg(h, 400, "bad_role", "Pick a role.")
+    if role == "Admin" and not boss: return _msg(h, 403, "admins_only", ADMINS_ONLY)
+    envs = None
+    if "envs" in b:
+        envs = _envs(b.get("envs"), role or cur["role"])
+        if envs is None: return _msg(h, 400, "bad_envs", "Pick at least one environment.")
+    if role is None and envs is None: return _msg(h, 400, "nothing", "Nothing to change.")
+    try: store.app_member_update(org, email, role, envs)
+    except LookupError: return _msg(h, 404, "not_found", "There is no such member.")
+    except ValueError as e: return _msg(h, 400, "bad", str(e))
+    store.audit(by, "member.update", org, email)
+    return h._json(200, {"member": _person(org, email)})
 
 
 def _file(h, name, ctype):
@@ -261,13 +457,16 @@ def handle(h):
     if method == "GET" and p == "/__open": return _open(h, parts.query)
     if method == "POST" and p == "/api/gate/login": return _login(h)
     if method == "POST" and p == "/api/gate/signin": return _signin(h)
+    if method == "POST" and p == "/api/gate/signin/code": return _signin_code(h)
+    if method == "GET" and p.startswith("/api/gate/invite/"): return _invite_info(h, p)
+    if method == "POST" and p == "/api/gate/accept": return _accept(h)
     if method == "POST" and p == "/api/gate/forgot": return h._forgot()
     if method == "GET" and p == "/api/gate/passkey/available": return h._json(200, {"enabled": __import__("passkey").OK})
     if method == "POST" and p in ("/api/gate/passkey/options", "/api/gate/passkey"):
         return h._passkey("/api/passkey/login/options" if p.endswith("options") else "/api/passkey/login", gate=True)
-    if method == "POST" and p == "/api/gate/logout": return h._json(200, {"ok": True}, headers=[_cookie_header("", 0)])
+    if method == "POST" and p == "/api/gate/logout": return h._json(200, {"ok": True}, headers=[_cookie_header("", 0, MCOOKIE), _cookie_header("", 0)])
     if method in ("GET", "HEAD") and p in GATE_FILES: return _file(h, *GATE_FILES[p])
-    org = session(h)
+    got = who(h); org, actor = got if got else (None, None)
     public = method in ("GET", "HEAD") and (p in OPEN_PUBLIC or p.startswith("/icons/"))
     if not org and not public:
         if p.startswith("/api/"): return _msg(h, 401, "locked", "Enter your access code first.")
@@ -277,6 +476,8 @@ def handle(h):
         if why:
             if p.startswith("/api/"): return _msg(h, 403, "not_allowed", why + ". Please contact Felixa.")
             return h._send(302, b"", "text/plain", headers=[("Location", "/login.html"), _cookie_header("", 0)])
+    # --- the Members page of the app
+    if p == "/api/gate/members" or p.startswith("/api/gate/members/"): return _members(h, method, p, org, actor)
     # --- keys that live in Master: ask for one, see what is ready, fetch one (everyone of the organization gets the same key)
     if p == "/api/gate/keys" or p.startswith("/api/gate/keys/"):
         import keys

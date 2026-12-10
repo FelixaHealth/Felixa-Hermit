@@ -5411,16 +5411,29 @@ const FOROWS={};
   setPolicies:()=>{}};          /* the setup's written-rule checklist is not matched against findings: policies are set on the Policies page */
  try{ renderPol(); }catch(e){ /* the result is not there yet: drawn again on ptb-result */ }
 })();
-/* Members: always open. Each person has a role and the environments they can open. A role change, an access change and a removal each ask the admin first. */
+/* Members: always open. Each person has a role and the environments they can open. A role change, an access change and a removal each ask the admin first. The people are kept in your Felixa account (the sign-in gateway): this page reads them from there and saves every change there, so an invited person can accept, sign in with e-mail, password and passcode, and stay a member. */
 (function(){
  const O=window.OVH, mk=O.mk, ib=O.ib, ask=O.ask, say=O.say;
  const ROLES=[['Admin','Everything'],['Collaborator','View charts, Run analysis, Add notes'],['Guest','View reports only']];
  const desc=r=>(ROLES.find(x=>x[0]===r)||[0,''])[1];
- const MEM=[];   /* people are added by the admin; none is shipped */
- const list=$('#mem-list'), admins=()=>MEM.filter(m=>m.role==='Admin').length;
+ let MEM=[], READY=false, LIVE=false, CAN=false, ADM=false, YOU=null, SEQ=0;   /* READY: the first answer is in. LIVE: the list came from the gateway. CAN: this person may change the list. ADM: and is an admin, so may give and change the Admin role (the access code alone cannot). YOU: their e-mail (nobody, for the one who typed the access code) */
+ const list=$('#mem-list'), lead=$('#people .ovx-d'), LEAD=lead?lead.textContent:'', admins=()=>MEM.filter(m=>m.role==='Admin'&&m.status==='active').length;
  const envs=()=>(window.ENVAPI?ENVAPI.list():[{uid:'e1',name:'Environment'}]), curEnv=()=>window.ENVAPI?ENVAPI.cur():'e1';
  const envName=u=>{ const e=envs().find(x=>x.uid===u); return e?e.name:null; };
- let editing=null, adding=false, draft=null, invite=null;
+ let editing=null, adding=false, draft=null, invite=null;   /* editing: the e-mail of the person whose environments are open. invite: {email,link,existing,pass,hours} of the message on show */
+ /* the gateway answers a refusal with { code, message } */
+ const api=async(method,path,body)=>{ try{ const r=await fetch('/api/gate/members'+path,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,credentials:'same-origin',cache:'no-store'}); let j=null; try{ j=await r.json(); }catch(e){} return {ok:r.ok&&!!j&&typeof j==='object',status:r.status,json:j}; }catch(e){ return {ok:false,status:0,json:null}; } };
+ const why=r=>(r.json&&r.json.message)||'That did not work. Try again.';
+ const person=s=>({n:s.name||s.email,email:s.email,role:s.role,envs:s.envs==='all'?'all':(Array.isArray(s.envs)?s.envs:[]),status:s.status,last:s.last_active,until:s.expires});
+ async function load(quiet){ if(quiet&&(editing||adding||list.querySelector('.rwp'))) return;   /* a refresh in the background never closes what the admin is in the middle of */
+  const my=++SEQ, r=await api('GET',''); if(my!==SEQ) return;
+  if(r.ok&&Array.isArray(r.json.members)){ MEM=r.json.members.map(person); LIVE=true; CAN=!!r.json.can_manage; ADM=!!r.json.can_admin; YOU=r.json.you||null; }
+  else if(LIVE&&(r.status===0||r.status>=500)){ return; }   /* a hiccup: what is on the page stays */
+  else{ MEM=[]; LIVE=false; CAN=false; ADM=false; YOU=null; }
+  READY=true; render(); }
+ const ago=t=>{ const s=Math.max(0,Date.now()/1000-t); return s<90?'just now':s<5400?Math.round(s/60)+' min ago':s<129600?Math.round(s/3600)+' hours ago':s<2592000?Math.round(s/86400)+' days ago':'on '+new Date(t*1000).toLocaleDateString(); };
+ const when=t=>new Date(t*1000).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ const lastText=m=>m.status==='invited'?'Invited, not accepted yet'+(m.until?'. The link works until '+when(m.until):''):(m.last?'Last signed in '+ago(m.last):'Has not signed in yet');
  const pillOf=t=>{ const p=mk('span','pill',t); return p; };
  function accessPills(m){ const w=mk('div','ma'); if(m.envs==='all'){ w.append(pillOf('All environments')); return w; } const ns=m.envs.map(envName).filter(Boolean); if(!ns.length) w.append(pillOf('No environment')); ns.slice(0,3).forEach(n=>w.append(pillOf(n))); if(ns.length>3) w.append(pillOf('+'+(ns.length-3))); return w; }
  function chipsEditor(sel,onChange){ const w=mk('div'); w.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center'; const all=mk('button','chip'+(sel.all?' on':''),'All environments'); all.type='button'; all.setAttribute('aria-pressed',String(!!sel.all)); all.addEventListener('click',()=>{ sel.all=!sel.all; if(sel.all) sel.set=new Set(); onChange(); }); w.append(all);
@@ -5428,59 +5441,71 @@ const FOROWS={};
  const selOf=m=>({all:m.envs==='all',set:new Set(m.envs==='all'?[]:m.envs)});
  const valOf=(role,sel)=>role==='Admin'?'all':(sel.all?'all':[...sel.set]);
  function accessEditor(m){ const sel=selOf(m), li=mk('li','mred'); const draw=()=>{ li.textContent=''; li.append(mk('span','k','Environments for '+m.n)); li.append(chipsEditor(sel,draw)); const msg=mk('span','note',''); msg.setAttribute('role','status');
-   const save=ib('check','Save access','pri'); save.type='button'; save.addEventListener('click',()=>{ const v=valOf(m.role,sel); if(v!=='all'&&!v.length){ msg.textContent='Pick at least one environment.'; return; } ask(li,'after','Save access for "'+m.n+'"?','Save',()=>{ m.envs=v; editing=null; render(); say('Access for '+m.n+' saved.'); },{no:'Cancel'}); });
+   const save=ib('check','Save access','pri'); save.type='button'; save.addEventListener('click',()=>{ const v=valOf(m.role,sel); if(v!=='all'&&!v.length){ msg.textContent='Pick at least one environment.'; return; } ask(li,'after','Save access for "'+m.n+'"?','Save',async()=>{ const r=await api('POST','/update',{email:m.email,envs:v}); if(r.ok) editing=null; await load(); say(r.ok?'Access for '+m.n+' saved.':why(r)); },{no:'Cancel'}); });
    const cancel=ib('x','Cancel'); cancel.type='button'; cancel.addEventListener('click',()=>{ editing=null; render(); });
    li.append(save,cancel,msg); }; draw(); return li; }
- function render(){ list.textContent=''; $('#mem-count').textContent=MEM.length+(MEM.length===1?' person':' people');
-  if(adding) list.appendChild(addRow());
-  if(invite&&MEM.indexOf(invite)>=0) list.appendChild(inviteRow(invite));
-  MEM.forEach(m=>{ const li=mk('li','mrow'); li.m=m;
-   const n=mk('div','mn'); n.append(mk('b',null,m.n),mk('span',null,'Last active '+m.last.toLowerCase())); let iv=null; if(m.email){ iv=ib('mail','Send the invitation to '+m.n); iv.addEventListener('click',()=>{ invite=m; render(); }); }
-   const sel=mk('select','mr'); sel.dataset.role=m.role; sel.setAttribute('aria-label','Role of '+m.n); ROLES.forEach(r=>{ const o=mk('option',null,r[0]); o.value=r[0]; if(r[0]===m.role) o.selected=true; sel.append(o); });
-   sel.addEventListener('change',()=>{ const nr=sel.value; if(m.role==='Admin'&&nr!=='Admin'&&admins()<2){ sel.value=m.role; say('At least one admin must stay.'); return; }
-     ask(li,'after','Change "'+m.n+'" from '+m.role+' to '+nr+'? '+desc(nr)+'.','Change',()=>{ const was=m.role; m.role=nr; if(nr==='Admin') m.envs='all'; else if(was==='Admin') m.envs=[curEnv()]; render(); say(m.n+' is now '+nr+'.'); },{no:'Cancel',focus:sel}); });
+ function render(){ list.textContent=''; $('#mem-count').textContent=LIVE?MEM.length+(MEM.length===1?' person':' people'):''; document.dispatchEvent(new Event('mem-count'));
+  $('#mem-add').style.display=(LIVE&&CAN)?'':'none'; if(lead) lead.textContent=LEAD+(LIVE&&!CAN?' Only an admin can change them.':LIVE&&!ADM?' Only an admin adds or changes admins.':'');
+  if(!READY){ const em=mk('li','rw-empty'); em.append(mk('b',null,'Loading the members')); list.appendChild(em); return; }
+  if(!LIVE){ const em=mk('li','rw-empty'); em.append(mk('b',null,'Members are not available here'),mk('span',null,'People are kept in your Felixa account, and this copy of Hermit cannot reach it. Open Hermit from your sign-in page, or sign in again.')); list.appendChild(em); return; }
+  if(adding&&CAN) list.appendChild(addRow());
+  const shown=invite&&MEM.find(x=>x.email===invite.email); if(shown) list.appendChild(inviteRow(shown,invite));
+  MEM.forEach(m=>{ const li=mk('li','mrow'); li.m=m; const mine=CAN&&(ADM||m.role!=='Admin');   /* an Admin row is for an admin */
+   const n=mk('div','mn'); n.append(mk('b',null,m.n+(m.email===YOU?' (you)':'')),mk('span',null,lastText(m))); let iv=null; if(mine&&m.status==='invited'){ iv=ib('mail','New invitation for '+m.n+' (the old link stops working)'); iv.addEventListener('click',()=>reinvite(m)); }
+   const sel=mk('select','mr'); sel.dataset.role=m.role; sel.disabled=!mine; sel.setAttribute('aria-label','Role of '+m.n); ROLES.filter(r=>ADM||r[0]!=='Admin'||m.role==='Admin').forEach(r=>{ const o=mk('option',null,r[0]); o.value=r[0]; if(r[0]===m.role) o.selected=true; sel.append(o); });
+   sel.addEventListener('change',()=>{ const nr=sel.value; if(m.role==='Admin'&&m.status==='active'&&nr!=='Admin'&&admins()<2){ sel.value=m.role; say('At least one admin must stay.'); return; }
+     ask(li,'after','Change "'+m.n+'" from '+m.role+' to '+nr+'? '+desc(nr)+'.','Change',async()=>{ const was=m.role; const r=await api('POST','/update',Object.assign({email:m.email,role:nr},was==='Admin'&&nr!=='Admin'?{envs:[curEnv()]}:{})); await load(); say(r.ok?m.n+' is now '+nr+'.':why(r)); },{no:'Cancel',focus:sel}); });
    const acc=accessPills(m);
-   const x=mk('div','mx'); const pen=ib('pen','Edit environments for '+m.n); pen.addEventListener('click',()=>{ editing=editing===m?null:m; render(); });
-   const del=ib('minus','Remove '+m.n,'dng'); del.addEventListener('click',()=>{ if(m.role==='Admin'&&admins()<2){ say('At least one admin must stay.'); return; } ask(li,'after','Remove "'+m.n+'" from Members?','Remove',()=>{ MEM.splice(MEM.indexOf(m),1); if(editing===m) editing=null; if(invite===m) invite=null; render(); say(m.n+' removed.'); },{focus:del}); });
-   x.append(...(iv?[iv]:[]),pen,del); li.append(mk('span','mav',(m.n||'?').trim().charAt(0).toUpperCase()),n,sel,acc,x); list.appendChild(li);
-   if(editing===m) list.appendChild(accessEditor(m)); });
-  if(!MEM.length&&!adding){ const em=mk('li','rw-empty'); em.append(mk('b',null,'No members yet'),mk('span',null,'Add the people who should see this workplace, then choose what each of them can do.')); const eb=ib('plus','Add the first member','pri'); eb.type='button'; eb.addEventListener('click',()=>{ adding=true; render(); }); em.append(eb); list.appendChild(em); } }
+   const x=mk('div','mx'); if(mine){ const pen=ib('pen','Edit environments for '+m.n); pen.addEventListener('click',()=>{ editing=editing===m.email?null:m.email; render(); });
+    const del=ib('minus','Remove '+m.n,'dng'); del.addEventListener('click',()=>{ if(m.role==='Admin'&&m.status==='active'&&admins()<2){ say('At least one admin must stay.'); return; } ask(li,'after',m.email===YOU?'Remove yourself from Members? You lose access to this workplace at once.':'Remove "'+m.n+'" from Members?','Remove',async()=>{ const r=await api('POST','/remove',{email:m.email}); if(editing===m.email) editing=null; if(invite&&invite.email===m.email) invite=null; await load(); say(r.ok?m.n+' removed.':why(r)); },{focus:del}); });
+    x.append(...(iv?[iv]:[]),pen,del); }
+   li.append(mk('span','mav',(m.n||'?').trim().charAt(0).toUpperCase()),n,sel,acc,x); list.appendChild(li);
+   if(mine&&editing===m.email) list.appendChild(accessEditor(m)); });
+  if(!MEM.length&&!adding){ const em=mk('li','rw-empty'); em.append(mk('b',null,'No members yet'),mk('span',null,'Add the people who should see this workplace, then choose what each of them can do.')); if(CAN){ const eb=ib('plus','Add the first member','pri'); eb.type='button'; eb.addEventListener('click',()=>{ adding=true; render(); }); em.append(eb); } list.appendChild(em); } }
+ /* a new link for somebody who has not accepted: the old one stops working */
+ async function reinvite(m){ const r=await api('POST','/invite',{email:m.email}); if(!r.ok){ say(why(r)); await load(); return; } const j=r.json; invite={email:m.email,link:j.link||null,existing:!!j.existing,pass:j.passcode!==false,hours:j.hours||72}; await load(); }
 
  /* the invitation: the page cannot send email, so it writes the message and opens the owner's own email app with it ready (or copies it) */
- const APP_LINK=(/^https?:$/.test(location.protocol)&&!/claude/i.test(location.host))?location.origin+'/':'https://claude.ai/artifact/4fvqE9ZeEFRRaXTCyWjQ7N';
- const newCode=()=>{ try{ const a=new Uint32Array(1); crypto.getRandomValues(a); return String(a[0]%1000000).padStart(6,'0'); }catch(e){ return String(Math.floor(Math.random()*1e6)).padStart(6,'0'); } };
+ const SIGN_IN=location.origin+'/login.html#account';
  const wsName=()=>((document.getElementById('ov-h1')||{}).textContent||'the').trim();
  const article=r=>/^[aeiou]/i.test(r)?'an '+r:'a '+r;
  function inviteSubject(m){ return 'You are invited to '+wsName()+' in Felixa Hermit'; }
- function inviteText(m){ const where=m.envs==='all'?'all environments':(m.envs.map(envName).filter(Boolean).join(', ')||'no environment yet');
-  return 'Hello '+m.n+',\n\nYou are being invited to join the '+wsName()+' workplace in Felixa Hermit as '+article(m.role)+'.\n\nLogin using your credentials:\nLogin: '+m.email+'\nCode: '+m.code+'\n\nOpen Felixa Hermit: '+APP_LINK+'\n\nYour access: '+desc(m.role)+'. Environments: '+where+'.\n\nWelcome aboard.'; }
- function inviteRow(m){ const li=mk('li','mred minvite'); li.setAttribute('role','group'); li.setAttribute('aria-label','Invitation for '+m.n);
-  li.append(mk('b','minv-t','Invitation for '+m.n),mk('span','note','Hermit does not send the email itself. Your email app opens with this message ready to send, or you can copy it.'));
-  const ta=mk('textarea','t minv-ta'); ta.readOnly=true; ta.rows=11; ta.value=inviteText(m); ta.setAttribute('aria-label','The invitation message'); ta.addEventListener('focus',()=>ta.select()); li.append(ta);
-  const row=mk('div','minv-b'); const mail=mk('a','ib pri'); mail.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'; mail.title='Open in my email app'; mail.setAttribute('aria-label','Open in my email app'); mail.href='mailto:'+encodeURIComponent(m.email).replace(/%40/g,'@')+'?subject='+encodeURIComponent(inviteSubject(m))+'&body='+encodeURIComponent(inviteText(m)); mail.target='_blank'; mail.rel='noopener';
+ function inviteText(m,iv){ const where=m.envs==='all'?'all environments':(m.envs.map(envName).filter(Boolean).join(', ')||'no environment yet');
+  const login=m.email+(iv.pass?', your password and the 6-digit passcode from your authenticator app':' and your password');
+  const tail='\n\nYour access: '+desc(m.role)+'. Environments: '+where+'.\n\nWelcome aboard.';
+  if(iv.existing||!iv.link) return 'Hello '+m.n+',\n\nYou now have access to the '+wsName()+' workplace in Felixa Hermit as '+article(m.role)+'.\n\nSign in at '+SIGN_IN+' with '+login+'.'+tail;
+  return 'Hello '+m.n+',\n\nYou are being invited to join the '+wsName()+' workplace in Felixa Hermit as '+article(m.role)+'.\n\n1. Open this link and choose a password. The link works once and stays valid for '+iv.hours+' hours:\n'+location.origin+iv.link+'\n\n'+(iv.pass?'2. Add Hermit to your authenticator app with the key that page shows you.\n\n3. ':'2. ')+'Sign in at '+SIGN_IN+' with '+login+'.'+tail; }
+ function inviteRow(m,iv){ const li=mk('li','mred minvite'); li.setAttribute('role','group'); li.setAttribute('aria-label','Invitation for '+m.n);
+  li.append(mk('b','minv-t','Invitation for '+m.n),mk('span','note','Hermit does not send the email itself. Your email app opens with this message ready to send, or you can copy it.'+(iv.link&&!iv.existing?' The link in it works once and for '+iv.hours+' hours. If it gets lost, use the envelope on their row for a new one.':'')));
+  const ta=mk('textarea','t minv-ta'); ta.readOnly=true; ta.rows=15; ta.value=inviteText(m,iv); ta.setAttribute('aria-label','The invitation message'); ta.addEventListener('focus',()=>ta.select()); li.append(ta);
+  const row=mk('div','minv-b'); const mail=mk('a','ib pri'); mail.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'; mail.title='Open in my email app'; mail.setAttribute('aria-label','Open in my email app'); mail.href='mailto:'+encodeURIComponent(m.email).replace(/%40/g,'@')+'?subject='+encodeURIComponent(inviteSubject(m))+'&body='+encodeURIComponent(inviteText(m,iv)); mail.target='_blank'; mail.rel='noopener';
   const cp=ib('copy','Copy the message'); cp.type='button'; const msg=mk('span','note',''); msg.setAttribute('role','status');
   cp.addEventListener('click',()=>{ ta.select(); let done=false; try{ done=document.execCommand&&document.execCommand('copy'); }catch(e){} if(!done&&navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(ta.value).then(()=>{ msg.textContent='Copied.'; },()=>{ msg.textContent='Press Cmd+C or Ctrl+C to copy the selected text.'; }); return; } msg.textContent=done?'Copied.':'Press Cmd+C or Ctrl+C to copy the selected text.'; });
   const done=ib('check','Done'); done.type='button'; done.addEventListener('click',()=>{ invite=null; render(); });
   row.append(mail,cp,done,msg); li.append(row); return li; }
  function addRow(){ draft=draft||{n:'',e:'',role:'Collaborator',sel:{all:false,set:new Set([curEnv()])}}; const li=mk('li','mred'); const d=draft;
   const draw=()=>{ li.textContent=''; const nm=mk('input','t'); nm.className='t'; nm.value=d.n; nm.placeholder='Name'; nm.setAttribute('aria-label','Name'); nm.addEventListener('input',()=>{ d.n=nm.value; });
-   const rs=mk('select','mr'); rs.setAttribute('aria-label','Role'); rs.style.width='150px'; ROLES.forEach(r=>{ const o=mk('option',null,r[0]); o.value=r[0]; if(r[0]===d.role) o.selected=true; rs.append(o); }); rs.addEventListener('change',()=>{ d.role=rs.value; draw(); });
+   const rs=mk('select','mr'); rs.setAttribute('aria-label','Role'); rs.style.width='150px'; ROLES.filter(r=>ADM||r[0]!=='Admin').forEach(r=>{ const o=mk('option',null,r[0]); o.value=r[0]; if(r[0]===d.role) o.selected=true; rs.append(o); }); rs.addEventListener('change',()=>{ d.role=rs.value; draw(); });
    const em=mk('input','t'); em.className='t'; em.type='email'; em.value=d.e||''; em.placeholder='Email (the invitation goes here)'; em.setAttribute('aria-label','Email'); em.setAttribute('autocomplete','off'); em.addEventListener('input',()=>{ d.e=em.value; });
    li.append(nm,em,rs); if(d.role==='Admin'){ li.append(mk('span','note','Admins open every environment.')); } else li.append(chipsEditor(d.sel,draw));
    const msg=mk('span','note',''); msg.setAttribute('role','status');
-   const add=ib('check','Add the member','pri'); add.type='button'; add.addEventListener('click',()=>{ const name=d.n.trim(); if(name.length<2){ msg.textContent='Enter a name.'; return; } const email=(d.e||'').trim(); if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ msg.textContent='Enter their email, so the invitation can be sent.'; return; } const v=valOf(d.role,d.sel); if(v!=='all'&&!v.length){ msg.textContent='Pick at least one environment.'; return; }
-     const nm2={n:name,email:email,code:newCode(),role:d.role,envs:v,added:'Today',last:'Not yet'}; MEM.push(nm2); invite=nm2; adding=false; draft=null; render(); say(name+' added as '+d.role+'. Their invitation is ready below.'); });
+   const add=ib('check','Add the member','pri'); add.type='button'; add.addEventListener('click',async()=>{ const name=d.n.trim(); if(name.length<2){ msg.textContent='Enter a name.'; return; } const email=(d.e||'').trim(); if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ msg.textContent='Enter their email, so the invitation can be sent.'; return; } const v=valOf(d.role,d.sel); if(v!=='all'&&!v.length){ msg.textContent='Pick at least one environment.'; return; }
+     add.disabled=true; msg.textContent='Adding '+name+'...'; const r=await api('POST','',{name,email,role:d.role,envs:v}); add.disabled=false; if(!r.ok){ msg.textContent=why(r); return; }
+     const j=r.json; invite={email:(j.member&&j.member.email)||email.toLowerCase(),link:j.link||null,existing:!!j.existing,pass:j.passcode!==false,hours:j.hours||72}; adding=false; draft=null; await load(); say(name+' added as '+d.role+'. '+(j.existing?'Their message is':'Their invitation is')+' ready below.'); });
    const cancel=ib('x','Cancel'); cancel.type='button'; cancel.addEventListener('click',()=>{ adding=false; draft=null; render(); });
    li.append(add,cancel,msg); setTimeout(()=>{ if(document.activeElement!==nm&&!d.n) nm.focus(); },0); }; draw(); return li; }
- $('#mem-add').addEventListener('click',()=>{ adding=!adding; if(!adding) draft=null; render(); });
- render();
+ $('#mem-add').addEventListener('click',()=>{ if(!(LIVE&&CAN)) return; adding=!adding; if(!adding) draft=null; render(); });
+ render(); load();
  setTimeout(()=>{ if(window.ENVAPI) ENVAPI.on(()=>render()); render(); },0);
+ (function(){ const _s=show; show=function(id){ const r=_s.apply(this,arguments); if(id==='overview') load(true); return r; }; })();   /* the list is read again whenever the Overview opens, and when the tab comes back */
+ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) load(true); });
 })();
 /* Environments of the workplace: one card each, with Open, Edit and Remove, and + Add environment. The data and the actions come from ENVAPI (the environment script). */
 (function(){
  const O=window.OVH, mk=O.mk, say=O.say, list=$('#env-cards'); if(!list) return;
  let askUid=null;
  function paintSub(){ const sub=$('#ov-sub'); if(!sub||!window.ENVAPI) return; const n=ENVAPI.list().length, m=(($('#mem-count')||{}).textContent||'').trim(); sub.textContent=n+(n===1?' environment':' environments')+(m?' · '+m:''); }
+ document.addEventListener('mem-count',paintSub);
  function render(){ if(!window.ENVAPI) return; list.textContent=''; const rd=$('#ov-wsread'), read=rd?[...rd.children].map(c=>c.textContent.replace(/\s+/g,' ').trim()).filter(Boolean).join(' · '):''; const PAL=['#dc9a4a','#8db8f2','#7fd1a6','#e58fb0','#FFC83A'];
   ENVAPI.info().forEach((e,n)=>{ const li=mk('li','envc'+(e.current?' cur':'')); li.style.setProperty('--ec',e.color||PAL[n%PAL.length]);
    const ic=mk('span','envc-ic'); ic.setAttribute('aria-hidden','true'); if(e.icon&&window.ENVICON){ ic.innerHTML=ENVICON(e.icon,20); } else ic.textContent=(e.name||'?').trim().charAt(0).toUpperCase();

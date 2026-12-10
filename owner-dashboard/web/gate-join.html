@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0614">
+<title>Join · Felixa Hermit</title>
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<link rel="stylesheet" href="/gate-login.css?v=6">
+</head>
+<body>
+<main>
+  <img class="logo" src="/hermit-logo.png" alt="Felixa Hermit" width="220" height="220">
+  <h1 id="lead">Join</h1>
+  <p id="who" class="hint" role="status"></p>
+  <form id="f" hidden autocomplete="on" novalidate>
+    <input id="email" class="in" name="username" type="email" readonly aria-label="Your e-mail" autocomplete="username">
+    <input id="pw" class="in" name="password" type="password" placeholder="Choose a password" aria-label="Choose a password" autocomplete="new-password">
+    <p id="rule" class="hint"></p>
+    <button id="go" class="go" type="submit">Create my account</button>
+  </form>
+  <section id="done" hidden>
+    <p id="plain" class="hint">Your account is ready. Sign in with your e-mail and password.</p>
+    <div id="keyblock" hidden>
+      <p class="hint">Add Felixa Hermit to your authenticator app, the app on your phone that shows a new 6-digit passcode every 30 seconds. You type that passcode every time you sign in.</p>
+      <input id="key" class="in" readonly aria-label="Setup key">
+      <p><a id="uri" class="lnk" href="#">Open in authenticator app</a></p>
+    </div>
+    <button id="signin" class="go" type="button">Go to sign in</button>
+  </section>
+  <div id="msg" role="alert" aria-live="polite"></div>
+</main>
+<script src="/gate-join.js?v=1"></script>
+</body>
+</html>

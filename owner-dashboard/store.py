@@ -16,6 +16,8 @@ def conn():
         role TEXT NOT NULL CHECK(role IN ('admin','viewer')), PRIMARY KEY(email, org_id));
     CREATE TABLE IF NOT EXISTS invites(token_hash TEXT PRIMARY KEY, email TEXT NOT NULL, org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE,
         role TEXT NOT NULL CHECK(role IN ('admin','viewer')), expires INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS app_members(org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE, email TEXT NOT NULL, name TEXT NOT NULL DEFAULT '',
+        app_role TEXT NOT NULL DEFAULT 'Collaborator' CHECK(app_role IN ('Admin','Collaborator','Guest')), envs TEXT NOT NULL DEFAULT 'all', added INTEGER NOT NULL, last_active INTEGER, PRIMARY KEY(org_id, email));
     CREATE TABLE IF NOT EXISTS resets(token_hash TEXT PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, expires INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS kv_settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL, org_id TEXT, target TEXT);
@@ -181,6 +183,87 @@ def revoke_invite(org_id, email):
 def is_member(org_id, email):
     with db() as c:
         return c.execute("SELECT 1 FROM memberships WHERE org_id=? AND email=?", (org_id, email.lower())).fetchone() is not None
+
+# ---- the Members page of the Hermit app: what the admin typed (name, role, environments) kept next to the account, the membership and the invitation made above
+APP_ROLES = ("Admin", "Collaborator", "Guest")
+
+def member_role(org_id, email):
+    """'admin', 'viewer' or None: what an account is in an organization."""
+    with db() as c:
+        r = c.execute("SELECT role FROM memberships WHERE org_id=? AND email=?", (org_id, email.lower())).fetchone()
+    return r["role"] if r else None
+
+def _envs_in(v):
+    return "all" if v == "all" else json.dumps(list(v))
+
+def _envs_out(v):
+    if v == "all": return "all"
+    try: out = json.loads(v)
+    except ValueError: return []
+    return out if isinstance(out, list) else []
+
+def app_member_put(org_id, email, name, app_role, envs):
+    if app_role not in APP_ROLES: raise ValueError("unknown role")
+    with db() as c:
+        c.execute("INSERT INTO app_members(org_id,email,name,app_role,envs,added) VALUES(?,?,?,?,?,?) ON CONFLICT(org_id,email) DO UPDATE SET name=excluded.name, app_role=excluded.app_role, envs=excluded.envs",
+                  (org_id, email.lower(), name, app_role, _envs_in(envs), int(time.time())))
+
+def app_members(org_id):
+    """Everybody of an organization for the Members page: people with an account (status active) and people who have not accepted yet (status invited).
+    The role the page shows follows the membership: an admin in Master is an Admin there, and an Admin who was made a viewer in Master is a Guest."""
+    now = int(time.time())
+    with db() as c:
+        prof = {r["email"]: r for r in c.execute("SELECT * FROM app_members WHERE org_id=?", (org_id,))}
+        active = c.execute("SELECT email, role FROM memberships WHERE org_id=? ORDER BY email", (org_id,)).fetchall()
+        waiting = c.execute("SELECT email, role, expires FROM invites WHERE org_id=? AND expires>? ORDER BY email", (org_id, now)).fetchall()
+    out, seen = [], set()
+    def one(email, master, status, expires=None):
+        p = prof.get(email); role = p["app_role"] if p else ("Admin" if master == "admin" else "Guest")
+        if (master == "admin") != (role == "Admin"): role = "Admin" if master == "admin" else "Guest"
+        out.append({"email": email, "name": (p["name"] if p and p["name"] else email.split("@")[0]), "role": role, "envs": "all" if role == "Admin" else (_envs_out(p["envs"]) if p else "all"),
+                    "status": status, "added": p["added"] if p else None, "last_active": p["last_active"] if p else None, "expires": expires})
+        seen.add(email)
+    for r in active: one(r["email"], r["role"], "active")
+    for r in waiting:
+        if r["email"] not in seen: one(r["email"], r["role"], "invited", r["expires"])
+    return out
+
+def app_member_update(org_id, email, role=None, envs=None):
+    """A new role and/or new environments for a member, or for a person who has not accepted yet. LookupError: nobody like that. ValueError: an organization needs an admin."""
+    email = email.lower()
+    if role is not None and role not in APP_ROLES: raise ValueError("unknown role")
+    with db() as c:
+        active = c.execute("SELECT role FROM memberships WHERE org_id=? AND email=?", (org_id, email)).fetchone()
+        waiting = None if active else c.execute("SELECT 1 FROM invites WHERE org_id=? AND email=? AND expires>?", (org_id, email, int(time.time()))).fetchone()
+    if not active and not waiting: raise LookupError("nobody like that")
+    if role is not None:
+        master = "admin" if role == "Admin" else "viewer"
+        if active: set_role(org_id, email, master)
+        else:
+            with db() as c: c.execute("UPDATE invites SET role=? WHERE org_id=? AND email=?", (master, org_id, email))
+    with db() as c:
+        cur = c.execute("SELECT app_role, envs FROM app_members WHERE org_id=? AND email=?", (org_id, email)).fetchone()
+        new_role = role or (cur["app_role"] if cur else ("Admin" if active and active["role"] == "admin" else "Guest"))
+        new_envs = _envs_in(envs) if envs is not None else (cur["envs"] if cur else "all")
+        if new_role == "Admin": new_envs = "all"
+        c.execute("INSERT INTO app_members(org_id,email,name,app_role,envs,added) VALUES(?,?,?,?,?,?) ON CONFLICT(org_id,email) DO UPDATE SET app_role=excluded.app_role, envs=excluded.envs",
+                  (org_id, email, email.split("@")[0], new_role, new_envs, int(time.time())))
+
+def app_member_remove(org_id, email):
+    """Removes a member (the account goes too when it belongs nowhere else) or cancels an invitation that was not accepted. LookupError: nobody like that. ValueError: the last admin."""
+    email = email.lower()
+    if is_member(org_id, email): remove_member(org_id, email)
+    else: revoke_invite(org_id, email)
+    with db() as c: c.execute("DELETE FROM app_members WHERE org_id=? AND email=?", (org_id, email))
+
+def app_member_seen(org_id, email):
+    """A member signed in to the Hermit app just now: the Members page shows it as their last activity."""
+    email = email.lower(); r = member_role(org_id, email)
+    if not r: return
+    now = int(time.time())
+    with db() as c:
+        c.execute("INSERT INTO app_members(org_id,email,name,app_role,envs,added,last_active) VALUES(?,?,?,?,'all',?,?) ON CONFLICT(org_id,email) DO UPDATE SET last_active=excluded.last_active",
+                  (org_id, email, email.split("@")[0], "Admin" if r == "admin" else "Guest", now, now))
 
 def create_reset(email, token_hash, hours=24):
     with db() as c:
