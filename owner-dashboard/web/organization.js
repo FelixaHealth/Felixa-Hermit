@@ -263,60 +263,97 @@ function drawPayments() {
 }
 
 
-/* ---------- 6. manage access: this organization's licence ---------- */
+/* ---------- 6. manage access: this organization's licence, in steps ---------- */
+const PLAN_TILES = [["trial", "Trial", "Try it for a number of days"], ["days30", "Every 30 days", "Billing, 30 days at a time"], ["days60", "Every 60 days", "Billing, 60 days at a time"], ["days90", "Every 90 days", "Billing, 90 days at a time"], ["months6", "Every 6 months", "Billing, half a year at a time"], ["year", "Every year", "Billing, a year at a time"], ["once", "One time use", "1 analysis, valid 30 days"]];
+const PLAN_OF = { month: "days30", days60: "days60", days90: "days90", months6: "months6", year: "year", once: "once" };
+const stepBox = (n, title, hint, id) => { const s = el("section", "astep"); s.id = id; const h = el("h3", ""); h.append(el("span", "anum", String(n)), title); s.append(h); if (hint) s.append(el("p", "muted", hint)); return s; };
+const stat = (label, value, sm) => { const d = el("div", "astat"); d.append(el("small", "", label), el("b", sm ? "sm" : "", value)); return d; };
+function accessSteps(o) {
+  return [
+    { title: "Welcome", text: "This is the access of " + o.org_name + ". Four steps, top to bottom. Press Next, or a dot, to move.", target: "#f-access .ahero" },
+    { title: "At a glance", text: "The state, how long the access runs, how many analyses were used and how many devices opened the app.", target: "#f-access .ahero" },
+    { title: "1. Choose the plan", text: "Press a plan, then Apply the plan. A trial starts a new trial from today. A billing plan or one time use starts now and runs for its period. Payments are still written down by hand in the Payments folder.", target: "#a-plan" },
+    { title: "2. Pause or resume", text: "Pausing locks every device of this organization at its next check. Nothing is deleted; lift the pause and the app works again.", target: "#a-pause" },
+    { title: "3. Code and devices", text: "Make an activation code to send to a person. Under it you see each device that opened the app, and you can revoke one.", target: "#a-code" },
+    { title: "4. Requests", text: "Requests that came from this organization. Approve opens the full approval window, where you also choose the plan.", target: "#a-req" },
+    { title: "Remove", text: "Only you can remove an organization. It locks for good, and the ledger and the audit log are kept.", target: "#a-remove" },
+  ];
+}
 function drawAccess() {
   const box = $("f-access"); box.textContent = ""; const o = ORG;
-  box.append(el("h2", "", "Manage Access"));
-  const state = o.state === "trial" ? "Trial" + (o.trial_ends ? ", ends " + day(o.trial_ends) : "") : o.state === "active" ? "Active" + (o.paid_until ? ", until " + day(o.paid_until) : "") : o.state === "setup" ? "Waiting for setup" : "Locked" + (o.reason ? " (" + String(o.reason).replace(/_/g, " ") + ")" : "");
-  box.append(el("p", "muted", "Access for " + o.org_name + ": " + state + (o.suspended ? ", paused" : "") + ". " + (o.price_cents ? "Price " + money(o.price_cents, o.currency) + " " + (PER[o.price_period] || "") + "." : "No price set.")));
+  const head = el("div", "ahead"); head.append(el("h2", "", "Manage Access"), AccessHelp.button(accessSteps(o))); box.append(head);
+  box.append(el("p", "muted", "Who may use " + o.org_name + ", how, and until when. Four steps."));
+  const stateWord = o.state === "setup" ? "Waiting for setup" : o.state === "trial" ? "Trial" : o.state === "active" ? "Active" : o.removed ? "Removed" : o.reason === "suspended" ? "Paused" : "Locked";
+  const end = o.state === "active" ? o.paid_until : o.state === "trial" ? o.trial_ends : null, daysLeft = end ? Math.max(0, Math.ceil((end - Date.now() / 1000) / 86400)) : null;
+  const cap = (k) => (o.limits[k] == null ? "\u221e" : o.limits[k]);
+  const hero = el("div", "ahero"); hero.append(stat("State", stateWord), stat(o.state === "active" ? "Paid until" : "Ends", end ? day(end) + (daysLeft != null ? " (" + daysLeft + " d)" : "") : "\u2014"), stat("Used 7 / 30 / 365 days", ["week", "month", "year"].map((k) => o.used[k] + "/" + cap(k)).join(" \u00b7 "), true), stat("Plan", o.state === "active" ? ((PLAN_TILES.find((p) => p[0] === PLAN_OF[o.price_period]) || [])[1] || "Paid") : o.state === "trial" ? "Trial" : "\u2014"), stat("Devices", String(o.installs)), stat("Price", o.price_cents ? money(o.price_cents, o.currency) + " " + (PER[o.price_period] || "") : "No price"));
+  box.append(hero);
   if (o.removed) { box.append(el("p", "muted", "This organization was removed. Nothing about its access can be changed.")); return; }
   if (o.setup === "pending") {
-    box.append(el("p", "", "The access of this organization waits for your setup: the reader, the functions, the caps, the plan and the code are chosen in one window."));
-    box.append(el("div", "orow", el("a", "button primary", "Set up access")));
-    box.querySelector("a").href = "licences.html?setup=" + encodeURIComponent(o.org_id);
+    const s = stepBox(1, "Set up the access", "This organization waits for you. The reader, the functions, the caps, the plan and the code are chosen in one window.", "a-plan");
+    const a = el("a", "button primary", "Set up access"); a.href = "licences.html?setup=" + encodeURIComponent(o.org_id); s.append(el("div", "orow", a)); box.append(s);
   } else {
-    box.append(el("h3", "", "Plan"));
-    const plan = el("select"); for (const [v, t] of PLANS) { const op = el("option"); op.value = v; op.textContent = t; plan.append(op); } plan.value = o.state === "active" && o.price_period ? ({ month: "days30", days60: "days60", days90: "days90", months6: "months6", year: "year", once: "once" }[o.price_period] || "trial") : "trial";
-    const td = input("number", 14, { min: "1", max: "3650" }), tdf = field("Trial days", td);
-    const sync = () => { tdf.hidden = plan.value !== "trial"; }; plan.addEventListener("change", sync); sync();
-    const g = el("div", "ogrid"); g.append(field("Plan", plan), tdf); box.append(g);
-    box.append(el("p", "muted", "A billing plan or one time use starts now and runs for its period; payments are still written down by hand in Payments. A trial starts a new trial from today."));
-    box.append(el("div", "orow", button("Change plan", "primary", () => {
-      const body = { org_id: o.org_id, plan: plan.value }; if (plan.value === "trial") body.trial_days = parseInt(td.value, 10);
-      if (plan.value === "trial" && !(body.trial_days >= 1 && body.trial_days <= 3650)) { say("Trial days must be a whole number from 1 to 3650.", true); return; }
-      if (!confirm("Change the plan of " + o.org_name + " to: " + plan.options[plan.selectedIndex].textContent + "?\n\nIt starts now and replaces the dates it has.")) return;
+    // 1. plan
+    const s1 = stepBox(1, "Choose the plan", "A billing plan or one time use starts now and replaces the dates it has.", "a-plan");
+    let pick = o.state === "active" && PLAN_OF[o.price_period] ? PLAN_OF[o.price_period] : "trial";
+    const tiles = el("div", "atiles"), td = input("number", 14, { min: "1", max: "3650" }), tdf = field("Trial days", td);
+    const paint = () => { for (const t of tiles.children) t.setAttribute("aria-pressed", String(t.dataset.v === pick)); tdf.hidden = pick !== "trial"; };
+    for (const [v, t, sub] of PLAN_TILES) { const b = el("button", "atile"); b.type = "button"; b.dataset.v = v; b.append(el("b", "", t), el("small", "", sub)); b.addEventListener("click", () => { pick = v; paint(); }); tiles.append(b); }
+    s1.append(tiles, tdf); paint();
+    s1.append(el("div", "orow", button("Apply the plan", "primary", () => {
+      const body = { org_id: o.org_id, plan: pick }; if (pick === "trial") body.trial_days = parseInt(td.value, 10);
+      if (pick === "trial" && !(body.trial_days >= 1 && body.trial_days <= 3650)) { say("Trial days must be a whole number from 1 to 3650.", true); return; }
+      const name = PLAN_TILES.find((p) => p[0] === pick)[1];
+      if (!confirm("Change the plan of " + o.org_name + " to: " + name + "?\n\nIt starts now and replaces the dates it has.")) return;
       act(() => api("api/license/admin/set", body), "Plan changed.");
     })));
-    box.append(el("h3", "", "Pause"));
-    box.append(el("div", "orow", el("span", "muted", o.suspended ? "Paused: every device is locked." : "Running."), button(o.suspended ? "Lift the pause" : "Pause access", o.suspended ? "primary" : "", () => {
+    box.append(s1);
+    // 2. pause
+    const s2 = stepBox(2, o.suspended ? "Access is paused" : "Pause or resume", o.suspended ? "Every device is locked at its next check. Lift the pause to let people in again." : "Pausing locks every device of this organization at its next check. Nothing is deleted.", "a-pause");
+    s2.append(el("div", "orow", button(o.suspended ? "Lift the pause" : "Pause access", o.suspended ? "primary" : "", () => {
       if (!confirm((o.suspended ? "Lift the pause of " : "Pause access of ") + o.org_name + "?" + (o.suspended ? "" : "\n\nEvery device locks at its next check."))) return;
       act(() => api("api/license/admin/set", { org_id: o.org_id, suspended: !o.suspended }), o.suspended ? "Pause lifted." : "Paused.");
     })));
-    box.append(el("h3", "", "Activation code"));
+    box.append(s2);
+  }
+  // 3. code and devices
+  const s3 = stepBox(3, "Code and devices", "A code lets a person open the app for this organization: it works up to 5 times for 14 days.", "a-code");
+  if (o.setup !== "pending") {
     const out = el("code", "ocode"); out.hidden = true;
-    box.append(el("div", "orow", button("Make an activation code", "", () => {
+    s3.append(el("div", "orow", button("Make an activation code", "", () => {
       if (!confirm("Make an activation code for " + o.org_name + "? It works up to 5 times for 14 days.")) return;
       api("api/license/admin/code", { org_id: o.org_id }).then((d) => { out.textContent = d.code; out.hidden = false; say("Code made. Send it to the customer."); }).catch((e) => say(e.message, true));
     }), out));
   }
-  box.append(el("h3", "", "Devices"));
   const inst = INSTALLS || [];
-  if (!inst.length) box.append(el("p", "muted", "No device has opened the app yet."));
+  if (!inst.length) s3.append(el("p", "muted", "No device has opened the app yet."));
   for (const i of inst) {
-    const row = el("div", "krow"); row.append(el("b", "", "Device " + i.token_prefix), el("span", "muted", "added " + day(i.created) + (i.last_seen ? " · seen " + day(i.last_seen) : "")), i.revoked ? el("span", "st trial", "revoked") : button("Revoke", "", () => {
+    const row = el("div", "krow"); row.append(el("b", "", "Device " + i.token_prefix), el("span", "muted", "added " + day(i.created) + (i.last_seen ? " \u00b7 seen " + day(i.last_seen) : "")), i.revoked ? el("span", "st trial", "revoked") : button("Revoke", "", () => {
       if (confirm("Revoke this device? It loses access at its next check.")) act(() => api("api/license/admin/revoke-install", { org_id: o.org_id, token_prefix: i.token_prefix }), "Device revoked.");
     }));
-    box.append(row);
+    s3.append(row);
   }
+  box.append(s3);
+  // 4. requests
   const mine = (REQS || []).filter((r) => r.org_id === o.org_id || (r.org_name === o.org_name && r.status === "pending"));
-  if (mine.length) {
-    box.append(el("h3", "", "Access requests"));
-    for (const r of mine) {
-      const row = el("div", "krow"); row.append(el("b", "", r.name), el("span", "muted", r.email + " · " + day(r.ts)), el("span", "st " + (r.status === "approved" ? "active" : "trial"), r.status === "reviewing" ? "waiting for setup" : r.status));
-      if (r.status === "pending") { const a = el("a", "button primary", "Approve"); a.href = "licences.html?req=" + encodeURIComponent(r.id); row.append(a); }
-      box.append(row);
-    }
+  const s4 = stepBox(4, "Requests", "Requests that came from this organization.", "a-req");
+  if (!mine.length) s4.append(el("p", "muted", "No requests."));
+  for (const r of mine) {
+    const row = el("div", "krow"); row.append(el("b", "", r.name), el("span", "muted", r.email + " \u00b7 " + day(r.ts)), el("span", "st " + (r.status === "approved" ? "active" : "trial"), r.status === "reviewing" ? "waiting for setup" : r.status));
+    if (r.status === "pending") { const a = el("a", "button primary", "Approve"); a.href = "licences.html?req=" + encodeURIComponent(r.id); row.append(a); }
+    s4.append(row);
   }
+  box.append(s4);
+  // remove
+  const z = el("section", "astep"); z.id = "a-remove"; z.append(el("h3", "", "Remove this organization"));
+  z.append(el("p", "muted", o.removal_requested ? "The organization asked for removal on " + day(o.removal_requested) + (o.removal_note ? ": \u201c" + o.removal_note + "\u201d" : ".") + " Only you can remove it." : "Only you can remove an organization. It locks for good: every device shows \u201cThis organization was removed.\u201d and the activation codes are deleted. The ledger, the audit log and the usage counts are kept."));
+  z.append(el("div", "orow", button("Remove organization", "danger", () => {
+    const typed = prompt("Remove " + o.org_name + "?\n\nIt locks for good. Type the name of the organization to confirm.");
+    if (typed == null) return;
+    if (typed.trim() !== o.org_name) { say("The name did not match. Nothing was removed.", true); return; }
+    act(() => api("api/license/admin/remove-org", { org_id: o.org_id, confirm_name: typed.trim() }), o.org_name + " was removed.");
+  })));
+  box.append(z);
 }
 
 /* ---------- the folders ---------- */
