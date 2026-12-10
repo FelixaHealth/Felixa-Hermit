@@ -34,6 +34,7 @@ MODAL = """<div id="rqm" role="dialog" aria-modal="true" aria-labelledby="rq-h">
 <div><label for="f-mail">Your e-mail</label><input id="f-mail" type="email" autocomplete="email" required></div>
 <div><label for="f-org">Organisation or team</label><input id="f-org" autocomplete="organization" required></div>
 <div><label for="f-note">What would you use Hermit for? (optional)</label><textarea id="f-note" maxlength="300"></textarea></div>
+<fieldset class="opts" id="opts" hidden></fieldset>
 <div class="hp" aria-hidden="true"><label for="f-web">Leave this empty</label><input id="f-web" tabindex="-1" autocomplete="off"></div>
 <button class="btn pri" id="f-go" type="submit">Send my request</button></form>
 <div id="rq-out" class="msgbox" role="status" aria-live="polite"></div>

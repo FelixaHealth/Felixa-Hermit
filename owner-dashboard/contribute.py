@@ -18,6 +18,7 @@ import teach_store as T
 log = logging.getLogger("hermit")
 HERE = os.path.dirname(os.path.abspath(__file__))
 TERMS_PATH = os.path.join(HERE, "contribute_terms.md")
+TERMS_PATHS = {"hermit": TERMS_PATH, "phantom": os.path.join(HERE, "contribute_terms_phantom.md")}      # each product shows its own wording
 AGREEMENT_PATH = os.path.join(HERE, "rater_agreement.md")
 
 MAX_BODY = 5 * 1024 * 1024
@@ -47,7 +48,7 @@ CREATE TABLE IF NOT EXISTS contrib_inbox(chat_id TEXT PRIMARY KEY, install_id TE
 """
 DDL = """
 CREATE TABLE IF NOT EXISTS contrib_installs(install_id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, created INTEGER NOT NULL, terms_version TEXT NOT NULL, terms_hash TEXT NOT NULL,
-    revoked_at INTEGER, day_count INTEGER NOT NULL DEFAULT 0, day TEXT NOT NULL DEFAULT '');
+    revoked_at INTEGER, day_count INTEGER NOT NULL DEFAULT 0, day TEXT NOT NULL DEFAULT '', product TEXT NOT NULL DEFAULT 'hermit');
 CREATE TABLE IF NOT EXISTS contrib_consents(id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, install_id TEXT NOT NULL, version TEXT NOT NULL, hash TEXT NOT NULL,
     action TEXT NOT NULL CHECK(action IN ('give','revoke')));
 CREATE TRIGGER IF NOT EXISTS contrib_consents_no_update BEFORE UPDATE ON contrib_consents BEGIN SELECT RAISE(ABORT, 'the consent log is append only'); END;
@@ -61,6 +62,8 @@ _INIT_LOCK = threading.Lock()
 def _setup(c) -> None:
     """Creates the tables. An inbox made before pull mode has no 'leased' state and no lease column; SQLite cannot change a CHECK, so that table is rebuilt once with its rows kept."""
     c.executescript(DDL + INBOX_DDL)
+    if "product" not in {r[1] for r in c.execute("PRAGMA table_info(contrib_installs)").fetchall()}:
+        c.execute("ALTER TABLE contrib_installs ADD COLUMN product TEXT NOT NULL DEFAULT 'hermit'")      # an install made before Phantom is a Hermit one
     row = c.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='contrib_inbox'").fetchone()
     if row and "'leased'" not in row[0]:
         c.executescript("ALTER TABLE contrib_inbox RENAME TO contrib_inbox_old;" + INBOX_DDL +
@@ -97,9 +100,13 @@ def _read_text(path: str) -> dict:
     return {"version": m.group(1), "text": rest.strip()}
 
 
-def terms() -> dict:
+def _product(x) -> str:
+    return x if x in TERMS_PATHS else "hermit"
+
+
+def terms(product: str = "hermit") -> dict:
     """{"version", "text", "hash"}. hash = sha256 of version + newline + text. Read from the file each time, so a changed text and version are served at once."""
-    t = _read_text(TERMS_PATH)
+    t = _read_text(TERMS_PATH if _product(product) == "hermit" else TERMS_PATHS[_product(product)])   # Hermit reads TERMS_PATH at call time (tests point it elsewhere)
     return {**t, "hash": hashlib.sha256((t["version"] + "\n" + t["text"]).encode("utf-8")).hexdigest()}
 
 
@@ -275,7 +282,7 @@ def get(h, p: str) -> None:
     if not _origin_ok(h):
         return _fail(h, 403, "This address is not allowed")
     if p == "/api/contribute/terms":
-        return _reply(h, 200, terms())
+        return _reply(h, 200, terms(parse_qs(urlsplit(h.path).query).get("product", ["hermit"])[0]))
     if p == "/api/contribute/status":
         r = _auth(h)
         if not r:
@@ -283,7 +290,7 @@ def get(h, p: str) -> None:
         with _db() as c:
             chats = c.execute("SELECT COUNT(*) FROM contrib_inbox WHERE install_id=?", (r["install_id"],)).fetchone()[0]
             wins = c.execute("SELECT COUNT(*) FROM contrib_items WHERE install_id=?", (r["install_id"],)).fetchone()[0]
-        cur = terms()
+        cur = terms(r["product"])
         return _reply(h, 200, {"install_id": r["install_id"], "consented": True, "revoked": False, "shared_chats": chats, "shared_windows": wins,
                                "terms_version": r["terms_version"], "needs_reconsent": r["terms_version"] != cur["version"] or r["terms_hash"] != cur["hash"]})
     return _fail(h, 404, "Not found")
@@ -322,19 +329,22 @@ def register(h) -> None:
     b = _json_body(h, 4096)
     if b.get("consent") is not True:
         return _fail(h, 400, "Consent must be true")
-    cur = terms()
+    product = b.get("product", "hermit")
+    if product not in TERMS_PATHS:
+        return _fail(h, 400, "Unknown product")
+    cur = terms(product)
     if b.get("terms_version") != cur["version"] or b.get("terms_hash") != cur["hash"]:
         return _fail(h, 409, "The terms have changed. Fetch them again.")
     token = secrets.token_urlsafe(32)
     with _db(immediate=True) as c:
         iid = _install_id(c)
-        c.execute("INSERT INTO contrib_installs(install_id, token_hash, created, terms_version, terms_hash) VALUES(?,?,?,?,?)", (iid, hashlib.sha256(token.encode()).hexdigest(), _now(), cur["version"], cur["hash"]))
+        c.execute("INSERT INTO contrib_installs(install_id, token_hash, created, terms_version, terms_hash, product) VALUES(?,?,?,?,?,?)", (iid, hashlib.sha256(token.encode()).hexdigest(), _now(), cur["version"], cur["hash"], product))
         c.execute("INSERT INTO contrib_consents(ts, install_id, version, hash, action) VALUES(?,?,?,?,'give')", (_now(), iid, cur["version"], cur["hash"]))
         total = c.execute("SELECT COUNT(*), SUM(revoked_at IS NULL) FROM contrib_installs").fetchone()
     log.info("contribute register %s terms=%s", iid, cur["version"])
-    _notify(f"Hermit: a person agreed to share chats ({iid})",
+    _notify(f"{'Phantom' if product == 'phantom' else 'Hermit'}: a person agreed to share chats ({iid})",
             f"Time: {_stamp()}\nInstall: {iid}\nTerms version: {cur['version']}\nInstalls so far: {total[0]} ({total[1] or 0} not revoked)\n\nThis notice holds no personal data.\n", "contribute.register",
-            mail_html.render("hermit", "New chat sharer", "A person agreed to share chats to help teach Hermit. This notice holds no personal data.",
+            mail_html.render("phantom" if product == "phantom" else "hermit", "New chat sharer", "A person agreed to share chats to help teach " + ("Phantom" if product == "phantom" else "Hermit") + ". This notice holds no personal data.",
                              [("Install", iid), ("Terms version", cur["version"]), ("Installs so far", f"{total[0]} ({total[1] or 0} still sharing)"), ("Time", _stamp())], "Open Teach in Master", f"{config.PUBLIC_URL}/teach.html"))
     _reply(h, 200, {"install_id": iid, "token": token})
 
@@ -496,6 +506,13 @@ def _finish(chat_id: str, state: str, attempts: int, delay: int = 0) -> None:
             c.execute("UPDATE contrib_inbox SET state=?, attempts=?, messages='[]' WHERE chat_id=?", (state, attempts, chat_id))
 
 
+def _prefix_for(install_id: str) -> str:
+    """Chats shared from Phantom go to the Phantom engine's pool (ids phn-), those from Hermit to real:app (ids app-)."""
+    with _db() as c:
+        r = c.execute("SELECT product FROM contrib_installs WHERE install_id=?", (install_id,)).fetchone()
+    return "phn-" if r and r["product"] == "phantom" else "app-"
+
+
 def _run_one(row: dict) -> None:
     import teach_routes as TR
     job = _Job(row["install_id"])
@@ -508,7 +525,7 @@ def _run_one(row: dict) -> None:
         time.sleep(BUSY_WAIT)
     try:
         msgs = json.loads(row["messages"])
-        I.process(job, msgs, False, id_prefix="app-", on_item=lambda item: _link(row["install_id"], item))
+        I.process(job, msgs, False, id_prefix=_prefix_for(row["install_id"]), on_item=lambda item: _link(row["install_id"], item))
         _finish(row["chat_id"], "done", row["attempts"] + 1)
     except I.Cancelled:
         pass                                                              # revoked: the row is already gone
@@ -684,6 +701,9 @@ def complete(h) -> None:
     if row["state"] not in ("leased", "pending"):
         return h._json(409, {"error": "This chat is not waiting for the pull worker"})
     added = skipped = 0
+    if _prefix_for(row["install_id"]) == "phn-":                                # a chat shared from Phantom belongs to the Phantom engine's pool
+        for a in args:
+            a["item_id"] = "phn-" + a["item_id"][4:]
     for a in args:                                                              # T.add_item is the one writer, as in the in-process worker; _link then records it, or removes it again if the install was revoked meanwhile
         ok = T.add_item(**a)
         added += ok; skipped += (not ok)

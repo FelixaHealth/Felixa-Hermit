@@ -55,6 +55,14 @@ PLAIN = {
     "claude_cli_timeout": "Claude took too long to answer.",
     "claude_cli_error": "Claude could not read this text just now.",
     "claude_cli_answer": "Claude gave an answer we could not use.",
+    "codex_cli_missing": "The Codex command was not found on this computer.",
+    "codex_cli_login": "OpenAI is not signed in on this computer. Open a terminal, type codex login and sign in with ChatGPT.",
+    "codex_cli_limit": "Your ChatGPT plan has reached its usage limit. Wait a while and try again.",
+    "codex_cli_billing": "Codex did not run the request. Check the credit on your account.",
+    "codex_cli_slow": "OpenAI is busy or slowing requests down. Wait a minute and try again.",
+    "codex_cli_timeout": "Codex took too long to answer.",
+    "codex_cli_error": "Codex could not read this text just now.",
+    "codex_cli_answer": "Codex gave an answer we could not use.",
     "ollama_unreachable": "The local AI (Ollama) could not be reached.",
     "ollama_timeout": "The local AI took too long to answer. Try a smaller model, fewer messages or the word rules.",
     "ollama_remote": "Ollama is set to another computer. Only the Ollama on this computer is allowed.",
@@ -66,7 +74,7 @@ PLAIN = {
 # FATAL: the same fault will meet every later call of the run (no login, no such model, no key, no credit, the plan's usage limit used up, Stop), so the rest of the run is not tried. NOT in it: a rate limit or a busy
 # service ("claude_cli_slow", "anthropic_rate_limited", "anthropic_overloaded"): one call was turned away, the next one may not be, so that call fails alone and the other windows go on (a pass that fails three
 # times in a row with none worked is still given up: ai_run.BREAKER).
-FATAL = frozenset({"anthropic_key_rejected", "anthropic_forbidden", "anthropic_model_not_found", "anthropic_billing", "openai_key_rejected", "openai_forbidden", "openai_model_not_found", "openai_billing", "ollama_remote", "ollama_model_missing", "claude_cli_missing", "claude_cli_login", "claude_cli_limit", "claude_cli_billing", "cancelled"})
+FATAL = frozenset({"anthropic_key_rejected", "anthropic_forbidden", "anthropic_model_not_found", "anthropic_billing", "openai_key_rejected", "openai_forbidden", "openai_model_not_found", "openai_billing", "ollama_remote", "ollama_model_missing", "claude_cli_missing", "claude_cli_login", "claude_cli_limit", "claude_cli_billing", "codex_cli_missing", "codex_cli_login", "codex_cli_limit", "codex_cli_billing", "cancelled"})
 
 
 
@@ -700,6 +708,10 @@ def claude_cli_available() -> bool:
     return config.claude_cli_path() is not None
 
 
+def codex_cli_available() -> bool:
+    return config.codex_cli_path() is not None
+
+
 # Why a `claude` call that printed an error failed, from what the COMMAND printed (its error text, its error output, the start of its JSON): never from the chat. The wordings were read in the installed command (2.1.78) and
 # are the ones its older versions used: "You've hit your weekly limit / session limit / Opus limit / usage limit / limit · resets 4pm", "You're out of extra usage · resets 4pm", "Claude AI usage limit reached|1760000000",
 # "5-hour limit reached ∙ resets 3pm", "API Error: Rate limit reached", "API Error: 429 ... rate_limit_error", "API Error: 529 ... overloaded_error", "Repeated 529 Overloaded errors", "Credit balance is too low",
@@ -845,9 +857,72 @@ class ClaudeCliCaller:
         return out, {"done_reason": "copy" if copied else "stop", "prompt_tokens": 0, "eval_tokens": 0}
 
 
+def codex_failure_code(blob: str) -> str:
+    """The error code for a `codex` call that failed: the same reading of what the command printed as for `claude` (cli_failure_code), under the codex_cli_ names."""
+    return cli_failure_code(blob).replace("claude_cli_", "codex_cli_", 1)
+
+
+_CODEX_EPHEMERAL = {"on": True}                                # turned off once if the installed `codex` does not know --ephemeral
+_UNKNOWN_CODEX_OPTION = re.compile(r"unexpected argument|unknown (?:option|argument)|unrecognized (?:option|argument)|invalid option", re.I)
+
+
+class CodexCliCaller(ClaudeCliCaller):
+    """`codex exec --skip-git-repo-check --sandbox read-only --output-last-message FILE -` with the prompt on stdin (system text and chat text in one prompt: the command has no separate system prompt), cwd an empty
+    temp dir, answer read from FILE. Everything else (places, Stop, masking, counting) is the ClaudeCliCaller's. Errors: codex_cli_missing, codex_cli_login, codex_cli_limit, codex_cli_billing, codex_cli_slow,
+    codex_cli_timeout, codex_cli_error. The API key variables are removed so that the login is used. Written from the command's documented options; not yet run against the real command."""
+    def with_thinking(self, tokens: int) -> "CodexCliCaller":
+        return self                                            # no hidden-thinking budget to set
+
+    def _run_once(self, exe: str, model: str, prompt: str, lean: bool, call: _Call, ephemeral: bool = True) -> str:
+        name = (model if model and model != "default" else (os.getenv("PTB_CODEX_MODEL") or "").strip())
+        with tempfile.TemporaryDirectory(prefix="ptb-codex-") as cwd:
+            out_file = os.path.join(cwd, "answer.txt")
+            args = [exe, "exec", "--skip-git-repo-check", "--sandbox", "read-only", "--output-last-message", out_file] + (["--ephemeral"] if ephemeral else []) + (["-m", name] if name else []) + ["-"]
+            self._check_open(call)
+            env = dict(os.environ)
+            for k in ("OPENAI_API_KEY", "CODEX_API_KEY", "PTB_OPENAI_API_KEY"): env.pop(k, None)
+            try: proc = _spawn(args, cwd, env)
+            except FileNotFoundError: raise LlmError("codex_cli_missing") from None
+            except OSError: raise LlmError("codex_cli_error") from None
+            try: proc.stop_when = lambda: self._cancelled.is_set() or call.flag.is_set() or _STOPPED
+            except AttributeError: pass
+            with _LIVE_LOCK:
+                late = self._cancelled.is_set() or call.flag.is_set() or _STOPPED
+                if not late: _LIVE.add(proc); self._mine.add(proc); call.proc = proc
+            if late:
+                _kill(proc); _reap(proc)
+                raise LlmError("cancelled" if (self._cancelled.is_set() or call.flag.is_set()) else "codex_cli_error")
+            try:
+                try: out, err = proc.communicate(prompt, timeout=self.timeout)
+                except subprocess.TimeoutExpired: _kill(proc); _reap(proc); raise LlmError("codex_cli_timeout") from None
+                except _TooBig: _kill(proc); _reap(proc); raise
+                except (OSError, ValueError): _kill(proc); _reap(proc); raise LlmError("codex_cli_error") from None
+            finally:
+                with _LIVE_LOCK: _LIVE.discard(proc); self._mine.discard(proc); call.proc = None
+                if proc.poll() is None: _kill(proc); _reap(proc)
+            try:
+                with open(out_file, encoding="utf-8") as f: text = f.read()
+            except OSError: text = ""
+        if proc.returncode != 0 or not text.strip():
+            if ephemeral and _UNKNOWN_CODEX_OPTION.search((err or "")[:400]): raise _Unsupported()
+            raise LlmError(codex_failure_code((err or "")[:600] + " " + (out or "")[:400]))
+        return text
+
+    def _run(self, model: str, prompt: str, call: _Call) -> str:
+        exe = config.codex_cli_path()
+        if not exe: raise LlmError("codex_cli_missing")
+        self._take_place(call)
+        try:
+            try: return self._run_once(exe, model, prompt, True, call, ephemeral=_CODEX_EPHEMERAL["on"])
+            except _Unsupported:
+                _CODEX_EPHEMERAL["on"] = False                 # an older `codex`: without --ephemeral from now on
+                return self._run_once(exe, model, prompt, True, call, ephemeral=False)
+        finally: _CLI_SLOTS.release()
+
+
 # ---- asking for JSON, with a reason when it does not work ------------------------------------------------------------------------------------------------------------------
 
-REASON_OF_CODE = {"claude_cli_timeout": "timeout", "ollama_timeout": "timeout", "anthropic_timeout": "timeout", "openai_timeout": "timeout", "timeout": "timeout",
+REASON_OF_CODE = {"codex_cli_timeout": "timeout", "codex_cli_answer": "wrong_shape", "claude_cli_timeout": "timeout", "ollama_timeout": "timeout", "anthropic_timeout": "timeout", "openai_timeout": "timeout", "timeout": "timeout",
                   "claude_cli_answer": "wrong_shape", "ollama_answer": "wrong_shape", "anthropic_answer": "wrong_shape", "openai_answer": "wrong_shape"}          # an answer that came back but cannot be used
 
 
@@ -886,5 +961,6 @@ def make_caller(key: str, chat: bool = False):
     if key == "ollama": return OllamaCaller(num_predict=500, read=90.0) if chat else OllamaCaller()
     if key == "anthropic": return AnthropicCaller(timeout=60.0)
     if key == "openai": return OpenAICaller(timeout=60.0)
+    if key == "codex_cli": return CodexCliCaller(timeout=120.0 if chat else config.CODEX_CLI_TIMEOUT)
     if key == "claude_cli": return ClaudeCliCaller(timeout=90.0 if chat else config.CLAUDE_CLI_TIMEOUT)
     return None

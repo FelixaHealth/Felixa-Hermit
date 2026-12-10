@@ -42,6 +42,11 @@ APP_ORIGINS = {o.strip().rstrip("/") for o in os.environ.get("HERMIT_APP_ORIGINS
 CONTRIBUTE = os.environ.get("HERMIT_CONTRIBUTE", "0") == "1"
 PUBLIC_URL = os.environ.get("HERMIT_PUBLIC_URL", "http://127.0.0.1:8821").strip().rstrip("/")       # where people reach this dashboard (the tunnel); used in e-mail links
 CONTRIB_ORIGINS = {o.strip().rstrip("/") for o in os.environ.get("HERMIT_CONTRIB_ORIGINS", ",".join(sorted(APP_ORIGINS | {"http://127.0.0.1:8797", "http://localhost:8797"}))).split(",") if o.strip()}
+def _link(v: str) -> str:
+    v = (v or "").strip()
+    return v if v.startswith(("https://", "http://")) and " " not in v and "\n" not in v else ""
+PHANTOM_APP_LINK = _link(os.environ.get("HERMIT_PHANTOM_APP_LINK", ""))   # where a customer opens Felixa Phantom; goes into the approval mail of a Phantom organisation. Empty: the mail has no link line
+APP_LINK = _link(os.environ.get("HERMIT_APP_LINK", ""))      # the address a customer opens the app at; goes into the approval mail. Empty: the mail has no link line
 MASTER_EMAIL = os.environ.get("HERMIT_MASTER_EMAIL", "play@felixagaming.com").strip()
 MAIL_FROM = os.environ.get("HERMIT_MAIL_FROM", "").strip() or MASTER_EMAIL
 PHANTOM_MAIL_FROM = os.environ.get("HERMIT_PHANTOM_MAIL_FROM", "").strip()        # sender of Phantom's mails to its customers ("Felixa Phantom <phantom@...>"); empty: Master's sender
@@ -97,4 +102,13 @@ def _features(raw: str) -> dict:
 
 DEFAULT_FEATURES = _features(os.environ.get("HERMIT_DEFAULT_FEATURES", ""))        # options a new organisation starts with (the owner can save another default in the dashboard)
 APP_FILE = os.environ.get("HERMIT_APP_FILE", os.path.join(ROOT, "web", "hermit-app.html"))   # the built app file served to approved people (route 8)
+ENGINE_KEYS = ("claude_login", "engine", "engine_claude")                              # the readers the master can assign (docs/SETUP_GATE_API.md)
+DEFAULT_ENGINE = os.environ.get("HERMIT_DEFAULT_ENGINE", "claude_login").strip().lower()
+if DEFAULT_ENGINE not in ENGINE_KEYS:
+    DEFAULT_ENGINE = "claude_login"                                                    # an unknown word falls back to the testing default
+# The products the master serves. Hermit is the original; Phantom has its own readers and options but the same request, setup, code, cap and payment flow.
+PRODUCTS = {
+    "hermit": {"name": "Felixa Hermit", "features": FEATURE_KEYS, "engines": ENGINE_KEYS, "engine": DEFAULT_ENGINE},
+    "phantom": {"name": "Felixa Phantom", "features": ("analysis", "upload", "tracks", "highrisk", "pdf", "teach"), "engines": ("claude", "local"), "engine": "claude"},
+}
 STATUS_TTL = max(60, int(os.environ.get("HERMIT_STATUS_TTL", "3600") or 3600))
