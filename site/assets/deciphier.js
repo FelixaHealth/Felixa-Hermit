@@ -70,7 +70,7 @@
   var ICON={trial:'<path d="M12 3l2.5 5.5L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.5-.8z"/>',code:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',ask:'<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>'};
   function el(t,c,x){ var e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; }
   var TOKEN='';
-  function save(){ var blob=new Blob([Decipher.file(M,TOKEN)],{type:'application/zip'}), u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download='Decipher.zip'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); },4000); }
+  function save(){ if(!TOKEN){ download(); return; } var blob=new Blob([Decipher.file(M,TOKEN)],{type:'application/zip'}), u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download='Decipher.zip'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); },4000); }
   function api(method,path,body){ return fetch(M+'/api/license/'+path,{method:method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined}).then(function(r){ return r.json().catch(function(){return {};}).then(function(j){ return {status:r.status,ok:r.ok,json:j}; }); },function(){ return {status:0,ok:false,json:{}}; }); }
   function mailOk(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
   function stop(){ if(poll){ clearInterval(poll); poll=null; } }
@@ -171,7 +171,7 @@
       else m(manual?(r.status===0?'Cannot reach the master. Check the connection.':'Still waiting for the master.'):'',false); }); }
     chk.focus(); poll=setInterval(function(){ if(!document.hidden) check(false); },8000); setTimeout(function(){ check(false); },400);
   }
-  function start(mode){ if(M&&!cfg){ api('GET','config').then(function(r){ if(r.ok&&r.json) cfg=r.json; }); } if(mode==='setup') setup(); else download(); }
-  document.addEventListener('click',function(e){ var t=e.target.closest&&e.target.closest('[data-deciphier-install],[data-deciphier-setup]'); if(!t) return; e.preventDefault(); start(t.hasAttribute('data-deciphier-setup')?'setup':'download'); });
+  function start(mode){ if(M&&!cfg){ api('GET','config').then(function(r){ if(r.ok&&r.json) cfg=r.json; }); } if(mode==='setup') setup(); else if(mode==='guide') done('Set up Decipher on your Mac','Follow these four steps. Each one opens the right place for you.'); else download(); }
+  document.addEventListener('click',function(e){ var t=e.target.closest&&e.target.closest('[data-deciphier-install],[data-deciphier-setup],[data-deciphier-guide]'); if(!t) return; e.preventDefault(); start(t.hasAttribute('data-deciphier-guide')?'guide':t.hasAttribute('data-deciphier-setup')?'setup':'download'); });
   if(M) api('GET','config').then(function(r){ if(r.ok&&r.json) cfg=r.json; });
 })();
