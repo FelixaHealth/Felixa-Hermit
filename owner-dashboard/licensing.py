@@ -566,11 +566,14 @@ def _is_owner_code(code: str) -> bool:
     return bool(o) and hmac.compare_digest(code.encode(), o.encode())          # bytes: a typed character outside ASCII must give "not valid", not an error
 
 
-def _owner_org() -> str:
-    """The oldest organisation named Master, made when there is none. The owner's code adds devices to it."""
+def _owner_org(product: str = "hermit") -> str:
+    """The oldest organisation named Master, made when there is none. The owner's code adds devices to it.
+    For another product (Felixa Phantom asks with product "phantom") it is the owner's own organisation of that product, named "Master Phantom": the same code, a place of its own,
+    so the owner can open each app and a Hermit organisation is never mixed with a Phantom one."""
+    name = OWNER_ORG if product == "hermit" else f"{OWNER_ORG} {config.PRODUCTS[product]['name'].split()[-1]}"
     with _db() as c:
-        r = c.execute("SELECT id FROM orgs WHERE lower(name)=? OR id=? ORDER BY created, id LIMIT 1", (OWNER_ORG.lower(), OWNER_ORG.lower())).fetchone()
-    return r["id"] if r else store.create_org(OWNER_ORG, "US", "Team", "Active")
+        r = c.execute("SELECT id FROM orgs WHERE lower(name)=? OR id=? ORDER BY created, id LIMIT 1", (name.lower(), name.lower())).fetchone()
+    return r["id"] if r else store.create_org(name, "US", "Team", "Active")
 
 
 def _keep_open(c, org_id: str) -> None:
@@ -796,10 +799,11 @@ def activate(h) -> None:
         return _fail(h, 429, "Too many tries. Try again later.")
     b = _body(h)
     code = _norm_code(b.get("code"))
-    owner_org = _owner_org() if _is_owner_code(code) else None                  # before the transaction: store.create_org opens its own connection
+    prod = b.get("product") if b.get("product") in config.PRODUCTS else "hermit"
+    owner_org = _owner_org(prod) if _is_owner_code(code) else None              # before the transaction: store.create_org opens its own connection
     with _db(immediate=True) as c:
         if owner_org:
-            ensure_license(owner_org, c)
+            ensure_license(owner_org, c, product=prod)
             r = {"org_id": owner_org}
         else:
             r = c.execute("SELECT * FROM lic_codes WHERE code_hash=?", (_thash(code),)).fetchone() if len(code) == 12 else None
