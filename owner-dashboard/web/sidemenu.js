@@ -47,7 +47,7 @@
   function build() {
     const owner = !!(me && (me.is_owner || me.owner)), teacher = !!(me && me.teacher);
     const groups = [];
-    if (owner) groups.push({ k: "master", label: "Master", icon: "master-dial.png", href: "./", home: "./#master", items: [["price", "Price", "./#price", ICON.price], ["models", "Models", "./#models", ICON.chip]] });
+    if (owner) groups.push({ k: "master", label: "Master", icon: "master-dial.png", href: "./", home: "./#master", items: [["models", "Models", "./#models", ICON.chip]] });
     else groups.push({ k: "master", label: "Dashboard", icon: ICON.master, href: "./", items: [] });
     if (owner) groups.push({ k: "hermit", label: "Hermit", icon: "hermit-emblem.png", href: "./#app-hermit", items: [] }, { k: "phantom", label: "Felixa Phantom", icon: "phantom-icon.png", href: "./#app-phantom", items: [] });      // each customer app sits at the same level as the Training Lab; Hermit opens as an organization, Felixa Phantom is not online yet
     if (owner) groups.push({ k: "keys", label: "Keys", icon: ICON.key, href: "keys.html", items: [] });
@@ -87,7 +87,7 @@
     menu.querySelectorAll(".here").forEach((n) => n.classList.remove("here"));
     const RESULTS = ["dashboard", "accuracy", "marks", "models", "study"];
     const want = h.page === "master" && h.hash.startsWith("app-") ? h.hash.slice(4) : h.page === "lab" ? (RESULTS.includes(h.hash) ? "lab:dashboard" : h.hash === "play" ? "lab:play" : h.hash === "rate" ? "lab:rate" : h.hash === "data" ? "lab:data" : "lab:overview")
-      : h.page === "master" ? "master:" + (["price", "models"].includes(h.hash) ? h.hash : "master") : "";
+      : h.page === "master" ? "master:" + (["models"].includes(h.hash) ? h.hash : "master") : "";
     let a = want && menu.querySelector(`a[data-k="${want}"]`);
     if (!a && want === "master:master") { const gb = menu.querySelector('li[data-g="master"] > button.hsm-i'); if (gb) { gb.classList.add("here"); gb.setAttribute("aria-current", "page"); } }      // Master home: the header is the item
     if (!a && h.page === "lab") a = menu.querySelector('a[data-k="lab:overview"]');                // a rater has no Results or Chats and raters: those routes open Home

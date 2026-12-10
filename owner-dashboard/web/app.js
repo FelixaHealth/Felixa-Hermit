@@ -47,7 +47,7 @@ async function load() {
       .map(([l, v, tag]) => h('div', {class: 'tot'}, h('b', {}, v), h('span', {}, l), tag ? h('em', {class: 'tag'}, tag) : null)));
     $('empty').hidden = d.organizations.length > 0;
     clear($('orgs')).append(...d.organizations.map(o => {
-      const tr = h('tr', {tabindex: 0, role: 'button', 'aria-label': 'Show workplaces of ' + o.name},
+      const tr = h('tr', {tabindex: 0, role: 'button', 'aria-label': 'Show workplaces of ' + o.name, 'data-id': o.id},
         h('td', {}, o.name), h('td', {}, o.region), h('td', {}, o.plan), h('td', {}, h('span', {class: 'st ' + (o.state || o.status), title: o.trial_end ? 'Trial ends ' + new Date(o.trial_end * 1000).toLocaleDateString() : ''}, o.state || o.status)),
         ...(me.is_owner ? [h('td', {title: o.setup && o.setup.next ? 'Next: ' + o.setup.next : 'All steps done'}, o.setup ? h('span', {class: 'pill' + (o.setup.done === o.setup.total ? '' : ' warn')}, o.setup.done + '/' + o.setup.total) : '–')] : []),
         h('td', {class: 'n'}, o.workplaces), h('td', {class: 'n'}, fmt(o.people)), ...(me.is_owner ? [h('td', {class: 'n'}, short(o.tokens)), h('td', {class: 'n'}, usd(o.cost)), h('td', {}, READER[o.reader] || o.reader || '–'), h('td', {}, o.app_version ? 'v' + o.app_version : '–')] : []), h('td', {}, o.last_active));
@@ -55,6 +55,7 @@ async function load() {
       tr.addEventListener('click', go); tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
       return tr;
     }));
+    document.dispatchEvent(new Event('orgs-rendered'));                              // the owner's Master adds the monthly fee columns
     if (!me.is_owner && d.organizations.length === 1) showOrg($('orgs').firstChild, d.organizations[0].id);
   } catch (e) { if (e.message !== 'signed out') fail($('totals'), 'Could not load the dashboard. Reload the page.'); }
 }
