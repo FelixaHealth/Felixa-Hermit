@@ -10,6 +10,15 @@
  },
  {
   "kind": "research",
+  "title": "Proactive Moderation of Toxicity in Online Gaming: A Narrative Review",
+  "summary": "A review of academic and industry literature. Current proactive moderation strategies fall into four categories, guided by four connected themes. Co-authored with researchers at Tampere University and the University of Agder. Published in the Annual Review of CyberTherapy and Telemedicine, vol. 24 (2026), pp. 243–249.",
+  "meta": "Peer-reviewed article, PDF",
+  "status": "ready",
+  "file": "/assets/library/Proactive-Moderation-of-Toxicity-in-Online-Gaming.pdf",
+  "cat": "research"
+ },
+ {
+  "kind": "research",
   "title": "Online Toxicity as a Behavioral System",
   "summary": "Toxic behaviour reaches 12–20% of adolescents and about 40% of adults. This paper presents the Felixa framework, which turns emotional and behavioural signals into timely, supportive feedback that moves people from reactive to regulated responses.",
   "meta": "Research paper, PDF",
@@ -33,15 +42,6 @@
   "meta": "Research paper, PDF",
   "status": "ready",
   "file": "/assets/library/The-Psychology-and-Technology-Behind-Safer-Gaming-Spaces.pdf",
-  "cat": "research"
- },
- {
-  "kind": "research",
-  "title": "Proactive Moderation of Toxicity in Online Gaming: A Narrative Review",
-  "summary": "A review of academic and industry literature. Current proactive moderation strategies fall into four categories, guided by four connected themes. Co-authored with researchers at Tampere University and the University of Agder. Published in the Annual Review of CyberTherapy and Telemedicine, vol. 24 (2026), pp. 243–249.",
-  "meta": "Peer-reviewed article, PDF",
-  "status": "ready",
-  "file": "/assets/library/Proactive-Moderation-of-Toxicity-in-Online-Gaming.pdf",
   "cat": "research"
  },
  {
