@@ -11129,7 +11129,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
       inn.appendChild(el('p','',o.msg||'Write the code your administrator gave you.'));
       var ci=field(inn,'Code','text',o.code||'',{max:40,cls:'lc-code'}), m3=msgBox(inn), row3=el('div','cb-row');
       var act=btn('Activate','pri',function(){ var code=ci.value.replace(/\s+/g,''); if(!code){ m3('Write the code.',true); ci.focus(); return; } act.disabled=true; m3('Checking ...');
-        api('POST','activate',{code:code}).then(function(r){ if(r.ok&&r.json&&r.json.token){ adopt(r.json); return; } act.disabled=false; m3(r.status===404?'That code is not valid, or it is used up.':r.status===429?'Too many tries. Wait an hour, then try again.':r.status===0?'Cannot reach Felixa. Check the connection.':'That did not work (error '+r.status+').',true); }); },'Join the organisation');
+        api('POST','activate',{code:code}).then(function(r){ if(r.ok&&r.json&&r.json.token){ adopt(r.json); return; } act.disabled=false; m3(r.status===404?(code.replace(/-/g,'').length===12?'That code is not valid, or it is used up.':'That code is not valid. Activation codes have 12 letters and numbers.'):r.status===429?'Too many tries. Wait an hour, then try again.':r.status===0?'Cannot reach Felixa. Check the connection.':'That did not work (error '+r.status+').',true); }); },'Join the organisation');
       row3.appendChild(act); row3.appendChild(btn('Back','',back)); inn.appendChild(row3); end(o.code?act:ci); return; }
     if(mode==='ask'){
       inn.appendChild(el('p','',o.fromLock?'Ask the Felixa team for access to another organisation.':'Tell the Felixa team who you are. You get a code once they approve.'));

@@ -263,7 +263,9 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
   await step('code: a wrong or used-up code is refused in plain words, a good code joins the organisation', async () => {
     resetMaster(); const o = newOrg('Night Owls'), code = newCode(o, 1); const p = await open(); await gom(p); const d = open1(p, 'lc-setup'); await d.waitFor({ timeout: 6000 });
     await p.getByRole('button', { name: /I have a code/ }).click(); await p.getByLabel('Code').fill('NOPE'); await p.getByRole('button', { name: 'Activate' }).click(); await p.waitForTimeout(400);
-    ok(/not valid, or it is used up/.test(await d.locator('.cb-msg').textContent()), 'no message for a wrong code'); ok(await d.isVisible());
+    ok(/12 letters and numbers/.test(await d.locator('.cb-msg').textContent()), 'a short code gets no hint about the length'); ok(await d.isVisible());
+    await p.getByLabel('Code').fill('abcd-efgh-jklm'); await p.getByRole('button', { name: 'Activate' }).click(); await p.waitForTimeout(400);
+    { const t = await d.locator('.cb-msg').textContent(); ok(/not valid, or it is used up/.test(t) && !/12 letters/.test(t), 'no message for a wrong code of the right length'); }
     M.forced.push({ route: 'activate', status: 429 }); await p.getByRole('button', { name: 'Activate' }).click(); await p.waitForTimeout(400); ok(/Too many tries/.test(await d.locator('.cb-msg').textContent()));
     await p.getByLabel('Code').fill('  ' + code.slice(0, 6) + ' ' + code.slice(6) + ' '); await p.getByRole('button', { name: 'Activate' }).click();
     await p.waitForFunction(() => !document.querySelector('dialog#lc-setup')); await waitIdle(p, 500);

@@ -539,6 +539,36 @@ def _norm_code(s) -> str:
     return re.sub(r"[\s-]", "", str(s or "")).upper()
 
 
+OWNER_ORG = "Master"          # the organisation the owner's code joins: the name HERMIT_APP_CODE and the Hermit page already use for the owner's own place
+
+
+def _owner_code() -> str:
+    """The owner's own code from HERMIT_OWNER_CODE (set in the environment only), written the way codes are compared. Unset or shorter than 4 characters: off."""
+    o = _norm_code(os.environ.get("HERMIT_OWNER_CODE", ""))
+    return o if len(o) >= 4 else ""
+
+
+def _is_owner_code(code: str) -> bool:
+    o = _owner_code()
+    return bool(o) and hmac.compare_digest(code.encode(), o.encode())          # bytes: a typed character outside ASCII must give "not valid", not an error
+
+
+def _owner_org() -> str:
+    """The oldest organisation named Master, made when there is none. The owner's code adds devices to it."""
+    with _db() as c:
+        r = c.execute("SELECT id FROM orgs WHERE lower(name)=? OR id=? ORDER BY created, id LIMIT 1", (OWNER_ORG.lower(), OWNER_ORG.lower())).fetchone()
+    return r["id"] if r else store.create_org(OWNER_ORG, "US", "Team", "Active")
+
+
+def _keep_open(c, org_id: str) -> None:
+    """Using the owner's code keeps the owner's own organisation from locking on a date: its trial end moves to a year ahead.
+    A pause, a removal and a setup that still waits stay as they are."""
+    lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
+    t = _now() + 365 * DAY
+    if lic and not lic["removed"] and not lic["suspended"] and lic["setup"] != "pending" and (lic["trial_ends"] or 0) < t:
+        c.execute("UPDATE licenses SET trial_ends=? WHERE org_id=?", (t, org_id))
+
+
 def _make_code(c, org_id: str, max_uses: int = 5) -> tuple[str, int]:
     code = "".join(secrets.choice(CODE_ALPHABET) for _ in range(12))
     exp = _now() + CODE_DAYS * DAY
@@ -745,18 +775,26 @@ def activate(h) -> None:
         return _fail(h, 429, "Too many tries. Try again later.")
     b = _body(h)
     code = _norm_code(b.get("code"))
+    owner_org = _owner_org() if _is_owner_code(code) else None                  # before the transaction: store.create_org opens its own connection
     with _db(immediate=True) as c:
-        r = c.execute("SELECT * FROM lic_codes WHERE code_hash=?", (_thash(code),)).fetchone() if len(code) == 12 else None
-        if not r or r["uses"] >= r["max_uses"] or r["expires"] < _now():
-            return _fail(h, 404, "This code is not valid")
+        if owner_org:
+            ensure_license(owner_org, c)
+            r = {"org_id": owner_org}
+        else:
+            r = c.execute("SELECT * FROM lic_codes WHERE code_hash=?", (_thash(code),)).fetchone() if len(code) == 12 else None
+            if not r or r["uses"] >= r["max_uses"] or r["expires"] < _now():
+                return _fail(h, 404, "This code is not valid")
         want = b.get("product")
         if want is not None and (want not in config.PRODUCTS or c.execute("SELECT product FROM licenses WHERE org_id=?", (r["org_id"],)).fetchone()["product"] != want):
             return _fail(h, 404, "This code is not valid")                      # a Hermit code does not open Phantom and the other way round
-        c.execute("UPDATE lic_codes SET uses=uses+1 WHERE code_hash=?", (r["code_hash"],))
-        token = _new_token(c, r["org_id"], "code")
+        if owner_org:
+            _keep_open(c, owner_org)
+        else:
+            c.execute("UPDATE lic_codes SET uses=uses+1 WHERE code_hash=?", (r["code_hash"],))
+        token = _new_token(c, r["org_id"], "owner code" if owner_org else "code")
         st = status_of(c, r["org_id"])
-        store_audit(c, "app", "lic.activate", r["org_id"], None)
-        _event(c, "activate", r["org_id"], f"A device was added to {st['org_name']} with a code.", None)
+        store_audit(c, "app", "lic.activate_owner" if owner_org else "lic.activate", r["org_id"], None)
+        _event(c, "activate", r["org_id"], f"A device was added to {st['org_name']} with " + ("the owner code." if owner_org else "a code."), None)
     return _reply(h, 200, {"token": token, **st})
 
 
@@ -766,8 +804,7 @@ def deciphier_access(h) -> None:
     if _too_many(h, "activate", ACTIVATE_PER_HOUR):
         return _fail(h, 429, "Too many tries. Try again later.")
     code = _norm_code(_body(h).get("code"))
-    owner = _norm_code(os.environ.get("HERMIT_OWNER_CODE", ""))
-    ok = bool(owner) and len(owner) >= 4 and hmac.compare_digest(code, owner)
+    ok = _is_owner_code(code)
     if not ok and len(code) == 12:
         with _db() as c:
             r = c.execute("SELECT * FROM lic_codes WHERE code_hash=?", (_thash(code),)).fetchone()
