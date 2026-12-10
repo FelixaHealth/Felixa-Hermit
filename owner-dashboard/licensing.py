@@ -988,6 +988,15 @@ def _int_or_none(v, name: str, lo: int = 0, hi: int = 10**12):
     return v
 
 
+PHANTOM = "phantom"                  # the Phantom engine: assigned like an engine in the Engine page, kept as the organization's add-on (store.product_on), shown in `engine_models`
+
+
+def _phantom_on(c, org_id: str) -> bool:
+    """Whether the owner assigned the Phantom engine to the organization (its add-on is on)."""
+    r = c.execute("SELECT enabled FROM addons WHERE org_id=? AND addon=?", (org_id, PHANTOM)).fetchone()
+    return bool(r and r["enabled"])
+
+
 def models_of(lic) -> list:
     """The extra engines assigned to the organisation: ids of the price list's models. Hermit engine and Claude login are the reader (`engine`), not part of this list."""
     try:
@@ -1011,7 +1020,7 @@ def _org_row(c, org_id: str, now: int | None = None) -> dict | None:
     return {"org_id": org_id, "org_name": o["name"], "region": o["region"], "state": state, "reason": reason, "trial_ends": lic["trial_ends"], "paid_until": lic["paid_until"],
             "suspended": bool(lic["suspended"]), "limits": _limits_of(lic), "used": _used(c, org_id, now), "price_cents": lic["price_cents"], "price_period": lic["price_period"],
             "currency": lic["currency"], "next_charge": lic["next_charge"], "balance_cents": bal, "installs": inst[0], "last_seen": inst[1], "pay_note": lic["pay_note"],
-            "contact_email": lic["contact_email"], "contact_name": lic["contact_name"], "features": features_of(lic), "engine": lic["engine"], "engine_models": models_of(lic), "setup": lic["setup"], "product": product_of(lic), "app": product_of(lic),
+            "contact_email": lic["contact_email"], "contact_name": lic["contact_name"], "features": features_of(lic), "engine": lic["engine"], "engine_models": models_of(lic) + ([PHANTOM] if _phantom_on(c, org_id) else []), "setup": lic["setup"], "product": product_of(lic), "app": product_of(lic),
             "removal_requested": lic["removal_requested"], "removal_note": lic["removal_note"], "removed": lic["removed"]}
 
 
@@ -1171,6 +1180,7 @@ def _admin_set(h, c, me: str, b: dict) -> None:
     if lic["removed"]:
         return h._err(409, "This organisation was removed. Nothing about it can be changed.")
     upd: dict = {}
+    phantom_to = None                                        # set when the owner assigns or takes away the Phantom engine
     now = _now()
     if "trial_ends" in b:
         upd["trial_ends"] = _int_or_none(b["trial_ends"], "trial_ends must be a time stamp or null")
@@ -1220,11 +1230,14 @@ def _admin_set(h, c, me: str, b: dict) -> None:
             upd["engine"] = b["engine"]
     if "engine_models" in b:
         em = b["engine_models"]
-        known = set(store.pricing()["models"]) | {"openai_login"}            # the price list's engines, and the OpenAI login as a reader
+        known = set(store.pricing()["models"]) | {"openai_login", PHANTOM}   # the price list's engines, the OpenAI login as a reader, and the Phantom engine
         if not isinstance(em, list) or len(em) > 40 or any(not isinstance(x, str) or x not in known for x in em) or len(set(em)) != len(em):
-            raise ValueError("engine_models must be a list of different engines from the price list, or openai_login")
-        if sorted(em) != sorted(models_of(lic)):
-            upd["engine_models"] = json.dumps(em)
+            raise ValueError("engine_models must be a list of different engines from the price list, openai_login or phantom")
+        keep = [x for x in em if x != PHANTOM]                                  # Phantom is not a model of the price list: it is the organization's add-on
+        if sorted(keep) != sorted(models_of(lic)):
+            upd["engine_models"] = json.dumps(keep)
+        if (PHANTOM in em) != _phantom_on(c, org_id):
+            phantom_to = PHANTOM in em
     if "price_cents" in b:
         v = _int_or_none(b["price_cents"], "price_cents must be a whole number of cents")
         upd["price_cents"] = v or 0
@@ -1242,12 +1255,16 @@ def _admin_set(h, c, me: str, b: dict) -> None:
         if not isinstance(b["pay_note"], str) or len(b["pay_note"]) > 500:
             raise ValueError("pay_note must be text of at most 500 characters")
         upd["pay_note"] = b["pay_note"].strip()
-    if not upd:
+    if not upd and phantom_to is None:
         raise ValueError("Nothing to change")
-    c.execute("UPDATE licenses SET " + ", ".join(f"{k}=?" for k in upd) + " WHERE org_id=?", (*upd.values(), org_id))
+    if upd:
+        c.execute("UPDATE licenses SET " + ", ".join(f"{k}=?" for k in upd) + " WHERE org_id=?", (*upd.values(), org_id))
+    if phantom_to is not None:
+        c.execute("INSERT OR REPLACE INTO addons(org_id,addon,enabled,ts) VALUES(?,?,?,?)", (org_id, PHANTOM, int(phantom_to), now))
     row = _org_row(c, org_id)
     _sync_org_status(c, org_id, row["state"])
     names = sorted(k for k in upd if k != "features") + (["features (" + _feature_text(changed_features) + ")"] if changed_features is not None else [])
+    if phantom_to is not None: names.append("phantom engine " + ("on" if phantom_to else "off"))
     store_audit(c, me, "lic.set", org_id, ",".join(names))
     _event(c, "set", org_id, f"{row['org_name']}: {', '.join(names)} changed by the owner.", None)
     return h._json(200, row)

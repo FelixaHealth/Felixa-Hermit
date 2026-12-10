@@ -98,6 +98,7 @@ function drawTime() {
 
 /* ---------- 3. engine ---------- */
 const OPENAI_LOGIN = "openai_login";
+const PHANTOM = "phantom";                                  // the Phantom engine: assigned here like the other engines (kept as the organization's add-on)
 function engineKeyRow(provider) { return (((KEYS && (KEYS.orgs || []).find((x) => x.org_id === ORG.org_id)) || {}).engine_keys || []).find((k) => k.provider === provider); }
 function drawEngines() {
   const box = $("f-engines"); box.textContent = ""; const o = ORG, models = PRICE_MODELS || [], extra = new Set(o.engine_models || []);
@@ -108,11 +109,12 @@ function drawEngines() {
   const chip = (t, warn) => chips.append(el("span", "chip" + (warn ? " warn" : ""), t));
   if (o.product === "hermit") { if (o.engine === "engine" || o.engine === "engine_claude") chip("Hermit engine"); if (o.engine === "claude_login" || o.engine === "engine_claude") chip("Claude login"); } else chip(ENGINE_NAME[o.engine] || o.engine);
   if (extra.has(OPENAI_LOGIN)) chip("OpenAI login");
-  for (const m of extra) if (m !== OPENAI_LOGIN) { const mm = byId[m], k = mm && engineKeyRow(mm.provider); chip(((mm || {}).label || m) + (k && !k.connected ? " \u00b7 needs an API key" : ""), k && !k.connected); }
+  if (extra.has(PHANTOM)) chip("Phantom engine");
+  for (const m of extra) if (m !== OPENAI_LOGIN && m !== PHANTOM) { const mm = byId[m], k = mm && engineKeyRow(mm.provider); chip(((mm || {}).label || m) + (k && !k.connected ? " \u00b7 needs an API key" : ""), k && !k.connected); }
   box.append(chips);
 
   const d = el("details", "oengd"); d.append(el("summary", "", "Change the engines"));
-  const readers = el("div", "oeng-sec"), a = input("checkbox"), b = input("checkbox"), oa = input("checkbox"); let phSel = null;
+  const readers = el("div", "oeng-sec"), a = input("checkbox"), b = input("checkbox"), oa = input("checkbox"), pe = input("checkbox"); let phSel = null;
   readers.append(el("h3", "", "Readers"));
   const rd = (cb, name, sub) => { const l = el("label", "chk"); l.append(cb, el("span", "ot", el("b", "", name), el("small", "muted", sub))); readers.append(l); };
   if (o.product === "hermit") {
@@ -125,6 +127,12 @@ function drawEngines() {
   oa.checked = extra.has(OPENAI_LOGIN);
   rd(oa, "OpenAI login", "Reads with the Codex command, signed in with your ChatGPT account. It also needs its switch on in the Master page (Readers).");
   d.append(readers);
+  if (o.product === "hermit") {
+    const engs = el("div", "oeng-sec"); engs.append(el("h3", "", "Engines"));
+    pe.checked = extra.has(PHANTOM);
+    const l = el("label", "chk"); l.append(pe, el("span", "ot", el("b", "", "Phantom engine"), el("small", "muted", "Community health, the 13 signals, badges, alerts and Vibe Check. Reads with the same readers as Hermit. It needs HERMIT_PHANTOM on the engine computer (see the Engine page).")));
+    engs.append(l); d.append(engs);
+  }
 
   const picks = {}, keyIn = {}, keyBox = {};
   const sec = el("div", "oeng-sec"); sec.append(el("h3", "", "More engines (the price list)"));
@@ -146,7 +154,7 @@ function drawEngines() {
     }
   }
   refreshKeys();
-  for (const k of extra) if (k !== OPENAI_LOGIN && !byId[k]) { const cb = input("checkbox"); cb.checked = true; picks[k] = cb; const lab = el("label", "chk"); lab.append(cb, el("span", "ot", el("b", "", k), el("small", "muted", "No longer in the price list"))); sec.append(lab); }
+  for (const k of extra) if (k !== OPENAI_LOGIN && k !== PHANTOM && !byId[k]) { const cb = input("checkbox"); cb.checked = true; picks[k] = cb; const lab = el("label", "chk"); lab.append(cb, el("span", "ot", el("b", "", k), el("small", "muted", "No longer in the price list"))); sec.append(lab); }
   d.append(sec);
   const row = el("div", "orow");
   row.append(button("Save engines", "primary", async () => {
@@ -156,7 +164,7 @@ function drawEngines() {
       if (!v) { say("Keep Hermit engine or Claude login ticked: the app reads with one of them. The other engines are added to it.", true); return; }
       if (v !== o.engine) body.engine = v;
     } else if (phSel.value !== o.engine) body.engine = phSel.value;
-    const list = Object.entries(picks).filter(([, cb]) => cb.checked).map(([k]) => k); if (oa.checked) list.push(OPENAI_LOGIN);
+    const list = Object.entries(picks).filter(([, cb]) => cb.checked).map(([k]) => k); if (oa.checked) list.push(OPENAI_LOGIN); if (o.product === "hermit" ? pe.checked : extra.has(PHANTOM)) list.push(PHANTOM);
     const typed = Object.entries(keyIn).filter(([prov, i]) => i.value.trim() && Object.values(groups[prov] || []).some((m) => picks[m.model].checked));
     const missing = Object.entries(groups).filter(([prov, l]) => l.some((m) => picks[m.model].checked) && !(engineKeyRow(prov) || {}).connected && !(keyIn[prov] && keyIn[prov].value.trim())).map(([prov]) => prov);
     const engChanged = JSON.stringify([...list].sort()) !== JSON.stringify([...extra].sort());
