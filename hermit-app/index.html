@@ -1895,6 +1895,17 @@ scoped to #bpt ---- */
 #source .so-home .so-opt span.d{font-size:15px;margin-top:2px}
 #source .so-home .so-tag{position:static;flex:none;align-self:flex-start;margin:2px 0 0 auto}
 #source .so-home .so-opt{position:relative}
+/* Live source cards: the name and text get the full width, the state chip and the info button sit on their own row; the Vibe Check logo shows on its card */
+#source .so-home .so-opt{flex-wrap:wrap;align-items:flex-start;align-content:flex-start}
+#source .so-home .so-opt>span[style]{flex:1 1 calc(100% - 70px)!important;min-width:0}
+#source .so-home .so-opt .so-vcl+.so-ic{display:none}
+#source .so-home .so-opt .so-vcl+.so-ic+span[style]{flex-basis:100%!important}
+#source .so-home .so-opt .so-vcl~.so-tag{margin-left:0}
+#source .so-home .so-opt .so-tag{margin:0 0 0 66px;flex:none;align-self:center}
+#source .so-home .so-opt .so-i{margin-left:auto;align-self:center}
+#source .so-vcl{display:none;width:100%;height:auto;max-height:84px;object-fit:contain;background:#000;border-radius:10px}
+#source .so-home .so-opt .so-vcl{display:block;flex:0 0 100%}
+#source .dcf>.so-vcl{display:block;margin:0 auto 12px;max-width:340px}
 #source kbd{display:inline-block;min-width:22px;text-align:center;padding:1px 6px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:6px;background:var(--card);font:600 14px/1.5 inherit}
 #source .so-fix{margin:12px 2px 0;font-size:15px;color:var(--ink2)}
 #source .so-fix summary{cursor:pointer;font-weight:550;color:var(--ink)}
@@ -7673,7 +7684,7 @@ show('radar');
     }
     function onChange(ev){ const el=ev.target, k=el.getAttribute&&el.getAttribute('data-k'); if(k==='srv'){ D.server=el.value; D.conf=null; paint(); } else if(k==='keep'){ D.keep=+el.value; D.conf=null; paint(); } }
     const g=GK('discord'), t=G.flatMap(x=>x[3]).find(i=>i[0]==='discord');
-    push({inline:!!inl,title:`<span class="so-ic ${g[0]}">${IC.discord}</span>${rep?'Replace ':''}${t[1]}`,html:()=>`<div class="dcf" id="${uid}">${body()}</div>`,bind:()=>{ root=document.getElementById(uid); if(!root) return; root.onclick=onClick; root.onchange=onChange; }});
+    push({inline:!!inl,title:`<span class="so-ic ${g[0]}">${IC.discord}</span>${rep?'Replace ':''}${t[1]}`,html:()=>`<div class="dcf" id="${uid}"><img class="so-vcl" src="icons/vibecheck-logo.webp" alt="Felixa Vibe Check" width="640" height="213">${body()}</div>`,bind:()=>{ root=document.getElementById(uid); if(!root) return; root.onclick=onClick; root.onchange=onChange; }});
   }
   function form(pick,rep,inl){ lastPaste=false;
     if(pick==='dl') return dlWizard(rep);
@@ -7805,7 +7816,7 @@ show('radar');
     stack=[]; inlineHost=null; $('so-inl').innerHTML='';
     $('so-tabs').innerHTML=G.map(x=>`<button class="so-tab${x[0]===tab?' on':''}" role="tab" aria-selected="${x[0]===tab}" data-t="${x[0]}" title="${x[2]}">${IC[x[0]]}${x[1]}</button>`).join('');
     $('so-hint').textContent=g[2]; $('so-opts').dataset.tab=tab;
-    $('so-opts').innerHTML=g[3].map(i=>`<button class="so-opt" data-k="${i[0]}" title="${i[2]}"><span class="so-ic ${tab}">${IC[i[0]]}</span><span style="flex:1;min-width:0"><b>${i[1]}</b><span class="d">${i[2]}</span></span>${cardTag(i)}<span class="so-i" role="button" tabindex="0" data-info="${i[0]}" aria-label="About ${i[1]}" title="About ${i[1]}">i</span></button>`).join('');
+    $('so-opts').innerHTML=g[3].map(i=>`<button class="so-opt" data-k="${i[0]}" title="${i[2]}">${i[0]==='discord'?'<img class="so-vcl" src="icons/vibecheck-logo.webp" alt="Felixa Vibe Check" width="640" height="213">':''}<span class="so-ic ${tab}">${IC[i[0]]}</span><span style="flex:1;min-width:0"><b>${i[1]}</b><span class="d">${i[2]}</span></span>${cardTag(i)}<span class="so-i" role="button" tabindex="0" data-info="${i[0]}" aria-label="About ${i[1]}" title="About ${i[1]}">i</span></button>`).join('');
     $('so-tabs').querySelectorAll('.so-tab').forEach(b=>b.onclick=()=>home(b.dataset.t));
     $('so-opts').querySelectorAll('.so-opt').forEach(b=>b.onclick=()=>{ if(['text','voice','twl'].includes(b.dataset.k)){ stack=[]; inlineHost=null; render(); $('so-opts').querySelectorAll('.so-opt').forEach(x=>x.classList.toggle('on',x===b)); form(b.dataset.k,null,true); } else form(b.dataset.k,null); });
     $('so-opts').querySelectorAll('.so-i').forEach(b=>{ const go=e=>{ e.stopPropagation(); e.preventDefault(); info(b.dataset.info); }; b.onclick=go; b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' ') go(e); }; });
