@@ -138,7 +138,7 @@ class T(unittest.TestCase):
         store.set_settings(**store.PRICE_DEFAULTS)
 
     def test_defaults_charge_no_margin_and_deciphier_is_15_99(self):
-        self.assertEqual(store.PRICE_DEFAULTS["deciphier_cents"], 1599)
+        self.assertEqual(store.PRICE_DEFAULTS["deciphier_cents"], 1999)
         self.assertEqual((store.PRICE_DEFAULTS["report_markup_pct"], store.PRICE_DEFAULTS["live_markup_pct"]), (0, 0))
         self.assertEqual((store.PRICE_DEFAULTS["report_per_1k_cents"], store.PRICE_DEFAULTS["live_per_1k_cents"]), (0, 0))
         self.assertNotIn("margin_cents", store.billing(30)["totals"])
@@ -308,7 +308,7 @@ class T(unittest.TestCase):
         before = {o["id"]: o for o in store.billing(30)["organizations"]}["mb-a"]
         s, d, _ = self.call("POST", "/api/purchases", {"org_id": "mb-a", "qty": 2}, self.owner); self.assertEqual(s, 200)
         row = {o["id"]: o for o in store.billing(30)["organizations"]}["mb-a"]
-        self.assertEqual((row["deciphier_qty"] - before["deciphier_qty"], row["deciphier_cents"] - before["deciphier_cents"]), (2, 3198))      # 2 x 15.99
+        self.assertEqual((row["deciphier_qty"] - before["deciphier_qty"], row["deciphier_cents"] - before["deciphier_cents"]), (2, 3998))      # 2 x 19.99
         self.assertEqual(row["total_cents"], row["usage_cents"] + row["deciphier_cents"])
         for bad in ({"org_id": "mb-a", "qty": 0}, {"org_id": "mb-a", "qty": 2000}, {"org_id": "nope", "qty": 1}, {"org_id": "mb-a", "qty": 1, "amount_cents": -5}):
             self.assertEqual(self.call("POST", "/api/purchases", bad, self.owner)[0], 400, bad)

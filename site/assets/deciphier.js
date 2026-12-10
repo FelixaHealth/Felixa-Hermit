@@ -40,7 +40,7 @@
       p+=C; v.setUint32(p,0x06054b50,true); v.setUint16(p+8,1,true); v.setUint16(p+10,1,true); v.setUint32(p+12,C,true); v.setUint32(p+16,L+d.length,true);
       return out;
     }
-    /* the licence check: the script sends its token to the Hermit Master and runs only when the Master says allowed (14 days from the first download, or paid) */
+    /* the licence check: the script sends its token to the Hermit Master and runs only when the Master says allowed (a purchase, or a paid Hermit) */
     const check=(m,t)=>[
       'MASTER="'+m+'"',
       'TOKEN="'+t+'"',
@@ -48,8 +48,8 @@
       'if echo "$ANSWER" | grep -q \'"allowed": *true\'; then',
       '  :',
       'elif echo "$ANSWER" | grep -q \'"allowed": *false\'; then',
-      '  echo "Your 14 free days have ended."',
-      '  echo "Subscribe to keep using Decipher: https://www.felixahealth.com/hermit/buy/"',
+      '  echo "Decipher is \\$19.99 USD one time, or free with Hermit."',
+      '  echo "Get it here: https://www.felixahealth.com/hermit/buy/"',
       '  open "https://www.felixahealth.com/hermit/buy/"',
       '  exit 1',
       'else',
@@ -63,7 +63,7 @@
     return {SCRIPT,zip,file};
   })();
 
-/* The Decipher flow, same steps as the Hermit app: "Download Decipher", then "Set up Decipher" (free trial, I have a code, ask for access).
+/* The Decipher flow, same steps as the Hermit app: "Download Decipher", then "Set up Decipher" (I have a code, ask for access).
    It talks to the Hermit Master (signup, deciphier code check, request and poll) and starts the Decipher.zip download once the licence step is done. */
 (function(){
   var meta=document.querySelector('meta[name="hermit-master"]'), M=(meta&&meta.content||'').replace(/\/+$/,''), KEY='dc-req', box=null, lastFocus=null, poll=null, cfg=null;
@@ -107,14 +107,11 @@
   function setup(o){
     o=o||{}; var req=getReq(); if(req&&!o.noWait){ return wait(); }
     var f=screen('Set up Decipher'), inn=f.inn;
-    inn.appendChild(el('p','','Decipher is licensed with your Felixa access. Choose how you want to start.'));
+    inn.appendChild(el('p','','Decipher costs $19.99 USD one time, and it is free with Hermit. Choose how you want to start.'));
     if(o.note){ var n=el('p','dcm-small',o.note); inn.appendChild(n); }
-    var days=cfg&&+cfg.trial_days>0?+cfg.trial_days:14, signup=!(cfg&&cfg.self_signup===false), first=null;
-    if(signup){ first=big('trial','Start a free trial',days+' days free. Set up your organisation now.',function(){ trial(); }); inn.appendChild(first); }
-    else inn.appendChild(el('p','dcm-small','Your administrator creates organisations, so a trial cannot be started here.'));
     var cb=big('code','I have a code','Your administrator gave you a code.',function(){ code(); }); inn.appendChild(cb);
     inn.appendChild(big('ask','Ask for access','The master reviews your request and sends you a code.',function(){ ask(); }));
-    noMaster(inn); site(inn); (first||cb).focus();
+    noMaster(inn); site(inn); cb.focus();
   }
   /* After the download: a short clickable guide for opening Decipher and the Mac settings it needs. */
   var STEPS=[
@@ -138,32 +135,18 @@
     }
     show(0);
   }
-  function trial(o){
-    o=o||{}; var f=screen('Start a free trial'), inn=f.inn;
-    inn.appendChild(el('p','','Start a '+(cfg&&+cfg.trial_days>0?+cfg.trial_days:14)+'-day free trial. You can add people later.'));
-    var nm=field(inn,'Organisation name','text',o.org,{max:80,auto:'organization'}), cn=field(inn,'Your name','text',o.name,{max:80,auto:'name'}), ce=field(inn,'Your e-mail','email',o.email,{max:120,auto:'email'}), rg=field(inn,'Region','',o.region||'EU',{tag:'select',options:[['EU','Europe (EU)'],['US','United States (US)']]});
-    var m=msg(inn), row=el('div','dcm-row'), q=null;
-    var go=btn('Continue','pri',function(){ var v={org_name:nm.value.trim(),contact_name:cn.value.trim(),contact_email:ce.value.trim(),region:rg.value};
-      if(!v.org_name){ m('Write the organisation name.',true); nm.focus(); return; } if(!v.contact_name){ m('Write your name.',true); cn.focus(); return; } if(!mailOk(v.contact_email)){ m('Write a valid e-mail.',true); ce.focus(); return; }
-      m(''); if(q) q.remove(); q=el('div','dcm-ask'); q.setAttribute('role','alert'); q.appendChild(el('span','','Create the organisation "'+v.org_name+'" with contact '+v.contact_email+' and start the trial?'));
-      var r2=el('div','dcm-row'), yes=btn('Yes, create it','pri',function(){ yes.disabled=true; no.disabled=true; m('Setting up ...'); var body=Object.assign({app:'hermit'},v);
-        api('POST','signup',body).then(function(r){ if(r.status===201&&r.json&&r.json.token){ api('POST','deciphier',{hermit_token:r.json.token}).then(function(d){ if(d.ok&&d.json&&d.json.token){ TOKEN=d.json.token; save(); done('Your trial has started','Your free trial for "'+v.org_name+'" is set up and Decipher.zip is downloading. It works for 14 days from now.'); } else { yes.disabled=false; no.disabled=false; q.remove(); q=null; m('Your trial was created but the download could not start. Choose Back, then "I have a code", or ask for access.',true); } }); return; }
-          yes.disabled=false; no.disabled=false; q.remove(); q=null; m(r.status===409?'That e-mail already has an organisation. Choose Back, then "I have a code".':r.status===403?'Your administrator switched off self set-up. Ask for access instead.':r.status===429?'Too many tries. Wait a little and try again.':r.status===400?'The master did not accept these details. Check them.':r.status===0?'Cannot reach the master. Check the connection.':'That did not work (error '+r.status+').',true); }); }), no=btn('No, go back','',function(){ q.remove(); q=null; go.focus(); });
-      r2.appendChild(yes); r2.appendChild(no); q.appendChild(r2); inn.insertBefore(q,row); yes.focus(); });
-    row.appendChild(go); row.appendChild(btn('Back','',function(){ setup({noWait:true}); })); inn.appendChild(row); noMaster(inn); nm.focus();
-  }
   function code(o){
     o=o||{}; var f=screen('I have a code'), inn=f.inn;
     inn.appendChild(el('p','',o.msg||'Write the code your administrator gave you.'));
     var ci=field(inn,'Code','text',o.code,{max:40,cls:'dcm-code'}), m=msg(inn), row=el('div','dcm-row');
     var go=btn('Download','pri',function(){ var c=ci.value.replace(/\s+/g,''); if(!c){ m('Write the code.',true); ci.focus(); return; } if(!M){ m('The download is not open yet. Please come back soon.',true); return; } go.disabled=true; m('Checking ...');
-      api('POST','deciphier',{code:c}).then(function(r){ if(r.ok&&r.json&&r.json.token){ TOKEN=r.json.token; save(); done('Decipher is downloading','Your code works. Decipher.zip is downloading.'+(r.json.owner?'':' It works for 14 days from your first download.')); return; } go.disabled=false; m(r.status===429?'Too many tries. Wait an hour, then try again.':r.status===0?'Cannot reach Felixa. Check your connection.':'That code is not valid, or it is used up.',true); }); });
+      api('POST','deciphier',{code:c}).then(function(r){ if(r.ok&&r.json&&r.json.token){ TOKEN=r.json.token; save(); done('Decipher is downloading','Your code works. Decipher.zip is downloading.'+(r.json.owner?'':'')); return; } go.disabled=false; m(r.status===429?'Too many tries. Wait an hour, then try again.':r.status===0?'Cannot reach Felixa. Check your connection.':'That code is not valid, or it is used up.',true); }); });
     ci.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); go.click(); } });
     row.appendChild(go); row.appendChild(btn('Back','',function(){ setup({noWait:true}); })); inn.appendChild(row); noMaster(inn); (o.code?go:ci).focus();
   }
   function ask(o){
     o=o||{}; var f=screen('Ask for access'), inn=f.inn;
-    inn.appendChild(el('p','','Tell the master who you are. You get a code once they approve. Your request is for Decipher and its 14-day free trial.'));
+    inn.appendChild(el('p','','Tell the master who you are. You get a code once they approve. Your request is for Decipher ($19.99 USD one time, or free with Hermit).'));
     var an=field(inn,'Your name','text',o.name,{max:80,auto:'name'}), ae=field(inn,'Your e-mail','email',o.email,{max:120,auto:'email'}), ao=field(inn,'Organisation','text',o.org,{max:80}), at=field(inn,'Note (optional)','text',o.note2,{max:300});
     var m=msg(inn), row=el('div','dcm-row'), q=null;
     var go=btn('Continue','pri',function(){ var v={name:an.value.trim(),email:ae.value.trim(),org_name:ao.value.trim(),note:at.value.trim()};

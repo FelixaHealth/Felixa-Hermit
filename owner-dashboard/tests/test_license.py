@@ -474,25 +474,22 @@ class Codes(Base):
         for route in ("activate", "deciphier"):
             self.assertEqual(self.call("POST", "/api/license/" + route, {"code": "11É1"})[0], 404, route)           # hmac.compare_digest raises on such text
 
-    def test_deciphier_runs_14_days_from_the_first_download_then_stops_until_a_purchase(self):
+    def test_deciphier_costs_one_time_or_comes_free_with_a_paid_hermit(self):
         d = self.signup(); code = self.make(d["org_id"])["code"]
-        s, r, _ = self.call("POST", "/api/license/deciphier", {"code": code}); self.assertEqual(s, 200)
-        self.assertAlmostEqual(r["trial_ends"], time.time() + 14 * DAY, delta=10)
-        s, st, _ = self.dstatus(r["token"]); self.assertEqual((s, st["allowed"], st["state"], st["days_left"]), (200, True, "trial", 14))
-        again = self.call("POST", "/api/license/deciphier", {"code": code})[1]                                          # a later download does not restart the 14 days
-        self.assertEqual(again["trial_ends"], r["trial_ends"]); self.assertNotEqual(again["token"], r["token"])
-        real = L._now; L._now = lambda: real() + 15 * DAY
-        try:
-            st = self.dstatus(r["token"])[1]; self.assertEqual((st["allowed"], st["state"]), (False, "expired"))
-            import store as ST; ST.record_purchase(d["org_id"], "deciphier", 1, 899, "test")                           # the owner records a purchase
-            st = self.dstatus(r["token"])[1]; self.assertEqual((st["allowed"], st["state"]), (True, "paid"))
+        s, r, _ = self.call("POST", "/api/license/deciphier", {"code": code}); self.assertEqual(s, 200); self.assertNotIn("trial_ends", r)
+        s, st, _ = self.dstatus(r["token"]); self.assertEqual((s, st["allowed"], st["state"]), (200, False, "unpaid"))     # no trial, a Hermit trial does not include it
+        self.admin_set(d["org_id"], paid_until=int(time.time()) + 5 * DAY)                                                # a paid Hermit includes Decipher
+        st = self.dstatus(r["token"])[1]; self.assertEqual((st["allowed"], st["state"]), (True, "included"))
+        self.admin_set(d["org_id"], paid_until=int(time.time()) - 5 * DAY)                                                # Hermit lapses: Decipher stops
+        self.assertFalse(self.dstatus(r["token"])[1]["allowed"])
+        import store as ST; ST.record_purchase(d["org_id"], "deciphier", 1, 1999, "test")                                 # one purchase: it never expires
+        real = L._now; L._now = lambda: real() + 800 * DAY
+        try: st = self.dstatus(r["token"])[1]; self.assertEqual((st["allowed"], st["state"]), (True, "purchased"))
         finally: L._now = real
 
-    def test_deciphier_token_from_a_new_trial_and_a_bad_token(self):
+    def test_deciphier_refuses_a_bad_token_and_no_longer_takes_a_hermit_token(self):
         d = self.signup()
-        s, r, _ = self.call("POST", "/api/license/deciphier", {"hermit_token": d["token"]}); self.assertEqual(s, 200)
-        self.assertEqual(self.dstatus(r["token"])[1]["state"], "trial")
-        self.assertEqual(self.dstatus("x" * 30)[0], 401); self.assertEqual(self.call("POST", "/api/license/deciphier", {"hermit_token": "y" * 30})[0], 404)
+        self.assertEqual(self.dstatus("x" * 30)[0], 401); self.assertEqual(self.call("POST", "/api/license/deciphier", {"hermit_token": d["token"]})[0], 404)
 
     def test_max_uses_is_counted(self):
         org = self.signup()["org_id"]; code = self.make(org, max_uses=2)["code"]

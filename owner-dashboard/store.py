@@ -584,7 +584,7 @@ def audit_log(limit=100, org_id=None):
 # ---- price: one monthly fee that follows usage, in two lines: Live (a chat read as it happens) and Reports (finished chats and files).
 # AI cost passes through at the engine's list price, with a markup per line that is 0 by default (no margin). An optional fee per 1,000 messages read can be set per line.
 # Word rules and Ollama on the customer's machine have no AI cost. Deciphier is a one-time optional fee.
-PRICE_DEFAULTS = {"report_markup_pct": 0, "live_markup_pct": 0, "report_per_1k_cents": 0, "live_per_1k_cents": 0, "min_monthly_cents": 0, "deciphier_cents": 1599, "environment_per_use_cents": 500}
+PRICE_DEFAULTS = {"report_markup_pct": 0, "live_markup_pct": 0, "report_per_1k_cents": 0, "live_per_1k_cents": 0, "min_monthly_cents": 0, "deciphier_cents": 1999, "environment_per_use_cents": 500}
 PRICE_LIMITS = {"report_markup_pct": (0, 1000), "live_markup_pct": (0, 1000), "report_per_1k_cents": (0, 100000), "live_per_1k_cents": (0, 100000), "min_monthly_cents": (0, 1000000), "deciphier_cents": (0, 100000), "environment_per_use_cents": (0, 10000)}
 
 def get_settings():
