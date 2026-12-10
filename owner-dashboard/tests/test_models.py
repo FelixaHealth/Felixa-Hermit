@@ -81,7 +81,10 @@ class T(unittest.TestCase):
         try:
             os.environ.pop("HERMIT_OLLAMA_URL", None); os.environ["OLLAMA_URL"] = "http://felixas-mac:1"
             a = engine_connector.ollama_status(1)["advice"]; self.assertIn("felixas-mac", a); self.assertNotIn("ollama.com", a)
-            os.environ["OLLAMA_URL"] = "http://127.0.0.1:1"; self.assertIn("Reconnect", engine_connector.ollama_status(1)["advice"])
+            os.environ["OLLAMA_URL"] = "http://127.0.0.1:1"
+            from unittest import mock
+            with mock.patch.object(engine_connector.shutil, "which", return_value="/usr/bin/ollama"), mock.patch.dict(os.environ, {"CF_OLLAMA_HOST": ""}):          # Ollama is installed on this machine (the test must not depend on the machine it runs on)
+                self.assertIn("Reconnect", engine_connector.ollama_status(1)["advice"])
         finally:
             for k, v in zip(("OLLAMA_URL", "HERMIT_OLLAMA_URL"), old):
                 if v is None: os.environ.pop(k, None)
