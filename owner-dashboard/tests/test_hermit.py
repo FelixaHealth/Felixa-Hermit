@@ -177,6 +177,10 @@ class Customers(T):
         self.assertEqual(self.call("POST", "/api/engine/switches", {"claude_login": "yes", "codex_login": True}, owner)[0], 400)      # real booleans only
         st, d, _ = self.call("POST", "/api/engine/switches", {"claude_login": False, "codex_login": True}, owner)
         self.assertEqual((st, d["switches"]), (200, {"claude_login": False, "codex_login": True}))
+        self.assertEqual(self.call("GET", "/api/engine", headers=owner)[1]["engines"], {"hermit": True, "phantom": True})     # Default engines: both on until the owner says otherwise
+        self.assertEqual(self.call("POST", "/api/engine/switches", {"claude_login": False, "codex_login": True, "phantom": "no"}, owner)[0], 400)
+        st, d, _ = self.call("POST", "/api/engine/switches", {"claude_login": False, "codex_login": True, "phantom": False}, owner)
+        self.assertEqual(self.call("GET", "/api/engine", headers=owner)[1]["engines"], {"hermit": True, "phantom": False})
         self.assertEqual((ec._claude_login_on(), ec._codex_login_on()), (False, True))
         os.environ["HERMIT_CLAUDE_LOGIN"] = "1"; os.environ["HERMIT_CODEX_LOGIN"] = "0"
         try: self.assertEqual((ec._claude_login_on(), ec._codex_login_on()), (False, True))                                           # the switch beats the variable
