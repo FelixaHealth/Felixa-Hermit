@@ -624,6 +624,7 @@ def create_app() -> FastAPI:
             if e["key"] == "ollama": e["tracks_models"] = {m["id"]: callers.tracks_model("ollama", m["id"], models or []) for m in (models or [])}          # the same for each model the person may choose (a bigger model than the strongest qwen2.5 stays)
             if e["key"] != "rules": e["tracks_options"] = tracks_models.options(e["key"], models or [])          # the models the person may pick for the Tracks, the suggested one first, with what was measured (tracks_models.py)
         return {
+            "families": ["hermit", *(["phantom"] if __import__("ptb_app.phantom_family", fromlist=["available"]).available() else [])],          # which engines this computer can run: Master sends Phantom only where it can run
             "engines": engines, "default_engine": default,
             "categories": categories.options(),
             "tracks": tracks.options(),

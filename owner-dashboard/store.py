@@ -662,8 +662,6 @@ def list_purchases(limit=50):
 # ---- optional add-ons: off for every organization until the owner turns them on. Environment research is billed per use: every lookup counts, whether a free or a paid source answered.
 ADDONS = ("environment", "hermit", "phantom")      # hermit and phantom are the products an organization may use (see product_on)
 PRODUCT_DEFAULT = {"hermit": True, "phantom": False}     # with no switch saved: Hermit stays on (no existing customer loses it), Phantom needs a switch or a purchase
-PRODUCT_NAME = {"hermit": "Hermit", "phantom": "Phantom"}
-FAMILY_NEEDS = {"hermit": ("hermit",), "phantom": ("phantom",), "both": ("hermit", "phantom")}
 
 def set_addon(org_id, addon, enabled):
     if addon not in ADDONS: raise ValueError("unknown add-on")
@@ -688,10 +686,10 @@ def product_on(org_id, product):
     if o and org_state(o) == "Trial": return True
     return bool(r["enabled"]) if r is not None else PRODUCT_DEFAULT[product]
 
-def family_refused(org_id, family):
-    """None when the organization may use the engine family the app asked for ("hermit", "phantom" or "both"), else the plain reason. An unknown family is Hermit."""
-    missing = [p for p in FAMILY_NEEDS.get(family, FAMILY_NEEDS["hermit"]) if not product_on(org_id, p)]
-    return None if not missing else "Your organization does not have " + " and ".join(PRODUCT_NAME[p] for p in missing) + " yet"
+def family_for(org_id):
+    """The engines Master runs for an organization: everything it owns. "both" when it has Hermit and Phantom, else the one it has, None when it has neither. The client never chooses this."""
+    h, p = product_on(org_id, "hermit"), product_on(org_id, "phantom")
+    return "both" if h and p else "hermit" if h else "phantom" if p else None
 
 def list_addons():
     with db() as c:

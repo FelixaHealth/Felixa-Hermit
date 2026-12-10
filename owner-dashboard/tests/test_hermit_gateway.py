@@ -7,6 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PW = "correct horse battery"; HOST = "app.test"
 SEEN = []                          # what the fake engine was asked: (method, path, body)
+FAMILIES = ["hermit", "phantom"]   # the engines the fake engine says it can run (/api/options)
 RESULT = {"summary": {"messages_in_scope": 12, "messages_handoff": 1, "participants": ["A", "B", "C"]}, "levels": [{"level": 1, "count": 2}, {"level": 3, "count": 1}, {"level": 4, "count": 1}],
           "talk_flow": {"exchanges": []}, "escalation": {"summary": {"highest_stage": "S2", "resolved": 1}}, "fem": {"exchange_results": []}}
 
@@ -18,7 +19,7 @@ class FakeEngine(BaseHTTPRequestHandler):
         self.send_response(code); self.send_header("Content-Type", ctype); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
     def _go(self, method):
         n = int(self.headers.get("Content-Length") or 0); body = self.rfile.read(n) if n else b""; SEEN.append((method, self.path, body)); p = self.path.split("?")[0]
-        if p == "/api/options": return self._out({"engines": [{"key": "rules", "available": True}, {"key": "ollama", "available": False}, {"key": "claude_cli", "available": True}], "patterns": [1]})
+        if p == "/api/options": return self._out({"engines": [{"key": "rules", "available": True}, {"key": "ollama", "available": False}, {"key": "claude_cli", "available": True}], "patterns": [1], "families": FAMILIES})
         if p == "/api/upload": return self._out({"upload_id": "up_user0001", "messages": 12})
         if p == "/api/analyse": return self._out({"job_id": "job_user0001"})
         if p == "/api/jobs/job_user0001": return self._out({"state": "done", "result": RESULT})
@@ -107,42 +108,39 @@ class T(unittest.TestCase):
             s, d, _ = self.call(m, p, headers=ck, body={} if m == "POST" else None); self.assertEqual((s, d["code"]), (403, "not_in_pilot"), (m, p))
         self.assertFalse([x for x in SEEN if x[1] in ("/api/secret", "/api/sources/scrape", "/api/sources/keys", "/api/ingest")])            # the engine never saw them
 
-    # ---- Master approves the engine family: Hermit, Phantom or both
-    def start(self, oid, code, family=None):
+    # ---- Master assigns the engines (the client never chooses): everything the organization owns, where the engine computer can run it
+    def start(self, code, ask=None):
         ck = self.signin(code); self.call("POST", "/api/upload", headers=ck, raw=b"--b\r\nfile\r\n--b--")
-        engine = {"key": "rules", **({"family": family} if family else {})}
-        s, d, _ = self.call("POST", "/api/analyse", {"upload_id": "up_user0001", "timeframe": {"mode": "all"}, "engine": engine}, ck)
+        engine = {"key": "rules", **({"family": ask} if ask else {})}
+        SEEN.clear(); s, d, _ = self.call("POST", "/api/analyse", {"upload_id": "up_user0001", "timeframe": {"mode": "all"}, "engine": engine}, ck)
         sent = [json.loads(b) for m, p, b in SEEN if p == "/api/analyse"]
-        return s, d, (sent[-1]["engine"] if sent else None)
+        return s, d, (sent[-1]["engine"].get("family", "hermit") if sent else None)
 
-    def test_a_trial_organization_may_use_every_engine(self):
-        oid, code = self.org("Trial Family Co", status="Trial")
-        for fam in ("hermit", "phantom", "both"):
-            SEEN.clear(); s, d, eng = self.start(oid, code, fam); self.assertEqual(s, 200, (fam, d)); self.assertEqual(eng.get("family"), None if fam == "hermit" else fam)
+    def test_master_assigns_the_engines_and_the_page_cannot_change_it(self):
+        global FAMILIES; FAMILIES = ["hermit", "phantom"]
+        oid, code = self.org("Assign Co", status="Trial")                                                    # a trial: every engine is open, so both run
+        for ask in (None, "hermit", "phantom", "both", "nonsense"): self.assertEqual(self.start(code, ask)[2], "both", ask)
+        oid, code = self.org("Paid Hermit Co", status="Active")                                              # Hermit only (Phantom is off until switched on)
+        for ask in (None, "phantom", "both"): s, d, fam = self.start(code, ask); self.assertEqual((s, fam), (200, "hermit"), ask)
+        store.set_addon(oid, "phantom", True); self.assertEqual(self.start(code, "hermit")[2], "both")      # switched on: both run, whatever the page asks
+        store.set_addon(oid, "hermit", False); self.assertEqual(self.start(code)[2], "phantom")             # Phantom only
+        store.set_addon(oid, "phantom", False); s, d, fam = self.start(code); self.assertEqual((s, d["code"], fam), (403, "not_entitled", None))   # neither: refused, the engine never saw it
 
-    def test_after_the_trial_phantom_needs_a_switch_and_hermit_stays_on(self):
-        oid, code = self.org("Paid Family Co", status="Active")
-        s, d, eng = self.start(oid, code); self.assertEqual((s, "family" in eng), (200, False))                                              # no family asked: Hermit, as before
-        for fam in ("phantom", "both"):
-            SEEN.clear(); s, d, _ = self.start(oid, code, fam); self.assertEqual((s, d["code"]), (403, "not_entitled"), fam); self.assertFalse([x for x in SEEN if x[1] == "/api/analyse"])   # the engine never saw it
-        store.set_addon(oid, "phantom", True)
-        for fam in ("phantom", "both"):
-            SEEN.clear(); s, d, eng = self.start(oid, code, fam); self.assertEqual((s, eng["family"]), (200, fam))
-        store.set_addon(oid, "hermit", False)                                                                                                  # a Phantom-only customer
-        SEEN.clear(); s, d, _ = self.start(oid, code); self.assertEqual((s, d["code"]), (403, "not_entitled"))
-        SEEN.clear(); s, d, _ = self.start(oid, code, "both"); self.assertEqual((s, d["code"]), (403, "not_entitled"))
-        SEEN.clear(); s, d, eng = self.start(oid, code, "phantom"); self.assertEqual((s, eng["family"]), (200, "phantom"))
-
-    def test_an_unknown_family_is_hermit_and_the_visitors_pick_never_beats_master(self):
-        oid, code = self.org("Odd Family Co", status="Active")
-        s, d, eng = self.start(oid, code, "nonsense"); self.assertEqual((s, "family" in eng), (200, False))
-        self.assertEqual(eng["key"], "rules")                                                                                                 # still the owner's reader
+    def test_phantom_runs_only_where_the_engine_computer_can_run_it(self):
+        global FAMILIES
+        try:
+            FAMILIES = ["hermit"]
+            oid, code = self.org("No Phantom Here Co", status="Active"); store.set_addon(oid, "phantom", True)
+            self.assertEqual(self.start(code)[2], "hermit")                                                  # owns both, the engine runs Hermit only: Hermit runs
+            store.set_addon(oid, "hermit", False); s, d, fam = self.start(code); self.assertEqual((s, d["code"], fam), (503, "engine_down", None))   # Phantom only and not available: nothing is sent
+            FAMILIES = []; self.assertEqual(engine_connector.families(), ["hermit"])                          # an engine that says nothing runs Hermit only
+        finally: FAMILIES = ["hermit", "phantom"]
 
     def test_the_products_listing_and_defaults(self):
         oid, _ = self.org("List Family Co", status="Active")
-        self.assertEqual((store.product_on(oid, "hermit"), store.product_on(oid, "phantom")), (True, False))
+        self.assertEqual((store.product_on(oid, "hermit"), store.product_on(oid, "phantom"), store.family_for(oid)), (True, False, "hermit"))
         row = [r for r in store.list_addons() if r["org_id"] == oid][0]; self.assertEqual((row["hermit"], row["phantom"]), (True, False))
-        store.set_addon(oid, "phantom", True); self.assertTrue(store.product_on(oid, "phantom"))
+        store.set_addon(oid, "phantom", True); self.assertTrue(store.product_on(oid, "phantom")); self.assertEqual(store.family_for(oid), "both")
         with self.assertRaises(ValueError): store.product_on(oid, "decipher")
 
     def test_a_read_is_counted_for_its_organization_once_and_uses_the_owners_reader(self):

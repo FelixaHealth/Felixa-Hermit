@@ -31,6 +31,12 @@ def _bridge():
     return phantom_bridge
 
 
+def available() -> bool:
+    """Whether this engine can run Phantom: switched on (HERMIT_PHANTOM=1) and the sealed copy and the bridge are installed. /api/options lists it, so Master only sends Phantom where it can run."""
+    from . import config
+    return config.phantom_enabled() and (ENGINE_DIR / "phantom" / "pipeline.py").exists() and (ENGINE_DIR / "phantom_bridge" / "host.py").exists()
+
+
 def units_of(all_msgs: Sequence[Mapping], req: Mapping) -> tuple[list[dict], int]:
     """The messages Phantom reads, in Phantom's shape, and how many the hand-off screen set aside. The same scope, turns and hand-off screen as Hermit's `start`; a message set aside is never read by Phantom either.
     A speaker is only the run-local label (P1, P2 ...), never the name in the chat."""
