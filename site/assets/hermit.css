@@ -1259,3 +1259,9 @@ dialog.gd::backdrop{background:rgba(0,0,0,.72)}
 .dc-code input{background:#0d0d10;border:1px solid #3a3626;border-radius:10px;padding:11px 13px;color:#f1e6c8;font:16px/1.2 inherit;min-width:0}
 .dc-code input:focus{outline:2px solid #FFC83A;outline-offset:1px}
 .dc-code .dc-msg{flex:1 0 100%;margin:0;font-size:14px;color:#cfc7b2}.dc-code .dc-msg.bad{color:#ff9a8a}
+
+/* buy page art */
+.price .pl-art{position:absolute;top:18px;right:18px;width:64px;height:auto;max-height:64px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 6px 14px rgba(255,154,31,.3))}
+.price h3{padding-right:76px}
+.step .ic{margin-bottom:14px}
+@media(max-width:640px){.price .pl-art{width:52px;top:14px;right:14px}.price h3{padding-right:62px}}
