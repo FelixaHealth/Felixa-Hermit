@@ -700,17 +700,39 @@ def list_addons():
 # ---- sources an organization connects for Environment Setup. The secret is stored here and never returned: lists show only that a source is connected.
 SOURCE_KINDS = ("youtube", "twitch", "reddit")
 
+# ---- API keys of the engines an organization is given (the providers of the price list). Same vault table, source ids api_<provider>; never part of SOURCE_KINDS, so no app and no customer list shows them.
+def engine_key_provider(source):
+    """The price-list provider a source id stands for (api_openai -> OpenAI), or None when it is not an engine key of a provider in the price list."""
+    if not isinstance(source, str) or not re.fullmatch(r"api_[a-z0-9]{2,20}", source): return None
+    for m in pricing()["models"].values():
+        p = str(m.get("provider") or "")
+        if p and "api_" + re.sub(r"[^a-z0-9]", "", p.lower()) == source: return p
+    return None
+
+def engine_key_source(provider):
+    return "api_" + re.sub(r"[^a-z0-9]", "", str(provider).lower())
+
+def engine_keys(org_id):
+    """For the owner only: one row per provider of the price list: whether this organization has a key (never the key)."""
+    with db() as c: got = {r["source"]: r["ts"] for r in c.execute("SELECT source, ts FROM org_sources WHERE org_id=? AND source LIKE 'api\\_%' ESCAPE '\\'", (org_id,))}
+    provs = []
+    for m in pricing()["models"].values():
+        p = str(m.get("provider") or "")
+        if p and p not in provs: provs.append(p)
+    return [{"source": engine_key_source(p), "provider": p, "connected": engine_key_source(p) in got, "since": got.get(engine_key_source(p))} for p in provs]
+
 def set_org_source(org_id, source, secret):
-    if source not in SOURCE_KINDS: raise ValueError("unknown source")
+    eng = engine_key_provider(source)
+    if source not in SOURCE_KINDS and not eng: raise ValueError("unknown source")
     secret = str(secret or "").strip()
     if not 8 <= len(secret) <= 300: raise ValueError("A key is 8 to 300 characters")
-    if source != "youtube" and not re.fullmatch(r"[^:\s]+:[^:\s]+", secret): raise ValueError("Write it as id:secret")
+    if not eng and source != "youtube" and not re.fullmatch(r"[^:\s]+:[^:\s]+", secret): raise ValueError("Write it as id:secret")
     with db() as c:
         if not c.execute("SELECT 1 FROM orgs WHERE id=?", (org_id,)).fetchone(): raise ValueError("unknown organization")
         c.execute("INSERT OR REPLACE INTO org_sources(org_id,source,secret,ts) VALUES(?,?,?,?)", (org_id, source, vault.seal(secret), int(time.time())))
 
 def remove_org_source(org_id, source):
-    if source not in SOURCE_KINDS: raise ValueError("unknown source")
+    if source not in SOURCE_KINDS and not engine_key_provider(source): raise ValueError("unknown source")
     with db() as c: c.execute("DELETE FROM org_sources WHERE org_id=? AND source=?", (org_id, source))
 
 def org_sources(org_id):
