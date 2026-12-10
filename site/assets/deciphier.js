@@ -78,15 +78,12 @@
   }
   function ask(o){
     o=o||{}; var f=screen('Ask for access'), inn=f.inn;
-    inn.appendChild(el('p','','Tell the master who you are. You get a code once they approve. Your request is for Decipher ($19.99 USD one time, or free with Hermit).'));
     var an=field(inn,'Your name','text',o.name,{max:80,auto:'name'}), ae=field(inn,'Your e-mail','email',o.email,{max:120,auto:'email'}), ao=field(inn,'Organisation','text',o.org,{max:80}), at=field(inn,'Note (optional)','text',o.note2,{max:300});
-    var m=msg(inn), row=el('div','dcm-row'), q=null;
+    var m=msg(inn), row=el('div','dcm-row');
     var go=btn('Continue','pri',function(){ var v={name:an.value.trim(),email:ae.value.trim(),org_name:ao.value.trim(),note:at.value.trim()};
       if(!v.name){ m('Write your name.',true); an.focus(); return; } if(!mailOk(v.email)){ m('Write a valid e-mail.',true); ae.focus(); return; } if(!v.org_name){ m('Write the organisation.',true); ao.focus(); return; }
-      m(''); if(q) q.remove(); q=el('div','dcm-ask'); q.setAttribute('role','alert'); q.appendChild(el('span','','Send your request for "'+v.org_name+'" to the master?'));
-      var r2=el('div','dcm-row'), y=btn('Yes, send it','pri',function(){ y.disabled=true; n2.disabled=true; m('Sending ...'); var body={name:v.name,email:v.email,org_name:v.org_name,app:'hermit',note:('Decipher request. '+v.note).trim()};
-        api('POST','request',body).then(function(r){ if(r.status===201&&r.json&&r.json.request_id){ setReq({id:r.json.request_id,secret:r.json.poll_secret,email:v.email}); wait(); return; } y.disabled=false; n2.disabled=false; q.remove(); q=null; m(r.status===429?'Too many requests. Wait a little and try again.':r.status===400?'The master did not accept these details.':r.status===0?'Cannot reach the master. Check the connection.':'That did not work (error '+r.status+').',true); }); }), n2=btn('No, go back','',function(){ q.remove(); q=null; go.focus(); });
-      r2.appendChild(y); r2.appendChild(n2); q.appendChild(r2); inn.insertBefore(q,row); y.focus(); });
+      go.disabled=true; m('Sending ...'); var body={name:v.name,email:v.email,org_name:v.org_name,app:'hermit',note:('Decipher request. '+v.note).trim()};
+      api('POST','request',body).then(function(r){ if(r.status===201&&r.json&&r.json.request_id){ setReq({id:r.json.request_id,secret:r.json.poll_secret,email:v.email}); wait(); return; } go.disabled=false; go.focus(); m(r.status===429?'Too many requests. Wait a little and try again.':r.status===400?'The master did not accept these details.':r.status===0?'Cannot reach the master. Check the connection.':'That did not work (error '+r.status+').',true); }); });
     row.appendChild(go); row.appendChild(btn('Back','',function(){ download(); })); inn.appendChild(row); noMaster(inn); an.focus();
   }
   function wait(){
