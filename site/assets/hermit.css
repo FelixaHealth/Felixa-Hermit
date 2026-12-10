@@ -1366,3 +1366,16 @@ dialog.gd::backdrop{background:rgba(0,0,0,.72)}
 @keyframes aIn62{0%,62%{opacity:0}68%,94%{opacity:1}100%{opacity:0}}
 @keyframes aOut62{0%,58%{opacity:1}64%,100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.dc-anim .a-b,.dc-anim .a-cur,.dc-anim .a-row.pick,.dc-anim .a-tg,.dc-anim .a-tg:after,.dc-anim .a-ty,.dc-anim .in40,.dc-anim .in62,.dc-anim .out62{animation:none!important}.dc-anim .in40,.dc-anim .in62{opacity:1}.dc-anim .a-cur{display:none}.dc-anim .a-ty{width:13ch}.dc-anim .a-tg{background:#34c759}.dc-anim .a-tg:after{left:21px}.dc-anim .out62{opacity:0}}
+/* Decipher guide: real screenshots with an animated cursor and ring showing where to click */
+.dc-sa{margin:12px 0 4px}.dc-sa .w{position:relative;display:inline-block;max-width:100%;line-height:0;border-radius:10px;overflow:hidden;border:1px solid #3a3320;background:#000}
+.dc-sa img{display:block;max-width:100%;height:auto;max-height:340px;width:auto}
+.dc-sa .rg{position:absolute;border:3px solid #FFC83A;border-radius:10px;box-shadow:0 0 0 4px rgba(255,200,58,.25),0 0 18px rgba(255,200,58,.7);opacity:0;animation:saRing 5s infinite;pointer-events:none}
+.dc-sa .rg.r2{animation-name:saRing2}
+.dc-sa .cu{position:absolute;width:26px;height:26px;margin:-4px 0 0 -4px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));animation:saCur 5s infinite;pointer-events:none}
+.dc-sa .cu.c3{animation-name:saCur3}
+.dc-sa figcaption{font-size:13px;color:#cfc8b2;margin-top:6px;line-height:1.4}
+@keyframes saCur{0%{left:var(--x0);top:var(--y0);opacity:0}8%{opacity:1}38%,64%{left:var(--x1);top:var(--y1);opacity:1;scale:1}42%{scale:.8}48%{scale:1}74%,100%{left:var(--x1);top:var(--y1);opacity:0}}
+@keyframes saCur3{0%{left:var(--x0);top:var(--y0);opacity:0}6%{opacity:1}24%,40%{left:var(--x1);top:var(--y1);opacity:1}64%,84%{left:var(--x2);top:var(--y2);opacity:1}94%,100%{left:var(--x2);top:var(--y2);opacity:0}}
+@keyframes saRing{0%,36%{opacity:0;transform:scale(1.15)}44%{opacity:1;transform:scale(1)}80%{opacity:1}92%,100%{opacity:0}}
+@keyframes saRing2{0%,56%{opacity:0;transform:scale(1.15)}64%{opacity:1;transform:scale(1)}88%{opacity:1}96%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.dc-sa .rg,.dc-sa .cu{animation:none!important}.dc-sa .rg{opacity:1}.dc-sa .cu{display:none}}
