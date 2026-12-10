@@ -1,14 +1,37 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Manage Access · Felixa Hermit</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="licences.css"></head>
+<title>Manage Access · Felixa Hermit</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="licences.css"><link rel="stylesheet" href="access.css"></head>
 <body>
 <header><div class="brand">Felixa Hermit</div><span class="who" id="who">Manage Access</span><a class="link" href="appdocs.html">App documentation</a><a class="link" href="./">Back to the dashboard</a></header>
 <main>
-<h1>Manage Access</h1>
-<p class="muted">Who may use the app, how much, and until when. Money is recorded by hand: charges, fees and payments. A locked licence stops new analysis; nothing is deleted.</p>
+<div class="ahead"><h1>Manage Access</h1><span id="helpslot"></span></div>
+<p class="muted">Access is managed one organization at a time. Choose an organization to change its plan, pause it, make a code or look at its devices. Money is recorded by hand; a locked licence stops new analysis and nothing is deleted.</p>
 <p id="msg" class="notice" role="status" hidden></p>
 
-<section class="card" aria-labelledby="h-set">
- <h2 id="h-set">Setup</h2>
+<section class="asec" id="a-need" aria-labelledby="h-req">
+ <h2 id="h-req">Needs you <span class="count" id="reqcount"></span></h2>
+ <p class="muted">People who asked to install the app. Approve one, choose the plan, and the code is e-mailed only when you confirm.</p>
+ <div id="reqlist" class="rows"></div>
+
+ <div id="waitcard" hidden><h3 id="h-wait">Waiting for setup <span class="count" id="waitcount"></span></h3>
+ <p class="muted">Approved, but nothing is released yet: no trial and no code until you set them up.</p>
+ <div id="waitlist" class="rows"></div>
+</div>
+</section>
+
+<section class="asec" id="a-orgs" aria-labelledby="h-org">
+ <h2 id="h-org">Organizations</h2>
+ <p class="muted">One card each. Open it to manage its access.</p>
+ <div id="orgcards" class="acards"></div>
+</section>
+
+<details class="card removed" id="removedcard" hidden>
+ <summary>Removed organisations <span class="count" id="remcount"></span></summary>
+ <p class="muted">Removed by you. They are locked for good and every device says so. The ledger, the audit log and the usage counts are kept.</p>
+ <div id="remlist" class="rows"></div>
+</details>
+
+<details class="afold" id="a-settings"><summary>Settings for new organizations</summary>
+ <h2 id="h-set" class="sr">Setup</h2>
  <label class="chk"><input type="checkbox" id="selfsignup"> Customers may set up an organisation from the app (you get a notice each time)</label>
  <label class="inl">Defaults for <select id="prod-def" aria-label="Product"></select></label>
  <form id="defengform" novalidate>
@@ -22,102 +45,26 @@
    <div class="btns"><button type="button" class="fall" data-for="deffeats" data-v="1">All on</button> <button type="button" class="fall" data-for="deffeats" data-v="0">All off</button> <button class="primary" type="submit">Save the default</button></div>
   </fieldset>
  </form>
-</section>
 
-<section class="card" aria-labelledby="h-price">
- <h2 id="h-price">Price list</h2>
+</details>
+
+<details class="afold" id="a-price"><summary>Price list on the request form</summary>
  <p class="muted">Shown to everyone on the request form. An option with no price reads "Included". New analysis is part of every plan. You set every price: nothing is filled in for you.</p>
  <form id="priceform" novalidate>
   <label class="inl">Product <select id="pl-prod" aria-label="Product"></select></label> <label class="inl">Currency <input id="pl-cur" maxlength="3" size="4" aria-label="Currency"></label>
   <div class="tablewrap"><table id="pricetable"><thead><tr><th>Option</th><th>Offered on the form</th><th>Price</th><th>Per</th></tr></thead><tbody id="pricerows"></tbody></table></div>
   <div class="btns"><button class="primary" type="submit">Save the price list</button></div>
  </form>
-</section>
 
-<section class="card" aria-labelledby="h-req">
- <h2 id="h-req">Access requests <span class="count" id="reqcount"></span></h2>
- <p class="muted">People who asked to install the app. Before the code is made you choose the reader, the functions, the caps and the fees. The code is e-mailed to them only when you confirm.</p>
- <div id="reqlist" class="rows"></div>
-</section>
-
-<section class="card" id="waitcard" aria-labelledby="h-wait" hidden>
- <h2 id="h-wait">Waiting for setup <span class="count" id="waitcount"></span></h2>
- <p class="muted">Approved, but nothing is released yet: no trial and no code until you set them up.</p>
- <div id="waitlist" class="rows"></div>
-</section>
-
-<section class="card" aria-labelledby="h-org">
- <h2 id="h-org">Organisations</h2>
- <div class="tablewrap"><table id="orgs"><thead><tr><th>Organisation</th><th>Product</th><th>State</th><th>Time left</th><th>Used (7 / 30 / 365 days)</th><th>Options</th><th>Reader</th><th>Balance</th><th>Next charge</th><th>Devices</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="orgrows"></tbody></table></div>
-</section>
-
-<details class="card removed" id="removedcard" hidden>
- <summary>Removed organisations <span class="count" id="remcount"></span></summary>
- <p class="muted">Removed by you. They are locked for good and every device says so. The ledger, the audit log and the usage counts are kept.</p>
- <div id="remlist" class="rows"></div>
 </details>
 
-<section class="card" id="detail" aria-labelledby="h-det" hidden>
- <h2 id="h-det">Organisation</h2>
- <form id="editform" novalidate>
-  <div class="grid">
-   <label>Trial ends<input type="date" id="f-trial"></label>
-   <label>Paid until<input type="date" id="f-paid"></label>
-   <label>Analyses per 7 days<input type="number" min="0" id="f-lw" placeholder="no cap"></label>
-   <label>Analyses per 30 days<input type="number" min="0" id="f-lm" placeholder="no cap"></label>
-   <label>Analyses per 365 days<input type="number" min="0" id="f-ly" placeholder="no cap"></label>
-   <label>Price<input type="number" min="0" step="0.01" id="f-price"></label>
-   <label>Per<select id="f-period"><option value="">not set</option><option value="month">every 30 days</option><option value="days60">every 60 days</option><option value="days90">every 90 days</option><option value="months6">every 6 months</option><option value="year">year</option><option value="once">once</option></select></label>
-   <label>Currency<input id="f-cur" maxlength="3" size="4"></label>
-   <label>Next charge<input type="date" id="f-next"></label>
-   <label>Reader<select id="f-engine"></select></label>
-  </div>
-  <label>How to pay (shown to the customer on the locked screen)<textarea id="f-note" rows="3" maxlength="500"></textarea></label>
-  <label class="chk"><input type="checkbox" id="f-susp"> Suspended (locks the licence now)</label>
-  <div class="btns"><button class="primary" type="submit" id="save">Save changes</button> <button type="button" id="plus7">Extend trial by 7 days</button> <button type="button" id="closedet">Close</button></div>
- </form>
-
- <form id="featform" novalidate>
-  <fieldset class="feat"><legend>Options this organisation may use</legend>
-   <p class="muted">An option that is off is hidden in the app and cannot be opened. The app learns of a change at its next licence check (within an hour, sooner when the app is opened) and the change reaches every device of the organisation. Nothing is deleted.</p>
-   <div class="feats" id="feats"></div>
-   <div class="btns"><button type="button" class="fall" data-for="feats" data-v="1">All on</button> <button type="button" class="fall" data-for="feats" data-v="0">All off</button> <button class="primary" type="submit" id="savefeat">Save options</button></div>
-  </fieldset>
- </form>
-
- <h3>Record money</h3>
- <form id="ledgerform" novalidate>
-  <div class="grid">
-   <label>Kind<select id="l-kind"><option value="charge">Charge (invoice)</option><option value="fee">Extra fee</option><option value="payment">Payment received</option></select></label>
-   <label>Amount<input type="number" min="0.01" step="0.01" id="l-amt" required></label>
-   <label>Label<input id="l-label" maxlength="120" required></label>
-   <label>Extend paid time by (days, payments only)<input type="number" min="1" id="l-days"></label>
-   <label>Set next charge<input type="date" id="l-next"></label>
-  </div>
-  <div class="btns"><button class="primary" type="submit">Record</button></div>
- </form>
- <div class="tablewrap"><table><thead><tr><th>Date</th><th>Kind</th><th>Amount</th><th>Label</th><th>By</th></tr></thead><tbody id="ledgerrows"></tbody></table></div>
- <p class="muted">The ledger cannot be edited. A mistake is corrected by a new opposite entry.</p>
-
- <h3>Devices and codes</h3>
- <div class="btns"><button type="button" id="mkcode">Make an activation code</button></div>
- <p id="codeout" class="codeout" hidden></p>
- <div id="devrows" class="rows"></div>
-
- <div class="dangerzone" id="rmzone">
-  <h3>Remove organisation</h3>
-  <p class="muted" id="rm-info">Only you can remove an organisation. It locks for good: every device shows "This organisation was removed.", the activation codes are deleted and it moves to Removed organisations. The ledger, the audit log and the usage counts are kept.</p>
-  <div class="btns"><button type="button" class="danger" id="rmorg">Remove organisation</button></div>
- </div>
-</section>
-
-<section class="card" aria-labelledby="h-ev">
- <h2 id="h-ev">Events <span class="count" id="evcount"></span></h2>
+<details class="afold" id="a-events"><summary>Events <span class="count" id="evcount"></span></summary>
+ <h2 id="h-ev" class="sr">Events</h2>
  <div class="btns"><button type="button" id="readall">Mark all as read</button></div>
  <div id="evrows" class="rows"></div>
-</section>
-</main>
 
+</details>
+</main>
 <dialog id="setupdlg" aria-labelledby="sd-h">
  <form id="setupform" novalidate>
   <h2 id="sd-h">Set up access</h2>
@@ -147,4 +94,4 @@
   </div>
  </form>
 </dialog>
-<script src="licences.js"></script></body></html>
+<script src="accesshelp.js"></script><script src="licences.js"></script></body></html>
