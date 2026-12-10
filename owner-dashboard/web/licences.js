@@ -1,7 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 let PRICES = {}, PRODUCTS = { hermit: { name: 'Felixa Hermit', feature_keys: [], engine_keys: [], default_features: {}, default_engine: 'claude_login' } };
-let ORGS = [], CUR = null, SELF = true, DLIM = [null, null, null], DTRIAL = 14, SETUP = null;
+let ORGS = [], CUR = null, SELF = true, DLIM = [null, null, null], DTRIAL = 14, SETUP = null, REQS = [];
 const ENGINES = [['claude_login', 'Claude login (inside claude.ai)'], ['engine', 'Hermit engine'], ['engine_claude', 'Hermit engine and Claude login'], ['claude', 'Claude key (cloud reader)'], ['local', 'Reader on the Phantom server']];
 const ENAME = Object.fromEntries(ENGINES);
 const pk = p => PRODUCTS[p] || PRODUCTS.hermit;                       // one product's keys and defaults, as the master sends them
@@ -13,7 +13,9 @@ const FLABEL = { analysis: 'New analysis', upload: 'Upload chats and screenshots
 const feats = p => pk(p).feature_keys.map(k => [k, FLABEL[k] || k]);      // the switches of one product
 const isOn = (f, k) => f[k] !== false;                                // every switch is on unless it says false
 const priceOf = p => PRICES[p] || { currency: 'USD', items: [] };
-const PERWORD = { month: 'per month', year: 'per year', once: 'one time' };
+const PERWORD = { month: 'per month', year: 'per year', once: 'one time', days60: 'every 60 days', days90: 'every 90 days', months6: 'every 6 months' };
+const PLANWORD = { trial: 'Trial', days30: 'Billing every 30 days', days60: 'Billing every 60 days', days90: 'Billing every 90 days', months6: 'Billing every 6 months', year: 'Billing every year', once: 'One time use (1 analysis, valid 30 days)' };
+const PLANDAYS = { days30: 30, days60: 60, days90: 90, months6: 182, year: 365, once: 30 }, PLANPER = { days30: 'month', days60: 'days60', days90: 'days90', months6: 'months6', year: 'year', once: 'once' };
 const optLabel = (k, p) => (priceOf(p).items.find(i => i.key === k) || {}).label || FLABEL[k] || k;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const day = s => s ? new Date(s * 1000).toISOString().slice(0, 10) : '';
@@ -206,7 +208,7 @@ function openSetup(mode, ref) {
   $('sd-h').textContent = 'Set up access · ' + pname(product);
   $('sd-who').textContent = mode === 'request' ? ref.name + ' · ' + ref.org_name + ' · the code goes to ' + ref.email : org.org_name + ' · the code goes to ' + (ref.request_email || org.contact_email || 'nobody (no address on file)');
   $('sd-engine').value = org ? org.engine : pk(product).default_engine;
-  $('sd-trial').value = DTRIAL;
+  $('sd-trial').value = DTRIAL; $('sd-plan').value = 'trial';
   const lim = org ? org.limits : { week: DLIM[0], month: DLIM[1], year: DLIM[2] };
   $('sd-lw').value = lim.week ?? ''; $('sd-lm').value = lim.month ?? ''; $('sd-ly').value = lim.year ?? '';
   $('sd-price').value = org && org.price_cents ? (org.price_cents / 100).toFixed(2) : ''; $('sd-period').value = org ? (org.price_period || '') : ''; $('sd-cur').value = org ? org.currency : (priceOf(product).currency || 'USD');
@@ -223,23 +225,29 @@ function openSetup(mode, ref) {
   $('sd-asked').hidden = !note.length; $('sd-asked').textContent = note.join(' ');
   const hint = $('sd-hint'), hh = !!(req && req.price_hint_cents != null); hint.hidden = !hh; hint.textContent = hh ? 'Price list total for what was asked: ' + hintTotal(req) + '. Not filled in: you set the price.' : '';
   if (!$('sd-price').value) $('sd-cur').value = priceOf(product).currency || 'USD';
-  $('sd-later').hidden = mode !== 'request';
+  $('sd-later').hidden = mode !== 'request'; planChanged();
   if (!dlg.open) dlg.showModal();
 }
+function planChanged() {
+  // a billing plan or one time use grants its first period at approval and has no trial; its billing period is set by the plan
+  const p = $('sd-plan').value, trial = p === 'trial'; $('sd-trial-l').hidden = !trial; $('sd-period').disabled = !trial; if (!trial) $('sd-period').value = PLANPER[p];
+  for (const id of ['sd-lw', 'sd-lm', 'sd-ly']) { $(id).disabled = p === 'once'; if (p === 'once') $(id).value = 1; }
+}
+$('sd-plan').addEventListener('change', planChanged);
 function readSetup() {
-  return { engine: $('sd-engine').value, features: readFeats('sd-feats'), limits: { week: num($('sd-lw').value), month: num($('sd-lm').value), year: num($('sd-ly').value) },
+  return { plan: $('sd-plan').value, engine: $('sd-engine').value, features: readFeats('sd-feats'), limits: { week: num($('sd-lw').value), month: num($('sd-lm').value), year: num($('sd-ly').value) },
     trial_days: num($('sd-trial').value) || DTRIAL, price_cents: cents($('sd-price').value) || 0, price_period: $('sd-period').value || null, currency: $('sd-cur').value || 'USD', pay_note: $('sd-note').value };
 }
 function setupSummary(s, product) {
   const off = offList(s.features, product), cap = v => (v == null ? 'no cap' : v);
   return 'Reader: ' + (ENAME[s.engine] || s.engine) + '\nFunctions: ' + (off.length ? 'all except ' + off.join(', ') : 'all') + '\nAnalyses per 7 / 30 / 365 days: ' + cap(s.limits.week) + ' / ' + cap(s.limits.month) + ' / ' + cap(s.limits.year)
-    + '\nTrial: ' + s.trial_days + ' days from now' + (s.price_cents ? '\nPrice: ' + money(s.price_cents, s.currency) + (s.price_period ? ' per ' + s.price_period : '') : '');
+    + '\nPlan: ' + PLANWORD[s.plan] + (s.plan === 'trial' ? ', ' + s.trial_days + ' days from now' : ', access for ' + PLANDAYS[s.plan] + ' days from now') + (s.price_cents ? '\nPrice: ' + money(s.price_cents, s.currency) + ' ' + (PERWORD[s.price_period] || '') : '');
 }
 $('sd-cancel').addEventListener('click', () => $('setupdlg').close());
 $('setupform').addEventListener('submit', ev => {
   ev.preventDefault(); if (!SETUP) return;
   const later = ev.submitter && ev.submitter.value === 'later', { mode, ref, product } = SETUP, s = readSetup();
-  if (!Number.isInteger(s.trial_days) || s.trial_days < 1 || s.trial_days > 3650) { say('Trial days must be a whole number from 1 to 3650.', true); return; }
+  if (s.plan === 'trial' && (!Number.isInteger(s.trial_days) || s.trial_days < 1 || s.trial_days > 3650)) { say('Trial days must be a whole number from 1 to 3650.', true); return; }
   if (mode === 'request') {
     const who = ref.name + ' <' + ref.email + '>';
     if (later) {
@@ -319,12 +327,14 @@ async function loadAll() {
   fillProducts('prod-def'); fillProducts('pl-prod'); renderPriceList();
   ORGS = o.orgs; SELF = o.self_signup; $('selfsignup').checked = SELF;
   DLIM = o.default_limits || [null, null, null]; DTRIAL = o.trial_days || 14; drawDefaults();
-  renderOrgs(); renderRequests(r.requests); renderWaiting(r.requests); renderEvents(e);
+  REQS = r.requests; renderOrgs(); renderRequests(r.requests); renderWaiting(r.requests); renderEvents(e);
   if (CUR && ORGS.some(x => x.org_id === CUR) && !$('detail').hidden) { const keep = CUR; await openOrg(keep); }
 }
 function openFromLink() {
   // A button in a notice e-mail opens this page at ?org=ID (the organisation's detail) or ?req=ID (the access request).
-  const q = new URLSearchParams(location.search), org = q.get('org'), req = q.get('req');
+  const q = new URLSearchParams(location.search), org = q.get('org'), req = q.get('req'), setup = q.get('setup');
+  const so = setup && ORGS.find(x => x.org_id === setup && x.setup === 'pending');             // the Manage Access folder of an organisation opens the setup dialog here
+  if (so) { const rq = (REQS || []).find(r => r.org_id === so.org_id && r.status === 'reviewing'); openSetup('org', { ...so, request_email: rq ? rq.email : '', request: rq || null }); history.replaceState(null, '', location.pathname); return; }
   if (org && ORGS.some(x => x.org_id === org)) { openOrg(org).then(() => $('detail').scrollIntoView({ behavior: 'smooth' })); }
   else if (org) say('This organisation is no longer on the list.', true);
   if (req) { const row = document.getElementById('req-' + req); if (row) { row.classList.add('hl'); row.scrollIntoView({ behavior: 'smooth', block: 'center' }); } else say('This request is no longer on the list.', true); }

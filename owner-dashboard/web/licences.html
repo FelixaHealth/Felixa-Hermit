@@ -1,9 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Licences · Felixa Hermit</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="licences.css"></head>
+<title>Manage Access · Felixa Hermit</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="licences.css"></head>
 <body>
-<header><div class="brand">Felixa Hermit</div><span class="who" id="who">Licences</span><a class="link" href="appdocs.html">App documentation</a><a class="link" href="./">Back to the dashboard</a></header>
+<header><div class="brand">Felixa Hermit</div><span class="who" id="who">Manage Access</span><a class="link" href="appdocs.html">App documentation</a><a class="link" href="./">Back to the dashboard</a></header>
 <main>
-<h1>Licences</h1>
+<h1>Manage Access</h1>
 <p class="muted">Who may use the app, how much, and until when. Money is recorded by hand: charges, fees and payments. A locked licence stops new analysis; nothing is deleted.</p>
 <p id="msg" class="notice" role="status" hidden></p>
 
@@ -67,7 +67,7 @@
    <label>Analyses per 30 days<input type="number" min="0" id="f-lm" placeholder="no cap"></label>
    <label>Analyses per 365 days<input type="number" min="0" id="f-ly" placeholder="no cap"></label>
    <label>Price<input type="number" min="0" step="0.01" id="f-price"></label>
-   <label>Per<select id="f-period"><option value="">not set</option><option value="month">month</option><option value="year">year</option><option value="once">once</option></select></label>
+   <label>Per<select id="f-period"><option value="">not set</option><option value="month">every 30 days</option><option value="days60">every 60 days</option><option value="days90">every 90 days</option><option value="months6">every 6 months</option><option value="year">year</option><option value="once">once</option></select></label>
    <label>Currency<input id="f-cur" maxlength="3" size="4"></label>
    <label>Next charge<input type="date" id="f-next"></label>
    <label>Reader<select id="f-engine"></select></label>
@@ -123,13 +123,14 @@
   <h2 id="sd-h">Set up access</h2>
   <p class="muted" id="sd-who"></p>
   <div class="grid">
+   <label>Plan<select id="sd-plan"><option value="trial">Trial</option><option value="days30">Billing every 30 days</option><option value="days60">Billing every 60 days</option><option value="days90">Billing every 90 days</option><option value="months6">Billing every 6 months</option><option value="year">Billing every year</option><option value="once">One time use</option></select></label>
    <label>Reader<select id="sd-engine"></select></label>
-   <label>Trial days<input type="number" min="1" max="3650" id="sd-trial"></label>
+   <label id="sd-trial-l">Trial days<input type="number" min="1" max="3650" id="sd-trial"></label>
    <label>Analyses per 7 days<input type="number" min="0" id="sd-lw" placeholder="no cap"></label>
    <label>Analyses per 30 days<input type="number" min="0" id="sd-lm" placeholder="no cap"></label>
    <label>Analyses per 365 days<input type="number" min="0" id="sd-ly" placeholder="no cap"></label>
    <label>Price<input type="number" min="0" step="0.01" id="sd-price"></label>
-   <label>Per<select id="sd-period"><option value="">not set</option><option value="month">month</option><option value="year">year</option><option value="once">once</option></select></label>
+   <label>Per<select id="sd-period"><option value="">not set</option><option value="month">every 30 days</option><option value="days60">every 60 days</option><option value="days90">every 90 days</option><option value="months6">every 6 months</option><option value="year">year</option><option value="once">once</option></select></label>
    <label>Currency<input id="sd-cur" maxlength="3" size="4"></label>
   </div>
   <p class="muted" id="sd-hint" hidden></p>
