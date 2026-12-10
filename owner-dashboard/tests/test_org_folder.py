@@ -50,6 +50,18 @@ class OrgFolder(Base):
         self.assertIn("function decorateOrgs", js); self.assertIn("'Monthly fee'", js)
         self.assertIn("data-id", read("app.js")); self.assertIn("orgs-rendered", read("app.js"))
 
+    def test_new_organization_is_made_from_the_organizations_menu_the_audit_log_is_folded_and_the_switches_are_on_the_engine_page(self):
+        idx, js, menu, om = read("index.html"), read("master.js"), read("sidemenu.js"), read("orgmenu.js")
+        self.assertNotIn('id="newo"', idx); self.assertNotIn("no-add", js); self.assertNotIn("$('newo')", js)
+        self.assertIn("+ New organization", om); self.assertIn('"api/orgs"', om); self.assertIn("organization.html?org=", om); self.assertIn("#products", om)
+        self.assertRegex(idx, r'<details class="card" id="audit"')
+        v = idx[idx.index('id="v-engine"'):idx.index('id="v-models"')]
+        for here in ('id="readers"', 'id="swClaude"', 'id="swCodex"', 'id="enginelist"', 'id="plist"', 'id="c-model"'):
+            self.assertIn(here, v, here)
+        self.assertNotIn('id="readers"', idx[:idx.index('id="v-engine"')])
+        self.assertIn('["engine", "Engine"', menu); self.assertIn("function engines()", js); self.assertIn("engine: 'v-engine'", js)
+        self.assertNotIn("'/api/engine/switches'", read("app.js"))
+
     def test_the_organizations_button_is_loaded_on_the_home_and_the_folder_page(self):
         self.assertIn('src="orgmenu.js"', read("index.html")); self.assertIn('src="orgmenu.js"', read("organization.html"))
         js = read("orgmenu.js")
