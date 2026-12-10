@@ -1,5 +1,5 @@
 // Checks the Phantom page of hermit-app/index.html in Chromium: no Phantom item without result.phantom, the item and page with it, a plain message when Phantom failed,
-// no Heated language card (Hermit's FEM is the only escalation reading), and no script errors.
+// the Heated language card shows with the other measures (labelled as the community reading, apart from Hermit's FEM), and no script errors.
 // Run: node hermit-app/checks/phantom_page_check.js   (needs Playwright; prints one JSON line and exits 1 on a failed check)
 const { chromium } = require('playwright'); const path = require('path');
 const FILE = 'file://' + path.join(__dirname, '..', 'index.html');
@@ -25,7 +25,7 @@ const PHANTOM = { status: 'complete', message: 'ok', read: 12, set_aside: 1, rea
   ok(await pg.locator('#phantom').isVisible() && await pg.locator('main > section:not(.hide)').count() === 1, 'the page opens alone');
   ok((await pg.locator('#phantom .ph-big').first().textContent()) === '58', 'the health score shows');
   const text = await pg.locator('#phantom').textContent();
-  ok(!/Heated language/i.test(text), 'no Heated language card'); ok(/Conflict/.test(text) && /Courteous/.test(text) && /Some messages showed conflict/.test(text) && /Rude/.test(text), 'cards, alerts, badges and signals show');
+  ok(/Heated language/.test(text) && /escalation stages of single conversations \(FEM\)/.test(text), 'the Heated language card shows, labelled apart from FEM'); ok(/Conflict/.test(text) && /Courteous/.test(text) && /Some messages showed conflict/.test(text) && /Rude/.test(text), 'cards, alerts, badges and signals show');
   await pg.evaluate(() => window.setPatternResult({ ...window.__d, phantom: { status: 'failed', message: 'Phantom stopped.' } }, { source: 'test' }, []));
   ok((await pg.locator('#ph-body').textContent()).includes('Phantom stopped.'), 'a failed Phantom run says why');
   await pg.evaluate(() => window.setPatternResult(window.__d, { source: 'test' }, []));
