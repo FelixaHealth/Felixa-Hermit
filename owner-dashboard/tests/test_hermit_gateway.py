@@ -23,6 +23,8 @@ class FakeEngine(BaseHTTPRequestHandler):
         if p == "/api/upload": return self._out({"upload_id": "up_user0001", "messages": 12})
         if p == "/api/analyse": return self._out({"job_id": "job_user0001"})
         if p == "/api/jobs/job_user0001": return self._out({"state": "done", "result": RESULT})
+        if p.startswith("/api/jobs/job_user0001/phantom/"): return self._out(b"<html>a Phantom page</html>", ctype="text/html")
+        if p.startswith("/phantom-static/"): return self._out(b"body{}", ctype="text/css")
         if p == "/api/jobs/job_src00001": return self._out({"state": "done", "result": RESULT})
         if p == "/api/uploads/up_user0001/messages": return self._out({"messages": [{"n": 1}]})
         if p == "/api/uploads/up_user0001": return self._out({"ok": True})
@@ -142,6 +144,19 @@ class T(unittest.TestCase):
         row = [r for r in store.list_addons() if r["org_id"] == oid][0]; self.assertEqual((row["hermit"], row["phantom"]), (True, False))
         store.set_addon(oid, "phantom", True); self.assertTrue(store.product_on(oid, "phantom")); self.assertEqual(store.family_for(oid), "both")
         with self.assertRaises(ValueError): store.product_on(oid, "decipher")
+
+    def test_phantoms_pages_of_a_job_reach_only_the_organization_that_made_it(self):
+        oid, code = self.org("Pages Co", status="Active"); ck = self.signin(code); oid2, code2 = self.org("Other Pages Co", status="Active"); ck2 = self.signin(code2)
+        self.call("POST", "/api/upload", headers=ck, raw=b"--b\r\nfile\r\n--b--")
+        s, d, _ = self.call("POST", "/api/analyse", {"upload_id": "up_user0001", "timeframe": {"mode": "all"}, "engine": {"key": "rules"}}, ck); self.assertEqual(s, 200, d)   # the job is now this organization's
+        s, d, _ = self.call("GET", "/api/jobs/job_user0001/phantom/results", headers=ck); self.assertEqual((s, d), (200, "<html>a Phantom page</html>") if isinstance(d, str) else (200, d))
+        self.assertEqual(self.call("GET", "/api/jobs/job_user0001/phantom/results/health", headers=ck)[0], 200)
+        self.assertEqual(self.call("GET", "/api/jobs/job_user0001/phantom/results", headers=ck2)[0], 404)                 # another organization cannot read it
+        self.assertEqual(self.call("GET", "/api/jobs/job_user0001/phantom/results", headers={})[0], 401)                    # nor can anyone without the access code
+        for bad in ("/api/jobs/job_user0001/phantom/../secret", "/api/jobs/job_user0001/phantom/a%2e%2e/b"):
+            self.assertNotEqual(self.call("GET", bad, headers=ck)[0], 200, bad)
+        self.assertEqual(self.call("POST", "/api/jobs/job_user0001/phantom/results", {}, ck)[0], 403)                      # reading only
+        self.assertEqual(self.call("GET", "/phantom-static/style.css", headers=ck)[0], 200)                               # Phantom's own styles come with the app's files
 
     def test_a_read_is_counted_for_its_organization_once_and_uses_the_owners_reader(self):
         oid, code = self.org("Count Co"); ck = self.signin(code)

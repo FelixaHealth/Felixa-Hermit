@@ -505,6 +505,10 @@ def handle(h):
     if m and method == "GET":
         if not _owns(org, m.group(1)): return _msg(h, 404, "not_found", "There is no such job.")
         return _proxy(h, "GET", target, None, lambda st, d: _count(org, m.group(1), st, d))
+    m = re.fullmatch(rf"/api/jobs/({ID})/phantom/([A-Za-z0-9_/-]{{0,80}})", p)               # Phantom's own result pages of a job (the engine draws them; the frame in the app shows them): only for the organization that made the job
+    if m and method == "GET":
+        if not _owns(org, m.group(1)): return _msg(h, 404, "not_found", "There is no such job.")
+        return _proxy(h, "GET", target)
     m = re.fullmatch(rf"/api/uploads/({ID})(/messages)?", p)
     if m and ((method == "GET" and m.group(2)) or (method == "DELETE" and not m.group(2))):
         if not _owns(org, m.group(1)): return _msg(h, 404, "not_found", "There is no such upload.")
