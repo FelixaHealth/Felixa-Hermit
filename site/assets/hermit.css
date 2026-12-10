@@ -1339,3 +1339,30 @@ dialog.gd::backdrop{background:rgba(0,0,0,.72)}
 @keyframes dcOk{0%,62%{opacity:0}75%,92%{opacity:1}100%{opacity:0}}
 @media(max-width:520px){.dc-anim{--dx:150px}}@media(min-width:521px){.dc-anim{--dx:230px}}
 @media(prefers-reduced-motion:reduce){.dc-anim .ic,.dc-anim .cur{animation:none}.dc-anim .ok{animation:none;opacity:1}}
+/* Decipher guide: step animations (drawn illustrations, one 6s loop) */
+.dc-anim .bar em{margin-left:auto;font-style:normal;font-size:11px;color:#8d8d96}
+.dc-anim .a{position:absolute;box-sizing:border-box;font-size:13px;color:#e8e8ec;white-space:nowrap}
+.dc-anim .a-b{padding:8px 16px;border-radius:999px;background:#2c2c32;border:1.5px solid #4a4a52;font-weight:700;animation:aHl 6s infinite}
+.dc-anim .a-b.gold{background:linear-gradient(180deg,#ffc83a,#e08a00);color:#2a1600;border-color:#C66B04}
+.dc-anim .a-card{padding:12px 16px;border-radius:12px;background:#1d1d22;border:1px solid #3d3d46;text-align:center;line-height:1.45}
+.dc-anim .a-ok{color:#7ee08a;font-weight:700}
+.dc-anim .a-cur{width:22px;height:22px;z-index:5;animation:aCur 6s infinite}
+.dc-anim .a-cur svg{width:22px;height:22px;display:block}
+.dc-anim .a-row{padding:7px 12px;border-radius:8px;background:#1d1d22;border:1px solid #33333b}
+.dc-anim .a-row.pick{animation:aPick 6s infinite}
+.dc-anim .a-tg{width:44px;height:26px;border-radius:13px;background:#55555d;animation:aTg 6s infinite}
+.dc-anim .a-tg:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;animation:aKn 6s infinite}
+.dc-anim .a-ty{overflow:hidden;display:inline-block;vertical-align:bottom;width:0;animation:aTy 6s steps(12,end) infinite;letter-spacing:.1em}
+.dc-anim .a-ln{height:7px;border-radius:4px;background:#3a3a44}
+.dc-anim .in40{opacity:0;animation:aIn40 6s infinite}.dc-anim .in62{opacity:0;animation:aIn62 6s infinite}
+.dc-anim .out62{animation:aOut62 6s infinite}
+@keyframes aCur{0%{left:var(--x0);top:var(--y0);opacity:0}8%{opacity:1}34%,60%{left:var(--x1);top:var(--y1);opacity:1}70%,100%{left:var(--x1);top:var(--y1);opacity:0}}
+@keyframes aHl{0%,34%{filter:none;scale:1}38%{filter:brightness(1.5);scale:.95}46%,100%{filter:none;scale:1}}
+@keyframes aPick{0%,34%{background:#1d1d22;border-color:#33333b}40%,92%{background:#4a3a12;border-color:#E2B65A}100%{background:#1d1d22}}
+@keyframes aTg{0%,36%{background:#55555d}42%,92%{background:#34c759}100%{background:#55555d}}
+@keyframes aKn{0%,36%{left:3px}42%,92%{left:21px}100%{left:3px}}
+@keyframes aTy{0%,8%{width:0}30%,92%{width:13ch}100%{width:0}}
+@keyframes aIn40{0%,40%{opacity:0}46%,92%{opacity:1}100%{opacity:0}}
+@keyframes aIn62{0%,62%{opacity:0}68%,94%{opacity:1}100%{opacity:0}}
+@keyframes aOut62{0%,58%{opacity:1}64%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.dc-anim .a-b,.dc-anim .a-cur,.dc-anim .a-row.pick,.dc-anim .a-tg,.dc-anim .a-tg:after,.dc-anim .a-ty,.dc-anim .in40,.dc-anim .in62,.dc-anim .out62{animation:none!important}.dc-anim .in40,.dc-anim .in62{opacity:1}.dc-anim .a-cur{display:none}.dc-anim .a-ty{width:13ch}.dc-anim .a-tg{background:#34c759}.dc-anim .a-tg:after{left:21px}.dc-anim .out62{opacity:0}}
