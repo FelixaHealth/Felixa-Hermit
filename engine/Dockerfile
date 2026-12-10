@@ -3,8 +3,12 @@
 FROM python:3.12-slim
 WORKDIR /app
 COPY engine/requirements.txt /app/
-RUN pip install --no-cache-dir -r requirements.txt
+COPY engine/phantom/requirements.txt /app/phantom-requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt -r phantom-requirements.txt
 COPY engine/server /app/server
+# The Phantom engine (sealed copy of the Phantom app + its bridge). Set HERMIT_PHANTOM=1 to switch it on; Master decides which organizations may use it.
+COPY engine/phantom /app/phantom
+COPY engine/phantom_bridge /app/phantom_bridge
 COPY hermit-app /app/hermit-app
 RUN useradd -r -u 10002 hermit-engine && mkdir -p /data && chown hermit-engine /data
 USER hermit-engine
