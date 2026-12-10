@@ -1253,3 +1253,9 @@ dialog.gd::backdrop{background:rgba(0,0,0,.72)}
 .gd-box{border:1px solid rgba(226,182,90,.45);border-radius:20px;background:#0b0a0e;overflow:hidden}
 .gd-box .gd-n .btn[disabled]{opacity:.45;cursor:not-allowed}
 .gd-b kbd{border:1px solid var(--line2);border-radius:6px;padding:1px 6px;font-size:.9em}
+
+.dc-code{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin:12px 0 4px;max-width:460px}
+.dc-code label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;flex:1 1 200px}
+.dc-code input{background:#0d0d10;border:1px solid #3a3626;border-radius:10px;padding:11px 13px;color:#f1e6c8;font:16px/1.2 inherit;min-width:0}
+.dc-code input:focus{outline:2px solid #FFC83A;outline-offset:1px}
+.dc-code .dc-msg{flex:1 0 100%;margin:0;font-size:14px;color:#cfc7b2}.dc-code .dc-msg.bad{color:#ff9a8a}
