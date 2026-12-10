@@ -47,7 +47,7 @@
   function build() {
     const owner = !!(me && (me.is_owner || me.owner)), teacher = !!(me && me.teacher);
     const groups = [];
-    if (owner) groups.push({ k: "master", label: "Master", icon: "master-dial.png", href: "./", items: [["master", "Master", "./#master", ICON.master], ["price", "Price", "./#price", ICON.price], ["models", "Models", "./#models", ICON.chip], ["distribution", "Distribution", "./#distribution", ICON.down]] });
+    if (owner) groups.push({ k: "master", label: "Master", icon: "master-dial.png", href: "./", home: "./#master", items: [["price", "Price", "./#price", ICON.price], ["models", "Models", "./#models", ICON.chip], ["distribution", "Distribution", "./#distribution", ICON.down]] });
     else groups.push({ k: "master", label: "Dashboard", icon: ICON.master, href: "./", items: [] });
     if (owner) groups.push({ k: "hermit", label: "Hermit", icon: "hermit-emblem.png", href: "./#app-hermit", items: [] }, { k: "phantom", label: "Felixa Phantom", icon: "phantom-icon.png", href: "./#app-phantom", items: [] });      // each customer app sits at the same level as the Training Lab; Hermit opens as an organization, Felixa Phantom is not online yet
     if (owner) groups.push({ k: "keys", label: "Keys", icon: ICON.key, href: "keys.html", items: [] });
@@ -62,11 +62,11 @@
     aside.append(el("div", { class: "hsm-top" }, (here().page === "lab" ? el("img", { src: "icons/teach-192.png", alt: "", width: "38", height: "38", class: "hsm-logo round" }) : el("img", { src: "master-dial.png", alt: "", width: "38", height: "38", class: "hsm-logo round" })), el("span", { class: "hsm-brand" }, el("small", {}, "Felixa"), el("b", {}, here().page === "lab" ? "Training Lab" : "Master")), fold));
 
     const ul = el("ul", {}), nav = el("nav", { class: "hsm-nav", id: "hsm-nav", "aria-label": "Main" }, ul);
-    const mkGroup = (id, label, icon, items, href) => {
+    const mkGroup = (id, label, icon, items, href, home) => {
       const li = el("li", { "data-g": id });
       if (!items.length && href) { li.append(el("a", { class: "hsm-i", href, "data-k": id, title: label }, ico(icon, "ic"), el("span", { class: "tx" }, label))); ul.append(li); return; }
       const sid = "hsm-g-" + id, open = groupsOpen[id] === true;
-      const b = el("button", { class: "hsm-i", type: "button", "aria-expanded": String(open), "aria-controls": sid, title: label, "data-g": id }, ico(icon, "ic"), el("span", { class: "tx" }, label), svg(ICON.chev, "chev"));
+      const b = el("button", { class: "hsm-i", type: "button", "aria-expanded": String(open), "aria-controls": sid, title: label, "data-g": id, "data-home": home || false }, ico(icon, "ic"), el("span", { class: "tx" }, label), svg(ICON.chev, "chev"));
       const sub = el("ul", { class: "hsm-sub", id: sid }); if (!open) sub.hidden = true;
       for (const it of items) {
         if (it.act) sub.append(el("li", {}, el("button", { class: "hsm-i", type: "button", "data-act": it.act }, svg(it.icon, "ic"), el("span", { class: "tx" }, it.label))));
@@ -74,7 +74,7 @@
       }
       li.append(b, sub); ul.append(li);
     };
-    for (const g of groups) mkGroup(g.k, g.label, g.icon, g.items, g.href);
+    for (const g of groups) mkGroup(g.k, g.label, g.icon, g.items, g.href, g.home);
     mkGroup("settings", "Settings", ICON.gear, [{ act: "face", icon: ICON.key, label: "Face ID login" }, { act: "pw", icon: ICON.key, label: "Change password" }, { act: "out", icon: ICON.out, label: "Sign out" }]);
     aside.append(nav);
     if (me && me.email) aside.append(el("div", { class: "hsm-who", title: me.email }, me.email));
@@ -89,6 +89,7 @@
     const want = h.page === "master" && h.hash.startsWith("app-") ? h.hash.slice(4) : h.page === "lab" ? (RESULTS.includes(h.hash) ? "lab:dashboard" : h.hash === "play" ? "lab:play" : h.hash === "rate" ? "lab:rate" : h.hash === "data" ? "lab:data" : "lab:overview")
       : h.page === "master" ? "master:" + (["price", "models", "distribution"].includes(h.hash) ? h.hash : "master") : "";
     let a = want && menu.querySelector(`a[data-k="${want}"]`);
+    if (!a && want === "master:master") { const gb = menu.querySelector('li[data-g="master"] > button.hsm-i'); if (gb) { gb.classList.add("here"); gb.setAttribute("aria-current", "page"); } }      // Master home: the header is the item
     if (!a && h.page === "lab") a = menu.querySelector('a[data-k="lab:overview"]');                // a rater has no Results or Chats and raters: those routes open Home
     if (!a && h.page) a = menu.querySelector(`a[data-k="${h.page}"]`);
     if (a) { a.setAttribute("aria-current", "page"); const g = a.closest("li[data-g]"); const gb = g && g.parentElement.closest("li[data-g]"); const grp = gb || g; if (grp) { const b = grp.querySelector(":scope > button.hsm-i"); if (b) b.classList.add("here"); if (b && !(b.getAttribute("aria-expanded") === "true") && groupsOpen[b.dataset.g] === undefined) setGroup(b, true); } }
@@ -220,6 +221,10 @@
       if (b.dataset.act === "out") { signOut(); return; }
       if (b.matches("button.hsm-i[aria-controls]")) {
         if (root.classList.contains("hsm-folded") && !mobile()) { setFolded(false); setGroup(b, true); saveGroups(); return; }
+        if (b.dataset.home) {                                                                    // the group's own page (Master): the header opens it, so there is no second "Master" row
+          const h = here(), atHome = h.page === "master" && (h.hash === "" || h.hash === "master");
+          if (!atHome) { setGroup(b, true); saveGroups(); if (mobile()) openDrawer(false); location.href = b.dataset.home; return; }
+        }
         setGroup(b, b.getAttribute("aria-expanded") !== "true"); saveGroups(); return;
       }
       if (b.tagName === "A" && mobile()) openDrawer(false);
