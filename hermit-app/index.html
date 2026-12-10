@@ -3811,7 +3811,7 @@ html.hm #bpt button[aria-selected=false]{color:var(--ink)}
 html.hm #bpt{--ink:#F6F1E6;--ink2:#C9C2AE;--ink3:#A8A190;--line:rgba(255,200,58,.16);--line2:rgba(255,200,58,.34);--card:#15131A;--paper:#15131A;--surface:#15131A}
 html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
 </style>
-<script>/* the Gold look is the default; the Gold button in the sidebar switches it off and the choice is remembered */var __g=true;try{if(localStorage.getItem("hermit.look")==="plain")__g=false}catch(e){}if(__g)document.documentElement.classList.add("hm")</script>
+<script>/* the light look (light page, black menu) is the default; the Dark mode button in the menu switches the dark look on and the choice is remembered */var __g=false;try{if(localStorage.getItem("hermit.look")==="gold")__g=true}catch(e){}if(__g)document.documentElement.classList.add("hm")</script>
 </head>
 <body>
 <div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wl-h" hidden>
@@ -9250,7 +9250,7 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
       ...((!(window.HermitLicense&&window.HermitLicense.on&&window.HermitLicense.on())&&window.HermitOwnerEngine)?[item('Engine',I('<rect x="5" y="5" width="14" height="14" rx="3"/><path d="M10 10h4v4h-4zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>'),()=>window.HermitOwnerEngine.open())]:[]),
       item(canInst?'Install':'Install (not offered by this browser)',I('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),()=>{ if(inst) inst.click(); },!canInst),
       (function(b){ b.classList.add('sbm-dz'); return b; })(item('Danger zone',I('<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'),()=>{ if(window.HermitLicense&&window.HermitLicense.openDanger) window.HermitLicense.openDanger(); })));
-    foot.parentNode.insertBefore(menu,foot); set.setAttribute('aria-expanded','true'); const f=menu.querySelector('button'); if(f) f.focus(); });
+    foot.parentNode.insertBefore(menu,foot); set.setAttribute('aria-expanded','true'); const f=menu.querySelector('button'); if(f) f.focus({preventScroll:true}); menu.scrollIntoView({block:'nearest'}); });
   document.addEventListener('click',e=>{ if(menu&&!menu.contains(e.target)) close(); });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&menu){ close(); set.focus(); } });
 })();
@@ -10790,6 +10790,13 @@ html:not(.hm) .hb-chip .k{opacity:.8}
 html:not(.hm) .hb-chip.todo .v{color:#9a5a00}
 /* Settings menu */
 .sb .sbf-in #sbf-about,.sb .sbf-in #sbf-inst,.sb .sbf-in #sbf-instd{display:none!important}
+/* the bottom of the menu: one row per button, the icon with its short name (Settings, Login, Dark mode), as a list */
+.sb .sbf{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+.sb{scroll-padding-bottom:220px}
+.sb .sbf-d{display:none}
+.sb .sbf-b{flex:none;flex-direction:row;justify-content:flex-start;align-items:center;gap:14px;width:100%;min-height:46px;padding:8px 14px;border-radius:10px;color:#e9ecf2;font-size:15px;font-weight:600;line-height:1.2;text-align:left}
+.sb .sbf-b .sbf-l{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:nowrap}
+.sb .sbf-b svg{flex:none;width:22px;height:22px}
 .sbm{display:flex;flex-direction:column;gap:2px;margin:0 8px 6px;padding:6px;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:#100E13}
 .sbm-i{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:#F6F1E6;font:inherit;text-align:left;cursor:pointer}
 .sbm-i:hover:not(:disabled),.sbm-i:focus-visible{background:rgba(255,255,255,.1);outline:none}
