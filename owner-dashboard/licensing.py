@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS licenses(org_id TEXT PRIMARY KEY REFERENCES orgs(id) 
     last_state TEXT, features TEXT, engine TEXT NOT NULL DEFAULT 'claude_login', setup TEXT NOT NULL DEFAULT 'ready', product TEXT NOT NULL DEFAULT 'hermit',
     removal_requested INTEGER, removal_note TEXT NOT NULL DEFAULT '', removed INTEGER);
 CREATE TABLE IF NOT EXISTS lic_installs(token_hash TEXT PRIMARY KEY, org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE, label TEXT NOT NULL DEFAULT '',
-    created INTEGER NOT NULL, revoked_at INTEGER, last_seen INTEGER);
+    created INTEGER NOT NULL, revoked_at INTEGER, last_seen INTEGER, member TEXT);
 CREATE TABLE IF NOT EXISTS lic_use(id INTEGER PRIMARY KEY, org_id TEXT NOT NULL, ts INTEGER NOT NULL, n INTEGER NOT NULL, ref TEXT, UNIQUE(org_id, ref));
 CREATE INDEX IF NOT EXISTS ix_lic_use ON lic_use(org_id, ts);
 CREATE TABLE IF NOT EXISTS lic_ledger(id INTEGER PRIMARY KEY, org_id TEXT NOT NULL, ts INTEGER NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('charge','fee','payment')),
@@ -117,6 +117,8 @@ def _db(immediate: bool = False):
                         c.execute("ALTER TABLE lic_requests ADD COLUMN product TEXT NOT NULL DEFAULT 'hermit'")
                     if "options" not in {r["name"] for r in c.execute("PRAGMA table_info(lic_requests)").fetchall()}:
                         c.execute("ALTER TABLE lic_requests ADD COLUMN options TEXT NOT NULL DEFAULT '[]'")           # a database made before the request options: no options asked for
+                    if "member" not in {r["name"] for r in c.execute("PRAGMA table_info(lic_installs)").fetchall()}:
+                        c.execute("ALTER TABLE lic_installs ADD COLUMN member TEXT")                                 # a database made before people signed in: those devices belong to nobody in particular
                     c.commit(); _READY.add(config.DB_PATH)
         if immediate:
             c.commit()                       # store.conn() leaves a small transaction open; end it, then take the write lock
@@ -507,13 +509,18 @@ def _thash(token: str) -> str:
 
 
 def _install(h, c):
-    """(install row) for a valid, not revoked Bearer token, or None. Constant-time compare of the hash."""
+    """(install row) for a valid, not revoked Bearer token, or None. Constant-time compare of the hash.
+    A device a person signed in on (lic_members.py) stops with that person: once they are no longer a member of the organisation, whichever page removed them, the token is not valid."""
     a = h.headers.get("Authorization") or ""
     if not a.startswith("Bearer ") or not 20 <= len(a) <= 200:
         return None
     th = _thash(a[7:].strip())
     r = c.execute("SELECT * FROM lic_installs WHERE token_hash=? AND revoked_at IS NULL", (th,)).fetchone()
-    return r if r and hmac.compare_digest(r["token_hash"], th) else None
+    if not (r and hmac.compare_digest(r["token_hash"], th)):
+        return None
+    if r["member"] and not c.execute("SELECT 1 FROM memberships WHERE org_id=? AND email=?", (r["org_id"], r["member"])).fetchone():
+        return None
+    return r
 
 
 def _slug(name: str) -> str:
@@ -622,6 +629,9 @@ def get(h, p: str) -> None:
         return poll_request(h, m.group(1))
     if p == "/api/license/keys" or p.startswith("/api/license/keys/"):
         return _keys(h, "GET", p)
+    if p == "/api/license/members":
+        import lic_members                                     # the people of an organisation: sign-in, invitations and the Members list (lic_members.py)
+        return lic_members.get(h, p)
     return _fail(h, 404, "Not found")
 
 
@@ -668,6 +678,9 @@ def post(h, p: str) -> None:
             return request_access(h)
         if p == "/api/license/keys/request":
             return _keys(h, "POST", p)
+        if p == "/api/license/members" or p.startswith(("/api/license/members/", "/api/license/member/")):
+            import lic_members
+            return lic_members.post(h, p)
         if p == "/api/license/reissue":
             return reissue(h)
         if p == "/api/license/removal-request":
