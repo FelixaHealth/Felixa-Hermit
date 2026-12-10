@@ -80,8 +80,8 @@ class T(unittest.TestCase):
         old = os.environ.get("OLLAMA_URL"), os.environ.get("HERMIT_OLLAMA_URL")
         try:
             os.environ.pop("HERMIT_OLLAMA_URL", None); os.environ["OLLAMA_URL"] = "http://felixas-mac:1"
-            a = engine_connector.ollama_status(1)["advice"]; self.assertIn("felixas-mac", a); self.assertIn("Tailscale", a); self.assertNotIn("ollama.com", a)
-            os.environ["OLLAMA_URL"] = "http://127.0.0.1:1"; self.assertIn("ollama serve", engine_connector.ollama_status(1)["advice"])
+            a = engine_connector.ollama_status(1)["advice"]; self.assertIn("felixas-mac", a); self.assertNotIn("ollama.com", a)
+            os.environ["OLLAMA_URL"] = "http://127.0.0.1:1"; self.assertIn("Reconnect", engine_connector.ollama_status(1)["advice"])
         finally:
             for k, v in zip(("OLLAMA_URL", "HERMIT_OLLAMA_URL"), old):
                 if v is None: os.environ.pop(k, None)

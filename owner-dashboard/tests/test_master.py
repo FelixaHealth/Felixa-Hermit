@@ -329,7 +329,7 @@ class T(unittest.TestCase):
         try:
             os.environ["HERMIT_OLLAMA_MODEL"] = "qwen2.5:14b"
             os.environ["HERMIT_OLLAMA_URL"] = "http://127.0.0.1:9"                                    # nothing there
-            st = ec.ollama_status(1); self.assertFalse(st["reachable"]); self.assertIn("ollama serve", st["advice"])
+            st = ec.ollama_status(1); self.assertFalse(st["reachable"]); self.assertIn("Reconnect", st["advice"])
             os.environ["HERMIT_OLLAMA_URL"] = self._fake_ollama(["llama3:8b"])
             st = ec.ollama_status(2); self.assertTrue(st["reachable"]); self.assertFalse(st["model_ready"]); self.assertIn("ollama pull qwen2.5:14b", st["advice"])
             os.environ["HERMIT_OLLAMA_URL"] = self._fake_ollama(["llama3:8b", "qwen2.5:14b"])

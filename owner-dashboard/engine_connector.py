@@ -171,9 +171,9 @@ def ollama_status(timeout=3):
         host = urllib.parse.urlsplit(url).hostname or ""
         if host not in ("127.0.0.1", "localhost", "::1"):         # Ollama runs on another machine (the owner's Mac): starting it here would not help
             return {"reachable": False, "model": model, "model_ready": False, "models": [], "url": url,
-                    "advice": f"Ollama at {host} does not answer. Check that the machine is awake, online and on the same private network (Tailscale), and that Ollama is running there."}
-        if os.environ.get("TS_OLLAMA_HOST"):                        # linked to the Mac through Tailscale (railway/start.sh)
-            return {"reachable": False, "model": model, "model_ready": False, "models": [], "url": url, "advice": f"Linked to the Mac ({os.environ['TS_OLLAMA_HOST']}) but Ollama does not answer. Check that the Mac is awake, Tailscale is on, and Ollama is open. (" + why + ")", "detail": why}
+                    "advice": f"Ollama at {host} does not answer. Check that the machine is awake, online and on the network, and that Ollama is running there."}
+        if os.environ.get("CF_OLLAMA_HOST"):                        # linked to the Mac through the Cloudflare Tunnel (railway/start.sh)
+            return {"reachable": False, "model": model, "model_ready": False, "models": [], "url": url, "advice": f"Linked to the Mac ({os.environ['CF_OLLAMA_HOST']}) but Ollama does not answer. Check that the Mac is awake and online, the Cloudflare tunnel is running there, and Ollama is open. (" + why + ")", "detail": why}
         if not shutil.which("ollama"):
             return {"reachable": False, "model": model, "model_ready": False, "models": [], "url": url, "advice": "Not connected. The Hermit engine runs on the owner's Mac (ollama serve) and is not linked to this server yet."}
         return {"reachable": False, "model": model, "model_ready": False, "models": [], "url": url, "advice": "Ollama does not answer. Press Reconnect to start it."}
