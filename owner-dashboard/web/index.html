@@ -21,7 +21,7 @@
  <section class="totals" id="totals" aria-live="polite"></section>
  <div class="lock" role="note">🔒 Chat text is locked. Numbers only.</div>
  <div class="cols" id="cols">
-  <section class="card"><h2>Organizations</h2><table><thead><tr><th>Name</th><th>Region</th><th>Plan</th><th>Status</th><th id="thSetup">Setup</th><th class="n">Workplaces</th><th class="n">People</th><th class="n" id="thTok">Tokens</th><th class="n" id="thCost">Cost</th><th id="thRdr">Reader</th><th id="thApp">App</th><th>Last active</th></tr></thead><tbody id="orgs"></tbody></table><p class="empty" id="empty" hidden>No organizations yet.</p></section>
+  <section class="card"><h2>Organizations</h2><div class="scroll"><table id="orgtable"><thead><tr><th>Name</th><th>Region</th><th>Plan</th><th>Status</th><th id="thSetup">Setup</th><th class="n">Workplaces</th><th class="n">People</th><th class="n" id="thTok">Tokens</th><th class="n" id="thCost">Cost</th><th id="thRdr">Reader</th><th id="thApp">App</th><th>Last active</th></tr></thead><tbody id="orgs"></tbody><tfoot id="orgs-foot"></tfoot></table></div><p class="note" id="bill-note"></p><p class="empty" id="empty" hidden>No organizations yet.</p></section>
   <aside class="card panel" id="panel" aria-label="Details" hidden>
    <div class="phead"><button class="ibtn" id="back" aria-label="Back to workplaces" hidden>&#8249; Back</button><h2 id="ptitle"></h2>
     <button class="ibtn" id="wide" aria-label="Expand" aria-pressed="false" title="Expand">&#10530;</button><button class="ibtn" id="close" aria-label="Close" title="Close (Esc)">&#10005;</button></div>
@@ -37,14 +37,8 @@
  <div class="row"><button class="ibtn" id="swSave" type="button">Save switches</button><span class="muted" id="swMsg" role="status"></span></div></section>
  <section class="card" id="keys" hidden><h2>Keys</h2><p class="muted">Every key of the Felixa apps. Nothing works until you allow it for an organization or a workplace.</p><div id="keylist"></div>
   <div class="actions"><h4>Remember a key</h4><div class="row"><select id="kkind" aria-label="Kind"><option value="radar_source">Radar source</option><option value="discord_bot">Discord bot</option><option value="youtube">YouTube</option><option value="reddit">Reddit</option><option value="other">Other</option></select><input type="text" id="klabel" maxlength="80" placeholder="Label, for example Radar bot, main office"><input type="password" id="ksecret" autocomplete="off" placeholder="The key" aria-label="The key"><button class="ibtn" id="kadd">Remember</button></div><p class="muted" id="kmsg" role="status"></p></div></section>
-</div>
-
-<div id="v-app" role="tabpanel" aria-labelledby="app-name" hidden>
- <div class="mbar"><img id="app-logo" src="phantom-logo.png" alt="" width="112" height="112" hidden><h1 id="app-name">App</h1><button type="button" class="ibtn pri" id="app-open" hidden>Open the app as&hellip;</button><span class="note" id="app-note"></span></div>
- <div class="kpis" id="app-kpis" aria-live="polite"></div>
- <section class="card"><div class="ch"><h2>Activity</h2></div><ul class="feed" id="app-feed" aria-live="polite"></ul></section>
-</div>
-<div id="v-price" role="tabpanel" aria-labelledby="tab-price" hidden>
+<details class="card pricesbox" id="pricesbox"><summary>Prices and engines</summary>
+<div class="pricesin">
  <div class="g2 price-top">
   <section class="card"><div class="ch"><h2>What we charge for</h2></div>
    <ul class="plain">
@@ -67,9 +61,6 @@
    <div class="row"><button class="ibtn pri" id="p-save">Save prices</button><span class="muted" id="p-msg" role="status"></span></div></section>
  </div>
  <div class="g2">
-  <section class="card"><div class="ch"><h2>Monthly fee by organization</h2><span class="grow"></span><div class="seg2" role="group" aria-label="Billing period"><button class="chip brg" data-r="7" aria-pressed="false">7 days</button><button class="chip brg" data-r="30" aria-pressed="true">30 days</button><button class="chip brg" data-r="90" aria-pressed="false">90 days</button></div></div>
-   <div class="scroll"><table class="tbl" id="bill"><thead><tr><th>Organization</th><th>Status</th><th class="n">Live messages</th><th class="n">Live fee</th><th class="n">Reports messages</th><th class="n">Reports fee</th><th class="n">AI cost</th><th class="n">Deciphier</th><th class="n">Total</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
-   <p class="note" id="bill-note"></p></section>
   <section class="card"><div class="ch"><h2>Engines, price per 1 million tokens</h2></div>
    <div class="scroll"><table class="tbl" id="plist"><thead><tr><th>Engine</th><th>Provider</th><th class="n">In</th><th class="n">Out</th><th class="n">Reports in / out</th><th class="n">Live in / out</th></tr></thead><tbody></tbody></table></div>
    <p class="note" id="pl-note"></p>
@@ -83,6 +74,13 @@
  <section class="card"><div class="ch"><h2>Environment Setup, optional add-on</h2></div><div id="envs"></div>
   <p class="note">Off for every organization until you turn it on. It looks up a game, channel, server, community, company or platform by name, never a person. Each setup is billed once, whichever sources answer. Free sources (Wikipedia, Wikidata) come first. Each organization connects its own YouTube, Twitch and Reddit keys in its panel.</p></section>
  <section class="card"><div class="ch"><h2>Deciphier purchases</h2></div><div id="purch"></div></section>
+</div></details>
+</div>
+
+<div id="v-app" role="tabpanel" aria-labelledby="app-name" hidden>
+ <div class="mbar"><img id="app-logo" src="phantom-logo.png" alt="" width="112" height="112" hidden><h1 id="app-name">App</h1><button type="button" class="ibtn pri" id="app-open" hidden>Open the app as&hellip;</button><span class="note" id="app-note"></span></div>
+ <div class="kpis" id="app-kpis" aria-live="polite"></div>
+ <section class="card"><div class="ch"><h2>Activity</h2></div><ul class="feed" id="app-feed" aria-live="polite"></ul></section>
 </div>
 
 <div id="v-models" role="tabpanel" aria-labelledby="tab-models" hidden>

@@ -1,7 +1,7 @@
 /* Hermit Master: tabs, activity, versions and readers, audit log, price. For the platform owner. Customers keep the plain dashboard.
    Uses h, api, clear, fmt, usd, short and ME from app.js. */
 (function () {
-  const VIEWS = {master: 'v-master', price: 'v-price', models: 'v-models'};         // the side menu opens them; there is no tab bar
+  const VIEWS = {master: 'v-master', models: 'v-models'};         // the side menu opens them; there is no tab bar (prices and engines live at the end of the Master page)
   const money = c => '$' + (c / 100).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const ago = ts => { const s = Math.max(0, Math.floor(Date.now() / 1000) - ts); return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : Math.floor(s / 86400) + ' d ago'; };
   const when = ts => new Date(ts * 1000).toLocaleString(undefined, {dateStyle: 'short', timeStyle: 'short'});
@@ -13,7 +13,7 @@
   };
   const q = s => document.querySelector(s), qa = s => [...document.querySelectorAll(s)];
   const READERS = {hermit_engine: 'Ollama', claude_login: 'Claude login', word_rules: 'Word rules', unknown: 'Not reported'};
-  let days = 30, filt = 'all', bdays = 30, ACT = null, PR = null;
+  let days = 30, filt = 'all', ACT = null, PR = null;
 
   function spark(a) {
     const mx = Math.max(...a, 1), n = a.length, W = 120, H = 22;
@@ -40,11 +40,12 @@
     } catch (e) { if (e.message !== 'signed out') fail(box, 'Could not load this app. Reload the page.'); }
   }
   function view(v) {
+    const wantPrices = v === 'price';
     if (APPS[v]) { appView(v); return; }
     $('v-app').hidden = true;
     if (!VIEWS[v]) v = 'master';
     for (const k in VIEWS) $(VIEWS[k]).hidden = k !== v;
-    if (v === 'price') price();
+    if (wantPrices) { const b = $('pricesbox'); if (b) { b.open = true; setTimeout(() => b.scrollIntoView({block: 'start'}), 50); } }       // the old #price address opens the prices box on the Master page
     if (v === 'models') models();
   }
   const pct = v => v === null || v === undefined ? '–' : (v * 100).toFixed(1) + '%';
@@ -134,25 +135,44 @@
       h('tbody', {}, ...d.log.slice(0, 25).map(x => h('tr', {}, h('td', {}, when(x.ts)), h('td', {}, x.actor), h('td', {}, x.action === 'login' ? 'Signed in' : x.action), h('td', {}, x.organization || '–'), h('td', {}, x.target || '–')))))));
   }
   async function loadMaster() {
-    try { ACT = await api('api/activity?days=' + days); kpis(); feed(); await Promise.all([fleet(), audit(), ollama()]); }
+    try { ACT = await api('api/activity?days=' + days); kpis(); feed(); await Promise.all([fleet(), audit(), ollama(), price()]); }
     catch (e) { if (e.message !== 'signed out') fail($('kpis'), 'Could not load the activity. Reload the page.'); }
   }
+
+  /* ---- the monthly fee, in the Organizations table: Live fee, Reports fee, Deciphier and the monthly total next to the numbers of each organization ---- */
+  const BILL_COLS = ['Live fee', 'Reports fee', 'Deciphier', 'Monthly fee'];
+  function decorateOrgs() {
+    const tbl = $('orgtable'); if (!tbl || !PR || !PR.billing) return;
+    const b = PR.billing, by = Object.fromEntries(b.organizations.map(o => [o.id, o])), head = tbl.tHead.rows[0];
+    qa('#orgtable .bill-th, #orgtable .bill-td').forEach(n => n.remove());
+    const last = head.lastElementChild, costTh = $('thCost'); if (costTh) costTh.textContent = 'AI cost';
+    BILL_COLS.forEach(t => head.insertBefore(h('th', {class: 'n bill-th'}, t), last));
+    const costIdx = costTh ? [...head.children].indexOf(costTh) : -1;
+    qa('#orgs tr[data-id]').forEach(tr => {
+      const o = by[tr.dataset.id], lastTd = tr.lastElementChild;
+      const cells = !o ? ['–', '–', '–', '–'] : [feeCell(o, 'live'), feeCell(o, 'report'), o.deciphier_qty ? `${o.deciphier_qty} × · ${money(o.deciphier_cents)}` : '–', money(o.total_cents)];
+      if (o && costIdx >= 0 && tr.children[costIdx]) tr.children[costIdx].textContent = money(o.ai_cost_cents);   // the AI cost of the same period as the fees
+      cells.forEach((t, i) => tr.insertBefore(h('td', {class: 'n bill-td' + (i === 3 ? ' tot' : ''), title: o ? o.note : ''}, t), lastTd));
+    });
+    const foot = $('orgs-foot'), t = b.totals; clear(foot);
+    if (b.organizations.length) {                                                                // a totals row with one cell per column
+      const cols = [...head.children], totals = {[costTh ? cols.indexOf(costTh) : -1]: money(t.ai_cost_cents)};
+      const first = cols.length - BILL_COLS.length - 1;                                           // the first fee column
+      [t.live_usage_cents, t.report_usage_cents, t.deciphier_cents, t.total_cents].forEach((v, i) => { totals[first + i] = money(v); });
+      foot.append(h('tr', {class: 'orgs-total'}, ...cols.map((c, i) => h('td', {class: totals[i] ? 'n' : ''}, i === 0 ? 'All organizations' : (totals[i] || '')))));
+    }
+    $('bill-note').textContent = `Last ${b.days} days, the period chosen above. Fees: the AI cost at list price plus any markup and per-1,000-message fee you set, Live and Reports apart. ${b.prices_confirmed ? '' : 'Engine prices are estimates until you confirm them in the price list.'}`;
+  }
+  document.addEventListener('orgs-rendered', decorateOrgs);
 
   /* ---- price ---- */
   const feeCell = (o, k) => o.note === 'Trial, not billed' ? 'Trial' : money(o[k].usage_cents);
   async function price() {
     try {
-      PR = await api('api/price?days=' + bdays); const s = PR.settings;
+      PR = await api('api/price?days=' + days); const s = PR.settings;
       $('p-rm').value = s.report_markup_pct; $('p-lm').value = s.live_markup_pct; $('p-r1k').value = (s.report_per_1k_cents / 100).toFixed(2); $('p-l1k').value = (s.live_per_1k_cents / 100).toFixed(2);
       $('p-min').value = Math.round(s.min_monthly_cents / 100); $('p-dec').value = (s.deciphier_cents / 100).toFixed(2); $('p-env').value = (s.environment_per_use_cents / 100).toFixed(2);
-      const tb = q('#bill tbody'), tf = q('#bill tfoot'), b = PR.billing; clear(tb); clear(tf);
-      b.organizations.forEach(o => tb.append(h('tr', {title: o.note}, h('td', {}, o.name), h('td', {}, h('span', {class: 'st ' + o.status}, o.status)),
-        h('td', {class: 'n'}, fmt(o.live.messages)), h('td', {class: 'n'}, o.note === 'Trial, not billed' ? 'Trial' : money(o.live.usage_cents)),
-        h('td', {class: 'n'}, fmt(o.report.messages)), h('td', {class: 'n'}, o.note === 'Trial, not billed' ? 'Trial' : money(o.report.usage_cents)),
-        h('td', {class: 'n'}, money(o.ai_cost_cents)), h('td', {class: 'n'}, o.deciphier_qty ? `${o.deciphier_qty} × · ${money(o.deciphier_cents)}` : '–'), h('td', {class: 'n'}, money(o.total_cents)))));
-      const t = b.totals; tf.append(h('tr', {}, h('td', {colspan: 2}, 'All organizations'), h('td', {class: 'n'}, fmt(t.live_messages)), h('td', {class: 'n'}, money(t.live_usage_cents)), h('td', {class: 'n'}, fmt(t.report_messages)), h('td', {class: 'n'}, money(t.report_usage_cents)),
-        h('td', {class: 'n'}, money(t.ai_cost_cents)), h('td', {class: 'n'}, money(t.deciphier_cents)), h('td', {class: 'n'}, money(t.total_cents))));
-      $('bill-note').textContent = `Last ${b.days} days. The fee is the AI cost at list price plus any markup and per-1,000-message fee you set, Live and Reports apart. ${b.prices_confirmed ? '' : 'Engine prices are estimates until you confirm them in pricing.json. '}Trial organizations are not billed.`;
+      const b = PR.billing; decorateOrgs();
       const pl = PR.price_list, pb = q('#plist tbody'); clear(pb);
       pl.models.forEach(m => pb.append(h('tr', {}, h('td', {}, m.label), h('td', {}, m.provider || '–'), h('td', {class: 'n'}, usd(m.cost_in)), h('td', {class: 'n'}, usd(m.cost_out)),
         h('td', {class: 'n'}, `${usd(m.report_in)} / ${usd(m.report_out)}`), h('td', {class: 'n'}, `${usd(m.live_in)} / ${usd(m.live_out)}`))));
@@ -184,7 +204,6 @@
     addEventListener('hashchange', route);
     qa('.rng').forEach(b => b.addEventListener('click', () => { days = +b.dataset.r; qa('.rng').forEach(x => x.setAttribute('aria-pressed', String(x === b))); loadMaster(); }));
     qa('.evf').forEach(b => b.addEventListener('click', () => { filt = b.dataset.e; qa('.evf').forEach(x => x.setAttribute('aria-pressed', String(x === b))); if (ACT) feed(); }));
-    qa('.brg').forEach(b => b.addEventListener('click', () => { bdays = +b.dataset.r; qa('.brg').forEach(x => x.setAttribute('aria-pressed', String(x === b))); price(); }));
     ['c-model', 'c-mode', 'c-in', 'c-out', 'c-msg'].forEach(id => $(id).addEventListener('input', calc));
     $('p-save').addEventListener('click', async () => {
       const msg = $('p-msg'), cents = id => Math.round(parseFloat($(id).value) * 100), whole = id => parseInt($(id).value, 10);

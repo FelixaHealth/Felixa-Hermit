@@ -173,3 +173,7 @@ svg path.sp{stroke:var(--gold,#ffc21a)}
 
 .chip.warn{border-color:#6e3030;color:#FF7A7A;background:rgba(255,90,77,.08)}
 .oeng-key{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px;padding:8px 12px;border:1px dashed var(--line2);border-radius:10px}.oeng-key input{flex:1 1 220px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--p1);color:var(--ink);font:inherit}
+
+.pricesbox{margin-top:18px}.pricesbox>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:700 18px/1.2 inherit;color:var(--gold)}
+.pricesbox .pricesin{margin-top:10px}.pricesbox .pricesin>.card,.pricesbox .pricesin .g2{margin-bottom:12px}
+#orgtable .bill-td.tot{font-weight:700;color:var(--gold)}#orgtable tfoot td{border-top:2px solid var(--line2);font-weight:700;padding-top:10px}

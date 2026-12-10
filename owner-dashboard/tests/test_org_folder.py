@@ -39,6 +39,17 @@ class OrgFolder(Base):
         self.assertNotIn("distribution", js.lower()); self.assertNotIn("mtab", js)
         self.assertNotIn('"distribution"', read("sidemenu.js"))
 
+    def test_the_price_tab_is_gone_and_the_monthly_fee_is_in_the_organizations_table(self):
+        idx, js, menu = read("index.html"), read("master.js"), read("sidemenu.js")
+        for gone in ('id="v-price"', 'id="bill"', "Monthly fee by organization", 'class="chip brg"'):
+            self.assertNotIn(gone, idx, gone)
+        self.assertNotIn('"price", "Price"', menu); self.assertNotIn("price: 'v-price'", js)
+        self.assertIn('id="orgtable"', idx); self.assertIn('id="orgs-foot"', idx); self.assertIn('id="pricesbox"', idx)       # the prices and the engine price list stay, in a box at the end of the Master page
+        for kept in ('id="p-save"', 'id="plist"', 'id="d-add"', 'id="envs"', 'id="purch"'):
+            self.assertIn(kept, idx, kept)
+        self.assertIn("function decorateOrgs", js); self.assertIn("'Monthly fee'", js)
+        self.assertIn("data-id", read("app.js")); self.assertIn("orgs-rendered", read("app.js"))
+
     def test_the_organizations_button_is_loaded_on_the_home_and_the_folder_page(self):
         self.assertIn('src="orgmenu.js"', read("index.html")); self.assertIn('src="orgmenu.js"', read("organization.html"))
         js = read("orgmenu.js")
