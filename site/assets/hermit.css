@@ -1251,3 +1251,14 @@ dialog.gd::backdrop{background:rgba(0,0,0,.72)}
 .gd-box{border:1px solid rgba(226,182,90,.45);border-radius:20px;background:#0b0a0e;overflow:hidden}
 .gd-box .gd-n .btn[disabled]{opacity:.45;cursor:not-allowed}
 .gd-b kbd{border:1px solid var(--line2);border-radius:6px;padding:1px 6px;font-size:.9em}
+
+/* request form: the options with the owner's prices */
+#rqm .opts{border:0;margin:0;padding:0;min-width:0}
+#rqm .opts legend{padding:0;margin:0 0 8px;font-weight:700;font-size:16px;color:var(--ink)}
+#rqm .opt{display:grid;grid-template-columns:22px minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:start;min-height:50px;padding:10px 12px;margin:0 0 8px;border:1px solid var(--line);border-radius:14px;background:#0E0C12;color:var(--ink);font-size:16px;letter-spacing:0;cursor:pointer}
+#rqm .opt:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+#rqm .opt input{grid-column:1;grid-row:1;width:22px;height:22px;min-height:0;padding:0;margin:2px 0 0;accent-color:var(--gold)}
+#rqm .opt .ot{grid-column:2;grid-row:1;min-width:0;overflow-wrap:anywhere}#rqm .opt .ot b{display:block;font-size:16px;line-height:1.3}#rqm .opt .ot small{display:block;font-size:15px;color:var(--ink2);line-height:1.35}
+#rqm .opt .op{grid-column:3;grid-row:1;max-width:11em;text-align:right;font-size:15px;font-weight:700;line-height:1.3;color:var(--gold);overflow-wrap:anywhere}
+#rqm .optnote{margin:4px 0 0;font-size:15px;color:var(--ink2)}
+@media(max-width:520px){#rqm .opt{grid-template-columns:22px minmax(0,1fr)}#rqm .opt .op{grid-column:2;grid-row:2;max-width:none;text-align:left}}

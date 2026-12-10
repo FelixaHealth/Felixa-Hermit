@@ -91,7 +91,7 @@ const forms = {
   },
   site: {
     root: 'form#rq', fs: 'fieldset#opts', row: 'label.opt', price: '.op', title: '.ot b',
-    async go(p) { await p.goto(SITE + '/hermit/'); await p.waitForTimeout(900); },
+    async go(p) { await p.goto(SITE + '/hermit/'); await p.waitForTimeout(900); await p.locator('#globe').click(); await p.waitForTimeout(500);   /* the request form opens from the floating globe */ },
     async fill(p) { await p.fill('#f-name', 'Eva Example'); await p.fill('#f-mail', 'eva@example.org'); await p.fill('#f-org', 'Night Owls Gaming'); },
     async send(p) { const t = await p.locator('#opt-sum').textContent().catch(() => ''); await p.click('#f-go'); await p.waitForTimeout(700); return t; },
   },
