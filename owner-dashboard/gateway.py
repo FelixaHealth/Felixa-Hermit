@@ -8,7 +8,7 @@ The lock is one access code per organization (made and shown by Hermit Master). 
 People an admin adds on the Members page have an account of their own: they accept an invitation, then sign in with e-mail, password and the passcode of their authenticator app, and the gateway knows who is asking."""
 import base64, hashlib, hmac, http.client, json, os, re, sqlite3, threading, time, urllib.parse
 
-import auth, config, engine_connector, store
+import auth, config, engine_connector, passkey, store
 
 COOKIE = "hg_session"
 MCOOKIE = "hg_member"          # a person who signed in with an account instead of the access code: e-mail, organization, code generation, expiry, signature
@@ -17,6 +17,8 @@ LIFE = max(30 * 86400, min(config.SESSION_HOURS * 3600, 400 * 86400))        # t
 MAX_BODY = 100 * 1024 * 1024
 GATE_FILES = {"/hermit-logo.png": ("hermit-logo.png", "image/png"), "/login.html": ("gate-login.html", "text/html"), "/gate-login.js": ("gate-login.js", "text/javascript"), "/gate-login.css": ("gate-login.css", "text/css"),
               "/join.html": ("gate-join.html", "text/html"), "/gate-join.js": ("gate-join.js", "text/javascript")}
+PASSKEY_ROUTES = {"/api/gate/passkey/options": "/api/passkey/login/options", "/api/gate/passkey": "/api/passkey/login",              # sign in with a passkey
+                  "/api/gate/passkey/register/options": "/api/passkey/register/options", "/api/gate/passkey/register": "/api/passkey/register"}      # add one, right after typing the password
 OPEN_PUBLIC = frozenset({"/manifest.webmanifest", "/sw.js", "/favicon.ico"})        # a browser asks for these without the cookie when it installs the app; they hold nothing private
 HOP = {"connection", "keep-alive", "transfer-encoding", "te", "trailer", "upgrade", "proxy-authenticate", "proxy-authorization", "content-length", "content-encoding", "set-cookie", "server", "date"}
 ID = r"[A-Za-z0-9_-]{4,64}"
@@ -267,9 +269,10 @@ def _login(h):
     h._json(200, {"ok": True, "organization": name}, headers=[_cookie_header("", 0, MCOOKIE), _cookie_header(make_cookie(org, gen, None if keep else 12 * 3600), LIFE if keep else None)])
 
 
-def finish_member(h, email, remember=True):
+def finish_member(h, email, remember=True, enrol=False):
     """A person with an account signs in to the Hermit page: they enter their organization (the first open one they belong to). A member is named in the cookie, so removing them ends their access at once
-    and the Members page knows who is asking; a platform owner enters the Master organization as the organization itself."""
+    and the Members page knows who is asking; a platform owner enters the Master organization as the organization itself.
+    With enrol=True (they just typed their password) the answer also holds a one-time ticket, so the page can offer to add a passkey to this device."""
     orgs = store.memberships_of(email)
     u = store.get_owner(email)
     if orgs: org = sorted(orgs)[0]
@@ -288,7 +291,15 @@ def finish_member(h, email, remember=True):
     age, life = (None, LIFE) if remember else (12 * 3600, None)         # "Keep me signed in" off: 12 hours and a cookie that goes when the browser closes
     if orgs: heads = [_cookie_header("", 0), _cookie_header(make_member_cookie(email, org, gen, age), life, MCOOKIE)]
     else: heads = [_cookie_header("", 0, MCOOKIE), _cookie_header(make_cookie(org, gen, age), life)]
-    h._json(200, {"ok": True, "organization": name}, headers=heads)
+    out = {"ok": True, "organization": name}
+    if enrol: out["enrol"] = passkey.new_challenge("enrol", email)[0]
+    h._json(200, out, headers=heads)
+
+
+def _may_enrol(u):
+    """May this person add a passkey on the Hermit page? Yes, unless Master would also ask them for the authenticator code at sign-in:
+    a password alone must not turn into a passkey that skips that code."""
+    return passkey.OK and not auth.needs_code(u)
 
 
 def _signin(h):
@@ -304,7 +315,7 @@ def _signin(h):
     if u["totp_secret"] and not config.NO_2FA and not u["totp_off"]:   # the same rule as at Master's own sign-in: the passcode of the authenticator app comes next
         return h._json(200, {"step": "code", "ticket": auth.make_ticket(email)})
     auth.clear(key)
-    return finish_member(h, email, b.get("remember") is not False)
+    return finish_member(h, email, b.get("remember") is not False, enrol=_may_enrol(u))
 
 
 def _signin_code(h):
@@ -461,9 +472,8 @@ def handle(h):
     if method == "GET" and p.startswith("/api/gate/invite/"): return _invite_info(h, p)
     if method == "POST" and p == "/api/gate/accept": return _accept(h)
     if method == "POST" and p == "/api/gate/forgot": return h._forgot()
-    if method == "GET" and p == "/api/gate/passkey/available": return h._json(200, {"enabled": __import__("passkey").OK})
-    if method == "POST" and p in ("/api/gate/passkey/options", "/api/gate/passkey"):
-        return h._passkey("/api/passkey/login/options" if p.endswith("options") else "/api/passkey/login", gate=True)
+    if method == "GET" and p == "/api/gate/passkey/available": return h._json(200, {"enabled": passkey.OK})
+    if method == "POST" and p in PASSKEY_ROUTES: return h._passkey(PASSKEY_ROUTES[p], gate=True)
     if method == "POST" and p == "/api/gate/logout": return h._json(200, {"ok": True}, headers=[_cookie_header("", 0, MCOOKIE), _cookie_header("", 0)])
     if method in ("GET", "HEAD") and p in GATE_FILES: return _file(h, *GATE_FILES[p])
     got = who(h); org, actor = got if got else (None, None)

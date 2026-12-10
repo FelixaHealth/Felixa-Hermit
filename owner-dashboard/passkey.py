@@ -61,8 +61,9 @@ def new_challenge(purpose, email=None):
         _CH[t] = (ch, purpose, email, now + 300)
     return t, ch
 
-def take_challenge(ticket, purpose):
-    with _LOCK: v = _CH.pop(str(ticket or ""), None)
+def take_challenge(ticket, purpose, keep=False):
+    """Uses a ticket up. With keep=True it is only looked at, so a person who cancels the Face ID box can press the button again until the 5 minutes are over."""
+    with _LOCK: v = (_CH.get if keep else _CH.pop)(str(ticket or ""), None)
     if not v or v[3] < time.time() or v[1] != purpose: raise Bad("The sign-in took too long. Try again.")
     return v[0], v[2]
 

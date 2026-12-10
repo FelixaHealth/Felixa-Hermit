@@ -5,7 +5,7 @@
     return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return [r, j]; }); });
   }
-  function show(which) { ['f', 'fa', 'fo', 'fc'].forEach(function (k) { $(k).hidden = k !== which; }); say(''); $('lead').textContent = which === 'fo' ? 'Forgot password' : which === 'fc' ? 'Passcode' : 'Welcome'; }
+  function show(which) { ['f', 'fa', 'fo', 'fc'].forEach(function (k) { $(k).hidden = k !== which; }); $('offer').hidden = true; say(''); $('lead').textContent = which === 'fo' ? 'Forgot password' : which === 'fc' ? 'Passcode' : 'Welcome'; }
   function run(btn, fn) { btn.disabled = true; say(''); fn().catch(function () { say('Could not reach the server. Try again.'); }).then(function () { btn.disabled = false; }); }
   function done(a) { if (a[0].ok) { location.replace('/'); return true; } say(a[1].message || a[1].error || 'That did not work. Try again.'); return false; }
 
@@ -20,7 +20,7 @@
     if (!$('code').value.trim()) { say('Type the code first.'); return; }
     run($('go'), function () { return post('/api/gate/login', { code: $('code').value, remember: $('keep').checked }).then(function (a) { if (!done(a)) $('code').select(); }); });
   });
-  // 2. an account: e-mail and password, then the passcode of the authenticator app
+  // 2. an account: e-mail and password, then the passcode of the authenticator app. Right after a password that needs no passcode, a device that has no passkey yet is offered a passkey (see 5).
   var ticket = '', remember = true;
   $('fa').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -28,6 +28,7 @@
     run($('goa'), function () {
       return post('/api/gate/signin', { email: $('email').value.trim(), password: $('pw').value, remember: $('keep2').checked }).then(function (a) {
         if (a[0].ok && a[1].step === 'code') { ticket = a[1].ticket; remember = $('keep2').checked; $('pw').value = ''; show('fc'); $('passcode').value = ''; $('passcode').focus(); return; }
+        if (a[0].ok && a[1].enrol && offerWanted()) { offer(a[1].enrol); return; }
         done(a);
       });
     });
@@ -52,30 +53,62 @@
       });
     });
   });
-  // 4. a passkey (Face ID, Touch ID, Windows Hello): the same one as in Master
+  // 4. a passkey (Face ID, Touch ID, Windows Hello): the same one as in Master. The button is on the access code screen and on the account screen.
   var enc = function (b) { return btoa(String.fromCharCode.apply(null, new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   var dec = function (s) { return Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); }); };
   var cond = null;
+  function keepOn() { return ($('f').hidden ? $('keep2') : $('keep')).checked; }
+  function mark() { try { localStorage.setItem('hermit.face', '1'); } catch (e) { /* private mode */ } }
   function passkey(conditional) {
     return post('/api/gate/passkey/options', {}).then(function (a) {
-      var o = a[1]; if (!a[0].ok) throw new Error(o.error || 'Passkeys are not available.');
+      var o = a[1]; if (!a[0].ok) { if (!conditional) say(o.error || 'Passkeys are not available.'); return false; }
       var opts = { publicKey: { challenge: dec(o.challenge), rpId: o.rpId, userVerification: 'required', timeout: o.timeout } };
       if (conditional) { opts.mediation = 'conditional'; cond = new AbortController(); opts.signal = cond.signal; }
       return navigator.credentials.get(opts).then(function (cred) {
         if (!cred) return false; var r = cred.response;
-        return post('/api/gate/passkey', { ticket: o.ticket, id: cred.id, clientDataJSON: enc(r.clientDataJSON), authenticatorData: enc(r.authenticatorData), signature: enc(r.signature), remember: $('keep2').checked }).then(done);
+        return post('/api/gate/passkey', { ticket: o.ticket, id: cred.id, clientDataJSON: enc(r.clientDataJSON), authenticatorData: enc(r.authenticatorData), signature: enc(r.signature), remember: keepOn() }).then(function (b) { if (b[0].ok) mark(); return done(b); });
       }, function () { if (!conditional) say('No passkey was used. If this device has none yet, sign in with your e-mail and password first.'); return false; });
     });
   }
   if (window.PublicKeyCredential) {
     fetch('/api/gate/passkey/available').then(function (r) { return r.json(); }).then(function (j) {
       if (!j.enabled) return;
-      $('face').hidden = false;
-      $('face').onclick = function () { if (cond) cond.abort(); run($('face'), function () { return passkey(false); }); };
+      [].forEach.call(document.querySelectorAll('.face'), function (b) {
+        b.hidden = false;
+        b.onclick = function () { if (cond) cond.abort(); run(b, function () { return passkey(false); }); };
+      });
       if (PublicKeyCredential.isConditionalMediationAvailable) PublicKeyCredential.isConditionalMediationAvailable().then(function (y) { if (y) passkey(true).catch(function () {}); });
     }).catch(function () {});
   }
 
+  // 5. adding a passkey: offered once the password has been typed, on a device that can do it and has none yet. "Not now" asks again in a week.
+  function offerWanted() {
+    try { return !!window.PublicKeyCredential && localStorage.getItem('hermit.face') !== '1' && Date.now() >= Number(localStorage.getItem('hermit.face.later') || 0); } catch (e) { return false; }
+  }
+  function offer(enrol) {
+    if (cond) cond.abort();                                                                   // only one passkey request can wait at a time
+    ['f', 'fa', 'fo', 'fc'].forEach(function (k) { $(k).hidden = true; }); $('offer').hidden = false; $('lead').textContent = 'Welcome'; say('');
+    $('offerLater').onclick = function () { try { localStorage.setItem('hermit.face.later', String(Date.now() + 7 * 864e5)); } catch (e) { /* private mode */ } location.replace('/'); };
+    $('offerGo').onclick = function () { run($('offerGo'), function () { return setUp(enrol); }); };
+  }
+  function label() { var ua = navigator.userAgent; return /iPhone|iPad/.test(ua) ? 'iPhone or iPad' : /Android/.test(ua) ? 'Android phone' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows PC' : 'This device'; }
+  function setUp(enrol) {
+    return post('/api/gate/passkey/register/options', { enrol: enrol }).then(function (a) {
+      var o = a[1]; if (!a[0].ok) { say(o.error || 'Passkeys are not available.'); return; }
+      var pk = { challenge: dec(o.challenge), rp: o.rp, user: { id: dec(o.user.id), name: o.user.name, displayName: o.user.displayName }, pubKeyCredParams: o.pubKeyCredParams, timeout: o.timeout, attestation: 'none',
+                 authenticatorSelection: o.authenticatorSelection, excludeCredentials: o.excludeCredentials.map(function (c) { return { type: 'public-key', id: dec(c.id) }; }) };
+      return navigator.credentials.create({ publicKey: pk }).then(function (cred) {
+        var r = cred.response;
+        return post('/api/gate/passkey/register', { ticket: o.ticket, id: cred.id, clientDataJSON: enc(r.clientDataJSON), attestationObject: enc(r.attestationObject), label: label() }).then(function (b) {
+          if (!b[0].ok) { say(b[1].error || 'That did not work. Try again.'); return; }
+          mark(); say('Done. Next time press Sign in with a passkey.', true); setTimeout(function () { location.replace('/'); }, 1400);
+        });
+      }, function (e) {
+        if (e && e.name === 'InvalidStateError') { mark(); location.replace('/'); return; }          // this device already holds a passkey for the account
+        say('Face ID was cancelled or is not set up on this device. Press Set up to try again, or Not now.');
+      });
+    });
+  }
   if (location.hash === '#account') show('fa');       // the link at the end of an invitation opens the account form
 
   // Install: the app can be put on the home screen before anyone has a code. Opened later, it asks for the code (or an account) first.

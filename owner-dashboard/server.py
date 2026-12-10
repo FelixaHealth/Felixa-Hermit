@@ -712,7 +712,7 @@ class H(BaseHTTPRequestHandler):
         if not (o and auth.check_password(pw, o["pw_hash"])):
             if not o: auth.check_password(pw, "scrypt$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")   # same work either way
             auth.fail(key); auth.fail(self._ip()); return self._err(401, "Email or password is not right")
-        if o["totp_secret"] and not config.NO_2FA and not o["totp_off"]: return self._json(200, {"step": "code", "ticket": auth.make_ticket(email)})
+        if auth.needs_code(o): return self._json(200, {"step": "code", "ticket": auth.make_ticket(email)})
         auth.clear(key); self._finish(email, b.get("remember") is not False)
 
     def _rp(self, gate=False):
@@ -722,7 +722,7 @@ class H(BaseHTTPRequestHandler):
         return passkey.rp_for(host, os.environ.get("HERMIT_PASSKEY_DOMAIN", "")), ("https://" if config.SECURE_COOKIE else "http://") + host
 
     def _passkey(self, p, gate=False):
-        """Face ID / Touch ID / Windows Hello: register a key (signed in) and sign in with it (not signed in)."""
+        """Face ID / Touch ID / Windows Hello: register a key (signed in) and sign in with it (not signed in). On the Hermit page (gate) a person signs in with a key, or adds one right after typing their password."""
         if not passkey.OK: return self._err(501, "Passkeys are not available on this server.")
         b = self._body(16384)
         try:
@@ -743,19 +743,28 @@ class H(BaseHTTPRequestHandler):
                 store.touch_passkey(k["id"], n); auth.clear(key); store.audit(k["email"], "login.passkey")
                 if gate: return gateway.finish_member(self, k["email"], b.get("remember") is not False)
                 return self._finish(k["email"], b.get("remember") is not False)
-            who = self._who()
-            if not who: return self._err(401, "Not signed in")
-            email = who[0]
+            if gate:
+                # The Hermit page has no Master session. A person who has just typed their password holds a one-time "enrol" ticket (gateway.finish_member) that names them.
+                if p == "/api/passkey/register/options":
+                    try: _, email = passkey.take_challenge(b.get("enrol"), "enrol", keep=True)
+                    except passkey.Bad as e: return self._err(401, str(e))
+                elif p == "/api/passkey/register": email = None            # the register ticket names the person, below
+                else: return self._err(404, "Not found")
+            else:
+                who = self._who()
+                if not who: return self._err(401, "Not signed in")
+                email = who[0]
             if p == "/api/passkey/register/options":
                 t, ch = passkey.new_challenge("register", email)
-                return self._json(200, {"ticket": t, "challenge": passkey.b64u(ch), "rp": {"id": rp_id, "name": "Felixa Master"}, "user": {"id": passkey.b64u(hashlib.sha256(email.encode()).digest()), "name": email, "displayName": email},
+                return self._json(200, {"ticket": t, "challenge": passkey.b64u(ch), "rp": {"id": rp_id, "name": "Felixa Hermit" if gate else "Felixa Master"}, "user": {"id": passkey.b64u(hashlib.sha256(email.encode()).digest()), "name": email, "displayName": email},
                                         "pubKeyCredParams": [{"type": "public-key", "alg": -7}, {"type": "public-key", "alg": -257}], "timeout": 60000, "attestation": "none",
                                         "authenticatorSelection": {"residentKey": "required", "requireResidentKey": True, "userVerification": "required"},
                                         "excludeCredentials": [{"type": "public-key", "id": k["id"]} for k in store.list_passkeys(email)]})
             if p == "/api/passkey/register":
                 try:
                     ch, who_email = passkey.take_challenge(b.get("ticket"), "register")
-                    if who_email != email: raise passkey.Bad("The sign-in took too long. Try again.")
+                    if email is None: email = who_email
+                    elif who_email != email: raise passkey.Bad("The sign-in took too long. Try again.")
                     cid, pub, n = passkey.verify_registration(rp_id, origin, ch, passkey.unb64u(b.get("clientDataJSON")), passkey.unb64u(b.get("attestationObject")))
                     if passkey.b64u(cid) != str(b.get("id", "")): raise passkey.Bad("bad key id")
                 except passkey.Bad as e: return self._err(400, str(e))

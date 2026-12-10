@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Felixa Hermit">
-<link rel="stylesheet" href="/gate-login.css?v=6">
+<link rel="stylesheet" href="/gate-login.css?v=7">
 </head>
 <body>
 <main>
@@ -21,13 +21,14 @@
     <input id="code" class="in" type="text" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" aria-label="Access code" placeholder="Access code" autofocus>
     <div class="opts"><label class="keep"><input type="checkbox" id="keep" checked> Keep me signed in</label><button type="button" class="lnk" id="toAccount">Have an account?</button></div>
     <button id="go" class="go" type="submit">Sign in</button>
+    <button type="button" class="face" hidden><svg class="kicon" viewBox="0 0 76 36" width="30" height="14" aria-hidden="true" focusable="false"><g fill="none" stroke="#ffc21a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="18" r="11"/><circle cx="14" cy="12.4" r="3"/><circle cx="9.1" cy="20.8" r="3"/><circle cx="18.9" cy="20.8" r="3"/><path d="M25 18H71M30 12v12M71 18v10M63 18v8M55 18v11M47 18v7"/></g></svg> Sign in with a passkey</button>
   </form>
   <form id="fa" hidden autocomplete="on" novalidate>
     <input id="email" class="in" name="username" type="email" placeholder="Email" aria-label="Email" autocomplete="username webauthn" autocapitalize="none">
     <input id="pw" class="in" name="password" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password">
     <div class="opts"><label class="keep"><input type="checkbox" id="keep2" checked> Keep me signed in</label><button type="button" class="lnk" id="forgot">Forgot password?</button></div>
     <button id="goa" class="go" type="submit">Sign in</button>
-    <button type="button" class="face" id="face" hidden><svg class="kicon" viewBox="0 0 76 36" width="30" height="14" aria-hidden="true" focusable="false"><g fill="none" stroke="#ffc21a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="18" r="11"/><circle cx="14" cy="12.4" r="3"/><circle cx="9.1" cy="20.8" r="3"/><circle cx="18.9" cy="20.8" r="3"/><path d="M25 18H71M30 12v12M71 18v10M63 18v8M55 18v11M47 18v7"/></g></svg> Sign in with a passkey</button>
+    <button type="button" class="face" hidden><svg class="kicon" viewBox="0 0 76 36" width="30" height="14" aria-hidden="true" focusable="false"><g fill="none" stroke="#ffc21a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="18" r="11"/><circle cx="14" cy="12.4" r="3"/><circle cx="9.1" cy="20.8" r="3"/><circle cx="18.9" cy="20.8" r="3"/><path d="M25 18H71M30 12v12M71 18v10M63 18v8M55 18v11M47 18v7"/></g></svg> Sign in with a passkey</button>
     <button type="button" class="lnk" id="toCode">Use an access code instead</button>
   </form>
   <form id="fc" hidden autocomplete="off" novalidate>
@@ -41,9 +42,15 @@
     <button class="go" type="submit">Send me a reset link</button>
     <button type="button" class="lnk" id="back">Back to sign in</button>
   </form>
+  <div id="offer" hidden>
+    <p class="offer-t">Sign in with your face or fingerprint</p>
+    <p class="hint">No password next time. This device checks it is you; Hermit keeps only a public key, never a picture.</p>
+    <button id="offerGo" class="go" type="button">Set up</button>
+    <button id="offerLater" class="lnk" type="button">Not now</button>
+  </div>
   <div id="msg" role="status" aria-live="polite"></div>
   <div id="inst" hidden><button type="button" class="lnk" id="install">Install the app on this device</button><p id="iosHint" hidden>To install: tap the Share button, then Add to Home Screen. It opens here and asks for your code.</p></div>
 </main>
-<script src="/gate-login.js?v=4"></script>
+<script src="/gate-login.js?v=5"></script>
 </body>
 </html>

@@ -59,6 +59,8 @@ The website service passes everything under `/master` to Hermit Master, so the o
 
 Undo: remove `HERMIT_CANONICAL_URL` and master.felixahealth.com works as before.
 
+Face ID on the Hermit app: `https://app.felixahealth.com/login.html` offers "Sign in with a passkey", and after a sign-in with e-mail and password it offers to add one for that device. With `HERMIT_PASSKEY_DOMAIN` = `felixahealth.com` the passkey you made on Master also works there, and the other way round. A passkey made before that variable was set belongs to the old address only: add it again once. Accounts that sign in to Master with an authenticator code (no `HERMIT_NO_2FA`) cannot add a passkey on the Hermit page; add it in Master under Face ID login, where signing in already asked for the code.
+
 
 ## F. First sign-in
 Open `https://master.felixahealth.com`. In Railway open Deployments, View logs, and find the line "Owner ... created". It holds `secret=` followed by letters. In your authenticator app choose "enter a setup key", use your e-mail as the name and those letters as the key. Sign in with your e-mail, password and the six-digit code. Then delete `HERMIT_OWNER_PASSWORD` from the variables.
