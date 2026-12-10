@@ -9338,10 +9338,24 @@ function open(){ if(licensed()) return; lastFocus=document.activeElement; mkDial
 window.HermitOwnerEngine={open:open,unlocked:function(){ return !!(tok&&Date.now()<until); }};
 })();</script>
 <script>(function(){ const d=document.getElementById('login-d'); if(!d) return;
- document.getElementById('sbf-login').addEventListener('click',()=>{ document.getElementById('lg-m').classList.remove('bad'); if(d.showModal) d.showModal(); else d.setAttribute('open',''); setTimeout(()=>document.getElementById('lg-e').focus(),30); });
- document.getElementById('lg-c').addEventListener('click',()=>d.close());
+ const $=id=>document.getElementById(id), m=$('lg-m'), t=$('lg-t'), f=$('lg-f'), go=f.querySelector('.lg-go'), cancel=$('lg-c'), fields=[...f.querySelectorAll('.lg-l,.lg-i')];
+ const demo={t:t.textContent, m:m.textContent, go:go.textContent, c:cancel.textContent};
+ let mode='demo';   /* demo: the sample page, nothing is sent. out: a person who is signed in sees who, and can sign out */
+ /* Behind the gateway (the real app) the Members list answers, and it says who is signed in: an e-mail, or nobody for the one who typed the access code. When the session has ended the gateway still answers, with a refusal that has a code. On the demo page (or a file opened from disk) nothing answers: null. */
+ async function gate(){ if(!/^https?:/.test(location.protocol)) return null;
+  try{ const r=await fetch('/api/gate/members',{credentials:'same-origin',cache:'no-store'}); let j=null; try{ j=await r.json(); }catch(e){}
+   if(r.ok&&j&&Array.isArray(j.members)) return {you:j.you||null};
+   if((r.status===401||r.status===403)&&j&&typeof j.code==='string') return {you:null};
+   return null; }catch(e){ return null; } }
+ function draw(g){ mode=g?'out':'demo'; fields.forEach(x=>{ x.style.display=g?'none':''; }); t.textContent=g?'Signed in':demo.t; m.classList.remove('bad'); m.textContent=g?'You are signed in as '+g.you+'.':demo.m; go.textContent=g?'Sign out':demo.go; go.disabled=false; cancel.textContent=g?'Close':demo.c; }
+ $('sbf-login').addEventListener('click',async()=>{ const g=await gate();
+  if(g&&!g.you){ location.href='/login.html#account'; return; }          /* opened with the access code: the real sign-in page, which also takes a passkey */
+  draw(g); if(!d.open){ if(d.showModal) d.showModal(); else d.setAttribute('open',''); } if(!g) setTimeout(()=>$('lg-e').focus(),30); });
+ cancel.addEventListener('click',()=>d.close());
  d.addEventListener('click',e=>{ if(e.target===d) d.close(); });
- document.getElementById('lg-f').addEventListener('submit',e=>{ e.preventDefault(); const m=document.getElementById('lg-m'); m.classList.add('bad'); m.textContent='Sign-in is not connected in this demo, so nothing was sent.'; });
+ f.addEventListener('submit',async e=>{ e.preventDefault();
+  if(mode==='out'){ go.disabled=true; let ok=false; try{ ok=(await fetch('/api/gate/logout',{method:'POST',credentials:'same-origin'})).ok; }catch(x){} if(ok){ location.replace('/login.html'); return; } go.disabled=false; m.classList.add('bad'); m.textContent='Could not sign out. Try again.'; return; }
+  m.classList.add('bad'); m.textContent='Sign-in is not connected in this demo, so nothing was sent.'; });
 })();</script>
 <script>
 (function(){ const tip=document.createElement('div'); tip.id='qtip'; tip.hidden=true; document.body.appendChild(tip);
