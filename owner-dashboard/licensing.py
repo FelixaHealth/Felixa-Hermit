@@ -467,8 +467,18 @@ def activate(h) -> None:
         return _fail(h, 429, "Too many tries. Try again later.")
     b = _body(h)
     code = _norm_code(b.get("code"))
+    # The access code of the Hermit page (the one the owner sets, for example HERMIT_APP_CODE="Master=1111") also opens Felixa Phantom for that organization: one passcode for both apps.
+    # It is looked up before the write transaction starts (it uses its own connection).
+    app_hit = store.org_for_app_code(b.get("code")) if isinstance(b.get("code"), str) and len(code) != 12 else None
     with _db(immediate=True) as c:
         r = c.execute("SELECT * FROM lic_codes WHERE code_hash=?", (_thash(code),)).fetchone() if len(code) == 12 else None
+        if app_hit and not r:
+            org_id = app_hit[0]
+            token = _new_token(c, org_id, "app code")
+            st = status_of(c, org_id)
+            store_audit(c, "app", "lic.activate_app_code", org_id, None)
+            _event(c, "activate", org_id, f"A device was added to {st['org_name']} with the organization's access code.", None)
+            return _reply(h, 200, {"token": token, **st})
         if not r or r["uses"] >= r["max_uses"] or r["expires"] < _now():
             return _fail(h, 404, "This code is not valid")
         c.execute("UPDATE lic_codes SET uses=uses+1 WHERE code_hash=?", (r["code_hash"],))

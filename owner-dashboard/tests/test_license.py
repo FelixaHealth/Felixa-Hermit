@@ -395,6 +395,18 @@ class Codes(Base):
         self.assertNotEqual(r["token"], d["token"]); self.assertEqual(self.status(r["token"])["org_id"], d["org_id"])
         self.assertTrue([e for e in self.events() if e["kind"] == "activate" and e["org_id"] == d["org_id"]])
 
+    def test_the_access_code_of_the_hermit_page_also_opens_a_device(self):
+        """One passcode for both apps: the code the owner sets for an organization (for example 1111) gives a device token on the licence route, which Felixa Phantom uses."""
+        d = self.signup(); org = d["org_id"]
+        store.set_app_code(org, "1111")
+        s, r, _ = self.call("POST", "/api/license/activate", {"code": "1111"})
+        self.assertEqual(s, 200); self.assertEqual(r["org_id"], org); self.assertEqual(self.status(r["token"])["org_id"], org)
+        self.assertEqual(self.call("POST", "/api/license/activate", {"code": "2222"})[0], 404)           # a code nobody has
+        self.assertEqual(self.call("POST", "/api/license/activate", {"code": "111"})[0], 404)            # under four characters never matches
+        store.regenerate_app_code(org)
+        self.assertEqual(self.call("POST", "/api/license/activate", {"code": "1111"})[0], 404)           # a new code ends the old one
+        self.assertTrue([e for e in self.events() if e["kind"] == "activate" and e["org_id"] == org])
+
     def test_lowercase_and_dashes_are_accepted(self):
         d = self.signup(); c = self.make(d["org_id"])["code"]; fancy = (c[:4] + "-" + c[4:8] + " " + c[8:]).lower()
         self.assertEqual(self.call("POST", "/api/license/activate", {"code": fancy})[0], 200)
