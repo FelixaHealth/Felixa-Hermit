@@ -172,13 +172,14 @@
     try {
       if (!PR) await price();
       let orgs = null; try { orgs = (await api('api/license/admin/overview')).orgs.filter(o => !o.removed); } catch (e) { /* the licence layer is off: no counts */ }
-      let sw = {}; try { sw = (await api('api/engine')).switches || {}; } catch (e) { /* none */ }
+      let sw = {}, fam = ['hermit']; try { const en = await api('api/engine'); sw = en.switches || {}; fam = en.families || fam; } catch (e) { /* none */ }
       const links = list => list === null ? '–' : list.length ? h('span', {}, ...list.flatMap((o, i) => [i ? ', ' : '', h('a', {href: 'organization.html?org=' + encodeURIComponent(o.org_id)}, o.org_name)])) : 'none';
       const using = f => orgs === null ? null : orgs.filter(f);
       const rows = [
         ['Hermit engine', 'Reader', 'Your Mac (Ollama)', 'no AI cost', 'always on', links(using(o => o.engine === 'engine' || o.engine === 'engine_claude'))],
         ['Claude login', 'Reader', 'Anthropic', 'no per-token cost', sw.claude_login ? 'On' : 'Off', links(using(o => o.engine === 'claude_login' || o.engine === 'engine_claude'))],
         ['OpenAI login', 'Reader', 'OpenAI', 'no per-token cost', sw.codex_login ? 'On' : 'Off', links(using(o => (o.engine_models || []).includes('openai_login')))],
+        ['Phantom engine', 'Engine', 'Same readers as Hermit', 'no extra reader cost', fam.includes('phantom') ? 'Ready on the engine' : 'Off on the engine (HERMIT_PHANTOM)', links(using(o => (o.engine_models || []).includes('phantom')))],
         ...PR.price_list.models.map(m => [m.label, 'API engine', m.provider || '–', `${usd(m.cost_in)} / ${usd(m.cost_out)}`, 'needs a key per organization', links(using(o => (o.engine_models || []).includes(m.model)))]),
       ];
       clear(tb).append(...rows.map(r => h('tr', {}, h('td', {}, r[0]), h('td', {}, r[1]), h('td', {}, r[2]), h('td', {class: 'n'}, r[3]), h('td', {}, r[4]), h('td', {}, r[5]))));
