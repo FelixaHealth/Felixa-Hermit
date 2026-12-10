@@ -1202,9 +1202,9 @@ def _admin_set(h, c, me: str, b: dict) -> None:
             upd["engine"] = b["engine"]
     if "engine_models" in b:
         em = b["engine_models"]
-        known = store.pricing()["models"]
+        known = set(store.pricing()["models"]) | {"openai_login"}            # the price list's engines, and the OpenAI login as a reader
         if not isinstance(em, list) or len(em) > 40 or any(not isinstance(x, str) or x not in known for x in em) or len(set(em)) != len(em):
-            raise ValueError("engine_models must be a list of different engines from the price list")
+            raise ValueError("engine_models must be a list of different engines from the price list, or openai_login")
         if sorted(em) != sorted(models_of(lic)):
             upd["engine_models"] = json.dumps(em)
     if "price_cents" in b:

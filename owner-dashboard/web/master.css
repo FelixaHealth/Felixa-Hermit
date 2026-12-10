@@ -170,3 +170,6 @@ svg path.sp{stroke:var(--gold,#ffc21a)}
 .oengd{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:6px 14px 14px}.oengd summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--gold)}
 .oeng-sec h3{margin:14px 0 4px}.oeng-sec h4{margin:14px 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .oeng-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px 16px}
+
+.chip.warn{border-color:#6e3030;color:#FF7A7A;background:rgba(255,90,77,.08)}
+.oeng-key{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px;padding:8px 12px;border:1px dashed var(--line2);border-radius:10px}.oeng-key input{flex:1 1 220px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--p1);color:var(--ink);font:inherit}

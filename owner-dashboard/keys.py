@@ -99,7 +99,9 @@ def admin_view() -> dict:
     with _Conn() as c:
         reqs = [dict(r) for r in c.execute("SELECT r.id, r.ts, r.org_id, o.name AS org_name, r.source, r.who, r.note, r.status, r.decided_ts FROM key_requests r JOIN orgs o ON o.id=r.org_id ORDER BY (r.status IN ('pending','approved')) DESC, r.ts DESC LIMIT 200")]
         orgs = [{"org_id": o["id"], "org_name": o["name"]} for o in c.execute("SELECT id, name FROM orgs ORDER BY name")]
-    for o in orgs: o["sources"] = store.org_sources(o["org_id"])
+    for o in orgs:
+        o["sources"] = store.org_sources(o["org_id"])
+        o["engine_keys"] = store.engine_keys(o["org_id"])                       # API keys of the engines of the price list: only whether one is in place
     for r in reqs: r["label"] = LABEL.get(r["source"], r["source"])
     return {"requests": reqs, "orgs": orgs, "sources": [{"source": s, "label": LABEL[s], "format": "API key" if s == "youtube" else "id:secret"} for s in store.SOURCE_KINDS]}
 
