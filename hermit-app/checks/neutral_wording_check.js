@@ -141,7 +141,7 @@ async function analyse(p) { await p.evaluate(() => show('pmap')); await p.waitFo
   await step('the wizard Run step on a copy with no reader shows the same neutral text', async () => {
     const p = await open(undefined, { mock: false }); await gom(p);
     await p.locator('#sbar button', { hasText: '+' }).nth(1).click(); await p.waitForTimeout(700);
-    await p.locator('button:visible', { hasText: 'Uploaded' }).first().click(); await p.waitForTimeout(1200);
+    await p.locator('button:visible', { hasText: 'Uploaded' }).first().click({ timeout: 2500 }).catch(() => {}); /* the Live or Uploaded buttons are gone: New analysis is for uploaded files only */ await p.waitForTimeout(1200);
     await p.locator('#nf-go').click({ timeout: 8000 }).catch(() => {}); await p.waitForTimeout(1200);
     const t = await p.evaluate(() => document.body.innerText); const dlg = (await visibleDialogs(p)).map(d => d.text).join(' ');
     clean('wizard Run step', t.includes('Reading chats is not available') ? (dlg + ' ' + t.slice(t.indexOf('Reading chats is not available'), t.indexOf('Reading chats is not available') + 200)) : dlg); await p.ctx.close();
@@ -152,7 +152,7 @@ async function analyse(p) { await p.evaluate(() => show('pmap')); await p.waitFo
   const HIDDEN_PAGES = ['man-run', 'man-fem', 'man-tem', 'man-map'];
   async function wizardTo(p) {                       // opens the wizard on an uploaded sample chat; returns once the Source step is done
     await p.evaluate(() => document.querySelector('#sbar .nvplus').click()); await p.waitForTimeout(700);
-    await p.locator('button:visible', { hasText: 'Uploaded' }).first().click(); await p.waitForTimeout(1200);
+    await p.locator('button:visible', { hasText: 'Uploaded' }).first().click({ timeout: 2500 }).catch(() => {}); /* the Live or Uploaded buttons are gone: New analysis is for uploaded files only */ await p.waitForTimeout(1200);
     const upTab = p.locator('.so-tab[data-t="up"]'); if (await upTab.count()) { await upTab.first().click().catch(() => {}); await p.waitForTimeout(300); }
     await p.locator('.so-opt', { hasText: 'Any chat file' }).first().click(); await p.waitForTimeout(800);
     if (!(await p.locator('#fz-in').count())) return false;            // a copy that cannot read files shows the neutral text instead of a file input

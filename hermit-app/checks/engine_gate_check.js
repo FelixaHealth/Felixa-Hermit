@@ -119,7 +119,7 @@ const teachShown = p => p.evaluate(() => getComputedStyle(document.getElementByI
   await step('engine: the Source step and the run step also stop at the message (no Claude upload zone, no use counted)', async () => {
     const p = await open('engine'); await gom(p);
     await p.locator('#sbar button', { hasText: '+' }).nth(1).click(); await p.waitForTimeout(700);
-    await p.locator('button:visible', { hasText: 'Uploaded' }).first().click(); await p.waitForTimeout(1200);
+    await p.locator('button:visible', { hasText: 'Uploaded' }).first().click({ timeout: 2500 }).catch(() => {}); /* the Live or Uploaded buttons are gone: New analysis is for uploaded files only */ await p.waitForTimeout(1200);
     await p.locator('.so-opt').first().click(); await p.waitForTimeout(800);
     eq(await p.locator('#fz-in').count(), 0, 'the Claude upload zone is offered');
     await p.locator('#nf-go').click(); await p.waitForFunction(() => document.getElementById('eng-d').open, null, { timeout: 5000 });
@@ -128,7 +128,7 @@ const teachShown = p => p.evaluate(() => getComputedStyle(document.getElementByI
     // a chat that is already in the page (added before the plan changed) cannot be read by Claude either: the run step shows the message and counts nothing
     const p2 = await open('claude_login'); await gom(p2);
     await p2.locator('#sbar button', { hasText: '+' }).nth(1).click(); await p2.waitForTimeout(700);
-    await p2.locator('button:visible', { hasText: 'Uploaded' }).first().click(); await p2.waitForTimeout(1200);
+    await p2.locator('button:visible', { hasText: 'Uploaded' }).first().click({ timeout: 2500 }).catch(() => {}); /* the Live or Uploaded buttons are gone: New analysis is for uploaded files only */ await p2.waitForTimeout(1200);
     await p2.locator('.so-opt').first().click(); await p2.waitForTimeout(800); await p2.setInputFiles('#fz-in', [SAMPLE]); await p2.waitForTimeout(1500);
     await p2.locator('text=Skip to Run').first().click(); await p2.waitForTimeout(600);
     p2.org.engine = 'engine'; await p2.evaluate(() => window.HermitLicense.check()); await p2.waitForTimeout(700); const uses = p2.org.uses;
