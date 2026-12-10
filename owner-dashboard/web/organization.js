@@ -1,0 +1,220 @@
+/* One folder per organization (owner only): Products, Time and volume, Engines, Keys, Payments.
+   Everything here uses the routes that already exist (licence admin routes and the keys routes); no chat text, no secret is shown. */
+"use strict";
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, ...kids) => {
+  const n = document.createElement(tag); if (cls) n.className = cls;
+  for (const c of kids) n.append(c && c.nodeType ? c : document.createTextNode(c == null ? "" : c));
+  return n;
+};
+const ORG_ID = new URLSearchParams(location.search).get("org") || "";
+const FOLDERS = ["products", "time", "engines", "keys", "payments"];
+let ORG = null, CAT = null, KEYS = null, LEDGER = null;
+
+function say(text, bad) { const m = $("om"); m.textContent = text || ""; m.className = "notice" + (bad ? " bad" : ""); m.hidden = !text; if (text) m.scrollIntoView({ block: "nearest" }); }
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? { credentials: "same-origin" } : { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) { location.href = "login.html"; throw new Error("signed out"); }
+  if (!r.ok) throw new Error(d.error || "Error " + r.status);
+  return d;
+}
+const day = (ts) => (ts ? new Date(ts * 1000).toISOString().slice(0, 10) : "");
+const endOfDay = (s) => (s ? Math.floor(new Date(s + "T23:59:59").getTime() / 1000) : null);
+const money = (c, cur) => (c < 0 ? "-" : "") + (Math.abs(c) / 100).toFixed(2) + " " + (cur || "USD");
+const PER = { month: "per month", year: "per year", once: "one time" };
+const ENGINE_NAME = { claude_login: "Claude login", engine: "Hermit engine", engine_claude: "Hermit engine and Claude login", claude: "Claude key (cloud reader)", local: "Reader on the Phantom server" };
+
+async function act(fn, ok) { try { await fn(); await load(); if (ok) say(ok); } catch (e) { if (e.message !== "signed out") say(e.message, true); } }
+const field = (label, input, hint) => { const w = el("label", "ofield"); w.append(el("span", "ol", label), input); if (hint) w.append(el("small", "muted", hint)); return w; };
+const input = (type, value, attrs) => { const i = el("input"); i.type = type; if (value != null) i.value = value; for (const [k, v] of Object.entries(attrs || {})) i.setAttribute(k, v); return i; };
+const button = (text, cls, fn) => { const b = el("button", cls || "", text); b.type = "button"; if (fn) b.addEventListener("click", fn); return b; };
+
+/* ---------- the head: who this is, and where it stands ---------- */
+function drawHead() {
+  const o = ORG, box = $("ohead"); box.textContent = "";
+  const left = el("div", "ohead-l");
+  left.append(el("h1", "", o.org_name));
+  const bits = [(CAT && CAT.productName) || o.product, o.region, o.contact_email].filter(Boolean).join(" · ");
+  left.append(el("div", "muted", bits));
+  const state = o.state === "trial" ? "Trial" + (o.trial_ends ? ", ends " + day(o.trial_ends) : "") : o.state === "active" ? "Active" + (o.paid_until ? ", paid until " + day(o.paid_until) : "") : o.state === "setup" ? "Waiting for setup" : "Locked" + (o.reason ? " (" + String(o.reason).replace(/_/g, " ") + ")" : "");
+  const right = el("div", "ohead-r"); right.append(el("span", "ostate " + o.state, state));
+  right.append(el("span", "muted", o.installs + " device" + (o.installs === 1 ? "" : "s") + (o.last_seen ? ", last seen " + day(o.last_seen) : "")));
+  if (o.removed) right.append(el("span", "ostate locked", "Removed"));
+  box.append(left, right); box.hidden = false;
+}
+
+/* ---------- 1. products ---------- */
+function drawProducts() {
+  const box = $("f-products"); box.textContent = "";
+  const o = ORG, labels = Object.fromEntries(((CAT && CAT.items) || []).map((i) => [i.key, i]));
+  box.append(el("h2", "", "Products"));
+  box.append(el("p", "muted", "This organization has " + ((CAT && CAT.productName) || o.product) + ". Switch off a function and the app hides it at its next licence check."));
+  const grid = el("div", "ofeats"), boxes = {};
+  for (const k of Object.keys(o.features)) {
+    const it = labels[k], lab = el("label", "chk ofeat"), cb = input("checkbox"); cb.checked = o.features[k] !== false; boxes[k] = cb;
+    const t = el("span", "ot"); t.append(el("b", "", it ? it.label : (k === "teach" ? "Sharing chats for training" : k)));
+    if (!it && k === "teach") t.append(el("small", "muted", "Your own switch: a customer cannot turn it on"));
+    if (it && it.description) t.append(el("small", "muted", it.description));
+    const price = it && it.price_cents ? (it.price_cents / 100).toFixed(2) + " " + (CAT.currency || "USD") + " " + (PER[it.period] || "") : "Included";
+    lab.append(cb, t, el("span", "op", k === "analysis" ? "Part of every plan" : price)); grid.append(lab);
+  }
+  box.append(grid);
+  const row = el("div", "orow");
+  row.append(button("Save products", "primary", () => {
+    const body = {}; for (const [k, cb] of Object.entries(boxes)) if (cb.checked !== (o.features[k] !== false)) body[k] = cb.checked;
+    if (!Object.keys(body).length) { say("Nothing changed."); return; }
+    if (!confirm("Save the functions of " + o.org_name + "?\n\n" + Object.entries(body).map(([k, v]) => (v ? "On: " : "Off: ") + ((labels[k] || {}).label || k)).join("\n"))) return;
+    act(() => api("api/license/admin/set", { org_id: o.org_id, features: body }), "Products saved.");
+  }));
+  box.append(row);
+  box.append(el("p", "muted small", "One product per organization for now. A second product on the same organization is not built yet."));
+}
+
+/* ---------- 2. time and volume ---------- */
+function drawTime() {
+  const box = $("f-time"); box.textContent = ""; const o = ORG, L = o.limits || {}, U = o.used || {};
+  box.append(el("h2", "", "Time and volume"));
+  const trial = input("date", day(o.trial_ends)), paid = input("date", day(o.paid_until));
+  const lim = {}; for (const [k, t] of [["week", "Per 7 days"], ["month", "Per 30 days"], ["year", "Per 365 days"]]) lim[k] = [input("number", L[k] == null ? "" : L[k], { min: "0", step: "1", placeholder: "No cap" }), t];
+  const g = el("div", "ogrid");
+  g.append(field("Trial ends", trial, o.trial_ends ? "" : "No trial dates"), field("Paid until", paid));
+  for (const k of Object.keys(lim)) g.append(field("Analyses " + lim[k][1].toLowerCase(), lim[k][0], "Used: " + (U[k] == null ? 0 : U[k])));
+  box.append(g);
+  const row = el("div", "orow");
+  row.append(button("Save time and volume", "primary", () => {
+    const body = { org_id: o.org_id, trial_ends: endOfDay(trial.value), paid_until: endOfDay(paid.value), limits: {} };
+    for (const k of Object.keys(lim)) body.limits[k] = lim[k][0].value === "" ? null : parseInt(lim[k][0].value, 10);
+    if (Object.values(body.limits).some((v) => v !== null && (!Number.isInteger(v) || v < 0))) { say("A cap is a whole number or empty.", true); return; }
+    if (!confirm("Save the dates and caps of " + o.org_name + "?")) return;
+    act(() => api("api/license/admin/set", body), "Saved.");
+  }));
+  row.append(button("Extend the trial by 7 days", "", () => { if (confirm("Extend the trial of " + o.org_name + " by 7 days?")) act(() => api("api/license/admin/set", { org_id: o.org_id, extend_trial_days: 7 }), "Trial extended.") }));
+  row.append(button(o.suspended ? "Lift the suspension" : "Suspend", o.suspended ? "" : "danger", () => { if (confirm((o.suspended ? "Lift the suspension of " : "Suspend ") + o.org_name + "?" + (o.suspended ? "" : "\n\nThe app stops at its next licence check."))) act(() => api("api/license/admin/set", { org_id: o.org_id, suspended: !o.suspended }), o.suspended ? "Suspension lifted." : "Suspended.") }));
+  box.append(row);
+  box.append(el("p", "muted small", "Trials and caps are the licence's. Empty means no cap. When the trial or the paid time is over, the licence locks and nothing is deleted."));
+}
+
+/* ---------- 3. engines ---------- */
+function drawEngines() {
+  const box = $("f-engines"); box.textContent = ""; const o = ORG;
+  box.append(el("h2", "", "Engines"));
+  box.append(el("p", "muted", "Which readers this organization may use. Customers never see this. Now: " + (ENGINE_NAME[o.engine] || o.engine) + "."));
+  const row = el("div", "orow");
+  if (o.product === "hermit") {
+    const has = (k) => o.engine === k || o.engine === "engine_claude";
+    const a = input("checkbox"), b = input("checkbox"); a.checked = has("engine") || o.engine === "engine_claude"; b.checked = has("claude_login") || o.engine === "engine_claude";
+    const la = el("label", "chk"), lb = el("label", "chk");
+    la.append(a, el("span", "ot", el("b", "", "Hermit engine"), el("small", "muted", "Reads on your own machine (Ollama)")));
+    lb.append(b, el("span", "ot", el("b", "", "Claude login"), el("small", "muted", "Reads inside claude.ai with your account")));
+    box.append(la, lb);
+    row.append(button("Save engines", "primary", () => {
+      const v = a.checked && b.checked ? "engine_claude" : a.checked ? "engine" : b.checked ? "claude_login" : "";
+      if (!v) { say("Pick at least one engine.", true); return; }
+      if (v === o.engine) { say("Nothing changed."); return; }
+      if (!confirm("Set the engines of " + o.org_name + " to: " + ENGINE_NAME[v] + "?\n\nThe app follows at its next licence check.")) return;
+      act(() => api("api/license/admin/set", { org_id: o.org_id, engine: v }), "Engines saved.");
+    }));
+    box.append(row);
+    box.append(el("p", "muted small", "OpenAI login (Codex) is a switch for the whole Master, under Readers on the Master page. It cannot be given to one organization yet."));
+  } else {
+    const keys = (o.engine_keys || ["claude", "local"]); const sel = el("select"); for (const k of keys) { const op = el("option"); op.value = k; op.textContent = ENGINE_NAME[k] || k; sel.append(op); } sel.value = o.engine;
+    box.append(field("Reader", sel));
+    row.append(button("Save engine", "primary", () => { if (sel.value === o.engine) { say("Nothing changed."); return; } if (confirm("Set the reader of " + o.org_name + " to " + (ENGINE_NAME[sel.value] || sel.value) + "?")) act(() => api("api/license/admin/set", { org_id: o.org_id, engine: sel.value }), "Engine saved."); }));
+    box.append(row);
+  }
+}
+
+/* ---------- 4. keys ---------- */
+function drawKeys() {
+  const box = $("f-keys"); box.textContent = ""; const o = ORG;
+  box.append(el("h2", "", "Keys"));
+  const k = KEYS && (KEYS.orgs || []).find((x) => x.org_id === o.org_id);
+  if (!k) { box.append(el("p", "muted", "No key information for this organization.")); return; }
+  box.append(el("p", "muted", "Keys for the sources this organization uses. They are stored encrypted and never shown."));
+  const labelOf = (s) => ((KEYS.sources || []).find((y) => y.source === s) || {}).label || s, fmtOf = (s) => ((KEYS.sources || []).find((y) => y.source === s) || {}).format || "key";
+  for (const s of k.sources) {
+    const row = el("div", "krow"), lab = labelOf(s.source);
+    row.append(el("b", "", lab), el("span", "st " + (s.connected ? "active" : "trial"), s.connected ? "key in place" : "no key"));
+    if (s.connected) row.append(button("Remove", "", () => { if (confirm("Remove the " + lab + " key of " + o.org_name + "? People there lose " + lab + ".")) act(() => api("api/keys/admin/set", { org_id: o.org_id, source: s.source, remove: true }), "Key removed."); }));
+    const f = el("form", "keyform"), i = input("password", null, { autocomplete: "off", placeholder: lab + " key (" + fmtOf(s.source) + ")", "aria-label": lab + " key" }); f.noValidate = true;
+    const sv = el("button", "primary", s.connected ? "Replace key" : "Save key"); sv.type = "submit"; f.append(i, sv);
+    f.addEventListener("submit", (ev) => { ev.preventDefault(); const v = i.value.trim(); if (!v) { say("Paste the key first.", true); return; } act(() => api("api/keys/admin/set", { org_id: o.org_id, source: s.source, secret: v }), lab + " key saved."); });
+    row.append(f); box.append(row);
+  }
+  const open = ((KEYS.requests || []).filter((r) => r.org_id === o.org_id && (r.status === "pending" || r.status === "approved")));
+  if (open.length) {
+    box.append(el("h3", "", "Requests"));
+    for (const r of open) {
+      const row = el("div", "krow"); row.append(el("b", "", r.label), el("span", "muted", r.who + " · " + day(r.ts) + (r.note ? " · " + r.note : "")), el("span", "st trial", r.status === "pending" ? "new" : "approved: add the key"));
+      if (r.status === "pending") { row.append(button("Approve", "primary", () => act(() => api("api/keys/admin/decide", { id: r.id, action: "approve" }), "Approved.")), button("Deny", "", () => act(() => api("api/keys/admin/decide", { id: r.id, action: "deny" }), "Denied."))); }
+      box.append(row);
+    }
+  }
+}
+
+/* ---------- 5. payments ---------- */
+function drawPayments() {
+  const box = $("f-payments"); box.textContent = ""; const o = ORG, cur = o.currency || "USD";
+  box.append(el("h2", "", "Payments"));
+  box.append(el("p", "muted", "Money is recorded by hand: an entry can be added, never changed. Balance: " + money(o.balance_cents || 0, cur) + (o.balance_cents > 0 ? " owed." : ".")));
+  const price = input("number", o.price_cents ? (o.price_cents / 100).toFixed(2) : "", { min: "0", step: "0.01", placeholder: "No price" });
+  const per = el("select"); for (const [v, t] of [["", "No period"], ["month", "per month"], ["year", "per year"], ["once", "one time"]]) { const op = el("option"); op.value = v; op.textContent = t; per.append(op); } per.value = o.price_period || "";
+  const cu = input("text", cur, { maxlength: "3", size: "4" }), next = input("date", day(o.next_charge)), note = input("text", o.pay_note || "", { maxlength: "500" });
+  const g = el("div", "ogrid"); g.append(field("Price", price), field("Period", per), field("Currency", cu), field("Next charge", next), field("How they pay", note));
+  box.append(g);
+  box.append(el("div", "orow", button("Save price and pay note", "primary", () => {
+    const body = { org_id: o.org_id, price_cents: price.value === "" ? 0 : Math.round(parseFloat(price.value) * 100), price_period: per.value || null, currency: cu.value.trim().toUpperCase(), next_charge: endOfDay(next.value), pay_note: note.value };
+    if (Number.isNaN(body.price_cents) || body.price_cents < 0) { say("Check the price.", true); return; }
+    if (!confirm("Save the price and the pay note of " + o.org_name + "?")) return;
+    act(() => api("api/license/admin/set", body), "Saved.");
+  })));
+  box.append(el("h3", "", "Record an entry"));
+  const kind = el("select"); for (const [v, t] of [["payment", "Payment received"], ["charge", "Charge"], ["fee", "Fee"]]) { const op = el("option"); op.value = v; op.textContent = t; kind.append(op); }
+  const amt = input("number", "", { min: "0.01", step: "0.01", placeholder: "Amount" }), lbl = input("text", "", { maxlength: "120", placeholder: "What it is for" }), ext = input("number", "", { min: "1", step: "1", placeholder: "Days" });
+  const g2 = el("div", "ogrid"); g2.append(field("Kind", kind), field("Amount (" + cur + ")", amt), field("Label", lbl), field("Extend the paid time by", ext, "Payments only"));
+  box.append(g2);
+  box.append(el("div", "orow", button("Record", "primary", () => {
+    const cents = Math.round(parseFloat(amt.value) * 100); if (!(cents >= 1) || !lbl.value.trim()) { say("Give an amount and a label.", true); return; }
+    const body = { org_id: o.org_id, kind: kind.value, amount_cents: cents, label: lbl.value.trim() }; if (kind.value === "payment" && ext.value) body.extend_paid_days = parseInt(ext.value, 10);
+    if (!confirm("Record " + kind.options[kind.selectedIndex].textContent.toLowerCase() + " of " + money(cents, cur) + " for " + o.org_name + "? An entry cannot be changed afterwards.")) return;
+    act(() => api("api/license/admin/ledger", body), "Recorded.");
+  })));
+  const entries = (LEDGER && LEDGER.entries) || [];
+  box.append(el("h3", "", "Ledger"));
+  if (!entries.length) box.append(el("p", "muted", "No entries yet."));
+  else {
+    const t = el("table", "otable"), hd = el("tr"); for (const h of ["Date", "Kind", "Amount", "What", "By"]) hd.append(el("th", "", h)); t.append(el("thead", "", hd));
+    const tb = el("tbody"); for (const e of entries) { const tr = el("tr"); tr.append(el("td", "", day(e.ts)), el("td", "", e.kind), el("td", "n", money(e.kind === "payment" ? -e.amount_cents : e.amount_cents, cur)), el("td", "", e.label), el("td", "muted", e.actor)); tb.append(tr); }
+    t.append(tb); const w = el("div", "scroll"); w.append(t); box.append(w);
+  }
+}
+
+/* ---------- the folders ---------- */
+const DRAW = { products: drawProducts, time: drawTime, engines: drawEngines, keys: drawKeys, payments: drawPayments };
+function show(f) {
+  if (!FOLDERS.includes(f)) f = "products";
+  for (const k of FOLDERS) { $("f-" + k).hidden = k !== f; const t = $("t-" + k); t.setAttribute("aria-selected", String(k === f)); t.tabIndex = k === f ? 0 : -1; }
+  if (location.hash.slice(1) !== f) history.replaceState(null, "", "#" + f);
+}
+async function load() {
+  const [ov, lg, ks] = await Promise.all([api("api/license/admin/overview"), api("api/license/admin/ledger?org_id=" + encodeURIComponent(ORG_ID)).catch(() => null), api("api/keys/admin").catch(() => null)]);
+  ORG = (ov.orgs || []).find((x) => x.org_id === ORG_ID);
+  if (!ORG) { say("This organization was not found.", true); return; }
+  const pr = (ov.products || {})[ORG.product] || {};
+  ORG.engine_keys = pr.engine_keys;
+  CAT = await api("api/license/admin/options?product=" + encodeURIComponent(ORG.product)).catch(() => ({ items: [], currency: "USD" })); CAT.productName = pr.name || ORG.product;
+  LEDGER = lg; KEYS = ks;
+  document.title = ORG.org_name + " · Felixa Master";
+  drawHead(); for (const k of FOLDERS) DRAW[k]();
+  $("otabs").hidden = false; show(location.hash.slice(1));
+}
+for (const k of FOLDERS) $("t-" + k).addEventListener("click", () => show(k));
+window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+$("otabs").addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  const i = FOLDERS.indexOf(document.activeElement.dataset.f); if (i < 0) return;
+  const n = FOLDERS[(i + (e.key === "ArrowRight" ? 1 : FOLDERS.length - 1)) % FOLDERS.length]; show(n); $("t-" + n).focus(); e.preventDefault();
+});
+if (!ORG_ID) say("Choose an organization from the Organizations button at the top.");
+else load().catch((e) => { if (e.message !== "signed out") say(e.message, true); });
