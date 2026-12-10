@@ -182,7 +182,7 @@ class Customers(T):
         try: self.assertEqual((ec._claude_login_on(), ec._codex_login_on()), (False, True))                                           # the switch beats the variable
         finally: os.environ.pop("HERMIT_CLAUDE_LOGIN"); os.environ.pop("HERMIT_CODEX_LOGIN")
         with store.db() as c: self.assertTrue(c.execute("SELECT 1 FROM audit WHERE action='engine.switches'").fetchone())
-        with store.db() as c: c.execute("DELETE FROM settings WHERE key LIKE 'switch_%'")                                            # leave the shared test database as it was
+        with store.db() as c: c.execute("DELETE FROM kv_settings WHERE key LIKE 'switch_%'")                                            # leave the shared test database as it was
 
     def test_viewer_cannot_change_things(self):
         _, sec, pw = self.make_customer("lakeview", "view@lv.test", "viewer"); h = self.sign_in("view@lv.test", sec, pw)

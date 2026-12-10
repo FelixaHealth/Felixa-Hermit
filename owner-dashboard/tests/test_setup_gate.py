@@ -129,7 +129,7 @@ class Confirm(Gate):
     def test_confirm_without_an_address_returns_the_code_to_the_owner(self):
         org = f"nomail-{time.time_ns()}"
         with L._db() as c:
-            c.execute("INSERT INTO orgs VALUES(?,?,?,?,?,?)", (org, "No Mail Co", "EU", "Trial", "Trial", self.t)); L.ensure_license(org, c, hold=True)
+            c.execute("INSERT INTO orgs(id,name,region,plan,status,created) VALUES(?,?,?,?,?,?)", (org, "No Mail Co", "EU", "Trial", "Trial", self.t)); L.ensure_license(org, c, hold=True)
         s, r, _ = self.confirm(org, {}); self.assertEqual(s, 200); self.assertFalse(r["code_sent"]); self.assertRegex(r["code"], r"^[A-HJ-NP-Z2-9]{12}$")
         self.assertEqual(self.call("POST", "/api/license/activate", {"code": r["code"]})[0], 200)
 

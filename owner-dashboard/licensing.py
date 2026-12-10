@@ -525,6 +525,7 @@ def _new_org(c, name: str, region: str, workplace: str, email: str, contact_name
     c.execute("INSERT INTO orgs(id,name,region,plan,status,created) VALUES(?,?,?,?,?,?)", (org_id, name, region, plan, "Trial", _now()))
     c.execute("INSERT INTO workplaces(org_id, name, people, status) VALUES(?,?,?,?)", (org_id, workplace or "Main", 0, "Active"))
     ensure_license(org_id, c, contact_email=email, contact_name=contact_name, hold=hold, product=product)
+    c.execute("UPDATE licenses SET app=? WHERE org_id=?", (product, org_id))            # the mail look follows the product
     return org_id
 
 
@@ -801,6 +802,7 @@ def request_access(h) -> None:
             return _fail(h, 400, "options must be a list of up to 20 different options from the request form")
         rid = "REQ-" + "".join(secrets.choice(CODE_ALPHABET) for _ in range(6))
         c.execute("INSERT INTO lic_requests(id, ts, name, email, org_name, note, secret_hash, product, options) VALUES(?,?,?,?,?,?,?,?,?)", (rid, _now(), name, email, org_name, note, _thash(secret), product, json.dumps(opts)))
+        c.execute("UPDATE lic_requests SET app=? WHERE id=?", (product, rid))
         store_audit(c, name, "lic.request", None, rid)
         asked = _asked_for(c, opts, product)
         _event(c, "request", None, f"{name} <{email}> asks for access to {pname(product)} for {org_name}. Request {rid}." + (f" Asked for: {asked}." if asked else "") + (f" Note: {note}" if note else ""))
@@ -808,7 +810,7 @@ def request_access(h) -> None:
         short = mail_html.APPS[app][0].split()[-1]
         _notify_form("request", f"{short} access request: {org_name}", app, f"New {short} access request",
                      f"Someone asked for access to {mail_html.APPS[app][0]}. Review it in Master: approve it to create the organisation and send the code, or deny it.",
-                     [("Organisation name", org_name), ("Name", name), ("E-mail", email), ("Asked for", asked), ("Note", note), ("Request ID", rid)],
+                     [("Organisation name", org_name), ("Name", name), ("E-mail", email)] + ([("Asked for", asked)] if asked else []) + [("Note", note), ("Request ID", rid)],
                      "Review in Master", f"{config.PUBLIC_URL}/licences.html?req={rid}")
     return _reply(h, 201, {"request_id": rid, "poll_secret": secret})
 
@@ -905,7 +907,7 @@ def _org_row(c, org_id: str, now: int | None = None) -> dict | None:
     return {"org_id": org_id, "org_name": o["name"], "region": o["region"], "state": state, "reason": reason, "trial_ends": lic["trial_ends"], "paid_until": lic["paid_until"],
             "suspended": bool(lic["suspended"]), "limits": _limits_of(lic), "used": _used(c, org_id, now), "price_cents": lic["price_cents"], "price_period": lic["price_period"],
             "currency": lic["currency"], "next_charge": lic["next_charge"], "balance_cents": bal, "installs": inst[0], "last_seen": inst[1], "pay_note": lic["pay_note"],
-            "contact_email": lic["contact_email"], "contact_name": lic["contact_name"], "features": features_of(lic), "engine": lic["engine"], "setup": lic["setup"], "product": product_of(lic),
+            "contact_email": lic["contact_email"], "contact_name": lic["contact_name"], "features": features_of(lic), "engine": lic["engine"], "setup": lic["setup"], "product": product_of(lic), "app": product_of(lic),
             "removal_requested": lic["removal_requested"], "removal_note": lic["removal_note"], "removed": lic["removed"]}
 
 
@@ -1226,12 +1228,13 @@ def _release(c, me: str, org_id: str, to: str, who: str, now: int) -> tuple[str,
             "If anything does not work, reply to this e-mail.\n\nBest regards,\nThe Felixa Health team\n")
     if to:
         app = mail_html.app_of(product_of(lic))
+        button = link or (config.PHANTOM_URL if app == "phantom" else os.environ.get("HERMIT_APP_URL", "https://app.felixahealth.com").rstrip("/"))      # the plain text has no link line when none is set; the button needs an address
         html = None
-        if link:                                                   # the branded page needs a button address; without one the plain text goes alone
+        if button:
             html = mail_html.to_customer("Your access is approved",
                                          f"Hello {who}, your access to {pname(lic)} for {org_name} is approved. Open the app, choose \u201cI have a code\u201d and enter the code below.",
                                          [("Your code", code), ("Valid for", f"{CODE_DAYS} days"), ("Your plan", " ".join(_setup_text(lic, now).split("\n")))],
-                                         f"Open {pname(lic)}", link, app)
+                                         f"Open {pname(lic)}", button, app)
         _mail(to, f"Your {pname(lic)} access is approved", body, "license_code", html, config.PHANTOM_MAIL_FROM if app == "phantom" else None)
     return code, exp
 

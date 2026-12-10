@@ -51,7 +51,7 @@ class AppDocs(Base):
         main = text[text.index("<main"):]
         self.assertEqual([h for h in re.findall(r'<a [^>]*href="([^"]*)"', main) if not h.startswith("#")], [])
         head = text[:text.index("<main")]
-        self.assertIn('href="/"', head); self.assertIn('href="/licences.html"', head)
+        self.assertIn('href="./"', head); self.assertIn('href="licences.html"', head)       # relative, so the Master also works under a path
 
     def test_the_stylesheet_is_served_with_the_right_type_and_defines_the_variables_the_figures_use(self):
         s, body, r = self.get("/appdocs.css"); self.assertEqual(s, 200); self.assertTrue(r.getheader("Content-Type").startswith("text/css"))
