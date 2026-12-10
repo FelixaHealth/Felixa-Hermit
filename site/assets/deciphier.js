@@ -35,21 +35,24 @@
   function download(){
     var f=screen('Download Decipher'), inn=f.inn;
     inn.appendChild(el('p','','Felixa Decipher is a Mac app for Apple Silicon Macs (M1 or newer). It reads your Messages on your Mac and saves the chat you choose. $19.99 USD one time, or free with Hermit.'));
-    var d=btn('Download for Mac','pri',function(){ fetchDmg(); done('Decipher is downloading','Felixa-Decipher.dmg goes to your Downloads folder. Follow these steps.'); }); inn.appendChild(d);
+    var d=btn('Download for Mac','pri',function(){ fetchDmg(); done('Set up Decipher on your Mac','Felixa-Decipher.dmg goes to your Downloads folder. Follow these steps.',2); }); inn.appendChild(d);
     inn.appendChild(btn('I need a code','',function(){ ask(); }));
     site(inn); d.focus();
   }
   /* After the download: a short clickable guide for installing Decipher and the Mac settings it needs. */
   var SET='x-apple.systempreferences:com.apple.preference.security?Security', FDA='x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles';
   var STEPS=[
+    {t:'Get your code',b:'<p>Decipher asks for a code the first time you open it. Ask for it now, so it is ready when you need it.</p><p data-code></p><p><button type="button" class="dcm-btn pri big" data-ask>Ask for my code</button></p><p class="dcm-small">Felixa sends it after the owner approves. Already have a code? Press <b>Next step</b>.</p>'},
+    {t:'Download Decipher',b:'<img class="dc-hero" src="/assets/deciphier-art.png" alt="Felixa Decipher" width="140" height="140"><p>Felixa Decipher is a Mac app for Apple Silicon Macs (M1 or newer). $19.99 USD one time, or free with Hermit.</p><p><button type="button" class="dcm-btn pri big" data-again>Download Decipher</button></p><p class="dcm-small"><b>Felixa-Decipher.dmg</b> goes to your Downloads folder.</p>'},
     {t:'Open the installer',b:'<p><b>Felixa-Decipher.dmg</b> is in your <b>Downloads</b> folder.</p><ol><li>Double-click it.</li><li>Drag <b>Felixa Decipher</b> onto <b>Applications</b>, then open it from Applications, not from the installer window.</li></ol><figure class="dcm-shot"><img src="/assets/guide/dc-installer.png" alt="The installer window with Felixa Decipher and the Applications folder" loading="lazy"><figcaption>Drag the app onto Applications.</figcaption></figure><p><button type="button" class="dcm-btn" data-again>Download it again</button></p>'},
     {t:'Open Decipher',b:'<ol><li>Open <b>Applications</b> and double-click <b>Felixa Decipher</b>.</li><li>macOS says <b>Not Opened</b>. Click <b>Done</b>. Do not click Move to Trash.</li></ol><p class="dcm-small">The installer window also holds two shortcuts. <b>Step 2 - Open Anyway</b> opens the Settings page for you.</p><figure class="dcm-shot"><img src="/assets/guide/dc-notopened.png" alt="The macOS window that says Felixa Decipher was not opened" loading="lazy"><figcaption>macOS says Not Opened. Press Done.</figcaption></figure><p><a class="dcm-btn pri" data-next href="'+SET+'">I clicked Done: take me to Settings</a></p>'},
     {t:'Allow it in Settings',b:'<p><a class="dcm-btn pri" href="'+SET+'">Open Privacy &amp; Security</a></p><ol><li>Scroll down to <b>Security</b>. Next to the line about Felixa Decipher, press <b>Open Anyway</b>.</li><li>Enter your Mac password and press <b>Open</b>.</li></ol><p class="dcm-small">Open Anyway shows for a while after you click Done. It is not there? Try opening Felixa Decipher again.</p>'},
-    {t:'Enter your code',b:'<p>Decipher asks for a code once and checks it with Felixa. It sends no messages. Your code unlocks Decipher for $19.99 USD one time, or free while your Hermit is paid.</p><p>No code? <button type="button" class="dcm-btn" data-ask>Ask for access</button></p><figure class="dcm-shot"><img src="/assets/guide/dc-code.png" alt="The Decipher code screen" loading="lazy"><figcaption>Type your code and press Continue. Early build: the latest also shows the logo.</figcaption></figure>'},
+    {t:'Enter your code',b:'<p data-code></p><p>Decipher asks for a code once and checks it with Felixa. It sends no messages. Your code unlocks Decipher for $19.99 USD one time, or free while your Hermit is paid.</p><p>No code yet? <button type="button" class="dcm-btn" data-ask>Ask for my code</button></p><figure class="dcm-shot"><img src="/assets/guide/dc-code.png" alt="The Decipher code screen" loading="lazy"><figcaption>Type your code and press Continue. Early build: the latest also shows the logo.</figcaption></figure>'},
     {t:'Allow Full Disk Access',b:'<p>Decipher shows a setup window. Press <b>Open Privacy Settings</b>.</p><ol><li>In <a href="'+FDA+'">Full Disk Access</a>, turn on <b>Felixa Decipher</b>. It is missing? Press <b>+</b> and choose it from Applications.</li><li>Quit Decipher and open it again.</li></ol><p><a class="dcm-btn pri" href="'+FDA+'">Open Full Disk Access</a></p><figure class="dcm-shot"><img src="/assets/guide/dc-denied.png" alt="The window that says macOS said no" loading="lazy"><figcaption>If macOS says no, press Open Settings.</figcaption></figure><figure class="dcm-shot"><img src="/assets/guide/dc-fda.png" alt="The Full Disk Access list" loading="lazy"><figcaption>Turn on Felixa Decipher. Press + if it is missing.</figcaption></figure>'},
-    {t:'Choose your chat',b:'<ol><li>In Decipher press <b>Check access</b>, then <b>Connect Messages</b>.</li><li>Select the chat you want and check the messages.</li><li>Press <b>Download JSON</b> or <b>Download CSV</b> and choose a folder.</li></ol><p><a class="dcm-btn pri" href="/hermit/app/" target="_blank" rel="noopener">Open Hermit</a></p><p class="dcm-small">The file is not encrypted. Delete it after you load it into Hermit.</p>'}
+    {t:'Choose your chat',b:'<ol><li>In Decipher press <b>Check access</b>, then <b>Connect Messages</b>.</li><li>Pick the chat you want from the list on the left.</li><li>Check the messages on the right. Decipher replaces the names with Person 1, Person 2 and so on.</li></ol><p class="dcm-small">Decipher reads your Messages on your Mac only. Nothing is uploaded.</p>'},
+    {t:'Save and load into Hermit',b:'<ol><li>Press <b>Download JSON</b> (or <b>Download CSV</b>) and choose a folder, for example Downloads.</li><li>Open Hermit and add that file to your analysis.</li><li>Delete the file afterwards, because it is not encrypted.</li></ol><p><a class="dcm-btn pri big" href="/hermit/app/" target="_blank" rel="noopener">Open Hermit</a></p>'}
   ];
-  function done(title,text){
+  function done(title,text,start){
     var f=screen(title), inn=f.inn, cur=0, seen={};
     inn.appendChild(el('p','dcm-small',text));
     var dots=el('ol','dcm-st'), body=el('div','dcm-sb'), nav=el('div','dcm-row'); inn.appendChild(dots); inn.appendChild(body); inn.appendChild(nav);
@@ -57,20 +60,22 @@
       cur=Math.max(0,Math.min(STEPS.length-1,n)); seen[cur]=1; var st=STEPS[cur];
       dots.textContent=''; STEPS.forEach(function(x,k){ var li=el('li'), b=el('button',(k===cur?'on':'')+(seen[k]&&k!==cur?' ok':'')); b.type='button'; b.textContent=(seen[k]&&k!==cur?'✓':(k+1)); b.title=x.t; b.setAttribute('aria-label','Step '+(k+1)+': '+x.t); if(k===cur) b.setAttribute('aria-current','step'); b.addEventListener('click',function(){ show(k); }); li.appendChild(b); dots.appendChild(li); });
       body.innerHTML='<h3>Step '+(cur+1)+' of '+STEPS.length+': '+st.t+'</h3>'+st.b;
+      var cd=getCode(); body.querySelectorAll('[data-code]').forEach(function(p){ if(cd){ p.innerHTML='Your code: <b class="dcm-mycode"></b>'; p.querySelector('b').textContent=cd; } else p.remove(); });
       var ag=body.querySelector('[data-again]'); if(ag) ag.addEventListener('click',fetchDmg);
       var ak=body.querySelector('[data-ask]'); if(ak) ak.addEventListener('click',function(){ ask(); });
       body.querySelectorAll('[data-next]').forEach(function(a){ a.addEventListener('click',function(){ setTimeout(function(){ show(cur+1); },150); }); });
       nav.textContent=''; var back=btn('← Back','',function(){ show(cur-1); }); back.disabled=cur===0; nav.appendChild(back);
       if(cur<STEPS.length-1) nav.appendChild(btn('Next step →','pri',function(){ show(cur+1); })); else nav.appendChild(btn('Close','pri',close));
     }
-    show(0);
+    show(start||0);
   }
-  function gotCode(c){
+  function getCode(){ try{ return localStorage.getItem('dc-code')||''; }catch(e){ return ''; } }
+  function gotCode(c){ try{ localStorage.setItem('dc-code',c); }catch(e){}
     var f=screen('Your code is ready'), inn=f.inn;
     inn.appendChild(el('p','','The master approved your request. Copy this code. Decipher asks for it the first time you open it.'));
     var ci=field(inn,'Your code','text',c,{max:40,cls:'dcm-code'}); ci.readOnly=true;
     var row=el('div','dcm-row'), cp=btn('Copy the code','pri',function(){ ci.select(); try{ navigator.clipboard.writeText(c); }catch(e){} });
-    row.appendChild(cp); row.appendChild(btn('Download Decipher','',function(){ fetchDmg(); done('Decipher is downloading','Felixa-Decipher.dmg goes to your Downloads folder. Follow these steps.'); })); inn.appendChild(row); site(inn); cp.focus();
+    row.appendChild(cp); row.appendChild(btn('Download Decipher','',function(){ fetchDmg(); done('Set up Decipher on your Mac','Felixa-Decipher.dmg goes to your Downloads folder. Follow these steps.',2); })); inn.appendChild(row); site(inn); cp.focus();
   }
   function ask(o){
     o=o||{}; var f=screen('Ask for access'), inn=f.inn;
