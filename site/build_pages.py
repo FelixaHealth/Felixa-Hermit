@@ -177,6 +177,7 @@ def main(out):
             body = body.replace("{{BLOG}}", f'<div class="grid g3">{cards}</div>')
         html = layout(slug, title, desc, nav, body.replace("@V@", V))
         if slug == "deciphier": html = html.replace("/assets/hermit-favicon.png", "/assets/deciphier-favicon.png")
+        if slug == "deciphier": html = html.replace("</head>", '<link rel="manifest" href="/assets/deciphier.webmanifest"><link rel="apple-touch-icon" href="/assets/deciphier-180.png"><meta name="theme-color" content="#000000"></head>', 1)
         write(out, "" if slug == "home" else slug, html)
     for p in posts:
         body = f'<section class="phero"><div class="wrap narrow rv"><div class="crumbs"><a href="/hermit/blog/">Blog</a> &rsaquo; {html.escape(p["tag"])}</div><h1>{html.escape(p["title"])}</h1><p class="lead">{html.escape(p["desc"])}</p><div class="hint">{fmt_date(p["date"])} &middot; {html.escape(p["read"])} read &middot; Felixa Health</div></div></section><section style="padding-top:20px"><div class="wrap narrow post">{p["body"]}<div class="card" style="margin-top:44px"><h3>See it on your own chat</h3><p>Hermit reads a real conversation and shows the stage after every message. The trial lasts 14 days.</p><div class="cta"><a class="btn pri" href="#access" data-request>Request access</a></div></div></div></section>'
