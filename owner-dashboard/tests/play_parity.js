@@ -13,7 +13,7 @@ const sandbox = {
   UI: new Proxy({}, { get: () => () => "" }),
   fetch: (path, opt) => {
     if (!opt) return path.includes("/me") ? new Promise(() => {}) : Promise.resolve({ ok: true, status: 200, json: async () => (path.includes("/next") ? { item: null, progress: {} } : { items: [], patterns: [], progress: {} }) });
-    posts.push({ path, body: JSON.parse(opt.body) });
+    posts.push({ path: path.split("?")[0], body: JSON.parse(opt.body) });
     return Promise.resolve({ ok: true, status: 200, json: async () => ({ ok: true, progress: {} }) });
   },
 };
