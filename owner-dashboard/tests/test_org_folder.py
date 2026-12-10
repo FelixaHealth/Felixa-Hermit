@@ -103,6 +103,33 @@ class EngineModels(Base):
         s, st, _ = self.call("GET", "/api/license/status", headers={"Authorization": "Bearer " + o["token"]})
         self.assertNotIn("gpt-5", str(st)); self.assertNotIn("engine_models", str(st))
 
+    def test_the_phantom_engine_is_assigned_like_the_other_engines_and_is_the_organizations_add_on(self):
+        import store
+        o = self.signup()["org_id"]
+        self.assertNotIn("phantom", self.row(o)["engine_models"]); self.assertFalse(store.addon_on(o, "phantom"))
+        s, d, _ = self.set(o, engine_models=["phantom"]); self.assertEqual(s, 200, d)                 # only Phantom changed: that is a change, not "Nothing to change"
+        self.assertEqual(self.row(o)["engine_models"], ["phantom"]); self.assertTrue(store.addon_on(o, "phantom"))
+        s, d, _ = self.set(o, engine_models=["phantom", "openai_login", "gpt-5"]); self.assertEqual(s, 200, d)
+        self.assertEqual(sorted(self.row(o)["engine_models"]), ["gpt-5", "openai_login", "phantom"])
+        with L._db() as c: self.assertNotIn("phantom", c.execute("SELECT engine_models FROM licenses WHERE org_id=?", (o,)).fetchone()["engine_models"])   # not a model of the price list
+        s, d, _ = self.set(o, engine_models=["openai_login"]); self.assertEqual(s, 200, d)           # taken away again
+        self.assertEqual(self.row(o)["engine_models"], ["openai_login"]); self.assertFalse(store.addon_on(o, "phantom"))
+        self.assertEqual(self.set(o, engine_models=["openai_login"])[0], 400)                         # nothing changed
+        self.assertEqual(self.set(o, engine_models=["phantom", "phantom"])[0], 400)
+
+    def test_the_engine_computer_says_whether_phantom_can_run(self):
+        import engine_connector
+        old = engine_connector.families
+        try:
+            engine_connector.families = lambda: ["hermit", "phantom"]; self.assertEqual(self.call("GET", "/api/engine", headers=self.owner())[1]["families"], ["hermit", "phantom"])
+            engine_connector.families = lambda: ["hermit"]; s, d, _ = self.call("GET", "/api/engine", headers=self.owner()); self.assertEqual(d["families"], ["hermit"])
+            self.assertEqual(set(d["switches"]), {"claude_login", "codex_login"})                       # Phantom is not a switch: the readers' switches stay as they were
+        finally: engine_connector.families = old
+
+    def test_the_master_pages_list_the_phantom_engine(self):
+        self.assertIn("Phantom engine", read("master.js")); self.assertIn("'phantom'", read("master.js"))
+        org = read("organization.js"); self.assertIn("Phantom engine", org); self.assertIn('PHANTOM = "phantom"', org)
+
     def test_the_openai_login_can_be_assigned_as_a_reader(self):
         o = self.signup()["org_id"]
         s, d, _ = self.set(o, engine_models=["openai_login", "gpt-5"]); self.assertEqual(s, 200, d)
