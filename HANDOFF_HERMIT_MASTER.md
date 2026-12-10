@@ -12,7 +12,7 @@ Read `HANDOFF_ACCURACY_AND_ENGINE.md` first for the engine and accuracy work. Th
 
 ## What is built (`owner-dashboard/`, 110 tests pass)
 - **Hermit Master** (owner screens): Master, Price, Distribution tabs. Anonymous install, first-open and Deciphier pings (`POST /api/events`), app and engine versions, reader in use, last active per workplace, activity feed, audit log (sign-ins included), Ollama status with a Fix button.
-- **Price:** one monthly fee that follows usage, Live and Reports apart, 15 engines, optional per-1,000-message fee, Deciphier one-time $15.99 (optional), purchases recorded by the owner. Trial organizations are not billed.
+- **Price:** one monthly fee that follows usage, Live and Reports apart, 15 engines, optional per-1,000-message fee, Deciphier one-time $19.99 (optional; free with a paid Hermit; no trial), purchases recorded by the owner. Trial organizations are not billed.
 - **Environment Setup** (optional add-on, off by default, per organization): $5 per setup (`environment_per_use_cents` 500). Free sources first (Wikidata, then Wikipedia; people refused), optional paid Brave search (`HERMIT_BRAVE_KEY`). Each organization admin connects YouTube, Twitch and Reddit keys under Sources in the organization panel. Only aggregated text comes back. Routes: `/api/addons`, `/api/addoncheck`, `/api/environment/lookup`, `/api/orgs/<id>/sources`.
 - **Keys at rest:** encrypted (`vault.py`, standard library). Master key `HERMIT_VAULT_KEY` or `vault.key`. Back up the database and the key apart.
 - **App** (`hermit-app/index.html`): pings off unless `<meta name="hermit-master" content="URL">` is set; Do Not Track respected.

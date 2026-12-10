@@ -36,7 +36,7 @@ The dashboard page is Hermit Master, with three tabs: **Master** (installs, down
 - **One monthly fee that follows usage**, billed in arrears. The AI cost passes through at the engine's list price (`pricing.json`, 15 engines: Anthropic, OpenAI, Google, Mistral, DeepSeek, xAI). **No margin is added by default**: both markups are 0. You can set a markup and a fee per 1,000 messages read.
 - **Live and Reports are priced apart.** Live is a chat read as it happens; Reports are finished chats and files. Send `"mode": "live"` (default `"report"`) with `POST /api/stats` and `/api/usage`. Each line has its own markup (`live_markup_pct`, `report_markup_pct`) and its own fee per 1,000 messages (`live_per_1k_cents`, `report_per_1k_cents`). The Price tab shows both for every organization.
 - Word rules and Ollama on the customer's machine have no AI cost. Trial organizations are not billed. An Active organization that ran something pays at least `min_monthly_cents` (default 0).
-- **Deciphier:** one time and optional, `deciphier_cents` (default 1599, that is $15.99). The owner records each purchase on the Price tab.
+- **Deciphier:** one time and optional, `deciphier_cents` (default 1999, that is $19.99 USD). Decipher has no trial and no monthly fee: it is free while the organisation's Hermit licence is paid, otherwise one purchase unlocks it for good. The owner records each purchase on the Price tab.
 - **Not built:** collecting payment and sending invoices. The new engines' prices come from the app's Usage page and are estimates until `"confirmed"` is set to true in `pricing.json`.
 
 ## Ollama always works
