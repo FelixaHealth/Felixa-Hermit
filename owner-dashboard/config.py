@@ -103,9 +103,9 @@ def _features(raw: str) -> dict:
 DEFAULT_FEATURES = _features(os.environ.get("HERMIT_DEFAULT_FEATURES", ""))        # options a new organisation starts with (the owner can save another default in the dashboard)
 APP_FILE = os.environ.get("HERMIT_APP_FILE", os.path.join(ROOT, "web", "hermit-app.html"))   # the built app file served to approved people (route 8)
 ENGINE_KEYS = ("claude_login", "engine", "engine_claude")                              # the readers the master can assign (docs/SETUP_GATE_API.md)
-DEFAULT_ENGINE = os.environ.get("HERMIT_DEFAULT_ENGINE", "claude_login").strip().lower()
+DEFAULT_ENGINE = os.environ.get("HERMIT_DEFAULT_ENGINE", "engine_claude").strip().lower()
 if DEFAULT_ENGINE not in ENGINE_KEYS:
-    DEFAULT_ENGINE = "claude_login"                                                    # an unknown word falls back to the testing default
+    DEFAULT_ENGINE = "engine_claude"                                                   # an unknown word falls back to the default: Hermit engine and Claude login together
 # The products the master serves. Hermit is the original; Phantom has its own readers and options but the same request, setup, code, cap and payment flow.
 PRODUCTS = {
     "hermit": {"name": "Felixa Hermit", "features": FEATURE_KEYS, "engines": ENGINE_KEYS, "engine": DEFAULT_ENGINE},
