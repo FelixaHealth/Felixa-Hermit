@@ -77,7 +77,7 @@ def layout(slug, title, desc, nav, body):
 <div><h4>Product</h4><a href="/hermit/buy/">Pricing</a><a href="/hermit/downloads/">Downloads</a><a href="/hermit/app/">Try for free</a></div>
 <div><h4>Learn</h4><a href="/hermit/library/">Library</a><a href="/hermit/privacy/">Privacy</a></div>
 <div><h4>Felixa</h4><a href="#access" data-request>Request access</a><a href="/hermit/buy/">Talk to us</a><a href="https://www.drewabio.com/" target="_blank" rel="noopener">About the CEO</a></div>
-</div><div class="fdl"><a class="fd" href="/hermit/app/?install=1"><img src="/assets/hermit-lockup.webp?v={V}" alt="Felixa Hermit" width="72" height="76" loading="lazy"><span><b>Hermit app</b><i>Free download for Mac and PC</i></span></a><a class="fd" href="/phantom/"><img src="/assets/phantom-logo.png?v={V}" alt="Felixa Phantom" width="72" height="62" loading="lazy"><span><b>Phantom app</b><i>Keep your community safe</i></span></a><a class="fd" href="/hermit/deciphier/"><img src="/assets/deciphier-logo.png?v={V}" alt="Felixa Decipher" width="72" height="68" loading="lazy"><span><b>Decipher</b><i>Separate app. 14 days free, then $8.99 USD per month</i></span></a>
+</div><div class="fdl"><a class="fd" href="/hermit/app/?install=1"><img src="/assets/hermit-lockup.webp?v={V}" alt="Felixa Hermit" width="72" height="76" loading="lazy"><span><b>Hermit app</b><i>Free download for Mac and PC</i></span></a><a class="fd" href="/phantom/"><img src="/assets/phantom-logo.png?v={V}" alt="Felixa Phantom" width="72" height="62" loading="lazy"><span><b>Phantom app</b><i>Keep your community safe</i></span></a><a class="fd" href="/hermit/deciphier/"><img src="/assets/deciphier-art.png?v={V}" alt="Felixa Decipher" width="72" height="72" loading="lazy"><span><b>Decipher</b><i>Separate app. 14 days free, then $8.99 USD per month</i></span></a>
 <a class="fd" href="https://www.vibecheckbot.com/" target="_blank" rel="noopener"><img src="/assets/vibecheck-icon.webp?v={V}" alt="Felixa Vibe Check" width="72" height="43" loading="lazy"><span><b>Vibe Check</b><i>Discord bot for your community</i></span></a></div>
 <p style="margin-top:30px;font-size:14px">&copy; Felixa Health. Hermit reads the conversation and leaves every judgement about people to you.</p></div></footer>
 {GLOBE}
@@ -175,7 +175,9 @@ def main(out):
         if "{{BLOG}}" in body:
             cards = "".join(f'<a class="card item rv" href="/hermit/blog/{p["slug"]}/"><span class="tag">{html.escape(p["tag"])}</span><h3>{html.escape(p["title"])}</h3><p>{html.escape(p["desc"])}</p><div class="meta">{fmt_date(p["date"])} &middot; {html.escape(p["read"])} read</div></a>' for p in posts)
             body = body.replace("{{BLOG}}", f'<div class="grid g3">{cards}</div>')
-        write(out, "" if slug == "home" else slug, layout(slug, title, desc, nav, body.replace("@V@", V)))
+        html = layout(slug, title, desc, nav, body.replace("@V@", V))
+        if slug == "deciphier": html = html.replace("/assets/hermit-favicon.png", "/assets/deciphier-favicon.png")
+        write(out, "" if slug == "home" else slug, html)
     for p in posts:
         body = f'<section class="phero"><div class="wrap narrow rv"><div class="crumbs"><a href="/hermit/blog/">Blog</a> &rsaquo; {html.escape(p["tag"])}</div><h1>{html.escape(p["title"])}</h1><p class="lead">{html.escape(p["desc"])}</p><div class="hint">{fmt_date(p["date"])} &middot; {html.escape(p["read"])} read &middot; Felixa Health</div></div></section><section style="padding-top:20px"><div class="wrap narrow post">{p["body"]}<div class="card" style="margin-top:44px"><h3>See it on your own chat</h3><p>Hermit reads a real conversation and shows the stage after every message. The trial lasts 14 days.</p><div class="cta"><a class="btn pri" href="#access" data-request>Request access</a></div></div></div></section>'
         write(out, f"blog/{p['slug']}", layout("blog/" + p["slug"], p["title"] + " | Felixa Hermit", p["desc"], "blog", body))
