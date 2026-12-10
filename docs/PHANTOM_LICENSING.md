@@ -31,6 +31,9 @@ The approval mail is the same text for both products: "Your access to Felixa Pha
 ## What Phantom builds (its own repo, which is public)
 A server-side client of routes 1, 3, 4, 5, 6 and 7 (the token is kept per deployment, not per browser), a gate before every page and analysis (no token: set-up page; locked: the plain locked screen with the pay note; product mismatch: refuse), `use` with a ref that starts with `phantom:` before each analysis, and a Settings licence panel. Nothing private from this repository (docs, text, the Master's address) is copied into the public Phantom repository: its PRs name routes and fields only.
 
+## People: e-mail sign-in and the Members list
+The people of a Phantom organisation live in the Master, as they do for Hermit (`docs/LICENSE_API.md`, routes 15 to 23). Phantom's server forwards what a person types and keeps nothing about people: a person signs in on the vault page with e-mail, password and the passcode of their authenticator app, and gets a device token bound to them, which works exactly like the token a code gives (status every few minutes, caps, lock, revoke). Settings holds a Members section with the rules of the Hermit page (an admin manages everybody; a device opened with a code adds Collaborators and Guests, never an Admin). The invitation link points at Phantom's own `/join` page. A deployment that uses the shared password is unchanged. The workspace stays on the device it was made on, so a person who signs in on a new device starts with an empty one. Roles are kept and shown; Phantom's pages do not yet change with the role.
+
 ## Open decisions (owner)
 - Shared or separate caps per product: today caps are per organisation and an organisation has one product, so they are separate by construction.
 - Where Phantom is hosted and its public address (`--phantom-app` in `site/build_site.sh`, and `HERMIT_PHANTOM_APP_LINK` in the Master).
