@@ -488,6 +488,16 @@ def handle(h):
             return h._send(302, b"", "text/plain", headers=[("Location", "/login.html"), _cookie_header("", 0)])
     # --- the Members page of the app
     if p == "/api/gate/members" or p.startswith("/api/gate/members/"): return _members(h, method, p, org, actor)
+    # --- which products the organization has (the Hermit app draws its Hermit and Phantom tabs from this) and a request for one it lacks
+    if p == "/api/gate/products" or p == "/api/gate/products/request":
+        import product_requests
+        try:
+            if method == "GET" and p == "/api/gate/products": return h._json(200, product_requests.status(org))
+            if method == "POST" and p == "/api/gate/products/request":
+                b = _body(h); b = json.loads(b or b"{}") if isinstance(b, (bytes, bytearray)) else (b or {})
+                return h._json(201, product_requests.request(org, str(actor or org), str((b or {}).get("product") or "")))
+        except ValueError as e: return _msg(h, 400, "bad", str(e))
+        return _msg(h, 404, "not_found", "Not found.")
     # --- keys that live in Master: ask for one, see what is ready, fetch one (everyone of the organization gets the same key)
     if p == "/api/gate/keys" or p.startswith("/api/gate/keys/"):
         import keys
