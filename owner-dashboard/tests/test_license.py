@@ -407,6 +407,16 @@ class Codes(Base):
         with L._db() as c: c.execute("UPDATE lic_codes SET expires=? WHERE code_hash=?", (int(time.time()) - 1, L._thash(old)))
         s, e2, _ = self.call("POST", "/api/license/activate", {"code": old}); self.assertEqual(s, 404); self.assertEqual(e1, self.call("POST", "/api/license/activate", {"code": "ZZZZZZZZZZZZ"})[1]); self.assertEqual(e1, e2)
 
+    def test_deciphier_access_takes_a_licence_code_or_the_owner_code(self):
+        d = self.signup(); code = self.make(d["org_id"], max_uses=1)["code"]
+        for _ in range(2): self.assertEqual(self.call("POST", "/api/license/deciphier", {"code": code})[0], 200)      # asking does not use the code up
+        self.assertEqual(self.call("POST", "/api/license/deciphier", {"code": "1111"})[0], 404)                     # off until HERMIT_OWNER_CODE is set
+        os.environ["HERMIT_OWNER_CODE"] = "1111"
+        try:
+            self.assertEqual(self.call("POST", "/api/license/deciphier", {"code": "1111"})[0], 200)
+            self.assertEqual(self.call("POST", "/api/license/deciphier", {"code": "2222"})[0], 404)
+        finally: os.environ.pop("HERMIT_OWNER_CODE", None)
+
     def test_max_uses_is_counted(self):
         org = self.signup()["org_id"]; code = self.make(org, max_uses=2)["code"]
         self.assertEqual([self.call("POST", "/api/license/activate", {"code": code})[0] for _ in range(3)], [200, 200, 404])
@@ -434,7 +444,7 @@ class Requests(Base):
 
     def poll(self, d, secret=None): return self.call("GET", f"/api/license/request/{d['request_id']}?secret={secret or d['poll_secret']}")
 
-    def decide(self, rid, decision, **kw): return self.call("POST", "/api/license/admin/requests/decide", {"request_id": rid, "decision": decision, **kw}, headers=self.owner())
+    def decide(self, rid, decision, **kw): return self.call("POST", "/api/license/admin/requests/decide", {"request_id": rid, "decision": decision, **({"setup": {}} if decision == "approve" and "setup" not in kw and "org_id" not in kw else {}), **kw}, headers=self.owner())
 
     def test_request_poll_approve_code_activate(self):
         body, d = self.ask(note="please"); self.assertRegex(d["request_id"], r"^REQ-[A-Z0-9]{6}$")
@@ -612,7 +622,7 @@ class Notices(Base):
         mailer.send = lambda to, subject, body, kind="notice", html=None: sent.append((to, subject, html)) or "ok"
         try:
             s, r, _ = self.call("POST", "/api/license/request", {"name": "Bo", "email": "bo@example.com", "org_name": "Bo Co"})
-            s, d, _ = self.call("POST", "/api/license/admin/requests/decide", {"request_id": r["request_id"], "decision": "approve"}, headers=self.owner()); self.assertEqual(s, 200, d)
+            s, d, _ = self.call("POST", "/api/license/admin/requests/decide", {"request_id": r["request_id"], "decision": "approve", "setup": {}}, headers=self.owner()); self.assertEqual(s, 200, d)
             o = self.signup(name="Lock Co"); self.status(o["token"]); self.admin_set(o["org_id"], suspended=True); self.status(o["token"])
         finally:
             mailer.send = real
@@ -629,7 +639,7 @@ class Notices(Base):
             s, r, _ = self.call("POST", "/api/license/request", {"name": "Pip", "email": "pip@example.com", "org_name": "Pip Guild", "app": "phantom"})
             reqs = self.call("GET", "/api/license/admin/requests", headers=self.owner())[1]["requests"]
             self.assertEqual(next(x for x in reqs if x["id"] == r["request_id"])["app"], "phantom")
-            s, d, _ = self.call("POST", "/api/license/admin/requests/decide", {"request_id": r["request_id"], "decision": "approve"}, headers=self.owner()); self.assertEqual(s, 200, d)
+            s, d, _ = self.call("POST", "/api/license/admin/requests/decide", {"request_id": r["request_id"], "decision": "approve", "setup": {}}, headers=self.owner()); self.assertEqual(s, 200, d)
             o = self.signup(name="Frog Co", app="phantom"); self.status(o["token"]); self.admin_set(o["org_id"], suspended=True); self.status(o["token"])
             h = self.signup(name="Shell Co"); self.status(h["token"]); self.admin_set(h["org_id"], suspended=True); self.status(h["token"])
         finally:

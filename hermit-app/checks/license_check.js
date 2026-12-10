@@ -163,7 +163,7 @@ async function withToken(page, org) {            // a device that already belong
 async function pmAnalyse(page) { await page.evaluate(() => show('pmap')); await page.waitForTimeout(300); await page.setInputFiles('#pm-file', [SAMPLE]); }
 async function wizardToRun(page) {       // Source -> Run with the built-in reader (needs the mock answers)
   await page.locator('#sbar button', { hasText: '+' }).nth(1).click(); await page.waitForTimeout(700);
-  await page.locator('button:visible', { hasText: 'Uploaded' }).first().click(); await page.waitForTimeout(1200);
+  await page.locator('button:visible', { hasText: 'Uploaded' }).first().click({ timeout: 2500 }).catch(() => {}); /* the Live or Uploaded buttons are gone: New analysis is for uploaded files only */ await page.waitForTimeout(1200);
   await page.locator('.so-opt').first().click(); await page.waitForTimeout(800);
   await page.setInputFiles('#fz-in', [SAMPLE]); await page.waitForTimeout(1500);
   await page.locator('text=Skip to Run').first().click(); await page.waitForTimeout(600);
@@ -245,7 +245,7 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
     M.forced.push({ route: 'signup', status: 403, body: { error: 'self_signup_off' } }); ok(/switched off self set-up/.test(await attempt()), '403');
     M.forced.push({ route: 'signup', status: 429 }); ok(/Too many tries/.test(await attempt()), '429');
     M.forced.push({ route: 'signup', status: 400 }); ok(/did not accept/.test(await attempt()), '400');
-    M.down = true; ok(/Cannot reach the master/.test(await attempt()), 'unreachable'); M.down = false;
+    M.down = true; ok(/Cannot reach Felixa/.test(await attempt()), 'unreachable'); M.down = false;
     ok(await p.locator('dialog#lc-setup').isVisible(), 'window gone'); eq((await stored(p)), null, 'something stored after refusals'); await p.ctx.close();
   });
 
@@ -278,10 +278,10 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
     await p.getByRole('button', { name: /Ask for access/ }).click(); await p.getByLabel('Your name').fill('Ben Sample'); await p.getByLabel('Your e-mail').fill('ben@example.org'); await p.getByLabel('Organisation').fill('Night Owls'); await p.getByLabel('Note (optional)').fill('I coach the Tuesday group.');
     await p.getByRole('button', { name: 'Continue' }).click(); ok(/Send your request/.test(await d.locator('.lc-ask').textContent())); eq(callsOf('request', 'POST').length, 0, 'sent before the question');
     await p.getByRole('button', { name: 'No, go back' }).click(); eq(callsOf('request', 'POST').length, 0);
-    await p.getByRole('button', { name: 'Continue' }).click(); await p.getByRole('button', { name: 'Yes, send it' }).click(); await p.waitForSelector('text=Waiting for the master');
+    await p.getByRole('button', { name: 'Continue' }).click(); await p.getByRole('button', { name: 'Yes, send it' }).click(); await p.waitForSelector('text=Waiting for the Felixa team');
     const rq = callsOf('request', 'POST')[0]; eq(rq.body, { name: 'Ben Sample', email: 'ben@example.org', org_name: 'Night Owls', note: 'I coach the Tuesday group.' });
     ok((await stored(p)).req && (await stored(p)).req.id, 'the request was not kept');
-    await p.reload(); await p.waitForTimeout(900); await p.waitForSelector('text=Waiting for the master'); ok(/ben@example\.org/.test(await p.locator('dialog#lc-setup').textContent()), 'the waiting window forgot the request');
+    await p.reload(); await p.waitForTimeout(900); await p.waitForSelector('text=Waiting for the Felixa team'); ok(/ben@example\.org/.test(await p.locator('dialog#lc-setup').textContent()), 'the waiting window forgot the request');
     await p.getByRole('button', { name: 'Check now' }).click(); await p.waitForTimeout(400); ok(/Still waiting/.test(await p.locator('dialog#lc-setup .cb-msg').textContent()));
     const r = Object.values(M.reqs)[0]; r.status = 'approved'; r.code = newCode(o, 3);
     await p.getByRole('button', { name: 'Check now' }).click(); await p.waitForFunction(() => document.querySelector('#lc-setup input.lc-code'));
@@ -291,7 +291,7 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
 
   await step('ask for access: a denial is said, the request can be cancelled after a question, an unknown request is dropped', async () => {
     resetMaster(); newOrg('Night Owls'); const p = await open(); await gom(p); await open1(p, 'lc-setup').waitFor({ timeout: 6000 });
-    const ask = async () => { await p.getByRole('button', { name: /Ask for access/ }).click(); await p.getByLabel('Your name').fill('Ben'); await p.getByLabel('Your e-mail').fill('ben@example.org'); await p.getByLabel('Organisation').fill('Night Owls'); await p.getByRole('button', { name: 'Continue' }).click(); await p.getByRole('button', { name: 'Yes, send it' }).click(); await p.waitForSelector('text=Waiting for the master'); };
+    const ask = async () => { await p.getByRole('button', { name: /Ask for access/ }).click(); await p.getByLabel('Your name').fill('Ben'); await p.getByLabel('Your e-mail').fill('ben@example.org'); await p.getByLabel('Organisation').fill('Night Owls'); await p.getByRole('button', { name: 'Continue' }).click(); await p.getByRole('button', { name: 'Yes, send it' }).click(); await p.waitForSelector('text=Waiting for the Felixa team'); };
     await ask(); Object.values(M.reqs)[0].status = 'denied'; await p.getByRole('button', { name: 'Check now' }).click(); await p.waitForSelector('text=did not approve'); ok(!(await stored(p)) || !(await stored(p)).req, 'denied request kept');
     await ask(); await p.getByRole('button', { name: 'Cancel the request' }).click(); ok(/Cancel your request\?/.test(await p.locator('dialog#lc-setup .lc-ask').textContent()), 'no question before cancelling');
     await p.getByRole('button', { name: 'No, keep waiting' }).click(); ok((await stored(p)).req, 'kept request lost after "No"'); await p.getByRole('button', { name: 'Cancel the request' }).click(); await p.getByRole('button', { name: 'Yes, cancel it' }).click();
@@ -427,7 +427,7 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
 
 
   /* ===== options (features) the master approves ===== */
-  const MSG = 'This option is not part of your plan. Ask the Hermit master.';
+  const MSG = 'This option is not part of your plan. Ask the Felixa team.';
   const OPT = {      // key -> nav items that must go, pages that must be refused, controls that must be hidden (computed display), selectors that must be in the generated hide rule
     analysis: { nav: ['flow'], pages: ['flow', 'source'] },
     upload: { hidden: ['#pm-drop'], css: ['#fz', '.so-tab[data-t="up"]'], note: true },
@@ -437,7 +437,7 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
     toxic: { nav: ['tem', 'temtrac', 'man-tem', 'man-hr'], pages: ['tem', 'temtrac', 'hr', 'man-tem', 'man-hr'], gone: ['#rm-fold', '#rm-items'], css: ['.an-chip[data-fk="an-tem"]', '.an-chip[data-fk="an-hr"]'] },
     deescalation: { nav: ['dem', 'demtrac', 'man-dem'], pages: ['dem', 'demtrac', 'man-dem'], gone: ['#rd-fold', '#rd-items'], css: ['.an-chip[data-fk="an-dem"]'] },
     patternmap: { nav: ['pmap', 'man-map'], pages: ['pmap', 'man-map'] },
-    results: { nav: ['results', 'insights'], pages: ['results', 'insights', 'flags'] },
+    results: { nav: ['results', 'insights'], pages: ['results', 'insights', 'flags'], hidden: ['#rp-tools'], css: ['#rp-tools'] },
     predictive: { gone: ['#h-pred'], css: ['.an-chip[data-fk="an-pred"]'] },
     tension: { css: ['.an-chip[data-fk="an-tension"]'] },
     decipher: { nav: ['deciphier'], pages: ['deciphier'] },
@@ -452,7 +452,7 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
   await step('every option on, and an old answer with no features at all: nothing is hidden, no page is refused', async () => {
     for (const noF of [false, true]) {
       resetMaster(); M.noFeatures = noF; const o = newOrg('Night Owls'); const p = await open(); await withToken(p, o); await gom(p); await waitIdle(p, 900);
-      eq(await p.evaluate(() => document.querySelectorAll('.lc-off').length), 0, 'something is hidden (noFeatures=' + noF + ')'); eq(await p.evaluate(() => (document.getElementById('lc-feat-css') || { textContent: '' }).textContent), '');
+      eq(await p.evaluate(() => [...document.querySelectorAll('.lc-off')].map(e => e.dataset.s || e.id).sort()), ['man-fem', 'man-map', 'man-run', 'man-tem'], 'only the four manual pages that explain the reading are hidden from a licensed customer, nothing else (noFeatures=' + noF + ')'); eq(await p.evaluate(() => (document.getElementById('lc-feat-css') || { textContent: '' }).textContent.replace('#usage .grid.g2{display:none!important}', '')), '');   // the only rule under a licence with every option on: the model and price cards of the Usage page are hidden (docs/REQUEST_OPTIONS_API.md rule 1)
       for (const id of ['radar', 'hermit', 'fem', 'tem', 'dem', 'pmap', 'results', 'deciphier', 'man-chat', 'flow']) { await p.evaluate(i => show(i), id); await p.waitForTimeout(150); ok(await p.evaluate(() => !document.getElementById('lc-toast') || !document.getElementById('lc-toast').classList.contains('on')), 'a toast for ' + id); }
       eq(await p.evaluate(() => Object.values(window.HermitLicense.features()).every(Boolean)), true); eq(p.errors, [], 'page errors'); await p.ctx.close();
     }

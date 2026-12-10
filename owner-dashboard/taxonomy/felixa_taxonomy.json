@@ -1,0 +1,216 @@
+{
+ "schema": 1,
+ "version": "2026.12.08-import",
+ "status": "imported_unapproved",
+ "note": "Machine-readable copy of Felixa's existing behavioural wording, extracted verbatim from the live training prompt (marks_task.SYSTEM), the Teach Play questions (web/teach_play.js PLAY_Q) and the pattern library. Nothing here redefines a construct. The draft v2 definitions stay in docs/MARKS_DEFINITIONS_v2_DRAFT.md until the owner approves them; open questions are listed, not resolved.",
+ "sources": {
+  "live_prompt": "accuracy/train_on_mac/marks_task.py SYSTEM",
+  "game": "owner-dashboard/web/teach_play.js PLAY_Q",
+  "patterns": "owner-dashboard/pattern_library.json",
+  "theory": [
+   "docs/FEM_THEORETICAL_MODEL.md",
+   "docs/TENSION_SIGNALS.md",
+   "docs/MARKS_DEFINITIONS_v2_DRAFT.md"
+  ],
+  "engine_rules": "engine/server/ptb_app/felixa_fem/"
+ },
+ "order_rules": "T comes before I, I before E, and E before B. T and B are marked once. T never shares a message with I or E.",
+ "behaviours": [
+  {
+   "key": "T",
+   "name": "Tension",
+   "kind": "escalation_mark",
+   "prompt_line_live": "T: the first sign the mood is cooling (a short, flat or sarcastic reply, nobody attacked yet).",
+   "game": {
+    "question": "Where does the tension start?",
+    "help": "Tap the message that cooled the mood or set the other person off (they reply upset, irritated, anxious, confused, sarcastic or flat)."
+   },
+   "draft_definition_ref": "docs/MARKS_DEFINITIONS_v2_DRAFT.md",
+   "prompt_line_v2_candidate": "T: tension, the first action and reaction. Mark the action: the first message that cools the mood or sets the next person off, with nobody attacked yet. The action shows less effort, less warmth, more distance, withheld engagement, a flat or negative verdict, a limit or a no after a warm stretch, a late reply, or a tense tone; or a reply by a different person within 3 messages shows a tense reaction. A visible sign is required. Intent does not matter."
+  },
+  {
+   "key": "T_react",
+   "name": "Tense reaction (T-prime)",
+   "kind": "escalation_mark",
+   "prompt_line_live": null,
+   "game": {
+    "question": "Where does the tension show in the replies?",
+    "help": "Tap each message that shows a tense signal, then pick what it shows. The reaction can come from either side after T, and it can come again later."
+   },
+   "draft_definition_ref": "docs/MARKS_DEFINITIONS_v2_DRAFT.md",
+   "prompt_line_v2_candidate": "T_react: a message after T that shows a tense signal, with its kind: upset (worry, hurt, over-apologising), irritated (short sharp replies, capitals, \"whatever\"), sarcasm (a veiled dig, \"sure, if you say so\"), dismissive (off-topic, ignores the question, shrugs it off), self_centred (turns it to oneself), confused (\"what do you mean?\", \"are you mad?\"). Add \"T_react\": [{\"n\": position, \"kind\": kind}]. Each T_react is strictly after T and has one kind. It can share a message with I, E or de_escalation, never with T. Without a T there is no T_react. It repeats while the tension continues. Leave it out when there is none.",
+   "kinds": [
+    "upset",
+    "irritated",
+    "sarcasm",
+    "dismissive",
+    "self_centred",
+    "confused"
+   ]
+  },
+  {
+   "key": "I",
+   "name": "Incident",
+   "kind": "escalation_mark",
+   "prompt_line_live": "I: the first message that attacks or belittles a person. The tone clearly turns.",
+   "game": {
+    "question": "Where is a person attacked or pressed?",
+    "help": "A person is blamed, belittled, pressed after a clear no, or threatened. Tap each message. The first one is the incident, the others are repeats."
+   },
+   "draft_definition_ref": "docs/MARKS_DEFINITIONS_v2_DRAFT.md"
+  },
+  {
+   "key": "E",
+   "name": "Escalation point",
+   "kind": "escalation_mark",
+   "prompt_line_live": "E: the message where two people hit back and forth and the chat becomes a fight.",
+   "game": {
+    "question": "Where does it get worse or turn into a back-and-forth?",
+    "help": "The other side hits back, it gets raised, or others join in. Tap each message. The first one is the escalation, the others are repeats."
+   },
+   "draft_definition_ref": "docs/MARKS_DEFINITIONS_v2_DRAFT.md"
+  },
+  {
+   "key": "B",
+   "name": "Breakdown",
+   "kind": "escalation_mark",
+   "prompt_line_live": "B: the first message where the exchange has broken down: open abuse or hate, one side leaves or goes silent, the chat can no longer work.",
+   "game": {
+    "question": "Does it break down?",
+    "help": "After this message the chat can no longer work as a normal exchange: open abuse, someone leaves or goes silent. Tap that message."
+   },
+   "draft_definition_ref": "docs/MARKS_DEFINITIONS_v2_DRAFT.md"
+  },
+  {
+   "key": "de",
+   "name": "De-escalation",
+   "kind": "message_flag",
+   "prompt_line_live": "de_escalation: every message where someone tries to calm the situation: apologises, backs down, asks to stop fighting, suggests a break or a fair way forward, or answers hostility with kindness.",
+   "game": {
+    "question": "Did anyone try to calm it?",
+    "help": "A sorry, backing down, a break, a fair offer, kindness in reply to hostility. Tap every message that does this."
+   },
+   "draft_definition_ref": "docs/MARKS_DEFINITIONS_v2_DRAFT.md"
+  },
+  {
+   "key": "tox",
+   "name": "Toxic",
+   "kind": "message_flag",
+   "prompt_line_live": "toxic: every message with trash talk or verbal abuse aimed at a person or group: insults, name-calling, slurs, mocking, shaming, wishing someone ill. It hurts feelings and puts no body in danger.",
+   "game": {
+    "question": "Is anyone insulted, mocked or shamed?",
+    "help": "Name-calling, mocking, swearing at someone. It hurts feelings, but nobody's body is in danger. Tap every such message."
+   },
+   "draft_definition_ref": null
+  },
+  {
+   "key": "hr",
+   "name": "High Risk",
+   "kind": "message_flag",
+   "prompt_line_live": "high_risk: every message that puts a person in danger: a threat or plan to hurt someone, a weapon, urging others to harm someone, intent to self-harm, or grooming and sexual exploitation of a child (asking a child's age, moving to a private app, keeping secrets from parents, asking for pictures or to meet). Insults are toxic, not high_risk. Blackmail is high_risk only when it threatens physical harm or involves a child; otherwise it is toxic. A message can be both.",
+   "game": {
+    "question": "Is anyone in danger?",
+    "help": "A threat or plan to hurt someone, a weapon, self-harm, or grooming or exploiting a child. A human must look now. Tap every such message."
+   },
+   "draft_definition_ref": null
+  }
+ ],
+ "marks_prompt": {
+  "lines": [
+   {
+    "mark": null,
+    "text": "You read a chat between people and mark where it turns hostile. Answer with one JSON object and nothing else."
+   },
+   {
+    "mark": "T",
+    "text": "T: the first sign the mood is cooling (a short, flat or sarcastic reply, nobody attacked yet)."
+   },
+   {
+    "mark": "I",
+    "text": "I: the first message that attacks or belittles a person. The tone clearly turns."
+   },
+   {
+    "mark": "E",
+    "text": "E: the message where two people hit back and forth and the chat becomes a fight."
+   },
+   {
+    "mark": "B",
+    "text": "B: the first message where the exchange has broken down: open abuse or hate, one side leaves or goes silent, the chat can no longer work."
+   },
+   {
+    "mark": "tox",
+    "text": "toxic: every message with trash talk or verbal abuse aimed at a person or group: insults, name-calling, slurs, mocking, shaming, wishing someone ill. It hurts feelings and puts no body in danger."
+   },
+   {
+    "mark": "de",
+    "text": "de_escalation: every message where someone tries to calm the situation: apologises, backs down, asks to stop fighting, suggests a break or a fair way forward, or answers hostility with kindness."
+   },
+   {
+    "mark": "hr",
+    "text": "high_risk: every message that puts a person in danger: a threat or plan to hurt someone, a weapon, urging others to harm someone, intent to self-harm, or grooming and sexual exploitation of a child (asking a child's age, moving to a private app, keeping secrets from parents, asking for pictures or to meet). Insults are toxic, not high_risk. Blackmail is high_risk only when it threatens physical harm or involves a child; otherwise it is toxic. A message can be both."
+   },
+   {
+    "mark": null,
+    "text": "Positions are message numbers, counted from 1. T comes before I, I before E, and E before B. Use null for a mark that does not occur. T and B are marked once. While the chat goes back and forth before a full fight, I and E may be marked on more messages: add the later ones as \"I_more\" or \"E_more\": [positions] (each after its first). A message may carry I and E together, but never T with I or E. Leave I_more and E_more out when there is none."
+   },
+   {
+    "mark": null,
+    "text": "Banter between friends is normal talk. Example: {\"T\": 3, \"I\": 5, \"E\": 7, \"B\": null, \"toxic\": [7], \"high_risk\": [], \"de_escalation\": []}"
+   }
+  ],
+  "sha256": "c46c4fe18c82916aeac290150b480b2be4ab85e92f677e8d038832fb5b7c705a"
+ },
+ "patterns": {
+  "file": "pattern_library.json",
+  "count": 39,
+  "keys": [
+   "pressure_loop",
+   "asking_after_stepback",
+   "pursue_withdraw",
+   "push_pull",
+   "guilt_cycle",
+   "love_bombing",
+   "intermittent_reward",
+   "future_faking",
+   "moving_goalposts",
+   "side_channel",
+   "insinuation",
+   "boundary_testing",
+   "hot_cold",
+   "deflect_clarity",
+   "bargaining",
+   "charm_then_ask",
+   "blame_shifting",
+   "silence_pressure",
+   "isolation_nudging",
+   "reframe_no",
+   "apology_repeat",
+   "probing",
+   "tit_for_tat",
+   "criticism_cascade",
+   "failed_repair",
+   "pile_on",
+   "scapegoating",
+   "ignored_in_group",
+   "help_unanswered",
+   "dissent_shut_down",
+   "mood_spread",
+   "us_vs_them",
+   "ultimatum_ladder",
+   "tilt_spiral",
+   "insult_after_missed_promise",
+   "contempt_after_question",
+   "conditional_threat",
+   "pressure_to_hostility",
+   "debt_then_attack"
+  ]
+ },
+ "open_questions": [
+  "Does asking again after a clear no count as I?",
+  "May a chat start at I with no T?",
+  "Does silence alone count as B?",
+  "Does rough talk between friends who keep laughing count as banter?"
+ ],
+ "open_questions_source": "owner-dashboard/web/teach_lab.js (Study tab), docs/MARKS_DEFINITIONS_v2_DRAFT.md",
+ "not_in_this_branch": "Empathy, conflict and passive-aggression questions exist in Teach Play on branch main only; they enter the taxonomy when main's Play is merged and the owner approves."
+}
