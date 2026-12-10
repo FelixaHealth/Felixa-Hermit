@@ -142,8 +142,8 @@
     function showOptions(j){
       if(!fs||!j||!Array.isArray(j.items)) return; var cur=/^[A-Z]{3}$/.test(String(j.currency||''))?j.currency:'USD', n=0; boxes=[]; fs.textContent='';
       var lg=document.createElement('legend'); lg.textContent='What would you like to use?'; fs.appendChild(lg);
-      j.items.slice(0,20).forEach(function(i){
-        if(!i||typeof i.key!=='string'||!/^[a-z]{2,20}$/.test(i.key)||typeof i.label!=='string'||!i.label) return;
+      function good(i){ return i&&typeof i.key==='string'&&/^[a-z]{2,20}$/.test(i.key)&&typeof i.label==='string'&&i.label; }
+      function row(i){
         var pc=(typeof i.price_cents==='number'&&isFinite(i.price_cents)&&i.price_cents>0)?Math.round(i.price_cents):0;
         var lab=document.createElement('label'); lab.className='opt'; var cb=document.createElement('input'); cb.type='checkbox';
         var t=document.createElement('span'); t.className='ot'; var b=document.createElement('b'); b.textContent=i.label.slice(0,80); t.appendChild(b);
@@ -151,13 +151,39 @@
         var pr=document.createElement('span'); pr.className='op';
         if(i.key==='analysis'){ cb.checked=true; cb.disabled=true; pr.textContent='Part of every plan'; }
         else pr.textContent=pc?((cur==='USD'?'$'+(pc/100).toFixed(2):(pc/100).toFixed(2)+' '+cur)+(PER[i.period]?' '+PER[i.period]:'')):'Included';
-        lab.appendChild(cb); lab.appendChild(t); lab.appendChild(pr); fs.appendChild(lab); boxes.push({cb:cb,key:i.key,label:i.label}); n++;
+        lab.appendChild(cb); lab.appendChild(t); lab.appendChild(pr); return {lab:lab,cb:cb};
+      }
+      /* a row can carry parts (the choices inside Felixa Phantom): a dropdown of tick boxes under it. Ticking a part ticks the row, clearing the row clears its parts. */
+      function sub(i,pcb){
+        var id='opt-sub-'+i.key, wrap=document.createElement('div'), tg=document.createElement('button'), pn=document.createElement('div'), kids=[];
+        wrap.className='optsub'; tg.type='button'; tg.className='optsubt'; tg.setAttribute('aria-expanded','false'); tg.setAttribute('aria-controls',id);
+        pn.id=id; pn.className='optsubp'; pn.hidden=true; pn.setAttribute('role','group'); pn.setAttribute('aria-label','What you want from '+i.label.slice(0,80));
+        function count(){ var c=kids.filter(function(k){ return k.cb.checked; }).length; tg.textContent='Pick what you want from '+i.label.slice(0,80)+(c?' ('+c+')':''); }
+        function show(on){ pn.hidden=!on; tg.setAttribute('aria-expanded',on?'true':'false'); }
+        i.parts.slice(0,12).forEach(function(p){
+          if(!good(p)||p.key==='analysis') return; var r=row(p);
+          r.cb.addEventListener('change',function(){ if(r.cb.checked) pcb.checked=true; count(); });
+          pn.appendChild(r.lab); kids.push(r); boxes.push({cb:r.cb,key:p.key,label:p.label,parent:i.key}); n++;
+        });
+        if(!kids.length) return;
+        pcb.addEventListener('change',function(){ if(pcb.checked) show(true); else{ kids.forEach(function(k){ k.cb.checked=false; }); show(false); } count(); });
+        tg.addEventListener('click',function(){ show(pn.hidden); }); count(); wrap.appendChild(tg); wrap.appendChild(pn); fs.appendChild(wrap);
+      }
+      j.items.slice(0,20).forEach(function(i){
+        if(!good(i)) return; var r=row(i); fs.appendChild(r.lab); boxes.push({cb:r.cb,key:i.key,label:i.label}); n++;
+        if(Array.isArray(i.parts)&&i.parts.length&&i.key!=='analysis') sub(i,r.cb);
       });
       if(!n) return;
       var p=document.createElement('p'); p.className='optnote'; p.id='opt-note'; p.textContent='The price shown is for the option on its own. We confirm everything before you pay.'; fs.appendChild(p);
       var sum=document.createElement('p'); sum.className='optnote'; sum.id='opt-sum'; fs.appendChild(sum);
-      fs.addEventListener('change',function(){ var c=chosen(); sum.textContent=c.length?'You chose: '+c.map(function(x){ return x.label; }).join(', ')+'.':''; });
+      fs.addEventListener('change',function(){ var c=chosen(); sum.textContent=c.length?'You chose: '+named(c)+'.':''; });
       fs.hidden=false;
+    }
+    /* the words of a choice: a part reads inside its row, Felixa Phantom (Community health, Alerts) */
+    function named(c){
+      return c.filter(function(b){ return !b.parent||!c.some(function(x){ return x.key===b.parent; }); }).map(function(b){
+        var mine=c.filter(function(x){ return x.parent===b.key; }).map(function(x){ return x.label; }); return b.label+(mine.length?' ('+mine.join(', ')+')':'');
+      }).join(', ');
     }
     function chosen(){ return boxes.filter(function(b){ return b.cb.checked&&!b.cb.disabled; }); }
     if(!M){ go2.disabled=true; say('bad','Requests are not open yet','Please come back soon, or write to the Felixa team.'); }

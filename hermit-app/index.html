@@ -11084,6 +11084,12 @@ html.hm .cs-msg.bad{color:#ffb3a8}
 .lc-ot{grid-column:2;grid-row:1;min-width:0;overflow-wrap:anywhere}.lc-ot b{display:block;font-size:16px;line-height:1.3;color:#fff}.lc-ot small{display:block;font-size:14px;color:#BDB5D3;line-height:1.35}
 .lc-op{grid-column:3;grid-row:1;max-width:11em;text-align:right;font-size:14.5px;color:#fff2c8;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
 @media (max-width:520px){.lc-opt{grid-template-columns:22px minmax(0,1fr)}.lc-op{grid-column:2;grid-row:2;max-width:none;text-align:left}}
+.lc-sub{margin:-2px 0 8px 14px;padding-left:10px;border-left:2px solid rgba(255,255,255,.22)}
+.lc-subt{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:8px 10px;margin:0;border:1.5px solid rgba(255,255,255,.22);border-radius:10px;background:transparent;color:#fff;font:inherit;font-size:16px;font-weight:700;line-height:1.3;text-align:left;cursor:pointer}
+.lc-subt::after{content:"";flex:none;margin:-4px 4px 0 auto;width:9px;height:9px;border-right:2px solid #ffd21f;border-bottom:2px solid #ffd21f;transform:rotate(45deg)}
+.lc-subt[aria-expanded="true"]::after{margin-top:4px;transform:rotate(-135deg)}
+.lc-subt:focus-visible{outline:2px solid #ffd21f;outline-offset:2px}
+.lc-subp{margin-top:6px}.lc-subp .lc-opt:last-child{margin-bottom:0}
 .lc-lock{width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:100dvh;margin:0;border-radius:0;border:0;align-items:center;justify-content:center}
 .lc-lock[open]{display:flex}
 .lc-lock .cb-in{width:min(560px,calc(100vw - 24px));margin:auto}
@@ -11238,7 +11244,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
       var og=optsGroup(inn), m4=msgBox(inn), row4=el('div','cb-row'), ask4=null;
       var go4=btn('Continue','pri',function(){ var v={name:an.value.trim(),email:ae.value.trim(),org_name:ao.value.trim(),note:at.value.trim(),opts:og.sel()};
         if(!v.name){ m4('Write your name.',true); an.focus(); return; } if(!mailOk(v.email)){ m4('Write a valid e-mail.',true); ae.focus(); return; } if(!v.org_name){ m4('Write the organisation.',true); ao.focus(); return; }
-        m4(''); if(ask4) ask4.remove(); ask4=el('div','lc-ask'); ask4.setAttribute('role','alert'); ask4.appendChild(el('span','','Send your request for "'+v.org_name+'" to the Felixa team?'+(v.opts.length?' You chose: '+v.opts.map(function(b){ return b.label; }).join(', ')+'.':'')));
+        m4(''); if(ask4) ask4.remove(); ask4=el('div','lc-ask'); ask4.setAttribute('role','alert'); ask4.appendChild(el('span','','Send your request for "'+v.org_name+'" to the Felixa team?'+(v.opts.length?' You chose: '+optNames(v.opts)+'.':'')));
         var r4=el('div','cb-row'), y=btn('Yes, send it','pri',function(){ y.disabled=true; n2.disabled=true; m4('Sending ...'); var body={name:v.name,email:v.email,org_name:v.org_name}; if(v.note) body.note=v.note; if(v.opts.length) body.options=v.opts.map(function(b){ return b.key; });
           api('POST','request',body).then(function(r){ if(r.status===201&&r.json&&r.json.request_id){ put({req:{id:r.json.request_id,secret:r.json.poll_secret,email:v.email}}); openSetup('wait',o); return; } y.disabled=false; n2.disabled=false; ask4.remove(); ask4=null; m4(r.status===429?'Too many requests. Wait a little and try again.':r.status===400?'The Felixa team did not accept these details.':r.status===0?'Cannot reach Felixa. Check the connection.':'That did not work (error '+r.status+').',true); }); },'Send the request'), n2=btn('No, go back','',function(){ ask4.remove(); ask4=null; go4.focus(); });
         r4.appendChild(y); r4.appendChild(n2); ask4.appendChild(r4); inn.insertBefore(ask4,row4); y.focus(); },'Check the details');
@@ -11398,16 +11404,30 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   /* ---- the options list of the request form (docs/REQUEST_OPTIONS_API.md): read from the master and shown with the owner's prices. The form works without it. ---- */
   var OPTS=null, PER={month:'per month',year:'per year',once:'one time'};
   function cleanOpts(j){ if(!j||!Array.isArray(j.items)) return null; var cur=/^[A-Z]{3}$/.test(String(j.currency||''))?j.currency:'USD', out=[];
-    j.items.slice(0,20).forEach(function(i){ if(!i||typeof i.key!=='string'||!/^[a-z]{2,20}$/.test(i.key)||typeof i.label!=='string'||!i.label) return;
+    function one(i){ if(!i||typeof i.key!=='string'||!/^[a-z]{2,20}$/.test(i.key)||typeof i.label!=='string'||!i.label) return null;
       var pc=(typeof i.price_cents==='number'&&isFinite(i.price_cents)&&i.price_cents>0)?Math.round(i.price_cents):0;
-      out.push({key:i.key,label:i.label.slice(0,80),desc:typeof i.description==='string'?i.description.slice(0,160):'',price:pc,per:PER[i.period]?PER[i.period]:'',cur:cur}); });
+      return {key:i.key,label:i.label.slice(0,80),desc:typeof i.description==='string'?i.description.slice(0,160):'',price:pc,per:PER[i.period]?PER[i.period]:'',cur:cur,parts:[]}; }
+    j.items.slice(0,20).forEach(function(i){ var o=one(i); if(!o) return;
+      if(Array.isArray(i.parts)&&o.key!=='analysis') i.parts.slice(0,12).forEach(function(p){ var q=p&&p.key!=='analysis'?one(p):null; if(q) o.parts.push(q); });      /* the choices inside a row, such as Felixa Phantom */
+      out.push(o); });
     return out.length?out:null; }
   function loadOpts(){ if(OPTS) return Promise.resolve(OPTS); return api('GET','options').then(function(r){ if(r.ok&&r.json) OPTS=cleanOpts(r.json); return OPTS; }); }
+  function optRow(o){ var lab=el('label','lc-opt'), cb=el('input'), t=el('span','lc-ot'), pr=el('span','lc-op'); cb.type='checkbox'; t.appendChild(el('b','',o.label)); if(o.desc) t.appendChild(el('small','',o.desc));
+    if(o.key==='analysis'){ cb.checked=true; cb.disabled=true; pr.textContent='Part of every plan'; } else pr.textContent=o.price?((o.cur==='USD'?'$'+(o.price/100).toFixed(2):(o.price/100).toFixed(2)+' '+o.cur)+(o.per?' '+o.per:'')):'Included';
+    lab.appendChild(cb); lab.appendChild(t); lab.appendChild(pr); return {lab:lab,cb:cb}; }
+  /* a row with parts has a dropdown of tick boxes under it. Ticking a part ticks the row; clearing the row clears its parts. */
+  function optSub(fs,o,pcb,boxes){ var id='lc-sub-'+o.key, wrap=el('div','lc-sub'), tg=el('button','lc-subt'), pn=el('div','lc-subp'), kids=[];
+    tg.type='button'; tg.setAttribute('aria-expanded','false'); tg.setAttribute('aria-controls',id); pn.id=id; pn.hidden=true; pn.setAttribute('role','group'); pn.setAttribute('aria-label','What you want from '+o.label);
+    function count(){ var c=kids.filter(function(k){ return k.cb.checked; }).length; tg.textContent='Pick what you want from '+o.label+(c?' ('+c+')':''); }
+    function show(on){ pn.hidden=!on; tg.setAttribute('aria-expanded',on?'true':'false'); }
+    o.parts.forEach(function(p){ var r=optRow(p); r.cb.addEventListener('change',function(){ if(r.cb.checked) pcb.checked=true; count(); }); pn.appendChild(r.lab); kids.push(r); boxes.push({cb:r.cb,key:p.key,label:p.label,parent:o.key}); });
+    pcb.addEventListener('change',function(){ if(pcb.checked) show(true); else{ kids.forEach(function(k){ k.cb.checked=false; }); show(false); } count(); });
+    tg.addEventListener('click',function(){ show(pn.hidden); }); count(); wrap.appendChild(tg); wrap.appendChild(pn); fs.appendChild(wrap); }
+  /* the words of a choice: a part reads inside its row, Felixa Phantom (Community health, Alerts) */
+  function optNames(c){ return c.filter(function(b){ return !b.parent||!c.some(function(x){ return x.key===b.parent; }); }).map(function(b){ var mine=c.filter(function(x){ return x.parent===b.key; }).map(function(x){ return x.label; }); return b.label+(mine.length?' ('+mine.join(', ')+')':''); }).join(', '); }
   function optsGroup(inn){ var fs=el('fieldset','lc-opts'), boxes=[]; fs.hidden=true; inn.appendChild(fs);
     loadOpts().then(function(list){ if(!list||!fs.isConnected) return; fs.appendChild(el('legend','lc-lab','What would you like to use?'));
-      list.forEach(function(o){ var lab=el('label','lc-opt'), cb=el('input'), t=el('span','lc-ot'), pr=el('span','lc-op'); cb.type='checkbox'; t.appendChild(el('b','',o.label)); if(o.desc) t.appendChild(el('small','',o.desc));
-        if(o.key==='analysis'){ cb.checked=true; cb.disabled=true; pr.textContent='Part of every plan'; } else pr.textContent=o.price?((o.cur==='USD'?'$'+(o.price/100).toFixed(2):(o.price/100).toFixed(2)+' '+o.cur)+(o.per?' '+o.per:'')):'Included';
-        lab.appendChild(cb); lab.appendChild(t); lab.appendChild(pr); fs.appendChild(lab); boxes.push({cb:cb,key:o.key,label:o.label}); });
+      list.forEach(function(o){ var r=optRow(o); fs.appendChild(r.lab); boxes.push({cb:r.cb,key:o.key,label:o.label}); if(o.parts.length) optSub(fs,o,r.cb,boxes); });
       fs.appendChild(el('p','cb-small','The price shown is for the option on its own. We confirm everything before you pay.')); fs.hidden=false; });
     return {sel:function(){ return boxes.filter(function(b){ return b.cb.checked&&!b.cb.disabled; }); }}; }
   function featList(inn){ var all=featAll(), box=el('div','lc-feat'), ul=el('ul'); box.appendChild(el('h3','','Included in your plan'));
