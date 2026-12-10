@@ -95,3 +95,15 @@ def test_the_route_refuses_phantom_until_it_is_switched_on(client, monkeypatch):
 
 def test_the_commit_named_in_the_code_is_the_one_in_the_source_note():
     assert f"`{phantom_family.SOURCE_COMMIT}" in (ENGINE / "PHANTOM_SOURCE.md").read_text(encoding="utf-8")
+
+
+def test_the_engine_says_which_families_it_can_run(client, monkeypatch):
+    monkeypatch.delenv("HERMIT_PHANTOM", raising=False)
+    assert client.get("/api/options").json()["families"] == ["hermit"] and not phantom_family.available()
+    monkeypatch.setenv("HERMIT_PHANTOM", "1")
+    assert client.get("/api/options").json()["families"] == ["hermit", "phantom"] and phantom_family.available()
+
+
+def test_phantom_is_not_available_without_its_folders(monkeypatch, tmp_path):
+    monkeypatch.setenv("HERMIT_PHANTOM", "1"); monkeypatch.setattr(phantom_family, "ENGINE_DIR", tmp_path)
+    assert not phantom_family.available()

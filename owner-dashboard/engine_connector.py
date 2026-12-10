@@ -35,6 +35,12 @@ def _upload(filename, data):
     with urllib.request.urlopen(req, timeout=120) as r:
         return json.loads(r.read())
 
+def families():
+    """The engines the engine computer can run, from its /api/options: always Hermit; Phantom only when it is switched on and installed there. An engine that does not say (an older one) runs Hermit only."""
+    try: got = _get("/api/options", 3).get("families")
+    except Exception: return ["hermit"]
+    return [f for f in ("hermit", "phantom") if isinstance(got, list) and f in got] or ["hermit"]
+
 def status():
     """{connected, engine}: engine is 'hermit_engine' (Ollama), 'claude_login' or 'codex_login' (testing, switched on by the owner), 'word_rules' or None."""
     try:
