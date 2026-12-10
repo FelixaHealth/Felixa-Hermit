@@ -1309,3 +1309,6 @@ dialog.gd::backdrop{background:rgba(0,0,0,.72)}
 .dcm-st button.on{background:#E2B65A;border-color:#E2B65A;color:#1a1204}.dcm-st button.ok{border-color:#E2B65A;color:#E2B65A}.dcm-st button:focus-visible{outline:2px solid #ffd21f;outline-offset:2px}
 .dcm-sb h3{margin:6px 0 8px;font-size:18px;color:#FFE9B0}.dcm-sb ol{margin:6px 0 10px;padding-left:22px;color:#d7d9df;font-size:16px;line-height:1.55}.dcm-sb p{margin:8px 0}
 .dcm-sb kbd{display:inline-block;min-width:22px;text-align:center;padding:1px 6px;border:1px solid rgba(255,255,255,.35);border-bottom-width:2px;border-radius:6px;font:600 14px/1.5 inherit}
+
+.dcm-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;padding:12px 16px;border-radius:14px;background:#15110a;border:1px solid #5a4a1a;color:#f4efe2;box-shadow:0 10px 30px #000a;max-width:calc(100vw - 24px)}
+.dcm-bar .dcm-btn{margin:0}

@@ -30,7 +30,7 @@
   function noMaster(inn){ if(M) return false; inn.appendChild(el('p','dcm-small','The download is not open yet. Please come back soon.')); return true; }
 
   var DMG='/assets/Felixa-Decipher.dmg';
-  function fetchDmg(){ var a=el('a'); a.href=DMG; a.download='Felixa-Decipher.dmg'; document.body.appendChild(a); a.click(); a.remove(); }
+  function fetchDmg(){ try{ localStorage.setItem('dc-dl',String(Date.now())); }catch(e){} var a=el('a'); a.href=DMG; a.download='Felixa-Decipher.dmg'; document.body.appendChild(a); a.click(); a.remove(); }
   /* 1. Download Decipher */
   function download(){
     var f=screen('Download Decipher'), inn=f.inn;
@@ -101,5 +101,10 @@
   }
   function start(mode){ if(mode==='guide') done('Set up Decipher on your Mac','Follow these steps. Each one opens the right place for you.'); else if(mode==='setup'){ var r=getReq(); if(r) wait(); else ask(); } else download(); }
   document.addEventListener('click',function(e){ var t=e.target.closest&&e.target.closest('[data-deciphier-install],[data-deciphier-setup],[data-deciphier-guide]'); if(!t) return; e.preventDefault(); start(t.hasAttribute('data-deciphier-guide')?'guide':t.hasAttribute('data-deciphier-setup')?'setup':'download'); });
+  /* Downloaded within the last day: a banner on the page keeps the steps one click away. */
+  (function(){ var t=0; try{ t=+localStorage.getItem('dc-dl')||0; }catch(e){} if(!t||Date.now()-t>864e5) return;
+    var b=el('div','dcm-bar'); b.setAttribute('role','region'); b.setAttribute('aria-label','Decipher setup');
+    b.appendChild(el('span','','Downloaded Decipher? Follow the setup steps.')); var go=btn('Show the steps','pri',function(){ start('guide'); }); b.appendChild(go);
+    var x=btn('Hide','',function(){ b.remove(); try{ localStorage.removeItem('dc-dl'); }catch(e){} }); b.appendChild(x); document.body.appendChild(b); })();
   if('serviceWorker' in navigator) navigator.serviceWorker.register('/hermit/deciphier/sw.js',{scope:'/hermit/deciphier/'}).catch(function(){});
 })();
