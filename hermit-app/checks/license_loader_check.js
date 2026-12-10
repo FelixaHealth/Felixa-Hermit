@@ -67,7 +67,7 @@ module.exports = async function (X) {
 
   await step('loader: the next start opens the kept copy after one status check, and fetches again only when app_version changes', async () => {
     resetMaster(); M.appFile = fakeApp; M.appVersion = 'v1'; const p = await lpage(); await goL(p); await p.waitForSelector('button.big');
-    await p.getByRole('button', { name: /Ask for access/ }).click(); await p.getByLabel('Your name').fill('Ben Sample'); await p.getByLabel('Your e-mail').fill('ben@example.org'); await p.getByLabel('Organisation').fill('Night Owls'); await p.getByRole('button', { name: 'Continue' }).click(); await p.getByRole('button', { name: 'Yes, send it' }).click();
+    await p.getByRole('button', { name: /Ask for access/ }).click(); await p.getByLabel('Your name').fill('Ben Sample'); await p.getByLabel('Your e-mail').fill('ben@example.org'); await p.getByLabel('Organisation').fill('Night Owls'); await p.getByRole('button', { name: 'Send my request' }).click();
     await p.waitForSelector('text=Waiting for the Felixa team'); const o = newOrg('Night Owls'); const r = Object.values(M.reqs)[0]; r.status = 'approved'; r.code = newCode(o); await p.getByRole('button', { name: 'Check now' }).click(); await p.waitForFunction(() => document.querySelector('input.code'));
     eq(await p.getByLabel('Code').inputValue(), r.code); await p.getByRole('button', { name: 'Activate' }).click(); await p.waitForURL('**/app.html', { timeout: 20000 }); await p.waitForSelector('#fake'); eq(callsOf('app').length, 1);
     await goL(p); await p.waitForURL('**/app.html', { timeout: 20000 }); await p.waitForSelector('#fake'); eq(callsOf('app').length, 1, 'fetched again with the same app_version'); ok(callsOf('status').length >= 2, 'no status check at the next start');

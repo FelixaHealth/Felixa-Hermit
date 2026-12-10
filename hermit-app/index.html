@@ -11241,13 +11241,11 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     if(mode==='ask'){
       inn.appendChild(el('p','',o.fromLock?'Ask the Felixa team for access to another organisation.':'Tell the Felixa team who you are. You get a code once they approve.'));
       var an=field(inn,'Your name','text',o.name||'',{max:80,auto:'name'}), ae=field(inn,'Your e-mail','email',o.email||'',{max:120,auto:'email'}), ao=field(inn,'Organisation','text',o.org||'',{max:80}), at=field(inn,'Note (optional)','text',o.note2||'',{max:300});
-      var og=optsGroup(inn), m4=msgBox(inn), row4=el('div','cb-row'), ask4=null;
-      var go4=btn('Continue','pri',function(){ var v={name:an.value.trim(),email:ae.value.trim(),org_name:ao.value.trim(),note:at.value.trim(),opts:og.sel()};
+      var og=optsGroup(inn), m4=msgBox(inn), row4=el('div','cb-row');
+      var go4=btn('Send my request','pri',function(){ var v={name:an.value.trim(),email:ae.value.trim(),org_name:ao.value.trim(),note:at.value.trim(),opts:og.sel()};
         if(!v.name){ m4('Write your name.',true); an.focus(); return; } if(!mailOk(v.email)){ m4('Write a valid e-mail.',true); ae.focus(); return; } if(!v.org_name){ m4('Write the organisation.',true); ao.focus(); return; }
-        m4(''); if(ask4) ask4.remove(); ask4=el('div','lc-ask'); ask4.setAttribute('role','alert'); ask4.appendChild(el('span','','Send your request for "'+v.org_name+'" to the Felixa team?'+(v.opts.length?' You chose: '+optNames(v.opts)+'.':'')));
-        var r4=el('div','cb-row'), y=btn('Yes, send it','pri',function(){ y.disabled=true; n2.disabled=true; m4('Sending ...'); var body={name:v.name,email:v.email,org_name:v.org_name}; if(v.note) body.note=v.note; if(v.opts.length) body.options=v.opts.map(function(b){ return b.key; });
-          api('POST','request',body).then(function(r){ if(r.status===201&&r.json&&r.json.request_id){ put({req:{id:r.json.request_id,secret:r.json.poll_secret,email:v.email}}); openSetup('wait',o); return; } y.disabled=false; n2.disabled=false; ask4.remove(); ask4=null; m4(r.status===429?'Too many requests. Wait a little and try again.':r.status===400?'The Felixa team did not accept these details.':r.status===0?'Cannot reach Felixa. Check the connection.':'That did not work (error '+r.status+').',true); }); },'Send the request'), n2=btn('No, go back','',function(){ ask4.remove(); ask4=null; go4.focus(); });
-        r4.appendChild(y); r4.appendChild(n2); ask4.appendChild(r4); inn.insertBefore(ask4,row4); y.focus(); },'Check the details');
+        go4.disabled=true; m4('Sending ...'); var body={name:v.name,email:v.email,org_name:v.org_name}; if(v.note) body.note=v.note; if(v.opts.length) body.options=v.opts.map(function(b){ return b.key; });
+        api('POST','request',body).then(function(r){ if(r.status===201&&r.json&&r.json.request_id){ put({req:{id:r.json.request_id,secret:r.json.poll_secret,email:v.email}}); openSetup('wait',o); return; } go4.disabled=false; m4(r.status===429?'Too many requests. Wait a little and try again.':r.status===400?'The Felixa team did not accept these details.':r.status===0?'Cannot reach Felixa. Check the connection.':'That did not work (error '+r.status+').',true); }); });
       row4.appendChild(go4); row4.appendChild(btn('Back','',back)); inn.appendChild(row4); end(an); return; }
     if(mode==='wait'){ var rq=s.req||{};
       inn.appendChild(el('p','','Your request was sent'+(rq.email?' for '+rq.email:'')+'. Waiting for the Felixa team to approve it. You can leave this window open or come back later.'));
@@ -11426,10 +11424,14 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   /* the words of a choice: a part reads inside its row, Felixa Phantom (Community health, Alerts) */
   function optNames(c){ return c.filter(function(b){ return !b.parent||!c.some(function(x){ return x.key===b.parent; }); }).map(function(b){ var mine=c.filter(function(x){ return x.parent===b.key; }).map(function(x){ return x.label; }); return b.label+(mine.length?' ('+mine.join(', ')+')':''); }).join(', '); }
   function optsGroup(inn){ var fs=el('fieldset','lc-opts'), boxes=[]; fs.hidden=true; inn.appendChild(fs);
+    function chosen(){ return boxes.filter(function(b){ return b.cb.checked&&!b.cb.disabled; }); }
     loadOpts().then(function(list){ if(!list||!fs.isConnected) return; fs.appendChild(el('legend','lc-lab','What would you like to use?'));
       list.forEach(function(o){ var r=optRow(o); fs.appendChild(r.lab); boxes.push({cb:r.cb,key:o.key,label:o.label}); if(o.parts.length) optSub(fs,o,r.cb,boxes); });
-      fs.appendChild(el('p','cb-small','The price shown is for the option on its own. We confirm everything before you pay.')); fs.hidden=false; });
-    return {sel:function(){ return boxes.filter(function(b){ return b.cb.checked&&!b.cb.disabled; }); }}; }
+      fs.appendChild(el('p','cb-small','The price shown is for the option on its own. We confirm everything before you pay.'));
+      var sum=el('p','cb-small lc-osum'); fs.appendChild(sum);      /* says what the person chose, in place of a question before sending */
+      fs.addEventListener('change',function(){ var c=chosen(); sum.textContent=c.length?'You chose: '+optNames(c)+'.':''; });
+      fs.hidden=false; });
+    return {sel:chosen}; }
   function featList(inn){ var all=featAll(), box=el('div','lc-feat'), ul=el('ul'); box.appendChild(el('h3','','Included in your plan'));
     FKEYS.forEach(function(k){ var li=el('li',all[k]?'':'off'), b=el('b','',all[k]?'✓':'–'); b.setAttribute('aria-hidden','true'); li.appendChild(b); li.appendChild(document.createTextNode(FLAB[k]+(all[k]?'':' (not included)'))); ul.appendChild(li); });
     box.appendChild(ul); inn.appendChild(box); }

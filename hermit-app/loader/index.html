@@ -119,10 +119,14 @@ a.btn{display:flex;flex:none;align-items:center;justify-content:center;text-deco
   /* the words of a choice: a part reads inside its row, Felixa Phantom (Community health, Alerts) */
   function optNames(c){ return c.filter(function(b){ return !b.parent||!c.some(function(x){ return x.key===b.parent; }); }).map(function(b){ var mine=c.filter(function(x){ return x.parent===b.key; }).map(function(x){ return x.label; }); return b.label+(mine.length?' ('+mine.join(', ')+')':''); }).join(', '); }
   function optsGroup(){ var fs=el('fieldset','opts'), boxes=[]; fs.hidden=true; box.appendChild(fs);
+    function chosen(){ return boxes.filter(function(b){ return b.cb.checked&&!b.cb.disabled; }); }
     loadOpts().then(function(list){ if(!list||!fs.isConnected) return; fs.appendChild(el('legend','','What would you like to use?'));
       list.forEach(function(o){ var r=optRow(o); fs.appendChild(r.lab); boxes.push({cb:r.cb,key:o.key,label:o.label}); if(o.parts.length) optSub(fs,o,r.cb,boxes); });
-      fs.appendChild(el('p','small','The price shown is for the option on its own. We confirm everything before you pay.')); fs.hidden=false; });
-    return {sel:function(){ return boxes.filter(function(b){ return b.cb.checked&&!b.cb.disabled; }); }}; }
+      fs.appendChild(el('p','small','The price shown is for the option on its own. We confirm everything before you pay.'));
+      var sum=el('p','small osum'); fs.appendChild(sum);      /* says what the person chose, in place of a question before sending */
+      fs.addEventListener('change',function(){ var c=chosen(); sum.textContent=c.length?'You chose: '+optNames(c)+'.':''; });
+      fs.hidden=false; });
+    return {sel:chosen}; }
   function mailOk(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
   function title(t){ box.textContent=''; stopPoll(); var h=el('h1','',t); h.tabIndex=-1; box.appendChild(h); return h; }
   function stopPoll(){ if(poll){ clearInterval(poll); poll=null; } }
@@ -187,13 +191,11 @@ a.btn{display:flex;flex:none;align-items:center;justify-content:center;text-deco
       api('POST','activate',{code:code}).then(function(r){ if(r.ok&&r.json&&r.json.token){ adopt(r.json); return; } act.disabled=false; m(r.status===404?(code.replace(/-/g,'').length===12?'That code is not valid, or it is used up.':'That code is not valid. Activation codes have 12 letters and numbers.'):r.status===429?'Too many tries. Wait an hour, then try again.':r.status===0?'Cannot reach Felixa. Check the connection.':'That did not work (error '+r.status+').',true); }); });
     row.appendChild(act); row.appendChild(btn('Back','',function(){ choose(null,o); })); box.appendChild(row); (o.code?act:ci).focus(); }
   function askForm(o){ title('Set up Hermit'); box.appendChild(el('p','','Tell the Felixa team who you are. You get a code once they approve.'));
-    var an=field('Your name','text','',{max:80,auto:'name'}), ae=field('Your e-mail','email','',{max:120,auto:'email'}), ao=field('Organisation','text','',{max:80}), at=field('Note (optional)','text','',{max:300}), og=optsGroup(), m=msgEl(), row=el('div','row'), ask=null;
-    var go=btn('Continue','pri',function(){ var v={name:an.value.trim(),email:ae.value.trim(),org_name:ao.value.trim(),note:at.value.trim(),opts:og.sel()};
+    var an=field('Your name','text','',{max:80,auto:'name'}), ae=field('Your e-mail','email','',{max:120,auto:'email'}), ao=field('Organisation','text','',{max:80}), at=field('Note (optional)','text','',{max:300}), og=optsGroup(), m=msgEl(), row=el('div','row');
+    var go=btn('Send my request','pri',function(){ var v={name:an.value.trim(),email:ae.value.trim(),org_name:ao.value.trim(),note:at.value.trim(),opts:og.sel()};
       if(!v.name){ m('Write your name.',true); an.focus(); return; } if(!mailOk(v.email)){ m('Write a valid e-mail.',true); ae.focus(); return; } if(!v.org_name){ m('Write the organisation.',true); ao.focus(); return; }
-      m(''); if(ask) ask.remove(); ask=el('div','ask'); ask.setAttribute('role','alert'); ask.appendChild(el('span','','Send your request for "'+v.org_name+'" to the Felixa team?'+(v.opts.length?' You chose: '+optNames(v.opts)+'.':'')));
-      var r2=el('div','row'), y=btn('Yes, send it','pri',function(){ y.disabled=true; n2.disabled=true; m('Sending ...'); var body={name:v.name,email:v.email,org_name:v.org_name}; if(v.note) body.note=v.note; if(v.opts.length) body.options=v.opts.map(function(b){ return b.key; });
-        api('POST','request',body).then(function(r){ if(r.status===201&&r.json&&r.json.request_id){ put({req:{id:r.json.request_id,secret:r.json.poll_secret,email:v.email}}); waitForm(o); return; } y.disabled=false; n2.disabled=false; ask.remove(); ask=null; m(r.status===429?'Too many requests. Wait a little and try again.':r.status===400?'The Felixa team did not accept these details.':r.status===0?'Cannot reach Felixa. Check the connection.':'That did not work (error '+r.status+').',true); }); }), n2=btn('No, go back','',function(){ ask.remove(); ask=null; go.focus(); });
-      r2.appendChild(y); r2.appendChild(n2); ask.appendChild(r2); box.insertBefore(ask,row); y.focus(); });
+      go.disabled=true; m('Sending ...'); var body={name:v.name,email:v.email,org_name:v.org_name}; if(v.note) body.note=v.note; if(v.opts.length) body.options=v.opts.map(function(b){ return b.key; });
+      api('POST','request',body).then(function(r){ if(r.status===201&&r.json&&r.json.request_id){ put({req:{id:r.json.request_id,secret:r.json.poll_secret,email:v.email}}); waitForm(o); return; } go.disabled=false; m(r.status===429?'Too many requests. Wait a little and try again.':r.status===400?'The Felixa team did not accept these details.':r.status===0?'Cannot reach Felixa. Check the connection.':'That did not work (error '+r.status+').',true); }); });
     row.appendChild(go); row.appendChild(btn('Back','',function(){ choose(null,o); })); box.appendChild(row); an.focus(); }
   function waitForm(o){ var rq=st().req||{}; title('Set up Hermit'); box.appendChild(el('p','','Your request was sent'+(rq.email?' for '+rq.email:'')+'. Waiting for the Felixa team to approve it. You can leave this page open or come back later.'));
     var m=msgEl(), row=el('div','row'), chk=btn('Check now','pri',function(){ check(true); });

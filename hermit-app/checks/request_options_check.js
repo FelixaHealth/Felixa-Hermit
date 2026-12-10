@@ -1,6 +1,7 @@
 // Checks the options list on the three request forms (docs/REQUEST_OPTIONS_API.md, section 6): the in-app "Ask for access" step (hermit-app/index.html), the strict loader
 // (hermit-app/loader/, built with make_site.sh --strict) and the website page (site/hermit/, built with site/build_site.sh), all against a tiny fake master (made-up data, in memory).
 // The fake master answers config, options, request and the request poll. Price list, labels and items are made up here, not the owner's.
+// Every form sends on its own button, with a line under the list that says what was chosen (no question stands in between); a refused or lost send is said and can be pressed again.
 // Run: node hermit-app/checks/request_options_check.js     (one line per step and a JSON summary; exit code 1 if a step failed; ONLY=<text> runs the steps whose name has that text)
 const fs = require('fs'), path = require('path'), http = require('http'), os = require('os'), cp = require('child_process');
 const { chromium } = require('playwright');
@@ -38,7 +39,8 @@ const OLD_ITEMS = [
 ];
 
 /* ---------- the fake master ---------- */
-const M = { log: [], options: 'ok', n: 0, currency: 'USD', list: 'new' };      // list: 'new' is the short list with the dropdown under Felixa Phantom, 'old' is the list of an older master   // currency: what the list says ('USD' by default, 'EUR' to prove the list's own currency is shown, null = none given: the page falls back to USD)
+/* fail: a status code to answer every request with ('drop' cuts the connection); delay: milliseconds to hold the answer to a request */
+const M = { log: [], options: 'ok', n: 0, currency: 'USD', list: 'new', fail: null, delay: 0 };      // list: 'new' is the short list with the dropdown under Felixa Phantom, 'old' is the list of an older master   // currency: what the list says ('USD' by default, 'EUR' to prove the list's own currency is shown, null = none given: the page falls back to USD)
 const master = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x'), origin = req.headers.origin || '';
   const cors = { 'Access-Control-Allow-Origin': /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin) ? origin : 'null', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Cache-Control': 'no-store' };
@@ -50,7 +52,10 @@ const master = http.createServer((req, res) => {
     const route = u.pathname.startsWith('/api/license/') ? u.pathname.slice('/api/license/'.length) : null;
     if (route === 'config') return send(200, { enabled: true, self_signup: true, trial_days: 14, terms_note: '' });
     if (route === 'options') { if (M.options === 'down') { req.socket.destroy(); return; } if (M.options === '500') return send(500, { error: 'x' }); if (M.options === 'junk') return send(200, { items: 'no' }); const body = { items: M.list === 'old' ? OLD_ITEMS : ITEMS }; if (M.currency) body.currency = M.currency; return send(200, body); }
-    if (route === 'request' && req.method === 'POST') return send(201, { request_id: 'REQ-' + (++M.n), poll_secret: 'secret' + M.n });
+    if (route === 'request' && req.method === 'POST') {
+      const answer = () => { if (M.fail === 'drop') { req.socket.destroy(); return; } if (M.fail) return send(M.fail, { error: 'x' }); send(201, { request_id: 'REQ-' + (++M.n), poll_secret: 'secret' + M.n }); };
+      return M.delay ? setTimeout(answer, M.delay) : answer();
+    }
     if (route && route.startsWith('request/')) return send(200, { status: 'pending' });
     send(404, { error: 'nope' });
   });
@@ -85,6 +90,7 @@ function ok(c, m) { if (!c) throw new Error(m || 'assertion failed'); }
 function eq(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((m || 'not equal') + ': got ' + JSON.stringify(a) + ' expected ' + JSON.stringify(b)); }
 let browser, APP, LOADER, SITE;
 async function open(viewport) {
+  M.fail = null; M.delay = 0;
   const ctx = await browser.newContext({ viewport: viewport || { width: 1280, height: 900 } }), page = await ctx.newPage();
   page.errors = []; page.ctx = ctx; page.on('pageerror', e => page.errors.push(String(e)));
   await page.addInitScript(() => { try { sessionStorage.setItem('hermit-welcomed', '1'); } catch (e) { /* none */ } });
@@ -92,25 +98,34 @@ async function open(viewport) {
 }
 const shot = (p, name) => p.screenshot({ path: path.join(SHOTS, name + '.png') });
 
+/* what each form says when a send fails */
+const SAID_APP = { 429: /Too many requests/, 400: /did not accept these details/, 500: /error 500/, drop: /Cannot reach Felixa/ };
+const SAID_SITE = { 429: /Too many requests/, 400: /not sent/, 500: /not sent/, drop: /Cannot reach the Felixa team/ };
+/* the line under the list is what a person reads before pressing the button; then one press */
+async function sendOn(f, p, wait) { const t = await p.locator(f.sum).textContent({ timeout: 1000 }).catch(() => ''); await f.btn(p).click(); await p.waitForTimeout(wait || 500); return t; }
+
 /* one adapter per form, so every check runs on all three */
 const forms = {
   app: {
     root: 'dialog#lc-setup', fs: 'dialog#lc-setup fieldset.lc-opts', row: 'label.lc-opt', price: '.lc-op', title: '.lc-ot b', sub: 'button.lc-subt', subp: '.lc-subp',
+    sum: 'dialog#lc-setup .lc-osum', msg: 'dialog#lc-setup .cb-msg', ask: 'dialog#lc-setup .lc-ask', said: SAID_APP, btn: p => p.getByRole('button', { name: 'Send my request' }), name: p => p.getByLabel('Your name'),
     async go(p) { await p.goto(APP + '/?master=' + encodeURIComponent(MASTER)); await p.locator('dialog#lc-setup[open]').waitFor({ timeout: 10000 }); await p.getByRole('button', { name: /Ask for access/ }).click(); await p.getByLabel('Your name').waitFor(); await p.waitForTimeout(500); },
     async fill(p) { await p.getByLabel('Your name').fill('Eva Example'); await p.getByLabel('Your e-mail').fill('eva@example.org'); await p.getByLabel('Organisation').fill('Night Owls Gaming'); },
-    async send(p) { await p.getByRole('button', { name: 'Continue' }).click(); const t = await p.locator('dialog#lc-setup .lc-ask').textContent(); await p.getByRole('button', { name: 'Yes, send it' }).click(); await p.waitForTimeout(500); return t; },
+    async send(p) { return sendOn(this, p); },
   },
   loader: {
     root: 'main#box', fs: 'main#box fieldset.opts', row: 'label.opt', price: '.op', title: '.ot b', sub: 'button.optsubt', subp: '.optsubp',
+    sum: '.osum', msg: '.msg', ask: '.ask', said: SAID_APP, btn: p => p.getByRole('button', { name: 'Send my request' }), name: p => p.getByLabel('Your name'),
     async go(p) { await p.goto(LOADER + '/'); await p.waitForSelector('button.big'); await p.getByRole('button', { name: /Ask for access/ }).click(); await p.getByLabel('Your name').waitFor(); await p.waitForTimeout(500); },
     async fill(p) { await p.getByLabel('Your name').fill('Eva Example'); await p.getByLabel('Your e-mail').fill('eva@example.org'); await p.getByLabel('Organisation').fill('Night Owls Gaming'); },
-    async send(p) { await p.getByRole('button', { name: 'Continue' }).click(); const t = await p.locator('.ask').textContent(); await p.getByRole('button', { name: 'Yes, send it' }).click(); await p.waitForTimeout(500); return t; },
+    async send(p) { return sendOn(this, p); },
   },
   site: {
     root: 'form#rq', fs: 'fieldset#opts', row: 'label.opt', price: '.op', title: '.ot b', sub: 'button.optsubt', subp: '.optsubp',
+    sum: '#opt-sum', msg: '#rq-out', ask: '.ask', said: SAID_SITE, btn: p => p.locator('#f-go'), name: p => p.locator('#f-name'),
     async go(p) { await p.goto(SITE + '/hermit/'); await p.waitForTimeout(900); await p.locator('#globe').click(); await p.waitForTimeout(500);   /* the request form opens from the floating globe */ },
     async fill(p) { await p.fill('#f-name', 'Eva Example'); await p.fill('#f-mail', 'eva@example.org'); await p.fill('#f-org', 'Night Owls Gaming'); },
-    async send(p) { const t = await p.locator('#opt-sum').textContent().catch(() => ''); await p.click('#f-go'); await p.waitForTimeout(700); return t; },
+    async send(p) { return sendOn(this, p, 700); },
   },
 };
 const rowsOf = (p, f) => p.locator(f.fs + ' ' + f.row);
@@ -151,16 +166,16 @@ const texts = (p, f) => p.evaluate(([fs, row, price, title]) => [...document.que
       M.currency = null; p = await open(); await f.go(p); eq((await texts(p, f)).map(x => x.p).slice(1, 3), ['$15.00 per month', '$9.00 per year']); await p.ctx.close(); M.currency = 'USD';
     });
 
-    await step(name + ': a choice goes in `options` with the product row and its parts, and the confirm names the parts inside the row', async () => {
+    await step(name + ': a choice goes in `options` with the product row and its parts, and the line under the list names the parts inside the row', async () => {
       M.options = 'ok'; M.list = 'new'; const p = await open(); await f.go(p); await f.fill(p); await pick(p, f, 'FEM'); await pick(p, f, 'Felixa Phantom'); await openDrop(p, f); await pick(p, f, 'Vibe check'); await pick(p, f, 'Alerts'); const before = requests().length;
-      const t = await f.send(p); ok(/FEM, Felixa Phantom \(Vibe check, Alerts\)/.test(t), 'the confirm does not name the choice: ' + t);
+      const t = await f.send(p); ok(/FEM, Felixa Phantom \(Vibe check, Alerts\)/.test(t), 'the line under the list does not name the choice: ' + t);
       const rq = requests(); eq(rq.length, before + 1, 'no request sent'); eq(rq[rq.length - 1].options, ['escalation', 'phantom', 'vibecheck', 'alerts']); eq(rq[rq.length - 1].org_name, 'Night Owls Gaming'); eq(p.errors, [], 'page errors'); await p.ctx.close();
     });
 
     await step(name + ': a part alone sends its product row with it; a row without parts sends only itself', async () => {
       M.options = 'ok'; M.list = 'new'; let p = await open(); await f.go(p); await f.fill(p); await openDrop(p, f); await pick(p, f, PARTS[2].label); let before = requests().length; let t = await f.send(p);      // the made-up label of this part is markup: it is picked and read as text
-      ok(t.includes('Felixa Phantom (' + PARTS[2].label + ')'), 'the confirm: ' + t); let rq = requests(); eq(rq.length, before + 1); eq(rq[rq.length - 1].options, ['phantom', 'badges']); await p.ctx.close();
-      p = await open(); await f.go(p); await f.fill(p); await pick(p, f, 'DEM'); await pick(p, f, 'Deciphier'); before = requests().length; t = await f.send(p); ok(/DEM, Deciphier/.test(t) && !/Phantom/.test(t), 'the confirm: ' + t);
+      ok(t.includes('Felixa Phantom (' + PARTS[2].label + ')'), 'the line under the list: ' + t); let rq = requests(); eq(rq.length, before + 1); eq(rq[rq.length - 1].options, ['phantom', 'badges']); await p.ctx.close();
+      p = await open(); await f.go(p); await f.fill(p); await pick(p, f, 'DEM'); await pick(p, f, 'Deciphier'); before = requests().length; t = await f.send(p); ok(/DEM, Deciphier/.test(t) && !/Phantom/.test(t), 'the line under the list: ' + t);
       rq = requests(); eq(rq.length, before + 1); eq(rq[rq.length - 1].options, ['deescalation', 'decipher']); eq(p.errors, [], 'page errors'); await p.ctx.close();
     });
 
@@ -201,7 +216,7 @@ const texts = (p, f) => p.evaluate(([fs, row, price, title]) => [...document.que
       eq(r.map(x => x.t), OLD_ITEMS.map(i => i.label), 'rows'); eq(r.map(x => x.p), ['Part of every plan', 'Included', '$15.00 per month', '$9.00 per year', 'Included', '$2.50 one time', '$49.00 per month'], 'prices');
       eq(r.map(x => x.checked), [true, false, false, false, false, false, false], 'ticked'); eq(r.map(x => x.disabled), [true, false, false, false, false, false, false], 'disabled'); eq(await toggle(p, f).count(), 0, 'a dropdown without parts');
       await pick(p, f, 'Live (Radar, live sources)'); await pick(p, f, 'Felixa Phantom'); const before = requests().length; const t = await f.send(p);
-      ok(/Live \(Radar, live sources\), Felixa Phantom/.test(t), 'the confirm does not name the choice: ' + t); const rq = requests(); eq(rq.length, before + 1); eq(rq[rq.length - 1].options, ['live', 'phantom']);
+      ok(/Live \(Radar, live sources\), Felixa Phantom/.test(t), 'the line under the list does not name the choice: ' + t); const rq = requests(); eq(rq.length, before + 1); eq(rq[rq.length - 1].options, ['live', 'phantom']);
       eq(p.errors, [], 'page errors'); M.list = 'new'; await p.ctx.close();
     });
 
@@ -237,18 +252,36 @@ const texts = (p, f) => p.evaluate(([fs, row, price, title]) => [...document.que
       await pick(p, f, 'Vibe check'); await pick(p, f, 'FEM'); await rowOf(p, f, 'Vibe check').scrollIntoViewIfNeeded(); await shot(p, name + '-options-375-dropdown-open'); eq(p.errors, [], 'page errors'); await p.ctx.close();
     });
 
+    await step(name + ': the line under the list says what was chosen, the parts inside Felixa Phantom, and follows every change; no question box stands between the button and the send', async () => {
+      M.options = 'ok'; M.list = 'new'; const p = await open(); await f.go(p); const line = () => p.locator(f.sum).textContent();
+      eq(await p.locator(f.sum).count(), 1, 'the line is missing'); eq(await line(), '', 'the line says something before anything is ticked');
+      await pick(p, f, 'Felixa Phantom'); await pick(p, f, 'Predictive'); eq(await line(), 'You chose: Predictive, Felixa Phantom.');
+      await pick(p, f, 'Alerts'); await pick(p, f, 'Community health'); eq(await line(), 'You chose: Predictive, Felixa Phantom (Community health, Alerts).');
+      await rowOf(p, f, 'Alerts').locator('input').uncheck(); eq(await line(), 'You chose: Predictive, Felixa Phantom (Community health).', 'clearing one part');
+      await rowOf(p, f, 'Felixa Phantom').locator('input').uncheck(); eq(await line(), 'You chose: Predictive.', 'clearing Felixa Phantom clears its parts from the line');
+      await rowOf(p, f, 'Predictive').locator('input').uncheck(); eq(await line(), '', 'the line stays after the last tick is cleared');
+      await pick(p, f, 'Felixa Phantom'); await pick(p, f, 'Vibe check'); await f.fill(p); await f.btn(p).scrollIntoViewIfNeeded(); await shot(p, name + '-options-1280-summary'); const before = requests().length;
+      eq(await p.locator(f.ask).count(), 0, 'a question box stands before the button'); await f.btn(p).click(); eq(await p.locator(f.ask).count(), 0, 'a question box came up after the press'); await p.waitForTimeout(700);
+      const rq = requests(); eq(rq.length, before + 1, 'the press did not send'); eq(rq[rq.length - 1].options, ['phantom', 'vibecheck']); eq(p.errors, [], 'page errors'); await p.ctx.close();
+    });
+
+    await step(name + ': one press sends one request and the button waits while it sends; a refused or lost send says so, keeps what was typed, and the button works again', async () => {
+      M.options = 'ok'; M.list = 'new'; const p = await open(); await f.go(p); await f.fill(p); await pick(p, f, 'FEM');
+      for (const fail of [429, 400, 500, 'drop']) {
+        M.fail = fail; const before = requests().length; await f.btn(p).click(); await p.waitForTimeout(600); const said = await p.locator(f.msg).textContent();
+        const sent = requests().length - before; ok(fail === 'drop' ? sent >= 1 && sent <= 2 : sent === 1, fail + ': one press sent ' + sent + ' requests');      // on a cut connection the browser itself may repeat a request once
+        ok(f.said[fail].test(said), fail + ': the message reads "' + said + '"');
+        ok(await f.btn(p).isEnabled(), fail + ': the button stayed switched off'); eq(await f.name(p).inputValue(), 'Eva Example', fail + ': what was typed is gone'); ok(await rowOf(p, f, 'FEM').locator('input').isChecked(), fail + ': the tick is gone');
+      }
+      M.fail = null; M.delay = 700; const before = requests().length; await f.btn(p).click(); await p.waitForTimeout(150);
+      ok(await f.btn(p).isDisabled(), 'the button did not wait while sending'); const bb = await f.btn(p).boundingBox(); await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.waitForTimeout(1300);
+      const rq = requests(); eq(rq.length, before + 1, 'a second press sent a second request'); eq(rq[rq.length - 1].options, ['escalation']); eq(p.errors, [], 'page errors'); await p.ctx.close();
+    });
+
     await step(name + ': the form names no reader', async () => {
       M.options = 'ok'; const p = await open(); await f.go(p); const t = await p.locator(f.root).innerText(); ok(!READER_WORDS.test(t), 'a reader is named: ' + t.match(READER_WORDS)); await p.ctx.close();
     });
   }
-
-  await step('site: the live summary line lists the choice, the parts read inside Felixa Phantom, and the page has no confirm step', async () => {
-    M.options = 'ok'; M.list = 'new'; const p = await open(); await forms.site.go(p); await pick(p, forms.site, 'Felixa Phantom'); await pick(p, forms.site, 'Predictive'); await p.waitForTimeout(100);
-    eq(await p.locator('#opt-sum').textContent(), 'You chose: Predictive, Felixa Phantom.'); await pick(p, forms.site, 'Alerts'); await pick(p, forms.site, 'Community health'); await p.waitForTimeout(100);
-    eq(await p.locator('#opt-sum').textContent(), 'You chose: Predictive, Felixa Phantom (Community health, Alerts).'); await rowOf(p, forms.site, 'Felixa Phantom').locator('input').uncheck(); await p.waitForTimeout(100);
-    eq(await p.locator('#opt-sum').textContent(), 'You chose: Predictive.', 'clearing Felixa Phantom clears its parts from the line');
-    await pick(p, forms.site, 'Felixa Phantom'); await pick(p, forms.site, 'Vibe check'); await shot(p, 'site-options-1280-summary'); await p.ctx.close();
-  });
 
   await browser.close(); master.close(); appServer.close();
   const failed = results.filter(r => !r.ok);
