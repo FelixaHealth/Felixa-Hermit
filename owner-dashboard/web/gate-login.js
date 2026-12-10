@@ -5,7 +5,7 @@
     return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return [r, j]; }); });
   }
-  function show(which) { ['f', 'fa', 'fo'].forEach(function (k) { $(k).hidden = k !== which; }); say(''); $('lead').textContent = which === 'fo' ? 'Forgot password' : 'Welcome'; }
+  function show(which) { ['f', 'fa', 'fo', 'fc'].forEach(function (k) { $(k).hidden = k !== which; }); say(''); $('lead').textContent = which === 'fo' ? 'Forgot password' : which === 'fc' ? 'Passcode' : 'Welcome'; }
   function run(btn, fn) { btn.disabled = true; say(''); fn().catch(function () { say('Could not reach the server. Try again.'); }).then(function () { btn.disabled = false; }); }
   function done(a) { if (a[0].ok) { location.replace('/'); return true; } say(a[1].message || a[1].error || 'That did not work. Try again.'); return false; }
 
@@ -20,12 +20,29 @@
     if (!$('code').value.trim()) { say('Type the code first.'); return; }
     run($('go'), function () { return post('/api/gate/login', { code: $('code').value, remember: $('keep').checked }).then(function (a) { if (!done(a)) $('code').select(); }); });
   });
-  // 2. an account: e-mail and password
+  // 2. an account: e-mail and password, then the passcode of the authenticator app
+  var ticket = '', remember = true;
   $('fa').addEventListener('submit', function (e) {
     e.preventDefault();
     if (!$('email').value.trim() || !$('pw').value) { say('Type your e-mail and password.'); return; }
-    run($('goa'), function () { return post('/api/gate/signin', { email: $('email').value.trim(), password: $('pw').value, remember: $('keep2').checked }).then(done); });
+    run($('goa'), function () {
+      return post('/api/gate/signin', { email: $('email').value.trim(), password: $('pw').value, remember: $('keep2').checked }).then(function (a) {
+        if (a[0].ok && a[1].step === 'code') { ticket = a[1].ticket; remember = $('keep2').checked; $('pw').value = ''; show('fc'); $('passcode').value = ''; $('passcode').focus(); return; }
+        done(a);
+      });
+    });
   });
+  $('fc').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!$('passcode').value.trim()) { say('Type the passcode first.'); return; }
+    run($('goc'), function () {
+      return post('/api/gate/signin/code', { ticket: ticket, code: $('passcode').value.replace(/\s+/g, ''), remember: remember }).then(function (a) {
+        if (done(a)) return;
+        if (a[1].code === 'again') { show('fa'); say(a[1].message); } else $('passcode').select();
+      });
+    });
+  });
+  $('backc').onclick = function () { show('fa'); $('email').focus(); };
   // 3. a link to choose a new password
   $('fo').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -58,6 +75,8 @@
       if (PublicKeyCredential.isConditionalMediationAvailable) PublicKeyCredential.isConditionalMediationAvailable().then(function (y) { if (y) passkey(true).catch(function () {}); });
     }).catch(function () {});
   }
+
+  if (location.hash === '#account') show('fa');       // the link at the end of an invitation opens the account form
 
   // Install: the app can be put on the home screen before anyone has a code. Opened later, it asks for the code (or an account) first.
   var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
