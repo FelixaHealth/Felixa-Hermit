@@ -3,7 +3,7 @@
     const SCRIPT=[
       '#!/bin/bash',
       '# Decipher: makes a copy of your Messages database on the Desktop so Felixa Hermit can read it.',
-      '# It only copies. It does not send anything anywhere.',
+      '# It only copies your Messages file. It sends none of your messages anywhere. It asks Felixa whether your licence is valid.',
       'clear',
       'echo "Decipher"',
       'echo',
@@ -40,7 +40,26 @@
       p+=C; v.setUint32(p,0x06054b50,true); v.setUint16(p+8,1,true); v.setUint16(p+10,1,true); v.setUint32(p+12,C,true); v.setUint32(p+16,L+d.length,true);
       return out;
     }
-    const file=()=>zip('Decipher.command',SCRIPT,0o100755);
+    /* the licence check: the script sends its token to the Hermit Master and runs only when the Master says allowed (14 days from the first download, or paid) */
+    const check=(m,t)=>[
+      'MASTER="'+m+'"',
+      'TOKEN="'+t+'"',
+      'ANSWER="$(curl -fsS -m 10 -H "Authorization: Bearer $TOKEN" "$MASTER/api/license/deciphier/status" 2>/dev/null)"',
+      'if echo "$ANSWER" | grep -q \'"allowed": *true\'; then',
+      '  :',
+      'elif echo "$ANSWER" | grep -q \'"allowed": *false\'; then',
+      '  echo "Your 14 free days have ended."',
+      '  echo "Subscribe to keep using Decipher: https://www.felixahealth.com/hermit/buy/"',
+      '  open "https://www.felixahealth.com/hermit/buy/"',
+      '  exit 1',
+      'else',
+      '  echo "Decipher could not reach Felixa to check your licence."',
+      '  echo "Connect to the internet and open Decipher again."',
+      '  exit 1',
+      'fi',
+      ''
+    ].join('\n');
+    const file=(m,t)=>zip('Decipher.command',(m&&t)?SCRIPT.replace('\nclear\n','\nclear\n'+check(m,t)):SCRIPT,0o100755);
     return {SCRIPT,zip,file};
   })();
 
@@ -50,7 +69,8 @@
   var meta=document.querySelector('meta[name="hermit-master"]'), M=(meta&&meta.content||'').replace(/\/+$/,''), KEY='dc-req', box=null, lastFocus=null, poll=null, cfg=null;
   var ICON={trial:'<path d="M12 3l2.5 5.5L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.5-.8z"/>',code:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',ask:'<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>'};
   function el(t,c,x){ var e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; }
-  function save(){ var blob=new Blob([Decipher.file()],{type:'application/zip'}), u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download='Decipher.zip'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); },4000); }
+  var TOKEN='';
+  function save(){ var blob=new Blob([Decipher.file(M,TOKEN)],{type:'application/zip'}), u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download='Decipher.zip'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); },4000); }
   function api(method,path,body){ return fetch(M+'/api/license/'+path,{method:method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined}).then(function(r){ return r.json().catch(function(){return {};}).then(function(j){ return {status:r.status,ok:r.ok,json:j}; }); },function(){ return {status:0,ok:false,json:{}}; }); }
   function mailOk(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
   function stop(){ if(poll){ clearInterval(poll); poll=null; } }
@@ -99,8 +119,8 @@
   /* After the download: a short clickable guide for opening Decipher and the Mac settings it needs. */
   var STEPS=[
     {t:'Find the file',b:'<p><b>Decipher.zip</b> is in your <b>Downloads</b> folder. Open Downloads from the Dock, or from the download arrow in your browser.</p><p><button type="button" class="dcm-btn" data-again>Download it again</button></p>'},
-    {t:'Open Decipher',b:'<ol><li>Double-click <b>Decipher.zip</b>.</li><li>Right-click <b>Decipher</b>, choose <b>Open</b>, then <b>Open</b> again. macOS asks only once.</li><li>A window says <b>Done</b>. <b>chat.db</b> now sits on your Desktop.</li></ol>'},
-    {t:'Allow it in Settings',b:'<p>If macOS says no, Terminal needs Full Disk Access once.</p><p><a class="dcm-btn pri" href="x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles">Open Full Disk Access</a></p><ol><li>Turn on <b>Terminal</b>. Missing? Press <b>+</b>, choose <b>Applications</b>, <b>Utilities</b>, <b>Terminal</b>.</li><li>Quit Terminal with <kbd>&#8984;</kbd> <kbd>Q</kbd>, then open Decipher again.</li></ol><p class="dcm-small">The button did not open Settings? Open <b>System Settings</b>, then <b>Privacy &amp; Security</b>, then <b>Full Disk Access</b>. If macOS blocks Decipher itself, stay in Privacy &amp; Security, scroll to Security and press <b>Open Anyway</b>.</p>'},
+    {t:'Open Decipher',b:'<ol><li>Double-click <b>Decipher.zip</b>, then double-click <b>Decipher</b>.</li><li>macOS says <b>Not Opened</b>. Click <b>Done</b>. Do not click Move to Trash.</li><li>Go to the next step. It lets Decipher open.</li></ol><p class="dcm-small">Downloaded it more than once? The file may be named Decipher 2, Decipher 3 and so on. Any of them works.</p>'},
+    {t:'Allow it in Settings',b:'<p><a class="dcm-btn pri" href="x-apple.systempreferences:com.apple.preference.security?Security">Open Privacy &amp; Security</a></p><ol><li>Scroll down to <b>Security</b>. Next to the line about Decipher being blocked, press <b>Open Anyway</b>.</li><li>Enter your Mac password and press <b>Open</b>. A window says <b>Done</b>, and <b>chat.db</b> sits on your Desktop.</li><li>macOS says no again? Turn on <b>Terminal</b> in <a href="x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles">Full Disk Access</a>, quit Terminal with <kbd>&#8984;</kbd> <kbd>Q</kbd>, and open Decipher again.</li></ol><p class="dcm-small">The buttons did not open Settings? Open <b>System Settings</b>, then <b>Privacy &amp; Security</b>. The Open Anyway button shows for a while after you click Done.</p>'},
     {t:'Use your Messages',b:'<ol><li>Open Hermit and choose <b>Sources</b>, then <b>Scrape</b>, then <b>Decipher Lab</b>.</li><li>Drag <b>chat.db</b> from your Desktop into the box and choose the chat you want.</li><li>When you finish, delete <b>chat.db</b> from your Desktop. It holds all your Messages.</li></ol><p><a class="dcm-btn pri" href="/hermit/app/" target="_blank" rel="noopener">Open Hermit</a></p>'}
   ];
   function done(title,text){
@@ -126,7 +146,7 @@
       if(!v.org_name){ m('Write the organisation name.',true); nm.focus(); return; } if(!v.contact_name){ m('Write your name.',true); cn.focus(); return; } if(!mailOk(v.contact_email)){ m('Write a valid e-mail.',true); ce.focus(); return; }
       m(''); if(q) q.remove(); q=el('div','dcm-ask'); q.setAttribute('role','alert'); q.appendChild(el('span','','Create the organisation "'+v.org_name+'" with contact '+v.contact_email+' and start the trial?'));
       var r2=el('div','dcm-row'), yes=btn('Yes, create it','pri',function(){ yes.disabled=true; no.disabled=true; m('Setting up ...'); var body=Object.assign({app:'hermit'},v);
-        api('POST','signup',body).then(function(r){ if(r.status===201&&r.json&&r.json.token){ save(); done('Your trial has started','Your free trial for "'+v.org_name+'" is set up and Decipher.zip is downloading.'); return; }
+        api('POST','signup',body).then(function(r){ if(r.status===201&&r.json&&r.json.token){ api('POST','deciphier',{hermit_token:r.json.token}).then(function(d){ if(d.ok&&d.json&&d.json.token){ TOKEN=d.json.token; save(); done('Your trial has started','Your free trial for "'+v.org_name+'" is set up and Decipher.zip is downloading. It works for 14 days from now.'); } else { yes.disabled=false; no.disabled=false; q.remove(); q=null; m('Your trial was created but the download could not start. Choose Back, then "I have a code", or ask for access.',true); } }); return; }
           yes.disabled=false; no.disabled=false; q.remove(); q=null; m(r.status===409?'That e-mail already has an organisation. Choose Back, then "I have a code".':r.status===403?'Your administrator switched off self set-up. Ask for access instead.':r.status===429?'Too many tries. Wait a little and try again.':r.status===400?'The master did not accept these details. Check them.':r.status===0?'Cannot reach the master. Check the connection.':'That did not work (error '+r.status+').',true); }); }), no=btn('No, go back','',function(){ q.remove(); q=null; go.focus(); });
       r2.appendChild(yes); r2.appendChild(no); q.appendChild(r2); inn.insertBefore(q,row); yes.focus(); });
     row.appendChild(go); row.appendChild(btn('Back','',function(){ setup({noWait:true}); })); inn.appendChild(row); noMaster(inn); nm.focus();
@@ -136,7 +156,7 @@
     inn.appendChild(el('p','',o.msg||'Write the code your administrator gave you.'));
     var ci=field(inn,'Code','text',o.code,{max:40,cls:'dcm-code'}), m=msg(inn), row=el('div','dcm-row');
     var go=btn('Download','pri',function(){ var c=ci.value.replace(/\s+/g,''); if(!c){ m('Write the code.',true); ci.focus(); return; } if(!M){ m('The download is not open yet. Please come back soon.',true); return; } go.disabled=true; m('Checking ...');
-      api('POST','deciphier',{code:c}).then(function(r){ if(r.ok){ save(); done('Decipher is downloading','Your code works. Decipher.zip is downloading.'); return; } go.disabled=false; m(r.status===429?'Too many tries. Wait an hour, then try again.':r.status===0?'Cannot reach Felixa. Check your connection.':'That code is not valid, or it is used up.',true); }); });
+      api('POST','deciphier',{code:c}).then(function(r){ if(r.ok&&r.json&&r.json.token){ TOKEN=r.json.token; save(); done('Decipher is downloading','Your code works. Decipher.zip is downloading.'+(r.json.owner?'':' It works for 14 days from your first download.')); return; } go.disabled=false; m(r.status===429?'Too many tries. Wait an hour, then try again.':r.status===0?'Cannot reach Felixa. Check your connection.':'That code is not valid, or it is used up.',true); }); });
     ci.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); go.click(); } });
     row.appendChild(go); row.appendChild(btn('Back','',function(){ setup({noWait:true}); })); inn.appendChild(row); noMaster(inn); (o.code?go:ci).focus();
   }
