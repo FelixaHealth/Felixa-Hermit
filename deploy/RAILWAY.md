@@ -69,6 +69,33 @@ Master, New organization (Trial). Open it, App access shows the address and the 
 ## H. Connect the training lab on your Mac
 In the Mac pipeline config set `publish.url` to `https://master.felixahealth.com` and keep the value of `HERMIT_INGEST_KEY` in the Mac's environment variable `HERMIT_KEY`. Each training run then appears on the Models tab.
 
+## G2. Switch on the licence layer (requests, approvals, trials, e-mails)
+Without it the website's request form and the apps' licence checks have nothing to talk to. Add these variables to the Master service (Variables), then redeploy.
+
+| Variable | Value |
+|---|---|
+| `HERMIT_LICENSE` | `1` |
+| `HERMIT_PUBLIC_URL` | `https://master.felixahealth.com` (or the `/master` address of E3) |
+| `HERMIT_CONTRIB_ORIGINS` | the pages that call the licence routes, comma separated: `https://www.felixahealth.com,https://app.felixahealth.com` |
+| `HERMIT_APP_ORIGINS` | the same two addresses (the owner unlock in the app's Settings needs the app's address here) |
+| `HERMIT_APP_LINK` | where a customer opens Hermit, for the approval mail: `https://app.felixahealth.com` |
+| `HERMIT_PHANTOM_APP_LINK` | where a customer opens Phantom (leave empty until it has an address) |
+| `HERMIT_MASTER_EMAIL` | where your notices go (new requests, locks, removal requests) |
+| `HERMIT_TRIAL_DAYS`, `HERMIT_DEFAULT_LIMITS` | optional: trial length (14) and caps per 7, 30 and 365 days (`10,30,200`) |
+
+E-mail: set the `HERMIT_SMTP_*` variables of step C. Until they are set every mail waits in the outbox (Teach, Data) and nothing is sent, so a customer never receives an approval.
+
+**How a trial works.** Self sign-up is on by default: a person who signs up gets a trial of `HERMIT_TRIAL_DAYS` at once. After those days the licence locks, in the app and at the app address, unless a payment (paid-until date) was recorded. The switch is under Licences, Settings, and an organization can be suspended there at any time. A request through the website form creates nothing until you approve it in Licences.
+
+## G3. Test before the first customer
+1. On your phone on mobile data (not your Wi-Fi), open `https://www.felixahealth.com`, press Request access, choose a function or two and send. You get the notice e-mail.
+2. In Master, Licences, approve it (set up the functions, trial and caps). The approval mail reaches a second address of yours and its link opens the app.
+3. Open the app from that link: it shows the trial and the caps; run one analysis.
+4. In Master, open the organization (Organizations button, top bar): change a function, a cap and the trial date; the app follows at its next licence check.
+5. Suspend it: the app locks. Lift it: the app opens again.
+6. Ask for removal in the app's Settings, Danger zone: the notice arrives. Remove the test organization in Master.
+Run `python3 owner-dashboard/check_setup.py --dashboard https://master.felixahealth.com` and read every line first.
+
 ## Know before customers use it
 - **The reader.** There is no Ollama on Railway, so reads use the word rules, which are far weaker on escalation points (`docs/STATUS_TEACH_AND_ACCURACY_2026-11-30.md`). This is fine to look around and test. For customers, reach Ollama on your Mac first (a Tailscale link from the service, a step I can build) or tell customers it is a preview. With `HERMIT_READER=ollama` reads are refused instead of falling back.
 - **One copy only.** Do not scale the service to more than one replica: the database is a single file and the gateway keeps some state in memory.
