@@ -1,0 +1,59 @@
+{% extends "base.html" %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — Settings{% endblock %}
+{% block content %}
+<div class="shell"><div class="stage settings">
+<section class="dash-head"><div class="eyebrow">Settings</div><h1>Settings for the whole app</h1>
+<p class="lead">These apply to every workplace. A workplace keeps its own details in its Settings button.</p></section>
+
+<section class="panel set-card" aria-labelledby="set-check"><div class="set-head"><span class="set-ic c-orange">{{ icon('play') }}</span><div><h2 id="set-check">How a new check starts</h2><p class="small-note">Each new workplace and each new check begins with these. You can still change them on the check's own steps.</p></div></div>
+<form method="post" action="/settings" class="set-form">
+<label class="field">Engine<select name="default_engine" id="default_engine">{% set ns = namespace(group='') %}{% for value, label, group in engine_choices %}{% if group != ns.group %}{% if ns.group %}</optgroup>{% endif %}<optgroup label="{{ group }}">{% set ns.group = group %}{% endif %}<option value="{{ value }}"{% if value == default_engine %} selected{% endif %}>{{ label }}</option>{% endfor %}</optgroup></select></label>
+<p class="small-note">The engine is the language model that reads your messages. Prices are shown on the engine step before anything runs.</p>
+<fieldset class="group"><legend class="field-legend">How strict the check is</legend><div class="option-grid one">{% for key, label, help in sens_options %}<label class="option"><input type="radio" name="default_sensitivity" value="{{ key }}"{% if default_sensitivity == key %} checked{% endif %}><span><b>{{ label }}</b><small>{{ help }}</small></span></label>{% endfor %}</div></fieldset>
+<label class="toggle"><input type="checkbox" name="default_incognito" value="1"{% if default_incognito %} checked{% endif %}><span><strong>Hide names by default</strong><br><small>Incognito removes the name at the start of each chat line, @mentions and email addresses before anything reads them.</small></span></label>
+<label class="field">Keep messages for<select name="retention_days" id="retention_days">{% for d in retention_choices %}<option value="{{ d }}"{% if d == retention_days %} selected{% endif %}>{{ 'Until I delete them' if d == 0 else '%d days'|format(d) }}</option>{% endfor %}</select></label>
+<p class="small-note">After this time with no new upload or check, the messages and every result that quotes them are deleted for good. The scores, counts and dates of each check stay, so progress and trends keep working. Download a report first if you want to keep the details.</p>
+<div class="actions"><span></span><button class="btn primary">Save settings</button></div></form></section>
+
+<section class="panel set-card" aria-labelledby="set-look"><div class="set-head"><span class="set-ic c-violet">{{ icon('moon') }}</span><div><h2 id="set-look">Appearance</h2><p class="small-note">Light, dark, or the same as your computer. This is remembered in this browser.</p></div></div>
+<div class="option-grid three" role="radiogroup" aria-label="Theme"><label class="option"><input type="radio" name="theme-choice" value="system"><span>Same as my computer</span></label><label class="option"><input type="radio" name="theme-choice" value="light"><span>Light</span></label><label class="option"><input type="radio" name="theme-choice" value="dark"><span>Dark</span></label></div></section>
+
+<section class="panel set-card" aria-labelledby="set-claude"><div class="set-head"><span class="set-ic c-teal">{{ icon('cpu') }}</span><div><h2 id="set-claude">Your Claude login</h2>
+<p>{% if hosted and not login_offered %}This app runs online, where your own Claude login cannot be used, because it lives on your computer. Use the Felixa engine, the word rules or an API key.{% elif not login_offered %}Your Claude login is switched off for this app.{% elif login_ready %}<strong class="ok-word">Ready.</strong> Claude Code is installed, so the Claude engines that use your login can run. They count against your own Claude usage.{% else %}<strong class="warn-word">Claude Code was not found.</strong> Install it from claude.com/claude-code, run <code>claude</code> once and sign in, then reload this page.{% endif %}</p>
+<p class="small-note">To try it, open a check's Engine step and press <em>Test my Claude login</em>.</p></div></div></section>
+
+<section class="panel set-card" aria-labelledby="set-switch"><div class="set-head"><span class="set-ic c-orange">{{ icon('cpu') }}</span><div><h2 id="set-switch">Claude and OpenAI switches</h2>
+<p>Switch each one on or off. A switch that is off removes those engines from every list. Messages only go to them when you choose one and tick the box.</p></div></div>
+{% if switches_editable %}<form method="post" action="/settings/switches" class="set-body">
+<label class="toggle"><input type="checkbox" name="switch_claude_login" value="1"{% if login_offered %} checked{% endif %}><span><strong>Claude login</strong><br><small>Uses the Claude Code program signed in on this computer. It counts against your own Claude usage.</small></span></label>
+<label class="toggle"><input type="checkbox" name="switch_codex_login" value="1"{% if codex_offered %} checked{% endif %}><span><strong>OpenAI login</strong><br><small>{% if codex_ready %}Uses the Codex program signed in with your ChatGPT account on this computer. It counts against your own ChatGPT usage.{% else %}Uses the Codex program signed in with your ChatGPT account. Codex was not found on this computer yet: install it and run <code>codex login</code>.{% endif %}</small></span></label>
+<label class="toggle"><input type="checkbox" name="switch_openai" value="1"{% if openai_on %} checked{% endif %}><span><strong>OpenAI API key</strong><br><small>{% if openai_key %}Runs on this app's OpenAI key, which pays per use.{% else %}No OpenAI key is set on this app yet, so there is nothing to switch on.{% endif %}</small></span></label>
+<div class="actions"><span></span><button class="btn primary">Save switches</button></div></form>
+{% else %}<div class="set-body"><p class="small-note">This app can be reached by other people, so the host sets these switches. Claude login: <strong>{{ 'on' if login_offered else 'off' }}</strong>. OpenAI login: <strong>{{ 'on' if codex_offered else 'off' }}</strong>. OpenAI API key: <strong>{{ 'on' if openai_on else 'off' }}</strong>.</p></div>{% endif %}</section>
+
+{% if vault_on() %}<section class="panel set-card" id="workspace" aria-labelledby="set-workspace"><div class="set-head"><span class="set-ic c-green">{{ icon('shield') }}</span><div><h2 id="set-workspace">Your workspace</h2><p>Your work is kept on this device. The server keeps it only while you use the app, and deletes it when you leave.</p></div></div>
+<div class="set-body"><div data-passkey></div>
+<p><a class="btn quiet" href="/vault/export?download=1">Download a backup</a> <button class="btn quiet" type="button" data-vault-close>Close and delete the server copy</button></p>
+<p class="small-note">The copy on this device stays. Open the app again on this device and your work comes back. To use another device, download a backup and restore it there.</p></div></section>
+{% endif %}
+{% if contrib_master() %}<section class="panel set-card" id="sharing" aria-labelledby="set-sharing"><div class="set-head"><span class="set-ic c-green">{{ icon('shield') }}</span><div><h2 id="set-sharing">Sharing for training</h2><p>Chats you choose can help the Felixa team improve the reading. Nothing is sent unless you tap Share on a chat.</p></div></div>
+<div class="set-body" data-share-settings></div></section>
+{% endif %}
+<section class="panel set-card" id="install" aria-labelledby="set-install"><div class="set-head"><span class="set-ic c-orange">{{ icon('plus') }}</span><div><h2 id="set-install">Install as an app</h2><p>Felixa Phantom opens in its own window, with its own icon.</p></div></div>
+<div class="set-body"><p><strong>Chrome or Edge on a computer:</strong> press <em>Install app</em> in the left menu, or the install icon at the right end of the address bar.</p>
+<p><strong>Safari on a Mac:</strong> File, then Add to Dock.</p>
+<p><strong>iPhone or iPad:</strong> open it in Safari, press Share, then Add to Home Screen.</p>
+<p><strong>Android:</strong> open it in Chrome, press the three dots, then Install app.</p>
+<p class="small-note">A phone can only install it from a secure address (https) or from the computer that runs it. On your home Wi-Fi, Add to Home Screen still puts the icon on the home screen.</p></div></section>
+<section class="panel set-card" aria-labelledby="set-about"><div class="set-head"><span class="set-ic c-blue">{{ icon('layers') }}</span><div><h2 id="set-about">About this app</h2></div></div>
+<dl class="set-facts"><div><dt>Version</dt><dd>{{ version }}</dd></div><div><dt>Workplaces</dt><dd>{{ workplace_count }}</dd></div><div><dt>Your data is kept in</dt><dd><code>{{ data_folder }}</code></dd></div><div><dt>Engine on this computer</dt><dd>{{ 'On' if local_enabled else 'Off, Claude only' }}</dd></div></dl>
+<p><button class="btn quiet" type="button" data-show-welcome>Show the welcome screen</button></p>
+</section>
+
+<section class="danger-panel" id="danger" aria-labelledby="danger-title"><div class="danger-head"><span class="danger-ic">{{ icon('warning') }}</span><div><h2 id="danger-title">Danger zone</h2><p>This is permanent. Download the PDFs or CSVs you need first.</p></div></div>
+{% if workplaces_list %}<div class="danger-row"><div class="dr-text"><h3>Delete the workplaces I choose</h3><p>Tick the ones to erase, with their messages, results and the numbers of earlier checks. The others stay.</p></div>
+<details class="delete-confirm"><summary class="btn danger-outline">{{ icon('trash') }} Choose and delete…</summary>
+<form method="post" action="/settings/delete-selected"><ul class="pick-list">{% for w in workplaces_list %}<li><label><input type="checkbox" name="ids" value="{{ w.id }}"> {{ w.person_name }}{% if w.channel %} <small>{{ w.channel }}</small>{% endif %}</label></li>{% endfor %}</ul><p>This cannot be undone. Type <strong>delete</strong> to confirm.</p><input class="confirm-box" type="text" name="confirm" autocomplete="off" aria-label="Type delete to confirm"><button class="btn danger">Delete the ticked workplaces</button></form></details></div>{% endif %}
+<div class="danger-row"><div class="dr-text"><h3>Delete all workplaces</h3><p>Erases every workplace, its messages, results and the numbers of earlier checks. Your settings stay.</p></div>
+<details class="delete-confirm"><summary class="btn danger-outline">{{ icon('trash') }} Delete everything…</summary>
+<form method="post" action="/settings/delete-all"><p>This deletes {{ workplace_count }} workplace{{ '' if workplace_count == 1 else 's' }}. It cannot be undone. Type <strong>delete everything</strong> to confirm.</p><input class="confirm-box" type="text" name="confirm" id="confirm-all" autocomplete="off" aria-label="Type delete everything to confirm"><button class="btn danger">Yes, delete everything</button></form></details></div></section>
+</div></div>{% endblock %}

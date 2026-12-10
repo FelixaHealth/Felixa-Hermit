@@ -1,0 +1,32 @@
+{# Alerts. Needs `measures` (measures.build) and `measures_html` (measures_view.html). All wording comes from measures.py; the headings and the count line are the only text written here. The notes about the alerts are printed here and the notes about the measures under Measures over time, so no note appears twice. #}
+{% set ms = measures %}{% set mh = measures_html or {} %}{% set icons = mh.icons or {} %}{% set levels = mh.levels or {} %}
+{% set look = ms.alert_counts.high + ms.alert_counts.medium %}{% set alert_notes = ms.notes|selectattr('about', 'equalto', 'alerts')|list %}
+{# the high and medium priority alerts first, then at most three lines of good news; five show at once and the rest wait in a fold #}
+{% set shown = (ms.alerts|rejectattr('level', 'equalto', 'good')|list) + ((ms.alerts|selectattr('level', 'equalto', 'good')|list)[:3]) %}
+{% set FLAGGED = (felixa_flags and (felixa_flags.high or felixa_flags.medium)) %}
+{% set FLAG = {'high': ('red', 'R'), 'medium': ('yellow', 'Y'), 'good': ('green', 'G')} %}
+{% set TYPES = {'serious': 'Serious messages', 'conflict': 'Conflict', 'empathy': 'Empathy', 'mood_down': 'Mood falling', 'mood_up': 'Mood rising', 'conflict_down': 'Conflict falling', 'empathy_up': 'Empathy rising', 'heated': 'Heated moment', 'passive': 'Passive-aggressive'} %}
+{% macro row(al) %}<tr><td data-label="Flag"><i class="flag {{ FLAG[al.level][0] }}">{{ FLAG[al.level][1] }}</i></td><td data-label="Severity">{{ levels[al.level].name if levels[al.level] else al.level }}</td><td data-label="Type">{{ TYPES.get(al.key, al.key|replace('_', ' ')|capitalize) }}</td>
+<td data-label="What it says"><strong class="vc-alert-title">{{ al.title }}</strong><span class="ab-sub vc-alert-detail">{{ al.detail }}</span>{% if al.base %}<span class="ab-sub vc-alert-base">{{ al.base }}</span>{% endif %}{% if al.when %}<span class="ab-sub vc-alert-when">Where in the chat: {{ al.when }}</span>{% endif %}{% if al['try'] %}<details class="ab-try"><summary>Try this:</summary><p>{{ al['try'] }}</p></details>{% endif %}</td></tr>{% endmacro %}
+<section class="panel vc" id="alerts" aria-labelledby="alerts-h"><div class="eyebrow">Look first</div><h2 id="alerts-h">Alerts</h2>
+{% if look == 1 %}<p class="vc-trendline vc-count">1 thing to look at first.</p>
+{% elif look > 1 %}<p class="vc-trendline vc-count">{{ look }} things worth a look.</p>
+{% elif ms.all_clear %}<p class="vc-trendline vc-count">Nothing needs urgent attention in {{ 'this message' if ms.m.n == 1 else 'these {:,} messages'.format(ms.m.n) }}.</p>{% endif %}
+{% if felixa_flags and (felixa_flags.high or felixa_flags.medium) %}<h3 class="ab-h">Flags on single messages</h3>
+<div class="table-wrap"><table class="ab-table"><thead><tr><th scope="col">Flag</th><th scope="col">Severity</th><th scope="col">Type</th><th scope="col">Messages</th></tr></thead><tbody>
+{% for name, n in felixa_flags.high %}<tr><td data-label="Flag"><i class="flag red">R</i></td><td data-label="Severity">High severity</td><td data-label="Type">{{ name }}</td><td data-label="Messages">{{ n }}</td></tr>{% endfor %}
+{% for name, n in felixa_flags.medium %}<tr><td data-label="Flag"><i class="flag yellow">Y</i></td><td data-label="Severity">Medium severity</td><td data-label="Type">{{ name }}</td><td data-label="Messages">{{ n }}</td></tr>{% endfor %}</tbody></table></div>
+<a class="ff-link" href="/analysis/{{ aid }}/flagged">See every flagged message</a>{% endif %}
+{% if shown %}<h3 class="ab-h">Alerts for this check</h3>
+<div class="table-wrap"><table class="ab-table"><thead><tr><th scope="col">Flag</th><th scope="col">Severity</th><th scope="col">Type</th><th scope="col">What it says</th></tr></thead><tbody>{% for al in shown[:5] %}{{ row(al) }}{% endfor %}</tbody></table></div>
+{% if shown|length > 5 %}<details><summary>Show {{ shown|length - 5 }} more</summary><div class="table-wrap"><table class="ab-table"><tbody>{% for al in shown[5:] %}{{ row(al) }}{% endfor %}</tbody></table></div></details>{% endif %}
+{% else %}<div class="vc-awards"><div class="award award-clear"><span class="award-tag">{{ icons.good|safe }}Clear</span><strong class="award-name">{% if FLAGGED %}No alerts about patterns{% else %}No alerts this time{% endif %}</strong><span class="award-evidence">{{ 'This message' if ms.m.n == 1 else '{:,} messages'.format(ms.m.n) }} read, with nothing above the cut-offs.{% if FLAGGED %} The flags on single messages above are separate: each one points at one message, not at a pattern.{% endif %}</span></div></div>{% endif %}
+<details class="all-alerts"><summary>What the app can flag (the rulebook, not what was found)</summary>
+<p class="small-note">This list is every rule the app has. A row only counts for this check if the Found here column shows a number. What was found is in the tables above.</p>
+{% set found = {} %}{% if felixa_flags %}{% for name, n in (felixa_flags.high + felixa_flags.medium) %}{% set _ = found.update({name: n}) %}{% endfor %}{% endif %}
+<div class="table-wrap"><table class="ab-table"><thead><tr><th scope="col">Flag</th><th scope="col">Severity</th><th scope="col">Type</th><th scope="col">Set off when</th><th scope="col">Found here</th></tr></thead><tbody>
+{% for group, items in ms.alert_catalog %}<tr class="ab-group"><th colspan="5" scope="colgroup">{{ group }}</th></tr>
+{% for name, level, how in items %}{% set lv = level|lower %}<tr><td data-label="Flag"><i class="flag {{ 'red' if lv == 'high' else ('yellow' if lv in ('medium', 'high or medium') else ('green' if lv == 'good' else 'grey')) }}">{{ 'R' if lv == 'high' else ('Y' if lv in ('medium', 'high or medium') else ('G' if lv == 'good' else '–')) }}</i></td><td data-label="Severity">{{ level or 'Scored 1 to 10' }}</td><td data-label="Type"><strong>{{ name }}</strong></td><td data-label="Set off when">{{ how }}</td><td data-label="Found here">{% if name in found %}{{ found[name] }} message{{ '' if found[name] == 1 else 's' }}{% else %}{% if group == 'Flags on single messages' %}None{% else %}–{% endif %}{% endif %}</td></tr>{% endfor %}{% endfor %}</tbody></table></div></details>
+<details><summary>How alerts work</summary><p class="vc-caveat">{{ ms.caveats.alerts }}</p>{% if not shown %}<p class="vc-caveat">{{ ms.caveats.empty }}</p>{% endif %}</details>
+{% if alert_notes %}<ul class="vc-quiet">{% for note in alert_notes %}<li>{{ note.text }}</li>{% endfor %}</ul>{% endif %}
+</section>

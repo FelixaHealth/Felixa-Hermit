@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — Overview{% endblock %}
+{% block content %}
+<div class="shell"><div class="stage vc">
+{{ assets|safe }}
+{% if empty %}<section class="panel dash-empty"><h2>No results yet</h2><p>Run your first analytics in a workplace, and its numbers appear here. Each later check adds a point to the lines.</p>{% if top_workplaces %}<p><a class="btn primary" href="/analysis/{{ top_workplaces[0].id }}/workspace">{{ icon('plus') }} Open {{ top_workplaces[0].name }}</a></p>{% else %}<p><a class="btn primary" href="/new">{{ icon('plus') }} Create a workplace</a></p>{% endif %}</section>
+{% else %}
+<details class="dash-filter"><summary><span>Filters</span><small>{% if f.workplace or f.kind or f.platform or f.range != 'all' %}Active{% else %}All workplaces · all time{% endif %}</small></summary><section class="panel"><form method="get" action="/dashboard" class="dash-form" id="dash-form"><div class="dash-filters">
+<label class="field">Workplace<select name="workplace" data-auto><option value="">All workplaces</option>{% for aid, name in f.workplaces %}<option value="{{ aid }}"{% if f.workplace == aid|string %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+<label class="field">Kind of community<select name="kind" data-auto><option value="">All kinds</option>{% for k in f.kinds %}<option value="{{ k }}"{% if f.kind == k %} selected{% endif %}>{{ k }}</option>{% endfor %}</select></label>
+<label class="field">Platform<select name="platform" data-auto><option value="">All platforms</option>{% for p in f.platforms %}<option value="{{ p }}"{% if f.platform == p %} selected{% endif %}>{{ p }}</option>{% endfor %}</select></label>
+<label class="field">From<input type="date" name="from" value="{{ f['from'] }}"></label>
+<label class="field">To<input type="date" name="to" value="{{ f['to'] }}"></label></div>
+<div class="dash-ranges" role="group" aria-label="Period">{% for key, label, days in ranges %}<button class="chip-btn{% if f.range == key %} on{% endif %}" name="range" value="{{ key }}" type="submit">{{ label }}</button>{% endfor %}<button class="btn" type="submit">{{ icon('check') }} Apply dates</button>{% if f.workplace or f.kind or f.platform or f.range != 'all' %}<a class="btn quiet" href="/dashboard">Clear filters</a>{% endif %}</div></form></section></details>
+{% if none_in_view %}<section class="panel dash-empty"><h2>Nothing in this view</h2><p>No check matches these filters. Widen the period or choose All workplaces.</p></section>
+{% else %}
+<div class="dash-kpis">{% for k in kpis %}<div class="dash-kpi"><div class="dk-top"><i class="dk-ic">{{ icon(k.icon) }}</i><small>{{ k.label }}</small></div><strong>{{ k.value }}</strong><span>{{ k.sub }}{% if k.band %} · <b>{{ k.band }}</b>{% endif %}</span></div>{% endfor %}</div>
+{% if legend %}<ul class="dash-legend" aria-label="Workplaces">{% for name, role in legend %}<li><i class="{{ role }}"></i>{{ name }}</li>{% endfor %}</ul>{% endif %}
+{% if figs.compare_health or figs.compare_vibe %}<h2 class="dash-sub" id="compare">Overview</h2>
+<div class="dash-grid dash-narrow dash-ov">
+{% if figs.compare_health %}<section class="dash-card"><h2>Latest health score</h2><p class="small-note">Latest check of each workplace.</p>{{ figs.compare_health|safe }}</section>{% endif %}
+{% if figs.compare_vibe %}<section class="dash-card"><h2>Latest Vibe Check</h2><p class="small-note">Latest check of each workplace, out of 10.</p>{{ figs.compare_vibe|safe }}</section>{% endif %}
+{% if figs.compare_conflict %}<section class="dash-card"><h2>Most Negative</h2><p class="small-note">Openly hostile messages per 100. Lower is calmer.</p>{{ figs.compare_conflict|safe }}</section>{% endif %}
+{% if figs.compare_empathy %}<section class="dash-card"><h2>Most Positive</h2><p class="small-note">Caring messages per 100. Higher shows more care and understanding.</p>{{ figs.compare_empathy|safe }}</section>{% endif %}
+</div>{% endif %}
+<h2 class="dash-sub">Over time</h2>
+<div class="dash-grid dash-narrow dash-charts">
+{% if figs.sent_time %}<section class="dash-card"><h2>Sentiment</h2><p class="small-note">Share of friendly, neutral and unfriendly messages, week by week.</p><ul class="dash-legend"><li><i class="pos"></i>Friendly</li><li><i class="neu"></i>Neutral</li><li><i class="neg"></i>Unfriendly</li></ul>{{ figs.sent_time|safe }}</section>{% endif %}
+{% if figs.behaviour %}<section class="dash-card"><h2>How people spoke</h2><p class="small-note">{% if behaviour_bars %}Out of every 100 messages, how many were hostile, caring, sarcastic or heated.{% else %}Messages per 100 that were hostile, caring, sarcastic or heated.{% endif %}</p>{% if not behaviour_bars %}<ul class="dash-legend">{% for key, label, role in behaviour_keys %}<li><i class="{{ role }}"></i>{{ label }}</li>{% endfor %}</ul>{% endif %}{{ figs.behaviour|safe }}</section>{% endif %}
+</div>
+{% if detail_ctx %}<section class="dash-card dash-detail" style="margin-top:18px"><div class="eyebrow">{{ detail.name }}</div><h2>Latest alerts and badges</h2>
+{% if detail_ctx.alerts %}<ul>{% for al in detail_ctx.alerts %}<li><strong>{{ detail_ctx.levels[al.level] }}:</strong> {{ al.title }}. {{ al.detail }}</li>{% endfor %}</ul>{% else %}<p>No alerts in the latest check.</p>{% endif %}
+{% if detail_ctx.badges %}<p><strong>Badges earned:</strong> {{ detail_ctx.badges|join(', ') }}</p>{% else %}<p>No badges earned in the latest check.</p>{% endif %}
+<p><a class="btn" href="/analysis/{{ detail.aid }}/workspace">{{ icon('eye') }} Open {{ detail.name }}</a> <a class="btn" href="/analysis/{{ detail.aid }}/report">{{ icon('file') }} Full report</a></p>
+{% if detail_ctx.signals %}<h3>Signal profile, latest check</h3>{{ detail_ctx.signals|safe }}{% endif %}</section>{% endif %}
+<section class="dash-card" style="margin-top:18px">{{ tables.checks|safe }}</section>
+{% endif %}{% endif %}
+</div></div>{% endblock %}

@@ -1,0 +1,10 @@
+{{ assets|safe }}
+{% include "_answers.html" %}
+{% if measures %}{% include "_summary.html" %}{% include "_alerts.html" %}{% include "_over_time.html" %}{% include "_badges.html" %}{% endif %}
+{% include "_signals.html" %}
+
+{% include "_guidance.html" %}
+
+{% for title, reason in gaps %}<section class="panel"><div class="eyebrow">Not available</div><h2>{{ title }}</h2><p>{{ reason }}</p></section>
+{% endfor %}
+{% if vibe_html %}{{ vibe_html|safe }}{% endif %}
