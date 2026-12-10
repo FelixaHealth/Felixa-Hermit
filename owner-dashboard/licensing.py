@@ -104,6 +104,8 @@ def _db(immediate: bool = False):
                         c.execute("ALTER TABLE licenses ADD COLUMN engine TEXT NOT NULL DEFAULT 'claude_login'")      # a database made before the setup gate: every old organisation keeps the Claude login reader
                     if "setup" not in have:
                         c.execute("ALTER TABLE licenses ADD COLUMN setup TEXT NOT NULL DEFAULT 'ready'")             # and counts as set up
+                    if "engine_models" not in have:
+                        c.execute("ALTER TABLE licenses ADD COLUMN engine_models TEXT")                             # the extra engines (models of the price list) the owner assigned; NULL: none
                     if "product" not in have:
                         c.execute("ALTER TABLE licenses ADD COLUMN product TEXT NOT NULL DEFAULT 'hermit'")          # every old organisation is a Hermit one
                     for col, ddl in (("removal_requested", "INTEGER"), ("removal_note", "TEXT NOT NULL DEFAULT ''"), ("removed", "INTEGER")):
@@ -997,6 +999,15 @@ def _int_or_none(v, name: str, lo: int = 0, hi: int = 10**12):
     return v
 
 
+def models_of(lic) -> list:
+    """The extra engines assigned to the organisation: ids of the price list's models. Hermit engine and Claude login are the reader (`engine`), not part of this list."""
+    try:
+        v = json.loads(lic["engine_models"]) if lic["engine_models"] else []
+    except (ValueError, KeyError, IndexError):
+        return []
+    return [m for m in v if isinstance(m, str)] if isinstance(v, list) else []
+
+
 def _org_row(c, org_id: str, now: int | None = None) -> dict | None:
     now = _now() if now is None else now
     o = c.execute("SELECT * FROM orgs WHERE id=?", (org_id,)).fetchone()
@@ -1011,7 +1022,7 @@ def _org_row(c, org_id: str, now: int | None = None) -> dict | None:
     return {"org_id": org_id, "org_name": o["name"], "region": o["region"], "state": state, "reason": reason, "trial_ends": lic["trial_ends"], "paid_until": lic["paid_until"],
             "suspended": bool(lic["suspended"]), "limits": _limits_of(lic), "used": _used(c, org_id, now), "price_cents": lic["price_cents"], "price_period": lic["price_period"],
             "currency": lic["currency"], "next_charge": lic["next_charge"], "balance_cents": bal, "installs": inst[0], "last_seen": inst[1], "pay_note": lic["pay_note"],
-            "contact_email": lic["contact_email"], "contact_name": lic["contact_name"], "features": features_of(lic), "engine": lic["engine"], "setup": lic["setup"], "product": product_of(lic), "app": product_of(lic),
+            "contact_email": lic["contact_email"], "contact_name": lic["contact_name"], "features": features_of(lic), "engine": lic["engine"], "engine_models": models_of(lic), "setup": lic["setup"], "product": product_of(lic), "app": product_of(lic),
             "removal_requested": lic["removal_requested"], "removal_note": lic["removal_note"], "removed": lic["removed"]}
 
 
@@ -1203,6 +1214,13 @@ def _admin_set(h, c, me: str, b: dict) -> None:
             raise ValueError("engine must be one of: " + ", ".join(ekeys(lic)))
         if b["engine"] != lic["engine"]:
             upd["engine"] = b["engine"]
+    if "engine_models" in b:
+        em = b["engine_models"]
+        known = store.pricing()["models"]
+        if not isinstance(em, list) or len(em) > 40 or any(not isinstance(x, str) or x not in known for x in em) or len(set(em)) != len(em):
+            raise ValueError("engine_models must be a list of different engines from the price list")
+        if sorted(em) != sorted(models_of(lic)):
+            upd["engine_models"] = json.dumps(em)
     if "price_cents" in b:
         v = _int_or_none(b["price_cents"], "price_cents must be a whole number of cents")
         upd["price_cents"] = v or 0

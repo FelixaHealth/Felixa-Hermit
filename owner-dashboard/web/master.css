@@ -165,3 +165,8 @@ svg path.sp{stroke:var(--gold,#ffc21a)}
 .otable{width:100%}.otable td.n{text-align:right;white-space:nowrap}
 .small{font-size:13px}
 @media(max-width:640px){.orgs-menu{margin-left:0}.ohead-r{align-items:flex-start}.ofeats{grid-template-columns:1fr}}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chip{display:inline-block;padding:5px 12px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,194,26,.1);font-weight:600;font-size:14px}
+.oengd{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:6px 14px 14px}.oengd summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--gold)}
+.oeng-sec h3{margin:14px 0 4px}.oeng-sec h4{margin:14px 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.oeng-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px 16px}
