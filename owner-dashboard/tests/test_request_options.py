@@ -1,5 +1,5 @@
 """The request form options, the price list and what a customer never reads (docs/REQUEST_OPTIONS_API.md). Made-up organisations, no network."""
-import json, os, re, sys, time, unittest
+import http.client, json, os, re, sys, time, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_license import Base, ORIGIN
 import config, licensing as L, mailer
@@ -221,6 +221,45 @@ The Felixa Health team
         s, c, _ = self.call("POST", "/api/license/admin/setup/confirm", {"org_id": a["org_id"], "setup": {"features": {"live": False}}}, headers=self.owner()); self.assertEqual(s, 200, c)
         t = [x for x in self.outbox() if x["to"] == body["email"]][0]["body"]
         self.assertIn("Functions: all except Live (Radar, live sources).", t); self.assertNotIn("What was set up", t); self.assertNotIn("Reader", t)
+
+
+class Notify(Opt):
+    """Notify me is the newsletter sign-up: not an access request, so no request row, no code and no price list. A welcome mail carries a one-click unsubscribe link."""
+    def join(self, **b): return self.call("POST", "/api/license/notify", b, headers={"Origin": ORIGIN})
+    def welcome(self, to):
+        import mailout
+        return [m["body"] for m in mailout.list_outbox() if m["to"] == to and m["kind"] == "newsletter_welcome"]
+    def list_(self): return self.call("GET", "/api/license/admin/newsletter", headers=self.owner())
+
+    def test_joining_subscribes_once_sends_one_welcome_and_makes_no_access_request(self):
+        before = len(self.rows()); to = f"reader{time.time_ns()}@example.com"
+        s, d, _ = self.join(email=to.upper(), topic="Tell me when a paper is out."); self.assertEqual((s, d), (200, {"ok": True}))
+        self.assertEqual(self.join(email=to)[0], 200)
+        self.assertEqual(len(self.welcome(to)), 1, "the second try must not send another mail")
+        self.assertIn("/api/license/newsletter/unsubscribe?t=", self.welcome(to)[0])
+        self.assertEqual(len(self.rows()), before)
+        s, d, _ = self.list_(); self.assertEqual(s, 200); self.assertIn(to, [x["email"] for x in d["subscribers"]])
+
+    def test_the_unsubscribe_link_leaves_the_list_and_joining_again_sends_a_new_welcome(self):
+        to = f"leave{time.time_ns()}@example.com"; self.join(email=to)
+        tok = re.search(r"newsletter/unsubscribe\?t=([A-Za-z0-9_-]+)", self.welcome(to)[0]).group(1)
+        c = http.client.HTTPConnection("127.0.0.1", self.port); c.request("GET", "/api/license/newsletter/unsubscribe?t=" + tok); r = c.getresponse(); body = r.read().decode()
+        self.assertEqual(r.status, 200); self.assertIn("unsubscribed", body); self.assertTrue(r.getheader("Content-Type").startswith("text/html"))
+        self.assertNotIn(to, [x["email"] for x in self.list_()[1]["subscribers"]])
+        c = http.client.HTTPConnection("127.0.0.1", self.port); c.request("GET", "/api/license/newsletter/unsubscribe?t=nonsense-token-123"); self.assertIn("not valid", c.getresponse().read().decode())
+        self.join(email=to); self.assertEqual(len(self.welcome(to)), 2)
+        self.assertIn(to, [x["email"] for x in self.list_()[1]["subscribers"]])
+
+    def test_the_list_is_for_the_owner_only(self):
+        self.assertIn(self.call("GET", "/api/license/admin/newsletter")[0], (401, 403))
+
+    def test_a_bad_address_is_refused_and_a_stranger_is_403(self):
+        self.assertEqual(self.join(email="nope")[0], 400); self.assertEqual(self.join()[0], 400)
+        self.assertEqual(self.call("POST", "/api/license/notify", {"email": "a@example.com"}, headers={"Origin": "https://evil.example.org"})[0], 403)
+
+    def test_it_is_rate_limited(self):
+        for i in range(L.NOTIFY_PER_HOUR): self.assertEqual(self.join(email=f"n{i}@example.com")[0], 200)
+        self.assertEqual(self.join(email="late@example.com")[0], 429)
 
 
 if __name__ == "__main__":

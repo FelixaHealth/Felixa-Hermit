@@ -179,6 +179,32 @@
     });
   }
   if(location.hash==='#access') openM();
+
+  /* notify me (the Library): the sign-up for the newsletter. It is not an access request and shows no prices. */
+  (function(){
+    var nm=$('#ntm'), nf=$('#nt'), no=$('#nt-out'), ng=$('#n-go'), topic='', last=null;
+    if(!nm||!nf) return;
+    function nsay(kind,title,text){ no.textContent=''; var d=document.createElement('div'); d.className='m'+(kind?' '+kind:''); var b=document.createElement('b'); b.textContent=title; d.appendChild(b); if(text){ var p=document.createElement('span'); p.textContent=text; d.appendChild(p); } no.appendChild(d); }
+    function nopen(t){ topic=t||''; last=document.activeElement; nm.classList.add('open'); document.body.style.overflow='hidden'; setTimeout(function(){ var i=$('#n-mail'); if(i) i.focus(); },50); }
+    function nclose(){ nm.classList.remove('open'); document.body.style.overflow=''; if(last) last.focus(); }
+    $$('[data-notify]').forEach(function(a){ a.addEventListener('click',function(e){ e.preventDefault(); nopen(a.dataset.notify); }); });
+    $('.x',nm).addEventListener('click',nclose);
+    nm.addEventListener('click',function(e){ if(e.target===nm) nclose(); });
+    addEventListener('keydown',function(e){ if(e.key==='Escape') nclose(); });
+    if(!M){ ng.disabled=true; nsay('bad','Not open yet','Please come back soon.'); }
+    nf.addEventListener('submit',function(e){
+      e.preventDefault(); if(!M||ng.disabled||$('#n-web').value) return;
+      var mail=$('#n-mail').value.trim();
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){ nsay('bad','Please check the address','Give a valid e-mail address.'); return; }
+      ng.disabled=true; nsay('','Sending','');
+      api('POST','/api/license/notify',{email:mail,topic:topic}).then(function(x){
+        if(x.status===200){ nsay('ok','You are on the newsletter','Check your inbox for a welcome note. We write when a new paper is published.'); $('#n-mail').value=''; }
+        else if(x.status===429){ nsay('bad','Too many tries','Please wait an hour and try again.'); ng.disabled=false; }
+        else{ nsay('bad','Not sent',(x.json&&x.json.error)||'Please check the address and try again.'); ng.disabled=false; }
+      }).catch(function(){ nsay('bad','Cannot reach the Felixa team','Check your connection and try again.'); ng.disabled=false; });
+    });
+    if(location.hash==='#notify') nopen('');
+  })();
 })();
 
 /* card spotlight */

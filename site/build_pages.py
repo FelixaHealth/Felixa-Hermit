@@ -41,6 +41,16 @@ MODAL = """<div id="rqm" role="dialog" aria-modal="true" aria-labelledby="rq-h">
 <div class="perks"><span>No card needed</span><span>Nothing deleted when the trial ends</span><span>Up to five devices</span></div></div></div>"""
 
 
+NOTIFY = """<div id="ntm" role="dialog" aria-modal="true" aria-labelledby="nt-h"><div class="box"><button class="x" type="button" aria-label="Close">&times;</button>
+<h2 id="nt-h">Join the newsletter</h2>
+<p>Leave your e-mail address and get a note when a new white paper, research note or guide is published. No account, no access request, no payment. Every mail has a link to unsubscribe.</p>
+<form id="nt" novalidate>
+<div><label for="n-mail">Your e-mail</label><input id="n-mail" type="email" autocomplete="email" required></div>
+<div class="hp" aria-hidden="true"><label for="n-web">Leave this empty</label><input id="n-web" tabindex="-1" autocomplete="off"></div>
+<button class="btn pri" id="n-go" type="submit">Join the newsletter</button></form>
+<div id="nt-out" class="msgbox" role="status" aria-live="polite"></div></div></div>"""
+
+
 DECO = '<div class="deco" aria-hidden="true"><img class="dc" src="/assets/hermit-crab.webp" alt="" width="120" height="120"></div>'
 
 
@@ -82,6 +92,7 @@ def layout(slug, title, desc, nav, body):
 <p style="margin-top:30px;font-size:14px">&copy; Felixa Health. Hermit reads the conversation and leaves every judgement about people to you.</p></div></footer>
 {GLOBE}
 {MODAL}
+{NOTIFY}
 <script src="/assets/globe3d.js?v={V}" defer></script>
 <script src="/assets/hermit.js?v={V}" defer></script>
 <script src="/assets/guide.js?v={V}" defer></script>
@@ -134,7 +145,7 @@ def library_html():
     for i in items:
         soon = i.get("status", "soon") != "ready"
         if soon:
-            act = f'<a class="btn ghost sm" href="#access" data-request="Tell me when &ldquo;{html.escape(i["title"], quote=True)}&rdquo; is out.">Notify me</a>'
+            act = f'<a class="btn ghost sm" href="#notify" data-notify="Tell me when &ldquo;{html.escape(i["title"], quote=True)}&rdquo; is out.">Notify me</a>'
         else:
             act = f'<a class="btn pri sm" href="{html.escape(i["file"], quote=True)}">Read</a>'
         cards.append(f'<article class="card item rv" data-k="{i.get("cat","research")}" data-t="{html.escape((i["title"]+" "+i["summary"]+" "+i.get("meta","")).lower(), quote=True)}"><span class="tag{" soon" if soon else ""}">{"Coming soon" if soon else names.get(i["kind"], i["kind"]).rstrip("s")}</span><h3>{html.escape(i["title"])}</h3><p>{html.escape(i["summary"])}</p><div class="meta">{html.escape(names.get(i["kind"], i["kind"]))} &middot; {html.escape(i.get("meta", ""))}</div><div style="margin-top:14px">{act}</div></article>')
