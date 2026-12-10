@@ -107,6 +107,44 @@ class T(unittest.TestCase):
             s, d, _ = self.call(m, p, headers=ck, body={} if m == "POST" else None); self.assertEqual((s, d["code"]), (403, "not_in_pilot"), (m, p))
         self.assertFalse([x for x in SEEN if x[1] in ("/api/secret", "/api/sources/scrape", "/api/sources/keys", "/api/ingest")])            # the engine never saw them
 
+    # ---- Master approves the engine family: Hermit, Phantom or both
+    def start(self, oid, code, family=None):
+        ck = self.signin(code); self.call("POST", "/api/upload", headers=ck, raw=b"--b\r\nfile\r\n--b--")
+        engine = {"key": "rules", **({"family": family} if family else {})}
+        s, d, _ = self.call("POST", "/api/analyse", {"upload_id": "up_user0001", "timeframe": {"mode": "all"}, "engine": engine}, ck)
+        sent = [json.loads(b) for m, p, b in SEEN if p == "/api/analyse"]
+        return s, d, (sent[-1]["engine"] if sent else None)
+
+    def test_a_trial_organization_may_use_every_engine(self):
+        oid, code = self.org("Trial Family Co", status="Trial")
+        for fam in ("hermit", "phantom", "both"):
+            SEEN.clear(); s, d, eng = self.start(oid, code, fam); self.assertEqual(s, 200, (fam, d)); self.assertEqual(eng.get("family"), None if fam == "hermit" else fam)
+
+    def test_after_the_trial_phantom_needs_a_switch_and_hermit_stays_on(self):
+        oid, code = self.org("Paid Family Co", status="Active")
+        s, d, eng = self.start(oid, code); self.assertEqual((s, "family" in eng), (200, False))                                              # no family asked: Hermit, as before
+        for fam in ("phantom", "both"):
+            SEEN.clear(); s, d, _ = self.start(oid, code, fam); self.assertEqual((s, d["code"]), (403, "not_entitled"), fam); self.assertFalse([x for x in SEEN if x[1] == "/api/analyse"])   # the engine never saw it
+        store.set_addon(oid, "phantom", True)
+        for fam in ("phantom", "both"):
+            SEEN.clear(); s, d, eng = self.start(oid, code, fam); self.assertEqual((s, eng["family"]), (200, fam))
+        store.set_addon(oid, "hermit", False)                                                                                                  # a Phantom-only customer
+        SEEN.clear(); s, d, _ = self.start(oid, code); self.assertEqual((s, d["code"]), (403, "not_entitled"))
+        SEEN.clear(); s, d, _ = self.start(oid, code, "both"); self.assertEqual((s, d["code"]), (403, "not_entitled"))
+        SEEN.clear(); s, d, eng = self.start(oid, code, "phantom"); self.assertEqual((s, eng["family"]), (200, "phantom"))
+
+    def test_an_unknown_family_is_hermit_and_the_visitors_pick_never_beats_master(self):
+        oid, code = self.org("Odd Family Co", status="Active")
+        s, d, eng = self.start(oid, code, "nonsense"); self.assertEqual((s, "family" in eng), (200, False))
+        self.assertEqual(eng["key"], "rules")                                                                                                 # still the owner's reader
+
+    def test_the_products_listing_and_defaults(self):
+        oid, _ = self.org("List Family Co", status="Active")
+        self.assertEqual((store.product_on(oid, "hermit"), store.product_on(oid, "phantom")), (True, False))
+        row = [r for r in store.list_addons() if r["org_id"] == oid][0]; self.assertEqual((row["hermit"], row["phantom"]), (True, False))
+        store.set_addon(oid, "phantom", True); self.assertTrue(store.product_on(oid, "phantom"))
+        with self.assertRaises(ValueError): store.product_on(oid, "decipher")
+
     def test_a_read_is_counted_for_its_organization_once_and_uses_the_owners_reader(self):
         oid, code = self.org("Count Co"); ck = self.signin(code)
         s, d, _ = self.call("POST", "/api/upload", headers=ck, raw=b"--b\r\nfile\r\n--b--", ); self.assertEqual((s, d["upload_id"]), (200, "up_user0001"))

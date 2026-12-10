@@ -73,7 +73,7 @@ CLIENT_IP_HEADER = os.environ.get("HERMIT_CLIENT_IP_HEADER", "").strip()
 
 # ---- licences (docs/LICENSE_API.md). Everything here is off until HERMIT_LICENSE=1.
 LICENSE = os.environ.get("HERMIT_LICENSE", "0") == "1"
-TRIAL_DAYS = max(1, int(os.environ.get("HERMIT_TRIAL_DAYS", "14") or 14))
+TRIAL_DAYS = 14                      # every new organization gets a 14-day trial (the owner's rule, 2026-12-08). It is not an environment setting; the owner can still move one organization's end date by hand
 SELF_SIGNUP = os.environ.get("HERMIT_SELF_SIGNUP", "1") != "0"                 # the default; the owner can switch it in the dashboard (saved in the database)
 
 

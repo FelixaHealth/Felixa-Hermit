@@ -31,9 +31,9 @@ class T(unittest.TestCase):
         with store.db() as c: c.execute("INSERT OR REPLACE INTO memberships VALUES(?,?,?)", (email, oid, role))
         t = auth.new_token(); store.add_session(auth.token_hash(t), email, 1); return {"Cookie": "hermit_session=" + t}
 
-    def test_new_organization_defaults_to_a_28_day_trial(self):
+    def test_new_organization_defaults_to_a_14_day_trial(self):
         s, d = self.call("POST", "/api/orgs", {"name": "First Check Pilot", "region": "US"}, self.owner); self.assertEqual(s, 200)
-        lim = store.org_limits(d["id"]); self.assertEqual((lim["status"], lim["state"]), ("Trial", "Trial")); self.assertAlmostEqual(lim["trial_end"], time.time() + 28 * 86400, delta=120)
+        lim = store.org_limits(d["id"]); self.assertEqual((lim["status"], lim["state"]), ("Trial", "Trial")); self.assertAlmostEqual(lim["trial_end"], time.time() + 14 * 86400, delta=120)
         s, d2 = self.call("POST", "/api/orgs", {"name": "First Check Pilot", "region": "US"}, self.owner); self.assertNotEqual(d["id"], d2["id"])          # a second one gets its own id
         for bad in ({"name": "x"}, {"name": "Ok Name", "region": "MARS"}, {"name": "Ok Name", "status": "Gone"}):
             s, _ = self.call("POST", "/api/orgs", bad, self.owner); self.assertEqual(s, 400)
