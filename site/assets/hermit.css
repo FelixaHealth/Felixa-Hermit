@@ -1379,3 +1379,4 @@ dialog.gd::backdrop{background:rgba(0,0,0,.72)}
 @keyframes saRing{0%,36%{opacity:0;transform:scale(1.15)}44%{opacity:1;transform:scale(1)}80%{opacity:1}92%,100%{opacity:0}}
 @keyframes saRing2{0%,56%{opacity:0;transform:scale(1.15)}64%{opacity:1;transform:scale(1)}88%{opacity:1}96%,100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.dc-sa .rg,.dc-sa .cu{animation:none!important}.dc-sa .rg{opacity:1}.dc-sa .cu{display:none}}
+.dc-sa.n img{max-height:none;max-width:100%}
