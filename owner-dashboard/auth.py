@@ -37,6 +37,10 @@ def check_totp(secret: str, code: str, last_counter: int):
             return c
     return None
 
+def needs_code(u) -> bool:
+    """True when signing in to Master with this account's password also asks for the authenticator code."""
+    return bool(u["totp_secret"]) and not config.NO_2FA and not u["totp_off"]
+
 # ---- short-lived ticket between the password step and the code step
 def make_ticket(email: str) -> str:
     exp = int(time.time()) + 300

@@ -464,10 +464,17 @@ class Codes(Base):
         for _ in range(10): self.assertEqual(self.call("POST", "/api/license/activate", {"code": "9999"})[0], 404)
         self.assertEqual(self.activate_owner()[0], 429)                                                                     # the right code is refused too once the address has used its tries
 
-    def test_the_owner_code_opens_only_the_product_of_that_organisation(self):
+    def test_the_owner_code_opens_every_product_each_in_the_owners_own_organisation(self):
+        """The owner's one code opens Hermit in Master and Felixa Phantom in Master Phantom: a place per product, never a Hermit organisation answering as Phantom."""
         self.owner_code()
-        prod = self.activate_owner()[1]["product"]; other = [p for p in config.PRODUCTS if p != prod][0]
-        self.assertEqual(self.activate_owner(product=other)[0], 404); self.assertEqual(self.activate_owner(product=prod)[0], 200)
+        hermit = self.activate_owner(product="hermit")[1]; self.assertEqual(hermit["product"], "hermit")
+        for other in [p for p in config.PRODUCTS if p != "hermit"]:
+            s, r, _ = self.activate_owner(product=other); self.assertEqual(s, 200, r)
+            self.assertEqual(r["product"], other); self.assertNotEqual(r["org_id"], hermit["org_id"]); self.assertEqual(r["org_name"].lower(), "master " + config.PRODUCTS[other]["name"].split()[-1].lower())
+            self.assertEqual(self.activate_owner(product=other)[1]["org_id"], r["org_id"])               # the same place every time
+            self.assertEqual(self.status(r["token"])["product"], other)
+        self.assertEqual(self.activate_owner(product="nonsense")[0], 404)                              # an unknown product is refused, as before
+        self.assertEqual(self.call("POST", "/api/license/activate", {"code": "2222", "product": "phantom"})[0], 404)
 
     def test_a_code_with_characters_outside_ascii_is_refused_not_a_crash(self):
         self.owner_code()

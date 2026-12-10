@@ -56,7 +56,7 @@ const UI = (() => {
   /* The page header: a slim title with one line of plain help, and two small icon buttons. The side menu is the navigation, so there is nothing else here. */
   function head(title, help, o = {}) {
     const dark = TeachLab.isDark();
-    return `<header class="lab-head"><div class="lab-ttl"><h1 id="pgh" tabindex="-1">${esc(title)}</h1>${help ? `<p>${esc(help)}</p>` : ""}</div>
+    return `<header class="lab-head"><img class="lab-mark" src="icons/training-lab-logo.webp" alt="Felixa Training Lab" width="168" height="56"><div class="lab-ttl"><h1 id="pgh" tabindex="-1">${esc(title)}</h1>${help ? `<p>${esc(help)}</p>` : ""}</div>
       <div class="lab-tools"><button type="button" class="icon-btn" data-theme-toggle="1" aria-label="${dark ? "Switch to the light theme" : "Switch to the dark theme"}" title="${dark ? "Light theme" : "Dark theme"}">${icon(dark ? "sun" : "moon")}</button>
       ${o.hints === false ? "" : `<button type="button" class="icon-btn" data-hints="1" aria-pressed="${S.hints}" aria-label="Hints" title="${S.hints ? "Hints are on. Press to turn them off." : "Hints are off. Press to turn them on."}">${icon("help")}</button>`}</div></header>`;
   }

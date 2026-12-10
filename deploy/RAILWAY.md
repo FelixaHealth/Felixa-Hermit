@@ -59,6 +59,8 @@ The website service passes everything under `/master` to Hermit Master, so the o
 
 Undo: remove `HERMIT_CANONICAL_URL` and master.felixahealth.com works as before.
 
+Face ID on the Hermit app: `https://app.felixahealth.com/login.html` offers "Sign in with a passkey", and after a sign-in with e-mail and password it offers to add one for that device. With `HERMIT_PASSKEY_DOMAIN` = `felixahealth.com` the passkey you made on Master also works there, and the other way round. A passkey made before that variable was set belongs to the old address only: add it again once. Accounts that sign in to Master with an authenticator code (no `HERMIT_NO_2FA`) cannot add a passkey on the Hermit page; add it in Master under Face ID login, where signing in already asked for the code.
+
 
 ## F. First sign-in
 Open `https://master.felixahealth.com`. In Railway open Deployments, View logs, and find the line "Owner ... created". It holds `secret=` followed by letters. In your authenticator app choose "enter a setup key", use your e-mail as the name and those letters as the key. Sign in with your e-mail, password and the six-digit code. Then delete `HERMIT_OWNER_PASSWORD` from the variables.
@@ -97,7 +99,7 @@ E-mail: set the `HERMIT_SMTP_*` variables of step C. Until they are set every ma
 Run `python3 owner-dashboard/check_setup.py --dashboard https://master.felixahealth.com` and read every line first.
 
 ## Know before customers use it
-- **The reader.** There is no Ollama on Railway, so reads use the word rules, which are far weaker on escalation points (`docs/STATUS_TEACH_AND_ACCURACY_2026-11-30.md`). This is fine to look around and test. For customers, reach Ollama on your Mac first (a Tailscale link from the service, a step I can build) or tell customers it is a preview. With `HERMIT_READER=ollama` reads are refused instead of falling back.
+- **The reader.** There is no Ollama on Railway, so reads use the word rules, which are far weaker on escalation points (`docs/STATUS_TEACH_AND_ACCURACY_2026-11-30.md`). This is fine to look around and test. For customers, reach Ollama on your Mac first (the Cloudflare link below) or tell customers it is a preview. With `HERMIT_READER=ollama` reads are refused instead of falling back.
 - **One copy only.** Do not scale the service to more than one replica: the database is a single file and the gateway keeps some state in memory.
 - **Backups.** Nothing backs up the volume yet. Check the volume's backup option in Railway (not verified for your plan) and keep a copy of the vault key.
 - **Visitor addresses.** `HERMIT_TRUST_PROXY=1` makes Master read each visitor's address from Railway's proxy. After the first deploy, sign in wrongly twice from your phone and then from your laptop: if the second device is also locked, tell me.
@@ -107,12 +109,12 @@ Run `python3 owner-dashboard/check_setup.py --dashboard https://master.felixahea
 ## Updating
 Push to the branch. Railway rebuilds and swaps in the new version.
 
-## Link Ollama on your Mac to Railway (Tailscale)
-Railway has no Ollama. Tailscale gives it a private road to the Ollama on your Mac, so the Hermit engine is on and the models you train on the Mac are the ones that read.
+## Link Ollama on your Mac to Railway (Cloudflare Tunnel, free)
+Railway has no Ollama. A Cloudflare Tunnel with Cloudflare Access gives it a protected road to the Ollama on your Mac, so the Hermit engine is on and the models you train on the Mac are the ones that read.
 
-1. **Mac:** install Tailscale (tailscale.com/download), sign in, keep it running. Then in Terminal: `tailscale serve --bg --tcp 11434 tcp://localhost:11434` (it shares Ollama on the private network only, not on your home Wi-Fi). Note the Mac's Tailscale address: `tailscale ip -4`.
-2. **Tailscale admin page > Settings > Keys:** make an auth key (Reusable on, Ephemeral on, 90 days). 
-3. **Railway > service > Variables:** add `TS_AUTHKEY` (the key) and `TS_OLLAMA_HOST` (the Mac's address, like 100.x.y.z). Redeploy.
-4. Hermit Master shows the Hermit engine tile green when the Mac is awake, Tailscale is on and Ollama is open. Keep the Mac awake (System Settings > Battery > Options > Prevent automatic sleeping on power adapter). When the key expires (90 days) make a new one.
+1. **Mac:** a tunnel (`hermit-ollama`) exposes `ollama.felixa.download` as `tcp://127.0.0.1:11434`. It starts at login (`~/Library/LaunchAgents/com.felixa.hermit-ollama-tunnel.plist`).
+2. **Cloudflare Zero Trust:** an Access application on that address, with a service token as its only policy.
+3. **Railway > Felixa Master > Variables:** `CF_OLLAMA_HOST`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET` (enter the secret yourself, never in chat). Redeploy.
+4. Hermit Master shows the Hermit engine tile green when the Mac is awake and Ollama is open.
 
-How it works: `railway/start.sh` starts `tailscaled` without a network device and `railway/ts_forward.py`, which makes 127.0.0.1:11434 inside the container lead to the Mac. The engine and Hermit Master need no other setting.
+How it works: `railway/start.sh` runs `cloudflared access tcp`, which makes 127.0.0.1:11434 inside the container lead to the Mac.

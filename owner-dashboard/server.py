@@ -9,7 +9,7 @@ import auth, config, gateway, passkey, store, teach_routes
 import contribute, keys, licensing, owner_unlock
 
 WEB = os.path.join(config.ROOT, "web")
-PUBLIC = {"orgmenu.js", "organization.js", "keys.js", "licences.js", "access.css", "accesshelp.js", "licences.css", "licences.html", "hermit-logo.png", "phantom-logo.png", "phantom-icon.png", "key.svg", "hkey.css", "hkey.js", "master-logo.png", "master-dial.png", "galaxy-globe.png", "felixa-globe.gif", "master-globe-map.webp", "master-globe.js", "teach.webmanifest", "icons/teach-192.png", "icons/teach-512.png", "icons/teach-512-maskable.png", "icons/teach-apple-180.png", "icons/teach-favicon-64.png", "master.webmanifest", "master-sw.js", "master-pwa.js", "icons/master-v2-192.png", "icons/master-v2-512.png", "icons/master-v2-maskable-512.png", "icons/master-v2-apple-180.png", "icons/master-v2-tab-64.png", "accept.html", "accept.js", "account.html", "account.js", "app.js", "favicon.svg", "hermit-emblem.png", "login.css", "login.html", "login.js", "master.css", "master.js", "sidemenu.js", "sidemenu.css", "reset.html", "reset.js", "style.css", "teach.css", "teach.js", "teach_dash.js", "teach_data.js", "teach_from_app.js", "teach_lab.css", "teach_lab.js", "teach_play.css", "teach_play.js", "teach_rate.css", "teach_results.js", "teach_ui.js", "appdocs.css", "hermit-crab.png", "phantom-frog.png", "unlock.js"}
+PUBLIC = {"orgmenu.js", "organization.js", "keys.js", "licences.js", "access.css", "accesshelp.js", "licences.css", "licences.html", "hermit-logo.png", "phantom-logo.png", "phantom-icon.png", "key.svg", "hkey.css", "hkey.js", "master-logo.png", "master-dial.png", "galaxy-globe.png", "felixa-globe.gif", "master-globe-map.webp", "master-globe.js", "teach.webmanifest", "icons/teach-192.png", "icons/training-lab-logo.webp", "icons/teach-512.png", "icons/teach-512-maskable.png", "icons/teach-apple-180.png", "icons/teach-favicon-64.png", "master.webmanifest", "master-sw.js", "master-pwa.js", "icons/master-v2-192.png", "icons/master-v2-512.png", "icons/master-v2-maskable-512.png", "icons/master-v2-apple-180.png", "icons/master-v2-tab-64.png", "accept.html", "accept.js", "account.html", "account.js", "app.js", "favicon.svg", "hermit-emblem.png", "login.css", "login.html", "login.js", "master.css", "master.js", "sidemenu.js", "sidemenu.css", "reset.html", "reset.js", "style.css", "teach.css", "teach.js", "teach_dash.js", "teach_data.js", "teach_from_app.js", "teach_lab.css", "teach_lab.js", "teach_play.css", "teach_play.js", "teach_rate.css", "teach_results.js", "teach_ui.js", "appdocs.css", "hermit-crab.png", "phantom-frog.png", "unlock.js"}
 TYPES = {"webmanifest": "application/manifest+json", "html": "text/html", "css": "text/css", "js": "text/javascript", "svg": "image/svg+xml", "png": "image/png", "webp": "image/webp", "gif": "image/gif"}
 CSP = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 log = logging.getLogger("hermit")
@@ -189,7 +189,7 @@ class H(BaseHTTPRequestHandler):
                                         "orgs": [{"id": i, "name": names.get(i, i), "role": r} for i, r in orgs.items()]})
             if p == "/api/engine":
                 if not is_owner: return self._err(404, "Not found")
-                import engine_connector; return self._json(200, {**engine_connector.status(), "switches": engine_connector.switches(), "families": engine_connector.families()})
+                import engine_connector; return self._json(200, {**engine_connector.status(), "switches": engine_connector.switches(), "families": engine_connector.families(), "engines": engine_connector.family_switches()})
             if p == "/api/overview":
                 ov = store.overview(None if is_owner else set(orgs), is_owner)
                 if is_owner:
@@ -315,6 +315,10 @@ class H(BaseHTTPRequestHandler):
                 b = self._body()
                 if not all(isinstance(b.get(k), bool) for k in ("claude_login", "codex_login")): raise ValueError("bad request")
                 import engine_connector; engine_connector.set_switches(b["claude_login"], b["codex_login"])
+                if "hermit" in b or "phantom" in b:
+                    cur = engine_connector.family_switches(); h, ph = b.get("hermit", cur["hermit"]), b.get("phantom", cur["phantom"])
+                    if not (isinstance(h, bool) and isinstance(ph, bool)): raise ValueError("bad request")
+                    engine_connector.set_family_switches(h, ph); store.audit(who[0], "engine.families", None, f"hermit={'on' if h else 'off'},phantom={'on' if ph else 'off'}")
                 store.audit(who[0], "engine.switches", None, f"claude={'on' if b['claude_login'] else 'off'},openai={'on' if b['codex_login'] else 'off'}")
                 return self._json(200, {"switches": engine_connector.switches(), **engine_connector.status()})
             if p in ("/api/price", "/api/purchases", "/api/addons"): return self._price_owner(p)
@@ -712,7 +716,7 @@ class H(BaseHTTPRequestHandler):
         if not (o and auth.check_password(pw, o["pw_hash"])):
             if not o: auth.check_password(pw, "scrypt$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")   # same work either way
             auth.fail(key); auth.fail(self._ip()); return self._err(401, "Email or password is not right")
-        if o["totp_secret"] and not config.NO_2FA and not o["totp_off"]: return self._json(200, {"step": "code", "ticket": auth.make_ticket(email)})
+        if auth.needs_code(o): return self._json(200, {"step": "code", "ticket": auth.make_ticket(email)})
         auth.clear(key); self._finish(email, b.get("remember") is not False)
 
     def _rp(self, gate=False):
@@ -722,7 +726,7 @@ class H(BaseHTTPRequestHandler):
         return passkey.rp_for(host, os.environ.get("HERMIT_PASSKEY_DOMAIN", "")), ("https://" if config.SECURE_COOKIE else "http://") + host
 
     def _passkey(self, p, gate=False):
-        """Face ID / Touch ID / Windows Hello: register a key (signed in) and sign in with it (not signed in)."""
+        """Face ID / Touch ID / Windows Hello: register a key (signed in) and sign in with it (not signed in). On the Hermit page (gate) a person signs in with a key, or adds one right after typing their password."""
         if not passkey.OK: return self._err(501, "Passkeys are not available on this server.")
         b = self._body(16384)
         try:
@@ -743,19 +747,28 @@ class H(BaseHTTPRequestHandler):
                 store.touch_passkey(k["id"], n); auth.clear(key); store.audit(k["email"], "login.passkey")
                 if gate: return gateway.finish_member(self, k["email"], b.get("remember") is not False)
                 return self._finish(k["email"], b.get("remember") is not False)
-            who = self._who()
-            if not who: return self._err(401, "Not signed in")
-            email = who[0]
+            if gate:
+                # The Hermit page has no Master session. A person who has just typed their password holds a one-time "enrol" ticket (gateway.finish_member) that names them.
+                if p == "/api/passkey/register/options":
+                    try: _, email = passkey.take_challenge(b.get("enrol"), "enrol", keep=True)
+                    except passkey.Bad as e: return self._err(401, str(e))
+                elif p == "/api/passkey/register": email = None            # the register ticket names the person, below
+                else: return self._err(404, "Not found")
+            else:
+                who = self._who()
+                if not who: return self._err(401, "Not signed in")
+                email = who[0]
             if p == "/api/passkey/register/options":
                 t, ch = passkey.new_challenge("register", email)
-                return self._json(200, {"ticket": t, "challenge": passkey.b64u(ch), "rp": {"id": rp_id, "name": "Felixa Master"}, "user": {"id": passkey.b64u(hashlib.sha256(email.encode()).digest()), "name": email, "displayName": email},
+                return self._json(200, {"ticket": t, "challenge": passkey.b64u(ch), "rp": {"id": rp_id, "name": "Felixa Hermit" if gate else "Felixa Master"}, "user": {"id": passkey.b64u(hashlib.sha256(email.encode()).digest()), "name": email, "displayName": email},
                                         "pubKeyCredParams": [{"type": "public-key", "alg": -7}, {"type": "public-key", "alg": -257}], "timeout": 60000, "attestation": "none",
                                         "authenticatorSelection": {"residentKey": "required", "requireResidentKey": True, "userVerification": "required"},
                                         "excludeCredentials": [{"type": "public-key", "id": k["id"]} for k in store.list_passkeys(email)]})
             if p == "/api/passkey/register":
                 try:
                     ch, who_email = passkey.take_challenge(b.get("ticket"), "register")
-                    if who_email != email: raise passkey.Bad("The sign-in took too long. Try again.")
+                    if email is None: email = who_email
+                    elif who_email != email: raise passkey.Bad("The sign-in took too long. Try again.")
                     cid, pub, n = passkey.verify_registration(rp_id, origin, ch, passkey.unb64u(b.get("clientDataJSON")), passkey.unb64u(b.get("attestationObject")))
                     if passkey.b64u(cid) != str(b.get("id", "")): raise passkey.Bad("bad key id")
                 except passkey.Bad as e: return self._err(400, str(e))

@@ -83,6 +83,7 @@
     openai_login: () => { const n = 'http://www.w3.org/2000/svg', v = document.createElementNS(n, 'svg'); v.setAttribute('viewBox', '0 0 24 24'); v.setAttribute('width', '14'); v.setAttribute('height', '14'); v.setAttribute('aria-hidden', 'true');
       const p = document.createElementNS(n, 'path'); p.setAttribute('d', 'M12 2.8l7.6 4.4v9.6L12 21.2l-7.6-4.4V7.2zM12 2.8v18.4M4.4 7.2l15.2 9.6M19.6 7.2L4.4 16.8'); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '1.8'); p.setAttribute('stroke-linejoin', 'round'); v.append(p); return v; }};
   const aiIcon = (key, name) => ICONS[key] || (() => h('b', {}, name.charAt(0)));        // an AI added later gets its first letter until it has its own icon
+  const frog = () => h('img', {src: 'phantom-frog.png', alt: '', width: 34, height: 34});
   const crab = () => h('img', {src: 'hermit-emblem.png', alt: '', width: 34, height: 34});
   function signin(key, name, r) {                         // the sign-in steps open in one strip under the tiles, no pop-up
     const box = clear($('aisign')); box.hidden = false;
@@ -104,10 +105,13 @@
       if (my !== engSeq) return;
       const tile = (key, name, on, hint, full, icon, btn) => h('div', {class: 'tile ' + (on ? 'on' : 'off'), title: full || ''},
         h('span', {class: 'eic big'}, icon), h('div', {class: 'tt'}, h('b', {}, name), h('span', {class: 'tstat'}, on ? 'Connected' : 'Not connected')), h('p', {class: 'th'}, hint), btn || h('span', {}));
+      let en = {}; try { en = await api('api/engine'); } catch (x) { /* the tile then says it is waiting */ }
       const items = [];
       const he = e.hermit_engine;
       items.push(tile('hermit', 'Hermit engine', he.state === 'on', he.state === 'on' ? he.model : 'Runs on your Mac. Waiting for the link.', he.advice, crab(),
         he.state === 'on' ? null : h('button', {class: 'ibtn claude', title: 'Start the Hermit engine again', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; try { await post('api/ollama/fix', {}); } catch (x) {} setTimeout(ollama, 1500); }}, 'Reconnect')));
+      const phOff = (en.engines || {}).phantom === false, phRun = (en.families || []).includes('phantom');
+      items.push(tile('phantom', 'Phantom engine', !phOff && phRun, phOff ? 'Switched off.' : phRun ? 'Community health, vibe check and more' : 'Not running on the engine yet (HERMIT_PHANTOM).', 'Phantom has its own algorithm, separate from Hermit. It reads with Ollama on your Mac.', frog()));
       for (const c of e.list.filter(x => x.kind === 'login')) {
         const on = c.state === 'on';
         items.push(tile(c.key, c.label, on, on ? 'Testing only' : !c.installed ? 'The command is missing on this server.' : !c.logged_in ? 'Signed out. Press Reconnect.' : 'Switched off.', c.advice, aiIcon(c.key, c.label)(),
@@ -172,14 +176,14 @@
     try {
       if (!PR) await price();
       let orgs = null; try { orgs = (await api('api/license/admin/overview')).orgs.filter(o => !o.removed); } catch (e) { /* the licence layer is off: no counts */ }
-      let sw = {}, fam = ['hermit']; try { const en = await api('api/engine'); sw = en.switches || {}; fam = en.families || fam; } catch (e) { /* none */ }
+      let sw = {}, fam = ['hermit'], eng = {}; try { const en = await api('api/engine'); sw = en.switches || {}; fam = en.families || fam; eng = en.engines || {}; } catch (e) { /* none */ }
       const links = list => list === null ? '–' : list.length ? h('span', {}, ...list.flatMap((o, i) => [i ? ', ' : '', h('a', {href: 'organization.html?org=' + encodeURIComponent(o.org_id)}, o.org_name)])) : 'none';
       const using = f => orgs === null ? null : orgs.filter(f);
       const rows = [
-        ['Hermit engine', 'Reader', 'Your Mac (Ollama)', 'no AI cost', 'always on', links(using(o => o.engine === 'engine' || o.engine === 'engine_claude'))],
+        ['Hermit engine', 'Reader', 'Your Mac (Ollama)', 'no AI cost', eng.hermit === false ? 'Off' : 'On', links(using(o => o.engine === 'engine' || o.engine === 'engine_claude'))],
         ['Claude login', 'Reader', 'Anthropic', 'no per-token cost', sw.claude_login ? 'On' : 'Off', links(using(o => o.engine === 'claude_login' || o.engine === 'engine_claude'))],
         ['OpenAI login', 'Reader', 'OpenAI', 'no per-token cost', sw.codex_login ? 'On' : 'Off', links(using(o => (o.engine_models || []).includes('openai_login')))],
-        ['Phantom engine', 'Engine', 'Same readers as Hermit', 'no extra reader cost', fam.includes('phantom') ? 'Ready on the engine' : 'Off on the engine (HERMIT_PHANTOM)', links(using(o => (o.engine_models || []).includes('phantom')))],
+        ['Phantom engine', 'Engine', 'Your Mac (Ollama), own algorithm: community health, vibe check and more', 'no AI cost', eng.phantom === false ? 'Off' : fam.includes('phantom') ? 'On' : 'On, not running on the engine (HERMIT_PHANTOM)', links(using(o => (o.engine_models || []).includes('phantom')))],
         ...PR.price_list.models.map(m => [m.label, 'API engine', m.provider || '–', `${usd(m.cost_in)} / ${usd(m.cost_out)}`, 'needs a key per organization', links(using(o => (o.engine_models || []).includes(m.model)))]),
       ];
       clear(tb).append(...rows.map(r => h('tr', {}, h('td', {}, r[0]), h('td', {}, r[1]), h('td', {}, r[2]), h('td', {class: 'n'}, r[3]), h('td', {}, r[4]), h('td', {}, r[5]))));

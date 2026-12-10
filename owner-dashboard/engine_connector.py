@@ -17,6 +17,13 @@ def _codex_login_on(): return _switch("codex_login", "HERMIT_CODEX_LOGIN")
 def switches(): return {"claude_login": _claude_login_on(), "codex_login": _codex_login_on()}
 def set_switches(claude_login, codex_login):
     store.set_setting("switch_claude_login", "on" if claude_login else "off"); store.set_setting("switch_codex_login", "on" if codex_login else "off")
+def _family_on(f):
+    """The owner's switch of an engine family on the dashboard: on until the owner turns it off. Hermit and Phantom are separate engines with separate algorithms."""
+    try: return store.get_setting("switch_family_" + f) != "off"
+    except Exception: return True
+def family_switches(): return {"hermit": _family_on("hermit"), "phantom": _family_on("phantom")}
+def set_family_switches(hermit, phantom):
+    store.set_setting("switch_family_hermit", "on" if hermit else "off"); store.set_setting("switch_family_phantom", "on" if phantom else "off")
 def _forced(): return (os.environ.get("HERMIT_READER") or "auto").strip().lower()
 
 def _get(path, timeout=5):
@@ -38,8 +45,9 @@ def _upload(filename, data):
 def families():
     """The engines the engine computer can run, from its /api/options: always Hermit; Phantom only when it is switched on and installed there. An engine that does not say (an older one) runs Hermit only."""
     try: got = _get("/api/options", 3).get("families")
-    except Exception: return ["hermit"]
-    return [f for f in ("hermit", "phantom") if isinstance(got, list) and f in got] or ["hermit"]
+    except Exception: got = None
+    got = [f for f in ("hermit", "phantom") if isinstance(got, list) and f in got] or ["hermit"]      # an engine that says nothing runs Hermit only
+    return [f for f in got if _family_on(f)]
 
 def status():
     """{connected, engine}: engine is 'hermit_engine' (Ollama), 'claude_login' or 'codex_login' (testing, switched on by the owner), 'word_rules' or None."""
@@ -163,9 +171,9 @@ def ollama_status(timeout=3):
         host = urllib.parse.urlsplit(url).hostname or ""
         if host not in ("127.0.0.1", "localhost", "::1"):         # Ollama runs on another machine (the owner's Mac): starting it here would not help
             return {"reachable": False, "model": model, "model_ready": False, "models": [], "url": url,
-                    "advice": f"Ollama at {host} does not answer. Check that the machine is awake, online and on the same private network (Tailscale), and that Ollama is running there."}
-        if os.environ.get("TS_OLLAMA_HOST"):                        # linked to the Mac through Tailscale (railway/start.sh)
-            return {"reachable": False, "model": model, "model_ready": False, "models": [], "url": url, "advice": f"Linked to the Mac ({os.environ['TS_OLLAMA_HOST']}) but Ollama does not answer. Check that the Mac is awake, Tailscale is on, and Ollama is open. (" + why + ")", "detail": why}
+                    "advice": f"Ollama at {host} does not answer. Check that the machine is awake, online and on the network, and that Ollama is running there."}
+        if os.environ.get("CF_OLLAMA_HOST"):                        # linked to the Mac through the Cloudflare Tunnel (railway/start.sh)
+            return {"reachable": False, "model": model, "model_ready": False, "models": [], "url": url, "advice": f"Linked to the Mac ({os.environ['CF_OLLAMA_HOST']}) but Ollama does not answer. Check that the Mac is awake and online, the Cloudflare tunnel is running there, and Ollama is open. (" + why + ")", "detail": why}
         if not shutil.which("ollama"):
             return {"reachable": False, "model": model, "model_ready": False, "models": [], "url": url, "advice": "Not connected. The Hermit engine runs on the owner's Mac (ollama serve) and is not linked to this server yet."}
         return {"reachable": False, "model": model, "model_ready": False, "models": [], "url": url, "advice": "Ollama does not answer. Press Reconnect to start it."}
