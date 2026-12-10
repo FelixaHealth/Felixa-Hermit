@@ -61,7 +61,7 @@ function wireAdd() {
   if ($$("#addgo")) $$("#addgo").onclick = async () => {
     A.err = "";
     try {
-      const r = await fetch(`api/teach/upload?rights=1&claude=${A.claude ? 1 : 0}`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/octet-stream", "X-Filename": A.file.name.slice(0, 120) }, body: A.file });
+      const r = await fetch(`api/teach/upload?rights=1&claude=${A.claude ? 1 : 0}&engine=${S.engine}`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/octet-stream", "X-Filename": A.file.name.slice(0, 120) }, body: A.file });
       if (r.status === 401) { location.href = "login.html"; return; }
       const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "The file was not accepted");
       A.job = d.job; A.st = { state: "queued" }; stopPoll(); A.timer = setInterval(poll, 1500); render();

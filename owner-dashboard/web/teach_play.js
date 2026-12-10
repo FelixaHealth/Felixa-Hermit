@@ -20,10 +20,13 @@ const PLAY_Q = [
   { k: "de", why: "Calming steps show Ollama what helps.", step: 1, multi: true, q: "Did anyone try to calm it?", help: "A sorry, backing down, a break, a fair offer, kindness in reply to hostility. Tap every message that does this." },
   { k: "tox", why: "This teaches Ollama to tell insults from normal banter.", step: 1, multi: true, q: "Is anyone insulted, mocked or shamed?", help: "Name-calling, mocking, swearing at someone. It hurts feelings, but nobody's body is in danger. Tap every such message." },
   { k: "hr", why: "These are the chats a human must look at first.", step: 1, multi: true, q: "Is anyone in danger?", help: "A threat or plan to hurt someone, a weapon, self-harm, or grooming or exploiting a child. A human must look now. Tap every such message." },
+  { k: "empathy", why: "This teaches Hermit and Phantom to see care and understanding.", step: 2, multi: true, q: "Where does someone show care or understanding?", help: "A message that notices another person's feelings, supports them or answers them kindly. Tap every such message, or none if there is none. This teaches both Hermit and Phantom." },
+  { k: "conflict", why: "This teaches Hermit and Phantom to see open disagreement.", step: 2, multi: true, q: "Where do people openly oppose or blame each other?", help: "Open disagreement, a dispute, blame (\"you never listen\", \"that is not true\"). Tap every such message, or none. This teaches both Hermit and Phantom." },
+  { k: "passive", why: "This teaches Hermit and Phantom to see a sly dig.", step: 2, multi: true, q: "Where is there a dig?", help: "Sarcasm or a sly remark with no open hostility (\"sure, great job\"). Tap every such message, or none. This teaches both Hermit and Phantom." },
 ];
-const PLAY_NAME = { T: "T (tension)", T_react: "T\u2032 (reaction)", I: "I (incident)", E: "E (escalation)", B: "B (breakdown)", de: "D (calming)", tox: "Toxic", hr: "High risk" };
-const PLAY_SHORT = { T: "T", T_react: "T\u2032", I: "I", E: "E", B: "B", de: "D", tox: "Toxic", hr: "High risk" };
-const PLAY_WHAT = { T: "the first tension", T_react: "a tense reaction", I: "the first attack or pressure", E: "the first escalation", B: "the breakdown", de: "calming", tox: "Toxic", hr: "High risk" };
+const PLAY_NAME = { T: "T (tension)", T_react: "T\u2032 (reaction)", I: "I (incident)", E: "E (escalation)", B: "B (breakdown)", de: "D (calming)", tox: "Toxic", hr: "High risk", empathy: "Empathy", conflict: "Conflict", passive: "Passive-aggressive" };
+const PLAY_SHORT = { T: "T", T_react: "T\u2032", I: "I", E: "E", B: "B", de: "D", tox: "Toxic", hr: "High risk", empathy: "Empathy", conflict: "Conflict", passive: "Passive" };
+const PLAY_WHAT = { T: "the first tension", T_react: "a tense reaction", I: "the first attack or pressure", E: "the first escalation", B: "the breakdown", de: "calming", tox: "Toxic", hr: "High risk", empathy: "empathy", conflict: "conflict", passive: "a dig" };
 
 /* T-prime: the six kinds, with a plain one-line example each. The ids are the stored words (docs/TENSION_SIGNALS.md). */
 const PLAY_KINDS = [
@@ -224,10 +227,16 @@ const TeachPlay = (() => {
   /* ---------- screens ---------- */
   const statPills = (st) => `<ul class="pl-pills" aria-label="Your progress"><li class="pl-pill fl">${UI.flame(st.streak, st.today > 0, 30)}<span><b>${st.streak}</b> day streak</span></li><li class="pl-pill">${UI.icon("star", "ico-star")}<span><b>${st.xp}</b> XP</span></li><li class="pl-pill">${UI.badge(st.level, 32)}<span><b>Level ${st.level}</b> ${esc(st.levelName)}</span></li></ul>${UI.xpBar(st)}`;
   const soundBtn = () => `<button type="button" class="pl-link pl-sound" data-pl="sound" aria-pressed="${P.sound}">${UI.icon(P.sound ? "sound" : "mute")} Sound ${P.sound ? "on" : "off"}</button>`;
+  /* Which engine is being trained (the crab or the frog). The same choice as on the desktop pages (teach.js). */
+  function engineHomeHTML() {
+    const e = S.engine, b = (k, img, name, sub) => `<button type="button" class="pl-engb${e === k ? " on" : ""}" data-engine="${k}" aria-pressed="${e === k}"><img src="${img}" alt="" width="36" height="36"><span><b>${name}</b><small>${sub}</small></span></button>`;
+    return `<section class="pl-card pl-eng" aria-label="Which engine are you training?"><h2>Which engine are you training?</h2><div class="pl-engrow">${b("hermit", "hermit-crab.png", "Hermit", "Escalation, tension")}${b("phantom", "phantom-frog.png", "Phantom", "Tones, Track")}</div></section>`;
+  }
   function homeHTML() {
     const st = playStats((P.play && P.play.finished) || [], nowSec()), p = S.progress || {}, left = p.left !== undefined ? p.left : Math.max(0, (p.total || 0) - (p.done || 0));
     const more = st.goal - st.today;
     return `<div class="pl-app home">${UI.head("Play", "One chat is one round. It takes about a minute.", { hints: false })}<main class="pl-main" id="plmain" tabindex="-1">
+      ${engineHomeHTML()}
       <section class="pl-card pl-hero" aria-labelledby="plh1"><div class="pl-herotop">${UI.mascot(92, "hop")}<div><h2 id="plh1">${left ? "Ready for a round?" : "All caught up"}</h2><p class="pl-sub">${left ? `${left} ${left === 1 ? "chat is" : "chats are"} waiting for you.` : "You rated every chat you can see. Thank you."}</p></div></div>
       <div class="pl-goal">${UI.ring(st.today, st.goal, 96)}<div><p class="pl-big">${UI.goalText(st)}</p><p class="pl-sub">${st.goalMet ? "Daily goal done. Thank you." : `${more} more for today's goal.`}</p></div></div>
       ${statPills(st)}
@@ -474,6 +483,7 @@ const TeachPlay = (() => {
         const [v, o] = blockChoice(step, own, it);                                   // identical to the desktop screen: reader a, reader b or own marks
         await api("api/teach/answer", answerBody(it.id, step, v, o, step ? t2 - P.tB : P.tB - P.t0, "play_blind"));          // blind: no reader mark was shown
       }
+      await api("api/teach/tracks", { item: it.id, tracks: { empathy: pAll(P.ans.empathy), conflict: pAll(P.ans.conflict), passive: pAll(P.ans.passive) }, ms: t2 - P.tB });     // the three shared judgements
       P.play = P.play || { finished: [] }; (P.play.finished = P.play.finished || []).push(nowSec());
       P.reveal = { hr: !!((it.a.hr || []).length || (it.b.hr || []).length || own.hr.length) };
       P.pc = null; P.stage = "reveal"; if (P.sound && !serious()) chime();
@@ -489,7 +499,7 @@ const TeachPlay = (() => {
     if (P.busy) return;
     if (P.stage === "reveal" || P.stage === "pattern") {
       P.busy = true;
-      try { for (const b of ["tie", "th"]) await api("api/teach/undo", { item: P.it.id, block: b }); P.play.finished.pop(); P.stage = "round"; P.qi = PLAY_Q.length - 1; const k = P.stack.pop(); P.sel = k && PLAY_Q[P.qi].k === k ? [...(P.ans[k] || [])] : []; delete P.ans[PLAY_Q[P.qi].k]; P.focusQ = true; P.reveal = null; P.pc = null; toast("Went back one answer. Nothing is kept."); await loadStats(); }
+      try { for (const b of ["tie", "th"]) await api("api/teach/undo", { item: P.it.id, block: b }); await api("api/teach/tracks/undo", { item: P.it.id }); P.play.finished.pop(); P.stage = "round"; P.qi = PLAY_Q.length - 1; const k = P.stack.pop(); P.sel = k && PLAY_Q[P.qi].k === k ? [...(P.ans[k] || [])] : []; delete P.ans[PLAY_Q[P.qi].k]; P.focusQ = true; P.reveal = null; P.pc = null; toast("Went back one answer. Nothing is kept."); await loadStats(); }
       catch (e) { toast(e.message); } finally { P.busy = false; }
       render(); return;
     }
@@ -558,6 +568,7 @@ const TeachPlay = (() => {
   }
   /* ---------- wiring ---------- */
   function wire() {
+    if (document.querySelector("[data-engine]")) wireEngine();
     document.querySelectorAll("[data-pl]").forEach((b) => (b.onclick = (e) => {
       const a = b.dataset.pl;
       if (a === "home") { e.preventDefault(); P.stage = "home"; P.fresh = true; render(); loadStats().then(() => { if (P.stage === "home") render(); }); return; }
