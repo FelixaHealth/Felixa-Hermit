@@ -42,7 +42,7 @@ class Approve(Gate):
 
     def test_an_empty_setup_releases_with_the_master_defaults(self):
         _, d = self.ask(); a = self.decide(d["request_id"], setup={})[1]; self.assertTrue(a["released"])
-        o = self.overview()[a["org_id"]]; self.assertEqual((o["engine"], o["setup"]), ("claude_login", "ready")); self.assertEqual(o["limits"], {"week": 10, "month": 30, "year": 200})
+        o = self.overview()[a["org_id"]]; self.assertEqual((o["engine"], o["setup"]), ("engine_claude", "ready")); self.assertEqual(o["limits"], {"week": 10, "month": 30, "year": 200})
 
     def test_approve_without_a_setup_holds_everything_back(self):
         body, d, a = self.held()
@@ -51,7 +51,7 @@ class Approve(Gate):
         self.assertEqual(self.poll(d), {"status": "pending"})
         r = self.reqrow(d["request_id"]); self.assertEqual((r["status"], r["org_id"]), ("reviewing", a["org_id"])); self.assertIsNone(r["code"])
         o = self.overview()[a["org_id"]]
-        self.assertEqual((o["state"], o["reason"], o["setup"]), ("setup", "awaiting_setup", "pending")); self.assertIsNone(o["trial_ends"]); self.assertEqual(o["engine"], "claude_login")
+        self.assertEqual((o["state"], o["reason"], o["setup"]), ("setup", "awaiting_setup", "pending")); self.assertIsNone(o["trial_ends"]); self.assertEqual(o["engine"], "engine_claude")
         with L._db() as c:
             self.assertEqual(c.execute("SELECT COUNT(*) FROM lic_codes WHERE org_id=?", (a["org_id"],)).fetchone()[0], 0)
             self.assertEqual(c.execute("SELECT status FROM orgs WHERE id=?", (a["org_id"],)).fetchone()[0], "Trial")
@@ -136,9 +136,9 @@ class Confirm(Gate):
 
 class Engine(Gate):
     def test_status_and_overview_carry_the_engine(self):
-        d = self.signup(); self.assertEqual(d["engine"], "claude_login"); st = self.status(d["token"]); self.assertEqual(st["engine"], "claude_login")
-        self.assertEqual(self.overview()[d["org_id"]]["engine"], "claude_login")
-        self.assertEqual(self.admin_set(d["org_id"], engine="engine_claude")["engine"], "engine_claude"); self.assertEqual(self.status(d["token"])["engine"], "engine_claude")
+        d = self.signup(); self.assertEqual(d["engine"], "engine_claude"); st = self.status(d["token"]); self.assertEqual(st["engine"], "engine_claude")
+        self.assertEqual(self.overview()[d["org_id"]]["engine"], "engine_claude")
+        self.assertEqual(self.admin_set(d["org_id"], engine="claude_login")["engine"], "claude_login"); self.assertEqual(self.status(d["token"])["engine"], "claude_login")
         self.assertEqual(self.admin_set(d["org_id"], engine="engine")["engine"], "engine")
         with store.db() as c: self.assertTrue(c.execute("SELECT 1 FROM audit WHERE action='lic.set' AND org_id=? AND target LIKE '%engine%'", (d["org_id"],)).fetchone())
 
@@ -146,15 +146,15 @@ class Engine(Gate):
         d = self.signup()
         for bad in ["magic", "", None, 5, ["engine"]]:
             s, e, _ = self.call("POST", "/api/license/admin/set", {"org_id": d["org_id"], "engine": bad}, headers=self.owner()); self.assertEqual(s, 400, bad)
-        self.assertEqual(self.status(d["token"])["engine"], "claude_login")
+        self.assertEqual(self.status(d["token"])["engine"], "engine_claude")
 
     def test_the_master_default_decides_for_new_organisations_only(self):
         old = self.signup()
-        s, r, _ = self.call("POST", "/api/license/admin/settings", {"default_engine": "engine_claude"}, headers=self.owner()); self.assertEqual((s, r["default_engine"]), (200, "engine_claude"))
+        s, r, _ = self.call("POST", "/api/license/admin/settings", {"default_engine": "claude_login"}, headers=self.owner()); self.assertEqual((s, r["default_engine"]), (200, "claude_login"))
         self.assertEqual(self.call("POST", "/api/license/admin/settings", {"default_engine": "magic"}, headers=self.owner())[0], 400)
-        self.assertEqual(self.call("GET", "/api/license/admin/overview", headers=self.owner())[1]["default_engine"], "engine_claude")
-        new = self.signup(); self.assertEqual(new["engine"], "engine_claude"); self.assertEqual(self.status(old["token"])["engine"], "claude_login")
-        _, d, a = self.held(); self.assertEqual(self.overview()[a["org_id"]]["engine"], "engine_claude")
+        self.assertEqual(self.call("GET", "/api/license/admin/overview", headers=self.owner())[1]["default_engine"], "claude_login")
+        new = self.signup(); self.assertEqual(new["engine"], "claude_login"); self.assertEqual(self.status(old["token"])["engine"], "engine_claude")
+        _, d, a = self.held(); self.assertEqual(self.overview()[a["org_id"]]["engine"], "claude_login")
         self.call("POST", "/api/license/admin/settings", {"default_engine": "engine"}, headers=self.owner()); self.assertEqual(self.signup()["engine"], "engine")
 
     def test_the_environment_default_is_used_until_the_owner_saves_one(self):
@@ -164,10 +164,10 @@ class Engine(Gate):
         finally: config.DEFAULT_ENGINE = old
         self.assertEqual(self.call("GET", "/api/license/admin/overview", headers=self.owner())[1]["engine_keys"], ["claude_login", "engine", "engine_claude"])
 
-    def test_an_unknown_word_in_the_environment_falls_back_to_claude_login(self):
+    def test_an_unknown_word_in_the_environment_falls_back_to_engine_claude(self):
         import subprocess
         here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        for word, want in [("Magic", "claude_login"), (" ENGINE ", "engine"), ("engine_claude", "engine_claude"), ("", "claude_login")]:
+        for word, want in [("Magic", "engine_claude"), (" ENGINE ", "engine"), ("engine_claude", "engine_claude"), ("", "engine_claude")]:
             out = subprocess.run([sys.executable, "-c", "import config; print(config.DEFAULT_ENGINE)"], cwd=here, capture_output=True, text=True, env={**os.environ, "HERMIT_DEFAULT_ENGINE": word}).stdout.strip()
             self.assertEqual(out, want, word)
 
@@ -192,7 +192,7 @@ class Engine(Gate):
 
 class Signup(Gate):
     def test_the_in_app_signup_is_unchanged(self):
-        d = self.signup(); self.assertEqual(d["state"], "trial"); self.assertIsNotNone(d["trial_ends"]); self.assertEqual(d["engine"], "claude_login")
+        d = self.signup(); self.assertEqual(d["state"], "trial"); self.assertIsNotNone(d["trial_ends"]); self.assertEqual(d["engine"], "engine_claude")
         self.assertTrue([m for m in self.outbox() if m["to"] == "master@example.com" and "New Hermit workspace" in m["subject"]])
         o = self.overview()[d["org_id"]]; self.assertEqual((o["setup"], o["state"]), ("ready", "trial"))
 

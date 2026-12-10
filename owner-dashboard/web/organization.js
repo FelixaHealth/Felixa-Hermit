@@ -9,7 +9,7 @@ const el = (tag, cls, ...kids) => {
 };
 const ORG_ID = new URLSearchParams(location.search).get("org") || "";
 const FOLDERS = ["products", "time", "engines", "keys", "payments"];
-let ORG = null, CAT = null, KEYS = null, LEDGER = null;
+let ORG = null, CAT = null, KEYS = null, LEDGER = null, PRICE_MODELS = null;
 
 function say(text, bad) { const m = $("om"); m.textContent = text || ""; m.className = "notice" + (bad ? " bad" : ""); m.hidden = !text; if (text) m.scrollIntoView({ block: "nearest" }); }
 async function api(path, body) {
@@ -95,34 +95,60 @@ function drawTime() {
   box.append(el("p", "muted small", "Trials and caps are the licence's. Empty means no cap. When the trial or the paid time is over, the licence locks and nothing is deleted."));
 }
 
-/* ---------- 3. engines ---------- */
+/* ---------- 3. engine ---------- */
 function drawEngines() {
-  const box = $("f-engines"); box.textContent = ""; const o = ORG;
-  box.append(el("h2", "", "Engines"));
-  box.append(el("p", "muted", "Which readers this organization may use. Customers never see this. Now: " + (ENGINE_NAME[o.engine] || o.engine) + "."));
-  const row = el("div", "orow");
+  const box = $("f-engines"); box.textContent = ""; const o = ORG, models = PRICE_MODELS || [], extra = new Set(o.engine_models || []);
+  const byId = Object.fromEntries(models.map((m) => [m.model, m]));
+  box.append(el("h2", "", "Engine"));
+  const names = []; if (o.product === "hermit") { if (o.engine === "engine" || o.engine === "engine_claude") names.push("Hermit engine"); if (o.engine === "claude_login" || o.engine === "engine_claude") names.push("Claude login"); } else names.push(ENGINE_NAME[o.engine] || o.engine);
+  for (const m of extra) names.push((byId[m] || {}).label || m);
+  box.append(el("p", "muted", "Which engines this organization may use. Customers never see this."));
+  const chips = el("div", "chips"); for (const n of names) chips.append(el("span", "chip", n)); box.append(chips);
+
+  const d = el("details", "oengd"); d.append(el("summary", "", "Change the engines"));
+  const readers = el("div", "oeng-sec"), a = input("checkbox"), b = input("checkbox"); let phSel = null;
+  readers.append(el("h3", "", "Readers"));
   if (o.product === "hermit") {
-    const has = (k) => o.engine === k || o.engine === "engine_claude";
-    const a = input("checkbox"), b = input("checkbox"); a.checked = has("engine") || o.engine === "engine_claude"; b.checked = has("claude_login") || o.engine === "engine_claude";
+    a.checked = o.engine === "engine" || o.engine === "engine_claude"; b.checked = o.engine === "claude_login" || o.engine === "engine_claude";
     const la = el("label", "chk"), lb = el("label", "chk");
-    la.append(a, el("span", "ot", el("b", "", "Hermit engine"), el("small", "muted", "Reads on your own machine (Ollama)")));
-    lb.append(b, el("span", "ot", el("b", "", "Claude login"), el("small", "muted", "Reads inside claude.ai with your account")));
-    box.append(la, lb);
-    row.append(button("Save engines", "primary", () => {
-      const v = a.checked && b.checked ? "engine_claude" : a.checked ? "engine" : b.checked ? "claude_login" : "";
-      if (!v) { say("Pick at least one engine.", true); return; }
-      if (v === o.engine) { say("Nothing changed."); return; }
-      if (!confirm("Set the engines of " + o.org_name + " to: " + ENGINE_NAME[v] + "?\n\nThe app follows at its next licence check.")) return;
-      act(() => api("api/license/admin/set", { org_id: o.org_id, engine: v }), "Engines saved.");
-    }));
-    box.append(row);
-    box.append(el("p", "muted small", "OpenAI login (Codex) is a switch for the whole Master, under Readers on the Master page. It cannot be given to one organization yet."));
+    la.append(a, el("span", "ot", el("b", "", "Hermit engine"), el("small", "muted", "Reads on your own machine (Ollama). Pre-selected for every organization.")));
+    lb.append(b, el("span", "ot", el("b", "", "Claude login"), el("small", "muted", "Reads inside claude.ai with your account. Pre-selected for every organization.")));
+    readers.append(la, lb);
   } else {
-    const keys = (o.engine_keys || ["claude", "local"]); const sel = el("select"); for (const k of keys) { const op = el("option"); op.value = k; op.textContent = ENGINE_NAME[k] || k; sel.append(op); } sel.value = o.engine;
-    box.append(field("Reader", sel));
-    row.append(button("Save engine", "primary", () => { if (sel.value === o.engine) { say("Nothing changed."); return; } if (confirm("Set the reader of " + o.org_name + " to " + (ENGINE_NAME[sel.value] || sel.value) + "?")) act(() => api("api/license/admin/set", { org_id: o.org_id, engine: sel.value }), "Engine saved."); }));
-    box.append(row);
+    phSel = el("select"); for (const k of (o.engine_keys || ["claude", "local"])) { const op = el("option"); op.value = k; op.textContent = ENGINE_NAME[k] || k; phSel.append(op); } phSel.value = o.engine; readers.append(field("Reader", phSel));
   }
+  d.append(readers);
+  const picks = {};
+  const sec = el("div", "oeng-sec"); sec.append(el("h3", "", "More engines (the price list)"));
+  if (!models.length) sec.append(el("p", "muted", "The price list could not be loaded."));
+  const groups = {}; for (const m of models) (groups[m.provider || "Other"] = groups[m.provider || "Other"] || []).push(m);
+  for (const [prov, list] of Object.entries(groups)) {
+    sec.append(el("h4", "", prov)); const grid = el("div", "oeng-grid");
+    for (const m of list) { const cb = input("checkbox"); cb.checked = extra.has(m.model); picks[m.model] = cb; const lab = el("label", "chk"); lab.append(cb, el("span", "ot", el("b", "", m.label), el("small", "muted", "$" + m.cost_in.toFixed(2) + " in / $" + m.cost_out.toFixed(2) + " out per 1M tokens"))); grid.append(lab); }
+    sec.append(grid);
+  }
+  for (const k of extra) if (!byId[k]) { const cb = input("checkbox"); cb.checked = true; picks[k] = cb; const lab = el("label", "chk"); lab.append(cb, el("span", "ot", el("b", "", k), el("small", "muted", "No longer in the price list"))); sec.append(lab); }
+  d.append(sec);
+  const row = el("div", "orow");
+  row.append(button("Save engines", "primary", () => {
+    const body = { org_id: o.org_id };
+    if (o.product === "hermit") {
+      const v = a.checked && b.checked ? "engine_claude" : a.checked ? "engine" : b.checked ? "claude_login" : "";
+      if (!v) { say("Keep Hermit engine or Claude login: the app needs a reader. The other engines are added to it.", true); return; }
+      if (v !== o.engine) body.engine = v;
+    } else if (phSel.value !== o.engine) body.engine = phSel.value;
+    const list = Object.entries(picks).filter(([, cb]) => cb.checked).map(([k]) => k);
+    if (JSON.stringify([...list].sort()) !== JSON.stringify([...extra].sort())) body.engine_models = list;
+    if (Object.keys(body).length === 1) { say("Nothing changed."); return; }
+    if (!confirm("Save the engines of " + o.org_name + "?")) return;
+    act(() => api("api/license/admin/set", body), "Engines saved.");
+  }));
+  row.append(button("Back to Hermit engine and Claude login", "", () => {
+    if (o.product !== "hermit") return; a.checked = true; b.checked = true; for (const cb of Object.values(picks)) cb.checked = false;
+  }));
+  d.append(row);
+  d.append(el("p", "muted small", "The two readers decide how the app reads today. The other engines are assigned to the organization and recorded here; a reader that uses one of them needs the engine to support that model. OpenAI login (Codex) is a switch for the whole Master."));
+  box.append(d);
 }
 
 /* ---------- 4. keys ---------- */
@@ -198,7 +224,8 @@ function show(f) {
   if (location.hash.slice(1) !== f) history.replaceState(null, "", "#" + f);
 }
 async function load() {
-  const [ov, lg, ks] = await Promise.all([api("api/license/admin/overview"), api("api/license/admin/ledger?org_id=" + encodeURIComponent(ORG_ID)).catch(() => null), api("api/keys/admin").catch(() => null)]);
+  const [ov, lg, ks, pl] = await Promise.all([api("api/license/admin/overview"), api("api/license/admin/ledger?org_id=" + encodeURIComponent(ORG_ID)).catch(() => null), api("api/keys/admin").catch(() => null), api("api/price?days=30").catch(() => null)]);
+  PRICE_MODELS = pl && pl.price_list ? pl.price_list.models : [];
   ORG = (ov.orgs || []).find((x) => x.org_id === ORG_ID);
   if (!ORG) { say("This organization was not found.", true); return; }
   const pr = (ov.products || {})[ORG.product] || {};
