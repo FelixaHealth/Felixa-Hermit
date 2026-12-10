@@ -7,6 +7,8 @@ ENV PATH="/opt/node/bin:${PATH}"
 RUN (apt-get update && apt-get install -y --no-install-recommends ca-certificates curl xz-utils && A=$(dpkg --print-architecture | sed 's/amd64/x64/') && curl -fsSL "https://nodejs.org/dist/v22.12.0/node-v22.12.0-linux-$A.tar.xz" | tar -xJ -C /opt && ln -s "/opt/node-v22.12.0-linux-$A" /opt/node && /opt/node/bin/npm install -g @anthropic-ai/claude-code @openai/codex && rm -rf /var/lib/apt/lists/*) || echo "Claude and Codex commands not installed"
 # Tailscale, to reach Ollama on the owner's Mac (used only when TS_AUTHKEY is set). If this step fails the build goes on without it.
 RUN (apt-get update && apt-get install -y --no-install-recommends ca-certificates curl && A=$(dpkg --print-architecture) && curl -fsSL "https://pkgs.tailscale.com/stable/tailscale_1.80.2_$A.tgz" | tar -xz -C /tmp && cp /tmp/tailscale_1.80.2_$A/tailscale /tmp/tailscale_1.80.2_$A/tailscaled /usr/local/bin/ && rm -rf /tmp/tailscale_* /var/lib/apt/lists/*) || echo "Tailscale not installed"
+# cloudflared, the free Cloudflare Tunnel client, to reach Ollama on the owner's Mac (used only when CF_ACCESS_CLIENT_ID is set). If this step fails the build goes on without it.
+RUN (apt-get update && apt-get install -y --no-install-recommends ca-certificates curl && A=$(dpkg --print-architecture) && curl -fsSL "https://github.com/cloudflare/cloudflared/releases/download/2026.9.1/cloudflared-linux-$A" -o /usr/local/bin/cloudflared && chmod +x /usr/local/bin/cloudflared && rm -rf /var/lib/apt/lists/*) || echo "cloudflared not installed"
 COPY engine/requirements.txt /app/engine-requirements.txt
 RUN pip install --no-cache-dir -r engine-requirements.txt
 COPY engine/server /app/engine/server

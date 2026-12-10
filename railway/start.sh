@@ -16,8 +16,13 @@ if [ "$(id -u)" = "0" ] && [ -z "$HERMIT_DROPPED" ]; then
   exec setpriv --reuid="$RUN_AS" --regid="$RUN_AS" --init-groups "$APP_ROOT/start.sh"
 fi
 export HOME="$HERMIT_DATA/home"       # the Claude login lives here, on the volume, so it survives a restart
+# The owner's Mac over a Cloudflare Tunnel (free, protected by Cloudflare Access): Ollama appears here at 127.0.0.1:11434. Only when CF_OLLAMA_HOST, CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET are all set; Tailscale below is then skipped.
+if [ -n "$CF_OLLAMA_HOST" ] && [ -n "$CF_ACCESS_CLIENT_ID" ] && [ -n "$CF_ACCESS_CLIENT_SECRET" ] && command -v cloudflared >/dev/null 2>&1; then
+  ( while true; do cloudflared access tcp --hostname "$CF_OLLAMA_HOST" --url 127.0.0.1:11434 --service-token-id "$CF_ACCESS_CLIENT_ID" --service-token-secret "$CF_ACCESS_CLIENT_SECRET" 2>&1 | sed 's/^/cloudflared: /'; echo "cloudflared stopped, starting it again in 3 seconds" >&2; sleep 3; done ) &
+  export HERMIT_CF_LINK=1
+fi
 # The owner's Mac over Tailscale: the engine and Hermit Master find Ollama at 127.0.0.1:11434 as if it ran here. Only when TS_AUTHKEY and TS_OLLAMA_HOST are set.
-if { [ -n "$TS_AUTHKEY" ] || [ -n "$TS_OLLAMA_HOST" ]; } && command -v tailscaled >/dev/null 2>&1; then
+if [ -z "$HERMIT_CF_LINK" ] && { [ -n "$TS_AUTHKEY" ] || [ -n "$TS_OLLAMA_HOST" ]; } && command -v tailscaled >/dev/null 2>&1; then
   mkdir -p "$HERMIT_DATA/tailscale"
   ( while true; do TS_DEBUG_MTU="${TS_MTU:-1000}" tailscaled --tun=userspace-networking --socks5-server=127.0.0.1:1055 --state="$HERMIT_DATA/tailscale/state" --socket=/tmp/tailscaled.sock >/tmp/tailscaled.log 2>&1; sleep 3; done ) &
   # Packet size: TS_MTU (default 1000) because larger Tailscale packets are lost on Railway's network.
