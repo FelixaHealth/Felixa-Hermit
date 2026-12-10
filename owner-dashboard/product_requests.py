@@ -1,8 +1,9 @@
 """A client asks for a product (Phantom) it does not have yet.
 
 The Hermit app shows the Phantom tab pale for an organization without Phantom. The tab offers "Request access". Master e-mails the owner once per
-organization and product, until the owner switches the product on (or the request is cleared). The client never switches anything itself:
-the owner decides in Master (Engine folder of the organization), or a purchase does.
+organization and product, until the owner switches the product on (or the request is cleared). Asking switches nothing on:
+the owner decides in Master (Engine folder of the organization), or a purchase does, or the person types a code the owner gave them
+(the "Have a code?" box of the same page: POST /api/gate/products/code, licensing.redeem_product_code).
 """
 from __future__ import annotations
 import contextlib, threading, time

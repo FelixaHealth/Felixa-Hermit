@@ -746,6 +746,7 @@ def signup(h) -> None:
 
 
 REMOVAL_PER_DAY = 3
+PRODUCT_CODE_PER_DAY = 20          # tries of the code box on the Phantom page, per organisation and day (on top of the per-address limit)
 _ORG_HITS: dict = {}
 
 
@@ -821,6 +822,36 @@ def activate(h) -> None:
         store_audit(c, "app", "lic.activate_owner" if owner_org else "lic.activate", r["org_id"], None)
         _event(c, "activate", r["org_id"], f"A device was added to {st['org_name']} with " + ("the owner code." if owner_org else "a code."), None)
     return _reply(h, 200, {"token": token, **st})
+
+
+def redeem_product_code(h, org_id: str, who: str, product: str, code) -> tuple[int, dict]:
+    """A signed-in person of a Hermit organisation types a code on the Phantom page of the Hermit app. A valid code of that product (the 12 characters made for a request the master
+    approved) or the owner's own code switches Phantom on for their organisation, the same switch the master uses in the Engine folder (store.set_addon).
+    Returns (200, {"state": "ready"}), (404, {"error"}) for any code that does not open it (nothing says which part was wrong), or (429, {"error"}) when the tries run out.
+    Each switch uses up one use of the licence code; the owner's code is never used up. The licence behind a code must still work (in its trial or paid for): a suspended, removed or ended one opens nothing. The code itself is never written down.
+    Raises ValueError for a request that cannot be read."""
+    if product != "phantom":
+        raise ValueError("unknown product")                                      # Hermit is on for everybody: only Phantom is switched on with a code
+    if _too_many(h, "product_code", ACTIVATE_PER_HOUR) or _org_too_many("product_code:" + str(org_id), PRODUCT_CODE_PER_DAY):
+        return 429, {"error": "Too many tries. Try again later."}
+    if store.product_on(org_id, "phantom"):                                      # before the transaction: product_on opens its own connection
+        return 200, {"state": "ready"}                                           # it already has it: the code stays unused
+    code = _norm_code(code)
+    owner = _is_owner_code(code)
+    with _db(immediate=True) as c:
+        if not c.execute("SELECT 1 FROM orgs WHERE id=?", (org_id,)).fetchone():
+            raise ValueError("unknown organization")
+        if not owner:
+            r = c.execute("SELECT * FROM lic_codes WHERE code_hash=?", (_thash(code),)).fetchone() if len(code) == 12 else None
+            lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (r["org_id"],)).fetchone() if r else None
+            if not r or not lic or lic["product"] != "phantom" or r["uses"] >= r["max_uses"] or r["expires"] < _now() or compute(lic)[0] not in ("trial", "active"):
+                return 404, {"error": "This code is not valid"}                   # a Hermit code does not open Phantom, and neither does a code of a licence that is suspended, removed, over or not set up yet
+            c.execute("UPDATE lic_codes SET uses=uses+1 WHERE code_hash=?", (r["code_hash"],))
+        store.set_addon(org_id, "phantom", True, c)
+        name = c.execute("SELECT name FROM orgs WHERE id=?", (org_id,)).fetchone()["name"]
+        store_audit(c, who, "lic.product_code_owner" if owner else "lic.product_code", org_id, "phantom")
+        _event(c, "activate", org_id, f"Felixa Phantom was switched on for {name} with " + ("the owner code." if owner else "a code."), None)
+    return 200, {"state": "ready"}
 
 
 def deciphier_access(h) -> None:

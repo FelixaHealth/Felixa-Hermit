@@ -1,8 +1,8 @@
 """The Hermit app gateway: access code per organization, Pause/cap/trial, the owner's reader, only the pilot's routes, counting per organization, nothing shared between organizations."""
-import http.client, json, os, sys, tempfile, threading, time, unittest
+import http.client, itertools, json, os, sys, tempfile, threading, time, unittest, uuid
 os.environ.setdefault("HERMIT_DATA", tempfile.mkdtemp()); os.environ.setdefault("HERMIT_PORT", "0")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import auth, config, store, server, gateway, engine_connector, onboarding
+import auth, config, store, server, gateway, engine_connector, onboarding, licensing as L
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PW = "correct horse battery"; HOST = "app.test"
@@ -51,12 +51,12 @@ class T(unittest.TestCase):
         t = auth.new_token(); store.add_session(auth.token_hash(t), "gate-owner@example.com", 1); cls.owner = {"Cookie": "hermit_session=" + t}
     @classmethod
     def tearDownClass(cls):
-        cls.httpd.shutdown(); cls.eng.shutdown(); engine_connector.BASE = cls.old_base
+        cls.httpd.shutdown(); cls.eng.shutdown(); engine_connector.BASE = cls.old_base; L._HITS.clear(); L._ORG_HITS.clear()      # the tries counted here do not reach the next module
         for k, v in cls.old_env.items():
             if v is None: os.environ.pop(k, None)
             else: os.environ[k] = v
 
-    def setUp(self): SEEN.clear(); gateway.OWN.clear(); gateway.RECORDED.clear(); gateway.JOB_LABEL.clear(); auth._fails.clear(); gateway._FAILS.clear()
+    def setUp(self): SEEN.clear(); gateway.OWN.clear(); gateway.RECORDED.clear(); gateway.JOB_LABEL.clear(); auth._fails.clear(); gateway._FAILS.clear(); L._HITS.clear(); L._ORG_HITS.clear()
 
     def call(self, method, path, body=None, headers=None, host=HOST, raw=None):
         c = http.client.HTTPConnection("127.0.0.1", self.port)
@@ -128,6 +128,112 @@ class T(unittest.TestCase):
             self.assertEqual(self.call("POST", "/api/gate/products/request", {"product": "phantom"}, ck)[1]["state"], "ready")
             self.assertEqual(self.call("GET", "/api/gate/products")[0], 401)                                  # signed out: locked
         finally: mailout.send = real
+
+    # ---- the code box of the Phantom page: the 12 characters of an approved Phantom request (or the owner's own code) switch Phantom on for the signed-in organization at once
+    NET = itertools.count(1)
+
+    def phantom_code(self, product="phantom", max_uses=5):
+        """A licence organisation of that product with one code, made the way the master's approval makes it: (organisation id, code)."""
+        with L._db(immediate=True) as c:
+            lic = L._new_org(c, f"Lic {uuid.uuid4().hex[:8]}", "US", "Main", "lic-owner@example.com", "Ada Test", product=product)
+            code, _ = L._make_code(c, lic, max_uses=max_uses)
+        return lic, code
+
+    def code_row(self, code):
+        with L._db() as c: return dict(c.execute("SELECT * FROM lic_codes WHERE code_hash=?", (L._thash(code),)).fetchone())
+
+    def redeem(self, ck, code, headers=None, **extra):
+        """The code box. Every call comes from an address of its own unless the test names one, so the limit per address stays out of the way."""
+        n = next(self.NET); h = {"CF-Connecting-IP": f"10.{n // 250}.{n % 250}.7", **ck, **(headers or {})}
+        return self.call("POST", "/api/gate/products/code", {"product": "phantom", "code": code, **extra}, h)
+
+    def test_a_code_switches_phantom_on_for_the_organization_that_typed_it(self):
+        oid, code = self.org("Code Co"); other, _ = self.org("Other Co"); ck = self.signin(code); lic, pcode = self.phantom_code()
+        self.assertFalse(self.call("GET", "/api/gate/products", headers=ck)[1]["phantom"]); self.assertEqual(store.family_for(oid), "hermit")
+        s, d, _ = self.redeem(ck, pcode, org_id=other, org=other); self.assertEqual((s, d), (200, {"state": "ready"}))              # the organization comes from the sign-in, never from what the page sends
+        d = self.call("GET", "/api/gate/products", headers=ck)[1]; self.assertEqual((d["hermit"], d["phantom"], d["requested"]["phantom"]), (True, True, False))
+        self.assertEqual((store.family_for(oid), store.product_on(other, "phantom")), ("both", False))                              # Master now runs both engines for it, and for nobody else
+        self.assertEqual(self.code_row(pcode)["uses"], 1)
+        self.assertTrue(any(a["action"] == "lic.product_code" and a["organization"] == "Code Co" and a["target"] == "phantom" for a in store.audit_log(50)))
+        with L._db() as c: events = [dict(r) for r in c.execute("SELECT kind, text FROM lic_events WHERE org_id=?", (oid,))]
+        self.assertTrue(any("Phantom was switched on for Code Co with a code" in e["text"] for e in events))
+        self.assertNotIn(pcode, json.dumps([store.audit_log(200), events]))                                                         # the code itself is written down nowhere
+        oid2, code2 = self.org("Format Co"); ck2 = self.signin(code2); lic2, p2 = self.phantom_code()
+        spaced = " ".join([p2[:4], p2[4:8], p2[8:]]).lower(); self.assertEqual(self.redeem(ck2, spaced)[0], 200)                    # capitals, spaces and dashes do not matter
+        oid3, code3 = self.org("Dash Co"); ck3 = self.signin(code3); lic3, p3 = self.phantom_code(); self.assertEqual(self.redeem(ck3, f"{p3[:4]}-{p3[4:8]}-{p3[8:]}")[0], 200)
+
+    def test_a_code_with_one_use_opens_phantom_for_one_organization(self):
+        lic, once = self.phantom_code(max_uses=1); a, ac = self.org("First Co"); b, bc = self.org("Second Co"); ka, kb = self.signin(ac), self.signin(bc)
+        self.assertEqual(self.redeem(ka, once)[0], 200)
+        s, d, _ = self.redeem(kb, once); self.assertEqual((s, d["code"]), (404, "bad_code"))
+        self.assertEqual((store.product_on(a, "phantom"), store.product_on(b, "phantom"), self.code_row(once)["uses"]), (True, False, 1))
+        lic, race = self.phantom_code(max_uses=1); orgs = [self.org(f"Race Co {i}") for i in range(4)]; cks = [self.signin(c) for _, c in orgs]; out = []
+        ts = [threading.Thread(target=lambda k=k: out.append(self.redeem(k, race)[0])) for k in cks]
+        [t.start() for t in ts]; [t.join() for t in ts]
+        self.assertEqual(sorted(out), [200, 404, 404, 404])                                                                         # four organizations type it at the same moment: one gets it
+        self.assertEqual((self.code_row(race)["uses"], sum(store.product_on(o, "phantom") for o, _ in orgs)), (1, 1))
+
+    def test_a_code_that_does_not_open_phantom_changes_nothing(self):
+        oid, code = self.org("Wrong Co"); ck = self.signin(code); lic, pcode = self.phantom_code(); hlic, hcode = self.phantom_code("hermit")
+        ulic, used = self.phantom_code(max_uses=1); xlic, old = self.phantom_code(); slic, susp = self.phantom_code(); tlic, over = self.phantom_code(); rlic, gone = self.phantom_code()
+        with L._db(immediate=True) as c:
+            c.execute("UPDATE lic_codes SET uses=max_uses WHERE code_hash=?", (L._thash(used),))                                    # used up
+            c.execute("UPDATE lic_codes SET expires=? WHERE code_hash=?", (int(time.time()) - 10, L._thash(old)))                  # run out
+            c.execute("UPDATE licenses SET suspended=1 WHERE org_id=?", (slic,))                                                    # the owner suspended the licence behind it
+            c.execute("UPDATE licenses SET trial_ends=?, paid_until=NULL WHERE org_id=?", (int(time.time()) - 10, tlic))             # its trial is over
+            c.execute("UPDATE licenses SET removed=1 WHERE org_id=?", (rlic,))                                                      # the owner removed it
+        for bad in ("", "   ", "ABCDEFGHJKLM", pcode[:-1], pcode + "A", hcode, used, old, susp, over, gone, None, 123, ["x"], {"a": 1}):      # a Hermit code does not open Phantom; a used, old, suspended, ended or removed one does not open anything
+            s, d, _ = self.redeem(ck, bad); self.assertEqual((s, d["code"], d["message"]), (404, "bad_code", "This code is not valid"), repr(bad))
+        self.assertFalse(store.product_on(oid, "phantom"))
+        self.assertEqual([self.code_row(x)["uses"] for x in (pcode, hcode)], [0, 0])                                                # a wrong try uses nothing up
+        self.assertFalse([a for a in store.audit_log(50) if a["organization"] == "Wrong Co" and a["action"].startswith("lic.product_code")])
+
+    def test_a_code_of_a_paid_licence_works_after_its_trial(self):
+        oid, code = self.org("Paid Co"); ck = self.signin(code); lic, pcode = self.phantom_code()
+        with L._db(immediate=True) as c: c.execute("UPDATE licenses SET trial_ends=?, paid_until=? WHERE org_id=?", (int(time.time()) - 10, int(time.time()) + 86400, lic))
+        self.assertEqual(self.redeem(ck, pcode)[0], 200); self.assertTrue(store.product_on(oid, "phantom"))
+
+    def test_the_owners_own_code_switches_phantom_on_and_is_never_used_up(self):
+        old = os.environ.get("HERMIT_OWNER_CODE"); os.environ["HERMIT_OWNER_CODE"] = "owner-test-code-77"
+        try:
+            for name in ("Owner Co One", "Owner Co Two"):
+                oid, code = self.org(name); ck = self.signin(code)
+                s, d, _ = self.redeem(ck, "OWNER test code 77"); self.assertEqual((s, d["state"]), (200, "ready"))                  # typed with other capitals and spaces
+                self.assertTrue(store.product_on(oid, "phantom"))
+            self.assertTrue(any(a["action"] == "lic.product_code_owner" and a["organization"] == "Owner Co Two" for a in store.audit_log(50)))
+            oid3, code3 = self.org("Owner Co Three"); s, d, _ = self.redeem(self.signin(code3), "owner-test-code-78"); self.assertEqual((s, d["code"]), (404, "bad_code"))      # one character off
+            self.assertFalse(store.product_on(oid3, "phantom"))
+        finally:
+            if old is None: os.environ.pop("HERMIT_OWNER_CODE", None)
+            else: os.environ["HERMIT_OWNER_CODE"] = old
+        oid4, code4 = self.org("Owner Co Four"); self.assertEqual(self.redeem(self.signin(code4), "owner-test-code-77")[0], 404)         # with no owner code set the same words open nothing
+
+    def test_an_organization_that_has_phantom_keeps_its_code(self):
+        oid, code = self.org("Has Co"); ck = self.signin(code); lic, pcode = self.phantom_code(); store.set_addon(oid, "phantom", True)
+        s, d, _ = self.redeem(ck, pcode); self.assertEqual((s, d), (200, {"state": "ready"}))
+        tid, tcode = self.org("Trial Co", status="Trial"); s, d, _ = self.redeem(self.signin(tcode), pcode); self.assertEqual((s, d), (200, {"state": "ready"}))      # a trial that has not ended has every product
+        self.assertEqual(self.code_row(pcode)["uses"], 0)                                                                           # the code stays for the next organization
+
+    def test_the_code_box_needs_a_signed_in_organization_and_a_known_product(self):
+        oid, code = self.org("Door Co"); ck = self.signin(code); lic, pcode = self.phantom_code()
+        s, d, _ = self.call("POST", "/api/gate/products/code", {"product": "phantom", "code": pcode}); self.assertEqual((s, d["code"]), (401, "locked"))
+        for product in ("nonsense", "hermit", "", None): self.assertEqual(self.redeem(ck, pcode, product=product)[0], 400, product)
+        for raw in (b"not json", b"[1]", b'"text"'): self.assertEqual(self.call("POST", "/api/gate/products/code", raw=raw, headers=ck)[0], 400, raw)       # a body that is not an object is a plain 400
+        self.assertEqual(self.call("GET", "/api/gate/products/code", headers=ck)[0], 404)                                           # only a POST is a code
+        self.assertEqual((store.product_on(oid, "phantom"), self.code_row(pcode)["uses"]), (False, 0))
+
+    def test_the_code_box_counts_its_tries_per_address_and_per_organization(self):
+        oid, code = self.org("Count Co"); ck = self.signin(code); lic, pcode = self.phantom_code(); here = {"CF-Connecting-IP": "203.0.113.40"}
+        for i in range(L.ACTIVATE_PER_HOUR): self.assertEqual(self.redeem(ck, "WRONGWRONG12", here)[0], 404)
+        s, d, _ = self.redeem(ck, pcode, here); self.assertEqual((s, d["code"]), (429, "too_many"))                                 # an address that guessed ten times is not let in with the right code
+        self.assertFalse(store.product_on(oid, "phantom"))
+        self.assertEqual(self.redeem(ck, pcode)[0], 200)                                                                            # another address is not locked
+        oid2, code2 = self.org("Day Co"); ck2 = self.signin(code2); lic2, p2 = self.phantom_code(); keep = L.PRODUCT_CODE_PER_DAY; L.PRODUCT_CODE_PER_DAY = 3
+        try:
+            for i in range(3): self.assertEqual(self.redeem(ck2, "WRONGWRONG12")[0], 404)                                          # three addresses, one organization
+            s, d, _ = self.redeem(ck2, p2); self.assertEqual((s, d["code"]), (429, "too_many"))
+            self.assertFalse(store.product_on(oid2, "phantom"))
+        finally: L.PRODUCT_CODE_PER_DAY = keep
 
     # ---- Master assigns the engines (the client never chooses): everything the organization owns, where the engine computer can run it
     def start(self, code, ask=None):
