@@ -113,6 +113,39 @@
     "help": "A threat or plan to hurt someone, a weapon, self-harm, or grooming or exploiting a child. A human must look now. Tap every such message."
    },
    "draft_definition_ref": null
+  },
+  {
+   "key": "empathy",
+   "name": "Empathy",
+   "kind": "message_flag",
+   "prompt_line_live": null,
+   "game": {
+    "question": "Where does someone show care or understanding?",
+    "help": "A message that notices another person's feelings, supports them or answers them kindly. Tap every such message, or none if there is none. This teaches both Hermit and Phantom."
+   },
+   "draft_definition_ref": null
+  },
+  {
+   "key": "conflict",
+   "name": "Conflict",
+   "kind": "message_flag",
+   "prompt_line_live": null,
+   "game": {
+    "question": "Where do people openly oppose or blame each other?",
+    "help": "Open disagreement, a dispute, blame (\"you never listen\", \"that is not true\"). Tap every such message, or none. This teaches both Hermit and Phantom."
+   },
+   "draft_definition_ref": null
+  },
+  {
+   "key": "passive",
+   "name": "Passive-aggressive",
+   "kind": "message_flag",
+   "prompt_line_live": null,
+   "game": {
+    "question": "Where is there a dig?",
+    "help": "Sarcasm or a sly remark with no open hostility (\"sure, great job\"). Tap every such message, or none. This teaches both Hermit and Phantom."
+   },
+   "draft_definition_ref": null
   }
  ],
  "marks_prompt": {
@@ -212,5 +245,5 @@
   "Does rough talk between friends who keep laughing count as banter?"
  ],
  "open_questions_source": "owner-dashboard/web/teach_lab.js (Study tab), docs/MARKS_DEFINITIONS_v2_DRAFT.md",
- "not_in_this_branch": "Empathy, conflict and passive-aggression questions exist in Teach Play on branch main only; they enter the taxonomy when main's Play is merged and the owner approves."
+ "not_in_this_branch": "The live training prompt (marks_task.SYSTEM) has no line for Empathy, Conflict or Passive-aggressive yet: they are asked in Teach Play (shared judgements for Hermit and Phantom) and imported here without a prompt line. They are imported, not approved by the owner."
 }
