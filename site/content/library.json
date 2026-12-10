@@ -1,9 +1,9 @@
 [
  {
   "kind": "research",
-  "title": "Human–AI Agreement in Online Emotional Tone Assessment",
-  "summary": "Our calibration study: four trained raters and an AI system scored 209 comments on 13 attributes. Strong agreement (r = .93), plus an honest list of where humans must stay in the loop.",
-  "meta": "Research paper, PDF",
+  "title": "Human–AI Agreement in Online Emotional Tone Assessment: A Preliminary Calibration Study",
+  "summary": "Our calibration study: four trained raters and an AI system scored 209 comments on 13 attributes. Strong agreement (r = .93), plus an honest list of where humans must stay in the loop. Published in the Annual Review of CyberTherapy and Telemedicine, vol. 24 (2026), pp. 307–313.",
+  "meta": "Peer-reviewed article, PDF",
   "status": "ready",
   "file": "/assets/library/Human-AI-Agreement-in-Online-Emotional-Tone-Assessment.pdf",
   "cat": "research"
@@ -38,8 +38,8 @@
  {
   "kind": "research",
   "title": "Proactive Moderation of Toxicity in Online Gaming: A Narrative Review",
-  "summary": "A review of academic and industry literature. Current proactive moderation strategies fall into four categories, guided by four connected themes. Co-authored with researchers at Tampere University and the University of Agder.",
-  "meta": "Research paper, PDF",
+  "summary": "A review of academic and industry literature. Current proactive moderation strategies fall into four categories, guided by four connected themes. Co-authored with researchers at Tampere University and the University of Agder. Published in the Annual Review of CyberTherapy and Telemedicine, vol. 24 (2026), pp. 243–249.",
+  "meta": "Peer-reviewed article, PDF",
   "status": "ready",
   "file": "/assets/library/Proactive-Moderation-of-Toxicity-in-Online-Gaming.pdf",
   "cat": "research"
