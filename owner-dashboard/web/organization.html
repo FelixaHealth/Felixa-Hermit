@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="icons/master-v2-tab-64.png"><meta name="theme-color" content="#070605"><title>Organization · Felixa Master</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="master.css?v=3"><link rel="stylesheet" href="sidemenu.css?v=14"><script src="sidemenu.js?v=14" defer></script></head>
+<body class="master">
+<header>
+ <div class="brandm"><img src="master-dial.png" alt="" width="42" height="42"><div><span>Felixa</span><b>Master</b></div></div>
+</header>
+<main class="orgpage">
+ <p id="om" class="notice" role="status" hidden></p>
+ <section id="ohead" class="card ohead" hidden></section>
+ <nav id="otabs" class="otabs" role="tablist" aria-label="Folders of this organization" hidden>
+  <button role="tab" id="t-products" data-f="products" aria-controls="f-products">Products</button>
+  <button role="tab" id="t-time" data-f="time" aria-controls="f-time">Time and volume</button>
+  <button role="tab" id="t-engines" data-f="engines" aria-controls="f-engines">Engines</button>
+  <button role="tab" id="t-keys" data-f="keys" aria-controls="f-keys">Keys</button>
+  <button role="tab" id="t-payments" data-f="payments" aria-controls="f-payments">Payments</button>
+ </nav>
+ <section id="f-products" class="card ofolder" role="tabpanel" aria-labelledby="t-products" hidden></section>
+ <section id="f-time" class="card ofolder" role="tabpanel" aria-labelledby="t-time" hidden></section>
+ <section id="f-engines" class="card ofolder" role="tabpanel" aria-labelledby="t-engines" hidden></section>
+ <section id="f-keys" class="card ofolder" role="tabpanel" aria-labelledby="t-keys" hidden></section>
+ <section id="f-payments" class="card ofolder" role="tabpanel" aria-labelledby="t-payments" hidden></section>
+</main>
+<script src="orgmenu.js"></script><script src="organization.js"></script></body></html>
