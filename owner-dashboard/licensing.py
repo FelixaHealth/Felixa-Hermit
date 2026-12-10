@@ -14,6 +14,7 @@ import mail_html
 
 log = logging.getLogger("hermit")
 DAY = 86400
+DEC_TRIAL_DAYS, DEC_PAID_DAYS = 14, 31      # Decipher: free days from the first download of an organisation; days one recorded purchase (store.record_purchase) pays for
 WINDOWS = (("week", 7), ("month", 30), ("year", 365))
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 CODE_DAYS = 14
@@ -72,6 +73,7 @@ CREATE TABLE IF NOT EXISTS lic_ledger(id INTEGER PRIMARY KEY, org_id TEXT NOT NU
     amount_cents INTEGER NOT NULL CHECK(amount_cents > 0), label TEXT NOT NULL, actor TEXT NOT NULL);
 CREATE TRIGGER IF NOT EXISTS lic_ledger_no_update BEFORE UPDATE ON lic_ledger BEGIN SELECT RAISE(ABORT, 'the ledger is append only'); END;
 CREATE TRIGGER IF NOT EXISTS lic_ledger_no_delete BEFORE DELETE ON lic_ledger BEGIN SELECT RAISE(ABORT, 'the ledger is append only'); END;
+CREATE TABLE IF NOT EXISTS dec_installs(token_hash TEXT PRIMARY KEY, org_id TEXT, owner INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL, last_seen INTEGER, revoked_at INTEGER);
 CREATE TABLE IF NOT EXISTS lic_codes(code_hash TEXT PRIMARY KEY, org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE, created INTEGER NOT NULL, expires INTEGER NOT NULL,
     max_uses INTEGER NOT NULL, uses INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS lic_requests(id TEXT PRIMARY KEY, ts INTEGER NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL, org_name TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
@@ -589,6 +591,8 @@ def get(h, p: str) -> None:
     if p == "/api/license/config":
         return _reply(h, 200, {"enabled": True, "self_signup": self_signup(), "trial_days": config.TRIAL_DAYS,
                                "terms_note": "Trial and paid use are set by Felixa."})
+    if p == "/api/license/deciphier/status":
+        return deciphier_status(h)
     if p == "/api/license/status":
         with _db(immediate=True) as c:
             r = _install(h, c)
@@ -799,19 +803,63 @@ def activate(h) -> None:
 
 
 def deciphier_access(h) -> None:
-    """May this visitor download Deciphier? Yes for a valid, unexpired licence code (not used up by asking), or for the owner's own code from HERMIT_OWNER_CODE
-    (set in the environment only; unset = off). A wrong guess counts toward the same hourly limit as activation."""
+    """May this visitor download Decipher? Yes for a valid, unexpired licence code (not used up by asking), for the Hermit token of a new trial organisation, or for the owner's own
+    code from HERMIT_OWNER_CODE (environment only; unset = off). The answer carries a Decipher token that the downloaded script sends back to GET /api/license/deciphier/status.
+    The 14 free days run from the first download of an organisation; a later download does not start them again. A wrong guess counts toward the hourly activation limit."""
     if _too_many(h, "activate", ACTIVATE_PER_HOUR):
         return _fail(h, 429, "Too many tries. Try again later.")
-    code = _norm_code(_body(h).get("code"))
-    ok = _is_owner_code(code)
-    if not ok and len(code) == 12:
-        with _db() as c:
+    b = _body(h)
+    code = _norm_code(b.get("code"))
+    org_id, owner = None, False
+    with _db(immediate=True) as c:
+        if _is_owner_code(code):
+            owner = True
+        elif len(code) == 12:
             r = c.execute("SELECT * FROM lic_codes WHERE code_hash=?", (_thash(code),)).fetchone()
-            ok = bool(r) and r["uses"] < r["max_uses"] and r["expires"] >= _now()
-    if not ok:
-        return _fail(h, 404, "This code is not valid")
-    return _reply(h, 200, {"ok": True})
+            if r and r["uses"] < r["max_uses"] and r["expires"] >= _now():
+                org_id = r["org_id"]
+        elif isinstance(b.get("hermit_token"), str) and 20 <= len(b["hermit_token"]) <= 200:
+            r = c.execute("SELECT * FROM lic_installs WHERE token_hash=? AND revoked_at IS NULL", (_thash(b["hermit_token"].strip()),)).fetchone()
+            if r:
+                org_id = r["org_id"]
+        if not owner and not org_id:
+            return _fail(h, 404, "This code is not valid")
+        now = _now()
+        first = None if owner else c.execute("SELECT MIN(created) m FROM dec_installs WHERE org_id=? AND owner=0", (org_id,)).fetchone()["m"]
+        t = secrets.token_urlsafe(24)
+        c.execute("INSERT INTO dec_installs(token_hash, org_id, owner, created, last_seen) VALUES(?,?,?,?,?)", (_thash(t), org_id, 1 if owner else 0, now, now))
+        if not owner:
+            _event(c, "set", org_id, "Decipher downloaded." + (" The 14 free days started now." if first is None else " The 14 free days run from the first download."))
+    return _reply(h, 200, {"ok": True, "token": t, "owner": owner, "trial_days": DEC_TRIAL_DAYS,
+                           "trial_ends": None if owner else (first or now) + DEC_TRIAL_DAYS * DAY})
+
+
+def deciphier_status(h) -> None:
+    """What the Decipher script asks before it runs: {allowed, state: trial | paid | expired | owner, trial_ends, paid_until, days_left}. Allowed inside the 14 days from the
+    first download of the organisation, or inside DEC_PAID_DAYS of its latest recorded Decipher purchase (Master > organisation > purchase)."""
+    a = h.headers.get("Authorization") or ""
+    if not a.startswith("Bearer ") or not 20 <= len(a) <= 200:
+        return _fail(h, 401, "Not allowed")
+    th = _thash(a[7:].strip())
+    with _db(immediate=True) as c:
+        r = c.execute("SELECT * FROM dec_installs WHERE token_hash=? AND revoked_at IS NULL", (th,)).fetchone()
+        if not r:
+            return _fail(h, 401, "Not allowed")
+        now = _now()
+        c.execute("UPDATE dec_installs SET last_seen=? WHERE token_hash=?", (now, th))
+        if r["owner"]:
+            return _reply(h, 200, {"allowed": True, "state": "owner", "trial_ends": None, "paid_until": None, "days_left": None})
+        first = c.execute("SELECT MIN(created) m FROM dec_installs WHERE org_id=? AND owner=0", (r["org_id"],)).fetchone()["m"]
+        trial_ends = first + DEC_TRIAL_DAYS * DAY
+        last_buy = c.execute("SELECT MAX(ts) m FROM purchases WHERE org_id=? AND kind='deciphier'", (r["org_id"],)).fetchone()["m"]
+        paid_until = last_buy + DEC_PAID_DAYS * DAY if last_buy else None
+    if paid_until and now < paid_until:
+        state, end = "paid", paid_until
+    elif now < trial_ends:
+        state, end = "trial", trial_ends
+    else:
+        state, end = "expired", max(trial_ends, paid_until or 0)
+    return _reply(h, 200, {"allowed": state != "expired", "state": state, "trial_ends": trial_ends, "paid_until": paid_until, "days_left": max(0, math.ceil((end - now) / DAY)) if state != "expired" else 0})
 
 
 def use(h) -> None:

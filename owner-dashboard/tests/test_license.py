@@ -407,13 +407,17 @@ class Codes(Base):
         with L._db() as c: c.execute("UPDATE lic_codes SET expires=? WHERE code_hash=?", (int(time.time()) - 1, L._thash(old)))
         s, e2, _ = self.call("POST", "/api/license/activate", {"code": old}); self.assertEqual(s, 404); self.assertEqual(e1, self.call("POST", "/api/license/activate", {"code": "ZZZZZZZZZZZZ"})[1]); self.assertEqual(e1, e2)
 
+    def dstatus(self, token):
+        return self.call("GET", "/api/license/deciphier/status", headers={"Authorization": "Bearer " + token})
+
     def test_deciphier_access_takes_a_licence_code_or_the_owner_code(self):
         d = self.signup(); code = self.make(d["org_id"], max_uses=1)["code"]
         for _ in range(2): self.assertEqual(self.call("POST", "/api/license/deciphier", {"code": code})[0], 200)      # asking does not use the code up
         self.assertEqual(self.call("POST", "/api/license/deciphier", {"code": "1111"})[0], 404)                     # off until HERMIT_OWNER_CODE is set
         os.environ["HERMIT_OWNER_CODE"] = "1111"
         try:
-            self.assertEqual(self.call("POST", "/api/license/deciphier", {"code": "1111"})[0], 200)
+            s, r, _ = self.call("POST", "/api/license/deciphier", {"code": "1111"}); self.assertEqual(s, 200); self.assertTrue(r["owner"])
+            self.assertEqual(self.dstatus(r["token"])[1]["state"], "owner")
             self.assertEqual(self.call("POST", "/api/license/deciphier", {"code": "2222"})[0], 404)
         finally: os.environ.pop("HERMIT_OWNER_CODE", None)
 
@@ -469,6 +473,26 @@ class Codes(Base):
         self.owner_code()
         for route in ("activate", "deciphier"):
             self.assertEqual(self.call("POST", "/api/license/" + route, {"code": "11É1"})[0], 404, route)           # hmac.compare_digest raises on such text
+
+    def test_deciphier_runs_14_days_from_the_first_download_then_stops_until_a_purchase(self):
+        d = self.signup(); code = self.make(d["org_id"])["code"]
+        s, r, _ = self.call("POST", "/api/license/deciphier", {"code": code}); self.assertEqual(s, 200)
+        self.assertAlmostEqual(r["trial_ends"], time.time() + 14 * DAY, delta=10)
+        s, st, _ = self.dstatus(r["token"]); self.assertEqual((s, st["allowed"], st["state"], st["days_left"]), (200, True, "trial", 14))
+        again = self.call("POST", "/api/license/deciphier", {"code": code})[1]                                          # a later download does not restart the 14 days
+        self.assertEqual(again["trial_ends"], r["trial_ends"]); self.assertNotEqual(again["token"], r["token"])
+        real = L._now; L._now = lambda: real() + 15 * DAY
+        try:
+            st = self.dstatus(r["token"])[1]; self.assertEqual((st["allowed"], st["state"]), (False, "expired"))
+            import store as ST; ST.record_purchase(d["org_id"], "deciphier", 1, 899, "test")                           # the owner records a purchase
+            st = self.dstatus(r["token"])[1]; self.assertEqual((st["allowed"], st["state"]), (True, "paid"))
+        finally: L._now = real
+
+    def test_deciphier_token_from_a_new_trial_and_a_bad_token(self):
+        d = self.signup()
+        s, r, _ = self.call("POST", "/api/license/deciphier", {"hermit_token": d["token"]}); self.assertEqual(s, 200)
+        self.assertEqual(self.dstatus(r["token"])[1]["state"], "trial")
+        self.assertEqual(self.dstatus("x" * 30)[0], 401); self.assertEqual(self.call("POST", "/api/license/deciphier", {"hermit_token": "y" * 30})[0], 404)
 
     def test_max_uses_is_counted(self):
         org = self.signup()["org_id"]; code = self.make(org, max_uses=2)["code"]
