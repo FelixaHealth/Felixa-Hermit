@@ -731,11 +731,28 @@ def org_state(o):
     if o["status"] == "Trial" and o["trial_end"] and o["trial_end"] < int(time.time()): return "Expired"
     return o["status"]
 
+def licence_trial_over(org_id, c=None):
+    """True when the licence layer is on, the organization is still on a trial and its licence trial (14 days by default) has ended with nothing paid.
+    The app door (gateway) and the numbers route have their own, older trial clock; this makes the licence's clock count there too, so a self sign-up trial stops after its days everywhere.
+    An organization the owner set to Active is the owner's decision and is not touched."""
+    if not config.LICENSE: return False
+    try:
+        if c is None:
+            with db() as cc: return licence_trial_over(org_id, cc)
+        r = c.execute("SELECT trial_ends, paid_until, removed FROM licenses WHERE org_id=?", (org_id,)).fetchone()
+    except sqlite3.OperationalError:
+        return False                                          # no licence table yet: nothing to follow
+    if not r or r["trial_ends"] is None: return False
+    now = int(time.time())
+    return now > r["trial_ends"] and not (r["paid_until"] is not None and now <= r["paid_until"])
+
 def access(org_id):
     """None when the organization may sign in, send numbers and read chats. Otherwise the plain reason."""
-    with db() as c: o = c.execute("SELECT status, trial_end FROM orgs WHERE id=?", (str(org_id or ""),)).fetchone()
-    if not o: return None                      # an unknown organization is the route's own error, not a pause
-    st = org_state(o)
+    with db() as c:
+        o = c.execute("SELECT status, trial_end FROM orgs WHERE id=?", (str(org_id or ""),)).fetchone()
+        if not o: return None                      # an unknown organization is the route's own error, not a pause
+        st = org_state(o)
+        if st == "Trial" and licence_trial_over(str(org_id), c): st = "Expired"
     if st == "Paused": return "This organization is paused"
     if st == "Expired": return "The trial has ended"
     return None
