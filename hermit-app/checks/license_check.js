@@ -275,12 +275,11 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
     ok(/not valid, or it is used up/.test(await p2.locator('dialog#lc-setup .cb-msg').textContent()), 'a used-up code worked'); await p2.ctx.close();
   });
 
-  await step('ask for access: asks before sending, keeps waiting after a reload, approval fills the code in, then it joins', async () => {
+  await step('ask for access: one press sends the request, keeps waiting after a reload, approval fills the code in, then it joins', async () => {
     resetMaster(); const o = newOrg('Night Owls'); const p = await open(); await gom(p); const d = open1(p, 'lc-setup'); await d.waitFor({ timeout: 6000 });
-    await p.getByRole('button', { name: /Ask for access/ }).click(); await p.getByLabel('Your name').fill('Ben Sample'); await p.getByLabel('Your e-mail').fill('ben@example.org'); await p.getByLabel('Organisation').fill('Night Owls'); await p.getByLabel('Note (optional)').fill('I coach the Tuesday group.');
-    await p.getByRole('button', { name: 'Continue' }).click(); ok(/Send your request/.test(await d.locator('.lc-ask').textContent())); eq(callsOf('request', 'POST').length, 0, 'sent before the question');
-    await p.getByRole('button', { name: 'No, go back' }).click(); eq(callsOf('request', 'POST').length, 0);
-    await p.getByRole('button', { name: 'Continue' }).click(); await p.getByRole('button', { name: 'Yes, send it' }).click(); await p.waitForSelector('text=Waiting for the Felixa team');
+    await p.getByRole('button', { name: /Ask for access/ }).click(); await p.getByRole('button', { name: 'Send my request' }).click(); ok(/Write your name/.test(await d.locator('.cb-msg').textContent()), 'an empty form was not explained'); eq(callsOf('request', 'POST').length, 0, 'an empty form was sent'); await p.getByLabel('Your name').fill('Ben Sample'); await p.getByLabel('Your e-mail').fill('ben@example.org'); await p.getByLabel('Organisation').fill('Night Owls'); await p.getByLabel('Note (optional)').fill('I coach the Tuesday group.');
+    eq(await d.locator('.lc-ask').count(), 0, 'a question box stands before the button');
+    await p.getByRole('button', { name: 'Send my request' }).click(); await p.waitForSelector('text=Waiting for the Felixa team'); eq(callsOf('request', 'POST').length, 1, 'one press must send exactly one request');
     const rq = callsOf('request', 'POST')[0]; eq(rq.body, { name: 'Ben Sample', email: 'ben@example.org', org_name: 'Night Owls', note: 'I coach the Tuesday group.' });
     ok((await stored(p)).req && (await stored(p)).req.id, 'the request was not kept');
     await p.reload(); await p.waitForTimeout(900); await p.waitForSelector('text=Waiting for the Felixa team'); ok(/ben@example\.org/.test(await p.locator('dialog#lc-setup').textContent()), 'the waiting window forgot the request');
@@ -293,7 +292,7 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
 
   await step('ask for access: a denial is said, the request can be cancelled after a question, an unknown request is dropped', async () => {
     resetMaster(); newOrg('Night Owls'); const p = await open(); await gom(p); await open1(p, 'lc-setup').waitFor({ timeout: 6000 });
-    const ask = async () => { await p.getByRole('button', { name: /Ask for access/ }).click(); await p.getByLabel('Your name').fill('Ben'); await p.getByLabel('Your e-mail').fill('ben@example.org'); await p.getByLabel('Organisation').fill('Night Owls'); await p.getByRole('button', { name: 'Continue' }).click(); await p.getByRole('button', { name: 'Yes, send it' }).click(); await p.waitForSelector('text=Waiting for the Felixa team'); };
+    const ask = async () => { await p.getByRole('button', { name: /Ask for access/ }).click(); await p.getByLabel('Your name').fill('Ben'); await p.getByLabel('Your e-mail').fill('ben@example.org'); await p.getByLabel('Organisation').fill('Night Owls'); await p.getByRole('button', { name: 'Send my request' }).click(); await p.waitForSelector('text=Waiting for the Felixa team'); };
     await ask(); Object.values(M.reqs)[0].status = 'denied'; await p.getByRole('button', { name: 'Check now' }).click(); await p.waitForSelector('text=did not approve'); ok(!(await stored(p)) || !(await stored(p)).req, 'denied request kept');
     await ask(); await p.getByRole('button', { name: 'Cancel the request' }).click(); ok(/Cancel your request\?/.test(await p.locator('dialog#lc-setup .lc-ask').textContent()), 'no question before cancelling');
     await p.getByRole('button', { name: 'No, keep waiting' }).click(); ok((await stored(p)).req, 'kept request lost after "No"'); await p.getByRole('button', { name: 'Cancel the request' }).click(); await p.getByRole('button', { name: 'Yes, cancel it' }).click();

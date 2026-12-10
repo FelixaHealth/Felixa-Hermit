@@ -34,7 +34,7 @@ class Approve(Gate):
         self.assertEqual((o["price_cents"], o["price_period"], o["currency"], o["pay_note"]), (4900, "month", "EUR", "Invoice by e-mail"))
         self.assertFalse(o["features"]["live"]); self.assertFalse(o["features"]["predictive"]); self.assertTrue(o["features"]["analysis"])
         m = self.mails(body["email"]); self.assertEqual(len(m), 1); self.assertIn(a["code"], m[0]["body"])
-        self.assertNotIn("Hermit engine", m[0]["body"]); self.assertIn("all except Live", m[0]["body"]); self.assertIn("Predictive forecast", m[0]["body"]); self.assertIn("Trial until", m[0]["body"]); self.assertIn("49.00 EUR per month", m[0]["body"])
+        self.assertNotIn("Hermit engine", m[0]["body"]); self.assertIn("Functions: all except Live (Radar, live sources), Predictive.", m[0]["body"]); self.assertIn("Trial until", m[0]["body"]); self.assertIn("49.00 EUR per month", m[0]["body"])
         p = self.poll(d); self.assertEqual((p["status"], p["code"]), ("approved", a["code"]))
         act = self.call("POST", "/api/license/activate", {"code": a["code"]})[1]
         self.assertEqual((act["engine"], act["state"]), ("engine", "trial")); self.assertFalse(act["features"]["live"]); self.assertEqual(act["limits"]["week"], 5)

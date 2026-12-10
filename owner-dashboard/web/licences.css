@@ -20,6 +20,7 @@ dialog#setupdlg h2{margin-top:0}
 @media(min-width:701px){dialog#setupdlg .grid label:first-child{grid-column:span 2}}
 
 #pricetable td{vertical-align:middle}#pricetable td.opt .muted{font-size:13px}#pricetable input[type=number],#pricetable select{width:100%;min-width:90px;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink)}#pricetable input[type=checkbox]{width:20px;height:20px}
+#pricetable tr.part td.opt{padding-left:34px;position:relative}#pricetable tr.part td.opt::before{content:"";position:absolute;left:16px;top:6px;bottom:6px;border-left:2px solid var(--line)}#pricetable tr.part.dim{opacity:.6}
 #sd-hint,#sd-asked{margin:6px 0}
 @media(max-width:700px){#pricetable thead{display:none}#pricetable tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}#pricetable td{border:0;padding:0}#pricetable td.opt{grid-column:1/-1}#pricetable td:nth-child(2){grid-column:1/-1}#pricetable input[type=checkbox]{width:24px;height:24px}#pricetable td:nth-child(2)::before{content:"Offered on the form ";font-size:14px;vertical-align:middle}#pricetable input[type=number],#pricetable select{min-height:44px}}
 .unlock{max-width:560px}.unlock strong{overflow-wrap:anywhere}

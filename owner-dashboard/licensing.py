@@ -31,27 +31,29 @@ FEATURE_LABELS = {"analysis": "New analysis", "upload": "Upload chats and screen
                   "tracks": "Track graphs", "highrisk": "High Risk", "pdf": "PDF reports"}
 # The options a person can ask for on a request form, per product (docs/REQUEST_OPTIONS_API.md). `teach` is never here: it is the owner's own switch, not something a customer picks.
 # kind "product" is a row that is not a switch: on the Hermit form Felixa Phantom is a product with its own request page and licence.
+# kind "part" is a row under a product row (PARTS): something the customer says they want from that product. It is a note for the owner, not a switch, and asking for a part asks for its product too.
+# The Hermit form lists only what the owner chose to offer (the short list below). The functions left off it (RETIRED) are still switches the owner can turn on when approving.
 CATALOGS = {
-    "hermit": (("analysis", "New analysis", "Read a chat and see how it moves. Part of every plan.", "function"),
-               ("upload", "Upload chats and screenshots", "Bring your own chats into Hermit.", "function"),
-               ("live", "Live (Radar, live sources)", "Watch a conversation while it happens.", "function"),
-               ("stage", "Stage chart and Profiles", "See each person's stage over time.", "function"),
-               ("escalation", "Escalation (FEM)", "Follow how a conversation heats up.", "function"),
-               ("toxic", "Toxic (TEM)", "Mark toxic moments and High Risk messages.", "function"),
-               ("deescalation", "De-escalation (DEM)", "See what calms a conversation down.", "function"),
-               ("patternmap", "Pattern Map", "A map of the patterns across chats.", "function"),
-               ("results", "Results and Insights", "Summaries of what a chat showed.", "function"),
-               ("predictive", "Predictive forecast", "A forecast of the next stretch of a chat.", "function"),
-               ("tension", "Tension layer", "A view of where tension builds.", "function"),
-               ("decipher", "Deciphier", "Plain-language reading of what a message means.", "function"),
-               ("chat", "Felixa Chat", "Talk through a chat with Felixa.", "function"),
-               ("phantom", "Felixa Phantom", "Reads a group chat and follows how it moves: who gets targeted, where the tone turns and what tends to come next, so a team can step in early.", "product")),
+    "hermit": (("escalation", "FEM", "Follow how a conversation heats up.", "function"),
+               ("toxic", "TEM", "Mark toxic moments and High Risk messages.", "function"),
+               ("deescalation", "DEM", "See what calms a conversation down.", "function"),
+               ("tension", "Tension", "A view of where tension builds.", "function"),
+               ("predictive", "Predictive", "A forecast of the next stretch of a chat.", "function"),
+               ("results", "Insights and Recommendations", "Summaries of what a chat showed.", "function"),
+               ("decipher", "Deciphier", "Mac app for downloading Messages.", "function"),
+               ("phantom", "Felixa Phantom", "Felixa Phantom monitors your community to keep people safe online.", "product"),
+               ("communityhealth", "Community health", "", "part"),
+               ("vibecheck", "Vibe check", "", "part"),
+               ("badges", "Badges", "", "part"),
+               ("alerts", "Alerts", "", "part")),
     "phantom": (("analysis", "New analysis", "Read a chat and see how it moves. Part of every plan.", "function"),
                 ("upload", "Upload chats", "Bring your own chat files into Phantom.", "function"),
                 ("tracks", "Track graphs", "Graphs that follow how a conversation moves, by message or by incident.", "function"),
                 ("highrisk", "High Risk", "Points to the most serious moments for a person to look at.", "function"),
                 ("pdf", "PDF reports", "Save the findings of a check as a PDF.", "function")),
 }
+PARTS = {"communityhealth": "phantom", "vibecheck": "phantom", "badges": "phantom", "alerts": "phantom"}      # a part -> the product row it sits under (letters only: the forms accept [a-z]{2,20})
+RETIRED = {"hermit": ("analysis", "upload", "live", "stage", "patternmap", "chat")}                           # on the Hermit form before the short list; a form opened earlier may still send them, so they are ignored, not an error
 CATALOG = CATALOGS["hermit"]                                    # kept for the Hermit callers and tests
 CATALOG_KEYS = tuple(k for k, _, _, _ in CATALOG)
 PERIOD_WORDS = {"month": "per month", "year": "per year", "once": "one time", "days60": "every 60 days", "days90": "every 90 days", "months6": "every 6 months"}
@@ -201,7 +203,8 @@ def default_engine(c=None, product: str = "hermit") -> str:
 
 # ---- the options catalogue and the price list (docs/REQUEST_OPTIONS_API.md). The owner sets the prices; a fresh master has none and every option reads "Included".
 def catalog(c, product: str = "hermit") -> dict:
-    """{"currency", "items": [{key,label,description,kind,offered,price_cents,period}, ...]} for every catalogue item of one product. price_cents is None (and period None) when the option is included."""
+    """{"currency", "items": [{key,label,description,kind,parent,offered,price_cents,period}, ...]} for every catalogue item of one product. price_cents is None (and period None) when the option is included.
+    parent is the product row a part sits under (PARTS), None for every other item."""
     product = product_of(product)
     r = c.execute("SELECT value FROM lic_settings WHERE key=?", (_skey("options_catalog", product),)).fetchone()
     try:
@@ -217,8 +220,14 @@ def catalog(c, product: str = "hermit") -> dict:
         price, period = it.get("price_cents"), it.get("period")
         if key == "analysis" or isinstance(price, bool) or not isinstance(price, int) or price <= 0 or period not in PERIODS:
             price, period = None, None
-        items.append({"key": key, "label": label, "description": desc, "kind": kind, "offered": key == "analysis" or it.get("offered", True) is not False, "price_cents": price, "period": period})
+        items.append({"key": key, "label": label, "description": desc, "kind": kind, "parent": PARTS.get(key), "offered": key == "analysis" or it.get("offered", True) is not False, "price_cents": price, "period": period})
     return {"currency": cur, "items": items}
+
+
+def _shown(cat: dict) -> list:
+    """The items of a catalogue the request form shows: the offered ones, and a part only while the product row it sits under is offered too. `offered` itself stays the owner's own setting."""
+    on = {it["key"] for it in cat["items"] if it["offered"]}
+    return [it for it in cat["items"] if it["key"] in on and (not it.get("parent") or it["parent"] in on)]
 
 
 def _save_catalog(c, me: str, b: dict) -> dict:
@@ -286,25 +295,33 @@ def _price_hint(c, keys, product: str = "hermit") -> dict:
 
 
 def _asked_for(c, keys, product: str = "hermit") -> str:
-    """The options a request chose, as the owner reads them: labels, with the price-list total when something has a price."""
+    """The options a request chose, as the owner reads them: labels, with the price-list total when something has a price. A part is read with its product: Felixa Phantom (Community health, Alerts)."""
     labels = {k: lab for k, lab, _, _ in CATALOGS[product_of(product)]}
-    txt = ", ".join(labels[k] for k in keys if k in labels)
+    names = []
+    for k in keys:
+        if k in labels and k not in PARTS:
+            mine = [lab for p, lab in labels.items() if PARTS.get(p) == k and p in keys]      # in the order of the form, whatever order they were ticked in
+            names.append(labels[k] + (" (" + ", ".join(mine) + ")" if mine else ""))
+    txt = ", ".join(names)
     h = _price_hint(c, keys, product)
     if txt and h["price_hint_cents"] is not None:
         txt += f" (price list total {_money(h['price_hint_cents'], h['price_hint_currency'])}" + (f" {PERIOD_WORDS[h['price_hint_period']]}" if h["price_hint_period"] else ", mixed periods") + ")"
     return txt
 
 
-def _request_options(v, cat: dict) -> list | None:
-    """The `options` of a request: a list of offered catalogue keys. None when it is wrong. `analysis` is part of every plan and is dropped."""
+def _request_options(v, cat: dict, product: str = "hermit") -> list | None:
+    """The `options` of a request: a list of offered catalogue keys. None when it is wrong. `analysis` is part of every plan and is dropped, and so are the functions that left the form (RETIRED: a form that was
+    open before the change may still send them). A part brings its product row with it: asking for Vibe check asks for Felixa Phantom."""
     if v is None:
         return []
     if not isinstance(v, list) or len(v) > 20 or any(not isinstance(k, str) for k in v) or len(set(v)) != len(v):
         return None
-    offered = {it["key"] for it in cat["items"] if it["offered"]}
-    if any(k not in offered for k in v):
+    gone = {"analysis", *RETIRED.get(product_of(product), ())}
+    keys = [k for k in v if k not in gone]
+    offered = {it["key"] for it in _shown(cat)}
+    if any(k not in offered for k in keys):
         return None
-    return [k for k in v if k != "analysis"]
+    return keys + [p for p in dict.fromkeys(PARTS[k] for k in keys if k in PARTS) if p not in keys]
 
 
 def features_of(lic) -> dict:
@@ -625,8 +642,20 @@ def get(h, p: str) -> None:
             return _fail(h, 400, "Unknown product")
         with _db() as c:
             cat = catalog(c, prod)
-        return _reply(h, 200, {"currency": cat["currency"], "items": [{"key": it["key"], "label": it["label"], "description": it["description"], "kind": it["kind"],
-                                                                         "included": it["price_cents"] is None, "price_cents": it["price_cents"], "period": it["period"]} for it in cat["items"] if it["offered"]]})
+        shown = _shown(cat)
+
+        def pub(it: dict) -> dict:
+            return {"key": it["key"], "label": it["label"], "description": it["description"], "kind": it["kind"], "included": it["price_cents"] is None, "price_cents": it["price_cents"], "period": it["period"]}
+        rows = []
+        for it in shown:
+            if it.get("parent"):
+                continue
+            row = pub(it)
+            parts = [pub(x) for x in shown if x.get("parent") == it["key"]]
+            if parts:
+                row["parts"] = parts                  # the dropdown under a product row: the customer ticks what they want from it
+            rows.append(row)
+        return _reply(h, 200, {"currency": cat["currency"], "items": rows})
     m = re.fullmatch(r"/api/license/request/([A-Za-z0-9-]{4,40})", p)
     if m:
         return poll_request(h, m.group(1))
@@ -909,7 +938,7 @@ def request_access(h) -> None:
         return _fail(h, 400, "Unknown product")
     secret = secrets.token_urlsafe(16)
     with _db(immediate=True) as c:
-        opts = _request_options(b.get("options"), catalog(c, product))
+        opts = _request_options(b.get("options"), catalog(c, product), product)
         if opts is None:
             return _fail(h, 400, "options must be a list of up to 20 different options from the request form")
         rid = "REQ-" + "".join(secrets.choice(CODE_ALPHABET) for _ in range(6))
@@ -1065,7 +1094,7 @@ def admin_get(h, p: str) -> None:
             for r in rows:
                 d = dict(r)
                 d["product"] = product_of(d["product"])
-                ck = {k for k, _, _, _ in CATALOGS[d["product"]]}
+                ck = {k for k, _, _, _ in CATALOGS[d["product"]]} | set(RETIRED.get(d["product"], ()))
                 try:
                     d["options"] = [k for k in json.loads(d["options"] or "[]") if k in ck]
                 except ValueError:

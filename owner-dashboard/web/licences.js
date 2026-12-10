@@ -17,6 +17,14 @@ const PERWORD = { month: 'per month', year: 'per year', once: 'one time', days60
 const PLANWORD = { trial: 'Trial', days30: 'Billing every 30 days', days60: 'Billing every 60 days', days90: 'Billing every 90 days', months6: 'Billing every 6 months', year: 'Billing every year', once: 'One time use (1 analysis, valid 30 days)' };
 const PLANDAYS = { days30: 30, days60: 60, days90: 90, months6: 182, year: 365, once: 30 }, PLANPER = { days30: 'month', days60: 'days60', days90: 'days90', months6: 'months6', year: 'year', once: 'once' };
 const optLabel = (k, p) => (priceOf(p).items.find(i => i.key === k) || {}).label || FLABEL[k] || k;
+// What a request asked for, as words. A part (Community health, Vibe check ...) reads with the product row it sits under, the way the master writes it in its own mail: Felixa Phantom (Community health, Alerts).
+function askedNames(keys, p) {
+  const items = priceOf(p).items, parentOf = k => (items.find(i => i.key === k) || {}).parent || null;
+  return keys.filter(k => !parentOf(k) || !keys.includes(parentOf(k))).map(k => {
+    const mine = items.filter(i => i.parent === k && keys.includes(i.key)).map(i => i.label);
+    return optLabel(k, p) + (mine.length ? ' (' + mine.join(', ') + ')' : '');
+  });
+}
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const day = s => s ? new Date(s * 1000).toISOString().slice(0, 10) : '';
 const endOfDay = v => v ? Math.floor(Date.parse(v + 'T23:59:59Z') / 1000) : null;
@@ -105,10 +113,17 @@ function hintText(r) { return r.price_hint_cents == null ? '' : ' (price list to
 function renderPriceList() {
   const prod = $('pl-prod').value || 'hermit', pl = priceOf(prod);
   $('pl-cur').value = pl.currency; const tb = $('pricerows'); tb.textContent = '';
+  // a part sits in the dropdown under its product row on the request form; the form shows it only while that product row is offered
+  const sync = () => {
+    for (const tr of tb.querySelectorAll('tr.part')) {
+      const up = tb.querySelector('tr[data-k="' + tr.dataset.p + '"] .pl-off'), on = !up || up.checked, name = optLabel(tr.dataset.p, prod);
+      tr.classList.toggle('dim', !on); tr.querySelector('.pl-note').textContent = on ? 'In the dropdown under ' + name : 'Not shown: ' + name + ' is not offered';
+    }
+  };
   for (const it of pl.items) {
-    const tr = el('tr'), opt = el('td', 'opt'), off = el('td'), pr = el('td'), per = el('td'), fixed = it.key === 'analysis';
-    opt.append(el('strong', '', it.label), el('div', 'muted', it.description)); tr.dataset.k = it.key;
-    const ck = document.createElement('input'); ck.type = 'checkbox'; ck.checked = it.offered; ck.disabled = fixed; ck.setAttribute('aria-label', it.label + ': offered on the form'); ck.className = 'pl-off'; off.append(ck);
+    const tr = el('tr', it.parent ? 'part' : ''), opt = el('td', 'opt'), off = el('td'), pr = el('td'), per = el('td'), fixed = it.key === 'analysis';
+    opt.append(el('strong', '', it.label), el('div', 'muted pl-note', it.parent ? '' : it.description)); tr.dataset.k = it.key; if (it.parent) tr.dataset.p = it.parent;
+    const ck = document.createElement('input'); ck.type = 'checkbox'; ck.checked = it.offered; ck.disabled = fixed; ck.setAttribute('aria-label', it.label + ': offered on the form'); ck.className = 'pl-off'; ck.addEventListener('change', sync); off.append(ck);
     if (fixed) { pr.append(el('span', 'muted', 'Part of every plan')); }
     else {
       const pi = document.createElement('input'); pi.type = 'number'; pi.min = '0'; pi.step = '0.01'; pi.className = 'pl-price'; pi.placeholder = 'Included'; pi.value = it.price_cents ? (it.price_cents / 100).toFixed(2) : ''; pi.setAttribute('aria-label', it.label + ': price'); pr.append(pi);
@@ -118,6 +133,7 @@ function renderPriceList() {
     }
     tr.append(opt, off, pr, per); tb.append(tr);
   }
+  sync();
 }
 $('priceform').addEventListener('submit', ev => {
   ev.preventDefault();
@@ -150,13 +166,14 @@ function openSetup(mode, ref) {
   $('sd-note').value = org ? org.pay_note : '';
   // what the person asked for on the request form: those functions start ticked (plus New analysis); the owner stays the authority and can tick anything
   // a product row on the form (Felixa Phantom on the Hermit form) is not a switch: it has its own request page and licence
+  // the parts of a product row (the dropdown under Felixa Phantom) are notes too: they read together with their product row, never as rows of their own
   const req = mode === 'request' ? ref : (ref.request || null), asked = (req && req.options) || [], fn = asked.filter(k => pk(product).feature_keys.includes(k)), prodRow = asked.filter(k => !pk(product).feature_keys.includes(k));
   let fv = org ? org.features : DEFF;
   if (fn.length) fv = Object.fromEntries(feats(product).map(([k]) => [k, k === 'analysis' || fn.includes(k) || (k === 'teach' && DEFF.teach !== false)]));
   drawFeats('sd-feats', fv, product);
   const note = [];
-  if (fn.length) note.push('Asked for: ' + fn.map(k => optLabel(k, product)).join(', ') + '. Ticked below; change anything you like.');
-  for (const k of prodRow) note.push('Also asked for ' + optLabel(k, product) + ': it has its own request page and licence.');
+  if (fn.length) note.push('Asked for: ' + askedNames(fn, product).join(', ') + '. Ticked below; change anything you like.');
+  for (const name of askedNames(prodRow, product)) note.push('Also asked for ' + name + ': it has its own request page and licence.');
   $('sd-asked').hidden = !note.length; $('sd-asked').textContent = note.join(' ');
   const hint = $('sd-hint'), hh = !!(req && req.price_hint_cents != null); hint.hidden = !hh; hint.textContent = hh ? 'Price list total for what was asked: ' + hintTotal(req) + '. Not filled in: you set the price.' : '';
   if (!$('sd-price').value) $('sd-cur').value = priceOf(product).currency || 'USD';
@@ -209,7 +226,7 @@ function renderRequests(list) {
     const row = el('div'), t = el('div', 't'); row.id = 'req-' + r.id;
     const shown = r.status === 'reviewing' ? 'waiting for setup' : r.status;
     t.append(el('strong', '', r.name + ' · ' + r.org_name), el('div', 'muted', pname(r.product) + ' · ' + r.email + ' · ' + day(r.ts) + ' · ' + shown + (r.note ? ' · ' + r.note : '') + (r.code ? ' · code ' + r.code : '')));
-    if (r.options && r.options.length) t.append(el('div', 'muted', 'Asked for: ' + r.options.map(k => optLabel(k, r.product)).join(', ') + hintText(r)));
+    if (r.options && r.options.length) t.append(el('div', 'muted', 'Asked for: ' + askedNames(r.options, r.product).join(', ') + hintText(r)));
     row.append(t);
     if (r.status === 'pending' || r.status === 'reviewing') {
       const no = el('button', 'danger', 'Deny'); no.type = 'button';
@@ -229,7 +246,7 @@ function renderWaiting(reqs) {
   for (const o of wait) {
     const req = reqs.find(r => r.org_id === o.org_id && r.status === 'reviewing'), to = req ? req.email : o.contact_email;
     const row = el('div'), t = el('div', 't'); t.append(el('strong', '', o.org_name), el('div', 'muted', pname(o.product) + ' · ' + (to || 'no e-mail address') + (req ? ' · asked ' + day(req.ts) : '')));
-    if (req && req.options && req.options.length) t.append(el('div', 'muted', 'Asked for: ' + req.options.map(k => optLabel(k, req.product)).join(', ') + hintText(req)));
+    if (req && req.options && req.options.length) t.append(el('div', 'muted', 'Asked for: ' + askedNames(req.options, req.product).join(', ') + hintText(req)));
     const b = el('button', 'primary', 'Set up'); b.type = 'button'; b.addEventListener('click', () => openSetup('org', { ...o, request_email: req ? req.email : '', request: req || null }));
     const acts = el('div', 'btns'); acts.append(b);
     if (req) {
