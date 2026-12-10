@@ -96,7 +96,27 @@
     inn.appendChild(big('ask','Ask for access','The master reviews your request and sends you a code.',function(){ ask(); }));
     noMaster(inn); site(inn); (first||cb).focus();
   }
-  function done(title,text){ var f=screen(title), inn=f.inn; inn.appendChild(el('p','',text)); inn.appendChild(el('p','dcm-small','Open Decipher.zip from your Downloads folder and follow the steps on this page.')); var again=btn('Download again','',save); inn.appendChild(again); var b=btn('Close','pri',close); inn.appendChild(b); b.focus(); }
+  /* After the download: a short clickable guide for opening Decipher and the Mac settings it needs. */
+  var STEPS=[
+    {t:'Find the file',b:'<p><b>Decipher.zip</b> is in your <b>Downloads</b> folder. Open Downloads from the Dock, or from the download arrow in your browser.</p><p><button type="button" class="dcm-btn" data-again>Download it again</button></p>'},
+    {t:'Open Decipher',b:'<ol><li>Double-click <b>Decipher.zip</b>.</li><li>Right-click <b>Decipher</b>, choose <b>Open</b>, then <b>Open</b> again. macOS asks only once.</li><li>A window says <b>Done</b>. <b>chat.db</b> now sits on your Desktop.</li></ol>'},
+    {t:'Allow it in Settings',b:'<p>If macOS says no, Terminal needs Full Disk Access once.</p><p><a class="dcm-btn pri" href="x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles">Open Full Disk Access</a></p><ol><li>Turn on <b>Terminal</b>. Missing? Press <b>+</b>, choose <b>Applications</b>, <b>Utilities</b>, <b>Terminal</b>.</li><li>Quit Terminal with <kbd>&#8984;</kbd> <kbd>Q</kbd>, then open Decipher again.</li></ol><p class="dcm-small">The button did not open Settings? Open <b>System Settings</b>, then <b>Privacy &amp; Security</b>, then <b>Full Disk Access</b>. If macOS blocks Decipher itself, stay in Privacy &amp; Security, scroll to Security and press <b>Open Anyway</b>.</p>'},
+    {t:'Use your Messages',b:'<ol><li>Open Hermit and choose <b>Sources</b>, then <b>Scrape</b>, then <b>Decipher Lab</b>.</li><li>Drag <b>chat.db</b> from your Desktop into the box and choose the chat you want.</li><li>When you finish, delete <b>chat.db</b> from your Desktop. It holds all your Messages.</li></ol><p><a class="dcm-btn pri" href="/hermit/app/" target="_blank" rel="noopener">Open Hermit</a></p>'}
+  ];
+  function done(title,text){
+    var f=screen(title), inn=f.inn, cur=0, seen={};
+    inn.appendChild(el('p','dcm-small',text));
+    var dots=el('ol','dcm-st'), body=el('div','dcm-sb'), nav=el('div','dcm-row'); inn.appendChild(dots); inn.appendChild(body); inn.appendChild(nav);
+    function show(n){
+      cur=Math.max(0,Math.min(STEPS.length-1,n)); seen[cur]=1; var st=STEPS[cur];
+      dots.textContent=''; STEPS.forEach(function(x,k){ var li=el('li'), b=el('button',(k===cur?'on':'')+(seen[k]&&k!==cur?' ok':'')); b.type='button'; b.textContent=(seen[k]&&k!==cur?'✓':(k+1)); b.title=x.t; b.setAttribute('aria-label','Step '+(k+1)+': '+x.t); if(k===cur) b.setAttribute('aria-current','step'); b.addEventListener('click',function(){ show(k); }); li.appendChild(b); dots.appendChild(li); });
+      body.innerHTML='<h3>Step '+(cur+1)+' of '+STEPS.length+': '+st.t+'</h3>'+st.b;
+      var ag=body.querySelector('[data-again]'); if(ag) ag.addEventListener('click',save);
+      nav.textContent=''; var back=btn('← Back','',function(){ show(cur-1); }); back.disabled=cur===0; nav.appendChild(back);
+      if(cur<STEPS.length-1) nav.appendChild(btn('Next step →','pri',function(){ show(cur+1); })); else nav.appendChild(btn('Close','pri',close));
+    }
+    show(0);
+  }
   function trial(o){
     o=o||{}; var f=screen('Start a free trial'), inn=f.inn;
     inn.appendChild(el('p','','Start a '+(cfg&&+cfg.trial_days>0?+cfg.trial_days:14)+'-day free trial. You can add people later.'));
