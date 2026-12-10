@@ -51,78 +51,36 @@ const offList = (f, p) => feats(p).filter(([k]) => !isOn(f, k)).map(([, l]) => l
 function featChanges(was, now, p) { const on = [], off = []; for (const [k, l] of feats(p)) { if (isOn(was, k) && !isOn(now, k)) off.push(l); else if (!isOn(was, k) && isOn(now, k)) on.push(l); } return { on, off }; }
 function featOrgText(f, p) { const o = offList(f, p); return o.length ? 'off: ' + o.join(', ') : 'all on'; }
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('button.fall'); if (!b) return; for (const i of $(b.dataset.for).querySelectorAll('input')) i.checked = b.dataset.v === '1'; });
+const orgLink = (id) => 'organization.html?org=' + encodeURIComponent(id) + '#access';
 function renderRemoved() {
   const gone = ORGS.filter(o => o.removed), box = $('remlist'); box.textContent = ''; $('removedcard').hidden = !gone.length; $('remcount').textContent = gone.length || '';
   for (const o of gone) {
-    const row = el('div'), t = el('div', 't'), b = el('button', '', 'Open'); b.type = 'button'; b.addEventListener('click', () => openOrg(o.org_id));
-    t.append(el('strong', '', o.org_name), el('div', 'muted', pshort(o.product) + ' · removed ' + day(o.removed) + (o.contact_email ? ' · ' + o.contact_email : '')));
+    const row = el('div'), t = el('div', 't'), b = el('a', 'button', 'Open'); b.href = orgLink(o.org_id);
+    t.append(el('strong', '', o.org_name), el('div', 'muted', pshort(o.product) + ' \u00b7 removed ' + day(o.removed) + (o.contact_email ? ' \u00b7 ' + o.contact_email : '')));
     row.append(t, b); box.append(row);
   }
 }
+// one card per organization: who, where it stands, how long, and a way in to manage its access
 function renderOrgs() {
-  const tb = $('orgrows'); tb.textContent = ''; renderRemoved();
-  for (const o of ORGS.filter(x => !x.removed)) {
-    const tr = el('tr'), l = left(o);
-    tr.append(el('td', '', o.org_name + ' (' + o.region + ')'), el('td', 'prod', pshort(o.product)));
-    const st = el('td'); st.append(el('span', 'st ' + o.state, o.state + (o.reason ? ': ' + o.reason.replace('_', ' ') : '')));
-    if (o.removal_requested) st.append(el('span', 'st asked', 'Removal requested ' + day(o.removal_requested)));
-    tr.append(st);
-    tr.append(el('td', l.cls, l.text));
-    const cap = k => (o.limits[k] == null ? '∞' : o.limits[k]);
-    tr.append(el('td', '', ['week', 'month', 'year'].map(k => o.used[k] + '/' + cap(k)).join('  ')));
-    tr.append(el('td', offList(o.features, o.product).length ? 'off' : 'allon', featOrgText(o.features, o.product)));
-    tr.append(el('td', '', ENAME[o.engine] || o.engine || ''));
-    tr.append(el('td', o.balance_cents > 0 ? 'due' : '', money(o.balance_cents, o.currency)));
-    tr.append(el('td', o.next_charge && o.next_charge < Date.now() / 1000 && o.balance_cents > 0 ? 'due' : '', o.next_charge ? day(o.next_charge) : ''));
-    tr.append(el('td', '', String(o.installs)));
-    const a = el('td'), b = el('button', '', 'Open'); b.type = 'button'; b.addEventListener('click', () => openOrg(o.org_id)); a.append(b); tr.append(a);
-    tb.append(tr);
+  const box = $('orgcards'); box.textContent = ''; renderRemoved();
+  const list = ORGS.filter(x => !x.removed);
+  if (!list.length) box.append(el('p', 'muted', 'No organizations yet.'));
+  for (const o of list) {
+    const a = el('a', 'acard'), l = left(o); a.href = orgLink(o.org_id);
+    const head = el('div', 'row'); head.append(el('h3', '', o.org_name), el('span', 'apill ' + o.state, o.state === 'setup' ? 'Waiting for setup' : o.state === 'trial' ? 'Trial' : o.state === 'active' ? 'Active' : (o.reason === 'suspended' ? 'Paused' : 'Locked')));
+    a.append(head, el('div', 'sub', pshort(o.product) + ' \u00b7 ' + o.region + (o.contact_email ? ' \u00b7 ' + o.contact_email : '')));
+    const end = o.state === 'active' ? o.paid_until : o.trial_ends, total = o.state === 'active' ? (o.price_period && PLANDAYS2[o.price_period]) || 30 : 14;
+    if ((o.state === 'trial' || o.state === 'active') && end) {
+      const d = Math.max(0, (end - Date.now() / 1000) / 86400), bar = el('div', 'abar'), fill = el('i'); fill.style.width = Math.min(100, Math.round(100 * d / total)) + '%'; bar.append(fill);
+      a.append(el('div', 'sub', (o.state === 'active' ? 'Paid until ' : 'Trial ends ') + day(end) + ' \u00b7 ' + l.text + ' left'), bar);
+    } else if (o.state === 'locked') a.append(el('div', 'sub ' + l.cls, o.reason ? o.reason.replace('_', ' ') : 'locked'));
+    const cap = k => (o.limits[k] == null ? '\u221e' : o.limits[k]);
+    a.append(el('div', 'sub', 'Used ' + ['week', 'month', 'year'].map(k => o.used[k] + '/' + cap(k)).join(' \u00b7 ') + ' \u00b7 ' + o.installs + ' device' + (o.installs === 1 ? '' : 's')));
+    if (o.removal_requested) a.append(el('span', 'apill', 'Removal requested ' + day(o.removal_requested)));
+    a.append(el('span', 'go', 'Manage access \u2192')); box.append(a);
   }
 }
-async function openOrg(id) {
-  CUR = id; const o = ORGS.find(x => x.org_id === id); if (!o) return;
-  $('detail').hidden = false; $('h-det').textContent = o.org_name + ' · ' + pname(o.product) + (o.contact_email ? ' · ' + o.contact_email : '');
-  $('f-trial').value = day(o.trial_ends); $('f-paid').value = day(o.paid_until);
-  $('f-lw').value = o.limits.week ?? ''; $('f-lm').value = o.limits.month ?? ''; $('f-ly').value = o.limits.year ?? '';
-  $('f-price').value = o.price_cents ? (o.price_cents / 100).toFixed(2) : ''; $('f-period').value = o.price_period || ''; $('f-cur').value = o.currency;
-  const rem = !!o.removed;                                                          // a removed organisation can be looked at, not changed
-  for (const id of ['editform', 'featform', 'ledgerform', 'mkcode', 'rmzone']) $(id).hidden = rem;
-  $('rm-info').textContent = o.removal_requested ? 'The organisation asked for removal on ' + day(o.removal_requested) + (o.removal_note ? ': "' + o.removal_note + '"' : '.') + ' Only you can remove it. It locks for good: every device shows "This organisation was removed.", the activation codes are deleted and it moves to Removed organisations. The ledger, the audit log and the usage counts are kept.'
-    : 'Only you can remove an organisation. It locks for good: every device shows "This organisation was removed.", the activation codes are deleted and it moves to Removed organisations. The ledger, the audit log and the usage counts are kept.';
-  $('f-next').value = day(o.next_charge); $('f-note').value = o.pay_note; $('f-susp').checked = o.suspended; fillEngines('f-engine', o.product); $('f-engine').value = o.engine || pk(o.product).default_engine; $('codeout').hidden = true; drawFeats('feats', o.features, o.product);
-  try {
-    const [l, d] = await Promise.all([api('api/license/admin/ledger?org_id=' + encodeURIComponent(id)), api('api/license/admin/installs?org_id=' + encodeURIComponent(id))]);
-    const lb = $('ledgerrows'); lb.textContent = '';
-    for (const e of l.entries) { const tr = el('tr'); tr.append(el('td', '', day(e.ts)), el('td', '', e.kind), el('td', '', money(e.kind === 'payment' ? -e.amount_cents : e.amount_cents, l.currency)), el('td', '', e.label), el('td', '', e.actor)); lb.append(tr); }
-    const dv = $('devrows'); dv.textContent = '';
-    for (const i of d.installs) {
-      const row = el('div'), t = el('div', 't', 'Device ' + i.token_prefix + ' · added ' + day(i.created) + (i.last_seen ? ' · seen ' + day(i.last_seen) : '') + (i.revoked ? ' · revoked' : ''));
-      row.append(t);
-      if (!i.revoked) { const b = el('button', 'danger', 'Revoke'); b.type = 'button'; b.addEventListener('click', () => { if (confirm('Revoke this device? It loses access at its next check.')) act(() => api('api/license/admin/revoke-install', { org_id: id, token_prefix: i.token_prefix }), 'Device revoked.'); }); row.append(b); }
-      dv.append(row);
-    }
-  } catch (e) { say(e.message, true); }
-  $('detail').scrollIntoView({ block: 'start' });
-}
-$('editform').addEventListener('submit', ev => {
-  ev.preventDefault(); const o = ORGS.find(x => x.org_id === CUR); if (!o) return;
-  const body = { org_id: CUR, trial_ends: endOfDay($('f-trial').value), paid_until: endOfDay($('f-paid').value), suspended: $('f-susp').checked,
-    limits: { week: num($('f-lw').value), month: num($('f-lm').value), year: num($('f-ly').value) }, price_cents: cents($('f-price').value) || 0,
-    price_period: $('f-period').value || null, engine: $('f-engine').value, currency: $('f-cur').value || 'USD', next_charge: endOfDay($('f-next').value), pay_note: $('f-note').value };
-  if (!confirm('Save these changes for ' + o.org_name + '?' + (body.engine !== o.engine ? '\n\nReader: ' + (ENAME[body.engine] || body.engine) + '. The app follows it at its next licence check.' : '') + (body.suspended && !o.suspended ? '\n\nThis locks the licence now.' : ''))) return;
-  act(() => api('api/license/admin/set', body), 'Saved.');
-});
-$('featform').addEventListener('submit', ev => {
-  ev.preventDefault(); const o = ORGS.find(x => x.org_id === CUR); if (!o) return;
-  const now = readFeats('feats'), ch = featChanges(o.features, now, o.product);
-  if (!ch.on.length && !ch.off.length) { say('No option changed.'); return; }
-  const lines = [];
-  if (ch.off.length) lines.push('Switched off: ' + ch.off.join(', ') + '.\nPeople of ' + o.org_name + ' lose these at their next licence check, also while the app is open.');
-  if (ch.on.length) lines.push('Switched on: ' + ch.on.join(', ') + '.');
-  if (!confirm('Save the options for ' + o.org_name + '?\n\n' + lines.join('\n\n'))) return;
-  const body = {}; for (const [k] of feats(o.product)) if (now[k] !== (o.features[k] !== false)) body[k] = now[k];
-  act(() => api('api/license/admin/set', { org_id: CUR, features: body }), 'Options saved.');
-});
+const PLANDAYS2 = { month: 30, days60: 60, days90: 90, months6: 182, year: 365, once: 30 };
 $('deffeatform').addEventListener('submit', ev => {
   ev.preventDefault(); const prod = $('prod-def').value, DEFF = pk(prod).default_features || {}, now = readFeats('deffeats'), ch = featChanges(DEFF, now, prod);
   if (!ch.on.length && !ch.off.length) { say('No option changed.'); return; }
@@ -135,29 +93,6 @@ $('defengform').addEventListener('submit', ev => {
   if (v === pk(prod).default_engine) { say('The reader is unchanged.'); return; }
   if (!confirm('New ' + pname(prod) + ' organisations will start with the reader "' + (ENAME[v] || v) + '".\n\nOrganisations that already exist are not changed.')) return;
   act(() => api('api/license/admin/settings', { product: prod, default_engine: v }), 'Reader saved.');
-});
-$('plus7').addEventListener('click', () => { const o = ORGS.find(x => x.org_id === CUR); if (o && confirm('Extend the trial of ' + o.org_name + ' by 7 days?')) act(() => api('api/license/admin/set', { org_id: CUR, extend_trial_days: 7 }), 'Trial extended.'); });
-$('rmorg').addEventListener('click', () => {
-  const o = ORGS.find(x => x.org_id === CUR); if (!o || o.removed) return;
-  const typed = prompt('Remove ' + o.org_name + '?\n\nIt locks for good: every device of the organisation shows "This organisation was removed.", the activation codes are deleted and it moves to Removed organisations. The ledger, the audit log and the usage counts are kept. Nothing is deleted from the database.\n\nType the organisation name to confirm:\n' + o.org_name);
-  if (typed == null) return;
-  if (typed.trim() !== o.org_name) { say('The name did not match. Nothing was removed.', true); return; }
-  act(async () => { await api('api/license/admin/remove-org', { org_id: o.org_id, confirm_name: typed.trim() }); $('detail').hidden = true; CUR = null; }, o.org_name + ' was removed.');
-});
-$('closedet').addEventListener('click', () => { $('detail').hidden = true; CUR = null; });
-$('ledgerform').addEventListener('submit', ev => {
-  ev.preventDefault(); const o = ORGS.find(x => x.org_id === CUR); if (!o) return;
-  const kind = $('l-kind').value, amt = cents($('l-amt').value), label = $('l-label').value.trim();
-  if (!amt || amt < 1 || !label) { say('Give an amount above 0 and a label.', true); return; }
-  const days = num($('l-days').value), body = { org_id: CUR, kind, amount_cents: amt, label };
-  if (days && kind === 'payment') body.extend_paid_days = days;
-  if ($('l-next').value) body.set_next_charge = endOfDay($('l-next').value);
-  if (!confirm('Record ' + kind + ' of ' + money(amt, o.currency) + ' for ' + o.org_name + '?' + (body.extend_paid_days ? '\n\nPaid time is extended by ' + days + ' days.' : '') + '\n\nThe ledger cannot be edited afterwards.')) return;
-  act(async () => { await api('api/license/admin/ledger', body); $('l-amt').value = $('l-label').value = $('l-days').value = $('l-next').value = ''; await openOrg(CUR); }, 'Recorded.');
-});
-$('mkcode').addEventListener('click', () => {
-  const o = ORGS.find(x => x.org_id === CUR); if (!o || !confirm('Make an activation code for ' + o.org_name + '? It works up to 5 times for 14 days.')) return;
-  act(async () => { const d = await api('api/license/admin/code', { org_id: CUR }); const c = $('codeout'); c.textContent = d.code; c.hidden = false; }, 'Code made. Send it to the customer.');
 });
 $('selfsignup').addEventListener('change', ev => {
   const on = ev.target.checked;
@@ -267,9 +202,9 @@ $('setupform').addEventListener('submit', ev => {
   }
 });
 function renderRequests(list) {
-  const box = $('reqlist'); box.textContent = ''; $('reqcount').textContent = list.filter(r => r.status === 'pending').length || '';
+  const box = $('reqlist'), old = $('oldlist'); box.textContent = ''; old.textContent = ''; $('reqcount').textContent = list.filter(r => r.status === 'pending').length || '';
   list = list.filter(r => r.status !== 'reviewing');   // held requests live in "Waiting for setup" below, not twice
-  if (!list.length) box.append(el('p', 'muted', 'No requests yet.'));
+  $('a-old').hidden = !list.some(r => r.status !== 'pending'); $('oldcount').textContent = list.filter(r => r.status !== 'pending').length || ''; if (!list.some(r => r.status === 'pending')) box.append(el('p', 'muted', 'Nothing waits for you.'));
   for (const r of list) {
     const row = el('div'), t = el('div', 't'); row.id = 'req-' + r.id;
     const shown = r.status === 'reviewing' ? 'waiting for setup' : r.status;
@@ -286,7 +221,7 @@ function renderRequests(list) {
       no.addEventListener('click', () => { if (confirm('Deny the request of ' + r.name + '?' + (r.status === 'reviewing' ? '\n\nThe organisation waiting for setup is removed.' : '') + '\n\nNothing is e-mailed.')) act(() => api('api/license/admin/requests/decide', { request_id: r.id, decision: 'deny' }), 'Denied.'); });
       row.append(no);
     }
-    box.append(row);
+    (r.status === 'pending' ? box : old).append(row);
   }
 }
 function renderWaiting(reqs) {
@@ -328,16 +263,25 @@ async function loadAll() {
   ORGS = o.orgs; SELF = o.self_signup; $('selfsignup').checked = SELF;
   DLIM = o.default_limits || [null, null, null]; DTRIAL = o.trial_days || 14; drawDefaults();
   REQS = r.requests; renderOrgs(); renderRequests(r.requests); renderWaiting(r.requests); renderEvents(e);
-  if (CUR && ORGS.some(x => x.org_id === CUR) && !$('detail').hidden) { const keep = CUR; await openOrg(keep); }
 }
 function openFromLink() {
   // A button in a notice e-mail opens this page at ?org=ID (the organisation's detail) or ?req=ID (the access request).
   const q = new URLSearchParams(location.search), org = q.get('org'), req = q.get('req'), setup = q.get('setup');
   const so = setup && ORGS.find(x => x.org_id === setup && x.setup === 'pending');             // the Manage Access folder of an organisation opens the setup dialog here
   if (so) { const rq = (REQS || []).find(r => r.org_id === so.org_id && r.status === 'reviewing'); openSetup('org', { ...so, request_email: rq ? rq.email : '', request: rq || null }); history.replaceState(null, '', location.pathname); return; }
-  if (org && ORGS.some(x => x.org_id === org)) { openOrg(org).then(() => $('detail').scrollIntoView({ behavior: 'smooth' })); }
+  if (org && ORGS.some(x => x.org_id === org)) { location.replace(orgLink(org)); return; }               // the organization's own folder is the place now
   else if (org) say('This organisation is no longer on the list.', true);
   if (req) { const row = document.getElementById('req-' + req); if (row) { row.classList.add('hl'); row.scrollIntoView({ behavior: 'smooth', block: 'center' }); } else say('This request is no longer on the list.', true); }
   if (org || req) history.replaceState(null, '', location.pathname);
 }
 loadAll().then(openFromLink).catch(e => say(e.message, true));
+
+const HUB_STEPS = [
+  { title: 'Welcome', text: 'Manage Access works one organization at a time. This guide walks through the page; press Next, or the dots, to move.', target: null },
+  { title: '1. Requests that need you', text: 'People who ask for the app appear here. Press Approve, choose a plan (a trial, billing every 30, 60 or 90 days, 6 months or a year, or one time use) and the code is e-mailed when you confirm.', target: '#a-need' },
+  { title: '2. Open an organization', text: 'Each organization has a card with its state, how long it has left and what it used. Press a card to open its Manage Access: plan, pause, activation code, devices and requests.', target: '#a-orgs' },
+  { title: '3. Settings for new organizations', text: 'What every NEW organization starts with: the reader and the functions. Organizations that already exist keep their own.', target: '#a-settings' },
+  { title: '4. Price list', text: 'The prices shown on the request form. An option with no price reads Included. You set every price.', target: '#a-price' },
+  { title: '5. Events', text: 'A short log: new requests, locks, removals. Unread ones carry a number.', target: '#a-events' },
+];
+$('helpslot').append(AccessHelp.button(HUB_STEPS));

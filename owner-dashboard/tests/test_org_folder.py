@@ -196,8 +196,16 @@ class ManageAccess(Base):
     def test_the_menu_and_the_page_say_manage_access_and_the_folder_has_its_controls(self):
         self.assertIn('label: "Manage Access"', read("sidemenu.js")); self.assertNotIn('label: "Licences"', read("sidemenu.js"))
         self.assertIn("<h1>Manage Access</h1>", read("licences.html"))
+        hub, hjs = read("licences.html"), read("licences.js")
+        for need in ('id="orgcards"', 'id="helpslot"', 'id="a-need"', 'id="a-settings"', 'id="a-price"'):
+            self.assertIn(need, hub, need)
+        for gone in ('id="detail"', 'id="orgs"', 'id="editform"'):
+            self.assertNotIn(gone, hub, gone)                                  # the one-page detail is gone: the folder of the organization is the place
+        self.assertIn("organization.html?org=", hjs); self.assertIn("AccessHelp.button", hjs); self.assertNotIn("openOrg", hjs)
+        for f in ("/accesshelp.js", "/access.css"): self.assertEqual(self.call("GET", f)[0], 200, f)
+        ojs = read("organization.js"); self.assertIn("AccessHelp.button", ojs); self.assertIn("api/license/admin/remove-org", ojs)
         js = read("organization.js")
-        for need in ("drawAccess", "api/license/admin/installs", "api/license/admin/revoke-install", "api/license/admin/code", "api/license/admin/requests", "Change plan", "Pause access"):
+        for need in ("drawAccess", "api/license/admin/installs", "api/license/admin/revoke-install", "api/license/admin/code", "api/license/admin/requests", "Apply the plan", "Pause access"):
             self.assertIn(need, js, need)
         for plan in ("Trial", "Billing every 30 days", "Billing every 60 days", "Billing every 90 days", "Billing every 6 months", "Billing every year", "One time use"):
             self.assertIn(plan, read("licences.html")); self.assertIn(plan, js)
