@@ -1,7 +1,7 @@
 {
-  "name": "Training Lab",
+  "name": "Felixa Training Lab",
   "short_name": "Training Lab",
-  "description": "Felixa Hermit Training Lab: where Hermit learns.",
+  "description": "Felixa Training Lab: where the Felixa models learn.",
   "start_url": "teach.html",
   "scope": "teach.html",
   "display": "standalone",
