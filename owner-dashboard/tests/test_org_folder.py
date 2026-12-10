@@ -1,7 +1,8 @@
 """The Master's top bar has an Organizations button, the old top tabs and the Distribution view are gone, and each organization has its own folder page (owner only)."""
-import os, re, sys, unittest
+import os, re, sys, time, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_license import Base
+import licensing as L
 
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web")
 
@@ -25,11 +26,11 @@ class OrgFolder(Base):
         for f in ("organization.js", "orgmenu.js"):
             s, body, r = self.get("/" + f); self.assertEqual(s, 200, f); self.assertTrue(r.getheader("Content-Type").startswith("text/javascript"))
 
-    def test_the_page_has_the_five_folders_in_order(self):
+    def test_the_page_has_the_six_folders_in_order_the_last_is_manage_access(self):
         html = read("organization.html")
-        self.assertEqual(re.findall(r'<button role="tab" id="t-(\w+)"', html), ["products", "time", "engines", "keys", "payments"])
-        self.assertIn(">Engine<", html); self.assertNotIn(">Engines<", html)
-        for k in ("products", "time", "engines", "keys", "payments"):
+        self.assertEqual(re.findall(r'<button role="tab" id="t-(\w+)"', html), ["products", "time", "engines", "keys", "payments", "access"])
+        self.assertIn(">Engine<", html); self.assertNotIn(">Engines<", html); self.assertIn(">Manage Access<", html)
+        for k in ("products", "time", "engines", "keys", "payments", "access"):
             self.assertIn(f'id="f-{k}"', html)
 
     def test_the_top_tabs_and_the_distribution_view_are_gone(self):
@@ -149,3 +150,52 @@ class EngineKeys(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ManageAccess(Base):
+    """Manage Access: the licence page is renamed, an organization has the folder, and Approve offers a plan."""
+    def set(self, org, **kw):
+        return self.call("POST", "/api/license/admin/set", {"org_id": org, **kw}, headers=self.owner())
+
+    def row(self, org):
+        return next(o for o in self.call("GET", "/api/license/admin/overview", headers=self.owner())[1]["orgs"] if o["org_id"] == org)
+
+    def approve(self, plan, **sp):
+        body = {"name": "Bo Test", "email": f"bo{time.time_ns()}@example.com", "org_name": f"Plan Ltd {time.time_ns()}"}
+        s, d, _ = self.call("POST", "/api/license/request", body); self.assertEqual(s, 201, d)
+        s, a, _ = self.call("POST", "/api/license/admin/requests/decide", {"request_id": d["request_id"], "decision": "approve", "setup": {"plan": plan, **sp}}, headers=self.owner())
+        return s, a
+
+    def test_the_menu_and_the_page_say_manage_access_and_the_folder_has_its_controls(self):
+        self.assertIn('label: "Manage Access"', read("sidemenu.js")); self.assertNotIn('label: "Licences"', read("sidemenu.js"))
+        self.assertIn("<h1>Manage Access</h1>", read("licences.html"))
+        js = read("organization.js")
+        for need in ("drawAccess", "api/license/admin/installs", "api/license/admin/revoke-install", "api/license/admin/code", "api/license/admin/requests", "Change plan", "Pause access"):
+            self.assertIn(need, js, need)
+        for plan in ("Trial", "Billing every 30 days", "Billing every 60 days", "Billing every 90 days", "Billing every 6 months", "Billing every year", "One time use"):
+            self.assertIn(plan, read("licences.html")); self.assertIn(plan, js)
+
+    def test_a_billing_plan_grants_its_first_period_at_approval_without_a_trial(self):
+        for plan, days, per in (("days30", 30, "month"), ("days60", 60, "days60"), ("days90", 90, "days90"), ("months6", 182, "months6"), ("year", 365, "year")):
+            s, a = self.approve(plan, price_cents=5000); self.assertEqual(s, 200, a)
+            r = self.row(a["org_id"]); self.assertEqual((r["state"], r["price_period"], r["trial_ends"]), ("active", per, None), plan)
+            self.assertAlmostEqual(r["paid_until"], time.time() + days * 86400, delta=120); self.assertEqual(r["next_charge"], r["paid_until"])
+
+    def test_one_time_use_is_one_analysis_valid_for_thirty_days(self):
+        s, a = self.approve("once", limits={"week": 50, "month": 50, "year": 50}); self.assertEqual(s, 200, a)
+        r = self.row(a["org_id"]); self.assertEqual((r["state"], r["price_period"], r["limits"]), ("active", "once", {"week": 1, "month": 1, "year": 1}))
+        self.assertAlmostEqual(r["paid_until"], time.time() + 30 * 86400, delta=120); self.assertIsNone(r["next_charge"])
+
+    def test_trial_is_still_the_default_and_an_unknown_plan_is_refused(self):
+        s, a = self.approve("trial", trial_days=21); self.assertEqual(s, 200, a)
+        r = self.row(a["org_id"]); self.assertEqual(r["state"], "trial"); self.assertAlmostEqual(r["trial_ends"], time.time() + 21 * 86400, delta=120); self.assertIsNone(r["paid_until"])
+        s, a = self.approve("weekly"); self.assertEqual(s, 400, a)
+
+    def test_change_plan_on_an_existing_organization_and_the_mail_words(self):
+        o = self.signup()["org_id"]
+        s, d, _ = self.set(o, plan="months6"); self.assertEqual(s, 200, d)
+        r = self.row(o); self.assertEqual((r["state"], r["price_period"], r["trial_ends"]), ("active", "months6", None))
+        s, d, _ = self.set(o, plan="trial", trial_days=7); self.assertEqual(s, 200, d); r = self.row(o); self.assertEqual((r["state"], r["paid_until"]), ("trial", None))
+        self.assertEqual(self.set(o, plan="weekly")[0], 400); self.assertEqual(self.set(o, plan="trial", trial_days=0)[0], 400)
+        self.assertEqual(self.set(o, price_period="days90")[0], 200); self.assertEqual(self.set(o, price_period="daily")[0], 400)
+        self.assertEqual(L.PERIOD_WORDS["days60"], "every 60 days")

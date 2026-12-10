@@ -1,4 +1,4 @@
-/* One folder per organization (owner only): Products, Time and volume, Engines, Keys, Payments.
+/* One folder per organization (owner only): Products, Time and volume, Engines, Keys, Payments, Manage Access.
    Everything here uses the routes that already exist (licence admin routes and the keys routes); no chat text, no secret is shown. */
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -8,8 +8,8 @@ const el = (tag, cls, ...kids) => {
   return n;
 };
 const ORG_ID = new URLSearchParams(location.search).get("org") || "";
-const FOLDERS = ["products", "time", "engines", "keys", "payments"];
-let ORG = null, CAT = null, KEYS = null, LEDGER = null, PRICE_MODELS = null;
+const FOLDERS = ["products", "time", "engines", "keys", "payments", "access"];
+let ORG = null, CAT = null, KEYS = null, LEDGER = null, PRICE_MODELS = null, INSTALLS = [], REQS = [];
 
 function say(text, bad) { const m = $("om"); m.textContent = text || ""; m.className = "notice" + (bad ? " bad" : ""); m.hidden = !text; if (text) m.scrollIntoView({ block: "nearest" }); }
 async function api(path, body) {
@@ -22,7 +22,8 @@ async function api(path, body) {
 const day = (ts) => (ts ? new Date(ts * 1000).toISOString().slice(0, 10) : "");
 const endOfDay = (s) => (s ? Math.floor(new Date(s + "T23:59:59").getTime() / 1000) : null);
 const money = (c, cur) => (c < 0 ? "-" : "") + (Math.abs(c) / 100).toFixed(2) + " " + (cur || "USD");
-const PER = { month: "per month", year: "per year", once: "one time" };
+const PER = { month: "per month", year: "per year", once: "one time", days60: "every 60 days", days90: "every 90 days", months6: "every 6 months" };
+const PLANS = [["trial", "Trial"], ["days30", "Billing every 30 days"], ["days60", "Billing every 60 days"], ["days90", "Billing every 90 days"], ["months6", "Billing every 6 months"], ["year", "Billing every year"], ["once", "One time use (1 analysis, valid 30 days)"]];
 const ENGINE_NAME = { claude_login: "Claude login", engine: "Hermit engine", engine_claude: "Hermit engine and Claude login", claude: "Claude key (cloud reader)", local: "Reader on the Phantom server" };
 
 async function act(fn, ok) { try { await fn(); await load(); if (ok) say(ok); } catch (e) { if (e.message !== "signed out") say(e.message, true); } }
@@ -222,7 +223,7 @@ function drawPayments() {
   box.append(el("h2", "", "Payments"));
   box.append(el("p", "muted", "Money is recorded by hand: an entry can be added, never changed. Balance: " + money(o.balance_cents || 0, cur) + (o.balance_cents > 0 ? " owed." : ".")));
   const price = input("number", o.price_cents ? (o.price_cents / 100).toFixed(2) : "", { min: "0", step: "0.01", placeholder: "No price" });
-  const per = el("select"); for (const [v, t] of [["", "No period"], ["month", "per month"], ["year", "per year"], ["once", "one time"]]) { const op = el("option"); op.value = v; op.textContent = t; per.append(op); } per.value = o.price_period || "";
+  const per = el("select"); for (const [v, t] of [["", "No period"], ["month", "every 30 days"], ["days60", "every 60 days"], ["days90", "every 90 days"], ["months6", "every 6 months"], ["year", "per year"], ["once", "one time"]]) { const op = el("option"); op.value = v; op.textContent = t; per.append(op); } per.value = o.price_period || "";
   const cu = input("text", cur, { maxlength: "3", size: "4" }), next = input("date", day(o.next_charge)), note = input("text", o.pay_note || "", { maxlength: "500" });
   const g = el("div", "ogrid"); g.append(field("Price", price), field("Period", per), field("Currency", cu), field("Next charge", next), field("How they pay", note));
   box.append(g);
@@ -253,8 +254,65 @@ function drawPayments() {
   }
 }
 
+
+/* ---------- 6. manage access: this organization's licence ---------- */
+function drawAccess() {
+  const box = $("f-access"); box.textContent = ""; const o = ORG;
+  box.append(el("h2", "", "Manage Access"));
+  const state = o.state === "trial" ? "Trial" + (o.trial_ends ? ", ends " + day(o.trial_ends) : "") : o.state === "active" ? "Active" + (o.paid_until ? ", until " + day(o.paid_until) : "") : o.state === "setup" ? "Waiting for setup" : "Locked" + (o.reason ? " (" + String(o.reason).replace(/_/g, " ") + ")" : "");
+  box.append(el("p", "muted", "Access for " + o.org_name + ": " + state + (o.suspended ? ", paused" : "") + ". " + (o.price_cents ? "Price " + money(o.price_cents, o.currency) + " " + (PER[o.price_period] || "") + "." : "No price set.")));
+  if (o.removed) { box.append(el("p", "muted", "This organization was removed. Nothing about its access can be changed.")); return; }
+  if (o.setup === "pending") {
+    box.append(el("p", "", "The access of this organization waits for your setup: the reader, the functions, the caps, the plan and the code are chosen in one window."));
+    box.append(el("div", "orow", el("a", "button primary", "Set up access")));
+    box.querySelector("a").href = "licences.html?setup=" + encodeURIComponent(o.org_id);
+  } else {
+    box.append(el("h3", "", "Plan"));
+    const plan = el("select"); for (const [v, t] of PLANS) { const op = el("option"); op.value = v; op.textContent = t; plan.append(op); } plan.value = o.state === "active" && o.price_period ? ({ month: "days30", days60: "days60", days90: "days90", months6: "months6", year: "year", once: "once" }[o.price_period] || "trial") : "trial";
+    const td = input("number", 14, { min: "1", max: "3650" }), tdf = field("Trial days", td);
+    const sync = () => { tdf.hidden = plan.value !== "trial"; }; plan.addEventListener("change", sync); sync();
+    const g = el("div", "ogrid"); g.append(field("Plan", plan), tdf); box.append(g);
+    box.append(el("p", "muted", "A billing plan or one time use starts now and runs for its period; payments are still written down by hand in Payments. A trial starts a new trial from today."));
+    box.append(el("div", "orow", button("Change plan", "primary", () => {
+      const body = { org_id: o.org_id, plan: plan.value }; if (plan.value === "trial") body.trial_days = parseInt(td.value, 10);
+      if (plan.value === "trial" && !(body.trial_days >= 1 && body.trial_days <= 3650)) { say("Trial days must be a whole number from 1 to 3650.", true); return; }
+      if (!confirm("Change the plan of " + o.org_name + " to: " + plan.options[plan.selectedIndex].textContent + "?\n\nIt starts now and replaces the dates it has.")) return;
+      act(() => api("api/license/admin/set", body), "Plan changed.");
+    })));
+    box.append(el("h3", "", "Pause"));
+    box.append(el("div", "orow", el("span", "muted", o.suspended ? "Paused: every device is locked." : "Running."), button(o.suspended ? "Lift the pause" : "Pause access", o.suspended ? "primary" : "", () => {
+      if (!confirm((o.suspended ? "Lift the pause of " : "Pause access of ") + o.org_name + "?" + (o.suspended ? "" : "\n\nEvery device locks at its next check."))) return;
+      act(() => api("api/license/admin/set", { org_id: o.org_id, suspended: !o.suspended }), o.suspended ? "Pause lifted." : "Paused.");
+    })));
+    box.append(el("h3", "", "Activation code"));
+    const out = el("code", "ocode"); out.hidden = true;
+    box.append(el("div", "orow", button("Make an activation code", "", () => {
+      if (!confirm("Make an activation code for " + o.org_name + "? It works up to 5 times for 14 days.")) return;
+      api("api/license/admin/code", { org_id: o.org_id }).then((d) => { out.textContent = d.code; out.hidden = false; say("Code made. Send it to the customer."); }).catch((e) => say(e.message, true));
+    }), out));
+  }
+  box.append(el("h3", "", "Devices"));
+  const inst = INSTALLS || [];
+  if (!inst.length) box.append(el("p", "muted", "No device has opened the app yet."));
+  for (const i of inst) {
+    const row = el("div", "krow"); row.append(el("b", "", "Device " + i.token_prefix), el("span", "muted", "added " + day(i.created) + (i.last_seen ? " · seen " + day(i.last_seen) : "")), i.revoked ? el("span", "st trial", "revoked") : button("Revoke", "", () => {
+      if (confirm("Revoke this device? It loses access at its next check.")) act(() => api("api/license/admin/revoke-install", { org_id: o.org_id, token_prefix: i.token_prefix }), "Device revoked.");
+    }));
+    box.append(row);
+  }
+  const mine = (REQS || []).filter((r) => r.org_id === o.org_id || (r.org_name === o.org_name && r.status === "pending"));
+  if (mine.length) {
+    box.append(el("h3", "", "Access requests"));
+    for (const r of mine) {
+      const row = el("div", "krow"); row.append(el("b", "", r.name), el("span", "muted", r.email + " · " + day(r.ts)), el("span", "st " + (r.status === "approved" ? "active" : "trial"), r.status === "reviewing" ? "waiting for setup" : r.status));
+      if (r.status === "pending") { const a = el("a", "button primary", "Approve"); a.href = "licences.html?req=" + encodeURIComponent(r.id); row.append(a); }
+      box.append(row);
+    }
+  }
+}
+
 /* ---------- the folders ---------- */
-const DRAW = { products: drawProducts, time: drawTime, engines: drawEngines, keys: drawKeys, payments: drawPayments };
+const DRAW = { products: drawProducts, time: drawTime, engines: drawEngines, keys: drawKeys, payments: drawPayments, access: drawAccess };
 function show(f) {
   if (!FOLDERS.includes(f)) f = "products";
   for (const k of FOLDERS) { $("f-" + k).hidden = k !== f; const t = $("t-" + k); t.setAttribute("aria-selected", String(k === f)); t.tabIndex = k === f ? 0 : -1; }
@@ -269,6 +327,8 @@ async function load() {
   ORG.engine_keys = pr.engine_keys;
   CAT = await api("api/license/admin/options?product=" + encodeURIComponent(ORG.product)).catch(() => ({ items: [], currency: "USD" })); CAT.productName = pr.name || ORG.product;
   LEDGER = lg; KEYS = ks;
+  const [ins, rq] = await Promise.all([api("api/license/admin/installs?org_id=" + encodeURIComponent(ORG_ID)).catch(() => ({ installs: [] })), api("api/license/admin/requests").catch(() => ({ requests: [] }))]);
+  INSTALLS = ins.installs || []; REQS = rq.requests || [];
   document.title = ORG.org_name + " · Felixa Master";
   drawHead(); for (const k of FOLDERS) DRAW[k]();
   $("otabs").hidden = false; show(location.hash.slice(1));

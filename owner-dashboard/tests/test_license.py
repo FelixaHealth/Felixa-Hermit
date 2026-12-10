@@ -620,7 +620,7 @@ class Owner(Base):
 
     def test_the_page_is_for_the_owner_only(self):
         self.assertEqual(self.call("GET", "/licences.html")[0], 302); self.assertEqual(self.call("GET", "/licences.html", headers=self.viewer())[0], 404)
-        s, b, r = self.call("GET", "/licences.html", headers=self.owner()); self.assertEqual(s, 200); self.assertIn("Licences", str(b)); self.assertIn("text/html", r.getheader("Content-Type"))
+        s, b, r = self.call("GET", "/licences.html", headers=self.owner()); self.assertEqual(s, 200); self.assertIn("Manage Access", str(b)); self.assertIn("text/html", r.getheader("Content-Type"))
         for f in ("/licences.js", "/licences.css"): self.assertEqual(self.call("GET", f)[0], 200)
 
     def test_the_dashboard_knows_the_owner_may_see_the_link(self):

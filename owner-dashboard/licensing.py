@@ -54,9 +54,12 @@ CATALOGS = {
 }
 CATALOG = CATALOGS["hermit"]                                    # kept for the Hermit callers and tests
 CATALOG_KEYS = tuple(k for k, _, _, _ in CATALOG)
-PERIOD_WORDS = {"month": "per month", "year": "per year", "once": "one time"}
+PERIOD_WORDS = {"month": "per month", "year": "per year", "once": "one time", "days60": "every 60 days", "days90": "every 90 days", "months6": "every 6 months"}
+LIC_PERIODS = PERIODS + ("days60", "days90", "months6")        # the periods one organisation can be billed in; the public price list keeps month, year and once
+# What the owner can choose when approving: how long the access runs from now and the billing period it is priced in. "trial" runs the trial days; "once" is a single analysis, valid for 30 days.
+PLANS = {"trial": (None, None), "days30": (30, "month"), "days60": (60, "days60"), "days90": (90, "days90"), "months6": (182, "months6"), "year": (365, "year"), "once": (30, "once")}
 MAX_PRICE = 10**8
-SETUP_FIELDS = ("engine", "features", "limits", "trial_days", "price_cents", "price_period", "currency", "pay_note")
+SETUP_FIELDS = ("plan", "engine", "features", "limits", "trial_days", "price_cents", "price_period", "currency", "pay_note")
 
 DDL = """
 CREATE TABLE IF NOT EXISTS licenses(org_id TEXT PRIMARY KEY REFERENCES orgs(id) ON DELETE CASCADE, created INTEGER NOT NULL, trial_ends INTEGER, paid_until INTEGER,
@@ -1178,6 +1181,21 @@ def _admin_set(h, c, me: str, b: dict) -> None:
         upd["trial_ends"] = max(now, upd.get("trial_ends", lic["trial_ends"]) or now) + d * DAY
     if "paid_until" in b:
         upd["paid_until"] = _int_or_none(b["paid_until"], "paid_until must be a time stamp or null")
+    if "plan" in b:
+        # change plan: a billing plan or one time use grants its period from now; "trial" starts a new trial of trial_days (default 14)
+        pl = b["plan"]
+        if pl not in PLANS:
+            raise ValueError("plan must be one of: " + ", ".join(PLANS))
+        if PLANS[pl][0] is None:
+            td = b.get("trial_days", config.TRIAL_DAYS)
+            if isinstance(td, bool) or not isinstance(td, int) or not 1 <= td <= 3650:
+                raise ValueError("trial_days must be a whole number of days from 1 to 3650")
+            upd.update(trial_ends=now + td * DAY, paid_until=None, next_charge=None)
+        else:
+            days, per = PLANS[pl]
+            upd.update(paid_until=now + days * DAY, next_charge=None if per == "once" else now + days * DAY, price_period=per, trial_ends=None)
+            if pl == "once":
+                upd.update(limit_week=1, limit_month=1, limit_year=1)
     if "suspended" in b:
         if not isinstance(b["suspended"], bool):
             raise ValueError("suspended must be true or false")
@@ -1210,9 +1228,9 @@ def _admin_set(h, c, me: str, b: dict) -> None:
     if "price_cents" in b:
         v = _int_or_none(b["price_cents"], "price_cents must be a whole number of cents")
         upd["price_cents"] = v or 0
-    if "price_period" in b:
-        if b["price_period"] is not None and b["price_period"] not in PERIODS:
-            raise ValueError("price_period must be month, year, once or null")
+    if "price_period" in b and "plan" not in b:
+        if b["price_period"] is not None and b["price_period"] not in LIC_PERIODS:
+            raise ValueError("price_period must be one of: " + ", ".join(LIC_PERIODS) + " or null")
         upd["price_period"] = b["price_period"]
     if "currency" in b:
         if not isinstance(b["currency"], str) or not re.fullmatch(r"[A-Za-z]{3}", b["currency"]):
@@ -1290,21 +1308,31 @@ def _parse_setup(lic, sp) -> dict:
         raise ValueError("trial_days must be a whole number of days from 1 to 3650")
     price = _int_or_none(sp.get("price_cents", lic["price_cents"]), "price_cents must be a whole number of cents") or 0
     period = sp.get("price_period", lic["price_period"])
-    if period is not None and period not in PERIODS:
-        raise ValueError("price_period must be month, year, once or null")
+    if period is not None and period not in LIC_PERIODS:
+        raise ValueError("price_period must be one of: " + ", ".join(LIC_PERIODS) + " or null")
+    plan = sp.get("plan", "trial")
+    if plan not in PLANS:
+        raise ValueError("plan must be one of: " + ", ".join(PLANS))
+    if plan != "trial":
+        period = PLANS[plan][1]                                        # a billing plan sets its own period
+        if plan == "once":
+            limits = {k: 1 for k, _ in WINDOWS}                        # one time use: one analysis
     cur = sp.get("currency", lic["currency"])
     if not isinstance(cur, str) or not re.fullmatch(r"[A-Za-z]{3}", cur):
         raise ValueError("currency must be 3 letters")
     note = sp.get("pay_note", lic["pay_note"])
     if not isinstance(note, str) or len(note) > 500:
         raise ValueError("pay_note must be text of at most 500 characters")
-    return {"engine": engine, "features": feats, "limits": limits, "trial_days": td, "price_cents": price, "price_period": period, "currency": cur.upper(), "pay_note": note.strip()}
+    return {"plan": plan, "engine": engine, "features": feats, "limits": limits, "trial_days": td, "price_cents": price, "price_period": period, "currency": cur.upper(), "pay_note": note.strip()}
 
 
 def _apply_setup(c, org_id: str, v: dict, now: int) -> None:
-    """Writes the parsed setup, starts the trial now and marks the organisation as set up. last_state is cleared so the change from 'setup' to 'trial' raises no lock or unlock event."""
-    c.execute("UPDATE licenses SET engine=?, features=?, limit_week=?, limit_month=?, limit_year=?, trial_ends=?, price_cents=?, price_period=?, currency=?, pay_note=?, setup='ready', last_state=NULL WHERE org_id=?",
-              (v["engine"], json.dumps(v["features"]), v["limits"]["week"], v["limits"]["month"], v["limits"]["year"], now + v["trial_days"] * DAY, v["price_cents"], v["price_period"], v["currency"], v["pay_note"], org_id))
+    """Writes the parsed setup and marks the organisation as set up. A trial plan starts the trial now; a billing plan or one time use grants its first period now (paid until, next charge) and has no trial.
+    last_state is cleared so the change from 'setup' to 'trial' or 'active' raises no lock or unlock event."""
+    days = PLANS[v.get("plan", "trial")][0]
+    trial_ends, paid_until = (now + v["trial_days"] * DAY, None) if days is None else (None, now + days * DAY)
+    c.execute("UPDATE licenses SET engine=?, features=?, limit_week=?, limit_month=?, limit_year=?, trial_ends=?, paid_until=?, next_charge=?, price_cents=?, price_period=?, currency=?, pay_note=?, setup='ready', last_state=NULL WHERE org_id=?",
+              (v["engine"], json.dumps(v["features"]), v["limits"]["week"], v["limits"]["month"], v["limits"]["year"], trial_ends, paid_until, None if v["price_period"] == "once" else paid_until, v["price_cents"], v["price_period"], v["currency"], v["pay_note"], org_id))
 
 
 def _setup_text(lic, now: int) -> str:
@@ -1317,8 +1345,10 @@ def _setup_text(lic, now: int) -> str:
     on = [lab[k] for k in keys if f[k]]
     lines = ["Functions: all." if not off else ("Functions: all except " + ", ".join(off) + ".") if len(off) <= len(on) else ("Functions: " + ", ".join(on) + ".")]   # the shorter list reads better
     lines.append(f"Analyses per 7 / 30 / 365 days: {caps}.")
-    if lic["trial_ends"]:
+    if lic["trial_ends"] and not lic["paid_until"]:
         lines.append(f"Trial until {time.strftime('%Y-%m-%d', time.gmtime(lic['trial_ends']))}.")
+    if lic["paid_until"]:
+        lines.append(f"Access until {time.strftime('%Y-%m-%d', time.gmtime(lic['paid_until']))}.")
     if lic["price_cents"]:
         lines.append(f"Price: {_money(lic['price_cents'], lic['currency'])}" + (f" {PERIOD_WORDS.get(lic['price_period'], '')}" if lic["price_period"] else "") + ".")
     return "\n".join(lines)
@@ -1451,7 +1481,7 @@ def _admin_setup_confirm(h, c, me: str, b: dict) -> None:
     row = _org_row(c, org_id)
     _sync_org_status(c, org_id, row["state"])
     store_audit(c, me, "lic.setup_confirm", org_id, req["id"] if req else None)
-    _event(c, "setup", org_id, f"{row['org_name']} is set up: reader {sp['engine']}, trial {sp['trial_days']} days. The code was " + (f"mailed to {to}." if to else "made; there is no address to mail it to."), None)
+    _event(c, "setup", org_id, f"{row['org_name']} is set up: reader {sp['engine']}, " + (f"trial {sp['trial_days']} days" if sp["plan"] == "trial" else f"plan {sp['plan']}") + ". The code was " + (f"mailed to {to}." if to else "made; there is no address to mail it to."), None)
     out = {"released": True, "code_sent": bool(to), "org_id": org_id, "expires": exp}
     if not to:
         out["code"] = code                                   # nobody to mail it to: the owner passes it on
