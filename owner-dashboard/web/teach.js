@@ -73,6 +73,8 @@ function logo(name, s = 22) {
 const SZ = (() => { try { return Object.assign({ fs: 100, is: 100, open: false }, JSON.parse(localStorage.getItem("teach_size") || "{}"), { open: false }); } catch { return { fs: 100, is: 100, open: false }; } })();
 const S = { size: SZ, list: [], review: false, touched: {}, q: null, classic: localStorage.getItem("teach_classic") !== "0", it: null, progress: null, cur: {}, pick: false, own: { tox: [], hr: [] }, sel: "T", err: "", legend: false, unfold: {}, hist: [], t0: Date.now(), msg: "", me: null, busy: false, tools: true, tdata: null, view: "lab", tab: "dashboard", lab: null, home: null, more: false, hints: localStorage.getItem("teach_hints") !== "0", lib: null, pat: { q: "", sel: [], focus: null, skipped: {} }, invite: '', add: { open: false, file: null, rights: false, claude: true, job: null, st: null, err: '', timer: null } };
 const KINDS = [MK, EX], KEYS = ["tie", "th"];
+/* Which engine the person is training: Hermit (the crab) or Phantom (the frog). Kept in this browser; the queue, the numbers and an uploaded training set follow it. */
+S.engine = (() => { try { return localStorage.getItem("teach_engine") === "phantom" ? "phantom" : "hermit"; } catch (e) { return "hermit"; } })();
 const LA = (s) => logo(S.it.reader_a, s), LB = (s) => logo(S.it.reader_b, s), LAB = (s) => LA(s) + LB(s);
 const fresh = () => ({ T: [], I: [], E: [], B: [], tox: [], hr: [], de: [], T_react: [] });
 /* Every one of T, I, E and B can repeat while the chat goes back and forth. A reader gives one of each; a teacher can give several. */
@@ -184,7 +186,9 @@ function nextBarHTML(label, step) {
   return `<div class="foldbar nxt"><span class="fl">${ic("none", 20)}<b>${label}</b></span><span class="fa">${n ? n + (n === 1 ? " question" : " questions") + " next" : LAB(18) + " agree"}</span></div>`;
 }
 
+const ENGINE_PATHS = /^\/?api\/teach\/(next|list|answer|undo|skip|unskip|pattern|tracks)/;
 async function api(path, body) {
+  if (ENGINE_PATHS.test(path) && !/[?&]engine=/.test(path)) path += (path.includes("?") ? "&" : "?") + "engine=" + S.engine;
   const r = await fetch(path, body === undefined ? { credentials: "same-origin" } : { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (r.status === 401) { location.href = "login.html"; throw new Error("signed out"); }
   const d = await r.json().catch(() => ({}));
@@ -393,7 +397,17 @@ function applyHints(root = document) {
   root.querySelectorAll("[title]:not(.wd)").forEach((e) => { if (!e.getAttribute("aria-label") && !(e.textContent || "").trim()) e.setAttribute("aria-label", e.getAttribute("title")); e.removeAttribute("title"); });
   root.querySelectorAll("svg > title").forEach((e) => e.remove());
 }
-function afterRender() { wireTop(); applyHints($("#app")); }
+/* The engine strip: which engine is being trained (the crab or the frog). On every desktop page, at the top of the content. */
+function engineStripHTML() {
+  const e = S.engine, card = (k, img, name, sub) => `<button type="button" class="eng${e === k ? " on" : ""}" data-engine="${k}" aria-pressed="${e === k}"><img src="${img}" alt="" width="44" height="44"><span><b>${name}</b><small>${sub}</small></span></button>`;
+  return `<section class="engine" aria-label="Which engine are you training?"><h2>Which engine are you training?</h2><div class="engrow">${card("hermit", "hermit-crab.png", "Hermit", "Escalation, tension, High Risk")}${card("phantom", "phantom-frog.png", "Phantom", "Tones, Track, High Risk")}</div>
+    <p class="engnote">${e === "phantom" ? "Chats shared by Phantom clients who agreed, and training sets you add, wait here." : "Hermit's own chats and training sets wait here."} What you mark in Empathy, Conflict, Passive-aggressive, Escalation and High Risk teaches both engines.</p></section>`;
+}
+function wireEngine() {
+  document.querySelectorAll("[data-engine]").forEach((b) => (b.onclick = () => { const k = b.dataset.engine; if (k === S.engine) return; try { localStorage.setItem("teach_engine", k); } catch (e) { /* this visit only */ } location.reload(); }));
+}
+function addEngineStrip() { const m = $("#labmain"); if (m && typeof m.insertAdjacentHTML === "function" && !document.querySelector("#labmain .engine")) m.insertAdjacentHTML("afterbegin", engineStripHTML()); }
+function afterRender() { addEngineStrip(); wireTop(); wireEngine(); applyHints($("#app")); }
 
 /* ---------- pattern step: which of the engine's patterns does the chat show? Only when the chat has a T, an I and an E. ---------- */
 const tieMarks = () => { const r = S.cur.tie; if (!r) return null; return r.v === "a" ? S.it.a : r.v === "b" ? S.it.b : r.v === "n" ? r.own || {} : {}; };

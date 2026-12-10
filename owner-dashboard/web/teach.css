@@ -217,3 +217,12 @@ tr.hl{background:var(--accent-soft)}
   .lab-ttl p{grid-column:1/-1;margin-top:0}
   body.hasmenu .lab-ttl p{margin-left:-44px}
 }
+/* which engine is being trained (the crab or the frog), and the add-chats bar */
+.engine{margin:10px 0}.engine h2{font-size:14px;margin:0 0 6px}
+.engrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.eng{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid var(--line,#d9e0da);border-radius:14px;background:var(--card,#fff);padding:8px 12px;cursor:pointer;font:inherit;color:inherit}
+.eng img{width:44px;height:44px;flex:none;object-fit:contain}.eng b{display:block}.eng small{display:block;opacity:.7;font-size:12px}
+.eng.on{border-color:#d4890f;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.eng:focus-visible{outline:3px solid #d4890f;outline-offset:2px}
+.engnote{margin:6px 0 0;font-size:12px;opacity:.75}
+.addbar{margin:8px 0}

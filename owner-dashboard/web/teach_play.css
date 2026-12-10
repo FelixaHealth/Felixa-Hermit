@@ -194,3 +194,8 @@ progress.pl-prog::-webkit-progress-value{background:var(--gold)}progress.pl-prog
 @media (min-width:700px){.pl-q{border-radius:20px}.pl-app.round{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
 .pl-app.home .lab-head{padding-left:16px;padding-right:16px}
 @media (max-width:800px){body.hasmenu .pl-app.home .lab-head{padding-left:60px}}
+.pl-eng{margin:10px 0}.pl-eng h2{font-size:14px;margin:0 0 6px}
+.pl-engrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pl-engb{display:flex;align-items:center;gap:8px;text-align:left;border:2px solid rgba(128,128,128,.35);border-radius:14px;background:transparent;padding:8px 10px;cursor:pointer;font:inherit;color:inherit}
+.pl-engb img{width:36px;height:36px;object-fit:contain;flex:none}.pl-engb b{display:block}.pl-engb small{display:block;opacity:.7;font-size:11px}
+.pl-engb.on{border-color:#d4890f}
