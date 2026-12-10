@@ -142,6 +142,17 @@ class Store:
             self._purge(); j = self._jobs.get(jid)
             return None if j is None else j.get("teach")
 
+    # -- Phantom's own result pages (phantom_pages.py): kept beside the job in memory, never part of `job()`, gone with the job
+    def set_pages(self, jid: str, pages: dict) -> None:
+        with self._lock:
+            j = self._jobs.get(jid)
+            if j is not None and pages: j["phantom_pages"] = pages
+
+    def pages(self, jid: str) -> dict | None:
+        with self._lock:
+            self._purge(); j = self._jobs.get(jid)
+            return None if j is None else j.get("phantom_pages")
+
     def forget_teach(self, jid: str) -> bool:
         with self._lock:
             j = self._jobs.get(jid)

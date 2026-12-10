@@ -20,6 +20,7 @@ from . import APP_VERSION, callers, categories, chat, chat_names, ingest, config
 from .engine import ptb_config
 from .store import Sweeper, store, SWEEP_SECONDS
 from . import tracks as tracks_mod
+from . import phantom_pages
 from . import felixa_safety
 from . import fem_as_core                                 # FEM's stages in the Core's shape (step H)
 from . import hermit_reader, safety_ai
@@ -894,6 +895,20 @@ def create_app() -> FastAPI:
         threading.Thread(target=_work, args=(jid, msgs, req, None), daemon=True, name="ptb-job").start()
         return {"job_id": jid, "upload_id": uid, "messages": len(msgs), "people": len({m["who"] for m in msgs})}
 
+    @app.get("/api/jobs/{job_id}/phantom/{page:path}")
+    def phantom_page(job_id: str, page: str):
+        """One of Phantom's own result pages of this run (phantom_pages.py), for the frame in the Hermit app."""
+        pages = store.pages(job_id); html = (pages or {}).get(page.strip("/") or "results")
+        if html is None: return err(404, "not_found", "That Phantom page is not there. Run the analysis again.")
+        return HTMLResponse(phantom_pages.prepare(html, job_id, set(pages)), headers=phantom_pages.HEADERS)
+
+    @app.get("/phantom-static/{path:path}")
+    def phantom_static(path: str):
+        """Phantom's own styles, scripts and images (engine/phantom/static, read only)."""
+        got = phantom_pages.static_file(path)
+        if got is None: return err(404, "not_found", "Not found.")
+        return FileResponse(got[0], media_type=got[1], headers={"Cache-Control": "public, max-age=3600"})
+
     @app.get("/api/jobs/{job_id}")
     def job(job_id: str):
         j = store.job(job_id)
@@ -1478,6 +1493,10 @@ def _work(jid: str, messages: list[dict], req: dict, caller=None) -> None:
                 if hasattr(caller, "cancel"): _cancellers.setdefault(jid, caller.cancel)
             req["focus_plan"] = _focus_plan(req, caller, messages)
             result = pipeline.run(messages, req, caller, _progress(jid), partial=_partial(jid), meter=_meter(jid))
+            ph = result.get("phantom")
+            if isinstance(ph, dict) and "pages" in ph:                                       # Phantom's own result pages stay beside the job, not in the result the app downloads
+                pages = ph.pop("pages")
+                if pages: store.set_pages(jid, pages); ph["pages_base"] = f"/api/jobs/{jid}/phantom/"; ph["page_keys"] = sorted(pages)
             result["policy"] = policy_match.block(result, req.get("policy_list"))          # which findings break which policy (candidates only, nothing is stored)
             if isinstance(getattr(caller, "teach", None), dict): store.set_teach(jid, caller.teach)          # before `finish`: a page that sees "done" finds the slot
             store.finish(jid, result)
