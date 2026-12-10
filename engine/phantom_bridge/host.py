@@ -36,7 +36,7 @@ def sync_call(caller, default_model: str, loop_runner: Callable[[Any], Any] = as
     return call
 
 
-def run_phantom(units: Sequence[Mapping], call: Callable[..., tuple[str, str]] | None, *, sensitivity: str = "medium", rules: bool = False, volume: int | None = None,
+def run_phantom(units: Sequence[Mapping], call: Callable[..., tuple[str, str]] | None, *, sensitivity: str = "medium", rules: bool = False, volume: int | None = None, pages: bool = False,
                 progress: Callable[[str], None] | None = None, cancelled: Callable[[], bool] | None = None, timeout: float = 6 * 3600,
                 python: str | None = None, workdir_parent: str | os.PathLike | None = None, phantom_dir: str | os.PathLike | None = None) -> dict:
     """Runs one whole Phantom check over `units` and returns its result: {"status": "complete" | "failed" | "cancelled", "message", "metrics", "guidance", "vibe", "measures", "flags", "coverage"}.
@@ -45,7 +45,8 @@ def run_phantom(units: Sequence[Mapping], call: Callable[..., tuple[str, str]] |
         raise BridgeError("A reader is needed unless the word rules are used.")
     src = Path(phantom_dir) if phantom_dir else PHANTOM_DIR
     with tempfile.TemporaryDirectory(prefix="phantom-", dir=workdir_parent) as data:
-        env = {"PATH": os.environ.get("PATH", ""), "FELIXA_DATA_DIR": data, "HOME": data, "TMPDIR": data, "PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1",
+        env = {"PATH": os.environ.get("PATH", ""), "FELIXA_DATA_DIR": data, "HOME": data, "TMPDIR": data, "PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1", "FELIXA_ALLOWED_HOSTS": "testserver", "FELIXA_NO_UPDATE": "1",
+               "HERMIT_SITE": os.pathsep.join(d for d in sys.path if d and ("site-packages" in d or "dist-packages" in d)),          # the package folders this engine runs with: the worker is isolated and has its own home folder, so it cannot find them itself
                **({"SYSTEMROOT": os.environ["SYSTEMROOT"]} if "SYSTEMROOT" in os.environ else {})}      # nothing else: no API keys reach the worker
         log = open(Path(data) / "worker.log", "wb")
         p = subprocess.Popen([python or sys.executable, "-I", "-B", str(WORKER), str(src)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log, env=env,
@@ -59,7 +60,7 @@ def run_phantom(units: Sequence[Mapping], call: Callable[..., tuple[str, str]] |
 
         final: dict | None = None
         try:
-            send({"t": "run", "units": [dict(u) for u in units], "options": {"sensitivity": sensitivity, "rules": bool(rules), "volume": volume}})
+            send({"t": "run", "units": [dict(u) for u in units], "options": {"sensitivity": sensitivity, "rules": bool(rules), "volume": volume, "pages": bool(pages)}})
             for line in p.stdout:
                 msg = json.loads(line)
                 kind = msg.get("t")

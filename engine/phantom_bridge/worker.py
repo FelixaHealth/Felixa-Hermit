@@ -8,6 +8,7 @@ Nothing is written outside FELIXA_DATA_DIR (a temporary folder made and removed 
 import datetime as _dt
 import json
 import os
+import re
 import sys
 
 
@@ -22,8 +23,35 @@ def _plain(o):
         return str(o)
 
 
+PAGE_OK = re.compile(r"^(results(/[a-z]+)?|track/[a-z_]+|safety|flagged|category/[A-Za-z]+|tone/[A-Za-z]+|incident/\d+|report)$")   # the result pages of an analysis; its set-up, edit and export pages are not part of what Hermit shows
+MAX_PAGES, MAX_BYTES = 90, 8_000_000
+
+
+def render_pages(aid) -> dict:
+    """Phantom's own result pages, drawn by Phantom's own app (its templates and styles, unchanged) from the analysis in this worker's database: {path after /analysis/<id>/: html}. The hub is the start; every
+    link to another result page is followed. The app is called in-process (no network, no server)."""
+    from fastapi.testclient import TestClient
+    import app as phantom_app
+    client, pages, todo, size = TestClient(phantom_app.app), {}, ["results"], 0
+    while todo and len(pages) < MAX_PAGES and size < MAX_BYTES:
+        rel = todo.pop(0)
+        if rel in pages:
+            continue
+        r = client.get(f"/analysis/{aid}/{rel}", follow_redirects=False)
+        if r.status_code != 200 or "html" not in r.headers.get("content-type", ""):
+            continue
+        pages[rel] = r.text; size += len(r.text)
+        for h in re.findall(r'href="/analysis/%s/([^"#?]*)' % aid, r.text):
+            if PAGE_OK.match(h) and h not in pages and h not in todo:
+                todo.append(h)
+    return pages
+
+
 def main(argv) -> int:
     phantom_dir = os.path.abspath(argv[1])
+    sys.path.extend(d for d in os.environ.get("HERMIT_SITE", "").split(os.pathsep) if d and d not in sys.path)       # added at the end: Phantom's own modules (put first below) keep their names
+    os.environ.setdefault("FELIXA_ALLOWED_HOSTS", "testserver")          # the host name Phantom's app answers to when it is called in-process
+    os.environ.setdefault("FELIXA_NO_UPDATE", "1")                        # Phantom's own updater never runs here
     out = os.fdopen(os.dup(1), "w", encoding="utf-8")
     os.dup2(2, 1)
     sys.stdout = sys.stderr                                   # whatever Phantom prints can never be mistaken for a message
@@ -83,8 +111,14 @@ def main(argv) -> int:
         rated_total = (a["rated_units_total"] or scope_n) if metrics else scope_n
         cov = {"sampled": bool(metrics) and rated_n < rated_total, "total": rated_total, "scope": scope_n, "added_since": max(0, scope_n - rated_total) if metrics else 0,
                "left_out": max(0, rated_total - scope_n) if metrics else 0, "vibe_stale": False}
-        send({"t": "result", "status": status, "message": message, "metrics": metrics, "guidance": analysis.stored_guidance(a), "vibe": vibe,
-              "measures": measures.build(aid, a, vibe, cov) if metrics else None, "flags": flags.build(aid, vibe) if metrics else None, "coverage": cov})
+        reply = {"t": "result", "status": status, "message": message, "metrics": metrics, "guidance": analysis.stored_guidance(a), "vibe": vibe,
+               "measures": measures.build(aid, a, vibe, cov) if metrics else None, "flags": flags.build(aid, vibe) if metrics else None, "coverage": cov}
+        if opts.get("pages") and metrics:
+            try:
+                reply["pages"] = render_pages(aid)
+            except Exception as e:                                                       # the numbers are worth keeping when the pages cannot be drawn
+                reply["pages"] = {}; reply["pages_error"] = type(e).__name__
+        send(reply)
     except pipeline.Cancelled:
         send({"t": "cancelled"})
     except Exception as e:

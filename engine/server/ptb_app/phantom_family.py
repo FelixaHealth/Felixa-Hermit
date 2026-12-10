@@ -63,14 +63,14 @@ def read(req: Mapping, all_msgs: Sequence[Mapping], caller, say: Callable[[str, 
     stopped = getattr(caller, "_cancelled", None)
     say("Reading with Phantom", 0, 1)
     try:
-        got = bridge.run_phantom(units, call, sensitivity=SENSITIVITY, rules=word_rules, progress=lambda msg: say("Reading with Phantom", 0, 1),
+        got = bridge.run_phantom(units, call, sensitivity=SENSITIVITY, rules=word_rules, pages=True, progress=lambda msg: say("Reading with Phantom", 0, 1),
                                  cancelled=(stopped.is_set if stopped is not None else None))
     except bridge.BridgeError as e:
         raise AnalysisError("phantom_failed", str(e)) from None
     if got["status"] == "cancelled": raise AnalysisError("stopped", "The run was stopped.")
     say("Reading with Phantom", 1, 1)
     return {"version": VERSION, "status": got["status"], "message": got["message"], "read": len(units), "set_aside": set_aside, "reader": "word_rules" if word_rules else eng["key"],
-            **{k: got.get(k) for k in ("metrics", "guidance", "vibe", "measures", "flags", "coverage")}}
+            **{k: got.get(k) for k in ("metrics", "guidance", "vibe", "measures", "flags", "coverage", "pages")}}
 
 
 def run(family: str, hermit_run: Callable[..., dict], all_msgs: Sequence[Mapping], req: Mapping, caller=None, progress=None, partial=None, meter=None) -> dict:
