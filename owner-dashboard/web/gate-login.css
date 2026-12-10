@@ -7,7 +7,8 @@ main{width:min(370px,calc(100vw - 32px));text-align:center}
 h1{margin:0 0 14px;font:800 24px/1.1 "Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(180deg,#fff0a0 0%,#ffc21a 55%,#ff9a1f 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 form{display:grid;gap:10px}
 input.in{height:48px;border-radius:12px;border:1px solid rgba(215,210,201,.45);background:rgba(30,24,15,.75);color:#F6F1E6;padding:0 14px;font:inherit;font-size:16px;text-align:left}
-#code{text-align:center}
+#code,#passcode{text-align:center}
+#passcode{letter-spacing:.3em}
 input.in::placeholder{color:#A69A84}
 input.in:focus{outline:2px solid #FBD509;outline-offset:2px}
 .opts{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 0 4px;font-size:13px}
