@@ -417,6 +417,59 @@ class Codes(Base):
             self.assertEqual(self.call("POST", "/api/license/deciphier", {"code": "2222"})[0], 404)
         finally: os.environ.pop("HERMIT_OWNER_CODE", None)
 
+    # ---- the owner's own code (HERMIT_OWNER_CODE) on the activation route. The test database may already hold a Master: the tests put its licence into the state they need.
+    def owner_code(self, code="1111"):
+        os.environ["HERMIT_OWNER_CODE"] = code; self.addCleanup(os.environ.pop, "HERMIT_OWNER_CODE", None)
+
+    def master_state(self, org, **cols):
+        with L._db() as c: c.execute("UPDATE licenses SET " + ", ".join(k + "=?" for k in cols) + " WHERE org_id=?", (*cols.values(), org))
+
+    def activate_owner(self, **body):
+        return self.call("POST", "/api/license/activate", {"code": "1111", **body})
+
+    def test_the_owner_code_is_off_until_it_is_set_and_ignores_short_values(self):
+        self.assertEqual(self.activate_owner()[0], 404)
+        self.owner_code("123")                                                                                       # shorter than 4 characters: off
+        self.assertEqual(self.call("POST", "/api/license/activate", {"code": "123"})[0], 404)
+
+    def test_the_owner_code_adds_a_device_to_master(self):
+        self.owner_code()
+        s, a, _ = self.call("POST", "/api/license/activate", {"code": " 1-1-1-1 "}); self.assertEqual(s, 200, a)
+        self.assertEqual(a["org_name"].lower(), "master"); self.assertEqual(self.status(a["token"])["org_id"], a["org_id"])
+        s, b, _ = self.activate_owner(); self.assertEqual((s, b["org_id"]), (200, a["org_id"])); self.assertNotEqual(a["token"], b["token"])           # never used up, always the same organisation
+        self.assertEqual(self.call("POST", "/api/license/activate", {"code": "2222"})[0], 404)
+        with L._db() as c:
+            self.assertEqual(c.execute("SELECT label FROM lic_installs WHERE token_hash=?", (L._thash(a["token"]),)).fetchone()[0], "owner code")
+            self.assertTrue(c.execute("SELECT 1 FROM audit WHERE action='lic.activate_owner' AND org_id=?", (a["org_id"],)).fetchone())
+        self.assertTrue([e for e in self.events() if e["kind"] == "activate" and e["org_id"] == a["org_id"] and "owner code" in e["text"]])
+
+    def test_the_owner_code_keeps_master_from_locking_on_a_date_but_not_when_paused_or_removed(self):
+        self.owner_code()
+        oid = self.activate_owner()[1]["org_id"]
+        self.addCleanup(self.master_state, oid, suspended=0, removed=None, setup="ready", trial_ends=self.t + 30 * DAY)
+        self.master_state(oid, suspended=0, removed=None, setup="ready", trial_ends=self.t - DAY, paid_until=None)          # a trial that has ended
+        s, a, _ = self.activate_owner(); self.assertEqual((s, a["state"]), (200, "trial")); self.assertAlmostEqual(a["trial_ends"], self.t + 365 * DAY, delta=60)
+        self.assertEqual(self.status(a["token"])["state"], "trial")
+        self.master_state(oid, suspended=1)                                                                                 # a pause is the owner's own decision: the code does not undo it
+        s, a, _ = self.activate_owner(); self.assertEqual((s, a["state"], a["reason"]), (200, "locked", "suspended"))
+        self.master_state(oid, suspended=0, removed=1)
+        s, a, _ = self.activate_owner(); self.assertEqual((s, a["state"], a["reason"]), (200, "locked", "removed"))
+
+    def test_the_owner_code_counts_toward_the_hourly_limit(self):
+        self.owner_code()
+        for _ in range(10): self.assertEqual(self.call("POST", "/api/license/activate", {"code": "9999"})[0], 404)
+        self.assertEqual(self.activate_owner()[0], 429)                                                                     # the right code is refused too once the address has used its tries
+
+    def test_the_owner_code_opens_only_the_product_of_that_organisation(self):
+        self.owner_code()
+        prod = self.activate_owner()[1]["product"]; other = [p for p in config.PRODUCTS if p != prod][0]
+        self.assertEqual(self.activate_owner(product=other)[0], 404); self.assertEqual(self.activate_owner(product=prod)[0], 200)
+
+    def test_a_code_with_characters_outside_ascii_is_refused_not_a_crash(self):
+        self.owner_code()
+        for route in ("activate", "deciphier"):
+            self.assertEqual(self.call("POST", "/api/license/" + route, {"code": "11É1"})[0], 404, route)           # hmac.compare_digest raises on such text
+
     def test_max_uses_is_counted(self):
         org = self.signup()["org_id"]; code = self.make(org, max_uses=2)["code"]
         self.assertEqual([self.call("POST", "/api/license/activate", {"code": code})[0] for _ in range(3)], [200, 200, 404])

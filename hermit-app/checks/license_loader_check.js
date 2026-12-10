@@ -37,6 +37,15 @@ module.exports = async function (X) {
     await shot(p, 'loader-choose'); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
 
+  await step('loader: a code that is not 12 characters is told how long a code is; a wrong code of the right length gets the plain refusal', async () => {
+    resetMaster(); const p = await lpage(); await goL(p); await p.waitForSelector('button.big');
+    await p.getByRole('button', { name: /I have a code/ }).click(); await p.getByLabel('Code').fill('1111'); await p.getByRole('button', { name: 'Activate' }).click(); await p.waitForTimeout(500);
+    ok(/not valid\. Activation codes have 12 letters and numbers/.test(await p.locator('.msg').first().textContent()), 'no hint for a short code'); await shot(p, 'loader-short-code');
+    await p.getByLabel('Code').fill('ABCD EFGH JKLM'); await p.getByRole('button', { name: 'Activate' }).click(); await p.waitForTimeout(500);
+    { const t = await p.locator('.msg').first().textContent(); ok(/not valid, or it is used up/.test(t) && !/12 letters/.test(t), 'no plain refusal for a wrong code of the right length'); }
+    eq(p.errors, [], 'page errors'); await p.ctx.close();
+  });
+
   await step('loader: a free trial downloads the app from the master, keeps it, and opens it from the service worker; the host never has app.html; the app sees its licence', async () => {
     resetMaster(); M.appFile = HTML; const p = await lpage(); hits.length = 0; await goL(p); await p.waitForSelector('button.big');
     await p.getByRole('button', { name: /Start a free trial/ }).click(); await p.getByLabel('Organisation name').fill('Night Owls'); await p.getByLabel('Your name').fill('Ana Example'); await p.getByLabel('Your e-mail').fill('ana@example.org'); await p.getByRole('button', { name: 'Continue' }).click(); await p.getByRole('button', { name: 'Yes, create it' }).click();
