@@ -88,8 +88,8 @@ class Paths(Base):
         self.assertIn("stopped sharing", self.text()); self.assertEqual(self.waits, [])
 
     def test_an_engine_error_posts_a_fail_with_a_reason_code(self):
-        for exc, reason in ((RuntimeError("No AI reader is available. Start Ollama, or allow Claude, and try again."), "no_reader"), (RuntimeError("the engine took too long"), "engine_timeout"),
-                            (RuntimeError("the engine could not read a window"), "engine_failed"), (urllib.error.URLError("refused"), "engine_unreachable"), (ConnectionRefusedError(), "engine_unreachable"),
+        for exc, reason in ((RuntimeError("No reader is available right now. Try again later."), "no_reader"), (RuntimeError("Hermit took too long"), "engine_timeout"),
+                            (RuntimeError("Hermit could not read a window"), "engine_failed"), (urllib.error.URLError("refused"), "engine_unreachable"), (ConnectionRefusedError(), "engine_unreachable"),
                             (urllib.error.HTTPError("u", 500, "m", {}, io.BytesIO(b"")), "engine_error"), (RuntimeError("No chat in the file has 4 messages or more."), "no_windows"),
                             (ValueError(SECRET_LINE), "error"), (KeyError("x"), "error")):
             FakeMaster.state.update(calls=[], queue=[dict(CHAT)]); self.out.clear()
@@ -98,7 +98,7 @@ class Paths(Base):
 
     def test_after_a_failure_the_loop_waits_and_goes_on(self):
         FakeMaster.state["queue"] = [dict(CHAT), {**CHAT, "chat_id": "1111111111111111"}]
-        w = self.worker(self.stub(exc=RuntimeError("the engine took too long")))
+        w = self.worker(self.stub(exc=RuntimeError("Hermit took too long")))
         calls = []
         def stepper():
             r = PW.Worker.step(w); calls.append(r)
@@ -110,7 +110,7 @@ class Paths(Base):
     def test_the_engine_being_down_is_checked_before_a_chat_is_taken(self):
         def down(): raise urllib.error.URLError("nope")
         w = self.worker(ready=down); self.assertEqual(w.step(), "notready"); self.assertEqual(self.calls(), []); self.assertIn("engine_unreachable", self.text())
-        def noai(): raise RuntimeError("No AI reader is available.")
+        def noai(): raise RuntimeError("No reader is available right now.")
         w = self.worker(ready=noai); self.assertEqual(w.step(), "notready"); self.assertIn("no_reader", self.text())
 
     def test_a_rejected_result_is_given_back_as_rejected(self):
@@ -179,7 +179,7 @@ class Run(Base):
 
     def test_once_exits_one_after_a_failure_and_stops_at_it(self):
         FakeMaster.state["queue"] = [dict(CHAT), {**CHAT, "chat_id": "2222222222222222"}]
-        w = self.worker(self.stub(exc=RuntimeError("the engine took too long"))); self.assertEqual(w.run(once=True), 1); self.assertEqual(len(self.calls("/fail")), 1)
+        w = self.worker(self.stub(exc=RuntimeError("Hermit took too long"))); self.assertEqual(w.run(once=True), 1); self.assertEqual(len(self.calls("/fail")), 1)
 
     def test_once_exits_one_when_the_master_is_down(self):
         FakeMaster.state["down"] = 10; self.assertEqual(self.worker().run(once=True), 1)

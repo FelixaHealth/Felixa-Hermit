@@ -47,7 +47,7 @@ def upload_rows(client, rows, name="chat.txt"):
 def test_the_engine_tick_is_exactly_these_words(client):
     o = client.get("/api/options").json()
     assert engine(o, "claude_cli")["consent_text"] == TICK_CLAUDE and engine(o, "anthropic")["consent_text"] == TICK_ANTHROPIC
-    assert main.TICK_CLAUDE == TICK_CLAUDE and main.TICK_ANTHROPIC == TICK_ANTHROPIC and main.CONSENT_TEXT == {"claude_cli": TICK_CLAUDE, "anthropic": TICK_ANTHROPIC, "openai": main.TICK_OPENAI}
+    assert main.TICK_CLAUDE == TICK_CLAUDE and main.TICK_ANTHROPIC == TICK_ANTHROPIC and main.CONSENT_TEXT == {"codex_cli": main.TICK_CODEX, "claude_cli": TICK_CLAUDE, "anthropic": TICK_ANTHROPIC, "openai": main.TICK_OPENAI}
     assert "consent_text" not in engine(o, "rules") and "consent_text" not in engine(o, "ollama")                 # the engines that stay on this computer have no tick
 
 

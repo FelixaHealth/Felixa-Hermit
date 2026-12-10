@@ -669,7 +669,7 @@ TICK_ANTHROPIC = ("My questions in this chat, and a summary of my file and resul
 
 def test_tick_the_server_sentence_is_the_exact_one():
     assert main_mod.CHAT_TICK.format(provider="Anthropic", login=" through my Claude login") == TICK_CLAUDE and main_mod.CHAT_TICK.format(provider="Anthropic", login="") == TICK_ANTHROPIC
-    assert main_mod.CHAT_CONSENT_TEXT == {"claude_cli": TICK_CLAUDE, "anthropic": TICK_ANTHROPIC, "openai": main_mod.CHAT_TICK.format(provider="OpenAI", login="")}
+    assert main_mod.CHAT_CONSENT_TEXT == {"codex_cli": main_mod.CHAT_TICK.format(provider="OpenAI", login=" through my ChatGPT login"), "claude_cli": TICK_CLAUDE, "anthropic": TICK_ANTHROPIC, "openai": main_mod.CHAT_TICK.format(provider="OpenAI", login="")}
 
 
 def test_tick_the_page_and_the_mock_say_the_same_words_letter_for_letter():

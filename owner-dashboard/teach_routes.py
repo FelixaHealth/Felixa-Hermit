@@ -19,6 +19,7 @@ _JOBS: dict = {}
 _JOBS_LOCK = threading.Lock()
 
 MAX_ITEMS_BODY = 6 * 1024 * 1024
+MAX_CLAUDE_BODY = 16 * 1024 * 1024        # the app's readings of the windows of one chat (each reading is capped at 200 KB in teach_ingest)
 EMAIL = re.compile(r"[^@\s]{1,64}@[^@\s]{1,200}")
 
 
@@ -28,6 +29,7 @@ def can_teach(who) -> bool:
 
 def _public(item: dict, owner: bool) -> dict:
     out = {k: item[k] for k in ("id", "source", "messages", "a", "b", "reader_a", "reader_b", "pattern", "blocks", "stages", "answered", "lang")}
+    out["product"] = T.product_of(item["id"]); out["my_tracks"] = item.get("my_tracks")
     out["left_by_other"] = bool(item.get("left_by_other")); out["skipped_by_me"] = bool(item.get("skipped_by_me"))
     out["suggestions"] = item.get("suggestions") or []          # what a reader said about the pattern (never the owner's known answer: gold stays on the server)
     out["my_pattern"] = item.get("my_pattern")
@@ -56,9 +58,16 @@ def me(who) -> dict:
     return d
 
 
+def _engine(h):
+    """The engine the page is teaching: 'hermit', 'phantom' or None (everything). From ?engine= on the request."""
+    e = parse_qs(urlsplit(h.path).query).get("engine", [""])[0]
+    return e if e in ("hermit", "phantom") else None
+
+
 def get(h, p: str, who):
     """Returns True when the path was handled."""
     owner = who[1]
+    engine = _engine(h)
     pools = T.pools_for(who) if can_teach(who) else None                 # None: every pool (owner accounts). A rater sees only the pools the owner granted.
     if p == "/api/teach/me":
         h._json(200, me(who)); return True
@@ -67,10 +76,10 @@ def get(h, p: str, who):
     if gated(who) and (p in ("/api/teach/next", "/api/teach/list", "/api/teach/play") or p.startswith("/api/teach/item/")):
         h._err(403, AGREE_MSG); return True                                  # no chat text before the agreement
     if p == "/api/teach/next":
-        q = T.queue_for(who[0], 1, pools)
-        h._json(200, {"item": _public(q[0], owner) if q else None, "progress": T.progress(who[0], pools)}); return True
+        q = T.queue_for(who[0], 1, pools, engine)
+        h._json(200, {"item": _public(q[0], owner) if q else None, "progress": T.progress(who[0], pools, engine)}); return True
     if p == "/api/teach/list":
-        h._json(200, {"items": T.list_for(who[0], pools), "progress": T.progress(who[0], pools)}); return True
+        h._json(200, {"items": T.list_for(who[0], pools, engine), "progress": T.progress(who[0], pools, engine)}); return True
     if p == "/api/teach/play":                                             # numbers for the phone Play mode (read only)
         h._json(200, PL.state(who, pools)); return True
     if p == "/api/teach/patterns":
@@ -163,6 +172,7 @@ def new_link(email: str) -> str:
 
 def post(h, p: str, who):
     owner = who[1]
+    engine = _engine(h)
     pools = T.pools_for(who) if can_teach(who) else None
     if p in OWNER_ONLY_POST and not owner:                                # only an owner account invites, removes, makes links or changes pools
         h._err(403, "Only the owner can do this"); return True
@@ -186,7 +196,7 @@ def post(h, p: str, who):
             h._err(400, str(e)); return True
         store.audit(who[0], "teach.taxonomy." + ("approve" if p.endswith("approve") else "draft"), None, res["version"])
         h._json(200, res); return True
-    if p in ("/api/teach/answer", "/api/teach/undo", "/api/teach/skip", "/api/teach/unskip", "/api/teach/pattern", "/api/teach/pattern/undo") and gated(who):
+    if p in ("/api/teach/answer", "/api/teach/undo", "/api/teach/skip", "/api/teach/unskip", "/api/teach/pattern", "/api/teach/pattern/undo", "/api/teach/tracks", "/api/teach/tracks/undo") and gated(who):
         h._err(403, AGREE_MSG); return True
     if p in ("/api/teach/answer", "/api/teach/undo", "/api/teach/skip", "/api/teach/unskip"):
         if not can_teach(who):
@@ -208,6 +218,20 @@ def post(h, p: str, who):
         except (ValueError, TypeError) as e:
             h._err(400, str(e) if isinstance(e, ValueError) else "Bad request"); return True
         h._json(200, {"ok": True, "progress": T.progress(who[0], pools)}); return True
+    if p in ("/api/teach/tracks", "/api/teach/tracks/undo"):
+        if not can_teach(who):
+            h._err(404, "Not found"); return True
+        b = h._body(); item = str(b.get("item", ""))
+        try:
+            if p.endswith("undo"):
+                T.undo_tracks(item, who[0], pools)
+            else:
+                T.save_tracks(item, who[0], b.get("tracks"), int(b.get("ms") or 0), pools)
+        except LookupError:
+            h._err(404, "Not found"); return True
+        except (ValueError, TypeError) as e:
+            h._err(400, str(e) if isinstance(e, ValueError) else "Bad request"); return True
+        h._json(200, {"ok": True, "progress": T.progress(who[0], pools, engine)}); return True
     if p in ("/api/teach/pattern", "/api/teach/pattern/undo"):
         if not can_teach(who):
             h._err(404, "Not found"); return True
@@ -250,6 +274,10 @@ def post(h, p: str, who):
         upload(h, who); return True
     if p == "/api/teach/from-app":
         from_app(h, who); return True
+    if p == "/api/teach/from-app/begin":
+        from_app_begin(h, who); return True
+    if p == "/api/teach/from-app/claude":
+        from_app_claude(h, who); return True
     m = re.fullmatch(r"/api/teach/upload/([A-Za-z0-9_-]{6,40})/cancel", p)
     if m:
         j = _JOBS.get(m.group(1))
@@ -371,6 +399,74 @@ def from_app(h, who):
     h._json(200, {"job": jid})
 
 
+def _app_chat(h):
+    """The chat the app sends, checked the way `from_app` checks it. Returns the messages, or None after answering 400."""
+    b = h._body(limit=MAX_ITEMS_BODY)
+    if b.get("rights") is not True:
+        h._err(400, "Tick the box to confirm this is your own chat and you want it in the Teach queue"); return None, None
+    raw = b.get("messages")
+    if not isinstance(raw, list) or not raw or len(raw) > 100000:
+        h._err(400, "There is no analysed chat to send. Analyse a chat in the app first."); return None, None
+    msgs = []
+    for m in raw:
+        if not isinstance(m, dict) or not isinstance(m.get("who"), str) or not isinstance(m.get("text"), str):
+            h._err(400, "The chat is not in the shape the app sends (who, text, at)"); return None, None
+        msgs.append({"who": m["who"], "text": m["text"], "at": m["at"] if isinstance(m.get("at"), str) else None})
+    return msgs, len(json.dumps(raw))
+
+
+def from_app_begin(h, who):
+    """Step 1 of 'read with my Claude login' (docs/TEACH_CLAUDE_API.md): the chat is masked and cut here, the masked windows go back to the app, and reader A (Ollama) starts reading them.
+    Owner only, same session and origin rules as from_app. No reader has run when this answers, and nothing is sent to Claude by the Master."""
+    msgs, nbytes = _app_chat(h)
+    if msgs is None:
+        return
+    try:
+        st = I.prepare_app_read(msgs)
+    except I.NoReader as e:
+        h._err(409, str(e)); return
+    except ValueError as e:
+        h._err(400, str(e)); return
+    if not st["new"]:                                                    # every window is in the queue already: nothing to read
+        h._json(200, {"already_in_queue": True, "duplicates": len(st["wins"])}); return
+    jid, err = _start(who, True, nbytes, "from_app_claude", I.app_read_worker, st)
+    if err:
+        h._err(409, err); return
+    I.APP_STATE[jid] = st
+    _JOBS[jid].update(I.app_job_fields(st)); st["go"].set()           # the job says it is waiting before the app can answer, then the worker starts
+    h._json(202, {"job_id": jid, "reader_a": "ollama", "windows": [{"id": st["ids"][i], "messages": [{"who": m["who"], "text": m["text"], "t": m.get("t", "")} for m in st["wins"][i]]} for i in st["new"]]})
+
+
+def from_app_claude(h, who):
+    """Step 2: the app's readings of the windows (Claude, through the owner's login) become reader B. Checked as a whole first: one bad reading and nothing is stored."""
+    b = h._body(limit=MAX_CLAUDE_BODY)
+    jid, results = b.get("job_id"), b.get("results")
+    j = _JOBS.get(jid) if isinstance(jid, str) else None
+    st = I.APP_STATE.get(jid) if j else None
+    if not j or not st:
+        h._err(404, "Not found"); return
+    if not isinstance(results, list) or len(results) > len(st["ids"]):
+        h._err(400, "The readings are not in the shape the app sends"); return
+    with st["lock"]:
+        if st["results"] is not None or j.get("state") != "reading" or j.get("step") != "waiting_claude":
+            h._err(409, "This job is not waiting for readings"); return
+        sizes = {st["ids"][i]: len(st["wins"][i]) for i in st["new"]}
+        parsed = {}
+        for r in results:
+            wid = r.get("id") if isinstance(r, dict) else None
+            if not isinstance(wid, str) or wid not in sizes or wid in parsed:
+                h._err(400, "A reading is for a window that is not in this job"); return
+            try:
+                parsed[wid] = I.reading_from_app(r.get("result"), sizes[wid])
+            except (ValueError, TypeError, AttributeError, KeyError):
+                h._err(400, "A reading is not in the shape the app sends"); return
+        st["results"] = parsed
+        j.update(b_done=len(parsed), step="reading")
+        st["evt"].set()
+    store.audit(who[0], "teach.from_app_claude.readings", None, f"{len(parsed)} of {len(sizes)} windows")
+    h._json(202, {"job_id": jid})
+
+
 def upload(h, who):
     """The owner adds a chat file. The rights box is required. The Claude box says whether Claude may read the masked text as the second reader (the engine sends it to Anthropic through the login).
     The body is the file itself; X-Filename carries its name. The reading runs in the background; ask GET /api/teach/upload/<job>."""
@@ -389,11 +485,12 @@ def upload(h, who):
         job = {"id": jid, "state": "queued", "step": "file", "error": None, "cancel": False, "claude": use_claude}
         _JOBS[jid] = job
     name = (h.headers.get("X-Filename") or "chat.txt")[:120]
-    store.audit(who[0], "teach.upload", None, f"{len(data)} bytes, claude={int(use_claude)}")
+    prefix = "phu-" if q.get("engine", [""])[0] == "phantom" else "w"          # a training set for the Phantom engine goes to its own pool
+    store.audit(who[0], "teach.upload", None, f"{len(data)} bytes, claude={int(use_claude)}, engine={'phantom' if prefix == 'phu-' else 'hermit'}")
 
     def work():
         try:
-            I.run(job, name, data, use_claude)
+            I.run(job, name, data, use_claude, id_prefix=prefix)
         except I.Cancelled:
             job.update(state="cancelled", error=None)
         except Exception as e:

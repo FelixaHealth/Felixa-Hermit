@@ -16,7 +16,7 @@ python3 - "$out/$web" "$master" <<'PY'
 import os, sys
 from urllib.parse import urlsplit
 root,u=sys.argv[1],sys.argv[2].strip().rstrip("/"); s=urlsplit(u)
-assert s.scheme in("https","http") and s.netloc and not s.path.strip("/"), "the master address must look like https://master.example.com"
+assert s.scheme in("https","http") and s.netloc and not s.query and not s.fragment, "the master address must look like https://master.example.com or https://www.example.com/master"
 n=0
 for d,_,fs in os.walk(root):
     if os.path.relpath(d,root).startswith("app"): continue

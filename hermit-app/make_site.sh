@@ -20,7 +20,7 @@ import sys, re
 from urllib.parse import urlsplit
 path, url = sys.argv[1], sys.argv[2].strip().rstrip("/")
 u = urlsplit(url)
-assert u.scheme in ("https", "http") and u.netloc and not u.path.strip("/") and not u.username, "HERMIT_MASTER_URL must be an address like https://master.example.com"
+assert u.scheme in ("https", "http") and u.netloc and not u.query and not u.fragment and not u.username, "HERMIT_MASTER_URL must be an address like https://master.example.com or https://www.example.com/master"
 html = open(path, encoding="utf-8").read()
 new = html.replace('<meta name="hermit-master" content="">', '<meta name="hermit-master" content="' + url + '">')
 assert new != html, "the master meta tag was not found in the loader page"
