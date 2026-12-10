@@ -79,9 +79,8 @@
   /* 1. Download Decipher */
   function download(){
     var f=screen('Download Decipher'), inn=f.inn;
-    inn.appendChild(el('p','','Decipher is a small Mac app. It copies your Messages file to the Desktop so you can drop it into Hermit. It downloads as a zip and does not come with the Hermit app.'));
+    inn.appendChild(el('p','','Decipher is a small Mac app. It copies your Messages file to your Desktop. It downloads as a zip.'));
     var d=btn('Download the app','pri',function(){ setup(); }); inn.appendChild(d);
-    var c=el('a','dcm-btn','Continue to Hermit'); c.href='/hermit/app/'; inn.appendChild(c);
     var b=btn('Back to the website','',close); inn.appendChild(b); d.focus();
   }
   /* 2. Set up Decipher */
