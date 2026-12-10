@@ -151,6 +151,8 @@ details.faq div{padding:0 24px 20px;color:var(--ink2)}
 .price{position:relative;display:flex;flex-direction:column}
 .price.best{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 30px 70px -30px rgba(255,154,31,.5)}
 .price.best::before{content:"Start here";position:absolute;top:-14px;left:24px;background:var(--metal);color:#2A1600;font-weight:750;font-size:13px;padding:4px 14px;border-radius:999px}
+/* "Start here" badge: it sits above the card edge and cards clip their edges, so let this card show it (Hermit pages only) */
+body:not(.phantom) .price.best{overflow:visible}body:not(.phantom) .price.best::after{border-radius:inherit}
 .price .amt{font-size:46px;font-weight:800;margin:6px 0 2px;background:var(--metal);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .price .per{color:var(--ink3);font-size:15px;margin-bottom:18px}
 .price ul{list-style:none;padding:0;margin:0 0 22px;flex:1}
@@ -1251,6 +1253,18 @@ dialog.gd::backdrop{background:rgba(0,0,0,.72)}
 .gd-box{border:1px solid rgba(226,182,90,.45);border-radius:20px;background:#0b0a0e;overflow:hidden}
 .gd-box .gd-n .btn[disabled]{opacity:.45;cursor:not-allowed}
 .gd-b kbd{border:1px solid var(--line2);border-radius:6px;padding:1px 6px;font-size:.9em}
+
+.dc-code{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin:12px 0 4px;max-width:460px}
+.dc-code label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;flex:1 1 200px}
+.dc-code input{background:#0d0d10;border:1px solid #3a3626;border-radius:10px;padding:11px 13px;color:#f1e6c8;font:16px/1.2 inherit;min-width:0}
+.dc-code input:focus{outline:2px solid #FFC83A;outline-offset:1px}
+.dc-code .dc-msg{flex:1 0 100%;margin:0;font-size:14px;color:#cfc7b2}.dc-code .dc-msg.bad{color:#ff9a8a}
+
+/* buy page art */
+.price .pl-art{position:absolute;top:18px;right:18px;width:64px;height:auto;max-height:64px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 6px 14px rgba(255,154,31,.3))}
+.price h3{padding-right:76px}
+.step .ic{margin-bottom:14px}
+@media(max-width:640px){.price .pl-art{width:52px;top:14px;right:14px}.price h3{padding-right:62px}}
 
 /* request form: the options with the owner's prices */
 #rqm .opts{border:0;margin:0;padding:0;min-width:0}

@@ -624,6 +624,8 @@ def post(h, p: str) -> None:
             return activate(h)
         if p == "/api/license/use":
             return use(h)
+        if p == "/api/license/deciphier":
+            return deciphier_access(h)
         if p == "/api/license/request":
             return request_access(h)
         if p == "/api/license/keys/request":
@@ -756,6 +758,23 @@ def activate(h) -> None:
         store_audit(c, "app", "lic.activate", r["org_id"], None)
         _event(c, "activate", r["org_id"], f"A device was added to {st['org_name']} with a code.", None)
     return _reply(h, 200, {"token": token, **st})
+
+
+def deciphier_access(h) -> None:
+    """May this visitor download Deciphier? Yes for a valid, unexpired licence code (not used up by asking), or for the owner's own code from HERMIT_OWNER_CODE
+    (set in the environment only; unset = off). A wrong guess counts toward the same hourly limit as activation."""
+    if _too_many(h, "activate", ACTIVATE_PER_HOUR):
+        return _fail(h, 429, "Too many tries. Try again later.")
+    code = _norm_code(_body(h).get("code"))
+    owner = _norm_code(os.environ.get("HERMIT_OWNER_CODE", ""))
+    ok = bool(owner) and len(owner) >= 4 and hmac.compare_digest(code, owner)
+    if not ok and len(code) == 12:
+        with _db() as c:
+            r = c.execute("SELECT * FROM lic_codes WHERE code_hash=?", (_thash(code),)).fetchone()
+            ok = bool(r) and r["uses"] < r["max_uses"] and r["expires"] >= _now()
+    if not ok:
+        return _fail(h, 404, "This code is not valid")
+    return _reply(h, 200, {"ok": True})
 
 
 def use(h) -> None:

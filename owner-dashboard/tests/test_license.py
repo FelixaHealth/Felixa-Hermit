@@ -407,6 +407,16 @@ class Codes(Base):
         with L._db() as c: c.execute("UPDATE lic_codes SET expires=? WHERE code_hash=?", (int(time.time()) - 1, L._thash(old)))
         s, e2, _ = self.call("POST", "/api/license/activate", {"code": old}); self.assertEqual(s, 404); self.assertEqual(e1, self.call("POST", "/api/license/activate", {"code": "ZZZZZZZZZZZZ"})[1]); self.assertEqual(e1, e2)
 
+    def test_deciphier_access_takes_a_licence_code_or_the_owner_code(self):
+        d = self.signup(); code = self.make(d["org_id"], max_uses=1)["code"]
+        for _ in range(2): self.assertEqual(self.call("POST", "/api/license/deciphier", {"code": code})[0], 200)      # asking does not use the code up
+        self.assertEqual(self.call("POST", "/api/license/deciphier", {"code": "1111"})[0], 404)                     # off until HERMIT_OWNER_CODE is set
+        os.environ["HERMIT_OWNER_CODE"] = "1111"
+        try:
+            self.assertEqual(self.call("POST", "/api/license/deciphier", {"code": "1111"})[0], 200)
+            self.assertEqual(self.call("POST", "/api/license/deciphier", {"code": "2222"})[0], 404)
+        finally: os.environ.pop("HERMIT_OWNER_CODE", None)
+
     def test_max_uses_is_counted(self):
         org = self.signup()["org_id"]; code = self.make(org, max_uses=2)["code"]
         self.assertEqual([self.call("POST", "/api/license/activate", {"code": code})[0] for _ in range(3)], [200, 200, 404])
