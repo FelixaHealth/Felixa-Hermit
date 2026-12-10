@@ -299,7 +299,7 @@ async function engine() {
 }
 $('swSave').addEventListener('click', async () => {
   const m = $('swMsg'); m.textContent = '';
-  try { const r = await fetch('/api/engine/switches', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({claude_login: $('swClaude').checked, codex_login: $('swCodex').checked}), credentials: 'same-origin'}); if (!r.ok) throw new Error('save'); m.textContent = 'Saved.'; engine(); }
+  try { const r = await fetch('api/engine/switches', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({claude_login: $('swClaude').checked, codex_login: $('swCodex').checked}), credentials: 'same-origin'}); if (!r.ok) throw new Error('save'); m.textContent = 'Saved.'; engine(); }
   catch (e) { m.textContent = 'Could not save.'; }
 });
 /* ---- keys (owner only): remembered keys, allowed per organization or workplace ---- */

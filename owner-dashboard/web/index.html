@@ -27,14 +27,7 @@
     <button class="ibtn" id="wide" aria-label="Expand" aria-pressed="false" title="Expand">&#10530;</button><button class="ibtn" id="close" aria-label="Close" title="Close (Esc)">&#10005;</button></div>
    <div id="pbody" aria-live="polite"></div></aside>
  </div>
- <section class="card" id="newo" hidden><div class="ch"><h2>New organization</h2></div>
-  <div class="row"><input id="no-name" type="text" maxlength="80" placeholder="Organization name" aria-label="Organization name"><select id="no-region" aria-label="Region"><option value="US">US</option><option value="EU">EU</option></select>
-   <select id="no-status" aria-label="Status"><option value="Trial">Trial, 28 days</option><option value="Active">Active</option></select><button class="ibtn pri" id="no-add">Create</button><span class="muted" id="no-msg" role="status"></span></div></section>
- <section class="card" id="audit" hidden><div class="ch"><h2>Sign-ins and changes</h2><span class="grow"></span><span class="note">Audit log, newest first</span></div><div id="auditlist"></div></section>
- <section class="card" id="readers" hidden><h2>Claude and OpenAI logins</h2><p class="muted">Switch each one on or off. Off removes it from the readers. When on, the chat text goes to that company only for a reader that needs it, and your switch is the consent. Made-up chats only.</p>
- <label class="tog"><input type="checkbox" id="swClaude"><span><b>Claude login</b><small>Uses the Claude command on the engine computer, signed in with your Claude account.</small></span></label>
- <label class="tog"><input type="checkbox" id="swCodex"><span><b>OpenAI login</b><small>Uses the Codex command on the engine computer, signed in with your ChatGPT account.</small></span></label>
- <div class="row"><button class="ibtn" id="swSave" type="button">Save switches</button><span class="muted" id="swMsg" role="status"></span></div></section>
+ <details class="card" id="audit" hidden><summary>Sign-ins and changes <span class="note">Audit log, newest first</span></summary><div id="auditlist"></div></details>
  <section class="card" id="keys" hidden><h2>Keys</h2><p class="muted">Every key of the Felixa apps. Nothing works until you allow it for an organization or a workplace.</p><div id="keylist"></div>
   <div class="actions"><h4>Remember a key</h4><div class="row"><select id="kkind" aria-label="Kind"><option value="radar_source">Radar source</option><option value="discord_bot">Discord bot</option><option value="youtube">YouTube</option><option value="reddit">Reddit</option><option value="other">Other</option></select><input type="text" id="klabel" maxlength="80" placeholder="Label, for example Radar bot, main office"><input type="password" id="ksecret" autocomplete="off" placeholder="The key" aria-label="The key"><button class="ibtn" id="kadd">Remember</button></div><p class="muted" id="kmsg" role="status"></p></div></section>
 <details class="card pricesbox" id="pricesbox"><summary>Prices and engines</summary>
@@ -61,13 +54,7 @@
    <div class="row"><button class="ibtn pri" id="p-save">Save prices</button><span class="muted" id="p-msg" role="status"></span></div></section>
  </div>
  <div class="g2">
-  <section class="card"><div class="ch"><h2>Engines, price per 1 million tokens</h2></div>
-   <div class="scroll"><table class="tbl" id="plist"><thead><tr><th>Engine</th><th>Provider</th><th class="n">In</th><th class="n">Out</th><th class="n">Reports in / out</th><th class="n">Live in / out</th></tr></thead><tbody></tbody></table></div>
-   <p class="note" id="pl-note"></p>
-   <div class="ch tight"><h2>Try it</h2></div>
-   <div class="row"><select id="c-model" aria-label="Engine"></select><select id="c-mode" aria-label="Live or Reports"><option value="report">Reports</option><option value="live">Live</option></select><input id="c-in" type="number" min="0" step="0.1" value="2" aria-label="Million tokens in"><span class="note">M in</span><input id="c-out" type="number" min="0" step="0.1" value="1" aria-label="Million tokens out"><span class="note">M out</span><input id="c-msg" type="number" min="0" step="100" value="5000" aria-label="Messages read"><span class="note">messages</span></div>
-   <p class="calc" id="c-res" aria-live="polite"></p>
-   <div class="ch tight"><h2>Record a Deciphier purchase</h2></div>
+  <section class="card"><div class="ch"><h2>Record a Deciphier purchase</h2></div>
    <div class="row"><select id="d-org" aria-label="Organization"></select><input id="d-qty" type="number" min="1" max="1000" step="1" value="1" aria-label="How many"><button class="ibtn" id="d-add">Record</button></div>
    <p class="muted" id="d-msg" role="status"></p></section>
  </div>
@@ -83,6 +70,21 @@
  <section class="card"><div class="ch"><h2>Activity</h2></div><ul class="feed" id="app-feed" aria-live="polite"></ul></section>
 </div>
 
+<div id="v-engine" role="tabpanel" aria-labelledby="eng-h" hidden>
+<h2 id="eng-h" class="vh">Engine</h2>
+ <section class="card" id="readers" hidden><h2>Claude and OpenAI logins</h2><p class="muted">Switch each one on or off. Off removes it from the readers. When on, the chat text goes to that company only for a reader that needs it, and your switch is the consent. Made-up chats only.</p>
+ <label class="tog"><input type="checkbox" id="swClaude"><span><b>Claude login</b><small>Uses the Claude command on the engine computer, signed in with your Claude account.</small></span></label>
+ <label class="tog"><input type="checkbox" id="swCodex"><span><b>OpenAI login</b><small>Uses the Codex command on the engine computer, signed in with your ChatGPT account.</small></span></label>
+ <div class="row"><button class="ibtn" id="swSave" type="button">Save switches</button><span class="muted" id="swMsg" role="status"></span></div></section>
+ <section class="card"><div class="ch"><h2>All engines</h2></div><div class="scroll"><table class="tbl" id="enginelist"><thead><tr><th>Engine</th><th>Kind</th><th>Provider</th><th class="n">In / out per 1M tokens</th><th>Master switch</th><th>Organizations</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" id="enginenote"></p></section>
+ <section class="card"><div class="ch"><h2>Engines, price per 1 million tokens</h2></div>
+   <div class="scroll"><table class="tbl" id="plist"><thead><tr><th>Engine</th><th>Provider</th><th class="n">In</th><th class="n">Out</th><th class="n">Reports in / out</th><th class="n">Live in / out</th></tr></thead><tbody></tbody></table></div>
+   <p class="note" id="pl-note"></p>
+   <div class="ch tight"><h2>Try it</h2></div>
+   <div class="row"><select id="c-model" aria-label="Engine"></select><select id="c-mode" aria-label="Live or Reports"><option value="report">Reports</option><option value="live">Live</option></select><input id="c-in" type="number" min="0" step="0.1" value="2" aria-label="Million tokens in"><span class="note">M in</span><input id="c-out" type="number" min="0" step="0.1" value="1" aria-label="Million tokens out"><span class="note">M out</span><input id="c-msg" type="number" min="0" step="100" value="5000" aria-label="Messages read"><span class="note">messages</span></div>
+   <p class="calc" id="c-res" aria-live="polite"></p></section>
+</div>
 <div id="v-models" role="tabpanel" aria-labelledby="tab-models" hidden>
  <section class="card"><div class="ch"><h2>Reader models trained on the owner's Mac</h2></div><div id="mlive"></div>
   <div class="scroll"><table class="tbl" id="mtbl"><thead><tr><th>Version</th><th>Date</th><th>Gate</th><th>Status</th><th class="n">Chats trained</th><th class="n">Held-out</th><th class="n">T exact</th><th class="n">I exact</th><th class="n">E exact</th><th class="n">High Risk recall</th><th class="n">False alarms /100</th></tr></thead><tbody></tbody></table></div>
