@@ -50,7 +50,7 @@
   function save(){ var blob=new Blob([Decipher.file()],{type:'application/zip'}), u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download='Decipher.zip'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); },4000); }
   function panel(btn){
     var box=document.createElement('div'); box.className='dc-code'; box.setAttribute('role','group'); box.setAttribute('aria-label','Access code');
-    box.innerHTML='<label>Access code<input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"></label><button type="button" class="btn pri">Download</button><p class="dc-msg" role="status" aria-live="polite"></p>';
+    box.innerHTML='<label>Access code<input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"></label><button type="button" class="btn pri">Download</button><p class="dc-msg" role="status" aria-live="polite"></p><p class="dc-ask">No code yet? <a href="#access" data-ask>Request one free for 14 days</a></p>';
     var inp=box.querySelector('input'), go=box.querySelector('button'), msg=box.querySelector('.dc-msg');
     function say(t,bad){ msg.textContent=t; msg.className='dc-msg'+(bad?' bad':''); }
     function run(){
@@ -63,6 +63,7 @@
         else say(r.status===429?'Too many tries. Wait an hour, then try again.':'That code is not valid.',true);
       }).catch(function(){ go.disabled=false; say('Cannot reach Felixa. Check your connection.',true); });
     }
+    box.querySelector('[data-ask]').addEventListener('click',function(e){ e.preventDefault(); var r=document.querySelector('a[data-request*="Decipher"]')||document.querySelector('a[data-request]'); if(r) r.click(); });
     go.addEventListener('click',run); inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); run(); } });
     btn.insertAdjacentElement('afterend',box); inp.focus();
   }

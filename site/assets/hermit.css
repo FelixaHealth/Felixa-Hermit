@@ -1271,3 +1271,4 @@ dialog.gd::backdrop{background:rgba(0,0,0,.72)}
 .card.dl.vc img{width:300px;height:auto;max-width:42%;flex:none}
 .card.dl.vc .vc-t{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
 @media(max-width:700px){.card.dl.vc{flex-direction:column;align-items:flex-start}.card.dl.vc img{max-width:100%;width:240px}}
+.dc-code .dc-ask{flex:1 0 100%;margin:0;font-size:14px;color:#cfc7b2}.dc-code .dc-ask a{color:#FFC83A;text-decoration:underline}
