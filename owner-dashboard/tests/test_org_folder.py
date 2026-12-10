@@ -79,6 +79,50 @@ class EngineModels(Base):
         s, st, _ = self.call("GET", "/api/license/status", headers={"Authorization": "Bearer " + o["token"]})
         self.assertNotIn("gpt-5", str(st)); self.assertNotIn("engine_models", str(st))
 
+    def test_the_openai_login_can_be_assigned_as_a_reader(self):
+        o = self.signup()["org_id"]
+        s, d, _ = self.set(o, engine_models=["openai_login", "gpt-5"]); self.assertEqual(s, 200, d)
+        self.assertEqual(sorted(self.row(o)["engine_models"]), ["gpt-5", "openai_login"])
+
+
+class EngineKeys(Base):
+    def keys(self):
+        return self.call("GET", "/api/keys/admin", headers=self.owner())[1]
+
+    def put(self, org, source, secret=None, remove=False):
+        b = {"org_id": org, "source": source}
+        if remove: b["remove"] = True
+        else: b["secret"] = secret
+        return self.call("POST", "/api/keys/admin/set", b, headers=self.owner())
+
+    def mine(self, org):
+        return next(o for o in self.keys()["orgs"] if o["org_id"] == org)
+
+    def test_every_provider_of_the_price_list_has_a_key_row_and_none_is_in_place_at_first(self):
+        o = self.signup()["org_id"]; rows = self.mine(o)["engine_keys"]
+        self.assertEqual([r["provider"] for r in rows][:3], ["Anthropic", "OpenAI", "Google"]); self.assertFalse(any(r["connected"] for r in rows))
+
+    def test_a_key_is_saved_encrypted_listed_as_in_place_never_shown_and_removable(self):
+        o = self.signup()["org_id"]; secret = "sk-test-0123456789abcdef"
+        s, d, _ = self.put(o, "api_openai", secret); self.assertEqual(s, 200, d)
+        row = next(r for r in self.mine(o)["engine_keys"] if r["provider"] == "OpenAI"); self.assertTrue(row["connected"])
+        self.assertNotIn(secret, str(self.keys()))
+        import sqlite3, config as C
+        raw = sqlite3.connect(C.DB_PATH).execute("SELECT secret FROM org_sources WHERE org_id=? AND source='api_openai'", (o,)).fetchone()[0]; self.assertNotIn(secret, raw)
+        s, d, _ = self.put(o, "api_openai", remove=True); self.assertEqual(s, 200, d)
+        self.assertFalse(next(r for r in self.mine(o)["engine_keys"] if r["provider"] == "OpenAI")["connected"])
+
+    def test_an_unknown_provider_or_a_short_key_is_refused(self):
+        o = self.signup()["org_id"]
+        self.assertEqual(self.put(o, "api_nosuchprovider", "sk-test-0123456789abcdef")[0], 400)
+        self.assertEqual(self.put(o, "api_openai", "short")[0], 400)
+
+    def test_engine_keys_do_not_appear_in_the_lists_an_app_or_a_customer_can_reach(self):
+        import keys as K, store
+        o = self.signup()["org_id"]; self.put(o, "api_openai", "sk-test-0123456789abcdef")
+        self.assertNotIn("api_openai", K.status(o)["services"]); self.assertNotIn("api_openai", [x["source"] for x in store.org_sources(o)])
+        self.assertIsNone(K.reveal(o, "api_openai"))
+
 
 if __name__ == "__main__":
     unittest.main()
