@@ -11582,5 +11582,48 @@ html.hm #resbox #pn-insights .in-fam-s.lv-5 .meter-bands i.on{background-color:v
 }
 @media print{#resbox #pn-insights .in-card,#resbox #pn-insights .st-card,#resbox #pn-insights .in-ways .st-general>li{break-inside:avoid;box-shadow:none}}
 </style>
+<style id="elegant-layout">
+/* ===== elegant layout: room to breathe, soft sheets, one calm page background =====
+   Pages keep their own content. This only sets the space around it, the title row, the sheets the report pages sit on,
+   the page background (light look) and the solid foot of the menu. The Results page and Insights place their own column, so they are left alone. */
+:root{--sheet-pad:clamp(18px,2.6vw,34px)}
+main{padding:40px clamp(18px,4vw,52px) 96px}
+@media(max-width:900px){main{padding:28px 18px 88px}}
+.app.sb-folded main{padding-top:88px}
+/* the title row: a bigger title, the badges beside it with room between */
+.top{gap:12px 14px;margin-bottom:26px}
+.top h1{font-size:clamp(23px,1.6vw + 16px,30px);font-weight:700;letter-spacing:-.015em;line-height:1.15;margin:0 6px 0 0}
+/* the report pages: one soft rounded sheet with padding, and even space between its blocks */
+#fem,#tem,#dem,#hr,#temtrac,#traction,#demtrac,#pmap{padding:var(--sheet-pad);border-radius:22px;box-shadow:0 1px 2px rgba(31,27,20,.06),0 20px 44px -26px rgba(31,27,20,.34)}
+:is(#fem,#tem,#dem,#hr,#temtrac,#traction,#demtrac,#pmap)>*+*{margin-top:24px}
+:is(#fem,#tem,#dem,#hr,#temtrac,#traction,#demtrac,#pmap) .grid{gap:20px}
+.card{padding:20px 22px;border-radius:16px}
+/* the compact sizes made for a mouse are replaced by comfortable ones: grids, chips, fields, rows */
+.grid{gap:18px}
+.chip,.seg button,.vsw button,.sflt button{padding:7px 16px;line-height:20px}
+select.btn,select.t,input.t{height:40px;padding:6px 12px}
+.rw{min-height:44px;padding:8px 12px}
+/* the Traction pages and the pattern cards: summary tiles and cards with air, one even gap between the blocks */
+#resbox2{padding:0}
+#resbox2 .esc-page,#resbox3 .esc-page{gap:20px}
+.esc-sums{gap:16px!important;margin-bottom:0!important}
+.esc-sum{padding:14px 16px!important;border-radius:14px}
+.esc-sum .hm-l{font-size:13.5px!important}
+.esc-sum .hm-big{font-size:22px!important}
+.esc-card{padding:18px 20px!important;margin-top:0!important;border-radius:16px}
+.esc-card>.hm-sub,.esc-card>p.hm-sub{margin:4px 0!important}
+#traction-root .esc-lead,#traction .esc-lead{margin:0!important;font-size:15px}
+.tr-two{gap:20px!important}
+:is(#traction-root,#temtrac-root,#demtrac-root)>*+*{margin-top:20px!important}
+:is(#traction-root,#temtrac-root,#demtrac-root)>p+p{margin-top:6px!important}
+/* the Radar title row may wrap onto a second line instead of squeezing its labels */
+#radar>.top{flex-wrap:wrap}
+#radar>.top label{white-space:nowrap}
+/* the page background in the light look: warm grey with fine vertical lines and a soft light edge on the left */
+html:not(.hm) body{background:repeating-linear-gradient(90deg,#ddd6cd 0 2px,#e7e2da 2px 3px),#e0dad0;color:var(--ink)}
+html:not(.hm) .app>main{background:linear-gradient(90deg,rgba(255,255,255,.5),rgba(255,255,255,.2) 130px,rgba(255,255,255,0) 340px) no-repeat}
+/* the foot of the menu is solid, so menu items never show through behind it */
+.sb .sbf{background:#100E13}
+</style>
 </body>
 </html>
