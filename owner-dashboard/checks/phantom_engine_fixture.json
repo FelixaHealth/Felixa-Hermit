@@ -1,0 +1,575 @@
+{
+ "org": "acme-15443-1796878042959701420",
+ "overview": {
+  "orgs": [
+   {
+    "org_id": "acme-15443-1796878042959701420",
+    "org_name": "Acme 15443-1796878042959701420-1",
+    "region": "EU",
+    "state": "trial",
+    "reason": null,
+    "trial_ends": 1798087642,
+    "paid_until": null,
+    "suspended": false,
+    "limits": {
+     "week": 10,
+     "month": 30,
+     "year": 200
+    },
+    "used": {
+     "week": 0,
+     "month": 0,
+     "year": 0
+    },
+    "price_cents": 0,
+    "price_period": null,
+    "currency": "USD",
+    "next_charge": null,
+    "balance_cents": 0,
+    "installs": 1,
+    "last_seen": 1796878042,
+    "pay_note": "",
+    "contact_email": "ada@example.com",
+    "contact_name": "Ada Test",
+    "features": {
+     "analysis": true,
+     "upload": true,
+     "live": true,
+     "stage": true,
+     "escalation": true,
+     "toxic": true,
+     "deescalation": true,
+     "patternmap": true,
+     "results": true,
+     "predictive": true,
+     "tension": true,
+     "decipher": true,
+     "chat": true,
+     "teach": true
+    },
+    "engine": "engine_claude",
+    "engine_models": [
+     "openai_login",
+     "phantom"
+    ],
+    "setup": "ready",
+    "product": "hermit",
+    "app": "hermit",
+    "removal_requested": null,
+    "removal_note": "",
+    "removed": null
+   }
+  ],
+  "self_signup": true,
+  "events_unread": 2,
+  "default_features": {
+   "analysis": true,
+   "upload": true,
+   "live": true,
+   "stage": true,
+   "escalation": true,
+   "toxic": true,
+   "deescalation": true,
+   "patternmap": true,
+   "results": true,
+   "predictive": true,
+   "tension": true,
+   "decipher": true,
+   "chat": true,
+   "teach": true
+  },
+  "feature_keys": [
+   "analysis",
+   "upload",
+   "live",
+   "stage",
+   "escalation",
+   "toxic",
+   "deescalation",
+   "patternmap",
+   "results",
+   "predictive",
+   "tension",
+   "decipher",
+   "chat",
+   "teach"
+  ],
+  "default_engine": "engine_claude",
+  "engine_keys": [
+   "claude_login",
+   "engine",
+   "engine_claude"
+  ],
+  "products": {
+   "hermit": {
+    "name": "Felixa Hermit",
+    "feature_keys": [
+     "analysis",
+     "upload",
+     "live",
+     "stage",
+     "escalation",
+     "toxic",
+     "deescalation",
+     "patternmap",
+     "results",
+     "predictive",
+     "tension",
+     "decipher",
+     "chat",
+     "teach"
+    ],
+    "engine_keys": [
+     "claude_login",
+     "engine",
+     "engine_claude"
+    ],
+    "default_features": {
+     "analysis": true,
+     "upload": true,
+     "live": true,
+     "stage": true,
+     "escalation": true,
+     "toxic": true,
+     "deescalation": true,
+     "patternmap": true,
+     "results": true,
+     "predictive": true,
+     "tension": true,
+     "decipher": true,
+     "chat": true,
+     "teach": true
+    },
+    "default_engine": "engine_claude"
+   },
+   "phantom": {
+    "name": "Felixa Phantom",
+    "feature_keys": [
+     "analysis",
+     "upload",
+     "tracks",
+     "highrisk",
+     "pdf",
+     "teach"
+    ],
+    "engine_keys": [
+     "claude",
+     "local"
+    ],
+    "default_features": {
+     "analysis": true,
+     "upload": true,
+     "tracks": true,
+     "highrisk": true,
+     "pdf": true,
+     "teach": true
+    },
+    "default_engine": "claude"
+   }
+  },
+  "default_limits": [
+   10,
+   30,
+   200
+  ],
+  "trial_days": 14
+ },
+ "options": {
+  "product": "hermit",
+  "currency": "USD",
+  "items": [
+   {
+    "key": "analysis",
+    "label": "New analysis",
+    "description": "Read a chat and see how it moves. Part of every plan.",
+    "kind": "function",
+    "offered": true,
+    "price_cents": null,
+    "period": null
+   },
+   {
+    "key": "upload",
+    "label": "Upload chats and screenshots",
+    "description": "Bring your own chats into Hermit.",
+    "kind": "function",
+    "offered": true,
+    "price_cents": null,
+    "period": null
+   },
+   {
+    "key": "live",
+    "label": "Live (Radar, live sources)",
+    "description": "Watch a conversation while it happens.",
+    "kind": "function",
+    "offered": true,
+    "price_cents": null,
+    "period": null
+   },
+   {
+    "key": "stage",
+    "label": "Stage chart and Profiles",
+    "description": "See each person's stage over time.",
+    "kind": "function",
+    "offered": true,
+    "price_cents": null,
+    "period": null
+   },
+   {
+    "key": "escalation",
+    "label": "Escalation (FEM)",
+    "description": "Follow how a conversation heats up.",
+    "kind": "function",
+    "offered": true,
+    "price_cents": null,
+    "period": null
+   },
+   {
+    "key": "toxic",
+    "label": "Toxic (TEM)",
+    "description": "Mark toxic moments and High Risk messages.",
+    "kind": "function",
+    "offered": true,
+    "price_cents": null,
+    "period": null
+   },
+   {
+    "key": "deescalation",
+    "label": "De-escalation (DEM)",
+    "description": "See what calms a conversation down.",
+    "kind": "function",
+    "offered": true,
+    "price_cents": null,
+    "period": null
+   },
+   {
+    "key": "patternmap",
+    "label": "Pattern Map",
+    "description": "A map of the patterns across chats.",
+    "kind": "function",
+    "offered": true,
+    "price_cents": null,
+    "period": null
+   },
+   {
+    "key": "results",
+    "label": "Results and Insights",
+    "description": "Summaries of what a chat showed.",
+    "kind": "function",
+    "offered": true,
+    "price_cents": null,
+    "period": null
+   },
+   {
+    "key": "predictive",
+    "label": "Predictive forecast",
+    "description": "A forecast of the next stretch of a chat.",
+    "kind": "function",
+    "offered": true,
+    "price_cents": null,
+    "period": null
+   },
+   {
+    "key": "tension",
+    "label": "Tension layer",
+    "description": "A view of where tension builds.",
+    "kind": "function",
+    "offered": true,
+    "price_cents": null,
+    "period": null
+   },
+   {
+    "key": "decipher",
+    "label": "Deciphier",
+    "description": "Plain-language reading of what a message means.",
+    "kind": "function",
+    "offered": true,
+    "price_cents": null,
+    "period": null
+   },
+   {
+    "key": "chat",
+    "label": "Felixa Chat",
+    "description": "Talk through a chat with Felixa.",
+    "kind": "function",
+    "offered": true,
+    "price_cents": null,
+    "period": null
+   },
+   {
+    "key": "phantom",
+    "label": "Felixa Phantom",
+    "description": "Reads a group chat and follows how it moves: who gets targeted, where the tone turns and what tends to come next, so a team can step in early.",
+    "kind": "product",
+    "offered": true,
+    "price_cents": null,
+    "period": null
+   }
+  ]
+ },
+ "price": {
+  "settings": {
+   "report_markup_pct": 0,
+   "live_markup_pct": 0,
+   "report_per_1k_cents": 0,
+   "live_per_1k_cents": 0,
+   "min_monthly_cents": 0,
+   "deciphier_cents": 1999,
+   "environment_per_use_cents": 500
+  },
+  "price_list": {
+   "currency": "USD",
+   "prices_confirmed": false,
+   "report_markup_pct": 0,
+   "live_markup_pct": 0,
+   "report_per_1k_cents": 0,
+   "live_per_1k_cents": 0,
+   "models": [
+    {
+     "model": "claude-haiku-5-5",
+     "label": "Claude Haiku 5.5",
+     "provider": "Anthropic",
+     "cost_in": 1.0,
+     "cost_out": 5.0,
+     "report_in": 1.0,
+     "report_out": 5.0,
+     "live_in": 1.0,
+     "live_out": 5.0
+    },
+    {
+     "model": "claude-sonnet-5-5",
+     "label": "Claude Sonnet 5.5",
+     "provider": "Anthropic",
+     "cost_in": 3.0,
+     "cost_out": 15.0,
+     "report_in": 3.0,
+     "report_out": 15.0,
+     "live_in": 3.0,
+     "live_out": 15.0
+    },
+    {
+     "model": "gpt-5-mini",
+     "label": "GPT-5 mini",
+     "provider": "OpenAI",
+     "cost_in": 0.25,
+     "cost_out": 2.0,
+     "report_in": 0.25,
+     "report_out": 2.0,
+     "live_in": 0.25,
+     "live_out": 2.0
+    },
+    {
+     "model": "gpt-5",
+     "label": "GPT-5",
+     "provider": "OpenAI",
+     "cost_in": 1.25,
+     "cost_out": 10.0,
+     "report_in": 1.25,
+     "report_out": 10.0,
+     "live_in": 1.25,
+     "live_out": 10.0
+    },
+    {
+     "model": "claude-opus-5-5",
+     "label": "Claude Opus 5.5",
+     "provider": "Anthropic",
+     "cost_in": 4,
+     "cost_out": 20,
+     "report_in": 4.0,
+     "report_out": 20.0,
+     "live_in": 4.0,
+     "live_out": 20.0
+    },
+    {
+     "model": "gpt-6-2-astra",
+     "label": "GPT-6.2 Astra",
+     "provider": "OpenAI",
+     "cost_in": 8,
+     "cost_out": 40,
+     "report_in": 8.0,
+     "report_out": 40.0,
+     "live_in": 8.0,
+     "live_out": 40.0
+    },
+    {
+     "model": "gpt-6-2-sol",
+     "label": "GPT-6.2 Sol",
+     "provider": "OpenAI",
+     "cost_in": 2,
+     "cost_out": 10,
+     "report_in": 2.0,
+     "report_out": 10.0,
+     "live_in": 2.0,
+     "live_out": 10.0
+    },
+    {
+     "model": "gpt-6-1-terra",
+     "label": "GPT-6.1 Terra",
+     "provider": "OpenAI",
+     "cost_in": 1,
+     "cost_out": 5,
+     "report_in": 1.0,
+     "report_out": 5.0,
+     "live_in": 1.0,
+     "live_out": 5.0
+    },
+    {
+     "model": "gpt-6-luna",
+     "label": "GPT-6 Luna",
+     "provider": "OpenAI",
+     "cost_in": 0.1,
+     "cost_out": 0.5,
+     "report_in": 0.1,
+     "report_out": 0.5,
+     "live_in": 0.1,
+     "live_out": 0.5
+    },
+    {
+     "model": "gemini-4-carbon",
+     "label": "Gemini 4 Carbon",
+     "provider": "Google",
+     "cost_in": 4,
+     "cost_out": 20,
+     "report_in": 4.0,
+     "report_out": 20.0,
+     "live_in": 4.0,
+     "live_out": 20.0
+    },
+    {
+     "model": "gemini-3-8-flash",
+     "label": "Gemini 3.8 Flash",
+     "provider": "Google",
+     "cost_in": 1.5,
+     "cost_out": 7.5,
+     "report_in": 1.5,
+     "report_out": 7.5,
+     "live_in": 1.5,
+     "live_out": 7.5
+    },
+    {
+     "model": "gemini-3-5-flash-lite",
+     "label": "Gemini 3.5 Flash-Lite",
+     "provider": "Google",
+     "cost_in": 0.3,
+     "cost_out": 2.5,
+     "report_in": 0.3,
+     "report_out": 2.5,
+     "live_in": 0.3,
+     "live_out": 2.5
+    },
+    {
+     "model": "mistral-large-4",
+     "label": "Mistral Large 4",
+     "provider": "Mistral",
+     "cost_in": 0.7,
+     "cost_out": 2.1,
+     "report_in": 0.7,
+     "report_out": 2.1,
+     "live_in": 0.7,
+     "live_out": 2.1
+    },
+    {
+     "model": "deepseek-v4-pro",
+     "label": "DeepSeek V4 Pro",
+     "provider": "DeepSeek",
+     "cost_in": 1.32,
+     "cost_out": 3.96,
+     "report_in": 1.32,
+     "report_out": 3.96,
+     "live_in": 1.32,
+     "live_out": 3.96
+    },
+    {
+     "model": "grok-4-7",
+     "label": "Grok 4.7",
+     "provider": "xAI",
+     "cost_in": 2,
+     "cost_out": 6,
+     "report_in": 2.0,
+     "report_out": 6.0,
+     "live_in": 2.0,
+     "live_out": 6.0
+    }
+   ]
+  },
+  "billing": {
+   "days": 30,
+   "currency": "USD",
+   "prices_confirmed": false,
+   "settings": {
+    "report_markup_pct": 0,
+    "live_markup_pct": 0,
+    "report_per_1k_cents": 0,
+    "live_per_1k_cents": 0,
+    "min_monthly_cents": 0,
+    "deciphier_cents": 1999,
+    "environment_per_use_cents": 500
+   },
+   "organizations": [
+    {
+     "id": "acme-15443-1796878042959701420",
+     "name": "Acme 15443-1796878042959701420-1",
+     "status": "Trial",
+     "live": {
+      "runs": 0,
+      "messages": 0,
+      "calls": 0,
+      "tokens": 0,
+      "ai_cost_cents": 0,
+      "usage_cents": 0
+     },
+     "report": {
+      "runs": 0,
+      "messages": 0,
+      "calls": 0,
+      "tokens": 0,
+      "ai_cost_cents": 0,
+      "usage_cents": 0
+     },
+     "runs": 0,
+     "messages": 0,
+     "tokens": 0,
+     "ai_cost_cents": 0,
+     "usage_cents": 0,
+     "environment": {
+      "enabled": false,
+      "searches": 0,
+      "cents": 0
+     },
+     "deciphier_qty": 0,
+     "deciphier_cents": 0,
+     "total_cents": 0,
+     "note": "Trial, not billed"
+    }
+   ],
+   "totals": {
+    "runs": 0,
+    "messages": 0,
+    "tokens": 0,
+    "ai_cost_cents": 0,
+    "usage_cents": 0,
+    "deciphier_qty": 0,
+    "deciphier_cents": 0,
+    "total_cents": 0,
+    "environment": {
+     "searches": 0,
+     "cents": 0,
+     "workplaces_on": 0
+    },
+    "live_messages": 0,
+    "report_messages": 0,
+    "live_usage_cents": 0,
+    "report_usage_cents": 0
+   }
+  },
+  "addons": [
+   {
+    "org_id": "acme-15443-1796878042959701420",
+    "organization": "Acme 15443-1796878042959701420-1",
+    "environment": false,
+    "hermit": true,
+    "phantom": true
+   }
+  ],
+  "purchases": []
+ }
+}

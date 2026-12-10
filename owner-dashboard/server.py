@@ -189,7 +189,7 @@ class H(BaseHTTPRequestHandler):
                                         "orgs": [{"id": i, "name": names.get(i, i), "role": r} for i, r in orgs.items()]})
             if p == "/api/engine":
                 if not is_owner: return self._err(404, "Not found")
-                import engine_connector; return self._json(200, {**engine_connector.status(), "switches": engine_connector.switches()})
+                import engine_connector; return self._json(200, {**engine_connector.status(), "switches": engine_connector.switches(), "families": engine_connector.families()})
             if p == "/api/overview":
                 ov = store.overview(None if is_owner else set(orgs), is_owner)
                 if is_owner:
