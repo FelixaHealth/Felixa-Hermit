@@ -1,11 +1,11 @@
-/* Deciphier download. The script text and the zip writer are the ones inside the Hermit app, so the file is the same. */
-  const Deciphier=(()=>{
+/* Decipher download. The script text and the zip writer are the ones inside the Hermit app, so the file is the same. */
+  const Decipher=(()=>{
     const SCRIPT=[
       '#!/bin/bash',
-      '# Deciphier: makes a copy of your Messages database on the Desktop so Felixa Hermit can read it.',
+      '# Decipher: makes a copy of your Messages database on the Desktop so Felixa Hermit can read it.',
       '# It only copies. It does not send anything anywhere.',
       'clear',
-      'echo "Deciphier"',
+      'echo "Decipher"',
       'echo',
       'SRC="$HOME/Library/Messages/chat.db"',
       'DST="$HOME/Desktop/chat.db"',
@@ -20,7 +20,7 @@
       '  echo "macOS said no. One quick fix:"',
       '  echo "1. Turn on Terminal in Full Disk Access (the window that opens)."',
       '  echo "2. Quit Terminal (Command + Q)."',
-      '  echo "3. Open Deciphier again."',
+      '  echo "3. Open Decipher again."',
       '  open "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"',
       'fi',
       'echo',
@@ -40,14 +40,14 @@
       p+=C; v.setUint32(p,0x06054b50,true); v.setUint16(p+8,1,true); v.setUint16(p+10,1,true); v.setUint32(p+12,C,true); v.setUint32(p+16,L+d.length,true);
       return out;
     }
-    const file=()=>zip('Deciphier.command',SCRIPT,0o100755);
+    const file=()=>zip('Decipher.command',SCRIPT,0o100755);
     return {SCRIPT,zip,file};
   })();
 
-/* The Install button: asks for the access code, checks it with the Hermit Master, then starts the Deciphier.zip download at once. */
+/* The Install button: asks for the access code, checks it with the Hermit Master, then starts the Decipher.zip download at once. */
 (function(){
   var meta=document.querySelector('meta[name="hermit-master"]'), M=(meta&&meta.content||'').replace(/\/+$/,'');
-  function save(){ var blob=new Blob([Deciphier.file()],{type:'application/zip'}), u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download='Deciphier.zip'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); },4000); }
+  function save(){ var blob=new Blob([Decipher.file()],{type:'application/zip'}), u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download='Decipher.zip'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); },4000); }
   function panel(btn){
     var box=document.createElement('div'); box.className='dc-code'; box.setAttribute('role','group'); box.setAttribute('aria-label','Access code');
     box.innerHTML='<label>Access code<input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"></label><button type="button" class="btn pri">Download</button><p class="dc-msg" role="status" aria-live="polite"></p>';
@@ -59,7 +59,7 @@
       go.disabled=true; say('Checking ...');
       fetch(M+'/api/license/deciphier',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code})}).then(function(r){
         go.disabled=false;
-        if(r.ok){ save(); say('Deciphier.zip is downloading. Open it from your Downloads folder.'); }
+        if(r.ok){ save(); say('Decipher.zip is downloading. Open it from your Downloads folder.'); }
         else say(r.status===429?'Too many tries. Wait an hour, then try again.':'That code is not valid.',true);
       }).catch(function(){ go.disabled=false; say('Cannot reach Felixa. Check your connection.',true); });
     }
