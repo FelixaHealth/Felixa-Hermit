@@ -1,6 +1,6 @@
 /* Clickable step-by-step guides, drawn inline wherever <div data-guide-inline="hermit|deciphier"> sits. */
 (function(){
-var APP='/hermit/app/?install=1';var PH='https://phantom.felixahealth.com/';
+var APP='/hermit/app/?install=1';var PH='https://phantomapp.felixahealth.com/v';
 var G={
 hermit:[
 {t:'Open the Hermit app page',b:'<p>Hermit installs like an app. It opens in its own window and starts from the Dock or Start menu. Installing is free.</p><p><a class="btn pri" href="'+APP+'" target="_blank" rel="noopener">Open the install page</a></p><p class="gd-s">The page opens in a new tab. Come back here for the next step.</p>'},
