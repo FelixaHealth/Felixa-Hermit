@@ -178,3 +178,8 @@ ul.key{display:flex;gap:16px;list-style:none;padding:0;margin:4px 0 10px;font-si
 }
 @media (max-width:420px){.stops li:nth-child(n+4){display:none}.stops li+li::before{width:20px}}
 @media (max-width:560px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.nums b{font-size:26px}}
+
+/* The Felixa Training Lab logo in the page header: always on its own dark plate, so it reads in the light theme too. */
+.lab-mark{display:block;flex:none;height:56px;width:auto;max-width:42vw;object-fit:contain;background:#070605;border-radius:14px;padding:3px 10px}
+@media (max-width:560px){.lab-mark{height:40px}}
+@media (max-width:560px){.lab-head .lab-mark{grid-column:1/-1}}
