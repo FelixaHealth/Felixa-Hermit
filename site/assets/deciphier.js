@@ -173,5 +173,6 @@
   }
   function start(mode){ if(M&&!cfg){ api('GET','config').then(function(r){ if(r.ok&&r.json) cfg=r.json; }); } if(mode==='setup') setup(); else if(mode==='guide') done('Set up Decipher on your Mac','Follow these four steps. Each one opens the right place for you.'); else download(); }
   document.addEventListener('click',function(e){ var t=e.target.closest&&e.target.closest('[data-deciphier-install],[data-deciphier-setup],[data-deciphier-guide]'); if(!t) return; e.preventDefault(); start(t.hasAttribute('data-deciphier-guide')?'guide':t.hasAttribute('data-deciphier-setup')?'setup':'download'); });
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('/hermit/deciphier/sw.js',{scope:'/hermit/deciphier/'}).catch(function(){});
   if(M) api('GET','config').then(function(r){ if(r.ok&&r.json) cfg=r.json; });
 })();
