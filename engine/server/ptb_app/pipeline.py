@@ -1297,7 +1297,7 @@ def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], No
     return out
 
 
-def run(all_msgs: Sequence[Mapping], req: Mapping, caller=None, progress: Callable[[str, int, int], None] | None = None, partial: Callable[[dict], None] | None = None,
+def _run_hermit(all_msgs: Sequence[Mapping], req: Mapping, caller=None, progress: Callable[[str, int, int], None] | None = None, partial: Callable[[dict], None] | None = None,
         meter: Callable[[int, int | None], None] | None = None) -> dict:
     """The whole analysis. `req` is the validated request as plain values (timeframe, volume, sensitivity, engine {key, model, mode}, context {key, areas as labels}). Blocking; call it from a worker thread.
     The run is always made at the widest level; `req["sensitivity"]` only sets which findings are in the old lists. With an AI engine and a `partial` callback, the first result (stage "rules": the word rules,
@@ -1344,3 +1344,13 @@ def run(all_msgs: Sequence[Mapping], req: Mapping, caller=None, progress: Callab
             say("Writing the big picture", 0, 1); got = asyncio.run(patterns_ai.polish(caller, model, template, st["label_short"])); say("Writing the big picture", 1, 1); return got
     say("Writing the result", 0, 1)
     return assemble(st, "final", ai=ai, reading=reading, polish=polish, changes_from=first, cand=cand, checks=checks, check_plan=plan)
+
+
+def run(all_msgs: Sequence[Mapping], req: Mapping, caller=None, progress: Callable[[str, int, int], None] | None = None, partial: Callable[[dict], None] | None = None,
+        meter: Callable[[int, int | None], None] | None = None) -> dict:
+    """The whole analysis, by engine family (`req["engine"]["family"]`). "hermit", or no family at all, is `_run_hermit`: exactly the run that was here before the Phantom engine. "phantom" and "both" are
+    phantom_family.run, which runs the same Hermit run for "both" and adds the Phantom engine's result under result["phantom"]."""
+    family = (req.get("engine") or {}).get("family") or "hermit"
+    if family == "hermit": return _run_hermit(all_msgs, req, caller, progress, partial, meter)
+    from . import phantom_family
+    return phantom_family.run(family, _run_hermit, all_msgs, req, caller, progress, partial, meter)
