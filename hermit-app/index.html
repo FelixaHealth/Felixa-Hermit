@@ -11312,10 +11312,8 @@ html:not(.hm) #mbar{background:#F8F8FB;color:#1F1B14;border-bottom:1px solid #D9
 html:not(.hm) #mbar button,html:not(.hm) #mbar b{color:#1F1B14}
 html:not(.hm) .sb .nvfold,html:not(.hm) #sb-fold,html:not(.hm) .sb .sbf-b,html:not(.hm) .sb .sbf-b *{color:#5A5240}
 html:not(.hm) .sb .sbf,html:not(.hm) .sb .sbf-in{background:linear-gradient(180deg,rgba(248,248,251,0),#F8F8FB 45%)!important}
-html #welcome{background:radial-gradient(48% 60% at 12% 0%,rgba(255,154,31,.30),rgba(255,154,31,0) 70%),radial-gradient(42% 55% at 96% 100%,rgba(226,182,73,.18),rgba(226,182,73,0) 70%),#0B0A0E}
-html:not(.hm) #welcome{background:radial-gradient(48% 60% at 12% 0%,rgba(255,154,31,.20),rgba(255,154,31,0) 70%),radial-gradient(42% 55% at 96% 100%,rgba(226,182,73,.26),rgba(226,182,73,0) 70%),linear-gradient(160deg,#F4F4F8 0%,#EFEEEA 50%,#E6E5EE 100%)}
-html:not(.hm) #welcome .wl-h{color:#1F1B14}
-html:not(.hm) #welcome .wl-p{color:#5A5240}
+/* The welcome page is always on a black background, in the dark and the light theme */
+html #welcome,html:not(.hm) #welcome{background:#000}
 #welcome .wl-start{background:var(--metal-gold);color:#2A1A00;border-color:#B8861E;box-shadow:0 14px 30px -12px rgba(184,134,30,.75),inset 0 1px 0 rgba(255,255,255,.7)}
 html.hm{--page:#0B0A0E;--card:#15131A;--s1:#1F1B24}
 html.hm body{background:radial-gradient(900px 300px at 12% -100px,rgba(255,154,31,.30),transparent 70%),radial-gradient(700px 260px at 100% 0,rgba(226,182,73,.12),transparent 70%),#0B0A0E}
