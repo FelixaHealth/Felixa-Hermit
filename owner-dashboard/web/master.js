@@ -1,7 +1,7 @@
 /* Hermit Master: tabs, activity, versions and readers, audit log, price. For the platform owner. Customers keep the plain dashboard.
    Uses h, api, clear, fmt, usd, short and ME from app.js. */
 (function () {
-  const VIEWS = {master: 'v-master', models: 'v-models'};         // the side menu opens them; there is no tab bar (prices and engines live at the end of the Master page)
+  const VIEWS = {master: 'v-master', engine: 'v-engine', models: 'v-models'};         // the side menu opens them; there is no tab bar (prices and engines live at the end of the Master page)
   const money = c => '$' + (c / 100).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const ago = ts => { const s = Math.max(0, Math.floor(Date.now() / 1000) - ts); return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : Math.floor(s / 86400) + ' d ago'; };
   const when = ts => new Date(ts * 1000).toLocaleString(undefined, {dateStyle: 'short', timeStyle: 'short'});
@@ -47,6 +47,7 @@
     for (const k in VIEWS) $(VIEWS[k]).hidden = k !== v;
     if (wantPrices) { const b = $('pricesbox'); if (b) { b.open = true; setTimeout(() => b.scrollIntoView({block: 'start'}), 50); } }       // the old #price address opens the prices box on the Master page
     if (v === 'models') models();
+    if (v === 'engine') engines();
   }
   const pct = v => v === null || v === undefined ? '–' : (v * 100).toFixed(1) + '%';
   async function models() {
@@ -165,6 +166,26 @@
   }
   document.addEventListener('orgs-rendered', decorateOrgs);
 
+  /* ---- the Engine page: every reader and every engine of the price list, with who uses it ---- */
+  async function engines() {
+    const tb = q('#enginelist tbody'), note = $('enginenote');
+    try {
+      if (!PR) await price();
+      let orgs = null; try { orgs = (await api('api/license/admin/overview')).orgs.filter(o => !o.removed); } catch (e) { /* the licence layer is off: no counts */ }
+      let sw = {}; try { sw = (await api('api/engine')).switches || {}; } catch (e) { /* none */ }
+      const links = list => list === null ? '–' : list.length ? h('span', {}, ...list.flatMap((o, i) => [i ? ', ' : '', h('a', {href: 'organization.html?org=' + encodeURIComponent(o.org_id)}, o.org_name)])) : 'none';
+      const using = f => orgs === null ? null : orgs.filter(f);
+      const rows = [
+        ['Hermit engine', 'Reader', 'Your Mac (Ollama)', 'no AI cost', 'always on', links(using(o => o.engine === 'engine' || o.engine === 'engine_claude'))],
+        ['Claude login', 'Reader', 'Anthropic', 'no per-token cost', sw.claude_login ? 'On' : 'Off', links(using(o => o.engine === 'claude_login' || o.engine === 'engine_claude'))],
+        ['OpenAI login', 'Reader', 'OpenAI', 'no per-token cost', sw.codex_login ? 'On' : 'Off', links(using(o => (o.engine_models || []).includes('openai_login')))],
+        ...PR.price_list.models.map(m => [m.label, 'API engine', m.provider || '–', `${usd(m.cost_in)} / ${usd(m.cost_out)}`, 'needs a key per organization', links(using(o => (o.engine_models || []).includes(m.model)))]),
+      ];
+      clear(tb).append(...rows.map(r => h('tr', {}, h('td', {}, r[0]), h('td', {}, r[1]), h('td', {}, r[2]), h('td', {class: 'n'}, r[3]), h('td', {}, r[4]), h('td', {}, r[5]))));
+      note.textContent = `${rows.length} engines. Each organization chooses its engines in its own folder (Organizations button, Engine). The switches of the Claude and OpenAI logins are above.`;
+    } catch (e) { if (e.message !== 'signed out') note.textContent = 'Could not load the engines.'; }
+  }
+
   /* ---- price ---- */
   const feeCell = (o, k) => o.note === 'Trial, not billed' ? 'Trial' : money(o[k].usage_cents);
   async function price() {
@@ -200,7 +221,7 @@
   window.masterInit = function () {
     if (!ME || !ME.is_owner) return;
     $('app-open').addEventListener('click', () => window.hermitOpenAs && window.hermitOpenAs());
-    $('mm').hidden = false; $('audit').hidden = false; $('newo').hidden = false; $('totals').hidden = true; $('h1').textContent = 'Organizations';
+    $('mm').hidden = false; $('audit').hidden = false; $('totals').hidden = true; $('h1').textContent = 'Organizations';
     addEventListener('hashchange', route);
     qa('.rng').forEach(b => b.addEventListener('click', () => { days = +b.dataset.r; qa('.rng').forEach(x => x.setAttribute('aria-pressed', String(x === b))); loadMaster(); }));
     qa('.evf').forEach(b => b.addEventListener('click', () => { filt = b.dataset.e; qa('.evf').forEach(x => x.setAttribute('aria-pressed', String(x === b))); if (ACT) feed(); }));
@@ -211,9 +232,6 @@
       if (Object.values(body).some(Number.isNaN)) { msg.textContent = 'Fill in every price.'; return; }
       if (!confirm('Change the prices for every organization?')) return;
       try { await post('api/price', body); msg.textContent = 'Saved.'; price(); } catch (e) { msg.textContent = e.message; }
-    });
-    $('no-add').addEventListener('click', async () => {
-      const msg = $('no-msg'); try { const r = await post('api/orgs', {name: $('no-name').value, region: $('no-region').value, status: $('no-status').value}); msg.textContent = 'Created: ' + r.id + '. Invite its admin from the organization panel.'; $('no-name').value = ''; location.reload(); } catch (e) { msg.textContent = e.message; }
     });
     $('d-add').addEventListener('click', async () => {
       const msg = $('d-msg'); try { await post('api/purchases', {org_id: $('d-org').value, qty: parseInt($('d-qty').value, 10) || 1}); msg.textContent = 'Recorded.'; price(); } catch (e) { msg.textContent = e.message; }

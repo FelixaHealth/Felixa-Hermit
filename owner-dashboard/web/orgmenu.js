@@ -25,8 +25,28 @@
     const btn = el("button", { type: "button", class: "orgs-btn", id: "orgs-btn", "aria-haspopup": "true", "aria-expanded": "false", "aria-controls": "orgs-pop" }, "Organizations", el("span", { class: "orgs-caret", "aria-hidden": "true" }, "▾"));
     const find = el("input", { type: "search", class: "orgs-find", placeholder: "Find an organization", "aria-label": "Find an organization", autocomplete: "off" });
     const ul = el("ul", { class: "orgs-list", role: "menu" });
-    const pop = el("div", { class: "orgs-pop", id: "orgs-pop", hidden: true }, find, ul);
+    const pop = el("div", { class: "orgs-pop", id: "orgs-pop", hidden: true });
+    /* New organization: made here, then its folder opens for the set-up (products, time and volume, engine, keys, payments) */
+    const nname = el("input", { type: "text", maxlength: "80", placeholder: "Organization name", "aria-label": "Organization name", class: "orgs-find", autocomplete: "off" });
+    const nreg = el("select", { "aria-label": "Region", class: "orgs-sel" }, el("option", { value: "US" }, "US"), el("option", { value: "EU" }, "EU"));
+    const nst = el("select", { "aria-label": "Status", class: "orgs-sel" }, el("option", { value: "Trial" }, "Trial, 14 days"), el("option", { value: "Active" }, "Active"));
+    const nmsg = el("p", { class: "orgs-msg", role: "status", "aria-live": "polite" });
+    const ngo = el("button", { type: "button", class: "orgs-go" }, "Create and set up");
+    const nform = el("div", { class: "orgs-new", hidden: true }, nname, el("div", { class: "orgs-row" }, nreg, nst), ngo, nmsg);
+    const nbtn = el("button", { type: "button", class: "orgs-newbtn", "aria-expanded": "false" }, "+ New organization");
+    nbtn.addEventListener("click", () => { nform.hidden = !nform.hidden; nbtn.setAttribute("aria-expanded", String(!nform.hidden)); if (!nform.hidden) nname.focus(); });
+    ngo.addEventListener("click", async () => {
+      const name = nname.value.trim(); if (!name) { nmsg.textContent = "Give the organization a name."; nname.focus(); return; }
+      ngo.disabled = true; nmsg.textContent = "Creating\u2026";
+      try {
+        const r = await fetch("api/orgs", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, region: nreg.value, status: nst.value }) });
+        const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "Could not create it");
+        location.href = "organization.html?org=" + encodeURIComponent(d.id) + "#products";
+      } catch (e) { nmsg.textContent = e.message; ngo.disabled = false; }
+    });
+    nname.addEventListener("keydown", (e) => { if (e.key === "Enter") ngo.click(); });
     const wrap = el("div", { class: "orgs-menu" }, btn, pop);
+    pop.append(nbtn, nform, find, ul);
     const brand = hdr.querySelector(".brandm"); if (brand) brand.after(wrap); else hdr.prepend(wrap);
 
     let ORGS = null;
