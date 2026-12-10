@@ -1,7 +1,7 @@
 {
  "name": "Decipher",
  "short_name": "Decipher",
- "description": "Decipher copies your Messages file so Felixa Hermit can read it. For Mac.",
+ "description": "Felixa Decipher reads your Messages on your Mac and saves a chat for Felixa Hermit.",
  "id": "/hermit/deciphier/",
  "start_url": "/hermit/deciphier/",
  "scope": "/hermit/deciphier/",
