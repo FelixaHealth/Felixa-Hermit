@@ -1,8 +1,8 @@
-// Checks the Login button in the sidebar of hermit-app/index.html in a real headless Chromium, against a REAL Master (owner-dashboard/server.py) acting as the app's gateway.
-// A stand-in engine serves the app page and nothing else. The button has three jobs:
-//   on a plain demo page (nothing answers /api/gate/members) it opens the demo dialog and says nothing was sent;
-//   for somebody who came in with the access code it opens the real sign-in page (the one with the passkey button);
-//   for a person who signed in with an account it says who they are, and Sign out ends the session.
+// Checks the last row of the sidebar menu of hermit-app/index.html (Login, or Logout) in a real headless Chromium, against a REAL Master (owner-dashboard/server.py) acting as the app's gateway.
+// A stand-in engine serves the app page and nothing else. The row has three jobs:
+//   on a plain demo page (nothing answers /api/gate/members) it reads Login and opens the demo dialog, which says nothing was sent;
+//   for everybody who is signed in (the access code, e-mail and password; a passkey gives the same cookie) it reads Logout, and one press signs them out;
+//   when the session has ended while the page stayed open it reads Login again and leads to the real sign-in page, which also takes a passkey.
 // Run: node hermit-app/checks/login_button_check.js     (one line per step and a JSON summary; exit code 1 if a step failed; screenshots go to $LOGIN_SHOTS, default a folder in the temp directory).
 // Needs: python3 with the Master's requirements, node and playwright (with its chromium).
 const fs = require('fs'), os = require('os'), path = require('path'), net = require('net'), http = require('http'), { spawn, spawnSync } = require('child_process');
@@ -58,6 +58,7 @@ with store.db() as c: c.execute("INSERT OR REPLACE INTO memberships VALUES(?,?,?
   const phone = async () => {                                 // a fresh browser profile; the Welcome screen is already clicked away, and the Face ID offer is not what is tested here, so the device says it has a passkey already
     const ctx = await browser.newContext({ viewport: { width: 1000, height: 760 }, deviceScaleFactor: 2 });
     await ctx.addInitScript(() => { try { sessionStorage.setItem('hermit-welcomed', '1'); localStorage.setItem('hermit.face', '1'); } catch (e) { /* no storage */ } if (window.PublicKeyCredential) PublicKeyCredential.isConditionalMediationAvailable = () => Promise.resolve(false); });
+    await ctx.addInitScript(() => { window.__rows = []; const iv = setInterval(() => { const r = document.getElementById('sbf-login'); if (!r) return; clearInterval(iv); const note = () => window.__rows.push(r.classList.contains('sbf-wait') ? 'wait' : r.querySelector('.sbf-l').textContent); note(); new MutationObserver(note).observe(r, { attributes: true, childList: true, subtree: true, characterData: true }); }, 4); });   // every state the row was in: hidden, or the word it showed
     const pg = await ctx.newPage(); page = pg;
     pg.on('pageerror', e => problems.push(String(e).slice(0, 200)));
     return { ctx, pg, cookies: async () => (await ctx.cookies()).map(c => c.name) };
@@ -66,12 +67,15 @@ with store.db() as c: c.execute("INSERT OR REPLACE INTO memberships VALUES(?,?,?
   const dialogClosed = pg => pg.waitForSelector('#login-d:not([open])', { state: 'attached', timeout: 5000 }).then(() => true, () => false);
   const reaches = (pg, test, ms = 10000) => pg.waitForURL(test, { timeout: ms }).then(() => true, () => false);
   const shot = (pg, name) => pg.screenshot({ path: path.join(SHOTS, name) });
+  const reads = (pg, word, ms = 15000) => pg.waitForFunction(w => { const r = document.getElementById('sbf-login'); return r && !r.classList.contains('sbf-wait') && r.querySelector('.sbf-l').textContent === w; }, word, { timeout: ms }).then(() => true, () => false);
 
   try {
-    // 1. a plain demo page: nothing answers for the gateway, so the dialog is the demo one
+    // 1. a plain demo page: nothing answers for the gateway, so the row reads Login and the dialog is the demo one
     let p = await phone(); const d = p.pg;
-    await d.goto(DEMO + '/'); await d.waitForSelector('#sbf-login', { state: 'attached' }); await d.click('#sbf-login');
-    step(await dialogOpen(d), 'on a demo page the Login button opens the dialog');
+    await d.goto(DEMO + '/'); await d.waitForSelector('#sbf-login', { state: 'attached' });
+    step(await reads(d, 'Login'), 'on a demo page the last row of the menu reads Login');
+    await d.click('#sbf-login');
+    step(await dialogOpen(d), 'and the row opens the dialog');
     step(await d.isVisible('#lg-e') && await d.isVisible('#lg-p') && (await d.textContent('#lg-t')) === 'Sign in', 'the dialog asks for an e-mail and a password');
     step(/not set up in this demo/.test(await d.textContent('#lg-m')), 'and says accounts are not set up in this demo');
     await d.fill('#lg-e', EMAIL); await d.fill('#lg-p', 'whatever'); await d.click('.lg-go');
@@ -83,52 +87,69 @@ with store.db() as c: c.execute("INSERT OR REPLACE INTO memberships VALUES(?,?,?
     step(/not set up in this demo/.test(await d.textContent('#lg-m')) && !(await d.getAttribute('#lg-m', 'class')).includes('bad'), 'opened again, the old answer is gone');
     await p.ctx.close();
 
-    // 2. behind the gateway, somebody who typed the access code: the button leads to the real sign-in page
+    // 2. behind the gateway, somebody who typed the access code is signed in: the row reads Logout, and one press signs them out
     p = await phone(); const a = p.pg;
     await a.goto(BASE + '/login.html'); await a.fill('#code', CODE); await a.click('#go');
-    step(await reaches(a, BASE + '/') && await a.waitForSelector('#sbf-login', { state: 'attached', timeout: 15000 }).then(() => true, () => false), 'the access code opens the app');
+    step(await reaches(a, BASE + '/') && await reads(a, 'Logout'), 'the access code opens the app and the last row of the menu reads Logout');
     step((await p.cookies()).includes('hg_session') && !(await p.cookies()).includes('hg_member'), 'the visitor is not named');
+    step((await a.getAttribute('#sbf-login', 'title')).includes('access code'), 'and the row says they came in with the access code');
+    step(await a.evaluate(() => window.__rows.length > 0 && window.__rows.every(x => x !== 'Login') && window.__rows[window.__rows.length - 1] === 'Logout'), 'Login never showed while the page loaded');
+    await shot(a, '2-signed-in-with-the-code.png');
     await a.click('#sbf-login');
-    step(await reaches(a, BASE + '/login.html#account'), 'Login opens the real sign-in page, on its account form');
-    step(await a.waitForSelector('#fa:not([hidden])', { timeout: 5000 }).then(() => true, () => false), 'the e-mail and password form is showing');
-    await a.waitForLoadState('networkidle');
-    step(await a.waitForSelector('#fa .face:not([hidden])', { timeout: 5000 }).then(() => true, () => false), 'with the passkey button on it');
-    await shot(a, '2-sign-in-page.png');
-
-    // 3. the same visitor signs in with an account: the app now knows who they are
-    await a.fill('#email', EMAIL); await a.fill('#pw', PASSWORD); await a.click('#goa');
-    step(await reaches(a, BASE + '/') && await a.waitForSelector('#sbf-login', { state: 'attached', timeout: 15000 }).then(() => true, () => false), 'e-mail and password open the app again');
-    step((await p.cookies()).includes('hg_member'), 'this time the visitor is named');
-    await a.click('#sbf-login');
-    step(await dialogOpen(a), 'Login now opens the dialog instead of the sign-in page');
-    step((await a.textContent('#lg-t')) === 'Signed in' && (await a.textContent('#lg-m')).includes(EMAIL), 'it says who is signed in');
-    step(await a.isHidden('#lg-e') && await a.isHidden('#lg-p') && (await a.textContent('.lg-go')) === 'Sign out', 'it has no password fields, only Sign out');
-    await shot(a, '3-signed-in-dialog.png');
-    await a.click('#lg-c');
-    step(await dialogClosed(a) && (await p.cookies()).includes('hg_member'), 'Close leaves them signed in');
-
-    // 4. Sign out ends the session
-    await a.click('#sbf-login'); await dialogOpen(a); await a.click('.lg-go');
-    step(await reaches(a, BASE + '/login.html'), 'Sign out goes to the sign-in page');
+    step(await reaches(a, BASE + '/login.html'), 'one press on Logout goes to the sign-in page');
     step(!(await p.cookies()).includes('hg_member') && !(await p.cookies()).includes('hg_session'), 'and the session is gone');
     await a.goto(BASE + '/');
     step(await reaches(a, BASE + '/login.html'), 'the app now sends the visitor to the sign-in page');
+
+    // 3. the same visitor signs in with an account (the sign-in page also has the passkey button): the app knows who they are, and the row reads Logout too
+    await a.click('#toAccount');                                    // from the access code screen, the link a person would press
+    step(await a.waitForSelector('#fa:not([hidden])', { timeout: 5000 }).then(() => true, () => false), 'the sign-in page shows the e-mail and password form');
+    await a.waitForLoadState('networkidle');
+    step(await a.waitForSelector('#fa .face:not([hidden])', { timeout: 5000 }).then(() => true, () => false), 'with the passkey button on it');
+    await shot(a, '3-sign-in-page.png');
+    await a.fill('#email', EMAIL); await a.fill('#pw', PASSWORD); await a.click('#goa');
+    step(await reaches(a, BASE + '/') && await reads(a, 'Logout'), 'e-mail and password open the app, and the row reads Logout');
+    step((await p.cookies()).includes('hg_member'), 'this time the visitor is named');
+    step((await a.getAttribute('#sbf-login', 'title')).includes(EMAIL), 'and the row says who is signed in');
+    step(await a.evaluate(() => window.__rows.every(x => x !== 'Login')), 'Login never showed here either');
+    await shot(a, '4-signed-in-with-an-account.png');
+    await a.click('#sbf-login');
+    step(await reaches(a, BASE + '/login.html') && !(await p.cookies()).includes('hg_member') && !(await p.cookies()).includes('hg_session'), 'one press on Logout signs them out');
     await p.ctx.close();
 
-    // 5. the session ended while the page stayed open: Login still leads to the sign-in page, not to the demo dialog
+    // 4. the session ended while the page stayed open
     p = await phone(); const e = p.pg;
-    await e.goto(BASE + '/login.html'); await e.fill('#code', CODE); await e.click('#go'); await reaches(e, BASE + '/'); await e.waitForSelector('#sbf-login', { state: 'attached', timeout: 15000 });
-    await p.ctx.clearCookies(); await e.click('#sbf-login');
-    step(await reaches(e, BASE + '/login.html#account'), 'when the session has ended, Login still opens the sign-in page');
+    await e.goto(BASE + '/login.html'); await e.fill('#code', CODE); await e.click('#go'); await reaches(e, BASE + '/'); await reads(e, 'Logout');
+    await p.ctx.clearCookies(); await e.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));       // the person comes back to the page
+    step(await reads(e, 'Login', 8000), 'when the person comes back to the page and the session has ended, the row reads Login');
+    await e.click('#sbf-login');
+    step(await reaches(e, BASE + '/login.html#account'), 'and it leads to the sign-in page, not to the demo dialog');
+    await p.ctx.close();
+    p = await phone(); const e2 = p.pg;                           // the page was not told yet: Logout still ends in the sign-in page
+    await e2.goto(BASE + '/login.html'); await e2.fill('#code', CODE); await e2.click('#go'); await reaches(e2, BASE + '/'); await reads(e2, 'Logout');
+    await p.ctx.clearCookies(); await e2.click('#sbf-login');
+    step(await reaches(e2, BASE + '/login.html'), 'a Logout that was already stale still ends in the sign-in page');
     await p.ctx.close();
 
-    // 6. a copy of the app opened from a disk (a demo): the demo dialog, and the button asks the gateway nothing
+    // 5. signing out fails (the connection drops): a box says so, and Sign out in it finishes the job
+    p = await phone(); const f = p.pg; let fails = true;
+    await f.goto(BASE + '/login.html'); await f.fill('#code', CODE); await f.click('#go'); await reaches(f, BASE + '/'); await reads(f, 'Logout');
+    await f.route('**/api/gate/logout', r => fails ? r.abort() : r.continue());
+    await f.click('#sbf-login');
+    step(await dialogOpen(f) && /Could not sign out/.test(await f.textContent('#lg-m')) && (await f.textContent('.lg-go')) === 'Sign out', 'when signing out does not go through, a box says so and offers Sign out');
+    step((await p.cookies()).includes('hg_session'), 'and the visitor is still signed in');
+    fails = false; await f.click('.lg-go');
+    step(await reaches(f, BASE + '/login.html') && !(await p.cookies()).includes('hg_session'), 'Sign out in the box ends the session');
+    await p.ctx.close();
+
+    // 6. a copy of the app opened from a disk (a demo): the demo dialog, and the row asks the gateway nothing
     p = await phone(); const g = p.pg; const asked = [];
     g.on('console', m => { if (/api\/gate\/members/.test(m.text())) asked.push(m.text()); });
     await g.goto(require('url').pathToFileURL(path.join(ROOT, 'index.html')).href); await g.waitForSelector('#sbf-login', { state: 'attached' });
+    step(await reads(g, 'Login', 8000), 'a copy opened from a disk reads Login');
     const before = asked.length; await g.click('#sbf-login');
-    step(await dialogOpen(g) && /not set up in this demo/.test(await g.textContent('#lg-m')), 'a copy opened from a disk shows the demo dialog');
-    step(asked.length === before, 'and the button asks the gateway nothing there');
+    step(await dialogOpen(g) && /not set up in this demo/.test(await g.textContent('#lg-m')), 'and shows the demo dialog');
+    step(asked.length === before, 'and the row asks the gateway nothing there');
     await p.ctx.close();
   } catch (e) { fail++; console.log('FAIL  the check itself broke: ' + String(e).split('\n')[0]); if (page) notes.push(page.evaluate(() => location.href + ' | ' + document.body.innerText.replace(/\s+/g, ' ').slice(0, 160)).then(t => console.log('      the page showed: ' + t), () => {})); }
   await Promise.all(notes);
