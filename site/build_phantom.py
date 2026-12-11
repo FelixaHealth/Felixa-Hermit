@@ -26,7 +26,7 @@ def layout(slug, title, desc, nav, body):
     canon = "/phantom/" if slug == "home" else f"/phantom/{slug}/"
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc, quote=True)}"><meta name="theme-color" content="#0A0E0B">
+<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc, quote=True)}"><meta name="theme-color" content="#0f4a2e"><link rel="manifest" href="/assets/phantom.webmanifest"><link rel="apple-touch-icon" href="/assets/phantom-app-180.png">
 <meta property="og:title" content="{html.escape(title, quote=True)}"><meta property="og:description" content="{html.escape(desc, quote=True)}"><meta property="og:type" content="website"><meta property="og:image" content="/assets/phantom-logo.png">
 <link rel="canonical" href="{canon}"><meta name="hermit-master" content=""><link rel="icon" type="image/png" href="/assets/phantom-favicon.png?v={V}"><link rel="stylesheet" href="/assets/phantom.css?v={V}"></head>
 <body class="phantom"><canvas id="bgfx" aria-hidden="true"></canvas><div class="progress" aria-hidden="true"></div>
@@ -45,7 +45,7 @@ def layout(slug, title, desc, nav, body):
 <p style="margin-top:30px;font-size:14px">&copy; Felixa Health. Phantom measures how people talk and leaves every judgement about people to you.</p></div></footer>
 {GLOBE}
 {MODAL}
-<script src="/assets/globe3d.js?v={V}" defer></script><script src="/assets/hermit.js?v={V}" defer></script><script src="/assets/guide.js?v={V}" defer></script></body></html>
+<script src="/assets/globe3d.js?v={V}" defer></script><script src="/assets/hermit.js?v={V}" defer></script><script src="/assets/guide.js?v={V}" defer></script><script src="/assets/install-phantom.js?v={V}" defer></script></body></html>
 """
 
 def library():
@@ -56,6 +56,16 @@ def library():
         cards.append(f'<article class="card item rv" data-k="research" data-t="{html.escape((i["title"]+" "+i["summary"]+" "+i.get("meta","")).lower(), quote=True)}"><span class="tag">Research</span><h3>{html.escape(i["title"])}</h3><p>{html.escape(i["summary"])}</p><a class="btn pri sm" href="{html.escape(i["file"], quote=True)}">Read</a></article>')
     return f'<div class="grid g3" id="libgrid">{"".join(cards)}</div>'
 
+
+PHANTOM_URL = "https://phantomapp.felixahealth.com/v"
+LAUNCHER = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Felixa Phantom</title><meta name="theme-color" content="#0f4a2e">
+<link rel="manifest" href="/assets/phantom.webmanifest"><link rel="apple-touch-icon" href="/assets/phantom-app-180.png"><link rel="icon" type="image/png" href="/assets/phantom-favicon.png">
+<style>html,body{height:100%;margin:0;background:#000;color:#fff;font:600 17px/1.5 system-ui,sans-serif}body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px}img{width:132px;height:132px;border-radius:28px}a{color:#9fe3b8}</style></head>
+<body><img src="/assets/phantom-app-192.png" alt="Felixa Phantom" width="132" height="132"><p>Opening Felixa Phantom ...</p><p><a href="PHANTOM_URL">Not opening? Tap here.</a></p>
+<script>location.replace("PHANTOM_URL");</script></body></html>
+""".replace("PHANTOM_URL", PHANTOM_URL)
+LAUNCHER_SW = "/* Phantom launcher: lets the browser offer Install. It keeps nothing offline. */\nself.addEventListener('install',()=>self.skipWaiting());\nself.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));\nself.addEventListener('fetch',()=>{});\n"
 
 def main(out):
     theme(out)
@@ -71,6 +81,10 @@ def main(out):
         p = os.path.join(out, "phantom", "" if slug == "home" else slug, "index.html")
         os.makedirs(os.path.dirname(p), exist_ok=True)
         open(p, "w", encoding="utf-8").write(page)
+    app_dir = os.path.join(out, "phantom", "app")
+    os.makedirs(app_dir, exist_ok=True)
+    open(os.path.join(app_dir, "index.html"), "w", encoding="utf-8").write(LAUNCHER)
+    open(os.path.join(app_dir, "sw.js"), "w", encoding="utf-8").write(LAUNCHER_SW)
 
 if __name__ == "__main__":
     main(sys.argv[1] if len(sys.argv) > 1 else "_www")
