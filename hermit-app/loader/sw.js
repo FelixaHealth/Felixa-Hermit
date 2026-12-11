@@ -2,7 +2,7 @@
    It keeps the small loader (this page, the manifest, the icons) so the installed app starts without a network, and it answers app.html ONLY from the copy the loader stored
    after the master approved this person. It never asks the network or the host for app.html: with no stored copy the answer is 404, so the public server cannot give the app out.
    Change VERSION when the loader file list changes; old copies of the loader are removed when the new worker takes over. The stored app (cache hermit-app-v1) is never removed here. */
-const VERSION = 'hermit-loader-v10';
+const VERSION = 'hermit-loader-v11';
 const APP_CACHE = 'hermit-app-v1';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-512-maskable.png'];
 
@@ -32,6 +32,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       caches.open(APP_CACHE)
         .then((cache) => cache.match(new Request(new URL('app.html', self.registration.scope).href)))
+        .then((hit) => (hit && request.mode === 'navigate' && !url.searchParams.has('go')) ? null : hit)      // opened from a link, not by the loader: start at the Welcome screen, then Set up
         .then((hit) => hit || (request.mode === 'navigate' ? Response.redirect(new URL('?welcome=1', self.registration.scope).href, 302) : null) || new Response('Hermit is not on this device yet. Open the start page and ask for access.', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }))
     );
     return;

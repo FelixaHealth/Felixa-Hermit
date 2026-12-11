@@ -263,7 +263,7 @@ a.btn{display:flex;flex:none;align-items:center;justify-content:center;text-deco
     row.appendChild(chk); row.appendChild(btn('Use a different code','',function(){ codeForm({fromLock:true}); })); box.appendChild(row); h.focus(); chk.focus(); }
 
   /* ---- the flow ---- */
-  function open(){ lsSet(KEYM,master); location.replace(APP); }
+  function open(){ lsSet(KEYM,master); location.replace(APP+'?go=1'); }       /* ?go=1 tells the service worker that the loader sent this device on, after its licence check */
   function haveAppFresh(ver){ return cachedApp().then(function(r){ if(!r) return false; var s=st(); return !(ver&&s.app_version&&s.app_version!==ver); }); }
   function fetchApp(token,ver){ var bar=loading('Downloading Hermit ...');
     return api('GET','app',null,token,120000).then(function(r){ if(r.status===200&&r.text&&r.text.length>20){ bar.style.width='85%'; return storeApp(r.text,ver).then(function(){ bar.style.width='100%'; return {ok:true}; }); }
