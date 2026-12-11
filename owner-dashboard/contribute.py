@@ -39,7 +39,8 @@ WORKER_BAD_KEYS = 20           # wrong or missing keys per address in WORKER_BAD
 WORKER_BAD_WINDOW = 600
 PERMANENT_REASONS = ("no_windows",)      # a fail reason that ends the chat at once (the chat has no window of 4 messages), as the in-process worker does
 WORKER_PATHS = ("/api/contribute/inbox/pending", "/api/contribute/inbox/complete", "/api/contribute/inbox/fail",
-                "/api/contribute/worker/export/train", "/api/contribute/worker/export/heldout")     # the last two: the Mac training agent fetches the Teach exports with the same worker key
+                "/api/contribute/worker/export/train", "/api/contribute/worker/export/heldout",
+                "/api/contribute/worker/status")     # the last two: the Mac training agent fetches the Teach exports with the same worker key
 
 INBOX_DDL = """
 CREATE TABLE IF NOT EXISTS contrib_inbox(chat_id TEXT PRIMARY KEY, install_id TEXT NOT NULL, content_hash TEXT NOT NULL, messages TEXT NOT NULL, size INTEGER NOT NULL, created INTEGER NOT NULL,
@@ -742,12 +743,41 @@ def fail(h) -> None:
     h._json(200, {"ok": True, "released": True, "state": state})
 
 
+TRAINER_STATES = ("starting", "running", "completed", "failed", "stopped")
+
+
+def _clip(v, n):
+    return str(v)[:n] if isinstance(v, (str, int, float)) and not isinstance(v, bool) else None
+
+
+def clean_trainer_status(b: dict) -> dict:
+    """What the Mac training agent may tell Master: a job id, a state, the step it is on and plain numbers. Text is cut short and only known fields are kept; no chat text ever belongs here."""
+    st = _clip(b.get("state"), 20)
+    if st not in TRAINER_STATES:
+        raise ValueError("bad state")
+    num = lambda v: v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+    steps = [{"name": _clip(x.get("name"), 40), "at": num(x.get("at"))} for x in (b.get("steps") or [])[-20:] if isinstance(x, dict)]
+    counts = {k: int(b["dataset"][k]) for k in ("items", "train", "valid") if isinstance(b.get("dataset"), dict) and isinstance(b["dataset"].get(k), int)}
+    return {"job": _clip(b.get("job"), 60), "kind": _clip(b.get("kind"), 20), "state": st, "step": _clip(b.get("step"), 40), "started": num(b.get("started")),
+            "finished": num(b.get("finished")), "error": _clip(b.get("error"), 300), "steps": steps, "dataset": counts, "received": int(time.time())}
+
+
+def trainer_status() -> dict | None:
+    try:
+        return json.loads(store.get_setting("trainer_status", "") or "null")
+    except ValueError:
+        return None
+
+
 def worker_post(h, p: str) -> None:
-    if p not in WORKER_PATHS[1:3]:
+    if p not in WORKER_PATHS[1:3] + (WORKER_PATHS[5],):
         return _fail(h, 404, "Not found")
     if not _worker_gate(h):
         return
     try:
+        if p == WORKER_PATHS[5]:
+            store.set_setting("trainer_status", json.dumps(clean_trainer_status(_json_body(h, 8192))))
+            return h._json(200, {"ok": True})
         complete(h) if p == WORKER_PATHS[1] else fail(h)
     except _TooBig:
         h._json(413, {"error": "That is too much to send at once"})
