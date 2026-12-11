@@ -4,7 +4,11 @@
 (function(){
   var APP='/hermit/app/', offer=null;
   if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register(APP+'sw.js',{scope:APP}).catch(function(){});
-  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); offer=e; });
+  var BTN='a.btn[href^="'+APP+'?install=1"]', ua0=navigator.userAgent||'';
+  function label(t){ document.querySelectorAll(BTN).forEach(function(a){ if(a.closest('.dl-row')) a.textContent=t; }); }
+  /* The button says what it will do on this device. */
+  if(/iPad|iPhone|iPod/.test(ua0)||(/Macintosh/.test(ua0)&&(navigator.maxTouchPoints||0)>1)) label('Add Hermit to Home Screen');
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); offer=e; label('Install Hermit'); });
   window.addEventListener('appinstalled',function(){ offer=null; });
   /* A browser built into another app (the Google app, Gmail, Messages ...) has no service workers and cannot install anything.
      There the button hands the page straight to Safari (iPhone) or Chrome (Android), so nothing needs copying. */
