@@ -6237,6 +6237,8 @@ function ptbName(key){ const l=plib(key); return l?l.name:key; }
       const b=el('button',null,PROD.requested&&PROD.requested.phantom?'Access requested':'Request access'); b.type='button'; b.disabled=!!(PROD.requested&&PROD.requested.phantom);
       b.onclick=async()=>{ b.disabled=true; b.textContent='Requesting...'; try{ const r=await fetch('/api/gate/products/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product:'phantom'})}); if(!r.ok) throw 0; PROD.requested=PROD.requested||{}; PROD.requested.phantom=true; b.textContent='Access requested'; }catch(e){ b.disabled=false; b.textContent='Request access'; gate.append(el('p',null,'That did not go through. Try again in a minute.')); } };
       gate.append(b);
+    } else if(lastRes&&lastRes.phantom&&lastRes.phantom.status==='failed'){
+      gate.append(el('div','ph-title','Phantom could not read this chat'),el('p',null,String(lastRes.phantom.message||'Something went wrong.')+' Your Hermit results are complete. Run the analysis again to retry Phantom.'));
     } else gate.append(el('div','ph-title','No Phantom results yet'),el('p',null,'Run an analysis. Phantom reads the same chat as Hermit and shows its results here.'));
   }
   async function products(){ try{ const r=await fetch('/api/gate/products',{cache:'no-store',credentials:'same-origin'}); if(!r.ok) return; const j=await r.json(); if(j&&typeof j.phantom==='boolean'){ PROD=j; update(lastRes); } }catch(e){} }

@@ -62,6 +62,12 @@ async function run(prod, bad, errs, posts) {
   await pg.locator('#ph-tabs button').nth(1).click(); await pg.waitForTimeout(400);
   ok(/Run an analysis/.test(await pg.locator('#ph-gate').textContent()) && await pg.locator('#ph-gate button').count() === 0, 'with Phantom and no result the page says to run an analysis');
   await b.close();
+  // 4. Phantom on, the run failed for Phantom only
+  ({ b, pg } = await run({ hermit: true, phantom: true, requested: { hermit: false, phantom: false } }, bad, errs, posts));
+  await pg.evaluate(() => { const d = JSON.parse(document.getElementById('demo-result').textContent); window.setPatternResult({ ...d, family: 'both', phantom: { status: 'failed', message: 'The reader stopped answering.' } }, { source: 'test' }, []); });
+  await pg.locator('#ph-tabs button').nth(1).click(); await pg.waitForTimeout(400);
+  ok(/could not read this chat/.test(await pg.locator('#ph-gate').textContent()) && /reader stopped answering/.test(await pg.locator('#ph-gate').textContent()) && /Hermit results are complete/.test(await pg.locator('#ph-gate').textContent()), 'a failed Phantom run says why and that Hermit is complete');
+  await b.close();
   ok(errs.length === 0, 'no script errors: ' + errs.join(' | '));
   console.log(JSON.stringify({ ok: bad.length === 0, failed: bad })); srv.kill(); process.exit(bad.length ? 1 : 0);
 })();

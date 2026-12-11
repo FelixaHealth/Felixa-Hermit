@@ -129,6 +129,21 @@ class T(unittest.TestCase):
             self.assertEqual(self.call("GET", "/api/gate/products")[0], 401)                                  # signed out: locked
         finally: mailout.send = real
 
+    # ---- Master counts the Phantom engine's runs under Phantom, and a Phantom-only client has no Hermit run
+    def counted(self, oid):
+        with store.db() as c:
+            return {r["app"]: (r["n"], r["m"]) for r in c.execute("SELECT s.app, COUNT(*) n, SUM(s.chats) m FROM stats s JOIN workplaces w ON w.id=s.workplace_id WHERE w.org_id=? GROUP BY s.app", (oid,))}
+
+    def test_phantom_runs_are_counted_under_phantom(self):
+        oid, code = self.org("Count Co", status="Trial"); ck = self.signin(code)
+        import copy
+        for family, ph, jid, want in (("both", {"status": "complete", "read": 9, "set_aside": 1}, "j1", {"hermit": (1, 12), "phantom": (1, 9)}),
+                                      ("both", {"status": "failed", "message": "x"}, "j2", {"hermit": (2, 24), "phantom": (1, 9)}),               # Phantom failed: only Hermit counts
+                                      ("phantom", {"status": "complete", "read": 7, "set_aside": 0}, "j3", {"hermit": (2, 24), "phantom": (2, 16)})):   # Phantom only: no Hermit run
+            res = copy.deepcopy(RESULT); res["family"] = family; res["phantom"] = ph
+            gateway._count(oid, jid, 200, {"state": "done", "result": res})
+            self.assertEqual(self.counted(oid), want, (family, jid))
+
     # ---- Master assigns the engines (the client never chooses): everything the organization owns, where the engine computer can run it
     def start(self, code, ask=None):
         ck = self.signin(code); self.call("POST", "/api/upload", headers=ck, raw=b"--b\r\nfile\r\n--b--")
