@@ -104,8 +104,9 @@ def numbers_from_result(jid, result):
     return nums, _extra(jid, result)
 
 def record_numbers(org_id, workplace, engine_label, nums, extra, app="hermit"):
-    store.record_stats(org_id, workplace, nums["chats"], nums["low"], nums["medium"], nums["high"], nums["held"], nums["people"], app=app, **extra)
-    store.record_usage(org_id, workplace, engine_label, nums["chats"], 0, 0, app=app)
+    more = {} if app == "hermit" else {"app": app}                      # Hermit's own call stays exactly as it was
+    store.record_stats(org_id, workplace, nums["chats"], nums["low"], nums["medium"], nums["high"], nums["held"], nums["people"], **more, **extra)
+    store.record_usage(org_id, workplace, engine_label, nums["chats"], 0, 0, **more)
     try: store.touch_fleet(org_id, workplace, os.environ.get("HERMIT_VERSION", ""), os.environ.get("HERMIT_ENGINE_VERSION", ""), engine_label)
     except Exception: pass                                           # a missing version note never fails a chat that was already read
 
