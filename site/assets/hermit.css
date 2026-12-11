@@ -1369,6 +1369,8 @@ dialog.gd::backdrop{background:rgba(0,0,0,.72)}
 /* Decipher guide: real screenshots with an animated cursor and ring showing where to click */
 .dc-sa{margin:12px 0 4px}.dc-sa .w{position:relative;display:inline-block;max-width:100%;line-height:0;border-radius:10px;overflow:hidden;border:1px solid #3a3320;background:#000}
 .dc-sa img{display:block;max-width:100%;height:auto;max-height:340px;width:auto}
+/* The step 1 picture is a 2x capture of the buy row. Shown at 480px its buttons are the size of the buttons on the page. */
+.dc-sa.sm img{width:480px;max-width:100%;max-height:none}.dc-sa.sm .cu{width:22px;height:22px}
 .dc-sa .rg{position:absolute;border:3px solid #FFC83A;border-radius:10px;box-shadow:0 0 0 4px rgba(255,200,58,.25),0 0 18px rgba(255,200,58,.7);opacity:0;animation:saRing 5s infinite;pointer-events:none}
 .dc-sa .rg.r2{animation-name:saRing2}
 .dc-sa .cu{position:absolute;width:26px;height:26px;margin:-4px 0 0 -4px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));animation:saCur 5s infinite;pointer-events:none}
