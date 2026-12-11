@@ -230,7 +230,11 @@ a.btn{display:flex;flex:none;align-items:center;justify-content:center;text-deco
     cp.style.width='100%'; cp.style.marginTop='10px'; box.appendChild(cp);
     var st=el('div','small'); st.appendChild(el('p','','If Open does nothing:')); var ol=el('ol'); ['Press Copy the address.','Open '+(ios?'Safari':'Chrome')+' on your phone.','Paste the address into the address bar and go.',ios?'Tap Share, then Add to Home Screen, then Add.':'Tap the menu, then Install app.'].forEach(function(t){ ol.appendChild(el('li','',t)); }); st.appendChild(ol); box.appendChild(st);
     var c=el('p','small',addr); c.style.wordBreak='break-all'; box.appendChild(c); }
+  function welcomeScreen(){ var h=title('Welcome'); box.appendChild(el('p','','Felixa Hermit monitors online conversations to create safe and positive environments.'));
+    var go=btn('Start','pri',function(){ try{ history.replaceState(null,'',location.pathname); }catch(e){} box.textContent=''; start(); }); go.style.width='100%'; go.style.marginTop='14px'; box.appendChild(go); h.focus(); }
   function start(){ master=resolve();
+    var wantWelcome=false; try{ wantWelcome=new URL(location.href).searchParams.get('welcome')==='1'; }catch(e){}
+    if(wantWelcome){ welcomeScreen(); return; }
     if(noWorkers()){ unsupported(); return; }
     var wantInstall=false; try{ wantInstall=new URL(location.href).searchParams.get('install')==='1'; }catch(e){}
     if(wantInstall&&!isInstalled()){ installScreen(); return; }
