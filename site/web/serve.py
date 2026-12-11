@@ -132,6 +132,8 @@ class H(SimpleHTTPRequestHandler):
         if self._master() or self._phantom(): return
         if self.path.split("?")[0] == "/healthz":
             self.send_response(200); self.send_header("Content-Type", "text/plain"); self.send_header("Content-Length", "2"); self.end_headers(); self.wfile.write(b"ok"); return
+        if self.path.split("?")[0] == "/hermit/app/app.html":        # the app file is never served from here: a device with no stored copy starts at the loader's Welcome screen
+            self.send_response(302); self.send_header("Location", "/hermit/app/?welcome=1"); self.send_header("Cache-Control", "no-store"); self.send_header("Content-Length", "0"); self.end_headers(); return
         if self.path.split("?")[0] == "/": self.path = "/hermit/"       # the home page opens at the root, no redirect to remember
         super().do_GET()
     def end_headers(self):

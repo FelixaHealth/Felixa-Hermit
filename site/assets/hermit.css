@@ -1410,3 +1410,4 @@ body.phantom .price.best::before{top:12px;left:auto;right:16px}
   .dc-pr{font-size:30px;line-height:1.15}.dc-pr small{display:block;margin-top:2px}
   .gd-l{flex-wrap:wrap;overflow:visible;justify-content:center;gap:8px}.gd-l button{width:auto;padding:6px}.gd-l button.on span{display:none}
 }
+.dl-phone h2{margin:0 0 12px;font-size:22px}.dl-phone .btn{width:100%;justify-content:center}.dl-phone details{margin-top:6px}.dl-phone ol{margin:10px 0;padding-left:22px}.dl-phone li{margin:6px 0}
