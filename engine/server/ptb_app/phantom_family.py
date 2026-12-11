@@ -19,7 +19,7 @@ from .pipeline import AnalysisError
 SOURCE_COMMIT = "58d69cd"                                  # engine/PHANTOM_SOURCE.md (a test keeps the two equal)
 VERSION = f"phantom-{SOURCE_COMMIT}"
 ENGINE_DIR = Path(__file__).resolve().parents[2]            # engine/: it holds phantom/ and phantom_bridge/ beside server/
-SENSITIVITY = "medium"                                      # Phantom's own default: how Hermit's sensitivity maps to Phantom's is still an open decision
+SENSITIVITY = {"careful": "low", "balanced": "medium", "sensitive": "medium", "very_sensitive": "high"}     # Hermit's four levels onto Phantom's three (the client sets one control). Phantom's "low" reads quieter; "medium" and "high" read alike.
 
 
 def _bridge():
@@ -63,7 +63,7 @@ def read(req: Mapping, all_msgs: Sequence[Mapping], caller, say: Callable[[str, 
     stopped = getattr(caller, "_cancelled", None)
     say("Reading with Phantom", 0, 1)
     try:
-        got = bridge.run_phantom(units, call, sensitivity=SENSITIVITY, rules=word_rules, pages=True, progress=lambda msg: say("Reading with Phantom", 0, 1),
+        got = bridge.run_phantom(units, call, sensitivity=SENSITIVITY.get(str(req.get("sensitivity") or ""), "medium"), rules=word_rules, pages=True, progress=lambda msg: say("Reading with Phantom", 0, 1),
                                  cancelled=(stopped.is_set if stopped is not None else None))
     except bridge.BridgeError as e:
         raise AnalysisError("phantom_failed", str(e)) from None

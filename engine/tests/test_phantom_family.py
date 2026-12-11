@@ -107,3 +107,12 @@ def test_the_engine_says_which_families_it_can_run(client, monkeypatch):
 def test_phantom_is_not_available_without_its_folders(monkeypatch, tmp_path):
     monkeypatch.setenv("HERMIT_PHANTOM", "1"); monkeypatch.setattr(phantom_family, "ENGINE_DIR", tmp_path)
     assert not phantom_family.available()
+
+
+def test_hermits_sensitivity_sets_phantoms_sensitivity(monkeypatch):
+    """One control for the client: Hermit's four levels map onto Phantom's three."""
+    bridge = phantom_family._bridge(); seen = []
+    monkeypatch.setattr(bridge, "run_phantom", lambda units, call, **kw: seen.append(kw["sensitivity"]) or {"status": "complete", "message": "", "metrics": {}})
+    for level in ("careful", "balanced", "sensitive", "very_sensitive"):
+        phantom_family.read({**request(), "sensitivity": level}, messages(), None, lambda *a: None)
+    assert seen == ["low", "medium", "medium", "high"]

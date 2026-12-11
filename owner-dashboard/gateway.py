@@ -595,8 +595,12 @@ def _count(org, jid, status, data):
         RECORDED.add(jid); label = JOB_LABEL.get(jid, "word_rules")
         if len(RECORDED) > 50000: RECORDED.clear()
     try:
-        nums, extra = engine_connector.numbers_from_result(jid, data["result"])
-        engine_connector.record_numbers(org, _workplace(org), label, nums, extra)
+        res = data["result"]; nums, extra = engine_connector.numbers_from_result(jid, res)
+        family = res.get("family") or "hermit"; ph = res.get("phantom") if isinstance(res.get("phantom"), dict) else {}
+        if family != "phantom": engine_connector.record_numbers(org, _workplace(org), label, nums, extra)                  # a Phantom-only client has no Hermit run: the word-rule shell is not counted as one
+        if family in ("phantom", "both") and ph.get("status") == "complete":                                               # the Phantom engine's own run, counted under Phantom
+            seen = {**nums, "chats": int(ph.get("read") or 0), "low": 0, "medium": 0, "high": 0, "held": int(ph.get("set_aside") or 0)}
+            engine_connector.record_numbers(org, _workplace(org), label, seen, {"conflict": 0, "disagreement": 0, "peak_stage": 0, "resolved": 0}, app="phantom")      # Hermit's escalation numbers are not Phantom's
     except Exception:
         with LOCK: RECORDED.discard(jid)
     return None
