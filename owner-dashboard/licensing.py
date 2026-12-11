@@ -24,7 +24,7 @@ SYNC_MAIL = False              # tests set True: notices are sent before the ans
 EMAIL = re.compile(r"[^@\s]{1,64}@[^@\s]{1,200}")
 PERIODS = ("month", "year", "once")
 KINDS = ("charge", "fee", "payment")
-EVENT_KINDS = ("signup", "request", "activate", "locked", "unlocked", "payment", "set", "setup", "removal")
+EVENT_KINDS = ("signup", "request", "notify", "activate", "locked", "unlocked", "payment", "set", "setup", "removal")
 FEATURE_LABELS = {"analysis": "New analysis", "upload": "Upload chats and screenshots", "live": "Live (Radar, live sources)", "stage": "Stage chart and Profiles", "escalation": "Escalation (FEM)",
                   "toxic": "Toxic (TEM)", "deescalation": "De-escalation (DEM)", "patternmap": "Pattern Map", "results": "Results and Insights", "predictive": "Predictive forecast",
                   "tension": "Tension layer", "decipher": "Deciphier", "chat": "Felixa Chat", "teach": "Sharing chats for training",
@@ -82,6 +82,7 @@ CREATE TABLE IF NOT EXISTS lic_requests(id TEXT PRIMARY KEY, ts INTEGER NOT NULL
     secret_hash TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','denied')), decided_ts INTEGER, org_id TEXT, code TEXT, product TEXT NOT NULL DEFAULT 'hermit',
     options TEXT NOT NULL DEFAULT '[]');
 CREATE TABLE IF NOT EXISTS lic_events(id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, kind TEXT NOT NULL, org_id TEXT, text TEXT NOT NULL, read INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS lic_newsletter(email TEXT PRIMARY KEY, ts INTEGER NOT NULL, topic TEXT NOT NULL DEFAULT '', token TEXT NOT NULL, unsub_ts INTEGER);
 CREATE TABLE IF NOT EXISTS lic_settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
 """
 _READY: set = set()
@@ -605,6 +606,8 @@ def get(h, p: str) -> None:
     if p == "/api/license/config":
         return _reply(h, 200, {"enabled": True, "self_signup": self_signup(), "trial_days": config.TRIAL_DAYS,
                                "terms_note": "Trial and paid use are set by Felixa."})
+    if p == "/api/license/newsletter/unsubscribe":
+        return newsletter_unsubscribe(h)
     if p == "/api/license/deciphier/status":
         return deciphier_status(h)
     if p == "/api/license/status":
@@ -679,6 +682,8 @@ def post(h, p: str) -> None:
             return deciphier_access(h)
         if p == "/api/license/request":
             return request_access(h)
+        if p == "/api/license/notify":
+            return notify_me(h)
         if p == "/api/license/keys/request":
             return _keys(h, "POST", p)
         if p == "/api/license/members" or p.startswith(("/api/license/members/", "/api/license/member/")):
@@ -927,6 +932,56 @@ def request_access(h) -> None:
     return _reply(h, 201, {"request_id": rid, "poll_secret": secret})
 
 
+NOTIFY_PER_HOUR = 5
+LIBRARY_URL = os.environ.get("HERMIT_LIBRARY_URL", "https://www.felixahealth.com/hermit/library/").strip()
+
+
+def notify_me(h) -> None:
+    """The Library's "Notify me" is the sign-up for the newsletter: new white papers and research notes. It is not an access request: no request row, no organisation, no code, no prices.
+    The first time an address joins (or joins again after leaving) it gets one welcome mail with a link that unsubscribes it in one click, and the master gets one notice.
+    An address that is already on the list gets nothing more, so the form cannot be used to send mail to someone over and over."""
+    if _too_many(h, "notify", NOTIFY_PER_HOUR):
+        return _fail(h, 429, "Too many tries. Try again later.")
+    b = _body(h)
+    email = (b.get("email") or "").strip().lower() if isinstance(b.get("email"), str) else ""
+    topic = _text(b, "topic", 0, 200) if b.get("topic") else ""
+    if not EMAIL.fullmatch(email) or len(email) > 120 or topic is None:
+        return _fail(h, 400, "Give a valid e-mail address")
+    token = secrets.token_urlsafe(24)
+    with _db(immediate=True) as c:
+        row = c.execute("SELECT token, unsub_ts FROM lic_newsletter WHERE email=?", (email,)).fetchone()
+        if row and row["unsub_ts"] is None:
+            return _reply(h, 200, {"ok": True})                       # already on the list: the same answer, no second mail
+        if row:
+            c.execute("UPDATE lic_newsletter SET ts=?, topic=?, unsub_ts=NULL WHERE email=?", (_now(), topic, email)); token = row["token"]
+        else:
+            c.execute("INSERT INTO lic_newsletter(email, ts, topic, token) VALUES(?,?,?,?)", (email, _now(), topic, token))
+        _event(c, "notify", None, f"{email} joined the newsletter." + (f" Asked about: {topic}" if topic else ""), None)
+        stamp = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())
+        _notify("Newsletter: a new subscriber", f"{email} joined the newsletter." + (f"\nAsked about: {topic}" if topic else "") + "\n\n" + stamp, "license_notify")
+        unsub = f"{config.PUBLIC_URL}/api/license/newsletter/unsubscribe?t={token}"
+        intro = "You are on the Felixa Hermit newsletter. We write when a new white paper, research note or guide is published, and not otherwise."
+        fields = [("Unsubscribe in one click", unsub)]
+        _mail(email, "You are on the Felixa Hermit newsletter", mail_html.text("Welcome to the newsletter", intro, fields, "Read the Library", LIBRARY_URL), "newsletter_welcome",
+              mail_html.render("hermit", "Welcome to the newsletter", intro, fields, "Read the Library", LIBRARY_URL))
+    return _reply(h, 200, {"ok": True})
+
+
+def newsletter_unsubscribe(h) -> None:
+    """The link in every newsletter mail. One click, no sign-in. A plain page, because the master's pages may not carry inline style."""
+    t = _query(h).get("t") or ""
+    done = False
+    if 10 <= len(t) <= 80:
+        with _db(immediate=True) as c:
+            done = c.execute("UPDATE lic_newsletter SET unsub_ts=? WHERE token=? AND unsub_ts IS NULL", (_now(), t)).rowcount == 1
+            gone = done or c.execute("SELECT 1 FROM lic_newsletter WHERE token=?", (t,)).fetchone() is not None
+    else:
+        gone = False
+    msg = "You are unsubscribed. You will not get the newsletter any more." if gone else "This link is not valid."
+    page = f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Felixa newsletter</title></head><body><h1>Felixa newsletter</h1><p>{msg}</p><p><a href="{LIBRARY_URL}">Back to the Library</a></p></body></html>'
+    h._send(200, page.encode(), ctype="text/html")
+
+
 REISSUE_PER_HOUR = 5
 REISSUE_PER_ORG_HOUR = 3
 
@@ -1084,6 +1139,10 @@ def admin_get(h, p: str) -> None:
             if prod not in config.PRODUCTS:
                 return h._err(400, "Unknown product")
             return h._json(200, {"product": prod, **catalog(c, prod)})
+        if p == "/api/license/admin/newsletter":
+            rows = c.execute("SELECT email, ts, topic, unsub_ts FROM lic_newsletter ORDER BY ts DESC").fetchall()
+            on = [dict(email=r["email"], ts=r["ts"], topic=r["topic"]) for r in rows if r["unsub_ts"] is None]
+            return h._json(200, {"count": len(on), "unsubscribed": len(rows) - len(on), "subscribers": on})
         if p == "/api/license/admin/events":
             rows = c.execute("SELECT id, ts, kind, org_id, text, read FROM lic_events ORDER BY id DESC LIMIT 200").fetchall()
             unread = c.execute("SELECT COUNT(*) FROM lic_events WHERE read=0").fetchone()[0]
