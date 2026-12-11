@@ -1171,7 +1171,9 @@ def admin_get(h, p: str) -> None:
         if p == "/api/license/admin/newsletter":
             rows = c.execute("SELECT email, ts, topic, unsub_ts, confirmed_ts FROM lic_newsletter ORDER BY ts DESC").fetchall()
             on = [dict(email=r["email"], ts=r["confirmed_ts"], topic=r["topic"]) for r in rows if r["unsub_ts"] is None and r["confirmed_ts"] is not None]
-            return h._json(200, {"count": len(on), "unsubscribed": sum(1 for r in rows if r["unsub_ts"] is not None), "pending": sum(1 for r in rows if r["unsub_ts"] is None and r["confirmed_ts"] is None), "subscribers": on})
+            st = lambda r: "unsubscribed" if r["unsub_ts"] is not None else "confirmed" if r["confirmed_ts"] is not None else "pending"
+            return h._json(200, {"count": len(on), "unsubscribed": sum(1 for r in rows if st(r) == "unsubscribed"), "pending": sum(1 for r in rows if st(r) == "pending"), "subscribers": on,
+                                 "rows": [{"email": r["email"], "ts": r["ts"], "topic": r["topic"], "status": st(r), "confirmed_ts": r["confirmed_ts"], "unsub_ts": r["unsub_ts"]} for r in rows]})
         if p == "/api/license/admin/events":
             rows = c.execute("SELECT id, ts, kind, org_id, text, read FROM lic_events ORDER BY id DESC LIMIT 200").fetchall()
             unread = c.execute("SELECT COUNT(*) FROM lic_events WHERE read=0").fetchone()[0]
@@ -1219,6 +1221,12 @@ def admin_post(h, p: str) -> None:
                 return _admin_remove_org(h, c, me, b)
             if p == "/api/license/admin/options":
                 return h._json(200, _save_catalog(c, me, b))
+            if p == "/api/license/admin/newsletter/remove":
+                email = (b.get("email") or "").strip().lower() if isinstance(b.get("email"), str) else ""
+                if not c.execute("DELETE FROM lic_newsletter WHERE email=?", (email,)).rowcount:
+                    return h._err(404, "That address is not on the list")
+                store_audit(c, me, "lic.newsletter_remove", None, email)
+                return h._json(200, {"ok": True})
             if p == "/api/license/admin/events/read":
                 c.execute("UPDATE lic_events SET read=1"); return h._json(200, {"ok": True})
             if p == "/api/license/admin/settings":

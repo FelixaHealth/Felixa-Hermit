@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subscriptions · Felixa Master</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="licences.css"></head>
+<body>
+<header><div class="brand">Felixa Master</div><span class="who">Subscriptions</span><a class="link" href="licences.html">Manage Access</a><a class="link" href="./">Back to the dashboard</a></header>
+<main>
+<h1>Subscriptions</h1>
+<p class="muted">People who joined the newsletter with Notify me on the Library page. An address is on the list only after the person opens the confirm link in the mail we send. Anyone can leave with the link in every mail.</p>
+<p id="msg" class="notice" role="status" hidden></p>
+
+<section class="card" aria-labelledby="h-sub">
+ <h2 id="h-sub">Subscribers <span class="count" id="subcount"></span></h2>
+ <p class="muted" id="substats"></p>
+ <div class="btns">
+  <label class="inl" for="subq">Search <input id="subq" type="search" placeholder="e-mail address" autocomplete="off"></label>
+  <label class="inl" for="subf">Show <select id="subf"><option value="confirmed">Subscribed</option><option value="pending">Waiting for confirmation</option><option value="unsubscribed">Unsubscribed</option><option value="all">Everyone</option></select></label>
+  <button type="button" id="subcopy">Copy subscribed addresses</button>
+  <button type="button" id="subcsv">Download CSV</button>
+ </div>
+ <div class="tablewrap"><table id="subtable"><thead><tr><th>E-mail</th><th>Status</th><th>Since</th><th>Asked about</th><th><span class="sr">Remove</span></th></tr></thead><tbody id="subrows"></tbody></table></div>
+ <p class="muted" id="subempty" hidden></p>
+</section>
+</main>
+<script src="subscriptions.js"></script></body></html>

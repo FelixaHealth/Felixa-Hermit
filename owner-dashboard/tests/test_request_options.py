@@ -264,6 +264,21 @@ class Notify(Opt):
         self.join(email=to); self.assertEqual(len(self.mails(to, "newsletter_confirm")), 2); self.assertNotIn(to, self.emails())
         self.page("confirm", self.link(to, "newsletter_confirm", "newsletter/confirm")); self.assertIn(to, self.emails())
 
+    def test_master_lists_every_status_and_can_remove_an_address(self):
+        a, b = f"sub{time.time_ns()}@example.com", f"wait{time.time_ns()}@example.com"
+        self.join(email=a); self.page("confirm", self.link(a, "newsletter_confirm", "newsletter/confirm")); self.join(email=b)
+        d = self.list_(); st = {r["email"]: r["status"] for r in d["rows"]}
+        self.assertEqual((st[a], st[b]), ("confirmed", "pending")); self.assertIn(a, [x["email"] for x in d["subscribers"]]); self.assertNotIn(b, [x["email"] for x in d["subscribers"]])
+        s, d, _ = self.call("POST", "/api/license/admin/newsletter/remove", {"email": a.upper()}, headers=self.owner()); self.assertEqual(s, 200, d)
+        self.assertNotIn(a, [r["email"] for r in self.list_()["rows"]])
+        self.assertEqual(self.call("POST", "/api/license/admin/newsletter/remove", {"email": a}, headers=self.owner())[0], 404)
+        self.assertNotEqual(self.call("POST", "/api/license/admin/newsletter/remove", {"email": b})[0], 200)
+
+    def test_the_subscriptions_page_is_the_owners(self):
+        self.assertEqual(self.call("GET", "/subscriptions.html")[0], 302); self.assertEqual(self.call("GET", "/subscriptions.html", headers=self.viewer())[0], 404)
+        s, body, r = self.call("GET", "/subscriptions.html", headers=self.owner()); self.assertEqual(s, 200); self.assertIn("Subscriptions", str(body)); self.assertIn("text/html", r.getheader("Content-Type"))
+        self.assertEqual(self.call("GET", "/subscriptions.js")[0], 200)
+
     def test_the_list_is_for_the_owner_only(self):
         self.assertIn(self.call("GET", "/api/license/admin/newsletter")[0], (401, 403))
 
