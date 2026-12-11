@@ -13,6 +13,12 @@ class PhantomProxy(unittest.TestCase):
         out = s.phantom_rewrite(src, "text/javascript").decode()
         self.assertIn("|| '/phantom/app/'", out); self.assertIn(": '/phantom/app/'", out)
         self.assertIn("=== '/' &&", out); self.assertIn("!== '/' ?", out); self.assertIn("replace(/\\//g", out) if "replace(/\\//g" in src.decode() else None
+    def test_sign_in_return_address_stays_in_the_app(self):
+        self.assertEqual(s.phantom_location("/vault/open?next=/", "https://u.example"), "/phantom/app/vault/open?next=/phantom/app/")
+        self.assertEqual(s.phantom_location("/vault/open?next=/analysis/4/step/1", "https://u.example"), "/phantom/app/vault/open?next=/phantom/app/analysis/4/step/1")
+    def test_host_cookie_gets_a_name_the_browser_accepts_on_the_app_path(self):
+        out = s.phantom_cookie("__Host-phantom_vault=abc; HttpOnly; Path=/; SameSite=strict; Secure")
+        self.assertTrue(out.startswith("__Secure-hostx-phantom_vault=abc")); self.assertIn("Path=/phantom/app", out)
     def test_redirect_and_cookie(self):
         self.assertEqual(s.phantom_location("https://u.example/login", "https://u.example"), "/phantom/app/login")
         self.assertIn("Path=/phantom/app;", s.phantom_cookie("a=b; Path=/; Secure") + ";")

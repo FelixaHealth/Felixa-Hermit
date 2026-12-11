@@ -39,9 +39,14 @@ def phantom_rewrite(data, ctype, prefix=PH_PREFIX):
 
 def phantom_location(v, up_origin, prefix=PH_PREFIX):
     if v.startswith(up_origin): v = v[len(up_origin):] or "/"
-    return prefix + v if v.startswith("/") and not v.startswith("//") else v
+    if v.startswith("/") and not v.startswith("//"):
+        v = prefix + v
+        v = re.sub(r"([?&]next=)/(?!/)(?!" + re.escape(prefix.lstrip("/")) + r"(?:/|$))", lambda m: m.group(1) + prefix + "/", v)   # the sign-in page returns to where the visitor was: keep that inside the app too
+    return v
 
+PH_HOSTX = "__Secure-hostx-"
 def phantom_cookie(v, prefix=PH_PREFIX):
+    v = re.sub(r"^\s*__Host-", PH_HOSTX, v)   # browsers refuse a __Host- cookie on any path but /: the same cookie under a name that allows /phantom/app
     v = re.sub(r";\s*Domain=[^;]*", "", v, flags=re.I)
     return re.sub(r"(;\s*Path=)[^;]*", lambda m: m.group(1) + prefix, v, flags=re.I) if re.search(r";\s*Path=", v, re.I) else v + "; Path=" + prefix
 
@@ -93,6 +98,7 @@ class H(SimpleHTTPRequestHandler):
         up = urlsplit(PH_UP); origin = up.scheme + "://" + up.netloc
         www = "https://" + (self.headers.get("Host") or "")
         hdr = {k: v for k, v in self.headers.items() if k.lower() not in HOP and k.lower() not in ("accept-encoding", "x-real-ip") and not k.lower().startswith(("x-forwarded-", "forwarded", "x-hermit-"))}
+        if "Cookie" in hdr: hdr["Cookie"] = hdr["Cookie"].replace(PH_HOSTX, "__Host-")
         for k in ("Origin", "Referer"):
             if k in hdr: hdr[k] = hdr[k].replace(www, origin, 1)
         ip = (self.headers.get("X-Real-Ip") or "").strip() or (self.headers.get("X-Forwarded-For") or "").split(",")[-1].strip() or self.client_address[0]
