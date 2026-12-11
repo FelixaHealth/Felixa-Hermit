@@ -743,6 +743,7 @@ def fail(h) -> None:
     h._json(200, {"ok": True, "released": True, "state": state})
 
 
+TRAINER_PATHS = (WORKER_PATHS[3], WORKER_PATHS[4], WORKER_PATHS[5])          # the three routes of the Mac training agent
 TRAINER_STATES = ("starting", "running", "completed", "failed", "stopped")
 
 

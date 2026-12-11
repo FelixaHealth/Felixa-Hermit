@@ -191,7 +191,12 @@ function dataHTML() {
   const head = UI.head("Chats and raters", "Add chats, invite raters and choose who sees what.");
   const d = S.tdata;
   if (!d) return `${head}<main class="labmain" id="labmain" tabindex="-1"><p class="loading">Loading…</p></main>`;
-  return `${head}<main class="labmain data" id="labmain" tabindex="-1">${chatsHTML(d)}${ratersHTML(d)}${filesHTML(d)}${trainerHTML(d.trainer)}${contribHTML(d)}${outboxHTML(d)}${planHTML()}</main><div class="toast" role="status" aria-live="polite">${esc(S.msg)}</div>`;
+  const contrib = !!(S.me && S.me.contribute && d.contrib);
+  const TABS = [["chats", "Chats"], ["raters", "Raters"], ["train", "Training on your Mac"], ...(contrib ? [["mail", "Shared chats and mail"]] : []), ["plan", "Where chats come from"]];
+  const tab = TABS.some(([k]) => k === S.dtab) ? S.dtab : "chats";
+  const body = { chats: () => chatsHTML(d), raters: () => ratersHTML(d), train: () => trainerHTML(d.trainer) + filesHTML(d), mail: () => contribHTML(d) + outboxHTML(d), plan: () => planHTML() }[tab]();
+  const nav = `<nav class="tabbar" role="tablist" aria-label="Chats and raters sections">${TABS.map(([k, t]) => `<a href="#data" role="tab" data-dtab="${k}"${tab === k ? ' aria-selected="true" aria-current="page" class="on"' : ' aria-selected="false"'}>${t}</a>`).join("")}</nav>`;
+  return `${head}<main class="labmain data" id="labmain" tabindex="-1">${nav}${body}</main><div class="toast" role="status" aria-live="polite">${esc(S.msg)}</div>`;
 }
 async function loadTools() {
   const [stats, t] = await Promise.all([api("api/teach/stats"), api("api/teach/raters")]);
@@ -204,6 +209,7 @@ async function loadTools() {
 }
 function wireTools() {
   wireAdd(); wireOutbox();
+  document.querySelectorAll("[data-dtab]").forEach((x) => (x.onclick = (ev) => { ev.preventDefault(); S.dtab = x.dataset.dtab; S.msg = ""; render(); const m = document.getElementById("labmain"); if (m) m.focus({ preventScroll: true }); }));
   document.querySelectorAll("[data-rm]").forEach((x) => (x.onclick = async () => { if (!confirm("Remove " + x.dataset.rm + "? Their answers are kept.")) return; try { await api("api/teach/raters/remove", { email: x.dataset.rm }); S.msg = "Removed."; await loadTools(); } catch (e) { S.msg = e.message; render(); } }));
   document.querySelectorAll("[data-link]").forEach((x) => (x.onclick = async () => { try { const d = await api("api/teach/raters/link", { email: x.dataset.link }); S.invite = d.link || ""; S.msg = "New link made for " + x.dataset.link + ". It replaces the old one." + (d.emailed === "sent" ? " It was e-mailed." : d.emailed ? " The mail is in the outbox." : ""); await loadTools(); const b = $("#invlink"); if (b) b.focus(); } catch (e) { S.msg = e.message; render(); } }));
   document.querySelectorAll("[data-pool]").forEach((x) => (x.onchange = async () => {

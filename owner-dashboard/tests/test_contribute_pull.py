@@ -475,3 +475,17 @@ class TrainerStatus(Pull):
         self.assertEqual(self.call("POST", path, ok)[0], 401)
         self.assertEqual(self.call("GET", "/api/teach/trainer", headers=self.rater())[0], 404)
         self.assertEqual(self.call("GET", "/api/teach/trainer")[0], 401)
+
+
+class TrainerRoutesWithContributionsOff(Pull):
+    """The Mac agent's routes must work with the worker key even when HERMIT_CONTRIBUTE is off (Master's contributions are a separate switch)."""
+
+    def test_export_and_status_need_the_key_and_not_the_contribute_switch(self):
+        config.CONTRIBUTE = False
+        try:
+            self.assertEqual(self.call("GET", "/api/contribute/worker/export/train", headers=WH)[0], 200)
+            self.assertEqual(self.call("GET", "/api/contribute/worker/export/train")[0], 401)
+            self.assertEqual(self.call("POST", "/api/contribute/worker/status", {"state": "running"}, headers=WH)[0], 200)
+            self.assertEqual(self.call("GET", "/api/contribute/inbox/pending", headers=WH)[0], 404)             # the chat routes stay off with contributions off
+        finally:
+            config.CONTRIBUTE = True; __import__("store").set_setting("trainer_status", "")
