@@ -33,7 +33,7 @@ const menuItems = (p) => p.locator('#hsm-g-lab a .tx').allInnerTexts();
   ok(await p.locator('#app nav').count() === 0, 'Home has no navigation of its own (the side menu is the navigation)');
   const items = (await p.locator('#hsm .tx').allInnerTexts()).join('|');
   ok(/Home\|Play\|Rate chats\|Chats and raters\|Results/.test(items), 'owner menu: Home, Play, Rate chats, Chats and raters, Results (' + items + ')');
-  ok(await p.locator('a[data-k="lab:overview"]').getAttribute('aria-current') === 'page', 'menu marks Home as current');
+  ok(await p.locator('button.hsm-i[data-g="lab"]').getAttribute('aria-current') === 'page', 'menu marks the Training Lab row (Home) as current');
   ok(await p.locator('.hero a.btn[href="#play"]').count() === 1, 'Home: one big Play button');
   ok(await p.locator('.hero .ring').count() === 1 && await p.locator('.hero .flame').count() === 1 && await p.locator('.hero .lvl').count() === 1, 'Home: goal ring, streak flame and level badge');
   ok(await p.locator('.quiet .qcard').count() === 2, 'owner Home: two quiet cards (Rate chats, Add chats and invite raters)');

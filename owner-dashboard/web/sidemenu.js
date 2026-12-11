@@ -55,8 +55,8 @@
     if (owner && me && me.license) groups.push({ k: "licences", label: "Manage Access", icon: ICON.people, href: "licences.html", items: [] });
     if (owner && me && me.license) groups.push({ k: "subscriptions", label: "Subscriptions", icon: ICON.mail, href: "subscriptions.html", items: [] });
     if (owner) groups.push({ k: "appdocs", label: "App documentation", icon: ICON.apps, href: "appdocs.html", items: [] });
-    if (owner) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: "teach.html", items: [["overview", "Home", "teach.html#overview", ICON.home], ["play", "Play", "teach.html#play", ICON.play], ["rate", "Rate chats", "teach.html#rate", ICON.rate], ["data", "Chats and raters", "teach.html#data", ICON.people], ["dashboard", "Results", "teach.html#dashboard", ICON.bars]] });
-    else if (teacher) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: "teach.html", items: [["overview", "Home", "teach.html#overview", ICON.home], ["play", "Play", "teach.html#play", ICON.play], ["rate", "Rate chats", "teach.html#rate", ICON.rate]] });
+    if (owner) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: "teach.html", home: "teach.html#overview", items: [["play", "Play", "teach.html#play", ICON.play], ["rate", "Rate chats", "teach.html#rate", ICON.rate], ["data", "Chats and raters", "teach.html#data", ICON.people], ["dashboard", "Results", "teach.html#dashboard", ICON.bars]] });
+    else if (teacher) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: "teach.html", home: "teach.html#overview", items: [["play", "Play", "teach.html#play", ICON.play], ["rate", "Rate chats", "teach.html#rate", ICON.rate]] });
     if (!owner && !(me && me.orgs && me.orgs.length) && teacher) groups.shift();      // a rater who has no organization sees only the Training Lab
 
     const aside = el("aside", { class: "hsm", id: "hsm", "aria-label": "Side menu" });
@@ -92,7 +92,8 @@
       : h.page === "master" ? "master:" + (["engine", "models"].includes(h.hash) ? h.hash : "master") : "";
     let a = want && menu.querySelector(`a[data-k="${want}"]`);
     if (!a && want === "master:master") { const gb = menu.querySelector('li[data-g="master"] > button.hsm-i'); if (gb) { gb.classList.add("here"); gb.setAttribute("aria-current", "page"); } }      // Master home: the header is the item
-    if (!a && h.page === "lab") a = menu.querySelector('a[data-k="lab:overview"]');                // a rater has no Results or Chats and raters: those routes open Home
+    if (!a && h.page === "lab" && want === "lab:overview") { const gb = menu.querySelector('li[data-g="lab"] > button.hsm-i'); if (gb) { gb.classList.add("here"); gb.setAttribute("aria-current", "page"); } }      // Training Lab home: the header is the item
+    if (!a && h.page === "lab" && !(menu.querySelector('li[data-g="lab"] > button.hsm-i.here'))) { const gb = menu.querySelector('li[data-g="lab"] > button.hsm-i'); if (gb) { gb.classList.add("here"); gb.setAttribute("aria-current", "page"); } }      // a rater has no Results or Chats and raters: those routes open Home
     if (!a && h.page) a = menu.querySelector(`a[data-k="${h.page}"]`);
     if (a) { a.setAttribute("aria-current", "page"); const g = a.closest("li[data-g]"); const gb = g && g.parentElement.closest("li[data-g]"); const grp = gb || g; if (grp) { const b = grp.querySelector(":scope > button.hsm-i"); if (b) b.classList.add("here"); if (b && !(b.getAttribute("aria-expanded") === "true") && groupsOpen[b.dataset.g] === undefined) setGroup(b, true); } }
     // the Menu button is hidden by the Training Lab itself while a round is on (html.hsm-noburger): the round has its own close button
@@ -223,8 +224,9 @@
       if (b.dataset.act === "out") { signOut(); return; }
       if (b.matches("button.hsm-i[aria-controls]")) {
         if (root.classList.contains("hsm-folded") && !mobile()) { setFolded(false); setGroup(b, true); saveGroups(); return; }
-        if (b.dataset.home && !e.target.closest(".chev")) {                                       // the Master row stays and opens Master; only its small arrow folds the list
-          const h = here(), atHome = h.page === "master" && (h.hash === "" || h.hash === "master");
+        if (b.dataset.home && !e.target.closest(".chev")) {                                       // the Master and Training Lab rows open their home page; only the small arrow folds the list
+          const id0 = b.dataset.g;
+          const h = here(), atHome = id0 === "lab" ? h.page === "lab" && (h.hash === "" || h.hash === "overview") : h.page === "master" && (h.hash === "" || h.hash === "master");
           setGroup(b, true); saveGroups(); if (mobile()) openDrawer(false);
           if (!atHome) location.href = b.dataset.home;
           return;
