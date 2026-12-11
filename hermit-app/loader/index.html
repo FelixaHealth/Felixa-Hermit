@@ -125,19 +125,21 @@ a.btn{display:flex;flex:none;align-items:center;justify-content:center;text-deco
   window.addEventListener('appinstalled',function(){ dp=null; });
   function isInstalled(){ try{ return !!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)); }catch(e){ return false; } }
   function installSteps(){ var ua=navigator.userAgent||'', tp=navigator.maxTouchPoints||0, ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&tp>1), edge=/Edg\//.test(ua), ff=/Firefox|FxiOS/.test(ua), android=/Android/.test(ua), safari=/Safari/.test(ua)&&!/Chrome|CriOS|Edg|FxiOS|Firefox/.test(ua), mac=/Macintosh/.test(ua)&&!ios;
-    if(ios) return ['Open this page in Safari.','Tap the Share button.','Tap Add to Home Screen, then Add.'];
+    if(ios){ var l=['Tap the Share button (a box with an arrow) in the address bar or the browser menu.','Scroll down and tap Add to Home Screen.','Tap Add. Hermit opens full screen from your home screen.']; if(!safari) l.push('No Add to Home Screen in the list? Open this page in Safari and repeat these steps.'); return l; }
     if(android&&ff) return ['Tap the menu in Firefox.','Tap Install, then Add.'];
     if(android) return ['Tap the menu in Chrome.','Tap Install app (or Add to Home screen), then Install.'];
     if(ff) return ['Firefox on a computer cannot install web apps. Open this page in Chrome, Edge or Safari.'];
     if(mac&&safari) return ['Open the File menu.','Choose Add to Dock, then Add.'];
     return ['Click the install icon at the right end of the address bar, or open the browser menu.','Choose Install Felixa Hermit, then Install.']; }
+  function isIos(){ var ua=navigator.userAgent||''; return /iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&(navigator.maxTouchPoints||0)>1); }
   function installBlock(){ if(isInstalled()) return null; var wrap=el('div','inst'), steps=null;
     var b=btn('Download the app','pri',function(){
       if(dp){ var d=dp; dp=null; d.prompt(); if(d.userChoice) d.userChoice.then(function(c){ if(c&&c.outcome==='accepted'){ b.textContent='Installed'; b.disabled=true; if(steps) steps.remove(); } else { dp=d; } }); return; }
       if(steps){ steps.remove(); steps=null; return; }
-      steps=el('div','small'); steps.appendChild(el('p','','Your browser did not offer a one-tap install. Use its menu instead:'));
-      var ol=el('ol'); installSteps().forEach(function(t){ ol.appendChild(el('li','',t)); }); steps.appendChild(ol); wrap.appendChild(steps); });
-    b.style.width='100%'; b.style.marginTop='14px'; wrap.appendChild(b); return wrap; }
+      showSteps(); });
+    function showSteps(){ steps=el('div','small'); steps.appendChild(el('p','',isIos()?'iPhone and iPad have no one-tap install button. It takes three taps:':'Your browser did not offer a one-tap install. Use its menu instead:'));
+      var ol=el('ol'); installSteps().forEach(function(t){ ol.appendChild(el('li','',t)); }); steps.appendChild(ol); wrap.appendChild(steps); }
+    b.style.width='100%'; b.style.marginTop='14px'; wrap.appendChild(b); if(isIos()) showSteps(); return wrap; }
   function installScreen(){ var h=title('Download Hermit'); box.appendChild(el('p','','Install Hermit as an app on your computer or phone. It opens in its own window and starts from your desktop, dock or home screen.'));
     var ib=installBlock(); if(ib) box.appendChild(ib); else box.appendChild(el('p','small','Hermit is already installed here.'));
     box.appendChild(btn('Continue to Hermit','',function(){ try{ history.replaceState(null,'',location.pathname); }catch(e){} box.textContent=''; start(); })); box.appendChild(btn('Back to the website','',function(){ location.href='https://www.felixahealth.com/hermit/'; })); h.focus(); }
