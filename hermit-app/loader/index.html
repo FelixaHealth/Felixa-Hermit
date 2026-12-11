@@ -137,7 +137,8 @@ a.btn{display:flex;flex:none;align-items:center;justify-content:center;text-deco
       if(dp){ var d=dp; dp=null; d.prompt(); if(d.userChoice) d.userChoice.then(function(c){ if(c&&c.outcome==='accepted'){ b.textContent='Installed'; b.disabled=true; if(steps) steps.remove(); } else { dp=d; } }); return; }
       if(steps){ steps.remove(); steps=null; return; }
       showSteps(); });
-    function showSteps(){ steps=el('div','small'); steps.appendChild(el('p','',isIos()?'iPhone and iPad have no one-tap install button. It takes three taps:':'Your browser did not offer a one-tap install. Use its menu instead:'));
+    function showSteps(){ steps=el(isIos()?'details':'div','small'); if(isIos()){ var sm=el('summary','','Show the steps'); sm.style.cssText='cursor:pointer;font-weight:600;padding:12px 0'; steps.appendChild(sm); }
+      steps.appendChild(el('p','',isIos()?'iPhone and iPad have no one-tap install button. It takes three taps:':'Your browser did not offer a one-tap install. Use its menu instead:'));
       var ol=el('ol'); installSteps().forEach(function(t){ ol.appendChild(el('li','',t)); }); steps.appendChild(ol); wrap.appendChild(steps); }
     b.style.width='100%'; b.style.marginTop='14px';
     if(isIos()&&navigator.share){ var sh=btn('Open the Share menu','pri',function(){ try{ navigator.share({title:'Felixa Hermit',url:location.href.split('#')[0]}).catch(function(){}); }catch(e){} }); sh.style.width='100%'; sh.style.marginTop='14px'; wrap.appendChild(sh); }
