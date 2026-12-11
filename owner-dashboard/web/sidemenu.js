@@ -31,6 +31,7 @@
     home: "M4 11l8-7 8 7M6 9.5V20h4v-6h4v6h4V9.5",
     play: "M8 5v14l11-7z",
     rate: "M5 4h14v16H5zM8.5 9.5l1.5 1.5 3-3M8.5 16h7",
+    mail: "M3 6.5A2.500 2.500 0 0 1 5.500 4h13A2.500 2.500 0 0 1 21 6.500v11a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 3 17.500zM3.500 7l8.500 6 8.500-6",
     people: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .6 3.200 2.400 3.500 5.200",
     bars: "M5 20v-7M12 20V5M19 20v-10M3 20h18",
     price: "M3 12V4h8l10 10-8 8zM7.5 8.5h.01",
@@ -52,6 +53,7 @@
     if (owner) groups.push({ k: "hermit", label: "Hermit", icon: "hermit-emblem.png", href: "./#app-hermit", items: [] }, { k: "phantom", label: "Felixa Phantom", icon: "phantom-icon.png", href: "./#app-phantom", items: [] });      // each customer app sits at the same level as the Training Lab; Hermit opens as an organization, Felixa Phantom is not online yet
     if (owner) groups.push({ k: "keys", label: "Keys", icon: ICON.key, href: "keys.html", items: [] });
     if (owner && me && me.license) groups.push({ k: "licences", label: "Manage Access", icon: ICON.people, href: "licences.html", items: [] });
+    if (owner && me && me.license) groups.push({ k: "subscriptions", label: "Subscriptions", icon: ICON.mail, href: "subscriptions.html", items: [] });
     if (owner) groups.push({ k: "appdocs", label: "App documentation", icon: ICON.apps, href: "appdocs.html", items: [] });
     if (owner) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: "teach.html", items: [["overview", "Home", "teach.html#overview", ICON.home], ["play", "Play", "teach.html#play", ICON.play], ["rate", "Rate chats", "teach.html#rate", ICON.rate], ["data", "Chats and raters", "teach.html#data", ICON.people], ["dashboard", "Results", "teach.html#dashboard", ICON.bars]] });
     else if (teacher) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: "teach.html", items: [["overview", "Home", "teach.html#overview", ICON.home], ["play", "Play", "teach.html#play", ICON.play], ["rate", "Rate chats", "teach.html#rate", ICON.rate]] });

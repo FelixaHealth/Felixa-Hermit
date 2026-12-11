@@ -43,7 +43,7 @@ MODAL = """<div id="rqm" role="dialog" aria-modal="true" aria-labelledby="rq-h">
 
 NOTIFY = """<div id="ntm" role="dialog" aria-modal="true" aria-labelledby="nt-h"><div class="box"><button class="x" type="button" aria-label="Close">&times;</button>
 <h2 id="nt-h">Join the newsletter</h2>
-<p>Leave your e-mail address and get a note when a new white paper, research note or guide is published. No account, no access request, no payment. Every mail has a link to unsubscribe.</p>
+<p>Leave your e-mail address and get a note when a new white paper, research note or guide is published. We send one mail to confirm it is you. No account, no access request, no payment, and every mail has a link to unsubscribe.</p>
 <form id="nt" novalidate>
 <div><label for="n-mail">Your e-mail</label><input id="n-mail" type="email" autocomplete="email" required></div>
 <div class="hp" aria-hidden="true"><label for="n-web">Leave this empty</label><input id="n-web" tabindex="-1" autocomplete="off"></div>
