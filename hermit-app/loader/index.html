@@ -222,9 +222,12 @@ a.btn{display:flex;flex:none;align-items:center;justify-content:center;text-deco
   function pkCan(){ if(!pkOk) return Promise.resolve(false); return (PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable?PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable():Promise.resolve(true)).catch(function(){ return true; }); }
   function pkMake(){ return navigator.credentials.create({publicKey:{rp:{name:'Felixa Hermit'},user:{id:rnd(16),name:'Felixa Hermit',displayName:'Felixa Hermit'},challenge:rnd(32),pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],timeout:60000,attestation:'none',authenticatorSelection:{residentKey:'preferred',userVerification:'required',authenticatorAttachment:'platform'}}}).then(function(c){ lsSet(PK,b64(c.rawId)); }); }
   function pkCheck(){ return navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:unb64(pkId())}],userVerification:'required',timeout:60000}}); }
+  function unlocked(){ try{ sessionStorage.setItem('hermit-unlocked','1'); }catch(e){} }
+  function isUnlocked(){ try{ return sessionStorage.getItem('hermit-unlocked')==='1'; }catch(e){ return false; } }
+  function enter(){ if(st().token&&!isUnlocked()) unlock(); else run(); }       /* every launch of Hermit on a set-up device asks first */
   function unlock(){ if(pkId()&&pkOk) lockForm(); else mailForm(); }
   function lockForm(){ var h=title('Unlock Hermit'); box.appendChild(el('p','','Use your fingerprint, face or PIN to open Hermit on this device.')); var m=msgEl(), row=el('div','row');
-    var go=btn('Use passkey','pri',function(){ go.disabled=true; m('Waiting for your fingerprint, face or PIN ...'); pkCheck().then(function(){ run(); }).catch(function(){ go.disabled=false; m('The passkey did not work. Try again, or sign in with your e-mail.',true); }); });
+    var go=btn('Use passkey','pri',function(){ go.disabled=true; m('Waiting for your fingerprint, face or PIN ...'); pkCheck().then(function(){ unlocked(); run(); }).catch(function(){ go.disabled=false; m('The passkey did not work. Try again, or sign in with your e-mail.',true); }); });
     row.appendChild(go); row.appendChild(btn('Sign in with e-mail','',function(){ mailForm(); })); row.appendChild(btn('Back','',function(){ choose(null,{welcome:true}); })); box.appendChild(row); h.focus(); }
   function mailForm(){ var h=title('Sign in'); box.appendChild(el('p','','Sign in with the e-mail and password of your Hermit account.'));
     var em=field('E-mail','email','',{max:200,auto:'email'}), pw=field('Password','password','',{max:200,auto:'current-password'}), m=msgEl(), row=el('div','row');
@@ -238,7 +241,7 @@ a.btn{display:flex;flex:none;align-items:center;justify-content:center;text-deco
     var go=btn('Continue','pri',function(){ var c=cd.value.replace(/\s+/g,''); if(!/^\d{6}$/.test(c)){ m('Enter the 6 digits from your authenticator app.',true); return; } go.disabled=true; m('Checking ...');
       api('POST','member/signin/code',{product:'hermit',ticket:ticket,code:c}).then(function(r){ go.disabled=false; var j=r.json||{}; if(r.ok&&j.token){ signed(j); return; } if(j.code==='again'){ mailForm(); return; } m(r.status===0?'Cannot reach Felixa. Check the connection and try again.':j.error||'That passcode is not right.',true); }); });
     row.appendChild(go); row.appendChild(btn('Back','',function(){ mailForm(); })); box.appendChild(row); cd.focus(); }
-  function signed(j){ put({org_id:j.org_id,token:j.token,status:null,checked:0,req:null,pending:null});
+  function signed(j){ unlocked(); put({org_id:j.org_id,token:j.token,status:null,checked:0,req:null,pending:null});
     pkCan().then(function(can){ if(!can||pkId()){ run(); return; }
       var h=title('Lock this device?'); box.appendChild(el('p','','Open Hermit here with your fingerprint, face or PIN next time. The passkey stays on this device.')); var m=msgEl(), row=el('div','row');
       var yes=btn('Use a passkey','pri',function(){ yes.disabled=true; no.disabled=true; m('Use your fingerprint, face or PIN.'); pkMake().then(function(){ run(); }).catch(function(){ yes.disabled=false; no.disabled=false; m('The passkey did not work. Try again, or choose Not now.',true); }); }), no=btn('Not now','',function(){ run(); });
@@ -337,7 +340,7 @@ a.btn{display:flex;flex:none;align-items:center;justify-content:center;text-deco
     var wantInstall=false; try{ wantInstall=new URL(location.href).searchParams.get('install')==='1'; }catch(e){}
     if(wantInstall&&!isInstalled()){ installScreen(); return; }
     if(!master){ run(); return; }
-    swReady().then(function(){ return api('GET','config',null,null,10000); }).then(function(r){ cfg=(r.ok&&r.json&&r.json.enabled===true)?r.json:{}; return run(); },
+    swReady().then(function(){ return api('GET','config',null,null,10000); }).then(function(r){ cfg=(r.ok&&r.json&&r.json.enabled===true)?r.json:{}; return enter(); },
       function(){ unsupported(); }); }
   start();
 })();
