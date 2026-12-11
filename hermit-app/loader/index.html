@@ -33,6 +33,7 @@ input:focus-visible,select:focus-visible{outline:2px solid #ffd21f;outline-offse
 .btn{flex:1 1 150px;min-height:46px;padding:8px 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
 #box>.btn,.inst>.btn{flex:none;margin-top:12px}#box ol{margin:8px 0 6px;padding-left:22px;line-height:1.55}#box li{margin:4px 0}
 a.btn{display:flex;flex:none;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;margin-top:14px;width:100%;height:46px}
+.lnk{align-self:flex-start;background:none;border:0;padding:4px 0;color:#ffd21f;font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .btn.pri{border-color:#ff9a3c;background:linear-gradient(180deg,rgba(255,154,60,.4),rgba(255,154,60,.14))}
 .btn.danger{border-color:#ff8a7a;background:rgba(255,120,100,.16)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
@@ -235,7 +236,11 @@ a.btn{display:flex;flex:none;align-items:center;justify-content:center;text-deco
       api('POST','member/signin',{product:'hermit',email:e,password:p}).then(function(r){ go.disabled=false; pw.value=''; var j=r.json||{};
         if(r.ok&&j.step==='code'){ passForm(j.ticket); return; } if(r.ok&&j.token){ signed(j); return; }
         m(r.status===0?'Cannot reach Felixa. Check the connection and try again.':j.error||'You could not be signed in.',true); }); });
-    row.appendChild(go); row.appendChild(btn('I have a code','',function(){ codeForm({}); })); row.appendChild(btn('Back','',function(){ choose(null,{welcome:true}); })); box.appendChild(row); em.focus(); }
+    row.appendChild(go); row.appendChild(btn('I have a code','',function(){ codeForm({}); })); row.appendChild(btn('Back','',function(){ choose(null,{welcome:true}); })); box.appendChild(row); var fg=el('button','lnk','Forgot password'); fg.type='button'; fg.addEventListener('click',function(){ forgotForm(em.value.trim()); }); box.insertBefore(fg,box.querySelector('.msg')); em.focus(); }
+  function forgotForm(e0){ title('Forgot password'); box.appendChild(el('p','','Write the e-mail of your Hermit account. We send a link to choose a new password.')); var em=field('E-mail','email',e0||'',{max:200,auto:'email'}), m=msgEl(), row=el('div','row');
+    var go=btn('Send link','pri',function(){ var e=em.value.trim(); if(!mailOk(e)){ m('Write a valid e-mail.',true); em.focus(); return; } go.disabled=true; m('Sending ...');
+      api('POST','member/forgot',{product:'hermit',email:e}).then(function(r){ go.disabled=false; var j=r.json||{}; if(r.ok&&j.ok){ m(j.mail===false?'E-mail is not set up here. Ask your administrator for a reset link.':'If that address has an account, a link is on its way. It works once and expires in 2 hours.'); return; } m(r.status===429?'Too many tries. Wait a little and try again.':r.status===0?'Cannot reach Felixa. Check the connection and try again.':'That did not work. Try again in a minute.',true); }); });
+    row.appendChild(go); row.appendChild(btn('Back','',function(){ mailForm(); })); box.appendChild(row); em.focus(); }
   function passForm(ticket){ var h=title('One more step'); box.appendChild(el('p','','Enter the 6 digits from your authenticator app.')); var cd=field('Passcode','text','',{max:8,cls:'code'}), m=msgEl(), row=el('div','row');
     cd.setAttribute('inputmode','numeric'); cd.setAttribute('autocomplete','one-time-code');
     var go=btn('Continue','pri',function(){ var c=cd.value.replace(/\s+/g,''); if(!/^\d{6}$/.test(c)){ m('Enter the 6 digits from your authenticator app.',true); return; } go.disabled=true; m('Checking ...');

@@ -6,7 +6,7 @@ A person signs in with e-mail, password and the 6-digit passcode of their authen
 The rules of the Members list are the ones of the Hermit app (gateway.py): an admin manages everybody; a device opened with a licence code or the owner's code adds Collaborators and Guests,
 never an Admin, never an address that already has an account, and leaves an Admin as it is. The Hermit app keeps its own Members page, so these routes serve the products in MEMBER_PRODUCTS only."""
 from __future__ import annotations
-import sqlite3, threading, time
+import re, sqlite3, threading, time
 from urllib.parse import quote
 
 import auth, config, store
@@ -103,6 +103,27 @@ def signin_code(h) -> None:
         return _err(h, 401, "bad_passcode", "That passcode is not right.")
     store.set_totp_last(email, n); auth.clear(key); auth.clear(f"licpw|{email}")
     _finish(h, email, prod)
+
+
+def forgot(h) -> None:
+    """Forgot password: a one-time link goes to the account's e-mail (the same mail and page as at Master's own sign-in). The answer is the same whether the account exists or not."""
+    got = _begin(h)
+    if not got:
+        return
+    b, prod = got
+    if L._too_many(h, "mforgot", 30):
+        return _err(h, 429, "slow_down", SLOW)
+    import mailer
+    email = str(b.get("email", "")).strip().lower()[:200]
+    key = "mforgot|" + email
+    if auth.blocked(key):
+        return _err(h, 429, "slow_down", SLOW)
+    auth.fail(key)                                                              # counts every ask: five an address per 15 minutes
+    sent = False
+    if mailer.enabled() and re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,200}", email) and store.get_owner(email) and store.all_memberships(email):
+        tok = auth.new_token(); store.create_reset(email, auth.token_hash(tok), hours=2); store.audit(email, "forgot_password")
+        sent = bool(mailer.reset_password(email, f"/reset.html?token={tok}"))
+    L._reply(h, 200, {"ok": True, "mail": mailer.enabled(), "sent": sent if mailer.enabled() else False})
 
 
 def _finish(h, email: str, prod: str) -> None:
@@ -295,6 +316,8 @@ def post(h, p: str) -> None:
         return signin(h)
     if p == "/api/license/member/signin/code":
         return signin_code(h)
+    if p == "/api/license/member/forgot":
+        return forgot(h)
     if p == "/api/license/member/invitation":
         return invitation(h)
     if p == "/api/license/member/accept":

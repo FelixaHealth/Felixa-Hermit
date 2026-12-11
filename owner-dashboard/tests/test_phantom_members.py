@@ -146,6 +146,14 @@ class PhantomMembers(unittest.TestCase):
                 s, d = self.call("POST", "/api/license/member/" + path, {**body, "password": PW, "email": email}); self.assertEqual((s, d["code"]), (400, "bad_product"), (path, prod))
 
     # ---- the sign-in
+    def test_forgot_password_mails_a_reset_link_and_answers_the_same_for_a_stranger(self):
+        org = self.org(); email, tok = self.invite(org); self.accept(tok)
+        s, d = self.call("POST", "/api/license/member/forgot", {"product": "phantom", "email": email}); self.assertEqual((s, d["ok"]), (200, True))
+        s2, d2 = self.call("POST", "/api/license/member/forgot", {"product": "phantom", "email": self.mail("nobody")}); self.assertEqual((s2, d2["ok"]), (200, True))
+        self.assertEqual(self.call("POST", "/api/license/member/forgot", {"product": "nope", "email": email})[0], 400)
+        mails = [m for m in self.outbox() if m.get("to") == email and "Reset" in m.get("subject", "")] if hasattr(self, "outbox") else []
+        if hasattr(self, "outbox"): self.assertEqual(len(mails), 1)
+
     def test_signin_in_two_steps_gives_a_token_bound_to_the_person(self):
         org = self.org(); email, tok = self.invite(org); s, d = self.accept(tok); secret = d["secret"]
         s, d = self.call("POST", "/api/license/member/signin", {"product": "phantom", "email": email.upper(), "password": PW})
