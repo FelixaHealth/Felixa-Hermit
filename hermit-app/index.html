@@ -9461,7 +9461,7 @@ window.HermitOwnerEngine={open:open,unlocked:function(){ return !!(tok&&Date.now
     if(framed) lead='You are looking at Felixa Hermit inside another page or app. A browser can install an app only from the app\'s own page, so open it in your browser first, then follow the steps below.';
     else if(!web) lead='Install works only when the app is opened from a web address, not from a saved file.';
     else lead='Your browser did not offer a one-tap install here. Use its menu instead:';
-    if(P.ios) steps=['Open this page in <b>Safari</b> (or Chrome).','Tap the <b>Share</b> button '+SHARE+'.','Scroll down and tap <b>Add to Home Screen</b>.','Tap <b>Add</b>. Hermit opens full screen from your home screen.'];
+    if(P.ios){ if(!framed&&web) lead='iPhone and iPad have no one-tap install button. It takes three taps:'; steps=['Tap the <b>Share</b> button '+SHARE+' in the address bar or the browser menu.','Scroll down and tap <b>Add to Home Screen</b>.','Tap <b>Add</b>. Hermit opens full screen from your home screen.']; if(!P.safari) steps.push('No <b>Add to Home Screen</b> in the list? Open this page in <b>Safari</b> and repeat these steps.'); }
     else if(P.android&&P.firefox) steps=['Tap the <b>&#8942;</b> menu in Firefox.','Tap <b>Install</b>.','Tap <b>Add</b>.'];
     else if(P.android) steps=['Tap the <b>&#8942;</b> menu in Chrome.','Tap <b>Install app</b> (or <b>Add to Home screen</b>).','Tap <b>Install</b>.'];
     else if(P.firefox) { steps=[]; lead='Firefox on a computer cannot install web apps. Open this page in Chrome, Edge or Safari, then follow that browser\'s steps.'; }
