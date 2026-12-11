@@ -228,13 +228,18 @@ def login_page(error=False, wait=0):
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in | Felixa Phantom</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0f4a2e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
-    <style>body{margin:0;color:#fff;font:17px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;background:#000}
-    main{box-sizing:border-box;padding:24px;width:min(420px,94vw);text-align:center}.logo{display:block;width:min(240px,66vw);height:auto;margin:0 auto 14px}
-    p{line-height:1.5;color:#c9ced6;margin:0 0 14px}[role=alert]{background:#1d130a;border:1px solid #6b4a1a;color:#ffe3a0;padding:10px 14px;border-radius:12px;font-size:15px}
-    button,.file{box-sizing:border-box;display:block;width:100%;padding:16px 18px;margin:12px 0 0;font:700 19px system-ui,sans-serif;border-radius:18px;cursor:pointer;text-align:left;color:#fff;border:1px solid #3a3d43;background:#0c0c0e}
-    button small,.file small{display:block;margin-top:4px;font:400 15px/1.4 system-ui,sans-serif;color:#9aa0aa}
-    #vault-new,#lic-go,#lic-unlock,#lic-again,#lic-lost-go{border-color:#3fbf7f;background:#0b1f15}.file input{display:none}[hidden]{display:none!important}
-    input{box-sizing:border-box;width:100%;padding:14px;border-radius:14px;border:1px solid #3a3d43;background:#0c0c0e;font:600 18px system-ui,sans-serif;letter-spacing:2px;text-align:center;color:#fff}</style></head>
+    <style>body{margin:0;color:#fff;font:17px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;
+    background:linear-gradient(115deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.16) 40%,rgba(255,255,255,0) 52%),repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,rgba(0,0,0,.04) 1px 3px),linear-gradient(180deg,#58c08f 0%,#2f9a6a 26%,#1f7d52 55%,#27895a 78%,#14603d 100%)}
+    main{box-sizing:border-box;padding:24px;width:min(380px,92vw);text-align:center}
+    .logo{display:block;width:min(300px,76vw);height:auto;margin:0 auto 6px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .tag{margin:0 0 20px;font-size:15px;color:#e6efe8;text-wrap:balance}form{text-align:left}
+    input[type=text],input[type=password]{box-sizing:border-box;width:100%;padding:13px 15px;margin:0 0 10px;font:inherit;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.28);color:#fff}
+    input::placeholder{color:rgba(255,255,255,.6)}input:focus{outline:2px solid #fbe9a6}
+    .keep{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 2px 14px}.keep input{width:18px;height:18px;margin:0;accent-color:#e8c14e}
+    button{box-sizing:border-box;width:100%;padding:13px;font:700 17px system-ui,sans-serif;border-radius:12px;cursor:pointer;color:#2a1d03;border:1px solid #9a7008;
+    background:linear-gradient(180deg,#fbe9a6 0%,#e8c14e 38%,#b8860b 52%,#e9c65c 78%,#f7e29a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 4px 12px rgba(0,0,0,.35)}
+    [role=alert]{background:rgba(0,0,0,.3);color:#ffe3a0;padding:10px 14px;border-radius:10px;font-size:15px;margin:0 0 12px}
+    #plain-http{background:rgba(0,0,0,.3);color:#ffe3a0;padding:12px 16px;border-radius:10px;font-size:15px;text-align:left}</style></head>
     <body><main><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="300" height="255"><h1 class="sr">Sign in</h1>
     <p class="tag">Felixa Phantom monitors your community to keep people safe online.</p>
     <p id="plain-http" role="alert" hidden>Sign-in needs a secure connection. This page is open over plain http, so your browser would not keep
@@ -299,8 +304,8 @@ def vault_page(error='', paused=''):
     <body><main data-vault-open""" + (f' data-licence="1" data-master="{licence.master()}"' if lic else '') + """><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="260" height="221">
     <p id="vault-msg">Opening your workspace from this device.</p>""" + message + """
     <div id="vault-choose" hidden><p>Your work is kept on this device. This server keeps nothing after you leave.</p>
-    <button type="button" id="vault-new">Start a new workspace<small>Your work stays on this device.</small></button>
-    <label class="file">Restore from a backup file<small>Open a workspace you saved before.</small><input type="file" id="vault-file" accept=".zip,.phantom"></label></div>""" + code_box + """</main>
+    <button type="button" id="vault-new">Start a new workspace</button>
+    <label class="file">Restore from a backup file<input type="file" id="vault-file" accept=".zip,.phantom"></label></div>""" + code_box + """</main>
     <script src="/static/vault.js"></script></body></html>""", status_code=200)
 
 
