@@ -41,11 +41,11 @@ const res=[]; const ok=(c,m)=>{ res.push((c?'PASS ':'FAIL ')+m); };
  ok(await p.locator('#tab-price').getAttribute('aria-selected')==='true','menu "Price" switches the Master tab');
  ok(await p.locator('a[data-k="master:price"]').getAttribute('aria-current')==='page','Price marked as current');
  // go to Training Lab
- if((await p.locator('button.hsm-i[data-g="lab"]').getAttribute('aria-expanded'))!=='true') await p.click('button.hsm-i[data-g="lab"]'); await p.click('a[data-k="lab:overview"]'); await p.waitForURL(/teach\.html/); await p.waitForSelector('#hsm'); await p.waitForTimeout(1200);
+ await p.click('button.hsm-i[data-g="lab"]'); await p.waitForURL(/teach\.html/); await p.waitForSelector('#hsm'); await p.waitForTimeout(1200);
  ok(await p.locator('#hsm').isVisible(),'Training Lab: menu visible'); ok(/Training Lab/.test(await p.title()),'tab title "'+await p.title()+'"');
  await p.screenshot({path:shot('lab_open.png')});
  const overlap=await p.evaluate(()=>{ const m=document.getElementById('hsm').getBoundingClientRect().right; const a=document.getElementById('app').getBoundingClientRect().left; return [Math.round(m),Math.round(a)]; }); ok(overlap[1]>=overlap[0],'Training Lab content starts right of the menu '+overlap);
- ok(await p.locator('a[data-k="lab:overview"]').getAttribute('aria-current')==='page','Home marked as current');
+ ok(await p.locator('button.hsm-i[data-g="lab"]').getAttribute('aria-current')==='page','Training Lab row (Home) marked as current');
  const labItems=(await p.locator('#hsm-g-lab .tx').allInnerTexts()).join('|'); ok(labItems==='Home|Play|Rate chats|Chats and raters|Results','Training Lab group reads '+labItems);
  await p.goto(B+'/teach.html#dashboard'); await p.waitForTimeout(800); ok(await p.locator('a[data-k="lab:dashboard"]').getAttribute('aria-current')==='page','hash route marks Results');
  for(const h of ['accuracy','marks','models','study']){ await p.goto(B+'/teach.html#'+h); await p.waitForTimeout(600); ok(await p.locator('a[data-k="lab:dashboard"]').getAttribute('aria-current')==='page','old route #'+h+' marks Results'); }

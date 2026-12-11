@@ -67,8 +67,9 @@ class Served(unittest.TestCase):
         for gone in ('class="tabs"', 'class="brand"', "Felixa Hermit</div>", 'aria-label="Training Lab pages"', "Teaching dashboard</a>"):
             self.assertNotIn(gone, js, gone)
         menu = read("sidemenu.js")
-        for label in ('"Home"', '"Play"', '"Rate chats"', '"Chats and raters"', '"Results"'):
+        for label in ('"Play"', '"Rate chats"', '"Chats and raters"', '"Results"'):
             self.assertIn(label, menu, label)
+        self.assertNotIn('"Home", "teach.html#overview"', menu); self.assertIn('home: "teach.html#overview"', menu)         # the Training Lab row itself opens Home; no extra Home item
         self.assertNotIn('"Overview"', menu); self.assertNotIn('"Teaching dashboard"', menu)
 
 
