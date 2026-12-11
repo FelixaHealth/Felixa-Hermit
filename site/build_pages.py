@@ -189,6 +189,7 @@ def main(out):
             body = body.replace("{{BLOG}}", f'<div class="grid g3">{cards}</div>')
         html = layout(slug, title, desc, nav, body.replace("@V@", V))
         if slug == "deciphier": html = html.replace("/assets/hermit-favicon.png", "/assets/deciphier-favicon.png")
+        if slug == "downloads": html = html.replace("</head>", "<style>.fdl{display:none}</style></head>", 1)   # the page lists the apps itself: no second list in the footer
         if slug != "deciphier": html = html.replace("</head>", '<link rel="manifest" href="/hermit/app/manifest.webmanifest"></head>', 1)
         if slug == "deciphier": html = html.replace("</head>", '<link rel="manifest" href="/assets/deciphier.webmanifest"><link rel="apple-touch-icon" href="/assets/deciphier-180.png"><meta name="theme-color" content="#000000"></head>', 1)
         write(out, "" if slug == "home" else slug, html)

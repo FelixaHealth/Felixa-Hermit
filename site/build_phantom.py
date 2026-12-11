@@ -78,6 +78,7 @@ def main(out):
         if "{{LIBRARY}}" in body:
             body = body.replace("{{LIBRARY}}", library())
         page = layout(slug, title, desc, nav, body)
+        if slug == "downloads": page = page.replace("</head>", "<style>.fdl{display:none}</style></head>", 1)   # the page lists the apps itself: no second list in the footer
         p = os.path.join(out, "phantom", "" if slug == "home" else slug, "index.html")
         os.makedirs(os.path.dirname(p), exist_ok=True)
         open(p, "w", encoding="utf-8").write(page)
