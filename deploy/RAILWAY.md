@@ -59,6 +59,16 @@ The website service passes everything under `/master` to Hermit Master, so the o
 
 Undo: remove `HERMIT_CANONICAL_URL` and master.felixahealth.com works as before.
 
+## E4. Phantom at www.felixahealth.com/phantom/app/
+
+The website service can pass `/phantom/app/...` to the Phantom app, so Phantom lives on the main address and installs with one tap like Hermit. Phantom itself needs no change. It is on by default and passes to `https://phantomapp.felixahealth.com`. No variable is needed.
+
+1. Nothing to set. To use another address, set `PHANTOM_UPSTREAM` on the website service.
+2. Open `https://www.felixahealth.com/phantom/app/`, open a workspace, click through Home, an analysis, Settings and the licence page.
+3. Undo: set `PHANTOM_UPSTREAM` = `off` on the website service. The launcher page returns.
+
+Each browser keeps its own Phantom workspace per address, so a workspace opened at phantomapp.felixahealth.com does not appear at the new address. Export it first (Phantom, Settings) and import it there.
+
 Face ID on the Hermit app: `https://app.felixahealth.com/login.html` offers "Sign in with a passkey", and after a sign-in with e-mail and password it offers to add one for that device. With `HERMIT_PASSKEY_DOMAIN` = `felixahealth.com` the passkey you made on Master also works there, and the other way round. A passkey made before that variable was set belongs to the old address only: add it again once. Accounts that sign in to Master with an authenticator code (no `HERMIT_NO_2FA`) cannot add a passkey on the Hermit page; add it in Master under Face ID login, where signing in already asked for the code.
 
 

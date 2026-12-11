@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Serves the built website folder (standard library only). The root opens /hermit/. /healthz answers 200 for Railway.
-/master/... is passed through to Hermit Master (HERMIT_MASTER_UPSTREAM, proved with HERMIT_PROXY_SECRET), so the owner opens Master at www.felixahealth.com/master."""
+/master/... is passed through to Hermit Master (HERMIT_MASTER_UPSTREAM, proved with HERMIT_PROXY_SECRET), so the owner opens Master at www.felixahealth.com/master.
+/phantom/app/... is passed through to the Phantom app the same way (PHANTOM_UPSTREAM, default https://phantomapp.felixahealth.com; set it to off to switch this off): the app then lives on this address, so it installs like Hermit.
+Phantom itself is unchanged: this server presents the upstream's own host to it and rewrites the app's absolute paths, redirects and cookie paths to /phantom/app."""
 import http.client, os, re, sys
 from urllib.parse import urlsplit
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -13,6 +15,34 @@ UPSTREAM = os.environ.get("HERMIT_MASTER_UPSTREAM", "").strip().rstrip("/")
 SECRET = os.environ.get("HERMIT_PROXY_SECRET", "")
 HOP = {"connection", "keep-alive", "proxy-authenticate", "proxy-authorization", "te", "trailer", "transfer-encoding", "upgrade", "host", "content-length"}
 MAX_BODY = 30 * 1024 * 1024
+
+PH_PREFIX = "/phantom/app"
+PH_UP = os.environ.get("PHANTOM_UPSTREAM", "https://phantomapp.felixahealth.com").strip().rstrip("/")   # on by default; PHANTOM_UPSTREAM=off turns it off
+if PH_UP.lower() in ("off", "none", "0"): PH_UP = ""
+PH_STATIC = {PH_PREFIX + "/sw.js": None, PH_PREFIX + "/manifest.webmanifest": "/assets/phantom.webmanifest"}   # these two come from the site so the installed app's scope is /phantom/app/
+PH_SEGS = "analysis|ask|dashboard|go|health|login|logout|new|search|settings|update|vault|static|v|favicon\\.ico|favicon\\.svg|apple-touch-icon\\.png|logo\\.png|logo-side\\.png|icon-192\\.png|icon-512\\.png|icon-maskable-192\\.png|icon-maskable-512\\.png|manifest\\.webmanifest|sw\\.js|pwa\\.js"
+PH_PATH = re.compile(r"""(["'`(=])/(""" + PH_SEGS + r""")(?=[/?#"'`)\s&]|$)""")
+PH_ROOT = re.compile(r"""((?:href|action)=["']|location\.(?:href\s*=|replace\()\s*["'])/(?=["'])""")
+PH_INLINE = re.compile(r"(<script(?![^>]*\bsrc=)[^>]*>.*?</script>)", re.S | re.I)   # inline scripts are left alone: the page's content-security hashes name their exact text
+
+def phantom_rewrite(data, ctype, prefix=PH_PREFIX):
+    """The app's text with every absolute path moved under the prefix."""
+    if not re.match(r"(text/(html|css|javascript)|application/(javascript|json))", ctype or "", re.I): return data
+    t = data.decode("utf-8", "replace")
+    def fix(x): return PH_ROOT.sub(lambda m: m.group(1) + prefix + "/", PH_PATH.sub(lambda m: m.group(1) + prefix + "/" + m.group(2), x))
+    if "html" in ctype.lower():
+        parts = PH_INLINE.split(t)
+        t = "".join(p if i % 2 else fix(p) for i, p in enumerate(parts))
+    else: t = fix(t)
+    return t.encode("utf-8")
+
+def phantom_location(v, up_origin, prefix=PH_PREFIX):
+    if v.startswith(up_origin): v = v[len(up_origin):] or "/"
+    return prefix + v if v.startswith("/") and not v.startswith("//") else v
+
+def phantom_cookie(v, prefix=PH_PREFIX):
+    v = re.sub(r";\s*Domain=[^;]*", "", v, flags=re.I)
+    return re.sub(r"(;\s*Path=)[^;]*", lambda m: m.group(1) + prefix, v, flags=re.I) if re.search(r";\s*Path=", v, re.I) else v + "; Path=" + prefix
 
 def _ip_ok(v): return bool(re.fullmatch(r"[0-9a-fA-F:.]{3,45}", v or ""))
 
@@ -47,17 +77,59 @@ class H(SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data))); self.end_headers()
         if self.command != "HEAD": self.wfile.write(data)
         return True
+    def _phantom(self):
+        """True when the request is for the Phantom app and was answered here (PHANTOM_UPSTREAM set). Otherwise the site's own launcher page answers."""
+        p = self.path.split("?")[0]
+        if p != PH_PREFIX and not p.startswith(PH_PREFIX + "/"): return False
+        if not PH_UP: return False
+        if p in PH_STATIC:
+            if PH_STATIC[p]: self.path = PH_STATIC[p]
+            return False
+        if p == PH_PREFIX: self.send_response(301); self.send_header("Location", PH_PREFIX + "/" + self.path[len(PH_PREFIX):]); self.send_header("Content-Length", "0"); self.end_headers(); return True
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > MAX_BODY: self._plain(413, b"Too large"); return True
+        body = self.rfile.read(n) if n else None
+        up = urlsplit(PH_UP); origin = up.scheme + "://" + up.netloc
+        www = "https://" + (self.headers.get("Host") or "")
+        hdr = {k: v for k, v in self.headers.items() if k.lower() not in HOP and k.lower() not in ("accept-encoding", "x-real-ip") and not k.lower().startswith(("x-forwarded-", "forwarded", "x-hermit-"))}
+        for k in ("Origin", "Referer"):
+            if k in hdr: hdr[k] = hdr[k].replace(www, origin, 1)
+        ip = (self.headers.get("X-Real-Ip") or "").strip() or (self.headers.get("X-Forwarded-For") or "").split(",")[-1].strip() or self.client_address[0]
+        hdr.update({"Host": up.netloc, "Accept-Encoding": "identity", "X-Forwarded-Proto": "https"})
+        if _ip_ok(ip): hdr["X-Forwarded-For"] = ip
+        if body is not None: hdr["Content-Length"] = str(len(body))
+        conn = (http.client.HTTPSConnection if up.scheme == "https" else http.client.HTTPConnection)(up.netloc, timeout=120)
+        try:
+            conn.request(self.command, (up.path or "") + (self.path[len(PH_PREFIX):] or "/"), body=body, headers=hdr)
+            r = conn.getresponse(); data = r.read()
+        except (OSError, http.client.HTTPException):
+            self._plain(502, b"Phantom is not reachable right now."); return True
+        finally: conn.close()
+        ctype = r.getheader("Content-Type") or ""
+        data = phantom_rewrite(data, ctype)
+        self._raw = True
+        self.send_response(r.status)
+        for k, v in r.getheaders():
+            lk = k.lower()
+            if lk in HOP or lk == "content-encoding": continue
+            if lk == "location": v = phantom_location(v, origin)
+            elif lk == "set-cookie": v = phantom_cookie(v)
+            elif lk == "content-security-policy": v = v.replace(origin, "")
+            self.send_header(k, v)
+        self.send_header("Content-Length", str(len(data))); self.end_headers()
+        if self.command != "HEAD": self.wfile.write(data)
+        return True
     def _plain(self, code, b):
         self.send_response(code); self.send_header("Content-Type", "text/plain"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
     def do_HEAD(self):
-        if not self._master(): super().do_HEAD()
+        if not (self._master() or self._phantom()): super().do_HEAD()
     def do_POST(self):
-        if not self._master(): self._plain(405, b"Not allowed")
+        if not (self._master() or self._phantom()): self._plain(405, b"Not allowed")
     do_PUT = do_DELETE = do_OPTIONS = do_PATCH = do_POST
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".webmanifest": "application/manifest+json", ".webp": "image/webp", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", "": "application/octet-stream"}
     def __init__(self, *a, **k): super().__init__(*a, directory=ROOT, **k)
     def do_GET(self):
-        if self._master(): return
+        if self._master() or self._phantom(): return
         if self.path.split("?")[0] == "/healthz":
             self.send_response(200); self.send_header("Content-Type", "text/plain"); self.send_header("Content-Length", "2"); self.end_headers(); self.wfile.write(b"ok"); return
         if self.path.split("?")[0] == "/": self.path = "/hermit/"       # the home page opens at the root, no redirect to remember

@@ -120,7 +120,7 @@
   if(globe&&!reduce){ setTimeout(function(){ globe.classList.add('hi'); setTimeout(function(){ globe.classList.remove('hi'); },4200); },3500); }
   function approved(code){
     var box=document.createElement('div'), c=document.createElement('div'); c.className='code'; c.textContent=code; box.appendChild(c);
-    var a=document.createElement('a'); a.className='btn pri'; var ph=document.body.classList.contains('phantom'); a.href=ph?'https://phantomapp.felixahealth.com/v':'/hermit/app/'; a.textContent='Open the app and enter this code'; box.appendChild(a);
+    var a=document.createElement('a'); a.className='btn pri'; var ph=document.body.classList.contains('phantom'); a.href=ph?'/phantom/app/':'/hermit/app/'; a.textContent='Open the app and enter this code'; box.appendChild(a);
     say('ok','Approved','Keep this code. It works for up to five devices in your organisation, for 14 days.',box); try{ localStorage.removeItem(KEY); }catch(e){}
   }
   function poll(r){
