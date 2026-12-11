@@ -249,3 +249,13 @@ class ManageAccess(Base):
             self.assertIn("Felixa Health team", body)
             for hidden in ("Hermit engine", "Claude login", "engine_claude", "claude_login", "the master", "Master"):
                 self.assertNotIn(hidden, body, f"{plan}: customer mail names {hidden}")
+
+
+class ModelsPage(Base):
+    def test_the_models_page_says_it_is_for_trained_models_and_lists_the_outside_ai_models(self):
+        menu, idx, js = read("sidemenu.js"), read("index.html"), read("master.js")
+        self.assertIn('["models", "Trained models",', menu)
+        v = idx[idx.index('id="v-models"'):]
+        for need in ("Trained models", "empty until the first run", 'id="mpricelist"', "AI models you can give to an organization", 'href="#engine"'):
+            self.assertIn(need, v, need)
+        self.assertIn("#mpricelist tbody", js); self.assertIn("No trained model yet. Nothing is wrong", js)

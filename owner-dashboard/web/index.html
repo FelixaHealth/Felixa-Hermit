@@ -88,8 +88,11 @@
    <p class="calc" id="c-res" aria-live="polite"></p></section>
 </div>
 <div id="v-models" role="tabpanel" aria-labelledby="tab-models" hidden>
- <section class="card"><div class="ch"><h2>Reader models trained on the owner's Mac</h2></div><div id="mlive"></div>
+ <section class="card"><div class="ch"><h2>Trained models</h2></div><p class="note">Models that Felixa trains itself on the owner's Mac. Each finished training run appears here as a row, with its test numbers. <b>This list is empty until the first run is reported.</b> The outside AI models (Claude, GPT, Gemini and more) that you can give to an organization are on the <a href="#engine">Engine</a> page.</p><div id="mlive"></div>
   <div class="scroll"><table class="tbl" id="mtbl"><thead><tr><th>Version</th><th>Date</th><th>Gate</th><th>Status</th><th class="n">Chats trained</th><th class="n">Held-out</th><th class="n">T exact</th><th class="n">I exact</th><th class="n">E exact</th><th class="n">High Risk recall</th><th class="n">False alarms /100</th></tr></thead><tbody></tbody></table></div>
   <p class="note" id="mnote"></p></section>
+ <section class="card"><div class="ch"><h2>AI models you can give to an organization</h2></div>
+  <p class="note">Outside models from the price list. Give one to an organization in its folder (Organizations button, Engine); each one needs its own key. Costs are per million words of input / output.</p>
+  <div class="scroll"><table class="tbl" id="mpricelist"><thead><tr><th>Model</th><th>Provider</th><th class="n">Cost in / out</th><th>Used by</th></tr></thead><tbody></tbody></table></div></section>
 </div>
 </main><script src="app.js"></script><script src="orgmenu.js"></script><script src="master.js"></script><script src="master-pwa.js"></script><script src="master-globe.js" defer></script></body></html>
