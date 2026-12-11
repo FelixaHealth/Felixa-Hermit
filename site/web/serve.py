@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Serves the built website folder (standard library only). The root opens /hermit/. /healthz answers 200 for Railway.
 /master/... is passed through to Hermit Master (HERMIT_MASTER_UPSTREAM, proved with HERMIT_PROXY_SECRET), so the owner opens Master at www.felixahealth.com/master.
-/phantom/app/... is passed through to the Phantom app the same way once PHANTOM_UPSTREAM is set (https://phantomapp.felixahealth.com): the app then lives on this address, so it installs like Hermit.
+/phantom/app/... is passed through to the Phantom app the same way (PHANTOM_UPSTREAM, default https://phantomapp.felixahealth.com; set it to off to switch this off): the app then lives on this address, so it installs like Hermit.
 Phantom itself is unchanged: this server presents the upstream's own host to it and rewrites the app's absolute paths, redirects and cookie paths to /phantom/app."""
 import http.client, os, re, sys
 from urllib.parse import urlsplit
@@ -17,7 +17,8 @@ HOP = {"connection", "keep-alive", "proxy-authenticate", "proxy-authorization", 
 MAX_BODY = 30 * 1024 * 1024
 
 PH_PREFIX = "/phantom/app"
-PH_UP = os.environ.get("PHANTOM_UPSTREAM", "").strip().rstrip("/")
+PH_UP = os.environ.get("PHANTOM_UPSTREAM", "https://phantomapp.felixahealth.com").strip().rstrip("/")   # on by default; PHANTOM_UPSTREAM=off turns it off
+if PH_UP.lower() in ("off", "none", "0"): PH_UP = ""
 PH_STATIC = {PH_PREFIX + "/sw.js": None, PH_PREFIX + "/manifest.webmanifest": "/assets/phantom.webmanifest"}   # these two come from the site so the installed app's scope is /phantom/app/
 PH_SEGS = "analysis|ask|dashboard|go|health|login|logout|new|search|settings|update|vault|static|v|favicon\\.ico|favicon\\.svg|apple-touch-icon\\.png|logo\\.png|logo-side\\.png|icon-192\\.png|icon-512\\.png|icon-maskable-192\\.png|icon-maskable-512\\.png|manifest\\.webmanifest|sw\\.js|pwa\\.js"
 PH_PATH = re.compile(r"""(["'`(=])/(""" + PH_SEGS + r""")(?=[/?#"'`)\s&]|$)""")

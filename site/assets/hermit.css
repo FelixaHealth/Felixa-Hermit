@@ -1389,7 +1389,7 @@ dialog.gd::backdrop{background:rgba(0,0,0,.72)}
 .dl-row .btn{min-height:60px;white-space:nowrap;min-width:210px}
 @media(max-width:700px){.dl-row{grid-template-columns:88px 1fr;gap:14px;padding:14px}.dl-row img{width:88px;height:74px}.dl-row .btn{grid-column:1/-1;width:100%;min-width:0}}
 
-.dl-qr{display:none;margin:18px 0 0;padding:16px 18px;border-radius:14px;border:1px solid rgba(255,200,58,.3);background:rgba(255,200,58,.06);align-items:center;gap:22px;justify-content:space-between}
-@media (hover:hover) and (pointer:fine){.dl-qr{display:flex}}
+.dl-qr{display:flex;margin:18px 0 0;padding:16px 18px;border-radius:14px;border:1px solid rgba(255,200,58,.3);background:rgba(255,200,58,.06);align-items:center;gap:22px;justify-content:space-between}
+@media (max-width:700px){.dl-qr{flex-direction:column;align-items:flex-start}}
 .dl-qrh{display:flex;flex-direction:column;gap:4px;color:var(--ink2);font-size:15.5px;line-height:1.5}.dl-qrh b{color:var(--ink)}
 .dl-qrs{display:flex;gap:16px}.dl-qrs figure{margin:0;text-align:center;color:var(--ink2);font-size:14px}.dl-qrs img{display:block;width:132px;height:132px;border-radius:10px;background:#fff;padding:6px;box-sizing:content-box}

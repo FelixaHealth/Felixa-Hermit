@@ -61,11 +61,11 @@ Undo: remove `HERMIT_CANONICAL_URL` and master.felixahealth.com works as before.
 
 ## E4. Phantom at www.felixahealth.com/phantom/app/
 
-The website service can pass `/phantom/app/...` to the Phantom app, so Phantom lives on the main address and installs with one tap like Hermit. Phantom itself needs no change. Until the variable below is set, `/phantom/app/` shows the small launcher page that opens phantomapp.felixahealth.com.
+The website service can pass `/phantom/app/...` to the Phantom app, so Phantom lives on the main address and installs with one tap like Hermit. Phantom itself needs no change. It is on by default and passes to `https://phantomapp.felixahealth.com`. No variable is needed.
 
-1. Website service (Felixa-Hermit), Variables: `PHANTOM_UPSTREAM` = `https://phantomapp.felixahealth.com`. Deploy.
+1. Nothing to set. To use another address, set `PHANTOM_UPSTREAM` on the website service.
 2. Open `https://www.felixahealth.com/phantom/app/`, open a workspace, click through Home, an analysis, Settings and the licence page.
-3. Undo: remove `PHANTOM_UPSTREAM`. The launcher returns.
+3. Undo: set `PHANTOM_UPSTREAM` = `off` on the website service. The launcher page returns.
 
 Each browser keeps its own Phantom workspace per address, so a workspace opened at phantomapp.felixahealth.com does not appear at the new address. Export it first (Phantom, Settings) and import it there.
 
