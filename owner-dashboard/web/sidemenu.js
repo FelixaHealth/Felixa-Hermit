@@ -48,7 +48,7 @@
   function build() {
     const owner = !!(me && (me.is_owner || me.owner)), teacher = !!(me && me.teacher);
     const groups = [];
-    if (owner) groups.push({ k: "master", label: "Master", icon: "master-dial.png", href: "./", home: "./#master", items: [["engine", "Engine", "./#engine", ICON.chip], ["models", "Models", "./#models", ICON.chip]] });
+    if (owner) groups.push({ k: "master", label: "Master", icon: "master-dial.png", href: "./", home: "./#master", items: [["engine", "Engine", "./#engine", ICON.chip], ["models", "Trained models", "./#models", ICON.chip]] });
     else groups.push({ k: "master", label: "Dashboard", icon: ICON.master, href: "./", items: [] });
     if (owner) groups.push({ k: "hermit", label: "Hermit", icon: "hermit-emblem.png", href: "./#app-hermit", items: [] }, { k: "phantom", label: "Felixa Phantom", icon: "phantom-icon.png", href: "./#app-phantom", items: [] });      // each customer app sits at the same level as the Training Lab; Hermit opens as an organization, Felixa Phantom is not online yet
     if (owner) groups.push({ k: "keys", label: "Keys", icon: ICON.key, href: "keys.html", items: [] });

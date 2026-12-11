@@ -59,8 +59,14 @@
         h('td', {}, h('span', {class: 'pill' + (m.gate === 'pass' ? '' : ' warn')}, m.gate)), h('td', {}, m.status), h('td', {class: 'n'}, m.n_train_chats === null || m.n_train_chats === undefined ? '–' : fmt(m.n_train_chats)),
         h('td', {class: 'n'}, fmt(m.n_heldout_chats || 0)), h('td', {class: 'n'}, pct(r.T_exact)), h('td', {class: 'n'}, pct(r.I_exact)), h('td', {class: 'n'}, pct(r.E_exact)),
         h('td', {class: 'n'}, pct(r.high_risk_recall)), h('td', {class: 'n'}, r.false_alarms_per_100 === null || r.false_alarms_per_100 === undefined ? '–' : r.false_alarms_per_100.toFixed(1)))); });
-      $('mnote').textContent = d.models.length ? 'Only a model whose gate passed can be live. A gate needs at least 30 held-out chats. Numbers only: no chat text is stored here.' : 'No model reported yet. The owner\'s Mac sends each training run here.';
+      $('mnote').textContent = d.models.length ? 'Only a model whose gate passed can be live. A gate needs at least 30 held-out chats. Numbers only: no chat text is stored here.' : 'No trained model yet. Nothing is wrong: the owner\'s Mac sends each training run here when it finishes. The AI models you can give to organizations are on the Engine page.';
     } catch (e) { if (e.message !== 'signed out') fail($('mnote'), 'Could not load the models.'); }
+    try {                                                                         // the outside AI models of the price list, with the organizations that use each
+      if (!PR) await price();
+      let orgs = null; try { orgs = (await api('api/license/admin/overview')).orgs.filter(o => !o.removed); } catch (e) { /* the licence layer is off */ }
+      const used = m => orgs === null ? '–' : (orgs.filter(o => (o.engine_models || []).includes(m)).map(o => o.org_name).join(', ') || 'none');
+      const tb = q('#mpricelist tbody'); clear(tb).append(...PR.price_list.models.map(m => h('tr', {}, h('td', {}, m.label), h('td', {}, m.provider || '–'), h('td', {class: 'n'}, `${usd(m.cost_in)} / ${usd(m.cost_out)}`), h('td', {}, used(m.model)))));
+    } catch (e) { /* the list stays empty */ }
   }
   const route = () => view(location.hash.slice(1));
 
