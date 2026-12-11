@@ -215,6 +215,7 @@ a.btn{display:flex;flex:none;align-items:center;justify-content:center;text-deco
     box.appendChild(btn('Continue to Hermit','',function(){ try{ history.replaceState(null,'',location.pathname); }catch(e){} box.textContent=''; start(); })); box.appendChild(btn('Back to the website','',function(){ location.href='https://www.felixahealth.com/hermit/'; })); h.focus(); }
   function choose(note,o){ o=o||{}; var h=title('Set up Hermit'); box.appendChild(el('p','',o.fromLock?'Use a different code to join another organisation, or ask for access.':'Hermit is licensed per organisation. Choose how you want to start.'));
     if(note){ var n=el('p','small',note); n.setAttribute('role','alert'); box.appendChild(n); }
+    if(o.welcome&&st().token) box.appendChild(big('code','Open Hermit','This device is already set up.',function(){ run(); }));
     var days=cfg&&+cfg.trial_days>0?+cfg.trial_days:0, signup=!(cfg&&cfg.self_signup===false);
     if(signup) box.appendChild(big('trial','Start a free trial',(days?days+' days free. ':'')+'Set up your organisation now.',function(){ trialForm(o); })); else box.appendChild(el('p','small','Your administrator creates organisations, so a trial cannot be started here.'));
     box.appendChild(big('code','I have a code','Your administrator gave you a code.',function(){ codeForm(o); }));
@@ -298,7 +299,10 @@ a.btn{display:flex;flex:none;align-items:center;justify-content:center;text-deco
     var c=el('p','small',addr); c.style.wordBreak='break-all'; box.appendChild(c); }
   function start(){ master=resolve();
     var wantWelcome=false; try{ wantWelcome=new URL(location.href).searchParams.get('welcome')==='1'; }catch(e){}
-    if(wantWelcome&&!st().token&&!noWorkers()){ box.textContent=''; window.hermitWelcome(function(){ try{ history.replaceState(null,'',location.pathname); }catch(e){} start(); }); return; }
+    if(wantWelcome&&!noWorkers()){ box.textContent=''; window.hermitWelcome(function(){ try{ history.replaceState(null,'',location.pathname); }catch(e){}
+      /* after the Welcome screen everyone sees the Set up screen first; a device that is already set up also gets an Open Hermit card on it */
+      if(!master){ run(); return; }
+      swReady().then(function(){ return api('GET','config',null,null,10000); }).then(function(r){ cfg=(r.ok&&r.json&&r.json.enabled===true)?r.json:{}; title('Set up Hermit'); choose(null,{welcome:true}); }, function(){ unsupported(); }); }); return; }
     if(noWorkers()){ unsupported(); return; }
     var wantInstall=false; try{ wantInstall=new URL(location.href).searchParams.get('install')==='1'; }catch(e){}
     if(wantInstall&&!isInstalled()){ installScreen(); return; }
