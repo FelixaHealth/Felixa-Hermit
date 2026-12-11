@@ -4,7 +4,7 @@
 (function(){
   var APP='/phantom/app/', offer=null;
   if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register(APP+'sw.js',{scope:APP}).catch(function(){});
-  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); offer=e; document.querySelectorAll('.dl-row a.btn[href^="https://phantomapp.felixahealth.com/"]').forEach(function(a){ a.textContent='Install Phantom'; }); });
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); offer=e; document.querySelectorAll('.dl-row a.btn[href^="/phantom/app/"]').forEach(function(a){ a.textContent='Install Phantom'; }); });
   window.addEventListener('appinstalled',function(){ offer=null; });
   document.addEventListener('click',function(e){
     var a=e.target.closest&&e.target.closest('a[href^="/phantom/app/"]'); if(!a||!offer) return;
