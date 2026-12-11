@@ -139,7 +139,10 @@ a.btn{display:flex;flex:none;align-items:center;justify-content:center;text-deco
       showSteps(); });
     function showSteps(){ steps=el('div','small'); steps.appendChild(el('p','',isIos()?'iPhone and iPad have no one-tap install button. It takes three taps:':'Your browser did not offer a one-tap install. Use its menu instead:'));
       var ol=el('ol'); installSteps().forEach(function(t){ ol.appendChild(el('li','',t)); }); steps.appendChild(ol); wrap.appendChild(steps); }
-    b.style.width='100%'; b.style.marginTop='14px'; wrap.appendChild(b); if(isIos()) showSteps(); return wrap; }
+    b.style.width='100%'; b.style.marginTop='14px';
+    if(isIos()&&navigator.share){ var sh=btn('Open the Share menu','pri',function(){ try{ navigator.share({title:'Felixa Hermit',url:location.href.split('#')[0]}).catch(function(){}); }catch(e){} }); sh.style.width='100%'; sh.style.marginTop='14px'; wrap.appendChild(sh); }
+    else wrap.appendChild(b);
+    if(isIos()) showSteps(); return wrap; }
   function installScreen(){ var h=title('Download Hermit'); box.appendChild(el('p','','Install Hermit as an app on your computer or phone. It opens in its own window and starts from your desktop, dock or home screen.'));
     var ib=installBlock(); if(ib) box.appendChild(ib); else box.appendChild(el('p','small','Hermit is already installed here.'));
     box.appendChild(btn('Continue to Hermit','',function(){ try{ history.replaceState(null,'',location.pathname); }catch(e){} box.textContent=''; start(); })); box.appendChild(btn('Back to the website','',function(){ location.href='https://www.felixahealth.com/hermit/'; })); h.focus(); }
