@@ -160,6 +160,8 @@ class H(BaseHTTPRequestHandler):
         if p.startswith("/api/reset/"):
             em = store.read_reset(auth.token_hash(p.rsplit("/", 1)[-1]))
             return self._json(200, {"email": em}) if em else self._err(404, "This link is not valid any more")
+        if p in contribute.TRAINER_PATHS:                               # the Mac training agent's routes (worker key): they do not depend on contributions being on
+            return contribute.worker_get(self, p)
         if p.startswith("/api/contribute/"):                            # the Hermit app's contribution routes (token in the header, no cookie); 404 unless HERMIT_CONTRIBUTE=1
             return contribute.get(self, p) if config.CONTRIBUTE else self._err(404, "Not found")
         if p == "/api/owner/verify":                                    # the Hermit app asks whether an owner token is good (token in the header, no cookie; CORS for the app addresses)
@@ -291,6 +293,7 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/events": return self._event()
             if p in ("/api/keycheck", "/api/keyreg"): return self._key_machine(p)
             if p == "/api/teach/items": return teach_routes.load_items(self, self._who())
+            if p in contribute.TRAINER_PATHS: return contribute.worker_post(self, p)      # the Mac training agent reports its steps (worker key), whether or not contributions are on
             if p.startswith("/api/contribute/"):                        # from the Hermit app, another origin on purpose: CORS and the token decide, not the same-origin rule
                 return contribute.post(self, p) if config.CONTRIBUTE else self._err(404, "Not found")
             if p.startswith("/api/license/") and not p.startswith("/api/license/admin/"):   # from the Hermit app, another origin on purpose: CORS and the token decide
