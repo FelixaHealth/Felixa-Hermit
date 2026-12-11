@@ -259,7 +259,7 @@ a.btn{display:flex;flex:none;align-items:center;justify-content:center;text-deco
     box.appendChild(big('code','I have a code','Your administrator gave you a code.',function(){ codeForm(o); }));
     box.appendChild(big('ask','Ask for access','The Felixa team reviews your request and sends you a code.',function(){ askForm(o); }));
     if(o.fromLock) box.appendChild(btn('Back','',function(){ run(); }));
-    else { var ib=installBlock(); if(ib) box.appendChild(ib); var wb=el('a','btn','\u2190 Back to the website'); wb.href='https://www.felixahealth.com/hermit/'; box.appendChild(wb); }
+    else { var wb=el('a','btn','\u2190 Back to the website'); wb.href='https://www.felixahealth.com/hermit/'; box.appendChild(wb); }
     h.focus(); }
   function adopt(j){ put({org_id:j.org_id,token:j.token,status:null,checked:0,req:null,pending:null}); run(); }
   function trialForm(o){ var h=title('Set up Hermit'); box.appendChild(el('p','',cfg&&+cfg.trial_days>0?'Start a '+(+cfg.trial_days)+'-day free trial. You can add people later.':'Start a free trial. You can add people later.'));
