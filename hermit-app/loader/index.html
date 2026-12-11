@@ -125,7 +125,7 @@ a.btn{display:flex;flex:none;align-items:center;justify-content:center;text-deco
   window.addEventListener('appinstalled',function(){ dp=null; });
   function isInstalled(){ try{ return !!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)); }catch(e){ return false; } }
   function installSteps(){ var ua=navigator.userAgent||'', tp=navigator.maxTouchPoints||0, ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&tp>1), edge=/Edg\//.test(ua), ff=/Firefox|FxiOS/.test(ua), android=/Android/.test(ua), safari=/Safari/.test(ua)&&!/Chrome|CriOS|Edg|FxiOS|Firefox/.test(ua), mac=/Macintosh/.test(ua)&&!ios;
-    if(ios){ var l=['Tap the Share button (a box with an arrow) in the address bar or the browser menu.','Scroll down and tap Add to Home Screen.','Tap Add. Hermit opens full screen from your home screen.']; if(!safari) l.push('No Add to Home Screen in the list? Open this page in Safari and repeat these steps.'); return l; }
+    if(ios){ var l=['Tap the Share button (a box with an arrow) in the address bar or the browser menu.','Scroll down and tap Add to Home Screen.','Tap Add. Hermit opens full screen from your home screen.']; l.push('The list shows Open in Safari and no Add to Home Screen? Tap Open in Safari, then repeat these steps there.'); return l; }
     if(android&&ff) return ['Tap the menu in Firefox.','Tap Install, then Add.'];
     if(android) return ['Tap the menu in Chrome.','Tap Install app (or Add to Home screen), then Install.'];
     if(ff) return ['Firefox on a computer cannot install web apps. Open this page in Chrome, Edge or Safari.'];
