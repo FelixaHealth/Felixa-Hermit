@@ -95,3 +95,24 @@ class SimulatedRun(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReportToMaster(unittest.TestCase):
+    def test_report_sends_numbers_only_and_never_raises(self):
+        import mac_agent as A
+        seen = []
+        class R:
+            status = 200
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+        def opener(req, timeout=0): seen.append((req.full_url, req.headers.get("X-hermit-worker-key"), json.loads(req.data))); return R()
+        os.environ.pop("HERMIT_MASTER_URL", None); os.environ.pop("HERMIT_WORKER_KEY", None)
+        self.assertFalse(A.report({"state": "running"}, opener))                                    # not set: nothing is sent
+        os.environ["HERMIT_MASTER_URL"] = "https://m.example/"; os.environ["HERMIT_WORKER_KEY"] = "k" * 30
+        try:
+            self.assertTrue(A.report({"job": "j", "state": "running", "step": "pull", "secret_field": "x"}, opener))
+            self.assertEqual(seen[0][0], "https://m.example/api/contribute/worker/status"); self.assertNotIn("secret_field", seen[0][2])
+            def boom(req, timeout=0): raise OSError("down")
+            self.assertFalse(A.report({"state": "running"}, boom))                                  # a failure never stops the job
+        finally:
+            os.environ.pop("HERMIT_MASTER_URL", None); os.environ.pop("HERMIT_WORKER_KEY", None)

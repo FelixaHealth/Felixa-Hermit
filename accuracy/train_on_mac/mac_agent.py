@@ -98,6 +98,21 @@ class Job:
 
     def save(self):
         C.write_json(os.path.join(self.dir, "status.json"), self.status)
+        report(self.status)
+
+
+def report(status: dict, opener=urllib.request.urlopen) -> bool:
+    """Tells Master where the job is, when HERMIT_MASTER_URL and HERMIT_WORKER_KEY are set. Numbers and step names only. A failure never stops the job."""
+    url, key = os.environ.get("HERMIT_MASTER_URL", "").strip().rstrip("/"), os.environ.get("HERMIT_WORKER_KEY", "").strip()
+    if not url or not key:
+        return False
+    try:
+        body = json.dumps({k: status.get(k) for k in ("job", "kind", "state", "step", "started", "finished", "error", "steps", "dataset")}).encode()
+        req = urllib.request.Request(url + "/api/contribute/worker/status", body, {"Content-Type": "application/json", "X-Hermit-Worker-Key": key}, method="POST")
+        with opener(req, timeout=10) as r:
+            return r.status == 200
+    except Exception:
+        return False
 
 
 # ---- data ---------------------------------------------------------------------------------------------------------------

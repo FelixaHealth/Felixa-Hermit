@@ -457,3 +457,21 @@ class TrainingExport(Pull):
         for bad in ({}, {"X-Hermit-Worker-Key": "wrong" * 8}, {**WH, "Origin": ORIGIN}):
             s, _, _ = self.call("GET", mine, headers=bad); self.assertIn(s, (401, 403))
         s, _, _ = self.call("POST", mine, {}, headers=WH); self.assertEqual(s, 404)                        # nothing to post there
+
+
+class TrainerStatus(Pull):
+    """The Mac agent reports its steps with the worker key; only the owner reads them; unknown fields and bad states are refused."""
+
+    def test_the_agent_reports_and_only_the_owner_reads(self):
+        path = "/api/contribute/worker/status"
+        self.assertEqual(self.call("GET", "/api/teach/trainer", headers=self.owner())[1]["status"], None)
+        ok = {"job": "smoke-1", "kind": "smoke", "state": "running", "step": "dataset", "steps": [{"name": "check", "at": 1}], "dataset": {"items": 20, "train": 18, "valid": 2}, "chat_text": "must not be kept"}
+        self.assertEqual(self.call("POST", path, ok, headers=WH)[0], 200)
+        s, d, _ = self.call("GET", "/api/teach/trainer", headers=self.owner())
+        self.assertEqual((s, d["status"]["state"], d["status"]["step"], d["status"]["dataset"]["train"]), (200, "running", "dataset", 18))
+        self.assertNotIn("chat_text", d["status"])
+        self.assertEqual(self.call("POST", path, {**ok, "state": "hacked"}, headers=WH)[0], 400)
+        self.assertEqual(self.call("POST", path, ok, headers={"X-Hermit-Worker-Key": "wrong" * 8})[0], 401)
+        self.assertEqual(self.call("POST", path, ok)[0], 401)
+        self.assertEqual(self.call("GET", "/api/teach/trainer", headers=self.rater())[0], 404)
+        self.assertEqual(self.call("GET", "/api/teach/trainer")[0], 401)

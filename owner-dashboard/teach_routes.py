@@ -102,6 +102,8 @@ def get(h, p: str, who):
         h._json(200, C.contributors()); return True
     if p == "/api/teach/worker-key" and config.CONTRIBUTE and config.CONTRIB_WORKER == "pull" and config.WORKER_KEY:        # owner only (checked above): the key to give the pull worker on the Mac
         store.audit(who[0], "teach.workerkey", None, "shown"); h._json(200, {"key": config.WORKER_KEY}); return True
+    if p == "/api/teach/trainer":                                       # owner only: what the Mac training agent last reported (numbers and steps, no chat text)
+        h._json(200, {"status": C.trainer_status(), "now": int(__import__("time").time())}); return True
     if p == "/api/teach/outbox" and config.CONTRIBUTE:
         h._json(200, {"messages": mailout.list_outbox()}); return True
     if p == "/api/teach/stats":

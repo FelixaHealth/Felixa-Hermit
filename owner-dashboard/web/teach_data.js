@@ -112,6 +112,16 @@ function workerKeyHTML(i) {
   if (!i || i.mode !== "pull") return "";
   return `<p class="sub">Key for the pull worker on your computer: <button class="btn small" id="wkshow" type="button">Show key</button> <code id="wkval" class="mono" aria-live="polite"></code> <button class="btn small" id="wkcopy" type="button" hidden>Copy</button> Keep it private. Anyone with it can read the chats waiting here.</p>`;
 }
+function trainerHTML(t) {
+  const s = t && t.status;
+  if (!s) return `<section class="dcard" aria-labelledby="d-trainer"><h2 id="d-trainer">Training on your Mac</h2><p class="empty3">No training run reported yet. When the agent on your Mac runs, its steps appear here.</p></section>`;
+  const ago = Math.max(0, (t.now || 0) - (s.received || 0)), when = ago < 90 ? "just now" : ago < 5400 ? Math.round(ago / 60) + " min ago" : Math.round(ago / 3600) + " h ago";
+  const steps = (s.steps || []).map(x => esc(x.name)).join(" &rarr; ");
+  const d = s.dataset && s.dataset.items != null ? ` ${s.dataset.items} chats, ${s.dataset.train} training and ${s.dataset.valid} validation examples.` : "";
+  return `<section class="dcard" aria-labelledby="d-trainer"><h2 id="d-trainer">Training on your Mac</h2>
+    <p class="lead">Last report ${when}: <b>${esc(s.state)}</b>${s.step ? ", step " + esc(s.step) : ""}.${d}</p>
+    ${steps ? `<p class="sub">${steps}</p>` : ""}${s.error ? `<p class="sub">Stopped because: ${esc(s.error)}</p>` : ""}</section>`;
+}
 function contribHTML(d) {
   if (!S.me || !S.me.contribute || !d.contrib) return "";
   const rows = d.contrib.installs.map((i) => `<tr${i.revoked_at ? ' class="revoked"' : ""}><th scope="row" class="mono">${esc(i.install_id)}</th><td>${day(i.consented_at)}</td><td>${esc(i.terms_version)}</td><td class="n">${i.chats}</td><td class="n">${i.windows}</td><td>${i.revoked_at ? "Revoked " + day(i.revoked_at) : "No"}</td></tr>`).join("");
@@ -181,11 +191,12 @@ function dataHTML() {
   const head = UI.head("Chats and raters", "Add chats, invite raters and choose who sees what.");
   const d = S.tdata;
   if (!d) return `${head}<main class="labmain" id="labmain" tabindex="-1"><p class="loading">Loading…</p></main>`;
-  return `${head}<main class="labmain data" id="labmain" tabindex="-1">${chatsHTML(d)}${ratersHTML(d)}${filesHTML(d)}${contribHTML(d)}${outboxHTML(d)}${planHTML()}</main><div class="toast" role="status" aria-live="polite">${esc(S.msg)}</div>`;
+  return `${head}<main class="labmain data" id="labmain" tabindex="-1">${chatsHTML(d)}${ratersHTML(d)}${filesHTML(d)}${trainerHTML(d.trainer)}${contribHTML(d)}${outboxHTML(d)}${planHTML()}</main><div class="toast" role="status" aria-live="polite">${esc(S.msg)}</div>`;
 }
 async function loadTools() {
   const [stats, t] = await Promise.all([api("api/teach/stats"), api("api/teach/raters")]);
   S.tdata = { stats, teachers: t.teachers, raters: t.raters, pools: t.pools || [], owner_rater_id: t.owner_rater_id };
+  try { S.tdata.trainer = await api("api/teach/trainer"); } catch (e) { S.tdata.trainer = null; }
   if (S.me && S.me.contribute) {                       // only when the master has contributions on
     try { const [c, o] = await Promise.all([api("api/teach/contributors"), api("api/teach/outbox")]); S.tdata.contrib = c; S.tdata.outbox = o.messages || []; } catch (e) { S.tdata.contrib = null; S.tdata.outbox = []; }
   }
