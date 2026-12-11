@@ -19,8 +19,8 @@
       const s = steps[i]; count.textContent = "Step " + (i + 1) + " of " + steps.length; h.textContent = s.title; p.textContent = s.text;
       dots.textContent = ""; steps.forEach((_, k) => { const d = mk("button", "ahelp-dot" + (k === i ? " on" : "")); d.type = "button"; d.setAttribute("aria-label", "Step " + (k + 1)); d.addEventListener("click", () => { i = k; draw(); }); dots.append(d); });
       back.disabled = i === 0; next.textContent = i === steps.length - 1 ? "Done" : "Next";
-      unlight(); const t = s.target && document.querySelector(s.target);
-      if (t && !t.hidden) { lit = t; t.classList.add("ahl"); t.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      unlight(); const t = s.target && document.querySelector(s.target);          // the panel sits at the bottom, so the part it talks about scrolls to the top
+      if (t && !t.hidden) { lit = t; t.classList.add("ahl"); t.scrollIntoView({ behavior: "smooth", block: "start" }); }
     }
     back.addEventListener("click", () => { if (i > 0) { i--; draw(); } });
     next.addEventListener("click", () => { if (i < steps.length - 1) { i++; draw(); } else close(); });

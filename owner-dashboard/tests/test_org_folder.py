@@ -201,6 +201,8 @@ class ManageAccess(Base):
             self.assertIn(need, hub, need)
         for gone in ('id="detail"', 'id="orgs"', 'id="editform"'):
             self.assertNotIn(gone, hub, gone)                                  # the one-page detail is gone: the folder of the organization is the place
+        ids = set(re.findall(r"\$\('([A-Za-z0-9_-]+)'\)", hjs))
+        self.assertEqual([i for i in sorted(ids) if f'id="{i}"' not in hub], [], "licences.js reads an id the page does not have: the page would break on load")
         self.assertIn("organization.html?org=", hjs); self.assertIn("AccessHelp.button", hjs); self.assertNotIn("openOrg", hjs)
         for f in ("/accesshelp.js", "/access.css"): self.assertEqual(self.call("GET", f)[0], 200, f)
         ojs = read("organization.js"); self.assertIn("AccessHelp.button", ojs); self.assertIn("api/license/admin/remove-org", ojs)

@@ -69,7 +69,7 @@ function renderOrgs() {
     const a = el('a', 'acard'), l = left(o); a.href = orgLink(o.org_id);
     const head = el('div', 'row'); head.append(el('h3', '', o.org_name), el('span', 'apill ' + o.state, o.state === 'setup' ? 'Waiting for setup' : o.state === 'trial' ? 'Trial' : o.state === 'active' ? 'Active' : (o.reason === 'suspended' ? 'Paused' : 'Locked')));
     a.append(head, el('div', 'sub', pshort(o.product) + ' \u00b7 ' + o.region + (o.contact_email ? ' \u00b7 ' + o.contact_email : '')));
-    const end = o.state === 'active' ? o.paid_until : o.trial_ends, total = o.state === 'active' ? (o.price_period && PLANDAYS2[o.price_period]) || 30 : 14;
+    const end = o.state === 'active' ? o.paid_until : o.trial_ends, days0 = Math.max(0, (end - Date.now() / 1000) / 86400), total = Math.max(days0, o.state === 'active' ? (o.price_period && PLANDAYS2[o.price_period]) || 30 : DTRIAL);       // never fuller than 100%
     if ((o.state === 'trial' || o.state === 'active') && end) {
       const d = Math.max(0, (end - Date.now() / 1000) / 86400), bar = el('div', 'abar'), fill = el('i'); fill.style.width = Math.min(100, Math.round(100 * d / total)) + '%'; bar.append(fill);
       a.append(el('div', 'sub', (o.state === 'active' ? 'Paid until ' : 'Trial ends ') + day(end) + ' \u00b7 ' + l.text + ' left'), bar);

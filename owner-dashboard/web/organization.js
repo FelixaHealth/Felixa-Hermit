@@ -295,18 +295,18 @@ function drawAccess() {
   } else {
     // 1. plan
     const s1 = stepBox(1, "Choose the plan", "A billing plan or one time use starts now and replaces the dates it has.", "a-plan");
-    let pick = o.state === "active" && PLAN_OF[o.price_period] ? PLAN_OF[o.price_period] : "trial";
+    let pick = o.state === "trial" ? "trial" : (PLAN_OF[o.price_period] || null);          // nothing is pre-selected when the plan is not known: Apply asks for a choice
     const tiles = el("div", "atiles"), td = input("number", 14, { min: "1", max: "3650" }), tdf = field("Trial days", td);
-    const paint = () => { for (const t of tiles.children) t.setAttribute("aria-pressed", String(t.dataset.v === pick)); tdf.hidden = pick !== "trial"; };
+    const paint = () => { for (const t of tiles.children) t.setAttribute("aria-pressed", String(t.dataset.v === pick)); tdf.hidden = pick !== "trial"; apply.disabled = !pick; };
     for (const [v, t, sub] of PLAN_TILES) { const b = el("button", "atile"); b.type = "button"; b.dataset.v = v; b.append(el("b", "", t), el("small", "", sub)); b.addEventListener("click", () => { pick = v; paint(); }); tiles.append(b); }
-    s1.append(tiles, tdf); paint();
-    s1.append(el("div", "orow", button("Apply the plan", "primary", () => {
+    s1.append(tiles, tdf);
+    const apply = button("Apply the plan", "primary", () => {
       const body = { org_id: o.org_id, plan: pick }; if (pick === "trial") body.trial_days = parseInt(td.value, 10);
       if (pick === "trial" && !(body.trial_days >= 1 && body.trial_days <= 3650)) { say("Trial days must be a whole number from 1 to 3650.", true); return; }
       const name = PLAN_TILES.find((p) => p[0] === pick)[1];
       if (!confirm("Change the plan of " + o.org_name + " to: " + name + "?\n\nIt starts now and replaces the dates it has.")) return;
       act(() => api("api/license/admin/set", body), "Plan changed.");
-    })));
+    }); s1.append(el("div", "orow", apply)); paint();
     box.append(s1);
     // 2. pause
     const s2 = stepBox(2, o.suspended ? "Access is paused" : "Pause or resume", o.suspended ? "Every device is locked at its next check. Lift the pause to let people in again." : "Pausing locks every device of this organization at its next check. Nothing is deleted.", "a-pause");
