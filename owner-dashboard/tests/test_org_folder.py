@@ -236,3 +236,16 @@ class ManageAccess(Base):
         self.assertEqual(self.set(o, plan="weekly")[0], 400); self.assertEqual(self.set(o, plan="trial", trial_days=0)[0], 400)
         self.assertEqual(self.set(o, price_period="days90")[0], 200); self.assertEqual(self.set(o, price_period="daily")[0], 400)
         self.assertEqual(L.PERIOD_WORDS["days60"], "every 60 days")
+
+    def test_the_customer_mail_names_the_plan_in_plain_words_and_never_the_reader_or_the_master(self):
+        import mailout
+        for plan, words in (("days60", "every 60 days"), ("months6", "every 6 months"), ("once", "one time"), ("year", "per year")):
+            before = {m["id"] for m in mailout.list_outbox()}
+            s, a = self.approve(plan, price_cents=4900, engine="engine")
+            self.assertEqual(s, 200, a)
+            mail = [m for m in mailout.list_outbox() if m["id"] not in before and m["to"].startswith("bo")]
+            self.assertTrue(mail, plan); body = mail[0]["body"]
+            self.assertIn("Access until", body, plan); self.assertIn(words, body, plan); self.assertNotIn("Trial until", body, plan)
+            self.assertIn("Felixa Health team", body)
+            for hidden in ("Hermit engine", "Claude login", "engine_claude", "claude_login", "the master", "Master"):
+                self.assertNotIn(hidden, body, f"{plan}: customer mail names {hidden}")
