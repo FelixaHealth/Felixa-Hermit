@@ -746,12 +746,16 @@ def list_purchases(limit=50):
 ADDONS = ("environment", "hermit", "phantom")      # hermit and phantom are the products an organization may use (see product_on)
 PRODUCT_DEFAULT = {"hermit": True, "phantom": False}     # with no switch saved: Hermit stays on (no existing customer loses it), Phantom needs a switch or a purchase
 
-def set_addon(org_id, addon, enabled):
+def set_addon(org_id, addon, enabled, c=None):
+    """c: a connection the caller already has open (its own transaction, which also holds the write lock); without it the switch opens its own."""
     if addon not in ADDONS: raise ValueError("unknown add-on")
     if not isinstance(enabled, bool): raise ValueError("enabled must be true or false")
-    with db() as c:
-        if not c.execute("SELECT 1 FROM orgs WHERE id=?", (org_id,)).fetchone(): raise ValueError("unknown organization")
-        c.execute("INSERT OR REPLACE INTO addons(org_id,addon,enabled,ts) VALUES(?,?,?,?)", (org_id, addon, int(enabled), int(time.time())))
+    def go(cc):
+        if not cc.execute("SELECT 1 FROM orgs WHERE id=?", (org_id,)).fetchone(): raise ValueError("unknown organization")
+        cc.execute("INSERT OR REPLACE INTO addons(org_id,addon,enabled,ts) VALUES(?,?,?,?)", (org_id, addon, int(enabled), int(time.time())))
+    if c is not None: go(c)
+    else:
+        with db() as cc: go(cc)
     return enabled
 
 def addon_on(org_id, addon):

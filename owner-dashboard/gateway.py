@@ -488,14 +488,20 @@ def handle(h):
             return h._send(302, b"", "text/plain", headers=[("Location", "/login.html"), _cookie_header("", 0)])
     # --- the Members page of the app
     if p == "/api/gate/members" or p.startswith("/api/gate/members/"): return _members(h, method, p, org, actor)
-    # --- which products the organization has (the Hermit app draws its Hermit and Phantom tabs from this) and a request for one it lacks
-    if p == "/api/gate/products" or p == "/api/gate/products/request":
+    # --- which products the organization has (the Hermit app draws its Hermit and Phantom tabs from this), a request for one it lacks, and a code that switches it on
+    if p in ("/api/gate/products", "/api/gate/products/request", "/api/gate/products/code"):
         import product_requests
         try:
             if method == "GET" and p == "/api/gate/products": return h._json(200, product_requests.status(org))
             if method == "POST" and p == "/api/gate/products/request":
                 b = _body(h); b = json.loads(b or b"{}") if isinstance(b, (bytes, bytearray)) else (b or {})
                 return h._json(201, product_requests.request(org, str(actor or org), str((b or {}).get("product") or "")))
+            if method == "POST" and p == "/api/gate/products/code":        # a code from the owner switches the product on at once (licensing.redeem_product_code)
+                import licensing
+                b = _body(h); b = json.loads(b or b"{}") if isinstance(b, (bytes, bytearray)) else (b or {})
+                if not isinstance(b, dict): raise ValueError("Send the code as a JSON object.")
+                st, d = licensing.redeem_product_code(h, org, str(actor or org), str(b.get("product") or ""), b.get("code"))
+                return h._json(200, d) if st == 200 else _msg(h, st, "too_many" if st == 429 else "bad_code", d["error"])
         except ValueError as e: return _msg(h, 400, "bad", str(e))
         return _msg(h, 404, "not_found", "Not found.")
     # --- keys that live in Master: ask for one, see what is ready, fetch one (everyone of the organization gets the same key)
