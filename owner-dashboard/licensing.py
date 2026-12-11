@@ -640,9 +640,29 @@ def get(h, p: str) -> None:
         return poll_request(h, m.group(1))
     if p == "/api/license/keys" or p.startswith("/api/license/keys/"):
         return _keys(h, "GET", p)
+    if p == "/api/license/products":
+        return _products(h, "GET", p)
     if p == "/api/license/members":
         import lic_members                                     # the people of an organisation: sign-in, invitations and the Members list (lic_members.py)
         return lic_members.get(h, p)
+    return _fail(h, 404, "Not found")
+
+
+def _products(h, method: str, p: str) -> None:
+    """Which products the organisation has and a request for one it lacks, for an install with a licence token: what the app on www draws its Hermit and Phantom tabs from."""
+    import product_requests
+    with _db() as c:
+        r = _install(h, c)
+        org, label = (r["org_id"], r["label"]) if r else (None, "")
+    if not org:
+        return _fail(h, 401, "Not allowed")
+    try:
+        if method == "GET" and p == "/api/license/products":
+            return _reply(h, 200, product_requests.status(org))
+        if method == "POST" and p == "/api/license/products/request":
+            return _reply(h, 201, product_requests.request(org, label or org, str(_body(h).get("product") or "")))
+    except ValueError as e:
+        return _fail(h, 400, str(e))
     return _fail(h, 404, "Not found")
 
 
@@ -691,6 +711,8 @@ def post(h, p: str) -> None:
             return notify_me(h)
         if p == "/api/license/keys/request":
             return _keys(h, "POST", p)
+        if p == "/api/license/products/request":
+            return _products(h, "POST", p)
         if p == "/api/license/members" or p.startswith(("/api/license/members/", "/api/license/member/")):
             import lic_members
             return lic_members.post(h, p)

@@ -34,6 +34,13 @@ class Phantom(Gate):
         st = self.status(act["token"]); self.assertEqual(st["product"], "phantom")
         s, u, _ = self.call("POST", "/api/license/use", {"n": 1, "ref": "a1"}, headers={"Authorization": "Bearer " + act["token"]}); self.assertEqual(s, 200); self.assertEqual(u["used"]["week"], 1)
 
+    def test_the_app_on_www_reads_its_products_and_asks_for_one_with_its_licence_token(self):
+        _, d = self.ask(); a = self.decide(d["request_id"], setup={})[1]
+        act = self.call("POST", "/api/license/activate", {"code": a["code"]})[1]; auth = {"Authorization": "Bearer " + act["token"]}
+        self.assertEqual(self.call("GET", "/api/license/products")[0], 401)
+        s, j, _ = self.call("GET", "/api/license/products", headers=auth); self.assertEqual(s, 200); self.assertIsInstance(j["phantom"], bool); self.assertIsInstance(j["hermit"], bool); self.assertIn("phantom", j["requested"])
+        s, j, _ = self.call("POST", "/api/license/products/request", {"product": "phantom"}, headers=auth); self.assertEqual(s, 201); self.assertIn(j["state"], ("ready", "requested"))
+
     def test_defaults_are_kept_per_product_and_hermit_is_untouched(self):
         hs = self.call("GET", "/api/license/admin/overview", headers=self.owner())[1]["products"]
         s, r, _ = self.call("POST", "/api/license/admin/settings", {"product": "phantom", "default_engine": "local", "default_features": {"pdf": False}}, headers=self.owner()); self.assertEqual(s, 200, r)
