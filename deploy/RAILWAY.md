@@ -91,7 +91,7 @@ E-mail: set the `HERMIT_SMTP_*` variables of step C. Until they are set every ma
 
 ## G3. Test before the first customer
 1. On your phone on mobile data (not your Wi-Fi), open `https://www.felixahealth.com`, press Request access, choose a function or two and send. You get the notice e-mail.
-2. In Master, Licences, approve it (set up the functions, trial and caps). The approval mail reaches a second address of yours and its link opens the app.
+2. In Master, Manage Access, approve it (choose a plan: trial, billing every 30, 60 or 90 days, 6 months, a year, or one time use; then the functions and caps). The approval mail reaches a second address of yours and its link opens the app.
 3. Open the app from that link: it shows the trial and the caps; run one analysis.
 4. In Master, open the organization (Organizations button, top bar): change a function, a cap and the trial date; the app follows at its next licence check.
 5. Suspend it: the app locks. Lift it: the app opens again.
