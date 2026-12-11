@@ -213,12 +213,26 @@ a.btn{display:flex;flex:none;align-items:center;justify-content:center;text-deco
     var m=document.querySelector('meta[name="hermit-master"]'), a=m&&okUrl(m.getAttribute('content')); if(a) return a;
     return okUrl(lsGet(KEYM));
   }
+  /* A browser built into another app (the Google app, Gmail, Messages ...) has no service workers: it cannot keep or install Hermit. Say so, and offer the way out. */
+  function noWorkers(){ return !('serviceWorker' in navigator); }
+  function unsupported(){
+    var ua=navigator.userAgent||'', ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&(navigator.maxTouchPoints||0)>1), android=/Android/.test(ua);
+    var addr=location.origin+location.pathname.replace(/[^\/]*$/,'')+'?install=1';
+    title(ios?'Open Hermit in Safari':'Open Hermit in your browser');
+    box.appendChild(el('p','','This window is a browser inside another app, such as the Google app, Gmail or Messages. It cannot keep Hermit on your device or install it.'));
+    if(ios||android){ var a=el('a','btn pri','Open in '+(ios?'Safari':'Chrome')); a.style.cssText='display:flex;justify-content:center;margin-top:14px;text-decoration:none';
+      a.href=ios?addr.replace(/^https:/,'x-safari-https:'):'intent://'+addr.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end'; box.appendChild(a); }
+    var cp=btn('Copy the address','',function(){ var done=function(){ cp.textContent='Copied. Now paste it in '+(ios?'Safari':'your browser')+'.'; }; try{ navigator.clipboard.writeText(addr).then(done,function(){ cp.textContent='Select the address and copy it'; }); }catch(e){ cp.textContent='Select the address and copy it'; } });
+    cp.style.width='100%'; cp.style.marginTop='10px'; box.appendChild(cp);
+    var st=el('div','small'); st.appendChild(el('p','','If Open does nothing:')); var ol=el('ol'); ['Press Copy the address.','Open '+(ios?'Safari':'Chrome')+' on your phone.','Paste the address into the address bar and go.',ios?'Tap Share, then Add to Home Screen, then Add.':'Tap the menu, then Install app.'].forEach(function(t){ ol.appendChild(el('li','',t)); }); st.appendChild(ol); box.appendChild(st);
+    var c=el('p','small',addr); c.style.wordBreak='break-all'; box.appendChild(c); }
   function start(){ master=resolve();
+    if(noWorkers()){ unsupported(); return; }
     var wantInstall=false; try{ wantInstall=new URL(location.href).searchParams.get('install')==='1'; }catch(e){}
     if(wantInstall&&!isInstalled()){ installScreen(); return; }
     if(!master){ run(); return; }
     swReady().then(function(){ return api('GET','config',null,null,10000); }).then(function(r){ cfg=(r.ok&&r.json&&r.json.enabled===true)?r.json:{}; return run(); },
-      function(){ title('Felixa Hermit'); box.appendChild(el('p','','This browser cannot keep Hermit on your device (it needs service workers and storage). Use a current Chrome, Edge, Safari or Firefox, and open this page over https.')); }); }
+      function(){ unsupported(); }); }
   start();
 })();
 </script>
