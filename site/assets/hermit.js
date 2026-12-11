@@ -198,7 +198,7 @@
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){ nsay('bad','Please check the address','Give a valid e-mail address.'); return; }
       ng.disabled=true; nsay('','Sending','');
       api('POST','/api/license/notify',{email:mail,topic:topic}).then(function(x){
-        if(x.status===200){ nsay('ok','You are on the newsletter','Check your inbox for a welcome note. We write when a new paper is published.'); $('#n-mail').value=''; }
+        if(x.status===200){ nsay('ok','Check your inbox','We sent you a link. Open it to confirm, and you are on the newsletter. If it does not arrive, look in your spam folder.'); $('#n-mail').value=''; }
         else if(x.status===429){ nsay('bad','Too many tries','Please wait an hour and try again.'); ng.disabled=false; }
         else{ nsay('bad','Not sent',(x.json&&x.json.error)||'Please check the address and try again.'); ng.disabled=false; }
       }).catch(function(){ nsay('bad','Cannot reach the Felixa team','Check your connection and try again.'); ng.disabled=false; });
