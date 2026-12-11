@@ -74,6 +74,21 @@ module.exports = async function (X) {
     M.appVersion = 'v2'; M.appFile = fakeApp.replace('version 1', 'version 2'); await goL(p); await p.waitForURL('**/app.html', { timeout: 20000 }); await p.waitForFunction(() => /version 2/.test(document.getElementById('fake').textContent)); eq(callsOf('app').length, 2, 'not fetched after the version changed'); await p.ctx.close();
   });
 
+  await step('loader: a request kept on the device opens the right window at once, the waiting window does not flash up first', async () => {
+    const FRAMES = () => { window.__seen = []; (function f() { var m = document.querySelector('main') || document.body; if (m) { var t = m.textContent.replace(/\s+/g, ' ').slice(0, 160); if (t !== window.__seen[window.__seen.length - 1]) window.__seen.push(t); } requestAnimationFrame(f); })(); };
+    for (const verdict of ['approved', 'denied', 'pending']) {
+      resetMaster(); M.appFile = fakeApp; const p = await lpage(); await goL(p); await p.waitForSelector('button.big');
+      await p.getByRole('button', { name: /Ask for access/ }).click(); await p.getByLabel('Your name').fill('Ben'); await p.getByLabel('Your e-mail').fill('ben@example.org'); await p.getByLabel('Organisation').fill('Night Owls');
+      await p.getByRole('button', { name: 'Continue' }).click(); await p.getByRole('button', { name: 'Yes, send it' }).click(); await p.waitForSelector('text=Waiting for the Felixa team');
+      const o = newOrg('Night Owls'), r = Object.values(M.reqs)[0]; if (verdict === 'approved') { r.status = 'approved'; r.code = newCode(o); } else if (verdict === 'denied') r.status = 'denied';
+      await p.addInitScript(FRAMES); await goL(p);
+      const seen = await p.evaluate(() => window.__seen), last = seen[seen.length - 1] || '';
+      if (verdict === 'pending') ok(/Waiting for the Felixa team/.test(last), 'a pending request does not end on the waiting window: ' + last);
+      else { ok(!seen.some(t => /Waiting for the Felixa team/.test(t)), verdict + ': the waiting window flashed up first: ' + JSON.stringify(seen)); ok(verdict === 'approved' ? /Approved\. Your code is filled in/.test(last) : /did not approve/.test(last), verdict + ': wrong last window: ' + last); }
+      await p.ctx.close();
+    }
+  });
+
   await step('loader: a locked licence shows the locked screen instead of the app; after payment "check again" opens it', async () => {
     resetMaster(); M.appFile = fakeApp; const o = newOrg('Night Owls', { trial_ends: nowS() - 60 }), token = newToken(o); const p = await lpage();
     await p.addInitScript(([m, tk, id]) => { try { if (!localStorage.getItem('hermit.license')) localStorage.setItem('hermit.license', JSON.stringify({ master: m, org_id: id, token: tk })); } catch (e) { /* none */ } }, [MASTER, token, o.id]);
