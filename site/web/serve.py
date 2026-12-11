@@ -19,8 +19,9 @@ MAX_BODY = 30 * 1024 * 1024
 PH_PREFIX = "/phantom/app"
 PH_UP = os.environ.get("PHANTOM_UPSTREAM", "https://phantomapp.felixahealth.com").strip().rstrip("/")   # on by default; PHANTOM_UPSTREAM=off turns it off
 if PH_UP.lower() in ("off", "none", "0"): PH_UP = ""
+# The first path word of every Phantom page lives in PH_SEGS below; a new top-level page in Phantom needs its word added here.
 PH_STATIC = {PH_PREFIX + "/sw.js": None, PH_PREFIX + "/manifest.webmanifest": "/assets/phantom.webmanifest"}   # these two come from the site so the installed app's scope is /phantom/app/
-PH_SEGS = "analysis|ask|dashboard|go|health|login|logout|new|search|settings|update|vault|static|v|favicon\\.ico|favicon\\.svg|apple-touch-icon\\.png|logo\\.png|logo-side\\.png|icon-192\\.png|icon-512\\.png|icon-maskable-192\\.png|icon-maskable-512\\.png|manifest\\.webmanifest|sw\\.js|pwa\\.js"
+PH_SEGS = "analysis|ask|dashboard|demo|go|health|login|logout|new|search|settings|update|vault|static|v|favicon\\.ico|favicon\\.svg|apple-touch-icon\\.png|logo\\.png|logo-side\\.png|icon-192\\.png|icon-512\\.png|icon-maskable-192\\.png|icon-maskable-512\\.png|manifest\\.webmanifest|sw\\.js|pwa\\.js"
 PH_PATH = re.compile(r"""(["'`(=])/(""" + PH_SEGS + r""")(?=[/?#"'`)\s&]|$)""")
 PH_ROOT = re.compile(r"""((?:href|action)=["']|location\.(?:href\s*=|replace\()\s*["'])/(?=["'])""")
 PH_INLINE = re.compile(r"(<script(?![^>]*\bsrc=)[^>]*>.*?</script>)", re.S | re.I)   # inline scripts are left alone: the page's content-security hashes name their exact text

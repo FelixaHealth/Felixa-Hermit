@@ -11,6 +11,8 @@ class PhantomProxy(unittest.TestCase):
     def test_redirect_and_cookie(self):
         self.assertEqual(s.phantom_location("https://u.example/login", "https://u.example"), "/phantom/app/login")
         self.assertIn("Path=/phantom/app;", s.phantom_cookie("a=b; Path=/; Secure") + ";")
+    def test_the_demo_form_moves_too(self):
+        self.assertIn('action="/phantom/app/demo"', s.phantom_rewrite(b'<form action="/demo">', "text/html").decode())
     def test_images_untouched(self):
         self.assertEqual(s.phantom_rewrite(b"/analysis", "image/png"), b"/analysis")
 
