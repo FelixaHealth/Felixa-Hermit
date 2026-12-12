@@ -865,6 +865,7 @@ def main():
         import demo; demo.seed(); demo.seed_teach()
     store.conn().close()
     bootstrap_owner(); bootstrap_reset(); bootstrap_app_code()
+    licensing.start_trial_reminders()                                                                                  # one mail before and one after a trial ends (needs the mail settings)
     import engine_connector; engine_connector.start_login_watch(); engine_connector.start_watchdog()              # keeps Ollama running so the reader that learns from the Teach answers always works
     # --- pull worker (HERMIT_CONTRIB_WORKER): checks the worker settings, then resume() as before. One line here; the rest is in contribute.py
     if config.CONTRIBUTE: contribute.startup()

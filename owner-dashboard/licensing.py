@@ -1669,3 +1669,53 @@ def _admin_setup_confirm(h, c, me: str, b: dict) -> None:
     if not to:
         out["code"] = code                                   # nobody to mail it to: the owner passes it on
     return h._json(200, out)
+
+
+# ---------- trial reminders: the trial needs no approval; Master only follows its end and nudges once before and once after
+SITE = {"hermit": "https://www.felixahealth.com/hermit/#access", "phantom": "https://www.felixahealth.com/phantom/#access"}
+REMIND_BEFORE_DAYS = 3
+REMIND_AFTER_DAYS = 14                      # a long-gone trial is not mailed late
+
+
+def send_trial_reminders(now: int | None = None) -> int:
+    """Mails the contact of each organisation on a trial once when 3 days or fewer are left and once after the trial has ended. Returns how many were sent.
+    Paid, paused, removed and not yet set-up organisations are left alone. What was sent is kept in lic_settings, so a restart never mails twice."""
+    import mailer
+    if not mailer.enabled():
+        return 0
+    now = int(now if now is not None else time.time())
+    sent = 0
+    with _db(immediate=True) as c:
+        rows = c.execute("SELECT l.org_id, l.trial_ends, l.contact_email, l.product, o.name FROM licenses l JOIN orgs o ON o.id=l.org_id WHERE l.trial_ends IS NOT NULL "
+                         "AND l.paid_until IS NULL AND l.suspended=0 AND l.removed IS NULL AND l.removal_requested IS NULL AND l.setup != 'pending' AND l.contact_email != ''").fetchall()
+        for r in rows:
+            left = (r["trial_ends"] - now + DAY - 1) // DAY if r["trial_ends"] > now else 0
+            if r["trial_ends"] > now:
+                kind = "before" if left <= REMIND_BEFORE_DAYS else ""
+            else:
+                kind = "after" if now - r["trial_ends"] <= REMIND_AFTER_DAYS * DAY else ""
+            if not kind:
+                continue
+            key = f"trialmail:{r['org_id']}:{kind}:{r['trial_ends']}"
+            if c.execute("SELECT 1 FROM lic_settings WHERE key=?", (key,)).fetchone():
+                continue
+            product = r["product"] or "hermit"
+            if mailer.trial_reminder(r["contact_email"], r["name"], product, left if kind == "before" else 0, SITE.get(mail_html.app_of(product), SITE["hermit"])):
+                c.execute("INSERT INTO lic_settings(key, value) VALUES(?,?)", (key, str(now)))
+                sent += 1
+    return sent
+
+
+def start_trial_reminders(every: int = 6 * 3600) -> threading.Thread:
+    def loop():
+        while True:
+            try:
+                n = send_trial_reminders()
+                if n:
+                    log.info("trial reminders sent: %s", n)
+            except Exception:
+                log.exception("trial reminders failed")
+            time.sleep(every)
+    t = threading.Thread(target=loop, daemon=True, name="trial-reminders")
+    t.start()
+    return t

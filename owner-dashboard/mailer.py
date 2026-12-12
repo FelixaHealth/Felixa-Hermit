@@ -64,6 +64,16 @@ def reminder(to, org_name, next_step, done, total):
                  mail_html.to_customer("Your next step", f"{_clean(org_name)} is part way through setting up Felixa Hermit. Reply to this message if you need help.",
                                        [("Done", f"{done} of {total} steps"), ("Next step", _clean(next_step))], "Continue setting up", _cfg()["url"] + "/"))
 
+def trial_reminder(to, org_name, app, days_left, url):
+    """The trial is about to end or has ended: one mail with the way to full access. days_left <= 0 means it has ended."""
+    name = mail_html.APPS[mail_html.app_of(app)][0]
+    ended = days_left <= 0
+    head = "Your trial has ended" if ended else ("Your trial ends tomorrow" if days_left == 1 else f"Your trial ends in {days_left} days")
+    line = (f"The free trial of {name} for {_clean(org_name)} has ended. Nothing was deleted. Ask for full access and your team carries on where it stopped."
+            if ended else f"The free trial of {name} for {_clean(org_name)} ends soon. Ask for full access now and your team keeps working without a break.")
+    return _mail(to, f"{head}: {_clean(org_name)} on {name}", f"{line}\n\nAsk for full access here:\n{url}\n\nReply to this message if you need help.\n",
+                 mail_html.to_customer(head, line, [("Organisation", _clean(org_name))], "Ask for full access", url, app=app))
+
 def test(to):
     """One short test mail from the Hermit sender, so the owner can see that sending works."""
     return _mail(to, "Test e-mail from Felixa Hermit", f"This is a test e-mail from Felixa Hermit, sent from {_cfg()['from']}.\n\nIf it reached you, invitations and reminders to customers can be sent.\n",
