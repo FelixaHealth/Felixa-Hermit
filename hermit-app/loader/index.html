@@ -150,7 +150,7 @@ body.si-on .sil{display:block!important;width:min(100vw,360px)!important;height:
 <script>
 (function(){
   'use strict';
-  var KEY='hermit.license', KEYM='hermit.master.url', APP='app.html', CACHE='hermit-app-v1', TRUST_MS=72*3600*1000;
+  var KEY='hermit.license', KEYM='hermit.master.url', APP='app.html', CACHE='hermit-app-v1', TRUST_MS=72*3600*1000, APP_LV='34';   /* change APP_LV to make every device download the app again at its next open (the stored copy is otherwise renewed only when Master reports a new app version) */
   var box=document.getElementById('box'), master=null, cfg=null, poll=null;
   function $(id){ return document.getElementById(id); }
   function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
@@ -201,7 +201,7 @@ body.si-on .sil{display:block!important;width:min(100vw,360px)!important;height:
   /* ---- keeping the app on this device: Cache Storage under app.html, answered by sw.js only from there ---- */
   function appKey(){ return new Request(new URL(APP,location.href).href); }
   function cachedApp(){ return caches.open(CACHE).then(function(c){ return c.match(appKey()); }); }
-  function storeApp(text,version){ return caches.open(CACHE).then(function(c){ return c.put(appKey(),new Response(text,{status:200,headers:{'Content-Type':'text/html; charset=utf-8'}})); }).then(function(){ put({app_version:version||null}); }); }
+  function storeApp(text,version){ return caches.open(CACHE).then(function(c){ return c.put(appKey(),new Response(text,{status:200,headers:{'Content-Type':'text/html; charset=utf-8'}})); }).then(function(){ put({app_version:version||null,app_lv:APP_LV}); }); }
   function swReady(){ if(!('serviceWorker' in navigator)||!window.caches) return Promise.reject(new Error('nosw'));
     return navigator.serviceWorker.register('sw.js').then(function(){ return navigator.serviceWorker.ready; }).then(function(reg){ if(navigator.serviceWorker.controller) return reg; return new Promise(function(res){ var n=0, iv=setInterval(function(){ if(navigator.serviceWorker.controller||++n>40){ clearInterval(iv); res(reg); } },100); }); }); }
 
@@ -356,7 +356,7 @@ body.si-on .sil{display:block!important;width:min(100vw,360px)!important;height:
 
   /* ---- the flow ---- */
   function open(){ lsSet(KEYM,master); try{ sessionStorage.setItem('hermit-welcomed','1'); }catch(e){} location.replace(APP+'?go=1'); }       /* the Welcome was already shown here: the app does not show it again */       /* ?go=1 tells the service worker that the loader sent this device on, after its licence check */
-  function haveAppFresh(ver){ return cachedApp().then(function(r){ if(!r) return false; var s=st(); return !(ver&&s.app_version&&s.app_version!==ver); }); }
+  function haveAppFresh(ver){ return cachedApp().then(function(r){ if(!r) return false; var s=st(); return s.app_lv===APP_LV&&!(ver&&s.app_version&&s.app_version!==ver); }); }
   function fetchApp(token,ver){ var bar=loading('Downloading Hermit ...');
     return api('GET','app',null,token,120000).then(function(r){ if(r.status===200&&r.text&&r.text.length>20){ bar.style.width='85%'; return storeApp(r.text,ver).then(function(){ bar.style.width='100%'; return {ok:true}; }); }
       if(r.status===402){ return {locked:true,json:r.json||{}}; } if(r.status===401) return {gone:true}; if(r.status===404) return {missing:true}; return {offline:true}; }); }
