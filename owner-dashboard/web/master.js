@@ -177,7 +177,20 @@
   document.addEventListener('orgs-rendered', decorateOrgs);
 
   /* ---- the Engine page: every reader and every engine of the price list, with who uses it ---- */
+  /* ---- who has Hermit and Phantom: one On/Off per organization and product (the owner's switch; a purchase sets the same one) ---- */
+  async function productSwitches() {
+    const box = $('prodsw'); if (!box) return;
+    try {
+      const list = (await api('api/addons')).addons || [];
+      const btn = (o, product, label) => { const on = o[product + '_switch'];
+        return h('button', {class: 'ibtn' + (on ? ' pri' : ''), 'aria-pressed': String(on), title: label + ' for ' + o.organization, onclick: async () => {
+          if (!confirm(`${on ? 'Turn off' : 'Turn on'} ${label} for ${o.organization}?`)) return;
+          try { await post('api/addons', {org_id: o.org_id, addon: product, enabled: !on}); productSwitches(); } catch (e) { fail(box, e.message); } }}, `${label}: ${on ? 'On' : 'Off'}`); };
+      clear(box).append(list.length ? h('div', {class: 'prodrows'}, ...list.map(o => h('div', {class: 'envrow'}, h('span', {}, o.organization), h('span', {class: 'muted'}, o.trial ? 'Trial: everything is open' : ''), btn(o, 'hermit', 'Hermit'), btn(o, 'phantom', 'Phantom')))) : h('p', {class: 'empty'}, 'No organizations yet.'));
+    } catch (e) { if (e.message !== 'signed out') clear(box).append(h('p', {class: 'note'}, 'Could not load the switches. Reload the page.')); }
+  }
   async function engines() {
+    productSwitches();
     const tb = q('#enginelist tbody'), note = $('enginenote');
     try {
       if (!PR) await price();

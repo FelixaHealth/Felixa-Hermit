@@ -86,6 +86,7 @@ body.master .row input[type=number]{width:84px;text-align:right}
 .ollama{min-height:120px;border-bottom:1px solid var(--line);margin-bottom:4px}.erow{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;min-height:38px}.eic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;overflow:hidden;border:2px solid var(--warn);color:var(--warn)}.eic img{border-radius:50%;display:block}.erow.on .eic{border-color:var(--ok);color:var(--ok);box-shadow:0 0 0 3px rgba(60,200,120,.18),0 0 12px rgba(60,200,120,.55)}.erow.off .eic{box-shadow:0 0 0 3px rgba(255,138,31,.15)}.erow.off .eic img{filter:grayscale(.6) brightness(.8)}
 body.master .ibtn.claude{background:#e8742a;border-color:#e8742a;color:#1a0d02;font-weight:600;display:inline-flex;align-items:center;gap:6px}body.master .ibtn.claude:hover{background:#f08a45;border-color:#f08a45}
 
+.prodrows .envrow{grid-template-columns:1.3fr 1fr auto auto}
 .envrow{display:grid;grid-template-columns:1fr 1fr 64px;gap:8px;align-items:center;min-height:34px;border-bottom:1px solid rgba(255,194,26,.08)}
 body.master .st.Expired{color:var(--bad);border-color:rgba(255,90,77,.45)}
 body.master .person .dot{width:9px;height:9px;flex:none;margin-right:6px}

@@ -789,8 +789,10 @@ def family_for(org_id):
 
 def list_addons():
     with db() as c:
-        rows = c.execute("SELECT o.id, o.name, (SELECT enabled FROM addons a WHERE a.org_id=o.id AND a.addon='environment') e FROM orgs o ORDER BY o.name").fetchall()
-    return [{"org_id": r["id"], "organization": r["name"], "environment": bool(r["e"]), "hermit": product_on(r["id"], "hermit"), "phantom": product_on(r["id"], "phantom")} for r in rows]
+        rows = c.execute("SELECT o.id, o.name, o.status, o.trial_end, (SELECT enabled FROM addons a WHERE a.org_id=o.id AND a.addon='environment') e, (SELECT enabled FROM addons a WHERE a.org_id=o.id AND a.addon='hermit') h, (SELECT enabled FROM addons a WHERE a.org_id=o.id AND a.addon='phantom') p FROM orgs o ORDER BY o.name").fetchall()
+    return [{"org_id": r["id"], "organization": r["name"], "environment": bool(r["e"]), "hermit": product_on(r["id"], "hermit"), "phantom": product_on(r["id"], "phantom"),
+             "hermit_switch": bool(r["h"]) if r["h"] is not None else PRODUCT_DEFAULT["hermit"], "phantom_switch": bool(r["p"]) if r["p"] is not None else PRODUCT_DEFAULT["phantom"],
+             "trial": org_state(r) == "Trial", "trial_end": r["trial_end"]} for r in rows]
 
 
 # ---- sources an organization connects for Environment Setup. The secret is stored here and never returned: lists show only that a source is connected.
