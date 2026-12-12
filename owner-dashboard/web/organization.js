@@ -1,4 +1,4 @@
-/* One folder per organization (owner only): Products, Time and volume, Engines, Keys, Payments, Manage Access.
+/* One folder per organization (owner only): Products, Time and volume, Engines, Keys, Payments, Manage Access, Workplace.
    Everything here uses the routes that already exist (licence admin routes and the keys routes); no chat text, no secret is shown. */
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -8,8 +8,8 @@ const el = (tag, cls, ...kids) => {
   return n;
 };
 const ORG_ID = new URLSearchParams(location.search).get("org") || "";
-const FOLDERS = ["products", "time", "engines", "keys", "payments", "access"];
-let ORG = null, CAT = null, KEYS = null, LEDGER = null, PRICE_MODELS = null, INSTALLS = [], REQS = [];
+const FOLDERS = ["products", "time", "engines", "keys", "payments", "access", "workplace"];
+let ORG = null, CAT = null, KEYS = null, LEDGER = null, PRICE_MODELS = null, INSTALLS = [], REQS = [], WORKPLACE = null;
 
 function say(text, bad) { const m = $("om"); m.textContent = text || ""; m.className = "notice" + (bad ? " bad" : ""); m.hidden = !text; if (text) m.scrollIntoView({ block: "nearest" }); }
 async function api(path, body) {
@@ -357,8 +357,33 @@ function drawAccess() {
   box.append(z);
 }
 
+/* ---------- 7. workplace: who and where this organization is (labels and numbers, never chat text) ---------- */
+function drawWorkplace() {
+  const box = $("f-workplace"); box.textContent = ""; const o = ORG, w = WORKPLACE || { fields: [], workplace: {} };
+  box.append(el("h2", "", "Workplace"));
+  const prod = (CAT && CAT.productName) || o.product;
+  box.append(el("p", "muted", "Who and where " + o.org_name + " is, for " + prod + ". The app sends this when its workplace is set up; you can also write or correct it here. Master keeps labels and numbers only, never the text of a chat."));
+  if (w.updated) box.append(el("p", "small muted", "Last saved " + day(w.updated) + (w.source === "app" ? " from the app" : " by you") + "."));
+  else box.append(el("p", "small muted", "Nothing saved yet."));
+  const g = el("div", "ogrid"), ins = {};
+  for (const f of w.fields) {
+    if (f.key === "goals") continue;
+    const i = input("text", (w.workplace || {})[f.key] || "", { maxlength: "200" }); ins[f.key] = i; g.append(field(f.label, i));
+  }
+  box.append(g);
+  const goals = el("textarea"); goals.rows = 4; goals.maxLength = 2000; goals.value = ((w.workplace || {}).goals || []).join("\n"); goals.className = "wpgoals";
+  box.append(field("Goals (one per line, at most 10)", goals));
+  if (o.removed) { box.append(el("p", "muted", "This organization was removed. Nothing can be changed.")); return; }
+  box.append(el("div", "orow", button("Save the workplace", "primary", () => {
+    const wp = {}; for (const [k, i] of Object.entries(ins)) if (i.value.trim()) wp[k] = i.value.trim();
+    const gl = goals.value.split("\n").map((x) => x.trim()).filter(Boolean); if (gl.length > 10) { say("At most 10 goals.", true); return; } if (gl.length) wp.goals = gl;
+    if (!confirm("Save the workplace of " + o.org_name + "?" + (Object.keys(wp).length ? "" : "\n\nEverything is empty, so the saved workplace is cleared."))) return;
+    act(() => api("api/license/admin/workplace", { org_id: o.org_id, workplace: wp }), "Workplace saved.");
+  })));
+}
+
 /* ---------- the folders ---------- */
-const DRAW = { products: drawProducts, time: drawTime, engines: drawEngines, keys: drawKeys, payments: drawPayments, access: drawAccess };
+const DRAW = { products: drawProducts, time: drawTime, engines: drawEngines, keys: drawKeys, payments: drawPayments, access: drawAccess, workplace: drawWorkplace };
 function show(f) {
   if (!FOLDERS.includes(f)) f = "products";
   for (const k of FOLDERS) { $("f-" + k).hidden = k !== f; const t = $("t-" + k); t.setAttribute("aria-selected", String(k === f)); t.tabIndex = k === f ? 0 : -1; }
@@ -375,6 +400,7 @@ async function load() {
   LEDGER = lg; KEYS = ks;
   const [ins, rq] = await Promise.all([api("api/license/admin/installs?org_id=" + encodeURIComponent(ORG_ID)).catch(() => ({ installs: [] })), api("api/license/admin/requests").catch(() => ({ requests: [] }))]);
   INSTALLS = ins.installs || []; REQS = rq.requests || [];
+  WORKPLACE = await api("api/license/admin/workplace?org_id=" + encodeURIComponent(ORG_ID)).catch(() => null);
   document.title = ORG.org_name + " · Felixa Master";
   drawHead(); for (const k of FOLDERS) DRAW[k]();
   $("otabs").hidden = false; show(location.hash.slice(1));

@@ -190,3 +190,9 @@ A device token made by a sign-in carries the person (`lic_installs.member`). It 
 - `POST /api/license/admin/set` takes the same `"plan"` (plus `"trial_days"` for `trial`) to change the plan of an existing organisation; it replaces the dates it had. `price_period` also accepts `days60`, `days90` and `months6`. The public price list keeps `month`, `year` and `once`.
 - Payments are still recorded by hand in the ledger; nothing is charged automatically.
 - Master pages: the menu entry "Manage Access" lists organisations as cards; each opens the folder "Manage Access" on its organisation page (`organization.html?org=ID#access`). Mail links `licences.html?org=ID` go to that folder.
+
+## Workplace (what Master knows about an organisation's workplace)
+Labels and numbers only, never chat text. One object per organisation, stored in `lic_workplace`. Keys (all optional, text up to 200 characters, `goals` a list of at most 10): `environment`, `workplace_name`, `members`, `time_zone`, `area`, `channel`, `role`, `goals`. Unknown keys are 400. An empty object clears it.
+- `POST /api/license/workplace` body `{"workplace": {...}}`, Bearer token of a device (as `use`). The object replaces what Master has; source is `app`. 401 for no or a revoked token. Both Hermit and Phantom may call it when their workplace is set up or changes. The names follow Phantom's setup: Environment, Workplace, Members, Time zone, Area, Chat tool, Role, Goals.
+- Owner: `GET /api/license/admin/workplace?org_id=ID` -> `{"org_id","product","fields":[{"key","label"}],"workplace":{...},"source":"app"|"owner"|null,"updated":ts|null}`; `POST /api/license/admin/workplace` body `{"org_id","workplace":{...}}` writes it by hand (source `owner`, audited as `lic.workplace`).
+- Master page: the folder "Workplace" of each organisation.

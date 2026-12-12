@@ -1,5 +1,5 @@
 """Hands a local port to a machine on the owner's Tailscale network, through Tailscale's SOCKS5 door (tailscaled runs without a network device inside the container).
-The engine and Felixa Master talk to http://127.0.0.1:11434 as if Ollama ran here; every byte goes to the Mac. Usage: ts_forward.py LISTEN_PORT TARGET_HOST TARGET_PORT [SOCKS_PORT]"""
+The engine and Hermit Master talk to http://127.0.0.1:11434 as if Ollama ran here; every byte goes to the Mac. Usage: ts_forward.py LISTEN_PORT TARGET_HOST TARGET_PORT [SOCKS_PORT]"""
 import asyncio, ipaddress, os, struct, sys, time
 _last = [0.0]
 def note(msg, force=False):

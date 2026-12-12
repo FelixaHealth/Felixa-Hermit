@@ -26,11 +26,11 @@ class OrgFolder(Base):
         for f in ("organization.js", "orgmenu.js"):
             s, body, r = self.get("/" + f); self.assertEqual(s, 200, f); self.assertTrue(r.getheader("Content-Type").startswith("text/javascript"))
 
-    def test_the_page_has_the_six_folders_in_order_the_last_is_manage_access(self):
+    def test_the_page_has_the_seven_folders_in_order_the_last_is_workplace(self):
         html = read("organization.html")
-        self.assertEqual(re.findall(r'<button role="tab" id="t-(\w+)"', html), ["products", "time", "engines", "keys", "payments", "access"])
+        self.assertEqual(re.findall(r'<button role="tab" id="t-(\w+)"', html), ["products", "time", "engines", "keys", "payments", "access", "workplace"])
         self.assertIn(">Engine<", html); self.assertNotIn(">Engines<", html); self.assertIn(">Manage Access<", html)
-        for k in ("products", "time", "engines", "keys", "payments", "access"):
+        for k in ("products", "time", "engines", "keys", "payments", "access", "workplace"):
             self.assertIn(f'id="f-{k}"', html)
 
     def test_the_top_tabs_and_the_distribution_view_are_gone(self):
@@ -259,3 +259,50 @@ class ModelsPage(Base):
         for need in ("Trained models", "empty until the first run", 'id="mpricelist"', "AI models you can give to an organization", 'href="#engine"'):
             self.assertIn(need, v, need)
         self.assertIn("#mpricelist tbody", js); self.assertIn("No trained model yet. Nothing is wrong", js)
+
+
+class Workplace(Base):
+    """Master collects the workplace of each organization: the app sends it, the owner can write or correct it. Labels and numbers only."""
+    def admin_get(self, org):
+        return self.call("GET", "/api/license/admin/workplace?org_id=" + org, headers=self.owner())
+
+    def admin_set(self, org, wp):
+        return self.call("POST", "/api/license/admin/workplace", {"org_id": org, "workplace": wp}, headers=self.owner())
+
+    def test_the_owner_can_write_read_correct_and_clear_the_workplace_and_it_is_audited(self):
+        o = self.signup()["org_id"]
+        s, d, _ = self.admin_get(o); self.assertEqual(s, 200); self.assertEqual((d["workplace"], d["source"], d["updated"]), ({}, None, None))
+        self.assertEqual([f["key"] for f in d["fields"]], ["environment", "workplace_name", "members", "time_zone", "area", "channel", "role", "goals"])
+        wp = {"environment": "Gaming community", "workplace_name": "Night Owls", "members": 1200, "time_zone": "Europe/Warsaw", "channel": "Discord", "goals": ["Calmer evenings", "Spot raids early"]}
+        s, d, _ = self.admin_set(o, wp); self.assertEqual(s, 200, d)
+        self.assertEqual(d["workplace"]["members"], "1200"); self.assertEqual(d["workplace"]["goals"], ["Calmer evenings", "Spot raids early"]); self.assertEqual(d["source"], "owner")
+        s, d, _ = self.admin_set(o, {"workplace_name": "Night Owls 2"}); self.assertEqual(d["workplace"], {"workplace_name": "Night Owls 2"})
+        s, d, _ = self.admin_set(o, {}); self.assertEqual(d["workplace"], {})
+        with L._db() as c: acts = [r[0] for r in c.execute("SELECT action FROM audit WHERE action='lic.workplace'")]
+        self.assertEqual(len(acts), 3)
+
+    def test_the_app_sends_its_workplace_with_its_device_token_and_it_replaces_the_old_one(self):
+        d = self.signup(); o, tok = d["org_id"], d["token"]
+        s, r, _ = self.call("POST", "/api/license/workplace", {"workplace": {"environment": "School", "members": "80", "area": "Year 9"}}, headers={"Authorization": "Bearer " + tok}); self.assertEqual(s, 200, r)
+        s, g, _ = self.admin_get(o); self.assertEqual((g["workplace"], g["source"]), ({"environment": "School", "members": "80", "area": "Year 9"}, "app")); self.assertIsNotNone(g["updated"])
+        s, r, _ = self.call("POST", "/api/license/workplace", {"workplace": {"workplace_name": "Hall"}}, headers={"Authorization": "Bearer " + tok}); self.assertEqual(s, 200)
+        self.assertEqual(self.admin_get(o)[1]["workplace"], {"workplace_name": "Hall"})
+
+    def test_a_missing_or_wrong_token_and_bad_data_are_refused(self):
+        o = self.signup()
+        self.assertEqual(self.call("POST", "/api/license/workplace", {"workplace": {}})[0], 401)
+        self.assertEqual(self.call("POST", "/api/license/workplace", {"workplace": {}}, headers={"Authorization": "Bearer " + "x" * 30})[0], 401)
+        for bad in ({"chat": "text of a chat"}, {"members": ["a"]}, {"goals": "one"}, {"goals": ["x"] * 11}, {"workplace_name": "y" * 201}, "text", {"members": True}):
+            self.assertEqual(self.call("POST", "/api/license/workplace", {"workplace": bad}, headers={"Authorization": "Bearer " + o["token"]})[0], 400, bad)
+            self.assertEqual(self.admin_set(o["org_id"], bad)[0], 400, bad)
+        self.assertEqual(self.admin_get(o["org_id"])[1]["workplace"], {})
+
+    def test_only_the_owner_reads_or_writes_it_and_an_unknown_organization_is_404(self):
+        o = self.signup()["org_id"]
+        self.assertEqual(self.call("GET", "/api/license/admin/workplace?org_id=" + o)[0], 401)
+        self.assertEqual(self.call("GET", "/api/license/admin/workplace?org_id=" + o, headers=self.viewer())[0], 403)
+        self.assertEqual(self.call("POST", "/api/license/admin/workplace", {"org_id": o, "workplace": {}}, headers=self.viewer())[0], 403)
+        self.assertEqual(self.admin_get("nope")[0], 404); self.assertEqual(self.admin_set("nope", {})[0], 404)
+
+    def test_the_folder_has_a_workplace_form(self):
+        js = read("organization.js"); self.assertIn("drawWorkplace", js); self.assertIn("api/license/admin/workplace", js); self.assertIn("never the text of a chat", js)
