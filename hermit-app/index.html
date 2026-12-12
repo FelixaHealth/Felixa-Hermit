@@ -10952,7 +10952,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   function say(t){ var l=$('cb-live'); if(l){ l.textContent=''; setTimeout(function(){ l.textContent=t; },30); } }
 
   /* ---- the address: only https, or http for this computer ---- */
-  function okUrl(v){ try{ var u=new URL(String(v==null?'':v).trim()); if(u.username||u.password) return null; var h=u.hostname; if(u.protocol==='https:'||(u.protocol==='http:'&&(h==='127.0.0.1'||h==='localhost'))) return u.origin; }catch(e){} return null; }
+  function okUrl(v){ try{ var u=new URL(String(v==null?'':v).trim()); if(u.username||u.password) return null; var h=u.hostname; if(u.protocol==='https:'||(u.protocol==='http:'&&(h==='127.0.0.1'||h==='localhost'))) return u.origin+u.pathname.replace(/\/+$/,''); }catch(e){} return null; }
 
   /* ---- what is kept in this browser (localStorage can be blocked: then it lasts for this visit only) ---- */
   function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -11182,7 +11182,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   function $(id){ return document.getElementById(id); }
   function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
   function say(t){ var l=$('lc-live'); if(l){ l.textContent=''; setTimeout(function(){ l.textContent=t; },30); } }
-  function okUrl(v){ try{ var u=new URL(String(v==null?'':v).trim()); if(u.username||u.password) return null; var h=u.hostname; if(u.protocol==='https:'||(u.protocol==='http:'&&(h==='127.0.0.1'||h==='localhost'))) return u.origin; }catch(e){} return null; }
+  function okUrl(v){ try{ var u=new URL(String(v==null?'':v).trim()); if(u.username||u.password) return null; var h=u.hostname; if(u.protocol==='https:'||(u.protocol==='http:'&&(h==='127.0.0.1'||h==='localhost'))) return u.origin+u.pathname.replace(/\/+$/,''); }catch(e){} return null; }
   function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function lsSet(k,v){ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,v); return true; }catch(e){ return false; } }
   function load(){ if(memUsed) return mem||{}; var raw=lsGet(KEY); if(!raw) return {}; try{ var o=JSON.parse(raw); return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}; }catch(e){ return {}; } }
