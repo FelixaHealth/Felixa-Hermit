@@ -250,6 +250,45 @@ class T(unittest.TestCase):
             self.assertFalse(store.product_on(oid2, "phantom"))
         finally: L.PRODUCT_CODE_PER_DAY = keep
 
+    # ---- Logout ends the session on the server: a copy of the cookie stops working too, and nobody else is signed out
+    def test_logout_ends_the_session_for_a_copy_of_the_cookie_and_leaves_other_devices_alone(self):
+        oid, code = self.org("Logout Co"); a, b = self.signin(code), self.signin(code)                       # two devices of one organization
+        self.assertNotEqual(a["Cookie"], b["Cookie"])
+        self.assertEqual(self.call("GET", "/api/gate/members", headers=a)[0], 200)
+        self.assertEqual(self.call("POST", "/api/gate/logout", {}, a)[0], 200)
+        self.assertEqual(self.call("GET", "/api/gate/members", headers=a)[0], 401)                           # the same cookie, replayed after Logout
+        self.assertEqual(self.call("GET", "/api/gate/members", headers=b)[0], 200)                           # the other device keeps its session
+
+    def test_a_cookie_made_before_session_ids_works_until_it_is_logged_out(self):
+        oid, code = self.org("Old Cookie Co"); gen = store.app_code_generation(oid)
+        exp = int(time.time()) + 3600; old = f"{oid}.{gen}.{exp}.{gateway._sig(oid, gen, exp)}"                # the four-part form
+        ck = {"Cookie": f"{gateway.COOKIE}={old}"}
+        self.assertEqual(self.call("GET", "/api/gate/members", headers=ck)[0], 200)
+        self.call("POST", "/api/gate/logout", {}, ck)
+        self.assertEqual(self.call("GET", "/api/gate/members", headers=ck)[0], 401)
+
+    def test_logout_ends_a_members_session_too(self):
+        oid, code = self.org("Member Out Co"); store.add_member_account("out@example.com", oid, "admin", auth.hash_password("correct horse battery")); store.app_member_put(oid, "out@example.com", "Out", "Admin", "all")
+        gen = store.app_code_generation(oid); ck = {"Cookie": f"{gateway.MCOOKIE}={gateway.make_member_cookie('out@example.com', oid, gen)}"}
+        s, d, _ = self.call("GET", "/api/gate/members", headers=ck); self.assertEqual((s, d["you"]), (200, "out@example.com"))
+        self.call("POST", "/api/gate/logout", {}, ck)
+        self.assertEqual(self.call("GET", "/api/gate/members", headers=ck)[0], 401)
+
+    def test_a_renewed_cookie_is_the_same_session(self):
+        oid, code = self.org("Renew Co"); gen = store.app_code_generation(oid)
+        first = gateway.make_cookie(oid, gen); sid = gateway._parse_org(first)[3]
+        again = gateway.make_cookie(oid, gen, None, sid)
+        self.assertEqual(gateway._parse_org(again)[3], sid)
+        gateway_ck = {"Cookie": f"{gateway.COOKIE}={first}"}
+        self.call("POST", "/api/gate/logout", {}, gateway_ck)
+        self.assertEqual(self.call("GET", "/api/gate/members", headers={"Cookie": f"{gateway.COOKIE}={again}"})[0], 401)    # the renewed cookie of that session ends with it
+
+    def test_a_forged_or_expired_cookie_never_ends_anyones_session(self):
+        oid, code = self.org("Forge Co"); a = self.signin(code); gen = store.app_code_generation(oid)
+        forged = f"{oid}.{gen}.{int(time.time()) + 3600}.deadbeef00000000.{'0' * 64}"
+        self.call("POST", "/api/gate/logout", {}, {"Cookie": f"{gateway.COOKIE}={forged}"})
+        self.assertEqual(self.call("GET", "/api/gate/members", headers=a)[0], 200)
+
     # ---- Master assigns the engines (the client never chooses): everything the organization owns, where the engine computer can run it
     def start(self, code, ask=None):
         ck = self.signin(code); self.call("POST", "/api/upload", headers=ck, raw=b"--b\r\nfile\r\n--b--")

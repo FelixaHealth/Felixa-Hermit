@@ -1019,3 +1019,22 @@ def touch_passkey(cred_id, count):
 
 def remove_passkey(email, cred_id):
     with db() as c: c.execute("DELETE FROM passkeys WHERE id=? AND email=?", (cred_id, email.lower()))
+
+
+# ---- Hermit app sessions ended by Logout (the gateway's cookies carry a session id; the id stays here until the cookie would have expired anyway)
+_REVOKED_READY = set()
+
+def _revoked_table(c):
+    if config.DB_PATH not in _REVOKED_READY:
+        c.execute("CREATE TABLE IF NOT EXISTS gate_revoked(sid TEXT PRIMARY KEY, until INTEGER NOT NULL)"); _REVOKED_READY.add(config.DB_PATH)
+
+def revoke_session(sid, until):
+    with db() as c:
+        _revoked_table(c)
+        c.execute("DELETE FROM gate_revoked WHERE until < ?", (int(time.time()),))
+        c.execute("INSERT OR REPLACE INTO gate_revoked(sid, until) VALUES(?,?)", (str(sid)[:64], int(until)))
+
+def session_revoked(sid):
+    with db() as c:
+        _revoked_table(c)
+        return c.execute("SELECT 1 FROM gate_revoked WHERE sid=?", (str(sid)[:64],)).fetchone() is not None
