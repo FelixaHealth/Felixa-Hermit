@@ -9169,9 +9169,9 @@ show('radar');
   if(!sb||!app) return;
   var wide=function(){ return window.innerWidth>900; };
   function closeDrawer(){ sb.classList.remove('open'); sb.classList.remove('hm-force'); }
-  function fold(v){ app.classList.toggle('sb-folded',!!v); try{ localStorage.setItem('hermit-sb-folded',v?'1':'0'); }catch(e){} }
+  function fold(v){ app.classList.toggle('sb-folded',!!v);  }
   function label(){ if(cl){ var t=wide()?'Fold the menu':'Close menu'; cl.setAttribute('aria-label',t); cl.title=t; } }
-  try{ if(wide() && localStorage.getItem('hermit-sb-folded')==='1') app.classList.add('sb-folded'); }catch(e){}
+  try{ localStorage.removeItem('hermit-sb-folded'); }catch(e){}
   label(); window.addEventListener('resize',label);
   if(cl) cl.addEventListener('click',function(){ if(wide()) fold(true); else closeDrawer(); });
   if(un) un.addEventListener('click',function(){ fold(false); });
@@ -9181,7 +9181,7 @@ show('radar');
   var before='';
   sb.addEventListener('click',function(){ before=pageNow(); },true);
   sb.addEventListener('click',function(e){ var b=e.target&&e.target.closest&&e.target.closest('.nv[data-s],.nv.envs,#env-add,.nvplus'); var was=before, grp=e.target&&e.target.closest&&e.target.closest('.grpbtn,.nvfold,.envi');
-    setTimeout(function(){ if(b||(!grp&&pageNow()!==was)){ if(wide()) fold(true); else closeDrawer(); } },0); });
+    setTimeout(function(){ if(b||(!grp&&pageNow()!==was)){ if(!wide()) closeDrawer(); } },0); });
   if(scrim){ ['click','touchend'].forEach(function(t){ scrim.addEventListener(t,function(e){ e.preventDefault(); closeDrawer(); }); }); }
   document.addEventListener('keydown',function(e){ if(e.key==='Escape' && sb.classList.contains('open')) closeDrawer(); });
   var x0=null,y0=null;
@@ -11681,6 +11681,8 @@ select.btn,select.t,input.t{height:40px;padding:6px 12px}
 /* the page background in the light look: warm grey with fine vertical lines and a soft light edge on the left */
 html:not(.hm) body{background:repeating-linear-gradient(90deg,#ddd6cd 0 2px,#e7e2da 2px 3px),#e0dad0;color:var(--ink)}
 html:not(.hm) .app>main{background:linear-gradient(90deg,rgba(255,255,255,.5),rgba(255,255,255,.2) 130px,rgba(255,255,255,0) 340px) no-repeat}
+/* Results and Insights: the page sits on the page background, with room at the sides, so the text does not touch an edge */
+html:not(.hm) #resbox,html:not(.hm) #resbox2{background:transparent;box-shadow:none;border-radius:0;padding:8px clamp(12px,2.4vw,32px)}
 /* the foot of the menu is solid, so menu items never show through behind it */
 .sb .sbf{background:#100E13}
 </style>
