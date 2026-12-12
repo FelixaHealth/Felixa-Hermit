@@ -27,7 +27,7 @@ const APP = path.join(__dirname, '..'), PORT = 19000 + Math.floor(Math.random() 
   await cx.close();
   // 2. access code, then the session ends: Login opens the code form (no #account)
   ({ cx, pg } = await open({ in: true, you: null })); await ended(pg);
-  ok(await label(pg) === 'Login', 'session ended: the row says Login'); await pg.click('#sbf-login'); await pg.waitForTimeout(1000);
+  ok(await label(pg) === 'Logout', 'session ended: the row still says Logout'); await pg.click('#sbf-login'); await pg.waitForTimeout(1000);
   ok(pg.url().endsWith('/login.html'), 'an access-code user lands on the code form: ' + pg.url()); await cx.close();
   // 3. a member (e-mail), then the session ends: Login opens the account form
   ({ cx, pg } = await open({ in: true, you: 'a@example.com' })); await ended(pg);
@@ -58,8 +58,8 @@ const APP = path.join(__dirname, '..'), PORT = 19000 + Math.floor(Math.random() 
     await pg.waitForTimeout(800);
     if (linked) { ok(await label(pg) === 'Logout', 'a device set up for an organisation: the row says Logout');
       await pg.click('#sbf-login'); await pg.waitForTimeout(500);
-      ok((await pg.evaluate(() => window.__calls.join())) === 'signOut' && await label(pg) === 'Login', 'Logout makes the device leave the organisation, and the row then says Login'); }
-    else { ok(await label(pg) === 'Login', 'a device not set up: the row says Login');
+      ok((await pg.evaluate(() => window.__calls.join())) === 'signOut' && await label(pg) === 'Logout', 'Logout makes the device leave the organisation, and the row still says Logout'); }
+    else { ok(await label(pg) === 'Logout', 'a device not set up: the row says Logout');
       await pg.click('#sbf-login'); await pg.waitForTimeout(500);
       ok((await pg.evaluate(() => window.__calls.join())) === 'setup', 'Login opens the set-up screen'); }
     await cx.close();
@@ -67,7 +67,7 @@ const APP = path.join(__dirname, '..'), PORT = 19000 + Math.floor(Math.random() 
   // 6. the Help row is gone
   { const cx = await b.newContext({ serviceWorkers: 'block', viewport: { width: 1400, height: 900 } }), pg = await cx.newPage();
     await pg.goto(`http://127.0.0.1:${PORT}/index.html`); await pg.waitForTimeout(1200);
-    ok(await pg.evaluate(() => !document.getElementById('sbf-help') && [...document.querySelectorAll('.sbf-in .sbf-l')].filter(e => e.offsetParent).map(e => e.textContent).join() === 'Settings,Dark mode,Login'), 'the footer rows are Settings, Dark mode, Login (no Help)'); await cx.close(); }
+    ok(await pg.evaluate(() => !document.getElementById('sbf-help') && [...document.querySelectorAll('.sbf-in .sbf-l')].filter(e => e.offsetParent).map(e => e.textContent).join() === 'Dark mode,Logout'), 'the footer rows are Dark mode and Logout (Settings sits under Live)'); await cx.close(); }
   ok(errs.length === 0, 'no script errors: ' + errs.join(' | '));
   console.log(JSON.stringify({ ok: bad.length === 0, failed: bad })); await b.close(); srv.kill(); process.exit(bad.length ? 1 : 0);
 })();

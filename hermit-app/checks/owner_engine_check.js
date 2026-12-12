@@ -99,9 +99,9 @@ async function open(opts = {}) {      // a fresh device; opts.org = a device tha
 }
 const gom = async (p, withMaster = true) => { await p.goto(APP + (withMaster ? '/?master=' + encodeURIComponent(MASTER) : '/')); await p.waitForTimeout(1500); };
 const shot = (p, name) => p.screenshot({ path: path.join(SHOTS, name + '.png') });
-const side = async p => { if (!(await p.locator('#sbf-set').isVisible())) { await p.click('#menubtn'); await p.waitForTimeout(400); } };
-const menuItems = async p => { await side(p); await p.click('#sbf-set'); return p.evaluate(() => [...document.querySelectorAll('.sbm .sbm-i')].map(b => b.textContent.trim())); };
-const clickMenu = async (p, name) => { await side(p); await p.click('#sbf-set'); await p.getByRole('menuitem', { name }).click(); };
+const side = async p => { if (!(await p.locator('#sx2-set').isVisible())) { await p.click('#menubtn'); await p.waitForTimeout(400); } };
+const menuItems = async p => { await side(p); await p.click('#sx2-set'); return p.evaluate(() => [...document.querySelectorAll('.sbm .sbm-i')].map(b => b.textContent.trim())); };
+const clickMenu = async (p, name) => { await side(p); await p.click('#sx2-set'); await p.getByRole('menuitem', { name }).click(); };
 const dtext = (p, id) => p.evaluate(i => { const d = document.getElementById(i); return d ? d.innerText : ''; }, id);
 async function openEngine(p) { await clickMenu(p, 'Engine'); await p.locator('dialog#oe-d[open]').waitFor(); await p.waitForTimeout(700); }
 async function unlock(p) { const pop = p.waitForEvent('popup'); await p.getByRole('button', { name: 'Unlock as owner' }).click(); const w = await pop; await w.waitForLoadState('load').catch(() => {}); await w.waitForTimeout(900); return w; }

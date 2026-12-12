@@ -86,7 +86,7 @@ async function pmAnalyse(p) { await p.evaluate(() => show('pmap')); await p.wait
 const claudeCalls = p => p.evaluate(() => (window.__calls || []).length);
 const engOpen = p => p.evaluate(() => { const d = document.getElementById('eng-d'); return !!d && d.open; });
 const engText = p => p.evaluate(() => { const d = document.getElementById('eng-d'); return { title: document.getElementById('eng-t').textContent, plan: (document.getElementById('eng-msg') || {}).textContent || null, visible: [...d.querySelectorAll('form > *')].filter(e => !e.hidden).map(e => e.textContent).join(' | ') }; });
-async function openSettings(p) { await p.click('#sbf-set'); await p.getByRole('menuitem', { name: 'Licence' }).click(); await p.locator('dialog#lc-set[open]').waitFor(); }
+async function openSettings(p) { await p.click('#sx2-set'); await p.getByRole('menuitem', { name: 'Licence' }).click(); await p.locator('dialog#lc-set[open]').waitFor(); }
 const readerRow = p => p.evaluate(() => { const dts = [...document.querySelectorAll('dialog#lc-set dt')], i = dts.findIndex(x => x.textContent === 'Reader'); return i < 0 ? null : dts[i].nextElementSibling.textContent; });
 const settingsText = p => p.evaluate(() => document.querySelector('dialog#lc-set').innerText);
 const addTeachBox = p => p.evaluate(() => { const w = document.createElement('div'); w.id = 'pt-app-w'; w.innerHTML = '<label><input type="checkbox" id="pt-app"> Read with my Claude login</label>'; document.getElementById('pm-teach').parentNode.appendChild(w); });
