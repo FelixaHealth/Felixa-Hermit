@@ -14,16 +14,16 @@ async function run(prod, bad, errs, posts) {
   await pg.goto(`http://127.0.0.1:${PORT}/index.html`); await pg.waitForTimeout(1500); await pg.evaluate(() => { const w = document.getElementById('welcome'); if (w) w.remove(); });
   return { b, pg };
 }
-const open = async pg => { await pg.locator('#cm-fold').click(); await pg.locator('#cm-items .nv', { hasText: 'Overview' }).click(); await pg.waitForTimeout(400); };
+const open = async pg => { await pg.locator('#cm-fold').click(); await pg.waitForTimeout(400); };
 (async () => {
   const srv = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: APP, stdio: 'ignore' }); await new Promise(r => setTimeout(r, 900));
   const bad = [], errs = [], posts = []; const ok = (c, w) => { if (!c) bad.push(w); };
   // 1. no Phantom
   let { b, pg } = await run({ hermit: true, phantom: false, requested: { hermit: false, phantom: false } }, bad, errs, posts);
   ok(await pg.locator('#cm-fold').isVisible() && !await pg.evaluate(() => !!document.getElementById('ph-tabs')), 'the Community group shows without any result, and there is no tab bar');
-  ok(await pg.evaluate(() => { const a = document.querySelector('.sb .nv.nvplus'), c = document.getElementById('cm-fold'); return a.nextElementSibling === c; }), 'it sits directly under Analysis');
+  ok(await pg.evaluate(() => { const a = document.querySelector('.sb .nv.nvplus'), c = document.getElementById('cm-fold'); return a.nextElementSibling === c.parentNode; }), 'it sits directly under Analysis');
   ok(await pg.locator('#cm-fold').evaluate(e => e.classList.contains('ph-pale') && +getComputedStyle(e).opacity < 0.6), 'the group is pale without Phantom');
-  ok((await pg.locator('#lv-fold').isVisible()) && (await pg.locator('#rp-fold').isVisible()) && (await pg.locator('#ap-fold').isVisible()) && /Reports/.test(await pg.locator('#rp-fold').textContent()), 'Live, Reports and Appendix are still there');
+  ok((await pg.locator('#lv-fold').isVisible()) && (await pg.locator('#rp-fold').isVisible()) && (await pg.locator('#ap-fold').isVisible()) && /Escalation/.test(await pg.locator('#rp-fold').textContent()), 'Live, Escalation and Help are still there');
   await open(pg);
   ok(await pg.locator('#ph-gate').isVisible() && await pg.locator('#ph-frame').isHidden(), 'an item opens the request page, not the frame');
   ok(await pg.locator('#ph-gate img').count() === 0 && !/Phantom/.test(await pg.locator('#ph-gate').textContent()), 'no logo and no Phantom name on it');

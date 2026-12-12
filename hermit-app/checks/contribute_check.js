@@ -100,8 +100,8 @@ async function seed(page, msgs) { await page.evaluate(m => { setPatternResult(JS
 const visible = (page, sel) => page.locator(sel).isVisible();
 const shot = (page, name, sel) => (sel ? page.locator(sel).first() : page).screenshot({ path: path.join(SHOTS, name + '.png'), fullPage: false });
 async function openSettings(page) {      // on a phone the side menu is closed until the Menu button is tapped
-  if (!(await page.locator('#sbf-set').isVisible())) { await page.click('#menubtn'); await page.waitForTimeout(400); }
-  await page.click('#sbf-set'); await page.getByRole('menuitem', { name: 'Sharing for training' }).click();
+  if (!(await page.locator('#sx2-set').isVisible())) { await page.click('#menubtn'); await page.waitForTimeout(400); }
+  await page.click('#sx2-set'); await page.getByRole('menuitem', { name: 'Sharing for training' }).click();
 }
 async function agree(page) { await go(page, '/?master=' + encodeURIComponent(MASTER)); await pass(page); await page.waitForSelector('dialog#cb-consent[open]'); await page.click('text=Yes, I agree'); await page.waitForFunction(() => !document.querySelector('dialog#cb-consent')); }
 
@@ -117,7 +117,7 @@ async function agree(page) { await go(page, '/?master=' + encodeURIComponent(MAS
     ok(!(await p.locator('#cb-consent, #cb-set').count()), 'feature windows exist');
     ok(!(await visible(p, '#pm-share')), 'share card visible');
     eq(M.log.length, 0, 'master was called'); eq(await p.evaluate(() => localStorage.getItem('hermit.contrib')), null, 'something stored');
-    await p.click('#sbf-set'); ok(!(await p.getByRole('menuitem', { name: 'Sharing for training' }).count()), 'menu item shown');
+    await p.click('#sx2-set'); ok(!(await p.getByRole('menuitem', { name: 'Sharing for training' }).count()), 'menu item shown');
     eq(p.errors, [], 'page errors'); await p.ctx.close(); app.csp = MASTER;
   });
 

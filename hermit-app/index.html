@@ -3618,7 +3618,7 @@ section#ov-chart,section#ov-chart *{--ink:var(--fx3);--ink2:var(--fx2);--ink3:va
 @media(pointer:coarse){.hx-go{min-height:44px}}
 @media print{.hx-go{display:none}}
 
-/* Deciphier: after you install */
+/* Decipher: after you install */
 #deciphier .dec-st{margin:8px 0 0;padding-left:22px;font-size:17px;line-height:1.85}
 #deciphier .dec-st li{padding-left:2px}
 #deciphier .dec-st code{background:#f1f3f5;border-radius:5px;padding:1px 6px;font-size:14.5px}
@@ -3938,7 +3938,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
   <button class="nv" data-s="man-run" data-title="Running an analysis"><i class="dot d-s1"></i>Running an Analysis</button>
   <button class="nv" data-s="man-chat" data-title="Felixa Chat"><i class="dot d-s1"></i>Felixa Chat</button>
   <button class="nv" data-s="bpt" data-title="Behaviour Patterns"><i class="dot d-s3"></i>Behaviour Patterns</button>
-  <button class="nv" data-s="deciphier" data-title="Deciphier"><i class="dot d-s1"></i>Deciphier</button>
+  <button class="nv" data-s="deciphier" data-title="Decipher"><i class="dot d-s1"></i>Decipher</button>
   <button class="nv nvfold" id="mn-fold" type="button" aria-expanded="false" aria-controls="mn-items"><i class="dot d-s1"></i>Manuals<span class="chev" aria-hidden="true">&#9656;</span></button>
   <div id="mn-items" class="nvsub hide">
     <button class="nv" data-s="man-fem" data-title="Manual: FEM"><i class="dot d-s1"></i>Escalation (FEM)</button>
@@ -4530,19 +4530,19 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
 </section>
 
 <section id="deciphier" class="hide">
-  <div class="top"><h1>Deciphier</h1><span class="badge">Appendix</span></div>
+  <div class="top"><h1>Decipher</h1><span class="badge">Appendix</span></div>
   <div class="card dec-card">
-    <p class="muted" style="margin:0 0 12px">Deciphier is a small helper that copies your Mac's Messages database to the Desktop, so you can drag it into Hermit.</p>
+    <p class="muted" style="margin:0 0 12px">Decipher is a small helper that copies your Mac's Messages database to the Desktop, so you can drag it into Hermit.</p>
     <div class="man-fig" id="dec-f1"></div>
     <dl class="dec-l">
       <dt>Runs on</dt><dd>Your Mac. It makes no outside calls.</dd>
       <dt>What it does</dt><dd>It only copies <code>chat.db</code> to the Desktop and asks Felixa whether your licence is valid. It sends none of your messages anywhere, and Hermit keeps nothing from a chat.</dd>
-      <dt>What you need</dt><dd>A Mac. Terminal needs Full Disk Access. You turn it on once in System Settings, right after you install (steps below). If macOS says no, Deciphier opens the setting: turn on Terminal, quit Terminal with Command and Q, then open Deciphier again.</dd>
-      <dt>Where to get it</dt><dd>In Sources, choose Scrape, then Decipher Lab (Apple Messages). The wizard saves <code>Deciphier.zip</code> where downloads are allowed. Anywhere else, copy and paste this one line into Terminal instead: <code>cp ~/Library/Messages/chat.db ~/Desktop/</code></dd>
+      <dt>What you need</dt><dd>A Mac. Terminal needs Full Disk Access. You turn it on once in System Settings, right after you install (steps below). If macOS says no, Decipher opens the setting: turn on Terminal, quit Terminal with Command and Q, then open Decipher again.</dd>
+      <dt>Where to get it</dt><dd>In Sources, choose Scrape, then Decipher Lab (Apple Messages). The wizard saves <code>Decipher.zip</code> where downloads are allowed. Anywhere else, copy and paste this one line into Terminal instead: <code>cp ~/Library/Messages/chat.db ~/Desktop/</code></dd>
       <dt>Privacy</dt><dd>The copy holds all your Messages, not one chat, and stays on the Desktop until you delete it. Delete <code>chat.db</code> after you load your chat.</dd>
     </dl>
     <h3 class="dec-h" id="dec-set-h">After you install: Settings</h3>
-    <p class="muted" style="margin:0 0 4px">Do this once, right after you open Deciphier for the first time. It takes about a minute.</p>
+    <p class="muted" style="margin:0 0 4px">Do this once, right after you open Decipher for the first time. It takes about a minute.</p>
     <div class="man-fig" id="dec-f4"></div>
     <div class="man-fig" id="dec-f5"></div>
     <ol class="dec-st">
@@ -4550,9 +4550,9 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
       <li>Click <b>Privacy &amp; Security</b>, then <b>Full Disk Access</b>.</li>
       <li>Find <b>Terminal</b> and turn it on. Missing from the list? Press <b>+</b>, open <b>Applications</b> then <b>Utilities</b>, choose <b>Terminal</b> and press <b>Open</b>.</li>
       <li>Quit Terminal: press <kbd>&#8984;</kbd> <kbd>Q</kbd>. macOS applies the change when Terminal starts again.</li>
-      <li>Open <b>Deciphier</b> again. A window says <b>Done</b>, and <code>chat.db</code> sits on your Desktop.</li>
+      <li>Open <b>Decipher</b> again. A window says <b>Done</b>, and <code>chat.db</code> sits on your Desktop.</li>
     </ol>
-    <p class="small muted" style="margin:10px 0 0">If macOS blocks Deciphier itself, stay in <b>Privacy &amp; Security</b>, scroll to <b>Security</b> and press <b>Open Anyway</b> next to Deciphier. Then open it again.</p>
+    <p class="small muted" style="margin:10px 0 0">If macOS blocks Decipher itself, stay in <b>Privacy &amp; Security</b>, scroll to <b>Security</b> and press <b>Open Anyway</b> next to Decipher. Then open it again.</p>
     <p style="margin:12px 0 0"><button type="button" class="btn" id="dec-fda" hidden>Open Full Disk Access</button><span class="small muted" id="dec-fda-n" hidden> Opens the right page on your Mac. If nothing opens, follow steps 1 and 2.</span></p>
     <h3 class="dec-h">If macOS says no</h3>
     <div class="man-fig" id="dec-f2"></div>
@@ -4681,9 +4681,9 @@ const MANFIG={
  runsens:()=>{ let b='<path d="M30 52H690" stroke="'+MF.line+'" stroke-width="3" stroke-linecap="round"/>'; [['Strict',60,'Flags earlier|More alerts'],['Normal',360,'Balanced'],['Relaxed',660,'Flags later|Fewer alerts|Needs a reason']].forEach((p,i)=>{ b+='<circle cx="'+p[1]+'" cy="52" r="9" fill="'+(i===1?MF.ink:'var(--card)')+'" stroke="'+MF.ink+'" stroke-width="2"/>'+mfT(p[1],28,p[0],{sz:13,fw:600})+mfT(p[1],82,p[2],{sz:11,c:MF.ink2}); }); return mfSvg(720,126,b,'A scale from Strict, which flags earlier with more alerts, through Normal, which is balanced, to Relaxed, which flags later with fewer alerts and needs a reason.'); },
  runstore:()=>{ let b=mfBox(0,14,150,76,{})+mfT(75,48,'Your run',{sz:13,fw:600})+mfT(75,66,'settings + results',{sz:11,c:MF.ink2})+mfArr(158,52,238,52)+'<path d="M250 30h40l8 10h92a8 8 0 0 1 8 8v44a8 8 0 0 1-8 8H258a8 8 0 0 1-8-8z" fill="'+MF.fill+'" stroke="'+MF.ink+'" stroke-width="1.5"/>'+mfT(350,70,'A folder',{sz:13,fw:600})+mfBox(480,14,240,76,{d:1})+mfT(600,42,'Left out',{sz:12,fw:600})+mfT(600,62,'chat text, quotes, names',{sz:11.5,c:MF.ink2})+mfArr(412,52,474,52).replace('marker-end="url(#mfa)"','stroke-dasharray="4 3" marker-end="url(#mfa)"'); return mfSvg(720,104,b,'A run goes into a folder with its settings and results. Chat text, quotes and names are left out.'); },
  chatflow:()=>mfSteps([['1','Open','press the|button'],['2','Tick','the box'],['3','Ask','type or press|a button'],['4','Read','the answer']],'Four steps of Felixa Chat: open it, tick the box, ask, read the answer.',null),
- decflow:()=>mfSteps([['1','Deciphier','opens on|your Mac'],['2','Copy','chat.db to|the Desktop'],['3','Drag','the file into|Hermit'],['4','Analyse','pick the chat'],['5','Delete','chat.db|from the Desktop']],'Five steps: open Deciphier, it copies chat.db to the Desktop, drag the file into Hermit, analyse the chat, delete chat.db.',null),
+ decflow:()=>mfSteps([['1','Decipher','opens on|your Mac'],['2','Copy','chat.db to|the Desktop'],['3','Drag','the file into|Hermit'],['4','Analyse','pick the chat'],['5','Delete','chat.db|from the Desktop']],'Five steps: open Decipher, it copies chat.db to the Desktop, drag the file into Hermit, analyse the chat, delete chat.db.',null),
 
- decset:()=>mfSteps([['1','Open','System|Settings'],['2','Choose','Privacy &|Security'],['3','Turn on','Terminal in|Full Disk Access'],['4','Quit','Terminal|Command + Q'],['5','Open','Deciphier|again']],'After you install: open System Settings, choose Privacy and Security, turn on Terminal in Full Disk Access, quit Terminal with Command and Q, then open Deciphier again.',2),
+ decset:()=>mfSteps([['1','Open','System|Settings'],['2','Choose','Privacy &|Security'],['3','Turn on','Terminal in|Full Disk Access'],['4','Quit','Terminal|Command + Q'],['5','Open','Decipher|again']],'After you install: open System Settings, choose Privacy and Security, turn on Terminal in Full Disk Access, quit Terminal with Command and Q, then open Decipher again.',2),
  decscr:()=>{ let b=mfBox(80,4,560,168,{f:'var(--card)'})+'<path d="M80 34H640" stroke="'+MF.line+'"/><circle cx="98" cy="19" r="4.5" fill="'+MF.line+'"/><circle cx="114" cy="19" r="4.5" fill="'+MF.line+'"/><circle cx="130" cy="19" r="4.5" fill="'+MF.line+'"/>'+mfT(360,23,'System Settings',{sz:11,c:MF.ink2});
   [['Wi-Fi',44,0],['Privacy & Security',74,1],['Desktop & Dock',104,0]].forEach(r=>{ b+=mfBox(90,r[1],150,26,{f:r[2]?MF.ink:MF.fill,s:r[2]?MF.ink:MF.line})+mfT(165,r[1]+17,r[0],{sz:11.5,fw:r[2]?600:400,c:r[2]?'var(--card)':MF.ink}); });
   b+='<path d="M252 36V172" stroke="'+MF.line+'"/>'+mfT(272,60,'Full Disk Access',{sz:13,fw:600,an:'start'});
@@ -4691,7 +4691,7 @@ const MANFIG={
   b+=mfBox(272,118,352,38,{})+mfT(292,142,'Other app',{sz:12.5,an:'start',c:MF.ink2})+'<rect x="568" y="127" width="40" height="20" rx="10" fill="'+MF.fill+'" stroke="'+MF.line+'" stroke-width="1.5"/><circle cx="578" cy="137" r="8" fill="var(--card)" stroke="'+MF.line+'"/>';
   b+=mfT(680,62,'Turn on|Terminal',{sz:11.5,fw:600})+mfArr(664,91,632,91);
   return mfSvg(720,176,b,'The Full Disk Access page in System Settings. Terminal is listed with its switch turned on. Another app below it stays off.'); },
- decperm:()=>mfSteps([['1','macOS','says no'],['2','Deciphier','opens the|setting'],['3','Turn on','Terminal'],['4','Quit','Terminal|Command + Q'],['5','Open','Deciphier|again']],'If macOS says no: Deciphier opens the setting, you turn on Terminal, quit Terminal with Command and Q, then open Deciphier again.',null),
+ decperm:()=>mfSteps([['1','macOS','says no'],['2','Decipher','opens the|setting'],['3','Turn on','Terminal'],['4','Quit','Terminal|Command + Q'],['5','Open','Decipher|again']],'If macOS says no: Decipher opens the setting, you turn on Terminal, quit Terminal with Command and Q, then open Decipher again.',null),
  decpriv:()=>{ let b=mfBox(0,4,330,92,{})+mfT(165,24,'Your Mac',{sz:13,fw:600})+mfBox(16,36,130,48,{f:'var(--card)'})+mfT(81,56,'Messages',{sz:12})+mfT(81,71,'all chats',{sz:10.5,c:MF.ink2})+mfArr(150,60,184,60)+mfBox(188,36,126,48,{f:'var(--card)'})+mfT(251,56,'Desktop copy',{sz:12})+mfT(251,71,'chat.db',{sz:10.5,c:MF.ink2})+mfBox(420,4,300,92,{d:1})+mfT(570,40,'Outside your Mac',{sz:13,fw:600})+mfT(570,60,'nothing is sent',{sz:11.5,c:MF.ink2})+mfT(570,76,'Hermit keeps nothing',{sz:11.5,c:MF.ink2})+'<path d="M334 50H414" stroke="'+MF.ink2+'" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M366 40l16 20M382 40l-16 20" stroke="'+MF.ink+'" stroke-width="2" stroke-linecap="round"/>'; return mfSvg(720,102,b,'Your Messages and the Desktop copy stay on your Mac. Nothing is sent outside it, and Hermit keeps nothing from a chat.'); },
  chatans:()=>{ const r=[['About a pattern','what it means and what to check'],['About a level','why a stage was or was not lowered'],['Where to start','High Risk first, then the strongest flags']]; let b=''; r.forEach((q,i)=>{ const y=4+i*52; b+=mfBox(0,y,250,42)+mfT(125,y+26,q[0],{sz:13,fw:600})+mfArr(256,y+21,324,y+21)+mfBox(330,y,390,42,{f:'var(--card)'})+mfT(525,y+26,q[1],{sz:12.5}); }); return mfSvg(720,162,b,'Three kinds of question and what Felixa answers: a pattern, what it means; a level, why a stage was or was not lowered; where to start, High Risk first and then the strongest flags.'); }
 };
@@ -7719,13 +7719,13 @@ show('radar');
   }
   setInterval(()=>{ if(!document.getElementById('flow').classList.contains('hide')) sync(); },4000);
   /* ---- deciphier: one-click helper that copies the Messages database to the Desktop ---- */
-  const Deciphier=(()=>{
+  const Decipher=(()=>{
     const SCRIPT=[
       '#!/bin/bash',
-      '# Deciphier: makes a copy of your Messages database on the Desktop so Felixa Hermit can read it.',
+      '# Decipher: makes a copy of your Messages database on the Desktop so Felixa Hermit can read it.',
       '# It only copies. It does not send anything anywhere.',
       'clear',
-      'echo "Deciphier"',
+      'echo "Decipher"',
       'echo',
       'SRC="$HOME/Library/Messages/chat.db"',
       'DST="$HOME/Desktop/chat.db"',
@@ -7740,7 +7740,7 @@ show('radar');
       '  echo "macOS said no. One quick fix:"',
       '  echo "1. Turn on Terminal in Full Disk Access (the window that opens)."',
       '  echo "2. Quit Terminal (Command + Q)."',
-      '  echo "3. Open Deciphier again."',
+      '  echo "3. Open Decipher again."',
       '  open "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"',
       'fi',
       'echo',
@@ -7760,7 +7760,7 @@ show('radar');
       p+=C; v.setUint32(p,0x06054b50,true); v.setUint16(p+8,1,true); v.setUint16(p+10,1,true); v.setUint32(p+12,C,true); v.setUint32(p+16,L+d.length,true);
       return out;
     }
-    const file=()=>zip('Deciphier.command',SCRIPT,0o100755);
+    const file=()=>zip('Decipher.command',SCRIPT,0o100755);
     return {SCRIPT,zip,file};
   })();
   /* Decipher Lab as a guided wizard: one thing on each screen, one big button */
@@ -7769,18 +7769,18 @@ show('radar');
     const CMD='cp ~/Library/Messages/chat.db ~/Desktop/';
     const SEQ={A:['A1','A2','3'],B:['1','2','3']};
     const dots=n=>`<div class="wz-dots" aria-label="Step ${n} of 3">${[1,2,3].map(i=>`<i class="${i<n?'done':i===n?'on':''}"></i>`).join('')}</div>`;
-    const big=(t,b)=>{ const n=SEQ[path].indexOf(cur)+1; return `${dots(n)}<div class="wz-h">Step ${n} of 3</div><div class="wz-t">${t}</div>${b}<div class="wz-link"><a href="#" id="wz-alt">${path==='B'?'Want one double-click next time? Get Deciphier':'Prefer to copy and paste it yourself?'}</a></div>`; };
+    const big=(t,b)=>{ const n=SEQ[path].indexOf(cur)+1; return `${dots(n)}<div class="wz-h">Step ${n} of 3</div><div class="wz-t">${t}</div>${b}<div class="wz-link"><a href="#" id="wz-alt">${path==='B'?'Want one double-click next time? Get Decipher':'Prefer to copy and paste it yourself?'}</a></div>`; };
     const decOK=()=>{ const L=window.HermitLicense; return !(L&&L.paid)||L.paid(); };
     const key=k=>`<span class="wz-key">${k}</span>`;
     const go=(id,label)=>`<div class="so-act" style="justify-content:flex-start"><button class="so-btn pri wz-go" id="${id}">${label}</button></div>`;
     const screens={
-      S:()=>`<div class="wz-t">Get your chat into Felixa Hermit</div><div class="wz-p dim" style="margin-top:-8px">Pick one. Both take about a minute.</div><button class="wz-card" id="wz-a"${decOK()?'':' aria-disabled="true" style="opacity:.6"'}><b>Get Deciphier</b><span>${decOK()?'One small download. Next time it is one double-click.':'A separate app: $19.99 USD one time, or free with Hermit. The by-hand way below is open now.'}</span><em>${decOK()?'Easiest':'$19.99'}</em></button><button class="wz-card" id="wz-b"><b>Do it by hand</b><span>Three short steps. Nothing to download.</span></button>`,
-      A1:()=>big('Get Deciphier',`<div class="wz-p">Press the button. The Decipher page opens in a new tab. Press <b>Install</b> there and follow its steps.</div><div class="wz-p dim">Deciphier is its own Mac app: $19.99 USD one time, or free with Hermit. It does not download from Hermit.</div>${go('wz-dl','Get Deciphier ($19.99 USD)')}<div class="wz-p" id="wz-after" style="display:none">&#10003; Saved to your Downloads.</div><div class="so-act" id="wz-nx" style="display:none;justify-content:flex-start"><button class="so-btn pri wz-go" id="wz-next">I have it &rarr;</button></div>`),
+      S:()=>`<div class="wz-t">Get your chat into Felixa Hermit</div><div class="wz-p dim" style="margin-top:-8px">Pick one. Both take about a minute.</div><button class="wz-card" id="wz-a"${decOK()?'':' aria-disabled="true" style="opacity:.6"'}><b>Get Decipher</b><span>${decOK()?'One small download. Next time it is one double-click.':'A separate app: $19.99 USD one time, or free with Hermit. The by-hand way below is open now.'}</span><em>${decOK()?'Easiest':'$19.99'}</em></button><button class="wz-card" id="wz-b"><b>Do it by hand</b><span>Three short steps. Nothing to download.</span></button>`,
+      A1:()=>big('Get Decipher',`<div class="wz-p">Press the button. The Decipher page opens in a new tab. Press <b>Install</b> there and follow its steps.</div><div class="wz-p dim">Decipher is its own Mac app: $19.99 USD one time, or free with Hermit. It does not download from Hermit.</div>${go('wz-dl','Get Decipher ($19.99 USD)')}<div class="wz-p" id="wz-after" style="display:none">&#10003; Saved to your Downloads.</div><div class="so-act" id="wz-nx" style="display:none;justify-content:flex-start"><button class="so-btn pri wz-go" id="wz-next">I have it &rarr;</button></div>`),
       A2:()=>big('Use Decipher',`<ol class="wz-fix"><li>Install <b>Felixa Decipher</b> from the DMG and open it. The page walks you through it.</li><li>In Decipher press <b>Connect Messages</b>, choose a chat and press <b>Download JSON</b>.</li></ol><div class="wz-p dim">Decipher saves a file. You drop that file into Hermit next.</div>${go('wz-next','I saved the file &rarr;')}`),
       1:()=>big('Open Terminal',`<div class="wz-row">${key('&#8984;')}<b>+</b>${key('Space')}</div><div class="wz-p">Press both keys. Type <b>Terminal</b>. Press <b>Return</b>.</div><div class="wz-p dim">A white or black box with text opens. That is Terminal.</div>${go('wz-next','I opened Terminal &rarr;')}`),
       2:()=>big('Copy the magic line',`<div class="so-code wz-code" id="dl-cmd">${CMD}</div>${go('wz-copy','Copy it')}<div class="wz-p" id="wz-after" style="display:none">Now click inside Terminal. Press ${key('&#8984;')} <b>+</b> ${key('V')}. Then press <b>Return</b>.</div><div class="so-act" id="wz-nx" style="display:none;justify-content:flex-start"><button class="so-btn pri wz-go" id="wz-next">I pressed Return &rarr;</button></div><div class="wz-link"><a href="#" id="wz-fix">Terminal says &ldquo;Operation not permitted&rdquo;</a></div>`),
       3:()=>big('Drag the file in',(path==='A'?`<div class="wz-p">Find the <b>JSON</b> file that Decipher saved. Drag it into the box.</div>`:`<div class="wz-p">Find <b>chat.db</b> on your Desktop. Drag it into the box.</div>`)+fileZone('Drop chat.db here','Or a Decipher Lab export (JSON or CSV)','dl',rep)),
-      F:()=>`<div class="wz-h">Quick fix, 4 taps</div><div class="wz-t">Let Terminal in</div><ol class="wz-fix"><li>Open <b>System Settings</b>, then <b>Privacy &amp; Security</b>, then <b>Full Disk Access</b>.</li><li>Turn on <b>Terminal</b>.</li><li>Quit Terminal: ${key('&#8984;')} <b>+</b> ${key('Q')}. Open it again.</li><li>Go back and ${path==='A'?'open Deciphier again':'copy the line and paste it again'}.</li></ol>${go('wz-back','I did it, go back &rarr;')}`
+      F:()=>`<div class="wz-h">Quick fix, 4 taps</div><div class="wz-t">Let Terminal in</div><ol class="wz-fix"><li>Open <b>System Settings</b>, then <b>Privacy &amp; Security</b>, then <b>Full Disk Access</b>.</li><li>Turn on <b>Terminal</b>.</li><li>Quit Terminal: ${key('&#8984;')} <b>+</b> ${key('Q')}. Open it again.</li><li>Go back and ${path==='A'?'open Decipher again':'copy the line and paste it again'}.</li></ol>${go('wz-back','I did it, go back &rarr;')}`
     };
     const paint=()=>{ $('so-mb').innerHTML=screens[cur](); bind(); };
     const nxt=()=>{ const q=SEQ[path]; cur=q[q.indexOf(cur)+1]; paint(); };
@@ -7789,7 +7789,7 @@ show('radar');
       if($('wz-next')) $('wz-next').onclick=nxt;
       if($('wz-back')) $('wz-back').onclick=()=>{ cur=path==='A'?'A2':'2'; paint(); };
       if($('wz-fix')) $('wz-fix').onclick=e=>{ e.preventDefault(); cur='F'; paint(); };
-      if($('wz-dl')) $('wz-dl').onclick=()=>{ window.open('https://www.felixahealth.com/hermit/deciphier/','_blank','noopener'); $('wz-after').style.display='block'; $('wz-after').textContent='Opened the Deciphier page in a new tab.'; $('wz-nx').style.display='flex'; };
+      if($('wz-dl')) $('wz-dl').onclick=()=>{ window.open('https://www.felixahealth.com/hermit/deciphier/','_blank','noopener'); $('wz-after').style.display='block'; $('wz-after').textContent='Opened the Decipher page in a new tab.'; $('wz-nx').style.display='flex'; };
       if($('wz-copy')) $('wz-copy').onclick=async()=>{ const b=$('wz-copy'); try{ await navigator.clipboard.writeText(CMD); b.textContent='Copied ✓'; }catch(e){ b.textContent='Select the line and copy it'; } $('wz-after').style.display='block'; $('wz-nx').style.display='flex'; };
       if(cur==='3'){ bindZone('dl',S.find(x=>x.id===rep)); }
     };
@@ -8019,7 +8019,7 @@ show('radar');
     discord:['VibeCheck Bot V2','Add the bot to a server you manage. Hermit then reads the messages of the channels you choose. You confirm before anything is saved or removed.',['Press <b>Add VibeCheck Bot V2 to your server</b>. Discord opens in a new tab.','Choose the server there, press <b>Continue</b>, come back and press <b>I added it</b>.','Choose the channels and confirm. Messages start to arrive.']],
     text:['Text','Reads a chat file you already have: WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail or zip.',['Export the chat from its app.','Click the card and drop the file.','Done. It shows in Files.']],
     voice:['Voice','Turns a recording into text on this computer. The sound is not saved.',['Click the card and drop the recording.','Wait while it is turned into text.','Mark who spoke.']],
-    dl:['Decipher Lab','Reads one Apple Messages chat from your Mac. A copy of the Messages file goes to your Desktop, and Felixa Hermit reads only the one chat you pick. People become P1, P2, P3.',['<b>Open Terminal</b>: press <b>&#8984; + Space</b>, type <b>Terminal</b>, press <b>Return</b>.','Press <b>Copy it</b>, click in Terminal, press <b>&#8984; + V</b>, then <b>Return</b>.','Drag <b>chat.db</b> from your Desktop into the box. Pick the chat.'],'Want one double-click next time? Press <b>Get Deciphier</b> at the bottom of the card. If Terminal says &ldquo;Operation not permitted&rdquo;: System Settings &rsaquo; Privacy &amp; Security &rsaquo; Full Disk Access &rsaquo; turn on Terminal, quit and reopen it, then try again.'],
+    dl:['Decipher Lab','Reads one Apple Messages chat from your Mac. A copy of the Messages file goes to your Desktop, and Felixa Hermit reads only the one chat you pick. People become P1, P2, P3.',['<b>Open Terminal</b>: press <b>&#8984; + Space</b>, type <b>Terminal</b>, press <b>Return</b>.','Press <b>Copy it</b>, click in Terminal, press <b>&#8984; + V</b>, then <b>Return</b>.','Drag <b>chat.db</b> from your Desktop into the box. Pick the chat.'],'Want one double-click next time? Press <b>Get Decipher</b> at the bottom of the card. If Terminal says &ldquo;Operation not permitted&rdquo;: System Settings &rsaquo; Privacy &amp; Security &rsaquo; Full Disk Access &rsaquo; turn on Terminal, quit and reopen it, then try again.'],
     yt:['YouTube','Reads the public comments of one YouTube video. Needs a YouTube key. Felixa keeps it for your organisation.',['Click the card and paste the video link.','Press <b>Start</b>.','If it asks for a key, press <b>Keys</b> and ask Felixa once. When it is approved, everyone in your organisation can use it.']],
     rd:['Reddit','Reads the public comments of one Reddit thread. Needs a Reddit key. Felixa keeps it for your organisation.',['Click the card and paste the thread link.','Press <b>Start</b>.','If it asks for a key, press <b>Keys</b> and ask Felixa once. When it is approved, everyone in your organisation can use it.']],
     tw:['Twitch','Reads the public chat of a past Twitch broadcast. No key needed.',['Click the card and paste the video link.','Press <b>Start</b>.','Done. It shows in Files.']],
@@ -11401,7 +11401,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
 
   /* ---- options the master approves (docs/LICENSE_API.md, "Options (features)"): an option that is off is not offered ---- */
   var FKEYS=['analysis','upload','live','stage','escalation','toxic','deescalation','patternmap','results','predictive','tension','decipher','chat','teach'];
-  var FLAB={analysis:'New analysis',upload:'Upload chats and screenshots',live:'Live (Radar and live sources)',stage:'Hermit stage chart and Profiles',escalation:'Escalation (FEM)',toxic:'Toxic (TEM) and High Risk',deescalation:'De-escalation (DEM)',patternmap:'Pattern Map',results:'Results overview and Insights',predictive:'Predictive forecast',tension:'Tension signals',decipher:'Deciphier',chat:'Felixa Chat',teach:'Sharing for training'};
+  var FLAB={analysis:'New analysis',upload:'Upload chats and screenshots',live:'Live (Radar and live sources)',stage:'Hermit stage chart and Profiles',escalation:'Escalation (FEM)',toxic:'Toxic (TEM) and High Risk',deescalation:'De-escalation (DEM)',patternmap:'Pattern Map',results:'Results overview and Insights',predictive:'Predictive forecast',tension:'Tension signals',decipher:'Decipher',chat:'Felixa Chat',teach:'Sharing for training'};
   var FMSG='This option is not part of your plan. Ask the Felixa team.';
   /* ---- the reader the master assigned (docs/SETUP_GATE_API.md): claude_login | engine | engine_claude. A missing or unknown key = no limit, as before. ---- */
   var RKEYS={claude_login:1,engine:1,engine_claude:1}, ENGMSG='Reading chats is not available in this copy of Hermit. Open Hermit from the link in your approval e-mail, or contact us if you need help.';   /* no screen prints the reader (docs/REQUEST_OPTIONS_API.md rule 1) */
@@ -11821,6 +11821,85 @@ html.hm body #sbar .sbf .sbf-b#sbf-look::after,html body #sbar .sbf .sbf-b#sbf-l
  const v=document.getElementById('sbx-logo');
  if(v){ const toggle=()=>{ if(v.paused) v.play().catch(()=>{}); else v.pause(); }; v.addEventListener('click',toggle); v.tabIndex=0; v.setAttribute('role','button'); v.addEventListener('keydown',e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); toggle(); } });
    try{ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){ v.removeAttribute('autoplay'); v.pause(); } }catch(e){} }
+})();</script>
+<style id="sx2-css">
+/* Side menu, second pass (the joint Hermit + Phantom design). The menu is always black, in light and in dark pages; the Dark mode switch changes the pages only. */
+#sbar#sbar.sb{--sx-panel:#0c0b10;--sx-ink:#f5f4f1;--sx-muted:#b4b6c0;--sx-gold:#efc884;--sx-line:rgba(255,255,255,.09);--sx-hover:rgba(255,255,255,.055);--sx-active:#2b2419;--sx-field:rgba(255,255,255,.045);color-scheme:dark;background:linear-gradient(180deg,#121017,#09080c)!important}
+#sbar#sbar #cm-fold{--c:#74dcb5}#sbar#sbar #rp-fold{--c:#91bafa}#sbar#sbar #lv-fold{--c:#efc884}#sbar#sbar #ap-fold{--c:#c0b7e8}#sbar#sbar .nvplus{--c:#e6aaef}
+#sbar#sbar .sbx-head{background:#0c0b10}#sbar#sbar .sbf.sbf-in{background:#0a090d}
+#sbar [hidden]{display:none!important}
+#sbar #hm-fold,#sbar #hm-items,#sbar #sbf-set,#sbar #sbf-about,#sbar #sbf-inst,#sbar #sbf-instd{display:none!important}
+/* group rows: the title and the arrow are two controls */
+#sbar .sx2-gr{position:relative}
+#sbar#sbar .sx2-gr>.grpbtn.grpbtn{margin:5px 15px!important;width:calc(100% - 30px)!important}
+#sbar .sx2-chev{position:absolute;right:15px;top:5px;width:44px;height:36px;border:0;background:none;border-radius:9px;cursor:pointer;color:transparent;padding:0}
+#sbar .sx2-chev:hover{background:var(--sx-hover)}#sbar .sx2-chev:focus-visible,#sbar .sx2-set:focus-visible{outline:2px solid var(--sx-gold);outline-offset:-2px}
+@media (pointer:coarse),(max-width:900px){#sbar .sx2-chev{height:44px}}
+#sbar img.sx2-ic{width:34px;height:28px;object-fit:contain;flex:none;margin:0 -2px 0 -6px;filter:drop-shadow(0 1px 4px rgba(0,0,0,.55))}
+/* Settings and Help: icons at the left edge, no tree line */
+#sbar .sx2-set{display:flex;align-items:center;gap:12px;width:calc(100% - 30px);height:36px;margin:6px 15px 2px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--sx-ink);font:600 15px Arial,system-ui,sans-serif;text-align:left;cursor:pointer}
+#sbar .sx2-set:hover{background:var(--sx-hover)}#sbar .sx2-set svg{width:20px;height:20px;flex:none}
+html body #sbar #ap-items>.nv{width:calc(100% - 30px);margin:0 0 0 15px;padding:0 12px;gap:12px;height:34px;color:var(--sx-ink);font:400 15px Arial,system-ui,sans-serif}
+html body #sbar #ap-items>.nv::before{display:none}
+html body #sbar #ap-items>.nv.on{box-shadow:inset 3px 0 0 var(--sx-gold)}
+#sbar #ap-items>.nv .sx2-gi{width:22px;height:22px;flex:none;display:block;object-fit:contain}
+html body #sbar #ap-items>.nvfold .chev{margin-left:auto;margin-right:2px;width:6px;height:6px;border:solid var(--sx-muted);border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);display:block}html body #sbar #ap-items>.nvfold[aria-expanded=true] .chev{transform:rotate(45deg)}
+html body #sbar #ap-items>.nvsub{margin:0 0 2px 49px;padding:0 0 0 8px;border-left:1px solid var(--sx-line)}
+html body #sbar #ap-items>.nvsub>.nv{display:flex;align-items:center;height:30px;min-height:0;margin:0;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--sx-muted);font:400 13.5px Arial,system-ui,sans-serif;width:100%}
+html body #sbar #ap-items>.nvsub>.nv.on{background:var(--sx-active);color:var(--sx-gold)}
+#sbar .sbm{margin:2px 15px 6px;background:#17151d;border:1px solid var(--sx-line);border-radius:12px}
+/* the footer: Dark mode with its switch, then Logout */
+html body #sbar .sbf.sbf-in{padding:6px 15px 10px;gap:2px}
+html body #sbar .sbf .sbf-b#sbf-login{color:var(--sx-ink)}
+html body #sbar .sbf .sbf-b#sbf-look{color:var(--sx-ink)}
+/* a phone: a roomy drawer with big, even targets */
+@media (max-width:900px){#sbar#sbar.sb{width:min(86vw,340px);box-shadow:0 0 0 1px rgba(255,255,255,.06),0 24px 60px rgba(0,0,0,.6)}
+ #sbar .sbx-head{padding-top:calc(12px + env(safe-area-inset-top,0px))}#sbar .sbx-logo{width:96px;height:96px}
+ html body #sbar .sbf.sbf-in{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+ #sbar .sx2-set{height:44px}html body #sbar #ap-items>.nv{height:44px}html body #sbar #ap-items>.nvsub>.nv{height:40px}#sbar .sx2-chev{right:15px}}
+</style>
+<script id="sx2-js">(function(){ const sb=document.getElementById('sbar'); if(!sb) return;
+ const IMG={frog:'data:image/webp;base64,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',crab:'data:image/webp;base64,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',dial:'data:image/webp;base64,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'};
+ const SV=(d,c,w)=>'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="'+c+'" stroke-width="'+(w||1.65)+'" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
+ const GEAR='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.68 9.77L22.58 10.41L22.58 13.59L19.68 14.23L19.01 15.85L20.61 18.36L18.36 20.61L15.85 19.01L14.23 19.68L13.59 22.58L10.41 22.58L9.77 19.68L8.15 19.01L5.64 20.61L3.39 18.36L4.99 15.85L4.32 14.23L1.42 13.59L1.42 10.41L4.32 9.77L4.99 8.15L3.39 5.64L5.64 3.39L8.15 4.99L9.77 4.32L10.41 1.42L13.59 1.42L14.23 4.32L15.85 4.99L18.36 3.39L20.61 5.64L19.01 8.15Z M15.4 12a3.4 3.4 0 1 1-6.8 0a3.4 3.4 0 1 1 6.8 0Z" stroke="#efc884" stroke-width="1.65" fill="none" stroke-linejoin="round"/></svg>';
+ const ICON={ 'man-run':SV('<path d="M5 20V10M10 20V4M15 20v-7M20 20V8"/>','#c25dd0',1.9), 'man-chat':SV('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>','#efc884'), 'bpt':SV('<circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="8" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M8 7l8 1M7 8l4 8M17 10l-4 6"/>','#52d6a1'), 'mn-fold':SV('<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1zM12 6v14"/>','#b7a6ee') };
+ const bypass={}; const el=(t,c)=>{ const e=document.createElement(t); if(c) e.className=c; return e; };
+ const setIcon=(fold,src)=>{ const s=fold.querySelector('svg.wpic'); const i=el('img','sx2-ic'); i.src=src; i.alt=''; i.setAttribute('aria-hidden','true'); if(s) s.replaceWith(i); else if(!fold.querySelector('img.sx2-ic')) fold.prepend(i); };
+ const setLabel=(fold,txt)=>{ [...fold.childNodes].forEach(n=>{ if(n.nodeType===3&&n.textContent.trim()) n.textContent=txt; }); };
+ const alias=(fold,words)=>{ if(fold.querySelector('.sx2-al')) return; const a=el('span','sx2-al'); a.hidden=true; a.textContent=' '+words; fold.append(a); };
+ /* the title opens the landing page and opens the group; the arrow only opens or closes it */
+ function split(fold,open,landing,name){ if(fold.parentNode.classList&&fold.parentNode.classList.contains('sx2-gr')) return; const w=el('div','sx2-gr'); fold.parentNode.insertBefore(w,fold); w.append(fold);
+   const b=el('button','sx2-chev'); b.type='button'; b.setAttribute('aria-controls',fold.getAttribute('aria-controls')); const sync=()=>{ const o=fold.getAttribute('aria-expanded')==='true'; b.setAttribute('aria-expanded',String(o)); b.setAttribute('aria-label',(o?'Collapse ':'Expand ')+name); b.title=b.getAttribute('aria-label'); }; sync(); w.append(b);
+   try{ new MutationObserver(sync).observe(fold,{attributes:true,attributeFilter:['aria-expanded']}); }catch(e){}
+   fold.addEventListener('click',e=>{ if(bypass[fold.id]) return; e.stopImmediatePropagation(); e.preventDefault(); const l=landing(); if(l) l.click(); open(true); },true);
+   b.addEventListener('click',e=>{ e.stopPropagation(); bypass[fold.id]=true; try{ fold.click(); }finally{ bypass[fold.id]=false; } }); }
+ function escalation(){ const f=document.getElementById('rp-fold'); if(!f||f.dataset.sx2) return; f.dataset.sx2='1';
+   setIcon(f,IMG.crab); setLabel(f,'Escalation'); alias(f,'review');
+   const rev=sb.querySelector('#rp-items > .nv[data-s="results"]'); if(rev) rev.hidden=true;
+   split(f,o=>{ if(typeof rpFold==='function') rpFold(o); },()=>sb.querySelector('#rp-items > .nv[data-s="results"]'),'Escalation'); }
+ function community(){ const f=document.getElementById('cm-fold'); if(!f||f.dataset.sx2) return; f.dataset.sx2='1';
+   setIcon(f,IMG.frog); alias(f,'overview');
+   const ov=sb.querySelector('#cm-items > .nv[data-pk="results"]'), hr=sb.querySelector('#cm-items > .nv[data-pk="safety"]'); if(ov) ov.hidden=true; if(hr) hr.hidden=true;
+   split(f,()=>{},()=>sb.querySelector('#cm-items > .nv[data-pk="results"]'),'Community'); }
+ function live(){ const m=sb.querySelector('#lv-items > .nv[data-s="moderation"]'); if(m) m.hidden=true; }
+ function settings(){ if(document.getElementById('sx2-set')) return; const after=document.getElementById('lv-items'), set=document.getElementById('sbf-set'); if(!after||!set) return;
+   const b=el('button','sx2-set'); b.id='sx2-set'; b.type='button'; b.setAttribute('aria-haspopup','menu'); b.innerHTML=GEAR+'<span>Settings</span>'; after.after(b);
+   b.addEventListener('click',e=>{ e.stopPropagation(); set.click(); });
+   try{ new MutationObserver(()=>{ const m=sb.querySelector('.sbm'); if(m&&m.previousElementSibling!==b) b.after(m); b.setAttribute('aria-expanded',String(!!m)); }).observe(sb,{childList:true}); }catch(e){}
+   const q=document.getElementById('sbx-q'), all=document.getElementById('sbx-all'); const sync=()=>{ const s=q.value.trim().toLowerCase(), m=!s||'settings'.includes(s); b.classList.toggle('sbx-hide',!m); if(m&&s){ const n=sb.querySelector('.sbx-none'); if(n) n.classList.add('sbx-hide'); } };
+   if(q){ q.addEventListener('input',sync); q.addEventListener('keydown',()=>setTimeout(sync,0)); } if(all) all.addEventListener('click',()=>setTimeout(sync,0)); }
+ function help(){ const f=document.getElementById('ap-fold'), box=document.getElementById('ap-items'); if(!f||!box||f.dataset.sx2) return; f.dataset.sx2='1';
+   const book=f.querySelector('svg.wpic'); if(book) book.outerHTML=SV('<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1zM12 6v14"/>','currentColor'); setLabel(f,'Help');
+   const g=k=>box.querySelector(':scope > .nv[data-s="'+k+'"]'), mn=document.getElementById('mn-fold'), ms=document.getElementById('mn-items');
+   const order=[g('deciphier'),g('man-run'),g('man-chat'),g('bpt'),mn,ms].filter(Boolean); order.forEach(n=>box.append(n));
+   box.querySelectorAll(':scope > .nv').forEach(b=>{ const k=b.dataset.s||b.id, ic=el('span'); ic.style.cssText='display:flex;width:22px;height:22px;flex:none;align-items:center;justify-content:center';
+     if(k==='deciphier'){ const i=el('img','sx2-gi'); i.src=IMG.dial; i.alt=''; ic.append(i); } else if(ICON[k]){ ic.innerHTML=ICON[k]; ic.firstChild.style.cssText='width:21px;height:21px'; } else return;
+     b.querySelectorAll('.dot,.nic').forEach(x=>x.remove()); b.prepend(ic); }); }
+ const fn=()=>{ escalation(); community(); live(); settings(); help(); };
+ fn(); try{ new MutationObserver(()=>{ if(!document.getElementById('cm-fold')||!document.getElementById('cm-fold').dataset.sx2) community(); }).observe(sb,{childList:true,subtree:true}); }catch(e){}
+ /* the footer says Logout: the menu is only used by someone who is signed in */
+ const lab=()=>{ const r=document.getElementById('sbf-login'); if(!r) return; const t=r.querySelector('.sbf-l'); if(t&&t.textContent!=='Logout') t.textContent='Logout'; if(r.title&&/^Login/.test(r.title)) r.title='Logout'; if(r.getAttribute('aria-label')==='Login') r.setAttribute('aria-label','Logout'); };
+ lab(); try{ new MutationObserver(lab).observe(document.getElementById('sbf-login')||sb,{subtree:true,childList:true,attributes:true,characterData:true}); }catch(e){}
 })();</script>
 </body>
 </html>

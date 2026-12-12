@@ -20,7 +20,7 @@ const PHANTOM = { status: 'complete', pages_base: '/api/jobs/jobX/phantom/', pag
   await feed({ family: 'both', phantom: { status: 'complete', read: 3 } }); ok(!await has('cm-fold'), 'nothing while the result has Phantom numbers but no pages');
   await feed({ family: 'both', phantom: PHANTOM });
   ok(await pg.locator('#cm-fold').isVisible() && (await pg.locator('#cm-fold').textContent()).includes('Community'), 'the Community group appears');
-  ok(await pg.evaluate(() => { const a = document.querySelector('.sb .nv.nvplus'), c = document.getElementById('cm-fold'); return a.nextElementSibling === c && !!(c.compareDocumentPosition(document.getElementById('rp-fold')) & 4); }), 'it sits directly under Analysis, above Reports');
+  ok(await pg.evaluate(() => { const a = document.querySelector('.sb .nv.nvplus'), c = document.getElementById('cm-fold'); return a.nextElementSibling === c.parentNode && !!(c.compareDocumentPosition(document.getElementById('rp-fold')) & 4); }), 'it sits directly under Analysis, above Escalation');
   ok(await pg.locator('#cm-fold').getAttribute('aria-expanded') === 'false' && await pg.locator('#cm-items').isHidden(), 'it starts folded');
   ok(!await off('lv-fold') && !await off('hm-fold') && !await off('rp-fold') && !await off('ap-fold'), 'every Hermit group is still there');
   ok(await pg.locator('#phantom').evaluate(e => e.classList.contains('hide')), 'the Hermit page stays in view');
@@ -28,7 +28,7 @@ const PHANTOM = { status: 'complete', pages_base: '/api/jobs/jobX/phantom/', pag
   ok(await pg.locator('#cm-items').isVisible(), 'a click unfolds it');
   const items = await pg.locator('#cm-items .nv:not(.ph-off)').allTextContents(); ok(items.join('|') === 'Overview|Vibe Check|Badges & Alerts|High Risk|Heated Language', 'the menu lists only the pages this run has, in order: ' + items.join('|'));
   ok(!(await pg.locator('#cm-items').textContent()).match(/Trends|Conflict|De-escalation|Track/), 'no Trends, Conflict, De-escalation or Track');
-  await pg.locator('#cm-items .nv', { hasText: 'Overview' }).click(); await pg.waitForTimeout(600);
+  await pg.locator('#cm-fold').click(); await pg.waitForTimeout(600);
   ok(await pg.locator('#phantom').isVisible() && await pg.locator('main > section:not(.hide)').count() === 1, 'an item opens the page alone');
   ok((await pg.locator('#ph-frame').getAttribute('src')) === '/api/jobs/jobX/phantom/results', 'the frame loads the overview of this job');
   const f = pg.frameLocator('#ph-frame'); ok(/Phantom page: results/.test(await f.locator('h1').textContent()), 'the frame shows the page the engine sent');
@@ -39,7 +39,7 @@ const PHANTOM = { status: 'complete', pages_base: '/api/jobs/jobX/phantom/', pag
   ok(await pg.locator('#phantom').isHidden() && await pg.locator('#cm-items .nv.on').count() === 0, 'a Hermit item brings Hermit back and clears the mark');
   ok(await pg.locator('#cm-items').isHidden() && await pg.locator('#cm-fold').getAttribute('aria-expanded') === 'false', 'Community folds again, so the Hermit menu is as long as it was');
   ok(await pg.evaluate(() => ['lv-fold', 'hm-fold', 'rp-fold', 'ap-fold'].every(i => { const e = document.getElementById(i), c = document.getElementById(e.getAttribute('aria-controls')); return !e.classList.contains('ph-off') && !c.classList.contains('ph-off'); })), 'Live, Hermit, Reports and Appendix are all there');
-  ok(await pg.evaluate(() => [...document.querySelectorAll('#rp-items > .nv')].map(b => b.dataset.s || b.id).join() === 'results,hermit,pmap,rf-fold,rm-fold,rd-fold,profiles,insights') && /Reports/.test(await pg.locator('#rp-fold').textContent()), 'Reports lists its pages in the order: Review, Stage Chart, Pattern Map, Pre-toxic, Toxic, De-escalation, Individual Profiles, Insights');
+  ok(await pg.evaluate(() => [...document.querySelectorAll('#rp-items > .nv')].map(b => b.dataset.s || b.id).join() === 'results,hermit,pmap,rf-fold,rm-fold,rd-fold,profiles,insights') && /Escalation/.test(await pg.locator('#rp-fold').textContent()), 'Escalation lists its pages in the order: (Review under the title), Stage Chart, Pattern Map, Pre-toxic, Toxic, De-escalation, Individual Profiles, Insights');
   ok(await pg.evaluate(() => { const r = document.getElementById('rp-items'), l = document.getElementById('lv-fold'), a = document.getElementById('ap-fold'); return !!(r.compareDocumentPosition(l) & 4) && !!(l.compareDocumentPosition(a) & 4); }), 'Live sits under Reports, above Appendix');
   for (const [id, sec] of [['hermit', 'hermit'], ['profiles', 'profiles']]) { await pg.evaluate(i => document.querySelector(`#rp-items > .nv[data-s="${i}"]`).click(), id); await pg.waitForTimeout(300); ok(await pg.evaluate(() => document.querySelector('main > section:not(.hide)').id) === sec, id + ' opens from Escalation'); }
   await feed({ family: 'phantom', phantom: { ...PHANTOM, pages_base: '/api/jobs/jobY/phantom/' } }); await pg.waitForTimeout(500);

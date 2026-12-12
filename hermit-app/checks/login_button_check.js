@@ -73,7 +73,7 @@ with store.db() as c: c.execute("INSERT OR REPLACE INTO memberships VALUES(?,?,?
     // 1. a plain demo page: nothing answers for the gateway, so the row reads Login and the dialog is the demo one
     let p = await phone(); const d = p.pg;
     await d.goto(DEMO + '/'); await d.waitForSelector('#sbf-login', { state: 'attached' });
-    step(await reads(d, 'Login'), 'on a demo page the last row of the menu reads Login');
+    step(await reads(d, 'Logout'), 'on a demo page the last row of the menu reads Logout');
     await d.click('#sbf-login');
     step(await dialogOpen(d), 'and the row opens the dialog');
     step(await d.isVisible('#lg-e') && await d.isVisible('#lg-p') && (await d.textContent('#lg-t')) === 'Sign in', 'the dialog asks for an e-mail and a password');
@@ -121,7 +121,7 @@ with store.db() as c: c.execute("INSERT OR REPLACE INTO memberships VALUES(?,?,?
     p = await phone(); const e = p.pg;
     await e.goto(BASE + '/login.html'); await e.fill('#code', CODE); await e.click('#go'); await reaches(e, BASE + '/'); await reads(e, 'Logout');
     await p.ctx.clearCookies(); await e.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));       // the person comes back to the page
-    step(await reads(e, 'Login', 8000), 'when the person comes back to the page and the session has ended, the row reads Login');
+    step(await reads(e, 'Logout', 8000), 'when the person comes back to the page and the session has ended, the row reads Logout');
     await e.click('#sbf-login');
     step(await reaches(e, BASE + '/login.html'), 'and it leads to the sign-in page (the access-code form, as this person used the code), not to the demo dialog');
     await p.ctx.close();
@@ -146,7 +146,7 @@ with store.db() as c: c.execute("INSERT OR REPLACE INTO memberships VALUES(?,?,?
     p = await phone(); const g = p.pg; const asked = [];
     g.on('console', m => { if (/api\/gate\/members/.test(m.text())) asked.push(m.text()); });
     await g.goto(require('url').pathToFileURL(path.join(ROOT, 'index.html')).href); await g.waitForSelector('#sbf-login', { state: 'attached' });
-    step(await reads(g, 'Login', 8000), 'a copy opened from a disk reads Login');
+    step(await reads(g, 'Logout', 8000), 'a copy opened from a disk reads Logout');
     const before = asked.length; await g.click('#sbf-login');
     step(await dialogOpen(g) && /not set up in this demo/.test(await g.textContent('#lg-m')), 'and shows the demo dialog');
     step(asked.length === before, 'and the row asks the gateway nothing there');

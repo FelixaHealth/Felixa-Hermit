@@ -47,9 +47,9 @@ const geometry = pg => pg.evaluate(() => [...document.querySelectorAll('.sb .sbf
     for (const look of ['plain', 'gold']) {
       const { ctx, pg } = await open(browser, { look });
       ok(await reads(pg, 'Logout'), '[' + look + '] a signed-in person gets a last row that reads Logout');
-      ok(JSON.stringify(await rows(pg)) === JSON.stringify(['Settings', 'Dark mode', 'Logout']), '[' + look + '] the rows are Settings, Dark mode, Logout, in that order');
+      ok(JSON.stringify(await rows(pg)) === JSON.stringify(['Dark mode', 'Logout']), '[' + look + '] the rows are Dark mode, Logout, in that order');
       const g = await geometry(pg), step = g.length > 1 ? g[1].top - g[0].top : 0;
-      ok(g.length === 3 && g.every(x => Math.abs(x.iw - 19) < .6 && Math.abs(x.ih - 19) < .6), '[' + look + '] all three icons are the same size (19 px)');
+      ok(g.length === 2 && g.every(x => Math.abs(x.iw - 19) < .6 && Math.abs(x.ih - 19) < .6), '[' + look + '] both icons are the same size (19 px)');
       ok(g.every(x => x.il === g[0].il && x.ll === g[0].ll), '[' + look + '] the icons line up in one column and the words in another');
       ok(g.every(x => x.h >= 36 && Math.abs(x.h - g[0].h) < 1) && g.every((x, i) => i === 0 || Math.abs(x.top - g[i - 1].top - step) < 1.5), '[' + look + '] the rows are equally tall (at least 36 px) and equally spaced');
       ok(await pg.evaluate(() => window.__rows.every(x => x !== 'Login') && window.__rows[window.__rows.length - 1] === 'Logout'), '[' + look + '] Login never showed while the page loaded');
@@ -71,13 +71,13 @@ const geometry = pg => pg.evaluate(() => [...document.querySelectorAll('.sb .sbf
       ok(await reads(pg, 'Logout') && (await pg.getAttribute('#sbf-login', 'title')).includes('access code'), 'somebody who typed the access code gets Logout too');
       await ctx.close(); }
     { const { ctx, pg, seen } = await open(browser, { who: 'demo' });
-      ok(await reads(pg, 'Login') && (await pg.getAttribute('#sbf-login', 'aria-haspopup')) === 'dialog', 'a demo page, where nothing answers, reads Login');
+      ok(await reads(pg, 'Logout') && (await pg.getAttribute('#sbf-login', 'aria-haspopup')) === 'dialog', 'a demo page, where nothing answers, reads Logout');
       await pg.click('#sbf-login');
       ok(await pg.waitForSelector('#login-d[open]', { timeout: 4000 }).then(() => true, () => false) && /not set up in this demo/.test(await pg.textContent('#lg-m')), 'and Login opens the demo dialog');
       ok(seen.logout === 0, 'which sends nothing to the gateway');
       await ctx.close(); }
     { const { ctx, pg } = await open(browser, { who: 'out' });
-      ok(await reads(pg, 'Login') && (await pg.getAttribute('#sbf-login', 'aria-haspopup')) === null, 'when the session has ended the row reads Login');
+      ok(await reads(pg, 'Logout') && (await pg.getAttribute('#sbf-login', 'aria-haspopup')) === null, 'when the session has ended the row reads Logout');
       await Promise.all([pg.waitForURL('**/login.html**', { timeout: 6000 }).then(() => true, () => false).then(v => ok(v, 'and Login leads to the sign-in page')), pg.click('#sbf-login')]);
       await ctx.close(); }
     // ------------------------------------------------------------------ the row waits for the answer
@@ -110,7 +110,7 @@ const geometry = pg => pg.evaluate(() => [...document.querySelectorAll('.sb .sbf
       state.who = 'drop'; await pg.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await pg.waitForTimeout(500);
       ok(await reads(pg, 'Logout', 1500), 'a short loss of the connection leaves Logout in place');
       state.who = 'out'; await pg.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-      ok(await reads(pg, 'Login', 3000), 'when the person comes back and the session has ended, the row reads Login');
+      ok(await reads(pg, 'Logout', 3000), 'when the person comes back and the session has ended, the row reads Logout');
       state.who = 'member'; await pg.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
       ok(await reads(pg, 'Logout', 3000), 'and Logout again when they have signed in elsewhere');
       await ctx.close(); }
@@ -119,7 +119,7 @@ const geometry = pg => pg.evaluate(() => [...document.querySelectorAll('.sb .sbf
       const { ctx, pg } = await open(browser, { look, w: 390, h: 844 });
       await drawer(pg); ok(await reads(pg, 'Logout'), '[phone ' + look + '] the last row reads Logout');
       const g = await geometry(pg);
-      ok(JSON.stringify(g.map(x => x.lab)) === JSON.stringify(['Settings', 'Dark mode', 'Logout']), '[phone ' + look + '] the rows are Settings, Dark mode, Logout');
+      ok(JSON.stringify(g.map(x => x.lab)) === JSON.stringify(['Dark mode', 'Logout']), '[phone ' + look + '] the rows are Dark mode, Logout');
       ok(g.every(x => x.right <= 390 && x.bottom <= 844 && Math.abs(x.iw - 19) < .6 && x.h >= 44), '[phone ' + look + '] every row is on the screen, 19 px icons, at least 44 px tall');
       await ctx.close();
     }

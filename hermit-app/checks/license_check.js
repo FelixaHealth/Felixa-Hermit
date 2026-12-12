@@ -154,7 +154,7 @@ const open1 = (page, id) => page.locator('dialog#' + id + '[open]');
 const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, name + '.png'), fullPage: false });
 const anyOpen = page => page.evaluate(() => [...document.querySelectorAll('dialog')].some(d => d.open));
 async function waitIdle(page, ms) { await page.waitForTimeout(ms || 400); }
-async function openSettings(page) { await page.click('#sbf-set'); await page.getByRole('menuitem', { name: 'Licence' }).click(); await page.locator('dialog#lc-set[open]').waitFor(); }
+async function openSettings(page) { await page.click('#sx2-set'); await page.getByRole('menuitem', { name: 'Licence' }).click(); await page.locator('dialog#lc-set[open]').waitFor(); }
 async function signUp(page, org, email) {       // the whole first-run path: Start a free trial, fill, confirm
   await open1(page, 'lc-setup').waitFor({ timeout: 6000 });
   await page.getByRole('button', { name: /Start a free trial/ }).click();
@@ -188,7 +188,7 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
     ok(!(await anyOpen(p)), 'a dialog is open'); eq(M.log.length, 0, 'the master was called');
     eq(await p.evaluate(() => [window.HermitLicense.on(), window.HermitLicense.gate()]), [false, false]);
     eq(await p.evaluate(() => localStorage.getItem('hermit.license')), null, 'something stored');
-    await p.click('#sbf-set'); ok(!(await p.getByRole('menuitem', { name: 'Licence' }).count()), 'menu item shown'); await p.keyboard.press('Escape');
+    await p.click('#sx2-set'); ok(!(await p.getByRole('menuitem', { name: 'Licence' }).count()), 'menu item shown'); await p.keyboard.press('Escape');
     await pmAnalyse(p); await p.waitForFunction(() => /Live result for/.test(document.getElementById('pm-src').textContent), null, { timeout: 15000 });
     eq(M.log.length, 0, 'the master was called by an analysis'); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
@@ -196,7 +196,7 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
   await step('the master answers 404 on the config route: layer off, one question asked, nothing shown', async () => {
     resetMaster(); M.enabled = false; const p = await open(); await gom(p); await waitIdle(p, 800);
     ok(!(await anyOpen(p)), 'a dialog is open'); eq(M.log.filter(r => r.path.startsWith('/api/license/')).map(r => r.path), ['/api/license/config'], 'what was asked');
-    eq(await p.evaluate(() => window.HermitLicense.on()), false); await p.click('#sbf-set'); ok(!(await p.getByRole('menuitem', { name: 'Licence' }).count())); await p.keyboard.press('Escape');
+    eq(await p.evaluate(() => window.HermitLicense.on()), false); await p.click('#sx2-set'); ok(!(await p.getByRole('menuitem', { name: 'Licence' }).count())); await p.keyboard.press('Escape');
     await pmAnalyse(p); await p.waitForFunction(() => /Live result for/.test(document.getElementById('pm-src').textContent), null, { timeout: 15000 });
     eq(callsOf('use').length, 0, 'use asked while off'); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
