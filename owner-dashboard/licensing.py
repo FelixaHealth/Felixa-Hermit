@@ -1211,6 +1211,18 @@ def models_of(lic) -> list:
     return [m for m in v if isinstance(m, str)] if isinstance(v, list) else []
 
 
+def _stored_profile(c, org_id: str) -> dict:
+    """What the person said on the trial form (goals, group size, admins, devices, features), or what they said on the access form that was approved for this organisation."""
+    r = c.execute("SELECT value FROM lic_settings WHERE key=?", (f"profile:{org_id}",)).fetchone()
+    if not r:
+        r = c.execute("SELECT profile AS value FROM lic_requests WHERE org_id=? AND profile!='{}' ORDER BY ts DESC LIMIT 1", (org_id,)).fetchone()
+    try:
+        d = json.loads(r["value"]) if r else {}
+    except ValueError:
+        d = {}
+    return d if isinstance(d, dict) else {}
+
+
 def _org_row(c, org_id: str, now: int | None = None) -> dict | None:
     now = _now() if now is None else now
     o = c.execute("SELECT * FROM orgs WHERE id=?", (org_id,)).fetchone()
@@ -1225,7 +1237,7 @@ def _org_row(c, org_id: str, now: int | None = None) -> dict | None:
     return {"org_id": org_id, "org_name": o["name"], "region": o["region"], "state": state, "reason": reason, "trial_ends": lic["trial_ends"], "paid_until": lic["paid_until"],
             "suspended": bool(lic["suspended"]), "limits": _limits_of(lic), "used": _used(c, org_id, now), "price_cents": lic["price_cents"], "price_period": lic["price_period"],
             "currency": lic["currency"], "next_charge": lic["next_charge"], "balance_cents": bal, "installs": inst[0], "last_seen": inst[1], "pay_note": lic["pay_note"],
-            "contact_email": lic["contact_email"], "contact_name": lic["contact_name"], "features": features_of(lic), "engine": lic["engine"], "engine_models": models_of(lic) + ([PHANTOM] if _phantom_on(c, org_id) else []), "setup": lic["setup"], "product": product_of(lic), "app": product_of(lic),
+            "contact_email": lic["contact_email"], "contact_name": lic["contact_name"], "profile": _stored_profile(c, org_id), "features": features_of(lic), "engine": lic["engine"], "engine_models": models_of(lic) + ([PHANTOM] if _phantom_on(c, org_id) else []), "setup": lic["setup"], "product": product_of(lic), "app": product_of(lic),
             "removal_requested": lic["removal_requested"], "removal_note": lic["removal_note"], "removed": lic["removed"]}
 
 
@@ -1248,11 +1260,15 @@ def admin_get(h, p: str) -> None:
             rows = c.execute("SELECT id, ts, kind, amount_cents, label, actor FROM lic_ledger WHERE org_id=? ORDER BY id DESC", (org["org_id"],)).fetchall()
             return h._json(200, {"org_id": org["org_id"], "balance_cents": org["balance_cents"], "currency": org["currency"], "entries": [dict(r) for r in rows]})
         if p == "/api/license/admin/requests":
-            rows = c.execute("SELECT id, ts, name, email, org_name, note, status, decided_ts, org_id, code, product, options, app FROM lic_requests ORDER BY ts DESC").fetchall()
+            rows = c.execute("SELECT id, ts, name, email, org_name, note, status, decided_ts, org_id, code, product, options, app, profile FROM lic_requests ORDER BY ts DESC").fetchall()
             out = []
             for r in rows:
                 d = dict(r)
                 d["product"] = product_of(d["product"])
+                try:
+                    d["profile"] = json.loads(d.get("profile") or "{}")
+                except ValueError:
+                    d["profile"] = {}
                 ck = {k for k, _, _, _ in CATALOGS[d["product"]]}
                 try:
                     d["options"] = [k for k in json.loads(d["options"] or "[]") if k in ck]

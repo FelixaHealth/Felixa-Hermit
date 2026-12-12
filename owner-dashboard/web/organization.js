@@ -38,6 +38,7 @@ function drawHead() {
   left.append(el("h1", "", o.org_name));
   const bits = [(CAT && CAT.productName) || o.product, o.region, o.contact_email].filter(Boolean).join(" · ");
   left.append(el("div", "muted", bits));
+  { const p = o.profile || {}; [p.goals && p.goals.length ? "Goals: " + p.goals.join(", ") : "", p.detail ? "About the goal: " + p.detail : "", p.size ? "Group size: " + p.size + (p.estimate ? " (about " + p.estimate + ")" : "") : "", (p.admins != null || p.devices != null) ? "Admins: " + (p.admins ?? "?") + ", devices: " + (p.devices ?? "?") : "", p.features && p.features.length ? "Features asked for: " + p.features.join(", ") : ""].filter(Boolean).forEach(x => left.append(el("div", "muted", x))); }
   const state = o.state === "trial" ? "Trial" + (o.trial_ends ? ", ends " + day(o.trial_ends) : "") : o.state === "active" ? "Active" + (o.paid_until ? ", paid until " + day(o.paid_until) : "") : o.state === "setup" ? "Waiting for setup" : "Locked" + (o.reason ? " (" + String(o.reason).replace(/_/g, " ") + ")" : "");
   const right = el("div", "ohead-r"); right.append(el("span", "ostate " + o.state, state));
   right.append(el("span", "muted", o.installs + " device" + (o.installs === 1 ? "" : "s") + (o.last_seen ? ", last seen " + day(o.last_seen) : "")));
