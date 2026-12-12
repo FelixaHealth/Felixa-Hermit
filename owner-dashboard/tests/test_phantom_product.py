@@ -14,10 +14,10 @@ class Phantom(Gate):
         body, d = self.ask_p(); r = self.reqrow(d["request_id"]); self.assertEqual(r["product"], "phantom")
         self.assertTrue([m for m in self.outbox() if m["to"] == "master@example.com" and m["subject"] == f"Phantom access request: {body['org_name']}"])
         a = self.decide(d["request_id"], setup=SETUP)[1]; self.assertTrue(a["released"])
-        o = self.overview()[a["org_id"]]; self.assertEqual((o["product"], o["engine"], o["state"]), ("phantom", "claude", "trial")); self.assertFalse(o["features"]["pdf"]); self.assertTrue(o["features"]["tracks"])
+        o = self.overview()[a["org_id"]]; self.assertEqual((o["product"], o["engine"], o["state"]), ("phantom", "claude", "trial")); self.assertFalse(o["features"]["pdf"]); self.assertTrue(o["features"]["vibe"])
         self.assertNotIn("live", o["features"])
         m = self.mails(body["email"])[0]
-        self.assertEqual(m["subject"], "Your Felixa Phantom access is approved"); self.assertIn("access to Felixa Phantom for", m["body"]); self.assertIn("all except PDF reports", m["body"]); self.assertIn(a["code"], m["body"])
+        self.assertEqual(m["subject"], "Your Felixa Phantom access is approved"); self.assertIn("access to Felixa Phantom for", m["body"]); self.assertIn("all except Report", m["body"]); self.assertIn(a["code"], m["body"])
 
     def test_phantom_options_and_readers_are_its_own(self):
         _, d = self.ask_p(); a = self.decide(d["request_id"], setup={})[1]; o = self.overview()[a["org_id"]]

@@ -28,7 +28,7 @@ EVENT_KINDS = ("signup", "request", "notify", "activate", "locked", "unlocked", 
 FEATURE_LABELS = {"analysis": "New analysis", "upload": "Upload chats and screenshots", "live": "Live (Radar, live sources)", "stage": "Stage chart and Profiles", "escalation": "Escalation (FEM)",
                   "toxic": "Toxic (TEM)", "deescalation": "De-escalation (DEM)", "patternmap": "Pattern Map", "results": "Results and Insights", "predictive": "Predictive forecast",
                   "tension": "Tension layer", "decipher": "Deciphier", "chat": "Felixa Chat", "teach": "Sharing chats for training",
-                  "tracks": "Track graphs", "highrisk": "High Risk", "pdf": "PDF reports"}
+                  "tracks": "Track graphs", "highrisk": "High Risk", "pdf": "Report", "vibe": "Vibe Check", "sentiment": "Sentiment", "heated": "Heated language", "empathy": "Empathy", "badges": "Badges & Alerts"}
 # The options a person can ask for on a request form, per product (docs/REQUEST_OPTIONS_API.md). `teach` is never here: it is the owner's own switch, not something a customer picks.
 # kind "product" is a row that is not a switch: on the Hermit form Felixa Phantom is a product with its own request page and licence.
 CATALOGS = {
@@ -48,9 +48,13 @@ CATALOGS = {
                ("phantom", "Felixa Phantom", "Reads a group chat and follows how it moves: who gets targeted, where the tone turns and what tends to come next, so a team can step in early.", "product")),
     "phantom": (("analysis", "New analysis", "Read a chat and see how it moves. Part of every plan.", "function"),
                 ("upload", "Upload chats", "Bring your own chat files into Phantom.", "function"),
-                ("tracks", "Track graphs", "Graphs that follow how a conversation moves, by message or by incident.", "function"),
-                ("highrisk", "High Risk", "Points to the most serious moments for a person to look at.", "function"),
-                ("pdf", "PDF reports", "Save the findings of a check as a PDF.", "function")),
+                ("vibe", "Vibe Check", "A snapshot of the overall mood of your community\u2019s conversations.", "function"),
+                ("sentiment", "Sentiment", "A breakdown of messages by positive, neutral and negative tone.", "function"),
+                ("heated", "Heated language", "Exchanges flagged for increasingly intense or hostile language.", "function"),
+                ("empathy", "Empathy", "Examples of replies that acknowledge someone\u2019s feelings or offer support.", "function"),
+                ("badges", "Badges & Alerts", "Badges highlighting positive interactions and alerts for exchanges that may need attention.", "function"),
+                ("highrisk", "High Risk", "Messages flagged for possible serious concerns, such as threats or discriminatory language, for you to review.", "function"),
+                ("pdf", "Report", "A community report summarizing key findings from the conversations reviewed.", "function")),
 }
 CATALOG = CATALOGS["hermit"]                                    # kept for the Hermit callers and tests
 CATALOG_KEYS = tuple(k for k, _, _, _ in CATALOG)
@@ -166,6 +170,18 @@ def fkeys(product: str) -> tuple:
 
 def ekeys(product: str) -> tuple:
     return config.PRODUCTS[product_of(product)]["engines"]
+
+
+def engine_norm(product, value):
+    """The reader(s) of an organisation as one text, or None when a word is unknown. Hermit has one reader. Felixa Phantom can have several (Claude login, OpenAI login, Ollama, Claude key), kept as a comma list in the order given."""
+    keys = ekeys(product)
+    if not isinstance(value, str):
+        return None
+    parts = [x.strip() for x in value.split(",") if x.strip()] if product_of(product) == "phantom" else [value]
+    parts = list(dict.fromkeys(parts))
+    if not parts or any(x not in keys for x in parts):
+        return None
+    return ",".join(parts)
 
 
 def pname(product) -> str:
@@ -1577,10 +1593,11 @@ def _admin_set(h, c, me: str, b: dict) -> None:
         changed_features = {k: v for k, v in changed_features.items() if have[k] != v}      # only what really changes is written and audited
         upd["features"] = json.dumps({**have, **changed_features})
     if "engine" in b:
-        if b["engine"] not in ekeys(lic):
+        eng = engine_norm(lic, b["engine"])
+        if eng is None:
             raise ValueError("engine must be one of: " + ", ".join(ekeys(lic)))
-        if b["engine"] != lic["engine"]:
-            upd["engine"] = b["engine"]
+        if eng != lic["engine"]:
+            upd["engine"] = eng
     if "engine_models" in b:
         em = b["engine_models"]
         known = set(store.pricing()["models"]) | {"openai_login", PHANTOM}   # the price list's engines, the OpenAI login as a reader, and the Phantom engine
@@ -1660,7 +1677,8 @@ def _parse_setup(lic, sp) -> dict:
     if bad:
         raise ValueError("unknown setup field: " + ", ".join(sorted(str(k)[:30] for k in bad)))
     engine = sp.get("engine", lic["engine"])
-    if engine not in ekeys(lic):
+    engine = engine_norm(lic, engine)
+    if engine is None:
         raise ValueError("engine must be one of: " + ", ".join(ekeys(lic)))
     feats = features_of(lic)
     if "features" in sp:

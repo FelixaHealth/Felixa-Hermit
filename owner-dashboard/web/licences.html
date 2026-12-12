@@ -72,7 +72,8 @@
   <p class="muted" id="sd-who"></p>
   <div class="grid">
    <label>Plan<select id="sd-plan"><option value="trial">Trial</option><option value="days30">Billing every 30 days</option><option value="days60">Billing every 60 days</option><option value="days90">Billing every 90 days</option><option value="months6">Billing every 6 months</option><option value="year">Billing every year</option><option value="once">One time use</option></select></label>
-   <label>Reader<select id="sd-engine"></select></label>
+   <label id="sd-engine-l">Reader<select id="sd-engine"></select></label>
+   <fieldset class="engs" id="sd-engines" hidden><legend>Readers (tick one or more)</legend></fieldset>
    <label id="sd-trial-l">Trial days<input type="number" min="1" max="3650" id="sd-trial"></label>
    <label>Analyses per 7 days<input type="number" min="0" id="sd-lw" placeholder="no cap"></label>
    <label>Analyses per 30 days<input type="number" min="0" id="sd-lm" placeholder="no cap"></label>

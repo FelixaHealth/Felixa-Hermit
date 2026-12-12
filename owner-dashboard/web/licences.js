@@ -2,16 +2,26 @@
 const $ = id => document.getElementById(id);
 let PRICES = {}, PRODUCTS = { hermit: { name: 'Felixa Hermit', feature_keys: [], engine_keys: [], default_features: {}, default_engine: 'claude_login' } };
 let ORGS = [], CUR = null, SELF = true, DLIM = [null, null, null], DTRIAL = 14, SETUP = null, REQS = [];
-const ENGINES = [['claude_login', 'Claude login (inside claude.ai)'], ['engine', 'Hermit engine'], ['engine_claude', 'Hermit engine and Claude login'], ['claude', 'Claude key (cloud reader)'], ['local', 'Reader on the Phantom server']];
+const ENGINES = [['claude_login', 'Claude login (inside claude.ai)'], ['engine', 'Hermit engine'], ['engine_claude', 'Hermit engine and Claude login'], ['claude', 'Claude key (cloud reader)'], ['local', 'Reader on the Phantom server'], ['openai_login', 'OpenAI login'], ['ollama', 'Ollama (local models)']];
+const PENAME = { claude_login: 'Claude login', openai_login: 'OpenAI login', ollama: 'Ollama (local models)', claude: 'Claude key (cloud reader)', local: 'Ollama (local models)' };   // Phantom words
+const engName = (e, p) => String(e).split(',').map(k => (p === 'phantom' ? PENAME[k] : null) || ENAME[k] || k).join(', ');
 const ENAME = Object.fromEntries(ENGINES);
 const pk = p => PRODUCTS[p] || PRODUCTS.hermit;                       // one product's keys and defaults, as the master sends them
 const pname = p => pk(p).name, pshort = p => pname(p).replace('Felixa ', '');
 const profileText = p => !p ? [] : [p.goals && p.goals.length ? 'Goals: ' + p.goals.join(', ') : '', p.detail ? 'About the goal: ' + p.detail : '', p.size ? 'Group size: ' + p.size + (p.estimate ? ' (about ' + p.estimate + ')' : '') : '', (p.admins != null || p.devices != null) ? 'Admins: ' + (p.admins ?? '?') + ', devices: ' + (p.devices ?? '?') : '', p.features && p.features.length ? 'Features asked for: ' + p.features.join(', ') : ''].filter(Boolean);
 
-function fillEngines(id, product) { const s = $(id); s.textContent = ''; for (const k of pk(product).engine_keys) s.add(new Option(ENAME[k] || k, k)); }
+function fillEngines(id, product) { const s = $(id); s.textContent = ''; for (const k of pk(product).engine_keys) if (!(product === 'phantom' && k === 'local')) s.add(new Option(engName(k, product), k)); }
+// Felixa Phantom can use several readers at once: tick them like the functions
+function drawEngines(product, value) {
+  const box = $('sd-engines'), multi = product === 'phantom', on = String(value || '').split(',').map(x => x === 'local' ? 'ollama' : x);
+  box.hidden = !multi; $('sd-engine-l').hidden = multi; if (!multi) return;
+  box.querySelectorAll('label').forEach(l => l.remove());
+  for (const k of pk(product).engine_keys) { if (k === 'local') continue; const l = el('label', 'chk'), i = document.createElement('input'); i.type = 'checkbox'; i.dataset.k = k; i.checked = on.includes(k); l.append(i, document.createTextNode(' ' + engName(k, product))); box.append(l); }
+}
+const readEngine = () => SETUP && SETUP.product === 'phantom' ? ([...$('sd-engines').querySelectorAll('input:checked')].map(i => i.dataset.k).join(',') || 'claude') : $('sd-engine').value;
 const FLABEL = { analysis: 'New analysis', upload: 'Upload chats and screenshots', live: 'Live (Radar, live sources)', stage: 'Stage chart and Profiles', escalation: 'Escalation (FEM)', toxic: 'Toxic (TEM)',
   deescalation: 'De-escalation (DEM)', patternmap: 'Pattern Map', results: 'Results and Insights', predictive: 'Predictive forecast', tension: 'Tension layer', decipher: 'Deciphier', chat: 'Felixa Chat',
-  teach: 'Sharing chats for training', tracks: 'Track graphs', highrisk: 'High Risk', pdf: 'PDF reports' };
+  teach: 'Sharing chats for training', tracks: 'Track graphs', highrisk: 'High Risk', pdf: 'Report', vibe: 'Vibe Check', sentiment: 'Sentiment', heated: 'Heated language', empathy: 'Empathy', badges: 'Badges & Alerts' };
 const feats = p => pk(p).feature_keys.map(k => [k, FLABEL[k] || k]);      // the switches of one product
 const isOn = (f, k) => f[k] !== false;                                // every switch is on unless it says false
 const priceOf = p => PRICES[p] || { currency: 'USD', items: [] };
@@ -43,7 +53,8 @@ function left(o) {
 }
 const FDESC = { analysis: 'Run a new analysis of a conversation.', upload: 'Add chat exports and screenshots.', live: 'Follow live sources and the Radar.', stage: 'See the stages of a conversation and each participant.', escalation: 'Spot signs of rising tension.', toxic: 'Flag harmful language for review.',
   deescalation: 'Identify replies that help ease tension.', patternmap: 'Explore recurring behaviours across conversations.', results: 'Read the results and insights of each analysis.', predictive: 'Explore how a conversation might develop.', tension: 'Show where tension builds in a conversation.', decipher: 'Prepare chat data and mask personal details.', chat: 'Ask questions about your findings.',
-  teach: 'Share chats to help train Felixa.', tracks: 'Follow trends across time.', highrisk: 'Flag the highest-risk moments.', pdf: 'Export reports as PDF.' };
+  teach: 'Share chats to help train Felixa.', tracks: 'Follow trends across time.', highrisk: 'Messages flagged for possible serious concerns, such as threats or discriminatory language, for you to review.', pdf: 'A community report summarizing key findings from the conversations reviewed.',
+  vibe: 'A snapshot of the overall mood of your community\u2019s conversations.', sentiment: 'A breakdown of messages by positive, neutral and negative tone.', heated: 'Exchanges flagged for increasingly intense or hostile language.', empathy: 'Examples of replies that acknowledge someone\u2019s feelings or offer support.', badges: 'Badges highlighting positive interactions and alerts for exchanges that may need attention.' };
 const featStatus = i => { const o = i.closest('label.chk').querySelector('.op'); if (o) o.textContent = i.checked ? 'Included' : 'Add'; };
 function drawFeats(boxId, values, product) {
   const box = $(boxId); box.textContent = '';
@@ -150,7 +161,7 @@ function openSetup(mode, ref) {
   SETUP = { mode, ref, product };
   $('sd-h').textContent = 'Set up access · ' + pname(product);
   $('sd-who').textContent = mode === 'request' ? ref.name + ' · ' + ref.org_name + ' · the code goes to ' + ref.email : org.org_name + ' · the code goes to ' + (ref.request_email || org.contact_email || 'nobody (no address on file)');
-  $('sd-engine').value = org ? org.engine : pk(product).default_engine;
+  $('sd-engine').value = org ? org.engine : pk(product).default_engine; drawEngines(product, org ? org.engine : pk(product).default_engine);
   $('sd-trial').value = DTRIAL; $('sd-plan').value = 'trial';
   const lim = org ? org.limits : { week: DLIM[0], month: DLIM[1], year: DLIM[2] };
   $('sd-lw').value = lim.week ?? ''; $('sd-lm').value = lim.month ?? ''; $('sd-ly').value = lim.year ?? '';
@@ -178,12 +189,12 @@ function planChanged() {
 }
 $('sd-plan').addEventListener('change', planChanged);
 function readSetup() {
-  return { plan: $('sd-plan').value, engine: $('sd-engine').value, features: readFeats('sd-feats'), limits: { week: num($('sd-lw').value), month: num($('sd-lm').value), year: num($('sd-ly').value) },
+  return { plan: $('sd-plan').value, engine: readEngine(), features: readFeats('sd-feats'), limits: { week: num($('sd-lw').value), month: num($('sd-lm').value), year: num($('sd-ly').value) },
     trial_days: num($('sd-trial').value) || DTRIAL, price_cents: cents($('sd-price').value) || 0, price_period: $('sd-period').value || null, currency: $('sd-cur').value || 'USD', pay_note: $('sd-note').value };
 }
 function setupSummary(s, product) {
   const off = offList(s.features, product), cap = v => (v == null ? 'no cap' : v);
-  return 'Reader: ' + (ENAME[s.engine] || s.engine) + '\nFunctions: ' + (off.length ? 'all except ' + off.join(', ') : 'all') + '\nAnalyses per 7 / 30 / 365 days: ' + cap(s.limits.week) + ' / ' + cap(s.limits.month) + ' / ' + cap(s.limits.year)
+  return 'Reader: ' + engName(s.engine, product) + '\nFunctions: ' + (off.length ? 'all except ' + off.join(', ') : 'all') + '\nAnalyses per 7 / 30 / 365 days: ' + cap(s.limits.week) + ' / ' + cap(s.limits.month) + ' / ' + cap(s.limits.year)
     + '\nPlan: ' + PLANWORD[s.plan] + (s.plan === 'trial' ? ', ' + s.trial_days + ' days from now' : ', access for ' + PLANDAYS[s.plan] + ' days from now') + (s.price_cents ? '\nPrice: ' + money(s.price_cents, s.currency) + ' ' + (PERWORD[s.price_period] || '') : '');
 }
 $('sd-cancel').addEventListener('click', () => $('setupdlg').close());

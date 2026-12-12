@@ -116,6 +116,6 @@ if DEFAULT_ENGINE not in ENGINE_KEYS:
 # The products the master serves. Hermit is the original; Phantom has its own readers and options but the same request, setup, code, cap and payment flow.
 PRODUCTS = {
     "hermit": {"name": "Felixa Hermit", "features": FEATURE_KEYS, "engines": ENGINE_KEYS, "engine": DEFAULT_ENGINE},
-    "phantom": {"name": "Felixa Phantom", "features": ("analysis", "upload", "tracks", "highrisk", "pdf", "teach"), "engines": ("claude", "local"), "engine": "claude"},
+    "phantom": {"name": "Felixa Phantom", "features": ("analysis", "upload", "vibe", "sentiment", "heated", "empathy", "badges", "highrisk", "pdf", "teach"), "engines": ("claude_login", "openai_login", "ollama", "claude", "local"), "engine": "claude"},
 }
 STATUS_TTL = max(60, int(os.environ.get("HERMIT_STATUS_TTL", "3600") or 3600))
