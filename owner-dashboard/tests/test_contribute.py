@@ -610,14 +610,14 @@ class Mail(Base):
         f = self.smtp()
         self.assertEqual(mailout.send("to@example.com", "Subject here", "The body.", "test"), "sent")
         self.assertEqual(f.logins, [("user", "s3cret-pass")]); self.assertEqual(len(f.mails), 1)
-        m = f.mails[0]; self.assertIn("To: to@example.com", m); self.assertIn("From: master@example.com", m); self.assertIn("Subject: Subject here", m); self.assertIn("The body.", m); self.assertIn("Message-ID:", m)
+        m = f.mails[0]; self.assertIn("To: to@example.com", m); self.assertIn("From: Felixa Health <master@example.com>", m); self.assertIn("Subject: Subject here", m); self.assertIn("The body.", m); self.assertIn("Message-ID:", m)
         self.assertEqual(mailout.list_outbox(), [])
         self.assertNotIn("s3cret-pass", "\n".join(self.logs.lines)); self.assertNotIn("The body.", "\n".join(self.logs.lines))
 
     def test_a_sender_with_a_name_gives_a_clean_message_id(self):
         f = self.smtp(); config.MASTER_MAIL_FROM = "Felixa Master <master@felixa.example>"
         self.assertEqual(mailout.send("to@example.com", "S", "B", "test"), "sent")
-        m = f.mails[0]; self.assertIn("From: Felixa Master <master@felixa.example>", m)
+        m = f.mails[0]; self.assertIn("From: Felixa Health <master@felixa.example>", m)
         mid = [l for l in m.splitlines() if l.startswith("Message-ID:")][0]; self.assertRegex(mid, r"^Message-ID: <[^<>@]+@felixa\.example>$")
 
     def test_the_owner_sends_a_test_mail_from_each_sender(self):
