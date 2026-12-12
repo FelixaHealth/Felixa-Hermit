@@ -51,7 +51,19 @@ a.btn{display:flex;flex:none;align-items:center;justify-content:center;text-deco
 .si .msg,.si .lk-msg{min-height:0!important;margin:12px 0 0!important;font-size:16px!important}.si .msg:empty{display:none!important}
 .si button:disabled{opacity:.5}
 .si .sr{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
-.sil{display:none}
+.sil,.sil-logo{display:none}
+/* the sign-in page: the Felixa F with its name, a bright gold Sign in button, gold-lined choices (the start screen keeps its animation) */
+body.si-on.si-in .sil{display:none!important}
+body.si-in .sil-logo{display:block!important;width:176px!important;height:auto!important;margin:18px auto 4px!important}
+body.si-in .si label{font-size:19px!important}
+body.si-in .si input{border-color:#7a7a7a!important}
+body.si-in .si input:focus,body.si-in .si input:focus-visible{border-color:#f5c518!important}
+body.si-in .si .lnk{color:#f5c518!important;text-decoration:none!important;font-weight:600!important;font-size:17px!important}
+body.si-in .si .pri{margin-top:26px!important;min-height:66px!important;color:#1a1204!important;font-weight:800!important;font-size:26px!important;border:2px solid #e2a92c!important;background:linear-gradient(180deg,#ffe9a0 0%,#f0bf4a 45%,#b9801f 100%)!important}
+body.si-in .si .or{color:#fff!important;font-size:21px!important}
+body.si-in .si .or:before,body.si-in .si .or:after{background:#f5c518!important;height:1.5px!important}
+body.si-in .si .alt{border:2px solid #f5c518!important;border-radius:999px!important;min-height:62px!important;font-size:22px!important;font-weight:700!important}
+body.si-in .si .back{color:#cfcfcf!important}
 body.si-on{background:#000!important}
 body.si-on img.logo{display:none!important}
 body.si-on{justify-content:flex-start!important;padding-top:0!important}body.si-on main{margin-top:0!important}
@@ -77,7 +89,7 @@ body.si-on .sil{display:block!important;width:min(100vw,360px)!important;height:
 </style>
 </head>
 <body>
-<img class="logo" src="icons/icon-512.png" alt="Felixa Hermit" width="240" height="240"><video class="sil" muted loop playsinline disablepictureinpicture aria-label="Felixa" width="360" height="252"></video><script src="icons/felixa-infinity.js"></script><script src="icons/felixa-form.js"></script>
+<img class="logo" src="icons/icon-512.png" alt="Felixa Hermit" width="240" height="240"><img class="sil-logo" src="icons/felixa-signin-logo.webp" alt="Felixa" width="310" height="400"><video class="sil" muted loop playsinline disablepictureinpicture aria-label="Felixa" width="360" height="252"></video><script src="icons/felixa-infinity.js"></script><script src="icons/felixa-form.js"></script>
 <main id="box" aria-live="polite"></main>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
 <noscript><p>Felixa Hermit needs JavaScript.</p></noscript>
@@ -194,7 +206,7 @@ body.si-on .sil{display:block!important;width:min(100vw,360px)!important;height:
       fs.appendChild(el('p','small','The price shown is for the option on its own. We confirm everything before you pay.')); fs.hidden=false; });
     return {sel:function(){ return boxes.filter(function(b){ return b.cb.checked&&!b.cb.disabled; }); }}; }
   function mailOk(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
-  function title(t){ box.textContent=''; box.classList.remove('si'); document.body.classList.remove('si-on'); stopPoll(); var h=el('h1','',t); h.tabIndex=-1; box.appendChild(h); return h; }
+  function title(t){ box.textContent=''; box.classList.remove('si'); document.body.classList.remove('si-on','si-in'); stopPoll(); var h=el('h1','',t); h.tabIndex=-1; box.appendChild(h); return h; }
   function stopPoll(){ if(poll){ clearInterval(poll); poll=null; } }
   var WHY={trial_ended:'Your trial has ended',payment_overdue:'Payment is overdue',suspended:'This organisation is paused'};
 
@@ -254,7 +266,7 @@ body.si-on .sil{display:block!important;width:min(100vw,360px)!important;height:
   /* The one sign-in page: e-mail and password, a code, or a passkey. A new device reaches it from Sign in; a set-up device sees it at every launch. */
   var ICON_CHAT='<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 8.5h8M8 12h5"/></svg>';
   var ICON_KEY='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3.2"/><path d="M3 20c0-3.5 2.5-6 6-6 1 0 1.9.2 2.7.6"/><circle cx="17.5" cy="15.5" r="2.4"/><path d="M16 17.4 12.5 21l-1.5-1.5M14.2 19.2l1.3 1.3"/></svg>', ICON_CODE='<svg width="34" height="30" viewBox="0 0 34 24" fill="none" stroke="#ffd21f" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h30v5a4 4 0 0 0 0 8v5H2v-5a4 4 0 0 0 0-8z"/><circle cx="11" cy="12" r="1.4" fill="#ffd21f"/><circle cx="17" cy="12" r="1.4" fill="#ffd21f"/><circle cx="23" cy="12" r="1.4" fill="#ffd21f"/></svg>';
-  function signInForm(o){ o=o||{}; var h=title('Sign in'); h.className='sr'; box.classList.add('si'); document.body.classList.add('si-on');
+  function signInForm(o){ o=o||{}; var h=title('Sign in'); h.className='sr'; box.classList.add('si'); document.body.classList.add('si-on','si-in');
     var em=field('Email','email','',{max:200,auto:'email'});
     var pl=el('label','','Password'), fg=el('button','lnk','Forgot password?'); fg.type='button'; fg.addEventListener('click',function(){ forgotForm(em.value.trim()); });
     var hd=el('div','pwhead'); hd.appendChild(pl); hd.appendChild(fg);
@@ -270,6 +282,7 @@ body.si-on .sil{display:block!important;width:min(100vw,360px)!important;height:
     var or=el('div','or'); or.appendChild(el('span','','or')); box.appendChild(or);
     var pk=btn('','alt',function(){ if(!(pkId()&&pkOk&&st().token)){ m('No passkey is saved on this device yet. Sign in with your email and password first, then choose to add one.',true); return; } m('Waiting for your fingerprint, face or PIN ...'); pkCheck().then(function(){ unlocked(); run(); }).catch(function(){ m('The passkey did not work. Try again, or use your email and password.',true); }); }); pk.innerHTML=ICON_KEY+'<span>Sign in with a passkey</span>'; box.appendChild(pk);
     var cb=btn('','alt',function(){ codeForm({}); }); cb.innerHTML=ICON_CODE+'<span>Use a code</span>'; box.appendChild(cb);
+    var rq=btn('','alt',function(){ askForm({}); }); rq.innerHTML=ICON_CHAT+'<span>Request access</span>'; box.appendChild(rq);
     var wb=el('a','btn back','← Back'); wb.href='https://www.felixahealth.com/hermit/'; box.appendChild(wb);
     em.focus(); }
   function forgotForm(e0){ title('Forgot password'); box.appendChild(el('p','','Write the e-mail of your Hermit account. We send a link to choose a new password.')); var em=field('E-mail','email',e0||'',{max:200,auto:'email'}), m=msgEl(), row=el('div','row');
