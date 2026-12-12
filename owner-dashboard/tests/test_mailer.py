@@ -72,9 +72,9 @@ class T(unittest.TestCase):
             url, h, body, t = calls[0]
             self.assertEqual(url, "https://api.resend.com/emails"); self.assertEqual(h["Authorization"], "Bearer re_test_key"); self.assertEqual(t, 15)
             self.assertEqual((body["from"], body["to"], body["subject"]), ("Hermit <hermit@felixa.example>", ["owner@example.com"], "Test e-mail from Felixa Hermit")); self.assertIn("test e-mail", body["text"])
-            config.SMTP_HOST, config.SMTP_PASS, config.MASTER_MAIL_FROM = "smtp.resend.com", "re_test_key", "Hermit Master <master@felixa.example>"
+            config.SMTP_HOST, config.SMTP_PASS, config.MASTER_MAIL_FROM = "smtp.resend.com", "re_test_key", "Felixa Master <master@felixa.example>"
             self.assertEqual(mailout.send("rater@example.com", "Hello", "Body.", "test"), "sent")
-            self.assertEqual((calls[1][2]["from"], calls[1][2]["to"], calls[1][2]["text"]), ("Hermit Master <master@felixa.example>", ["rater@example.com"], "Body."))
+            self.assertEqual((calls[1][2]["from"], calls[1][2]["to"], calls[1][2]["text"]), ("Felixa Master <master@felixa.example>", ["rater@example.com"], "Body."))
             self.assertNotIn("html", calls[1][2])
             self.assertEqual(mailout.send("rater@example.com", "Hello", "Body.", "test", html="<p>Hi</p>"), "sent")
             self.assertEqual((calls[2][2]["text"], calls[2][2]["html"]), ("Body.", "<p>Hi</p>"))

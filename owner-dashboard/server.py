@@ -209,7 +209,7 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/keys":
                 if not is_owner: return self._err(404, "Not found")
                 return self._json(200, {"keys": store.list_keys()})
-            if p in ("/api/activity", "/api/fleet", "/api/audit", "/api/price", "/api/ollama", "/api/engines", "/api/addons", "/api/models"):          # Hermit Master: the owner only
+            if p in ("/api/activity", "/api/fleet", "/api/audit", "/api/price", "/api/ollama", "/api/engines", "/api/addons", "/api/models"):          # Felixa Master: the owner only
                 if not is_owner: return self._err(404, "Not found")
                 try: days = int((q.get("days") or ["30"])[0])
                 except ValueError: days = 30

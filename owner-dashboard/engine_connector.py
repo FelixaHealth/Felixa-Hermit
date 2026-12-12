@@ -218,9 +218,9 @@ def start_watchdog(interval=60):
             time.sleep(interval)
     t = threading.Thread(target=loop, daemon=True, name="ollama-watchdog"); t.start(); return t
 
-# ---- The two AI readers at a glance for Hermit Master: Hermit engine (Ollama) and the Claude login (testing). Green means it works now.
+# ---- The two AI readers at a glance for Felixa Master: Hermit engine (Ollama) and the Claude login (testing). Green means it works now.
 
-# Testing logins on the machine Hermit Master runs on. Claude: paste a code. OpenAI (the Codex command): open a link and type the code shown here.
+# Testing logins on the machine Felixa Master runs on. Claude: paste a code. OpenAI (the Codex command): open a link and type the code shown here.
 LOGINS = {
     "claude_login": {"label": "Claude login", "exe": "claude", "status": ["auth", "status"], "login": ["auth", "login", "--claudeai"], "paste": True, "switch": "HERMIT_CLAUDE_LOGIN", "home": "The Claude login runs on the owner's Mac, where Claude is installed."},
     "openai_login": {"label": "OpenAI login", "exe": "codex", "status": ["login", "status"], "login": ["login", "--device-auth"], "paste": False, "switch": None, "home": "The OpenAI login runs on a machine where the Codex command is installed."},
@@ -302,7 +302,7 @@ def claude_submit_code(code): return login_submit_code("claude_login", code)
 _last = {}
 
 def start_login_watch(interval=600):
-    """Every 10 minutes: checks each testing login (which also uses it, so it stays fresh) and writes a line to the audit log when one drops out or comes back, so the owner can see it in Hermit Master. Off with HERMIT_LOGIN_WATCH=0."""
+    """Every 10 minutes: checks each testing login (which also uses it, so it stays fresh) and writes a line to the audit log when one drops out or comes back, so the owner can see it in Felixa Master. Off with HERMIT_LOGIN_WATCH=0."""
     if os.environ.get("HERMIT_LOGIN_WATCH", "1") == "0": return None
     def loop():
         while True:
@@ -316,7 +316,7 @@ def start_login_watch(interval=600):
     t = threading.Thread(target=loop, daemon=True, name="login-watch"); t.start(); return t
 
 def engines_status():
-    """Every AI Hermit Master can connect, in one list. To add another AI that has a sign-in command, add one line to LOGINS: the screen, the routes and the status checks pick it up by themselves."""
+    """Every AI Felixa Master can connect, in one list. To add another AI that has a sign-in command, add one line to LOGINS: the screen, the routes and the status checks pick it up by themselves."""
     o = ollama_status(2); ok = o["reachable"] and o["model_ready"]
     he = {"key": "hermit_engine", "kind": "engine", "state": "on" if ok else "off", "label": "Hermit engine", "model": o["model"], "advice": o["advice"], "installed": True}
     logins = [{"key": k, "kind": "login", "label": L["label"], "paste": L["paste"], **login_status(k)} for k, L in LOGINS.items()]

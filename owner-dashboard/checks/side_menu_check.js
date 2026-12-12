@@ -1,4 +1,4 @@
-// Browser check of the side menu (owner-dashboard/web/sidemenu.js) on Hermit Master and the Training Lab, desktop and phone width. Made-up data only.
+// Browser check of the side menu (owner-dashboard/web/sidemenu.js) on Felixa Master and the Training Lab, desktop and phone width. Made-up data only.
 // Start the dashboard for a test first (private test machine only): HERMIT_DATA=<empty folder> HERMIT_NO_2FA=1 HERMIT_MIN_PASSWORD=1 HERMIT_DEMO=1 HERMIT_PORT=18830 python3 server.py
 // and create the owner (email owner@example.com, password pw-test-1) with store.put_owner. The check changes that password once, so reset it before a second run. Run: node owner-dashboard/checks/side_menu_check.js
 const { chromium } = require('playwright');
@@ -14,7 +14,7 @@ const res=[]; const ok=(c,m)=>{ res.push((c?'PASS ':'FAIL ')+m); };
  await p.goto(B+'/'); await p.waitForSelector('#hsm',{timeout:10000});
  ok(await p.locator('#hsm').isVisible(),'Master: side menu visible');
  const items=await p.locator('#hsm .tx').allInnerTexts(); console.log('menu items:',items.join(' | '));
- ok(items.includes('Training Lab')&&items.includes('Hermit Master')&&items.includes('Settings'),'owner sees Hermit Master, Training Lab, Settings');
+ ok(items.includes('Training Lab')&&items.includes('Felixa Master')&&items.includes('Settings'),'owner sees Felixa Master, Training Lab, Settings');
  ok(!/Teach\b/.test(await p.locator('#hsm').innerText()),'no "Teach" label in the menu');
  ok(await p.locator('header a:has-text("Password")').count()===0,'old header Password link removed');
  await p.screenshot({path:shot('master_open.png')});

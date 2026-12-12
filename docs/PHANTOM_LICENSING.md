@@ -1,6 +1,6 @@
-# Felixa Phantom on the Hermit Master licensing
+# Felixa Phantom on the Felixa Master licensing
 
-Phantom does not get its own licence server. It is a second **product** of the Hermit Master and runs the same pipeline Hermit runs: ask, owner approves with a setup, code by e-mail, activate on a deployment, status, usage, locked screen. Every organisation and every request belongs to one product, `hermit` or `phantom` (`config.PRODUCTS` in `owner-dashboard/config.py`). Read these first, they are the contract and they apply to Phantom unchanged unless this file says otherwise:
+Phantom does not get its own licence server. It is a second **product** of the Felixa Master and runs the same pipeline Hermit runs: ask, owner approves with a setup, code by e-mail, activate on a deployment, status, usage, locked screen. Every organisation and every request belongs to one product, `hermit` or `phantom` (`config.PRODUCTS` in `owner-dashboard/config.py`). Read these first, they are the contract and they apply to Phantom unchanged unless this file says otherwise:
 
 - `docs/LICENSE_API.md` (routes 1 to 14, states trial / active / locked, caps, the app layer)
 - `docs/SETUP_GATE_API.md` (an approved request waits for the owner's setup; the code is mailed only on confirm)
