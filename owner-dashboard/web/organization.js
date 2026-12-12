@@ -357,29 +357,44 @@ function drawAccess() {
   box.append(z);
 }
 
-/* ---------- 7. workplace: who and where this organization is (labels and numbers, never chat text) ---------- */
+/* ---------- 7. workplace: who and where this organization is (labels and numbers, never chat text). An organization can have several workplaces. ---------- */
+let WP_NEW = [];                                            // workplaces the owner has started here and not saved yet
 function drawWorkplace() {
-  const box = $("f-workplace"); box.textContent = ""; const o = ORG, w = WORKPLACE || { fields: [], workplace: {} };
+  const box = $("f-workplace"); box.textContent = ""; const o = ORG, w = WORKPLACE || { fields: [], workplaces: [] };
   box.append(el("h2", "", "Workplace"));
   const prod = (CAT && CAT.productName) || o.product;
-  box.append(el("p", "muted", "Who and where " + o.org_name + " is, for " + prod + ". The app sends this when its workplace is set up; you can also write or correct it here. Master keeps labels and numbers only, never the text of a chat."));
-  if (w.updated) box.append(el("p", "small muted", "Last saved " + day(w.updated) + (w.source === "app" ? " from the app" : " by you") + "."));
-  else box.append(el("p", "small muted", "Nothing saved yet."));
+  box.append(el("p", "muted", "Who and where " + o.org_name + " is, for " + prod + ". The app sends this when its workplace is set up or changes; you can also write or correct it here. Master keeps labels and numbers only, never the text of a chat."));
+  const entries = [...(w.workplaces || []).map((x) => ({ ...x, fresh: false })), ...WP_NEW.map((id) => ({ id, workplace: {}, source: null, updated: null, fresh: true }))];
+  if (!entries.length) box.append(el("p", "small muted", "Nothing saved yet."));
+  for (const e of entries) box.append(wpCard(e, w.fields || [], entries.length));
+  if (!o.removed) box.append(el("div", "orow", button("+ Add a workplace", "", () => { WP_NEW.push("owner-" + Math.random().toString(36).slice(2, 8)); drawWorkplace(); })));
+}
+function wpCard(e, fields, total) {
+  const o = ORG, d = e.workplace || {}, card = el("section", "astep wpcard");
+  const title = d.workplace_name || (e.fresh ? "New workplace" : e.id);
+  const h = el("h3", "", title); card.append(h);
+  card.append(el("p", "small muted", e.updated ? "Last saved " + day(e.updated) + (e.source === "app" ? " from the app" : " by you") + "." : "Not saved yet."));
   const g = el("div", "ogrid"), ins = {};
-  for (const f of w.fields) {
-    if (f.key === "goals") continue;
-    const i = input("text", (w.workplace || {})[f.key] || "", { maxlength: "200" }); ins[f.key] = i; g.append(field(f.label, i));
-  }
-  box.append(g);
-  const goals = el("textarea"); goals.rows = 4; goals.maxLength = 2000; goals.value = ((w.workplace || {}).goals || []).join("\n"); goals.className = "wpgoals";
-  box.append(field("Goals (one per line, at most 10)", goals));
-  if (o.removed) { box.append(el("p", "muted", "This organization was removed. Nothing can be changed.")); return; }
-  box.append(el("div", "orow", button("Save the workplace", "primary", () => {
-    const wp = {}; for (const [k, i] of Object.entries(ins)) if (i.value.trim()) wp[k] = i.value.trim();
-    const gl = goals.value.split("\n").map((x) => x.trim()).filter(Boolean); if (gl.length > 10) { say("At most 10 goals.", true); return; } if (gl.length) wp.goals = gl;
-    if (!confirm("Save the workplace of " + o.org_name + "?" + (Object.keys(wp).length ? "" : "\n\nEverything is empty, so the saved workplace is cleared."))) return;
-    act(() => api("api/license/admin/workplace", { org_id: o.org_id, workplace: wp }), "Workplace saved.");
-  })));
+  for (const f of fields) { if (f.key === "goals") continue; const i = input("text", d[f.key] || "", { maxlength: "200" }); ins[f.key] = i; g.append(field(f.label, i)); }
+  card.append(g);
+  const goals = el("textarea"); goals.rows = 4; goals.maxLength = 2000; goals.value = (d.goals || []).join("\n"); goals.className = "wpgoals";
+  card.append(field("Goals (one per line, at most 10)", goals));
+  if (o.removed) return card;
+  const collect = () => { const wp = {}; for (const [k, i] of Object.entries(ins)) if (i.value.trim()) wp[k] = i.value.trim(); const gl = goals.value.split("\n").map((x) => x.trim()).filter(Boolean); if (gl.length > 10) { say("At most 10 goals.", true); return null; } if (gl.length) wp.goals = gl; return wp; };
+  const done = () => { WP_NEW = WP_NEW.filter((x) => x !== e.id); };
+  card.append(el("div", "orow",
+    button("Save this workplace", "primary", () => {
+      const wp = collect(); if (!wp) return;
+      if (!Object.keys(wp).length) { say("Write at least one answer, or press Remove.", true); return; }
+      if (!confirm("Save this workplace of " + o.org_name + "?")) return;
+      act(async () => { await api("api/license/admin/workplace", { org_id: o.org_id, workplace_id: e.id, workplace: wp }); done(); }, "Workplace saved.");
+    }),
+    button("Remove", "danger", () => {
+      if (e.fresh) { done(); drawWorkplace(); return; }
+      if (!confirm("Remove this workplace of " + o.org_name + " from Master? The app can send it again.")) return;
+      act(async () => { await api("api/license/admin/workplace", { org_id: o.org_id, workplace_id: e.id, workplace: {} }); }, "Workplace removed.");
+    })));
+  return card;
 }
 
 /* ---------- the folders ---------- */

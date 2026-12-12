@@ -278,8 +278,8 @@ class Workplace(Base):
         self.assertEqual(d["workplace"]["members"], "1200"); self.assertEqual(d["workplace"]["goals"], ["Calmer evenings", "Spot raids early"]); self.assertEqual(d["source"], "owner")
         s, d, _ = self.admin_set(o, {"workplace_name": "Night Owls 2"}); self.assertEqual(d["workplace"], {"workplace_name": "Night Owls 2"})
         s, d, _ = self.admin_set(o, {}); self.assertEqual(d["workplace"], {})
-        with L._db() as c: acts = [r[0] for r in c.execute("SELECT action FROM audit WHERE action='lic.workplace'")]
-        self.assertEqual(len(acts), 3)
+        with L._db() as c: acts = [r[0] for r in c.execute("SELECT target FROM audit WHERE action='lic.workplace' AND org_id=?", (o,))]
+        self.assertEqual(acts, ["main: channel,environment,goals,members,time_zone,workplace_name", "main: workplace_name", "main: removed"])
 
     def test_the_app_sends_its_workplace_with_its_device_token_and_it_replaces_the_old_one(self):
         d = self.signup(); o, tok = d["org_id"], d["token"]
@@ -304,5 +304,47 @@ class Workplace(Base):
         self.assertEqual(self.call("POST", "/api/license/admin/workplace", {"org_id": o, "workplace": {}}, headers=self.viewer())[0], 403)
         self.assertEqual(self.admin_get("nope")[0], 404); self.assertEqual(self.admin_set("nope", {})[0], 404)
 
-    def test_the_folder_has_a_workplace_form(self):
+    def test_the_folder_has_a_workplace_form_per_workplace_and_can_add_one(self):
         js = read("organization.js"); self.assertIn("drawWorkplace", js); self.assertIn("api/license/admin/workplace", js); self.assertIn("never the text of a chat", js)
+        self.assertIn("+ Add a workplace", js); self.assertIn("workplace_id", js)
+
+    def set_id(self, org, wid, wp, tok=None):
+        if tok: return self.call("POST", "/api/license/workplace", {"workplace_id": wid, "workplace": wp}, headers={"Authorization": "Bearer " + tok})
+        return self.call("POST", "/api/license/admin/workplace", {"org_id": org, "workplace_id": wid, "workplace": wp}, headers=self.owner())
+
+    def test_an_organization_keeps_several_workplaces_each_by_its_id_and_the_newest_is_first(self):
+        d = self.signup(); o, tok = d["org_id"], d["token"]
+        self.assertEqual(self.set_id(o, "ws-a", {"workplace_name": "Alpha"}, tok)[0], 200)
+        L._now = lambda: int(time.time()) + 60
+        self.assertEqual(self.set_id(o, "ws-b", {"workplace_name": "Beta", "members": 40}, tok)[0], 200)
+        g = self.admin_get(o)[1]
+        self.assertEqual([x["id"] for x in g["workplaces"]], ["ws-b", "ws-a"]); self.assertEqual(g["workplace"]["workplace_name"], "Beta"); self.assertEqual(g["workplaces"][0]["source"], "app")
+        self.assertEqual(self.set_id(o, "ws-a", {"workplace_name": "Alpha 2"}, tok)[0], 200)
+        names = {x["id"]: x["workplace"]["workplace_name"] for x in self.admin_get(o)[1]["workplaces"]}; self.assertEqual(names, {"ws-a": "Alpha 2", "ws-b": "Beta"})
+        self.assertEqual(self.set_id(o, None, {"workplace_name": "Main"}, tok)[0], 200); self.assertIn("main", [x["id"] for x in self.admin_get(o)[1]["workplaces"]])
+
+    def test_an_empty_workplace_removes_that_one_only_and_the_owner_can_do_it_too(self):
+        d = self.signup(); o, tok = d["org_id"], d["token"]
+        self.set_id(o, "a", {"workplace_name": "A"}, tok); self.set_id(o, "b", {"workplace_name": "B"}, tok)
+        self.assertEqual(self.set_id(o, "a", {}, tok)[0], 200); self.assertEqual([x["id"] for x in self.admin_get(o)[1]["workplaces"]], ["b"])
+        self.assertEqual(self.set_id(o, "b", {})[0], 200); self.assertEqual(self.admin_get(o)[1]["workplaces"], [])
+        with L._db() as c: self.assertEqual([r[0] for r in c.execute("SELECT target FROM audit WHERE action='lic.workplace' AND org_id=?", (o,))], ["b: removed"])
+        self.assertEqual(self.admin_get(o)[1]["workplace"], {})
+
+    def test_bad_ids_and_too_many_workplaces_are_refused(self):
+        d = self.signup(); o, tok = d["org_id"], d["token"]
+        for bad in ("has space", "x" * 41, "a/b", 5, ["a"]):
+            self.assertEqual(self.set_id(o, bad, {"workplace_name": "X"}, tok)[0], 400, bad); self.assertEqual(self.set_id(o, bad, {"workplace_name": "X"})[0], 400, bad)
+        for i in range(20): self.assertEqual(self.set_id(o, f"w{i}", {"workplace_name": f"W{i}"}, tok)[0], 200)
+        self.assertEqual(self.set_id(o, "w20", {"workplace_name": "too many"}, tok)[0], 400); self.assertEqual(self.set_id(o, "w3", {"workplace_name": "changed"}, tok)[0], 200)
+        self.assertEqual(len(self.admin_get(o)[1]["workplaces"]), 20)
+
+    def test_the_first_version_with_one_workplace_per_organization_is_carried_over_as_main(self):
+        o = self.signup()["org_id"]
+        with L._db() as c:
+            c.execute("CREATE TABLE lic_workplace(org_id TEXT PRIMARY KEY, data TEXT NOT NULL, source TEXT NOT NULL, updated INTEGER NOT NULL)")
+            c.execute("INSERT INTO lic_workplace VALUES(?,?,?,?)", (o, '{"workplace_name": "Old"}', "app", 1700000000)); c.commit()
+        import config as CFG
+        L._READY.discard(CFG.DB_PATH)
+        g = self.admin_get(o)[1]; self.assertEqual([(x["id"], x["workplace"]["workplace_name"], x["updated"]) for x in g["workplaces"]], [("main", "Old", 1700000000)])
+        with L._db() as c: self.assertIsNone(c.execute("SELECT 1 FROM sqlite_master WHERE name='lic_workplace'").fetchone())
