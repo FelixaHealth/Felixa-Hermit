@@ -1,14 +1,14 @@
 # Deploy on Railway
 
-One Railway service runs Hermit Master (with the training lab screens: Teach and Models), the engine, and the Hermit app behind its gateway. Nothing else is needed for the first deploy. The root `Dockerfile` builds it; Railway finds it by itself.
+One Railway service runs Hermit Master (with the training lab screens: Teach and Trained models), the engine, and the Hermit app behind its gateway. Nothing else is needed for the first deploy. The root `Dockerfile` builds it; Railway finds it by itself.
 
 ## The order
-1. **Hermit Master with the training lab and the Hermit app.** One service, this repository. Steps A to H below. The Teach page (labelling) and the Models page live in Master. The training itself runs on your Mac (it needs Apple silicon) and reports to Master over the internet.
+1. **Hermit Master with the training lab and the Hermit app.** One service, this repository. Steps A to H below. The Teach page (labelling) and the Trained models page live in Master. The training itself runs on your Mac (it needs Apple silicon) and reports to Master over the internet.
 2. **The app address.** A second domain on the same service (step E). Customers use this one.
 3. **Felixa Community Check.** A separate service in the same Railway project, from its own repository, with its own domain (for example `check.felixahealth.com`). Do it after 1 and 2 work. Send me the repository name and its type (Node, Python, Dockerfile) and I write its steps.
 
 ## A. Create the service
-Railway, New Project, Deploy from GitHub repo, choose `FelixaHealth/Felixa-Hermit` (allow Railway to see this private repo). Open the service, Settings, Source, and set the branch to `hermit-master` (use `main` after the pull request is merged). Every push to that branch redeploys.
+Railway, New Project, Deploy from GitHub repo, choose `FelixaHealth/Felixa-Hermit` (allow Railway to see this private repo). Open the service, Settings, Source, and set the branch to `hermit-master`. It is the default branch of the repository and holds all current work (`main` is old history). Every push to that branch redeploys.
 
 ## B. Add a volume
 Service, add a Volume, mount path `/data`. This holds the database. Do not skip it: without it every deploy starts empty.
@@ -79,7 +79,7 @@ Open `https://master.felixahealth.com`. In Railway open Deployments, View logs, 
 Master, New organization (Trial). Open it, App access shows the address and the code. Fill `deploy/customer/MESSAGE_TO_CUSTOMER.md`, attach `Hermit_Customer_Guide.pdf`, send.
 
 ## H. Connect the training lab on your Mac
-In the Mac pipeline config set `publish.url` to `https://master.felixahealth.com` and keep the value of `HERMIT_INGEST_KEY` in the Mac's environment variable `HERMIT_KEY`. Each training run then appears on the Models tab.
+In the Mac pipeline config set `publish.url` to `https://master.felixahealth.com` and keep the value of `HERMIT_INGEST_KEY` in the Mac's environment variable `HERMIT_KEY`. Each training run then appears on the Trained models page (it stays empty until the first run is reported).
 
 ## G2. Switch on the licence layer (requests, approvals, trials, e-mails)
 Without it the website's request form and the apps' licence checks have nothing to talk to. Add these variables to the Master service (Variables), then redeploy.
@@ -91,20 +91,20 @@ Without it the website's request form and the apps' licence checks have nothing 
 | `HERMIT_CONTRIB_ORIGINS` | the pages that call the licence routes, comma separated: `https://www.felixahealth.com,https://app.felixahealth.com` |
 | `HERMIT_APP_ORIGINS` | the same two addresses (the owner unlock in the app's Settings needs the app's address here) |
 | `HERMIT_APP_LINK` | where a customer opens Hermit, for the approval mail: `https://app.felixahealth.com` |
-| `HERMIT_PHANTOM_APP_LINK` | where a customer opens Phantom (leave empty until it has an address) |
+| `HERMIT_PHANTOM_APP_LINK` | where a customer opens Phantom: `https://www.felixahealth.com/phantom/app/` (step E4). Left empty, the approval mail uses `https://phantomapp.felixahealth.com/v`. |
 | `HERMIT_MASTER_EMAIL` | where your notices go (new requests, locks, removal requests) |
 | `HERMIT_TRIAL_DAYS`, `HERMIT_DEFAULT_LIMITS` | optional: trial length (14) and caps per 7, 30 and 365 days (`10,30,200`) |
 
 E-mail: set the `HERMIT_SMTP_*` variables of step C. Until they are set every mail waits in the outbox (Teach, Data) and nothing is sent, so a customer never receives an approval.
 
-**How a trial works.** Self sign-up is on by default: a person who signs up gets a trial of `HERMIT_TRIAL_DAYS` at once. After those days the licence locks, in the app and at the app address, unless a payment (paid-until date) was recorded. The switch is under Licences, Settings, and an organization can be suspended there at any time. A request through the website form creates nothing until you approve it in Licences.
+**How a trial works.** Self sign-up is on by default: a person who signs up gets a trial of `HERMIT_TRIAL_DAYS` at once. After those days the licence locks, in the app and at the app address, unless a payment (paid-until date) was recorded. The switch is under Manage Access, Settings for new organizations, and an organization can be suspended there at any time. A request through the website form creates nothing until you approve it in Licences.
 
 ## G3. Test before the first customer
 1. On your phone on mobile data (not your Wi-Fi), open `https://www.felixahealth.com`, press Request access, choose a function or two and send. You get the notice e-mail.
 2. In Master, Manage Access, approve it (choose a plan: trial, billing every 30, 60 or 90 days, 6 months, a year, or one time use; then the functions and caps). The approval mail reaches a second address of yours and its link opens the app.
 3. Open the app from that link: it shows the trial and the caps; run one analysis.
-4. In Master, open the organization (Organizations button, top bar): change a function, a cap and the trial date; the app follows at its next licence check.
-5. Suspend it: the app locks. Lift it: the app opens again.
+4. In Master, open the organization (Organizations button, top bar): change a function and a cap, and in its Manage Access folder change the plan; the app follows at its next licence check.
+5. In its Manage Access folder press Pause access: the app locks. Lift the pause: the app opens again.
 6. Ask for removal in the app's Settings, Danger zone: the notice arrives. Remove the test organization in Master.
 Run `python3 owner-dashboard/check_setup.py --dashboard https://master.felixahealth.com` and read every line first.
 

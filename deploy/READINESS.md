@@ -1,5 +1,7 @@
 # Readiness check, 2026-11-28
 
+> Older record. The current deploy steps are in `RAILWAY.md` (Railway, Cloudflare tunnel, Resend mail, the licence layer, Manage Access). Treat the test counts below as history: the Master suite had 837 tests on 2026-12-11 and passed. The parts listed under "Not tested here" are still not tested from this environment (real phones, real HTTPS on Railway, real mail delivery, a Docker build).
+
 What was run, what passed, what was not tested. Read it before the first deployment.
 
 ## Passed
