@@ -21,7 +21,7 @@ const open = async pg => { await pg.locator('#cm-fold').click(); await pg.locato
   // 1. no Phantom
   let { b, pg } = await run({ hermit: true, phantom: false, requested: { hermit: false, phantom: false } }, bad, errs, posts);
   ok(await pg.locator('#cm-fold').isVisible() && !await pg.evaluate(() => !!document.getElementById('ph-tabs')), 'the Community group shows without any result, and there is no tab bar');
-  ok(await pg.evaluate(() => { const a = document.querySelector('.sb .nv.nvplus'), c = document.getElementById('cm-fold'), l = document.getElementById('lv-fold'); return a.compareDocumentPosition(c) & 4 && c.compareDocumentPosition(l) & 4; }), 'it sits directly under Analysis');
+  ok(await pg.evaluate(() => { const a = document.querySelector('.sb .nv.nvplus'), c = document.getElementById('cm-fold'); return a.nextElementSibling === c; }), 'it sits directly under Analysis');
   ok(await pg.locator('#cm-fold').evaluate(e => e.classList.contains('ph-pale') && +getComputedStyle(e).opacity < 0.6), 'the group is pale without Phantom');
   ok((await pg.locator('#lv-fold').isVisible()) && (await pg.locator('#rp-fold').isVisible()) && (await pg.locator('#ap-fold').isVisible()) && /Escalation/.test(await pg.locator('#rp-fold').textContent()), 'Live, Escalation and Appendix are still there');
   await open(pg);
