@@ -50,7 +50,7 @@ module.exports = async function (X) {
     const bt = await p.locator('main#box button').allTextContents(); ok(/Start free(.*)trial/.test(bt[0]) && bt.some(t => /Request access/.test(t)) && bt.some(t => /Install app/.test(t)), 'start screen buttons: ' + bt.join('|'));
     eq(callsOf('signup').length, 0, 'signed up before the button was pressed');
     await p.getByRole('button', { name: /Start free/ }).click(); await p.getByLabel('Your name').waitFor(); await p.getByRole('button', { name: 'Back' }).click(); await p.getByRole('button', { name: /Request access/ }).click();
-    await p.getByLabel('Your name').waitFor(); await p.getByRole('button', { name: 'Back' }).click(); await p.getByRole('button', { name: /Install app/ }).waitFor(); await shot(p, 'loader-start'); eq(p.errors, [], 'page errors'); await p.ctx.close();
+    await p.getByLabel('Your name').waitFor(); await p.getByRole('button', { name: 'Back' }).click(); await p.getByRole('button', { name: /Install app/ }).click(); await p.waitForSelector('main#box ol li'); ok(await p.locator('main#box ol li').count() >= 2, 'no install steps under the button'); eq(await p.locator('h1').first().textContent(), 'Felixa Hermit', 'the install button left the start screen'); await shot(p, 'loader-start'); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
 
   await step('loader: a free trial downloads the app from the master, keeps it, and opens it from the service worker; the host never has app.html; the app sees its licence', async () => {

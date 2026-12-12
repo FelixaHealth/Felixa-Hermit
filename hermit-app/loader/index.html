@@ -292,7 +292,14 @@ body.si-on .sil{display:block!important;width:min(100vw,360px)!important;height:
     var m=msgEl(); if(note) m(note,true);
     if(trial){ var tb=btn(days?'Start free '+days+'-day trial':'Start free trial','pri',function(){ trialForm({start:true}); }); box.appendChild(tb); var or=el('div','or'); or.appendChild(el('span','','or')); box.appendChild(or); }
     var rb=btn('','alt',function(){ askForm({start:true}); }); rb.innerHTML=ICON_CHAT+'<span>Request access</span>'; box.appendChild(rb);
-    if(!isInstalled()){ var ib=btn('','alt',function(){ installScreen(); }); ib.innerHTML='<img src="icons/icon-192.png" alt="" width="44" height="44" style="border-radius:10px"><span>Install app</span>'; box.appendChild(ib); }
+    if(!isInstalled()){ var stp=null, ios=isIos();
+      var showSteps=function(){ if(stp){ stp.remove(); stp=null; return; } stp=el(ios?'details':'div','small'); stp.style.margin='10px 4px 0'; if(ios){ var sm=el('summary','','Show the steps'); sm.style.cssText='cursor:pointer;font-weight:600;padding:8px 0'; stp.appendChild(sm); stp.open=true; }
+        stp.appendChild(el('p','',ios?'iPhone and iPad have no one-tap install button. It takes three taps:':'Your browser did not offer a one-tap install. Use its menu instead:')); var ol=el('ol'); installSteps().forEach(function(t){ ol.appendChild(el('li','',t)); }); stp.appendChild(ol); ib.after(stp); };
+      var ib=btn('','alt',function(){
+        if(ios&&navigator.share){ try{ navigator.share({title:'Felixa Hermit',url:location.href.split('#')[0].split('?')[0]}).catch(function(){}); }catch(e){} return; }
+        if(dp){ var d=dp; dp=null; d.prompt(); if(d.userChoice) d.userChoice.then(function(c){ if(c&&c.outcome==='accepted'){ ib.querySelector('span').textContent='Installed'; ib.disabled=true; if(stp){ stp.remove(); stp=null; } } else { dp=d; } }); return; }
+        showSteps(); });
+      ib.innerHTML='<img src="icons/icon-192.png" alt="" width="44" height="44" style="border-radius:10px"><span>'+(ios&&navigator.share?'Open the Share menu':'Install app')+'</span>'; box.appendChild(ib); if(ios) showSteps(); }
     var wb=el('a','btn back','← Back to the website'); wb.href='https://www.felixahealth.com/hermit/'; box.appendChild(wb); h.tabIndex=-1; }
   function choose(note,o){ o=o||{}; if(!o.fromLock){ var q0=''; try{ q0=location.search; }catch(e){} if(/[?&]start=1/.test(q0)&&!o.noStart){ startScreen(note); return; } if(/[?&]trial=1/.test(q0)&&!o.noTrial){ if(cfg&&cfg.self_signup===false) askForm({}); else trialForm({}); return; } signInForm({note:note}); return; } var h=title('Felixa Hermit'), trial=!(cfg&&cfg.self_signup===false), days=cfg&&+cfg.trial_days>0?+cfg.trial_days:0;
     box.appendChild(el('p','',o.fromLock?'Use a different code to join another organisation.':trial?(days?'Try Hermit free for '+days+' days. No card needed.':'Try Hermit free. No card needed.'):'Hermit is licensed per organisation.'));
