@@ -33,6 +33,41 @@ const APP = path.join(__dirname, '..'), PORT = 19000 + Math.floor(Math.random() 
   ({ cx, pg } = await open({ in: true, you: 'a@example.com' })); await ended(pg);
   await pg.click('#sbf-login'); await pg.waitForTimeout(1000);
   ok(pg.url().endsWith('/login.html#account'), 'a member lands on the e-mail and password form: ' + pg.url()); await cx.close();
+  // 4. signed in, but the organization is paused or its trial has ended: the session answer says signed in, so the row says Logout
+  { const cx = await b.newContext({ serviceWorkers: 'block', viewport: { width: 1400, height: 900 } }), pg = await cx.newPage();
+    await pg.route('**/api/**', r => { const u = new URL(r.request().url());
+      if (u.pathname === '/api/gate/session') return r.fulfill({ status: 200, contentType: 'application/json', body: '{"in":true,"you":null,"blocked":"This organization is paused"}' });
+      if (u.pathname === '/api/gate/members') return r.fulfill({ status: 403, contentType: 'application/json', body: '{"code":"not_allowed","message":"This organization is paused. Please contact Felixa."}' });
+      return r.fulfill({ status: 404, contentType: 'application/json', body: '{}' }); });
+    await pg.goto(`http://127.0.0.1:${PORT}/index.html`); await pg.waitForTimeout(1500);
+    ok(await label(pg) === 'Logout', 'a paused organization: a signed-in person still sees Logout'); await cx.close(); }
+  // 5. an older gateway without /api/gate/session: the Members list says not_allowed, which still means signed in
+  { const cx = await b.newContext({ serviceWorkers: 'block', viewport: { width: 1400, height: 900 } }), pg = await cx.newPage();
+    await pg.route('**/api/**', r => { const u = new URL(r.request().url());
+      if (u.pathname === '/api/gate/members') return r.fulfill({ status: 403, contentType: 'application/json', body: '{"code":"not_allowed"}' });
+      return r.fulfill({ status: 403, contentType: 'application/json', body: '{"code":"not_in_pilot"}' }); });
+    await pg.goto(`http://127.0.0.1:${PORT}/index.html`); await pg.waitForTimeout(1500);
+    ok(await label(pg) === 'Logout', 'an older gateway, paused organization: Logout'); await cx.close(); }
+  // 7. a device set up for an organisation (the licence, no gateway cookie): Logout, and it makes the device leave; not set up: Login opens the set-up screen
+  for (const linked of [true, false]) {
+    const cx = await b.newContext({ serviceWorkers: 'block', viewport: { width: 1400, height: 900 } }), pg = await cx.newPage();
+    await pg.route('**/api/**', r => r.fulfill({ status: 404, contentType: 'application/json', body: '{}' }));
+    await pg.goto(`http://127.0.0.1:${PORT}/index.html`); await pg.waitForTimeout(1500); await pg.evaluate(() => { const w = document.getElementById('welcome'); if (w) w.remove(); });
+    await pg.evaluate(l => { const L = window.HermitLicense; window.__calls = []; L.on = () => true; L.masterReady = () => Promise.resolve('m'); L.signedIn = () => window.__linked !== false; window.__linked = l;
+      L.signOut = () => { window.__calls.push('signOut'); window.__linked = false; }; L.setup = () => window.__calls.push('setup'); window.dispatchEvent(new Event('hermit-license-change')); }, linked);
+    await pg.waitForTimeout(800);
+    if (linked) { ok(await label(pg) === 'Logout', 'a device set up for an organisation: the row says Logout');
+      await pg.click('#sbf-login'); await pg.waitForTimeout(500);
+      ok((await pg.evaluate(() => window.__calls.join())) === 'signOut' && await label(pg) === 'Login', 'Logout makes the device leave the organisation, and the row then says Login'); }
+    else { ok(await label(pg) === 'Login', 'a device not set up: the row says Login');
+      await pg.click('#sbf-login'); await pg.waitForTimeout(500);
+      ok((await pg.evaluate(() => window.__calls.join())) === 'setup', 'Login opens the set-up screen'); }
+    await cx.close();
+  }
+  // 6. the Help row is gone
+  { const cx = await b.newContext({ serviceWorkers: 'block', viewport: { width: 1400, height: 900 } }), pg = await cx.newPage();
+    await pg.goto(`http://127.0.0.1:${PORT}/index.html`); await pg.waitForTimeout(1200);
+    ok(await pg.evaluate(() => !document.getElementById('sbf-help') && [...document.querySelectorAll('.sbf-in .sbf-l')].filter(e => e.offsetParent).map(e => e.textContent).join() === 'Settings,Dark mode,Login'), 'the footer rows are Settings, Dark mode, Login (no Help)'); await cx.close(); }
   ok(errs.length === 0, 'no script errors: ' + errs.join(' | '));
   console.log(JSON.stringify({ ok: bad.length === 0, failed: bad })); await b.close(); srv.kill(); process.exit(bad.length ? 1 : 0);
 })();

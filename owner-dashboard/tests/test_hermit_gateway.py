@@ -289,6 +289,20 @@ class T(unittest.TestCase):
         self.call("POST", "/api/gate/logout", {}, {"Cookie": f"{gateway.COOKIE}={forged}"})
         self.assertEqual(self.call("GET", "/api/gate/members", headers=a)[0], 200)
 
+    # ---- the Login/Logout row asks whether the browser is signed in, also for a paused organization
+    def test_the_session_answer_says_signed_in_even_when_the_organization_is_blocked(self):
+        oid, code = self.org("Session Co"); ck = self.signin(code)
+        s, d, _ = self.call("GET", "/api/gate/session", headers=ck); self.assertEqual((s, d["in"], d["you"], d["blocked"]), (200, True, None, None))
+        self.assertEqual(self.call("GET", "/api/gate/session")[0], 401)                                      # nobody signed in
+        with store.db() as c: c.execute("UPDATE orgs SET status='Paused' WHERE id=?", (oid,))
+        try:
+            s, d, _ = self.call("GET", "/api/gate/session", headers=ck); self.assertEqual((s, d["in"]), (200, True)); self.assertIn("paused", d["blocked"])
+            self.assertEqual(self.call("GET", "/api/gate/members", headers=ck)[0], 403)                      # reading is blocked, the session is not
+            self.assertEqual(self.call("POST", "/api/gate/logout", {}, ck)[0], 200)                          # and Logout still works
+            self.assertEqual(self.call("GET", "/api/gate/session", headers=ck)[0], 401)
+        finally:
+            with store.db() as c: c.execute("UPDATE orgs SET status='Active' WHERE id=?", (oid,))
+
     # ---- Master assigns the engines (the client never chooses): everything the organization owns, where the engine computer can run it
     def start(self, code, ask=None):
         ck = self.signin(code); self.call("POST", "/api/upload", headers=ck, raw=b"--b\r\nfile\r\n--b--")

@@ -453,6 +453,17 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
   const shown = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== 'none' && !e.closest('.lc-off'); }, sel);
   const sectionNow = p => p.evaluate(() => { const s = document.querySelector('main > section:not(.hide)'); return s && s.id; });
 
+  await step('a device set up for an organisation reads Logout, and Logout makes it leave and asks to set up again', async () => {
+    const { p } = await withFeatures({});
+    await p.evaluate(() => { const w = document.getElementById('welcome'); if (w) w.remove(); }); await p.waitForTimeout(600);
+    eq(await p.evaluate(() => document.getElementById('sbf-login').querySelector('.sbf-l').textContent), 'Logout', 'a set-up device: the last row reads Logout');
+    await p.click('#sbf-login'); await p.waitForTimeout(900);
+    ok(await p.evaluate(() => !window.HermitLicense.signedIn()), 'Logout forgot the organisation on this device');
+    await open1(p, 'lc-setup').waitFor({ timeout: 6000 }); eq(await open1(p, 'lc-setup').locator('#lc-setup-t').textContent(), 'Set up Hermit', 'and the set-up screen opens');
+    eq(await p.evaluate(() => document.getElementById('sbf-login').querySelector('.sbf-l').textContent), 'Login', 'the row then reads Login');
+    eq(p.errors, [], 'page errors'); await p.ctx.close();
+  });
+
   await step('every option on, and an old answer with no features at all: nothing is hidden, no page is refused', async () => {
     for (const noF of [false, true]) {
       resetMaster(); M.noFeatures = noF; const o = newOrg('Night Owls'); const p = await open(); await withToken(p, o); await gom(p); await waitIdle(p, 900);
