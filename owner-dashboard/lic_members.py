@@ -125,7 +125,7 @@ def forgot(h) -> None:
         acct = store.get_owner(email) if email else None
         if mailer.enabled() and re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,200}", email) and acct and (store.all_memberships(email) or acct["is_owner"]):          # a member, or the owner of this Master (who signs in here too)
             tok = auth.new_token(); store.create_reset(email, auth.token_hash(tok), hours=2); store.audit(email, "forgot_password")
-            sent = bool(mailer.reset_password(email, f"/reset.html?token={tok}"))
+            sent = bool(mailer.reset_password(email, f"/reset.html?token={tok}&app={prod}", app=prod))          # the link opens the reset page of this app (Hermit or Phantom), and it ends at that app's sign-in
             logging.getLogger("hermit").info("forgot password: the reset link was %s", "sent" if sent else "NOT sent (see the mail line above)")
     except Exception:
         # whatever goes wrong while making or sending the link, the answer stays the same as for a stranger (a 500 only for an account that exists would tell who has one); the cause goes to the log

@@ -51,13 +51,14 @@ def invite(to, org_name, link_path, role="admin"):
                  mail_html.to_customer("You are invited", f"You have been invited to {_clean(org_name)} on Felixa Hermit as {who}. Set your password to get started. The link works once and expires in 3 days. If you did not expect this, ignore this message.",
                                        [("Organisation", _clean(org_name)), ("Role", "Admin" if role == "admin" else "Viewer")], "Set your password", url))
 
-def reset_password(to, link_path):
-    """The forgot-password mail: one link that works once and expires in 2 hours."""
+def reset_password(to, link_path, app=None):
+    """The forgot-password mail: one link that works once and expires in 2 hours. For a Hermit or Phantom account (app given) the mail and the page it opens speak of that app."""
     url = _cfg()["url"] + link_path
-    return _mail(to, "Reset your Felixa password",
-                 f"Someone asked to reset the password for this address on Felixa.\n\nOpen this link to choose a new password. It works once and expires in 2 hours:\n{url}\n\nIf it was not you, ignore this message: nothing changes.",
-                 mail_html.to_customer("Reset your password", "Someone asked to reset the password for this address on Felixa. The link works once and expires in 2 hours. If it was not you, ignore this message: nothing changes.",
-                                       [], "Choose a new password", url))
+    name = mail_html.APPS[mail_html.app_of(app)][0] if app else "Felixa"
+    return _mail(to, f"Reset your {name} password",
+                 f"Someone asked to reset the password for this address on {name}.\n\nOpen this link to choose a new password. It works once and expires in 2 hours:\n{url}\n\nIf it was not you, ignore this message: nothing changes.",
+                 mail_html.to_customer("Reset your password", f"Someone asked to reset the password for this address on {name}. The link works once and expires in 2 hours. If it was not you, ignore this message: nothing changes.",
+                                       [], "Choose a new password", url, **({"app": app} if app else {})))
 
 def reminder(to, org_name, next_step, done, total):
     """A short nudge to an admin: what is done and the one next step."""

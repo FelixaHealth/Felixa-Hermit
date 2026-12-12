@@ -27,7 +27,7 @@ class T(unittest.TestCase):
         self.keep = {k: getattr(config, k) for k in ("LICENSE", "CONTRIB_ORIGINS", "NO_2FA")}
         self.mail_old = (mailer.enabled, mailer.reset_password); self.sent = []
         config.LICENSE = True; config.CONTRIB_ORIGINS = {ORIGIN}; config.NO_2FA = True
-        mailer.enabled = lambda: True; mailer.reset_password = lambda to, path: self.sent.append(to) or True
+        mailer.enabled = lambda: True; mailer.reset_password = lambda to, path, app=None: self.sent.append(to) or True
         auth._fails.clear(); M._FAILS.clear(); L._HITS.clear()
 
     def tearDown(self):

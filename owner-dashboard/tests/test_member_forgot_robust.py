@@ -42,8 +42,22 @@ class T(unittest.TestCase):
         self.assertEqual(real[0], 200); self.assertEqual(real, stranger)                      # the same status and body: nothing says who has an account
 
     def test_a_working_mail_still_reports_sent(self):
-        mailer.reset_password = lambda to, path: True
+        mailer.reset_password = lambda to, path, app=None: True
         s, d = self.forgot("forgot-real@example.com"); self.assertEqual((s, d["ok"], d["sent"]), (200, True, True))
+
+    def test_the_link_opens_the_reset_page_of_hermit_and_the_mail_speaks_of_hermit(self):
+        seen = []
+        mailer.reset_password = lambda to, path, app=None: seen.append((to, path, app)) or True
+        s, d = self.forgot("forgot-real@example.com"); self.assertEqual((s, d["sent"]), (200, True))
+        (to, path, app), = seen
+        self.assertTrue(path.startswith("/reset.html?token=") and path.endswith("&app=hermit"), path); self.assertEqual(app, "hermit")
+        page = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web", "reset.js"), encoding="utf-8").read()
+        self.assertIn("https://www.felixahealth.com/hermit/app/", page)                        # the page ends at the sign-in of the app, not at Master's login
+        mailer.reset_password = self.mail_old[1]; sent = []
+        old = mailer._mail; mailer._mail = lambda to, subject, text, html, **k: sent.append((subject, text)) or True
+        try: mailer.reset_password("a@example.com", "/reset.html?token=t&app=hermit", app="hermit")
+        finally: mailer._mail = old
+        self.assertEqual(sent[0][0], "Reset your Felixa Hermit password"); self.assertIn("on Felixa Hermit", sent[0][1])
 
 
 if __name__ == "__main__":
