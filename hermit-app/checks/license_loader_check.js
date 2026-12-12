@@ -11,6 +11,7 @@ module.exports = async function (X) {
   const loaderServer = pageServer(SITE, (u) => { hits.push(u.pathname); return false; });
   const LOADER = 'http://127.0.0.1:' + await listen(loaderServer);
   const fakeApp = M.appFile;
+  const ffill = async (p, n, o, e) => { await p.locator('input[name=person]').fill(n); await p.locator('input[name=org]').fill(o); await p.locator('input[name=email]').fill(e); };
   const lpage = async (opts) => { const p = await open(Object.assign({ mock: false }, opts || {})); p.extern = []; if (!(opts && opts.welcome)) { await p.addInitScript(() => { try { sessionStorage.setItem('hermit-welcomed', '1'); } catch (e) { /* none */ } }); } return p; };
   const goL = async (p, q) => { await p.goto(LOADER + '/' + (q || '')); await p.waitForTimeout(900); };
   const cachedHas = (p) => p.evaluate(async () => { const c = await caches.open('hermit-app-v1'); return !!(await c.match(new URL('app.html', location.href).href)); });
@@ -49,13 +50,13 @@ module.exports = async function (X) {
     resetMaster(); const p = await lpage(); await goL(p, '?start=1'); await p.waitForSelector('main#box button');
     const bt = await p.locator('main#box button').allTextContents(); ok(/Start free(.*)trial/.test(bt[0]) && bt.some(t => /Request access/.test(t)) && bt.some(t => /Install app/.test(t)), 'start screen buttons: ' + bt.join('|'));
     eq(callsOf('signup').length, 0, 'signed up before the button was pressed');
-    await p.getByRole('button', { name: /Start free/ }).click(); await p.getByLabel('Your name').waitFor(); await p.getByRole('button', { name: 'Back' }).click(); await p.getByRole('button', { name: /Request access/ }).click();
-    await p.getByLabel('Your name').waitFor(); await p.getByRole('button', { name: 'Back' }).click(); await p.getByRole('button', { name: /Install app/ }).click(); await p.waitForSelector('main#box ol li'); ok(await p.locator('main#box ol li').count() >= 2, 'no install steps under the button'); eq(await p.locator('h1').first().textContent(), 'Felixa Hermit', 'the install button left the start screen'); await shot(p, 'loader-start'); eq(p.errors, [], 'page errors'); await p.ctx.close();
+    await p.getByRole('button', { name: /Start free/ }).click(); await p.locator('input[name=person]').waitFor(); await p.getByRole('button', { name: /Back/ }).click(); await p.getByRole('button', { name: /Request access/ }).click();
+    await p.locator('input[name=person]').waitFor(); await p.getByRole('button', { name: /Back/ }).click(); await p.getByRole('button', { name: /Install app/ }).click(); await p.waitForSelector('main#box ol li'); ok(await p.locator('main#box ol li').count() >= 2, 'no install steps under the button'); eq(await p.locator('h1').first().textContent(), 'Felixa Hermit', 'the install button left the start screen'); await shot(p, 'loader-start'); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
 
   await step('loader: a free trial downloads the app from the master, keeps it, and opens it from the service worker; the host never has app.html; the app sees its licence', async () => {
-    resetMaster(); M.appFile = HTML; const p = await lpage(); hits.length = 0; await goL(p, '?trial=1'); await p.waitForSelector('main#box button');
-    await p.getByLabel('Your name').fill('Ana Example'); await p.getByLabel('Your e-mail').fill('ana@example.org'); await p.getByLabel('Organisation name (optional)').fill('Night Owls'); await p.getByRole('button', { name: 'Start free trial' }).click(); await p.waitForSelector('text=Your code is ready'); await p.getByRole('button', { name: 'Activate' }).click(); await p.getByLabel('Password').fill('correct horse battery'); await p.getByRole('button', { name: 'Save login' }).click();
+    resetMaster(); M.appFile = HTML; const p = await lpage(); hits.length = 0; await goL(p, '?trial=1'); await p.waitForSelector('input[name=person]');
+    await ffill(p, 'Ana Example', 'Night Owls', 'ana@example.org'); await p.getByText('Gaming').click(); await p.locator('button[type=submit]').click(); await p.waitForSelector('text=Your code is ready'); await p.getByRole('button', { name: 'Activate' }).click(); await p.getByLabel('Password').fill('correct horse battery'); await p.getByRole('button', { name: 'Save login' }).click();
     await p.waitForURL(/\/app\.html/, { timeout: 30000 }); await p.waitForSelector('#sbar', { timeout: 20000 }); await p.waitForTimeout(1500);
     eq(callsOf('app').length, 1, 'the app was fetched ' + callsOf('app').length + ' times'); eq(callsOf('app')[0].auth, (await lic(p)).token, 'route 8 without the token');
     ok(!hits.includes('/app.html'), 'the page server was asked for app.html: ' + hits.join(',')); ok(await cachedHas(p), 'no stored copy');
@@ -73,8 +74,8 @@ module.exports = async function (X) {
   });
 
   await step('loader: the next start opens the kept copy after one status check, and fetches again only when app_version changes', async () => {
-    resetMaster(); M.selfSignup = false; M.appFile = fakeApp; M.appVersion = 'v1'; const p = await lpage(); await goL(p, '?trial=1'); await p.waitForSelector('main#box button');
-    await p.getByLabel('Your name').fill('Ben Sample'); await p.getByLabel('Your e-mail').fill('ben@example.org'); await p.getByLabel('Organisation').fill('Night Owls'); await p.getByRole('button', { name: 'Continue' }).click(); await p.getByRole('button', { name: 'Yes, send it' }).click();
+    resetMaster(); M.selfSignup = false; M.appFile = fakeApp; M.appVersion = 'v1'; const p = await lpage(); await goL(p, '?trial=1'); await p.waitForSelector('input[name=person]');
+    await ffill(p, 'Ben Sample', 'Night Owls', 'ben@example.org'); await p.locator('button[type=submit]').click();
     await p.waitForSelector('text=Waiting for the Felixa team'); const o = newOrg('Night Owls'); const r = Object.values(M.reqs)[0]; r.status = 'approved'; r.code = newCode(o); await p.getByRole('button', { name: 'Check now' }).click(); await p.waitForFunction(() => document.querySelector('input.code'));
     eq(await p.getByLabel('Code').inputValue(), r.code); await p.getByRole('button', { name: 'Activate' }).click(); await p.waitForURL(/\/app\.html/, { timeout: 20000 }); await p.waitForSelector('#fake'); eq(callsOf('app').length, 1);
     await goL(p); await p.waitForURL(/\/app\.html/, { timeout: 20000 }); await p.waitForSelector('#fake'); eq(callsOf('app').length, 1, 'fetched again with the same app_version'); ok(callsOf('status').length >= 2, 'no status check at the next start');
