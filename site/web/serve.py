@@ -133,7 +133,7 @@ class H(SimpleHTTPRequestHandler):
     def do_POST(self):
         if not (self._master() or self._phantom()): self._plain(405, b"Not allowed")
     do_PUT = do_DELETE = do_OPTIONS = do_PATCH = do_POST
-    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".webmanifest": "application/manifest+json", ".webp": "image/webp", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", "": "application/octet-stream"}
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".webmanifest": "application/manifest+json", ".webp": "image/webp", ".mp4": "video/mp4", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", "": "application/octet-stream"}
     def __init__(self, *a, **k): super().__init__(*a, directory=ROOT, **k)
     def do_GET(self):
         if self._master() or self._phantom(): return
@@ -142,11 +142,32 @@ class H(SimpleHTTPRequestHandler):
         if self.path.split("?")[0] == "/hermit/app/app.html":        # the app file is never served from here: a device with no stored copy starts at the loader's Welcome screen
             self.send_response(302); self.send_header("Location", "/hermit/app/?welcome=1"); self.send_header("Cache-Control", "no-store"); self.send_header("Content-Length", "0"); self.end_headers(); return
         if self.path.split("?")[0] == "/": self.path = "/hermit/"       # the home page opens at the root, no redirect to remember
+        if self.path.split("?")[0].endswith(".mp4") and self._video_range(): return
         super().do_GET()
+    def _video_range(self):
+        """Safari plays a video only when the server answers byte ranges (206). Answers a `Range: bytes=a-b` request for a video file here; True when it did."""
+        m = re.fullmatch(r"bytes=(\d*)-(\d*)", (self.headers.get("Range") or "").strip())
+        f = self.translate_path(self.path.split("?")[0])
+        if not m or not os.path.isfile(f): return False
+        size = os.path.getsize(f)
+        a, b = m.group(1), m.group(2)
+        start, end = (size - int(b), size - 1) if not a and b else (int(a or 0), min(int(b), size - 1) if b else size - 1)
+        if start > end or start >= size:
+            self.send_response(416); self.send_header("Content-Range", f"bytes */{size}"); self.send_header("Content-Length", "0"); self.end_headers(); return True
+        self.send_response(206); self.send_header("Content-Type", "video/mp4"); self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Range", f"bytes {start}-{end}/{size}"); self.send_header("Content-Length", str(end - start + 1)); self.end_headers()
+        with open(f, "rb") as fh:
+            fh.seek(start); left = end - start + 1
+            while left > 0:
+                chunk = fh.read(min(65536, left))
+                if not chunk: break
+                self.wfile.write(chunk); left -= len(chunk)
+        return True
     def end_headers(self):
         if self._raw: return super().end_headers()           # Master's own answer: its headers as they came
         for k, v in SECURITY.items(): self.send_header(k, v)
         p = self.path.split("?")[0]
+        if p.endswith(".mp4"): self.send_header("Accept-Ranges", "bytes")
         self.send_header("Cache-Control", "no-cache" if p.endswith(("sw.js", ".html", "/")) else "public, max-age=3600")
         super().end_headers()
     def log_message(self, *a): pass
