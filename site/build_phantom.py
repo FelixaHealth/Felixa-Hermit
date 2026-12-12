@@ -57,14 +57,12 @@ def library():
     return f'<div class="grid g3" id="libgrid">{"".join(cards)}</div>'
 
 
-PHANTOM_URL = "https://phantomapp.felixahealth.com/v"
 LAUNCHER = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Felixa Phantom</title><meta name="theme-color" content="#0f4a2e">
 <link rel="manifest" href="/assets/phantom.webmanifest"><link rel="apple-touch-icon" href="/assets/phantom-app-180.png"><link rel="icon" type="image/png" href="/assets/phantom-favicon.png">
 <style>html,body{height:100%;margin:0;background:#000;color:#fff;font:600 17px/1.5 system-ui,sans-serif}body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px}img{width:132px;height:132px;border-radius:28px}a{color:#9fe3b8}</style></head>
-<body><img src="/assets/phantom-app-192.png" alt="Felixa Phantom" width="132" height="132"><p>Opening Felixa Phantom ...</p><p><a href="PHANTOM_URL">Not opening? Tap here.</a></p>
-<script>location.replace("PHANTOM_URL");</script></body></html>
-""".replace("PHANTOM_URL", PHANTOM_URL)
+<body><img src="/assets/phantom-app-192.png" alt="Felixa Phantom" width="132" height="132"><p>Felixa Phantom opens here once it is switched on.</p><p>Please try again a little later, or write to the Felixa team.</p></body></html>
+"""
 LAUNCHER_SW = "/* Phantom launcher: lets the browser offer Install. It keeps nothing offline. */\nself.addEventListener('install',()=>self.skipWaiting());\nself.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));\nself.addEventListener('fetch',()=>{});\n"
 
 def main(out):

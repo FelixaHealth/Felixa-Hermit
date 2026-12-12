@@ -1,6 +1,6 @@
 # Hermit website
 
-Built by `bash site/build_site.sh --master https://master.felixahealth.com OUT` (Railway runs it at start with `HERMIT_ROLE=website`).
+Built by `bash site/build_site.sh --master https://www.felixahealth.com/master OUT` (Railway runs it at start with `HERMIT_ROLE=website`).
 
 - `pages/*.html` the pages. The first lines are comments for slug, title, description and which menu item is lit.
 - `content/library.json` white papers, articles and guides. Add an entry and push. `status: "ready"` plus `file` (a path, for example `/assets/library/paper.pdf`) turns the button into **Read**. Put the PDF in `site/assets/library/`.
