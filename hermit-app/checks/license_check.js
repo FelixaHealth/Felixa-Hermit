@@ -94,6 +94,11 @@ const master = http.createServer((req, res) => {
       for (const k of ['week', 'month', 'year']) if (s.remaining[k] != null && s.remaining[k] < n) return send(402, Object.assign({ allowed: false }, s, { reason: 'limit_' + k }));
       org.uses.push({ ts: nowS(), n, ref: b.ref || null }); return send(200, Object.assign({ allowed: true }, statusOf(org)));
     }
+    if (route === 'workplace' && req.method === 'POST') {
+      const w = (body || {}).workplace; const keys = ['environment', 'workplace_name', 'members', 'time_zone', 'area', 'channel', 'role', 'goals'];
+      if (!w || typeof w !== 'object' || Object.keys(w).some(k => !keys.includes(k)) || Object.values(w).some(v => typeof v === 'string' && v.length > 200)) return send(400, { error: 'workplace' });
+      org.workplace = w; return send(200, { ok: true });
+    }
     if (route === 'app' && req.method === 'GET') {
       const s = statusOf(org); if (s.state === 'locked') return send(402, Object.assign({ allowed: false }, s));
       if (!M.appFile) return send(404, { error: 'no app file' });
@@ -313,6 +318,19 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
     eq(await d.locator('[role=progressbar]').evaluateAll(a => a.map(x => [x.getAttribute('aria-valuenow'), x.getAttribute('aria-valuemax')])), [['4', '10'], ['7', '30'], ['7', '200']]);
     eq(await d.locator('button').allTextContents(), ['Check now', 'Leave this organisation', 'Close']); await shot(p, 'settings');
     const n0 = callsOf('status').length; await p.getByRole('button', { name: 'Check now' }).click(); await p.waitForTimeout(500); ok(callsOf('status').length > n0, 'Check now asked nothing'); await p.ctx.close();
+  });
+
+  await step('the app tells the master its workplace (labels and numbers only), once, and again only when it changes; a refusal never blocks anything', async () => {
+    resetMaster(); const o = newOrg('Night Owls'); const p = await open(); await withToken(p, o); await gom(p); await waitIdle(p, 900);
+    await p.waitForTimeout(8500);
+    const w1 = callsOf('workplace', 'POST'); eq(w1.length, 1, 'workplace sent ' + w1.length + ' times');
+    const wp = w1[0].body.workplace; ok(wp && typeof wp === 'object', 'no workplace object');
+    const allowed = ['environment', 'workplace_name', 'members', 'time_zone', 'area', 'channel', 'role', 'goals']; ok(Object.keys(wp).every(k => allowed.includes(k)), 'unknown keys: ' + Object.keys(wp));
+    ok(wp.workplace_name && wp.time_zone, 'name or zone missing: ' + JSON.stringify(wp)); eq(wp.environment, 'Games and play', 'environment kind'); eq(wp.area, 'Sample raid guild chat', 'environment names'); eq(wp.workplace_name, 'Raid Night Guild', 'workplace name');
+    eq(o.workplace, wp, 'the master did not keep it'); ok(w1[0].auth && w1[0].auth.length >= 20, 'no bearer token');
+    await p.evaluate(() => window.dispatchEvent(new Event('hermit-license-change'))); await p.waitForTimeout(3600); eq(callsOf('workplace', 'POST').length, 1, 'sent again without a change');
+    await p.evaluate(() => { document.getElementById('wp-name').textContent = 'Raid Night Guild 2'; window.dispatchEvent(new Event('hermit-license-change')); }); await p.waitForTimeout(3600);
+    eq(callsOf('workplace', 'POST').length, 2, 'not sent after a change'); eq(o.workplace.workplace_name, 'Raid Night Guild 2'); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
 
   await step('Settings: Leave this organisation asks first; "No" keeps it, "Yes" forgets the token and opens the set-up window', async () => {

@@ -11511,6 +11511,28 @@ html.hm .cs-msg.bad{color:#ffb3a8}
       return api('GET','config',null,null,8000).then(function(r){ if(r.ok&&r.json&&r.json.enabled===true){ cfg=r.json; decide(true); wizardHook(); featInstall(); start(); }
         else if((r.status===0||r.status>=500)&&st().token){ cfg={}; decide(true); wizardHook(); featInstall(); start(); }      /* the master cannot be reached, but this device holds a licence: it stays under the licence (the last answer is trusted for 72 hours) */
         else decide(false); }); }).catch(function(e){ console.warn('licence',e); decide(false); }); }
+  /* ---- the workplace, told to the Felixa team's Master: the workplace name, the kinds of environment, their names, the people count and the time zone. Labels and numbers only, never chat text.
+     Sent after a start, when the licence answers and when the environments change; only when it differs from what was last sent. A failure is ignored: it never blocks anything. (docs/LICENSE_API.md, "Workplace") ---- */
+  var WPKEY='hermit.workplace.sent', wpT=0;
+  function wpClip(v){ return String(v==null?'':v).replace(/\s+/g,' ').trim().slice(0,200); }
+  function wpBuild(){
+    var o={}, name=wpClip(wsName()); if(name) o.workplace_name=name;
+    try{ var envs=(window.ENVAPI&&ENVAPI.info)?ENVAPI.info():[], kinds=[], names=[]; envs.forEach(function(e){ (e.frames||[]).forEach(function(f){ if(f&&kinds.indexOf(f)<0) kinds.push(f); }); if(e.name&&names.indexOf(e.name)<0) names.push(e.name); });
+      if(kinds.length) o.environment=wpClip(kinds.join(', ')); if(names.length) o.area=wpClip(names.join(', ')); }catch(e){}
+    try{ var m=$('mem-count'), n=m?(String(m.textContent||'').match(/\d+/)||[])[0]:''; if(n) o.members=n; }catch(e){}
+    try{ var z=Intl.DateTimeFormat().resolvedOptions().timeZone; if(z) o.time_zone=wpClip(z); }catch(e){}
+    return o; }
+  function wpTick(){
+    if(!enabled||!master) return; var s=st(); if(!s.token) return;
+    var w=wpBuild(); if(!Object.keys(w).length) return;
+    var sig=master+'|'+JSON.stringify(w); if(lsGet(WPKEY)===sig) return;
+    api('POST','workplace',{workplace:w},s.token,8000).then(function(r){ if(r&&r.ok) lsSet(WPKEY,sig); });
+  }
+  function wpSoon(){ clearTimeout(wpT); wpT=setTimeout(wpTick,3000); }
+  window.addEventListener('hermit-license-change',wpSoon);
+  setTimeout(function(){ try{ if(window.ENVAPI&&ENVAPI.on) ENVAPI.on(wpSoon); }catch(e){} wpSoon(); },6000);
+  setInterval(wpTick,10*60*1000);
+
   window.HermitLicense={signedIn:function(){ return decided&&enabled&&!!st().token; },signOut:function(){ forget(); clearTimeout(tmr); if(lockD) closeD(lockD); say('You are logged out on this device.'); openSetup('choose'); },setup:function(){ if(lockD) return; openSetup('choose'); },paid:function(){ if(!(decided&&enabled)) return true; var x=st().status; return !!(x&&x.state==='active'); },on:function(){ return decided&&enabled; },reader:readerKey,claudeBlocked:claudeBlocked,feat:featOn,features:featAll,refuseOption:function(){ toast(FMSG); },gate:function(){ return !decided||enabled; },use:use,reasonText:why,openSettings:openSettings,openDanger:openDanger,masterReady:function(){ return ready.then(function(){ return master||null; }); },status:function(){ var s=st(); return s.status||null; },check:fetchStatus,keys:function(method,path,body){ var s=st(); return s.token?api(method,'keys'+path,body,s.token):Promise.resolve({status:401,ok:false,json:null}); },products:function(method,path,body){ var s=st(); return s.token?api(method,'products'+path,body,s.token):Promise.resolve({status:401,ok:false,json:null}); }};
   if(!/^https?:$/.test(location.protocol)&&!lsGet(KEYM)&&!document.querySelector('meta[name="hermit-master"][content]:not([content=""])')){ var q0=null; try{ q0=new URL(location.href).searchParams.get('master'); }catch(e){} if(q0===null) decide(false); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
