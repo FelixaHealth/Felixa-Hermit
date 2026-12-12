@@ -3,11 +3,11 @@ import time
 import store, mailer
 
 STEPS = (
-    ("created", "Organization created", "Create it in Hermit Master."),
+    ("created", "Organization created", "Create it in Felixa Master."),
     ("invited", "Admin invited", "Invite the customer's admin from the organization panel."),
     ("signed_in", "Admin signed in", "Waiting for the admin to open the invitation link and sign in."),
     ("workplace", "First workplace added", "Ask the admin to add a workplace (a guild, a school, a team)."),
-    ("app", "App connected", "Waiting for the app to send its first message to Hermit Master."),
+    ("app", "App connected", "Waiting for the app to send its first message to Felixa Master."),
     ("first_read", "First chat read", "Waiting for the first chat to be read."),
     ("active", "Switched to Active", "Switch the organization from Trial to Active when they say yes."),
 )

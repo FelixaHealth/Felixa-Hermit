@@ -1,4 +1,4 @@
-"""Hermit Master: install pings, last active, versions and readers, activity feed, audit log, price and billing."""
+"""Felixa Master: install pings, last active, versions and readers, activity feed, audit log, price and billing."""
 import http.client, json, os, sys, tempfile, threading, time, unittest
 os.environ.setdefault("HERMIT_DATA", tempfile.mkdtemp()); os.environ.setdefault("HERMIT_PORT", "0")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

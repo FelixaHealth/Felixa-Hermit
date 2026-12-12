@@ -1,4 +1,4 @@
-/* The side menu of the owner screens (Hermit Master and the Training Lab). A dark rail that folds to icons; on a phone it is a drawer behind a Menu button.
+/* The side menu of the owner screens (Felixa Master and the Training Lab). A dark rail that folds to icons; on a phone it is a drawer behind a Menu button.
    Colours are fixed on purpose so the menu looks the same on the dark Master screen and on the light or dark Training Lab. */
 :root{--hsm-w:236px;--hsm-bg:#100e0b;--hsm-p:#17140f;--hsm-line:rgba(255,194,26,.22);--hsm-ink:#f5efe4;--hsm-muted:#b3a995;--hsm-gold:#ffc21a}
 html.hsm-folded{--hsm-w:60px}

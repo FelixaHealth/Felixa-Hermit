@@ -1,10 +1,10 @@
 """The gateway for the Hermit app. Customers open the app at its own address (HERMIT_APP_HOST) and type their organization's access code once; every request then runs through here
-before it reaches the engine, so Hermit Master stays in charge: Pause, an ended trial and the monthly cap stop new reads, the reader is the one the owner chose (never the visitor's pick),
+before it reaches the engine, so Felixa Master stays in charge: Pause, an ended trial and the monthly cap stop new reads, the reader is the one the owner chose (never the visitor's pick),
 only the parts of the engine the pilot needs are reachable, and every finished read is counted for its organization. Standard library only; it runs inside the dashboard process (no new service, no new cost).
 
 What a visitor can do:  open the app, upload a chat, read it, see the result, delete the upload, and read an uploaded source with the word rules.
 What a visitor cannot do: scrape sites, store keys, push live messages, ask the engine's other routes, or see another organization's uploads, sources or jobs.
-The lock is one access code per organization (made and shown by Hermit Master). It is a pilot lock: anyone who knows the code is let in.
+The lock is one access code per organization (made and shown by Felixa Master). It is a pilot lock: anyone who knows the code is let in.
 People an admin adds on the Members page have an account of their own: they accept an invitation, then sign in with e-mail, password and the passcode of their authenticator app, and the gateway knows who is asking."""
 import base64, hashlib, hmac, http.client, json, os, re, secrets, sqlite3, threading, time, urllib.parse
 
@@ -53,7 +53,7 @@ def make_cookie(org, gen, life=None, sid=None):
 
 
 def open_token(org):
-    """A link that signs the owner in to the app as this organization. Valid for 2 minutes; made only by the owner in Hermit Master."""
+    """A link that signs the owner in to the app as this organization. Valid for 2 minutes; made only by the owner in Felixa Master."""
     gen = store.app_code_generation(org); exp = int(time.time()) + 120
     return f"{org}.{gen}.{exp}.{_sig('open|' + org, gen, exp)}"
 

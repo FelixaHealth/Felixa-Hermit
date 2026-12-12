@@ -1,8 +1,8 @@
-# One container for Railway (and any host that runs one Dockerfile): Hermit Master with the training lab (Teach, Models), the engine, and the Hermit app behind the gateway.
+# One container for Railway (and any host that runs one Dockerfile): Felixa Master with the training lab (Teach, Models), the engine, and the Hermit app behind the gateway.
 # Build context: the repository root. Railway finds this file by itself. The docker compose setup in deploy/ keeps using engine/Dockerfile and owner-dashboard/Dockerfile.
 FROM python:3.12-slim
 WORKDIR /app
-# The Claude and Codex (OpenAI) commands, for the owner's testing logins in Hermit Master. If this step fails the build goes on without it (the Claude light then stays orange).
+# The Claude and Codex (OpenAI) commands, for the owner's testing logins in Felixa Master. If this step fails the build goes on without it (the Claude light then stays orange).
 ENV PATH="/opt/node/bin:${PATH}"
 RUN (apt-get update && apt-get install -y --no-install-recommends ca-certificates curl xz-utils && A=$(dpkg --print-architecture | sed 's/amd64/x64/') && curl -fsSL "https://nodejs.org/dist/v22.12.0/node-v22.12.0-linux-$A.tar.xz" | tar -xJ -C /opt && ln -s "/opt/node-v22.12.0-linux-$A" /opt/node && /opt/node/bin/npm install -g @anthropic-ai/claude-code @openai/codex && rm -rf /var/lib/apt/lists/*) || echo "Claude and Codex commands not installed"
 # cloudflared, the free Cloudflare Tunnel client, to reach Ollama on the owner's Mac (used only when CF_ACCESS_CLIENT_ID is set). If this step fails the build goes on without it.

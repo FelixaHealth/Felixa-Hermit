@@ -1,5 +1,5 @@
 /* The Decipher flow, same steps as the Hermit app: "Download Decipher", then "Set up Decipher" (I have a code, ask for access).
-   It talks to the Hermit Master (signup, deciphier code check, request and poll) The Mac app itself asks for the code and checks it with the Master. */
+   It talks to the Felixa Master (signup, deciphier code check, request and poll) The Mac app itself asks for the code and checks it with the Master. */
 (function(){
   var meta=document.querySelector('meta[name="hermit-master"]'), M=(meta&&meta.content||'').replace(/\/+$/,''), KEY='dc-req', box=null, lastFocus=null, poll=null, cfg=null;
   var ICON={trial:'<path d="M12 3l2.5 5.5L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.5-.8z"/>',code:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',ask:'<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>'};

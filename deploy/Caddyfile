@@ -1,4 +1,4 @@
-# Hermit Master (the owner and customer admin screens)
+# Felixa Master (the owner and customer admin screens)
 {$HERMIT_DOMAIN} {
 	encode gzip
 	reverse_proxy 127.0.0.1:8810

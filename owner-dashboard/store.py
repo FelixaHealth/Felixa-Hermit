@@ -566,7 +566,7 @@ def key_allowed(fingerprint, org_id, workplace=None):
         return ok
 
 
-# ---- Hermit Master: installs, versions, last active, activity, audit log, price
+# ---- Felixa Master: installs, versions, last active, activity, audit log, price
 import hashlib, re
 EVENT_KINDS = ("install", "first_open", "deciphier_download", "open")
 CHANNELS = ("web", "desktop", "phone", "mac", "unknown")

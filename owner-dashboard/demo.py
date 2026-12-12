@@ -36,7 +36,7 @@ def seed():
                 if oid == "lakeview":
                     c = round(ch * 0.03); store.record_usage(oid, wname, "openai_api", c, round(c * 1800), round(c * 400), "gpt-5-mini", ts=ts)
 
-    # installs, downloads, versions and readers for the Hermit Master screens
+    # installs, downloads, versions and readers for the Felixa Master screens
     day = 86400; r2 = random.Random(11); chans = ("web", "desktop", "phone", "mac")
     reader = {"northwind": "hermit_engine", "harbor": "claude_login", "lakeview": "hermit_engine", "brightkids": "word_rules"}
     ver = {"northwind": "0.1.0", "harbor": "0.1.0", "lakeview": "0.0.9", "brightkids": "0.0.9"}

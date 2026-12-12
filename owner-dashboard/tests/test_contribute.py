@@ -615,19 +615,19 @@ class Mail(Base):
         self.assertNotIn("s3cret-pass", "\n".join(self.logs.lines)); self.assertNotIn("The body.", "\n".join(self.logs.lines))
 
     def test_a_sender_with_a_name_gives_a_clean_message_id(self):
-        f = self.smtp(); config.MASTER_MAIL_FROM = "Hermit Master <master@felixa.example>"
+        f = self.smtp(); config.MASTER_MAIL_FROM = "Felixa Master <master@felixa.example>"
         self.assertEqual(mailout.send("to@example.com", "S", "B", "test"), "sent")
-        m = f.mails[0]; self.assertIn("From: Hermit Master <master@felixa.example>", m)
+        m = f.mails[0]; self.assertIn("From: Felixa Master <master@felixa.example>", m)
         mid = [l for l in m.splitlines() if l.startswith("Message-ID:")][0]; self.assertRegex(mid, r"^Message-ID: <[^<>@]+@felixa\.example>$")
 
     def test_the_owner_sends_a_test_mail_from_each_sender(self):
         import mailer
-        f = self.smtp(); config.MASTER_MAIL_FROM = "Hermit Master <master@felixa.example>"; o = self.owner()
+        f = self.smtp(); config.MASTER_MAIL_FROM = "Felixa Master <master@felixa.example>"; o = self.owner()
         old = mailer.enabled; mailer.enabled = lambda: False
         try: s, d, _ = self.call("POST", "/api/teach/mail/test", {}, headers=o)
         finally: mailer.enabled = old
         self.assertEqual((s, d["hermit"], d["master"]), (200, "off", "sent")); self.assertEqual(d["to"], "owner@example.com")
-        self.assertIn("To: owner@example.com", f.mails[0]); self.assertIn("Test e-mail from Hermit Master", f.mails[0])
+        self.assertIn("To: owner@example.com", f.mails[0]); self.assertIn("Test e-mail from Felixa Master", f.mails[0])
 
     def test_a_failed_login_is_failed_and_lands_in_the_outbox_without_the_password(self):
         self.smtp(); config.SMTP_PASS = "wrong-pass-123"
