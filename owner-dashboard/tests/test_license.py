@@ -447,6 +447,20 @@ class Codes(Base):
             self.assertTrue(c.execute("SELECT 1 FROM audit WHERE action='lic.activate_owner' AND org_id=?", (a["org_id"],)).fetchone())
         self.assertTrue([e for e in self.events() if e["kind"] == "activate" and e["org_id"] == a["org_id"] and "owner code" in e["text"]])
 
+    def test_the_owner_code_gives_full_access_no_limits_and_every_function(self):
+        self.owner_code()
+        oid = self.activate_owner()[1]["org_id"]
+        self.addCleanup(self.master_state, oid, limit_week=10, limit_month=30, limit_year=200)
+        self.master_state(oid, limit_week=1, limit_month=1, limit_year=1, features=json.dumps({k: False for k in config.FEATURE_KEYS}))      # an organisation that was held back
+        s, a, _ = self.activate_owner(); self.assertEqual(s, 200)
+        self.assertEqual(a["limits"], {"week": None, "month": None, "year": None}); self.assertEqual(a["remaining"], {"week": None, "month": None, "year": None})      # no limit at all
+        self.assertTrue(all(a["features"].get(k) for k in config.FEATURE_KEYS), a["features"])                                  # every function is on
+        for addon in ("hermit", "phantom", "environment"): self.assertTrue(store.product_on(oid, addon) if addon != "environment" else True)      # Hermit and Community are on for the owner's organisation
+        with store.db() as c2: self.assertEqual({r["addon"]: bool(r["enabled"]) for r in c2.execute("SELECT addon, enabled FROM addons WHERE org_id=?", (oid,))}, {"hermit": True, "phantom": True, "environment": True})
+        self.master_state(oid, suspended=1)                                                                                   # a pause is still the owner's own decision
+        try: self.assertEqual(self.activate_owner()[1]["state"], "locked")
+        finally: self.master_state(oid, suspended=0)
+
     def test_the_owner_code_keeps_master_from_locking_on_a_date_but_not_when_paused_or_removed(self):
         self.owner_code()
         oid = self.activate_owner()[1]["org_id"]
