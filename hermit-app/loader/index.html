@@ -52,9 +52,10 @@ a.btn{display:flex;flex:none;align-items:center;justify-content:center;text-deco
 .si button:disabled{opacity:.5}
 .si .sr{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
 .sil,.sil-logo{display:none}
+video.sil-logo{mix-blend-mode:screen;object-fit:contain;-webkit-mask-image:linear-gradient(to right,transparent,#000 11%,#000 89%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 11%,#000 89%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);mask-composite:intersect}
 /* the sign-in page: the Felixa F with its name, a bright gold Sign in button, gold-lined choices (the start screen keeps its animation) */
 body.si-on.si-in .sil{display:none!important}
-body.si-in .sil-logo{display:block!important;width:176px!important;height:auto!important;margin:18px auto 4px!important}
+body.si-in .sil-logo{display:block!important;width:210px!important;height:auto!important;margin:8px auto 0!important}
 body.si-in .si label{font-size:19px!important}
 body.si-in .si input{border-color:#7a7a7a!important}
 body.si-in .si input:focus,body.si-in .si input:focus-visible{border-color:#f5c518!important}
@@ -75,11 +76,11 @@ body.si-gen .si .row>.btn,body.si-gen .si>.btn,body.si-gen .si .inst>.btn{flex:1
 body.si-gen .si>.btn{flex:none!important;width:100%!important;margin-top:10px!important}
 body.si-gen .si .btn.pri{color:#1a1204!important;font-weight:800!important;border-color:#e2a92c!important;background:linear-gradient(180deg,#ffe9a0 0%,#f0bf4a 45%,#b9801f 100%)!important}
 body.si-gen .sil{display:none!important}
-body.si-gen .sil-logo{display:block!important;width:150px!important;height:auto!important;margin:14px auto 2px!important}
-@media(max-width:600px),(max-height:800px){body.si-gen .sil-logo{width:108px!important;margin:10px auto 0!important}}
+body.si-gen .sil-logo{display:block!important;width:170px!important;height:auto!important;margin:6px auto 0!important}
+@media(max-width:600px),(max-height:800px){body.si-gen .sil-logo{width:128px!important;margin:4px auto 0!important}}
 /* a phone, or a short window: the whole sign-in page fits without scrolling */
 @media(max-width:600px),(max-height:800px){
-body.si-in .sil-logo{width:108px!important;margin:10px auto 0!important}
+body.si-in .sil-logo{width:128px!important;margin:4px auto 0!important}
 body.si-in .si label{font-size:16px!important;margin:8px 0 5px!important}
 body.si-in .si .pwhead label,body.si-in .si .pwhead .lnk{margin:8px 0 5px!important}
 body.si-in .si .lnk{font-size:15px!important}
@@ -116,7 +117,7 @@ body.si-on .sil{display:block!important;width:min(100vw,360px)!important;height:
 </style>
 </head>
 <body>
-<img class="logo" src="icons/icon-512.png" alt="Felixa Hermit" width="240" height="240"><img class="sil-logo" src="icons/felixa-signin-logo.webp" alt="Felixa" width="310" height="400"><video class="sil" muted loop playsinline disablepictureinpicture aria-label="Felixa" width="360" height="252"></video><script src="icons/felixa-infinity.js"></script><script src="icons/felixa-form.js"></script>
+<img class="logo" src="icons/icon-512.png" alt="Felixa Hermit" width="240" height="240"><video class="sil-logo" muted loop autoplay playsinline disablepictureinpicture preload="auto" poster="icons/felixa-infinity-poster.webp" aria-label="Felixa" width="480" height="480"><source src="icons/felixa-infinity.mp4" type="video/mp4"></video><video class="sil" muted loop playsinline disablepictureinpicture aria-label="Felixa" width="360" height="252"></video><script src="icons/felixa-infinity.js"></script><script src="icons/felixa-form.js"></script>
 <main id="box" aria-live="polite"></main>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
 <noscript><p>Felixa Hermit needs JavaScript.</p></noscript>
@@ -234,7 +235,7 @@ body.si-on .sil{display:block!important;width:min(100vw,360px)!important;height:
       fs.appendChild(el('p','small','The price shown is for the option on its own. We confirm everything before you pay.')); fs.hidden=false; });
     return {sel:function(){ return boxes.filter(function(b){ return b.cb.checked&&!b.cb.disabled; }); }}; }
   function mailOk(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
-  function title(t){ box.textContent=''; box.classList.add('si'); document.body.classList.remove('si-on','si-in','si-gen'); document.body.classList.add('si-on','si-in','si-gen'); stopPoll();   /* every screen is a sign-in style screen; the start screen and the sign-in page switch parts of it off */ var h=el('h1','',t); h.tabIndex=-1; box.appendChild(h); return h; }
+  function title(t){ try{ var lv=document.querySelector('video.sil-logo'); if(lv&&lv.paused){ var pp=lv.play(); if(pp&&pp.catch) pp.catch(function(){}); } }catch(e){}  box.textContent=''; box.classList.add('si'); document.body.classList.remove('si-on','si-in','si-gen'); document.body.classList.add('si-on','si-in','si-gen'); stopPoll();   /* every screen is a sign-in style screen; the start screen and the sign-in page switch parts of it off */ var h=el('h1','',t); h.tabIndex=-1; box.appendChild(h); return h; }
   function stopPoll(){ if(poll){ clearInterval(poll); poll=null; } }
   var WHY={trial_ended:'Your trial has ended',payment_overdue:'Payment is overdue',suspended:'This organisation is paused'};
 
