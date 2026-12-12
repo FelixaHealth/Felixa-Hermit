@@ -6,7 +6,7 @@ A person signs in with e-mail, password and the 6-digit passcode of their authen
 The rules of the Members list are the ones of the Hermit app (gateway.py): an admin manages everybody; a device opened with a licence code or the owner's code adds Collaborators and Guests,
 never an Admin, never an address that already has an account, and leaves an Admin as it is. The Hermit app keeps its own Members page, so these routes serve the products in MEMBER_PRODUCTS only."""
 from __future__ import annotations
-import re, sqlite3, threading, time
+import logging, re, sqlite3, threading, time
 from urllib.parse import quote
 
 import auth, config, store
@@ -121,9 +121,14 @@ def forgot(h) -> None:
         return _err(h, 429, "slow_down", SLOW)
     auth.fail(key)                                                              # counts every ask: five an address per 15 minutes
     sent = False
-    if mailer.enabled() and re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,200}", email) and store.get_owner(email) and store.all_memberships(email):
-        tok = auth.new_token(); store.create_reset(email, auth.token_hash(tok), hours=2); store.audit(email, "forgot_password")
-        sent = bool(mailer.reset_password(email, f"/reset.html?token={tok}"))
+    try:
+        if mailer.enabled() and re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,200}", email) and store.get_owner(email) and store.all_memberships(email):
+            tok = auth.new_token(); store.create_reset(email, auth.token_hash(tok), hours=2); store.audit(email, "forgot_password")
+            sent = bool(mailer.reset_password(email, f"/reset.html?token={tok}"))
+    except Exception:
+        # whatever goes wrong while making or sending the link, the answer stays the same as for a stranger (a 500 only for an account that exists would tell who has one); the cause goes to the log
+        logging.getLogger("hermit").exception("forgot password: the reset link could not be made or sent")
+        sent = False
     L._reply(h, 200, {"ok": True, "mail": mailer.enabled(), "sent": sent if mailer.enabled() else False})
 
 

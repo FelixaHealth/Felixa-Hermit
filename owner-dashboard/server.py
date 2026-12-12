@@ -806,9 +806,12 @@ class H(BaseHTTPRequestHandler):
         if auth.blocked(key): return self._err(429, "Too many tries. Wait 15 minutes.")
         auth.fail(key)                                                                      # counts every ask: five an address per 15 minutes
         sent = False
-        if mailer.enabled() and re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,200}", email) and store.get_owner(email):          # no mail set up: no link is made (a link nobody receives would only cancel the one an admin sent)
-            tok = auth.new_token(); store.create_reset(email, auth.token_hash(tok), hours=2); store.audit(email, "forgot_password")
-            sent = mailer.reset_password(email, f"/reset.html?token={tok}")
+        try:
+            if mailer.enabled() and re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,200}", email) and store.get_owner(email):          # no mail set up: no link is made (a link nobody receives would only cancel the one an admin sent)
+                tok = auth.new_token(); store.create_reset(email, auth.token_hash(tok), hours=2); store.audit(email, "forgot_password")
+                sent = mailer.reset_password(email, f"/reset.html?token={tok}")
+        except Exception:
+            log.exception("forgot password: the reset link could not be made or sent"); sent = False          # the answer stays the same as for a stranger
         return self._json(200, {"ok": True, "mail": mailer.enabled(), "sent": bool(sent) if mailer.enabled() else False})
 
     def _login_code(self):
