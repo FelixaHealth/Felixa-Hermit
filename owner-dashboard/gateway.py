@@ -511,6 +511,9 @@ def handle(h):
         return h._json(200, {"ok": True}, headers=[_cookie_header("", 0, MCOOKIE), _cookie_header("", 0)])
     if method in ("GET", "HEAD") and p in GATE_FILES: return _file(h, *GATE_FILES[p])
     got = who(h); org, actor = got if got else (None, None)
+    if method == "GET" and p == "/api/gate/session":              # is this browser signed in? Asked before the organization's state, so a paused organization or an ended trial is still "signed in" (the Login/Logout row of the app)
+        if not org: return _msg(h, 401, "locked", "Enter your access code first.")
+        return h._json(200, {"in": True, "you": actor, "blocked": store.access(org)})
     public = method in ("GET", "HEAD") and (p in OPEN_PUBLIC or p.startswith("/icons/"))
     if not org and not public:
         if p.startswith("/api/"): return _msg(h, 401, "locked", "Enter your access code first.")
