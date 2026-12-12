@@ -64,6 +64,16 @@ def reminder(to, org_name, next_step, done, total):
                  mail_html.to_customer("Your next step", f"{_clean(org_name)} is part way through setting up Felixa Hermit. Reply to this message if you need help.",
                                        [("Done", f"{done} of {total} steps"), ("Next step", _clean(next_step))], "Continue setting up", _cfg()["url"] + "/"))
 
+def activation_code(to, org_name, app, code):
+    """The code that opens a new trial. It goes to the address that asked, which also shows the address is theirs."""
+    name = mail_html.APPS[mail_html.app_of(app)][0]
+    c = f"{code[:4]}-{code[4:8]}-{code[8:]}"
+    return _mail(to, f"Your {name} code", f"Your free trial of {name} for {_clean(org_name)} is ready.\n\nYour code: {c}\n\nWrite it in the app and press Activate. The code works once.\n",
+                 mail_html.to_customer("Your code", f"Your free trial of {name} for {_clean(org_name)} is ready. Write this code in the app and press Activate. It works once.",
+                                       [("Code", c)], "Open the app", SITE_APP.get(mail_html.app_of(app), SITE_APP["hermit"]), app=app))
+
+SITE_APP = {"hermit": "https://www.felixahealth.com/hermit/app/", "phantom": "https://www.felixahealth.com/phantom/app/"}
+
 def trial_reminder(to, org_name, app, days_left, url):
     """The trial is about to end or has ended: one mail with the way to full access. days_left <= 0 means it has ended."""
     name = mail_html.APPS[mail_html.app_of(app)][0]

@@ -310,6 +310,15 @@ def read_invite(token_hash):
         r = c.execute("SELECT i.*, o.name org_name FROM invites i JOIN orgs o ON o.id=i.org_id WHERE token_hash=? AND expires>?", (token_hash, int(time.time()))).fetchone()
         return dict(r) if r else None
 
+def add_member_account(email, org_id, role, pw_hash):
+    """An account made at sign-up for the organisation's contact: e-mail and password, no authenticator. False when the address already has an account."""
+    email = email.lower()
+    with db() as c:
+        if c.execute("SELECT 1 FROM users WHERE email=?", (email,)).fetchone(): return False
+        c.execute("INSERT INTO users(email,pw_hash,totp_secret,totp_last,is_owner,created) VALUES(?,?,?,0,0,?)", (email, pw_hash, None, int(time.time())))
+        c.execute("INSERT OR REPLACE INTO memberships VALUES(?,?,?)", (email, org_id, role))
+    return True
+
 def accept_invite(token_hash, pw_hash, totp_secret):
     inv = read_invite(token_hash)
     if not inv: return None

@@ -67,8 +67,10 @@ const master = http.createServer((req, res) => {
       const b = body || {}; if (!b.org_name || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(b.contact_email || '') || !b.contact_name) return send(400, { error: 'bad' });
       if (M.emails[b.contact_email]) return send(409, { error: 'exists' });
       const o = newOrg(b.org_name); o.contact = b; o.workplace = b.workplace || null; M.emails[b.contact_email] = o.id; M.notice = (M.notice || []).concat([{ kind: 'signup', org: o.id }]);
+      if (b.want_code === true) return send(201, { org_id: o.id, code: newCode(o, 1), state: 'trial', trial_ends: o.trial_ends });
       return send(201, { org_id: o.id, token: newToken(o), state: 'trial', trial_ends: o.trial_ends });
     }
+    if (route === 'member/setup' && req.method === 'POST') { M.log.push('member/setup'); return org ? send(200, { ok: true, email: 'x@example.org' }) : send(401, { error: 'Not allowed' }); }
     if (route === 'activate' && req.method === 'POST') {
       const c = M.codes[String((body || {}).code || '')]; if (!c || c.uses >= c.max) return send(404, { error: 'code' });
       c.uses++; const o = M.orgs[c.org]; return send(200, Object.assign({ org_id: o.id, token: newToken(o) }, statusOf(o)));

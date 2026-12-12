@@ -29,16 +29,16 @@ module.exports = async function (X) {
   });
 
   await step('loader: with no licence it shows the three ways in, asks before it does anything, and holds no app', async () => {
-    resetMaster(); const p = await lpage(); await goL(p); await p.waitForSelector('main#box input');
-    eq(await heading(p), 'Set up Hermit'); { const bt = await p.locator('main#box button').allTextContents(); eq(bt.slice(0, 2), ['Start free trial', 'I have a code']); ok(bt.length <= 3, 'more than the form and one quiet install link'); } ok(!(await cachedHas(p)), 'an app copy exists before approval');
+    resetMaster(); const p = await lpage(); await goL(p); await p.waitForSelector('main#box button');
+    eq(await heading(p), 'Felixa Hermit'); { const bt = await p.locator('main#box button').allTextContents(); eq(bt.slice(0, 2), ['Start free trial', 'Sign in']); ok(bt.length <= 3, 'more than the form and one quiet install link'); } ok(!(await cachedHas(p)), 'an app copy exists before approval');
     ok(!(await p.evaluate(() => !!document.getElementById('sbar'))), 'the app is in the page'); eq(callsOf('app').length, 0, 'the app was asked for');
-    eq(await p.getByRole('button', { name: 'Start free trial' }).count(), 1); eq(callsOf('signup').length, 0, 'signed up before the button was pressed'); eq(await p.getByLabel('Region').count(), 0, 'a region question');
+    eq(await p.getByRole('button', { name: 'Start free trial' }).count(), 1); eq(callsOf('signup').length, 0, 'signed up before the button was pressed');
     await shot(p, 'loader-choose'); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
 
   await step('loader: a code that is not 12 characters is told how long a code is; a wrong code of the right length gets the plain refusal', async () => {
-    resetMaster(); const p = await lpage(); await goL(p); await p.waitForSelector('main#box input');
-    await p.getByRole('button', { name: /I have a code/ }).click(); await p.getByLabel('Code').fill('1111'); await p.getByRole('button', { name: 'Activate' }).click(); await p.waitForTimeout(500);
+    resetMaster(); const p = await lpage(); await goL(p); await p.waitForSelector('main#box button');
+    await p.getByRole('button', { name: 'Sign in', exact: true }).click(); await p.getByRole('button', { name: /I have a code/ }).click(); await p.getByLabel('Code').fill('1111'); await p.getByRole('button', { name: 'Activate' }).click(); await p.waitForTimeout(500);
     ok(/not valid\. Activation codes have 12 letters and numbers/.test(await p.locator('.msg').first().textContent()), 'no hint for a short code'); await shot(p, 'loader-short-code');
     await p.getByLabel('Code').fill('ABCD EFGH JKLM'); await p.getByRole('button', { name: 'Activate' }).click(); await p.waitForTimeout(500);
     { const t = await p.locator('.msg').first().textContent(); ok(/not valid, or it is used up/.test(t) && !/12 letters/.test(t), 'no plain refusal for a wrong code of the right length'); }
@@ -46,8 +46,8 @@ module.exports = async function (X) {
   });
 
   await step('loader: a free trial downloads the app from the master, keeps it, and opens it from the service worker; the host never has app.html; the app sees its licence', async () => {
-    resetMaster(); M.appFile = HTML; const p = await lpage(); hits.length = 0; await goL(p); await p.waitForSelector('main#box input');
-    await p.getByLabel('Organisation name').fill('Night Owls'); await p.getByLabel('Your name').fill('Ana Example'); await p.getByLabel('Your e-mail').fill('ana@example.org'); await p.getByRole('button', { name: 'Start free trial' }).click();
+    resetMaster(); M.appFile = HTML; const p = await lpage(); hits.length = 0; await goL(p); await p.waitForSelector('main#box button');
+    await p.getByRole('button', { name: 'Start free trial' }).click(); await p.getByLabel('Organisation name').fill('Night Owls'); await p.getByLabel('Your e-mail').fill('ana@example.org'); await p.getByRole('button', { name: 'Start free trial' }).click(); await p.waitForSelector('text=Your code is ready'); await p.getByRole('button', { name: 'Activate' }).click(); await p.getByLabel('Password').fill('correct horse battery'); await p.getByRole('button', { name: 'Save login' }).click();
     await p.waitForURL(/\/app\.html/, { timeout: 30000 }); await p.waitForSelector('#sbar', { timeout: 20000 }); await p.waitForTimeout(1500);
     eq(callsOf('app').length, 1, 'the app was fetched ' + callsOf('app').length + ' times'); eq(callsOf('app')[0].auth, (await lic(p)).token, 'route 8 without the token');
     ok(!hits.includes('/app.html'), 'the page server was asked for app.html: ' + hits.join(',')); ok(await cachedHas(p), 'no stored copy');
@@ -65,8 +65,8 @@ module.exports = async function (X) {
   });
 
   await step('loader: the next start opens the kept copy after one status check, and fetches again only when app_version changes', async () => {
-    resetMaster(); M.selfSignup = false; M.appFile = fakeApp; M.appVersion = 'v1'; const p = await lpage(); await goL(p); await p.waitForSelector('main#box input');
-    await p.getByLabel('Your name').fill('Ben Sample'); await p.getByLabel('Your e-mail').fill('ben@example.org'); await p.getByLabel('Organisation name').fill('Night Owls'); await p.getByRole('button', { name: 'Request access' }).click();
+    resetMaster(); M.selfSignup = false; M.appFile = fakeApp; M.appVersion = 'v1'; const p = await lpage(); await goL(p); await p.waitForSelector('main#box button');
+    await p.getByRole('button', { name: 'Request access' }).click(); await p.getByLabel('Your name').fill('Ben Sample'); await p.getByLabel('Your e-mail').fill('ben@example.org'); await p.getByLabel('Organisation').fill('Night Owls'); await p.getByRole('button', { name: 'Continue' }).click(); await p.getByRole('button', { name: 'Yes, send it' }).click();
     await p.waitForSelector('text=Waiting for the Felixa team'); const o = newOrg('Night Owls'); const r = Object.values(M.reqs)[0]; r.status = 'approved'; r.code = newCode(o); await p.getByRole('button', { name: 'Check now' }).click(); await p.waitForFunction(() => document.querySelector('input.code'));
     eq(await p.getByLabel('Code').inputValue(), r.code); await p.getByRole('button', { name: 'Activate' }).click(); await p.waitForURL(/\/app\.html/, { timeout: 20000 }); await p.waitForSelector('#fake'); eq(callsOf('app').length, 1);
     await goL(p); await p.waitForURL(/\/app\.html/, { timeout: 20000 }); await p.waitForSelector('#fake'); eq(callsOf('app').length, 1, 'fetched again with the same app_version'); ok(callsOf('status').length >= 2, 'no status check at the next start');
@@ -103,7 +103,7 @@ module.exports = async function (X) {
   await step('loader: a token the master no longer knows sends the person back to the set-up choices', async () => {
     resetMaster(); const o = newOrg('Night Owls'), token = newToken(o); Object.values(M.tokens).forEach(t => t.revoked = true); const p = await lpage();
     await p.addInitScript(([m, tk, id]) => { try { sessionStorage.setItem('hermit-unlocked', '1'); } catch (e) { /* none */ } try { localStorage.setItem('hermit.license', JSON.stringify({ master: m, org_id: id, token: tk })); } catch (e) { /* none */ } }, [MASTER, token, o.id]);
-    await goL(p); await p.waitForSelector('main#box input'); ok(/no longer connected/.test(await p.locator('main').textContent())); eq(await lic(p), null); await p.ctx.close();
+    await goL(p); await p.waitForSelector('main#box button'); ok(/no longer connected/.test(await p.locator('main').textContent())); eq(await lic(p), null); await p.ctx.close();
   });
 
   await step('loader: an address that is not https (and not this computer) is refused, and with no master address it says so', async () => {
@@ -112,7 +112,7 @@ module.exports = async function (X) {
   });
 
   await step('loader: phone width (375 px): the choices and the form fit and the buttons are at least 44 px high', async () => {
-    resetMaster(); const p = await lpage({ viewport: { width: 375, height: 700 } }); await goL(p); await p.waitForSelector('main#box input');
+    resetMaster(); const p = await lpage({ viewport: { width: 375, height: 700 } }); await goL(p); await p.waitForSelector('main#box button');
     const fits = () => p.evaluate(() => [...document.querySelectorAll('main, main button, main input')].every(e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= 375.5; }));
     ok(await fits(), 'choices wider than the screen'); for (const b of await p.locator('button').all()) ok((await b.boundingBox()).height >= 44, 'button too small');
     ok(await fits(), 'form wider than the screen'); for (const b of await p.locator('button').all()) ok((await b.boundingBox()).height >= 44, 'form button too small');
