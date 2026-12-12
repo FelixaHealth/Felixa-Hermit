@@ -123,7 +123,7 @@ with store.db() as c: c.execute("INSERT OR REPLACE INTO memberships VALUES(?,?,?
     await p.ctx.clearCookies(); await e.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));       // the person comes back to the page
     step(await reads(e, 'Login', 8000), 'when the person comes back to the page and the session has ended, the row reads Login');
     await e.click('#sbf-login');
-    step(await reaches(e, BASE + '/login.html#account'), 'and it leads to the sign-in page, not to the demo dialog');
+    step(await reaches(e, BASE + '/login.html'), 'and it leads to the sign-in page (the access-code form, as this person used the code), not to the demo dialog');
     await p.ctx.close();
     p = await phone(); const e2 = p.pg;                           // the page was not told yet: Logout still ends in the sign-in page
     await e2.goto(BASE + '/login.html'); await e2.fill('#code', CODE); await e2.click('#go'); await reaches(e2, BASE + '/'); await reads(e2, 'Logout');

@@ -513,16 +513,16 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
     await p.evaluate(() => show('radar')); await p.waitForTimeout(250); eq(await sectionNow(p), 'radar'); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
 
-  await step('a group goes when every item in it is off (Escalation, which holds Stage chart and Profiles too) and the page you were on is left', async () => {
+  await step('a group goes when every item in it is off (Reports, which holds Stage Chart and Individual Profiles too) and the page you were on is left', async () => {
     const { p } = await withFeatures({ results: false, patternmap: false, escalation: false, toxic: false, deescalation: false, stage: false });
-    ok(await p.evaluate(() => document.getElementById('rp-fold').classList.contains('lc-off') && document.getElementById('rp-items').classList.contains('lc-off')), 'the Escalation group is still shown');
+    ok(await p.evaluate(() => document.getElementById('rp-fold').classList.contains('lc-off') && document.getElementById('rp-items').classList.contains('lc-off')), 'the Reports group is still shown');
     await p.ctx.close();
   });
 
-  await step('Escalation stays while Stage chart and Profiles are on, even with its other pages off', async () => {
+  await step('Reports stays while Stage Chart and Individual Profiles are on, even with its other pages off', async () => {
     const { p } = await withFeatures({ results: false, patternmap: false, escalation: false, toxic: false, deescalation: false });
-    ok(!(await p.evaluate(() => document.getElementById('rp-fold').classList.contains('lc-off'))), 'the Escalation group went although Stage chart and Profiles are on');
-    ok(await p.evaluate(() => [...document.querySelectorAll('#rp-items > .nv[data-s]')].filter(b => !b.classList.contains('lc-off')).map(b => b.dataset.s).join() === 'hermit,profiles'), 'Stage chart and Profiles are the pages left in Escalation'); await p.ctx.close();
+    ok(!(await p.evaluate(() => document.getElementById('rp-fold').classList.contains('lc-off'))), 'the Reports group went although Stage Chart and Individual Profiles are on');
+    ok(await p.evaluate(() => [...document.querySelectorAll('#rp-items > .nv[data-s]')].filter(b => !b.classList.contains('lc-off')).map(b => b.dataset.s).join() === 'hermit,profiles'), 'Stage chart and Profiles are the pages left in Reports'); await p.ctx.close();
   });
 
   await step('offline: the last answer\'s options still apply after a reload while the master cannot be reached', async () => {

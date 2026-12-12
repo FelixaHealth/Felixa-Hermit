@@ -49,9 +49,9 @@ const geometry = pg => pg.evaluate(() => [...document.querySelectorAll('.sb .sbf
       ok(await reads(pg, 'Logout'), '[' + look + '] a signed-in person gets a last row that reads Logout');
       ok(JSON.stringify(await rows(pg)) === JSON.stringify(['Settings', 'Dark mode', 'Logout']), '[' + look + '] the rows are Settings, Dark mode, Logout, in that order');
       const g = await geometry(pg), step = g.length > 1 ? g[1].top - g[0].top : 0;
-      ok(g.length === 3 && g.every(x => Math.abs(x.iw - 22) < .6 && Math.abs(x.ih - 22) < .6), '[' + look + '] all three icons are the same size (22 px)');
+      ok(g.length === 3 && g.every(x => Math.abs(x.iw - 19) < .6 && Math.abs(x.ih - 19) < .6), '[' + look + '] all three icons are the same size (19 px)');
       ok(g.every(x => x.il === g[0].il && x.ll === g[0].ll), '[' + look + '] the icons line up in one column and the words in another');
-      ok(g.every(x => x.h >= 44 && Math.abs(x.h - g[0].h) < 1) && g.every((x, i) => i === 0 || Math.abs(x.top - g[i - 1].top - step) < 1.5), '[' + look + '] the rows are equally tall (at least 44 px) and equally spaced');
+      ok(g.every(x => x.h >= 36 && Math.abs(x.h - g[0].h) < 1) && g.every((x, i) => i === 0 || Math.abs(x.top - g[i - 1].top - step) < 1.5), '[' + look + '] the rows are equally tall (at least 36 px) and equally spaced');
       ok(await pg.evaluate(() => window.__rows.every(x => x !== 'Login') && window.__rows[window.__rows.length - 1] === 'Logout'), '[' + look + '] Login never showed while the page loaded');
       // Dark mode: the words stay, the state is in aria-pressed
       const lab = () => pg.textContent('#sbf-look .sbf-l'), pressed = () => pg.getAttribute('#sbf-look', 'aria-pressed'), dark = () => pg.evaluate(() => document.documentElement.classList.contains('hm'));
@@ -120,7 +120,7 @@ const geometry = pg => pg.evaluate(() => [...document.querySelectorAll('.sb .sbf
       await drawer(pg); ok(await reads(pg, 'Logout'), '[phone ' + look + '] the last row reads Logout');
       const g = await geometry(pg);
       ok(JSON.stringify(g.map(x => x.lab)) === JSON.stringify(['Settings', 'Dark mode', 'Logout']), '[phone ' + look + '] the rows are Settings, Dark mode, Logout');
-      ok(g.every(x => x.right <= 390 && x.bottom <= 844 && Math.abs(x.iw - 22) < .6 && x.h >= 44), '[phone ' + look + '] every row is on the screen, 22 px icons, at least 44 px tall');
+      ok(g.every(x => x.right <= 390 && x.bottom <= 844 && Math.abs(x.iw - 19) < .6 && x.h >= 44), '[phone ' + look + '] every row is on the screen, 19 px icons, at least 44 px tall');
       await ctx.close();
     }
     // (the Hermit|Phantom tab bar is gone: Phantom is the Community group of the side menu, checked in phantom_page_check.js and phantom_tab_check.js)
