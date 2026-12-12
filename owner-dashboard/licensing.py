@@ -621,13 +621,18 @@ def _owner_org(product: str = "hermit") -> str:
     return r["id"] if r else store.create_org(name, "US", "Team", "Active")
 
 
-def _keep_open(c, org_id: str) -> None:
-    """Using the owner's code keeps the owner's own organisation from locking on a date: its trial end moves to a year ahead.
+def _keep_open(c, org_id: str, product: str = "hermit") -> None:
+    """Using the owner's code gives the owner's own organisation full access: every function of the product on, no weekly, monthly or yearly limit, and a trial end that always stays a year ahead (so it never locks on a date).
     A pause, a removal and a setup that still waits stay as they are."""
     lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
+    if not lic or lic["removed"] or lic["suspended"] or lic["setup"] == "pending":
+        return
     t = _now() + 365 * DAY
-    if lic and not lic["removed"] and not lic["suspended"] and lic["setup"] != "pending" and (lic["trial_ends"] or 0) < t:
-        c.execute("UPDATE licenses SET trial_ends=? WHERE org_id=?", (t, org_id))
+    c.execute("UPDATE licenses SET trial_ends=MAX(COALESCE(trial_ends,0), ?), limit_week=NULL, limit_month=NULL, limit_year=NULL, features=? WHERE org_id=?",
+              (t, json.dumps({k: True for k in fkeys(product)}), org_id))
+    if product_of(product) == "hermit":                                          # the owner's Hermit organisation also has every product switched on (the Hermit app and Community read these)
+        for addon in ("hermit", "phantom", "environment"):
+            store.set_addon(org_id, addon, True, c)
 
 
 def _make_code(c, org_id: str, max_uses: int = 5) -> tuple[str, int]:
@@ -896,7 +901,7 @@ def activate(h) -> None:
         if want is not None and (want not in config.PRODUCTS or c.execute("SELECT product FROM licenses WHERE org_id=?", (r["org_id"],)).fetchone()["product"] != want):
             return _fail(h, 404, "This code is not valid")                      # a Hermit code does not open Phantom and the other way round
         if owner_org:
-            _keep_open(c, owner_org)
+            _keep_open(c, owner_org, prod)
         else:
             c.execute("UPDATE lic_codes SET uses=uses+1 WHERE code_hash=?", (r["code_hash"],))
         token = _new_token(c, r["org_id"], "owner code" if owner_org else "code")
