@@ -76,7 +76,7 @@ def layout(slug, title, desc, nav, body):
 <canvas id="bgfx" aria-hidden="true"></canvas><div class="progress" aria-hidden="true"></div>
 <header class="nav"><div class="wrap"><a class="brand" href="/hermit/" aria-label="Felixa Hermit, home"><img class="bcr" src="/assets/hermit-crab.webp?v={V}" alt="" width="64" height="64"><img class="bwi" src="/assets/hermit-wordmark.webp?v={V}" alt="Felixa Hermit" width="485" height="130"></a>
 <button class="burger" type="button" aria-label="Menu" aria-expanded="false">&#9776;</button>
-<nav class="links" aria-label="Main"><a class="l hm" href="/hermit/" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></a>{links}<a class="l" href="/hermit/downloads/">Downloads</a><a class="l open" href="/hermit/app/?trial=1">Try for free</a></nav></div></header>
+<nav class="links" aria-label="Main"><a class="l hm" href="/hermit/" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></a>{links}<a class="l" href="/hermit/downloads/">Downloads</a><a class="l open" href="/hermit/app/?start=1">Try for free</a></nav></div></header>
 <main>
 {body}
 </main>
@@ -84,10 +84,10 @@ def layout(slug, title, desc, nav, body):
 <p>Try Hermit free for 14 days, with no card. Request access, bring one real chat, and watch the stages appear message by message.</p>
 <div class="cta"><a class="btn pri" href="#access" data-request>Request access</a><a class="btn ghost" href="/hermit/buy/">See pricing</a></div></div></section>
 <footer class="foot"><div class="wrap"><div class="cols">
-<div><h4>Product</h4><a href="/hermit/buy/">Pricing</a><a href="/hermit/downloads/">Downloads</a><a href="/hermit/app/?trial=1">Try for free</a></div>
+<div><h4>Product</h4><a href="/hermit/buy/">Pricing</a><a href="/hermit/downloads/">Downloads</a><a href="/hermit/app/?start=1">Try for free</a></div>
 <div><h4>Learn</h4><a href="/hermit/library/">Library</a><a href="/hermit/privacy/">Privacy</a></div>
 <div><h4>Felixa</h4><a href="#access" data-request>Request access</a><a href="/hermit/buy/">Talk to us</a><a href="https://www.drewabio.com/" target="_blank" rel="noopener">About the CEO</a></div>
-</div><div class="fdl"><a class="fd" href="/hermit/app/app.html"><img src="/assets/hermit-lockup.webp?v={V}" alt="Felixa Hermit" width="72" height="76" loading="lazy"><span><b>Hermit app</b><i>Free download for Mac and PC</i></span></a><a class="fd" href="/phantom/"><img src="/assets/phantom-logo.png?v={V}" alt="Felixa Phantom" width="72" height="62" loading="lazy"><span><b>Phantom app</b><i>Keep your community safe</i></span></a><a class="fd" href="/hermit/deciphier/"><img src="/assets/deciphier-art.png?v={V}" alt="Felixa Decipher" width="72" height="72" loading="lazy"><span><b>Decipher</b><i>Separate app. $19.99 USD one time, or free with Hermit</i></span></a>
+</div><div class="fdl"><a class="fd" href="/hermit/app/?start=1"><img src="/assets/hermit-lockup.webp?v={V}" alt="Felixa Hermit" width="72" height="76" loading="lazy"><span><b>Hermit app</b><i>Free download for Mac and PC</i></span></a><a class="fd" href="/phantom/"><img src="/assets/phantom-logo.png?v={V}" alt="Felixa Phantom" width="72" height="62" loading="lazy"><span><b>Phantom app</b><i>Keep your community safe</i></span></a><a class="fd" href="/hermit/deciphier/"><img src="/assets/deciphier-art.png?v={V}" alt="Felixa Decipher" width="72" height="72" loading="lazy"><span><b>Decipher</b><i>Separate app. $19.99 USD one time, or free with Hermit</i></span></a>
 <a class="fd" href="https://www.vibecheckbot.com/" target="_blank" rel="noopener"><img src="/assets/vibecheck-icon.webp?v={V}" alt="Felixa Vibe Check" width="72" height="43" loading="lazy"><span><b>Vibe Check</b><i>Discord bot for your community</i></span></a></div>
 <p style="margin-top:30px;font-size:14px">&copy; Felixa Health. Hermit reads the conversation and leaves every judgement about people to you.</p></div></footer>
 {GLOBE}
