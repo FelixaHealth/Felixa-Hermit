@@ -15,9 +15,9 @@ const PHANTOM = { status: 'complete', pages_base: '/api/jobs/jobX/phantom/', pag
   await pg.goto(`http://127.0.0.1:${PORT}/index.html`); await pg.waitForTimeout(1500); await pg.evaluate(() => { const w = document.getElementById('welcome'); if (w) w.remove(); });
   const has = id => pg.evaluate(i => !!document.getElementById(i), id), off = id => pg.evaluate(i => document.getElementById(i).classList.contains('ph-off'), id);
   const feed = (extra) => pg.evaluate(e => { const d = JSON.parse(document.getElementById('demo-result').textContent); window.setPatternResult({ ...d, ...e }, { source: 'test' }, []); }, extra);
-  ok(!await has('cm-fold') && !await has('phantom'), 'nothing of Community before a result with Phantom pages');
-  await feed({}); ok(!await has('cm-fold'), 'nothing for a result without Phantom');
-  await feed({ family: 'both', phantom: { status: 'complete', read: 3 } }); ok(!await has('cm-fold'), 'nothing while the result has Phantom numbers but no pages');
+  ok(await has('cm-fold') && await has('phantom'), 'the demo chat already has Community (its demo pages, packed in the file)');
+  await feed({}); ok(!(await pg.locator('#cm-fold').isVisible()), 'nothing for a real result without Phantom');
+  await feed({ family: 'both', phantom: { status: 'complete', read: 3 } }); ok(!(await pg.locator('#cm-fold').isVisible()), 'nothing while the result has Phantom numbers but no pages');
   await feed({ family: 'both', phantom: PHANTOM });
   ok(await pg.locator('#cm-fold').isVisible() && (await pg.locator('#cm-fold').textContent()).includes('Community'), 'the Community group appears');
   ok(await pg.evaluate(() => { const a = document.querySelector('.sb .nv.nvplus'), c = document.getElementById('cm-fold'); return a.nextElementSibling === c.parentNode && !!(c.compareDocumentPosition(document.getElementById('rp-fold')) & 4); }), 'it sits directly under Analysis, above Escalation');
