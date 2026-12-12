@@ -79,7 +79,8 @@ def signin(h) -> None:
     if not ok:
         auth.fail(key); _all_fail()
         return _err(h, 401, "bad_login", "Email or password is not right.")
-    if u["totp_secret"] and not config.NO_2FA and not u["totp_off"]:           # the same rule as at Master's own sign-in: the passcode comes next
+    code_here = prod != "phantom" or config.PHANTOM_SIGNIN_CODE                 # Phantom people sign in with e-mail and password: the code was given once, when the account was made
+    if u["totp_secret"] and not config.NO_2FA and not u["totp_off"] and code_here:       # the same rule as at Master's own sign-in: the passcode comes next
         return L._reply(h, 200, {"step": "code", "ticket": auth.make_ticket(f"lic:{prod}:{email}")})        # the ticket names this product: the Hermit app's passcode step does not take it
     auth.clear(key)
     _finish(h, email, prod)

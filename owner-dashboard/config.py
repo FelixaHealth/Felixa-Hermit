@@ -11,6 +11,7 @@ SECURE_COOKIE = os.environ.get("HERMIT_SECURE", "0") == "1"      # set to 1 when
 DEMO = os.environ.get("HERMIT_DEMO", "0") == "1"                  # fills an empty database with demo data
 MIN_PASSWORD = max(1, int(os.environ.get("HERMIT_MIN_PASSWORD", "12")))   # 12 by default; lower it only on a private test machine
 NO_2FA = os.environ.get("HERMIT_NO_2FA", "0") == "1"   # 1 skips the authenticator code at sign-in; only for a private test machine
+PHANTOM_SIGNIN_CODE = os.environ.get("HERMIT_PHANTOM_SIGNIN_CODE", "0") == "1"   # 1 asks Phantom people for the authenticator code at every sign-in; by default they sign in with e-mail and password only (the code is given once, when the account is made)
 SESSION_HOURS = int(os.environ.get("HERMIT_SESSION_HOURS", "12"))
 DB_PATH = os.path.join(DATA, "hermit.db")
 PRICING_PATH = os.environ.get("HERMIT_PRICING", os.path.join(ROOT, "pricing.json"))
