@@ -471,15 +471,16 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
   const shown = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== 'none' && !e.closest('.lc-off'); }, sel);
   const sectionNow = p => p.evaluate(() => { const s = document.querySelector('main > section:not(.hide)'); return s && s.id; });
 
-  await step('a device set up for an organisation reads Logout, and Logout makes it leave and asks to set up again', async () => {
+  await step('a device set up for an organisation reads Logout, and Logout makes it leave and goes back to the sign-in page', async () => {
     const { p } = await withFeatures({});
     await p.evaluate(() => { const w = document.getElementById('welcome'); if (w) w.remove(); }); await p.waitForTimeout(600);
     eq(await p.evaluate(() => document.getElementById('sbf-login').querySelector('.sbf-l').textContent), 'Logout', 'a set-up device: the last row reads Logout');
-    await p.click('#sbf-login'); await p.waitForTimeout(900);
-    ok(await p.evaluate(() => !window.HermitLicense.signedIn()), 'Logout forgot the organisation on this device');
-    await open1(p, 'lc-setup').waitFor({ timeout: 6000 }); eq(await open1(p, 'lc-setup').locator('#lc-setup-t').textContent(), 'Set up Hermit', 'and the set-up screen opens');
-    eq(await p.evaluate(() => document.getElementById('sbf-login').querySelector('.sbf-l').textContent), 'Login', 'the row then reads Login');
-    eq(p.errors, [], 'page errors'); await p.ctx.close();
+    await p.evaluate(() => { window.__still = 1; });
+    await p.evaluate(() => { const L = window.HermitLicense, o = L.signOut; L.signOut = function () { try { return o.apply(this, arguments); } finally { try { sessionStorage.setItem('after-signout', localStorage.getItem('hermit.license') || 'none'); } catch (e) {} } }; });   // the stand-in seeds the token on every load, so what Logout left behind is read right after it ran
+    await p.click('#sbf-login'); await p.waitForTimeout(1500);
+    eq(await p.evaluate(() => sessionStorage.getItem('after-signout')), 'none', 'Logout forgot the organisation on this device');
+    ok(await p.evaluate(() => !window.__still) && !/app\.html/.test(p.url()), 'and the page leaves the app for the folder of the loader (the sign-in page), not a set-up dialog (' + p.url() + ')');
+    await p.ctx.close();
   });
 
   await step('every option on, and an old answer with no features at all: nothing is hidden, no page is refused', async () => {
