@@ -44,10 +44,10 @@ header video{width:150px;height:auto;flex:none;display:block;mix-blend-mode:scre
   function close() { if (host) { host.remove(); host = null; document.documentElement.style.overflow = ''; } }
   function open(o) {
     close(); o = o || {};
-    var trial = o.mode === 'trial', logo = o.logo || '', title = trial ? 'Free trial' : 'Request access', lead = o.lead || (trial ? 'Your 14-day trial starts now.' : 'Choose the Felixa features you\u2019d like to use.');
+    var trial = o.mode === 'trial', logo = o.logo || '', title = trial ? 'Free trial' : 'Request access', lead = o.lead || (trial ? 'Your 14-day trial starts now.' : '');
     host = document.createElement('div'); host.id = 'felixa-form'; var root = host.attachShadow({ mode: 'open' });
     root.innerHTML = '<style>' + CSS + '</style><div class="layer"><div class="page">' + `<button type="button" class="back" id="ffBack">\u2190 Back</button>
-<header>${o.video ? `<video id=ffVid muted loop autoplay playsinline disablepictureinpicture preload=auto poster="${logo}" aria-label=Hermit><source src="${o.video}" type="video/mp4"></video>` : `<img alt=Hermit src="${logo}">`}<div>${o.video ? '' : '<b style="color:#ffbb72">FELIXA HERMIT</b>'}<h1>${title}</h1><p>${lead}</p></div></header>
+<header>${o.video ? `<video id=ffVid muted loop autoplay playsinline disablepictureinpicture preload=auto poster="${logo}" aria-label=Hermit><source src="${o.video}" type="video/mp4"></video>` : `<img alt=Hermit src="${logo}">`}<div><h1>${title}</h1>${lead ? `<p>${lead}</p>` : ''}</div></header>
 <form autocomplete=off id=request method=dialog>
 <section><h2>Your details</h2><small>All three fields are required.</small>
 <label class=field>Name <b>*</b><input name=person autocomplete=off maxlength=80 required pattern=".*\\S.*"></label>
