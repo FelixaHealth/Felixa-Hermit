@@ -6,7 +6,7 @@ What a visitor can do:  open the app, upload a chat, read it, see the result, de
 What a visitor cannot do: scrape sites, store keys, push live messages, ask the engine's other routes, or see another organization's uploads, sources or jobs.
 The lock is one access code per organization (made and shown by Hermit Master). It is a pilot lock: anyone who knows the code is let in.
 People an admin adds on the Members page have an account of their own: they accept an invitation, then sign in with e-mail, password and the passcode of their authenticator app, and the gateway knows who is asking."""
-import base64, hashlib, hmac, http.client, json, os, re, sqlite3, threading, time, urllib.parse
+import base64, hashlib, hmac, http.client, json, os, re, secrets, sqlite3, threading, time, urllib.parse
 
 import auth, config, engine_connector, passkey, store
 
@@ -46,9 +46,10 @@ def _sig(org, gen, exp):
     return hmac.new(config.SECRET.encode(), f"gate|{org}|{gen}|{exp}".encode(), hashlib.sha256).hexdigest()
 
 
-def make_cookie(org, gen, life=None):
-    exp = int(time.time()) + (life or LIFE)
-    return f"{org}.{gen}.{exp}.{_sig(org, gen, exp)}"
+def make_cookie(org, gen, life=None, sid=None):
+    """organization.generation.expiry.session id.signature. The session id stays the same when the cookie is renewed; Logout ends that session on the server (store.revoke_session)."""
+    exp = int(time.time()) + (life or LIFE); sid = sid or secrets.token_hex(8)
+    return f"{org}.{gen}.{exp}.{sid}.{_sig(org + '|' + sid, gen, exp)}"
 
 
 def open_token(org):
@@ -78,34 +79,65 @@ def _msig(email, org, gen, exp):
     return hmac.new(config.SECRET.encode(), f"member|{email}|{org}|{gen}|{exp}".encode(), hashlib.sha256).hexdigest()
 
 
-def make_member_cookie(email, org, gen, life=None):
-    exp = int(time.time()) + (life or LIFE)
-    return f"{_b64(email)}.{org}.{gen}.{exp}.{_msig(email, org, gen, exp)}"
+def make_member_cookie(email, org, gen, life=None, sid=None):
+    exp = int(time.time()) + (life or LIFE); sid = sid or secrets.token_hex(8)
+    return f"{_b64(email)}.{org}.{gen}.{exp}.{sid}.{_msig(email, org + '|' + sid, gen, exp)}"
+
+
+def _legacy_sid(v):
+    return "v" + hashlib.sha256(v.encode()).hexdigest()[:16]              # a cookie made before session ids existed: it is its own id
+
+
+def _parse_org(v):
+    """(organization, generation, expiry, session id) of an access-code cookie whose signature and expiry hold, else None. Not yet asked: the code generation or a Logout."""
+    try:
+        parts = v.split(".")
+        if len(parts) == 4: org, gen, exp, sig = parts; sid = _legacy_sid(v); ok = hmac.compare_digest(sig, _sig(org, int(gen), int(exp)))
+        elif len(parts) == 5: org, gen, exp, sid, sig = parts; ok = hmac.compare_digest(sig, _sig(org + "|" + sid, int(gen), int(exp)))
+        else: return None
+        return (org, int(gen), int(exp), sid) if ok and int(exp) >= time.time() else None
+    except (ValueError, TypeError): return None
+
+
+def _parse_member(v):
+    """(e-mail, organization, generation, expiry, session id) of a member cookie whose signature and expiry hold, else None."""
+    try:
+        e64, rest = v.split(".", 1); email = _unb64(e64); parts = rest.split(".")
+        if len(parts) == 4: org, gen, exp, sig = parts; sid = _legacy_sid(v); ok = hmac.compare_digest(sig, _msig(email, org, int(gen), int(exp)))
+        elif len(parts) == 5: org, gen, exp, sid, sig = parts; ok = hmac.compare_digest(sig, _msig(email, org + "|" + sid, int(gen), int(exp)))
+        else: return None
+        return (email, org, int(gen), int(exp), sid) if ok and int(exp) >= time.time() else None
+    except (ValueError, TypeError): return None
 
 
 def _org_session(h, v):
-    """The organization of a valid access-code cookie value, or None. A new code (new generation) ends every old session."""
-    try:
-        org, gen, exp, sig = v.split(".")
-        if int(exp) < time.time() or not hmac.compare_digest(sig, _sig(org, int(gen), int(exp))): return None
-        if store.app_code_generation(org) != int(gen): return None
-        left = int(exp) - time.time()
-        if 2 * 86400 < left < LIFE - 86400: h._gate_renew = _cookie_header(make_cookie(org, int(gen)), LIFE)      # used again after a day: the cookie starts over (a short "keep me signed in" off session is left alone)
-        return org
-    except (ValueError, TypeError): return None
+    """The organization of a valid access-code cookie value, or None. A new code (new generation) ends every old session; so does Logout, for that session."""
+    got = _parse_org(v)
+    if not got: return None
+    org, gen, exp, sid = got
+    if store.app_code_generation(org) != gen or store.session_revoked(sid): return None
+    left = exp - time.time()
+    if 2 * 86400 < left < LIFE - 86400: h._gate_renew = _cookie_header(make_cookie(org, gen, None, sid), LIFE)      # used again after a day: the cookie starts over, as the same session (a short "keep me signed in" off session is left alone)
+    return org
 
 
 def _member_session(h, v):
-    """(organization, e-mail) of a valid member cookie value, or None: the signature holds, the code has not been renewed and the organization still has this person."""
-    try:
-        e64, rest = v.split(".", 1); org, gen, exp, sig = rest.rsplit(".", 3)
-        email = _unb64(e64)
-        if int(exp) < time.time() or not hmac.compare_digest(sig, _msig(email, org, int(gen), int(exp))): return None
-        if store.app_code_generation(org) != int(gen) or not store.is_member(org, email): return None
-        left = int(exp) - time.time()
-        if 2 * 86400 < left < LIFE - 86400: h._gate_renew = _cookie_header(make_member_cookie(email, org, int(gen)), LIFE, MCOOKIE)
-        return org, email
-    except (ValueError, TypeError): return None
+    """(organization, e-mail) of a valid member cookie value, or None: the signature holds, the code has not been renewed, Logout has not ended it and the organization still has this person."""
+    got = _parse_member(v)
+    if not got: return None
+    email, org, gen, exp, sid = got
+    if store.app_code_generation(org) != gen or store.session_revoked(sid) or not store.is_member(org, email): return None
+    left = exp - time.time()
+    if 2 * 86400 < left < LIFE - 86400: h._gate_renew = _cookie_header(make_member_cookie(email, org, gen, None, sid), LIFE, MCOOKIE)
+    return org, email
+
+
+def end_sessions(h):
+    """Logout: the sessions this request carries end here, on the server, so a copy of the cookie stops working too."""
+    for part in (h.headers.get("Cookie") or "").split(";"):
+        k, _, v = part.strip().partition("=")
+        got = _parse_org(v) if k == COOKIE else _parse_member(v) if k == MCOOKIE else None
+        if got: store.revoke_session(got[-1], got[-2] if k == MCOOKIE else got[2])
 
 
 def who(h):
@@ -474,7 +506,9 @@ def handle(h):
     if method == "POST" and p == "/api/gate/forgot": return h._forgot()
     if method == "GET" and p == "/api/gate/passkey/available": return h._json(200, {"enabled": passkey.OK})
     if method == "POST" and p in PASSKEY_ROUTES: return h._passkey(PASSKEY_ROUTES[p], gate=True)
-    if method == "POST" and p == "/api/gate/logout": return h._json(200, {"ok": True}, headers=[_cookie_header("", 0, MCOOKIE), _cookie_header("", 0)])
+    if method == "POST" and p == "/api/gate/logout":
+        end_sessions(h)
+        return h._json(200, {"ok": True}, headers=[_cookie_header("", 0, MCOOKIE), _cookie_header("", 0)])
     if method in ("GET", "HEAD") and p in GATE_FILES: return _file(h, *GATE_FILES[p])
     got = who(h); org, actor = got if got else (None, None)
     public = method in ("GET", "HEAD") and (p in OPEN_PUBLIC or p.startswith("/icons/"))

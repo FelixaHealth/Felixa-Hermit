@@ -9391,7 +9391,7 @@ window.HermitOwnerEngine={open:open,unlocked:function(){ return !!(tok&&Date.now
     return null; }catch(e){ return null; } }
  /* The last row of the menu says Logout for everybody who is signed in (the access code, a passkey, e-mail and password; a member or not) and Login for everybody else. It stays hidden until the gateway has answered, so a signed-in person never sees Login flash by. */
  const LOGIN='M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3', LOGOUT='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9';
- function paint(g){ seen=g; const on=!!(g&&g.in), tip=on?'Logout. '+(g.you?'You are signed in as '+g.you+'.':'You are signed in with the access code.'):'Login';
+ function paint(g){ seen=g; const on=!!(g&&g.in); if(on){ try{ localStorage.setItem('hermit-login-kind',g.you?'account':'code'); }catch(e){} } const tip=on?'Logout. '+(g.you?'You are signed in as '+g.you+'.':'You are signed in with the access code.'):'Login';
    row.classList.remove('sbf-wait'); row.dataset.state=on?'in':'out'; lab.textContent=on?'Logout':'Login'; arrow.setAttribute('d',on?LOGOUT:LOGIN); row.title=tip; row.setAttribute('aria-label',tip);
    if(g) row.removeAttribute('aria-haspopup'); else row.setAttribute('aria-haspopup','dialog'); }
  function draw(g){ const on=!!(g&&g.in); mode=on?'out':'demo'; fields.forEach(x=>{ x.style.display=on?'none':''; }); t.textContent=on?'Signed in':demo.t; m.classList.remove('bad'); m.textContent=on?(g.you?'You are signed in as '+g.you+'.':'You are signed in with the access code.'):demo.m; go.textContent=on?'Sign out':demo.go; go.disabled=false; cancel.textContent=on?'Close':demo.c; }
@@ -9401,7 +9401,8 @@ window.HermitOwnerEngine={open:open,unlocked:function(){ return !!(tok&&Date.now
    if(seen&&seen.in){ row.disabled=true; if(await end()) return; row.disabled=false; draw(seen); m.classList.add('bad'); m.textContent='Could not sign out. Try again.'; openD(); return; }          /* Logout: one press ends the session; only a failure opens the box */
    const g=await gate(); paint(g);
    if(g&&g.in) return;                                                   /* signed in after all: the row now says Logout */
-   if(g){ location.href='/login.html#account'; return; }                 /* the session has ended: the real sign-in page, which also takes a passkey */
+   if(g){ let kind=''; try{ kind=localStorage.getItem('hermit-login-kind')||''; }catch(e){}
+     location.href='/login.html'+(kind==='account'?'#account':''); return; }   /* the session has ended: the real sign-in page (which also takes a passkey), on the form the person used last: the access code, or e-mail and password */
    draw(null); openD(); setTimeout(()=>$('lg-e').focus(),30); });
  cancel.addEventListener('click',()=>d.close());
  d.addEventListener('click',e=>{ if(e.target===d) d.close(); });
