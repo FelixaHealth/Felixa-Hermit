@@ -143,6 +143,8 @@ class PhantomMembers(unittest.TestCase):
         for prod in (None, "hermit", "community", "x"):
             body = {"token": tok, **({"product": prod} if prod else {})}
             for path in ("invitation", "accept", "signin", "signin/code"):
+                if prod == "hermit" and path in ("signin", "signin/code"):          # Hermit signs in here too (only the Members list is Phantom's)
+                    continue
                 s, d = self.call("POST", "/api/license/member/" + path, {**body, "password": PW, "email": email}); self.assertEqual((s, d["code"]), (400, "bad_product"), (path, prod))
 
     # ---- the sign-in
@@ -373,6 +375,29 @@ class PhantomMembers(unittest.TestCase):
                 self.assertIsNone(c.execute("SELECT member FROM lic_installs WHERE token_hash='abc'").fetchone()["member"])
         finally:
             config.DB_PATH = old; L._READY.discard(path)
+
+    # ---- a new trial: a code, then the first login (e-mail and password), then sign-in with them. For both products.
+    def test_a_trial_gets_a_code_the_code_opens_it_and_the_first_login_is_made_and_works_for_both_products(self):
+        for product in ("phantom", "hermit"):
+            email = self.mail("trial")
+            s, d = self.call("POST", "/api/license/signup", {"org_name": "Trial " + uuid.uuid4().hex[:6], "contact_name": "Ana", "contact_email": email, "region": "EU", "product": product, "want_code": True})
+            self.assertEqual(s, 201, d); self.assertNotIn("token", d); self.assertEqual(len(d["code"]), 12)        # no mail here: the code is shown
+            s, d2 = self.call("POST", "/api/license/activate", {"code": d["code"], "product": product}); self.assertEqual(s, 200, d2); tok = d2["token"]
+            self.assertEqual(self.call("POST", "/api/license/activate", {"code": d["code"], "product": product})[0], 404)      # a trial code works once
+            self.assertEqual(self.call("POST", "/api/license/member/setup", {"product": product, "password": "short"}, token=tok)[0], 400)
+            self.assertEqual(self.call("POST", "/api/license/member/setup", {"product": product, "password": PW})[0], 401)      # needs the device
+            s, d3 = self.call("POST", "/api/license/member/setup", {"product": product, "password": PW}, token=tok); self.assertEqual((s, d3["email"]), (200, email), d3)
+            self.assertEqual(self.call("POST", "/api/license/member/setup", {"product": product, "password": PW}, token=tok)[0], 409)      # only once
+            s, d4 = self.call("POST", "/api/license/member/signin", {"product": product, "email": email, "password": PW}); self.assertEqual(s, 200, d4)      # no passcode step: e-mail and password
+            self.assertIn("token", d4); self.assertEqual(self.call("POST", "/api/license/member/signin", {"product": product, "email": email, "password": "wrong wrong wrong"})[0], 401)
+
+    def test_an_address_that_already_has_a_login_is_not_given_a_second_one(self):
+        email = self.mail("dup")
+        org = self.org("phantom"); self.first(org, email)
+        s, d = self.call("POST", "/api/license/signup", {"org_name": "Other " + uuid.uuid4().hex[:6], "contact_name": "Ana", "contact_email": email, "region": "EU", "product": "phantom", "want_code": True})
+        self.assertEqual(s, 201, d)
+        s, d2 = self.call("POST", "/api/license/activate", {"code": d["code"], "product": "phantom"})
+        s, d3 = self.call("POST", "/api/license/member/setup", {"product": "phantom", "password": PW}, token=d2["token"]); self.assertEqual((s, d3["code"]), (409, "has_account"))
 
 
 if __name__ == "__main__":

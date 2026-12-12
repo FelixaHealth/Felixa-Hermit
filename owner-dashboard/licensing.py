@@ -762,7 +762,9 @@ def signup(h) -> None:
             return _fail(h, 409, "This e-mail address already has an organisation. Use a code instead.")
         product = _product_in(b)
         org_id = _new_org(c, org_name, region, wp, email, contact, product=product)
-        token = _new_token(c, org_id, "signup")
+        want_code = b.get("want_code") is True                       # the app shows a code to activate, instead of opening at once
+        code = _make_code(c, org_id, max_uses=1)[0] if want_code else None
+        token = None if want_code else _new_token(c, org_id, "signup")
         st = status_of(c, org_id)
         store_audit(c, contact, "lic.signup", org_id, email)
         _event(c, "signup", org_id, f"New workspace set up in the app: {org_name} ({region}), contact {contact} <{email}>.")
@@ -774,6 +776,10 @@ def signup(h) -> None:
                       ("Organisation ID", org_id), ("Trial ends", time.strftime("%Y-%m-%d", time.gmtime(st["trial_ends"])) if st.get("trial_ends") else "")],
                      "Open in Master", f"{config.PUBLIC_URL}/licences.html?org={org_id}")
     log.info("license signup %s", org_id)
+    if want_code:
+        import mailer as customer_mail                               # the code goes to the address that asked; with no mail set up it is shown on the screen
+        mailed = bool(customer_mail.enabled() and customer_mail.activation_code(email, org_name, product, code))
+        return _reply(h, 201, {"org_id": org_id, "state": st["state"], "trial_ends": st["trial_ends"], "mailed": mailed, **({} if mailed else {"code": code})})
     return _reply(h, 201, {"org_id": org_id, "token": token, "state": st["state"], "trial_ends": st["trial_ends"], "features": st["features"], "engine": st["engine"]})
 
 

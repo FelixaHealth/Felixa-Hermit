@@ -13,6 +13,7 @@ import auth, config, store
 import licensing as L
 
 MEMBER_PRODUCTS = ("phantom",)
+LOGIN_PRODUCTS = ("phantom", "hermit")                       # the sign-in, forgot-password and first-login routes also serve Hermit; only the Members list is Phantom's
 MAX_MEMBERS = 200
 HOURS = 72                                                   # how long an invitation stays valid
 ADMINS_ONLY = "Only an admin can add or change an admin."
@@ -41,11 +42,11 @@ def _err(h, status: int, key: str, msg: str) -> None:
     L._reply(h, status, {"error": msg, "code": key})
 
 
-def _begin(h):
+def _begin(h, products=None):
     """(body, product) of a public route, or None after the answer 'Unknown product' was sent."""
     b = L._body(h)
     prod = b.get("product")
-    if not (isinstance(prod, str) and prod in MEMBER_PRODUCTS):
+    if not (isinstance(prod, str) and prod in (products or MEMBER_PRODUCTS)):
         _err(h, 400, "bad_product", "Unknown product")
         return None
     return b, prod
@@ -63,7 +64,7 @@ def _person(org: str, email: str):
 
 # ---- sign-in: e-mail and password, then the passcode of the authenticator app
 def signin(h) -> None:
-    got = _begin(h)
+    got = _begin(h, LOGIN_PRODUCTS)
     if not got:
         return
     b, prod = got
@@ -85,7 +86,7 @@ def signin(h) -> None:
 
 
 def signin_code(h) -> None:
-    got = _begin(h)
+    got = _begin(h, LOGIN_PRODUCTS)
     if not got:
         return
     b, prod = got
@@ -107,7 +108,7 @@ def signin_code(h) -> None:
 
 def forgot(h) -> None:
     """Forgot password: a one-time link goes to the account's e-mail (the same mail and page as at Master's own sign-in). The answer is the same whether the account exists or not."""
-    got = _begin(h)
+    got = _begin(h, LOGIN_PRODUCTS)
     if not got:
         return
     b, prod = got
@@ -124,6 +125,35 @@ def forgot(h) -> None:
         tok = auth.new_token(); store.create_reset(email, auth.token_hash(tok), hours=2); store.audit(email, "forgot_password")
         sent = bool(mailer.reset_password(email, f"/reset.html?token={tok}"))
     L._reply(h, 200, {"ok": True, "mail": mailer.enabled(), "sent": sent if mailer.enabled() else False})
+
+
+def setup(h) -> None:
+    """The first login of a new trial: the device that was activated chooses a password. The account is for the organisation's contact e-mail and makes them its admin.
+    Only for a device with no person yet, in an organisation with nobody yet, and only when that address has no account."""
+    got = _begin(h, LOGIN_PRODUCTS)
+    if not got:
+        return
+    b, prod = got
+    if L._too_many(h, "msetup", JOIN_PER_HOUR):
+        return _err(h, 429, "slow_down", SLOW)
+    pw = str(b.get("password", ""))
+    if not config.MIN_PASSWORD <= len(pw) <= 200:
+        return _err(h, 400, "short_password", f"Use a password of at least {config.MIN_PASSWORD} characters.")
+    with L._db() as c:
+        r = L._install(h, c)
+        lic = c.execute("SELECT contact_email, contact_name, product FROM licenses WHERE org_id=?", (r["org_id"],)).fetchone() if r else None
+    if not r or not lic or L.product_of(lic) != prod:
+        return _err(h, 401, "again", "Not allowed")
+    email = (lic["contact_email"] or "").strip().lower()
+    if r["member"] or store.list_users(r["org_id"]) or not L.EMAIL.fullmatch(email):
+        return _err(h, 409, "not_first", "This organisation already has a login. Sign in with it.")
+    if not store.add_member_account(email, r["org_id"], "admin", auth.hash_password(pw)):
+        return _err(h, 409, "has_account", "That e-mail address already has a login. Sign in with it.")
+    store.app_member_put(r["org_id"], email, lic["contact_name"] or email.split("@")[0], "Admin", "all")
+    with L._db(immediate=True) as c:
+        c.execute("UPDATE lic_installs SET member=? WHERE token_hash=?", (email, r["token_hash"]))
+        L.store_audit(c, email, "lic.member_setup", r["org_id"], None)
+    L._reply(h, 200, {"ok": True, "email": email})
 
 
 def _finish(h, email: str, prod: str) -> None:
@@ -318,6 +348,8 @@ def post(h, p: str) -> None:
         return signin_code(h)
     if p == "/api/license/member/forgot":
         return forgot(h)
+    if p == "/api/license/member/setup":
+        return setup(h)
     if p == "/api/license/member/invitation":
         return invitation(h)
     if p == "/api/license/member/accept":
