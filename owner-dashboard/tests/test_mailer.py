@@ -71,7 +71,7 @@ class T(unittest.TestCase):
             self.assertTrue(mailer.test("owner@example.com"))
             url, h, body, t = calls[0]
             self.assertEqual(url, "https://api.resend.com/emails"); self.assertEqual(h["Authorization"], "Bearer re_test_key"); self.assertEqual(t, 15)
-            self.assertEqual((body["from"], body["to"], body["subject"]), ("Felixa Health <hermit@felixa.example>", ["owner@example.com"], "Test e-mail from Felixa Hermit")); self.assertIn("test e-mail", body["text"])
+            self.assertEqual((body["from"], body["to"], body["subject"]), ("Felixa Health <hermit@felixa.example>", ["owner@example.com"], "Test e-mail from Felixa Health")); self.assertIn("test e-mail", body["text"])
             config.SMTP_HOST, config.SMTP_PASS, config.MASTER_MAIL_FROM = "smtp.resend.com", "re_test_key", "Felixa Health <master@felixa.example>"
             self.assertEqual(mailout.send("rater@example.com", "Hello", "Body.", "test"), "sent")
             self.assertEqual((calls[1][2]["from"], calls[1][2]["to"], calls[1][2]["text"]), ("Felixa Health <master@felixa.example>", ["rater@example.com"], "Body."))

@@ -1,4 +1,4 @@
-"""E-mail from Hermit: the invitation to a new admin and a reminder when an organization is stuck. Off until SMTP is set. Standard library only.
+"""E-mail from Felixa Health: the invitation to a new admin and a reminder when an organization is stuck. Off until SMTP is set. Standard library only.
 Settings (environment): HERMIT_SMTP_HOST, HERMIT_SMTP_PORT (587; 465 uses SSL), HERMIT_SMTP_USER, HERMIT_SMTP_PASSWORD, HERMIT_MAIL_FROM, HERMIT_PUBLIC_URL (the address customers open, for the links).
 Mails hold the organization name, a link and a plain sentence. No chat text, no numbers about people."""
 import logging, email.utils, os, re, smtplib, ssl
@@ -89,6 +89,6 @@ def trial_reminder(to, org_name, app, days_left, url):
 
 def test(to):
     """One short test mail from the Hermit sender, so the owner can see that sending works."""
-    return _mail(to, "Test e-mail from Felixa Hermit", f"This is a test e-mail from Felixa Hermit, sent from {_cfg()['from']}.\n\nIf it reached you, invitations and reminders to customers can be sent.\n",
-                 mail_html.to_customer("Test e-mail", "This is a test e-mail from Felixa Hermit. If it reached you, invitations and reminders to customers can be sent.",
+    return _mail(to, "Test e-mail from Felixa Health", f"This is a test e-mail from Felixa Health, sent from {_cfg()['from']}.\n\nIf it reached you, invitations and reminders to customers can be sent.\n",
+                 mail_html.to_customer("Test e-mail", "This is a test e-mail from Felixa Health. If it reached you, invitations and reminders to customers can be sent.",
                                        [("Sent from", _cfg()["from"])], "Open Master", _cfg()["url"] + "/"))

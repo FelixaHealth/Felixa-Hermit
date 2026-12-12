@@ -627,7 +627,7 @@ class Mail(Base):
         try: s, d, _ = self.call("POST", "/api/teach/mail/test", {}, headers=o)
         finally: mailer.enabled = old
         self.assertEqual((s, d["hermit"], d["master"]), (200, "off", "sent")); self.assertEqual(d["to"], "owner@example.com")
-        self.assertIn("To: owner@example.com", f.mails[0]); self.assertIn("Test e-mail from Felixa Master", f.mails[0])
+        self.assertIn("To: owner@example.com", f.mails[0]); self.assertIn("Test e-mail from Felixa Health", f.mails[0])
 
     def test_a_failed_login_is_failed_and_lands_in_the_outbox_without_the_password(self):
         self.smtp(); config.SMTP_PASS = "wrong-pass-123"
