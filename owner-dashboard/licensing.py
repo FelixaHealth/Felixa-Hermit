@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS licenses(org_id TEXT PRIMARY KEY REFERENCES orgs(id) 
     removal_requested INTEGER, removal_note TEXT NOT NULL DEFAULT '', removed INTEGER);
 CREATE TABLE IF NOT EXISTS lic_installs(token_hash TEXT PRIMARY KEY, org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE, label TEXT NOT NULL DEFAULT '',
     created INTEGER NOT NULL, revoked_at INTEGER, last_seen INTEGER, member TEXT);
-CREATE TABLE IF NOT EXISTS lic_workplace(org_id TEXT PRIMARY KEY REFERENCES orgs(id) ON DELETE CASCADE, data TEXT NOT NULL, source TEXT NOT NULL, updated INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS lic_workplaces(org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE, wid TEXT NOT NULL, data TEXT NOT NULL, source TEXT NOT NULL, updated INTEGER NOT NULL, PRIMARY KEY(org_id, wid));
 CREATE TABLE IF NOT EXISTS lic_use(id INTEGER PRIMARY KEY, org_id TEXT NOT NULL, ts INTEGER NOT NULL, n INTEGER NOT NULL, ref TEXT, UNIQUE(org_id, ref));
 CREATE INDEX IF NOT EXISTS ix_lic_use ON lic_use(org_id, ts);
 CREATE TABLE IF NOT EXISTS lic_ledger(id INTEGER PRIMARY KEY, org_id TEXT NOT NULL, ts INTEGER NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('charge','fee','payment')),
@@ -126,6 +126,9 @@ def _db(immediate: bool = False):
                     if "confirmed_ts" not in {r["name"] for r in c.execute("PRAGMA table_info(lic_newsletter)").fetchall()}:
                         c.execute("ALTER TABLE lic_newsletter ADD COLUMN confirmed_ts INTEGER")                      # a list made before the confirm link: everyone on it is already confirmed
                         c.execute("UPDATE lic_newsletter SET confirmed_ts=ts")
+                    if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='lic_workplace'").fetchone():          # the first version kept one workplace per organisation: it becomes the entry 'main'
+                        c.execute("INSERT OR IGNORE INTO lic_workplaces(org_id, wid, data, source, updated) SELECT org_id, 'main', data, source, updated FROM lic_workplace")
+                        c.execute("DROP TABLE lic_workplace")
                     c.commit(); _READY.add(config.DB_PATH)
         if immediate:
             c.commit()                       # store.conn() leaves a small transaction open; end it, then take the write lock
@@ -1026,25 +1029,49 @@ def _parse_workplace(d) -> dict:
     return out
 
 
-def _save_workplace(c, org_id: str, data: dict, source: str, now: int) -> None:
-    c.execute("INSERT INTO lic_workplace(org_id, data, source, updated) VALUES(?,?,?,?) ON CONFLICT(org_id) DO UPDATE SET data=excluded.data, source=excluded.source, updated=excluded.updated",
-              (org_id, json.dumps(data, ensure_ascii=False), source, now))
+WORKPLACE_MAX = 20
+
+
+def _wid(v) -> str:
+    """The id of one workplace of an organisation: what the app or the owner calls it. Left out, it is 'main'."""
+    if v is None or v == "":
+        return "main"
+    if not isinstance(v, str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,40}", v):
+        raise ValueError("workplace_id must be 1 to 40 letters, digits, dots, dashes or underscores")
+    return v
+
+
+def _save_workplace(c, org_id: str, wid: str, data: dict, source: str, now: int) -> None:
+    """An empty workplace removes that entry. A new entry is refused beyond WORKPLACE_MAX."""
+    if not data:
+        c.execute("DELETE FROM lic_workplaces WHERE org_id=? AND wid=?", (org_id, wid))
+        return
+    if not c.execute("SELECT 1 FROM lic_workplaces WHERE org_id=? AND wid=?", (org_id, wid)).fetchone() and c.execute("SELECT COUNT(*) FROM lic_workplaces WHERE org_id=?", (org_id,)).fetchone()[0] >= WORKPLACE_MAX:
+        raise ValueError(f"at most {WORKPLACE_MAX} workplaces per organisation")
+    c.execute("INSERT INTO lic_workplaces(org_id, wid, data, source, updated) VALUES(?,?,?,?,?) ON CONFLICT(org_id, wid) DO UPDATE SET data=excluded.data, source=excluded.source, updated=excluded.updated",
+              (org_id, wid, json.dumps(data, ensure_ascii=False), source, now))
 
 
 def _workplace_view(c, org_id: str) -> dict:
-    r = c.execute("SELECT data, source, updated FROM lic_workplace WHERE org_id=?", (org_id,)).fetchone()
-    try:
-        data = json.loads(r["data"]) if r else {}
-    except ValueError:
-        data = {}
-    return {"org_id": org_id, "fields": [{"key": k, "label": l} for k, l in WORKPLACE_FIELDS], "workplace": data, "source": r["source"] if r else None, "updated": r["updated"] if r else None}
+    """Every workplace of the organisation, newest first. `workplace`, `source` and `updated` are the newest one (for a reader that knows one)."""
+    out = []
+    for r in c.execute("SELECT wid, data, source, updated FROM lic_workplaces WHERE org_id=? ORDER BY updated DESC, wid", (org_id,)).fetchall():
+        try:
+            d = json.loads(r["data"])
+        except ValueError:
+            d = {}
+        out.append({"id": r["wid"], "workplace": d, "source": r["source"], "updated": r["updated"]})
+    last = out[0] if out else None
+    return {"org_id": org_id, "fields": [{"key": k, "label": l} for k, l in WORKPLACE_FIELDS], "workplaces": out,
+            "workplace": last["workplace"] if last else {}, "source": last["source"] if last else None, "updated": last["updated"] if last else None}
 
 
 def workplace(h) -> None:
-    """The app tells Master about its workplace (Bearer token of a device). The whole object replaces what Master has."""
+    """The app tells Master about one of its workplaces (Bearer token of a device). The object replaces that workplace; an empty one removes it."""
     b = _body(h)
     try:
         data = _parse_workplace(b.get("workplace"))
+        wid = _wid(b.get("workplace_id"))
     except ValueError as e:
         return _fail(h, 400, str(e))
     with _db(immediate=True) as c:
@@ -1055,7 +1082,10 @@ def workplace(h) -> None:
         c.execute("UPDATE lic_installs SET last_seen=? WHERE token_hash=?", (now, r["token_hash"]))
         if c.execute("SELECT removed FROM licenses WHERE org_id=?", (r["org_id"],)).fetchone()["removed"]:
             return _fail(h, 401, "Not allowed")
-        _save_workplace(c, r["org_id"], data, "app", now)
+        try:
+            _save_workplace(c, r["org_id"], wid, data, "app", now)
+        except ValueError as e:
+            return _fail(h, 400, str(e))
     return _reply(h, 200, {"ok": True})
 
 
@@ -1404,8 +1434,9 @@ def admin_post(h, p: str) -> None:
                 if not c.execute("SELECT 1 FROM orgs WHERE id=?", (org_id,)).fetchone():
                     return h._err(404, "Not found")
                 data = _parse_workplace(b.get("workplace"))
-                _save_workplace(c, org_id, data, "owner", _now())
-                store_audit(c, me, "lic.workplace", org_id, ",".join(sorted(data)) or "cleared")
+                wid = _wid(b.get("workplace_id"))
+                _save_workplace(c, org_id, wid, data, "owner", _now())
+                store_audit(c, me, "lic.workplace", org_id, wid + ": " + (",".join(sorted(data)) or "removed"))
                 return h._json(200, _workplace_view(c, org_id))
             if p == "/api/license/admin/code":
                 org_id = str(b.get("org_id") or "")
