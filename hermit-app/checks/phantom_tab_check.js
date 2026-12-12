@@ -23,7 +23,7 @@ const open = async pg => { await pg.locator('#cm-fold').click(); await pg.locato
   ok(await pg.locator('#cm-fold').isVisible() && !await pg.evaluate(() => !!document.getElementById('ph-tabs')), 'the Community group shows without any result, and there is no tab bar');
   ok(await pg.evaluate(() => { const a = document.querySelector('.sb .nv.nvplus'), c = document.getElementById('cm-fold'), l = document.getElementById('lv-fold'); return a.compareDocumentPosition(c) & 4 && c.compareDocumentPosition(l) & 4; }), 'it sits directly under Analysis');
   ok(await pg.locator('#cm-fold').evaluate(e => e.classList.contains('ph-pale') && +getComputedStyle(e).opacity < 0.6), 'the group is pale without Phantom');
-  ok((await pg.locator('#hm-fold').isVisible()) && (await pg.locator('#rp-fold').isVisible()), 'every Hermit group is still there');
+  ok((await pg.locator('#lv-fold').isVisible()) && (await pg.locator('#rp-fold').isVisible()) && (await pg.locator('#ap-fold').isVisible()) && /Escalation/.test(await pg.locator('#rp-fold').textContent()), 'Live, Escalation and Appendix are still there');
   await open(pg);
   ok(await pg.locator('#ph-gate').isVisible() && await pg.locator('#ph-frame').isHidden(), 'an item opens the request page, not the frame');
   ok(await pg.locator('#ph-gate img').count() === 0 && !/Phantom/.test(await pg.locator('#ph-gate').textContent()), 'no logo and no Phantom name on it');
@@ -54,7 +54,7 @@ const open = async pg => { await pg.locator('#cm-fold').click(); await pg.locato
   await b.close();
   // 5. a client without Hermit sees Community only
   ({ b, pg } = await run({ hermit: false, phantom: true, requested: { hermit: false, phantom: false } }, bad, errs, posts));
-  ok(!await pg.locator('#hm-fold').isVisible() && await pg.locator('#cm-fold').isVisible(), 'a client without Hermit sees Community only');
+  ok(!await pg.locator('#rp-fold').isVisible() && !await pg.locator('#lv-fold').isVisible() && await pg.locator('#cm-fold').isVisible(), 'a client without Hermit sees Community only');
   await b.close();
   ok(errs.length === 0, 'no script errors: ' + errs.join(' | '));
   console.log(JSON.stringify({ ok: bad.length === 0, failed: bad })); srv.kill(); process.exit(bad.length ? 1 : 0);
