@@ -30,7 +30,7 @@ PY
 else
   cp "$here/index.html" "$here/manifest.webmanifest" "$here/sw.js" "$out/"
 fi
-cp "$here"/icons/icon-192.png "$here"/icons/icon-512.png "$here"/icons/icon-512-maskable.png "$here"/icons/welcome-logo.png "$here"/icons/felixa-logo.webp "$out/icons/"
+cp "$here"/icons/icon-192.png "$here"/icons/icon-512.png "$here"/icons/icon-512-maskable.png "$here"/icons/welcome-logo.png "$here"/icons/felixa-logo.webp "$here"/icons/felixa-infinity.js "$out/icons/"
 touch "$out/.nojekyll"
 # a quick check that the pieces the browser needs are there and well formed
 if [ "$strict" = 1 ]; then

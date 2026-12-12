@@ -54,7 +54,7 @@ a.btn{display:flex;flex:none;align-items:center;justify-content:center;text-deco
 body.si-on{background:#000!important}
 body.si-on img.logo{display:none!important}
 body.si-on{justify-content:flex-start!important;padding-top:0!important}body.si-on main{margin-top:0!important}
-body.si-on img.sil{display:block!important;width:min(26vw,120px)!important;height:auto!important;margin:22px auto 12px!important}
+body.si-on .sil{display:block!important;width:min(100vw,360px)!important;height:252px!important;object-fit:cover!important;margin:0 auto!important;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);mask-image:radial-gradient(closest-side,#000 62%,transparent 100%)}
 .links{display:flex;flex-wrap:wrap;gap:4px 18px;margin:14px 0 4px}.lnk{align-self:flex-start;background:none;border:0;padding:4px 0;color:#ffd21f;font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .btn.pri{border-color:#ff9a3c;background:linear-gradient(180deg,rgba(255,154,60,.4),rgba(255,154,60,.14))}
 .btn.danger{border-color:#ff8a7a;background:rgba(255,120,100,.16)}
@@ -76,7 +76,7 @@ body.si-on img.sil{display:block!important;width:min(26vw,120px)!important;heigh
 </style>
 </head>
 <body>
-<img class="logo" src="icons/icon-512.png" alt="Felixa Hermit" width="240" height="240"><img class="sil" src="icons/felixa-logo.webp" alt="Felixa" width="265" height="400">
+<img class="logo" src="icons/icon-512.png" alt="Felixa Hermit" width="240" height="240"><video class="sil" muted loop playsinline disablepictureinpicture aria-label="Felixa" width="360" height="252"></video><script src="icons/felixa-infinity.js"></script>
 <main id="box" aria-live="polite"></main>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
 <noscript><p>Felixa Hermit needs JavaScript.</p></noscript>
