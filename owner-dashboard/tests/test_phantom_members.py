@@ -136,16 +136,18 @@ class PhantomMembers(unittest.TestCase):
         store.put_owner(email, auth.hash_password(PW), auth.new_totp_secret(), is_owner=False)
         s, d = self.accept(tok); self.assertEqual((s, d["code"]), (409, "has_account"))
 
-    def test_only_phantom_invitations_are_taken_here(self):
+    def test_an_invitation_is_taken_only_for_the_product_of_its_organisation(self):
         hermit = self.org("hermit"); email, tok = self.invite(hermit)
-        s, d = self.call("POST", "/api/license/member/invitation", {"product": "phantom", "token": tok}); self.assertEqual((s, d["code"]), (404, "gone"))
+        s, d = self.call("POST", "/api/license/member/invitation", {"product": "phantom", "token": tok}); self.assertEqual((s, d["code"]), (404, "gone"))        # a Hermit invitation is not for Phantom
         s, d = self.accept(tok); self.assertEqual((s, d["code"]), (404, "gone")); self.assertIsNone(store.get_owner(email))
-        for prod in (None, "hermit", "community", "x"):
+        for prod in (None, "community", "x"):
             body = {"token": tok, **({"product": prod} if prod else {})}
             for path in ("invitation", "accept", "signin", "signin/code"):
-                if prod == "hermit" and path in ("signin", "signin/code"):          # Hermit signs in here too (only the Members list is Phantom's)
-                    continue
                 s, d = self.call("POST", "/api/license/member/" + path, {**body, "password": PW, "email": email}); self.assertEqual((s, d["code"]), (400, "bad_product"), (path, prod))
+        s, d = self.call("POST", "/api/license/member/invitation", {"product": "hermit", "token": tok}); self.assertEqual((s, d["email"]), (200, email))          # it is Hermit's
+        email2, tok2 = self.invite(self.org("phantom"))
+        s, d = self.call("POST", "/api/license/member/invitation", {"product": "hermit", "token": tok2}); self.assertEqual((s, d["code"]), (404, "gone"))        # and a Phantom invitation is not for Hermit
+        self.assertEqual(self.accept(tok2, product="hermit")[0], 404); self.assertIsNone(store.get_owner(email2))
 
     # ---- the sign-in
     def test_forgot_password_mails_a_reset_link_and_answers_the_same_for_a_stranger(self):
@@ -361,11 +363,9 @@ class PhantomMembers(unittest.TestCase):
         with L._db() as c: self.assertIsNone(c.execute("SELECT revoked_at FROM lic_installs WHERE member=?", (email,)).fetchone()["revoked_at"])           # nothing was changed by the check itself
         self.assertEqual(self.status(atok)[0], 200); self.assertEqual(self.status(self.code_token(org))[0], 200)                             # a device opened with a code does not depend on anybody
 
-    def test_a_hermit_organisation_has_no_members_routes_here(self):
-        org = self.org("hermit"); tok = self.code_token(org, "hermit")
-        self.assertEqual(self.members(tok)[0], 404)
-        for path in ("", "/update", "/remove", "/invite"): self.assertEqual(self.post(tok, path, {"name": "Ana Lee", "email": self.mail(), "role": "Guest"})[0], 404, path)
+    def test_an_unknown_members_route_is_not_found(self):          # a Hermit organisation has the Members routes too: test_hermit_members_licence.py
         self.assertEqual(self.call("POST", "/api/license/members/other", {}, token=self.code_token(self.org()))[0], 404)
+        self.assertEqual(self.call("POST", "/api/license/members/other", {}, token=self.code_token(self.org("hermit"), "hermit"))[0], 404)
 
     # ---- the plumbing
     def test_off_without_the_licence_layer_and_for_a_foreign_origin(self):

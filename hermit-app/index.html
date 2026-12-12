@@ -5417,7 +5417,7 @@ const FOROWS={};
   setPolicies:()=>{}};          /* the setup's written-rule checklist is not matched against findings: policies are set on the Policies page */
  try{ renderPol(); }catch(e){ /* the result is not there yet: drawn again on ptb-result */ }
 })();
-/* Members: always open. Each person has a role and the environments they can open. A role change, an access change and a removal each ask the admin first. The people are kept in your Felixa account (the sign-in gateway): this page reads them from there and saves every change there, so an invited person can accept, sign in with e-mail, password and passcode, and stay a member. */
+/* Members: always open. Each person has a role and the environments they can open. A role change, an access change and a removal each ask the admin first. The people are kept in your Felixa account (Felixa Master): this page reads them from there and saves every change there, so an invited person can accept, sign in with e-mail, password and passcode, and stay a member. The page reaches them through the sign-in gateway of this address when there is one, and otherwise through Felixa Master with the token of this device (a copy opened with a code or a sign-in). */
 (function(){
  const O=window.OVH, mk=O.mk, ib=O.ib, ask=O.ask, say=O.say;
  const ROLES=[['Admin','Everything'],['Collaborator','View charts, Run analysis, Add notes'],['Guest','View reports only']];
@@ -5427,15 +5427,26 @@ const FOROWS={};
  const envs=()=>(window.ENVAPI?ENVAPI.list():[{uid:'e1',name:'Environment'}]), curEnv=()=>window.ENVAPI?ENVAPI.cur():'e1';
  const envName=u=>{ const e=envs().find(x=>x.uid===u); return e?e.name:null; };
  let editing=null, adding=false, draft=null, invite=null;   /* editing: the e-mail of the person whose environments are open. invite: {email,link,existing,pass,hours} of the message on show */
- /* the gateway answers a refusal with { code, message } */
- const api=async(method,path,body)=>{ try{ const r=await fetch('/api/gate/members'+path,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,credentials:'same-origin',cache:'no-store'}); let j=null; try{ j=await r.json(); }catch(e){} return {ok:r.ok&&!!j&&typeof j==='object',status:r.status,json:j}; }catch(e){ return {ok:false,status:0,json:null}; } };
+ /* Two ways to the same people. On the address of the sign-in gateway the browser's cookie opens /api/gate/members. A copy opened with a code or a sign-in (the Hermit door, an installed copy) has no gateway: there the token of this device (hermit.license) opens /api/license/members in Felixa Master, which keeps the same accounts, memberships and invitations. VIA: the way that answered last.
+    Both answer a refusal with { code, message }; Master's { error, code } is read the same way. The invitation page is Master's own (accept.html), so a link made here works in every copy. */
+ const send=async(url,method,body,token)=>{ try{ const h={'Content-Type':'application/json'}, o={method,headers:h,credentials:token?'omit':'same-origin',cache:'no-store'}; if(token){ h.Authorization='Bearer '+token; o.referrerPolicy='no-referrer'; } if(body) o.body=JSON.stringify(body); const r=await fetch(url,o); let j=null; try{ j=await r.json(); }catch(e){} return {ok:r.ok&&!!j&&typeof j==='object',status:r.status,json:j}; }catch(e){ return {ok:false,status:0,json:null}; } };
+ let VIA=null;
+ /* the address and the token are read from what the door or the licence window kept (hermit.license), not through HermitLicense: that layer is defined further down this page and decides after the page is up */
+ const lic=()=>{ try{ const s=JSON.parse(localStorage.getItem('hermit.license')||'null'), u=new URL(String(s&&s.master||'')); if(!s||typeof s.token!=='string'||!s.token||u.username||u.password||!(u.protocol==='https:'||(u.protocol==='http:'&&(u.hostname==='127.0.0.1'||u.hostname==='localhost')))) return null; return {master:u.origin+u.pathname.replace(/\/+$/,''),token:s.token}; }catch(e){ return null; } };
+ const viaGate=(method,path,body)=>send('/api/gate/members'+path,method,body);
+ const viaMaster=async(method,path,body)=>{ const L=lic(); if(!L) return {ok:false,status:0,json:null}; const r=await send(L.master+'/api/license/members'+path,method,body,L.token), j=r.json;
+  if(j&&typeof j==='object'){ if(j.error&&!j.message) j.message=j.error; if(j.token&&!j.link) j.link=L.master+'/accept.html?token='+encodeURIComponent(j.token)+'&app=hermit'; }
+  return r; };
+ const api=(method,path,body)=>VIA==='master'?viaMaster(method,path,body):viaGate(method,path,body);
  const why=r=>(r.json&&r.json.message)||'That did not work. Try again.';
  const person=s=>({n:s.name||s.email,email:s.email,role:s.role,envs:s.envs==='all'?'all':(Array.isArray(s.envs)?s.envs:[]),status:s.status,last:s.last_active,until:s.expires});
  async function load(quiet){ if(quiet&&(editing||adding||list.querySelector('.rwp'))) return;   /* a refresh in the background never closes what the admin is in the middle of */
-  const my=++SEQ, r=await api('GET',''); if(my!==SEQ) return;
-  if(r.ok&&Array.isArray(r.json.members)){ MEM=r.json.members.map(person); LIVE=true; CAN=!!r.json.can_manage; ADM=!!r.json.can_admin; YOU=r.json.you||null; }
+  const my=++SEQ; let r=null, via='gate'; if(VIA!=='master') r=await viaGate('GET','');
+  if(!(r&&r.ok&&Array.isArray(r.json.members))&&lic()){ const m=await viaMaster('GET',''); if(!r||(m.ok&&Array.isArray(m.json.members))){ r=m; via='master'; } }   /* no gateway answered: Felixa Master, with the token of this device */
+  if(my!==SEQ) return;
+  if(r.ok&&Array.isArray(r.json.members)){ VIA=via; MEM=r.json.members.map(person); LIVE=true; CAN=!!r.json.can_manage; ADM=!!r.json.can_admin; YOU=r.json.you||null; }
   else if(LIVE&&(r.status===0||r.status>=500)){ return; }   /* a hiccup: what is on the page stays */
-  else{ MEM=[]; LIVE=false; CAN=false; ADM=false; YOU=null; }
+  else{ VIA=null; MEM=[]; LIVE=false; CAN=false; ADM=false; YOU=null; }
   READY=true; render(); }
  const ago=t=>{ const s=Math.max(0,Date.now()/1000-t); return s<90?'just now':s<5400?Math.round(s/60)+' min ago':s<129600?Math.round(s/3600)+' hours ago':s<2592000?Math.round(s/86400)+' days ago':'on '+new Date(t*1000).toLocaleDateString(); };
  const when=t=>new Date(t*1000).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -5472,15 +5483,16 @@ const FOROWS={};
  async function reinvite(m){ const r=await api('POST','/invite',{email:m.email}); if(!r.ok){ say(why(r)); await load(); return; } const j=r.json; invite={email:m.email,link:j.link||null,existing:!!j.existing,pass:j.passcode!==false,hours:j.hours||72}; await load(); }
 
  /* the invitation: the page cannot send email, so it writes the message and opens the owner's own email app with it ready (or copies it) */
- const SIGN_IN=location.origin+'/login.html#account';
+ const signIn=()=>VIA==='master'?location.origin+location.pathname.replace(/[^\/]*$/,''):location.origin+'/login.html#account';   /* the sign-in page of the gateway, or the door of this copy */
+ const linkOf=iv=>/^https?:\/\//.test(iv.link)?iv.link:location.origin+iv.link;
  const wsName=()=>((document.getElementById('ov-h1')||{}).textContent||'the').trim();
  const article=r=>/^[aeiou]/i.test(r)?'an '+r:'a '+r;
  function inviteSubject(m){ return 'You are invited to '+wsName()+' in Felixa Hermit'; }
  function inviteText(m,iv){ const where=m.envs==='all'?'all environments':(m.envs.map(envName).filter(Boolean).join(', ')||'no environment yet');
   const login=m.email+(iv.pass?', your password and the 6-digit passcode from your authenticator app':' and your password');
   const tail='\n\nYour access: '+desc(m.role)+'. Environments: '+where+'.\n\nWelcome aboard.';
-  if(iv.existing||!iv.link) return 'Hello '+m.n+',\n\nYou now have access to the '+wsName()+' workplace in Felixa Hermit as '+article(m.role)+'.\n\nSign in at '+SIGN_IN+' with '+login+'.'+tail;
-  return 'Hello '+m.n+',\n\nYou are being invited to join the '+wsName()+' workplace in Felixa Hermit as '+article(m.role)+'.\n\n1. Open this link and choose a password. The link works once and stays valid for '+iv.hours+' hours:\n'+location.origin+iv.link+'\n\n'+(iv.pass?'2. Add Hermit to your authenticator app with the key that page shows you.\n\n3. ':'2. ')+'Sign in at '+SIGN_IN+' with '+login+'.'+tail; }
+  if(iv.existing||!iv.link) return 'Hello '+m.n+',\n\nYou now have access to the '+wsName()+' workplace in Felixa Hermit as '+article(m.role)+'.\n\nSign in at '+signIn()+' with '+login+'.'+tail;
+  return 'Hello '+m.n+',\n\nYou are being invited to join the '+wsName()+' workplace in Felixa Hermit as '+article(m.role)+'.\n\n1. Open this link and choose a password. The link works once and stays valid for '+iv.hours+' hours:\n'+linkOf(iv)+'\n\n'+(iv.pass?'2. Add Hermit to your authenticator app with the key that page shows you.\n\n3. ':'2. ')+'Sign in at '+signIn()+' with '+login+'.'+tail; }
  function inviteRow(m,iv){ const li=mk('li','mred minvite'); li.setAttribute('role','group'); li.setAttribute('aria-label','Invitation for '+m.n);
   li.append(mk('b','minv-t','Invitation for '+m.n),mk('span','note','Hermit does not send the email itself. Your email app opens with this message ready to send, or you can copy it.'+(iv.link&&!iv.existing?' The link in it works once and for '+iv.hours+' hours. If it gets lost, use the envelope on their row for a new one.':'')));
   const ta=mk('textarea','t minv-ta'); ta.readOnly=true; ta.rows=15; ta.value=inviteText(m,iv); ta.setAttribute('aria-label','The invitation message'); ta.addEventListener('focus',()=>ta.select()); li.append(ta);

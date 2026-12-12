@@ -1,10 +1,11 @@
-"""The people of a licensed organisation, for Felixa Phantom (docs/LICENSE_API.md, routes 15 to 23). Reached from licensing.get and licensing.post, so it is off until HERMIT_LICENSE=1.
+"""The people of a licensed organisation, for Felixa Phantom and for a copy of the Hermit app that has no gateway of its own (docs/LICENSE_API.md, routes 15 to 23). Reached from licensing.get and licensing.post, so it is off until HERMIT_LICENSE=1.
 
 The Master is the one place people are kept: the same accounts, memberships and invitations the Hermit app uses (store.py). Phantom keeps nothing about them.
 A person signs in with e-mail, password and the 6-digit passcode of their authenticator app. The answer is an install token bound to that person, in the shape `activate` gives, so everything else
 (the status every few minutes, the caps, the lock) works as it does for a device opened with a code. Taking the person out of the organisation, on any page, stops their token (licensing._install).
 The rules of the Members list are the ones of the Hermit app (gateway.py): an admin manages everybody; a device opened with a licence code or the owner's code adds Collaborators and Guests,
-never an Admin, never an address that already has an account, and leaves an Admin as it is. The Hermit app keeps its own Members page, so these routes serve the products in MEMBER_PRODUCTS only."""
+never an Admin, never an address that already has an account, and leaves an Admin as it is. The Hermit app's Members page reaches the same people two ways: through the gateway of its own address (gateway.py, a cookie)
+or, in a copy opened with a code or a sign-in (the door at www.felixahealth.com/hermit/app/, an installed copy), through these routes with the token of the device. Hermit also keeps the environments each person may open (`envs`); Phantom has none."""
 from __future__ import annotations
 import logging, re, sqlite3, threading, time
 from urllib.parse import quote
@@ -12,11 +13,12 @@ from urllib.parse import quote
 import auth, config, store
 import licensing as L
 
-MEMBER_PRODUCTS = ("phantom",)
-LOGIN_PRODUCTS = ("phantom", "hermit")                       # the sign-in, forgot-password and first-login routes also serve Hermit; only the Members list is Phantom's
+MEMBER_PRODUCTS = ("phantom", "hermit")                      # the products whose people these routes keep
+LOGIN_PRODUCTS = ("phantom", "hermit")                       # the sign-in, forgot-password and first-login routes
 MAX_MEMBERS = 200
 HOURS = 72                                                   # how long an invitation stays valid
 ADMINS_ONLY = "Only an admin can add or change an admin."
+ENV_ID = re.compile(r"[A-Za-z0-9_.:-]{1,64}")                # the same rule as the gateway
 SLOW = "Too many tries. Wait a few minutes and try again."
 NOBODY = "scrypt$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="      # a password hash nobody has: an unknown address takes as long as a known one
 SIGNIN_PER_HOUR, JOIN_PER_HOUR, WRITE_PER_HOUR = 300, 200, 600            # per calling address. The caller is the app's server, so these only stop a flood; the locks below stop guessing
@@ -60,6 +62,15 @@ def _is_product(org_id: str, prod: str) -> bool:
 
 def _person(org: str, email: str):
     return next((m for m in store.app_members(org) if m["email"] == email), None)
+
+
+def _envs(v, role: str):
+    """The environments a person of the Hermit app may open: 'all' (always for an Admin, and when asked for) or a list of environment ids. None when there is nothing usable."""
+    if role == "Admin" or v == "all":
+        return "all"
+    if isinstance(v, list) and 1 <= len(v) <= 50 and all(isinstance(x, str) and ENV_ID.fullmatch(x) for x in v):
+        return list(dict.fromkeys(v))
+    return None
 
 
 # ---- sign-in: e-mail and password, then the passcode of the authenticator app
@@ -237,7 +248,7 @@ def accept(h) -> None:
 
 # ---- the Members list, for a device with a token
 def _caller(h):
-    """(organisation, the member this device belongs to or None) for a valid token of an organisation of a MEMBER_PRODUCTS product that is not locked. Otherwise the answer was sent and this is None."""
+    """(organisation, the member this device belongs to or None, the product) for a valid token of an organisation of a MEMBER_PRODUCTS product that is not locked. Otherwise the answer was sent and this is None."""
     with L._db() as c:
         r = L._install(h, c)
         st = L.status_of(c, r["org_id"]) if r else None
@@ -250,7 +261,7 @@ def _caller(h):
     if st["state"] == "locked":
         _err(h, 403, "locked", "This licence is locked")
         return None
-    return r["org_id"], r["member"]
+    return r["org_id"], r["member"], st["product"]
 
 
 def _invite(org: str, email: str, role: str):
@@ -270,7 +281,7 @@ def members(h, method: str, p: str) -> None:
     got = _caller(h)
     if not got:
         return
-    org, actor = got
+    org, actor, prod = got
     boss = actor is not None and store.member_role(org, actor) == "admin"
     admin = actor is None or boss
     if method == "GET":
@@ -296,6 +307,9 @@ def members(h, method: str, p: str) -> None:
             return _err(h, 400, "bad_role", "Pick a role.")
         if role == "Admin" and not boss:
             return _err(h, 403, "admins_only", ADMINS_ONLY)
+        envs = _envs(b.get("envs"), role) if prod == "hermit" else "all"        # only the Hermit app has environments
+        if envs is None:
+            return _err(h, 400, "bad_envs", "Pick at least one environment.")
         if store.is_member(org, email):
             return _err(h, 409, "already", "That person is already a member.")
         if not boss and store.get_owner(email):
@@ -306,7 +320,7 @@ def members(h, method: str, p: str) -> None:
             res, tok = _invite(org, email, role)
         except ValueError as e:
             return _err(h, 400, "bad", str(e))
-        store.app_member_put(org, email, name, role, "all"); store.audit(by, "member.add", org, email)
+        store.app_member_put(org, email, name, role, envs); store.audit(by, "member.add", org, email)
         return L._reply(h, 200, {**mine, "member": _person(org, email), "existing": res == "existing", "token": tok})
     cur = _person(org, email)
     if not cur:
@@ -333,16 +347,21 @@ def members(h, method: str, p: str) -> None:
             return _err(h, 400, "bad", str(e))
         store.audit(by, "member.invite", org, email)
         return L._reply(h, 200, {**mine, "member": _person(org, email), "existing": res == "existing", "token": tok})
-    role = b.get("role")                                                        # update: a new role
+    role = b.get("role")                                                        # update: a new role and, for the Hermit app, new environments
     role = None if role is None else str(role)
-    if role is None:
-        return _err(h, 400, "nothing", "Nothing to change.")
-    if role not in store.APP_ROLES:
+    if role is not None and role not in store.APP_ROLES:
         return _err(h, 400, "bad_role", "Pick a role.")
     if role == "Admin" and not boss:
         return _err(h, 403, "admins_only", ADMINS_ONLY)
+    envs = None
+    if prod == "hermit" and "envs" in b:
+        envs = _envs(b.get("envs"), role or cur["role"])
+        if envs is None:
+            return _err(h, 400, "bad_envs", "Pick at least one environment.")
+    if role is None and envs is None:
+        return _err(h, 400, "nothing", "Nothing to change.")
     try:
-        store.app_member_update(org, email, role, None)
+        store.app_member_update(org, email, role, envs)
     except LookupError:
         return _err(h, 404, "not_found", "There is no such member.")
     except ValueError as e:
