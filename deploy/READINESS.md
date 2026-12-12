@@ -32,7 +32,7 @@ A root `Dockerfile` builds one container (engine, dashboard with the training la
 - Accuracy against human labels does not exist yet (silver labels only).
 
 ## Fixed during this check
-- The dashboard container did not get `OLLAMA_URL`, so Hermit Master would have shown Ollama as down. Added, with the watchdog off for a remote Ollama.
+- The dashboard container did not get `OLLAMA_URL`, so Felixa Master would have shown Ollama as down. Added, with the watchdog off for a remote Ollama.
 - `HERMIT_VAULT_KEY` was not in the compose file, so the vault key would have lived next to the database. It is now required in `.env`.
 - Ollama advice no longer tells the owner to install Ollama on the server when it runs on the Mac.
 - The live model's stored record can no longer be overwritten with a failed gate.
@@ -40,7 +40,7 @@ A root `Dockerfile` builds one container (engine, dashboard with the training la
 ## Before the first customer
 1. Fill `.env` (copy `.env.example`): domain, Ollama address, ingest key, secret, vault key. Copy the vault key somewhere else.
 2. `docker compose up -d --build`, `manage.py create-owner`, then `check_setup.py`.
-3. Set `<meta name="hermit-master" content="https://your-address">` in the app, so install pings reach Hermit Master.
+3. Set `<meta name="hermit-master" content="https://your-address">` in the app, so install pings reach Felixa Master.
 4. Open and merge: `hermit-master` (dashboard), PR #8 (Accuracy), `hermit-app-gold-live` (live app look). Merge order: PR #8 first, then `hermit-master` (resolve `demo.py` and `server.py`: keep both sides), then the app branch.
 5. Cron: `deploy/backup.sh` nightly, `manage.py remind` daily if e-mail is on.
 6. Pilot controls are in: create the customer as Trial (28 days), set a monthly cap, use Pause to cut access at once.

@@ -1,7 +1,7 @@
 # Message to a new customer
 
 Replace the three {{...}} parts, then send it by e-mail or chat. Nothing else to edit.
-Before you send: the organization exists in Hermit Master (Trial), its App access code is shown in the organization panel, and you opened the address once yourself.
+Before you send: the organization exists in Felixa Master (Trial), its App access code is shown in the organization panel, and you opened the address once yourself.
 
 ---
 

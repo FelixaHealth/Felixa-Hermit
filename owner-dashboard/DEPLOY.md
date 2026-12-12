@@ -19,7 +19,7 @@ Without the engine the dashboard still runs; chat analysis reports "The engine i
 `python3 check_setup.py --dashboard https://hermit.example.com --engine http://ENGINE:8795 --ingest-key=KEY --ollama http://OLLAMA:11434`
 Prints PASS, WARN or FAIL per link (dashboard, ingest key, engine, AI reader, Ollama model). Exit code 1 on any required failure. Changes nothing.
 
-Set `HERMIT_VERSION`, `HERMIT_LATEST_VERSION` (and `HERMIT_ENGINE_VERSION`) at each release so Hermit Master can show who is behind. Put the dashboard address in the `hermit-master` meta tag of the app you publish to switch on install and open pings.
+Set `HERMIT_VERSION`, `HERMIT_LATEST_VERSION` (and `HERMIT_ENGINE_VERSION`) at each release so Felixa Master can show who is behind. Put the dashboard address in the `hermit-master` meta tag of the app you publish to switch on install and open pings.
 ## The master (contributions from the Hermit app)
 Off by default. To run the dashboard as the master on your own computer, with a tunnel for the app:
 1. `cp master.env.example master.env`, fill it in (the file is git-ignored; never put it in the image or the repository).

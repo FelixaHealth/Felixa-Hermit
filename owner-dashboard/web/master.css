@@ -1,4 +1,4 @@
-/* Hermit Master: the owner dashboard in the Hermit colours. Scoped to the dashboard page, so the sign-in pages keep their own look. */
+/* Felixa Master: the owner dashboard in the Hermit colours. Scoped to the dashboard page, so the sign-in pages keep their own look. */
 body.master{--bg:#070605;--p1:#100e0b;--p2:#17140f;--line:rgba(255,194,26,.16);--line2:rgba(255,194,26,.34);--ink:#f5efe4;--muted:#b3a995;--ink3:#7d7464;--gold:#ffc21a;--org:#ff8a1f;--navy:#ffc21a;--ok:#3ddc84;--bad:#ff5a4d;--warn:#ffb020;
  --grad:linear-gradient(180deg,#fff0a0 0%,#ffc21a 45%,#ff7a1f 100%);background:radial-gradient(900px 260px at 50% -80px,rgba(255,138,31,.16),transparent 70%),var(--bg);color:var(--ink);font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
 body.master header{background:rgba(10,8,6,.88);border-bottom:1px solid var(--line);padding:8px 18px;gap:12px;position:sticky;top:0;z-index:20}

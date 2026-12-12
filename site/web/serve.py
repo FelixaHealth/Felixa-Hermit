@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Serves the built website folder (standard library only). The root opens /hermit/. /healthz answers 200 for Railway.
-/master/... is passed through to Hermit Master (HERMIT_MASTER_UPSTREAM, proved with HERMIT_PROXY_SECRET), so the owner opens Master at www.felixahealth.com/master.
+/master/... is passed through to Felixa Master (HERMIT_MASTER_UPSTREAM, proved with HERMIT_PROXY_SECRET), so the owner opens Master at www.felixahealth.com/master.
 /phantom/app/... is passed through to the Phantom app the same way (PHANTOM_UPSTREAM, default https://phantomapp.felixahealth.com; set it to off to switch this off): the app then lives on this address, so it installs like Hermit.
 Phantom itself is unchanged: this server presents the upstream's own host to it and rewrites the app's absolute paths, redirects and cookie paths to /phantom/app."""
 import http.client, os, re, sys

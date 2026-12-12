@@ -157,7 +157,7 @@ function wireOutbox() {
   }));
   if ($("#mailtest")) $("#mailtest").onclick = async () => {
     const W = { sent: "sent", failed: "failed", off: "off (HERMIT_SMTP_HOST, HERMIT_MAIL_FROM or HERMIT_PUBLIC_URL missing)", outbox: "kept in the outbox (no mail server set)" };
-    try { const d = await api("api/teach/mail/test", {}); S.msg = "Test e-mails to " + d.to + ". Hermit: " + (W[d.hermit] || d.hermit) + ". Hermit Master: " + (W[d.master] || d.master) + "."; await loadTools(); } catch (e) { S.msg = e.message; render(); }
+    try { const d = await api("api/teach/mail/test", {}); S.msg = "Test e-mails to " + d.to + ". Hermit: " + (W[d.hermit] || d.hermit) + ". Felixa Master: " + (W[d.master] || d.master) + "."; await loadTools(); } catch (e) { S.msg = e.message; render(); }
   };
   if ($("#outclear")) $("#outclear").onclick = async () => { if (!confirm("Clear the outbox? Mails that were not sent are deleted.")) return; try { const d = await api("api/teach/outbox/clear", {}); S.msg = "Cleared " + d.cleared + (d.cleared === 1 ? " mail." : " mails."); await loadTools(); } catch (e) { S.msg = e.message; render(); } };
 }

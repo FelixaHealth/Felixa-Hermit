@@ -1,4 +1,4 @@
-/* Hermit Master: tabs, activity, versions and readers, audit log, price. For the platform owner. Customers keep the plain dashboard.
+/* Felixa Master: tabs, activity, versions and readers, audit log, price. For the platform owner. Customers keep the plain dashboard.
    Uses h, api, clear, fmt, usd, short and ME from app.js. */
 (function () {
   const VIEWS = {master: 'v-master', engine: 'v-engine', models: 'v-models'};         // the side menu opens them; there is no tab bar (prices and engines live at the end of the Master page)
