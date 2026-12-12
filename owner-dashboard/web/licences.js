@@ -6,6 +6,8 @@ const ENGINES = [['claude_login', 'Claude login (inside claude.ai)'], ['engine',
 const ENAME = Object.fromEntries(ENGINES);
 const pk = p => PRODUCTS[p] || PRODUCTS.hermit;                       // one product's keys and defaults, as the master sends them
 const pname = p => pk(p).name, pshort = p => pname(p).replace('Felixa ', '');
+const profileText = p => !p ? [] : [p.goals && p.goals.length ? 'Goals: ' + p.goals.join(', ') : '', p.detail ? 'About the goal: ' + p.detail : '', p.size ? 'Group size: ' + p.size + (p.estimate ? ' (about ' + p.estimate + ')' : '') : '', (p.admins != null || p.devices != null) ? 'Admins: ' + (p.admins ?? '?') + ', devices: ' + (p.devices ?? '?') : '', p.features && p.features.length ? 'Features asked for: ' + p.features.join(', ') : ''].filter(Boolean);
+
 function fillEngines(id, product) { const s = $(id); s.textContent = ''; for (const k of pk(product).engine_keys) s.add(new Option(ENAME[k] || k, k)); }
 const FLABEL = { analysis: 'New analysis', upload: 'Upload chats and screenshots', live: 'Live (Radar, live sources)', stage: 'Stage chart and Profiles', escalation: 'Escalation (FEM)', toxic: 'Toxic (TEM)',
   deescalation: 'De-escalation (DEM)', patternmap: 'Pattern Map', results: 'Results and Insights', predictive: 'Predictive forecast', tension: 'Tension layer', decipher: 'Deciphier', chat: 'Felixa Chat',
@@ -69,6 +71,7 @@ function renderOrgs() {
     const a = el('a', 'acard'), l = left(o); a.href = orgLink(o.org_id);
     const head = el('div', 'row'); head.append(el('h3', '', o.org_name), el('span', 'apill ' + o.state, o.state === 'setup' ? 'Waiting for setup' : o.state === 'trial' ? 'Trial' : o.state === 'active' ? 'Active' : (o.reason === 'suspended' ? 'Paused' : 'Locked')));
     a.append(head, el('div', 'sub', pshort(o.product) + ' \u00b7 ' + o.region + (o.contact_email ? ' \u00b7 ' + o.contact_email : '')));
+    profileText(o.profile).forEach(x => a.append(el('div', 'sub', x)));
     const end = o.state === 'active' ? o.paid_until : o.trial_ends, days0 = Math.max(0, (end - Date.now() / 1000) / 86400), total = Math.max(days0, o.state === 'active' ? (o.price_period && PLANDAYS2[o.price_period]) || 30 : DTRIAL);       // never fuller than 100%
     if ((o.state === 'trial' || o.state === 'active') && end) {
       const d = Math.max(0, (end - Date.now() / 1000) / 86400), bar = el('div', 'abar'), fill = el('i'); fill.style.width = Math.min(100, Math.round(100 * d / total)) + '%'; bar.append(fill);
@@ -209,6 +212,7 @@ function renderRequests(list) {
     const row = el('div'), t = el('div', 't'); row.id = 'req-' + r.id;
     const shown = r.status === 'reviewing' ? 'waiting for setup' : r.status;
     t.append(el('strong', '', r.name + ' · ' + r.org_name), el('div', 'muted', pname(r.product) + ' · ' + r.email + ' · ' + day(r.ts) + ' · ' + shown + (r.note ? ' · ' + r.note : '') + (r.code ? ' · code ' + r.code : '')));
+    profileText(r.profile).forEach(x => t.append(el('div', 'muted', x)));
     if (r.options && r.options.length) t.append(el('div', 'muted', 'Asked for: ' + r.options.map(k => optLabel(k, r.product)).join(', ') + hintText(r)));
     row.append(t);
     if (r.status === 'pending' || r.status === 'reviewing') {

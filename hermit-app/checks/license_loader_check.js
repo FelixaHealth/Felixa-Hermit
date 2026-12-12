@@ -54,6 +54,21 @@ module.exports = async function (X) {
     await p.locator('input[name=person]').waitFor(); await p.getByRole('button', { name: /Back/ }).click(); await p.getByRole('button', { name: /Install app/ }).click(); await p.waitForSelector('main#box ol li'); ok(await p.locator('main#box ol li').count() >= 2, 'no install steps under the button'); eq(await p.locator('h1').first().textContent(), 'Felixa Hermit', 'the install button left the start screen'); await shot(p, 'loader-start'); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
 
+  const ALL = { goals: ['Trust & Safety', 'Gaming', 'Online community', 'Research', 'Relationships', 'Other'], detail: 'Moderate a large server', size: '101+', estimate: 1000, admins: 2, devices: 3,
+    features: ['Escalation', 'De-escalation', 'Toxicity', 'Behavioral Patterns Map', 'Individual Profiles', 'Predictive forecast', 'Decipher', 'Felixa Chat', 'Community Health'] };
+  const tickAll = async (p) => { for (const b of await p.locator('input[type=checkbox]').all()) await b.check(); await p.locator('textarea[name=detail]').fill('Moderate a large server'); await p.locator('input[type=radio][value="101+"]').check(); await p.locator('input[name=estimate]').fill('1000'); await p.locator('input[name=admins]').fill('2'); await p.locator('input[name=devices]').fill('3'); };
+  await step('loader: every box of the trial form is ticked, Send works, and Master receives each answer', async () => {
+    resetMaster(); M.appFile = HTML; const p = await lpage(); await goL(p, '?trial=1'); await p.waitForSelector('input[name=person]');
+    await p.locator('button[type=submit]').click(); ok(await p.locator('input[name=person]').count() === 1, 'the form was sent with empty required fields');
+    await ffill(p, 'Ana Example', 'Night Owls', 'ana@example.org'); await tickAll(p); eq(await p.locator('#count').textContent(), '9 of 9 selected'); await p.locator('button[type=submit]').click(); await p.waitForSelector('text=Your code is ready');
+    const sent = callsOf('signup')[0].body; eq(sent.org_name, 'Night Owls'); eq(sent.contact_name, 'Ana Example'); eq(sent.contact_email, 'ana@example.org'); eq(sent.profile, ALL, 'the trial profile Master received'); eq(p.errors, [], 'page errors'); await p.ctx.close();
+  });
+  await step('loader: every box of the access form is ticked, Send works, and Master receives each answer', async () => {
+    resetMaster(); M.selfSignup = false; const p = await lpage(); await goL(p, '?trial=1'); await p.waitForSelector('input[name=person]');
+    await ffill(p, 'Ben Sample', 'Night Owls', 'ben@example.org'); await tickAll(p); await p.locator('button[type=submit]').click(); await p.waitForSelector('text=Waiting for the Felixa team');
+    const sent = callsOf('request', 'POST')[0].body; eq(sent.name, 'Ben Sample'); eq(sent.org_name, 'Night Owls'); eq(sent.email, 'ben@example.org'); eq(sent.profile, ALL, 'the access profile Master received'); eq(p.errors, [], 'page errors'); await p.ctx.close();
+  });
+
   await step('loader: a free trial downloads the app from the master, keeps it, and opens it from the service worker; the host never has app.html; the app sees its licence', async () => {
     resetMaster(); M.appFile = HTML; const p = await lpage(); hits.length = 0; await goL(p, '?trial=1'); await p.waitForSelector('input[name=person]');
     await ffill(p, 'Ana Example', 'Night Owls', 'ana@example.org'); await p.getByText('Gaming').click(); await p.locator('button[type=submit]').click(); await p.waitForSelector('text=Your code is ready'); await p.getByRole('button', { name: 'Activate' }).click(); await p.getByLabel('Password').fill('correct horse battery'); await p.getByRole('button', { name: 'Save login' }).click();
