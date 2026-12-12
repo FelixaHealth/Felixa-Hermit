@@ -41,18 +41,23 @@ function left(o) {
   const d = Math.max(0, Math.ceil((t - now) / 86400));
   return { text: d + ' day' + (d === 1 ? '' : 's'), cls: d <= 3 ? 'soon' : '' };
 }
+const FDESC = { analysis: 'Run a new analysis of a conversation.', upload: 'Add chat exports and screenshots.', live: 'Follow live sources and the Radar.', stage: 'See the stages of a conversation and each participant.', escalation: 'Spot signs of rising tension.', toxic: 'Flag harmful language for review.',
+  deescalation: 'Identify replies that help ease tension.', patternmap: 'Explore recurring behaviours across conversations.', results: 'Read the results and insights of each analysis.', predictive: 'Explore how a conversation might develop.', tension: 'Show where tension builds in a conversation.', decipher: 'Prepare chat data and mask personal details.', chat: 'Ask questions about your findings.',
+  teach: 'Share chats to help train Felixa.', tracks: 'Follow trends across time.', highrisk: 'Flag the highest-risk moments.', pdf: 'Export reports as PDF.' };
+const featStatus = i => { const o = i.closest('label.chk').querySelector('.op'); if (o) o.textContent = i.checked ? 'Included' : 'Add'; };
 function drawFeats(boxId, values, product) {
   const box = $(boxId); box.textContent = '';
   for (const [k, label] of feats(product)) {
-    const l = el('label', 'chk'), i = document.createElement('input'); i.type = 'checkbox'; i.dataset.k = k; i.checked = isOn(values, k);
-    l.append(i, document.createTextNode(' ' + label)); box.append(l);
+    const l = el('label', 'chk'), i = document.createElement('input'), t = el('span', 'ot'), b = el('b', '', label), op = el('span', 'op');
+    i.type = 'checkbox'; i.dataset.k = k; i.checked = isOn(values, k); t.append(b); if (FDESC[k]) t.append(el('small', '', FDESC[k]));
+    l.append(i, t, op); box.append(l); featStatus(i); i.addEventListener('change', () => featStatus(i));
   }
 }
 const readFeats = boxId => Object.fromEntries([...$(boxId).querySelectorAll('input')].map(i => [i.dataset.k, i.checked]));
 const offList = (f, p) => feats(p).filter(([k]) => !isOn(f, k)).map(([, l]) => l);
 function featChanges(was, now, p) { const on = [], off = []; for (const [k, l] of feats(p)) { if (isOn(was, k) && !isOn(now, k)) off.push(l); else if (!isOn(was, k) && isOn(now, k)) on.push(l); } return { on, off }; }
 function featOrgText(f, p) { const o = offList(f, p); return o.length ? 'off: ' + o.join(', ') : 'all on'; }
-document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('button.fall'); if (!b) return; for (const i of $(b.dataset.for).querySelectorAll('input')) i.checked = b.dataset.v === '1'; });
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('button.fall'); if (!b) return; for (const i of $(b.dataset.for).querySelectorAll('input')) { i.checked = b.dataset.v === '1'; featStatus(i); } });
 const orgLink = (id) => 'organization.html?org=' + encodeURIComponent(id) + '#access';
 function renderRemoved() {
   const gone = ORGS.filter(o => o.removed), box = $('remlist'); box.textContent = ''; $('removedcard').hidden = !gone.length; $('remcount').textContent = gone.length || '';
