@@ -33,7 +33,7 @@ def _to_outbox(to: str, subject: str, body: str, kind: str, status: str) -> None
 
 
 def _smtp_send(to: str, subject: str, body: str, html: str | None = None, sender: str | None = None) -> None:
-    sender = sender or config.MASTER_MAIL_FROM
+    sender = config.branded(sender or config.MASTER_MAIL_FROM)
     m = EmailMessage()
     m["From"], m["To"], m["Subject"] = sender, to, subject
     m["Date"] = email.utils.formatdate(localtime=False)

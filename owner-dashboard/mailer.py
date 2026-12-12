@@ -2,7 +2,7 @@
 Settings (environment): HERMIT_SMTP_HOST, HERMIT_SMTP_PORT (587; 465 uses SSL), HERMIT_SMTP_USER, HERMIT_SMTP_PASSWORD, HERMIT_MAIL_FROM, HERMIT_PUBLIC_URL (the address customers open, for the links).
 Mails hold the organization name, a link and a plain sentence. No chat text, no numbers about people."""
 import logging, email.utils, os, re, smtplib, ssl
-import resend_api, mail_html
+import config, resend_api, mail_html
 from email.message import EmailMessage
 
 def _cfg():
@@ -33,7 +33,7 @@ def _clean(t): return re.sub(r"[\r\n]+", " ", str(t or "")).strip()[:120]
 def _mail(to, subject, body, html=None):
     if not enabled(): return False
     if not re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,200}", to or ""): return False
-    m = EmailMessage(); m["From"] = _cfg()["from"]; m["To"] = to; m["Subject"] = _clean(subject); m.set_content(body)
+    m = EmailMessage(); m["From"] = config.branded(_cfg()["from"]); m["To"] = to; m["Subject"] = _clean(subject); m.set_content(body)
     if html: m.add_alternative(html, subtype="html")
     m["Date"] = email.utils.formatdate(localtime=False)
     m["Message-ID"] = email.utils.make_msgid(domain=(email.utils.parseaddr(_cfg()["from"])[1].rsplit("@", 1)[-1] or "localhost"))

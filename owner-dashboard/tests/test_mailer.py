@@ -51,10 +51,10 @@ class T(unittest.TestCase):
         for k in ENV: os.environ.pop(k, None); self.sent.clear()
         s, d = self.call("POST", f"/api/orgs/{oid}/invites", {"email": "other@example.com", "role": "viewer"}, self.owner); self.assertEqual((s, d["emailed"]), (200, False)); self.assertEqual(self.sent, [])
 
-    def test_a_test_mail_comes_from_the_hermit_sender_with_a_clean_message_id(self):
-        self.on(); os.environ["HERMIT_MAIL_FROM"] = "Hermit <hermit@felixa.example>"
+    def test_a_test_mail_comes_from_felixa_health_with_a_clean_message_id(self):
+        self.on(); os.environ["HERMIT_MAIL_FROM"] = "Felixa Health <hermit@felixa.example>"
         self.assertTrue(mailer.test("owner@example.com")); m = self.sent[0]
-        self.assertEqual((m["To"], m["From"]), ("owner@example.com", "Hermit <hermit@felixa.example>")); self.assertRegex(m["Message-ID"], r"^<[^<>@]+@felixa\.example>$"); self.assertTrue(m["Date"])
+        self.assertEqual((m["To"], m["From"]), ("owner@example.com", "Felixa Health <hermit@felixa.example>")); self.assertRegex(m["Message-ID"], r"^<[^<>@]+@felixa\.example>$"); self.assertTrue(m["Date"])
 
     def test_resend_host_goes_through_the_https_api_with_the_password_as_key(self):
         import resend_api, mailout, urllib.request
@@ -67,19 +67,19 @@ class T(unittest.TestCase):
         old = urllib.request.urlopen; urllib.request.urlopen = fake; mailer._send = self._old
         keep = {k: getattr(config, k) for k in ("SMTP_HOST", "SMTP_PASS", "MASTER_MAIL_FROM")}
         try:
-            self.on(); os.environ.update({"HERMIT_SMTP_HOST": "smtp.resend.com", "HERMIT_SMTP_PASSWORD": "re_test_key", "HERMIT_MAIL_FROM": "Hermit <hermit@felixa.example>"})
+            self.on(); os.environ.update({"HERMIT_SMTP_HOST": "smtp.resend.com", "HERMIT_SMTP_PASSWORD": "re_test_key", "HERMIT_MAIL_FROM": "Felixa Health <hermit@felixa.example>"})
             self.assertTrue(mailer.test("owner@example.com"))
             url, h, body, t = calls[0]
             self.assertEqual(url, "https://api.resend.com/emails"); self.assertEqual(h["Authorization"], "Bearer re_test_key"); self.assertEqual(t, 15)
-            self.assertEqual((body["from"], body["to"], body["subject"]), ("Hermit <hermit@felixa.example>", ["owner@example.com"], "Test e-mail from Felixa Hermit")); self.assertIn("test e-mail", body["text"])
-            config.SMTP_HOST, config.SMTP_PASS, config.MASTER_MAIL_FROM = "smtp.resend.com", "re_test_key", "Felixa Master <master@felixa.example>"
+            self.assertEqual((body["from"], body["to"], body["subject"]), ("Felixa Health <hermit@felixa.example>", ["owner@example.com"], "Test e-mail from Felixa Hermit")); self.assertIn("test e-mail", body["text"])
+            config.SMTP_HOST, config.SMTP_PASS, config.MASTER_MAIL_FROM = "smtp.resend.com", "re_test_key", "Felixa Health <master@felixa.example>"
             self.assertEqual(mailout.send("rater@example.com", "Hello", "Body.", "test"), "sent")
-            self.assertEqual((calls[1][2]["from"], calls[1][2]["to"], calls[1][2]["text"]), ("Felixa Master <master@felixa.example>", ["rater@example.com"], "Body."))
+            self.assertEqual((calls[1][2]["from"], calls[1][2]["to"], calls[1][2]["text"]), ("Felixa Health <master@felixa.example>", ["rater@example.com"], "Body."))
             self.assertNotIn("html", calls[1][2])
             self.assertEqual(mailout.send("rater@example.com", "Hello", "Body.", "test", html="<p>Hi</p>"), "sent")
             self.assertEqual((calls[2][2]["text"], calls[2][2]["html"]), ("Body.", "<p>Hi</p>"))
-            self.assertEqual(mailout.send("rater@example.com", "Hello", "Body.", "test", html="<p>Hi</p>", sender="Felixa Phantom <phantom@felixa.example>"), "sent")
-            self.assertEqual(calls[3][2]["from"], "Felixa Phantom <phantom@felixa.example>")
+            self.assertEqual(mailout.send("rater@example.com", "Hello", "Body.", "test", html="<p>Hi</p>", sender="Felixa Health <phantom@felixa.example>"), "sent")
+            self.assertEqual(calls[3][2]["from"], "Felixa Health <phantom@felixa.example>")
             def boom(req, timeout=None): raise OSError("down")
             urllib.request.urlopen = boom
             self.assertFalse(mailer.test("owner@example.com")); self.assertEqual(mailout.send("rater@example.com", "Hello", "Body.", "test"), "failed")
@@ -123,3 +123,11 @@ class T(unittest.TestCase):
 
 
 if __name__ == "__main__": unittest.main()
+
+
+def test_every_mail_is_sent_from_felixa_health():
+    import config
+    assert config.branded("Hermit <hermit@felixahealth.com>") == "Felixa Health <hermit@felixahealth.com>"
+    assert config.branded("Felixa Phantom <phantom@felixahealth.com>") == "Felixa Health <phantom@felixahealth.com>"
+    assert config.branded("Felixa Master <m@felixahealth.com>") == "Felixa Health <m@felixahealth.com>"
+    assert config.branded("play@felixagaming.com") == "Felixa Health <play@felixagaming.com>"
