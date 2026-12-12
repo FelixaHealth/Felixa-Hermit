@@ -122,9 +122,11 @@ def forgot(h) -> None:
     auth.fail(key)                                                              # counts every ask: five an address per 15 minutes
     sent = False
     try:
-        if mailer.enabled() and re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,200}", email) and store.get_owner(email) and store.all_memberships(email):
+        acct = store.get_owner(email) if email else None
+        if mailer.enabled() and re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,200}", email) and acct and (store.all_memberships(email) or acct["is_owner"]):          # a member, or the owner of this Master (who signs in here too)
             tok = auth.new_token(); store.create_reset(email, auth.token_hash(tok), hours=2); store.audit(email, "forgot_password")
             sent = bool(mailer.reset_password(email, f"/reset.html?token={tok}"))
+            logging.getLogger("hermit").info("forgot password: the reset link was %s", "sent" if sent else "NOT sent (see the mail line above)")
     except Exception:
         # whatever goes wrong while making or sending the link, the answer stays the same as for a stranger (a 500 only for an account that exists would tell who has one); the cause goes to the log
         logging.getLogger("hermit").exception("forgot password: the reset link could not be made or sent")
@@ -163,21 +165,30 @@ def setup(h) -> None:
 
 def _finish(h, email: str, prod: str) -> None:
     """The person is who they say they are. They enter the first organisation of this product they belong to (lowest id), with a device token bound to them and the answer `activate` gives.
+    The owner of this Master, who belongs to no customer organisation, enters the owner's own organisation of the product (the one the owner code opens), with full access.
     A locked organisation still answers, with its state, so the app can show the reason."""
     mine = store.all_memberships(email)
     with L._db() as c:
         ids = sorted(r["org_id"] for r in c.execute("SELECT org_id FROM licenses WHERE product=?", (prod,)) if r["org_id"] in mine)
+    owner_org = None
     if not ids:
-        return _err(h, 403, "no_org", "This account has no organisation here. Ask your admin.")
-    org = ids[0]
+        acct = store.get_owner(email)
+        if acct and acct["is_owner"]:
+            owner_org = L._owner_org(prod)                                          # before the transaction: it may make the organisation (store.create_org opens its own connection)
+        else:
+            return _err(h, 403, "no_org", "This account has no organisation here. Ask your admin.")
+    org = owner_org or ids[0]
     with L._db(immediate=True) as c:
-        token = L._new_token(c, org, "member " + email)
+        if owner_org:
+            L.ensure_license(org, c, product=prod); L._keep_open(c, org, prod)
+        token = L._new_token(c, org, ("owner " if owner_org else "member ") + email)
         c.execute("UPDATE lic_installs SET member=? WHERE token_hash=?", (email, L._thash(token)))
         st = L.status_of(c, org)
-        L.store_audit(c, email, "lic.member_signin", org, None)
+        L.store_audit(c, email, "lic.owner_signin" if owner_org else "lic.member_signin", org, None)
     store.app_member_seen(org, email)                                           # outside the transaction: store opens its own connection
     me = _person(org, email) or {}
-    L._reply(h, 200, {"token": token, **st, "you": {"email": email, "name": me.get("name") or email.split("@")[0], "role": me.get("role") or "Guest"}})
+    role = "Admin" if owner_org else (me.get("role") or "Guest")
+    L._reply(h, 200, {"token": token, **st, "you": {"email": email, "name": me.get("name") or email.split("@")[0], "role": role}})
 
 
 # ---- an invitation: the person opens the link, chooses a password and adds the app to their authenticator
