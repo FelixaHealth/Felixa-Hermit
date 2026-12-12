@@ -33,9 +33,27 @@ input:focus-visible,select:focus-visible{outline:2px solid #ffd21f;outline-offse
 .btn{flex:1 1 150px;min-height:46px;padding:8px 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
 #box>.btn,.inst>.btn{flex:none;margin-top:12px}#box ol{margin:8px 0 6px;padding-left:22px;line-height:1.55}#box li{margin:4px 0}
 a.btn{display:flex;flex:none;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;margin-top:14px;width:100%;height:46px}
-.pwhead{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px}.pwhead label{margin:6px 0 4px}.pwhead .lnk{padding:0}.pwwrap{position:relative}.pwwrap input{padding-right:52px}.eye{position:absolute;right:4px;top:0;bottom:0;width:46px;border:0;background:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
-#box>.btn.alt{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;border-color:#ffd21f;border-width:2px;border-radius:999px;min-height:56px;margin-top:12px}#box>.btn.pri{width:100%;min-height:56px;margin-top:16px}#box>.btn.back{border:0;margin-top:14px;color:#cfd5df}
-.or{display:flex;align-items:center;gap:16px;margin:16px 0 4px;color:#cfd5df;font-size:20px;font-weight:700}.or:before,.or:after{content:'';flex:1;height:2px;background:rgba(255,255,255,.7)}
+.si{display:flex!important;flex-direction:column!important;gap:0!important;text-align:left!important}
+.si h1{margin:18px 0 14px!important;font:800 36px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#fff2c8!important;background:none!important;-webkit-text-fill-color:#fff2c8!important}
+.si label{display:block!important;margin:14px 0 8px!important;font:700 18px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;color:#fff!important}
+.si input{box-sizing:border-box!important;width:100%!important;min-height:58px!important;padding:8px 16px!important;border-radius:14px!important;border:2px solid #6e6e6e!important;background:#0d0d0d!important;color:#fff!important;font:400 18px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;letter-spacing:0!important;text-align:left!important;box-shadow:none!important;margin:0!important}
+.si input:focus,.si input:focus-visible{border-color:#ffe81a!important;outline:none!important}
+.si .pwhead{display:flex!important;justify-content:space-between!important;align-items:center!important}.si .pwhead label{margin:14px 0 8px!important}.si .pwhead .lnk{margin-top:6px!important}
+.si .lnk{width:auto!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;color:#ffe81a!important;font:400 18px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;text-decoration:underline!important;text-underline-offset:4px!important;cursor:pointer}
+.si .pwwrap{position:relative!important}.si .pwwrap input{padding-right:60px!important}
+.si .eye{position:absolute!important;right:6px!important;top:0!important;bottom:0!important;width:50px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#fff!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer}
+.si .pri,.si .alt,.si .back{display:flex!important;align-items:center!important;justify-content:center!important;gap:14px!important;box-sizing:border-box!important;width:100%!important;flex:none!important;min-height:64px!important;margin:0!important;padding:8px 16px!important;border-radius:999px!important;color:#fff!important;font:700 24px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;text-decoration:none!important;cursor:pointer;box-shadow:none!important}
+.si .pri{margin-top:28px!important;border:2px solid #ffb02e!important;background:linear-gradient(180deg,#c98a35 0%,#6f4413 100%)!important}
+.si .alt{margin-top:14px!important;min-height:58px!important;font-size:22px!important;border:2px solid #e9cf3a!important;background:transparent!important}
+.si .back{margin-top:22px!important;border:0!important;background:none!important;color:#d8d8d8!important;font-size:20px!important}
+.si .or{display:flex!important;align-items:center!important;gap:18px!important;margin:22px 0 8px!important;color:#d8d8d8!important;font:700 22px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important}
+.si .or:before,.si .or:after{content:'';flex:1;height:2px;background:#8a8a8a}
+.si .msg,.si .lk-msg{min-height:0!important;margin:12px 0 0!important;font-size:16px!important}.si .msg:empty{display:none!important}
+.si button:disabled{opacity:.5}
+.sil{display:none}
+body.si-on{background:#000!important}
+body.si-on img.logo{display:none!important}
+body.si-on img.sil{display:block!important;width:min(26vw,120px)!important;height:auto!important;margin:18px auto 0!important}
 .links{display:flex;flex-wrap:wrap;gap:4px 18px;margin:14px 0 4px}.lnk{align-self:flex-start;background:none;border:0;padding:4px 0;color:#ffd21f;font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .btn.pri{border-color:#ff9a3c;background:linear-gradient(180deg,rgba(255,154,60,.4),rgba(255,154,60,.14))}
 .btn.danger{border-color:#ff8a7a;background:rgba(255,120,100,.16)}
@@ -57,7 +75,7 @@ a.btn{display:flex;flex:none;align-items:center;justify-content:center;text-deco
 </style>
 </head>
 <body>
-<img class="logo" src="icons/icon-512.png" alt="Felixa Hermit" width="240" height="240">
+<img class="logo" src="icons/icon-512.png" alt="Felixa Hermit" width="240" height="240"><img class="sil" src="icons/felixa-logo.webp" alt="Felixa" width="265" height="400">
 <main id="box" aria-live="polite"></main>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
 <noscript><p>Felixa Hermit needs JavaScript.</p></noscript>
@@ -174,7 +192,7 @@ a.btn{display:flex;flex:none;align-items:center;justify-content:center;text-deco
       fs.appendChild(el('p','small','The price shown is for the option on its own. We confirm everything before you pay.')); fs.hidden=false; });
     return {sel:function(){ return boxes.filter(function(b){ return b.cb.checked&&!b.cb.disabled; }); }}; }
   function mailOk(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
-  function title(t){ box.textContent=''; stopPoll(); var h=el('h1','',t); h.tabIndex=-1; box.appendChild(h); return h; }
+  function title(t){ box.textContent=''; box.classList.remove('si'); document.body.classList.remove('si-on'); stopPoll(); var h=el('h1','',t); h.tabIndex=-1; box.appendChild(h); return h; }
   function stopPoll(){ if(poll){ clearInterval(poll); poll=null; } }
   var WHY={trial_ended:'Your trial has ended',payment_overdue:'Payment is overdue',suspended:'This organisation is paused'};
 
@@ -233,7 +251,7 @@ a.btn{display:flex;flex:none;align-items:center;justify-content:center;text-deco
   function mailForm(){ signInForm(); }
   /* The one sign-in page: e-mail and password, a code, or a passkey. A new device reaches it from Sign in; a set-up device sees it at every launch. */
   var ICON_KEY='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3.2"/><path d="M3 20c0-3.5 2.5-6 6-6 1 0 1.9.2 2.7.6"/><circle cx="17.5" cy="15.5" r="2.4"/><path d="M16 17.4 12.5 21l-1.5-1.5M14.2 19.2l1.3 1.3"/></svg>', ICON_CODE='<svg width="34" height="30" viewBox="0 0 34 24" fill="none" stroke="#ffd21f" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h30v5a4 4 0 0 0 0 8v5H2v-5a4 4 0 0 0 0-8z"/><circle cx="11" cy="12" r="1.4" fill="#ffd21f"/><circle cx="17" cy="12" r="1.4" fill="#ffd21f"/><circle cx="23" cy="12" r="1.4" fill="#ffd21f"/></svg>';
-  function signInForm(o){ o=o||{}; var h=title('Sign in');
+  function signInForm(o){ o=o||{}; var h=title('Sign in'); box.classList.add('si'); document.body.classList.add('si-on');
     var em=field('Email','email','',{max:200,auto:'email'});
     var pl=el('label','','Password'), fg=el('button','lnk','Forgot password?'); fg.type='button'; fg.addEventListener('click',function(){ forgotForm(em.value.trim()); });
     var hd=el('div','pwhead'); hd.appendChild(pl); hd.appendChild(fg);
@@ -247,7 +265,7 @@ a.btn{display:flex;flex:none;align-items:center;justify-content:center;text-deco
         m(r.status===0?'Cannot reach Felixa. Check the connection and try again.':j.error||'You could not be signed in.',true); }); });
     box.appendChild(hd); box.appendChild(pw); var m=msgEl(); box.appendChild(go);
     var or=el('div','or'); or.appendChild(el('span','','or')); box.appendChild(or);
-    if(pkId()&&pkOk&&st().token){ var pk=btn('','alt',function(){ m('Waiting for your fingerprint, face or PIN ...'); pkCheck().then(function(){ unlocked(); run(); }).catch(function(){ m('The passkey did not work. Try again, or use your email and password.',true); }); }); pk.innerHTML=ICON_KEY+'<span>Sign in with a passkey</span>'; box.appendChild(pk); }
+    var pk=btn('','alt',function(){ if(!(pkId()&&pkOk&&st().token)){ m('No passkey is saved on this device yet. Sign in with your email and password first, then choose to add one.',true); return; } m('Waiting for your fingerprint, face or PIN ...'); pkCheck().then(function(){ unlocked(); run(); }).catch(function(){ m('The passkey did not work. Try again, or use your email and password.',true); }); }); pk.innerHTML=ICON_KEY+'<span>Sign in with a passkey</span>'; box.appendChild(pk);
     var cb=btn('','alt',function(){ codeForm({}); }); cb.innerHTML=ICON_CODE+'<span>Use a code</span>'; box.appendChild(cb);
     if(st().token){ box.appendChild(btn('← Back','back',function(){ choose(null,{}); })); } else { var wb=el('a','btn back','← Back'); wb.href='#'; wb.addEventListener('click',function(e){ e.preventDefault(); choose(null,{}); }); box.appendChild(wb); }
     em.focus(); }
