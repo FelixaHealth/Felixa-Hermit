@@ -38,7 +38,7 @@ module.exports = async function (X) {
 
   await step('loader: a code that is not 12 characters is told how long a code is; a wrong code of the right length gets the plain refusal', async () => {
     resetMaster(); const p = await lpage(); await goL(p); await p.waitForSelector('main#box button');
-    await p.getByRole('button', { name: 'Sign in', exact: true }).click(); await p.getByRole('button', { name: /I have a code/ }).click(); await p.getByLabel('Code').fill('1111'); await p.getByRole('button', { name: 'Activate' }).click(); await p.waitForTimeout(500);
+    await p.getByRole('button', { name: 'Sign in', exact: true }).click(); await p.getByRole('button', { name: "Use a code" }).click(); await p.getByLabel('Code').fill('1111'); await p.getByRole('button', { name: 'Activate' }).click(); await p.waitForTimeout(500);
     ok(/not valid\. Activation codes have 12 letters and numbers/.test(await p.locator('.msg').first().textContent()), 'no hint for a short code'); await shot(p, 'loader-short-code');
     await p.getByLabel('Code').fill('ABCD EFGH JKLM'); await p.getByRole('button', { name: 'Activate' }).click(); await p.waitForTimeout(500);
     { const t = await p.locator('.msg').first().textContent(); ok(/not valid, or it is used up/.test(t) && !/12 letters/.test(t), 'no plain refusal for a wrong code of the right length'); }
