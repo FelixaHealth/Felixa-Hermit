@@ -64,6 +64,19 @@ body.si-in .si .or{color:#fff!important;font-size:21px!important}
 body.si-in .si .or:before,body.si-in .si .or:after{background:#f5c518!important;height:1.5px!important}
 body.si-in .si .alt{border:2px solid #f5c518!important;border-radius:999px!important;min-height:62px!important;font-size:22px!important;font-weight:700!important}
 body.si-in .si .back{color:#cfcfcf!important}
+/* every other screen (code, forgot password, waiting, locked, set up ...): the same black page and Felixa F, a compact heading, fields and buttons */
+body.si-gen .si h1{margin:10px 0 6px!important;font:700 24px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#fff2c8!important}
+body.si-gen .si p{font-size:16px!important;line-height:1.45!important;color:#e6e6e6!important}
+body.si-gen .si .small{font-size:14px!important;color:#b9b9b9!important}
+body.si-gen .si label{font-size:16px!important;margin:10px 0 5px!important}
+body.si-gen .si input,body.si-gen .si select{min-height:46px!important;font-size:16px!important;padding:6px 14px!important;border-radius:12px!important}
+body.si-gen .si .row{display:flex!important;flex-wrap:wrap!important;gap:10px!important;margin-top:14px!important}
+body.si-gen .si .row>.btn,body.si-gen .si>.btn,body.si-gen .si .inst>.btn{flex:1 1 140px!important;width:auto!important;min-height:48px!important;margin:0!important;padding:8px 14px!important;font-size:17px!important;border:2px solid #f5c518!important;border-radius:999px!important;background:transparent!important;color:#fff!important;font-weight:700!important}
+body.si-gen .si>.btn{flex:none!important;width:100%!important;margin-top:10px!important}
+body.si-gen .si .btn.pri{color:#1a1204!important;font-weight:800!important;border-color:#e2a92c!important;background:linear-gradient(180deg,#ffe9a0 0%,#f0bf4a 45%,#b9801f 100%)!important}
+body.si-gen .sil{display:none!important}
+body.si-gen .sil-logo{display:block!important;width:150px!important;height:auto!important;margin:14px auto 2px!important}
+@media(max-width:600px),(max-height:800px){body.si-gen .sil-logo{width:108px!important;margin:10px auto 0!important}}
 /* a phone, or a short window: the whole sign-in page fits without scrolling */
 @media(max-width:600px),(max-height:800px){
 body.si-in .sil-logo{width:108px!important;margin:10px auto 0!important}
@@ -220,7 +233,7 @@ body.si-on .sil{display:block!important;width:min(100vw,360px)!important;height:
       fs.appendChild(el('p','small','The price shown is for the option on its own. We confirm everything before you pay.')); fs.hidden=false; });
     return {sel:function(){ return boxes.filter(function(b){ return b.cb.checked&&!b.cb.disabled; }); }}; }
   function mailOk(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
-  function title(t){ box.textContent=''; box.classList.remove('si'); document.body.classList.remove('si-on','si-in'); stopPoll(); var h=el('h1','',t); h.tabIndex=-1; box.appendChild(h); return h; }
+  function title(t){ box.textContent=''; box.classList.add('si'); document.body.classList.remove('si-on','si-in','si-gen'); document.body.classList.add('si-on','si-in','si-gen'); stopPoll();   /* every screen is a sign-in style screen; the start screen and the sign-in page switch parts of it off */ var h=el('h1','',t); h.tabIndex=-1; box.appendChild(h); return h; }
   function stopPoll(){ if(poll){ clearInterval(poll); poll=null; } }
   var WHY={trial_ended:'Your trial has ended',payment_overdue:'Payment is overdue',suspended:'This organisation is paused'};
 
@@ -280,7 +293,7 @@ body.si-on .sil{display:block!important;width:min(100vw,360px)!important;height:
   /* The one sign-in page: e-mail and password, a code, or a passkey. A new device reaches it from Sign in; a set-up device sees it at every launch. */
   var ICON_CHAT='<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 8.5h8M8 12h5"/></svg>';
   var ICON_KEY='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3.2"/><path d="M3 20c0-3.5 2.5-6 6-6 1 0 1.9.2 2.7.6"/><circle cx="17.5" cy="15.5" r="2.4"/><path d="M16 17.4 12.5 21l-1.5-1.5M14.2 19.2l1.3 1.3"/></svg>', ICON_CODE='<svg width="34" height="30" viewBox="0 0 34 24" fill="none" stroke="#ffd21f" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h30v5a4 4 0 0 0 0 8v5H2v-5a4 4 0 0 0 0-8z"/><circle cx="11" cy="12" r="1.4" fill="#ffd21f"/><circle cx="17" cy="12" r="1.4" fill="#ffd21f"/><circle cx="23" cy="12" r="1.4" fill="#ffd21f"/></svg>';
-  function signInForm(o){ o=o||{}; var h=title('Sign in'); h.className='sr'; box.classList.add('si'); document.body.classList.add('si-on','si-in');
+  function signInForm(o){ o=o||{}; var h=title('Sign in'); h.className='sr'; box.classList.add('si'); document.body.classList.add('si-on','si-in'); document.body.classList.remove('si-gen');
     var em=field('Email','email','',{max:200,auto:'email'});
     var pl=el('label','','Password'), fg=el('button','lnk','Forgot password?'); fg.type='button'; fg.addEventListener('click',function(){ forgotForm(em.value.trim()); });
     var hd=el('div','pwhead'); hd.appendChild(pl); hd.appendChild(fg);
@@ -315,7 +328,7 @@ body.si-on .sil{display:block!important;width:min(100vw,360px)!important;height:
       var yes=btn('Use a passkey','pri',function(){ yes.disabled=true; no.disabled=true; m('Use your fingerprint, face or PIN.'); pkMake().then(function(){ run(); }).catch(function(){ yes.disabled=false; no.disabled=false; m('The passkey did not work. Try again, or choose Not now.',true); }); }), no=btn('Not now','',function(){ run(); });
       row.appendChild(yes); row.appendChild(no); box.appendChild(row); h.focus(); }); }
   function tz(){ try{ return /^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone||'')?'US':'EU'; }catch(e){ return 'EU'; } }
-  function startScreen(note){ var h=title('Felixa Hermit'); h.className='sr'; box.classList.add('si'); document.body.classList.add('si-on');
+  function startScreen(note){ var h=title('Felixa Hermit'); h.className='sr'; box.classList.add('si'); document.body.classList.add('si-on'); document.body.classList.remove('si-in','si-gen');
     var trial=!(cfg&&cfg.self_signup===false), days=cfg&&+cfg.trial_days>0?+cfg.trial_days:0;
     var m=msgEl(); if(note) m(note,true);
     if(trial){ var tb=btn(days?'Start free '+days+'-day trial':'Start free trial','pri',function(){ trialForm({start:true}); }); box.appendChild(tb); var or=el('div','or'); or.appendChild(el('span','','or')); box.appendChild(or); }
