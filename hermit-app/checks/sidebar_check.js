@@ -26,19 +26,13 @@ const APP = path.join(__dirname, '..'), PORT = 19550 + Math.floor(Math.random() 
   ok((await pg.evaluate(() => [...document.querySelectorAll('#ap-items > .nv')].map(e => e.textContent.replace(/[▸›]/g, '').trim()).join('|')))=== 'Decipher|Running an Analysis|Felixa Chat|Behaviour Patterns|Manuals', 'Help: Decipher, Running an Analysis, Felixa Chat, Behaviour Patterns, Manuals');
   await pg.evaluate(() => document.querySelector('#lv-items [data-s="moderation"]').click()); await pg.waitForTimeout(300);
   ok(await pg.evaluate(() => document.querySelector('main > section:not(.hide)').id) === 'radar', 'Moderation opens the Radar');
-  // search
-  await pg.fill('#sbx-q', 'toxic'); await pg.waitForTimeout(250); let v = await seen();
-  ok(v.includes('Pre-toxic Patterns') && v.includes('Toxic Patterns') && !v.includes('Insights') && !v.includes('Connect'), 'search "toxic" keeps the matching pages and hides the rest: ' + v.slice(0, 12).join('|'));
-  await pg.fill('#sbx-q', 'zzz'); await pg.waitForTimeout(250); ok(await pg.evaluate(() => !document.querySelector('.sbx-none').classList.contains('sbx-hide')), 'a search with no match says so');
-  await pg.fill('#sbx-q', 'live'); await pg.waitForTimeout(250); v = await seen(); ok(v.includes('Live') && v.includes('Connect') && v.includes('Radar') && !v.includes('Insights'), 'a group name keeps the whole group');
-  await pg.fill('#sbx-q', ''); await pg.waitForTimeout(250); v = await seen(); ok(v.includes('Stage Chart') && v.includes('Connect') && v.includes('Insights'), 'clearing the search brings everything back');
+  // no search box: the menu is short enough to read; Collapse all stays, and the / key does nothing
+  ok(await pg.evaluate(() => !document.getElementById('sbx-q') && !document.querySelector('#sbar .sbx-search') && !document.querySelector('#sbar input[type=search]')), 'the menu has no search box');
+  await pg.keyboard.press('/'); ok(await pg.evaluate(() => !document.activeElement || document.activeElement.tagName !== 'INPUT'), 'the / key opens nothing');
   // Collapse all / Expand all
   await openAll(); await pg.waitForTimeout(200); ok(await pg.textContent('#sbx-all') === 'Collapse all', 'with groups open the button says Collapse all');
   await pg.click('#sbx-all'); await pg.waitForTimeout(250); ok(await pg.evaluate(() => [...document.querySelectorAll('#sbar .grpbtn[aria-controls]')].filter(b => b.id !== 'wp-fold' && b.id !== 'hm-fold' && b.offsetParent).every(b => b.getAttribute('aria-expanded') === 'false')) && await pg.textContent('#sbx-all') === 'Expand all', 'Collapse all folds every group and the button then says Expand all');
   await pg.click('#sbx-all'); await pg.waitForTimeout(250); ok(await pg.textContent('#sbx-all') === 'Collapse all' && (await seen()).includes('Stage Chart'), 'Expand all opens them again');
-  // "/" goes to the search
-  await pg.evaluate(() => document.activeElement && document.activeElement.blur()); await pg.keyboard.press('/'); ok(await pg.evaluate(() => document.activeElement.id) === 'sbx-q', 'the / key goes to the search');
-  await pg.keyboard.press('Escape');
   // the footer: Dark mode and Logout only; Settings sits under Live
   ok((await pg.evaluate(() => [...document.querySelectorAll('.sbf-in .sbf-l')].filter(e => e.offsetParent).map(e => e.textContent).join())) === 'Dark mode,Logout', 'the footer: Dark mode, Logout');
   ok(await pg.evaluate(() => { const s = document.getElementById('sx2-set'), l = document.getElementById('lv-items'), h = document.getElementById('ap-fold'); return !!s && l.nextElementSibling === s && s.nextElementSibling.contains(h) || s.nextElementSibling === h; }), 'Settings sits right under Live, and Help right under Settings');
@@ -60,13 +54,6 @@ const APP = path.join(__dirname, '..'), PORT = 19550 + Math.floor(Math.random() 
   await pg.click('#cm-fold ~ .sx2-chev'); await pg.waitForTimeout(250); ok(!(await open('cm-fold')), 'and closes it again');
   await pg.click('#cm-fold'); await pg.waitForTimeout(800); ok(await open('cm-fold') && await sec() === 'phantom', 'the Community title opens the group and the Community overview');
   ok(await pg.evaluate(() => [...document.querySelectorAll('#cm-items > .nv:not([hidden])')].map(e => e.textContent.trim()).join('|')) === 'Vibe Check|Sentiment|Badges & Alerts|Heated Language|Empathy', 'Community lists Vibe Check, Sentiment, Badges & Alerts, Heated Language, Empathy (no Overview, no High Risk)');
-  // search words: Overview finds Community, Review finds Escalation
-  await pg.evaluate(() => document.querySelectorAll('#sbar .grpbtn[aria-controls]').forEach(b => { if (b.id !== 'wp-fold') { b.setAttribute('aria-expanded', 'false'); const c = document.getElementById(b.getAttribute('aria-controls')); if (c) c.classList.add('hide'); } }));
-  await pg.fill('#sbx-q', 'overview'); await pg.waitForTimeout(250); v = await seen(); ok(v.includes('Community') && !v.includes('Escalation') && !v.includes('Live'), 'searching Overview finds Community: ' + v.slice(0, 6).join('|'));
-  await pg.fill('#sbx-q', 'review'); await pg.waitForTimeout(250); v = await seen(); ok(v.includes('Escalation') && !v.includes('Community'), 'searching Review finds Escalation: ' + v.slice(0, 6).join('|'));
-  await pg.fill('#sbx-q', 'settings'); await pg.waitForTimeout(250); ok(await pg.evaluate(() => !document.getElementById('sx2-set').classList.contains('sbx-hide')), 'searching Settings finds Settings');
-  await pg.fill('#sbx-q', 'zzz'); await pg.waitForTimeout(250); ok(await pg.evaluate(() => document.getElementById('sx2-set').classList.contains('sbx-hide')), 'and a word that matches nothing hides it');
-  await pg.focus('#sbx-q'); await pg.keyboard.press('Escape'); await pg.waitForTimeout(250); ok((await pg.inputValue('#sbx-q')) === '' && (await pg.evaluate(() => !document.getElementById('sx2-set').classList.contains('sbx-hide'))), 'Escape clears the search');
   // Settings opens the Settings menu under its own row; Help children open their pages
   await pg.click('#sx2-set'); await pg.waitForTimeout(300); ok(await pg.evaluate(() => { const m = document.querySelector('#sbar .sbm'); return !!m && m.previousElementSibling && m.previousElementSibling.id === 'sx2-set' && [...m.querySelectorAll('.sbm-i')].some(b => /Environment/.test(b.textContent)); }), 'Settings opens the Settings menu right under its row');
   await pg.click('#sx2-set'); await pg.waitForTimeout(200); ok(await pg.evaluate(() => !document.querySelector('#sbar .sbm')), 'and a second press closes it');
