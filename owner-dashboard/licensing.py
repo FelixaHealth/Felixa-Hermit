@@ -69,6 +69,7 @@ CREATE TABLE IF NOT EXISTS licenses(org_id TEXT PRIMARY KEY REFERENCES orgs(id) 
     removal_requested INTEGER, removal_note TEXT NOT NULL DEFAULT '', removed INTEGER);
 CREATE TABLE IF NOT EXISTS lic_installs(token_hash TEXT PRIMARY KEY, org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE, label TEXT NOT NULL DEFAULT '',
     created INTEGER NOT NULL, revoked_at INTEGER, last_seen INTEGER, member TEXT);
+CREATE TABLE IF NOT EXISTS lic_workplace(org_id TEXT PRIMARY KEY REFERENCES orgs(id) ON DELETE CASCADE, data TEXT NOT NULL, source TEXT NOT NULL, updated INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS lic_use(id INTEGER PRIMARY KEY, org_id TEXT NOT NULL, ts INTEGER NOT NULL, n INTEGER NOT NULL, ref TEXT, UNIQUE(org_id, ref));
 CREATE INDEX IF NOT EXISTS ix_lic_use ON lic_use(org_id, ts);
 CREATE TABLE IF NOT EXISTS lic_ledger(id INTEGER PRIMARY KEY, org_id TEXT NOT NULL, ts INTEGER NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('charge','fee','payment')),
@@ -744,6 +745,8 @@ def post(h, p: str) -> None:
             return activate(h)
         if p == "/api/license/use":
             return use(h)
+        if p == "/api/license/workplace":
+            return workplace(h)
         if p == "/api/license/deciphier":
             return deciphier_access(h)
         if p == "/api/license/request":
@@ -981,6 +984,74 @@ def deciphier_status(h) -> None:
         if lic and compute(lic, now)[0] == "active":
             return _reply(h, 200, {"allowed": True, "state": "included"})
     return _reply(h, 200, {"allowed": False, "state": "unpaid"})
+
+
+# ---- The workplace of an organisation: who and where it is, as the app or the owner describes it. Labels and numbers only, never chat text.
+WORKPLACE_FIELDS = (("environment", "Environment"), ("workplace_name", "Workplace"), ("members", "Members"), ("time_zone", "Time zone"),
+                    ("area", "Area"), ("channel", "Chat tool"), ("role", "Role of the person who set it up"), ("goals", "Goals"))
+
+
+def _parse_workplace(d) -> dict:
+    """The workplace object as a clean dict: known keys only, short text, empty values dropped. An empty object clears it."""
+    if not isinstance(d, dict):
+        raise ValueError("workplace must be an object")
+    known = dict(WORKPLACE_FIELDS)
+    bad = [k for k in d if k not in known]
+    if bad:
+        raise ValueError("unknown workplace field: " + ", ".join(sorted(str(k)[:30] for k in bad)))
+    out: dict = {}
+    for k in known:
+        v = d.get(k)
+        if v is None or v == "" or v == []:
+            continue
+        if k == "goals":
+            if not isinstance(v, list) or len(v) > 10 or any(not isinstance(x, str) or len(x) > 200 for x in v):
+                raise ValueError("goals must be a list of at most 10 short texts")
+            v = [x.strip() for x in v if x.strip()]
+            if v:
+                out[k] = v
+            continue
+        if isinstance(v, bool) or not isinstance(v, (str, int)):
+            raise ValueError(f"{k} must be text")
+        v = str(v).strip()
+        if len(v) > 200:
+            raise ValueError(f"{k} must be at most 200 characters")
+        if v:
+            out[k] = v
+    return out
+
+
+def _save_workplace(c, org_id: str, data: dict, source: str, now: int) -> None:
+    c.execute("INSERT INTO lic_workplace(org_id, data, source, updated) VALUES(?,?,?,?) ON CONFLICT(org_id) DO UPDATE SET data=excluded.data, source=excluded.source, updated=excluded.updated",
+              (org_id, json.dumps(data, ensure_ascii=False), source, now))
+
+
+def _workplace_view(c, org_id: str) -> dict:
+    r = c.execute("SELECT data, source, updated FROM lic_workplace WHERE org_id=?", (org_id,)).fetchone()
+    try:
+        data = json.loads(r["data"]) if r else {}
+    except ValueError:
+        data = {}
+    return {"org_id": org_id, "fields": [{"key": k, "label": l} for k, l in WORKPLACE_FIELDS], "workplace": data, "source": r["source"] if r else None, "updated": r["updated"] if r else None}
+
+
+def workplace(h) -> None:
+    """The app tells Master about its workplace (Bearer token of a device). The whole object replaces what Master has."""
+    b = _body(h)
+    try:
+        data = _parse_workplace(b.get("workplace"))
+    except ValueError as e:
+        return _fail(h, 400, str(e))
+    with _db(immediate=True) as c:
+        r = _install(h, c)
+        if not r:
+            return _fail(h, 401, "Not allowed")
+        now = _now()
+        c.execute("UPDATE lic_installs SET last_seen=? WHERE token_hash=?", (now, r["token_hash"]))
+        if c.execute("SELECT removed FROM licenses WHERE org_id=?", (r["org_id"],)).fetchone()["removed"]:
+            return _fail(h, 401, "Not allowed")
+        _save_workplace(c, r["org_id"], data, "app", now)
+    return _reply(h, 200, {"ok": True})
 
 
 def use(h) -> None:
@@ -1253,6 +1324,11 @@ def admin_get(h, p: str) -> None:
             return h._json(200, {"orgs": orgs, "self_signup": self_signup(c), "events_unread": unread, "default_features": default_features(c), "feature_keys": list(config.FEATURE_KEYS),
                                "default_engine": default_engine(c), "engine_keys": list(config.ENGINE_KEYS),
                                "products": {k: {"name": v["name"], "feature_keys": list(v["features"]), "engine_keys": list(v["engines"]), "default_features": default_features(c, k), "default_engine": default_engine(c, k)} for k, v in config.PRODUCTS.items()}, "default_limits": list(config.DEFAULT_LIMITS), "trial_days": config.TRIAL_DAYS})
+        if p == "/api/license/admin/workplace":
+            org = _org_row(c, q.get("org_id", ""))
+            if not org:
+                return h._err(404, "Not found")
+            return h._json(200, {**_workplace_view(c, org["org_id"]), "product": org["product"]})
         if p == "/api/license/admin/ledger":
             org = _org_row(c, q.get("org_id", ""))
             if not org:
@@ -1318,6 +1394,14 @@ def admin_post(h, p: str) -> None:
                 return _admin_set(h, c, me, b)
             if p == "/api/license/admin/ledger":
                 return _admin_ledger(h, c, me, b)
+            if p == "/api/license/admin/workplace":
+                org_id = str(b.get("org_id") or "")
+                if not c.execute("SELECT 1 FROM orgs WHERE id=?", (org_id,)).fetchone():
+                    return h._err(404, "Not found")
+                data = _parse_workplace(b.get("workplace"))
+                _save_workplace(c, org_id, data, "owner", _now())
+                store_audit(c, me, "lic.workplace", org_id, ",".join(sorted(data)) or "cleared")
+                return h._json(200, _workplace_view(c, org_id))
             if p == "/api/license/admin/code":
                 org_id = str(b.get("org_id") or "")
                 mu = b.get("max_uses", 5)
