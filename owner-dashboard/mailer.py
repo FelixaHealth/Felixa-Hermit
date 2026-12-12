@@ -1,7 +1,7 @@
 """E-mail from Hermit: the invitation to a new admin and a reminder when an organization is stuck. Off until SMTP is set. Standard library only.
 Settings (environment): HERMIT_SMTP_HOST, HERMIT_SMTP_PORT (587; 465 uses SSL), HERMIT_SMTP_USER, HERMIT_SMTP_PASSWORD, HERMIT_MAIL_FROM, HERMIT_PUBLIC_URL (the address customers open, for the links).
 Mails hold the organization name, a link and a plain sentence. No chat text, no numbers about people."""
-import email.utils, os, re, smtplib, ssl
+import logging, email.utils, os, re, smtplib, ssl
 import resend_api, mail_html
 from email.message import EmailMessage
 
@@ -38,7 +38,9 @@ def _mail(to, subject, body, html=None):
     m["Date"] = email.utils.formatdate(localtime=False)
     m["Message-ID"] = email.utils.make_msgid(domain=(email.utils.parseaddr(_cfg()["from"])[1].rsplit("@", 1)[-1] or "localhost"))
     try: _send(m); return True
-    except Exception: return False
+    except Exception as e:
+        logging.getLogger("hermit").warning("mail not sent (%s): %s", _clean(subject), (type(e).__name__ + " " + str(e))[:160].replace(to, "<address>"))      # the reason, never the address
+        return False
 
 def invite(to, org_name, link_path, role="admin"):
     """The invitation to a new person. The link works once and expires in 3 days."""
