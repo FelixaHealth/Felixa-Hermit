@@ -37,6 +37,8 @@ const PHANTOM = { status: 'complete', pages_base: '/api/jobs/jobX/phantom/', pag
   ok(await pg.locator('#ph-frame').evaluate(e => e.getBoundingClientRect().height) >= 880, 'the frame grows to the height of the page');
   await pg.evaluate(() => document.querySelector('.sb [data-s="radar"]').click()); await pg.waitForTimeout(400);
   ok(await pg.locator('#phantom').isHidden() && await pg.locator('#cm-items .nv.on').count() === 0, 'a Hermit item brings Hermit back and clears the mark');
+  ok(await pg.locator('#cm-items').isHidden() && await pg.locator('#cm-fold').getAttribute('aria-expanded') === 'false', 'Community folds again, so the Hermit menu is as long as it was');
+  ok(await pg.evaluate(() => ['lv-fold', 'hm-fold', 'rp-fold', 'ap-fold'].every(i => { const e = document.getElementById(i), c = document.getElementById(e.getAttribute('aria-controls')); return !e.classList.contains('ph-off') && !c.classList.contains('ph-off'); })), 'Live, Hermit, Reports and Appendix are all there');
   await feed({ family: 'phantom', phantom: { ...PHANTOM, pages_base: '/api/jobs/jobY/phantom/' } }); await pg.waitForTimeout(500);
   ok(await off('hm-fold') && await off('rp-fold') && await pg.locator('#phantom').isVisible(), 'a Community-only result hides the Hermit groups and opens Community');
   await feed({}); await pg.waitForTimeout(500); ok(await pg.locator('#cm-fold').isHidden() && !await off('hm-fold') && await pg.locator('#phantom').isHidden(), 'a result without Phantom pages takes it all away again');
