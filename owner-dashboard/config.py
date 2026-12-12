@@ -48,6 +48,12 @@ def _link(v: str) -> str:
 PHANTOM_APP_LINK = _link(os.environ.get("HERMIT_PHANTOM_APP_LINK", ""))   # where a customer opens Felixa Phantom; goes into the approval mail of a Phantom organisation. Empty: the mail has no link line
 APP_LINK = _link(os.environ.get("HERMIT_APP_LINK", ""))      # the address a customer opens the app at; goes into the approval mail. Empty: the mail has no link line
 MASTER_EMAIL = os.environ.get("HERMIT_MASTER_EMAIL", "play@felixagaming.com").strip()
+MAIL_NAME = "Felixa Health"      # every mail comes from this name, whatever app or settings sit behind it
+def branded(sender):
+    """'Hermit <hermit@felixahealth.com>' or a bare address -> 'Felixa Health <hermit@felixahealth.com>'; the address stays, the name is always Felixa Health."""
+    import email.utils
+    addr = email.utils.parseaddr(str(sender or ""))[1]
+    return f"{MAIL_NAME} <{addr}>" if addr else str(sender or "")
 MAIL_FROM = os.environ.get("HERMIT_MAIL_FROM", "").strip() or MASTER_EMAIL
 PHANTOM_MAIL_FROM = os.environ.get("HERMIT_PHANTOM_MAIL_FROM", "").strip()        # sender of Phantom's mails to its customers ("Felixa Phantom <phantom@...>"); empty: Master's sender
 PHANTOM_URL = os.environ.get("HERMIT_PHANTOM_URL", "https://www.felixahealth.com/phantom/app/").strip().rstrip("/")      # where a Phantom customer opens Phantom; the button in their mails
