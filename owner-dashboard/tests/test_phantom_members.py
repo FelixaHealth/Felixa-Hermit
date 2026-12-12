@@ -33,10 +33,10 @@ class PhantomMembers(unittest.TestCase):
         cls.httpd.shutdown(); auth._fails.clear(); M._FAILS.clear(); L._HITS.clear()      # nothing of the tries counted here reaches the next module
 
     def setUp(self):
-        self.keep = {k: getattr(config, k) for k in ("LICENSE", "CONTRIB_ORIGINS", "NO_2FA", "MIN_PASSWORD", "MASTER_EMAIL", "MAIL_FROM", "SMTP_HOST")}
+        self.keep = {k: getattr(config, k) for k in ("LICENSE", "CONTRIB_ORIGINS", "NO_2FA", "PHANTOM_SIGNIN_CODE", "MIN_PASSWORD", "MASTER_EMAIL", "MAIL_FROM", "SMTP_HOST")}
         self.limits = (M.SIGNIN_PER_HOUR, M.JOIN_PER_HOUR, M.WRITE_PER_HOUR, M.MAX_MEMBERS)
         self.mail_old = (L.SYNC_MAIL, mailer.OUTBOX)
-        config.LICENSE = True; config.CONTRIB_ORIGINS = {ORIGIN}; config.NO_2FA = False                  # a lock of a licence sends a notice to the master: into a folder of its own, at once
+        config.LICENSE = True; config.CONTRIB_ORIGINS = {ORIGIN}; config.NO_2FA = False; config.PHANTOM_SIGNIN_CODE = True                  # (most of these tests walk the code step, so it is on here; the default is tested on its own) a lock of a licence sends a notice to the master: into a folder of its own, at once
         config.MASTER_EMAIL = config.MAIL_FROM = "master@example.com"; config.SMTP_HOST = ""
         L.SYNC_MAIL = True; mailer.OUTBOX = os.path.join(tempfile.mkdtemp(), "outbox")
         auth._fails.clear(); M._FAILS.clear(); L._HITS.clear()
@@ -155,6 +155,25 @@ class PhantomMembers(unittest.TestCase):
         self.assertEqual(self.call("POST", "/api/license/member/forgot", {"product": "nope", "email": email})[0], 400)
         mails = [m for m in self.outbox() if m.get("to") == email and "Reset" in m.get("subject", "")] if hasattr(self, "outbox") else []
         if hasattr(self, "outbox"): self.assertEqual(len(mails), 1)
+
+    def test_phantom_people_sign_in_with_e_mail_and_password_only_by_default_and_the_code_is_given_once_at_accept(self):
+        config.PHANTOM_SIGNIN_CODE = False                                                  # the default
+        org = self.org(); email, tok = self.invite(org); s, d = self.accept(tok)
+        self.assertEqual(s, 200, d); self.assertTrue(d["secret"])                           # the code is given once, when the account is made
+        s, d = self.call("POST", "/api/license/member/signin", {"product": "phantom", "email": email, "password": PW})
+        self.assertEqual(s, 200, d); self.assertNotIn("step", d); self.assertTrue(d["token"]); self.assertEqual(d["org_id"], org)
+        s, st = self.status(d["token"]); self.assertEqual((s, st["org_id"], st["product"]), (200, org, "phantom"))
+        with L._db() as c: row = c.execute("SELECT member, revoked_at FROM lic_installs WHERE token_hash=?", (L._thash(d["token"]),)).fetchone()
+        self.assertEqual((row["member"], row["revoked_at"]), (email, None))
+        s, d = self.call("POST", "/api/license/member/signin", {"product": "phantom", "email": email, "password": "wrong password here"})
+        self.assertEqual((s, d["code"]), (401, "bad_login"))                                # a wrong password still gets nobody in
+
+    def test_the_hermit_app_still_asks_for_the_code_at_this_sign_in(self):
+        config.PHANTOM_SIGNIN_CODE = False
+        org = self.org("hermit"); email, tok = self.invite(org)
+        store.accept_invite(auth.token_hash(tok), auth.hash_password(PW), auth.new_totp_secret())          # a member of a Hermit organisation, with an authenticator
+        s, d = self.call("POST", "/api/license/member/signin", {"product": "hermit", "email": email, "password": PW})
+        self.assertEqual((s, d.get("step")), (200, "code"))
 
     def test_signin_in_two_steps_gives_a_token_bound_to_the_person(self):
         org = self.org(); email, tok = self.invite(org); s, d = self.accept(tok); secret = d["secret"]
