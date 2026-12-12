@@ -34,6 +34,12 @@ Railway builds and starts it. The service is healthy when `/healthz` answers (Ra
 ## E. Test first on Railway's own free address (no DNS yet)
 Service, Settings, Networking, Generate Domain. Railway gives an address like `something.up.railway.app`. Leave `HERMIT_APP_HOST` and `HERMIT_APP_URL` out of the variables for this test. Open the address: Felixa Master answers. Do steps F and G on it. The customers' app needs its own second name, so it comes in the next step.
 
+## The addresses customers and you use
+- Hermit: `https://www.felixahealth.com/hermit/app/` (the door: it asks for the code, then loads the app)
+- Phantom: `https://www.felixahealth.com/phantom/app/`
+- Downloads: `https://www.felixahealth.com/hermit/downloads/`
+- Felixa Master (owner only): `https://www.felixahealth.com/master`
+
 ## E2. Your own name for the app (app.)
 You do not need to buy a domain. Keep `felixahealth.com` where it is (Squarespace, your website) and add one subdomain, app (the Hermit app), to it. Master and Phantom have no names of their own: they live on the website address (E3 and E4). Nothing about your website changes.
 1. Railway: service, Settings, Networking, Custom Domain, add `app.felixahealth.com`. Railway shows a **CNAME** value and a **TXT** value. It needs both.
@@ -96,7 +102,7 @@ Without it the website's request form and the apps' licence checks have nothing 
 | `HERMIT_PUBLIC_URL` | `https://www.felixahealth.com/master` (E3) |
 | `HERMIT_CONTRIB_ORIGINS` | the pages that call the licence routes, comma separated: `https://www.felixahealth.com,https://app.felixahealth.com` |
 | `HERMIT_APP_ORIGINS` | the same two addresses (the owner unlock in the app's Settings needs the app's address here) |
-| `HERMIT_APP_LINK` | where a customer opens Hermit, for the approval mail: `https://app.felixahealth.com` |
+| `HERMIT_APP_LINK` | where a customer opens Hermit, for the approval mail: `https://www.felixahealth.com/hermit/app/` |
 | `HERMIT_PHANTOM_APP_LINK` | where a customer opens Phantom: `https://www.felixahealth.com/phantom/app/` (step E4). Left empty, the approval mail uses the same address. |
 | `HERMIT_MASTER_EMAIL` | where your notices go (new requests, locks, removal requests) |
 | `HERMIT_TRIAL_DAYS`, `HERMIT_DEFAULT_LIMITS` | optional: trial length (14) and caps per 7, 30 and 365 days (`10,30,200`) |
