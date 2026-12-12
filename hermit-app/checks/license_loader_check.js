@@ -55,12 +55,12 @@ module.exports = async function (X) {
   });
 
   const ALL = { goals: ['Trust & Safety', 'Gaming', 'Online community', 'Research', 'Relationships', 'Other'], detail: 'Moderate a large server', size: '101+', estimate: 1000, admins: 2, devices: 3,
-    features: ['Escalation', 'De-escalation', 'Toxicity', 'Behavioral Patterns Map', 'Individual Profiles', 'Predictive forecast', 'Decipher', 'Felixa Chat', 'Community Health'] };
+    features: ['Escalation', 'Stage Chart', 'Behavioural Patterns Map', 'Pre-toxic Patterns', 'Toxicity \u00b7 Toxic Patterns', 'De-escalation', 'Individual Profiles', 'Insights', 'Predictive forecast', 'Community Health', 'Vibe Check', 'Sentiment', 'Badges & Alerts', 'Heated language', 'Empathy', 'Connect', 'Radar', 'Decipher', 'Felixa Chat'] };
   const tickAll = async (p) => { for (const b of await p.locator('input[type=checkbox]').all()) await b.check(); await p.locator('textarea[name=detail]').fill('Moderate a large server'); await p.locator('input[type=radio][value="101+"]').check(); await p.locator('input[name=estimate]').fill('1000'); await p.locator('input[name=admins]').fill('2'); await p.locator('input[name=devices]').fill('3'); };
   await step('loader: every box of the trial form is ticked, Send works, and Master receives each answer', async () => {
     resetMaster(); M.appFile = HTML; const p = await lpage(); await goL(p, '?trial=1'); await p.waitForSelector('input[name=person]');
     await p.locator('button[type=submit]').click(); ok(await p.locator('input[name=person]').count() === 1, 'the form was sent with empty required fields');
-    await ffill(p, 'Ana Example', 'Night Owls', 'ana@example.org'); await tickAll(p); eq(await p.locator('#count').textContent(), '9 of 9 selected'); await p.locator('button[type=submit]').click(); await p.waitForSelector('text=Your code is ready');
+    await ffill(p, 'Ana Example', 'Night Owls', 'ana@example.org'); await tickAll(p); eq(await p.locator('#count').textContent(), '19 of 19 optional features selected'); await p.locator('button[type=submit]').click(); await p.waitForSelector('text=Your code is ready');
     const sent = callsOf('signup')[0].body; eq(sent.org_name, 'Night Owls'); eq(sent.contact_name, 'Ana Example'); eq(sent.contact_email, 'ana@example.org'); eq(sent.profile, ALL, 'the trial profile Master received'); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
   await step('loader: every box of the access form is ticked, Send works, and Master receives each answer', async () => {

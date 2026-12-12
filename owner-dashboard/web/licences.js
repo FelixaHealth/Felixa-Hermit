@@ -12,13 +12,15 @@ const profileText = p => !p ? [] : [p.goals && p.goals.length ? 'Goals: ' + p.go
 
 function fillEngines(id, product) { const s = $(id); s.textContent = ''; for (const k of pk(product).engine_keys) if (!(product === 'phantom' && k === 'local')) s.add(new Option(engName(k, product), k)); }
 // Felixa Phantom can use several readers at once: tick them like the functions
-function drawEngines(product, value) {
-  const box = $('sd-engines'), multi = product === 'phantom', on = String(value || '').split(',').map(x => x === 'local' ? 'ollama' : x);
-  box.hidden = !multi; $('sd-engine-l').hidden = multi; if (!multi) return;
-  box.querySelectorAll('label').forEach(l => l.remove());
-  for (const k of pk(product).engine_keys) { if (k === 'local') continue; const l = el('label', 'chk'), i = document.createElement('input'); i.type = 'checkbox'; i.dataset.k = k; i.checked = on.includes(k); l.append(i, document.createTextNode(' ' + engName(k, product))); box.append(l); }
+function drawEngines(product, value, models) {
+  const box = $('sd-engines'), on = String(value || '').split(',').map(x => x === 'local' ? 'ollama' : x), oai = (models || []).includes('openai_login');
+  box.hidden = false; $('sd-engine-l').hidden = true; box.querySelectorAll('label').forEach(l => l.remove());
+  const add = (k, name, checked) => { const l = el('label', 'chk'), i = document.createElement('input'); i.type = 'checkbox'; i.dataset.k = k; i.checked = checked; l.append(i, document.createTextNode(' ' + name)); box.append(l); };
+  if (product === 'phantom') { for (const k of pk(product).engine_keys) if (k !== 'local') add(k, engName(k, product), on.includes(k)); return; }
+  add('engine', 'Ollama (Hermit engine)', on.includes('engine') || on.includes('engine_claude')); add('claude_login', 'Claude login', on.includes('claude_login') || on.includes('engine_claude')); add('openai_login', 'OpenAI login', oai);
 }
-const readEngine = () => SETUP && SETUP.product === 'phantom' ? ([...$('sd-engines').querySelectorAll('input:checked')].map(i => i.dataset.k).join(',') || 'claude') : $('sd-engine').value;
+const ticked = () => [...$('sd-engines').querySelectorAll('input:checked')].map(i => i.dataset.k);
+const readEngine = () => { const t = ticked(); if (SETUP && SETUP.product === 'phantom') return t.join(',') || 'claude'; const a = t.includes('engine'), b = t.includes('claude_login'); return a && b ? 'engine_claude' : a ? 'engine' : b ? 'claude_login' : pk('hermit').default_engine; };
 const FLABEL = { analysis: 'New analysis', upload: 'Upload chats and screenshots', live: 'Live (Radar, live sources)', stage: 'Stage chart and Profiles', escalation: 'Escalation (FEM)', toxic: 'Toxic (TEM)',
   deescalation: 'De-escalation (DEM)', patternmap: 'Pattern Map', results: 'Results and Insights', predictive: 'Predictive forecast', tension: 'Tension layer', decipher: 'Deciphier', chat: 'Felixa Chat',
   teach: 'Sharing chats for training', tracks: 'Track graphs', highrisk: 'High Risk', pdf: 'Report', vibe: 'Vibe Check', sentiment: 'Sentiment', heated: 'Heated language', empathy: 'Empathy', badges: 'Badges & Alerts' };
@@ -161,7 +163,7 @@ function openSetup(mode, ref) {
   SETUP = { mode, ref, product };
   $('sd-h').textContent = 'Set up access · ' + pname(product);
   $('sd-who').textContent = mode === 'request' ? ref.name + ' · ' + ref.org_name + ' · the code goes to ' + ref.email : org.org_name + ' · the code goes to ' + (ref.request_email || org.contact_email || 'nobody (no address on file)');
-  $('sd-engine').value = org ? org.engine : pk(product).default_engine; drawEngines(product, org ? org.engine : pk(product).default_engine);
+  $('sd-engine').value = org ? org.engine : pk(product).default_engine; drawEngines(product, org ? org.engine : pk(product).default_engine, org ? org.engine_models : []);
   $('sd-trial').value = DTRIAL; $('sd-plan').value = 'trial';
   const lim = org ? org.limits : { week: DLIM[0], month: DLIM[1], year: DLIM[2] };
   $('sd-lw').value = lim.week ?? ''; $('sd-lm').value = lim.month ?? ''; $('sd-ly').value = lim.year ?? '';
@@ -189,12 +191,12 @@ function planChanged() {
 }
 $('sd-plan').addEventListener('change', planChanged);
 function readSetup() {
-  return { plan: $('sd-plan').value, engine: readEngine(), features: readFeats('sd-feats'), limits: { week: num($('sd-lw').value), month: num($('sd-lm').value), year: num($('sd-ly').value) },
+  return { plan: $('sd-plan').value, engine: readEngine(), openai_login: SETUP && SETUP.product !== 'phantom' ? ticked().includes('openai_login') : undefined, features: readFeats('sd-feats'), limits: { week: num($('sd-lw').value), month: num($('sd-lm').value), year: num($('sd-ly').value) },
     trial_days: num($('sd-trial').value) || DTRIAL, price_cents: cents($('sd-price').value) || 0, price_period: $('sd-period').value || null, currency: $('sd-cur').value || 'USD', pay_note: $('sd-note').value };
 }
 function setupSummary(s, product) {
   const off = offList(s.features, product), cap = v => (v == null ? 'no cap' : v);
-  return 'Reader: ' + engName(s.engine, product) + '\nFunctions: ' + (off.length ? 'all except ' + off.join(', ') : 'all') + '\nAnalyses per 7 / 30 / 365 days: ' + cap(s.limits.week) + ' / ' + cap(s.limits.month) + ' / ' + cap(s.limits.year)
+  return 'Reader: ' + engName(s.engine, product) + (s.openai_login ? ', OpenAI login' : '') + '\nFunctions: ' + (off.length ? 'all except ' + off.join(', ') : 'all') + '\nAnalyses per 7 / 30 / 365 days: ' + cap(s.limits.week) + ' / ' + cap(s.limits.month) + ' / ' + cap(s.limits.year)
     + '\nPlan: ' + PLANWORD[s.plan] + (s.plan === 'trial' ? ', ' + s.trial_days + ' days from now' : ', access for ' + PLANDAYS[s.plan] + ' days from now') + (s.price_cents ? '\nPrice: ' + money(s.price_cents, s.currency) + ' ' + (PERWORD[s.price_period] || '') : '');
 }
 $('sd-cancel').addEventListener('click', () => $('setupdlg').close());

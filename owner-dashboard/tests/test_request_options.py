@@ -26,7 +26,7 @@ class Opt(Base):
 class Catalogue(Opt):
     def test_a_fresh_master_has_no_prices_and_everything_reads_included(self):
         s, d, r = self.catalog(); self.assertEqual(s, 200); self.assertEqual(d["currency"], "USD")
-        keys = [i["key"] for i in d["items"]]; self.assertEqual(keys, FUNCS + ["phantom"]); self.assertNotIn("teach", keys); self.assertEqual(len(keys), 14)
+        keys = [i["key"] for i in d["items"]]; self.assertEqual(keys, FUNCS + ["phantom"]); self.assertNotIn("teach", keys); self.assertEqual(len(keys), 15)
         for i in d["items"]:
             self.assertEqual(set(i), {"key", "label", "description", "kind", "included", "price_cents", "period"}, i)
             self.assertTrue(i["included"]); self.assertIsNone(i["price_cents"]); self.assertIsNone(i["period"]); self.assertTrue(i["label"] and i["description"])
@@ -70,7 +70,7 @@ class Catalogue(Opt):
     def test_offered_false_hides_an_option_from_the_public_list_only(self):
         self.save({"items": {"toxic": {"offered": False}}})
         self.assertNotIn("toxic", [i["key"] for i in self.catalog()[1]["items"]])
-        a = {i["key"]: i for i in self.catalog(public=False)[1]["items"]}; self.assertIn("toxic", a); self.assertFalse(a["toxic"]["offered"]); self.assertEqual(len(a), 14)
+        a = {i["key"]: i for i in self.catalog(public=False)[1]["items"]}; self.assertIn("toxic", a); self.assertFalse(a["toxic"]["offered"]); self.assertEqual(len(a), 15)
         self.assertEqual(self.ask(options=["toxic"])[0], 400)
 
     def test_bad_input_is_400_and_nothing_is_saved(self):
@@ -120,7 +120,7 @@ class RequestOptions(Opt):
         self.assertEqual(len(self.rows()), before)
 
     def test_every_offered_option_at_once_is_fine(self):
-        s, d, _ = self.ask(options=FUNCS + ["phantom"]); self.assertEqual(s, 201); self.assertEqual(len(self.rows()[d["request_id"]]["options"]), 13)      # analysis is dropped
+        s, d, _ = self.ask(options=FUNCS + ["phantom"]); self.assertEqual(s, 201); self.assertEqual(len(self.rows()[d["request_id"]]["options"]), 14)      # analysis is dropped
 
     def test_price_hint_sums_only_the_priced_choices(self):
         s, d, _ = self.ask(options=["live", "toxic"]); r = self.rows()[d["request_id"]]

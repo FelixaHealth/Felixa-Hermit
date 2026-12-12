@@ -753,13 +753,13 @@ class Notices(Base):
 
 
 class Features(Base):
-    KEYS = ["analysis", "upload", "live", "stage", "escalation", "toxic", "deescalation", "patternmap", "results", "predictive", "tension", "decipher", "chat", "teach"]
+    KEYS = ["analysis", "upload", "live", "stage", "escalation", "toxic", "deescalation", "patternmap", "results", "predictive", "tension", "decipher", "chat", "health", "teach"]
 
     def overview(self): return self.call("GET", "/api/license/admin/overview", headers=self.owner())[1]
     def row(self, org): return next(o for o in self.overview()["orgs"] if o["org_id"] == org)
     def settings(self, **kw): return self.call("POST", "/api/license/admin/settings", kw, headers=self.owner())
 
-    def test_the_keys_are_the_fourteen_of_the_contract(self):
+    def test_the_keys_are_the_fourteen_of_the_contract_and_community_health(self):
         self.assertEqual(list(config.FEATURE_KEYS), self.KEYS); self.assertEqual(self.overview()["feature_keys"], self.KEYS)
 
     def test_a_new_organisation_has_every_option_on_by_default(self):

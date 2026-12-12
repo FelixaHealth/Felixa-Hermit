@@ -28,7 +28,7 @@ EVENT_KINDS = ("signup", "request", "notify", "activate", "locked", "unlocked", 
 FEATURE_LABELS = {"analysis": "New analysis", "upload": "Upload chats and screenshots", "live": "Live (Radar, live sources)", "stage": "Stage chart and Profiles", "escalation": "Escalation (FEM)",
                   "toxic": "Toxic (TEM)", "deescalation": "De-escalation (DEM)", "patternmap": "Pattern Map", "results": "Results and Insights", "predictive": "Predictive forecast",
                   "tension": "Tension layer", "decipher": "Deciphier", "chat": "Felixa Chat", "teach": "Sharing chats for training",
-                  "tracks": "Track graphs", "highrisk": "High Risk", "pdf": "Report", "vibe": "Vibe Check", "sentiment": "Sentiment", "heated": "Heated language", "empathy": "Empathy", "badges": "Badges & Alerts"}
+                  "health": "Community Health", "tracks": "Track graphs", "highrisk": "High Risk", "pdf": "Report", "vibe": "Vibe Check", "sentiment": "Sentiment", "heated": "Heated language", "empathy": "Empathy", "badges": "Badges & Alerts"}
 # The options a person can ask for on a request form, per product (docs/REQUEST_OPTIONS_API.md). `teach` is never here: it is the owner's own switch, not something a customer picks.
 # kind "product" is a row that is not a switch: on the Hermit form Felixa Phantom is a product with its own request page and licence.
 CATALOGS = {
@@ -45,6 +45,7 @@ CATALOGS = {
                ("tension", "Tension layer", "A view of where tension builds.", "function"),
                ("decipher", "Deciphier", "Plain-language reading of what a message means.", "function"),
                ("chat", "Felixa Chat", "Talk through a chat with Felixa.", "function"),
+               ("health", "Community Health", "The community overview and trends: Vibe Check, Sentiment, Badges & Alerts, Heated language and Empathy.", "function"),
                ("phantom", "Felixa Phantom", "Reads a group chat and follows how it moves: who gets targeted, where the tone turns and what tends to come next, so a team can step in early.", "product")),
     "phantom": (("analysis", "New analysis", "Read a chat and see how it moves. Part of every plan.", "function"),
                 ("upload", "Upload chats", "Bring your own chat files into Phantom.", "function"),
@@ -63,7 +64,7 @@ LIC_PERIODS = PERIODS + ("days60", "days90", "months6")        # the periods one
 # What the owner can choose when approving: how long the access runs from now and the billing period it is priced in. "trial" runs the trial days; "once" is a single analysis, valid for 30 days.
 PLANS = {"trial": (None, None), "days30": (30, "month"), "days60": (60, "days60"), "days90": (90, "days90"), "months6": (182, "months6"), "year": (365, "year"), "once": (30, "once")}
 MAX_PRICE = 10**8
-SETUP_FIELDS = ("plan", "engine", "features", "limits", "trial_days", "price_cents", "price_period", "currency", "pay_note")
+SETUP_FIELDS = ("plan", "engine", "openai_login", "features", "limits", "trial_days", "price_cents", "price_period", "currency", "pay_note")
 
 DDL = """
 CREATE TABLE IF NOT EXISTS licenses(org_id TEXT PRIMARY KEY REFERENCES orgs(id) ON DELETE CASCADE, created INTEGER NOT NULL, trial_ends INTEGER, paid_until INTEGER,
@@ -1680,6 +1681,9 @@ def _parse_setup(lic, sp) -> dict:
     engine = engine_norm(lic, engine)
     if engine is None:
         raise ValueError("engine must be one of: " + ", ".join(ekeys(lic)))
+    ol = sp.get("openai_login")
+    if ol is not None and not isinstance(ol, bool):
+        raise ValueError("openai_login must be true or false")
     feats = features_of(lic)
     if "features" in sp:
         if sp["features"] != {}:
@@ -1711,16 +1715,30 @@ def _parse_setup(lic, sp) -> dict:
     note = sp.get("pay_note", lic["pay_note"])
     if not isinstance(note, str) or len(note) > 500:
         raise ValueError("pay_note must be text of at most 500 characters")
-    return {"plan": plan, "engine": engine, "features": feats, "limits": limits, "trial_days": td, "price_cents": price, "price_period": period, "currency": cur.upper(), "pay_note": note.strip()}
+    return {"plan": plan, "engine": engine, "openai_login": ol, "features": feats, "limits": limits, "trial_days": td, "price_cents": price, "price_period": period, "currency": cur.upper(), "pay_note": note.strip()}
 
 
 def _apply_setup(c, org_id: str, v: dict, now: int) -> None:
     """Writes the parsed setup and marks the organisation as set up. A trial plan starts the trial now; a billing plan or one time use grants its first period now (paid until, next charge) and has no trial.
     last_state is cleared so the change from 'setup' to 'trial' or 'active' raises no lock or unlock event."""
+    _apply_openai(c, org_id, v)
     days = PLANS[v.get("plan", "trial")][0]
     trial_ends, paid_until = (now + v["trial_days"] * DAY, None) if days is None else (None, now + days * DAY)
     c.execute("UPDATE licenses SET engine=?, features=?, limit_week=?, limit_month=?, limit_year=?, trial_ends=?, paid_until=?, next_charge=?, price_cents=?, price_period=?, currency=?, pay_note=?, setup='ready', last_state=NULL WHERE org_id=?",
               (v["engine"], json.dumps(v["features"]), v["limits"]["week"], v["limits"]["month"], v["limits"]["year"], trial_ends, paid_until, None if v["price_period"] == "once" else paid_until, v["price_cents"], v["price_period"], v["currency"], v["pay_note"], org_id))
+
+
+def _apply_openai(c, org_id: str, v: dict) -> None:
+    """The setup can add the OpenAI login as a reader of the organisation (kept with the other extra engines)."""
+    if v.get("openai_login") is None:
+        return
+    r = c.execute("SELECT engine_models FROM licenses WHERE org_id=?", (org_id,)).fetchone()
+    try:
+        have = [x for x in json.loads(r["engine_models"]) if isinstance(x, str)] if r and r["engine_models"] else []
+    except ValueError:
+        have = []
+    have = [x for x in have if x != "openai_login"] + (["openai_login"] if v["openai_login"] else [])
+    c.execute("UPDATE licenses SET engine_models=? WHERE org_id=?", (json.dumps(have) if have else None, org_id))
 
 
 def _setup_text(lic, now: int) -> str:

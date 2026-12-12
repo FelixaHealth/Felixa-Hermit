@@ -13,6 +13,11 @@ class EngineNorm(unittest.TestCase):
         self.assertEqual(licensing.engine_norm("hermit", "engine_claude"), "engine_claude")
         self.assertIsNone(licensing.engine_norm("hermit", "claude_login,engine"))
 
+    def test_the_hermit_form_options_all_name_a_hermit_function(self):
+        keys = {k for k, _, _, _ in licensing.CATALOGS["hermit"]}
+        for k in ("escalation", "stage", "patternmap", "toxic", "deescalation", "results", "predictive", "health", "live", "decipher", "chat"):
+            self.assertIn(k, keys)
+
 
 if __name__ == "__main__":
     unittest.main()
