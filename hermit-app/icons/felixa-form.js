@@ -8,6 +8,7 @@
 
 .page{background:radial-gradient(ellipse at 82% 0,#26160c,transparent 38%),#060607}header{gap:18px}header img{position:static;width:104px;mix-blend-mode:screen;mask-image:radial-gradient(circle,#000 48%,transparent 72%)}header b{font-size:12px;letter-spacing:3px;color:#8bdab2}section{background:linear-gradient(135deg,#151517,#0b0b0d 70%);border-color:#ffffff1f;box-shadow:0 10px 36px #0004}.band{background:linear-gradient(100deg,#133027,#0c1916);padding:10px 14px;border-radius:10px;margin:18px 0 6px;display:flex;align-items:center;gap:10px;color:#abedcd;font-size:17px}.band img{position:static;width:38px;mix-blend-mode:screen}.item{padding:14px 10px;border-radius:8px;border:0;border-bottom:1px solid #ffffff10}.item:hover{background:#ffffff06}.item:has(:checked){background:#eabe5310}.item small{line-height:1.45}.item input{accent-color:#ebc478}.item:first-of-type{margin-top:12px}button{background:linear-gradient(#ffdf91,#dca34e);color:#201407;box-shadow:0 3px 16px #e2ae4822}aside{margin-top:22px;color:#c4c4c9;font-size:14px;border-left:2px solid #78cca3;padding:6px 14px}aside b{color:#96dfbc}.row{flex-wrap:wrap}output{color:#efc884} @media(max-width:600px){header img{width:70px}h1{font-size:27px}header b{letter-spacing:2px}section{padding:16px}.item{padding:14px 4px}input:not([type=checkbox],[type=radio]),textarea{font-size:16px}}
 header img{mask-image:none;height:auto}h3{font-size:15px;color:#efc884;margin:22px 0 5px}.item{padding:10px 8px}.item small{font-size:13.5px}.item input{cursor:pointer}header img{width:82px}.row h2{font-size:19px}
+header video{width:150px;height:auto;flex:none;display:block;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(to right,transparent,#000 11%,#000 89%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 11%,#000 89%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);mask-composite:intersect}@media(max-width:600px){header video{width:104px}}
 :host{all:initial}.layer{position:fixed;inset:0;z-index:2147483000;overflow:auto;background:#030303;-webkit-overflow-scrolling:touch}.page{min-height:100%}
 .back{background:none;border:0;padding:0 0 14px;margin:0;color:#ffd55e;font:15px Arial,sans-serif;text-decoration:underline;text-underline-offset:3px;border-radius:0;cursor:pointer;width:auto}.back:hover{filter:none}
 .bad{color:#ffb3a8}button[disabled]{opacity:.5;cursor:wait}
@@ -46,7 +47,7 @@ header img{mask-image:none;height:auto}h3{font-size:15px;color:#efc884;margin:22
     var trial = o.mode === 'trial', logo = o.logo || '', title = trial ? 'Free trial' : 'Request access', lead = o.lead || (trial ? 'Your 14-day trial starts now.' : 'Choose the Felixa features you\u2019d like to use.');
     host = document.createElement('div'); host.id = 'felixa-form'; var root = host.attachShadow({ mode: 'open' });
     root.innerHTML = '<style>' + CSS + '</style><div class="layer"><div class="page">' + `<button type="button" class="back" id="ffBack">\u2190 Back</button>
-<header><img alt=Hermit src="${logo}"><div><b style="color:#ffbb72">FELIXA HERMIT</b><h1>${title}</h1><p>${lead}</p></div></header>
+<header>${o.video ? `<video id=ffVid muted loop autoplay playsinline disablepictureinpicture preload=auto poster="${logo}" aria-label=Hermit><source src="${o.video}" type="video/mp4"></video>` : `<img alt=Hermit src="${logo}">`}<div>${o.video ? '' : '<b style="color:#ffbb72">FELIXA HERMIT</b>'}<h1>${title}</h1><p>${lead}</p></div></header>
 <form autocomplete=off id=request method=dialog>
 <section><h2>Your details</h2><small>All three fields are required.</small>
 <label class=field>Name <b>*</b><input name=person autocomplete=off maxlength=80 required pattern=".*\\S.*"></label>
@@ -97,6 +98,7 @@ header img{mask-image:none;height:auto}h3{font-size:15px;color:#efc884;margin:22
         say(''); close(); if (o.onDone) { o.onDone(r, data); }
       }, function () { busy = false; btn.disabled = false; say('Cannot reach Felixa. Check the connection and try again.', true); });
     };
+    var vid = $('#ffVid'); if (vid && vid.play) { var pp = vid.play(); if (pp && pp.catch) { pp.catch(function () {}); } }
     var first = form.elements.person; if (first) { first.focus({ preventScroll: true }); }
     return { close: close };
   }

@@ -353,7 +353,7 @@ body.si-on .sil{display:block!important;width:min(100vw,360px)!important;height:
   function adopt(j){ put({org_id:j.org_id,token:j.token,status:null,checked:0,req:null,pending:null}); unlocked(); run(); }
   function trialForm(o){ o=o||{}; title('Free trial'); var days=cfg&&+cfg.trial_days>0?+cfg.trial_days:0;
     if(!window.FelixaForm){ m0('The form did not load. Check the connection and try again.'); return; }
-    window.FelixaForm.open({mode:'trial',logo:'icons/hermit-form-logo.png',lead:days?'Your '+days+'-day trial starts now.':'Your trial starts now.',
+    window.FelixaForm.open({mode:'trial',logo:'icons/welcome-logo-poster.webp',video:'icons/welcome-logo.mp4',lead:days?'Your '+days+'-day trial starts now.':'Your trial starts now.',
       onBack:function(){ if(o.start) startScreen(); else signInForm({}); },
       onSubmit:function(d){ return api('POST','signup',{org_name:d.org_name,contact_name:d.name,contact_email:d.email,region:tz(),want_code:true,profile:d.profile,options:d.options}).then(function(r){ var j=r.json||{};
         if(r.status===201&&(j.code||j.mailed)) return {j:j};
@@ -375,7 +375,7 @@ body.si-on .sil{display:block!important;width:min(100vw,360px)!important;height:
     row.appendChild(go); box.appendChild(row); pw.focus(); }
   function askForm(o){ o=o||{}; title('Request access');
     if(!window.FelixaForm){ m0('The form did not load. Check the connection and try again.'); return; }
-    window.FelixaForm.open({mode:'access',logo:'icons/hermit-form-logo.png',
+    window.FelixaForm.open({mode:'access',logo:'icons/welcome-logo-poster.webp',video:'icons/welcome-logo.mp4',
       onBack:function(){ if(o.start) startScreen(); else signInForm({}); },
       onSubmit:function(d){ return api('POST','request',{name:d.name,email:d.email,org_name:d.org_name,profile:d.profile,options:d.options}).then(function(r){
         if(r.status===201&&r.json&&r.json.request_id){ put({req:{id:r.json.request_id,secret:r.json.poll_secret,email:d.email}}); return {ok:true}; }
