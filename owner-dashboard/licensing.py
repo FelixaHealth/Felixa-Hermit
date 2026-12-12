@@ -116,6 +116,8 @@ def _db(immediate: bool = False):
                             c.execute(f"ALTER TABLE licenses ADD COLUMN {col} {ddl}")                                 # a database made before the removal request: nothing asked, nothing removed
                     if "product" not in {r["name"] for r in c.execute("PRAGMA table_info(lic_requests)").fetchall()}:
                         c.execute("ALTER TABLE lic_requests ADD COLUMN product TEXT NOT NULL DEFAULT 'hermit'")
+                    if "profile" not in {r["name"] for r in c.execute("PRAGMA table_info(lic_requests)").fetchall()}:
+                        c.execute("ALTER TABLE lic_requests ADD COLUMN profile TEXT NOT NULL DEFAULT '{}'")
                     if "options" not in {r["name"] for r in c.execute("PRAGMA table_info(lic_requests)").fetchall()}:
                         c.execute("ALTER TABLE lic_requests ADD COLUMN options TEXT NOT NULL DEFAULT '[]'")           # a database made before the request options: no options asked for
                     if "member" not in {r["name"] for r in c.execute("PRAGMA table_info(lic_installs)").fetchall()}:
@@ -309,6 +311,45 @@ def _request_options(v, cat: dict) -> list | None:
     if any(k not in offered for k in v):
         return None
     return [k for k in v if k != "analysis"]
+
+
+PROFILE_SIZES = ("0–5", "6–20", "21–100", "101+")
+
+
+def _profile(b) -> dict:
+    """The optional `profile` of a trial or access request: goals, group size, admins, devices and the features asked for. Anything wrong or too long is dropped; the rest is kept as short text."""
+    p = b.get("profile") if isinstance(b, dict) else None
+    if not isinstance(p, dict):
+        return {}
+    def words(v, n, m):
+        return [" ".join(x.split())[:m] for x in v[:n] if isinstance(x, str) and x.strip()] if isinstance(v, list) else []
+    def num(v):
+        return int(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= 10_000_000 else None
+    out = {"goals": words(p.get("goals"), 8, 40), "features": words(p.get("features"), 12, 40)}
+    detail = p.get("detail")
+    if isinstance(detail, str) and detail.strip():
+        out["detail"] = " ".join(detail.split())[:300]
+    if p.get("size") in PROFILE_SIZES:
+        out["size"] = p["size"]
+    for k in ("estimate", "admins", "devices"):
+        if num(p.get(k)) is not None:
+            out[k] = num(p[k])
+    return {k: v for k, v in out.items() if v not in ([], None, "")}
+
+
+def _profile_rows(p: dict) -> list:
+    rows = []
+    if p.get("goals"):
+        rows.append(("Goals", ", ".join(p["goals"])))
+    if p.get("detail"):
+        rows.append(("About the goal", p["detail"]))
+    if p.get("size"):
+        rows.append(("Group size", p["size"] + (f" (about {p['estimate']})" if p.get("estimate") else "")))
+    if p.get("admins") is not None or p.get("devices") is not None:
+        rows.append(("Admins and devices", f"{p.get('admins', '?')} admins, {p.get('devices', '?')} devices"))
+    if p.get("features"):
+        rows.append(("Features asked for", ", ".join(p["features"])))
+    return rows
 
 
 def features_of(lic) -> dict:
@@ -767,13 +808,16 @@ def signup(h) -> None:
         token = None if want_code else _new_token(c, org_id, "signup")
         st = status_of(c, org_id)
         store_audit(c, contact, "lic.signup", org_id, email)
+        prof = _profile(b)
+        if prof:
+            c.execute("INSERT OR REPLACE INTO lic_settings(key, value) VALUES(?,?)", (f"profile:{org_id}", json.dumps(prof)))
         _event(c, "signup", org_id, f"New workspace set up in the app: {org_name} ({region}), contact {contact} <{email}>.")
         app = mail_html.app_of(product)
         name = mail_html.APPS[app][0]
         _notify_form("signup", f"New {name.split()[-1]} workspace: {org_name}", app, f"New {name.split()[-1]} workspace",
                      f"Someone set up a new workspace in {name}. It is on a trial now. Open it in Master to set the account up, approve it and set the price.",
                      [("Organisation name", org_name), ("Name", contact), ("E-mail", email), ("Region", region), ("First workplace", wp),
-                      ("Organisation ID", org_id), ("Trial ends", time.strftime("%Y-%m-%d", time.gmtime(st["trial_ends"])) if st.get("trial_ends") else "")],
+                      ] + _profile_rows(prof) + [("Organisation ID", org_id), ("Trial ends", time.strftime("%Y-%m-%d", time.gmtime(st["trial_ends"])) if st.get("trial_ends") else "")],
                      "Open in Master", f"{config.PUBLIC_URL}/licences.html?org={org_id}")
     log.info("license signup %s", org_id)
     if want_code:
@@ -982,7 +1026,8 @@ def request_access(h) -> None:
         if opts is None:
             return _fail(h, 400, "options must be a list of up to 20 different options from the request form")
         rid = "REQ-" + "".join(secrets.choice(CODE_ALPHABET) for _ in range(6))
-        c.execute("INSERT INTO lic_requests(id, ts, name, email, org_name, note, secret_hash, product, options) VALUES(?,?,?,?,?,?,?,?,?)", (rid, _now(), name, email, org_name, note, _thash(secret), product, json.dumps(opts)))
+        prof = _profile(b)
+        c.execute("INSERT INTO lic_requests(id, ts, name, email, org_name, note, secret_hash, product, options, profile) VALUES(?,?,?,?,?,?,?,?,?,?)", (rid, _now(), name, email, org_name, note, _thash(secret), product, json.dumps(opts), json.dumps(prof)))
         c.execute("UPDATE lic_requests SET app=? WHERE id=?", (product, rid))
         store_audit(c, name, "lic.request", None, rid)
         asked = _asked_for(c, opts, product)
@@ -991,7 +1036,7 @@ def request_access(h) -> None:
         short = mail_html.APPS[app][0].split()[-1]
         _notify_form("request", f"{short} access request: {org_name}", app, f"New {short} access request",
                      f"Someone asked for access to {mail_html.APPS[app][0]}. Review it in Master: approve it to create the organisation and send the code, or deny it.",
-                     [("Organisation name", org_name), ("Name", name), ("E-mail", email)] + ([("Asked for", asked)] if asked else []) + [("Note", note), ("Request ID", rid)],
+                     [("Organisation name", org_name), ("Name", name), ("E-mail", email)] + ([("Asked for", asked)] if asked else []) + _profile_rows(prof) + [("Note", note), ("Request ID", rid)],
                      "Review in Master", f"{config.PUBLIC_URL}/licences.html?req={rid}")
     return _reply(h, 201, {"request_id": rid, "poll_secret": secret})
 

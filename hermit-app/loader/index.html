@@ -76,7 +76,7 @@ body.si-on .sil{display:block!important;width:min(100vw,360px)!important;height:
 </style>
 </head>
 <body>
-<img class="logo" src="icons/icon-512.png" alt="Felixa Hermit" width="240" height="240"><video class="sil" muted loop playsinline disablepictureinpicture aria-label="Felixa" width="360" height="252"></video><script src="icons/felixa-infinity.js"></script>
+<img class="logo" src="icons/icon-512.png" alt="Felixa Hermit" width="240" height="240"><video class="sil" muted loop playsinline disablepictureinpicture aria-label="Felixa" width="360" height="252"></video><script src="icons/felixa-infinity.js"></script><script src="icons/felixa-form.js"></script>
 <main id="box" aria-live="polite"></main>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
 <noscript><p>Felixa Hermit needs JavaScript.</p></noscript>
@@ -309,15 +309,15 @@ body.si-on .sil{display:block!important;width:min(100vw,360px)!important;height:
     else { var ib=installBlock(true); if(ib) box.appendChild(ib); var wb=el('a','btn','← Back to the website'); wb.href='https://www.felixahealth.com/hermit/'; box.appendChild(wb); }
     h.focus(); }
   function adopt(j){ put({org_id:j.org_id,token:j.token,status:null,checked:0,req:null,pending:null}); unlocked(); run(); }
-  function trialForm(o){ o=o||{}; var h=title('Start free trial'); box.appendChild(el('p','',cfg&&+cfg.trial_days>0?'Your '+(+cfg.trial_days)+'-day trial starts now. You can add people later.':'Your trial starts now. You can add people later.'));
-    var cn=field('Your name','text','',{max:80,auto:'name'}), ce=field('Your e-mail','email','',{max:120,auto:'email'}), nm=field('Organisation name (optional)','text','',{max:80,auto:'organization'}), m=msgEl(), row=el('div','row');
-    var go=btn('Start free trial','pri',function(){ var who=cn.value.trim(), org=nm.value.trim()||who, mail=ce.value.trim();
-      if(!who){ m('Write your name.',true); cn.focus(); return; } if(!mailOk(mail)){ m('Write a valid e-mail.',true); ce.focus(); return; }
-      go.disabled=true; m('Setting up ...');
-      api('POST','signup',{org_name:org,contact_name:who,contact_email:mail,region:tz(),want_code:true}).then(function(r){ var j=r.json||{};
-        if(r.status===201&&(j.code||j.mailed)){ codeForm({trial:true,email:mail,code:j.code?String(j.code):'',msg:j.code?'Your code is ready. Press Activate to start your trial.':'We sent a code to '+mail+'. Write it here and press Activate.'}); return; } go.disabled=false;
-        m(r.status===409?'That e-mail already has an organisation. Sign in instead.':r.status===403?'Free trials are switched off. Ask for access instead.':r.status===429?'Too many tries. Wait a little and try again.':r.status===400?'The Felixa team did not accept these details. Check them.':r.status===0?'Cannot reach Felixa. Check the connection.':'That did not work (error '+r.status+').',true); }); });
-    row.appendChild(go); row.appendChild(btn('Back','',function(){ (o.start?startScreen():signInForm({})); })); box.appendChild(row); cn.focus(); }
+  function trialForm(o){ o=o||{}; title('Free trial'); var days=cfg&&+cfg.trial_days>0?+cfg.trial_days:0;
+    if(!window.FelixaForm){ m0('The form did not load. Check the connection and try again.'); return; }
+    window.FelixaForm.open({mode:'trial',logo:'icons/felixa-form-logo.webp',lead:days?'Your '+days+'-day trial starts now.':'Your trial starts now.',
+      onBack:function(){ if(o.start) startScreen(); else signInForm({}); },
+      onSubmit:function(d){ return api('POST','signup',{org_name:d.org_name,contact_name:d.name,contact_email:d.email,region:tz(),want_code:true,profile:d.profile}).then(function(r){ var j=r.json||{};
+        if(r.status===201&&(j.code||j.mailed)) return {j:j};
+        return {error:r.status===409?'That e-mail already has an organisation. Go back and sign in instead.':r.status===403?'Free trials are switched off. Go back and ask for access instead.':r.status===429?'Too many tries. Wait a little and try again.':r.status===400?'The Felixa team did not accept these details. Check them.':r.status===0?'Cannot reach Felixa. Check the connection.':'That did not work (error '+r.status+').'}; }); },
+      onDone:function(r,d){ var j=(r&&r.j)||{}; codeForm({trial:true,email:d.email,code:j.code?String(j.code):'',msg:j.code?'Your code is ready. Press Activate to start your trial.':'We sent a code to '+d.email+'. Write it here and press Activate.'}); } }); }
+  function m0(t){ var p=el('p','',t); p.setAttribute('role','alert'); box.appendChild(p); }
   function codeForm(o){ o=o||{}; title('Enter your code'); box.appendChild(el('p','',o.msg||'Write the code your administrator gave you.')); var ci=field('Code','text',o.code||'',{max:40,cls:'code'}), m=msgEl(), row=el('div','row');
     var act=btn('Activate','pri',function(){ var code=ci.value.replace(/\s+/g,''); if(!code){ m('Write the code.',true); ci.focus(); return; } act.disabled=true; m('Checking ...');
       api('POST','activate',{code:code}).then(function(r){ if(r.ok&&r.json&&r.json.token){ if(o.trial){ put({org_id:r.json.org_id,token:r.json.token,status:null,checked:0,req:null,pending:null}); unlocked(); loginForm(o.email); } else adopt(r.json); return; } act.disabled=false; m(r.status===404?(code.replace(/-/g,'').length===12?'That code is not valid, or it is used up.':'That code is not valid. Activation codes have 12 letters and numbers.'):r.status===429?'Too many tries. Wait an hour, then try again.':r.status===0?'Cannot reach Felixa. Check the connection.':'That did not work (error '+r.status+').',true); }); });
@@ -331,15 +331,14 @@ body.si-on .sil{display:block!important;width:min(100vw,360px)!important;height:
         m(r.status===0?'Cannot reach Felixa. Check the connection and try again.':j.error||'The login could not be saved.',true);
         if(r.status===409){ var c=btn('Continue','',function(){ run(); }); row.appendChild(c); } }); });
     row.appendChild(go); box.appendChild(row); pw.focus(); }
-  function askForm(o){ title('Set up Hermit'); box.appendChild(el('p','','Tell the Felixa team who you are. You get a code once they approve.'));
-    var an=field('Your name','text','',{max:80,auto:'name'}), ae=field('Your e-mail','email','',{max:120,auto:'email'}), ao=field('Organisation','text','',{max:80}), at=field('Note (optional)','text','',{max:300}), og=optsGroup(), m=msgEl(), row=el('div','row'), ask=null;
-    var go=btn('Continue','pri',function(){ var v={name:an.value.trim(),email:ae.value.trim(),org_name:ao.value.trim(),note:at.value.trim(),opts:og.sel()};
-      if(!v.name){ m('Write your name.',true); an.focus(); return; } if(!mailOk(v.email)){ m('Write a valid e-mail.',true); ae.focus(); return; } if(!v.org_name){ m('Write the organisation.',true); ao.focus(); return; }
-      m(''); if(ask) ask.remove(); ask=el('div','ask'); ask.setAttribute('role','alert'); ask.appendChild(el('span','','Send your request for "'+v.org_name+'" to the Felixa team?'+(v.opts.length?' You chose: '+v.opts.map(function(b){ return b.label; }).join(', ')+'.':'')));
-      var r2=el('div','row'), y=btn('Yes, send it','pri',function(){ y.disabled=true; n2.disabled=true; m('Sending ...'); var body={name:v.name,email:v.email,org_name:v.org_name}; if(v.note) body.note=v.note; if(v.opts.length) body.options=v.opts.map(function(b){ return b.key; });
-        api('POST','request',body).then(function(r){ if(r.status===201&&r.json&&r.json.request_id){ put({req:{id:r.json.request_id,secret:r.json.poll_secret,email:v.email}}); waitForm(o); return; } y.disabled=false; n2.disabled=false; ask.remove(); ask=null; m(r.status===429?'Too many requests. Wait a little and try again.':r.status===400?'The Felixa team did not accept these details.':r.status===0?'Cannot reach Felixa. Check the connection.':'That did not work (error '+r.status+').',true); }); }), n2=btn('No, go back','',function(){ ask.remove(); ask=null; go.focus(); });
-      r2.appendChild(y); r2.appendChild(n2); ask.appendChild(r2); box.insertBefore(ask,row); y.focus(); });
-    row.appendChild(go); row.appendChild(btn('Back','',function(){ (o.start?startScreen():signInForm({})); })); box.appendChild(row); an.focus(); }
+  function askForm(o){ o=o||{}; title('Request access');
+    if(!window.FelixaForm){ m0('The form did not load. Check the connection and try again.'); return; }
+    window.FelixaForm.open({mode:'access',logo:'icons/felixa-form-logo.webp',
+      onBack:function(){ if(o.start) startScreen(); else signInForm({}); },
+      onSubmit:function(d){ return api('POST','request',{name:d.name,email:d.email,org_name:d.org_name,profile:d.profile}).then(function(r){
+        if(r.status===201&&r.json&&r.json.request_id){ put({req:{id:r.json.request_id,secret:r.json.poll_secret,email:d.email}}); return {ok:true}; }
+        return {error:r.status===429?'Too many requests. Wait a little and try again.':r.status===400?'The Felixa team did not accept these details.':r.status===0?'Cannot reach Felixa. Check the connection.':'That did not work (error '+r.status+').'}; }); },
+      onDone:function(){ waitForm(o); } }); }
   function waitForm(o){ var rq=st().req||{}; title('Set up Hermit'); box.appendChild(el('p','','Your request was sent'+(rq.email?' for '+rq.email:'')+'. Waiting for the Felixa team to approve it. You can leave this page open or come back later.'));
     var m=msgEl(), row=el('div','row'), chk=btn('Check now','pri',function(){ check(true); });
     row.appendChild(chk); row.appendChild(btn('Cancel the request','danger',function(){ var q=el('div','ask'); q.setAttribute('role','alert'); q.appendChild(el('span','','Cancel your request? You can send a new one later.')); var r6=el('div','row'), yy=btn('Yes, cancel it','danger',function(){ put({req:null}); choose(null,o); }), nn=btn('No, keep waiting','',function(){ q.remove(); chk.focus(); }); r6.appendChild(yy); r6.appendChild(nn); q.appendChild(r6); box.insertBefore(q,row); nn.focus(); })); box.appendChild(row);
