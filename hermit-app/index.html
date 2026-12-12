@@ -6214,7 +6214,7 @@ function ptbName(key){ const l=plib(key); return l?l.name:key; }
     sec=el('section'); sec.id='phantom'; sec.className='hide'; gate=el('div'); gate.id='ph-gate'; gate.classList.add('ph-off');
     frame=document.createElement('iframe'); frame.id='ph-frame'; frame.title='Community'; sec.append(gate,frame); main.append(sec);
     frame.addEventListener('load',()=>{ try{ const d=frame.contentDocument; if(!d||!d.documentElement) return; const fit=()=>{ frame.style.height=Math.max(480,d.documentElement.scrollHeight)+'px'; }; fit(); if(window.ResizeObserver) new ResizeObserver(fit).observe(d.documentElement); const at=frame.contentWindow.location.pathname.split('/phantom/')[1]; if(at!=null){ key=at.replace(/\/$/,'')||'results'; mark(); } window.scrollTo(0,0); }catch(e){} });
-    new MutationObserver(()=>{ if(sec.classList.contains('hide')) mark(true); }).observe(sec,{attributes:true,attributeFilter:['class']});   /* the person went to another page: nothing in Community stays marked */
+    new MutationObserver(()=>{ if(sec.classList.contains('hide')){ mark(true); if(open) fl(false); } }).observe(sec,{attributes:true,attributeFilter:['class']});   /* the person went to a Hermit page: Community folds and the Hermit menu is as it always was */
     built=true; return true;
   }
   function fl(o){ open=o; fold.setAttribute('aria-expanded',String(o)); list.classList.toggle('hide',!o); }
