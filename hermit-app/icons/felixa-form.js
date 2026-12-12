@@ -9,6 +9,7 @@
 .page{background:radial-gradient(ellipse at 82% 0,#26160c,transparent 38%),#060607}header{gap:18px}header img{position:static;width:104px;mix-blend-mode:screen;mask-image:radial-gradient(circle,#000 48%,transparent 72%)}header b{font-size:12px;letter-spacing:3px;color:#8bdab2}section{background:linear-gradient(135deg,#151517,#0b0b0d 70%);border-color:#ffffff1f;box-shadow:0 10px 36px #0004}.band{background:linear-gradient(100deg,#133027,#0c1916);padding:10px 14px;border-radius:10px;margin:18px 0 6px;display:flex;align-items:center;gap:10px;color:#abedcd;font-size:17px}.band img{position:static;width:38px;mix-blend-mode:screen}.item{padding:14px 10px;border-radius:8px;border:0;border-bottom:1px solid #ffffff10}.item:hover{background:#ffffff06}.item:has(:checked){background:#eabe5310}.item small{line-height:1.45}.item input{accent-color:#ebc478}.item:first-of-type{margin-top:12px}button{background:linear-gradient(#ffdf91,#dca34e);color:#201407;box-shadow:0 3px 16px #e2ae4822}aside{margin-top:22px;color:#c4c4c9;font-size:14px;border-left:2px solid #78cca3;padding:6px 14px}aside b{color:#96dfbc}.row{flex-wrap:wrap}output{color:#efc884} @media(max-width:600px){header img{width:70px}h1{font-size:27px}header b{letter-spacing:2px}section{padding:16px}.item{padding:14px 4px}input:not([type=checkbox],[type=radio]),textarea{font-size:16px}}
 header img{mask-image:none;height:auto}h3{font-size:15px;color:#efc884;margin:22px 0 5px}.item{padding:10px 8px}.item small{font-size:13.5px}.item input{cursor:pointer}header img{width:82px}.row h2{font-size:19px}
 header video{width:150px;height:auto;flex:none;display:block;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(to right,transparent,#000 11%,#000 89%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 11%,#000 89%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);mask-composite:intersect}@media(max-width:600px){header video{width:104px}}
+h3 img{position:static;left:auto;top:auto;height:34px;width:auto;vertical-align:middle;margin-right:10px;mix-blend-mode:screen;border-radius:6px}
 :host{all:initial}.layer{position:fixed;inset:0;z-index:2147483000;overflow:auto;background:#030303;-webkit-overflow-scrolling:touch}.page{min-height:100%}
 .back{background:none;border:0;padding:0 0 14px;margin:0;color:#ffd55e;font:15px Arial,sans-serif;text-decoration:underline;text-underline-offset:3px;border-radius:0;cursor:pointer;width:auto}.back:hover{filter:none}
 .bad{color:#ffb3a8}button[disabled]{opacity:.5;cursor:wait}
@@ -23,14 +24,14 @@ header video{width:150px;height:auto;flex:none;display:block;mix-blend-mode:scre
 ['De-escalation','Identify replies that helped calm an exchange.','deescalation'],
 ['Individual Profiles','Review communication patterns by participant.','stage'],
 ['Insights','See key findings across the conversations reviewed.','results'],
-['Predictive forecast','Explore how an exchange might develop.','predictive']]],
+['Predictive forecast','Explore how an exchange might develop.','predictive']], 'hermit'],
 ['Community Health', [
 ['Community Health','View the community overview and trends.','health'],
 ['Vibe Check','See the overall tone of community conversations.','health'],
 ['Sentiment','Compare positive, neutral and negative messages.','health'],
 ['Badges & Alerts','Review positive interactions and flagged exchanges.','health'],
 ['Heated language','Find exchanges where language became more intense.','health'],
-['Empathy','See examples of acknowledgement and support.','health']]],
+['Empathy','See examples of acknowledgement and support.','health']], 'phantom'],
 ['Live', [
 ['Connect','Connect a supported community channel.','live'],
 ['Radar','Monitor live activity for signs of escalation.','live']]],
@@ -74,7 +75,7 @@ header video{width:150px;height:auto;flex:none;display:block;mix-blend-mode:scre
       rootEl.append(l); return c;
     }
     GOALS.forEach(function (g) { other = choice($('#goals'), 'goal', g); });
-    GROUPS.forEach(function (g) { var h = document.createElement('h3'); h.textContent = g[0]; $('#list').append(h); g[1].forEach(function (pair) { choice($('#list'), 'feature', pair[0], pair[1]); }); });
+    GROUPS.forEach(function (g) { var h = document.createElement('h3'); var ic = o.icons && o.icons[g[2]]; if (ic) { var im = document.createElement('img'); im.src = ic; im.alt = ''; h.append(im); } h.append(document.createTextNode(g[0])); $('#list').append(h); g[1].forEach(function (pair) { choice($('#list'), 'feature', pair[0], pair[1]); }); });
     var extra = $('#extra'), count = $('#count'), exact = $('#exact');
     function update() {
       exact.hidden = form.elements.estimate.disabled = form.elements.namedItem('size').value !== '101+';
