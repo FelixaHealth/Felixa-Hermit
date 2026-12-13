@@ -1414,3 +1414,6 @@ body.phantom .price.best::before{top:12px;left:auto;right:16px}
 
 /* Felixa Infinity in the footer */
 .foot .pwr video.fx{display:block;width:96px;height:96px;flex:none;object-fit:contain;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(to right,transparent,#000 12%,#000 88%,transparent),linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 12%,#000 88%,transparent),linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent);mask-composite:intersect}
+
+/* a request that is already sent: the dialog shows only its answer */
+#rqm.wait form,#rqm.wait>.box>p{display:none}
