@@ -4,7 +4,7 @@ The Master is the one place people are kept: the same accounts, memberships and 
 A person signs in with e-mail, password and the 6-digit passcode of their authenticator app. The answer is an install token bound to that person, in the shape `activate` gives, so everything else
 (the status every few minutes, the caps, the lock) works as it does for a device opened with a code. Taking the person out of the organisation, on any page, stops their token (licensing._install).
 The rules of the Members list are the ones of the Hermit app (gateway.py): an admin manages everybody; a device opened with a licence code or the owner's code adds Collaborators and Guests,
-never an Admin, never an address that already has an account, and leaves an Admin as it is. The Hermit app keeps its own Members page, so these routes serve the products in MEMBER_PRODUCTS only."""
+never an Admin, never an address that already has an account, and leaves an Admin as it is. The Hermit app on its own address keeps its Members page at the gateway; an installed copy of it has no gateway, so the same list is served here to a device with a licence token (MANAGE_PRODUCTS). Sign-in stays with LOGIN_PRODUCTS."""
 from __future__ import annotations
 import logging, re, sqlite3, threading, time
 from urllib.parse import quote
@@ -13,6 +13,7 @@ import auth, config, store
 import licensing as L
 
 MEMBER_PRODUCTS = ("phantom",)
+MANAGE_PRODUCTS = ("hermit", "phantom")                      # whose Members list a device with a licence token may read and, as an admin or with a code, change (an installed copy of the Hermit app has no gateway)
 LOGIN_PRODUCTS = ("phantom", "hermit")                       # the sign-in, forgot-password and first-login routes also serve Hermit; only the Members list is Phantom's
 MAX_MEMBERS = 200
 HOURS = 72                                                   # how long an invitation stays valid
@@ -244,13 +245,22 @@ def _caller(h):
     if not r:
         _err(h, 401, "again", "Not allowed")
         return None
-    if st["product"] not in MEMBER_PRODUCTS:
+    if st["product"] not in MANAGE_PRODUCTS:
         L._fail(h, 404, "Not found")
         return None
     if st["state"] == "locked":
         _err(h, 403, "locked", "This licence is locked")
         return None
-    return r["org_id"], r["member"]
+    return r["org_id"], r["member"], st["product"]
+
+
+def _join_link(prod: str, tok):
+    """The link of an invitation for a Hermit organisation: its join page at the gateway address. Phantom's page builds its own from the token."""
+    if prod != "hermit" or not tok:
+        return None
+    import gateway
+    host = gateway.app_host()
+    return ("https://" + host + "/join.html?token=" + tok) if host else None
 
 
 def _invite(org: str, email: str, role: str):
@@ -270,7 +280,7 @@ def members(h, method: str, p: str) -> None:
     got = _caller(h)
     if not got:
         return
-    org, actor = got
+    org, actor, prod = got
     boss = actor is not None and store.member_role(org, actor) == "admin"
     admin = actor is None or boss
     if method == "GET":
@@ -307,7 +317,7 @@ def members(h, method: str, p: str) -> None:
         except ValueError as e:
             return _err(h, 400, "bad", str(e))
         store.app_member_put(org, email, name, role, "all"); store.audit(by, "member.add", org, email)
-        return L._reply(h, 200, {**mine, "member": _person(org, email), "existing": res == "existing", "token": tok})
+        return L._reply(h, 200, {**mine, "member": _person(org, email), "existing": res == "existing", "token": tok, **({"link": _join_link(prod, tok)} if prod == "hermit" else {})})
     cur = _person(org, email)
     if not cur:
         return _err(h, 404, "not_found", "There is no such member.")
@@ -332,7 +342,7 @@ def members(h, method: str, p: str) -> None:
         except ValueError as e:
             return _err(h, 400, "bad", str(e))
         store.audit(by, "member.invite", org, email)
-        return L._reply(h, 200, {**mine, "member": _person(org, email), "existing": res == "existing", "token": tok})
+        return L._reply(h, 200, {**mine, "member": _person(org, email), "existing": res == "existing", "token": tok, **({"link": _join_link(prod, tok)} if prod == "hermit" else {})})
     role = b.get("role")                                                        # update: a new role
     role = None if role is None else str(role)
     if role is None:
