@@ -191,7 +191,7 @@ body.si-on .sil{display:block!important;width:min(100vw,360px)!important;height:
 <script>
 (function(){
   'use strict';
-  var KEY='hermit.license', KEYM='hermit.master.url', APP='app.html', CACHE='hermit-app-v1', TRUST_MS=72*3600*1000, APP_LV='37';   /* change APP_LV to make every device download the app again at its next open (the stored copy is otherwise renewed only when Master reports a new app version) */
+  var KEY='hermit.license', KEYM='hermit.master.url', APP='app.html', CACHE='hermit-app-v1', TRUST_MS=72*3600*1000, APP_LV='38';   /* change APP_LV to make every device download the app again at its next open (the stored copy is otherwise renewed only when Master reports a new app version) */
   var box=document.getElementById('box'), master=null, cfg=null, poll=null;
   function $(id){ return document.getElementById(id); }
   function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
