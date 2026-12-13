@@ -94,7 +94,7 @@ class T(unittest.TestCase):
         mailer.reminder("a@example.com", "Html Co", "Invite a moderator", 2, 7)
         for m, want in zip(self.sent, ("/accept.html?token=t", "/reset.html?token=r", "Invite a moderator")):
             h = m.get_body(("html",)).get_content()
-            self.assertIn(want, h); self.assertIn("Felixa Health Inc.", h); self.assertIn("www.felixahealth.com", h); self.assertIn("felixa-globe.gif", h); self.assertIn(want, m.get_body(("plain",)).get_content())
+            self.assertIn(want, h); self.assertIn("Felixa Health Inc.", h); self.assertIn("www.felixahealth.com", h); self.assertIn("felixa-infinity.gif", h); self.assertIn(want, m.get_body(("plain",)).get_content())
         self.assertIn("Html &lt;Co&gt;", self.sent[0].get_body(("html",)).get_content()); self.assertIn("Viewer", self.sent[0].get_body(("html",)).get_content())
 
     def test_header_injection_is_not_possible(self):
