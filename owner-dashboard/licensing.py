@@ -585,7 +585,9 @@ def _install(h, c):
     if not (r and hmac.compare_digest(r["token_hash"], th)):
         return None
     if r["member"] and not c.execute("SELECT 1 FROM memberships WHERE org_id=? AND email=?", (r["org_id"], r["member"])).fetchone():
-        return None
+        acct = c.execute("SELECT is_owner FROM users WHERE email=?", (r["member"],)).fetchone()         # the same connection: another one would find the database locked
+        if not (acct and acct["is_owner"] and (r["label"] or "").startswith("owner ")):          # the owner of this Master signs in to the owner's own organisation without being a member of it
+            return None
     return r
 
 
