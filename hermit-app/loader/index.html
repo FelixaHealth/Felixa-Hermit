@@ -170,6 +170,11 @@ body.si-on .sil{display:block!important;width:min(100vw,360px)!important;height:
     if(replay) ready();
   }
   if(seen){ w.classList.add('wl-ready','wl-done'); } else { play(false); }
+  /* the animation plays its intro once (0 to 5 s); the rest (5 to 19 s: the data rings, the conversations, the stars) is cut to loop without a jump, so the welcome text stays while it keeps moving */
+  function loopIt(v){ var A=5, B=19, wrap=function(){ if(v.currentTime>=B-0.04){ v.currentTime=A; if(v.paused){ var q=v.play(); if(q&&q.catch) q.catch(function(){}); } } };
+    if(v.requestVideoFrameCallback){ var cb=function(){ wrap(); v.requestVideoFrameCallback(cb); }; v.requestVideoFrameCallback(cb); } else { v.addEventListener('timeupdate',wrap); }
+    v.addEventListener('ended',function(){ v.currentTime=A; var q=v.play(); if(q&&q.catch) q.catch(function(){}); }); }
+  if(img&&img.tagName==='VIDEO') loopIt(img);
   function logo(){ if(img&&img.readyState<2){ img.addEventListener('loadeddata',ready); img.addEventListener('error',ready); setTimeout(ready,1500); } else { ready(); } try{ var pp=img&&img.play&&img.play(); if(pp&&pp.catch) pp.catch(function(){}); }catch(e){} }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',logo); else logo();
   setTimeout(ready,2500);
