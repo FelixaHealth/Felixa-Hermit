@@ -168,6 +168,13 @@ class PhantomMembers(unittest.TestCase):
         s, d = self.call("POST", "/api/license/member/signin", {"product": "phantom", "email": email, "password": "wrong password here"})
         self.assertEqual((s, d["code"]), (401, "bad_login"))                                # a wrong password still gets nobody in
 
+    def test_the_owner_of_this_master_signs_in_to_phantom_and_the_device_stays_valid(self):
+        config.PHANTOM_SIGNIN_CODE = False
+        owner = self.mail("boss"); store.put_owner(owner, auth.hash_password(PW), auth.new_totp_secret(), is_owner=True)          # belongs to no customer organisation
+        s, d = self.call("POST", "/api/license/member/signin", {"product": "phantom", "email": owner, "password": PW})
+        self.assertEqual(s, 200, d); self.assertTrue(d["token"]); self.assertNotIn("step", d)
+        s, st = self.status(d["token"]); self.assertEqual(s, 200, st)                       # the token is not thrown out for lack of a membership: Phantom would ask for the code again
+
     def test_the_hermit_app_still_asks_for_the_code_at_this_sign_in(self):
         config.PHANTOM_SIGNIN_CODE = False
         org = self.org("hermit"); email, tok = self.invite(org)
