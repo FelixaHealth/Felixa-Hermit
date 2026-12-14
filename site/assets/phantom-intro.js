@@ -17,7 +17,7 @@
   function place() {
     fit();
     var v = V[kind]; if (!v) return; var W = stage.clientWidth, H = stage.clientHeight;
-    if (kind === "m") { v.fit = (W / H > v.w / v.h) ? "contain" : "cover"; sec.setAttribute("data-fit", v.fit); }   /* wide stage (tablet upright): show the whole picture, no cropping */
+    if (kind === "m") { v.fit = "contain"; sec.setAttribute("data-fit", v.fit); }   /* wide stage (tablet upright): show the whole picture, no cropping */
     var s = v.fit === "cover" ? Math.max(W / v.w, H / v.h) : Math.min(W / v.w, H / v.h), w = v.w * s, h = v.h * s, ox = (W - w) / 2, oy = (H - h) / 2;
     var x0 = ox + v.box[0] * w, y0 = oy + v.box[1] * h, x1 = ox + v.box[2] * w, y1 = oy + v.box[3] * h, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, bw = Math.max(x1 - x0, 48), bh = Math.max(y1 - y0, 44);
     go.style.left = (cx - bw / 2) + "px"; go.style.top = (cy - bh / 2) + "px"; go.style.width = bw + "px"; go.style.height = bh + "px";
