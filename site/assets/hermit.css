@@ -1436,3 +1436,7 @@ body.phantom .price.best::before{top:12px;left:auto;right:16px}
 @media(min-width:900px){.pv-top{grid-template-columns:minmax(0,.85fr) minmax(0,1.6fr)}.pv-f{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:899px){.pv-f{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%}.pv-f>div{border:1px solid rgba(226,182,90,.3);border-radius:14px;padding:12px 8px;background:linear-gradient(160deg,#120f08,#050505)}.pv-top{gap:20px}}
 .pv-more{margin:18px 0 0;text-align:center;font-size:15px}
+
+/* Hermit and the padlock: the animation that opens the "journey" section of the privacy page */
+.crystal{display:flex;justify-content:center;margin:0 0 26px}
+.cry{display:block;width:min(420px,88vw);height:auto;aspect-ratio:640/706;object-fit:contain;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 58%,transparent 98%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 58%,transparent 98%)}
