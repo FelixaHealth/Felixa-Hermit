@@ -108,7 +108,23 @@
   function api(method,path,body){
     return fetch(M+path,{method:method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined}).then(function(r){ return r.json().catch(function(){return {};}).then(function(j){ return {status:r.status,json:j}; }); });
   }
-  function openM(note){ if(!modal) return; lastFocus=document.activeElement; modal.classList.add('open'); document.body.style.overflow='hidden'; if(note&&$('#f-note')&&!$('#f-note').value) $('#f-note').value=note; setTimeout(function(){ var i=$('#f-name'); if(i&&!i.disabled) i.focus(); },50); }
+  /* the request form is the same one the apps show (felixa-form.js); the small dialog below only shows the answer of a request that is already sent */
+  var PHN=document.body.classList.contains('phantom');
+  function pendingReq(){ try{ var o=JSON.parse(localStorage.getItem(KEY)||'null'); return (o&&o.id&&o.secret)?o:null; }catch(e){ return null; } }
+  function loadForm(cb,bad){ if(window.FelixaForm){ cb(); return; } var s=document.createElement('script'); s.src=PHN?'/assets/felixa-form-phantom.js?v=1':'/assets/felixa-form.js?v=1'; s.onload=cb; s.onerror=bad; document.head.appendChild(s); }
+  function openForm(note){
+    var cfg={mode:'access',onSubmit:function(d){
+      var body={name:d.name,email:d.email,org_name:d.org_name,profile:d.profile,options:d.options,product:PROD,app:PROD};
+      return api('POST','/api/license/request',body).then(function(x){
+        if(x.status===201&&x.json.request_id){ try{localStorage.setItem(KEY,JSON.stringify({id:x.json.request_id,secret:x.json.poll_secret}));}catch(e){} return {ok:true}; }
+        return {error:x.status===429?'Too many requests. Wait a little and try again.':x.status===400?'The Felixa team did not accept these details.':x.status===0?'Cannot reach Felixa. Check the connection.':(x.json&&x.json.error)||'That did not work (error '+x.status+').'}; }); },
+      onDone:function(){ var r=pendingReq(); if(r){ showWait(); poll(r); } }};
+    if(PHN){ cfg.logo='/assets/phantom-felixa-logo.mp4'; } else { cfg.logo='/assets/felixa-infinity-poster.webp'; cfg.video='/assets/felixa-infinity.mp4'; cfg.icons={hermit:'/assets/hermit-form-logo.png',phantom:'/assets/phantom-form-logo.png'}; }
+    loadForm(function(){ window.FelixaForm.open(cfg); },function(){ openOld(note); });
+  }
+  function showWait(){ if(!modal) return; modal.classList.add('wait'); openOld(); }
+  function openM(note){ if(!M||pendingReq()){ openOld(note); return; } openForm(note); }
+  function openOld(note){ if(!modal) return; lastFocus=document.activeElement; modal.classList.add('open'); document.body.style.overflow='hidden'; if(note&&$('#f-note')&&!$('#f-note').value) $('#f-note').value=note; setTimeout(function(){ var i=$('#f-name'); if(i&&!i.disabled) i.focus(); },50); }
   function closeM(){ if(!modal) return; modal.classList.remove('open'); document.body.style.overflow=''; if(lastFocus) lastFocus.focus(); }
   $$('[data-request]').forEach(function(a){ a.addEventListener('click',function(e){ e.preventDefault(); openM(a.dataset.request); }); });
   if(globe) globe.addEventListener('click',function(){ openM(); });
@@ -127,10 +143,10 @@
     if(timer2) clearInterval(timer2);
     function once(){
       api('GET','/api/license/request/'+encodeURIComponent(r.id)+'?secret='+encodeURIComponent(r.secret)).then(function(x){
-        if(x.status===404){ clearInterval(timer2); try{localStorage.removeItem(KEY);}catch(e){} say('bad','Request not found','This request is no longer known. You can send a new one.'); go2.disabled=false; return; }
+        if(x.status===404){ clearInterval(timer2); try{localStorage.removeItem(KEY);}catch(e){} if(modal) modal.classList.remove('wait'); say('bad','Request not found','This request is no longer known. You can send a new one.'); go2.disabled=false; return; }
         var s=x.json&&x.json.status;
         if(s==='approved'&&x.json.code){ clearInterval(timer2); approved(x.json.code); }
-        else if(s==='denied'){ clearInterval(timer2); try{localStorage.removeItem(KEY);}catch(e){} say('bad','Not approved','The Felixa team did not approve this request. Write to us if you think this is a mistake.'); go2.disabled=false; }
+        else if(s==='denied'){ clearInterval(timer2); try{localStorage.removeItem(KEY);}catch(e){} if(modal) modal.classList.remove('wait'); say('bad','Not approved','The Felixa team did not approve this request. Write to us if you think this is a mistake.'); go2.disabled=false; }
         else say('','Waiting for the Felixa team','Your request is with us. Keep this page open or come back later in this browser. The answer appears here.');
       }).catch(function(){ say('bad','Cannot reach the Felixa team','Check your connection. This page tries again.'); });
     }
@@ -163,7 +179,7 @@
     if(!M){ go2.disabled=true; say('bad','Requests are not open yet','Please come back soon, or write to the Felixa team.'); }
     else{
       api('GET','/api/license/config').then(function(x){ if(x.status!==200||!x.json.enabled){ go2.disabled=true; say('bad','Requests are not open yet','Please come back soon, or write to the Felixa team.'); } else api('GET','/api/license/options?product='+PROD).then(function(o){ if(o.status===200) showOptions(o.json); }).catch(function(){}); }).catch(function(){});
-      try{ var old=JSON.parse(localStorage.getItem(KEY)||'null'); if(old&&old.id&&old.secret){ go2.disabled=true; poll(old); if(globe) globe.classList.add('hi'); } }catch(e){}
+      try{ var old=JSON.parse(localStorage.getItem(KEY)||'null'); if(old&&old.id&&old.secret){ go2.disabled=true; if(modal) modal.classList.add('wait'); poll(old); if(globe) globe.classList.add('hi'); } }catch(e){}
     }
     f.addEventListener('submit',function(e){
       e.preventDefault(); if(!M||go2.disabled) return; if($('#f-web').value) return;

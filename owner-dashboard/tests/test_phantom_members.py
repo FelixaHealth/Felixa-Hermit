@@ -2,6 +2,7 @@
 and the Members list with the rules of the Hermit app. Made-up organisations and addresses, no network.
 The name sorts after test_hermit.py on purpose: pytest runs every module in one process on one database, and test_hermit.py seeds its demo organizations only into an empty one."""
 import http.client, json, os, sqlite3, sys, tempfile, threading, time, unittest, uuid
+from unittest import mock
 os.environ.setdefault("HERMIT_DATA", tempfile.mkdtemp()); os.environ.setdefault("HERMIT_PORT", "0")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import auth, config, store, server, licensing as L, lic_members as M, mailout as mailer
@@ -373,6 +374,17 @@ class PhantomMembers(unittest.TestCase):
     def test_an_unknown_members_route_is_not_found(self):          # a Hermit organisation has the Members routes too: test_hermit_members_licence.py
         self.assertEqual(self.call("POST", "/api/license/members/other", {}, token=self.code_token(self.org()))[0], 404)
         self.assertEqual(self.call("POST", "/api/license/members/other", {}, token=self.code_token(self.org("hermit"), "hermit"))[0], 404)
+
+    def test_a_hermit_organisation_manages_its_members_here_for_an_installed_copy(self):
+        """An installed copy of the Hermit app has no gateway: the same Members list is served to a device with a licence token (the owner's code makes the device an admin's equal for Collaborators and Guests)."""
+        org = self.org("hermit"); tok = self.code_token(org, "hermit")
+        s, d = self.members(tok); self.assertEqual(s, 200, d); self.assertEqual((d["members"], d["can_manage"], d["can_admin"]), ([], True, False))
+        with mock.patch.dict(os.environ, {"HERMIT_APP_HOST": "app.example.org"}):
+            s, d = self.post(tok, "", {"name": "Ana Lee", "email": self.mail(), "role": "Guest", "envs": "all"}); self.assertEqual(s, 200, d)
+            self.assertTrue(d["link"].startswith("https://app.example.org/join.html?token="), d); self.assertEqual(d["link"].split("token=")[1], d["token"])     # the app builds the invitation from the link
+        s, d = self.members(tok); self.assertEqual([m["status"] for m in d["members"]], ["invited"])
+        self.assertEqual(self.call("POST", "/api/license/members/other", {}, token=self.code_token(self.org()))[0], 404)           # no other route appears
+        s, d = self.post(self.code_token(self.org()), "", {"name": "Bo Lee", "email": self.mail(), "role": "Guest"}); self.assertEqual(s, 200, d); self.assertNotIn("link", d)      # Phantom's page builds its own link
 
     # ---- the plumbing
     def test_off_without_the_licence_layer_and_for_a_foreign_origin(self):

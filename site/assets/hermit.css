@@ -1414,3 +1414,34 @@ body.phantom .price.best::before{top:12px;left:auto;right:16px}
 
 /* Felixa Infinity in the footer */
 .foot .pwr video.fx{display:block;width:96px;height:96px;flex:none;object-fit:contain;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(to right,transparent,#000 12%,#000 88%,transparent),linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 12%,#000 88%,transparent),linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent);mask-composite:intersect}
+
+/* a request that is already sent: the dialog shows only its answer */
+#rqm.wait form,#rqm.wait>.box>p{display:none}
+
+/* the Request access button: the Felixa Infinity animation */
+#globe .orb{width:88px;height:88px}
+#globe .orb video.fxg{display:block;width:88px;height:88px;object-fit:contain;pointer-events:none;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(circle,#000 58%,transparent 71%);mask-image:radial-gradient(circle,#000 58%,transparent 71%);transition:transform .25s}
+#globe:hover .orb video.fxg{transform:scale(1.08)}
+@media(max-width:560px){#globe .orb,#globe .orb video.fxg{width:72px;height:72px}}
+@media(max-width:420px){#globe .orb,#globe .orb video.fxg{width:62px;height:62px}}
+
+/* the app cards in the footer: small, one line, no description */
+.foot .fdl{flex-wrap:nowrap;gap:10px;margin-top:22px}
+.foot a.fd{gap:10px;padding:7px 14px 7px 9px;border-radius:12px;white-space:nowrap}
+.fd img{width:36px;max-height:36px}
+.fd span{gap:0}.fd b{font-size:15px;font-weight:600}.fd i{display:none}
+@media(max-width:700px){.foot .fdl{flex-direction:row;flex-wrap:wrap}.foot a.fd{width:auto}}
+
+/* Privacy and Security: four cards in one row, two by two on phones */
+@media(min-width:900px){.pv-top{grid-template-columns:minmax(0,.85fr) minmax(0,1.6fr)}.pv-f{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:899px){.pv-f{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%}.pv-f>div{border:1px solid rgba(226,182,90,.3);border-radius:14px;padding:12px 8px;background:linear-gradient(160deg,#120f08,#050505)}.pv-top{gap:20px}}
+.pv-more{margin:18px 0 0;text-align:center;font-size:15px}
+
+/* the Hermit padlock animation at the right of the privacy page's headline */
+.pv-r .cry{display:block;width:min(440px,100%);height:auto;aspect-ratio:640/706;object-fit:contain;margin:0 auto;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 58%,transparent 98%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 58%,transparent 98%)}
+.pv-r{min-height:0}
+@media(max-width:900px){.pv-r .cry{width:min(300px,80vw)}}
+/* the flow of three, centred */
+.pcards{grid-template-columns:1fr auto 1fr auto 1fr;max-width:980px;margin-left:auto;margin-right:auto}
+@media(max-width:900px){.pcards{grid-template-columns:repeat(3,1fr);max-width:none}}
+@media(max-width:560px){.pcards{grid-template-columns:1fr}}
