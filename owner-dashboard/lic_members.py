@@ -3,7 +3,7 @@
 The Master is the one place people are kept: the same accounts, memberships and invitations the Hermit app uses (store.py). Phantom keeps nothing about them.
 A person signs in with e-mail, password and the 6-digit passcode of their authenticator app. The answer is an install token bound to that person, in the shape `activate` gives, so everything else
 (the status every few minutes, the caps, the lock) works as it does for a device opened with a code. Taking the person out of the organisation, on any page, stops their token (licensing._install).
-The rules of the Members list are the ones of the Hermit app (gateway.py): an admin manages everybody; a device opened with a licence code or the owner's code adds Collaborators and Guests,
+The rules of the Members list are the ones of the Hermit app (gateway.py): an admin manages everybody (so does the owner of this Master, who signs in to the owner's own organisation with e-mail and password); a device opened with a licence code or the owner's code adds Collaborators and Guests,
 never an Admin, never an address that already has an account, and leaves an Admin as it is. The Hermit app's Members page reaches the same people two ways: through the gateway of its own address (gateway.py, a cookie)
 or, in a copy opened with a code or a sign-in (the door at www.felixahealth.com/hermit/app/, an installed copy, which has no gateway), through these routes with the token of the device (MANAGE_PRODUCTS).
 Hermit also keeps the environments each person may open (`envs`); Phantom has none. Sign-in stays with LOGIN_PRODUCTS."""
@@ -250,10 +250,12 @@ def accept(h) -> None:
 
 # ---- the Members list, for a device with a token
 def _caller(h):
-    """(organisation, the member this device belongs to or None, the product) for a valid token of an organisation of a MEMBER_PRODUCTS product that is not locked. Otherwise the answer was sent and this is None."""
+    """(organisation, the member this device belongs to or None, the product, whether that member is the owner of this Master) for a valid token of an organisation of a MEMBER_PRODUCTS product that is not locked. Otherwise the answer was sent and this is None.
+    The owner signs in to the owner's own organisation without being a member of it (_finish): the device is named "owner <e-mail>", the same three facts licensing._install lets through."""
     with L._db() as c:
         r = L._install(h, c)
         st = L.status_of(c, r["org_id"]) if r else None
+        owner = bool(r and r["member"] and (r["label"] or "").startswith("owner ") and c.execute("SELECT 1 FROM users WHERE email=? AND is_owner=1", (r["member"],)).fetchone())          # the same connection: another one would find the database locked
     if not r:
         _err(h, 401, "again", "Not allowed")
         return None
@@ -263,7 +265,7 @@ def _caller(h):
     if st["state"] == "locked":
         _err(h, 403, "locked", "This licence is locked")
         return None
-    return r["org_id"], r["member"], st["product"]
+    return r["org_id"], r["member"], st["product"], owner
 
 
 def _join_link(prod: str, tok):
@@ -287,13 +289,13 @@ def _invite(org: str, email: str, role: str):
 
 
 def members(h, method: str, p: str) -> None:
-    """Everybody with a token may read the list. Changing it is for an admin (the Master role decides, never the page) and for a device opened with a code.
+    """Everybody with a token may read the list. Changing it is for an admin (the Master role decides, never the page; the owner of this Master, signed in with e-mail and password, is one in the owner's own organisation) and for a device opened with a code.
     A code is a shared key, so it never makes an admin: only an admin gives, changes, removes or re-invites an Admin, and only an admin adds a person who already has an account."""
     got = _caller(h)
     if not got:
         return
-    org, actor, prod = got
-    boss = actor is not None and store.member_role(org, actor) == "admin"
+    org, actor, prod, owner = got
+    boss = actor is not None and (owner or store.member_role(org, actor) == "admin")
     admin = actor is None or boss
     if method == "GET":
         return L._reply(h, 200, {"members": store.app_members(org), "can_manage": admin, "can_admin": boss, "you": actor, "passcode": not config.NO_2FA})

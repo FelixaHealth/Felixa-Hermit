@@ -2,7 +2,8 @@
 // HERMIT_LICENSE=1) behind /master on the same address, the way www.felixahealth.com serves them. Made-up data in a throw-away folder. Chromium plays the owner and each invited person.
 // The flow: the owner opens the door with the owner code, the app downloads and opens -> the Members page is live and adds a person, who is kept in Master -> the person opens the invitation link
 //   (Master's own page), chooses a password and gets the authenticator key -> signs in at the door with e-mail, password and the 6-digit passcode -> sees the list read-only -> the owner changes the role and
-//   the environments -> removes the person, whose device stops at once. An admin from Master adds a second admin and cannot be the last admin to leave.
+//   the environments -> removes the person, whose device stops at once. An admin from Master adds a second admin and cannot be the last admin to leave. The owner of this Master signs in at the door with e-mail and password
+//   (no customer organisation, no authenticator) and manages the list like an admin, an Admin included.
 // Run: node hermit-app/checks/members_master_check.js     (needs python3 with the Master's requirements; one line per step and a JSON summary; exit code 1 if a step failed; ONLY=<text> runs the steps whose name has that text)
 const fs = require('fs'), path = require('path'), http = require('http'), os = require('os'), net = require('net'), crypto = require('crypto');
 const { spawn, execFileSync } = require('child_process');
@@ -12,7 +13,7 @@ const ROOT = path.join(__dirname, '..'), SERVER_DIR = path.join(ROOT, '..', 'own
 const SHOTS = process.env.MEMBERS_SHOTS || path.join(os.tmpdir(), 'hermit-members-licence-shots');
 fs.mkdirSync(SHOTS, { recursive: true });
 const OWNER_CODE = 'owner-door-77', PW = 'correct horse battery', PW2 = 'another long password', REAL_DOOR = 'https://www.felixahealth.com/hermit/app/';
-const DANA = 'dana.reyes@members-licence.test', SAM = 'sam.okafor@members-licence.test', LEE = 'lee.nakamura@members-licence.test';
+const DANA = 'dana.reyes@members-licence.test', SAM = 'sam.okafor@members-licence.test', LEE = 'lee.nakamura@members-licence.test', BOSS = 'owner.boss@members-licence.test', MIA = 'mia.park@members-licence.test';
 
 /* ---------- the website: the Hermit door at /hermit/app/ and Master behind /master ---------- */
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.css': 'text/css' };
@@ -86,6 +87,12 @@ async function doorSignIn(p, email, password, secret, wrongFirst) {
   await p.waitForSelector('main#box input.code', { timeout: 15000 });
   if (wrongFirst) { await p.fill('main#box input.code', notCode(secret)); await p.click('main#box button.pri:has-text("Continue")'); await p.waitForFunction(() => /passcode is not right/i.test(document.querySelector('main#box .msg').textContent), null, { timeout: 10000 }); }
   const c = totp(secret, 0); await p.fill('main#box input.code', c); await p.click('main#box button.pri:has-text("Continue")');
+  const later = p.locator('main#box button:has-text("Not now")'); await Promise.race([later.waitFor({ timeout: 20000 }).then(() => later.click()).catch(() => {}), p.waitForURL(u => u.pathname.endsWith('/app.html'), { timeout: 45000 }).catch(() => {})]);
+  await inApp(p);
+}
+async function doorSignInPassword(p, email, password) {       // an account with no authenticator: the password is the only step
+  await p.goto(DOOR + '/hermit/app/'); await p.waitForSelector('main#box input[type=email]', { timeout: 30000 });
+  await p.fill('main#box input[type=email]', email); await p.fill('#f-pw', password); await p.click('main#box button.pri:has-text("Sign in")');
   const later = p.locator('main#box button:has-text("Not now")'); await Promise.race([later.waitFor({ timeout: 20000 }).then(() => later.click()).catch(() => {}), p.waitForURL(u => u.pathname.endsWith('/app.html'), { timeout: 45000 }).catch(() => {})]);
   await inApp(p);
 }
@@ -196,6 +203,18 @@ async function accept(link, password) {        // a fresh browser: the person op
     await q.click('#mem-list button[aria-label="Remove sam.okafor"]'); ok(/Remove yourself/.test(await q.textContent('.rwp')), 'self-removal is not called by its name'); await q.click('.rwp button[aria-label="Remove"]'); await toast(q, /sam.okafor removed/);
     await q.waitForFunction(() => /not available here/.test(document.getElementById('mem-list').textContent), null, { timeout: 10000 }); ok(!(await members(q)).addShown, 'the removed admin kept the Add button');
     await reopen(p); m = await members(p); ok(!row(m, 'sam.okafor'), 'sam.okafor is still listed'); eq(m.count, '1 person'); eq(q.errors, [], 'page errors'); eq(p.errors, [], 'page errors');
+  });
+
+  await step('the owner of this Master signs in at the door with e-mail and password: the Members page lets them add and change people, an Admin included, and the list does not name them', async () => {
+    py('import sys; sys.path.insert(0, sys.argv[1]); import auth, store; store.put_owner(sys.argv[2], auth.hash_password(sys.argv[3]), None, is_owner=True)', BOSS, PW);      // the owner right, no authenticator, no customer organisation
+    const o = await open(); await doorSignInPassword(o, BOSS, PW);
+    let m = await members(o); ok(m.addShown, 'the owner has no Add button: ' + m.lead); ok(!/Only an admin/.test(m.lead), 'the owner was told the list is read-only: ' + m.lead);
+    ok(!m.rows.some(r => /\(you\)/.test(r.name)), 'the owner is listed as a member'); eq(row(m, 'Lee Nakamura').role, 'Admin'); ok(!row(m, 'Lee Nakamura').roleLocked && row(m, 'Lee Nakamura').tools >= 1, 'the owner cannot change an Admin row');
+    await o.click('#mem-add'); ok((await o.$$eval('#mem-list select[aria-label="Role"] option', x => x.map(y => y.value))).includes('Admin'), 'the owner is not offered the Admin role'); await o.click('#mem-list button[aria-label="Cancel"]');
+    const mia = await addPerson(o, 'Mia Park', MIA, 'Admin'); ok(mia.link, 'the owner could not invite an Admin'); await shot(o, 'licence-members-owner-by-email');
+    const kept = masterPeople().find(x => x.email === MIA); ok(kept, 'Master does not hold the Admin'); eq([kept.role, kept.status, kept.envs], ['Admin', 'invited', 'all']);
+    await o.click('li.minvite button[aria-label="Done"]'); await o.click('#mem-list button[aria-label="Remove Mia Park"]'); await o.click('.rwp button[aria-label="Remove"]'); await toast(o, /Mia Park removed/);
+    ok(!masterPeople().some(x => x.email === MIA), 'Master still holds the Admin'); eq(o.errors, [], 'page errors'); await o.ctx.close();
   });
 
   await step('a copy of Hermit with no gateway and no sign-in still says plainly that members cannot be reached, and offers no way to add', async () => {
