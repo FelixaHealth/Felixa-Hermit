@@ -1,8 +1,43 @@
-<!--slug: privacy--><!--title: Privacy | Felixa Phantom--><!--desc: How Felixa Phantom handles your community's conversations: Incognito, where the reading happens and what leaves your computer.--><!--nav: privacy-->
-<section class="phero"><div class="wrap rv"><h1>Your community's conversations. <span class="grad">Handled with care.</span></h1>
-<p class="lead">Phantom gives you three controls over what is read and where.</p></div></section>
-<section style="padding-top:34px"><div class="wrap"><div class="grid g3 rv">
-  <div class="card"><h3>Incognito</h3><span>Takes names out of the messages before anything reads them. Speaker labels become Member 1, Member 2 and so on, and @mentions and email addresses go. It changes the saved messages too. A name typed inside a sentence cannot be found reliably, and file and channel names are kept.</span></div>
-  <div class="card"><h3>Your engine</h3><span>Phantom reads on a model that runs on your own computer, with no cloud needed. You can choose Claude or OpenAI instead, and then your messages are read on that company's servers.</span></div>
-  <div class="card"><h3>Your choice first</h3><span>Before any message goes to Claude or GPT, Phantom makes you tick a box. Nothing leaves your computer for a model unless you choose a cloud engine and tick it.</span></div>
-</div></div></section>
+<!--slug: privacy--><!--title: Privacy and confidentiality: what happens to your chat | Felixa Phantom--><!--desc: Follow one chat through Phantom from upload to deletion. Where the reading happens, what is kept, what Felixa receives and what leaves your computer.--><!--nav: privacy-->
+<section class="phero pv-hero"><div class="wrap rv">
+<div class="pv-l"><h1>Your chat stays on your computer. <span class="grad">The names are replaced.</span></h1><i class="pv-bar"></i>
+<p class="lead">People share their most sensitive conversations with Phantom, so privacy is a design rule, not a promise. See exactly what happens at each step, from upload to deletion.</p>
+</div>
+<div class="pv-r"><video class="cry" src="/assets/phantom-wink.mp4" poster="/assets/phantom-wink-poster.webp" autoplay muted loop playsinline disablepictureinpicture preload="metadata" aria-label="Phantom raises a finger to his lips as the gold padlock clicks shut" width="640" height="706"></video></div>
+<script>(function(){var v=document.querySelector(".cry");if(v&&window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){v.removeAttribute("autoplay");v.pause()}})();</script>
+</div></section>
+
+<section id="journey" style="padding-top:34px"><div class="wrap">
+  <div class="pcards rv" role="group" aria-label="Upload, read, result"><button type="button" class="pcard" data-k="p1"><svg viewBox="0 0 32 32" width="44" height="44" fill="none" stroke="#7BDC4A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 22V6M9 13l7-7 7 7M5 28h22"/></svg><b>You upload</b><span>A chat file or text you choose (e.g., WhatsApp, Discord).</span></button><i class="par" aria-hidden="true">&rarr;</i><button type="button" class="pcard" data-k="p2"><img class="pc-ic" src="/assets/phantom-frog.webp" alt="" width="52" height="52" aria-hidden="true"><b>Phantom reads</b><span>A model on your computer scores each message.</span></button><i class="par" aria-hidden="true">&rarr;</i><button type="button" class="pcard" data-k="p3"><svg viewBox="0 0 32 32" width="44" height="44" fill="none" stroke="#7BDC4A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 26V14M14 26V8M21 26V18M28 26V11"/></svg><b>You see the result</b><span>Clear charts and flags you can check.</span></button></div>
+  <div data-tabs class="rv">
+    <div class="tabs" role="tablist" aria-label="Journey of a chat">
+      <button class="tab" role="tab" data-k="p1" aria-selected="true">1 &middot; You upload</button><button class="tab" role="tab" data-k="p2" aria-selected="false">2 &middot; Phantom reads</button><button class="tab" role="tab" data-k="p3" aria-selected="false">3 &middot; Result and deletion</button><button class="tab" role="tab" data-k="p4" aria-selected="false">4 &middot; What Felixa sees</button>
+    </div>
+    <div class="panel-box pn-box"><svg class="pn-sh" viewBox="0 0 64 72" width="84" height="94" fill="none" stroke="#7BDC4A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 4L7 14v20c0 18 11 29 25 34 14-5 25-16 25-34V14z"/><path d="M21 36l8 8 15-17"/></svg><i class="pn-rule" aria-hidden="true"></i>
+            <div class="panel" id="p1"><h2>Phantom reads <span class="grad">only what you hand it.</span></h2>
+      <p>Phantom works on a chat file or pasted text that you choose. It has no way to browse your accounts, your contacts or your other chats. If you never give it a chat, it never sees one.</p>
+      <ul><li>One file or paste at a time, chosen by you.</li><li>The uploaded file is read from a temporary copy, which is deleted as soon as the file has been read.</li><li>A link you add fetches that one public page and refuses private and local addresses.</li></ul></div>
+      <div class="panel" id="p2"><h2>The reading runs on your computer, <span class="grad">then stops.</span></h2>
+      <p>Phantom scores each message for tone with a model that runs on your own computer, with no cloud needed. You can choose Claude or OpenAI instead, and then your messages are read on that company's servers.</p>
+      <ul><li>Incognito takes names out of the messages before anything reads them. Speaker labels become Member 1, Member 2 and so on, and @mentions and email addresses go.</li><li>A name typed inside a sentence cannot be found reliably. We call this pseudonymisation and we never call it anonymisation.</li><li>Before any message goes to Claude or GPT, Phantom makes you tick a box. Nothing leaves your computer for a model unless you choose a cloud engine and tick it.</li></ul></div>
+      <div class="panel" id="p3"><h2>You get the result. <span class="grad">You decide how long it stays.</span></h2>
+      <p>Phantom shows the charts, the measures and the flags. The messages, the results and your analysis details stay in a database on your computer until you delete them, and Delete evidence and results overwrites the deleted messages in that file.</p>
+      <ul><li>The numbers of earlier checks, such as scores and counts, stay so that the progress charts can carry on.</li><li>Flagged messages quote the author's own words, so treat reports as sensitive.</li><li>Every flag shows the wording behind it, so you can check Phantom's reading.</li></ul></div>
+      <div class="panel" id="p4"><h2>Felixa sees numbers, <span class="grad">not conversations.</span></h2>
+      <p>When Phantom runs under a Felixa licence, only a count goes to Felixa: one analysis is counted with a bare number and a reference. Results, chats and names never go to Felixa.</p>
+      <ul><li>Counts only: how many analyses ran.</li><li>Chat text, results and names are never part of that report.</li><li>Every approval and key change in Felixa's dashboard is logged.</li></ul></div>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap narrow">
+  <div class="sec-h rv"><span class="eyebrow">Straight answers</span><h2>The questions people ask first.</h2></div>
+  <details class="faq rv"><summary>Does Phantom store my chat?</summary><div>The messages and results stay in a database on your own computer until you delete them. Delete evidence and results overwrites the deleted messages in the file. Felixa keeps counts of what was read, never the words.</div></details>
+  <details class="faq rv"><summary>Does my chat go to an outside AI?</summary><div>Only when you choose Claude or OpenAI as the engine and tick the box that allows it. Then your messages are read on that company's servers. The model that runs on your computer needs no cloud.</div></details>
+  <details class="faq rv"><summary>Are the names really removed?</summary><div>Incognito takes names out of the messages before anything reads them, and @mentions and email addresses go. A name typed inside a sentence cannot be found reliably, and file and channel names are kept. This is pseudonymisation, not anonymisation.</div></details>
+  <p class="hint" style="margin-top:18px">This page describes how Phantom works today. A legal privacy notice and terms for your region come with your plan.</p>
+</div></section>
+<script>(function(){var cs=[].slice.call(document.querySelectorAll('.pcard')),ts=[].slice.call(document.querySelectorAll('[data-tabs] .tab'));if(!cs.length||!ts.length)return;
+function sync(){ts.forEach(function(t){var on=t.getAttribute('aria-selected')==='true';cs.forEach(function(c){if(c.dataset.k===t.dataset.k)c.classList.toggle('on',on)})})}
+cs.forEach(function(c){c.addEventListener('click',function(){ts.forEach(function(t){if(t.dataset.k===c.dataset.k)t.click()});sync();var r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;document.querySelector('[data-tabs]').scrollIntoView({behavior:r?'auto':'smooth',block:'center'})})});
+ts.forEach(function(t){t.addEventListener('click',function(){setTimeout(sync,0)})});setTimeout(sync,50)})();</script>

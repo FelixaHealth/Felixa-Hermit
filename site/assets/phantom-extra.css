@@ -50,3 +50,10 @@ body.phantom .pv svg{stroke:#7BDC4A}body.phantom .pv-sh rect{fill:#7BDC4A;stroke
 body.phantom .pv-h em{color:#7BDC4A}
 body.phantom .pv-f>div{border-color:rgba(123,220,74,.3);background:linear-gradient(160deg,var(--card),var(--bg))}
 @media(max-width:899px){body.phantom .pv-f>div{border-color:rgba(123,220,74,.3);background:linear-gradient(160deg,var(--card),var(--bg))}}
+/* Phantom privacy page: green instead of gold */
+body.phantom .pcard{background:linear-gradient(160deg,#2F3B2D,#243022);border-color:rgba(123,220,74,.6);box-shadow:inset 0 0 28px -14px rgba(123,220,74,.35),0 0 22px -10px rgba(123,220,74,.35)}
+body.phantom .pcard:hover,body.phantom .pcard.on{border-color:#7BDC4A;box-shadow:inset 0 0 30px -12px rgba(123,220,74,.45),0 0 30px -6px rgba(123,220,74,.5)}
+body.phantom .pn-box{background:linear-gradient(135deg,#2B3629 0%,#243022 60%,#2F3B2D 100%);border-color:rgba(123,220,74,.6);box-shadow:0 0 40px -16px rgba(123,220,74,.4)}
+body.phantom .pn-box .pn-sh{filter:drop-shadow(0 0 14px rgba(123,220,74,.45))}
+body.phantom .pn-box .pn-rule{background:#7BDC4A}
+body.phantom .tab[aria-selected=true]{background:linear-gradient(180deg,#8CE85A,#5CBF2E);color:#10200C}
