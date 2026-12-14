@@ -1,0 +1,180 @@
+"""The Members page of the Hermit app in a copy that has no gateway of its own (the door at www.felixahealth.com/hermit/app/, an installed copy): it reaches the people of the organisation
+through the licence routes of Master with the token of the device (docs/LICENSE_API.md, routes 19 to 23). The people are the ones the gateway shows: the same accounts, memberships, invitations and app_members rows.
+An invited person accepts on Master's own page (api/invite and api/accept), signs in at the door with e-mail, password and passcode, and gets a token bound to them. Made-up organisations and addresses, no network.
+The name sorts after test_hermit.py on purpose: pytest runs every module in one process on one database, and test_hermit.py seeds its demo organizations only into an empty one."""
+import http.client, json, os, sys, tempfile, threading, time, unittest, uuid
+os.environ.setdefault("HERMIT_DATA", tempfile.mkdtemp()); os.environ.setdefault("HERMIT_PORT", "0")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import auth, config, store, server, licensing as L, lic_members as M, mailout as mailer
+from http.server import ThreadingHTTPServer
+
+PW = "correct horse battery"
+ORIGIN = "http://127.0.0.1:8797"
+
+
+def passcode(secret):
+    return auth._code(secret, int(time.time()) // 30)
+
+
+class HermitMembersLicence(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.H); cls.port = cls.httpd.server_address[1]
+        threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.httpd.shutdown(); auth._fails.clear(); M._FAILS.clear(); L._HITS.clear()
+
+    def setUp(self):
+        self.keep = {k: getattr(config, k) for k in ("LICENSE", "CONTRIB_ORIGINS", "NO_2FA", "MIN_PASSWORD", "MASTER_EMAIL", "MAIL_FROM", "SMTP_HOST")}
+        self.mail_old = (L.SYNC_MAIL, mailer.OUTBOX)
+        config.LICENSE = True; config.CONTRIB_ORIGINS = {ORIGIN}; config.NO_2FA = False
+        config.MASTER_EMAIL = config.MAIL_FROM = "master@example.com"; config.SMTP_HOST = ""
+        L.SYNC_MAIL = True; mailer.OUTBOX = os.path.join(tempfile.mkdtemp(), "outbox")
+        auth._fails.clear(); M._FAILS.clear(); L._HITS.clear()
+
+    def tearDown(self):
+        for k, v in self.keep.items(): setattr(config, k, v)
+        L.SYNC_MAIL, mailer.OUTBOX = self.mail_old
+
+    # ---- helpers
+    def call(self, method, path, body=None, token=None):
+        c = http.client.HTTPConnection("127.0.0.1", self.port)
+        h = {"Content-Type": "application/json"}
+        if token: h["Authorization"] = "Bearer " + token
+        c.request(method, path, json.dumps(body) if body is not None else None, h)
+        r = c.getresponse(); data = r.read(); c.close()
+        try: data = json.loads(data)
+        except Exception: pass
+        return r.status, data
+
+    def org(self, product="hermit"):
+        with L._db(immediate=True) as c:
+            return L._new_org(c, f"Hermit Licence Test {uuid.uuid4().hex[:8]}", "US", "Main", "owner@example.com", "Ada Test", product=product)
+
+    def code_token(self, org, product="hermit"):
+        """A device opened with the organisation's licence code: nobody in particular."""
+        with L._db(immediate=True) as c: code, _ = L._make_code(c, org, max_uses=50)
+        s, d = self.call("POST", "/api/license/activate", {"code": code, "product": product}); self.assertEqual(s, 200, d); return d["token"]
+
+    def mail(self, name="ana"): return f"{name}-{uuid.uuid4().hex[:8]}@example.com"
+
+    def members(self, tok): return self.call("GET", "/api/license/members", token=tok)
+    def post(self, tok, path, body): return self.call("POST", "/api/license/members" + path, body, token=tok)
+
+    def add(self, tok, role="Collaborator", envs=("e1",), name="Ana Lee", email=None):
+        email = email or self.mail(); body = {"name": name, "email": email, "role": role}
+        if envs is not None: body["envs"] = list(envs) if isinstance(envs, tuple) else envs
+        s, d = self.post(tok, "", body); return s, d, email
+
+    def accept(self, tok, pw=PW):
+        """What the person does on Master's own page: read the invitation, then choose a password."""
+        s, d = self.call("GET", "/api/invite/" + tok); self.assertEqual(s, 200, d)
+        s, d = self.call("POST", "/api/accept", {"token": tok, "password": pw}); self.assertEqual(s, 200, d); return d
+
+    def signin(self, email, secret, pw=PW):
+        s, d = self.call("POST", "/api/license/member/signin", {"product": "hermit", "email": email, "password": pw})
+        self.assertEqual((s, d.get("step")), (200, "code"), d)
+        store.set_totp_last(email, 0)
+        return self.call("POST", "/api/license/member/signin/code", {"product": "hermit", "ticket": d["ticket"], "code": passcode(secret)})
+
+    def first_admin(self, org):
+        """The first admin comes from Master's own invitation: accepted on Master's page, signed in at the door. (email, secret, token)."""
+        email, tok = self.mail("first"), auth.new_token()
+        self.assertEqual(store.create_invite(email, org, "admin", auth.token_hash(tok)), "invited")
+        secret = self.accept(tok)["secret"]; s, d = self.signin(email, secret); self.assertEqual(s, 200, d); return email, secret, d["token"]
+
+    # ---- a device opened with a code
+    def test_the_list_add_update_invite_and_remove_work_for_a_hermit_organisation(self):
+        org = self.org(); tok = self.code_token(org)
+        s, d = self.members(tok); self.assertEqual(s, 200, d)
+        self.assertEqual((d["members"], d["can_manage"], d["can_admin"], d["you"]), ([], True, False, None))
+        s, d, email = self.add(tok, envs=["e1", "e2"]); self.assertEqual(s, 200, d)
+        self.assertEqual((d["member"]["email"], d["member"]["role"], d["member"]["status"], d["member"]["envs"]), (email, "Collaborator", "invited", ["e1", "e2"]))
+        self.assertEqual((d["existing"], d["hours"], d["passcode"]), (False, 72, True)); self.assertTrue(d["token"])
+        inv = store.read_invite(auth.token_hash(d["token"])); self.assertEqual((inv["org_id"], inv["email"], inv["role"]), (org, email, "viewer"))      # the invitation is in Master, for this organisation
+        self.assertEqual([m["email"] for m in self.members(tok)[1]["members"]], [email])
+        s, again, _ = self.add(tok, envs=["e1"], email=email); self.assertEqual(s, 200, again); self.assertNotEqual(again["token"], d["token"])      # not accepted yet: a new link, and the old one stops
+        self.assertEqual(self.call("GET", "/api/invite/" + d["token"])[0], 404); d = again; self.assertEqual([m["email"] for m in self.members(tok)[1]["members"]], [email])
+        self.assertEqual(self.post(tok, "/update", {"email": email, "envs": ["e1", "e2"]})[0], 200)
+        s, d2 = self.post(tok, "/update", {"email": email, "envs": ["e3"]}); self.assertEqual(s, 200, d2); self.assertEqual(d2["member"]["envs"], ["e3"])
+        s, d2 = self.post(tok, "/update", {"email": email, "role": "Guest", "envs": "all"}); self.assertEqual((s, d2["member"]["role"], d2["member"]["envs"]), (200, "Guest", "all"))
+        s, d3 = self.post(tok, "/invite", {"email": email}); self.assertEqual(s, 200, d3); self.assertNotEqual(d3["token"], d["token"])
+        self.assertEqual(self.call("GET", "/api/invite/" + d["token"])[0], 404)                                       # the old link stopped
+        self.assertEqual(self.call("GET", "/api/invite/" + d3["token"])[0], 200)
+        s, d4 = self.post(tok, "/remove", {"email": email}); self.assertEqual((s, d4), (200, {"ok": True}))
+        self.assertEqual(self.members(tok)[1]["members"], []); self.assertIsNone(store.read_invite(auth.token_hash(d3["token"])))
+
+    def test_a_hermit_person_needs_an_environment_and_the_ids_are_checked(self):
+        org = self.org(); tok = self.code_token(org)
+        for envs in (None, [], "", "everything", ["bad id"], [1], ["x" * 65], ["e%d" % i for i in range(51)]):
+            s, d, _ = self.add(tok, envs=envs); self.assertEqual((s, d.get("code")), (400, "bad_envs"), envs)
+        self.assertEqual(self.members(tok)[1]["members"], [])
+        s, d, email = self.add(tok, "Guest", "all"); self.assertEqual((s, d["member"]["envs"]), (200, "all"))
+        s, d, email2 = self.add(tok, "Guest", ["e1", "e1", "e2"]); self.assertEqual((s, d["member"]["envs"]), (200, ["e1", "e2"]))      # a repeated id is one
+        for body in ({"email": email2}, {"email": email2, "envs": []}, {"email": email2, "envs": ["bad id"]}):
+            s, d = self.post(tok, "/update", body); self.assertEqual((s, d["code"]), (400, "nothing" if "envs" not in body else "bad_envs"), body)
+
+    def test_a_device_opened_with_a_code_never_makes_or_touches_an_admin(self):
+        org = self.org(); tok = self.code_token(org)
+        s, d, _ = self.add(tok, "Admin", "all"); self.assertEqual((s, d["code"]), (403, "admins_only"))
+        admin, _, atok = self.first_admin(org)
+        s, d = self.members(tok); self.assertEqual([m["role"] for m in d["members"]], ["Admin"])
+        for path, body in (("/update", {"email": admin, "role": "Guest"}), ("/remove", {"email": admin}), ("/invite", {"email": admin})):
+            s, d = self.post(tok, path, body); self.assertEqual((s, d["code"]), (403, "admins_only"), path)
+        s, d, email = self.add(tok, "Guest"); self.assertEqual(s, 200)
+        s, d = self.post(tok, "/update", {"email": email, "role": "Admin"}); self.assertEqual((s, d["code"]), (403, "admins_only"))
+        stranger = self.mail("stranger"); store.put_owner(stranger, auth.hash_password(PW), None, is_owner=False)           # an address with an account elsewhere
+        s, d, _ = self.add(tok, email=stranger); self.assertEqual((s, d["code"]), (409, "has_account"))
+
+    def test_a_phantom_organisation_has_no_environments_and_ignores_them(self):
+        org = self.org("phantom"); tok = self.code_token(org, "phantom")
+        s, d, email = self.add(tok, envs=None); self.assertEqual((s, d["member"]["envs"]), (200, "all"))               # no envs sent: as before
+        s, d, email2 = self.add(tok, envs=["bad id"]); self.assertEqual((s, d["member"]["envs"]), (200, "all"))       # sent anyway: left out
+        s, d = self.post(tok, "/update", {"email": email, "envs": ["e1"]}); self.assertEqual((s, d["code"]), (400, "nothing"))
+
+    # ---- an invited person
+    def test_the_invited_person_accepts_signs_in_at_the_door_and_stays_a_member(self):
+        org = self.org(); tok = self.code_token(org)
+        s, d, email = self.add(tok, "Collaborator", ["e2"], "Dana Reyes"); self.assertEqual(s, 200, d)
+        got = self.accept(d["token"]); self.assertTrue(got["secret"]); self.assertEqual(got["email"], email)             # Master's own page: password, and the key for the authenticator
+        self.assertEqual(self.call("GET", "/api/invite/" + d["token"])[0], 404)                                       # the link works once
+        self.assertEqual(self.add(tok, email=email)[0], 409)                                                          # and they are a member now
+        s, d = self.call("POST", "/api/license/member/signin", {"product": "hermit", "email": email, "password": "not the password"}); self.assertEqual((s, d["code"]), (401, "bad_login"))
+        s, d = self.signin(email, got["secret"]); self.assertEqual(s, 200, d); mtok = d["token"]
+        self.assertEqual((d["org_id"], d["product"], d["you"]["role"]), (org, "hermit", "Collaborator"))
+        s, d = self.members(mtok); self.assertEqual(s, 200, d)
+        self.assertEqual((d["can_manage"], d["can_admin"], d["you"]), (False, False, email))
+        me = next(m for m in d["members"] if m["email"] == email)
+        self.assertEqual((me["name"], me["role"], me["status"], me["envs"]), ("Dana Reyes", "Collaborator", "active", ["e2"]))
+        self.assertTrue(me["last_active"])                                                                            # the Members page shows that they signed in
+        s, d = self.post(mtok, "", {"name": "Eve Hacker", "email": self.mail("eve"), "role": "Guest", "envs": "all"}); self.assertEqual((s, d["code"]), (403, "admins_only"))
+        s, d = self.post(tok, "/remove", {"email": email}); self.assertEqual(s, 200, d)
+        self.assertEqual((self.members(mtok)[0], self.call("GET", "/api/license/status", token=mtok)[0]), (401, 401))   # their device stopped at once
+        self.assertEqual(self.call("POST", "/api/license/member/signin", {"product": "hermit", "email": email, "password": PW})[0], 401)      # and the account went with them
+
+    def test_an_admin_person_manages_everybody_and_the_last_admin_stays(self):
+        org = self.org(); admin, secret, atok = self.first_admin(org)
+        s, d = self.members(atok); self.assertEqual((s, d["can_manage"], d["can_admin"], d["you"]), (200, True, True, admin))
+        s, d, lee = self.add(atok, "Admin", None, "Lee Nakamura"); self.assertEqual((s, d["member"]["role"], d["member"]["envs"]), (200, "Admin", "all"))     # an Admin opens every environment: no list needed
+        ltok = d["token"]
+        s, d = self.post(atok, "/update", {"email": lee, "role": "Collaborator", "envs": ["e1"]}); self.assertEqual((s, d["member"]["role"], d["member"]["envs"]), (200, "Collaborator", ["e1"]))
+        s, d = self.post(atok, "/update", {"email": admin, "role": "Guest", "envs": ["e1"]}); self.assertEqual(s, 400, d)                                       # the only admin cannot leave
+        s, d = self.post(atok, "/remove", {"email": admin}); self.assertEqual(s, 400, d)
+        s, d = self.post(atok, "/update", {"email": lee, "role": "Admin"}); self.assertEqual((s, d["member"]["envs"]), (200, "all"))
+        s, d = self.post(atok, "/remove", {"email": admin}); self.assertEqual((s, d["code"]), (400, "bad"))                                                     # Lee has not accepted yet: the admin is still the only one
+        self.accept(ltok)
+        s, d = self.post(atok, "/remove", {"email": admin}); self.assertEqual(s, 200, d)                                                                         # Lee has joined as the second admin: the first can leave
+        self.assertEqual(self.members(atok)[0], 401)
+
+    def test_a_locked_licence_changes_nothing_and_a_foreign_route_is_not_found(self):
+        org = self.org(); tok = self.code_token(org)
+        with L._db(immediate=True) as c: c.execute("UPDATE licenses SET suspended=1 WHERE org_id=?", (org,))
+        self.assertEqual(self.members(tok)[0], 403); self.assertEqual(self.add(tok)[0], 403)
+        self.assertEqual(self.members("not-a-token-not-a-token-1234")[0], 401)
+        self.assertEqual(self.call("POST", "/api/license/members/other", {}, token=self.code_token(self.org()))[0], 404)
+
+
+if __name__ == "__main__":
+    unittest.main()
