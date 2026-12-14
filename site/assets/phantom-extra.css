@@ -61,3 +61,7 @@ body.phantom .tab[aria-selected=true]{background:linear-gradient(180deg,#8CE85A,
 #phx-main{background:linear-gradient(180deg,#242E22 0%,#1B2419 100%)}
 #signals{background:linear-gradient(180deg,#1B2419 0%,#242E22 100%)}
 #phx-main{position:relative;z-index:1}
+/* hero: community picture instead of the logo */
+.ph-hero .ph-art.ph-com{flex:0 0 min(52%,620px)}
+.ph-hero .ph-art.ph-com img{max-width:620px;filter:none;mix-blend-mode:lighten;-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent 100%);mask-image:radial-gradient(closest-side,#000 72%,transparent 100%)}
+@media(max-width:980px){.ph-hero .ph-art.ph-com{width:100%;flex:none}.ph-hero .ph-art.ph-com img{max-width:480px}}
