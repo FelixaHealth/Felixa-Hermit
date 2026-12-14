@@ -1424,3 +1424,10 @@ body.phantom .price.best::before{top:12px;left:auto;right:16px}
 #globe:hover .orb video.fxg{transform:scale(1.08)}
 @media(max-width:560px){#globe .orb,#globe .orb video.fxg{width:72px;height:72px}}
 @media(max-width:420px){#globe .orb,#globe .orb video.fxg{width:62px;height:62px}}
+
+/* the app cards in the footer: small, one line, no description */
+.foot .fdl{flex-wrap:nowrap;gap:10px;margin-top:22px}
+.foot a.fd{gap:10px;padding:7px 14px 7px 9px;border-radius:12px;white-space:nowrap}
+.fd img{width:36px;max-height:36px}
+.fd span{gap:0}.fd b{font-size:15px;font-weight:600}.fd i{display:none}
+@media(max-width:700px){.foot .fdl{flex-direction:row;flex-wrap:wrap}.foot a.fd{width:auto}}
