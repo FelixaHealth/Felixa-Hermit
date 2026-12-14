@@ -16,6 +16,9 @@
   function fit() { sec.style.setProperty("--nav-h", Math.round(stage.getBoundingClientRect().top + window.pageYOffset) + "px"); }
   function place() {
     fit();
+    if (kind === "m" && pt) { var W0 = stage.clientWidth, H0 = stage.clientHeight, cw = Math.min(1.35 * W0, H0 * 540 / 906), ch = cw * 906 / 540;
+      pt.cv.style.cssText = "position:absolute;z-index:1;width:" + cw + "px;height:" + ch + "px;left:" + (W0 - cw) / 2 + "px;top:" + (H0 - ch) / 2 + "px";
+      go.style.left = ((W0 - cw) / 2 + cw * 0.302) + "px"; go.style.top = ((H0 - ch) / 2 + ch * 0.784) + "px"; go.style.width = cw * 0.396 + "px"; go.style.height = ch * 0.064 + "px"; return; }
     var v = V[kind]; if (!v) return; var W = stage.clientWidth, H = stage.clientHeight;
     if (kind === "m") { v.fit = "contain"; sec.setAttribute("data-fit", v.fit); }   /* wide stage (tablet upright): show the whole picture, no cropping */
     var s = v.fit === "cover" ? Math.max(W / v.w, H / v.h) : Math.min(W / v.w, H / v.h), w = v.w * s, h = v.h * s, ox = (W - w) / 2, oy = (H - h) / 2;
@@ -23,8 +26,29 @@
     go.style.left = (cx - bw / 2) + "px"; go.style.top = (cy - bh / 2) + "px"; go.style.width = bw + "px"; go.style.height = bh + "px";
   }
   function src(name) { return "/assets/phantom-" + name + "-" + kind + ".mp4"; }
+  /* upright screens: the app's own portrait layout, drawn live (assets/phantom-welcome-portrait.js); nothing is cropped */
+  var pt = null;
+  function portraitOn() {
+    if (!window.PhantomPortrait) return false;
+    if (!pt) {
+      var cv = document.createElement("canvas"), fr = document.createElement("video"), im = function (n) { var i = new Image(); i.src = "/assets/phantom-welcome-" + n + ".png"; return i; };
+      fr.muted = true; fr.loop = true; fr.playsInline = true; fr.setAttribute("playsinline", ""); fr.setAttribute("muted", ""); fr.preload = "auto"; fr.src = "/assets/phantom-welcome-frog.mp4";
+      cv.setAttribute("aria-hidden", "true"); stage.appendChild(cv);
+      pt = { cv: cv, frog: fr, matte: im("matte"), copy: im("copy"), ui: im("ui") };
+    }
+    pt.cv.hidden = false; return true;
+  }
+  function portraitOff() { if (pt) { window.PhantomPortrait.stop(); pt.cv.hidden = true; } }
   function setup() {
     var k = pick(); if (k === kind) { place(); return; }
+    if (k === "m" && portraitOn()) {
+      kind = k; sec.setAttribute("data-kind", "m"); sec.setAttribute("data-fit", "contain");
+      vin.pause(); vin.hidden = true; vloop.pause(); vloop.hidden = true; stage.style.backgroundImage = "none";
+      go.classList.toggle("on", still);
+      var run = function () { place(); window.PhantomPortrait.start({ canvas: pt.cv, frog: pt.frog, matte: pt.matte, copy: pt.copy, ui: pt.ui, start: { set hidden(h) { go.classList.toggle("on", !h); } } }, { still: still }); };
+      run(); return;
+    }
+    portraitOff();
     kind = k; sec.setAttribute("data-kind", k); sec.setAttribute("data-fit", V[k].fit);
     var poster = "/assets/phantom-intro-poster-" + k + ".webp"; vin.poster = poster; vloop.removeAttribute("poster");
     stage.style.backgroundImage = "url(" + poster + ")";                      /* the still picture shows at once and behind the video */
