@@ -5427,26 +5427,25 @@ const FOROWS={};
  const envs=()=>(window.ENVAPI?ENVAPI.list():[{uid:'e1',name:'Environment'}]), curEnv=()=>window.ENVAPI?ENVAPI.cur():'e1';
  const envName=u=>{ const e=envs().find(x=>x.uid===u); return e?e.name:null; };
  let editing=null, adding=false, draft=null, invite=null;   /* editing: the e-mail of the person whose environments are open. invite: {email,link,existing,pass,hours} of the message on show */
- /* Two ways to the same people. On the address of the sign-in gateway the browser's cookie opens /api/gate/members. A copy opened with a code or a sign-in (the Hermit door, an installed copy) has no gateway: there the token of this device (hermit.license) opens /api/license/members in Felixa Master, which keeps the same accounts, memberships and invitations. VIA: the way that answered last.
-    Both answer a refusal with { code, message }; Master's { error, code } is read the same way. The invitation page is Master's own (accept.html), so a link made here works in every copy. */
- const send=async(url,method,body,token)=>{ try{ const h={'Content-Type':'application/json'}, o={method,headers:h,credentials:token?'omit':'same-origin',cache:'no-store'}; if(token){ h.Authorization='Bearer '+token; o.referrerPolicy='no-referrer'; } if(body) o.body=JSON.stringify(body); const r=await fetch(url,o); let j=null; try{ j=await r.json(); }catch(e){} return {ok:r.ok&&!!j&&typeof j==='object',status:r.status,json:j}; }catch(e){ return {ok:false,status:0,json:null}; } };
- let VIA=null;
- /* the address and the token are read from what the door or the licence window kept (hermit.license), not through HermitLicense: that layer is defined further down this page and decides after the page is up */
- const lic=()=>{ try{ const s=JSON.parse(localStorage.getItem('hermit.license')||'null'), u=new URL(String(s&&s.master||'')); if(!s||typeof s.token!=='string'||!s.token||u.username||u.password||!(u.protocol==='https:'||(u.protocol==='http:'&&(u.hostname==='127.0.0.1'||u.hostname==='localhost')))) return null; return {master:u.origin+u.pathname.replace(/\/+$/,''),token:s.token}; }catch(e){ return null; } };
- const viaGate=(method,path,body)=>send('/api/gate/members'+path,method,body);
- const viaMaster=async(method,path,body)=>{ const L=lic(); if(!L) return {ok:false,status:0,json:null}; const r=await send(L.master+'/api/license/members'+path,method,body,L.token), j=r.json;
-  if(j&&typeof j==='object'){ if(j.error&&!j.message) j.message=j.error; if(j.token&&!j.link) j.link=L.master+'/accept.html?token='+encodeURIComponent(j.token)+'&app=hermit'; }
-  return r; };
- const api=(method,path,body)=>VIA==='master'?viaMaster(method,path,body):viaGate(method,path,body);
- const why=r=>(r.json&&r.json.message)||'That did not work. Try again.';
+ /* Two ways to the same people. On the address of the sign-in gateway the browser's cookie opens /api/gate/members. A copy opened with a code or a sign-in
+    (the Hermit door, an installed copy) has no gateway: there the token of this device, kept by the licence layer further down, opens /api/license/members in Felixa Master,
+    which keeps the same accounts, memberships and invitations. Both answer a refusal with { code, message }; Master's { error, code } is read the same way. */
+ const apiGate=async(method,path,body)=>{ try{ const r=await fetch('/api/gate/members'+path,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,credentials:'same-origin',cache:'no-store'}); let j=null; try{ j=await r.json(); }catch(e){} return {ok:r.ok&&!!j&&typeof j==='object',status:r.status,json:j}; }catch(e){ return {ok:false,status:0,json:null}; } };
+ let VIA='';   /* '' until known; 'lic': an installed copy has no gateway, so the people are read and changed through the licence of the device (the same answers) */
+ /* the address Master was reached at, as the door or the licence window kept it (hermit.license); only the invitation link needs it */
+ const masterBase=()=>{ try{ const s=JSON.parse(localStorage.getItem('hermit.license')||'null'), u=new URL(String(s&&s.master||'')); if(u.username||u.password||!(u.protocol==='https:'||(u.protocol==='http:'&&(u.hostname==='127.0.0.1'||u.hostname==='localhost')))) return ''; return u.origin+u.pathname.replace(/\/+$/,''); }catch(e){ return ''; } };
+ const apiLic=async(method,path,body)=>{ const L=window.HermitLicense; if(!(L&&L.members&&L.signedIn())) return {ok:false,status:0,json:null}; const r=await L.members(method,path,body), j=r&&r.json;
+  if(j&&typeof j==='object'&&j.token&&!j.link){ const b=masterBase(); if(b) j.link=b+'/accept.html?token='+encodeURIComponent(j.token)+'&app=hermit'; }   /* the invitation page is Master's own (accept.html), so a link made here works in every copy */
+  return {ok:!!(r&&r.ok)&&!!j&&typeof j==='object',status:r.status,json:j}; };
+ const api=async(method,path,body)=>{ if(VIA==='lic') return apiLic(method,path,body); const g=await apiGate(method,path,body); if(g.json&&g.status!==404) return g;
+  const l=await apiLic(method,path,body); if(l.status!==0){ VIA='lic'; return l; } return g; };
+ const why=r=>(r.json&&(r.json.message||r.json.error))||'That did not work. Try again.';
  const person=s=>({n:s.name||s.email,email:s.email,role:s.role,envs:s.envs==='all'?'all':(Array.isArray(s.envs)?s.envs:[]),status:s.status,last:s.last_active,until:s.expires});
  async function load(quiet){ if(quiet&&(editing||adding||list.querySelector('.rwp'))) return;   /* a refresh in the background never closes what the admin is in the middle of */
-  const my=++SEQ; let r=null, via='gate'; if(VIA!=='master') r=await viaGate('GET','');
-  if(!(r&&r.ok&&Array.isArray(r.json.members))&&lic()){ const m=await viaMaster('GET',''); if(!r||(m.ok&&Array.isArray(m.json.members))){ r=m; via='master'; } }   /* no gateway answered: Felixa Master, with the token of this device */
-  if(my!==SEQ) return;
-  if(r.ok&&Array.isArray(r.json.members)){ VIA=via; MEM=r.json.members.map(person); LIVE=true; CAN=!!r.json.can_manage; ADM=!!r.json.can_admin; YOU=r.json.you||null; }
+  const my=++SEQ, r=await api('GET',''); if(my!==SEQ) return;
+  if(r.ok&&Array.isArray(r.json.members)){ MEM=r.json.members.map(person); LIVE=true; CAN=!!r.json.can_manage; ADM=!!r.json.can_admin; YOU=r.json.you||null; }
   else if(LIVE&&(r.status===0||r.status>=500)){ return; }   /* a hiccup: what is on the page stays */
-  else{ VIA=null; MEM=[]; LIVE=false; CAN=false; ADM=false; YOU=null; }
+  else{ MEM=[]; LIVE=false; CAN=false; ADM=false; YOU=null; }
   READY=true; render(); }
  const ago=t=>{ const s=Math.max(0,Date.now()/1000-t); return s<90?'just now':s<5400?Math.round(s/60)+' min ago':s<129600?Math.round(s/3600)+' hours ago':s<2592000?Math.round(s/86400)+' days ago':'on '+new Date(t*1000).toLocaleDateString(); };
  const when=t=>new Date(t*1000).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -5483,7 +5482,7 @@ const FOROWS={};
  async function reinvite(m){ const r=await api('POST','/invite',{email:m.email}); if(!r.ok){ say(why(r)); await load(); return; } const j=r.json; invite={email:m.email,link:j.link||null,existing:!!j.existing,pass:j.passcode!==false,hours:j.hours||72}; await load(); }
 
  /* the invitation: the page cannot send email, so it writes the message and opens the owner's own email app with it ready (or copies it) */
- const signIn=()=>VIA==='master'?location.origin+location.pathname.replace(/[^\/]*$/,''):location.origin+'/login.html#account';   /* the sign-in page of the gateway, or the door of this copy */
+ const signIn=()=>VIA==='lic'?location.origin+location.pathname.replace(/[^\/]*$/,''):location.origin+'/login.html#account';   /* the sign-in page of the gateway, or the door of this copy */
  const linkOf=iv=>/^https?:\/\//.test(iv.link)?iv.link:location.origin+iv.link;
  const wsName=()=>((document.getElementById('ov-h1')||{}).textContent||'the').trim();
  const article=r=>/^[aeiou]/i.test(r)?'an '+r:'a '+r;
@@ -5517,6 +5516,7 @@ const FOROWS={};
  setTimeout(()=>{ if(window.ENVAPI) ENVAPI.on(()=>render()); render(); },0);
  (function(){ const _s=show; show=function(id){ const r=_s.apply(this,arguments); if(id==='overview') load(true); return r; }; })();   /* the list is read again whenever the Overview opens, and when the tab comes back */
  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) load(true); });
+ window.addEventListener('hermit-license-change',()=>{ if(!LIVE) load(true); }); setTimeout(()=>{ if(!LIVE) load(true); },3000);   /* an installed copy: the licence of the device is known a moment after the page */
 })();
 /* Environments of the workplace: one card each, with Open, Edit and Remove, and + Add environment. The data and the actions come from ENVAPI (the environment script). */
 (function(){
@@ -11562,7 +11562,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   setTimeout(function(){ try{ if(window.ENVAPI&&ENVAPI.on) ENVAPI.on(wpSoon); }catch(e){} wpSoon(); },6000);
   setInterval(wpTick,10*60*1000);
 
-  window.HermitLicense={signedIn:function(){ return decided&&enabled&&!!st().token; },signOut:function(){ forget(); clearTimeout(tmr); if(lockD) closeD(lockD); try{ sessionStorage.setItem('hermit-welcomed','1'); }catch(e){} location.replace(new URL('./',location.href).href); }   /* logged out: back to the sign-in page of the loader */,setup:function(){ if(lockD) return; openSetup('choose'); },paid:function(){ if(!(decided&&enabled)) return true; var x=st().status; return !!(x&&x.state==='active'); },on:function(){ return decided&&enabled; },reader:readerKey,claudeBlocked:claudeBlocked,feat:featOn,features:featAll,refuseOption:function(){ toast(FMSG); },gate:function(){ return !decided||enabled; },use:use,reasonText:why,openSettings:openSettings,openDanger:openDanger,masterReady:function(){ return ready.then(function(){ return master||null; }); },status:function(){ var s=st(); return s.status||null; },check:fetchStatus,keys:function(method,path,body){ var s=st(); return s.token?api(method,'keys'+path,body,s.token):Promise.resolve({status:401,ok:false,json:null}); },products:function(method,path,body){ var s=st(); return s.token?api(method,'products'+path,body,s.token):Promise.resolve({status:401,ok:false,json:null}); }};
+  window.HermitLicense={signedIn:function(){ return decided&&enabled&&!!st().token; },signOut:function(){ forget(); clearTimeout(tmr); if(lockD) closeD(lockD); try{ sessionStorage.setItem('hermit-welcomed','1'); }catch(e){} location.replace(new URL('./',location.href).href); }   /* logged out: back to the sign-in page of the loader */,setup:function(){ if(lockD) return; openSetup('choose'); },paid:function(){ if(!(decided&&enabled)) return true; var x=st().status; return !!(x&&x.state==='active'); },on:function(){ return decided&&enabled; },reader:readerKey,claudeBlocked:claudeBlocked,feat:featOn,features:featAll,refuseOption:function(){ toast(FMSG); },gate:function(){ return !decided||enabled; },use:use,reasonText:why,openSettings:openSettings,openDanger:openDanger,masterReady:function(){ return ready.then(function(){ return master||null; }); },status:function(){ var s=st(); return s.status||null; },check:fetchStatus,keys:function(method,path,body){ var s=st(); return s.token?api(method,'keys'+path,body,s.token):Promise.resolve({status:401,ok:false,json:null}); },members:function(method,path,body){ var s=st(); return s.token?api(method,'members'+path,body,s.token):Promise.resolve({status:401,ok:false,json:null}); },products:function(method,path,body){ var s=st(); return s.token?api(method,'products'+path,body,s.token):Promise.resolve({status:401,ok:false,json:null}); }};
   if(!/^https?:$/.test(location.protocol)&&!lsGet(KEYM)&&!document.querySelector('meta[name="hermit-master"][content]:not([content=""])')){ var q0=null; try{ q0=new URL(location.href).searchParams.get('master'); }catch(e){} if(q0===null) decide(false); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
 })();

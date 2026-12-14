@@ -26,3 +26,6 @@ form>button.lnk{margin:6px auto 0}
 #msg.ok{color:#b8f0c8}
 [hidden]{display:none!important}
 #inst{margin-top:16px}#inst p{margin:6px 0 0;color:#A69A84;font-size:13px}
+
+/* Felixa Infinity: the animated logo */
+video.logo.sil{width:220px;max-width:70vw;height:auto;aspect-ratio:1/1;object-fit:contain;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(to right,transparent,#000 11%,#000 89%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 11%,#000 89%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);mask-composite:intersect}

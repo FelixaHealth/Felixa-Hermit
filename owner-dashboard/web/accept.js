@@ -1,8 +1,8 @@
 const $ = id => document.getElementById(id);
 const token = new URLSearchParams(location.search).get('token') || '';
 /* A link from the Hermit app's Members page (app=hermit) shows Hermit and ends at its sign-in page; Master's own link (no app) stays as it was. */
-const APP = {hermit: ['Hermit', 'hermit-logo.png', 'https://www.felixahealth.com/hermit/app/']}[new URLSearchParams(location.search).get('app')];
-if (APP) { $('logo').src = APP[1]; $('logo').alt = 'Felixa ' + APP[0]; $('title').textContent = 'Join Felixa ' + APP[0]; document.title = 'Join · Felixa ' + APP[0]; $('signin').href = APP[2]; $('signin').textContent = 'Go to ' + APP[0] + ' sign in'; }
+const APP = {hermit: ['Hermit', 'https://www.felixahealth.com/hermit/app/']}[new URLSearchParams(location.search).get('app')];
+if (APP) { $('logo').setAttribute('aria-label', 'Felixa ' + APP[0]); $('title').textContent = 'Join Felixa ' + APP[0]; document.title = 'Join · Felixa ' + APP[0]; $('signin').href = APP[1]; $('signin').textContent = 'Go to ' + APP[0] + ' sign in'; }
 const fail = m => { $('err').textContent = m; $('err').hidden = false; };
 async function post(url, body) {
   const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body), credentials: 'same-origin'});

@@ -15,7 +15,7 @@ MCOOKIE = "hg_member"          # a person who signed in with an account instead 
 MAX_MEMBERS = 200
 LIFE = max(30 * 86400, min(config.SESSION_HOURS * 3600, 400 * 86400))        # the same length as Master's sign-in (HERMIT_SESSION_HOURS), 30 days at least
 MAX_BODY = 100 * 1024 * 1024
-GATE_FILES = {"/hermit-logo.png": ("hermit-logo.png", "image/png"), "/login.html": ("gate-login.html", "text/html"), "/gate-login.js": ("gate-login.js", "text/javascript"), "/gate-login.css": ("gate-login.css", "text/css"),
+GATE_FILES = {"/hermit-logo.png": ("hermit-logo.png", "image/png"), "/login.html": ("gate-login.html", "text/html"), "/gate-login.js": ("gate-login.js", "text/javascript"), "/gate-login.css": ("gate-login.css", "text/css"), "/felixa-infinity.js": ("felixa-infinity.js", "text/javascript"), "/felixa-infinity-poster.webp": ("felixa-infinity-poster.webp", "image/webp"),
               "/join.html": ("gate-join.html", "text/html"), "/gate-join.js": ("gate-join.js", "text/javascript")}
 PASSKEY_ROUTES = {"/api/gate/passkey/options": "/api/passkey/login/options", "/api/gate/passkey": "/api/passkey/login",              # sign in with a passkey
                   "/api/gate/passkey/register/options": "/api/passkey/register/options", "/api/gate/passkey/register": "/api/passkey/register"}      # add one, right after typing the password

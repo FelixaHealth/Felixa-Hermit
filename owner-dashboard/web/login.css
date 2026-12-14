@@ -58,3 +58,7 @@ section#done input{width:100%}
 .frame p{text-align:center}
 .mstars{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 body.mlogin .frame{z-index:1}
+
+/* Felixa Infinity: the animated logo on every Master page that has a logo */
+video.logo.sil{width:300px;max-width:78vw;height:auto;aspect-ratio:1/1;object-fit:contain;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(to right,transparent,#000 11%,#000 89%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 11%,#000 89%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);mask-composite:intersect}
+@media(max-height:760px){video.logo.sil{width:200px}}

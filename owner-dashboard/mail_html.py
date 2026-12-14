@@ -1,11 +1,11 @@
-"""The look of the e-mails: a light page and a white card, the app's logo, a serif heading, quiet field rows and one pill button, signed Felixa with the turning Master globe. Hermit is gold, Phantom green.
+"""The look of the e-mails: a light page and a white card, the app's logo, a serif heading, quiet field rows and one pill button, signed Felixa with the animated Felixa Infinity logo. Hermit is gold, Phantom green.
 Table layout and inline styles only, so it shows the same in Gmail, Outlook and Apple Mail. Every value is escaped. The plain-text part is always sent too."""
 from __future__ import annotations
 from html import escape
 import config
 
 APPS = {"hermit": ("Felixa Hermit", "hermit-logo.png"), "phantom": ("Felixa Phantom", "phantom-logo.png")}
-# Each app keeps its own accent on a light, calm page: Hermit amber gold, Phantom green. Every mail is signed Felixa, with the turning Master globe.
+# Each app keeps its own accent on a light, calm page: Hermit amber gold, Phantom green. Every mail is signed Felixa, with the animated Felixa Infinity logo.
 THEMES = {
     "hermit": {"accent": "#B7791F", "rule": "#E9CF9A", "head": "#2B2116", "btn1": "#F4BE3A", "btn2": "#D9901A", "btn_text": "#2A1600", "btn_line": "#C98A12", "tint": "#FBF5E8"},
     "phantom": {"accent": "#15803D", "rule": "#A7DDBC", "head": "#14241B", "btn1": "#22A55A", "btn2": "#127A3A", "btn_text": "#FFFFFF", "btn_line": "#0F6B32", "tint": "#EEF8F1"},
@@ -51,7 +51,7 @@ def render(app: str, heading: str, intro: str, fields: list, button_label: str, 
 {small_row}</table></td></tr>
 <tr><td style="padding:0 40px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="border-top:1px solid {HAIR};height:1px;line-height:1px;font-size:0">&nbsp;</td></tr></table></td></tr>
 <tr><td style="padding:24px 40px 30px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
-<td valign="middle" width="56" style="width:56px;min-width:56px;padding-right:14px"><img src="{base}/felixa-globe.gif" width="56" height="56" alt="" style="display:block;width:56px;height:56px;border:0;border-radius:50%"></td>
+<td valign="middle" width="72" style="width:72px;min-width:72px;padding-right:14px"><img src="{base}/felixa-infinity.gif" width="72" height="72" alt="Felixa" style="display:block;width:72px;height:72px;border:0;border-radius:50%"></td>
 <td valign="middle"><div style="font:400 22px/1.1 {SERIF};color:{INK}">Felixa Health Inc.</div><div style="padding-top:4px;font:13px/1.4 {FONT}"><a href="https://www.felixahealth.com" style="color:{t["accent"]};text-decoration:none">www.felixahealth.com</a></div></td>
 </tr></table></td></tr>
 </table>
