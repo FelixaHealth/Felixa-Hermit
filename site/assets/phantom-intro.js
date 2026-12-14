@@ -23,7 +23,7 @@
   function setup() {
     var k = pick(); if (k === kind) { place(); return; }
     kind = k; sec.setAttribute("data-fit", V[k].fit);
-    var poster = "/assets/phantom-intro-poster-" + k + ".webp"; vin.poster = poster; vloop.poster = poster;
+    var poster = "/assets/phantom-intro-poster-" + k + ".webp"; vin.poster = poster; vloop.removeAttribute("poster");
     stage.style.backgroundImage = "url(" + poster + ")";                      /* the still picture shows at once and behind the video */
     go.classList.toggle("on", still); place(); if (still) return;                    /* the Start link works once the button is in the picture */
     started = false; vloop.removeAttribute("src"); vloop.hidden = false; vin.hidden = false;
