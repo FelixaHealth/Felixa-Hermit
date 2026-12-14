@@ -24,7 +24,7 @@ def _version():
 V = _version()
 NAV = [("privacy", "Privacy"), ("library", "Library"), ("buy", "Buy")]
 
-GLOBE = """<button id="globe" type="button" aria-label="Request access to Felixa Hermit"><span class="lab">Request access</span><span class="orb"><canvas class="g3d" width="152" height="152" aria-hidden="true"><img src="/assets/master-globe.webp" alt="" width="76" height="76"></canvas></span></button>"""
+GLOBE = """<button id="globe" type="button" aria-label="Request access to Felixa Hermit"><span class="lab">Request access</span><span class="orb"><video class="fxg" src="/assets/felixa-infinity.mp4" poster="/assets/felixa-infinity-poster.webp" autoplay muted loop playsinline disablepictureinpicture preload="metadata" aria-hidden="true" width="96" height="96"></video></span></button>"""
 
 MODAL = """<div id="rqm" role="dialog" aria-modal="true" aria-labelledby="rq-h"><div class="box"><button class="x" type="button" aria-label="Close">&times;</button>
 <h2 id="rq-h">Request access</h2>

@@ -1417,3 +1417,10 @@ body.phantom .price.best::before{top:12px;left:auto;right:16px}
 
 /* a request that is already sent: the dialog shows only its answer */
 #rqm.wait form,#rqm.wait>.box>p{display:none}
+
+/* the Request access button: the Felixa Infinity animation */
+#globe .orb{width:88px;height:88px}
+#globe .orb video.fxg{display:block;width:88px;height:88px;object-fit:contain;pointer-events:none;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(circle,#000 58%,transparent 71%);mask-image:radial-gradient(circle,#000 58%,transparent 71%);transition:transform .25s}
+#globe:hover .orb video.fxg{transform:scale(1.08)}
+@media(max-width:560px){#globe .orb,#globe .orb video.fxg{width:72px;height:72px}}
+@media(max-width:420px){#globe .orb,#globe .orb video.fxg{width:62px;height:62px}}
