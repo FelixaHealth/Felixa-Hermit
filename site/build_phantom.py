@@ -26,7 +26,7 @@ def layout(slug, title, desc, nav, body):
     canon = "/phantom/" if slug == "home" else f"/phantom/{slug}/"
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc, quote=True)}"><meta name="theme-color" content="#0f4a2e"><link rel="manifest" href="/assets/phantom.webmanifest"><link rel="apple-touch-icon" href="/assets/phantom-app-180.png">
+<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc, quote=True)}"><meta name="theme-color" content="#242E22"><link rel="manifest" href="/assets/phantom.webmanifest"><link rel="apple-touch-icon" href="/assets/phantom-app-180.png">
 <meta property="og:title" content="{html.escape(title, quote=True)}"><meta property="og:description" content="{html.escape(desc, quote=True)}"><meta property="og:type" content="website"><meta property="og:image" content="/assets/phantom-logo.png">
 <link rel="canonical" href="{canon}"><meta name="hermit-master" content=""><link rel="icon" type="image/png" href="/assets/phantom-favicon.png?v={V}"><link rel="stylesheet" href="/assets/phantom.css?v={V}"></head>
 <body class="phantom"><canvas id="bgfx" aria-hidden="true"></canvas><div class="progress" aria-hidden="true"></div>
@@ -58,7 +58,7 @@ def library():
 
 
 LAUNCHER = """<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Felixa Phantom</title><meta name="theme-color" content="#0f4a2e">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Felixa Phantom</title><meta name="theme-color" content="#242E22">
 <link rel="manifest" href="/assets/phantom.webmanifest"><link rel="apple-touch-icon" href="/assets/phantom-app-180.png"><link rel="icon" type="image/png" href="/assets/phantom-favicon.png">
 <style>html,body{height:100%;margin:0;background:#000;color:#fff;font:600 17px/1.5 system-ui,sans-serif}body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px}img{width:132px;height:132px;border-radius:28px}a{color:#9fe3b8}</style></head>
 <body><img src="/assets/phantom-app-192.png" alt="Felixa Phantom" width="132" height="132"><p>Felixa Phantom opens here once it is switched on.</p><p>Please try again a little later, or write to the Felixa team.</p></body></html>

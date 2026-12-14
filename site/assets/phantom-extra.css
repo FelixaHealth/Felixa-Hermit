@@ -1,7 +1,7 @@
 
 /* Felixa Phantom: green on near-black, appended to the Hermit stylesheet after its gold was recoloured */
-:root{--bg:#0A0E0B;--bg2:#0F1511;--card:#121A14;--card2:#18221B;--line:#25322A}
-body.phantom{background:#0A0E0B}
+:root{--bg:#242E22;--bg2:#2B3629;--card:#2F3B2D;--card2:#364433;--line:#435340}
+body.phantom{background:#242E22}
 .brand .bcr{width:auto!important;height:56px}@media(min-width:861px){.brand .bcr{height:64px}.brand .bwi{height:50px}}
 .nav a.l.open,.nav a.l.open:hover{background:linear-gradient(180deg,#B9F27C 0%,#7BDC4A 48%,#4DBB2B 100%)!important;color:#0A1A06!important;box-shadow:0 8px 22px -8px rgba(77,187,43,.7),inset 0 1px 0 rgba(255,255,255,.45)!important;border:0}
 .ph-hero{display:flex;align-items:center;gap:48px;padding-top:64px;padding-bottom:24px}
