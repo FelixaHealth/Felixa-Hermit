@@ -43,3 +43,10 @@ body.phantom .nav{background:rgba(36,46,34,.9);border-bottom-color:rgba(255,200,
 body.phantom .sp{background:var(--bg2);border-color:var(--line)}
 body.phantom .sp-c,body.phantom .sp-acc,body.phantom .sp-pv{background:var(--card);border-color:var(--line)}
 body.phantom .sp-t span{border-color:var(--line)}
+
+/* the Privacy and Security cards in Phantom green */
+body.phantom .pv{background:var(--bg2);border-color:rgba(123,220,74,.28)}
+body.phantom .pv svg{stroke:#7BDC4A}body.phantom .pv-sh rect{fill:#7BDC4A;stroke:none}
+body.phantom .pv-h em{color:#7BDC4A}
+body.phantom .pv-f>div{border-color:rgba(123,220,74,.3);background:linear-gradient(160deg,var(--card),var(--bg))}
+@media(max-width:899px){body.phantom .pv-f>div{border-color:rgba(123,220,74,.3);background:linear-gradient(160deg,var(--card),var(--bg))}}
