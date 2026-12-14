@@ -168,6 +168,57 @@ class HermitMembersLicence(unittest.TestCase):
         s, d = self.post(atok, "/remove", {"email": admin}); self.assertEqual(s, 200, d)                                                                         # Lee has joined as the second admin: the first can leave
         self.assertEqual(self.members(atok)[0], 401)
 
+    # ---- the owner of this Master, signed in at the door with e-mail and password
+    def owner(self, product="hermit"):
+        """The owner of this Master: an account with the owner right, no authenticator (the password is the only step) and no organisation as a member. At the door they enter the owner's own organisation
+        with a device named for them. (email, organisation, token)."""
+        email = self.mail("boss"); store.put_owner(email, auth.hash_password(PW), None, is_owner=True)
+        s, d = self.call("POST", "/api/license/member/signin", {"product": product, "email": email, "password": PW})
+        self.assertEqual(s, 200, d); self.assertEqual((d["product"], d["you"]["email"], d["you"]["role"]), (product, email, "Admin")); self.assertFalse(store.is_member(d["org_id"], email))
+        return email, d["org_id"], d["token"]
+
+    def tidy(self, org, *emails):
+        """Takes the people a test added out of the owner's own organisation again: every test of the process shares it."""
+        for e in emails:
+            try: store.app_member_remove(org, e)
+            except (LookupError, ValueError): pass
+
+    def test_the_owner_signed_in_with_e_mail_manages_the_people_of_the_owners_own_organisation(self):
+        owner, org, tok = self.owner(); added = []; self.addCleanup(lambda: self.tidy(org, *added))
+        s, d = self.members(tok); self.assertEqual((s, d["can_manage"], d["can_admin"], d["you"]), (200, True, True, owner))
+        self.assertNotIn(owner, [m["email"] for m in d["members"]])                                                   # they manage the list without being on it
+        s, d, collab = self.add(tok, "Collaborator", ["e1", "e2"]); added.append(collab); self.assertEqual(s, 200, d)
+        self.assertEqual((d["member"]["role"], d["member"]["status"], d["member"]["envs"]), ("Collaborator", "invited", ["e1", "e2"]))
+        s, d, boss = self.add(tok, "Admin", None, "Lee Nakamura"); added.append(boss); self.assertEqual((s, d["member"]["role"], d["member"]["envs"]), (200, "Admin", "all"))      # the owner gives the Admin role, which a code never does
+        stranger = self.mail("stranger"); store.put_owner(stranger, auth.hash_password(PW), None, is_owner=False); added.append(stranger)       # an address with an account elsewhere
+        s, d, _ = self.add(tok, "Guest", "all", email=stranger); self.assertEqual((s, d["existing"], d["token"], d["member"]["status"]), (200, True, None, "active"))
+        s, d = self.post(tok, "/update", {"email": collab, "role": "Guest", "envs": "all"}); self.assertEqual((s, d["member"]["role"], d["member"]["envs"]), (200, "Guest", "all"))
+        s, d = self.post(tok, "/update", {"email": boss, "role": "Collaborator", "envs": ["e1"]}); self.assertEqual((s, d["member"]["role"], d["member"]["envs"]), (200, "Collaborator", ["e1"]))      # and changes an Admin
+        s, d = self.post(tok, "/invite", {"email": boss}); self.assertEqual(s, 200, d); self.assertTrue(d["token"])
+        for e in (collab, boss, stranger): self.assertEqual(self.post(tok, "/remove", {"email": e}), (200, {"ok": True}), e)
+        self.assertEqual({m["email"] for m in self.members(tok)[1]["members"]} & {collab, boss, stranger}, set())
+        with store.db() as c: self.assertEqual({r["actor"] for r in c.execute("SELECT actor FROM audit WHERE action='member.add' AND org_id=? AND target IN (?,?,?)", (org, collab, boss, stranger))}, {owner})       # written under their own address
+
+    def test_the_owner_signed_in_to_phantom_manages_its_people_too(self):
+        owner, org, tok = self.owner("phantom"); added = []; self.addCleanup(lambda: self.tidy(org, *added))
+        s, d = self.members(tok); self.assertEqual((s, d["can_manage"], d["can_admin"], d["you"]), (200, True, True, owner))
+        s, d, email = self.add(tok, "Admin", None); added.append(email); self.assertEqual((s, d["member"]["role"], d["member"]["envs"]), (200, "Admin", "all"))      # a Phantom organisation has no environments
+        s, d = self.post(tok, "/update", {"email": email, "role": "Guest"}); self.assertEqual((s, d["member"]["role"]), (200, "Guest"))
+        self.assertEqual(self.post(tok, "/remove", {"email": email}), (200, {"ok": True}))
+
+    def test_the_owner_right_is_for_the_owners_own_organisation_and_for_an_owner_account(self):
+        org = self.org(); owner = self.mail("boss"); store.put_owner(owner, auth.hash_password(PW), None, is_owner=True)
+        self.assertEqual(store.create_invite(owner, org, "viewer", auth.token_hash(auth.new_token())), "existing")                       # the owner is also a Guest of a customer's organisation
+        s, d = self.call("POST", "/api/license/member/signin", {"product": "hermit", "email": owner, "password": PW}); self.assertEqual((s, d["org_id"], d["you"]["role"]), (200, org, "Guest"))
+        s, ls = self.members(d["token"]); self.assertEqual((s, ls["can_manage"], ls["can_admin"], ls["you"]), (200, False, False, owner))   # there they are what Master says they are
+        s, e, _ = self.add(d["token"]); self.assertEqual((s, e["code"]), (403, "admins_only"))
+        admin, _, atok = self.first_admin(org); s, d, guest = self.add(atok, "Guest", "all"); got = self.accept(d["token"]); s, t = self.signin(guest, got["secret"]); self.assertEqual(s, 200, t)
+        with L._db(immediate=True) as c: c.execute("UPDATE lic_installs SET label=? WHERE token_hash=?", ("owner " + guest, L._thash(t["token"])))
+        s, ls = self.members(t["token"]); self.assertEqual((s, ls["can_manage"], ls["can_admin"]), (200, False, False))                  # a device named like the owner's gives a Guest nothing
+        owner2, org2, tok = self.owner(); self.assertEqual(self.members(tok)[0], 200)
+        store.put_owner(owner2, auth.hash_password(PW), None, is_owner=False)                                                           # the owner right is taken from the account
+        self.assertEqual(self.members(tok)[0], 401)
+
     def test_a_locked_licence_changes_nothing_and_a_foreign_route_is_not_found(self):
         org = self.org(); tok = self.code_token(org)
         with L._db(immediate=True) as c: c.execute("UPDATE licenses SET suspended=1 WHERE org_id=?", (org,))
