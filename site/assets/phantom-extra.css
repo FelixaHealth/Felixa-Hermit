@@ -57,3 +57,7 @@ body.phantom .pn-box{background:linear-gradient(135deg,#2B3629 0%,#243022 60%,#2
 body.phantom .pn-box .pn-sh{filter:drop-shadow(0 0 14px rgba(123,220,74,.45))}
 body.phantom .pn-box .pn-rule{background:#7BDC4A}
 body.phantom .tab[aria-selected=true]{background:linear-gradient(180deg,#8CE85A,#5CBF2E);color:#10200C}
+/* hero and signals: the page green flows into a darker shade and back */
+#phx-main{background:linear-gradient(180deg,#242E22 0%,#1B2419 100%)}
+#signals{background:linear-gradient(180deg,#1B2419 0%,#242E22 100%)}
+#phx-main{position:relative;z-index:1}
