@@ -2,7 +2,7 @@
 through the licence routes of Master with the token of the device (docs/LICENSE_API.md, routes 19 to 23). The people are the ones the gateway shows: the same accounts, memberships, invitations and app_members rows.
 An invited person accepts on Master's own page (api/invite and api/accept), signs in at the door with e-mail, password and passcode, and gets a token bound to them. Made-up organisations and addresses, no network.
 The name sorts after test_hermit.py on purpose: pytest runs every module in one process on one database, and test_hermit.py seeds its demo organizations only into an empty one."""
-import http.client, json, os, sys, tempfile, threading, time, unittest, uuid
+import http.client, json, os, sys, tempfile, threading, time, unittest, unittest.mock, uuid
 os.environ.setdefault("HERMIT_DATA", tempfile.mkdtemp()); os.environ.setdefault("HERMIT_PORT", "0")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import auth, config, store, server, licensing as L, lic_members as M, mailout as mailer
@@ -218,6 +218,52 @@ class HermitMembersLicence(unittest.TestCase):
         owner2, org2, tok = self.owner(); self.assertEqual(self.members(tok)[0], 200)
         store.put_owner(owner2, auth.hash_password(PW), None, is_owner=False)                                                           # the owner right is taken from the account
         self.assertEqual(self.members(tok)[0], 401)
+
+    def test_the_owner_cannot_add_their_own_address_and_nothing_is_made(self):
+        """The owner has no row in their own organisation and needs none. A row in their name used to turn their next sign-in into a Collaborator's, and the invitation had no link to send."""
+        for product in ("hermit", "phantom"):
+            owner, org, tok = self.owner(product); before = self.members(tok)[1]["members"]
+            s, d, _ = self.add(tok, "Collaborator", ["e1"], "Mikolaj", owner)
+            self.assertEqual((s, d["code"]), (409, "yourself"), d); self.assertIn("your own address", d["error"])
+            self.assertEqual(self.members(tok)[1]["members"], before)                                                   # no row, no invitation
+            self.assertFalse(store.is_member(org, owner))
+            with store.db() as c: self.assertIsNone(c.execute("SELECT 1 FROM invites WHERE org_id=? AND email=?", (org, owner)).fetchone())
+            s, d, _ = self.add(tok, "Collaborator", ["e1"], "Mikolaj", owner.upper()); self.assertEqual((s, d["code"]), (409, "yourself"), d)       # the address is read in lower case, as everywhere
+            s, d = self.post(tok, "/update", {"email": owner, "role": "Guest", "envs": "all"}); self.assertEqual((s, d["code"]), (404, "not_found"))     # and there is nothing of theirs to change
+
+    def test_an_address_with_a_login_is_added_at_once_without_a_token(self):
+        owner, org, tok = self.owner(); stranger = self.mail("stranger"); store.put_owner(stranger, auth.hash_password(PW), None, is_owner=False); self.addCleanup(lambda: self.tidy(org, stranger))
+        s, d, _ = self.add(tok, "Collaborator", ["e1"], "Eve Stone", stranger)
+        self.assertEqual((s, d["existing"], d["token"], d.get("link"), d["member"]["status"]), (200, True, None, None, "active"), d)       # the page says there is no link because the address has a login
+
+    def test_a_row_in_the_owners_own_name_does_not_turn_the_owner_into_a_member(self):
+        """Such a row can still be in a Master where the own address was added before it was refused: the owner stays the owner at the door, and taking the row away keeps their device."""
+        for product in ("hermit", "phantom"):
+            owner, org, tok = self.owner(product); self.addCleanup(lambda o=org, e=owner: self.tidy(o, e))
+            self.assertEqual(store.create_invite(owner, org, "viewer", auth.token_hash(auth.new_token())), "existing")
+            store.app_member_put(org, owner, "Mikolaj", "Collaborator", "all"); self.assertTrue(store.is_member(org, owner))
+            s, d = self.call("POST", "/api/license/member/signin", {"product": product, "email": owner, "password": PW}); self.assertEqual(s, 200, d)
+            self.assertEqual((d["org_id"], d["you"]["role"]), (org, "Admin"))                                           # not Collaborator
+            with L._db() as c: self.assertEqual(c.execute("SELECT label FROM lic_installs WHERE token_hash=?", (L._thash(d["token"]),)).fetchone()["label"], "owner " + owner)
+            mine = d["token"]; s, ls = self.members(mine); self.assertEqual((s, ls["can_manage"], ls["can_admin"], ls["you"]), (200, True, True, owner))
+            with L._db(immediate=True) as c:                                                                           # a device of theirs that signed in as a member (before this was fixed)
+                old = L._new_token(c, org, "member " + owner); c.execute("UPDATE lic_installs SET member=? WHERE token_hash=?", (owner, L._thash(old)))
+            self.assertEqual(self.members(old)[0], 200)
+            self.assertEqual(self.post(mine, "/remove", {"email": owner}), (200, {"ok": True}))
+            self.assertEqual(self.members(old)[0], 401)                                                                 # the member device stops at once
+            s, ls = self.members(mine); self.assertEqual((s, ls["can_manage"], ls["can_admin"]), (200, True, True))      # the owner's own device stays
+            self.assertNotIn(owner, [m["email"] for m in ls["members"]])
+            s, d = self.call("POST", "/api/license/member/signin", {"product": product, "email": owner, "password": PW}); self.assertEqual((s, d["you"]["role"]), (200, "Admin"))
+
+    def test_an_owner_who_belongs_only_to_a_customers_organisation_still_enters_it_and_nothing_is_made(self):
+        org = self.org(); owner = self.mail("boss"); store.put_owner(owner, auth.hash_password(PW), None, is_owner=True)
+        self.assertEqual(store.create_invite(owner, org, "viewer", auth.token_hash(auth.new_token())), "existing")
+        with L._db() as c: before = c.execute("SELECT COUNT(*) n FROM orgs").fetchone()["n"]
+        s, d = self.call("POST", "/api/license/member/signin", {"product": "hermit", "email": owner, "password": PW}); self.assertEqual((s, d["org_id"], d["you"]["role"]), (200, org, "Guest"), d)
+        with L._db() as c: self.assertEqual(c.execute("SELECT COUNT(*) n FROM orgs").fetchone()["n"], before)         # looking for the owner's own organisation made none
+        with unittest.mock.patch.object(L, "OWNER_ORG", "No such owner organisation"):
+            self.assertIsNone(L._find_owner_org("hermit"))
+        with L._db() as c: self.assertEqual(c.execute("SELECT COUNT(*) n FROM orgs").fetchone()["n"], before)
 
     def test_a_locked_licence_changes_nothing_and_a_foreign_route_is_not_found(self):
         org = self.org(); tok = self.code_token(org)

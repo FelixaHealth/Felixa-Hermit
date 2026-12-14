@@ -179,18 +179,17 @@ def setup(h) -> None:
 
 def _finish(h, email: str, prod: str) -> None:
     """The person is who they say they are. They enter the first organisation of this product they belong to (lowest id), with a device token bound to them and the answer `activate` gives.
-    The owner of this Master, who belongs to no customer organisation, enters the owner's own organisation of the product (the one the owner code opens), with full access.
+    The owner of this Master enters the owner's own organisation of the product (the one the owner code opens), with full access: when they belong to no customer organisation, and also when a row of the Members list names them in the owner's own organisation (they stay the owner there, never a Collaborator).
     A locked organisation still answers, with its state, so the app can show the reason."""
     mine = store.all_memberships(email)
     with L._db() as c:
         ids = sorted(r["org_id"] for r in c.execute("SELECT org_id FROM licenses WHERE product=?", (prod,)) if r["org_id"] in mine)
+    acct = store.get_owner(email)
     owner_org = None
-    if not ids:
-        acct = store.get_owner(email)
-        if acct and acct["is_owner"]:
-            owner_org = L._owner_org(prod)                                          # before the transaction: it may make the organisation (store.create_org opens its own connection)
-        else:
-            return _err(h, 403, "no_org", "This account has no organisation here. Ask your admin.")
+    if acct and acct["is_owner"] and (not ids or L._find_owner_org(prod) in ids):
+        owner_org = L._owner_org(prod)                                              # before the transaction: it may make the organisation (store.create_org opens its own connection)
+    elif not ids:
+        return _err(h, 403, "no_org", "This account has no organisation here. Ask your admin.")
     org = owner_org or ids[0]
     with L._db(immediate=True) as c:
         if owner_org:
@@ -325,6 +324,8 @@ def members(h, method: str, p: str) -> None:
             return _err(h, 400, "bad_envs", "Pick at least one environment.")
         if store.is_member(org, email):
             return _err(h, 409, "already", "That person is already a member.")
+        if email == actor:                                                      # only the owner gets here (they are no member of their own organisation): a row in their own name would be of no use to them, and the invitation has nothing to send
+            return _err(h, 409, "yourself", "That is your own address, and as the owner you already have full access. Add the address of the person who should join.")
         if not boss and store.get_owner(email):
             return _err(h, 409, "has_account", "That e-mail address already has an account. An admin has to add them.")
         if len(store.app_members(org)) >= MAX_MEMBERS:
@@ -347,8 +348,8 @@ def members(h, method: str, p: str) -> None:
             return _err(h, 404, "not_found", "There is no such member.")
         except ValueError as e:
             return _err(h, 400, "bad", str(e))
-        with L._db(immediate=True) as c:                                        # their devices stop at once (licensing._install would stop them at the next call anyway)
-            c.execute("UPDATE lic_installs SET revoked_at=? WHERE org_id=? AND member=? AND revoked_at IS NULL", (L._now(), org, email))
+        with L._db(immediate=True) as c:                                        # their devices stop at once (licensing._install would stop them at the next call anyway); the devices of the owner of this Master, who is no member there, stay
+            c.execute("UPDATE lic_installs SET revoked_at=? WHERE org_id=? AND member=? AND revoked_at IS NULL AND COALESCE(label, '') NOT LIKE 'owner %'", (L._now(), org, email))
         store.audit(by, "member.remove", org, email)
         return L._reply(h, 200, {"ok": True})
     if p == "/api/license/members/invite":                                      # a new link for somebody who has not accepted: the old one stops working

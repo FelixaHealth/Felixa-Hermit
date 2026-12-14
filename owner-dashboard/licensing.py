@@ -634,14 +634,23 @@ def _is_owner_code(code: str) -> bool:
     return bool(o) and hmac.compare_digest(code.encode(), o.encode())          # bytes: a typed character outside ASCII must give "not valid", not an error
 
 
+def _owner_org_name(product: str) -> str:
+    return OWNER_ORG if product == "hermit" else f"{OWNER_ORG} {config.PRODUCTS[product]['name'].split()[-1]}"
+
+
+def _find_owner_org(product: str = "hermit"):
+    """The oldest organisation named Master (Master Phantom for Felixa Phantom), or None when there is none yet. Makes nothing."""
+    name = _owner_org_name(product).lower()
+    with _db() as c:
+        r = c.execute("SELECT id FROM orgs WHERE lower(name)=? OR id=? ORDER BY created, id LIMIT 1", (name, name)).fetchone()
+    return r["id"] if r else None
+
+
 def _owner_org(product: str = "hermit") -> str:
     """The oldest organisation named Master, made when there is none. The owner's code adds devices to it.
     For another product (Felixa Phantom asks with product "phantom") it is the owner's own organisation of that product, named "Master Phantom": the same code, a place of its own,
     so the owner can open each app and a Hermit organisation is never mixed with a Phantom one."""
-    name = OWNER_ORG if product == "hermit" else f"{OWNER_ORG} {config.PRODUCTS[product]['name'].split()[-1]}"
-    with _db() as c:
-        r = c.execute("SELECT id FROM orgs WHERE lower(name)=? OR id=? ORDER BY created, id LIMIT 1", (name.lower(), name.lower())).fetchone()
-    return r["id"] if r else store.create_org(name, "US", "Team", "Active")
+    return _find_owner_org(product) or store.create_org(_owner_org_name(product), "US", "Team", "Active")
 
 
 def _keep_open(c, org_id: str, product: str = "hermit") -> None:
