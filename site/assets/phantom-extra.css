@@ -20,7 +20,7 @@ body.phantom{background:#242E22}
 
 /* The first screen of /phantom/: the welcome video, full height under the menu. Its colour fades into the page at the edges. */
 .phx{background:var(--bg);position:relative;overflow:hidden}
-.phx-stage{position:relative;width:100%;height:calc(100svh - 100px);min-height:440px;max-height:980px;margin:0 auto;background:center/contain no-repeat}
+.phx-stage{position:relative;width:100%;height:calc(100svh - var(--nav-h,100px));height:calc(100dvh - var(--nav-h,100px));min-height:440px;max-height:980px;margin:0 auto;background:center/contain no-repeat}
 .phx[data-fit=cover] .phx-stage{background-size:cover}
 .phx-v{position:absolute;left:50%;top:0;transform:translateX(-50%);height:100%;width:auto;max-width:100%;aspect-ratio:16/10;object-fit:contain;background:transparent;}
 .phx[data-fit=cover] .phx-v{left:0;transform:none;width:100%;aspect-ratio:auto;object-fit:cover;}

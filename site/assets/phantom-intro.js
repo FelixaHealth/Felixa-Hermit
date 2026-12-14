@@ -13,7 +13,9 @@
   var kind = "", still = false, started = false;
   try { still = window.matchMedia("(prefers-reduced-motion: reduce)").matches || !!(navigator.connection && navigator.connection.saveData); } catch (e) {}
   function pick() { return (window.matchMedia("(max-aspect-ratio: 1/1)").matches || window.innerWidth <= 760) ? "m" : "d"; }
+  function fit() { sec.style.setProperty("--nav-h", Math.round(stage.getBoundingClientRect().top + window.pageYOffset) + "px"); }
   function place() {
+    fit();
     var v = V[kind]; if (!v) return; var W = stage.clientWidth, H = stage.clientHeight;
     var s = v.fit === "cover" ? Math.max(W / v.w, H / v.h) : Math.min(W / v.w, H / v.h), w = v.w * s, h = v.h * s, ox = (W - w) / 2, oy = (H - h) / 2;
     var x0 = ox + v.box[0] * w, y0 = oy + v.box[1] * h, x1 = ox + v.box[2] * w, y1 = oy + v.box[3] * h, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, bw = Math.max(x1 - x0, 48), bh = Math.max(y1 - y0, 44);
