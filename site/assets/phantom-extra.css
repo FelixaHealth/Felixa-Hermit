@@ -90,3 +90,6 @@ body.phantom .foot .fd b{font-size:15px;line-height:1.3}
 body.phantom .foot>.wrap>p:last-child{margin:22px 0 0!important;padding-top:18px;border-top:1px solid #435340;text-align:center;font-size:12px!important;color:#C1CABB;line-height:1.6}
 @media(max-width:760px){body.phantom .foot .cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}body.phantom .foot .cols>div:last-child{grid-column:1/-1}body.phantom .foot .fdl{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}body.phantom .foot .cols>div{padding:15px}body.phantom .foot a.fd{padding:10px;min-height:64px}body.phantom .foot .fd img{width:36px;height:36px}}
 @media(max-width:350px){body.phantom .foot .fdl{grid-template-columns:1fr}}
+
+/* Keep the floating guide out of the privacy animation controls on small screens. */
+@media(max-width:650px){body.phantom:has(#fp-privacy) .fp-lifecycle{margin:18px -4px 22px!important}body.phantom .foot .cols a{min-height:32px}body.phantom .foot{padding-bottom:calc(36px + env(safe-area-inset-bottom,0px))}}
