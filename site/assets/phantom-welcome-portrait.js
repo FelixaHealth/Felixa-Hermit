@@ -90,27 +90,27 @@ g.restore();g.restore()}
 g.restore()}
 
 var cv = null, g = null, v = document.createElement("canvas"), ctx = v.getContext("2d"), frog = null, matte = null, copyImg = null, uiImg = null, startBtn = null;
-var running = false, raf = 0, epoch = 0, ready = false, still = false, onStart = null;
+var running = false, raf = 0, epoch = 0, ready = false, still = false, onStart = null, mobile = true;
 v.width = v.height = 960;
 function frame(t) {
   ctx.globalCompositeOperation = "source-over"; ctx.drawImage(frog, 0, 0);
   ctx.globalCompositeOperation = "destination-in"; ctx.drawImage(matte, 0, 0);
-  g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 540, 906);
+  g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, mobile ? 540 : 1280, mobile ? 906 : 800);
   var k = Math.min(1, Math.max(0, (t - 3.2) / 1));
-  g.save(); paint(g, v, t, true, true); g.restore();
-  g.globalAlpha = k; g.drawImage(copyImg, -90, 530, 720, 300); g.drawImage(uiImg, 0, 158, 720, 142, -90, 688, 720, 142); g.globalAlpha = 1;
+  g.save(); paint(g, v, t, mobile, false); g.restore();
+  g.globalAlpha = k; if(mobile){g.drawImage(copyImg, -90, 530, 720, 300);}else{g.drawImage(copyImg, 280, 495, 720, 300);} g.globalAlpha = 1;
   if (startBtn) startBtn.hidden = t < 3.5;
 }
 function tick(now) {
   if (!running) return;
-  if (frog.readyState >= 2 && matte.complete && copyImg.complete && uiImg.complete) { frame(reduce || still ? 12 : (now - epoch) / 1000); if (still) { running = false; return; } }
+  if (frog.readyState >= 2 && matte.complete && copyImg.complete) { frame(reduce || still ? 12 : (now - epoch) / 1000); if (still) { running = false; return; } }
   raf = requestAnimationFrame(tick);
 }
 window.PhantomPortrait = {
   /* parts: {canvas, frog, matte, copy, ui, start}; draws until stop() */
   start: function (p, opts) {
     cv = p.canvas; g = cv.getContext("2d"); frog = p.frog; matte = p.matte; copyImg = p.copy; uiImg = p.ui; startBtn = p.start; still = !!(opts && opts.still);
-    cv.width = 1080; cv.height = 1812;
+    mobile = !(opts && opts.mobile === false); cv.width = mobile ? 1080 : 2560; cv.height = mobile ? 1812 : 1600;
     if (raf) cancelAnimationFrame(raf); running = true; epoch = performance.now();
     try { frog.currentTime = 0; var q = frog.play(); if (q && q.catch) q.catch(function () {}); } catch (e) {}
     raf = requestAnimationFrame(tick);
