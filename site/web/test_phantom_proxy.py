@@ -24,6 +24,13 @@ class PhantomProxy(unittest.TestCase):
         self.assertIn("Path=/phantom/app;", s.phantom_cookie("a=b; Path=/; Secure") + ";")
     def test_the_demo_form_moves_too(self):
         self.assertIn('action="/phantom/app/demo"', s.phantom_rewrite(b'<form action="/demo">', "text/html").decode())
+    def test_the_logo_of_the_sign_in_pages_moves_too(self):
+        # Phantom shows /logo-anim.webp on its sign-in, lock, join and request pages. Left at the root it is asked of the website, which answers 404: the page shows the alt text and a broken picture.
+        page = s.phantom_rewrite(b'<main><img class="sil-logo flogo" src="/logo-anim.webp" alt="Felixa Phantom" width="210" height="210"><img class="logo" src="/logo-side.png" alt="">', "text/html").decode()
+        self.assertIn('src="/phantom/app/logo-anim.webp"', page); self.assertIn('src="/phantom/app/logo-side.png"', page)
+        form = s.phantom_rewrite(b"window.FelixaForm.open({ mode: 'trial', logo: '/logo-anim.webp', lead: 'x' });", "text/javascript").decode()
+        self.assertIn("logo: '/phantom/app/logo-anim.webp'", form)
+        self.assertEqual(s.phantom_rewrite(b"/logo-anim.webp", "image/webp"), b"/logo-anim.webp")
     def test_images_untouched(self):
         self.assertEqual(s.phantom_rewrite(b"/analysis", "image/png"), b"/analysis")
 
