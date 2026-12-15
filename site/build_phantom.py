@@ -42,6 +42,7 @@ def layout(slug, title, desc, nav, body):
 <div><h4>Felixa</h4><a href="#access" data-request>Request access</a><a href="/phantom/buy/">Talk to us</a><a href="https://www.drewabio.com/" target="_blank" rel="noopener">About the CEO</a><a href="mailto:connect@felixahealth.com">connect@felixahealth.com</a></div>
 </div>
 
+<div class="fdl"><a class="fd" href="/hermit/downloads/"><img src="/assets/hermit-lockup.webp?v={V}" alt="Felixa Hermit" width="72" height="76" loading="lazy"><span><b>Hermit app</b></span></a><a class="fd" href="/phantom/downloads/"><img src="/assets/phantom-logo.png?v={V}" alt="Felixa Phantom" width="72" height="62" loading="lazy"><span><b>Phantom app</b></span></a><a class="fd" href="/hermit/deciphier/"><img src="/assets/deciphier-art.png?v={V}" alt="Felixa Decipher" width="72" height="72" loading="lazy"><span><b>Decipher</b></span></a><a class="fd" href="https://www.vibecheckbot.com/" target="_blank" rel="noopener"><img src="/assets/vibecheck-icon.webp?v={V}" alt="Felixa Vibe Check" width="72" height="43" loading="lazy"><span><b>Vibe Check</b></span></a></div>
 <p style="margin-top:30px;font-size:14px">&copy; Felixa Health. Phantom measures how people talk and leaves every judgement about people to you.</p></div></footer>
 {GLOBE}
 {MODAL}
