@@ -1,43 +1,61 @@
-<!--slug: privacy--><!--title: Privacy and confidentiality: what happens to your chat | Felixa Phantom--><!--desc: Follow one chat through Phantom from upload to deletion. Where the reading happens, what is kept, what Felixa receives and what leaves your computer.--><!--nav: privacy-->
-<section class="phero pv-hero"><div class="wrap rv">
-<div class="pv-l"><h1>Your chat stays on your computer. <span class="grad">The names are replaced.</span></h1><i class="pv-bar"></i>
-<p class="lead">People share their most sensitive conversations with Phantom, so privacy is a design rule, not a promise. See exactly what happens at each step, from upload to deletion.</p>
-</div>
-<div class="pv-r"><video class="cry" src="/assets/phantom-wink.mp4" poster="/assets/phantom-wink-poster.webp" autoplay muted loop playsinline disablepictureinpicture preload="metadata" aria-label="Phantom raises a finger to his lips as the gold padlock clicks shut" width="640" height="706"></video></div>
-<script>(function(){var v=document.querySelector(".cry");if(v&&window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){v.removeAttribute("autoplay");v.pause()}})();</script>
+<!--slug: privacy--><!--title: Privacy and confidentiality | Felixa Phantom--><!--desc: Learn how Phantom protects identities, processes conversations and manages retention.--><!--nav: privacy-->
+<style>
+#fp-privacy{padding:44px 0 32px;background:radial-gradient(ellipse at 75% 8%,#34452c66,transparent 55%)}
+#fp-privacy *{box-sizing:border-box}
+#fp-privacy .fp-hero{display:grid;grid-template-columns:1.2fr .8fr;gap:36px;align-items:center}
+#fp-privacy h1{font-size:clamp(34px,4.4vw,58px);line-height:1.1;margin:0 0 16px}
+#fp-privacy .fp-hero p{max-width:580px;color:var(--ink2);line-height:1.65;margin:0 0 16px}
+#fp-privacy .fp-art{position:relative;display:grid;place-items:center;min-height:260px}
+#fp-privacy .fp-art svg{width:min(100%,360px);height:auto;overflow:visible}
+#fp-privacy .fp-wave{height:1px;background:linear-gradient(90deg,transparent,#c9a95c,transparent);margin:24px 0 26px}
+#fp-privacy .fp-center{text-align:center;margin:0 auto 22px}
+#fp-privacy .fp-center h2{margin:0 0 8px}
+#fp-privacy .fp-center p{margin:0;color:var(--ink2)}
+#fp-privacy .fp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+#fp-privacy .fp-stage{min-width:0;background:linear-gradient(165deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;box-shadow:0 9px 18px #0002}
+#fp-privacy .fp-label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#e6c782;font-weight:650}
+#fp-privacy .fp-icon{display:grid;place-items:center;width:52px;height:52px;border:1px solid #a58a4c;border-radius:14px;background:linear-gradient(145deg,#666039,#293c29);color:#e6c782;box-shadow:inset 0 1px 1px #fff2,0 4px 9px #0003;flex:none}
+#fp-privacy .fp-icon svg{width:30px;height:32px}
+#fp-privacy .fp-stage .fp-icon{margin:15px 0}
+#fp-privacy .fp-stage h3{margin:0 0 9px;font-size:21px;line-height:1.25}
+#fp-privacy .fp-stage p,#fp-privacy .fp-stage li{font-size:14px;line-height:1.6;color:var(--ink2)}
+#fp-privacy .fp-stage p{margin:0 0 10px}
+#fp-privacy .fp-stage ul{padding-left:18px;margin:0 0 16px}
+#fp-privacy .fp-stage li{padding:3px 0}
+#fp-privacy .fp-stage li::marker{color:#8ce85a}
+#fp-privacy .fp-stage .fp-extra{border-top:1px solid var(--line);padding-top:12px;margin:auto 0 0;font-size:12px}
+#fp-privacy .fp-mask{margin:30px 0;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
+#fp-privacy .fp-mask h2{margin:0 0 10px}
+#fp-privacy .fp-mask p{color:var(--ink2);margin:0;font-size:15px}
+#fp-privacy .fp-demo{display:grid;gap:9px}
+#fp-privacy .fp-pair{display:grid;grid-template-columns:1fr 20px 1fr;align-items:center;gap:9px}
+#fp-privacy .fp-pair span{padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:9px;font-size:13px;overflow-wrap:anywhere}
+#fp-privacy .fp-pair span:last-child{color:#b2ea91;border-color:#688a50}
+#fp-privacy .fp-pair i{font-style:normal;color:#e6c782;text-align:center}
+#fp-privacy .fp-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+#fp-privacy .fp-control{display:flex;gap:13px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:15px}
+#fp-privacy .fp-control h3{font-size:16px;margin:0 0 4px}
+#fp-privacy .fp-control p{font-size:13px;color:var(--ink2);margin:0}
+#fp-privacy .fp-faq{max-width:850px;margin:32px auto 0}
+#fp-privacy .fp-faq h2{text-align:center;margin-bottom:16px}
+#fp-privacy .fp-faq .faq{margin:8px 0}
+#fp-privacy .fp-foot{text-align:center;font-size:12px;color:var(--ink2);margin:20px auto 0;max-width:780px}
+@media(max-width:850px){#fp-privacy .fp-grid{grid-template-columns:1fr}#fp-privacy .fp-controls{grid-template-columns:1fr}#fp-privacy .fp-stage{padding:19px}#fp-privacy .fp-hero{gap:15px}}
+@media(max-width:600px){#fp-privacy{padding-top:24px}#fp-privacy .fp-hero,#fp-privacy .fp-mask{grid-template-columns:1fr}#fp-privacy .fp-art{min-height:0;grid-row:1}#fp-privacy .fp-art svg{max-width:210px}#fp-privacy .fp-hero{text-align:center}#fp-privacy .fp-stage h3{font-size:20px}}
+</style>
+<section id="fp-privacy" aria-label="Privacy and confidentiality"><div class="wrap">
+<div class="fp-hero"><div><h1>Protected <span class="grad">at every step.</span></h1><p class="lead">Understand how Phantom handles your conversations, protects individual identities and gives you control over your data — before, during and after analysis.</p></div>
+<div class="fp-art" aria-hidden="true"><svg viewBox="0 0 360 290"><defs><linearGradient id="fpsg" x2="1" y2="1"><stop stop-color="#8bca65"/><stop offset=".48" stop-color="#365c2d"/><stop offset="1" stop-color="#172b1b"/></linearGradient><linearGradient id="fpg" x2="1" y2="1"><stop stop-color="#fff0b6"/><stop offset=".35" stop-color="#d7b35e"/><stop offset=".7" stop-color="#8b6027"/><stop offset="1" stop-color="#f5d98a"/></linearGradient><radialGradient id="fpf"><stop stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs><ellipse cx="180" cy="260" rx="135" ry="22" fill="url(#fpf)"/><ellipse cx="180" cy="242" rx="100" ry="15" fill="#263b23" stroke="#9d874b" stroke-width="2"/><path d="M180 17 79 56v79c0 61 46 94 101 117 55-23 101-56 101-117V56Z" fill="url(#fpg)" stroke="#f7e5a5" stroke-width="1.5"/><path d="M180 27 90 64v71c0 53 40 84 90 106 50-22 90-53 90-106V64Z" fill="url(#fpsg)" stroke="#b7d18f" stroke-width="2"/><path d="M180 40 102 73v62c0 46 34 73 78 94" fill="none" stroke="#c5e4a7" stroke-opacity=".28" stroke-width="2"/><path d="M149 115V95a31 31 0 0 1 62 0v20" fill="none" stroke="#15251b" stroke-width="19"/><path d="M149 115V95a31 31 0 0 1 62 0v20" fill="none" stroke="url(#fpg)" stroke-width="14"/><rect x="133" y="112" width="94" height="72" rx="13" fill="#17291b" transform="translate(3 5)"/><rect x="133" y="112" width="94" height="72" rx="13" fill="url(#fpg)" stroke="#fff0b6"/><path d="M180 134a10 10 0 0 0-4 19l-5 14h18l-5-14a10 10 0 0 0-4-19" fill="#263522"/><path d="M50 84h20m-10-10v20M296 129h18m-9-9v18" stroke="#e5c77b" stroke-opacity=".55" stroke-width="1.5"/></svg></div></div>
+<div class="fp-wave"></div><div id="journey" class="fp-center"><h2>Your data. <span class="grad">Your control.</span></h2><p>Three stages of the conversation-analysis workflow.</p></div>
+<div class="fp-grid"><article class="fp-stage"><span class="fp-label">01 · Before analysis</span><span class="fp-icon" aria-hidden="true"><svg viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3 3 7v7c0 6 4 10 9 12 5-2 9-6 9-12V7Z"/><circle cx="12" cy="11" r="3"/><path d="M7 19c0-5 10-5 10 0"/></svg></span><h3>Protect identities</h3><p>You choose the conversations. Phantom replaces recognized participant names and masks identifying details during import.</p><ul><li>Upload only the files or text you choose.</li><li>Recognized names become P1, P2, P3.</li><li>Emails, phone numbers, links and handles are masked.</li></ul><p class="fp-extra">Pseudonymization reduces identification risk. Unusual names, contextual clues and other identifying details may remain.</p></article><article class="fp-stage"><span class="fp-label">02 · During analysis</span><span class="fp-icon" aria-hidden="true"><svg viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="12" width="16" height="12" rx="3"/><path d="M7 12V8a5 5 0 0 1 10 0v4M12 17v3"/></svg></span><h3>Process confidentially</h3><p>Phantom analyses the prepared messages to identify communication patterns and community-level findings.</p><ul><li>HTTPS protects browser-to-server transmission.</li><li>Local AI processing is supported where configured.</li><li>External AI processing requires explicit authorization.</li></ul><p class="fp-extra">The location of processing depends on your selected engine and deployment. Encryption at rest has not been independently verified.</p></article><article class="fp-stage"><span class="fp-label">03 · After analysis</span><span class="fp-icon" aria-hidden="true"><svg viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="3" width="15" height="23" rx="3"/><path d="M9 21v-5m4 5v-9m4 9v-12M9 7h5"/></svg></span><h3>Control retained data</h3><p>Your report presents measured patterns, examples and suggested next steps. You control the retention of conversation evidence.</p><ul><li>Temporary upload copies are removed after extraction.</li><li>Saved messages can be deleted manually or through retention settings.</li><li>Aggregate scores and counts can remain for historical comparisons.</li></ul><p class="fp-extra">The application defaults to 30-day message retention unless configured otherwise. Reports may contain sensitive excerpts.</p></article></div>
+<div class="fp-mask"><div><h2>People, not <span class="grad">personal identifiers.</span></h2><p>Automatic masking replaces recognized identifiers while preserving the communication needed for analysis. These fictional examples illustrate the transformation.</p></div><div class="fp-demo"><div class="fp-pair"><span>Example User</span><i aria-hidden="true">→</i><span>P1</span></div><div class="fp-pair"><span>example@example.com</span><i aria-hidden="true">→</i><span>[email]</span></div><div class="fp-pair"><span>@example_user</span><i aria-hidden="true">→</i><span>[handle]</span></div><div class="fp-pair"><span>Recognized phone number</span><i aria-hidden="true">→</i><span>[phone]</span></div></div></div>
+<div class="fp-wave"></div><div class="fp-center"><h2>Designed around <span class="grad">data protection.</span></h2></div>
+<div class="fp-controls"><article class="fp-control"><span class="fp-icon" aria-hidden="true"><svg viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 19V4m-6 6 6-6 6 6M4 20v5h16v-5"/></svg></span><div><h3>Encrypted transmission</h3><p>Use the HTTPS website for browser-to-server transfers.</p></div></article><article class="fp-control"><span class="fp-icon" aria-hidden="true"><svg viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="6" width="14" height="14" rx="3"/><rect x="9" y="10" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 20v4m6-4v4M1 10h4m-4 6h4m14-6h4m-4 6h4"/></svg></span><div><h3>Processing choice</h3><p>Local AI where configured, or authorized external engines.</p></div></article><article class="fp-control"><span class="fp-icon" aria-hidden="true"><svg viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7h18M6 7l1 18h10l1-18M9 7V3h6v4M10 12v8m4-8v8"/></svg></span><div><h3>Retention controls</h3><p>Delete conversation evidence or set a retention period.</p></div></article></div>
+<div class="fp-faq"><h2>Privacy questions</h2>
+<details class="faq"><summary>Are conversations fully anonymous?</summary><div>No. Phantom uses pseudonymization and automatic masking. Context, unusual identifiers and information missed by the masking rules can still identify people.</div></details>
+<details class="faq"><summary>Where are conversations analysed?</summary><div>Processing depends on the deployment and selected engine. A fully local configuration supports local AI analysis. External AI engines require explicit authorization; their own data-handling policies apply.</div></details>
+<details class="faq"><summary>Are conversations deleted immediately after the report?</summary><div>Temporary upload copies are deleted after extraction. Saved conversation evidence is subject to manual deletion and retention settings, with a default of 30 days in the current code. Available retention options include 7, 14, 30, 90 or 365 days, or retention until manual deletion. Aggregate historical scores and counts may remain.</div></details>
+<details class="faq"><summary>Is all stored data encrypted?</summary><div>HTTPS protects data during browser-to-server transmission. We have not independently verified encryption at rest across all deployments. Do not assume end-to-end encryption.</div></details>
+<details class="faq"><summary>Can reports contain sensitive information?</summary><div>Yes. Reports can include pseudonymized message excerpts. Treat them as confidential and review them before sharing.</div></details>
+</div><p class="fp-foot">This page describes supported technical privacy controls. Their operation depends on deployment and settings; it is not a substitute for the applicable privacy notice or terms.</p>
 </div></section>
-
-<section id="journey" style="padding-top:34px"><div class="wrap">
-  <div class="pcards rv" role="group" aria-label="Upload, read, result"><button type="button" class="pcard" data-k="p1"><svg viewBox="0 0 32 32" width="44" height="44" fill="none" stroke="#7BDC4A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 22V6M9 13l7-7 7 7M5 28h22"/></svg><b>You upload</b><span>A chat file or text you choose (e.g., WhatsApp, Discord).</span></button><i class="par" aria-hidden="true">&rarr;</i><button type="button" class="pcard" data-k="p2"><img class="pc-ic" src="/assets/phantom-frog.webp" alt="" width="52" height="52" aria-hidden="true"><b>Phantom reads</b><span>A model on your computer scores each message.</span></button><i class="par" aria-hidden="true">&rarr;</i><button type="button" class="pcard" data-k="p3"><svg viewBox="0 0 32 32" width="44" height="44" fill="none" stroke="#7BDC4A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 26V14M14 26V8M21 26V18M28 26V11"/></svg><b>You see the result</b><span>Clear charts and flags you can check.</span></button></div>
-  <div data-tabs class="rv">
-    <div class="tabs" role="tablist" aria-label="Journey of a chat">
-      <button class="tab" role="tab" data-k="p1" aria-selected="true">1 &middot; You upload</button><button class="tab" role="tab" data-k="p2" aria-selected="false">2 &middot; Phantom reads</button><button class="tab" role="tab" data-k="p3" aria-selected="false">3 &middot; Result and deletion</button><button class="tab" role="tab" data-k="p4" aria-selected="false">4 &middot; What Felixa sees</button>
-    </div>
-    <div class="panel-box pn-box"><svg class="pn-sh" viewBox="0 0 64 72" width="84" height="94" fill="none" stroke="#7BDC4A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 4L7 14v20c0 18 11 29 25 34 14-5 25-16 25-34V14z"/><path d="M21 36l8 8 15-17"/></svg><i class="pn-rule" aria-hidden="true"></i>
-            <div class="panel" id="p1"><h2>Phantom reads <span class="grad">only what you hand it.</span></h2>
-      <p>Phantom works on a chat file or pasted text that you choose. It has no way to browse your accounts, your contacts or your other chats. If you never give it a chat, it never sees one.</p>
-      <ul><li>One file or paste at a time, chosen by you.</li><li>The uploaded file is read from a temporary copy, which is deleted as soon as the file has been read.</li><li>A link you add fetches that one public page and refuses private and local addresses.</li></ul></div>
-      <div class="panel" id="p2"><h2>The reading runs on your computer, <span class="grad">then stops.</span></h2>
-      <p>Phantom scores each message for tone with a model that runs on your own computer, with no cloud needed. You can choose Claude or OpenAI instead, and then your messages are read on that company's servers.</p>
-      <ul><li>Incognito takes names out of the messages before anything reads them. Speaker labels become Member 1, Member 2 and so on, and @mentions and email addresses go.</li><li>A name typed inside a sentence cannot be found reliably. We call this pseudonymisation and we never call it anonymisation.</li><li>Before any message goes to Claude or GPT, Phantom makes you tick a box. Nothing leaves your computer for a model unless you choose a cloud engine and tick it.</li></ul></div>
-      <div class="panel" id="p3"><h2>You get the result. <span class="grad">You decide how long it stays.</span></h2>
-      <p>Phantom shows the charts, the measures and the flags. The messages, the results and your analysis details stay in a database on your computer until you delete them, and Delete evidence and results overwrites the deleted messages in that file.</p>
-      <ul><li>The numbers of earlier checks, such as scores and counts, stay so that the progress charts can carry on.</li><li>Flagged messages quote the author's own words, so treat reports as sensitive.</li><li>Every flag shows the wording behind it, so you can check Phantom's reading.</li></ul></div>
-      <div class="panel" id="p4"><h2>Felixa sees numbers, <span class="grad">not conversations.</span></h2>
-      <p>When Phantom runs under a Felixa licence, only a count goes to Felixa: one analysis is counted with a bare number and a reference. Results, chats and names never go to Felixa.</p>
-      <ul><li>Counts only: how many analyses ran.</li><li>Chat text, results and names are never part of that report.</li><li>Every approval and key change in Felixa's dashboard is logged.</li></ul></div>
-    </div>
-  </div>
-</div></section>
-
-<section><div class="wrap narrow">
-  <div class="sec-h rv"><span class="eyebrow">Straight answers</span><h2>The questions people ask first.</h2></div>
-  <details class="faq rv"><summary>Does Phantom store my chat?</summary><div>The messages and results stay in a database on your own computer until you delete them. Delete evidence and results overwrites the deleted messages in the file. Felixa keeps counts of what was read, never the words.</div></details>
-  <details class="faq rv"><summary>Does my chat go to an outside AI?</summary><div>Only when you choose Claude or OpenAI as the engine and tick the box that allows it. Then your messages are read on that company's servers. The model that runs on your computer needs no cloud.</div></details>
-  <details class="faq rv"><summary>Are the names really removed?</summary><div>Incognito takes names out of the messages before anything reads them, and @mentions and email addresses go. A name typed inside a sentence cannot be found reliably, and file and channel names are kept. This is pseudonymisation, not anonymisation.</div></details>
-  <p class="hint" style="margin-top:18px">This page describes how Phantom works today. A legal privacy notice and terms for your region come with your plan.</p>
-</div></section>
-<script>(function(){var cs=[].slice.call(document.querySelectorAll('.pcard')),ts=[].slice.call(document.querySelectorAll('[data-tabs] .tab'));if(!cs.length||!ts.length)return;
-function sync(){ts.forEach(function(t){var on=t.getAttribute('aria-selected')==='true';cs.forEach(function(c){if(c.dataset.k===t.dataset.k)c.classList.toggle('on',on)})})}
-cs.forEach(function(c){c.addEventListener('click',function(){ts.forEach(function(t){if(t.dataset.k===c.dataset.k)t.click()});sync();var r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;document.querySelector('[data-tabs]').scrollIntoView({behavior:r?'auto':'smooth',block:'center'})})});
-ts.forEach(function(t){t.addEventListener('click',function(){setTimeout(sync,0)})});setTimeout(sync,50)})();</script>
