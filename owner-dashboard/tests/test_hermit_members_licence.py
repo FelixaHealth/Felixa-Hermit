@@ -154,6 +154,63 @@ class HermitMembersLicence(unittest.TestCase):
         self.assertEqual((self.members(mtok)[0], self.call("GET", "/api/license/status", token=mtok)[0]), (401, 401))   # their device stopped at once
         self.assertEqual(self.call("POST", "/api/license/member/signin", {"product": "hermit", "email": email, "password": PW})[0], 401)      # and the account went with them
 
+    # ---- the access code of an invitation: the same invitation as the link, short enough to type at the door
+    def test_a_new_hermit_invitation_has_a_short_access_code_and_the_link_carries_it(self):
+        org = self.org(); tok = self.code_token(org)
+        with unittest.mock.patch.dict(os.environ, {"HERMIT_APP_HOST": "app.example.com"}):
+            s, d, email = self.add(tok, "Collaborator", ["e2"], "Dana Reyes")
+        self.assertEqual(s, 200, d); code = d["token"]
+        self.assertRegex(code, "^[%s]{12}$" % L.CODE_ALPHABET)                                                       # 12 letters and numbers, the alphabet of the licence codes
+        self.assertEqual(d["code"], code[:4] + "-" + code[4:8] + "-" + code[8:])                                        # shown in three groups of four
+        self.assertEqual(d["link"], "https://app.example.com/join.html?token=" + code)                                  # the link carries the same code
+        inv = store.read_invite(auth.token_hash(code)); self.assertEqual((inv["org_id"], inv["email"], inv["role"]), (org, email, "viewer"))
+        s, again = self.post(tok, "/invite", {"email": email}); self.assertEqual(s, 200, again)                       # a new invitation: a new code, and the old one stops
+        self.assertRegex(again["token"], "^[%s]{12}$" % L.CODE_ALPHABET); self.assertNotEqual(again["token"], code)
+        self.assertEqual(again["code"], again["token"][:4] + "-" + again["token"][4:8] + "-" + again["token"][8:])
+        self.assertEqual(self.call("GET", "/api/invite/" + code)[0], 404); self.assertEqual(self.call("GET", "/api/invite/" + again["token"])[0], 200)       # Master's own page reads the code like a link token
+
+    def test_the_invited_person_types_the_code_at_the_door_in_any_spelling_and_chooses_a_password(self):
+        org = self.org(); tok = self.code_token(org)
+        s, d, email = self.add(tok, "Collaborator", ["e2"], "Dana Reyes"); self.assertEqual(s, 200, d)
+        for typed in (d["code"], d["code"].lower(), d["code"].replace("-", " ").lower(), "  " + d["token"].lower() + " "):                     # as people type it: dashes, spaces, small letters
+            s, inv = self.call("POST", "/api/license/member/invitation", {"product": "hermit", "token": typed})
+            self.assertEqual((s, inv["email"], bool(inv["organization"]), inv["passcode"]), (200, email, True, True), typed)
+        s, short = self.call("POST", "/api/license/member/accept", {"product": "hermit", "token": d["code"].lower(), "password": "short"}); self.assertEqual((s, short["code"]), (400, "short_password"))
+        s, got = self.call("POST", "/api/license/member/accept", {"product": "hermit", "token": d["code"].lower(), "password": PW}); self.assertEqual((s, got["email"]), (200, email), got)
+        self.assertTrue(got["secret"])                                                                                 # the authenticator key, as after the link
+        self.assertEqual(self.call("POST", "/api/license/member/invitation", {"product": "hermit", "token": d["code"]})[0], 404)           # the code works once
+        s, again = self.call("POST", "/api/license/member/accept", {"product": "hermit", "token": d["code"], "password": PW}); self.assertEqual((s, again["code"]), (404, "gone"))
+        s, d2 = self.signin(email, got["secret"]); self.assertEqual((s, d2["org_id"], d2["you"]["role"]), (200, org, "Collaborator"), d2)
+        me = next(m for m in self.members(d2["token"])[1]["members"] if m["email"] == email)
+        self.assertEqual((me["name"], me["role"], me["status"], me["envs"]), ("Dana Reyes", "Collaborator", "active", ["e2"]))
+
+    def test_without_a_passcode_the_person_who_typed_the_code_signs_in_at_once(self):
+        config.NO_2FA = True                                                                                           # the hosted setting: password only
+        org = self.org(); tok = self.code_token(org)
+        s, d, email = self.add(tok, "Guest", "all", "Eli Park"); self.assertEqual((s, d["passcode"]), (200, False), d)
+        s, inv = self.call("POST", "/api/license/member/invitation", {"product": "hermit", "token": d["code"]}); self.assertEqual((s, inv["passcode"]), (200, False))
+        s, got = self.call("POST", "/api/license/member/accept", {"product": "hermit", "token": d["code"], "password": PW}); self.assertEqual(s, 200, got); self.assertNotIn("secret", got)
+        s, d2 = self.call("POST", "/api/license/member/signin", {"product": "hermit", "email": email, "password": PW}); self.assertEqual((s, d2["you"]["role"]), (200, "Guest"), d2); self.assertTrue(d2["token"])
+
+    def test_an_old_long_link_token_is_read_as_before_and_a_wrong_or_foreign_code_opens_nothing(self):
+        org = self.org(); email, old = self.mail("old"), auth.new_token(); self.assertGreater(len(old), 40)
+        self.assertEqual(store.create_invite(email, org, "viewer", auth.token_hash(old)), "invited")                    # an invitation made before the codes
+        s, inv = self.call("POST", "/api/license/member/invitation", {"product": "hermit", "token": old}); self.assertEqual((s, inv["email"]), (200, email))
+        self.assertEqual(self.call("POST", "/api/license/member/invitation", {"product": "hermit", "token": old.upper()})[0], 404)       # a long token is read exactly as it is, never in capitals
+        for wrong in ("", "ABCD-EFGH-JKLM", "short", "0123-4567-89AB", "A" * 12, None):
+            s, d = self.call("POST", "/api/license/member/invitation", {"product": "hermit", "token": wrong}); self.assertEqual((s, d["code"]), (404, "gone"), wrong)
+        s, new, _ = self.add(self.code_token(org), email=self.mail("new")); self.assertEqual(s, 200, new)
+        self.assertEqual(self.call("POST", "/api/license/member/invitation", {"product": "phantom", "token": new["code"]})[0], 404)       # a code of a Hermit workplace is not an invitation to Phantom
+        self.assertEqual(self.call("POST", "/api/license/member/accept", {"product": "phantom", "token": new["code"], "password": PW})[0], 404)
+        self.assertEqual(self.call("POST", "/api/license/member/invitation", {"product": "hermit", "token": new["code"]})[0], 200)       # and it still opens the Hermit one
+        s, got = self.call("POST", "/api/license/member/accept", {"product": "hermit", "token": old, "password": PW}); self.assertEqual((s, got["email"]), (200, email), got)
+
+    def test_a_phantom_invitation_keeps_its_long_link_token_and_has_no_code(self):
+        org = self.org("phantom"); tok = self.code_token(org, "phantom")
+        s, d, email = self.add(tok, envs=None); self.assertEqual(s, 200, d)
+        self.assertGreater(len(d["token"]), 40); self.assertNotIn("code", d)
+        s, inv = self.call("POST", "/api/license/member/invitation", {"product": "phantom", "token": d["token"]}); self.assertEqual((s, inv["email"]), (200, email))
+
     def test_an_admin_person_manages_everybody_and_the_last_admin_stays(self):
         org = self.org(); admin, secret, atok = self.first_admin(org)
         s, d = self.members(atok); self.assertEqual((s, d["can_manage"], d["can_admin"], d["you"]), (200, True, True, admin))
@@ -234,7 +291,7 @@ class HermitMembersLicence(unittest.TestCase):
     def test_an_address_with_a_login_is_added_at_once_without_a_token(self):
         owner, org, tok = self.owner(); stranger = self.mail("stranger"); store.put_owner(stranger, auth.hash_password(PW), None, is_owner=False); self.addCleanup(lambda: self.tidy(org, stranger))
         s, d, _ = self.add(tok, "Collaborator", ["e1"], "Eve Stone", stranger)
-        self.assertEqual((s, d["existing"], d["token"], d.get("link"), d["member"]["status"]), (200, True, None, None, "active"), d)       # the page says there is no link because the address has a login
+        self.assertEqual((s, d["existing"], d["token"], d.get("link"), d.get("code"), d["member"]["status"]), (200, True, None, None, None, "active"), d)       # no link and no code: the page says why, the address has a login
 
     def test_a_row_in_the_owners_own_name_does_not_turn_the_owner_into_a_member(self):
         """Such a row can still be in a Master where the own address was added before it was refused: the owner stays the owner at the door, and taking the row away keeps their device."""
