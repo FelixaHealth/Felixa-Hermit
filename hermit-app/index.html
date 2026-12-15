@@ -3451,7 +3451,7 @@ main svg.pr-svg[role=img]:not(#rdsvg):not(#ov-radar-svg){min-width:0}
 .sb .hlogo-full{max-width:156px}
 @media(max-width:900px){.sb.open .hlogo-full{max-width:180px}}
 .mbar-logo{display:none}
-@media(max-width:900px){#mbar .mbar-logo{display:block;flex:none;width:36px;height:36px;margin-left:auto;margin-top:-2px;margin-bottom:-2px;user-select:none;-webkit-user-drag:none;pointer-events:none}#mbar b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(max-width:900px){#mbar .mbar-logo{display:block;flex:none;width:36px;height:36px;order:-1;margin-left:0;margin-top:-2px;margin-bottom:-2px;user-select:none;-webkit-user-drag:none;pointer-events:none}#mbar b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 
 /* Side menu, calm version: small logo on the left, flat tinted group tiles, no glow */
 .sb{background:#100E13;border-right:1px solid rgba(255,255,255,.08);box-shadow:none}
@@ -11756,7 +11756,7 @@ html body #sbar.sb{background:var(--sx-panel);color:var(--sx-ink);padding:0;gap:
 html body #sbar.sb>*{flex-shrink:0}   /* the menu scrolls; nothing in it is squeezed to fit */
 /* the head stays at the top while the menu scrolls */
 #sbar .sbx-head{position:sticky;top:0;z-index:3;background:var(--sx-panel);padding:10px 15px 8px;border-bottom:1px solid var(--sx-line)}
-#sbar .brand,html body #sbar .brand{display:flex;justify-content:center;align-items:center;margin:0 0 8px;padding:0;border:0;border-image:none;background:none}
+#sbar .brand,html body #sbar .brand{display:flex;justify-content:flex-start;align-items:center;margin:0 0 8px;padding:0;border:0;border-image:none;background:none}
 #sbar .sbx-logo{display:block;width:92px;height:92px;border-radius:18px;object-fit:cover;background:#000;border:1px solid var(--sx-line);cursor:pointer;box-shadow:0 6px 22px -10px rgba(0,0,0,.6)}
 #sbar .sbclose{top:10px;right:10px;background:var(--sx-hover);border:1px solid var(--sx-line);color:var(--sx-muted)}
 /* workspace row: a shield in a gold tile, the name, and the + */
