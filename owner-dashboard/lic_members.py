@@ -8,7 +8,7 @@ never an Admin, never an address that already has an account, and leaves an Admi
 or, in a copy opened with a code or a sign-in (the door at www.felixahealth.com/hermit/app/, an installed copy, which has no gateway), through these routes with the token of the device (MANAGE_PRODUCTS).
 Hermit also keeps the environments each person may open (`envs`); Phantom has none. Sign-in stays with LOGIN_PRODUCTS."""
 from __future__ import annotations
-import logging, re, sqlite3, threading, time
+import logging, re, secrets, sqlite3, threading, time
 from urllib.parse import quote
 
 import auth, config, store
@@ -19,6 +19,7 @@ MANAGE_PRODUCTS = MEMBER_PRODUCTS                            # whose Members lis
 LOGIN_PRODUCTS = ("phantom", "hermit")                       # the sign-in, forgot-password and first-login routes
 MAX_MEMBERS = 200
 HOURS = 72                                                   # how long an invitation stays valid
+CODE_LEN = 12                                                # a new member of the Hermit app gets an access code of 12 letters and numbers (the alphabet of the licence codes): the same invitation as the link, short enough to type at the door
 ADMINS_ONLY = "Only an admin can add or change an admin."
 ENV_ID = re.compile(r"[A-Za-z0-9_.:-]{1,64}")                # the same rule as the gateway
 SLOW = "Too many tries. Wait a few minutes and try again."
@@ -73,6 +74,22 @@ def _envs(v, role: str):
     if isinstance(v, list) and 1 <= len(v) <= 50 and all(isinstance(x, str) and ENV_ID.fullmatch(x) for x in v):
         return list(dict.fromkeys(v))
     return None
+
+
+def _new_code() -> str:
+    return "".join(secrets.choice(L.CODE_ALPHABET) for _ in range(CODE_LEN))
+
+
+def _show_code(code: str) -> str:
+    """An access code in groups of four, the way a message writes it: K7M2-9QXB-4TNA."""
+    return "-".join(code[i:i + 4] for i in range(0, CODE_LEN, 4))
+
+
+def _invite_key(raw) -> str:
+    """What an invitation is looked up by. An access code (12 letters and numbers, typed in any case, with spaces or dashes) is read as the capitals the link carries. The long token of an older link stays exactly as it is."""
+    t = str(raw or "")
+    n = L._norm_code(t)
+    return n if len(n) == CODE_LEN and all(ch in L.CODE_ALPHABET for ch in n) else t
 
 
 # ---- sign-in: e-mail and password, then the passcode of the authenticator app
@@ -212,7 +229,7 @@ def invitation(h) -> None:
     b, prod = got
     if L._too_many(h, "mjoin", JOIN_PER_HOUR):
         return _err(h, 429, "slow_down", SLOW)
-    inv = store.read_invite(auth.token_hash(str(b.get("token", ""))))
+    inv = store.read_invite(auth.token_hash(_invite_key(b.get("token"))))
     if not inv or not _is_product(inv["org_id"], prod):                         # an invitation to a Hermit organisation is not one for Phantom
         return _err(h, 404, "gone", "This invitation is not valid any more.")
     L._reply(h, 200, {"email": inv["email"], "organization": inv["org_name"], "min_password": config.MIN_PASSWORD, "passcode": not config.NO_2FA})
@@ -228,7 +245,7 @@ def accept(h) -> None:
     pw = str(b.get("password", ""))
     if not config.MIN_PASSWORD <= len(pw) <= 200:
         return _err(h, 400, "short_password", f"Use a password of at least {config.MIN_PASSWORD} characters.")
-    th = auth.token_hash(str(b.get("token", "")))
+    th = auth.token_hash(_invite_key(b.get("token")))
     inv = store.read_invite(th)
     if not inv or not _is_product(inv["org_id"], prod):
         return _err(h, 404, "gone", "This invitation is not valid any more.")
@@ -276,15 +293,21 @@ def _join_link(prod: str, tok):
     return ("https://" + host + "/join.html?token=" + tok) if host else None
 
 
-def _invite(org: str, email: str, role: str):
-    """A new invitation (an older one to the same address stops working): ('invited', token), or ('existing', None) when the address has an account and was added at once. ValueError: not possible."""
+def _invite(org: str, email: str, role: str, prod: str):
+    """A new invitation (an older one to the same address stops working): ('invited', token), or ('existing', None) when the address has an account and was added at once. ValueError: not possible.
+    For the Hermit app the token is an access code the person can type at the door, and its link carries the same code. Phantom's link carries a long token."""
     try:
         store.revoke_invite(org, email)
     except LookupError:
         pass
-    tok = auth.new_token()
+    tok = _new_code() if prod == "hermit" else auth.new_token()
     res = store.create_invite(email, org, "admin" if role == "Admin" else "viewer", auth.token_hash(tok))
     return res, (None if res == "existing" else tok)
+
+
+def _sent(prod: str, tok) -> dict:
+    """What the answer adds to the token. The Hermit app gets the join link and the access code in groups of four (both None when the address has an account and there is nothing to send); Phantom builds its own link from the token."""
+    return {"link": _join_link(prod, tok), "code": _show_code(tok) if tok else None} if prod == "hermit" else {}
 
 
 def members(h, method: str, p: str) -> None:
@@ -331,11 +354,11 @@ def members(h, method: str, p: str) -> None:
         if len(store.app_members(org)) >= MAX_MEMBERS:
             return _err(h, 400, "full", "That is as many people as one workplace can hold for now.")
         try:
-            res, tok = _invite(org, email, role)
+            res, tok = _invite(org, email, role, prod)
         except ValueError as e:
             return _err(h, 400, "bad", str(e))
         store.app_member_put(org, email, name, role, envs); store.audit(by, "member.add", org, email)
-        return L._reply(h, 200, {**mine, "member": _person(org, email), "existing": res == "existing", "token": tok, **({"link": _join_link(prod, tok)} if prod == "hermit" else {})})
+        return L._reply(h, 200, {**mine, "member": _person(org, email), "existing": res == "existing", "token": tok, **_sent(prod, tok)})
     cur = _person(org, email)
     if not cur:
         return _err(h, 404, "not_found", "There is no such member.")
@@ -356,11 +379,11 @@ def members(h, method: str, p: str) -> None:
         if cur["status"] != "invited":
             return _err(h, 409, "joined", "They have already joined.")
         try:
-            res, tok = _invite(org, email, cur["role"])
+            res, tok = _invite(org, email, cur["role"], prod)
         except ValueError as e:
             return _err(h, 400, "bad", str(e))
         store.audit(by, "member.invite", org, email)
-        return L._reply(h, 200, {**mine, "member": _person(org, email), "existing": res == "existing", "token": tok, **({"link": _join_link(prod, tok)} if prod == "hermit" else {})})
+        return L._reply(h, 200, {**mine, "member": _person(org, email), "existing": res == "existing", "token": tok, **_sent(prod, tok)})
     role = b.get("role")                                                        # update: a new role and, for the Hermit app, new environments
     role = None if role is None else str(role)
     if role is not None and role not in store.APP_ROLES:

@@ -1,6 +1,6 @@
 // Checks the Members page of hermit-app/index.html in a copy that has NO gateway: the Hermit door (the strict loader, make_site.sh --strict) at /hermit/app/ and a REAL Master (owner-dashboard/server.py,
 // HERMIT_LICENSE=1) behind /master on the same address, the way www.felixahealth.com serves them. Made-up data in a throw-away folder. Chromium plays the owner and each invited person.
-// The flow: the owner opens the door with the owner code, the app downloads and opens -> the Members page is live and adds a person, who is kept in Master -> the person opens the invitation link
+// The flow: the owner opens the door with the owner code, the app downloads and opens -> the Members page is live and adds a person, who is kept in Master (the invitation holds an access code and a link) -> the person opens the invitation link
 //   (Master's own page), chooses a password and gets the authenticator key -> signs in at the door with e-mail, password and the 6-digit passcode -> sees the list read-only -> the owner changes the role and
 //   the environments -> removes the person, whose device stops at once. An admin from Master adds a second admin and cannot be the last admin to leave. The owner of this Master signs in at the door with e-mail and password
 //   (no customer organisation, no authenticator) and manages the list like an admin, an Admin included. An address that already has a login is added at once and the page says why there is no link; the owner's
@@ -141,7 +141,8 @@ async function accept(link, password) {        // a fresh browser: the person op
   await step('adding a person keeps them in Master and writes an invitation with Master\'s own link; they are still there after a reload', async () => {
     const p = S.owner, r = await addPerson(p, 'Dana Reyes', DANA, 'Collaborator'); S.link = r.link;
     ok(r.link, 'no link in the invitation: ' + r.text); ok(r.link.startsWith(MASTER + '/accept.html?token='), 'the link does not point at Master: ' + r.link);
-    for (const w of ['Hello Dana Reyes', 'Collaborator', 'Open this link and choose a password', 'works once', '72 hours', 'authenticator app', '6-digit passcode', 'Sign in at ' + DOOR + '/hermit/app/ with ' + DANA]) ok(r.text.includes(w), 'the invitation lacks "' + w + '": ' + r.text);
+    for (const w of ['Hello Dana Reyes', 'Collaborator', 'choose "Use a code"', 'Type this access code:', 'Prefer a link? This one sets up the same login', 'works once', '72 hours', 'authenticator app', '6-digit passcode', 'sign in at ' + DOOR + '/hermit/app/ with ' + DANA]) ok(r.text.includes(w), 'the invitation lacks "' + w + '": ' + r.text);
+    ok(/Type this access code:\n[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}\n/.test(r.text), 'the access code is not in three groups of four: ' + r.text);              // typing the code at the door has its own check: members_code_check.js
     ok(!r.text.includes('/login.html'), 'the invitation sends them to a gateway page');
     const kept = masterPeople().find(x => x.email === DANA); ok(kept, 'Master does not hold the person'); eq([kept.role, kept.status, kept.name], ['Collaborator', 'invited', 'Dana Reyes']); ok(Array.isArray(kept.envs) && kept.envs.length === 1, 'environments not kept: ' + JSON.stringify(kept.envs));
     let m = await members(p); eq(m.count, '1 person'); ok(/Invited, not accepted yet/.test(row(m, 'Dana Reyes').sub), row(m, 'Dana Reyes').sub); await shot(p, 'licence-members-owner-invitation');
