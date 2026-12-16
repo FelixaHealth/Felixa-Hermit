@@ -92,6 +92,29 @@ g.restore()}
 var cv = null, g = null, v = document.createElement("canvas"), ctx = v.getContext("2d"), frog = null, matte = null, copyImg = null, uiImg = null, startBtn = null;
 var running = false, raf = 0, epoch = 0, ready = false, still = false, onStart = null, mobile = true;
 v.width = v.height = 960;
+/* Resolve symbols into the original text once; keep the final message stable. */
+function decipherText(text,x,y,maxWidth,t,start,duration,finalColor) {
+  if(reduce || still || t >= start+duration){g.fillStyle=finalColor;g.fillText(text,x,y,maxWidth);return;}
+  if(t<start)return;
+  const chars=Array.from(text), widths=chars.map(ch=>g.measureText(ch).width);
+  const total=widths.reduce((a,b)=>a+b,0), scale=Math.min(1,maxWidth/Math.max(1,total));
+  const glyphs="0123456789#%+<>?*∆∞";
+  const phase=Math.max(0,Math.min(1,(t-start)/duration));
+  let left=x-total*scale/2;
+  g.save();
+  g.translate(left,y);g.scale(scale,1);
+  let dx=0;
+  chars.forEach((ch,i)=>{
+    if(ch!==" "){
+      const resolved=phase >= (i+1)/chars.length;
+      const seed=(Math.floor((t-start)*11)*17+i*13+Math.floor(i*i*3.7))%glyphs.length;
+      g.fillStyle=resolved?finalColor:"#E6C782";
+      g.fillText(resolved?ch:glyphs[seed],dx+widths[i]/2,0,Math.max(1,widths[i]));
+    }
+    dx+=widths[i];
+  });
+  g.restore();
+}
 function frame(t) {
   ctx.globalCompositeOperation = "source-over"; ctx.drawImage(frog, 0, 0);
   ctx.globalCompositeOperation = "destination-in"; ctx.drawImage(matte, 0, 0);
@@ -104,12 +127,12 @@ function frame(t) {
   g.font = mobile ? "800 52px Arial, sans-serif" : "800 72px Arial, sans-serif";
   var grad = g.createLinearGradient(0,y-35,0,y+35); grad.addColorStop(0,"#ffffff"); grad.addColorStop(1,"#e7efdc");
   g.fillStyle = grad; g.shadowColor = "rgba(0,0,0,.28)"; g.shadowBlur = 9;
-  g.fillText("WELCOME",cx,y,mobile ? 365 : 880);
+  decipherText("WELCOME",cx,y,mobile ? 365 : 880,t,3.2,1.7,grad);
   g.shadowBlur = 0;
   g.font = mobile ? "500 23px Arial, sans-serif" : "500 30px Arial, sans-serif";
   g.fillStyle = "#eef2e8";
   var lines = mobile ? ["Felixa Phantom monitors","your community to keep","people safe online."] : ["Felixa Phantom monitors your community","to keep people safe online."];
-  lines.forEach(function(line,i){g.fillText(line,cx,y+(mobile?54:66)+i*(mobile?32:39),mobile?365:980)});
+  lines.forEach(function(line,i){decipherText(line,cx,y+(mobile?54:66)+i*(mobile?32:39),mobile?365:980,t,4.1+i*.7,2.1,"#eef2e8")});
   g.restore(); g.globalAlpha = 1;
   if (startBtn) startBtn.hidden = t < 3.5;
 }
