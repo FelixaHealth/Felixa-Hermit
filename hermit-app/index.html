@@ -3390,6 +3390,10 @@ button,.nv,select,summary,[role=button]{-webkit-tap-highlight-color:transparent;
 main svg.pr-svg[role=img]:not(#rdsvg):not(#ov-radar-svg){min-width:0}
 /* the step pictures of the Pattern Map are drawn at the width of their box: the 620 px minimum of the phone rule above made them wider than the box, which cuts what runs over */
 main svg.dg[role=img]:not(#rdsvg):not(#ov-radar-svg){min-width:0}
+/* the Stage charts (FEM, TEM, DEM) and the traction charts fit the screen too: with the 620 px minimum the Stage chart ran past its panel (it only scrolled, with nothing to show it) and the traction charts ran past a card that hides what runs over */
+main svg.fx-stage[role=img]:not(#rdsvg):not(#ov-radar-svg),main .esc-card.bar-fx svg[role=img]:not(#rdsvg):not(#ov-radar-svg){min-width:0}
+/* fitted to the screen, the axis labels shrink with the picture (about 6 px for the Stage chart, about 4 px for the traction charts at 390 px wide): a larger size in picture units brings them to about 10 px and 7 px */
+@media(max-width:700px){main svg.fx-stage[role=img]>text{font-size:34px}main .esc-card.bar-fx svg[role=img]>text{font-size:30px}}
 @media(max-width:700px){#usage .grid{grid-template-columns:minmax(0,1fr)}#usage .grid>.card{min-width:0;overflow-x:auto}}
 @media(display-mode:standalone){body{overscroll-behavior-y:none}}
 @media(prefers-reduced-motion:reduce){.sb *,.sb *::before{transition:none!important}}
