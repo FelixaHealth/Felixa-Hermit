@@ -98,7 +98,19 @@ function frame(t) {
   g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, mobile ? 540 : 1280, mobile ? 906 : 800);
   var k = Math.min(1, Math.max(0, (t - 3.2) / 1));
   g.save(); paint(g, v, t, mobile, false); g.restore();
-  g.globalAlpha = k; if(mobile){g.drawImage(copyImg, -90, 530, 720, 300);}else{g.drawImage(copyImg, 280, 495, 720, 300);} g.globalAlpha = 1;
+  g.globalAlpha = k;
+  var cx = mobile ? 270 : 640, y = mobile ? 635 : 590;
+  g.save(); g.textAlign = "center"; g.textBaseline = "middle";
+  g.font = mobile ? "800 52px Arial, sans-serif" : "800 72px Arial, sans-serif";
+  var grad = g.createLinearGradient(0,y-35,0,y+35); grad.addColorStop(0,"#ffffff"); grad.addColorStop(1,"#e7efdc");
+  g.fillStyle = grad; g.shadowColor = "rgba(0,0,0,.28)"; g.shadowBlur = 9;
+  g.fillText("WELCOME",cx,y,mobile ? 365 : 880);
+  g.shadowBlur = 0;
+  g.font = mobile ? "500 23px Arial, sans-serif" : "500 30px Arial, sans-serif";
+  g.fillStyle = "#eef2e8";
+  var lines = mobile ? ["Felixa Phantom monitors","your community to keep","people safe online."] : ["Felixa Phantom monitors your community","to keep people safe online."];
+  lines.forEach(function(line,i){g.fillText(line,cx,y+(mobile?54:66)+i*(mobile?32:39),mobile?365:980)});
+  g.restore(); g.globalAlpha = 1;
   if (startBtn) startBtn.hidden = t < 3.5;
 }
 function tick(now) {
