@@ -3492,6 +3492,20 @@ tr.pie-r{cursor:pointer}tr.pie-r.zero{cursor:default;opacity:.55}
 .tx-y{display:inline-block;padding:1px 9px;border-radius:999px;background:#fdeeea;color:#a32d2d;font-weight:600;font-size:14px}.tx-y.tx-hr{background:#1f1e1d;color:#fff}
 .tx-no{color:var(--ink3);font-size:14px}.tx-s{color:var(--ink3);font-size:14px}.tx-c{font-variant-numeric:tabular-nums;font-weight:600}.tx-m .trbtn{margin:2px 4px 2px 0}
 @media(max-width:700px){.tox-t:not(.nostage) th:nth-child(3),.tox-t:not(.nostage) td:nth-child(3){display:none}}
+/* on a phone every row of the table is a small card (name and Present on top, then the count and the messages), so nothing runs past the card */
+@media(max-width:700px){
+.tox-t,.tox-t tbody{display:block}
+.tox-t thead{display:none}
+.tox-t tr.tx-g,.tox-t tr.tx-g th{display:block}
+.tox-t tr.tx-g th{margin-top:6px}
+.tox-t tr.pie-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.tox-t tr.pie-r td{display:block;padding:0;border:0}
+.tox-t .tx-n{grid-column:1/3}.tox-t .tx-p{grid-column:3}.tox-t .tx-s{display:none}
+.tox-t tr.pie-r td.tx-c{grid-column:1;display:flex;gap:6px;align-items:baseline}
+.tox-t .tx-c::before{content:attr(data-l);font-size:14px;font-weight:400;color:var(--ink3)}
+.tox-t .tx-m{grid-column:2/4}
+.tox-t tr.pie-r td:empty{display:none}
+}
 .pie-r.on{background:#f4f5f7}
 .pie-n{font-weight:600}.pie-st{font-size:14px;color:var(--ink3)}.pie-r b{font-variant-numeric:tabular-nums;text-align:right}
 .pie-h{display:block;margin:0 0 6px;font-size:12.5px;font-weight:650;letter-spacing:.8px;text-transform:uppercase;color:var(--ink3)}
@@ -3501,13 +3515,22 @@ tr.pie-r{cursor:pointer}tr.pie-r.zero{cursor:default;opacity:.55}
 .pie-none{margin-top:16px}.pie-zs{display:flex;flex-wrap:wrap;gap:6px}
 .pie-z{font-size:14px;color:var(--ink3);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
 @media(max-width:700px){.pie-top{grid-template-columns:1fr}.pie-wrap{position:static;margin:0 auto}.pie-m{grid-template-columns:44px 1fr}.pie-q,.pie-tag{grid-column:1/-1}.pie-m .trbtn{grid-row:auto;grid-column:1/-1;justify-self:start}}
-#resbox2 .tr-two,#resbox3 .tr-two{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;align-items:stretch}
-#resbox2 .pie-fx,#resbox3 .pie-fx{margin:0!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px 14px!important;color:var(--fx3);background:radial-gradient(ellipse at 50% 28%,#16405e 0%,var(--fx-bg) 62%,var(--fx-bg3) 100%);border:1px solid rgba(var(--fx-rgb),.3);box-shadow:inset 0 0 40px rgba(var(--fx-rgb),.08),0 14px 34px -18px rgba(8,20,40,.7)}
+#resbox2 .tr-two,#resbox3 .tr-two{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;align-items:start}
+#resbox2 .pie-fx,#resbox3 .pie-fx{margin:0!important;display:flex;flex-direction:column;gap:8px;padding:12px 14px!important;color:var(--fx3);background:radial-gradient(ellipse at 50% 28%,#16405e 0%,var(--fx-bg) 62%,var(--fx-bg3) 100%);border:1px solid rgba(var(--fx-rgb),.3);box-shadow:inset 0 0 40px rgba(var(--fx-rgb),.08),0 14px 34px -18px rgba(8,20,40,.7)}
+.pie-cap{margin:0;font-size:12px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--fx2)}
+.pie-row{display:flex;align-items:center;gap:12px;min-width:0}
+.pie-svg{flex:none;width:76px;height:76px;overflow:visible}
+.pie-lg{list-style:none;margin:0;padding:0;flex:1 1 auto;min-width:0;display:grid;gap:2px}
+.pie-lr{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:6px;padding:3px 4px;border-radius:8px;font-size:12.5px;line-height:1.3;cursor:pointer;color:var(--fx3)}
+.pie-lr i{width:10px;height:10px;border-radius:3px}
+.pie-lr span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word}
+.pie-lr b{font-variant-numeric:tabular-nums;color:var(--fx4)}
+.pie-lr.on,.pie-lr:hover{background:rgba(var(--fx-rgb),.14)}
+.pie-lr[data-k=_o]{cursor:default}
+.pie-lr:focus-visible{outline:2px solid var(--fx-hi);outline-offset:1px}
+.pie-lg-none{font-size:14px;color:var(--fx2)}
 #resbox2 .pie-fx .trbtn,#resbox3 .pie-fx .trbtn{background:rgba(var(--fx-rgb),.08);color:var(--fx3);border-color:rgba(var(--fx-rgb),.4)}
 #resbox2 .pie-fx .trbtn:hover,#resbox3 .pie-fx .trbtn:hover{background:rgba(var(--fx-rgb),.18)}
-.pfx-ring{transform-origin:0 0;animation:pfxspin 60s linear infinite}
-@keyframes pfxspin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.pfx-ring{animation:none}}
 @media(max-width:900px){#resbox2 .tr-two,#resbox3 .tr-two{grid-template-columns:1fr}}
 tr.pie-r.gm td{background:#FCF8EC}tr.pie-r.gm td:first-child{box-shadow:inset 3px 0 0 #C98200}tr.pie-r.gm.on td{background:#FBF3DC}
 .tx-gm{display:inline-flex;align-items:center;gap:4px;margin-left:10px;padding:1px 8px 1px 6px;border-radius:999px;background:#FBF3DC;color:#9A6200;font-size:12.5px;font-weight:650;letter-spacing:.2px;vertical-align:1px}
@@ -3565,8 +3588,6 @@ section#ov-chart,section#ov-chart *{--ink:var(--fx3);--ink2:var(--fx2);--ink3:va
 .rv-ok{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:#e3f6ec;color:#1f7a4d;font-size:14px;font-weight:650}
 .rv-done{opacity:.7}.rv-done:hover{opacity:1}
 .pie-fx{position:relative}
-.pie-tip{position:absolute;z-index:6;pointer-events:none;padding:7px 11px;border-radius:9px;background:rgba(var(--fx-pop-rgb),.96);border:1px solid rgba(var(--fx-rgb),.5);color:var(--fx3);font-size:15px;font-weight:650;width:max-content;max-width:min(250px,calc(100% - 16px));white-space:normal;box-shadow:0 8px 20px -8px rgba(0,0,0,.6)}
-.pie-tip b{display:block;font-size:12.5px;font-weight:600;letter-spacing:.3px;color:var(--fx2);margin-bottom:1px}
 #resbox2 .pie-fx,#resbox3 .pie-fx{overflow:visible!important}
 .dec-l{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0;margin:0}
 .dec-l dt{padding:11px 10px;border-top:1px solid var(--line,#e4e6ea);font-size:12.5px;font-weight:650;letter-spacing:.6px;text-transform:uppercase;color:var(--ink3,#6b7480)}
@@ -6691,24 +6712,24 @@ function fxBars(P,bars,o){ o=o||{}; const NB=bars.length, U=o.U||46, DX=7, DY=-5
  return {svg:s,W,H}; }
 const FX_SHORT={INS:'Insults',NAM:'Name-calling',PRF:'Profanity',MOC:'Ridicule',SKL:'Skill-shaming',VIO:'Violent language',EXC:'Exclusion',PRS:'Pressure',HAR:'Harassment',TRL:'Trolling',FLM:'Flaming',GRF:'Griefing',SPM:'Spam',RPT:'False reports',SCM:'Scams',HAT:'Hate speech',HOM:'Homophobia',RAC:'Racism',SEX:'Sexism',ABL:'Ableism',REL:'Religious hate',THR:'Threats',SLF:'Self-harm',DOX:'Doxxing',SWT:'Swatting',STK:'Stalking',GRM:'Grooming',EXT:'Extremism',T:'Tension',I:'First hostile',E:'Conflict',B:'Breakdown',HR:'High Risk',Q:'Quiet track'};
 const fxShort=x=>FX_SHORT[x.k]||String(x.name).split(/[:(]/)[0].trim();
-function pieTip(root,rows){ const card=root.querySelector('.pie-fx'); if(!card||card.querySelector('.pie-tip')) return; const TOT=rows.reduce((a,x)=>a+x.gs.length,0), tip=document.createElement('div'); tip.className='pie-tip'; tip.hidden=true; card.appendChild(tip);
- root.querySelectorAll('.pie-s:not(.pie-dp)').forEach(g=>{ g.addEventListener('mousemove',e=>{ const x=rows.find(r=>r.k===g.dataset.k); if(!x||!TOT) return; const pc=Math.round(x.gs.length/TOT*100); tip.innerHTML='<b>'+String(x.name).replace(/</g,'&lt;')+'</b>'+fxShort(x)+' '+pc+'% · '+x.gs.length+(x.gs.length===1?' match':' matches'); const r=card.getBoundingClientRect(); tip.hidden=false; const tw=tip.offsetWidth, th=tip.offsetHeight; let lx=e.clientX-r.left+14; if(lx+tw>r.width-8) lx=e.clientX-r.left-tw-14; lx=Math.max(8,Math.min(r.width-tw-8,lx)); let ty=e.clientY-r.top-th-12; if(ty<8) ty=e.clientY-r.top+18; tip.style.left=lx+'px'; tip.style.top=ty+'px'; tip.hidden=false; }); g.addEventListener('mouseleave',()=>{ tip.hidden=true; }); }); }
-function fxPie(P,rows,label){ const SL=rows.filter(x=>x.gs.length), TOT=SL.reduce((a,x)=>a+x.gs.length,0), PR=112, Pr=62, SQ=.58, DEP=18; let pa=-Math.PI/2; const pp=(a,r)=>[r*Math.cos(a),r*Math.sin(a)];
- const geo=SL.map(x=>{ const sp=Math.min(x.gs.length/TOT*2*Math.PI,2*Math.PI-1e-4), a0=pa, a1=pa+sp, am=(a0+a1)/2; pa+=sp; const big=sp>Math.PI?1:0, [x0,y0]=pp(a0,PR), [x1,y1]=pp(a1,PR), [x2,y2]=pp(a1,Pr), [x3,y3]=pp(a0,Pr); return {x,am,d:`M${x0},${y0}A${PR},${PR} 0 ${big} 1 ${x1},${y1}L${x2},${y2}A${Pr},${Pr} 0 ${big} 0 ${x3},${y3}Z`}; });
- const popA=g=>`data-dx="${(Math.cos(g.am)*9).toFixed(1)}" data-dy="${(Math.sin(g.am)*9).toFixed(1)}"`;
- const dep=geo.map(g=>{ let d=''; for(let k=DEP;k>=2;k-=2) d+=`<path d="${g.d}" transform="translate(0,${(k/SQ).toFixed(1)})" fill="${g.x.pc}"/>`; return `<g class="pie-s pie-dp" data-k="${g.x.k}" ${popA(g)} aria-hidden="true" style="pointer-events:none"><g style="filter:brightness(.6)">${d}</g></g>`; }).join('');
- const top=geo.map(g=>`<g class="pie-s" data-k="${g.x.k}" ${popA(g)} tabindex="0" role="button" aria-label="${g.x.name}: ${g.x.gs.length}"><path d="${g.d}" fill="${g.x.pc}" stroke="${g.x.pc==='#0d0d12'?'var(--fx-hi)':'rgba(255,255,255,.7)'}" stroke-width="1.6" filter="url(#pfx-g-${P})"/></g>`).join('');
- return `<section class="esc-card pie-card pie-fx" aria-label="${label} by type"><svg viewBox="0 0 300 250" width="100%" style="max-width:300px" role="group" aria-label="${label} by type"><defs><radialGradient id="pfx-base-${P}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="var(--fx)" stop-opacity=".55"/><stop offset="1" stop-color="var(--fx)" stop-opacity="0"/></radialGradient><filter id="pfx-g-${P}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><ellipse cx="150" cy="140" rx="150" ry="62" fill="url(#pfx-base-${P})" style="pointer-events:none"/><g style="pointer-events:none" transform="translate(150,98) scale(1,${SQ})"><circle r="136" fill="none" stroke="var(--fx)" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="2 7" class="pfx-ring"/><circle r="127" fill="none" stroke="var(--fx)" stroke-opacity=".22" stroke-width="1"/><circle r="52" fill="none" stroke="var(--fx)" stroke-opacity=".3" stroke-width="1"/></g><g transform="translate(150,98) scale(1,${SQ})">${TOT?dep+top:'<circle r="87" fill="none" stroke="#2a4a66" stroke-width="50"/>'}</g><text id="${P}-c1" x="150" y="106" text-anchor="middle" font-size="30" font-weight="650" style="fill:var(--fx4);pointer-events:none" filter="url(#pfx-g-${P})">${TOT}</text><text id="${P}-c2" x="150" y="123" text-anchor="middle" font-size="11" letter-spacing="1" style="fill:var(--fx2);pointer-events:none">${label}</text></svg></section>`; }
+/* the mix card of the three Traction pages: a slim flat ring (the number of the whole in its hole, nothing else written over it) with a legend beside it: short name and share. The biggest three kinds get a row each (four when there are only four), the rest share one grey "Others" slice. */
+function fxPie(P,rows,label){ const ALL=rows.filter(x=>x.gs.length).sort((a,b)=>b.gs.length-a.gs.length), TOT=ALL.reduce((a,x)=>a+x.gs.length,0), KEEP=ALL.length>4?3:ALL.length;
+ const SL=ALL.slice(0,KEEP).concat(ALL.length>KEEP?[{k:'_o',name:'Others',gs:ALL.slice(KEEP).reduce((a,x)=>a.concat(x.gs),[]),pc:'#6f879a'}]:[]), R=54, Pr=34; let pa=-Math.PI/2; const pp=(a,r)=>[r*Math.cos(a),r*Math.sin(a)];
+ const geo=SL.map(x=>{ const sp=Math.min(x.gs.length/TOT*2*Math.PI,2*Math.PI-1e-4), a0=pa, a1=pa+sp, am=(a0+a1)/2; pa+=sp; const big=sp>Math.PI?1:0, [x0,y0]=pp(a0,R), [x1,y1]=pp(a1,R), [x2,y2]=pp(a1,Pr), [x3,y3]=pp(a0,Pr); return {x,am,d:`M${x0},${y0}A${R},${R} 0 ${big} 1 ${x1},${y1}L${x2},${y2}A${Pr},${Pr} 0 ${big} 0 ${x3},${y3}Z`}; });
+ const popA=g=>`data-dx="${(Math.cos(g.am)*4).toFixed(1)}" data-dy="${(Math.sin(g.am)*4).toFixed(1)}"`, pct=x=>Math.round(x.gs.length/TOT*100), nm=x=>escH(fxShort(x));
+ const ring=geo.map(g=>`<g class="pie-s" data-k="${g.x.k}" ${popA(g)}${g.x.k==='_o'?' aria-hidden="true"':` tabindex="0" role="button" aria-label="${escH(g.x.name)}: ${g.x.gs.length}"`}><path d="${g.d}" fill="${g.x.pc}" stroke="rgba(8,18,32,.85)" stroke-width="1.5" filter="url(#pfx-g-${P})"/></g>`).join('');
+ const leg=SL.map(x=>`<li class="pie-lr" data-k="${x.k}"${x.k==='_o'?'':' tabindex="0" role="button"'} title="${escH(x.name)}: ${x.gs.length}"><i style="background:${x.pc}"></i><span>${nm(x)}</span><b>${pct(x)}%</b></li>`).join('');
+ return `<section class="esc-card pie-card pie-fx" aria-label="${label} by type"><p class="pie-cap">${label} by type</p><div class="pie-row"><svg class="pie-svg" viewBox="0 0 120 120" width="76" height="76" role="group" aria-label="${label} by type"><defs><filter id="pfx-g-${P}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g transform="translate(60,60)">${TOT?ring:'<circle r="44" fill="none" stroke="#2a4a66" stroke-width="20"/>'}</g><text id="${P}-c1" x="60" y="69" text-anchor="middle" font-size="26" font-weight="650" style="fill:var(--fx4);pointer-events:none">${TOT}</text></svg><ul class="pie-lg">${TOT?leg:'<li class="pie-lg-none">Nothing found</li>'}</ul></div></section>`; }
 function fxTable(groups,o){ o=o||{}; const sorted=r=>r.slice().sort((a,b)=>(b.gs.length>0)-(a.gs.length>0)||b.gs.length-a.gs.length);
- const row=x=>`<tr class="pie-r${x.gs.length?'':' zero'}" data-k="${x.k}"${x.gs.length?' tabindex="0" role="button"':''}><td class="tx-n"><i style="background:${x.col}"></i>${x.name}</td><td class="tx-p">${x.gs.length?`<span class="${o.positive&&!x.bad?'tx-ok':'tx-y'}${x.hr?' tx-hr':''}">Present</span>`:(o.unread&&o.unread.has(x.k)?'<span class="tx-no">Not read</span>':'<span class="tx-no">Not found</span>')}</td>${o.noStage?'':`<td class="tx-s">${x.gs.length?(x.st||''):''}</td>`}<td class="tx-c">${x.gs.length||''}</td><td class="tx-m">${x.gs.map(g=>`<button class="trbtn" data-g="${g}" style="padding:1px 9px!important;font-size:14px!important">#${g}</button>`).join('')}</td></tr>`;
+ const row=x=>`<tr class="pie-r${x.gs.length?'':' zero'}" data-k="${x.k}"${x.gs.length?' tabindex="0" role="button"':''}><td class="tx-n"><i style="background:${x.col}"></i>${x.name}</td><td class="tx-p">${x.gs.length?`<span class="${o.positive&&!x.bad?'tx-ok':'tx-y'}${x.hr?' tx-hr':''}">Present</span>`:(o.unread&&o.unread.has(x.k)?'<span class="tx-no">Not read</span>':'<span class="tx-no">Not found</span>')}</td>${o.noStage?'':`<td class="tx-s">${x.gs.length?(x.st||''):''}</td>`}<td class="tx-c" data-l="Matches">${x.gs.length||''}</td><td class="tx-m" data-l="Messages">${x.gs.map(g=>`<button class="trbtn" data-g="${g}" style="padding:1px 9px!important;font-size:14px!important">#${g}</button>`).join('')}</td></tr>`;
  const cols=o.noStage?4:5;
  return `<section class="esc-card" style="margin-top:12px" aria-label="${o.label||'Behaviours'}"><table class="tox-t${o.noStage?' nostage':''}"><thead><tr><th>${o.head||'Behaviour'}</th><th>Present</th>${o.noStage?'':'<th>Stage</th>'}<th>Matches</th><th>Messages</th></tr></thead><tbody>${groups.map(([t,rs])=>`<tr class="tx-g"><th colspan="${cols}">${t}</th></tr>`+sorted(rs).map(row).join('')).join('')}</tbody></table></section>`; }
-function fxWire(root,P,rows,openFn,label){ const TOT=rows.reduce((a,x)=>a+x.gs.length,0); let sel=null; const c1=root.querySelector('#'+P+'-c1'), c2=root.querySelector('#'+P+'-c2'), by=k=>rows.find(x=>x.k===k);
+function fxWire(root,P,rows,openFn,label){ const TOT=rows.reduce((a,x)=>a+x.gs.length,0); let sel=null; const c1=root.querySelector('#'+P+'-c1'), by=k=>rows.find(x=>x.k===k);
  const paint=hov=>{ const f=hov||sel; root.querySelectorAll('.pie-s').forEach(p=>{ p.style.filter=(!hov||p.dataset.k===hov)?'':'saturate(.2) brightness(1.12)'; const pop=p.dataset.k===hov?1:(p.dataset.k===sel?.5:0); p.style.transform=pop?`translate(${(p.dataset.dx*pop).toFixed(1)}px,${(p.dataset.dy*pop).toFixed(1)}px)`:''; });
-   root.querySelectorAll('tr.pie-r').forEach(r=>r.classList.toggle('on',r.dataset.k===f)); const x=by(hov||sel); if(x&&x.gs.length){ c1.textContent=Math.round(x.gs.length/TOT*100)+'%'; c1.setAttribute('font-size','26'); c2.textContent=fxShort(x); } else { c1.textContent=TOT; c1.setAttribute('font-size','30'); c2.textContent=label; } };
- root.querySelectorAll('.pie-s, tr.pie-r').forEach(e=>{ const k=e.dataset.k; e.addEventListener('mouseenter',()=>paint(by(k)&&by(k).gs.length?k:null)); e.addEventListener('mouseleave',()=>paint(null)); e.addEventListener('focus',()=>paint(by(k)&&by(k).gs.length?k:null)); e.addEventListener('blur',()=>paint(null));
+   root.querySelectorAll('tr.pie-r, .pie-lr').forEach(r=>r.classList.toggle('on',r.dataset.k===f)); const x=by(hov||sel); if(x&&x.gs.length){ c1.textContent=Math.round(x.gs.length/TOT*100)+'%'; c1.setAttribute('font-size','22'); } else { c1.textContent=TOT; c1.setAttribute('font-size','26'); } };
+ root.querySelectorAll('.pie-s, .pie-lr, tr.pie-r').forEach(e=>{ const k=e.dataset.k; e.addEventListener('mouseenter',()=>paint(by(k)&&by(k).gs.length?k:null)); e.addEventListener('mouseleave',()=>paint(null)); e.addEventListener('focus',()=>paint(by(k)&&by(k).gs.length?k:null)); e.addEventListener('blur',()=>paint(null));
    e.addEventListener('click',ev=>{ if(ev.target.closest&&ev.target.closest('.trbtn')) return; if(by(k)&&by(k).gs.length){ sel=sel===k?null:k; paint(null); } }); e.addEventListener('keydown',ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); if(by(k)&&by(k).gs.length){ sel=sel===k?null:k; paint(null); } } }); });
- root.querySelectorAll('.tox-t .trbtn[data-g]').forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); openFn(+b.dataset.g); }); pieTip(root,rows); paint(null); }
+ root.querySelectorAll('.tox-t .trbtn[data-g]').forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); openFn(+b.dataset.g); }); paint(null); }
 /* Patterns by exchange, on the three Traction pages: every exchange with its pattern code, colour and name (the 12 new ones are marked "new, not validated") */
 /* Patterns by exchange, on the three Traction pages: every exchange with the strongest pattern the engine found inside it (the pattern's messages against the exchange's messages) */
 function trPatAdd(rootId,scr){ const root=document.getElementById(rootId); if(!root) return; const old=root.querySelector('.trpat'); if(old) old.remove(); if(!EXS.length) return;
