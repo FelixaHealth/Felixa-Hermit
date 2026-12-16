@@ -1,5 +1,5 @@
 // Checks that the Felixa logo sits at the top left of the Hermit app (hermit-app/index.html): in the side menu on a wide screen (the video logo flush left at the top, light and dark), in the open menu on a phone,
-// and in the phone's top bar, where the logo comes first, before the menu button, and the page title still has room. The plain copy of the app, no Master.
+// and the phone's top bar, which has no logo: the menu button (three lines) sits at the left and the page title still has room. The plain copy of the app, no Master.
 // Run: node hermit-app/checks/logo_corner_check.js     (needs Playwright; one line per step and a JSON summary; exit code 1 if a step failed; LOGO_SHOTS=<dir> keeps the screenshots)
 const fs = require('fs'), path = require('path'), http = require('http'), os = require('os');
 const { chromium } = require('playwright');
@@ -47,14 +47,15 @@ const rect = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); 
     ok(p.errors.length === 0, 'page errors: ' + p.errors.join(' | ')); await p.ctx.close();
   });
 
-  await step('phone: the top bar starts with the logo, then the menu button and the title, with the title in view', async () => {
+  await step('phone: the top bar has no logo; the menu button (three lines) comes first at the left, then the title, which is in view', async () => {
     const p = await open({ width: 390, height: 844 }, true);
-    const bar = await rect(p, '#mbar'), logo = await rect(p, '#mbar .mbar-logo'), btn = await rect(p, '#menubtn'), title = await rect(p, '#mtitle');
-    ok(bar && logo && btn && title && logo.w > 0, 'the top bar, the logo, the button or the title is not shown: ' + JSON.stringify({ bar, logo, btn, title }));
-    ok(logo.x <= bar.x + 24, 'the logo is not at the left edge of the top bar: ' + JSON.stringify({ bar, logo }));
-    ok(logo.x + logo.w <= btn.x, 'the logo does not come before the menu button: ' + JSON.stringify({ logo, btn }));
+    const bar = await rect(p, '#mbar'), btn = await rect(p, '#menubtn'), title = await rect(p, '#mtitle');
+    ok(bar && btn && title, 'the top bar, the button or the title is not shown: ' + JSON.stringify({ bar, btn, title }));
+    const shown = await p.evaluate(() => [...document.querySelectorAll('#mbar img')].filter(i => { const r = i.getBoundingClientRect(); return r.width > 0 && r.height > 0; }).length);
+    ok(shown === 0, 'the top bar still shows ' + shown + ' logo image(s)');
+    ok(btn.x <= bar.x + 24, 'the menu button is not at the left edge of the top bar: ' + JSON.stringify({ bar, btn }));
+    ok(await p.evaluate(() => document.querySelectorAll('#menubtn svg path').length === 1 && /M4 7h16M4 12h16M4 17h16/.test(document.querySelector('#menubtn svg path').getAttribute('d'))), 'the menu button does not show three lines');
     ok(btn.x + btn.w <= title.x && title.w > 40 && title.x + title.w <= bar.x + bar.w, 'the title has no room: ' + JSON.stringify({ btn, title, bar }));
-    ok(logo.y >= bar.y && logo.y + logo.h <= bar.y + bar.h, 'the logo is outside the top bar: ' + JSON.stringify({ bar, logo }));
     await p.screenshot({ path: path.join(SHOTS, 'phone-bar.png') });
     ok(p.errors.length === 0, 'page errors: ' + p.errors.join(' | ')); await p.ctx.close();
   });
