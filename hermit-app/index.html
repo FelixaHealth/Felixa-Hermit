@@ -7665,7 +7665,24 @@ show('radar');
       S.push(e); flt='All'; list(); if(quiet) return true; closeAll(); if(window.ANUSE) window.ANUSE(e.id); return true;
     }catch(err){ const m=R.why(err); if(quiet) return m; if(box){ box.innerHTML=''; const b=document.createElement('b'); b.style.color='var(--bad)'; b.textContent=m; box.appendChild(b); } }
   }
+  /* no engine: a voice recording is turned into text in this browser (HermitVoice, free), then put in the Paste box to be checked and given who spoke, as the engine's Transcribe does */
+  async function voiceLocal(file,rep,box,quiet){
+    const V=window.HermitVoice, ctl={stop:false};
+    if(quiet) return 'Add voice recordings one at a time, with Voice.';
+    const put=(t,bad)=>{ if(!box) return; box.innerHTML=''; const b=document.createElement('b'); b.textContent=t; if(bad) b.style.color='var(--bad)'; box.appendChild(b); return b; };
+    const say=t=>{ const b=put(t); if(!b) return; const k=document.createElement('button'); k.type='button'; k.className='so-btn sm'; k.style.marginLeft='10px'; k.textContent='Stop'; k.onclick=()=>{ ctl.stop=true; k.disabled=true; }; box.appendChild(k); };
+    say('Getting the speech model ready ...');
+    try{
+      const out=await V.transcribe(file,say,ctl);
+      if(!out.text.trim()){ put('No speech was found in this recording.',true); return; }
+      const tb=$('so-opts')&&[...$('so-opts').querySelectorAll('.so-opt')].find(b=>b.dataset.k==='text'); if(tb) tb.click();
+      const ta=$('tx-ta'), note='Turned into text in this browser from '+(file.name||'the recording')+' ('+V.clock(out.length)+', read in '+out.seconds+' s). Check it, then write who spoke as "Name: message" lines and press Add.';
+      if(ta){ ta.value=out.text; ta.dispatchEvent(new Event('input')); const h=document.createElement('div'); h.className='so-hint'; h.style.margin='0 0 6px'; h.textContent=note; ta.parentNode.insertBefore(h,ta); ta.focus(); }
+      else if(box){ box.innerHTML=''; const h=document.createElement('div'); h.className='so-hint'; h.textContent=note; const t=document.createElement('textarea'); t.className='so-ta'; t.rows=8; t.value=out.text; t.setAttribute('aria-label','The text of the recording'); box.appendChild(h); box.appendChild(t); }
+    }catch(err){ put((err&&err.hermit&&err.message)||'The recording could not be turned into text.',true); }
+  }
   async function uploadFile(file,pick,rep,box,quiet){
+    if(!REAL&&window.HermitVoice&&window.HermitVoice.ok()&&(pick==='voice'||window.HermitVoice.is(file))) return voiceLocal(file,rep,box,quiet);
     if(!REAL&&window.__builtinOk&&window.HermitReader&&pick==='text') return uploadLocal(file,pick,rep,box,quiet);
     if(!quiet) box.innerHTML='<b>Reading '+(pick==='voice'?'and listening to ':'')+'the file…</b><div class="so-hint" style="margin:4px 0 0">This can take a while for a long recording.</div>';
     try{
@@ -8034,14 +8051,14 @@ show('radar');
       if(pick==='api') h=`<div style="margin-bottom:10px">Your app sends each message to this address with a key.</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="so-code">https://radar.example/ingest</span><button class="so-btn sm" id="mk-key">Create key</button><span id="key" class="so-code hide">rk_live_7f3a…c91e</span></div><div class="so-hint" style="margin:6px 2px 0">The key is shown once.</div>`;
       
       if(pick==='text'){ h=`<div class="so-two"><div class="so-pane"><div class="so-pt">Upload</div>`+((REAL||window.__builtinOk)?fileZone('Choose or drop your chat files',REAL?'WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip, or screenshots of a chat: Hermit reads the words in them. Pick several at once. On a phone, choose Files or Photo Library.':'Any file: WhatsApp export, text, CSV, Excel, Word, PDF, zip or screenshots. Hermit turns it into a chat with P1, P2 and timestamps. Pick several at once. On a phone, choose Files or Photo Library.',pick,rep):drop('Drop chat files here or choose them','WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip')+'<div class="so-act"><button class="so-btn pri" id="nf-go" type="button">Add</button></div>')+`</div><div class="so-pane"><div class="so-pt">Paste</div><div id="tx-body"><textarea id="tx-ta" class="so-ta" rows="4" aria-label="Paste the chat here" placeholder="Paste the chat here"></textarea></div><div class="so-act"><button class="so-btn pri" id="tx-add" type="button" disabled>Add</button></div></div></div>`; }
-      if(pick==='voice') h=REAL?fileZone('Drop a voice recording here or choose it','Turned into text on this computer. The sound is not saved.',pick,rep):drop('Drop a voice recording here or choose it','Turned into text on this computer. The sound is not saved.');
+      if(pick==='voice') h=REAL?fileZone('Drop a voice recording here or choose it','Turned into text on this computer. The sound is not saved.',pick,rep):(window.HermitVoice&&window.HermitVoice.ok())?fileZone('Drop a voice recording here or choose it','Turned into text in this browser, free. The first time, a speech model of about 46 MB is downloaded from public hosts and kept on this device. The sound is not uploaded and not saved. English comes out best; other languages are rougher.',pick,rep):drop('Drop a voice recording here or choose it','Turned into text on this computer. The sound is not saved.');
       if(pick==='dl') h=steps(['Open <b>Terminal</b>: press <kbd>&#8984;</kbd> <kbd>Space</kbd>, type <b>Terminal</b>, press <kbd>Return</kbd>.','Press <b>Copy</b> below. Click in Terminal, press <kbd>&#8984;</kbd> <kbd>V</kbd>, then <kbd>Return</kbd>.','Drag <b>chat.db</b> from your Desktop into the box.'])+'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0"><span class="so-code" id="dl-cmd">cp ~/Library/Messages/chat.db ~/Desktop/</span><button class="so-btn sm" id="dl-copy">Copy</button></div>'+fileZone('Drop chat.db here','Or a Decipher Lab export (JSON or CSV)',pick,rep)+'<details class="so-fix"><summary>Terminal says &ldquo;Operation not permitted&rdquo;?</summary><ol><li>Open <b>System Settings</b> &rsaquo; <b>Privacy &amp; Security</b> &rsaquo; <b>Full Disk Access</b>.</li><li>Turn on <b>Terminal</b>.</li><li>Quit Terminal (<kbd>&#8984;</kbd> <kbd>Q</kbd>) and open it again.</li><li>Paste the line again and press <kbd>Return</kbd>.</li></ol></details>';
       if(pick==='twl') h=`<label class="k" for="tw-ch" style="display:block;font-size:15px;margin:0 0 4px">Channel</label><input class="so-in" id="tw-ch" placeholder="channel name" autocomplete="off" aria-label="Twitch channel"><div class="so-hint" id="lv-miss" style="margin:4px 2px 0">Enter the channel name to connect.</div>`;
       if(pick==='yt') h=link('Paste a YouTube video link','Public comments only.')+'<div class="so-hint" id="mk-st" style="margin:6px 2px 0"></div>';
       if(pick==='rd') h=link('Paste a Reddit thread link','Public threads only.')+'<div class="so-hint" id="mk-st" style="margin:6px 2px 0"></div>';
       if(pick==='tw') h=link('Paste a Twitch video link','Public chat of a past broadcast only.');
       const lbl=rep?'Replace':['api','discord','twl'].includes(pick)?'Connect':['yt','rd','tw'].includes(pick)?'Start':'Add';
-      const fileKind=(REAL&&['text','voice','dl'].includes(pick))||pick==='dl'||pick==='text';
+      const fileKind=(REAL&&['text','voice','dl'].includes(pick))||pick==='dl'||pick==='text'||(pick==='voice'&&!REAL&&window.HermitVoice&&window.HermitVoice.ok());
       return h+(fileKind?'':`<div class="so-act"><button class="so-btn pri" id="nf-go">${lbl}</button></div>`);
     },bind:()=>{
       if($('mk-key')) $('mk-key').onclick=()=>{$('key').classList.remove('hide');$('mk-key').classList.add('hide');};
@@ -10808,7 +10825,7 @@ html.hm .prd .pr-tone{background:rgba(255,200,58,.14);color:var(--ink)}
   /* a file -> plain text (or an error in plain words) */
   function toText(file){
     var name=file.name||'file', ext=(name.match(/\.([A-Za-z0-9]+)$/)||[])[1]||''; ext=ext.toLowerCase();
-    if(/^(mp3|m4a|wav|aac|ogg|oga|opus|flac|aiff?|amr|mp4|mov|m4v|webm|mkv|avi|3gp)$/.test(ext)||/^(audio|video)\//.test(file.type||'')) return Promise.reject(fail('This is a voice or video recording. A web page cannot turn speech into text. Use the transcript if you have one, or contact us if you need help.'));
+    if(/^(mp3|m4a|wav|aac|ogg|oga|opus|flac|aiff?|amr|mp4|mov|m4v|webm|mkv|avi|3gp)$/.test(ext)||/^(audio|video)\//.test(file.type||'')) return Promise.reject(fail('This is a voice or video recording. Add it with Voice in Add a source, which turns speech into text on this device, then add the text. Or use the transcript if you have one.'));
     return file.arrayBuffer().then(function(buf){
       var u=new Uint8Array(buf.slice(0,8));
       if(u[0]===0x50&&u[1]===0x4B) return zipText(buf,name);
@@ -10844,6 +10861,55 @@ html.hm .prd .pr-tone{background:rgba(255,200,58,.14);color:var(--ink)}
       return shape(text,name,say,signal).then(function(o){ if(o.list.length<2) throw fail('I found only one message in this file. Hermit needs a conversation of at least two messages.'); var f=finish(o.list,o.format,name); f.cut=o.cut; return f; }); }); }
   window.HermitReader={prepare:prepare,available:function(){ return window.__builtinOk===true; },parse:parse,screens:screens,csvText:csvText,analyse:analyse,why:why,pic:function(f){ return window.__isPic?window.__isPic(f):false; }};
   probe(); setTimeout(function(){ if(!ST.fn) probe(); },1500);
+})();
+</script>
+
+<script id="hm-voice">
+/* ===== Voice in this browser: a voice recording becomes text on this device, free, with no engine and no account =====
+   Used only where there is no engine to do it (the engine has its own Transcribe). The speech program (Transformers.js with a small Whisper model, run by WebAssembly)
+   and the model are downloaded ONCE from public hosts (jsDelivr and Hugging Face), about 46 MB, and kept by the browser. The sound is decoded and read in this page:
+   it is not uploaded and not saved. Everything that is downloaded is pinned to one version below. */
+(function(){
+  var LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js', MODEL='onnx-community/whisper-tiny', RATE=16000, SEG=300;
+  var AUDIO=/^(mp3|m4a|wav|aac|ogg|oga|opus|flac|aiff?|amr|mp4|mov|m4v|webm|mkv|avi|3gp)$/, ST={asr:null,loading:null};
+  function fail(m){ var e=new Error(m); e.hermit=true; return e; }
+  function is(f){ var e=((f&&f.name||'').match(/\.([A-Za-z0-9]+)$/)||[])[1]||''; return AUDIO.test(e.toLowerCase())||/^(audio|video)\//.test((f&&f.type)||''); }
+  function ok(){ return typeof WebAssembly==='object'&&!!(window.AudioContext||window.webkitAudioContext)&&typeof Promise==='function'; }
+  function clock(s){ s=Math.max(0,Math.floor(s)); var h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return h?h+':'+(m<10?'0':'')+m+':'+(x<10?'0':'')+x:m+':'+(x<10?'0':'')+x; }
+  function load(say){
+    if(ST.asr) return Promise.resolve(ST.asr);
+    if(ST.loading) return ST.loading;
+    var files={}; function progress(p){ if(!p||!say) return; if(p.status==='progress'&&p.file&&p.total){ files[p.file]=[p.loaded||0,p.total]; var l=0,t=0,k; for(k in files){ l+=files[k][0]; t+=files[k][1]; } if(t) say('Getting the speech model ready ('+Math.min(99,Math.round(l/t*100))+'%). This happens once on this device.'); } }
+    ST.loading=import(LIB).then(function(T){ T.env.allowLocalModels=false; return T.pipeline('automatic-speech-recognition',MODEL,{dtype:'q8',device:'wasm',progress_callback:progress}); })
+      .then(function(a){ ST.asr=a; return a; })
+      .catch(function(){ ST.loading=null; throw fail('The speech model could not be loaded. Check the internet connection and try again. Some copies of Hermit do not allow it.'); });
+    return ST.loading;
+  }
+  /* the sound as 16 kHz mono numbers (the browser decodes mp3, m4a, wav, ogg, flac and the sound of a video) */
+  function decode(file){
+    var AC=window.AudioContext||window.webkitAudioContext;
+    return file.arrayBuffer().then(function(buf){ var ctx=new AC({sampleRate:RATE}); return ctx.decodeAudioData(buf).then(function(ab){ try{ ctx.close(); }catch(e){}
+        var n=ab.numberOfChannels, len=ab.length, out=new Float32Array(len), c, i; for(c=0;c<n;c++){ var d=ab.getChannelData(c); for(i=0;i<len;i++) out[i]+=d[i]/n; } return out; }); })
+      .catch(function(e){ if(e&&e.hermit) throw e; throw fail(e&&e.name==='NotSupportedError'||e&&/decode|format/i.test(String(e&&e.message))?'This browser cannot read the sound of that file. Try an mp3, m4a or wav file.':'This recording is too big for the memory of this device. Cut it into shorter parts and add them one at a time.'); });
+  }
+  /* file -> {text, seconds}: one line per spoken phrase. ctl.stop = true ends it between two parts. */
+  function transcribe(file,say,ctl){
+    say=say||function(){}; ctl=ctl||{}; var t0=Date.now();
+    if(!ok()) return Promise.reject(fail('This browser cannot turn speech into text. Use a current Chrome, Edge, Firefox or Safari.'));
+    return load(say).then(function(asr){ say('Opening the recording ...'); return decode(file).then(async function(pcm){
+      var total=pcm.length/RATE, lines=[], last='', rep=0, o, step=SEG*RATE;
+      if(pcm.length<RATE/2) throw fail('That recording is too short to hold speech.');
+      for(o=0;o<pcm.length;o+=step){
+        if(ctl.stop) throw fail('Stopped.');
+        var part=pcm.subarray(o,Math.min(pcm.length,o+step)); if(part.length<RATE/2) break;
+        say('Listening: '+clock(o/RATE)+' of '+clock(total)+' ...');
+        var r; try{ r=await asr(part,{chunk_length_s:30,stride_length_s:5,return_timestamps:true}); }catch(e){ throw fail('The recording could not be read. Try a shorter one.'); }
+        (r&&r.chunks||[{text:r&&r.text||''}]).forEach(function(c){ var t=String(c.text||'').replace(/\s+/g,' ').trim(); if(!t) return; if(t===last){ if(++rep>2) return; } else rep=0; last=t; lines.push(t); });
+      }
+      return {text:lines.join('\n'),seconds:Math.round((Date.now()-t0)/1000),length:total};
+    }); });
+  }
+  window.HermitVoice={ok:ok,is:is,transcribe:transcribe,clock:clock,model:MODEL,lib:LIB};
 })();
 </script>
 
