@@ -4,7 +4,7 @@ The Master is the one place people are kept: the same accounts, memberships and 
 A person signs in with e-mail, password and the 6-digit passcode of their authenticator app. The answer is an install token bound to that person, in the shape `activate` gives, so everything else
 (the status every few minutes, the caps, the lock) works as it does for a device opened with a code. Taking the person out of the organisation, on any page, stops their token (licensing._install).
 The rules of the Members list are the ones of the Hermit app (gateway.py): an admin manages everybody (so does the owner of this Master, who signs in to the owner's own organisation with e-mail and password); a device opened with a licence code or the owner's code adds Collaborators and Guests,
-never an Admin, never an address that already has an account, and leaves an Admin as it is. The Hermit app's Members page reaches the same people two ways: through the gateway of its own address (gateway.py, a cookie)
+never an Admin, and leaves an Admin as it is. An address that already has an account is added at once (`existing`), like an admin does. The Hermit app's Members page reaches the same people two ways: through the gateway of its own address (gateway.py, a cookie)
 or, in a copy opened with a code or a sign-in (the door at www.felixahealth.com/hermit/app/, an installed copy, which has no gateway), through these routes with the token of the device (MANAGE_PRODUCTS).
 Hermit also keeps the environments each person may open (`envs`); Phantom has none. Sign-in stays with LOGIN_PRODUCTS."""
 from __future__ import annotations
@@ -312,7 +312,7 @@ def _sent(prod: str, tok) -> dict:
 
 def members(h, method: str, p: str) -> None:
     """Everybody with a token may read the list. Changing it is for an admin (the Master role decides, never the page; the owner of this Master, signed in with e-mail and password, is one in the owner's own organisation) and for a device opened with a code.
-    A code is a shared key, so it never makes an admin: only an admin gives, changes, removes or re-invites an Admin, and only an admin adds a person who already has an account."""
+    A code is a shared key, so it never makes an admin: only an admin gives, changes, removes or re-invites an Admin."""
     got = _caller(h)
     if not got:
         return
@@ -349,8 +349,6 @@ def members(h, method: str, p: str) -> None:
             return _err(h, 409, "already", "That person is already a member.")
         if email == actor:                                                      # only the owner gets here (they are no member of their own organisation): a row in their own name would be of no use to them, and the invitation has nothing to send
             return _err(h, 409, "yourself", "That is your own address, and as the owner you already have full access. Add the address of the person who should join.")
-        if not boss and store.get_owner(email):
-            return _err(h, 409, "has_account", "That e-mail address already has an account. An admin has to add them.")
         if len(store.app_members(org)) >= MAX_MEMBERS:
             return _err(h, 400, "full", "That is as many people as one workplace can hold for now.")
         try:

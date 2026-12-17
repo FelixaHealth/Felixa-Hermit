@@ -126,7 +126,7 @@ class HermitMembersLicence(unittest.TestCase):
         s, d, email = self.add(tok, "Guest"); self.assertEqual(s, 200)
         s, d = self.post(tok, "/update", {"email": email, "role": "Admin"}); self.assertEqual((s, d["code"]), (403, "admins_only"))
         stranger = self.mail("stranger"); store.put_owner(stranger, auth.hash_password(PW), None, is_owner=False)           # an address with an account elsewhere
-        s, d, _ = self.add(tok, email=stranger); self.assertEqual((s, d["code"]), (409, "has_account"))
+        s, d, _ = self.add(tok, email=stranger); self.assertEqual(s, 200, d); self.assertTrue(d["existing"])           # an existing account is added at once
 
     def test_a_phantom_organisation_has_no_environments_and_ignores_them(self):
         org = self.org("phantom"); tok = self.code_token(org, "phantom")
