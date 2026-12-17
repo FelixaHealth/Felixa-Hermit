@@ -156,6 +156,19 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => n.addEventLi
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
 })();
 
+// Computer: the arrow at the top of the side tab folds it away, the menu button in the top bar brings it back. The choice is remembered.
+(() => {
+  const fold = document.querySelector('[data-fold]'), open = document.querySelector('[data-fold-open]'); if (!fold || !open) return;
+  const set = (folded) => {
+    document.body.classList.toggle('sb-folded', folded);
+    fold.setAttribute('aria-expanded', String(!folded)); open.setAttribute('aria-expanded', String(!folded));
+    try { localStorage.setItem('phantom-sb-folded', folded ? '1' : '0'); } catch (e) {}
+  };
+  try { if (localStorage.getItem('phantom-sb-folded') === '1') set(true); } catch (e) {}
+  fold.addEventListener('click', () => { set(true); open.focus(); });
+  open.addEventListener('click', () => { set(false); fold.focus(); });
+})();
+
 // The Track dropdown in the results row closes when anything else is tapped.
 document.addEventListener('click', e => { document.querySelectorAll('.rn-more[open]').forEach(d => { if (!d.contains(e.target)) d.removeAttribute('open'); }); });
 

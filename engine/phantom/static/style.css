@@ -1443,3 +1443,23 @@ html.wl-on,html.wl-on body{overflow:hidden}
 .an-method form .btn{justify-self:start;min-height:46px;padding:10px 24px;border-radius:999px;background:#0f4a2e;border-color:#0f4a2e;color:#fff}
 .an-method form .btn:hover{background:#17603c;border-color:#17603c}
 @media screen{[data-theme="dark"] .an-method form .btn{background:#dc9114;border-color:#dc9114;color:#1b1206}[data-theme="dark"] .an-method form .btn:hover{background:#f6c453;border-color:#f6c453}}
+
+/* ---- Side tab: small spinning logo at the top left, and a fold / unfold arrow (computer only) ---- */
+.desk-only{display:none}
+.side-logo{perspective:600px;text-align:left;margin:0 0 16px;padding-left:4px}.side-logo img{width:72px;height:auto}
+.side-logo img{animation:logo-turn 7s linear infinite;transform-origin:50% 50%}
+@keyframes logo-turn{to{transform:rotateY(360deg)}}
+@media(prefers-reduced-motion:reduce){.side-logo img{animation:none}}
+@media(min-width:901px){
+ .desk-only{display:grid}
+ .sidebar{position:sticky}
+ .side-logo{margin:0 0 20px}
+ .side-fold{position:absolute;top:22px;right:12px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;place-items:center;padding:0;cursor:pointer}
+ .side-fold .ic{width:18px;height:18px}.side-fold:hover{background:rgba(255,255,255,.18)}
+ .side-fold:focus-visible,.unfold-btn:focus-visible{outline:3px solid var(--gold-hi);outline-offset:2px}
+ .unfold-btn{display:none;width:44px;height:44px;border-radius:14px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);place-items:center;cursor:pointer;padding:0}.unfold-btn .ic{width:22px;height:22px}
+ body.app.sb-folded{grid-template-columns:minmax(0,1fr)}
+ body.app.sb-folded .sidebar{display:none}
+ body.app.sb-folded .unfold-btn{display:grid}
+}
+@media print{.side-fold,.unfold-btn{display:none!important}}

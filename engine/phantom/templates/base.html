@@ -9,7 +9,8 @@
 {% set path = request.url.path %}
 <div class="menu-scrim no-print" data-menu-close></div>
 <aside class="sidebar no-print" id="side" aria-label="Main">
-<a class="side-logo" href="/"><img src="/static/logo_side.png" alt="Felixa Phantom" width="200" height="170"></a>
+<button class="side-fold desk-only" type="button" data-fold aria-label="Hide the menu" title="Hide the menu" aria-controls="side" aria-expanded="true">{{ icon('fold') }}</button>
+<a class="side-logo" href="/"><img src="/static/logo_side.png" alt="Felixa Phantom" width="72" height="61"></a>
 <nav class="side-nav" aria-label="Site">
 {% if cur %}<div class="side-wp"><a class="side-link{% if cur and (path.endswith('/workspace') or '/step/' in path) %} on{% endif %}" href="/analysis/{{ cur.id }}/workspace">{{ icon('building') }}<span>{{ cur.name or 'Workplace' }}</span></a><a class="side-add" href="/new" title="Add a workplace" aria-label="Add a workplace">{{ icon('plus') }}</a></div>{% else %}<div class="side-wp"><a class="side-link{% if path == '/new' %} on{% endif %}" href="/new">{{ icon('building') }}<span>Create a workplace</span></a></div>{% endif %}
 <a class="side-link{% if path == '/' and not request.query_params.get('w') %} on{% endif %}" href="/"{% if path == '/' and not request.query_params.get('w') %} aria-current="page"{% endif %}>{{ icon('home') }}<span>Overview</span></a>
@@ -31,6 +32,7 @@
 <div class="main-col">
 <header class="appbar no-print">
 <button class="menu-btn mob-only" type="button" data-menu aria-label="Open the menu" aria-expanded="false" aria-controls="side">{{ icon('menu') }}</button>
+<button class="menu-btn unfold-btn desk-only" type="button" data-fold-open aria-label="Show the menu" title="Show the menu" aria-controls="side" aria-expanded="false">{{ icon('menu') }}</button>
 {% if top_workplaces %}<form class="wp-pick" method="get" action="/go"><label>{{ icon('building') }}<span class="sr-only">Workplace</span><select name="to" id="wp-pick" data-nav>
 {% if not cur %}<option value="" disabled selected>Choose a workplace…</option>{% endif %}
 <option value="compare"{% if request.url.path == '/dashboard' or (request.url.path == '/' and not request.query_params.get('w')) %} selected{% endif %}>All workplaces</option>
