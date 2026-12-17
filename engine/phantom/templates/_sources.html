@@ -37,6 +37,42 @@
  ('signal', 'Signal', 'signal', '#3A76F0', 'Both', 'upt', 'p', 'Manual, limited export', 'Paste the text right away. The chat export is manual and limited. Voice messages can be transcribed.'),
  ('ingame', 'In-game chat', 'i:play', 'var(--ink)', 'Text', 'up', 'p', 'Log files are hard to find', 'Paste chat lines right away, or drop the game log files once you find them.')
 ] %}
+{% set HINT = {'u': 'Drop the file you exported', 'p': 'Copy and paste the messages', 't': 'Audio becomes text on this computer', 's': 'Paste the address of a public page'} %}
+{% set NEED = {'u': 'Needs an export first', 't': 'Needs the audio first'} %}
+{# Guide data per source. u: steps to get the export file; go: one-click links; ph: example address; js: the site loads its comments after the page opens. #}
+{% set G = {
+ 'voice': {'u': ['Find the recording on this computer.']},
+ 'other': {'u': ['Find the file you want to add. Chats, spreadsheets, Word, PDF, text, subtitles and zip files all work.'], 'ph': 'https://example.com/community/thread'},
+ 'reddit': {'u': ['Open the Reddit data request page and sign in.', 'Ask for a copy of your data, then wait for the e-mail from Reddit.', 'Download the zip from that e-mail.'], 'go': [('Open Reddit data request', 'https://www.reddit.com/settings/data-request')], 'ph': 'https://www.reddit.com/r/yourcommunity/comments/...', 'js': 1},
+ 'youtube': {'u': ['Export the comments of the video to a CSV file with a comments tool.'], 'ph': 'https://www.youtube.com/watch?v=...', 'js': 1},
+ 'twitch': {'u': ['Save the chat of the stream as a text or CSV file with a chat log tool.'], 'ph': 'https://www.twitch.tv/videos/...', 'js': 1},
+ 'forum': {'u': ['Open the page and save it (File, then Save Page As), or print it to PDF.'], 'ph': 'https://example.com/community/thread'},
+ 'steam': {'ph': 'https://steamcommunity.com/app/.../reviews/'},
+ 'appstore': {'u': ['Open App Store Connect and go to Ratings and Reviews.', 'Download the reviews as a CSV file.'], 'go': [('Open App Store Connect', 'https://appstoreconnect.apple.com')], 'ph': 'https://apps.apple.com/app/...'},
+ 'whatsapp': {'u': ['Open the chat or group in WhatsApp.', 'Tap its name, then Export chat. On Android: the three dots, More, Export chat.', 'Choose Without media.', 'Send the file to this computer, for example by e-mail to yourself, and save it.']},
+ 'messages': {'u': ['Open Decipher on your Mac. It is a separate app that reads your Messages on this Mac.', 'Choose one chat. Hide names and numbers if you want.', 'Save the chat as a file.'], 'go': [('Get Decipher', 'https://www.felixahealth.com/hermit/deciphier/')]},
+ 'survey': {'u': ['In your survey tool, export the responses as a CSV file.']},
+ 'email': {'u': ['Export the mailbox or the thread as .mbox or .eml. In Gmail: Google Takeout, then choose Mail.'], 'go': [('Open Google Takeout', 'https://takeout.google.com')]},
+ 'zoom': {'u': ['Open your Zoom recordings and sign in.', 'Download the recording or the transcript (.vtt).'], 'go': [('Open Zoom recordings', 'https://zoom.us/recording')]},
+ 'meet': {'u': ['Open Google Drive, then the Meet Recordings folder.', 'Download the recording or the transcript.'], 'go': [('Open Google Drive', 'https://drive.google.com')]},
+ 'telegram': {'u': ['Get Telegram Desktop and open the chat.', 'Click the three dots, then Export chat history.', 'Choose Machine-readable JSON and press Export.'], 'go': [('Get Telegram Desktop', 'https://desktop.telegram.org')], 'ph': 'https://t.me/s/yourchannel'},
+ 'facebook': {'u': ['Open Download your information and sign in.', 'Choose what to include (comments, messages) and request the download.', 'Wait for Facebook to prepare it, then download the file.'], 'go': [('Open Download your information', 'https://www.facebook.com/dyi')], 'ph': 'https://www.facebook.com/yourpage', 'js': 1},
+ 'instagram': {'u': ['Open the Instagram data download page and sign in.', 'Request the download and wait for Instagram to prepare it.', 'Download the file.'], 'go': [('Open Instagram data download', 'https://www.instagram.com/download/request/')], 'ph': 'https://www.instagram.com/p/...', 'js': 1},
+ 'tiktok': {'u': ['In TikTok open Settings and privacy, then Account, then Download your data.', 'Request the file and wait for it.', 'Download it when it is ready.'], 'ph': 'https://www.tiktok.com/@name/video/...', 'js': 1},
+ 'x': {'u': ['Open the X data download page and sign in.', 'Request your archive and wait for X to prepare it.', 'Download the file.'], 'go': [('Open X data download', 'https://x.com/settings/download_your_data')], 'ph': 'https://x.com/name/status/...', 'js': 1},
+ 'bluesky': {'u': ['Open Bluesky settings and sign in.', 'Choose Export my data and save the file.'], 'go': [('Open Bluesky settings', 'https://bsky.app/settings')], 'ph': 'https://bsky.app/profile/name/post/...'},
+ 'mastodon': {'u': ['Open your server, then Preferences, then Import and export.', 'Request an archive and wait for it.', 'Download it when it is ready.'], 'ph': 'https://mastodon.social/@name/...'},
+ 'discourse': {'u': ['Ask a site admin to export the posts as a CSV file.'], 'ph': 'https://forum.example.com/t/topic/123'},
+ 'zendesk': {'u': ['Ask an admin to export the tickets as a CSV file.']},
+ 'intercom': {'u': ['Ask an admin to export the conversations as a CSV file.']},
+ 'discord': {'u': ['Export the channel with a third-party export tool and save the file.']},
+ 'googlechat': {'u': ['Open Google Takeout and choose Google Chat.', 'Create the export and download it.'], 'go': [('Open Google Takeout', 'https://takeout.google.com')]},
+ 'slack': {'u': ['A workspace admin opens Settings, then Import and export data.', 'Start an export and download the zip.'], 'go': [('How to export Slack data', 'https://slack.com/help/articles/201658943-Export-your-workspace-data')]},
+ 'teams': {'u': ['Ask your admin to export the chats and save the file.']},
+ 'signal': {'u': ['Export or copy the chat from Signal on your computer and save it as a file.']},
+ 'ingame': {'u': ['Find the game log files. Many games keep them in a Logs or Chat folder inside the game folder.']}
+} %}
+{% set GUIDES = {} %}{% for s in QUICK + REQUEST %}{% set g = G.get(s[0], {}) %}{% set _ = GUIDES.update({s[0]: {'n': s[1], 'o': s[5], 'u': g.get('u', []), 'go': g.get('go', []), 'ph': g.get('ph', ''), 'js': g.get('js', 0)}}) %}{% endfor %}
 <details class="an-method an-sources" id="m-sources" name="upmethod"><summary>{{ icon('layers') }}<span>Choose a source</span><small>{{ QUICK|length + REQUEST|length }} sources, with how to add each</small></summary>
 <div class="src-box" data-sources>
 <div class="src-list">
@@ -52,12 +88,16 @@
 <p class="src-none" hidden>No source matches. Try another name, or use one of the other ways to add messages.</p>
 </div>
 <div class="src-view" hidden>
-{% for rows, hard in ((QUICK, false), (REQUEST, true)) %}{% for s in rows %}<section class="src-panel{{ ' hard' if hard }}" id="sv-{{ s[0] }}" hidden>
-<div class="src-top"><button type="button" class="src-back" data-src-list aria-label="Back to all sources">{{ icon('back') }}<span>All sources</span></button></div>
+{% for rows, hard in ((QUICK, false), (REQUEST, true)) %}{% for s in rows %}{% set g = G.get(s[0], {}) %}<section class="src-panel{{ ' hard' if hard }}" id="sv-{{ s[0] }}" data-key="{{ s[0] }}" hidden>
+<div class="src-top"><button type="button" class="src-back" data-src-list aria-label="Back to all sources">{{ icon('back') }}<span>All sources</span></button>
+<label class="src-guide-opt"><input type="checkbox" data-src-guide checked><span>Guide me step by step</span></label></div>
 <div class="src-head">{{ lg(s) }}<div><strong>{{ s[1] }}</strong><em class="src-kind">{{ s[4] }}</em></div></div>
 <p>{{ s[8] }}</p>
-<div class="src-go-row">{% for k, ic, name, target in OPTS %}{% if k in s[5] %}<button type="button" class="src-go{{ ' now' if k in s[6] }}" data-open="{{ target }}">{{ icon(ic) }}<span>{{ name }}</span></button>{% endif %}{% endfor %}</div>
+{% if g.get('go') %}<div class="src-links">{% for label, url in g['go'] %}<a class="src-link" href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ icon('arrowup') }}<span>{{ label }}</span></a>{% endfor %}</div>{% endif %}
+<h5 class="src-h">Choose how to add it</h5>
+<div class="src-ways">{% for k, ic, name, target in OPTS %}{% if k in s[5] %}<button type="button" class="src-way{{ ' now' if k in s[6] }}" data-way="{{ k }}" data-open="{{ target }}"><span class="src-wi">{{ icon(ic) }}</span><span class="src-wt"><b>{{ name }}</b><small>{{ HINT[k] }}</small></span><em>{{ 'Works now' if k in s[6] else NEED.get(k, 'Needs a step first') }}</em></button>{% endif %}{% endfor %}</div>
 </section>
 {% endfor %}{% endfor %}
 </div>
+<script type="application/json" id="src-guides">{{ GUIDES|tojson }}</script>
 </div></details>
